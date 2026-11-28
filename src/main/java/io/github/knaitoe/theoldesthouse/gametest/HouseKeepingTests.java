@@ -94,47 +94,49 @@ public final class HouseKeepingTests {
     }
 
     /**
-     * 0.4.704 (the owner: "the player needs a way to secure their 'favorite' item to slay the Minotaur with"): a hand on the hall stand
-     * leaves one thing there, a second hand with another swaps them, an empty hand takes it back; arrows go in with a bow; the stand's
-     * thing is not put in the drawer past the hall; another reader's stand is their own; the stand survives a save; at the cell door
-     * the thing comes to the reader's hand as the one the Minotaur answers to; and the thing shown on the stand is sent to its reader
-     * alone and never saved.
+     * A reader outside the House with a sword in the drawers, a bow on the hall stand and its arrows, at this point of the
+     * finale: the House's tick runs for them once, and then they are looked at. All of it happens inside one server tick, and
+     * the finale's saved state is put back exactly as it was before that tick ends. The finale's own tick acts on every reader
+     * it has a record for: one who witnessed is left a chest with the epilogue in it beside where they stand, which in a test
+     * is the ground the other tests are built on. It must never meet this one. The reader is logged out again at the end, as
+     * the other cases here do, so that no later case finds a stranger in the world.
      */
-    /** A reader outside the House with a sword in the drawers, a bow on the hall stand and its arrows, at this point of the finale. */
-    private static net.minecraft.server.level.ServerPlayer outsideWithThingsInTheHouse(GameTestHelper h,String name,io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.Phase phase){
-        var p=NativeTestPlayers.survival(h,name);var server=h.getLevel().getServer();HouseKeeping.get(server).forget(p.getUUID());
-        p.getInventory().clearContent();var keep=HouseKeeping.of(p);
-        keep.drawer.add(new ItemStack(Items.IRON_SWORD));keep.kept=new ItemStack(Items.BOW);keep.quiver=new ItemStack(Items.ARROW,12);
-        io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.phase(server,p.getUUID(),phase);
-        return p;
-    }
-    private static void forget(net.minecraft.server.level.ServerPlayer p){
-        io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.phase(p.server,p.getUUID(),io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.Phase.UNSEEN);
-        HouseKeeping.get(p.server).forget(p.getUUID());p.getInventory().clearContent();
+    private static void handedBack(GameTestHelper h,String name,io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.Phase phase,java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> then){
+        var p=NativeTestPlayers.survival(h,name);var server=h.getLevel().getServer();
+        h.startSequence().thenExecute(()->{
+            var finale=io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.world(server);
+            HouseKeeping.get(server).forget(p.getUUID());p.getInventory().clearContent();var keep=HouseKeeping.of(p);
+            keep.drawer.add(new ItemStack(Items.IRON_SWORD));keep.kept=new ItemStack(Items.BOW);keep.quiver=new ItemStack(Items.ARROW,12);
+            io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.phase(server,p.getUUID(),phase);
+            // The House's own tick for this reader, at the one tick in forty on which it looks.
+            int age=p.tickCount;p.tickCount=40;
+            try{HouseKeeping.tick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(p));then.accept(p);}
+            finally{
+                p.tickCount=age;
+                io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthData.get(server).setState(io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.STATE,finale);
+                HouseKeeping.get(server).forget(p.getUUID());p.getInventory().clearContent();NativeTestPlayers.remove(p);
+            }
+        }).thenSucceed();
     }
 
     /** 0.4.768 (the owner: "The house should keep a dead reader's things"): what a reader who died in the finale left in the House stays in it. */
     @GameTest(template="empty",batch="hall_drawers_dead",timeoutTicks=100)
     public static void theHouseKeepsWhatAReaderWhoDiedInItsFinaleLeftInIt(GameTestHelper h){
-        var p=outsideWithThingsInTheHouse(h,"drawers_dead",io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.Phase.LOCKED_OUT);
-        h.startSequence().thenExecute(()->{
-            HouseKeeping.handBack(p);var keep=HouseKeeping.of(p);
+        handedBack(h,"drawers_dead",io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.Phase.LOCKED_OUT,p->{
+            var keep=HouseKeeping.of(p);
             h.assertTrue(count(keep.drawer,Items.IRON_SWORD)==1&&keep.kept.is(Items.BOW)&&keep.quiver.is(Items.ARROW)&&keep.quiver.getCount()==12,"the drawer, the hall stand and its arrows are as they were left: "+keep.drawer+" "+keep.kept+" "+keep.quiver);
             h.assertTrue(count(p,Items.IRON_SWORD)==0&&count(p,Items.BOW)==0&&count(p,Items.ARROW)==0,"and nothing of it is on the reader");
-            forget(p);
-        }).thenSucceed();
+        });
     }
 
     /** 0.4.767: a reader an ending let go has their own things again, since the House is shut to them and the drawers open only in its hall. */
     @GameTest(template="empty",batch="hall_drawers_let_go",timeoutTicks=100)
     public static void aReaderAnEndingLetGoHasTheirOwnThingsAgain(GameTestHelper h){
-        var p=outsideWithThingsInTheHouse(h,"drawers_let_go",io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.Phase.WITNESSED);
-        h.startSequence().thenExecute(()->{
-            HouseKeeping.handBack(p);var keep=HouseKeeping.of(p);
+        handedBack(h,"drawers_let_go",io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.Phase.WITNESSED,p->{
+            var keep=HouseKeeping.of(p);
             h.assertTrue(keep.drawer.isEmpty()&&keep.kept.isEmpty()&&keep.quiver.isEmpty(),"nothing of theirs is left in the House: "+keep.drawer+" "+keep.kept+" "+keep.quiver);
             h.assertTrue(count(p,Items.IRON_SWORD)==1&&count(p,Items.BOW)==1&&count(p,Items.ARROW)==12,"and all of it is on them");
-            forget(p);
-        }).thenSucceed();
+        });
     }
 
     /**
@@ -152,6 +154,13 @@ public final class HouseKeepingTests {
         h.succeed();
     }
 
+    /**
+     * 0.4.704 (the owner: "the player needs a way to secure their 'favorite' item to slay the Minotaur with"): a hand on the hall stand
+     * leaves one thing there, a second hand with another swaps them, an empty hand takes it back; arrows go in with a bow; the stand's
+     * thing is not put in the drawer past the hall; another reader's stand is their own; the stand survives a save; at the cell door
+     * the thing comes to the reader's hand as the one the Minotaur answers to; and the thing shown on the stand is sent to its reader
+     * alone and never saved.
+     */
     @GameTest(template="empty",batch="hall_stand",timeoutTicks=200)
     public static void theHallStandKeepsOneThingForTheCellDoor(GameTestHelper h){
         var p=NativeTestPlayers.survival(h,"stand_reader");var other=NativeTestPlayers.survival(h,"stand_other");

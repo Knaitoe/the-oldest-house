@@ -976,6 +976,8 @@ jobs:
           for entry in picked[:9]:
               print('::error title=Failed game test::' + entry.replace('%', '%25'))
           print('::error title=Game test log tail::' + tail.replace('%', '%25'))
+          # Kept for the last step of this job, which prints it again after the native views.
+          Path('build/failed-game-tests.txt').write_text('\n'.join(picked[:40] + ['Game test log tail: ' + tail]) + '\n')
           PY
 
       - name: Publish vignette audit
@@ -1222,6 +1224,13 @@ jobs:
             build/font-smoke/
             run/logs/latest.log
           if-no-files-found: ignore
+
+      - name: Failed game tests, again at the end of the log
+        # Run 1926: the native views above are several thousand lines, and a reader who can see only the end of this log
+        # could not find which case had failed. The same lines as the annotations, where the log ends.
+        if: failure()
+        run: |
+          if test -s build/failed-game-tests.txt; then cat build/failed-game-tests.txt; else echo 'No failed game test was recorded.'; fi
 
   structure-rest:
     # Run 1576: the second half of the complete native suite, the long vignettes (tools/structure_groups.py), run at the same time

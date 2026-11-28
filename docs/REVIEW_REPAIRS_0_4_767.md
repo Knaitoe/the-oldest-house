@@ -290,6 +290,18 @@ written first and failed against 0.4.767, which gave a dead reader everything ba
   standing and collapsed.
 - `HouseKeepingTests.aReaderAnEndingLetGoHasTheirOwnThingsAgain`: the hand-back of 0.4.767, which had no case of its own.
 
+The first and the last put a reader at a point of the finale. They now do that, run the House's own tick for the reader,
+look, and put the finale's saved state back, all inside one server tick, and they log the reader out at the end as the other
+cases in the file do. As first written they left two readers logged in, each with a finale record, for the rest of the run.
+The finale's tick acts on every reader it has a record for (one who witnessed is left a chest with the epilogue beside where
+they stand), so a case must not leave it one.
+
+Run 1926, on the commit that added these cases, failed in the build job's combined step; run 1925, on the commit before,
+passed it. Which case failed could not be read: that job's log ends with several thousand lines of native views, and only
+the end of it could be fetched. So it is not known that these cases were the cause. With them as first written, the base
+suite and the exploration suite passed together in one server here (587 cases, a fresh world). The build job now prints its
+failed cases again as its last step, after the views.
+
 ## Found and left, for the owner to decide
 
 Each of these was confirmed by reading the code and is left as it is, because the right answer is a matter of what is
@@ -357,3 +369,4 @@ meant, or because the change is large enough to want its own release.
 - The sizes under "The cost of each tick" are from reading, not from a profile.
 - The reader who comes back into a story was not driven through a real save and quit. The arrival it uses is the door's own,
   which every case exercises.
+- Why run 1926 failed, as said under 0.4.768 above.
