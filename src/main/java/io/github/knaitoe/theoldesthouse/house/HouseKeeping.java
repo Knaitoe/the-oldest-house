@@ -237,12 +237,24 @@ public final class HouseKeeping extends SavedData {
      * drawers and could never go and get them, the Witness ending's "Your belongings." notwithstanding. Once a reader is
      * outside and the House is shut to them (their story is over, or it has collapsed), the drawer, the thing on the hall
      * stand and its arrows come to them: into their pack while there is room, and the rest at their feet, where it does not
-     * despawn and only they can pick it up.
+     * despawn and only they can pick it up. 0.4.768: not to a reader who died in the finale ({@link #givesBack}).
      */
-    static void handBack(ServerPlayer p){
+    /**
+     * 0.4.768, the owner: "The house should keep a dead reader's things." Whether a reader outside the House gets their own
+     * things back from it. One who witnessed or escaped does, and so does anybody still living once the House has collapsed,
+     * since nobody can go back for them. One who died in the finale does not, in the cell or put out of it, and not when the
+     * House goes either: what they left in the drawers and on the hall stand stays with it, as what they carried went to the
+     * Mother.
+     */
+    public static boolean givesBack(io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.Phase phase,boolean collapsed){
+        var died=phase==io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.Phase.LOCKED_OUT||phase==io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.Phase.IMPRISONED;
+        if(died)return false;
+        return collapsed||phase==io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.Phase.WITNESSED||phase==io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.Phase.ESCAPED;
+    }
+    public static void handBack(ServerPlayer p){
         var data=get(p.server);var keep=data.keep(p.getUUID());
         if(keep.drawer.isEmpty()&&keep.kept.isEmpty()&&keep.quiver.isEmpty())return;
-        if(!HouseSavedData.get(p.server).isCollapsed()&&!io.github.knaitoe.theoldesthouse.labyrinth.FinaleController.lockedOut(p))return;
+        if(!givesBack(io.github.knaitoe.theoldesthouse.labyrinth.FinaleProgress.phase(p.server,p.getUUID()),HouseSavedData.get(p.server).isCollapsed()))return;
         var theirs=new ArrayList<>(keep.drawer);if(!keep.kept.isEmpty())theirs.add(keep.kept);if(!keep.quiver.isEmpty())theirs.add(keep.quiver);
         keep.drawer.clear();keep.homes.clear();keep.kept=ItemStack.EMPTY;keep.quiver=ItemStack.EMPTY;data.setDirty();
         boolean atFeet=false;

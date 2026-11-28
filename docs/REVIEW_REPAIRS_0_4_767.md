@@ -152,9 +152,8 @@ The owner's standing question for endings is whether every surviving reader can 
   them out of the House from then on; the escape takes the House away for everybody. The reader was told "Your own things are
   still in the chest of drawers", after the Witness ending's "Your belongings.", and could never go and get them. Once a
   reader is outside and the House is closed to them, the drawer, the thing on the hall stand and its arrows come to them:
-  into the pack while there is room, the rest at their feet, where it does not despawn and only they can take it. This is done
-  for all three endings, the reader who died in the finale included. If the House is meant to keep that reader's things, the
-  one test to change is `FinaleController.lockedOut` in `HouseKeeping.handBack`.
+  into the pack while there is room, the rest at their feet, where it does not despawn and only they can take it. 0.4.767
+  did this for all three endings; since 0.4.768 the House keeps what a reader who died in the finale left in it (below).
 - **What was in the hand when something was borrowed.** Mark's work case and the spare chair, and the furniture of the vacant
   flat, are put into the hand, and what the hand held is kept in the reader's record. It was given back only while the
   borrowed thing was still carried. Tossed, or dropped by a death, it was not. In the flat it was put back into the dead
@@ -272,6 +271,24 @@ host's own state decide things for the server, so a LAN game behaved differently
 - `TensionSafetyTests.java` was stored with Windows line endings while the repository's rules ask for Unix ones in Java
   files, so every fresh checkout showed it as changed. It is stored as the rules ask; nothing else in it changed.
 - A comment in `HouseReadSites.porch` still said there was no glow over the yard. It now points at the fireflies.
+
+### 0.4.768: the House keeps a dead reader's things
+
+The owner, on the hand-back above: "The house should keep a dead reader's things."
+
+A reader who died in the finale gets nothing back from the House: not while they are in the cell, not once they are put out
+of it, and not when the House collapses for everybody. What they left in the chest of drawers and on the hall stand stays
+with it, as what they carried went to the Mother. A reader who witnessed or escaped has their own things again as in
+0.4.767, and so does anybody still living when the House has collapsed, wherever their own story had reached.
+
+The rule is one question, `HouseKeeping.givesBack(phase, collapsed)`, asked by `HouseKeeping.handBack`. The cases were
+written first and failed against 0.4.767, which gave a dead reader everything back:
+
+- `HouseKeepingTests.theHouseKeepsWhatAReaderWhoDiedInItsFinaleLeftInIt`: the drawer, the hall stand and its arrows are as
+  they were left, and nothing of it is on the reader.
+- `HouseKeepingTests.theHouseGivesBackToTheLivingAndKeepsWhatTheDeadLeft`: every point of the finale, with the House
+  standing and collapsed.
+- `HouseKeepingTests.aReaderAnEndingLetGoHasTheirOwnThingsAgain`: the hand-back of 0.4.767, which had no case of its own.
 
 ## Found and left, for the owner to decide
 
