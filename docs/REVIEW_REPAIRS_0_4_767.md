@@ -316,6 +316,11 @@ failed run its 4,000 ticks went by in 4.6 seconds and the light had not come. Me
 came after 2,193 ticks and 2.4 seconds: a town's lights coming on are that much work for the light thread. So the case
 passed or failed by the speed of the machine.
 
+This review made it worse. On the code as it was before the review the same light came after 1,358 ticks and 2.7 seconds:
+the light thread's work is the same, and through that wait the server now runs about 910 ticks a second where it ran
+about 510 (the repairs under "The cost of each tick" above), so the same wait is more of them. A case that counted on
+ticks being slow lost that much of its margin. Each figure is one run on one machine.
+
 `NativeTestChunks.blockLight` is a look at block light for a case that waits for it. While the light is short it waits for
 the light thread to finish what has been asked of it for that chunk, for at most a quarter of a second a look, as the game
 itself waits for a chunk it needs. The lantern's wait is now 11 ticks here. It is pacing for the test host, like the waits
