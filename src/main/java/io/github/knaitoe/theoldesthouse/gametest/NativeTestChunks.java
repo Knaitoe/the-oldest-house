@@ -69,6 +69,27 @@ final class NativeTestChunks implements AutoCloseable {
         return true;
     }
 
+    /**
+     * The block light at a place, for a case that waits for it to reach {@code want}. The game works light out on a thread of
+     * its own, behind the blocks, and a test server can spend a case's whole clock in a few seconds. In run 1927 the lantern
+     * of The list's party had no light yet when the case's 4,000 ticks were gone, 4.6 seconds after it began; measured here,
+     * a town's lights coming on take that thread about two and a half seconds, which was 2,193 ticks of a bare check.
+     * While the light is short, this waits for the light thread to finish what has been asked of it for that chunk, for at
+     * most a quarter of a second a look, as the game waits for a chunk it needs, and then looks again. With it the same wait
+     * is 11 ticks. This is pacing for the test host only.
+     */
+    static int blockLight(ServerLevel level, net.minecraft.core.BlockPos at, int want) {
+        int lit = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at);
+        if (lit >= want) return lit;
+        var chunks = level.getChunkSource();
+        var done = chunks.getLightEngine().waitForPendingTasks(at.getX() >> 4, at.getZ() >> 4);
+        long until = System.nanoTime() + 250_000_000L;
+        // The chunk source's own tasks are what ask the light thread to run; a bare wait here would wait for nothing.
+        while (!done.isDone() && System.nanoTime() < until)
+            if (!chunks.pollTask()) java.util.concurrent.locks.LockSupport.parkNanos(200_000L);
+        return level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at);
+    }
+
     /** Whether every leased chunk has been promoted to ticking: generated, post-processed and its scheduled fluids settled in. */
     boolean ticking() {
         for (var lease : held)

@@ -297,10 +297,36 @@ The finale's tick acts on every reader it has a record for (one who witnessed is
 they stand), so a case must not leave it one.
 
 Run 1926, on the commit that added these cases, failed in the build job's combined step; run 1925, on the commit before,
-passed it. Which case failed could not be read: that job's log ends with several thousand lines of native views, and only
-the end of it could be fetched. So it is not known that these cases were the cause. With them as first written, the base
-suite and the exploration suite passed together in one server here (587 cases, a fresh world). The build job now prints its
-failed cases again as its last step, after the views.
+passed it. Which case failed could not be read from the run: that job's log ends with several thousand lines of native
+views, and only the end of it could be fetched. Run here, the whole main half in one server on that commit failed one case,
+`OctoberFollowupTests.watchedOriginalMobsKeepTickingPastTheEmptyWorldTimeoutAndProjectionsLeaveWithTheLastObserver`: "the
+real source world has no resident player to keep it active", and the players it found were `drawers_let_go` and
+`drawers_dead`, the two readers left logged in. The base suite and the exploration suite alone had passed together (587
+cases), which is why it was not seen before the push. The build job now prints its failed cases again as its last step,
+after the views.
+
+### A wait for light that a slow machine lost
+
+Run 1927 failed `TheListTests.nightOneTheSeedHouse` in The list's own job at "waiting for the lantern's light". The case
+had passed in the three runs before it, and nothing it touches had changed.
+
+The game works light out on a thread of its own, behind the blocks. A test server runs ticks as fast as it can, so a case's
+clock of ticks can be gone in seconds. That case began the night and then looked at the lantern's light each tick. In the
+failed run its 4,000 ticks went by in 4.6 seconds and the light had not come. Measured here with nothing changed, the light
+came after 2,193 ticks and 2.4 seconds: a town's lights coming on are that much work for the light thread. So the case
+passed or failed by the speed of the machine.
+
+`NativeTestChunks.blockLight` is a look at block light for a case that waits for it. While the light is short it waits for
+the light thread to finish what has been asked of it for that chunk, for at most a quarter of a second a look, as the game
+itself waits for a chunk it needs. The lantern's wait is now 11 ticks here. It is pacing for the test host, like the waits
+for chunks beside it, and changes nothing in play.
+
+Other cases look at block light with a bare check in the same way (the cold room's street lamp, the last swimmer's pool,
+the quiet rooms, the yard's bulb, the Goatman's trailer, the hazard room). They light a room, not a town, and none has
+failed; they are left as they are, and the same look is there for them if one does.
+
+In the same run the `trailer-client` job stopped before it built anything: Gradle could not fetch `gson-2.10.1.jar` from
+plugins.gradle.org. Nothing of the mod's ran in it.
 
 ## Found and left, for the owner to decide
 
@@ -369,4 +395,3 @@ meant, or because the change is large enough to want its own release.
 - The sizes under "The cost of each tick" are from reading, not from a profile.
 - The reader who comes back into a story was not driven through a real save and quit. The arrival it uses is the door's own,
   which every case exercises.
-- Why run 1926 failed, as said under 0.4.768 above.

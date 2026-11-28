@@ -722,7 +722,8 @@ public final class TheListTests {
             h.assertTrue(clock!=null&&clock.time()==TheListNight.TEN&&clock.rate()>0,"the night's hour is sent, running: "+clock);
             h.assertTrue(fitting(l,b,TheListNight.PROPS[0],Kind.PARTY,0)&&fitting(l,b,TheListNight.PROPS[4],Kind.PARTY,3),"the radio and the lantern are set out");
         }).thenWaitUntil(()->{
-            h.assertTrue(l.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,b.offset(TheListNight.PROPS[4]))>=13,"waiting for the lantern's light");
+            int lantern=NativeTestChunks.blockLight(l,b.offset(TheListNight.PROPS[4]),13);
+            h.assertTrue(lantern>=13,"waiting for the lantern's light: "+lantern);
             for(int i=0;i<TheListNight.FIVE.length;i++){var a=TheListPeople.find(l,b,TheListNight.FIVE[i]);
                 h.assertTrue(a!=null&&a.blockPosition().equals(b.offset(TheListNight.AT_TANK[i])),"waiting for the five at the tank: "+TheListTexts.NAMES[TheListNight.FIVE[i]]);}
             var pickup=car(l,b,TheListNight.PICKUP,TownCar.WHITE);
