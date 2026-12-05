@@ -21,8 +21,9 @@ the story's.
 - **The last day brings a plate.** On day 19 somebody hands the reader meat and says whose it was. Then the bay doors open.
 - **It was one night.** On the bus out, the receipt in the reader's pocket, the clock outside the House and the reader's own food
   bar all say so. Nobody explains it.
-- **The last thing is a candy bar.** Two rows up on the bus out, Rudd takes one out of his sack and holds it out to the reader:
-  one to each reader, if there are several.
+- **The last thing is a candy bar.** Two rows up on the bus out, Rudd takes one out of the sack he never opened at Lowry and holds
+  it out to the reader: one to each reader, if there are several. It is not one of the terminal's. He brought it with him; he had
+  it all along.
 
 ## What the story brings, and what is left behind
 
@@ -167,8 +168,8 @@ rest as company.
 
 **The fed camp** (takes the staff room on day 14):
 
-- **Hollis Rudd**, in a team sweatshirt, with a canvas sack he never puts down: easy, generous with a candy bar out of the sack
-  on day 2, and the first to say every camp is on its own.
+- **Hollis Rudd**, in a team sweatshirt, with a canvas sack he never puts down and never opens: easy, generous with a candy bar
+  from his camp's machine on day 2, and the first to say every camp is on its own.
   *"Play nice"* is the story's phrase for him and is not used; his is *"Let's all stay friends."*
 - **Dena** and **the big man, Cope**, who do what he asks.
 
@@ -223,11 +224,13 @@ same outcome as the plate.
 - **The journal.** If the reader wrote in it, their pages are there, headed by the House with the board's days: 1, 2, 4, 7 and on.
   Torn-out pages stay torn out.
 - **The candy bar (the owner's ending).** The last thing in the vignette. Once the coach is moving, Rudd turns round in his seat,
-  takes a candy bar out of his sack and holds it out across the aisle to the reader: *"Let's all stay friends."* It is the same
-  bar as the terminal's machines sold, in the same wrapper. He offers it to every reader alike, whatever they did at Lowry, and
-  with more than one reader on the bus he has one for each, offered to each in their own seat in turn. A reader can take it or
-  leave his hand out there. Taken, it is an ordinary candy bar and food like any other once they are out. Whether they took it is
-  kept beside the read, and the account's last line says so.
+  opens his sack for the first time, takes out a candy bar and holds it out across the aisle to the reader: *"Let's all stay
+  friends."* It is not one of the terminal's. It is a full-size bar of a make the machines never sold, its wrapper worn soft at the
+  corners from riding in the sack: something he brought with him and had all along. He did not have to eat anyone. As he takes it
+  out the reader can see the sack is still half full of them. Nobody says so. He offers it to every reader alike, whatever they did
+  at Lowry, and with more than one reader on the bus he has one for each, offered to each in their own seat in turn. A reader can
+  take it or leave his hand out there. Taken, it is an ordinary candy bar and food like any other once they are out. Whether they
+  took it is kept beside the read, and the account's last line says so.
 - When each reader has taken it or turned from it (or after twenty seconds), the coach's door opens on the hall. Behind the reader,
   the door they first came by is a plain passage, as every finished story's is. No route in the House leads back to Lowry.
 
@@ -317,4 +320,7 @@ The owner took the proposed answers to every question but the eighth, and added 
 10. **The plate, unrefused.** "Went out hungry" by a reader who ate nobody and fed everybody gets a line of its own in the account.
 
 **The ending (the owner's).** On the bus out, Rudd takes a candy bar from his sack and offers it to the reader, one to each reader
-if there are several. See "The bus out, and one night".
+if there are several. The owner: it is distinct from the terminal's candy bars; "This is something he brought with him; something
+he had all along. He didn't have to eat anyone." So the sack is never opened at Lowry, his day-2 kindness comes from his camp's
+machine, and the bar is its own item, of a make the machines never sold. That the sack is still half full is the builder's call.
+See "The bus out, and one night".
