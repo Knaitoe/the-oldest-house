@@ -1,0 +1,44 @@
+{
+  "ambientocclusion": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "p": "the_oldest_house:block/lowry/vinyl",
+    "t": "the_oldest_house:block/lowry/dash_top",
+    "d": "the_oldest_house:block/lowry/dash",
+    "particle": "the_oldest_house:block/lowry/vinyl"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#d"
+        },
+        "south": {
+          "texture": "#p"
+        },
+        "east": {
+          "texture": "#p"
+        },
+        "west": {
+          "texture": "#p"
+        },
+        "up": {
+          "texture": "#t"
+        },
+        "down": {
+          "texture": "#p"
+        }
+      }
+    }
+  ]
+}

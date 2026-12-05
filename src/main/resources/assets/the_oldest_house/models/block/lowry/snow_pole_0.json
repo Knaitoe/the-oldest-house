@@ -1,0 +1,206 @@
+{
+  "ambientocclusion": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "p": "the_oldest_house:block/lowry/pole",
+    "t": "the_oldest_house:block/lowry/pole_tip",
+    "r": "the_oldest_house:block/lowry/reflector",
+    "particle": "the_oldest_house:block/lowry/pole"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        0,
+        7.5
+      ],
+      "to": [
+        8.5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p"
+        },
+        "south": {
+          "texture": "#p"
+        },
+        "east": {
+          "texture": "#p"
+        },
+        "west": {
+          "texture": "#p"
+        },
+        "down": {
+          "texture": "#p"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        16,
+        7.5
+      ],
+      "to": [
+        8.5,
+        22,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p",
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#p",
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#p",
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#p",
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#p"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        22,
+        7.5
+      ],
+      "to": [
+        8.5,
+        26,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#t",
+          "uv": [
+            7.5,
+            6,
+            8.5,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#t",
+          "uv": [
+            7.5,
+            6,
+            8.5,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            7.5,
+            6,
+            8.5,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            7.5,
+            6,
+            8.5,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#t"
+        },
+        "down": {
+          "texture": "#t"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        18,
+        7
+      ],
+      "to": [
+        9.5,
+        20,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#r",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#r",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#r",
+          "uv": [
+            8.5,
+            12,
+            9,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#r",
+          "uv": [
+            7,
+            12,
+            7.5,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#r"
+        },
+        "down": {
+          "texture": "#r"
+        }
+      }
+    }
+  ]
+}

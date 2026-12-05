@@ -1,0 +1,754 @@
+"""Until Evening (0.4.770): the night coach's and Lowry Transfer's fittings, and the things a reader is handed on the ride in.
+
+16x16 textures in vanilla's manner, from small palettes with per-pixel noise and fixed seeds:
+- the coach: a seat in blue moquette with a cream headrest cover, the driver's black vinyl seat and wheel, the dash and its gauges,
+  the beige inside wall, a side window and the windshield (dark glass, seen through, snow streaking past), a roof light, the step
+  down to the front door, the folding front door, shut and open, and the bay's parked coaches as cream shells with a maroon stripe;
+- the terminal: a row of two bolted fiberglass chairs; a snack machine, whole, broken open and emptied; the board's blank flaps and
+  its day cell (1, 2, 4, 7, 10, 14, 17, 19); the clock, stopped at eight minutes to twelve; a phone, working and dead; the ticket
+  window's shutter and bell; a bin, cold and burning; a bay door, rolled up and down; a high window with snow packed against it; a
+  glass front door leaf, shut and open; a ceiling light; the break room's green lockers, brown couch, paperbacks and kettle; the
+  office's route map, the desk with the passenger lists and the desk with the microphone; the bay's canopy;
+- the kiosk: its counter, the coffee, the candy rack, the register and the lit sign; a snow pole for the road;
+- and the ticket, a quarter, the receipt, a paper cup of coffee and the machines' candy bar.
+The rear doors of the coach are the House's own spruce door, drawn by the game.
+
+Writes the lowry_fitting block's models and states, the items' models, and their names. --check verifies everything.
+"""
+from pathlib import Path
+import argparse
+import json
+import math
+import flicker
+from PIL import Image
+
+from draw_tank_fittings import dot, fill, frame, element, line
+from draw_sphinx_fittings import noisy
+
+ROOT = Path(__file__).resolve().parents[1]
+A = ROOT / 'src/main/resources/assets/the_oldest_house'
+NS = 'the_oldest_house:'
+P = NS + 'block/lowry/'
+
+CREAM = ['#e6dcc2', '#e0d6bc', '#eae0c8']
+MAROON = '#6a1c22'
+PANEL = ['#c6bea8', '#c0b8a2', '#ccc4ae']
+MOQUETTE = ['#34466a', '#2e3f60', '#3a4c72']
+VINYL = ['#1e1e20', '#1a1a1c', '#242426']
+CHROME = ['#c4c8cc', '#b8bcc0', '#d0d4d8']
+RUBBER = ['#2c2c2e', '#282829', '#303032']
+NIGHT = ['#0c1018', '#0a0e16', '#10141c']
+BRICK = ['#7a3e2c', '#844430', '#70382a', '#7e4230']
+ENAMEL = ['#8fb8a0', '#88b09a', '#96bea6']
+FIBERGLASS = ['#c89a5a', '#c29454', '#cea060']
+STEEL = ['#6a6e72', '#64686c', '#707478']
+WOOD = ['#7a5a3a', '#74543a', '#805e3e']
+SNOW = ['#eef2f8', '#e6ecf4', '#f4f6fa']
+BROWN_VINYL = ['#5a3a26', '#543622', '#603e2a']
+AMBER = '#e0a030'
+
+DIGITS = {'0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '2': ['111', '001', '111', '100', '111'],
+          '4': ['101', '101', '111', '001', '001'], '7': ['111', '001', '010', '010', '010'], '9': ['111', '101', '111', '001', '111']}
+DAYS_A, DAYS_B = ['1', '2', '4', '7'], ['10', '14', '17', '19']
+
+
+def clear():
+    return Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+
+
+def digits(im, text, x, y, colour):
+    for ch in text:
+        for r, row in enumerate(DIGITS[ch]):
+            for c, on in enumerate(row):
+                if on == '1':
+                    dot(im, x + c, y + r, colour)
+        x += 4
+
+
+# ---------------------------------------------------------------------------------------------------------- the coach
+
+def seat_back():
+    im = noisy(MOQUETTE, 7101)
+    for y in range(4, 16, 3):                              # the moquette's small figure
+        for x in range(1 + (y % 2), 16, 4):
+            dot(im, x, y, '#5a6a8e')
+    fill(im, 2, 0, 14, 4, '#e8e2d0')                       # the headrest cover
+    for x in range(2, 14):
+        dot(im, x, 4, '#c8c2b0')
+    return im
+
+
+def dash():
+    im = noisy(VINYL, 7102)
+    for cx in (4, 11):                                     # two gauges, needles down at rest
+        for a in range(0, 360, 30):
+            dot(im, cx + round(2.5 * math.cos(math.radians(a))), 6 + round(2.5 * math.sin(math.radians(a))), '#9a9ea2')
+        dot(im, cx, 6, '#e0e0d8'); dot(im, cx - 1, 7, '#e05a2a')
+    for x in range(2, 14, 2):                              # the switch row
+        dot(im, x, 12, '#5a5e62')
+    dot(im, 13, 12, AMBER)
+    return im
+
+
+def dash_top():
+    im = noisy(VINYL, 7103)
+    for x in range(16):
+        dot(im, x, 15, '#3a3a3c')
+    return im
+
+
+def glass(seed, base_alpha, streaks):
+    im = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            v = (seed * 31 + x * 7 + y * 13) % 5
+            im.putpixel((x, y), (10 + v, 14 + v, 24 + v, base_alpha))
+    for i in range(streaks):                               # snow going past, aslant
+        x0, y0 = (seed + i * 5) % 16, (seed * 3 + i * 7) % 16
+        for k in range(3):
+            dot(im, (x0 + k) % 16, (y0 + k * 2) % 16, '#dfe6f2', 170 - k * 40)
+    return im
+
+
+def roof_light():
+    im = noisy(['#f2ead2', '#eee6cc', '#f6eed8'], 7104)
+    frame(im, 0, 0, 16, 16, '#9a9ea2')
+    return im
+
+
+def stair():
+    im = noisy(RUBBER, 7105)
+    for y in range(1, 16, 3):
+        for x in range(16):
+            dot(im, x, y, '#3c3c3e')
+    fill(im, 0, 0, 16, 2, '#d8b830')                       # the yellow nosing
+    return im
+
+
+def coach_door(top):
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#1c1c1e')
+    for x0 in (1, 9):
+        fill(im, x0, 1 if top else 0, x0 + 6, 16 if top else 10, '#16202c')     # the glass
+        for k in range(3):
+            dot(im, x0 + 1 + k, (2 if top else 1) + k, '#4a5a70')
+    if not top:
+        fill(im, 1, 11, 15, 15, '#3a3a3c')                 # the kick panel
+    fill(im, 7, 0, 9, 16, '#2a2a2c')                       # the rubber meeting edge
+    return im
+
+
+def shell():
+    im = noisy(CREAM, 7106)
+    fill(im, 0, 9, 16, 12, MAROON)
+    for x in range(16):
+        dot(im, x, 12, '#4a1418')
+    return im
+
+
+def shell_window():
+    im = noisy(CREAM, 7107)
+    fill(im, 1, 1, 15, 14, '#0e121a')
+    for k in range(4):
+        dot(im, 3 + k, 3 + k, '#2a3446')
+    return im
+
+
+def shell_front():
+    im = noisy(CREAM, 7108)
+    fill(im, 3, 9, 13, 14, '#3a3a3c')                      # the grille
+    for y in range(10, 14):
+        for x in range(4, 12, 2):
+            dot(im, x, y, '#8a8e92')
+    fill(im, 0, 10, 3, 13, '#e8e2b0'); fill(im, 13, 10, 16, 13, '#e8e2b0')    # the headlights, dark
+    fill(im, 0, 0, 16, 7, '#0e121a')                       # the windshield's foot
+    return im
+
+
+def shell_wheel():
+    im = noisy(CREAM, 7109)
+    fill(im, 0, 0, 16, 3, MAROON)
+    fill(im, 2, 4, 14, 16, '#1a1a1c')                      # the tyre
+    fill(im, 5, 7, 11, 13, '#9a9ea2')                      # the hub
+    dot(im, 8, 10, '#5a5e62')
+    fill(im, 0, 13, 16, 16, '#eef2f8')                     # snow to the arch
+    return im
+
+
+def shell_roof():
+    im = noisy(CREAM, 7110)
+    for x in range(0, 16, 5):
+        for y in range(16):
+            dot(im, x, y, '#cec4aa')
+    return im
+
+
+def wheel():
+    im = clear()
+    for a in range(0, 360, 10):
+        dot(im, 8 + round(6 * math.cos(math.radians(a))), 8 + round(6 * math.sin(math.radians(a))), '#2a2a2c')
+    line(im, 2, 8, 14, 8, '#3a3a3c'); line(im, 8, 8, 8, 14, '#3a3a3c')
+    fill(im, 7, 7, 10, 10, '#4a4a4c')
+    return im
+
+
+# ---------------------------------------------------------------------------------------------------------- the terminal
+
+def chair():
+    im = noisy(FIBERGLASS, 7201)
+    for x in range(16):
+        dot(im, x, 0, '#a87a42')
+    return im
+
+
+def machine(stage, top):
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#5a1e1e')                      # the painted body
+    fill(im, 1, 1, 12, 16 if top else 14, '#1a1410')       # behind the glass
+    for row in (range(3, 16, 4) if top else range(1, 13, 4)):
+        for x in range(2, 11, 3):                          # the coils
+            dot(im, x, row, '#8a8e92'); dot(im, x + 1, row, '#8a8e92')
+            if stage == 0:
+                fill(im, x, row - 2, x + 2, row, ['#c8322a', '#e8b82a', '#2a6a3a', '#d87a2a'][(x + row) % 4])
+    if top:
+        fill(im, 1, 0, 15, 2, AMBER)                       # the lit header
+    if stage == 0:
+        for k in range(5):
+            dot(im, 2 + k, (2 if top else 1) + k, '#ffffff', 60)
+    elif stage == 1:                                       # the glass broken in
+        for x, y in ((3, 4), (4, 5), (6, 3), (7, 7), (5, 9), (9, 6), (8, 11), (3, 12)):
+            dot(im, x, y, '#cfd8e0')
+        line(im, 1, 2, 11, 12, '#a8b2bc')
+    if not top:
+        fill(im, 13, 3, 15, 9, '#3a3a3c')                  # the coin plate
+        dot(im, 14, 4, '#c4c8cc'); dot(im, 14, 7, AMBER if stage == 0 else '#4a3a2a')
+        fill(im, 2, 14, 11, 16, '#0a0a0a')                 # the flap
+    return im
+
+
+def board():
+    im = noisy(['#141414', '#121212', '#161616'], 7202)
+    for y0 in (1, 9):
+        fill(im, 1, y0, 15, y0 + 6, '#1e1e1e')
+        for x in range(1, 15):
+            dot(im, x, y0 + 3, '#0a0a0a')
+    return im
+
+
+def day(text):
+    im = board()
+    fill(im, 1, 1, 15, 15, '#1e1e1e')
+    for x in range(1, 15):
+        dot(im, x, 8, '#0a0a0a')
+    w = 4 * len(text) - 1
+    digits(im, text, 8 - w // 2, 6, '#f0ece0')
+    return im
+
+
+def clock():
+    im = clear()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d <= 7.5:
+                im.putpixel((x, y), (34, 34, 36, 255) if d > 6.4 else (238, 234, 222, 255))
+    for h in range(12):
+        a = math.radians(h * 30 - 90)
+        dot(im, round(7.5 + 5.5 * math.cos(a)), round(7.5 + 5.5 * math.sin(a)), '#3a3a3c')
+    line(im, 7, 7, 7, 3, '#1a1a1a')                        # eight minutes to twelve
+    line(im, 8, 8, 4, 5, '#1a1a1a')
+    return im
+
+
+def phone(dead):
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#9a9ea2')
+    fill(im, 2, 1, 14, 6, '#2a2a2c')                       # the hood's shadow
+    fill(im, 5, 7, 11, 13, '#3a3a3c')                      # the keypad
+    for y in range(8, 13, 2):
+        for x in range(6, 11, 2):
+            dot(im, x, y, '#c4c8cc')
+    fill(im, 13, 2, 14, 15, '#1a1a1c')                     # the cord
+    if dead:
+        fill(im, 1, 9, 3, 15, '#1a1a1c')                   # the handset hanging, the cord cut short
+        fill(im, 13, 2, 14, 15, '#9a9ea2'); dot(im, 13, 2, '#1a1a1c'); dot(im, 13, 3, '#1a1a1c')
+    else:
+        fill(im, 2, 2, 4, 14, '#1a1a1c')                   # the handset on its hook
+    return im
+
+
+def shutter():
+    im = noisy(['#8a8e92', '#84888c', '#909498'], 7203)
+    for y in range(0, 16, 2):
+        for x in range(16):
+            dot(im, x, y, '#6a6e72')
+    fill(im, 6, 14, 10, 16, '#4a4e52')
+    return im
+
+
+def bin_side():
+    im = noisy(STEEL, 7204)
+    for x in range(0, 16, 3):
+        for y in range(16):
+            dot(im, x, y, '#5a5e62')
+    return im
+
+
+def bin_top(lit):
+    im = noisy(STEEL, 7205)
+    fill(im, 2, 2, 14, 14, '#141414')
+    if lit:
+        for x, y, c in ((5, 6, '#e8b82a'), (8, 5, '#f0d060'), (10, 8, '#e07a2a'), (6, 9, '#c8322a'), (9, 10, '#e8b82a'), (7, 7, '#f8e8a0'), (11, 6, '#e07a2a')):
+            fill(im, x, y, x + 2, y + 2, c)
+    return im
+
+
+def bay_door():
+    im = noisy(['#7a7e82', '#74787c', '#80848a'], 7206)
+    for y in range(0, 16, 3):
+        for x in range(16):
+            dot(im, x, y, '#5a5e62')
+    return im
+
+
+def drifted():
+    im = noisy(SNOW, 7207)
+    frame(im, 0, 0, 16, 16, '#8a8e92')
+    for x in range(1, 15):
+        dot(im, x, 1, '#c8d2e0')
+    return im
+
+
+def leaf(top):
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#a8acb0')                      # the aluminium frame
+    fill(im, 2, 2 if top else 0, 14, 16 if top else 11, '#dfe6ee')   # snow packed against the glass
+    for x in range(2, 14):
+        dot(im, x, 2 if top else 0, '#c8d2e0')
+    if not top:
+        fill(im, 2, 12, 14, 15, '#8a8e92')
+        fill(im, 12, 5, 14, 7, '#c4c8cc')                  # the push bar's end
+    return im
+
+
+def ceiling_light():
+    im = noisy(['#f6f4ec', '#f2f0e8', '#fafaf2'], 7208)
+    frame(im, 0, 0, 16, 16, '#9a9ea2')
+    for x in range(1, 15):
+        dot(im, x, 8, '#d8d6ce')
+    return im
+
+
+def lockers():
+    im = noisy(ENAMEL, 7209)
+    for x in (0, 8):
+        frame(im, x, 0, x + 8, 16, '#5e8a70')
+        for y in (2, 4):
+            for vx in range(x + 2, x + 6):
+                dot(im, vx, y, '#4a6e5a')
+        dot(im, x + 6, 9, '#c4c8cc')
+    return im
+
+
+def books():
+    im = noisy(WOOD, 7210)
+    x = 1
+    for i, (w, h, c) in enumerate(((2, 10, '#8a2a2a'), (1, 9, '#2a4a7a'), (2, 11, '#d8c890'), (1, 8, '#3a6a3a'), (2, 10, '#c86a2a'),
+                                   (1, 9, '#4a2a5a'), (2, 11, '#e0e0d8'), (2, 9, '#7a5a2a'))):
+        fill(im, x, 13 - h, x + w, 13, c)
+        x += w
+    fill(im, 0, 13, 16, 14, '#5a3e26')
+    return im
+
+
+def kettle():
+    im = noisy(CHROME, 7211)
+    fill(im, 0, 0, 16, 2, '#2a2a2c')
+    return im
+
+
+def cabinet():
+    im = noisy(ENAMEL, 7212)
+    frame(im, 1, 1, 15, 15, '#5e8a70')
+    dot(im, 12, 7, '#c4c8cc')
+    return im
+
+
+def route_map():
+    im = noisy(['#e8e2c8', '#e2dcc2', '#ece6ce'], 7213)
+    frame(im, 0, 0, 16, 16, '#5a3e26')
+    for a, b in (((2, 12), (6, 8)), ((6, 8), (11, 9)), ((11, 9), (14, 3)), ((6, 8), (5, 2)), ((11, 9), (13, 14))):
+        line(im, *a, *b, '#c8322a')
+    for p in ((2, 12), (6, 8), (11, 9), (14, 3), (5, 2), (13, 14)):
+        dot(im, *p, '#1a1a1a')
+    return im
+
+
+def papers():
+    im = noisy(['#f2f0e6', '#eeece2', '#f6f4ea'], 7214)
+    for y in range(2, 15, 2):
+        for x in range(2, 14):
+            if (x * 3 + y) % 7:
+                dot(im, x, y, '#8a8a90')
+    return im
+
+
+def desk():
+    im = noisy(WOOD, 7215)
+    frame(im, 2, 3, 14, 7, '#5a3e26')
+    dot(im, 8, 5, '#c4c8cc')
+    return im
+
+
+def mic():
+    im = noisy(['#3a3a3c', '#343436', '#404042'], 7216)
+    for y in range(0, 16, 2):
+        for x in range(0, 16, 2):
+            dot(im, x + (y // 2) % 2, y, '#1a1a1c')
+    return im
+
+
+def canopy():
+    im = noisy(STEEL, 7217)
+    for x in range(0, 16, 4):
+        for y in range(16):
+            dot(im, x, y, '#4a4e52'); dot(im, x + 1, y, '#7a7e82')
+    return im
+
+
+# ---------------------------------------------------------------------------------------------------------- the kiosk and the road
+
+def counter():
+    im = noisy(WOOD, 7301)
+    for x in range(0, 16, 4):
+        for y in range(16):
+            dot(im, x, y, '#5a3e26')
+    fill(im, 0, 0, 16, 2, '#9a9ea2')
+    return im
+
+
+def counter_top():
+    im = noisy(['#c8c2b0', '#c2bcaa', '#cec8b6'], 7302)
+    return im
+
+
+def coffee_machine():
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#2a2a2c')
+    fill(im, 2, 2, 14, 5, '#3a3a3c')
+    fill(im, 4, 7, 12, 14, '#1a1410')                      # the pot on its plate
+    fill(im, 5, 10, 11, 14, '#3a2416')
+    dot(im, 13, 3, '#c8322a')
+    return im
+
+
+def candy_rack():
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#9a9ea2')
+    for y0 in (1, 6, 11):
+        for x in range(1, 15, 3):
+            fill(im, x, y0, x + 2, y0 + 4, ['#5a3018', '#c8322a', '#e8b82a', '#2a4a7a'][(x + y0) % 4])
+            dot(im, x, y0 + 1, '#d87a2a')
+    return im
+
+
+def register():
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#4a4e52')
+    fill(im, 2, 1, 14, 5, '#10141a')
+    fill(im, 3, 2, 13, 4, '#2a6a3a')                       # the green figures, dark
+    for y in range(7, 14, 2):
+        for x in range(2, 14, 2):
+            dot(im, x, y, '#c4c8cc')
+    fill(im, 0, 14, 16, 16, '#3a3e42')                     # the drawer
+    return im
+
+
+def register_top():
+    im = noisy(['#4a4e52', '#44484c', '#505458'], 7303)
+    return im
+
+
+def sign():
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#f6eed0')
+    frame(im, 0, 0, 16, 16, '#9a9ea2')
+    fill(im, 5, 5, 10, 12, '#c8322a')                      # a cup
+    fill(im, 10, 6, 12, 10, '#c8322a'); fill(im, 10, 7, 11, 9, '#f6eed0')
+    for x, y in ((6, 2), (7, 3), (8, 2)):
+        dot(im, x, y, '#9a9ea2')
+    return im
+
+
+def pole():
+    return noisy(['#e8a030', '#e29a2a', '#eea636'], 7304)
+
+
+def pole_tip():
+    return noisy(['#c8322a', '#c22e26', '#ce362e'], 7305)
+
+
+def reflector():
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#f4f4f0')
+    frame(im, 0, 0, 16, 16, '#c4c8cc')
+    return im
+
+
+# ---------------------------------------------------------------------------------------------------------- the things carried
+
+def item_ticket():
+    im = clear()
+    fill(im, 1, 4, 15, 12, '#ece6d2')
+    frame(im, 1, 4, 15, 12, '#b8b2a0')
+    for x in range(3, 13):
+        dot(im, x, 6, '#3a3a3c')                           # the name line
+    for x in (3, 4, 5, 7, 8, 9):
+        dot(im, x, 9, '#c8322a')                           # ONE WAY
+    fill(im, 10, 8, 14, 10, '#d8d2be')                     # the destination, rubbed away
+    return im
+
+
+def item_quarter():
+    im = clear()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d <= 5.5:
+                im.putpixel((x, y), (150, 154, 158, 255) if d > 4.6 else (186, 190, 194, 255))
+    for x, y in ((6, 6), (7, 6), (8, 7), (7, 8), (6, 9)):
+        dot(im, x, y, '#8a8e92')
+    return im
+
+
+def item_receipt():
+    im = clear()
+    fill(im, 5, 1, 11, 15, '#f2f0e6')
+    for y in range(3, 14, 2):
+        for x in range(6, 10):
+            if (x + y) % 3:
+                dot(im, x, y, '#8a8a90')
+    dot(im, 10, 14, '#d8d6cc'); dot(im, 5, 1, '#d8d6cc')   # a corner curled
+    return im
+
+
+def item_coffee():
+    im = clear()
+    fill(im, 5, 5, 11, 15, '#f2eee0')
+    fill(im, 4, 4, 12, 6, '#2a2a2c')                       # the lid
+    fill(im, 5, 9, 11, 12, '#7a4a2a')                      # the sleeve
+    for x, y in ((7, 1), (8, 2), (9, 1)):
+        dot(im, x, y, '#c8ccd0', 160)
+    return im
+
+
+def item_candy():
+    im = clear()
+    fill(im, 2, 6, 14, 11, '#5a3018')                      # the wrapper
+    fill(im, 6, 6, 9, 11, '#e07a2a')                       # its orange band
+    dot(im, 1, 7, '#4a2614'); dot(im, 1, 9, '#4a2614'); dot(im, 14, 7, '#4a2614'); dot(im, 14, 9, '#4a2614')
+    return im
+
+
+ITEMS = {'lowry_ticket': (item_ticket, 'Ticket'), 'lowry_quarter': (item_quarter, 'Quarter'), 'lowry_receipt': (item_receipt, 'Receipt'),
+         'lowry_coffee': (item_coffee, 'Coffee'), 'lowry_candy': (item_candy, 'Candy bar')}
+
+
+def textures():
+    t = {'cream': noisy(CREAM, 7001), 'panel': noisy(PANEL, 7002), 'moquette': noisy(MOQUETTE, 7003), 'vinyl': noisy(VINYL, 7004),
+         'chrome': noisy(CHROME, 7005), 'rubber': noisy(RUBBER, 7006), 'brick': noisy(BRICK, 7007), 'enamel': noisy(ENAMEL, 7008),
+         'steel': noisy(STEEL, 7009), 'wood': noisy(WOOD, 7010), 'snow': noisy(SNOW, 7011), 'couch': noisy(BROWN_VINYL, 7012),
+         'machine_side': noisy(['#5a1e1e', '#541c1c', '#602020'], 7013), 'paper_edge': noisy(['#f2f0e6', '#eeece2'], 7014),
+         'seat_back': seat_back(), 'dash': dash(), 'dash_top': dash_top(), 'window': glass(3, 120, 4), 'windshield': glass(9, 90, 2),
+         'roof_light': roof_light(), 'stair': stair(), 'coach_door': coach_door(False), 'coach_door_top': coach_door(True),
+         'shell': shell(), 'shell_window': shell_window(), 'shell_front': shell_front(), 'shell_wheel': shell_wheel(), 'shell_roof': shell_roof(),
+         'wheel': wheel(), 'chair': chair(), 'board': board(), 'clock': clock(), 'shutter': shutter(), 'bin': bin_side(),
+         'bay_door': bay_door(), 'drifted': drifted(), 'leaf': leaf(False), 'leaf_top': leaf(True), 'ceiling_light': ceiling_light(),
+         'lockers': lockers(), 'books': books(), 'kettle': kettle(), 'cabinet': cabinet(), 'route_map': route_map(), 'papers': papers(),
+         'desk': desk(), 'mic': mic(), 'canopy': canopy(), 'counter': counter(), 'counter_top': counter_top(),
+         'coffee_machine': coffee_machine(), 'candy_rack': candy_rack(), 'register': register(), 'register_top': register_top(),
+         'sign': sign(), 'pole': pole(), 'pole_tip': pole_tip(), 'reflector': reflector()}
+    for n in range(3):
+        t[f'machine_{n}'] = machine(n, False)
+        t[f'machine_top_{n}'] = machine(n, True)
+    for d in DAYS_A + DAYS_B:
+        t[f'day_{d}'] = day(d)
+    for n in range(2):
+        t[f'phone_{n}'] = phone(n == 1)
+        t[f'bin_top_{n}'] = bin_top(n == 1)
+    out = {f'block/lowry/{k}.png': v for k, v in t.items()}
+    out.update({f'item/{k}.png': f() for k, (f, _) in ITEMS.items()})
+    return out
+
+
+FULL = [0, 0, 16, 16]
+
+
+def model(elements, textures, particle, render='cutout'):
+    return {'ambientocclusion': True, 'render_type': 'minecraft:' + render, 'textures': {**{k: P + v for k, v in textures.items()}, 'particle': P + particle}, 'elements': elements}
+
+
+def el(lo, hi, faces, whole=()):
+    """An element whose faces named in `whole` show their texture entire, however small the face."""
+    return element(lo, hi, faces, uv={f: FULL for f in whole} or None)
+
+
+def cube(sides, up=None, down=None, north=None):
+    faces = {'all': sides}
+    if up:
+        faces['up'] = up
+    if down:
+        faces['down'] = down
+    if north:
+        faces['north'] = north
+    return el([0, 0, 0], [16, 16, 16], faces)
+
+
+def fitting_models():
+    m = {}
+    seat = [el([7, 0, 5], [9, 4, 9], {'all': 'c'}), el([1, 4, 2], [15, 7, 13], {'all': 'm'}), el([1, 7, 12], [15, 20, 15], {'all': 'm', 'north': 'b'}, ('north',))]
+    m['seat_0'] = model(seat, {'c': 'chrome', 'm': 'moquette', 'b': 'seat_back'}, 'moquette')
+    m['seat_driver_0'] = model([el([7, 0, 5], [9, 4, 9], {'all': 'c'}), el([1, 4, 2], [15, 7, 13], {'all': 'v'}), el([1, 7, 12], [15, 22, 15], {'all': 'v'}),
+                                el([3, 10, -6], [13, 20, -5], {'north': 'w', 'south': 'w'}, ('north', 'south')), el([7.5, 8, -5], [8.5, 10, 0], {'all': 'v'})],
+                               {'c': 'chrome', 'v': 'vinyl', 'w': 'wheel'}, 'vinyl')
+    m['dash_0'] = model([cube('p', up='t', north='d')], {'p': 'vinyl', 't': 'dash_top', 'd': 'dash'}, 'vinyl')
+    m['panel_0'] = model([el([0, 0, 0], [16, 16, 16], {'all': 'c', 'north': 'p'})], {'c': 'cream', 'p': 'panel'}, 'panel')
+    for kind, tex, bars in (('window', 'window', True), ('windshield', 'windshield', False)):
+        parts = [el([0, 0, 7.5], [16, 16, 8.5], {'north': 'g', 'south': 'g'}, ('north', 'south')), el([0, 0, 6], [16, 1, 10], {'all': 'r'})]
+        if bars:
+            parts += [el([0, 15, 6], [16, 16, 10], {'all': 'r'}), el([0, 1, 6], [1, 15, 10], {'all': 'r'}), el([15, 1, 6], [16, 15, 10], {'all': 'r'})]
+        m[f'{kind}_0'] = model(parts, {'g': tex, 'r': 'rubber'}, 'rubber', 'translucent')
+    m['roof_light_0'] = model([el([4, 15, 2], [12, 16, 14], {'all': 'c', 'down': 'l'}, ('down',))], {'c': 'chrome', 'l': 'roof_light'}, 'roof_light')
+    m['stairwell_0'] = model([el([0, 0, 0], [16, 8, 16], {'all': 'r', 'up': 's'}, ('up',))], {'r': 'rubber', 's': 'stair'}, 'rubber')
+    for kind, tex in (('front_door', 'coach_door'), ('front_door_top', 'coach_door_top'), ('front_leaf', 'leaf'), ('front_leaf_top', 'leaf_top')):
+        edge = 'rubber' if kind.startswith('front_door') else 'chrome'
+        m[f'{kind}_0'] = model([el([0, 0, 7], [16, 16, 9], {'all': 'e', 'north': 'd', 'south': 'd'}, ('north', 'south'))], {'e': edge, 'd': tex}, edge)
+        m[f'{kind}_1'] = model([el([0, 0, 6], [3, 16, 10], {'all': 'e', 'east': 'd', 'west': 'd'}, ('east', 'west')),
+                                el([13, 0, 6], [16, 16, 10], {'all': 'e', 'east': 'd', 'west': 'd'}, ('east', 'west'))], {'e': edge, 'd': tex}, edge)
+    spruce = {'bottom': 'minecraft:block/spruce_door_bottom', 'top': 'minecraft:block/spruce_door_top'}
+    m['rear_door_0'] = {'parent': 'minecraft:block/door_bottom_left', 'textures': {**spruce, 'particle': 'minecraft:block/spruce_door_bottom'}}
+    m['rear_door_top_0'] = {'parent': 'minecraft:block/door_top_left', 'textures': {**spruce, 'particle': 'minecraft:block/spruce_door_top'}}
+    m['shell_0'] = model([cube('s', up='c', down='c')], {'s': 'shell', 'c': 'cream'}, 'cream')
+    m['shell_window_0'] = model([cube('w', up='c', down='c')], {'w': 'shell_window', 'c': 'cream'}, 'cream')
+    m['shell_front_0'] = model([cube('s', up='c', down='c', north='f')], {'s': 'shell', 'c': 'cream', 'f': 'shell_front'}, 'cream')
+    m['shell_wheel_0'] = model([cube('w', up='c', down='c')], {'w': 'shell_wheel', 'c': 'cream'}, 'cream')
+    m['shell_roof_0'] = model([cube('c', up='r')], {'c': 'cream', 'r': 'shell_roof'}, 'cream')
+    m['chair_row_0'] = model([el([0, 0, 6], [16, 2, 10], {'all': 's'}), el([7.5, 2, 7], [8.5, 10, 9], {'all': 's'}),
+                              el([1, 5, 2], [7.5, 6.5, 13], {'all': 'f'}), el([8.5, 5, 2], [15, 6.5, 13], {'all': 'f'}),
+                              el([1, 6.5, 12], [7.5, 15, 13.5], {'all': 'f'}), el([8.5, 6.5, 12], [15, 15, 13.5], {'all': 'f'}),
+                              el([3, 2, 7], [4, 5, 9], {'all': 's'}), el([12, 2, 7], [13, 5, 9], {'all': 's'})], {'s': 'steel', 'f': 'chair'}, 'chair')
+    for n in range(3):
+        m[f'machine_{n}'] = model([el([1, 0, 1], [15, 16, 16], {'all': 's', 'north': 'f'}, ('north',))], {'s': 'machine_side', 'f': f'machine_{n}'}, 'machine_side')
+        m[f'machine_top_{n}'] = model([el([1, 0, 1], [15, 16, 16], {'all': 's', 'north': 'f'}, ('north',))], {'s': 'machine_side', 'f': f'machine_top_{n}'}, 'machine_side')
+    m['board_0'] = model([el([0, 0, 12], [16, 16, 16], {'all': 's', 'north': 'f'}, ('north',))], {'s': 'steel', 'f': 'board'}, 'steel')
+    for kind, days in (('board_day_a', DAYS_A), ('board_day_b', DAYS_B)):
+        for n, d in enumerate(days):
+            m[f'{kind}_{n}'] = model([el([0, 0, 12], [16, 16, 16], {'all': 's', 'north': 'f'}, ('north',))], {'s': 'steel', 'f': f'day_{d}'}, 'steel')
+    m['clock_0'] = model([el([3, 3, 14], [13, 13, 16], {'all': 's', 'north': 'f'}, ('north',))], {'s': 'steel', 'f': 'clock'}, 'clock')
+    for n in range(2):
+        m[f'phone_{n}'] = model([el([4, 1, 11], [12, 15, 16], {'all': 'c', 'north': 'f'}, ('north',))], {'c': 'chrome', 'f': f'phone_{n}'}, 'chrome')
+        m[f'bin_{n}'] = model([el([3, 0, 3], [13, 13, 13], {'all': 's', 'up': 't'}, ('up',))], {'s': 'bin', 't': f'bin_top_{n}'}, 'bin')
+    m['shutter_0'] = model([cube('b', north='s')], {'b': 'brick', 's': 'shutter'}, 'shutter')
+    m['bell_0'] = model([el([5, 0, 5], [11, 1, 11], {'all': 's'}), el([6, 1, 6], [10, 3, 10], {'all': 'c'}), el([7.5, 3, 7.5], [8.5, 4, 8.5], {'all': 'c'})],
+                        {'s': 'steel', 'c': 'chrome'}, 'chrome')
+    m['bay_door_0'] = model([el([0, 11, 8], [16, 16, 16], {'all': 'd'})], {'d': 'bay_door'}, 'bay_door')
+    m['bay_door_1'] = model([el([0, 0, 6], [16, 16, 10], {'all': 's', 'north': 'd', 'south': 'd'}, ('north', 'south'))], {'s': 'steel', 'd': 'bay_door'}, 'bay_door')
+    m['drifted_glass_0'] = model([cube('g')], {'g': 'drifted'}, 'drifted')
+    m['ceiling_light_0'] = model([el([2, 14, 5], [14, 16, 11], {'all': 's', 'down': 'l'}, ('down',))], {'s': 'steel', 'l': 'ceiling_light'}, 'ceiling_light')
+    m['lockers_0'] = model([el([0, 0, 2], [16, 16, 16], {'all': 'e', 'north': 'f'}, ('north',))], {'e': 'enamel', 'f': 'lockers'}, 'enamel')
+    m['couch_0'] = model([el([0, 0, 1], [16, 8, 15], {'all': 'c'}), el([0, 8, 11], [16, 14, 15], {'all': 'c'})], {'c': 'couch'}, 'couch')
+    m['paperbacks_0'] = model([el([0, 0, 8], [16, 14, 16], {'all': 'w', 'north': 'b'}, ('north',))], {'w': 'wood', 'b': 'books'}, 'wood')
+    m['kettle_0'] = model([el([0, 0, 1], [16, 15, 16], {'all': 'e', 'north': 'f', 'up': 't'}, ('north',)), el([5, 15, 5], [10, 20, 10], {'all': 'k'}),
+                           el([10, 16, 7], [11, 19, 8], {'all': 'k'})], {'e': 'enamel', 'f': 'cabinet', 't': 'counter_top', 'k': 'kettle'}, 'enamel')
+    m['route_map_0'] = model([el([0, 0, 15], [16, 16, 16], {'all': 'm'}, ('north', 'south'))], {'m': 'route_map'}, 'route_map')
+    desk_parts = [el([0, 0, 1], [16, 13, 15], {'all': 'w', 'north': 'd'}, ('north',)), el([0, 13, 0], [16, 15, 16], {'all': 'w'})]
+    m['papers_0'] = model(desk_parts + [el([3, 15, 2], [12, 15.5, 11], {'all': 'e', 'up': 'p'}, ('up',)), el([4, 15.5, 3], [13, 16, 12], {'all': 'e', 'up': 'p'}, ('up',))],
+                          {'w': 'wood', 'd': 'desk', 'e': 'paper_edge', 'p': 'papers'}, 'wood')
+    m['mic_0'] = model(desk_parts + [el([6, 15, 6], [10, 16, 10], {'all': 's'}), el([7.5, 16, 7.5], [8.5, 22, 8.5], {'all': 's'}), el([7, 22, 6.5], [9, 25, 9.5], {'all': 'm'})],
+                       {'w': 'wood', 'd': 'desk', 's': 'steel', 'm': 'mic'}, 'wood')
+    m['canopy_0'] = model([el([0, 12, 0], [16, 16, 16], {'all': 's', 'down': 'c', 'up': 'n'})], {'s': 'steel', 'c': 'canopy', 'n': 'snow'}, 'steel')
+    counter_body = el([0, 0, 0], [16, 15, 16], {'all': 'w', 'north': 'f', 'up': 't'}, ('north',))
+    m['kiosk_counter_0'] = model([counter_body], {'w': 'wood', 'f': 'counter', 't': 'counter_top'}, 'wood')
+    m['kiosk_coffee_0'] = model([counter_body, el([3, 15, 6], [13, 25, 14], {'all': 'k', 'north': 'm'}, ('north',))],
+                                {'w': 'wood', 'f': 'counter', 't': 'counter_top', 'k': 'vinyl', 'm': 'coffee_machine'}, 'wood')
+    m['kiosk_candy_0'] = model([counter_body, el([2, 15, 4], [14, 22, 12], {'all': 'c', 'north': 'r'}, ('north',))],
+                               {'w': 'wood', 'f': 'counter', 't': 'counter_top', 'c': 'chrome', 'r': 'candy_rack'}, 'wood')
+    m['kiosk_register_0'] = model([counter_body, el([3, 15, 5], [13, 20, 13], {'all': 'g', 'north': 'r'}, ('north',))],
+                                  {'w': 'wood', 'f': 'counter', 't': 'counter_top', 'g': 'register_top', 'r': 'register'}, 'wood')
+    m['kiosk_sign_0'] = model([el([1, 2, 14], [15, 14, 16], {'all': 's', 'north': 'f'}, ('north',))], {'s': 'steel', 'f': 'sign'}, 'sign')
+    m['snow_pole_0'] = model([el([7.5, 0, 7.5], [8.5, 22, 8.5], {'all': 'p'}), el([7.5, 22, 7.5], [8.5, 26, 8.5], {'all': 't'}),
+                              el([6.5, 18, 7], [9.5, 20, 7.5], {'all': 'r'}, ('north', 'south'))], {'p': 'pole', 't': 'pole_tip', 'r': 'reflector'}, 'pole')
+    return m
+
+
+KINDS = ['seat', 'seat_driver', 'dash', 'panel', 'window', 'windshield', 'roof_light', 'stairwell', 'front_door', 'front_door_top', 'rear_door', 'rear_door_top',
+         'shell', 'shell_window', 'shell_front', 'shell_wheel', 'shell_roof',
+         'chair_row', 'machine', 'machine_top', 'board', 'board_day_a', 'board_day_b', 'clock', 'phone', 'shutter', 'bell', 'bin', 'bay_door', 'drifted_glass',
+         'front_leaf', 'front_leaf_top', 'ceiling_light', 'lockers', 'couch', 'paperbacks', 'kettle', 'route_map', 'papers', 'mic', 'canopy',
+         'kiosk_counter', 'kiosk_coffee', 'kiosk_candy', 'kiosk_register', 'kiosk_sign', 'snow_pole']
+STAGES = {**{k: 1 for k in KINDS}, 'front_door': 2, 'front_door_top': 2, 'phone': 2, 'bin': 2, 'bay_door': 2, 'front_leaf': 2, 'front_leaf_top': 2,
+          'machine': 3, 'machine_top': 3, 'board_day_a': 4, 'board_day_b': 4}
+FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
+# The rear doors are the game's own door, drawn facing east; the fittings are drawn facing north.
+VANILLA_DOOR = {'rear_door', 'rear_door_top'}
+
+
+def files():
+    out = {f'models/block/lowry/{k}.json': v for k, v in fitting_models().items()}
+    variants = {}
+    for kind in KINDS:
+        for facing, y in FACING_Y.items():
+            if kind in VANILLA_DOOR:
+                y = (y + 270) % 360
+            for stage in range(4):
+                drawn = stage if stage < STAGES[kind] else STAGES[kind] - 1
+                v = {'model': NS + f'block/lowry/{kind}_{drawn}'}
+                if y:
+                    v['y'] = y
+                variants[f'facing={facing},kind={kind},stage={stage}'] = v
+    out['blockstates/lowry_fitting.json'] = {'variants': variants}
+    for item in ITEMS:
+        out[f'models/item/{item}.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + f'item/{item}'}}
+    return out
+
+
+NAMES = {'block.the_oldest_house.lowry_fitting': 'Coach and Terminal Fittings', **{f'item.the_oldest_house.{k}': n for k, (_, n) in ITEMS.items()}}
+
+
+def main():
+    check = argparse.ArgumentParser(); check.add_argument('--check', action='store_true'); check = check.parse_args().check
+    images, data = textures(), files()
+    models = fitting_models()
+    for kind in KINDS:
+        for stage in range(STAGES[kind]):
+            assert f'{kind}_{stage}' in models, (kind, stage)
+    for key, obj in models.items():
+        for tex in obj.get('textures', {}).values():
+            if tex.startswith('minecraft:'):
+                continue
+            assert f'block/lowry/{tex.split("lowry/")[1]}.png' in images, (key, tex)
+    for rel, im in images.items():
+        assert im.size == (16, 16)
+        path = A / 'textures' / rel
+        if check:
+            with Image.open(path) as actual:
+                assert actual.convert('RGBA').tobytes() == im.tobytes(), rel
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True); im.save(path, optimize=True)
+    for rel, obj in data.items():
+        path = A / rel
+        if check:
+            assert json.loads(path.read_text()) == flicker.settled(obj), rel
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True); path.write_text(flicker.dumps(obj, indent=2) + '\n')
+    lang_path = A / 'lang/en_us.json'; lang = json.loads(lang_path.read_text())
+    if check:
+        for key, name in NAMES.items():
+            assert lang.get(key) == name, key
+    else:
+        lang.update(NAMES); lang_path.write_text(flicker.dumps(lang, indent=2, ensure_ascii=False) + '\n')
+    print(('Verified' if check else 'Drew') + f' the coach and Lowry Transfer: {len(images)} textures, {len(data)} models and states.')
+
+
+if __name__ == '__main__':
+    main()

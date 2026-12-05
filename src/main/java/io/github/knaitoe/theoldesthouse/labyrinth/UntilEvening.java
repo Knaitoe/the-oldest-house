@@ -47,6 +47,8 @@ public final class UntilEvening {
     public static Set<UUID> places(BlockPos b){var r=run(b);return r==null?Set.of():Set.copyOf(r.roll);}
 
     public static void build(ServerLevel l,BlockPos b){LowrySite.build(l,b);}
+    /** A fitting used by hand; the ride and the kiosk decide what each does (Tasks 6 and 7). */
+    public static boolean use(ServerPlayer p,BlockPos pos,net.minecraft.world.level.block.state.BlockState s){return false;}
 
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var l=p.serverLevel();var r=RUNS.computeIfAbsent(b.asLong(),k->new Run(b,l.getGameTime()));

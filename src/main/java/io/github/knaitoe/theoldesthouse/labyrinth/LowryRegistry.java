@@ -1,0 +1,49 @@
+package io.github.knaitoe.theoldesthouse.labyrinth;
+
+import com.mojang.serialization.MapCodec;
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.*;
+
+/**
+ * 0.4.770, Until Evening (docs/UNTIL_EVENING_0_4_770.md): the coach's and the terminal's fittings, the things a reader is handed on the
+ * ride in, and the ride's sounds. Drawn by tools/draw_lowry_art.py; heard from tools/generate_lowry_audio.py.
+ */
+public final class LowryRegistry {
+    private static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks(TheOldestHouse.MOD_ID);
+    private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(TheOldestHouse.MOD_ID);
+    private static final DeferredRegister<MapCodec<? extends Block>> CODECS=DeferredRegister.create(Registries.BLOCK_TYPE,TheOldestHouse.MOD_ID);
+    private static final DeferredRegister<SoundEvent> SOUNDS=DeferredRegister.create(Registries.SOUND_EVENT,TheOldestHouse.MOD_ID);
+    private static BlockBehaviour.Properties fixed(Block like){return BlockBehaviour.Properties.ofFullCopy(like).strength(-1,3600000).noLootTable();}
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<LowryBlock>> FITTING_TYPE=CODECS.register("lowry_fitting",()->LowryBlock.CODEC);
+    public static final DeferredBlock<LowryBlock> FITTING=BLOCKS.registerBlock("lowry_fitting",LowryBlock::new,fixed(Blocks.IRON_BLOCK).noOcclusion().lightLevel(LowryBlock::light));
+    /** The ticket with the reader's name on it, a quarter of the change, the kiosk's receipt; what the kiosk sells: a coffee, a candy bar. */
+    public static final DeferredItem<Item> TICKET=ITEMS.registerSimpleItem("lowry_ticket",new Item.Properties().stacksTo(1)),
+        QUARTER=ITEMS.registerSimpleItem("lowry_quarter",new Item.Properties().stacksTo(16)),
+        RECEIPT=ITEMS.registerSimpleItem("lowry_receipt",new Item.Properties().stacksTo(1)),
+        CANDY=ITEMS.registerSimpleItem("lowry_candy",new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(2).saturationModifier(.1F).build()));
+    public static final DeferredItem<Coffee> COFFEE=ITEMS.registerItem("lowry_coffee",Coffee::new,new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(1).saturationModifier(.1F).alwaysEdible().build()));
+    private static DeferredHolder<SoundEvent,SoundEvent> sound(String id){return SOUNDS.register(id,()->SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,id)));}
+    /** The engine pulling, the engine idling, the wind on the coach, the coach's door, the kiosk's register and its bell, the terminal's
+     * lights humming. */
+    public static final DeferredHolder<SoundEvent,SoundEvent> ENGINE=sound("lowry.engine"),IDLE=sound("lowry.idle"),WIND=sound("lowry.wind"),
+        COACH_DOOR=sound("lowry.coach_door"),REGISTER=sound("lowry.register"),KIOSK_BELL=sound("lowry.kiosk_bell"),HUM=sound("lowry.hum");
+    private LowryRegistry(){}
+    public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);SOUNDS.register(bus);}
+
+    /** A paper cup of coffee from the kiosk, drunk rather than eaten. */
+    public static final class Coffee extends Item {
+        public Coffee(Properties p){super(p);}
+        @Override public UseAnim getUseAnimation(ItemStack stack){return UseAnim.DRINK;}
+    }
+}

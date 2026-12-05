@@ -3,6 +3,9 @@ package io.github.knaitoe.theoldesthouse.gametest;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.AABB;
@@ -55,5 +58,43 @@ public final class UntilEveningTests {
             .thenIdle(40)
             .thenExecute(()->{var p=f.players.get(0);h.assertTrue(LiteraryVignettes.current(p)==P&&UntilEvening.running(f.base(P)),"two seconds on, the reader is still in and the place still running");})
             .thenSucceed();
+    }
+
+    /** How many stages each fitting has, its light, and which have no collision (in the stages given, or in all). */
+    private static final Map<LowryBlock.Kind,Integer> STAGES=new EnumMap<>(LowryBlock.Kind.class);
+    static{
+        for(var k:LowryBlock.Kind.values())STAGES.put(k,1);
+        for(var k:List.of(LowryBlock.Kind.FRONT_DOOR,LowryBlock.Kind.FRONT_DOOR_TOP,LowryBlock.Kind.PHONE,LowryBlock.Kind.BIN,LowryBlock.Kind.BAY_DOOR,LowryBlock.Kind.FRONT_LEAF,LowryBlock.Kind.FRONT_LEAF_TOP))STAGES.put(k,2);
+        for(var k:List.of(LowryBlock.Kind.MACHINE,LowryBlock.Kind.MACHINE_TOP))STAGES.put(k,3);
+        for(var k:List.of(LowryBlock.Kind.BOARD_DAY_A,LowryBlock.Kind.BOARD_DAY_B))STAGES.put(k,4);
+    }
+    private static int light(LowryBlock.Kind k){return switch(k){case ROOF_LIGHT->9;case CEILING_LIGHT->13;case KIOSK_SIGN->15;case CLOCK->4;case MACHINE,MACHINE_TOP->7;default->0;};}
+    private static boolean passable(LowryBlock.Kind k,int stage){return switch(k){
+        case ROOF_LIGHT,CLOCK,PHONE,BELL,CEILING_LIGHT,ROUTE_MAP,KIOSK_SIGN,SNOW_POLE->true;
+        case FRONT_DOOR,FRONT_DOOR_TOP,FRONT_LEAF,FRONT_LEAF_TOP->stage==1;
+        case BAY_DOOR->stage==0;
+        default->false;};}
+
+    /** Every fitting, in every stage it has, places, is drawn, gives its light, and stops a body or not as it should; the things carried are drawn too. */
+    @GameTest(template="empty",batch="until_evening",timeoutTicks=200)
+    public static void everyFittingHasItsShapeAndLight(GameTestHelper h){
+        var at=new BlockPos(1,2,1);
+        for(var k:LowryBlock.Kind.values()){
+            h.assertTrue(LowryBlock.stages(k)==STAGES.get(k),k+" has "+STAGES.get(k)+" stages, not "+LowryBlock.stages(k));
+            for(int stage=0;stage<STAGES.get(k);stage++){
+                var s=LowryBlock.of(k,Direction.NORTH,stage);
+                h.setBlock(at,s);var placed=h.getBlockState(at);
+                h.assertTrue(LowryBlock.is(placed,k)&&LowryBlock.stage(placed)==stage,k+" "+stage+" places");
+                var name=k.getSerializedName()+"_"+stage;
+                h.assertTrue(TheOldestHouse.class.getResource("/assets/the_oldest_house/models/block/lowry/"+name+".json")!=null,name+" is drawn");
+                h.assertTrue(placed.getLightEmission()==light(k),name+" gives light "+light(k)+", not "+placed.getLightEmission());
+                h.assertTrue(placed.getCollisionShape(h.getLevel(),h.absolutePos(at)).isEmpty()==passable(k,stage),name+(passable(k,stage)?" lets a body through":" stops a body"));
+            }
+        }
+        for(var item:List.of(LowryRegistry.TICKET,LowryRegistry.QUARTER,LowryRegistry.RECEIPT,LowryRegistry.COFFEE,LowryRegistry.CANDY)){
+            var id=BuiltInRegistries.ITEM.getKey(item.get()).getPath();
+            h.assertTrue(TheOldestHouse.class.getResource("/assets/the_oldest_house/models/item/"+id+".json")!=null,id+" is drawn");
+        }
+        h.succeed();
     }
 }

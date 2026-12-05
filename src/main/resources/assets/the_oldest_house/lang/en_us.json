@@ -2268,5 +2268,11 @@
   "subtitles.the_oldest_house.cold_room.bed": "A bed frame knocks",
   "subtitles.the_oldest_house.cold_room.drawer": "A drawer slides out",
   "subtitles.the_oldest_house.cold_room.voice": "Someone speaks low",
-  "subtitles.the_oldest_house.bleed.until_evening": "An engine idles and wind drives snow, behind a door"
+  "subtitles.the_oldest_house.bleed.until_evening": "An engine idles and wind drives snow, behind a door",
+  "block.the_oldest_house.lowry_fitting": "Coach and Terminal Fittings",
+  "item.the_oldest_house.lowry_ticket": "Ticket",
+  "item.the_oldest_house.lowry_quarter": "Quarter",
+  "item.the_oldest_house.lowry_receipt": "Receipt",
+  "item.the_oldest_house.lowry_coffee": "Coffee",
+  "item.the_oldest_house.lowry_candy": "Candy bar"
 }

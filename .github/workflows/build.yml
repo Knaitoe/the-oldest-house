@@ -178,6 +178,7 @@ jobs:
           python3 tools/draw_pantry_fittings.py --check
           python3 tools/generate_pantry_audio.py --check
           python3 tools/draw_pinehook_art.py --check
+          python3 tools/draw_lowry_art.py --check
           python3 tools/generate_pinehook_audio.py --check
           python3 tools/draw_yard_fittings.py --check
           python3 tools/generate_yard_audio.py --check

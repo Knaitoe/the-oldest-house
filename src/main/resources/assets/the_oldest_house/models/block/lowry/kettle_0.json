@@ -1,0 +1,163 @@
+{
+  "ambientocclusion": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "e": "the_oldest_house:block/lowry/enamel",
+    "f": "the_oldest_house:block/lowry/cabinet",
+    "t": "the_oldest_house:block/lowry/counter_top",
+    "k": "the_oldest_house:block/lowry/kettle",
+    "particle": "the_oldest_house:block/lowry/enamel"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "to": [
+        16,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#f",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#e"
+        },
+        "east": {
+          "texture": "#e"
+        },
+        "west": {
+          "texture": "#e"
+        },
+        "up": {
+          "texture": "#t"
+        },
+        "down": {
+          "texture": "#e"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        15,
+        5
+      ],
+      "to": [
+        10,
+        20,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#k",
+          "uv": [
+            6,
+            11,
+            11,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#k",
+          "uv": [
+            5,
+            11,
+            10,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#k",
+          "uv": [
+            6,
+            11,
+            11,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#k",
+          "uv": [
+            5,
+            11,
+            10,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#k"
+        },
+        "down": {
+          "texture": "#k"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        16,
+        7
+      ],
+      "to": [
+        11,
+        19,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#k",
+          "uv": [
+            5,
+            13,
+            6,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#k",
+          "uv": [
+            10,
+            13,
+            11,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#k",
+          "uv": [
+            8,
+            13,
+            9,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#k",
+          "uv": [
+            7,
+            13,
+            8,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#k"
+        },
+        "down": {
+          "texture": "#k"
+        }
+      }
+    }
+  ]
+}
