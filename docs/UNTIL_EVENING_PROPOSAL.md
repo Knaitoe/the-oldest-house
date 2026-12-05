@@ -4,7 +4,8 @@ The owner, 25 November:
 
 > Can you design a vignette based on ck walker's whitefall? Don't script anything, just build a design document
 
-This is that document. **Nothing is built, and nothing will be until the owner has read it.** I read the story in full on the
+This is that document. **The owner read it on December 5 and answered its questions (Decisions, at the end). It is being built in
+the eight parts under "How it would be built".** I read the story in full on the
 author's site (ck-walker.com/whitefall) before writing this. Every name, number and line below is mine unless it is marked as
 the story's.
 
@@ -17,9 +18,11 @@ the story's.
 - **The reader's own hunger is the clock.** Food from outside the terminal does nothing there. What the reader eats, gives away,
   trades, steals and burns is the play, and all of it is kept.
 - **Time passes when the reader sleeps,** and it passes badly: they lie down on day 2 and the board says day 4.
-- **It ends with a plate.** On the last day somebody hands the reader meat and says whose it was. Then the bay doors open.
+- **The last day brings a plate.** On day 19 somebody hands the reader meat and says whose it was. Then the bay doors open.
 - **It was one night.** On the bus out, the receipt in the reader's pocket, the clock outside the House and the reader's own food
   bar all say so. Nobody explains it.
+- **The last thing is a candy bar.** Two rows up on the bus out, Rudd takes one out of his sack and holds it out to the reader:
+  one to each reader, if there are several.
 
 ## What the story brings, and what is left behind
 
@@ -48,7 +51,8 @@ Left behind:
 
 - The narrator, his girlfriend and their story. The reader is nobody's stand-in and has no written past.
 - The bus fight and the harassment on the way there. Nothing sexual is in the vignette at all.
-- The baby that stops crying, and the teenager chosen for the pot. Everyone who can be hurt here is grown (question 8).
+- The baby that stops crying. One child in the reader's camp is enough. Children are not spared here (Decisions, 8): the boy in
+  the reader's camp can die like anyone, and the one Rudd comes for on day 19 is fifteen.
 - Named killings on stage: the barrel, the rope, the hammer. What the fed camp does is found afterwards, never watched.
 - Seventy people. The terminal holds about twenty-six.
 
@@ -159,15 +163,16 @@ rest as company.
 | **Odile** | A student nurse going home for the holiday. | Keeps the count and sets the ration. The first of the camp to go, if nobody feeds her. |
 | **Benny Aldana** | Draws in a pad: the same ridge from memory, over and over. | Talks about somebody at home and changes the story on day 17. He is the one with the plate. |
 | **Ro** | Left somewhere in a hurry and will not say where. Plays cards for peanut shells. | Says what the camp will not. Plays the reader for shares if asked, and wins. |
-| **Mrs. Tran and Daniel** | A mother and her small boy. | The camp feeds the boy first, always. He is never hungry on screen and never harmed (question 8). |
+| **Mrs. Tran and Daniel** | A mother and her small boy. | The camp feeds the boy first while it can. He is as hungry as the box makes him, thins like the others, and can die like anyone, of hunger or of cold, from day 10: said, never shown. A reader can feed him or take from him. |
 
 **The fed camp** (takes the staff room on day 14):
 
-- **Hollis Rudd**, in a team sweatshirt: easy, generous with a candy bar on day 2, and the first to say every camp is on its own.
+- **Hollis Rudd**, in a team sweatshirt, with a canvas sack he never puts down: easy, generous with a candy bar out of the sack
+  on day 2, and the first to say every camp is on its own.
   *"Play nice"* is the story's phrase for him and is not used; his is *"Let's all stay friends."*
 - **Dena** and **the big man, Cope**, who do what he asks.
 
-**The poor camp:** **Gil Pruett** and his grown daughter **Marnie**, who trade first, lose a fight on day 4, and are gone by
+**The poor camp:** **Gil Pruett**, his grown daughter **Marnie** and his son **Lyle**, fifteen, who trade first, lose a fight on day 4, and are gone by
 day 19, some down the cut and some not.
 
 **The quiet camp:** **Ada Voss**, who warns the reader on day 2, offers to pool on day 7, and on day 17 asks her own people to
@@ -180,8 +185,8 @@ use her.
 ## Day 19
 
 - The quiet camp's chairs are empty and their bin is cold. The staff door is shut and there is smoke under it.
-- Rudd comes out for one more: a young man of the poor camp, named and grown. The reader can stand in front of him. If they do,
-  they and Ro are beaten down and Walt is hurt getting between; if they do not, the young man goes through the door. Either way
+- Rudd comes out for one more: Lyle, the poor camp's boy. The reader can stand in front of him. If they do, they and Ro are
+  beaten down and Walt is hurt getting between; if they do not, Lyle goes through the door. Either way
   the reader is on the floor of their own corner within the minute.
 - Benny brings a plate from the bin fire. He says it is Walt, and that Walt said yes. If the reader heard Walt give his leave on
   day 17 they know it is true; if they slept through it they have Benny's word.
@@ -209,7 +214,7 @@ same outcome as the plate.
 ## The bus out, and one night
 
 - The reader boards. The driver asks for the ticket and tears it. The seats hold whoever lived: their own camp's survivors, and
-  Rudd, two rows up, who nods.
+  Rudd, two rows up, his sack on the seat beside him.
 - **The receipt.** It is still in the reader's pocket. Its day and hour are the day and hour of the last stop, and the driver's
   dashboard clock is eleven hours on from it.
 - **The clock outside.** The whole stay advances the world's time by one night and no more. A reader who came in at dusk steps out
@@ -217,8 +222,14 @@ same outcome as the plate.
 - **The gauge.** Put back to what it was.
 - **The journal.** If the reader wrote in it, their pages are there, headed by the House with the board's days: 1, 2, 4, 7 and on.
   Torn-out pages stay torn out.
-- The coach's door opens on the hall. Behind the reader, the door they first came by is a plain passage, as every finished
-  story's is. No route in the House leads back to Lowry.
+- **The candy bar (the owner's ending).** The last thing in the vignette. Once the coach is moving, Rudd turns round in his seat,
+  takes a candy bar out of his sack and holds it out across the aisle to the reader: *"Let's all stay friends."* It is the same
+  bar as the terminal's machines sold, in the same wrapper. He offers it to every reader alike, whatever they did at Lowry, and
+  with more than one reader on the bus he has one for each, offered to each in their own seat in turn. A reader can take it or
+  leave his hand out there. Taken, it is an ordinary candy bar and food like any other once they are out. Whether they took it is
+  kept beside the read, and the account's last line says so.
+- When each reader has taken it or turned from it (or after twenty seconds), the coach's door opens on the hall. Behind the reader,
+  the door they first came by is a plain passage, as every finished story's is. No route in the House leads back to Lowry.
 
 ## The account, Witness and what is kept
 
@@ -277,20 +288,33 @@ Eight parts, each playable and checked before the next:
 ## Content
 
 Starvation; death by cold; people eating their dead, said and not shown; the reader can do so knowingly. A beating the reader can
-take part in or stand against. No harm to a child, nothing sexual, no butchery on screen. The door carries the content note
+take part in or stand against. Children are not spared: Daniel can die of hunger or cold, and Lyle, fifteen, is the one Rudd takes
+on day 19. Nothing sexual, and no killing or butchery on screen, for anyone. The door carries the content note
 before the bus, in the manner of Borrasca's trailhead.
 
-## Questions for the owner
+## Approaches
 
-1. **The name.** Lowry Transfer, or Whitefall as the story has it? And the title: *Until Evening*, or the story's own?
-2. **Length.** One sitting of 45 to 60 minutes with a save, or the eight days split over two or three visits? Splitting weakens
-   "it was one night", and I would keep it whole.
-3. **The gauge.** The reader's real food bar, overridden and put back (my choice), or a separate one drawn for the terminal only?
-4. **Journal pages as fuel.** They would be really lost. Keep that, or make it a line in the account only?
-5. **Rudd's table.** In with more than one reader it lets one player sell out the rest. Wanted, or too sour?
-6. **Stealing and the beating.** A reader caught wakes the next day short. Should a second catch end the stay instead?
-7. **The chime afterwards.** In, out, or only once?
-8. **The boy.** Keep Daniel, fed first and never harmed, or have no child in the terminal at all?
-9. **The voice on the phone.** Somebody the reader never places (my choice), or drawn from the House's read of the reader?
-10. **The plate, unrefused.** Is "went out hungry" enough of an ending for a reader who ate nobody and fed everybody, or does it
-    want a line of its own in the Witness account?
+There is one sensible way to build it: a private scene copy on an outdoor site, dealt by the House's door like every other outdoor
+story (Pinehook, Borrasca, the Pell house), with its state saved for each reader. A dimension of its own would be new machinery for
+nothing, and a room inside the labyrinth could not hold the terminal, the bay and the cut together.
+
+## Decisions (December 5)
+
+The owner took the proposed answers to every question but the eighth, and added the ending.
+
+1. **The name.** Lowry Transfer, and the title *Until Evening*. Nothing uses the story's own names.
+2. **Length.** One sitting of 45 to 60 minutes, saved if the reader logs out.
+3. **The gauge.** The reader's real food bar, taken over for the stay and put back exactly.
+4. **Journal pages as fuel.** Really lost.
+5. **Rudd's table.** In, with more than one reader: one player can sell out the rest.
+6. **Stealing and the beating.** Each catch costs a day's share; nothing harsher. A second catch does not end the stay.
+7. **The chime afterwards.** Once only.
+8. **The boy.** The owner: "no harm to children was your own rule, not mine." Daniel is in the terminal and is not spared: the
+   camp feeds him first while it can, and he can die of hunger or cold like anyone, said and never shown. The one Rudd comes for on
+   day 19 is the poor camp's son, Lyle, fifteen. (These two are the builder's reading of the owner's answer, for the owner to
+   correct before part 2.)
+9. **The voice on the phone.** Somebody the reader never places.
+10. **The plate, unrefused.** "Went out hungry" by a reader who ate nobody and fed everybody gets a line of its own in the account.
+
+**The ending (the owner's).** On the bus out, Rudd takes a candy bar from his sack and offers it to the reader, one to each reader
+if there are several. See "The bus out, and one night".
