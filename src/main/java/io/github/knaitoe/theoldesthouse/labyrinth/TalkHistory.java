@@ -36,6 +36,8 @@ public final class TalkHistory {
     static String where(ServerPlayer p){
         String id="";var place=LiteraryVignettes.current(p);if(place!=null)id=place.id();
         if(id.isEmpty()&&HouseDimensions.isHouseDimension(p.level().dimension())){var origin=HouseSavedData.get(p.server).houseOrigin();if(origin!=null){var at=LabyrinthPlaces.placeAt(origin,p.blockPosition());if(at!=null)id=at.id();}}
+        // 0.4.771: Lowry Transfer by the board's day, once the coach is in; the coach before that.
+        if(place==UntilEvening.PLACE){var b=LiteraryVignettes.base(p,place);if(b!=null&&UntilEvening.leg(b)!=null)return UntilEvening.leg(b)==LowryRide.Leg.AT_BAY?"Lowry Transfer, day "+UntilEvening.BOARD[UntilEvening.day(b)]:"the night coach to Lowry Transfer";}
         if(place==GhostsSet.PLACE){var state=LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),place);return "the Barrett house, filming day "+Math.max(1,Math.min(7,state.getInt("FilmDay")));}
         return StaircaseProse.named(id)?StaircaseProse.place(id):"";
     }

@@ -65,6 +65,8 @@ public final class UntilEvening {
         int day;long dayStart;boolean walked;
         /** When the bay doors were last ready to come down but for a busmate still aboard; -1 when they were not. */
         long readyAt=-1;
+        /** The room's talk: the day's next line to look for, and when. */
+        int roomLine;long roomAt;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         int sinceShut(long now){return doorShutAt<0?-1:(int)Math.min(Integer.MAX_VALUE,now-doorShutAt);}
@@ -108,13 +110,15 @@ public final class UntilEvening {
         return begun&&!places(s,b).contains(reader);
     }
     private static CompoundTag saved(net.minecraft.server.MinecraftServer s,BlockPos b){return LabyrinthData.get(s).state(STATE).getCompound(Long.toString(b.asLong()));}
+    /** Whether K's front door stands open as the copy last set it. */
+    static boolean kioskOpen(BlockPos b){var r=run(b);return r!=null&&r.kioskOpen;}
     /** The stay's day, as an index into {@link #BOARD}; 0 when the copy is not running. */
     public static int day(BlockPos b){var r=run(b);return r==null?0:r.day;}
     /** For tests and the days to come: the stay moves on to day index {@code day}. The board shows it, and the people go where it puts
      * them as far as nobody sees them go. */
     public static void toDay(ServerLevel l,BlockPos b,int day){
         var r=run(b);if(r==null)return;
-        r.day=Math.max(0,Math.min(BOARD.length-1,day));r.dayStart=r.now;board(l,r.base,r.day);save(l,r);
+        r.day=Math.max(0,Math.min(BOARD.length-1,day));r.dayStart=r.now;r.roomLine=0;r.roomAt=r.now+LowryPeople.TALK_GAP;board(l,r.base,r.day);save(l,r);
         LowryPeople.ensure(l,r.base,state(r),w->false);
     }
     /** The board's day cell shows the stay's day: four days to a cell's face, two faces. */
@@ -220,6 +224,7 @@ public final class UntilEvening {
             if(in.isEmpty()){if(++r.empty>=EMPTY_RESET){if(!r.bayDown)reset(l,r);RUNS.remove(r.base.asLong());continue;}}else r.empty=0;
             ride(l,r,in,now);
             if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->false);
+            if(r.bayDown&&r.now>=r.roomAt){r.roomAt=r.now+LowryPeople.TALK_GAP;int was=r.roomLine;r.roomLine=LowryPeople.room(l,r.base,state(r),r.roomLine);if(r.roomLine!=was)save(l,r);}
         }
     }
 
@@ -232,7 +237,7 @@ public final class UntilEvening {
             var k=r.base.offset(LowrySite.K);
             boolean open=r.doorShutAt<0&&t>=LowryRide.DOOR_OPENS_AT;
             if(open&&t>=LowryRide.KIOSK_MIN_TICKS&&in.stream().allMatch(p->LowryCoach.aboard(k,p.position()))){open=false;r.doorShutAt=now;send(l,r);save(l,r);}
-            if(open!=r.kioskOpen){r.kioskOpen=open;LowryCoach.setFrontDoor(l,k,open);}
+            if(open!=r.kioskOpen){r.kioskOpen=open;LowryCoach.setFrontDoor(l,k,open);if(open)LowryPeople.call(l,r.base);}
         }
         if(r.leg==LowryRide.Leg.AT_BAY)bay(l,r,in,t);
         if(LowryRide.ends(r.leg,t,r.sinceShut(now))){
@@ -289,7 +294,7 @@ public final class UntilEvening {
         for(int i=0;i<readers.size();i++)try{r.roll.add(UUID.fromString(readers.getString(i)));}catch(IllegalArgumentException ignored){}
         var down=saved.getList("Committed",Tag.TAG_STRING);
         for(int i=0;i<down.size();i++)try{r.committed.add(UUID.fromString(down.getString(i)));}catch(IllegalArgumentException ignored){}
-        r.bayDown=saved.getBoolean("BayDown");r.day=Math.max(0,Math.min(BOARD.length-1,saved.getInt("Day")));r.dayStart=saved.getLong("DayStart");
+        r.bayDown=saved.getBoolean("BayDown");r.day=Math.max(0,Math.min(BOARD.length-1,saved.getInt("Day")));r.dayStart=saved.getLong("DayStart");r.roomLine=saved.getInt("RoomLine");
         return r;
     }
     private static void save(ServerLevel l,Run r){
@@ -297,7 +302,7 @@ public final class UntilEvening {
         t.putLong("Run",r.id);t.putString("Leg",r.leg.name());t.putLong("LegStart",r.legStart);t.putLong("DoorShutAt",r.doorShutAt);
         var readers=new ListTag();for(var id:r.roll)readers.add(StringTag.valueOf(id.toString()));t.put("Readers",readers);
         var down=new ListTag();for(var id:r.committed)down.add(StringTag.valueOf(id.toString()));t.put("Committed",down);t.putBoolean("BayDown",r.bayDown);
-        t.putInt("Day",r.day);t.putLong("DayStart",r.dayStart);
+        t.putInt("Day",r.day);t.putLong("DayStart",r.dayStart);t.putInt("RoomLine",r.roomLine);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);
     }
     /** A copy let go: its coaches' doors shut, its bay doors up as built, and its saved ride forgotten. */

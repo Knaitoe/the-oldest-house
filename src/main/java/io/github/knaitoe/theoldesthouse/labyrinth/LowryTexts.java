@@ -21,6 +21,93 @@ public final class LowryTexts {
             "Through passengers wait in the waiting room. Staff only past the steel door.\n\nThe next service is posted on the board."));
     }
 
+    // ------------------------------------------------------------------------------------------------ 0.4.771: what the people say
+    /** The people's names as they give them (LowryPeople's who); the crowd are passengers. */
+    public static final String[] NAMES={"Walt","Odile","Benny","Ro","Mrs. Tran","Daniel","Rudd","Dena","Cope","Gil","Marnie","Lyle","Ada",
+        "The driver","The clerk","A passenger","A passenger","A passenger","A passenger","A passenger","A passenger","A passenger","A passenger",
+        "A passenger","A passenger"};
+    /** How many of the stay's days have lines of their own so far; a later day says the last of them. */
+    public static final int DAYS=2;
+    /** Each named person's lines, by day and who: one a visit, in turn, the last said again. */
+    private static final String[][][] SAID={{
+        {"Walt Mercer. I'd shake your hand, but I've had this cold since the Dakotas.","I'm going to see my daughter. She doesn't know I'm coming. I'm writing ahead, so I don't lose my nerve at the door.","Millwright, thirty-one years. Retired now, which mostly means I sit."},
+        {"Odile. I'm in nursing school, so if anybody faints, I'm the closest thing you've got.","My mom's holding dinner. She'll hold it all night if she has to."},
+        {"It's a ridge back home. I can never get the left side right.","Marisol will be at the station with a sign. She makes one every time, like I'd miss her."},
+        {"Ro. Just Ro.","Where from? The bus.","You play? Peanut shells. I'm not a monster."},
+        {"He's been awake since we got on. Maybe now he'll sleep."},
+        {"Is this where we're going?","Is it still night?"},
+        {"Hollis Rudd. Hell of a night to be anywhere.","Just my things. Never mind the sack."},
+        {"We're going to be here a while, aren't we."},
+        {"Cope."},
+        {"Gil Pruett. That's my girl Marnie, and Lyle. We're headed to my brother's. He's got work for me."},
+        {"Dad thinks his brother's going to be glad to see us."},
+        {"Is there an outlet anywhere? My phone's been dead since the kiosk."},
+        {"Ada. We came in on the late one."},
+        {""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""}
+    },{
+        {"Second page. I've started the first line four times.","They're saying camps now. By bus. Like we're a school trip.","It's nothing. It was nothing in October too."},
+        {"Thirty-eight things in our machine. I counted twice.","Somebody ought to write down what we've got. I guess that's me."},
+        {"Same ridge. You're going to see a lot of it.","If they said evening, they meant evening somewhere."},
+        {"Everybody's picking a wall like it's church. Fine. This one's ours.","The guy with the sack has been round every wall today. He's counting."},
+        {"We're with you, I think. The Ashby bus."},
+        {"A man gave me a candy bar. He had a whole row."},
+        {"Way I see it, every bus looks after its own. Nothing personal.","Let's all stay friends. That's all I'm saying."},
+        {"Hollis says we keep to our own wall. Makes sense to me."},
+        {"Hollis says."},
+        {"Sumner Falls bus, I guess that makes us. Our machine was half empty when we got here."},
+        {"Ours has soda and gum. That's about it."},
+        {"A guy walked out the front this morning. Down that path in the snow."},
+        {"We keep to ourselves back here. It's worked so far."},
+        {""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""}
+    }};
+    /** Who among them has words of their own: the thirteen named. */
+    public static boolean named(int who){return who>=0&&who<=LowryPeople.ADA;}
+    /** A named person's {@code heard}-th line on day index {@code day}. */
+    public static String said(int day,int who,int heard){var lines=SAID[Math.max(0,Math.min(DAYS-1,day))][who];return lines[Math.max(0,Math.min(heard,lines.length-1))];}
+    /** The crowd's lines by day, one a visit, from a pool. */
+    private static final String[][] CROWD={
+        {"Did they say evening? Evening when?","My sister's going to kill me.","There's no signal. Is there signal for you?","They'll plow by morning. They always do.","Is that clock right?"},
+        {"We're the Corliss bus, I guess. That's what they're calling it.","Somebody said the road's open past Corliss. Somebody always says that.","I slept in that chair. I don't recommend it.","Our machine's got crackers and that's it.","Keep the kids away from the doors."}};
+    public static String crowd(int day,int who,int heard){var pool=CROWD[Math.max(0,Math.min(DAYS-1,day))];return pool[Math.floorMod(who*3+heard,pool.length)];}
+    /** The driver: at the wheel, and when the coach stands at the kiosk. Asleep, he says nothing. */
+    public static final String DRIVER_MOVING="Sit down, please, while we're moving.",
+        DRIVER_CALL="Last stop before Lowry. Anybody wants anything, now's the time.",
+        DRIVER_WAITING="I'm not going anywhere without you. Go on.";
+    public static final String ASLEEP="He's asleep.";
+    /** The kiosk's clerk, in turn. */
+    public static final String[] CLERK={"Exact change if you can manage it.","Roads are closed past Lowry. They'll have you in by midnight."};
+    /** Rudd on day 2, the first time a reader comes to him: a bar from his bus's machine, and what he says to a yes or a no. */
+    public static final String RUDD_OFFER="Go on. Ours had a whole row of these.",TAKE_IT="Take it",NO_THANKS="No, thanks",
+        RUDD_TOOK="There you go. Every bus looks after its own.",RUDD_LEFT="Suit yourself.";
+    /** Ada on day 2, the first time: after the man has walked out, and before. */
+    public static final String ADA_GONE="Don't go walking. A man went down that cut this morning. I watched until I couldn't see him, and that wasn't far.",
+        ADA_SACK="Keep your things close. That man with the sack has been to every wall.";
+    /** What the room says among itself, by day, one line at a time for whoever is near: {who, text, when}. {@code when} is empty, or
+     * "here" while the man who walks out has not gone, or "gone" once he has. */
+    public record Room(int who,String text,String when){}
+    public static final Room[][] ROOM={{
+        new Room(LowryPeople.RUDD,"They'll plow by morning. They always plow by morning.",""),
+        new Room(LowryPeople.DENA,"Hollis, there's nobody at the window.",""),
+        new Room(LowryPeople.GIL,"Lyle, leave the phone alone. It won't charge from you looking at it.",""),
+        new Room(LowryPeople.ODILE,"Does anybody know if that clock's right?",""),
+        new Room(LowryPeople.RO,"Anybody want to play? Peanut shells. Nobody? Fine.",""),
+        new Room(LowryPeople.MARNIE,"Dad, sit down. You're wearing a hole in the floor.",""),
+        new Room(LowryPeople.ADA,"The board hasn't changed since we came in.",""),
+        new Room(LowryPeople.CORLISS_B,"Did they say evening? Evening when?","")
+    },{
+        new Room(LowryPeople.RUDD,"Corliss bus, this wall. Sumner Falls, you're up front by your machine. Makes it simple.",""),
+        new Room(LowryPeople.GIL,"He's got no business telling anybody where to sit.",""),
+        new Room(LowryPeople.MARNIE,"Dad. Let it go.",""),
+        new Room(LowryPeople.ODILE,"Thirty-eight things in our machine. I'm writing them down.",""),
+        new Room(LowryPeople.RO,"The guy with the sack has been round every wall today.","here"),
+        new Room(LowryPeople.LYLE,"He's not coming back, is he. The guy in the cut.","gone"),
+        new Room(LowryPeople.ADA,"Nobody else goes out that door.","gone"),
+        new Room(LowryPeople.WALT,"It's nothing. Just the dry air.",""),
+        new Room(LowryPeople.DENA,"Nobody at the window today either.",""),
+        new Room(LowryPeople.GANNETT_B,"I said I'd be there Tuesday. I said Tuesday.","")
+    }};
+    public static Room[] room(int day){return ROOM[Math.max(0,Math.min(DAYS-1,day))];}
+
     /** The account so far: the coach in, the kiosk, and whether the reader stepped down at the bay. */
     public static ItemStack account(String name,CompoundTag own){
         var out=new ArrayList<String>();

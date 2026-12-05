@@ -424,6 +424,7 @@ public final class LiteraryVignettes {
         else if(place==LabyrinthPlace.NOT_YET){if(NotYet.is(actor))NotYet.talk(p,actor,own);}
         else if(place==LabyrinthPlace.WAXWORKS){if(Waxworks.is(actor))Waxworks.talk(p,actor,own);}
         else if(place==LabyrinthPlace.COLD_ROOM){if(ColdRoom.is(actor))ColdRoom.talk(p,actor,own);}
+        else if(place==LabyrinthPlace.UNTIL_EVENING){if(LowryPeople.is(actor))LowryPeople.talk(p,actor,own);}
         else if(place==LabyrinthPlace.LAST_SEEN){if(LastSeen.is(actor))LastSeen.talk(p,actor,own);else if(LastSeen.corner(actor))LastSeen.cornerHand(p,actor,own);}
         else if(place==LabyrinthPlace.FALLOW){if(Fallow.is(actor))Fallow.talk(p,actor,own);}
         else if(place==LabyrinthPlace.THE_LIST){if(TheListPeople.is(actor))TheListPeople.talk(p,actor,own);}

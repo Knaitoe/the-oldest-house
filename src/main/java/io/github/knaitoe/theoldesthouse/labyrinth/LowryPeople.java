@@ -5,6 +5,9 @@ import java.util.function.IntPredicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
@@ -149,6 +152,62 @@ public final class LowryPeople {
         var o=base.offset(coach);var by=all(l,base);
         for(int who=WALT;who<=DANIEL;who++)if(by[who]!=null&&LowryCoach.aboard(o,by[who].position()))return true;
         return false;
+    }
+    // ------------------------------------------------------------------------------------------------ what they say
+    /** The panel keys for Rudd's offer on day 2. */
+    public static final String RUDD_TALK="lowry_rudd";
+    /** How often the room says something among itself, in ticks. */
+    public static final int TALK_GAP=300;
+    /**
+     * A reader goes to one of them: asleep, they are told so and nothing is said; the driver answers by where the coach is; the clerk and
+     * the crowd say a line in turn; on day 2 Rudd first holds out a candy bar and Ada first warns them; otherwise each named person says
+     * their day's lines in turn, counted for each reader (own "Heard{who}D{day}").
+     */
+    public static void talk(ServerPlayer p,LiteraryActor a,CompoundTag own){
+        if(!is(a))return;var b=LiteraryVignettes.base(p,UntilEvening.PLACE);var s=b==null?null:UntilEvening.people(b);if(s==null)return;
+        int who=who(a);
+        if(a.gesture()==DOZE){p.displayClientMessage(Component.literal(LowryTexts.ASLEEP),true);return;}
+        int day=Math.min(s.day(),LowryTexts.DAYS-1);String key="Heard"+who+"D"+day;int heard=own.getInt(key);
+        String line;
+        if(who==DRIVER)line=s.leg()==LowryRide.Leg.AT_KIOSK&&UntilEvening.kioskOpen(b)?LowryTexts.DRIVER_WAITING:LowryTexts.DRIVER_MOVING;
+        else if(who==CLERK)line=LowryTexts.CLERK[Math.floorMod(heard,LowryTexts.CLERK.length)];
+        else if(who==RUDD&&s.day()>=1&&!own.contains("RuddDay2")){offer(p,a);return;}
+        else if(who==ADA&&s.day()>=1&&!own.getBoolean("AdaDay2")){own.putBoolean("AdaDay2",true);line=s.walked()?LowryTexts.ADA_GONE:LowryTexts.ADA_SACK;heard=-1;}
+        else if(LowryTexts.named(who))line=LowryTexts.said(day,who,heard);
+        else line=LowryTexts.crowd(day,who,heard);
+        if(heard>=0)own.putInt(key,heard+1);
+        a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
+    }
+    /** Rudd on day 2: a bar from his bus's machine, held out. Taken, it is lent like everything at Lowry. */
+    private static void offer(ServerPlayer p,LiteraryActor a){
+        a.sayTo(p,LowryTexts.NAMES[RUDD],LowryTexts.RUDD_OFFER);a.speaks(LowryTexts.RUDD_OFFER);
+        Talk.begin(p,RUDD_TALK,LowryTexts.NAMES[RUDD]);Talk.line(p,LowryTexts.NAMES[RUDD],LowryTexts.RUDD_OFFER);
+        Talk.ask(p,Talk.act(LowryTexts.TAKE_IT,q->answered(q,true)),Talk.act(LowryTexts.NO_THANKS,q->answered(q,false)));
+    }
+    private static void answered(ServerPlayer p,boolean took){
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
+        if(own.contains("RuddDay2")){Talk.end(p);return;}
+        if(took)LowryThings.lend(p,LowryThings.bought(LowryThings.Purchase.CANDY),own.getLong("LowryRun"),own);
+        own.putString("RuddDay2",took?"took":"left");LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+        var line=took?LowryTexts.RUDD_TOOK:LowryTexts.RUDD_LEFT;Talk.line(p,LowryTexts.NAMES[RUDD],line);Talk.end(p);
+        var b=LiteraryVignettes.base(p,UntilEvening.PLACE);var a=b==null?null:find(p.serverLevel(),b,RUDD);
+        if(a!=null){a.sayTo(p,LowryTexts.NAMES[RUDD],line);a.speaks(line);}
+    }
+    /** The driver calls the last stop as K's door opens. */
+    static void call(ServerLevel l,BlockPos base){var a=find(l,base,DRIVER);if(a!=null){a.say(LowryTexts.NAMES[DRIVER],LowryTexts.DRIVER_CALL);a.speaks(LowryTexts.DRIVER_CALL);}}
+    /**
+     * The room talks among itself: the day's next line, from {@code from}, whose speaker is in the waiting room and whose condition holds,
+     * is said once, for whoever is near enough to hear it. Returns where the next line is to be looked for.
+     */
+    static int room(ServerLevel l,BlockPos base,State s,int from){
+        var lines=LowryTexts.room(s.day());var by=all(l,base);var waiting=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(base));
+        for(int i=Math.max(0,from);i<lines.length;i++){
+            var said=lines[i];var a=by[said.who()];
+            if(said.when().equals("here")&&s.walked()||said.when().equals("gone")&&!s.walked())continue;
+            if(a==null||!waiting.contains(a.position())||a.gesture()==DOZE)continue;
+            a.say(LowryTexts.NAMES[said.who()],said.text());a.speaks(said.text());return i+1;
+        }
+        return lines.length;
     }
     /** A copy let go: everyone of Lowry loaded in it is gone with it. Anyone in an unloaded part is found and set right, or let go, by
      * {@link #ensure} when it loads. */

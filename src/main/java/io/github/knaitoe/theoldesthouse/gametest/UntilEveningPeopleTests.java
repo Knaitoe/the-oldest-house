@@ -27,6 +27,11 @@ public final class UntilEveningPeopleTests {
     @AfterBatch(batch="until_evening_people_go_in") public static void goIn(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_doors_wait") public static void doorsWait(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_left_aboard") public static void leftAboard(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_words") public static void words(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_rudd") public static void rudd(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_ada") public static void ada(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_room") public static void room(ServerLevel l){LiteraryActor.SAID.remove(ROOM_HEARD);UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_driver") public static void driver(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_day_two") public static void dayTwo(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_kept") public static void kept(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_not_theirs") public static void notTheirs(ServerLevel l){SceneInstances.fixtureCap(null);SceneInstances.clear();UntilEveningTests.close();}
@@ -41,6 +46,31 @@ public final class UntilEveningPeopleTests {
     static boolean in(LiteraryTests.Fixture f,int who,BlockPos coach){var a=LowryPeople.find(f.level(P),f.base(P),who);return a!=null&&LowryCoach.aboard(f.base(P).offset(coach),a.position());}
     static boolean terminal(int who){return LowryPeople.camp(who)!=LowryPeople.Camp.ASHBY&&LowryPeople.camp(who)!=LowryPeople.Camp.NONE;}
     static long count(LiteraryTests.Fixture f,int who){return f.level(P).getEntitiesOfClass(LiteraryActor.class,IndianLakeRooms.bounds(f.base(P),P),a->LowryPeople.is(a)&&(who<0||LowryPeople.who(a)==who)).size();}
+    /** Every reader stepped down and set just inside the bay doors, side by side, facing the doors' backs, and the doors down. */
+    static GameTestSequence insideAll(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
+        var l=f.level(P);
+        return UntilEveningTests.atBay(h,f,c,prefix)
+            .thenExecute(()->{for(var p:c)UntilEveningTests.stepDown(f,p);})
+            .thenWaitUntil(()->{for(var p:c)h.assertTrue(UntilEvening.locked(p),"stepped down: "+p.getGameProfile().getName());})
+            .thenExecute(()->{var in=LowrySite.INSIDE_BAY_DOOR;var b=f.base(P);for(int i=0;i<c.length;i++)c[i].teleportTo(l,b.getX()+in.getX()+.5+i,b.getY()+in.getY(),b.getZ()+in.getZ()+.5,java.util.Set.of(),0,0);})
+            .thenWaitUntil(()->{var b=f.base(P);for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d)))==1,"bay door down: "+d);});
+    }
+    /** The reader goes up to {@code who} and speaks to them, as a click would. */
+    static LiteraryActor talkTo(LiteraryTests.Fixture f,ServerPlayer p,int who){
+        var l=f.level(P);var a=LowryPeople.find(l,f.base(P),who);
+        p.teleportTo(l,a.getX()+(a.getX()-f.base(P).getX()<0?1:-1),a.getY(),a.getZ(),java.util.Set.of(),0,0);LiteraryVignettes.talk(p,a);return a;
+    }
+    static int candy(ServerPlayer p){int n=0;var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(LowryRegistry.CANDY.get())&&LowryThings.lent(inv.getItem(i)))n+=inv.getItem(i).getCount();return n;}
+    /** Every line of the room's talk said aloud, counted, for the room test. */
+    static final java.util.Map<String,Integer> ROOM_SAID=new java.util.concurrent.ConcurrentHashMap<>();
+    static final java.util.function.BiConsumer<LiteraryActor,String> ROOM_HEARD=(a,t)->{if(LowryPeople.is(a))ROOM_SAID.merge(t,1,Integer::sum);};
+    static boolean journal(ServerPlayer p,String text,String where){
+        var all=TalkHistory.conversations(p.server,p.getUUID());
+        for(int i=0;i<all.size();i++){var t=all.getCompound(i);if(!t.getString("Where").equals(where))continue;var lines=t.getList("Lines",net.minecraft.nbt.Tag.TAG_COMPOUND);
+            for(int k=0;k<lines.size();k++)if(lines.getCompound(k).getString("T").equals(text))return true;}
+        return false;
+    }
+
     /** Puts a reader stepped down into the waiting room, facing the bay doors' backs, and waits for the doors to come down. */
     static GameTestSequence inside(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
         var l=f.level(P);
@@ -258,6 +288,93 @@ public final class UntilEveningPeopleTests {
             .thenExecute(()->{
                 h.assertTrue(SceneInstances.held(server,P,0,other[0].getUUID())>=UntilEvening.MAX_PARTY,"full to anyone outside the party: "+SceneInstances.held(server,P,0,other[0].getUUID()));
                 var e=SceneInstances.enter(other[0],P);h.assertTrue(e.copy()!=0,"the outsider is not sent into it: "+e);})
+            .thenSucceed();
+    }
+
+    /** Each named person has their own words on day 1 and on day 2, said to the reader who goes to them, and one of the crowd says one of
+     * the crowd's. */
+    @GameTest(template="empty",batch="until_evening_people_words",timeoutTicks=4000)
+    public static void eachOfThemHasTheirOwnWords(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        inside(h,f,c,"words")
+            .thenWaitUntil(()->{for(int who=LowryPeople.WALT;who<=LowryPeople.ADA;who++)h.assertTrue(LowryPeople.find(l,f.base(P),who)!=null,"there: "+who);})
+            .thenExecute(()->{
+                for(int who=LowryPeople.WALT;who<=LowryPeople.ADA;who++){var a=talkTo(f,c[0],who);var line=LowryTexts.said(0,who,0);
+                    h.assertTrue(!line.isEmpty()&&a.saidWithin(line,5),"day 1, "+LowryTexts.NAMES[who]+": "+line);}
+                var a=talkTo(f,c[0],LowryPeople.CORLISS_A);h.assertTrue(a.saidWithin(LowryTexts.crowd(0,LowryPeople.CORLISS_A,0),5),"one of the crowd");
+                a=talkTo(f,c[0],LowryPeople.WALT);h.assertTrue(a.saidWithin(LowryTexts.said(0,LowryPeople.WALT,1),5),"Walt's second line the second time");
+                UntilEvening.toDay(l,f.base(P),1);
+                for(int who=LowryPeople.WALT;who<=LowryPeople.ADA;who++){if(who==LowryPeople.RUDD||who==LowryPeople.ADA)continue;
+                    a=talkTo(f,c[0],who);var line=LowryTexts.said(1,who,0);
+                    h.assertTrue(!line.isEmpty()&&a.saidWithin(line,5)&&!line.equals(LowryTexts.said(0,who,0)),"day 2, "+LowryTexts.NAMES[who]+": "+line);}
+            })
+            .thenSucceed();
+    }
+
+    /** Review Focus 5: Rudd's bar on day 2 is each reader's own to take or leave. The first reader takes it and carries it, lent; the
+     * second says no and has none; going back to him, the first hears his day's line and is not offered another. */
+    @GameTest(template="empty",batch="until_evening_people_rudd",timeoutTicks=4000)
+    public static void ruddOffersACandyBarOnDayTwo(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var l=f.level(P);
+        insideAll(h,f,c,"rudd")
+            .thenExecute(()->{UntilEvening.toDay(l,f.base(P),1);int before=candy(c[0]);
+                var a=talkTo(f,c[0],LowryPeople.RUDD);
+                h.assertTrue(a.saidWithin(LowryTexts.RUDD_OFFER,5),"he holds out a bar");
+                h.assertTrue(Talk.replies(c[0]).equals(java.util.List.of(LowryTexts.TAKE_IT,LowryTexts.NO_THANKS)),"take it or leave it: "+Talk.replies(c[0]));
+                h.assertTrue(Talk.choose(c[0],LowryTexts.TAKE_IT),"taken");
+                h.assertTrue(candy(c[0])==before+1,"the first reader carries it, lent");
+                h.assertTrue(f.own(c[0],P).getString("RuddDay2").equals("took"),"taken, for the first");
+                h.assertTrue(a.saidWithin(LowryTexts.RUDD_TOOK,5),"and he says so");
+                int theirs=candy(c[1]);talkTo(f,c[1],LowryPeople.RUDD);
+                h.assertTrue(Talk.choose(c[1],LowryTexts.NO_THANKS),"refused");
+                h.assertTrue(candy(c[1])==theirs&&f.own(c[1],P).getString("RuddDay2").equals("left"),"the second has none, and left it");
+                a=talkTo(f,c[0],LowryPeople.RUDD);
+                h.assertTrue(a.saidWithin(LowryTexts.said(1,LowryPeople.RUDD,0),5),"the first, back again, hears his day's line");
+                h.assertTrue(candy(c[0])==before+1,"and is not given another");})
+            .thenSucceed();
+    }
+
+    /** Ada warns a reader the first time they go to her on day 2: before the man has walked out, about the sack. Once only. */
+    @GameTest(template="empty",batch="until_evening_people_ada",timeoutTicks=4000)
+    public static void adaWarnsOnDayTwo(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        inside(h,f,c,"ada")
+            .thenExecute(()->{
+                var a=talkTo(f,c[0],LowryPeople.ADA);h.assertTrue(a.saidWithin(LowryTexts.said(0,LowryPeople.ADA,0),5),"day 1, no warning");
+                UntilEvening.toDay(l,f.base(P),1);
+                a=talkTo(f,c[0],LowryPeople.ADA);h.assertTrue(a.saidWithin(LowryTexts.ADA_SACK,5),"day 2, the warning");
+                a=talkTo(f,c[0],LowryPeople.ADA);h.assertTrue(a.saidWithin(LowryTexts.said(1,LowryPeople.ADA,0),5),"then her day's line");})
+            .thenSucceed();
+    }
+
+    /** Review Focus 5: the room talks among itself once for everyone, not once per reader: the day's first line is said once, by its
+     * speaker, and kept in both readers' journals under Lowry Transfer, day 1. */
+    @GameTest(template="empty",batch="until_evening_people_room",timeoutTicks=4000)
+    public static void theRoomTalksOncePerLine(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var first=LowryTexts.room(0)[0];
+        ROOM_SAID.clear();LiteraryActor.SAID.remove(ROOM_HEARD);LiteraryActor.SAID.add(ROOM_HEARD);
+        insideAll(h,f,c,"room")
+            .thenWaitUntil(()->h.assertTrue(ROOM_SAID.getOrDefault(first.text(),0)>=1,"the room's first line is said"))
+            .thenIdle(60)
+            .thenExecute(()->{
+                h.assertTrue(ROOM_SAID.get(first.text())==1,"once: "+ROOM_SAID.get(first.text()));
+                for(var p:c)h.assertTrue(journal(p,first.text(),"Lowry Transfer, day 1"),"in "+p.getGameProfile().getName()+"'s journal: "+TalkHistory.conversations(p.server,p.getUUID()));
+                LiteraryActor.SAID.remove(ROOM_HEARD);})
+            .thenSucceed();
+    }
+
+    /** The driver: at the wheel he asks a reader to sit; as K's door opens he calls the last stop; asleep at B's wheel he says nothing. */
+    @GameTest(template="empty",batch="until_evening_people_driver",timeoutTicks=4000)
+    public static void theDriverCallsTheLastStop(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningTests.riding(h,f,c,"driver")
+            .thenWaitUntil(()->h.assertTrue(placed(f,LowryPeople.DRIVER),"at the wheel"))
+            .thenExecute(()->{var a=talkTo(f,c[0],LowryPeople.DRIVER);h.assertTrue(a.saidWithin(LowryTexts.DRIVER_MOVING,5),"sit down, please");
+                UntilEvening.skip(l,f.base(P),LowryRide.TO_KIOSK_TICKS);})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.frontOpen(l,f.base(P).offset(LowrySite.K)),"K's door opens"))
+            .thenExecute(()->{var a=LowryPeople.find(l,f.base(P),LowryPeople.DRIVER);h.assertTrue(a.saidWithin(LowryTexts.DRIVER_CALL,40),"he calls the last stop");
+                h.assertTrue(journal(c[0],LowryTexts.DRIVER_CALL,"the night coach to Lowry Transfer"),"kept in the journal, on the coach");
+                a=talkTo(f,c[0],LowryPeople.DRIVER);h.assertTrue(a.saidWithin(LowryTexts.DRIVER_WAITING,5),"he waits for them");})
             .thenSucceed();
     }
 }
