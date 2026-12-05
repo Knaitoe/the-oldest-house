@@ -3005,6 +3005,41 @@ jobs:
         with:
           name: pinehook-diagnostics-${{ github.sha }}
           path: build/pinehook-native.log
+  until-evening-gameplay:
+    needs: quick
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Native night coach to Lowry Transfer, the ride in, the kiosk and the bay
+        timeout-minutes: 19
+        env:
+          JAVA_TOOL_OPTIONS: -Xmx4g
+        run: |
+          mkdir -p build run
+          printf 'view-distance=3\nsimulation-distance=3\n' > run/server.properties
+          set -o pipefail
+          timeout --signal=QUIT --kill-after=20s 18m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_until_evening --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/until-evening-native.log
+          python3 - <<'PY_CHECK'
+          from pathlib import Path
+          import re
+          completed=re.findall(r'All (\d+) required tests passed',Path('build/until-evening-native.log').read_text())
+          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/UntilEveningTests.java').read_text()))
+          assert completed and int(completed[-1])==declared, (completed,declared)
+          print(f'All {declared} native Until Evening cases passed; the complete suite remains required.')
+          PY_CHECK
+      - name: Upload Until Evening diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: until-evening-diagnostics-${{ github.sha }}
+          path: build/until-evening-native.log
 
   second-person-gameplay:
     needs: quick

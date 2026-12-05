@@ -50,7 +50,7 @@ public final class SceneInstances {
         LabyrinthPlace.LAST_CROSSING,LabyrinthPlace.PINEHOOK,LabyrinthPlace.ONES_INSIDE,LabyrinthPlace.GOATMAN,LabyrinthPlace.GHOSTS_SET,LabyrinthPlace.SHALLOWS,
         LabyrinthPlace.MARSH_SUPPER,LabyrinthPlace.TALL_GRASS,LabyrinthPlace.GROWING_THINGS,LabyrinthPlace.POLYBIUS,LabyrinthPlace.LAST_ORDERS,LabyrinthPlace.SEANCE,
         LabyrinthPlace.MOVIE_NIGHT,LabyrinthPlace.COSTUME_NIGHT,LabyrinthPlace.WINTER_LAKE,LabyrinthPlace.CAMP_BLOOD,
-        LabyrinthPlace.LITTLE_LONGER,LabyrinthPlace.SLEEPING_KING,LabyrinthPlace.THE_LIST,LabyrinthPlace.WAXWORKS,LabyrinthPlace.COLD_ROOM);
+        LabyrinthPlace.LITTLE_LONGER,LabyrinthPlace.SLEEPING_KING,LabyrinthPlace.THE_LIST,LabyrinthPlace.WAXWORKS,LabyrinthPlace.COLD_ROOM,LabyrinthPlace.UNTIL_EVENING);
     /**
      * 0.4.551 (owner, 13 November: "All multiplayer vignettes should be hooked through that system. If full"): the stories written
      * for a party, and how many readers one copy of each holds. A copy whose places are all held ({@link #held}) is full: the next
@@ -74,7 +74,7 @@ public final class SceneInstances {
         Map.entry(LabyrinthPlace.MARSH_SUPPER,MarshSupper.PLACES),Map.entry(LabyrinthPlace.TALL_GRASS,TallGrass.PLACES),Map.entry(LabyrinthPlace.GROWING_THINGS,GrowingThings.PLACES),
         Map.entry(LabyrinthPlace.POLYBIUS,Polybius.PLACES),Map.entry(LabyrinthPlace.LAST_ORDERS,LastOrders.PLACES),Map.entry(LabyrinthPlace.SEANCE,ClassicsVignettes.PLACES),
         Map.entry(LabyrinthPlace.MOVIE_NIGHT,MovieNight.PLACES),Map.entry(LabyrinthPlace.COSTUME_NIGHT,CostumeNight.PLACES),Map.entry(LabyrinthPlace.WINTER_LAKE,WinterLake.PLACES),
-        Map.entry(LabyrinthPlace.CAMP_BLOOD,CampSession.PLACES),Map.entry(LabyrinthPlace.SLEEPING_KING,King.PARTY),Map.entry(LabyrinthPlace.THE_LIST,TheList.PARTY),Map.entry(LabyrinthPlace.WAXWORKS,Waxworks.PARTY),Map.entry(LabyrinthPlace.COLD_ROOM,ColdRoom.PARTY));
+        Map.entry(LabyrinthPlace.CAMP_BLOOD,CampSession.PLACES),Map.entry(LabyrinthPlace.SLEEPING_KING,King.PARTY),Map.entry(LabyrinthPlace.THE_LIST,TheList.PARTY),Map.entry(LabyrinthPlace.WAXWORKS,Waxworks.PARTY),Map.entry(LabyrinthPlace.COLD_ROOM,ColdRoom.PARTY),Map.entry(LabyrinthPlace.UNTIL_EVENING,UntilEvening.MAX_PARTY));
     /** How many readers one copy of a party's story holds, or 0 for a scene that is not one. */
     public static int party(@Nullable LabyrinthPlace p){return p==null?0:PARTIES.getOrDefault(p,0);}
     /**
@@ -86,6 +86,7 @@ public final class SceneInstances {
         return switch(place){
             case LAST_CROSSING->LastCrossing.places(b);
             case PINEHOOK->Pinehook.places(b);
+            case UNTIL_EVENING->UntilEvening.places(b);
             case GOATMAN->GoatmanVignette.places(s,k);
             default->Set.of();
         };

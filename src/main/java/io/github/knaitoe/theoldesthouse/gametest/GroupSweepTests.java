@@ -485,6 +485,8 @@ public final class GroupSweepTests {
     @GameTest(template="empty",batch="group_pell_house",timeoutTicks=TIMEOUT) public static void pellHouse(GameTestHelper h){sweep(h,LabyrinthPlace.PELL_HOUSE);}
     @AfterBatch(batch="group_pell_house") public static void pellHouseDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="group_pinehook",timeoutTicks=TIMEOUT) public static void pinehook(GameTestHelper h){sweep(h,LabyrinthPlace.PINEHOOK);}
+    @GameTest(template="empty",batch="group_until_evening",timeoutTicks=TIMEOUT) public static void untilEvening(GameTestHelper h){sweep(h,LabyrinthPlace.UNTIL_EVENING);}
+    @AfterBatch(batch="group_until_evening") public static void untilEveningDone(ServerLevel l){close();}
     @AfterBatch(batch="group_pinehook") public static void pinehookDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="group_last_crossing",timeoutTicks=TIMEOUT) public static void lastCrossing(GameTestHelper h){sweep(h,LabyrinthPlace.LAST_CROSSING);}
     @AfterBatch(batch="group_last_crossing") public static void lastCrossingDone(ServerLevel l){close();}

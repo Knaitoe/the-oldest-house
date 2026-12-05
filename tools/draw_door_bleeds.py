@@ -815,6 +815,16 @@ def black_city(r):
     return im
 
 
+def until_evening(r):
+    im = canvas(1)
+    drift(im, r, [(0xE8EEF8, 4), (0xD0DAEA, 2), (0xB4C2DA, 1)], 12, body=.8)  # snow blown under the door, blue in the coach light
+    for _ in range(9):                                    # grit off the highway, carried in with it
+        x, y = r.randint(0, 15), min(15, int(abs(r.gauss(0, 6))))
+        if im.getpixel((x, y))[3]:
+            put(im, x, y, rgb(r.choice([0x5A5A60, 0x6E6A66, 0x48464A])))
+    return im
+
+
 def kept(r):
     im = canvas(1)
     for y in range(13):                                   # punched tape, torn off
@@ -920,6 +930,7 @@ DRAWN = {
     'marsh_supper': marsh_supper, 'tall_grass': tall_grass, 'growing_things': growing_things, 'pinehook': pinehook,
     'the_drawing': the_drawing, 'corner_house': corner_house, 'black_city': black_city, 'kept': kept, 'last_orders': last_orders,
     'bike_night': bike_night, 'pell_house': pell_house, 'ones_inside': ones_inside, 'fallow': fallow, 'the_list': the_list,
+    'until_evening': until_evening,
 }
 
 

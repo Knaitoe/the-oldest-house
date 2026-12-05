@@ -769,7 +769,10 @@ public enum LabyrinthPlace {
     WAXWORKS("waxworks",Kind.RECURRING,259,new BoundingBox(WaxSite.WEST,WaxSite.BOTTOM,WaxSite.NORTH,WaxSite.EAST,WaxSite.TOP,0),literaryEntry()),
     /** 0.4.754, the cold room (ColdRoom, docs/COLD_ROOM_0_4_754.md): a rented house on a steep street in winter, its hall, kitchen, stair,
      * landing and back bedroom, and the long steps outside (ColdSite). This part, the place. Not dealt until part 4. */
-    COLD_ROOM("cold_room",Kind.RECURRING,260,new BoundingBox(ColdSite.WEST,ColdSite.BOTTOM,ColdSite.NORTH,ColdSite.EAST,ColdSite.TOP,0),literaryEntry());
+    COLD_ROOM("cold_room",Kind.RECURRING,260,new BoundingBox(ColdSite.WEST,ColdSite.BOTTOM,ColdSite.NORTH,ColdSite.EAST,ColdSite.TOP,0),literaryEntry()),
+    /** 0.4.770, Until Evening (UntilEvening, docs/UNTIL_EVENING_0_4_770.md): Lowry Transfer, a bus terminal on a prairie highway in a
+     * blizzard, reached by the night coach (LowrySite). This part, the place, the ride in and the step down at the bay. Not dealt until the story can be finished. */
+    UNTIL_EVENING("until_evening",Kind.ONE_SHOT,261,new BoundingBox(-48,-5,-200,24,18,1),literaryEntry());
 
     /** What a place is to the dealer. */
     public enum Kind {

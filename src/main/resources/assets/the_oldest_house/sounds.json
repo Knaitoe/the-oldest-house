@@ -7391,5 +7391,14 @@
       }
     ],
     "subtitle": "subtitles.the_oldest_house.cold_room.voice"
+  },
+  "bleed.until_evening": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:bleed/until_evening",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.bleed.until_evening"
   }
 }

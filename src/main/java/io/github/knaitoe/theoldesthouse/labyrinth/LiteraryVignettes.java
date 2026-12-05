@@ -141,6 +141,8 @@ public final class LiteraryVignettes {
         if(place==LabyrinthPlace.WAXWORKS&&!Waxworks.dealable(d,p))return false;
         // 0.4.754: the cold room is not dealt until part 4.
         if(place==LabyrinthPlace.COLD_ROOM&&!ColdRoom.dealable(d,p))return false;
+        // 0.4.770: Until Evening is not dealt until its story can be finished.
+        if(place==LabyrinthPlace.UNTIL_EVENING&&!UntilEvening.dealable(d,p))return false;
         // 0.4.672: Fallow is not dealt until part 2.
         if(place==LabyrinthPlace.FALLOW&&!Fallow.dealable(d,p))return false;
         // 0.4.707: The list is dealt from ten crossings down, to a reader who has not had night one.
@@ -202,6 +204,7 @@ public final class LiteraryVignettes {
         if(place==LabyrinthPlace.LAST_SEEN){LastSeen.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.WAXWORKS){Waxworks.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.COLD_ROOM){ColdRoom.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
+        if(place==LabyrinthPlace.UNTIL_EVENING){UntilEvening.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.FALLOW){Fallow.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.THE_LIST){TheList.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.LAST_ORDERS){LastOrders.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
@@ -519,6 +522,7 @@ public final class LiteraryVignettes {
         if(Stillness.locked(p))return true;
         if(LastSeen.locked(p))return true;
         if(Fallow.locked(p))return true;
+        if(UntilEvening.locked(p))return true;
         // 0.4.706: The list's night one, from the seed house's door rolling shut.
         if(TheListNight.locked(p))return true;
         // 0.4.709: nor while the reader has hold of one of the five, or the hook in them.
@@ -553,7 +557,7 @@ public final class LiteraryVignettes {
         Sphinx.clearAll();SphinxField.clearAll();SphinxShelf.clearAll();SphinxStair.clearAll();HeaderTanks.clearAll();FuseRooms.clearAll();TraceRooms.clearAll();
         TallyCounterItem.clearAll();LookoutNight.clearAll();WayOut.clearAll();CostumeNight.clearAll();MovieNightCast.clearAll();
     }
-    public static void clearAll(){for(var c:CRAWLS.values())restore(c);CRAWLS.clear();RETURNED.clear();LiteraryMotion.clearAll();HolyRabbit.clearAll();ElkLotEnding.clearAll();ElkDrag.clearAll();MovieNight.clearAll();MarshSupper.clearAll();Drawing.clearAll();Corner.clearAll();BlackCity.clearAll();Kept.clearAll();NotYetMending.clearAll();NotYetTrial.clearAll();LastSeen.clearAll();Fallow.clearAll();TheList.clearAll();LastOrders.clearAll();BikeNight.clearAll();PellHouse.clearAll();LodgingHouse.clearAll();LongerRowan.clearAll();TallGrass.clearAll();GrowingThings.clearAll();LastCrossing.clearAll();Pinehook.clearAll();NurseryToys.clearAll();GhostsSet.clearAll();ClosingHall.clearAll();Storeroom.clearAll();Stillness.clearAll();Line.clearAll();OwnLight.clearAll();Polybius.clearAll();Replacement.clearAll();LastSwimmer.clearAll();PeopleLights.clearAll();PlaceForYou.clearAll();SecondPerson.clearAll();DeerRoad.clearAll();StateRoute.clearAll();Talk.clearAll();SourceMark.clearAll();VacantPossession.clearAll();}
+    public static void clearAll(){for(var c:CRAWLS.values())restore(c);CRAWLS.clear();RETURNED.clear();LiteraryMotion.clearAll();HolyRabbit.clearAll();ElkLotEnding.clearAll();ElkDrag.clearAll();MovieNight.clearAll();MarshSupper.clearAll();Drawing.clearAll();Corner.clearAll();BlackCity.clearAll();Kept.clearAll();NotYetMending.clearAll();NotYetTrial.clearAll();LastSeen.clearAll();Fallow.clearAll();TheList.clearAll();LastOrders.clearAll();BikeNight.clearAll();PellHouse.clearAll();LodgingHouse.clearAll();LongerRowan.clearAll();TallGrass.clearAll();GrowingThings.clearAll();LastCrossing.clearAll();Pinehook.clearAll();NurseryToys.clearAll();GhostsSet.clearAll();ClosingHall.clearAll();Storeroom.clearAll();Stillness.clearAll();Line.clearAll();OwnLight.clearAll();Polybius.clearAll();Replacement.clearAll();LastSwimmer.clearAll();PeopleLights.clearAll();PlaceForYou.clearAll();SecondPerson.clearAll();DeerRoad.clearAll();StateRoute.clearAll();Talk.clearAll();SourceMark.clearAll();VacantPossession.clearAll();UntilEvening.clearAll();}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){crawl(p,false);scale(p,false);HolyRabbit.release(p);RETURNED.remove(p.getUUID());}}
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p)RETURNED.put(p.getUUID(),0);}
     /**
@@ -573,7 +577,7 @@ public final class LiteraryVignettes {
     /** Whether a story that keeps its day in memory has one for this place. Every other story answers yes. */
     private static boolean running(LabyrinthPlace place,BlockPos b){
         return switch(place){
-            case FALLOW->Fallow.running(b);case THE_LIST->TheList.running(b);case LAST_SEEN->LastSeen.running(b);case PINEHOOK->Pinehook.running(b);
+            case FALLOW->Fallow.running(b);case THE_LIST->TheList.running(b);case LAST_SEEN->LastSeen.running(b);case PINEHOOK->Pinehook.running(b);case UNTIL_EVENING->UntilEvening.running(b);
             case LAST_CROSSING->LastCrossing.running(b);case THE_DRAWING->Drawing.running(b);case CORNER_HOUSE->Corner.running(b);case BLACK_CITY->BlackCity.running(b);
             case KEPT->Kept.running(b);case LAST_ORDERS->LastOrders.running(b);case MARSH_SUPPER->MarshSupper.running(b);case TALL_GRASS->TallGrass.running(b);
             case GROWING_THINGS->GrowingThings.running(b);default->true;};

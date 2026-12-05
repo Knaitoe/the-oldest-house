@@ -121,6 +121,8 @@ public enum DoorBleed {
     WAXWORKS(new Spec().light(0xC8D4CC,Rhythm.STEADY).glow(.3F).sound("bleed.waxworks")),
     // 0.4.754: the cold room's draught under the door, and the hall bulb's light.
     COLD_ROOM(new Spec().light(0xE8D8B0,Rhythm.STEADY).glow(.25F).sound("bleed.cold_room")),
+    // 0.4.770: an engine idling and the wind under the door, snow blown through, and the coach's blue-white light.
+    UNTIL_EVENING(new Spec().drawn(1).light(0xBFD4FF,Rhythm.STEADY).glow(.4F).air(Air.SNOW).sound("bleed.until_evening")),
     NOT_YET(new Spec().light(0xD8E2DC,Rhythm.STEADY).glow(.4F).sound("bleed.not_yet")),
     // 0.4.667: morning daylight under the door, and the avenue beyond it.
     LAST_SEEN(new Spec().drawn(1).light(0xFFF4DC,Rhythm.STEADY).glow(.5F).sound("bleed.last_seen")),
