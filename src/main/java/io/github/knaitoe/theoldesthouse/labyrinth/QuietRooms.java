@@ -281,7 +281,7 @@ public final class QuietRooms {
     /**
      * The spare room: papered, boarded, under the eaves on both sides, a small window on the far wall with the night behind it. The bed
      * made up under the west slope with a note on the pillow, a candle on the bedside table, a blanket chest at the foot with the food
-     * in it; a wardrobe and a dresser under the east slope with towels folded on it, a chair by the window, a rug, boxes nobody has
+     * in it; a wardrobe and a dresser under the east slope with towels folded on its top, a chair by the window, a rug, boxes nobody has
      * unpacked by the door, and a shaded light under the ridge. The way on is the far door in the east corner.
      */
     public static void buildSpare(ServerLevel l,BlockPos b){
@@ -303,7 +303,9 @@ public final class QuietRooms {
         stock(l,b,SPARE_CACHE,Direction.UP,new ItemStack(Items.BREAD,2),new ItemStack(Items.APPLE,1));
         // The wardrobe and the dresser, towels on it; the chair, the rug, the boxes.
         set(l,b,3,0,-8,VacantBlock.of(VacantBlock.Kind.WARDROBE,Direction.WEST,0));set(l,b,3,1,-8,VacantBlock.of(VacantBlock.Kind.WARDROBE,Direction.WEST,1));
-        set(l,b,3,0,-5,VacantBlock.of(VacantBlock.Kind.DRESSER,Direction.WEST));set(l,b,3,1,-5,fit(HouseReadPropBlock.Part.TOWEL,Direction.WEST));
+        // 0.4.769 (owner: "floating artifact"): the towels were a fitting in the block above, two pixels clear of the dresser's top and out
+        // past its front; they are folded on the dresser itself now (its stage 1).
+        set(l,b,3,0,-5,VacantBlock.of(VacantBlock.Kind.DRESSER,Direction.WEST,1));set(l,b,3,1,-5,air());
         set(l,b,1,0,-9,seat(HouseholdFurnitureBlock.Kind.CANE_CHAIR,Direction.SOUTH));
         box(l,b,-1,0,-6,1,0,-4,Blocks.BROWN_CARPET.defaultBlockState());
         set(l,b,3,0,-2,VacantBlock.of(VacantBlock.Kind.BOXES,Direction.WEST));

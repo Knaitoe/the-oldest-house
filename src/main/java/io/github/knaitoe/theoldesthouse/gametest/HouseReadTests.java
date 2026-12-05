@@ -132,6 +132,18 @@ public final class HouseReadTests {
               h.assertTrue(HouseReadSites.next(p.server,new UUID(168,0))==K,"the kitchen table is the first quiet room a reader meets");
               var parts=Map.of(HouseReadKitchen.SHEET_AT,HouseReadPropBlock.Part.SHEET,HouseReadKitchen.TIN_LEFT_AT,HouseReadPropBlock.Part.TIN_LEFT,HouseReadKitchen.TIN_RIGHT_AT,HouseReadPropBlock.Part.TIN_RIGHT,HouseReadKitchen.FRIDGE_AT,HouseReadPropBlock.Part.FRIDGE,HouseReadKitchen.FRIDGE_AT.above(),HouseReadPropBlock.Part.FRIDGE_TOP,HouseReadKitchen.RADIO_AT,HouseReadPropBlock.Part.RADIO);
               for(var e:parts.entrySet()){var s=f.in.getBlockState(b[0].offset(e.getKey()));h.assertTrue(s.is(HouseReadRegistry.FITTING.get())&&s.getValue(HouseReadPropBlock.PART)==e.getValue(),"the kitchen has its "+e.getValue());}
+              // 0.4.769 (the owner: "This needs to be turned into an actual rug."): one rug, laid in the floor under the table and all four
+              // chairs, each block of it its own share of the one picture; no runner mats are left on it.
+              var cells=new TreeSet<Integer>();
+              for(int x=0;x<HouseReadRug.WIDE;x++)for(int z=0;z<HouseReadRug.DEEP;z++){var cell=b[0].offset(HouseReadKitchen.RUG_NW.offset(x,0,z));var s=f.in.getBlockState(cell);var above=f.in.getBlockState(cell.above());
+                  h.assertTrue(s.is(HouseReadRegistry.KITCHEN_RUG.get())&&s.getValue(HouseReadRug.CELL)==z*HouseReadRug.WIDE+x,"the rug's cell "+x+","+z+" lies in the floor in its place: "+s);cells.add(s.getValue(HouseReadRug.CELL));
+                  h.assertTrue(!(above.is(HouseReadRegistry.FITTING.get())&&above.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.RUNNER),"no runner mat is left on the rug at "+cell.above().subtract(b[0]).toShortString());}
+              h.assertTrue(cells.size()==HouseReadRug.WIDE*HouseReadRug.DEEP,"every share of the rug once: "+cells.size());
+              for(var on:List.of(new BlockPos(-3,0,-5),new BlockPos(3,0,-5),new BlockPos(0,0,-4),new BlockPos(0,0,-6),new BlockPos(-2,0,-5),new BlockPos(0,0,-5),new BlockPos(2,0,-5))){
+                  var s=f.in.getBlockState(b[0].offset(on));var under=f.in.getBlockState(b[0].offset(on).below());var part=s.is(HouseReadRegistry.FITTING.get())?s.getValue(HouseReadPropBlock.PART):null;
+                  h.assertTrue((part==HouseReadPropBlock.Part.CHAIR||part==HouseReadPropBlock.Part.TABLE_END||part==HouseReadPropBlock.Part.TABLE_MID)&&under.is(HouseReadRegistry.KITCHEN_RUG.get()),"the table and every chair stand on the rug: "+on.toShortString()+" "+part+" over "+under);}
+              for(var round:List.of(HouseReadKitchen.RUG_NW.offset(-1,0,0),HouseReadKitchen.RUG_NW.offset(0,0,-1),HouseReadKitchen.RUG_NW.offset(HouseReadRug.WIDE,0,HouseReadRug.DEEP-1),HouseReadKitchen.RUG_NW.offset(HouseReadRug.WIDE-1,0,HouseReadRug.DEEP)))
+                  h.assertTrue(f.in.getBlockState(b[0].offset(round)).is(HouseReadRegistry.LINOLEUM.get()),"around the rug, the kitchen's linoleum: "+round.toShortString());
               // Every skin crayon once along the backs of the two halves, the eight others along the fronts, in this reader's own order.
               int[] left=tin(f.in,b[0],HouseReadKitchen.TIN_LEFT_AT),right=tin(f.in,b[0],HouseReadKitchen.TIN_RIGHT_AT);var backs=new TreeSet<Integer>();var fronts=new TreeSet<Integer>();
               for(int[] half:List.of(left,right)){h.assertTrue(half.length==10,"each half holds ten crayons");for(int k=0;k<10;k++)(k<6?backs:fronts).add(half[k]);}
@@ -175,9 +187,14 @@ public final class HouseReadTests {
               // 0.4.202: a door tried before the picture is up says what it is waiting for.
               h.assertTrue(HouseReadKitchen.waiting(p).contains("still on the table"),"a drawn picture left on the table: the door says where it should go: "+HouseReadKitchen.waiting(p));
               draw(p,f.in,b[0],7,7);h.assertTrue(HouseReadKitchen.waiting(p).contains("goes up on the fridge"),"with the picture in hand, the door says to put it up: "+HouseReadKitchen.waiting(p));
+              // 0.4.769 (the owner: "Try to copy the user's actual picture onto the held item?"): the picture in hand carries the drawing
+              // as it is on the sheet, for the client to draw there; it is still the picture by its own mark and model.
+              var lifted=p.getMainHandItem();var carried=HouseReadKitchen.drawing(lifted);
+              h.assertTrue(lifted.is(HouseReadRegistry.CRAYON.get())&&lifted.get(DataComponents.CUSTOM_DATA).copyTag().getBoolean("Picture")&&lifted.get(DataComponents.CUSTOM_MODEL_DATA)!=null&&lifted.get(DataComponents.CUSTOM_MODEL_DATA).value()==2,"the lifted picture is still the picture: "+lifted);
+              h.assertTrue(carried!=null&&carried.equals(HouseReadKitchen.drawing(sheet.read()))&&carried.getInt("Face")==9&&carried.getInt("Hands")==9&&carried.getInt("Hair")==16&&carried.getInt("Clothes")<0&&carried.getInt("Body")==2&&carried.getInt("Mood")==2,"the lifted picture carries the reader's own drawing: "+carried);
               h.assertTrue(HouseReadKitchen.carrying(p)&&f.in.getBlockState(b[0].offset(HouseReadKitchen.SHEET_AT)).getValue(HouseReadPropBlock.TURNED),"an empty hand picks the finished picture up off the table");
               draw(p,f.in,b[0],7,7);h.assertTrue(!HouseReadKitchen.carrying(p)&&!f.in.getBlockState(b[0].offset(HouseReadKitchen.SHEET_AT)).getValue(HouseReadPropBlock.TURNED),"and puts it back down on the table");
-              draw(p,f.in,b[0],7,7);
+              draw(p,f.in,b[0],7,7);h.assertTrue(HouseReadKitchen.carrying(p)&&carried.equals(HouseReadKitchen.drawing(p.getMainHandItem())),"picked up again, the picture carries the same drawing: "+HouseReadKitchen.drawing(p.getMainHandItem()));
               // Up on the fridge: the picture leaves the hand, the doors open.
               stand(p,f.in,b[0],3.5,0,-8.5);click(p,b[0].offset(HouseReadKitchen.FRIDGE_AT));
               var top=(HouseReadPropBlock.Fitting)f.in.getBlockEntity(b[0].offset(HouseReadKitchen.FRIDGE_AT.above()));

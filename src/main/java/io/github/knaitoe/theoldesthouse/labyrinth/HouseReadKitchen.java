@@ -32,6 +32,8 @@ public final class HouseReadKitchen {
     private HouseReadKitchen(){}
     public static final BlockPos SHEET_AT=new BlockPos(0,1,-5),TIN_LEFT_AT=new BlockPos(-2,1,-5),TIN_RIGHT_AT=new BlockPos(-1,1,-5),PLATE_AT=new BlockPos(2,1,-5),
         FRIDGE_AT=new BlockPos(3,0,-11),RADIO_AT=new BlockPos(0,1,-11),SINK_AT=new BlockPos(-2,0,-11),CLOCK_AT=new BlockPos(-4,2,-11),EXIT=new BlockPos(5,0,-12),PENDANT_AT=new BlockPos(0,3,-5);
+    /** 0.4.769: the rug's north-west cell, in the floor: it runs {@link HouseReadRug#WIDE} blocks east and {@link HouseReadRug#DEEP} south, centered under the table. */
+    public static final BlockPos RUG_NW=new BlockPos(-4,-1,-7);
     /** The twelve skin crayons, from very light to very deep, with pink, neutral, golden and olive undertones (the design's own). */
     public static final List<String> TONES=List.of("#f4d6c6","#eecba8","#e3b68a","#d4b28c","#cc9a6e","#bf9070","#ad7a4f","#a3825e","#8a5a3a","#7b5140","#5a3726","#3e261c");
     /** The eight others, for hair, clothes and everything else: black, dark brown, light brown, yellow, orange-red, grey, blue, green. */
@@ -164,8 +166,11 @@ public final class HouseReadKitchen {
         fit(l,b,0,0,-4,CHAIR,Direction.SOUTH);fit(l,b,0,0,-6,CHAIR,Direction.NORTH);fit(l,b,-3,0,-5,CHAIR,Direction.WEST);fit(l,b,3,0,-5,CHAIR,Direction.EAST);
         fit(l,b,SHEET_AT,SHEET,Direction.SOUTH);fit(l,b,TIN_LEFT_AT,TIN_LEFT,Direction.SOUTH);fit(l,b,TIN_RIGHT_AT,TIN_RIGHT,Direction.SOUTH);fit(l,b,PLATE_AT,PLATE,Direction.SOUTH);
         fit(l,b,PENDANT_AT,PENDANT,Direction.SOUTH);
-        // A rug under the table, a window onto the front walk by the door.
-        for(int x=-3;x<=3;x++)for(int z=-7;z<=-3;z++)if(x!=0||z!=-4)if(Math.abs(x)==3&&z!=-5||Math.abs(x)<3&&(z==-7||z==-3||z==-6||z==-4)&&!(x==0&&z==-6))fit(l,b,x,0,z,RUNNER,Direction.EAST);
+        // 0.4.769 (the owner: "This needs to be turned into an actual rug."): one rug under the table and all four chairs, set into the
+        // floor in place of the linoleum, with a block of rug to spare around the chairs. It was a runner fitting in each block around
+        // the table and chairs, a block apiece, so it lay as about twenty small mats.
+        for(int x=0;x<HouseReadRug.WIDE;x++)for(int z=0;z<HouseReadRug.DEEP;z++)put(l,b,RUG_NW.offset(x,0,z),HouseReadRug.cell(x,z));
+        // A window onto the front walk by the door.
         box(l,b,6,1,-3,6,2,-2,HouseReadRegistry.WINDOW.get());box(l,b,7,0,-4,8,4,-1,HouseReadRegistry.AFTERNOON.get());box(l,b,7,1,-3,7,2,-2,Blocks.AIR.defaultBlockState());
         // Each half of the tin knows its crayons, which differ for every reader.
         BuildBlocks.after(l,()->{for(var half:List.of(TIN_LEFT_AT,TIN_RIGHT_AT))if(l.getBlockEntity(b.offset(half)) instanceof HouseReadPropBlock.Fitting fitting){var t=new CompoundTag();t.putIntArray("Colours",colours(owner,half.equals(TIN_RIGHT_AT)));t.putInt("Taken",-1);fitting.setRead(t);}
@@ -242,15 +247,30 @@ public final class HouseReadKitchen {
     /** 0.4.201: the finished picture in the reader's hand, carried from the table to the fridge. */
     public static boolean carrying(ServerPlayer p){for(int i=0;i<p.getInventory().getContainerSize();i++)if(isPicture(p,p.getInventory().getItem(i)))return true;return isPicture(p,p.containerMenu.getCarried());}
     private static boolean isPicture(ServerPlayer p,ItemStack s){if(!s.is(HouseReadRegistry.CRAYON.get())||!HouseReadSites.loan(s,p.getUUID()))return false;var data=s.get(DataComponents.CUSTOM_DATA);return data!=null&&data.copyTag().getBoolean("Picture");}
-    private static ItemStack picture(){
+    /**
+     * 0.4.769 (the owner: "Try to copy the user's actual picture onto the held item?"): the picture lent to the hand carries the
+     * drawing as it is on the sheet, under {@link #DRAWING}, and the client draws it in the hand with the same code that draws it on
+     * the table and the fridge door. The sheet keeps its own copy and the fridge takes the drawing from the sheet, so a picture put
+     * back down and picked up again carries it again; {@code Picture} still says what the stack is.
+     */
+    private static ItemStack picture(CompoundTag sheet){
         var stack=new ItemStack(HouseReadRegistry.CRAYON.get());stack.set(DataComponents.CUSTOM_NAME,Component.literal("Your picture").withStyle(s->s.withItalic(false)));
-        stack.set(DataComponents.CUSTOM_MODEL_DATA,new net.minecraft.world.item.component.CustomModelData(2));CustomData.update(DataComponents.CUSTOM_DATA,stack,c->c.putBoolean("Picture",true));return stack;
+        stack.set(DataComponents.CUSTOM_MODEL_DATA,new net.minecraft.world.item.component.CustomModelData(2));CustomData.update(DataComponents.CUSTOM_DATA,stack,c->{c.putBoolean("Picture",true);c.put(DRAWING,drawing(sheet));});return stack;
+    }
+    /** 0.4.769: where a lent picture keeps its drawing. */
+    public static final String DRAWING="Drawing";
+    /** The drawing itself out of a sheet's read: each part's crayon (or -1), the body and the face the pencil drew. */
+    public static CompoundTag drawing(CompoundTag sheet){var t=new CompoundTag();for(var r:Region.values())t.putInt(key(r),sheet.contains(key(r))?sheet.getInt(key(r)):-1);t.putInt("Body",sheet.getInt("Body"));t.putInt("Mood",sheet.getInt("Mood"));return t;}
+    /** The drawing a lent picture carries, or null for a stack that is not one or carries none (drawn as the plain picture). */
+    public static @org.jetbrains.annotations.Nullable CompoundTag drawing(ItemStack stack){
+        var data=stack.get(DataComponents.CUSTOM_DATA);if(data==null)return null;var t=data.copyTag();
+        return t.getBoolean("Picture")&&t.contains(DRAWING,net.minecraft.nbt.Tag.TAG_COMPOUND)?t.getCompound(DRAWING):null;
     }
     /** The sheet taken up off the table, or laid back down on it. */
     private static void lift(ServerPlayer p,BlockPos b,boolean up){
         var at=b.offset(SHEET_AT);var state=p.serverLevel().getBlockState(at);
         if(state.is(HouseReadRegistry.FITTING.get()))p.serverLevel().setBlock(at,state.setValue(HouseReadPropBlock.TURNED,up),Block.UPDATE_CLIENTS);
-        var t=visit(p);if(up){t.putBoolean("Carrying",true);save(p,t);HouseReadMoments.borrow(p,KITCHEN,picture(),false);}
+        var t=visit(p);if(up){var sheet=fitting(p,at);t.putBoolean("Carrying",true);save(p,t);HouseReadMoments.borrow(p,KITCHEN,picture(sheet==null?blank():sheet.read()),false);}
         else{t.remove("Carrying");save(p,t);HouseReadMoments.giveBack(p,KITCHEN,false);}
         HouseReadSites.sound(p,up?SoundEvents.ITEM_PICKUP:SoundEvents.BOOK_PUT,at,.3f);
     }

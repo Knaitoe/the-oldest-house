@@ -36,8 +36,9 @@ public final class HouseReadSites {
      * 0.4.163: the porch's swing hangs from its ropes and the note is carved into the railing.
      * 0.4.766: the porch's strap and shoes. The number was not raised for them, and nothing read it: the rule above had been
      * lost, so a porch built ahead under 0.4.765 kept neither. 0.4.767 raises it and {@link #prepare} applies the rule again.
+     * 0.4.769: next door's house, the den under the porch, the ball in the yard and the kitchen's one rug.
      */
-    public static final int LAYOUT=767;
+    public static final int LAYOUT=769;
     public enum Room {
         WAITING(LabyrinthPlace.READ_WAITING,483328), BATHROOM(LabyrinthPlace.READ_BATHROOM,491520),
         COATROOM(LabyrinthPlace.READ_COATROOM,466944), SHELTER(LabyrinthPlace.READ_SHELTER,499712), PORCH(LabyrinthPlace.READ_PORCH,475136),
@@ -253,6 +254,8 @@ public final class HouseReadSites {
     public static void use(ServerPlayer p,BlockPos at,HouseReadPropBlock.Part part){
         var room=inside(p);if(room==null)return;var b=base(p.server,p.getUUID(),room);if(!HouseReadRooms.bounds(b,room).contains(at.getCenter()))return;
         if(part==HouseReadPropBlock.Part.CHAIR||part==HouseReadPropBlock.Part.BENCH||part==HouseReadPropBlock.Part.SWING){HouseSitting.sit(p,at);return;}
+        // 0.4.769: the porch's supper is eaten, and the dog's ball picked up off the grass.
+        if(room==Room.PORCH&&HouseReadPorch.use(p,b,at,part))return;
         if(HouseReadMoments.use(p,b,room,at,part))return;
         // 0.4.160: the coatroom's towel hangs on a bar beside the glass; taking it covers the glass, as the loose towel did.
         if(room==Room.COATROOM&&part==HouseReadPropBlock.Part.TOWEL_BAR)part=p.serverLevel().getBlockState(at).getValue(HouseReadPropBlock.TURNED)?HouseReadPropBlock.Part.COVERED_MIRROR:HouseReadPropBlock.Part.TOWEL;
@@ -268,7 +271,7 @@ public final class HouseReadSites {
         if(part==HouseReadPropBlock.Part.MAILBOX)HouseReadPorch.letter(p);
         act(p,room,switch(part){case RADIATOR->"warmed hands at the radiator";case SWING->"nudged the swing";case MAILBOX->"found a letter in the mailbox";case PLATE->"found the plate kept warm";default->"looked around";});
     }
-    private static void remember(CompoundTag visit,String key,String words){if(visit.getBoolean(key))return;visit.putBoolean(key,true);visit.putBoolean("NoteArmed",true);var actions=visit.getList("Actions",Tag.TAG_STRING);if(actions.size()<64)actions.add(StringTag.valueOf(words));visit.put("Actions",actions);}
+    static void remember(CompoundTag visit,String key,String words){if(visit.getBoolean(key))return;visit.putBoolean(key,true);visit.putBoolean("NoteArmed",true);var actions=visit.getList("Actions",Tag.TAG_STRING);if(actions.size()<64)actions.add(StringTag.valueOf(words));visit.put("Actions",actions);}
     private static boolean watched(ServerPlayer p,BlockPos at){
         var target=at.getCenter();var delta=target.subtract(p.getEyePosition());if(delta.lengthSqr()>1024||p.getLookAngle().dot(delta.normalize())<.15)return false;
         var start=p.getEyePosition();for(int i=0;i<12;i++){var hit=p.serverLevel().clip(new net.minecraft.world.level.ClipContext(start,target,net.minecraft.world.level.ClipContext.Block.VISUAL,net.minecraft.world.level.ClipContext.Fluid.NONE,p));if(hit.getType()==HitResult.Type.MISS||hit.getBlockPos().equals(at))return true;var block=p.serverLevel().getBlockState(hit.getBlockPos()).getBlock();if(!(block==Blocks.GLASS||block instanceof StainedGlassBlock)&&!(block instanceof IronBarsBlock)&&!(block instanceof HouseReadPropBlock))return false;start=hit.getLocation().add(delta.normalize().scale(.15));if(start.distanceToSqr(target)<.025)return true;}return false;
@@ -327,7 +330,9 @@ public final class HouseReadSites {
         }
         // 0.4.201 (owner: "just remove the voice lines for now ... and add text instead. it still sounds inhuman"): the call in from
         // the kitchen is read, not heard.
-        if(cue>0&&age==cue+26)called(p,HouseReadTexts.SUPPER);if(cue>0&&age==cue+190)sound(p,HouseReadRegistry.STEP.get(),b.offset(1,3,-13),1f);
+        // 0.4.769 (the owner: "The new text appears briefly but is overtaken by the looping original line"): said once, after the
+        // first whistle. An unanswered whistle is taken back and blown again, and the call came again with it every fifteen seconds.
+        if(visit.contains("FirstWhistle")&&age==visit.getInt("FirstWhistle")+26)HouseReadPorch.show(p,visit,HouseReadTexts.SUPPER);if(cue>0&&age==cue+190)sound(p,HouseReadRegistry.STEP.get(),b.offset(1,3,-13),1f);
         if(age%240==1)sound(p,HouseReadRegistry.NEWS.get(),b.offset(4,4,-15),.5f);if(age%160==1)sound(p,HouseReadRegistry.DISHES.get(),b.offset(-3,4,-12),.7f);if(age==90)sound(p,HouseReadRegistry.ICE.get(),b.offset(-3,4,-11),.7f);
         // 0.4.764: under the porch when the window closes, boots cross the boards overhead and stop above the reader; the screen
         // door opens, the plate is said to be in the oven, the door shuts, and then the lights go.

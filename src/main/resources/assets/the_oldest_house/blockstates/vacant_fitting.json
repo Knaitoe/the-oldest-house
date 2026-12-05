@@ -4,7 +4,7 @@
       "model": "the_oldest_house:block/vacant/dresser_0"
     },
     "facing=north,kind=dresser,stage=1": {
-      "model": "the_oldest_house:block/vacant/dresser_0"
+      "model": "the_oldest_house:block/vacant/dresser_1"
     },
     "facing=north,kind=dresser,stage=2": {
       "model": "the_oldest_house:block/vacant/dresser_0"
@@ -14,7 +14,7 @@
       "y": 90
     },
     "facing=east,kind=dresser,stage=1": {
-      "model": "the_oldest_house:block/vacant/dresser_0",
+      "model": "the_oldest_house:block/vacant/dresser_1",
       "y": 90
     },
     "facing=east,kind=dresser,stage=2": {
@@ -26,7 +26,7 @@
       "y": 180
     },
     "facing=south,kind=dresser,stage=1": {
-      "model": "the_oldest_house:block/vacant/dresser_0",
+      "model": "the_oldest_house:block/vacant/dresser_1",
       "y": 180
     },
     "facing=south,kind=dresser,stage=2": {
@@ -38,7 +38,7 @@
       "y": 270
     },
     "facing=west,kind=dresser,stage=1": {
-      "model": "the_oldest_house:block/vacant/dresser_0",
+      "model": "the_oldest_house:block/vacant/dresser_1",
       "y": 270
     },
     "facing=west,kind=dresser,stage=2": {

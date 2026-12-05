@@ -67,6 +67,9 @@ public final class QuietRoomsTests {
                     for(var seat:QuietRooms.seats(place))h.assertTrue(HouseSitting.isSeat(l.getBlockState(b.offset(seat))),place.id()+" has somewhere to sit at "+seat);
                     h.assertTrue(QuietRooms.noteAt(l,b.offset(QuietRooms.note(place)))==place&&!l.getBlockState(b.offset(QuietRooms.note(place))).isAir(),place.id()+" has its note where a reader can find it");
                 }
+                // 0.4.769 (owner: "floating artifact"): the spare room's towels are folded on the dresser's own top, nothing hangs over it.
+                var spare=f.base(LabyrinthPlace.QUIET_SPARE);var dresser=l.getBlockState(spare.offset(3,0,-5));
+                h.assertTrue(io.github.knaitoe.theoldesthouse.labyrinth.VacantBlock.is(dresser,io.github.knaitoe.theoldesthouse.labyrinth.VacantBlock.Kind.DRESSER)&&dresser.getValue(io.github.knaitoe.theoldesthouse.labyrinth.VacantBlock.STAGE)==1&&l.getBlockState(spare.offset(3,1,-5)).isAir(),"the spare room's towels lie on the dresser: "+dresser+" under "+l.getBlockState(spare.offset(3,1,-5)));
                 h.assertTrue(QuietNotes.COUNT>=16&&QuietNotes.title(0).equals("A place to stop"),"sixteen notes, the first the quiet room's own");})
             .thenWaitUntil(()->{for(var place:NEW){var b=f.base(place);int lit=l.getBrightness(LightLayer.BLOCK,b.offset(0,1,-3));
                 h.assertTrue(lit>=8,place.id()+" is lit as you come in: "+lit+" (light at 2,4,-3: "+l.getBlockState(b.offset(2,4,-3))+" "+l.getBrightness(LightLayer.BLOCK,b.offset(2,4,-3))+")");}})

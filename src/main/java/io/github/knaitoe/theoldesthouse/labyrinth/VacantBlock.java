@@ -45,7 +45,8 @@ public final class VacantBlock extends HorizontalDirectionalBlock {
     private VoxelShape shapeBuilt0767(BlockState s){
         var f=s.getValue(FACING);int stage=s.getValue(STAGE);
         return switch(s.getValue(KIND)){
-            case DRESSER->box(f,1,0,5,15,14,16);
+            // 0.4.769: stage 1 has towels folded on its top (the spare room's, QuietRooms.buildSpare).
+            case DRESSER->stage==1?Shapes.or(box(f,1,0,5,15,14,16),box(f,3,14,6,12.5,18.5,14.5)):box(f,1,0,5,15,14,16);
             case RUG->stage==0?Block.box(0,0,0,16,1,16):Block.box(1,0,5,15,5,11);
             case BED->stage==2?box(f,1,0,9,15,16,16):Block.box(0,0,0,16,9,16);
             case WARDROBE->box(f,1,0,3,15,16,16);

@@ -16,6 +16,8 @@ public final class HouseReadBorrowedItem extends Item {
         // 0.4.160: an empty cone is only paper.
         if(object.equals("cone")&&empty(item)){if(!l.isClientSide)p.displayClientMessage(net.minecraft.network.chat.Component.literal("The cone is empty."),true);return InteractionResultHolder.pass(item);}
         if(object.equals("cone")){p.startUsingItem(hand);return InteractionResultHolder.consume(item);}
+        // 0.4.769: the dog's ball, thrown across the yard (HouseReadPorch.toss); it leaves the hand.
+        if(object.equals("ball")){if(p instanceof ServerPlayer reader&&HouseReadPorch.toss(reader,item))item.shrink(1);return InteractionResultHolder.sidedSuccess(item,l.isClientSide);}
         if(p instanceof ServerPlayer reader)HouseReadMoments.handUse(reader,object);
         return InteractionResultHolder.sidedSuccess(item,l.isClientSide);
     }

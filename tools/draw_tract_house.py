@@ -205,23 +205,130 @@ def fridge_front(upper):
     return img
 
 
+# The range's colors, the fridge's own: enamel and its edge, chrome lit and in shadow, and the near-black of glass and kickplate.
+ENAMEL, EDGE, CHROME, CHROME_DARK, SOOT = (206, 162, 58), (150, 112, 36), (214, 214, 206), (150, 150, 146), (40, 32, 24)
+
+
 def stove_front():
+    """0.4.769 (the owner: "the texture of the oven can be improved"): the range's front. Under the cooktop's chrome lip, the oven
+    door: the shadow of its bar handle (the bar itself stands off the door, m_stove) and a framed dark window, the rack showing
+    through. Below a seam, the broiler drawer with its own handle, then the dark kickplate. The knobs are on the backsplash now
+    (stove_panel). Row 0, which the front does not show, is the dark chrome the handle bar's underside wears."""
     rng = random.Random(1226)
     img = gold(1227)
-    glass, frame, knob = (40, 32, 24), (190, 190, 182), (54, 46, 34)
-    for y in range(5, 12):
-        for x in range(3, 13):
-            px(img, x, y, frame if y in (5, 11) or x in (3, 12) else mul(glass, 1 + rng.uniform(-.1, .1)))
-    for x in range(4, 12):
-        px(img, x, 4, (210, 210, 204))  # oven door handle
-    for x in (3, 6, 9, 12):
-        px(img, x, 1, knob); px(img, x, 2, mul(knob, 1.4))
+    lit, shade = mul(ENAMEL, 1.12), mul(ENAMEL, .8)
     for x in range(16):
-        px(img, x, 14, mul((206, 162, 58), .7)); px(img, x, 15, (40, 32, 24))
+        px(img, x, 0, CHROME_DARK); px(img, x, 1, CHROME)
+        px(img, x, 11, SOOT)
+        px(img, x, 14, mul(ENAMEL, .7)); px(img, x, 15, SOOT)
+    for y in range(2, 14):
+        px(img, 0, y, EDGE); px(img, 15, y, EDGE)
+    for top, bottom in ((2, 10), (12, 13)):  # the door and the drawer, each lit along its top and left
+        for x in range(1, 15):
+            px(img, x, top, lit); px(img, x, bottom, shade)
+        for y in range(top, bottom + 1):
+            px(img, 1, y, lit); px(img, 14, y, shade)
+    for x in range(2, 14):  # behind the handle bar (m_stove), and its shadow
+        px(img, x, 3, mul(ENAMEL, .9)); px(img, x + 1, 4, mul(ENAMEL, .72))
+    frame = mul(EDGE, .62)
+    for y in range(5, 10):
+        for x in range(3, 13):
+            if y in (5, 9) or x in (3, 12):
+                px(img, x, y, frame)
+            else:
+                px(img, x, y, mul(SOOT, 1.1 - (y - 6) * .08 + rng.uniform(-.05, .05)))
+    for x in range(4, 12):
+        px(img, x, 7, (60, 53, 44) if 4 < x < 11 else (76, 68, 56))  # the rack
+    px(img, 4, 6, (104, 96, 84)); px(img, 5, 6, (76, 70, 60))
+    for x in range(6, 10):
+        px(img, x, 12, CHROME if 6 < x < 9 else CHROME_DARK); px(img, x + 1, 13, mul(ENAMEL, .66))
+    return img
+
+
+def stove_side():
+    """0.4.769: the range's sides. Enamel lit toward the front and darkening to the back and the floor, a darker seam at front and
+    back, the thin chrome strip where the cooktop meets the side, and the front's kickplate band carried round. Drawn front at
+    column 1 and top at row 1, as the game maps the west side; the east side is given it mirrored."""
+    rng = random.Random(1232)
+    img = canvas()
+    for y in range(16):
+        for x in range(16):
+            px(img, x, y, mul(ENAMEL, 1.06 - abs(x - 4) * .015 - y * .007 + rng.choice((0, 0, 0, -.02))))
+    for x in range(16):
+        px(img, x, 0, CHROME_DARK); px(img, x, 1, CHROME); px(img, x, 2, mul(ENAMEL, .86))
+        px(img, x, 14, mul(ENAMEL, .7)); px(img, x, 15, SOOT)
+    for y in range(2, 14):
+        px(img, 0, y, EDGE); px(img, 1, y, EDGE); px(img, 2, y, mul(ENAMEL, 1.1)); px(img, 15, y, EDGE)
+    return img
+
+
+def stove_panel():
+    """0.4.769: the backsplash's face as a control panel: chrome trim above and below a strip of smoked glass, the clock in the
+    middle and two knobs either side, which the knobs standing off the panel (m_stove) also wear. The panel is the top six rows;
+    the rest is plain enamel."""
+    img = gold(1233)
+    glass = (58, 46, 32)
+    for x in range(16):
+        px(img, x, 0, mul(ENAMEL, 1.12)); px(img, x, 1, CHROME); px(img, x, 2, glass); px(img, x, 3, mul(glass, .82))
+        px(img, x, 4, CHROME_DARK); px(img, x, 5, mul(ENAMEL, .84))
+    for x in (1, 4, 10, 13):
+        px(img, x, 2, (234, 234, 226)); px(img, x + 1, 2, (180, 180, 172))
+        px(img, x, 3, (146, 146, 140)); px(img, x + 1, 3, (96, 96, 92))
+    for y in range(1, 5):
+        px(img, 6, y, (196, 196, 188)); px(img, 9, y, (128, 128, 124))
+    for x in (7, 8):
+        px(img, x, 1, (222, 222, 214)); px(img, x, 4, (128, 128, 124))
+        px(img, x, 2, (240, 232, 204)); px(img, x, 3, (226, 216, 186))
+    px(img, 7, 2, (44, 36, 28)); px(img, 8, 3, (44, 36, 28))
+    return img
+
+
+# The cooktop's burners, the front at the top: o and u the chrome drip pan lit and in shadow, a and b its round edge half over the
+# enamel, k the coil with a glint h, m where the coil turns and the pan shows through, c and C the pan inside the coil.
+BURNERS = {
+    'big': ('aoooob',
+            'omhkmu',
+            'okcCku',
+            'okCCku',
+            'omkkmu',
+            'buuuub'),
+    'small': ('aoob',
+              'ohku',
+              'okku',
+              'buub'),
+}
+
+
+def stove_cooktop():
+    """0.4.769: the cooktop in the enamel: four coil burners on chrome drip pans, the big ones front left and back right, a little
+    grime. Rows 1 to 13 show; the backsplash stands on the rest."""
+    rng = random.Random(1234)
+    img = canvas()
+    for y in range(16):
+        for x in range(16):
+            f = 1.04 - (.06 if y >= 12 else 0) + rng.choice((0, 0, 0, -.02))
+            px(img, x, y, mul(ENAMEL, f))
+    for x in range(16):
+        px(img, x, 1, mul(ENAMEL, 1.1))
+    for x, y in ((7, 4), (8, 9), (3, 13), (13, 1), (6, 12), (14, 6)):
+        px(img, x, y, mul(ENAMEL, .84))
+    px(img, 7, 3, (170, 120, 50))
+    colors = {'o': (226, 226, 218), 'u': CHROME_DARK, 'k': (36, 32, 30), 'h': (96, 90, 84), 'c': (150, 148, 142),
+              'C': (112, 110, 104), 'm': (92, 90, 86)}
+    for kind, x0, y0 in (('big', 1, 2), ('small', 2, 9), ('small', 10, 2), ('big', 9, 7)):
+        for j, row in enumerate(BURNERS[kind]):
+            for i, ch in enumerate(row):
+                if ch in 'ab':  # the pan's round edge, half over the enamel
+                    under = img.getpixel((x0 + i, y0 + j))[:3]
+                    rim = colors['o' if ch == 'a' else 'u']
+                    px(img, x0 + i, y0 + j, tuple((p + q) / 2 for p, q in zip(under, rim)))
+                elif ch != '.':
+                    px(img, x0 + i, y0 + j, colors[ch])
     return img
 
 
 def stove_top():
+    """The white range's cooktop (Mapping the Interior): near-black, with four ring burners."""
     img = canvas()
     for y in range(16):
         for x in range(16):
@@ -542,7 +649,8 @@ def photo_dog():
 TEXTURES = {
     'paneling': paneling, 'shag': shag, 'linoleum': linoleum, 'popcorn': popcorn, 'kitchen_paper': kitchen_paper,
     'oak': oak, 'plaid': plaid, 'corduroy': corduroy, 'gold': gold, 'fridge_upper': lambda: fridge_front(True),
-    'fridge_lower': lambda: fridge_front(False), 'stove_front': stove_front, 'stove_top': stove_top, 'formica': formica,
+    'fridge_lower': lambda: fridge_front(False), 'stove_front': stove_front, 'stove_top': stove_top, 'stove_side': stove_side,
+    'stove_panel': stove_panel, 'stove_cooktop': stove_cooktop, 'formica': formica,
     'cabinet': cabinet, 'steel': steel, 'basin': basin, 'tv_wood': tv_wood, 'tv_front': tv_front, 'screen_off': screen_off,
     'screen_static': screen_static, 'lampshade': lampshade, 'brass': brass, 'tiffany': tiffany, 'frosted': frosted,
     'clown': clown, 'toy_chest': toy_chest, 'curtain': curtain, 'phone': phone, 'photo': photo,
@@ -699,8 +807,25 @@ def m_fridge_upper():
     return [box((1, 0, 1), (15, 14, 15), 'g', over={'north': 'f'}), box((1.5, 14, 1.5), (14.5, 14.5, 14.5), 'g')]
 
 
-@spec('stove', {'g': 'gold', 'f': 'stove_front', 't': 'stove_top'}, 'gold')
+@spec('stove', {'g': 'gold', 'f': 'stove_front', 't': 'stove_cooktop', 's': 'stove_side', 'p': 'stove_panel'}, 'gold')
 def m_stove():
+    """0.4.769: the body with its front, cooktop and sides, the east side mirrored so each side's front edge is forward; a thinner
+    backsplash, the control panel on its face and the sides' back seam carried up its ends; the oven door's chrome bar handle
+    standing off the door; and the four knobs standing off the panel, each drawn with the knob painted under it."""
+    els = [box((0, 0, 1), (16, 15, 16), 'g', over={'north': 'f', 'up': 't', 'west': 's', 'east': ('s', (16, 1, 1, 16))}),
+           box((0, 15, 14), (16, 21, 16), 'g', over={'north': ('p', (0, 0, 16, 6)), 'west': ('s', (14, 3, 16, 9)),
+                                                    'east': ('s', (16, 3, 14, 9))}),
+           box((2, 12, .5), (14, 13, 1), 'f', faces=('north', 'east', 'west', 'up', 'down'), uv=(2, 1, 14, 2),
+               over={'down': ('f', (2, 0, 14, 1)), 'east': ('f', (2, 1, 3, 2)), 'west': ('f', (2, 1, 3, 2))})]
+    for c in (1, 4, 10, 13):
+        els.append(box((14.25 - c, 17.25, 13.25), (15.75 - c, 18.75, 14), 'p', faces=('north', 'east', 'west', 'up', 'down'),
+                       uv=(c + 1, 2, c + 2, 4), over={'north': ('p', (c, 2, c + 2, 4)), 'up': ('p', (c, 1, c + 2, 2)),
+                                                      'down': ('p', (c, 4, c + 2, 5))}))
+    return els
+
+
+def plain_range():
+    """The range as first drawn, which the white range keeps: the body with its front and cooktop, and a deep backsplash."""
     return [box((0, 0, 1), (16, 15, 16), 'g', over={'north': 'f', 'up': 't'}), box((0, 15, 13), (16, 21, 16), 'g')]
 
 
@@ -1023,7 +1148,7 @@ _like('map_recliner', 'recliner', {'c': 'map_recliner', 'oak': 'tv_wood'}, 'map_
 _like('map_counter', 'counter', {'c': 'map_cabinet', 'top': 'map_counter', 'oak': 'map_table'}, 'map_cabinet')
 _like('map_counter_sink', 'counter_sink', {'c': 'map_cabinet', 'top': 'map_counter', 'oak': 'map_table', 'st': 'steel', 'b': 'basin'}, 'map_cabinet')
 _like('map_wall_cabinet', 'wall_cabinet', {'c': 'map_cabinet', 'oak': 'map_table'}, 'map_cabinet')
-_like('map_stove', 'stove', {'g': 'map_lace', 'f': 'map_stove', 't': 'stove_top'}, 'map_stove')
+MODEL_SPECS['map_stove'] = (plain_range, {'g': 'map_lace', 'f': 'map_stove', 't': 'stove_top'}, 'map_stove')
 _like('map_fridge_lower', 'fridge_lower', {'g': 'map_lace', 'f': 'map_fridge_lower'}, 'map_fridge_lower')
 _like('map_fridge_upper', 'fridge_upper', {'g': 'map_lace', 'f': 'map_fridge_upper'}, 'map_fridge_upper')
 _like('map_table_east', 'table_east', {'oak': 'map_table'}, 'map_table')

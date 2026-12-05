@@ -79,7 +79,9 @@ public final class HouseReadMoments {
     private static boolean holding(ServerPlayer p,Item item){return p.getMainHandItem().is(item)&&HouseReadSites.loan(p.getMainHandItem(),p.getUUID());}
     public static void left(ServerPlayer p,HouseReadSites.Room room,CompoundTag t){
         if(room==HouseReadSites.Room.KITCHEN)HouseReadKitchen.left(p,t);
-        if(room==WAITING||room==BATHROOM||room==HouseReadSites.Room.KITCHEN){for(String key:List.of("Hand","Head")){if(!t.getBoolean("Borrowed"+key))continue;int slot=key.equals("Head")?39:t.getInt("HandSlot");var displaced=p.getInventory().getItem(slot).copy();p.getInventory().setItem(slot,ItemStack.parseOptional(p.registryAccess(),t.getCompound("Before"+key)));keep(p,displaced);t.remove("Before"+key);t.putBoolean("Borrowed"+key,false);}p.inventoryMenu.broadcastChanges();
+        // 0.4.769: the porch lends the dog's ball.
+        if(room==HouseReadSites.Room.PORCH)HouseReadPorch.left(p,t);
+        if(room==WAITING||room==BATHROOM||room==HouseReadSites.Room.KITCHEN||room==HouseReadSites.Room.PORCH){for(String key:List.of("Hand","Head")){if(!t.getBoolean("Borrowed"+key))continue;int slot=key.equals("Head")?39:t.getInt("HandSlot");var displaced=p.getInventory().getItem(slot).copy();p.getInventory().setItem(slot,ItemStack.parseOptional(p.registryAccess(),t.getCompound("Before"+key)));keep(p,displaced);t.remove("Before"+key);t.putBoolean("Borrowed"+key,false);}p.inventoryMenu.broadcastChanges();
             var b=HouseReadSites.base(p.server,p.getUUID(),room);var level=p.server.getLevel(room.dimension());
             if(level!=null)for(var e:level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,HouseReadRooms.bounds(b,room),e->HouseReadSites.loan(e.getItem(),p.getUUID())))e.discard();
             if(level!=null&&room==WAITING)for(var rel:List.of(HouseReadRemainingRooms.PHONE_AT,HouseReadRemainingRooms.GLASSES_AT)){var at=b.offset(rel);var s=level.getBlockState(at);if(s.is(HouseReadRegistry.FITTING.get()))level.setBlock(at,s.setValue(HouseReadPropBlock.TURNED,false),Block.UPDATE_CLIENTS);}

@@ -98,6 +98,30 @@ public final class HallwayVariantsTests {
         route(p(.5,0,-3.5),p(4.5,0,-3.5),p(4.5,4,-13.5),p(-6.5,4,-13.5)),
         route(p(.5,0,-3.5),p(4.5,0,-3.5),p(4.5,4,-13.5),p(.5,4,-13.5),p(.5,4,-21.5),p(7.5,4,-21.5)));}
     @AfterBatch(batch="hall_back_stair") public static void backDone(ServerLevel l){close();}
+    /**
+     * 0.4.769 (owner: "stair rails should be fixed"): every rail in the back stair stands on something, a tread or a floor or the half
+     * tread it is part of; the first flight's climbs on its own treads from a newel at the foot to a level length over the top tread,
+     * and nothing hangs in the slot beside the flight where the old rail did.
+     */
+    @GameTest(template="empty",batch="hall_back_rails",timeoutTicks=600) public static void backStairRailsStandOnTheirTreads(GameTestHelper h){
+        var f=new Fixture(h,LabyrinthPlace.BACK_STAIR);var l=f.level;
+        f.ready(()->{
+            var r=LabyrinthPlace.BACK_STAIR.room();int rails=0;
+            for(int x=r.minX();x<=r.maxX();x++)for(int y=r.minY();y<=r.maxY();y++)for(int z=r.minZ();z<=r.maxZ();z++){
+                var at=f.base.offset(x,y,z);var s=l.getBlockState(at);if(!s.is(OrdinaryHallRegistry.FITTING.get()))continue;
+                var kind=s.getValue(OrdinaryHallBlock.KIND);rails++;
+                boolean carries=kind==OrdinaryHallBlock.Kind.RAKE_STEP||kind==OrdinaryHallBlock.Kind.RAKE_FOOT;
+                var under=l.getBlockState(at.below());
+                h.assertTrue(carries||under.isFaceSturdy(l,at.below(),Direction.UP),"the rail at "+x+","+y+","+z+" ("+kind+") stands on something: "+under);
+            }
+            h.assertTrue(rails>=30,"the back stair has its rails: "+rails);
+            h.assertTrue(OrdinaryHallBlock.is(l.getBlockState(f.base.offset(3,0,-5)),OrdinaryHallBlock.Kind.RAKE_FOOT),"the first flight's rail starts at a newel on its first tread");
+            for(int n=2;n<=7;n++)h.assertTrue(OrdinaryHallBlock.is(l.getBlockState(f.base.offset(3,n/2,-4-n)),n%2==1?OrdinaryHallBlock.Kind.RAKE_STEP:OrdinaryHallBlock.Kind.RAKE),"the rail climbs on tread "+n);
+            h.assertTrue(OrdinaryHallBlock.is(l.getBlockState(f.base.offset(3,4,-12)),OrdinaryHallBlock.Kind.BALUSTRADE),"the rail runs level over the top tread");
+            for(int y=0;y<=4;y++)for(int z=-5;z>=-12;z--)h.assertTrue(l.getBlockState(f.base.offset(2,y,z)).isAir(),"nothing hangs in the slot beside the flight at 2,"+y+","+z);
+            h.succeed();});
+    }
+    @AfterBatch(batch="hall_back_rails") public static void backRailsDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="hall_plaster_walk",timeoutTicks=1500) public static void plasterCanStillBeWalkedAfterItFalls(GameTestHelper h){walk(h,LabyrinthPlace.FALLING_PLASTER,route(p(.5,0,-33.5)));}
     @AfterBatch(batch="hall_plaster_walk") public static void plasterWalkDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="hall_crossed",timeoutTicks=3000) public static void crossedGalleriesPassAboveAndBelow(GameTestHelper h){walk(h,LabyrinthPlace.CROSSED_GALLERIES,

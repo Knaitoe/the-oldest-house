@@ -70,6 +70,18 @@ public final class HallwayVariants {
     private static void rail(ServerLevel l, BlockPos b, int x, int y, int z, Direction side) {
         set(l,b,x,y,z,OrdinaryHallBlock.of(OrdinaryHallBlock.Kind.BALUSTRADE,side));
     }
+    /**
+     * 0.4.769: the rail up a flight laid by {@link #tread} in column x, the first tread at z0-1 rising north from floorY, on the
+     * {@code side} edge of the treads. A half tread carries the rail in its own block; over a whole tread it stands in the block
+     * above; at the foot a newel; over a last whole tread, level with the landing it reaches, the level balustrade.
+     */
+    private static void rake(ServerLevel l, BlockPos b, int x, int z0, int floorY, int treads, Direction side) {
+        for (int n=1;n<=treads;n++) {
+            var kind = n%2==1 ? (n==1 ? OrdinaryHallBlock.Kind.RAKE_FOOT : OrdinaryHallBlock.Kind.RAKE_STEP)
+                    : n==treads ? OrdinaryHallBlock.Kind.BALUSTRADE : OrdinaryHallBlock.Kind.RAKE;
+            set(l,b,x,floorY+n/2,z0-n,OrdinaryHallBlock.of(kind,side));
+        }
+    }
     /** Half-block treads, solid underneath, ascending north. Half count is the feet above the supplied floor. */
     private static void tread(ServerLevel l, BlockPos b, int x0, int x1, int z, int floorY, int halves, BlockState full, BlockState half) {
         int top = floorY + halves / 2;
@@ -132,13 +144,24 @@ public final class HallwayVariants {
         for(int n=1;n<=8;n++) tread(l,b,3,5,-4-n,0,n,boards(),half);
         box(l,b,-5,3,-15,5,3,-13,boards()); box(l,b,-5,4,-15,5,8,-13,air());
         box(l,b,-2,3,-12,0,3,-6,boards());
-        for(int z=-6;z>=-12;z--) rail(l,b,0,4,z,Direction.EAST);
+        // The gallery over the way in: its rail on the open side, turning along its open end.
+        for(int z=-7;z>=-12;z--) rail(l,b,0,4,z,Direction.EAST);
+        set(l,b,0,4,-6,OrdinaryHallBlock.of(OrdinaryHallBlock.Kind.BALUSTRADE_CORNER,Direction.EAST));
+        for(int x=-2;x<=-1;x++) rail(l,b,x,4,-6,Direction.SOUTH);
         // A second flight climbs beside the upper passage; its far end can be walked under.
         for(int n=1;n<=8;n++) tread(l,b,3,5,-15-n,4,n,boards(),half);
         passage(l,b,-6,-3,-15,-13,4,4,boards(),plaster());
         passage(l,b,0,2,-23,-16,4,4,boards(),plaster());
         passage(l,b,2,6,-23,-21,4,3,boards(),plaster());
-        for(int z=-6;z>=-12;z--) rail(l,b,2,Math.max(0,(-z-4)/2),z,Direction.WEST);
+        // 0.4.769 (owner: "stair rails should be fixed"): the first flight's rail stood a block off its treads, in the air over the
+        // passage, a level length every two treads, so from below it hung in steps and from the stair it was out of reach. Each
+        // flight's rail stands on its own treads' open edge now and climbs with them, a newel at the foot and level over a top tread
+        // that is level with the landing; the landing and the upper passage have rails where they stand over a drop.
+        rake(l,b,3,-4,0,8,Direction.WEST);
+        rake(l,b,3,-15,4,5,Direction.WEST);
+        for(int x=1;x<=2;x++) rail(l,b,x,4,-13,Direction.SOUTH);
+        for(int x=-2;x<=-1;x++) rail(l,b,x,4,-15,Direction.NORTH);
+        for(int z=-16;z>=-23;z--) rail(l,b,0,4,z,Direction.WEST);
         for(var at:List.of(new BlockPos(0,8,-3),new BlockPos(-3,7,-14),new BlockPos(0,7,-22)))lamp(l,b,at.getX(),at.getY(),at.getZ());
     }
 

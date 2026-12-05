@@ -281,3 +281,24 @@ At the owner's request, the details left out of 0.4.764 are built, and particles
 
 The read and the account are unchanged.
 
+
+## Changed in 0.4.769
+
+From the owner's playtest notes (see [PLAYTEST_NOTES_0_4_769.md](PLAYTEST_NOTES_0_4_769.md)):
+
+- **One parent.** The one who cooked and the shape in the front-room chair are one person, drawn as a person, not a shadow.
+  Before the whistle they chop at the counter behind the kitchen window; after it they sit in the chair by the front window
+  facing the yard, get up once to put a hand on the glass and once to carry the plate to the table. The second shape in the chair
+  is gone.
+- **Next door** is a child, still a silhouette, sat on the edge of their porch, and a house behind them. The truck is theirs: its
+  lights swing behind this house to theirs, their back door opens and shuts, the child goes in, and from this house: "Look who's
+  home."
+- **The call from the kitchen** is said once, after the first whistle, and no longer comes back with each whistle blown again. Each
+  line stays up a moment before the next one takes the action bar.
+- **The supper** on the table is meatloaf, mashed potatoes and peas, eaten a bite at a time. Once the milk is down, the parent stays
+  a couple of steps from the reader in the house and watches them, and goes back to the chair a while after the plate is clean.
+- **The den** is an old blanket folded into a bed, with the dog's bowl beside it. The dog goes in and out by the lattice's openings.
+- **The ball** lies in the yard. Picked up, the dog comes out to the reader, from the den if it is there; thrown, the dog fetches
+  it back to the reader's hand.
+
+The read is unchanged. What the reader did with the supper and the ball is kept beside it, like the rest.

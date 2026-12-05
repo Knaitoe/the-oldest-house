@@ -22,12 +22,16 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *
  * <p>The laundry corridor's wicker baskets of folded washing, and the stool kept to reach the lines. 0.4.391, the atrium's half
  * steps and its balustrade (a straight length, {@link #FACING} the side of the block it stands on, and a corner, on that side and
- * the next clockwise), a rail too high to climb over. 0.4.391, the library stacks' reading table.
+ * the next clockwise), a rail too high to climb over. 0.4.391, the library stacks' reading table. 0.4.769, the balustrade that
+ * climbs the back stair's half-block treads (HallwayVariants).
  */
 public final class OrdinaryHallBlock extends Block {
     public static final MapCodec<OrdinaryHallBlock> CODEC=simpleCodec(OrdinaryHallBlock::new);
     public enum Kind implements StringRepresentable {
-        BASKET,STOOL,STEP,BALUSTRADE,BALUSTRADE_CORNER,TABLE;
+        BASKET,STOOL,STEP,BALUSTRADE,BALUSTRADE_CORNER,TABLE,
+        /** 0.4.769: the balustrade climbing a stair of half-block treads, on the {@link #FACING} side, rising toward the side clockwise
+         *  of it: over a whole tread; standing on a half tread (the block is the tread); and at the stair's foot, with its newel. */
+        RAKE,RAKE_STEP,RAKE_FOOT;
         @Override public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -47,6 +51,8 @@ public final class OrdinaryHallBlock extends Block {
         case BALUSTRADE->side(f,railTop);
         case BALUSTRADE_CORNER->net.minecraft.world.phys.shapes.Shapes.or(side(f,railTop),side(f.getClockWise(),railTop));
         case TABLE->box(1,0,1,15,13,15);
+        case RAKE->side(f,railTop);
+        case RAKE_STEP,RAKE_FOOT->net.minecraft.world.phys.shapes.Shapes.or(box(0,0,0,16,8,16),side(f,Math.min(railTop+8,24)));
     };}
     /** A rail two pixels thick along one side of the block. */
     public static VoxelShape side(Direction f,int top){return switch(f){

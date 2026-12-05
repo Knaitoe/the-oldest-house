@@ -89,6 +89,51 @@
     "facing=east,kind=table": {
       "model": "the_oldest_house:block/hall_table",
       "y": 270
+    },
+    "facing=south,kind=rake": {
+      "model": "the_oldest_house:block/hall_rake",
+      "y": 270
+    },
+    "facing=west,kind=rake": {
+      "model": "the_oldest_house:block/hall_rake"
+    },
+    "facing=north,kind=rake": {
+      "model": "the_oldest_house:block/hall_rake",
+      "y": 90
+    },
+    "facing=east,kind=rake": {
+      "model": "the_oldest_house:block/hall_rake",
+      "y": 180
+    },
+    "facing=south,kind=rake_step": {
+      "model": "the_oldest_house:block/hall_rake_step",
+      "y": 270
+    },
+    "facing=west,kind=rake_step": {
+      "model": "the_oldest_house:block/hall_rake_step"
+    },
+    "facing=north,kind=rake_step": {
+      "model": "the_oldest_house:block/hall_rake_step",
+      "y": 90
+    },
+    "facing=east,kind=rake_step": {
+      "model": "the_oldest_house:block/hall_rake_step",
+      "y": 180
+    },
+    "facing=south,kind=rake_foot": {
+      "model": "the_oldest_house:block/hall_rake_foot",
+      "y": 270
+    },
+    "facing=west,kind=rake_foot": {
+      "model": "the_oldest_house:block/hall_rake_foot"
+    },
+    "facing=north,kind=rake_foot": {
+      "model": "the_oldest_house:block/hall_rake_foot",
+      "y": 90
+    },
+    "facing=east,kind=rake_foot": {
+      "model": "the_oldest_house:block/hall_rake_foot",
+      "y": 180
     }
   }
 }

@@ -1,0 +1,139 @@
+{
+  "variants": {
+    "cell=0": {
+      "model": "the_oldest_house:block/read_kitchen_rug_0"
+    },
+    "cell=1": {
+      "model": "the_oldest_house:block/read_kitchen_rug_1"
+    },
+    "cell=2": {
+      "model": "the_oldest_house:block/read_kitchen_rug_2"
+    },
+    "cell=3": {
+      "model": "the_oldest_house:block/read_kitchen_rug_3"
+    },
+    "cell=4": {
+      "model": "the_oldest_house:block/read_kitchen_rug_4"
+    },
+    "cell=5": {
+      "model": "the_oldest_house:block/read_kitchen_rug_5"
+    },
+    "cell=6": {
+      "model": "the_oldest_house:block/read_kitchen_rug_6"
+    },
+    "cell=7": {
+      "model": "the_oldest_house:block/read_kitchen_rug_7"
+    },
+    "cell=8": {
+      "model": "the_oldest_house:block/read_kitchen_rug_8"
+    },
+    "cell=9": {
+      "model": "the_oldest_house:block/read_kitchen_rug_9"
+    },
+    "cell=10": {
+      "model": "the_oldest_house:block/read_kitchen_rug_10"
+    },
+    "cell=11": {
+      "model": "the_oldest_house:block/read_kitchen_rug_11"
+    },
+    "cell=12": {
+      "model": "the_oldest_house:block/read_kitchen_rug_12"
+    },
+    "cell=13": {
+      "model": "the_oldest_house:block/read_kitchen_rug_13"
+    },
+    "cell=14": {
+      "model": "the_oldest_house:block/read_kitchen_rug_14"
+    },
+    "cell=15": {
+      "model": "the_oldest_house:block/read_kitchen_rug_15"
+    },
+    "cell=16": {
+      "model": "the_oldest_house:block/read_kitchen_rug_16"
+    },
+    "cell=17": {
+      "model": "the_oldest_house:block/read_kitchen_rug_17"
+    },
+    "cell=18": {
+      "model": "the_oldest_house:block/read_kitchen_rug_18"
+    },
+    "cell=19": {
+      "model": "the_oldest_house:block/read_kitchen_rug_19"
+    },
+    "cell=20": {
+      "model": "the_oldest_house:block/read_kitchen_rug_20"
+    },
+    "cell=21": {
+      "model": "the_oldest_house:block/read_kitchen_rug_21"
+    },
+    "cell=22": {
+      "model": "the_oldest_house:block/read_kitchen_rug_22"
+    },
+    "cell=23": {
+      "model": "the_oldest_house:block/read_kitchen_rug_23"
+    },
+    "cell=24": {
+      "model": "the_oldest_house:block/read_kitchen_rug_24"
+    },
+    "cell=25": {
+      "model": "the_oldest_house:block/read_kitchen_rug_25"
+    },
+    "cell=26": {
+      "model": "the_oldest_house:block/read_kitchen_rug_26"
+    },
+    "cell=27": {
+      "model": "the_oldest_house:block/read_kitchen_rug_27"
+    },
+    "cell=28": {
+      "model": "the_oldest_house:block/read_kitchen_rug_28"
+    },
+    "cell=29": {
+      "model": "the_oldest_house:block/read_kitchen_rug_29"
+    },
+    "cell=30": {
+      "model": "the_oldest_house:block/read_kitchen_rug_30"
+    },
+    "cell=31": {
+      "model": "the_oldest_house:block/read_kitchen_rug_31"
+    },
+    "cell=32": {
+      "model": "the_oldest_house:block/read_kitchen_rug_32"
+    },
+    "cell=33": {
+      "model": "the_oldest_house:block/read_kitchen_rug_33"
+    },
+    "cell=34": {
+      "model": "the_oldest_house:block/read_kitchen_rug_34"
+    },
+    "cell=35": {
+      "model": "the_oldest_house:block/read_kitchen_rug_35"
+    },
+    "cell=36": {
+      "model": "the_oldest_house:block/read_kitchen_rug_36"
+    },
+    "cell=37": {
+      "model": "the_oldest_house:block/read_kitchen_rug_37"
+    },
+    "cell=38": {
+      "model": "the_oldest_house:block/read_kitchen_rug_38"
+    },
+    "cell=39": {
+      "model": "the_oldest_house:block/read_kitchen_rug_39"
+    },
+    "cell=40": {
+      "model": "the_oldest_house:block/read_kitchen_rug_40"
+    },
+    "cell=41": {
+      "model": "the_oldest_house:block/read_kitchen_rug_41"
+    },
+    "cell=42": {
+      "model": "the_oldest_house:block/read_kitchen_rug_42"
+    },
+    "cell=43": {
+      "model": "the_oldest_house:block/read_kitchen_rug_43"
+    },
+    "cell=44": {
+      "model": "the_oldest_house:block/read_kitchen_rug_44"
+    }
+  }
+}

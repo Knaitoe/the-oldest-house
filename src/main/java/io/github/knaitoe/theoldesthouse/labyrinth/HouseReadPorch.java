@@ -16,7 +16,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LightBlock;
@@ -40,11 +44,16 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * with the room's doubles is kept beside it and recited without comment.
  * <p>
  * Everything here belongs to one reader: the actors are owner-bound, the dog is in their own yard, the sounds are theirs alone.
+ * <p>
+ * 0.4.769 (the owner: "the armchair figure should be the solo parent ... you could have the figure outside - still a silhouette -
+ * could be a fellow child, relationship ambiguous to the player"): one parent, drawn as a person, who cooked and who sits in the
+ * front-room chair by the window; next door, a child, still only a shape; and the truck is theirs, not this house's.
  */
 @EventBusSubscriber(modid=io.github.knaitoe.theoldesthouse.TheOldestHouse.MOD_ID)
 public final class HouseReadPorch {
     private HouseReadPorch(){}
-    /** The shapes, on the silhouette's role: the one who cooked, the small one upstairs, the one in the front-room chair, next door. */
+    /** On the silhouette's role: the parent (the one who cooked, in the front-room chair; drawn as a person since 0.4.769), the small
+     *  shape upstairs, and the child next door. SITTER was the second shape in the chair until 0.4.769; the waiting room's clerk wears it. */
     public static final int COOK=7,SMALL=8,SITTER=9,NEIGHBOR=10;
     public static boolean cast(int phase){return phase>=COOK&&phase<=NEIGHBOR;}
     /** The cook's poses: standing and swaying, chopping, a hand to the glass, carrying, stock still, sat on the step, an arm raised, at
@@ -60,9 +69,17 @@ public final class HouseReadPorch {
     /** The letter in the mailbox. */
     public static final String LETTER="A letter addressed to the house, not opened. The postmark is from a long way off.";
     // Where things are, from the yard's base.
-    static final Vec3 COUNTER=new Vec3(-1.5,3,-9.75),TABLE_SIDE=new Vec3(-1.6,3,-15.4),STOVE=new Vec3(3.5,3,-21.8),SHOULDER=new Vec3(1.4,3,-15.4),
-        INSIDE_DOOR=new Vec3(.5,3,-9.0),PORCH=new Vec3(.5,3,-5.5),STEP_SEAT=new Vec3(-.1,3,-2.5),SMALL_AT=new Vec3(.5,8,-9.4),SITTER_AT=new Vec3(3.5,3,-9.5),
-        NEIGHBOR_AT=new Vec3(-18.5,1,-17.5),DOG_START=new Vec3(-4.5,0,1.5),DOG_DEN=new Vec3(-2.5,0,-5.5);
+    static final Vec3 COUNTER=new Vec3(-1.5,3,-9.75),TABLE_SIDE=new Vec3(-1.6,3,-15.4),SHOULDER=new Vec3(1.4,3,-15.4),
+        INSIDE_DOOR=new Vec3(.5,3,-9.0),PORCH=new Vec3(.5,3,-5.5),STEP_SEAT=new Vec3(-.1,3,-2.5),SMALL_AT=new Vec3(.5,8,-9.4),
+        DOG_START=new Vec3(-4.5,0,1.5),DOG_DEN=new Vec3(-2.5,.12,-5.5);
+    /** 0.4.769: the den under the porch, an old blanket the dog lies on, and its water bowl beside it (they were two bath mats on the
+     *  dirt); the dog's ball on the grass; the supper on the table, where the plate kept warm was. */
+    public static final BlockPos DEN_AT=new BlockPos(-3,0,-6),BOWL_AT=new BlockPos(-2,0,-6),BALL_AT=new BlockPos(-4,0,4),SUPPER_AT=new BlockPos(0,4,-17);
+    /** 0.4.769: the parent's chair by the front window, and where they stand at that window with a hand on the glass. */
+    static final Vec3 CHAIR=new Vec3(3.5,3,-9.5),GLASS_SIDE=new Vec3(3.5,3,-8.72);
+    /** 0.4.769: the child next door, sat on the edge of their porch toward the fence; their front door, and inside it. */
+    static final Vec3 NEIGHBOR_AT=new Vec3(-17.35,1,-17.5),NEIGHBOR_DOOR=new Vec3(-18.5,1,-20.2),NEIGHBOR_IN=new Vec3(-19.5,1,-24.5);
+    public static final BlockPos NEXT_DOOR_FRONT=new BlockPos(-19,1,-21),NEXT_DOOR_BACK=new BlockPos(-20,1,-27);
     public static final BlockPos STOVE_AT=new BlockPos(3,3,-23),ARMCHAIR_AT=new BlockPos(3,3,-10),UPSTAIRS=new BlockPos(0,8,-8),BIKE_AT=new BlockPos(12,0,-12);
     static final String DOG_TAG="house_read_porch_dog";
     /** 0.4.766: the strap on its nail beside the screen door, the small shoes on the top step, and where the milk is set down. */
@@ -87,13 +104,23 @@ public final class HouseReadPorch {
         HouseReadRooms.fitting(l,b,SHOES_AT.getX(),SHOES_AT.getY(),SHOES_AT.getZ(),HouseReadPropBlock.Part.SHOES,Direction.SOUTH);
         for(int y=0;y<2;y++)put(l,b,UPSTAIRS.above(y),HouseReadRegistry.WINDOW.get().defaultBlockState());
         put(l,b,new BlockPos(0,8,-11),Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,9));
-        // The den: a blanket laid out on the dirt.
-        HouseReadRooms.fitting(l,b,-3,0,-6,HouseReadPropBlock.Part.BATH_MAT,Direction.EAST);HouseReadRooms.fitting(l,b,-2,0,-6,HouseReadPropBlock.Part.BATH_MAT,Direction.EAST);
+        // The den: an old blanket folded into a bed on the dirt, the dog's bowl beside it, and its ball out on the grass.
+        HouseReadRooms.fitting(l,b,DEN_AT.getX(),DEN_AT.getY(),DEN_AT.getZ(),HouseReadPropBlock.Part.DEN,Direction.SOUTH);
+        HouseReadRooms.fitting(l,b,BOWL_AT.getX(),BOWL_AT.getY(),BOWL_AT.getZ(),HouseReadPropBlock.Part.BOWL,Direction.SOUTH);
+        HouseReadRooms.fitting(l,b,BALL_AT.getX(),BALL_AT.getY(),BALL_AT.getZ(),HouseReadPropBlock.Part.BALL,Direction.SOUTH);
         put(l,b,BIKE_AT,BorrascaShopBlock.of(BorrascaShopBlock.Kind.BIKE,Direction.EAST,1));
         // Next door: a porch floor, posts, a roof, a light by their door, and a fence between.
         for(int x=-21;x<=-17;x++)for(int z=-20;z<=-15;z++){put(l,b,new BlockPos(x,0,z),HouseReadRegistry.PORCH_BOARDS.get().defaultBlockState());for(int y=1;y<=3;y++)put(l,b,new BlockPos(x,y,z),Blocks.AIR.defaultBlockState());}
-        for(int x=-21;x<=-17;x++)for(int y=1;y<=4;y++)put(l,b,new BlockPos(x,y,-21),HouseReadRegistry.CLAPBOARD.get().defaultBlockState());
-        for(int y=1;y<=2;y++)put(l,b,new BlockPos(-19,y,-21),Blocks.AIR.defaultBlockState());
+        // 0.4.769: and a house behind it, where there was only a wall: clapboard under a gabled shingle roof, a window beside the shut
+        // front door and one on the side toward the yard, a back door, and a lamp lit inside.
+        for(int x=-23;x<=-17;x++)for(int z=-27;z<=-21;z++){put(l,b,new BlockPos(x,0,z),HouseReadRegistry.PORCH_BOARDS.get().defaultBlockState());for(int y=1;y<=4;y++)put(l,b,new BlockPos(x,y,z),(x==-23||x==-17||z==-27||z==-21?HouseReadRegistry.CLAPBOARD.get():Blocks.AIR).defaultBlockState());}
+        for(int k=0;k<4;k++){int y=5+k;
+            for(int z=-28;z<=-20;z++){put(l,b,new BlockPos(-24+k,y,z),HouseReadRegistry.SHINGLE_STAIRS.get().defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING,Direction.EAST));put(l,b,new BlockPos(-16-k,y,z),HouseReadRegistry.SHINGLE_STAIRS.get().defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING,Direction.WEST));}
+            for(int x=-23+k;x<=-17-k;x++)for(int z:new int[]{-27,-21})put(l,b,new BlockPos(x,y,z),HouseReadRegistry.CLAPBOARD.get().defaultBlockState());}
+        for(int z=-28;z<=-20;z++){put(l,b,new BlockPos(-20,8,z),HouseReadRegistry.SHINGLES.get().defaultBlockState());put(l,b,new BlockPos(-20,9,z),HouseReadRegistry.SHINGLE_SLAB.get().defaultBlockState());}
+        for(var w:new BlockPos[]{new BlockPos(-22,2,-21),new BlockPos(-21,2,-21),new BlockPos(-17,2,-24),new BlockPos(-17,2,-25)})for(int y=0;y<2;y++)put(l,b,w.above(y),HouseReadRegistry.WINDOW.get().defaultBlockState());
+        HouseReadRooms.door(l,b,NEXT_DOOR_FRONT,HouseReadRegistry.PANEL_DOOR.get(),Direction.SOUTH);HouseReadRooms.door(l,b,NEXT_DOOR_BACK,HouseReadRegistry.PANEL_DOOR.get(),Direction.NORTH);
+        put(l,b,new BlockPos(-20,3,-24),Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,10));
         for(int[] post:new int[][]{{-21,-15},{-17,-15}})for(int y=1;y<=3;y++)put(l,b,new BlockPos(post[0],y,post[1]),HouseReadRegistry.POST.get().defaultBlockState());
         for(int x=-21;x<=-17;x++)for(int z=-20;z<=-15;z++)put(l,b,new BlockPos(x,4,z),HouseReadRegistry.SHINGLE_SLAB.get().defaultBlockState());
         HouseReadRooms.fitting(l,b,-18,3,-20,HouseReadPropBlock.Part.PORCH_LIGHT,Direction.SOUTH);
@@ -109,12 +136,14 @@ public final class HouseReadPorch {
     /** The four shapes and the dog, made once each where their spot is loaded. */
     static void ensure(ServerPlayer p,BlockPos b,CompoundTag t){
         record Who(String key,int phase,Vec3 at,float yaw){}
-        for(var who:List.of(new Who("Cook",COOK,COUNTER,0),new Who("Small",SMALL,SMALL_AT,0),new Who("Sitter",SITTER,SITTER_AT,0),new Who("Neighbor",NEIGHBOR,NEIGHBOR_AT,-90))){
+        // 0.4.769: one parent. A yard made before still has a second shape in the front-room chair; it goes.
+        if(t.hasUUID("Sitter")){if(p.serverLevel().getEntity(t.getUUID("Sitter")) instanceof LiteraryActor old)old.discard();if(p.serverLevel().areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(BlockPos.containing(at(b,CHAIR)))))t.remove("Sitter");}
+        for(var who:List.of(new Who("Cook",COOK,COUNTER,0),new Who("Small",SMALL,SMALL_AT,0),new Who("Neighbor",NEIGHBOR,NEIGHBOR_AT,-90))){
             if(t.hasUUID(who.key()))continue;var spot=at(b,who.at());if(!p.serverLevel().areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(BlockPos.containing(spot))))continue;
             var a=LiteraryRegistry.ACTOR.get().create(p.serverLevel());if(a==null)continue;
             a.appearance(LiteraryActor.SILHOUETTE,who.phase());a.bind(LabyrinthPlace.READ_PORCH,p.getUUID());a.setNoGravity(true);a.noPhysics=true;a.setNoAi(true);a.setCustomNameVisible(false);
             a.moveTo(spot.x,spot.y,spot.z,who.yaw(),0);a.setYHeadRot(who.yaw());a.yBodyRot=who.yaw();
-            a.gesture(who.phase()==COOK?CHOP:who.phase()==SMALL?GLASS:who.phase()==SITTER?STILL:IDLE);
+            a.gesture(who.phase()==COOK?CHOP:who.phase()==SMALL?GLASS:SIT);
             if(p.serverLevel().addFreshEntity(a))t.putUUID(who.key(),a.getUUID());
         }
         if(!t.hasUUID("Dog")){var spot=at(b,DOG_START);if(p.serverLevel().areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(BlockPos.containing(spot)))){var w=EntityType.WOLF.create(p.serverLevel());
@@ -122,14 +151,27 @@ public final class HouseReadPorch {
     }
 
     /** Once each: the voice from the kitchen, on the action bar. */
-    static boolean say(ServerPlayer p,CompoundTag t,String line){var said=t.getCompound("Said");if(said.getBoolean(line))return false;said.putBoolean(line,true);t.put("Said",said);HouseReadSites.called(p,line);return true;}
+    static boolean say(ServerPlayer p,CompoundTag t,String line){var said=t.getCompound("Said");if(said.getBoolean(line))return false;said.putBoolean(line,true);t.put("Said",said);show(p,t,line);return true;}
+    /** 0.4.769 (the owner: "The new text appears briefly but is overtaken"): each line is left up this long before the next one takes
+     *  its place on the action bar; a line that comes sooner waits its turn. */
+    static final int LINE_TICKS=70;
+    static void show(ServerPlayer p,CompoundTag t,String line){
+        int age=t.getInt("Age"),at=t.getInt("LineAt");var queue=t.getList("LineQueue",Tag.TAG_STRING);
+        if(queue.isEmpty()&&(!t.contains("LineAt")||age<at||age-at>=LINE_TICKS)){t.putInt("LineAt",age);HouseReadSites.called(p,line);return;}
+        queue.add(net.minecraft.nbt.StringTag.valueOf(line));t.put("LineQueue",queue);
+    }
+    private static void queued(ServerPlayer p,CompoundTag t,int age){
+        var queue=t.getList("LineQueue",Tag.TAG_STRING);int at=t.getInt("LineAt");if(queue.isEmpty()||age>=at&&age-at<LINE_TICKS)return;
+        var line=queue.getString(0);queue.remove(0);t.put("LineQueue",queue);t.putInt("LineAt",age);HouseReadSites.called(p,line);
+    }
     static void heard(ServerPlayer p,SoundEvent s,BlockPos at,float volume,float pitch){LiteraryVignettes.heard(p,s,at,volume,pitch);}
 
     /** Glides a shape toward a spot inside the house; true once it is there. */
-    private static boolean glide(Entity a,Vec3 to,float faceWhenThere){
+    private static boolean glide(Entity a,Vec3 to,float faceWhenThere){return glide(a,to,faceWhenThere,PACE);}
+    private static boolean glide(Entity a,Vec3 to,float faceWhenThere,double pace){
         var d=to.subtract(a.position());double len=d.length();
-        if(len<.05){a.setPos(to);a.setYRot(faceWhenThere);if(a instanceof LiteraryActor l){l.yBodyRot=faceWhenThere;}return true;}
-        var step=d.scale(Math.min(1,PACE/len));a.setPos(a.position().add(step));float yaw=(float)(Mth.atan2(-d.x,d.z)*Mth.RAD_TO_DEG);a.setYRot(yaw);
+        if(len<.05){a.setPos(to);a.setYRot(faceWhenThere);if(a instanceof LiteraryActor l)l.yBodyRot=faceWhenThere;else if(a instanceof net.minecraft.world.entity.LivingEntity l){l.yBodyRot=faceWhenThere;l.setYHeadRot(faceWhenThere);}return true;}
+        var step=d.scale(Math.min(1,pace/len));a.setPos(a.position().add(step));float yaw=(float)(Mth.atan2(-d.x,d.z)*Mth.RAD_TO_DEG);a.setYRot(yaw);
         if(a instanceof net.minecraft.world.entity.LivingEntity l){l.yBodyRot=yaw;l.setYHeadRot(yaw);}return false;
     }
     private static void look(LiteraryActor a,Vec3 at,boolean down){var d=at.subtract(a.getEyePosition());float yaw=(float)(Mth.atan2(-d.x,d.z)*Mth.RAD_TO_DEG);float body=a.yBodyRot;float turn=Mth.clamp(Mth.wrapDegrees(yaw-body),-70,70);a.setYHeadRot(body+turn);a.setXRot(down?35:(float)Mth.clamp(-Mth.atan2(d.y,Math.sqrt(d.x*d.x+d.z*d.z))*Mth.RAD_TO_DEG,-30,30));}
@@ -147,7 +189,7 @@ public final class HouseReadPorch {
      * keeps what the reader did with it.
      */
     static void tick(ServerPlayer p,BlockPos b,CompoundTag t,int age,int cue,String first,boolean wentIn,boolean under,boolean road){
-        ensure(p,b,t);var cook=actor(p,t,"Cook");var eye=p.getEyePosition();boolean out=outside(p,b)&&!wentIn;
+        ensure(p,b,t);queued(p,t,age);var cook=actor(p,t,"Cook");var eye=p.getEyePosition();boolean out=outside(p,b)&&!wentIn;
         // How still the reader is: ten seconds without going half a block makes the shape go still too.
         double lx=t.getDouble("LastX"),lz=t.getDouble("LastZ");if(age==1||Math.abs(p.getX()-lx)+Math.abs(p.getZ()-lz)>.5){t.putDouble("LastX",p.getX());t.putDouble("LastZ",p.getZ());t.putInt("StillSince",age);}
         int still=age-t.getInt("StillSince");
@@ -164,7 +206,7 @@ public final class HouseReadPorch {
             if(onSteps(p,b))say(p,t,THERE);
             if(atScreen(p,b)){int at=t.getInt("AtScreen")+1;t.putInt("AtScreen",at);if(at>=40)say(p,t,BITE);}else t.putInt("AtScreen",0);
         }
-        if(atFence(p,b)&&!wentIn&&say(p,t,NEXT_DOOR)){var n=actor(p,t,"Neighbor");if(n!=null)n.gesture(RAISED);}
+        if(atFence(p,b)&&!wentIn&&!t.contains("NeighborIn")&&say(p,t,NEXT_DOOR)){var n=actor(p,t,"Neighbor");if(n!=null)n.gesture(RAISED);}
         if(wentIn&&say(p,t,SHUT))t.putInt("InAt",age);
         // The dishes stop once somebody else is home.
         // The truck, if the reader is still outside at ninety seconds.
@@ -175,9 +217,9 @@ public final class HouseReadPorch {
         if(cook!=null)cook(p,b,t,cook,age,cue,first,wentIn,under,road,still,eye);
         air(p,b,t,age);
         var small=actor(p,t,"Small");if(small!=null){small.gesture(GLASS);if(cue>0)look(small,eye,false);}
-        var sitter=actor(p,t,"Sitter");if(sitter!=null){sitter.gesture(STILL);sitter.setXRot(40);}
-        var n=actor(p,t,"Neighbor");if(n!=null){if(n.gesture()==RAISED){int lift=t.getInt("NeighborWave")+1;t.putInt("NeighborWave",lift);if(lift>60)n.gesture(IDLE);}look(n,eye,false);}
+        var n=actor(p,t,"Neighbor");if(n!=null)neighbor(p,b,t,n,age,eye);
         var w=dog(p,t);if(w!=null)dog(p,b,t,w,cue,under);
+        if(age%100==0)keepBall(p,b,t);
         // What the reader did with it, kept beside the read.
         if(wentIn&&t.contains("InAt")&&!t.contains("Door")){var door=p.serverLevel().getBlockState(b.offset(HouseReadRooms.SCREEN));boolean shut=door.getBlock() instanceof DoorBlock&&!door.getValue(DoorBlock.OPEN);
             if(shut&&age>t.getInt("InAt")+4){t.putString("Door","shut");HouseRead.flag(p,HouseReadSites.Room.PORCH,"Shut");}
@@ -207,13 +249,39 @@ public final class HouseReadPorch {
     static boolean inHouse(BlockPos b,Vec3 at){double x=at.x-b.getX(),y=at.y-b.getY(),z=at.z-b.getZ();return x>-6.5&&x<7&&z>-24.5&&z<-7.5&&y>2;}
     private static boolean gravelOnce(ServerPlayer p,CompoundTag t){return !t.getBoolean("Stopped")&&onGravel(p);}
 
+    /** 0.4.769: how far off the parent stands while the reader eats, and how long they stay after the plate is clean. */
+    static final double HOVER=1.9;
+    public static final int HOVER_AFTER=240;
+    /**
+     * 0.4.769 (the owner: "the solo parent should sort of hover near the player after feeding them, observe theem eating"): once the
+     * milk is down, the parent stays near the reader wherever they are in the house, a couple of steps off and never at their side,
+     * drifting a little one way and back, and watches them. They go back to the chair a while after the plate is clean.
+     */
+    private static void hover(ServerPlayer p,BlockPos b,CompoundTag t,LiteraryActor cook,int age,Vec3 eye){
+        var me=new Vec3(p.getX(),b.getY()+3,p.getZ());var off=cook.position().subtract(me).multiply(1,0,1);
+        // The side they keep to is taken when they start, and again if the reader walks off from them.
+        if(!t.contains("HoverYaw")||off.length()>HOVER*2.2){if(off.lengthSqr()<1e-4)off=new Vec3(1,0,0);t.putFloat("HoverYaw",(float)Mth.atan2(off.z,off.x));}
+        double yaw=t.getFloat("HoverYaw")+Math.sin(age/90.0)*.5;
+        var to=me.add(Math.cos(yaw)*HOVER,0,Math.sin(yaw)*HOVER);
+        to=new Vec3(Mth.clamp(to.x,b.getX()-3.6,b.getX()+4.4),b.getY()+3,Mth.clamp(to.z,b.getZ()-22.6,b.getZ()-9.4));
+        cook.gesture(glide(cook,to,cook.getYRot())?STILL:IDLE);
+        float face=(float)(Mth.atan2(-(eye.x-cook.getX()),eye.z-cook.getZ())*Mth.RAD_TO_DEG);cook.setYRot(face);cook.yBodyRot=face;look(cook,eye,false);
+    }
+    /** 0.4.769: to the front-room chair and sat in it, facing the window, hands on the knees; true once there. */
+    private static boolean sit(LiteraryActor a,BlockPos b){if(glide(a,at(b,CHAIR),0)){a.gesture(SIT);return true;}a.gesture(IDLE);return false;}
+    /**
+     * The parent. Before the whistle, at the counter behind the kitchen window, chopping with the head down; after it, across to the
+     * chair by the front window and sat there facing the yard, the head turned to the reader; once up to the glass with a hand flat on
+     * it, and once to the counter for the plate and to the table with it. When the reader comes in, back to the chair, sat with the
+     * head down; the milk; at the reader's shoulder a moment when they sit. 0.4.769 (the owner: "the armchair figure should be the
+     * solo parent"): the chair was a second shape's and the stove was where this one went; there is one parent, and the chair is theirs.
+     */
     private static void cook(ServerPlayer p,BlockPos b,CompoundTag t,LiteraryActor cook,int age,int cue,String first,boolean wentIn,boolean under,boolean road,int still,Vec3 eye){
         String place=t.getString("CookAt");boolean out=outside(p,b)&&!wentIn;
-        // Inside: to the stove, back turned; when the reader sits, to their shoulder a moment, and back.
         if(wentIn){
             if(p.isPassenger()&&!t.contains("SatAt"))t.putInt("SatAt",age);
             // 0.4.766: a glass of milk set down by the plate, when the reader sits or a while after coming in if they do not;
-            // the one who cooked stands at the chair a moment with it, and goes back to the stove.
+            // the parent stands at the chair a moment with it, and goes back.
             if(!t.contains("MilkFrom")){int from=Math.min(t.contains("SatAt")?t.getInt("SatAt")+40:Integer.MAX_VALUE,t.contains("InAt")?t.getInt("InAt")+MILK_UNSAT:Integer.MAX_VALUE);if(age>=from)t.putInt("MilkFrom",age);}
             if(t.contains("MilkFrom")&&age<t.getInt("MilkFrom")+100){
                 if(!glide(cook,at(b,SHOULDER),90)){cook.gesture(CARRY);return;}
@@ -223,69 +291,171 @@ public final class HouseReadPorch {
             boolean shoulder=t.contains("SatAt")&&age>=t.getInt("SatAt")+40&&age<t.getInt("SatAt")+120;
             if(shoulder){cook.gesture(STILL);if(glide(cook,at(b,SHOULDER),90))look(cook,eye,true);}
             else if(place.equals("door")||place.equals("step")||place.equals("porch")){cook.gesture(IDLE);if(glide(cook,at(b,place.equals("door")?INSIDE_DOOR:PORCH),180))t.putString("CookAt",place.equals("door")?"counter":"door");}
-            else{cook.gesture(IDLE);if(!t.getBoolean("ViaFront")){if(glide(cook,at(b,new Vec3(3.4,3,-13)),180))t.putBoolean("ViaFront",true);}else if(glide(cook,at(b,STOVE),180)){cook.setYHeadRot(180);cook.setXRot(25);}}
+            else if(t.getBoolean("Milk")&&inHouse(b,p.position())&&(!t.contains("AteAt")||age<t.getInt("AteAt")+HOVER_AFTER))hover(p,b,t,cook,age,eye);
+            else{t.remove("HoverYaw");if(sit(cook,b)){cook.setYHeadRot(cook.yBodyRot);cook.setXRot(38);}}
             return;
         }
-        // Down the road: a shape in the doorway with one arm up, for as long as the reader looks back, and gone after.
+        // Down the road: in the doorway with one arm up, for as long as the reader looks back, and gone after.
         if(road){
             var house=at(b,new Vec3(.5,5,-12));boolean back=p.getLookAngle().dot(house.subtract(eye).normalize())>.5;
             if(back&&!t.getBoolean("WaveGone")&&p.getZ()<b.getZ()-18){if(!t.getBoolean("Waving")){t.putBoolean("Waving",true);cook.setPos(at(b,INSIDE_DOOR));cook.setYRot(0);cook.yBodyRot=0;openScreen(p,b,true);HouseRead.flag(p,HouseReadSites.Room.PORCH,"SawWave");}cook.gesture(RAISED);look(cook,eye,false);t.putInt("AwayFor",0);}
-            else if(t.getBoolean("Waving")){int away=t.getInt("AwayFor")+1;t.putInt("AwayFor",away);if(away>=20){t.putBoolean("Waving",false);t.putBoolean("WaveGone",true);cook.setPos(at(b,COUNTER));cook.gesture(STILL);openScreen(p,b,false);}}
+            else if(t.getBoolean("Waving")){int away=t.getInt("AwayFor")+1;t.putInt("AwayFor",away);if(away>=20){t.putBoolean("Waving",false);t.putBoolean("WaveGone",true);cook.setPos(at(b,CHAIR));cook.setYRot(0);cook.yBodyRot=0;cook.gesture(SIT);openScreen(p,b,false);}}
             return;
         }
-        // The doorway, then the step, then back in with the door left open.
+        // The doorway, then the step, then back in to the chair with the door left open.
         if(t.contains("Doorway")){
             int since=age-t.getInt("Doorway");
             if(since==0){openScreen(p,b,true);heard(p,SoundEvents.WOODEN_DOOR_OPEN,b.offset(HouseReadRooms.SCREEN),.6f,.9f);}
             if(since<ON_STEP){cook.gesture(DOORWAY);if(glide(cook,at(b,INSIDE_DOOR),0))look(cook,eye,false);t.putString("CookAt","door");return;}
             if(since<ON_STEP+STEP_WAIT){if(glide(cook,at(b,since<ON_STEP+40?PORCH:STEP_SEAT),0)){cook.gesture(since<ON_STEP+40?IDLE:SIT);t.putString("CookAt",since<ON_STEP+40?"porch":"step");}else cook.gesture(IDLE);if(cook.gesture()==SIT)look(cook,eye,false);return;}
-            cook.gesture(IDLE);if(!place.equals("in")){if(glide(cook,at(b,place.equals("step")?PORCH:place.equals("porch")?INSIDE_DOOR:COUNTER),180))t.putString("CookAt",place.equals("step")?"porch":place.equals("porch")?"door":"in");}
-            else{cook.gesture(STILL);look(cook,eye,false);}
+            if(!place.equals("in")){cook.gesture(IDLE);var to=place.equals("step")?PORCH:place.equals("porch")?INSIDE_DOOR:CHAIR;if(glide(cook,at(b,to),to==CHAIR?0:180))t.putString("CookAt",place.equals("step")?"porch":place.equals("porch")?"door":"in");}
+            else{cook.gesture(SIT);look(cook,eye,false);}
             return;
         }
-        // Under the porch when the whistle's window closes: the humming stops, and the shape is gone from the window.
+        // Under the porch when the whistle's window closes: up out of the chair, stood still, looking down.
         if(under&&first.equals("lattice")){cook.gesture(STILL);look(cook,eye,true);return;}
-        // At the counter: chopping before the whistle, head down; at the whistle the head turns to the yard and stays turned.
         int since=cue>0?age-cue:-1;
-        if(t.contains("Truck")){cook.gesture(STILL);glide(cook,at(b,COUNTER),0);look(cook,eye,false);return;}
-        // Once, a while after the whistle: a plate carried to the table, and back.
-        if(since>=700&&since<700+260&&out){cook.gesture(CARRY);boolean there=since<700+130?glide(cook,at(b,TABLE_SIDE),180):glide(cook,at(b,COUNTER),0);if(there&&since>=700+130)cook.gesture(STILL);return;}
-        glide(cook,at(b,COUNTER),0);
-        if(since>=400&&since<440&&out){cook.gesture(GLASS);look(cook,eye,false);return;}
-        if(still>=200&&cue>0){cook.gesture(STILL);look(cook,eye,false);return;}
-        if(cue>0){cook.gesture(t.getBoolean("Stopped")?STILL:IDLE);look(cook,eye,false);return;}
-        cook.gesture(t.getBoolean("Stopped")?STILL:CHOP);look(cook,eye,true);
-        if(cook.gesture()==CHOP&&age%14==0)heard(p,SoundEvents.WOOD_HIT,b.offset(-2,4,-9),.3f,1.7f);
+        if(t.contains("Truck")){if(sit(cook,b))look(cook,eye,false);return;}
+        if(cue<=0){
+            glide(cook,at(b,COUNTER),0);cook.gesture(t.getBoolean("Stopped")?STILL:CHOP);look(cook,eye,true);
+            if(cook.gesture()==CHOP&&age%14==0)heard(p,SoundEvents.WOOD_HIT,b.offset(-2,4,-9),.3f,1.7f);
+            return;
+        }
+        // Once, a while after the whistle: up to the counter for the plate, to the table with it, and back to the chair.
+        if(since>=700&&since<700+260&&out){int stage=t.getInt("PlateStage");
+            if(stage==0){cook.gesture(IDLE);if(glide(cook,at(b,COUNTER),0))t.putInt("PlateStage",1);}
+            else if(stage==1){cook.gesture(CARRY);if(glide(cook,at(b,TABLE_SIDE),180))t.putInt("PlateStage",2);}
+            else if(sit(cook,b))look(cook,eye,false);
+            return;}
+        // Once: up to the window, a hand flat on the glass.
+        if(since>=400&&since<470&&out){if(glide(cook,at(b,GLASS_SIDE),0)){cook.gesture(GLASS);look(cook,eye,false);}else cook.gesture(IDLE);return;}
+        if(sit(cook,b))look(cook,eye,false);
     }
-    public static void openScreen(ServerPlayer p,BlockPos b,boolean open){for(var pos:List.of(b.offset(HouseReadRooms.SCREEN),b.offset(HouseReadRooms.SCREEN).above())){var door=p.serverLevel().getBlockState(pos);if(door.getBlock() instanceof DoorBlock&&door.getValue(DoorBlock.OPEN)!=open)p.serverLevel().setBlock(pos,door.setValue(DoorBlock.OPEN,open),3);}}
+    /**
+     * 0.4.769: the child next door, only a shape, sat on the edge of their porch toward the fence and watching. At the fence they get
+     * up and lift a hand, and sit again. Once the truck is in behind their house and their back door has gone, they get up and go in
+     * at the front, and the door shuts behind them.
+     */
+    private static void neighbor(ServerPlayer p,BlockPos b,CompoundTag t,LiteraryActor n,int age,Vec3 eye){
+        if(t.contains("NeighborIn"))return;
+        if(t.contains("Truck")&&age-t.getInt("Truck")>=CALLED_IN){n.gesture(IDLE);
+            if(!t.getBoolean("NeighborAtDoor")){if(glide(n,at(b,NEIGHBOR_DOOR),180)){t.putBoolean("NeighborAtDoor",true);door(p,b,NEXT_DOOR_FRONT,true);heard(p,SoundEvents.WOODEN_DOOR_OPEN,b.offset(NEXT_DOOR_FRONT),.5f,1.1f);}return;}
+            if(glide(n,at(b,NEIGHBOR_IN),180)){t.putInt("NeighborIn",age);door(p,b,NEXT_DOOR_FRONT,false);heard(p,SoundEvents.WOODEN_DOOR_CLOSE,b.offset(NEXT_DOOR_FRONT),.5f,1.1f);}
+            return;}
+        if(n.gesture()==RAISED){int lift=t.getInt("NeighborWave")+1;t.putInt("NeighborWave",lift);if(lift>60)n.gesture(SIT);}else if(n.gesture()!=SIT){if(glide(n,at(b,NEIGHBOR_AT),-90))n.gesture(SIT);}
+        look(n,eye,false);
+    }
+    private static void door(ServerPlayer p,BlockPos b,BlockPos rel,boolean open){for(var pos:List.of(b.offset(rel),b.offset(rel).above())){var d=p.serverLevel().getBlockState(pos);if(d.getBlock() instanceof DoorBlock&&d.getValue(DoorBlock.OPEN)!=open)p.serverLevel().setBlock(pos,d.setValue(DoorBlock.OPEN,open),3);}}
+    public static void openScreen(ServerPlayer p,BlockPos b,boolean open){door(p,b,HouseReadRooms.SCREEN,open);}
 
-    /** Headlights off the road, across the yard and onto the house; an engine run a moment too long; a door; boots out of sight. */
+    /**
+     * The truck. 0.4.769: it is next door's; there is one parent here and nobody else comes home to this house. Headlights come down
+     * the road and swing across behind the house to theirs; the engine runs a moment too long; a truck door, steps on the grass and
+     * their back door, all out of sight. The child on their porch gets up and goes in (neighbor), and from this house: "Look who's home."
+     */
+    static final BlockPos[] SWEEP={new BlockPos(13,1,-40),new BlockPos(13,1,-34),new BlockPos(12,1,-29),new BlockPos(6,1,-27),new BlockPos(-3,1,-27),new BlockPos(-11,1,-27),new BlockPos(-18,1,-29)};
+    /** When, after the truck, the child next door gets up to go in: just after their back door. */
+    public static final int CALLED_IN=SWEEP.length*12+185;
     private static void truck(ServerPlayer p,BlockPos b,CompoundTag t,int since){
-        BlockPos[] sweep={new BlockPos(13,1,-40),new BlockPos(13,1,-34),new BlockPos(13,1,-28),new BlockPos(12,1,-22),new BlockPos(9,1,-17),new BlockPos(6,1,-12),new BlockPos(3,1,-9)};
+        var sweep=SWEEP;
         if(since==0){heard(p,BikeNightRegistry.ENGINE.get(),b.offset(13,1,-40),1.2f,.7f);}
         int step=since/12;var lit=t.getList("Lights",Tag.TAG_LONG);
         if(since%12==0&&step<=sweep.length){for(var l:lit){var pos=BlockPos.of(((LongTag)l).getAsLong());if(p.serverLevel().getBlockState(pos).is(Blocks.LIGHT))p.serverLevel().setBlock(pos,Blocks.AIR.defaultBlockState(),3);}lit=new ListTag();
             if(step<sweep.length)for(int dx=-1;dx<=1;dx+=2){var pos=b.offset(sweep[step]).offset(dx,0,0);if(p.serverLevel().getBlockState(pos).isAir()){p.serverLevel().setBlock(pos,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,15),3);lit.add(LongTag.valueOf(pos.asLong()));}}
             t.put("Lights",lit);}
         if(since==sweep.length*12+40){var pos=b.offset(sweep[sweep.length-1]);if(p.serverLevel().getBlockState(pos).isAir()){p.serverLevel().setBlock(pos,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,15),3);var held=new ListTag();held.add(LongTag.valueOf(pos.asLong()));t.put("Lights",held);}}
-        if(since==sweep.length*12+120){for(var l:t.getList("Lights",Tag.TAG_LONG)){var pos=BlockPos.of(((LongTag)l).getAsLong());if(p.serverLevel().getBlockState(pos).is(Blocks.LIGHT))p.serverLevel().setBlock(pos,Blocks.AIR.defaultBlockState(),3);}t.remove("Lights");heard(p,SoundEvents.IRON_DOOR_CLOSE,b.offset(6,1,-28),.9f,.8f);}
-        for(int i=0;i<3;i++)if(since==sweep.length*12+140+i*10)heard(p,SoundEvents.GRAVEL_STEP,b.offset(8-i*2,0,-26),.9f,.9f);
-        for(int i=0;i<3;i++)if(since==sweep.length*12+180+i*10)heard(p,HouseReadRegistry.STEP.get(),b.offset(0,3,-25),.8f,.8f);
+        if(since==sweep.length*12+120){for(var l:t.getList("Lights",Tag.TAG_LONG)){var pos=BlockPos.of(((LongTag)l).getAsLong());if(p.serverLevel().getBlockState(pos).is(Blocks.LIGHT))p.serverLevel().setBlock(pos,Blocks.AIR.defaultBlockState(),3);}t.remove("Lights");heard(p,SoundEvents.IRON_DOOR_CLOSE,b.offset(-18,1,-30),.9f,.8f);}
+        for(int i=0;i<3;i++)if(since==sweep.length*12+140+i*10)heard(p,SoundEvents.GRASS_STEP,b.offset(-18-i,0,-29+i/2),.9f,.9f);
+        if(since==sweep.length*12+175)heard(p,SoundEvents.WOODEN_DOOR_OPEN,b.offset(NEXT_DOOR_BACK),.8f,.9f);
+        if(since==sweep.length*12+190)heard(p,SoundEvents.WOODEN_DOOR_CLOSE,b.offset(NEXT_DOOR_BACK),.8f,.9f);
         if(since==sweep.length*12+220)say(p,t,HOME);
     }
 
-    /** The dog comes to the reader in the yard; at the whistle it goes under the porch and lies down. */
+    /**
+     * The dog comes to the reader in the yard; at the whistle it goes under the porch and lies down on its blanket.
+     * <p>
+     * 0.4.769 (the owner's note: the dog seemed trapped under the porch; "play fetch, give a ball in the yard"): its ball lies on the
+     * grass. A reader who picks it up has the dog at their heels, out of the den if it is there; thrown, the dog runs after it and
+     * brings it back to their hand, or, if they have gone up on the porch or into the house, leaves it at the foot of the steps.
+     * Whenever it is not wanted, it goes back to the reader or the den as before.
+     */
     private static void dog(ServerPlayer p,BlockPos b,CompoundTag t,Wolf w,int cue,boolean under){
-        if(cue>0){
-            var gap=at(b,new Vec3(-6.5,0,-4.5));boolean in=w.getX()>b.getX()-5.8&&w.getX()<b.getX()+5.8&&w.getZ()<b.getZ()-2.5;
-            boolean there=in?glide(w,at(b,DOG_DEN),90):(Math.abs(w.getX()-gap.x)+Math.abs(w.getZ()-gap.z)<.2?glide(w,at(b,new Vec3(-5.2,0,-4.5)),90):glide(w,gap,90));
-            if(there&&in&&!w.isInSittingPose())w.setInSittingPose(true);
-            if(!t.getBoolean("DogWent")){t.putBoolean("DogWent",true);heard(p,SoundEvents.WOLF_WHINE,w.blockPosition(),.6f,1);}
+        if(cue>0&&!t.getBoolean("DogWent")){t.putBoolean("DogWent",true);heard(p,SoundEvents.WOLF_WHINE,w.blockPosition(),.6f,1);}
+        if(!w.getMainHandItem().isEmpty()){bring(p,b,t,w);return;}
+        var ball=loose(p,b);
+        if(ball!=null){
+            var rel=ball.position().subtract(Vec3.atLowerCornerOf(b));boolean flying=!ball.onGround();
+            boolean after=flying?fetchable(b,new Vec3(ball.getX(),b.getY(),ball.getZ()))&&region(rel.x,rel.z)!=1:fetchable(b,ball.position());
+            if(after){
+                w.setInSittingPose(false);route(w,b,new Vec3(rel.x,0,rel.z),RUN,w.getYRot());
+                if(!flying&&Math.hypot(w.getX()-ball.getX(),w.getZ()-ball.getZ())<.6){w.setItemSlot(EquipmentSlot.MAINHAND,ball.getItem().copy());w.setDropChance(EquipmentSlot.MAINHAND,0);ball.discard();heard(p,SoundEvents.WOLF_AMBIENT,w.blockPosition(),.5f,1.2f);}
+                return;
+            }
+        }
+        boolean holding=holdsBall(p),down=p.getY()<b.getY()+1.5&&fetchable(b,p.position());
+        if(cue>0&&!(holding&&down)){if(route(w,b,DOG_DEN,PACE,90)&&!w.isInSittingPose())w.setInSittingPose(true);return;}
+        var to=p.position().subtract(w.position()).multiply(1,0,1);double len=to.length();
+        if(len>2.2&&len<(holding?40:16)&&down){w.setInSittingPose(false);var stop=p.position().subtract(to.normalize().scale(2.2)).subtract(Vec3.atLowerCornerOf(b));route(w,b,new Vec3(stop.x,0,stop.z),holding?RUN:TROT,w.getYRot());}
+        else if(len<=2.2)face(w,p.position());
+    }
+    /** The dog's pace: a trot after the reader, a run after the ball. */
+    static final double TROT=.12,RUN=.2;
+    /** 0.4.769: where the dog leaves the ball for a reader up on the porch or in the house: the foot of the steps. */
+    static final Vec3 FEET=new Vec3(.5,0,1.8);
+    static final String DROPPED="HouseReadPorchDropped";
+    static boolean holdsBall(ServerPlayer p){var hand=p.getMainHandItem();return hand.is(HouseReadRegistry.BALL.get())&&HouseReadSites.loan(hand,p.getUUID());}
+    /** The reader's ball loose in the yard, thrown or dropped, but not one the dog has just left at the steps. */
+    private static @Nullable ItemEntity loose(ServerPlayer p,BlockPos b){
+        for(var e:p.serverLevel().getEntitiesOfClass(ItemEntity.class,HouseReadRooms.bounds(b,HouseReadSites.Room.PORCH),e->e.getItem().is(HouseReadRegistry.BALL.get())&&HouseReadSites.loan(e.getItem(),p.getUUID())&&!e.getPersistentData().getBoolean(DROPPED)))return e;
+        return null;
+    }
+    /** Back with the ball: to a reader down in the yard or under the porch, into their hand; otherwise to the foot of the steps. */
+    private static void bring(ServerPlayer p,BlockPos b,CompoundTag t,Wolf w){
+        w.setInSittingPose(false);
+        if(p.getY()<b.getY()+1.5&&fetchable(b,p.position())){
+            var to=p.position().subtract(w.position()).multiply(1,0,1);double len=to.length();
+            if(len>1.4){var stop=p.position().subtract(to.normalize().scale(1.2)).subtract(Vec3.atLowerCornerOf(b));route(w,b,new Vec3(stop.x,0,stop.z),RUN,w.getYRot());return;}
+            w.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);face(w,p.position());
+            HouseReadMoments.borrow(p,HouseReadSites.Room.PORCH,new ItemStack(HouseReadRegistry.BALL.get()),false);
+            heard(p,SoundEvents.WOLF_PANT,w.blockPosition(),.6f,1.1f);HouseReadSites.remember(t,"Fetched","played fetch with the dog");
             return;
         }
-        var to=p.position().subtract(w.position()).multiply(1,0,1);double len=to.length();
-        if(len>2.2&&len<16&&p.getY()<b.getY()+1.5){w.setInSittingPose(false);glide(w,w.position().add(to.normalize().scale(Math.min(.12,len-2.2))),w.getYRot());}
-        else if(len<=2.2){float yaw=(float)(Mth.atan2(-to.x,to.z)*Mth.RAD_TO_DEG);w.setYRot(yaw);w.yBodyRot=yaw;w.setYHeadRot(yaw);}
+        if(!route(w,b,FEET,RUN,180))return;
+        var ball=w.getMainHandItem().copy();w.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+        var mouth=w.position().add(Vec3.directionFromRotation(0,w.getYRot()).scale(.5)).add(0,.3,0);
+        var e=new ItemEntity(p.serverLevel(),mouth.x,mouth.y,mouth.z,ball,0,0,0);e.setPickUpDelay(10);e.setTarget(p.getUUID());e.getPersistentData().putBoolean(DROPPED,true);p.serverLevel().addFreshEntity(e);
+        heard(p,SoundEvents.WOLF_PANT,w.blockPosition(),.5f,1.1f);
+    }
+    private static void face(Wolf w,Vec3 at){var d=at.subtract(w.position());float yaw=(float)(Mth.atan2(-d.x,d.z)*Mth.RAD_TO_DEG);w.setYRot(yaw);w.yBodyRot=yaw;w.setYHeadRot(yaw);}
+    /** Somewhere the dog will go for the ball, from the yard's base: down on the ground in the yard, under the porch or along the
+     *  house, not next door, past the trees or inside the foundation. */
+    public static boolean fetchable(BlockPos b,Vec3 at){
+        double x=at.x-b.getX(),y=at.y-b.getY(),z=at.z-b.getZ();
+        return y>-.6&&y<1.2&&Math.abs(x-.5)<19&&z>-23&&z<12.5&&!(x<-15.5&&z<-4.5)&&!(x>-6&&x<7&&z<=-8);
+    }
+    /**
+     * 0.4.769: where a spot on the ground is, from the yard's base: 0 the open yard, 1 under the porch, -2 or 2 along the west or east
+     * side of the porch and the house. The lattice is open at z -5 on both sides; the porch's middle is x .5.
+     */
+    public static int region(double x,double z){if(x>-6&&x<7&&z<-2&&z>-8)return 1;if(z<-1.6&&x<=-6)return -2;if(z<-1.6&&x>=7)return 2;return 0;}
+    /** Just inside a side's opening, just outside it, and out in the front yard clear of the corner post. */
+    private static Vec3 inner(int s){return new Vec3(s<0?-5.2:6.2,0,-4.5);}
+    private static Vec3 gap(int s){return new Vec3(s<0?-6.5:7.5,0,-4.5);}
+    private static Vec3 outer(int s){return new Vec3(s<0?-6.5:7.5,0,-1.2);}
+    private static boolean near(double x,double z,Vec3 to,double within){return Math.hypot(x-to.x,z-to.z)<within;}
+    /**
+     * Moves the dog a step toward a spot (from the yard's base), going round through an opening in the lattice when it or the spot is
+     * under the porch, and out past the corner post when it or the spot is along a side; true once there. Before 0.4.769 it went in a
+     * straight line, and back out of the den through the lattice.
+     */
+    private static boolean route(Wolf w,BlockPos b,Vec3 to,double pace,float face){
+        double x=w.getX()-b.getX(),z=w.getZ()-b.getZ();int from=region(x,z),there=region(to.x,to.z);var next=to;
+        if(from!=there){
+            if(from==1){int s=there==0?(to.x>.5?1:-1):Integer.signum(there);next=near(x,z,inner(s),.9)?gap(s):inner(s);}
+            else if(from!=0){int s=Integer.signum(from);next=there==1?(near(x,z,gap(s),.95)?inner(s):gap(s)):outer(s);}
+            else{int s=there==1?(x>.5?1:-1):Integer.signum(there);next=near(x,z,outer(s),.55)?gap(s):outer(s);}
+        }
+        return glide(w,at(b,next),face,pace)&&next==to;
     }
 
     // The dog is the yard's, not the reader's: no taming, no leads, no harm.
@@ -297,6 +467,64 @@ public final class HouseReadPorch {
     }
     @SubscribeEvent public static void petSpecific(PlayerInteractEvent.EntityInteractSpecific e){if(porchDog(e.getTarget())){e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);}}
     @SubscribeEvent public static void harm(AttackEntityEvent e){if(porchDog(e.getTarget()))e.setCanceled(true);}
+
+    /**
+     * 0.4.769: the porch's own objects. The supper on the table is eaten a bite at a time (the owner's note: "actual edible food at
+     * the table"), and the dog's ball is picked up off the grass. False for anything else, which HouseReadSites goes on to handle.
+     */
+    static boolean use(ServerPlayer p,BlockPos b,BlockPos at,HouseReadPropBlock.Part part){
+        if(part==HouseReadPropBlock.Part.SUPPER){eat(p,at);return true;}
+        if(part==HouseReadPropBlock.Part.BALL){
+            p.serverLevel().setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
+            HouseReadMoments.borrow(p,HouseReadSites.Room.PORCH,new ItemStack(HouseReadRegistry.BALL.get()),false);
+            heard(p,SoundEvents.ITEM_PICKUP,at,.4f,1.3f);HouseReadSites.act(p,HouseReadSites.Room.PORCH,"picked up the dog's ball");return true;
+        }
+        return false;
+    }
+    /** Bites to a plate, half of them to half eaten; and the least time between two. */
+    public static final int BITES=4,BITE_TICKS=16;
+    private static void eat(ServerPlayer p,BlockPos at){
+        var l=p.serverLevel();var s=l.getBlockState(at);
+        if(s.getValue(HouseReadPropBlock.TURNED)){p.displayClientMessage(Component.literal("The plate is clean."),true);return;}
+        var own=HouseReadSites.state(p.server,p.getUUID());var t=own.getCompound(HouseReadSites.Room.PORCH.key());int age=t.getInt("Age");
+        if(t.contains("BiteAt")&&age>=t.getInt("BiteAt")&&age-t.getInt("BiteAt")<BITE_TICKS)return;
+        int bites=t.getInt("Bites")+1;t.putInt("Bites",bites);t.putInt("BiteAt",age);
+        p.getFoodData().eat(3,.6f);
+        heard(p,SoundEvents.GENERIC_EAT,p.blockPosition(),.6f,.9f+l.random.nextFloat()*.2f);
+        var mouth=p.getEyePosition().add(p.getLookAngle().scale(.3)).subtract(0,.15,0);
+        l.sendParticles(p,new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM,new ItemStack(net.minecraft.world.item.Items.COOKED_BEEF)),false,mouth.x,mouth.y,mouth.z,6,.08,.05,.08,.04);
+        if(bites>=BITES){l.setBlock(at,s.setValue(HouseReadPropBlock.TURNED,true).setValue(HouseReadPropBlock.WRITING,false),Block.UPDATE_CLIENTS);t.putInt("AteAt",age);}
+        else if(bites>=BITES/2&&!s.getValue(HouseReadPropBlock.WRITING))l.setBlock(at,s.setValue(HouseReadPropBlock.WRITING,true),Block.UPDATE_CLIENTS);
+        own.put(HouseReadSites.Room.PORCH.key(),t);HouseReadSites.save(p.server,p.getUUID(),own);
+        HouseReadSites.act(p,HouseReadSites.Room.PORCH,bites>=BITES?"ate everything on the plate":"ate some of the supper");
+    }
+    /** 0.4.769: the ball thrown from the reader's hand; only they can pick it up again, and the dog goes after it. */
+    public static boolean toss(ServerPlayer p,ItemStack ball){
+        if(HouseReadSites.inside(p)!=HouseReadSites.Room.PORCH||!HouseReadSites.loan(ball,p.getUUID()))return false;
+        var l=p.serverLevel();var eye=p.getEyePosition();var look=p.getLookAngle();
+        var e=new ItemEntity(l,eye.x+look.x*.4,eye.y-.2,eye.z+look.z*.4,ball.copyWithCount(1));
+        e.setDeltaMovement(look.scale(.75).add(0,.18,0));e.setPickUpDelay(30);e.setTarget(p.getUUID());
+        if(!l.addFreshEntity(e))return false;
+        heard(p,SoundEvents.SNOWBALL_THROW,p.blockPosition(),.4f,.7f);HouseReadSites.act(p,HouseReadSites.Room.PORCH,"threw the ball for the dog");
+        return true;
+    }
+    /** Somewhere for the ball: on the grass, thrown, in the dog's mouth or in the reader's things. If it is none of those (it lay
+     *  where the dog would not go until it was gone), it is back on the grass where it started. */
+    private static void keepBall(ServerPlayer p,BlockPos b,CompoundTag t){
+        var l=p.serverLevel();var at=b.offset(BALL_AT);if(l.getBlockState(at).is(HouseReadRegistry.FITTING.get())||!l.getBlockState(at).isAir())return;
+        var w=dog(p,t);if(w!=null&&!w.getMainHandItem().isEmpty())return;
+        if(!l.getEntitiesOfClass(ItemEntity.class,HouseReadRooms.bounds(b,HouseReadSites.Room.PORCH),e->e.getItem().is(HouseReadRegistry.BALL.get())).isEmpty())return;
+        for(int i=0;i<p.getInventory().getContainerSize();i++)if(p.getInventory().getItem(i).is(HouseReadRegistry.BALL.get()))return;
+        if(p.containerMenu.getCarried().is(HouseReadRegistry.BALL.get()))return;
+        put(l,b,BALL_AT,HouseReadRooms.part(HouseReadPropBlock.Part.BALL));
+    }
+    /** 0.4.769: on leaving, the ball comes out of the dog's mouth and goes back on the grass. */
+    static void left(ServerPlayer p,CompoundTag t){
+        var l=p.server.getLevel(HouseReadSites.Room.PORCH.dimension());if(l==null)return;var b=HouseReadSites.base(p.server,p.getUUID(),HouseReadSites.Room.PORCH);
+        if(t.hasUUID("Dog")&&l.getEntity(t.getUUID("Dog")) instanceof Wolf w)w.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+        for(var e:l.getEntitiesOfClass(ItemEntity.class,HouseReadRooms.bounds(b,HouseReadSites.Room.PORCH),e->e.getItem().is(HouseReadRegistry.BALL.get())))e.discard();
+        if(l.getBlockState(b.offset(BALL_AT)).isAir())put(l,b,BALL_AT,HouseReadRooms.part(HouseReadPropBlock.Part.BALL));
+    }
 
     /** The mailbox's letter, on the action bar. */
     static void letter(ServerPlayer p){p.displayClientMessage(Component.literal(LETTER).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}

@@ -1,6 +1,10 @@
 package io.github.knaitoe.theoldesthouse.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.DrownedTownRegistry;
 import io.github.knaitoe.theoldesthouse.labyrinth.LakePhoneCamera;
 import io.github.knaitoe.theoldesthouse.labyrinth.PhoneCanoe;
 import io.github.knaitoe.theoldesthouse.network.LakePhonePayload;
@@ -8,14 +12,23 @@ import net.minecraft.client.*;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * Client controls always expire; a disconnect, dimension switch or missing camera restores normal play.
@@ -29,14 +42,19 @@ import net.neoforged.neoforge.client.event.*;
 public final class LakePhoneClient {
     /** The tumble after the phone leaves the hand, and how long the reader takes to come to on the jetty. */
     static final int TUMBLE=24,WAKE=90;
-    private static int phase,cameraId=-1,elapsed,lease,waking,dripping;
+    /** 0.4.769: the phone coming up to the face (half a second), and going down out of sight once the hand is empty. */
+    static final int RAISE=10,SINK=5;
+    private static int phase,cameraId=-1,elapsed,lease,waking,dripping,lift,liftO;
     private static net.minecraft.client.multiplayer.ClientLevel sceneLevel;
     private static CameraType priorView;
-    private static boolean splashed;
+    private static boolean splashed,up;
+    private static ItemStack held=ItemStack.EMPTY;
+    private static float restEquip;
     private LakePhoneClient(){}
     public static void accept(LakePhonePayload packet){
         if(packet.phase()==0){boolean finished=packet.elapsed()>=PhoneCanoe.END&&phase>=3;clear();if(finished)wake();return;}
         phase=packet.phase();cameraId=packet.cameraId();elapsed=packet.elapsed();lease=80;
+        if(phase>=3)stopRaise();
     }
     public static boolean bound(){return phase>=2&&lease>0;}
     /** Ticks since the phone went over the side, or a negative number while it is still filming. */
@@ -44,6 +62,7 @@ public final class LakePhoneClient {
     @SubscribeEvent public static void tick(ClientTickEvent.Post event){
         if(lease>0){lease--;elapsed++;}enforce();
         var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null||mc.isPaused())return;
+        raise(mc);
         if(bound()&&phase>=3){
             int t=elapsed-PhoneCanoe.FILM_TICKS;
             if(!splashed&&mc.getCameraEntity() instanceof LakePhoneCamera camera){splashed=true;
@@ -64,7 +83,9 @@ public final class LakePhoneClient {
     @SubscribeEvent public static void frame(RenderFrameEvent.Pre event){enforce();}
     private static void enforce(){
         Minecraft mc=Minecraft.getInstance();
-        if(!bound()||mc.player==null||mc.level==null||mc.player.isDeadOrDying()||mc.player.isSpectator()||(sceneLevel!=null&&sceneLevel!=mc.level)){if(phase!=0||priorView!=null||sceneLevel!=null)clear();return;}
+        boolean gone=mc.player==null||mc.level==null||mc.player.isDeadOrDying()||mc.player.isSpectator()||(sceneLevel!=null&&sceneLevel!=mc.level);
+        if(gone&&up)stopRaise();
+        if(!bound()||gone){if(phase!=0||priorView!=null||sceneLevel!=null)clear();return;}
         if(sceneLevel==null)sceneLevel=mc.level;
         if(priorView==null)priorView=mc.options.getCameraType();mc.options.setCameraType(CameraType.FIRST_PERSON);
         if(mc.screen instanceof AbstractContainerScreen<?>)mc.setScreen(null);
@@ -88,7 +109,78 @@ public final class LakePhoneClient {
      */
     static boolean filming(){return bound()&&phase>=3&&Minecraft.getInstance().getCameraEntity() instanceof LakePhoneCamera;}
     @SubscribeEvent public static void self(RenderPlayerEvent.Pre event){if(filming()&&event.getEntity()==Minecraft.getInstance().player)event.setCanceled(true);}
-    @SubscribeEvent public static void hand(RenderHandEvent event){if(filming())event.setCanceled(true);}
+    /**
+     * 0.4.769 (the owner: "hide the phone/ui when the player is recording? An animation of the player bringing the phone to their face
+     * would be really cool."): when the recording starts the phone comes up from the hand to the face over half a second ({@link #RAISE}
+     * ticks, eased in and out). It moves to the middle of the view, turns its screen square to the reader and over on its side for the
+     * wide frame, and grows as it nears the eye; as it fills the view it dissolves into the viewfinder, which fades in over it (see the
+     * overlay), and only then are the hand and the HUD gone. A recording that ends in the canoe lowers it the same way, back to the hand
+     * and, once the hand is empty, down out of sight, as the game lowers anything it takes from a hand. Over the side, the tumble has it.
+     * Distortion Effects scale the motion; at 0 the phone stays in the hand and only the fade is left (Comfort).
+     */
+    private static void raise(Minecraft mc){
+        liftO=lift;var hand=mc.player.getMainHandItem();boolean phone=hand.is(DrownedTownRegistry.LAKE_PHONE.get());
+        if(bound()&&phase==2){lift=Math.min(RAISE,lift+1);up=true;if(phone&&!ItemStack.matches(hand,held))held=hand.copy();return;}
+        if(!up)return;
+        if(lift>0)lift--;
+        // Past the hand the phone sinks away; the game's own hand then comes up from below, as after any change of what it holds.
+        else if(lift>-SINK&&!phone){if(--lift==-SINK)mc.gameRenderer.itemInHandRenderer.itemUsed(InteractionHand.MAIN_HAND);}
+        else stopRaise();
+    }
+    private static void stopRaise(){up=false;lift=liftO=0;held=ItemStack.EMPTY;}
+    /** Ticks into the raise, between ticks; below 0 while the lowered phone sinks out of sight. */
+    static float height(float partial){return Mth.lerp(partial,liftO,lift);}
+    static float ease(float x){x=Mth.clamp(x,0,1);return x*x*(3-2*x);}
+    /** How far the viewfinder is in: over the last half of the raise, or over all of it when the phone does not move. */
+    static float screen(float partial){float fx=Comfort.effects();return ease((height(partial)/RAISE-.5F*fx)/(1-.5F*fx));}
+    @SubscribeEvent public static void hand(RenderHandEvent event){
+        if(filming()||bound()&&phase>=3){event.setCanceled(true);return;}
+        // The hand's equip drop as the raise begins, kept: the phone's footage is written into the item while it films, and each write
+        // would otherwise dip the game's hand as if a new item had been taken up.
+        if(!up){if(event.getHand()==InteractionHand.MAIN_HAND)restEquip=event.getEquipProgress();return;}
+        float l=height(event.getPartialTick()),p=Mth.clamp(l/RAISE,0,1);
+        // The other hand drops out of sight the way the game lowers a hand whose item changes, and stays down while the phone is up.
+        if(event.getHand()!=InteractionHand.MAIN_HAND){if(p>=1)event.setCanceled(true);else event.getPoseStack().translate(0,-.6F*ease(p),0);return;}
+        event.setCanceled(true);var mc=Minecraft.getInstance();var player=mc.player;
+        ItemStack given=event.getItemStack(),stack=given.is(DrownedTownRegistry.LAKE_PHONE.get())?given:held;if(p>=1||player==null||stack.isEmpty())return;
+        float fx=Comfort.effects(),m=ease(p)*fx,sink=Mth.clamp(-l/SINK,0,1),alpha=(1-ease((p-.6F*fx)/(1-.6F*fx)))*(1-(1-fx)*sink);if(alpha<.02F)return;
+        boolean right=player.getMainArm()==HumanoidArm.RIGHT;int i=right?1:-1;var context=right?ItemDisplayContext.FIRST_PERSON_RIGHT_HAND:ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+        // Where the game holds an item (ItemInHandRenderer#renderArmWithItem): the swing, the arm lowered by the equip progress (or by
+        // the sink), and the swing's turn. At m=0 the phone is drawn exactly there, so the raise starts from the game's own pose.
+        float swing=event.getSwingProgress(),root=Mth.sqrt(swing),arc=Mth.sin(root*Mth.PI),e=Math.min(1,restEquip+sink*fx);
+        Vector3f arm=new Vector3f(i*(.56F-.4F*arc),-.52F-.6F*e+.2F*Mth.sin(root*Mth.PI*2),-.72F-.2F*Mth.sin(swing*Mth.PI));
+        Quaternionf from=Axis.YP.rotationDegrees(i*(45-20*Mth.sin(swing*swing*Mth.PI))).mul(Axis.ZP.rotationDegrees(i*arc*-20)).mul(Axis.XP.rotationDegrees(arc*-80)).mul(Axis.YP.rotationDegrees(i*-45));
+        // At the eye the item model's own first-person turn is undone, so the screen faces the reader, and the phone goes over on its
+        // side (the sprite draws it leaning 20 degrees; 70 more lays it level). The phone's middle, not the item square's, comes to the
+        // middle of the view: 0.3 out, a little high on the way, twice the size.
+        var probe=new PoseStack();mc.getItemRenderer().getModel(stack,player.level(),player,0).applyTransform(context,probe,!right);var shown=probe.last().pose();
+        Quaternionf model=shown.getUnnormalizedRotation(new Quaternionf());Vector3f middle=shown.transformPosition(new Vector3f(-.03F,.015F,0));
+        Quaternionf turn=new Quaternionf(from).slerp(Axis.ZP.rotationDegrees(70).mul(new Quaternionf(model).conjugate()),m);
+        float grow=1+m;Vector3f at=new Vector3f(middle).rotate(from).add(arm).lerp(new Vector3f(0,0,-.3F),m).add(0,Mth.sin(m*Mth.PI)*.05F,0).sub(new Vector3f(middle).mul(grow).rotate(turn));
+        var pose=event.getPoseStack();pose.pushPose();pose.translate(at.x,at.y,at.z);pose.mulPose(turn);pose.scale(grow,grow,grow);
+        MultiBufferSource buffers=alpha>=1?event.getMultiBufferSource():type->new Faded(event.getMultiBufferSource().getBuffer(type),alpha);
+        mc.gameRenderer.itemInHandRenderer.renderItem(player,stack,context,!right,pose,buffers,event.getPackedLight());
+        pose.popPose();
+    }
+    /** What passes through drawn at a share of its alpha (a held item's quads are drawn translucent). */
+    private record Faded(VertexConsumer to,float alpha) implements VertexConsumer {
+        @Override public VertexConsumer addVertex(float x,float y,float z){to.addVertex(x,y,z);return this;}
+        @Override public VertexConsumer setColor(int r,int g,int b,int a){to.setColor(r,g,b,(int)(a*alpha));return this;}
+        @Override public VertexConsumer setUv(float u,float v){to.setUv(u,v);return this;}
+        @Override public VertexConsumer setUv1(int u,int v){to.setUv1(u,v);return this;}
+        @Override public VertexConsumer setUv2(int u,int v){to.setUv2(u,v);return this;}
+        @Override public VertexConsumer setNormal(float x,float y,float z){to.setNormal(x,y,z);return this;}
+    }
+    /**
+     * 0.4.769 (the owner: "hide the phone/ui when the player is recording?"): once the phone is at the face, and on through the dropped
+     * phone's view, the screen is the phone's: no hotbar, health, food, armor, air, experience, mount health, jump meter, held item's
+     * name or effect icons, and no crosshair (the viewfinder has its own center marks). The action bar, chat, titles and subtitles stay.
+     */
+    private static final java.util.Set<ResourceLocation> PHONE_HUD=java.util.Set.of(VanillaGuiLayers.HOTBAR,VanillaGuiLayers.PLAYER_HEALTH,VanillaGuiLayers.FOOD_LEVEL,VanillaGuiLayers.ARMOR_LEVEL,
+        VanillaGuiLayers.AIR_LEVEL,VanillaGuiLayers.VEHICLE_HEALTH,VanillaGuiLayers.JUMP_METER,VanillaGuiLayers.EXPERIENCE_BAR,VanillaGuiLayers.EXPERIENCE_LEVEL,VanillaGuiLayers.SELECTED_ITEM_NAME,
+        VanillaGuiLayers.EFFECTS,VanillaGuiLayers.CROSSHAIR);
+    static boolean viewing(float partial){return bound()&&(phase>=3||height(partial)>=RAISE);}
+    @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre event){if(PHONE_HUD.contains(event.getName())&&viewing(event.getPartialTick().getGameTimeDeltaPartialTick(false)))event.setCanceled(true);}
     @SubscribeEvent public static void angles(ViewportEvent.ComputeCameraAngles event){
         if(!bound()||phase<3)return;float t=sinceDrop((float)event.getPartialTick());
         if(t<TUMBLE){
@@ -133,10 +225,12 @@ public final class LakePhoneClient {
                 int w=g.guiWidth(),h=g.guiHeight();var mc=Minecraft.getInstance();
                 if(waking>0){float k=waking/(float)WAKE;g.fill(0,0,w,h,((int)(Mth.clamp(k*1.3F,0,1)*255)<<24)|0x020405);
                     int edge=(int)(h*.35F*k);for(int i=0;i<edge;i+=2){int a=(int)(140*k*(1-i/(float)Math.max(1,edge)));g.fill(0,i,w,i+2,(a<<24)|0x02080A);g.fill(0,h-i-2,w,h-i,(a<<24)|0x02080A);}return;}
-                if(!bound())return;float t=sinceDrop(delta.getGameTimeDeltaPartialTick(false));
+                if(!bound()&&!up)return;float partial=delta.getGameTimeDeltaPartialTick(false),t=sinceDrop(partial);
                 if(phase>=3&&t>TUMBLE*.5F)waterline(g,w,h,t);
                 if(phase>=3&&t<TUMBLE)g.fill(0,0,w,h,((int)(90*Mth.abs(Mth.sin(t*.8F)))<<24)|0x0A1C24);
-                viewfinder(g,mc.font,w,h,elapsed,phase>=3);
+                // 0.4.769: in the canoe the viewfinder comes in over the raised phone as it fills the view, and goes as it is lowered.
+                float in=phase>=3?1:screen(partial);if(in<.01F)return;
+                if(in<1)g.setColor(1,1,1,in);viewfinder(g,mc.font,w,h,elapsed,phase>=3);if(in<1){g.flush();g.setColor(1,1,1,1);}
             });
         }
     }

@@ -112,7 +112,8 @@ public final class HouseReadRooms {
         box(l,b,-7,7,-7,7,7,-1,HouseReadRegistry.SHINGLE_SLAB.get());box(l,b,-7,6,-1,7,6,-1,HouseReadRegistry.TRIM.get());
         for(int x=-1;x<=1;x++)for(int y=0;y<3;y++)put(l,b,new BlockPos(x,y,-y),HouseReadRegistry.PORCH_STEP.get().defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));
         // The kitchen through the window: the warm table and its chairs, the plate kept warm, the pendant and a lamp.
-        fitting(l,b,-1,3,-17,TABLE_END,Direction.EAST);fitting(l,b,0,3,-17,TABLE_MID,Direction.SOUTH);fitting(l,b,1,3,-17,TABLE_END,Direction.WEST);fitting(l,b,new BlockPos(0,4,-17),PLATE);
+        // 0.4.769 (the owner's note: "actual edible food at the table"): the plate is a supper, eaten a bite at a time (HouseReadPorch.use).
+        fitting(l,b,-1,3,-17,TABLE_END,Direction.EAST);fitting(l,b,0,3,-17,TABLE_MID,Direction.SOUTH);fitting(l,b,1,3,-17,TABLE_END,Direction.WEST);fitting(l,b,HouseReadPorch.SUPPER_AT,SUPPER,Direction.SOUTH);
         fitting(l,b,0,3,-16,CHAIR,Direction.SOUTH);fitting(l,b,0,3,-18,CHAIR,Direction.NORTH);fitting(l,b,PORCH_LIGHTS.get(1),PENDANT);fitting(l,b,3,3,-12,SIDE_TABLE,Direction.SOUTH);fitting(l,b,PORCH_LIGHTS.get(2),LAMP);
         fitting(l,b,RAIL_AT,RAIL,Direction.SOUTH);
         // Gravel continues past the mailbox into the trees. None of the three ways on needs a key.

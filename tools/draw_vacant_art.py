@@ -171,6 +171,18 @@ def dresser_front():
     return im
 
 
+def towel():
+    # 0.4.769: a folded hand towel, its terry pale, a blue band woven across near one end and the fold's shadow.
+    im = new(base='#e6dcc4', seed=2397, spread=3)
+    rnd = random.Random(2398)
+    for _ in range(18):
+        dot(im, rnd.randrange(16), rnd.randrange(16), '#d4c8ae')
+    fill(im, 0, 10, 16, 12, '#5a7290'); fill(im, 0, 12, 16, 13, '#e6dcc4')
+    for x in range(16):
+        dot(im, x, 3, '#c8bca2')
+    return im
+
+
 def rug(part):
     # Nine pieces of one rug: centre, edge (border along the north), corner (border north and west).
     im = new(base='#8a3a3a', seed=2310 + part, spread=4)
@@ -395,7 +407,7 @@ def textures():
         'van_door_low': van_door(0), 'van_door_high': van_door(1), 'metal': new(base='#5a6a6a', seed=2381, spread=2),
         'van_tyre': van_tyre(), 'tyre_tread': new(base='#141416', seed=2392, spread=2),
         'mailboxes': mailboxes(), 'lamp_post': new(base='#2a3a32', seed=2385, spread=2), 'lamp_on': lamp_glass(1),
-        'lamp_off': lamp_glass(0), 'radiator': radiator(), 'coat': coat(),
+        'lamp_off': lamp_glass(0), 'radiator': radiator(), 'coat': coat(), 'towel': towel(),
     }
     out.update({f'block/vacant/{k}.png': v for k, v in t.items()})
     return out
@@ -426,6 +438,11 @@ def legs(x0, z0, x1, z1, h, w=1.5, tex='w'):
 def fitting_models():
     m = {}
     m['dresser_0'] = model([element([1, 1, 5], [15, 13, 16], {'all': 'w', 'north': 'f'}), element([0.5, 13, 4.5], [15.5, 14, 16], {'all': 'w'})] + legs(1, 5, 15, 16, 1), {'w': 'wood', 'f': 'dresser_front'}, 'wood')
+    # 0.4.769 (owner, of the spare room's dresser: "floating artifact"): the towels stood on it as a fitting of their own, from the
+    # block above, two pixels clear of its top and out past its front. Stage 1 is the dresser with the towels folded on its top.
+    folded = [element([3, 14, 6], [12.5, 16.5, 14.5], {'all': 't'}, uv={'north': [0, 6, 9.5, 8.5], 'south': [0, 6, 9.5, 8.5], 'east': [0, 6, 8.5, 8.5], 'west': [0, 6, 8.5, 8.5], 'up': [0, 0, 9.5, 8.5], 'down': [0, 0, 9.5, 8.5]}),
+              element([4, 16.5, 7], [12, 18.5, 13.5], {'all': 't'}, uv={'north': [4, 9, 12, 11], 'south': [4, 9, 12, 11], 'east': [4, 9, 10.5, 11], 'west': [4, 9, 10.5, 11], 'up': [4, 2, 12, 8.5], 'down': [4, 2, 12, 8.5]})]
+    m['dresser_1'] = model(m['dresser_0']['elements'] + folded, {'w': 'wood', 'f': 'dresser_front', 't': 'towel'}, 'wood')
     # The rug lies three blocks square: a piece for each of its nine cells, the border turned to face out.
     rug = []
     for i, x in enumerate((-16, 0, 16)):
@@ -474,7 +491,7 @@ def fitting_models():
 
 
 KINDS = ['dresser', 'rug', 'bed', 'wardrobe', 'table', 'armchair', 'boxes', 'lamp', 'chair', 'marks', 'scratches', 'square', 'list', 'docket', 'bulb', 'van_door', 'mailboxes', 'streetlamp', 'radiator', 'hooks', 'van_wheel']
-STAGES = {'rug': 2, 'bed': 3, 'wardrobe': 2, 'lamp': 2, 'marks': 2, 'square': 2, 'bulb': 2, 'van_door': 2, 'streetlamp': 2}
+STAGES = {'dresser': 2, 'rug': 2, 'bed': 3, 'wardrobe': 2, 'lamp': 2, 'marks': 2, 'square': 2, 'bulb': 2, 'van_door': 2, 'streetlamp': 2}
 PIECES = ['dresser', 'rug', 'bed', 'wardrobe', 'table', 'armchair', 'boxes', 'lamp', 'chair']
 # The piece in the reader's arms is drawn as it goes into the van: the rug rolled, the bed on end, the lamp off.
 CARRIED = {'rug': 1, 'bed': 2, 'lamp': 1}

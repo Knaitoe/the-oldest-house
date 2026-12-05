@@ -29,6 +29,7 @@ public final class HouseReadReaderTests {
     @AfterBatch(batch="read_glass") public static void glassDone(ServerLevel ignored){close();}
     @AfterBatch(batch="read_body163") public static void bodyDone(ServerLevel ignored){close();}
     @AfterBatch(batch="read_evening") public static void eveningDone(ServerLevel ignored){close();}
+    @AfterBatch(batch="read_supper") public static void supperDone(ServerLevel ignored){close();}
     private static void close(){HouseReadSites.clear();if(active!=null){active.close();active=null;}}
     private static LiteraryTests.Fixture fixture(GameTestHelper h){active=new LiteraryTests.Fixture(h);return active;}
     private static ServerPlayer player(GameTestHelper h,LiteraryTests.Fixture f,String name){var p=NativeTestPlayers.survival(h,name);f.players.add(p);io.github.knaitoe.theoldesthouse.opening.OpeningSequence.state(p).markEntered();p.setNoGravity(true);return p;}
@@ -301,6 +302,53 @@ public final class HouseReadReaderTests {
               var dog=f.out.getEntity(visit(hid,HouseReadSites.Room.PORCH).getUUID("Dog"));h.assertTrue(dog instanceof net.minecraft.world.entity.animal.Wolf w&&w.isInSittingPose()&&!w.isTame(),"the dog went under the porch at the whistle and lay down, and is nobody's");
               for(var line:HouseReadPorch.LINES)h.assertTrue(!line.contains("you're")&&!line.matches(".*\\b(honey|sweetheart|kiddo|mom|dad)\\b.*"),"no line says who the speaker is to the reader: "+line);
           }).thenSucceed();
+    }
+
+    /**
+     * 0.4.769, the owner's notes: the dog seemed trapped under the porch ("play fetch, give a ball in the yard"), the bath mats under
+     * the porch are a den, the table has "actual edible food", and "the solo parent should sort of hover near the player after feeding
+     * them, observe theem eating". The den and bowl are under the porch and the ball on the grass; the ball picked up brings the dog
+     * out of the den, and thrown, it is brought back to the reader's hand; the supper is eaten a bite at a time, half and then clean,
+     * and feeds the reader; and once the milk is down the parent stays a couple of steps from the reader until a while after.
+     */
+    @GameTest(template="empty",batch="read_supper",timeoutTicks=6000)
+    public static void thePorchDogFetchesItsBallAndTheSupperIsEatenWhileTheParentWatches(GameTestHelper h){
+        var f=fixture(h);var p=player(h,f,"supper");var at=f.origin.offset(0,0,-5);f.chunks.hold(f.in,new AABB(at).inflate(8));BlockPos[] base={null};LabyrinthData.Door[] from={null};
+        h.onEachTick(()->transition(p));
+        java.util.function.Supplier<net.minecraft.world.entity.animal.Wolf> dog=()->f.out.getEntity(visit(p,HouseReadSites.Room.PORCH).getUUID("Dog")) instanceof net.minecraft.world.entity.animal.Wolf w?w:null;
+        java.util.function.Supplier<LiteraryActor> cook=()->f.out.getEntity(visit(p,HouseReadSites.Room.PORCH).getUUID("Cook")) instanceof LiteraryActor a?a:null;
+        java.util.function.Supplier<Boolean> holding=()->p.getMainHandItem().is(HouseReadRegistry.BALL.get())&&HouseReadSites.loan(p.getMainHandItem(),p.getUUID());
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"source loaded")).thenExecute(()->{from[0]=source(f);stand(p,f.in,at,.5,0,2);HouseReadSites.prepare(p,HouseReadSites.Room.PORCH);})
+          .thenWaitUntil(()->h.assertTrue(ready(p,HouseReadSites.Room.PORCH),"the yard is built"))
+          .thenExecute(()->{base[0]=HouseReadSites.base(p.server,p.getUUID(),HouseReadSites.Room.PORCH);f.chunks.hold(f.out,HouseReadRooms.bounds(base[0],HouseReadSites.Room.PORCH));seed(p,HouseReadSites.Room.PORCH,from[0]);stand(p,f.out,base[0],.5,0,9.5);})
+          .thenWaitUntil(()->h.assertTrue(visit(p,HouseReadSites.Room.PORCH).hasUUID("Dog")&&visit(p,HouseReadSites.Room.PORCH).hasUUID("Cook"),"the dog and the parent are in the yard"))
+          .thenExecute(()->{
+              var b=base[0];
+              h.assertTrue(isPart(f.out,b.offset(HouseReadPorch.DEN_AT),HouseReadPropBlock.Part.DEN)&&isPart(f.out,b.offset(HouseReadPorch.BOWL_AT),HouseReadPropBlock.Part.BOWL),"under the porch, the den's blanket and the bowl beside it");
+              for(var pos:BlockPos.betweenClosed(b.offset(-5,0,-7),b.offset(5,1,-3)))h.assertTrue(!isPart(f.out,pos,HouseReadPropBlock.Part.BATH_MAT),"and no bath mat on the dirt at "+pos);
+              var ball=b.offset(HouseReadPorch.BALL_AT);h.assertTrue(isPart(f.out,ball,HouseReadPropBlock.Part.BALL)&&f.out.getBlockState(ball).getCollisionShape(f.out,ball).isEmpty()&&f.out.getBlockState(ball.below()).is(Blocks.GRASS_BLOCK),"the ball lies on the grass, and nobody trips on it");
+              var supper=b.offset(HouseReadPorch.SUPPER_AT);h.assertTrue(isPart(f.out,supper,HouseReadPropBlock.Part.SUPPER)&&!f.out.getBlockState(supper).getValue(HouseReadPropBlock.WRITING)&&!f.out.getBlockState(supper).getValue(HouseReadPropBlock.TURNED),"supper on the table, not touched");
+          })
+          .thenWaitUntil(()->{var w=dog.get();h.assertTrue(visit(p,HouseReadSites.Room.PORCH).contains("Whistle")&&w!=null&&w.isInSittingPose()&&w.position().distanceTo(Vec3.atLowerCornerOf(base[0]).add(-2.5,.12,-5.5))<.2,"at the whistle the dog goes through the lattice and lies down on its blanket: "+(w==null?"none":w.position()));})
+          .thenExecute(()->{var b=base[0];stand(p,f.out,b,-3.5,0,5.6);click(p,b.offset(HouseReadPorch.BALL_AT));
+              h.assertTrue(holding.get()&&f.out.getBlockState(b.offset(HouseReadPorch.BALL_AT)).isAir(),"the ball picked up is lent into the hand, and gone from the grass");})
+          .thenWaitUntil(()->{var w=dog.get();h.assertTrue(!w.isInSittingPose()&&HouseReadPorch.region(w.getX()-base[0].getX(),w.getZ()-base[0].getZ())==0&&w.distanceTo(p)<3,"the ball in hand brings the dog out from under the porch to the reader: "+w.position());})
+          .thenExecute(()->{stand(p,f.out,base[0],.5,0,6.5);p.setYRot(90);p.setXRot(-8);p.gameMode.useItem(p,f.out,p.getMainHandItem(),InteractionHand.MAIN_HAND);
+              h.assertTrue(!holding.get()&&!f.out.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,HouseReadRooms.bounds(base[0],HouseReadSites.Room.PORCH),e->e.getItem().is(HouseReadRegistry.BALL.get())).isEmpty(),"thrown, the ball leaves the hand and flies");})
+          .thenWaitUntil(()->h.assertTrue(!dog.get().getMainHandItem().isEmpty(),"the dog runs it down and takes it up in its mouth"))
+          .thenWaitUntil(()->h.assertTrue(holding.get()&&dog.get().getMainHandItem().isEmpty()&&visit(p,HouseReadSites.Room.PORCH).getBoolean("Fetched"),"and brings it back to the reader's hand"))
+          .thenExecute(()->{var b=base[0];stand(p,f.out,b,1.5,3,-15.5);var v=visit(p,HouseReadSites.Room.PORCH);v.putBoolean("Milk",true);v.putInt("MilkFrom",-1000);p.getFoodData().setFoodLevel(8);})
+          .thenWaitUntil(()->{var c=cook.get();double d=Math.hypot(c.getX()-p.getX(),c.getZ()-p.getZ());h.assertTrue(d>1.3&&d<2.6&&c.gesture()==HouseReadPorch.STILL,"with the milk down, the parent stands a couple of steps from the reader and watches: "+d+" "+c.gesture());})
+          .thenExecute(()->{var supper=base[0].offset(HouseReadPorch.SUPPER_AT);click(p,supper);click(p,supper);h.assertTrue(visit(p,HouseReadSites.Room.PORCH).getInt("Bites")==1,"one bite at a time");})
+          .thenIdle(HouseReadPorch.BITE_TICKS+1).thenExecute(()->{var supper=base[0].offset(HouseReadPorch.SUPPER_AT);click(p,supper);h.assertTrue(f.out.getBlockState(supper).getValue(HouseReadPropBlock.WRITING)&&!f.out.getBlockState(supper).getValue(HouseReadPropBlock.TURNED),"two bites in, half of it is gone");})
+          .thenIdle(HouseReadPorch.BITE_TICKS+1).thenExecute(()->click(p,base[0].offset(HouseReadPorch.SUPPER_AT)))
+          .thenIdle(HouseReadPorch.BITE_TICKS+1).thenExecute(()->{var supper=base[0].offset(HouseReadPorch.SUPPER_AT);click(p,supper);var v=visit(p,HouseReadSites.Room.PORCH);
+              h.assertTrue(f.out.getBlockState(supper).getValue(HouseReadPropBlock.TURNED)&&v.contains("AteAt")&&p.getFoodData().getFoodLevel()>8,"four, and the plate is clean and the reader fed: "+p.getFoodData().getFoodLevel());
+              var actions=v.getList("Actions",net.minecraft.nbt.Tag.TAG_STRING).toString();h.assertTrue(actions.contains("ate everything on the plate")&&actions.contains("played fetch with the dog"),"both kept beside the read: "+actions);
+              var c=cook.get();h.assertTrue(Math.hypot(c.getX()-p.getX(),c.getZ()-p.getZ())<2.6,"the parent is still there while the plate is cleared");
+              v.putInt("AteAt",v.getInt("Age")-HouseReadPorch.HOVER_AFTER);})
+          .thenWaitUntil(()->{var c=cook.get();h.assertTrue(c.gesture()==HouseReadPorch.SIT&&c.position().distanceTo(Vec3.atLowerCornerOf(base[0]).add(3.5,3,-9.5))<.1,"a while after, back to the chair by the front window: "+c.position());})
+          .thenSucceed();
     }
 
     @GameTest(template="empty",batch="read_glass",timeoutTicks=4000)

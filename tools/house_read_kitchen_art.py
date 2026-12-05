@@ -239,7 +239,16 @@ def write(out, textures):
     # 0.4.196: the kitchen's pencil is a crayon stack with custom model data 1, drawn as a pencil.
     out['models/item/read_crayon.json'] = (json.dumps({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/read_crayon', 'layer1': f'{NS}:item/read_crayon_wrapper'},
         'overrides': [{'predicate': {'custom_model_data': 1}, 'model': f'{NS}:item/read_pencil'}, {'predicate': {'custom_model_data': 2}, 'model': f'{NS}:item/read_picture'}]}, indent=2) + '\n').encode()
-    out['models/item/read_picture.json'] = (json.dumps({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/read_picture'}}, indent=2) + '\n').encode()
+    # 0.4.769 (the owner: "Try to copy the user's actual picture onto the held item?"): the picture is drawn by the client from the
+    # drawing the stack carries, the same way the sheet and the fridge door draw it, held and laid like any flat item. A picture
+    # with no drawing is drawn as before, from read_picture_flat.
+    flat = {'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]},
+            'head': {'rotation': [0, 180, 0], 'translation': [0, 13, 7], 'scale': [1, 1, 1]},
+            'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 3, 1], 'scale': [0.55, 0.55, 0.55]},
+            'firstperson_righthand': {'rotation': [0, -90, 25], 'translation': [1.13, 3.2, 1.13], 'scale': [0.68, 0.68, 0.68]},
+            'fixed': {'rotation': [0, 180, 0], 'scale': [1, 1, 1]}}
+    out['models/item/read_picture.json'] = (json.dumps({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': f'{NS}:item/read_picture'}, 'display': flat}, indent=2) + '\n').encode()
+    out['models/item/read_picture_flat.json'] = (json.dumps({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/read_picture'}}, indent=2) + '\n').encode()
     out['models/item/read_pencil.json'] = (json.dumps({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/read_pencil'}}, indent=2) + '\n').encode()
     # The window's four o'clock sky: gold low down, paler above, a few soft clouds.
     im = Image.new('RGBA', (16, 16))

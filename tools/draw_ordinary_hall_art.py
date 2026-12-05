@@ -9,7 +9,8 @@ Draws, in native Minecraft pixels from fixed seeds:
 - the long bedroom hall (0.4.391): sprigged wallpaper, a panelled dado, boards and a runner, a plaster ceiling, the door frames,
   and one bedroom door, drawn once: painted onto the wall eighteen times, and on the two doors that open.
 - the atrium (0.4.391): panelled plaster, a chequered floor, the balcony's boards, a coffered ceiling, stone steps, a skylight
-  lit from above, and a turned balustrade.
+  lit from above, and a turned balustrade. 0.4.769: the same balustrade climbing a stair of half-block treads (the back stair's,
+  HallwayVariants), over a whole tread, on a half tread, and at the foot with its newel.
 - the cistern walk (0.4.391): wet dressed stone, the walk's flags, silted stone under the water, the columns' drums and a brick
   vault.
 - the library stacks (0.4.391): dark panelling, worn boards, a ceiling between beams, shelves packed with books in two fillings,
@@ -717,6 +718,33 @@ def balustrade_model(corner):
     return {'textures': {'t': t, 'particle': t}, 'elements': els}
 
 
+def rake_model(step, foot):
+    """0.4.769 (owner, of the back stair: "stair rails should be fixed"): a balustrade that climbs with a stair of half-block
+    treads, along the west side of its block and rising to the north, half a block in a block's length. The handrail is laid in
+    pixel steps along the line of the treads' nosings, a block above it; two balusters stand on the tread. Over a whole tread the
+    rail starts at the block's floor; with step, the block is the half tread itself (spruce, like the slabs beside it) and the
+    rail stands on it; with foot, a newel stands at its south end, the stair's foot."""
+    base = 8 if step else 0
+    els = []
+    if step:
+        plank = {'texture': '#p'}
+        side = {'texture': '#p', 'uv': [0, 8, 16, 16]}
+        els.append({'from': [0, 0, 0], 'to': [16, 8, 16], 'faces': {'up': dict(plank), 'down': dict(plank), 'north': dict(side),
+                    'south': dict(side), 'east': dict(side), 'west': dict(side)}})
+    top = lambda lz: base + 24 - lz / 2
+    for k in range(8):
+        t = base + 23.5 - k
+        els.append(box_el([0, t - 2, 2 * k], [2, t, 2 * k + 2], '#t', [0, 0, 2, 2]))
+    for c in (4, 12):
+        els.append(box_el([0.5, base, c - 0.75], [1.5, top(c) - 1.5, c + 0.75], '#t', [c, 4, c + 1, 16]))
+    if foot:
+        els.append(box_el([-0.5, base, 12.5], [2.5, base + 18, 15.5], '#t', [0, 0, 3, 3]))
+        els.append(box_el([-1, base + 18, 12], [3, base + 19.5, 16], '#t', [0, 0, 4, 2]))
+    t = P + 'balustrade'
+    textures = {'t': t, 'particle': t} | ({'p': 'minecraft:block/spruce_planks'} if step else {})
+    return {'textures': textures, 'elements': els}
+
+
 def table_model():
     """A reading table: a plain top on four square legs, a book left open on it."""
     wood = P + 'stacks_floor'
@@ -763,13 +791,18 @@ def files():
     out['models/block/hall_balustrade.json'] = balustrade_model(False)
     out['models/block/hall_balustrade_corner.json'] = balustrade_model(True)
     out['models/block/hall_table.json'] = table_model()
+    out['models/block/hall_rake.json'] = rake_model(False, False)
+    out['models/block/hall_rake_step.json'] = rake_model(True, False)
+    out['models/block/hall_rake_foot.json'] = rake_model(True, True)
     turn = {'south': 0, 'west': 90, 'north': 180, 'east': 270}
     # The balustrade is modelled on the north side of its block, so it turns from north.
     rail = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
+    # 0.4.769: the raking balustrade is modelled on the west side of its block, so it turns from west.
+    rake = {'west': 0, 'north': 90, 'east': 180, 'south': 270}
     fitting = {}
-    for k in ('basket', 'stool', 'step', 'balustrade', 'balustrade_corner', 'table'):
+    for k in ('basket', 'stool', 'step', 'balustrade', 'balustrade_corner', 'table', 'rake', 'rake_step', 'rake_foot'):
         for f in turn:
-            y = rail[f] if k.startswith('balustrade') else turn[f]
+            y = rail[f] if k.startswith('balustrade') else rake[f] if k.startswith('rake') else turn[f]
             fitting[f'facing={f},kind={k}'] = {'model': NS + f'block/hall_{k}'} | ({'y': y} if y else {})
     out['blockstates/hall_fitting.json'] = {'variants': fitting}
     # The painted doors and the shelves (HallFaceBlock), facing as the painting faces.

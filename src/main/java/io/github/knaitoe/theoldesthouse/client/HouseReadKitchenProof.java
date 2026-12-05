@@ -70,7 +70,7 @@ public final class HouseReadKitchenProof extends Screen {
     }
     /**
      * 0.4.196: the pencil's choices on the drawing (no face and nothing below the shirt; each of the five faces; trousers and a
-     * dress, the pencil in the margin and taken), the picture on the fridge, the pencil in the hand; then a wide and a slim
+     * dress, the pencil in the margin and taken), the picture on the fridge, the pencil and (0.4.769) the picture in the hand; then a wide and a slim
      * default skin as drawn: toned, the arms refitted to the other model and the drawn face put on.
      */
     private void drawn(GuiGraphics g){
@@ -82,7 +82,11 @@ public final class HouseReadKitchenProof extends Screen {
             g.drawCenteredString(font,i==0?"no face yet":HouseReadKitchen.FACES.get(i-1)+(sheets.get(i).getInt("Body")==2?", dress":", trousers"),(int)cx,(int)(32+ch-10),0xffe5dcc8);}
         var hung=sheets.get(2).copy();block(g,part(HouseReadPropBlock.Part.FRIDGE_TOP).setValue(HouseReadPropBlock.TURNED,true),hung,6.5f*cw,32+ch*.5f,Math.min(cw,ch)*.5f,12);
         var pencil=new ItemStack(HouseReadRegistry.CRAYON.get());pencil.set(DataComponents.CUSTOM_MODEL_DATA,new net.minecraft.world.item.component.CustomModelData(1));
-        var p=g.pose();float scale=Math.min(cw,ch)*.3f/16f;p.pushPose();p.translate(6.5f*cw-8*scale,32+ch-30-8*scale,0);p.scale(scale,scale,1);g.renderItem(pencil,0,0);p.popPose();
+        var p=g.pose();float scale=Math.min(cw,ch)*.3f/16f;p.pushPose();p.translate(6.25f*cw-8*scale,32+ch-30-8*scale,0);p.scale(scale,scale,1);g.renderItem(pencil,0,0);p.popPose();
+        // 0.4.769: the picture in the hand, drawn from the drawing it carries (the one up on the fridge above it).
+        var picture=new ItemStack(HouseReadRegistry.CRAYON.get());picture.set(DataComponents.CUSTOM_MODEL_DATA,new net.minecraft.world.item.component.CustomModelData(2));
+        net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA,picture,c->{c.putBoolean("Picture",true);c.put(HouseReadKitchen.DRAWING,HouseReadKitchen.drawing(hung));});
+        p.pushPose();p.translate(6.75f*cw-8*scale,32+ch-30-8*scale,0);p.scale(scale,scale,1);g.renderItem(picture,0,0);p.popPose();
         // Two rows of the House's body as worn (0.4.201): each as its own sheet, with its face enlarged beside it.
         float top=36+ch,rowHeight=(height-top-8)/2f,size=Math.min(rowHeight-14,width/5f/1.6f);var shown=skins();
         for(int i=0;i<shown.size();i++){int row=i/5,column=i%5;float x=8+column*(width-16)/5f,y=top+row*rowHeight;
@@ -130,7 +134,7 @@ public final class HouseReadKitchenProof extends Screen {
         var folder=Path.of("../build/house-read-kitchen");Files.createDirectories(folder);
         try(var image=net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())){image.writeToFile(folder.resolve(NAMES[s.page]+".png"));}
         if(++s.page<NAMES.length){s.frames=0;return;}
-        Files.writeString(folder.resolve("passed.txt"),"The kitchen table's tin, drawing, fridge, radio and the clocks' moving hands through the production model and fitting renderer, one reader's crayons with one taken, the picture on the fridge door, the drawing in each of the twelve skin crayons with the held crayons, and (0.4.196) the pencil's five faces, trousers and a dress, the pencil in the hand, and (0.4.201) the House's body as every reader wears it: in an account's default colours, and in drawn tones with each drawn face, as trousers and as a dress.\n");
+        Files.writeString(folder.resolve("passed.txt"),"The kitchen table's tin, drawing, fridge, radio and the clocks' moving hands through the production model and fitting renderer, one reader's crayons with one taken, the picture on the fridge door, the drawing in each of the twelve skin crayons with the held crayons, and (0.4.196) the pencil's five faces, trousers and a dress, the pencil in the hand, and (0.4.201) the House's body as every reader wears it: in an account's default colours, and in drawn tones with each drawn face, as trousers and as a dress, and (0.4.769) the picture in the hand drawn from the drawing it carries.\n");
         mc.setScreen(new HouseReadWardrobeProof());
     }
 }

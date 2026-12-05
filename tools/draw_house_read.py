@@ -165,6 +165,7 @@ def outputs():
      if n in ['glasses','phone','light_switch','tap','sink']+rooms160.TURNED and turned:suffix='_turned'
      if n in ['calendar','postcard','jukebox'] and writing:suffix='_written'
      if n in kitchen.PARTS:suffix='_turned' if turned and n in kitchen.TURNED else '_written' if writing and n in kitchen.WRITTEN else ''
+     if n in porch.PARTS:suffix='_turned' if turned and n in porch.TURNED else '_written' if writing and n in porch.WRITTEN else ''
      if n.startswith('routine_') or n=='crt':
       if turned or writing:continue
       for selected in range(4):

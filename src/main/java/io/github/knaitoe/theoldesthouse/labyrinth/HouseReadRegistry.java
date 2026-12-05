@@ -27,6 +27,8 @@ public final class HouseReadRegistry {
     public static final DeferredBlock<Block> WALLPAPER=BLOCKS.registerBlock("read_wallpaper",Block::new,wood());
     public static final DeferredBlock<Block> CLAPBOARD=BLOCKS.registerBlock("read_clapboard",Block::new,wood());
     public static final DeferredBlock<Block> LINOLEUM=BLOCKS.registerBlock("read_linoleum",Block::new,wood());
+    // 0.4.769 (the owner: "This needs to be turned into an actual rug."): the kitchen's rug, laid in the linoleum (tools/house_read_rug_art.py).
+    public static final DeferredBlock<HouseReadRug> KITCHEN_RUG=BLOCKS.registerBlock("read_kitchen_rug",HouseReadRug::new,wood());
     public static final DeferredBlock<Block> PANELS=BLOCKS.registerBlock("read_panels",Block::new,wood());
     public static final DeferredBlock<Block> TILE=BLOCKS.registerBlock("read_tile",Block::new,wood());
     public static final DeferredBlock<Block> PAVILION=BLOCKS.registerBlock("read_pavilion",Block::new,wood());
@@ -50,6 +52,7 @@ public final class HouseReadRegistry {
         BOATHOUSE_DOOR=BLOCKS.register("read_boathouse_door",()->new DoorBlock(BlockSetType.SPRUCE,wood().noOcclusion()){});
     public static final DeferredBlock<ChainBlock> ROPE=BLOCKS.register("read_rope",()->new ChainBlock(wood().noOcclusion().sound(net.minecraft.world.level.block.SoundType.WOOL)){});
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HouseReadPropBlock>> FITTING_TYPE=CODECS.register("read_fitting",()->HouseReadPropBlock.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HouseReadRug>> RUG_TYPE=CODECS.register("read_kitchen_rug",()->HouseReadRug.CODEC);
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<HouseReadPropBlock.Fitting>> FITTING_ENTITY=BES.register("read_fitting",()->BlockEntityType.Builder.of(HouseReadPropBlock.Fitting::new,FITTING.get()).build(null));
     /** Every garment by its wardrobe id (0.4.169); the first six keep their own fields. */
     public static final java.util.Map<String,DeferredItem<Garment>> GARMENTS=new java.util.LinkedHashMap<>();
@@ -61,7 +64,9 @@ public final class HouseReadRegistry {
     public static java.util.List<DeferredHolder<SoundEvent,SoundEvent>> sounds(){var all=new java.util.ArrayList<>(java.util.List.of(RAIN,RADIATOR,WHISTLE,NEWS,DISHES,ICE,STEP,BELL,HISS,GLUG,TAP,CLOCK,START,SONG));all.addAll(MUSIC);return all;}
     public static final DeferredItem<HouseReadBorrowedItem> PAPER=borrowed("paper"),MAGAZINE=borrowed("magazine"),GLASSES=borrowed("glasses"),PHONE=borrowed("phone"),CONE=borrowed("cone"),
         // 0.4.168: a crayon from the kitchen tin, its colour carried as a dye.
-        CRAYON=borrowed("crayon");
+        CRAYON=borrowed("crayon"),
+        // 0.4.769: the porch dog's ball, picked up off the grass and thrown for it (HouseReadPorch).
+        BALL=borrowed("ball");
     public static final java.util.List<DeferredItem<Item>> ROUTINES=java.util.stream.IntStream.range(0,16).mapToObj(i->ITEMS.registerSimpleItem("read_routine_"+i,new Item.Properties().stacksTo(1))).toList();
     public static final DeferredItem<Item> BOTTLE=ITEMS.registerSimpleItem("read_bottle",new Item.Properties().stacksTo(1));
     private static DeferredItem<HouseReadBorrowedItem> borrowed(String id){return ITEMS.register("read_"+id,()->new HouseReadBorrowedItem(new Item.Properties().stacksTo(1),id));}

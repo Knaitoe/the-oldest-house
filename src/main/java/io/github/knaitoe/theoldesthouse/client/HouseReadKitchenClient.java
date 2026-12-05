@@ -5,17 +5,26 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 /**
  * The kitchen table on the client (0.4.168): the crayons in the tin, in this reader's own order and without the one they are
@@ -120,6 +129,21 @@ public final class HouseReadKitchenClient {
     }
     private static final float PX0=2.5f/16,PX1=11.5f/16,PY0=3f/16,PY1=12f/16;
     /**
+     * 0.4.769 (the owner: "Try to copy the user's actual picture onto the held item?"): the picture in the reader's hand, drawn from
+     * the drawing the stack carries ({@link HouseReadKitchen#drawing(ItemStack)}) by the same code as the sheet and the fridge door:
+     * a sheet of drawing paper as big as the old picture, its pencil lines and crayon over its face, a little larger than on the
+     * fridge. Only the picture's own model (custom model data 2) is drawn here; every other crayon and the pencil keep theirs. A
+     * picture that carries no drawing is drawn as it always was, from its flat picture.
+     */
+    static final ModelResourceLocation PICTURE_FLAT=ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"item/read_picture_flat"));
+    static void picture(ItemStack stack,PoseStack pose,MultiBufferSource out,int light,int overlay){
+        var drawing=HouseReadKitchen.drawing(stack);var mc=Minecraft.getInstance();
+        if(drawing==null){var flat=mc.getModelManager().getModel(PICTURE_FLAT);for(var model:flat.getRenderPasses(stack,true))for(var type:model.getRenderTypes(stack,true))mc.getItemRenderer().renderModelLists(model,stack,light,overlay,pose,ItemRenderer.getFoilBufferDirect(out,type,true,stack.hasFoil()));return;}
+        box(pose,out.getBuffer(RenderType.entityCutoutNoCull(SHEET)),2f/16,1f/16,7.75f/16,14f/16,15f/16,8.25f/16,0xffffff,light);
+        pose.pushPose();float scale=11f/9f;pose.translate(.5f,.5f,(8.25f-15f)/16);pose.scale(scale,scale,1);pose.translate(-(PX0+PX1)/2,-(PY0+PY1)/2,0);
+        colours(drawing,pose,out,light,true);pose.popPose();
+    }
+    /**
      * 0.4.691 (A Place for You): the reader's picture copied into a frame on the landing wall, the same size and wood as the older
      * photographs beside it. The same page and colours as on the fridge, set back against the wall behind the block, centred in the
      * block and a little larger, in a dark frame hung from a nail; taken down, the nail alone.
@@ -178,6 +202,20 @@ public final class HouseReadKitchenClient {
         /** The crayon in the hand takes its colour from its dye; the paper wrapper keeps its own. */
         @SubscribeEvent public static void colours(RegisterColorHandlersEvent.Item e){
             e.register((stack,tint)->{var dye=stack.get(DataComponents.DYED_COLOR);return tint==0&&dye!=null?0xff000000|dye.rgb():-1;},HouseReadRegistry.CRAYON.get());
+        }
+        /** 0.4.769: the picture's flat look, for a picture that carries no drawing. */
+        @SubscribeEvent public static void models(ModelEvent.RegisterAdditional e){e.register(PICTURE_FLAT);}
+        /** 0.4.769: the picture's model is built in (builtin/entity), so the game asks this for it; no other crayon's model is. */
+        @SubscribeEvent public static void extensions(RegisterClientExtensionsEvent e){
+            e.registerItem(new IClientItemExtensions(){
+                private BlockEntityWithoutLevelRenderer renderer;
+                @Override public BlockEntityWithoutLevelRenderer getCustomRenderer(){
+                    if(renderer==null){var mc=Minecraft.getInstance();renderer=new BlockEntityWithoutLevelRenderer(mc.getBlockEntityRenderDispatcher(),mc.getEntityModels()){
+                        @Override public void renderByItem(ItemStack stack,ItemDisplayContext context,PoseStack pose,MultiBufferSource buffers,int light,int overlay){picture(stack,pose,buffers,light,overlay);}
+                    };}
+                    return renderer;
+                }
+            },HouseReadRegistry.CRAYON.get());
         }
     }
 }

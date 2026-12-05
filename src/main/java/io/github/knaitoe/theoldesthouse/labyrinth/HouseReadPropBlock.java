@@ -30,7 +30,9 @@ public final class HouseReadPropBlock extends BaseEntityBlock {
         // 0.4.172: three everyday outfits on the rail on the coatroom's back wall.
         TEE_JEANS,CROP_SHORTS,TANK_SHORTS,
         // 0.4.766: the porch's strap by the door, the small shoes on the top step and the glass of milk (HouseReadPorch).
-        STRAP,SHOES,MILK;
+        STRAP,SHOES,MILK,
+        // 0.4.769: the dog's den and bowl under the porch, the supper on the porch table (half eaten as writing, eaten as turned), the ball.
+        DEN,BOWL,SUPPER,BALL;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final MapCodec<HouseReadPropBlock> CODEC=simpleCodec(HouseReadPropBlock::new);
@@ -51,7 +53,7 @@ public final class HouseReadPropBlock extends BaseEntityBlock {
         case CURTAIN->s.getValue(TURNED)?Shapes.empty():Shapes.block();
         case TIN_LEFT,TIN_RIGHT,SHEET,RADIO,PLATE,TOWEL,PAPER,MAGAZINES,GLASSES,PHONE,ROUTINE_A,ROUTINE_B,ROUTINE_C,ROUTINE_D,ROUTINE_E,ROUTINE_F,ROUTINE_G,ROUTINE_H,LIGHT_SWITCH,POSTCARD,TAP,BELL,CALENDAR,STRING_LIGHT,BOTTLE,SIGN,WALL_CLOCK,OUTLET,BATH_MAT,RUNNER,VANITY_LIGHT,TOWEL_BAR,EMPTY_HANGER,SCARF_HOOK,PENDANT,PORCH_LIGHT,DECK_LANTERN,LAMP,
         // 0.4.766: the porch's small things stop nobody; the shoes stand on the top step, in the way up.
-        STRAP,SHOES,MILK->Shapes.empty();default->getShape(s,l,p,c);};}
+        STRAP,SHOES,MILK,BOWL,SUPPER,BALL->Shapes.empty();default->getShape(s,l,p,c);};}
     @Override protected VoxelShape getOcclusionShape(BlockState s,BlockGetter l,BlockPos p){return Shapes.empty();}
     @Override protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos at,Player player,BlockHitResult hit){
         if(player.isSpectator()||!player.isAlive()||player.distanceToSqr(at.getCenter())>36)return InteractionResult.PASS;
