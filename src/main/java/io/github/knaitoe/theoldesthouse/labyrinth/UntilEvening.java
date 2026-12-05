@@ -39,8 +39,12 @@ public final class UntilEvening {
     public static final LabyrinthPlace PLACE=LabyrinthPlace.UNTIL_EVENING;
     /** The proposal's party: one reader can do all of it; six fit the coach and the camps. */
     public static final int MIN_PARTY=1,MAX_PARTY=6;
-    /** How long a copy with nobody in it is kept before it is let go. */
+    /** How long a copy with nobody in it is kept before it is let go: reset for the next party during the ride; once its bay doors are
+     * down, only let go from memory, its stay saved for its party. */
     static final int EMPTY_RESET=200;
+    /** How long the bay doors wait for a busmate still aboard B to go in unseen before they come down anyway (half a minute's patience is
+     * too long to stand facing the chairs); whoever is left goes in behind them, unseen. */
+    static final int BUSMATE_WAIT=200;
     /** Where the copies' rides are saved, by base. */
     static final String STATE="until_evening_ride";
     /** Where a reader who has not yet been aboard stands, from the coach's origin: the House's door's first step in. */
@@ -57,8 +61,10 @@ public final class UntilEvening {
         boolean kioskOpen,bayOpen;
         /** The readers who have stepped down onto the bay, and whether the bay doors have rolled down behind them. */
         final Set<UUID> committed=new LinkedHashSet<>();boolean bayDown;
-        /** The stay's day, as an index into {@link #BOARD}, and whether the man who walks out on day 2 has gone. */
-        int day;boolean walked;
+        /** The stay's day, as an index into {@link #BOARD}, when it began, and whether the man who walks out on day 2 has gone. */
+        int day;long dayStart;boolean walked;
+        /** When the bay doors were last ready to come down but for a busmate still aboard; -1 when they were not. */
+        long readyAt=-1;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         int sinceShut(long now){return doorShutAt<0?-1:(int)Math.min(Integer.MAX_VALUE,now-doorShutAt);}
@@ -85,8 +91,38 @@ public final class UntilEvening {
         var b=LiteraryVignettes.base(p,PLACE);var r=b==null?null:run(b);
         return own.getLong("Committed")==(r!=null?r.id:own.getLong("LowryRun"));
     }
-    /** The readers the copy keeps a place for (SceneInstances.held). */
+    /** The readers the copy keeps a place for, as far as it is in memory. */
     public static Set<UUID> places(BlockPos b){var r=run(b);return r==null?Set.of():Set.copyOf(r.roll);}
+    /** The readers the copy keeps a place for (SceneInstances.held): its roll in memory, or, for a stay let go from memory with nobody in
+     * it, the roll it was saved with. */
+    public static Set<UUID> places(net.minecraft.server.MinecraftServer s,BlockPos b){
+        var r=run(b);if(r!=null)return Set.copyOf(r.roll);
+        var saved=saved(s,b);if(!saved.getBoolean("BayDown"))return Set.of();
+        var out=new LinkedHashSet<UUID>();var readers=saved.getList("Readers",Tag.TAG_STRING);
+        for(int i=0;i<readers.size();i++)try{out.add(UUID.fromString(readers.getString(i)));}catch(IllegalArgumentException ignored){}
+        return out;
+    }
+    /** Review Focus 4: a copy whose stay has begun (its bay doors down) is its party's until the story ends; to anyone else it is full. */
+    public static boolean closed(net.minecraft.server.MinecraftServer s,BlockPos b,UUID reader){
+        var r=run(b);boolean begun=r!=null?r.bayDown:saved(s,b).getBoolean("BayDown");
+        return begun&&!places(s,b).contains(reader);
+    }
+    private static CompoundTag saved(net.minecraft.server.MinecraftServer s,BlockPos b){return LabyrinthData.get(s).state(STATE).getCompound(Long.toString(b.asLong()));}
+    /** The stay's day, as an index into {@link #BOARD}; 0 when the copy is not running. */
+    public static int day(BlockPos b){var r=run(b);return r==null?0:r.day;}
+    /** For tests and the days to come: the stay moves on to day index {@code day}. The board shows it, and the people go where it puts
+     * them as far as nobody sees them go. */
+    public static void toDay(ServerLevel l,BlockPos b,int day){
+        var r=run(b);if(r==null)return;
+        r.day=Math.max(0,Math.min(BOARD.length-1,day));r.dayStart=r.now;board(l,r.base,r.day);save(l,r);
+        LowryPeople.ensure(l,r.base,state(r),w->false);
+    }
+    /** The board's day cell shows the stay's day: four days to a cell's face, two faces. */
+    static void board(ServerLevel l,BlockPos base,int day){
+        var at=base.offset(LowrySite.BOARD_DAY);if(!l.isLoaded(at))return;
+        var want=LowryBlock.of(day<4?LowryBlock.Kind.BOARD_DAY_A:LowryBlock.Kind.BOARD_DAY_B,net.minecraft.core.Direction.SOUTH,day%4);
+        if(!l.getBlockState(at).equals(want))l.setBlock(at,want,net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+    }
     /** The coach a leg is ridden in, by its letter, as LowrySite places it. */
     public static BlockPos origin(char coach){return switch(coach){case 'K'->LowrySite.K;case 'B'->LowrySite.B;default->LowrySite.R;};}
     /** The leg a copy's ride is on, and how far into it as of its last tick; null and 0 when the copy is not running. */
@@ -145,6 +181,7 @@ public final class UntilEvening {
         }
         r.roll.add(p.getUUID());
         if(r.committed.contains(p.getUUID()))placeCommitted(l,r,p);else board(l,r,p);
+        board(l,r.base,r.day);
         LowryPeople.ride(l,r.base,state(r));
         send(p,r);save(l,r);
         if(!LowryThings.has(p,LowryRegistry.TICKET.get(),r.id,own))LowryThings.lend(p,LowryThings.ticket(p),r.id,own);
@@ -180,7 +217,7 @@ public final class UntilEvening {
         for(var r:List.copyOf(RUNS.values())){
             r.tick++;r.now=now;
             var in=readers(l,r.base);
-            if(in.isEmpty()){if(++r.empty>=EMPTY_RESET){reset(l,r);RUNS.remove(r.base.asLong());continue;}}else r.empty=0;
+            if(in.isEmpty()){if(++r.empty>=EMPTY_RESET){if(!r.bayDown)reset(l,r);RUNS.remove(r.base.asLong());continue;}}else r.empty=0;
             ride(l,r,in,now);
             if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->false);
         }
@@ -213,11 +250,13 @@ public final class UntilEvening {
         for(var p:in)if(!r.committed.contains(p.getUUID())&&bay.contains(p.position())&&LowryCoach.clear(coach,p.getBoundingBox()))commit(l,r,p);
         boolean open=t>=LowryRide.DOOR_OPENS_AT&&!r.bayDown&&in.stream().anyMatch(p->!r.committed.contains(p.getUUID())||!LowryCoach.clear(coach,p.getBoundingBox()));
         if(open!=r.bayOpen){r.bayOpen=open;LowryCoach.setFrontDoor(l,coach,open);}
-        if(r.bayDown||open||in.stream().noneMatch(p->r.committed.contains(p.getUUID())))return;
+        if(r.bayDown||open||in.stream().noneMatch(p->r.committed.contains(p.getUUID()))){r.readyAt=-1;return;}
         var room=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(r.base));
-        for(var p:in)if(!(r.committed.contains(p.getUUID())&&room.contains(p.position())))return;
-        // The busmates go in ahead of the reader (LowryPeople); the doors never roll down on one still aboard.
-        if(LowryPeople.aboard(l,r.base,LowrySite.B))return;
+        for(var p:in)if(!(r.committed.contains(p.getUUID())&&room.contains(p.position()))){r.readyAt=-1;return;}
+        // The busmates go in ahead of the reader (LowryPeople), unseen; the doors wait a while for one still aboard, then come down, and
+        // whoever is left goes in behind them once nobody watches their seat.
+        if(r.readyAt<0)r.readyAt=r.now;
+        if(LowryPeople.aboard(l,r.base,LowrySite.B)&&r.now-r.readyAt<BUSMATE_WAIT)return;
         r.bayDown=true;LowrySite.bayDoors(l,r.base,true,true);save(l,r);
     }
     private static void commit(ServerLevel l,Run r,ServerPlayer p){
@@ -250,7 +289,7 @@ public final class UntilEvening {
         for(int i=0;i<readers.size();i++)try{r.roll.add(UUID.fromString(readers.getString(i)));}catch(IllegalArgumentException ignored){}
         var down=saved.getList("Committed",Tag.TAG_STRING);
         for(int i=0;i<down.size();i++)try{r.committed.add(UUID.fromString(down.getString(i)));}catch(IllegalArgumentException ignored){}
-        r.bayDown=saved.getBoolean("BayDown");
+        r.bayDown=saved.getBoolean("BayDown");r.day=Math.max(0,Math.min(BOARD.length-1,saved.getInt("Day")));r.dayStart=saved.getLong("DayStart");
         return r;
     }
     private static void save(ServerLevel l,Run r){
@@ -258,6 +297,7 @@ public final class UntilEvening {
         t.putLong("Run",r.id);t.putString("Leg",r.leg.name());t.putLong("LegStart",r.legStart);t.putLong("DoorShutAt",r.doorShutAt);
         var readers=new ListTag();for(var id:r.roll)readers.add(StringTag.valueOf(id.toString()));t.put("Readers",readers);
         var down=new ListTag();for(var id:r.committed)down.add(StringTag.valueOf(id.toString()));t.put("Committed",down);t.putBoolean("BayDown",r.bayDown);
+        t.putInt("Day",r.day);t.putLong("DayStart",r.dayStart);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);
     }
     /** A copy let go: its coaches' doors shut, its bay doors up as built, and its saved ride forgotten. */
@@ -265,10 +305,11 @@ public final class UntilEvening {
         tidy(l,r.base,r.bayDown);
         var d=LabyrinthData.get(l.getServer());var all=d.state(STATE);all.remove(Long.toString(r.base.asLong()));d.setState(STATE,all);
     }
-    /** The coaches' doors shut, the bay doors put back up, quietly, and the people gone, for the next party. */
+    /** The coaches' doors shut, the bay doors put back up, quietly, the board back to the first day, and the people gone, for the next
+     * party. */
     private static void tidy(ServerLevel l,BlockPos b,boolean bayDown){
         LowryCoach.setFrontDoor(l,b.offset(LowrySite.K),false,false);LowryCoach.setFrontDoor(l,b.offset(LowrySite.B),false,false);
-        LowryPeople.clear(l,b);
+        LowryPeople.clear(l,b);board(l,b,0);
         if(bayDown)LowrySite.bayDoors(l,b,false,false);
     }
 }

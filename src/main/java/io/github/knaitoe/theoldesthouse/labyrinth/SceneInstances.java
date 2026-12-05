@@ -86,7 +86,7 @@ public final class SceneInstances {
         return switch(place){
             case LAST_CROSSING->LastCrossing.places(b);
             case PINEHOOK->Pinehook.places(b);
-            case UNTIL_EVENING->UntilEvening.places(b);
+            case UNTIL_EVENING->UntilEvening.places(s,b);
             case GOATMAN->GoatmanVignette.places(s,k);
             default->Set.of();
         };
@@ -96,6 +96,8 @@ public final class SceneInstances {
      * place for though they have stepped out to the House. One of the crew who goes out and comes back finds their place still theirs.
      */
     public static int held(MinecraftServer s,LabyrinthPlace place,int k,UUID reader){
+        // 0.4.771: a Lowry Transfer whose stay has begun is its party's alone; to anyone else every place in it is held.
+        if(place==LabyrinthPlace.UNTIL_EVENING){var b=base(s,place,k);if(b!=null&&UntilEvening.closed(s,b,reader))return UntilEvening.MAX_PARTY;}
         var ids=new HashSet<UUID>(roll(s,place,k));
         for(var q:s.getPlayerList().getPlayers())if(q.isAlive()&&!q.isSpectator()&&at(s,place,q.level().dimension(),q.position())==k)ids.add(q.getUUID());
         ids.remove(reader);

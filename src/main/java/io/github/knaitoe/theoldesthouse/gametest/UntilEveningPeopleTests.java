@@ -26,6 +26,10 @@ public final class UntilEveningPeopleTests {
     @AfterBatch(batch="until_evening_people_watched") public static void watched(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_go_in") public static void goIn(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_doors_wait") public static void doorsWait(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_left_aboard") public static void leftAboard(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_day_two") public static void dayTwo(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_kept") public static void kept(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_not_theirs") public static void notTheirs(ServerLevel l){SceneInstances.fixtureCap(null);SceneInstances.clear();UntilEveningTests.close();}
 
     static LowryPeople.State state(LiteraryTests.Fixture f){return UntilEvening.people(f.base(P));}
     /** Whether {@code who} is at their spot in the copy's present state, seated where it is a seat. */
@@ -172,6 +176,88 @@ public final class UntilEveningPeopleTests {
                 var in=LowrySite.INSIDE_BAY_DOOR;c[0].teleportTo(l,b.getX()+in.getX()+.5,b.getY()+in.getY(),b.getZ()+in.getZ()+.5,java.util.Set.of(),0,0);})
             .thenWaitUntil(()->{var b=f.base(P);for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d)))==1,"bay door down: "+d);})
             .thenExecute(()->h.assertTrue(!in(f,LowryPeople.WALT,LowrySite.B),"Walt went in before the doors came down"))
+            .thenSucceed();
+    }
+
+    /** Review Focus 3: the bay doors do not wait for ever on a busmate a reader keeps watching. After a while they come down with Walt still
+     * aboard; once nobody watches his seat he is in it, and B is empty. */
+    @GameTest(template="empty",batch="until_evening_people_left_aboard",timeoutTicks=4000)
+    public static void aBusmateLeftAboardGoesInBehindTheDoors(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningTests.atBay(h,f,c,"left")
+            .thenExecute(()->UntilEveningTests.stepDown(f,c[0]))
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.locked(c[0]),"stepped down"))
+            .thenExecute(()->{var b=f.base(P);var a=LowryPeople.find(l,b,LowryPeople.WALT);var o=b.offset(LowrySite.B);
+                a.moveTo(o.getX()-1.5,o.getY(),o.getZ()-4.5,180,0);
+                var in=LowrySite.INSIDE_BAY_DOOR;c[0].teleportTo(l,b.getX()+in.getX()+.5,b.getY()+in.getY(),b.getZ()+in.getZ()+.5,java.util.Set.of(),180,0);})
+            .thenWaitUntil(()->{var b=f.base(P);for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d)))==1,"the bay doors come down after a while: "+d);})
+            .thenExecute(()->{h.assertTrue(in(f,LowryPeople.WALT,LowrySite.B),"with Walt still aboard, watched");
+                var b=f.base(P);var in=LowrySite.INSIDE_BAY_DOOR;c[0].teleportTo(l,b.getX()+in.getX()+.5,b.getY()+in.getY(),b.getZ()+in.getZ()+.5,java.util.Set.of(),0,0);})
+            .thenWaitUntil(()->h.assertTrue(placed(f,LowryPeople.WALT)&&!in(f,LowryPeople.WALT,LowrySite.B),"Walt goes in once nobody watches"))
+            .thenExecute(()->h.assertFalse(LowryPeople.aboard(l,f.base(P),LowrySite.B),"nobody is left in B"))
+            .thenSucceed();
+    }
+
+    /** Day 2 with nobody looking: everyone sits by their own bus's wall, the driver has gone, and the board shows the second day. */
+    @GameTest(template="empty",batch="until_evening_people_day_two",timeoutTicks=4000)
+    public static void dayTwoTheCampsForm(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        inside(h,f,c,"camps")
+            .thenExecute(()->{UntilEvening.toDay(l,f.base(P),1);h.assertTrue(UntilEvening.day(f.base(P))==1&&state(f).day()==1,"day 2");})
+            .thenWaitUntil(()->{for(int who=0;who<LowryPeople.CAST;who++){
+                    if(who==LowryPeople.DRIVER){h.assertTrue(count(f,who)==0,"the driver is gone");continue;}
+                    h.assertTrue(placed(f,who),"at their day-2 seat: "+who);}})
+            .thenExecute(()->{var s=l.getBlockState(f.base(P).offset(LowrySite.BOARD_DAY));
+                h.assertTrue(LowryBlock.is(s,LowryBlock.Kind.BOARD_DAY_A)&&LowryBlock.stage(s)==1,"the board shows the second day: "+s);
+                for(int who=LowryPeople.WALT;who<=LowryPeople.DANIEL;who++)h.assertTrue(LowryPeople.spot(state(f),who).at().x<-11,"the Ashby people by the west wall: "+who);})
+            .thenSucceed();
+    }
+
+    /** Review Focus 4: a stay whose bay doors are down is kept for its party. With its only reader gone a while, the copy is let go from
+     * memory but not reset: the saved stay keeps its day and its doors, and the reader who comes back is put in the waiting room on the
+     * same day with the same people where that day has them. */
+    @GameTest(template="empty",batch="until_evening_people_kept",timeoutTicks=4000)
+    public static void aStayIsKeptWhenEveryoneLeaves(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);var name=new String[1];var id=new java.util.UUID[1];var out=new long[1];
+        inside(h,f,c,"kept")
+            .thenExecute(()->UntilEvening.toDay(l,f.base(P),1))
+            .thenWaitUntil(()->h.assertTrue(placed(f,LowryPeople.RUDD)&&placed(f,LowryPeople.ADA),"day 2 has its people"))
+            .thenExecute(()->{name[0]=c[0].getGameProfile().getName();id[0]=c[0].getUUID();f.players.remove(c[0]);NativeTestPlayers.remove(c[0]);out[0]=h.getTick();})
+            .thenWaitUntil(()->h.assertFalse(UntilEvening.running(f.base(P)),"let go from memory, nobody in it"))
+            .thenExecute(()->{
+                h.assertTrue(h.getTick()-out[0]>=150,"not at once");
+                var saved=f.data().state("until_evening_ride").getCompound(Long.toString(f.base(P).asLong()));
+                h.assertTrue(saved.getInt("Day")==1&&saved.getBoolean("BayDown"),"the saved stay keeps its day and its doors: "+saved);
+                h.assertTrue(UntilEvening.places(l.getServer(),f.base(P)).contains(id[0])&&!UntilEvening.places(f.base(P)).contains(id[0]),"and the copy keeps the reader's place");
+                var b=f.base(P);for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d)))==1,"the bay doors are still down: "+d);
+                var again=NativeTestPlayers.survival(h,name[0],id[0]);f.players.add(again);f.arrive(again,P);c[0]=again;})
+            .thenIdle(3)
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(UntilEvening.running(b)&&UntilEvening.day(b)==1,"the same stay, on day 2: "+UntilEvening.day(b));
+                h.assertTrue(LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(b)).contains(c[0].position()),"back in the waiting room: "+c[0].position().subtract(Vec3.atLowerCornerOf(b)));
+                h.assertTrue(UntilEvening.locked(c[0]),"still held");
+                for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d)))==1,"the bay doors are still down: "+d);
+                for(int who=0;who<LowryPeople.CAST;who++)if(who!=LowryPeople.DRIVER)h.assertTrue(placed(f,who),"where day 2 has them: "+who);
+                h.assertTrue(count(f,-1)==LowryPeople.CAST-1,"and nobody more: "+count(f,-1));})
+            .thenSucceed();
+    }
+
+    /** Review Focus 4: a copy whose stay has begun is never handed to another party, even with all of its own party away: to anyone else
+     * it is full, and a reader from outside is given another copy (here, with no more to be had, none). */
+    @GameTest(template="empty",batch="until_evening_people_not_theirs",timeoutTicks=4000)
+    public static void aKeptStayIsNotAnotherPartys(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);var server=l.getServer();var other=new ServerPlayer[1];
+        inside(h,f,c,"theirs")
+            .thenExecute(()->{
+                h.assertTrue(f.base(P).equals(SceneInstances.base(server,P,0)),"the fixture's copy is the first");
+                SceneInstances.fixtureCap(0);
+                other[0]=NativeTestPlayers.survival(h,"until_evening_outsider");f.players.add(other[0]);
+                other[0].teleportTo(f.in,f.origin.getX()+.5,f.origin.getY()+2,f.origin.getZ()+.5,0,0);other[0].setNoGravity(true);
+                f.players.remove(c[0]);NativeTestPlayers.remove(c[0]);})
+            .thenIdle(5)
+            .thenExecute(()->{
+                h.assertTrue(SceneInstances.held(server,P,0,other[0].getUUID())>=UntilEvening.MAX_PARTY,"full to anyone outside the party: "+SceneInstances.held(server,P,0,other[0].getUUID()));
+                var e=SceneInstances.enter(other[0],P);h.assertTrue(e.copy()!=0,"the outsider is not sent into it: "+e);})
             .thenSucceed();
     }
 }
