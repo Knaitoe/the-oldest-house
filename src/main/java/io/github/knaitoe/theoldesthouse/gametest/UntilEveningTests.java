@@ -43,6 +43,11 @@ public final class UntilEveningTests {
     @AfterBatch(batch="until_evening_the_last_stop") public static void lent1(ServerLevel l){close();}
     @AfterBatch(batch="until_evening_owed_not_dropped") public static void lent2(ServerLevel l){close();}
     @AfterBatch(batch="until_evening_lent_things_come_back") public static void lent3(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_stepping_down") public static void bay0(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_one_down_one_aboard") public static void bay1(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_leaving_before_the_bay") public static void bay2(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_the_bay_doors_come_down") public static void bay3(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_committed_come_back") public static void bay4(ServerLevel l){close();}
 
     /** The place is in the House's lists: its id and slot, outside, a story place, kept by copy for one to six, at midnight, and not dealt. */
     @GameTest(template="empty",batch="until_evening",timeoutTicks=8000)
@@ -515,6 +520,135 @@ public final class UntilEveningTests {
                 f.leave(c[0]);})
             .thenIdle(25)
             .thenExecute(()->h.assertTrue(lentCarried(c[0])==0,"out in the House, they carry none of it"))
+            .thenSucceed();
+    }
+
+    /** The readers ridden through the kiosk stop and on to the bay, where B's door has opened. */
+    private static GameTestSequence atBay(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
+        var l=f.level(P);
+        return riding(h,f,c,prefix)
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryRide.TO_KIOSK_TICKS))
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.AT_KIOSK,"at the kiosk"))
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryRide.KIOSK_MIN_TICKS))
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.TO_LOWRY,"on to Lowry"))
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryRide.TO_LOWRY_TICKS))
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.AT_BAY&&frontOpen(l,f.base(P).offset(LowrySite.B)),"in the bay with B's door open"));
+    }
+    private static void stepDown(LiteraryTests.Fixture f,ServerPlayer p){var out=LowrySite.B.offset(LowryCoach.STEP_OUT);f.at(p,P,out.getX()+.5,out.getY(),out.getZ()+.5);}
+    /** Where the House takes a reader back to: the fixture's corner, as a plain spot on their return stack. */
+    private static Vec3 sendable(LiteraryTests.Fixture f,ServerPlayer p){
+        var home=new Vec3(f.origin.getX()+.5,f.origin.getY(),f.origin.getZ()-3);
+        f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(f.in.dimension(),home,180F));
+        return home;
+    }
+    private static boolean home(ServerPlayer p,Vec3 home){return !LabyrinthDoors.isBusy(p)&&p.level()==home(p)&&p.position().distanceTo(home)<1.5;}
+    private static net.minecraft.world.level.Level home(ServerPlayer p){return p.server.getLevel(io.github.knaitoe.theoldesthouse.house.HouseDimensions.INTERIOR);}
+
+    /** Stepped down onto the bay, a reader is held: R's door does not let them go, B's rear door only rattles, and B's door shuts. */
+    @GameTest(template="empty",batch="until_evening_stepping_down",timeoutTicks=3000)
+    public static void steppingDownIsForGood(GameTestHelper h){
+        var f=fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        atBay(h,f,c,"down")
+            .thenExecute(()->{h.assertFalse(UntilEvening.locked(c[0]),"aboard, nothing holds them");stepDown(f,c[0]);})
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.locked(c[0]),"stepped down onto the bay, the reader is held"))
+            .thenExecute(()->{
+                h.assertTrue(LiteraryVignettes.retreatLocked(c[0]),"R's door is held shut for them");
+                h.assertTrue(f.own(c[0],P).getLong("Committed")==f.own(c[0],P).getLong("LowryRun"),"committed to this run");
+                var at=c[0].position();NativeTestPlayers.flush(c[0]);NativeTestPlayers.packets(c[0]);
+                h.assertTrue(use(f,c[0],LowrySite.B.offset(LowryCoach.REAR)),"B's rear door answers");
+                h.assertFalse(LabyrinthDoors.isBusy(c[0]),"and takes them nowhere");
+                h.assertTrue(c[0].position().distanceTo(at)<0.01,"they stay where they are");
+                NativeTestPlayers.flush(c[0]);var heard=NativeTestPlayers.packets(c[0]);
+                h.assertTrue(heard.stream().anyMatch(k->k instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket m&&m.overlay()&&m.content().getString().equals("It does not open from this side.")),"\"It does not open from this side.\"");
+                h.assertTrue(heard.stream().anyMatch(k->k instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket s&&s.getSound().value()==net.minecraft.sounds.SoundEvents.CHEST_LOCKED),"the door rattles");})
+            .thenWaitUntil(()->h.assertFalse(frontOpen(l,f.base(P).offset(LowrySite.B)),"B's door shuts behind them"))
+            .thenSucceed();
+    }
+
+    /** Review Focus 4: one stepped down, one still aboard. The one down is held; the one aboard is not, keeps B's door open, and can go
+     * back the way they came; once they have, the door shuts. */
+    @GameTest(template="empty",batch="until_evening_one_down_one_aboard",timeoutTicks=3000)
+    public static void oneDownOneAboard(GameTestHelper h){
+        var f=fixture(h);var c=new ServerPlayer[2];var l=f.level(P);var back=new Vec3[1];
+        atBay(h,f,c,"pair")
+            .thenExecute(()->stepDown(f,c[0]))
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.locked(c[0]),"the one down is held"))
+            .thenIdle(5)
+            .thenExecute(()->{
+                h.assertFalse(UntilEvening.locked(c[1]),"the one aboard is not");
+                h.assertTrue(frontOpen(l,f.base(P).offset(LowrySite.B)),"B's door stays open for the one aboard");
+                back[0]=sendable(f,c[1]);
+                h.assertTrue(use(f,c[1],LowrySite.B.offset(LowryCoach.REAR)),"B's rear door answers");})
+            .thenWaitUntil(()->h.assertTrue(home(c[1],back[0]),"the one aboard is back in the House: "+c[1].position()))
+            .thenIdle(12)
+            .thenExecute(()->{
+                h.assertTrue(lentCarried(c[1])==0,"with none of the lent things");
+                h.assertTrue(UntilEvening.places(f.base(P)).equals(Set.of(c[0].getUUID())),"the copy keeps a place only for the one in the bay");})
+            .thenWaitUntil(()->h.assertFalse(frontOpen(l,f.base(P).offset(LowrySite.B)),"then B's door shuts"))
+            .thenSucceed();
+    }
+
+    /** Before the bay the way back is open: K's rear door takes the reader home, the empty copy is let go, and coming in again starts a
+     * new ride. */
+    @GameTest(template="empty",batch="until_evening_leaving_before_the_bay",timeoutTicks=3000)
+    public static void leavingBeforeTheBayIsAllowed(GameTestHelper h){
+        var f=fixture(h);var c=new ServerPlayer[1];var l=f.level(P);var back=new Vec3[1];var first=new long[1];var out=new long[1];
+        riding(h,f,c,"early")
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryRide.TO_KIOSK_TICKS))
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.AT_KIOSK,"at the kiosk"))
+            .thenExecute(()->{
+                h.assertFalse(UntilEvening.locked(c[0]),"nothing holds them yet");
+                first[0]=f.own(c[0],P).getLong("LowryRun");back[0]=sendable(f,c[0]);
+                h.assertTrue(use(f,c[0],LowrySite.K.offset(LowryCoach.REAR).above()),"K's rear door answers, either half");})
+            .thenWaitUntil(()->h.assertTrue(home(c[0],back[0]),"back in the House: "+c[0].position()))
+            .thenExecute(()->{out[0]=h.getTick();h.assertTrue(UntilEvening.running(f.base(P)),"the copy is kept a while");})
+            .thenWaitUntil(()->h.assertFalse(UntilEvening.running(f.base(P)),"then let go, nobody in it"))
+            .thenExecute(()->{
+                h.assertTrue(h.getTick()-out[0]>=150,"not at once: "+(h.getTick()-out[0]));
+                f.arrive(c[0],P);
+                h.assertTrue(leg(f)==LowryRide.Leg.TO_KIOSK&&UntilEvening.legTime(f.base(P))<5,"coming in again starts a new ride: "+leg(f)+" "+UntilEvening.legTime(f.base(P)));
+                h.assertTrue(f.own(c[0],P).getLong("LowryRun")!=first[0],"a new run");
+                h.assertTrue(aboard(f,c[0],LowrySite.R),"aboard R");})
+            .thenSucceed();
+    }
+
+    /** The bay doors stay up while a reader is out in the bay, and roll down once every reader stepped down is in the waiting room. */
+    @GameTest(template="empty",batch="until_evening_the_bay_doors_come_down",timeoutTicks=3000)
+    public static void theBayDoorsComeDownBehindThem(GameTestHelper h){
+        var f=fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        atBay(h,f,c,"inside")
+            .thenExecute(()->stepDown(f,c[0]))
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.locked(c[0]),"stepped down"))
+            .thenIdle(20)
+            .thenExecute(()->{var b=f.base(P);
+                for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d).above()))==0&&clear(l,b.offset(d)),"bay door "+d+" stays up while the reader is out in the bay");
+                var in=LowrySite.INSIDE_BAY_DOOR;h.assertTrue(stand(l,b.offset(in))&&LowrySite.WAITING_ROOM.contains(Vec3.atBottomCenterOf(in)),"a body can stand just inside the readers' bay door");
+                f.at(c[0],P,in.getX()+.5,in.getY(),in.getZ()+.5);})
+            .thenWaitUntil(()->{var b=f.base(P);
+                for(var d:LowrySite.BAY_DOORS)for(int x=0;x<3;x++)for(int y=0;y<2;y++){var at=b.offset(d).offset(x,y,0);var s=l.getBlockState(at);
+                    h.assertTrue(LowryBlock.is(s,LowryBlock.Kind.BAY_DOOR)&&LowryBlock.stage(s)==1,"bay door down at "+d.offset(x,y,0));
+                    h.assertTrue(solid(l,at),"and solid at "+d.offset(x,y,0));}})
+            .thenIdle(40)
+            .thenExecute(()->{var b=f.base(P);for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d)))==1,"and stays down: "+d);})
+            .thenSucceed();
+    }
+
+    /** A reader who stepped down and comes back in is never put back aboard: in the bay still, held, and B's door stays shut. */
+    @GameTest(template="empty",batch="until_evening_committed_come_back",timeoutTicks=3000)
+    public static void aCommittedReaderIsNeverPutBackAboard(GameTestHelper h){
+        var f=fixture(h);var c=new ServerPlayer[1];var l=f.level(P);var name=new String[1];var id=new UUID[1];
+        atBay(h,f,c,"back")
+            .thenExecute(()->stepDown(f,c[0]))
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.locked(c[0]),"stepped down"))
+            .thenExecute(()->{name[0]=c[0].getGameProfile().getName();id[0]=c[0].getUUID();f.players.remove(c[0]);NativeTestPlayers.remove(c[0]);})
+            .thenIdle(5)
+            .thenExecute(()->{var again=NativeTestPlayers.survival(h,name[0],id[0]);f.players.add(again);f.arrive(again,P);c[0]=again;})
+            .thenIdle(3)
+            .thenExecute(()->{var b=f.base(P);
+                for(var coach:new BlockPos[]{LowrySite.R,LowrySite.K,LowrySite.B})h.assertFalse(aboard(f,c[0],coach),"not aboard "+coach+": "+rel(c[0],b));
+                h.assertTrue(LowrySite.BAY.move(Vec3.atLowerCornerOf(b)).contains(c[0].position()),"back in the bay: "+rel(c[0],b));
+                h.assertTrue(UntilEvening.locked(c[0]),"still held");
+                h.assertFalse(frontOpen(l,b.offset(LowrySite.B)),"and B's door stays shut");})
             .thenSucceed();
     }
 }

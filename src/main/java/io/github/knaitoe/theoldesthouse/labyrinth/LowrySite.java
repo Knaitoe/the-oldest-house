@@ -36,6 +36,8 @@ public final class LowrySite {
      * the one in front of B. */
     public static final List<BlockPos> BAY_DOORS=List.of(new BlockPos(-15,0,-155),new BlockPos(-6,0,-155),new BlockPos(3,0,-155),new BlockPos(12,0,-155));
     public static final BlockPos READERS_BAY_DOOR=BAY_DOORS.get(2);
+    /** Just inside the readers' bay door, two steps into the waiting room. */
+    public static final BlockPos INSIDE_BAY_DOOR=READERS_BAY_DOOR.offset(1,0,-2);
     /** The front door leaf that opens (its drifted twin is west of it), the cut's end, the staff door into the break room. */
     public static final BlockPos FRONT_LEAF=new BlockPos(0,0,-180),CUT_END=new BlockPos(-24,0,-196),STAFF_DOOR=new BlockPos(-16,0,-167);
     /** The board's day cell, the clock, the ticket window's shutter and its bell. */
@@ -59,6 +61,14 @@ public final class LowrySite {
     private static void fill(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,Block block){NovelRooms.box(l,b,x0,y0,z0,x1,y1,z1,block.defaultBlockState());}
     private static void fill(ServerLevel l,BlockPos b,BoundingBox r,Block block){fill(l,b,r.minX(),r.minY(),r.minZ(),r.maxX(),r.maxY(),r.maxZ(),block);}
     private static BlockState fit(Kind k,Direction d){return LowryBlock.of(k,d,0);}
+
+    /** Rolls the four bay doors down, each doorway shut from the floor up, with a long rattle at each; or up into their housings, as built. */
+    static void bayDoors(ServerLevel l,BlockPos b,boolean down,boolean sound){
+        for(var d:BAY_DOORS){
+            for(int x=0;x<3;x++){set(l,b,d.offset(x,0,0),down?LowryBlock.of(Kind.BAY_DOOR,Direction.NORTH,1):Blocks.AIR.defaultBlockState());set(l,b,d.offset(x,1,0),LowryBlock.of(Kind.BAY_DOOR,Direction.NORTH,down?1:0));}
+            if(sound)l.playSound(null,b.offset(d).offset(1,1,0),LowryRegistry.BAY_DOOR.get(),net.minecraft.sounds.SoundSource.BLOCKS,1.5F,1F);
+        }
+    }
 
     /** A room off the waiting room: its inside cleared, a floor under it and a ceiling over it. */
     private static void room(ServerLevel l,BlockPos b,BoundingBox r,Block floor){

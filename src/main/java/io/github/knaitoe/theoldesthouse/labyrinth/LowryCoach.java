@@ -81,6 +81,8 @@ public final class LowryCoach {
 
     /** Whether a point is inside a coach's interior, the step down to its front door included. */
     public static boolean aboard(BlockPos o,Vec3 pos){return new AABB(o.getX()-2,o.getY()-1,o.getZ()-15,o.getX()+3,o.getY()+3,o.getZ()+1).contains(pos);}
+    /** Whether a body is clear of a coach: of its interior, its step down and its front doorway, so its door can shut without catching it. */
+    public static boolean clear(BlockPos o,AABB body){return !new AABB(o.getX()-2,o.getY()-1,o.getZ()-15,o.getX()+4,o.getY()+3,o.getZ()+1).intersects(body);}
 
     /** Opens or shuts the front door, with its sound. */
     public static void setFrontDoor(ServerLevel l,BlockPos o,boolean open){setFrontDoor(l,o,open,true);}

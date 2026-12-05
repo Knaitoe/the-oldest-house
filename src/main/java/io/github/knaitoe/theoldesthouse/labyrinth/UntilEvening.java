@@ -28,6 +28,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * The ride (LowryRide): the coach stands still three times over (LowrySite R, K and B); the road goes by on each reader's screen, and
  * when the snow is white the readers aboard one are moved into the next, where they stood, facing as they faced. Each copy keeps its leg,
  * when the leg began and when K's door shut, in memory and in the House's saved state, so a ride outlasts a restart.
+ * <p>
+ * The step down: until a reader steps off B onto the bay, the coaches' rear doors and R's real door take them home. Once they have,
+ * they are committed to the run: the rear doors only rattle, B's door shuts when nobody aboard is left to choose, and the bay doors roll
+ * down behind the last of the party to walk into the waiting room.
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
 public final class UntilEvening {
@@ -51,6 +55,8 @@ public final class UntilEvening {
         final Map<UUID,Vec3> at=new HashMap<>();
         /** Whether K's and B's front doors stand open, as this copy last set them. */
         boolean kioskOpen,bayOpen;
+        /** The readers who have stepped down onto the bay, and whether the bay doors have rolled down behind them. */
+        final Set<UUID> committed=new LinkedHashSet<>();boolean bayDown;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         int sinceShut(long now){return doorShutAt<0?-1:(int)Math.min(Integer.MAX_VALUE,now-doorShutAt);}
@@ -64,8 +70,13 @@ public final class UntilEvening {
 
     /** Not dealt in part 1 (docs/VIGNETTE_RELEASE_CHECKLIST.md: a place built in parts stays out of dealing until its account exists). */
     public static boolean dealable(LabyrinthData d,UUID reader){return false;}
-    /** Nothing holds a reader here yet; the bay's commitment (Task 7) and the camp's days do. */
-    public static boolean locked(ServerPlayer p){return false;}
+    /** A reader inside who has stepped down onto the bay in this copy's run: the way back is gone. */
+    public static boolean locked(ServerPlayer p){
+        if(!LiteraryVignettes.inside(p,PLACE)||LiteraryVignettes.current(p)!=PLACE)return false;
+        var own=LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),PLACE);if(!own.contains("Committed"))return false;
+        var b=LiteraryVignettes.base(p,PLACE);var r=b==null?null:run(b);
+        return own.getLong("Committed")==(r!=null?r.id:own.getLong("LowryRun"));
+    }
     /** The readers the copy keeps a place for (SceneInstances.held). */
     public static Set<UUID> places(BlockPos b){var r=run(b);return r==null?Set.of():Set.copyOf(r.roll);}
     /** The coach a leg is ridden in, by its letter, as LowrySite places it. */
@@ -79,11 +90,27 @@ public final class UntilEvening {
     public static void resetNow(ServerLevel l,BlockPos b){var r=run(b);if(r!=null){reset(l,r);RUNS.remove(b.asLong());}}
 
     public static void build(ServerLevel l,BlockPos b){LowrySite.build(l,b);}
-    /** A fitting used by hand: the kiosk's counter sells; the rear doors come in Task 7. */
+    /** A fitting used by hand: the kiosk's counter sells; K's and B's rear doors take a reader home until they have stepped down. */
     public static boolean use(ServerPlayer p,BlockPos pos,net.minecraft.world.level.block.state.BlockState s){
         if(LiteraryVignettes.current(p)!=PLACE)return false;var b=LiteraryVignettes.base(p,PLACE);if(b==null)return false;
         if(LowryBlock.is(s,LowryBlock.Kind.KIOSK_COFFEE)||LowryBlock.is(s,LowryBlock.Kind.KIOSK_CANDY)||LowryBlock.is(s,LowryBlock.Kind.KIOSK_REGISTER))return kiosk(p,b,pos,s);
+        if(LowryBlock.is(s,LowryBlock.Kind.REAR_DOOR)||LowryBlock.is(s,LowryBlock.Kind.REAR_DOOR_TOP))return rearDoor(p,b,pos);
         return false;
+    }
+    /** The way R's real door goes: home under the House's fade, the lent things taken back once they are out. Once a reader has stepped
+     * down it is shut to them, and only rattles. */
+    private static boolean rearDoor(ServerPlayer p,BlockPos b,BlockPos pos){
+        var l=p.serverLevel();
+        if(locked(p)){
+            l.playSound(null,pos,net.minecraft.sounds.SoundEvents.CHEST_LOCKED,net.minecraft.sounds.SoundSource.BLOCKS,1F,0.8F);
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("It does not open from this side."),true);return true;
+        }
+        if(LabyrinthDoors.isBusy(p))return true;
+        if(LabyrinthDoors.finishTakeAndReturn(p,PLACE)||LabyrinthDoors.sendBack(p,4,10,24,q->{})){
+            l.playSound(null,pos,net.minecraft.sounds.SoundEvents.WOODEN_DOOR_OPEN,net.minecraft.sounds.SoundSource.BLOCKS,1F,1F);
+            var r=run(b);if(r!=null){r.roll.remove(p.getUUID());r.at.remove(p.getUUID());save(l,r);}
+        }
+        return true;
     }
     /** The last stop sells each reader one thing, or nothing: what they chose, their change in quarters and the receipt. After that the
      * drawer is shut. */
@@ -106,7 +133,8 @@ public final class UntilEvening {
         var r=RUNS.computeIfAbsent(b.asLong(),k->restore(l,b,p.getUUID(),now));r.now=now;
         if(own.getLong("LowryRun")!=r.id)own.putLong("LowryRun",r.id);
         r.roll.add(p.getUUID());
-        board(l,r,p);send(p,r);save(l,r);
+        if(r.committed.contains(p.getUUID()))placeCommitted(l,r,p);else board(l,r,p);
+        send(p,r);save(l,r);
         if(!LowryThings.has(p,LowryRegistry.TICKET.get(),r.id,own))LowryThings.lend(p,LowryThings.ticket(p),r.id,own);
     }
     /** A reader logging back in to a copy still running is put aboard the coach the ride is in; one whose copy was let go arrives again
@@ -114,7 +142,15 @@ public final class UntilEvening {
     @SubscribeEvent public static void loggedIn(PlayerEvent.PlayerLoggedInEvent e){
         if(!(e.getEntity() instanceof ServerPlayer p)||LiteraryVignettes.current(p)!=PLACE||!IndianLakeRooms.inside(p,PLACE))return;
         var b=LiteraryVignettes.base(p,PLACE);var r=b==null?null:run(b);if(r==null)return;
-        r.roll.add(p.getUUID());board(p.serverLevel(),r,p);send(p,r);
+        r.roll.add(p.getUUID());if(r.committed.contains(p.getUUID()))placeCommitted(p.serverLevel(),r,p);else board(p.serverLevel(),r,p);send(p,r);
+    }
+    /** A reader who has stepped down is never put back aboard. They stay where they are, unless that is in a coach, where they are put
+     * down on the bay at B's step, or inside the waiting room once the bay doors are down. */
+    private static void placeCommitted(ServerLevel l,Run r,ServerPlayer p){
+        boolean coach=false;for(char c:new char[]{'R','K','B'})coach|=LowryCoach.aboard(r.base.offset(origin(c)),p.position());
+        boolean bay=LowrySite.BAY.move(Vec3.atLowerCornerOf(r.base)).contains(p.position());
+        BlockPos to=r.bayDown&&(coach||bay)?r.base.offset(LowrySite.INSIDE_BAY_DOOR):coach?r.base.offset(LowrySite.B).offset(LowryCoach.STEP_OUT):null;
+        if(to!=null){p.stopRiding();p.teleportTo(l,to.getX()+.5,to.getY(),to.getZ()+.5,Set.of(),p.getYRot(),p.getXRot());}
     }
     private static void board(ServerLevel l,Run r,ServerPlayer p){
         var o=r.base.offset(origin(r.leg.coach()));var off=r.at.getOrDefault(p.getUUID(),FIRST_STEP);
@@ -123,7 +159,7 @@ public final class UntilEvening {
 
     static List<ServerPlayer> readers(ServerLevel l,BlockPos b){
         var out=new ArrayList<ServerPlayer>();
-        for(var p:l.players())if(LiteraryVignettes.participant(p)&&LiteraryVignettes.current(p)==PLACE&&b.equals(LiteraryVignettes.base(p,PLACE)))out.add(p);
+        for(var p:l.players())if(LiteraryVignettes.inside(p,PLACE)&&LiteraryVignettes.current(p)==PLACE&&b.equals(LiteraryVignettes.base(p,PLACE)))out.add(p);
         return out;
     }
 
@@ -148,14 +184,33 @@ public final class UntilEvening {
             if(open&&t>=LowryRide.KIOSK_MIN_TICKS&&in.stream().allMatch(p->LowryCoach.aboard(k,p.position()))){open=false;r.doorShutAt=now;send(l,r);save(l,r);}
             if(open!=r.kioskOpen){r.kioskOpen=open;LowryCoach.setFrontDoor(l,k,open);}
         }
-        if(r.leg==LowryRide.Leg.AT_BAY){
-            boolean open=t>=LowryRide.DOOR_OPENS_AT;
-            if(open!=r.bayOpen){r.bayOpen=open;LowryCoach.setFrontDoor(l,r.base.offset(LowrySite.B),open);}
-        }
+        if(r.leg==LowryRide.Leg.AT_BAY)bay(l,r,in,t);
         if(LowryRide.ends(r.leg,t,r.sinceShut(now))){
             char from=r.leg.coach();r.leg=r.leg.next();r.legStart=now;r.doorShutAt=-1;
             swap(l,r.base,from,r.leg.coach());send(l,r);save(l,r);
         }
+    }
+
+    /** The bay: a reader whose feet are on it, clear of B, has stepped down and is committed to the run. B's door stands open while
+     * anyone aboard is still to choose, and never once the bay doors are down. The bay doors roll down once every reader of the party is
+     * in the waiting room, stepped down; a reader logged out holds them up, since they may come back to the bay. */
+    private static void bay(ServerLevel l,Run r,List<ServerPlayer> in,int t){
+        var coach=r.base.offset(LowrySite.B);var bay=LowrySite.BAY.move(Vec3.atLowerCornerOf(r.base));
+        for(var p:in)if(!r.committed.contains(p.getUUID())&&bay.contains(p.position())&&LowryCoach.clear(coach,p.getBoundingBox()))commit(l,r,p);
+        boolean open=t>=LowryRide.DOOR_OPENS_AT&&!r.bayDown&&in.stream().anyMatch(p->!r.committed.contains(p.getUUID()));
+        if(open!=r.bayOpen){r.bayOpen=open;LowryCoach.setFrontDoor(l,coach,open);}
+        if(r.bayDown||open||in.stream().noneMatch(p->r.committed.contains(p.getUUID())))return;
+        var room=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(r.base));
+        for(var id:r.roll){
+            var p=l.getServer().getPlayerList().getPlayer(id);if(p==null)return;
+            if(in.contains(p)&&!(r.committed.contains(id)&&room.contains(p.position())))return;
+        }
+        r.bayDown=true;LowrySite.bayDoors(l,r.base,true,true);save(l,r);
+    }
+    private static void commit(ServerLevel l,Run r,ServerPlayer p){
+        r.committed.add(p.getUUID());
+        var d=LabyrinthData.get(l.getServer());var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);own.putLong("Committed",r.id);
+        LiteraryVignettes.save(d,p.getUUID(),PLACE,own);save(l,r);
     }
 
     /** Every reader aboard one still coach is moved into the other by the offset between them, keeping where they stand, which way they
@@ -175,22 +230,31 @@ public final class UntilEvening {
         var saved=LabyrinthData.get(l.getServer()).state(STATE).getCompound(Long.toString(b.asLong()));
         var readers=saved.getList("Readers",Tag.TAG_STRING);boolean theirs=false;
         for(int i=0;i<readers.size();i++)if(readers.getString(i).equals(reader.toString()))theirs=true;
-        if(!theirs)return new Run(b,now);
+        if(!theirs){if(!saved.isEmpty())tidy(l,b,saved.getBoolean("BayDown"));return new Run(b,now);}
         var r=new Run(b,saved.getLong("Run"));r.now=now;
         try{r.leg=LowryRide.Leg.valueOf(saved.getString("Leg"));}catch(IllegalArgumentException e){r.leg=LowryRide.Leg.TO_KIOSK;}
         r.legStart=saved.getLong("LegStart");r.doorShutAt=saved.getLong("DoorShutAt");
         for(int i=0;i<readers.size();i++)try{r.roll.add(UUID.fromString(readers.getString(i)));}catch(IllegalArgumentException ignored){}
+        var down=saved.getList("Committed",Tag.TAG_STRING);
+        for(int i=0;i<down.size();i++)try{r.committed.add(UUID.fromString(down.getString(i)));}catch(IllegalArgumentException ignored){}
+        r.bayDown=saved.getBoolean("BayDown");
         return r;
     }
     private static void save(ServerLevel l,Run r){
         var d=LabyrinthData.get(l.getServer());var all=d.state(STATE);var t=new CompoundTag();
         t.putLong("Run",r.id);t.putString("Leg",r.leg.name());t.putLong("LegStart",r.legStart);t.putLong("DoorShutAt",r.doorShutAt);
         var readers=new ListTag();for(var id:r.roll)readers.add(StringTag.valueOf(id.toString()));t.put("Readers",readers);
+        var down=new ListTag();for(var id:r.committed)down.add(StringTag.valueOf(id.toString()));t.put("Committed",down);t.putBoolean("BayDown",r.bayDown);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);
     }
-    /** A copy let go: its coaches' doors shut and its saved ride forgotten. */
+    /** A copy let go: its coaches' doors shut, its bay doors up as built, and its saved ride forgotten. */
     private static void reset(ServerLevel l,Run r){
-        LowryCoach.setFrontDoor(l,r.base.offset(LowrySite.K),false,false);LowryCoach.setFrontDoor(l,r.base.offset(LowrySite.B),false,false);
+        tidy(l,r.base,r.bayDown);
         var d=LabyrinthData.get(l.getServer());var all=d.state(STATE);all.remove(Long.toString(r.base.asLong()));d.setState(STATE,all);
+    }
+    /** The coaches' doors shut and the bay doors put back up, quietly, for the next party. */
+    private static void tidy(ServerLevel l,BlockPos b,boolean bayDown){
+        LowryCoach.setFrontDoor(l,b.offset(LowrySite.K),false,false);LowryCoach.setFrontDoor(l,b.offset(LowrySite.B),false,false);
+        if(bayDown)LowrySite.bayDoors(l,b,false,false);
     }
 }
