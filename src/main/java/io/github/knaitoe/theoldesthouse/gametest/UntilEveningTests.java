@@ -22,9 +22,9 @@ public final class UntilEveningTests {
     private UntilEveningTests(){}
     private static final LabyrinthPlace P=LabyrinthPlace.UNTIL_EVENING;
     private static LiteraryTests.Fixture active;
-    private static LiteraryTests.Fixture fixture(GameTestHelper h){if(active!=null)active.close();active=new LiteraryTests.Fixture(h);UntilEvening.clearAll();return active;}
-    private static AABB box(LiteraryTests.Fixture f){var b=f.base(P);return new AABB(b.getX()-49,b.getY()-5,b.getZ()-201,b.getX()+25,b.getY()+18,b.getZ()+2);}
-    private static void close(){if(active!=null){active.close();active=null;}UntilEvening.clearAll();}
+    static LiteraryTests.Fixture fixture(GameTestHelper h){if(active!=null)active.close();active=new LiteraryTests.Fixture(h);UntilEvening.clearAll();return active;}
+    static AABB box(LiteraryTests.Fixture f){var b=f.base(P);return new AABB(b.getX()-49,b.getY()-5,b.getZ()-201,b.getX()+25,b.getY()+18,b.getZ()+2);}
+    static void close(){if(active!=null){active.close();active=null;}UntilEvening.clearAll();}
     @AfterBatch(batch="until_evening") public static void done(ServerLevel l){close();}
     // Each test that keeps the shared fixture has a batch of its own, as Pinehook's do: tests in one batch run side by side.
     @AfterBatch(batch="until_evening_a_reader_arrives_inside_the_place") public static void done0(ServerLevel l){close();}
@@ -351,11 +351,11 @@ public final class UntilEveningTests {
     }
 
     private static Vec3 rel(ServerPlayer p,BlockPos o){return p.position().subtract(Vec3.atLowerCornerOf(o));}
-    private static boolean frontOpen(ServerLevel l,BlockPos o){return LowryBlock.stage(l.getBlockState(o.offset(LowryCoach.FRONT_DOOR)))==1;}
-    private static boolean aboard(LiteraryTests.Fixture f,ServerPlayer p,BlockPos coach){return LowryCoach.aboard(f.base(P).offset(coach),p.position());}
-    private static LowryRide.Leg leg(LiteraryTests.Fixture f){return UntilEvening.leg(f.base(P));}
+    static boolean frontOpen(ServerLevel l,BlockPos o){return LowryBlock.stage(l.getBlockState(o.offset(LowryCoach.FRONT_DOOR)))==1;}
+    static boolean aboard(LiteraryTests.Fixture f,ServerPlayer p,BlockPos coach){return LowryCoach.aboard(f.base(P).offset(coach),p.position());}
+    static LowryRide.Leg leg(LiteraryTests.Fixture f){return UntilEvening.leg(f.base(P));}
     /** Lowry built and resident, and readers in it, the ride begun. */
-    private static GameTestSequence riding(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
+    static GameTestSequence riding(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
         var l=f.level(P);
         return h.startSequence().thenExecute(()->{f.build(P);f.chunks.hold(l,box(f));})
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"Lowry is resident"))
@@ -529,7 +529,7 @@ public final class UntilEveningTests {
     }
 
     /** The readers ridden through the kiosk stop and on to the bay, where B's door has opened. */
-    private static GameTestSequence atBay(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
+    static GameTestSequence atBay(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
         var l=f.level(P);
         return riding(h,f,c,prefix)
             .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryRide.TO_KIOSK_TICKS))
@@ -539,7 +539,7 @@ public final class UntilEveningTests {
             .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryRide.TO_LOWRY_TICKS))
             .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.AT_BAY&&frontOpen(l,f.base(P).offset(LowrySite.B)),"in the bay with B's door open"));
     }
-    private static void stepDown(LiteraryTests.Fixture f,ServerPlayer p){var out=LowrySite.B.offset(LowryCoach.STEP_OUT);f.at(p,P,out.getX()+.5,out.getY(),out.getZ()+.5);}
+    static void stepDown(LiteraryTests.Fixture f,ServerPlayer p){var out=LowrySite.B.offset(LowryCoach.STEP_OUT);f.at(p,P,out.getX()+.5,out.getY(),out.getZ()+.5);}
     /** Where the House takes a reader back to: the fixture's corner, as a plain spot on their return stack. */
     private static Vec3 sendable(LiteraryTests.Fixture f,ServerPlayer p){
         var home=new Vec3(f.origin.getX()+.5,f.origin.getY(),f.origin.getZ()-3);

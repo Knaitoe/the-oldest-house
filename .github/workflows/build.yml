@@ -3032,7 +3032,7 @@ jobs:
           from pathlib import Path
           import re
           completed=re.findall(r'All (\d+) required tests passed',Path('build/until-evening-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/UntilEveningTests.java').read_text()))
+          declared=sum(len(re.findall(r'@GameTest\s*\(',q.read_text())) for q in Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest').glob('UntilEvening*Tests.java'))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native Until Evening cases passed; the complete suite remains required.')
           PY_CHECK

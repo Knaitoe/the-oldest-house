@@ -589,6 +589,37 @@ LOOKS = {
     'seance_daughter': Look('#d9b69c','#6d4f38','long','#68869d','#4d6477','dress','#d7ceba'),
     # Miniatures (0.4.121): the mother in the upper corner, in a slept-in nightgown, the eyes turned up white.
     'literary_miniature_mother': Look('#d6c6b6','#231a16','long','#d3cbbb','#c9c1b0','dress','#a99f8f',eyes='#2a2624',mark='possessed'),
+    # Until Evening (0.4.771): Lowry Transfer's people, all in winter coats. The Ashby coach: Walt Mercer, a retired millwright, old
+    # and sick, in a canvas work coat; Odile, a student nurse, in a navy parka; Benny Aldana in a corduroy coat; Ro in a black
+    # leather jacket; Mrs. Tran in a long plum coat and her boy Daniel in a red snowsuit. The Corliss coach: Hollis Rudd in his team
+    # sweatshirt under an open coat; Dena; Cope, the big man. The Sumner Falls coach: Gil Pruett, his grown daughter Marnie and his son
+    # Lyle, fifteen, in a thin jacket. The Gannett coach: Ada Voss, older, in gray. The driver in the line's uniform coat, the kiosk's
+    # clerk, and the rest of the room.
+    'literary_lowry_walt': Look('#d4ae94','#c8c2b8','receding','#8a6a42','#3a3a3e','coat','#d8c8a0',eyes='#5a6a6a',age=2,beard='shadow',sleeve=11),
+    'literary_lowry_odile': Look('#c8946a','#2a1e18','ponytail','#2a3550','#2e3038','coat','#c83a3a',eyes='#3a2e26',sleeve=11,scarf='#c83a3a'),
+    'literary_lowry_benny': Look('#b8845e','#1e1a18','messy','#6a4a2a','#3a3a44','coat','#c8b48a',eyes='#3a2a1e',sleeve=11),
+    'literary_lowry_ro': Look('#d8b090','#3a2418','short','#1e1c1c','#2a2c30','jacket','#3a3a3a',eyes='#4a5a4a',sleeve=11),
+    'literary_lowry_tran': Look('#d8b894','#141210','bob','#5a2e4a','#2a2a2e','coat','#d8c8b8',eyes='#2a2018',age=1,sleeve=11,scarf='#d8c8b8'),
+    'literary_lowry_daniel': Look('#dcbc98','#141210','messy','#b8302c','#b8302c','coat','#e8e0d0',eyes='#2a2018',face_style='child',mark='winter',sleeve=11,scarf='#3a5a8a'),
+    'literary_lowry_rudd': Look('#d0a080','#6a4a2a','short','#1e3a6a','#3a3a44','jersey','#d8d0c0',eyes='#4a5a62',jersey=12,sleeve=11,build='broad'),
+    'literary_lowry_dena': Look('#e0b896','#a87a3a','long','#7a5a3a','#2e3038','coat','#e8e2d2',eyes='#4a6a7a',sleeve=11),
+    'literary_lowry_cope': Look('#a8744e','#1e1a18','buzz','#3a3e2e','#2e3038','coat','#6a6a5a',eyes='#3a2a1e',beard='full',sleeve=11,build='heavy'),
+    'literary_lowry_gil': Look('#c8946e','#5a4a3a','receding','#5a4a32','#3a4a66','flannel','#8a3a2e',eyes='#4a4036',age=1,beard='stubble',sleeve=11),
+    'literary_lowry_marnie': Look('#d2a07e','#5a3a22','tied','#4a6a5a','#3a3a44','coat','#c8bca4',eyes='#4a4036',sleeve=11),
+    'literary_lowry_lyle': Look('#d2a07e','#5a3a22','messy','#5a5e64','#3a4a66','jacket','#8a8e94',eyes='#4a4036',face_style='young_teen',sleeve=11,shoes='#d8d4c8'),
+    'literary_lowry_ada': Look('#dcbca4','#b8b4ac','bun','#5a5e64','#3a3a40','coat','#a8a49c',eyes='#4a5a62',age=2,sleeve=11,scarf='#6a2e34'),
+    'literary_lowry_driver': Look('#c49274','#3a3230','close','#1e2a3e','#1e2430','uniform','#c8a040',eyes='#4a4036',age=1,sleeve=11),
+    'literary_lowry_clerk': Look('#d8ae8c','#7a5a3a','part','#3a5a4a','#3a3a44','jacket','#d8d0c0',eyes='#4a5a62',sleeve=11),
+    'literary_lowry_corliss_a': Look('#c08a64','#2a1e18','short','#4a3a2e','#2e3038','coat','#c8b89a',eyes='#3a2e26',sleeve=11),
+    'literary_lowry_corliss_b': Look('#e0c0a8','#c9a060','long','#6a2e34','#2e3440','coat','#e8e2d2',eyes='#4a6a7a',mark='winter',sleeve=11,scarf='#e8e2d2'),
+    'literary_lowry_corliss_c': Look('#8a5a3e','#1e1a18','close','#2e3a2e','#2a2c30','coat','#8a8e94',eyes='#2a2018',age=1,sleeve=11),
+    'literary_lowry_sumner_a': Look('#d8a888','#8a5a2e','curls','#7a6a4a','#3a3a44','coat','#d8d0c0',eyes='#4a5a4a',age=1,mark='winter',sleeve=11,scarf='#4a5a3a'),
+    'literary_lowry_sumner_b': Look('#b07a58','#2a2220','side','#3a3e46','#2e3038','coat','#8a7a5a',eyes='#3a3026',sleeve=11),
+    'literary_lowry_walker': Look('#cfb498','#4a3a2a','part','#5a5446','#34383e','coat','#a89c84',eyes='#4a5a62',age=1,sleeve=11),
+    'literary_lowry_gannett_a': Look('#d6aa8c','#8a7a6a','bun','#5a3e4a','#2e2a2e','coat','#c8b8a0',eyes='#4a4a3a',age=2,mark='winter',sleeve=11,scarf='#c8b8a0'),
+    'literary_lowry_gannett_b': Look('#c49a7c','#3a3028','short','#3a4a5a','#2a2e34','coat','#a8a49c',eyes='#4a3a2a',sleeve=11),
+    'literary_lowry_gannett_c': Look('#9a6a4a','#141210','coils','#6a5a3e','#3a3428','coat','#d8c8a0',eyes='#2a2018',sleeve=11,mark='winter',scarf='#8a3a2e'),
+    'literary_lowry_gannett_d': Look('#dcb496','#6a4228','fringe','#2e4a7a','#3a3a44','coat','#e8e2d2',eyes='#4a5a4a',sleeve=11),
 }
 
 for group in ('crew', 'guest'):

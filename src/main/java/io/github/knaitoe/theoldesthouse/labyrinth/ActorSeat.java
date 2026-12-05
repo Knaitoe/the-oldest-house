@@ -12,6 +12,9 @@ import net.minecraft.core.Direction;
 public record ActorSeat(int seatHeight,@Nullable Direction facing){
     public static @Nullable ActorSeat of(LiteraryActor a){
         var state=a.level().getBlockState(a.blockPosition());
+        // 0.4.771, Until Evening: Lowry Transfer's bolted chair rows, six pixels up, and the night coach's seats, seven.
+        if(LowryBlock.is(state,LowryBlock.Kind.CHAIR_ROW))return new ActorSeat(6,state.getValue(LowryBlock.FACING));
+        if(LowryBlock.is(state,LowryBlock.Kind.SEAT)||LowryBlock.is(state,LowryBlock.Kind.SEAT_DRIVER))return new ActorSeat(7,state.getValue(LowryBlock.FACING));
         if(state.is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.HOUSEHOLD_FURNITURE.get())){var kind=state.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.KIND);return kind.seat?new ActorSeat(kind.seatHeight,state.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.FACING)):null;}
         if(state.is(LiteraryRegistry.ROADHOUSE.get())){var kind=state.getValue(RoadhouseBlock.KIND);return kind.seat()?new ActorSeat(kind.seatHeight,state.getValue(RoadhouseBlock.FACING)):null;}
         // 0.4.764: the porch: the parent in the front-room armchair, or sat on the top step (0.4.769: the chair first, so that the

@@ -1127,6 +1127,138 @@
   "limbs": 0.88,
   "shoulders": 0.9
  },
+ "literary_lowry_ada": {
+  "depth": 1.3,
+  "height": 1,
+  "limbs": 1.1,
+  "shoulders": 1.14
+ },
+ "literary_lowry_benny": {
+  "depth": 0.88,
+  "height": 1.07,
+  "limbs": 0.88,
+  "shoulders": 0.92
+ },
+ "literary_lowry_cope": {
+  "depth": 1.3,
+  "height": 1,
+  "limbs": 1.1,
+  "shoulders": 1.14
+ },
+ "literary_lowry_corliss_a": {
+  "depth": 1.06,
+  "height": 1.02,
+  "limbs": 1.06,
+  "shoulders": 1.12
+ },
+ "literary_lowry_corliss_b": {
+  "depth": 1,
+  "height": 0.94,
+  "limbs": 1,
+  "shoulders": 1
+ },
+ "literary_lowry_corliss_c": {
+  "depth": 0.84,
+  "height": 1.02,
+  "limbs": 0.88,
+  "shoulders": 0.9
+ },
+ "literary_lowry_daniel": {
+  "depth": 1.16,
+  "height": 0.95,
+  "limbs": 1.1,
+  "shoulders": 1.1
+ },
+ "literary_lowry_dena": {
+  "depth": 1,
+  "height": 1.06,
+  "limbs": 0.97,
+  "shoulders": 1
+ },
+ "literary_lowry_driver": {
+  "depth": 0.9,
+  "height": 0.96,
+  "limbs": 0.9,
+  "shoulders": 0.92
+ },
+ "literary_lowry_gannett_a": {
+  "depth": 1,
+  "height": 0.94,
+  "limbs": 1,
+  "shoulders": 1
+ },
+ "literary_lowry_gannett_b": {
+  "depth": 0.88,
+  "height": 1.07,
+  "limbs": 0.88,
+  "shoulders": 0.92
+ },
+ "literary_lowry_gannett_c": {
+  "depth": 0.9,
+  "height": 0.96,
+  "limbs": 0.9,
+  "shoulders": 0.92
+ },
+ "literary_lowry_gannett_d": {
+  "depth": 0.9,
+  "height": 0.96,
+  "limbs": 0.9,
+  "shoulders": 0.92
+ },
+ "literary_lowry_gil": {
+  "depth": 1.3,
+  "height": 1,
+  "limbs": 1.1,
+  "shoulders": 1.14
+ },
+ "literary_lowry_lyle": {
+  "depth": 0.9,
+  "height": 0.96,
+  "limbs": 0.9,
+  "shoulders": 0.92
+ },
+ "literary_lowry_marnie": {
+  "depth": 1.06,
+  "height": 1.02,
+  "limbs": 1.06,
+  "shoulders": 1.12
+ },
+ "literary_lowry_ro": {
+  "depth": 0.88,
+  "height": 1.07,
+  "limbs": 0.88,
+  "shoulders": 0.92
+ },
+ "literary_lowry_rudd": {
+  "depth": 1.06,
+  "height": 1.02,
+  "limbs": 1.06,
+  "shoulders": 1.12
+ },
+ "literary_lowry_sumner_a": {
+  "depth": 1.3,
+  "height": 1,
+  "limbs": 1.1,
+  "shoulders": 1.14
+ },
+ "literary_lowry_sumner_b": {
+  "depth": 0.88,
+  "height": 1.07,
+  "limbs": 0.88,
+  "shoulders": 0.92
+ },
+ "literary_lowry_tran": {
+  "depth": 1,
+  "height": 0.94,
+  "limbs": 1,
+  "shoulders": 1
+ },
+ "literary_lowry_walker": {
+  "depth": 0.84,
+  "height": 1.02,
+  "limbs": 0.88,
+  "shoulders": 0.9
+ },
  "literary_marsh_corinne": {
   "depth": 1,
   "height": 0.94,
