@@ -51,13 +51,15 @@ import net.neoforged.neoforge.client.model.data.ModelData;
  * <p>No frame may show two doors or none. Each change of what the section mesh holds is therefore rebuilt at once, before
  * the frame's own section compile (which uploads it in the same frame), and the drawn door follows the mesh: it is drawn
  * only from the frame the mesh without the halves is in, and stops the frame the mesh with them is back. A swing ends only
- * once the real block agrees with it. At either end the drawn door is the real one exactly: the shut model turned a
- * quarter about the hinge lands on the open model, and light and shade are each end's own, blended between.
+ * once the real block agrees with it, after one frame drawn exactly at its end. At either end the drawn door is the real
+ * one exactly: the game's own shut or open model in its own place, with that end's own light and shade, blended between.
  */
 @EventBusSubscriber(modid = TheOldestHouse.MOD_ID, value = Dist.CLIENT)
 public final class HouseDoorSwingClient {
     /** How long a rebuilt mesh is waited for before the swing goes on without it. */
     private static final long REBUILD_WAIT_NANOS = 250_000_000L;
+    /** How long a swing waits for the door's chunk, when it is told before the chunk has come (a reader just arrived). */
+    private static final long CHUNK_WAIT_NANOS = 2_000_000_000L;
     /** How long a finished swing waits for the real block's change to arrive before it is put back regardless. */
     private static final long BLOCK_WAIT_NANOS = 1_500_000_000L;
     private static final long SWING_NANOS = HouseDoorSwing.SWING_MILLIS * 1_000_000L;
@@ -67,6 +69,8 @@ public final class HouseDoorSwingClient {
     /** Door halves left out of the drawn world. Read by the section compiler on its own threads. */
     private static final Set<BlockPos> HIDDEN = ConcurrentHashMap.newKeySet();
     private static final Map<BlockPos, Swing> SWINGS = new HashMap<>();
+    /** How open each door drawn here in the last frame was drawn. */
+    private static final Map<BlockPos, Float> DRAWN = new HashMap<>();
     @Nullable
     private static ClientLevel swingLevel;
 
@@ -74,13 +78,13 @@ public final class HouseDoorSwingClient {
     }
 
     private enum Stage {
-        /** Told; the halves are taken out of the mesh before the next frame's compile. */
+        /** Told; the halves are taken out of the mesh before the next frame's compile, once the door's chunk is here. */
         QUEUED,
         /** The mesh without the halves is being built; the real door is still drawn by it. */
         HIDING,
         /** Drawn here, turning. */
         TURNING,
-        /** Drawn here, still at its end, until the real block has changed to match. */
+        /** Drawn here, still at its end (for one frame at least), until the real block has changed to match. */
         ENDING,
         /** The halves are back in the mesh being built; drawn here, still, until it is in. */
         SHOWING
@@ -107,6 +111,14 @@ public final class HouseDoorSwingClient {
         }
     }
 
+    /**
+     * How open the door at {@code lower} was drawn in the last frame, or -1 when this class did not draw it (the section
+     * mesh did, or nothing). Read by the client proof (client.DoorSwingSocketClient).
+     */
+    public static float drawn(BlockPos lower) {
+        return DRAWN.getOrDefault(lower, -1.0F);
+    }
+
     /** Whether a block is left out of the drawn world for a swing. Called by the section compiler. */
     public static boolean hidden(BlockPos pos) {
         return !HIDDEN.isEmpty() && HIDDEN.contains(pos);
@@ -129,6 +141,7 @@ public final class HouseDoorSwingClient {
             swing = new Swing(lower);
             swing.from = 1.0F - target;
             swing.to = target;
+            swing.since = System.nanoTime();
             SWINGS.put(lower, swing);
             return;
         }
@@ -150,6 +163,7 @@ public final class HouseDoorSwingClient {
     @SubscribeEvent
     public static void stage(RenderLevelStageEvent event) {
         if (SWINGS.isEmpty()) {
+            DRAWN.clear();
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -170,7 +184,12 @@ public final class HouseDoorSwingClient {
             BlockState state = mc.level.getBlockState(swing.lower);
             boolean door = state.getBlock() instanceof DoorBlock;
             if (swing.stage == Stage.QUEUED) {
+                if (!mc.level.isLoaded(swing.lower) && now - swing.since < CHUNK_WAIT_NANOS) {
+                    // Told before the door's chunk has come: it swings once the chunk is here, already changed.
+                    continue;
+                }
                 if (!door) {
+                    swing.meshes = Map.of();
                     swing.stage = Stage.SHOWING;
                     swing.since = now;
                     continue;
@@ -181,8 +200,10 @@ public final class HouseDoorSwingClient {
                 swing.stage = Stage.HIDING;
                 swing.since = now;
             } else if (swing.stage == Stage.TURNING && now - swing.since >= SWING_NANOS) {
+                // Drawn once exactly at its end, so the frame after shows the real door where the drawn one was.
                 swing.stage = Stage.ENDING;
                 swing.since = now;
+                continue;
             }
             if (swing.stage == Stage.ENDING
                     && (!door || state.getValue(DoorBlock.OPEN) == swing.to > 0.5F || now - swing.since >= BLOCK_WAIT_NANOS)) {
@@ -197,6 +218,7 @@ public final class HouseDoorSwingClient {
 
     /** After the frame's section compile: the swings whose meshes are in are drawn, and those back in the mesh are done. */
     private static void draw(Minecraft mc, Vec3 camera, long now) {
+        DRAWN.clear();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         Set<RenderType> used = new LinkedHashSet<>();
         PoseStack pose = new PoseStack();
@@ -210,6 +232,7 @@ public final class HouseDoorSwingClient {
             if (late && !landed) {
                 // The rebuild never landed (its neighbors were not all there): let the ordinary compile do it.
                 dirty(mc, swing.lower);
+                swing.meshes = Map.of();
             }
             if (swing.stage == Stage.HIDING) {
                 if (!landed && !late) {
@@ -223,48 +246,57 @@ public final class HouseDoorSwingClient {
                     continue;
                 }
             }
-            drawDoor(mc, pose, buffers, used, camera, swing.lower, swing.openness(now));
+            float openness = swing.openness(now);
+            if (drawDoor(mc, pose, buffers, used, camera, swing.lower, openness)) {
+                DRAWN.put(swing.lower, openness);
+            }
         }
         for (RenderType type : used) {
             buffers.endBatch(type);
         }
     }
 
-    /** Both halves of the door at {@code lower}, as its shut model turned about the hinge by {@code openness} of a quarter. */
-    private static void drawDoor(Minecraft mc, PoseStack pose, MultiBufferSource.BufferSource buffers, Set<RenderType> used,
-                                 Vec3 camera, BlockPos lower, float openness) {
+    /**
+     * Both halves of the door at {@code lower}, {@code openness} of the way open. Up to half way it is the door's shut model
+     * turned about the hinge, and past half way its open model turned back about it, so at each end it is the game's own
+     * model in the game's own place. (The two agree on the big faces; the game's open model mirrors the texture on the thin
+     * edges, and that change comes mid-swing.) False if there is no door there.
+     */
+    private static boolean drawDoor(Minecraft mc, PoseStack pose, MultiBufferSource.BufferSource buffers, Set<RenderType> used,
+                                    Vec3 camera, BlockPos lower, float openness) {
         ClientLevel level = mc.level;
         BlockState lowerState = level.getBlockState(lower);
         if (!(lowerState.getBlock() instanceof DoorBlock)) {
-            return;
+            return false;
         }
         HouseDoorSwing.Hinge hinge = HouseDoorSwing.hinge(lowerState.getValue(DoorBlock.FACING), lowerState.getValue(DoorBlock.HINGE));
         RandomSource random = RandomSource.create();
+        boolean fromOpen = openness > 0.5F;
         for (BlockPos half : List.of(lower, lower.above())) {
             BlockState state = level.getBlockState(half);
             if (!(state.getBlock() instanceof DoorBlock)) {
                 continue;
             }
-            BlockState shut = state.setValue(DoorBlock.OPEN, false);
-            BakedModel model = mc.getBlockRenderer().getBlockModel(shut);
-            long seed = shut.getSeed(half);
+            BlockState drawn = state.setValue(DoorBlock.OPEN, fromOpen);
+            BakedModel model = mc.getBlockRenderer().getBlockModel(drawn);
+            long seed = drawn.getSeed(half);
             pose.pushPose();
             pose.translate(half.getX() - camera.x + hinge.x(), half.getY() - camera.y, half.getZ() - camera.z + hinge.z());
-            pose.mulPose(Axis.YP.rotationDegrees(hinge.degrees() * openness));
+            pose.mulPose(Axis.YP.rotationDegrees(hinge.degrees() * (fromOpen ? openness - 1.0F : openness)));
             pose.translate(-hinge.x(), 0.0D, -hinge.z());
             random.setSeed(seed);
-            for (RenderType chunkType : model.getRenderTypes(shut, random, ModelData.EMPTY)) {
+            for (RenderType chunkType : model.getRenderTypes(drawn, random, ModelData.EMPTY)) {
                 RenderType type = RenderTypeHelper.getMovingBlockRenderType(chunkType);
                 used.add(type);
                 var out = buffers.getBuffer(type);
                 for (Direction face : FACES) {
                     random.setSeed(seed);
-                    for (BakedQuad quad : model.getQuads(shut, face, random, ModelData.EMPTY, chunkType)) {
-                        float shade = shade(level, quad, hinge, openness);
-                        int light = light(level, shut, half, quad, face, hinge, openness);
+                    for (BakedQuad quad : model.getQuads(drawn, face, random, ModelData.EMPTY, chunkType)) {
+                        float shade = shade(level, quad, hinge, fromOpen, openness);
+                        int light = light(level, drawn, half, quad, hinge, fromOpen, openness);
                         float r = 1.0F, g = 1.0F, b = 1.0F;
                         if (quad.isTinted()) {
-                            int tint = mc.getBlockColors().getColor(shut, level, half, quad.getTintIndex());
+                            int tint = mc.getBlockColors().getColor(drawn, level, half, quad.getTintIndex());
                             r = (tint >> 16 & 0xFF) / 255.0F;
                             g = (tint >> 8 & 0xFF) / 255.0F;
                             b = (tint & 0xFF) / 255.0F;
@@ -276,43 +308,65 @@ public final class HouseDoorSwingClient {
             }
             pose.popPose();
         }
+        return true;
     }
 
-    /** The face's direction once the door has turned the whole quarter. */
-    private static Direction turned(Direction direction, HouseDoorSwing.Hinge hinge) {
+    /** The face's direction once the door has turned the whole quarter, open ({@code way} 1) or shut ({@code way} -1). */
+    private static Direction turned(Direction direction, HouseDoorSwing.Hinge hinge, int way) {
         if (direction.getAxis() == Direction.Axis.Y) {
             return direction;
         }
-        return hinge.degrees() > 0.0F ? direction.getCounterClockWise() : direction.getClockWise();
+        return (hinge.degrees() > 0.0F) == (way > 0) ? direction.getCounterClockWise() : direction.getClockWise();
+    }
+
+    /** The face's direction with the door shut and with it open, for a quad of the shut model or of the open one. */
+    private static Direction[] ends(BakedQuad quad, HouseDoorSwing.Hinge hinge, boolean fromOpen) {
+        Direction own = quad.getDirection();
+        return fromOpen ? new Direction[]{turned(own, hinge, -1), own} : new Direction[]{own, turned(own, hinge, 1)};
     }
 
     /** The level's shade on the face, blended between its shut and open directions. */
-    private static float shade(ClientLevel level, BakedQuad quad, HouseDoorSwing.Hinge hinge, float openness) {
-        float shut = level.getShade(quad.getDirection(), quad.isShade());
-        float open = level.getShade(turned(quad.getDirection(), hinge), quad.isShade());
+    private static float shade(ClientLevel level, BakedQuad quad, HouseDoorSwing.Hinge hinge, boolean fromOpen, float openness) {
+        Direction[] ends = ends(quad, hinge, fromOpen);
+        float shut = level.getShade(ends[0], quad.isShade());
+        float open = level.getShade(ends[1], quad.isShade());
         return shut + (open - shut) * openness;
     }
 
     /**
      * The light on the face as the section mesh would give it at each end (flat lighting: from the next block if the face
-     * lies flush on the block's side, or if the model culls it against that side; else from the door's own block), blended
-     * between the two ends.
+     * lies flush on the block's side, else from the door's own block), blended between the two ends. Flushness is found
+     * at each end: turned about the hinge, a face that lay on the block's side when shut lies inside it when open, and the
+     * other way round.
      */
-    private static int light(ClientLevel level, BlockState state, BlockPos pos, BakedQuad quad, @Nullable Direction cull,
-                             HouseDoorSwing.Hinge hinge, float openness) {
-        Direction shutFace = quad.getDirection();
-        Direction openFace = turned(shutFace, hinge);
+    private static int light(ClientLevel level, BlockState state, BlockPos pos, BakedQuad quad, HouseDoorSwing.Hinge hinge,
+                             boolean fromOpen, float openness) {
+        Direction[] ends = ends(quad, hinge, fromOpen);
         int[] v = quad.getVertices();
-        boolean shutFlush = cull != null || flush(v, shutFace, hinge, 0.0D);
-        boolean openFlush = cull != null || flush(v, openFace, hinge, 1.0D);
-        int shut = LevelRenderer.getLightColor(level, state, shutFlush ? pos.relative(cull != null ? cull : shutFace) : pos);
-        int open = LevelRenderer.getLightColor(level, state, openFlush ? pos.relative(cull != null ? turned(cull, hinge) : openFace) : pos);
+        // The quad's own place is the shut end for the shut model and the open end for the open one.
+        int shut = LevelRenderer.getLightColor(level, state, lightFrom(level, pos, ends[0], flush(v, ends[0], hinge, fromOpen ? -1.0D : 0.0D)));
+        int open = LevelRenderer.getLightColor(level, state, lightFrom(level, pos, ends[1], flush(v, ends[1], hinge, fromOpen ? 0.0D : 1.0D)));
         int block = Math.round((shut & 0xFFFF) + ((open & 0xFFFF) - (shut & 0xFFFF)) * openness);
         int sky = Math.round((shut >>> 16) + ((open >>> 16) - (shut >>> 16)) * openness);
         return block | sky << 16;
     }
 
-    /** Whether a face, turned {@code fraction} of the swing, lies flat on the block's side it faces (vanilla's test). */
+    /**
+     * Where a face's light is read. A flush face against a solid block (the jamb) is never drawn by the game, so there is no
+     * light of its own to match; it takes the door's, as it comes away from the jamb.
+     */
+    private static BlockPos lightFrom(ClientLevel level, BlockPos pos, Direction face, boolean flush) {
+        if (!flush) {
+            return pos;
+        }
+        BlockPos next = pos.relative(face);
+        return level.getBlockState(next).isSolidRender(level, next) ? pos : next;
+    }
+
+    /**
+     * Whether a face, turned {@code fraction} of the swing about the hinge (negative: back towards shut), lies flat on the
+     * block's side it faces (vanilla's test).
+     */
     private static boolean flush(int[] vertices, Direction face, HouseDoorSwing.Hinge hinge, double fraction) {
         double minX = 32, minY = 32, minZ = 32, maxX = -32, maxY = -32, maxZ = -32;
         for (int i = 0; i < 4; i++) {
@@ -367,9 +421,10 @@ public final class HouseDoorSwingClient {
         return meshes;
     }
 
+    /** Whether every noted mesh has been replaced. A section that had none drew nothing, so the door may be drawn at once. */
     private static boolean landed(Map<SectionRenderDispatcher.RenderSection, SectionRenderDispatcher.CompiledSection> meshes) {
         for (var entry : meshes.entrySet()) {
-            if (entry.getKey().getCompiled() == entry.getValue()) {
+            if (entry.getValue() != SectionRenderDispatcher.CompiledSection.UNCOMPILED && entry.getKey().getCompiled() == entry.getValue()) {
                 return false;
             }
         }
@@ -390,6 +445,7 @@ public final class HouseDoorSwingClient {
         }
         HIDDEN.clear();
         SWINGS.clear();
+        DRAWN.clear();
         swingLevel = null;
     }
 

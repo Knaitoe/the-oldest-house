@@ -1,7 +1,9 @@
 package io.github.knaitoe.theoldesthouse.client;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.network.HouseTransitionLiftedPayload;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -18,6 +20,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The player has clicked the handle of the House's front or back door (network.HouseDoorHandlePayload). For the moment
@@ -29,6 +32,10 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
  *
  * <p>If the held frame of that crossing lasts past {@link #RATTLE_AFTER_NANOS}, the handle rattles once, so a slow load
  * reads as a door that sticks.
+ *
+ * <p>Once the held frame of any crossing has lifted, the server is told (network.HouseTransitionLiftedPayload), and a door
+ * crossed by its handle opens on the far side. One crossing can show two held frames, one as the level is switched and one
+ * as the player arrives, so the frame counts as lifted only once no held frame is showing.
  */
 @EventBusSubscriber(modid = TheOldestHouse.MOD_ID, value = Dist.CLIENT)
 public final class HouseDoorHandleClient {
@@ -38,7 +45,10 @@ public final class HouseDoorHandleClient {
     private static final double HANDLE_HEIGHT = 0.9D;
 
     private static int token = -1;
+    /** A crossing whose held frame has gone; the server is told once no other has taken its place. */
+    private static int liftedToken = -1;
     private static boolean rattled;
+    private static long heldSince;
     private static LocalPlayer turning;
     private static long turnStart;
     private static float fromYaw, fromPitch, byYaw, byPitch;
@@ -49,6 +59,7 @@ public final class HouseDoorHandleClient {
     public static void begin(int transitionToken, BlockPos door) {
         token = transitionToken;
         rattled = false;
+        heldSince = 0L;
         turning = null;
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -78,11 +89,23 @@ public final class HouseDoorHandleClient {
     /** After the mouse has turned the player this frame and before anything is drawn: the turn overrides it. */
     @SubscribeEvent
     public static void frame(RenderFrameEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (liftedToken >= 0 && !(mc.screen instanceof ReceivingLevelScreen)) {
+            // The player now sees the far side: a door they came through by its handle may open.
+            int lifted = liftedToken;
+            liftedToken = -1;
+            if (lifted == token) {
+                token = -1;
+            }
+            if (mc.getConnection() != null) {
+                PacketDistributor.sendToServer(new HouseTransitionLiftedPayload(lifted));
+            }
+        }
         LocalPlayer player = turning;
         if (player == null) {
             return;
         }
-        if (Minecraft.getInstance().player != player || player.isRemoved()) {
+        if (mc.player != player || player.isRemoved()) {
             // The crossing has made a new player; the turn is over.
             turning = null;
             return;
@@ -101,9 +124,24 @@ public final class HouseDoorHandleClient {
         }
     }
 
-    /** From the held frame each tick: the handle rattles once if a crossing by it is held past the limit. */
-    static void holding(int transitionToken, long openedAt) {
-        if (transitionToken < 0 || transitionToken != token || rattled || System.nanoTime() - openedAt < RATTLE_AFTER_NANOS) {
+    /** When the last turn began ({@link System#nanoTime}), for the client proof (client.DoorSwingSocketClient). */
+    static long turnStartedAt() {
+        return turnStart;
+    }
+
+    /**
+     * From the held frame each tick: the handle rattles once if a crossing by it is held past the limit, counted from the
+     * crossing's first held frame.
+     */
+    static void holding(int transitionToken) {
+        if (transitionToken < 0 || transitionToken != token || rattled) {
+            return;
+        }
+        long now = System.nanoTime();
+        if (heldSince == 0L) {
+            heldSince = now;
+        }
+        if (now - heldSince < RATTLE_AFTER_NANOS) {
             return;
         }
         rattled = true;
@@ -111,16 +149,18 @@ public final class HouseDoorHandleClient {
                 0.45F, 0.95F, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0.0D, 0.0D, 0.0D, true));
     }
 
-    /** The held frame has lifted: the handle's part in this crossing is over. */
-    static void lifted(int transitionToken) {
-        if (transitionToken == token) {
-            token = -1;
+    /** A held frame of the crossing with this token has gone (another may be taking its place). */
+    static void heldFrameGone(int transitionToken) {
+        if (transitionToken >= 0) {
+            liftedToken = transitionToken;
         }
     }
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         token = -1;
+        liftedToken = -1;
+        heldSince = 0L;
         turning = null;
     }
 }
