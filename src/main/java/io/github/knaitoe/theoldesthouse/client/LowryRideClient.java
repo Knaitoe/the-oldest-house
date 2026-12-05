@@ -1,13 +1,193 @@
 package io.github.knaitoe.theoldesthouse.client;
 
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
+import io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock;
+import io.github.knaitoe.theoldesthouse.labyrinth.LowryCoach;
+import io.github.knaitoe.theoldesthouse.labyrinth.LowryRegistry;
+import io.github.knaitoe.theoldesthouse.labyrinth.LowryRide;
+import io.github.knaitoe.theoldesthouse.labyrinth.LowrySite;
+import io.github.knaitoe.theoldesthouse.labyrinth.NovelRooms;
 import io.github.knaitoe.theoldesthouse.network.LowryRidePayload;
 import javax.annotation.Nullable;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 
-/** 0.4.770, Until Evening: the night coach's ride as this reader last heard it (LowryRidePayload). The road, the snow and the coach's
- * sounds are drawn from it. */
+/**
+ * 0.4.770, Until Evening: the night coach's ride as this reader last heard it (LowryRidePayload), and what it looks and sounds like.
+ * Everything is placed from the payload's coach: the snow closing in (fog, white over the change of coach), the road going by the
+ * windows (a snow pole every sixteen blocks, banks every seven, coming out of the fog ahead), the headlights on the snow in front,
+ * the snow falling and, on the road, carried past, and the engine, the wind and, in the waiting room, the lights. All of it stops when
+ * the reader leaves the place or logs out.
+ */
+@EventBusSubscriber(modid=TheOldestHouse.MOD_ID,value=Dist.CLIENT)
 public final class LowryRideClient {
     private LowryRideClient(){}
     @Nullable private static LowryRidePayload ride;
-    public static void accept(LowryRidePayload p){ride=p;}
+    /** When the last payload came, so a reader still being moved in is not taken for one who has left. */
+    private static long received;
+    public static void accept(LowryRidePayload p){ride=p;var mc=Minecraft.getInstance();received=mc.level==null?0:mc.level.getGameTime();}
     @Nullable public static LowryRidePayload ride(){return ride;}
+
+    /** Outdoors at Lowry: the blizzard close; aboard: a little further, out of the windows; white over the change of coach. */
+    static final float OUT_END=14,RIDING_END=20,WHITE_END=1.5F;
+    static final float[] OUT_COLOUR={.16F,.18F,.22F},WHITE_COLOUR={.82F,.84F,.88F};
+    private enum Fog{NONE,OUTSIDE,RIDING}
+    private static Fog fog=Fog.NONE;
+    /** The leg and distance as of this tick; the frame carries the distance on by the speed. */
+    private static LowryRide.Leg leg=LowryRide.Leg.TO_KIOSK;private static int legTicks,sinceShut=-1;private static double distance,speed;
+    private static Loop engine,idle,wind,hum;
+
+    static LowryRide.Leg leg(LowryRidePayload r){var all=LowryRide.Leg.values();return all[Mth.clamp(r.leg(),0,all.length-1)];}
+    static BlockPos origin(char coach){return coach=='K'?LowrySite.K:coach=='B'?LowrySite.B:LowrySite.R;}
+    /** The place's corner, from the coach the ride is in. */
+    static BlockPos base(LowryRidePayload r){return r.coachOrigin().subtract(origin(leg(r).coach()));}
+    private static boolean inPlace(BlockPos b,Vec3 at){
+        return new AABB(b.getX()+LowrySite.WEST,b.getY()+LowrySite.BOTTOM,b.getZ()+LowrySite.NORTH,b.getX()+LowrySite.EAST+1,b.getY()+LowrySite.TOP+1,b.getZ()+LowrySite.SOUTH+1).contains(at);
+    }
+
+    private static void clear(){
+        ride=null;fog=Fog.NONE;var mc=Minecraft.getInstance();
+        for(var l:new Loop[]{engine,idle,wind,hum})if(l!=null)mc.getSoundManager().stop(l);
+        engine=idle=wind=hum=null;
+    }
+
+    @SubscribeEvent public static void tick(ClientTickEvent.Post e){
+        var mc=Minecraft.getInstance();var r=ride;
+        if(r==null)return;
+        if(mc.level==null||mc.player==null||!mc.level.dimension().equals(NovelRooms.dimension(LabyrinthPlace.UNTIL_EVENING))){clear();return;}
+        var b=base(r);var me=mc.player;long now=mc.level.getGameTime();
+        if(!inPlace(b,me.position())){if(now-received>40)clear();return;}
+        leg=leg(r);legTicks=(int)Mth.clamp(now-r.legStart(),0,Integer.MAX_VALUE);sinceShut=r.doorShutAt()<0?-1:(int)Mth.clamp(now-r.doorShutAt(),0,Integer.MAX_VALUE);
+        speed=LowryRide.speed(leg,legTicks);distance=LowryRide.distance(leg,legTicks);
+        float white=(float)LowryRide.whiteout(leg,legTicks,sinceShut);
+        boolean aboard=LowryCoach.aboard(r.coachOrigin(),me.position());
+        var eye=BlockPos.containing(me.getEyePosition());boolean outdoors=mc.level.canSeeSky(eye);
+        boolean waiting=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(b)).contains(me.position());
+        fog=aboard?Fog.RIDING:outdoors||nearOpenDoorway(eye)?Fog.OUTSIDE:Fog.NONE;
+        sounds(mc,aboard,outdoors,waiting,white);
+        snow(mc,r,aboard,outdoors);
+    }
+
+    /** An open way out within two blocks: a bay door rolled up, the front leaf or a coach's door standing open. */
+    private static boolean nearOpenDoorway(BlockPos eye){
+        var l=Minecraft.getInstance().level;
+        for(var at:BlockPos.betweenClosed(eye.offset(-2,-2,-2),eye.offset(2,2,2))){
+            var s=l.getBlockState(at);
+            if(LowryBlock.is(s,LowryBlock.Kind.BAY_DOOR)&&LowryBlock.stage(s)==0)return true;
+            if((LowryBlock.is(s,LowryBlock.Kind.FRONT_LEAF)||LowryBlock.is(s,LowryBlock.Kind.FRONT_DOOR))&&LowryBlock.stage(s)==1)return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------ sound
+    /** One looping sound at the listener, easing toward the loudness and pitch it is asked for, and stopping once it has faded out. */
+    private static final class Loop extends AbstractTickableSoundInstance {
+        float want,wantPitch=1F;
+        Loop(SoundEvent e,SoundSource s,float pitch){super(e,s,SoundInstance.createUnseededRandom());looping=true;relative=true;attenuation=Attenuation.NONE;volume=.001F;this.pitch=pitch;wantPitch=pitch;}
+        @Override public boolean canStartSilent(){return true;}
+        @Override public void tick(){volume=Math.max(0,volume+(want-volume)*.12F);pitch+=(wantPitch-pitch)*.2F;if(want<=0&&volume<.003F)stop();}
+    }
+    /** A loop started only once it is to be heard, so its subtitle comes when it does. */
+    @Nullable private static Loop loop(Minecraft mc,@Nullable Loop l,SoundEvent e,SoundSource s,float want,float pitch){
+        if(l==null||l.isStopped()){if(want<=0)return null;l=new Loop(e,s,pitch);mc.getSoundManager().play(l);}
+        l.want=want;l.wantPitch=pitch;return l;
+    }
+    /** The engine pulling while the coach moves, idling while it stands with the reader aboard; the wind aboard and out in it; the lights'
+     * hum in the waiting room. */
+    private static void sounds(Minecraft mc,boolean aboard,boolean outdoors,boolean waiting,float white){
+        float pull=Mth.clamp((float)(speed-.05)/.15F,0,1);
+        engine=loop(mc,engine,LowryRegistry.ENGINE.get(),SoundSource.BLOCKS,aboard&&speed>.05?.7F*pull:0,.8F+(float)speed/2);
+        idle=loop(mc,idle,LowryRegistry.IDLE.get(),SoundSource.BLOCKS,aboard?.45F*(1-pull):0,1F);
+        wind=loop(mc,wind,LowryRegistry.WIND.get(),SoundSource.AMBIENT,aboard?.3F+.4F*white:outdoors?.75F+.25F*white:0,.9F+.2F*(float)(speed/LowryRide.CRUISE));
+        hum=loop(mc,hum,LowryRegistry.HUM.get(),SoundSource.AMBIENT,waiting&&!outdoors?.3F:0,1F);
+    }
+
+    // ------------------------------------------------------------------ snow
+    /** About forty flakes a tick within ten blocks wherever the sky is open, more in the headlights; on the road they are carried past. */
+    private static void snow(Minecraft mc,LowryRidePayload r,boolean aboard,boolean outdoors){
+        if(!aboard&&!outdoors)return;var l=mc.level;var me=mc.player;var rnd=l.random;double drift=aboard?speed:.02;
+        for(int i=0;i<40;i++){
+            double x=me.getX()+(rnd.nextDouble()*2-1)*10,y=me.getY()-1+rnd.nextDouble()*7,z=me.getZ()+(rnd.nextDouble()*2-1)*10;
+            if(l.canSeeSky(BlockPos.containing(x,y,z)))l.addParticle(ParticleTypes.SNOWFLAKE,x,y,z,(rnd.nextDouble()-.5)*.03,-.02,drift);
+        }
+        var o=r.coachOrigin();
+        for(int i=0;i<12;i++){
+            double x=o.getX()-2.5+rnd.nextDouble()*6,y=o.getY()-1+rnd.nextDouble()*3,z=o.getZ()-16-rnd.nextDouble()*18;
+            if(l.canSeeSky(BlockPos.containing(x,y,z)))l.addParticle(ParticleTypes.SNOWFLAKE,x,y,z,(rnd.nextDouble()-.5)*.03,-.02,drift);
+        }
+    }
+
+    // ------------------------------------------------------------------ fog
+    private static float white(){return ride==null?0:(float)LowryRide.whiteout(leg,legTicks,sinceShut);}
+    @SubscribeEvent public static void fog(ViewportEvent.RenderFog e){
+        if(fog==Fog.NONE||ride==null)return;
+        float w=white();float end=Mth.lerp(w,fog==Fog.RIDING?RIDING_END:OUT_END,WHITE_END);
+        e.setNearPlaneDistance(0);e.setFarPlaneDistance(e.getMode()==FogRenderer.FogMode.FOG_SKY?end*.5F:end);e.setCanceled(true);
+    }
+    @SubscribeEvent public static void fog(ViewportEvent.ComputeFogColor e){
+        if(fog==Fog.NONE||ride==null)return;float w=white();
+        e.setRed(Mth.lerp(w,OUT_COLOUR[0],WHITE_COLOUR[0]));e.setGreen(Mth.lerp(w,OUT_COLOUR[1],WHITE_COLOUR[1]));e.setBlue(Mth.lerp(w,OUT_COLOUR[2],WHITE_COLOUR[2]));
+    }
+
+    // ------------------------------------------------------------------ the road and the lights
+    static final int POLE_EVERY=16,BANK_EVERY=7,FROM=-60,TO=30;
+    /** The outside of the coach's front wall, where the windshield stands on the dash; the headlights shine on from its foot. */
+    static final int WINDSHIELD_FOOT=-16;
+    /** Where one of a row of things spaced {@code every} apart stands, {@code d} blocks into the drive: they come out of the fog at
+     * {@code FROM} ahead of the coach's rear wall and go by toward the back, and are drawn up to {@code TO} behind it. */
+    static double along(int j,int every,int count,double d){return FROM+((j*every+d)%(every*count));}
+    @SubscribeEvent public static void draw(RenderLevelStageEvent e){
+        if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS)return;
+        var r=ride;var mc=Minecraft.getInstance();if(r==null||mc.level==null)return;
+        var o=r.coachOrigin();var cam=e.getCamera().getPosition();var pose=e.getPoseStack();var buffers=mc.renderBuffers().bufferSource();
+        float partial=e.getPartialTick().getGameTimeDeltaPartialTick(false);
+        if(leg==LowryRide.Leg.TO_KIOSK||leg==LowryRide.Leg.TO_LOWRY){
+            double d=distance+speed*partial;int light=LevelRenderer.getLightColor(mc.level,o.offset(6,0,-8));
+            var pole=LowryBlock.of(LowryBlock.Kind.SNOW_POLE,Direction.NORTH,0);
+            int poles=(TO-FROM)/POLE_EVERY+1,banks=(TO-FROM)/BANK_EVERY+1;
+            for(int j=0;j<poles;j++){double z=along(j,POLE_EVERY,poles,d);if(z<=TO)block(mc,pose,buffers,cam,pole,o.getX()+6,o.getY()-1,o.getZ()+z,light);}
+            for(int j=0;j<banks;j++){double z=along(j,BANK_EVERY,banks,d);if(z>TO)continue;
+                for(int side:new int[]{-6,7})for(int k=0;k<2;k++){
+                    int layers=4+Math.floorMod(j*3+side+k*2,5);
+                    block(mc,pose,buffers,cam,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,layers),o.getX()+side,o.getY()-1,o.getZ()+z+k,light);
+                }
+            }
+        }
+        // The headlights: two beams on the snow from the windshield's foot, eighteen blocks on.
+        float y=(float)(o.getY()-1+.03-cam.y),near=(float)(o.getZ()+WINDSHIELD_FOOT-cam.z),far=near-18;
+        for(int side=-1;side<=1;side+=2){
+            float x0=(float)(o.getX()+(side<0?-2:1)-cam.x),x1=(float)(o.getX()+(side<0?0:3)-cam.x);
+            StateRouteRenderer.flat(pose,buffers,"beam",x0,far,x1,near,y,.5F);
+        }
+        buffers.endBatch();
+    }
+    private static void block(Minecraft mc,com.mojang.blaze3d.vertex.PoseStack pose,net.minecraft.client.renderer.MultiBufferSource buffers,Vec3 cam,net.minecraft.world.level.block.state.BlockState s,double x,double y,double z,int light){
+        pose.pushPose();pose.translate(x-cam.x,y-cam.y,z-cam.z);
+        mc.getBlockRenderer().renderSingleBlock(s,pose,buffers,light,OverlayTexture.NO_OVERLAY);
+        pose.popPose();
+    }
+
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){clear();}
 }

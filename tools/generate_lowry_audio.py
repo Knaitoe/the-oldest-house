@@ -1,0 +1,200 @@
+"""Original sounds for Until Evening (0.4.770, docs/UNTIL_EVENING_0_4_770.md):
+- the night coach's engine pulling, and idling at a stop (loops);
+- the wind driving snow at the coach and the terminal (a loop);
+- the coach's door, a hiss of air and the fold of the leaf;
+- the kiosk's register keyed and its drawer, and the kiosk's bell rung once;
+- the terminal's lights humming (a loop);
+- the bay doors rolling down, slat over slat, to the floor.
+
+Synthesized from oscillators and noise with Movie Night's building blocks; no recordings. The loops are made to wrap: every tone
+has a whole number of cycles in the loop, every swell repeats a whole number of times, and their noise is shaped in one pass over
+the whole loop, so the end runs into the start. Existing files are kept.
+"""
+import json
+import sys
+from pathlib import Path
+
+ROWS = {
+    'engine': ('Coach engine runs', 24),
+    'idle': ('Coach engine idles', 20),
+    'wind': ('Wind drives snow', 24),
+    'coach_door': ('Coach door hisses', 16),
+    'register': ('Register rings up', 12),
+    'kiosk_bell': ('Bell rings', 16),
+    'hum': ('Lights hum', 12),
+    'bay_door': ('Bay doors roll down', 32),
+}
+LOOPS = {'engine': 4.0, 'idle': 3.0, 'wind': 6.0, 'hum': 4.0}
+ASSET_ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
+
+
+def entry(name, reach):
+    return {'sounds': [{'name': f'the_oldest_house:lowry/{name}', 'attenuation_distance': reach}], 'subtitle': f'subtitles.the_oldest_house.lowry.{name}'}
+
+
+def check():
+    sounds = json.loads((ASSET_ROOT / 'sounds.json').read_text())
+    lang = json.loads((ASSET_ROOT / 'lang/en_us.json').read_text())
+    for name, (subtitle, reach) in ROWS.items():
+        path = ASSET_ROOT / f'sounds/lowry/{name}.ogg'
+        assert path.exists() and path.stat().st_size > 1000, path
+        assert sounds[f'lowry.{name}'] == entry(name, reach), name
+        assert lang[f'subtitles.the_oldest_house.lowry.{name}'] == subtitle, name
+    print(f'Verified Until Evening\'s {len(ROWS)} original cues.')
+
+
+if __name__ == '__main__' and '--check' in sys.argv:
+    check()
+    sys.exit(0)
+
+import numpy as np  # noqa: E402
+import soundfile  # noqa: E402
+from generate_movie_night_audio import ASSETS, RATE, seconds, times, band, envelope, adsr, place, normalized, update  # noqa: E402
+
+rng = np.random.default_rng(770)
+
+
+def periodic_noise(n, low, high):
+    """Noise shaped in one pass over the whole loop, so it wraps: a band from low to high Hz, unit loudness."""
+    f = np.fft.rfftfreq(n, 1 / RATE)
+    spectrum = np.fft.rfft(rng.standard_normal(n)) * (f / (f + low)) ** 2 / (1 + (f / high) ** 6)
+    x = np.fft.irfft(spectrum, n=n)
+    return x / max(np.std(x), 1e-8)
+
+
+def cycles(t, length, hz):
+    """A frequency moved to the nearest whole number of cycles in the loop."""
+    return 2 * np.pi * round(hz * length) / length * t
+
+
+def engine():
+    length = LOOPS['engine']
+    n = seconds(length)
+    t = times(n)
+    # A diesel at road speed: a low fundamental and its harmonics, the cylinders' beat on top, and road roar under the floor.
+    fire = 0.75 + 0.25 * np.sin(cycles(t, length, 9.0)) ** 2
+    rumble = sum(a * np.sin(cycles(t, length, 36 * k)) for k, a in ((1, 1.0), (2, 0.6), (3, 0.35), (4, 0.2), (6, 0.08)))
+    roar = periodic_noise(n, 60, 420) * 0.35 + periodic_noise(n, 400, 1600) * 0.06
+    return np.tanh((rumble * fire * 0.5 + roar) * 1.4)
+
+
+def idle():
+    length = LOOPS['idle']
+    n = seconds(length)
+    t = times(n)
+    # Lower and rougher: the beat uneven, the body shaking, nothing of the road.
+    beat = 0.6 + 0.25 * np.sin(cycles(t, length, 6.0)) + 0.15 * np.sin(cycles(t, length, 4.0) + 1.3)
+    body = sum(a * np.sin(cycles(t, length, 24 * k)) for k, a in ((1, 1.0), (2, 0.7), (3, 0.45), (5, 0.15)))
+    rattle = periodic_noise(n, 90, 700) * 0.18 * (0.5 + 0.5 * np.sin(cycles(t, length, 12.0)) ** 8)
+    return np.tanh((body * beat * 0.55 + rattle) * 1.6)
+
+
+def wind():
+    length = LOOPS['wind']
+    n = seconds(length)
+    t = times(n)
+    # Gusts that swell and drop, snow hissing on the glass, and a thin whistle through a seal at the top of each gust.
+    gust = 0.55 + 0.25 * np.sin(cycles(t, length, 1 / 6)) + 0.12 * np.sin(cycles(t, length, 2 / 6) + 0.7) + 0.08 * np.sin(cycles(t, length, 3 / 6) + 2.1)
+    body = periodic_noise(n, 180, 1500)
+    hiss = periodic_noise(n, 2500, 7000) * 0.25
+    whistle = periodic_noise(n, 820, 980) * 0.3 * np.clip(gust - 0.7, 0, 1) * 3
+    return (body * gust + hiss * gust ** 2 + whistle) * 0.5
+
+
+def hum():
+    length = LOOPS['hum']
+    n = seconds(length)
+    t = times(n)
+    # Mains hum from the tubes' ballasts, with the buzz of their harmonics and a faint flutter.
+    tone = sum(a * np.sin(cycles(t, length, 60 * k)) for k, a in ((1, 0.5), (2, 1.0), (3, 0.3), (4, 0.25), (6, 0.12), (8, 0.08), (12, 0.04)))
+    flutter = 1 + 0.04 * np.sin(cycles(t, length, 0.5)) + 0.02 * np.sin(cycles(t, length, 1.75))
+    return tone * flutter + periodic_noise(n, 2000, 6000) * 0.02
+
+
+def coach_door():
+    n = seconds(1.2)
+    out = np.zeros(n)
+    # The air let go, then the leaf folding back and stopping.
+    k = seconds(0.55)
+    place(out, band(rng.standard_normal(k), 1800, 9000) * adsr(k, 0.01, 0.35) * 0.7, 0.0)
+    k = seconds(0.35)
+    t = times(k)
+    place(out, band(rng.standard_normal(k), 200, 1600) * envelope(k, 0.02, 0.12) * 0.35, 0.45)
+    k = seconds(0.2)
+    t = times(k)
+    clunk = (band(rng.standard_normal(k), 60, 500) + np.sin(2 * np.pi * 95 * t) * 0.8) * envelope(k, 0.001, 0.05)
+    place(out, clunk * 0.9, 0.82)
+    return out
+
+
+def register():
+    n = seconds(1.0)
+    out = np.zeros(n)
+    # Three keys, the drawer running out on its rollers, and the bell in the till.
+    for at in (0.0, 0.11, 0.21):
+        k = seconds(0.05)
+        place(out, band(rng.standard_normal(k), 1200, 6000) * envelope(k, 0.0005, 0.008) * 0.6, at)
+    k = seconds(0.32)
+    t = times(k)
+    rollers = band(rng.standard_normal(k), 300, 2200) * (0.6 + 0.4 * np.sin(2 * np.pi * 40 * t)) * adsr(k, 0.02, 0.08) * 0.45
+    place(out, rollers, 0.34)
+    k = seconds(0.1)
+    place(out, band(rng.standard_normal(k), 80, 700) * envelope(k, 0.001, 0.03) * 0.7, 0.64)
+    k = seconds(0.5)
+    t = times(k)
+    ding = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((1760, 1.0), (3520, 0.3), (4840, 0.15))) * envelope(k, 0.001, 0.18) * 0.35
+    place(out, ding, 0.38)
+    return out
+
+
+def kiosk_bell():
+    n = seconds(1.6)
+    out = np.zeros(n)
+    # A counter bell struck once: a bright tap and its uneven partials dying away.
+    k = seconds(1.5)
+    t = times(k)
+    ring = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in ((2480, 1.0, 0.55), (5960, 0.45, 0.25), (8170, 0.2, 0.12), (2493, 0.6, 0.6)))
+    k2 = seconds(0.02)
+    place(out, band(rng.standard_normal(k2), 3000, 10000) * envelope(k2, 0.0002, 0.004) * 0.5, 0.0)
+    place(out, ring * 0.5, 0.0)
+    return out
+
+
+def bay_door():
+    n = seconds(2.8)
+    out = np.zeros(n)
+    # Slat over slat as the door unrolls, quicker as it goes, a low drum of the steel, and the bottom rail hitting the floor.
+    at = 0.0
+    while at < 2.2:
+        k = seconds(0.06)
+        t = times(k)
+        clank = band(rng.standard_normal(k), 400, 4200) * envelope(k, 0.0005, 0.015) + np.sin(2 * np.pi * (700 + 300 * rng.random()) * t) * envelope(k, 0.0005, 0.02) * 0.3
+        place(out, clank * (0.35 + 0.25 * rng.random()), at)
+        at += 0.075 - 0.025 * at / 2.2 + 0.01 * rng.random()
+    k = seconds(2.3)
+    t = times(k)
+    drum = band(rng.standard_normal(k), 50, 300) * adsr(k, 0.2, 0.3) * (0.7 + 0.3 * np.sin(2 * np.pi * 7 * t)) * 0.4
+    place(out, drum, 0.0)
+    k = seconds(0.5)
+    t = times(k)
+    thud = (band(rng.standard_normal(k), 40, 400) + np.sin(2 * np.pi * 62 * t)) * envelope(k, 0.001, 0.12)
+    place(out, thud * 0.9, 2.25)
+    return out
+
+
+MAKERS = {'engine': engine, 'idle': idle, 'wind': wind, 'coach_door': coach_door, 'register': register, 'kiosk_bell': kiosk_bell, 'hum': hum, 'bay_door': bay_door}
+
+
+def main():
+    folder = ASSETS / 'sounds/lowry'
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, (subtitle, reach) in ROWS.items():
+        target = folder / f'{name}.ogg'
+        if not target.exists():
+            soundfile.write(str(target), normalized(MAKERS[name]()).astype(np.float32), RATE, format='OGG', subtype='VORBIS')
+        update(ASSETS / 'sounds.json', f'lowry.{name}', entry(name, reach))
+        update(ASSETS / 'lang/en_us.json', f'subtitles.the_oldest_house.lowry.{name}', subtitle)
+
+
+if __name__ == '__main__':
+    main()
