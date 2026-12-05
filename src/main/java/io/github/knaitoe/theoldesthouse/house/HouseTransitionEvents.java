@@ -629,12 +629,8 @@ public final class HouseTransitionEvents {
         pending.wait = HANDLE_TICKS;
         pending.byHandle = true;
         BlockPos lower = origin.offset(door.x(), door.y(), door.z());
-        MinecraftServer server = player.getServer();
-        for (ServerLevel side : new ServerLevel[]{server.getLevel(HouseDimensions.INTERIOR), server.overworld()}) {
-            if (side != null) {
-                side.playSound(null, lower, LATCH, SoundSource.BLOCKS, 0.3F, side.getRandom().nextFloat() * 0.1F + 0.75F);
-            }
-        }
+        // Played on the clicking player's side; the House's sound bridge (HouseSoundBridge) carries it to the other.
+        level.playSound(null, lower, LATCH, SoundSource.BLOCKS, 0.3F, level.getRandom().nextFloat() * 0.1F + 0.75F);
         HousePackets.send(player, new HouseDoorHandlePayload(pending.token, lower));
     }
 

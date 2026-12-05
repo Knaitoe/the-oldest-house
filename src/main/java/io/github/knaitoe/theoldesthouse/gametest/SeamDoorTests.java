@@ -101,8 +101,8 @@ public final class SeamDoorTests {
         h.assertTrue(context.size()==1,"the crossing's context is sent to the clicking player: "+context.size());
         return context.getFirst().token();
     }
-    private static boolean latch(List<Packet<?>> packets){
-        return packets.stream().anyMatch(s->s instanceof ClientboundSoundPacket sound&&HouseTransitionEvents.isLatch(sound.getSound().value()));
+    private static long latches(List<Packet<?>> packets){
+        return packets.stream().filter(s->s instanceof ClientboundSoundPacket sound&&HouseTransitionEvents.isLatch(sound.getSound().value())).count();
     }
 
     @GameTest(template="empty",batch="seam_exit",timeoutTicks=110)
@@ -180,9 +180,10 @@ public final class SeamDoorTests {
     }
 
     @AfterBatch(batch="seam_handle") public static void handleCleanup(ServerLevel level){
-        if(watcher!=null){NativeTestPlayers.remove(watcher);watcher=null;}cleanup();
+        if(watcher!=null){NativeTestPlayers.remove(watcher);watcher=null;}
+        if(listener!=null){NativeTestPlayers.remove(listener);listener=null;}cleanup();
     }
-    private static ServerPlayer watcher;
+    private static ServerPlayer watcher,listener;
 
     /**
      * The crossing's order: the click waits six ticks while the latch clicks, the switch is made with the door shut, the door
@@ -197,14 +198,20 @@ public final class SeamDoorTests {
         p.teleportTo(f.inside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()+2.5,180,0);p.setDeltaMovement(Vec3.ZERO);
         // In the hall behind them, too far off to hold the door open.
         w.teleportTo(f.inside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()+5.5,180,0);w.setDeltaMovement(Vec3.ZERO);
-        sent(p);sent(w);
+        // And one in the yard, on the door's other side.
+        listener=NativeTestPlayers.survival(h,"handle_yard");var l=listener;l.setNoGravity(true);
+        l.teleportTo(f.outside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()-3.5,0,0);l.setDeltaMovement(Vec3.ZERO);
+        sent(p);sent(w);sent(l);
         var click=click(f,p);
         h.assertTrue(click.isCanceled()&&HouseTransitionEvents.pendingPhase(p)==HouseTransitionEvents.Phase.PREPARED,"the handle queues the crossing");
         var atClick=sent(p);int token=token(h,atClick);
         var handle=payloads(atClick,HouseDoorHandlePayload.class);
         h.assertTrue(handle.size()==1&&handle.getFirst().token()==token&&handle.getFirst().door().equals(f.lower),"the clicking player is told to turn to this door: "+handle);
-        h.assertTrue(latch(atClick),"the latch clicks for the player at the handle");
-        h.assertTrue(latch(sent(w)),"and for anyone near the door");
+        long atHandle=latches(atClick),inHall=latches(sent(w)),inYard=latches(sent(l));
+        h.assertTrue(atHandle==1,"the latch clicks once for the player at the handle: "+atHandle);
+        h.assertTrue(inHall==1,"and once for anyone near the door on their side: "+inHall);
+        h.assertTrue(inYard==1,"and once for anyone near it on the other side: "+inYard);
+        NativeTestPlayers.remove(l);listener=null;
         h.assertTrue(click(f,p).isCanceled()&&HouseTransitionEvents.isPending(p),"a second click while the handle turns changes nothing");
         for(int i=1;i<=HANDLE;i++){int at=i;h.runAfterDelay(at,()->{
             tick(p);h.assertTrue(p.serverLevel()==f.inside&&HouseTransitionEvents.isPending(p),"no move while the handle turns: tick "+at);f.assertDoor(h,false);
