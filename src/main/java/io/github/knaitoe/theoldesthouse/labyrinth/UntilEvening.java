@@ -131,18 +131,21 @@ public final class UntilEvening {
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var l=p.serverLevel();long now=l.getGameTime();
         var r=RUNS.computeIfAbsent(b.asLong(),k->restore(l,b,p.getUUID(),now));r.now=now;
-        if(own.getLong("LowryRun")!=r.id)own.putLong("LowryRun",r.id);
+        if(own.getLong("LowryRun")!=r.id){
+            // A new ride: nothing of an old one is the reader's on it, neither what they carry nor what they bought, were owed or chose.
+            LowryThings.reclaim(p);own.remove("Kiosk");own.remove("Committed");own.remove(LowryThings.OWED);own.putLong("LowryRun",r.id);
+        }
         r.roll.add(p.getUUID());
         if(r.committed.contains(p.getUUID()))placeCommitted(l,r,p);else board(l,r,p);
         send(p,r);save(l,r);
         if(!LowryThings.has(p,LowryRegistry.TICKET.get(),r.id,own))LowryThings.lend(p,LowryThings.ticket(p),r.id,own);
     }
-    /** A reader logging back in to a copy still running is put aboard the coach the ride is in; one whose copy was let go arrives again
-     * (LiteraryVignettes.returned). */
+    /** A reader logging back in to a copy still running comes in as on arrival: aboard the coach the ride is in, and fresh if the ride is
+     * a new one. One whose copy was let go arrives again (LiteraryVignettes.returned). */
     @SubscribeEvent public static void loggedIn(PlayerEvent.PlayerLoggedInEvent e){
         if(!(e.getEntity() instanceof ServerPlayer p)||LiteraryVignettes.current(p)!=PLACE||!IndianLakeRooms.inside(p,PLACE))return;
-        var b=LiteraryVignettes.base(p,PLACE);var r=b==null?null:run(b);if(r==null)return;
-        r.roll.add(p.getUUID());if(r.committed.contains(p.getUUID()))placeCommitted(p.serverLevel(),r,p);else board(p.serverLevel(),r,p);send(p,r);
+        var b=LiteraryVignettes.base(p,PLACE);if(b==null||run(b)==null)return;
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);arrive(p,b,own);LiteraryVignettes.save(d,p.getUUID(),PLACE,own);
     }
     /** A reader who has stepped down is never put back aboard. They stay where they are, unless that is in a coach, where they are put
      * down on the bay at B's step, or inside the waiting room once the bay doors are down. */
@@ -192,19 +195,16 @@ public final class UntilEvening {
     }
 
     /** The bay: a reader whose feet are on it, clear of B, has stepped down and is committed to the run. B's door stands open while
-     * anyone aboard is still to choose, and never once the bay doors are down. The bay doors roll down once every reader of the party is
-     * in the waiting room, stepped down; a reader logged out holds them up, since they may come back to the bay. */
+     * anyone is still to choose or is in B at all, and never once the bay doors are down. The bay doors roll down once every reader in
+     * the copy is in the waiting room, stepped down; a reader who is gone does not hold them up (the camp goes on without them). */
     private static void bay(ServerLevel l,Run r,List<ServerPlayer> in,int t){
         var coach=r.base.offset(LowrySite.B);var bay=LowrySite.BAY.move(Vec3.atLowerCornerOf(r.base));
         for(var p:in)if(!r.committed.contains(p.getUUID())&&bay.contains(p.position())&&LowryCoach.clear(coach,p.getBoundingBox()))commit(l,r,p);
-        boolean open=t>=LowryRide.DOOR_OPENS_AT&&!r.bayDown&&in.stream().anyMatch(p->!r.committed.contains(p.getUUID()));
+        boolean open=t>=LowryRide.DOOR_OPENS_AT&&!r.bayDown&&in.stream().anyMatch(p->!r.committed.contains(p.getUUID())||!LowryCoach.clear(coach,p.getBoundingBox()));
         if(open!=r.bayOpen){r.bayOpen=open;LowryCoach.setFrontDoor(l,coach,open);}
         if(r.bayDown||open||in.stream().noneMatch(p->r.committed.contains(p.getUUID())))return;
         var room=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(r.base));
-        for(var id:r.roll){
-            var p=l.getServer().getPlayerList().getPlayer(id);if(p==null)return;
-            if(in.contains(p)&&!(r.committed.contains(id)&&room.contains(p.position())))return;
-        }
+        for(var p:in)if(!(r.committed.contains(p.getUUID())&&room.contains(p.position())))return;
         r.bayDown=true;LowrySite.bayDoors(l,r.base,true,true);save(l,r);
     }
     private static void commit(ServerLevel l,Run r,ServerPlayer p){

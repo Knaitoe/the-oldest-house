@@ -17,6 +17,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -94,12 +95,19 @@ public final class LowryThings {
         return b!=null&&p.level().dimension().equals(NovelRooms.dimension(UntilEvening.PLACE))&&IndianLakeRooms.bounds(b,UntilEvening.PLACE).contains(p.position());
     }
 
+    /** Whether a reader's body is in a copy of the place, alive or not (at death, {@link #inside} is false: a dead reader takes part in
+     * nothing). */
+    static boolean within(ServerPlayer p){
+        if(!p.level().dimension().equals(NovelRooms.dimension(UntilEvening.PLACE)))return false;
+        var b=LiteraryVignettes.base(p,UntilEvening.PLACE);return b!=null&&IndianLakeRooms.bounds(b,UntilEvening.PLACE).contains(p.position());
+    }
+
     /** Every ten ticks: what is owed to a reader inside, once there is room, if it was lent in their run; every lent thing back from a
-     * reader outside. */
+     * living reader outside. */
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var server=e.getServer();if(server.getTickCount()%10!=4)return;
         for(var p:server.getPlayerList().getPlayers()){
-            if(!inside(p)){if(carries(p))reclaim(p);continue;}
+            if(!inside(p)){if(p.isAlive()&&carries(p))reclaim(p);continue;}
             if(p.getInventory().getFreeSlot()<0)continue;
             var d=LabyrinthData.get(server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
             var owed=own.getList(OWED,Tag.TAG_COMPOUND);if(owed.isEmpty())continue;
@@ -121,12 +129,24 @@ public final class LowryThings {
         var back=s.copy();p.getInventory().add(back);
         if(!back.isEmpty()){var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);owe(p,back,own);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);}
     }
-    /** A reader who dies drops none of it; inside the place it is owed to them, and handed back when they are in it again. */
+    /** A reader who dies in the place is owed every lent thing they carry, before any drop or keepsake is made of their inventory, and is
+     * handed it back when they stand in the place again in the same run. */
+    @SubscribeEvent(priority=EventPriority.HIGHEST) public static void died(LivingDeathEvent e){
+        if(!(e.getEntity() instanceof ServerPlayer p)||!within(p))return;
+        var kept=new ArrayList<ItemStack>();var inv=p.getInventory();
+        for(int i=0;i<inv.getContainerSize();i++)if(lent(inv.getItem(i))){kept.add(inv.getItem(i));inv.setItem(i,ItemStack.EMPTY);}
+        if(lent(p.containerMenu.getCarried())){kept.add(p.containerMenu.getCarried());p.containerMenu.setCarried(ItemStack.EMPTY);}
+        if(kept.isEmpty())return;
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
+        for(var s:kept)owe(p,s,own);
+        LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+    }
+    /** And should any reach the drops after all, none falls: inside the place it is owed. */
     @SubscribeEvent(priority=EventPriority.HIGHEST) public static void drops(LivingDropsEvent e){
         if(!(e.getEntity() instanceof ServerPlayer p))return;
         var kept=new ArrayList<ItemStack>();
         e.getDrops().removeIf(i->{if(!lent(i.getItem()))return false;kept.add(i.getItem().copy());return true;});
-        if(kept.isEmpty()||!inside(p))return;
+        if(kept.isEmpty()||!within(p))return;
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
         for(var s:kept)owe(p,s,own);
         LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);

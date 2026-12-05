@@ -77,8 +77,8 @@ its leg, when the leg began and when K's door shut, in memory and in the House's
 - **Nobody aboard:** the legs go on, so a reader who logs out finds the ride where it would be. A copy nobody is in is let go after
   ten seconds.
 - **Logging back in:** a reader who logs back in to a copy still running is put aboard the coach the ride is in, where they stood. A
-  copy that was let go starts a new ride from the beginning. After a restart, a saved ride resumes only for the readers who were on
-  it.
+  copy that was let go starts a new ride from the beginning, and nothing of the old ride is theirs on it: not what they carried, not
+  what they bought or were owed, and not their step down. After a restart, a saved ride resumes only for the readers who were on it.
 - **The kiosk waits:** K's door never shuts on a reader who is outside. The lot is banked in and the fog hides its edge.
 
 ## The ticket, the kiosk and the receipt
@@ -88,7 +88,8 @@ its leg, when the leg began and when K's door shut, in memory and in the House's
   in quarters (six, or eight if they bought nothing) and a receipt with the day and the hour, 11:52 PM. After that the drawer is
   shut to them.
 - **Lent, not given:** all of it is lent and stays in the place. A reader cannot throw it away or drop it when they die, and it is
-  taken back when they leave. A reader whose hands and pockets are full is owed it, and gets it once there is room.
+  taken back when they leave. A reader whose hands and pockets are full is owed it, and gets it once there is room. A reader who dies
+  in the place is owed all of it, and handed it back when they stand in the place again on the same ride.
 - **The coffee** is drunk from a paper cup, which stays in their hand.
 
 ## The step down
@@ -97,10 +98,11 @@ its leg, when the leg began and when K's door shut, in memory and in the House's
   fade, and their lent things are taken back.
 - **Stepping down:** a reader whose feet are on the bay, clear of B and its doorway, has stepped down. They are committed to the run:
   R's door is held shut for them as for every committed beat, and the rear doors only rattle: "It does not open from this side."
-- **B's door** stays open while anyone aboard has yet to choose. It shuts once every reader in the copy has stepped down or gone.
-- **The bay doors** roll down, all four, with a long rattle, once every reader of the party who is still inside is in the waiting
-  room. A reader who is logged out holds them up, since they may come back to the bay. Once the doors are down, B's door stays shut,
-  and a late reader can only go back the way they came.
+- **B's door** stays open while anyone aboard has yet to choose, or anyone is in B at all, so a reader who stepped down and climbed
+  back in is never shut in. It shuts once every reader in the copy has stepped down or gone, and is out of B.
+- **The bay doors** roll down, all four, with a long rattle, once every reader in the copy has stepped down and is in the waiting
+  room. A reader who is gone, logged out or back in the House, does not hold them up: the camp goes on without them. Once the doors
+  are down, B's door stays shut, and a late reader can only go back the way they came.
 - **Coming back:** a reader who stepped down and comes back is never put aboard. They are set down on the bay at B's step, or inside
   the waiting room once the doors are down.
 
@@ -137,12 +139,12 @@ virtual display), but no proof stages a live ride, and writing one (a server sta
 - **One copy for the party,** one to six readers, with one ride: everyone aboard is moved together, in the white only.
 - **Each reader's own:** their ticket, their purchase, their quarters, their receipt and their commitment are their own record.
 - **Waiting for each other:** the coach waits at the kiosk for anyone outside, and B's door waits for anyone aboard.
-- **Gone readers:** a reader who leaves by a rear door is dropped from the party. One who is logged out keeps their place, and holds
-  the bay doors up.
+- **Gone readers:** a reader who leaves by a rear door is dropped from the party. One who is logged out keeps their place, but does
+  not hold the bay doors up.
 
 ## Tests
 
-`the_oldest_house_until_evening`, 24 tests:
+`the_oldest_house_until_evening`, 27 tests:
 
 - **The place:**
   - it is wired and not dealt;
@@ -165,13 +167,16 @@ virtual display), but no proof stages a live ride, and writing one (a server sta
   - each reader holds their own ticket;
   - the last stop sells one thing;
   - a full inventory is owed, not dropped;
-  - lent things come back.
+  - lent things come back;
+  - a reader who dies is owed their things.
 - **The step down:**
   - stepping down is for good;
   - one down and one aboard;
   - leaving before the bay is allowed;
   - the bay doors come down behind them;
-  - a committed reader is never put back aboard.
+  - a committed reader is never put back aboard;
+  - a committed reader is not shut in B;
+  - the bay doors do not wait for a reader who is gone.
 
 The group sweep (`GroupSweepTests#untilEvening`) takes the place. The cast and two-reader sweeps come with the people in part 2.
 
