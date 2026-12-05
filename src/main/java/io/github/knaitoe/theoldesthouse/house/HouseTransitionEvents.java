@@ -571,8 +571,11 @@ public final class HouseTransitionEvents {
     private static final Map<String, Integer> DOOR_IDLE = new HashMap<>();
     /** Ticks between the click on the handle and the crossing: the latch, and the view turning to the door. */
     public static final int HANDLE_TICKS = 6;
-    /** How long a door crossed by the handle waits, shut, for the client's word that its held frame has lifted. */
-    public static final int DOOR_OPEN_FALLBACK_TICKS = 40;
+    /**
+     * How long a door crossed by the handle waits, shut, for the client's word that its held frame has lifted. A held frame
+     * lasts up to a second and a half, after a first short one, and a slow client's word comes a frame or two later still.
+     */
+    public static final int DOOR_OPEN_FALLBACK_TICKS = 60;
     /** How near a door a player is told of its swing, in either dimension. */
     private static final double SWING_HEARD = 64.0D;
     private static final SoundEvent LATCH = SoundEvents.LEVER_CLICK;

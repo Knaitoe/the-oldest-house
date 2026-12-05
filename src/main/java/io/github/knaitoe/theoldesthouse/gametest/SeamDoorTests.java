@@ -114,12 +114,12 @@ public final class SeamDoorTests {
         f.player=NativeTestPlayers.survival(h,"exit_waiting");var p=f.player;p.setNoGravity(true);
         p.teleportTo(f.inside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()+3.35,180,0);p.setDeltaMovement(Vec3.ZERO);
         var click=click(f,p);h.assertTrue(click.isCanceled()&&HouseTransitionEvents.isPending(p),"the real closed-door handle queues an exit");
-        drive(h,p,1,69);
+        drive(h,p,1,79);
         h.runAfterDelay(CROSS+1,()->{
             h.assertTrue(p.serverLevel()==f.outside&&!HouseTransitionEvents.isPending(p),"the actual native player crosses to the Overworld");
             f.assertDoor(h,false);
         });
-        h.runAfterDelay(70,()->{
+        h.runAfterDelay(80,()->{
             f.assertDoor(h,true);
             h.assertTrue(((BarrelBlockEntity)f.inside.getBlockEntity(barrel)).getItem(0).getCount()==5
                     &&((BarrelBlockEntity)f.outside.getBlockEntity(barrel)).isEmpty(),"exit reconciliation keeps original items solely in the authoritative container");
@@ -245,17 +245,20 @@ public final class SeamDoorTests {
 
     @AfterBatch(batch="seam_fallback") public static void fallbackCleanup(ServerLevel level){cleanup();}
 
-    /** With no word from the client (a fake player, a lost message), the far door opens two seconds after the switch. */
-    @GameTest(template="empty",batch="seam_fallback",timeoutTicks=90)
-    public static void withoutTheClientsWordTheFarDoorOpensAfterTwoSeconds(GameTestHelper h){
+    /**
+     * With no word from the client (a fake player, a lost message), the far door opens three seconds after the switch: past
+     * the held frame's limit of a second and a half, with room for a slow client's frames and the first, short held frame.
+     */
+    @GameTest(template="empty",batch="seam_fallback",timeoutTicks=100)
+    public static void withoutTheClientsWordTheFarDoorOpensAfterThreeSeconds(GameTestHelper h){
         fixture=new Fixture(h,289000);var f=fixture;
         f.player=NativeTestPlayers.survival(h,"handle_silent");var p=f.player;p.setNoGravity(true);
         p.teleportTo(f.outside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()-2.5,0,0);p.setDeltaMovement(Vec3.ZERO);
         h.assertTrue(click(f,p).isCanceled()&&HouseTransitionEvents.isPending(p),"the handle from the yard queues the way in");
-        drive(h,p,1,CROSS+50);
+        drive(h,p,1,CROSS+70);
         h.runAfterDelay(CROSS+1,()->{h.assertTrue(p.serverLevel()==f.inside,"the player is inside");f.assertDoor(h,false);});
-        h.runAfterDelay(CROSS+30,()->f.assertDoor(h,false));
-        h.runAfterDelay(CROSS+45,()->{f.assertDoor(h,true);h.succeed();});
+        h.runAfterDelay(CROSS+50,()->f.assertDoor(h,false));
+        h.runAfterDelay(CROSS+65,()->{f.assertDoor(h,true);h.succeed();});
     }
 
     /** The swing's hinge: the shut door turned a quarter about it is the open door's real shape, and back, for every placing. */
