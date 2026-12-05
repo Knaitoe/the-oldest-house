@@ -26,6 +26,8 @@ public final class ProofrockTown {
     public static final BlockPos FURNACE=new BlockPos(6,0,-90),SUPPLIES=new BlockPos(7,0,-90),LECTERN=new BlockPos(5,0,-4),SIGN=new BlockPos(-5,0,-4);
     public static final BlockPos CHURCH_DOOR=new BlockPos(30,-11,-103),ROOF_HATCH=new BlockPos(30,-4,-107),HYMN=new BlockPos(30,-8,-112),PREACHER=new BlockPos(30,-11,-120);
     public static final BlockPos CANOE=new BlockPos(3,0,-99),SHORE_BODY=new BlockPos(-8,0,-90);
+    /** 0.4.769: the steeple's axis at its belfry's lowest row (DrownedSteeple); its bell hangs at (30,4,-120), as it did. */
+    public static final BlockPos STEEPLE=new BlockPos(30,1,-120);
     /** Dark places she can always reach, for her first appearance and when no better cover exists. */
     public static final List<BlockPos> LURKS=List.of(new BlockPos(19,0,-72),new BlockPos(-19,0,-31),new BlockPos(-60,0,-34),new BlockPos(40,0,-24),new BlockPos(-58,0,-13));
     private static final int F=LabyrinthBuilder.flags();
@@ -488,15 +490,16 @@ public final class ProofrockTown {
         set(CHURCH_DOOR.getX(),CHURCH_DOOR.getY()+1,CHURCH_DOOR.getZ(),gate.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
         set(ROOF_HATCH.getX(),ROOF_HATCH.getY(),ROOF_HATCH.getZ(),Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING,Direction.NORTH)
                 .setValue(TrapDoorBlock.HALF,Half.TOP).setValue(TrapDoorBlock.WATERLOGGED,true));
-        for(int z:new int[]{-108,-113,-118})for(int y=-9;y<=-7;y++){set(x0,y,z,Blocks.BLUE_STAINED_GLASS);set(x1,y,z,Blocks.BLUE_STAINED_GLASS);}
+        // 0.4.769 (the owner: "make it more obviously a church"): each window a lancet, three wide under a pointed head, where it was
+        // a slot of glass three high.
+        for(int z:new int[]{-108,-113,-118})for(int x:new int[]{x0,x1}){
+            fill(x,-9,z-1,x,-8,z+1,Blocks.BLUE_STAINED_GLASS);fill(x,-7,z,x,-6,z,Blocks.BLUE_STAINED_GLASS);
+            for(int side:new int[]{-1,1})set(x,-7,z+side,LabyrinthBuilder.stairs(Blocks.STONE_BRICK_STAIRS,side<0?Direction.NORTH:Direction.SOUTH).setValue(StairBlock.HALF,Half.TOP).setValue(StairBlock.WATERLOGGED,true));}
         lightWet(30,-6,-112,7);lightWet(30,-6,-106,6);
-        // The steeple over the pulpit rises out of the lake; above the waterline inside it is air.
-        for(int x=27;x<=33;x++)for(int z=-123;z<=-117;z++)for(int y=-4;y<=4;y++){boolean wall=x==27||x==33||z==-123||z==-117;
-            set(x,y,z,wall?Blocks.DEEPSLATE_BRICKS.defaultBlockState():y<=-1?Blocks.WATER.defaultBlockState():Blocks.AIR.defaultBlockState());}
-        for(int[] side:new int[][]{{30,-117},{30,-123},{27,-120},{33,-120}})for(int y=2;y<=3;y++)set(side[0],y,side[1],Blocks.IRON_BARS);
-        fill(27,5,-123,33,5,-117,Blocks.DEEPSLATE_TILES);
-        for(int y=6;y<=7;y++)set(30,y,-120,Blocks.DEEPSLATE_BRICK_WALL);
-        set(30,4,-120,Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT,BellAttachType.CEILING));
+        // The steeple over the pulpit rises out of the lake; above the waterline inside it is air. 0.4.769: it is the drowned steeple
+        // (DrownedSteeple): its shaft rises from the roof, open to the nave, to the belfry; the bell hangs where it always hung, in the
+        // spire's open course; the cross's top is the room's highest row. It was a bare tower seven wide with bars for a belfry.
+        DrownedSteeple.build(b.offset(STEEPLE),-5,b.getY()-1,(at,s)->BuildBlocks.set(l,at,s,F));
     }
 
     // ------------------------------------------------------------------------------------------------ the welcome and the note

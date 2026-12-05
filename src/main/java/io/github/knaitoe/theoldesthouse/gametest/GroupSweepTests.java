@@ -99,7 +99,12 @@ public final class GroupSweepTests {
         void start(){
             h.assertTrue(LabyrinthBuilder.buildOne(f.in.getServer(),place),tag()+": the House builds the story");f.built.add(place);
             var b0=f.base(place);bases.put(0,b0);f.chunks.hold(l,IndianLakeRooms.bounds(b0,place));
-            until(h,f.chunks::ready,2400,()->tag()+": the story is resident",()->admit(0));
+            until(h,f.chunks::ready,2400,()->tag()+": the story is resident",()->{steeple(b0);admit(0);});
+        }
+        /** 0.4.769: a lake story's drowned steeple stands whole as the House built and dressed it, its spire and cross where they were placed. */
+        void steeple(BlockPos b){
+            var at=place==LabyrinthPlace.DROWNED_TOWN?ProofrockTown.STEEPLE:place==LabyrinthPlace.SHALLOWS?IndianLakeArchitecture.SHALLOWS_STEEPLE:place==LabyrinthPlace.PHONE_CANOE?IndianLakeArchitecture.PHONE_STEEPLE:null;
+            if(at==null)return;String missing=DrownedSteeple.missing(l,b.offset(at),b.getY()-1);h.assertTrue(missing.isEmpty(),tag()+": the drowned steeple stands whole: "+missing);
         }
         /** Takes reader {@code i} in through the door, then the next. */
         void admit(int i){

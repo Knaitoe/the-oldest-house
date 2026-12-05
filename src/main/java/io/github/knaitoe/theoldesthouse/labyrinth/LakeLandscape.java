@@ -61,12 +61,15 @@ public final class LakeLandscape {
      * 0.4.280: how far a column of a memory lake lies beyond the water's edge (positive is bank, zero or less is lake or the level
      * beach). The open water is kept narrower than the room, with rounded far corners, and its edge wanders a block or two. For the
      * Shallows it leaves the girl's whole flight and the drowned steeple in the water; for the phone, the steeple, the canoe's lane
-     * and most of the lake.
+     * and most of the lake. 0.4.769: the Shallows' steeple (IndianLakeArchitecture.SHALLOWS_STEEPLE, DrownedSteeple) is wider, its
+     * tower near the east bank and its nave's roof running toward the beach; the bank stands off them both by two blocks of open
+     * water and more, so it overwrites none of it.
      */
     static double reach(LabyrinthPlace site,int x,int z){
         boolean phone=site==LabyrinthPlace.PHONE_CANOE;int half=phone?20:13,far=phone?-53:-33;
         double dx=Math.abs(x)-half,dz=far-z;double d=dx>0&&dz>0?Math.hypot(dx,dz):Math.max(dx,dz);
         d+=Math.sin(z*.23+x*.13+(x>0?1.9:0))+.5*Math.sin(x*.31-z*.17);
+        if(!phone){BlockPos s=IndianLakeArchitecture.SHALLOWS_STEEPLE;d=Math.min(d,Math.hypot(Math.max(0,Math.abs(x-s.getX())-2),Math.max(0,Math.max(s.getZ()-2-z,z-s.getZ()-8)))-2);}
         // The two ways on stand in level clearings at the foot of their banks.
         if(phone?Math.abs(x+23)<=2&&z>=-3:x>=14&&x<=18&&z>=-12&&z<=-8)return Math.min(d,0);
         return d;
@@ -82,9 +85,13 @@ public final class LakeLandscape {
     }
     /** Sand where reeds stand, gravel and sand elsewhere along the water. */
     private static BlockState shoreTop(int x,int z,boolean reeds){return reeds?Blocks.SAND.defaultBlockState():IdahoShore.shore(x,z);}
-    /** Whether a memory lake's story needs a cell left as it is: the Shallows' flight, landing and run north into the woods; the phone's dock and canoe lane, and the steeple. */
+    /**
+     * Whether a memory lake's story needs a cell left as it is: the Shallows' flight, landing and run north into the woods; the phone's
+     * dock and canoe lane, and the steeple. 0.4.769: and the water about the Shallows' steeple, so no boulder or reed gives a step up
+     * onto it.
+     */
     private static boolean kept(LabyrinthPlace site,int x,int z){
-        if(site==LabyrinthPlace.SHALLOWS)return x>=-8&&x<=13&&z<=-12&&z>=-41;
+        if(site==LabyrinthPlace.SHALLOWS)return x>=-8&&x<=13&&z<=-12&&z>=-41||x>=8&&x<=17&&z>=-30&&z<=-14;
         return Math.abs(x)<=4&&z<=-1||Math.abs(x)<=5&&z<=-31&&z>=-43;
     }
     /**

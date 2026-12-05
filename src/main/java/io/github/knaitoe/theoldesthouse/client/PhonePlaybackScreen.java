@@ -48,16 +48,22 @@ public final class PhonePlaybackScreen extends Screen {
             case SKY->{float sky=1-v;int c=rgb(.02F+.03F*v,.03F+.04F*v,.07F+.07F*v);
                 if(hash(x,y,7)<.014F)c=mix(c,0xffd8dcef,.55F+.45F*hash(x,y,8));
                 float dx=(u-.72F)*aspect,dy=v-.26F,d=(float)Math.sqrt(dx*dx+dy*dy);if(d<.075F)return mix(0xffe6e2cc,0xffbcb8a4,hash(x,y,9)*.4F+(d>.06F?.4F:0));if(d<.2F)c=mix(c,0xff3a4256,(.2F-d)/.2F*.5F*sky);return c;}
-            case STEEPLE->{if(v<.16F)return v<.12F&&hash(x,0,3)*.04F+.08F<v?0xff030504:rgb(.03F,.04F,.07F);
-                float depth=(v-.16F)/.84F;int c=rgb(.02F+.03F*(1-depth),.06F+.05F*(1-depth),.08F+.05F*(1-depth));
-                if(Mth.sin(v*90+t*.12F+u*6)>.93F)c=mix(c,0xff3c5658,.5F);
-                float a=Math.abs(u-.5F);int stone=rgb(.13F,.19F,.17F),shade=rgb(.06F,.1F,.09F);
-                // The cross, the spire, then the belfry with its dark arch and the bell's glint, all under the water.
-                if(v>.34F&&v<.40F&&a<.004F)c=mix(c,stone,.8F*(1-depth));
-                if(v>.36F&&v<.372F&&a<.016F)c=mix(c,stone,.8F*(1-depth));
-                float spire=Mth.clamp((v-.40F)/.22F,0,1)*.05F;if(v>.40F&&v<.62F&&a<spire)c=mix(shade,stone,(1-a/Math.max(.001F,spire))*.7F);
-                if(v>=.62F&&a<.06F){c=mix(shade,stone,.55F-a*4);if(v>.67F&&v<.8F&&a<.025F&&(v>.69F||a<.02F))c=0xff050a0a;if(v>.74F&&v<.78F&&a<.009F)c=0xffb39a52;if(Math.abs(v-.645F)<.006F&&a<.065F)c=stone;}
-                float wob=Mth.sin(v*55+t*.3F)*.012F+Mth.sin(v*23-t*.17F)*.008F;if(Math.abs(u-.66F-wob)<.006F+.012F*(1-depth)&&Mth.sin(v*61-t*.4F)>-.3F)c=mix(c,0xffb8bca8,.5F*(1-depth));return c;}
+            case STEEPLE->{
+                // 0.4.769 (the owner: "make it more obviously a church"): the steeple as it stands on the phone's lake, from the canoe:
+                // the far bank under the sky, the cross, the spire with the bell in its open course, the arches' heads at the waterline
+                // lit from inside; under the surface the louvers, the tower and the nave's ridge running back under the boat; and the
+                // steeple's reflection, broken by the water. It was a tower all under the water.
+                float line=.58F,block=.075F,bx=(u-.5F)*aspect/block;
+                if(v<line){int c=rgb(.02F+.1F*v,.03F+.12F*v,.07F+.15F*v);if(hash(x,y,7)<.012F&&v<line-.12F)c=mix(c,0xffd8dcef,.4F+.4F*hash(x,y,8));
+                    if(v>line-.07F-hash((int)(u*40),0,5)*.04F-Mth.sin(u*27)*.012F)c=0xff030405;
+                    int s=steeple(bx,(line-v)/block-.11F,x,y);return s!=0?s:c;}
+                float depth=(v-line)/(1-line);int c=rgb(.02F+.03F*(1-depth),.05F+.05F*(1-depth),.07F+.05F*(1-depth));
+                if(Mth.sin(v*90+t*.12F+u*6)>.93F)c=mix(c,0xff3c5658,.45F);
+                int under=steeple(bx,(line-v)/block-.11F,x,y);if(under!=0)c=mix(under,c,Mth.clamp(.35F+depth*1.6F,0,.9F));
+                else if(v>.8F){float ridge=.01F+.16F*(v-.8F)/.2F;if(Math.abs(u-.5F)<ridge)c=mix(c,rgb(.05F,.075F,.085F),Math.abs(u-.5F)>ridge*.25F?.55F:.8F);}
+                int image=steeple(bx+Mth.sin(v*70+t*.3F)*.3F+Mth.sin(v*31-t*.2F)*.2F,(v-line)/block-.11F,x,y);
+                if(image!=0&&Mth.sin(v*160-t*.4F+u*5)>-.35F)c=mix(c,image,.38F*(1-depth));
+                float wob=Mth.sin(v*55+t*.3F)*.012F+Mth.sin(v*23-t*.17F)*.008F;if(Math.abs(u-.76F-wob)<.004F+.008F*(1-depth)&&Mth.sin(v*61-t*.4F)>-.3F)c=mix(c,0xffb8bca8,.45F*(1-depth));return c;}
             case BOARDS->{if(u<.06F||u>.94F)return mix(rgb(.03F,.07F,.09F),0xff22383c,Mth.sin(v*50+t*.2F)>.85F?.6F:0);
                 if(u<.09F||u>.91F)return mix(rgb(.16F,.11F,.07F),rgb(.28F,.2F,.12F),.5F+.5F*Mth.sin(v*12));
                 // Planks seven cells wide run the canoe's length; three ribs cross them, each with its shadow.
@@ -77,6 +83,26 @@ public final class PhonePlaybackScreen extends Screen {
                 if(Mth.sin(u*30+t*.07F+Mth.sin(v*9))*Mth.sin(v*24-t*.05F)>.9F&&hash(x/2,y/2,17)<.5F)c=mix(c,0xff5e8c88,.2F);return c;}
             default->{float n=hash(x,y,(int)t);return rgb(n*.5F,n*.5F,n*.52F);}
         }
+    }
+    /**
+     * 0.4.769: the drowned steeple's south face (DrownedSteeple) as the phone saw it: x across its axis and y the height in the world
+     * (the lake's surface at -.11), both in blocks; 0 where it is not. The moon is on its right.
+     */
+    static int steeple(float x,float y,int cx,int cy){
+        float a=Math.abs(x),n=(.92F+.16F*hash(cx,cy,21))*(x>.15F?1.15F:1),w;int c;
+        if(y>=4)return a<.25F&&y<7||y>=5&&y<5.875F&&a<1.25F?mix(0xffc4c6b8,0xff8e9488,.25F*hash(cx,cy,22)+(x<-.1F?.3F:0)):0;
+        if(y>=3){w=y<3.5F?1.5F:1;c=rgb(.105F*n,.125F*n,.145F*n);}
+        else if(y>=2){w=1.5F;c=rgb(.105F*n,.125F*n,.145F*n);
+            // The open course with the bell hung in it.
+            if(a<.5F){float bell=.12F+(y-2.1F)*.5F;return y>2.1F&&y<2.8F&&a<bell?mix(0xff5e4c26,0xffc2a258,1-a/bell):0xff050609;}}
+        else if(y>=1){w=y<1.5F?2.5F:2;c=rgb(.105F*n,.125F*n,.145F*n);if(y<1.17F)c=mix(c,0xff000000,.5F);}
+        else{w=2.5F;c=rgb(.15F*n,.17F*n,.18F*n);
+            // The arches' heads, lit from inside; under them the louvers.
+            if(y>=0&&a<1&&(a<.5F||y<.5F))return rgb(.2F,.21F,.19F);
+            if(y>=-1&&y<0&&a<1.5F)c=((int)((x+2)*6))%3==0?rgb(.07F*n,.055F*n,.04F*n):rgb(.12F*n,.09F*n,.06F*n);
+            if(y<-3)return 0;}
+        if(a>=w)return 0;
+        return x>w-.35F?mix(c,0xffb8bcae,.18F):x<.35F-w?mix(c,0xff000000,.3F):c;
     }
     /** A picture drawn into a box: cells, then grain, scanlines, a dark edge and the crack across the glass. */
     static void picture(GuiGraphics g,int x0,int y0,int w,int h,Shot shot,Shot previous,float fade,float t){

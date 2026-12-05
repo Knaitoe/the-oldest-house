@@ -11,6 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Walkable, sealed lake scenes. Natural rock contours hide the boundaries of each slot. */
 public final class IndianLakeArchitecture {
     private static final int F = LabyrinthBuilder.flags();
+    /** 0.4.769: the drowned steeple's axis at its belfry's lowest row, in the Shallows and on the phone's lake (DrownedSteeple). */
+    public static final BlockPos SHALLOWS_STEEPLE=new BlockPos(11,1,-25),PHONE_STEEPLE=new BlockPos(0,-1,-37);
     private IndianLakeArchitecture() {}
     public static void cave(ServerLevel level, BlockPos base) {
         for (int z=-47;z<=0;z++) for (int x=-15;x<=15;x++) for (int y=-3;y<=10;y++) {
@@ -60,10 +62,12 @@ public final class IndianLakeArchitecture {
         }
         for(int side:new int[]{-1,1})for(int z=-16;z>=-30;z-=3)
             level.setBlock(base.offset(side*15,0,z),Blocks.SUGAR_CANE.defaultBlockState(),F);
-        // The same drowned steeple fixes this memory to the lake already visited.
-        for(int y=-3;y<=3;y++)for(int x=9;x<=11;x++)for(int z=-31;z<=-29;z++)
-            if(x==9||x==11||z==-31||z==-29)level.setBlock(base.offset(x,y,z),Blocks.DEEPSLATE_BRICKS.defaultBlockState(),F);
-        level.setBlock(base.offset(10,4,-30),Blocks.DEEPSLATE_BRICK_WALL.defaultBlockState(),F);
+        // The same drowned steeple fixes this memory to the lake already visited. 0.4.769 (the owner: "make it more obviously a
+        // church"): Proofrock's steeple as it stands there, out of the lake to its belfry, the nave's roof under the water before it;
+        // nearer the beach than the bare column stood, east of the line she runs, with open water between it and the east bank
+        // (LakeLandscape.reach).
+        DrownedSteeple.build(base.offset(SHALLOWS_STEEPLE),-4,base.getY()-1,(at,s)->level.setBlock(at,s,F));
+        DrownedSteeple.nave(base.offset(SHALLOWS_STEEPLE.getX(),-3,SHALLOWS_STEEPLE.getZ()),6,base.getY()-1,(at,s)->level.setBlock(at,s,F));
         light(level,base.offset(2,3,-8),8);light(level,base.offset(0,2,-13),6);
         LabyrinthBuilder.doors(level,base,LabyrinthPlace.SHALLOWS);
     }
@@ -84,11 +88,14 @@ public final class IndianLakeArchitecture {
             for(int y=0;y<5;y++)level.setBlock(base.offset(side*17,y,z),Blocks.DARK_OAK_LOG.defaultBlockState(),F);
             for(int dx=-2;dx<=2;dx++)level.setBlock(base.offset(side*17+dx,5,z),Blocks.DARK_OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true),F);
         }
-        // The tower is genuinely below the water; it neither blocks the canoe nor offers dry land.
-        for(int y=-3;y<=-1;y++)for(int x=-2;x<=2;x++)for(int z=-39;z<=-35;z++)
-            if(Math.abs(x)==2||z==-39||z==-35)level.setBlock(base.offset(x,y,z),Blocks.DEEPSLATE_BRICKS.defaultBlockState(),F);
-        level.setBlock(base.offset(0,-2,-37),Blocks.BELL.defaultBlockState(),F);
-        light(level,base.offset(0,-3,-37),8);light(level,base.offset(0,4,-8),5);
+        // 0.4.769 (the owner: "make it more obviously a church"): the same steeple, drowned higher, the lake up to its louvers. The
+        // arches' heads, lit from inside, the spire with the bell in its open course, and the cross stand above the water. It still
+        // offers no footing a swimmer can reach: its lowest dry ledge is a block over the surface. The canoe films it from within
+        // eight blocks and can row up against it (PhoneCanoe.STEEPLE). The nave's roof runs under the canoe's lane toward the jetty,
+        // its ridge a block under the boat.
+        DrownedSteeple.build(base.offset(PHONE_STEEPLE),-2,base.getY()-1,(at,s)->level.setBlock(at,s,F));
+        DrownedSteeple.nave(base.offset(PHONE_STEEPLE).below(2),7,base.getY()-1,(at,s)->level.setBlock(at,s,F));
+        light(level,base.offset(0,4,-8),5);
         // 0.4.121: moonlight on the water over the steeple, so the phone finds its pale top in the dark (unseen, waterlogged).
         for(int x:new int[]{-3,3})for(int z:new int[]{-34,-40})level.setBlock(base.offset(x,-1,z),Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,7).setValue(LightBlock.WATERLOGGED,true),F);
         LabyrinthBuilder.doors(level,base,LabyrinthPlace.PHONE_CANOE);

@@ -116,6 +116,13 @@ public final class IndianLakeLinkedTests {
         h.onEachTick(()->{
             if(started[0]){DrownedTown.stage(f.level,f.base,LabyrinthData.get(f.server));return;}
             if(!originalTownChunks.ready())return;started[0]=true;DrownedTown.stage(f.level,f.base,data);
+            // 0.4.769: the steeple over the pulpit stands whole from its belfry to its cross, the bell where it always hung and the cross
+            // on the room's highest row; inside it the air starts at the waterline, over a shaft open to the church below.
+            String steeple=DrownedSteeple.missing(f.level,f.base.offset(ProofrockTown.STEEPLE),f.base.getY()-1);h.assertTrue(steeple.isEmpty(),"the drowned steeple stands as built: "+steeple);
+            var bell=f.level.getBlockState(f.base.offset(30,4,-120));
+            h.assertTrue(bell.is(Blocks.BELL)&&bell.getValue(BellBlock.ATTACHMENT)==net.minecraft.world.level.block.state.properties.BellAttachType.CEILING&&f.level.getBlockState(f.base.offset(30,8,-120)).is(Blocks.DIORITE_WALL)
+                    &&f.level.getBlockState(f.base.offset(30,0,-120)).isAir()&&f.level.getBlockState(f.base.offset(30,-2,-120)).is(Blocks.WATER)&&f.level.getBlockState(f.base.offset(30,-4,-120)).is(Blocks.WATER),
+                    "the bell hangs where it hung, the cross tops the room, and the steeple's air stands over its water, open to the nave");
             h.assertTrue(data.state(DrownedTown.ID).getCompound("NativeOriginals0493").getCompound("body0").getUUID("Id").equals(id)&&f.level.getEntitiesOfClass(LakeCongregantEntity.class,bounds,e->e.getTags().contains("the_oldest_house_indian_lake_body")).size()==6,"the loaded church adopts its original residents without refilling a removed legacy body");
             var saved=original.saveWithoutId(new CompoundTag());original.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
             f.server.overworld().getDataStorage().set("the_oldest_house_labyrinth",LabyrinthData.load(data.save(new CompoundTag(),f.level.registryAccess()),f.level.registryAccess()));
@@ -322,6 +329,8 @@ public final class IndianLakeLinkedTests {
     @GameTest(template="empty",batch="lake_throw",timeoutTicks=700)
     public static void swungOutOnThreeSheBreaksOnTheWaterAndOnlyItsOwnerIsNamed(GameTestHelper h){
         throwing=new Fixture(h,new BlockPos(7200,80,7200),LabyrinthPlace.SHALLOWS);Fixture f=throwing;LabyrinthData data=LabyrinthData.get(f.server);
+        // 0.4.769: the drowned steeple stands whole out of the lake, its spire, bell and cross where they were built.
+        String steeple=DrownedSteeple.missing(f.level,f.base.offset(IndianLakeArchitecture.SHALLOWS_STEEPLE),f.base.getY()-1);h.assertTrue(steeple.isEmpty(),"the Shallows' drowned steeple stands as built: "+steeple);
         ServerPlayer owner=f.player("named_thrower",f.base.offset(-1,0,-11)),peer=f.player("unhunted_peer",f.base.offset(4,0,-7));
         // Even a manually placed debug door must respect the hunt prerequisite.
         var gate=new LabyrinthData.Door("hunt_gate",HouseDimensions.OUTSIDE,f.base.offset(42,0,1),Direction.SOUTH,"place:shallows",true);data.putDoor(gate);

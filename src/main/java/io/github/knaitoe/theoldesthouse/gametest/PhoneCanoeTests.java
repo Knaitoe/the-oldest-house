@@ -83,6 +83,10 @@ public final class PhoneCanoeTests {
     @GameTest(template="empty",batch="phone_scene",timeoutTicks=430)
     public static void nativeCanoeDropSkyCameraBlackoutAndOwnedCaveRecovery(GameTestHelper h){
         scene=new Fixture(h,new BlockPos(8200,80,8200));Fixture f=scene;LabyrinthData data=LabyrinthData.get(f.server);
+        // 0.4.769: the drowned steeple stands whole from its belfry to its cross, the cross above the lake, and its nave's roof keeps
+        // out of the canoe's way.
+        String steeple=DrownedSteeple.missing(f.level,f.base.offset(IndianLakeArchitecture.PHONE_STEEPLE),f.base.getY()-1);h.assertTrue(steeple.isEmpty(),"the phone's drowned steeple stands as built: "+steeple);
+        for(int x=-2;x<=2;x++)for(int z=-34;z<=-28;z++)for(int y=-1;y<=0;y++){var at=f.base.offset(x,y,z);h.assertTrue(f.level.getBlockState(at).getCollisionShape(f.level,at).isEmpty(),"the nave's roof stays under the canoe: "+x+","+y+","+z);}
         var owner=f.player("lake_recorder",f.base.offset(PhoneCanoe.DOCK));var peer=f.player("lake_observer",f.base.offset(1,0,-10));
         owner.getInventory().setItem(5,new ItemStack(Items.DIAMOND,3));owner.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Items.TORCH,8));
         var canoe=PhoneCanoe.stage(f.level,f.base);h.assertTrue(PhoneCanoe.board(owner,canoe)&&owner.getVehicle()==canoe,"native boarding: inside="+IndianLakeRooms.inside(owner,LabyrinthPlace.PHONE_CANOE)+"; distance="+owner.distanceToSqr(canoe)+"; player="+owner.position()+"; boat="+canoe.position()+"; hand="+owner.getMainHandItem()+"; alive="+owner.isAlive()+"; tags="+canoe.getTags()+"; riders="+canoe.getPassengers()+"; vehicle="+owner.getVehicle());

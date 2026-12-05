@@ -94,6 +94,25 @@ then are the hand and the HUD gone: no hotbar, health, food, armor, air, experie
 The action bar, chat, titles and subtitles stay. A recording that ends in the canoe lowers the phone the same way. Distortion
 Effects scale the motion; at 0 only the fade is left.
 
+### "can we improe the texture of the steeple? in all relevant maps? make it more obviously a church?"
+
+The drowned steeple was a plain column in the Shallows, a ring of blocks under the phone canoe and a barred tower over Proofrock's
+church. All three are now one church steeple, built by one builder (`DrownedSteeple`): a deepslate brick tower; a belfry of brick
+piers with a pointed arch on each face, louvers in the lower row and the arch heads lit from inside; slate eaves, an open course
+with the bell hanging in it, a slate cap, and a pale stone cross on top, lit. Where the nave shows, it has a slate roof and a lit
+window in its gable. The louvers close the tower, as the bars did, so nobody swims in over the church without its key.
+
+- **Proofrock:** nine rows stand above the water, the cross on the room's top row. The nave's six windows are pointed. The
+  door, the roof hatch, the bell, the hymn and the preacher are where they were.
+- **The Shallows:** the same steeple, the nave's ridge under the water. The bank keeps two blocks of open water round the tower
+  and nave, so no boulder or reed is a step onto it, and the girl's run is clear of it.
+- **The phone canoe:** the belfry starts at the waterline; the spire and the cross break the surface. The nave's ridge is under
+  the boat, so the canoe still passes over it. The filming distance, the drop and the camera are unchanged. The lines say "Row
+  out to the steeple in the dark water ahead." and "Row closer to the drowned steeple.", the image's label is "The drowned
+  steeple, its cross above the water.", and the playback's picture of it is redrawn to match.
+
+A lake already built in a world keeps its old steeple; the new one is built wherever the lake is built next.
+
 ## The rest of the House
 
 ### The back stair: "stair rails should be fixed"
@@ -120,3 +139,6 @@ They are now folded on the dresser's own top, part of its model.
   flights' rails climb with their treads, and nothing hangs in the air beside the first flight.
 - `QuietRoomsTests`: the spare room's dresser carries its towels, with nothing above it.
 - `HouseReadTests`: the kitchen's rug is one rug under the table and chairs; the picture in hand carries the reader's drawing.
+- `PhoneCanoeTests`, `IndianLakeLinkedTests`, and `GroupSweepTests` for the three lakes: every cell of the steeple from the belfry
+  to the cross is there, its louvers stand open, the cross is out of the water and nothing blocks the canoe over the nave; in
+  Proofrock the bell is in place, with air inside the steeple above the water and water below it.

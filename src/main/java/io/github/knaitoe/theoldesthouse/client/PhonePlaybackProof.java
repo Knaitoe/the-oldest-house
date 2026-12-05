@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,value=Dist.CLIENT)
 public final class PhonePlaybackProof {
-    private static final String[] IMAGES={"Night sky above the lake.","The drowned steeple below the water.","The canoe's wet boards and the water beside them.","Dark water. The bank at the edge of the image.","The image turns. Water crosses the lens. Above it: sky.","The same sky. The camera has not turned back."};
+    private static final String[] IMAGES={"Night sky above the lake.","The drowned steeple, its cross above the water.","The canoe's wet boards and the water beside them.","Dark water. The bank at the edge of the image.","The image turns. Water crosses the lens. Above it: sky.","The same sky. The camera has not turned back."};
     private static final int[] HELD={1,2,5};
     private static boolean active;
     private static int stage,frames;

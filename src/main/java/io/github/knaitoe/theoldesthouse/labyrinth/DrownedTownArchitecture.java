@@ -144,14 +144,9 @@ public final class DrownedTownArchitecture {
             level.setBlock(base.offset(7, y, z), Blocks.BLUE_STAINED_GLASS.defaultBlockState(), F);
             level.setBlock(base.offset(23, y, z), Blocks.BLUE_STAINED_GLASS.defaultBlockState(), F);
         }
-        for (int x = 13; x <= 17; x++) for (int z = -58; z <= -54; z++) for (int y = -4; y <= 3; y++) {
-            boolean wall = x == 13 || x == 17 || z == -58 || z == -54;
-            level.setBlock(base.offset(x, y, z), wall ? Blocks.DEEPSLATE_BRICKS.defaultBlockState()
-                    : (y <= -1 ? WATER : Blocks.AIR.defaultBlockState()), F);
-        }
-        for (int x = 13; x <= 17; x++) for (int z = -58; z <= -54; z++)
-            level.setBlock(base.offset(x, 4, z), Blocks.DEEPSLATE_TILES.defaultBlockState(), F);
-        level.setBlock(base.offset(15, 5, -56), Blocks.DEEPSLATE_BRICK_WALL.defaultBlockState(), F);
+        // 0.4.769 (the owner: "make it more obviously a church"): the drowned steeple (DrownedSteeple) on the same five-square
+        // footprint, from the roof to its cross; it was a bare tower capped with tiles.
+        DrownedSteeple.build(base.offset(15, 1, -56), -5, base.getY() - 1, (at, s) -> level.setBlock(at, s, F));
         light(level, base.offset(15, -7, -52), 7);
     }
     private static void house(ServerLevel level, BlockPos base, int x0, int x1, int z0, int z1, BlockState wall) {

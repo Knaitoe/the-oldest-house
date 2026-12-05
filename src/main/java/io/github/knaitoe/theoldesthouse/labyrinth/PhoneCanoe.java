@@ -23,6 +23,11 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class PhoneCanoe {
     public static final String ID="phone_canoe",CANOE="HouseFilmingCanoe",CAMERA="HouseDroppedPhone",SCENE="LakePhoneScene",OWNER="LakePhoneOwner";
     public static final int FILM_TICKS=180,SKY_TICKS=140,FADE_TICKS=32,END=FILM_TICKS+SKY_TICKS+FADE_TICKS;
+    /**
+     * 0.4.769 (the owner: "make it more obviously a church"): STEEPLE is the foot of the drowned steeple's belfry, at the waterline,
+     * where the arches' heads, the spire and the cross stand out of the lake (IndianLakeArchitecture.PHONE_STEEPLE, DrownedSteeple).
+     * The reader rows out to it, not over it, and films from within eight blocks, as before.
+     */
     public static final BlockPos DOCK=new BlockPos(0,0,-10),BOAT=new BlockPos(0,0,-13),STEEPLE=new BlockPos(0,-1,-37);
     private PhoneCanoe(){}
     // 0.4.767: one record is copied, not every reader's; this is read for every player in every world on every tick.
@@ -76,7 +81,7 @@ public final class PhoneCanoe {
         LabyrinthData data=LabyrinthData.get(player.server);CompoundTag state=personal(data,player.getUUID());
         if(state.getInt("Phase")!=1||!original(phone,player.getUUID(),state))return false;
         state.putInt("Phase",2);state.putInt("Tick",0);state.put("Item",phone.copyWithCount(1).save(player.registryAccess()));save(data,player.getUUID(),state);send(player,2,-1,0);
-        sound(player,DrownedTownRegistry.PHONE_RECORD.get(),player.position(),.65F);player.displayClientMessage(Component.literal("Recording. Row over the steeple in the dark water ahead."),true);return true;
+        sound(player,DrownedTownRegistry.PHONE_RECORD.get(),player.position(),.65F);player.displayClientMessage(Component.literal("Recording. Row out to the steeple in the dark water ahead."),true);return true;
     }
     private static ItemStack scenePhone(ServerPlayer player,CompoundTag state){
         for(int i=0;i<player.getInventory().getContainerSize();i++){ItemStack item=player.getInventory().getItem(i);if(original(item,player.getUUID(),state))return item;}
@@ -85,7 +90,7 @@ public final class PhoneCanoe {
     private static String image(ServerPlayer player,BlockPos base){
         Vec3 look=player.getLookAngle();if(look.y>.45)return "Night sky above the lake.";
         Vec3 steeple=Vec3.atCenterOf(base.offset(STEEPLE)).subtract(player.getEyePosition()).normalize();
-        if(look.dot(steeple)>.7)return "The drowned steeple below the water.";
+        if(look.dot(steeple)>.7)return "The drowned steeple, its cross above the water.";
         return look.y<-.5?"The canoe's wet boards and the water beside them.":"Dark water. The bank at the edge of the image.";
     }
     private static void removePhone(ServerPlayer player,CompoundTag state){
@@ -118,7 +123,7 @@ public final class PhoneCanoe {
         canoe.fixedView(phase>=3);int tick=state.getInt("Tick");
         if(phase==2&&tick>=FILM_TICKS&&canoe.position().multiply(1,0,1).distanceToSqr(Vec3.atBottomCenterOf(base.offset(STEEPLE)).multiply(1,0,1))>64){
             if(player.serverLevel().getGameTime()%20==0)send(player,2,-1,tick);
-            if(player.serverLevel().getGameTime()%100==0)player.displayClientMessage(Component.literal("Keep filming. Row closer to the submerged steeple."),true);
+            if(player.serverLevel().getGameTime()%100==0)player.displayClientMessage(Component.literal("Keep filming. Row closer to the drowned steeple."),true);
             return;
         }
         if(tick<FILM_TICKS){
