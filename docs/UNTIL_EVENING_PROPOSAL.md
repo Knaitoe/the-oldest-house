@@ -160,10 +160,10 @@ rest as company.
 
 | | Who | What they are for |
 | --- | --- | --- |
-| **Walt Mercer** | A retired millwright on his way to a daughter he has not seen since she was small. Sick before he boarded. | Writes one letter the whole stay. Asks the reader on day 17 to see that it gets there. On day 19 he gives his leave. |
+| **Walt Mercer** | A retired millwright on his way to a daughter he has not seen since she was small. Sick before he boarded. | Writes one letter the whole stay. Asks the reader on day 17 to see that it gets there, and the same day gives the camp his leave. Dies of his sickness in the night after day 17, whatever the reader does. |
 | **Odile** | A student nurse going home for the holiday. | Keeps the count and sets the ration. The first of the camp to go, if nobody feeds her. |
-| **Benny Aldana** | Draws in a pad: the same ridge from memory, over and over. | Talks about somebody at home and changes the story on day 17. He is the one with the plate. |
-| **Ro** | Left somewhere in a hurry and will not say where. Plays cards for peanut shells. | Says what the camp will not. Plays the reader for shares if asked, and wins. |
+| **Benny Aldana** | Draws in a pad: the same ridge from memory, over and over. | Talks about somebody at home and changes the story on day 17. From day 10 he goes to the staff door after dark and is let in, and he always lives to day 19. He is the one with the plate. |
+| **Ro** | Left somewhere in a hurry and will not say where. Plays cards for peanut shells. | Says what the camp will not. Plays the reader for shares if asked, and wins, and always lives to day 19. |
 | **Mrs. Tran and Daniel** | A mother and her small boy. | The camp feeds the boy first while it can. He is as hungry as the box makes him, thins like the others, and can die like anyone, of hunger or of cold, from day 10: said, never shown. A reader can feed him or take from him. |
 
 **The fed camp** (takes the staff room on day 14):
@@ -187,7 +187,7 @@ use her.
 
 - The quiet camp's chairs are empty and their bin is cold. The staff door is shut and there is smoke under it.
 - Rudd comes out for one more: Lyle, the poor camp's boy. The reader can stand in front of him. If they do, they and Ro are
-  beaten down and Walt is hurt getting between; if they do not, Lyle goes through the door. Either way
+  beaten down; if they do not, Lyle goes through the door. Either way
   the reader is on the floor of their own corner within the minute.
 - Benny brings a plate from the bin fire. He says it is Walt, and that Walt said yes. If the reader heard Walt give his leave on
   day 17 they know it is true; if they slept through it they have Benny's word.
@@ -300,6 +300,31 @@ before the bus, in the manner of Borrasca's trailhead.
 There is one sensible way to build it: a private scene copy on an outdoor site, dealt by the House's door like every other outdoor
 story (Pinehook, Borrasca, the Pell house), with its state saved for each reader. A dimension of its own would be new machinery for
 nothing, and a room inside the labyrinth could not hold the terminal, the bay and the cut together.
+
+## Builder's calls (December 5)
+
+A reader of this document, asked to plan from it, raised what it leaves open. These are settled here, for the owner to correct.
+
+- **Walt is always the plate.** He is sick before he boards and dies in the night after day 17 whatever the reader does; feeding
+  him keeps him writing to the end. He gives his leave on day 17, heard by whoever is awake. He is not in the day-19 fight.
+- **Who feeding can save.** Odile, Mrs. Tran and Daniel in the reader's camp, and the others' people, live or die by what they
+  are given. Ro (who wins shares at cards) and Benny (who is let in at the staff door) always reach day 19, so the plate and the
+  fight always have their people.
+- **Daniel, if he dies,** is carried out into the cut by his mother, as the first death is. Nobody eats him.
+- **The watch is played.** A reader who takes the end chair when the camp beds down sits a short night (about ninety seconds)
+  with the lights low before the board turns. Each night has one thing in it: on day 4, the beating at four in the morning, which
+  the reader can join or stand against; from day 7, Ro's hand in the box; from day 10, Benny at the staff door, let in. In company
+  the night lasts until the last watcher lies down or the two-minute limit.
+- **Rudd's table is moving in.** A reader who takes his offer sleeps in the staff room from day 14 and eats there, the meat served
+  cooked and never named; the camp no longer counts them. On day 19 they get no plate from Benny (they have eaten at Lowry) and
+  can still come out and stand in front of Lyle.
+- **Behind the staff door on day 19:** the grill, a stockpot, coats and shoes in a pile, the couch made up as a bed. Nothing of a
+  body is drawn.
+- **The clock outside.** When the bus lets the reader out, the world is set to the next morning only if they are the only player
+  on the server, as the red room's lost time is; otherwise the receipt and the dashboard clock carry the proof alone. The day count
+  never goes backwards.
+- **Logging out in company.** The camp goes on without them. A reader who comes back wakes on their own chair on whatever day the
+  camp has reached, as if they had slept through it. If everyone leaves, the stay is saved where it stands.
 
 ## Decisions (December 5)
 
