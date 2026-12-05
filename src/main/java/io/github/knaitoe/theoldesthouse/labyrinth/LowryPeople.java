@@ -144,6 +144,12 @@ public final class LowryPeople {
             if(loaded(l,BlockPos.containing(at)))create(l,who,at,spot);
         }
     }
+    /** Whether any of the Ashby six is still aboard a coach (from its origin's offset in the place). */
+    public static boolean aboard(ServerLevel l,BlockPos base,BlockPos coach){
+        var o=base.offset(coach);var by=all(l,base);
+        for(int who=WALT;who<=DANIEL;who++)if(by[who]!=null&&LowryCoach.aboard(o,by[who].position()))return true;
+        return false;
+    }
     /** A copy let go: everyone of Lowry loaded in it is gone with it. Anyone in an unloaded part is found and set right, or let go, by
      * {@link #ensure} when it loads. */
     public static void clear(ServerLevel l,BlockPos base){for(var a:l.getEntitiesOfClass(LiteraryActor.class,IndianLakeRooms.bounds(base,UntilEvening.PLACE),LowryPeople::is))a.discard();}

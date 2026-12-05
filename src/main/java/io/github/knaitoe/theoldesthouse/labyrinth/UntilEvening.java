@@ -206,7 +206,8 @@ public final class UntilEvening {
 
     /** The bay: a reader whose feet are on it, clear of B, has stepped down and is committed to the run. B's door stands open while
      * anyone is still to choose or is in B at all, and never once the bay doors are down. The bay doors roll down once every reader in
-     * the copy is in the waiting room, stepped down; a reader who is gone does not hold them up (the camp goes on without them). */
+     * the copy is in the waiting room, stepped down, and none of the busmates is still aboard; a reader who is gone does not hold them up
+     * (the camp goes on without them). */
     private static void bay(ServerLevel l,Run r,List<ServerPlayer> in,int t){
         var coach=r.base.offset(LowrySite.B);var bay=LowrySite.BAY.move(Vec3.atLowerCornerOf(r.base));
         for(var p:in)if(!r.committed.contains(p.getUUID())&&bay.contains(p.position())&&LowryCoach.clear(coach,p.getBoundingBox()))commit(l,r,p);
@@ -215,6 +216,8 @@ public final class UntilEvening {
         if(r.bayDown||open||in.stream().noneMatch(p->r.committed.contains(p.getUUID())))return;
         var room=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(r.base));
         for(var p:in)if(!(r.committed.contains(p.getUUID())&&room.contains(p.position())))return;
+        // The busmates go in ahead of the reader (LowryPeople); the doors never roll down on one still aboard.
+        if(LowryPeople.aboard(l,r.base,LowrySite.B))return;
         r.bayDown=true;LowrySite.bayDoors(l,r.base,true,true);save(l,r);
     }
     private static void commit(ServerLevel l,Run r,ServerPlayer p){

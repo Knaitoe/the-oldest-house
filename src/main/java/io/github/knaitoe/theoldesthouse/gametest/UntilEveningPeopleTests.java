@@ -24,6 +24,8 @@ public final class UntilEveningPeopleTests {
     @AfterBatch(batch="until_evening_people_doubled") public static void doubled(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_let_go") public static void letGo(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_watched") public static void watched(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_go_in") public static void goIn(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_doors_wait") public static void doorsWait(ServerLevel l){UntilEveningTests.close();}
 
     static LowryPeople.State state(LiteraryTests.Fixture f){return UntilEvening.people(f.base(P));}
     /** Whether {@code who} is at their spot in the copy's present state, seated where it is a seat. */
@@ -137,6 +139,39 @@ public final class UntilEveningPeopleTests {
             .thenExecute(()->{var a=LowryPeople.find(l,f.base(P),LowryPeople.ADA);h.assertTrue(a!=null&&a.position().distanceToSqr(off[0])<.01,"not moved while watched");
                 var b=f.base(P);c[0].teleportTo(l,b.getX()+4.5,b.getY(),b.getZ()-158.5,java.util.Set.of(),0,0);})
             .thenWaitUntil(()->h.assertTrue(placed(f,LowryPeople.ADA),"back in her seat once nobody looks"))
+            .thenSucceed();
+    }
+
+    /** Once B's door is open in the bay, the busmates go in to their day-1 seats while nobody is looking; the driver stays asleep at
+     * B's wheel. */
+    @GameTest(template="empty",batch="until_evening_people_go_in",timeoutTicks=4000)
+    public static void theBusmatesGoInAtTheBay(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningTests.atBay(h,f,c,"off")
+            .thenExecute(()->{var out=LowrySite.B.offset(LowryCoach.STEP_OUT);var b=f.base(P);c[0].teleportTo(l,b.getX()+out.getX()+.5,b.getY()+out.getY(),b.getZ()+out.getZ()+.5,java.util.Set.of(),180,0);})
+            .thenWaitUntil(()->{for(int who=LowryPeople.WALT;who<=LowryPeople.DANIEL;who++){h.assertTrue(placed(f,who)&&!in(f,who,LowrySite.B),"gone in to their seat: "+who);}})
+            .thenExecute(()->{h.assertTrue(in(f,LowryPeople.DRIVER,LowrySite.B),"the driver still in B");
+                var d=LowryPeople.find(l,f.base(P),LowryPeople.DRIVER);h.assertTrue(d.gesture()==LowryPeople.DOZE,"asleep at the wheel");})
+            .thenSucceed();
+    }
+
+    /** The bay doors do not roll down on a busmate still aboard B: with the reader in the waiting room looking at the seat Walt is going
+     * to, Walt cannot go in and the doors stay up; once the reader looks away he goes in and the doors come down. */
+    @GameTest(template="empty",batch="until_evening_people_doors_wait",timeoutTicks=4000)
+    public static void theBayDoorsWaitForTheBusmates(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningTests.atBay(h,f,c,"wait")
+            .thenExecute(()->UntilEveningTests.stepDown(f,c[0]))
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.locked(c[0]),"stepped down"))
+            .thenExecute(()->{var b=f.base(P);var a=LowryPeople.find(l,b,LowryPeople.WALT);var o=b.offset(LowrySite.B);
+                a.moveTo(o.getX()-1.5,o.getY(),o.getZ()-4.5,180,0);
+                var in=LowrySite.INSIDE_BAY_DOOR;c[0].teleportTo(l,b.getX()+in.getX()+.5,b.getY()+in.getY(),b.getZ()+in.getZ()+.5,java.util.Set.of(),180,0);})
+            .thenIdle(40)
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(in(f,LowryPeople.WALT,LowrySite.B),"Walt is still aboard");
+                for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d)))!=1,"the bay doors wait: "+d);
+                var in=LowrySite.INSIDE_BAY_DOOR;c[0].teleportTo(l,b.getX()+in.getX()+.5,b.getY()+in.getY(),b.getZ()+in.getZ()+.5,java.util.Set.of(),0,0);})
+            .thenWaitUntil(()->{var b=f.base(P);for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d)))==1,"bay door down: "+d);})
+            .thenExecute(()->h.assertTrue(!in(f,LowryPeople.WALT,LowrySite.B),"Walt went in before the doors came down"))
             .thenSucceed();
     }
 }
