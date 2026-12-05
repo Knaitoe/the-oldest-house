@@ -8,6 +8,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.*;
 
@@ -33,6 +35,10 @@ public final class UntilEveningTests {
     @AfterBatch(batch="until_evening_every_way_through_is_open_and_every_other_shut") public static void done5(ServerLevel l){close();}
     @AfterBatch(batch="until_evening_the_windows_are_drifted") public static void done6(ServerLevel l){close();}
     @AfterBatch(batch="until_evening_bounds_reach_everything") public static void done7(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_the_coach_stops_at_the_kiosk") public static void ride0(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_the_coach_waits_at_the_kiosk") public static void ride1(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_logs_out_and_back_aboard") public static void ride2(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_a_late_reader_boards") public static void ride3(ServerLevel l){close();}
 
     /** The place is in the House's lists: its id and slot, outside, a story place, kept by copy for one to six, at midnight, and not dealt. */
     @GameTest(template="empty",batch="until_evening",timeoutTicks=8000)
@@ -307,5 +313,114 @@ public final class UntilEveningTests {
             h.assertTrue(place.isInside(b.offset(at)),"the place's slot bounds hold "+at);
         }
         close();h.succeed();
+    }
+
+    /** The ride's timeline: cruising, slowing to the kiosk, pulling away, the white-out at each change, and when each leg ends. */
+    @GameTest(template="empty",batch="until_evening",timeoutTicks=100)
+    public static void theRideTimelineHolds(GameTestHelper h){
+        h.assertTrue(LowryRide.Leg.TO_KIOSK.coach()=='R'&&LowryRide.Leg.AT_KIOSK.coach()=='K'&&LowryRide.Leg.TO_LOWRY.coach()=='R'&&LowryRide.Leg.AT_BAY.coach()=='B',"each leg's coach");
+        h.assertTrue(LowryRide.speed(LowryRide.Leg.TO_KIOSK,0)==LowryRide.CRUISE,"cruising from the start");
+        h.assertTrue(LowryRide.speed(LowryRide.Leg.TO_KIOSK,2399)<0.01,"all but stopped at the kiosk: "+LowryRide.speed(LowryRide.Leg.TO_KIOSK,2399));
+        h.assertTrue(LowryRide.speed(LowryRide.Leg.TO_LOWRY,0)==0,"pulling away from rest");
+        h.assertTrue(LowryRide.speed(LowryRide.Leg.TO_LOWRY,600)==LowryRide.CRUISE&&LowryRide.speed(LowryRide.Leg.AT_KIOSK,50)==0&&LowryRide.speed(LowryRide.Leg.AT_BAY,50)==0,"cruising between, still when stopped");
+        for(var leg:List.of(LowryRide.Leg.TO_KIOSK,LowryRide.Leg.TO_LOWRY)){
+            int end=leg==LowryRide.Leg.TO_KIOSK?LowryRide.TO_KIOSK_TICKS:LowryRide.TO_LOWRY_TICKS;double sum=0;
+            for(int i=0;i<end;i++){h.assertTrue(Math.abs(LowryRide.distance(leg,i)-sum)<1e-6,leg+": the distance is the sum of the speeds at "+i);sum+=LowryRide.speed(leg,i);}
+            h.assertTrue(Math.abs(LowryRide.distance(leg,end)-sum)<1e-6,leg+": the whole distance");
+        }
+        h.assertTrue(LowryRide.whiteout(LowryRide.Leg.TO_KIOSK,2340,-1)==0&&LowryRide.whiteout(LowryRide.Leg.TO_KIOSK,2400,-1)==1,"the white-out rises over the last three seconds to the kiosk");
+        h.assertTrue(LowryRide.whiteout(LowryRide.Leg.AT_KIOSK,0,-1)==1&&LowryRide.whiteout(LowryRide.Leg.AT_KIOSK,80,-1)==0,"and clears at the kiosk");
+        h.assertTrue(LowryRide.whiteout(LowryRide.Leg.AT_KIOSK,900,LowryRide.LEAVE_AFTER_DOOR_SHUT)==0&&LowryRide.whiteout(LowryRide.Leg.AT_KIOSK,900,LowryRide.LEAVE_AFTER_DOOR_SHUT+LowryRide.WHITEOUT_TICKS)==1,"and rises again once the door has been shut a while");
+        h.assertTrue(LowryRide.whiteout(LowryRide.Leg.TO_LOWRY,0,-1)==1&&LowryRide.whiteout(LowryRide.Leg.TO_LOWRY,600,-1)==0&&LowryRide.whiteout(LowryRide.Leg.TO_LOWRY,1200,-1)==1&&LowryRide.whiteout(LowryRide.Leg.AT_BAY,0,-1)==1&&LowryRide.whiteout(LowryRide.Leg.AT_BAY,80,-1)==0,"clearing after the kiosk, rising to Lowry, clearing in the bay");
+        h.assertTrue(LowryRide.ends(LowryRide.Leg.TO_KIOSK,2400,-1)&&!LowryRide.ends(LowryRide.Leg.TO_KIOSK,2399,-1)&&LowryRide.ends(LowryRide.Leg.TO_LOWRY,1200,-1)&&!LowryRide.ends(LowryRide.Leg.TO_LOWRY,1199,-1),"the drives end on time");
+        h.assertTrue(LowryRide.ends(LowryRide.Leg.AT_KIOSK,9999,100)&&!LowryRide.ends(LowryRide.Leg.AT_KIOSK,9999,99)&&!LowryRide.ends(LowryRide.Leg.AT_KIOSK,9999,-1),"the kiosk stop ends once the white-out after the door is full, never while the door is open");
+        h.assertFalse(LowryRide.ends(LowryRide.Leg.AT_BAY,1_000_000,1_000_000),"the bay never ends");
+        h.succeed();
+    }
+
+    private static Vec3 rel(ServerPlayer p,BlockPos o){return p.position().subtract(Vec3.atLowerCornerOf(o));}
+    private static boolean frontOpen(ServerLevel l,BlockPos o){return LowryBlock.stage(l.getBlockState(o.offset(LowryCoach.FRONT_DOOR)))==1;}
+    private static boolean aboard(LiteraryTests.Fixture f,ServerPlayer p,BlockPos coach){return LowryCoach.aboard(f.base(P).offset(coach),p.position());}
+    private static LowryRide.Leg leg(LiteraryTests.Fixture f){return UntilEvening.leg(f.base(P));}
+    /** Lowry built and resident, and readers in it, the ride begun. */
+    private static GameTestSequence riding(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
+        var l=f.level(P);
+        return h.startSequence().thenExecute(()->{f.build(P);f.chunks.hold(l,box(f));})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"Lowry is resident"))
+            .thenExecute(()->{for(int i=0;i<c.length;i++)c[i]=f.player(prefix+i,P);})
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.TO_KIOSK,"the ride begins"));
+    }
+
+    /** The coach runs to the kiosk and stops; the reader is aboard K where they stood in R, facing the same way; K's door opens, and
+     * shuts once the stop has been long enough; the coach goes on, and stops in the bay, where B's door opens. */
+    @GameTest(template="empty",batch="until_evening_the_coach_stops_at_the_kiosk",timeoutTicks=3000)
+    public static void theCoachStopsAtTheKioskAndGoesOnToLowry(GameTestHelper h){
+        var f=fixture(h);var c=new ServerPlayer[1];var l=f.level(P);var before=new Vec3[1];var yaw=new float[1];var shutAt=new long[1];
+        riding(h,f,c,"rider")
+            .thenExecute(()->{var b=f.base(P);f.at(c[0],P,1.5,0,-6);c[0].setYRot(37F);c[0].setYHeadRot(37F);before[0]=rel(c[0],b.offset(LowrySite.R));yaw[0]=c[0].getYRot();UntilEvening.skip(l,b,LowryRide.TO_KIOSK_TICKS);})
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.AT_KIOSK,"the coach stops at the kiosk"))
+            .thenExecute(()->{var k=f.base(P).offset(LowrySite.K);
+                h.assertTrue(rel(c[0],k).distanceTo(before[0])<0.01,"aboard K where they stood in R: "+rel(c[0],k)+", not "+before[0]);
+                h.assertTrue(Math.abs(c[0].getYRot()-yaw[0])<0.01,"facing the same way: "+c[0].getYRot());
+                h.assertFalse(frontOpen(l,k),"the door shut as the coach draws up");})
+            .thenWaitUntil(()->h.assertTrue(frontOpen(l,f.base(P).offset(LowrySite.K)),"K's door opens"))
+            .thenExecute(()->{int t=UntilEvening.legTime(f.base(P));h.assertTrue(t>=LowryRide.DOOR_OPENS_AT&&t<=LowryRide.DOOR_OPENS_AT+3,"five seconds into the stop: "+t);
+                h.assertTrue(aboard(f,c[0],LowrySite.K),"the reader stays aboard");
+                UntilEvening.skip(l,f.base(P),LowryRide.KIOSK_MIN_TICKS);})
+            .thenWaitUntil(()->h.assertFalse(frontOpen(l,f.base(P).offset(LowrySite.K)),"the stop long enough and everyone aboard, the door shuts"))
+            .thenExecute(()->shutAt[0]=h.getTick())
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.TO_LOWRY,"the coach goes on"))
+            .thenExecute(()->{long waited=h.getTick()-shutAt[0];h.assertTrue(waited>=LowryRide.LEAVE_AFTER_DOOR_SHUT+LowryRide.WHITEOUT_TICKS-2&&waited<=LowryRide.LEAVE_AFTER_DOOR_SHUT+LowryRide.WHITEOUT_TICKS+2,"five seconds after the door: "+waited);
+                h.assertTrue(aboard(f,c[0],LowrySite.R)&&!aboard(f,c[0],LowrySite.K),"aboard R again");
+                UntilEvening.skip(l,f.base(P),LowryRide.TO_LOWRY_TICKS);})
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.AT_BAY,"the coach stops in the bay"))
+            .thenExecute(()->{h.assertTrue(aboard(f,c[0],LowrySite.B),"aboard B");h.assertFalse(frontOpen(l,f.base(P).offset(LowrySite.B)),"B's door shut as it draws in");})
+            .thenWaitUntil(()->h.assertTrue(frontOpen(l,f.base(P).offset(LowrySite.B)),"B's door opens"))
+            .thenSucceed();
+    }
+
+    /** Two readers; one steps out to the kiosk. The door stays open while they are out, however long; it shuts as soon as they are back
+     * aboard, and both ride on. */
+    @GameTest(template="empty",batch="until_evening_the_coach_waits_at_the_kiosk",timeoutTicks=3000)
+    public static void theCoachWaitsForAReaderAtTheKiosk(GameTestHelper h){
+        var f=fixture(h);var c=new ServerPlayer[2];var l=f.level(P);
+        riding(h,f,c,"wait")
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryRide.TO_KIOSK_TICKS))
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.AT_KIOSK&&frontOpen(l,f.base(P).offset(LowrySite.K)),"stopped at the kiosk with the door open"))
+            .thenExecute(()->{var out=LowrySite.K.offset(LowryCoach.STEP_OUT);f.at(c[1],P,out.getX()+.5,out.getY(),out.getZ()+.5);UntilEvening.skip(l,f.base(P),LowryRide.KIOSK_MIN_TICKS+1200);})
+            .thenIdle(40)
+            .thenExecute(()->{h.assertTrue(leg(f)==LowryRide.Leg.AT_KIOSK&&frontOpen(l,f.base(P).offset(LowrySite.K)),"the coach waits for the reader outside");
+                f.at(c[1],P,LowrySite.K.getX()+.5,0,LowrySite.K.getZ()-5);})
+            .thenIdle(2)
+            .thenExecute(()->h.assertFalse(frontOpen(l,f.base(P).offset(LowrySite.K)),"the door shuts once they are back aboard"))
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.TO_LOWRY,"the coach goes on"))
+            .thenExecute(()->{for(var p:c)h.assertTrue(aboard(f,p,LowrySite.R),p.getGameProfile().getName()+" rides on");})
+            .thenSucceed();
+    }
+
+    /** A reader who logs out on the road is put back aboard the coach the ride is in, where they stood. */
+    @GameTest(template="empty",batch="until_evening_logs_out_and_back_aboard",timeoutTicks=3000)
+    public static void aReaderWhoLogsOutIsPutBackAboard(GameTestHelper h){
+        var f=fixture(h);var c=new ServerPlayer[1];var l=f.level(P);var name=new String[1];var id=new UUID[1];
+        riding(h,f,c,"gone")
+            .thenExecute(()->f.at(c[0],P,1.5,0,-6))
+            .thenIdle(3)
+            .thenExecute(()->{name[0]=c[0].getGameProfile().getName();id[0]=c[0].getUUID();f.players.remove(c[0]);NativeTestPlayers.remove(c[0]);UntilEvening.skip(l,f.base(P),LowryRide.TO_KIOSK_TICKS);})
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.AT_KIOSK,"the ride goes on to the kiosk"))
+            .thenExecute(()->{var back=NativeTestPlayers.survival(h,name[0],id[0]);f.players.add(back);f.arrive(back,P);c[0]=back;})
+            .thenExecute(()->{var at=rel(c[0],f.base(P).offset(LowrySite.K));h.assertTrue(at.distanceTo(new Vec3(1.5,0,-6))<0.01,"back aboard K where they stood in R: "+at);})
+            .thenSucceed();
+    }
+
+    /** A reader who comes in while the coach is stopped at the kiosk boards the coach there, not the one on the road. */
+    @GameTest(template="empty",batch="until_evening_a_late_reader_boards",timeoutTicks=3000)
+    public static void aLateReaderBoardsTheCoachTheRideIsIn(GameTestHelper h){
+        var f=fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        riding(h,f,c,"first")
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryRide.TO_KIOSK_TICKS))
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.AT_KIOSK,"stopped at the kiosk"))
+            .thenExecute(()->{var late=f.player("late",P);h.assertTrue(aboard(f,late,LowrySite.K)&&!aboard(f,late,LowrySite.R),"the late reader stands in K: "+rel(late,f.base(P)));
+                h.assertTrue(UntilEvening.places(f.base(P)).size()==2,"a place for each");})
+            .thenSucceed();
     }
 }

@@ -84,7 +84,7 @@ public final class LowryCoach {
 
     /** Opens or shuts the front door, with its sound. */
     public static void setFrontDoor(ServerLevel l,BlockPos o,boolean open){setFrontDoor(l,o,open,true);}
-    private static void setFrontDoor(ServerLevel l,BlockPos o,boolean open,boolean sound){
+    static void setFrontDoor(ServerLevel l,BlockPos o,boolean open,boolean sound){
         int stage=open?1:0;
         set(l,o,FRONT_DOOR.getX(),0,FRONT_DOOR.getZ(),LowryBlock.of(Kind.FRONT_DOOR,Direction.WEST,stage));
         set(l,o,FRONT_DOOR.getX(),1,FRONT_DOOR.getZ(),LowryBlock.of(Kind.FRONT_DOOR_TOP,Direction.WEST,stage));
