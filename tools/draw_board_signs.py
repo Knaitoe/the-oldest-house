@@ -8,7 +8,8 @@ were still the game's own wooden signs with words typed on them, wherever a shor
 - the elk lot's service road gate, and the name on the yacht's side;
 - Pinehook's name at the apron, and the boathouse's PRIVATE plate;
 - Movie Night's ticket hut;
-- the tin tags on the stakes of the graves under Borrasca.
+- the tin tags on the stakes of the graves under Borrasca;
+- LOWRY TRANSFER over the bay at Lowry Transfer (0.4.770).
 
 The longer ones (Holloway's notes, the archive's labels, the road crew's notice) are lettered by the game over a painted plate
 instead; their plates are drawn by tools/draw_letter_boards.py.
@@ -148,6 +149,19 @@ def tickets(rnd):
     return im, None
 
 
+def lowry(rnd):
+    """Over the bay, standing on the canopy: a green enamel board with a white line round its edge, LOWRY TRANSFER in white capitals, a
+    bolt at each end, and rust where the enamel has chipped."""
+    im = canvas(96, 16)
+    field(im, (0, 1, 96, 15), '#1f5a3a', rnd, 3)
+    border(im, (0, 1, 96, 15), '#e9ece4', 1)
+    centre(im, 4, 'LOWRY TRANSFER', '#f2f4ee', True)
+    for x in (3, 92):
+        im.putpixel((x, 7), tone('#8a8f88'))
+    worn(im, (0, 1, 96, 15), rnd, '#6a3a1e', 14)
+    return im, None
+
+
 def grave(tag):
     """A grave's stake: a tin tag nailed to its top with the number written on it in two lines, and the stake under it."""
     number, letter = tag.split('-')
@@ -179,6 +193,7 @@ SIGNS = [
     ('private', 3, 1, 'wall', private, 0),
     ('tickets', 5, 1, 'free', tickets, 0),
     *[(f'grave_{i}', 1, 1, 'free', grave(t), 0) for i, t in enumerate(GRAVE_TAGS)],
+    ('lowry', 6, 1, 'free', lowry, 0),
 ]
 PLACED = {}
 

@@ -47,7 +47,8 @@ public final class BoardSigns {
         GRAVE_11(1,1,Mount.FREE,0,"251-A, written on a tin tag nailed to the stake."),
         GRAVE_12(1,1,Mount.FREE,0,"255-A, written on a tin tag nailed to the stake."),
         GRAVE_13(1,1,Mount.FREE,0,"258-A, written on a tin tag nailed to the stake."),
-        GRAVE_14(1,1,Mount.FREE,0,"260-A, written on a tin tag nailed to the stake.");
+        GRAVE_14(1,1,Mount.FREE,0,"260-A, written on a tin tag nailed to the stake."),
+        LOWRY(6,1,Mount.FREE,0,"LOWRY TRANSFER, white capitals on a green enamel board over the bay.");
         public final int cols,rows,light;public final Mount mount;private final String look;private int first;
         Sign(int cols,int rows,Mount mount,int light,String look){this.cols=cols;this.rows=rows;this.mount=mount;this.light=light;this.look=look;}
         public int pieces(){return cols*rows;}
