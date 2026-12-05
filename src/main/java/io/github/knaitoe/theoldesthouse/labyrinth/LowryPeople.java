@@ -147,6 +147,17 @@ public final class LowryPeople {
             if(loaded(l,BlockPos.containing(at)))create(l,who,at,spot);
         }
     }
+    /** For the sweeps (UntilEvening.settle): everyone set where the state puts them at once, made where loaded, let go where it has no
+     * place for them. */
+    public static void settle(ServerLevel l,BlockPos base,State s){
+        var by=all(l,base);
+        for(int who=0;who<CAST;who++){
+            var spot=spot(s,who);var a=by[who];
+            if(spot==null){if(a!=null)a.discard();continue;}
+            var at=world(base,spot.at());
+            if(a!=null)place(a,at,spot);else if(loaded(l,BlockPos.containing(at)))create(l,who,at,spot);
+        }
+    }
     /** Whether any of the Ashby six is still aboard a coach (from its origin's offset in the place). */
     public static boolean aboard(ServerLevel l,BlockPos base,BlockPos coach){
         var o=base.offset(coach);var by=all(l,base);
@@ -209,6 +220,36 @@ public final class LowryPeople {
         }
         return lines.length;
     }
+    // ------------------------------------------------------------------------------------------------ the man who walks out
+    /** His way out, from the copy's base: out of his chair, across to the aisle, up it to the front leaf, through, down the cut, and round
+     * its bend, out of sight of the leaf. */
+    private static final Vec3[] WALK={new Vec3(-4.73,0,-164.3),new Vec3(.5,0,-166),new Vec3(.5,0,-178.4),new Vec3(.5,0,-181.6),new Vec3(.5,0,-195.5),new Vec3(-3.5,0,-195.5)};
+    /** How long into day 2 he gets up, how fast he walks, and how long he is given before he is let go anyway, unseen. */
+    static final int WALK_AFTER=600,WALK_LONGEST=2400;static final double PACE=.11;
+    /** Where a reader would be shut out by the leaves: in their doorway or out in the cut. */
+    private static net.minecraft.world.phys.AABB outside(BlockPos b){return new net.minecraft.world.phys.AABB(b.getX()-25,b.getY()-1,b.getZ()-197,b.getX()+1,b.getY()+4,b.getZ()-179);}
+    /**
+     * Half a minute into day 2, one of the Gannett bus stands and walks out down the cut, seen by whoever looks. The front leaves open for
+     * him and shut behind him, unless a reader is in their way or out in the cut, when they wait. Round the bend, once nobody can see him,
+     * he is gone, and the stay keeps that he went (true when that has just happened, for the caller to save).
+     */
+    static boolean walker(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
+        if(r.day<1)return false;
+        var b=r.base;var out=outside(b);boolean held=in.stream().anyMatch(p->out.intersects(p.getBoundingBox()));
+        boolean open=LowryBlock.stage(l.getBlockState(b.offset(LowrySite.FRONT_LEAF)))==1;
+        // Once he has gone, the leaves are only shut, as soon as no reader is out there.
+        if(r.walked){if(open&&!held)LowrySite.frontLeaves(l,b,false,true);return false;}
+        var a=find(l,b,WALKER);
+        if(r.walk<0){if(a==null||r.now-r.dayStart<WALK_AFTER)return false;r.walk=0;r.walkStart=r.now;a.gesture(STAND);}
+        boolean near=a!=null&&Math.abs(a.getX()-b.getX()-.5)<2&&a.getZ()-b.getZ()<-177&&a.getZ()-b.getZ()>-182.5;
+        LowrySite.frontLeaves(l,b,near||held&&open,true);
+        if(a==null)return false;
+        if(r.walk<WALK.length){if(SceneFootpaths.walk(a,world(b,WALK[r.walk]),PACE))r.walk++;if(r.now-r.walkStart<WALK_LONGEST)return false;}
+        if(LiteraryVignettes.watched(l,a.getEyePosition()))return false;
+        a.discard();r.walked=true;r.walk=-1;
+        return true;
+    }
+
     /** A copy let go: everyone of Lowry loaded in it is gone with it. Anyone in an unloaded part is found and set right, or let go, by
      * {@link #ensure} when it loads. */
     public static void clear(ServerLevel l,BlockPos base){for(var a:l.getEntitiesOfClass(LiteraryActor.class,IndianLakeRooms.bounds(base,UntilEvening.PLACE),LowryPeople::is))a.discard();}

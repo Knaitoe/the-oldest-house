@@ -70,6 +70,13 @@ public final class LowrySite {
         }
     }
 
+    /** The two front leaves, open or shut, with the sound of the door if asked; nothing is set if they are already so. */
+    static void frontLeaves(ServerLevel l,BlockPos b,boolean open,boolean sound){
+        if(LowryBlock.stage(l.getBlockState(b.offset(FRONT_LEAF)))==(open?1:0))return;
+        for(var leaf:new BlockPos[]{FRONT_LEAF.west(),FRONT_LEAF}){set(l,b,leaf,LowryBlock.of(Kind.FRONT_LEAF,Direction.SOUTH,open?1:0));set(l,b,leaf.above(),LowryBlock.of(Kind.FRONT_LEAF_TOP,Direction.SOUTH,open?1:0));}
+        if(sound)l.playSound(null,b.offset(FRONT_LEAF),open?net.minecraft.sounds.SoundEvents.IRON_DOOR_OPEN:net.minecraft.sounds.SoundEvents.IRON_DOOR_CLOSE,net.minecraft.sounds.SoundSource.BLOCKS,1F,1F);
+    }
+
     /** A room off the waiting room: its inside cleared, a floor under it and a ceiling over it. */
     private static void room(ServerLevel l,BlockPos b,BoundingBox r,Block floor){
         fill(l,b,r,Blocks.AIR);

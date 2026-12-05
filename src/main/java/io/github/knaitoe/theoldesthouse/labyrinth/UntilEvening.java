@@ -67,6 +67,8 @@ public final class UntilEvening {
         long readyAt=-1;
         /** The room's talk: the day's next line to look for, and when. */
         int roomLine;long roomAt;
+        /** The man who walks out on day 2: the next point of his way out (-1 before he has stood up), and when he stood. */
+        int walk=-1;long walkStart;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         int sinceShut(long now){return doorShutAt<0?-1:(int)Math.min(Integer.MAX_VALUE,now-doorShutAt);}
@@ -133,9 +135,26 @@ public final class UntilEvening {
     @Nullable public static LowryRide.Leg leg(BlockPos b){var r=run(b);return r==null?null:r.leg;}
     public static int legTime(BlockPos b){var r=run(b);return r==null?0:r.t(r.now);}
     /** For tests: moves a copy's ride on by {@code ticks}. */
-    public static void skip(ServerLevel l,BlockPos b,int ticks){var r=run(b);if(r==null)return;r.legStart-=ticks;if(r.doorShutAt>=0)r.doorShutAt-=ticks;save(l,r);}
+    public static void skip(ServerLevel l,BlockPos b,int ticks){var r=run(b);if(r==null)return;r.legStart-=ticks;r.dayStart-=ticks;if(r.doorShutAt>=0)r.doorShutAt-=ticks;save(l,r);}
     /** For tests: lets a copy go now. */
     public static void resetNow(ServerLevel l,BlockPos b){var r=run(b);if(r!=null){reset(l,r);RUNS.remove(b.asLong());}}
+
+    /**
+     * For the sweeps: a reader already in the copy is brought to where the stay begins, as if they had ridden in: the coach in the bay,
+     * the reader stepped down, the busmates in their seats and everyone else in theirs, the bay doors down, and the reader just inside
+     * them. Called again for each reader of a party.
+     */
+    public static void settle(ServerLevel l,BlockPos b,ServerPlayer p){
+        var r=run(b);if(r==null)return;
+        if(r.leg!=LowryRide.Leg.AT_BAY){char from=r.leg.coach();r.leg=LowryRide.Leg.AT_BAY;swap(l,b,from,'B');}
+        r.legStart=Math.min(r.legStart,r.now-LowryRide.DOOR_OPENS_AT);r.doorShutAt=-1;
+        if(!r.committed.contains(p.getUUID()))commit(l,r,p);
+        LowryPeople.settle(l,b,state(r));
+        r.bayOpen=false;LowryCoach.setFrontDoor(l,b.offset(LowrySite.B),false,false);
+        if(!r.bayDown){r.bayDown=true;LowrySite.bayDoors(l,b,true,false);}
+        var in=b.offset(LowrySite.INSIDE_BAY_DOOR);p.stopRiding();p.teleportTo(l,in.getX()+.5,in.getY(),in.getZ()+.5,Set.of(),180,0);
+        send(l,r);save(l,r);
+    }
 
     public static void build(ServerLevel l,BlockPos b){LowrySite.build(l,b);}
     /** A fitting used by hand: the kiosk's counter sells; K's and B's rear doors take a reader home until they have stepped down. */
@@ -223,7 +242,8 @@ public final class UntilEvening {
             var in=readers(l,r.base);
             if(in.isEmpty()){if(++r.empty>=EMPTY_RESET){if(!r.bayDown)reset(l,r);RUNS.remove(r.base.asLong());continue;}}else r.empty=0;
             ride(l,r,in,now);
-            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->false);
+            if(r.bayDown&&LowryPeople.walker(l,r,in))save(l,r);
+            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0);
             if(r.bayDown&&r.now>=r.roomAt){r.roomAt=r.now+LowryPeople.TALK_GAP;int was=r.roomLine;r.roomLine=LowryPeople.room(l,r.base,state(r),r.roomLine);if(r.roomLine!=was)save(l,r);}
         }
     }
@@ -294,7 +314,7 @@ public final class UntilEvening {
         for(int i=0;i<readers.size();i++)try{r.roll.add(UUID.fromString(readers.getString(i)));}catch(IllegalArgumentException ignored){}
         var down=saved.getList("Committed",Tag.TAG_STRING);
         for(int i=0;i<down.size();i++)try{r.committed.add(UUID.fromString(down.getString(i)));}catch(IllegalArgumentException ignored){}
-        r.bayDown=saved.getBoolean("BayDown");r.day=Math.max(0,Math.min(BOARD.length-1,saved.getInt("Day")));r.dayStart=saved.getLong("DayStart");r.roomLine=saved.getInt("RoomLine");
+        r.bayDown=saved.getBoolean("BayDown");r.day=Math.max(0,Math.min(BOARD.length-1,saved.getInt("Day")));r.dayStart=saved.getLong("DayStart");r.roomLine=saved.getInt("RoomLine");r.walked=saved.getBoolean("Walked");
         return r;
     }
     private static void save(ServerLevel l,Run r){
@@ -302,7 +322,7 @@ public final class UntilEvening {
         t.putLong("Run",r.id);t.putString("Leg",r.leg.name());t.putLong("LegStart",r.legStart);t.putLong("DoorShutAt",r.doorShutAt);
         var readers=new ListTag();for(var id:r.roll)readers.add(StringTag.valueOf(id.toString()));t.put("Readers",readers);
         var down=new ListTag();for(var id:r.committed)down.add(StringTag.valueOf(id.toString()));t.put("Committed",down);t.putBoolean("BayDown",r.bayDown);
-        t.putInt("Day",r.day);t.putLong("DayStart",r.dayStart);t.putInt("RoomLine",r.roomLine);
+        t.putInt("Day",r.day);t.putLong("DayStart",r.dayStart);t.putInt("RoomLine",r.roomLine);t.putBoolean("Walked",r.walked);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);
     }
     /** A copy let go: its coaches' doors shut, its bay doors up as built, and its saved ride forgotten. */
@@ -310,11 +330,11 @@ public final class UntilEvening {
         tidy(l,r.base,r.bayDown);
         var d=LabyrinthData.get(l.getServer());var all=d.state(STATE);all.remove(Long.toString(r.base.asLong()));d.setState(STATE,all);
     }
-    /** The coaches' doors shut, the bay doors put back up, quietly, the board back to the first day, and the people gone, for the next
-     * party. */
+    /** The coaches' doors shut, the bay doors put back up and the front leaves shut, quietly, the board back to the first day, and the
+     * people gone, for the next party. */
     private static void tidy(ServerLevel l,BlockPos b,boolean bayDown){
         LowryCoach.setFrontDoor(l,b.offset(LowrySite.K),false,false);LowryCoach.setFrontDoor(l,b.offset(LowrySite.B),false,false);
-        LowryPeople.clear(l,b);board(l,b,0);
+        LowryPeople.clear(l,b);board(l,b,0);LowrySite.frontLeaves(l,b,false,false);
         if(bayDown)LowrySite.bayDoors(l,b,false,false);
     }
 }

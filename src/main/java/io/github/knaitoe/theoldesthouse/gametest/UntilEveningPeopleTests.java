@@ -32,6 +32,8 @@ public final class UntilEveningPeopleTests {
     @AfterBatch(batch="until_evening_people_ada") public static void ada(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_room") public static void room(ServerLevel l){LiteraryActor.SAID.remove(ROOM_HEARD);UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_driver") public static void driver(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_walker") public static void walker(ServerLevel l){if(walking!=null){walking.close();walking=null;}UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_leaves_wait") public static void leavesWait(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_day_two") public static void dayTwo(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_kept") public static void kept(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_not_theirs") public static void notTheirs(ServerLevel l){SceneInstances.fixtureCap(null);SceneInstances.clear();UntilEveningTests.close();}
@@ -375,6 +377,55 @@ public final class UntilEveningPeopleTests {
             .thenExecute(()->{var a=LowryPeople.find(l,f.base(P),LowryPeople.DRIVER);h.assertTrue(a.saidWithin(LowryTexts.DRIVER_CALL,40),"he calls the last stop");
                 h.assertTrue(journal(c[0],LowryTexts.DRIVER_CALL,"the night coach to Lowry Transfer"),"kept in the journal, on the coach");
                 a=talkTo(f,c[0],LowryPeople.DRIVER);h.assertTrue(a.saidWithin(LowryTexts.DRIVER_WAITING,5),"he waits for them");})
+            .thenSucceed();
+    }
+
+    static CastConduct walking;
+    /** On day 2, half a minute in, one of the Gannett bus stands up and walks out: up the aisle, through the front leaf, which opens for him
+     * and shuts behind him, and down the cut and round its bend, where he is gone once nobody can see him. He is never back, the stay keeps
+     * that he went, and Ada's warning is the one about the cut. He walks like anyone: no jump, no step through a wall. */
+    @GameTest(template="empty",batch="until_evening_people_walker",timeoutTicks=6000)
+    public static void somebodyWalksOutDownTheCut(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);var passed=new boolean[1];var leafOpened=new boolean[1];
+        inside(h,f,c,"cut")
+            .thenExecute(()->{UntilEvening.toDay(l,f.base(P),1);
+                walking=new CastConduct(h,l,UntilEveningTests.box(f),()->java.util.List.of(c[0])).exempt(a->!LowryPeople.is(a)||LowryPeople.who(a)!=LowryPeople.WALKER);})
+            .thenWaitUntil(()->h.assertTrue(placed(f,LowryPeople.WALKER),"he sits with the Gannett bus"))
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),600))
+            .thenWaitUntil(()->{var b=f.base(P);var a=LowryPeople.find(l,b,LowryPeople.WALKER);
+                leafOpened[0]|=LowryBlock.stage(l.getBlockState(b.offset(LowrySite.FRONT_LEAF)))==1;
+                if(a!=null&&a.getZ()<b.getZ()-181)passed[0]=true;
+                h.assertTrue(passed[0],"he goes out through the front leaf");})
+            .thenWaitUntil(()->{var b=f.base(P);
+                h.assertTrue(state(f).walked(),"he is gone down the cut");
+                h.assertTrue(count(f,LowryPeople.WALKER)==0,"nobody of him is left");
+                h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(LowrySite.FRONT_LEAF)))==0&&LowryBlock.stage(l.getBlockState(b.offset(LowrySite.FRONT_LEAF).west()))==0,"the leaves are shut behind him");})
+            .thenIdle(60)
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(leafOpened[0],"the leaf opened for him");
+                h.assertTrue(count(f,LowryPeople.WALKER)==0,"and he is not brought back");
+                var saved=f.data().state("until_evening_ride").getCompound(Long.toString(b.asLong()));
+                h.assertTrue(saved.getBoolean("Walked"),"the stay keeps that he went: "+saved);
+                var faults=walking.faults();walking.close();walking=null;
+                h.assertTrue(faults.isEmpty(),"he walks like anyone: "+faults);
+                var a=talkTo(f,c[0],LowryPeople.ADA);h.assertTrue(a.saidWithin(LowryTexts.ADA_GONE,5),"Ada's warning is about the cut");})
+            .thenSucceed();
+    }
+
+    /** A reader who follows him out into the cut is not shut out: the leaves stay open while they are out there, after he has gone, and
+     * shut once they are back inside. */
+    @GameTest(template="empty",batch="until_evening_people_leaves_wait",timeoutTicks=6000)
+    public static void theLeavesWaitForAReaderInTheCut(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        inside(h,f,c,"follow")
+            .thenExecute(()->{UntilEvening.toDay(l,f.base(P),1);UntilEvening.skip(l,f.base(P),600);})
+            .thenWaitUntil(()->h.assertTrue(LowryBlock.stage(l.getBlockState(f.base(P).offset(LowrySite.FRONT_LEAF)))==1,"the leaf opens for him"))
+            .thenExecute(()->{var b=f.base(P);c[0].teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-183.5,java.util.Set.of(),0,0);})
+            .thenWaitUntil(()->h.assertTrue(state(f).walked(),"he has gone"))
+            .thenIdle(40)
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(LowrySite.FRONT_LEAF)))==1,"the leaves wait for the reader out in the cut");
+                c[0].teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-175.5,java.util.Set.of(),0,0);})
+            .thenWaitUntil(()->h.assertTrue(LowryBlock.stage(l.getBlockState(f.base(P).offset(LowrySite.FRONT_LEAF)))==0,"and shut once they are back in"))
             .thenSucceed();
     }
 }
