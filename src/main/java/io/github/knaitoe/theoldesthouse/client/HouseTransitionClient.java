@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.network.HouseTransitionContextState;
+import io.github.knaitoe.theoldesthouse.network.HouseTransitionLiftedPayload;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -26,6 +27,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Matrix4f;
 
 @EventBusSubscriber(
@@ -152,11 +154,22 @@ public final class HouseTransitionClient {
         }
 
         @Override
+        public void tick() {
+            HouseDoorHandleClient.holding(transitionToken, openedAt);
+            super.tick();
+        }
+
+        @Override
         public void removed() {
             super.removed();
             TheOldestHouse.LOGGER.info("House client transition {}: held frame released after {} ms ({} live section buffers)",
                     transitionToken, (System.nanoTime() - openedAt) / 1_000_000L, LazySectionBuffers.live());
             HouseTransitionMotion.beginPost(transitionToken);
+            HouseDoorHandleClient.lifted(transitionToken);
+            // The player now sees the far side: a door they came through by its handle may open.
+            if (transitionToken >= 0 && Minecraft.getInstance().getConnection() != null) {
+                PacketDistributor.sendToServer(new HouseTransitionLiftedPayload(transitionToken));
+            }
             if (capturedFrame != null) {
                 capturedFrame.close();
             }

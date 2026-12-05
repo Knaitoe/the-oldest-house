@@ -4,6 +4,8 @@ import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthDoors;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlaces;
+import io.github.knaitoe.theoldesthouse.network.HouseDoorHandlePayload;
+import io.github.knaitoe.theoldesthouse.network.HouseDoorSwingPayload;
 import io.github.knaitoe.theoldesthouse.network.HouseTransitionCancelPayload;
 import io.github.knaitoe.theoldesthouse.network.HouseTransitionContextPayload;
 import io.github.knaitoe.theoldesthouse.opening.OpeningSequence;
@@ -17,6 +19,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -154,7 +157,8 @@ public final class HouseTransitionEvents {
     /**
      * Moves a pending transition on. A transition goes
      * PREPARED -> SYNCING -> MOVING -> COMPLETE within one tick when all is
-     * well; it waits in PREPARED (up to {@link #RESOLVE_ATTEMPTS} ticks) if
+     * well; it waits in PREPARED while a door's handle turns
+     * ({@link #HANDLE_TICKS}) and (up to {@link #RESOLVE_ATTEMPTS} ticks) if
      * the destination level is not available yet, and ends FAILED, with the
      * player left where they are and the client told, if it cannot finish.
      * It is only forgotten once it has completed or failed.
@@ -172,6 +176,12 @@ public final class HouseTransitionEvents {
             // Something else moved them first (death and respawn, a command,
             // another mod). Their crossing is moot.
             fail(player, pending, "the player left " + pending.from.location() + " by another way");
+            return;
+        }
+
+        if (pending.wait > 0) {
+            // The handle is still turning: the player's view is on its way to the shut door.
+            pending.wait--;
             return;
         }
 
@@ -282,11 +292,15 @@ public final class HouseTransitionEvents {
         }
     }
 
-    /** What follows a completed crossing: the door shutting behind, the opening's first entry. */
+    /**
+     * What follows a completed crossing: the door shutting behind, the opening's first entry. A crossing by the handle
+     * arrives at a door still shut; it opens once the player's held frame has lifted (see {@link #frameLifted}).
+     */
     private static void settle(ServerPlayer player, PendingTransition pending, @Nullable BlockPos origin) {
         if (pending.door != null && origin != null) {
             // The door shuts once they are a block past it on the far side.
-            PENDING_DOOR_CLOSE.put(player.getUUID(), new PendingDoorClose(origin, pending.door, pending.isEntering() ? -1.0D : 1.0D));
+            PENDING_DOOR_CLOSE.put(player.getUUID(), new PendingDoorClose(origin, pending.door, pending.isEntering() ? -1.0D : 1.0D,
+                    pending.token, pending.byHandle));
             DOOR_IDLE.remove(pending.door.name());
         }
         if (pending.isEntering()) {
@@ -502,6 +516,17 @@ public final class HouseTransitionEvents {
             return;
         }
 
+        if (pending.awaitingOpen) {
+            if (player.distanceToSqr(doorCentre(pending.origin, pending.door)) > 36.0D) {
+                // Walked off before the door gave: it stays shut.
+                PENDING_DOOR_CLOSE.remove(player.getUUID());
+            } else if (++pending.waitedToOpen >= DOOR_OPEN_FALLBACK_TICKS) {
+                // No word from the client (a lost message, a client without the held frame): open anyway.
+                openBehindCrossing(player, pending);
+            }
+            return;
+        }
+
         double d = outwardDistance(pending.origin, pending.door, player.getX(), player.getZ());
         boolean through = Math.signum(d) == pending.doneSide && Math.abs(d) >= 1.0D;
         boolean gone = player.distanceToSqr(doorCentre(pending.origin, pending.door)) > 36.0D
@@ -544,12 +569,19 @@ public final class HouseTransitionEvents {
     private static final int DOOR_IDLE_CLOSE_TICKS = 40;
     private static final int DOOR_IDLE_INTERVAL = 10;
     private static final Map<String, Integer> DOOR_IDLE = new HashMap<>();
+    /** Ticks between the click on the handle and the crossing: the latch, and the view turning to the door. */
+    public static final int HANDLE_TICKS = 6;
+    /** How long a door crossed by the handle waits, shut, for the client's word that its held frame has lifted. */
+    public static final int DOOR_OPEN_FALLBACK_TICKS = 40;
+    /** How near a door a player is told of its swing, in either dimension. */
+    private static final double SWING_HEARD = 64.0D;
+    private static final SoundEvent LATCH = SoundEvents.LEVER_CLICK;
 
     /**
-     * Clicking a shut front or back door, from either side, crosses at it:
-     * the switch is made while the view is a still, shut door, and the same
-     * door then swings open on the other side. An open door works as any
-     * door does; walking through one crosses at the wall instead.
+     * Clicking a shut front or back door, from either side, crosses at it. The latch clicks and the crossing waits
+     * {@link #HANDLE_TICKS} while the player's view turns to the door (client.HouseDoorHandleClient); the switch is made
+     * with the door still shut, so the held frame is a shut door close up, and the same door swings open on the other side
+     * once that frame has lifted. An open door works as any door does; walking through one crosses at the wall instead.
      */
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         Level level = event.getLevel();
@@ -591,8 +623,40 @@ public final class HouseTransitionEvents {
                 fromOverworld ? HouseDimensions.INTERIOR : Level.OVERWORLD,
                 door,
                 null,
-                p -> setExteriorDoor(p.getServer(), origin, door, true, p.serverLevel())
+                null
         );
+        PendingTransition pending = PENDING.get(player.getUUID());
+        pending.wait = HANDLE_TICKS;
+        pending.byHandle = true;
+        BlockPos lower = origin.offset(door.x(), door.y(), door.z());
+        MinecraftServer server = player.getServer();
+        for (ServerLevel side : new ServerLevel[]{server.getLevel(HouseDimensions.INTERIOR), server.overworld()}) {
+            if (side != null) {
+                side.playSound(null, lower, LATCH, SoundSource.BLOCKS, 0.3F, side.getRandom().nextFloat() * 0.1F + 0.75F);
+            }
+        }
+        HousePackets.send(player, new HouseDoorHandlePayload(pending.token, lower));
+    }
+
+    /** The latch's click as the handle turns. For tests. */
+    public static boolean isLatch(SoundEvent sound) {
+        return sound == LATCH;
+    }
+
+    /**
+     * The client's held frame for the crossing with this token has lifted (network.HouseTransitionLiftedPayload): the
+     * player is looking at the shut door from the far side, and it opens now. Any other word is ignored.
+     */
+    public static void frameLifted(ServerPlayer player, int token) {
+        PendingDoorClose pass = PENDING_DOOR_CLOSE.get(player.getUUID());
+        if (pass != null && pass.awaitingOpen && pass.token == token) {
+            openBehindCrossing(player, pass);
+        }
+    }
+
+    private static void openBehindCrossing(ServerPlayer player, PendingDoorClose pass) {
+        pass.awaitingOpen = false;
+        setExteriorDoor(player.getServer(), pass.origin, pass.door, true, player.serverLevel());
     }
 
     /** Doors left open with nobody at them swing shut, so the next crossing is by the handle. */
@@ -683,7 +747,8 @@ public final class HouseTransitionEvents {
     /**
      * Opens or shuts an exterior door on the authoritative (House) side and
      * mirrors it, with an ordinary door's sound in {@code soundLevel} (both
-     * dimensions if null).
+     * dimensions if null). Everyone near the door in either dimension is told
+     * first, so their client draws it swinging rather than jumping.
      */
     private static void setExteriorDoor(
             MinecraftServer server,
@@ -701,9 +766,24 @@ public final class HouseTransitionEvents {
         boolean changed = false;
         for (BlockPos half : new BlockPos[]{lower, lower.above()}) {
             BlockState state = interior.getBlockState(half);
+            changed |= state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.OPEN) != open;
+        }
+        if (changed) {
+            // Ahead of the block change, which goes out with the chunk's other changes at the end of the tick.
+            HouseDoorSwingPayload swing = new HouseDoorSwingPayload(lower, open);
+            Vec3 middle = doorCentre(origin, door);
+            for (ServerLevel level : new ServerLevel[]{interior, overworld}) {
+                for (ServerPlayer player : level.players()) {
+                    if (player.distanceToSqr(middle) <= SWING_HEARD * SWING_HEARD) {
+                        HousePackets.send(player, swing);
+                    }
+                }
+            }
+        }
+        for (BlockPos half : new BlockPos[]{lower, lower.above()}) {
+            BlockState state = interior.getBlockState(half);
             if (state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.OPEN) != open) {
                 interior.setBlock(half, state.setValue(DoorBlock.OPEN, open), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-                changed = true;
             }
             HouseDimensionMirror.copyStateAndBlockEntity(interior, overworld, half);
         }
@@ -728,7 +808,7 @@ public final class HouseTransitionEvents {
 
     /** Where a transition has got to. PREPARED is the only phase that outlasts a tick. */
     public enum Phase {
-        /** Context sent to the client; waiting for the next tick and for the destination to exist. */
+        /** Context sent to the client; waiting for the next tick (or the handle), and for the destination to exist. */
         PREPARED,
         /** Mirrors and proxies on both sides of the seam being brought up to date. */
         SYNCING,
@@ -758,6 +838,10 @@ public final class HouseTransitionEvents {
         float targetYaw;
         Phase phase = Phase.PREPARED;
         int attempts;
+        /** Ticks still to wait before the crossing is tried: the handle turning. */
+        int wait;
+        /** Begun by a click on the handle of a shut front or back door. */
+        boolean byHandle;
         /** The teleport itself has happened; anything that fails after it cannot undo the crossing. */
         boolean arrived;
 
@@ -794,12 +878,19 @@ public final class HouseTransitionEvents {
         final HouseLayout.ExteriorDoor door;
         /** Which side of the door's plane counts as through: +1 outside, -1 inside. */
         final double doneSide;
+        /** The crossing this passage follows, as the client names it. */
+        final int token;
+        /** The door is still shut behind a crossing by the handle, waiting for the held frame to lift. */
+        boolean awaitingOpen;
+        int waitedToOpen;
         int ticks;
 
-        PendingDoorClose(BlockPos origin, HouseLayout.ExteriorDoor door, double doneSide) {
+        PendingDoorClose(BlockPos origin, HouseLayout.ExteriorDoor door, double doneSide, int token, boolean awaitingOpen) {
             this.origin = origin;
             this.door = door;
             this.doneSide = doneSide;
+            this.token = token;
+            this.awaitingOpen = awaitingOpen;
         }
     }
 }

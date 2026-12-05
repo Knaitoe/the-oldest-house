@@ -2,7 +2,15 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.*;
+import io.github.knaitoe.theoldesthouse.network.HouseDoorHandlePayload;
+import io.github.knaitoe.theoldesthouse.network.HouseDoorSwingPayload;
+import io.github.knaitoe.theoldesthouse.network.HouseTransitionContextPayload;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +23,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.common.NeoForge;
@@ -69,6 +79,32 @@ public final class SeamDoorTests {
     @AfterBatch(batch="seam_copy") public static void copyCleanup(ServerLevel level){cleanup();}
     private static void cleanup(){if(fixture!=null){fixture.close();fixture=null;}}
 
+    /** Player ticks from the click to the move: the handle's wait, then the tick that crosses. */
+    private static final int HANDLE=6,CROSS=HANDLE+1;
+    private static void tick(ServerPlayer p){HouseTransitionEvents.onPlayerTick(new PlayerTickEvent.Post(p));}
+    private static PlayerInteractEvent.RightClickBlock click(Fixture f,ServerPlayer p){
+        var click=new PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,f.lower,new BlockHitResult(f.lower.getCenter(),Direction.SOUTH,f.lower,false));
+        NeoForge.EVENT_BUS.post(click);return click;
+    }
+    /** The mock connection has no client to acknowledge respawn: the production player tick is driven once a test tick, from {@code from} to {@code to}. */
+    private static void drive(GameTestHelper h,ServerPlayer p,int from,int to){for(int i=from;i<=to;i++)h.runAfterDelay(i,()->tick(p));}
+    /** What the server has sent this player since the last look. */
+    private static List<Packet<?>> sent(ServerPlayer p){NativeTestPlayers.flush(p);return NativeTestPlayers.packets(p);}
+    @SuppressWarnings("unchecked")
+    private static <T> List<T> payloads(List<Packet<?>> packets,Class<T> type){
+        var out=new ArrayList<T>();
+        for(var packet:packets)if(packet instanceof ClientboundCustomPayloadPacket custom&&type.isInstance(custom.payload()))out.add((T)custom.payload());
+        return out;
+    }
+    private static int token(GameTestHelper h,List<Packet<?>> packets){
+        var context=payloads(packets,HouseTransitionContextPayload.class);
+        h.assertTrue(context.size()==1,"the crossing's context is sent to the clicking player: "+context.size());
+        return context.getFirst().token();
+    }
+    private static boolean latch(List<Packet<?>> packets){
+        return packets.stream().anyMatch(s->s instanceof ClientboundSoundPacket sound&&HouseTransitionEvents.isLatch(sound.getSound().value()));
+    }
+
     @GameTest(template="empty",batch="seam_exit",timeoutTicks=110)
     public static void realExitOpensBothDoorHalvesUntilTheWaitingPlayerPasses(GameTestHelper h){
         fixture=new Fixture(h,281000);var f=fixture;
@@ -77,22 +113,18 @@ public final class SeamDoorTests {
         ((BarrelBlockEntity)f.inside.getBlockEntity(barrel)).setItem(0,new ItemStack(Items.DIAMOND,5));
         f.player=NativeTestPlayers.survival(h,"exit_waiting");var p=f.player;p.setNoGravity(true);
         p.teleportTo(f.inside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()+3.35,180,0);p.setDeltaMovement(Vec3.ZERO);
-        var click=new PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,f.lower,
-                new BlockHitResult(f.lower.getCenter(),Direction.SOUTH,f.lower,false));
-        NeoForge.EVENT_BUS.post(click);h.assertTrue(click.isCanceled()&&HouseTransitionEvents.isPending(p),"the real closed-door handle queues an exit");
-        // The mock connection has no client to acknowledge respawn. Drive the
-        // production player tick on the next native test tick, as other seam fixtures do.
-        h.runAfterDelay(1,()->HouseTransitionEvents.onPlayerTick(new PlayerTickEvent.Post(p)));
-        h.runAfterDelay(3,()->{
+        var click=click(f,p);h.assertTrue(click.isCanceled()&&HouseTransitionEvents.isPending(p),"the real closed-door handle queues an exit");
+        drive(h,p,1,69);
+        h.runAfterDelay(CROSS+1,()->{
             h.assertTrue(p.serverLevel()==f.outside&&!HouseTransitionEvents.isPending(p),"the actual native player crosses to the Overworld");
-            f.assertDoor(h,true);
+            f.assertDoor(h,false);
         });
-        h.runAfterDelay(65,()->{
+        h.runAfterDelay(70,()->{
             f.assertDoor(h,true);
             h.assertTrue(((BarrelBlockEntity)f.inside.getBlockEntity(barrel)).getItem(0).getCount()==5
                     &&((BarrelBlockEntity)f.outside.getBlockEntity(barrel)).isEmpty(),"exit reconciliation keeps original items solely in the authoritative container");
             p.moveTo(f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()-.75);p.setDeltaMovement(Vec3.ZERO);
-            HouseTransitionEvents.onPlayerTick(new PlayerTickEvent.Post(p));f.assertDoor(h,false);h.succeed();
+            tick(p);f.assertDoor(h,false);h.succeed();
         });
     }
 
@@ -104,14 +136,12 @@ public final class SeamDoorTests {
         f.player=NativeTestPlayers.survival(h,"exit_reach");var p=f.player;p.setNoGravity(true);
         // Native reach is 4.5 blocks from the eyes: a playtest log showed this click bounced straight back inside.
         p.teleportTo(f.inside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()+4.45,180,0);p.setDeltaMovement(Vec3.ZERO);
-        var click=new PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,f.lower,
-                new BlockHitResult(f.lower.getCenter(),Direction.SOUTH,f.lower,false));
-        NeoForge.EVENT_BUS.post(click);h.assertTrue(click.isCanceled()&&HouseTransitionEvents.isPending(p),"the far click queues an exit");
-        h.runAfterDelay(1,()->HouseTransitionEvents.onPlayerTick(new PlayerTickEvent.Post(p)));
-        h.runAfterDelay(3,()->{
+        var click=click(f,p);h.assertTrue(click.isCanceled()&&HouseTransitionEvents.isPending(p),"the far click queues an exit");
+        drive(h,p,1,CROSS);
+        h.runAfterDelay(CROSS+2,()->{
             h.assertTrue(p.serverLevel()==f.outside,"the player crossed");
             p.moveTo(f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()+4.45);p.setDeltaMovement(Vec3.ZERO);
-            for(int i=0;i<5;i++)HouseTransitionEvents.onPlayerTick(new PlayerTickEvent.Post(p));
+            for(int i=0;i<5;i++)tick(p);
             h.assertTrue(p.serverLevel()==f.outside&&!HouseTransitionEvents.isPending(p),"the arrival spot within reach of the door does not send them back");
             h.succeed();
         });
@@ -129,14 +159,15 @@ public final class SeamDoorTests {
         follower=NativeTestPlayers.survival(h,"exit_follower");var q=follower;q.setNoGravity(true);
         p.teleportTo(f.inside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()+3.35,180,0);p.setDeltaMovement(Vec3.ZERO);
         q.teleportTo(f.inside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()+1.6,180,0);q.setDeltaMovement(Vec3.ZERO);
-        var click=new PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,f.lower,
-                new BlockHitResult(f.lower.getCenter(),Direction.SOUTH,f.lower,false));
-        NeoForge.EVENT_BUS.post(click);h.assertTrue(click.isCanceled()&&HouseTransitionEvents.isPending(p),"the leader's click queues an exit");
-        h.runAfterDelay(1,()->HouseTransitionEvents.onPlayerTick(new PlayerTickEvent.Post(p)));
-        h.runAfterDelay(5,()->{
+        sent(p);var click=click(f,p);h.assertTrue(click.isCanceled()&&HouseTransitionEvents.isPending(p),"the leader's click queues an exit");
+        int token=token(h,sent(p));
+        drive(h,p,1,CROSS);
+        h.runAfterDelay(CROSS+1,()->{
             h.assertTrue(p.serverLevel()==f.outside,"the leader crosses");
+            // The leader's client says its held frame has lifted: the door opens.
+            HouseTransitionEvents.frameLifted(p,token);f.assertDoor(h,true);
             p.moveTo(f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()-1.25);p.setDeltaMovement(Vec3.ZERO);
-            HouseTransitionEvents.onPlayerTick(new PlayerTickEvent.Post(p));
+            tick(p);
             f.assertDoor(h,true);
             h.assertTrue(q.serverLevel()==f.inside&&!HouseTransitionEvents.isPending(q),"the follower in the doorway is still inside and not ejected");
         });
@@ -146,6 +177,99 @@ public final class SeamDoorTests {
             p.moveTo(f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()-7);p.setDeltaMovement(Vec3.ZERO);
         });
         h.runAfterDelay(130,()->{f.assertDoor(h,false);h.succeed();});
+    }
+
+    @AfterBatch(batch="seam_handle") public static void handleCleanup(ServerLevel level){
+        if(watcher!=null){NativeTestPlayers.remove(watcher);watcher=null;}cleanup();
+    }
+    private static ServerPlayer watcher;
+
+    /**
+     * The crossing's order: the click waits six ticks while the latch clicks, the switch is made with the door shut, the door
+     * stays shut on the far side until the player's client says its held frame has lifted, and everyone near it in either
+     * dimension is told when it swings open and when it swings shut.
+     */
+    @GameTest(template="empty",batch="seam_handle",timeoutTicks=80)
+    public static void aHandleClickWaitsShutThenOpensWhenTheFrameLifts(GameTestHelper h){
+        fixture=new Fixture(h,287000);var f=fixture;
+        f.player=NativeTestPlayers.survival(h,"handle_reader");var p=f.player;p.setNoGravity(true);
+        watcher=NativeTestPlayers.survival(h,"handle_watcher");var w=watcher;w.setNoGravity(true);
+        p.teleportTo(f.inside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()+2.5,180,0);p.setDeltaMovement(Vec3.ZERO);
+        // In the hall behind them, too far off to hold the door open.
+        w.teleportTo(f.inside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()+5.5,180,0);w.setDeltaMovement(Vec3.ZERO);
+        sent(p);sent(w);
+        var click=click(f,p);
+        h.assertTrue(click.isCanceled()&&HouseTransitionEvents.pendingPhase(p)==HouseTransitionEvents.Phase.PREPARED,"the handle queues the crossing");
+        var atClick=sent(p);int token=token(h,atClick);
+        var handle=payloads(atClick,HouseDoorHandlePayload.class);
+        h.assertTrue(handle.size()==1&&handle.getFirst().token()==token&&handle.getFirst().door().equals(f.lower),"the clicking player is told to turn to this door: "+handle);
+        h.assertTrue(latch(atClick),"the latch clicks for the player at the handle");
+        h.assertTrue(latch(sent(w)),"and for anyone near the door");
+        h.assertTrue(click(f,p).isCanceled()&&HouseTransitionEvents.isPending(p),"a second click while the handle turns changes nothing");
+        for(int i=1;i<=HANDLE;i++){int at=i;h.runAfterDelay(at,()->{
+            tick(p);h.assertTrue(p.serverLevel()==f.inside&&HouseTransitionEvents.isPending(p),"no move while the handle turns: tick "+at);f.assertDoor(h,false);
+        });}
+        h.runAfterDelay(CROSS,()->{
+            tick(p);
+            h.assertTrue(p.serverLevel()==f.outside&&!HouseTransitionEvents.isPending(p),"the seventh tick crosses");
+            f.assertDoor(h,false);
+        });
+        drive(h,p,CROSS+1,CROSS+5);
+        h.runAfterDelay(CROSS+6,()->{
+            f.assertDoor(h,false);
+            sent(p);sent(w);
+            HouseTransitionEvents.frameLifted(p,token+1);f.assertDoor(h,false);
+            HouseTransitionEvents.frameLifted(p,token);f.assertDoor(h,true);
+            for(var who:new ServerPlayer[]{p,w}){
+                var swings=payloads(sent(who),HouseDoorSwingPayload.class);
+                h.assertTrue(swings.size()==1&&swings.getFirst().open()&&swings.getFirst().door().equals(f.lower),"the door swings open for "+who.getGameProfile().getName()+" in "+who.serverLevel().dimension().location()+": "+swings);
+            }
+            HouseTransitionEvents.frameLifted(p,token);
+            h.assertTrue(payloads(sent(p),HouseDoorSwingPayload.class).isEmpty(),"a second word from the client swings nothing");
+            p.moveTo(f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()-1.25);p.setDeltaMovement(Vec3.ZERO);
+            tick(p);f.assertDoor(h,false);
+            for(var who:new ServerPlayer[]{p,w}){
+                var swings=payloads(sent(who),HouseDoorSwingPayload.class);
+                h.assertTrue(swings.size()==1&&!swings.getFirst().open(),"the door swings shut behind them for "+who.getGameProfile().getName()+": "+swings);
+            }
+            h.succeed();
+        });
+    }
+
+    @AfterBatch(batch="seam_fallback") public static void fallbackCleanup(ServerLevel level){cleanup();}
+
+    /** With no word from the client (a fake player, a lost message), the far door opens two seconds after the switch. */
+    @GameTest(template="empty",batch="seam_fallback",timeoutTicks=90)
+    public static void withoutTheClientsWordTheFarDoorOpensAfterTwoSeconds(GameTestHelper h){
+        fixture=new Fixture(h,289000);var f=fixture;
+        f.player=NativeTestPlayers.survival(h,"handle_silent");var p=f.player;p.setNoGravity(true);
+        p.teleportTo(f.outside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()-2.5,0,0);p.setDeltaMovement(Vec3.ZERO);
+        h.assertTrue(click(f,p).isCanceled()&&HouseTransitionEvents.isPending(p),"the handle from the yard queues the way in");
+        drive(h,p,1,CROSS+50);
+        h.runAfterDelay(CROSS+1,()->{h.assertTrue(p.serverLevel()==f.inside,"the player is inside");f.assertDoor(h,false);});
+        h.runAfterDelay(CROSS+30,()->f.assertDoor(h,false));
+        h.runAfterDelay(CROSS+45,()->{f.assertDoor(h,true);h.succeed();});
+    }
+
+    /** The swing's hinge: the shut door turned a quarter about it is the open door's real shape, and back, for every placing. */
+    @GameTest(template="empty")
+    public static void everyHingeTurnsTheShutDoorOntoTheOpenOne(GameTestHelper h){
+        for(var facing:Direction.Plane.HORIZONTAL)for(var side:DoorHingeSide.values()){
+            var door=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,facing).setValue(DoorBlock.HINGE,side);
+            var shut=door.setValue(DoorBlock.OPEN,false).getShape(EmptyBlockGetter.INSTANCE,BlockPos.ZERO).bounds();
+            var open=door.setValue(DoorBlock.OPEN,true).getShape(EmptyBlockGetter.INSTANCE,BlockPos.ZERO).bounds();
+            var hinge=HouseDoorSwing.hinge(facing,side);String which=facing+"/"+side+" about "+hinge;
+            h.assertTrue(Math.abs(Math.abs(hinge.degrees())-90)<1e-6,"a door swings a quarter turn: "+which);
+            h.assertTrue(same(HouseDoorSwing.turn(shut,hinge,1),open),"the shut door turned about its hinge lands on the open door: "+which+" gave "+HouseDoorSwing.turn(shut,hinge,1)+", open is "+open);
+            h.assertTrue(same(HouseDoorSwing.turn(open,hinge,-1),shut),"the open door turned back lands on the shut door: "+which);
+            h.assertTrue(same(HouseDoorSwing.turn(shut,hinge,0),shut),"no turn leaves the shut door where it is: "+which);
+            h.assertTrue(shut.contains(hinge.x(),.5,hinge.z())&&open.contains(hinge.x(),.5,hinge.z()),"the hinge is in the corner the shut and open door share: "+which);
+        }
+        h.succeed();
+    }
+    private static boolean same(AABB a,AABB b){
+        return Math.abs(a.minX-b.minX)<1e-6&&Math.abs(a.maxX-b.maxX)<1e-6&&Math.abs(a.minY-b.minY)<1e-6&&Math.abs(a.maxY-b.maxY)<1e-6
+                &&Math.abs(a.minZ-b.minZ)<1e-6&&Math.abs(a.maxZ-b.maxZ)<1e-6;
     }
 
     @GameTest(template="empty",batch="seam_copy",timeoutTicks=40)
