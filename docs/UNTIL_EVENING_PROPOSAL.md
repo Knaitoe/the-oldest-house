@@ -187,8 +187,10 @@ use her.
 
 - The quiet camp's chairs are empty and their bin is cold. The staff door is shut and there is smoke under it.
 - Rudd comes out for one more: Lyle, the poor camp's boy. The reader can stand in front of him. If they do, they and Ro are
-  beaten down; if they do not, Lyle goes through the door. Either way
-  the reader is on the floor of their own corner within the minute.
+  beaten down, and Rudd lets Lyle go and takes one of theirs instead: Ro, who stood up beside them, is dragged through the staff
+  door. Lyle is on the bus out and Ro is not, and the account says both. If the reader does not stand, Lyle goes through the
+  door. Either way the reader is on the floor of their own corner within the minute. With more than one reader, one stand is
+  enough, and it costs the camp Ro all the same.
 - Benny brings a plate from the bin fire. He says it is Walt, and that Walt said yes. If the reader heard Walt give his leave on
   day 17 they know it is true; if they slept through it they have Benny's word.
 - **The plate is a real item with one use.** Eat it, set it down, hand it to somebody else, or put it on the fire.
@@ -343,6 +345,8 @@ The owner took the proposed answers to every question but the eighth, and added 
    correct before part 2.)
 9. **The voice on the phone.** Somebody the reader never places.
 10. **The plate, unrefused.** "Went out hungry" by a reader who ate nobody and fed everybody gets a line of its own in the account.
+11. **The stand on day 19 (asked by the builder's check).** Standing in front of Rudd saves Lyle, and the save has a cost (the
+    owner: "The save has to come at a cost"): Rudd takes Ro instead. See "Day 19".
 
 **The ending (the owner's).** On the bus out, Rudd takes a candy bar from his sack and offers it to the reader, one to each reader
 if there are several. The owner: it is distinct from the terminal's candy bars; "This is something he brought with him; something
