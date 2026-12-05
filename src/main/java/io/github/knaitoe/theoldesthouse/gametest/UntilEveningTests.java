@@ -97,4 +97,77 @@ public final class UntilEveningTests {
         }
         h.succeed();
     }
+
+    private static final BlockPos[] EXTERIORS={new BlockPos(-14,0,-133),new BlockPos(-5,0,-133),new BlockPos(13,0,-133)};
+    /** Lowry built and resident, then the checks. */
+    private static void built(GameTestHelper h,java.util.function.BiConsumer<LiteraryTests.Fixture,ServerLevel> check){
+        var f=fixture(h);var l=f.level(P);
+        h.startSequence().thenExecute(()->{f.build(P);f.chunks.hold(l,box(f));})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"Lowry is resident"))
+            .thenExecute(()->check.accept(f,l)).thenSucceed();
+    }
+    private static boolean solid(ServerLevel l,BlockPos at){return !l.getBlockState(at).getCollisionShape(l,at).isEmpty();}
+
+    /** In each of the three still coaches: the aisle clear two high, forty-eight seats facing the front, the front door shut, and no gap in the shell. */
+    @GameTest(template="empty",batch="until_evening",timeoutTicks=8000)
+    public static void theCoachIsWalkableAndShut(GameTestHelper h){
+        built(h,(f,l)->{
+            var b=f.base(P);
+            for(var c:new BlockPos[]{LowrySite.R,LowrySite.K,LowrySite.B}){
+                var o=b.offset(c);
+                for(int z=0;z>=-14;z--)for(int y=0;y<=1;y++)h.assertFalse(solid(l,o.offset(0,y,z)),c+": the aisle is clear at z "+z+", y "+y);
+                int seats=0;
+                for(int x=-2;x<=2;x++)for(int z=-15;z<=0;z++){var s=l.getBlockState(o.offset(x,0,z));if(LowryBlock.is(s,LowryBlock.Kind.SEAT)&&s.getValue(LowryBlock.FACING)==Direction.NORTH)seats++;}
+                h.assertTrue(seats==48,c+": forty-eight seats facing the front, not "+seats);
+                h.assertTrue(LowryBlock.is(l.getBlockState(o.offset(LowryCoach.FRONT_DOOR)),LowryBlock.Kind.FRONT_DOOR)&&LowryBlock.stage(l.getBlockState(o.offset(LowryCoach.FRONT_DOOR)))==0,c+": the front door is shut");
+                for(int y=0;y<=2;y++){
+                    for(int z=-16;z<=1;z++)for(int x:new int[]{-3,3}){
+                        var at=new BlockPos(x,y,z);
+                        h.assertTrue(solid(l,o.offset(at)),c+": the side wall is solid at "+at);
+                    }
+                    for(int x=-2;x<=2;x++){
+                        h.assertTrue(solid(l,o.offset(x,y,-16)),c+": the front wall is solid at x "+x+", y "+y);
+                        if(x!=0||y==2)h.assertTrue(solid(l,o.offset(x,y,1)),c+": the rear wall is solid at x "+x+", y "+y);
+                    }
+                }
+                for(int x=-3;x<=3;x++)for(int z=-16;z<=1;z++)h.assertTrue(solid(l,o.offset(x,3,z)),c+": the roof is whole at "+x+", "+z);
+                h.assertTrue(LowryCoach.aboard(o,o.offset(0,0,-5).getCenter())&&!LowryCoach.aboard(o,o.offset(0,0,4).getCenter()),c+": aboard means inside the coach");
+            }
+        });
+    }
+
+    /** The coach's rear door looks the same in all three: the House's spruce door in R, and a fitting drawn from the game's spruce door in K and B. */
+    @GameTest(template="empty",batch="until_evening",timeoutTicks=8000)
+    public static void theRearDoorsLookTheSame(GameTestHelper h){
+        built(h,(f,l)->{
+            var b=f.base(P);
+            var real=l.getBlockState(b.offset(LowryCoach.REAR));
+            h.assertTrue(real.is(net.minecraft.world.level.block.Blocks.SPRUCE_DOOR)&&real.getValue(net.minecraft.world.level.block.DoorBlock.FACING)==Direction.SOUTH,"R's rear door is the House's spruce door");
+            for(var c:new BlockPos[]{LowrySite.K,LowrySite.B}){
+                var o=b.offset(c);
+                h.assertTrue(LowryBlock.is(l.getBlockState(o.offset(LowryCoach.REAR)),LowryBlock.Kind.REAR_DOOR)&&LowryBlock.is(l.getBlockState(o.offset(LowryCoach.REAR).above()),LowryBlock.Kind.REAR_DOOR_TOP),c+": the rear door is the drawn spruce door");
+                h.assertTrue(l.getBlockState(o.offset(LowryCoach.REAR)).getValue(LowryBlock.FACING)==Direction.SOUTH,c+": facing the way R's does");
+            }
+            for(var half:new String[]{"bottom","top"}){
+                try(var in=TheOldestHouse.class.getResourceAsStream("/assets/the_oldest_house/models/block/lowry/rear_door"+(half.equals("top")?"_top":"")+"_0.json")){
+                    var json=new String(in.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+                    h.assertTrue(json.contains("minecraft:block/door_"+half+"_left")&&json.contains("minecraft:block/spruce_door_bottom")&&json.contains("minecraft:block/spruce_door_top"),"the "+half+" half is the game's spruce door, hinge left");
+                }catch(java.io.IOException e){throw new IllegalStateException(e);}
+            }
+        });
+    }
+
+    /** The three coaches parked in the bay are shells: nothing inside a body could get into, and no door. */
+    @GameTest(template="empty",batch="until_evening",timeoutTicks=8000)
+    public static void theBayCoachesAreShellsOnly(GameTestHelper h){
+        built(h,(f,l)->{
+            var b=f.base(P);
+            for(var c:EXTERIORS){
+                var o=b.offset(c);
+                for(int x=-2;x<=2;x++)for(int y=0;y<=2;y++)for(int z=-15;z<=0;z++)h.assertTrue(solid(l,o.offset(x,y,z)),c+": solid inside at "+x+","+y+","+z);
+                h.assertTrue(LowryBlock.is(l.getBlockState(o.offset(LowryCoach.REAR)),LowryBlock.Kind.SHELL)&&LowryBlock.is(l.getBlockState(o.offset(LowryCoach.FRONT_DOOR)),LowryBlock.Kind.SHELL),c+": its doors are shell");
+                h.assertTrue(LowryBlock.is(l.getBlockState(o.offset(0,0,-16)),LowryBlock.Kind.SHELL_FRONT),c+": its front faces the terminal");
+            }
+        });
+    }
 }
