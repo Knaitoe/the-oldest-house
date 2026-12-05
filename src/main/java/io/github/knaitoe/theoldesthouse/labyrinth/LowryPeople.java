@@ -1,5 +1,14 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import java.util.*;
+import java.util.function.IntPredicate;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.Vec3;
+
 /**
  * 0.4.771, Until Evening, part 2 (docs/UNTIL_EVENING_0_4_771.md): the people of Lowry Transfer, on stranger phases 317 to 341. The Ashby
  * coach's six ride in with the reader; the Corliss, Sumner Falls and Gannett coaches' people are in the waiting room when they come in.
@@ -18,9 +27,6 @@ public final class LowryPeople {
         Camp.SUMNER_FALLS,Camp.SUMNER_FALLS,Camp.SUMNER_FALLS,Camp.GANNETT,Camp.NONE,Camp.NONE,Camp.CORLISS,Camp.CORLISS,Camp.CORLISS,
         Camp.SUMNER_FALLS,Camp.SUMNER_FALLS,Camp.GANNETT,Camp.GANNETT,Camp.GANNETT,Camp.GANNETT,Camp.GANNETT};
 
-    /** Their own gestures (LiteraryActor.ownGestures): hands in the lap, asleep in the chair, at a pad or a letter, holding cards; and
-     * standing. */
-    public static final int SIT=0,DOZE=1,PAD=2,CARDS=3,STAND=4;
     public static boolean cast(int phase){return phase>=FIRST&&phase<FIRST+CAST;}
     public static String skin(int phase){return "lowry_"+SKINS[Math.max(0,Math.min(CAST-1,phase-FIRST))];}
     public static boolean is(LiteraryActor a){return a.role()==LiteraryActor.STRANGER&&cast(a.phase());}
@@ -28,4 +34,117 @@ public final class LowryPeople {
     public static Camp camp(int who){return who>=0&&who<CAST?CAMP[who]:Camp.NONE;}
     /** Daniel is a small boy; Lyle is fifteen. */
     public static double size(int phase){return phase==FIRST+DANIEL?.68:phase==FIRST+LYLE?.92:1;}
+
+    /** Their own gestures (LiteraryActor.ownGestures): hands in the lap, asleep in the chair, at a pad or a letter, holding cards;
+     * standing; and at the wheel. */
+    public static final int SIT=0,DOZE=1,PAD=2,CARDS=3,STAND=4,DRIVE=5;
+    /** The six who ride in with the reader. */
+    public static boolean ashby(int who){return who>=WALT&&who<=DANIEL;}
+
+    /**
+     * Where the copy is, as far as its people go: the ride's leg; whether the busmates have gone in (B's door has opened in the bay); the
+     * stay's day (0 for the board's day 1); and whether the man who walks out on day 2 has gone.
+     */
+    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked){}
+    /** Where one of them is, from the copy's base: their feet, which way they face, and how they hold themselves. */
+    public record Spot(Vec3 at,float yaw,int gesture){}
+
+    /** The Ashby six's seats on the coach, by who (x, z from the coach's origin), and the clerk's place behind the kiosk counter. */
+    private static final int[][] COACH={{-2,-5},{1,-6},{2,-8},{-1,-9},{1,-10},{2,-10}};
+    private static final BlockPos CLERK_AT=new BlockPos(-32,-1,-54);
+    /** Day 1: where they like (chair cell x, z, and which of its two seats). Day 2: by bus, each camp at its own wall. */
+    private static final int[][] DAY1={{-4,-163,1},{-5,-163,0},{-6,-161,1},{11,-162,0},{-4,-161,0},{-4,-161,1},
+        {-12,-170,0},{-12,-170,1},{-14,-170,0},{8,-176,0},{8,-176,1},{10,-174,0},{3,-174,0},null,null,
+        {5,-174,1},{-9,-161,0},{13,-166,1},{-14,-164,0},{13,-164,0},{11,-167,1},{-12,-166,0},{6,-174,0},{-10,-163,0},{13,-162,1}};
+    private static final int[][] DAY2={{-14,-167,1},{-12,-167,0},{-14,-169,0},{-12,-169,1},{-12,-165,0},{-12,-165,1},
+        {11,-165,0},{11,-165,1},{13,-165,0},{6,-174,0},{6,-174,1},{7,-174,0},{-7,-161,0},null,null,
+        {11,-163,0},{13,-163,1},{13,-167,0},{9,-176,0},{4,-176,1},{-5,-163,0},{-7,-161,1},{-9,-163,1},{-8,-161,0},{-5,-161,1}};
+    private static int gesture(int who){return who==WALT||who==BENNY?PAD:who==RO?CARDS:SIT;}
+
+    /** The way a chair row faces, by where it stands (LowrySite's four camps). */
+    static Direction rowFacing(int x,int z){return x<=-12?Direction.EAST:x>=11?Direction.WEST:z<=-174?Direction.SOUTH:Direction.NORTH;}
+    /** A seat in a chair row: the cell's middle, a quarter-block to one side or the other along the row. */
+    static Spot seat(int[] c,int gesture){
+        var f=rowFacing(c[0],c[1]);double side=c[2]==0?-.234:.234;
+        boolean alongZ=f.getAxis()==Direction.Axis.X;
+        var at=new Vec3(c[0]+.5+(alongZ?0:side),0,c[1]+.5+(alongZ?side:0));
+        return new Spot(at,f.toYRot(),gesture);
+    }
+
+    /** Where {@code who} is in this state; null when they are not in the place. */
+    public static @Nullable Spot spot(State s,int who){
+        if(who<0||who>=CAST)return null;
+        if(who==CLERK)return new Spot(Vec3.atBottomCenterOf(CLERK_AT),Direction.WEST.toYRot(),STAND);
+        var coach=UntilEvening.origin(s.leg().coach());
+        if(who==DRIVER){
+            if(s.leg()!=LowryRide.Leg.AT_BAY)return new Spot(Vec3.atBottomCenterOf(coach.offset(-2,0,-15)),Direction.NORTH.toYRot(),DRIVE);
+            return s.day()==0?new Spot(Vec3.atBottomCenterOf(coach.offset(-2,0,-15)),Direction.NORTH.toYRot(),DOZE):null;
+        }
+        if(ashby(who)&&!s.off())return new Spot(Vec3.atBottomCenterOf(coach.offset(COACH[who][0],0,COACH[who][1])),Direction.NORTH.toYRot(),gesture(who));
+        if(who==WALKER&&s.walked())return null;
+        return seat(s.day()==0?DAY1[who]:DAY2[who],gesture(who));
+    }
+
+    /** The one {@code who} loaded in the copy, any second one discarded. */
+    public static @Nullable LiteraryActor find(ServerLevel l,BlockPos base,int who){return all(l,base)[who];}
+    /** Everyone of Lowry loaded in the copy, by who, with any duplicate discarded. */
+    static LiteraryActor[] all(ServerLevel l,BlockPos base){
+        var by=new LiteraryActor[CAST];
+        for(var a:l.getEntitiesOfClass(LiteraryActor.class,IndianLakeRooms.bounds(base,UntilEvening.PLACE),LowryPeople::is)){
+            int w=who(a);if(by[w]==null)by[w]=a;else a.discard();
+        }
+        return by;
+    }
+    private static boolean loaded(ServerLevel l,BlockPos at){return l.isLoaded(at)&&l.areEntitiesLoaded(ChunkPos.asLong(at));}
+    private static boolean on(LiteraryActor a,Vec3 at,float yaw){return a.position().distanceToSqr(at)<.01&&Math.abs(net.minecraft.util.Mth.wrapDegrees(a.getYRot()-yaw))<1;}
+    private static void place(LiteraryActor a,Vec3 at,Spot s){
+        a.setNoGravity(true);a.setDeltaMovement(Vec3.ZERO);a.moveTo(at.x,at.y,at.z,s.yaw(),0);a.setYBodyRot(s.yaw());a.setYHeadRot(s.yaw());a.gesture(s.gesture());
+    }
+    private static LiteraryActor create(ServerLevel l,int who,Vec3 at,Spot s){
+        var a=LiteraryRegistry.ACTOR.get().create(l);a.bind(UntilEvening.PLACE,null);a.appearance(LiteraryActor.STRANGER,FIRST+who);place(a,at,s);l.addFreshEntity(a);return a;
+    }
+    private static Vec3 world(BlockPos base,Vec3 local){return local.add(base.getX(),base.getY(),base.getZ());}
+
+    /**
+     * Everyone where the state puts them, as far as can be done unseen: someone missing is made where nobody is looking at their spot;
+     * someone off their spot is moved once nobody is looking at them or at it; someone the state has no place for is let go once
+     * unwatched. Anyone already on their spot is left alone, so a head turned to a reader stays turned. {@code busy} names those
+     * another beat is moving (the man walking out).
+     */
+    public static void ensure(ServerLevel l,BlockPos base,State s,IntPredicate busy){
+        var by=all(l,base);
+        for(int who=0;who<CAST;who++){
+            if(busy.test(who))continue;
+            var spot=spot(s,who);var a=by[who];
+            if(spot==null){if(a!=null&&!LiteraryVignettes.watched(l,a.getEyePosition()))a.discard();continue;}
+            var at=world(base,spot.at());
+            if(a==null){
+                var cell=BlockPos.containing(at);
+                if(loaded(l,cell)&&!LiteraryVignettes.watched(l,at.add(0,1.5,0)))create(l,who,at,spot);
+                continue;
+            }
+            if(on(a,at,spot.yaw())){if(a.gesture()!=spot.gesture())a.gesture(spot.gesture());continue;}
+            if(!LiteraryVignettes.watched(l,a.getEyePosition())&&!LiteraryVignettes.watched(l,at.add(0,1.5,0))&&loaded(l,BlockPos.containing(at)))place(a,at,spot);
+        }
+    }
+    /**
+     * The coach's passengers and its driver set at once where the state puts them: on a reader's arrival, and when the readers aboard are
+     * moved from one still coach into the next in the white (UntilEvening.swap), where the passengers are moved with them. One left in
+     * the coach behind is let go and made again in the new one, as the readers are moved.
+     */
+    public static void ride(ServerLevel l,BlockPos base,State s){
+        var by=all(l,base);
+        for(int who=0;who<CAST;who++){
+            if(!ashby(who)&&who!=DRIVER)continue;
+            var spot=spot(s,who);if(spot==null)continue;
+            if(ashby(who)&&s.off())continue;
+            var at=world(base,spot.at());var a=by[who];
+            if(a!=null&&on(a,at,spot.yaw()))continue;
+            if(a!=null)a.discard();
+            if(loaded(l,BlockPos.containing(at)))create(l,who,at,spot);
+        }
+    }
+    /** A copy let go: everyone of Lowry loaded in it is gone with it. Anyone in an unloaded part is found and set right, or let go, by
+     * {@link #ensure} when it loads. */
+    public static void clear(ServerLevel l,BlockPos base){for(var a:l.getEntitiesOfClass(LiteraryActor.class,IndianLakeRooms.bounds(base,UntilEvening.PLACE),LowryPeople::is))a.discard();}
 }

@@ -375,6 +375,7 @@ public final class LiteraryRenderers {
                 case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.DOZE->{head.xRot=.6F;head.yRot=0;hat.xRot=head.xRot;hat.yRot=0;rightArm.xRot=-.4F;leftArm.xRot=-.4F;rightArm.yRot=-.3F;leftArm.yRot=.3F;body.xRot=.08F;}
                 case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.PAD->{head.xRot=.45F;hat.xRot=head.xRot;leftArm.xRot=-.8F;leftArm.yRot=.3F;rightArm.xRot=-.95F+net.minecraft.util.Mth.sin(t*.35F)*.05F;rightArm.yRot=-.2F+net.minecraft.util.Mth.cos(t*.27F)*.06F;}
                 case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.CARDS->{head.xRot=.3F;hat.xRot=head.xRot;leftArm.xRot=-1.05F;leftArm.yRot=.45F;rightArm.xRot=-1.0F+net.minecraft.util.Mth.sin(t*.2F)*.08F;rightArm.yRot=-.4F;}
+                case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.DRIVE->{rightArm.xRot=-1.25F;leftArm.xRot=-1.25F;rightArm.yRot=-.18F;leftArm.yRot=.18F;}
                 default->{}
             }
         }

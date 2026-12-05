@@ -57,12 +57,20 @@ public final class UntilEvening {
         boolean kioskOpen,bayOpen;
         /** The readers who have stepped down onto the bay, and whether the bay doors have rolled down behind them. */
         final Set<UUID> committed=new LinkedHashSet<>();boolean bayDown;
+        /** The stay's day, as an index into {@link #BOARD}, and whether the man who walks out on day 2 has gone. */
+        int day;boolean walked;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         int sinceShut(long now){return doorShutAt<0?-1:(int)Math.min(Integer.MAX_VALUE,now-doorShutAt);}
     }
     private static final Map<Long,Run> RUNS=new HashMap<>();
     @Nullable static Run run(BlockPos b){return RUNS.get(b.asLong());}
+    /** The board's days, by the stay's day index. */
+    public static final int[] BOARD={1,2,4,7,10,14,17,19};
+    /** Where the copy is, as its people see it. */
+    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked);}
+    /** For tests: the people's view of a copy, or null if it is not running. */
+    @Nullable public static LowryPeople.State people(BlockPos b){var r=run(b);return r==null?null:state(r);}
     /** Whether this place has anything going on in memory; a reader who logs back in where it has not arrives again. */
     public static boolean running(BlockPos b){return RUNS.containsKey(b.asLong());}
     public static void clearAll(){RUNS.clear();}
@@ -137,6 +145,7 @@ public final class UntilEvening {
         }
         r.roll.add(p.getUUID());
         if(r.committed.contains(p.getUUID()))placeCommitted(l,r,p);else board(l,r,p);
+        LowryPeople.ride(l,r.base,state(r));
         send(p,r);save(l,r);
         if(!LowryThings.has(p,LowryRegistry.TICKET.get(),r.id,own))LowryThings.lend(p,LowryThings.ticket(p),r.id,own);
     }
@@ -173,6 +182,7 @@ public final class UntilEvening {
             var in=readers(l,r.base);
             if(in.isEmpty()){if(++r.empty>=EMPTY_RESET){reset(l,r);RUNS.remove(r.base.asLong());continue;}}else r.empty=0;
             ride(l,r,in,now);
+            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->false);
         }
     }
 
@@ -190,7 +200,7 @@ public final class UntilEvening {
         if(r.leg==LowryRide.Leg.AT_BAY)bay(l,r,in,t);
         if(LowryRide.ends(r.leg,t,r.sinceShut(now))){
             char from=r.leg.coach();r.leg=r.leg.next();r.legStart=now;r.doorShutAt=-1;
-            swap(l,r.base,from,r.leg.coach());send(l,r);save(l,r);
+            swap(l,r.base,from,r.leg.coach());LowryPeople.ride(l,r.base,state(r));send(l,r);save(l,r);
         }
     }
 
@@ -252,9 +262,10 @@ public final class UntilEvening {
         tidy(l,r.base,r.bayDown);
         var d=LabyrinthData.get(l.getServer());var all=d.state(STATE);all.remove(Long.toString(r.base.asLong()));d.setState(STATE,all);
     }
-    /** The coaches' doors shut and the bay doors put back up, quietly, for the next party. */
+    /** The coaches' doors shut, the bay doors put back up, quietly, and the people gone, for the next party. */
     private static void tidy(ServerLevel l,BlockPos b,boolean bayDown){
         LowryCoach.setFrontDoor(l,b.offset(LowrySite.K),false,false);LowryCoach.setFrontDoor(l,b.offset(LowrySite.B),false,false);
+        LowryPeople.clear(l,b);
         if(bayDown)LowrySite.bayDoors(l,b,false,false);
     }
 }
