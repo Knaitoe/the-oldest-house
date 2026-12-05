@@ -39,6 +39,10 @@ public final class UntilEveningTests {
     @AfterBatch(batch="until_evening_the_coach_waits_at_the_kiosk") public static void ride1(ServerLevel l){close();}
     @AfterBatch(batch="until_evening_logs_out_and_back_aboard") public static void ride2(ServerLevel l){close();}
     @AfterBatch(batch="until_evening_a_late_reader_boards") public static void ride3(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_ticket") public static void lent0(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_the_last_stop") public static void lent1(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_owed_not_dropped") public static void lent2(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_lent_things_come_back") public static void lent3(ServerLevel l){close();}
 
     /** The place is in the House's lists: its id and slot, outside, a story place, kept by copy for one to six, at midnight, and not dealt. */
     @GameTest(template="empty",batch="until_evening",timeoutTicks=8000)
@@ -106,7 +110,7 @@ public final class UntilEveningTests {
                 h.assertTrue(placed.getCollisionShape(h.getLevel(),h.absolutePos(at)).isEmpty()==passable(k,stage),name+(passable(k,stage)?" lets a body through":" stops a body"));
             }
         }
-        for(var item:List.of(LowryRegistry.TICKET,LowryRegistry.QUARTER,LowryRegistry.RECEIPT,LowryRegistry.COFFEE,LowryRegistry.CANDY)){
+        for(var item:List.of(LowryRegistry.TICKET,LowryRegistry.QUARTER,LowryRegistry.RECEIPT,LowryRegistry.COFFEE,LowryRegistry.CANDY,LowryRegistry.CUP)){
             var id=BuiltInRegistries.ITEM.getKey(item.get()).getPath();
             h.assertTrue(TheOldestHouse.class.getResource("/assets/the_oldest_house/models/item/"+id+".json")!=null,id+" is drawn");
         }
@@ -421,6 +425,96 @@ public final class UntilEveningTests {
             .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.AT_KIOSK,"stopped at the kiosk"))
             .thenExecute(()->{var late=f.player("late",P);h.assertTrue(aboard(f,late,LowrySite.K)&&!aboard(f,late,LowrySite.R),"the late reader stands in K: "+rel(late,f.base(P)));
                 h.assertTrue(UntilEvening.places(f.base(P)).size()==2,"a place for each");})
+            .thenSucceed();
+    }
+
+    private static int count(ServerPlayer p,net.minecraft.world.item.Item item){int n=0;var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(item))n+=inv.getItem(i).getCount();return n;}
+    private static net.minecraft.world.item.ItemStack find(ServerPlayer p,net.minecraft.world.item.Item item){var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(item))return inv.getItem(i);return net.minecraft.world.item.ItemStack.EMPTY;}
+    private static List<String> lore(net.minecraft.world.item.ItemStack s){var l=s.get(net.minecraft.core.component.DataComponents.LORE);return l==null?List.of():l.lines().stream().map(c->c.getString()).toList();}
+    private static net.minecraft.nbt.CompoundTag custom(net.minecraft.world.item.ItemStack s){return s.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.EMPTY).copyTag();}
+    private static boolean use(LiteraryTests.Fixture f,ServerPlayer p,BlockPos at){var b=f.base(P);return UntilEvening.use(p,b.offset(at),f.level(P).getBlockState(b.offset(at)));}
+    private static int lentCarried(ServerPlayer p){int n=0;var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(LowryThings.lent(inv.getItem(i)))n++;return n;}
+
+    /** On arrival the reader holds their own ticket: ONE WAY, their name, and where to rubbed out. Coming in again gives no second one. */
+    @GameTest(template="empty",batch="until_evening_ticket",timeoutTicks=3000)
+    public static void aReaderHoldsTheirOwnTicket(GameTestHelper h){
+        var f=fixture(h);var c=new ServerPlayer[1];
+        riding(h,f,c,"ticket")
+            .thenExecute(()->{var s=c[0].getMainHandItem();
+                h.assertTrue(s.is(LowryRegistry.TICKET.get()),"the ticket in hand: "+s);
+                var lines=lore(s);
+                h.assertTrue(lines.contains("ONE WAY")&&lines.contains(c[0].getGameProfile().getName())&&lines.contains("TO: ░░░░░░░"),"one way, their name, and where to rubbed out: "+lines);
+                h.assertTrue(s.getHoverName().getString().equals("Ticket")&&LowryThings.lent(s),"called a ticket, and lent");
+                f.arrive(c[0],P);
+                h.assertTrue(count(c[0],LowryRegistry.TICKET.get())==1,"coming in again gives no second ticket");})
+            .thenSucceed();
+    }
+
+    /** The kiosk sells each reader one thing: a coffee, six quarters and the receipt, dated; a second go gives nothing; another reader who
+     * buys nothing gets eight quarters and NO SALE. */
+    @GameTest(template="empty",batch="until_evening_the_last_stop",timeoutTicks=3000)
+    public static void theLastStopSellsOneThing(GameTestHelper h){
+        var f=fixture(h);var c=new ServerPlayer[2];
+        riding(h,f,c,"kiosk")
+            .thenExecute(()->{
+                h.assertTrue(LowryThings.date(0).equals("01/01")&&LowryThings.date(31).equals("02/01")&&LowryThings.date(364).equals("12/31")&&LowryThings.date(365).equals("01/01"),"the receipt's date runs on a year without a leap day");
+                long day=f.level(P).getServer().overworld().getDayTime()/24000L;
+                h.assertTrue(use(f,c[0],LowrySite.KIOSK_COFFEE),"the coffee bought");
+                h.assertTrue(count(c[0],LowryRegistry.COFFEE.get())==1&&count(c[0],LowryRegistry.QUARTER.get())==6&&count(c[0],LowryRegistry.RECEIPT.get())==1,"a coffee, six quarters and the receipt");
+                var r=find(c[0],LowryRegistry.RECEIPT.get());var lines=lore(r);
+                h.assertTrue(lines.equals(List.of("LAST STOP",LowryThings.date(day)+"  11:52 PM","COFFEE        .50","THANK YOU")),"the receipt: "+lines);
+                h.assertTrue(custom(r).getLong("Day")==day&&custom(r).contains("At"),"dated the overworld's day, and the hour kept");
+                h.assertTrue(f.own(c[0],P).getString("Kiosk").equals("COFFEE"),"the purchase kept");
+                h.assertTrue(LowryThings.lent(find(c[0],LowryRegistry.COFFEE.get()))&&LowryThings.lent(find(c[0],LowryRegistry.QUARTER.get()))&&LowryThings.lent(r),"all of it lent");
+                h.assertTrue(use(f,c[0],LowrySite.KIOSK_CANDY)&&count(c[0],LowryRegistry.CANDY.get())==0&&count(c[0],LowryRegistry.QUARTER.get())==6&&count(c[0],LowryRegistry.RECEIPT.get())==1,"a second go at the rack gives nothing");
+                h.assertTrue(use(f,c[1],LowrySite.KIOSK_REGISTER),"the other reader at the register");
+                h.assertTrue(count(c[1],LowryRegistry.QUARTER.get())==8&&count(c[1],LowryRegistry.COFFEE.get())+count(c[1],LowryRegistry.CANDY.get())==0&&lore(find(c[1],LowryRegistry.RECEIPT.get())).contains("NO SALE"),"eight quarters and NO SALE");})
+            .thenSucceed();
+    }
+
+    /** A reader with no room for what they are handed is owed it: nothing falls to the ground, and it comes once there is room. */
+    @GameTest(template="empty",batch="until_evening_owed_not_dropped",timeoutTicks=3000)
+    public static void aFullInventoryIsOwedNotDropped(GameTestHelper h){
+        var f=fixture(h);var l=f.level(P);var p=new ServerPlayer[1];
+        h.startSequence().thenExecute(()->{f.build(P);f.chunks.hold(l,box(f));})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"Lowry is resident"))
+            .thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"full");var inv=p[0].getInventory();
+                for(int i=0;i<36;i++)inv.setItem(i,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE,64));
+                p[0].setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE,64));
+                f.players.add(p[0]);f.arrive(p[0],P);
+                h.assertTrue(use(f,p[0],LowrySite.KIOSK_CANDY),"a candy bar bought with no room to carry it");
+                var near=l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,p[0].getBoundingBox().inflate(8));
+                h.assertTrue(near.isEmpty(),"nothing dropped: "+near);
+                h.assertTrue(lentCarried(p[0])==0,"nothing carried yet");
+                for(int i=0;i<4;i++)inv.setItem(i,net.minecraft.world.item.ItemStack.EMPTY);})
+            .thenIdle(20)
+            .thenExecute(()->{
+                h.assertTrue(count(p[0],LowryRegistry.TICKET.get())==1&&count(p[0],LowryRegistry.CANDY.get())==1&&count(p[0],LowryRegistry.QUARTER.get())==6&&count(p[0],LowryRegistry.RECEIPT.get())==1,"what was owed is carried now");
+                h.assertTrue(l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,p[0].getBoundingBox().inflate(8)).isEmpty(),"and still nothing on the ground");})
+            .thenSucceed();
+    }
+
+    /** What is lent stays lent: a tossed receipt comes back, a reader who dies drops none of it, and a reader who walks out into the
+     * House carries none of it. */
+    @GameTest(template="empty",batch="until_evening_lent_things_come_back",timeoutTicks=3000)
+    public static void lentThingsComeBack(GameTestHelper h){
+        var f=fixture(h);var c=new ServerPlayer[2];var l=f.level(P);var at=new BlockPos[1];
+        riding(h,f,c,"lent")
+            .thenExecute(()->{
+                h.assertTrue(use(f,c[0],LowrySite.KIOSK_REGISTER)&&use(f,c[1],LowrySite.KIOSK_REGISTER),"both at the register");
+                var inv=c[0].getInventory();int slot=-1;for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(LowryRegistry.RECEIPT.get()))slot=i;
+                var receipt=inv.removeItemNoUpdate(slot);c[0].drop(receipt,true);
+                h.assertTrue(count(c[0],LowryRegistry.RECEIPT.get())==1,"the tossed receipt is back");
+                h.assertTrue(l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,c[0].getBoundingBox().inflate(8)).isEmpty(),"none on the ground");
+                at[0]=c[1].blockPosition();c[1].kill();})
+            .thenIdle(2)
+            .thenExecute(()->{
+                var dropped=l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(at[0]).inflate(8),e->LowryThings.lent(e.getItem()));
+                h.assertTrue(dropped.isEmpty(),"a reader who dies drops none of the lent things: "+dropped);
+                h.assertTrue(lentCarried(c[0])==3,"ticket, quarters and receipt carried");
+                f.leave(c[0]);})
+            .thenIdle(25)
+            .thenExecute(()->h.assertTrue(lentCarried(c[0])==0,"out in the House, they carry none of it"))
             .thenSucceed();
     }
 }

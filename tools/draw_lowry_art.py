@@ -10,7 +10,7 @@
   glass front door leaf, shut and open; a ceiling light; the break room's green lockers, brown couch, paperbacks and kettle; the
   office's route map, the desk with the passenger lists and the desk with the microphone; the bay's canopy;
 - the kiosk: its counter, the coffee, the candy rack, the register and the lit sign; a snow pole for the road;
-- and the ticket, a quarter, the receipt, a paper cup of coffee and the machines' candy bar.
+- and the ticket, a quarter, the receipt, a paper cup of coffee, the cup left when it is drunk, and the candy bar.
 The rear doors of the coach are the House's own spruce door, drawn by the game.
 
 Writes the lowry_fitting block's models and states, the items' models, and their names. --check verifies everything.
@@ -542,6 +542,15 @@ def item_coffee():
     return im
 
 
+def item_cup():
+    im = clear()
+    fill(im, 5, 5, 11, 15, '#f2eee0')
+    fill(im, 4, 4, 12, 5, '#d8d2c0')                       # the rim
+    fill(im, 5, 5, 11, 6, '#4a3020')                       # the dregs, looking in
+    fill(im, 5, 9, 11, 12, '#7a4a2a')                      # the sleeve
+    return im
+
+
 def item_candy():
     im = clear()
     fill(im, 2, 6, 14, 11, '#5a3018')                      # the wrapper
@@ -551,7 +560,7 @@ def item_candy():
 
 
 ITEMS = {'lowry_ticket': (item_ticket, 'Ticket'), 'lowry_quarter': (item_quarter, 'Quarter'), 'lowry_receipt': (item_receipt, 'Receipt'),
-         'lowry_coffee': (item_coffee, 'Coffee'), 'lowry_candy': (item_candy, 'Candy bar')}
+         'lowry_coffee': (item_coffee, 'Coffee'), 'lowry_candy': (item_candy, 'Candy bar'), 'lowry_cup': (item_cup, 'Paper cup')}
 
 
 def textures():

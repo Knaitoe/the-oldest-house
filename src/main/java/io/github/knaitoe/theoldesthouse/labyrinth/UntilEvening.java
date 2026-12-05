@@ -79,8 +79,26 @@ public final class UntilEvening {
     public static void resetNow(ServerLevel l,BlockPos b){var r=run(b);if(r!=null){reset(l,r);RUNS.remove(b.asLong());}}
 
     public static void build(ServerLevel l,BlockPos b){LowrySite.build(l,b);}
-    /** A fitting used by hand; the ride and the kiosk decide what each does (Tasks 6 and 7). */
-    public static boolean use(ServerPlayer p,BlockPos pos,net.minecraft.world.level.block.state.BlockState s){return false;}
+    /** A fitting used by hand: the kiosk's counter sells; the rear doors come in Task 7. */
+    public static boolean use(ServerPlayer p,BlockPos pos,net.minecraft.world.level.block.state.BlockState s){
+        if(LiteraryVignettes.current(p)!=PLACE)return false;var b=LiteraryVignettes.base(p,PLACE);if(b==null)return false;
+        if(LowryBlock.is(s,LowryBlock.Kind.KIOSK_COFFEE)||LowryBlock.is(s,LowryBlock.Kind.KIOSK_CANDY)||LowryBlock.is(s,LowryBlock.Kind.KIOSK_REGISTER))return kiosk(p,b,pos,s);
+        return false;
+    }
+    /** The last stop sells each reader one thing, or nothing: what they chose, their change in quarters and the receipt. After that the
+     * drawer is shut. */
+    private static boolean kiosk(ServerPlayer p,BlockPos b,BlockPos pos,net.minecraft.world.level.block.state.BlockState s){
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);
+        if(!own.getString("Kiosk").isEmpty()){p.displayClientMessage(net.minecraft.network.chat.Component.literal("The register drawer is shut."),true);return true;}
+        var what=LowryBlock.is(s,LowryBlock.Kind.KIOSK_COFFEE)?LowryThings.Purchase.COFFEE:LowryBlock.is(s,LowryBlock.Kind.KIOSK_CANDY)?LowryThings.Purchase.CANDY:LowryThings.Purchase.NOTHING;
+        var r=run(b);long run=r!=null?r.id:own.getLong("LowryRun");long now=p.serverLevel().getGameTime();
+        if(what!=LowryThings.Purchase.NOTHING)LowryThings.lend(p,LowryThings.bought(what),run,own);
+        LowryThings.lend(p,LowryThings.quarters(what==LowryThings.Purchase.NOTHING?8:6),run,own);
+        LowryThings.lend(p,LowryThings.receipt(what,p.server.overworld().getDayTime()/24000L,now),run,own);
+        own.putString("Kiosk",what.name());LiteraryVignettes.save(d,p.getUUID(),PLACE,own);
+        p.serverLevel().playSound(null,pos,LowryRegistry.REGISTER.get(),net.minecraft.sounds.SoundSource.BLOCKS,1F,1F);
+        return true;
+    }
 
     /** A reader comes in: the copy's ride begins if it has none, and the reader is put aboard the coach the ride is in. */
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
@@ -89,6 +107,7 @@ public final class UntilEvening {
         if(own.getLong("LowryRun")!=r.id)own.putLong("LowryRun",r.id);
         r.roll.add(p.getUUID());
         board(l,r,p);send(p,r);save(l,r);
+        if(!LowryThings.has(p,LowryRegistry.TICKET.get(),r.id,own))LowryThings.lend(p,LowryThings.ticket(p),r.id,own);
     }
     /** A reader logging back in to a copy still running is put aboard the coach the ride is in; one whose copy was let go arrives again
      * (LiteraryVignettes.returned). */
