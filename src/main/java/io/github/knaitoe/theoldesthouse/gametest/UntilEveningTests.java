@@ -252,7 +252,7 @@ public final class UntilEveningTests {
                 h.assertTrue(found.getOrDefault(k,0)==1&&in(where.get(k),LowrySite.OFFICE),k+" once, in the office: "+where.get(k));
             h.assertTrue(is.test(LowrySite.SOURCE,LowryBlock.Kind.PAPERS),"the passenger lists are the source");
             h.assertTrue(LowrySite.BAY_DOORS.size()==4&&LowrySite.BAY_DOORS.contains(LowrySite.READERS_BAY_DOOR),"four bay doors, one of them in front of B");
-            h.assertTrue(LowrySite.READERS_BAY_DOOR.getX()<=LowrySite.B.getX()&&LowrySite.B.getX()<=LowrySite.READERS_BAY_DOOR.getX()+2,"the reader's bay door is centred on B");
+            h.assertTrue(LowrySite.READERS_BAY_DOOR.getX()<=LowrySite.B.getX()&&LowrySite.B.getX()<=LowrySite.READERS_BAY_DOOR.getX()+2,"the reader's bay door is centered on B");
             for(var d:LowrySite.BAY_DOORS)for(int x=0;x<3;x++){
                 var low=d.offset(x,0,0);
                 h.assertTrue(clear(l,b.offset(low))&&is.test(low.above(),LowryBlock.Kind.BAY_DOOR)&&stage.applyAsInt(low.above())==0,"bay door "+d+" is up at "+low);

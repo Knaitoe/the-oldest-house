@@ -56,12 +56,12 @@ def clear():
     return Image.new('RGBA', (16, 16), (0, 0, 0, 0))
 
 
-def digits(im, text, x, y, colour):
+def digits(im, text, x, y, color):
     for ch in text:
         for r, row in enumerate(DIGITS[ch]):
             for c, on in enumerate(row):
                 if on == '1':
-                    dot(im, x + c, y + r, colour)
+                    dot(im, x + c, y + r, color)
         x += 4
 
 

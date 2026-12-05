@@ -52,7 +52,7 @@ public final class LowryRideClient {
 
     /** Outdoors at Lowry: the blizzard close; aboard: a little further, out of the windows; white over the change of coach. */
     static final float OUT_END=14,RIDING_END=20,WHITE_END=1.5F;
-    static final float[] OUT_COLOUR={.16F,.18F,.22F},WHITE_COLOUR={.82F,.84F,.88F};
+    static final float[] OUT_COLOR={.16F,.18F,.22F},WHITE_COLOR={.82F,.84F,.88F};
     private enum Fog{NONE,OUTSIDE,RIDING}
     private static Fog fog=Fog.NONE;
     /** The leg and distance as of this tick; the frame carries the distance on by the speed. */
@@ -148,7 +148,7 @@ public final class LowryRideClient {
     }
     @SubscribeEvent public static void fog(ViewportEvent.ComputeFogColor e){
         if(fog==Fog.NONE||ride==null)return;float w=white();
-        e.setRed(Mth.lerp(w,OUT_COLOUR[0],WHITE_COLOUR[0]));e.setGreen(Mth.lerp(w,OUT_COLOUR[1],WHITE_COLOUR[1]));e.setBlue(Mth.lerp(w,OUT_COLOUR[2],WHITE_COLOUR[2]));
+        e.setRed(Mth.lerp(w,OUT_COLOR[0],WHITE_COLOR[0]));e.setGreen(Mth.lerp(w,OUT_COLOR[1],WHITE_COLOR[1]));e.setBlue(Mth.lerp(w,OUT_COLOR[2],WHITE_COLOR[2]));
     }
 
     // ------------------------------------------------------------------ the road and the lights
