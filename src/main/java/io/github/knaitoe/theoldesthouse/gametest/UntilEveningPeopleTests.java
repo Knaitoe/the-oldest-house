@@ -19,6 +19,9 @@ public final class UntilEveningPeopleTests {
     private UntilEveningPeopleTests(){}
     private static final LabyrinthPlace P=LabyrinthPlace.UNTIL_EVENING;
     @AfterBatch(batch="until_evening_people_faces") public static void faces(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_turned_away") public static void turnedAway(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_back_to_the_cut") public static void backToTheCut(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_new_ride") public static void newRide(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_ride") public static void ride(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_day_one") public static void dayOne(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_doubled") public static void doubled(ServerLevel l){UntilEveningTests.close();}
@@ -419,13 +422,66 @@ public final class UntilEveningPeopleTests {
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
         inside(h,f,c,"follow")
             .thenExecute(()->{UntilEvening.toDay(l,f.base(P),1);UntilEvening.skip(l,f.base(P),600);})
-            .thenWaitUntil(()->h.assertTrue(LowryBlock.stage(l.getBlockState(f.base(P).offset(LowrySite.FRONT_LEAF)))==1,"the leaf opens for him"))
+            .thenWaitUntil(()->h.assertTrue(LowryBlock.stage(l.getBlockState(f.base(P).offset(LowrySite.FRONT_LEAF)))==1,"the leaf opens for the walker"))
             .thenExecute(()->{var b=f.base(P);c[0].teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-183.5,java.util.Set.of(),0,0);})
-            .thenWaitUntil(()->h.assertTrue(state(f).walked(),"he has gone"))
+            .thenWaitUntil(()->h.assertTrue(state(f).walked(),"the walker has gone"))
             .thenIdle(40)
             .thenExecute(()->{var b=f.base(P);h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(LowrySite.FRONT_LEAF)))==1,"the leaves wait for the reader out in the cut");
                 c[0].teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-175.5,java.util.Set.of(),0,0);})
             .thenWaitUntil(()->h.assertTrue(LowryBlock.stage(l.getBlockState(f.base(P).offset(LowrySite.FRONT_LEAF)))==0,"and shut once they are back in"))
+            .thenSucceed();
+    }
+
+    /** A reader who comes back to their old copy after it was given to another party, whose stay there has begun, is turned away: not put
+     * on the roll, not put aboard, and the stay is left as it was. */
+    @GameTest(template="empty",batch="until_evening_people_turned_away",timeoutTicks=4000)
+    public static void aReaderComingBackToAnotherPartysStayIsTurnedAway(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);var other=new ServerPlayer[1];
+        inside(h,f,c,"turned")
+            .thenExecute(()->{
+                var b=f.base(P);UntilEvening.toDay(l,b,1);
+                other[0]=NativeTestPlayers.survival(h,"until_evening_comer");f.players.add(other[0]);
+                var at=other[0].position();
+                UntilEvening.arrive(other[0],b,new net.minecraft.nbt.CompoundTag());
+                h.assertFalse(UntilEvening.places(b).contains(other[0].getUUID()),"not put on the roll");
+                h.assertTrue(UntilEvening.turnedAway(other[0].getUUID()),"turned away");
+                h.assertTrue(other[0].position().distanceToSqr(at)<.01,"not put aboard: "+other[0].position());
+                h.assertTrue(state(f).day()==1,"the stay keeps its day: "+state(f).day());
+                for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d)))==1,"the bay doors stay down: "+d);
+                h.assertTrue(UntilEvening.places(b).contains(c[0].getUUID()),"the party's reader is still on the roll");})
+            .thenSucceed();
+    }
+
+    /** After the walker has gone, a reader who finds themselves out in the cut with the leaves shut (as after logging out there) has them
+     * open again, and they shut once the reader is back in. */
+    @GameTest(template="empty",batch="until_evening_people_back_to_the_cut",timeoutTicks=8000)
+    public static void theLeavesOpenAgainForAReaderInTheCut(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        inside(h,f,c,"backcut")
+            .thenExecute(()->{UntilEvening.toDay(l,f.base(P),1);UntilEvening.skip(l,f.base(P),600);})
+            .thenWaitUntil(()->h.assertTrue(LowryBlock.stage(l.getBlockState(f.base(P).offset(LowrySite.FRONT_LEAF)))==1,"the leaf opens for the walker"))
+            .thenExecute(()->{var b=f.base(P);c[0].teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-183.5,java.util.Set.of(),0,0);})
+            .thenWaitUntil(()->h.assertTrue(state(f).walked(),"the walker has gone"))
+            .thenExecute(()->{var b=f.base(P);c[0].teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-175.5,java.util.Set.of(),0,0);})
+            .thenWaitUntil(()->h.assertTrue(LowryBlock.stage(l.getBlockState(f.base(P).offset(LowrySite.FRONT_LEAF)))==0,"shut once the reader is back in"))
+            .thenExecute(()->{var b=f.base(P);c[0].teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-186.5,java.util.Set.of(),0,0);})
+            .thenWaitUntil(()->h.assertTrue(LowryBlock.stage(l.getBlockState(f.base(P).offset(LowrySite.FRONT_LEAF)))==1,"open again for the reader out in the cut"))
+            .thenSucceed();
+    }
+
+    /** A new ride forgets what the reader heard and was offered on an old one, and the old one's day. */
+    @GameTest(template="empty",batch="until_evening_people_new_ride",timeoutTicks=4000)
+    public static void aNewRideForgetsTheOldTalk(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        inside(h,f,c,"newride")
+            .thenExecute(()->{
+                var own=new net.minecraft.nbt.CompoundTag();own.putLong("LowryRun",-7);own.putInt("Heard3D1",2);own.putInt("Heard12D0",1);
+                own.putBoolean("RuddDay2",true);own.putBoolean("AdaDay2",true);own.putInt("LowryDay",5);own.putInt("Visit",3);
+                UntilEvening.arrive(c[0],f.base(P),own);
+                for(var k:new String[]{"Heard3D1","Heard12D0","RuddDay2","AdaDay2"})h.assertFalse(own.contains(k),"forgotten: "+k);
+                // The old ride's day is forgotten; once the bay doors are down the reader is stamped with this stay's day (0.4.772).
+                h.assertTrue(own.getInt("LowryDay")==state(f).day(),"the old day is forgotten: "+own.getInt("LowryDay"));
+                h.assertTrue(own.getInt("Visit")==3,"what is not the ride's is kept");})
             .thenSucceed();
     }
 }

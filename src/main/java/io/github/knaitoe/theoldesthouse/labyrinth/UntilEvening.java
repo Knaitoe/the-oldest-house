@@ -85,6 +85,10 @@ public final class UntilEvening {
         int sinceShut(long now){return doorShutAt<0?-1:(int)Math.min(Integer.MAX_VALUE,now-doorShutAt);}
     }
     private static final Map<Long,Run> RUNS=new HashMap<>();
+    /** Readers who came back to a copy whose stay is another party's, by the copy they came back to; each is sent back the way they came. */
+    private static final Map<UUID,BlockPos> TURNED_AWAY=new HashMap<>();
+    /** For tests: whether a reader is being sent back from a stay that is not theirs. */
+    public static boolean turnedAway(UUID id){return TURNED_AWAY.containsKey(id);}
     @Nullable static Run run(BlockPos b){return RUNS.get(b.asLong());}
     /** The board's days, by the stay's day index. */
     public static final int[] BOARD={1,2,4,7,10,14,17,19};
@@ -111,7 +115,7 @@ public final class UntilEvening {
     @Nullable public static LowryPeople.State people(BlockPos b){var r=run(b);return r==null?null:state(r);}
     /** Whether this place has anything going on in memory; a reader who logs back in where it has not arrives again. */
     public static boolean running(BlockPos b){return RUNS.containsKey(b.asLong());}
-    public static void clearAll(){RUNS.clear();}
+    public static void clearAll(){RUNS.clear();TURNED_AWAY.clear();}
     @SubscribeEvent public static void stopped(ServerStoppedEvent e){clearAll();}
 
     /** Not dealt in part 1 (docs/VIGNETTE_RELEASE_CHECKLIST.md: a place built in parts stays out of dealing until its account exists). */
@@ -264,10 +268,15 @@ public final class UntilEvening {
     /** A reader comes in: the copy's ride begins if it has none, and the reader is put aboard the coach the ride is in. */
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var l=p.serverLevel();long now=l.getGameTime();
+        // A reader whose old copy has since been given to another party, and whose stay there has begun, is not let into it: they are
+        // sent back the way they came as soon as the House can take them (the final review of part 2).
+        if(closed(l.getServer(),b,p.getUUID())){TURNED_AWAY.put(p.getUUID(),b);return;}
         var r=RUNS.computeIfAbsent(b.asLong(),k->restore(l,b,p.getUUID(),now));r.now=now;
         if(own.getLong("LowryRun")!=r.id){
             // A new ride: nothing of an old one is the reader's on it, neither what they carry nor what they bought, were owed or chose.
             LowryThings.reclaim(p);own.remove("Kiosk");own.remove("Committed");own.remove(LowryThings.OWED);own.putLong("LowryRun",r.id);
+            own.remove("RuddDay2");own.remove("AdaDay2");own.remove("LowryDay");
+            for(var k:List.copyOf(own.getAllKeys()))if(k.matches("Heard\\d+D\\d+"))own.remove(k);
         }
         r.roll.add(p.getUUID());
         if(r.committed.contains(p.getUUID()))placeCommitted(l,r,p,own);else board(l,r,p);
@@ -306,6 +315,7 @@ public final class UntilEvening {
     }
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
+        if(!TURNED_AWAY.isEmpty()&&e.getServer().getTickCount()%10==3)turnAway(e.getServer());
         if(RUNS.isEmpty())return;var l=e.getServer().getLevel(NovelRooms.dimension(PLACE));if(l==null)return;long now=l.getGameTime();
         for(var r:List.copyOf(RUNS.values())){
             r.tick++;r.now=now;
@@ -386,6 +396,15 @@ public final class UntilEvening {
         HousePackets.send(p,new HouseFadePayload(1,0,FADE_OUT));
     }
 
+    /** Each reader turned away goes back the way they came once the House is free to take them, or is let go once they are no longer in
+     * the copy at all. */
+    private static void turnAway(net.minecraft.server.MinecraftServer s){
+        for(var it=TURNED_AWAY.entrySet().iterator();it.hasNext();){
+            var e=it.next();var p=s.getPlayerList().getPlayer(e.getKey());
+            if(p==null||!e.getValue().equals(LiteraryVignettes.base(p,PLACE))||!IndianLakeRooms.inside(p,PLACE)){it.remove();continue;}
+            if(!LabyrinthDoors.isBusy(p)&&(LabyrinthDoors.finishTakeAndReturn(p,PLACE)||LabyrinthDoors.sendBack(p,4,10,24,q->{})))it.remove();
+        }
+    }
     /** One tick of a copy's ride: where each reader stands aboard, K's and B's doors, and the change of leg when one is over. */
     private static void ride(ServerLevel l,Run r,List<ServerPlayer> in,long now){
         var o=r.base.offset(origin(r.leg.coach()));
@@ -445,7 +464,8 @@ public final class UntilEvening {
         var saved=LabyrinthData.get(l.getServer()).state(STATE).getCompound(Long.toString(b.asLong()));
         var readers=saved.getList("Readers",Tag.TAG_STRING);boolean theirs=false;
         for(int i=0;i<readers.size();i++)if(readers.getString(i).equals(reader.toString()))theirs=true;
-        if(!theirs){if(!saved.isEmpty())tidy(l,b,saved.getBoolean("BayDown"));return new Run(b,now);}
+        // A stay that has begun is never cleared for someone not on its roll (arrive turns them away before this).
+        if(!theirs){if(!saved.isEmpty()&&!saved.getBoolean("BayDown"))tidy(l,b,false);return new Run(b,now);}
         var r=new Run(b,saved.getLong("Run"));r.now=now;
         try{r.leg=LowryRide.Leg.valueOf(saved.getString("Leg"));}catch(IllegalArgumentException e){r.leg=LowryRide.Leg.TO_KIOSK;}
         r.legStart=saved.getLong("LegStart");r.doorShutAt=saved.getLong("DoorShutAt");

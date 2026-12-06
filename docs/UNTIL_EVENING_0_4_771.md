@@ -33,7 +33,7 @@ The camps are named for the city each coach left from. The names are invented; n
 | **Sumner Falls** | Gil Pruett, Marnie, Lyle, and two more | the front rows |
 | **Gannett** | Ada Voss and five more, one of them the passenger who walks out | the back rows |
 
-Three people belong to no camp:
+Two people belong to no camp:
 
 - **The driver** is at the wheel on the road, asleep at it in the bay on day 1, and gone on day 2.
 - **The kiosk's clerk** stands behind the counter.

@@ -256,12 +256,13 @@ public final class LowryPeople {
         if(r.day<1)return false;
         var b=r.base;var out=outside(b);boolean held=in.stream().anyMatch(p->out.intersects(p.getBoundingBox()));
         boolean open=LowryBlock.stage(l.getBlockState(b.offset(LowrySite.FRONT_LEAF)))==1;
-        // Once they have gone, the leaves are only shut, as soon as no reader is out there.
-        if(r.walked){if(open&&!held)LowrySite.frontLeaves(l,b,false,true);return false;}
+        // Once they have gone, the leaves open for a reader in their doorway or out in the cut, so nobody is ever shut out there (one who
+        // logged out in the cut comes back to them), and shut as soon as no reader is out there.
+        if(r.walked){if(open!=held)LowrySite.frontLeaves(l,b,held,true);return false;}
         var a=find(l,b,WALKER);
         if(r.walk<0){if(a==null||r.now-r.dayStart<WALK_AFTER)return false;r.walk=0;r.walkStart=r.now;a.gesture(STAND);}
         boolean near=a!=null&&Math.abs(a.getX()-b.getX()-.5)<2&&a.getZ()-b.getZ()<-177&&a.getZ()-b.getZ()>-182.5;
-        LowrySite.frontLeaves(l,b,near||held&&open,true);
+        LowrySite.frontLeaves(l,b,near||held,true);
         if(a==null)return false;
         if(r.walk<WALK.length){if(SceneFootpaths.walk(a,world(b,WALK[r.walk]),PACE))r.walk++;if(r.now-r.walkStart<WALK_LONGEST)return false;}
         if(LiteraryVignettes.watched(l,a.getEyePosition()))return false;
