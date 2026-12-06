@@ -27,7 +27,9 @@ Anti-goals: the plain bike as good as a kept one; tricks that throw a reader who
 - Taken in the Hollow: they find the plain bike when they leave by a door, the same as the others, with no account (they get none
   today).
 - Out (caught in town and left on foot): their night ended before the graveyard, and their own bike turns up chained in a later hall.
-  They find nothing new. *(call: the owner's words were "after their night in the graveyard")*
+  They find nothing new. *(call: the owner's words were "after their night in the graveyard")* **Changed after the final review:** in
+  a night played alone a reader whose bike the three take is always Out, so this left the commonest stolen bike with nothing, against
+  the owner's "If it was stolen, they find a normal bike". An Out reader finds the plain bike as a taken reader does.
 
 **How it is found** *(call)*: handed over with the account as the reader leaves, as the kept bike is, into their inventory or at
 their feet (`LiteraryVignettes.reward`, once, under the same keepsake key, `Bike`). Gus's plan already says it: "there are always
@@ -57,7 +59,7 @@ protocol 222). Held, it is the rider pulling on the bars or letting go of them:
 |---|---|---|---|
 | **Wheelie** | on the ground and moving, hold the key and push the pedals | each push pulls the front up; it sinks between pushes below the balance point and climbs past it; the brake brings it down | pushed past the top, the rider goes off the back: *"It comes up and over, and you go off the back."* |
 | **Stoppie** | on the ground, moving at least three quarters of a steady pace, hold the key and the brake | the back rises the harder the bike is going, and settles as it slows | too much way on (most of the way from flat out) puts the rider over the bars (the existing *"It goes over, and you go with it."*) |
-| **No hands** | in the air (a hop or a ramp), hold the key | hands come off over three ticks and go back over three when it is let go | coming down with hands still off throws the rider (the existing *"It comes down too hard. You go over the bars."*) |
+| **No hands** | in the air (a hop or a ramp; not a key already held when the bike rolled off a ledge), hold the key | hands come off over three ticks and go back over three when it is let go | coming down with hands still off throws the rider (the existing *"It comes down too hard. You go over the bars."*) |
 
 Letting go of the key on the ground brings either wheel down at once, with the landing's sound: a reader can always get out of a
 trick. Nothing happens on the ground from the key alone, without a push or the brake.

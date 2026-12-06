@@ -141,9 +141,10 @@ public final class BikeNight {
      */
     public static void leave(ServerPlayer p,String how){
         var d=LabyrinthData.get(p.server);var o=LiteraryVignettes.personal(d,p.getUUID(),PLACE);
-        // 0.4.785: a reader taken in the Hollow has no ending and no account, but their night reached the graveyard: going, they find a
-        // bike nobody came back for, and are told where. Once (FoundBike, and the keepsake's own once).
-        if(o.getBoolean("Taken")&&!o.getBoolean("FoundBike")&&!o.getBoolean("Completed")){
+        // 0.4.785: a reader taken in the Hollow, or whose bike the three took in town and who was left on foot (Out), has no ending and
+        // no account; going, they find a bike nobody came back for, and are told where (the owner: "If it was stolen, they find a
+        // normal bike"). Once (FoundBike, and the keepsake's own once).
+        if((o.getBoolean("Taken")||o.getBoolean("Out"))&&!o.getBoolean("FoundBike")&&!o.getBoolean("Completed")){
             o.putBoolean("FoundBike",true);LiteraryVignettes.save(d,p.getUUID(),PLACE,o);
             LiteraryVignettes.reward(p,PLACE,o,KeptBikeItem.KEY,KeptBikeItem.plain());
             cue(p,how.equals("park")?BikeNightTexts.FOUND_PARK_NOW:BikeNightTexts.FOUND_LANE_NOW);

@@ -164,6 +164,8 @@ public abstract class RiddenBike extends Entity {
     private boolean jumpHeld;protected boolean turboHeld;private int charge;
     /** 0.4.785: the trick key held; the nose and hands as the server has them; how long the wheelie has been up, how far down the stoppie went, and whether this flight had the hands right off. */
     private boolean trickHeld;private float nose,hands,deepest;private int wheelieTicks;private boolean handsOff;
+    /** 0.4.785: whether the hands may come off in this flight: it was a hop or a ramp's throw, or the key has been up in it. Rolled off a ledge with the key held, they stay on. */
+    private boolean thrown;
     /** 0.4.520: ticks since it rolled off an edge with a hop wound up, or -1; and ticks since the cranks last went round at a kept pace. */
     private int coyote=-1,paceTicks,paceSide;
     /** 0.4.520: how far a bike rolls for each half turn of its cranks, for how often they go round at a kept pace. */
@@ -376,14 +378,15 @@ public abstract class RiddenBike extends Entity {
         }
         boolean landed=onGround();double climbed=getY()-y0;float went=(float)Math.hypot(getX()-x0,getZ()-z0);
         double next=landed?0:Math.max(-2,fall*.98);
-        if(pop>0)hopped((float)pop);
+        if(pop>0){hopped((float)pop);thrown=true;}
         else if(grounded&&!landed){
+            thrown=false;
             // The ground ran out. If it was climbing, its own speed throws it up: off a ramp, or the top of a flight of steps.
             float slope=onSheet>0?Math.min(RAMP_SLOPE,onSheet):slope();
             if(slope>.05F){
                 // Off a plank ramp it has gone on up the line of the sheet for this tick, not dropped off its end.
                 if(onSheet>0)setPos(getX(),y0+onSheet*went,getZ());
-                float up=Math.min(RAMP_MAX,speed*slope*RAMP_GAIN);hopped(up);
+                float up=Math.min(RAMP_MAX,speed*slope*RAMP_GAIN);hopped(up);thrown=true;
                 // What it goes up by in the next tick, before that tick's own share of falling is taken off.
                 next=up+.08;
                 // Thrown up, a hop wound up for the lip is spent: there is no second pop off nothing.
@@ -456,8 +459,11 @@ public abstract class RiddenBike extends Entity {
         float was=nose,shed=Math.max(0,before-speed);
         if(!down){
             // In the air the nose eases back to the line it is flying along; the hands come off while the key is held, and go back.
+            // Only in a flight the rider made (a hop or a ramp), or once the key has been let go and taken again in the air: a key
+            // already held when the bike rolled off a ledge or a step takes nobody's hands off.
             nose=nose>0?Math.max(0,nose-AIR_EASE):Math.min(0,nose+AIR_EASE);wheelieTicks=0;deepest=0;
-            hands=trickHeld?Math.min(1,hands+HANDS_RATE):Math.max(0,hands-HANDS_RATE);
+            if(!trickHeld)thrown=true;
+            hands=trickHeld&&thrown?Math.min(1,hands+HANDS_RATE):Math.max(0,hands-HANDS_RATE);
             if(hands>=1)handsOff=true;
         }else{
             hands=Math.max(0,hands-HANDS_RATE);handsOff=false;
@@ -585,7 +591,7 @@ public abstract class RiddenBike extends Entity {
     public void fold(double by){teleportTo(getX(),getY(),getZ()+by);onRoad=0;onSheet=0;resetFallDistance();}
     public void putBack(double x,double y,double z,float yaw){
         setYRot(yaw);yRotO=yaw;teleportTo(x,y,z);setDeltaMovement(Vec3.ZERO);setOnGround(true);resetFallDistance();
-        speed=0;lean=0;charge=0;coyote=-1;paceTicks=0;paceSide=0;lift=0;onRoad=0;onSheet=0;lastSide=0;nose=0;hands=0;deepest=0;wheelieTicks=0;handsOff=false;
+        speed=0;lean=0;charge=0;coyote=-1;paceTicks=0;paceSide=0;lift=0;onRoad=0;onSheet=0;lastSide=0;nose=0;hands=0;deepest=0;wheelieTicks=0;handsOff=false;thrown=false;
         entityData.set(LEAN,0F);entityData.set(SPEED,0F);entityData.set(CROUCH,0F);entityData.set(NOSE,0F);entityData.set(HANDS,0F);
     }
 

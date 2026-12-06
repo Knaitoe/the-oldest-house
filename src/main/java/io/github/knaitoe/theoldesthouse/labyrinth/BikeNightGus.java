@@ -516,7 +516,6 @@ public final class BikeNightGus {
     public static void rideNow(BlockPos b){var n=BikeNight.night(b);if(n!=null)n.gus.called=true;}
     /** The next thing he has to call out about the three is due now. */
     public static void warnNow(BlockPos b){var n=BikeNight.night(b);if(n!=null){n.gus.warnAt=n.tick;n.gus.soonAt=Math.min(n.gus.soonAt,n.tick);}}
-    /** What he is doing in this park, or -1. */
     /** 0.4.785: a trick the reader saw through: if he is near enough to see it, a line for it once a night, and a cheer with it. */
     static void trick(ServerPlayer p,BikeNight.Night n,RiddenBike.Trick t){
         String key="trick_"+t.name();var l=p.serverLevel();
@@ -526,6 +525,7 @@ public final class BikeNightGus {
     }
     /** 0.4.785: what he has lined up to say next, oldest first. For tests. */
     public static java.util.List<String> soon(BlockPos b){var n=BikeNight.night(b);return n==null?java.util.List.of():java.util.List.copyOf(n.gus.soon);}
+    /** What he is doing in this park, or -1. */
     public static int doing(BlockPos b){var n=BikeNight.night(b);return n==null?-1:n.gus.doing;}
     /** He starts on his story with his next line about nothing. */
     public static void storyNow(BlockPos b){var n=BikeNight.night(b);if(n!=null&&n.gus.story<0)n.gus.idle=Math.max(n.gus.idle,STORY_AFTER);}

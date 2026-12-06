@@ -6913,7 +6913,10 @@ public final class BikeNightTests {
             .thenSucceed();
     }
 
-    /** A reader taken in the Hollow finds it when they leave, and is told so; a reader left on foot in town finds nothing new. */
+    /**
+     * A reader taken in the Hollow finds it when they leave, and is told so; so does a reader whose bike the three took in town and
+     * who was left on foot (Out), whose night ended before the graveyard. Neither has an account, and neither finds a second.
+     */
     @GameTest(template="empty",batch="found_bike",timeoutTicks=1200)
     public static void aTakenReaderFindsTheBikeWhenTheyLeave(GameTestHelper h){
         var f=park(h);var s=new Strip(h,11,30);ServerPlayer[] p=new ServerPlayer[2];
@@ -6922,14 +6925,17 @@ public final class BikeNightTests {
                 s.lay();p[0]=s.reader("taken_found");p[1]=s.reader("out_found");
                 var o=f.own(p[0],P);o.putInt("Visit",1);o.putBoolean("Taken",true);o.putString("Bike","comet");LiteraryVignettes.save(f.data(),p[0].getUUID(),P,o);
                 o=f.own(p[1],P);o.putInt("Visit",1);o.putBoolean("Out",true);o.putBoolean("Caught",true);o.putString("Bike","wasp");LiteraryVignettes.save(f.data(),p[1].getUUID(),P,o);
-                hush(p[0]);BikeNight.leave(p[0],"park");BikeNight.leave(p[1],"park");
+                hush(p[0]);hush(p[1]);BikeNight.leave(p[0],"park");BikeNight.leave(p[1],"lane");
                 var got=keptBikes(p[0]);
                 h.assertTrue(got.size()==1&&KeptBikeItem.isPlain(got.get(0))&&Keepsakes.mine(got.get(0),p[0],P,KeptBikeItem.KEY),"a reader taken in the Hollow finds the plain bike: "+got);
                 h.assertTrue(accounts(p[0])==0&&!f.own(p[0],P).getBoolean("Completed")&&f.own(p[0],P).getBoolean("FoundBike"),"and nothing else: no account, and their night is as it was");
                 BikeNight.leave(p[0],"lane");h.assertTrue(keptBikes(p[0]).size()==1,"once");
-                h.assertTrue(keptBikes(p[1]).isEmpty()&&accounts(p[1])==0,"a reader left on foot in town finds nothing new");
+                got=keptBikes(p[1]);
+                h.assertTrue(got.size()==1&&KeptBikeItem.isPlain(got.get(0))&&Keepsakes.mine(got.get(0),p[1],P,KeptBikeItem.KEY),"a reader whose bike was taken in town finds the plain bike too: "+got);
+                h.assertTrue(accounts(p[1])==0&&!f.own(p[1],P).getBoolean("Completed")&&f.own(p[1],P).getBoolean("FoundBike"),"and no account");
+                BikeNight.leave(p[1],"park");h.assertTrue(keptBikes(p[1]).size()==1,"once");
             })
-            .thenWaitUntil(()->h.assertTrue(heard(p[0],BikeNightTexts.FOUND_PARK_NOW),"waiting for the taken reader to be told"))
+            .thenWaitUntil(()->h.assertTrue(heard(p[0],BikeNightTexts.FOUND_PARK_NOW)&&heard(p[1],BikeNightTexts.FOUND_LANE_NOW),"waiting for both to be told where"))
             .thenSucceed();
     }
 
@@ -7086,6 +7092,22 @@ public final class BikeNightTests {
           .thenExecute(()->b[0].steady(0,0))
           .thenExecuteFor(10,()->most[0]=Math.max(most[0],Math.max(Math.abs(b[0].noseNow()),b[0].handsNow())))
           .thenExecute(()->h.assertTrue(most[0]==0&&p[0].getVehicle()==b[0]&&b[0].nose()==0&&b[0].hands()==0,"riding or stopped, the key alone does nothing: "+most[0]))
+          .thenSucceed();
+    }
+
+    /** The trick key held riding off a ledge a block high: no hop was made, so the hands stay on the bars and the rider lands on. */
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    public static void holdingTheKeyOffALedgeDoesNothing(GameTestHelper h){
+        var s=new Strip(h,32,40);final NightBike[] b={null};final ServerPlayer[] p={null};final float[] most={0};final boolean[] up={false};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
+            s.lay();
+            // From six blocks up the road it is a block lower.
+            for(int z=-6;z>=-s.length;z--)for(int x=-2;x<=2;x++){s.l.setBlock(s.at.offset(x,-1,z),Blocks.AIR.defaultBlockState(),3);s.l.setBlock(s.at.offset(x,-2,z),Blocks.STONE.defaultBlockState(),3);}
+            trickBike(s,p,b,0,"trick_ledge",NightBike.Make.WASP,RiddenBike.STEADY);b[0].keys(false,false,true);
+        }).thenWaitUntil(()->{
+            if(p[0].getVehicle()==b[0]){upright(b[0]);if(!b[0].onGround())up[0]=true;most[0]=Math.max(most[0],b[0].handsNow());}
+            h.assertTrue(p[0].getVehicle()!=b[0]||(up[0]&&b[0].onGround()&&s.over(b[0])< -.9),"waiting for it to come down off the ledge");
+        }).thenIdle(1).thenExecute(()->h.assertTrue(p[0].getVehicle()==b[0]&&most[0]==0&&!said(p[0],NightBikes.LANDING),"off the ledge with the key held, the hands stayed on and the rider is on: "+most[0]))
           .thenSucceed();
     }
 

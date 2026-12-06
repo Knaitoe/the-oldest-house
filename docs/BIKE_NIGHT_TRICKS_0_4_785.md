@@ -27,10 +27,10 @@ Every reader whose night reached the graveyard leaves with a bike. It is handed 
   find the plain bike (`FoundBike`). The account says where:
   - leaving by the park: *"In the rack by the gate there was a bike nobody had come back for. I took it."*
   - leaving by the lane: *"Against the wall by the door there was a bike nobody had come back for. I took it."*
-- **Taken in the Hollow:** they get no account, as before, but find the plain bike when they leave by a door, told on the action
-  bar: *"In the rack by the gate there is a bike nobody came back for. You take it."* (or *"Against the wall by the door there is a
-  bike nobody came back for. You take it."*).
-- **Out** (caught in town and left on foot): their night ended before the graveyard. They find nothing new.
+- **Taken in the Hollow, or Out** (their bike taken by the three in town, and left on foot): they get no account, as before, but find
+  the plain bike when they leave by a door, told on the action bar: *"In the rack by the gate there is a bike nobody came back for.
+  You take it."* (or *"Against the wall by the door there is a bike nobody came back for. You take it."*). An Out reader's own bike
+  still turns up chained in a later hall.
 
 ## The plain bike
 
@@ -53,9 +53,10 @@ or stopped, nothing happens. It works with the keys the ride already uses.
 |---|---|---|---|
 | **Wheelie** | on the road and moving, hold the key and push the pedals | each push pulls the front up; between pushes it sinks; a steady two pushes a second hold it about half way up; the brake brings it down | pushed too fast it passes the balance point and keeps climbing: past the top the rider goes off the back, *"It comes up and over, and you go off the back."* |
 | **Stoppie** | on the road at three quarters of a steady pace or more, hold the key and the brake | the back rises as the brake takes the way off, and settles as the bike stops | from most of the way to flat out it goes too far, and the rider goes over the bars, *"It goes over, and you go with it."* |
-| **No hands** | in the air (a hop or a ramp), hold the key | the hands come off over three ticks, and go back over three when it is let go | coming down with them still off throws the rider, *"It comes down too hard. You go over the bars."* |
+| **No hands** | in the air off a hop or a ramp, hold the key | the hands come off over three ticks, and go back over three when it is let go | coming down with them still off throws the rider, *"It comes down too hard. You go over the bars."* |
 
-Letting go of the key brings either wheel down at once, with the landing's sound, and never throws the rider. A wheelie turns more
+A key already held when the bike rolls off a ledge or a step takes nobody's hands off: only a hop or a ramp's throw does, or the
+key let go and taken again in the air. Letting go of the key brings either wheel down at once, with the landing's sound, and never throws the rider. A wheelie turns more
 slowly than a bike on both wheels. A bike that stops comes down off its wheelie.
 
 The rates (`RiddenBike`): a push lifts a level front wheel to `WHEELIE_POP` (.45 radians) and one already up by `WHEELIE_PULL` (.25);
@@ -95,6 +96,10 @@ Nothing about tricks goes in the account or the House's records.
 - **The plain bike is one of Bike Night's bikes marked plain,** not a seventh make: the night counts six makes (one owner each, the
   rack, the party size).
 - **A taken reader's bike comes when they leave by a door,** told on the action bar, since they get no account.
+- **An Out reader finds one too.** The design first gave them nothing, since their night ended in town; but in a night played alone,
+  a reader whose bike the three take is always Out, and the owner's words were "If it was stolen, they find a normal bike".
+- **Holding the key off a ledge does nothing.** The hands come off only in a flight the rider made, so a reader holding it through a
+  wheelie or a stoppie, or just riding, is never thrown by a step down.
 - **A wheelie holds a height under a steady rhythm.** Below the balance point it sinks faster the higher it is, so pedalling evenly
   keeps it up and pedalling faster puts it past the point, where it climbs on its own. A real wheelie balances more finely; this
   one asks for rhythm and for the brake or letting go when it gets away.
@@ -105,13 +110,13 @@ Nothing about tricks goes in the account or the House's records.
 
 ## Testing
 
-`gametest/BikeNightTests` (namespace `the_oldest_house_bike_night`, now 125 cases):
+`gametest/BikeNightTests` (namespace `the_oldest_house_bike_night`, now 126 cases):
 
-- the found bike: a pegs reader and a foot reader each find the plain bike and the account line; a taken reader finds it once at a
-  door and an Out reader nothing; the plain bike rides with plain numbers, no pegs, no lamp and no card.
+- the found bike: a pegs reader and a foot reader each find the plain bike and the account line; a taken reader and an Out reader each
+  find it once at a door, with no account; the plain bike rides with plain numbers, no pegs, no lamp and no card.
 - tricks, on a straight road: a wheelie rising with a push, held by two pushes a second for three seconds, and down again with none;
   pushing every other tick goes off the back; the brake brings a wheelie down faster; a stoppie from a steady pace comes up and down
   with the rider on, and from flat out puts them over; no hands taken back in time lands, and held through the landing throws; the
-  key alone does nothing; letting go brings the wheel down within half a second; Borrasca's bike does nothing.
+  key alone does nothing, and held off a ledge a block high takes no hands off; letting go brings the wheel down within half a second; Borrasca's bike does nothing.
 - each trick seen through is reported once (a wheelie held, a stoppie down, no hands landed); the trick key named on the ride after
   the other keys and not again; Gus within 16 blocks says each trick's line once, and nothing far off or kept home.
