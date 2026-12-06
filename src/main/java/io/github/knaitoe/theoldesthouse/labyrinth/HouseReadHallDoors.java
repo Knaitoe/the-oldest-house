@@ -51,6 +51,7 @@ public final class HouseReadHallDoors {
         television(p,b,visit,age);
         dogBarks(p,b,visit,age);
         leaks(p,b,visit,age);
+        darken(p,b,visit);
         for(var flat:ANSWERING){
             if(!knocked(visit,flat)||flat==HouseReadHall.Flat.TELEVISION&&visit.contains("TvOpenAt"))continue;int since=age-visit.getInt(key(flat)+"KnockedAt"),beat=beat(visit,flat);var at=beats(flat);
             while(beat<at.length&&since>=at[beat]){answer(p,b,flat,beat);beat++;visit.putInt(key(flat)+"Beat",beat);}
@@ -80,7 +81,7 @@ public final class HouseReadHallDoors {
             default->new int[0];
         };
     }
-    private static String key(HouseReadHall.Flat flat){var k=flat.key();return Character.toUpperCase(k.charAt(0))+k.substring(1);}
+    static String key(HouseReadHall.Flat flat){var k=flat.key();return Character.toUpperCase(k.charAt(0))+k.substring(1);}
     private static boolean knocked(CompoundTag visit,HouseReadHall.Flat flat){return visit.contains(key(flat)+"KnockedAt");}
     private static int beat(CompoundTag visit,HouseReadHall.Flat flat){return visit.getInt(key(flat)+"Beat");}
     private static boolean near(ServerPlayer p,BlockPos door,double reach){var c=net.minecraft.world.phys.Vec3.atBottomCenterOf(door);double dx=p.getX()-c.x,dz=p.getZ()-c.z;return dx*dx+dz*dz<=reach*reach;}
@@ -135,6 +136,19 @@ public final class HouseReadHallDoors {
         }
     }
     private static void lift(net.minecraft.server.level.ServerLevel l,BlockPos at,int lifted){var s=l.getBlockState(at);if(s.is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(l,at,s.setValue(HouseReadPropBlock.LIFTED,lifted),F);}
+    /** 0.4.783: how far past a struck door the reader walks before the lamp over it goes out. */
+    static final double PAST=2;
+    /**
+     * The hall goes dark behind the reader and stays dark: the lamp over each door they struck, once they are {@link #PAST} beyond it,
+     * and by {@link HouseReadHall#FAR} every peephole. Only fittings are turned, so a door standing open keeps its empty face.
+     */
+    private static void darken(ServerPlayer p,BlockPos b,CompoundTag visit){
+        var l=p.serverLevel();double z=p.getZ()-b.getZ();
+        for(var flat:HouseReadHall.Flat.values()){var k=key(flat);
+            if(visit.getBoolean(k+"Struck")&&!visit.getBoolean(k+"LampOut")&&z<flat.door.getZ()+.5-PAST){visit.putBoolean(k+"LampOut",true);turn(l,b.offset(flat.foot().above(3)));}}
+        if(!visit.getBoolean("PeepsDark")&&z<HouseReadHall.FAR){visit.putBoolean("PeepsDark",true);
+            for(var flat:HouseReadHall.Flat.values())turn(l,b.offset(flat.foot().above()));}
+    }
     private static void turn(net.minecraft.server.level.ServerLevel l,BlockPos at){var s=l.getBlockState(at);if(s.is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(l,at,s.setValue(HouseReadPropBlock.TURNED,true),F);}
     private static void put(net.minecraft.server.level.ServerLevel l,BlockPos at,HouseReadPropBlock.Part part,HouseReadHall.Flat flat){
         if(l.getBlockState(at).isAir())BuildBlocks.set(l,at,HouseReadRooms.part(part).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()),F);

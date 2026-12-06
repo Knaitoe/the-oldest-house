@@ -65,6 +65,8 @@ public final class HouseReadHall {
     // ------------------------------------------------------------------------------------------------ 0.4.783: the door behind
     /** Past this line of the hall (its z), the television door opens behind the reader. */
     public static final int MIDDLE=-22;
+    /** 0.4.783: past this, every peephole behind the reader is black. */
+    public static final int FAR=-33;
     /** The television's room behind its door: the set across the room, facing the door, and the doorway nobody gets past. */
     public static final BlockPos TV_AT=new BlockPos(6,0,-19),TV_DOORWAY=new BlockPos(4,0,-19);
     /** The middle of the television's screen, in the world: what a reader turns to face. */
@@ -166,7 +168,8 @@ public final class HouseReadHall {
             else if(visit.getBoolean("SilentAnswered"))visit.putInt("UnlatchAt",age+LATCH);
             else if(!visit.contains("SilentAt"))visit.putInt("SilentAt",age+REPLY);
         }
-        else if(flat!=null)HouseReadHallDoors.knocked(p,b,visit,age,flat);
+        // 0.4.783: a door the reader has struck, the lamp over it goes out once they have walked on past it.
+        else if(flat!=null){visit.putBoolean(HouseReadHallDoors.key(flat)+"Struck",true);HouseReadHallDoors.knocked(p,b,visit,age,flat);}
         own.put(room.key(),visit);HouseReadSites.save(p.server,p.getUUID(),own);
     }
     /** What this reader hears through one of their hall doors; null for nothing. */
