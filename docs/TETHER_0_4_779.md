@@ -76,7 +76,9 @@ The module and the airlock are outside its reach: their walls hold the reader.
 
 ## Coming back
 
-A reader who leaves and comes back, or logs out and in, finds the beat they left, committed or not, and the line still holds them.
+A reader who logs out and in finds the beat they left, committed or not, where they stood, and the line still holds them. A committed
+reader who went some other way than the ending (a kill, an operator, the finale) and comes back through the House's door is put in the
+airlock on the beat they were on, and the outer hatch opens on the hull again: the inner hatch would not take them a second time.
 
 ## What it looks and sounds like (client)
 
@@ -89,8 +91,11 @@ A reader who leaves and comes back, or logs out and in, finds the beat they left
   two breaths to a nine-second loop. It is heard by the reader alone and subtitled "Your breathing". It is steady in part 1.
 - **The visor:** in first person, a dark rounded rim over the whole screen, beneath the HUD. It is drawn at full strength whatever
   the comfort settings: the scene needs it seen.
-- **The sky:** black all round. The yard's fixed stars (`YardSky`) are drawn white and steady, but for those in the gap, a patch
-  seven degrees wide and fourteen high, ahead along the hull and up on the rail's side (`TetherSky.GAP`). Earth is a lit disc, behind
+- **The sky:** black all round. The yard's fixed stars (`YardSky`) are drawn white and steady, with Tether's own faint stars behind
+  them: five thousand all round and a faint band of eight thousand rising through the gap along the door's height
+  (`TetherSky.field`). None are drawn in the gap, a patch seven degrees wide and fourteen high, ahead along the hull and up on the
+  rail's side (`TetherSky.GAP`): a dark slot in the band with stars thick on every side. The yard's field alone is too thin (about one of
+  its stars falls in the gap), and a door cut from it would be no different from the sky's own empty patches. The stars are built once. Earth is a lit disc, behind
   and to the right of a reader going along the hull; from the middle of the module it is in the viewport. It is 8.5 degrees wide from
   the module and smaller by the same share with every step, to 0.28 degrees at the far hatch, one star among the rest.
 - **The fog** is black and kept back to the edge of what the client draws, so the hull's far end is sharp.
@@ -112,7 +117,7 @@ one after the other are in two copies, neither standing in the other.
 
 ## Tests
 
-`the_oldest_house_tether`, 16 tests, each in its own batch:
+`the_oldest_house_tether`, 18 tests, each in its own batch:
 
 - **The place:**
   - it is wired and not dealt;
@@ -126,6 +131,7 @@ one after the other are in two copies, neither standing in the other.
   - going back before the airlock finishes nothing;
   - the line holds;
   - coming back keeps the beat;
+  - a committed reader comes back into the airlock;
   - two readers, two copies.
 - **The suit:**
   - the silence keeps only the breathing, the growl and the menu;
@@ -133,7 +139,8 @@ one after the other are in two copies, neither standing in the other.
   - the breathing is registered.
 - **The sky:**
   - Earth is in the viewport and shrinks along the hull;
-  - the gap is a door ahead, where the line from the second clip runs.
+  - the gap is a door ahead, where the line from the second clip runs;
+  - the gap is seen against the stars: it takes away more than sixty, and there are as many round its edge.
 
 ## What part 2 adds
 

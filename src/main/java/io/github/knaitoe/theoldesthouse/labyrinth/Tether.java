@@ -60,12 +60,25 @@ public final class Tether {
 
     public static void build(ServerLevel l,BlockPos b){TetherSite.build(l,b);}
 
-    /** A reader through the door: on beat one if they have not been further, with the airlock shut as it was built. */
+    /**
+     * A reader through the door: on beat one if they have not been further, with the airlock shut as it was built. A reader already
+     * committed, who went some other way than the ending (a kill, an operator, the finale) and comes back through the House's door, is
+     * put in the airlock on the beat they were on, and the outer hatch opens on the hull again: the inner hatch would not take them a
+     * second time, and the House's door is held.
+     */
     public static void arrive(ServerPlayer p,@Nullable BlockPos b,CompoundTag own){
         if(b==null)return;
         if(own.getInt("Beat")<1)own.putInt("Beat",1);
-        if(!own.getBoolean("Committed")){var l=p.serverLevel();TetherSite.hatch(l,b.offset(TetherSite.INNER_HATCH),false);TetherSite.hatch(l,b.offset(TetherSite.OUTER_HATCH),false);}
+        var l=p.serverLevel();
+        if(!own.getBoolean("Committed")){TetherSite.hatch(l,b.offset(TetherSite.INNER_HATCH),false);TetherSite.hatch(l,b.offset(TetherSite.OUTER_HATCH),false);}
+        else{intoAirlock(p,l,b,own);TetherSite.hatch(l,b.offset(TetherSite.OUTER_HATCH),false);}
         suit(p,true);
+    }
+    /** The reader in the airlock, facing the outer hatch, with the inner hatch shut behind them; the outer one opens {@link #OUTER_OPENS} later. */
+    private static void intoAirlock(ServerPlayer p,ServerLevel l,BlockPos b,CompoundTag own){
+        p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()+TetherSite.CHAMBER_SOUTH-.5,180,0);p.setDeltaMovement(Vec3.ZERO);
+        TetherSite.hatch(l,b.offset(TetherSite.INNER_HATCH),false);
+        own.putLong("OpenAt",l.getGameTime()+OUTER_OPENS);
     }
 
     /** A hand on one of the station's fittings (TetherBlock); true when it is answered. */
@@ -78,10 +91,8 @@ public final class Tether {
         if(!inside(p))return false;var b=LiteraryVignettes.base(p,PLACE);if(b==null)return false;var rel=pos.subtract(b);
         if(!rel.equals(TetherSite.INNER_HATCH)&&!rel.equals(TetherSite.INNER_HATCH.above()))return false;
         var own=own(p);if(own.getBoolean("Committed"))return false;
-        var l=p.serverLevel();
-        p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()+TetherSite.CHAMBER_SOUTH-.5,180,0);p.setDeltaMovement(Vec3.ZERO);
-        TetherSite.hatch(l,b.offset(TetherSite.INNER_HATCH),false);
-        own.putBoolean("Committed",true);own.putInt("Beat",2);own.putLong("OpenAt",l.getGameTime()+OUTER_OPENS);
+        intoAirlock(p,p.serverLevel(),b,own);
+        own.putBoolean("Committed",true);own.putInt("Beat",2);
         save(p,own);
         return true;
     }

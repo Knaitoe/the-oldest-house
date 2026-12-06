@@ -61,6 +61,8 @@ public final class TetherTests {
     @AfterBatch(batch="tether_the_breath_is_registered") public static void done13(ServerLevel l){close();}
     @AfterBatch(batch="tether_earth_shrinks_along_the_hull") public static void done14(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_gap_is_a_door_ahead") public static void done15(ServerLevel l){close();}
+    @AfterBatch(batch="tether_a_committed_reader_comes_back_into_the_airlock") public static void done16(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_gap_is_seen_against_the_stars") public static void done17(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
      * miniature and name on the stair, and not dealt at any depth. */
@@ -273,6 +275,36 @@ public final class TetherTests {
         // From the far hatch, the line running out from the second clip goes on into the gap.
         var eye=Vec3.atLowerCornerOf(TetherSite.FAR_HATCH).add(.5,1.62,1.5);var clip=Vec3.atCenterOf(TetherSite.SECOND_CLIP);
         for(int t:new int[]{48,96,192}){var d=clip.add(g.scale(t)).subtract(eye);h.assertTrue(TetherSky.inGap((float)d.x,(float)d.y,(float)d.z),"the line "+t+" blocks out is in the gap");}
+        h.succeed();
+    }
+
+    /** A reader who was committed and went some other way than the ending (a kill, an operator, the finale) and comes back through the
+     * House's door is put in the airlock on the beat they were on, and the outer hatch opens on the hull again: never walled into the
+     * module with the inner hatch shut and the House's door held. */
+    @GameTest(template="empty",batch="tether_a_committed_reader_comes_back_into_the_airlock",timeoutTicks=4000)
+    public static void aCommittedReaderComesBackIntoTheAirlock(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("tether_again",P);commit(f,p[0]);}).thenIdle(Tether.OUTER_OPENS+2)
+            .thenExecute(()->f.leave(p[0])).thenIdle(2)
+            .thenExecute(()->{f.arrive(p[0],P);var r=rel(f,p[0]);
+                h.assertTrue(r.x>=-1&&r.x<2&&r.z<=TetherSite.CHAMBER_SOUTH+1&&r.z>TetherSite.CHAMBER_NORTH&&r.y>=0,"in the airlock, not walled into the module: "+r);
+                h.assertTrue(Tether.beat(p[0])==2&&Tether.locked(p[0]),"still on beat two, still held");})
+            .thenIdle(Tether.OUTER_OPENS+2).thenExecute(()->h.assertTrue(kind(f,TetherSite.OUTER_HATCH,TetherBlock.Kind.HATCH_OPEN),"the outer hatch stands open on the hull again")));
+    }
+
+    /** The gap is seen: Tether's sky has stars enough round it that the door-shaped patch it leaves empty is dark against them, as many
+     * just round its edge as it takes away, so its outline reads and it is no ordinary hole in the sky. */
+    @GameTest(template="empty",batch="tether_the_gap_is_seen_against_the_stars",timeoutTicks=200)
+    public static void theGapIsSeenAgainstTheStars(GameTestHelper h){
+        var g=TetherSky.GAP;var right=g.cross(new Vec3(0,1,0)).normalize();var up=right.cross(g).normalize();
+        var field=TetherSky.field();int in=0,ring=0;
+        for(int i=0;i+TetherSky.STRIDE<=field.length;i+=TetherSky.STRIDE){
+            var d=new Vec3(field[i],field[i+1],field[i+2]);double ahead=d.dot(g);if(ahead<=0)continue;
+            double a=Math.abs(Math.toDegrees(Math.atan2(d.dot(right),ahead))),e=Math.abs(Math.toDegrees(Math.atan2(d.dot(up),ahead)));
+            if(TetherSky.inGap(field[i],field[i+1],field[i+2]))in++;else if(a<=TetherSky.GAP_HALF_WIDE*2&&e<=TetherSky.GAP_HALF_HIGH*1.5)ring++;
+        }
+        h.assertTrue(in>=60,"the gap takes away a door's worth of stars: "+in);
+        h.assertTrue(ring>=2*in*.6,"and there are stars as thick round its edge, so the door's outline reads: "+ring+" round "+in);
         h.succeed();
     }
 

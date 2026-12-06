@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
@@ -45,7 +46,7 @@ public final class TetherClient {
     static final ResourceLocation EARTH=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/environment/tether_earth.png");
     static final ResourceLocation VISOR=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/gui/tether_visor.png");
     private static BlockPos cachedAt;private static boolean cachedHere,was;private static Object cachedLevel;
-    private static Breath breath;private static int retry;
+    private static Breath breath;private static int retry;private static VertexBuffer stars;
 
     /** Whether the camera stands in Tether's place, in the dimension outside the House. */
     public static boolean here(){
@@ -70,21 +71,14 @@ public final class TetherClient {
         var sound=e.getSound();if(sound!=null&&here()&&!TetherSound.kept(sound.getLocation()))e.setSound(null);
     }
 
-    /** Tether's sky, drawn from client.HouseOutsideEffects in place of the House's: black all round, the yard's fixed stars but those in
-     * the gap, white and steady, and Earth as wide as the camera's place along the hull gives it. */
-    public static void drawSky(Matrix4f view,Vec3 camera){
+    /** Tether's sky, drawn from client.HouseOutsideEffects in place of the House's: black all round, the yard's fixed stars and Tether's
+     * own faint ones but those in the gap, steady, and Earth as wide as the camera's place along the hull gives it. */
+    public static void drawSky(Matrix4f view,Matrix4f projection,Vec3 camera){
         HouseOutsideEffects.drawAsh(view,Vec3.ZERO);
         RenderSystem.depthMask(false);RenderSystem.disableCull();RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();RenderSystem.setShaderColor(1,1,1,1);
         try{
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            var builder=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
-            var q=YardSky.quads();float light=.85F;
-            for(int i=0;i+12<=q.length;i+=12){
-                float cx=(q[i]+q[i+3]+q[i+6]+q[i+9])/4,cy=(q[i+1]+q[i+4]+q[i+7]+q[i+10])/4,cz=(q[i+2]+q[i+5]+q[i+8]+q[i+11])/4;
-                if(TetherSky.inGap(cx,cy,cz))continue;
-                for(int c=0;c<4;c++)builder.addVertex(view,q[i+c*3],q[i+c*3+1],q[i+c*3+2]).setColor(light,light,light,1);
-            }
-            var stars=builder.build();if(stars!=null)BufferUploader.drawWithShader(stars);
+            if(stars==null)stars=buildStars();
+            stars.bind();stars.drawWithShader(view,projection,GameRenderer.getPositionColorShader());VertexBuffer.unbind();
             var origin=HouseSightlineState.hasOrigin()?HouseSightlineState.origin():null;
             float along=origin==null?0:TetherSky.along(LabyrinthPlaces.base(origin,LabyrinthPlace.TETHER),camera);
             float distance=60,half=distance*(float)Math.tan(Math.toRadians(TetherSky.earthDegrees(along))/2);
@@ -95,6 +89,25 @@ public final class TetherClient {
             for(var c:corners){var at=middle.add(right.scale(c[0]*half)).add(up.scale(c[1]*half));earth.addVertex(view,(float)at.x,(float)at.y,(float)at.z).setUv(c[2],c[3]);}
             BufferUploader.drawWithShader(earth.buildOrThrow());
         }finally{RenderSystem.disableBlend();RenderSystem.enableCull();RenderSystem.depthMask(true);RenderSystem.setShaderColor(1,1,1,1);}
+    }
+    /** The yard's stars and Tether's own (labyrinth.TetherSky.field), but those in the gap, built once: they never move. */
+    private static VertexBuffer buildStars(){
+        var builder=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
+        var q=YardSky.quads();float light=.85F;
+        for(int i=0;i+12<=q.length;i+=12){
+            float cx=(q[i]+q[i+3]+q[i+6]+q[i+9])/4,cy=(q[i+1]+q[i+4]+q[i+7]+q[i+10])/4,cz=(q[i+2]+q[i+5]+q[i+8]+q[i+11])/4;
+            if(TetherSky.inGap(cx,cy,cz))continue;
+            for(int c=0;c<4;c++)builder.addVertex(q[i+c*3],q[i+c*3+1],q[i+c*3+2]).setColor(light,light,light,1);
+        }
+        var f=TetherSky.field();float scale=YardSky.RADIUS/100F;
+        for(int i=0;i+TetherSky.STRIDE<=f.length;i+=TetherSky.STRIDE){
+            if(TetherSky.inGap(f[i],f[i+1],f[i+2]))continue;
+            var d=new Vec3(f[i],f[i+1],f[i+2]);var u=(Math.abs(d.y)>.95?d.cross(new Vec3(1,0,0)):d.cross(new Vec3(0,1,0))).normalize();var v=d.cross(u);
+            var middle=d.scale(YardSky.RADIUS);float size=f[i+3]*scale,shine=f[i+4];
+            for(float[] k:new float[][]{{1,1},{1,-1},{-1,-1},{-1,1}}){var at=middle.add(u.scale(k[0]*size)).add(v.scale(k[1]*size));builder.addVertex((float)at.x,(float)at.y,(float)at.z).setColor(shine,shine,shine,1);}
+        }
+        var buffer=new VertexBuffer(VertexBuffer.Usage.STATIC);buffer.bind();buffer.upload(builder.buildOrThrow());VertexBuffer.unbind();
+        return buffer;
     }
     /** Black, as space is. */
     @SubscribeEvent public static void fogColour(ViewportEvent.ComputeFogColor e){if(here()){e.setRed(0);e.setGreen(0);e.setBlue(0);}}

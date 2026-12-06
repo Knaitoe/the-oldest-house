@@ -24,7 +24,7 @@ public final class HouseOutsideEffects extends DimensionSpecialEffects {
     @Override public boolean renderSky(ClientLevel level,int ticks,float partial,Matrix4f view,Camera camera,Matrix4f projection,boolean foggy,Runnable setupFog){
         setupFog.run();if(foggy||camera.getFluidInCamera()!=FogType.NONE)return true;
         // 0.4.779: Tether's own sky (TetherClient): black, the stars but the gap, and Earth.
-        if(TetherClient.here()){TetherClient.drawSky(view,camera.getPosition());return true;}
+        if(TetherClient.here()){TetherClient.drawSky(view,projection,camera.getPosition());return true;}
         var sky=level.getSkyColor(camera.getPosition(),partial);var ash=FallowClient.ashSky(partial,sky);
         if(ash!=null){drawAsh(view,ash);return true;}
         drawSky(view,sky,level.getTimeOfDay(partial),YardSky.here());return true;
