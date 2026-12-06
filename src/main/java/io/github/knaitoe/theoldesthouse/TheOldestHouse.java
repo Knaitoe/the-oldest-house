@@ -129,6 +129,7 @@ public final class TheOldestHouse {
         io.github.knaitoe.theoldesthouse.labyrinth.BoardRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.PinehookRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.LowryRegistry.register(modEventBus);
+        io.github.knaitoe.theoldesthouse.labyrinth.TetherRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.DoorSounds.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.HallRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.StairWell.register(modEventBus);

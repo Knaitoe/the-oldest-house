@@ -24,6 +24,8 @@ public final class Tether {
     public static boolean locked(ServerPlayer p){return false;}
 
     public static void build(ServerLevel l,BlockPos b){TetherSite.build(l,b);}
+    /** A hand on one of the station's fittings (TetherBlock); true when it is answered. */
+    public static boolean use(ServerPlayer p,BlockPos pos,net.minecraft.world.level.block.state.BlockState s){return false;}
 
     /** A reader through the door, or back in the game where they stood. */
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){}

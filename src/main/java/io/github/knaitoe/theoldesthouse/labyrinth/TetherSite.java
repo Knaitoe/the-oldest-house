@@ -1,8 +1,12 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import io.github.knaitoe.theoldesthouse.labyrinth.TetherBlock.Kind;
 
 /**
  * 0.4.779, Tether (docs/TETHER_0_4_779.md): the station, in the void of the House's outside dimension. The House's door is in the
@@ -22,16 +26,50 @@ public final class TetherSite {
     /** The airlock: its inner hatch in the module's north wall, its chamber, and its outer hatch. */
     public static final BlockPos INNER_HATCH=new BlockPos(0,0,-9),OUTER_HATCH=new BlockPos(0,0,-13);
     public static final int CHAMBER_NORTH=-12,CHAMBER_SOUTH=-10;
-    /** The hull plates (y -1, x -1..1) and the handrail along their west edge (x -2, y 0), from the outer hatch to the far hatch. */
-    public static final int HULL_SOUTH=-14,HULL_NORTH=-134,RAIL_X=-2;
+    /** The hull plates (y -1, x -2..2) and the handrail along their west edge (x -2, y 0), from the outer hatch to the far hatch. */
+    public static final int HULL_SOUTH=-14,HULL_NORTH=-134,HULL_WEST=-2,HULL_EAST=2,RAIL_X=-2;
     /** The hatch at the hull's far end, in a bulkhead, and the other clip on the rail beside it. */
     public static final BlockPos FAR_HATCH=new BlockPos(0,0,-135),SECOND_CLIP=new BlockPos(-2,0,-134);
     /** The story's end: the far hatch, where part 2's second tether is. */
     public static final BlockPos ENDING=FAR_HATCH;
 
-    /** Part 1, Task 1: the void and the module's floor; the station is built whole by Task 2. */
+    private static final int FLAGS=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
+    private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.set(l,b.offset(x,y,z),s,FLAGS);}
+    private static void set(ServerLevel l,BlockPos b,BlockPos rel,BlockState s){BuildBlocks.set(l,b.offset(rel),s,FLAGS);}
+    private static BlockState of(Kind k,Direction f){return TetherBlock.of(k,f);}
+
+    /** The station, whole, in the void. The House's door and the onward door are set into it afterward, where it leaves them room. */
     public static void build(ServerLevel l,BlockPos b){
-        NovelRooms.box(l,b,WEST,BOTTOM,NORTH,EAST,TOP,SOUTH-1,Blocks.AIR.defaultBlockState());
-        NovelRooms.box(l,b,MODULE_WEST,-1,MODULE_NORTH,MODULE_EAST,-1,MODULE_SOUTH,Blocks.SMOOTH_STONE.defaultBlockState());
+        NovelRooms.box(l,b,WEST,BOTTOM,NORTH,EAST,TOP,SOUTH,Blocks.AIR.defaultBlockState());
+        shell(l,b,-2,2,-1,3,-13,-9);                                     // the airlock
+        shell(l,b,-3,3,-1,4,-9,1);                                       // the module, whose north wall the airlock shares
+        for(int y=1;y<=2;y++)for(int z=-3;z<=-2;z++)set(l,b,3,y,z,of(Kind.VIEWPORT,Direction.WEST));
+        for(int y=0;y<=2;y++)for(int z=-7;z<=-5;z++)set(l,b,3,y,z,of(Kind.RACK,Direction.WEST));
+        set(l,b,CHECKLIST,of(Kind.CHECKLIST,Direction.EAST));
+        for(int z:new int[]{-2,-4})set(l,b,-2,2,z,of(Kind.HANDHOLD,Direction.EAST));
+        set(l,b,2,2,-1,of(Kind.HANDHOLD,Direction.WEST));
+        set(l,b,0,3,-2,of(Kind.LAMP,Direction.NORTH));set(l,b,0,3,-6,of(Kind.LAMP,Direction.NORTH));set(l,b,0,2,-11,of(Kind.LAMP,Direction.NORTH));
+        hatch(l,b.offset(INNER_HATCH),false);hatch(l,b.offset(OUTER_HATCH),false);
+        for(int z=HULL_SOUTH;z>=HULL_NORTH;z--){
+            for(int x=HULL_WEST;x<=HULL_EAST;x++)set(l,b,x,-1,z,of(Kind.PLATE,Direction.NORTH));
+            set(l,b,RAIL_X,0,z,of(z==SECOND_CLIP.getZ()?Kind.CLIP:Kind.RAIL,Direction.EAST));
+        }
+        for(int x=-2;x<=2;x++)for(int y=-1;y<=3;y++)if(!(x==FAR_HATCH.getX()&&(y==0||y==1)))set(l,b,x,y,FAR_HATCH.getZ(),of(Kind.BULKHEAD,Direction.SOUTH));
+    }
+    /** A box's walls, deck and ceiling, one block thick, each turned to show the room's side inward; its edges are hull plate. */
+    private static void shell(ServerLevel l,BlockPos b,int x0,int x1,int y0,int y1,int z0,int z1){
+        for(int x=x0;x<=x1;x++)for(int y=y0;y<=y1;y++)for(int z=z0;z<=z1;z++){
+            boolean wx=x==x0||x==x1,wy=y==y0||y==y1,wz=z==z0||z==z1;
+            int faces=(wx?1:0)+(wy?1:0)+(wz?1:0);if(faces==0)continue;
+            BlockState s=faces>1&&!wy?of(Kind.PLATE,Direction.NORTH)
+                :y==y0?of(Kind.DECK,Direction.NORTH):y==y1?of(Kind.CEILING,Direction.NORTH)
+                :x==x0?of(Kind.PANEL,Direction.EAST):x==x1?of(Kind.PANEL,Direction.WEST):z==z1?of(Kind.PANEL,Direction.NORTH):of(Kind.PANEL,Direction.SOUTH);
+            set(l,b,x,y,z,s);
+        }
+    }
+    /** A hatch, shut (its two halves) or standing open (its frame alone, passed through). */
+    public static void hatch(ServerLevel l,BlockPos at,boolean open){
+        BuildBlocks.set(l,at,TetherBlock.of(open?Kind.HATCH_OPEN:Kind.HATCH,Direction.NORTH),FLAGS);
+        BuildBlocks.set(l,at.above(),TetherBlock.of(open?Kind.HATCH_OPEN:Kind.HATCH_TOP,Direction.NORTH),FLAGS);
     }
 }
