@@ -183,6 +183,8 @@ public final class UntilEvening {
     public static int legTime(BlockPos b){var r=run(b);return r==null?0:r.t(r.now);}
     /** For tests: moves a copy's ride on by {@code ticks}. */
     public static void skip(ServerLevel l,BlockPos b,int ticks){var r=run(b);if(r==null)return;r.legStart-=ticks;r.dayStart-=ticks;if(r.doorShutAt>=0)r.doorShutAt-=ticks;save(l,r);}
+    /** For tests: the night and the dawn after it, at once. */
+    public static void dawnNow(ServerLevel l,BlockPos b){var r=run(b);if(r==null)return;var in=readers(l,b);night(l,r,in);dawn(l,r,in);}
     /** For tests: lets a copy go now. */
     public static void resetNow(ServerLevel l,BlockPos b){var r=run(b);if(r!=null){reset(l,r);RUNS.remove(b.asLong());}}
 
@@ -282,6 +284,8 @@ public final class UntilEvening {
             LowryThings.reclaim(p);own.remove("Kiosk");own.remove("Committed");own.remove(LowryThings.OWED);own.putLong("LowryRun",r.id);
             own.remove("RuddDay2");own.remove("AdaDay2");own.remove("LowryDay");
             for(var k:List.copyOf(own.getAllKeys()))if(k.matches("Heard\\d+D\\d+"))own.remove(k);
+            // 0.4.774: the bar as they board, to be put back when they leave.
+            LowryHunger.snapshot(p,own);
         }
         r.roll.add(p.getUUID());
         if(r.committed.contains(p.getUUID()))placeCommitted(l,r,p,own);else board(l,r,p);
@@ -304,7 +308,7 @@ public final class UntilEvening {
     private static void placeCommitted(ServerLevel l,Run r,ServerPlayer p,CompoundTag own){
         boolean coach=false;for(char c:new char[]{'R','K','B'})coach|=LowryCoach.aboard(r.base.offset(origin(c)),p.position());
         boolean bay=LowrySite.BAY.move(Vec3.atLowerCornerOf(r.base)).contains(p.position());
-        if(r.bayDown&&(coach||bay||own.getInt("LowryDay")!=r.day)){wake(l,r,p,List.copyOf(r.roll));return;}
+        if(r.bayDown&&(coach||bay||own.getInt("LowryDay")!=r.day)){wake(l,r,p,List.copyOf(r.roll));LowryHunger.charge(own,r.day);return;}
         BlockPos to=coach?r.base.offset(LowrySite.B).offset(LowryCoach.STEP_OUT):null;
         if(to!=null){p.stopRiding();p.teleportTo(l,to.getX()+.5,to.getY(),to.getZ()+.5,Set.of(),p.getYRot(),p.getXRot());}
     }
@@ -335,7 +339,7 @@ public final class UntilEvening {
             ride(l,r,in,now);
             if(r.bayDown&&LowryPeople.walker(l,r,in))save(l,r);
             if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0);
-            if(r.bayDown)days(l,r,in);
+            if(r.bayDown){LowryHunger.press(r,in);days(l,r,in);}
             if(r.bayDown&&r.nightAt<0&&r.now>=r.roomAt){r.roomAt=r.now+LowryPeople.TALK_GAP;int was=r.roomLine;r.roomLine=LowryPeople.room(l,r.base,state(r),r.roomLine);if(r.roomLine!=was)save(l,r);}
         }
     }
@@ -391,7 +395,7 @@ public final class UntilEvening {
         LowryPeople.settle(l,r.base,state(r));
         r.laid.clear();
         var roll=List.copyOf(r.roll);var d=LabyrinthData.get(l.getServer());
-        for(var p:in){wake(l,r,p,roll);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);own.putInt("LowryDay",r.day);LiteraryVignettes.save(d,p.getUUID(),PLACE,own);}
+        for(var p:in){wake(l,r,p,roll);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);own.putInt("LowryDay",r.day);LowryHunger.charge(own,r.day);LiteraryVignettes.save(d,p.getUUID(),PLACE,own);}
         save(l,r);send(l,r);
     }
     /** A reader woken across their own chair, the dark going. Lying there is not lying down: to end the day they lie down again. */
@@ -451,6 +455,7 @@ public final class UntilEvening {
     private static void commit(ServerLevel l,Run r,ServerPlayer p){
         r.committed.add(p.getUUID());
         var d=LabyrinthData.get(l.getServer());var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);own.putLong("Committed",r.id);
+        LowryHunger.takeOver(p,own,r.day);
         LiteraryVignettes.save(d,p.getUUID(),PLACE,own);save(l,r);
     }
 

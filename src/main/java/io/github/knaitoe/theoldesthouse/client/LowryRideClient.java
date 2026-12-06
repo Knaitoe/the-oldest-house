@@ -91,6 +91,30 @@ public final class LowryRideClient {
         speaker(mc,r,now,LowrySite.building(me.position().subtract(Vec3.atLowerCornerOf(b))));
     }
 
+    // ------------------------------------------------------------------ at nothing
+    /** 0.4.774: how far the view's edges have closed in, eased toward closed while the reader's bar reads nothing at Lowry (LowryHunger). */
+    private static float faint;
+    @SubscribeEvent public static void faintTick(ClientTickEvent.Post e){
+        var mc=Minecraft.getInstance();
+        boolean at=ride!=null&&mc.player!=null&&mc.level!=null&&mc.level.dimension().equals(NovelRooms.dimension(LabyrinthPlace.UNTIL_EVENING))
+            &&mc.player.isAlive()&&mc.player.getFoodData().getFoodLevel()==0;
+        faint+=((at?1F:0F)-faint)*.03F;if(faint<.002F)faint=0;
+    }
+    @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
+    public static final class Faint {
+        private static final net.minecraft.resources.ResourceLocation VIGNETTE=net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/misc/vignette.png");
+        /** The edges of the view closing in, darker than the game's own vignette, under the HUD. */
+        @SubscribeEvent public static void register(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event){
+            event.registerBelowAll(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"lowry_faint"),(g,delta)->{
+                if(faint<=0)return;int w=g.guiWidth(),h=g.guiHeight();float dark=.85F*faint;
+                com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();com.mojang.blaze3d.systems.RenderSystem.depthMask(false);com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+                com.mojang.blaze3d.systems.RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.ZERO,com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR);
+                g.setColor(dark,dark,dark,1F);g.blit(VIGNETTE,0,0,-90,0F,0F,w,h,w,h);g.setColor(1F,1F,1F,1F);
+                com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();com.mojang.blaze3d.systems.RenderSystem.disableBlend();com.mojang.blaze3d.systems.RenderSystem.depthMask(true);com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
+            });
+        }
+    }
+
     // ------------------------------------------------------------------ the loudspeaker
     /** 0.4.772: whether this reader is in the building, and which announcement's chime and voice they have heard. */
     private static boolean inBuilding,registered;private static long chimed=-1,voiced=-1;
