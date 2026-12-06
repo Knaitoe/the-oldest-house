@@ -361,16 +361,8 @@ public final class LowryTexts {
     /** What the loudspeaker says on a day, or null if it says nothing. */
     public static @javax.annotation.Nullable String speaker(int day){return day==UntilEvening.LAST?DOORS:day>=0&&day<SPEAKER.length?SPEAKER[day]:null;}
 
-    /** The account so far: the coach in, the kiosk, and whether the reader stepped down at the bay. */
+    /** The account (0.4.778, LowryAccount): what the reader did and what the stay knew, from their own record. */
     public static ItemStack account(String name,CompoundTag own){
-        var out=new ArrayList<String>();
-        out.add("I rode a night coach through a snowstorm. I had a ticket with my name on it, marked ONE WAY, and the line where it should have said where to was rubbed away.");
-        out.add(switch(own.getString("Kiosk")){
-            case "COFFEE"->"At the last stop, a kiosk lit up in the snow, I bought a coffee with the change I was given.";
-            case "CANDY"->"At the last stop, a kiosk lit up in the snow, I bought a candy bar with the change I was given.";
-            case "NOTHING"->"At the last stop, a kiosk lit up in the snow, I bought nothing and kept the change.";
-            default->"The coach stopped once, at a kiosk lit up in the snow. I did not get off.";});
-        out.add(own.getLong("Committed")!=0?"At Lowry Transfer I stepped down onto the bay, and the coach door shut behind me.":"I went back up the aisle and out the way I came in, before the coach pulled in.");
-        return HouseWriting.book("The account: Lowry Transfer",name,pages(String.join("\n\n",out)));
+        return HouseWriting.book(LiteraryTexts.accountTitle(UntilEvening.PLACE),name,pages(String.join("\n\n",LowryAccount.lines(own))));
     }
 }

@@ -52,9 +52,9 @@ public final class UntilEveningTests {
     @AfterBatch(batch="until_evening_not_shut_in") public static void bay5(ServerLevel l){close();}
     @AfterBatch(batch="until_evening_gone_does_not_hold") public static void bay6(ServerLevel l){close();}
 
-    /** The place is in the House's lists: its id and slot, outside, a story place, kept by copy for one to six, at midnight, and not dealt. */
+    /** The place is in the House's lists: its id and slot, outside, a story place, kept by copy for one to six, at midnight, and (0.4.778) dealt. */
     @GameTest(template="empty",batch="until_evening",timeoutTicks=8000)
-    public static void placeIsWiredAndNotDealt(GameTestHelper h){
+    public static void placeIsWiredAndDealt(GameTestHelper h){
         var f=fixture(h);
         h.assertTrue(LabyrinthPlace.byId("until_evening")==P,"the id names the place");
         h.assertTrue(P.slot()==261,"slot 261");
@@ -62,7 +62,7 @@ public final class UntilEveningTests {
         h.assertTrue(LiteraryRooms.isLiterary(P),"a story place");
         h.assertTrue(SceneInstances.copyable(P),"kept by copy");
         h.assertTrue(UntilEvening.MIN_PARTY==1&&UntilEvening.MAX_PARTY==6&&SceneInstances.party(P)==6,"a party of one to six");
-        h.assertFalse(UntilEvening.dealable(f.data(),UUID.randomUUID()),"not dealt in part 1");
+        h.assertTrue(UntilEvening.dealable(f.data(),UUID.randomUUID()),"dealt from part 8 (0.4.778)");
         var b=f.base(P);
         h.assertTrue(SceneClock.time(SceneClock.at(f.origin,b,NovelRooms.dimension(P)),0,6000)==18000,"midnight");
         close();h.succeed();

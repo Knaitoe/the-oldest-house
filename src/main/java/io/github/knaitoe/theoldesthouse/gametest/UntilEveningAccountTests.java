@@ -1,0 +1,157 @@
+package io.github.knaitoe.theoldesthouse.gametest;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import java.util.List;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.*;
+
+/**
+ * 0.4.778, Until Evening, part 8 (docs/UNTIL_EVENING_0_4_778.md): the account, in the reader's hands as the coach's door opens on the
+ * hall, written from what was recorded; Until Evening as a Witness source, resolved by riding out and not by walking the cut; the
+ * House dealing it once.
+ */
+@GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening") @PrefixGameTestTemplate(false)
+public final class UntilEveningAccountTests {
+    private UntilEveningAccountTests(){}
+    private static final LabyrinthPlace P=LabyrinthPlace.UNTIL_EVENING;
+    @AfterBatch(batch="until_evening_account_hands") public static void hands(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_account_room") public static void room(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_account_once") public static void once(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_account_cut") public static void cut(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_account_lines") public static void lines(ServerLevel l){UntilEveningTests.close();}
+
+    /** The accounts a reader carries. */
+    static int accounts(ServerPlayer p){
+        int n=0;var inv=p.getInventory();
+        for(int i=0;i<inv.getContainerSize();i++){var c=inv.getItem(i).get(DataComponents.WRITTEN_BOOK_CONTENT);if(c!=null&&c.title().raw().equals("The account: Lowry Transfer"))n++;}
+        return n;
+    }
+    static String firstPage(ServerPlayer p){
+        var inv=p.getInventory();
+        for(int i=0;i<inv.getContainerSize();i++){var c=inv.getItem(i).get(DataComponents.WRITTEN_BOOK_CONTENT);if(c!=null&&c.title().raw().equals("The account: Lowry Transfer"))return c.pages().getFirst().raw().getString();}
+        return "";
+    }
+    /** The plate from Benny, eaten. */
+    static void eatThePlate(LiteraryTests.Fixture f,ServerPlayer p){
+        UntilEveningPeopleTests.talkTo(f,p,LowryPeople.BENNY);UntilEveningLastTests.holdThePlate(p);
+        var s=p.getMainHandItem();var was=s.copy();var left=s.finishUsingItem(f.level(P),p);p.setItemInHand(InteractionHand.MAIN_HAND,left);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish(p,was,0,left));
+    }
+
+    /** Out to the hall: the account in their hands, opening "One night at Lowry Transfer."; the Witness line; the story finished. */
+    @GameTest(template="empty",batch="until_evening_account_hands",timeoutTicks=20000)
+    public static void theAccountInTheirHands(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var back=new Vec3[1];
+        UntilEveningOutTests.onNineteen(h,f,c,"hands")
+            .thenWaitUntil(()->h.assertTrue(LowryLast.bennyAtBin(f.base(P)),"Benny by the bin"))
+            .thenExecute(()->{eatThePlate(f,c[0]);back[0]=UntilEveningTests.sendable(f,c[0]);
+                h.assertTrue(LiteraryVignettes.canDeal(f.data(),c[0].getUUID(),P),"dealt while unfinished");})
+            .thenWaitUntil(()->h.assertTrue(LowryLast.doorsOpen(f.base(P)),"the doors"))
+            .thenExecute(()->UntilEveningOutTests.aboardB(f,c[0],0))
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryOut.KEY),"the offer"))
+            .thenExecute(()->Talk.choose(c[0],LowryTexts.TAKE_IT))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
+            .thenIdle(25)
+            .thenExecute(()->{var p=c[0];var own=f.own(p,P);
+                h.assertTrue(accounts(p)==1,"the account: "+accounts(p));
+                h.assertTrue(firstPage(p).startsWith("One night at Lowry Transfer."),"its opening: "+firstPage(p));
+                h.assertTrue(own.getBoolean("Completed")&&own.getString("Outcome").equals("ate_at_lowry"),"finished, ate at Lowry: "+own.getString("Outcome"));
+                h.assertTrue(WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.UNTIL_EVENING),"the Witness line");
+                h.assertFalse(LiteraryVignettes.canDeal(f.data(),p.getUUID(),P),"never dealt again");})
+            .thenSucceed();
+    }
+
+    /** With no room in their inventory, the account is owed, and is in their hands at the hall once there is room. */
+    @GameTest(template="empty",batch="until_evening_account_room",timeoutTicks=20000)
+    public static void theAccountWaitsForRoom(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var back=new Vec3[1];
+        UntilEveningOutTests.atTheDoors(h,f,c,"room")
+            .thenExecute(()->{var p=c[0];back[0]=UntilEveningTests.sendable(f,p);
+                var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)inv.setItem(i,new ItemStack(Items.COBBLESTONE,64));
+                UntilEveningOutTests.aboardB(f,p,0);})
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryOut.KEY),"the offer"))
+            .thenExecute(()->Talk.choose(c[0],LowryTexts.LEAVE_IT))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
+            .thenIdle(25)
+            .thenExecute(()->{var p=c[0];
+                h.assertTrue(accounts(p)==0&&f.own(p,P).getBoolean("AccountOwed"),"owed: "+accounts(p));
+                p.getInventory().setItem(0,ItemStack.EMPTY);})
+            .thenIdle(20)
+            .thenExecute(()->{var p=c[0];
+                h.assertTrue(accounts(p)==1,"given: "+accounts(p));
+                h.assertFalse(f.own(p,P).getBoolean("AccountOwed"),"no longer owed");})
+            .thenSucceed();
+    }
+
+    /** The bus out handling a reader twice gives one account. */
+    @GameTest(template="empty",batch="until_evening_account_once",timeoutTicks=8000)
+    public static void oneAccountOnly(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"once")
+            .thenExecute(()->{var p=c[0];var own=f.own(p,P);own.putString(LowryOut.ENDING,"went_out_hungry");
+                LowryAccount.complete(p,own);LowryAccount.complete(p,own);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);
+                h.assertTrue(accounts(p)==1,"one account: "+accounts(p));})
+            .thenSucceed();
+    }
+
+    /** Walking the cut: no Witness line, not finished, and the House still deals it. */
+    @GameTest(template="empty",batch="until_evening_account_cut",timeoutTicks=8000)
+    public static void theCutResolvesNothing(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var back=new Vec3[1];
+        UntilEveningPeopleTests.inside(h,f,c,"cut")
+            .thenExecute(()->UntilEvening.toDay(f.level(P),f.base(P),1))
+            .thenIdle(2)
+            .thenExecute(()->{back[0]=UntilEveningTests.sendable(f,c[0]);UntilEveningStaffTests.at(f,c[0],-20.5,-195.5);})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
+            .thenIdle(25)
+            .thenExecute(()->{var p=c[0];var own=f.own(p,P);
+                h.assertTrue(own.getString(LowryOut.ENDING).equals(LowryOut.WALKED),"walked the cut");
+                h.assertFalse(own.getBoolean("Completed")||own.getBoolean("Ready")||own.contains("Outcome"),"nothing resolved: "+own.getAllKeys());
+                h.assertFalse(WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.UNTIL_EVENING),"no Witness line");
+                h.assertTrue(accounts(p)==0,"no account");
+                h.assertTrue(UntilEvening.dealable(f.data(),p.getUUID())&&LiteraryVignettes.canDeal(f.data(),p.getUUID(),P),"dealt again");})
+            .thenSucceed();
+    }
+
+    /** The account says whom, from the record: the plate, the board and the receipt side by side, and the bar last. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void theAccountSaysWhom(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString("Kiosk","COFFEE");own.putInt("Plate",1);own.putInt("AtePlate",1);
+        own.putString(LowryOut.ENDING,"ate_at_lowry");own.putInt("TookCandy",1);own.putLong("ReceiptDay",40);
+        var lines=LowryAccount.lines(own);var all=String.join("\n",lines);
+        h.assertTrue(lines.getFirst().equals("One night at Lowry Transfer."),"opens: "+lines.getFirst());
+        h.assertTrue(all.contains("Benny brought me a plate from the fire. He said it was Walt, and that Walt said yes. I ate it."),"the plate: "+all);
+        h.assertTrue(all.contains("The board over the bay said 19.")&&all.contains("My receipt from the last stop says 02/10, 11:52 PM."),"side by side: "+all);
+        h.assertTrue(lines.getLast().endsWith("I took it."),"the bar last: "+lines.getLast());
+        h.succeed();
+    }
+    /** Rudd's table, and what was eaten there never named. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void theTableIsNeverNamed(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putInt("Table",5);own.putInt("AteAtTable",1);own.putString(LowryOut.ENDING,"ate_at_lowry");
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("On day 14 Rudd gave me a chair at his table in the staff room, and I ate there. Nobody said what it was."),"the table: "+all);
+        for(var word:List.of("meat","flesh","body","bodies"))h.assertFalse(java.util.regex.Pattern.compile("\\b"+word+"\\b").matcher(all.toLowerCase(java.util.Locale.ROOT)).find(),"never named: "+word);
+        h.succeed();
+    }
+    /** Decision 10: out hungry, having eaten nobody and fed every one of the six, has a line of its own. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void fedEverybody(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,"went_out_hungry");
+        var fed=new CompoundTag();for(int i=0;i<6;i++)fed.putInt(Integer.toString(i),1);own.put("Fed",fed);
+        var line="Each of the six I sat with had food from my hands at least once. I went out hungry.";
+        h.assertTrue(LowryAccount.lines(own).contains(line),"fed everybody: "+LowryAccount.lines(own));
+        fed.remove("5");own.put("Fed",fed);
+        h.assertTrue(!LowryAccount.lines(own).contains(line)&&LowryAccount.lines(own).contains("I went out hungry."),"not everybody: "+LowryAccount.lines(own));
+        h.succeed();
+    }
+}

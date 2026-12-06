@@ -31,8 +31,10 @@ package io.github.knaitoe.theoldesthouse.gametest;
  * 0.4.684, Fallow: 94 / 33 / 70, the quota now capped at 33 (WitnessAccount.CAP).
  * 0.4.721, The list: 95 / 33 / 71.
  * 0.4.753, The night shift: 96 / 33 / 72.
+ * 0.4.757, The back bedroom: 97 / 33 / 73.
+ * 0.4.778, Until evening: 98 / 33 / 74.
  */
 final class WitnessPool {
     private WitnessPool(){}
-    static final int SOURCES=97,REQUIRED=33,LITERARY=73;
+    static final int SOURCES=98,REQUIRED=33,LITERARY=74;
 }

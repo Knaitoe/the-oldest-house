@@ -152,10 +152,14 @@ public final class LowryOut {
         own.putInt("TookCandy",take?1:2);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
         if(take){var s=new ItemStack(LowryRegistry.RUDD_CANDY.get());if(!p.getInventory().add(s))p.drop(s,false);}
     }
-    /** The coach's door opens on the hall for a reader: their ending kept, the clock outside set, and the House takes them back. */
+    /** The coach's door opens on the hall for a reader: their ending kept, the account given (0.4.778), the clock outside set, and the
+     * House takes them back. */
     private static void out(ServerLevel l,UntilEvening.Run r,ServerPlayer p){
         if(Talk.waiting(p,KEY))Talk.close(p);
-        var d=LabyrinthData.get(l.getServer());var own=own(d,p);own.putString(ENDING,ending(own));LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+        var d=LabyrinthData.get(l.getServer());var own=own(d,p);own.putString(ENDING,ending(own));
+        // 0.4.778: the account, the Witness line, the story finished (LowryAccount).
+        LowryAccount.facts(r,p,own);LowryAccount.complete(p,own);
+        LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
         if(l.getServer().getPlayerCount()==1)morning(l.getServer(),r.rideDay);
         if(LabyrinthDoors.isBusy(p))return;
         if(LabyrinthDoors.finishTakeAndReturn(p,UntilEvening.PLACE)||LabyrinthDoors.sendBack(p,4,10,24,q->{})){r.roll.remove(p.getUUID());r.at.remove(p.getUUID());UntilEvening.save(l,r);}
