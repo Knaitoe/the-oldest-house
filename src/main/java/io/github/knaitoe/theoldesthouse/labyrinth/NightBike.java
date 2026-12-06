@@ -51,6 +51,8 @@ public final class NightBike extends RiddenBike {
     private static final EntityDataAccessor<Float> TURBO=SynchedEntityData.defineId(NightBike.class,EntityDataSerializers.FLOAT);
     /** How bright the Lamp's lamp is, from 0 (dark) to 15. */
     private static final EntityDataAccessor<Integer> LIT=SynchedEntityData.defineId(NightBike.class,EntityDataSerializers.INT);
+    /** 0.4.785: the plain bike (KeptBikeItem.PLAIN): the Hare's frame to look at, but no make's numbers and no perk. */
+    private static final EntityDataAccessor<Boolean> PLAIN=SynchedEntityData.defineId(NightBike.class,EntityDataSerializers.BOOLEAN);
 
     /**
      * The six. Each line's numbers are the bike's shape as tools/draw_bike_night_art.py draws it, in the model's pixels (the tool's
@@ -91,7 +93,7 @@ public final class NightBike extends RiddenBike {
     private @Nullable BlockPos beam;
 
     public NightBike(EntityType<? extends NightBike> type,Level level){super(type,level);}
-    @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(MAKE,0);b.define(TURBO,1F);b.define(LIT,0);}
+    @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(MAKE,0);b.define(TURBO,1F);b.define(LIT,0);b.define(PLAIN,false);}
 
     public Make make(){return Make.values()[Mth.clamp(entityData.get(MAKE),0,Make.values().length-1)];}
     public float turbo(){return entityData.get(TURBO);}
@@ -101,8 +103,15 @@ public final class NightBike extends RiddenBike {
     /** The burst the server is working with. For tests. */
     public float turboNow(){return turbo;}
     public void setUp(ServerPlayer p,Make make,float yaw){setUp(p,yaw);entityData.set(MAKE,make.ordinal());}
+    /**
+     * 0.4.785: set up as the plain bike. Its make is the Hare's, for the frame's geometry (the hubs, the axle, the saddle), which is
+     * all of the Hare it has: the Hare's numbers are its make's stats, and the plain bike rides on Stats.PLAIN. No make with a perk
+     * that is not its numbers (the Hopper's pegs, the Lamp's lamp, the Rattler's card) is the Hare.
+     */
+    public void setUpPlain(ServerPlayer p,float yaw){setUp(p,Make.HARE,yaw);entityData.set(PLAIN,true);}
+    public boolean plain(){return entityData.get(PLAIN);}
 
-    @Override protected Stats stats(){return make().stats;}
+    @Override protected Stats stats(){return plain()?Stats.PLAIN:make().stats;}
     @Override protected double saddle(){return make().saddle()/16-.03;}
     @Override protected float load(){return getPassengers().size()>1?CARRYING:1;}
     @Override protected float cap(){return burning?stats().top*TURBO_TOP:0;}

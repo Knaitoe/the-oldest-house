@@ -6837,7 +6837,8 @@ public final class BikeNightTests {
                 h.assertTrue(mine.getOrDefault(DataComponents.LORE,net.minecraft.world.item.component.ItemLore.EMPTY).lines().stream().anyMatch(c->c.getString().equals(Keepsakes.line(P,KeptBikeItem.KEY))),"with its own line under its name");
                 h.assertTrue(told("kept_rider",p[0],f).endsWith("I kept the bike. Nobody was coming back for it."),"their account ends with it: "+told("kept_rider",p[0],f));
                 for(int i=1;i<3;i++){
-                    h.assertTrue(f.own(p[i],P).getBoolean("Completed")&&accounts(p[i])==1&&keptBikes(p[i]).isEmpty(),"somebody carried out, or who walked out, has finished and has no bike to keep: "+i);
+                    // 0.4.785: and finds a plain one instead (whoeverHasNoBikeToKeepFindsAPlainOne).
+                    h.assertTrue(f.own(p[i],P).getBoolean("Completed")&&accounts(p[i])==1&&keptBikes(p[i]).size()==1&&KeptBikeItem.isPlain(keptBikes(p[i]).get(0)),"somebody carried out, or who walked out, has finished and has no bike of theirs to keep, only a plain one: "+i);
                     h.assertFalse(told("x",p[i],f).contains("I kept the bike"),"and their account says nothing of one");
                 }
                 BikeNight.leave(p[0],"park");h.assertTrue(keptBikes(p[0]).size()==1,"once");
@@ -6877,6 +6878,92 @@ public final class BikeNightTests {
             .thenSucceed();
     }
     @AfterBatch(batch="kept_bike") public static void keptBikeDone(ServerLevel l){close(l);done();}
+
+    // ------------------------------------------------------------------------------------------------ 0.4.785, the bike every reader finds
+    /**
+     * 0.4.785 (docs/BIKE_NIGHT_TRICKS_0_4_785.md; the owner: "all readers find a bike but only successful readers keep their special
+     * bikes"). Whoever rode out on their own bike keeps it; whoever came out on somebody's pegs, walked out, or had theirs taken by the
+     * three and was carried on, finds a plain bike as the night ends, and their account says where.
+     */
+    @GameTest(template="empty",batch="found_bike",timeoutTicks=1200)
+    public static void whoeverHasNoBikeToKeepFindsAPlainOne(GameTestHelper h){
+        var f=park(h);var s=new Strip(h,11,30);ServerPlayer[] p=new ServerPlayer[4];
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"waiting for the road"))
+            .thenExecute(()->{
+                s.lay();p[0]=s.reader("found_rider");p[1]=s.reader("found_pegs");p[2]=s.reader("found_foot");p[3]=s.reader("found_caught");
+                // On the Hopper; on its pegs; on foot (leaving by the park); and caught in town, carried out on the pegs.
+                for(int i=0;i<4;i++){
+                    var o=f.own(p[i],P);o.putInt("Visit",1);o.putBoolean("Through",true);o.putString("Bike",i==2?"wasp":i==3?"rattler":"hopper");
+                    o.putString("ThroughOn",i==2?"foot":"hopper");if(i==1||i==3)o.putBoolean("ThroughOnPegs",true);if(i==3)o.putBoolean("Caught",true);
+                    LiteraryVignettes.save(f.data(),p[i].getUUID(),P,o);BikeNight.leave(p[i],i==2?"park":"lane");
+                }
+                h.assertTrue(keptBikes(p[0]).size()==1&&KeptBikeItem.make(keptBikes(p[0]).get(0))==NightBike.Make.HOPPER,"whoever rode out keeps their own");
+                h.assertTrue(!f.own(p[0],P).getBoolean("FoundBike")&&!told("found_rider",p[0],f).contains("nobody had come back for"),"and finds none");
+                for(int i=1;i<4;i++){
+                    var got=keptBikes(p[i]);
+                    h.assertTrue(got.size()==1&&KeptBikeItem.isPlain(got.get(0))&&KeptBikeItem.make(got.get(0))==null,"whoever has no bike to keep finds a plain one: "+i+" "+got);
+                    var bike=got.get(0);
+                    h.assertTrue(bike.get(DataComponents.CUSTOM_MODEL_DATA).value()==KeptBikeItem.PLAIN&&bike.getHoverName().getString().equals("Bike"),"it is the plain bike: "+bike.getHoverName().getString());
+                    h.assertTrue(Keepsakes.mine(bike,p[i],P,KeptBikeItem.KEY),"and theirs");
+                    h.assertTrue(f.own(p[i],P).getBoolean("FoundBike")&&accounts(p[i])==1,"with their account: "+i);
+                    h.assertTrue(told("x",p[i],f).endsWith(i==2?BikeNightTexts.FOUND_PARK:BikeNightTexts.FOUND_LANE),"which ends with where it was: "+told("x",p[i],f));
+                    BikeNight.leave(p[i],"park");h.assertTrue(keptBikes(p[i]).size()==1&&accounts(p[i])==1,"once");
+                }
+            })
+            .thenSucceed();
+    }
+
+    /** A reader taken in the Hollow finds it when they leave, and is told so; a reader left on foot in town finds nothing new. */
+    @GameTest(template="empty",batch="found_bike",timeoutTicks=1200)
+    public static void aTakenReaderFindsTheBikeWhenTheyLeave(GameTestHelper h){
+        var f=park(h);var s=new Strip(h,11,30);ServerPlayer[] p=new ServerPlayer[2];
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"waiting for the road"))
+            .thenExecute(()->{
+                s.lay();p[0]=s.reader("taken_found");p[1]=s.reader("out_found");
+                var o=f.own(p[0],P);o.putInt("Visit",1);o.putBoolean("Taken",true);o.putString("Bike","comet");LiteraryVignettes.save(f.data(),p[0].getUUID(),P,o);
+                o=f.own(p[1],P);o.putInt("Visit",1);o.putBoolean("Out",true);o.putBoolean("Caught",true);o.putString("Bike","wasp");LiteraryVignettes.save(f.data(),p[1].getUUID(),P,o);
+                hush(p[0]);BikeNight.leave(p[0],"park");BikeNight.leave(p[1],"park");
+                var got=keptBikes(p[0]);
+                h.assertTrue(got.size()==1&&KeptBikeItem.isPlain(got.get(0))&&Keepsakes.mine(got.get(0),p[0],P,KeptBikeItem.KEY),"a reader taken in the Hollow finds the plain bike: "+got);
+                h.assertTrue(accounts(p[0])==0&&!f.own(p[0],P).getBoolean("Completed")&&f.own(p[0],P).getBoolean("FoundBike"),"and nothing else: no account, and their night is as it was");
+                BikeNight.leave(p[0],"lane");h.assertTrue(keptBikes(p[0]).size()==1,"once");
+                h.assertTrue(keptBikes(p[1]).isEmpty()&&accounts(p[1])==0,"a reader left on foot in town finds nothing new");
+            })
+            .thenWaitUntil(()->h.assertTrue(heard(p[0],BikeNightTexts.FOUND_PARK_NOW),"waiting for the taken reader to be told"))
+            .thenSucceed();
+    }
+
+    /** The plain bike rides as a kept bike does, with none of the six's perks: plain numbers, no pegs, no lamp, no card. */
+    @GameTest(template="empty",batch="found_bike_ride",timeoutTicks=1200)
+    public static void thePlainBikeRidesWithNoPerk(GameTestHelper h){
+        var f=park(h);var s=new Strip(h,11,30);ServerPlayer[] p=new ServerPlayer[2];NightBike[] bike={null};int[] t={0};double[] from={0};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"waiting for the road"))
+            .thenExecute(()->{
+                s.lay();p[0]=s.reader("plain_rider");p[1]=s.reader("plain_friend");
+                var o=f.own(p[0],P);o.putInt("Visit",1);o.putBoolean("Through",true);o.putString("Bike","lamp");o.putString("ThroughOn","foot");
+                LiteraryVignettes.save(f.data(),p[0].getUUID(),P,o);BikeNight.leave(p[0],"lane");
+                var inv=p[0].getInventory();for(int i=0;i<9;i++)if(inv.getItem(i).is(BikeNightRegistry.KEPT_BIKE.get()))inv.selected=i;
+                var mine=p[0].getMainHandItem();h.assertTrue(KeptBikeItem.isPlain(mine),"the plain bike is in their hand");p[0].setYRot(180);p[0].setXRot(0);
+                mine.use(h.getLevel(),p[0],InteractionHand.MAIN_HAND);
+                h.assertTrue(p[0].getVehicle() instanceof NightBike b&&b.plain()&&b.kept(),"used, it is under its reader and they are on it");
+                bike[0]=(NightBike)p[0].getVehicle();from[0]=s.along(bike[0]);
+                var st=bike[0].statsNow();var plain=RiddenBike.Stats.PLAIN;
+                h.assertTrue(st.top==plain.top&&st.turn==plain.turn&&st.turnPush==plain.turnPush&&st.climb==plain.climb&&st.popHigh==plain.popHigh&&st.glance==plain.glance,"it rides with no make's numbers");
+                h.assertTrue(!bike[0].interact(p[1],InteractionHand.MAIN_HAND).consumesAction()&&p[1].getVehicle()!=bike[0],"nobody steps onto its pegs: it has none");
+                bike[0].keys(false,true);
+            })
+            .thenWaitUntil(()->{h.assertTrue(bike[0]!=null,"a bike to ride");if(bike[0].onGround())pedalWell(bike[0],t[0]++,3);h.assertTrue(s.along(bike[0])-from[0]>6,"waiting for it to be ridden up the road: "+(s.along(bike[0])-from[0]));})
+            .thenExecute(()->{
+                h.assertTrue(bike[0].beam()==null&&bike[0].lit()==0,"it throws no light");
+                h.assertTrue(bike[0].turboNow()==1&&bike[0].speedNow()<=RiddenBike.Stats.PLAIN.top*1.4F,"and the sprint key drives it no faster");
+                bike[0].keys(false,false);bike[0].steady(0,0);getOff(p[0]);
+            })
+            .thenWaitUntil(()->h.assertTrue(!p[0].isPassenger()&&!bike[0].isAlive(),"waiting for its reader to be off it"))
+            .thenExecute(()->{stand(p[0]);h.assertTrue(s.l.getEntitiesOfClass(NightBike.class,new AABB(s.at).inflate(40)).isEmpty()&&keptBikes(p[0]).size()==1,"off it, it is in the hand again");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="found_bike") public static void foundBikeDone(ServerLevel l){close(l);done();}
+    @AfterBatch(batch="found_bike_ride") public static void foundBikeRideDone(ServerLevel l){close(l);done();}
 
     // ------------------------------------------------------------------------------------------------ 0.4.521, the cemetery's fold
     /** The back of the town's cemetery: its last rows, its back railings, the lane, the lane's wall and the wood behind it. */

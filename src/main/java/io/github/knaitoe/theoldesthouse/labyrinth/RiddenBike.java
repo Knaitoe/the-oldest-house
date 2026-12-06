@@ -162,6 +162,8 @@ public abstract class RiddenBike extends Entity {
     /** The lean and speed the server is working with, between ticks' syncs. For tests. */
     public float leanNow(){return lean;}
     public float speedNow(){return speed;}
+    /** What this bike rides as. For tests. */
+    public Stats statsNow(){return stats();}
     /** Sets the lean and speed outright. For tests. */
     public void steady(float lean,float speed){this.lean=lean;this.speed=speed;}
     /** Whose bike this is while it is ridden, and which way it points. */

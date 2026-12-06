@@ -36,6 +36,19 @@ public class KeptBikeItem extends Item {
     public static final String NOT_OWN_WORLD="Not here.";
 
     public KeptBikeItem(Properties p){super(p);}
+    /**
+     * 0.4.785 (docs/BIKE_NIGHT_TRICKS_0_4_785.md): the plain bike, which whoever has no bike of their own to keep finds as the night
+     * ends: the next model data after the six, named PLAIN_NAME. It is kept and ridden as the six are, with no perk.
+     */
+    public static final int PLAIN=6;
+    public static final String PLAIN_NAME="Bike";
+    public static ItemStack plain(){
+        var s=new ItemStack(BikeNightRegistry.KEPT_BIKE.get());
+        s.set(DataComponents.CUSTOM_MODEL_DATA,new CustomModelData(PLAIN));
+        s.set(DataComponents.ITEM_NAME,Component.literal(PLAIN_NAME));
+        return s;
+    }
+    public static boolean isPlain(ItemStack s){var data=s.get(DataComponents.CUSTOM_MODEL_DATA);return s.is(BikeNightRegistry.KEPT_BIKE.get())&&data!=null&&data.value()==PLAIN;}
 
     /** The bike a reader rode out on, as they keep it. Marked as theirs by LiteraryVignettes.reward. */
     public static ItemStack of(NightBike.Make make){
@@ -61,15 +74,15 @@ public class KeptBikeItem extends Item {
 
     /** The bike is under its reader, and they are on it. Null if it could not be: they are told why. */
     public static @Nullable NightBike ride(ServerPlayer p,ItemStack s){
-        var make=make(s);if(make==null||p.isPassenger()||p.isSpectator())return null;
+        var make=make(s);boolean plain=isPlain(s);if((make==null&&!plain)||p.isPassenger()||p.isSpectator())return null;
         if(!Keepsakes.mine(s,p,BikeNight.PLACE,KEY)){NightBikes.cue(p,NOT_YOURS);return null;}
         String no=refuse(p);if(no!=null){NightBikes.cue(p,no);return null;}
         var l=p.serverLevel();var bike=BikeNightRegistry.BIKE.get().create(l);if(bike==null)return null;
-        bike.moveTo(p.getX(),p.getY(),p.getZ(),p.getYRot(),0);bike.setUp(p,make,p.getYRot());bike.keep();
+        bike.moveTo(p.getX(),p.getY(),p.getZ(),p.getYRot(),0);if(plain)bike.setUpPlain(p,p.getYRot());else bike.setUp(p,make,p.getYRot());bike.keep();
         if(!l.noCollision(bike)){bike.discard();NightBikes.cue(p,NO_ROOM);return null;}
         l.addFreshEntity(bike);
         if(!p.startRiding(bike,true)){bike.discard();return null;}
-        NightBikes.keys(p,make);
+        NightBikes.keys(p,bike.make());
         return bike;
     }
 
