@@ -143,7 +143,8 @@ public final class LiteraryVignettes {
         if(place==LabyrinthPlace.COLD_ROOM&&!ColdRoom.dealable(d,p))return false;
         // 0.4.770: Until Evening is not dealt until its story can be finished.
         if(place==LabyrinthPlace.UNTIL_EVENING&&!UntilEvening.dealable(d,p))return false;
-        // 0.4.779: Tether is not dealt until its story can be finished.
+        // 0.4.779: Tether is not dealt until its story can be finished. 0.4.780: from depth 8 once the growl has been heard, or to a
+        // committed reader coming back to their beat (Tether.dealable).
         if(place==LabyrinthPlace.TETHER&&!Tether.dealable(d,p))return false;
         // 0.4.672: Fallow is not dealt until part 2.
         if(place==LabyrinthPlace.FALLOW&&!Fallow.dealable(d,p))return false;

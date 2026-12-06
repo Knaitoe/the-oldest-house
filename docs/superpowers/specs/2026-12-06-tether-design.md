@@ -219,7 +219,7 @@ Three parts, each playable and checked before the next:
 1. The door, the copy and beat 1: the deal from depth 8, the module and airlock, the visor, the silence and the breathing, low
    gravity, the sky with Earth through the viewport. Built in 0.4.779 (`docs/TETHER_0_4_779.md`), not yet dealt.
 2. Beats 2 to 4: the hull and moving hand over hand, Earth shrinking, the second tether and the gap, the reel, the suit with its
-   skin and visor, the growl, the fall and waking with the clip.
+   skin and visor, the growl, the fall and waking with the clip. Built in 0.4.780 (`docs/TETHER_0_4_780.md`); the House deals it.
 3. The Tether Clip's saves outside and inside, the taut line, logging out mid-beat, and the docs.
 
 ## Left to the builder
