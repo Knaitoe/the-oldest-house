@@ -383,6 +383,7 @@ public final class JournalTests {
             h.assertTrue(data.torn(id,5)&&data.page(id,5).text().isEmpty(),"the stub torn, nothing on it");
             h.assertFalse(TornPages.reclaim(p,5),"not taken back");
             h.assertTrue(TornPages.tear(p,5)==TornPages.Tear.ALREADY,"and not torn again");
+            TornPages.clear(server,id);NativeTestPlayers.remove(p);
         }).thenSucceed();
     }
 

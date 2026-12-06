@@ -46,6 +46,9 @@ public final class CastConductTests {
     private static @Nullable Runnable after;
     /** What a case asks of its scene besides the cast checks, asked once the round is over and before it passes. */
     private static @Nullable Runnable verdict;
+    /** What a case does to its scene once it is loaded and ticking, before the round begins (0.4.778: Lowry's people are made only where
+     * their entity sections have loaded, so the reader is settled in then and not straight after the build). */
+    private static @Nullable Runnable ready;
     /** Who the reader can go up to: everyone, unless a scene keeps somebody where a reader does not go (behind a shut door). */
     private static java.util.function.Predicate<LiteraryActor> reachable=a->true;
 
@@ -141,6 +144,7 @@ public final class CastConductTests {
         var l=f.level(place);var b=LiteraryVignettes.base(p,place);if(b==null)b=f.base(place);
         var area=IndianLakeRooms.bounds(b,place);f.chunks.hold(l,area);
         SceneReady.whenTicking(h,l,area,2400,()->{
+            if(ready!=null){var r=ready;ready=null;r.run();}
             var conduct=new CastConduct(h,l,area,()->List.of(p));allow.accept(conduct);
             var bot=new TalkBot(p,l,area,conduct);
             bot.run(h,TICKS,()->{
@@ -153,7 +157,7 @@ public final class CastConductTests {
             });
         });
     }
-    private static void close(){verdict=null;reachable=a->true;if(open!=null){var f=open;open=null;if(after!=null){var r=after;after=null;r.run();}f.close();}}
+    private static void close(){verdict=null;ready=null;reachable=a->true;if(open!=null){var f=open;open=null;if(after!=null){var r=after;after=null;r.run();}f.close();}}
 
     // ------------------------------------------------------------------------------------------------ the scenes
     @GameTest(template="empty",batch="cast_place_for_you",timeoutTicks=TIMEOUT) public static void aPlaceForYou(GameTestHelper h){sweep(h,LabyrinthPlace.PLACE_FOR_YOU,c->{});}
@@ -184,11 +188,11 @@ public final class CastConductTests {
     @AfterBatch(batch="cast_not_yet") public static void notYetDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="cast_waxworks",timeoutTicks=TIMEOUT) public static void waxworks(GameTestHelper h){sweep(h,LabyrinthPlace.WAXWORKS,c->{});}
     @GameTest(template="empty",batch="cast_cold_room",timeoutTicks=TIMEOUT) public static void coldRoom(GameTestHelper h){sweep(h,LabyrinthPlace.COLD_ROOM,c->{});}
-    /** 0.4.771: Lowry Transfer's waiting room on day 1, the reader settled in as if they had ridden in; the driver asleep behind the bay
-     * doors and the clerk out at the kiosk are where a reader does not go. */
+    /** 0.4.771: Lowry Transfer's waiting room on day 1, the reader settled in as if they had ridden in, once the scene is loaded; the
+     * driver asleep behind the bay doors and the clerk out at the kiosk are where a reader does not go. */
     @GameTest(template="empty",batch="cast_until_evening",timeoutTicks=TIMEOUT) public static void untilEvening(GameTestHelper h){
         var place=LabyrinthPlace.UNTIL_EVENING;
-        sweep(h,place,(f,p)->{f.built.remove(place);f.arrive(p,place);UntilEvening.settle(f.level(place),f.base(place),p);
+        sweep(h,place,(f,p)->{f.built.remove(place);f.arrive(p,place);ready=()->UntilEvening.settle(f.level(place),f.base(place),p);
             reachable=a->!io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.is(a)||io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.who(a)!=io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.DRIVER&&io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.who(a)!=io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.CLERK;},c->{});
     }
     @AfterBatch(batch="cast_until_evening") public static void untilEveningDone(ServerLevel l){close();}
