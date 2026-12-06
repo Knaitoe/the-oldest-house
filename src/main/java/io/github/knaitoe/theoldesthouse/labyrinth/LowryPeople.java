@@ -60,7 +60,8 @@ public final class LowryPeople {
      * stay's day (0 for the board's day 1); whether the passenger who walks out on day 2 has gone; and (0.4.772) whether it is the day's
      * evening, when everyone seated in the waiting room dozes (0.4.775: or the night, which a reader on watch may see).
      */
-    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone){}
+    /** 0.4.777: {@code doors}, whether the bay doors are open on day 19 (LowryLast). */
+    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors){}
     /** Where one of them is, from the copy's base: their feet, which way they face, and how they hold themselves. */
     public record Spot(Vec3 at,float yaw,int gesture){}
 
@@ -98,7 +99,8 @@ public final class LowryPeople {
         var coach=UntilEvening.origin(s.leg().coach());
         if(who==DRIVER){
             if(s.leg()!=LowryRide.Leg.AT_BAY)return new Spot(Vec3.atBottomCenterOf(coach.offset(-2,0,-15)),Direction.NORTH.toYRot(),DRIVE);
-            return s.day()==0?new Spot(Vec3.atBottomCenterOf(coach.offset(-2,0,-15)),Direction.NORTH.toYRot(),DOZE):null;
+            // 0.4.777: at the doors on day 19 he is at B's wheel again, the engine running.
+            return s.day()==0||s.doors()?new Spot(Vec3.atBottomCenterOf(coach.offset(-2,0,-15)),Direction.NORTH.toYRot(),s.doors()?DRIVE:DOZE):null;
         }
         if(ashby(who)&&!s.off())return new Spot(Vec3.atBottomCenterOf(coach.offset(COACH[who][0],0,COACH[who][1])),Direction.NORTH.toYRot(),gesture(who));
         if(who==WALKER&&s.walked())return null;
@@ -227,7 +229,8 @@ public final class LowryPeople {
         }
         int day=Math.min(s.day(),LowryTexts.DAYS-1);String key="Heard"+who+"D"+day;int heard=own.getInt(key);
         String line;
-        if(who==DRIVER)line=s.leg()==LowryRide.Leg.AT_KIOSK&&UntilEvening.kioskOpen(b)?LowryTexts.DRIVER_WAITING:LowryTexts.DRIVER_MOVING;
+        if(who==DRIVER&&s.doors())line=LowryTexts.DRIVER_TICKET;
+        else if(who==DRIVER)line=s.leg()==LowryRide.Leg.AT_KIOSK&&UntilEvening.kioskOpen(b)?LowryTexts.DRIVER_WAITING:LowryTexts.DRIVER_MOVING;
         else if(who==CLERK)line=LowryTexts.CLERK[Math.floorMod(heard,LowryTexts.CLERK.length)];
         // Rudd's offer and Ada's warning are day 2's only (the final review of part 3).
         else if(who==RUDD&&s.day()==1&&!own.contains("RuddDay2")){offer(p,a);return;}

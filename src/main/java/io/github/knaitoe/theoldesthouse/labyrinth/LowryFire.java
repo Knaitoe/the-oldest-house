@@ -48,8 +48,9 @@ public final class LowryFire {
     /** At each dawn, and every second from day 4 (UntilEvening's keeping): the power stays gone, put out if its night was missed; the
      * bins stand as the day has them, and the reader's camp's has its slats. */
     static void keep(ServerLevel l,UntilEvening.Run r){
-        if(r.day>POWER_OFF&&r.power)cut(l,r);
-        lights(l,r);
+        // 0.4.777: once the bay doors are open on day 19 the power is back (LowryLast).
+        if(r.day>POWER_OFF&&r.power&&r.doorsAt<0)cut(l,r);
+        lights(l,r);if(r.doorsAt>=0)lit(l,r);
         if(r.day<BINS_ON)return;
         if(r.fuel<0){r.fuel=SLATS;UntilEvening.save(l,r);}
         for(int i=0;i<BINS.size();i++){
@@ -65,6 +66,13 @@ public final class LowryFire {
         for(var at:LowrySite.LIGHTS){
             var c=r.base.offset(at);if(!l.isLoaded(c))continue;var s=l.getBlockState(c);
             if(LowryBlock.is(s,LowryBlock.Kind.CEILING_LIGHT)&&LowryBlock.stage(s)!=1)l.setBlock(c,s.setValue(LowryBlock.STAGE,1),Block.UPDATE_CLIENTS);
+        }
+    }
+    /** 0.4.777: every ceiling light lit, once the bay doors are open (LowryLast). */
+    static void lit(ServerLevel l,UntilEvening.Run r){
+        for(var at:LowrySite.LIGHTS){
+            var c=r.base.offset(at);if(!l.isLoaded(c))continue;var s=l.getBlockState(c);
+            if(LowryBlock.is(s,LowryBlock.Kind.CEILING_LIGHT)&&LowryBlock.stage(s)!=0)l.setBlock(c,s.setValue(LowryBlock.STAGE,0),Block.UPDATE_CLIENTS);
         }
     }
     /** At a dawn, before the deaths: into day 19, with fewer than eight burned, the cold takes four more from each of the six still alive

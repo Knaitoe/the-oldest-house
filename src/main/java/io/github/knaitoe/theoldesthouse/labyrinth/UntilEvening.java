@@ -160,7 +160,7 @@ public final class UntilEvening {
      * lying toward the bay doors. From day 2 nobody else sits there (LowryPeople's day-2 seats). */
     public static final int[][] OWN={{-14,-171},{-14,-169},{-14,-167},{-14,-165},{-12,-171},{-12,-164}};
     /** Where the copy is, as its people see it. */
-    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r)||r.nightAt>=0,LowryDeaths.mask(r));}
+    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r)||r.nightAt>=0,LowryDeaths.mask(r),r.doorsAt>=0);}
     /** For tests: the people's view of a copy, or null if it is not running. */
     @Nullable public static LowryPeople.State people(BlockPos b){var r=run(b);return r==null?null:state(r);}
     /** Whether this place has anything going on in memory; a reader who logs back in where it has not arrives again. */
@@ -623,8 +623,10 @@ public final class UntilEvening {
 
     /** The ride as {@code p} has it; 0.4.775: with whether they are keeping a watch night, their lights low. */
     private static LowryRidePayload payload(Run r,ServerPlayer p){
-        return new LowryRidePayload(r.base.offset(origin(r.leg.coach())),r.leg.ordinal(),r.legStart,r.doorShutAt,r.day,evening(r),r.spokeAt,r.nightAt>=0&&r.watch&&r.watchers.contains(p.getUUID()));
+        return new LowryRidePayload(r.base.offset(origin(r.leg.coach())),r.leg.ordinal(),r.legStart,r.doorShutAt,r.day,evening(r),r.spokeAt,r.nightAt>=0&&r.watch&&r.watchers.contains(p.getUUID()),r.doorsAt>=0);
     }
+    /** For tests: the ride as it would be sent to this reader now, or null if the copy is not running. */
+    @Nullable public static LowryRidePayload ride(BlockPos b,ServerPlayer p){var r=run(b);return r==null?null:payload(r,p);}
     private static void send(ServerPlayer p,Run r){PacketDistributor.sendToPlayer(p,payload(r,p));}
     private static void send(ServerLevel l,Run r){for(var p:readers(l,r.base))PacketDistributor.sendToPlayer(p,payload(r,p));}
 

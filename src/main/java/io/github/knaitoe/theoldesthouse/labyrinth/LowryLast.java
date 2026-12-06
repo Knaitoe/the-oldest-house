@@ -32,6 +32,9 @@ import net.minecraft.world.phys.Vec3;
  * A little after, Benny walks to Ashby's bin with plates from the fire. To each reader who comes to him, not at Rudd's table: "It's Walt.
  * He said yes. He said you'd know he meant it." The plate is theirs, not lent: eaten it fills them (own "AtePlate"); set down it is
  * recorded once (own "PlateDown"); held out to one of the living they take it and eat (own "PlateGiven"); it burns on the camp's bin.
+ *
+ * Two minutes after, the loudspeaker says the bay doors are open. The lights come on, all of them; the bay doors roll up; the staff door
+ * stands open; coach B is running in the bay with its door open and the day-1 driver at the wheel.
  */
 public final class LowryLast {
     private LowryLast(){}
@@ -44,7 +47,7 @@ public final class LowryLast {
     static void tick(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
         if(r.day<UntilEvening.LAST||!r.bayDown)return;
         if(r.tick%KEEP_EVERY==11)keep(l,r);
-        rudd(l,r,in);benny(l,r);
+        rudd(l,r,in);benny(l,r);doors(l,r,in);
         if(r.tick%SMOKE_EVERY==0&&r.doorsAt<0&&!in.isEmpty()){
             var at=r.base.offset(LowrySite.STAFF_DOOR);
             if(l.isLoaded(at)&&!LowryStaff.open(l,r))l.sendParticles(ParticleTypes.SMOKE,at.getX()+1.05,at.getY()+.05,at.getZ()+.5,3,.02,.02,.3,.005);
@@ -250,5 +253,28 @@ public final class LowryLast {
     static void setDown(ServerPlayer p){
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
         if(own.getInt("PlateDown")==0){own.putInt("PlateDown",1);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);}
+    }
+
+    // ------------------------------------------------------------------------------------------------ the doors
+    /** How long after Benny reaches the bin the bay doors open; how often coach B's exhaust smokes once they have. */
+    public static final int DOORS_AFTER=2400;static final int EXHAUST_EVERY=10;
+    /** For tests and part 8: whether the bay doors are open on day 19. */
+    public static boolean doorsOpen(BlockPos b){var r=UntilEvening.run(b);return r!=null&&r.doorsAt>=0;}
+    /**
+     * Day 19, {@link #DOORS_AFTER} after Benny reaches the bin: the loudspeaker's last announcement; the power back and every ceiling light
+     * lit (LowryFire); the four bay doors rolled up; the staff door open for good (LowryStaff.broken); coach B's front door open, its engine
+     * running (LowryRideClient) and its exhaust smoking, with the driver at the wheel (LowryPeople.spot).
+     */
+    private static void doors(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
+        if(r.doorsAt>=0){if(r.tick%EXHAUST_EVERY==0)exhaust(l,r);return;}
+        if(r.plate!=1||r.now-r.plateAt<DOORS_AFTER)return;
+        r.doorsAt=r.now;r.power=true;LowryFire.lit(l,r);LowrySite.bayDoors(l,r.base,false,true);
+        LowryCoach.setFrontDoor(l,r.base.offset(LowrySite.B),true);
+        UntilEvening.speak(l,r,in);
+    }
+    /** A little smoke from B's exhaust, low behind its rear wall on the door side. */
+    private static void exhaust(ServerLevel l,UntilEvening.Run r){
+        var o=r.base.offset(LowrySite.B);if(!l.isLoaded(o))return;
+        l.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,o.getX()+2,o.getY()+.3,o.getZ()+2.2,1,.05,.02,.05,.005);
     }
 }

@@ -32,6 +32,8 @@ public final class UntilEveningLastTests {
     @AfterBatch(batch="until_evening_last_plate_hand") public static void plateHand(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_last_plate_burn") public static void plateBurn(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_last_plate_down") public static void plateDown(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_last_doors") public static void doors(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_last_coach") public static void coach(ServerLevel l){UntilEveningTests.close();}
 
     /** The stay on day 17, and then the dawn into day 19. */
     static GameTestSequence onNineteen(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String name){
@@ -285,6 +287,49 @@ public final class UntilEveningLastTests {
                 p.setItemInHand(InteractionHand.MAIN_HAND,e.getItem().copy());e.discard();
                 var again=p.drop(p.getMainHandItem().copy(),true);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
                 h.assertTrue(again!=null&&f.own(p,P).getInt("PlateDown")==1,"once");})
+            .thenSucceed();
+    }
+
+    /** DOORS_AFTER after Benny reaches the bin: the loudspeaker says the bay doors are open; all four are up, every ceiling light is lit,
+     * and the staff door stands open for good. */
+    @GameTest(template="empty",batch="until_evening_last_doors",timeoutTicks=14000)
+    public static void theDoorsOpen(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        bennyAtTheBin(h,f,c,"doors")
+            .thenExecute(()->{h.assertFalse(LowryLast.doorsOpen(f.base(P)),"not yet");h.assertFalse(UntilEveningStaffTests.open(f),"the staff door shut");})
+            .thenWaitUntil(()->h.assertTrue(LowryLast.doorsOpen(f.base(P)),"the doors"))
+            .thenIdle(25)
+            .thenExecute(()->{
+                var p=c[0];var l=f.level(P);var b=f.base(P);
+                h.assertTrue(UntilEveningDaysTests.kept(p,"Lowry Transfer, day 19",LowryTexts.SPEAKER_WHO,LowryTexts.DOORS)==1,"the voice");
+                for(var d:LowrySite.BAY_DOORS)for(int x=0;x<3;x++)h.assertTrue(l.getBlockState(b.offset(d).offset(x,0,0)).isAir(),"up: "+d);
+                for(var at:LowrySite.LIGHTS)h.assertTrue(stage(f,at)==0,"lit: "+at);
+                h.assertTrue(UntilEveningStaffTests.open(f),"the staff door open");
+                UntilEveningStaffTests.byTheDoor(f,p);
+                h.assertTrue(UntilEveningStaffTests.handOnDoor(f,p)&&UntilEveningStaffTests.open(f),"a hand does nothing");})
+            .thenIdle(120)
+            .thenExecute(()->h.assertTrue(UntilEveningStaffTests.open(f),"open for good, past when it would shut"))
+            .thenSucceed();
+    }
+
+    /** At the doors coach B stands with its front door open and the driver at the wheel, who asks for the ticket; the ride as sent
+     * says the doors are open. */
+    @GameTest(template="empty",batch="until_evening_last_coach",timeoutTicks=14000)
+    public static void theCoachIsRunning(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        bennyAtTheBin(h,f,c,"coach")
+            .thenExecute(()->h.assertFalse(UntilEvening.ride(f.base(P),c[0]).doors(),"not yet sent"))
+            .thenWaitUntil(()->h.assertTrue(LowryLast.doorsOpen(f.base(P)),"the doors"))
+            .thenIdle(25)
+            .thenExecute(()->{
+                var p=c[0];var l=f.level(P);var b=f.base(P);var coach=b.offset(LowrySite.B);
+                h.assertTrue(LowryBlock.stage(l.getBlockState(coach.offset(LowryCoach.FRONT_DOOR)))==1,"B's door open");
+                var driver=LowryPeople.find(l,b,LowryPeople.DRIVER);
+                h.assertTrue(driver!=null&&driver.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(coach.offset(-2,0,-15)))<.6,"at the wheel");
+                h.assertTrue(driver.gesture()==LowryPeople.DRIVE,"driving");
+                driver=UntilEveningPeopleTests.talkTo(f,p,LowryPeople.DRIVER);
+                h.assertTrue(driver.saidWithin(LowryTexts.DRIVER_TICKET,20),"Ticket.");
+                h.assertTrue(UntilEvening.ride(b,p).doors(),"sent");})
             .thenSucceed();
     }
 }

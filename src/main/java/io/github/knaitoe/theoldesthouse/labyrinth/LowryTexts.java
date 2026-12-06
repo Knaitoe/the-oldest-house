@@ -271,6 +271,8 @@ public final class LowryTexts {
     /** 0.4.777: Rudd, coming for Lyle, and taking Ro instead. */
     public static final String RUDD_LYLE="Lyle. Come on, son. There's room inside.",RUDD_RO="Suit yourself. He'll do.";
     /** 0.4.777: Benny with the plates (LowryLast). */
+    /** 0.4.777: the loudspeaker's last announcement, as the bay doors open on day 19 (LowryLast); the driver at B's wheel. */
+    public static final String DOORS="Attention. The bay doors are open. Lowry Transfer thanks you for your patience.",DRIVER_TICKET="Ticket.";
     public static final String PLATE="It's Walt. He said yes. He said you'd know he meant it.",PLATE_TABLE="You've eaten.",PLATE_HAD="That one's yours.";
     public static final String LOCKERS="The lockers are shut. One has a name tape: DISPATCH.";
     /** Short of a call's quarters. */
@@ -353,7 +355,7 @@ public final class LowryTexts {
         "Attention, please. It will be a few days more. Please stay inside the terminal.",
         "Attention, please. The road is now expected to be closed ten or twelve days. Please stay inside the terminal."};
     /** What the loudspeaker says on a day, or null if it says nothing. */
-    public static @javax.annotation.Nullable String speaker(int day){return day>=0&&day<SPEAKER.length?SPEAKER[day]:null;}
+    public static @javax.annotation.Nullable String speaker(int day){return day==UntilEvening.LAST?DOORS:day>=0&&day<SPEAKER.length?SPEAKER[day]:null;}
 
     /** The account so far: the coach in, the kiosk, and whether the reader stepped down at the bay. */
     public static ItemStack account(String name,CompoundTag own){
