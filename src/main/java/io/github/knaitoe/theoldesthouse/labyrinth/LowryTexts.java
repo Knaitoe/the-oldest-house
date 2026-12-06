@@ -95,6 +95,22 @@ public final class LowryTexts {
     public static final String DRAWER_EMPTY="The cash drawer is empty.",DRAWER_SHUT="The cash drawer is locked.";
     /** The snack machines: the talk panel's title and line, short of quarters, and broken open from day 4. */
     public static final String MACHINE_WHO="The machine",MACHINE="Fifty cents.",MACHINE_SHORT="You haven't the quarters.",MACHINE_EMPTY="It has been broken open and emptied.";
+    /** The phones: the dead one; the working one, called already today; the panel's title; the voice's opening lines, the reader's reply
+     * and the voice's answer, by how many calls the reader has made this stay (the fourth and after all alike). */
+    public static final String DEAD_PHONE="Nothing. Not even a tone.",CALLED="You've called today.",VOICE_WHO="On the line";
+    public static final String[][] VOICE={
+        {"Hello?","Oh, it's you. Where are you? It's the middle of the night."},
+        {"Hello? ...It's you again. You called an hour ago."},
+        {"—llo? ...can hardly hear — ...called an hour — ...still there?"},
+        {"— — ...you? — —"}};
+    public static final String[] REPLY={"A bus station. Lowry.","It's been longer than that.","I'm still here.","Hello?"};
+    public static final String[] ANSWER={
+        "Lowry? I don't know it. Well, as long as you're inside somewhere. Call again when you're on the road.",
+        "An hour. I looked at the clock. Get some sleep, and call in the morning.",
+        "— ...home. We'll wait — — —",
+        "— —"};
+    /** Short of a call's quarters. */
+    public static String callShort(int n){return n==1?"It takes a quarter.":"It takes "+n+" quarters now.";}
     /** The kiosk's clerk, in turn. */
     public static final String[] CLERK={"Exact change if you can manage it.","Roads are closed past Lowry. They'll have you in by midnight."};
     /** Rudd on day 2, the first time a reader comes to him: a bar from his bus's machine, and what he says to a yes or a no. */

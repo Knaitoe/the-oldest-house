@@ -22,6 +22,11 @@ public final class UntilEveningQuartersTests {
     @AfterBatch(batch="until_evening_quarters_short") public static void shortOfQuarters(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_quarters_not_in_box") public static void notInBox(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_quarters_broken") public static void broken(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_quarters_call") public static void call(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_quarters_once") public static void once(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_quarters_hour") public static void hour(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_quarters_dollar") public static void dollar(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_quarters_dead") public static void dead(ServerLevel l){UntilEveningTests.close();}
 
     /** How many lent quarters a reader carries. */
     static int quarters(ServerPlayer p){int n=0;var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(s.is(LowryRegistry.QUARTER.get())&&LowryThings.lent(s))n+=s.getCount();}return n;}
@@ -112,6 +117,83 @@ public final class UntilEveningQuartersTests {
                 h.assertTrue(use(f,p,LowrySite.MACHINES.get(2)),"a hand on it");
                 h.assertTrue(Talk.replies(p).isEmpty()&&quarters(p)==8,"nothing offered, nothing spent");
                 h.assertTrue(told(p).contains(LowryTexts.MACHINE_EMPTY),"told");})
+            .thenSucceed();
+    }
+
+    static boolean heard(ServerPlayer p,String line){return Talk.lines(p).stream().anyMatch(s->s.contains(line));}
+
+    /** A call home on day 1 costs a quarter. The voice answers, the reader says where they are, and the voice says its piece. */
+    @GameTest(template="empty",batch="until_evening_quarters_call",timeoutTicks=4000)
+    public static void aCallCostsAQuarterOnDayOne(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"call")
+            .thenExecute(()->{
+                var p=c[0];quarters(f,p,8);
+                h.assertTrue(use(f,p,LowrySite.PHONES.get(0)),"a hand on the working phone");
+                h.assertTrue(quarters(p)==7,"a quarter: "+quarters(p));
+                h.assertTrue(heard(p,LowryTexts.VOICE[0][0])&&heard(p,LowryTexts.VOICE[0][1]),"the voice: "+Talk.lines(p));
+                h.assertTrue(Talk.replies(p).equals(java.util.List.of(LowryTexts.REPLY[0])),"the reply: "+Talk.replies(p));
+                h.assertTrue(Talk.choose(p,LowryTexts.REPLY[0]),"chosen");
+                h.assertTrue(heard(p,LowryTexts.ANSWER[0])&&Talk.replies(p).isEmpty(),"the voice's answer, and the end: "+Talk.lines(p));
+                h.assertTrue(f.own(p,P).getInt("Calls")==1,"counted");})
+            .thenSucceed();
+    }
+
+    /** A second call the same day spends nothing. */
+    @GameTest(template="empty",batch="until_evening_quarters_once",timeoutTicks=4000)
+    public static void oneCallADay(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"once")
+            .thenExecute(()->{
+                var p=c[0];quarters(f,p,8);
+                h.assertTrue(use(f,p,LowrySite.PHONES.get(0))&&Talk.choose(p,LowryTexts.REPLY[0]),"the first call");
+                told(p);Talk.end(p);
+                h.assertTrue(use(f,p,LowrySite.PHONES.get(0)),"a second hand");
+                h.assertTrue(quarters(p)==7&&told(p).contains(LowryTexts.CALLED),"nothing spent, and told");
+                h.assertTrue(f.own(p,P).getInt("Calls")==1,"one call");})
+            .thenSucceed();
+    }
+
+    /** The second call, on day 2, costs two quarters, and the voice says it was an hour ago. */
+    @GameTest(template="empty",batch="until_evening_quarters_hour",timeoutTicks=4000)
+    public static void anHourAgo(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"hour")
+            .thenExecute(()->{
+                var p=c[0];quarters(f,p,8);
+                h.assertTrue(use(f,p,LowrySite.PHONES.get(0))&&Talk.choose(p,LowryTexts.REPLY[0]),"the first call");
+                UntilEvening.toDay(f.level(P),f.base(P),1);Talk.close(p);
+                h.assertTrue(use(f,p,LowrySite.PHONES.get(0)),"the second");
+                h.assertTrue(quarters(p)==5,"two quarters: "+quarters(p));
+                h.assertTrue(heard(p,"Hello? ...It's you again. You called an hour ago."),"an hour ago: "+Talk.lines(p));})
+            .thenSucceed();
+    }
+
+    /** On day 7 a call costs four quarters; with three nothing is spent. */
+    @GameTest(template="empty",batch="until_evening_quarters_dollar",timeoutTicks=4000)
+    public static void aDollarByDaySeven(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"dollar")
+            .thenExecute(()->{
+                UntilEvening.toDay(f.level(P),f.base(P),3);
+                var p=c[0];quarters(f,p,3);told(p);
+                h.assertTrue(LowryQuarters.CALL[3]==4,"a dollar on day 7");
+                h.assertTrue(use(f,p,LowrySite.PHONES.get(0)),"a hand on the phone");
+                h.assertTrue(quarters(p)==3&&Talk.replies(p).isEmpty(),"nothing spent");
+                var t=told(p);h.assertTrue(t.contains("It takes 4 quarters now."),"told: "+t);
+                h.assertTrue(f.own(p,P).getInt("Calls")==0,"no call");})
+            .thenSucceed();
+    }
+
+    /** The second phone is dead. */
+    @GameTest(template="empty",batch="until_evening_quarters_dead",timeoutTicks=4000)
+    public static void theDeadPhone(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"dead")
+            .thenExecute(()->{
+                var p=c[0];quarters(f,p,8);told(p);
+                h.assertTrue(use(f,p,LowrySite.PHONES.get(1)),"a hand on the dead phone");
+                h.assertTrue(quarters(p)==8&&told(p).contains(LowryTexts.DEAD_PHONE),"nothing spent, and told");})
             .thenSucceed();
     }
 }

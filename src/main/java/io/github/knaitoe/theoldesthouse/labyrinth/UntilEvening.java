@@ -227,6 +227,7 @@ public final class UntilEvening {
         var r=run(b);if(r==null)return false;
         if(LowryBlock.is(s,LowryBlock.Kind.SHUTTER))return LowryQuarters.shutter(p,r);
         if(LowryBlock.is(s,LowryBlock.Kind.BELL))return LowryQuarters.bell(p,r);
+        if(LowryBlock.is(s,LowryBlock.Kind.PHONE)){var local=pos.subtract(b);int i=LowrySite.PHONES.indexOf(local);if(i>=0)return LowryQuarters.phone(p,r,i);}
         if(LowryBlock.is(s,LowryBlock.Kind.MACHINE)||LowryBlock.is(s,LowryBlock.Kind.MACHINE_TOP)){
             var local=pos.subtract(b);
             for(int i=0;i<LowrySite.MACHINES.size();i++){var m=LowrySite.MACHINES.get(i);if(m.equals(local)||m.above().equals(local))return LowryQuarters.machine(p,r,i);}

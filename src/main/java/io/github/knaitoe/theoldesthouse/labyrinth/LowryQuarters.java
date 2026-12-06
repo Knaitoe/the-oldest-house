@@ -48,6 +48,29 @@ public final class LowryQuarters {
         Talk.ask(p,replies);return true;
     }
     static final String KEY="lowry_machine";
+    /** What a call costs, in quarters, by day index (days 1 to 17), and how deep the line's static is (lowry.line_1 to _4). */
+    public static final int[] CALL={1,2,3,4,4,4,4},DEPTH={1,1,2,3,3,4,4};
+    static final String PHONE_KEY="lowry_phone";
+    /** A hand on a phone. The second is dead. The first takes a call a day per reader on days 1 to 17, once the bay doors are down, at
+     * the day's price in lent quarters: the coins drop, the line hisses, and the voice says what it says to that call of the stay. */
+    static boolean phone(ServerPlayer p,UntilEvening.Run r,int which){
+        if(which!=0){tell(p,LowryTexts.DEAD_PHONE);return true;}
+        if(!r.bayDown)return false;
+        if(r.day>=CALL.length){tell(p,LowryTexts.DEAD_PHONE);return true;}
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
+        String today="CalledD"+r.day;if(own.getBoolean(today)){tell(p,LowryTexts.CALLED);return true;}
+        int cost=CALL[r.day];
+        if(!LowryThings.spend(p,LowryRegistry.QUARTER.get(),r.id,cost)){tell(p,LowryTexts.callShort(cost));return true;}
+        int calls=own.getInt("Calls"),call=Math.min(calls,LowryTexts.REPLY.length-1);
+        own.putInt("Calls",calls+1);own.putBoolean(today,true);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+        var at=r.base.offset(LowrySite.PHONES.get(0));var l=p.serverLevel();
+        l.playSound(null,at,LowryRegistry.COIN.get(),SoundSource.BLOCKS,.8F,1F);
+        l.playSound(null,at,LowryRegistry.LINE[DEPTH[r.day]-1].get(),SoundSource.BLOCKS,.5F,1F);
+        Talk.begin(p,PHONE_KEY,LowryTexts.VOICE_WHO);
+        for(var line:LowryTexts.VOICE[call])Talk.line(p,LowryTexts.VOICE_WHO,line);
+        Talk.ask(p,Talk.reply(LowryTexts.REPLY[call],q->Talk.line(q,LowryTexts.VOICE_WHO,LowryTexts.ANSWER[call])));
+        return true;
+    }
     /** Two lent quarters for one of a kind, out of that machine; nothing spent when the reader is short, the machine is out of it, or the
      * day has moved on since the panel opened. */
     static void buy(ServerPlayer p,UntilEvening.Run r,int machine,LowryThings.Food kind){
