@@ -223,6 +223,8 @@ public final class LowryPeople {
         // Rudd's offer and Ada's warning are day 2's only (the final review of part 3).
         else if(who==RUDD&&s.day()==1&&!own.contains("RuddDay2")){offer(p,a);return;}
         else if(who==ADA&&s.day()==1&&!own.getBoolean("AdaDay2")){own.putBoolean("AdaDay2",true);line=s.walked()?LowryTexts.ADA_GONE:LowryTexts.ADA_SACK;heard=-1;}
+        // 0.4.776: from day 7, Gil by how he came out of the beating.
+        else if(who==GIL&&r!=null)line=LowryTexts.gil(r.gilHurt==2,day,heard);
         else if(LowryTexts.named(who))line=LowryTexts.said(day,who,heard);
         else line=LowryTexts.crowd(day,who,heard);
         if(heard>=0)own.putInt(key,heard+1);

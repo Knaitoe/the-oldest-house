@@ -39,6 +39,8 @@ public final class UntilEveningPeopleTests {
     @AfterBatch(batch="until_evening_people_leaves_wait") public static void leavesWait(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_day_two") public static void dayTwo(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_kept") public static void kept(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_all_days") public static void allDays(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_people_gil_remembers") public static void gilRemembers(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_people_not_theirs") public static void notTheirs(ServerLevel l){SceneInstances.fixtureCap(null);SceneInstances.clear();UntilEveningTests.close();}
 
     static LowryPeople.State state(LiteraryTests.Fixture f){return UntilEvening.people(f.base(P));}
@@ -484,6 +486,48 @@ public final class UntilEveningPeopleTests {
                 // The old ride's day is forgotten; once the bay doors are down the reader is stamped with this stay's day (0.4.772).
                 h.assertTrue(own.getInt("LowryDay")==state(f).day(),"the old day is forgotten: "+own.getInt("LowryDay"));
                 h.assertTrue(own.getInt("Visit")==3,"what is not the ride's is kept");})
+            .thenSucceed();
+    }
+
+    /** 0.4.776: a named person's lines on a day, in turn, until the last is said again. */
+    static java.util.Set<String> lines(int day,int who){var out=new java.util.LinkedHashSet<String>();for(int i=0;i<9;i++)out.add(LowryTexts.said(day,who,i));return out;}
+    /** 0.4.776: every one of the thirteen named has two lines or more of their own on each day from day 4 to day 17, none of them said on
+     * an earlier day; the room has four to six lines a day; and Gil's two sets differ. */
+    @GameTest(template="empty",batch="until_evening_people_all_days")
+    public static void everyDayHasItsOwnWords(GameTestHelper h){
+        h.assertTrue(LowryTexts.DAYS==7,"seven days of words: "+LowryTexts.DAYS);
+        for(int who=0;who<=LowryPeople.ADA;who++)for(int day=2;day<=6;day++){
+            var mine=lines(day,who);h.assertTrue(mine.size()>=2,LowryTexts.NAMES[who]+" has two lines on day index "+day+": "+mine);
+            for(var t:mine){
+                h.assertFalse(t.isBlank(),LowryTexts.NAMES[who]+" says something on day index "+day);
+                for(int e=0;e<day;e++)h.assertFalse(lines(e,who).contains(t),LowryTexts.NAMES[who]+"'s line on day index "+day+" was said on "+e+": "+t);
+            }
+        }
+        for(int day=2;day<=6;day++){var room=LowryTexts.room(day);h.assertTrue(room.length>=4&&room.length<=6,"the room's talk on day index "+day+": "+room.length);}
+        for(int day=3;day<=6;day++)for(int i=0;i<2;i++){
+            h.assertFalse(LowryTexts.gil(true,day,i).isBlank()||LowryTexts.gil(false,day,i).isBlank(),"Gil's lines on day index "+day);
+            h.assertFalse(LowryTexts.gil(true,day,i).equals(LowryTexts.gil(false,day,i)),"Gil's two sets differ on day index "+day);
+        }
+        h.succeed();
+    }
+
+    /** 0.4.776: from day 7, Gil's lines go by how he came out of the beating: stopped by a reader, or beaten. */
+    @GameTest(template="empty",batch="until_evening_people_gil_remembers",timeoutTicks=4000)
+    public static void gilRemembers(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        inside(h,f,c,"gilremembers")
+            .thenExecute(()->{UntilEvening.toDay(l,f.base(P),3);LowryPeople.settle(l,f.base(P),UntilEvening.people(f.base(P)));})
+            .thenIdle(2)
+            .thenExecute(()->{
+                var p=c[0];var b=f.base(P);UntilEveningTradeTests.emptyHand(p);
+                LowryWatch.gilHurt(b,2);
+                talkTo(f,p,LowryPeople.GIL);
+                h.assertTrue(Talk.choose(p,LowryTexts.NOT_NOW),"the coat's offer put off: "+Talk.replies(p));
+                var gil=talkTo(f,p,LowryPeople.GIL);
+                h.assertTrue(gil.saidWithin(LowryTexts.gil(true,3,0),40),"somebody stood up for him: "+LowryTexts.gil(true,3,0));
+                LowryWatch.gilHurt(b,1);
+                gil=talkTo(f,p,LowryPeople.GIL);
+                h.assertTrue(gil.saidWithin(LowryTexts.gil(false,3,1),40),"his ribs: "+LowryTexts.gil(false,3,1));})
             .thenSucceed();
     }
 }

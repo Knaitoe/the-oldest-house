@@ -53,6 +53,8 @@ public final class LowryWatch {
     /** For tests: whether a reader is on watch. */
     public static boolean watching(BlockPos b,UUID id){var r=UntilEvening.run(b);return r!=null&&r.watchers.contains(id);}
     /** For tests and part 6: how Gil came out of the beating: 0 not yet, 1 beaten, 2 stopped by a reader. */
+    /** For tests: how Gil came out of the beating (1 beaten, 2 stopped). */
+    public static void gilHurt(BlockPos b,int hurt){var r=UntilEvening.run(b);if(r!=null)r.gilHurt=hurt;}
     public static int gilHurt(BlockPos b){var r=UntilEvening.run(b);return r==null?0:r.gilHurt;}
 
     private static void tell(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line),true);}
