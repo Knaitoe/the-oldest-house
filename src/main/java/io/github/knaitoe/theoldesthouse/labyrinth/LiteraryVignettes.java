@@ -143,6 +143,8 @@ public final class LiteraryVignettes {
         if(place==LabyrinthPlace.COLD_ROOM&&!ColdRoom.dealable(d,p))return false;
         // 0.4.770: Until Evening is not dealt until its story can be finished.
         if(place==LabyrinthPlace.UNTIL_EVENING&&!UntilEvening.dealable(d,p))return false;
+        // 0.4.779: Tether is not dealt until its story can be finished.
+        if(place==LabyrinthPlace.TETHER&&!Tether.dealable(d,p))return false;
         // 0.4.672: Fallow is not dealt until part 2.
         if(place==LabyrinthPlace.FALLOW&&!Fallow.dealable(d,p))return false;
         // 0.4.707: The list is dealt from ten crossings down, to a reader who has not had night one.
@@ -205,6 +207,7 @@ public final class LiteraryVignettes {
         if(place==LabyrinthPlace.WAXWORKS){Waxworks.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.COLD_ROOM){ColdRoom.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.UNTIL_EVENING){UntilEvening.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
+        if(place==LabyrinthPlace.TETHER){Tether.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.FALLOW){Fallow.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.THE_LIST){TheList.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.LAST_ORDERS){LastOrders.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
@@ -524,6 +527,7 @@ public final class LiteraryVignettes {
         if(LastSeen.locked(p))return true;
         if(Fallow.locked(p))return true;
         if(UntilEvening.locked(p))return true;
+        if(Tether.locked(p))return true;
         // 0.4.706: The list's night one, from the seed house's door rolling shut.
         if(TheListNight.locked(p))return true;
         // 0.4.709: nor while the reader has hold of one of the five, or the hook in them.

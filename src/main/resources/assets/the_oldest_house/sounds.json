@@ -7571,5 +7571,14 @@
       }
     ],
     "subtitle": "subtitles.the_oldest_house.lowry.power"
+  },
+  "bleed.tether": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:bleed/tether",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.bleed.tether"
   }
 }

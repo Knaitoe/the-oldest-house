@@ -45,12 +45,13 @@ public final class SceneInstances {
      * 0.4.563: and Camp Blood, whose man and his schedule are kept by copy (his own key, LiteraryVignettes.actorId; CarcassHunt.baseOf).
      * 0.4.685: and A Little Longer, one reader's evening (its plan: "one private story instance per reader"), and the sleeping King,
      * one dream to a party (its proposal), both already kept by where they stand (LongerRowan.SHOPS, KingSleep), and never registered.
+     * 0.4.779: and Tether, one reader to a station, as the owner's design has it ("vignettes are not shared").
      */
     private static final Set<LabyrinthPlace> COPYABLE=EnumSet.of(LabyrinthPlace.CONFESSION,LabyrinthPlace.HOLY_RABBIT,LabyrinthPlace.WHEEL,LabyrinthPlace.SECOND_WAITRESS,LabyrinthPlace.MISSING_SLEEP,LabyrinthPlace.WHALE,LabyrinthPlace.PHONE_CANOE,LabyrinthPlace.HARRIGAN,LabyrinthPlace.LAKE_HOUSE,LabyrinthPlace.HIDE_AND_CLAP,LabyrinthPlace.DARE_IN_THE_DARK,LabyrinthPlace.WINCHESTER,LabyrinthPlace.WHISTLERS,LabyrinthPlace.WORK_PRINT,LabyrinthPlace.POLAROID_TRAIL,LabyrinthPlace.LAST_SWIMMER,LabyrinthPlace.PEOPLE_LIGHTS,LabyrinthPlace.PLACE_FOR_YOU,LabyrinthPlace.SECOND_PERSON,LabyrinthPlace.VACANT_POSSESSION,LabyrinthPlace.BIKE_NIGHT,LabyrinthPlace.PELL_HOUSE,
         LabyrinthPlace.LAST_CROSSING,LabyrinthPlace.PINEHOOK,LabyrinthPlace.ONES_INSIDE,LabyrinthPlace.GOATMAN,LabyrinthPlace.GHOSTS_SET,LabyrinthPlace.SHALLOWS,
         LabyrinthPlace.MARSH_SUPPER,LabyrinthPlace.TALL_GRASS,LabyrinthPlace.GROWING_THINGS,LabyrinthPlace.POLYBIUS,LabyrinthPlace.LAST_ORDERS,LabyrinthPlace.SEANCE,
         LabyrinthPlace.MOVIE_NIGHT,LabyrinthPlace.COSTUME_NIGHT,LabyrinthPlace.WINTER_LAKE,LabyrinthPlace.CAMP_BLOOD,
-        LabyrinthPlace.LITTLE_LONGER,LabyrinthPlace.SLEEPING_KING,LabyrinthPlace.THE_LIST,LabyrinthPlace.WAXWORKS,LabyrinthPlace.COLD_ROOM,LabyrinthPlace.UNTIL_EVENING);
+        LabyrinthPlace.LITTLE_LONGER,LabyrinthPlace.SLEEPING_KING,LabyrinthPlace.THE_LIST,LabyrinthPlace.WAXWORKS,LabyrinthPlace.COLD_ROOM,LabyrinthPlace.UNTIL_EVENING,LabyrinthPlace.TETHER);
     /**
      * 0.4.551 (owner, 13 November: "All multiplayer vignettes should be hooked through that system. If full"): the stories written
      * for a party, and how many readers one copy of each holds. A copy whose places are all held ({@link #held}) is full: the next

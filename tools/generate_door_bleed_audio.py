@@ -111,6 +111,7 @@ ROWS = {
     'waxworks': 'Ventilation hums in an empty building, behind a door',
     'cold_room': 'Wind presses at a window, behind a door',
     'until_evening': 'An engine idles and wind drives snow, behind a door',
+    'tether': 'Air hisses through a seal, behind a door',
     'last_seen': 'Traffic passes and pigeons coo, behind a door',
     'fallow': 'Wind goes over wheat behind a door',
     'the_list': 'Crickets and a dog behind a door',
@@ -593,6 +594,16 @@ def tall_grass():
 
 
 # --------------------------------------------------------------------------------------------- rooms heard as their own sounds
+def seal_hiss():
+    # Air going out through a door's seal toward nothing: a thin, steady hiss with a slow pull in it, and under it no room at all.
+    n = seconds(3.4)
+    t = times(n)
+    pull = .8 + .2 * np.sin(2 * np.pi * t / 3.4 + .7)
+    hiss = band(noise(n), 900, 2600) * pull
+    whistle = np.sin(2 * np.pi * np.cumsum(1480 + 25 * np.sin(2 * np.pi * .4 * t)) / RATE) * .06 * pull
+    return (hiss / np.max(np.abs(hiss)) + whistle) * adsr(n, .4, .5)
+
+
 def own(*parts, length=3.4):
     """A room's own sounds through its door: each (file, when it starts, how loud, what it is cut above, where in the file it
     begins, how much of it)."""
@@ -693,6 +704,7 @@ MAKERS = {
     'not_yet': own(('not_yet/hum', 0, 1, 1400, 0, 3.4), ('not_yet/tick', .9, .7, 2600), ('not_yet/tick', 2.1, .7, 2600)),
     'waxworks': own(('waxworks/room', 0, 1, 1200, 0, 3.4)),
     'cold_room': own(('cold_room/room', 0, 1, 1400, 0, 3.6)),
+    'tether': seal_hiss,
     'until_evening': own(('backseat/idle', 0, .7, 700, 0, 3.4), ('fallow/wind', 0, .9, 1600, .3, 3.4)),
     'last_seen': own(('last_seen/traffic', 0, .8, 1800, .5, 3.4), ('last_seen/pigeons', 1.3, .7, 2400)),
     'fallow': own(('fallow/wind', 0, 1, 1600, .3, 3.4), ('fallow/insects', 1.0, .5, 2600, .4, 2.0)),

@@ -772,7 +772,10 @@ public enum LabyrinthPlace {
     COLD_ROOM("cold_room",Kind.RECURRING,260,new BoundingBox(ColdSite.WEST,ColdSite.BOTTOM,ColdSite.NORTH,ColdSite.EAST,ColdSite.TOP,0),literaryEntry()),
     /** 0.4.770, Until Evening (UntilEvening, docs/UNTIL_EVENING_0_4_770.md): Lowry Transfer, a bus terminal on a prairie highway in a
      * blizzard, reached by the night coach (LowrySite). This part, the place, the ride in and the step down at the bay. Not dealt until the story can be finished. */
-    UNTIL_EVENING("until_evening",Kind.ONE_SHOT,261,new BoundingBox(-48,-5,-200,24,18,1),literaryEntry());
+    UNTIL_EVENING("until_evening",Kind.ONE_SHOT,261,new BoundingBox(-48,-5,-200,24,18,1),literaryEntry()),
+    /** 0.4.779, Tether (Tether, docs/TETHER_0_4_779.md): a station above the Earth in the void, its module, airlock and hull (TetherSite).
+     * This part, the place, coming in and the airlock. Each reader has a copy of their own. Not dealt until the story can be finished. */
+    TETHER("tether",Kind.ONE_SHOT,262,new BoundingBox(TetherSite.WEST,TetherSite.BOTTOM,TetherSite.NORTH,TetherSite.EAST,TetherSite.TOP,TetherSite.SOUTH),literaryEntry());
 
     /** What a place is to the dealer. */
     public enum Kind {
