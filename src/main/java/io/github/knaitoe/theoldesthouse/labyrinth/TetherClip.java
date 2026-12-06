@@ -94,11 +94,17 @@ public final class TetherClip {
     /**
      * The save: today's spent, the fall and its speed gone, and the reader standing where the line takes them, facing as they were.
      * Outside the House that is the last solid block within {@link #REACH}; else the ground below them (not below the world's floor);
-     * else the last solid block wherever it is; else where they would wake. True when they were moved.
+     * else the last solid block wherever it is; else where they would wake. In the House, the House takes them back to the last door they
+     * came through (LabyrinthDoors.sendBack), which may not open where it did; with no way back they stay where they are, unhurt, or,
+     * below the floor, go to their last solid block. True when they were moved, or are being.
      */
     public static boolean save(ServerPlayer p,boolean below){
         var own=own(p);own.putLong("ClipDay",HouseCalendar.today(p.server));LiteraryVignettes.save(LabyrinthData.get(p.server),p.getUUID(),Tether.PLACE,own);
         still(p);
+        if(HouseDimensions.isHouseDimension(p.level().dimension())){
+            if(LabyrinthDoors.sendBack(p,6,4,12,q->{}))return true;
+            if(!below)return false;
+        }
         var to=where(p,below);p.teleportTo(to.level(),to.at().x,to.at().y,to.at().z,p.getYRot(),p.getXRot());still(p);
         return true;
     }

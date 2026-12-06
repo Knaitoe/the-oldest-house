@@ -103,6 +103,9 @@ public final class TetherTests {
     @AfterBatch(batch="tether_far_from_the_last_block_they_are_set_down_below") public static void done46(ServerLevel l){close();}
     @AfterBatch(batch="tether_below_the_floor_the_line_takes_them_back") public static void done47(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_clip_catches_before_the_strip") public static void done48(ServerLevel l){close();}
+    @AfterBatch(batch="tether_in_the_halls_the_house_returns_them") public static void done49(ServerLevel l){close();}
+    @AfterBatch(batch="tether_one_day_for_both") public static void done50(ServerLevel l){close();}
+    @AfterBatch(batch="tether_with_no_way_back_they_stay") public static void done51(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
      * miniature and name on the stair; dealt from depth 8 to a reader who has heard the growl, and never again once finished. */
@@ -850,6 +853,46 @@ public final class TetherTests {
             h.assertTrue(TetherClip.spentToday(p)&&p.getHealth()==p.getMaxHealth(),"the clip caught it: "+p.getHealth());
             h.assertFalse(Keepsakes.record(p).contains("StripDay"),"the Strip's day is left: "+Keepsakes.record(p));
         }finally{clear(h,ground);}
+        close();h.succeed();
+    }
+
+    /** A reader in the halls with their own clip, hurtable: the move between dimensions acknowledged, as a client would. */
+    private static ServerPlayer clippedInHalls(LiteraryTests.Fixture f,String name){
+        var p=inHalls(f,name);p.hasChangedDimension();vulnerable(p);p.getInventory().add(LiteraryVignettes.mark(p,P,"Clip",new ItemStack(TetherRegistry.CLIP.get())));return p;
+    }
+
+    /** 0.4.781: in the halls, a fall that would kill is caught and the House takes the reader back to the last door they came through. */
+    @GameTest(template="empty",batch="tether_in_the_halls_the_house_returns_them",timeoutTicks=400)
+    public static void inTheHallsTheHouseReturnsThemToTheirDoor(GameTestHelper h){
+        var f=fixture(h);var p=clippedInHalls(f,"tether_well");
+        f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,Vec3.atBottomCenterOf(f.origin.offset(8,0,0)),0F,true));
+        p.hurt(p.damageSources().fall(),40);
+        h.assertTrue(p.isAlive()&&p.getHealth()==p.getMaxHealth(),"alive and unhurt: "+p.getHealth());
+        h.assertTrue(LabyrinthDoors.isBusy(p),"the House is taking them back to their door");
+        h.assertTrue(TetherClip.spentToday(p),"the day's save spent");
+        close();h.succeed();
+    }
+
+    /** 0.4.781: one save a day, inside and outside alike: a save out in the world spends the one in the halls. */
+    @GameTest(template="empty",batch="tether_one_day_for_both",timeoutTicks=200)
+    public static void oneDayForBoth(GameTestHelper h){
+        var f=fixture(h);var ground=h.absolutePos(new BlockPos(1,1,1));var p=clipped(f,"tether_both",ground);
+        try{
+            h.assertTrue(caught(p,40),"caught out in the world");
+            p.teleportTo(f.in,f.origin.getX()+.5,f.origin.getY()+2,f.origin.getZ()+.5,0,0);
+            h.assertTrue(TetherClip.acts(p)&&!caught(p,40),"in the halls the same day, not caught");
+        }finally{clear(h,ground);}
+        close();h.succeed();
+    }
+
+    /** 0.4.781: in the halls with no way back, the fall is still caught: the reader stays where they landed, unhurt, and the day is spent. */
+    @GameTest(template="empty",batch="tether_with_no_way_back_they_stay",timeoutTicks=200)
+    public static void withNoWayBackTheyStayWhereTheyFell(GameTestHelper h){
+        var f=fixture(h);var p=clippedInHalls(f,"tether_nowhere");var at=p.position();
+        p.hurt(p.damageSources().fall(),40);
+        h.assertTrue(p.isAlive()&&p.getHealth()==p.getMaxHealth(),"alive and unhurt: "+p.getHealth());
+        h.assertTrue(p.level()==f.in&&p.position().distanceTo(at)<.01&&!LabyrinthDoors.isBusy(p),"where they landed: "+p.level().dimension().location()+" "+p.position());
+        h.assertTrue(TetherClip.spentToday(p),"the day's save spent");
         close();h.succeed();
     }
 
