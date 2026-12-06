@@ -4,6 +4,7 @@ import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
 import io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.LowryCoach;
+import io.github.knaitoe.theoldesthouse.labyrinth.LowryOut;
 import io.github.knaitoe.theoldesthouse.labyrinth.LowryRegistry;
 import io.github.knaitoe.theoldesthouse.labyrinth.LowryRide;
 import io.github.knaitoe.theoldesthouse.labyrinth.LowrySite;
@@ -83,7 +84,9 @@ public final class LowryRideClient {
         if(!inPlace(b,me.position())){if(now-received>40)clear();return;}
         leg=leg(r);legTicks=(int)Mth.clamp(now-r.legStart(),0,Integer.MAX_VALUE);sinceShut=r.doorShutAt()<0?-1:(int)Mth.clamp(now-r.doorShutAt(),0,Integer.MAX_VALUE);
         speed=LowryRide.speed(leg,legTicks);distance=LowryRide.distance(leg,legTicks);
-        float white=(float)LowryRide.whiteout(leg,legTicks,sinceShut);
+        // 0.4.777: past the cut's bend the snow comes down white (LowryOut).
+        cutWhite=LowryOut.pastTheBend(b,me.position())?Math.min(1F,cutWhite+1F/LowryOut.CUT_WHITE):0;
+        float white=white();
         boolean aboard=LowryCoach.aboard(r.coachOrigin(),me.position());
         var eye=BlockPos.containing(me.getEyePosition());boolean outdoors=mc.level.canSeeSky(eye);
         boolean waiting=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(b)).contains(me.position());
@@ -203,7 +206,9 @@ public final class LowryRideClient {
     }
 
     // ------------------------------------------------------------------ fog
-    private static float white(){return ride==null?0:(float)LowryRide.whiteout(leg,legTicks,sinceShut);}
+    /** 0.4.777: how white it has come down past the cut's bend. */
+    private static float cutWhite;
+    private static float white(){return ride==null?0:Math.max(cutWhite,(float)LowryRide.whiteout(leg,legTicks,sinceShut));}
     @SubscribeEvent public static void fog(ViewportEvent.RenderFog e){
         if(fog==Fog.NONE||ride==null)return;
         float w=white();float end=Mth.lerp(w,leg==LowryRide.Leg.OUT?DAY_END:fog==Fog.RIDING?RIDING_END:OUT_END,WHITE_END);

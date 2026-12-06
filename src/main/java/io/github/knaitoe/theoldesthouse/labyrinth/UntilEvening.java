@@ -123,6 +123,8 @@ public final class UntilEvening {
          * out; the overworld day of the night the stay's readers rode in (-1 before); since when every reader has been aboard B (-1 while
          * one is not); when Rudd last turned to one (-1 before); and whether the stay is over, every reader out. */
         final Set<UUID> boarded=new LinkedHashSet<>(),offered=new LinkedHashSet<>();long rideDay=-1,aboardAt=-1,lastOffer=-1;boolean ended;
+        /** 0.4.777 (LowryOut): since when each reader past the cut's bend has been there. */
+        final Map<UUID,Long> cutAt=new HashMap<>();
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;Arrays.fill(need,LowryBox.NEED);for(int i=0;i<LowryBox.SIX;i++)share.add(new ArrayList<>());for(var m:stock)System.arraycopy(LowryBox.STOCK,0,m,0,m.length);}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         /** How far into the day, in ticks of somebody being in the copy (the clock stands while it is empty). */
@@ -169,6 +171,8 @@ public final class UntilEvening {
     @Nullable public static LowryPeople.State people(BlockPos b){var r=run(b);return r==null?null:state(r);}
     /** Whether this place has anything going on in memory; a reader who logs back in where it has not arrives again. */
     public static boolean running(BlockPos b){return RUNS.containsKey(b.asLong());}
+    /** For tests: whether a reader is on a copy's roll. */
+    public static boolean onRoll(BlockPos b,UUID id){var r=run(b);return r!=null&&r.roll.contains(id);}
     public static void clearAll(){RUNS.clear();TURNED_AWAY.clear();}
     @SubscribeEvent public static void stopped(ServerStoppedEvent e){clearAll();}
     /** Every stay that has begun is saved as it stands before the server stops, its clock with it. */
@@ -361,6 +365,16 @@ public final class UntilEvening {
     /** What of a reader's own record is a stay's, forgotten on a new ride: what they heard (part 2), and (the final review of part 5) what
      * they took, gave, called, traded, lost at cards, stole and saw by night. */
     static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda|Stood|Plate|AtePlate|PlateDown|PlateGiven|TookCandy");
+    /** What of a reader's own record is a stay's, forgotten: on a new ride, and (0.4.777) when they walk the cut (LowryOut). */
+    static void forget(CompoundTag own){
+        for(var k:new String[]{"Kiosk","Committed",LowryThings.OWED,"LowryRun","RuddDay2","AdaDay2","LowryDay"})own.remove(k);
+        for(var k:List.copyOf(own.getAllKeys()))if(STAY.matcher(k).matches())own.remove(k);
+    }
+    /** 0.4.777: a reader who walked the cut (LowryOut) off the stay's roll, and out of whatever else it keeps of them. */
+    static void letGo(Run r,UUID id){
+        for(var set:List.of(r.roll,r.committed,r.down,r.table,r.stood,r.watchers,r.kept,r.boarded,r.offered))set.remove(id);
+        r.at.remove(id);r.laid.remove(id);r.cutAt.remove(id);
+    }
     /** A reader comes in: the copy's ride begins if it has none, and the reader is put aboard the coach the ride is in. */
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var l=p.serverLevel();long now=l.getGameTime();
@@ -372,9 +386,7 @@ public final class UntilEvening {
         if(r.rideDay<0)r.rideDay=l.getServer().overworld().getDayTime()/24000L;
         if(own.getLong("LowryRun")!=r.id){
             // A new ride: nothing of an old one is the reader's on it, neither what they carry nor what they bought, were owed or chose.
-            LowryThings.reclaim(p);own.remove("Kiosk");own.remove("Committed");own.remove(LowryThings.OWED);own.putLong("LowryRun",r.id);
-            own.remove("RuddDay2");own.remove("AdaDay2");own.remove("LowryDay");
-            for(var k:List.copyOf(own.getAllKeys()))if(STAY.matcher(k).matches())own.remove(k);
+            LowryThings.reclaim(p);forget(own);own.putLong("LowryRun",r.id);
             // 0.4.774: the bar as they board, to be put back when they leave.
             LowryHunger.snapshot(p,own);
         }
