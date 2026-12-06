@@ -83,7 +83,10 @@ public final class UntilEvening {
         @Nullable LowryBox.Stock box;
         /** 0.4.774: the Ashby six's own gauges and what is in each one's lap, by who, and the last day index they ate at midday on. */
         final int[] need=new int[LowryBox.SIX];final List<List<ItemStack>> share=new ArrayList<>();int ate=-1;
-        Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;Arrays.fill(need,LowryBox.NEED);for(int i=0;i<LowryBox.SIX;i++)share.add(new ArrayList<>());}
+        /** 0.4.775: what each machine holds, by machine (LowrySite.MACHINES) and kind (LowryThings.Food), and whether the cash drawer's
+         * roll has been taken. */
+        final int[][] stock=new int[LowrySite.MACHINES.size()][LowryBox.STOCK.length];boolean drawer;
+        Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;Arrays.fill(need,LowryBox.NEED);for(int i=0;i<LowryBox.SIX;i++)share.add(new ArrayList<>());for(var m:stock)System.arraycopy(LowryBox.STOCK,0,m,0,m.length);}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         /** How far into the day, in ticks of somebody being in the copy (the clock stands while it is empty). */
         int dayT(){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-dayStart));}
@@ -220,6 +223,14 @@ public final class UntilEvening {
         if(LowryBlock.is(s,LowryBlock.Kind.REAR_DOOR)||LowryBlock.is(s,LowryBlock.Kind.REAR_DOOR_TOP))return rearDoor(p,b,pos);
         if(LowryBlock.is(s,LowryBlock.Kind.CHAIR_ROW))return lieDown(p,b,pos);
         if(LowryBlock.is(s,LowryBlock.Kind.BOX)){var r=run(b);return r!=null&&LowryBox.open(p,r);}
+        // 0.4.775, part 5: the ticket window's shutter and bell, and the machines.
+        var r=run(b);if(r==null)return false;
+        if(LowryBlock.is(s,LowryBlock.Kind.SHUTTER))return LowryQuarters.shutter(p,r);
+        if(LowryBlock.is(s,LowryBlock.Kind.BELL))return LowryQuarters.bell(p,r);
+        if(LowryBlock.is(s,LowryBlock.Kind.MACHINE)||LowryBlock.is(s,LowryBlock.Kind.MACHINE_TOP)){
+            var local=pos.subtract(b);
+            for(int i=0;i<LowrySite.MACHINES.size();i++){var m=LowrySite.MACHINES.get(i);if(m.equals(local)||m.above().equals(local))return LowryQuarters.machine(p,r,i);}
+        }
         return false;
     }
     /**
@@ -510,6 +521,8 @@ public final class UntilEvening {
         if(saved.contains("Box")){r.box=new LowryBox.Stock(r.id);r.box.fromTag(saved.getList("Box",Tag.TAG_COMPOUND),l.registryAccess());}
         if(saved.contains("Need")){var n=saved.getIntArray("Need");for(int i=0;i<Math.min(LowryBox.SIX,n.length);i++)r.need[i]=Math.max(0,Math.min(LowryHunger.MAX,n[i]));}
         r.ate=saved.contains("Ate")?saved.getInt("Ate"):-1;
+        if(saved.contains("Stock")){var n=saved.getIntArray("Stock");int k=0;for(var m:r.stock)for(int i=0;i<m.length;i++,k++)if(k<n.length)m[i]=Math.max(0,Math.min(LowryBox.STOCK[i],n[k]));}
+        r.drawer=saved.getBoolean("Drawer");
         var shares=saved.getList("Shares",Tag.TAG_LIST);
         for(int i=0;i<Math.min(LowryBox.SIX,shares.size());i++){var one=shares.getList(i);for(int k=0;k<one.size();k++){var s=ItemStack.parseOptional(l.registryAccess(),one.getCompound(k));if(!s.isEmpty())r.share.get(i).add(s);}}
         r.bayDown=saved.getBoolean("BayDown");r.day=Math.max(0,Math.min(BOARD.length-1,saved.getInt("Day")));r.dayStart=now-Math.max(0,saved.getInt("DayT"));r.roomLine=saved.getInt("RoomLine");r.spoke=saved.contains("Spoke")?saved.getInt("Spoke"):-1;r.walked=saved.getBoolean("Walked");
@@ -522,6 +535,7 @@ public final class UntilEvening {
         var down=new ListTag();for(var id:r.committed)down.add(StringTag.valueOf(id.toString()));t.put("Committed",down);t.putBoolean("BayDown",r.bayDown);
         if(r.box!=null)t.put("Box",r.box.createTag(l.registryAccess()));
         t.putIntArray("Need",r.need);t.putInt("Ate",r.ate);
+        var stock=new int[r.stock.length*LowryBox.STOCK.length];int k=0;for(var m:r.stock)for(int n:m)stock[k++]=n;t.putIntArray("Stock",stock);t.putBoolean("Drawer",r.drawer);
         var shares=new ListTag();for(var lap:r.share){var one=new ListTag();for(var s:lap)if(!s.isEmpty())one.add(s.save(l.registryAccess()));shares.add(one);}t.put("Shares",shares);
         t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);

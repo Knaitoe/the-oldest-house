@@ -47,6 +47,8 @@ public final class LowryBox {
     static final int SIX=6;
     /** Where a person's own gauge starts. */
     static final int NEED=16;
+    /** The Ashby camp's machine, by its index in LowrySite.MACHINES. */
+    static final int ASHBY_MACHINE=2;
 
     /** The camp's box: twenty-seven slots, for the terminal's own food lent in this run and nothing else. */
     public static final class Stock extends SimpleContainer {
@@ -77,12 +79,13 @@ public final class LowryBox {
     public static @Nullable Container box(BlockPos b){var r=UntilEvening.run(b);return r==null?null:r.box;}
     static ItemStack lent(ItemStack s,long run){CustomData.update(DataComponents.CUSTOM_DATA,s,t->t.putLong(LowryThings.LENT,run));return s;}
 
-    /** From the dawn into day 4: the box filled from the machine, once, and set in its cell, and every machine broken open. Called again
+    /** From the dawn into day 4: the box filled from the camp's machine (0.4.775: what is left in it), once, and set in its cell, and every machine broken open. Called again
      * whenever the stay is past day 4, so a stay brought back or a copy built again has them as they were. */
     static void breakOpen(ServerLevel l,UntilEvening.Run r){
         if(r.box==null){
             r.box=new Stock(r.id);var kinds=LowryThings.Food.values();
-            for(int i=0;i<kinds.length;i++)r.box.addItem(lent(LowryThings.food(kinds[i],STOCK[i]),r.id));
+            var left=r.stock[ASHBY_MACHINE];
+            for(int i=0;i<kinds.length;i++)if(left[i]>0)r.box.addItem(lent(LowryThings.food(kinds[i],left[i]),r.id));
         }
         var at=r.base.offset(LowrySite.BOX);if(!l.isLoaded(at))return;
         var want=LowryBlock.of(LowryBlock.Kind.BOX,Direction.EAST,0);

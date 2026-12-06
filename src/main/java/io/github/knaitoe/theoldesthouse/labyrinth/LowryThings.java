@@ -79,6 +79,16 @@ public final class LowryThings {
         for(int i=0;i<owed.size();i++){var s=ItemStack.parseOptional(p.registryAccess(),owed.getCompound(i));if(s.is(item)&&lentIn(s)==run)return true;}
         return false;
     }
+    /** 0.4.775: how many of a kind lent in this run a reader carries. */
+    static int count(ServerPlayer p,Item item,long run){
+        int n=0;var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(s.is(item)&&lentIn(s)==run)n+=s.getCount();}return n;
+    }
+    /** 0.4.775: takes {@code n} of a kind lent in this run from what a reader carries, or nothing if they have fewer. True when taken. */
+    static boolean spend(ServerPlayer p,Item item,long run,int n){
+        if(n<0||count(p,item,run)<n)return false;
+        var inv=p.getInventory();for(int i=0;i<inv.getContainerSize()&&n>0;i++){var s=inv.getItem(i);if(s.is(item)&&lentIn(s)==run){int k=Math.min(n,s.getCount());s.shrink(k);n-=k;if(s.isEmpty())inv.setItem(i,ItemStack.EMPTY);}}
+        inv.setChanged();return true;
+    }
     /** Lends a thing: marked with the run; the ticket to an empty hand, anything else to the inventory, and what will not fit owed in the
      * reader's own record (which the caller saves). */
     public static void lend(ServerPlayer p,ItemStack s,long run,CompoundTag own){

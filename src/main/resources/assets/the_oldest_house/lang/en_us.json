@@ -2288,5 +2288,12 @@
   "subtitles.the_oldest_house.lowry.speaker": "A voice on the loudspeaker",
   "item.the_oldest_house.lowry_crackers": "Crackers",
   "item.the_oldest_house.lowry_nuts": "Peanuts",
-  "item.the_oldest_house.lowry_soda": "Soda"
+  "item.the_oldest_house.lowry_soda": "Soda",
+  "subtitles.the_oldest_house.lowry.vend": "Machine drops a snack",
+  "subtitles.the_oldest_house.lowry.coin": "Coins drop",
+  "subtitles.the_oldest_house.lowry.line_1": "Phone line hisses",
+  "subtitles.the_oldest_house.lowry.line_2": "Phone line crackles",
+  "subtitles.the_oldest_house.lowry.line_3": "Phone line breaks up",
+  "subtitles.the_oldest_house.lowry.line_4": "Phone line roars",
+  "subtitles.the_oldest_house.lowry.blow": "Blows land"
 }

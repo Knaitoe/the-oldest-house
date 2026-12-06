@@ -89,6 +89,12 @@ public final class LowryTexts {
     public static final String[] SAW={"I saw that.","That's from the count. I count it every morning.","Hey. Hey, that's ours.","Hungry?",
         "Put it back.",""};
     public static final String SAW_ANYONE="I saw that.";
+
+    /** 0.4.775, part 5: the ticket window's cash drawer, on day 1 and after. */
+    public static final String DRAWER="Under the shutter the cash drawer stands open. There is a roll of quarters in it.";
+    public static final String DRAWER_EMPTY="The cash drawer is empty.",DRAWER_SHUT="The cash drawer is locked.";
+    /** The snack machines: the talk panel's title and line, short of quarters, and broken open from day 4. */
+    public static final String MACHINE_WHO="The machine",MACHINE="Fifty cents.",MACHINE_SHORT="You haven't the quarters.",MACHINE_EMPTY="It has been broken open and emptied.";
     /** The kiosk's clerk, in turn. */
     public static final String[] CLERK={"Exact change if you can manage it.","Roads are closed past Lowry. They'll have you in by midnight."};
     /** Rudd on day 2, the first time a reader comes to him: a bar from his bus's machine, and what he says to a yes or a no. */

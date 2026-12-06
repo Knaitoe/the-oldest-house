@@ -5,7 +5,9 @@
 - the kiosk's register keyed and its drawer, and the kiosk's bell rung once;
 - the terminal's lights humming (a loop);
 - the bay doors rolling down, slat over slat, to the floor;
-- 0.4.772: the loudspeaker's chime, and a voice through it, words lost in the horn (the caption carries them).
+- 0.4.772: the loudspeaker's chime, and a voice through it, words lost in the horn (the caption carries them);
+- 0.4.775: a snack machine taking coins and dropping what was chosen; coins into a pay phone; the line's static in four depths, each
+  worse than the last; and blows, dull and close.
 
 Synthesized from oscillators and noise with Movie Night's building blocks; no recordings. The loops are made to wrap: every tone
 has a whole number of cycles in the loop, every swell repeats a whole number of times, and their noise is shaped in one pass over
@@ -26,6 +28,13 @@ ROWS = {
     'bay_door': ('Bay doors roll down', 32),
     'chime': ('Loudspeaker chimes', 48),
     'speaker': ('A voice on the loudspeaker', 48),
+    'vend': ('Machine drops a snack', 16),
+    'coin': ('Coins drop', 8),
+    'line_1': ('Phone line hisses', 6),
+    'line_2': ('Phone line crackles', 6),
+    'line_3': ('Phone line breaks up', 6),
+    'line_4': ('Phone line roars', 6),
+    'blow': ('Blows land', 16),
 }
 LOOPS = {'engine': 4.0, 'idle': 3.0, 'wind': 6.0, 'hum': 4.0}
 ASSET_ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
@@ -226,7 +235,82 @@ def speaker():
     return out + band(rng.standard_normal(n), 1000, 6000) * 0.01
 
 
-MAKERS = {'engine': engine, 'idle': idle, 'wind': wind, 'coach_door': coach_door, 'register': register, 'kiosk_bell': kiosk_bell, 'hum': hum, 'bay_door': bay_door, 'chime': chime, 'speaker': speaker}
+def coins(out, start, count):
+    # Coins down a chute: each a bright clink with its own ring, a little quicker each time, the last one landing in the box.
+    at = start
+    for i in range(count):
+        k = seconds(0.18)
+        t = times(k)
+        f = 3200 + 900 * rng.random()
+        clink = sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t / d) for m, a, d in ((1, 1.0, 0.05), (1.47, 0.5, 0.03), (2.3, 0.3, 0.02)))
+        k2 = seconds(0.01)
+        place(out, band(rng.standard_normal(k2), 2500, 9000) * envelope(k2, 0.0002, 0.003) * 0.4, at)
+        place(out, clink * 0.35, at)
+        at += 0.16 - 0.02 * i + 0.03 * rng.random()
+    return at
+
+
+def vend():
+    n = seconds(1.8)
+    out = np.zeros(n)
+    # Two coins in, the motor turning the coil, and what was chosen dropping into the tray.
+    at = coins(out, 0.0, 2)
+    k = seconds(0.7)
+    t = times(k)
+    motor = (np.sin(2 * np.pi * 110 * t) * 0.6 + band(rng.standard_normal(k), 200, 1200) * 0.4) * adsr(k, 0.05, 0.1) * (0.8 + 0.2 * np.sin(2 * np.pi * 9 * t))
+    place(out, motor * 0.35, at + 0.1)
+    k = seconds(0.3)
+    t = times(k)
+    thunk = (band(rng.standard_normal(k), 60, 600) + np.sin(2 * np.pi * 80 * t) * 0.7) * envelope(k, 0.001, 0.06)
+    place(out, thunk * 0.9, at + 0.9)
+    return out
+
+
+def coin():
+    n = seconds(1.0)
+    out = np.zeros(n)
+    coins(out, 0.0, 3)
+    return out
+
+
+def line(depth):
+    def make():
+        n = seconds(5.0)
+        t = times(n)
+        # The line: a hiss that grows with the depth, crackle that comes in bursts, and from the third depth the line dropping out
+        # and coming back, a roar over all of it at the last.
+        hiss = band(rng.standard_normal(n), 400, 3400) * (0.08 + 0.1 * depth)
+        crackle = np.zeros(n)
+        for _ in range(int(20 * depth)):
+            k = seconds(0.004 + 0.01 * rng.random())
+            place(crackle, band(rng.standard_normal(k), 1000, 6000) * envelope(k, 0.0003, 0.003) * (0.3 + 0.4 * rng.random()), rng.random() * 4.9)
+        out = hiss + crackle * (0.4 + 0.2 * depth)
+        if depth >= 3:
+            gate = (np.sin(2 * np.pi * (0.6 + 0.3 * depth) * t + rng.random() * 6) > -0.3 + 0.2 * (depth - 3)).astype(float)
+            out = out * (0.25 + 0.75 * band(gate, 0.1, 30))
+        if depth >= 4:
+            out = out + band(rng.standard_normal(n), 80, 900) * 0.35
+        return out * adsr(n, 0.05, 0.3)
+    return make
+
+
+def blow():
+    n = seconds(0.5)
+    out = np.zeros(n)
+    # A fist landing: a slap on cloth, a dull thump under it, and a short breath of air.
+    k = seconds(0.05)
+    place(out, band(rng.standard_normal(k), 800, 5000) * envelope(k, 0.0005, 0.012) * 0.6, 0.0)
+    k = seconds(0.3)
+    t = times(k)
+    thump = (band(rng.standard_normal(k), 40, 300) + np.sin(2 * np.pi * (70 + 20 * rng.random()) * t) * 0.9) * envelope(k, 0.002, 0.07)
+    place(out, thump, 0.005)
+    k = seconds(0.15)
+    place(out, band(rng.standard_normal(k), 300, 1500) * adsr(k, 0.02, 0.08) * 0.15, 0.08)
+    return out
+
+
+MAKERS = {'engine': engine, 'idle': idle, 'wind': wind, 'coach_door': coach_door, 'register': register, 'kiosk_bell': kiosk_bell, 'hum': hum, 'bay_door': bay_door, 'chime': chime, 'speaker': speaker,
+          'vend': vend, 'coin': coin, 'line_1': line(1), 'line_2': line(2), 'line_3': line(3), 'line_4': line(4), 'blow': blow}
 
 
 def main():

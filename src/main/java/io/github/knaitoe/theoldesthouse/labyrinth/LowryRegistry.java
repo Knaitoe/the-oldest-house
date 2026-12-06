@@ -42,10 +42,14 @@ public final class LowryRegistry {
     public static final DeferredItem<Coffee> COFFEE=ITEMS.registerItem("lowry_coffee",Coffee::new,new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(2).saturationModifier(.1F).alwaysEdible().build()));
     private static DeferredHolder<SoundEvent,SoundEvent> sound(String id){return SOUNDS.register(id,()->SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,id)));}
     /** The engine pulling, the engine idling, the wind on the coach, the coach's door, the kiosk's register and its bell, the terminal's
-     * lights humming, the bay doors rolling down; 0.4.772: the loudspeaker's chime, and the voice on it. */
+     * lights humming, the bay doors rolling down; 0.4.772: the loudspeaker's chime, and the voice on it; 0.4.775: a machine dropping a
+     * thing, coins dropping in the phone, the line's static at four depths, and blows landing. */
     public static final DeferredHolder<SoundEvent,SoundEvent> ENGINE=sound("lowry.engine"),IDLE=sound("lowry.idle"),WIND=sound("lowry.wind"),
         COACH_DOOR=sound("lowry.coach_door"),REGISTER=sound("lowry.register"),KIOSK_BELL=sound("lowry.kiosk_bell"),HUM=sound("lowry.hum"),
-        BAY_DOOR=sound("lowry.bay_door"),CHIME=sound("lowry.chime"),SPEAKER=sound("lowry.speaker");
+        BAY_DOOR=sound("lowry.bay_door"),CHIME=sound("lowry.chime"),SPEAKER=sound("lowry.speaker"),
+        VEND=sound("lowry.vend"),COIN=sound("lowry.coin"),BLOW=sound("lowry.blow");
+    @SuppressWarnings("unchecked")
+    public static final DeferredHolder<SoundEvent,SoundEvent>[] LINE=new DeferredHolder[]{sound("lowry.line_1"),sound("lowry.line_2"),sound("lowry.line_3"),sound("lowry.line_4")};
     private LowryRegistry(){}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);SOUNDS.register(bus);}
 
