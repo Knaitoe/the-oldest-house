@@ -2313,5 +2313,6 @@
   "block.the_oldest_house.tether_station": "Station Hull",
   "block.the_oldest_house.tether_fitting": "Station Fittings",
   "subtitles.the_oldest_house.tether.breath": "Your breathing",
-  "item.the_oldest_house.tether_clip": "Tether Clip"
+  "item.the_oldest_house.tether_clip": "Tether Clip",
+  "subtitles.the_oldest_house.tether.breath_quick": "Your breathing quickens"
 }

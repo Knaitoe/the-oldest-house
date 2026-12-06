@@ -13,7 +13,33 @@ import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlaces;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherClipItem;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherRegistry;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherSky;
+import io.github.knaitoe.theoldesthouse.labyrinth.TetherReel;
+import io.github.knaitoe.theoldesthouse.labyrinth.TetherSite;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherSound;
+import io.github.knaitoe.theoldesthouse.labyrinth.BodyLoss;
+import io.github.knaitoe.theoldesthouse.house.PortraitProfile;
+import io.github.knaitoe.theoldesthouse.network.TetherPayload;
+import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import javax.annotation.Nullable;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -42,6 +68,12 @@ import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
  * breathing plays close and steady, for this reader alone; and in first person the visor's rim is drawn over the screen. The visor is
  * drawn at full strength whatever the comfort settings: the scene needs it seen. Over it all, Tether's sky (labyrinth.TetherSky): black,
  * the yard's stars but those in the gap, and Earth; the fog is black and kept back past the hull's far end.
+ * <p>
+ * 0.4.780 (docs/TETHER_0_4_780.md), from the reader's own state (network.TetherPayload): the breathing quickens at the walk's end and
+ * stops when the reel takes them (TetherReel.breath); the growl, close, in both ears alike; on the hull, the movement keys move the
+ * reader hand over hand along the rail, their hands drawn reaching for it; the lines, the second one out into the gap and then to the
+ * suit (TetherSuitRenderer), and the reader's own to the rail until it parts; on the reel nothing the reader presses moves them, and
+ * once their line has parted they are carried out along the line, the view turning slowly over (as far as the comfort settings let).
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,value=Dist.CLIENT)
 public final class TetherClient {
@@ -59,15 +91,168 @@ public final class TetherClient {
         return cachedHere;
     }
 
+    // 0.4.780: the reader's own state, from the server.
+    private static TetherPayload state=TetherPayload.NONE;private static long stateAt;private static int lastReel=-1;
+    private static String suitKey="";private static @Nullable GameProfile suitWearer;
+    /** The reader's state as the server last sent it (network.TetherPayload). */
+    public static void state(TetherPayload p){var mc=Minecraft.getInstance();state=p;stateAt=mc.level==null?0:mc.level.getGameTime();}
+    /** How long the reel has run, counted on from the server's last word by the world's own clock; -1 off the reel. */
+    public static int reelTicks(){
+        if(state.reelTicks()<0)return -1;var mc=Minecraft.getInstance();
+        return state.reelTicks()+(mc.level==null?0:(int)Math.max(0,mc.level.getGameTime()-stateAt));
+    }
+    static boolean reeling(){return state.committed()&&state.beat()==4&&state.reelTicks()>=0;}
+    /** Who wears the suit on the second line: one who died in the House, or the reader; null off the reel. */
+    public static @Nullable GameProfile suit(){
+        String s=state.suit();if(s.isEmpty())return null;
+        if(!s.equals(suitKey)){suitKey=s;var d=PortraitProfile.decode(s);suitWearer=d==null?null:d.gameProfile();}
+        return suitWearer;
+    }
+    /** The breathing for the reader's beat: steady until the walk's end, quick to the reel's first pull, then none. */
+    static TetherReel.Breath breathing(){return state.committed()?TetherReel.breath(state.beat(),reelTicks()):TetherReel.Breath.STEADY;}
+    @SubscribeEvent public static void out(ClientPlayerNetworkEvent.LoggingOut e){state=TetherPayload.NONE;reach=0;lastReel=-1;}
+
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){
         var mc=Minecraft.getInstance();boolean now=here();
         if(now&&!was){mc.getSoundManager().stop();mc.getMusicManager().stopPlaying();breath=null;}
         was=now;
-        if(breath!=null&&(!now||mc.level!=breath.world||mc.player!=breath.reader)){mc.getSoundManager().stop(breath);breath=null;}
-        if(!now)return;
+        var wanted=breathing();
+        if(breath!=null&&(!now||mc.level!=breath.world||mc.player!=breath.reader||breath.kind!=wanted)){mc.getSoundManager().stop(breath);breath=null;}
+        if(!now){lastReel=-1;return;}
         mc.getMusicManager().stopPlaying();
         if(breath!=null&&!mc.getSoundManager().isActive(breath)&&++retry>=40){retry=0;breath=null;}
-        if(breath==null&&mc.player!=null&&mc.level!=null){breath=new Breath(mc.level,mc.player);retry=0;mc.getSoundManager().play(breath);}
+        if(breath==null&&wanted!=TetherReel.Breath.NONE&&mc.player!=null&&mc.level!=null){breath=new Breath(mc.level,mc.player,wanted);retry=0;mc.getSoundManager().play(breath);}
+        // The growl, once, when the reel comes to it: close, and the same in both ears.
+        int t=reeling()?reelTicks():-1;
+        if(t>=TetherReel.GROWL&&lastReel<TetherReel.GROWL&&lastReel>=0&&t<TetherReel.GROWL+40)
+            mc.getSoundManager().play(new SimpleSoundInstance(TetherSound.GROWL,SoundSource.HOSTILE,1,1,RandomSource.create(),false,0,SoundInstance.Attenuation.NONE,0,0,0,true));
+        lastReel=t;
+    }
+
+    /** Where Tether's copy stands, as this client has the House's door; null without it. */
+    static @Nullable BlockPos base(){return HouseSightlineState.hasOrigin()?LabyrinthPlaces.base(HouseSightlineState.origin(),LabyrinthPlace.TETHER):null;}
+    /** On the hull, with the line clipped on and the walk or the second tether's beat to come: feet north of the outer hatch. */
+    static boolean onHull(LocalPlayer p){
+        if(!state.committed()||state.beat()<2||state.beat()>3)return false;var b=base();
+        return b!=null&&p.getZ()-b.getZ()<TetherSite.OUTER_HATCH.getZ();
+    }
+    /** A reach along the rail: 1.5 blocks over 8 ticks; which tick of it ({@code reach}, 0 when none), its way along z, and its hand. */
+    static final int REACH_TICKS=8;static final double REACH_BLOCKS=1.5;
+    private static int reach,reachWay,hand=1;
+    private static double smooth(double u){return u*u*(3-2*u);}
+    /** On the hull the movement keys pull the reader along the rail hand over hand, the way they face; jumping is theirs still. On the
+     * reel nothing they press moves them, and once their line has parted they are carried out along the line. */
+    @SubscribeEvent public static void input(MovementInputUpdateEvent e){
+        var mc=Minecraft.getInstance();if(e.getEntity()!=mc.player||!here()){reach=0;return;}var in=e.getInput();var p=mc.player;
+        if(reeling()){
+            in.forwardImpulse=in.leftImpulse=0;in.up=in.down=in.left=in.right=in.jumping=in.shiftKeyDown=false;reach=0;
+            if(reelTicks()>=TetherReel.PART)p.setDeltaMovement(TetherReel.DRIFT.scale(TetherReel.DRIFT_SPEED));
+            return;
+        }
+        if(!onHull(p)){reach=0;return;}
+        boolean forward=in.up,back=in.down;
+        in.forwardImpulse=in.leftImpulse=0;in.up=in.down=in.left=in.right=false;
+        if(reach==0&&forward!=back){int facing=p.getLookAngle().z>0?1:-1;reachWay=forward?facing:-facing;reach=1;hand=-hand;}
+        if(reach>0){
+            double step=REACH_BLOCKS*(smooth(reach/(double)REACH_TICKS)-smooth((reach-1)/(double)REACH_TICKS));
+            var v=p.getDeltaMovement();p.setDeltaMovement(v.x*.5,v.y,reachWay*step);
+            if(++reach>REACH_TICKS)reach=0;
+        }
+    }
+    /** Which side of the reader the rail is on: 1 their right, -1 their left. */
+    private static int railSide(LocalPlayer p,BlockPos b){
+        double yaw=Math.toRadians(p.getYRot());double rightX=-Math.cos(yaw);
+        return rightX*(b.getX()+TetherSite.RAIL_X+.5-p.getX())>0?1:-1;
+    }
+    /** How far out the reaching hand is through a reach: out to the rail, a moment's hold as it closes, and back as the body comes on. */
+    private static float reachOut(float u){return u<.35F?u/.35F:u<.5F?1:1-(u-.5F)/.5F;}
+    /** On the hull in first person: both bare hands, the reaching one out to the rail and back. */
+    @SubscribeEvent public static void hand(RenderHandEvent e){
+        var mc=Minecraft.getInstance();if(mc.player==null||!here()||!onHull(mc.player))return;var b=base();if(b==null)return;
+        e.setCanceled(true);if(e.getHand()!=InteractionHand.MAIN_HAND)return;
+        var renderer=mc.getEntityRenderDispatcher().getRenderer(mc.player);if(!(renderer instanceof PlayerRenderer player))return;
+        float u=reach==0?-1:Math.min(1,(reach-1+e.getPartialTick())/REACH_TICKS);int rail=railSide(mc.player,b);var missing=BodyLoss.missing(mc.player);
+        for(int side:new int[]{-1,1}){
+            if(missing==(side<0?HumanoidArm.LEFT:HumanoidArm.RIGHT))continue;
+            float w=u>=0&&side==hand?reachOut(u):0;var pose=e.getPoseStack();pose.pushPose();
+            // The skin arm's own basis (as client.CanoePushClient), the palm going out ahead and over to the rail.
+            pose.translate(side*(.44+.10*w)+rail*.22*w,-.55+.16*w,-.88-.30*w);
+            pose.mulPose(Axis.YP.rotationDegrees(side*(45-20*w)));pose.translate(-side,3.6,3.5);
+            pose.mulPose(Axis.ZP.rotationDegrees(side*(120+18*w)));pose.mulPose(Axis.XP.rotationDegrees(200-35*w));
+            pose.mulPose(Axis.YP.rotationDegrees(-side*135));pose.translate(side*5.6,0,0);
+            if(side>0)player.renderRightHand(pose,e.getMultiBufferSource(),e.getPackedLight(),mc.player);else player.renderLeftHand(pose,e.getMultiBufferSource(),e.getPackedLight(),mc.player);
+            pose.popPose();
+        }
+    }
+
+    /** The second line's clip, on the rail by the far hatch, from Tether's base. */
+    static final Vec3 CLIP_AT=new Vec3(-1.9,.6,-133.5);
+    /** How far the second line is drawn out into the gap before the reel, and how much the lines sag when slack, in blocks. */
+    static final double OUT=48,SLACK_SAG=1.4,TAUT_SAG=.25;
+    /** The lines: the second, out into the gap, then slack, then from its clip to the suit; the reader's own, from their waist to the
+     * rail beside them, until it parts and its end trails free. Drawn as thin cords facing the camera. */
+    @SubscribeEvent public static void lines(RenderLevelStageEvent e){
+        if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS||!here())return;
+        var mc=Minecraft.getInstance();var p=mc.player;var b=base();if(p==null||mc.level==null||b==null)return;
+        float partial=e.getPartialTick().getGameTimeDeltaPartialTick(false);var cam=e.getCamera().getPosition();
+        var buffers=mc.renderBuffers().bufferSource();var type=RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS);var out=buffers.getBuffer(type);
+        var cord=mc.getBlockRenderer().getBlockModelShaper().getBlockModel(Blocks.WHITE_WOOL.defaultBlockState()).getParticleIcon();
+        var pose=e.getPoseStack();pose.pushPose();var at=pose.last();
+        var clip=Vec3.atLowerCornerOf(b).add(CLIP_AT);int t=reeling()?reelTicks():-1;
+        if(t<0)cord(out,at,cam,new Vec3[]{clip,clip.add(TetherSky.GAP.scale(OUT))},cord);
+        else{
+            var suit=suitWaist(mc,partial);if(suit==null)suit=p.getEyePosition(partial).add(TetherReel.LINE.scale(TetherReel.suitDistance(t)));
+            double sag=t<TetherReel.REEL?SLACK_SAG:t>=TetherReel.STILL?TAUT_SAG:Mth.lerp((t-TetherReel.REEL)/(double)(TetherReel.STILL-TetherReel.REEL),SLACK_SAG,TAUT_SAG);
+            cord(out,at,cam,sagging(clip,suit,sag),cord);
+        }
+        boolean outside=state.committed()&&state.beat()>=2&&p.getZ()-b.getZ()<TetherSite.OUTER_HATCH.getZ()+.5;
+        if(outside||t>=0){
+            var waist=p.getPosition(partial).add(0,.85,0);
+            if(t>=TetherReel.PART){
+                // Parted: its end trails behind the reader, away from where they are carried.
+                var trail=new Vec3[8];double sway=(mc.level.getGameTime()+partial)*.08;
+                for(int i=0;i<trail.length;i++){double k=i*.3;trail[i]=waist.add(TetherReel.DRIFT.scale(-k)).add(0,Math.sin(sway+i*.9)*.06*i,Math.cos(sway*.7+i)*.04*i);}
+                cord(out,at,cam,trail,cord);
+            }else{
+                double z=Mth.clamp(waist.z,b.getZ()+TetherSite.HULL_NORTH,b.getZ()+TetherSite.HULL_SOUTH+1);
+                cord(out,at,cam,sagging(waist,new Vec3(b.getX()+TetherSite.RAIL_X+.5,b.getY()+.55,z),.1),cord);
+            }
+        }
+        pose.popPose();buffers.endBatch(type);
+    }
+    /** The suit's waist, as it is drawn now; null until the client has it. */
+    private static @Nullable Vec3 suitWaist(Minecraft mc,float partial){
+        if(mc.level==null||mc.player==null)return null;
+        for(var en:mc.level.entitiesForRendering())if(en instanceof io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor a&&a.role()==io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor.TETHER_SUIT
+                &&a.owner().map(mc.player.getUUID()::equals).orElse(false))return a.getPosition(partial).add(0,.85,0);
+        return null;
+    }
+    /** A cord from one end to the other, hanging {@code sag} below the straight line at its middle. */
+    private static Vec3[] sagging(Vec3 from,Vec3 to,double sag){
+        var points=new Vec3[17];for(int i=0;i<points.length;i++){double u=i/16.0;points[i]=from.lerp(to,u).add(0,-sag*4*u*(1-u),0);}
+        return points;
+    }
+    /** A thin cord along the points, turned to face the camera; worked out from the camera, as the world is far from its origin. */
+    private static void cord(VertexConsumer out,PoseStack.Pose pose,Vec3 cam,Vec3[] points,TextureAtlasSprite s){
+        double half=.018;
+        for(int i=0;i+1<points.length;i++){
+            var a=points[i].subtract(cam);var c=points[i+1].subtract(cam);var along=c.subtract(a);
+            var sa=across(along,a,half);var sc=across(along,c,half);
+            float v0=s.getV0()+(s.getV1()-s.getV0())*(i%2==0?0:.5F),v1=v0+(s.getV1()-s.getV0())*.5F;
+            corner(out,pose,a.subtract(sa),s.getU0(),v0);corner(out,pose,a.add(sa),s.getU1(),v0);
+            corner(out,pose,c.add(sc),s.getU1(),v1);corner(out,pose,c.subtract(sc),s.getU0(),v1);
+        }
+    }
+    private static Vec3 across(Vec3 along,Vec3 view,double half){var c=along.cross(view);double l=c.length();return l<1e-6?new Vec3(0,half,0):c.scale(half/l);}
+    private static void corner(VertexConsumer out,PoseStack.Pose pose,Vec3 at,float u,float v){
+        out.addVertex(pose,(float)at.x,(float)at.y,(float)at.z).setColor(232,224,206,255).setUv(u,v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose,0,1,0);
+    }
+
+    /** Once the line has parted, the view turns slowly over as the reader is carried: a roll and a little pitch, as comfort allows. */
+    @SubscribeEvent public static void camera(ViewportEvent.ComputeCameraAngles e){
+        if(!reeling()||!here())return;int t=reelTicks();if(t<TetherReel.PART)return;
+        float u=(float)(t-TetherReel.PART+e.getPartialTick()),k=Comfort.effects();
+        e.setRoll(e.getRoll()+u*.12F*k);e.setPitch(e.getPitch()+Mth.sin(u*.03F)*4F*k);
     }
 
     @SubscribeEvent public static void sound(PlaySoundEvent e){
@@ -120,10 +305,13 @@ public final class TetherClient {
         e.setNearPlaneDistance(e.getFarPlaneDistance()*.96F);e.setCanceled(true);
     }
 
-    /** Close and inside the helmet, heard by this reader alone, steady. */
+    /** Close and inside the helmet, heard by this reader alone: steady, or quick and shallow. */
     private static final class Breath extends AbstractTickableSoundInstance {
-        final ClientLevel world;final LocalPlayer reader;
-        Breath(ClientLevel w,LocalPlayer p){super(TetherRegistry.BREATH.get(),SoundSource.PLAYERS,RandomSource.create());world=w;reader=p;looping=true;relative=true;attenuation=Attenuation.NONE;volume=.32F;x=y=z=0;}
+        final ClientLevel world;final LocalPlayer reader;final TetherReel.Breath kind;
+        Breath(ClientLevel w,LocalPlayer p,TetherReel.Breath kind){
+            super(kind==TetherReel.Breath.QUICK?TetherRegistry.BREATH_QUICK.get():TetherRegistry.BREATH.get(),SoundSource.PLAYERS,RandomSource.create());
+            world=w;reader=p;this.kind=kind;looping=true;relative=true;attenuation=Attenuation.NONE;volume=.32F;x=y=z=0;
+        }
         @Override public boolean canPlaySound(){return reader.isAlive();}
         @Override public void tick(){if(!here()||Minecraft.getInstance().player!=reader||Minecraft.getInstance().level!=world)stop();}
     }

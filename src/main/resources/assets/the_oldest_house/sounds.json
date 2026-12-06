@@ -7589,5 +7589,14 @@
       }
     ],
     "subtitle": "subtitles.the_oldest_house.tether.breath"
+  },
+  "tether.breath_quick": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:tether/breath_quick",
+        "attenuation_distance": 4
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.tether.breath_quick"
   }
 }

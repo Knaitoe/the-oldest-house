@@ -8,7 +8,9 @@
 - the visor's edge, 256x256, drawn over the screen in first person: the helmet's dark rim, round-cornered, and the glass clear;
 - the Earth, 64x64, as the sky draws it: a lit disc, sea and cloud, and the night side dark;
 - (0.4.780) the Tether Clip in the hand: wound (bright, the gate shut, the line wound on its reel) and spent (dull, the gate open,
-  the reel bare and the line paid out), and its model turning to the spent look.
+  the reel bare and the line paid out), and its model turning to the spent look;
+- (0.4.780) the suit at the end of the second line: a spacesuit on a player model's outer layer, hands bare, with a name tape, and
+  its helmet (shell, the visor's rim, and the glass).
 
 Writes the tether_station and tether_fitting blocks' models and states, the clip's models, and their names. --check verifies everything.
 """
@@ -246,6 +248,55 @@ def clip_spent():
         line(im, x0, y0, x1, y1, '#b4b4ac')
     return im
 
+def put(im, x0, y0, x1, y1, colour, a=255):
+    """A filled rectangle on a picture of any size (the station's own helpers stop at sixteen pixels)."""
+    r, g, b = (int(colour[i:i + 2], 16) for i in (1, 3, 5))
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            im.putpixel((x, y), (r, g, b, a))
+
+
+def suit_skin():
+    """The spacesuit over a player model, in the skin's own layout, on its outer layer only (the jacket, the sleeves, the trousers'
+    overlay), so the skin beneath shows where it is left clear: the hands, gloves off, and the head, under the helmet. White cloth with
+    darker cuffs, boots, a belt with the line's ring at the front, a pack on the back, and a blank name tape on the chest, where the
+    name is written."""
+    im = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+    cloth = noisy(['#e4e4e0', '#dcdcd8', '#eaeae6'], 9131)
+    for x0, y0, x1, y1 in ((16, 32, 40, 48), (40, 32, 56, 48), (48, 48, 64, 64), (0, 32, 16, 48), (0, 48, 16, 64)):
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                im.putpixel((x, y), cloth.getpixel((x % 16, y % 16)))
+    put(im, 40, 44, 56, 45, '#9a9ea2'); put(im, 48, 60, 64, 61, '#9a9ea2')      # the cuffs
+    put(im, 40, 45, 56, 48, '#000000', 0); put(im, 48, 61, 64, 64, '#000000', 0)  # the hands bare below them
+    put(im, 48, 32, 52, 36, '#000000', 0); put(im, 56, 48, 60, 52, '#000000', 0)  # and the sleeves open at the wrist
+    put(im, 0, 45, 16, 48, '#5a5e64'); put(im, 0, 61, 16, 64, '#5a5e64')        # the boots
+    put(im, 16, 45, 40, 46, '#7e8286')                                          # the belt, all the way round
+    put(im, 23, 45, 25, 47, ORANGE)                                             # the line's ring at the front
+    put(im, 33, 37, 39, 45, '#b4b8bc'); put(im, 34, 38, 38, 44, '#9ea2a6')      # the pack on the back
+    put(im, 21, 37, 27, 39, '#f6f6f2')                                          # the name tape
+    for x in range(21, 27):
+        im.putpixel((x, 39), (90, 94, 100, 255))
+    put(im, 22, 41, 26, 43, '#7e8286'); im.putpixel((23, 41), (216, 106, 30, 255))  # the chest's controls
+    return im
+
+
+def helmet():
+    """The helmet, 32x32: its shell (top left), its front with the visor's rim round a clear hole (top right), and the visor's glass,
+    faint and see-through (bottom left)."""
+    im = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    shell = noisy(['#eeeeea', '#e8e8e4', '#f2f2ee'], 9132)
+    im.paste(shell, (0, 0)); im.paste(shell, (16, 0))
+    for x in range(16):
+        im.putpixel((x, 15), (190, 192, 196, 255))                           # the seam at the neck ring
+    put(im, 18, 2, 30, 12, '#2a2c30'); put(im, 19, 3, 29, 11, '#c8a040')     # the visor's rim, dark, with a gold edge
+    put(im, 19, 3, 29, 11, '#000000', 0)                                     # and the hole the glass is set in
+    put(im, 0, 16, 16, 32, '#9ab0c4', 70)
+    for i in range(6):
+        im.putpixel((3 + i, 18 + i), (230, 240, 250, 120))                   # a streak of light across the glass
+    return im
+
+
 def visor():
     """The helmet's rim round the screen: dark, a little blue at its inner edge, the corners rounded; the glass clear."""
     n = 256
@@ -306,6 +357,8 @@ def textures():
     out = {f'block/tether/{k}.png': v for k, v in t.items()}
     out['item/tether_clip.png'] = clip_item()
     out['item/tether_clip_spent.png'] = clip_spent()
+    out['entity/tether_suit.png'] = suit_skin()
+    out['entity/tether_helmet.png'] = helmet()
     out['gui/tether_visor.png'] = visor()
     out['environment/tether_earth.png'] = earth()
     return out

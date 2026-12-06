@@ -2,6 +2,8 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
+import io.github.knaitoe.theoldesthouse.network.HousePackets;
+import io.github.knaitoe.theoldesthouse.network.TetherPayload;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -41,6 +43,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  * when its line went slack ({@code "ReelAt"}), who is in the suit ({@code "Suit"}), its actor ({@code "SuitActor"}), and whether their own
  * line has parted ({@code "Parted"}); and whether they are done ({@code "Completed"}). A reader who logs out comes back where they stood,
  * on the beat they were on; only the reel is kept in memory ({@link #REELS}), so a reader back in the game mid-reel sees it from its start.
+ * What each reader's client was last told of all this is kept in memory too ({@link #SENT}).
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
 public final class Tether {
@@ -201,13 +204,27 @@ public final class Tether {
         var a=suitIn(p.server,own);if(a!=null)a.discard();own.remove("SuitActor");save(p,own);
     }
     /** A reader gone from the game: their reel is forgotten, so they see it from its start when they are back. */
-    public static void forget(ServerPlayer p){stop(p);}
+    public static void forget(ServerPlayer p){stop(p);SENT.remove(p.getUUID());}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p)forget(p);}
-    @SubscribeEvent public static void stopped(ServerStoppedEvent e){REELS.clear();}
+    @SubscribeEvent public static void stopped(ServerStoppedEvent e){REELS.clear();SENT.clear();}
+
+    /** What each reader's client was last told (network.TetherPayload), as beat, commitment, the reel's start and the suit; in memory. */
+    static final Map<UUID,String> SENT=new HashMap<>();
+    /** The reader's state to their own client when it changes, the first tick after they come back into the game, and once as none when
+     * they leave the station. The reel's ticks are counted from its start, so the client keeps counting between sends. */
+    static void tell(ServerPlayer p){
+        if(!inside(p)){if(SENT.remove(p.getUUID())!=null)HousePackets.send(p,TetherPayload.NONE);return;}
+        var own=own(p);Long start=REELS.get(p.getUUID());String suit=reeling(own)?own.getString("Suit"):"";
+        String key=own.getInt("Beat")+"|"+own.getBoolean("Committed")+"|"+start+"|"+suit.hashCode()+"|"+suit.length();
+        if(key.equals(SENT.put(p.getUUID(),key)))return;
+        int t=start==null?-1:(int)(p.serverLevel().getGameTime()-start);
+        HousePackets.send(p,new TetherPayload(own.getInt("Beat"),own.getBoolean("Committed"),t,suit));
+    }
 
     /** Every reader each server tick, as the other stories that move people do: a player's own tick is not run for every player. */
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){for(var p:java.util.List.copyOf(e.getServer().getPlayerList().getPlayers()))tick(p);}
-    static void tick(ServerPlayer p){
+    static void tick(ServerPlayer p){step(p);tell(p);}
+    private static void step(ServerPlayer p){
         if(!inside(p)){weigh(p,0);if(REELS.containsKey(p.getUUID()))stop(p);return;}
         var own=own(p);boolean reeling=reeling(own);weigh(p,reeling&&own.getBoolean("Parted")?DRIFTING:GRAVITY);
         var b=LiteraryVignettes.base(p,PLACE);if(b==null)return;

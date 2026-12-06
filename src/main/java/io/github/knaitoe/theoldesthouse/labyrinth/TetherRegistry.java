@@ -24,6 +24,8 @@ public final class TetherRegistry {
     public static final DeferredBlock<TetherBlock> FITTING=BLOCKS.registerBlock("tether_fitting",TetherBlock::new,fixed(Blocks.IRON_BLOCK).noOcclusion().lightLevel(TetherBlock::light));
     /** The reader's breathing inside the helmet, heard by them alone (client.TetherClient), drawn by tools/generate_tether_audio.py. */
     public static final DeferredHolder<SoundEvent,SoundEvent> BREATH=SOUNDS.register("tether.breath",()->SoundEvent.createVariableRangeEvent(TetherSound.BREATH));
+    /** 0.4.780: the breathing quickened, shallower, from the walk's end until the reel takes the reader. */
+    public static final DeferredHolder<SoundEvent,SoundEvent> BREATH_QUICK=SOUNDS.register("tether.breath_quick",()->SoundEvent.createVariableRangeEvent(TetherSound.BREATH_QUICK));
     /** 0.4.780: the clip a reader wakes holding (TetherClipItem, docs/TETHER_0_4_780.md). */
     public static final DeferredItem<TetherClipItem> CLIP=ITEMS.register("tether_clip",TetherClipItem::new);
     private TetherRegistry(){}

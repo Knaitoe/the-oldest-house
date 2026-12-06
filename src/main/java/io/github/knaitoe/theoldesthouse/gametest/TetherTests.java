@@ -84,6 +84,8 @@ public final class TetherTests {
     @AfterBatch(batch="tether_the_line_parts_and_they_wake") public static void done29(ServerLevel l){close();}
     @AfterBatch(batch="tether_back_mid_reel_sees_it_from_the_start") public static void done30(ServerLevel l){close();}
     @AfterBatch(batch="tether_taken_out_mid_drift_is_not_left_floating") public static void done31(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_state_payload_round_trips") public static void done32(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_quick_breath_is_registered_and_kept") public static void done33(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
      * miniature and name on the stair; dealt from depth 8 to a reader who has heard the growl, and never again once finished. */
@@ -580,6 +582,27 @@ public final class TetherTests {
                 h.assertTrue(clips(p[0])==0,"no clip");h.assertTrue(suits(f,p[0])==0,"the suit gone");})
             .thenIdle(TetherReel.WAKE-TetherReel.PART)
             .thenExecute(()->h.assertFalse(f.own(p[0],P).getBoolean("Completed")||clips(p[0])>0,"nothing wakes them later")));
+    }
+
+    /** What the reader's own client is told about their Tether crosses whole, with a reel running and with none. */
+    @GameTest(template="empty",batch="tether_the_state_payload_round_trips",timeoutTicks=200)
+    public static void theStatePayloadRoundTrips(GameTestHelper h){
+        var reeling=new io.github.knaitoe.theoldesthouse.network.TetherPayload(4,true,123,new PortraitProfile(UUID.randomUUID(),"someone","texture","signature").encode());
+        var none=new io.github.knaitoe.theoldesthouse.network.TetherPayload(0,false,-1,"");
+        var buf=io.netty.buffer.Unpooled.buffer();
+        try{for(var x:List.of(reeling,none)){io.github.knaitoe.theoldesthouse.network.TetherPayload.STREAM_CODEC.encode(buf,x);
+            h.assertTrue(io.github.knaitoe.theoldesthouse.network.TetherPayload.STREAM_CODEC.decode(buf).equals(x),"the reader's state crosses whole: "+x);}}
+        finally{buf.release();}
+        h.succeed();
+    }
+
+    /** The quick breath of the second tether is the place's own sound, its own loop, and heard through the silence. */
+    @GameTest(template="empty",batch="tether_the_quick_breath_is_registered_and_kept",timeoutTicks=200)
+    public static void theQuickBreathIsRegisteredAndKept(GameTestHelper h){
+        var quick=TetherRegistry.BREATH_QUICK.get();
+        h.assertTrue(quick!=null&&quick.getLocation().equals(id(TheOldestHouse.MOD_ID,"tether.breath_quick"))&&TetherSound.BREATH_QUICK.equals(quick.getLocation()),"the quick breath is the_oldest_house:tether.breath_quick");
+        h.assertTrue(TetherSound.kept(TetherSound.BREATH_QUICK)&&!TetherSound.BREATH_QUICK.equals(TetherSound.BREATH),"a loop of its own, heard through the silence");
+        h.succeed();
     }
 
     private static net.minecraft.resources.ResourceLocation id(String space,String path){return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(space,path);}

@@ -1,6 +1,8 @@
 """Original sound for Tether (0.4.779, docs/TETHER_0_4_779.md):
 - the reader's own breathing inside the helmet: slow and close, in for 1.6 seconds and out for 2.2, a faint click of the suit's valve
-  at each turn, two breaths to a nine-second loop, the second a little unlike the first.
+  at each turn, two breaths to a nine-second loop, the second a little unlike the first;
+- (0.4.780, docs/TETHER_0_4_780.md) the same breathing quickened, for the second tether and the reel's start: in for 0.9 seconds and
+  out for 1.1, shallower, four breaths to the same nine-second loop, each a little unlike the last.
 
 Synthesized from noise with Movie Night's building blocks; no recordings. The loop wraps: its noise is shaped in one pass over the
 whole loop and every breath has died away before the loop's end, so the end runs into the start. Existing files are kept.
@@ -11,6 +13,7 @@ from pathlib import Path
 
 ROWS = {
     'breath': ('Your breathing', 4),
+    'breath_quick': ('Your breathing quickens', 4),
 }
 LOOP = 9.0
 ASSET_ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
@@ -28,7 +31,7 @@ def check():
         assert path.exists() and path.stat().st_size > 1000, path
         assert sounds[f'tether.{name}'] == entry(name, reach), name
         assert lang[f'subtitles.the_oldest_house.tether.{name}'] == subtitle, name
-    print(f'Verified Tether\'s {len(ROWS)} original cue.')
+    print(f'Verified Tether\'s {len(ROWS)} original cues.')
 
 
 if __name__ == '__main__' and '--check' in sys.argv:
@@ -93,7 +96,23 @@ def breath():
     return helmet(out)
 
 
-MAKERS = {'breath': breath}
+def breath_quick():
+    n = seconds(LOOP)
+    t = times(n)
+    air_in = periodic_noise(n, 760, 3400)
+    air_out = periodic_noise(n, 320, 1900)
+    chest = periodic_noise(n, 100, 340)
+    out = np.zeros(n)
+    # Four breaths, in for 0.9 s and out for 1.1 s, shallower than the slow ones; each a touch unlike the last.
+    for start, depth in ((0.1, 0.72), (2.32, 0.78), (4.55, 0.7), (6.8, 0.8)):
+        inhale = swell(t, start, 0.9, 0.65) * depth
+        exhale = swell(t, start + 0.95, 1.1, 0.3) * depth
+        out += air_in * inhale * 0.6 + air_out * exhale * 0.66 + chest * exhale * 0.14
+        out += click(n, start + 0.92, 0.42 * depth)
+    return helmet(out)
+
+
+MAKERS = {'breath': breath, 'breath_quick': breath_quick}
 
 
 def main():
