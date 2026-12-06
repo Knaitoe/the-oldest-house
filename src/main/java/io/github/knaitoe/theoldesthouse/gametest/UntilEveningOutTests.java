@@ -32,6 +32,7 @@ public final class UntilEveningOutTests {
     @AfterBatch(batch="until_evening_out_cut_first") public static void cutFirst(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_out_clock_later") public static void clockLater(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_out_late") public static void late(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_out_went") public static void went(ServerLevel l){UntilEveningTests.close();}
 
     /** The readers in the waiting room on day 19 (one reader, or a party), nobody standing in front of Lyle. */
     static GameTestSequence onNineteen(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String name){
@@ -293,5 +294,24 @@ public final class UntilEveningOutTests {
     static void logIn(LiteraryTests.Fixture f,ServerPlayer p){
         if(!f.level(P).players().contains(p))f.level(P).players().add(p);
         UntilEvening.loggedIn(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(p));
+    }
+
+    /** 0.4.778: one walks the cut; one of the six, living and awake, says so to the other, once, and the board's day is kept. */
+    @GameTest(template="empty",batch="until_evening_out_went",timeoutTicks=8000)
+    public static void theCampSpeaksOfThem(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var back=new Vec3[1];var line=new String[1];var who=new int[1];
+        UntilEveningPeopleTests.insideAll(h,f,c,"went")
+            .thenExecute(()->UntilEvening.toDay(f.level(P),f.base(P),1))
+            .thenIdle(2)
+            .thenExecute(()->{var p=c[0];back[0]=UntilEveningTests.sendable(f,p);line[0]=LowryTexts.wentDown(p.getGameProfile().getName());UntilEveningStaffTests.at(f,p,-20.5,-195.5);})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
+            .thenExecute(()->{var q=c[1];var went=f.own(q,P).getCompound("WentDown");
+                h.assertTrue(went.getInt(c[0].getGameProfile().getName())==2,"kept, with the board's day: "+went);
+                who[0]=-1;for(int i=LowryPeople.WALT;i<=LowryPeople.DANIEL&&who[0]<0;i++){var a=LowryPeople.find(f.level(P),f.base(P),i);if(a!=null&&a.gesture()!=LowryPeople.DOZE)who[0]=i;}
+                h.assertTrue(who[0]>=0,"one of the six awake");
+                var a=UntilEveningPeopleTests.talkTo(f,q,who[0]);h.assertTrue(a.saidWithin(line[0],40),LowryTexts.NAMES[who[0]]+" says so");})
+            .thenIdle(45)
+            .thenExecute(()->{var a=UntilEveningPeopleTests.talkTo(f,c[1],who[0]);h.assertFalse(a.saidWithin(line[0],40),"once");})
+            .thenSucceed();
     }
 }

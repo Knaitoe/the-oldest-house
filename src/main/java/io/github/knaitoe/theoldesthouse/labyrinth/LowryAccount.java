@@ -105,6 +105,10 @@ public final class LowryAccount {
         if(own.getBoolean("HeardLeave"))letter.add("On day 17 I heard Walt give his leave.");
         if(!letter.isEmpty())out.add(String.join(" ",letter));
         if(own.contains("Camp"))out.add(day19(own));
+        // 0.4.778: a reader of the party who walked the cut, in the order they went.
+        var went=own.getCompound("WentDown");var names=new ArrayList<>(went.getAllKeys());
+        names.sort(java.util.Comparator.<String>comparingInt(went::getInt).thenComparing(java.util.Comparator.naturalOrder()));
+        for(var name:names)out.add(name+" walked down the cut on day "+went.getInt(name)+", and did not come back.");
         if(own.getInt("Plate")>0){
             String did=own.getInt("AtePlate")>0?"I ate it.":own.getInt("PlateGiven")>0?"I gave it to "+name(own.getInt("PlateGiven")-1)+", who ate it."
                 :burned.getInt("plate")>0?"I put it on the fire.":own.getInt("PlateOut")>0?"I carried it out with me.":own.getInt("PlateDown")>0?"I set it down and left it.":"";
@@ -161,7 +165,7 @@ public final class LowryAccount {
         var fed=own.getCompound("Fed");for(int w=LowryPeople.WALT;w<=LowryPeople.DANIEL;w++)if(fed.getInt(Integer.toString(w))<=0)return false;
         return true;
     }
-    private static int board(int day){return UntilEvening.BOARD[Math.max(0,Math.min(UntilEvening.BOARD.length-1,day))];}
+    static int board(int day){return UntilEvening.BOARD[Math.max(0,Math.min(UntilEvening.BOARD.length-1,day))];}
     private static String name(int who){return who>=0&&who<LowryTexts.NAMES.length?LowryTexts.NAMES[who]:"somebody";}
     /** The names a compound keyed by who holds, in the cast's order. */
     private static List<String> names(CompoundTag t){

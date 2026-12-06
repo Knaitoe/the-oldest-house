@@ -188,6 +188,11 @@ public final class LowryOut {
         var d=LabyrinthData.get(l.getServer());var own=own(d,p);
         UntilEvening.forget(own);own.putString(ENDING,WALKED);own.putInt("WalkedCut",own.getInt("WalkedCut")+1);
         LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+        // 0.4.778: each other reader on the roll keeps who went down the cut, and on which day of the board, online or not (LowryPeople
+        // says so to them; LowryAccount writes it).
+        String name=p.getGameProfile().getName();int board=LowryAccount.board(r.day);
+        for(var id:r.roll)if(!id.equals(p.getUUID())){var theirs=LiteraryVignettes.personal(d,id,UntilEvening.PLACE);var went=theirs.getCompound("WentDown");
+            went.putInt(name,board);theirs.put("WentDown",went);LiteraryVignettes.save(d,id,UntilEvening.PLACE,theirs);}
         UntilEvening.letGo(r,p.getUUID());UntilEvening.save(l,r);
         if(r.roll.isEmpty())r.ended=true;
     }

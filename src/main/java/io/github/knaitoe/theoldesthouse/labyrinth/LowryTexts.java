@@ -29,6 +29,9 @@ public final class LowryTexts {
             "One sitting of forty-five minutes to an hour, kept if you log out. Until you step down at the terminal you can leave by the coach's rear door. After that the ways out are the bus out and the cut."));
     }
 
+    /** 0.4.778: one of the six, to a reader whose party has lost someone down the cut. */
+    public static String wentDown(String name){return name+" went down the cut. Nobody's come back up it.";}
+
     // ------------------------------------------------------------------------------------------------ 0.4.771: what the people say
     /** The people's names as they give them (LowryPeople's who); the crowd are passengers. */
     public static final String[] NAMES={"Walt","Odile","Benny","Ro","Mrs. Tran","Daniel","Rudd","Dena","Cope","Gil","Marnie","Lyle","Ada",

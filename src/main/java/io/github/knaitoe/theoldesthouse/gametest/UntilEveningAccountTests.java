@@ -188,4 +188,23 @@ public final class UntilEveningAccountTests {
                 h.assertTrue(p.containerMenu==p.inventoryMenu,"nothing opens on a second arrival: "+p.containerMenu);})
             .thenSucceed();
     }
+
+    /** 0.4.778: the account names a reader of the party who walked the cut, and the board's day. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void theAccountNamesThem(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString("Kiosk","COFFEE");own.putString(LowryOut.ENDING,"went_out_hungry");
+        var went=new CompoundTag();went.putInt("Ana",10);own.put("WentDown",went);
+        var lines=LowryAccount.lines(own);
+        h.assertTrue(lines.contains("Ana walked down the cut on day 10, and did not come back."),"named: "+lines);
+        h.succeed();
+    }
+    /** 0.4.778: the Witness line names who rode out together. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void rodeOutTogether(GameTestHelper h){
+        var scene=SharedVignettes.together(P);
+        h.assertTrue(scene!=null,"a coda for riding out together");
+        String line=scene.coda("ate_at_lowry",List.of("Ana"),List.of("Ben"));
+        h.assertTrue(line.equals("Ana and Ben rode out on the coach with me."),"together: "+line);
+        h.succeed();
+    }
 }

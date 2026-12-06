@@ -230,6 +230,11 @@ public final class LowryPeople {
             var gone=own.getCompound("Gone");var k=Integer.toString(who);
             if(gone.getInt(k)!=r.day+1){gone.putInt(k,r.day+1);own.put("Gone",gone);var line=LowryTexts.GONE[who];a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);return;}
         }
+        // 0.4.778: a reader of the party who walked the cut, said once to each other reader by one of the six, living.
+        if(r!=null&&ashby(who)&&!LowryDeaths.gone(r,who)){
+            var went=own.getCompound("WentDown");var told=own.getCompound("ToldWent");
+            for(var name:went.getAllKeys())if(!told.getBoolean(name)){told.putBoolean(name,true);own.put("ToldWent",told);var line=LowryTexts.wentDown(name);a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);return;}
+        }
         int day=Math.min(s.day(),LowryTexts.DAYS-1);String key="Heard"+who+"D"+day;int heard=own.getInt(key);
         String line;
         if(who==DRIVER&&s.doors()&&s.leg()==LowryRide.Leg.AT_BAY)line=LowryTexts.DRIVER_TICKET;
