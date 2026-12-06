@@ -50,6 +50,8 @@ public final class LowryBox {
     static final int NEED=16;
     /** The Ashby camp's machine, by its index in LowrySite.MACHINES. */
     static final int ASHBY_MACHINE=2;
+    /** 0.4.775: each camp's machine, by camp (LowryPeople.Camp's order), and how many people each camp feeds from its box. */
+    static final int[] MACHINE_OF={ASHBY_MACHINE,1,3,0},MEMBERS={SIX,6,5,4};
 
     /** The camp's box: twenty-seven slots, for the terminal's own food lent in this run and nothing else. */
     public static final class Stock extends SimpleContainer {
@@ -78,11 +80,27 @@ public final class LowryBox {
     }
     /** For tests: a copy's box, or null before day 4 or if it is not running. */
     public static @Nullable Container box(BlockPos b){var r=UntilEvening.run(b);return r==null?null:r.box;}
+    /** For tests: a camp's box (0.4.775), or null before day 4 or if the copy is not running. */
+    public static @Nullable Container box(BlockPos b,LowryPeople.Camp c){var r=UntilEvening.run(b);return r==null?null:stock(r,c);}
+    static @Nullable Stock stock(UntilEvening.Run r,LowryPeople.Camp c){return c==LowryPeople.Camp.ASHBY?r.box:c.ordinal()<r.others.length?r.others[c.ordinal()]:null;}
+    /** For tests: whether a reader is caught and down until the dawn. */
+    public static boolean down(BlockPos b,UUID id){var r=UntilEvening.run(b);return r!=null&&r.down.contains(id);}
     static ItemStack lent(ItemStack s,long run){CustomData.update(DataComponents.CUSTOM_DATA,s,t->t.putLong(LowryThings.LENT,run));return s;}
 
     /** From the dawn into day 4: the box filled from the camp's machine (0.4.775: what is left in it), once, and set in its cell, and every machine broken open. Called again
      * whenever the stay is past day 4, so a stay brought back or a copy built again has them as they were. */
     static void breakOpen(ServerLevel l,UntilEvening.Run r){
+        var kinds0=LowryThings.Food.values();
+        for(var c:LowryPeople.Camp.values()){
+            if(c==LowryPeople.Camp.ASHBY||c==LowryPeople.Camp.NONE||r.others[c.ordinal()]!=null)continue;
+            var box=new Stock(r.id);var left=r.stock[MACHINE_OF[c.ordinal()]];
+            for(int i=0;i<kinds0.length;i++)if(left[i]>0)box.addItem(lent(LowryThings.food(kinds0[i],left[i]),r.id));
+            r.others[c.ordinal()]=box;
+        }
+        for(int i=1;i<LowrySite.BOXES.size();i++){
+            var cell=r.base.offset(LowrySite.BOXES.get(i));if(!l.isLoaded(cell))continue;
+            var one=LowryBlock.of(LowryBlock.Kind.BOX,LowrySite.BOX_FACING.get(i),0);if(!l.getBlockState(cell).equals(one))l.setBlock(cell,one,Block.UPDATE_CLIENTS);
+        }
         if(r.box==null){
             r.box=new Stock(r.id);var kinds=LowryThings.Food.values();
             var left=r.stock[ASHBY_MACHINE];
@@ -95,6 +113,29 @@ public final class LowryBox {
             var s=l.getBlockState(c);if(LowryBlock.stage(s)==0)l.setBlock(c,s.setValue(LowryBlock.STAGE,1),Block.UPDATE_CLIENTS);
         }
     }
+    /** 0.4.775: at each dawn after the one that filled them, each other camp eats a share from its own box for each of its people. */
+    static void eatOthers(UntilEvening.Run r){
+        int n=r.day<4?2:1;
+        for(var c:LowryPeople.Camp.values()){
+            if(c==LowryPeople.Camp.ASHBY||c==LowryPeople.Camp.NONE)continue;var box=r.others[c.ordinal()];if(box==null)continue;
+            for(int i=0;i<n*MEMBERS[c.ordinal()];i++)if(take(box).isEmpty())break;
+        }
+    }
+    /** 0.4.775: a reader caught at another camp's box ({@code w}, who saw, as LowryPeople.seenBy gives it): beaten down where they stand,
+     * told so, and laid across their own chair in the dark until the dawn; own "Caught" counts it, and the camp is owed a morning's ration. */
+    static void caught(ServerPlayer p,UntilEvening.Run r,LowryPeople.Camp c,int w){
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
+        own.putInt("Caught",own.getInt("Caught")+1);LowryPeople.witnessed(p,r.base,own,w);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+        r.owed.add(c);r.down.add(p.getUUID());
+        for(int i=0;i<3;i++)r.blows.add(new long[]{r.now+i*9,p.blockPosition().asLong()});blows(p.serverLevel(),r);
+        p.displayClientMessage(Component.literal(LowryTexts.BEATEN),true);
+        if(!p.hasDisconnected())UntilEvening.down(p.serverLevel(),r,p);
+        UntilEvening.save(p.serverLevel(),r);
+    }
+    /** The blows due by now, heard where they land. */
+    static void blows(ServerLevel l,UntilEvening.Run r){
+        for(var it=r.blows.iterator();it.hasNext();){var b=it.next();if(r.now<b[0])continue;it.remove();l.playSound(null,BlockPos.of(b[1]),LowryRegistry.BLOW.get(),net.minecraft.sounds.SoundSource.PLAYERS,1F,.9F+l.random.nextFloat()*.2F);}
+    }
     /**
      * The morning ration, at the dawn into days 4 to 17 (indexes 2 to 6): two things each on days 4 and 7, one from day 10. Shares are filled
      * in turn, each thing from the kind there is most of: Daniel, Mrs. Tran, Walt, the readers woken (by the roll), Benny, Ro, and Odile last,
@@ -105,6 +146,12 @@ public final class LowryBox {
         var got=new LinkedHashMap<UUID,List<ItemStack>>();
         if(r.box==null||r.day<2||r.day>=UntilEvening.LAST)return got;
         int n=r.day<4?2:1;
+        // 0.4.775: a morning owed for a theft: nothing is set out, and the camp's day goes from its box to the camp stolen from.
+        if(!r.owed.isEmpty()){
+            var to=stock(r,r.owed.remove(0));
+            for(int i=0;i<n*(SIX+woken.size());i++){var s=take(r.box);if(s.isEmpty())break;if(to!=null)to.addItem(s);}
+            r.hungry=r.day;return got;
+        }
         fill(r,LowryPeople.DANIEL,n);fill(r,LowryPeople.TRAN,n);fill(r,LowryPeople.WALT,n);
         for(var p:woken){var mine=new ArrayList<ItemStack>();for(int i=0;i<n;i++){var s=take(r.box);if(s.isEmpty())break;mine.add(s);}got.put(p.getUUID(),mine);}
         fill(r,LowryPeople.BENNY,n);fill(r,LowryPeople.RO,n);
@@ -177,36 +224,44 @@ public final class LowryBox {
     /** The box closed: what the reader's own hands moved out of it, less what they put in. More out than in was taken from the box (own
      * "TookMore"), and seen if anyone saw them at a moment of taking ({@code saw}, a seenBy result, or -1); more in was put back, and is
      * not recorded. (The final review of part 4: what reaches their inventory by other ways while the box is open is not counted.) */
-    static void closed(ServerPlayer p,UntilEvening.Run r,int net,int saw){
+    static void closed(ServerPlayer p,UntilEvening.Run r,int net,int saw){closed(p,r,LowryPeople.Camp.ASHBY,net,saw);}
+    /** 0.4.775: another camp's box closed: more out than in was stolen (own "Stole", by the camp's name); if anyone saw them take, they
+     * are caught, and what they took goes back into that box. */
+    static void closed(ServerPlayer p,UntilEvening.Run r,LowryPeople.Camp c,int net,int saw){
         if(net<=0)return;
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
-        own.putInt("TookMore",own.getInt("TookMore")+net);LowryPeople.witnessed(p,r.base,own,saw);
+        if(c==LowryPeople.Camp.ASHBY){own.putInt("TookMore",own.getInt("TookMore")+net);LowryPeople.witnessed(p,r.base,own,saw);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);return;}
+        var stole=own.getCompound("Stole");stole.putInt(c.name(),stole.getInt(c.name())+net);own.put("Stole",stole);
         LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+        if(saw!=-1){var box=stock(r,c);for(var s:LowryThings.takeFood(p,r.id,Math.min(net,LowryThings.food(p,r.id))))if(box!=null)box.addItem(s);caught(p,r,c,saw);}
     }
 
     /** For the next party: no box, and the machines whole. */
     static void tidy(ServerLevel l,BlockPos b){
         for(var d:l.getEntitiesOfClass(Display.ItemDisplay.class,IndianLakeRooms.bounds(b,UntilEvening.PLACE),d->d.getTags().contains(SHARE_TAG)))d.discard();
-        var at=b.offset(LowrySite.BOX);if(l.isLoaded(at)&&LowryBlock.is(l.getBlockState(at),LowryBlock.Kind.BOX))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+        for(var cell:LowrySite.BOXES){var at=b.offset(cell);if(l.isLoaded(at)&&LowryBlock.is(l.getBlockState(at),LowryBlock.Kind.BOX))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
         for(var m:LowrySite.MACHINES)for(var c:new BlockPos[]{b.offset(m),b.offset(m).above()}){
             if(!l.isLoaded(c))continue;var s=l.getBlockState(c);if(LowryBlock.stage(s)>0)l.setBlock(c,s.setValue(LowryBlock.STAGE,0),Block.UPDATE_CLIENTS);
         }
     }
     /** A hand on the box opens it, as a chest of three rows titled "The box". */
-    static boolean open(ServerPlayer p,UntilEvening.Run r){
-        if(r.box==null)return false;
-        p.openMenu(new SimpleMenuProvider((id,inv,who)->new Menu(id,inv,r),Component.literal(LowryTexts.BOX_TITLE)));
+    static boolean open(ServerPlayer p,UntilEvening.Run r){return open(p,r,LowryPeople.Camp.ASHBY);}
+    /** 0.4.775: a hand on any camp's box. Another camp's, if anyone sees the reader, is caught at instead, and opens nothing. */
+    static boolean open(ServerPlayer p,UntilEvening.Run r,LowryPeople.Camp c){
+        var box=stock(r,c);if(box==null)return false;
+        if(c!=LowryPeople.Camp.ASHBY){int w=LowryPeople.seenBy(p.serverLevel(),r.base,p);if(w!=-1){caught(p,r,c,w);return true;}}
+        p.openMenu(new SimpleMenuProvider((id,inv,who)->new Menu(id,inv,r,c,box),Component.literal(LowryTexts.boxTitle(c))));
         return true;
     }
 
     /** The box open: its twenty-seven slots, which take only what the box takes, over the reader's own inventory, laid out as a chest of
      * three rows (the client draws it as one). */
     static class Menu extends AbstractContainerMenu {
-        final UntilEvening.Run run;final Stock box;
+        final UntilEvening.Run run;final Stock box;final LowryPeople.Camp camp;
         /** What this reader's own clicks have moved out of the box, less what they moved in; and who first saw them take, or -1. */
         int net,saw=-1;
-        Menu(int id,Inventory inv,UntilEvening.Run r){
-            super(MenuType.GENERIC_9x3,id);run=r;box=r.box;box.startOpen(inv.player);
+        Menu(int id,Inventory inv,UntilEvening.Run r,LowryPeople.Camp c,Stock stock){
+            super(MenuType.GENERIC_9x3,id);run=r;box=stock;camp=c;box.startOpen(inv.player);
             for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(box,col+row*9,8+col*18,18+row*18){
                 @Override public boolean mayPlace(ItemStack s){return box.canPlaceItem(getContainerSlot(),s);}
             });
@@ -221,7 +276,7 @@ public final class LowryBox {
             if(s.isEmpty())slot.setByPlayer(ItemStack.EMPTY);else slot.setChanged();
             return was;
         }
-        @Override public boolean stillValid(Player p){return UntilEvening.run(run.base)==run&&p.isAlive()&&p.distanceToSqr(Vec3.atCenterOf(run.base.offset(LowrySite.BOX)))<64;}
+        @Override public boolean stillValid(Player p){return UntilEvening.run(run.base)==run&&p.isAlive()&&p.distanceToSqr(Vec3.atCenterOf(run.base.offset(LowrySite.BOXES.get(camp.ordinal()))))<64;}
         /** Every click, drag, quick move, swap or throw goes through here: the box's count before and after is what this reader moved. */
         @Override public void clicked(int slot,int button,ClickType type,Player p){
             int before=count(box);super.clicked(slot,button,type,p);int after=count(box);
@@ -229,7 +284,7 @@ public final class LowryBox {
             net+=before-after;
         }
         @Override public void removed(Player p){
-            if(p instanceof ServerPlayer sp)closed(sp,run,net,saw);
+            if(p instanceof ServerPlayer sp)closed(sp,run,camp,net,saw);
             super.removed(p);box.stopOpen(p);
         }
     }

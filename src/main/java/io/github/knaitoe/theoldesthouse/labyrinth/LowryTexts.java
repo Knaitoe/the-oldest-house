@@ -119,6 +119,13 @@ public final class LowryTexts {
     public static final String NOT_NOW="Not now",TRADE_SHORT="You haven't that much.";
     /** Ro's cards. */
     public static final String CARDS="Cut you for it. High card takes your share.",CARDS_WON="Queen. ...Seven. Mine.",CUT="Cut";
+    /** 0.4.775: caught at another camp's box; and what each of the Ashby six says the day their camp goes without for it. */
+    public static final String BEATEN="They catch you at it, and beat you down.";
+    public static final String[] GONE={"We'll manage. We've managed before.","There's nothing this morning. It went to them, for what you did.",
+        "Nice going.","That's a day. Hope it was worth it.","He asked me why there was nothing. I told him.","Mom says we can't eat today."};
+    /** A camp's name, and the title of its box. */
+    public static String campName(LowryPeople.Camp c){return switch(c){case ASHBY->"Ashby";case CORLISS->"Corliss";case SUMNER_FALLS->"Sumner Falls";default->"Gannett";};}
+    public static String boxTitle(LowryPeople.Camp c){return c==LowryPeople.Camp.ASHBY?BOX_TITLE:campName(c)+"'s box";}
     /** Short of a call's quarters. */
     public static String callShort(int n){return n==1?"It takes a quarter.":"It takes "+n+" quarters now.";}
     /** The kiosk's clerk, in turn. */

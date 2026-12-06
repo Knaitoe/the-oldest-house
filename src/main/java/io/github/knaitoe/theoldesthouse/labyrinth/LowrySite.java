@@ -48,6 +48,10 @@ public final class LowrySite {
     public static final List<BlockPos> MACHINES=List.of(new BlockPos(-1,0,-156),new BlockPos(15,0,-172),new BlockPos(-15,0,-174),new BlockPos(-8,0,-179));
     /** 0.4.774: the camp's box, from day 4: a carton under the north end of the Ashby camp's west row. */
     public static final BlockPos BOX=new BlockPos(-14,0,-172);
+    /** 0.4.775: each camp's box, in LowryPeople.Camp's order (Ashby's is BOX, at the north end of its row; the others at the ends of
+     * theirs), and which way each faces. */
+    public static final List<BlockPos> BOXES=List.of(BOX,new BlockPos(13,0,-168),new BlockPos(2,0,-176),new BlockPos(-3,0,-161));
+    public static final List<Direction> BOX_FACING=List.of(Direction.EAST,Direction.WEST,Direction.SOUTH,Direction.NORTH);
     public static final List<Direction> MACHINE_FACING=List.of(Direction.NORTH,Direction.WEST,Direction.EAST,Direction.SOUTH);
     /** The waiting room's inside, and the bay: the lanes between the coaches and the platform, as far as the banks. */
     public static final AABB WAITING_ROOM=new AABB(-15,0,-179,16,5,-155),BAY=new AABB(-18,-1,-154,18,3,-131);
