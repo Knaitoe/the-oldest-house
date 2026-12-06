@@ -32,6 +32,7 @@ public final class UntilEveningLastTests {
     @AfterBatch(batch="until_evening_last_plate_hand") public static void plateHand(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_last_plate_burn") public static void plateBurn(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_last_plate_down") public static void plateDown(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_last_plate_stale") public static void plateStale(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_last_doors") public static void doors(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_last_coach") public static void coach(ServerLevel l){UntilEveningTests.close();}
 
@@ -336,5 +337,32 @@ public final class UntilEveningLastTests {
                 h.assertTrue(driver.saidWithin(LowryTexts.DRIVER_TICKET,20),"Ticket.");
                 h.assertTrue(UntilEvening.ride(b,p).doors(),"sent");})
             .thenSucceed();
+    }
+
+    /** A plate brought in another stay counts for nothing in this one: eaten it does not fill, held out nobody takes it, it will not
+     * burn, and set down it is not recorded. */
+    @GameTest(template="empty",batch="until_evening_last_plate_stale",timeoutTicks=8000)
+    public static void aPlateFromAnotherStay(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        bennyAtTheBin(h,f,c,"plate_stale")
+            .thenExecute(()->{
+                var p=c[0];long other=f.own(p,P).getLong("LowryRun")+1;
+                p.getInventory().add(stale(other));holdThePlate(p);
+                var s=p.getMainHandItem();var was=s.copy();var left=s.copy().finishUsingItem(f.level(P),p);
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish(p,was,0,left));
+                h.assertTrue(f.own(p,P).getInt("AtePlate")==0,"eaten, not recorded");
+                UntilEveningPeopleTests.talkTo(f,p,LowryPeople.ODILE);
+                h.assertTrue(plates(p)==1&&f.own(p,P).getInt("PlateGiven")==0,"nobody takes it: "+f.own(p,P).getInt("PlateGiven"));
+                UntilEveningStaffTests.use(f,p,UntilEveningFireTests.ours(f));
+                h.assertTrue(plates(p)==1&&f.own(p,P).getCompound("Burned").getInt("plate")==0,"it will not burn");
+                var e=p.drop(p.getMainHandItem().copy(),true);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+                h.assertTrue(e!=null&&f.own(p,P).getInt("PlateDown")==0,"set down, not recorded");})
+            .thenSucceed();
+    }
+    /** Benny's plate as another stay brought it. */
+    static ItemStack stale(long run){
+        var s=new ItemStack(LowryRegistry.PLATE.get());
+        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,s,t->t.putLong(LowryLast.PLATE_RUN,run));
+        return s;
     }
 }

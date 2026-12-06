@@ -82,6 +82,9 @@ The plate is the reader's own, not lent. Each of its uses happens once and is re
 - **handed on:** held out to a living person of the terminal, who takes it and eats;
 - **burned,** on the reader's camp's bin, as anything that burns.
 
+A plate from another stay counts for nothing in this one: it does not fill, nobody takes it, it will not burn, and setting it down is
+not recorded.
+
 ## The doors
 
 Two minutes after Benny reaches the bin, the chime and the voice: "Attention. The bay doors are open. Lowry Transfer thanks you
@@ -115,7 +118,9 @@ when they boarded and takes back everything lent, as any leaving does: what goes
 plate if they kept it, Walt's letter if they have it, and the bar if they took it. Once the last reader on the roll is out the stay
 is over: the copy is put back as built, for the next party, and its saved stay is forgotten.
 
-A reader who logs out on the road out comes back aboard R, standing, and is offered the bar if they had not answered.
+A reader who logs out on the road out comes back aboard R, standing, and is offered the bar if they had not answered. A reader who
+was away as B left is boarded when they come back on the road out, as B's driver would have boarded them: the ticket torn, the stub
+and the receipt theirs.
 
 ## The cut
 
@@ -154,6 +159,7 @@ stood, 2 nobody did) and the night the readers rode in.
 - handing it on;
 - burning the plate;
 - setting it down;
+- a plate from another stay;
 - the doors open;
 - the coach is running.
 
@@ -168,4 +174,5 @@ stood, 2 nobody did) and the night the readers rode in.
 - the clock outside;
 - the clock never goes back;
 - walked the cut;
-- not on day one.
+- not on day one;
+- back after the bus left.

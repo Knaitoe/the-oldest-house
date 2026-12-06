@@ -31,6 +31,7 @@ public final class UntilEveningOutTests {
     @AfterBatch(batch="until_evening_out_cut") public static void cut(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_out_cut_first") public static void cutFirst(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_out_clock_later") public static void clockLater(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_out_late") public static void late(ServerLevel l){UntilEveningTests.close();}
 
     /** The readers in the waiting room on day 19 (one reader, or a party), nobody standing in front of Lyle. */
     static GameTestSequence onNineteen(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String name){
@@ -261,5 +262,36 @@ public final class UntilEveningOutTests {
             .thenExecute(()->{var p=c[0];h.assertTrue(LiteraryVignettes.inside(p,P)&&UntilEvening.onRoll(f.base(P),p.getUUID()),"still in the stay");
                 h.assertFalse(f.own(p,P).contains(LowryOut.ENDING),"no ending");})
             .thenSucceed();
+    }
+
+    /** A reader away as B leaves, back on the road out: aboard R, offered the bar, and out to the hall with the stub and
+     * the receipt, theirs, as if they had boarded. */
+    @GameTest(template="empty",batch="until_evening_out_late",timeoutTicks=20000)
+    public static void backAfterTheBusLeft(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var back=new Vec3[2];
+        atTheDoors(h,f,c,"late")
+            .thenExecute(()->{for(int i=0;i<2;i++){withReceipt(f,c[i]);back[i]=UntilEveningTests.sendable(f,c[i]);}
+                logOut(c[1]);aboardB(f,c[0],0);})
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.leg(f.base(P))==LowryRide.Leg.OUT,"on the road out without them"))
+            .thenExecute(()->logIn(f,c[1]))
+            .thenWaitUntil(()->h.assertTrue(LowryCoach.aboard(f.base(P).offset(LowrySite.R),c[1].position()),"back aboard R"))
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryOut.KEY),"the first offer"))
+            .thenExecute(()->Talk.choose(c[0],LowryTexts.LEAVE_IT))
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[1],LowryOut.KEY),"the second offer"))
+            .thenExecute(()->Talk.choose(c[1],LowryTexts.LEAVE_IT))
+            .thenWaitUntil(()->{for(int i=0;i<2;i++)h.assertTrue(UntilEveningTests.home(c[i],back[i]),"in the hall: "+i);})
+            .thenIdle(25)
+            .thenExecute(()->{var p=c[1];
+                h.assertTrue(count(p,LowryRegistry.STUB.get(),false)==1,"the stub: "+count(p,LowryRegistry.STUB.get(),false));
+                h.assertTrue(count(p,LowryRegistry.RECEIPT.get(),false)==1,"the receipt, theirs: "+count(p,LowryRegistry.RECEIPT.get(),false));
+                h.assertFalse(anyLent(p),"nothing lent");})
+            .thenSucceed();
+    }
+    /** A reader as good as logged out: not among the copy's world's players, so not among its readers, with what they carry. */
+    static void logOut(ServerPlayer p){p.serverLevel().players().remove(p);}
+    /** The reader logged back in where they were. */
+    static void logIn(LiteraryTests.Fixture f,ServerPlayer p){
+        if(!f.level(P).players().contains(p))f.level(P).players().add(p);
+        UntilEvening.loggedIn(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(p));
     }
 }

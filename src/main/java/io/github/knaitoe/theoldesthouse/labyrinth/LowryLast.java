@@ -208,10 +208,15 @@ public final class LowryLast {
     /** Benny's way from his chair to Ashby's bin, where he stands facing the rows (from the copy's base). */
     private static final Vec3[] BENNY_WAY={new Vec3(-10.5,0,-167.3),new Vec3(-10.5,0,-171.6),new Vec3(-11.5,0,-171.8)};
     /** The plate's custom data: the run it was brought in. */
-    static final String PLATE_RUN="LowryPlateRun";
+    public static final String PLATE_RUN="LowryPlateRun";
 
     /** Whether a thing is Benny's plate. */
     public static boolean plate(ItemStack s){return s.is(LowryRegistry.PLATE.get());}
+    /** Whether a thing is Benny's plate as the given stay brought it. One from another stay counts for nothing in this one. */
+    static boolean ours(ItemStack s,long run){
+        if(!plate(s)||run==0)return false;var d=s.get(DataComponents.CUSTOM_DATA);
+        return d!=null&&d.copyTag().getLong(PLATE_RUN)==run;
+    }
     /** For tests: whether Rudd's coming for Lyle is over. */
     public static boolean settled(BlockPos b){var r=UntilEvening.run(b);return r!=null&&r.settledAt>=0;}
     /** For tests: whether Benny is standing by Ashby's bin with the plates. */
@@ -238,7 +243,7 @@ public final class LowryLast {
         if(r.day<UntilEvening.LAST)return false;int who=LowryPeople.who(a);
         if(who<0||LowryDeaths.gone(r,who))return false;
         var held=p.getMainHandItem();
-        if(plate(held)&&who!=LowryPeople.DRIVER&&who!=LowryPeople.CLERK){
+        if(ours(held,r.id)&&who!=LowryPeople.DRIVER&&who!=LowryPeople.CLERK){
             held.shrink(1);own.putInt("PlateGiven",who+1);
             if(who<LowryBox.SIX)r.need[who]=LowryHunger.MAX;
             var line=LowryPeople.ashby(who)?LowryTexts.THANKS[who]:LowryTexts.THANKS_ANYONE;a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
@@ -251,15 +256,15 @@ public final class LowryLast {
         else{line=LowryTexts.PLATE;own.putInt("Plate",1);var s=plateOf(r);if(!p.getInventory().add(s))p.drop(s,false);}
         a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);return true;
     }
-    /** The plate eaten in the place: the gauge filled; own "AtePlate". True when it was the plate. */
+    /** The plate eaten in the place: the gauge filled; own "AtePlate". True when it was this stay's plate. */
     static boolean ate(ServerPlayer p,ItemStack s,CompoundTag own){
-        if(!plate(s))return false;
+        if(!ours(s,own.getLong("LowryRun")))return false;
         own.putInt(LowryHunger.GAUGE,LowryHunger.MAX);own.putInt("AtePlate",1);p.getFoodData().setFoodLevel(LowryHunger.MAX);return true;
     }
-    /** The plate set down (tossed): own "PlateDown", once. */
-    static void setDown(ServerPlayer p){
+    /** This stay's plate set down (tossed): own "PlateDown", once. */
+    static void setDown(ServerPlayer p,ItemStack s){
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
-        if(own.getInt("PlateDown")==0){own.putInt("PlateDown",1);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);}
+        if(ours(s,own.getLong("LowryRun"))&&own.getInt("PlateDown")==0){own.putInt("PlateDown",1);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);}
     }
 
     // ------------------------------------------------------------------------------------------------ the doors

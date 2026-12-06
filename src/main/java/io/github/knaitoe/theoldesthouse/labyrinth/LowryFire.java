@@ -89,15 +89,15 @@ public final class LowryFire {
         return true;
     }
 
-    /** What a thing burns as, for own "Burned"; null if it will not burn. */
-    static @Nullable String burns(ItemStack s){
+    /** What a thing burns as, for own "Burned", in the given stay; null if it will not burn. */
+    static @Nullable String burns(ItemStack s,long run){
         if(s.is(LowryRegistry.PAPERBACK.get()))return "paperback";
         if(s.is(LowryRegistry.ROUTE_MAP.get()))return "map";
         if(s.is(LowryRegistry.COAT.get()))return "coat";
         if(s.is(LowryRegistry.CIGARETTES.get()))return "cigarettes";
         if(TornPages.ref(s)!=null)return "page";
         if(s.is(LowryRegistry.LETTER.get()))return "letter";
-        if(LowryLast.plate(s))return "plate";
+        if(LowryLast.ours(s,run))return "plate";
         return null;
     }
     /** A hand on a bin. The reader's camp's, lit, burns one of what the hand holds, if it will burn, or says it will not; an empty hand
@@ -106,7 +106,7 @@ public final class LowryFire {
         int i=BINS.indexOf(at.subtract(r.base));if(i!=0)return false;
         var l=p.serverLevel();var s=l.getBlockState(at);if(!LowryBlock.is(s,LowryBlock.Kind.BIN)||LowryBlock.stage(s)!=1)return false;
         var held=p.getMainHandItem();if(held.isEmpty())return false;
-        var kind=burns(held);
+        var kind=burns(held,r.id);
         if(kind==null){LowryQuarters.tell(p,LowryTexts.BIN_NO);return true;}
         if(kind.equals("page"))TornPages.burn(p.server,TornPages.ref(held));
         held.shrink(1);r.fuel=Math.max(SLATS,r.fuel)+1;

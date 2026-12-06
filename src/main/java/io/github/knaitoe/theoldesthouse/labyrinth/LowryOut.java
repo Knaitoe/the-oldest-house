@@ -114,7 +114,12 @@ public final class LowryOut {
     private static void road(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
         var o=r.base.offset(LowrySite.R);
         var riders=order(r,in).stream().filter(p->r.committed.contains(p.getUUID())&&living(p)).toList();
-        for(int i=0;i<riders.size();i++)if(!LowryCoach.aboard(o,riders.get(i).position()))stand(l,o,riders.get(i),i);
+        for(int i=0;i<riders.size();i++){var p=riders.get(i);
+            // One who was not aboard as B left (away, or not on their feet) is boarded now, as B's driver would have: the ticket torn,
+            // the receipt theirs.
+            if(r.boarded.add(p.getUUID())){LowryThings.tear(p,r.id);LowryThings.keepReceipt(p,r.id);UntilEvening.save(l,r);}
+            if(!LowryCoach.aboard(o,p.position()))stand(l,o,p,i);
+        }
         if(riders.isEmpty()||r.t(r.now)<CANDY_AT)return;
         var d=LabyrinthData.get(l.getServer());
         if(r.lastOffer<0||r.now-r.lastOffer>=CANDY_EVERY)for(var p:riders){
