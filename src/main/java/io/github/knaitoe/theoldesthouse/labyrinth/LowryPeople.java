@@ -37,13 +37,19 @@ public final class LowryPeople {
     public static Camp camp(int who){return who>=0&&who<CAST?CAMP[who]:Camp.NONE;}
     /** Daniel is a small boy; Lyle is fifteen. */
     public static double size(int phase){return phase==FIRST+DANIEL?.68:phase==FIRST+LYLE?.92:1;}
-    // stubs5-begin
-    public static @Nullable String dressed(int phase,int marks){return null;}
-    // stubs5-end
 
     /** Their own gestures (LiteraryActor.ownGestures): hands in the lap, asleep in the chair, at a pad or a letter, holding cards;
      * standing; and at the wheel. */
     public static final int SIT=0,DOZE=1,PAD=2,CARDS=3,STAND=4,DRIVE=5;
+    /** 0.4.772, part 3: how thin the reader's camp has grown, by the stay's day: as they came on days 1 to 4, thinner on 7 and 10, thin
+     * from 14. Kept in the actor's marks (the low two bits), and only the Ashby six have it. */
+    public static int thin(int day){return day<3?0:day<5?1:2;}
+    /** The sheet one of the Ashby six is drawn in for their marks, or null for their own (client.LiteraryRenderers). */
+    public static @Nullable String dressed(int phase,int marks){
+        if(!cast(phase)||!ashby(phase-FIRST))return null;
+        return switch(marks&3){case 1->skin(phase)+"_thinner";case 2->skin(phase)+"_thin";default->null;};
+    }
+    static int marks(State s,int who){return ashby(who)?thin(s.day()):0;}
     /** The six who ride in with the reader. */
     public static boolean ashby(int who){return who>=WALT&&who<=DANIEL;}
 
@@ -107,11 +113,12 @@ public final class LowryPeople {
     }
     private static boolean loaded(ServerLevel l,BlockPos at){return l.isLoaded(at)&&l.areEntitiesLoaded(ChunkPos.asLong(at));}
     private static boolean on(LiteraryActor a,Vec3 at,float yaw){return a.position().distanceToSqr(at)<.01&&Math.abs(net.minecraft.util.Mth.wrapDegrees(a.getYRot()-yaw))<1;}
-    private static void place(LiteraryActor a,Vec3 at,Spot s){
+    private static void place(LiteraryActor a,Vec3 at,Spot s,int marks){
+        if(a.marks()!=marks)a.marks(marks);
         a.setNoGravity(true);a.setDeltaMovement(Vec3.ZERO);a.moveTo(at.x,at.y,at.z,s.yaw(),0);a.setYBodyRot(s.yaw());a.setYHeadRot(s.yaw());a.gesture(s.gesture());
     }
-    private static LiteraryActor create(ServerLevel l,int who,Vec3 at,Spot s){
-        var a=LiteraryRegistry.ACTOR.get().create(l);a.bind(UntilEvening.PLACE,null);a.appearance(LiteraryActor.STRANGER,FIRST+who);place(a,at,s);l.addFreshEntity(a);return a;
+    private static LiteraryActor create(ServerLevel l,int who,Vec3 at,Spot s,int marks){
+        var a=LiteraryRegistry.ACTOR.get().create(l);a.bind(UntilEvening.PLACE,null);a.appearance(LiteraryActor.STRANGER,FIRST+who);place(a,at,s,marks);l.addFreshEntity(a);return a;
     }
     private static Vec3 world(BlockPos base,Vec3 local){return local.add(base.getX(),base.getY(),base.getZ());}
 
@@ -130,11 +137,16 @@ public final class LowryPeople {
             var at=world(base,spot.at());
             if(a==null){
                 var cell=BlockPos.containing(at);
-                if(loaded(l,cell)&&!LiteraryVignettes.watched(l,at.add(0,1.5,0)))create(l,who,at,spot);
+                if(loaded(l,cell)&&!LiteraryVignettes.watched(l,at.add(0,1.5,0)))create(l,who,at,spot,marks(s,who));
                 continue;
             }
-            if(on(a,at,spot.yaw())){if(a.gesture()!=spot.gesture())a.gesture(spot.gesture());continue;}
-            if(!LiteraryVignettes.watched(l,a.getEyePosition())&&!LiteraryVignettes.watched(l,at.add(0,1.5,0))&&loaded(l,BlockPos.containing(at)))place(a,at,spot);
+            if(on(a,at,spot.yaw())){
+                if(a.gesture()!=spot.gesture())a.gesture(spot.gesture());
+                // A look changes only unseen.
+                if(a.marks()!=marks(s,who)&&!LiteraryVignettes.watched(l,a.getEyePosition()))a.marks(marks(s,who));
+                continue;
+            }
+            if(!LiteraryVignettes.watched(l,a.getEyePosition())&&!LiteraryVignettes.watched(l,at.add(0,1.5,0))&&loaded(l,BlockPos.containing(at)))place(a,at,spot,marks(s,who));
         }
     }
     /**
@@ -151,7 +163,7 @@ public final class LowryPeople {
             var at=world(base,spot.at());var a=by[who];
             if(a!=null&&on(a,at,spot.yaw()))continue;
             if(a!=null)a.discard();
-            if(loaded(l,BlockPos.containing(at)))create(l,who,at,spot);
+            if(loaded(l,BlockPos.containing(at)))create(l,who,at,spot,marks(s,who));
         }
     }
     /** For the sweeps (UntilEvening.settle): everyone set where the state puts them at once, made where loaded, let go where it has no
@@ -162,7 +174,7 @@ public final class LowryPeople {
             var spot=spot(s,who);var a=by[who];
             if(spot==null){if(a!=null)a.discard();continue;}
             var at=world(base,spot.at());
-            if(a!=null)place(a,at,spot);else if(loaded(l,BlockPos.containing(at)))create(l,who,at,spot);
+            if(a!=null)place(a,at,spot,marks(s,who));else if(loaded(l,BlockPos.containing(at)))create(l,who,at,spot,marks(s,who));
         }
     }
     /** Whether any of the Ashby six is still aboard a coach (from its origin's offset in the place). */

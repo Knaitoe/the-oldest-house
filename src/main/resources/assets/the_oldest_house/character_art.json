@@ -2024,6 +2024,102 @@
     "phase": 341
   },
   {
+    "name": "literary_lowry_walt_thinner",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 317
+  },
+  {
+    "name": "literary_lowry_walt_thin",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 317
+  },
+  {
+    "name": "literary_lowry_odile_thinner",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 318
+  },
+  {
+    "name": "literary_lowry_odile_thin",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 318
+  },
+  {
+    "name": "literary_lowry_benny_thinner",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 319
+  },
+  {
+    "name": "literary_lowry_benny_thin",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 319
+  },
+  {
+    "name": "literary_lowry_ro_thinner",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 320
+  },
+  {
+    "name": "literary_lowry_ro_thin",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 320
+  },
+  {
+    "name": "literary_lowry_tran_thinner",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 321
+  },
+  {
+    "name": "literary_lowry_tran_thin",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 321
+  },
+  {
+    "name": "literary_lowry_daniel_thinner",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 322
+  },
+  {
+    "name": "literary_lowry_daniel_thin",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 322
+  },
+  {
     "name": "literary_notyet_ines",
     "logical": 128,
     "model": "literary",

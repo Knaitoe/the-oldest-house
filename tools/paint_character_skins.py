@@ -3106,6 +3106,16 @@ def vary_cast():
 vary_cast()
 
 
+# 0.4.772, Until Evening, part 3 (docs/UNTIL_EVENING_0_4_772.md): the reader's camp thinner by stages, two more sheets each from their
+# own finished look, made after the variety pass so the face and the cut stay theirs: the skin grayed a little and then more, the jaw
+# hollowed (a child's jaw stays as it is), the build slighter and then thin.
+for _who in ('walt','odile','benny','ro','tran','daniel'):
+    _base=LOOKS[f'literary_lowry_{_who}']
+    for _stage,_gray,_build in (('thinner',.1,'slight'),('thin',.2,'thin')):
+        LOOKS[f'literary_lowry_{_who}_{_stage}']=replace(_base,skin='#%02x%02x%02x'%mix(_base.skin,'#a8a4a0',_gray),
+            jaw=_base.jaw if _base.face_style=='child' else 'hollow',build=_build)
+
+
 def builds_json():
     """cast_builds.json: each painted sheet whose person is not of the common build, by its texture's name."""
     rows={name:dict(zip(('height','shoulders','depth','limbs'),BUILDS[look.build])) for name,look in sorted(LOOKS.items()) if look.build}

@@ -136,6 +136,10 @@ def entries():
     # 0.4.771, Until Evening: Lowry Transfer's people, on three hundred and seventeen to forty-one (labyrinth/LowryPeople).
     for i,name in enumerate(['walt','odile','benny','ro','tran','daniel','rudd','dena','cope','gil','marnie','lyle','ada','driver','clerk','corliss_a','corliss_b','corliss_c','sumner_a','sumner_b','walker','gannett_a','gannett_b','gannett_c','gannett_d']):
         rows.append({'name':'literary_lowry_'+name,'logical':128,'model':'literary','role':'STRANGER','number':0,'phase':317+i})
+    # 0.4.772: the reader's camp thinner by stages, on their own phases; their marks pick the sheet.
+    for i,name in enumerate(['walt','odile','benny','ro','tran','daniel']):
+        for stage in ('thinner','thin'):
+            rows.append({'name':'literary_lowry_'+name+'_'+stage,'logical':128,'model':'literary','role':'STRANGER','number':0,'phase':317+i})
     # 0.4.663, Not Yet: the three the machine has mended too often, lying in its long room, on two hundred and forty to forty-two.
     for name,phase in (('ines',240),('bram',241),('odile',242)):
         rows.append({'name':'literary_notyet_'+name,'logical':128,'model':'literary','role':'STRANGER','number':0,'phase':phase})
