@@ -79,11 +79,11 @@ public final class LowryTexts {
     /** Rudd on day 2, the first time a reader comes to him: a bar from his bus's machine, and what he says to a yes or a no. */
     public static final String RUDD_OFFER="Go on. Ours had a whole row of these.",TAKE_IT="Take it",NO_THANKS="No, thanks",
         RUDD_TOOK="There you go. Every bus looks after its own.",RUDD_LEFT="Suit yourself.";
-    /** Ada on day 2, the first time: after the man has walked out, and before. */
+    /** Ada on day 2, the first time: after the passenger has walked out, and before. */
     public static final String ADA_GONE="Don't go walking. A man went down that cut this morning. I watched until I couldn't see him, and that wasn't far.",
         ADA_SACK="Keep your things close. That man with the sack has been to every wall.";
     /** What the room says among itself, by day, one line at a time for whoever is near: {who, text, when}. {@code when} is empty, or
-     * "here" while the man who walks out has not gone, or "gone" once he has. */
+     * "here" while the passenger who walks out has not gone, or "gone" once they have. */
     public record Room(int who,String text,String when){}
     public static final Room[][] ROOM={{
         new Room(LowryPeople.RUDD,"They'll plow by morning. They always plow by morning.",""),

@@ -12,7 +12,7 @@ import net.neoforged.neoforge.gametest.*;
 
 /**
  * 0.4.771, Until Evening, part 2 (docs/UNTIL_EVENING_0_4_771.md): the people of Lowry Transfer, where they are by leg and day, what they
- * say, and the man who walks out down the cut on day 2.
+ * say, and the passenger who walks out down the cut on day 2.
  */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening") @PrefixGameTestTemplate(false)
 public final class UntilEveningPeopleTests {
@@ -336,7 +336,7 @@ public final class UntilEveningPeopleTests {
             .thenSucceed();
     }
 
-    /** Ada warns a reader the first time they go to her on day 2: before the man has walked out, about the sack. Once only. */
+    /** Ada warns a reader the first time they go to her on day 2: before the passenger has walked out, about the sack. Once only. */
     @GameTest(template="empty",batch="until_evening_people_ada",timeoutTicks=4000)
     public static void adaWarnsOnDayTwo(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);

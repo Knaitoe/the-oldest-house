@@ -61,13 +61,13 @@ public final class UntilEvening {
         boolean kioskOpen,bayOpen;
         /** The readers who have stepped down onto the bay, and whether the bay doors have rolled down behind them. */
         final Set<UUID> committed=new LinkedHashSet<>();boolean bayDown;
-        /** The stay's day, as an index into {@link #BOARD}, when it began, and whether the man who walks out on day 2 has gone. */
+        /** The stay's day, as an index into {@link #BOARD}, when it began, and whether the passenger who walks out on day 2 has gone. */
         int day;long dayStart;boolean walked;
         /** When the bay doors were last ready to come down but for a busmate still aboard; -1 when they were not. */
         long readyAt=-1;
         /** The room's talk: the day's next line to look for, and when. */
         int roomLine;long roomAt;
-        /** The man who walks out on day 2: the next point of his way out (-1 before he has stood up), and when he stood. */
+        /** The passenger who walks out on day 2: the next point of their way out (-1 before they have stood up), and when they stood. */
         int walk=-1;long walkStart;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}

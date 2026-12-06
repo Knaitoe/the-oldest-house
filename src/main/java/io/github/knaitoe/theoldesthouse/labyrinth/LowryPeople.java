@@ -46,7 +46,7 @@ public final class LowryPeople {
 
     /**
      * Where the copy is, as far as its people go: the ride's leg; whether the busmates have gone in (B's door has opened in the bay); the
-     * stay's day (0 for the board's day 1); and whether the man who walks out on day 2 has gone.
+     * stay's day (0 for the board's day 1); and whether the passenger who walks out on day 2 has gone.
      */
     public record State(LowryRide.Leg leg,boolean off,int day,boolean walked){}
     /** Where one of them is, from the copy's base: their feet, which way they face, and how they hold themselves. */
@@ -112,7 +112,7 @@ public final class LowryPeople {
      * Everyone where the state puts them, as far as can be done unseen: someone missing is made where nobody is looking at their spot;
      * someone off their spot is moved once nobody is looking at them or at it; someone the state has no place for is let go once
      * unwatched. Anyone already on their spot is left alone, so a head turned to a reader stays turned. {@code busy} names those
-     * another beat is moving (the man walking out).
+     * another beat is moving (the passenger walking out).
      */
     public static void ensure(ServerLevel l,BlockPos base,State s,IntPredicate busy){
         var by=all(l,base);
@@ -220,24 +220,24 @@ public final class LowryPeople {
         }
         return lines.length;
     }
-    // ------------------------------------------------------------------------------------------------ the man who walks out
-    /** His way out, from the copy's base: out of his chair, across to the aisle, up it to the front leaf, through, down the cut, and round
+    // ------------------------------------------------------------------------------------------------ the passenger who walks out
+    /** Their way out, from the copy's base: out of their chair, across to the aisle, up it to the front leaf, through, down the cut, and round
      * its bend, out of sight of the leaf. */
     private static final Vec3[] WALK={new Vec3(-4.73,0,-164.3),new Vec3(.5,0,-166),new Vec3(.5,0,-178.4),new Vec3(.5,0,-181.6),new Vec3(.5,0,-195.5),new Vec3(-3.5,0,-195.5)};
-    /** How long into day 2 he gets up, how fast he walks, and how long he is given before he is let go anyway, unseen. */
+    /** How long into day 2 they get up, how fast they walk, and how long they are given before they are let go anyway, unseen. */
     static final int WALK_AFTER=600,WALK_LONGEST=2400;static final double PACE=.11;
     /** Where a reader would be shut out by the leaves: in their doorway or out in the cut. */
     private static net.minecraft.world.phys.AABB outside(BlockPos b){return new net.minecraft.world.phys.AABB(b.getX()-25,b.getY()-1,b.getZ()-197,b.getX()+1,b.getY()+4,b.getZ()-179);}
     /**
      * Half a minute into day 2, one of the Gannett bus stands and walks out down the cut, seen by whoever looks. The front leaves open for
-     * him and shut behind him, unless a reader is in their way or out in the cut, when they wait. Round the bend, once nobody can see him,
-     * he is gone, and the stay keeps that he went (true when that has just happened, for the caller to save).
+     * them and shut behind them, unless a reader is in the way or out in the cut, when the leaves wait. Round the bend, once nobody can
+     * see them, they are gone, and the stay keeps that they went (true when that has just happened, for the caller to save).
      */
     static boolean walker(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
         if(r.day<1)return false;
         var b=r.base;var out=outside(b);boolean held=in.stream().anyMatch(p->out.intersects(p.getBoundingBox()));
         boolean open=LowryBlock.stage(l.getBlockState(b.offset(LowrySite.FRONT_LEAF)))==1;
-        // Once he has gone, the leaves are only shut, as soon as no reader is out there.
+        // Once they have gone, the leaves are only shut, as soon as no reader is out there.
         if(r.walked){if(open&&!held)LowrySite.frontLeaves(l,b,false,true);return false;}
         var a=find(l,b,WALKER);
         if(r.walk<0){if(a==null||r.now-r.dayStart<WALK_AFTER)return false;r.walk=0;r.walkStart=r.now;a.gesture(STAND);}
