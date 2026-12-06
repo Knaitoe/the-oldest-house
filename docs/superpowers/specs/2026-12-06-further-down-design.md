@@ -10,7 +10,7 @@ From the owner's design, December 6 ("Further Down — knock hallway design"), a
 
 ## Intent
 
-Further Down is the room that teaches knocking. The reader walks an apartment hallway, knocks on six doors, and learns from what
+Further Down is the room that teaches knocking. The reader walks an apartment hallway, knocks on seven doors, and learns from what
 answers that striking a closed House door knocks on it, that a knock is heard on the other side, and that listening at a door tells
 them what is behind it.
 
@@ -32,12 +32,12 @@ one thing in the hall that isn't living there.
 **Non-goals:**
 
 - a story with a source, an account or Witness credit;
-- any threat, chase or fail state.
+- any threat or chase, and any way to fail but staying in the hall without knocking (see the errand, below).
 
 **Anti-goals:**
 
 - recorded or synthesized human voices, including chatter and audible crying;
-- an on-screen prompt telling the reader to knock;
+- an on-screen prompt telling the reader to knock (a carving in a door's wood is part of the world, not a prompt);
 - a reader who takes the hallway for a detour and turns round;
 - any hint that the old woman is related to the reader.
 
@@ -71,17 +71,18 @@ The second is the errand:
 
 > They'd told you to knock when you got there. They hadn't told you which door.
 
-The first card names what the first four doors hold, so listening is taught before the first door.
+The first card names what doors 2 to 5 hold, so listening is taught before the reader reaches them. The first door teaches knocking.
 
 **Closing:**
 
 > Every door on that hall had a life going on behind it. Out in the hall there was only you and the sound of your own knuckles. The
 > one door that let you through was the one with nobody home.
 
-If the reader knocked on the old woman's door again after she began to cry, one clause changes (my wording, on the owner's line):
+If the reader knocked on the old woman's door again after she began to cry, one sentence is added at the end (approved by the owner,
+December 6):
 
-> ... Out in the hall there was only you and the sound of your own knuckles, even on the door where a woman sat crying. The one door
-> that let you through was the one with nobody home.
+> Every door on that hall had a life going on behind it. Out in the hall there was only you and the sound of your own knuckles. The
+> one door that let you through was the one with nobody home. Back down the hall, the old woman was still crying.
 
 The porch's opening comes next: "And at the end of every day, somebody called you in for supper."
 
@@ -95,22 +96,49 @@ say to knock.
 - The door the reader came in by locks behind them, as in every quiet room.
 - **Knocking on it is answered.** If the reader knocks on it to get out, something knocks back from the side they just left.
 - **Idling is nudged.** If the reader stands still for a while, the silent door at the far end knocks once from inside.
+- **Nobody is let out without knocking** (the owner, December 6). The way on opens only to knocks, and nothing unlatches it for a
+  reader who never strikes a door. The first door teaches it, with "hit me" carved in its wood. This room sets aside the quiet rooms'
+  rule that nobody is shut in.
 
-### The six doors
+### The seven doors
 
 In this order from the door the reader came in by. Each has a peephole and a ceiling lamp over it.
 
 | Door | Before a knock | When knocked |
 |---|---|---|
-| 1. Music | Bass through the wood, a strip of light under the door | The music cuts dead. Feet come to stand at the door, pair after pair, until the light under it is blocked from end to end. An invitation slides out: "You're not invited." |
-| 2. Dog | Barking as the reader comes near | Scratching starts at the foot of the door, climbs to the peephole, then to the top of the frame. One whine, then silence, and the light under the door goes out. A collar tag is pushed out with a pet's name on it. |
-| 3. Television | Blue flicker under the door, static | The flicker stops and the static clicks off. |
-| 4. Water | A tap running | Running water rises. Water comes through the peephole and under the door, runs down its face, and the door bulges in its frame. Then the tap is turned, and the water falls away to a slow leak. |
-| 5. The old woman | No sound, no light | A light comes on, and the door opens (below). |
-| 6. Silent | No sound, no light, peephole dark | Two slow knocks back. This is the door that is expecting the reader. |
+| 1. The kid | "hit me" carved low in the wood, at a child's height. A ball thumping against the inside of the door | The thumping stops, and knocks come back from low on the door (below). |
+| 2. Music | Bass through the wood, a strip of light under the door | The music cuts dead. Feet come to stand at the door, pair after pair, until the light under it is blocked from end to end. An invitation slides out: "You're not invited." |
+| 3. Dog | Barking as the reader comes near | Scratching starts at the foot of the door, climbs to the peephole, then to the top of the frame. One whine, then silence, and the light under the door goes out. A collar tag is pushed out with a pet's name on it. |
+| 4. Television | Blue flicker under the door, static | The flicker stops and the static clicks off. |
+| 5. Water | A tap running | Running water rises. Water comes through the peephole and under the door, runs down its face, and the door bulges in its frame. Then the tap is turned, and the water falls away to a slow leak. |
+| 6. The old woman | No sound, no light | A light comes on, and the door opens (below). |
+| 7. Silent | No sound, no light, peephole dark | Two slow knocks back. This is the door that is expecting the reader. |
 
-Listening at doors 1 to 4 before knocking tells the reader what is behind each, through the House's existing listening. Doors 1 to
-4 never open.
+Listening at doors 1 to 5 before knocking tells the reader what is behind each, through the House's existing listening. Doors 1 to
+5 never open.
+
+### The kid
+
+The first door the reader passes, beside the one they came in by. It teaches what the rest of the hall relies on: hitting a door
+knocks on it, the knock is heard, and someone answers. The hall opens with one small hand knocking back and ends with many hands
+knocking on the door behind the reader.
+
+1. **The carving.** "hit me" is cut into the wood low on the door, at a child's height, the letters uneven: a bored kid carved an
+   invitation into their own front door.
+2. **Before a knock.** A ball thumps against the inside of the door, over and over.
+3. **The game.** At a knock the thumping stops, and knocks come back from low on the door: as many as the reader made, spaced the
+   same. Five knocks in the old rhythm ("shave and a haircut") are answered with two. Until the dad comes, the kid answers every
+   knock.
+4. **The dad.** On the third round, heavy footsteps cross the room inside, and a written line: "Cut that out." Like everyone in the
+   hall, he is never heard speaking.
+5. **The other hit.** One sharp hit is heard, then nothing. The ball does not start again, the kid never knocks back, and the
+   peephole goes black.
+6. **The ball.** A moment later the kid's small rubber ball rolls out from under the door and stops in the hall.
+
+There is no crying: the silence after the hit carries it. The kid and the dad are never seen. The kid has a family of their own, and
+nothing links them to the old woman's Danny.
+
+**A content note:** a child is hit, out of sight. Where the House gives content notes, this is listed.
 
 ### The old woman
 
@@ -155,7 +183,7 @@ The silent door reverses what the other doors did.
 
 ## What the House remembers
 
-Only whether the reader knocked on the old woman's door again after she began to cry. It changes one clause of the closing line and
+Only whether the reader knocked on the old woman's door again after she began to cry. It adds one sentence to the closing line and
 nothing else. It is kept with the room's own record, not added to what the House reads of the reader elsewhere, as the owner's
 draft keeps the hallway out of that reading.
 
@@ -180,27 +208,35 @@ rooms' are.
 
 - **Already in the mod:** the knock, a knock heard through a door, a door shutting through a door, music and water through a door.
 - **The game's own:** the dog's barking and whining (the wolf's sounds).
-- **New sounds:** television static, scratching at a door, a door creaking open, rising water, a dripping tap, a door chain.
-- **New pictures:** the light under a door and the shadows that break it; a lit or black peephole that can pour water; water under
-  a door, drips on its face, a door bulging; the invitation and the collar tag; the hallway as seen on the television, with the
-  reader's figure drawn into it; the old woman's skin and faces; the hoarded apartment, the child's coat and shoes.
+- **New sounds:** a ball thumping on a door, a child's knocks low on a door, heavy footsteps inside, the hit, a small ball rolling,
+  television static, scratching at a door, a door creaking open, rising water, a dripping tap, a door chain.
+- **New pictures:** the "hit me" carving and the rubber ball; the light under a door and the shadows that break it; a lit or black
+  peephole that can pour water; water under a door, drips on its face, a door bulging; the invitation and the collar tag; the
+  hallway as seen on the television, with the reader's figure drawn into it; the old woman's skin and faces; the hoarded apartment,
+  the child's coat and shoes.
 
 ## Decided by the owner
 
-- The approach: the landing (the reader as a visitor knocking on doors that will not open), expanded into a hallway of six doors.
+- The approach: the landing (the reader as a visitor knocking on doors that will not open), expanded into a hallway of six doors,
+  with a seventh, the kid's, added first (December 6).
 - An apartment hallway, not a hotel, because the old woman lives there.
-- The door order: music, dog, television, water, the old woman, silent.
+- The door order: the kid, music, dog, television, water, the old woman, silent.
+- The first door has "hit me" carved in it, with a kid behind it who knocks back. Eventually their dad's "Cut that out." and a
+  different kind of hit end the game. His line is written, not heard.
+- The way on never opens without knocking. Nothing unlatches it.
 - The television door is the one that opens behind.
 - The silent door needs two knocks: one to be answered, one to open.
 - It sits beside the quiet rooms, with its own opening and closing lines, and is met before the porch.
-- The lines on black: the opening, the errand and the closing, in the owner's words.
+- The lines on black: the opening, the errand and the closing, in the owner's words, and the added line for a reader who knocked on
+  the crying woman's door again ("Back down the hall, the old woman was still crying.").
 - No voices, no prompts, no threat.
 
 ## My calls, for the owner to check
 
 1. **After the shelter,** right before the porch.
 2. **It is dealt among the quiet rooms,** which answers the owner's earlier question of when.
-3. **The House remembers one thing,** the second knock on the crying woman's door, for one clause of the closing, worded above.
+3. **The House remembers one thing,** the second knock on the crying woman's door, for one added sentence of the closing, worded
+   above.
 4. **Her line comes face to face,** once the door is open, not through the wood. That sets her apart from the Pell house, where
    June calls "Nessa?" through a locked door.
 5. **The pet-name reader has an off switch.**
@@ -210,23 +246,12 @@ rooms' are.
 8. **"Danny" stays** as the owner's placeholder until the owner names him.
 9. **The silent door answers as a resident's door does,** with two slow knocks ("From behind the door, someone knocks back. Twice,
    slowly."), and is told apart by its peephole lighting, which no other door does. Elsewhere in the House a resident's door still
-   answers once and never opens. Doors 1 to 5 give only their own answers, never the residents' two knocks. The cost: a reader may
+   answers once and never opens. Doors 1 to 6 give only their own answers, never the residents' two knocks. The cost: a reader may
    try knocking twice at residents' doors afterward, and find they stay shut.
-
-## For the owner to decide
-
-**A reader who never strikes a door.** In the House, knocking is hitting a closed door; most players right-click doors instead. As
-the owner's draft stands, the only way out is knocking twice on the silent door, the locked doors' line does not say to knock, and
-the idle nudge is one knock. A reader who never hits a door would be shut in for good, which the quiet rooms' "no fail states" rule
-forbids. The choices:
-
-- **A.** The room nudges harder, but never opens for them. A hand on any of the hallway's doors (a right-click) is answered by a
-  knock from behind it, so the room knocks first. The silent door's idle knock repeats and grows louder.
-- **B.** As A, and after five minutes in the room without a knock, the silent door unlatches on its own and stands ajar. The room
-  then ends without its lesson. (My pick: it keeps the quiet rooms' rule that nobody is shut in. The kitchen's waiting line came from
-  ten minutes stuck at a door.)
-- **C.** In this room only, a right-click on a door counts as a knock. It is surest, but it teaches a rule that holds nowhere else in
-  the House.
+10. **The kid's door is a new first door,** beside the one the reader came in by, so the other six keep their order.
+11. **The dad comes on the third round** of knocks traded.
+12. **The ball rolls out under the door** after the hit.
+13. **A content note** lists the hit wherever the House gives content notes.
 
 ## Left to the builder
 
@@ -234,13 +259,14 @@ forbids. The choices:
 - How long the reader idles before the silent door knocks, and where the midpoint sits.
 - The hallway's length, wallpaper, door numbers and lamp spacing.
 - How her skin is chosen to differ from the reader's.
+- How the kid's knocks match the spacing of the reader's.
 - How the doors take a knock: they use the House's existing knocking and listening, and add no rule of their own.
 
 ## How it would be built
 
 Three parts, each playable and checked before the next:
 
-1. The room in the chain: its place after the shelter, the copy, the lines on black, the locks and the nudges, the six doors with
-   their listening, and doors 1 to 4 with their answers (the dog's tag blank).
+1. The room in the chain: its place after the shelter, the copy, the lines on black, the locks and the nudges, the seven doors
+   with their listening, the kid's door with the dad, and doors 2 to 5 with their answers (the dog's tag blank).
 2. The old woman, the television door behind, the hallway darkening, and the silent door's ending.
 3. The pet-name reader with its off switch, and the docs.
