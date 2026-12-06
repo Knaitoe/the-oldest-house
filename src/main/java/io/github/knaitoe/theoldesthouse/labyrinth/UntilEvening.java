@@ -78,6 +78,8 @@ public final class UntilEvening {
         long nightAt=-1;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
+        /** How far into the day, in ticks of somebody being in the copy (the clock stands while it is empty). */
+        int dayT(){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-dayStart));}
         int sinceShut(long now){return doorShutAt<0?-1:(int)Math.min(Integer.MAX_VALUE,now-doorShutAt);}
     }
     private static final Map<Long,Run> RUNS=new HashMap<>();
@@ -90,11 +92,11 @@ public final class UntilEvening {
     static final int FADE_IN=30,FADE_HOLD=12000,FADE_OUT=30;
     /** How high above a chair's cell a sleeper lies, on the seat. */
     static final double SEAT=.5;
-    // stubs2-begin
-    public static BlockPos ownChair(BlockPos base,UUID id){return base;}
-    public static boolean night(BlockPos b){return false;}
-    public static int dayTime(BlockPos b){return 0;}
-    // stubs2-end
+    /** 0.4.772: how long a reader lies before they count as asleep; the dark between days. */
+    public static final int SETTLE=40,NIGHT=80;
+    /** Each reader's own chair, by their place on the copy's roll: the head cells on the Ashby wall's rows (x, z from the base), the body
+     * lying toward the bay doors. From day 2 nobody else sits there (LowryPeople's day-2 seats). */
+    public static final int[][] OWN={{-14,-171},{-14,-169},{-14,-167},{-14,-165},{-12,-171},{-12,-164}};
     // stubs3-begin
     public static final int DAY_LENGTH=7200,EVENING=2400;
     public static boolean evening(BlockPos b){return false;}
@@ -139,6 +141,13 @@ public final class UntilEvening {
     private static CompoundTag saved(net.minecraft.server.MinecraftServer s,BlockPos b){return LabyrinthData.get(s).state(STATE).getCompound(Long.toString(b.asLong()));}
     /** Whether K's front door stands open as the copy last set it. */
     static boolean kioskOpen(BlockPos b){var r=run(b);return r!=null&&r.kioskOpen;}
+    /** A reader's own chair in the copy, by their place on its roll (the first if they are not on it). */
+    public static BlockPos ownChair(BlockPos base,UUID id){var r=run(base);return base.offset(own(r==null?List.of():List.copyOf(r.roll),id));}
+    static BlockPos own(List<UUID> roll,UUID id){int i=Math.max(0,roll.indexOf(id))%OWN.length;return new BlockPos(OWN[i][0],0,OWN[i][1]);}
+    /** Whether the copy is in the dark between days. */
+    public static boolean night(BlockPos b){var r=run(b);return r!=null&&r.nightAt>=0;}
+    /** How far into the day the copy is, in ticks of somebody being in it; 0 when it is not running. */
+    public static int dayTime(BlockPos b){var r=run(b);return r==null?0:r.dayT();}
     /** The stay's day, as an index into {@link #BOARD}; 0 when the copy is not running. */
     public static int day(BlockPos b){var r=run(b);return r==null?0:r.day;}
     /** For tests and the days to come: the stay moves on to day index {@code day}. The board shows it, and the people go where it puts
@@ -176,7 +185,7 @@ public final class UntilEvening {
         if(!r.committed.contains(p.getUUID()))commit(l,r,p);
         LowryPeople.settle(l,b,state(r));
         r.bayOpen=false;LowryCoach.setFrontDoor(l,b.offset(LowrySite.B),false,false);
-        if(!r.bayDown){r.bayDown=true;LowrySite.bayDoors(l,b,true,false);}
+        if(!r.bayDown){r.bayDown=true;r.dayStart=r.now;LowrySite.bayDoors(l,b,true,false);}
         var in=b.offset(LowrySite.INSIDE_BAY_DOOR);p.stopRiding();p.teleportTo(l,in.getX()+.5,in.getY(),in.getZ()+.5,Set.of(),180,0);
         send(l,r);save(l,r);
     }
@@ -294,12 +303,66 @@ public final class UntilEvening {
         for(var r:List.copyOf(RUNS.values())){
             r.tick++;r.now=now;
             var in=readers(l,r.base);
-            if(in.isEmpty()){if(++r.empty>=EMPTY_RESET){if(!r.bayDown)reset(l,r);RUNS.remove(r.base.asLong());continue;}}else r.empty=0;
+            if(in.isEmpty()){
+                if(++r.empty>=EMPTY_RESET){if(!r.bayDown)reset(l,r);RUNS.remove(r.base.asLong());continue;}
+                // 0.4.772: the day's clock stands while nobody is in the copy.
+                r.dayStart++;r.roomAt++;if(r.nightAt>=0)r.nightAt++;
+            }else r.empty=0;
             ride(l,r,in,now);
             if(r.bayDown&&LowryPeople.walker(l,r,in))save(l,r);
             if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0);
-            if(r.bayDown&&r.now>=r.roomAt){r.roomAt=r.now+LowryPeople.TALK_GAP;int was=r.roomLine;r.roomLine=LowryPeople.room(l,r.base,state(r),r.roomLine);if(r.roomLine!=was)save(l,r);}
+            if(r.bayDown)days(l,r,in);
+            if(r.bayDown&&r.nightAt<0&&r.now>=r.roomAt){r.roomAt=r.now+LowryPeople.TALK_GAP;int was=r.roomLine;r.roomLine=LowryPeople.room(l,r.base,state(r),r.roomLine);if(r.roomLine!=was)save(l,r);}
         }
+    }
+
+    /**
+     * 0.4.772, part 3: the days. A reader who lay down and is up again is let out of the dark. Once every reader in the copy has been
+     * lying across the chairs a moment, the night comes (never on day 19): the dark for whoever is still up, and after it the dawn.
+     */
+    private static void days(ServerLevel l,Run r,List<ServerPlayer> in){
+        if(r.nightAt>=0){if(r.now-r.nightAt>=NIGHT)dawn(l,r,in);return;}
+        for(var it=r.laid.entrySet().iterator();it.hasNext();){
+            var e=it.next();var p=l.getServer().getPlayerList().getPlayer(e.getKey());
+            if(p==null){it.remove();continue;}
+            if(!p.isSleeping()){it.remove();HousePackets.send(p,new HouseFadePayload(1,0,FADE_OUT));}
+        }
+        if(r.day>=LAST)return;
+        int asleep=0,awake=0;
+        for(var p:in){
+            if(!p.isAlive()||p.isSpectator())continue;
+            Long at=r.laid.get(p.getUUID());
+            if(at!=null&&p.isSleeping()&&r.now-at>=SETTLE)asleep++;else awake++;
+        }
+        if(asleep>0&&awake==0)night(l,r,in);
+    }
+    /** The night: the dark for every reader in the copy not already lying in it. */
+    static void night(ServerLevel l,Run r,List<ServerPlayer> in){
+        r.nightAt=r.now;
+        for(var p:in)if(!r.laid.containsKey(p.getUUID()))HousePackets.send(p,new HouseFadePayload(FADE_IN,NIGHT+40,FADE_OUT));
+        save(l,r);
+    }
+    /**
+     * The dawn, in the dark: the passenger who walks out is gone if they had not gone on day 2; the board turns to the next of its days; everyone
+     * is set where it puts them at once (no reader can see); and each reader in the copy wakes across their own chair.
+     */
+    static void dawn(ServerLevel l,Run r,List<ServerPlayer> in){
+        r.nightAt=-1;
+        if(r.day==1&&!r.walked){r.walked=true;r.walk=-1;var a=LowryPeople.find(l,r.base,LowryPeople.WALKER);if(a!=null)a.discard();}
+        toDay(l,r.base,r.day+1);
+        LowryPeople.settle(l,r.base,state(r));
+        r.laid.clear();
+        var roll=List.copyOf(r.roll);
+        for(var p:in)wake(l,r,p,roll);
+        save(l,r);send(l,r);
+    }
+    /** A reader woken across their own chair, the dark going. Lying there is not lying down: to end the day they lie down again. */
+    static void wake(ServerLevel l,Run r,ServerPlayer p,List<UUID> roll){
+        var head=r.base.offset(own(roll,p.getUUID()));
+        if(p.isSleeping())p.stopSleeping();
+        p.stopRiding();p.teleportTo(l,head.getX()+.5,head.getY()+SEAT,head.getZ()+.5,Set.of(),p.getYRot(),0);
+        lay(p,head);
+        HousePackets.send(p,new HouseFadePayload(1,0,FADE_OUT));
     }
 
     /** One tick of a copy's ride: where each reader stands aboard, K's and B's doors, and the change of leg when one is over. */
@@ -336,7 +399,7 @@ public final class UntilEvening {
         // whoever is left goes in behind them once nobody watches their seat.
         if(r.readyAt<0)r.readyAt=r.now;
         if(LowryPeople.aboard(l,r.base,LowrySite.B)&&r.now-r.readyAt<BUSMATE_WAIT)return;
-        r.bayDown=true;LowrySite.bayDoors(l,r.base,true,true);save(l,r);
+        r.bayDown=true;r.dayStart=r.now;LowrySite.bayDoors(l,r.base,true,true);save(l,r);
     }
     private static void commit(ServerLevel l,Run r,ServerPlayer p){
         r.committed.add(p.getUUID());
@@ -368,7 +431,7 @@ public final class UntilEvening {
         for(int i=0;i<readers.size();i++)try{r.roll.add(UUID.fromString(readers.getString(i)));}catch(IllegalArgumentException ignored){}
         var down=saved.getList("Committed",Tag.TAG_STRING);
         for(int i=0;i<down.size();i++)try{r.committed.add(UUID.fromString(down.getString(i)));}catch(IllegalArgumentException ignored){}
-        r.bayDown=saved.getBoolean("BayDown");r.day=Math.max(0,Math.min(BOARD.length-1,saved.getInt("Day")));r.dayStart=saved.getLong("DayStart");r.roomLine=saved.getInt("RoomLine");r.walked=saved.getBoolean("Walked");
+        r.bayDown=saved.getBoolean("BayDown");r.day=Math.max(0,Math.min(BOARD.length-1,saved.getInt("Day")));r.dayStart=now-Math.max(0,saved.getInt("DayT"));r.roomLine=saved.getInt("RoomLine");r.walked=saved.getBoolean("Walked");
         return r;
     }
     private static void save(ServerLevel l,Run r){
@@ -376,7 +439,7 @@ public final class UntilEvening {
         t.putLong("Run",r.id);t.putString("Leg",r.leg.name());t.putLong("LegStart",r.legStart);t.putLong("DoorShutAt",r.doorShutAt);
         var readers=new ListTag();for(var id:r.roll)readers.add(StringTag.valueOf(id.toString()));t.put("Readers",readers);
         var down=new ListTag();for(var id:r.committed)down.add(StringTag.valueOf(id.toString()));t.put("Committed",down);t.putBoolean("BayDown",r.bayDown);
-        t.putInt("Day",r.day);t.putLong("DayStart",r.dayStart);t.putInt("RoomLine",r.roomLine);t.putBoolean("Walked",r.walked);
+        t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putBoolean("Walked",r.walked);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);
     }
     /** A copy let go: its coaches' doors shut, its bay doors up as built, and its saved ride forgotten. */
