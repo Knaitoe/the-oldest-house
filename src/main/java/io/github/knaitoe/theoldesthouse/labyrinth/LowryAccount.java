@@ -47,6 +47,8 @@ public final class LowryAccount {
         give(p,own);
         var story=WitnessAccount.Story.of(UntilEvening.PLACE.id());if(story!=null)WitnessAccount.resolve(p,story,own.getString("Outcome"));
         own.putBoolean("Completed",true);LabyrinthData.get(p.server).setCompleted(UntilEvening.PLACE.id(),true);
+        // 0.4.778: the House day they rode out, for the chime afterwards (LowryAfter).
+        own.putLong(LowryAfter.OUT_DAY,io.github.knaitoe.theoldesthouse.house.HouseCalendar.today(p.server));
     }
     private static void give(ServerPlayer p,CompoundTag own){
         var book=LiteraryTexts.ending(p.getGameProfile().getName(),UntilEvening.PLACE,own);

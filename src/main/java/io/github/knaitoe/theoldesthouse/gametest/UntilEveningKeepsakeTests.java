@@ -117,4 +117,28 @@ public final class UntilEveningKeepsakeTests {
     static boolean isA(net.minecraft.world.level.block.state.BlockState s,HouseholdFurnitureBlock.Kind kind,Direction facing){
         return s.is(HouseBlocks.HOUSEHOLD_FURNITURE.get())&&s.getValue(HouseholdFurnitureBlock.KIND)==kind&&s.getValue(HouseholdFurnitureBlock.FACING)==facing;
     }
+
+    /** Once only, on a rare night at least three days after riding out: the chime, far off; then never again. */
+    @GameTest(template="empty",batch="until_evening_keepsake_chime",timeoutTicks=200)
+    public static void theChimeOnce(GameTestHelper h){
+        var p=NativeTestPlayers.survival(h,"until_evening_sleeper");var d=LabyrinthData.get(h.getLevel().getServer());var id=p.getUUID();
+        long first=-1,next=-1,plain=-1;
+        for(long day=3;next<0;day++){if(LowryAfter.rare(id,day)){if(first<0)first=day;else next=day;}else if(first<0&&plain<0)plain=day;}
+        if(plain<0)for(long day=first+1;plain<0;day++)if(!LowryAfter.rare(id,day))plain=day;
+        boolean unfinished=LowryAfter.chime(p,first);
+        var own=LiteraryVignettes.personal(d,id,P);own.putBoolean("Completed",true);own.putLong("OutDay",0);LiteraryVignettes.save(d,id,P,own);
+        boolean early=false;for(long day=0;day<3;day++)if(LowryAfter.rare(id,day)&&LowryAfter.chime(p,day))early=true;
+        boolean notRare=LowryAfter.chime(p,plain);
+        boolean came=LowryAfter.chime(p,first);boolean chimed=LiteraryVignettes.personal(d,id,P).getBoolean("Chimed");
+        boolean again=LowryAfter.chime(p,next);
+        p.connection.resumeFlushing();long heard=NativeTestPlayers.sounds(p).stream().filter(s->s.getSound().value()==LowryRegistry.CHIME.get()).count();
+        NativeTestPlayers.remove(p);
+        h.assertFalse(unfinished,"not before the story is finished");
+        h.assertFalse(early,"not in the first three days");
+        h.assertFalse(notRare,"not on a night that is not rare");
+        h.assertTrue(came&&chimed,"on the first rare night three days after: "+first);
+        h.assertFalse(again,"never again");
+        h.assertTrue(heard==1,"heard once: "+heard);
+        h.succeed();
+    }
 }

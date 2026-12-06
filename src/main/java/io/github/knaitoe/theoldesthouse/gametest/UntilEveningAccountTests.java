@@ -67,6 +67,7 @@ public final class UntilEveningAccountTests {
                 h.assertTrue(accounts(p)==1,"the account: "+accounts(p));
                 h.assertTrue(firstPage(p).startsWith("One night at Lowry Transfer."),"its opening: "+firstPage(p));
                 h.assertTrue(own.getBoolean("Completed")&&own.getString("Outcome").equals("ate_at_lowry"),"finished, ate at Lowry: "+own.getString("Outcome"));
+                h.assertTrue(own.contains("OutDay"),"the day they rode out, kept for afterwards");
                 h.assertTrue(WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.UNTIL_EVENING),"the Witness line");
                 h.assertFalse(LiteraryVignettes.canDeal(f.data(),p.getUUID(),P),"never dealt again");})
             .thenSucceed();
