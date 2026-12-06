@@ -111,6 +111,8 @@ public final class UntilEvening {
         @Nullable UUID letter,letterTo;int leave;
         /** 0.4.776 (LowryDeaths): who is gone, by cast index: {the day index they died on, what of}, in cast order. */
         final java.util.TreeMap<Integer,int[]> gone=new java.util.TreeMap<>();
+        /** 0.4.777 (LowryLast): when the bay doors opened on day 19, -1 until then. */
+        long doorsAt=-1;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;Arrays.fill(need,LowryBox.NEED);for(int i=0;i<LowryBox.SIX;i++)share.add(new ArrayList<>());for(var m:stock)System.arraycopy(LowryBox.STOCK,0,m,0,m.length);}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         /** How far into the day, in ticks of somebody being in the copy (the clock stands while it is empty). */
@@ -268,7 +270,10 @@ public final class UntilEvening {
         // 0.4.776, part 6: the staff door, and the rooms' fittings (LowryStaff).
         if(s.is(net.minecraft.world.level.block.Blocks.IRON_DOOR)){var local=pos.subtract(b);if(local.equals(LowrySite.STAFF_DOOR)||local.equals(LowrySite.STAFF_DOOR.above()))return LowryStaff.door(p,r);}
         if(LowryBlock.is(s,LowryBlock.Kind.PAPERBACKS)||LowryBlock.is(s,LowryBlock.Kind.ROUTE_MAP)||LowryBlock.is(s,LowryBlock.Kind.PAPERS)||LowryBlock.is(s,LowryBlock.Kind.MIC)
-            ||LowryBlock.is(s,LowryBlock.Kind.KETTLE)||LowryBlock.is(s,LowryBlock.Kind.LOCKERS))return LowryStaff.fitting(p,r,s.getValue(LowryBlock.KIND));
+            ||LowryBlock.is(s,LowryBlock.Kind.KETTLE)||LowryBlock.is(s,LowryBlock.Kind.LOCKERS)
+            // 0.4.777: day 19's room (LowryLast).
+            ||LowryBlock.is(s,LowryBlock.Kind.GRILL)||LowryBlock.is(s,LowryBlock.Kind.STOCKPOT)||LowryBlock.is(s,LowryBlock.Kind.COAT_PILE)
+            ||LowryBlock.is(s,LowryBlock.Kind.COUCH)&&LowryBlock.stage(s)==1)return LowryStaff.fitting(p,r,s.getValue(LowryBlock.KIND));
         if(LowryBlock.is(s,LowryBlock.Kind.BIN))return LowryFire.burn(p,r,pos);
         if(LowryBlock.is(s,LowryBlock.Kind.SHUTTER))return LowryQuarters.shutter(p,r);
         if(LowryBlock.is(s,LowryBlock.Kind.BELL))return LowryQuarters.bell(p,r);
@@ -451,7 +456,8 @@ public final class UntilEvening {
         }
         // 0.4.774: at midday the camp eats what Odile set out that morning, watched or not.
         if(r.ate<r.day&&r.dayT()>=LowryBox.EAT_AT){r.ate=r.day;for(int w=0;w<LowryBox.SIX;w++)LowryBox.eat(r,w);LowryBox.shares(l,r);save(l,r);}
-        if(r.day>=LAST)return;
+        // 0.4.777: day 19 (LowryLast).
+        if(r.day>=LAST){LowryLast.tick(l,r,in);return;}
         LowryWatch.keep(r,in,true);
         // 0.4.776: on day 17, Walt's leave and Ada's.
         LowryLetter.tick(l,r,in);
@@ -509,6 +515,8 @@ public final class UntilEvening {
         LowryStaff.dawn(l,r);
         // 0.4.776: the power stays gone; the bins from day 17, cold from day 19.
         LowryFire.keep(l,r);
+        // 0.4.777: day 19's room.
+        LowryLast.dawn(l,r);
         // 0.4.775: nobody is held down past the night; each other camp eats from its box, from the morning after the one that filled it.
         r.down.clear();LowryBox.eatOthers(r);
         // On day 4 the machines are broken open and counted, and each camp's share goes into its box; from then Odile sets out the morning's.
@@ -639,7 +647,7 @@ public final class UntilEvening {
         r.hungry=saved.contains("Hungry")?saved.getInt("Hungry"):-1;
         r.gilHurt=saved.getInt("GilHurt");r.roTook=saved.getBoolean("RoTook");LowryDeaths.restore(r,saved);
         var table=saved.getList("Table",Tag.TAG_STRING);for(int i=0;i<table.size();i++)try{r.table.add(UUID.fromString(table.getString(i)));}catch(IllegalArgumentException ignored){}
-        r.letter=saved.hasUUID("Letter")?saved.getUUID("Letter"):null;r.letterTo=saved.hasUUID("LetterTo")?saved.getUUID("LetterTo"):null;r.leave=saved.getInt("Leave");
+        r.letter=saved.hasUUID("Letter")?saved.getUUID("Letter"):null;r.letterTo=saved.hasUUID("LetterTo")?saved.getUUID("LetterTo"):null;r.leave=saved.getInt("Leave");r.doorsAt=saved.contains("DoorsAt")?saved.getLong("DoorsAt"):-1;
                 r.power=!saved.contains("Power")||saved.getBoolean("Power");r.fuel=saved.contains("Fuel")?saved.getInt("Fuel"):-1;
                 r.key=saved.getBoolean("Key");r.map=saved.getBoolean("Map");r.shelf=saved.contains("Shelf")?Math.max(0,Math.min(LowryStaff.SHELF,saved.getInt("Shelf"))):LowryStaff.SHELF;r.doorOpenAt=saved.contains("DoorOpenAt")?saved.getLong("DoorOpenAt"):-1;
         if(saved.contains("Given")){var n=saved.getIntArray("Given");for(int i=0;i<Math.min(r.given.length,n.length);i++)r.given[i]=Math.max(0,n[i]);}
@@ -661,7 +669,7 @@ public final class UntilEvening {
         var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);LowryDeaths.save(r,t);t.putBoolean("Key",r.key);t.putBoolean("Map",r.map);
         var table=new ListTag();for(var id:r.table)table.add(StringTag.valueOf(id.toString()));t.put("Table",table);t.putBoolean("Power",r.power);t.putInt("Fuel",r.fuel);if(r.letter!=null)t.putUUID("Letter",r.letter);if(r.letterTo!=null)t.putUUID("LetterTo",r.letterTo);t.putInt("Leave",r.leave);t.putInt("Shelf",r.shelf);t.putLong("DoorOpenAt",r.doorOpenAt);
         var shares=new ListTag();for(var lap:r.share){var one=new ListTag();for(var s:lap)if(!s.isEmpty())one.add(s.save(l.registryAccess()));shares.add(one);}t.put("Shares",shares);
-        t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);
+        t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);t.putLong("DoorsAt",r.doorsAt);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);
     }
     /** A copy let go: its coaches' doors shut, its bay doors up as built, and its saved ride forgotten. */

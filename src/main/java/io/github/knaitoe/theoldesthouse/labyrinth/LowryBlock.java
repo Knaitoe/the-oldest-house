@@ -31,6 +31,8 @@ import net.minecraft.world.phys.shapes.*;
  * shut (0) or open (1), in two halves; a ceiling light; the break room's lockers, couch, shelf of paperbacks and kettle; the office's route
  * map, the desk with the passenger lists and the desk with the microphone; the bay's canopy.</li>
  * <li>The kiosk: its counter, the coffee, the candy rack, the register and the lit sign. And a snow pole for the road.</li>
+ * <li>0.4.777, day 19: a camp grill and a stockpot on the break room's counter, a pile of coats and shoes, the couch made up as a bed (stage
+ * 1), and the clock on the coach's dash.</li>
  * </ul>
  */
 public final class LowryBlock extends HorizontalDirectionalBlock {
@@ -42,7 +44,8 @@ public final class LowryBlock extends HorizontalDirectionalBlock {
         CEILING_LIGHT,LOCKERS,COUCH,PAPERBACKS,KETTLE,ROUTE_MAP,PAPERS,MIC,CANOPY,
         KIOSK_COUNTER,KIOSK_COFFEE,KIOSK_CANDY,KIOSK_REGISTER,KIOSK_SIGN,
         SNOW_POLE,
-        BOX;
+        BOX,
+        GRILL,STOCKPOT,COAT_PILE,DASH_CLOCK;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -53,7 +56,7 @@ public final class LowryBlock extends HorizontalDirectionalBlock {
     public static int stage(BlockState s){return s.is(LowryRegistry.FITTING.get())?s.getValue(STAGE):-1;}
     /** How many stages a fitting is drawn in. */
     public static int stages(Kind k){return switch(k){
-        case FRONT_DOOR,FRONT_DOOR_TOP,PHONE,BIN,BAY_DOOR,FRONT_LEAF,FRONT_LEAF_TOP,CEILING_LIGHT->2;
+        case FRONT_DOOR,FRONT_DOOR_TOP,PHONE,BIN,BAY_DOOR,FRONT_LEAF,FRONT_LEAF_TOP,CEILING_LIGHT,COUCH->2;
         case MACHINE,MACHINE_TOP->3;
         case BOARD_DAY_A,BOARD_DAY_B->4;
         default->1;};}
@@ -103,6 +106,9 @@ public final class LowryBlock extends HorizontalDirectionalBlock {
             case KIOSK_SIGN->box(f,1,2,14,15,14,16);
             case SNOW_POLE->Block.box(7,0,7,9,16,9);
             case BOX->box(f,2,0,2,14,7,14);
+            case GRILL,STOCKPOT->Block.box(0,0,0,16,15,16);
+            case COAT_PILE->Block.box(0,0,0,16,9,16);
+            case DASH_CLOCK->box(f,4,0,11,12,4,16);
         };
     }
     /** Whether a body passes through: the lights, the clock, the phone, the bell, the map, the sign and the pole; an open door or leaf; a
@@ -110,7 +116,7 @@ public final class LowryBlock extends HorizontalDirectionalBlock {
     public static boolean passable(BlockState s){
         int stage=s.getValue(STAGE);
         return switch(s.getValue(KIND)){
-            case ROOF_LIGHT,CLOCK,PHONE,BELL,CEILING_LIGHT,ROUTE_MAP,KIOSK_SIGN,SNOW_POLE->true;
+            case ROOF_LIGHT,CLOCK,PHONE,BELL,CEILING_LIGHT,ROUTE_MAP,KIOSK_SIGN,SNOW_POLE,DASH_CLOCK->true;
             case FRONT_DOOR,FRONT_DOOR_TOP,FRONT_LEAF,FRONT_LEAF_TOP->stage==1;
             case BAY_DOOR->stage==0;
             default->false;

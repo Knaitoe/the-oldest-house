@@ -12,7 +12,9 @@
 - the kiosk: its counter, the coffee, the candy rack, the register and the lit sign; a snow pole for the road; (0.4.774) the camp's box;
 - and the ticket, a quarter, the receipt, a paper cup of coffee, the cup left when it is drunk, and the candy bar; (0.4.774) the
   machines' crackers, peanuts and soda; (0.4.775) what the poor camp trades: Gil's wool coat, Marnie's half pack of cigarettes and
-  Lyle's paperback.
+  Lyle's paperback; (0.4.776) the staff key, the route map and Walt's letter;
+- (0.4.777) day 19: a camp grill and a stockpot on the break room's counter, a pile of coats and shoes, the couch made up as a bed
+  with coats for blankets, the coach's dashboard clock at 10:52, Benny's plate, the ticket's torn stub and Rudd's candy bar.
 The rear doors of the coach are the House's own spruce door, drawn by the game.
 
 Writes the lowry_fitting block's models and states, the items' models, and their names. --check verifies everything.
@@ -50,7 +52,8 @@ BROWN_VINYL = ['#5a3a26', '#543622', '#603e2a']
 AMBER = '#e0a030'
 
 DIGITS = {'0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '2': ['111', '001', '111', '100', '111'],
-          '4': ['101', '101', '111', '001', '001'], '7': ['111', '001', '010', '010', '010'], '9': ['111', '101', '111', '001', '111']}
+          '4': ['101', '101', '111', '001', '001'], '5': ['111', '100', '111', '001', '111'], '7': ['111', '001', '010', '010', '010'],
+          '9': ['111', '101', '111', '001', '111']}
 DAYS_A, DAYS_B = ['1', '2', '4', '7'], ['10', '14', '17', '19']
 
 
@@ -681,11 +684,114 @@ def item_letter():
     return im
 
 
+
+# ---------------------------------------------------------------------------------------------------------- 0.4.777: day 19
+def grill():
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#2a2a2c')                       # a camp grill's black steel side
+    for x in (2, 5, 8, 11, 14):
+        line(im, x, 3, x, 12, '#1a1a1c')                   # its vents
+    fill(im, 0, 0, 16, 2, '#3a3a3c')                        # its rim
+    dot(im, 4, 13, '#5a3a2a'); dot(im, 10, 14, '#5a3a2a')  # grease run down the side
+    return im
+
+
+def grill_top():
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#3a1a12')                       # the coals, gone dull
+    for x, y in ((3, 4), (9, 2), (12, 9), (5, 11), (8, 7), (2, 13)):
+        dot(im, x, y, '#a83a1a')                           # a few still red
+    for y in range(1, 16, 3):
+        line(im, 0, y, 15, y, '#5a5a5e')                   # the grate over them
+    return im
+
+
+def stockpot():
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#9a9ea2')                       # a steel stockpot's side
+    fill(im, 0, 3, 16, 4, '#7a7e82')                        # a band below the rim
+    for x in (3, 9, 13):
+        line(im, x, 5, x, 14, '#b0b4b8')                   # light down its side
+    fill(im, 0, 13, 16, 16, '#4a4446')                      # soot at its foot
+    return im
+
+
+def stockpot_lid():
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#8a8e92')                       # its lid
+    fill(im, 6, 6, 10, 10, '#2a2a2c')                       # the lid's black knob
+    dot(im, 3, 12, '#c0c4c8'); dot(im, 12, 3, '#c0c4c8')    # light on it
+    return im
+
+
+def coat_pile():
+    im = clear()
+    colors = ['#3a3a4a', '#5a4a3a', '#2a3a2a', '#6a2a2a', '#4a4a4a', '#2a2a3a', '#7a6a4a']
+    for i, (x0, y0, x1, y1) in enumerate(((0, 0, 9, 7), (7, 0, 16, 6), (0, 6, 7, 16), (6, 5, 16, 11), (5, 10, 12, 16), (11, 10, 16, 16), (3, 3, 8, 9))):
+        fill(im, x0, y0, x1, y1, colors[i])                # coats, a great many, every color
+    line(im, 1, 2, 7, 5, '#22222a'); line(im, 9, 7, 15, 9, '#3a2a1a')   # their folds
+    fill(im, 10, 12, 14, 14, '#1a1a1a'); fill(im, 2, 9, 5, 11, '#4a2a1a')   # shoes in among them
+    dot(im, 12, 2, '#c8b898'); dot(im, 4, 13, '#c8b898')    # a button, a buckle
+    return im
+
+
+def blanket():
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#4a4a5a')                       # a coat laid over the couch for a blanket
+    fill(im, 0, 0, 16, 3, '#5a4a3a')                        # a second over it
+    line(im, 0, 8, 15, 6, '#3a3a48'); line(im, 3, 13, 15, 11, '#3a3a48')   # creases
+    dot(im, 7, 10, '#b8a888')                               # a button
+    return im
+
+
+def dash_clock():
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#141416')                       # a dashboard clock's black face
+    color = '#7ae070'
+    line(im, 1, 5, 1, 9, color)                             # 10:52, eleven hours on from the receipt
+    digits(im, '0', 3, 5, color)
+    dot(im, 7, 6, color); dot(im, 7, 8, color)
+    digits(im, '52', 9, 5, color)
+    return im
+
+
+def item_plate():
+    im = clear()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 8)
+            if d <= 7:
+                im.putpixel((x, y), (224, 222, 214, 255) if d > 5.6 else (236, 234, 226, 255))   # an enamel plate, chipped
+    fill(im, 5, 6, 11, 10, '#6a3a2a'); fill(im, 6, 9, 10, 11, '#5a2e22')   # something on it, cooked dark
+    dot(im, 7, 7, '#8a5a3a'); dot(im, 9, 8, '#8a5a3a')
+    dot(im, 13, 5, '#5a5a5e')                               # the chip in its rim
+    return im
+
+
+def item_stub():
+    im = clear()
+    fill(im, 2, 4, 10, 12, '#e8dcb8')                       # the ticket's left half
+    line(im, 10, 4, 9, 6, '#e8dcb8'); line(im, 9, 7, 10, 9, '#e8dcb8')   # its torn edge
+    fill(im, 2, 4, 10, 5, '#7a2a20')                        # the line's red band
+    line(im, 3, 7, 7, 7, '#4a4a52'); line(im, 3, 9, 6, 9, '#4a4a52')   # ONE WAY, a name
+    return im
+
+
+def item_rudd_candy():
+    im = clear()
+    fill(im, 1, 5, 15, 11, '#1e3a6a')                       # a full-size bar, its wrapper navy, not the terminal's make
+    fill(im, 4, 6, 12, 10, '#e8c050')                       # a gold star across it
+    dot(im, 8, 5, '#e8c050'); dot(im, 8, 10, '#e8c050')
+    fill(im, 1, 5, 2, 11, '#16305a'); fill(im, 14, 5, 15, 11, '#16305a')   # its crimped ends
+    dot(im, 1, 5, '#4a5a7a'); dot(im, 14, 10, '#4a5a7a'); dot(im, 2, 10, '#4a5a7a')   # the corners worn soft
+    return im
+
 ITEMS = {'lowry_ticket': (item_ticket, 'Ticket'), 'lowry_quarter': (item_quarter, 'Quarter'), 'lowry_receipt': (item_receipt, 'Receipt'),
          'lowry_coffee': (item_coffee, 'Coffee'), 'lowry_candy': (item_candy, 'Candy bar'), 'lowry_cup': (item_cup, 'Paper cup'),
          'lowry_crackers': (item_crackers, 'Crackers'), 'lowry_nuts': (item_nuts, 'Peanuts'), 'lowry_soda': (item_soda, 'Soda'),
          'lowry_coat': (item_coat, 'Coat'), 'lowry_cigarettes': (item_cigarettes, 'Cigarettes'), 'lowry_paperback': (item_paperback, 'Paperback'),
-         'lowry_key': (item_key, 'Key'), 'lowry_route_map': (item_route_map, 'Route map'), 'lowry_letter': (item_letter, 'Letter')}
+         'lowry_key': (item_key, 'Key'), 'lowry_route_map': (item_route_map, 'Route map'), 'lowry_letter': (item_letter, 'Letter'),
+         'lowry_plate': (item_plate, 'Plate'), 'lowry_stub': (item_stub, 'Ticket stub'), 'lowry_rudd_candy': (item_rudd_candy, 'Starlite bar')}
 
 
 def textures():
@@ -701,7 +807,9 @@ def textures():
          'lockers': lockers(), 'books': books(), 'kettle': kettle(), 'cabinet': cabinet(), 'route_map': route_map(), 'papers': papers(),
          'desk': desk(), 'mic': mic(), 'canopy': canopy(), 'counter': counter(), 'counter_top': counter_top(),
          'coffee_machine': coffee_machine(), 'candy_rack': candy_rack(), 'register': register(), 'register_top': register_top(),
-         'sign': sign(), 'pole': pole(), 'pole_tip': pole_tip(), 'reflector': reflector(), 'cardboard': cardboard(), 'carton_top': carton_top()}
+         'sign': sign(), 'pole': pole(), 'pole_tip': pole_tip(), 'reflector': reflector(), 'cardboard': cardboard(), 'carton_top': carton_top(),
+         'grill': grill(), 'grill_top': grill_top(), 'stockpot': stockpot(), 'stockpot_lid': stockpot_lid(), 'coat_pile': coat_pile(),
+         'blanket': blanket(), 'dash_clock': dash_clock()}
     for n in range(3):
         t[f'machine_{n}'] = machine(n, False)
         t[f'machine_top_{n}'] = machine(n, True)
@@ -792,6 +900,8 @@ def fitting_models():
         m[f'ceiling_light_{n}'] = model([el([2, 14, 5], [14, 16, 11], {'all': 's', 'down': 'l'}, ('down',))], {'s': 'steel', 'l': tex}, tex)
     m['lockers_0'] = model([el([0, 0, 2], [16, 16, 16], {'all': 'e', 'north': 'f'}, ('north',))], {'e': 'enamel', 'f': 'lockers'}, 'enamel')
     m['couch_0'] = model([el([0, 0, 1], [16, 8, 15], {'all': 'c'}), el([0, 8, 11], [16, 14, 15], {'all': 'c'})], {'c': 'couch'}, 'couch')
+    m['couch_1'] = model([el([0, 0, 1], [16, 8, 15], {'all': 'c'}), el([0, 8, 11], [16, 14, 15], {'all': 'c'}),
+                          el([0, 8, 1], [16, 9, 11], {'all': 'b', 'up': 'b'}, ('up',)), el([1, 9, 8], [6, 11, 11], {'all': 'b'})], {'c': 'couch', 'b': 'blanket'}, 'couch')
     m['paperbacks_0'] = model([el([0, 0, 8], [16, 14, 16], {'all': 'w', 'north': 'b'}, ('north',))], {'w': 'wood', 'b': 'books'}, 'wood')
     m['kettle_0'] = model([el([0, 0, 1], [16, 15, 16], {'all': 'e', 'north': 'f', 'up': 't'}, ('north',)), el([5, 15, 5], [10, 20, 10], {'all': 'k'}),
                            el([10, 16, 7], [11, 19, 8], {'all': 'k'})], {'e': 'enamel', 'f': 'cabinet', 't': 'counter_top', 'k': 'kettle'}, 'enamel')
@@ -811,6 +921,14 @@ def fitting_models():
     m['kiosk_register_0'] = model([counter_body, el([3, 15, 5], [13, 20, 13], {'all': 'g', 'north': 'r'}, ('north',))],
                                   {'w': 'wood', 'f': 'counter', 't': 'counter_top', 'g': 'register_top', 'r': 'register'}, 'wood')
     m['kiosk_sign_0'] = model([el([1, 2, 14], [15, 14, 16], {'all': 's', 'north': 'f'}, ('north',))], {'s': 'steel', 'f': 'sign'}, 'sign')
+    cabinet_body = el([0, 0, 1], [16, 15, 16], {'all': 'e', 'north': 'f', 'up': 't'}, ('north',))
+    m['grill_0'] = model([cabinet_body, el([2, 15, 3], [14, 19, 13], {'all': 'g', 'up': 'u'}, ('up',))],
+                         {'e': 'enamel', 'f': 'cabinet', 't': 'counter_top', 'g': 'grill', 'u': 'grill_top'}, 'grill')
+    m['stockpot_0'] = model([cabinet_body, el([3, 15, 4], [13, 25, 14], {'all': 's', 'up': 'l'}, ('up',)), el([7, 25, 8], [9, 26, 10], {'all': 'l'})],
+                            {'e': 'enamel', 'f': 'cabinet', 't': 'counter_top', 's': 'stockpot', 'l': 'stockpot_lid'}, 'stockpot')
+    m['coat_pile_0'] = model([el([0, 0, 0], [16, 5, 16], {'all': 'c'}), el([2, 5, 1], [14, 9, 14], {'all': 'c'}), el([4, 9, 3], [12, 11, 11], {'all': 'c'})],
+                             {'c': 'coat_pile'}, 'coat_pile')
+    m['dash_clock_0'] = model([el([4, 0, 11], [12, 4, 16], {'all': 'v', 'north': 'f'}, ('north',))], {'v': 'vinyl', 'f': 'dash_clock'}, 'vinyl')
     m['box_0'] = model([el([2, 0, 2], [14, 7, 14], {'all': 'c', 'up': 't'})], {'c': 'cardboard', 't': 'carton_top'}, 'cardboard')
     m['snow_pole_0'] = model([el([7.5, 0, 7.5], [8.5, 22, 8.5], {'all': 'p'}), el([7.5, 22, 7.5], [8.5, 26, 8.5], {'all': 't'}),
                               el([6.5, 18, 7], [9.5, 20, 7.5], {'all': 'r'}, ('north', 'south'))], {'p': 'pole', 't': 'pole_tip', 'r': 'reflector'}, 'pole')
@@ -821,9 +939,10 @@ KINDS = ['seat', 'seat_driver', 'dash', 'panel', 'window', 'windshield', 'roof_l
          'shell', 'shell_window', 'shell_front', 'shell_wheel', 'shell_roof',
          'chair_row', 'machine', 'machine_top', 'board', 'board_day_a', 'board_day_b', 'clock', 'phone', 'shutter', 'bell', 'bin', 'bay_door', 'drifted_glass',
          'front_leaf', 'front_leaf_top', 'ceiling_light', 'lockers', 'couch', 'paperbacks', 'kettle', 'route_map', 'papers', 'mic', 'canopy',
-         'kiosk_counter', 'kiosk_coffee', 'kiosk_candy', 'kiosk_register', 'kiosk_sign', 'snow_pole', 'box']
+         'kiosk_counter', 'kiosk_coffee', 'kiosk_candy', 'kiosk_register', 'kiosk_sign', 'snow_pole', 'box',
+         'grill', 'stockpot', 'coat_pile', 'dash_clock']
 STAGES = {**{k: 1 for k in KINDS}, 'front_door': 2, 'front_door_top': 2, 'phone': 2, 'bin': 2, 'ceiling_light': 2, 'bay_door': 2, 'front_leaf': 2, 'front_leaf_top': 2,
-          'machine': 3, 'machine_top': 3, 'board_day_a': 4, 'board_day_b': 4}
+          'machine': 3, 'machine_top': 3, 'board_day_a': 4, 'board_day_b': 4, 'couch': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 # The rear doors are the game's own door, drawn facing east; the fittings are drawn facing north.
 VANILLA_DOOR = {'rear_door', 'rear_door_top'}

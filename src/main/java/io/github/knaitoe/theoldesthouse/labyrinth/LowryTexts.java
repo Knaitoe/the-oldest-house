@@ -264,6 +264,10 @@ public final class LowryTexts {
     public static final String LISTS="Passenger lists for four buses. Your name is on one, typed.";
     public static final String MIC="The microphone stands on the desk, its light on. Nobody is at it.",MIC_OFF="The microphone stands on the desk, its light off. Nobody is at it.";
     public static final String KETTLE="The kettle is still warm.",KETTLE_COLD="The kettle is cold.";
+    /** 0.4.777: day 19 (LowryLast): the staff door from the waiting room, and the break room behind it. */
+    public static final String SHUT_FAST="It's shut fast from the other side.",GRILL="A camp grill on the counter, still warm.",
+        STOCKPOT="A stockpot with its lid on.",COAT_PILE="Coats and shoes in a pile, more than the room's own people would have worn.",
+        COUCH_BED="The couch is made up as a bed, with coats for blankets.";
     public static final String LOCKERS="The lockers are shut. One has a name tape: DISPATCH.";
     /** Short of a call's quarters. */
     public static String callShort(int n){return n==1?"It takes a quarter.":"It takes "+n+" quarters now.";}

@@ -71,6 +71,10 @@ public final class LowrySite {
     /** The rooms off the waiting room, and the kiosk lot inside its banks. */
     public static final BoundingBox BREAK_ROOM=new BoundingBox(-26,0,-170,-17,3,-162),OFFICE=new BoundingBox(-26,0,-179,-17,3,-172),
         TICKET_OFFICE=new BoundingBox(17,0,-172,23,3,-167),KIOSK_LOT=new BoundingBox(-46,-1,-61,-29,1,-31);
+    /** 0.4.777: day 19's fittings in the break room (LowryLast): the grill and the stockpot on the counter by the kettle, the coat pile in
+     * the corner by the lockers, and the couch's west end. */
+    public static final BlockPos GRILL=new BlockPos(-19,0,-170),STOCKPOT=new BlockPos(-20,0,-170),COAT_PILE=new BlockPos(-26,0,-169),
+        COUCH=new BlockPos(-20,0,-162);
     /** 0.4.772: the two washrooms off the waiting room's east wall (as rooms() builds them). */
     public static final List<BoundingBox> WASHROOMS=List.of(new BoundingBox(17,0,-160,23,3,-157),new BoundingBox(17,0,-165,23,3,-162));
     /** Whether a spot (from the base) is in the building, where the loudspeaker is heard: the waiting room or a room off it. */

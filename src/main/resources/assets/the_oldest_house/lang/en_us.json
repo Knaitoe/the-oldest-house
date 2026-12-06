@@ -2303,5 +2303,8 @@
   "item.the_oldest_house.lowry_route_map": "Route map",
   "subtitles.the_oldest_house.lowry.knock": "Knocking on a steel door",
   "subtitles.the_oldest_house.lowry.power": "The power goes out",
-  "item.the_oldest_house.lowry_letter": "Letter"
+  "item.the_oldest_house.lowry_letter": "Letter",
+  "item.the_oldest_house.lowry_plate": "Plate",
+  "item.the_oldest_house.lowry_stub": "Ticket stub",
+  "item.the_oldest_house.lowry_rudd_candy": "Starlite bar"
 }

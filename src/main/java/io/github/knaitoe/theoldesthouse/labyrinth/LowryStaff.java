@@ -22,7 +22,8 @@ import net.minecraft.world.phys.Vec3;
  * 0.4.776, Until Evening, part 6 (docs/UNTIL_EVENING_0_4_776.md): the staff door and the rooms behind it. Its key hangs on a hook inside
  * the ticket window until day 10, for the first hand the cash drawer has nothing for. With the key the door opens from the waiting room;
  * from inside it always opens. It shuts a few seconds after it last opened, but never on anyone. At the dawn into day 14 it is broken in,
- * open for good, and the Corliss bus keeps the break room from then.
+ * open for good, and the Corliss bus keeps the break room from then. 0.4.777: on day 19 it is shut again, fast to the waiting room and open
+ * from inside, until the bay doors open (LowryLast).
  *
  * From day 14 Rudd keeps a table there. A reader who has ever taken more than their share is offered a place at it once a stay, for their
  * camp's box, apart from the others and out of their hearing (in the panel only): brought, the box's food goes into Corliss's, and from the next dawn the reader wakes in the break room, fed, and their camp
@@ -51,8 +52,8 @@ public final class LowryStaff {
         var s=STAFF_SPOTS.get(who);if(s==null)return null;
         return evening&&s.gesture()==LowryPeople.SIT?new LowryPeople.Spot(s.at(),s.yaw(),LowryPeople.DOZE):s;
     }
-    /** Whether the door has been broken in (from the dawn into day 14). */
-    static boolean broken(UntilEvening.Run r){return r.day>=BROKEN_ON;}
+    /** Whether the door stands open for good: broken in from the dawn into day 14; 0.4.777: shut again on day 19 until the doors open. */
+    static boolean broken(UntilEvening.Run r){return r.day>=BROKEN_ON&&(r.day<UntilEvening.LAST||r.doorsAt>=0);}
     /** Whether the staff door stands open. */
     static boolean open(ServerLevel l,UntilEvening.Run r){var s=l.getBlockState(r.base.offset(LowrySite.STAFF_DOOR));return s.hasProperty(DoorBlock.OPEN)&&s.getValue(DoorBlock.OPEN);}
     private static void set(ServerLevel l,UntilEvening.Run r,boolean open){
@@ -78,7 +79,10 @@ public final class LowryStaff {
     static boolean door(ServerPlayer p,UntilEvening.Run r){
         if(!r.bayDown)return false;var l=p.serverLevel();
         if(broken(r)||open(l,r))return true;
-        if(!inside(r,p.position())&&!hasKey(p,r)){LowryQuarters.tell(p,LowryTexts.LOCKED);return true;}
+        boolean in=inside(r,p.position());
+        // 0.4.777: on day 19 it is shut fast from the other side; the key does nothing.
+        if(!in&&r.day>=UntilEvening.LAST){LowryQuarters.tell(p,LowryTexts.SHUT_FAST);return true;}
+        if(!in&&!hasKey(p,r)){LowryQuarters.tell(p,LowryTexts.LOCKED);return true;}
         set(l,r,true);r.doorOpenAt=r.now;UntilEvening.save(l,r);return true;
     }
     /** Whether anyone, a reader or one of Lowry's people, is in the door's way. */
@@ -102,6 +106,8 @@ public final class LowryStaff {
     static void dawn(ServerLevel l,UntilEvening.Run r){
         if(r.day>=RAIDED_ON)r.shelf=0;
         if(broken(r)&&l.isLoaded(r.base.offset(LowrySite.STAFF_DOOR))&&!open(l,r))set(l,r,true);
+        // 0.4.777: into day 19 it is shut.
+        if(!broken(r)&&r.day>=UntilEvening.LAST&&l.isLoaded(r.base.offset(LowrySite.STAFF_DOOR))&&open(l,r)){set(l,r,false);r.doorOpenAt=-1;}
     }
     /** For Benny's nights (LowryWatch): the door opened to him, from either side, and left to shut as it does for anyone. */
     static void letIn(ServerLevel l,UntilEvening.Run r){if(!broken(r)&&!open(l,r))set(l,r,true);r.doorOpenAt=r.now;}
@@ -159,6 +165,11 @@ public final class LowryStaff {
             case MIC->LowryQuarters.tell(p,r.power?LowryTexts.MIC:LowryTexts.MIC_OFF);
             case KETTLE->LowryQuarters.tell(p,r.power?LowryTexts.KETTLE:LowryTexts.KETTLE_COLD);
             case LOCKERS->LowryQuarters.tell(p,LowryTexts.LOCKERS);
+            // 0.4.777: day 19's room (LowryLast); the couch only made up as a bed.
+            case GRILL->LowryQuarters.tell(p,LowryTexts.GRILL);
+            case STOCKPOT->LowryQuarters.tell(p,LowryTexts.STOCKPOT);
+            case COAT_PILE->LowryQuarters.tell(p,LowryTexts.COAT_PILE);
+            case COUCH->LowryQuarters.tell(p,LowryTexts.COUCH_BED);
             default->{return false;}
         }
         return true;

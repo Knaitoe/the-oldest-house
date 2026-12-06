@@ -20,7 +20,8 @@ import net.minecraft.world.level.block.Block;
  * out, with the breakers' clunk. At the dawn into day 17 a bin stands lit at each camp, on air only. The reader's camp's has the camp's five
  * slats in it ({@code Run.fuel}) and burns what it is given that will burn: a paperback, the route map, a coat, cigarettes, a journal's torn
  * page (gone for good: TornPages.burn), Walt's letter (part 6, LowryLetter). Own "Burned" counts each kind. At the dawn into day 19, with
- * fewer than eight burned, the cold takes four more from each of the six still alive, before the deaths (LowryDeaths), and the bins go cold.
+ * fewer than eight burned, the cold takes four more from each of the six still alive, before the deaths (LowryDeaths), and the other camps'
+ * bins go cold; 0.4.777: Ashby's burns on, Benny's fire (LowryLast).
  */
 public final class LowryFire {
     private LowryFire(){}
@@ -51,9 +52,10 @@ public final class LowryFire {
         lights(l,r);
         if(r.day<BINS_ON)return;
         if(r.fuel<0){r.fuel=SLATS;UntilEvening.save(l,r);}
-        var want=LowryBlock.of(LowryBlock.Kind.BIN,Direction.NORTH,r.day<COLD_ON?1:0);
-        for(var bin:BINS){
-            var c=r.base.offset(bin);if(!l.isLoaded(c))continue;var s=l.getBlockState(c);
+        for(int i=0;i<BINS.size();i++){
+            // 0.4.777: into day 19 the other camps' bins are cold; Ashby's burns on, Benny's fire.
+            var want=LowryBlock.of(LowryBlock.Kind.BIN,Direction.NORTH,r.day<COLD_ON||i==0?1:0);
+            var c=r.base.offset(BINS.get(i));if(!l.isLoaded(c))continue;var s=l.getBlockState(c);
             if(s.isAir()||LowryBlock.is(s,LowryBlock.Kind.BIN)&&!s.equals(want))l.setBlock(c,want,Block.UPDATE_CLIENTS);
         }
     }
