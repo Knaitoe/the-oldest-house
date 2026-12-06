@@ -283,7 +283,7 @@ Eight parts, each playable and checked before the next:
 
 1. The site and the terminal, empty, with the bus in and the commitment. **Built in 0.4.770 (docs/UNTIL_EVENING_0_4_770.md).**
 2. The people, seated and talking, day 1 and day 2; camps form. **Built in 0.4.771 (docs/UNTIL_EVENING_0_4_771.md).**
-3. Days and sleep; the board; the loudspeaker.
+3. Days and sleep; the board; the loudspeaker. **Built in 0.4.772 (docs/UNTIL_EVENING_0_4_772.md).**
 4. Hunger, the box, rations, giving, taking.
 5. The phones and quarters; trade; the watch; theft.
 6. Day 10 to day 17: deaths, the staff door, the power, fires, the journal, the letter.
