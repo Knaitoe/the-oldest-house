@@ -37,4 +37,6 @@ public final class TetherReel {
     public enum Breath{STEADY,QUICK,NONE}
     /** The breath inside the helmet: steady on the first two beats; quick on the second tether's and as the reel begins; none from the reel. */
     public static Breath breath(int beat,int t){return beat<=2?Breath.STEADY:beat==3||t<REEL?Breath.QUICK:Breath.NONE;}
+    /** The breath as the reader's own client plays it: none once they are dead; steady until they commit; then as {@link #breath}. */
+    public static Breath breathing(boolean alive,boolean committed,int beat,int t){return !alive?Breath.NONE:committed?breath(beat,t):Breath.STEADY;}
 }

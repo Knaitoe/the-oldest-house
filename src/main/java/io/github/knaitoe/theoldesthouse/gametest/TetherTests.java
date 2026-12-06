@@ -106,6 +106,11 @@ public final class TetherTests {
     @AfterBatch(batch="tether_in_the_halls_the_house_returns_them") public static void done49(ServerLevel l){close();}
     @AfterBatch(batch="tether_one_day_for_both") public static void done50(ServerLevel l){close();}
     @AfterBatch(batch="tether_with_no_way_back_they_stay") public static void done51(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_save_payload_round_trips") public static void done52(ServerLevel l){close();}
+    @AfterBatch(batch="tether_about_one_save_in_four_leaves_the_line_taut") public static void done53(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_clip_shows_todays_save") public static void done54(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_blink_and_the_taut_line_have_their_shape") public static void done55(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_breath_stops_when_the_reader_dies") public static void done56(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
      * miniature and name on the stair; dealt from depth 8 to a reader who has heard the growl, and never again once finished. */
@@ -894,6 +899,74 @@ public final class TetherTests {
         h.assertTrue(p.level()==f.in&&p.position().distanceTo(at)<.01&&!LabyrinthDoors.isBusy(p),"where they landed: "+p.level().dimension().location()+" "+p.position());
         h.assertTrue(TetherClip.spentToday(p),"the day's save spent");
         close();h.succeed();
+    }
+
+    /** 0.4.781: what the reader's own client is told of a save crosses whole. */
+    @GameTest(template="empty",batch="tether_the_save_payload_round_trips",timeoutTicks=200)
+    public static void theSavePayloadRoundTrips(GameTestHelper h){
+        var codec=io.github.knaitoe.theoldesthouse.network.TetherClipPayload.STREAM_CODEC;var buf=io.netty.buffer.Unpooled.buffer();
+        try{for(boolean taut:new boolean[]{true,false})for(boolean blink:new boolean[]{true,false}){
+            var x=new io.github.knaitoe.theoldesthouse.network.TetherClipPayload(taut,blink);codec.encode(buf,x);
+            h.assertTrue(codec.decode(buf).equals(x),"a save crosses whole: "+x);}}
+        finally{buf.release();}
+        h.succeed();
+    }
+
+    /** 0.4.781: about one save in four outside leaves the line taut. */
+    @GameTest(template="empty",batch="tether_about_one_save_in_four_leaves_the_line_taut",timeoutTicks=200)
+    public static void aboutOneSaveInFourLeavesTheLineTaut(GameTestHelper h){
+        var r=RandomSource.create(5);int n=0;for(int i=0;i<400;i++)if(TetherClip.taut(r))n++;
+        h.assertTrue(n>=70&&n<=130,"about one in four of 400: "+n);
+        h.succeed();
+    }
+
+    /** 0.4.781: the owner's clip in their inventory shows the day's save: spent after one, wound again the next day. A clip of theirs
+     * in another player's inventory keeps its look. */
+    @GameTest(template="empty",batch="tether_the_clip_shows_todays_save",timeoutTicks=200)
+    public static void theClipShowsTodaysSave(GameTestHelper h){
+        var f=fixture(h);var ground=h.absolutePos(new BlockPos(1,1,1));var p=clipped(f,"tether_look",ground);
+        var other=NativeTestPlayers.survival(h,"tether_holder");f.players.add(other);
+        try{
+            var own=clipOf(p);look(own,p);h.assertFalse(TetherClipItem.spent(own),"wound before a save");
+            h.assertTrue(caught(p,40),"saved");look(own,p);h.assertTrue(TetherClipItem.spent(own),"spent after the save");
+            var o=p.server.overworld();o.setDayTime(o.getDayTime()+24000);
+            look(own,p);h.assertFalse(TetherClipItem.spent(own),"wound again the next day");
+            var theirs=LiteraryVignettes.mark(p,P,"Clip",new ItemStack(TetherRegistry.CLIP.get()));TetherClipItem.spend(theirs,true);other.getInventory().add(theirs);
+            var held=clipOf(other);look(held,other);h.assertTrue(TetherClipItem.spent(held),"one in another's inventory keeps its look");
+        }finally{clear(h,ground);}
+        close();h.succeed();
+    }
+    private static ItemStack clipOf(ServerPlayer p){
+        var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(TetherRegistry.CLIP.get()))return inv.getItem(i);
+        throw new IllegalStateException("no clip");
+    }
+    /** The stack's tick in a player's inventory, on a tick when the once-a-second look is taken. */
+    private static void look(ItemStack s,ServerPlayer p){p.tickCount=40;s.inventoryTick(p.level(),p,0,false);}
+
+    /** 0.4.781: the blink comes in over 4 ticks, holds for 6 and goes over 10; the taut line runs 12 blocks the way the reader faces,
+     * raised to 50 degrees. */
+    @GameTest(template="empty",batch="tether_the_blink_and_the_taut_line_have_their_shape",timeoutTicks=200)
+    public static void theBlinkAndTheTautLineHaveTheirShape(GameTestHelper h){
+        h.assertTrue(TetherClip.blink(-1)==0&&TetherClip.blink(0)==0&&Math.abs(TetherClip.blink(2)-.5F)<1e-4,"in over 4 ticks: "+TetherClip.blink(2));
+        h.assertTrue(TetherClip.blink(4)==1&&TetherClip.blink(9.9F)==1,"held for 6");
+        h.assertTrue(Math.abs(TetherClip.blink(15)-.5F)<1e-4&&TetherClip.blink(20)==0&&TetherClip.blink(30)==0,"out over 10: "+TetherClip.blink(15));
+        for(float yaw:new float[]{0,90,-135,200}){
+            var v=TetherClip.tautLine(yaw);var facing=Vec3.directionFromRotation(0,yaw);
+            h.assertTrue(Math.abs(v.length()-12)<1e-6,"12 blocks: "+v);
+            double rise=Math.toDegrees(Math.asin(v.y/v.length()));h.assertTrue(Math.abs(rise-50)<1e-6,"raised to 50 degrees: "+rise);
+            var flat=new Vec3(v.x,0,v.z).normalize();h.assertTrue(flat.distanceTo(facing)<1e-3,"the way they face: "+flat+" against "+facing);
+        }
+        h.succeed();
+    }
+
+    /** 0.4.781: the breathing inside the helmet stops when the reader dies, on any beat. */
+    @GameTest(template="empty",batch="tether_the_breath_stops_when_the_reader_dies",timeoutTicks=200)
+    public static void theBreathStopsWhenTheReaderDies(GameTestHelper h){
+        h.assertTrue(TetherReel.breathing(true,false,0,-1)==TetherReel.Breath.STEADY,"steady before the walk");
+        h.assertTrue(TetherReel.breathing(true,true,3,-1)==TetherReel.Breath.QUICK,"quick at the second tether");
+        for(int beat=0;beat<=4;beat++)for(boolean committed:new boolean[]{false,true})
+            h.assertTrue(TetherReel.breathing(false,committed,beat,beat==4?10:-1)==TetherReel.Breath.NONE,"none once they are dead: beat "+beat+", committed "+committed);
+        h.succeed();
     }
 
     private static net.minecraft.resources.ResourceLocation id(String space,String path){return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(space,path);}

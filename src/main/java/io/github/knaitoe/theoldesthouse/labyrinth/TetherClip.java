@@ -4,6 +4,8 @@ import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
+import io.github.knaitoe.theoldesthouse.network.HousePackets;
+import io.github.knaitoe.theoldesthouse.network.TetherClipPayload;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +23,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -89,6 +92,27 @@ public final class TetherClip {
         e.setNewDamage(0);save(p,false);
     }
 
+    /**
+     * What the saved reader's own client does with a save (client.TetherClient.pulled): every sound but their breathing is cut for
+     * {@link #CUT} ticks; outside, the dark comes in over {@link #BLINK_IN} ticks, holds {@link #BLINK_HOLD} and goes over
+     * {@link #BLINK_OUT}; and a taut line holds for {@link #TAUT} ticks, {@link #TAUT_LENGTH} blocks long, raised {@link #TAUT_RISE}
+     * degrees.
+     */
+    public static final int CUT=20,BLINK_IN=4,BLINK_HOLD=6,BLINK_OUT=10,TAUT=40;
+    public static final double TAUT_LENGTH=12,TAUT_RISE=50;
+    /** Whether a save outside leaves the reader's line taut for a moment: about one in four. */
+    public static boolean taut(RandomSource r){return r.nextInt(4)==0;}
+    /** How dark the blink is, from 0 to 1, a number of ticks after the save. */
+    public static float blink(float ticks){
+        if(ticks<=0)return 0;if(ticks<BLINK_IN)return ticks/BLINK_IN;if(ticks<BLINK_IN+BLINK_HOLD)return 1;
+        float out=ticks-BLINK_IN-BLINK_HOLD;return out<BLINK_OUT?1-out/BLINK_OUT:0;
+    }
+    /** The taut line, from the reader's waist: up and away the way they face (flattened), raised to {@link #TAUT_RISE} degrees. */
+    public static Vec3 tautLine(float yaw){
+        double r=Math.toRadians(yaw),rise=Math.toRadians(TAUT_RISE);
+        return new Vec3(-Math.sin(r)*Math.cos(rise),Math.sin(rise),Math.cos(r)*Math.cos(rise)).scale(TAUT_LENGTH);
+    }
+
     /** Where the line sets a reader down: a level and their feet. */
     private record Spot(ServerLevel level,Vec3 at){}
     /**
@@ -100,6 +124,8 @@ public final class TetherClip {
      */
     public static boolean save(ServerPlayer p,boolean below){
         var own=own(p);own.putLong("ClipDay",HouseCalendar.today(p.server));LiteraryVignettes.save(LabyrinthData.get(p.server),p.getUUID(),Tether.PLACE,own);
+        boolean outside=!HouseDimensions.isHouseDimension(p.level().dimension());
+        HousePackets.send(p,new TetherClipPayload(outside&&taut(p.getRandom()),outside));
         still(p);
         if(HouseDimensions.isHouseDimension(p.level().dimension())){
             if(LabyrinthDoors.sendBack(p,6,4,12,q->{}))return true;

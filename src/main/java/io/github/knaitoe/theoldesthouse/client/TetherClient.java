@@ -10,6 +10,7 @@ import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlaces;
+import io.github.knaitoe.theoldesthouse.labyrinth.TetherClip;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherClipItem;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherRegistry;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherSky;
@@ -18,6 +19,7 @@ import io.github.knaitoe.theoldesthouse.labyrinth.TetherSite;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherSound;
 import io.github.knaitoe.theoldesthouse.labyrinth.BodyLoss;
 import io.github.knaitoe.theoldesthouse.house.PortraitProfile;
+import io.github.knaitoe.theoldesthouse.network.TetherClipPayload;
 import io.github.knaitoe.theoldesthouse.network.TetherPayload;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -74,6 +76,11 @@ import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
  * reader hand over hand along the rail, their hands drawn reaching for it; the lines, the second one out into the gap and then to the
  * suit (TetherSuitRenderer), and the reader's own to the rail until it parts; on the reel nothing the reader presses moves them, and
  * once their line has parted they are carried out along the line, the view turning slowly over (as far as the comfort settings let).
+ * <p>
+ * 0.4.781 (docs/TETHER_0_4_781.md), wherever the reader is when the Tether Clip saves them (network.TetherClipPayload): every sound and
+ * the music stop; for a second nothing is heard but their own steady breathing; outside the House, a blink of dark over the pull; and
+ * about one save in four outside, their line taut for two seconds, from their waist up and away the way they faced (labyrinth.TetherClip).
+ * The breathing stops when the reader dies.
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,value=Dist.CLIENT)
 public final class TetherClient {
@@ -108,20 +115,36 @@ public final class TetherClient {
         if(!s.equals(suitKey)){suitKey=s;var d=PortraitProfile.decode(s);suitWearer=d==null?null:d.gameProfile();}
         return suitWearer;
     }
-    /** The breathing for the reader's beat: steady until the walk's end, quick to the reel's first pull, then none. */
-    static TetherReel.Breath breathing(){return state.committed()?TetherReel.breath(state.beat(),reelTicks()):TetherReel.Breath.STEADY;}
+    /** The breathing for the reader's beat: steady until the walk's end, quick to the reel's first pull, then none; none once they are dead. */
+    static TetherReel.Breath breathing(){var p=Minecraft.getInstance().player;return TetherReel.breathing(p!=null&&p.isAlive(),state.committed(),state.beat(),reelTicks());}
+
+    // 0.4.781: the last save, as the server told it: ticks since (-1 when none), whether it blinks, and the taut line's way (null when slack).
+    private static int pulled=-1;private static boolean pulledBlink;private static @Nullable Vec3 pulledLine;
+    /** A save by the Tether Clip (network.TetherClipPayload): every sound and the music stop, and the second's cut begins. */
+    public static void pulled(TetherClipPayload x){
+        var mc=Minecraft.getInstance();mc.getSoundManager().stop();mc.getMusicManager().stopPlaying();breath=null;
+        pulled=0;pulledBlink=x.blink();pulledLine=x.taut()&&mc.player!=null?TetherClip.tautLine(mc.player.getYRot()):null;
+    }
+    /** Within the second after a save, when nothing is heard but the breathing. */
+    static boolean cutting(){return pulled>=0&&pulled<TetherClip.CUT;}
+    /** How dark the save's blink is now. */
+    static float blink(float partial){return pulled<0||!pulledBlink?0:TetherClip.blink(pulled+partial);}
     @SubscribeEvent public static void out(ClientPlayerNetworkEvent.LoggingOut e){state=TetherPayload.NONE;reach=0;lastReel=-1;}
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){
         var mc=Minecraft.getInstance();boolean now=here();
         if(now&&!was){mc.getSoundManager().stop();mc.getMusicManager().stopPlaying();breath=null;}
         was=now;
-        var wanted=breathing();
-        if(breath!=null&&(!now||mc.level!=breath.world||mc.player!=breath.reader||breath.kind!=wanted)){mc.getSoundManager().stop(breath);breath=null;}
-        if(!now){lastReel=-1;return;}
+        if(pulled>=0&&++pulled>Math.max(TetherClip.TAUT,TetherClip.BLINK_IN+TetherClip.BLINK_HOLD+TetherClip.BLINK_OUT))pulled=-1;
+        boolean held=now||cutting(),alive=mc.player!=null&&mc.player.isAlive();
+        var wanted=now?breathing():alive&&cutting()?TetherReel.Breath.STEADY:TetherReel.Breath.NONE;
+        if(breath!=null&&(!held||mc.level!=breath.world||mc.player!=breath.reader||breath.kind!=wanted)){mc.getSoundManager().stop(breath);breath=null;}
+        if(!now)lastReel=-1;
+        if(!held)return;
         mc.getMusicManager().stopPlaying();
         if(breath!=null&&!mc.getSoundManager().isActive(breath)&&++retry>=40){retry=0;breath=null;}
         if(breath==null&&wanted!=TetherReel.Breath.NONE&&mc.player!=null&&mc.level!=null){breath=new Breath(mc.level,mc.player,wanted);retry=0;mc.getSoundManager().play(breath);}
+        if(!now)return;
         // The growl, once, when the reel comes to it: close, and the same in both ears.
         int t=reeling()?reelTicks():-1;
         if(t>=TetherReel.GROWL&&lastReel<TetherReel.GROWL&&lastReel>=0&&t<TetherReel.GROWL+40)
@@ -193,11 +216,12 @@ public final class TetherClient {
     /** The lines: the second, out into the gap, then slack, then from its clip to the suit; the reader's own, from their waist to the
      * rail beside them, until it parts and its end trails free. Drawn as thin cords facing the camera. */
     @SubscribeEvent public static void lines(RenderLevelStageEvent e){
-        if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS||!here())return;
+        if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS)return;
+        taut(e);if(!here())return;
         var mc=Minecraft.getInstance();var p=mc.player;var b=base();if(p==null||mc.level==null||b==null)return;
         float partial=e.getPartialTick().getGameTimeDeltaPartialTick(false);var cam=e.getCamera().getPosition();
         var buffers=mc.renderBuffers().bufferSource();var type=RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS);var out=buffers.getBuffer(type);
-        var cord=mc.getBlockRenderer().getBlockModelShaper().getBlockModel(Blocks.WHITE_WOOL.defaultBlockState()).getParticleIcon();
+        var cord=cordSprite(mc);
         var pose=e.getPoseStack();pose.pushPose();var at=pose.last();
         var clip=Vec3.atLowerCornerOf(b).add(CLIP_AT);int t=reeling()?reelTicks():-1;
         if(t<0)cord(out,at,cam,sagging(clip,clip.add(TetherSky.GAP.scale(TetherReel.FAR)),0),cord,true);
@@ -221,6 +245,16 @@ public final class TetherClient {
         }
         pose.popPose();buffers.endBatch(type);
     }
+    /** After a save that left the line taut: for two seconds it runs straight from the reader's waist, up and away the way they faced. */
+    private static void taut(RenderLevelStageEvent e){
+        var mc=Minecraft.getInstance();var p=mc.player;if(pulledLine==null||pulled<0||pulled>=TetherClip.TAUT||p==null||mc.level==null)return;
+        float partial=e.getPartialTick().getGameTimeDeltaPartialTick(false);
+        var buffers=mc.renderBuffers().bufferSource();var type=RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS);
+        var pose=e.getPoseStack();pose.pushPose();var waist=p.getPosition(partial).add(0,.85,0);
+        cord(buffers.getBuffer(type),pose.last(),e.getCamera().getPosition(),sagging(waist,waist.add(pulledLine),0),cordSprite(mc),false);
+        pose.popPose();buffers.endBatch(type);
+    }
+    private static TextureAtlasSprite cordSprite(Minecraft mc){return mc.getBlockRenderer().getBlockModelShaper().getBlockModel(Blocks.WHITE_WOOL.defaultBlockState()).getParticleIcon();}
     /** The suit's waist, as it is drawn now; null until the client has it. */
     private static @Nullable Vec3 suitWaist(Minecraft mc,float partial){
         if(mc.level==null||mc.player==null)return null;
@@ -258,8 +292,10 @@ public final class TetherClient {
         e.setRoll(e.getRoll()+u*.12F*k);e.setPitch(e.getPitch()+Mth.sin(u*.03F)*4F*k);
     }
 
+    /** In Tether, every sound but the kept ones is dropped; for the second after a save, every sound but the breathing. */
     @SubscribeEvent public static void sound(PlaySoundEvent e){
-        var sound=e.getSound();if(sound!=null&&here()&&!TetherSound.kept(sound.getLocation()))e.setSound(null);
+        var sound=e.getSound();if(sound==null)return;var id=sound.getLocation();
+        if(here()&&!TetherSound.kept(id)||cutting()&&!id.equals(TetherSound.BREATH)&&!id.equals(TetherSound.BREATH_QUICK))e.setSound(null);
     }
 
     /** Tether's sky, drawn from client.HouseOutsideEffects in place of the House's: black all round, the yard's fixed stars and Tether's
@@ -307,7 +343,7 @@ public final class TetherClient {
         e.setNearPlaneDistance(e.getFarPlaneDistance()*.96F);e.setCanceled(true);
     }
 
-    /** Close and inside the helmet, heard by this reader alone: steady, or quick and shallow. */
+    /** Close and inside the helmet, heard by this reader alone: steady, or quick and shallow. After a save it fades as the second ends. */
     private static final class Breath extends AbstractTickableSoundInstance {
         final ClientLevel world;final LocalPlayer reader;final TetherReel.Breath kind;
         Breath(ClientLevel w,LocalPlayer p,TetherReel.Breath kind){
@@ -315,7 +351,10 @@ public final class TetherClient {
             world=w;reader=p;this.kind=kind;looping=true;relative=true;attenuation=Attenuation.NONE;volume=.32F;x=y=z=0;
         }
         @Override public boolean canPlaySound(){return reader.isAlive();}
-        @Override public void tick(){if(!here()||Minecraft.getInstance().player!=reader||Minecraft.getInstance().level!=world)stop();}
+        @Override public void tick(){
+            boolean in=here();if(!in&&!cutting()||!reader.isAlive()||Minecraft.getInstance().player!=reader||Minecraft.getInstance().level!=world){stop();return;}
+            volume=in?.32F:.32F*Mth.clamp((TetherClip.CUT-pulled)/5F,0,1);
+        }
     }
 
     @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
@@ -331,6 +370,10 @@ public final class TetherClient {
                 RenderSystem.enableBlend();
                 g.blit(VISOR,0,0,-90,0F,0F,g.guiWidth(),g.guiHeight(),g.guiWidth(),g.guiHeight());
                 RenderSystem.disableBlend();
+            });
+            // 0.4.781: the blink of dark over a save, above everything.
+            e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"tether_blink"),(g,delta)->{
+                float a=blink(delta.getGameTimeDeltaPartialTick(false));if(a>0)g.fill(0,0,g.guiWidth(),g.guiHeight(),Math.round(Mth.clamp(a,0,1)*255)<<24);
             });
         }
     }
