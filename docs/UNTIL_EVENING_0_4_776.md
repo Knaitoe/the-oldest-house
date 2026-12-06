@@ -141,7 +141,7 @@ A reader who never took more than their share hears only Rudd's day line.
 ## The power and the fires
 
 **The power** goes at the start of the night after day 14, or at the next dawn if that night was missed. Every ceiling light in the
-copy goes out, with the sound of it, and the lights' hum stops for day 17. Broken snack machines give no light.
+copy goes out, with the sound of it, and the lights' hum stops, until the bay doors open on day 19 (part 7). Broken snack machines give no light.
 
 **The bins.** At the dawn into day 17 a lit bin stands at each camp. The reader's camp has five slats in its bin. A hand on it holding
 something that will burn burns one of it, with a crackle and a flame, and the fire has one more thing in it. What burns: a paperback,
@@ -149,7 +149,7 @@ the route map, Gil's coat, Marnie's cigarettes, a torn journal page, and Walt's 
 camps' bins keep their own fires.
 
 **The cold.** At the dawn into day 19, if the reader's camp's fire had fewer than eight things in it, the cold takes 4 from each of the
-six still living (Ro and Benny not below 1). The bins go out.
+six still living (Ro and Benny not below 1). The other camps' bins go out; the reader's camp's burns on into day 19 (part 7).
 
 ## The journal
 
