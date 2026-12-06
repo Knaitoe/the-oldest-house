@@ -31,6 +31,9 @@ public final class HouseReadStory {
     // every house is a haunted house. But a warning, before you proceed: this house has ghosts in it."). 0.4.201, the owner's
     // own words: "Every house is haunted. Old arguments and worse habits keep these walls standing. A word of caution before the
     // door closes: This House Has Ghosts in It". The last page is the title.
+    /** 0.4.782, the owner's words (December 6): Further Down's two opening cards, the lived-in place and the errand, and the line added to its closing. */
+    public static final String LIVED="Once you walked a long hall in a building full of other people's lives. Somebody was home behind every door. You could tell by what leaked out under them: a radio up too loud, a dog, a television, a tap nobody had shut off.",
+        ERRAND="They'd told you to knock when you got there. They hadn't told you which door.",STILL_CRYING="Back down the hall, the old woman was still crying.";
     public static final String HAUNTED="Every house is haunted. Old arguments and worse habits keep these walls standing.",WARNING_LEAD="A word of caution before the door closes:",WARNING="This House Has Ghosts in It";
 
     public static String opening(HouseReadSites.Room room){return switch(room){
@@ -40,6 +43,7 @@ public final class HouseReadStory {
         case SHELTER->"There was a summer storm, and a roof over the water, and two people you hadn't found the nerve to talk to.";
         case PORCH->"And at the end of every day, somebody called you in for supper.";
         case KITCHEN->"You were small once. It was four o'clock, the kitchen was warm, and somebody had left the crayons out on the table.";
+        case FURTHER_DOWN->LIVED+PAGE+ERRAND;
     };}
     public static String closing(HouseReadSites.Room room){return switch(room){
         case WAITING->"They called your name, and you went through.";
@@ -48,15 +52,24 @@ public final class HouseReadStory {
         case SHELTER->"The song ended. The rain kept on, and you went home in it.";
         case PORCH->"Welcome home. I've set a place for you at the table.";
         case KITCHEN->"There you are. Now I'll know you when I see you.";
+        case FURTHER_DOWN->"Every door on that hall had a life going on behind it. Out in the hall there was only you and the sound of your own knuckles. The one door that let you through was the one with nobody home.";
     };}
+    /**
+     * 0.4.782: the closing as this reader is shown it. A reader who knocked on the old woman's door again after she began to cry is told
+     * one sentence more (the owner, December 6).
+     */
+    public static String closing(net.minecraft.server.MinecraftServer s,java.util.UUID id,HouseReadSites.Room room){
+        return room==HouseReadSites.Room.FURTHER_DOWN&&HouseReadSites.state(s,id).getCompound(room.key()).getBoolean("KnockedCrying")?closing(room)+" "+STILL_CRYING:closing(room);
+    }
     /** The sound each room is cut off with: its own door, switch or needle, heard in the dark. */
-    static String cut(HouseReadSites.Room room){return switch(room){
+    public static String cut(HouseReadSites.Room room){return switch(room){
         case WAITING->"minecraft:block.wooden_door.close";
         case BATHROOM->"minecraft:block.lever.click";
         case COATROOM->"minecraft:block.wooden_door.close";
         case SHELTER->"minecraft:block.note_block.bass";
         case PORCH->"minecraft:block.wooden_trapdoor.close";
         case KITCHEN->"minecraft:block.iron_trapdoor.close";
+        case FURTHER_DOWN->"minecraft:block.wooden_door.close";
     };}
 
     /** How long a card holds, in ticks: a beat to arrive, then time to read every page. Shared with the client. */
@@ -74,6 +87,7 @@ public final class HouseReadStory {
             case SHELTER->visit.getBoolean("Settled")||visit.getInt("SongAge")>=900&&answered(seen);
             case PORCH->seen.contains("First");
             case KITCHEN->visit.getBoolean("Hung");
+            case FURTHER_DOWN->visit.getBoolean("Unlatched");
         };
     }
     /** The shelter has its answer once the reader has gone to someone, stayed between them, or walked out past both. */
@@ -95,6 +109,8 @@ public final class HouseReadStory {
             case COATROOM->"The door won't open. Dry things hang on the rail.";
             case SHELTER->visit.getBoolean("SongStarted")?"The door won't open. The song isn't over.":"The door won't open. Nobody has put a song on yet.";
             case PORCH->visit.contains("Whistle")?"The door won't open. Someone is calling you in.":"The door won't open. Supper isn't on the table yet.";
+            // 0.4.782: it does not say to knock.
+            case FURTHER_DOWN->"The door won't open. Somebody down the hall is expecting you.";
         };
     }
 
@@ -118,7 +134,7 @@ public final class HouseReadStory {
     /** The closing card covers the transition out of the room. */
     static void close(ServerPlayer p,HouseReadSites.Room room,boolean forward,boolean last){
         if(closing(p))return;
-        String text=closing(room)+(last?PAGE+HAUNTED+PAGE+WARNING_LEAD+PAGE+WARNING:"");
+        String text=closing(p.server,p.getUUID(),room)+(last?PAGE+HAUNTED+PAGE+WARNING_LEAD+PAGE+WARNING:"");
         show(p,room,text,cut(room),last,true,forward);
     }
 

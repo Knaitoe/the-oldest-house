@@ -165,7 +165,8 @@ public final class EntrancePlaytestTests {
     public static void savedHallwayQuietDoorsAreWalledUpUnseenOnlyOnceNoVisitReturnsThroughThem(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);active=f;var p=player(h,f,"retire_reader");
         var hall=f.origin.offset(HouseLayout.AXIS_X,1,HouseImpossibleHallway.END_Z_OFFSET-20);f.chunks.hold(f.in,new AABB(hall).inflate(42,5,42));
-        var rooms=HouseReadSites.Room.values();BlockPos[] lower=new BlockPos[rooms.length];
+        // A saved 0.4.142 hallway never had a door for Further Down (0.4.782).
+        var rooms=java.util.Arrays.stream(HouseReadSites.Room.values()).filter(r->r!=HouseReadSites.Room.FURTHER_DOWN).toArray(HouseReadSites.Room[]::new);BlockPos[] lower=new BlockPos[rooms.length];
         // The wait lets the House's five-second door pass run over the fixture first, as it can on a slow host.
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the actual approach is resident")).thenIdle(110)
             .thenExecute(()->{

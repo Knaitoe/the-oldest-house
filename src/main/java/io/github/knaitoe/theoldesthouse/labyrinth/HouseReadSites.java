@@ -38,12 +38,14 @@ public final class HouseReadSites {
      * lost, so a porch built ahead under 0.4.765 kept neither. 0.4.767 raises it and {@link #prepare} applies the rule again.
      * 0.4.769: next door's house, the den under the porch, the ball in the yard and the kitchen's one rug.
      */
-    public static final int LAYOUT=769;
+    public static final int LAYOUT=782;
     public enum Room {
         WAITING(LabyrinthPlace.READ_WAITING,483328), BATHROOM(LabyrinthPlace.READ_BATHROOM,491520),
         COATROOM(LabyrinthPlace.READ_COATROOM,466944), SHELTER(LabyrinthPlace.READ_SHELTER,499712), PORCH(LabyrinthPlace.READ_PORCH,475136),
         /** 0.4.168: appended, so saved names and offsets keep their places; {@link #CHAIN} puts it first. */
-        KITCHEN(LabyrinthPlace.READ_KITCHEN,507904);
+        KITCHEN(LabyrinthPlace.READ_KITCHEN,507904),
+        /** 0.4.782: appended, as the kitchen was; {@link #CHAIN} puts it after the shelter. */
+        FURTHER_DOWN(LabyrinthPlace.READ_FURTHER_DOWN,524288);
         private final LabyrinthPlace place;public final int offsetZ;
         Room(LabyrinthPlace place,int offsetZ){this.place=place;this.offsetZ=offsetZ;}
         public String key(){return name().toLowerCase(Locale.ROOT);}
@@ -54,7 +56,7 @@ public final class HouseReadSites {
      * The order the rooms are met in. 0.4.168 (owner: "The skin-color selection should be the first vignette the player
      * encounters"): the kitchen table comes first. A reader who entered the other five before it existed meets it next.
      */
-    public static final List<Room> CHAIN=List.of(Room.KITCHEN,Room.WAITING,Room.BATHROOM,Room.COATROOM,Room.SHELTER,Room.PORCH);
+    public static final List<Room> CHAIN=List.of(Room.KITCHEN,Room.WAITING,Room.BATHROOM,Room.COATROOM,Room.SHELTER,Room.FURTHER_DOWN,Room.PORCH);
     private record Job(UUID owner,Room room){}
     private record Request(String door,LabyrinthPlace next,Room room){}
     private static final TicketType<ChunkPos> TICKET=TicketType.create("house_read_site",Comparator.comparingLong(ChunkPos::toLong));
@@ -155,7 +157,7 @@ public final class HouseReadSites {
             var own=state(arrived.server,arrived.getUUID());if(!own.getString("Active").isEmpty()){left(arrived);own=state(arrived.server,arrived.getUUID());}
             // Entering one settles every door that was owed: the next is dealt afresh, after a hall.
             own.remove("Owed");
-            boolean first=true,late=room==Room.KITCHEN;for(var other:Room.values())if(other!=room){if(own.getCompound(other.key()).getBoolean("Entered"))first=false;else late=false;}
+            boolean first=true,late=room==Room.KITCHEN||room==Room.FURTHER_DOWN;for(var other:Room.values())if(other!=room){if(own.getCompound(other.key()).getBoolean("Entered"))first=false;else late=false;}
             var visit=own.getCompound(room.key());visit.putBoolean("Entered",true);if(late)visit.putBoolean("Late",true);visit.putString("SourceDoor",from.id);visit.putString("NextPlace",request.next().id());visit.putInt("BeforeFrozen",arrived.getTicksFrozen());visit.putBoolean("Here",true);own.put(room.key(),visit);own.putString("Active",room.key());save(arrived.server,arrived.getUUID(),own);
             // 0.4.163: the last quiet room entered, the House's depth counts again from here.
             // 0.4.168: a reader who met the kitchen after the other five keeps the depth they had.
@@ -169,6 +171,8 @@ public final class HouseReadSites {
         if(HouseReadEntrance.room(door)!=null){p.displayClientMessage(Component.literal("The door is locked."),true);return true;}
         if(!door.id.startsWith("house_read/"))return false;var room=inside(p);if(room==null||!door.id.startsWith("house_read/"+p.getUUID()+"/"+room.key()+"/")||p.level().dimension()!=door.dimension||p.distanceToSqr(door.lower.getCenter())>36)return true;
         if(HouseReadStory.holding(p))return true;
+        // 0.4.782: the hall's apartment doors are other people's front doors. They are knocked on, never opened by hand.
+        if(HouseReadHall.flat(door)!=null){if(HouseReadStory.ready(p,room)){p.displayClientMessage(Component.literal("The door is locked."),true);sound(p,net.minecraft.sounds.SoundEvents.CHEST_LOCKED,door.lower,.6f);}else HouseReadStory.locked(p,room,door.lower);return true;}
         // 0.4.166 (owner: "The doors can also just be locked ... Until the vignettes are completed."): both ways stay shut until
         // the House has what the room is for.
         if(!HouseReadStory.ready(p,room)){HouseReadStory.locked(p,room,door.lower);return true;}
@@ -181,8 +185,13 @@ public final class HouseReadSites {
     /** Leaves a complete room: the House's closing line on black first, then {@link #depart}. */
     static void leave(ServerPlayer p,boolean forward){
         var room=inside(p);if(room==null||LabyrinthDoors.isBusy(p)||HouseReadStory.holding(p)||!HouseReadStory.ready(p,room))return;
-        HouseReadStory.close(p,room,forward,next(p.server,p.getUUID())==null&&!state(p.server,p.getUUID()).getCompound(room.key()).getBoolean("Late"));
+        HouseReadStory.close(p,room,forward,ending(p.server,p.getUUID(),room));
     }
+    /**
+     * Whether leaving this room ends the quiet rooms, on the House's warning: the last one entered, unless it was met late. 0.4.782: the
+     * porch always does, so a reader inside it when the hall arrived still gets the ending there, and meets the hall once after.
+     */
+    public static boolean ending(MinecraftServer s,UUID id,Room room){return room==Room.PORCH||next(s,id)==null&&!state(s,id).getCompound(room.key()).getBoolean("Late");}
     static void depart(ServerPlayer p,boolean forward){
         var room=inside(p);if(room==null||LabyrinthDoors.isBusy(p))return;var t=state(p.server,p.getUUID()).getCompound(room.key());var d=LabyrinthData.get(p.server);
         // A retired 0.4.142 hallway door still has a way back: the far door's hallway side.
@@ -300,6 +309,7 @@ public final class HouseReadSites {
             if(visit.getBoolean("Dressed")&&showing&&p.getZ()>glass.getZ()+.5&&p.getZ()<glass.getZ()+4.5&&Math.abs(p.getX()-glass.getX()-.5)<2&&watched(p,glass.above())){int look=visit.getInt("MirrorLook")+1;visit.putInt("MirrorLook",look);if(look>=40){remember(visit,"AtMirror","stood at the hall glass in the borrowed coat");if(look==40)looked(p);}}else visit.putInt("MirrorLook",0);if(age%6==0){p.serverLevel().sendParticles(p,ParticleTypes.FALLING_WATER,false,b.getX()-.5+p.getRandom().nextDouble()*2,b.getY()+3.6,b.getZ()+3.6,2,.3,.1,.2,0);p.serverLevel().sendParticles(p,ParticleTypes.FALLING_WATER,false,b.getX()+5.5,b.getY()+2.9,b.getZ()-3+p.getRandom().nextDouble()*2,1,.1,.1,.3,0);}if(age%120==1){sound(p,HouseReadRegistry.RAIN.get(),b.offset(0,1,3),.5f);sound(p,HouseReadRegistry.RADIATOR.get(),b.offset(3,0,0),.35f);}if(p.getZ()<b.getZ()-9.4){own.put(room.key(),visit);save(p.server,p.getUUID(),own);leave(p,true);return;}}
         else if(room==Room.PORCH)porch(p,b,visit,age);
         else if(room==Room.KITCHEN)HouseReadKitchen.tick(p,b,visit,age);
+        else if(room==Room.FURTHER_DOWN)HouseReadHall.tick(p,b,visit,age);
         else HouseReadMoments.tick(p,b,room,visit,age);
         var note=b.offset(HouseReadRooms.note(room));if(visit.getBoolean("NoteArmed")&&!visit.getBoolean("Written")&&!watched(p,note)&&p.containerMenu==p.inventoryMenu){var s=p.serverLevel().getBlockState(note);if(s.is(HouseReadRegistry.FITTING.get())){p.serverLevel().setBlock(note,s.setValue(HouseReadPropBlock.WRITING,true),Block.UPDATE_CLIENTS);visit.putBoolean("Written",true);}}
         own.put(room.key(),visit);save(p.server,p.getUUID(),own);
@@ -368,7 +378,7 @@ public final class HouseReadSites {
         if(!plan.tick()){visit.put("BuildCursor",plan.checkpoint());own.put(building.room().key(),visit);save(s,building.owner(),own);return;}
         registerDoors(s,building.owner(),building.room(),b);visit.putBoolean("Built",true);visit.putInt("Layout",LAYOUT);visit.remove("BuildCursor");own.put(building.room().key(),visit);save(s,building.owner(),own);release();
     }
-    public static void registerDoors(MinecraftServer s,UUID owner,Room room,BlockPos b){var d=LabyrinthData.get(s);var dim=room.dimension();d.putDoor(new LabyrinthData.Door(doorId(owner,room,"entry"),dim,b.offset(HouseReadRooms.entry(room)),Direction.SOUTH,"house_read:back",false));if(room!=Room.COATROOM&&room!=Room.PORCH)d.putDoor(new LabyrinthData.Door(doorId(owner,room,"on"),dim,b.offset(room==Room.KITCHEN?HouseReadKitchen.EXIT:HouseReadMoments.exit(room)),Direction.SOUTH,"house_read:on",false));if(room==Room.PORCH){d.putDoor(new LabyrinthData.Door(doorId(owner,room,"kitchen"),dim,b.offset(0,3,-24),Direction.SOUTH,"house_read:on",false));d.putDoor(new LabyrinthData.Door(doorId(owner,room,"side"),dim,b.offset(-15,0,-8),Direction.EAST,"house_read:on",false));d.putDoor(new LabyrinthData.Door(doorId(owner,room,"road"),dim,b.offset(14,0,-42),Direction.SOUTH,"house_read:on",false));}}
+    public static void registerDoors(MinecraftServer s,UUID owner,Room room,BlockPos b){var d=LabyrinthData.get(s);var dim=room.dimension();d.putDoor(new LabyrinthData.Door(doorId(owner,room,"entry"),dim,b.offset(HouseReadRooms.entry(room)),Direction.SOUTH,"house_read:back",false));if(room!=Room.COATROOM&&room!=Room.PORCH)d.putDoor(new LabyrinthData.Door(doorId(owner,room,"on"),dim,b.offset(room==Room.KITCHEN?HouseReadKitchen.EXIT:HouseReadMoments.exit(room)),Direction.SOUTH,"house_read:on",false));if(room==Room.FURTHER_DOWN)for(var flat:HouseReadHall.Flat.values())d.putDoor(new LabyrinthData.Door(doorId(owner,room,"apartment_"+flat.key()),dim,b.offset(flat.door),flat.facing().getOpposite(),"house_read:apartment",false));if(room==Room.PORCH){d.putDoor(new LabyrinthData.Door(doorId(owner,room,"kitchen"),dim,b.offset(0,3,-24),Direction.SOUTH,"house_read:on",false));d.putDoor(new LabyrinthData.Door(doorId(owner,room,"side"),dim,b.offset(-15,0,-8),Direction.EAST,"house_read:on",false));d.putDoor(new LabyrinthData.Door(doorId(owner,room,"road"),dim,b.offset(14,0,-42),Direction.SOUTH,"house_read:on",false));}}
     private static void release(){if(leased!=null)for(var c:CHUNKS)leased.getChunkSource().removeRegionTicket(TICKET,c,2,c);CHUNKS.clear();leased=null;building=null;plan=null;}
     public static void clear(){rebind();HouseReadStory.clear();}
     /** A new saved-data store forgets the build queue; a card already on a reader's screen still runs its course. */

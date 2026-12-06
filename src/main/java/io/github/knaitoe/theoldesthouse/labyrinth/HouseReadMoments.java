@@ -40,7 +40,7 @@ public final class HouseReadMoments {
      * 15 seconds whizzes by with the amount of detail you've added."
      */
     public static final int WAIT=800;
-    public static BlockPos exit(HouseReadSites.Room room){return switch(room){case WAITING->new BlockPos(0,0,-12);case BATHROOM->new BlockPos(4,0,-10);case SHELTER->new BlockPos(3,0,2);case KITCHEN->HouseReadKitchen.EXIT;default->throw new IllegalArgumentException(room.name());};}
+    public static BlockPos exit(HouseReadSites.Room room){return switch(room){case WAITING->new BlockPos(0,0,-12);case BATHROOM->new BlockPos(4,0,-10);case SHELTER->new BlockPos(3,0,2);case KITCHEN->HouseReadKitchen.EXIT;case FURTHER_DOWN->HouseReadHall.EXIT;default->throw new IllegalArgumentException(room.name());};}
     /** 0.4.166: a room's way on opens once the House has what the room is for ({@link HouseReadStory#ready}). */
     public static boolean canProceed(ServerPlayer p,HouseReadSites.Room room){return HouseReadStory.ready(p,room);}
     private static CompoundTag visit(ServerPlayer p,HouseReadSites.Room room){return HouseReadSites.state(p.server,p.getUUID()).getCompound(room.key());}
