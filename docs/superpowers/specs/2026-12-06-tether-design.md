@@ -54,12 +54,15 @@ The owner weighed three ways to give immensity and isolation time while keeping 
 
 How the reader finds the door was the open question. The owner picked: **dealt like the other stories**, by a lucky hallway door,
 never before depth 8. Depth 8 is where the Minotaur's growl is first heard in the halls (Growl), so a reader who reaches Tether
-already knows the sound before it is inside their helmet. A dark-halls door from depth 16 was the other option, turned down: a
+already knows the sound before it is inside their helmet. Depth alone does not promise that: the first growl at depth 8 comes
+minutes into the halls, so the door is also held back until the reader has heard the growl at least once (`GrowlData.heard`).
+Builder's call, for the owner to check. A dark-halls door from depth 16 was the other option, turned down: a
 tighter fit with the void, but fewer readers would ever find it.
 
 ## Where and how the reader comes in
 
-- **Kind:** a one-shot vignette (`LabyrinthPlace.Kind.ONE_SHOT`), dealt among the stories from return depth 8, finished on
+- **Kind:** a one-shot vignette (`LabyrinthPlace.Kind.ONE_SHOT`), dealt among the stories from return depth 8 to a reader who
+  has heard the growl, finished on
   waking with the clip and never dealt again. It is a literary place like the others, so the dealer, the doors, copies and
   rejoining work as they do for every story.
 - **Door line:** builder's call, a plain line in the manner of the others, nothing that names space.
@@ -82,7 +85,9 @@ tighter fit with the void, but fewer readers would ever find it.
 - **Gravity.** Low, in the module and outside alike: the gravity attribute turned well down (as the hazard rooms' heavy-and-light
   room does, `HazardVariety`), so a jump drifts.
 - **Nothing hurts.** The reader takes no damage in Tether and cannot fall away from the station until beat 4 lets them.
-- **Comfort.** The visor, the tumble and every darkening scale with the reader's comfort settings (`Comfort`), as every scene's do.
+- **Comfort.** The slow tumble of beat 4 scales with the reader's comfort settings (`Comfort`). The visor and the darkening at
+  the end of beat 4 do not: they are what the scene needs the reader to see or not see, like the diving helmet's porthole and the
+  House's fades, which the comfort settings leave alone.
 
 ## The four beats
 
@@ -136,6 +141,9 @@ About 25 seconds, and the reader does not steer it.
 - **The skin.** Players who have died in the House are those the House's death portraits keep (`HouseDeathPortraits`): each
   player's first death in the House, with their signed skin (`PortraitProfile`), so the skin shows when that player is offline.
   The reader's "own skin" is their real skin, not the House body others see them wearing in the halls. Builder's call.
+- **How the reader knows whose it is (builder's call).** The suit's visor is clear while it comes in on the line, so the face is
+  seen growing nearer; the hallway takes the visor as it stops at arm's length. The suit's chest carries a name tape with that
+  player's name, as working suits do. The gloves are off, so the hands are the skin's own.
 - **The visor.** A live view of the hallway cannot be drawn from the outside dimension (the mirror and camera renderers draw only
   the level the client has loaded). The visor shows the hallway as the Overworld doorway already paints it, a perspective tunnel
   of the hallway's own block textures (`HouseSightlineRenderer`).
@@ -159,8 +167,12 @@ void.
 - **Lethal only.** Ordinary drops do not spend it. A fall counts when its damage would kill (fall damage, or flying into a wall
   from an Elytra); a drop into the void counts as the reader passes below the world's floor, before the void hurts them.
 - **Last solid block:** where the reader last stood on solid ground (not water, not a ladder, not mid-air), kept as they move.
+- **How far back (builder's call).** Back to the last solid block when it is within 64 blocks. A long glide ends farther than
+  that from where it began, so then the reader is set down instead on the ground below where the fall would have ended, the
+  topmost solid block of that column; only with no ground there (over the void, off the End's edge) are they taken back to the
+  last solid block wherever it is.
 - **The pull:** the line snaps taut and draws them back, and for about a second every sound cuts to their breathing, as in the
-  vignette.
+  vignette. It is a cut, not a flight: a blink of dark under the breathing, and they are standing where the line took them.
 - **Whose:** the reader's own, like every keepsake (`Keepsakes`); in anyone else's hands it does nothing. Its line in the tooltip
   says what it does in the vignette's words; its look shows whether today's save is spent.
 - **Inside, where it does not act (builder's call):** within a story, where the story's own rules hold (its falls are its own, as
@@ -177,8 +189,8 @@ does not. Readers who never find the door miss nothing the rest of the mod depen
 
 ## What is recorded
 
-- Per reader, kept across stays: which beat they are on, so a reader who logs out comes back to the start of the beat they were
-  in (the module, the hull's near end, or the far hatch; beat 4 is replayed from its start), and `"Completed"`.
+- Per reader, kept across stays: which beat they are on, and `"Completed"`. A reader who logs out in beats 1 to 3 comes back
+  where they stood, as the game keeps every player's place, in the beat they were in; beat 4 is replayed from its start.
 - Per reader, for the clip: the day of the last save, and the last solid block (not saved across restarts; after a restart it is
   set again by the first step on solid ground).
 
@@ -190,7 +202,8 @@ does not. Readers who never find the door miss nothing the rest of the mod depen
 - **Sky:** a place sky for Tether in `HouseOutsideEffects`: black, the yard's fixed starfield with a door-shaped patch left
   empty, and Earth as a sky quad whose size follows the reader's distance along the hull.
 - **First person:** the visor's edge overlay; the arms reaching in turn on the rail; the slow tumble and darkening of beat 4.
-- **Cast:** the suit, a spacesuit layer over a player model with a visor showing the painted hallway.
+- **Cast:** the suit, a spacesuit layer over a player model, gloves off, a name tape on the chest, its visor clear and then
+  showing the painted hallway.
 - **Item:** the Tether Clip, two looks (wound, spent).
 - **Sound:** the helmet breathing loop, generated by a `tools/generate_tether_audio.py` in the manner of
   `tools/generate_well_audio.py`. The growl is the existing near growl (`growl.near`), played to the reader alone and not
@@ -229,13 +242,17 @@ The owner's, from their design, standing unless they veto them:
 
 Made here, for the owner to check:
 
-- Dealt like the other stories, never before depth 8 (the owner agreed this on December 6).
+- Dealt like the other stories, never before depth 8 (the owner agreed this on December 6), and only once the reader has heard
+  the growl.
 - The reader is in the suit, visor and breathing, from the first step through the door.
 - Low gravity in the module as well as outside.
 - The breathing quickens in beat 3 and stops as the line reels in.
 - The suit's "own skin" is the reader's real skin, not their House body.
+- The suit's face is seen through a clear visor as it comes in, then the hallway takes the visor; a name tape and bare hands.
+- The clip takes a reader back at most 64 blocks unless there is no ground below; the pull is a cut under the breathing.
+- The visor and beat 4's darkening do not scale with the comfort settings; the tumble does.
 - One cooldown for the clip inside and outside, on the House's calendar day.
 - Inside the House the clip does not act within a story, where a scene already catches falls, or in the finale's escape.
 - The taut line is kept, about one save in four.
-- A reader who logs out comes back to the start of the beat they were in.
+- A reader who logs out in beats 1 to 3 comes back where they stood; beat 4 replays from its start.
 - No Witness account, line or advancement for now.
