@@ -212,6 +212,8 @@ public final class LowryPeople {
         // 0.4.774: a reader stooping to a lap takes the share in it; a reader holding something of the terminal's gives it.
         if(r!=null&&p.isShiftKeyDown()&&LowryBox.takeFrom(p,a,r,own))return;
         if(a.gesture()==DOZE){p.displayClientMessage(Component.literal(LowryTexts.ASLEEP),true);return;}
+        // 0.4.777: on day 19, Benny's plate, and the plate handed on (LowryLast).
+        if(r!=null&&LowryLast.hand(p,a,r,own))return;
         if(r!=null&&LowryBox.give(p,a,r,own))return;
         // 0.4.775: Sumner Falls's three offer a trade, once a day until one is made.
         if(r!=null&&LowryTrade.trade(p,a,r,own))return;

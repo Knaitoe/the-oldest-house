@@ -83,6 +83,7 @@ public final class LowryFire {
         if(s.is(LowryRegistry.CIGARETTES.get()))return "cigarettes";
         if(TornPages.ref(s)!=null)return "page";
         if(s.is(LowryRegistry.LETTER.get()))return "letter";
+        if(LowryLast.plate(s))return "plate";
         return null;
     }
     /** A hand on a bin. The reader's camp's, lit, burns one of what the hand holds, if it will burn, or says it will not; an empty hand

@@ -3,10 +3,14 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -24,6 +28,10 @@ import net.minecraft.world.phys.Vec3;
  * (own "Stood"); one is enough. With a stand, Ro walks over and stands beside them, each reader who stood is beaten down across their own
  * chair, and so is Ro; Rudd: "Suit yourself. He'll do." They take Ro back through the door, and Lyle sits back down. Without one, Lyle
  * gets up and goes with them. Whoever goes through the door is gone, taken, and it shuts behind them.
+ *
+ * A little after, Benny walks to Ashby's bin with plates from the fire. To each reader who comes to him, not at Rudd's table: "It's Walt.
+ * He said yes. He said you'd know he meant it." The plate is theirs, not lent: eaten it fills them (own "AtePlate"); set down it is
+ * recorded once (own "PlateDown"); held out to one of the living they take it and eat (own "PlateGiven"); it burns on the camp's bin.
  */
 public final class LowryLast {
     private LowryLast(){}
@@ -36,7 +44,7 @@ public final class LowryLast {
     static void tick(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
         if(r.day<UntilEvening.LAST||!r.bayDown)return;
         if(r.tick%KEEP_EVERY==11)keep(l,r);
-        rudd(l,r,in);
+        rudd(l,r,in);benny(l,r);
         if(r.tick%SMOKE_EVERY==0&&r.doorsAt<0&&!in.isEmpty()){
             var at=r.base.offset(LowrySite.STAFF_DOOR);
             if(l.isLoaded(at)&&!LowryStaff.open(l,r))l.sendParticles(ParticleTypes.SMOKE,at.getX()+1.05,at.getY()+.05,at.getZ()+.5,3,.02,.02,.3,.005);
@@ -79,16 +87,18 @@ public final class LowryLast {
     public static int stand(BlockPos b){var r=UntilEvening.run(b);return r==null?0:r.stand;}
     /** Whether one of Lowry's people is in Rudd's coming for Lyle, and left alone by LowryPeople.ensure until it is done. */
     static boolean busy(UntilEvening.Run r,int who){
-        return r.rudd>=OUT&&r.rudd<DONE&&(who==LowryPeople.RUDD||who==LowryPeople.COPE||who==LowryPeople.DENA||who==LowryPeople.LYLE||who==LowryPeople.RO);
+        return r.rudd>=OUT&&r.rudd<DONE&&(who==LowryPeople.RUDD||who==LowryPeople.COPE||who==LowryPeople.DENA||who==LowryPeople.LYLE||who==LowryPeople.RO)
+            ||who==LowryPeople.BENNY&&r.plate>=0;
     }
     private static void step(UntilEvening.Run r,int to){r.rudd=to;r.ruddLeg=r.now;java.util.Arrays.fill(r.walkAt,0);}
     /** One tick of {@code who} along {@code way} (Run.walkAt keeps how far, Run.ruddLeg when the step began); true once at its end, or
      * once the step has run {@link #STEP_LONGEST}, when they are set there. */
-    private static boolean along(ServerLevel l,UntilEvening.Run r,int who,Vec3[] way){
+    private static boolean along(ServerLevel l,UntilEvening.Run r,int who,Vec3[] way){return along(l,r,who,way,r.ruddLeg);}
+    private static boolean along(ServerLevel l,UntilEvening.Run r,int who,Vec3[] way,long leg){
         var a=LowryPeople.find(l,r.base,who);if(a==null){r.walkAt[who]=way.length;return true;}
         if(r.walkAt[who]>=way.length)return true;
         if(a.gesture()!=LowryPeople.STAND)a.gesture(LowryPeople.STAND);
-        if(r.now-r.ruddLeg>=STEP_LONGEST){var end=world(r.base,way[way.length-1]);a.moveTo(end.x,end.y,end.z,a.getYRot(),0);r.walkAt[who]=way.length;return true;}
+        if(r.now-leg>=STEP_LONGEST){var end=world(r.base,way[way.length-1]);a.moveTo(end.x,end.y,end.z,a.getYRot(),0);r.walkAt[who]=way.length;return true;}
         if(SceneFootpaths.walk(a,world(r.base,way[r.walkAt[who]]),LowryPeople.PACE))r.walkAt[who]++;
         return r.walkAt[who]>=way.length;
     }
@@ -180,5 +190,65 @@ public final class LowryLast {
         if(ro!=null){ro.gesture(LowryPeople.DOWN);l.playSound(null,ro.getX(),ro.getY(),ro.getZ(),LowryRegistry.BLOW.get(),SoundSource.PLAYERS,1F,.9F);}
         say(l,r,LowryPeople.RUDD,LowryTexts.RUDD_RO);
         step(r,BEAT);UntilEvening.save(l,r);
+    }
+
+    // ------------------------------------------------------------------------------------------------ Benny's plate
+    /** How long after the stand is settled Benny gets up with the plates. */
+    static final int PLATE_AT=400;
+    /** Benny's way from his chair to Ashby's bin, where he stands facing the rows (from the copy's base). */
+    private static final Vec3[] BENNY_WAY={new Vec3(-10.5,0,-167.3),new Vec3(-10.5,0,-171.6),new Vec3(-11.5,0,-171.8)};
+    /** The plate's custom data: the run it was brought in. */
+    static final String PLATE_RUN="LowryPlateRun";
+
+    /** Whether a thing is Benny's plate. */
+    public static boolean plate(ItemStack s){return s.is(LowryRegistry.PLATE.get());}
+    /** For tests: whether Rudd's coming for Lyle is over. */
+    public static boolean settled(BlockPos b){var r=UntilEvening.run(b);return r!=null&&r.settledAt>=0;}
+    /** For tests: whether Benny is standing by Ashby's bin with the plates. */
+    public static boolean bennyAtBin(BlockPos b){var r=UntilEvening.run(b);return r!=null&&r.plate==1;}
+    private static ItemStack plateOf(UntilEvening.Run r){
+        var s=new ItemStack(LowryRegistry.PLATE.get());CustomData.update(DataComponents.CUSTOM_DATA,s,t->t.putLong(PLATE_RUN,r.id));return s;
+    }
+    /** Day 19, {@link #PLATE_AT} after the stand is settled: Benny gets up, walks to Ashby's bin and stands by it, facing the rows. */
+    private static void benny(ServerLevel l,UntilEvening.Run r){
+        if(r.settledAt<0||r.plate==1)return;
+        if(r.plate<0){if(r.now-r.settledAt<PLATE_AT)return;r.plate=0;r.walkAt[LowryPeople.BENNY]=0;r.plateLeg=r.now;UntilEvening.save(l,r);}
+        if(!along(l,r,LowryPeople.BENNY,BENNY_WAY,r.plateLeg))return;
+        var a=LowryPeople.find(l,r.base,LowryPeople.BENNY);
+        if(a!=null){float yaw=Direction.SOUTH.toYRot();a.moveTo(a.getX(),a.getY(),a.getZ(),yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.gesture(LowryPeople.STAND);}
+        r.plate=1;r.plateAt=r.now;UntilEvening.save(l,r);
+    }
+    /**
+     * A hand on one of them on day 19. Holding the plate, it is handed on: a living person takes it and eats (own "PlateGiven", who + 1).
+     * Otherwise a hand on Benny by the bin, by a committed reader: a plate for a reader with none this stay ("It's Walt. He said yes. He
+     * said you'd know he meant it.", own "Plate"), dropped at their feet if their hands are full; at Rudd's table, "You've eaten."; with one
+     * already, "That one's yours." True when the hand was taken.
+     */
+    static boolean hand(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
+        if(r.day<UntilEvening.LAST)return false;int who=LowryPeople.who(a);
+        if(who<0||LowryDeaths.gone(r,who))return false;
+        var held=p.getMainHandItem();
+        if(plate(held)&&who!=LowryPeople.DRIVER&&who!=LowryPeople.CLERK){
+            held.shrink(1);own.putInt("PlateGiven",who+1);
+            if(who<LowryBox.SIX)r.need[who]=LowryHunger.MAX;
+            var line=LowryPeople.ashby(who)?LowryTexts.THANKS[who]:LowryTexts.THANKS_ANYONE;a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
+            UntilEvening.save(p.serverLevel(),r);return true;
+        }
+        if(who!=LowryPeople.BENNY||r.plate!=1||!r.committed.contains(p.getUUID()))return false;
+        String line;
+        if(r.table.contains(p.getUUID()))line=LowryTexts.PLATE_TABLE;
+        else if(own.getInt("Plate")>0)line=LowryTexts.PLATE_HAD;
+        else{line=LowryTexts.PLATE;own.putInt("Plate",1);var s=plateOf(r);if(!p.getInventory().add(s))p.drop(s,false);}
+        a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);return true;
+    }
+    /** The plate eaten in the place: the gauge filled; own "AtePlate". True when it was the plate. */
+    static boolean ate(ServerPlayer p,ItemStack s,CompoundTag own){
+        if(!plate(s))return false;
+        own.putInt(LowryHunger.GAUGE,LowryHunger.MAX);own.putInt("AtePlate",1);p.getFoodData().setFoodLevel(LowryHunger.MAX);return true;
+    }
+    /** The plate set down (tossed): own "PlateDown", once. */
+    static void setDown(ServerPlayer p){
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
+        if(own.getInt("PlateDown")==0){own.putInt("PlateDown",1);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);}
     }
 }

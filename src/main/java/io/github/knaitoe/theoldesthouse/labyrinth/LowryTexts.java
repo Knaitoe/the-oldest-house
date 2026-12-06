@@ -270,6 +270,8 @@ public final class LowryTexts {
         COUCH_BED="The couch is made up as a bed, with coats for blankets.";
     /** 0.4.777: Rudd, coming for Lyle, and taking Ro instead. */
     public static final String RUDD_LYLE="Lyle. Come on, son. There's room inside.",RUDD_RO="Suit yourself. He'll do.";
+    /** 0.4.777: Benny with the plates (LowryLast). */
+    public static final String PLATE="It's Walt. He said yes. He said you'd know he meant it.",PLATE_TABLE="You've eaten.",PLATE_HAD="That one's yours.";
     public static final String LOCKERS="The lockers are shut. One has a name tape: DISPATCH.";
     /** Short of a call's quarters. */
     public static String callShort(int n){return n==1?"It takes a quarter.":"It takes "+n+" quarters now.";}

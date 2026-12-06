@@ -26,6 +26,12 @@ public final class UntilEveningLastTests {
     @AfterBatch(batch="until_evening_last_stand") public static void stand(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_last_one") public static void one(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_last_table") public static void table(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_last_plate") public static void plate(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_last_plate_table") public static void plateTable(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_last_plate_eat") public static void plateEat(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_last_plate_hand") public static void plateHand(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_last_plate_burn") public static void plateBurn(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_last_plate_down") public static void plateDown(ServerLevel l){UntilEveningTests.close();}
 
     /** The stay on day 17, and then the dawn into day 19. */
     static GameTestSequence onNineteen(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String name){
@@ -178,6 +184,107 @@ public final class UntilEveningLastTests {
             .thenWaitUntil(()->h.assertTrue(LowryLast.stand(f.base(P))==1,"a stand"))
             .thenWaitUntil(()->h.assertTrue(LowryDeaths.gone(f.base(P),LowryPeople.RO),"Ro gone"))
             .thenExecute(()->h.assertFalse(LowryDeaths.gone(f.base(P),LowryPeople.LYLE),"Lyle saved"))
+            .thenSucceed();
+    }
+
+    /** Day 19 with the stand settled (nobody stood), and Benny by Ashby's bin. */
+    static GameTestSequence bennyAtTheBin(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String name){
+        return onNineteen(h,f,c,name)
+            .thenExecute(()->{UntilEveningStaffTests.byTheDoor(f,c[0]);nearlyRudd(f);})
+            .thenWaitUntil(()->h.assertTrue(LowryLast.settled(f.base(P)),"the stand settled"))
+            .thenWaitUntil(()->h.assertTrue(LowryLast.bennyAtBin(f.base(P)),"Benny by the bin"));
+    }
+    static int plates(ServerPlayer p){int n=0;var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(LowryLast.plate(inv.getItem(i)))n+=inv.getItem(i).getCount();return n;}
+    static ItemStack thePlate(ServerPlayer p){var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(LowryLast.plate(inv.getItem(i)))return inv.getItem(i);return ItemStack.EMPTY;}
+    static void holdThePlate(ServerPlayer p){var s=thePlate(p).copy();var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(LowryLast.plate(inv.getItem(i)))inv.setItem(i,ItemStack.EMPTY);p.setItemInHand(InteractionHand.MAIN_HAND,s);}
+
+    /** After the stand, Benny brings a reader a plate from the bin fire and says it is Walt: one plate, not lent, once. */
+    @GameTest(template="empty",batch="until_evening_last_plate",timeoutTicks=8000)
+    public static void bennyBringsThePlate(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        bennyAtTheBin(h,f,c,"plate")
+            .thenExecute(()->{
+                var p=c[0];var benny=UntilEveningPeopleTests.talkTo(f,p,LowryPeople.BENNY);
+                h.assertTrue(plates(p)==1&&!LowryThings.lent(thePlate(p)),"one plate, the reader's own");
+                h.assertTrue(f.own(p,P).getInt("Plate")==1,"recorded");
+                h.assertTrue(benny.saidWithin(LowryTexts.PLATE,20),"it's Walt");
+                benny=UntilEveningPeopleTests.talkTo(f,p,LowryPeople.BENNY);
+                h.assertTrue(plates(p)==1&&benny.saidWithin(LowryTexts.PLATE_HAD,20),"that one's yours");})
+            .thenSucceed();
+    }
+
+    /** A reader at Rudd's table is told they have eaten, and gets no plate. */
+    @GameTest(template="empty",batch="until_evening_last_plate_table",timeoutTicks=8000)
+    public static void noPlateAtTheTable(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningStaffTests.onDay(h,f,c,"plate_table",5)
+            .thenWaitUntil(()->h.assertTrue(LowryBox.box(f.base(P))!=null&&LowryBox.box(f.base(P),LowryPeople.Camp.CORLISS)!=null,"the boxes"))
+            .thenExecute(()->{var p=c[0];var l=f.level(P);var b=f.base(P);UntilEveningStaffTests.tookMore(f,p);
+                UntilEveningPeopleTests.talkTo(f,p,LowryPeople.RUDD);h.assertTrue(Talk.choose(p,"Bring the box"),"brought");Talk.close(p);
+                UntilEvening.toDay(l,b,6);UntilEvening.dawnNow(l,b);})
+            .thenIdle(2)
+            .thenExecute(()->{UntilEveningStaffTests.byTheDoor(f,c[0]);nearlyRudd(f);})
+            .thenWaitUntil(()->h.assertTrue(LowryLast.bennyAtBin(f.base(P)),"Benny by the bin"))
+            .thenExecute(()->{var p=c[0];var benny=UntilEveningPeopleTests.talkTo(f,p,LowryPeople.BENNY);
+                h.assertTrue(plates(p)==0&&benny.saidWithin(LowryTexts.PLATE_TABLE,20),"you've eaten");})
+            .thenSucceed();
+    }
+
+    /** The plate eaten: the gauge full, recorded, the plate gone. */
+    @GameTest(template="empty",batch="until_evening_last_plate_eat",timeoutTicks=8000)
+    public static void eatingThePlate(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        bennyAtTheBin(h,f,c,"plate_eat")
+            .thenExecute(()->{
+                var p=c[0];UntilEveningPeopleTests.talkTo(f,p,LowryPeople.BENNY);holdThePlate(p);
+                var s=p.getMainHandItem();var was=s.copy();var left=s.finishUsingItem(f.level(P),p);p.setItemInHand(InteractionHand.MAIN_HAND,left);
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish(p,was,0,left));})
+            .thenIdle(2)
+            .thenExecute(()->{var p=c[0];
+                h.assertTrue(LowryHunger.gauge(p)==LowryHunger.MAX,"fed full: "+LowryHunger.gauge(p));
+                h.assertTrue(f.own(p,P).getInt("AtePlate")==1,"recorded");
+                h.assertTrue(plates(p)==0,"gone");})
+            .thenSucceed();
+    }
+
+    /** The plate held out to Odile: she takes it and eats; it is gone from the reader, and recorded by who. */
+    @GameTest(template="empty",batch="until_evening_last_plate_hand",timeoutTicks=8000)
+    public static void handingItOn(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        bennyAtTheBin(h,f,c,"plate_hand")
+            .thenExecute(()->{
+                var p=c[0];UntilEveningPeopleTests.talkTo(f,p,LowryPeople.BENNY);holdThePlate(p);
+                UntilEveningPeopleTests.talkTo(f,p,LowryPeople.ODILE);
+                h.assertTrue(plates(p)==0,"handed on");
+                h.assertTrue(f.own(p,P).getInt("PlateGiven")==LowryPeople.ODILE+1,"to Odile: "+f.own(p,P).getInt("PlateGiven"));
+                h.assertTrue(LowryBox.need(f.base(P),LowryPeople.ODILE)==LowryHunger.MAX,"she ate");})
+            .thenSucceed();
+    }
+
+    /** The plate burned on the reader's camp's bin. */
+    @GameTest(template="empty",batch="until_evening_last_plate_burn",timeoutTicks=8000)
+    public static void burningThePlate(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        bennyAtTheBin(h,f,c,"plate_burn")
+            .thenExecute(()->{
+                var p=c[0];UntilEveningPeopleTests.talkTo(f,p,LowryPeople.BENNY);holdThePlate(p);
+                h.assertTrue(UntilEveningStaffTests.use(f,p,UntilEveningFireTests.ours(f)),"burned");
+                h.assertTrue(plates(p)==0&&f.own(p,P).getCompound("Burned").getInt("plate")==1,"recorded");})
+            .thenSucceed();
+    }
+
+    /** The plate set down: recorded once; picked up and set down again, not again. */
+    @GameTest(template="empty",batch="until_evening_last_plate_down",timeoutTicks=8000)
+    public static void settingItDown(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        bennyAtTheBin(h,f,c,"plate_down")
+            .thenExecute(()->{
+                var p=c[0];UntilEveningPeopleTests.talkTo(f,p,LowryPeople.BENNY);holdThePlate(p);
+                var e=p.drop(p.getMainHandItem().copy(),true);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+                h.assertTrue(e!=null&&f.own(p,P).getInt("PlateDown")==1,"set down");
+                p.setItemInHand(InteractionHand.MAIN_HAND,e.getItem().copy());e.discard();
+                var again=p.drop(p.getMainHandItem().copy(),true);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+                h.assertTrue(again!=null&&f.own(p,P).getInt("PlateDown")==1,"once");})
             .thenSucceed();
     }
 }

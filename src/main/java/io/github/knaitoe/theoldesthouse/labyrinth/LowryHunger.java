@@ -83,7 +83,10 @@ public final class LowryHunger {
      * nothing, and the next tick presses the gauge back onto the bar. */
     public static void ate(ServerPlayer p,ItemStack s){
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
-        if(!own.contains(GAUGE)||!terminalFood(s,own.getLong("LowryRun")))return;
+        if(!own.contains(GAUGE))return;
+        // 0.4.777: Benny's plate fills them (LowryLast).
+        if(LowryLast.ate(p,s,own)){LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);return;}
+        if(!terminalFood(s,own.getLong("LowryRun")))return;
         var food=s.get(DataComponents.FOOD);int n=food==null?0:food.nutrition();
         own.putInt(GAUGE,Math.min(MAX,own.getInt(GAUGE)+n));LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
         p.getFoodData().setFoodLevel(own.getInt(GAUGE));

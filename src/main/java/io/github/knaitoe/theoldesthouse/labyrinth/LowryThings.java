@@ -164,7 +164,10 @@ public final class LowryThings {
     }
     /** Dropped, a lent thing stays with the reader. */
     @SubscribeEvent public static void toss(ItemTossEvent e){
-        var s=e.getEntity().getItem();if(!lent(s))return;
+        var s=e.getEntity().getItem();
+        // 0.4.777: Benny's plate, the reader's own, is set down where it is dropped (LowryLast).
+        if(LowryLast.plate(s)){if(e.getPlayer() instanceof ServerPlayer p&&inside(p))LowryLast.setDown(p);return;}
+        if(!lent(s))return;
         e.setCanceled(true);
         if(!(e.getPlayer() instanceof ServerPlayer p)||!inside(p))return;
         var back=s.copy();p.getInventory().add(back);
