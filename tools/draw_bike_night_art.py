@@ -56,6 +56,8 @@ CARDS = {
     'duff': ('#4c5a2e', '#d8c9a0', '#3a2a1c', '#1d1b1a'),
     # 0.4.483, Gus's: his brother's old bike, with a flag on a whip that was his own idea.
     'gus': ('#3f8f8a', '#e8762c', '#6b4526', '#efe6c8'),
+    # 0.4.785, the plain bike: dull maroon enamel, black trim, saddle and grips.
+    'plain': ('#6e2b2b', '#2a2522', '#1d1b1a', '#1d1b1a'),
 }
 PACK = ('tully', 'ray', 'duff', 'gus')
 
@@ -239,6 +241,7 @@ def number():
 def textures():
     out = {f'{DIR}{make}.png': card(make, 46320 + i) for i, make in enumerate(MAKES)}
     out.update({f'{DIR}{name}.png': card(name, 47900 + i) for i, name in enumerate(PACK)})
+    out[f'{DIR}plain.png'] = card('plain', 47990)
     out.update({DIR + 'tyre.png': tyre(), DIR + 'tyre_pale.png': tyre_pale(), DIR + 'chrome.png': chrome(), DIR + 'wicker.png': wicker(),
                 DIR + 'glass.png': glass(False), DIR + 'glass_lit.png': glass(True), DIR + 'paper.png': paper(), DIR + 'snake.png': snake(),
                 DIR + 'card.png': spoke_card(), DIR + 'peg.png': peg_wood(), DIR + 'steel.png': steel(), DIR + 'plywood.png': plywood(),
@@ -445,18 +448,10 @@ def comet():
     return b
 
 
-def lamp(lit=False):
-    b = Bike((1.5, 5.5), (14.5, 5.5), (7, 4), 13.6, 5.5, 5.5, 1.3, 1.2)
+def guards(b):
+    """Mudguards in the trim: a short one over the front wheel and a long one down the back, in steps of a sixteenth of a turn."""
     p = b.parts
-    diamond(b, 10.6, 12)
-    tube(p, (7, 8.8), (13.2, 8.8), 'f', FRAME, .8)                           # the second top tube of a heavy frame
-    for z in ((6.9, 7.2), (8.8, 9.1)):
-        tube(p, (14.5, 5.5), (14.5, 11.5), 'c', 7, .9, z)
-    tube(p, (14, 10), (14, 14), 'c', z=(7.3, 8.7))                           # a fat head tube and stem, wider than the tyre under it
-    bar(p, [13.6, 14, 3.5], [14.4, 14.7, 12.5], 'c')                         # the bar, and its grips swept back
-    bar(p, [11.4, 14, 3.4], [13.6, 14.8, 4.4], 'f', GRIP); bar(p, [11.4, 14, 11.6], [13.6, 14.8, 12.6], 'f', GRIP)
-    bar(p, [12.8, 14.7, 10], [13.6, 15.5, 10.9], 'c')                        # a bell
-    for hub, lo, hi in ((b.front, 45, 135), (b.back, 67.5, 202.5)):          # mudguards: a short one in front, a long one down the back
+    for hub, lo, hi in ((b.front, 45, 135), (b.back, 67.5, 202.5)):
         k = lo
         while k <= hi:
             phi = math.radians(k); r = 6.75
@@ -471,6 +466,20 @@ def lamp(lit=False):
                 lo_, hi_, ang = [mx - .25, my - half, 7], [mx + .25, my + half, 9], tangent - 90 if tangent > 0 else tangent + 90
             bar(p, lo_, hi_, 'f', TRIM, {'angle': ang, 'axis': 'z', 'origin': [round(mx, 3), round(my, 3), 8]} if ang else None)
             k += 22.5
+
+
+def lamp(lit=False):
+    b = Bike((1.5, 5.5), (14.5, 5.5), (7, 4), 13.6, 5.5, 5.5, 1.3, 1.2)
+    p = b.parts
+    diamond(b, 10.6, 12)
+    tube(p, (7, 8.8), (13.2, 8.8), 'f', FRAME, .8)                           # the second top tube of a heavy frame
+    for z in ((6.9, 7.2), (8.8, 9.1)):
+        tube(p, (14.5, 5.5), (14.5, 11.5), 'c', 7, .9, z)
+    tube(p, (14, 10), (14, 14), 'c', z=(7.3, 8.7))                           # a fat head tube and stem, wider than the tyre under it
+    bar(p, [13.6, 14, 3.5], [14.4, 14.7, 12.5], 'c')                         # the bar, and its grips swept back
+    bar(p, [11.4, 14, 3.4], [13.6, 14.8, 4.4], 'f', GRIP); bar(p, [11.4, 14, 11.6], [13.6, 14.8, 12.6], 'f', GRIP)
+    bar(p, [12.8, 14.7, 10], [13.6, 15.5, 10.9], 'c')                        # a bell
+    guards(b)                                                                 # mudguards: a short one in front, a long one down the back
     bar(p, [-2, 12.3, 6.4], [4.6, 12.8, 9.6], 'c')                           # the rack over the back wheel, and its stays
     for z in ((6.4, 6.9), (9.1, 9.6)):
         bar(p, [1.2, 5.5, z[0]], [1.8, 12.3, z[1]], 'c')
@@ -538,6 +547,25 @@ def rattler():
 
 
 BIKES = {'wasp': wasp, 'hare': hare, 'comet': comet, 'hopper': hopper, 'lamp': lamp, 'rattler': rattler}
+
+
+def plain():
+    """0.4.785, the plain bike (KeptBikeItem.PLAIN): the one whoever has no bike of their own to keep finds as the night ends. Nobody's
+    in particular: the Hare's geometry (NightBike rides it as the Hare's frame), a plain diamond frame in dull paint, upright bars,
+    mudguards, a wide saddle and a chain guard; no gears, no basket, no lamp."""
+    b = Bike((1.5, 5.5), (14.5, 5.5), (7, 4), 13.7, 5.5, 5.5, 1.0, .9)
+    p = b.parts
+    diamond(b, 10, 12)
+    for z in ((7.05, 7.35), (8.65, 8.95)):
+        tube(p, (14.5, 5.5), (14.5, 11), 'c', 7, .9, z)                      # fork
+    tube(p, (14, 10.1), (14, 13.8), 'f', TRIM, z=(7.5 - SLIP, 8.5 + SLIP))   # head tube and stem
+    bar(p, [13.6, 13.8, 3.8], [14.4, 14.5, 12.2], 'c')                       # an upright bar
+    bar(p, [12.2, 13.8, 3.6], [13.6, 14.6, 4.6], 'f', GRIP); bar(p, [12.2, 13.8, 11.4], [13.6, 14.6, 12.4], 'f', GRIP)
+    guards(b)
+    tube(p, (7, 12), (7, 13), 'c')
+    bar(p, [4.8, 13, 6.9], [9.2, 13.9, 9.1], 'f', SEAT)                      # a wide saddle
+    bar(p, [2, 3.5, 8.75], [8, 5.6, 9.1], 'f', FRAME)                        # the chain guard
+    return b
 
 
 def pack(name):
@@ -704,6 +732,12 @@ def models():
             m[f'{make}_rust_wheel_back'] = model(wheels(b, 'back'), rust, 'tyre')
     for name in PACK:
         m[f'{name}_frame'] = model(pack(name).parts, bike_textures(name), name)
+    # 0.4.785, the plain bike: ridden (a frame and a wheel), and standing and lying as the keepsake and its look are drawn.
+    pb, names = plain(), bike_textures('plain')
+    m['plain_frame'] = model(pb.parts, names, 'plain')
+    m['plain_wheel'] = model(wheels(pb, 'front'), names, 'tyre')
+    m['plain_0'] = model(whole(pb), names, 'plain')
+    m['plain_1'] = model(lying(whole(pb)), names, 'plain')
     m['cranks'] = model(cranks(), {'c': 'chrome', 'k': 'tyre'}, 'chrome')
     m['cranks_rust'] = model(cranks(), {'c': 'rust', 'k': 'tyre'}, 'rust')
     m['lamp_glow'] = model(lamp_glow(), {'l': 'glass_lit'}, 'glass_lit')
@@ -745,9 +779,12 @@ def kept_items():
     out = {}
     base = item(MAKES[0])
     base['overrides'] = [{'predicate': {'custom_model_data': i}, 'model': f'{NS}item/kept_bike_{make}'} for i, make in enumerate(MAKES) if i]
+    # 0.4.785: the plain bike, the next model data after the six (KeptBikeItem.PLAIN).
+    base['overrides'].append({'predicate': {'custom_model_data': len(MAKES)}, 'model': f'{NS}item/kept_bike_plain'})
     out['models/item/kept_bike.json'] = base
     for make in MAKES[1:]:
         out[f'models/item/kept_bike_{make}.json'] = item(make)
+    out['models/item/kept_bike_plain.json'] = item('plain')
     return out
 
 
@@ -757,7 +794,7 @@ def files():
         out[f'models/{DIR}{key}.json'] = obj
     out.update(kept_items())
     # Every bike stands inside a slot at that size: its tyres' ends, about the block's middle.
-    for make, build in BIKES.items():
+    for make, build in {**BIKES, 'plain': plain}.items():
         b = build()
         lo, hi = b.back[0] - b.r_back, b.front[0] + b.r_front
         assert 8 + (lo - 8) * ITEM_FIT >= 0 and 8 + (hi - 8) * ITEM_FIT <= 16, (make, lo, hi)
@@ -916,6 +953,9 @@ def main():
     for make, g in geometry().items():
         want = g['back'] + g['front'] + g['axle'] + [g['r_back'], g['r_front'], g['saddle']]
         assert shapes.get(make) == [float(v) for v in want], (make, shapes.get(make), want)
+    # 0.4.785: the plain bike is ridden as the Hare's frame (NightBike.setUpPlain), so it must be drawn on the Hare's geometry.
+    pb, hb = plain(), hare()
+    assert (pb.back, pb.front, pb.axle, pb.saddle, pb.r_back, pb.r_front) == (hb.back, hb.front, hb.axle, hb.saddle, hb.r_back, hb.r_front), 'plain'
     rider, java_rider = rider_numbers(), java_rider_numbers()
     assert set(rider) == set(java_rider) and all(abs(rider[k] - java_rider[k]) < 1e-6 for k in rider), (rider, java_rider)
     for key, obj in data.items():

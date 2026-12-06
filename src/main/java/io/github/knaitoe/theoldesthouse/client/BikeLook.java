@@ -40,8 +40,14 @@ public record BikeLook(ModelResourceLocation frame,ModelResourceLocation frontWh
         }
     }
     public static BikeLook of(NightBike.Make make){return NIGHT.get(make);}
+    /** 0.4.785: the plain bike (NightBike.plain()), its own frame and wheels on the Hare's geometry, which is how it is ridden. */
+    public static final BikeLook PLAIN;
+    static{
+        var m=NightBike.Make.HARE;var wheel=standalone("bike_night/plain_wheel");
+        PLAIN=new BikeLook(standalone("bike_night/plain_frame"),wheel,wheel,NIGHT_CRANKS,null,m.backX(),m.backY(),m.frontX(),m.frontY(),m.axleX(),m.axleY(),m.backRadius(),m.frontRadius());
+    }
     /** 0.4.519: the look a ridden bike is drawn with. */
-    public static BikeLook of(RiddenBike b){return b instanceof NightBike night?of(night.make()):b instanceof io.github.knaitoe.theoldesthouse.labyrinth.PackBike pack?pack(pack.look()):BORRASCA;}
+    public static BikeLook of(RiddenBike b){return b instanceof NightBike night?(night.plain()?PLAIN:of(night.make())):b instanceof io.github.knaitoe.theoldesthouse.labyrinth.PackBike pack?pack(pack.look()):BORRASCA;}
     /** 0.4.510: each of the six left out and rusted (PackBike.RUSTED): the same pieces, in rust. */
     private static final Map<NightBike.Make,BikeLook> RUST=new EnumMap<>(NightBike.Make.class);
     static{
@@ -69,7 +75,7 @@ public record BikeLook(ModelResourceLocation frame,ModelResourceLocation frontWh
     }
     /** Every model a ridden bike is drawn from, which no block state names. */
     static void register(java.util.function.Consumer<ModelResourceLocation> to){
-        for(var look:new BikeLook[]{BORRASCA})look.each(to);
+        for(var look:new BikeLook[]{BORRASCA,PLAIN})look.each(to);
         for(var look:NIGHT.values())look.each(to);
         for(var look:RUST.values())look.each(to);
         ChainedBikeRenderer.register(to);

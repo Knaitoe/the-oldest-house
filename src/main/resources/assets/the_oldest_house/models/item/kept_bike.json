@@ -152,6 +152,12 @@
         "custom_model_data": 5
       },
       "model": "the_oldest_house:item/kept_bike_rattler"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "the_oldest_house:item/kept_bike_plain"
     }
   ]
 }
