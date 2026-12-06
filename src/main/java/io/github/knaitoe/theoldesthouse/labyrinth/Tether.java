@@ -1,6 +1,9 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -8,6 +11,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -21,6 +25,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
@@ -31,8 +37,10 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  * (docs/TETHER_0_4_780.md): the walk, the second tether and the reel; dealt from depth 8 once the reader has heard the growl.
  * <p>
  * Everything a reader has done here is kept in their own record: which beat they are on ({@code "Beat"}: 1 the window, 2 the walk, 3 the second tether, 4 the reel),
- * whether the airlock has taken them ({@code "Committed"}), and when its outer hatch opens ({@code "OpenAt"}, a game time). Nothing is
- * kept in memory, so a reader who logs out comes back where they stood, on the beat they were on.
+ * whether the airlock has taken them ({@code "Committed"}), and when its outer hatch opens ({@code "OpenAt"}, a game time); on the reel,
+ * when its line went slack ({@code "ReelAt"}), who is in the suit ({@code "Suit"}), its actor ({@code "SuitActor"}), and whether their own
+ * line has parted ({@code "Parted"}); and whether they are done ({@code "Completed"}). A reader who logs out comes back where they stood,
+ * on the beat they were on; only the reel is kept in memory ({@link #REELS}), so a reader back in the game mid-reel sees it from its start.
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
 public final class Tether {
@@ -40,13 +48,17 @@ public final class Tether {
     public static final LabyrinthPlace PLACE=LabyrinthPlace.TETHER;
     /** Never dealt before return depth 8, where the growl is first heard in the halls (Growl). */
     public static final int DEPTH=8;
-    /** The suit's weight: gravity a fifth of the world's, and a jump half as strong, so a jump drifts. */
-    public static final double GRAVITY=-.8,JUMP=-.5;
+    /** The suit's weight: gravity a fifth of the world's, and a jump half as strong, so a jump drifts; none at all once the reader's
+     * own line has parted. */
+    public static final double GRAVITY=-.8,JUMP=-.5,DRIFTING=-1;
     public static final ResourceLocation GRAVITY_ID=id("tether_gravity"),JUMP_ID=id("tether_jump");
     /** How far from the hull's middle the line lets a reader go before it draws them back, in blocks. */
     public static final double REACH=3;
     /** How long after the inner hatch shuts the outer one opens, in ticks. */
     public static final int OUTER_OPENS=40;
+    /** In memory: each reader's reel this session, from the game time its line went slack. A reader back in the game, or back through
+     * the House's door, is not in it, and sees the reel from its start. */
+    static final Map<UUID,Long> REELS=new HashMap<>();
     private static ResourceLocation id(String path){return ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,path);}
 
     /**
@@ -85,7 +97,7 @@ public final class Tether {
         var l=p.serverLevel();
         if(!own.getBoolean("Committed")){TetherSite.hatch(l,b.offset(TetherSite.INNER_HATCH),false);TetherSite.hatch(l,b.offset(TetherSite.OUTER_HATCH),false);}
         else place(p,l,b,own);
-        suit(p,true);
+        weigh(p,GRAVITY);
     }
     /** A committed reader put where their beat is: the airlock on the walk, with the outer hatch opening again; beside the second clip
      * on the second tether's beat, the outer hatch standing open behind them. */
@@ -105,7 +117,7 @@ public final class Tether {
     }
 
     /** A hand on one of the station's fittings (TetherBlock); true when it is answered. */
-    public static boolean use(ServerPlayer p,BlockPos pos,BlockState s){return useHatch(p,pos);}
+    public static boolean use(ServerPlayer p,BlockPos pos,BlockState s){return TetherBlock.is(s,TetherBlock.Kind.CLIP)?useLine(p,pos):useHatch(p,pos);}
     /**
      * A hand on the airlock's inner hatch, before the reader has gone through: they are in the airlock, facing the outer hatch, with the
      * inner hatch shut behind them; they are committed, on beat two, and the outer hatch opens {@link #OUTER_OPENS} ticks later.
@@ -120,16 +132,91 @@ public final class Tether {
         return true;
     }
 
+    /**
+     * 0.4.780: a hand on the second clip, by the far hatch on the second tether's beat: the line goes slack, someone is chosen to be in
+     * the suit at the end of it (TetherSuit), and the reel begins. Once only.
+     */
+    public static boolean useLine(ServerPlayer p,BlockPos pos){
+        if(!inside(p))return false;var b=LiteraryVignettes.base(p,PLACE);if(b==null||!pos.subtract(b).equals(TetherSite.SECOND_CLIP))return false;
+        var own=own(p);if(!own.getBoolean("Committed")||own.getBoolean("Completed")||own.getInt("Beat")!=3)return false;
+        own.putInt("Beat",4);own.putString("Suit",TetherSuit.pick(p.server,p,p.getRandom()).encode());
+        reel(p,b,own);return true;
+    }
+    /** Facing out along the second line, toward the gap. */
+    private static final float LINE_YAW=(float)Math.toDegrees(Math.atan2(-TetherReel.LINE.x,TetherReel.LINE.z)),LINE_PITCH=(float)-Math.toDegrees(Math.asin(TetherReel.LINE.y));
+    /** The reel from its start: the reader beside the second clip, facing out along the line, the suit far out at the end of it. */
+    private static void reel(ServerPlayer p,BlockPos b,CompoundTag own){
+        long now=p.serverLevel().getGameTime();REELS.put(p.getUUID(),now);own.putLong("ReelAt",now);own.remove("Parted");
+        holdAt(p,b,true);moveSuit(p,own,0);save(p,own);
+    }
+    private static void holdAt(ServerPlayer p,BlockPos b,boolean face){
+        var at=Vec3.atBottomCenterOf(b.offset(TetherSite.HOLD_AT));
+        p.teleportTo(p.serverLevel(),at.x,at.y,at.z,face?LINE_YAW:p.getYRot(),face?LINE_PITCH:p.getXRot());p.setDeltaMovement(Vec3.ZERO);
+    }
+    static boolean reeling(CompoundTag own){return own.getInt("Beat")==4&&own.getBoolean("Committed")&&!own.getBoolean("Completed");}
+    /**
+     * The reel, {@code t} ticks from the slack (TetherReel): the reader held beside the second clip, for they do not steer it, until their
+     * own line parts; then nothing holds them and they drift along the line toward the gap. The suit on the line throughout. When the
+     * dark begins, the House takes them back to the door they came through (LabyrinthDoors.sendBack), and they wake there with the clip;
+     * with no way back, they wake where they are.
+     */
+    private static void reelTick(ServerPlayer p,BlockPos b,CompoundTag own){
+        Long start=REELS.get(p.getUUID());if(start==null){reel(p,b,own);return;}
+        int t=(int)(p.serverLevel().getGameTime()-start);
+        if(t<TetherReel.PART){if(p.position().distanceToSqr(Vec3.atBottomCenterOf(b.offset(TetherSite.HOLD_AT)))>.09)holdAt(p,b,false);}
+        else{
+            if(!own.getBoolean("Parted")){own.putBoolean("Parted",true);save(p,own);weigh(p,DRIFTING);}
+            p.setDeltaMovement(TetherReel.DRIFT.scale(TetherReel.DRIFT_SPEED));p.hurtMarked=true;p.connection.send(new ClientboundSetEntityMotionPacket(p));
+        }
+        moveSuit(p,own,t);
+        if(t>=TetherReel.DARK&&!LabyrinthDoors.isBusy(p)&&!LabyrinthDoors.sendBack(p,TetherReel.DARKEN,TetherReel.HOLD,TetherReel.FADE_OUT,Tether::wake))wake(p);
+    }
+    /** The suit on the line, {@link TetherReel#suitDistance} out from the reader's eyes, facing them: made the first time, seen by them alone. */
+    private static void moveSuit(ServerPlayer p,CompoundTag own,int t){
+        var a=suitIn(p.server,own);var l=p.serverLevel();boolean made=a==null;
+        if(made){
+            a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return;
+            a.bind(PLACE,p.getUUID());a.appearance(LiteraryActor.TETHER_SUIT,0);a.setNoGravity(true);a.noPhysics=true;a.setInvulnerable(true);a.setSilent(true);
+        }
+        var eye=p.getEyePosition();var at=eye.add(TetherReel.LINE.scale(TetherReel.suitDistance(t)));var back=eye.subtract(at);
+        float yaw=(float)Math.toDegrees(Math.atan2(-back.x,back.z)),pitch=(float)-Math.toDegrees(Math.atan2(back.y,back.horizontalDistance()));
+        a.moveTo(at.x,at.y-a.getEyeHeight(),at.z,yaw,pitch);a.setYHeadRot(yaw);a.setYBodyRot(yaw);a.setDeltaMovement(Vec3.ZERO);
+        if(made){if(!l.addFreshEntity(a))return;own.putUUID("SuitActor",a.getUUID());save(p,own);}
+    }
+    private static @Nullable LiteraryActor suitIn(MinecraftServer server,CompoundTag own){
+        if(!own.hasUUID("SuitActor"))return null;var l=server.getLevel(HouseDimensions.OUTSIDE);if(l==null)return null;
+        var e=l.getEntity(own.getUUID("SuitActor"));return e instanceof LiteraryActor a&&a.isAlive()&&a.role()==LiteraryActor.TETHER_SUIT?a:null;
+    }
+    /** The reader's suit, on the second line during the reel; null at any other time. */
+    public static @Nullable LiteraryActor suit(ServerPlayer p){return suitIn(p.server,own(p));}
+    /** From LiteraryActor's tick: a suit whose reader is gone from the game, off the reel, or reeling with another suit, is not there. */
+    public static void suitTick(LiteraryActor a){
+        var owner=a.owner().orElse(null);var p=owner==null||a.getServer()==null?null:a.getServer().getPlayerList().getPlayer(owner);
+        if(p==null||!REELS.containsKey(owner)){a.discard();return;}
+        var own=own(p);if(!own.hasUUID("SuitActor")||!own.getUUID("SuitActor").equals(a.getUUID()))a.discard();
+    }
+    /** The reel stopped without finishing anything: the reader out of Tether some other way, or gone from the game. Their beat is kept. */
+    private static void stop(ServerPlayer p){
+        REELS.remove(p.getUUID());var own=own(p);if(!own.hasUUID("SuitActor"))return;
+        var a=suitIn(p.server,own);if(a!=null)a.discard();own.remove("SuitActor");save(p,own);
+    }
+    /** A reader gone from the game: their reel is forgotten, so they see it from its start when they are back. */
+    public static void forget(ServerPlayer p){stop(p);}
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p)forget(p);}
+    @SubscribeEvent public static void stopped(ServerStoppedEvent e){REELS.clear();}
+
     /** Every reader each server tick, as the other stories that move people do: a player's own tick is not run for every player. */
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){for(var p:java.util.List.copyOf(e.getServer().getPlayerList().getPlayers()))tick(p);}
     static void tick(ServerPlayer p){
-        boolean in=inside(p);suit(p,in);if(!in)return;
-        var b=LiteraryVignettes.base(p,PLACE);if(b==null)return;var own=own(p);
+        if(!inside(p)){weigh(p,0);if(REELS.containsKey(p.getUUID()))stop(p);return;}
+        var own=own(p);boolean reeling=reeling(own);weigh(p,reeling&&own.getBoolean("Parted")?DRIFTING:GRAVITY);
+        var b=LiteraryVignettes.base(p,PLACE);if(b==null)return;
         if(!own.getBoolean("Committed"))return;
         var l=p.serverLevel();var outer=b.offset(TetherSite.OUTER_HATCH);
         if(l.getGameTime()>=own.getLong("OpenAt")&&TetherBlock.is(l.getBlockState(outer),TetherBlock.Kind.HATCH))TetherSite.hatch(l,outer,true);
         // The walk ends at the far hatch: the second tether's beat.
         if(own.getInt("Beat")==2&&p.getZ()-b.getZ()<=TetherSite.WALK_ENDS_Z){own.putInt("Beat",3);save(p,own);}
+        if(reeling){reelTick(p,b,own);return;}
         hold(p,b);
     }
 
@@ -164,8 +251,8 @@ public final class Tether {
         if(e.getEntity() instanceof ServerPlayer p&&!e.getSource().is(DamageTypes.GENERIC_KILL)&&inside(p))e.setCanceled(true);
     }
 
-    /** The suit's weight on a reader, or off them. */
-    static void suit(ServerPlayer p,boolean on){modifier(p,Attributes.GRAVITY,GRAVITY_ID,on?GRAVITY:0);modifier(p,Attributes.JUMP_STRENGTH,JUMP_ID,on?JUMP:0);}
+    /** The suit's weight on a reader ({@link #GRAVITY}), none at all once their line has parted ({@link #DRIFTING}), or off them (0). */
+    static void weigh(ServerPlayer p,double gravity){modifier(p,Attributes.GRAVITY,GRAVITY_ID,gravity);modifier(p,Attributes.JUMP_STRENGTH,JUMP_ID,gravity==0?0:JUMP);}
     private static void modifier(ServerPlayer p,Holder<Attribute> attribute,ResourceLocation id,double value){
         var a=p.getAttribute(attribute);if(a==null)return;var old=a.getModifier(id);
         if(value==0){if(old!=null)a.removeModifier(id);return;}
@@ -174,11 +261,11 @@ public final class Tether {
         a.addTransientModifier(new AttributeModifier(id,value,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
     /** Waking on the hallway floor: the clip in the reader's empty hand, else on them, else at their feet (LiteraryVignettes.give);
-     * Tether finished, for them and for the House, and never dealt again. Once only: a second waking gives nothing. */
+     * Tether finished, for them and for the House, and never dealt again; the suit gone. Once only: a second waking gives nothing. */
     public static void wake(ServerPlayer p){
-        var own=own(p);if(own.getBoolean("Completed"))return;
+        stop(p);var own=own(p);if(own.getBoolean("Completed"))return;
         own.putBoolean("Completed",true);for(var key:new String[]{"Committed","OpenAt","ReelAt","Parted"})own.remove(key);save(p,own);
-        LabyrinthData.get(p.server).setCompleted(PLACE.id(),true);suit(p,false);
+        LabyrinthData.get(p.server).setCompleted(PLACE.id(),true);weigh(p,0);
         var clip=LiteraryVignettes.mark(p,PLACE,"Clip",new ItemStack(TetherRegistry.CLIP.get()));var inv=p.getInventory();
         if(inv.getSelected().isEmpty())inv.setItem(inv.selected,clip);else LiteraryVignettes.give(p,clip);
     }
