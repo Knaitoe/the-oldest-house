@@ -31,7 +31,10 @@
     "TitleSplashMixin",
     "ModelUvRangeMixin",
     "KingShadowMixin",
-    "ListWalkMixin"
+    "ListWalkMixin",
+    "HouseDoorSwingMixin",
+    "LevelRendererAccess",
+    "ViewAreaAccess"
   ],
   "injectors": {
     "defaultRequire": 1

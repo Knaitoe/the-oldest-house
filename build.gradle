@@ -35,8 +35,9 @@ def sceneReviewSocketSmoke = providers.gradleProperty('sceneReviewSocketSmoke').
 def uncannySocketSmoke = providers.gradleProperty('uncannySocketSmoke').isPresent()
 def tailoringSocketSmoke = providers.gradleProperty('tailoringSocketSmoke').isPresent()
 def backseatSocketSmoke = providers.gradleProperty('backseatSocketSmoke').isPresent()
-def proofRoot = sceneReviewSocketSmoke ? 'run-scene-review-live' : tailoringSocketSmoke ? 'run-tailoring-live' : goatmanBedSocketSmoke ? 'run-goatman-bed137' : backseatSocketSmoke ? 'run-backseat-live' : uncannySocketSmoke ? 'run-uncanny-live' : borrascaSocketSmoke ? 'run-borrasca-live' : 'run-live'
-def proofReport = sceneReviewSocketSmoke ? 'build/scene-review-live-proof' : tailoringSocketSmoke ? 'build/tailoring-live-proof' : goatmanBedSocketSmoke ? 'build/goatman-bed137-proof' : backseatSocketSmoke ? 'build/backseat-live-proof' : uncannySocketSmoke ? 'build/uncanny-live-proof' : borrascaSocketSmoke ? 'build/borrasca-live-proof' : 'build/live-proof'
+def doorSwingSocketSmoke = providers.gradleProperty('doorSwingSocketSmoke').isPresent()
+def proofRoot = doorSwingSocketSmoke ? 'run-door-swing-live' : sceneReviewSocketSmoke ? 'run-scene-review-live' : tailoringSocketSmoke ? 'run-tailoring-live' : goatmanBedSocketSmoke ? 'run-goatman-bed137' : backseatSocketSmoke ? 'run-backseat-live' : uncannySocketSmoke ? 'run-uncanny-live' : borrascaSocketSmoke ? 'run-borrasca-live' : 'run-live'
+def proofReport = doorSwingSocketSmoke ? 'build/door-swing-live-proof' : sceneReviewSocketSmoke ? 'build/scene-review-live-proof' : tailoringSocketSmoke ? 'build/tailoring-live-proof' : goatmanBedSocketSmoke ? 'build/goatman-bed137-proof' : backseatSocketSmoke ? 'build/backseat-live-proof' : uncannySocketSmoke ? 'build/uncanny-live-proof' : borrascaSocketSmoke ? 'build/borrasca-live-proof' : 'build/live-proof'
 
 neoForge {
     version = project.neo_version
@@ -186,8 +187,9 @@ neoForge {
             // The 2-GiB host stalled in native chunk serialization during the first reconnect.
             // Keep the watchdog and every reconnect check; allow room for the complete fixtures.
             jvmArgument '-Xmx3g'
-            systemProperty 'the_oldest_house.liveProof', (!goatmanBedSocketSmoke&&!tailoringSocketSmoke).toString()
+            systemProperty 'the_oldest_house.liveProof', (!goatmanBedSocketSmoke&&!tailoringSocketSmoke&&!doorSwingSocketSmoke).toString()
             systemProperty 'the_oldest_house.tailoringSocketSmoke', tailoringSocketSmoke.toString()
+            systemProperty 'the_oldest_house.doorSwingSocketSmoke', doorSwingSocketSmoke.toString()
             systemProperty 'the_oldest_house.goatmanBedSocketSmoke', goatmanBedSocketSmoke.toString()
             systemProperty 'the_oldest_house.uncannySocketSmoke', uncannySocketSmoke.toString()
             systemProperty 'the_oldest_house.borrascaSocketSmoke', borrascaSocketSmoke.toString()
@@ -202,8 +204,9 @@ neoForge {
             // sections high). That figure dates from when the pack was a fraction of its size. The game's own
             // launcher gives a player 2 GB, and so does this.
             jvmArgument '-Xmx' + proofClientHeap
-            systemProperty 'the_oldest_house.liveProof', (!goatmanBedSocketSmoke&&!tailoringSocketSmoke).toString()
+            systemProperty 'the_oldest_house.liveProof', (!goatmanBedSocketSmoke&&!tailoringSocketSmoke&&!doorSwingSocketSmoke).toString()
             systemProperty 'the_oldest_house.tailoringSocketSmoke', tailoringSocketSmoke.toString()
+            systemProperty 'the_oldest_house.doorSwingSocketSmoke', doorSwingSocketSmoke.toString()
             systemProperty 'the_oldest_house.goatmanBedSocketSmoke', goatmanBedSocketSmoke.toString()
             systemProperty 'the_oldest_house.uncannySocketSmoke', uncannySocketSmoke.toString()
             systemProperty 'the_oldest_house.liveProofRole', 'A'
@@ -218,8 +221,9 @@ neoForge {
             client()
             gameDirectory = project.file("${proofRoot}/b")
             jvmArgument '-Xmx' + proofClientHeap
-            systemProperty 'the_oldest_house.liveProof', (!goatmanBedSocketSmoke&&!tailoringSocketSmoke).toString()
+            systemProperty 'the_oldest_house.liveProof', (!goatmanBedSocketSmoke&&!tailoringSocketSmoke&&!doorSwingSocketSmoke).toString()
             systemProperty 'the_oldest_house.tailoringSocketSmoke', tailoringSocketSmoke.toString()
+            systemProperty 'the_oldest_house.doorSwingSocketSmoke', doorSwingSocketSmoke.toString()
             systemProperty 'the_oldest_house.goatmanBedSocketSmoke', goatmanBedSocketSmoke.toString()
             systemProperty 'the_oldest_house.uncannySocketSmoke', uncannySocketSmoke.toString()
             systemProperty 'the_oldest_house.liveProofRole', 'B'

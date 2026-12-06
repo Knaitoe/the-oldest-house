@@ -13,7 +13,7 @@ public final class HouseNetwork {
     }
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("209")
+        event.registrar("210")
                 .playToServer(BikeKeysPayload.TYPE,BikeKeysPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->{if(context.player() instanceof net.minecraft.server.level.ServerPlayer p&&p.getVehicle() instanceof io.github.knaitoe.theoldesthouse.labyrinth.RiddenBike bike&&bike.getFirstPassenger()==p)bike.keys(payload.jump(),payload.turbo());}))
                 .playToClient(BorrascaLetterPayload.TYPE,BorrascaLetterPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.BorrascaLetterScreen.accept(payload)))
                 .playToServer(BorrascaLetterSeenPayload.TYPE,BorrascaLetterSeenPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->{if(context.player() instanceof net.minecraft.server.level.ServerPlayer p)io.github.knaitoe.theoldesthouse.labyrinth.BorrascaGarritys.seen(p,payload.back());}))
@@ -192,6 +192,27 @@ public final class HouseNetwork {
                         HouseTransitionCancelPayload.TYPE,
                         HouseTransitionCancelPayload.STREAM_CODEC,
                         (payload, context) -> HouseTransitionContextState.clear(payload.token())
+                )
+                // The front and back doors: the handle turning (the view turns to the door), the client's word that its
+                // held frame has lifted (the far door opens), and every open and shut drawn as a swing.
+                .playToClient(
+                        HouseDoorHandlePayload.TYPE,
+                        HouseDoorHandlePayload.STREAM_CODEC,
+                        (payload, context) -> io.github.knaitoe.theoldesthouse.client.HouseDoorHandleClient.begin(payload.token(), payload.door())
+                )
+                .playToServer(
+                        HouseTransitionLiftedPayload.TYPE,
+                        HouseTransitionLiftedPayload.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() -> {
+                            if (context.player() instanceof net.minecraft.server.level.ServerPlayer p) {
+                                io.github.knaitoe.theoldesthouse.house.HouseTransitionEvents.frameLifted(p, payload.token());
+                            }
+                        })
+                )
+                .playToClient(
+                        HouseDoorSwingPayload.TYPE,
+                        HouseDoorSwingPayload.STREAM_CODEC,
+                        (payload, context) -> io.github.knaitoe.theoldesthouse.client.HouseDoorSwingClient.swing(payload.door(), payload.open())
                 )
                 .playToClient(
                         HotelRoomNumbersPayload.TYPE,

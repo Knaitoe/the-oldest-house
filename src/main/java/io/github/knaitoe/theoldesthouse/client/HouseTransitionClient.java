@@ -152,11 +152,18 @@ public final class HouseTransitionClient {
         }
 
         @Override
+        public void tick() {
+            HouseDoorHandleClient.holding(transitionToken);
+            super.tick();
+        }
+
+        @Override
         public void removed() {
             super.removed();
             TheOldestHouse.LOGGER.info("House client transition {}: held frame released after {} ms ({} live section buffers)",
                     transitionToken, (System.nanoTime() - openedAt) / 1_000_000L, LazySectionBuffers.live());
             HouseTransitionMotion.beginPost(transitionToken);
+            HouseDoorHandleClient.heldFrameGone(transitionToken);
             if (capturedFrame != null) {
                 capturedFrame.close();
             }
