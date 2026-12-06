@@ -2300,5 +2300,7 @@
   "item.the_oldest_house.lowry_cigarettes": "Cigarettes",
   "item.the_oldest_house.lowry_paperback": "Paperback",
   "item.the_oldest_house.lowry_key": "Key",
-  "item.the_oldest_house.lowry_route_map": "Route map"
+  "item.the_oldest_house.lowry_route_map": "Route map",
+  "subtitles.the_oldest_house.lowry.knock": "Knocking on a steel door",
+  "subtitles.the_oldest_house.lowry.power": "The power goes out"
 }

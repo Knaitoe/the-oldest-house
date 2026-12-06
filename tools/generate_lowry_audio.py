@@ -8,6 +8,7 @@
 - 0.4.772: the loudspeaker's chime, and a voice through it, words lost in the horn (the caption carries them);
 - 0.4.775: a snack machine taking coins and dropping what was chosen; coins into a pay phone; the line's static in four depths, each
   worse than the last; and blows, dull and close.
+- 0.4.776: knuckles on the steel staff door, three raps; and the power going, a breaker's clunk and the lights' hum winding down.
 
 Synthesized from oscillators and noise with Movie Night's building blocks; no recordings. The loops are made to wrap: every tone
 has a whole number of cycles in the loop, every swell repeats a whole number of times, and their noise is shaped in one pass over
@@ -35,6 +36,8 @@ ROWS = {
     'line_3': ('Phone line breaks up', 6),
     'line_4': ('Phone line roars', 6),
     'blow': ('Blows land', 16),
+    'knock': ('Knocking on a steel door', 16),
+    'power': ('The power goes out', 48),
 }
 LOOPS = {'engine': 4.0, 'idle': 3.0, 'wind': 6.0, 'hum': 4.0}
 ASSET_ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
@@ -309,8 +312,40 @@ def blow():
     return out
 
 
+def knock():
+    n = seconds(1.1)
+    out = np.zeros(n)
+    # Three raps of a knuckle on a steel door: a bright tick, the panel's dull ring under it.
+    for at in (0.0, 0.3, 0.6):
+        k = seconds(0.04)
+        place(out, band(rng.standard_normal(k), 1200, 6000) * envelope(k, 0.0005, 0.008) * 0.5, at)
+        k = seconds(0.4)
+        t = times(k)
+        ring = (np.sin(2 * np.pi * 310 * t) * 0.6 + np.sin(2 * np.pi * 523 * t) * 0.3 + np.sin(2 * np.pi * 871 * t) * 0.15) * envelope(k, 0.001, 0.08)
+        thump = band(rng.standard_normal(k), 60, 400) * envelope(k, 0.001, 0.03) * 0.8
+        place(out, ring * 0.7 + thump, at + 0.002)
+    return out
+
+
+def power():
+    n = seconds(3.0)
+    out = np.zeros(n)
+    # The breakers going: a heavy clunk, and the lights' hum falling in pitch and dying away.
+    k = seconds(0.25)
+    t = times(k)
+    clunk = (band(rng.standard_normal(k), 50, 600) + np.sin(2 * np.pi * 55 * t) * 0.8) * envelope(k, 0.001, 0.05)
+    place(out, clunk, 0.0)
+    k = seconds(2.6)
+    t = times(k)
+    phase = 2 * np.pi * np.cumsum(120 * np.exp(-t / 0.9)) / RATE
+    hum = (np.sin(phase) + 0.4 * np.sin(2 * phase) + 0.2 * np.sin(3 * phase)) * np.exp(-t / 0.7) * 0.5
+    place(out, hum, 0.03)
+    return out
+
+
 MAKERS = {'engine': engine, 'idle': idle, 'wind': wind, 'coach_door': coach_door, 'register': register, 'kiosk_bell': kiosk_bell, 'hum': hum, 'bay_door': bay_door, 'chime': chime, 'speaker': speaker,
-          'vend': vend, 'coin': coin, 'line_1': line(1), 'line_2': line(2), 'line_3': line(3), 'line_4': line(4), 'blow': blow}
+          'vend': vend, 'coin': coin, 'line_1': line(1), 'line_2': line(2), 'line_3': line(3), 'line_4': line(4), 'blow': blow,
+          'knock': knock, 'power': power}
 
 
 def main():

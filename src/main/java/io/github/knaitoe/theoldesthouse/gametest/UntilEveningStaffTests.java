@@ -25,6 +25,9 @@ public final class UntilEveningStaffTests {
     @AfterBatch(batch="until_evening_staff_never") public static void never(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_staff_rooms") public static void rooms(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_staff_broken") public static void broken(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_staff_honest") public static void honest(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_staff_table") public static void table(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_staff_once") public static void once(ServerLevel l){UntilEveningTests.close();}
 
     static BlockPos door(LiteraryTests.Fixture f){return f.base(P).offset(LowrySite.STAFF_DOOR);}
     static boolean open(LiteraryTests.Fixture f){var s=f.level(P).getBlockState(door(f));return s.hasProperty(DoorBlock.OPEN)&&s.getValue(DoorBlock.OPEN);}
@@ -40,6 +43,8 @@ public final class UntilEveningStaffTests {
     static GameTestSequence onDay(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String name,int day){
         return UntilEveningPeopleTests.inside(h,f,c,name).thenExecute(()->UntilEvening.toDay(f.level(P),f.base(P),day)).thenIdle(2);
     }
+    /** The reader's own record of having taken more than their share. */
+    static void tookMore(LiteraryTests.Fixture f,ServerPlayer p){var own=f.own(p,P);own.putInt("TookMore",1);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);}
     /** The reader with the key, in the waiting room by the door. */
     static void withKey(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p){
         h.assertTrue(shutter(f,p)&&lent(p,LowryRegistry.KEY.get())==1,"the key");byTheDoor(f,p);
@@ -129,6 +134,66 @@ public final class UntilEveningStaffTests {
                 var rudd=LowryPeople.find(f.level(P),b,LowryPeople.RUDD);
                 h.assertTrue(rudd!=null&&rudd.position().distanceToSqr(new net.minecraft.world.phys.Vec3(b.getX()-18.5,b.getY(),b.getZ()-168.5))<.04,"Rudd at the kettle: "+(rudd==null?"none":rudd.position()));})
             .thenExecuteAfter(100,()->h.assertTrue(open(f),"still open"))
+            .thenSucceed();
+    }
+
+    /** On day 14 a reader who never took more than their share hears Rudd's day line, and no offer. */
+    @GameTest(template="empty",batch="until_evening_staff_honest",timeoutTicks=4000)
+    public static void noTableForTheHonest(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        onDay(h,f,c,"honest",5)
+            .thenExecute(()->{
+                var p=c[0];var rudd=UntilEveningPeopleTests.talkTo(f,p,LowryPeople.RUDD);
+                h.assertFalse(Talk.replies(p).contains("Bring the box"),"no offer: "+Talk.replies(p));
+                h.assertTrue(rudd.saidWithin(LowryTexts.said(5,LowryPeople.RUDD,0),20),"his day line");})
+            .thenSucceed();
+    }
+
+    /** A reader who took more than their share brings the camp's box to Rudd's table: what it held goes into Corliss's, and from the next
+     * dawn they wake in the break room, fed, and the camp sets out no share for them. */
+    @GameTest(template="empty",batch="until_evening_staff_table",timeoutTicks=4000)
+    public static void theTable(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var held=new int[2];
+        onDay(h,f,c,"table",5)
+            .thenWaitUntil(()->h.assertTrue(LowryBox.box(f.base(P))!=null&&LowryBox.box(f.base(P),LowryPeople.Camp.CORLISS)!=null,"the boxes"))
+            .thenExecute(()->{
+                var p=c[0];var b=f.base(P);tookMore(f,p);
+                held[0]=LowryBox.count(LowryBox.box(b));held[1]=LowryBox.count(LowryBox.box(b,LowryPeople.Camp.CORLISS));
+                var rudd=UntilEveningPeopleTests.talkTo(f,p,LowryPeople.RUDD);
+                h.assertTrue(Talk.replies(p).contains("Bring the box")&&Talk.replies(p).contains("No"),"the offer: "+Talk.replies(p));
+                h.assertTrue(Talk.choose(p,"Bring the box"),"brought");
+                h.assertTrue(LowryBox.count(LowryBox.box(b))==0,"the camp's box empty");
+                h.assertTrue(LowryBox.count(LowryBox.box(b,LowryPeople.Camp.CORLISS))==held[0]+held[1],"Corliss's holds it: "+held[0]+"+"+held[1]+" to "+LowryBox.count(LowryBox.box(b,LowryPeople.Camp.CORLISS)));
+                h.assertTrue(f.own(p,P).getInt("Table")==5&&LowryStaff.atTable(b,p.getUUID()),"at the table");
+                h.assertTrue(rudd.saidWithin(LowryTexts.TABLE_WELCOME,20),"welcome in");
+                Talk.close(p);UntilEveningTheftTests.topUp(f,p,12);
+                UntilEveningQuartersTests.told(p);
+                UntilEvening.dawnNow(f.level(P),b);})
+            .thenIdle(2)
+            .thenExecute(()->{
+                var p=c[0];var b=f.base(P);
+                h.assertTrue(p.position().distanceTo(new net.minecraft.world.phys.Vec3(b.getX()-23.5,b.getY(),b.getZ()-164.5))<.5,"in the break room: "+p.position());
+                h.assertTrue(LowryHunger.gauge(p)==LowryHunger.MAX,"fed full: "+LowryHunger.gauge(p));
+                var told=UntilEveningQuartersTests.told(p);
+                h.assertTrue(told.contains(LowryTexts.FED),"the plate");h.assertFalse(told.contains(LowryTexts.SHARE),"no share");
+                h.assertTrue(UntilEveningTradeTests.count(p,LowryThings.Food.CRACKERS.item())==0,"nothing in hand");
+                h.assertTrue(f.own(p,P).getInt("AteAtTable")==1,"ate at the table");
+                h.assertFalse(LowryBox.share(b,LowryPeople.BENNY).isEmpty(),"the camp's shares set out");})
+            .thenSucceed();
+    }
+
+    /** Rudd's offer is made once: after "No", a hand on him again hears no offer. */
+    @GameTest(template="empty",batch="until_evening_staff_once",timeoutTicks=4000)
+    public static void onlyOnce(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        onDay(h,f,c,"once",5)
+            .thenExecute(()->{
+                var p=c[0];tookMore(f,p);
+                var rudd=UntilEveningPeopleTests.talkTo(f,p,LowryPeople.RUDD);
+                h.assertTrue(Talk.choose(p,"No"),"no: "+Talk.replies(p));
+                h.assertTrue(rudd.saidWithin(LowryTexts.TABLE_NO,20)&&f.own(p,P).getBoolean("TableRefused"),"suit yourself");
+                Talk.close(p);UntilEveningPeopleTests.talkTo(f,p,LowryPeople.RUDD);
+                h.assertFalse(Talk.replies(p).contains("Bring the box"),"no second offer: "+Talk.replies(p));})
             .thenSucceed();
     }
 }

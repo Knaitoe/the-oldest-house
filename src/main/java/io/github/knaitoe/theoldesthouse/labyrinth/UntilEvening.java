@@ -100,6 +100,9 @@ public final class UntilEvening {
         /** 0.4.776 (LowryStaff): whether the key has been taken from its hook, how many paperbacks the shelf has, whether the route map has
          * been taken, and when the staff door last opened (-1 when shut). */
         boolean key,map;int shelf=LowryStaff.SHELF;long doorOpenAt=-1;
+        /** 0.4.776: the readers at Rudd's table (LowryStaff), and Benny's night (LowryWatch: his step, -1 before he is up and -2 once he is
+         * back, and when its leg began). */
+        final Set<UUID> table=new LinkedHashSet<>();int benny=-1;long bennyLeg;
         /** 0.4.776 (LowryDeaths): who is gone, by cast index: {the day index they died on, what of}, in cast order. */
         final java.util.TreeMap<Integer,int[]> gone=new java.util.TreeMap<>();
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;Arrays.fill(need,LowryBox.NEED);for(int i=0;i<LowryBox.SIX;i++)share.add(new ArrayList<>());for(var m:stock)System.arraycopy(LowryBox.STOCK,0,m,0,m.length);}
@@ -324,7 +327,7 @@ public final class UntilEvening {
 
     /** What of a reader's own record is a stay's, forgotten on a new ride: what they heard (part 2), and (the final review of part 5) what
      * they took, gave, called, traded, lost at cards, stole and saw by night. */
-    static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox");
+    static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn");
     /** A reader comes in: the copy's ride begins if it has none, and the reader is put aboard the coach the ride is in. */
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var l=p.serverLevel();long now=l.getGameTime();
@@ -483,12 +486,15 @@ public final class UntilEvening {
         if(r.day>=2)LowryBox.breakOpen(l,r);
         var roll=List.copyOf(r.roll);
         var woken=new ArrayList<ServerPlayer>();for(var id:roll)for(var p:in)if(p.getUUID().equals(id)&&r.committed.contains(id)&&p.isAlive())woken.add(p);
+        // 0.4.776: a reader at Rudd's table has no share set out (LowryStaff).
+        woken.removeIf(p->r.table.contains(p.getUUID()));
         var got=LowryBox.ration(l,r,woken);
         LowryPeople.settle(l,r.base,state(r));
         r.laid.clear();
         var d=LabyrinthData.get(l.getServer());
         for(var p:in){
             wake(l,r,p,roll);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);own.putInt("LowryDay",r.day);LowryHunger.charge(own,r.day);
+            if(r.table.contains(p.getUUID())&&r.committed.contains(p.getUUID())&&p.isAlive())LowryStaff.wakeAtTable(l,r,p,own);
             var mine=got.get(p.getUUID());
             if(mine!=null&&!mine.isEmpty()){for(var s:mine)LowryThings.lend(p,s,r.id,own);p.displayClientMessage(net.minecraft.network.chat.Component.literal(LowryTexts.SHARE),true);}
             LiteraryVignettes.save(d,p.getUUID(),PLACE,own);
@@ -603,6 +609,7 @@ public final class UntilEvening {
         var downs=saved.getList("Down",Tag.TAG_STRING);for(int i=0;i<downs.size();i++)try{r.down.add(UUID.fromString(downs.getString(i)));}catch(IllegalArgumentException ignored){}
         r.hungry=saved.contains("Hungry")?saved.getInt("Hungry"):-1;
         r.gilHurt=saved.getInt("GilHurt");r.roTook=saved.getBoolean("RoTook");LowryDeaths.restore(r,saved);
+        var table=saved.getList("Table",Tag.TAG_STRING);for(int i=0;i<table.size();i++)try{r.table.add(UUID.fromString(table.getString(i)));}catch(IllegalArgumentException ignored){}
         r.key=saved.getBoolean("Key");r.map=saved.getBoolean("Map");r.shelf=saved.contains("Shelf")?Math.max(0,Math.min(LowryStaff.SHELF,saved.getInt("Shelf"))):LowryStaff.SHELF;r.doorOpenAt=saved.contains("DoorOpenAt")?saved.getLong("DoorOpenAt"):-1;
         if(saved.contains("Given")){var n=saved.getIntArray("Given");for(int i=0;i<Math.min(r.given.length,n.length);i++)r.given[i]=Math.max(0,n[i]);}
         var shares=saved.getList("Shares",Tag.TAG_LIST);
@@ -620,7 +627,8 @@ public final class UntilEvening {
         var stock=new int[r.stock.length*LowryBox.STOCK.length];int k=0;for(var m:r.stock)for(int n:m)stock[k++]=n;t.putIntArray("Stock",stock);t.putBoolean("Drawer",r.drawer);t.putIntArray("Given",r.given);
         var others=new CompoundTag();for(var c:LowryPeople.Camp.values())if(c.ordinal()<r.others.length&&r.others[c.ordinal()]!=null)others.put(c.name(),r.others[c.ordinal()].createTag(l.registryAccess()));t.put("Others",others);
         var owed=new ListTag();for(var c:r.owed)owed.add(StringTag.valueOf(c.name()));t.put("Owed",owed);
-        var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);LowryDeaths.save(r,t);t.putBoolean("Key",r.key);t.putBoolean("Map",r.map);t.putInt("Shelf",r.shelf);t.putLong("DoorOpenAt",r.doorOpenAt);
+        var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);LowryDeaths.save(r,t);t.putBoolean("Key",r.key);t.putBoolean("Map",r.map);
+        var table=new ListTag();for(var id:r.table)table.add(StringTag.valueOf(id.toString()));t.put("Table",table);t.putInt("Shelf",r.shelf);t.putLong("DoorOpenAt",r.doorOpenAt);
         var shares=new ListTag();for(var lap:r.share){var one=new ListTag();for(var s:lap)if(!s.isEmpty())one.add(s.save(l.registryAccess()));shares.add(one);}t.put("Shares",shares);
         t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);

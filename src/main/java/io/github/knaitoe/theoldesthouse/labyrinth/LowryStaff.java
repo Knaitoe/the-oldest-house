@@ -1,9 +1,12 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import java.util.Map;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -20,12 +23,20 @@ import net.minecraft.world.phys.Vec3;
  * the ticket window until day 10, for the first hand the cash drawer has nothing for. With the key the door opens from the waiting room;
  * from inside it always opens. It shuts a few seconds after it last opened, but never on anyone. At the dawn into day 14 it is broken in,
  * open for good, and the Corliss bus keeps the break room from then.
+ *
+ * From day 14 Rudd keeps a table there. A reader who has ever taken more than their share is offered a place at it once a stay, for their
+ * camp's box: brought, the box's food goes into Corliss's, and from the next dawn the reader wakes in the break room, fed, and their camp
+ * sets out no share for them.
  */
 public final class LowryStaff {
     private LowryStaff(){}
     /** How long the door stands open, and how often it looks again while someone is in its doorway; the day index it is broken in and
      * the fed camp moves in, the one the shelf is raided bare, and the last the key still hangs on its hook; the shelf's paperbacks. */
     static final int SHUT_AFTER=60,RECHECK=20,BROKEN_ON=5,RAIDED_ON=6,KEY_UNTIL=4,SHELF=6;
+    /** The first day index of Rudd's table; where a reader at it wakes (from the copy's base), facing the couch; the panel's key. */
+    static final int TABLE_ON=5;
+    static final Vec3 TABLE_WAKE=new Vec3(-23.5,0,-164.5);
+    static final String TABLE_KEY="lowry_table";
     /** The fed camp in the break room from day 14: Rudd at the kettle, Cope by the door, Dena and two of the crowd on the couch (from the
      * copy's base); the third of the crowd stays out by their box. */
     private static final Map<Integer,LowryPeople.Spot> STAFF_SPOTS=Map.of(
@@ -91,6 +102,47 @@ public final class LowryStaff {
     static void dawn(ServerLevel l,UntilEvening.Run r){
         if(r.day>=RAIDED_ON)r.shelf=0;
         if(broken(r)&&l.isLoaded(r.base.offset(LowrySite.STAFF_DOOR))&&!open(l,r))set(l,r,true);
+    }
+    /** For Benny's nights (LowryWatch): the door opened to him, from either side, and left to shut as it does for anyone. */
+    static void letIn(ServerLevel l,UntilEvening.Run r){if(!broken(r)&&!open(l,r))set(l,r,true);r.doorOpenAt=r.now;}
+
+    /** Whether a reader has a place at Rudd's table. */
+    public static boolean atTable(BlockPos b,UUID id){var r=UntilEvening.run(b);return r!=null&&r.table.contains(id);}
+    /** Whether a reader has ever taken more than their share: from the box, from a lap, or from another camp. */
+    static boolean tookMore(CompoundTag own){return own.getInt("TookMore")>0||!own.getCompound("TookFrom").isEmpty()||!own.getCompound("Stole").isEmpty();}
+    /** A hand on Rudd from day 14 to day 17, by a reader who has taken more than their share and has not answered him yet: his offer and
+     * the panel. True when it was made. */
+    static boolean table(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
+        if(LowryPeople.who(a)!=LowryPeople.RUDD||r.day<TABLE_ON||r.day>=UntilEvening.LAST||!r.committed.contains(p.getUUID()))return false;
+        if(own.contains("Table")||own.getBoolean("TableRefused")||!tookMore(own))return false;
+        var name=LowryTexts.NAMES[LowryPeople.RUDD];
+        a.sayTo(p,name,LowryTexts.TABLE);a.speaks(LowryTexts.TABLE);
+        Talk.begin(p,TABLE_KEY,name);Talk.line(p,name,LowryTexts.TABLE);
+        Talk.ask(p,Talk.act(LowryTexts.BRING_BOX,q->answered(q,r,true)),Talk.act(LowryTexts.NO,q->answered(q,r,false)));
+        return true;
+    }
+    /** Rudd's offer answered: the camp's box brought (its food into Corliss's, the reader at the table) or not; his answer. */
+    private static void answered(ServerPlayer p,UntilEvening.Run r,boolean bring){
+        if(UntilEvening.run(r.base)!=r){Talk.end(p);return;}
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
+        if(own.contains("Table")||own.getBoolean("TableRefused")){Talk.end(p);return;}
+        String line;
+        if(bring){
+            var from=r.box;var to=LowryBox.stock(r,LowryPeople.Camp.CORLISS);
+            if(from!=null&&to!=null)for(int i=0;i<from.getContainerSize();i++){var s=from.removeItemNoUpdate(i);if(!s.isEmpty())from.setItem(i,to.addItem(s));}
+            own.putInt("Table",r.day);r.table.add(p.getUUID());line=LowryTexts.TABLE_WELCOME;
+        }else{own.putBoolean("TableRefused",true);line=LowryTexts.TABLE_NO;}
+        LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);UntilEvening.save(p.serverLevel(),r);
+        var name=LowryTexts.NAMES[LowryPeople.RUDD];Talk.line(p,name,line);Talk.end(p);
+        var a=LowryPeople.find(p.serverLevel(),r.base,LowryPeople.RUDD);if(a!=null){a.sayTo(p,name,line);a.speaks(line);}
+    }
+    /** At a dawn, a reader at the table wakes standing in the break room, fed full; own "AteAtTable" counts it. */
+    static void wakeAtTable(ServerLevel l,UntilEvening.Run r,ServerPlayer p,CompoundTag own){
+        if(p.isSleeping())p.stopSleeping();p.stopRiding();
+        var at=TABLE_WAKE.add(r.base.getX(),r.base.getY(),r.base.getZ());p.teleportTo(l,at.x,at.y,at.z,java.util.Set.of(),Direction.SOUTH.toYRot(),0);
+        own.putInt(LowryHunger.GAUGE,LowryHunger.MAX);p.getFoodData().setFoodLevel(LowryHunger.MAX);
+        own.putInt("AteAtTable",own.getInt("AteAtTable")+1);
+        p.displayClientMessage(Component.literal(LowryTexts.FED),true);
     }
     /** A hand on one of the rooms' fittings. True when it was one. */
     static boolean fitting(ServerPlayer p,UntilEvening.Run r,LowryBlock.Kind kind){

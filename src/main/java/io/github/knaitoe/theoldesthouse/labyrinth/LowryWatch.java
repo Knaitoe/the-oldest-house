@@ -28,6 +28,10 @@ import net.minecraft.world.phys.Vec3;
  * out (the blows, the lines, a hand on Cope, Rudd or Dena to stop it, a hand on Gil to join in); unwatched, it is only kept
  * ({@code Run.gilHurt}). From day 7, Ro gets up and takes one thing from the box: a watcher who can see the take keeps it (own
  * "SawRoAtBox"), and unwatched, the box loses the thing at the dawn.
+ *
+ * 0.4.776: from the night after day 10 the nights are Benny's. He gets up, goes round the north end of the rows and down the west aisle to
+ * the staff door, knocks, and is let in; five minutes on he comes back the same way and dozes in his chair. A watcher who can see him as the
+ * door opens keeps it (own "SawBennyLetIn"). He is fed in there, watched or not. Ro still takes his one thing every night, at the dawn.
  */
 public final class LowryWatch {
     private LowryWatch(){}
@@ -49,6 +53,16 @@ public final class LowryWatch {
     static final Vec3[] RO_WAY={new Vec3(-10.5,0,-168.3),new Vec3(-10.5,0,-171.5),new Vec3(-12.5,0,-171.5)};
     /** Ro at the box, in {@code Run.ro}: past his way out. Back along it after. */
     static final int RO_AT_BOX=RO_WAY.length;
+    /** 0.4.776: Benny's nights, from the night after day 10 (by the day index the night follows): when he gets up; his way to the staff
+     * door's waiting-room side (out of his chair to the front of the row, up it, round its north end clear of the box, the bin and the
+     * machine, and down the west aisle); where he waits inside; how long after his knock the door opens, and how long he is in; and how
+     * much he is fed in there. */
+    static final int BENNY_FROM=4,BENNY_UP=40,KNOCK_WAIT=30,BENNY_IN=300,BENNY_FED=8;
+    static final Vec3[] BENNY_WAY={new Vec3(-10.5,0,-167.3),new Vec3(-10.5,0,-171.5),new Vec3(-12.5,0,-171.5),new Vec3(-12.5,0,-172.5),
+        new Vec3(-14.5,0,-172.5),new Vec3(-14.5,0,-166.5)};
+    static final Vec3 BENNY_INSIDE=new Vec3(-17.5,0,-166.5);
+    /** Benny's steps, in {@code Run.benny}: along his way, at the door, going in, inside, coming out; then back along his way. */
+    static final int AT_DOOR=BENNY_WAY.length,GOING_IN=AT_DOOR+1,IN=AT_DOOR+2,COMING_OUT=AT_DOOR+3,BACK=AT_DOOR+4;
 
     /** For tests: whether a reader is on watch. */
     public static boolean watching(BlockPos b,UUID id){var r=UntilEvening.run(b);return r!=null&&r.watchers.contains(id);}
@@ -90,9 +104,10 @@ public final class LowryWatch {
             return true;});
     }
 
-    /** The night's start: a watch night if anyone is on watch, with whatever that night holds (the beating, or Ro's hand in the box). */
+    /** The night's start: a watch night if anyone is on watch, with whatever that night holds (the beating, Ro's hand in the box, or
+     * Benny at the staff door). */
     static void begin(ServerLevel l,UntilEvening.Run r){
-        r.stopped=false;r.ro=-1;
+        r.stopped=false;r.ro=-1;r.benny=-1;
         r.kept.clear();r.kept.addAll(r.watchers);r.watch=!r.watchers.isEmpty();
         if(!r.watch)return;
         if(r.day==BEAT_NIGHT){
@@ -105,7 +120,8 @@ public final class LowryWatch {
     }
     private static float facing(Vec3 from,Vec3 to){return (float)Math.toDegrees(Math.atan2(-(to.x-from.x),to.z-from.z));}
 
-    /** Each tick of a watch night: the beating's blows and lines, or Ro's walk to the box and back. */
+    /** Each tick of a watch night: the beating's blows and lines, Ro's walk to the box and back, or (from day 10) Benny's to the staff
+     * door. */
     static void tick(ServerLevel l,UntilEvening.Run r){
         if(!r.watch||r.nightAt<0)return;
         int t=t(r);var b=r.base;
@@ -118,6 +134,7 @@ public final class LowryWatch {
             if(t==ENOUGH){say(l,b,LowryPeople.RUDD,LowryTexts.BEAT_ENOUGH);var cope=LowryPeople.find(l,b,LowryPeople.COPE);if(cope!=null)cope.gesture(LowryPeople.STAND);}
             return;
         }
+        if(r.day>=BENNY_FROM){benny(l,r);return;}
         if(r.day<RO_FROM||r.ro==-2)return;
         var ro=LowryPeople.find(l,b,LowryPeople.RO);if(ro==null)return;
         if(r.ro==-1){if(t<RO_UP)return;r.ro=0;r.roLeg=r.now;ro.gesture(LowryPeople.STAND);}
@@ -130,10 +147,41 @@ public final class LowryWatch {
         r.ro=-2;
     }
     /** One step of Ro's way; set at its end if the leg runs long. True on arrival. */
-    private static boolean walk(LiteraryActor a,Vec3 to,UntilEvening.Run r){
+    private static boolean walk(LiteraryActor a,Vec3 to,UntilEvening.Run r){return walk(a,to,r.now-r.roLeg);}
+    private static boolean walk(LiteraryActor a,Vec3 to,long leg){
         if(SceneFootpaths.walk(a,to,LowryPeople.PACE))return true;
-        if(r.now-r.roLeg<RO_LEG)return false;
+        if(leg<RO_LEG)return false;
         a.moveTo(to.x,to.y,to.z,a.getYRot(),0);return true;
+    }
+    /** A tick of Benny's night: up, along his way, the knock, let in, inside, let out, back along his way, and dozing in his chair. */
+    private static void benny(ServerLevel l,UntilEvening.Run r){
+        if(r.benny==-2)return;
+        var b=r.base;var a=LowryPeople.find(l,b,LowryPeople.BENNY);if(a==null)return;
+        int t=t(r);long leg=r.now-r.bennyLeg;
+        if(r.benny==-1){if(t>=BENNY_UP){step(r,0);a.gesture(LowryPeople.STAND);}return;}
+        if(r.benny<AT_DOOR){
+            if(walk(a,world(b,BENNY_WAY[r.benny]),leg)){step(r,r.benny+1);if(r.benny==AT_DOOR){var at=world(b,BENNY_WAY[AT_DOOR-1]);l.playSound(null,at.x,at.y+1,at.z,LowryRegistry.KNOCK.get(),SoundSource.BLOCKS,1F,1F);}}
+            return;
+        }
+        if(r.benny==AT_DOOR){if(leg>=KNOCK_WAIT){LowryStaff.letIn(l,r);letInSeen(l,r,a);step(r,GOING_IN);}return;}
+        if(r.benny==GOING_IN){if(walk(a,world(b,BENNY_INSIDE),leg))step(r,IN);return;}
+        if(r.benny==IN){if(leg>=BENNY_IN){LowryStaff.letIn(l,r);step(r,COMING_OUT);}return;}
+        if(r.benny==COMING_OUT){if(walk(a,world(b,BENNY_WAY[AT_DOOR-1]),leg))step(r,BACK);return;}
+        int back=AT_DOOR-2-(r.benny-BACK);
+        if(back>=0){if(walk(a,world(b,BENNY_WAY[back]),leg))step(r,r.benny+1);return;}
+        var spot=LowryPeople.spot(UntilEvening.state(r),LowryPeople.BENNY);
+        if(spot!=null)LowryPeople.pose(l,b,LowryPeople.BENNY,world(b,spot.at()),spot.yaw(),LowryPeople.DOZE);
+        r.benny=-2;
+    }
+    private static void step(UntilEvening.Run r,int to){r.benny=to;r.bennyLeg=r.now;}
+    /** Benny let in at the staff door: each watcher who can see him keeps it. */
+    private static void letInSeen(ServerLevel l,UntilEvening.Run r,LiteraryActor benny){
+        var d=LabyrinthData.get(l.getServer());
+        for(var id:r.watchers){
+            var p=l.getServer().getPlayerList().getPlayer(id);if(p==null||!sees(p,benny))continue;
+            var own=LiteraryVignettes.personal(d,id,UntilEvening.PLACE);own.putInt("SawBennyLetIn",own.getInt("SawBennyLetIn")+1);LiteraryVignettes.save(d,id,UntilEvening.PLACE,own);
+        }
+        UntilEvening.save(l,r);
     }
     /** Ro's hand in the box: one thing, eaten; each watcher who can see him keeps it. */
     private static void atBox(ServerLevel l,UntilEvening.Run r,LiteraryActor ro){
@@ -168,13 +216,13 @@ public final class LowryWatch {
     static boolean busy(UntilEvening.Run r,int who){
         if(r.nightAt<0||!r.watch)return false;
         if(r.day==BEAT_NIGHT)return inBeat(who);
-        return who==LowryPeople.RO&&r.ro>=0;
+        return who==LowryPeople.RO&&r.ro>=0||who==LowryPeople.BENNY&&r.benny>=0;
     }
 
     /**
      * A hand on one of them in the night. While the blows fall, a hand on Cope, Rudd or Dena stands against it (the blows stop, the
      * reader is knocked back, own "Beating" 2), and a hand on Gil joins in (one more blow, own "Beating" 1); after, a hand on any of the
-     * four does nothing. A hand on Ro while he is up: he sends the reader back to sleep. True when the hand was taken.
+     * four does nothing. A hand on Ro or Benny while he is up: he sends the reader back to sleep. True when the hand was taken.
      */
     static boolean hand(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
         if(r.nightAt<0)return false;
@@ -196,20 +244,23 @@ public final class LowryWatch {
             return true;
         }
         if(who==LowryPeople.RO&&busy(r,who)){a.sayTo(p,name,LowryTexts.RO_NIGHT);a.speaks(LowryTexts.RO_NIGHT);return true;}
+        if(who==LowryPeople.BENNY&&busy(r,who)){a.sayTo(p,name,LowryTexts.BENNY_NIGHT);a.speaks(LowryTexts.BENNY_NIGHT);return true;}
         return false;
     }
 
     /**
-     * The night's end, before the dawn turns the day: what happened unwatched is kept (Gil beaten; Ro's one thing from the box), and a
+     * The night's end, before the dawn turns the day: what happened unwatched is kept (Gil beaten; Ro's one thing from the box; from day
+     * 10, Benny fed behind the staff door), and a
      * reader who kept the beating's watch and did nothing has own "Beating" 3.
      */
     static void end(ServerLevel l,UntilEvening.Run r){
         if(r.day==BEAT_NIGHT&&r.gilHurt==0)r.gilHurt=1;
         if(r.day>=RO_FROM)roTakes(r);
+        if(r.day>=BENNY_FROM)r.need[LowryPeople.BENNY]=Math.min(LowryHunger.MAX,r.need[LowryPeople.BENNY]+BENNY_FED);
         if(r.watch&&r.day==BEAT_NIGHT){
             var d=LabyrinthData.get(l.getServer());
             for(var id:r.kept){var own=LiteraryVignettes.personal(d,id,UntilEvening.PLACE);if(!own.contains("Beating")){own.putInt("Beating",3);LiteraryVignettes.save(d,id,UntilEvening.PLACE,own);}}
         }
-        r.watchers.clear();r.kept.clear();r.watch=false;r.stopped=false;r.roTook=false;r.ro=-1;
+        r.watchers.clear();r.kept.clear();r.watch=false;r.stopped=false;r.roTook=false;r.ro=-1;r.benny=-1;
     }
 }

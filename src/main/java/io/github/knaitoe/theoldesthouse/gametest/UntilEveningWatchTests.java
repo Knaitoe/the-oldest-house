@@ -25,6 +25,8 @@ public final class UntilEveningWatchTests {
     @AfterBatch(batch="until_evening_watch_nobody") public static void nobody(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_watch_faint") public static void faint(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_watch_seen") public static void seen(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_watch_benny") public static void benny(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_watch_benny_fed") public static void bennyFed(ServerLevel l){UntilEveningTests.close();}
 
     static boolean use(LiteraryTests.Fixture f,ServerPlayer p,BlockPos at){return UntilEvening.use(p,at,f.level(P).getBlockState(at));}
     static BlockPos endChair(LiteraryTests.Fixture f){return f.base(P).offset(LowrySite.END_CHAIR);}
@@ -166,6 +168,39 @@ public final class UntilEveningWatchTests {
                 h.assertTrue(LowryPeople.seenBy(l,f.base(P),a)==-2,"seen by the watcher: "+LowryPeople.seenBy(l,f.base(P),a));
                 h.assertTrue(use(f,b,UntilEvening.ownChair(f.base(P),b.getUUID()))&&b.isSleeping(),"B lies down");
                 h.assertTrue(LowryPeople.seenBy(l,f.base(P),a)==-1,"nobody sees: "+LowryPeople.seenBy(l,f.base(P),a));})
+            .thenSucceed();
+    }
+
+    /** From day 10 Benny gets up in the night, knocks at the staff door and is let in; a watcher facing it sees him go in, and he is back
+     * dozing in his chair before the dawn. */
+    @GameTest(template="empty",batch="until_evening_watch_benny",timeoutTicks=4000)
+    public static void bennyLetIn(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"benny")
+            .thenExecute(()->evening(f,4))
+            .thenIdle(2)
+            .thenExecute(()->{var p=c[0];LowryHunger.gauge(p,16);h.assertTrue(use(f,p,endChair(f))&&LowryWatch.watching(f.base(P),p.getUUID()),"on watch");
+                p.teleportTo(f.level(P),p.getX(),p.getY(),p.getZ(),java.util.Set.of(),166,0);})
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.night(f.base(P)),"the night"))
+            .thenWaitUntil(()->{h.assertTrue(UntilEveningStaffTests.open(f),"the door opens");h.assertTrue(f.own(c[0],P).getInt("SawBennyLetIn")==1,"seen let in");})
+            .thenWaitUntil(()->{
+                var b=f.base(P);h.assertTrue(UntilEvening.night(b),"still night");
+                var benny=LowryPeople.find(f.level(P),b,LowryPeople.BENNY);
+                h.assertTrue(benny!=null&&benny.gesture()==LowryPeople.DOZE&&UntilEveningPeopleTests.placed(f,LowryPeople.BENNY),"back in his chair");})
+            .thenSucceed();
+    }
+
+    /** Benny is fed behind the staff door, watched or not: at one on day 10 with nothing in his lap, he is above one after the dawn. */
+    @GameTest(template="empty",batch="until_evening_watch_benny_fed",timeoutTicks=4000)
+    public static void bennyFedUnwatched(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"bennyfed")
+            .thenExecute(()->UntilEvening.toDay(f.level(P),f.base(P),4))
+            .thenIdle(2)
+            .thenExecute(()->{
+                var b=f.base(P);h.assertTrue(LowryBox.share(b,LowryPeople.BENNY).isEmpty(),"nothing in his lap");
+                LowryBox.need(b,LowryPeople.BENNY,1);UntilEvening.dawnNow(f.level(P),b);
+                h.assertTrue(LowryBox.need(b,LowryPeople.BENNY)>1,"fed: "+LowryBox.need(b,LowryPeople.BENNY));})
             .thenSucceed();
     }
 }

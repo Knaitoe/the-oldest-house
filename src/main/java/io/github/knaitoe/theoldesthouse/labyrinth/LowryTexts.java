@@ -190,6 +190,14 @@ public final class LowryTexts {
     public static final String BOX_TITLE="The box";
     /** 0.4.774: a reader's share, put in their hands as they wake. */
     public static final String SHARE="Odile has left your share beside you.";
+    /** 0.4.776: Benny up in the night, to a hand on him; Rudd's table, offered once a stay to a reader who has taken more than their share,
+     * its replies and his answers; the plate a reader at the table wakes to. */
+    public static final String BENNY_NIGHT="Go back to sleep.";
+    public static final String TABLE="There's room inside. It's warm, and there's something hot every night. All it costs is your camp's box.",
+        BRING_BOX="Bring the box",NO="No",TABLE_WELCOME="Welcome in. Let's all stay friends.",TABLE_NO="Suit yourself.";
+    public static final String FED="Cope sets a plate down in front of you. It's hot.";
+    /** 0.4.776: a hand on the camp's bin with something that will not burn. */
+    public static final String BIN_NO="That won't burn.";
     /** 0.4.774: what each of the Ashby six says when a reader gives them something of the terminal's to eat, and anyone else. */
     public static final String[] THANKS={"That's kind of you. Thank you.","You need it more than I do. ...Thank you.","Thanks. I owe you.",
         "Well. Look at you.","For him. Thank you.","Thank you."};

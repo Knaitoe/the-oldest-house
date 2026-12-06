@@ -215,6 +215,8 @@ public final class LowryPeople {
         if(r!=null&&LowryBox.give(p,a,r,own))return;
         // 0.4.775: Sumner Falls's three offer a trade, once a day until one is made.
         if(r!=null&&LowryTrade.trade(p,a,r,own))return;
+        // 0.4.776: from day 14, Rudd's table, offered once to a reader who has taken more than their share (LowryStaff).
+        if(r!=null&&LowryStaff.table(p,a,r,own))return;
         // 0.4.775: the day the camp goes without for a reader's theft, each of the six says so to each reader, once.
         if(r!=null&&r.hungry==r.day&&ashby(who)){
             var gone=own.getCompound("Gone");var k=Integer.toString(who);

@@ -54,7 +54,8 @@ public final class LowryRegistry {
     public static final DeferredHolder<SoundEvent,SoundEvent> ENGINE=sound("lowry.engine"),IDLE=sound("lowry.idle"),WIND=sound("lowry.wind"),
         COACH_DOOR=sound("lowry.coach_door"),REGISTER=sound("lowry.register"),KIOSK_BELL=sound("lowry.kiosk_bell"),HUM=sound("lowry.hum"),
         BAY_DOOR=sound("lowry.bay_door"),CHIME=sound("lowry.chime"),SPEAKER=sound("lowry.speaker"),
-        VEND=sound("lowry.vend"),COIN=sound("lowry.coin"),BLOW=sound("lowry.blow");
+        VEND=sound("lowry.vend"),COIN=sound("lowry.coin"),BLOW=sound("lowry.blow"),
+        KNOCK=sound("lowry.knock"),POWER=sound("lowry.power");
     @SuppressWarnings("unchecked")
     public static final DeferredHolder<SoundEvent,SoundEvent>[] LINE=new DeferredHolder[]{sound("lowry.line_1"),sound("lowry.line_2"),sound("lowry.line_3"),sound("lowry.line_4")};
     private LowryRegistry(){}
