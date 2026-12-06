@@ -120,9 +120,17 @@ At each dawn after the one that filled it, each other camp eats a share for each
 and 7, one from day 10, each from the kind there is most of.
 
 A hand on another camp's box opens it like the reader's own, titled for its camp ("Corliss's box", "Sumner Falls's box", "Gannett's
-box"), unless someone sees the reader (below), when they are caught at once. As the box closes, what the reader's own hands moved out
-of it and into it is counted, as in part 4: more out than in was stolen. If someone saw them take it, they are caught, and what they
-still have of it goes back into the box.
+box"), unless one of the other camps' people sees the reader (below), when they are caught at once. As the box closes, what the reader's
+own hands moved out of it and into it is counted, as in part 4: more out than in was stolen. If one of the other camps' people saw them
+take it, they are caught, and what they still have of it goes back into the box.
+
+Only the other camps catch. Seen by a fellow reader, or by one of the Ashby six, the theft is recorded as seen (`SeenTaking`), and
+nothing more comes of it; one of the six who saw says only "I saw that."
+
+By night, from day 4, each other camp keeps a sentry by its box: a hand on it in the dark is always seen, by that camp's first person
+(Rudd, Gil, and the first of the Gannett bus).
+
+A reader who logs out with another camp's box open has it closed first, so a catch puts back what it takes before they are saved.
 
 ## Caught
 
@@ -143,7 +151,8 @@ day each of the six says one line to each reader, once, in place of their day's 
 | Mrs. Tran | "He asked me why there was nothing. I told him." |
 | Daniel | "Mom says we can't eat today." |
 
-Nothing harsher follows a catch.
+Nothing harsher follows a catch. On day 19, which has no night, a reader caught is beaten, and no more: they are not held down, and no
+morning is owed.
 
 ## The watch
 
@@ -189,7 +198,7 @@ Part 6 reads how Gil came out of the beating: beaten, or stopped by a reader.
 
 ## Who sees, at night
 
-Part 4's rule holds by day. In the dark between days nobody sees, except:
+Part 4's rule holds by day. In the dark between days nobody sees, except the other camps' sentries at their own boxes (above), and:
 
 - the people in that night's doings who are up: the four at the beating, and Ro while he is out of his chair;
 - readers on watch, by the reader rule (within 16 blocks, within 70 degrees of where they look, with nothing between).
@@ -209,6 +218,8 @@ In each reader's own record for the place, for part 8's account, beside part 4's
 | `SeenTaking` | now also each catch |
 | `Beating` | the night after day 4, for a reader on watch: 1 joined in, 2 stood against it, 3 did neither |
 | `SawRoAtBox` | nights the reader saw Ro take from the box |
+
+All of these, and part 4's, are the stay's: a new ride forgets them, as it forgets what the reader heard.
 
 The stay keeps each machine's count, whether the drawer has been taken, how many things each of the people has been given, the other
 camps' boxes, the mornings owed, the readers down until the dawn, and how Gil came out of the beating.
@@ -246,6 +257,11 @@ The tests are in the Until Evening namespace.
 - down until morning;
 - a second catch is another morning;
 - the other camps eat.
+- a seen thief who logs out keeps nothing;
+- caught on day 19, not held down;
+- a fellow reader only sees;
+- their sentry by night;
+- a new ride forgets the old stay.
 
 `UntilEveningWatchTests`:
 

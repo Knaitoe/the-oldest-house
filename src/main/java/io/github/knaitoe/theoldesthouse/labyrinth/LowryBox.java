@@ -122,16 +122,27 @@ public final class LowryBox {
         }
     }
     /** 0.4.775: a reader caught at another camp's box ({@code w}, who saw, as LowryPeople.seenBy gives it): beaten down where they stand,
-     * told so, and laid across their own chair in the dark until the dawn; own "Caught" counts it, and the camp is owed a morning's ration. */
+     * told so, and laid across their own chair in the dark until the dawn; own "Caught" counts it, and the camp is owed a morning's ration.
+     * On day 19 they are beaten and no more. */
     static void caught(ServerPlayer p,UntilEvening.Run r,LowryPeople.Camp c,int w){
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
         own.putInt("Caught",own.getInt("Caught")+1);LowryPeople.witnessed(p,r.base,own,w);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
-        r.owed.add(c);r.down.add(p.getUUID());
+        // The final review of part 5: day 19 has no night to be held down until, and no morning to be owed.
+        boolean held=r.day<UntilEvening.LAST;if(held){r.owed.add(c);r.down.add(p.getUUID());}
         for(int i=0;i<3;i++)r.blows.add(new long[]{r.now+i*9,p.blockPosition().asLong()});blows(p.serverLevel(),r);
         p.displayClientMessage(Component.literal(LowryTexts.BEATEN),true);
-        if(!p.hasDisconnected())UntilEvening.down(p.serverLevel(),r,p);
+        if(held&&!p.hasDisconnected())UntilEvening.down(p.serverLevel(),r,p);
         UntilEvening.save(p.serverLevel(),r);
     }
+    /** The final review of part 5: who sees a reader at another camp's box. By night from day 4 that camp keeps a sentry by it, its first
+     * person in cast order; otherwise as LowryPeople.seenBy gives it. */
+    static int sees(ServerPlayer p,UntilEvening.Run r,LowryPeople.Camp c){
+        if(r.nightAt>=0&&r.day>=2)for(int w=0;w<LowryPeople.CAST;w++)if(LowryPeople.camp(w)==c)return w;
+        return LowryPeople.seenBy(p.serverLevel(),r.base,p);
+    }
+    /** Whether a sight at another camp's box is a catch: only one of Lowry's people not of Ashby catches a reader; a fellow reader, or one
+     * of the reader's own camp, only sees. */
+    static boolean catches(int w){return w>=0&&LowryPeople.camp(w)!=LowryPeople.Camp.ASHBY;}
     /** The blows due by now, heard where they land. */
     static void blows(ServerLevel l,UntilEvening.Run r){
         for(var it=r.blows.iterator();it.hasNext();){var b=it.next();if(r.now<b[0])continue;it.remove();l.playSound(null,BlockPos.of(b[1]),LowryRegistry.BLOW.get(),net.minecraft.sounds.SoundSource.PLAYERS,1F,.9F+l.random.nextFloat()*.2F);}
@@ -225,15 +236,17 @@ public final class LowryBox {
      * "TookMore"), and seen if anyone saw them at a moment of taking ({@code saw}, a seenBy result, or -1); more in was put back, and is
      * not recorded. (The final review of part 4: what reaches their inventory by other ways while the box is open is not counted.) */
     static void closed(ServerPlayer p,UntilEvening.Run r,int net,int saw){closed(p,r,LowryPeople.Camp.ASHBY,net,saw);}
-    /** 0.4.775: another camp's box closed: more out than in was stolen (own "Stole", by the camp's name); if anyone saw them take, they
-     * are caught, and what they took goes back into that box. */
+    /** 0.4.775: another camp's box closed: more out than in was stolen (own "Stole", by the camp's name); if one of the other camps saw
+     * them take, they are caught, and what they took goes back into that box. */
     static void closed(ServerPlayer p,UntilEvening.Run r,LowryPeople.Camp c,int net,int saw){
         if(net<=0)return;
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
         if(c==LowryPeople.Camp.ASHBY){own.putInt("TookMore",own.getInt("TookMore")+net);LowryPeople.witnessed(p,r.base,own,saw);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);return;}
         var stole=own.getCompound("Stole");stole.putInt(c.name(),stole.getInt(c.name())+net);own.put("Stole",stole);
+        // Seen by a fellow reader or one of their own, it is seen, and no more (the final review of part 5).
+        if(saw!=-1&&!catches(saw))LowryPeople.witnessed(p,r.base,own,saw,false);
         LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
-        if(saw!=-1){var box=stock(r,c);for(var s:LowryThings.takeFood(p,r.id,Math.min(net,LowryThings.food(p,r.id))))if(box!=null)box.addItem(s);caught(p,r,c,saw);}
+        if(catches(saw)){var box=stock(r,c);for(var s:LowryThings.takeFood(p,r.id,Math.min(net,LowryThings.food(p,r.id))))if(box!=null)box.addItem(s);caught(p,r,c,saw);}
     }
 
     /** For the next party: no box, and the machines whole. */
@@ -246,10 +259,11 @@ public final class LowryBox {
     }
     /** A hand on the box opens it, as a chest of three rows titled "The box". */
     static boolean open(ServerPlayer p,UntilEvening.Run r){return open(p,r,LowryPeople.Camp.ASHBY);}
-    /** 0.4.775: a hand on any camp's box. Another camp's, if anyone sees the reader, is caught at instead, and opens nothing. */
+    /** 0.4.775: a hand on any camp's box. Another camp's, if one of the other camps sees the reader, is caught at instead, and opens
+     * nothing. */
     static boolean open(ServerPlayer p,UntilEvening.Run r,LowryPeople.Camp c){
         var box=stock(r,c);if(box==null)return false;
-        if(c!=LowryPeople.Camp.ASHBY){int w=LowryPeople.seenBy(p.serverLevel(),r.base,p);if(w!=-1){caught(p,r,c,w);return true;}}
+        if(c!=LowryPeople.Camp.ASHBY){int w=sees(p,r,c);if(catches(w)){caught(p,r,c,w);return true;}}
         p.openMenu(new SimpleMenuProvider((id,inv,who)->new Menu(id,inv,r,c,box),Component.literal(LowryTexts.boxTitle(c))));
         return true;
     }
@@ -258,7 +272,8 @@ public final class LowryBox {
      * three rows (the client draws it as one). */
     static class Menu extends AbstractContainerMenu {
         final UntilEvening.Run run;final Stock box;final LowryPeople.Camp camp;
-        /** What this reader's own clicks have moved out of the box, less what they moved in; and who first saw them take, or -1. */
+        /** What this reader's own clicks have moved out of the box, less what they moved in; and who first saw them take, or -1 (at another
+         * camp's box, who first caught them, if anyone did). */
         int net,saw=-1;
         Menu(int id,Inventory inv,UntilEvening.Run r,LowryPeople.Camp c,Stock stock){
             super(MenuType.GENERIC_9x3,id);run=r;box=stock;camp=c;box.startOpen(inv.player);
@@ -280,7 +295,11 @@ public final class LowryBox {
         /** Every click, drag, quick move, swap or throw goes through here: the box's count before and after is what this reader moved. */
         @Override public void clicked(int slot,int button,ClickType type,Player p){
             int before=count(box);super.clicked(slot,button,type,p);int after=count(box);
-            if(after<before&&saw==-1&&p instanceof ServerPlayer sp)saw=LowryPeople.seenBy(sp.serverLevel(),run.base,sp);
+            if(after<before&&p instanceof ServerPlayer sp){
+                if(camp==LowryPeople.Camp.ASHBY){if(saw==-1)saw=LowryPeople.seenBy(sp.serverLevel(),run.base,sp);}
+                // At another camp's box a sight that catches outranks one that only sees.
+                else if(!catches(saw)){int w=sees(sp,run,camp);if(w!=-1)saw=w;}
+            }
             net+=before-after;
         }
         @Override public void removed(Player p){

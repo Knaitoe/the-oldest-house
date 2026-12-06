@@ -307,6 +307,9 @@ public final class UntilEvening {
         return true;
     }
 
+    /** What of a reader's own record is a stay's, forgotten on a new ride: what they heard (part 2), and (the final review of part 5) what
+     * they took, gave, called, traded, lost at cards, stole and saw by night. */
+    static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox");
     /** A reader comes in: the copy's ride begins if it has none, and the reader is put aboard the coach the ride is in. */
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var l=p.serverLevel();long now=l.getGameTime();
@@ -318,7 +321,7 @@ public final class UntilEvening {
             // A new ride: nothing of an old one is the reader's on it, neither what they carry nor what they bought, were owed or chose.
             LowryThings.reclaim(p);own.remove("Kiosk");own.remove("Committed");own.remove(LowryThings.OWED);own.putLong("LowryRun",r.id);
             own.remove("RuddDay2");own.remove("AdaDay2");own.remove("LowryDay");
-            for(var k:List.copyOf(own.getAllKeys()))if(k.matches("Heard\\d+D\\d+"))own.remove(k);
+            for(var k:List.copyOf(own.getAllKeys()))if(STAY.matcher(k).matches())own.remove(k);
             // 0.4.774: the bar as they board, to be put back when they leave.
             LowryHunger.snapshot(p,own);
         }
@@ -332,6 +335,9 @@ public final class UntilEvening {
     }
     /** A reader logging back in to a copy still running comes in as on arrival: aboard the coach the ride is in, and fresh if the ride is
      * a new one. One whose copy was let go arrives again (LiteraryVignettes.returned). */
+    /** The final review of part 5: a reader logging out with a box open has it closed first, before the server saves them, so what a catch
+     * puts back in the box is not also kept on them, and what they held under the cursor goes back into their inventory. */
+    @SubscribeEvent public static void loggedOut(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p&&p.containerMenu instanceof LowryBox.Menu)p.doCloseContainer();}
     @SubscribeEvent public static void loggedIn(PlayerEvent.PlayerLoggedInEvent e){
         if(!(e.getEntity() instanceof ServerPlayer p)||LiteraryVignettes.current(p)!=PLACE||!IndianLakeRooms.inside(p,PLACE))return;
         var b=LiteraryVignettes.base(p,PLACE);if(b==null||run(b)==null)return;
