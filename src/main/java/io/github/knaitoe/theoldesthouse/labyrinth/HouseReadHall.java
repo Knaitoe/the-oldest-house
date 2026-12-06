@@ -67,6 +67,8 @@ public final class HouseReadHall {
     public static final int MIDDLE=-22;
     /** 0.4.783: past this, every peephole behind the reader is black. */
     public static final int FAR=-33;
+    /** 0.4.783: after the step through the silent door, when the many hands start on it, and when the reader is out of the hall. */
+    public static final int HANDS=10,OUT=70;
     /** The television's room behind its door: the set across the room, facing the door, and the doorway nobody gets past. */
     public static final BlockPos TV_AT=new BlockPos(6,0,-19),TV_DOORWAY=new BlockPos(4,0,-19);
     /** The middle of the television's screen, in the world: what a reader turns to face. */
@@ -150,6 +152,7 @@ public final class HouseReadHall {
     /** How long the reader stands still before the silent door knocks once from inside. */
     public static final int IDLE=600;
     static final String RESIDENT="From behind the door, someone knocks back. Twice, slowly.";
+    static final String HANDS_LINE="On the hall side of the door, many hands start knocking.";
 
     /**
      * A knock on one of this reader's own hall doors, already sounded and rate-limited by {@link DoorSounds#knock}. The way back answers
@@ -186,12 +189,23 @@ public final class HouseReadHall {
         // The silent door answers as a resident's door does, and opens to the next knock.
         var exit=b.offset(EXIT);
         if(visit.contains("SilentAt")&&!visit.getBoolean("SilentAnswered")&&age>=visit.getInt("SilentAt")){visit.putBoolean("SilentAnswered",true);
-            LiteraryVignettes.heard(p,DoorSounds.KNOCK_FAR.get(),exit,.9f,.8f);DoorSounds.cue(p,RESIDENT);heard(p,"hall_silent_reply",exit);}
+            LiteraryVignettes.heard(p,DoorSounds.KNOCK_FAR.get(),exit,.9f,.8f);DoorSounds.cue(p,RESIDENT);heard(p,"hall_silent_reply",exit);
+            // 0.4.783: its peephole lights, where every other went dark.
+            var peep=b.offset(EXIT.south().above());var s=p.serverLevel().getBlockState(peep);
+            if(s.is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(p.serverLevel(),peep,s.setValue(HouseReadPropBlock.TURNED,false),F);heard(p,"hall_silent_lit",peep);}
         if(visit.contains("UnlatchAt")&&!visit.getBoolean("Unlatched")&&age>=visit.getInt("UnlatchAt")){visit.putBoolean("Unlatched",true);
             var l=p.serverLevel();var s=l.getBlockState(exit);if(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door)door.setOpen(null,l,s,exit,true);
             HouseReadSites.sound(p,net.minecraft.sounds.SoundEvents.WOODEN_DOOR_OPEN,exit,.8f);heard(p,"hall_unlatched",exit);}
-        // Through it, the hall is left behind.
-        if(visit.getBoolean("Unlatched")&&p.getZ()<b.getZ()+END-.3){HouseReadSites.leave(p,true);return;}
+        // Through it, the door slams behind the reader; a moment later many hands start knocking on it from the hall's side; and a while
+        // after that the hall is left behind. Once through, nothing else in the hall goes on.
+        if(visit.getBoolean("Unlatched")&&!visit.contains("ThroughAt")&&p.getZ()<b.getZ()+END-.3){visit.putInt("ThroughAt",age);
+            var l=p.serverLevel();var s=l.getBlockState(exit);if(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)l.setBlock(exit,s.setValue(net.minecraft.world.level.block.DoorBlock.OPEN,false),Block.UPDATE_ALL);
+            LiteraryVignettes.heard(p,HouseReadRegistry.SLAM.get(),exit.above(),1f,1f);heard(p,"hall_silent_slam",exit);}
+        if(visit.contains("ThroughAt")){int since=age-visit.getInt("ThroughAt");
+            if(since>=HANDS&&!visit.getBoolean("HandsKnocked")){visit.putBoolean("HandsKnocked",true);var side=b.offset(EXIT.south());
+                LiteraryVignettes.heard(p,HouseReadRegistry.MANY_HANDS.get(),side,1f,1f);DoorSounds.cue(p,HANDS_LINE);heard(p,"hall_many_hands",side);}
+            if(since>=OUT)HouseReadSites.leave(p,true);
+            return;}
         // Standing still a while, the silent door knocks once from inside.
         double x=p.getX(),z=p.getZ();
         if(!visit.contains("StillX")||Math.abs(x-visit.getDouble("StillX"))>.5||Math.abs(z-visit.getDouble("StillZ"))>.5){visit.putDouble("StillX",x);visit.putDouble("StillZ",z);visit.putInt("StillSince",age);visit.remove("IdleKnocked");}

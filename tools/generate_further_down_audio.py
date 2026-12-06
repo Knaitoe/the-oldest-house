@@ -12,7 +12,8 @@
 0.4.783, the old woman's door (docs/FURTHER_DOWN_0_4_783.md):
 - a door chain slid off its track and let drop: links rattling, the slide, a clink against the frame;
 - a door slammed hard: the crack of the edge in the frame, a heavy thump, the frame rattling after it;
-- the television door: a door creaking slowly open on dry hinges, and a television's static, a hiss with the screen's crackle in it.
+- the television door: a door creaking slowly open on dry hinges, and a television's static, a hiss with the screen's crackle in it;
+- the silent door's ending: many hands knocking on one door, a few at first and then all of them, each keeping its own time.
 
 No sound here is a voice. Synthesized from oscillators and noise with Movie Night's building blocks; no recordings. Run from the
 repository root or tools/. Existing files are kept, so the committed sounds only change when they are deleted first.
@@ -36,6 +37,7 @@ ROWS = {
     'slam': 'A door slams',
     'door_creak': 'A door creaks open',
     'tv_static': 'Television static',
+    'many_hands': 'Many hands knock on a door',
 }
 ASSET_ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
 
@@ -234,9 +236,25 @@ def tv_static():
     return (hiss + crackle + band(buzz, 50, 400)) * adsr(n, .02, .2)
 
 
+def many_hands():
+    # Many hands knocking on one door from the hall's side, as heard from just behind it: knuckles and fists of different weights, each
+    # keeping its own time, a few at first and then all of them, the door thudding in its frame under them.
+    out = np.zeros(seconds(3.6))
+    for hand in range(9):
+        weight, pitch, gap = rng.uniform(.5, 1), rng.uniform(.75, 1.3), rng.uniform(.16, .32)
+        at = hand * .24 + rng.uniform(0, .1)
+        while at < 3.3:
+            m = seconds(.12)
+            body = sum(np.sin(2 * np.pi * f * pitch * times(m)) * w for f, w in ((110, 1), (190, .7), (340, .35))) * envelope(m, .001, .045)
+            tap = band(rng.standard_normal(m), 900, 4000) * envelope(m, .0005, .006) * .3
+            place(out, (body + tap) * weight * rng.uniform(.7, 1), at)
+            at += gap * rng.uniform(.8, 1.25)
+    return band(out, 60, 3000) * adsr(len(out), .02, .25)
+
+
 MAKERS = {'small_knock': small_knock, 'heavy_steps': heavy_steps, 'hit': hit, 'ball_roll': ball_roll, 'scratch': scratch,
           'water_rise': water_rise, 'tap_off': tap_off, 'drip': drip, 'tv_off': tv_off, 'door_chain': door_chain, 'slam': slam,
-          'door_creak': door_creak, 'tv_static': tv_static}
+          'door_creak': door_creak, 'tv_static': tv_static, 'many_hands': many_hands}
 
 
 def main():

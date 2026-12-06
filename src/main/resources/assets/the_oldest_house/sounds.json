@@ -7742,5 +7742,14 @@
         "stream": false
       }
     ]
+  },
+  "house_read.many_hands": {
+    "subtitle": "subtitles.the_oldest_house.house_read.many_hands",
+    "sounds": [
+      {
+        "name": "the_oldest_house:house_read/many_hands",
+        "stream": false
+      }
+    ]
   }
 }

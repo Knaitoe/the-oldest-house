@@ -54,6 +54,8 @@ public final class FurtherDownTests {
     @AfterBatch(batch="further_down_lamp") public static void lampDone(ServerLevel ignored){HouseReadTests.close();}
     @AfterBatch(batch="further_down_far") public static void farDone(ServerLevel ignored){HouseReadTests.close();}
     @AfterBatch(batch="further_down_dark") public static void darkDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_lit") public static void litDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_hands") public static void handsDone(ServerLevel ignored){HouseReadTests.close();}
 
     /** A reader in their own built hall, as if they had come in by a dealt door, standing just inside it. */
     static void enter(LiteraryTests.Fixture f,ServerPlayer p,BlockPos[] b){
@@ -259,7 +261,9 @@ public final class FurtherDownTests {
               standAt(p,b[0],HouseReadHall.EXIT.south());})
           .thenIdle(10).thenExecute(()->h.assertTrue(!HouseReadStory.closing(p),"standing in the open doorway's hall side, the reader is still in the hall"))
           .thenExecute(()->standAt(p,b[0],HouseReadHall.EXIT.north(2)))
-          .thenWaitUntil(()->h.assertTrue(HouseReadStory.closing(p),"stepping through, the hall's closing card comes up"))
+          .thenWaitUntil(()->h.assertTrue(!hall(p).getBlockState(b[0].offset(HouseReadHall.EXIT)).getValue(DoorBlock.OPEN),"stepping through, the door shuts behind them"))
+          .thenExecute(()->h.assertTrue(!HouseReadStory.closing(p),"and they are still in the hall's copy"))
+          .thenWaitUntil(()->h.assertTrue(HouseReadStory.closing(p),"a while later the hall's closing card comes up"))
           .thenExecute(()->{var shown=HouseReadStory.last(p.getUUID());h.assertTrue(shown!=null&&shown.text().equals(HouseReadStory.closing(FD)),"its own closing line, and no ending: "+(shown==null?null:shown.text()));})
           .thenSucceed();
     }
@@ -777,6 +781,39 @@ public final class FurtherDownTests {
               h.assertTrue(!open(p,b[0])&&creak.size()==1,"the television door stays shut");})
           .thenSucceed();
     }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.783: the silent door's ending
+    static final BlockPos SILENT_PEEP=HouseReadHall.EXIT.south().above();
+
+    @GameTest(template="empty",batch="further_down_lit",timeoutTicks=4000)
+    public static void theSilentDoorsPeepholeLightsWhenItAnswers(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_lit");BlockPos[] b={null};var lit=track(h,p,"hall_silent_lit");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],HouseReadHall.EXIT.south());})
+          .thenIdle(5).thenExecute(()->{h.assertTrue(turned(p,b[0],SILENT_PEEP),"its peephole starts dark");h.assertTrue(DoorSounds.knock(p,LabyrinthData.get(p.server),door(p,"on")),"the reader knocks on the silent door");})
+          .thenWaitUntil(()->h.assertTrue(heard(p,"hall_silent_reply")==1,"two slow knocks come back"))
+          .thenExecute(()->{h.assertTrue(!turned(p,b[0],SILENT_PEEP),"and its peephole lights, where every other went dark");h.assertTrue(lit.size()==1,"once");})
+          .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_hands",timeoutTicks=4000)
+    public static void throughTheSilentDoorItSlamsAndManyHandsKnock(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_hands");BlockPos[] b={null};var slam=track(h,p,"hall_silent_slam");var hands=track(h,p,"hall_many_hands");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->enter(f,p,b))
+          .thenExecute(()->{visit(p,v->v.putBoolean("Unlatched",true));var exit=b[0].offset(HouseReadHall.EXIT);var s=hall(p).getBlockState(exit);((DoorBlock)s.getBlock()).setOpen(null,hall(p),s,exit,true);
+              standAt(p,b[0],HouseReadHall.EXIT.south());})
+          .thenIdle(10).thenExecute(()->{h.assertTrue(slam.isEmpty()&&HouseReadSites.inside(p)==FD,"on the hall side of the open door, nothing yet");standAt(p,b[0],new BlockPos(0,0,HouseReadHall.END-2));})
+          .thenWaitUntil(()->h.assertTrue(slam.size()==1,"stepping through, the door slams behind them"))
+          .thenExecute(()->{h.assertTrue(!hall(p).getBlockState(b[0].offset(HouseReadHall.EXIT)).getValue(DoorBlock.OPEN),"it is shut");h.assertTrue(visit(p).contains("ThroughAt"),"and the step through is kept");})
+          .thenWaitUntil(()->h.assertTrue(hands.size()==1,"then many hands knock on it"))
+          .thenExecute(()->{h.assertTrue(hands.get(0)-slam.get(0)==HouseReadHall.HANDS,"a moment after the slam: "+(hands.get(0)-slam.get(0)));
+              h.assertTrue(heardAt(p,"hall_many_hands",b[0].offset(HouseReadHall.EXIT.south()))==1,"from the hall's side of the door");
+              h.assertTrue(HouseReadSites.inside(p)==FD&&!HouseReadStory.closing(p),"the reader still in the hall's copy, hearing it");})
+          .thenIdle(HouseReadHall.OUT-HouseReadHall.HANDS-15).thenExecute(()->h.assertTrue(HouseReadSites.inside(p)==FD&&!HouseReadStory.closing(p),"for a while"))
+          .thenWaitUntil(()->h.assertTrue(HouseReadStory.closing(p),"then the closing line on black"))
+          .thenExecute(()->{var shown=HouseReadStory.last(p.getUUID());h.assertTrue(shown!=null&&shown.text().equals(HouseReadStory.closing(FD)),"its own closing line: "+(shown==null?null:shown.text()));})
+          .thenSucceed();
+    }
+    static CompoundTag visit(ServerPlayer p){return HouseReadTests.visit(p,FD);}
 
     static final String CRYING="Behind the door, she is crying.";
     /** How many times this reader has been shown a line on the action bar since the counter was made, watched tick by tick. */
