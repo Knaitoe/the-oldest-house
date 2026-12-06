@@ -42,14 +42,19 @@ import net.minecraft.util.Mth;
  */
 final class PellFaces {
     private PellFaces(){}
-    /** Each person's looks, in the order tools/draw_pell_faces.py paints them on their sheet: June, Tilly, Callum, Gail, Nessa. */
+    /** Each person's looks, in the order tools/draw_pell_faces.py paints them on their sheet: June, Tilly, Callum, Gail, Nessa, and the
+     *  hall's old woman in each of her two skins. */
     static final String[][] LOOKS={
         {"warm","tender","set","slip","grief","lost","pain","sleep"},
         {"open","listening","bright","content","unsure","sleep"},
         {"drawn","up","fury","eating","blank","wan","calm"},
         {"pleasant","concern","earnest"},
-        {"slack"}};
-    private static final String[] NAMES={"june","tilly","callum","gail","nessa"};
+        {"slack"},
+        {"hopeful","scowl"},
+        {"hopeful","scowl"}};
+    private static final String[] NAMES={"june","tilly","callum","gail","nessa","old_woman_fair","old_woman_dark"};
+    /** 0.4.783: the old woman in the knock hall, in either skin (HouseReadHall.WOMAN_FAIR and WOMAN_DARK). */
+    static final int HALL_FAIR=5,HALL_DARK=6;
     private static final ResourceLocation[] SHEETS=new ResourceLocation[NAMES.length];
     static{for(int i=0;i<NAMES.length;i++)SHEETS[i]=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/entity/pell_faces_"+NAMES[i]+".png");}
     private static final class Seen{String line;float lineAt=-1e6F,said;boolean met;}
@@ -75,6 +80,25 @@ final class PellFaces {
         m.face(who,2*look+(blink(who,gesture,age,id)?1:0),3*look+mouth);
         // 0.4.570: and the living layer over their pose: breath, their weight, the head drifting, a hand while talking.
         m.pellLiving(who,gesture,age,id,speaking,LiteraryRenderers.seat(a)!=null);
+    }
+
+    /**
+     * 0.4.783, the old woman in the knock hall (HouseReadHall): hopeful at her door while she thinks it is Danny and while she says so,
+     * her mouth going while she speaks; then a scowl, leaning out and after. She blinks on her own clock.
+     */
+    static void hall(LiteraryRenderers.CastModel m,LiteraryActor a,float age){
+        int who=a.phase()==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.WOMAN_FAIR?HALL_FAIR:HALL_DARK,gesture=a.gesture(),id=a.getId();
+        boolean hope=gesture==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.HOPEFUL||gesture==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.SPEAKING;
+        int look=index(who,hope?"hopeful":"scowl"),mouth=0;
+        if(gesture==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.SPEAKING){float beat=beat(age,id);mouth=beat<.2F?0:beat<.62F?1:2;}
+        m.face(who,2*look+(clock(age,id)?1:0),3*look+mouth);
+    }
+
+    /** Her face in a gesture, the eyes open and the mouth at {@code mouth} (0 shut, 1 a little open, 2 wide), for native proofs. */
+    static void hallPreview(LiteraryRenderers.CastModel m,int phase,int gesture,int mouth){
+        int who=phase==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.WOMAN_FAIR?HALL_FAIR:HALL_DARK;
+        int look=index(who,gesture==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.HOPEFUL||gesture==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.SPEAKING?"hopeful":"scowl");
+        m.face(who,2*look,3*look+mouth);
     }
 
     /** The look a person has now, by who they are and what they are doing, and the passing looks. */
@@ -118,9 +142,9 @@ final class PellFaces {
     /** Whether the eyes are shut: a blink on each one's own clock, every four to eight seconds, three ticks long; asleep, or Nessa, always. */
     static boolean blink(int who,int gesture,float age,int id){
         if(who==PellPeople.NESSA||gesture==PellPeople.ASLEEP||gesture==PellPeople.STILL)return true;
-        float period=80+Math.floorMod(id*53,80);
-        return (age+id*37)%period<3;
+        return clock(age,id);
     }
+    private static boolean clock(float age,int id){float period=80+Math.floorMod(id*53,80);return (age+id*37)%period<3;}
     /** As the Ghosts set's jaw: how far the mouth is open, 0 to 1, on each syllable, with pauses between the phrases. */
     static float beat(float age,int id){
         float phrase=Mth.sin(age*.19F+id)>-.45F?1:.15F;

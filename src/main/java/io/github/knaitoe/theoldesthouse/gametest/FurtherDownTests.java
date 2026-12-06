@@ -647,6 +647,16 @@ public final class FurtherDownTests {
           .thenSucceed();
     }
 
+    @GameTest(template="empty",batch="further_down_state",timeoutTicks=100)
+    public static void herGesturesAreHerOwn(GameTestHelper h){
+        var a=LiteraryRegistry.ACTOR.get().create(h.getLevel());
+        for(int phase:new int[]{HouseReadHall.WOMAN_FAIR,HouseReadHall.WOMAN_DARK}){a.appearance(LiteraryActor.SILHOUETTE,phase);a.gesture(HouseReadHall.LEAN);
+            h.assertTrue(a.ownGestures()&&!a.crawling()&&!a.reaching(),"her lean is her own, no shared pose: "+phase);}
+        a.appearance(LiteraryActor.SILHOUETTE,HouseReadPorch.NEIGHBOR);h.assertTrue(a.ownGestures(),"the porch's neighbor keeps the porch's rule");
+        a.appearance(LiteraryActor.SILHOUETTE,13);h.assertTrue(!a.ownGestures(),"a silhouette from neither keeps the shared poses");
+        a.discard();h.succeed();
+    }
+
     static final String CRYING="Behind the door, she is crying.";
     /** How many times this reader has been shown a line on the action bar since the counter was made, watched tick by tick. */
     static int[] count(GameTestHelper h,ServerPlayer p,BlockPos[] b,String line,List<BlockPos> shifted){int[] n={0};h.onEachTick(()->{if(b[0]==null)return;for(var x:sent(p)){

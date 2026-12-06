@@ -95,8 +95,9 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
      * bar's lean and the Kept's reach are both five, which is also Costume Night's crawl, and both were drawn on all fours and stood
      * as low; the bar's whistle is four, which is also the plain reach. A body whose scene keeps its own gestures takes neither of the
      * shared poses. A scene that gives its cast a gesture table of its own belongs in this list.
+     * 0.4.783: the old woman in the knock hall (HouseReadHall.woman), whose lean is her own.
      */
-    public boolean ownGestures(){int phase=phase();return role()==STRANGER&&(LastOrders.cast(phase)||Kept.cast(phase)||Pinehook.cast(phase)||Truant.phase(phase)||Drawing.cast(phase)||Corner.cast(phase)||BikeNightGus.cast(phase)||BikeNightBullies.cast(phase)||CalderPeople.cast(phase)||BikeNightSpecters.cast(phase)||PellPeople.cast(phase)||LodgingPeople.cast(phase)||LongerRowan.cast(phase)||King.cast(phase)||TheListPeople.cast(phase)||LowryPeople.cast(phase))||role()==SILHOUETTE&&HouseReadPorch.cast(phase);}
+    public boolean ownGestures(){int phase=phase();return role()==STRANGER&&(LastOrders.cast(phase)||Kept.cast(phase)||Pinehook.cast(phase)||Truant.phase(phase)||Drawing.cast(phase)||Corner.cast(phase)||BikeNightGus.cast(phase)||BikeNightBullies.cast(phase)||CalderPeople.cast(phase)||BikeNightSpecters.cast(phase)||PellPeople.cast(phase)||LodgingPeople.cast(phase)||LongerRowan.cast(phase)||King.cast(phase)||TheListPeople.cast(phase)||LowryPeople.cast(phase))||role()==SILHOUETTE&&(HouseReadPorch.cast(phase)||HouseReadHall.woman(phase));}
     /** On all fours (Costume Night's crawl, 0.4.103), and as low as that. */
     public boolean crawling(){return gesture()==CostumeNight.CRAWL&&!ownGestures();}
     /** Both arms out in front (the plain reach). */

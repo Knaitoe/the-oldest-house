@@ -33,7 +33,10 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 A = ROOT / 'src/main/resources/assets/the_oldest_house/textures/entity'
 JAVA = ROOT / 'src/main/java/io/github/knaitoe/theoldesthouse/client/PellFaces.java'
-PEOPLE = ['june', 'tilly', 'callum', 'gail', 'nessa']
+PEOPLE = ['june', 'tilly', 'callum', 'gail', 'nessa', 'old_woman_fair', 'old_woman_dark']
+# 0.4.783: whose skin each face is painted from. The Pell house's own are literary_pell_<name>.png; the knock hall's old woman is painted
+# by tools/paint_house_read_cast.py, in either of her two skins.
+SKINS = {'old_woman_fair': 'literary_read_old_woman_fair.png', 'old_woman_dark': 'literary_read_old_woman_dark.png'}
 CHILD = {'tilly', 'callum', 'nessa'}
 CELL = 32
 
@@ -85,6 +88,18 @@ ART = {
     },
     'nessa': {
         'slack': dict(brows=(N, N), eyes='shut', extras=['frost'], mouth='cold', speech='none'),
+    },
+    # 0.4.783 (docs/FURTHER_DOWN_0_4_783.md): the old woman at her door in the knock hall. Hopeful while she thinks it is Danny, and
+    # saying so; then, seeing it is not, a scowl.
+    'old_woman_fair': {
+        'hopeful': dict(brows=(UP, UP), eyes='wide', mouth='soft_smile', speech='up'),
+        'scowl': dict(brows=(A2, A2), eyes='narrow', mouth='pressed', speech='down'),
+    },
+    # 0.4.783 (docs/FURTHER_DOWN_0_4_783.md): the old woman at her door in the knock hall. Hopeful while she thinks it is Danny, and
+    # saying so; then, seeing it is not, a scowl.
+    'old_woman_dark': {
+        'hopeful': dict(brows=(UP, UP), eyes='wide', mouth='soft_smile', speech='up'),
+        'scowl': dict(brows=(A2, A2), eyes='narrow', mouth='pressed', speech='down'),
     },
 }
 
@@ -356,7 +371,7 @@ def sheets():
     out = {}
     for who, looks in zip(PEOPLE, names):
         assert list(ART[who]) == looks, (who, list(ART[who]), looks)
-        with Image.open(A / f'literary_pell_{who}.png') as skin:
+        with Image.open(A / SKINS.get(who, f'literary_pell_{who}.png')) as skin:
             base = skin.convert('RGBA').crop((32, 32, 64, 64))
         # Every cell of the face is one colour, so the copy repaints whole cells.
         for c in range(16):

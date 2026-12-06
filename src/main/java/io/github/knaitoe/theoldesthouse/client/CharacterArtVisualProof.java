@@ -81,7 +81,7 @@ public final class CharacterArtVisualProof extends Screen {
     private static void verifyPellFaces(){
         var mc=Minecraft.getInstance();
         for(int who=0;who<PellFaces.LOOKS.length;who++){
-            int looks=PellFaces.LOOKS[who].length;String name=new String[]{"june","tilly","callum","gail","nessa"}[who];
+            int looks=PellFaces.LOOKS[who].length;String name=new String[]{"june","tilly","callum","gail","nessa","old_woman_fair","old_woman_dark"}[who];
             try(var stream=mc.getResourceManager().open(texture("pell_faces_"+name));var image=NativeImage.read(stream)){
                 if(image.getWidth()!=3*looks*32||image.getHeight()!=64)throw new IllegalStateException("The Pell face sheet is not the size of its looks: "+name);
                 // The left eye's cell (face cell 4,7) open and shut; the mouth's middle (face cell 7,14) closed and wide open.

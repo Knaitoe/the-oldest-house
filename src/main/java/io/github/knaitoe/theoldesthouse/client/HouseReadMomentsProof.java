@@ -21,7 +21,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 /** Production models and phone screen; separate from ordinary connected-client atmosphere review. */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,value=Dist.CLIENT)
 public final class HouseReadMomentsProof extends Screen {
-    private static final String[] NAMES={"waiting_objects","routine_objects","shelter_objects","shelter_cast","waiting_phone","coatroom_objects","porch_objects","read_materials","held_objects","porch_assemblies","house_bodies"};
+    private static final String[] NAMES={"waiting_objects","routine_objects","shelter_objects","shelter_cast","waiting_phone","coatroom_objects","porch_objects","read_materials","held_objects","porch_assemblies","house_bodies","hall_woman","hall_hoard"};
     private int page,frames;private HarriganPhoneScreen phone;
     public HouseReadMomentsProof(){super(Component.literal("Native quiet-room objects"));}
     @Override public void renderBackground(GuiGraphics g,int x,int y,float partial){}
@@ -32,6 +32,8 @@ public final class HouseReadMomentsProof extends Screen {
         if(page==8){held(g);return;}
         if(page==9){porch(g);return;}
         if(page==10){bodies(g);return;}
+        if(page==11){woman(g);return;}
+        if(page==12){hoard(g);return;}
         if(page==7){materials(g);return;}
         var types=switch(page){
             case 0->parts("TABLE_END","TABLE_MID","SIGN","WALL_CLOCK","OUTLET","CEILING_PANEL","BELL","CALENDAR","RECEPTION","CRT","COOLER","PAPER","MAGAZINES","GLASSES","PHONE","ARMCHAIR");
@@ -103,7 +105,31 @@ public final class HouseReadMomentsProof extends Screen {
         for(int i=0;i<stacks.size();i++){float x=(i%columns+.5f)*cw,y=32+(i/columns+.45f)*ch;var p=g.pose();p.pushPose();p.translate(x-8*scale,y-8*scale,0);p.scale(scale,scale,1);g.renderItem(stacks.get(i),0,0);p.popPose();
             g.drawCenteredString(font,i==5?"empty cone":stacks.get(i).getHoverName().getString(),(int)x,(int)(32+(i/columns+1)*ch-8),0xffe5dcc8);}
     }
+    /**
+     * 0.4.783, Further Down: the old woman behind the hall's sixth door, in both her skins: hopeful and saying her line, scowling, and
+     * leaning out of her door (from the side), each with the face painted over it (PellFaces).
+     */
+    private void woman(GuiGraphics g){
+        var mc=Minecraft.getInstance();var out=mc.renderBuffers().bufferSource();float cw=width/3f,ch=(height-36)/2f,scale=Math.min(cw*.40f,ch*.38f);g.flush();
+        int[] gestures={HouseReadHall.SPEAKING,HouseReadHall.SCOWL,HouseReadHall.LEAN};String[] names={"hopeful, speaking","scowling","leaning out"};
+        for(int i=0;i<6;i++){int phase=i<3?HouseReadHall.WOMAN_FAIR:HouseReadHall.WOMAN_DARK,gesture=gestures[i%3];
+            var model=new LiteraryRenderers.CastModel(mc.getEntityModels().bakeLayer(LiteraryRenderers.CAST));model.young=false;model.previewHall(phase,gesture,gesture==HouseReadHall.SPEAKING,80);
+            var p=g.pose();p.pushPose();p.translate((i%3+.5f)*cw,36+(i/3)*ch+ch*.28f,180);p.scale(scale,scale,scale);p.mulPose(Axis.YP.rotationDegrees(gesture==HouseReadHall.LEAN?110:180));
+            model.renderToBuffer(p,out.getBuffer(RenderType.entityCutoutNoCull(LiteraryRenderers.skin(LiteraryActor.SILHOUETTE,phase))),LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
+            PellFaces.draw(model,p,out,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);out.endBatch();p.popPose();
+            g.drawCenteredString(font,(i<3?"fair":"dark")+" / "+names[i%3],(int)((i%3+.5f)*cw),(int)(36+(i/3+1)*ch-8),0xffe5dcc8);}
+    }
+    /** 0.4.783: what is behind her door: the hall's new fittings, and her newspapers stacked as they stand, with the bags and boxes. */
+    private void hoard(GuiGraphics g){
+        var types=parts("NEWSPAPERS","CHILD_COAT","SHOES","UNDER_SHADOW","UNDER_LIGHT","PEEPHOLE");float cw=width/6f;
+        for(int i=0;i<types.length;i++){var state=HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,types[i]);draw(g,state,(i+.5f)*cw,32+height*.17f,Math.min(cw*.5f,height*.15f));g.drawCenteredString(font,types[i].getSerializedName(),(int)((i+.5f)*cw),(int)(32+height*.32f),0xffe5dcc8);}
+        var stack=new ArrayList<Placed>();var papers=HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,HouseReadPropBlock.Part.NEWSPAPERS).setValue(HorizontalDirectionalBlock.FACING,net.minecraft.core.Direction.SOUTH);
+        for(int x=0;x<4;x++)for(int y=0;y<3;y++)if(!(x==1&&y==0))stack.add(new Placed(x,y,0,papers.setValue(HouseReadPropBlock.LIFTED,(x*3+y)&3)));
+        stack.add(new Placed(1,0,0,io.github.knaitoe.theoldesthouse.labyrinth.CalderTownBlock.of(io.github.knaitoe.theoldesthouse.labyrinth.CalderTownBlock.Kind.BAGS,net.minecraft.core.Direction.SOUTH,2)));
+        stack.add(new Placed(4,0,0,io.github.knaitoe.theoldesthouse.labyrinth.CalderTownBlock.of(io.github.knaitoe.theoldesthouse.labyrinth.CalderTownBlock.Kind.BOXES,net.minecraft.core.Direction.SOUTH,3)));
+        assemble(g,stack,width*.5f,height*.68f,width*.07f,"newspapers to the ceiling, bags and boxes");
+    }
     private void draw(GuiGraphics g,net.minecraft.world.level.block.state.BlockState state,float x,float y,float scale){var mc=Minecraft.getInstance();var p=g.pose();g.flush();p.pushPose();p.translate(x,y,180);if(state.is(HouseReadRegistry.FITTING.get())&&state.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.ROWBOAT)scale*=.5f;p.scale(scale,-scale,scale);p.mulPose(Axis.XP.rotationDegrees(24));p.mulPose(Axis.YP.rotationDegrees(-25));p.translate(-.5,-.5,-.5);var out=mc.renderBuffers().bufferSource();mc.getBlockRenderer().renderSingleBlock(state,p,out,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);out.endBatch();p.popPose();}
     private void cast(GuiGraphics g){var mc=Minecraft.getInstance();var out=mc.renderBuffers().bufferSource();float cw=width/4f,ch=(height-36)/2f,scale=Math.min(cw*.43f,ch*.40f);g.flush();for(int i=0;i<8;i++){int role=i%2==0?LiteraryActor.READ_MAN:LiteraryActor.READ_WOMAN,phase=i/4,gesture=i<4?HouseReadShelter.LEAN:i<6?HouseReadShelter.HAND:HouseReadShelter.DANCE;var model=new LiteraryRenderers.CastModel(mc.getEntityModels().bakeLayer(LiteraryRenderers.CAST));model.young=false;model.previewShelter(role,phase,gesture,80);var p=g.pose();p.pushPose();p.translate((i%4+.5f)*cw,36+(i/4)*ch+ch*.28f,180);p.scale(scale,scale,scale);p.mulPose(Axis.YP.rotationDegrees(i%4<2?180:90));model.renderToBuffer(p,out.getBuffer(RenderType.entityCutoutNoCull(LiteraryRenderers.skin(role,phase))),LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);out.endBatch();p.popPose();g.drawCenteredString(font,(role==LiteraryActor.READ_MAN?"boy":"girl")+(i<4?" / on the rail":i<6?" / a hand held out":" / dancing"),(int)((i%4+.5f)*cw),(int)(32+(i/4+1)*ch-6),0xffe5dcc8);}}
-    @SubscribeEvent public static void frame(RenderFrameEvent.Post e)throws Exception{var mc=Minecraft.getInstance();if(!Boolean.getBoolean("the_oldest_house.houseReadSmoke")||!(mc.screen instanceof HouseReadMomentsProof s)||++s.frames<12)return;var folder=Path.of("../build/house-read139-art");Files.createDirectories(folder);try(var image=Screenshot.takeScreenshot(mc.getMainRenderTarget())){image.writeToFile(folder.resolve(NAMES[s.page]+".png"));}if(++s.page<NAMES.length){s.frames=0;return;}Files.writeString(folder.resolve("passed.txt"),"Seven actual server-built room cutaways, six production standard/slim garment, mirror and House-version pages and eleven native furnishing/routine/cast/phone/coatroom/porch/material/held-item/porch-assembly/House-body pages. Minecraft native pixel art, actual block/item geometry and production phone rendering. Ordinary graphical-client/reconnect/lighting/audio review remains separate.\n");mc.setScreen(new ReadingStandProof());}
+    @SubscribeEvent public static void frame(RenderFrameEvent.Post e)throws Exception{var mc=Minecraft.getInstance();if(!Boolean.getBoolean("the_oldest_house.houseReadSmoke")||!(mc.screen instanceof HouseReadMomentsProof s)||++s.frames<12)return;var folder=Path.of("../build/house-read139-art");Files.createDirectories(folder);try(var image=Screenshot.takeScreenshot(mc.getMainRenderTarget())){image.writeToFile(folder.resolve(NAMES[s.page]+".png"));}if(++s.page<NAMES.length){s.frames=0;return;}Files.writeString(folder.resolve("passed.txt"),"Seven actual server-built room cutaways, six production standard/slim garment, mirror and House-version pages and thirteen native furnishing/routine/cast/phone/coatroom/porch/material/held-item/porch-assembly/House-body/hall-woman/hall-hoard pages. Minecraft native pixel art, actual block/item geometry and production phone rendering. Ordinary graphical-client/reconnect/lighting/audio review remains separate.\n");mc.setScreen(new ReadingStandProof());}
 }
