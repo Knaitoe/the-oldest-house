@@ -1,0 +1,101 @@
+package io.github.knaitoe.theoldesthouse.labyrinth;
+
+import io.github.knaitoe.theoldesthouse.journal.TornPages;
+import java.util.List;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+
+/**
+ * 0.4.776, Until Evening, part 6 (docs/UNTIL_EVENING_0_4_776.md): the power and the fires.
+ *
+ * The power goes as the night after day 14 comes (or at the next dawn, if that night was missed): every ceiling light in the copy goes
+ * out, with the breakers' clunk. At the dawn into day 17 a bin stands lit at each camp, on air only. The reader's camp's has the camp's five
+ * slats in it ({@code Run.fuel}) and burns what it is given that will burn: a paperback, the route map, a coat, cigarettes, a journal's torn
+ * page (gone for good: TornPages.burn), Walt's letter (part 6, LowryLetter). Own "Burned" counts each kind. At the dawn into day 19, with
+ * fewer than eight burned, the cold takes four more from each of the six still alive, before the deaths (LowryDeaths), and the bins go cold.
+ */
+public final class LowryFire {
+    private LowryFire(){}
+    /** The day index whose night the power goes in; the first day the bins burn; the dawn the cold comes and they go out; the camp's
+     * slats; how many burned keep the cold off; how much the cold takes. */
+    static final int POWER_OFF=5,BINS_ON=6,COLD_ON=7,SLATS=5,WARM=8,COLD=4;
+    /** The camps' bins, in camp order (Ashby, the reader's, first), from the copy's base. */
+    static final List<BlockPos> BINS=List.of(new BlockPos(-12,0,-173),new BlockPos(12,0,-161),new BlockPos(1,0,-174),new BlockPos(-11,0,-162));
+    /** Where the breakers are heard from: the middle of the waiting room, under the ceiling. */
+    private static final BlockPos BREAKERS=new BlockPos(0,3,-167);
+
+    /** For tests: whether the power is still on in a copy (true if it is not running). */
+    public static boolean power(BlockPos b){var r=UntilEvening.run(b);return r==null||r.power;}
+    /** For tests: how many things the reader's camp's bin has burned, its slats with them; -1 before it stands. */
+    public static int fuel(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.fuel;}
+
+    /** The night's start: after day 14, the power goes. */
+    static void night(ServerLevel l,UntilEvening.Run r){if(r.day>=POWER_OFF&&r.power)cut(l,r);}
+    private static void cut(ServerLevel l,UntilEvening.Run r){
+        r.power=false;lights(l,r);
+        var at=r.base.offset(BREAKERS);if(l.isLoaded(at))l.playSound(null,at,LowryRegistry.POWER.get(),SoundSource.BLOCKS,1.5F,1F);
+        UntilEvening.save(l,r);
+    }
+    /** At each dawn, and every second from day 4 (UntilEvening's keeping): the power stays gone, put out if its night was missed; the
+     * bins stand as the day has them, and the reader's camp's has its slats. */
+    static void keep(ServerLevel l,UntilEvening.Run r){
+        if(r.day>POWER_OFF&&r.power)cut(l,r);
+        lights(l,r);
+        if(r.day<BINS_ON)return;
+        if(r.fuel<0){r.fuel=SLATS;UntilEvening.save(l,r);}
+        var want=LowryBlock.of(LowryBlock.Kind.BIN,Direction.NORTH,r.day<COLD_ON?1:0);
+        for(var bin:BINS){
+            var c=r.base.offset(bin);if(!l.isLoaded(c))continue;var s=l.getBlockState(c);
+            if(s.isAir()||LowryBlock.is(s,LowryBlock.Kind.BIN)&&!s.equals(want))l.setBlock(c,want,Block.UPDATE_CLIENTS);
+        }
+    }
+    /** Every ceiling light out, once the power is gone. */
+    private static void lights(ServerLevel l,UntilEvening.Run r){
+        if(r.power)return;
+        for(var at:LowrySite.LIGHTS){
+            var c=r.base.offset(at);if(!l.isLoaded(c))continue;var s=l.getBlockState(c);
+            if(LowryBlock.is(s,LowryBlock.Kind.CEILING_LIGHT)&&LowryBlock.stage(s)!=1)l.setBlock(c,s.setValue(LowryBlock.STAGE,1),Block.UPDATE_CLIENTS);
+        }
+    }
+    /** At a dawn, before the deaths: into day 19, with fewer than eight burned, the cold takes four more from each of the six still alive
+     * (LowryDeaths keeps Ro and Benny at one). True when it came. */
+    static boolean cold(UntilEvening.Run r){
+        if(r.day!=COLD_ON||r.fuel>=WARM)return false;
+        for(int w=0;w<LowryBox.SIX;w++)if(!LowryDeaths.gone(r,w))r.need[w]=Math.max(0,r.need[w]-COLD);
+        return true;
+    }
+
+    /** What a thing burns as, for own "Burned"; null if it will not burn. */
+    static @Nullable String burns(ItemStack s){
+        if(s.is(LowryRegistry.PAPERBACK.get()))return "paperback";
+        if(s.is(LowryRegistry.ROUTE_MAP.get()))return "map";
+        if(s.is(LowryRegistry.COAT.get()))return "coat";
+        if(s.is(LowryRegistry.CIGARETTES.get()))return "cigarettes";
+        if(TornPages.ref(s)!=null)return "page";
+        return null;
+    }
+    /** A hand on a bin. The reader's camp's, lit, burns one of what the hand holds, if it will burn, or says it will not; an empty hand
+     * does nothing. The other camps' are theirs. True when the hand was taken. */
+    static boolean burn(ServerPlayer p,UntilEvening.Run r,BlockPos at){
+        int i=BINS.indexOf(at.subtract(r.base));if(i!=0)return false;
+        var l=p.serverLevel();var s=l.getBlockState(at);if(!LowryBlock.is(s,LowryBlock.Kind.BIN)||LowryBlock.stage(s)!=1)return false;
+        var held=p.getMainHandItem();if(held.isEmpty())return false;
+        var kind=burns(held);
+        if(kind==null){LowryQuarters.tell(p,LowryTexts.BIN_NO);return true;}
+        if(kind.equals("page"))TornPages.burn(p.server,TornPages.ref(held));
+        held.shrink(1);r.fuel=Math.max(SLATS,r.fuel)+1;
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
+        var burned=own.getCompound("Burned");burned.putInt(kind,burned.getInt(kind)+1);own.put("Burned",burned);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+        l.playSound(null,at,SoundEvents.CAMPFIRE_CRACKLE,SoundSource.BLOCKS,1.2F,1F);
+        l.sendParticles(ParticleTypes.FLAME,at.getX()+.5,at.getY()+1,at.getZ()+.5,12,.2,.2,.2,.02);
+        UntilEvening.save(l,r);return true;
+    }
+}

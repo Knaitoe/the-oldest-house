@@ -91,11 +91,13 @@ public final class UntilEveningTests {
     private static final Map<LowryBlock.Kind,Integer> STAGES=new EnumMap<>(LowryBlock.Kind.class);
     static{
         for(var k:LowryBlock.Kind.values())STAGES.put(k,1);
-        for(var k:List.of(LowryBlock.Kind.FRONT_DOOR,LowryBlock.Kind.FRONT_DOOR_TOP,LowryBlock.Kind.PHONE,LowryBlock.Kind.BIN,LowryBlock.Kind.BAY_DOOR,LowryBlock.Kind.FRONT_LEAF,LowryBlock.Kind.FRONT_LEAF_TOP))STAGES.put(k,2);
+        for(var k:List.of(LowryBlock.Kind.FRONT_DOOR,LowryBlock.Kind.FRONT_DOOR_TOP,LowryBlock.Kind.PHONE,LowryBlock.Kind.BIN,LowryBlock.Kind.BAY_DOOR,LowryBlock.Kind.FRONT_LEAF,LowryBlock.Kind.FRONT_LEAF_TOP,LowryBlock.Kind.CEILING_LIGHT))STAGES.put(k,2);
         for(var k:List.of(LowryBlock.Kind.MACHINE,LowryBlock.Kind.MACHINE_TOP))STAGES.put(k,3);
         for(var k:List.of(LowryBlock.Kind.BOARD_DAY_A,LowryBlock.Kind.BOARD_DAY_B))STAGES.put(k,4);
     }
-    private static int light(LowryBlock.Kind k){return switch(k){case ROOF_LIGHT->9;case CEILING_LIGHT->13;case KIOSK_SIGN->15;case CLOCK->4;case MACHINE,MACHINE_TOP->7;default->0;};}
+    /** 0.4.776: an unlit ceiling light, a broken machine and a cold bin give none; a lit bin does. */
+    private static int light(LowryBlock.Kind k,int stage){return switch(k){case ROOF_LIGHT->9;case CEILING_LIGHT->stage==0?13:0;case KIOSK_SIGN->15;case CLOCK->4;
+        case MACHINE,MACHINE_TOP->stage==0?7:0;case BIN->stage==1?14:0;default->0;};}
     private static boolean passable(LowryBlock.Kind k,int stage){return switch(k){
         case ROOF_LIGHT,CLOCK,PHONE,BELL,CEILING_LIGHT,ROUTE_MAP,KIOSK_SIGN,SNOW_POLE->true;
         case FRONT_DOOR,FRONT_DOOR_TOP,FRONT_LEAF,FRONT_LEAF_TOP->stage==1;
@@ -114,7 +116,7 @@ public final class UntilEveningTests {
                 h.assertTrue(LowryBlock.is(placed,k)&&LowryBlock.stage(placed)==stage,k+" "+stage+" places");
                 var name=k.getSerializedName()+"_"+stage;
                 h.assertTrue(TheOldestHouse.class.getResource("/assets/the_oldest_house/models/block/lowry/"+name+".json")!=null,name+" is drawn");
-                h.assertTrue(placed.getLightEmission()==light(k),name+" gives light "+light(k)+", not "+placed.getLightEmission());
+                h.assertTrue(placed.getLightEmission()==light(k,stage),name+" gives light "+light(k,stage)+", not "+placed.getLightEmission());
                 h.assertTrue(placed.getCollisionShape(h.getLevel(),h.absolutePos(at)).isEmpty()==passable(k,stage),name+(passable(k,stage)?" lets a body through":" stops a body"));
             }
         }

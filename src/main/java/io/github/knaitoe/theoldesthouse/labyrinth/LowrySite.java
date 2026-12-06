@@ -48,6 +48,17 @@ public final class LowrySite {
     public static final List<BlockPos> MACHINES=List.of(new BlockPos(-1,0,-156),new BlockPos(15,0,-172),new BlockPos(-15,0,-174),new BlockPos(-8,0,-179));
     /** 0.4.774: the camp's box, from day 4: a carton under the north end of the Ashby camp's west row. */
     public static final BlockPos BOX=new BlockPos(-14,0,-172);
+    /** 0.4.776: every ceiling light in the terminal: the waiting room's grid, the break room's and the office's, one in each washroom and
+     * one in the ticket office (LowryFire puts them out). */
+    public static final List<BlockPos> LIGHTS=lights();
+    private static List<BlockPos> lights(){
+        var out=new java.util.ArrayList<BlockPos>();
+        for(int x=-12;x<=13;x+=5)for(int z=-158;z>=-178;z-=5)out.add(new BlockPos(x,4,z));
+        out.add(new BlockPos(-21,3,-166));out.add(new BlockPos(-21,3,-175));
+        for(int z:new int[]{-157,-162})out.add(new BlockPos(20,3,z-1));
+        out.add(new BlockPos(20,3,-170));
+        return List.copyOf(out);
+    }
     /** 0.4.775: each camp's box, in LowryPeople.Camp's order (Ashby's is BOX, at the north end of its row; the others at the ends of
      * theirs), and which way each faces. */
     public static final List<BlockPos> BOXES=List.of(BOX,new BlockPos(13,0,-168),new BlockPos(2,0,-176),new BlockPos(-3,0,-161));
@@ -109,6 +120,7 @@ public final class LowrySite {
         fill(l,b,WEST,-1,NORTH,EAST,4,-155,Blocks.SNOW_BLOCK);
         terminal(l,b);
         rooms(l,b);
+        for(var at:LIGHTS)set(l,b,at,fit(Kind.CEILING_LIGHT,Direction.NORTH));
         bay(l,b);
         // The cut through the drift from the front door: north, then west, one wide, to the drift where it stops.
         fill(l,b,0,0,-196,0,4,-181,Blocks.AIR);
@@ -119,7 +131,7 @@ public final class LowrySite {
     }
 
     /** The waiting room: brick walls, the bay doors, the front leaves, the high windows, the board and clock, the machines, the phones,
-     * the ticket window, the lights and the four camps of bolted chairs. */
+     * the ticket window and the four camps of bolted chairs (the lights go up once the rooms are built: LIGHTS). */
     private static void terminal(ServerLevel l,BlockPos b){
         fill(l,b,-16,-1,-180,16,4,-155,Blocks.BRICKS);
         fill(l,b,-15,-1,-179,15,-1,-156,Blocks.SMOOTH_STONE);
@@ -139,7 +151,6 @@ public final class LowrySite {
         set(l,b,SHUTTER,fit(Kind.SHUTTER,Direction.WEST));
         set(l,b,ENDING,fit(Kind.KIOSK_COUNTER,Direction.WEST));set(l,b,BELL.below(),fit(Kind.KIOSK_COUNTER,Direction.WEST));
         set(l,b,BELL,fit(Kind.BELL,Direction.WEST));
-        for(int x=-12;x<=13;x+=5)for(int z=-158;z>=-178;z-=5)set(l,b,x,4,z,fit(Kind.CEILING_LIGHT,Direction.NORTH));
         // Four camps of chairs, each by its own wall, clear of the band inside the bay doors and of the aisle up the middle to the front.
         for(int z=-171;z<=-163;z++)for(int x:new int[]{-14,-12})set(l,b,x,0,z,fit(Kind.CHAIR_ROW,Direction.EAST));
         for(int z=-167;z<=-162;z++)for(int x:new int[]{11,13})set(l,b,x,0,z,fit(Kind.CHAIR_ROW,Direction.WEST));
@@ -160,16 +171,13 @@ public final class LowrySite {
         set(l,b,-18,0,-170,fit(Kind.KETTLE,Direction.SOUTH));
         set(l,b,-26,1,-177,fit(Kind.ROUTE_MAP,Direction.EAST));
         set(l,b,SOURCE,fit(Kind.PAPERS,Direction.SOUTH));set(l,b,SOURCE.east(),fit(Kind.MIC,Direction.SOUTH));
-        set(l,b,-21,3,-166,fit(Kind.CEILING_LIGHT,Direction.NORTH));set(l,b,-21,3,-175,fit(Kind.CEILING_LIGHT,Direction.NORTH));
         fill(l,b,17,-1,-173,24,4,-156,Blocks.BRICKS);
         for(int z:new int[]{-157,-162}){
             room(l,b,new BoundingBox(17,0,z-3,23,3,z),Blocks.WHITE_CONCRETE);
             NovelRooms.door(l,b.offset(16,0,z-1),Direction.WEST,Blocks.BIRCH_DOOR,false);
             set(l,b,23,0,z-1,Blocks.CAULDRON.defaultBlockState());
-            set(l,b,20,3,z-1,fit(Kind.CEILING_LIGHT,Direction.NORTH));
         }
         room(l,b,TICKET_OFFICE,Blocks.SMOOTH_STONE);
-        set(l,b,20,3,-170,fit(Kind.CEILING_LIGHT,Direction.NORTH));
     }
 
     /** The platform under its canopy, LOWRY TRANSFER standing on it, and the banks that close the bay. */

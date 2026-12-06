@@ -86,7 +86,8 @@ public final class LowryRideClient {
         var eye=BlockPos.containing(me.getEyePosition());boolean outdoors=mc.level.canSeeSky(eye);
         boolean waiting=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(b)).contains(me.position());
         fog=aboard?Fog.RIDING:outdoors||nearOpenDoorway(eye)?Fog.OUTSIDE:Fog.NONE;
-        sounds(mc,aboard,outdoors,waiting,white,r.evening()||r.watch());
+        // 0.4.776: on day 17 the power is gone, and the lights with their hum (LowryFire).
+        sounds(mc,aboard,outdoors,waiting&&r.day()!=6,white,r.evening()||r.watch());
         snow(mc,r,aboard,outdoors);
         speaker(mc,r,now,LowrySite.building(me.position().subtract(Vec3.atLowerCornerOf(b))));
     }

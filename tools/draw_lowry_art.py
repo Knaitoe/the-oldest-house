@@ -341,6 +341,15 @@ def ceiling_light():
     return im
 
 
+def ceiling_light_off():
+    # 0.4.776: the power gone: the diffuser grey, the tube a darker line behind it.
+    im = noisy(['#8e9088', '#8a8c84', '#92948c'], 7210)
+    frame(im, 0, 0, 16, 16, '#6a6e72')
+    for x in range(1, 15):
+        dot(im, x, 8, '#6e7068')
+    return im
+
+
 def lockers():
     im = noisy(ENAMEL, 7209)
     for x in (0, 8):
@@ -662,11 +671,21 @@ def item_route_map():
     return im
 
 
+def item_letter():
+    im = clear()
+    fill(im, 2, 4, 14, 12, '#ece6d4')                       # an envelope, soft from a pocket
+    line(im, 2, 4, 8, 8, '#c8c0aa'); line(im, 14, 4, 8, 8, '#c8c0aa')   # its flap
+    line(im, 5, 9, 11, 9, '#4a4a52'); line(im, 6, 11, 10, 11, '#4a4a52')   # an address, in pencil
+    fill(im, 11, 5, 13, 7, '#9a5a4a')                       # a stamp
+    dot(im, 3, 11, '#d0c8b2')                               # a corner worn
+    return im
+
+
 ITEMS = {'lowry_ticket': (item_ticket, 'Ticket'), 'lowry_quarter': (item_quarter, 'Quarter'), 'lowry_receipt': (item_receipt, 'Receipt'),
          'lowry_coffee': (item_coffee, 'Coffee'), 'lowry_candy': (item_candy, 'Candy bar'), 'lowry_cup': (item_cup, 'Paper cup'),
          'lowry_crackers': (item_crackers, 'Crackers'), 'lowry_nuts': (item_nuts, 'Peanuts'), 'lowry_soda': (item_soda, 'Soda'),
          'lowry_coat': (item_coat, 'Coat'), 'lowry_cigarettes': (item_cigarettes, 'Cigarettes'), 'lowry_paperback': (item_paperback, 'Paperback'),
-         'lowry_key': (item_key, 'Key'), 'lowry_route_map': (item_route_map, 'Route map')}
+         'lowry_key': (item_key, 'Key'), 'lowry_route_map': (item_route_map, 'Route map'), 'lowry_letter': (item_letter, 'Letter')}
 
 
 def textures():
@@ -678,7 +697,7 @@ def textures():
          'roof_light': roof_light(), 'stair': stair(), 'coach_door': coach_door(False), 'coach_door_top': coach_door(True),
          'shell': shell(), 'shell_window': shell_window(), 'shell_front': shell_front(), 'shell_wheel': shell_wheel(), 'shell_roof': shell_roof(),
          'wheel': wheel(), 'chair': chair(), 'board': board(), 'clock': clock(), 'shutter': shutter(), 'bin': bin_side(),
-         'bay_door': bay_door(), 'drifted': drifted(), 'leaf': leaf(False), 'leaf_top': leaf(True), 'ceiling_light': ceiling_light(),
+         'bay_door': bay_door(), 'drifted': drifted(), 'leaf': leaf(False), 'leaf_top': leaf(True), 'ceiling_light': ceiling_light(), 'ceiling_light_off': ceiling_light_off(),
          'lockers': lockers(), 'books': books(), 'kettle': kettle(), 'cabinet': cabinet(), 'route_map': route_map(), 'papers': papers(),
          'desk': desk(), 'mic': mic(), 'canopy': canopy(), 'counter': counter(), 'counter_top': counter_top(),
          'coffee_machine': coffee_machine(), 'candy_rack': candy_rack(), 'register': register(), 'register_top': register_top(),
@@ -769,7 +788,8 @@ def fitting_models():
     m['bay_door_0'] = model([el([0, 11, 8], [16, 16, 16], {'all': 'd'})], {'d': 'bay_door'}, 'bay_door')
     m['bay_door_1'] = model([el([0, 0, 6], [16, 16, 10], {'all': 's', 'north': 'd', 'south': 'd'}, ('north', 'south'))], {'s': 'steel', 'd': 'bay_door'}, 'bay_door')
     m['drifted_glass_0'] = model([cube('g')], {'g': 'drifted'}, 'drifted')
-    m['ceiling_light_0'] = model([el([2, 14, 5], [14, 16, 11], {'all': 's', 'down': 'l'}, ('down',))], {'s': 'steel', 'l': 'ceiling_light'}, 'ceiling_light')
+    for n, tex in enumerate(('ceiling_light', 'ceiling_light_off')):
+        m[f'ceiling_light_{n}'] = model([el([2, 14, 5], [14, 16, 11], {'all': 's', 'down': 'l'}, ('down',))], {'s': 'steel', 'l': tex}, tex)
     m['lockers_0'] = model([el([0, 0, 2], [16, 16, 16], {'all': 'e', 'north': 'f'}, ('north',))], {'e': 'enamel', 'f': 'lockers'}, 'enamel')
     m['couch_0'] = model([el([0, 0, 1], [16, 8, 15], {'all': 'c'}), el([0, 8, 11], [16, 14, 15], {'all': 'c'})], {'c': 'couch'}, 'couch')
     m['paperbacks_0'] = model([el([0, 0, 8], [16, 14, 16], {'all': 'w', 'north': 'b'}, ('north',))], {'w': 'wood', 'b': 'books'}, 'wood')
@@ -802,7 +822,7 @@ KINDS = ['seat', 'seat_driver', 'dash', 'panel', 'window', 'windshield', 'roof_l
          'chair_row', 'machine', 'machine_top', 'board', 'board_day_a', 'board_day_b', 'clock', 'phone', 'shutter', 'bell', 'bin', 'bay_door', 'drifted_glass',
          'front_leaf', 'front_leaf_top', 'ceiling_light', 'lockers', 'couch', 'paperbacks', 'kettle', 'route_map', 'papers', 'mic', 'canopy',
          'kiosk_counter', 'kiosk_coffee', 'kiosk_candy', 'kiosk_register', 'kiosk_sign', 'snow_pole', 'box']
-STAGES = {**{k: 1 for k in KINDS}, 'front_door': 2, 'front_door_top': 2, 'phone': 2, 'bin': 2, 'bay_door': 2, 'front_leaf': 2, 'front_leaf_top': 2,
+STAGES = {**{k: 1 for k in KINDS}, 'front_door': 2, 'front_door_top': 2, 'phone': 2, 'bin': 2, 'ceiling_light': 2, 'bay_door': 2, 'front_leaf': 2, 'front_leaf_top': 2,
           'machine': 3, 'machine_top': 3, 'board_day_a': 4, 'board_day_b': 4}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 # The rear doors are the game's own door, drawn facing east; the fittings are drawn facing north.

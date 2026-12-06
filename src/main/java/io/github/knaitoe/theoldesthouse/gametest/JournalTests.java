@@ -367,6 +367,25 @@ public final class JournalTests {
         }).thenSucceed();
     }
 
+    /** 0.4.776: a torn page burned (Until Evening's bins) is gone for good: the handle's page is no more, a copy burns to nothing, the
+     *  stub stays torn and its writer cannot take it back. */
+    @GameTest(template="empty",batch="journal_burn",timeoutTicks=300)
+    public static void burnedPagesAreGone(GameTestHelper h){
+        var p=NativeTestPlayers.survival(h,"journal_burner");var data=Journals.get(h.getLevel().getServer());var id=p.getUUID();var ref=new TornPages.Ref[1];
+        h.startSequence().thenExecute(()->{
+            p.getInventory().add(data.issue(p));data.put(id,5,JournalPage.load(page("Kindling.")));
+            h.assertTrue(TornPages.tear(p,5)==TornPages.Tear.TEARING,"torn out");
+        }).thenWaitUntil(()->h.assertTrue(tornCount(p)==1,"the page in hand")).thenExecute(()->{
+            ref[0]=TornPages.ref(tornIn(p,5));var server=h.getLevel().getServer();
+            h.assertTrue(TornPages.burn(server,ref[0]),"a live page burns");
+            h.assertFalse(TornPages.burn(server,ref[0]),"a copy is no page");
+            h.assertTrue(!TornPages.valid(server,ref[0])&&TornPages.where(server,id,5)==null,"gone");
+            h.assertTrue(data.torn(id,5)&&data.page(id,5).text().isEmpty(),"the stub torn, nothing on it");
+            h.assertFalse(TornPages.reclaim(p,5),"not taken back");
+            h.assertTrue(TornPages.tear(p,5)==TornPages.Tear.ALREADY,"and not torn again");
+        }).thenSucceed();
+    }
+
     /** 0.4.199: a written page tears out, the stub stays, anyone holding the page can read it, and its writer can always take it back. */
     @GameTest(template="empty",batch="journal_tear",timeoutTicks=300)
     public static void aWrittenPageTearsOutLeavingItsStubAndItsWriterCanTakeItBack(GameTestHelper h){

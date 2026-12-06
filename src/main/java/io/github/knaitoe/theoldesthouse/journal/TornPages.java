@@ -59,11 +59,13 @@ public final class TornPages {
     static final class Torn {
         int serial; JournalPage page=JournalPage.BLANK; Where where=Where.CARRIED;
         String dim=""; long pos; @Nullable UUID entity; long order; boolean counted,house;
+        /** 0.4.776: burned (burn): the stub stays torn, and there is no page. */
+        boolean burned;
         CompoundTag save(){var t=new CompoundTag();t.putInt("Serial",serial);t.put("Page",page.save());t.putString("Where",where.name());
-            if(!dim.isEmpty()){t.putString("Dim",dim);t.putLong("Pos",pos);}if(entity!=null)t.putUUID("Entity",entity);if(order>0)t.putLong("Order",order);if(counted)t.putBoolean("Counted",true);if(house)t.putBoolean("House",true);return t;}
+            if(!dim.isEmpty()){t.putString("Dim",dim);t.putLong("Pos",pos);}if(entity!=null)t.putUUID("Entity",entity);if(order>0)t.putLong("Order",order);if(counted)t.putBoolean("Counted",true);if(house)t.putBoolean("House",true);if(burned)t.putBoolean("Burned",true);return t;}
         static Torn load(CompoundTag t){var torn=new Torn();torn.serial=t.getInt("Serial");torn.page=JournalPage.load(t.getCompound("Page"));
             try{torn.where=Where.valueOf(t.getString("Where"));}catch(IllegalArgumentException ignored){}
-            torn.dim=t.getString("Dim");torn.pos=t.getLong("Pos");torn.entity=t.hasUUID("Entity")?t.getUUID("Entity"):null;torn.order=t.getLong("Order");torn.counted=t.getBoolean("Counted");torn.house=t.getBoolean("House");return torn;}
+            torn.dim=t.getString("Dim");torn.pos=t.getLong("Pos");torn.entity=t.hasUUID("Entity")?t.getUUID("Entity"):null;torn.order=t.getLong("Order");torn.counted=t.getBoolean("Counted");torn.house=t.getBoolean("House");torn.burned=t.getBoolean("Burned");return torn;}
     }
     /** Which torn page a stack or a pinned page is: its writer, the stub it came from and which copy. */
     public record Ref(UUID owner,int page,int serial){}
@@ -82,7 +84,7 @@ public final class TornPages {
     /** The page a handle points to, while it is still that page: null for a copy, or for a page taken back. */
     static @Nullable Torn torn(Journals data,@Nullable Ref ref){
         if(ref==null)return null;var b=data.books().get(ref.owner());if(b==null)return null;var t=b.torn.get(ref.page());
-        return t!=null&&t.serial==ref.serial()?t:null;
+        return t!=null&&!t.burned&&t.serial==ref.serial()?t:null;
     }
     public static boolean valid(MinecraftServer server,@Nullable Ref ref){return torn(Journals.get(server),ref)!=null;}
     public static @Nullable JournalPage page(MinecraftServer server,@Nullable Ref ref){var t=torn(Journals.get(server),ref);return t==null?null:t.page.unquoted();}
@@ -188,7 +190,7 @@ public final class TornPages {
      * Returns whether there was a page to take back. A line goes to the writer if they are about and a reason is given.
      */
     public static boolean takeBack(MinecraftServer server,UUID owner,int index,@Nullable String why){
-        var data=Journals.get(server);var b=data.books().get(owner);if(b==null)return false;var t=b.torn.remove(index);if(t==null)return false;
+        var data=Journals.get(server);var b=data.books().get(owner);if(b==null)return false;var was=b.torn.get(index);if(was==null||was.burned)return false;var t=b.torn.remove(index);
         b.pages.put(index,t.page);data.setDirty();
         gone(server,t);
         var writer=server.getPlayerList().getPlayer(owner);
@@ -211,20 +213,22 @@ public final class TornPages {
     /** The pages of a writer's that are out of their journal now and match, in page order. */
     public static List<Integer> pages(MinecraftServer server,UUID owner,java.util.function.Predicate<JournalPage> which){
         var b=Journals.get(server).books().get(owner);var found=new ArrayList<Integer>();if(b==null)return found;
-        for(var e:b.torn.entrySet())if(which.test(e.getValue().page))found.add(e.getKey());
+        for(var e:b.torn.entrySet())if(!e.getValue().burned&&which.test(e.getValue().page))found.add(e.getKey());
         found.sort(null);return found;
     }
+    /** A writer's torn page out of their journal, or null if it is in its stub or (0.4.776) burned. */
+    private static @Nullable Torn out(MinecraftServer server,UUID owner,int index){var b=Journals.get(server).books().get(owner);var t=b==null?null:b.torn.get(index);return t==null||t.burned?null:t;}
     /** Where a writer's torn page is now, or null if it is not out of their journal. */
-    public static @Nullable Where where(MinecraftServer server,UUID owner,int index){var b=Journals.get(server).books().get(owner);var t=b==null?null:b.torn.get(index);return t==null?null:t.where;}
+    public static @Nullable Where where(MinecraftServer server,UUID owner,int index){var t=out(server,owner,index);return t==null?null:t.where;}
     /** Whether the House itself put the page where it is (and nobody has moved it since). */
-    public static boolean byHouse(MinecraftServer server,UUID owner,int index){var b=Journals.get(server).books().get(owner);var t=b==null?null:b.torn.get(index);return t!=null&&t.house;}
+    public static boolean byHouse(MinecraftServer server,UUID owner,int index){var t=out(server,owner,index);return t!=null&&t.house;}
     /** The page as it was left in the world, pinned up or lying, if it is there and loaded; otherwise null. */
     public static @Nullable Entity leftAs(MinecraftServer server,UUID owner,int index){
-        var b=Journals.get(server).books().get(owner);var t=b==null?null:b.torn.get(index);if(t==null||t.entity==null||t.dim.isEmpty())return null;
+        var t=out(server,owner,index);if(t==null||t.entity==null||t.dim.isEmpty())return null;
         var level=server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(t.dim)));return level==null?null:level.getEntity(t.entity);
     }
     /** The handle a torn page has now, or null if it is not out of its writer's journal. */
-    public static @Nullable Ref current(MinecraftServer server,UUID owner,int index){var b=Journals.get(server).books().get(owner);var t=b==null?null:b.torn.get(index);return t==null?null:new Ref(owner,index,t.serial);}
+    public static @Nullable Ref current(MinecraftServer server,UUID owner,int index){var t=out(server,owner,index);return t==null?null:new Ref(owner,index,t.serial);}
     /** The name a writer's torn pages carry: their journal's, or the writer's own. */
     public static String writer(MinecraftServer server,UUID owner){
         var b=Journals.get(server).books().get(owner);if(b!=null&&!b.name.isEmpty())return b.name;
@@ -238,7 +242,7 @@ public final class TornPages {
      * writer's journal, and they can take it back as ever. Returns its handle now, or null if it is not out.
      */
     public static @Nullable Ref keep(MinecraftServer server,UUID owner,int index){
-        var data=Journals.get(server);var b=data.books().get(owner);var t=b==null?null:b.torn.get(index);if(t==null)return null;
+        var data=Journals.get(server);var b=data.books().get(owner);var t=b==null?null:b.torn.get(index);if(t==null||t.burned)return null;
         gone(server,t);
         t.serial=++b.tornSerial;t.where=Where.KEPT;t.dim="";t.pos=0;t.entity=null;t.counted=false;t.house=false;data.setDirty();
         return new Ref(owner,index,t.serial);
@@ -249,7 +253,7 @@ public final class TornPages {
      * Returns the page, or null if it is not out of its writer's journal.
      */
     public static @Nullable PinnedPage turnUp(ServerLevel level,UUID owner,int index,BlockPos support,net.minecraft.core.Direction face){
-        var server=level.getServer();var data=Journals.get(server);var b=data.books().get(owner);var t=b==null?null:b.torn.get(index);if(t==null)return null;
+        var server=level.getServer();var data=Journals.get(server);var b=data.books().get(owner);var t=b==null?null:b.torn.get(index);if(t==null||t.burned)return null;
         gone(server,t);
         t.serial=++b.tornSerial;
         var pinned=PinnedPage.create(level,support,face,face.toYRot(),new Ref(owner,index,t.serial),writer(server,owner),glance(t.page));
@@ -259,6 +263,16 @@ public final class TornPages {
         return pinned;
     }
 
+    /**
+     * 0.4.776: a torn page burned (Until Evening's bins, labyrinth.LowryFire): gone for good, not back in its stub. The stub stays torn,
+     * with nothing on it, and its writer cannot take it back; every copy is blank. True if the handle was the page.
+     */
+    public static boolean burn(MinecraftServer server,@Nullable Ref ref){
+        var data=Journals.get(server);var t=torn(data,ref);if(t==null)return false;
+        gone(server,t);
+        t.burned=true;t.page=JournalPage.BLANK;t.serial=++data.books().get(ref.owner()).tornSerial;t.where=Where.KEPT;t.dim="";t.pos=0;t.entity=null;t.counted=false;t.house=false;
+        data.setDirty();return true;
+    }
     /** The writer takes their own page back: from the stub in their journal, or from the page itself. */
     public static boolean reclaim(ServerPlayer p,int index){
         var data=Journals.get(p.server);if(!data.carries(p))return false;

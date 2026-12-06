@@ -196,6 +196,11 @@ public final class LowryTexts {
     public static final String TABLE="There's room inside. It's warm, and there's something hot every night. All it costs is your camp's box.",
         BRING_BOX="Bring the box",NO="No",TABLE_WELCOME="Welcome in. Let's all stay friends.",TABLE_NO="Suit yourself.";
     public static final String FED="Cope sets a plate down in front of you. It's hot.";
+    /** 0.4.776: Walt's letter, asked of one reader on day 17, the replies and his answers; his leave, aloud that day; Ada's. */
+    public static final String LETTER_ASK="It's to my daughter. Her address is on it. Will you see that it gets to her?",I_WILL="I will",I_CANT="I can't",
+        LETTER_THANKS="Thank you.",LETTER_ALL_RIGHT="All right.";
+    public static final String LEAVE="Listen, all of you. When I go, and I'm going, use me. I mean it. Feed the boy.",
+        ADA_USE="If I go before you, use me. I'm telling you now so you'll know I meant it.";
     /** 0.4.776: a hand on the camp's bin with something that will not burn. */
     public static final String BIN_NO="That won't burn.";
     /** 0.4.774: what each of the Ashby six says when a reader gives them something of the terminal's to eat, and anyone else. */
