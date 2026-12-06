@@ -96,6 +96,13 @@ public final class TetherTests {
     @AfterBatch(batch="tether_the_last_solid_block") public static void done39(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_clip_acts_outside_and_in_the_halls") public static void done40(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_clip_keeps_out_of_rooms_that_catch_falls") public static void done41(ServerLevel l){close();}
+    @AfterBatch(batch="tether_a_fall_that_would_kill_is_caught") public static void done42(ServerLevel l){close();}
+    @AfterBatch(batch="tether_a_fall_that_would_not_kill_is_not_caught") public static void done43(ServerLevel l){close();}
+    @AfterBatch(batch="tether_once_a_house_day") public static void done44(ServerLevel l){close();}
+    @AfterBatch(batch="tether_only_the_owner_carrying_it_is_caught") public static void done45(ServerLevel l){close();}
+    @AfterBatch(batch="tether_far_from_the_last_block_they_are_set_down_below") public static void done46(ServerLevel l){close();}
+    @AfterBatch(batch="tether_below_the_floor_the_line_takes_them_back") public static void done47(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_clip_catches_before_the_strip") public static void done48(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
      * miniature and name on the stair; dealt from depth 8 to a reader who has heard the growl, and never again once finished. */
@@ -698,8 +705,9 @@ public final class TetherTests {
         h.succeed();
     }
     /** A player set down with their feet at a block, on the ground or not, and still. */
-    private static void stand(ServerPlayer p,BlockPos feet,boolean ground){
-        p.teleportTo(p.serverLevel(),feet.getX()+.5,feet.getY(),feet.getZ()+.5,0,0);p.setDeltaMovement(Vec3.ZERO);p.setOnGround(ground);
+    private static void stand(ServerPlayer p,BlockPos feet,boolean ground){stand(p,p.serverLevel(),feet,ground);}
+    private static void stand(ServerPlayer p,ServerLevel l,BlockPos feet,boolean ground){
+        p.teleportTo(l,feet.getX()+.5,feet.getY(),feet.getZ()+.5,0,0);p.setDeltaMovement(Vec3.ZERO);p.setOnGround(ground);
     }
 
     /** 0.4.781: the clip acts out in the world and in the House's halls; never within a story, and never for a creative player or a spectator. */
@@ -724,6 +732,125 @@ public final class TetherTests {
         h.assertTrue(n>0,"there are hazard rooms");
         h.assertFalse(TetherClip.catchesFalls(null),"the halls catch nothing of their own");
         h.succeed();
+    }
+
+    /** A reader out in the world with their own clip, hurtable, standing on a stone the clip has noted. */
+    private static ServerPlayer clipped(LiteraryTests.Fixture f,String name,BlockPos ground){
+        var p=NativeTestPlayers.survival(f.h,name);f.players.add(p);vulnerable(p);
+        p.getInventory().add(LiteraryVignettes.mark(p,P,"Clip",new ItemStack(TetherRegistry.CLIP.get())));
+        f.h.getLevel().setBlockAndUpdate(ground,Blocks.STONE.defaultBlockState());stand(p,ground.above(),true);TetherClip.track(p);
+        return p;
+    }
+    /** Whether a fall's damage to the player is caught, as the game's damage would ask. */
+    private static boolean caught(ServerPlayer p,float damage){
+        var e=new net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre(p,new net.neoforged.neoforge.common.damagesource.DamageContainer(p.damageSources().fall(),damage));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(e);return e.getNewDamage()<damage;
+    }
+    private static void clear(GameTestHelper h,BlockPos... at){for(var b:at)h.getLevel().setBlockAndUpdate(b,Blocks.AIR.defaultBlockState());}
+
+    /** 0.4.781: a fall that would kill is caught: the reader alive, unhurt, standing on the last solid block, and the day's save spent. */
+    @GameTest(template="empty",batch="tether_a_fall_that_would_kill_is_caught",timeoutTicks=200)
+    public static void aFallThatWouldKillIsCaught(GameTestHelper h){
+        var f=fixture(h);var ground=h.absolutePos(new BlockPos(1,1,1));var p=clipped(f,"tether_caught",ground);
+        try{
+            stand(p,ground.above(11).east(3),false);p.fallDistance=12;
+            p.hurt(p.damageSources().fall(),40);
+            h.assertTrue(p.isAlive()&&p.getHealth()==p.getMaxHealth(),"alive and unhurt: "+p.getHealth());
+            h.assertTrue(p.position().distanceTo(Vec3.atBottomCenterOf(ground.above()))<.01&&p.fallDistance==0,"standing on the block they last stood on: "+p.position()+", falling "+p.fallDistance);
+            h.assertTrue(TetherClip.spentToday(p),"the day's save spent");
+        }finally{clear(h,ground);}
+        close();h.succeed();
+    }
+
+    /** 0.4.781: an ordinary drop hurts as it would, and spends nothing. */
+    @GameTest(template="empty",batch="tether_a_fall_that_would_not_kill_is_not_caught",timeoutTicks=200)
+    public static void aFallThatWouldNotKillIsNotCaught(GameTestHelper h){
+        var f=fixture(h);var ground=h.absolutePos(new BlockPos(1,1,1));var p=clipped(f,"tether_drop",ground);
+        try{p.hurt(p.damageSources().fall(),4);h.assertTrue(p.getHealth()<p.getMaxHealth(),"hurt as a drop hurts: "+p.getHealth());h.assertFalse(TetherClip.spentToday(p),"nothing spent");}
+        finally{clear(h,ground);}
+        close();h.succeed();
+    }
+
+    /** 0.4.781: once a House day: a second lethal fall the same day is not caught; the next day's is. */
+    @GameTest(template="empty",batch="tether_once_a_house_day",timeoutTicks=200)
+    public static void onceAHouseDay(GameTestHelper h){
+        var f=fixture(h);var ground=h.absolutePos(new BlockPos(1,1,1));var p=clipped(f,"tether_daily",ground);
+        try{
+            h.assertTrue(caught(p,40),"the first is caught");
+            h.assertFalse(caught(p,40),"a second the same day is not");
+            var o=p.server.overworld();o.setDayTime(o.getDayTime()+24000);
+            h.assertFalse(TetherClip.spentToday(p),"the next day, wound again");
+            h.assertTrue(caught(p,40),"and the next day's is caught");
+        }finally{clear(h,ground);}
+        close();h.succeed();
+    }
+
+    /** 0.4.781: only the owner carrying their own clip is caught: not with another's clip, not with none, not in creative. */
+    @GameTest(template="empty",batch="tether_only_the_owner_carrying_it_is_caught",timeoutTicks=200)
+    public static void onlyTheOwnerCarryingItIsCaught(GameTestHelper h){
+        var f=fixture(h);var ground=h.absolutePos(new BlockPos(1,1,1));
+        try{
+            var other=NativeTestPlayers.survival(h,"tether_lender");f.players.add(other);
+            var borrower=NativeTestPlayers.survival(h,"tether_borrower");f.players.add(borrower);vulnerable(borrower);
+            borrower.getInventory().add(LiteraryVignettes.mark(other,P,"Clip",new ItemStack(TetherRegistry.CLIP.get())));
+            h.assertFalse(caught(borrower,40),"another's clip does nothing");
+            var bare=NativeTestPlayers.survival(h,"tether_bare");f.players.add(bare);vulnerable(bare);
+            h.assertFalse(caught(bare,40),"no clip, nothing");
+            var maker=clipped(f,"tether_maker",ground);maker.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            h.assertFalse(caught(maker,40)||TetherClip.spentToday(maker),"never in creative");
+            var owner=clipped(f,"tether_owner",ground);h.assertTrue(caught(owner,40),"the owner, carrying it, is caught");
+        }finally{clear(h,ground);}
+        close();h.succeed();
+    }
+
+    /** 0.4.781: farther than 64 blocks from the last solid block, the reader is set down on the topmost solid block of their own column. */
+    @GameTest(template="empty",batch="tether_far_from_the_last_block_they_are_set_down_below",timeoutTicks=400)
+    public static void farFromTheLastBlockTheyAreSetDownBelow(GameTestHelper h){
+        var f=fixture(h);var far=h.absolutePos(new BlockPos(1,1,1)).east(TetherClip.REACH+6);var near=h.absolutePos(new BlockPos(1,1,1));
+        try{
+            var p=clipped(f,"tether_glide",far);h.getLevel().setBlockAndUpdate(near,Blocks.STONE.defaultBlockState());
+            stand(p,near.above(11),false);p.hurt(p.damageSources().fall(),40);
+            var l=h.getLevel();var feet=BlockPos.containing(p.position());
+            h.assertTrue(p.isAlive()&&feet.getX()==near.getX()&&feet.getZ()==near.getZ()&&feet.getY()<=near.getY()+3,"set down in their own column, not far back: "+p.position()+" for "+near);
+            h.assertTrue(l.getBlockState(feet.below()).isFaceSturdy(l,feet.below(),net.minecraft.core.Direction.UP)&&l.getBlockState(feet).getCollisionShape(l,feet).isEmpty(),"standing on solid ground: "+l.getBlockState(feet.below())+" under, "+l.getBlockState(feet)+" at their feet");
+        }finally{clear(h,far,near);}
+        close();h.succeed();
+    }
+
+    /** 0.4.781: below the world's floor, the line takes the reader back to their last solid block wherever it is, another dimension too;
+     * with none, to where they would wake. */
+    @GameTest(template="empty",batch="tether_below_the_floor_the_line_takes_them_back",timeoutTicks=400)
+    public static void belowTheFloorTheLineTakesThemBackWherever(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};var hall=f.origin.above();var l=h.getLevel();
+        var under=h.absolutePos(new BlockPos(1,1,1)).atY(l.getMinBuildHeight()-6);
+        h.startSequence()
+            .thenExecute(()->{f.in.setBlockAndUpdate(hall,Blocks.STONE.defaultBlockState());
+                p[0]=clipped(f,"tether_void",h.absolutePos(new BlockPos(1,1,1)));TetherClip.forget(p[0]);
+                p[0].teleportTo(f.in,hall.getX()+.5,hall.getY()+1,hall.getZ()+.5,0,0);p[0].setOnGround(true);TetherClip.track(p[0]);
+                h.assertTrue(TetherClip.stood(p[0])!=null&&TetherClip.stood(p[0]).level().equals(f.in.dimension()),"their last block is in the halls: "+TetherClip.stood(p[0]));
+                stand(p[0],l,under,false);
+                p[1]=clipped(f,"tether_void_bare",h.absolutePos(new BlockPos(3,1,1)));TetherClip.forget(p[1]);stand(p[1],l,under.east(2),false);})
+            .thenIdle(2)
+            .thenExecute(()->{
+                h.assertTrue(p[0].level()==f.in&&p[0].position().distanceTo(Vec3.atBottomCenterOf(hall.above()))<.01,"back on their last block in the halls: "+p[0].level().dimension().location()+" "+p[0].position());
+                h.assertTrue(TetherClip.spentToday(p[0])&&p[0].isAlive(),"saved, and the day spent");
+                var o=p[1].server.overworld();var spawn=o.getSharedSpawnPos();int radius=o.getGameRules().getInt(net.minecraft.world.level.GameRules.RULE_SPAWN_RADIUS)+1;
+                h.assertTrue(p[1].level()==o&&p[1].getY()>l.getMinBuildHeight()&&Math.abs(p[1].getX()-spawn.getX())<=radius&&Math.abs(p[1].getZ()-spawn.getZ())<=radius,"with none, where they would wake, within the spawn's reach: "+p[1].position()+" for "+spawn+" and "+radius);
+                clear(h,h.absolutePos(new BlockPos(1,1,1)),h.absolutePos(new BlockPos(3,1,1)));f.in.setBlockAndUpdate(hall,Blocks.AIR.defaultBlockState());})
+            .thenSucceed();
+    }
+
+    /** 0.4.781: a reader with both the clip and the Strip: the clip catches the fall, and the Strip's day is left for another death. */
+    @GameTest(template="empty",batch="tether_the_clip_catches_before_the_strip",timeoutTicks=200)
+    public static void theClipCatchesBeforeTheStrip(GameTestHelper h){
+        var f=fixture(h);var ground=h.absolutePos(new BlockPos(1,1,1));var p=clipped(f,"tether_strip",ground);
+        try{
+            p.getInventory().add(LiteraryVignettes.mark(p,LabyrinthPlace.THE_LIST,"Strip",Keepsakes.named(Items.STRING,"A strip of the feed sack")));
+            stand(p,ground.above(11),false);p.hurt(p.damageSources().fall(),40);
+            h.assertTrue(TetherClip.spentToday(p)&&p.getHealth()==p.getMaxHealth(),"the clip caught it: "+p.getHealth());
+            h.assertFalse(Keepsakes.record(p).contains("StripDay"),"the Strip's day is left: "+Keepsakes.record(p));
+        }finally{clear(h,ground);}
+        close();h.succeed();
     }
 
     private static net.minecraft.resources.ResourceLocation id(String space,String path){return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(space,path);}
