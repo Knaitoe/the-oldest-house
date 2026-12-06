@@ -23,6 +23,8 @@ public final class UntilEveningHungerTests {
     @AfterBatch(batch="until_evening_hunger_falls") public static void falls(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_hunger_never_kills") public static void neverKills(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_hunger_put_back") public static void putBack(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_hunger_died") public static void died(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_hunger_logged_in") public static void loggedIn(ServerLevel l){UntilEveningTests.close();}
 
     /** A reader made with this food bar, sent in and ridden to the bay with B's door open. The bar is the one they stepped onto the coach
      * with. */
@@ -134,6 +136,44 @@ public final class UntilEveningHungerTests {
                 h.assertTrue(d.getFoodLevel()==17&&d.getSaturationLevel()==5&&Math.abs(d.getExhaustionLevel()-1.5F)<1e-4,"put back: "+d.getFoodLevel()+", "+d.getSaturationLevel()+", "+d.getExhaustionLevel());
                 h.assertFalse(f.own(c[0],P).contains("LowryFood"),"the snapshot is spent");
                 h.assertFalse(LowryHunger.faint(c[0]),"not slow outside");})
+            .thenSucceed();
+    }
+
+    static void putBack(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p){
+        var d=p.getFoodData();
+        h.assertTrue(d.getFoodLevel()==17&&d.getSaturationLevel()==5&&Math.abs(d.getExhaustionLevel()-1.5F)<1e-4,"put back: "+d.getFoodLevel()+", "+d.getSaturationLevel()+", "+d.getExhaustionLevel());
+        h.assertFalse(f.own(p,P).contains("LowryFood"),"the snapshot is spent");
+    }
+
+    /** A reader who dies in the place has their bar put back as they come back to life (the final review of part 4). */
+    @GameTest(template="empty",batch="until_evening_hunger_died",timeoutTicks=4000)
+    public static void dyingPutsTheBarBack(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        in(h,f,c,hungryAtBay(h,f,c,"died",17,5,1.5F))
+            .thenExecute(()->LowryHunger.gauge(c[0],0))
+            .thenIdle(2)
+            .thenExecute(()->{
+                var p=c[0];p.invulnerableTime=0;p.hurt(p.damageSources().genericKill(),Float.MAX_VALUE);h.assertFalse(p.isAlive(),"dead");
+                var fresh=p.server.getPlayerList().respawn(p,false,net.minecraft.world.entity.Entity.RemovalReason.KILLED);fresh.connection.player=fresh;
+                f.players.remove(p);f.players.add(fresh);c[0]=fresh;})
+            .thenWaitUntil(()->putBack(h,f,c[0]))
+            .thenSucceed();
+    }
+
+    /** A reader who logs out in the place and back in, as across a restart, still has their bar put back when they leave: their own record
+     * says it is held (the final review of part 4). */
+    @GameTest(template="empty",batch="until_evening_hunger_logged_in",timeoutTicks=4000)
+    public static void loggingBackInThenLeavingPutsTheBarBack(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var id=new java.util.UUID[1];
+        in(h,f,c,hungryAtBay(h,f,c,"relog",17,5,1.5F))
+            .thenExecute(()->LowryHunger.gauge(c[0],0))
+            .thenIdle(2)
+            .thenExecute(()->{var p=c[0];id[0]=p.getUUID();f.players.remove(p);NativeTestPlayers.remove(p);})
+            .thenIdle(5)
+            .thenExecute(()->{var back=NativeTestPlayers.survival(h,"relog",id[0]);f.players.add(back);f.arrive(back,P);c[0]=back;})
+            .thenIdle(5)
+            .thenExecute(()->{h.assertTrue(c[0].getFoodData().getFoodLevel()==0,"still the stay's gauge inside: "+c[0].getFoodData().getFoodLevel());f.leave(c[0]);})
+            .thenWaitUntil(()->putBack(h,f,c[0]))
             .thenSucceed();
     }
 

@@ -19,6 +19,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -172,18 +173,13 @@ public final class LowryBox {
         return true;
     }
     private static void count(CompoundTag own,String key,int who){var t=own.getCompound(key);var k=Integer.toString(who);t.putInt(k,t.getInt(k)+1);own.put(key,t);}
-    /** The terminal's food of this run a reader has on them: their inventory, and what they carry on the pointer. */
-    static int held(Player p,long run,ItemStack carried){
-        var inv=p.getInventory();int n=0;
-        for(int i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(LowryHunger.terminalFood(s,run))n+=s.getCount();}
-        return n+(LowryHunger.terminalFood(carried,run)?carried.getCount():0);
-    }
-    /** The box closed: what the reader has on them now against what they had as they opened it. A rise is taken from the box (own
-     * "TookMore"), and seen or not; a fall was put back, and is not recorded. */
-    static void closed(ServerPlayer p,UntilEvening.Run r,int had,int now){
-        if(now<=had)return;
+    /** The box closed: what the reader's own hands moved out of it, less what they put in. More out than in was taken from the box (own
+     * "TookMore"), and seen if anyone saw them at a moment of taking ({@code saw}, a seenBy result, or -1); more in was put back, and is
+     * not recorded. (The final review of part 4: what reaches their inventory by other ways while the box is open is not counted.) */
+    static void closed(ServerPlayer p,UntilEvening.Run r,int net,int saw){
+        if(net<=0)return;
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
-        own.putInt("TookMore",own.getInt("TookMore")+now-had);LowryPeople.seen(p,r.base,own);
+        own.putInt("TookMore",own.getInt("TookMore")+net);LowryPeople.witnessed(p,r.base,own,saw);
         LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
     }
 
@@ -206,10 +202,10 @@ public final class LowryBox {
      * three rows (the client draws it as one). */
     static class Menu extends AbstractContainerMenu {
         final UntilEvening.Run run;final Stock box;
-        /** The terminal's food the reader had on them as they opened the box. */
-        final int had;
+        /** What this reader's own clicks have moved out of the box, less what they moved in; and who first saw them take, or -1. */
+        int net,saw=-1;
         Menu(int id,Inventory inv,UntilEvening.Run r){
-            super(MenuType.GENERIC_9x3,id);run=r;box=r.box;box.startOpen(inv.player);had=held(inv.player,r.id,ItemStack.EMPTY);
+            super(MenuType.GENERIC_9x3,id);run=r;box=r.box;box.startOpen(inv.player);
             for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(box,col+row*9,8+col*18,18+row*18){
                 @Override public boolean mayPlace(ItemStack s){return box.canPlaceItem(getContainerSlot(),s);}
             });
@@ -225,8 +221,14 @@ public final class LowryBox {
             return was;
         }
         @Override public boolean stillValid(Player p){return UntilEvening.run(run.base)==run&&p.isAlive()&&p.distanceToSqr(Vec3.atCenterOf(run.base.offset(LowrySite.BOX)))<64;}
+        /** Every click, drag, quick move, swap or throw goes through here: the box's count before and after is what this reader moved. */
+        @Override public void clicked(int slot,int button,ClickType type,Player p){
+            int before=count(box);super.clicked(slot,button,type,p);int after=count(box);
+            if(after<before&&saw==-1&&p instanceof ServerPlayer sp)saw=LowryPeople.seenBy(sp.serverLevel(),run.base,sp);
+            net+=before-after;
+        }
         @Override public void removed(Player p){
-            if(p instanceof ServerPlayer sp)closed(sp,run,had,held(sp,run.id,getCarried()));
+            if(p instanceof ServerPlayer sp)closed(sp,run,net,saw);
             super.removed(p);box.stopOpen(p);
         }
     }

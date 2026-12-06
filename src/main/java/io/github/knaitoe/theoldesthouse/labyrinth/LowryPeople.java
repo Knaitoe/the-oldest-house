@@ -240,8 +240,10 @@ public final class LowryPeople {
         return -1;
     }
     /** Seen or not, as a reader takes more than their share: if seen, it is recorded, and a person who saw says so to them. */
-    static boolean seen(ServerPlayer p,BlockPos base,CompoundTag own){
-        int w=seenBy(p.serverLevel(),base,p);if(w==-1)return false;
+    static boolean seen(ServerPlayer p,BlockPos base,CompoundTag own){return witnessed(p,base,own,seenBy(p.serverLevel(),base,p));}
+    /** A taking seen by {@code w} (a {@link #seenBy} result) is recorded, and the person who saw says so; -1 records nothing. */
+    static boolean witnessed(ServerPlayer p,BlockPos base,CompoundTag own,int w){
+        if(w==-1)return false;
         own.putInt("SeenTaking",own.getInt("SeenTaking")+1);
         if(w>=0){
             var line=ashby(w)?LowryTexts.SAW[w]:LowryTexts.SAW_ANYONE;var a=find(p.serverLevel(),base,w);

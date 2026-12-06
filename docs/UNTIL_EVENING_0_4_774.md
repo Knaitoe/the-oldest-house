@@ -110,8 +110,9 @@ What they say when given something:
 | Daniel | "Thank you." |
 | Anyone else | "Thank you." |
 
-**Taking from the box.** The terminal's food a reader has on them is counted as the box opens and again as it closes. If they have more,
-they took it. If they have less, they put it back, and that is not recorded.
+**Taking from the box.** While the box is open, what the reader's own hands move out of it and into it is counted. As it closes, more
+out than in was taken. More in than out was put back, and that is not recorded. Whatever reaches their hands in another way while the
+box is open, such as the morning's share, is not counted. Anyone who sees them at the moment they take something has seen it.
 
 ## Who sees
 
@@ -154,7 +155,7 @@ The tests are in the Until Evening namespace.
 - food from outside does nothing, and the terminal's food feeds;
 - the bar falls each day;
 - it never kills;
-- leaving puts the bar back;
+- leaving puts the bar back, and so do dying and logging back in before leaving;
 - the terminal's food is what it should be.
 
 `UntilEveningBoxTests`:
@@ -170,4 +171,5 @@ The tests are in the Until Evening namespace.
 - taking Daniel's share;
 - taking more from the box, unseen and seen;
 - putting back is not taking;
+- what reaches the reader's hands while the box is open is not taking;
 - nobody sees in the dark.

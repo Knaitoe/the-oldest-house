@@ -36,6 +36,7 @@ public final class UntilEveningBoxTests {
     @AfterBatch(batch="until_evening_box_seen") public static void seen(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_box_put_back") public static void putBack(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_box_dark") public static void dark(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_box_arrives") public static void arrives(ServerLevel l){UntilEveningTests.close();}
 
     static BlockPos box(LiteraryTests.Fixture f){return f.base(P).offset(LowrySite.BOX);}
     /** A reader puts a hand on the box's cell, as a click would. */
@@ -337,6 +338,23 @@ public final class UntilEveningBoxTests {
                 p.containerMenu.clicked(mine,0,ClickType.QUICK_MOVE,p);p.closeContainer();
                 h.assertTrue(LowryBox.count(box)>was,"it went in: "+was+" to "+LowryBox.count(box));
                 h.assertFalse(f.own(p,P).contains("TookMore"),"nothing taken");})
+            .thenSucceed();
+    }
+
+    /** What reaches the reader's hands while the box stands open (a share handed to them, something owed them) was not taken from it;
+     * only what their own hands move out of the box counts (the final review of part 4). */
+    @GameTest(template="empty",batch="until_evening_box_arrives",timeoutTicks=4000)
+    public static void whatComesWhileTheBoxIsOpenIsNotTaken(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"arrives")
+            .thenExecute(()->toDayFour(f))
+            .thenExecute(()->{
+                var p=c[0];atBox(f,p);turn(f,p,LowryPeople.RO);
+                h.assertTrue(open(f,p),"opened");
+                var own=f.own(p,P);LowryThings.lend(p,LowryThings.food(LowryThings.Food.CRACKERS,2),own.getLong("LowryRun"),own);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);
+                p.closeContainer();
+                h.assertFalse(f.own(p,P).contains("TookMore"),"nothing taken: "+f.own(p,P).getInt("TookMore"));
+                h.assertFalse(f.own(p,P).contains("SeenTaking"),"nobody saw a taking");})
             .thenSucceed();
     }
 
