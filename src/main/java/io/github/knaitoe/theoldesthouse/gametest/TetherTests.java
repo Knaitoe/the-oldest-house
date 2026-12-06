@@ -45,7 +45,7 @@ public final class TetherTests {
     private static boolean unsuited(ServerPlayer p){return p.getAttribute(Attributes.GRAVITY).getModifier(Tether.GRAVITY_ID)==null&&p.getAttribute(Attributes.JUMP_STRENGTH).getModifier(Tether.JUMP_ID)==null;}
     private static void commit(LiteraryTests.Fixture f,ServerPlayer p){f.h.assertTrue(Tether.useHatch(p,LiteraryVignettes.base(p,P).offset(TetherSite.INNER_HATCH)),"the inner hatch takes the reader");}
     // Each case its own batch: a fixture swaps the House's saved data and closes the one before it, so cases run one at a time.
-    @AfterBatch(batch="tether_place_is_wired_and_not_dealt") public static void done0(ServerLevel l){close();}
+    @AfterBatch(batch="tether_place_is_wired_and_dealt_after_the_growl") public static void done0(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_station_is_built_whole") public static void done1(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_station_stands_in_the_void") public static void done2(ServerLevel l){close();}
     @AfterBatch(batch="tether_coming_in_puts_the_reader_in_the_module") public static void done3(ServerLevel l){close();}
@@ -63,11 +63,15 @@ public final class TetherTests {
     @AfterBatch(batch="tether_the_gap_is_a_door_ahead") public static void done15(ServerLevel l){close();}
     @AfterBatch(batch="tether_a_committed_reader_comes_back_into_the_airlock") public static void done16(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_gap_is_seen_against_the_stars") public static void done17(ServerLevel l){close();}
+    @AfterBatch(batch="tether_reaching_the_far_hatch_ends_the_walk") public static void done18(ServerLevel l){close();}
+    @AfterBatch(batch="tether_a_committed_reader_comes_back_where_their_beat_is") public static void done19(ServerLevel l){close();}
+    @AfterBatch(batch="tether_a_committed_readers_copy_is_kept_while_away") public static void done20(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_line_pulls_back_from_just_beyond_reach") public static void done21(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
-     * miniature and name on the stair, and not dealt at any depth. */
-    @GameTest(template="empty",batch="tether_place_is_wired_and_not_dealt",timeoutTicks=2000)
-    public static void placeIsWiredAndNotDealt(GameTestHelper h){
+     * miniature and name on the stair; dealt from depth 8 to a reader who has heard the growl, and never again once finished. */
+    @GameTest(template="empty",batch="tether_place_is_wired_and_dealt_after_the_growl",timeoutTicks=2000)
+    public static void placeIsWiredAndDealtFromDepthEightAfterTheGrowl(GameTestHelper h){
         var f=fixture(h);
         h.assertTrue(LabyrinthPlace.byId("tether")==P&&P.slot()==262,"the id names the place, slot 262");
         h.assertTrue(LiteraryRooms.isLiterary(P)&&LiteraryRooms.outside(P)&&P.kind()==LabyrinthPlace.Kind.ONE_SHOT,"a one-shot story outside");
@@ -78,8 +82,13 @@ public final class TetherTests {
         h.assertTrue(LiteraryTexts.hint(P)!=null&&!LiteraryTexts.hint(P).toLowerCase(Locale.ROOT).contains("space"),"a hint that does not name space");
         var d=new LabyrinthData();var id=UUID.randomUUID();
         for(int i=0;i<12;i++)d.pushReturn(id,new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));
+        h.assertTrue(!Tether.dealable(7,1)&&!Tether.dealable(8,0)&&Tether.dealable(8,1),"dealt from depth eight, to a reader who has heard the growl");
         h.assertTrue(d.returnDepth(id)>=Tether.DEPTH,"the reader is deep enough");
-        h.assertFalse(Tether.dealable(d,id)||LiteraryVignettes.canDeal(d,id,P),"not dealt in part 1, at any depth");
+        h.assertFalse(Tether.dealable(d,id)||LiteraryVignettes.canDeal(d,id,P),"not dealt before the growl has been heard");
+        Growl.GrowlData.get(f.in.getServer()).noteHeard(id);
+        h.assertTrue(Tether.dealable(d,id)&&LiteraryVignettes.canDeal(d,id,P),"dealt once it has");
+        var done=LiteraryVignettes.personal(d,id,P);done.putBoolean("Completed",true);LiteraryVignettes.save(d,id,P,done);
+        h.assertFalse(Tether.dealable(d,id)||LiteraryVignettes.canDeal(d,id,P),"never dealt again once finished");
         h.assertTrue(DoorBleed.own(P)==DoorBleed.TETHER,"its own door");
         h.assertTrue(MiniatureNotes.flavour(P).contains("thimble"),"its miniature");
         h.assertTrue(StaircaseProse.place("tether").equals("the station above the Earth"),"its name on the stair");
@@ -306,6 +315,62 @@ public final class TetherTests {
         h.assertTrue(in>=60,"the gap takes away a door's worth of stars: "+in);
         h.assertTrue(ring>=2*in*.6,"and there are stars as thick round its edge, so the door's outline reads: "+ring+" round "+in);
         h.succeed();
+    }
+
+    /** The walk ends at the far hatch: half way along the reader is still on it; within two blocks of the bulkhead they are on the
+     * second tether's beat. The hatch does not open. */
+    @GameTest(template="empty",batch="tether_reaching_the_far_hatch_ends_the_walk",timeoutTicks=4000)
+    public static void reachingTheFarHatchEndsTheWalk(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("tether_walk",P);commit(f,p[0]);}).thenIdle(Tether.OUTER_OPENS+2)
+            .thenExecute(()->f.at(p[0],P,.5,0,-70)).thenIdle(2)
+            .thenExecute(()->{h.assertTrue(Tether.beat(p[0])==2,"half way along, still the walk");f.at(p[0],P,.5,0,-132.5);}).thenIdle(2)
+            .thenExecute(()->{h.assertTrue(Tether.beat(p[0])==3,"at the far hatch, the second tether's beat");
+                var far=f.base(P).offset(TetherSite.FAR_HATCH);var door=f.level(P).getBlockState(far);
+                h.assertTrue(door.getBlock() instanceof DoorBlock&&!door.getValue(DoorBlock.OPEN)&&LiteraryVignettes.retreatLocked(p[0]),"the hatch is shut and stays so");}));
+    }
+
+    /** A committed reader on the second tether's beat who went some other way and comes back through the House's door is set down by
+     * the far hatch, beside the second clip, on that beat. */
+    @GameTest(template="empty",batch="tether_a_committed_reader_comes_back_where_their_beat_is",timeoutTicks=4000)
+    public static void aCommittedReaderComesBackWhereTheirBeatIs(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("tether_beat",P);commit(f,p[0]);}).thenIdle(Tether.OUTER_OPENS+2)
+            .thenExecute(()->f.at(p[0],P,.5,0,-132.5)).thenIdle(2)
+            .thenExecute(()->{h.assertTrue(Tether.beat(p[0])==3,"on the second tether's beat");f.leave(p[0]);}).thenIdle(2)
+            .thenExecute(()->{f.arrive(p[0],P);var r=rel(f,p[0]);
+                h.assertTrue(r.distanceTo(Vec3.atBottomCenterOf(TetherSite.HOLD_AT))<=2,"by the far hatch, beside the second clip: "+r);
+                h.assertTrue(Tether.beat(p[0])==3&&Tether.locked(p[0]),"still on that beat, still held");}));
+    }
+
+    /** A committed reader who is away in the halls keeps their copy: a second reader through Tether's door is given another. */
+    @GameTest(template="empty",batch="tether_a_committed_readers_copy_is_kept_while_away",timeoutTicks=12000)
+    public static void aCommittedReadersCopyIsKeptForThemWhileAway(GameTestHelper h){
+        var f=fixture(h);SceneInstances.fixtureCap(2);var server=f.in.getServer();
+        h.assertTrue(LabyrinthBuilder.buildOne(server,P),"the House builds the station");f.built.add(P);
+        var a=NativeTestPlayers.survival(h,"tether_keeper");var b=NativeTestPlayers.survival(h,"tether_second");f.players.add(a);f.players.add(b);
+        for(var q:List.of(a,b)){q.teleportTo(f.in,f.origin.getX()+.5,f.origin.getY()+2,f.origin.getZ()+.5,0,0);q.setNoGravity(true);}
+        int[] copy={-1,-1};
+        h.startSequence()
+            .thenWaitUntil(()->{var e=SceneInstances.enter(a,P);h.assertTrue(e.door()!=null&&!SceneInstances.building(),"the keeper's door opens");copy[0]=e.copy();})
+            .thenExecute(()->f.chunks.hold(f.out,IndianLakeRooms.bounds(SceneInstances.base(server,P,copy[0]),P))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"their copy is resident"))
+            .thenExecute(()->{var at=SceneInstances.base(server,P,copy[0]);a.teleportTo(f.out,at.getX()+.5,at.getY(),at.getZ()-3,180,0);a.setNoGravity(true);LiteraryVignettes.onArrive(a,P);
+                h.assertTrue(Tether.useHatch(a,at.offset(TetherSite.INNER_HATCH)),"the keeper is committed");f.leave(a);})
+            .thenWaitUntil(()->{var e=SceneInstances.enter(b,P);h.assertTrue(e.door()!=null&&!SceneInstances.building(),"the second reader's door opens");copy[1]=e.copy();})
+            .thenExecute(()->h.assertTrue(copy[1]!=copy[0],"the second reader is given another copy, not the keeper's: "+copy[0]+" and "+copy[1]))
+            .thenExecute(()->{SceneInstances.fixtureCap(null);SceneInstances.clear();}).thenSucceed();
+    }
+
+    /** The line draws a reader back from just beyond its reach; it holds beside the airlock's walls too, where only the module's and
+     * the airlock's insides let a reader be; and a reader carried far off is set down on the hull, clear of the airlock's wall. */
+    @GameTest(template="empty",batch="tether_the_line_pulls_back_from_just_beyond_reach",timeoutTicks=4000)
+    public static void theLinePullsBackFromJustBeyondReach(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("tether_pull",P);commit(f,p[0]);}).thenIdle(Tether.OUTER_OPENS+2)
+            .thenExecute(()->f.at(p[0],P,4.6,0,-40)).thenIdle(1)
+            .thenExecute(()->{h.assertTrue(p[0].getDeltaMovement().x<0,"drawn back toward the hull: "+p[0].getDeltaMovement());f.at(p[0],P,-2.6,0,-11);}).thenIdle(1)
+            .thenExecute(()->{var v=p[0].getDeltaMovement();h.assertTrue(v.x>0&&v.z<0,"beside the airlock's wall the line holds too: "+v);f.at(p[0],P,9,1,-13.4);}).thenIdle(1)
+            .thenExecute(()->{var r=rel(f,p[0]);h.assertTrue(r.z<=-13.5&&r.x>-2&&r.x<3,"set down on the hull, clear of the airlock's wall: "+r);}));
     }
 
     private static net.minecraft.resources.ResourceLocation id(String space,String path){return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(space,path);}

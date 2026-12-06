@@ -30,7 +30,11 @@ public final class TetherSite {
     public static final int HULL_SOUTH=-14,HULL_NORTH=-134,HULL_WEST=-2,HULL_EAST=2,RAIL_X=-2;
     /** The hatch at the hull's far end, in a bulkhead, and the other clip on the rail beside it. */
     public static final BlockPos FAR_HATCH=new BlockPos(0,0,-135),SECOND_CLIP=new BlockPos(-2,0,-134);
-    /** The story's end: the far hatch, where part 2's second tether is. */
+    /** Where a reader stands with a hand on the second line: beside the second clip, one block in from the rail. */
+    public static final BlockPos HOLD_AT=new BlockPos(-1,0,-133);
+    /** A committed reader on the walk whose feet are this far north, or farther, has reached the far hatch. */
+    public static final int WALK_ENDS_Z=-132;
+    /** The story's end: the far hatch, where the second tether is. */
     public static final BlockPos ENDING=FAR_HATCH;
 
     private static final int FLAGS=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
