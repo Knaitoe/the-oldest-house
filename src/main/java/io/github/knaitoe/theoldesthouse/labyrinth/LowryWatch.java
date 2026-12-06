@@ -159,7 +159,8 @@ public final class LowryWatch {
     private static void blow(ServerLevel l,UntilEvening.Run r){
         var at=world(r.base,GIL_AT);l.playSound(null,at.x,at.y,at.z,LowryRegistry.BLOW.get(),SoundSource.PLAYERS,1F,.9F+l.random.nextFloat()*.2F);
     }
-    private static void say(ServerLevel l,BlockPos b,int who,String line){var a=LowryPeople.find(l,b,who);if(a!=null){a.say(LowryTexts.NAMES[who],line);a.speaks(line);}}
+    /** A line of the night's, said only if a reader is near enough to hear it. */
+    private static void say(ServerLevel l,BlockPos b,int who,String line){var a=LowryPeople.find(l,b,who);if(a!=null&&LowryPeople.heard(l,b,a)){a.say(LowryTexts.NAMES[who],line);a.speaks(line);}}
 
     /** Whether one of Lowry's people is in this night's doings, and left alone by LowryPeople.ensure until the dawn settles them. */
     static boolean busy(UntilEvening.Run r,int who){

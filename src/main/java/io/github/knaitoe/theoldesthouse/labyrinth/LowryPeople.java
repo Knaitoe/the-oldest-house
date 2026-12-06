@@ -297,9 +297,18 @@ public final class LowryPeople {
             var said=lines[i];var a=by[said.who()];
             if(said.when().equals("here")&&s.walked()||said.when().equals("gone")&&!s.walked())continue;
             if(a==null||!waiting.contains(a.position())||a.gesture()==DOZE)continue;
+            // 0.4.775: a line nobody is near enough to hear goes unsaid, one at a time, so the day's talk is not lost all at once.
+            if(!heard(l,base,a))return i+1;
             a.say(LowryTexts.NAMES[said.who()],said.text());a.speaks(said.text());return i+1;
         }
         return lines.length;
+    }
+    /** How near a reader must be to hear one of them speak (the cast standard, gametest.CastConduct.EARSHOT). */
+    static final double EARSHOT=24;
+    /** 0.4.775: whether a reader in the copy, up and about, is near enough to hear {@code a}. */
+    static boolean heard(ServerLevel l,BlockPos base,LiteraryActor a){
+        for(var p:UntilEvening.readers(l,base))if(p.isAlive()&&!p.isSpectator()&&p.distanceTo(a)<=EARSHOT)return true;
+        return false;
     }
     // ------------------------------------------------------------------------------------------------ the passenger who walks out
     /** Their way out, from the copy's base: out of their chair, across to the aisle, up it to the front leaf, through, down the cut, and round
