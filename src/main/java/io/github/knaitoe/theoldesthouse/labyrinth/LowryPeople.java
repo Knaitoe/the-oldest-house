@@ -201,8 +201,9 @@ public final class LowryPeople {
         String line;
         if(who==DRIVER)line=s.leg()==LowryRide.Leg.AT_KIOSK&&UntilEvening.kioskOpen(b)?LowryTexts.DRIVER_WAITING:LowryTexts.DRIVER_MOVING;
         else if(who==CLERK)line=LowryTexts.CLERK[Math.floorMod(heard,LowryTexts.CLERK.length)];
-        else if(who==RUDD&&s.day()>=1&&!own.contains("RuddDay2")){offer(p,a);return;}
-        else if(who==ADA&&s.day()>=1&&!own.getBoolean("AdaDay2")){own.putBoolean("AdaDay2",true);line=s.walked()?LowryTexts.ADA_GONE:LowryTexts.ADA_SACK;heard=-1;}
+        // Rudd's offer and Ada's warning are day 2's only (the final review of part 3).
+        else if(who==RUDD&&s.day()==1&&!own.contains("RuddDay2")){offer(p,a);return;}
+        else if(who==ADA&&s.day()==1&&!own.getBoolean("AdaDay2")){own.putBoolean("AdaDay2",true);line=s.walked()?LowryTexts.ADA_GONE:LowryTexts.ADA_SACK;heard=-1;}
         else if(LowryTexts.named(who))line=LowryTexts.said(day,who,heard);
         else line=LowryTexts.crowd(day,who,heard);
         if(heard>=0)own.putInt(key,heard+1);

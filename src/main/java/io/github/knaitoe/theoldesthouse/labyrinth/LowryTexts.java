@@ -109,7 +109,8 @@ public final class LowryTexts {
         new Room(LowryPeople.DENA,"Nobody at the window today either.",""),
         new Room(LowryPeople.GANNETT_B,"I said I'd be there Tuesday. I said Tuesday.","")
     }};
-    public static Room[] room(int day){return ROOM[Math.max(0,Math.min(DAYS-1,day))];}
+    /** The room's talk on a day; nothing on the days after day 2 yet (their talk is part 6's), so day 2's is never said again. */
+    public static Room[] room(int day){return day>=0&&day<DAYS?ROOM[day]:new Room[0];}
 
     /** 0.4.772, part 3: the loudspeaker, once a day, by the stay's day index: wrong each time, and by more. Nothing on 14 and 17; the last
      * announcement is part 7's. */

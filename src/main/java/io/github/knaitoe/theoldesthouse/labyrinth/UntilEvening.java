@@ -117,6 +117,11 @@ public final class UntilEvening {
     public static boolean running(BlockPos b){return RUNS.containsKey(b.asLong());}
     public static void clearAll(){RUNS.clear();TURNED_AWAY.clear();}
     @SubscribeEvent public static void stopped(ServerStoppedEvent e){clearAll();}
+    /** Every stay that has begun is saved as it stands before the server stops, its clock with it. */
+    @SubscribeEvent public static void stopping(net.neoforged.neoforge.event.server.ServerStoppingEvent e){
+        var l=e.getServer().getLevel(NovelRooms.dimension(PLACE));if(l==null)return;
+        for(var r:RUNS.values())if(r.bayDown)save(l,r);
+    }
 
     /** Not dealt in part 1 (docs/VIGNETTE_RELEASE_CHECKLIST.md: a place built in parts stays out of dealing until its account exists). */
     public static boolean dealable(LabyrinthData d,UUID reader){return false;}
@@ -321,7 +326,9 @@ public final class UntilEvening {
             r.tick++;r.now=now;
             var in=readers(l,r.base);
             if(in.isEmpty()){
-                if(++r.empty>=EMPTY_RESET){if(!r.bayDown)reset(l,r);RUNS.remove(r.base.asLong());continue;}
+                // A stay let go from memory is saved as it stands first, so it comes back as far into its day as it was (the final review
+                // of part 3: the clock was saved only at events).
+                if(++r.empty>=EMPTY_RESET){if(!r.bayDown)reset(l,r);else save(l,r);RUNS.remove(r.base.asLong());continue;}
                 // 0.4.772: the day's clock stands while nobody is in the copy.
                 r.dayStart++;r.roomAt++;if(r.nightAt>=0)r.nightAt++;
             }else r.empty=0;

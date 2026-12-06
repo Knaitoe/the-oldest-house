@@ -215,5 +215,13 @@ public final class LowryRideClient {
         pose.popPose();
     }
 
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){clear();}
+    /** Logging out ends any House fade still held (one who lay down across the chairs and quit was left in its ten minutes of dark when
+     * they came back; the final review of part 3). */
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){clear();HouseFadeState.clear();}
+    /** Lying across Lowry's chairs, the House's fade is the dark. The game's own sleep overlay, which holds the screen near black for as
+     * long as a sleeper lies there, morning included, is not drawn (the final review of part 3). */
+    @SubscribeEvent public static void sleepOverlay(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre e){
+        if(!e.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.SLEEP_OVERLAY))return;
+        var mc=Minecraft.getInstance();if(mc.player!=null&&LowryBlock.lying(mc.player))e.setCanceled(true);
+    }
 }

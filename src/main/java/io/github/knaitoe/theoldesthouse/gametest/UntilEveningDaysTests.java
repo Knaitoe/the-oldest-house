@@ -33,6 +33,11 @@ public final class UntilEveningDaysTests {
     @AfterBatch(batch="until_evening_days_speaker_silent") public static void speakerSilent(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_days_thinner") public static void thinner(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_days_comes_back") public static void comesBack(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_days_let_go") public static void letGo(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_days_later_talk") public static void laterTalk(ServerLevel l){LiteraryActor.SAID.remove(LATER_HEARD);UntilEveningTests.close();}
+    /** What the people say aloud after day 2, for the later-talk test. */
+    static final java.util.Map<String,Integer> LATER_SAID=new java.util.concurrent.ConcurrentHashMap<>();
+    static final java.util.function.BiConsumer<LiteraryActor,String> LATER_HEARD=(a,t)->{if(LowryPeople.is(a))LATER_SAID.merge(t,1,Integer::sum);};
 
     /** The chair row's cell at (x, z) from the copy's base. */
     static BlockPos chair(LiteraryTests.Fixture f,int x,int z){return f.base(P).offset(x,0,z);}
@@ -252,6 +257,41 @@ public final class UntilEveningDaysTests {
             .thenWaitUntil(()->h.assertTrue(UntilEvening.day(f.base(P))==1,"the camp sleeps on without them"))
             .thenExecute(()->{var again=NativeTestPlayers.survival(h,name[0],id[0]);f.players.add(again);f.arrive(again,P);c[0]=again;})
             .thenWaitUntil(()->h.assertTrue(onOwnChair(f,c[0])&&UntilEvening.day(f.base(P))==1,"on their own chair, on day 2"))
+            .thenSucceed();
+    }
+
+    /** A stay let go from memory while nobody is in it, and brought back, keeps how far into the day it was (the final review of part 3). */
+    @GameTest(template="empty",batch="until_evening_days_let_go",timeoutTicks=4000)
+    public static void aStayLetGoKeepsItsClock(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var t=new int[1];var name=new String[1];var id=new java.util.UUID[1];
+        UntilEveningPeopleTests.inside(h,f,c,"letgo")
+            .thenIdle(120)
+            .thenExecute(()->{t[0]=UntilEvening.dayTime(f.base(P));name[0]=c[0].getGameProfile().getName();id[0]=c[0].getUUID();f.players.remove(c[0]);NativeTestPlayers.remove(c[0]);})
+            .thenWaitUntil(()->h.assertFalse(UntilEvening.running(f.base(P)),"let go from memory"))
+            .thenExecute(()->{var again=NativeTestPlayers.survival(h,name[0],id[0]);f.players.add(again);f.arrive(again,P);c[0]=again;})
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.running(f.base(P)),"brought back"))
+            .thenExecute(()->{int now=UntilEvening.dayTime(f.base(P));h.assertTrue(now>=t[0]-2&&now<=t[0]+40,"the day kept its place: "+t[0]+" to "+now);})
+            .thenSucceed();
+    }
+
+    /** Day 2's talk is day 2's: on a later day the room does not say it again, Rudd does not hold out his bar and Ada does not warn about
+     * the cut (the final review of part 3). */
+    @GameTest(template="empty",batch="until_evening_days_later_talk",timeoutTicks=4000)
+    public static void dayTwosTalkIsNotSaidAgain(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"latertalk")
+            .thenExecute(()->{
+                UntilEvening.toDay(l,f.base(P),2);LowryPeople.settle(l,f.base(P),UntilEvening.people(f.base(P)));
+                LATER_SAID.clear();LiteraryActor.SAID.remove(LATER_HEARD);LiteraryActor.SAID.add(LATER_HEARD);})
+            .thenIdle(LowryPeople.TALK_GAP+60)
+            .thenExecute(()->{
+                for(var said:LowryTexts.room(1))h.assertFalse(LATER_SAID.containsKey(said.text()),"day 2's room talk on day 4: "+said.text());
+                LiteraryActor.SAID.remove(LATER_HEARD);
+                var rudd=UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.RUDD);
+                h.assertFalse(rudd.saidWithin(LowryTexts.RUDD_OFFER,5),"Rudd's offer is day 2's");
+                var ada=UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.ADA);
+                h.assertFalse(ada.saidWithin(LowryTexts.ADA_GONE,5)||ada.saidWithin(LowryTexts.ADA_SACK,5),"Ada's warning is day 2's");
+                h.assertFalse(f.own(c[0],P).getBoolean("AdaDay2"),"not marked as warned");})
             .thenSucceed();
     }
 }
