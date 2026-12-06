@@ -22,6 +22,28 @@ public final class FurtherDownTests {
     private static final HouseReadSites.Room FD=HouseReadSites.Room.FURTHER_DOWN;
     @AfterBatch(batch="further_down") public static void done(ServerLevel ignored){HouseReadTests.close();}
     @AfterBatch(batch="further_down_late") public static void lateDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_listen") public static void listenDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_back") public static void backDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_idle") public static void idleDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_silent") public static void silentDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_through") public static void throughDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_hand") public static void handDone(ServerLevel ignored){HouseReadTests.close();}
+
+    /** A reader in their own built hall, as if they had come in by a dealt door, standing just inside it. */
+    static void enter(LiteraryTests.Fixture f,ServerPlayer p,BlockPos[] b){
+        DoorSounds.clearAll();var from=new LabyrinthData.Door("native/hall/source",f.in.dimension(),f.origin,Direction.SOUTH,LabyrinthData.DEALT,false);
+        HouseReadTests.seed(p,FD,from);b[0]=HouseReadSites.base(p.server,p.getUUID(),FD);HouseReadTests.stand(p,hall(p),b[0],.5,0,.5);
+    }
+    /** What the server has sent this reader since last asked, flushed first: the test player holds packets to the end of its tick. */
+    static java.util.List<net.minecraft.network.protocol.Packet<?>> sent(ServerPlayer p){NativeTestPlayers.flush(p);return HouseReadTests.packets(p);}
+    static ServerLevel hall(ServerPlayer p){return p.server.getLevel(FD.dimension());}
+    static LabyrinthData.Door door(ServerPlayer p,String name){return LabyrinthData.get(p.server).door("house_read/"+p.getUUID()+"/further_down/"+name);}
+    static LabyrinthData.Door door(ServerPlayer p,HouseReadHall.Flat flat){return door(p,"apartment_"+flat.key());}
+    /** How many times this reader's hall has noted a sound. */
+    static long heard(ServerPlayer p,String what){return DoorSounds.heard().stream().filter(x->x.what().equals(what)&&p.getUUID().equals(x.only())).count();}
+    static long heardAt(ServerPlayer p,String what,BlockPos at){return DoorSounds.heard().stream().filter(x->x.what().equals(what)&&x.at().pos().equals(at)).count();}
+    static void standAt(ServerPlayer p,BlockPos b,BlockPos rel){HouseReadTests.stand(p,hall(p),b,rel.getX()+.5,rel.getY(),rel.getZ()+.5);}
+    static int age(ServerPlayer p){return HouseReadTests.visit(p,FD).getInt("Age");}
 
     private static CompoundTag entered(){var visit=new CompoundTag();visit.putBoolean("Entered",true);return visit;}
     private static CompoundTag record(HouseReadSites.Room... rooms){var own=new CompoundTag();for(var room:rooms)own.put(room.key(),entered());return own;}
@@ -127,6 +149,103 @@ public final class FurtherDownTests {
               for(var rel:BlockPos.betweenClosed(-2,0,-39,2,0,1)){var s=at(l,b,rel);h.assertTrue(!is(s,HouseReadPropBlock.Part.INVITATION)&&!is(s,HouseReadPropBlock.Part.COLLAR_TAG)&&!is(s,HouseReadPropBlock.Part.RUBBER_BALL),"nothing has come out under a door yet: "+rel.toShortString());}
               h.assertTrue(HouseReadPropBlock.light(at(l,b,HouseReadHall.Flat.KID.foot().above(3)))>0&&HouseReadPropBlock.light(at(l,b,HouseReadHall.Flat.MUSIC.foot()))>0,"the lamps and the light under the doors give light");
               HouseReadAudit.check(h,l,b,FD);
+          }).thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_listen",timeoutTicks=6000)
+    public static void listeningAtTheHallsDoorsTellsWhatIsBehindThem(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_listen");BlockPos[] b={null};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->enter(f,p,b))
+          .thenExecute(()->{
+              var d=LabyrinthData.get(p.server);long now=p.server.getTickCount()+1000;
+              var expect=Map.of(HouseReadHall.Flat.KID,"through_ball",HouseReadHall.Flat.MUSIC,"through_music",HouseReadHall.Flat.DOG,"through_dog",HouseReadHall.Flat.TELEVISION,"through_television",HouseReadHall.Flat.WATER,"through_water");
+              for(var flat:HouseReadHall.Flat.values()){standAt(p,b[0],flat.foot());now+=500;sent(p);boolean carried=DoorSounds.listen(p,d,now);var sent=sent(p);
+                  var what=expect.get(flat);
+                  if(what==null)h.assertTrue(!carried,"nothing carries through the "+flat+" door");
+                  else{h.assertTrue(carried&&heardAt(p,what,b[0].offset(flat.door))==1,"at the "+flat+" door the reader hears "+what);
+                       var carry=DoorSounds.Carry.valueOf(what.substring("through_".length()).toUpperCase(Locale.ROOT));h.assertTrue(HouseReadTests.said(sent,carry.line),"and is told what it is, the first time: "+carry.line);}}
+              standAt(p,b[0],HouseReadHall.EXIT.south());now+=500;h.assertTrue(!DoorSounds.listen(p,d,now),"nothing carries through the silent door");
+              standAt(p,b[0],HouseReadRooms.COAT_ENTRY.north());now+=500;h.assertTrue(!DoorSounds.listen(p,d,now),"nor through the way back");
+              h.assertTrue(DoorSounds.Carry.BALL.line.equals("Through the door: a ball, thumping against the other side.")&&DoorSounds.Carry.DOG.line.equals("Through the door: claws on a hard floor, and a tail thumping.")&&DoorSounds.Carry.TELEVISION.line.equals("Through the door: a television, on a channel with nothing on it."),"the new carries' lines");
+          }).thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_back",timeoutTicks=6000)
+    public static void theWayBackAnswersAKnock(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_back");BlockPos[] b={null};int[] at={0};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->enter(f,p,b))
+          .thenIdle(5).thenExecute(()->{sent(p);at[0]=age(p);h.assertTrue(DoorSounds.knock(p,LabyrinthData.get(p.server),door(p,"entry")),"the reader knocks on the door they came in by");})
+          .thenIdle(18).thenExecute(()->h.assertTrue(heard(p,"hall_entry_reply")==0,"nothing answers at once"))
+          .thenWaitUntil(()->h.assertTrue(heard(p,"hall_entry_reply")==1,"something knocks back from the side they left"))
+          .thenExecute(()->{
+              h.assertTrue(age(p)-at[0]>=24&&age(p)-at[0]<=27,"after a moment: "+(age(p)-at[0]));
+              h.assertTrue(HouseReadTests.said(HouseReadTests.packets(p),"From the other side, someone knocks back."),"the reader is told");
+              h.assertTrue(DoorSounds.knock(p,LabyrinthData.get(p.server),door(p,"entry")),"and knocks again straight away");})
+          .thenIdle(40).thenExecute(()->{
+              h.assertTrue(heard(p,"hall_entry_reply")==1,"a knock straight after is not answered again");
+              h.assertTrue(!hall(p).getBlockState(b[0].offset(HouseReadRooms.COAT_ENTRY)).getValue(DoorBlock.OPEN)&&!HouseReadStory.ready(p,FD)&&HouseReadSites.inside(p)==FD,"the way back stays shut, and the reader in the hall");
+          }).thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_idle",timeoutTicks=4000)
+    public static void standingStillTheSilentDoorKnocksOnce(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_idle");BlockPos[] b={null};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->enter(f,p,b))
+          .thenIdle(560).thenExecute(()->h.assertTrue(heard(p,"hall_idle_knock")==0,"standing still a while, nothing yet"))
+          .thenWaitUntil(()->h.assertTrue(heard(p,"hall_idle_knock")==1,"then the silent door knocks once, from inside"))
+          .thenExecute(()->{h.assertTrue(DoorSounds.heard().stream().anyMatch(x->x.what().equals("hall_idle_knock")&&x.at().pos().equals(b[0].offset(HouseReadHall.EXIT))),"at the far end of the hall");h.assertTrue(age(p)>=600,"after half a minute of standing still: "+age(p));})
+          .thenIdle(200).thenExecute(()->{h.assertTrue(heard(p,"hall_idle_knock")==1,"only once while they stay still");standAt(p,b[0],new BlockPos(0,0,-6));})
+          .thenIdle(560).thenExecute(()->h.assertTrue(heard(p,"hall_idle_knock")==1,"moved, the count starts again"))
+          .thenWaitUntil(()->h.assertTrue(heard(p,"hall_idle_knock")==2,"and standing still again, it knocks again"))
+          .thenExecute(()->{var own=HouseReadSites.state(p.server,p.getUUID());var visit=own.getCompound(FD.key());visit.putBoolean("Unlatched",true);own.put(FD.key(),visit);LabyrinthData.get(p.server).setStateEntry(HouseReadSites.STATE,p.getUUID().toString(),own);standAt(p,b[0],new BlockPos(0,0,-12));})
+          .thenIdle(640).thenExecute(()->h.assertTrue(heard(p,"hall_idle_knock")==2,"once the door is open it no longer knocks"))
+          .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_silent",timeoutTicks=6000)
+    public static void theSilentDoorOpensOnlyToAKnockAfterItsAnswer(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_silent");BlockPos[] b={null};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],HouseReadHall.EXIT.south());})
+          .thenIdle(5).thenExecute(()->{sent(p);h.assertTrue(DoorSounds.knock(p,LabyrinthData.get(p.server),door(p,"on")),"the reader knocks on the silent door");})
+          .thenIdle(10).thenExecute(()->h.assertTrue(DoorSounds.knock(p,LabyrinthData.get(p.server),door(p,"on")),"and again before anything answers"))
+          .thenWaitUntil(()->h.assertTrue(heard(p,"hall_silent_reply")==1,"two slow knocks come back"))
+          .thenExecute(()->h.assertTrue(HouseReadTests.said(HouseReadTests.packets(p),"From behind the door, someone knocks back. Twice, slowly."),"as a resident's do"))
+          .thenIdle(40).thenExecute(()->{
+              h.assertTrue(heard(p,"hall_unlatched")==0&&!hall(p).getBlockState(b[0].offset(HouseReadHall.EXIT)).getValue(DoorBlock.OPEN)&&!HouseReadStory.ready(p,FD),"the knock made before the answer does not open it");
+              h.assertTrue(DoorSounds.knock(p,LabyrinthData.get(p.server),door(p,"on")),"the reader knocks again");})
+          .thenIdle(15).thenExecute(()->h.assertTrue(heard(p,"hall_unlatched")==0,"the latch takes a moment"))
+          .thenWaitUntil(()->h.assertTrue(heard(p,"hall_unlatched")==1,"then the latch goes"))
+          .thenExecute(()->{h.assertTrue(hall(p).getBlockState(b[0].offset(HouseReadHall.EXIT)).getValue(DoorBlock.OPEN),"the door opens onto the hall onward");h.assertTrue(HouseReadStory.ready(p,FD),"and the room is done");h.assertTrue(heard(p,"hall_silent_reply")==1,"it answered once");})
+          .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_through",timeoutTicks=6000)
+    public static void steppingThroughTheSilentDoorLeaves(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_through");BlockPos[] b={null};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->enter(f,p,b))
+          .thenExecute(()->{var own=HouseReadSites.state(p.server,p.getUUID());var visit=own.getCompound(FD.key());visit.putBoolean("Unlatched",true);own.put(FD.key(),visit);LabyrinthData.get(p.server).setStateEntry(HouseReadSites.STATE,p.getUUID().toString(),own);
+              var exit=b[0].offset(HouseReadHall.EXIT);var s=hall(p).getBlockState(exit);((DoorBlock)s.getBlock()).setOpen(null,hall(p),s,exit,true);
+              standAt(p,b[0],HouseReadHall.EXIT.south());})
+          .thenIdle(10).thenExecute(()->h.assertTrue(!HouseReadStory.closing(p),"standing in the open doorway's hall side, the reader is still in the hall"))
+          .thenExecute(()->standAt(p,b[0],HouseReadHall.EXIT.north(2)))
+          .thenWaitUntil(()->h.assertTrue(HouseReadStory.closing(p),"stepping through, the hall's closing card comes up"))
+          .thenExecute(()->{var shown=HouseReadStory.last(p.getUUID());h.assertTrue(shown!=null&&shown.text().equals(HouseReadStory.closing(FD)),"its own closing line, and no ending: "+(shown==null?null:shown.text()));})
+          .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_hand",timeoutTicks=6000)
+    public static void theApartmentDoorsNeverOpenByHand(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_hand");BlockPos[] b={null};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->enter(f,p,b))
+          .thenIdle(5).thenExecute(()->{
+              for(var flat:HouseReadHall.Flat.values()){standAt(p,b[0],flat.foot());sent(p);HouseReadTests.click(p,b[0].offset(flat.door));var sent=sent(p);
+                  h.assertTrue(HouseReadTests.said(sent,"The door won't open. Somebody down the hall is expecting you."),"the "+flat+" door won't open");
+                  h.assertTrue(!hall(p).getBlockState(b[0].offset(flat.door)).getValue(DoorBlock.OPEN)&&HouseReadSites.inside(p)==FD&&!HouseReadStory.closing(p),"and the reader stays in the hall");}
+              h.assertTrue(DoorSounds.heard().stream().noneMatch(x->x.what().equals("knock")),"a hand on a door is not a knock");
+              var own=HouseReadSites.state(p.server,p.getUUID());var visit=own.getCompound(FD.key());visit.putBoolean("Unlatched",true);own.put(FD.key(),visit);LabyrinthData.get(p.server).setStateEntry(HouseReadSites.STATE,p.getUUID().toString(),own);
+              for(var flat:HouseReadHall.Flat.values()){standAt(p,b[0],flat.foot());sent(p);HouseReadTests.click(p,b[0].offset(flat.door));var sent=sent(p);
+                  h.assertTrue(HouseReadTests.said(sent,"The door is locked."),"with the way on open, the "+flat+" door is still locked");
+                  h.assertTrue(!hall(p).getBlockState(b[0].offset(flat.door)).getValue(DoorBlock.OPEN)&&HouseReadSites.inside(p)==FD&&!HouseReadStory.closing(p),"and never lets the reader out");}
           }).thenSucceed();
     }
 

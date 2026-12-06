@@ -3280,6 +3280,7 @@ jobs:
           python3 tools/house_read_rug_art.py --check
           python3 tools/generate_house_read_audio.py --check
           python3 tools/generate_house_read_moments_audio.py --check
+          python3 tools/generate_further_down_audio.py --check
           python3 tools/paint_house_read_cast.py --check
           python3 tools/draw_onward_doors.py --check
           python3 tools/draw_paw_clench.py --check

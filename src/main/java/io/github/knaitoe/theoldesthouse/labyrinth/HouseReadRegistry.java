@@ -61,7 +61,9 @@ public final class HouseReadRegistry {
     public static final DeferredHolder<SoundEvent,SoundEvent> RAIN=sound("rain"),RADIATOR=sound("radiator"),WHISTLE=sound("whistle"),NEWS=sound("news"),DISHES=sound("dishes"),ICE=sound("ice"),STEP=sound("step");
     public static final DeferredHolder<SoundEvent,SoundEvent> BELL=sound("bell"),HISS=sound("hiss"),GLUG=sound("glug"),TAP=sound("tap"),CLOCK=sound("clock"),START=sound("start"),SONG=sound("song");
     public static final java.util.List<DeferredHolder<SoundEvent,SoundEvent>> MUSIC=java.util.stream.IntStream.range(0,9).mapToObj(i->sound("song_"+i)).toList();
-    public static java.util.List<DeferredHolder<SoundEvent,SoundEvent>> sounds(){var all=new java.util.ArrayList<>(java.util.List.of(RAIN,RADIATOR,WHISTLE,NEWS,DISHES,ICE,STEP,BELL,HISS,GLUG,TAP,CLOCK,START,SONG));all.addAll(MUSIC);return all;}
+    /** 0.4.782: Further Down's hall, all Foley and nobody's voice (tools/generate_further_down_audio.py). */
+    public static final DeferredHolder<SoundEvent,SoundEvent> SMALL_KNOCK=sound("small_knock"),SCRATCH=sound("scratch"),WATER_RISE=sound("water_rise"),TAP_OFF=sound("tap_off"),DRIP=sound("drip"),HEAVY_STEPS=sound("heavy_steps"),HIT=sound("hit"),BALL_ROLL=sound("ball_roll"),TV_OFF=sound("tv_off");
+    public static java.util.List<DeferredHolder<SoundEvent,SoundEvent>> sounds(){var all=new java.util.ArrayList<>(java.util.List.of(RAIN,RADIATOR,WHISTLE,NEWS,DISHES,ICE,STEP,BELL,HISS,GLUG,TAP,CLOCK,START,SONG,SMALL_KNOCK,SCRATCH,WATER_RISE,TAP_OFF,DRIP,HEAVY_STEPS,HIT,BALL_ROLL,TV_OFF));all.addAll(MUSIC);return all;}
     public static final DeferredItem<HouseReadBorrowedItem> PAPER=borrowed("paper"),MAGAZINE=borrowed("magazine"),GLASSES=borrowed("glasses"),PHONE=borrowed("phone"),CONE=borrowed("cone"),
         // 0.4.168: a crayon from the kitchen tin, its colour carried as a dye.
         CRAYON=borrowed("crayon"),

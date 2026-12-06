@@ -1,7 +1,8 @@
 """Original sounds for sound through connected doors (0.4.229): a knock struck on a House door; that knock heard faintly through
 the door it leads to; a door shutting heard as a dull thud from its other side; and four rooms as they sound through a closed door
 (a clock ticking, water, music, voices), all low and muffled, as if through wood. 0.4.239 adds two: someone moving about in
-there, and a room with nothing moving in it. 0.4.246 adds the rhythms of two familiar rooms: the kitchen and the pool.
+there, and a room with nothing moving in it. 0.4.246 adds the rhythms of two familiar rooms: the kitchen and the pool. 0.4.782 adds
+three flats on Further Down's hall: a ball against a door, a dog, and a television with nothing on.
 
 Synthesized from oscillators and noise with Movie Night's building blocks; no recordings. Run from the repository root.
 Existing files are kept, so the committed sounds only change when they are deleted first.
@@ -26,6 +27,11 @@ ROWS = {
     # then the tap dripping once; the pool's hall, its pace clock's hand clicking round, and far off a swimmer turning at the wall.
     'through_kitchen': ('A fridge hums and stops behind the door; a drip', 6),
     'through_pool': ('A pace clock and a far turn at the wall, behind the door', 6),
+    # 0.4.782, Further Down: three flats on the knock hall. A ball thrown against the other side of a door, over and over; a dog's
+    # claws on a hard floor and its tail thumping; a television left on a channel with nothing on it.
+    'through_ball': ('A ball thumps behind the door', 6),
+    'through_dog': ('Claws and a tail behind the door', 6),
+    'through_television': ('A television hisses behind the door', 6),
 }
 ASSET_ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
 
@@ -224,9 +230,45 @@ def through_pool():
     return band(out * adsr(n, .3, .5), 40, 1400)
 
 
+def through_ball():
+    # A small rubber ball thrown against the other side of the door and caught: a dull thump on the wood, a smaller one as it bounces
+    # off the floor, a pause, again. Not quite even, as a kid throws.
+    out = np.zeros(seconds(3.0))
+    for at in (.1, 1.0, 1.95, 2.7):
+        m = seconds(.14)
+        thump = (np.sin(2 * np.pi * 150 * times(m)) + .5 * np.sin(2 * np.pi * 240 * times(m))) * envelope(m, .001, .03)
+        place(out, thump, at)
+        k = seconds(.1)
+        place(out, np.sin(2 * np.pi * 120 * times(k)) * envelope(k, .001, .02) * .4, at + .22)
+    return band(out, 60, 700)
+
+
+def through_dog():
+    # A dog beyond the door: its claws clicking across a hard floor towards the door, then its tail thumping against something.
+    out = np.zeros(seconds(2.8))
+    for i in range(8):
+        m = seconds(.03)
+        click = band(rng.standard_normal(m), 1500, 4000) * envelope(m, .0003, .004)
+        place(out, click * (.4 + .06 * i), .05 + i * .14 + (.03 if i % 2 else 0))
+    for i in range(5):
+        m = seconds(.12)
+        place(out, (np.sin(2 * np.pi * 95 * times(m)) + band(rng.standard_normal(m), 70, 300) * .5) * envelope(m, .002, .03) * .8, 1.45 + i * .24)
+    return band(out, 50, 2600)
+
+
+def through_television():
+    # A television on a channel with nothing on it: a flat hiss, the set's high whine under it, and the hum of the room's mains.
+    n = seconds(3.0)
+    t = times(n)
+    hiss = band(rng.standard_normal(n), 400, 1800) * (.85 + .15 * np.sin(2 * np.pi * .6 * t)) * .5
+    hum = (np.sin(2 * np.pi * 60 * t) + .4 * np.sin(2 * np.pi * 120 * t)) * .12
+    return band((hiss + hum) * adsr(n, .4, .5), 50, 2000)
+
+
 MAKERS = {'knock': knock, 'knock_far': knock_far, 'thud_far': thud_far, 'through_clock': through_clock, 'through_water': through_water,
           'through_music': through_music, 'through_voices': through_voices, 'through_someone': through_someone, 'through_empty': through_empty,
-          'through_kitchen': through_kitchen, 'through_pool': through_pool}
+          'through_kitchen': through_kitchen, 'through_pool': through_pool, 'through_ball': through_ball, 'through_dog': through_dog,
+          'through_television': through_television}
 
 
 def main():

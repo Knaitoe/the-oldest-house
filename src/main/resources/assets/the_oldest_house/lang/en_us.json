@@ -2314,5 +2314,17 @@
   "block.the_oldest_house.tether_fitting": "Station Fittings",
   "subtitles.the_oldest_house.tether.breath": "Your breathing",
   "item.the_oldest_house.tether_clip": "Tether Clip",
-  "subtitles.the_oldest_house.tether.breath_quick": "Your breathing quickens"
+  "subtitles.the_oldest_house.tether.breath_quick": "Your breathing quickens",
+  "subtitles.the_oldest_house.door.through_ball": "A ball thumps behind the door",
+  "subtitles.the_oldest_house.door.through_dog": "Claws and a tail behind the door",
+  "subtitles.the_oldest_house.door.through_television": "A television hisses behind the door",
+  "subtitles.the_oldest_house.house_read.small_knock": "Small knocks, low on a door",
+  "subtitles.the_oldest_house.house_read.heavy_steps": "Heavy footsteps",
+  "subtitles.the_oldest_house.house_read.hit": "A sharp hit",
+  "subtitles.the_oldest_house.house_read.ball_roll": "A small ball rolls",
+  "subtitles.the_oldest_house.house_read.scratch": "Scratching at a door",
+  "subtitles.the_oldest_house.house_read.water_rise": "Water rising behind a door",
+  "subtitles.the_oldest_house.house_read.tap_off": "A tap is turned off",
+  "subtitles.the_oldest_house.house_read.drip": "A tap drips",
+  "subtitles.the_oldest_house.house_read.tv_off": "A television clicks off"
 }

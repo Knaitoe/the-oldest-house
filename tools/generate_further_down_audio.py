@@ -1,0 +1,183 @@
+"""Original sound for Further Down (0.4.782, docs/FURTHER_DOWN_0_4_782.md), the knock hall's flats answering a knock:
+- the kid's knocks back, small and low on the door: three quick taps of a small fist;
+- heavy footsteps crossing a room inside, towards the door;
+- the other hit: one sharp, flat smack, and nothing after it;
+- a small rubber ball rolling out under a door and across a carpet, slowing, stopping;
+- a dog's claws scratching at the inside of a door, in three short bouts;
+- water rising behind a door: a filling bath's rush and the deepening note of the water in it;
+- a tap turned off: the squeak of its head and the rush cut short;
+- a tap dripping once into standing water;
+- a television clicking off: the hiss cut, a crackle of the screen as it dies.
+
+No sound here is a voice. Synthesized from oscillators and noise with Movie Night's building blocks; no recordings. Run from the
+repository root or tools/. Existing files are kept, so the committed sounds only change when they are deleted first.
+"""
+import json
+import sys
+from pathlib import Path
+
+# The cues and their subtitles: the check below needs nothing but these and the files.
+ROWS = {
+    'small_knock': 'Small knocks, low on a door',
+    'heavy_steps': 'Heavy footsteps',
+    'hit': 'A sharp hit',
+    'ball_roll': 'A small ball rolls',
+    'scratch': 'Scratching at a door',
+    'water_rise': 'Water rising behind a door',
+    'tap_off': 'A tap is turned off',
+    'drip': 'A tap drips',
+    'tv_off': 'A television clicks off',
+}
+ASSET_ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
+
+
+def entry(name):
+    return {'subtitle': f'subtitles.the_oldest_house.house_read.{name}', 'sounds': [{'name': f'the_oldest_house:house_read/{name}', 'stream': False}]}
+
+
+def check():
+    sounds = json.loads((ASSET_ROOT / 'sounds.json').read_text())
+    lang = json.loads((ASSET_ROOT / 'lang/en_us.json').read_text())
+    for name, subtitle in ROWS.items():
+        path = ASSET_ROOT / f'sounds/house_read/{name}.ogg'
+        assert path.exists() and path.stat().st_size > 1000, path
+        assert sounds[f'house_read.{name}'] == entry(name), name
+        assert lang[f'subtitles.the_oldest_house.house_read.{name}'] == subtitle, name
+    print(f'Verified Further Down\'s {len(ROWS)} original cues.')
+
+
+if __name__ == '__main__' and '--check' in sys.argv:
+    check()
+    sys.exit(0)
+
+import numpy as np  # noqa: E402
+import soundfile  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from generate_movie_night_audio import ASSETS, RATE, seconds, times, band, envelope, adsr, place, normalized, update  # noqa: E402
+
+rng = np.random.default_rng(782)
+
+
+def small_knock():
+    # A small fist on a panel door, low down: three quick, light taps, the wood ringing higher and thinner than a grown hand's knock.
+    out = np.zeros(seconds(1.0))
+    for i, at in enumerate((.05, .21, .36)):
+        m = seconds(.1)
+        body = sum(np.sin(2 * np.pi * f * times(m)) * w for f, w in ((260, 1), (420, .5), (700, .2))) * envelope(m, .001, .03)
+        tap = band(rng.standard_normal(m), 1800, 5200) * envelope(m, .0004, .004) * .35
+        place(out, (body + tap) * (.8 - .08 * i), at)
+    return band(out, 150, 3500)
+
+
+def heavy_steps():
+    # A grown man's steps across a floor inside, coming nearer: five heavy heel strikes, the boards answering each, louder as they come.
+    out = np.zeros(seconds(3.2))
+    for i in range(5):
+        m = seconds(.35)
+        t = times(m)
+        heel = (np.sin(2 * np.pi * 58 * t) + .6 * np.sin(2 * np.pi * 91 * t)) * envelope(m, .002, .07)
+        board = band(rng.standard_normal(m), 90, 420) * envelope(m, .003, .05) * .6
+        creak = np.sin(2 * np.pi * (310 + 40 * t) * t) * envelope(m, .03, .08) * (.12 if i % 2 else 0)
+        place(out, (heel + board + creak) * (.45 + .14 * i), .1 + i * .58)
+    return band(out, 35, 1200)
+
+
+def hit():
+    # One sharp, flat smack, close behind the door: a crack of skin on skin with a dull body under it, and nothing after.
+    m = seconds(.4)
+    t = times(m)
+    crack = band(rng.standard_normal(m), 900, 4200) * envelope(m, .0003, .012)
+    body = (np.sin(2 * np.pi * 140 * t) + band(rng.standard_normal(m), 120, 600) * .5) * envelope(m, .001, .03) * .55
+    out = np.zeros(seconds(1.0))
+    place(out, crack + body, .02)
+    return band(out, 80, 6000)
+
+
+def ball_roll():
+    # A small rubber ball out under a door and across a carpet: a soft bump on the sill, a low rolling hush slowing to nothing.
+    n = seconds(2.2)
+    t = times(n)
+    m = seconds(.1)
+    out = np.zeros(n)
+    place(out, np.sin(2 * np.pi * 180 * times(m)) * envelope(m, .001, .02) * .6, .03)
+    speed = np.clip(1 - t / 2.0, 0, 1)
+    roll = band(rng.standard_normal(n), 70, 380) * speed ** 1.5 * (.7 + .3 * np.sin(2 * np.pi * (3 + 6 * speed) * t)) * .5
+    return band(out + roll * adsr(n, .05, .2), 50, 1500)
+
+
+def scratch():
+    # A dog's claws dragged down the inside of a door: three bouts of quick rasping strokes, as through wood.
+    out = np.zeros(seconds(2.6))
+    for bout, start in enumerate((.05, .95, 1.8)):
+        for k in range(4):
+            m = seconds(.12)
+            stroke = band(rng.standard_normal(m), 900, 3000) * adsr(m, .01, .05) * (.7 + .3 * np.sin(2 * np.pi * 70 * times(m)))
+            place(out, stroke * (.6 + .1 * bout), start + k * .15)
+    return band(out, 300, 3200)
+
+
+def water_rise():
+    # A bath filling behind a door: the rush from the tap, and under it the water's note deepening as it rises.
+    n = seconds(3.0)
+    t = times(n)
+    rush = band(rng.standard_normal(n), 300, 2400) * .35
+    fill = np.sin(2 * np.pi * (420 - 120 * t / 3.0) * t) * (.5 + .5 * np.sin(2 * np.pi * 7 * t)) * .06
+    gurgle = band(rng.standard_normal(n), 120, 500) * (.5 + .5 * np.sin(2 * np.pi * 1.3 * t)) * .25
+    return band((rush + fill + gurgle) * adsr(n, .4, .6), 80, 2600)
+
+
+def tap_off():
+    # A tap turned off: the rush running, the metal head squeaking round, the rush narrowing to nothing.
+    n = seconds(1.6)
+    t = times(n)
+    flow = band(rng.standard_normal(n), 300, 2400) * np.clip((1.1 - t) / .6, 0, 1) * .35
+    m = seconds(.35)
+    s = times(m)
+    squeak = np.sin(2 * np.pi * (1300 + 500 * s / .35) * s) * adsr(m, .03, .08) * .18
+    out = flow.copy()
+    place(out, squeak, .45)
+    return band(out, 120, 4000)
+
+
+def drip():
+    # One drop into standing water: the plink's quick upward bend and a small hollow note after it.
+    m = seconds(.5)
+    t = times(m)
+    drop = np.sin(2 * np.pi * (900 + 1300 * np.minimum(t, .025) / .025) * t) * envelope(m, .001, .03)
+    drop += np.sin(2 * np.pi * 210 * t) * envelope(m, .001, .06) * .25
+    out = np.zeros(seconds(.8))
+    place(out, drop, .02)
+    return band(out, 100, 4000)
+
+
+def tv_off():
+    # A television switched off behind a door: a click, the hiss cut dead, and the screen's crackle as it dies down.
+    out = np.zeros(seconds(1.2))
+    m = seconds(.25)
+    place(out, band(rng.standard_normal(m), 400, 1800) * np.clip(1 - times(m) / .05, 0, 1) * .35, 0)
+    k = seconds(.03)
+    place(out, band(rng.standard_normal(k), 1500, 5000) * envelope(k, .0003, .004) * .7, .05)
+    for i in range(10):
+        c = seconds(.015)
+        place(out, band(rng.standard_normal(c), 2500, 7000) * envelope(c, .0003, .003) * (.4 - .035 * i), .1 + i * .07 + rng.uniform(0, .03))
+    return band(out, 200, 8000)
+
+
+MAKERS = {'small_knock': small_knock, 'heavy_steps': heavy_steps, 'hit': hit, 'ball_roll': ball_roll, 'scratch': scratch,
+          'water_rise': water_rise, 'tap_off': tap_off, 'drip': drip, 'tv_off': tv_off}
+
+
+def main():
+    folder = ASSETS / 'sounds/house_read'
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, subtitle in ROWS.items():
+        target = folder / f'{name}.ogg'
+        if not target.exists():
+            soundfile.write(str(target), normalized(MAKERS[name]()).astype(np.float32), RATE, format='OGG', subtype='VORBIS')
+        update(ASSETS / 'sounds.json', f'house_read.{name}', entry(name))
+        update(ASSETS / 'lang/en_us.json', f'subtitles.the_oldest_house.house_read.{name}', subtitle)
+
+
+if __name__ == '__main__':
+    main()

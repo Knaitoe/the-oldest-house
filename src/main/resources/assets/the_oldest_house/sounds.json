@@ -7598,5 +7598,113 @@
       }
     ],
     "subtitle": "subtitles.the_oldest_house.tether.breath_quick"
+  },
+  "door.through_ball": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:door/through_ball",
+        "attenuation_distance": 6
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.door.through_ball"
+  },
+  "door.through_dog": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:door/through_dog",
+        "attenuation_distance": 6
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.door.through_dog"
+  },
+  "door.through_television": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:door/through_television",
+        "attenuation_distance": 6
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.door.through_television"
+  },
+  "house_read.small_knock": {
+    "subtitle": "subtitles.the_oldest_house.house_read.small_knock",
+    "sounds": [
+      {
+        "name": "the_oldest_house:house_read/small_knock",
+        "stream": false
+      }
+    ]
+  },
+  "house_read.heavy_steps": {
+    "subtitle": "subtitles.the_oldest_house.house_read.heavy_steps",
+    "sounds": [
+      {
+        "name": "the_oldest_house:house_read/heavy_steps",
+        "stream": false
+      }
+    ]
+  },
+  "house_read.hit": {
+    "subtitle": "subtitles.the_oldest_house.house_read.hit",
+    "sounds": [
+      {
+        "name": "the_oldest_house:house_read/hit",
+        "stream": false
+      }
+    ]
+  },
+  "house_read.ball_roll": {
+    "subtitle": "subtitles.the_oldest_house.house_read.ball_roll",
+    "sounds": [
+      {
+        "name": "the_oldest_house:house_read/ball_roll",
+        "stream": false
+      }
+    ]
+  },
+  "house_read.scratch": {
+    "subtitle": "subtitles.the_oldest_house.house_read.scratch",
+    "sounds": [
+      {
+        "name": "the_oldest_house:house_read/scratch",
+        "stream": false
+      }
+    ]
+  },
+  "house_read.water_rise": {
+    "subtitle": "subtitles.the_oldest_house.house_read.water_rise",
+    "sounds": [
+      {
+        "name": "the_oldest_house:house_read/water_rise",
+        "stream": false
+      }
+    ]
+  },
+  "house_read.tap_off": {
+    "subtitle": "subtitles.the_oldest_house.house_read.tap_off",
+    "sounds": [
+      {
+        "name": "the_oldest_house:house_read/tap_off",
+        "stream": false
+      }
+    ]
+  },
+  "house_read.drip": {
+    "subtitle": "subtitles.the_oldest_house.house_read.drip",
+    "sounds": [
+      {
+        "name": "the_oldest_house:house_read/drip",
+        "stream": false
+      }
+    ]
+  },
+  "house_read.tv_off": {
+    "subtitle": "subtitles.the_oldest_house.house_read.tv_off",
+    "sounds": [
+      {
+        "name": "the_oldest_house:house_read/tv_off",
+        "stream": false
+      }
+    ]
   }
 }

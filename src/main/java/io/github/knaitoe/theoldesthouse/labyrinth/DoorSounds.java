@@ -56,8 +56,12 @@ public final class DoorSounds {
          * swimmer turning at the wall.
          */
         KITCHEN("door.through_kitchen",100,"Through the door: a fridge running, then cutting out. A clock. The tap, dripping once."),
-        POOL("door.through_pool",100,"Through the door: water lapping in a big tiled room, a clock's hand clicking round, and far off, someone turning at the wall.");
-        final DeferredHolder<SoundEvent,SoundEvent> sound;final int every;final String line;
+        POOL("door.through_pool",100,"Through the door: water lapping in a big tiled room, a clock's hand clicking round, and far off, someone turning at the wall."),
+        /** 0.4.782: three of Further Down's doors (HouseReadHall): a kid's ball against a door, a dog in a flat, a television left on. */
+        BALL("door.through_ball",30,"Through the door: a ball, thumping against the other side."),
+        DOG("door.through_dog",40,"Through the door: claws on a hard floor, and a tail thumping."),
+        TELEVISION("door.through_television",40,"Through the door: a television, on a channel with nothing on it.");
+        final DeferredHolder<SoundEvent,SoundEvent> sound;final int every;public final String line;
         Carry(String id,int every,String line){sound=sound(id);this.every=every;this.line=line;}
     }
     public static void register(IEventBus bus){Carry.values();SOUNDS.register(bus);}
@@ -152,7 +156,7 @@ public final class DoorSounds {
     private static final Deque<Heard> HEARD=new ArrayDeque<>();
     public static List<Heard> heard(){return List.copyOf(HEARD);}
     public static void clearAll(){HEARD.clear();LAST_KNOCK.clear();REPLIES.clear();REPLIED.clear();LAST_USER.clear();LISTENING.clear();CHANGED.clear();NOTICED.clear();}
-    private static void note(String what,GlobalPos at,@Nullable UUID only){HEARD.addLast(new Heard(what,at,only));while(HEARD.size()>64)HEARD.removeFirst();}
+    static void note(String what,GlobalPos at,@Nullable UUID only){HEARD.addLast(new Heard(what,at,only));while(HEARD.size()>64)HEARD.removeFirst();}
 
     // ------------------------------------------------------------------------------------------------ knocking
     private static final Map<UUID,Long> LAST_KNOCK=new HashMap<>();
@@ -173,6 +177,8 @@ public final class DoorSounds {
         var l=p.serverLevel();
         l.playSound(null,door.lower.above(),KNOCK.get(),SoundSource.BLOCKS,1F,.92F+l.random.nextFloat()*.16F);
         note("knock",GlobalPos.of(l.dimension(),door.lower),null);
+        // 0.4.782: a quiet room's own doors answer for themselves (Further Down's hall); none of them leads anywhere a knock is heard.
+        if(door.id.startsWith("house_read/")){HouseReadHall.knocked(p,door);return true;}
         // 0.4.543: knocking where a cane was tapping for this reader (PellAfterlife), the tapping stops, and nobody knocks back.
         if(LabyrinthData.LOCKED.equals(door.destination)&&PellAfterlife.tried(p,door))return true;
         if(LabyrinthData.LOCKED.equals(door.destination)){String key=p.getUUID()+"|"+door.id;if(REPLIED.add(key))REPLIES.add(new Reply(door.globalPos(),now+REPLY_AFTER,p.getUUID()));return true;}
@@ -231,8 +237,11 @@ public final class DoorSounds {
     /** A reader standing at a closed door hears the room behind it, faintly, if it is a room that carries. */
     public static boolean listen(ServerPlayer p,LabyrinthData data,long now){
         var door=nearestClosed(p,data);if(door==null)return false;
-        var place=farPlace(p.server,data,p.getUUID(),door);
-        var through=heard(p.server,data,p.getUUID(),place,farBase(p.server,far(data,p.getUUID(),door),place));if(through==null||through.volume()<=0)return false;var carry=through.carry();
+        Through through;
+        // 0.4.782: a quiet room's doors carry what the room says is behind them (Further Down's hall), and nothing else.
+        if(door.id.startsWith("house_read/")){var hall=HouseReadHall.through(p,door);through=hall==null?null:new Through(hall,1F);}
+        else{var place=farPlace(p.server,data,p.getUUID(),door);through=heard(p.server,data,p.getUUID(),place,farBase(p.server,far(data,p.getUUID(),door),place));}
+        if(through==null||through.volume()<=0)return false;var carry=through.carry();
         String key=p.getUUID()+"|"+door.id;Long last=LISTENING.get(key);if(last!=null&&now-last<carry.every)return false;LISTENING.put(key,now);
         var at=Vec3.atBottomCenterOf(door.lower).add(0,1.1,0);
         p.connection.send(new ClientboundSoundPacket(Holder.direct(carry.sound.get()),SoundSource.AMBIENT,at.x,at.y,at.z,.55F*through.volume(),.95F,p.getRandom().nextLong()));

@@ -76,5 +76,62 @@ public final class HouseReadHall {
         String key=door.id.substring(at+"/apartment_".length());for(var flat:Flat.values())if(flat.key().equals(key))return flat;return null;
     }
 
-    static void tick(ServerPlayer p,BlockPos b,CompoundTag visit,int age){}
+    // ------------------------------------------------------------------------------------------------ knocking and listening
+    /** How long an answer from behind a door takes, as a resident's does; how long the silent door's latch takes. */
+    public static final int REPLY=DoorSounds.REPLY_AFTER,LATCH=20;
+    /** After the way back has answered, how long before it answers again. */
+    public static final int BACK_AGAIN=60;
+    /** How long the reader stands still before the silent door knocks once from inside. */
+    public static final int IDLE=600;
+    static final String RESIDENT="From behind the door, someone knocks back. Twice, slowly.";
+
+    /**
+     * A knock on one of this reader's own hall doors, already sounded and rate-limited by {@link DoorSounds#knock}. The way back answers
+     * from the side the reader left; the silent door answers once, and opens to the next knock; the apartment doors answer as their
+     * flats do ({@link HouseReadHallDoors}).
+     */
+    public static void knocked(ServerPlayer p,LabyrinthData.Door door){
+        var room=HouseReadSites.Room.FURTHER_DOWN;if(HouseReadSites.inside(p)!=room)return;
+        String mine="house_read/"+p.getUUID()+"/"+room.key()+"/";if(!door.id.startsWith(mine))return;
+        var b=HouseReadSites.base(p.server,p.getUUID(),room);var own=HouseReadSites.state(p.server,p.getUUID());var visit=own.getCompound(room.key());
+        if(b==null||!visit.getBoolean("Entered"))return;int age=visit.getInt("Age");
+        String name=door.id.substring(mine.length());var flat=flat(door);
+        if(name.equals("entry")){if(age>=visit.getInt("BackQuietUntil")){visit.putInt("BackAt",age+REPLY);visit.putInt("BackQuietUntil",age+BACK_AGAIN);}}
+        else if(name.equals("on")){
+            if(visit.getBoolean("Unlatched")||visit.contains("UnlatchAt"));
+            else if(visit.getBoolean("SilentAnswered"))visit.putInt("UnlatchAt",age+LATCH);
+            else if(!visit.contains("SilentAt"))visit.putInt("SilentAt",age+REPLY);
+        }
+        else if(flat!=null)HouseReadHallDoors.knocked(p,b,visit,age,flat);
+        own.put(room.key(),visit);HouseReadSites.save(p.server,p.getUUID(),own);
+    }
+    /** What this reader hears through one of their hall doors; null for nothing. */
+    public static @Nullable DoorSounds.Carry through(ServerPlayer p,LabyrinthData.Door door){
+        var room=HouseReadSites.Room.FURTHER_DOWN;var flat=flat(door);
+        if(flat==null||HouseReadSites.inside(p)!=room||!door.id.startsWith("house_read/"+p.getUUID()+"/"))return null;
+        return HouseReadHallDoors.through(HouseReadSites.state(p.server,p.getUUID()).getCompound(room.key()),flat);
+    }
+
+    static void tick(ServerPlayer p,BlockPos b,CompoundTag visit,int age){
+        // The way back: something knocks back from the side the reader left.
+        if(visit.contains("BackAt")&&age>=visit.getInt("BackAt")){visit.remove("BackAt");var at=b.offset(HouseReadRooms.COAT_ENTRY);
+            LiteraryVignettes.heard(p,DoorSounds.KNOCK_FAR.get(),at,.9f,.9f);DoorSounds.cue(p,"From the other side, someone knocks back.");heard(p,"hall_entry_reply",at);}
+        // The silent door answers as a resident's door does, and opens to the next knock.
+        var exit=b.offset(EXIT);
+        if(visit.contains("SilentAt")&&!visit.getBoolean("SilentAnswered")&&age>=visit.getInt("SilentAt")){visit.putBoolean("SilentAnswered",true);
+            LiteraryVignettes.heard(p,DoorSounds.KNOCK_FAR.get(),exit,.9f,.8f);DoorSounds.cue(p,RESIDENT);heard(p,"hall_silent_reply",exit);}
+        if(visit.contains("UnlatchAt")&&!visit.getBoolean("Unlatched")&&age>=visit.getInt("UnlatchAt")){visit.putBoolean("Unlatched",true);
+            var l=p.serverLevel();var s=l.getBlockState(exit);if(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door)door.setOpen(null,l,s,exit,true);
+            HouseReadSites.sound(p,net.minecraft.sounds.SoundEvents.WOODEN_DOOR_OPEN,exit,.8f);heard(p,"hall_unlatched",exit);}
+        // Through it, the hall is left behind.
+        if(visit.getBoolean("Unlatched")&&p.getZ()<b.getZ()+END-.3){HouseReadSites.leave(p,true);return;}
+        // Standing still a while, the silent door knocks once from inside.
+        double x=p.getX(),z=p.getZ();
+        if(!visit.contains("StillX")||Math.abs(x-visit.getDouble("StillX"))>.5||Math.abs(z-visit.getDouble("StillZ"))>.5){visit.putDouble("StillX",x);visit.putDouble("StillZ",z);visit.putInt("StillSince",age);visit.remove("IdleKnocked");}
+        else if(!visit.getBoolean("Unlatched")&&!visit.getBoolean("IdleKnocked")&&age-visit.getInt("StillSince")>=IDLE){visit.putBoolean("IdleKnocked",true);
+            LiteraryVignettes.heard(p,DoorSounds.KNOCK_FAR.get(),exit,3f,.8f);DoorSounds.cue(p,"Far down the hall, someone knocks once.");heard(p,"hall_idle_knock",exit);}
+        HouseReadHallDoors.tick(p,b,visit,age);
+    }
+    /** Noted for tests and diagnostics: a sound this reader's hall made, and where. */
+    static void heard(ServerPlayer p,String what,BlockPos at){DoorSounds.note(what,net.minecraft.core.GlobalPos.of(p.level().dimension(),at.immutable()),p.getUUID());}
 }
