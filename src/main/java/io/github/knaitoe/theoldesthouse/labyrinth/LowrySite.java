@@ -51,6 +51,8 @@ public final class LowrySite {
     /** 0.4.775: each camp's box, in LowryPeople.Camp's order (Ashby's is BOX, at the north end of its row; the others at the ends of
      * theirs), and which way each faces. */
     public static final List<BlockPos> BOXES=List.of(BOX,new BlockPos(13,0,-168),new BlockPos(2,0,-176),new BlockPos(-3,0,-161));
+    /** 0.4.775: the end chair, the south end of the Ashby west row, where a reader keeps the watch. */
+    public static final BlockPos END_CHAIR=new BlockPos(-14,0,-163);
     public static final List<Direction> BOX_FACING=List.of(Direction.EAST,Direction.WEST,Direction.SOUTH,Direction.NORTH);
     public static final List<Direction> MACHINE_FACING=List.of(Direction.NORTH,Direction.WEST,Direction.EAST,Direction.SOUTH);
     /** The waiting room's inside, and the bay: the lanes between the coaches and the platform, as far as the banks. */

@@ -124,11 +124,21 @@ public final class UntilEveningTheftTests {
                 var l=f.level(P);var b=f.base(P);
                 UntilEvening.dawnNow(l,b);h.assertTrue(lapsEmpty(f),"the first morning without");
                 UntilEvening.dawnNow(l,b);h.assertTrue(lapsEmpty(f),"the second morning without");
+                // From day 7 Ro takes one thing a night (UntilEveningWatchTests), so by now the box is near empty: topped up, the third
+                // morning has a share for the reader as well as for the boy.
+                topUp(f,p,10);
                 int had=UntilEveningBoxTests.held(p);
                 UntilEvening.dawnNow(l,b);
                 h.assertTrue(UntilEveningBoxTests.things(f,LowryPeople.DANIEL)>0,"the third has its shares");
                 h.assertTrue(UntilEveningBoxTests.held(p)>had,"the reader's too");})
             .thenSucceed();
+    }
+
+    /** {@code n} crackers of this run put in the reader's camp's box, by way of the reader's hands. */
+    static void topUp(LiteraryTests.Fixture f,ServerPlayer p,int n){
+        UntilEveningTradeTests.lend(f,p,LowryThings.food(LowryThings.Food.CRACKERS,n));
+        var inv=p.getInventory();var box=(net.minecraft.world.SimpleContainer)LowryBox.box(f.base(P));
+        for(int i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(s.is(LowryThings.Food.CRACKERS.item())&&LowryThings.lent(s)){box.addItem(s.copy());inv.setItem(i,net.minecraft.world.item.ItemStack.EMPTY);}}
     }
 
     /** Each other camp eats from its own box every morning after the one that filled it: Corliss's six eat twelve on day 7. */

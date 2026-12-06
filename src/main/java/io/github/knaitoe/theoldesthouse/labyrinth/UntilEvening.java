@@ -93,6 +93,10 @@ public final class UntilEvening {
          * (-1 for none); and the blows to be heard, as {when, where}. */
         final LowryBox.Stock[] others=new LowryBox.Stock[LowrySite.BOXES.size()];final List<LowryPeople.Camp> owed=new ArrayList<>();
         final Set<UUID> down=new HashSet<>();int hungry=-1;final List<long[]> blows=new ArrayList<>();
+        /** 0.4.775 (LowryWatch): the readers on watch; whether this night is a watch night, and who was on watch as it began; whether a
+         * reader stopped the beating; Ro's night (his step, -1 before he is up and -2 once he is back, and when its leg began) and whether
+         * he has taken from the box this night; and how Gil came out of the beating (0 not yet, 1 beaten, 2 stopped by a reader). */
+        final Set<UUID> watchers=new LinkedHashSet<>(),kept=new LinkedHashSet<>();boolean watch,stopped,roTook;int ro=-1,gilHurt;long roLeg;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;Arrays.fill(need,LowryBox.NEED);for(int i=0;i<LowryBox.SIX;i++)share.add(new ArrayList<>());for(var m:stock)System.arraycopy(LowryBox.STOCK,0,m,0,m.length);}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         /** How far into the day, in ticks of somebody being in the copy (the clock stands while it is empty). */
@@ -125,7 +129,7 @@ public final class UntilEvening {
      * lying toward the bay doors. From day 2 nobody else sits there (LowryPeople's day-2 seats). */
     public static final int[][] OWN={{-14,-171},{-14,-169},{-14,-167},{-14,-165},{-12,-171},{-12,-164}};
     /** Where the copy is, as its people see it. */
-    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r));}
+    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r)||r.nightAt>=0);}
     /** For tests: the people's view of a copy, or null if it is not running. */
     @Nullable public static LowryPeople.State people(BlockPos b){var r=run(b);return r==null?null:state(r);}
     /** Whether this place has anything going on in memory; a reader who logs back in where it has not arrives again. */
@@ -199,7 +203,7 @@ public final class UntilEvening {
     /** For tests: moves a copy's ride on by {@code ticks}. */
     public static void skip(ServerLevel l,BlockPos b,int ticks){var r=run(b);if(r==null)return;r.legStart-=ticks;r.dayStart-=ticks;if(r.doorShutAt>=0)r.doorShutAt-=ticks;save(l,r);}
     /** For tests: the night and the dawn after it, at once. */
-    public static void dawnNow(ServerLevel l,BlockPos b){var r=run(b);if(r==null)return;var in=readers(l,b);night(l,r,in);dawn(l,r,in);}
+    public static void dawnNow(ServerLevel l,BlockPos b){var r=run(b);if(r==null)return;var in=readers(l,b);if(r.nightAt<0)night(l,r,in);dawn(l,r,in);}
     /** For tests: lets a copy go from memory, as when it has been empty a while, its stay saved. */
     public static void forget(ServerLevel l,BlockPos b){var r=run(b);if(r==null)return;save(l,r);RUNS.remove(b.asLong());}
     /** For tests: lets a copy go now. */
@@ -248,8 +252,11 @@ public final class UntilEvening {
      */
     public static boolean lieDown(ServerPlayer p,BlockPos b,BlockPos at){
         var r=run(b);var l=p.serverLevel();var s=l.getBlockState(at);
-        if(r==null||!r.bayDown||r.nightAt>=0||r.day>=LAST||!LowryBlock.is(s,LowryBlock.Kind.CHAIR_ROW)||p.isSleeping()||p.isPassenger()||!p.isAlive()||p.isSpectator())return false;
+        // 0.4.775: by night only a reader on watch lies down (LowryWatch).
+        if(r==null||!r.bayDown||r.nightAt>=0&&!r.watchers.contains(p.getUUID())||r.day>=LAST||!LowryBlock.is(s,LowryBlock.Kind.CHAIR_ROW)||p.isSleeping()||p.isPassenger()||!p.isAlive()||p.isSpectator())return false;
         var local=at.subtract(b);var camp=LowryPeople.chairsOf(local.getX(),local.getZ());
+        // 0.4.775: in the evening the end chair is the watch.
+        if(local.equals(LowrySite.END_CHAIR)&&LowryWatch.take(p,r))return true;
         if(r.day>=1&&camp!=LowryPeople.Camp.ASHBY){p.displayClientMessage(net.minecraft.network.chat.Component.literal(LowryTexts.notYours(camp)),true);return true;}
         var body=LowryBlock.body(l,at,s);
         var room=new net.minecraft.world.phys.AABB(Math.min(at.getX(),body.getX()),at.getY(),Math.min(at.getZ(),body.getZ()),Math.max(at.getX(),body.getX())+1,at.getY()+1.5,Math.max(at.getZ(),body.getZ())+1);
@@ -259,6 +266,7 @@ public final class UntilEvening {
         if(!lay(p,at))return false;
         r.laid.put(p.getUUID(),r.now);
         HousePackets.send(p,new HouseFadePayload(FADE_IN,FADE_HOLD,FADE_OUT));
+        if(r.watchers.remove(p.getUUID())&&r.nightAt>=0)send(p,r);
         return true;
     }
     /** Asleep across the chairs at {@code head}, down on the seat (the game lays a sleeper a bed's height up). */
@@ -366,7 +374,7 @@ public final class UntilEvening {
             }else r.empty=0;
             ride(l,r,in,now);
             if(r.bayDown&&LowryPeople.walker(l,r,in))save(l,r);
-            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0);
+            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w));
             if(r.tick%20==7&&r.bayDown&&r.day>=2){LowryBox.breakOpen(l,r);LowryBox.shares(l,r);}
             if(r.bayDown){LowryHunger.press(r,in);days(l,r,in);}
             if(r.bayDown&&r.nightAt<0&&r.now>=r.roomAt){r.roomAt=r.now+LowryPeople.TALK_GAP;int was=r.roomLine;r.roomLine=LowryPeople.room(l,r.base,state(r),r.roomLine);if(r.roomLine!=was)save(l,r);}
@@ -379,7 +387,13 @@ public final class UntilEvening {
      */
     private static void days(ServerLevel l,Run r,List<ServerPlayer> in){
         LowryBox.blows(l,r);
-        if(r.nightAt>=0){if(r.now-r.nightAt>=NIGHT)dawn(l,r,in);return;}
+        if(r.nightAt>=0){
+            // 0.4.775: a watch night lasts until every watcher has lain down or left, at least the night and at most LowryWatch.WATCH_LIMIT.
+            long t=r.now-r.nightAt;
+            if(r.watch){if(LowryWatch.keep(r,in,false))send(l,r);if(!in.isEmpty())LowryWatch.tick(l,r);}
+            if(r.watch?r.watchers.isEmpty()&&t>=NIGHT||t>=LowryWatch.WATCH_LIMIT:t>=NIGHT)dawn(l,r,in);
+            return;
+        }
         // 0.4.775: a reader caught at another camp's box who gets up is laid down again, until the dawn.
         for(var p:in)if(r.down.contains(p.getUUID())&&p.isAlive()&&!p.isSpectator()&&!p.isSleeping())down(l,r,p);
         for(var it=r.laid.entrySet().iterator();it.hasNext();){
@@ -390,6 +404,7 @@ public final class UntilEvening {
         // 0.4.774: at midday the camp eats what Odile set out that morning, watched or not.
         if(r.ate<r.day&&r.dayT()>=LowryBox.EAT_AT){r.ate=r.day;for(int w=0;w<LowryBox.SIX;w++)LowryBox.eat(r,w);LowryBox.shares(l,r);save(l,r);}
         if(r.day>=LAST)return;
+        LowryWatch.keep(r,in,true);
         // The evening: the readers' hum drops (LowryRideClient) and the room dozes (LowryPeople.spot); two minutes on, the day ends anyway.
         boolean evening=evening(r);if(evening!=r.toldEvening){r.toldEvening=evening;send(l,r);}
         if(r.dayT()>=DAY_LENGTH+EVENING){night(l,r,in);return;}
@@ -397,6 +412,8 @@ public final class UntilEvening {
         int asleep=0,awake=0;
         for(var p:in){
             if(!p.isAlive()||p.isSpectator())continue;
+            // 0.4.775: a reader on watch counts as settled.
+            if(r.watchers.contains(p.getUUID())){asleep++;continue;}
             Long at=r.laid.get(p.getUUID());
             if(at!=null&&p.isSleeping()&&r.now-at>=SETTLE)asleep++;else awake++;
         }
@@ -412,11 +429,15 @@ public final class UntilEvening {
         }
         save(l,r);send(l,r);
     }
-    /** The night: the dark for every reader in the copy not already lying in it. */
+    /** The night: the dark for every reader in the copy not already lying in it. 0.4.775: with a reader on watch, a watch night
+     * (LowryWatch): the watchers' dark is short and their lights low, and everyone else's dark is held to the dawn. */
     static void night(ServerLevel l,Run r,List<ServerPlayer> in){
-        r.nightAt=r.now;
-        for(var p:in)if(!r.laid.containsKey(p.getUUID()))HousePackets.send(p,new HouseFadePayload(FADE_IN,NIGHT+40,FADE_OUT));
-        save(l,r);
+        r.nightAt=r.now;LowryWatch.begin(l,r);
+        for(var p:in){
+            if(r.watchers.contains(p.getUUID()))HousePackets.send(p,new HouseFadePayload(LowryWatch.DARK_IN,LowryWatch.DARK_HOLD,LowryWatch.DARK_OUT));
+            else if(!r.laid.containsKey(p.getUUID()))HousePackets.send(p,new HouseFadePayload(FADE_IN,r.watch?FADE_HOLD:NIGHT+40,FADE_OUT));
+        }
+        save(l,r);if(r.watch)send(l,r);
     }
     /**
      * The dawn, in the dark: the passenger who walks out is gone if they had not gone on day 2; the board turns to the next of its days; everyone
@@ -424,6 +445,8 @@ public final class UntilEvening {
      */
     static void dawn(ServerLevel l,Run r,List<ServerPlayer> in){
         r.nightAt=-1;r.toldEvening=false;
+        // 0.4.775: what the night held, watched or not, is kept before the day turns.
+        LowryWatch.end(l,r);
         if(r.day==1&&!r.walked){r.walked=true;r.walk=-1;var a=LowryPeople.find(l,r.base,LowryPeople.WALKER);if(a!=null)a.discard();}
         toDay(l,r.base,r.day+1);
         // 0.4.774: what was set out and not eaten went before they slept, and everyone of the camp is a day hungrier.
@@ -451,7 +474,7 @@ public final class UntilEvening {
         var head=r.base.offset(own(List.copyOf(r.roll),p.getUUID()));
         if(p.isSleeping())p.stopSleeping();
         p.stopRiding();p.teleportTo(l,head.getX()+.5,head.getY()+SEAT,head.getZ()+.5,Set.of(),p.getYRot(),0);
-        lay(p,head);r.laid.put(p.getUUID(),r.now);
+        lay(p,head);r.laid.put(p.getUUID(),r.now);r.watchers.remove(p.getUUID());
         HousePackets.send(p,new HouseFadePayload(FADE_IN,FADE_HOLD,FADE_OUT));
     }
     /** A reader woken across their own chair, the dark going. Lying there is not lying down: to end the day they lie down again. */
@@ -523,9 +546,12 @@ public final class UntilEvening {
             p.teleportTo(l,p.getX()+d.getX(),p.getY()+d.getY(),p.getZ()+d.getZ(),EnumSet.allOf(RelativeMovement.class),p.getYRot(),p.getXRot());
     }
 
-    private static LowryRidePayload payload(Run r){return new LowryRidePayload(r.base.offset(origin(r.leg.coach())),r.leg.ordinal(),r.legStart,r.doorShutAt,r.day,evening(r),r.spokeAt);}
-    private static void send(ServerPlayer p,Run r){PacketDistributor.sendToPlayer(p,payload(r));}
-    private static void send(ServerLevel l,Run r){var m=payload(r);for(var p:readers(l,r.base))PacketDistributor.sendToPlayer(p,m);}
+    /** The ride as {@code p} has it; 0.4.775: with whether they are keeping a watch night, their lights low. */
+    private static LowryRidePayload payload(Run r,ServerPlayer p){
+        return new LowryRidePayload(r.base.offset(origin(r.leg.coach())),r.leg.ordinal(),r.legStart,r.doorShutAt,r.day,evening(r),r.spokeAt,r.nightAt>=0&&r.watch&&r.watchers.contains(p.getUUID()));
+    }
+    private static void send(ServerPlayer p,Run r){PacketDistributor.sendToPlayer(p,payload(r,p));}
+    private static void send(ServerLevel l,Run r){for(var p:readers(l,r.base))PacketDistributor.sendToPlayer(p,payload(r,p));}
 
     /** The copy's ride as saved, if the arriving reader was in it; else a new ride from the start. */
     private static Run restore(ServerLevel l,BlockPos b,UUID reader,long now){
@@ -550,6 +576,7 @@ public final class UntilEvening {
         var owed=saved.getList("Owed",Tag.TAG_STRING);for(int i=0;i<owed.size();i++)try{var c=LowryPeople.Camp.valueOf(owed.getString(i));if(c!=LowryPeople.Camp.ASHBY&&c!=LowryPeople.Camp.NONE)r.owed.add(c);}catch(IllegalArgumentException ignored){}
         var downs=saved.getList("Down",Tag.TAG_STRING);for(int i=0;i<downs.size();i++)try{r.down.add(UUID.fromString(downs.getString(i)));}catch(IllegalArgumentException ignored){}
         r.hungry=saved.contains("Hungry")?saved.getInt("Hungry"):-1;
+        r.gilHurt=saved.getInt("GilHurt");r.roTook=saved.getBoolean("RoTook");
         if(saved.contains("Given")){var n=saved.getIntArray("Given");for(int i=0;i<Math.min(r.given.length,n.length);i++)r.given[i]=Math.max(0,n[i]);}
         var shares=saved.getList("Shares",Tag.TAG_LIST);
         for(int i=0;i<Math.min(LowryBox.SIX,shares.size());i++){var one=shares.getList(i);for(int k=0;k<one.size();k++){var s=ItemStack.parseOptional(l.registryAccess(),one.getCompound(k));if(!s.isEmpty())r.share.get(i).add(s);}}
@@ -566,7 +593,7 @@ public final class UntilEvening {
         var stock=new int[r.stock.length*LowryBox.STOCK.length];int k=0;for(var m:r.stock)for(int n:m)stock[k++]=n;t.putIntArray("Stock",stock);t.putBoolean("Drawer",r.drawer);t.putIntArray("Given",r.given);
         var others=new CompoundTag();for(var c:LowryPeople.Camp.values())if(c.ordinal()<r.others.length&&r.others[c.ordinal()]!=null)others.put(c.name(),r.others[c.ordinal()].createTag(l.registryAccess()));t.put("Others",others);
         var owed=new ListTag();for(var c:r.owed)owed.add(StringTag.valueOf(c.name()));t.put("Owed",owed);
-        var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);
+        var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);
         var shares=new ListTag();for(var lap:r.share){var one=new ListTag();for(var s:lap)if(!s.isEmpty())one.add(s.save(l.registryAccess()));shares.add(one);}t.put("Shares",shares);
         t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);

@@ -86,7 +86,7 @@ public final class LowryRideClient {
         var eye=BlockPos.containing(me.getEyePosition());boolean outdoors=mc.level.canSeeSky(eye);
         boolean waiting=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(b)).contains(me.position());
         fog=aboard?Fog.RIDING:outdoors||nearOpenDoorway(eye)?Fog.OUTSIDE:Fog.NONE;
-        sounds(mc,aboard,outdoors,waiting,white,r.evening());
+        sounds(mc,aboard,outdoors,waiting,white,r.evening()||r.watch());
         snow(mc,r,aboard,outdoors);
         speaker(mc,r,now,LowrySite.building(me.position().subtract(Vec3.atLowerCornerOf(b))));
     }
@@ -99,13 +99,20 @@ public final class LowryRideClient {
         boolean at=ride!=null&&mc.player!=null&&mc.level!=null&&mc.level.dimension().equals(NovelRooms.dimension(LabyrinthPlace.UNTIL_EVENING))
             &&mc.player.isAlive()&&mc.player.getFoodData().getFoodLevel()==0;
         faint+=((at?1F:0F)-faint)*.03F;if(faint<.002F)faint=0;
+        // 0.4.775: keeping the watch, the lights are low.
+        boolean watch=ride!=null&&ride.watch()&&mc.level!=null&&mc.level.dimension().equals(NovelRooms.dimension(LabyrinthPlace.UNTIL_EVENING));
+        low+=((watch?1F:0F)-low)*.08F;if(low<.002F)low=0;
     }
+    /** 0.4.775: how low the lights are, eased toward low while this reader keeps a watch night. */
+    private static float low;
     @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
     public static final class Faint {
         private static final net.minecraft.resources.ResourceLocation VIGNETTE=net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/misc/vignette.png");
         /** The edges of the view closing in, darker than the game's own vignette, under the HUD. */
         @SubscribeEvent public static void register(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event){
             event.registerBelowAll(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"lowry_faint"),(g,delta)->{
+                // 0.4.775: the watch night's low lights, a dim over the whole view.
+                if(low>0)g.fill(0,0,g.guiWidth(),g.guiHeight(),((int)(low*.62F*255)<<24));
                 if(faint<=0)return;int w=g.guiWidth(),h=g.guiHeight();float dark=.85F*faint;
                 com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();com.mojang.blaze3d.systems.RenderSystem.depthMask(false);com.mojang.blaze3d.systems.RenderSystem.enableBlend();
                 com.mojang.blaze3d.systems.RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.ZERO,com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR);

@@ -126,6 +126,10 @@ public final class LowryTexts {
     /** A camp's name, and the title of its box. */
     public static String campName(LowryPeople.Camp c){return switch(c){case ASHBY->"Ashby";case CORLISS->"Corliss";case SUMNER_FALLS->"Sumner Falls";default->"Gannett";};}
     public static String boxTitle(LowryPeople.Camp c){return c==LowryPeople.Camp.ASHBY?BOX_TITLE:campName(c)+"'s box";}
+    /** 0.4.775, the watch: taking it, and too weak to; the beating's lines; Ro at the box by night. */
+    public static final String WATCH="You take the end chair, to keep the watch.",WATCH_FAINT="Your eyes close.";
+    public static final String BEAT_GIL="I didn't take anything—",BEAT_FRIENDS="Let's all stay friends.",BEAT_MARNIE="Stop it! Stop—",
+        BEAT_ENOUGH="That's enough.",BEAT_STOPPED="All right. All right. Let's all stay friends.",BEAT_PLEASE="Please.",RO_NIGHT="Go back to sleep.";
     /** Short of a call's quarters. */
     public static String callShort(int n){return n==1?"It takes a quarter.":"It takes "+n+" quarters now.";}
     /** The kiosk's clerk, in turn. */

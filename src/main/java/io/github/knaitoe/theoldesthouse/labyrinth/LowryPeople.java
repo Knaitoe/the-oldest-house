@@ -41,6 +41,8 @@ public final class LowryPeople {
     /** Their own gestures (LiteraryActor.ownGestures): hands in the lap, asleep in the chair, at a pad or a letter, holding cards;
      * standing; and at the wheel. */
     public static final int SIT=0,DOZE=1,PAD=2,CARDS=3,STAND=4,DRIVE=5;
+    /** 0.4.775, the watch: down on the floor, and striking at someone there. */
+    public static final int DOWN=6,STRIKE=7;
     /** 0.4.772, part 3: how thin the reader's camp has grown, by the stay's day: as they came on days 1 to 4, thinner on 7 and 10, thin
      * from 14. Kept in the actor's marks (the low two bits), and only the Ashby six have it. */
     public static int thin(int day){return day<3?0:day<5?1:2;}
@@ -56,7 +58,7 @@ public final class LowryPeople {
     /**
      * Where the copy is, as far as its people go: the ride's leg; whether the busmates have gone in (B's door has opened in the bay); the
      * stay's day (0 for the board's day 1); whether the passenger who walks out on day 2 has gone; and (0.4.772) whether it is the day's
-     * evening, when everyone seated in the waiting room dozes.
+     * evening, when everyone seated in the waiting room dozes (0.4.775: or the night, which a reader on watch may see).
      */
     public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening){}
     /** Where one of them is, from the copy's base: their feet, which way they face, and how they hold themselves. */
@@ -116,6 +118,11 @@ public final class LowryPeople {
     private static void place(LiteraryActor a,Vec3 at,Spot s,int marks){
         if(a.marks()!=marks)a.marks(marks);
         a.setNoGravity(true);a.setDeltaMovement(Vec3.ZERO);a.moveTo(at.x,at.y,at.z,s.yaw(),0);a.setYBodyRot(s.yaw());a.setYHeadRot(s.yaw());a.gesture(s.gesture());
+    }
+    /** 0.4.775 (LowryWatch): one of them set at once at {@code at}, facing {@code yaw}, holding themselves so; made there if missing. */
+    static void pose(ServerLevel l,BlockPos base,int who,Vec3 at,float yaw,int gesture){
+        var s=UntilEvening.people(base);if(s==null)return;var spot=new Spot(at,yaw,gesture);var a=find(l,base,who);
+        if(a!=null)place(a,at,spot,marks(s,who));else if(loaded(l,BlockPos.containing(at)))create(l,who,at,spot,marks(s,who));
     }
     private static LiteraryActor create(ServerLevel l,int who,Vec3 at,Spot s,int marks){
         var a=LiteraryRegistry.ACTOR.get().create(l);a.bind(UntilEvening.PLACE,null);a.appearance(LiteraryActor.STRANGER,FIRST+who);place(a,at,s,marks);l.addFreshEntity(a);return a;
@@ -196,6 +203,8 @@ public final class LowryPeople {
     public static void talk(ServerPlayer p,LiteraryActor a,CompoundTag own){
         if(!is(a))return;var b=LiteraryVignettes.base(p,UntilEvening.PLACE);var s=b==null?null:UntilEvening.people(b);if(s==null)return;
         int who=who(a);var r=UntilEvening.run(b);
+        // 0.4.775: in the night, the beating and Ro at the box (LowryWatch).
+        if(r!=null&&LowryWatch.hand(p,a,r,own))return;
         // 0.4.774: a reader stooping to a lap takes the share in it; a reader holding something of the terminal's gives it.
         if(r!=null&&p.isShiftKeyDown()&&LowryBox.takeFrom(p,a,r,own))return;
         if(a.gesture()==DOZE){p.displayClientMessage(Component.literal(LowryTexts.ASLEEP),true);return;}
@@ -225,23 +234,24 @@ public final class LowryPeople {
     static final double SEE=12,SEE_READER=16;
     static final double FACING=Math.cos(Math.toRadians(60)),VIEW=Math.cos(Math.toRadians(70));
     /**
-     * 0.4.774: who sees the reader now. Nobody, in the dark between days. Otherwise the first, in cast order, of Lowry's people who is not
+     * 0.4.774: who sees the reader now. In the dark between days nobody does, but (0.4.775) the people in that night's doings who are up,
+     * and readers on watch (LowryWatch). Otherwise the first, in cast order, of Lowry's people who is not
      * dozing, within {@link #SEE} blocks of the reader's eyes, facing within 60 degrees of them, with nothing between; and then another
      * living reader in the copy, up and within {@link #SEE_READER} blocks, with the reader within 70 degrees of where they look and nothing
      * between. Returns the person's cast index, -2 for another reader, or -1 for nobody.
      */
     public static int seenBy(ServerLevel l,BlockPos base,ServerPlayer p){
-        if(UntilEvening.night(base))return -1;
+        var r=UntilEvening.run(base);boolean night=r!=null&&r.nightAt>=0;
         var eye=p.getEyePosition();var by=all(l,base);
         for(int w=0;w<CAST;w++){
-            var a=by[w];if(a==null||a.gesture()==DOZE)continue;
+            var a=by[w];if(a==null||a.gesture()==DOZE||night&&!LowryWatch.busy(r,w))continue;
             var from=a.getEyePosition();if(from.distanceToSqr(eye)>SEE*SEE)continue;
             double yaw=Math.toRadians(a.getYHeadRot());var to=new Vec3(eye.x-from.x,0,eye.z-from.z);
             if(to.lengthSqr()<1e-6||new Vec3(-Math.sin(yaw),0,Math.cos(yaw)).dot(to.normalize())<FACING)continue;
             if(a.hasLineOfSight(p))return w;
         }
         for(var q:UntilEvening.readers(l,base)){
-            if(q==p||!q.isAlive()||q.isSpectator()||q.isSleeping())continue;
+            if(q==p||!q.isAlive()||q.isSpectator()||q.isSleeping()||night&&!r.watchers.contains(q.getUUID()))continue;
             var to=eye.subtract(q.getEyePosition());if(to.lengthSqr()>SEE_READER*SEE_READER||to.lengthSqr()<1e-6)continue;
             if(q.getViewVector(1).dot(to.normalize())<VIEW)continue;
             if(q.hasLineOfSight(p))return -2;
