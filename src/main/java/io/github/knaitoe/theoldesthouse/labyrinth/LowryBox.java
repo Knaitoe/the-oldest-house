@@ -1,15 +1,21 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import java.util.*;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -25,12 +31,21 @@ import net.minecraft.world.phys.Vec3;
  * 0.4.774, Until Evening, part 4 (docs/UNTIL_EVENING_0_4_774.md): the reader's camp's box. On day 4 every machine is broken open and
  * counted, and the camp's share goes into a carton under its chairs (LowrySite.BOX): forty things, each a real item lent in the run. Anyone
  * in the camp can open it; two readers in it at once see the same things, and it takes nothing but the terminal's own food of this run.
- * It is kept with the stay.
+ * It is kept with the stay. Each morning Odile sets out a share for everyone from it, the boy first and her own to Walt, and at midday the
+ * camp eats.
  */
 public final class LowryBox {
     private LowryBox(){}
     /** What the camp's machine held, by kind (LowryThings.Food): twelve crackers, twelve packets of peanuts, six candy bars, ten sodas. */
     public static final int[] STOCK={12,12,6,10};
+    /** How far into the day everyone eats the share set out that morning. */
+    public static final int EAT_AT=2400;
+    /** On the item displays that show a person's share in their lap; each also carries this followed by whose it is. */
+    public static final String SHARE_TAG="LowryShare";
+    /** How many of the Ashby six there are: their indexes in LowryPeople are 0 to 5. */
+    static final int SIX=6;
+    /** Where a person's own gauge starts. */
+    static final int NEED=16;
 
     /** The camp's box: twenty-seven slots, for the terminal's own food lent in this run and nothing else. */
     public static final class Stock extends SimpleContainer {
@@ -50,6 +65,13 @@ public final class LowryBox {
         for(int i=c.getContainerSize()-1;i>=0;i--)if(c.getItem(i).is(best.item()))return c.removeItem(i,1);
         return ItemStack.EMPTY;
     }
+    /** For tests: one of the Ashby six's own gauge, or -1. */
+    public static int need(BlockPos b,int who){var r=UntilEvening.run(b);return r==null||who<0||who>=SIX?-1:r.need[who];}
+    /** For tests: what is in one of the Ashby six's lap, copied. */
+    public static List<ItemStack> share(BlockPos b,int who){
+        var r=UntilEvening.run(b);if(r==null||who<0||who>=SIX)return List.of();
+        var out=new ArrayList<ItemStack>();for(var s:r.share.get(who))out.add(s.copy());return out;
+    }
     /** For tests: a copy's box, or null before day 4 or if it is not running. */
     public static @Nullable Container box(BlockPos b){var r=UntilEvening.run(b);return r==null?null:r.box;}
     static ItemStack lent(ItemStack s,long run){CustomData.update(DataComponents.CUSTOM_DATA,s,t->t.putLong(LowryThings.LENT,run));return s;}
@@ -68,8 +90,63 @@ public final class LowryBox {
             var s=l.getBlockState(c);if(LowryBlock.stage(s)==0)l.setBlock(c,s.setValue(LowryBlock.STAGE,1),Block.UPDATE_CLIENTS);
         }
     }
+    /**
+     * The morning ration, at the dawn into days 4 to 17 (indexes 2 to 6): two things each on days 4 and 7, one from day 10. Shares are filled
+     * in turn, each thing from the kind there is most of: Daniel, Mrs. Tran, Walt, the readers woken (by the roll), Benny, Ro, and Odile last,
+     * whose share is set in Walt's lap. A share the box cannot fill is short, or missing. Returns the readers' shares, for the caller to put in
+     * their hands as they wake.
+     */
+    static Map<UUID,List<ItemStack>> ration(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> woken){
+        var got=new LinkedHashMap<UUID,List<ItemStack>>();
+        if(r.box==null||r.day<2||r.day>=UntilEvening.LAST)return got;
+        int n=r.day<4?2:1;
+        fill(r,LowryPeople.DANIEL,n);fill(r,LowryPeople.TRAN,n);fill(r,LowryPeople.WALT,n);
+        for(var p:woken){var mine=new ArrayList<ItemStack>();for(int i=0;i<n;i++){var s=take(r.box);if(s.isEmpty())break;mine.add(s);}got.put(p.getUUID(),mine);}
+        fill(r,LowryPeople.BENNY,n);fill(r,LowryPeople.RO,n);
+        // Odile's own share goes to Walt.
+        fill(r,LowryPeople.WALT,n);
+        shares(l,r);
+        return got;
+    }
+    private static void fill(UntilEvening.Run r,int who,int n){
+        for(int i=0;i<n;i++){var s=take(r.box);if(s.isEmpty())return;r.share.get(who).add(s);}
+    }
+    /** One of the Ashby six eats what is in their lap: their gauge rises by its nourishment, to the most there is, and the lap is empty. */
+    static void eat(UntilEvening.Run r,int who){
+        var lap=r.share.get(who);if(lap.isEmpty())return;
+        int n=0;for(var s:lap){var food=s.get(DataComponents.FOOD);if(food!=null)n+=food.nutrition()*s.getCount();}
+        r.need[who]=Math.min(LowryHunger.MAX,r.need[who]+n);lap.clear();
+    }
+    /** Every lap holding a share shows it, and no other: a display each, made where it is missing and let go where the lap is empty. */
+    static void shares(ServerLevel l,UntilEvening.Run r){
+        var have=new Display.ItemDisplay[SIX];
+        for(var d:l.getEntitiesOfClass(Display.ItemDisplay.class,IndianLakeRooms.bounds(r.base,UntilEvening.PLACE),d->d.getTags().contains(SHARE_TAG))){
+            int w=whose(d);
+            if(w<0||r.share.get(w).isEmpty()||have[w]!=null)d.discard();else have[w]=d;
+        }
+        var st=UntilEvening.state(r);
+        for(int w=0;w<SIX;w++){
+            if(have[w]!=null||r.share.get(w).isEmpty())continue;
+            var spot=LowryPeople.spot(st,w);if(spot==null)continue;
+            double yaw=Math.toRadians(spot.yaw());
+            var at=spot.at().add(r.base.getX()-Math.sin(yaw)*.22,r.base.getY()+LAP,r.base.getZ()+Math.cos(yaw)*.22);
+            if(!l.isLoaded(BlockPos.containing(at)))continue;
+            var d=EntityType.ITEM_DISPLAY.create(l);if(d==null)continue;
+            var t=d.saveWithoutId(new CompoundTag());
+            t.put("item",r.share.get(w).get(0).copyWithCount(1).save(l.registryAccess()));t.putString("item_display","fixed");
+            var tr=new CompoundTag();tr.put("scale",floats(.38f,.38f,.38f));tr.put("translation",floats(0,0,0));tr.put("left_rotation",floats(0,0,0,1));tr.put("right_rotation",floats(0,0,0,1));
+            t.put("transformation",tr);d.load(t);d.moveTo(at.x,at.y,at.z,spot.yaw(),-90);
+            d.addTag(SHARE_TAG);d.addTag(SHARE_TAG+w);l.addFreshEntity(d);
+        }
+    }
+    /** How far above a seat's foot a lap is. */
+    private static final double LAP=.62;
+    private static int whose(Display.ItemDisplay d){for(int w=0;w<SIX;w++)if(d.getTags().contains(SHARE_TAG+w))return w;return -1;}
+    private static ListTag floats(float... v){var list=new ListTag();for(float f:v)list.add(FloatTag.valueOf(f));return list;}
+
     /** For the next party: no box, and the machines whole. */
     static void tidy(ServerLevel l,BlockPos b){
+        for(var d:l.getEntitiesOfClass(Display.ItemDisplay.class,IndianLakeRooms.bounds(b,UntilEvening.PLACE),d->d.getTags().contains(SHARE_TAG)))d.discard();
         var at=b.offset(LowrySite.BOX);if(l.isLoaded(at)&&LowryBlock.is(l.getBlockState(at),LowryBlock.Kind.BOX))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
         for(var m:LowrySite.MACHINES)for(var c:new BlockPos[]{b.offset(m),b.offset(m).above()}){
             if(!l.isLoaded(c))continue;var s=l.getBlockState(c);if(LowryBlock.stage(s)>0)l.setBlock(c,s.setValue(LowryBlock.STAGE,0),Block.UPDATE_CLIENTS);

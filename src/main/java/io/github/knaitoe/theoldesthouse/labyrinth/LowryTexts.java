@@ -79,6 +79,8 @@ public final class LowryTexts {
     public static final String TAKEN="Somebody is there.";
     /** 0.4.774: the camp's box, as its chest is titled. */
     public static final String BOX_TITLE="The box";
+    /** 0.4.774: a reader's share, put in their hands as they wake. */
+    public static final String SHARE="Odile has left your share beside you.";
     /** The kiosk's clerk, in turn. */
     public static final String[] CLERK={"Exact change if you can manage it.","Roads are closed past Lowry. They'll have you in by midnight."};
     /** Rudd on day 2, the first time a reader comes to him: a bar from his bus's machine, and what he says to a yes or a no. */

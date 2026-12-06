@@ -12,6 +12,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -80,7 +81,9 @@ public final class UntilEvening {
         int spoke=-1;long spokeAt=-1;
         /** 0.4.774: the camp's box, from day 4 (null before). */
         @Nullable LowryBox.Stock box;
-        Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;}
+        /** 0.4.774: the Ashby six's own gauges and what is in each one's lap, by who, and the last day index they ate at midday on. */
+        final int[] need=new int[LowryBox.SIX];final List<List<ItemStack>> share=new ArrayList<>();int ate=-1;
+        Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;Arrays.fill(need,LowryBox.NEED);for(int i=0;i<LowryBox.SIX;i++)share.add(new ArrayList<>());}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         /** How far into the day, in ticks of somebody being in the copy (the clock stands while it is empty). */
         int dayT(){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-dayStart));}
@@ -344,7 +347,7 @@ public final class UntilEvening {
             ride(l,r,in,now);
             if(r.bayDown&&LowryPeople.walker(l,r,in))save(l,r);
             if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0);
-            if(r.tick%20==7&&r.bayDown&&r.day>=2)LowryBox.breakOpen(l,r);
+            if(r.tick%20==7&&r.bayDown&&r.day>=2){LowryBox.breakOpen(l,r);LowryBox.shares(l,r);}
             if(r.bayDown){LowryHunger.press(r,in);days(l,r,in);}
             if(r.bayDown&&r.nightAt<0&&r.now>=r.roomAt){r.roomAt=r.now+LowryPeople.TALK_GAP;int was=r.roomLine;r.roomLine=LowryPeople.room(l,r.base,state(r),r.roomLine);if(r.roomLine!=was)save(l,r);}
         }
@@ -361,6 +364,8 @@ public final class UntilEvening {
             if(p==null){it.remove();continue;}
             if(!p.isSleeping()){it.remove();HousePackets.send(p,new HouseFadePayload(1,0,FADE_OUT));}
         }
+        // 0.4.774: at midday the camp eats what Odile set out that morning, watched or not.
+        if(r.ate<r.day&&r.dayT()>=LowryBox.EAT_AT){r.ate=r.day;for(int w=0;w<LowryBox.SIX;w++)LowryBox.eat(r,w);LowryBox.shares(l,r);save(l,r);}
         if(r.day>=LAST)return;
         // The evening: the readers' hum drops (LowryRideClient) and the room dozes (LowryPeople.spot); two minutes on, the day ends anyway.
         boolean evening=evening(r);if(evening!=r.toldEvening){r.toldEvening=evening;send(l,r);}
@@ -398,12 +403,22 @@ public final class UntilEvening {
         r.nightAt=-1;r.toldEvening=false;
         if(r.day==1&&!r.walked){r.walked=true;r.walk=-1;var a=LowryPeople.find(l,r.base,LowryPeople.WALKER);if(a!=null)a.discard();}
         toDay(l,r.base,r.day+1);
-        // 0.4.774: on day 4 the machines are broken open and counted, and the camp's share goes into its box.
+        // 0.4.774: what was set out and not eaten went before they slept, and everyone of the camp is a day hungrier.
+        for(int w=0;w<LowryBox.SIX;w++){LowryBox.eat(r,w);r.need[w]=Math.max(0,r.need[w]-LowryHunger.FALL);}
+        // On day 4 the machines are broken open and counted, and the camp's share goes into its box; from then Odile sets out the morning's.
         if(r.day>=2)LowryBox.breakOpen(l,r);
+        var roll=List.copyOf(r.roll);
+        var woken=new ArrayList<ServerPlayer>();for(var id:roll)for(var p:in)if(p.getUUID().equals(id)&&r.committed.contains(id)&&p.isAlive())woken.add(p);
+        var got=LowryBox.ration(l,r,woken);
         LowryPeople.settle(l,r.base,state(r));
         r.laid.clear();
-        var roll=List.copyOf(r.roll);var d=LabyrinthData.get(l.getServer());
-        for(var p:in){wake(l,r,p,roll);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);own.putInt("LowryDay",r.day);LowryHunger.charge(own,r.day);LiteraryVignettes.save(d,p.getUUID(),PLACE,own);}
+        var d=LabyrinthData.get(l.getServer());
+        for(var p:in){
+            wake(l,r,p,roll);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);own.putInt("LowryDay",r.day);LowryHunger.charge(own,r.day);
+            var mine=got.get(p.getUUID());
+            if(mine!=null&&!mine.isEmpty()){for(var s:mine)LowryThings.lend(p,s,r.id,own);p.displayClientMessage(net.minecraft.network.chat.Component.literal(LowryTexts.SHARE),true);}
+            LiteraryVignettes.save(d,p.getUUID(),PLACE,own);
+        }
         save(l,r);send(l,r);
     }
     /** A reader woken across their own chair, the dark going. Lying there is not lying down: to end the day they lie down again. */
@@ -493,6 +508,10 @@ public final class UntilEvening {
         var down=saved.getList("Committed",Tag.TAG_STRING);
         for(int i=0;i<down.size();i++)try{r.committed.add(UUID.fromString(down.getString(i)));}catch(IllegalArgumentException ignored){}
         if(saved.contains("Box")){r.box=new LowryBox.Stock(r.id);r.box.fromTag(saved.getList("Box",Tag.TAG_COMPOUND),l.registryAccess());}
+        if(saved.contains("Need")){var n=saved.getIntArray("Need");for(int i=0;i<Math.min(LowryBox.SIX,n.length);i++)r.need[i]=Math.max(0,Math.min(LowryHunger.MAX,n[i]));}
+        r.ate=saved.contains("Ate")?saved.getInt("Ate"):-1;
+        var shares=saved.getList("Shares",Tag.TAG_LIST);
+        for(int i=0;i<Math.min(LowryBox.SIX,shares.size());i++){var one=shares.getList(i);for(int k=0;k<one.size();k++){var s=ItemStack.parseOptional(l.registryAccess(),one.getCompound(k));if(!s.isEmpty())r.share.get(i).add(s);}}
         r.bayDown=saved.getBoolean("BayDown");r.day=Math.max(0,Math.min(BOARD.length-1,saved.getInt("Day")));r.dayStart=now-Math.max(0,saved.getInt("DayT"));r.roomLine=saved.getInt("RoomLine");r.spoke=saved.contains("Spoke")?saved.getInt("Spoke"):-1;r.walked=saved.getBoolean("Walked");
         return r;
     }
@@ -502,6 +521,8 @@ public final class UntilEvening {
         var readers=new ListTag();for(var id:r.roll)readers.add(StringTag.valueOf(id.toString()));t.put("Readers",readers);
         var down=new ListTag();for(var id:r.committed)down.add(StringTag.valueOf(id.toString()));t.put("Committed",down);t.putBoolean("BayDown",r.bayDown);
         if(r.box!=null)t.put("Box",r.box.createTag(l.registryAccess()));
+        t.putIntArray("Need",r.need);t.putInt("Ate",r.ate);
+        var shares=new ListTag();for(var lap:r.share){var one=new ListTag();for(var s:lap)if(!s.isEmpty())one.add(s.save(l.registryAccess()));shares.add(one);}t.put("Shares",shares);
         t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);
     }
