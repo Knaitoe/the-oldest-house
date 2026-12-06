@@ -265,6 +265,8 @@ public final class HouseReadSites {
         if(part==HouseReadPropBlock.Part.CHAIR||part==HouseReadPropBlock.Part.BENCH||part==HouseReadPropBlock.Part.SWING){HouseSitting.sit(p,at);return;}
         // 0.4.769: the porch's supper is eaten, and the dog's ball picked up off the grass.
         if(room==Room.PORCH&&HouseReadPorch.use(p,b,at,part))return;
+        // 0.4.782: Further Down answers for its own fittings, and is never written into what the House has read.
+        if(room==Room.FURTHER_DOWN){HouseReadHall.use(p,b,at,part);return;}
         if(HouseReadMoments.use(p,b,room,at,part))return;
         // 0.4.160: the coatroom's towel hangs on a bar beside the glass; taking it covers the glass, as the loose towel did.
         if(room==Room.COATROOM&&part==HouseReadPropBlock.Part.TOWEL_BAR)part=p.serverLevel().getBlockState(at).getValue(HouseReadPropBlock.TURNED)?HouseReadPropBlock.Part.COVERED_MIRROR:HouseReadPropBlock.Part.TOWEL;

@@ -132,6 +132,10 @@ public final class HouseReadHall {
             LiteraryVignettes.heard(p,DoorSounds.KNOCK_FAR.get(),exit,3f,.8f);DoorSounds.cue(p,"Far down the hall, someone knocks once.");heard(p,"hall_idle_knock",exit);}
         HouseReadHallDoors.tick(p,b,visit,age);
     }
+    /** A right-click on one of the hall's fittings. The hall writes nothing to what the House has read of the reader. */
+    static void use(ServerPlayer p,BlockPos b,BlockPos at,Part part){
+        if(part==Part.RUBBER_BALL)p.displayClientMessage(net.minecraft.network.chat.Component.literal("A small rubber ball, scuffed."),true);
+    }
     /** Noted for tests and diagnostics: a sound this reader's hall made, and where. */
     static void heard(ServerPlayer p,String what,BlockPos at){DoorSounds.note(what,net.minecraft.core.GlobalPos.of(p.level().dimension(),at.immutable()),p.getUUID());}
 }

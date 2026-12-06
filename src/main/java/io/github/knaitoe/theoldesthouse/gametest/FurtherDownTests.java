@@ -28,6 +28,11 @@ public final class FurtherDownTests {
     @AfterBatch(batch="further_down_silent") public static void silentDone(ServerLevel ignored){HouseReadTests.close();}
     @AfterBatch(batch="further_down_through") public static void throughDone(ServerLevel ignored){HouseReadTests.close();}
     @AfterBatch(batch="further_down_hand") public static void handDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_kid") public static void kidDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_haircut") public static void haircutDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_dad") public static void dadDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_sounded") public static void soundedDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_away") public static void awayDone(ServerLevel ignored){HouseReadTests.close();}
 
     /** A reader in their own built hall, as if they had come in by a dealt door, standing just inside it. */
     static void enter(LiteraryTests.Fixture f,ServerPlayer p,BlockPos[] b){
@@ -44,6 +49,11 @@ public final class FurtherDownTests {
     static long heardAt(ServerPlayer p,String what,BlockPos at){return DoorSounds.heard().stream().filter(x->x.what().equals(what)&&x.at().pos().equals(at)).count();}
     static void standAt(ServerPlayer p,BlockPos b,BlockPos rel){HouseReadTests.stand(p,hall(p),b,rel.getX()+.5,rel.getY(),rel.getZ()+.5);}
     static int age(ServerPlayer p){return HouseReadTests.visit(p,FD).getInt("Age");}
+    /** The room's age each time this reader's hall notes a sound of this kind, watched tick by tick. */
+    static List<Integer> track(GameTestHelper h,ServerPlayer p,String what){var ages=new ArrayList<Integer>();h.onEachTick(()->{long n=heard(p,what);while(ages.size()<n)ages.add(age(p));});return ages;}
+    static boolean knock(ServerPlayer p,HouseReadHall.Flat flat){return DoorSounds.knock(p,LabyrinthData.get(p.server),door(p,flat));}
+    static void visit(ServerPlayer p,java.util.function.Consumer<CompoundTag> change){var own=HouseReadSites.state(p.server,p.getUUID());var visit=own.getCompound(FD.key());change.accept(visit);own.put(FD.key(),visit);LabyrinthData.get(p.server).setStateEntry(HouseReadSites.STATE,p.getUUID().toString(),own);}
+    static BlockState at(ServerPlayer p,BlockPos b,BlockPos rel){return hall(p).getBlockState(b.offset(rel));}
 
     private static CompoundTag entered(){var visit=new CompoundTag();visit.putBoolean("Entered",true);return visit;}
     private static CompoundTag record(HouseReadSites.Room... rooms){var own=new CompoundTag();for(var room:rooms)own.put(room.key(),entered());return own;}
@@ -269,6 +279,114 @@ public final class FurtherDownTests {
               h.assertTrue(depth[0]==3&&d.returnDepth(id)>=depth[0],"their depth in the House is kept, not started again: "+depth[0]+" -> "+d.returnDepth(id));
               h.assertTrue(!HouseReadSites.ending(p.server,id,FD),"and the hall will not end on the warning");
               d.clearReturns(id);
+          }).thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ the kid, and the dad
+    private static final HouseReadHall.Flat KID=HouseReadHall.Flat.KID;
+
+    @GameTest(template="empty",batch="further_down_kid",timeoutTicks=4000)
+    public static void theKidKnocksBackAsMuchAsTheReaderDid(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_kid");BlockPos[] b={null};int[] last={0};var kid=track(h,p,"hall_kid_knock");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],KID.foot());})
+          .thenIdle(5).thenExecute(()->{h.assertTrue(HouseReadHall.through(p,door(p,KID))==DoorSounds.Carry.BALL,"before a knock, a ball thumps behind the door");h.assertTrue(knock(p,KID),"the reader knocks");
+              h.assertTrue(HouseReadHall.through(p,door(p,KID))==null,"at a knock the thumping stops");})
+          .thenIdle(8).thenExecute(()->h.assertTrue(knock(p,KID),"twice"))
+          .thenIdle(8).thenExecute(()->{h.assertTrue(knock(p,KID),"three times, evenly");last[0]=age(p);})
+          .thenWaitUntil(()->h.assertTrue(kid.size()==1,"small knocks come back"))
+          .thenExecute(()->{h.assertTrue(kid.get(0)-last[0]>=HouseReadHallDoors.ROUND+11&&kid.get(0)-last[0]<=HouseReadHallDoors.ROUND+13,"once the round is over: "+(kid.get(0)-last[0]));
+              h.assertTrue(HouseReadHall.through(p,door(p,KID))==null,"the ball is still while the kid answers");})
+          .thenWaitUntil(()->h.assertTrue(kid.size()==3,"as many as the reader made"))
+          .thenIdle(1).thenExecute(()->{
+              h.assertTrue(kid.get(1)-kid.get(0)==8&&kid.get(2)-kid.get(1)==8,"spaced the same: "+kid);
+              h.assertTrue(heardAt(p,"hall_kid_knock",b[0].offset(KID.door))==3,"low on the kid's door");
+              h.assertTrue(HouseReadHall.through(p,door(p,KID))==DoorSounds.Carry.BALL,"and the ball starts again");
+              h.assertTrue(HouseReadTests.visit(p,FD).getInt("KidRounds")==1,"one round played");
+          }).thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_haircut",timeoutTicks=4000)
+    public static void aShaveAndAHaircutIsAnsweredWithTwo(GameTestHelper h){
+        h.assertTrue(Arrays.equals(HouseReadHallDoors.answer(new int[]{12,6,6,12}),new int[]{12}),"a shave and a haircut is answered with two knocks a quarter apart");
+        h.assertTrue(Arrays.equals(HouseReadHallDoors.answer(new int[]{9,7,15}),new int[]{9,7,15}),"anything else is given back as it was");
+        h.assertTrue(HouseReadHallDoors.answer(new int[]{8,8,8,8,8,8,8,8,8,8}).length==7,"at most eight knocks come back");
+        h.assertTrue(HouseReadHallDoors.haircut(new int[]{12,6,6,12})&&!HouseReadHallDoors.haircut(new int[]{9,9,9,9})&&!HouseReadHallDoors.haircut(new int[]{12,6,6}),"only five knocks with the quick pair in the middle");
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_haircut");BlockPos[] b={null};var kid=track(h,p,"hall_kid_knock");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],KID.foot());})
+          .thenIdle(5).thenExecute(()->h.assertTrue(knock(p,KID),"shave"))
+          .thenIdle(14).thenExecute(()->h.assertTrue(knock(p,KID),"and"))
+          .thenIdle(7).thenExecute(()->h.assertTrue(knock(p,KID),"a"))
+          .thenIdle(7).thenExecute(()->h.assertTrue(knock(p,KID),"hair"))
+          .thenIdle(14).thenExecute(()->h.assertTrue(knock(p,KID),"cut"))
+          .thenWaitUntil(()->h.assertTrue(kid.size()==2,"two bits"))
+          .thenIdle(40).thenExecute(()->{h.assertTrue(kid.size()==2,"and only two: "+kid);h.assertTrue(kid.get(1)-kid.get(0)>=13&&kid.get(1)-kid.get(0)<=16,"a quarter apart: "+kid);})
+          .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_dad",timeoutTicks=4000)
+    public static void onTheThirdRoundTheDadComes(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_dad");BlockPos[] b={null};int[] cut={-1};boolean[] style={false};
+        var kid=track(h,p,"hall_kid_knock");var dad=track(h,p,"hall_dad");var hit=track(h,p,"hall_hit");var ball=track(h,p,"hall_ball");
+        h.onEachTick(()->{if(b[0]==null)return;for(var x:sent(p))if(x instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket chat&&chat.content().getString().equals("“Cut that out.”")){cut[0]=age(p);
+            var st=chat.content().getStyle();style[0]=chat.overlay()&&st.isItalic()&&net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.GRAY).equals(st.getColor());}});
+        var peep=KID.foot().above();
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],KID.foot());})
+          .thenIdle(5).thenExecute(()->h.assertTrue(knock(p,KID),"a first round"))
+          .thenWaitUntil(()->h.assertTrue(kid.size()==1,"answered"))
+          .thenIdle(3).thenExecute(()->h.assertTrue(knock(p,KID),"a second round"))
+          .thenWaitUntil(()->h.assertTrue(kid.size()==2,"answered"))
+          .thenIdle(3).thenExecute(()->{h.assertTrue(dad.isEmpty(),"nobody else yet");h.assertTrue(knock(p,KID),"a third round");})
+          .thenWaitUntil(()->h.assertTrue(kid.size()==3,"answered"))
+          .thenExecute(()->h.assertTrue(!at(p,b[0],peep).getValue(HouseReadPropBlock.TURNED),"the peephole still lit"))
+          .thenWaitUntil(()->h.assertTrue(dad.size()==1,"heavy footsteps cross the room inside"))
+          .thenExecute(()->h.assertTrue(dad.get(0)-kid.get(2)==20,"a moment after the third answer: "+(dad.get(0)-kid.get(2))))
+          .thenWaitUntil(()->h.assertTrue(hit.size()==1,"one sharp hit"))
+          .thenExecute(()->{
+              h.assertTrue(cut[0]>=0&&cut[0]-dad.get(0)==40&&hit.get(0)-dad.get(0)==60,"the line, written, then the hit: "+dad+" "+cut[0]+" "+hit);
+              h.assertTrue(style[0],"the line on the action bar, quoted, grey and italic");
+              h.assertTrue(heardAt(p,"hall_hit",b[0].offset(KID.door))==1,"behind the kid's door");
+              h.assertTrue(at(p,b[0],peep).getValue(HouseReadPropBlock.TURNED),"the peephole goes black");
+              h.assertTrue(HouseReadHall.through(p,door(p,KID))==null,"the ball does not start again");})
+          .thenWaitUntil(()->h.assertTrue(ball.size()==1,"a small ball rolls out under the door"))
+          .thenIdle(10).thenExecute(()->{
+              h.assertTrue(ball.get(0)-dad.get(0)==100,"a moment after the hit: "+(ball.get(0)-dad.get(0)));
+              var center=new BlockPos(0,0,KID.door.getZ());
+              h.assertTrue(is(at(p,b[0],center),HouseReadPropBlock.Part.RUBBER_BALL),"and stops on the hall's center line, opposite the door");
+              h.assertTrue(at(p,b[0],center.west()).isAir(),"rolled there from under it");
+              h.assertTrue(HouseReadHall.through(p,door(p,KID))==null&&HouseReadTests.visit(p,FD).getBoolean("KidDone"),"the kid is done");
+              sent(p);HouseReadTests.click(p,b[0].offset(center));h.assertTrue(HouseReadTests.said(sent(p),"A small rubber ball, scuffed."),"the ball is a small rubber ball");
+              h.assertTrue(is(at(p,b[0],center),HouseReadPropBlock.Part.RUBBER_BALL),"and it stays");
+          }).thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_sounded",timeoutTicks=4000)
+    public static void theKidAnswersOnlyKnocksThatSounded(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_sounded");BlockPos[] b={null};var kid=track(h,p,"hall_kid_knock");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],KID.foot());})
+          .thenIdle(5).thenExecute(()->h.assertTrue(knock(p,KID),"a knock"))
+          .thenIdle(2).thenExecute(()->h.assertTrue(!knock(p,KID),"a second too quickly after does not sound"))
+          .thenWaitUntil(()->h.assertTrue(kid.size()==1,"one knock back"))
+          .thenIdle(40).thenExecute(()->{h.assertTrue(kid.size()==1,"only for the one that sounded");visit(p,v->{v.putInt("KidRounds",3);v.putBoolean("KidDone",true);});})
+          .thenIdle(7).thenExecute(()->h.assertTrue(knock(p,KID),"after the hit the reader knocks"))
+          .thenIdle(10).thenExecute(()->h.assertTrue(knock(p,KID),"and knocks"))
+          .thenIdle(80).thenExecute(()->{h.assertTrue(kid.size()==1,"and the kid never knocks back");h.assertTrue(heard(p,"hall_dad")==0&&heard(p,"hall_hit")==0,"nor does anything else happen again");})
+          .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_away",timeoutTicks=4000)
+    public static void aReaderAwayMidAnswerFindsItWhereTheyLeftIt(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_away");BlockPos[] b={null};var dad=track(h,p,"hall_dad");var hit=track(h,p,"hall_hit");var ball=track(h,p,"hall_ball");
+        var from=new LabyrinthData.Door("native/hall/source",f.in.dimension(),f.origin,Direction.SOUTH,LabyrinthData.DEALT,false);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],KID.foot());})
+          .thenIdle(5).thenExecute(()->visit(p,v->{v.putInt("KidRounds",3);v.putInt("DadAt",v.getInt("Age"));}))
+          .thenWaitUntil(()->h.assertTrue(dad.size()==1,"the dad's steps"))
+          .thenIdle(10).thenExecute(()->{HouseReadTests.stand(p,f.in,f.origin,.5,0,.5);HouseReadSites.left(p);h.assertTrue(HouseReadSites.inside(p)==null,"the reader is taken out of the hall");})
+          .thenIdle(120).thenExecute(()->{h.assertTrue(hit.isEmpty(),"while they are away nothing goes on without them");HouseReadTests.seed(p,FD,from);standAt(p,b[0],KID.foot());})
+          .thenWaitUntil(()->h.assertTrue(hit.size()==1,"back, the hit comes"))
+          .thenWaitUntil(()->h.assertTrue(ball.size()==1,"and the ball"))
+          .thenIdle(20).thenExecute(()->{
+              h.assertTrue(hit.get(0)-dad.get(0)==60&&ball.get(0)-dad.get(0)==100,"on the room's own time, as if they had never gone: "+dad+" "+hit+" "+ball);
+              h.assertTrue(dad.size()==1&&hit.size()==1&&ball.size()==1,"and nothing happens twice");
           }).thenSucceed();
     }
 }
