@@ -81,6 +81,14 @@ public final class LowryTexts {
     public static final String BOX_TITLE="The box";
     /** 0.4.774: a reader's share, put in their hands as they wake. */
     public static final String SHARE="Odile has left your share beside you.";
+    /** 0.4.774: what each of the Ashby six says when a reader gives them something of the terminal's to eat, and anyone else. */
+    public static final String[] THANKS={"That's kind of you. Thank you.","You need it more than I do. ...Thank you.","Thanks. I owe you.",
+        "Well. Look at you.","For him. Thank you.","Thank you."};
+    public static final String THANKS_ANYONE="Thank you.";
+    /** What each of them says on seeing a reader take more than their share (Daniel says nothing), and anyone else. */
+    public static final String[] SAW={"I saw that.","That's from the count. I count it every morning.","Hey. Hey, that's ours.","Hungry?",
+        "Put it back.",""};
+    public static final String SAW_ANYONE="I saw that.";
     /** The kiosk's clerk, in turn. */
     public static final String[] CLERK={"Exact change if you can manage it.","Roads are closed past Lowry. They'll have you in by midnight."};
     /** Rudd on day 2, the first time a reader comes to him: a bar from his bus's machine, and what he says to a yes or a no. */

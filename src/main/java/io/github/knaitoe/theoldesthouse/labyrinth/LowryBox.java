@@ -32,7 +32,8 @@ import net.minecraft.world.phys.Vec3;
  * counted, and the camp's share goes into a carton under its chairs (LowrySite.BOX): forty things, each a real item lent in the run. Anyone
  * in the camp can open it; two readers in it at once see the same things, and it takes nothing but the terminal's own food of this run.
  * It is kept with the stay. Each morning Odile sets out a share for everyone from it, the boy first and her own to Walt, and at midday the
- * camp eats.
+ * camp eats. A reader can give a person something to eat, or take a person's share, or take more from the box; what they take, and whether
+ * anyone saw, is recorded.
  */
 public final class LowryBox {
     private LowryBox(){}
@@ -144,6 +145,45 @@ public final class LowryBox {
     private static int whose(Display.ItemDisplay d){for(int w=0;w<SIX;w++)if(d.getTags().contains(SHARE_TAG+w))return w;return -1;}
     private static ListTag floats(float... v){var list=new ListTag();for(float f:v)list.add(FloatTag.valueOf(f));return list;}
 
+    /**
+     * A reader holding something of the terminal's puts one into a person's hand. One of the Ashby six eats it at once (their gauge rises
+     * by its nourishment, to the most there is); anyone else's is recorded only. Either way they thank the reader, and own "Fed" counts
+     * it by who. False if the reader's hand holds nothing of the terminal's.
+     */
+    static boolean give(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
+        var hand=p.getMainHandItem();if(!LowryHunger.terminalFood(hand,r.id))return false;
+        int who=LowryPeople.who(a);var one=hand.split(1);
+        if(who>=0&&who<SIX){var food=one.get(DataComponents.FOOD);r.need[who]=Math.min(LowryHunger.MAX,r.need[who]+(food==null?0:food.nutrition()));UntilEvening.save(p.serverLevel(),r);}
+        count(own,"Fed",who);
+        var line=LowryPeople.ashby(who)?LowryTexts.THANKS[who]:LowryTexts.THANKS_ANYONE;
+        a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
+        return true;
+    }
+    /** A reader stooping to one of the Ashby six's laps takes the share in it into their own hands; own "TookFrom" counts it by who, and
+     * whoever sees it is recorded. False if the lap is empty or the person is not one of the six. */
+    static boolean takeFrom(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
+        int who=LowryPeople.who(a);if(who<0||who>=SIX||r.share.get(who).isEmpty())return false;
+        var lap=r.share.get(who);for(var s:lap)LowryThings.lend(p,s.copy(),r.id,own);lap.clear();
+        count(own,"TookFrom",who);LowryPeople.seen(p,r.base,own);
+        shares(p.serverLevel(),r);UntilEvening.save(p.serverLevel(),r);
+        return true;
+    }
+    private static void count(CompoundTag own,String key,int who){var t=own.getCompound(key);var k=Integer.toString(who);t.putInt(k,t.getInt(k)+1);own.put(key,t);}
+    /** The terminal's food of this run a reader has on them: their inventory, and what they carry on the pointer. */
+    static int held(Player p,long run,ItemStack carried){
+        var inv=p.getInventory();int n=0;
+        for(int i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(LowryHunger.terminalFood(s,run))n+=s.getCount();}
+        return n+(LowryHunger.terminalFood(carried,run)?carried.getCount():0);
+    }
+    /** The box closed: what the reader has on them now against what they had as they opened it. A rise is taken from the box (own
+     * "TookMore"), and seen or not; a fall was put back, and is not recorded. */
+    static void closed(ServerPlayer p,UntilEvening.Run r,int had,int now){
+        if(now<=had)return;
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
+        own.putInt("TookMore",own.getInt("TookMore")+now-had);LowryPeople.seen(p,r.base,own);
+        LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+    }
+
     /** For the next party: no box, and the machines whole. */
     static void tidy(ServerLevel l,BlockPos b){
         for(var d:l.getEntitiesOfClass(Display.ItemDisplay.class,IndianLakeRooms.bounds(b,UntilEvening.PLACE),d->d.getTags().contains(SHARE_TAG)))d.discard();
@@ -163,8 +203,10 @@ public final class LowryBox {
      * three rows (the client draws it as one). */
     static class Menu extends AbstractContainerMenu {
         final UntilEvening.Run run;final Stock box;
+        /** The terminal's food the reader had on them as they opened the box. */
+        final int had;
         Menu(int id,Inventory inv,UntilEvening.Run r){
-            super(MenuType.GENERIC_9x3,id);run=r;box=r.box;box.startOpen(inv.player);
+            super(MenuType.GENERIC_9x3,id);run=r;box=r.box;box.startOpen(inv.player);had=held(inv.player,r.id,ItemStack.EMPTY);
             for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(box,col+row*9,8+col*18,18+row*18){
                 @Override public boolean mayPlace(ItemStack s){return box.canPlaceItem(getContainerSlot(),s);}
             });
@@ -180,6 +222,9 @@ public final class LowryBox {
             return was;
         }
         @Override public boolean stillValid(Player p){return UntilEvening.run(run.base)==run&&p.isAlive()&&p.distanceToSqr(Vec3.atCenterOf(run.base.offset(LowrySite.BOX)))<64;}
-        @Override public void removed(Player p){super.removed(p);box.stopOpen(p);}
+        @Override public void removed(Player p){
+            if(p instanceof ServerPlayer sp)closed(sp,run,had,held(sp,run.id,getCarried()));
+            super.removed(p);box.stopOpen(p);
+        }
     }
 }

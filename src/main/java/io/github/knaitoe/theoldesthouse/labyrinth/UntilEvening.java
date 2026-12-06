@@ -515,7 +515,7 @@ public final class UntilEvening {
         r.bayDown=saved.getBoolean("BayDown");r.day=Math.max(0,Math.min(BOARD.length-1,saved.getInt("Day")));r.dayStart=now-Math.max(0,saved.getInt("DayT"));r.roomLine=saved.getInt("RoomLine");r.spoke=saved.contains("Spoke")?saved.getInt("Spoke"):-1;r.walked=saved.getBoolean("Walked");
         return r;
     }
-    private static void save(ServerLevel l,Run r){
+    static void save(ServerLevel l,Run r){
         var d=LabyrinthData.get(l.getServer());var all=d.state(STATE);var t=new CompoundTag();
         t.putLong("Run",r.id);t.putString("Leg",r.leg.name());t.putLong("LegStart",r.legStart);t.putLong("DoorShutAt",r.doorShutAt);
         var readers=new ListTag();for(var id:r.roll)readers.add(StringTag.valueOf(id.toString()));t.put("Readers",readers);

@@ -30,6 +30,12 @@ public final class UntilEveningBoxTests {
     @AfterBatch(batch="until_evening_box_half") public static void half(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_box_midday") public static void midday(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_box_missed") public static void missed(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_box_gift") public static void gift(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_box_take_his") public static void takeHis(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_box_unseen") public static void unseen(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_box_seen") public static void seen(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_box_put_back") public static void putBack(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_box_dark") public static void dark(ServerLevel l){UntilEveningTests.close();}
 
     static BlockPos box(LiteraryTests.Fixture f){return f.base(P).offset(LowrySite.BOX);}
     /** A reader puts a hand on the box's cell, as a click would. */
@@ -55,6 +61,28 @@ public final class UntilEveningBoxTests {
     static int held(ServerPlayer p){int n=0;for(var k:LowryThings.Food.values())n+=held(p,k);return n;}
     /** The shares shown in laps. */
     static int displays(LiteraryTests.Fixture f){return f.level(P).getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,IndianLakeRooms.bounds(f.base(P),P),d->d.getTags().contains(LowryBox.SHARE_TAG)).size();}
+    /** A person turned to face a point, or turned away from it. */
+    static void face(LiteraryActor a,net.minecraft.world.phys.Vec3 at,boolean toward){
+        double dx=at.x-a.getX(),dz=at.z-a.getZ();float yaw=(float)Math.toDegrees(Math.atan2(-dx,dz))+(toward?0:180);
+        a.setYRot(yaw);a.setYHeadRot(yaw);a.setYBodyRot(yaw);a.setXRot(0);
+    }
+    /** Everyone of Lowry turned away from the reader, but {@code but} (-1 for nobody), who faces them. */
+    static void turn(LiteraryTests.Fixture f,ServerPlayer p,int but){
+        for(int w=0;w<LowryPeople.CAST;w++){var a=LowryPeople.find(f.level(P),f.base(P),w);if(a!=null)face(a,p.position(),w==but);}
+    }
+    /** The reader up from their chair and at the box, facing it. */
+    static void atBox(LiteraryTests.Fixture f,ServerPlayer p){if(p.isSleeping())p.stopSleeping();p.teleportTo(f.level(P),box(f).getX()+1.5,box(f).getY(),box(f).getZ()+.5,java.util.Set.of(),90,30);}
+    /** Takes {@code n} things of the box's first kind out into the reader's inventory, one at a time, as right-clicks would. */
+    static void takeOut(ServerPlayer p,int n){
+        int from=-1;for(int i=0;i<27;i++)if(p.containerMenu.getSlot(i).getItem().getCount()>=n){from=i;break;}
+        int to=emptySlot(p,27,63);
+        p.containerMenu.clicked(from,0,ClickType.PICKUP,p);for(int i=0;i<n;i++)p.containerMenu.clicked(to,1,ClickType.PICKUP,p);p.containerMenu.clicked(from,0,ClickType.PICKUP,p);
+    }
+    static boolean sawAnything(LiteraryTests.Fixture f){
+        for(int w=0;w<LowryPeople.CAST;w++){var a=LowryPeople.find(f.level(P),f.base(P),w);if(a==null)continue;
+            if(a.saidWithin(LowryTexts.SAW_ANYONE,100))return true;for(var line:LowryTexts.SAW)if(!line.isEmpty()&&a.saidWithin(line,100))return true;}
+        return false;
+    }
     static final int[] ASHBY={LowryPeople.WALT,LowryPeople.ODILE,LowryPeople.BENNY,LowryPeople.RO,LowryPeople.TRAN,LowryPeople.DANIEL};
 
     /** Before day 4 there is no box: nothing stands in its cell, and a hand there does nothing. */
@@ -224,6 +252,108 @@ public final class UntilEveningBoxTests {
                 h.assertTrue(LowryHunger.gauge(c[0])==12-2*LowryHunger.FALL,"charged for both days: "+LowryHunger.gauge(c[0]));
                 h.assertTrue(held(c[0])==0,"no share for a morning they missed: "+held(c[0]));
                 var box=LowryBox.box(f.base(P));h.assertTrue(box!=null&&LowryBox.count(box)==26,"nothing more taken for them: "+(box==null?"none":LowryBox.count(box)));})
+            .thenSucceed();
+    }
+
+    /** A reader puts a cracker of the terminal's into Odile's hand: it is gone from theirs, she eats it, and thanks them; it is recorded. */
+    @GameTest(template="empty",batch="until_evening_box_gift",timeoutTicks=4000)
+    public static void aGiftToOdile(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"gift")
+            .thenExecute(()->{
+                var p=c[0];int was=LowryBox.need(f.base(P),LowryPeople.ODILE);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,lent(f,p,LowryThings.Food.CRACKERS,0));
+                var a=UntilEveningPeopleTests.talkTo(f,p,LowryPeople.ODILE);
+                h.assertTrue(p.getMainHandItem().isEmpty(),"the cracker is gone from the reader's hand");
+                h.assertTrue(LowryBox.need(f.base(P),LowryPeople.ODILE)==was+2,"Odile ate it: "+was+" to "+LowryBox.need(f.base(P),LowryPeople.ODILE));
+                h.assertTrue(f.own(p,P).getCompound("Fed").getInt(Integer.toString(LowryPeople.ODILE))==1,"recorded");
+                h.assertTrue(a.saidWithin(LowryTexts.THANKS[LowryPeople.ODILE],40),"Odile thanks them");})
+            .thenSucceed();
+    }
+
+    /** A reader who stoops to Daniel's lap takes his share: it is in their hands, it is recorded, and at midday he has nothing to eat. */
+    @GameTest(template="empty",batch="until_evening_box_take_his",timeoutTicks=4000)
+    public static void takingHisShare(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"takehis")
+            .thenExecute(()->toDayFour(f))
+            .thenExecute(()->{
+                var p=c[0];h.assertTrue(things(f,LowryPeople.DANIEL)==2,"Daniel has his share");
+                p.setShiftKeyDown(true);UntilEveningPeopleTests.talkTo(f,p,LowryPeople.DANIEL);p.setShiftKeyDown(false);
+                h.assertTrue(things(f,LowryPeople.DANIEL)==0,"his lap is empty: "+things(f,LowryPeople.DANIEL));
+                h.assertTrue(held(p)==4,"two more in the reader's hands: "+held(p));
+                h.assertTrue(f.own(p,P).getCompound("TookFrom").getInt(Integer.toString(LowryPeople.DANIEL))==1,"recorded");
+                UntilEvening.skip(l,f.base(P),LowryBox.EAT_AT);})
+            .thenWaitUntil(()->h.assertTrue(things(f,LowryPeople.WALT)==0,"midday"))
+            .thenExecute(()->h.assertTrue(LowryBox.need(f.base(P),LowryPeople.DANIEL)==16-2*LowryHunger.FALL,"Daniel ate nothing: "+LowryBox.need(f.base(P),LowryPeople.DANIEL)))
+            .thenSucceed();
+    }
+
+    /** With every face turned away, a reader takes three things from the box: the three are recorded as taken, and nobody saw. */
+    @GameTest(template="empty",batch="until_evening_box_unseen",timeoutTicks=4000)
+    public static void takingMoreFromTheBoxUnseen(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"unseen")
+            .thenExecute(()->toDayFour(f))
+            .thenExecute(()->{
+                var p=c[0];atBox(f,p);turn(f,p,-1);
+                h.assertTrue(LowryPeople.seenBy(f.level(P),f.base(P),p)==-1,"nobody is looking: "+LowryPeople.seenBy(f.level(P),f.base(P),p));
+                h.assertTrue(open(f,p),"opened");takeOut(p,3);p.closeContainer();
+                var own=f.own(p,P);
+                h.assertTrue(own.getInt("TookMore")==3,"three taken: "+own.getInt("TookMore"));
+                h.assertFalse(own.contains("SeenTaking"),"not seen");
+                h.assertFalse(sawAnything(f),"nobody says anything");})
+            .thenSucceed();
+    }
+
+    /** Ro, a few steps off and facing the reader, sees them take one thing from the box, and says so. */
+    @GameTest(template="empty",batch="until_evening_box_seen",timeoutTicks=4000)
+    public static void takingMoreFromTheBoxSeen(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"seen")
+            .thenExecute(()->toDayFour(f))
+            .thenExecute(()->{
+                var p=c[0];atBox(f,p);turn(f,p,LowryPeople.RO);var ro=LowryPeople.find(f.level(P),f.base(P),LowryPeople.RO);
+                h.assertTrue(ro!=null&&ro.distanceTo(p)<6,"Ro a few steps off");
+                h.assertTrue(open(f,p),"opened");takeOut(p,1);p.closeContainer();
+                var own=f.own(p,P);
+                h.assertTrue(own.getInt("TookMore")==1,"one taken: "+own.getInt("TookMore"));
+                h.assertTrue(own.getInt("SeenTaking")==1,"seen");
+                h.assertTrue(ro.saidWithin(LowryTexts.SAW[LowryPeople.RO],40),"Ro says so");})
+            .thenSucceed();
+    }
+
+    /** A reader who puts their own share into the box has taken nothing. */
+    @GameTest(template="empty",batch="until_evening_box_put_back",timeoutTicks=4000)
+    public static void puttingBackIsNotTaking(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"putback")
+            .thenExecute(()->toDayFour(f))
+            .thenExecute(()->{
+                var p=c[0];atBox(f,p);turn(f,p,-1);var box=LowryBox.box(f.base(P));h.assertTrue(box!=null,"the box");int was=LowryBox.count(box);
+                h.assertTrue(open(f,p),"opened");
+                int mine=-1;for(int i=27;i<63;i++){var s=p.containerMenu.getSlot(i).getItem();if(LowryThings.lent(s)&&!s.is(LowryRegistry.TICKET.get())&&s.has(net.minecraft.core.component.DataComponents.FOOD)){mine=i;break;}}
+                h.assertTrue(mine>=0,"the reader's share in their inventory");
+                p.containerMenu.clicked(mine,0,ClickType.QUICK_MOVE,p);p.closeContainer();
+                h.assertTrue(LowryBox.count(box)>was,"it went in: "+was+" to "+LowryBox.count(box));
+                h.assertFalse(f.own(p,P).contains("TookMore"),"nothing taken");})
+            .thenSucceed();
+    }
+
+    /** By day Ro, facing the reader, sees them; in the dark between days nobody sees anything. */
+    @GameTest(template="empty",batch="until_evening_box_dark",timeoutTicks=4000)
+    public static void nobodySeesInTheDark(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"dark")
+            .thenExecute(()->toDayFour(f))
+            .thenExecute(()->{
+                var p=c[0];atBox(f,p);turn(f,p,LowryPeople.RO);
+                h.assertTrue(LowryPeople.seenBy(l,f.base(P),p)==LowryPeople.RO,"Ro sees them by day: "+LowryPeople.seenBy(l,f.base(P),p));
+                UntilEvening.skip(l,f.base(P),UntilEvening.DAY_LENGTH+UntilEvening.EVENING);})
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.night(f.base(P)),"night"))
+            .thenExecute(()->{
+                var p=c[0];atBox(f,p);turn(f,p,LowryPeople.RO);var ro=LowryPeople.find(l,f.base(P),LowryPeople.RO);h.assertTrue(ro!=null,"Ro");ro.gesture(LowryPeople.SIT);
+                h.assertTrue(LowryPeople.seenBy(l,f.base(P),p)==-1,"nobody sees in the dark: "+LowryPeople.seenBy(l,f.base(P),p));})
             .thenSucceed();
     }
 }

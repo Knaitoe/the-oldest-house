@@ -195,8 +195,11 @@ public final class LowryPeople {
      */
     public static void talk(ServerPlayer p,LiteraryActor a,CompoundTag own){
         if(!is(a))return;var b=LiteraryVignettes.base(p,UntilEvening.PLACE);var s=b==null?null:UntilEvening.people(b);if(s==null)return;
-        int who=who(a);
+        int who=who(a);var r=UntilEvening.run(b);
+        // 0.4.774: a reader stooping to a lap takes the share in it; a reader holding something of the terminal's gives it.
+        if(r!=null&&p.isShiftKeyDown()&&LowryBox.takeFrom(p,a,r,own))return;
         if(a.gesture()==DOZE){p.displayClientMessage(Component.literal(LowryTexts.ASLEEP),true);return;}
+        if(r!=null&&LowryBox.give(p,a,r,own))return;
         int day=Math.min(s.day(),LowryTexts.DAYS-1);String key="Heard"+who+"D"+day;int heard=own.getInt(key);
         String line;
         if(who==DRIVER)line=s.leg()==LowryRide.Leg.AT_KIOSK&&UntilEvening.kioskOpen(b)?LowryTexts.DRIVER_WAITING:LowryTexts.DRIVER_MOVING;
@@ -208,6 +211,43 @@ public final class LowryPeople {
         else line=LowryTexts.crowd(day,who,heard);
         if(heard>=0)own.putInt(key,heard+1);
         a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
+    }
+    /** How far one of Lowry's people sees a reader, and how far off where they face; how far another reader does, and how wide. */
+    static final double SEE=12,SEE_READER=16;
+    static final double FACING=Math.cos(Math.toRadians(60)),VIEW=Math.cos(Math.toRadians(70));
+    /**
+     * 0.4.774: who sees the reader now. Nobody, in the dark between days. Otherwise the first, in cast order, of Lowry's people who is not
+     * dozing, within {@link #SEE} blocks of the reader's eyes, facing within 60 degrees of them, with nothing between; and then another
+     * living reader in the copy, up and within {@link #SEE_READER} blocks, with the reader within 70 degrees of where they look and nothing
+     * between. Returns the person's cast index, -2 for another reader, or -1 for nobody.
+     */
+    public static int seenBy(ServerLevel l,BlockPos base,ServerPlayer p){
+        if(UntilEvening.night(base))return -1;
+        var eye=p.getEyePosition();var by=all(l,base);
+        for(int w=0;w<CAST;w++){
+            var a=by[w];if(a==null||a.gesture()==DOZE)continue;
+            var from=a.getEyePosition();if(from.distanceToSqr(eye)>SEE*SEE)continue;
+            double yaw=Math.toRadians(a.getYHeadRot());var to=new Vec3(eye.x-from.x,0,eye.z-from.z);
+            if(to.lengthSqr()<1e-6||new Vec3(-Math.sin(yaw),0,Math.cos(yaw)).dot(to.normalize())<FACING)continue;
+            if(a.hasLineOfSight(p))return w;
+        }
+        for(var q:UntilEvening.readers(l,base)){
+            if(q==p||!q.isAlive()||q.isSpectator()||q.isSleeping())continue;
+            var to=eye.subtract(q.getEyePosition());if(to.lengthSqr()>SEE_READER*SEE_READER||to.lengthSqr()<1e-6)continue;
+            if(q.getViewVector(1).dot(to.normalize())<VIEW)continue;
+            if(q.hasLineOfSight(p))return -2;
+        }
+        return -1;
+    }
+    /** Seen or not, as a reader takes more than their share: if seen, it is recorded, and a person who saw says so to them. */
+    static boolean seen(ServerPlayer p,BlockPos base,CompoundTag own){
+        int w=seenBy(p.serverLevel(),base,p);if(w==-1)return false;
+        own.putInt("SeenTaking",own.getInt("SeenTaking")+1);
+        if(w>=0){
+            var line=ashby(w)?LowryTexts.SAW[w]:LowryTexts.SAW_ANYONE;var a=find(p.serverLevel(),base,w);
+            if(a!=null&&!line.isEmpty()){a.sayTo(p,LowryTexts.NAMES[w],line);a.speaks(line);}
+        }
+        return true;
     }
     /** Rudd on day 2: a bar from his bus's machine, held out. Taken, it is lent like everything at Lowry. */
     private static void offer(ServerPlayer p,LiteraryActor a){
