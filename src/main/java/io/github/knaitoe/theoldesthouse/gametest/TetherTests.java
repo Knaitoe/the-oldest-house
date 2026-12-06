@@ -7,6 +7,8 @@ import java.util.*;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -23,21 +25,41 @@ public final class TetherTests {
     private static final LabyrinthPlace P=LabyrinthPlace.TETHER;
     private static LiteraryTests.Fixture active;
     private static LiteraryTests.Fixture fixture(GameTestHelper h){if(active!=null)active.close();active=new LiteraryTests.Fixture(h);return active;}
-    private static void close(){if(active!=null){active.close();active=null;}}
+    private static void close(){SceneInstances.fixtureCap(null);if(active!=null){active.close();active=null;}}
     private static AABB box(LiteraryTests.Fixture f){var b=f.base(P);return new AABB(b.getX()+TetherSite.WEST,b.getY()+TetherSite.BOTTOM,b.getZ()+TetherSite.NORTH,b.getX()+TetherSite.EAST+1,b.getY()+TetherSite.TOP+1,b.getZ()+TetherSite.SOUTH+1);}
     private static boolean kind(LiteraryTests.Fixture f,BlockPos rel,TetherBlock.Kind k){return TetherBlock.is(f.level(P).getBlockState(f.base(P).offset(rel)),k);}
     private static boolean kind(LiteraryTests.Fixture f,int x,int y,int z,TetherBlock.Kind k){return kind(f,new BlockPos(x,y,z),k);}
     /** Holds the station's chunks, builds it, and runs {@code then} once it stands. */
-    private static void built(GameTestHelper h,LiteraryTests.Fixture f,Runnable then){
+    private static void built(GameTestHelper h,LiteraryTests.Fixture f,Runnable then){built(h,f,s->s.thenExecute(then));}
+    /** As above, with the rest of the case's steps. */
+    private static void built(GameTestHelper h,LiteraryTests.Fixture f,java.util.function.UnaryOperator<GameTestSequence> then){
         var l=f.level(P);
-        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the station is resident"))
-            .thenExecute(()->{f.build(P);OnwardDoors.install(l,f.base(P),P);then.run();}).thenSucceed();
+        then.apply(h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the station is resident"))
+            .thenExecute(()->{f.build(P);OnwardDoors.install(l,f.base(P),P);})).thenSucceed();
     }
-    @AfterBatch(batch="tether") public static void done(ServerLevel l){close();}
+    private static Vec3 rel(LiteraryTests.Fixture f,ServerPlayer p){return p.position().subtract(Vec3.atLowerCornerOf(LiteraryVignettes.base(p,P)));}
+    private static boolean suited(ServerPlayer p){
+        var g=p.getAttribute(Attributes.GRAVITY).getModifier(Tether.GRAVITY_ID);var j=p.getAttribute(Attributes.JUMP_STRENGTH).getModifier(Tether.JUMP_ID);
+        return g!=null&&Math.abs(g.amount()-Tether.GRAVITY)<1e-6&&j!=null&&Math.abs(j.amount()-Tether.JUMP)<1e-6;
+    }
+    private static boolean unsuited(ServerPlayer p){return p.getAttribute(Attributes.GRAVITY).getModifier(Tether.GRAVITY_ID)==null&&p.getAttribute(Attributes.JUMP_STRENGTH).getModifier(Tether.JUMP_ID)==null;}
+    private static void commit(LiteraryTests.Fixture f,ServerPlayer p){f.h.assertTrue(Tether.useHatch(p,LiteraryVignettes.base(p,P).offset(TetherSite.INNER_HATCH)),"the inner hatch takes the reader");}
+    // Each case its own batch: a fixture swaps the House's saved data and closes the one before it, so cases run one at a time.
+    @AfterBatch(batch="tether_place_is_wired_and_not_dealt") public static void done0(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_station_is_built_whole") public static void done1(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_station_stands_in_the_void") public static void done2(ServerLevel l){close();}
+    @AfterBatch(batch="tether_coming_in_puts_the_reader_in_the_module") public static void done3(ServerLevel l){close();}
+    @AfterBatch(batch="tether_gravity_only_inside") public static void done4(ServerLevel l){close();}
+    @AfterBatch(batch="tether_nothing_hurts") public static void done5(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_airlock_commits") public static void done6(ServerLevel l){close();}
+    @AfterBatch(batch="tether_going_back_before_the_airlock_finishes_nothing") public static void done7(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_tether_holds") public static void done8(ServerLevel l){close();}
+    @AfterBatch(batch="tether_rejoin_keeps_the_beat") public static void done9(ServerLevel l){close();}
+    @AfterBatch(batch="tether_two_readers_two_copies") public static void done10(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
      * miniature and name on the stair, and not dealt at any depth. */
-    @GameTest(template="empty",batch="tether",timeoutTicks=2000)
+    @GameTest(template="empty",batch="tether_place_is_wired_and_not_dealt",timeoutTicks=2000)
     public static void placeIsWiredAndNotDealt(GameTestHelper h){
         var f=fixture(h);
         h.assertTrue(LabyrinthPlace.byId("tether")==P&&P.slot()==262,"the id names the place, slot 262");
@@ -61,7 +83,7 @@ public final class TetherTests {
 
     /** The station, whole: the module closed round its door, its viewport and its inner hatch; the checklist; the airlock and its two
      * hatches; the hull and its rail the whole way; the bulkhead at the far end with the onward door in it, and the other clip. */
-    @GameTest(template="empty",batch="tether",timeoutTicks=4000)
+    @GameTest(template="empty",batch="tether_the_station_is_built_whole",timeoutTicks=4000)
     public static void theStationIsBuiltWhole(GameTestHelper h){
         var f=fixture(h);
         built(h,f,()->{
@@ -93,7 +115,7 @@ public final class TetherTests {
     }
 
     /** Nothing under the station or round it: below the hull and beside it there is only the void, the whole way along. */
-    @GameTest(template="empty",batch="tether",timeoutTicks=4000)
+    @GameTest(template="empty",batch="tether_the_station_stands_in_the_void",timeoutTicks=4000)
     public static void theStationStandsInTheVoid(GameTestHelper h){
         var f=fixture(h);
         built(h,f,()->{
@@ -106,5 +128,100 @@ public final class TetherTests {
             for(var at:List.of(new BlockPos(0,-2,-4),new BlockPos(5,1,-4),new BlockPos(-5,1,-4),new BlockPos(0,6,-4),new BlockPos(0,0,-140)))
                 h.assertTrue(l.getBlockState(b.offset(at)).isAir(),"the void round the station at "+at.toShortString());
         });
+    }
+
+    /** A reader through the door stands in the module, on beat one, in the suit: low gravity and a light jump. */
+    @GameTest(template="empty",batch="tether_coming_in_puts_the_reader_in_the_module",timeoutTicks=4000)
+    public static void comingInPutsTheReaderInTheModule(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("tether_in",P);
+                h.assertTrue(Tether.inside(p[0])&&Tether.beat(p[0])==1,"in, on beat one");
+                var r=rel(f,p[0]);h.assertTrue(r.x>=-2&&r.x<3&&r.z<=1&&r.z>-8&&r.y>=0&&r.y<4,"in the module: "+r);})
+            .thenIdle(2).thenExecute(()->h.assertTrue(suited(p[0]),"the suit's weight is on them")));
+    }
+
+    /** The low gravity is Tether's alone: gone the moment the reader is out, back when they come in. */
+    @GameTest(template="empty",batch="tether_gravity_only_inside",timeoutTicks=4000)
+    public static void gravityOnlyInside(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("tether_out",P)).thenIdle(2).thenExecute(()->{h.assertTrue(suited(p[0]),"in the suit inside");f.leave(p[0]);})
+            .thenIdle(2).thenExecute(()->{h.assertTrue(unsuited(p[0])&&!Tether.inside(p[0]),"out of it in the halls");f.arrive(p[0],P);})
+            .thenIdle(2).thenExecute(()->h.assertTrue(suited(p[0]),"in it again inside")));
+    }
+
+    /** Nothing hurts in Tether; out of it, it does again. */
+    @GameTest(template="empty",batch="tether_nothing_hurts",timeoutTicks=4000)
+    public static void nothingHurts(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("tether_hurt",P);vulnerable(p[0]);float was=p[0].getHealth();
+                p[0].hurt(p[0].damageSources().fall(),40);p[0].hurt(p[0].damageSources().fellOutOfWorld(),8);
+                h.assertTrue(p[0].getHealth()==was&&p[0].isAlive(),"nothing hurts inside");f.leave(p[0]);})
+            .thenIdle(2).thenExecute(()->{float was=p[0].getHealth();p[0].hurt(p[0].damageSources().fall(),4);h.assertTrue(p[0].getHealth()<was,"a fall hurts in the halls");p[0].setHealth(p[0].getMaxHealth());}));
+    }
+
+    /** A hand on the inner hatch: the reader is in the airlock, the inner hatch shut behind them, committed and held; a little later the
+     * outer hatch stands open on the hull. The inner hatch does nothing a second time. */
+    @GameTest(template="empty",batch="tether_the_airlock_commits",timeoutTicks=4000)
+    public static void theAirlockCommits(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("tether_lock",P);commit(f,p[0]);
+                var r=rel(f,p[0]);h.assertTrue(r.x>=-1&&r.x<2&&r.z<=TetherSite.CHAMBER_SOUTH+1&&r.z>TetherSite.CHAMBER_NORTH&&r.y>=0,"in the airlock: "+r);
+                h.assertTrue(kind(f,TetherSite.INNER_HATCH,TetherBlock.Kind.HATCH)&&kind(f,TetherSite.OUTER_HATCH,TetherBlock.Kind.HATCH),"both hatches shut");
+                h.assertTrue(f.own(p[0],P).getBoolean("Committed")&&Tether.beat(p[0])==2&&Tether.locked(p[0])&&LiteraryVignettes.retreatLocked(p[0]),"committed, on beat two, and held");
+                h.assertFalse(Tether.useHatch(p[0],f.base(P).offset(TetherSite.INNER_HATCH)),"the inner hatch does nothing a second time");})
+            .thenIdle(Tether.OUTER_OPENS+2).thenExecute(()->h.assertTrue(kind(f,TetherSite.OUTER_HATCH,TetherBlock.Kind.HATCH_OPEN)&&kind(f,TetherSite.OUTER_HATCH.above(),TetherBlock.Kind.HATCH_OPEN),"the outer hatch stands open")));
+    }
+
+    /** Back out through the House's door before the airlock: nothing is finished, nothing committed, nothing held. */
+    @GameTest(template="empty",batch="tether_going_back_before_the_airlock_finishes_nothing",timeoutTicks=4000)
+    public static void goingBackBeforeTheAirlockFinishesNothing(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("tether_back",P);h.assertFalse(Tether.locked(p[0])||LiteraryVignettes.retreatLocked(p[0]),"free to go back");f.leave(p[0]);})
+            .thenIdle(2).thenExecute(()->{var own=f.own(p[0],P);h.assertFalse(own.getBoolean("Committed")||own.getBoolean("Completed")||Tether.locked(p[0]),"nothing finished, nothing committed");}));
+    }
+
+    /** Out on the hull the line holds: a reader carried far off the side is back within reach of the hull, and never far below it. */
+    @GameTest(template="empty",batch="tether_the_tether_holds",timeoutTicks=4000)
+    public static void theTetherHolds(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};double[] low={0};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("tether_line",P);commit(f,p[0]);}).thenIdle(Tether.OUTER_OPENS+2)
+            .thenExecute(()->{f.at(p[0],P,8.5,0,-40);low[0]=0;})
+            .thenWaitUntil(()->{var r=rel(f,p[0]);low[0]=Math.min(low[0],r.y);h.assertTrue(Math.hypot(r.x-.5,r.y)<=Tether.REACH+.5,"drawn back within reach of the hull: "+r);})
+            .thenIdle(20).thenExecute(()->{var r=rel(f,p[0]);h.assertTrue(Math.hypot(r.x-.5,r.y)<=Tether.REACH+.5&&low[0]>-3&&r.z<-13,"still within reach, never far below, still out on the hull: "+r);}));
+    }
+
+    /** A reader whose record is saved and loaded again, and whose suit was taken off (as logging out does), is in the suit again on the
+     * beat they were on. */
+    @GameTest(template="empty",batch="tether_rejoin_keeps_the_beat",timeoutTicks=4000)
+    public static void rejoinKeepsTheBeat(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("tether_rejoin",P);commit(f,p[0]);}).thenIdle(2)
+            .thenExecute(()->{f.reload();p[0].getAttribute(Attributes.GRAVITY).removeModifier(Tether.GRAVITY_ID);p[0].getAttribute(Attributes.JUMP_STRENGTH).removeModifier(Tether.JUMP_ID);})
+            .thenIdle(2).thenExecute(()->h.assertTrue(suited(p[0])&&Tether.beat(p[0])==2&&Tether.locked(p[0]),"in the suit, on beat two, still held")));
+    }
+
+    /** Two readers through Tether's door go into two copies of the station, and neither is in the other's. */
+    @GameTest(template="empty",batch="tether_two_readers_two_copies",timeoutTicks=12000)
+    public static void twoReadersTwoCopies(GameTestHelper h){
+        var f=fixture(h);SceneInstances.fixtureCap(2);var server=f.in.getServer();
+        h.assertTrue(LabyrinthBuilder.buildOne(server,P),"the House builds the station");f.built.add(P);
+        var readers=new ArrayList<ServerPlayer>();int[] copy={-1,-1};LabyrinthData.Door[] door={null,null};
+        for(int i=0;i<2;i++){var q=NativeTestPlayers.survival(h,"tether_copy"+i);f.players.add(q);readers.add(q);q.teleportTo(f.in,f.origin.getX()+.5,f.origin.getY()+2,f.origin.getZ()+.5,0,0);q.setNoGravity(true);}
+        var seq=h.startSequence();
+        for(int i=0;i<2;i++){final int k=i;
+            seq=seq.thenWaitUntil(()->{var e=SceneInstances.enter(readers.get(k),P);h.assertTrue(e.door()!=null&&!SceneInstances.building(),"reader "+k+"'s door opens");door[k]=e.door();copy[k]=e.copy();})
+                .thenExecute(()->f.chunks.hold(f.out,IndianLakeRooms.bounds(SceneInstances.base(server,P,copy[k]),P))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"copy "+copy[k]+" is resident"))
+                .thenExecute(()->{var q=readers.get(k);var at=SceneInstances.base(server,P,copy[k]);q.teleportTo(f.out,at.getX()+.5,at.getY(),at.getZ()-3,180,0);q.setNoGravity(true);LiteraryVignettes.onArrive(q,P);
+                    h.assertTrue(at.equals(LiteraryVignettes.base(q,P))&&Tether.inside(q),"reader "+k+" is in the copy they went into: copy "+copy[k]+" at "+at+", base "+LiteraryVignettes.base(q,P)+", at "+q.position()+" in "+q.level().dimension().location());});}
+        seq.thenExecute(()->{
+            var a=SceneInstances.base(server,P,copy[0]);var b=SceneInstances.base(server,P,copy[1]);
+            h.assertTrue(copy[0]!=copy[1]&&a!=null&&b!=null&&!a.equals(b),"two copies: "+copy[0]+" at "+a+", "+copy[1]+" at "+b);
+            h.assertFalse(IndianLakeRooms.bounds(a,P).contains(Vec3.atCenterOf(b))||IndianLakeRooms.bounds(b,P).contains(Vec3.atCenterOf(a)),"neither stands in the other");
+        }).thenExecute(()->{SceneInstances.fixtureCap(null);SceneInstances.clear();}).thenSucceed();
+    }
+    /** A mock player is never ticked, so the game's grace after joining never runs out: clear it, as the game would have by now. */
+    private static void vulnerable(ServerPlayer p){
+        try{var f=ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");f.setAccessible(true);f.setInt(p,0);}
+        catch(ReflectiveOperationException e){throw new IllegalStateException("the joining grace could not be cleared",e);}
     }
 }
