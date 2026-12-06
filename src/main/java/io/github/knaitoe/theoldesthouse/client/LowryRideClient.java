@@ -70,7 +70,7 @@ public final class LowryRideClient {
     private static void clear(){
         ride=null;fog=Fog.NONE;var mc=Minecraft.getInstance();
         for(var l:new Loop[]{engine,idle,wind,hum})if(l!=null)mc.getSoundManager().stop(l);
-        engine=idle=wind=hum=null;
+        engine=idle=wind=hum=null;inBuilding=false;
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){
@@ -88,6 +88,32 @@ public final class LowryRideClient {
         fog=aboard?Fog.RIDING:outdoors||nearOpenDoorway(eye)?Fog.OUTSIDE:Fog.NONE;
         sounds(mc,aboard,outdoors,waiting,white,r.evening());
         snow(mc,r,aboard,outdoors);
+        speaker(mc,r,now,LowrySite.building(me.position().subtract(Vec3.atLowerCornerOf(b))));
+    }
+
+    // ------------------------------------------------------------------ the loudspeaker
+    /** 0.4.772: whether this reader is in the building, and which announcement's chime and voice they have heard. */
+    private static boolean inBuilding,registered;private static long chimed=-1,voiced=-1;
+    /** The chime as the loudspeaker begins, and the voice after it, both heard only in the building; an announcement made before this
+     * reader came in is not played. */
+    private static void speaker(Minecraft mc,LowryRidePayload r,long now,boolean inside){
+        if(!registered){SpeechCaptions.voices(LowryRideClient::voices);registered=true;}
+        inBuilding=inside;long at=r.spokeAt();if(at<0)return;long since=now-at;
+        if(since>io.github.knaitoe.theoldesthouse.labyrinth.UntilEvening.CHIME+io.github.knaitoe.theoldesthouse.labyrinth.UntilEvening.SPEAKING){chimed=voiced=at;return;}
+        if(!inside)return;
+        if(chimed!=at){chimed=at;play(mc,LowryRegistry.CHIME.get());}
+        if(voiced!=at&&since>=io.github.knaitoe.theoldesthouse.labyrinth.UntilEvening.CHIME){voiced=at;play(mc,LowryRegistry.SPEAKER.get());}
+    }
+    private static void play(Minecraft mc,SoundEvent e){
+        mc.getSoundManager().play(new net.minecraft.client.resources.sounds.SimpleSoundInstance(e.getLocation(),SoundSource.AMBIENT,1F,1F,SoundInstance.createUnseededRandom(),false,0,SoundInstance.Attenuation.NONE,0,0,0,true));
+    }
+    /** The announcement's words, captioned as a voice from overhead while it is spoken, for a reader in the building. */
+    private static java.util.List<SpeechCaptions.Voice> voices(){
+        var r=ride;var mc=Minecraft.getInstance();if(r==null||mc.level==null||mc.player==null||r.spokeAt()<0||!inBuilding)return java.util.List.of();
+        long since=mc.level.getGameTime()-r.spokeAt();var line=io.github.knaitoe.theoldesthouse.labyrinth.LowryTexts.speaker(r.day());
+        int chime=io.github.knaitoe.theoldesthouse.labyrinth.UntilEvening.CHIME;
+        if(line==null||since<chime||since>chime+io.github.knaitoe.theoldesthouse.labyrinth.UntilEvening.SPEAKING)return java.util.List.of();
+        return java.util.List.of(new SpeechCaptions.Voice(mc.player.getEyePosition().add(0,2,0),io.github.knaitoe.theoldesthouse.labyrinth.LowryTexts.SPEAKER_WHO,net.minecraft.network.chat.Component.literal(line)));
     }
 
     /** An open way out within two blocks: a bay door rolled up, the front leaf or a coach's door standing open. */

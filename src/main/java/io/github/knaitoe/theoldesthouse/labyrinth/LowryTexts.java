@@ -110,10 +110,18 @@ public final class LowryTexts {
         new Room(LowryPeople.GANNETT_B,"I said I'd be there Tuesday. I said Tuesday.","")
     }};
     public static Room[] room(int day){return ROOM[Math.max(0,Math.min(DAYS-1,day))];}
-    // stubs4-begin
+
+    /** 0.4.772, part 3: the loudspeaker, once a day, by the stay's day index: wrong each time, and by more. Nothing on 14 and 17; the last
+     * announcement is part 7's. */
     public static final String SPEAKER_WHO="The loudspeaker";
-    public static String speaker(int day){return null;}
-    // stubs4-end
+    static final String[] SPEAKER={
+        "Attention, please. All departures are held for the weather. We expect the road to open by this evening. Please stay inside the terminal.",
+        "Attention, please. The road is expected to open by tomorrow evening. Please stay inside the terminal.",
+        "Attention, please. The road will be closed a few days. Please stay inside the terminal.",
+        "Attention, please. It will be a few days more. Please stay inside the terminal.",
+        "Attention, please. The road is now expected to be closed ten or twelve days. Please stay inside the terminal."};
+    /** What the loudspeaker says on a day, or null if it says nothing. */
+    public static @javax.annotation.Nullable String speaker(int day){return day>=0&&day<SPEAKER.length?SPEAKER[day]:null;}
 
     /** The account so far: the coach in, the kiosk, and whether the reader stepped down at the bay. */
     public static ItemStack account(String name,CompoundTag own){

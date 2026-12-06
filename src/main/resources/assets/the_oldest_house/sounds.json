@@ -7472,5 +7472,23 @@
       }
     ],
     "subtitle": "subtitles.the_oldest_house.lowry.bay_door"
+  },
+  "lowry.chime": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:lowry/chime",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.lowry.chime"
+  },
+  "lowry.speaker": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:lowry/speaker",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.lowry.speaker"
   }
 }

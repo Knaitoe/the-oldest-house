@@ -52,6 +52,16 @@ public final class LowrySite {
     /** The rooms off the waiting room, and the kiosk lot inside its banks. */
     public static final BoundingBox BREAK_ROOM=new BoundingBox(-26,0,-170,-17,3,-162),OFFICE=new BoundingBox(-26,0,-179,-17,3,-172),
         TICKET_OFFICE=new BoundingBox(17,0,-172,23,3,-167),KIOSK_LOT=new BoundingBox(-46,-1,-61,-29,1,-31);
+    /** 0.4.772: the two washrooms off the waiting room's east wall (as rooms() builds them). */
+    public static final List<BoundingBox> WASHROOMS=List.of(new BoundingBox(17,0,-160,23,3,-157),new BoundingBox(17,0,-165,23,3,-162));
+    /** Whether a spot (from the base) is in the building, where the loudspeaker is heard: the waiting room or a room off it. */
+    public static boolean building(net.minecraft.world.phys.Vec3 at){
+        if(WAITING_ROOM.contains(at))return true;
+        var cell=BlockPos.containing(at);
+        if(BREAK_ROOM.isInside(cell)||OFFICE.isInside(cell)||TICKET_OFFICE.isInside(cell))return true;
+        for(var w:WASHROOMS)if(w.isInside(cell))return true;
+        return false;
+    }
     /** The middle of LOWRY TRANSFER's bottom row, standing on the canopy. */
     public static final BlockPos SIGN=new BlockPos(0,6,-152);
 

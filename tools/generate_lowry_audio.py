@@ -4,7 +4,8 @@
 - the coach's door, a hiss of air and the fold of the leaf;
 - the kiosk's register keyed and its drawer, and the kiosk's bell rung once;
 - the terminal's lights humming (a loop);
-- the bay doors rolling down, slat over slat, to the floor.
+- the bay doors rolling down, slat over slat, to the floor;
+- 0.4.772: the loudspeaker's chime, and a voice through it, words lost in the horn (the caption carries them).
 
 Synthesized from oscillators and noise with Movie Night's building blocks; no recordings. The loops are made to wrap: every tone
 has a whole number of cycles in the loop, every swell repeats a whole number of times, and their noise is shaped in one pass over
@@ -23,6 +24,8 @@ ROWS = {
     'kiosk_bell': ('Bell rings', 16),
     'hum': ('Lights hum', 12),
     'bay_door': ('Bay doors roll down', 32),
+    'chime': ('Loudspeaker chimes', 48),
+    'speaker': ('A voice on the loudspeaker', 48),
 }
 LOOPS = {'engine': 4.0, 'idle': 3.0, 'wind': 6.0, 'hum': 4.0}
 ASSET_ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
@@ -182,7 +185,48 @@ def bay_door():
     return out
 
 
-MAKERS = {'engine': engine, 'idle': idle, 'wind': wind, 'coach_door': coach_door, 'register': register, 'kiosk_bell': kiosk_bell, 'hum': hum, 'bay_door': bay_door}
+def chime():
+    n = seconds(2.6)
+    out = np.zeros(n)
+    # Two struck tones through a ceiling horn, high then low, each with a little of its octave and twelfth.
+    for at, f in ((0.0, 784.0), (0.55, 622.0)):
+        k = seconds(1.9)
+        t = times(k)
+        tone = sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t / d) for m, a, d in ((1, 1.0, 0.9), (2, 0.3, 0.4), (3, 0.12, 0.25)))
+        place(out, tone * 0.5, at)
+    return band(out, 300, 4000)
+
+
+def speaker():
+    n = seconds(7.0)
+    out = np.zeros(n)
+    # A voice through the horn: a buzz with a falling pitch, shaped syllable by syllable by moving resonances, words parted by gaps,
+    # a hiss now and then for a consonant; then the horn's narrow band and its soft clipping.
+    at = 0.25
+    while at < 6.5:
+        for _ in range(int(rng.integers(1, 4))):
+            d = 0.08 + 0.14 * rng.random()
+            k = seconds(d)
+            t = times(k)
+            f0 = 150 - 30 * at / 6.5 + 12 * rng.standard_normal()
+            buzz = sum(np.sin(2 * np.pi * f0 * h * t) / h for h in range(1, int(3400 / f0)))
+            spectrum = np.fft.rfft(buzz)
+            f = np.fft.rfftfreq(k, 1 / RATE)
+            f1, f2 = 300 + 500 * rng.random(), 900 + 1300 * rng.random()
+            shape = np.exp(-((f - f1) / 120) ** 2) + 0.7 * np.exp(-((f - f2) / 180) ** 2) + 0.25 * np.exp(-((f - 2600) / 300) ** 2)
+            syllable = np.fft.irfft(spectrum * shape, n=k) * adsr(k, 0.015, 0.04)
+            place(out, syllable / max(np.max(np.abs(syllable)), 1e-6) * (0.6 + 0.4 * rng.random()), at)
+            if rng.random() < 0.35:
+                h = seconds(0.05)
+                place(out, band(rng.standard_normal(h), 2500, 6000) * envelope(h, 0.004, 0.02) * 0.25, at + d)
+            at += d + 0.02
+        at += 0.12 + 0.2 * rng.random()
+    out = band(out, 300, 3400)
+    out = np.tanh(2.5 * out / max(np.max(np.abs(out)), 1e-6)) / np.tanh(2.5)
+    return out + band(rng.standard_normal(n), 1000, 6000) * 0.01
+
+
+MAKERS = {'engine': engine, 'idle': idle, 'wind': wind, 'coach_door': coach_door, 'register': register, 'kiosk_bell': kiosk_bell, 'hum': hum, 'bay_door': bay_door, 'chime': chime, 'speaker': speaker}
 
 
 def main():

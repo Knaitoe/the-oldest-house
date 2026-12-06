@@ -76,6 +76,8 @@ public final class UntilEvening {
         final Map<UUID,Long> laid=new HashMap<>();
         /** When the dark between days began; -1 by day. Whether the readers were last told it is evening. */
         long nightAt=-1;boolean toldEvening;
+        /** The last day index the loudspeaker spoke on (-1 before it has), and when it began (-1 if not in this run's memory). */
+        int spoke=-1;long spokeAt=-1;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         /** How far into the day, in ticks of somebody being in the copy (the clock stands while it is empty). */
@@ -97,12 +99,12 @@ public final class UntilEvening {
     /** How long a waking day is in ticks of somebody being in the copy, before the lights' hum drops; and how long the evening is before
      * the day ends on its own. */
     public static final int DAY_LENGTH=7200,EVENING=2400;
+    /** When, into each day by index, the loudspeaker speaks; how long its chime takes, and how long its words are shown. */
+    public static final int[] SPEAK_AT={900,600,1200,400,1500};
+    public static final int CHIME=40,SPEAKING=200;
     /** Each reader's own chair, by their place on the copy's roll: the head cells on the Ashby wall's rows (x, z from the base), the body
      * lying toward the bay doors. From day 2 nobody else sits there (LowryPeople's day-2 seats). */
     public static final int[][] OWN={{-14,-171},{-14,-169},{-14,-167},{-14,-165},{-12,-171},{-12,-164}};
-    // stubs4-begin
-    public static final int[] SPEAK_AT={900,600,1200,400,1500};
-    // stubs4-end
     /** Where the copy is, as its people see it. */
     static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r));}
     /** For tests: the people's view of a copy, or null if it is not running. */
@@ -333,6 +335,7 @@ public final class UntilEvening {
         // The evening: the readers' hum drops (LowryRideClient) and the room dozes (LowryPeople.spot); two minutes on, the day ends anyway.
         boolean evening=evening(r);if(evening!=r.toldEvening){r.toldEvening=evening;send(l,r);}
         if(r.dayT()>=DAY_LENGTH+EVENING){night(l,r,in);return;}
+        if(r.spoke<r.day&&r.day<SPEAK_AT.length&&r.dayT()>=SPEAK_AT[r.day]&&LowryTexts.speaker(r.day)!=null)speak(l,r,in);
         int asleep=0,awake=0;
         for(var p:in){
             if(!p.isAlive()||p.isSpectator())continue;
@@ -340,6 +343,16 @@ public final class UntilEvening {
             if(at!=null&&p.isSleeping()&&r.now-at>=SETTLE)asleep++;else awake++;
         }
         if(asleep>0&&awake==0)night(l,r,in);
+    }
+    /** The loudspeaker gives the day's line, once: each reader in the building hears it (LowryRideClient chimes and captions it) and
+     * keeps it in their journal under the day. */
+    static void speak(ServerLevel l,Run r,List<ServerPlayer> in){
+        var line=LowryTexts.speaker(r.day);r.spoke=r.day;r.spokeAt=r.now;var o=Vec3.atLowerCornerOf(r.base);
+        for(var p:in){
+            if(!LowrySite.building(p.position().subtract(o)))continue;
+            var where=TalkHistory.where(p);TalkHistory.heard(p,"said/"+where+"/"+TalkHistory.day(p),LowryTexts.SPEAKER_WHO,LowryTexts.SPEAKER_WHO,where,line);
+        }
+        save(l,r);send(l,r);
     }
     /** The night: the dark for every reader in the copy not already lying in it. */
     static void night(ServerLevel l,Run r,List<ServerPlayer> in){
@@ -420,7 +433,7 @@ public final class UntilEvening {
             p.teleportTo(l,p.getX()+d.getX(),p.getY()+d.getY(),p.getZ()+d.getZ(),EnumSet.allOf(RelativeMovement.class),p.getYRot(),p.getXRot());
     }
 
-    private static LowryRidePayload payload(Run r){return new LowryRidePayload(r.base.offset(origin(r.leg.coach())),r.leg.ordinal(),r.legStart,r.doorShutAt,r.day,evening(r),-1L);}
+    private static LowryRidePayload payload(Run r){return new LowryRidePayload(r.base.offset(origin(r.leg.coach())),r.leg.ordinal(),r.legStart,r.doorShutAt,r.day,evening(r),r.spokeAt);}
     private static void send(ServerPlayer p,Run r){PacketDistributor.sendToPlayer(p,payload(r));}
     private static void send(ServerLevel l,Run r){var m=payload(r);for(var p:readers(l,r.base))PacketDistributor.sendToPlayer(p,m);}
 
@@ -436,7 +449,7 @@ public final class UntilEvening {
         for(int i=0;i<readers.size();i++)try{r.roll.add(UUID.fromString(readers.getString(i)));}catch(IllegalArgumentException ignored){}
         var down=saved.getList("Committed",Tag.TAG_STRING);
         for(int i=0;i<down.size();i++)try{r.committed.add(UUID.fromString(down.getString(i)));}catch(IllegalArgumentException ignored){}
-        r.bayDown=saved.getBoolean("BayDown");r.day=Math.max(0,Math.min(BOARD.length-1,saved.getInt("Day")));r.dayStart=now-Math.max(0,saved.getInt("DayT"));r.roomLine=saved.getInt("RoomLine");r.walked=saved.getBoolean("Walked");
+        r.bayDown=saved.getBoolean("BayDown");r.day=Math.max(0,Math.min(BOARD.length-1,saved.getInt("Day")));r.dayStart=now-Math.max(0,saved.getInt("DayT"));r.roomLine=saved.getInt("RoomLine");r.spoke=saved.contains("Spoke")?saved.getInt("Spoke"):-1;r.walked=saved.getBoolean("Walked");
         return r;
     }
     private static void save(ServerLevel l,Run r){
@@ -444,7 +457,7 @@ public final class UntilEvening {
         t.putLong("Run",r.id);t.putString("Leg",r.leg.name());t.putLong("LegStart",r.legStart);t.putLong("DoorShutAt",r.doorShutAt);
         var readers=new ListTag();for(var id:r.roll)readers.add(StringTag.valueOf(id.toString()));t.put("Readers",readers);
         var down=new ListTag();for(var id:r.committed)down.add(StringTag.valueOf(id.toString()));t.put("Committed",down);t.putBoolean("BayDown",r.bayDown);
-        t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putBoolean("Walked",r.walked);
+        t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);
     }
     /** A copy let go: its coaches' doors shut, its bay doors up as built, and its saved ride forgotten. */
