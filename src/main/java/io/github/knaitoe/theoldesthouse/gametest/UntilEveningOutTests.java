@@ -1,0 +1,220 @@
+package io.github.knaitoe.theoldesthouse.gametest;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.*;
+
+/**
+ * 0.4.777, Until Evening, part 7 (docs/UNTIL_EVENING_0_4_777.md): the bus out. After the doors the driver tears each reader's ticket as
+ * they board coach B, and B waits for every living committed reader. On the road out Rudd offers each reader a candy bar from his sack,
+ * and then the coach's door opens on the hall: the receipt, the dash clock, the world's clock and the food bar say it was one night.
+ */
+@GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening") @PrefixGameTestTemplate(false)
+public final class UntilEveningOutTests {
+    private UntilEveningOutTests(){}
+    private static final LabyrinthPlace P=LabyrinthPlace.UNTIL_EVENING;
+    @AfterBatch(batch="until_evening_out_ticket") public static void ticket(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_out_wait") public static void waits(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_out_who") public static void who(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_out_candy") public static void candy(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_out_dash") public static void dash(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_out_hall") public static void hall(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_out_clock") public static void clock(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_out_clock_later") public static void clockLater(ServerLevel l){UntilEveningTests.close();}
+
+    /** The readers in the waiting room on day 19 (one reader, or a party), nobody standing in front of Lyle. */
+    static GameTestSequence onNineteen(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String name){
+        var in=c.length==1?UntilEveningPeopleTests.inside(h,f,c,name):UntilEveningPeopleTests.insideAll(h,f,c,name);
+        return in
+            .thenExecute(()->{var l=f.level(P);var b=f.base(P);UntilEvening.toDay(l,b,6);UntilEvening.dawnNow(l,b);})
+            .thenIdle(2)
+            .thenExecute(()->{for(var p:c)UntilEveningStaffTests.byTheDoor(f,p);UntilEveningLastTests.nearlyRudd(f);});
+    }
+    /** Day 19 for the readers, through Rudd's coming and Benny's plate, to the doors. */
+    static GameTestSequence atTheDoors(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String name){
+        return onNineteen(h,f,c,name).thenWaitUntil(()->h.assertTrue(LowryLast.doorsOpen(f.base(P)),"the doors"));
+    }
+    /** A reader aboard coach B, in its aisle, {@code row} rows back from its last row of seats. */
+    static void aboardB(LiteraryTests.Fixture f,ServerPlayer p,int row){var b=LowrySite.B;UntilEveningStaffTests.at(f,p,b.getX()+.5,b.getZ()-12.5+row);}
+    /** Every reader aboard B, and the coach on the road out. */
+    static GameTestSequence ridingOut(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String name){
+        return atTheDoors(h,f,c,name)
+            .thenExecute(()->{for(int i=0;i<c.length;i++)aboardB(f,c[i],i);})
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.leg(f.base(P))==LowryRide.Leg.OUT,"on the road out"));
+    }
+    /** The kiosk's receipt, lent in this run, as a reader who stopped at the last stop has it. */
+    static void withReceipt(LiteraryTests.Fixture f,ServerPlayer p){
+        var own=f.own(p,P);long day=p.server.overworld().getDayTime()/24000L;
+        LowryThings.lend(p,LowryThings.receipt(LowryThings.Purchase.COFFEE,day,f.level(P).getGameTime()),own.getLong("LowryRun"),own);
+        LiteraryVignettes.save(f.data(),p.getUUID(),P,own);
+    }
+    /** How many of a kind a reader carries, lent or their own. */
+    static int count(ServerPlayer p,Item item,boolean lent){
+        int n=0;var inv=p.getInventory();
+        for(int i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(s.is(item)&&LowryThings.lent(s)==lent)n+=s.getCount();}
+        return n;
+    }
+    static boolean anyLent(ServerPlayer p){var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(LowryThings.lent(inv.getItem(i)))return true;return false;}
+    static boolean coachDoorOpen(LiteraryTests.Fixture f){return UntilEveningTests.frontOpen(f.level(P),f.base(P).offset(LowrySite.B));}
+
+    /** Aboard B after the doors, the driver asks for the ticket and tears it: a stub, the reader's own; the receipt is theirs now. */
+    @GameTest(template="empty",batch="until_evening_out_ticket",timeoutTicks=16000)
+    public static void boardingTearsTheTicket(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        atTheDoors(h,f,c,"ticket")
+            .thenExecute(()->{var p=c[0];withReceipt(f,p);
+                h.assertTrue(count(p,LowryRegistry.TICKET.get(),true)==1&&count(p,LowryRegistry.RECEIPT.get(),true)==1,"the ticket and the receipt, lent");
+                aboardB(f,p,0);})
+            .thenWaitUntil(()->h.assertTrue(count(c[0],LowryRegistry.STUB.get(),false)==1,"a stub"))
+            .thenExecute(()->{var p=c[0];
+                h.assertTrue(count(p,LowryRegistry.TICKET.get(),true)+count(p,LowryRegistry.TICKET.get(),false)==0,"no ticket");
+                h.assertTrue(count(p,LowryRegistry.RECEIPT.get(),false)==1&&count(p,LowryRegistry.RECEIPT.get(),true)==0,"the receipt, theirs");
+                ItemStackLines stub=new ItemStackLines(p,LowryRegistry.STUB.get());
+                h.assertTrue(stub.has("ONE WAY")&&stub.has(p.getGameProfile().getName())&&stub.has("TORN"),"one way, their name, torn");
+                var driver=LowryPeople.find(f.level(P),f.base(P),LowryPeople.DRIVER);
+                h.assertTrue(driver!=null&&driver.saidWithin(LowryTexts.DRIVER_TICKET,40),"Ticket.");})
+            .thenSucceed();
+    }
+    /** The lore of the first thing of a kind a reader carries. */
+    record ItemStackLines(java.util.List<String> lines){
+        ItemStackLines(ServerPlayer p,Item item){this(lore(p,item));}
+        boolean has(String s){return lines.contains(s);}
+        private static java.util.List<String> lore(ServerPlayer p,Item item){
+            var inv=p.getInventory();
+            for(int i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);var l=s.get(DataComponents.LORE);if(s.is(item)&&l!=null)return l.lines().stream().map(c->c.getString()).toList();}
+            return java.util.List.of();
+        }
+    }
+
+    /** Two readers, one aboard: B's door stays open; both aboard, it shuts and the coach goes, both aboard R. */
+    @GameTest(template="empty",batch="until_evening_out_wait",timeoutTicks=16000)
+    public static void itWaitsForEveryone(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];
+        atTheDoors(h,f,c,"wait")
+            .thenExecute(()->aboardB(f,c[0],0))
+            .thenIdle(LowryOut.SHUT_AFTER+60)
+            .thenExecute(()->{h.assertTrue(coachDoorOpen(f)&&UntilEvening.leg(f.base(P))==LowryRide.Leg.AT_BAY,"B waits in the bay");aboardB(f,c[1],1);})
+            .thenWaitUntil(()->h.assertFalse(coachDoorOpen(f),"B's door shut"))
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.leg(f.base(P))==LowryRide.Leg.OUT,"on the road out"))
+            .thenExecute(()->{var o=f.base(P).offset(LowrySite.R);for(var p:c)h.assertTrue(LowryCoach.aboard(o,p.position()),"aboard R: "+p.getGameProfile().getName());})
+            .thenSucceed();
+    }
+
+    /** With a stand, on the road out: Rudd two rows up with his sack beside him, Lyle across the aisle, the living Ashby, the driver,
+     * and nobody else. */
+    @GameTest(template="empty",batch="until_evening_out_who",timeoutTicks=16000)
+    public static void whoRidesOut(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningLastTests.onNineteen(h,f,c,"who")
+            .thenExecute(()->{UntilEveningLastTests.byLyle(f,c[0],0);UntilEveningLastTests.nearlyRudd(f);})
+            .thenWaitUntil(()->h.assertTrue(LowryDeaths.gone(f.base(P),LowryPeople.RO),"Ro taken"))
+            .thenWaitUntil(()->h.assertTrue(LowryLast.doorsOpen(f.base(P)),"the doors"))
+            .thenExecute(()->aboardB(f,c[0],0))
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.leg(f.base(P))==LowryRide.Leg.OUT,"on the road out"))
+            .thenIdle(25)
+            .thenExecute(()->{
+                var l=f.level(P);var b=f.base(P);var o=b.offset(LowrySite.R);
+                for(int w=0;w<LowryPeople.CAST;w++){
+                    if(w==LowryPeople.CLERK)continue;
+                    var a=LowryPeople.find(l,b,w);
+                    boolean rides=w==LowryPeople.RUDD||w==LowryPeople.DRIVER||w==LowryPeople.LYLE||LowryPeople.ashby(w)&&!LowryDeaths.gone(b,w);
+                    h.assertTrue(rides==(a!=null&&LowryCoach.aboard(o,a.position())),(rides?"aboard R: ":"not aboard R: ")+w);
+                }
+                h.assertTrue(LowryPeople.find(l,b,LowryPeople.RUDD).position().distanceTo(Vec3.atBottomCenterOf(o.offset(-1,0,-7)))<.6,"Rudd two rows up");
+                h.assertTrue(LowryPeople.find(l,b,LowryPeople.LYLE).position().distanceTo(Vec3.atBottomCenterOf(o.offset(1,0,-7)))<.6,"Lyle across the aisle");
+                h.assertTrue(LowryBlock.stage(l.getBlockState(o.offset(-2,0,-7)))==1,"his sack on the seat beside him");})
+            .thenSucceed();
+    }
+
+    /** On the road out Rudd turns to each reader in turn with a candy bar from his sack: one takes it, one leaves it. */
+    @GameTest(template="empty",batch="until_evening_out_candy",timeoutTicks=16000)
+    public static void ruddsCandyBar(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];
+        ridingOut(h,f,c,"candy")
+            .thenExecute(()->h.assertFalse(Talk.waiting(c[0],LowryOut.KEY)||Talk.waiting(c[1],LowryOut.KEY),"not yet"))
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryOut.KEY),"Rudd turns to the first"))
+            .thenExecute(()->{var p=c[0];var lines=Talk.lines(p);
+                h.assertTrue(lines.stream().anyMatch(s->s.endsWith(LowryTexts.SACK)),"the sack: "+lines);
+                h.assertTrue(lines.contains(LowryTexts.NAMES[LowryPeople.RUDD]+": "+LowryTexts.FRIENDS),"let's all stay friends: "+lines);
+                h.assertFalse(Talk.waiting(c[1],LowryOut.KEY),"one at a time");
+                h.assertTrue(Talk.choose(p,LowryTexts.TAKE_IT),"taken");
+                h.assertTrue(count(p,LowryRegistry.RUDD_CANDY.get(),false)==1&&f.own(p,P).getInt("TookCandy")==1,"the bar, theirs");})
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[1],LowryOut.KEY),"then the second"))
+            .thenExecute(()->{var p=c[1];h.assertTrue(Talk.choose(p,LowryTexts.LEAVE_IT),"left");
+                h.assertTrue(count(p,LowryRegistry.RUDD_CANDY.get(),false)==0&&f.own(p,P).getInt("TookCandy")==2,"his hand left out there");})
+            .thenSucceed();
+    }
+
+    /** On the road out the dashboard clock reads by day. */
+    @GameTest(template="empty",batch="until_evening_out_dash",timeoutTicks=16000)
+    public static void theDashClock(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        ridingOut(h,f,c,"dash")
+            .thenExecute(()->{var p=c[0];var at=f.base(P).offset(LowrySite.R).offset(LowryCoach.DASH_CLOCK);
+                h.assertTrue(LowryBlock.stage(f.level(P).getBlockState(at))==1,"the clock as it reads by day");
+                h.assertTrue(UntilEveningStaffTests.use(f,p,at),"a hand on it");
+                h.assertTrue(UntilEveningQuartersTests.told(p).contains(LowryTexts.DASH_OUT),"10:52 AM");})
+            .thenSucceed();
+    }
+
+    /** After the offer each reader is in the hall they came from with the stub, the receipt and what Rudd gave them, nothing lent, their
+     * food bar as it was; the one who ate the plate ate at Lowry, the other went out hungry. */
+    @GameTest(template="empty",batch="until_evening_out_hall",timeoutTicks=20000)
+    public static void outToTheHall(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var back=new Vec3[2];var bar=new int[2];
+        onNineteen(h,f,c,"hall")
+            .thenWaitUntil(()->h.assertTrue(LowryLast.bennyAtBin(f.base(P)),"Benny by the bin"))
+            .thenExecute(()->{
+                var p=c[0];UntilEveningPeopleTests.talkTo(f,p,LowryPeople.BENNY);UntilEveningLastTests.holdThePlate(p);
+                var s=p.getMainHandItem();var was=s.copy();var left=s.finishUsingItem(f.level(P),p);p.setItemInHand(InteractionHand.MAIN_HAND,left);
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish(p,was,0,left));
+                for(int i=0;i<2;i++){withReceipt(f,c[i]);back[i]=UntilEveningTests.sendable(f,c[i]);bar[i]=f.own(c[i],P).getCompound(LowryHunger.FOOD).getInt("foodLevel");}})
+            .thenWaitUntil(()->h.assertTrue(LowryLast.doorsOpen(f.base(P)),"the doors"))
+            .thenExecute(()->{for(int i=0;i<2;i++)aboardB(f,c[i],i);})
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryOut.KEY),"the first offer"))
+            .thenExecute(()->Talk.choose(c[0],LowryTexts.TAKE_IT))
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[1],LowryOut.KEY),"the second offer"))
+            .thenExecute(()->Talk.choose(c[1],LowryTexts.LEAVE_IT))
+            .thenWaitUntil(()->{for(int i=0;i<2;i++)h.assertTrue(UntilEveningTests.home(c[i],back[i]),"in the hall: "+i);})
+            .thenIdle(25)
+            .thenExecute(()->{
+                for(int i=0;i<2;i++){var p=c[i];
+                    h.assertFalse(LiteraryVignettes.inside(p,P),"out of the place: "+i);
+                    h.assertTrue(count(p,LowryRegistry.STUB.get(),false)==1&&count(p,LowryRegistry.RECEIPT.get(),false)==1,"the stub and the receipt: "+i);
+                    h.assertFalse(anyLent(p),"nothing lent: "+i);
+                    h.assertTrue(p.getFoodData().getFoodLevel()==bar[i],"the food bar as it was: "+i+" "+p.getFoodData().getFoodLevel()+" "+bar[i]);
+                }
+                h.assertTrue(count(c[0],LowryRegistry.RUDD_CANDY.get(),false)==1&&count(c[1],LowryRegistry.RUDD_CANDY.get(),false)==0,"the bar with the one who took it");
+                h.assertTrue(f.own(c[0],P).getString("LowryEnding").equals("ate_at_lowry"),"ate at Lowry: "+f.own(c[0],P).getString("LowryEnding"));
+                h.assertTrue(f.own(c[1],P).getString("LowryEnding").equals("went_out_hungry"),"went out hungry: "+f.own(c[1],P).getString("LowryEnding"));
+                h.assertFalse(UntilEvening.running(f.base(P))&&UntilEvening.leg(f.base(P))!=null,"the stay over");})
+            .thenSucceed();
+    }
+
+    /** A reader alone steps out into the morning after the night they rode in. */
+    @GameTest(template="empty",batch="until_evening_out_clock",timeoutTicks=16000)
+    public static void theClockOutside(GameTestHelper h){clock(h,"clock",1000-11000,true);}
+    /** A world already later than that morning keeps its time. */
+    @GameTest(template="empty",batch="until_evening_out_clock_later",timeoutTicks=16000)
+    public static void theClockNeverGoesBack(GameTestHelper h){clock(h,"clock_later",48000,false);}
+    /** The world's day time set {@code from} ticks after the ride's morning-after before the reader goes out. */
+    private static void clock(GameTestHelper h,String name,long from,boolean moves){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var back=new Vec3[1];var morning=new long[2];
+        ridingOut(h,f,c,name)
+            .thenExecute(()->{back[0]=UntilEveningTests.sendable(f,c[0]);long day=LowryOut.rideDay(f.base(P));h.assertTrue(day>=0,"the ride's day");
+                morning[0]=(day+1)*24000L+1000;morning[1]=morning[0]+from;c[0].server.overworld().setDayTime(morning[1]);})
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryOut.KEY),"the offer"))
+            .thenExecute(()->Talk.choose(c[0],LowryTexts.LEAVE_IT))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
+            .thenExecute(()->{long now=c[0].server.overworld().getDayTime(),want=moves?morning[0]:morning[1];
+                h.assertTrue(now>=want&&now<want+1200,(moves?"the morning after: ":"unchanged: ")+now+" "+want);})
+            .thenSucceed();
+    }
+}

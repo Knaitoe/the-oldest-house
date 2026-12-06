@@ -60,6 +60,8 @@ public final class LowryStaff {
         var at=r.base.offset(LowrySite.STAFF_DOOR);NovelRooms.door(l,at,Direction.EAST,Blocks.IRON_DOOR,open);
         l.playSound(null,at,open?SoundEvents.IRON_DOOR_OPEN:SoundEvents.IRON_DOOR_CLOSE,SoundSource.BLOCKS,1F,1F);
     }
+    /** For the next party (UntilEvening's tidy): the staff door shut, quietly. */
+    static void tidy(ServerLevel l,BlockPos b){var at=b.offset(LowrySite.STAFF_DOOR);if(l.isLoaded(at))NovelRooms.door(l,at,Direction.EAST,Blocks.IRON_DOOR,false);}
     /** Whether a point is in the break room or the office. */
     static boolean inside(UntilEvening.Run r,Vec3 at){var c=BlockPos.containing(at.subtract(Vec3.atLowerCornerOf(r.base)));return LowrySite.BREAK_ROOM.isInside(c)||LowrySite.OFFICE.isInside(c);}
     /** Whether the reader carries the key, lent in this run. */

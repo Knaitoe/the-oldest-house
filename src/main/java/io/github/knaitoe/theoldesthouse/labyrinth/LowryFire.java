@@ -69,11 +69,17 @@ public final class LowryFire {
         }
     }
     /** 0.4.777: every ceiling light lit, once the bay doors are open (LowryLast). */
-    static void lit(ServerLevel l,UntilEvening.Run r){
+    static void lit(ServerLevel l,UntilEvening.Run r){lit(l,r.base);}
+    private static void lit(ServerLevel l,BlockPos b){
         for(var at:LowrySite.LIGHTS){
-            var c=r.base.offset(at);if(!l.isLoaded(c))continue;var s=l.getBlockState(c);
+            var c=b.offset(at);if(!l.isLoaded(c))continue;var s=l.getBlockState(c);
             if(LowryBlock.is(s,LowryBlock.Kind.CEILING_LIGHT)&&LowryBlock.stage(s)!=0)l.setBlock(c,s.setValue(LowryBlock.STAGE,0),Block.UPDATE_CLIENTS);
         }
+    }
+    /** For the next party (UntilEvening's tidy): the lights lit and the bins gone. */
+    static void tidy(ServerLevel l,BlockPos b){
+        lit(l,b);
+        for(var at:BINS){var c=b.offset(at);if(l.isLoaded(c)&&LowryBlock.is(l.getBlockState(c),LowryBlock.Kind.BIN))l.setBlock(c,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
     }
     /** At a dawn, before the deaths: into day 19, with fewer than eight burned, the cold takes four more from each of the six still alive
      * (LowryDeaths keeps Ro and Benny at one). True when it came. */

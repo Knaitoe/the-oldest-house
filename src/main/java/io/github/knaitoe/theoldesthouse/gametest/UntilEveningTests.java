@@ -91,7 +91,7 @@ public final class UntilEveningTests {
     private static final Map<LowryBlock.Kind,Integer> STAGES=new EnumMap<>(LowryBlock.Kind.class);
     static{
         for(var k:LowryBlock.Kind.values())STAGES.put(k,1);
-        for(var k:List.of(LowryBlock.Kind.FRONT_DOOR,LowryBlock.Kind.FRONT_DOOR_TOP,LowryBlock.Kind.PHONE,LowryBlock.Kind.BIN,LowryBlock.Kind.BAY_DOOR,LowryBlock.Kind.FRONT_LEAF,LowryBlock.Kind.FRONT_LEAF_TOP,LowryBlock.Kind.CEILING_LIGHT,LowryBlock.Kind.COUCH))STAGES.put(k,2);
+        for(var k:List.of(LowryBlock.Kind.FRONT_DOOR,LowryBlock.Kind.FRONT_DOOR_TOP,LowryBlock.Kind.PHONE,LowryBlock.Kind.BIN,LowryBlock.Kind.BAY_DOOR,LowryBlock.Kind.FRONT_LEAF,LowryBlock.Kind.FRONT_LEAF_TOP,LowryBlock.Kind.CEILING_LIGHT,LowryBlock.Kind.COUCH,LowryBlock.Kind.SEAT,LowryBlock.Kind.DASH_CLOCK))STAGES.put(k,2);
         for(var k:List.of(LowryBlock.Kind.MACHINE,LowryBlock.Kind.MACHINE_TOP))STAGES.put(k,3);
         for(var k:List.of(LowryBlock.Kind.BOARD_DAY_A,LowryBlock.Kind.BOARD_DAY_B))STAGES.put(k,4);
     }
@@ -348,7 +348,10 @@ public final class UntilEveningTests {
         h.assertTrue(LowryRide.whiteout(LowryRide.Leg.TO_LOWRY,0,-1)==1&&LowryRide.whiteout(LowryRide.Leg.TO_LOWRY,600,-1)==0&&LowryRide.whiteout(LowryRide.Leg.TO_LOWRY,1200,-1)==1&&LowryRide.whiteout(LowryRide.Leg.AT_BAY,0,-1)==1&&LowryRide.whiteout(LowryRide.Leg.AT_BAY,80,-1)==0,"clearing after the kiosk, rising to Lowry, clearing in the bay");
         h.assertTrue(LowryRide.ends(LowryRide.Leg.TO_KIOSK,2400,-1)&&!LowryRide.ends(LowryRide.Leg.TO_KIOSK,2399,-1)&&LowryRide.ends(LowryRide.Leg.TO_LOWRY,1200,-1)&&!LowryRide.ends(LowryRide.Leg.TO_LOWRY,1199,-1),"the drives end on time");
         h.assertTrue(LowryRide.ends(LowryRide.Leg.AT_KIOSK,9999,100)&&!LowryRide.ends(LowryRide.Leg.AT_KIOSK,9999,99)&&!LowryRide.ends(LowryRide.Leg.AT_KIOSK,9999,-1),"the kiosk stop ends once the white-out after the door is full, never while the door is open");
-        h.assertFalse(LowryRide.ends(LowryRide.Leg.AT_BAY,1_000_000,1_000_000),"the bay never ends");
+        // 0.4.777: the bay ends only once B's door has shut behind everyone on day 19 (LowryOut), as the kiosk stop does; the road out never.
+        h.assertTrue(!LowryRide.ends(LowryRide.Leg.AT_BAY,1_000_000,-1)&&!LowryRide.ends(LowryRide.Leg.AT_BAY,1_000_000,99)&&LowryRide.ends(LowryRide.Leg.AT_BAY,0,100),"the bay ends only once the white-out after B's door is full");
+        h.assertFalse(LowryRide.ends(LowryRide.Leg.OUT,1_000_000,1_000_000),"the road out never ends");
+        h.assertTrue(LowryRide.speed(LowryRide.Leg.OUT,0)==0&&LowryRide.speed(LowryRide.Leg.OUT,5000)==LowryRide.CRUISE&&Math.abs(LowryRide.distance(LowryRide.Leg.OUT,5000)-LowryRide.distance(LowryRide.Leg.OUT,4999)-LowryRide.CRUISE)<1e-9,"the road out pulls away and goes on at speed");
         h.succeed();
     }
 
@@ -543,12 +546,12 @@ public final class UntilEveningTests {
     }
     static void stepDown(LiteraryTests.Fixture f,ServerPlayer p){var out=LowrySite.B.offset(LowryCoach.STEP_OUT);f.at(p,P,out.getX()+.5,out.getY(),out.getZ()+.5);}
     /** Where the House takes a reader back to: the fixture's corner, as a plain spot on their return stack. */
-    private static Vec3 sendable(LiteraryTests.Fixture f,ServerPlayer p){
+    static Vec3 sendable(LiteraryTests.Fixture f,ServerPlayer p){
         var home=new Vec3(f.origin.getX()+.5,f.origin.getY(),f.origin.getZ()-3);
         f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(f.in.dimension(),home,180F));
         return home;
     }
-    private static boolean home(ServerPlayer p,Vec3 home){return !LabyrinthDoors.isBusy(p)&&p.level()==home(p)&&p.position().distanceTo(home)<1.5;}
+    static boolean home(ServerPlayer p,Vec3 home){return !LabyrinthDoors.isBusy(p)&&p.level()==home(p)&&p.position().distanceTo(home)<1.5;}
     private static net.minecraft.world.level.Level home(ServerPlayer p){return p.server.getLevel(io.github.knaitoe.theoldesthouse.house.HouseDimensions.INTERIOR);}
 
     /** Stepped down onto the bay, a reader is held: R's door does not let them go, B's rear door only rattles, and B's door shuts. */

@@ -103,6 +103,8 @@ public final class LowryPeople {
             return s.day()==0||s.doors()?new Spot(Vec3.atBottomCenterOf(coach.offset(-2,0,-15)),Direction.NORTH.toYRot(),s.doors()?DRIVE:DOZE):null;
         }
         if(ashby(who)&&!s.off())return new Spot(Vec3.atBottomCenterOf(coach.offset(COACH[who][0],0,COACH[who][1])),Direction.NORTH.toYRot(),gesture(who));
+        // 0.4.777: on the road out, Rudd two rows up and Lyle across the aisle from him (LowryOut), and nobody else of the waiting room.
+        if(s.leg()==LowryRide.Leg.OUT)return who==RUDD||who==LYLE?new Spot(Vec3.atBottomCenterOf(coach.offset(who==RUDD?LowryOut.RUDD_SEAT:LowryOut.LYLE_SEAT)),Direction.NORTH.toYRot(),SIT):null;
         if(who==WALKER&&s.walked())return null;
         // 0.4.776: from day 14 the fed camp keeps the break room (LowryStaff).
         if(s.day()>=LowryStaff.BROKEN_ON&&camp(who)==Camp.CORLISS){var in=LowryStaff.spot(who,s.evening());if(in!=null)return in;}
@@ -170,7 +172,8 @@ public final class LowryPeople {
     public static void ride(ServerLevel l,BlockPos base,State s){
         var by=all(l,base);
         for(int who=0;who<CAST;who++){
-            if(!ashby(who)&&who!=DRIVER)continue;
+            // 0.4.777: on the road out Rudd and Lyle ride with them.
+            if(!ashby(who)&&who!=DRIVER&&!(s.leg()==LowryRide.Leg.OUT&&(who==RUDD||who==LYLE)))continue;
             var spot=spot(s,who);if(spot==null)continue;
             if(ashby(who)&&s.off())continue;
             var at=world(base,spot.at());var a=by[who];
@@ -229,7 +232,7 @@ public final class LowryPeople {
         }
         int day=Math.min(s.day(),LowryTexts.DAYS-1);String key="Heard"+who+"D"+day;int heard=own.getInt(key);
         String line;
-        if(who==DRIVER&&s.doors())line=LowryTexts.DRIVER_TICKET;
+        if(who==DRIVER&&s.doors()&&s.leg()==LowryRide.Leg.AT_BAY)line=LowryTexts.DRIVER_TICKET;
         else if(who==DRIVER)line=s.leg()==LowryRide.Leg.AT_KIOSK&&UntilEvening.kioskOpen(b)?LowryTexts.DRIVER_WAITING:LowryTexts.DRIVER_MOVING;
         else if(who==CLERK)line=LowryTexts.CLERK[Math.floorMod(heard,LowryTexts.CLERK.length)];
         // Rudd's offer and Ada's warning are day 2's only (the final review of part 3).

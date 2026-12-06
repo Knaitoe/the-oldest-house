@@ -46,6 +46,20 @@ public final class LowryThings {
     }
     /** The reader's ticket: one way, their name, and the place it goes to rubbed out. */
     public static ItemStack ticket(ServerPlayer p){return named(LowryRegistry.TICKET.get(),1,"Ticket","ONE WAY",p.getGameProfile().getName(),"TO: ░░░░░░░");}
+    /** 0.4.777: the ticket as the driver tears it on the bus out, the reader's own: one way, their name, torn. */
+    public static ItemStack stub(ServerPlayer p){return named(LowryRegistry.STUB.get(),1,"Ticket stub","ONE WAY",p.getGameProfile().getName(),"TORN");}
+    /** 0.4.777: the driver tears a reader's ticket of this run, and a stub of their own is in its place. True if they had it on them. */
+    static boolean tear(ServerPlayer p,long run){
+        var inv=p.getInventory();
+        for(int i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(s.is(LowryRegistry.TICKET.get())&&lentIn(s)==run){inv.setItem(i,stub(p));inv.setChanged();return true;}}
+        return false;
+    }
+    /** 0.4.777: a reader's receipt of this run is theirs now, no longer lent. */
+    static void keepReceipt(ServerPlayer p,long run){
+        var inv=p.getInventory();
+        for(int i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(s.is(LowryRegistry.RECEIPT.get())&&lentIn(s)==run)CustomData.update(DataComponents.CUSTOM_DATA,s,t->t.remove(LENT));}
+        inv.setChanged();
+    }
     public static ItemStack quarters(int n){return named(LowryRegistry.QUARTER.get(),n,"Quarter");}
     /** What the kiosk sells. */
     public static ItemStack bought(Purchase what){return what==Purchase.COFFEE?named(LowryRegistry.COFFEE.get(),1,"Coffee"):named(LowryRegistry.CANDY.get(),1,"Candy bar");}

@@ -273,6 +273,10 @@ public final class LowryTexts {
     /** 0.4.777: Benny with the plates (LowryLast). */
     /** 0.4.777: the loudspeaker's last announcement, as the bay doors open on day 19 (LowryLast); the driver at B's wheel. */
     public static final String DOORS="Attention. The bay doors are open. Lowry Transfer thanks you for your patience.",DRIVER_TICKET="Ticket.";
+    /** 0.4.777: the bus out (LowryOut): the driver to a reader with no ticket; the dash clock on the way in and on the way out; Rudd's sack. */
+    public static final String DRIVER_ON="Get on.",DASH_IN="The clock on the dash says 11:40 PM.",DASH_OUT="The clock on the dash says 10:52 AM.",
+        SACK="He opens the sack. It is half full of candy bars, of a make the machines never sold.",FRIENDS="Let's all stay friends.",
+        LEAVE_IT="Leave it";
     public static final String PLATE="It's Walt. He said yes. He said you'd know he meant it.",PLATE_TABLE="You've eaten.",PLATE_HAD="That one's yours.";
     public static final String LOCKERS="The lockers are shut. One has a name tape: DISPATCH.";
     /** Short of a call's quarters. */

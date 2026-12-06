@@ -3,7 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "v": "the_oldest_house:block/lowry/vinyl",
-    "f": "the_oldest_house:block/lowry/dash_clock",
+    "f": "the_oldest_house:block/lowry/dash_clock_night",
     "particle": "the_oldest_house:block/lowry/vinyl"
   },
   "elements": [

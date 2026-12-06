@@ -56,7 +56,7 @@ public final class LowryBlock extends HorizontalDirectionalBlock {
     public static int stage(BlockState s){return s.is(LowryRegistry.FITTING.get())?s.getValue(STAGE):-1;}
     /** How many stages a fitting is drawn in. */
     public static int stages(Kind k){return switch(k){
-        case FRONT_DOOR,FRONT_DOOR_TOP,PHONE,BIN,BAY_DOOR,FRONT_LEAF,FRONT_LEAF_TOP,CEILING_LIGHT,COUCH->2;
+        case FRONT_DOOR,FRONT_DOOR_TOP,PHONE,BIN,BAY_DOOR,FRONT_LEAF,FRONT_LEAF_TOP,CEILING_LIGHT,COUCH,SEAT,DASH_CLOCK->2;
         case MACHINE,MACHINE_TOP->3;
         case BOARD_DAY_A,BOARD_DAY_B->4;
         default->1;};}

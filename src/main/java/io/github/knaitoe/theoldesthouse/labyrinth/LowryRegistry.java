@@ -46,6 +46,8 @@ public final class LowryRegistry {
         LETTER=ITEMS.registerSimpleItem("lowry_letter",new Item.Properties().stacksTo(1)),
         // 0.4.777: Benny's plate (LowryLast), the reader's own, not lent; eaten in the place it fills the gauge whatever it says here.
         PLATE=ITEMS.registerSimpleItem("lowry_plate",new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(8).saturationModifier(.6F).alwaysEdible().build())),
+        STUB=ITEMS.registerSimpleItem("lowry_stub",new Item.Properties().stacksTo(1)),
+        RUDD_CANDY=ITEMS.registerSimpleItem("lowry_rudd_candy",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(4).saturationModifier(.3F).build())),
         NUTS=ITEMS.registerSimpleItem("lowry_nuts",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(1).saturationModifier(.1F).build()));
     /** 0.4.774: a can of soda from the machines, drunk. */
     public static final DeferredItem<Soda> SODA=ITEMS.registerItem("lowry_soda",Soda::new,new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(1).saturationModifier(.1F).build()));

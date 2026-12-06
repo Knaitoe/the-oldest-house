@@ -60,6 +60,13 @@ public final class LowryLast {
         put(l,r,LowrySite.COAT_PILE,LowryBlock.of(LowryBlock.Kind.COAT_PILE,Direction.EAST,0));
         for(int x=0;x<2;x++)put(l,r,LowrySite.COUCH.east(x),LowryBlock.of(LowryBlock.Kind.COUCH,Direction.NORTH,1));
     }
+    /** For the next party (UntilEvening's tidy): day 19's room put away, the grill, the stockpot and the coats gone, the couch bare. */
+    static void tidy(ServerLevel l,BlockPos b){
+        for(var at:new BlockPos[]{LowrySite.GRILL,LowrySite.STOCKPOT,LowrySite.COAT_PILE}){
+            var c=b.offset(at);if(l.isLoaded(c)&&!l.getBlockState(c).isAir())l.setBlock(c,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+        }
+        for(int x=0;x<2;x++){var c=b.offset(LowrySite.COUCH.east(x));if(!l.isLoaded(c))continue;var s=l.getBlockState(c);if(LowryBlock.is(s,LowryBlock.Kind.COUCH)&&LowryBlock.stage(s)!=0)l.setBlock(c,s.setValue(LowryBlock.STAGE,0),Block.UPDATE_CLIENTS);}
+    }
     private static void put(ServerLevel l,UntilEvening.Run r,BlockPos at,BlockState s){
         var c=r.base.offset(at);if(l.isLoaded(c)&&!l.getBlockState(c).equals(s))l.setBlock(c,s,Block.UPDATE_CLIENTS);
     }
@@ -91,7 +98,7 @@ public final class LowryLast {
     /** Whether one of Lowry's people is in Rudd's coming for Lyle, and left alone by LowryPeople.ensure until it is done. */
     static boolean busy(UntilEvening.Run r,int who){
         return r.rudd>=OUT&&r.rudd<DONE&&(who==LowryPeople.RUDD||who==LowryPeople.COPE||who==LowryPeople.DENA||who==LowryPeople.LYLE||who==LowryPeople.RO)
-            ||who==LowryPeople.BENNY&&r.plate>=0;
+            ||who==LowryPeople.BENNY&&r.plate>=0&&r.leg==LowryRide.Leg.AT_BAY;
     }
     private static void step(UntilEvening.Run r,int to){r.rudd=to;r.ruddLeg=r.now;java.util.Arrays.fill(r.walkAt,0);}
     /** One tick of {@code who} along {@code way} (Run.walkAt keeps how far, Run.ruddLeg when the step began); true once at its end, or
@@ -270,6 +277,8 @@ public final class LowryLast {
         if(r.plate!=1||r.now-r.plateAt<DOORS_AFTER)return;
         r.doorsAt=r.now;r.power=true;LowryFire.lit(l,r);LowrySite.bayDoors(l,r.base,false,true);
         LowryCoach.setFrontDoor(l,r.base.offset(LowrySite.B),true);
+        // 0.4.777: the driver at B's wheel as the doors go up, there to take the first ticket (LowryOut).
+        LowryPeople.ride(l,r.base,UntilEvening.state(r));
         UntilEvening.speak(l,r,in);
     }
     /** A little smoke from B's exhaust, low behind its rear wall on the door side. */

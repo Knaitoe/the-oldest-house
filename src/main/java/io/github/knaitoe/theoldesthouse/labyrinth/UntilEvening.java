@@ -119,6 +119,10 @@ public final class UntilEvening {
         int stand,rudd=-1;long ruddLeg,ruddAt=-1,settledAt=-1;final int[] walkAt=new int[LowryPeople.CAST];final Set<UUID> stood=new HashSet<>();
         /** 0.4.777 (LowryLast): Benny with the plates (-1 not up, 0 on his way, 1 by the bin), and when he reached it (-1 until then). */
         int plate=-1;long plateAt=-1,plateLeg=-1;
+        /** 0.4.777 (LowryOut): the readers the driver has boarded on B, in the order they boarded; those Rudd has turned to on the road
+         * out; the overworld day of the night the stay's readers rode in (-1 before); since when every reader has been aboard B (-1 while
+         * one is not); when Rudd last turned to one (-1 before); and whether the stay is over, every reader out. */
+        final Set<UUID> boarded=new LinkedHashSet<>(),offered=new LinkedHashSet<>();long rideDay=-1,aboardAt=-1,lastOffer=-1;boolean ended;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;Arrays.fill(need,LowryBox.NEED);for(int i=0;i<LowryBox.SIX;i++)share.add(new ArrayList<>());for(var m:stock)System.arraycopy(LowryBox.STOCK,0,m,0,m.length);}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         /** How far into the day, in ticks of somebody being in the copy (the clock stands while it is empty). */
@@ -271,6 +275,8 @@ public final class UntilEvening {
         if(LowryBlock.is(s,LowryBlock.Kind.REAR_DOOR)||LowryBlock.is(s,LowryBlock.Kind.REAR_DOOR_TOP))return rearDoor(p,b,pos);
         if(LowryBlock.is(s,LowryBlock.Kind.CHAIR_ROW))return lieDown(p,b,pos);
         if(LowryBlock.is(s,LowryBlock.Kind.BOX)){var r=run(b);int i=LowrySite.BOXES.indexOf(pos.subtract(b));return r!=null&&i>=0&&LowryBox.open(p,r,LowryPeople.Camp.values()[i]);}
+        // 0.4.777: the clock on R's dash (LowryOut).
+        if(LowryBlock.is(s,LowryBlock.Kind.DASH_CLOCK)){LowryOut.dash(p,run(b));return true;}
         // 0.4.775, part 5: the ticket window's shutter and bell, and the machines.
         var r=run(b);if(r==null)return false;
         // 0.4.776, part 6: the staff door, and the rooms' fittings (LowryStaff).
@@ -354,7 +360,7 @@ public final class UntilEvening {
 
     /** What of a reader's own record is a stay's, forgotten on a new ride: what they heard (part 2), and (the final review of part 5) what
      * they took, gave, called, traded, lost at cards, stole and saw by night. */
-    static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda|Stood|Plate|AtePlate|PlateDown|PlateGiven");
+    static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda|Stood|Plate|AtePlate|PlateDown|PlateGiven|TookCandy");
     /** A reader comes in: the copy's ride begins if it has none, and the reader is put aboard the coach the ride is in. */
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var l=p.serverLevel();long now=l.getGameTime();
@@ -362,6 +368,8 @@ public final class UntilEvening {
         // sent back the way they came as soon as the House can take them (the final review of part 2).
         if(closed(l.getServer(),b,p.getUUID())){TURNED_AWAY.put(p.getUUID(),b);return;}
         var r=RUNS.computeIfAbsent(b.asLong(),k->restore(l,b,p.getUUID(),now));r.now=now;
+        // 0.4.777: the night the stay's readers rode in, for the morning after it (LowryOut).
+        if(r.rideDay<0)r.rideDay=l.getServer().overworld().getDayTime()/24000L;
         if(own.getLong("LowryRun")!=r.id){
             // A new ride: nothing of an old one is the reader's on it, neither what they carry nor what they bought, were owed or chose.
             LowryThings.reclaim(p);own.remove("Kiosk");own.remove("Committed");own.remove(LowryThings.OWED);own.putLong("LowryRun",r.id);
@@ -376,7 +384,8 @@ public final class UntilEvening {
         board(l,r.base,r.day);
         LowryPeople.ride(l,r.base,state(r));
         send(p,r);save(l,r);
-        if(!LowryThings.has(p,LowryRegistry.TICKET.get(),r.id,own))LowryThings.lend(p,LowryThings.ticket(p),r.id,own);
+        // 0.4.777: a reader whose ticket the driver has torn is not given another (LowryOut).
+        if(!r.boarded.contains(p.getUUID())&&!LowryThings.has(p,LowryRegistry.TICKET.get(),r.id,own))LowryThings.lend(p,LowryThings.ticket(p),r.id,own);
     }
     /** A reader logging back in to a copy still running comes in as on arrival: aboard the coach the ride is in, and fresh if the ride is
      * a new one. One whose copy was let go arrives again (LiteraryVignettes.returned). */
@@ -393,6 +402,8 @@ public final class UntilEvening {
      * camp slept (their own LowryDay is not the stay's), wakes across their own chair, as if they had slept through it; 0.4.776: or at Rudd's
      * table, fed, if they have a place at it. */
     private static void placeCommitted(ServerLevel l,Run r,ServerPlayer p,CompoundTag own){
+        // 0.4.777: on the road out one back is put aboard R where they stand (LowryOut).
+        if(r.leg==LowryRide.Leg.OUT)return;
         if(r.bayDown&&r.down.contains(p.getUUID())&&own.getInt("LowryDay")==r.day){down(l,r,p);return;}
         boolean coach=false;for(char c:new char[]{'R','K','B'})coach|=LowryCoach.aboard(r.base.offset(origin(c)),p.position());
         boolean bay=LowrySite.BAY.move(Vec3.atLowerCornerOf(r.base)).contains(p.position());
@@ -429,10 +440,14 @@ public final class UntilEvening {
                 if(++r.empty>=EMPTY_RESET){if(!r.bayDown)reset(l,r);else save(l,r);RUNS.remove(r.base.asLong());continue;}
                 // 0.4.772: the day's clock stands while nobody is in the copy.
                 r.dayStart++;r.roomAt++;if(r.nightAt>=0)r.nightAt++;
+                // 0.4.777: and so does the road out.
+                if(r.leg==LowryRide.Leg.OUT)r.legStart++;
             }else r.empty=0;
             ride(l,r,in,now);
+            // 0.4.777: the bus out (LowryOut); once the last reader on the roll is out the stay is over.
+            LowryOut.tick(l,r,in);if(r.ended){reset(l,r);RUNS.remove(r.base.asLong());continue;}
             if(r.bayDown&&LowryPeople.walker(l,r,in))save(l,r);
-            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w)||LowryLast.busy(r,w));
+            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w)||LowryLast.busy(r,w)||LowryOut.busy(r,w));
             if(r.tick%20==7&&r.bayDown&&r.day>=2){LowryBox.breakOpen(l,r);LowryBox.shares(l,r);LowryFire.keep(l,r);}
             if(r.bayDown){LowryHunger.press(r,in);days(l,r,in);}
             LowryStaff.tick(l,r);
@@ -585,6 +600,7 @@ public final class UntilEvening {
         if(LowryRide.ends(r.leg,t,r.sinceShut(now))){
             char from=r.leg.coach();r.leg=r.leg.next();r.legStart=now;r.doorShutAt=-1;
             swap(l,r.base,from,r.leg.coach());LowryPeople.ride(l,r.base,state(r));send(l,r);save(l,r);
+            if(r.leg==LowryRide.Leg.OUT)LowryOut.away(l,r,in);
         }
     }
 
@@ -628,7 +644,7 @@ public final class UntilEvening {
     /** For tests: the ride as it would be sent to this reader now, or null if the copy is not running. */
     @Nullable public static LowryRidePayload ride(BlockPos b,ServerPlayer p){var r=run(b);return r==null?null:payload(r,p);}
     private static void send(ServerPlayer p,Run r){PacketDistributor.sendToPlayer(p,payload(r,p));}
-    private static void send(ServerLevel l,Run r){for(var p:readers(l,r.base))PacketDistributor.sendToPlayer(p,payload(r,p));}
+    static void send(ServerLevel l,Run r){for(var p:readers(l,r.base))PacketDistributor.sendToPlayer(p,payload(r,p));}
 
     /** The copy's ride as saved, if the arriving reader was in it; else a new ride from the start. */
     private static Run restore(ServerLevel l,BlockPos b,UUID reader,long now){
@@ -659,6 +675,8 @@ public final class UntilEvening {
         r.stand=Math.max(0,Math.min(2,saved.getInt("Stand")));r.rudd=saved.contains("Rudd")?Math.max(-1,Math.min(LowryLast.DONE,saved.getInt("Rudd"))):-1;r.ruddLeg=saved.getLong("RuddLeg");
         r.ruddAt=saved.contains("RuddAt")?saved.getLong("RuddAt"):-1;r.settledAt=saved.contains("SettledAt")?saved.getLong("SettledAt"):-1;
         r.plate=saved.contains("PlateStep")?Math.max(-1,Math.min(1,saved.getInt("PlateStep"))):-1;r.plateAt=saved.contains("PlateAt")?saved.getLong("PlateAt"):-1;r.plateLeg=saved.contains("PlateLeg")?saved.getLong("PlateLeg"):-1;
+        r.rideDay=saved.contains("RideDay")?saved.getLong("RideDay"):-1;
+        {var boarded=saved.getList("Boarded",Tag.TAG_STRING);for(int i=0;i<boarded.size();i++)try{r.boarded.add(UUID.fromString(boarded.getString(i)));}catch(IllegalArgumentException ignored){}}
         {var w=saved.getIntArray("WalkAt");for(int i=0;i<Math.min(w.length,r.walkAt.length);i++)r.walkAt[i]=Math.max(0,w[i]);}
                 r.power=!saved.contains("Power")||saved.getBoolean("Power");r.fuel=saved.contains("Fuel")?saved.getInt("Fuel"):-1;
                 r.key=saved.getBoolean("Key");r.map=saved.getBoolean("Map");r.shelf=saved.contains("Shelf")?Math.max(0,Math.min(LowryStaff.SHELF,saved.getInt("Shelf"))):LowryStaff.SHELF;r.doorOpenAt=saved.contains("DoorOpenAt")?saved.getLong("DoorOpenAt"):-1;
@@ -682,6 +700,7 @@ public final class UntilEvening {
         var table=new ListTag();for(var id:r.table)table.add(StringTag.valueOf(id.toString()));t.put("Table",table);t.putBoolean("Power",r.power);t.putInt("Fuel",r.fuel);if(r.letter!=null)t.putUUID("Letter",r.letter);if(r.letterTo!=null)t.putUUID("LetterTo",r.letterTo);t.putInt("Leave",r.leave);t.putInt("Shelf",r.shelf);t.putLong("DoorOpenAt",r.doorOpenAt);
         var shares=new ListTag();for(var lap:r.share){var one=new ListTag();for(var s:lap)if(!s.isEmpty())one.add(s.save(l.registryAccess()));shares.add(one);}t.put("Shares",shares);
         t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);t.putLong("DoorsAt",r.doorsAt);t.putInt("Stand",r.stand);t.putInt("Rudd",r.rudd);t.putLong("RuddLeg",r.ruddLeg);t.putLong("RuddAt",r.ruddAt);t.putLong("SettledAt",r.settledAt);t.putIntArray("WalkAt",r.walkAt);t.putInt("PlateStep",r.plate);t.putLong("PlateAt",r.plateAt);t.putLong("PlateLeg",r.plateLeg);
+        t.putLong("RideDay",r.rideDay);var boarded=new ListTag();for(var id:r.boarded)boarded.add(StringTag.valueOf(id.toString()));t.put("Boarded",boarded);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);
     }
     /** A copy let go: its coaches' doors shut, its bay doors up as built, and its saved ride forgotten. */
@@ -690,10 +709,12 @@ public final class UntilEvening {
         var d=LabyrinthData.get(l.getServer());var all=d.state(STATE);all.remove(Long.toString(r.base.asLong()));d.setState(STATE,all);
     }
     /** The coaches' doors shut, the bay doors put back up and the front leaves shut, quietly, the board back to the first day, and the
-     * people gone, for the next party. */
+     * people gone, for the next party; 0.4.777: and what the days did put back, the lights lit, the bins gone, the staff door shut, day 19's
+     * room put away and R's seat and clock as they were. */
     private static void tidy(ServerLevel l,BlockPos b,boolean bayDown){
         LowryCoach.setFrontDoor(l,b.offset(LowrySite.K),false,false);LowryCoach.setFrontDoor(l,b.offset(LowrySite.B),false,false);
         LowryPeople.clear(l,b);board(l,b,0);LowrySite.frontLeaves(l,b,false,false);LowryBox.tidy(l,b);
+        LowryFire.tidy(l,b);LowryStaff.tidy(l,b);LowryLast.tidy(l,b);LowryOut.tidy(l,b);
         if(bayDown)LowrySite.bayDoors(l,b,false,false);
     }
 }

@@ -25,12 +25,16 @@ public final class LowryCoach {
     public enum Variant{INTERIOR,EXTERIOR}
     /** The front door's lower half, where a reader steps out onto the ground, and the rear door's lower half. */
     public static final BlockPos FRONT_DOOR=new BlockPos(3,0,-14),STEP_OUT=new BlockPos(4,-1,-14),REAR=new BlockPos(0,0,1);
+    /** 0.4.777: the dashboard clock, on R's dash in front of the driver's left hand. */
+    public static final BlockPos DASH_CLOCK=new BlockPos(-1,1,-15);
     /** The first and last rows of seats; the side windows run along them. */
     static final int FIRST_ROW=-2,LAST_ROW=-13;
 
     private static void set(ServerLevel l,BlockPos o,int x,int y,int z,BlockState s){BuildBlocks.set(l,o.offset(x,y,z),s,F);}
     private static BlockState fit(Kind k,Direction d){return LowryBlock.of(k,d,0);}
 
+    /** 0.4.777: the dash clock on R's dash, reading as it does on the way in (LowryOut). */
+    static void dashClock(ServerLevel l,BlockPos o){set(l,o,DASH_CLOCK.getX(),DASH_CLOCK.getY(),DASH_CLOCK.getZ(),fit(Kind.DASH_CLOCK,Direction.SOUTH));}
     public static void build(ServerLevel l,BlockPos o,Variant v){
         var body=Blocks.SMOOTH_SANDSTONE.defaultBlockState();var under=Blocks.BLACK_CONCRETE.defaultBlockState();
         for(int x=-3;x<=3;x++)for(int z=-16;z<=1;z++){

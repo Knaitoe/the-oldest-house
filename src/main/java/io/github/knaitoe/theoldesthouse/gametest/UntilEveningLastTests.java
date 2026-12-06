@@ -198,7 +198,12 @@ public final class UntilEveningLastTests {
     }
     static int plates(ServerPlayer p){int n=0;var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(LowryLast.plate(inv.getItem(i)))n+=inv.getItem(i).getCount();return n;}
     static ItemStack thePlate(ServerPlayer p){var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(LowryLast.plate(inv.getItem(i)))return inv.getItem(i);return ItemStack.EMPTY;}
-    static void holdThePlate(ServerPlayer p){var s=thePlate(p).copy();var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(LowryLast.plate(inv.getItem(i)))inv.setItem(i,ItemStack.EMPTY);p.setItemInHand(InteractionHand.MAIN_HAND,s);}
+    static void holdThePlate(ServerPlayer p){
+        var s=thePlate(p).copy();var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(LowryLast.plate(inv.getItem(i)))inv.setItem(i,ItemStack.EMPTY);
+        // What was in the hand (the ticket) is kept, moved to a free slot of the inventory's rows.
+        var was=p.getMainHandItem();if(!was.isEmpty())for(int i=9;i<36;i++)if(inv.getItem(i).isEmpty()){inv.setItem(i,was.copy());break;}
+        p.setItemInHand(InteractionHand.MAIN_HAND,s);
+    }
 
     /** After the stand, Benny brings a reader a plate from the bin fire and says it is Walt: one plate, not lent, once. */
     @GameTest(template="empty",batch="until_evening_last_plate",timeoutTicks=8000)

@@ -4,28 +4,28 @@
       "model": "the_oldest_house:block/lowry/seat_0"
     },
     "facing=north,kind=seat,stage=1": {
-      "model": "the_oldest_house:block/lowry/seat_0"
+      "model": "the_oldest_house:block/lowry/seat_1"
     },
     "facing=north,kind=seat,stage=2": {
-      "model": "the_oldest_house:block/lowry/seat_0"
+      "model": "the_oldest_house:block/lowry/seat_1"
     },
     "facing=north,kind=seat,stage=3": {
-      "model": "the_oldest_house:block/lowry/seat_0"
+      "model": "the_oldest_house:block/lowry/seat_1"
     },
     "facing=east,kind=seat,stage=0": {
       "model": "the_oldest_house:block/lowry/seat_0",
       "y": 90
     },
     "facing=east,kind=seat,stage=1": {
-      "model": "the_oldest_house:block/lowry/seat_0",
+      "model": "the_oldest_house:block/lowry/seat_1",
       "y": 90
     },
     "facing=east,kind=seat,stage=2": {
-      "model": "the_oldest_house:block/lowry/seat_0",
+      "model": "the_oldest_house:block/lowry/seat_1",
       "y": 90
     },
     "facing=east,kind=seat,stage=3": {
-      "model": "the_oldest_house:block/lowry/seat_0",
+      "model": "the_oldest_house:block/lowry/seat_1",
       "y": 90
     },
     "facing=south,kind=seat,stage=0": {
@@ -33,15 +33,15 @@
       "y": 180
     },
     "facing=south,kind=seat,stage=1": {
-      "model": "the_oldest_house:block/lowry/seat_0",
+      "model": "the_oldest_house:block/lowry/seat_1",
       "y": 180
     },
     "facing=south,kind=seat,stage=2": {
-      "model": "the_oldest_house:block/lowry/seat_0",
+      "model": "the_oldest_house:block/lowry/seat_1",
       "y": 180
     },
     "facing=south,kind=seat,stage=3": {
-      "model": "the_oldest_house:block/lowry/seat_0",
+      "model": "the_oldest_house:block/lowry/seat_1",
       "y": 180
     },
     "facing=west,kind=seat,stage=0": {
@@ -49,15 +49,15 @@
       "y": 270
     },
     "facing=west,kind=seat,stage=1": {
-      "model": "the_oldest_house:block/lowry/seat_0",
+      "model": "the_oldest_house:block/lowry/seat_1",
       "y": 270
     },
     "facing=west,kind=seat,stage=2": {
-      "model": "the_oldest_house:block/lowry/seat_0",
+      "model": "the_oldest_house:block/lowry/seat_1",
       "y": 270
     },
     "facing=west,kind=seat,stage=3": {
-      "model": "the_oldest_house:block/lowry/seat_0",
+      "model": "the_oldest_house:block/lowry/seat_1",
       "y": 270
     },
     "facing=north,kind=seat_driver,stage=0": {
@@ -3064,28 +3064,28 @@
       "model": "the_oldest_house:block/lowry/dash_clock_0"
     },
     "facing=north,kind=dash_clock,stage=1": {
-      "model": "the_oldest_house:block/lowry/dash_clock_0"
+      "model": "the_oldest_house:block/lowry/dash_clock_1"
     },
     "facing=north,kind=dash_clock,stage=2": {
-      "model": "the_oldest_house:block/lowry/dash_clock_0"
+      "model": "the_oldest_house:block/lowry/dash_clock_1"
     },
     "facing=north,kind=dash_clock,stage=3": {
-      "model": "the_oldest_house:block/lowry/dash_clock_0"
+      "model": "the_oldest_house:block/lowry/dash_clock_1"
     },
     "facing=east,kind=dash_clock,stage=0": {
       "model": "the_oldest_house:block/lowry/dash_clock_0",
       "y": 90
     },
     "facing=east,kind=dash_clock,stage=1": {
-      "model": "the_oldest_house:block/lowry/dash_clock_0",
+      "model": "the_oldest_house:block/lowry/dash_clock_1",
       "y": 90
     },
     "facing=east,kind=dash_clock,stage=2": {
-      "model": "the_oldest_house:block/lowry/dash_clock_0",
+      "model": "the_oldest_house:block/lowry/dash_clock_1",
       "y": 90
     },
     "facing=east,kind=dash_clock,stage=3": {
-      "model": "the_oldest_house:block/lowry/dash_clock_0",
+      "model": "the_oldest_house:block/lowry/dash_clock_1",
       "y": 90
     },
     "facing=south,kind=dash_clock,stage=0": {
@@ -3093,15 +3093,15 @@
       "y": 180
     },
     "facing=south,kind=dash_clock,stage=1": {
-      "model": "the_oldest_house:block/lowry/dash_clock_0",
+      "model": "the_oldest_house:block/lowry/dash_clock_1",
       "y": 180
     },
     "facing=south,kind=dash_clock,stage=2": {
-      "model": "the_oldest_house:block/lowry/dash_clock_0",
+      "model": "the_oldest_house:block/lowry/dash_clock_1",
       "y": 180
     },
     "facing=south,kind=dash_clock,stage=3": {
-      "model": "the_oldest_house:block/lowry/dash_clock_0",
+      "model": "the_oldest_house:block/lowry/dash_clock_1",
       "y": 180
     },
     "facing=west,kind=dash_clock,stage=0": {
@@ -3109,15 +3109,15 @@
       "y": 270
     },
     "facing=west,kind=dash_clock,stage=1": {
-      "model": "the_oldest_house:block/lowry/dash_clock_0",
+      "model": "the_oldest_house:block/lowry/dash_clock_1",
       "y": 270
     },
     "facing=west,kind=dash_clock,stage=2": {
-      "model": "the_oldest_house:block/lowry/dash_clock_0",
+      "model": "the_oldest_house:block/lowry/dash_clock_1",
       "y": 270
     },
     "facing=west,kind=dash_clock,stage=3": {
-      "model": "the_oldest_house:block/lowry/dash_clock_0",
+      "model": "the_oldest_house:block/lowry/dash_clock_1",
       "y": 270
     }
   }

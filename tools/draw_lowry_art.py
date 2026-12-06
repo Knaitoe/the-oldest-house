@@ -14,7 +14,8 @@
   machines' crackers, peanuts and soda; (0.4.775) what the poor camp trades: Gil's wool coat, Marnie's half pack of cigarettes and
   Lyle's paperback; (0.4.776) the staff key, the route map and Walt's letter;
 - (0.4.777) day 19: a camp grill and a stockpot on the break room's counter, a pile of coats and shoes, the couch made up as a bed
-  with coats for blankets, the coach's dashboard clock at 10:52, Benny's plate, the ticket's torn stub and Rudd's candy bar.
+  with coats for blankets, the coach's dashboard clock at 11:40 going in and 10:52 going out, Rudd's sack on a seat, Benny's plate,
+  the ticket's torn stub and Rudd's candy bar.
 The rear doors of the coach are the House's own spruce door, drawn by the game.
 
 Writes the lowry_fitting block's models and states, the items' models, and their names. --check verifies everything.
@@ -744,14 +745,28 @@ def blanket():
     return im
 
 
-def dash_clock():
+def dash_clock(night=False):
     im = clear()
     fill(im, 0, 0, 16, 16, '#141416')                       # a dashboard clock's black face
     color = '#7ae070'
+    if night:                                               # 11:40, on the way in
+        line(im, 1, 5, 1, 9, color); line(im, 3, 5, 3, 9, color)
+        dot(im, 5, 6, color); dot(im, 5, 8, color)
+        digits(im, '40', 7, 5, color)
+        return im
     line(im, 1, 5, 1, 9, color)                             # 10:52, eleven hours on from the receipt
     digits(im, '0', 3, 5, color)
     dot(im, 7, 6, color); dot(im, 7, 8, color)
     digits(im, '52', 9, 5, color)
+    return im
+
+
+def sack():
+    im = noisy(['#8a7450', '#826c48', '#927c58'], 7015)    # a burlap sack
+    for y in range(0, 16, 2):                               # its weave
+        for x in range((y // 2) % 2, 16, 2):
+            dot(im, x, y, '#6e5a38')
+    line(im, 0, 3, 15, 3, '#5a4a2e')                        # where the neck is gathered
     return im
 
 
@@ -809,7 +824,7 @@ def textures():
          'coffee_machine': coffee_machine(), 'candy_rack': candy_rack(), 'register': register(), 'register_top': register_top(),
          'sign': sign(), 'pole': pole(), 'pole_tip': pole_tip(), 'reflector': reflector(), 'cardboard': cardboard(), 'carton_top': carton_top(),
          'grill': grill(), 'grill_top': grill_top(), 'stockpot': stockpot(), 'stockpot_lid': stockpot_lid(), 'coat_pile': coat_pile(),
-         'blanket': blanket(), 'dash_clock': dash_clock()}
+         'blanket': blanket(), 'dash_clock': dash_clock(), 'dash_clock_night': dash_clock(True), 'sack': sack()}
     for n in range(3):
         t[f'machine_{n}'] = machine(n, False)
         t[f'machine_top_{n}'] = machine(n, True)
@@ -850,6 +865,9 @@ def fitting_models():
     m = {}
     seat = [el([7, 0, 5], [9, 4, 9], {'all': 'c'}), el([1, 4, 2], [15, 7, 13], {'all': 'm'}), el([1, 7, 12], [15, 20, 15], {'all': 'm', 'north': 'b'}, ('north',))]
     m['seat_0'] = model(seat, {'c': 'chrome', 'm': 'moquette', 'b': 'seat_back'}, 'moquette')
+    # 0.4.777: Rudd's sack on the seat beside his, on the road out.
+    m['seat_1'] = model(seat + [el([3, 7, 3], [12, 15, 11], {'all': 's'}), el([6, 15, 5], [9, 17, 8], {'all': 's'})],
+                        {'c': 'chrome', 'm': 'moquette', 'b': 'seat_back', 's': 'sack'}, 'moquette')
     m['seat_driver_0'] = model([el([7, 0, 5], [9, 4, 9], {'all': 'c'}), el([1, 4, 2], [15, 7, 13], {'all': 'v'}), el([1, 7, 12], [15, 22, 15], {'all': 'v'}),
                                 el([3, 10, -6], [13, 20, -5], {'north': 'w', 'south': 'w'}, ('north', 'south')), el([7.5, 8, -5], [8.5, 10, 0], {'all': 'v'})],
                                {'c': 'chrome', 'v': 'vinyl', 'w': 'wheel'}, 'vinyl')
@@ -928,7 +946,8 @@ def fitting_models():
                             {'e': 'enamel', 'f': 'cabinet', 't': 'counter_top', 's': 'stockpot', 'l': 'stockpot_lid'}, 'stockpot')
     m['coat_pile_0'] = model([el([0, 0, 0], [16, 5, 16], {'all': 'c'}), el([2, 5, 1], [14, 9, 14], {'all': 'c'}), el([4, 9, 3], [12, 11, 11], {'all': 'c'})],
                              {'c': 'coat_pile'}, 'coat_pile')
-    m['dash_clock_0'] = model([el([4, 0, 11], [12, 4, 16], {'all': 'v', 'north': 'f'}, ('north',))], {'v': 'vinyl', 'f': 'dash_clock'}, 'vinyl')
+    for n, face in enumerate(('dash_clock_night', 'dash_clock')):
+        m[f'dash_clock_{n}'] = model([el([4, 0, 11], [12, 4, 16], {'all': 'v', 'north': 'f'}, ('north',))], {'v': 'vinyl', 'f': face}, 'vinyl')
     m['box_0'] = model([el([2, 0, 2], [14, 7, 14], {'all': 'c', 'up': 't'})], {'c': 'cardboard', 't': 'carton_top'}, 'cardboard')
     m['snow_pole_0'] = model([el([7.5, 0, 7.5], [8.5, 22, 8.5], {'all': 'p'}), el([7.5, 22, 7.5], [8.5, 26, 8.5], {'all': 't'}),
                               el([6.5, 18, 7], [9.5, 20, 7.5], {'all': 'r'}, ('north', 'south'))], {'p': 'pole', 't': 'pole_tip', 'r': 'reflector'}, 'pole')
@@ -942,7 +961,7 @@ KINDS = ['seat', 'seat_driver', 'dash', 'panel', 'window', 'windshield', 'roof_l
          'kiosk_counter', 'kiosk_coffee', 'kiosk_candy', 'kiosk_register', 'kiosk_sign', 'snow_pole', 'box',
          'grill', 'stockpot', 'coat_pile', 'dash_clock']
 STAGES = {**{k: 1 for k in KINDS}, 'front_door': 2, 'front_door_top': 2, 'phone': 2, 'bin': 2, 'ceiling_light': 2, 'bay_door': 2, 'front_leaf': 2, 'front_leaf_top': 2,
-          'machine': 3, 'machine_top': 3, 'board_day_a': 4, 'board_day_b': 4, 'couch': 2}
+          'machine': 3, 'machine_top': 3, 'board_day_a': 4, 'board_day_b': 4, 'couch': 2, 'seat': 2, 'dash_clock': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 # The rear doors are the game's own door, drawn facing east; the fittings are drawn facing north.
 VANILLA_DOOR = {'rear_door', 'rear_door_top'}

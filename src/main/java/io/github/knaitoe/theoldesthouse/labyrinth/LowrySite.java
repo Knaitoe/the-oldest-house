@@ -131,6 +131,8 @@ public final class LowrySite {
         fill(l,b,CUT_END.getX(),0,-196,-1,4,-196,Blocks.AIR);
         kiosk(l,b);
         for(var c:new BlockPos[]{R,K,B})LowryCoach.build(l,b.offset(c),LowryCoach.Variant.INTERIOR);
+        // 0.4.777: R's dash has a clock (LowryOut).
+        LowryCoach.dashClock(l,b.offset(R));
         for(var c:EXTERIORS)LowryCoach.build(l,b.offset(c),LowryCoach.Variant.EXTERIOR);
     }
 

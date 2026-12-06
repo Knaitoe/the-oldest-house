@@ -53,6 +53,8 @@ public final class LowryRideClient {
     /** Outdoors at Lowry: the blizzard close; aboard: a little further, out of the windows; white over the change of coach. */
     static final float OUT_END=14,RIDING_END=20,WHITE_END=1.5F;
     static final float[] OUT_COLOR={.16F,.18F,.22F},WHITE_COLOR={.82F,.84F,.88F};
+    /** 0.4.777: the road out, by day: a grey sky over the snow, and further to see. */
+    static final float[] DAY_COLOR={.66F,.70F,.76F};static final float DAY_END=36;
     private enum Fog{NONE,OUTSIDE,RIDING}
     private static Fog fog=Fog.NONE;
     /** The leg and distance as of this tick; the frame carries the distance on by the speed. */
@@ -89,7 +91,8 @@ public final class LowryRideClient {
         // 0.4.776: from day 17 the power is gone, and the lights with their hum (LowryFire), until the bay doors open on day 19 (0.4.777).
         boolean bay=LowrySite.BAY.move(Vec3.atLowerCornerOf(b)).contains(me.position());
         sounds(mc,aboard,outdoors,waiting&&(r.day()<6||r.doors()),white,r.evening()||r.watch(),r.doors()?bay?.35F:waiting?.12F:0:0);
-        snow(mc,r,aboard,outdoors);
+        // 0.4.777: nothing falls on the road out.
+        if(leg!=LowryRide.Leg.OUT)snow(mc,r,aboard,outdoors);
         speaker(mc,r,now,LowrySite.building(me.position().subtract(Vec3.atLowerCornerOf(b))));
     }
 
@@ -203,12 +206,12 @@ public final class LowryRideClient {
     private static float white(){return ride==null?0:(float)LowryRide.whiteout(leg,legTicks,sinceShut);}
     @SubscribeEvent public static void fog(ViewportEvent.RenderFog e){
         if(fog==Fog.NONE||ride==null)return;
-        float w=white();float end=Mth.lerp(w,fog==Fog.RIDING?RIDING_END:OUT_END,WHITE_END);
+        float w=white();float end=Mth.lerp(w,leg==LowryRide.Leg.OUT?DAY_END:fog==Fog.RIDING?RIDING_END:OUT_END,WHITE_END);
         e.setNearPlaneDistance(0);e.setFarPlaneDistance(e.getMode()==FogRenderer.FogMode.FOG_SKY?end*.5F:end);e.setCanceled(true);
     }
     @SubscribeEvent public static void fog(ViewportEvent.ComputeFogColor e){
-        if(fog==Fog.NONE||ride==null)return;float w=white();
-        e.setRed(Mth.lerp(w,OUT_COLOR[0],WHITE_COLOR[0]));e.setGreen(Mth.lerp(w,OUT_COLOR[1],WHITE_COLOR[1]));e.setBlue(Mth.lerp(w,OUT_COLOR[2],WHITE_COLOR[2]));
+        if(fog==Fog.NONE||ride==null)return;float w=white();var c=leg==LowryRide.Leg.OUT?DAY_COLOR:OUT_COLOR;
+        e.setRed(Mth.lerp(w,c[0],WHITE_COLOR[0]));e.setGreen(Mth.lerp(w,c[1],WHITE_COLOR[1]));e.setBlue(Mth.lerp(w,c[2],WHITE_COLOR[2]));
     }
 
     // ------------------------------------------------------------------ the road and the lights
@@ -223,7 +226,7 @@ public final class LowryRideClient {
         var r=ride;var mc=Minecraft.getInstance();if(r==null||mc.level==null)return;
         var o=r.coachOrigin();var cam=e.getCamera().getPosition();var pose=e.getPoseStack();var buffers=mc.renderBuffers().bufferSource();
         float partial=e.getPartialTick().getGameTimeDeltaPartialTick(false);
-        if(leg==LowryRide.Leg.TO_KIOSK||leg==LowryRide.Leg.TO_LOWRY){
+        if(leg==LowryRide.Leg.TO_KIOSK||leg==LowryRide.Leg.TO_LOWRY||leg==LowryRide.Leg.OUT){
             double d=distance+speed*partial;int light=LevelRenderer.getLightColor(mc.level,o.offset(6,0,-8));
             var pole=LowryBlock.of(LowryBlock.Kind.SNOW_POLE,Direction.NORTH,0);
             int poles=(TO-FROM)/POLE_EVERY+1,banks=(TO-FROM)/BANK_EVERY+1;
@@ -235,9 +238,9 @@ public final class LowryRideClient {
                 }
             }
         }
-        // The headlights: two beams on the snow from the windshield's foot, eighteen blocks on.
+        // The headlights: two beams on the snow from the windshield's foot, eighteen blocks on; 0.4.777: none by day, on the road out.
         float y=(float)(o.getY()-1+.03-cam.y),near=(float)(o.getZ()+WINDSHIELD_FOOT-cam.z),far=near-18;
-        for(int side=-1;side<=1;side+=2){
+        if(leg!=LowryRide.Leg.OUT)for(int side=-1;side<=1;side+=2){
             float x0=(float)(o.getX()+(side<0?-2:1)-cam.x),x1=(float)(o.getX()+(side<0?0:3)-cam.x);
             StateRouteRenderer.flat(pose,buffers,"beam",x0,far,x1,near,y,.5F);
         }
