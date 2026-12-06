@@ -42,20 +42,23 @@ public final class TetherSuitRenderer {
         var mc=Minecraft.getInstance();GameProfile wearer=TetherClient.suit();if(wearer==null&&mc.player!=null)wearer=mc.player.getGameProfile();if(wearer==null)return;
         float body=Mth.rotLerp(partial,a.yBodyRotO,a.yBodyRot),head=Mth.rotLerp(partial,a.yHeadRotO,a.getYHeadRot()),pitch=Mth.lerp(partial,a.xRotO,a.getXRot());
         p.pushPose();p.mulPose(Axis.YP.rotationDegrees(180-body));
-        draw(p,out,light,wearer,head-body,pitch,a.tickCount+partial,TetherClient.reelTicks()>=TetherReel.STILL);
+        float lit=TetherReel.lit(mc.gameRenderer.getMainCamera().getPosition().distanceTo(a.getEyePosition(partial)));
+        draw(p,out,light,wearer,head-body,pitch,a.tickCount+partial,TetherClient.reelTicks()>=TetherReel.STILL,lit);
         p.popPose();
     }
-    /** The suit and its wearer, facing along the pose's own z, feet at its origin, as a living thing's renderer sets them. */
-    public static void draw(PoseStack p,MultiBufferSource out,int light,GameProfile wearer,float headYaw,float pitch,float age,boolean painted){
+    /** The suit and its wearer, facing along the pose's own z, feet at its origin, as a living thing's renderer sets them; {@code lit}
+     * from 0, black, to 1 (TetherReel.lit). */
+    public static void draw(PoseStack p,MultiBufferSource out,int light,GameProfile wearer,float headYaw,float pitch,float age,boolean painted,float lit){
+        int g=Math.round(255*Mth.clamp(lit,0,1)),color=0xFF000000|g<<16|g<<8|g;
         PlayerSkin skin=Minecraft.getInstance().getSkinManager().getInsecureSkin(wearer);var m=model(skin.model()==PlayerSkin.Model.SLIM);
         p.pushPose();p.scale(-1,-1,1);p.scale(.9375F,.9375F,.9375F);p.translate(0,-1.501,0);
         pose(m,headYaw,pitch,age);
         // The skin beneath, but its own outer layer, which the suit is drawn on.
-        layers(m,true,false);m.renderToBuffer(p,out.getBuffer(RenderType.entityTranslucent(skin.texture())),light,OverlayTexture.NO_OVERLAY,-1);
-        layers(m,false,true);m.renderToBuffer(p,out.getBuffer(RenderType.entityTranslucent(SUIT)),light,OverlayTexture.NO_OVERLAY,-1);
+        layers(m,true,false);m.renderToBuffer(p,out.getBuffer(RenderType.entityTranslucent(skin.texture())),light,OverlayTexture.NO_OVERLAY,color);
+        layers(m,false,true);m.renderToBuffer(p,out.getBuffer(RenderType.entityTranslucent(SUIT)),light,OverlayTexture.NO_OVERLAY,color);
         layers(m,true,true);
-        helmet(m,p,out,light,painted);
-        tape(m,p,out,light,wearer.getName());
+        helmet(m,p,out,light,painted,color);
+        tape(m,p,out,light,wearer.getName(),g);
         p.popPose();
     }
     /** Hanging on the line: arms a little out and up, legs loose, a slow sway, the head following the reader. */
@@ -79,31 +82,31 @@ public final class TetherSuitRenderer {
     private static final float H0=-5,H1=5,TOP=-9.2F,NECK=.8F;
     /** The visor's glass, where the helmet's front leaves it clear (tools/draw_tether_art.py, helmet). */
     private static final float GLASS_LEFT=3.125F,GLASS_RIGHT=-3.125F,GLASS_TOP=-7.325F,GLASS_BOTTOM=-2.325F,GLASS_Z=-4.5F;
-    private static void helmet(PlayerModel<LivingEntity> m,PoseStack p,MultiBufferSource out,int light,boolean painted){
+    private static void helmet(PlayerModel<LivingEntity> m,PoseStack p,MultiBufferSource out,int light,boolean painted,int color){
         p.pushPose();m.head.translateAndRotate(p);p.scale(1/16F,1/16F,1/16F);var pose=p.last();
         var c=out.getBuffer(RenderType.entityTranslucent(HELMET));
         // The shell: top, back and sides (the image's top left).
-        face(c,pose,new float[]{H0,TOP,H1, H1,TOP,H1, H1,TOP,H0, H0,TOP,H0},0,0,.5F,.5F,0,-1,0,light);
-        face(c,pose,new float[]{H0,TOP,H1, H1,TOP,H1, H1,NECK,H1, H0,NECK,H1},0,0,.5F,.5F,0,0,1,light);
-        face(c,pose,new float[]{H1,TOP,H1, H1,TOP,H0, H1,NECK,H0, H1,NECK,H1},0,0,.5F,.5F,1,0,0,light);
-        face(c,pose,new float[]{H0,TOP,H0, H0,TOP,H1, H0,NECK,H1, H0,NECK,H0},0,0,.5F,.5F,-1,0,0,light);
+        face(c,pose,new float[]{H0,TOP,H1, H1,TOP,H1, H1,TOP,H0, H0,TOP,H0},0,0,.5F,.5F,0,-1,0,light,color);
+        face(c,pose,new float[]{H0,TOP,H1, H1,TOP,H1, H1,NECK,H1, H0,NECK,H1},0,0,.5F,.5F,0,0,1,light,color);
+        face(c,pose,new float[]{H1,TOP,H1, H1,TOP,H0, H1,NECK,H0, H1,NECK,H1},0,0,.5F,.5F,1,0,0,light,color);
+        face(c,pose,new float[]{H0,TOP,H0, H0,TOP,H1, H0,NECK,H1, H0,NECK,H0},0,0,.5F,.5F,-1,0,0,light,color);
         // The front, its visor's rim round the glass (the image's top right), its left as seen on the head's left.
-        face(c,pose,new float[]{H1,TOP,H0, H0,TOP,H0, H0,NECK,H0, H1,NECK,H0},.5F,0,1,.5F,0,0,-1,light);
-        if(!painted)face(c,pose,new float[]{GLASS_LEFT,GLASS_TOP,GLASS_Z, GLASS_RIGHT,GLASS_TOP,GLASS_Z, GLASS_RIGHT,GLASS_BOTTOM,GLASS_Z, GLASS_LEFT,GLASS_BOTTOM,GLASS_Z},0,.5F,.5F,1,0,0,-1,light);
+        face(c,pose,new float[]{H1,TOP,H0, H0,TOP,H0, H0,NECK,H0, H1,NECK,H0},.5F,0,1,.5F,0,0,-1,light,color);
+        if(!painted)face(c,pose,new float[]{GLASS_LEFT,GLASS_TOP,GLASS_Z, GLASS_RIGHT,GLASS_TOP,GLASS_Z, GLASS_RIGHT,GLASS_BOTTOM,GLASS_Z, GLASS_LEFT,GLASS_BOTTOM,GLASS_Z},0,.5F,.5F,1,0,0,-1,light,color);
         else HallwayPainting.paint(pose,out,new Vec3(GLASS_LEFT,GLASS_BOTTOM,GLASS_Z),new Vec3(GLASS_RIGHT-GLASS_LEFT,0,0),new Vec3(0,GLASS_TOP-GLASS_BOTTOM,0),new Vec3(0,0,-1),.01F);
         p.popPose();
     }
     /** A face from its four corners (top left, top right, bottom right, bottom left as seen) and its part of the image. */
-    private static void face(VertexConsumer c,PoseStack.Pose pose,float[] k,float u0,float v0,float u1,float v1,float nx,float ny,float nz,int light){
+    private static void face(VertexConsumer c,PoseStack.Pose pose,float[] k,float u0,float v0,float u1,float v1,float nx,float ny,float nz,int light,int color){
         float[][] uv={{u0,v0},{u1,v0},{u1,v1},{u0,v1}};
-        for(int i=0;i<4;i++)c.addVertex(pose,k[i*3],k[i*3+1],k[i*3+2]).setColor(-1).setUv(uv[i][0],uv[i][1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose,nx,ny,nz);
+        for(int i=0;i<4;i++)c.addVertex(pose,k[i*3],k[i*3+1],k[i*3+2]).setColor(color).setUv(uv[i][0],uv[i][1]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose,nx,ny,nz);
     }
     /** The name tape on the chest (the suit's image, 21..27 by 37..39): the wearer's name, small enough to fit. */
-    private static void tape(PlayerModel<LivingEntity> m,PoseStack p,MultiBufferSource out,int light,String name){
+    private static void tape(PlayerModel<LivingEntity> m,PoseStack p,MultiBufferSource out,int light,String name,int g){
         if(name==null||name.isEmpty())return;var font=Minecraft.getInstance().font;int width=Math.max(1,font.width(name));
         p.pushPose();m.body.translateAndRotate(p);p.translate(0,2/16F,-2.32/16F);
         float s=Math.min(1.5F/16/9,5.4F/16/width);p.scale(s,s,-s);
-        font.drawInBatch(name,-width/2F,-4,0x3a3e44,false,p.last().pose(),out,Font.DisplayMode.POLYGON_OFFSET,0,light);
+        font.drawInBatch(name,-width/2F,-4,(0x3a*g/255)<<16|(0x3e*g/255)<<8|0x44*g/255,false,p.last().pose(),out,Font.DisplayMode.POLYGON_OFFSET,0,light);
         p.popPose();
     }
 }

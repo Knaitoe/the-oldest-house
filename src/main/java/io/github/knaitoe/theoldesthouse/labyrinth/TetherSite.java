@@ -77,4 +77,10 @@ public final class TetherSite {
         BuildBlocks.set(l,at,TetherBlock.of(open?Kind.HATCH_OPEN:Kind.HATCH,Direction.NORTH),FLAGS);
         BuildBlocks.set(l,at.above(),TetherBlock.of(open?Kind.HATCH_OPEN:Kind.HATCH_TOP,Direction.NORTH),FLAGS);
     }
+    /** The base of the station the camera stands in, whichever copy that is, worked out from the House's origin as the client has it;
+     * null anywhere else. */
+    public static @javax.annotation.Nullable BlockPos baseAt(BlockPos origin,BlockPos at){
+        var o=SceneInstances.originAt(origin,at);
+        return LabyrinthPlaces.placeAt(o,at)==LabyrinthPlace.TETHER?LabyrinthPlaces.base(o,LabyrinthPlace.TETHER):null;
+    }
 }

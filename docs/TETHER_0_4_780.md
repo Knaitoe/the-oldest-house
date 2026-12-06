@@ -61,8 +61,8 @@ The reel runs on its own; the reader does not steer it. From the hand on the cli
 
 | When | What happens |
 |---|---|
-| 0 s | The second line goes slack. The suit is at the line's far end, 18 blocks out. |
-| 2 s | The line reels in, bringing the suit with it. |
+| 0 s | The second line goes slack. The suit is at the line's far end, 18 blocks out, black in the black. |
+| 2 s | The line reels in, bringing the suit with it. About halfway in, it comes into the light. |
 | 5 s | The suit is at arm's length (1.6 blocks), still, facing the reader. Its visor shows the hallway. |
 | 9 s | The growl, close, the same in both ears. |
 | 12 s | The reader's own line parts. They have no weight at all and drift out along the line toward the gap, about a block a second. The suit goes with them, at arm's length. |
@@ -109,10 +109,12 @@ and once as none when they leave the station. The client counts the reel on from
 - **The hands:** on the hull, in first person, both bare hands. The reaching hand goes out ahead and over to the rail, closes, and
   draws back as the body comes on.
 - **The lines** are thin cords facing the camera:
-  - the second line runs out from its clip into the gap before the reel;
+  - the second line runs out from its clip 18 blocks toward the gap before the reel;
   - it sags slack from the reel's start, and runs from its clip to the suit, drawing taut as the suit comes in;
   - the reader's own line runs from their waist to the rail beside them;
   - from the moment it parts, its end trails behind them.
+  - The second line and the suit on it are lit by how near they are to the camera: fully within 6 blocks, black beyond 15
+    (`TetherReel.lit`). The line runs out into the black, and the suit comes in out of it.
 - **On the reel** nothing the reader presses moves them. Once their line has parted they are carried out along the line, and the
   view turns slowly over: a roll of about two and a half degrees a second and a little pitch, scaled by the comfort settings.
 - **The suit** (`TetherSuitRenderer`):
@@ -121,7 +123,8 @@ and once as none when they leave the station. The client counts the reel on from
   - the suit on the skin's outer layer, the hands bare;
   - a helmet whose visor is clear glass while the suit comes in, and from the moment it is still shows the hallway, as the House's
     doorway shows it from outside (`HallwayPainting`);
-  - a name tape on the chest with the wearer's name.
+  - a name tape on the chest with the wearer's name;
+  - black far out on the line, coming into the light as it comes in.
 - **Pictures and sound:** the suit's pictures are drawn by `tools/draw_tether_art.py` and the quick breathing is made by
   `tools/generate_tether_audio.py`. Both `--check`s are in the build.
 
@@ -135,7 +138,7 @@ from the side, from behind, and the visor close. The first picture showed the bo
 above it, and the name tape facing backward. Both were fixed before the commit.
 
 **The rest of the client has not been seen in a client frame of a live Tether.** That is the breathing changing, the growl's moment,
-the hands, the lines, being carried and the view turning. No proof stages a live Tether. If any of these is wrong, it will show in
+the hands, the lines, the suit coming in out of the dark, being carried and the view turning. No proof stages a live Tether. If any of these is wrong, it will show in
 play first:
 
 - the hands' pose;
@@ -144,11 +147,13 @@ play first:
 
 ## More than one reader
 
-Each reader has their own station, their own suit and their own lines. Nobody else sees them.
+Each reader has their own station, their own suit and their own lines. Nobody else sees them. Each client finds the station in
+whichever copy its camera is in (`TetherSite.baseAt`), so the lines, the hands and Earth's size are right in every copy, not only the
+first.
 
 ## Tests
 
-`the_oldest_house_tether`, 34 tests, each in its own batch. Part 2 adds:
+`the_oldest_house_tether`, 39 tests, each in its own batch. Part 2 adds:
 
 - **The deal:** it is dealt from depth 8 after the growl; a committed reader is dealt it to come back to their beat, and their copy
   is kept for them while away.
@@ -167,8 +172,13 @@ Each reader has their own station, their own suit and their own lines. Nobody el
   - the suit wears a player who died in the House, or the reader;
   - the line parts and the reader wakes in the hallway with the clip;
   - a reader back in the game mid-reel sees it from its start;
-  - a reader taken out mid-drift is not left floating.
-- **The client's state:** the state crosses the network whole; the quick breathing is registered and kept through the silence.
+  - a reader back in the game mid-drift is held beside the clip again, with the suit's weight on them;
+  - out of the station mid-drift and back through the House's door, the reel runs from its start;
+  - a reader taken out mid-drift is not left floating;
+  - a finished reader is not taken by the inner hatch again;
+  - the suit comes in out of the dark.
+- **The client's state:** the state crosses the network whole; the quick breathing is registered and kept through the silence; the client
+  finds the station in every copy.
 
 ## Rulings for the owner
 
@@ -188,6 +198,9 @@ Each of these was decided while building and can be changed:
 7. **Held, then carried:** the reader is held beside the clip until their line parts. The suit goes with them as they drift.
 8. **The rail's side:** the reaching hand goes to the rail's side as the reader faces it. That is the left walking out and the right
    coming back.
+9. **The suit comes in out of the dark:** the second line and the suit on it are black far out and lit near the reader (fully
+   within 6 blocks, black beyond 15). Before this, the suit hung in plain view 18 blocks out from the moment the line went slack,
+   and the drawn line jumped from 48 blocks to 18. The cost: far out, the suit is a black shape against the stars.
 
 ## What part 3 adds
 

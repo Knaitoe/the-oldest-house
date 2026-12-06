@@ -27,6 +27,13 @@ public final class TetherReel {
         if(t<=REEL)return FAR;if(t>=STILL)return ARM;
         double u=(t-REEL)/(double)(STILL-REEL);return FAR+(ARM-FAR)*u*u*(3-2*u);
     }
+    /** How lit the second line and the suit on it are at a distance from the camera, from 0 (black) to 1: lit within {@link #LIT_NEAR}
+     * blocks, black beyond {@link #LIT_DARK}, so the line runs out into the black and the suit comes in out of it. */
+    public static final double LIT_NEAR=6,LIT_DARK=15;
+    public static float lit(double distance){
+        if(distance<=LIT_NEAR)return 1;if(distance>=LIT_DARK)return 0;
+        double u=(LIT_DARK-distance)/(LIT_DARK-LIT_NEAR);return (float)(u*u*(3-2*u));
+    }
     public enum Breath{STEADY,QUICK,NONE}
     /** The breath inside the helmet: steady on the first two beats; quick on the second tether's and as the reel begins; none from the reel. */
     public static Breath breath(int beat,int t){return beat<=2?Breath.STEADY:beat==3||t<REEL?Breath.QUICK:Breath.NONE;}

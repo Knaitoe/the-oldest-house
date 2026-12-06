@@ -41,7 +41,7 @@ public final class TetherVisualProof extends Screen {
             pose.mulPose(Axis.YP.rotationDegrees(i==2?90:i==3?180:i==4?0:20));
             Lighting.setupForEntityInInventory();
             var buffers=mc.renderBuffers().bufferSource();
-            TetherSuitRenderer.draw(pose,buffers,LightTexture.FULL_BRIGHT,mc.getGameProfile(),0,0,0,i!=0);
+            TetherSuitRenderer.draw(pose,buffers,LightTexture.FULL_BRIGHT,mc.getGameProfile(),0,0,0,i!=0,1);
             buffers.endBatch();Lighting.setupFor3DItems();pose.popPose();
         }
     }

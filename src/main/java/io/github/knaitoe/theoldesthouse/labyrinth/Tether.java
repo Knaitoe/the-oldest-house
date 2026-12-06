@@ -128,7 +128,7 @@ public final class Tether {
     public static boolean useHatch(ServerPlayer p,BlockPos pos){
         if(!inside(p))return false;var b=LiteraryVignettes.base(p,PLACE);if(b==null)return false;var rel=pos.subtract(b);
         if(!rel.equals(TetherSite.INNER_HATCH)&&!rel.equals(TetherSite.INNER_HATCH.above()))return false;
-        var own=own(p);if(own.getBoolean("Committed"))return false;
+        var own=own(p);if(own.getBoolean("Committed")||own.getBoolean("Completed"))return false;
         intoAirlock(p,p.serverLevel(),b,own);
         own.putBoolean("Committed",true);own.putInt("Beat",2);
         save(p,own);

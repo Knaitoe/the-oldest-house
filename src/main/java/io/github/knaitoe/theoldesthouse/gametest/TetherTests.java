@@ -86,6 +86,11 @@ public final class TetherTests {
     @AfterBatch(batch="tether_taken_out_mid_drift_is_not_left_floating") public static void done31(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_state_payload_round_trips") public static void done32(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_quick_breath_is_registered_and_kept") public static void done33(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_client_finds_every_copy") public static void done34(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_suit_comes_in_out_of_the_dark") public static void done35(ServerLevel l){close();}
+    @AfterBatch(batch="tether_a_finished_reader_is_not_committed_again") public static void done36(ServerLevel l){close();}
+    @AfterBatch(batch="tether_back_mid_drift_is_held_again") public static void done37(ServerLevel l){close();}
+    @AfterBatch(batch="tether_through_the_door_on_the_reel_it_starts_again") public static void done38(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
      * miniature and name on the stair; dealt from depth 8 to a reader who has heard the growl, and never again once finished. */
@@ -603,6 +608,67 @@ public final class TetherTests {
         h.assertTrue(quick!=null&&quick.getLocation().equals(id(TheOldestHouse.MOD_ID,"tether.breath_quick"))&&TetherSound.BREATH_QUICK.equals(quick.getLocation()),"the quick breath is the_oldest_house:tether.breath_quick");
         h.assertTrue(TetherSound.kept(TetherSound.BREATH_QUICK)&&!TetherSound.BREATH_QUICK.equals(TetherSound.BREATH),"a loop of its own, heard through the silence");
         h.succeed();
+    }
+
+    /** The client finds the station in whichever copy the camera is in, not only the first, and nowhere else. */
+    @GameTest(template="empty",batch="tether_the_client_finds_every_copy",timeoutTicks=200)
+    public static void theClientFindsTheStationInEveryCopy(GameTestHelper h){
+        var o=new BlockPos(57000,80,57000);
+        for(int k:new int[]{0,1,2,17,64}){var b=LabyrinthPlaces.base(SceneInstances.shiftedOrigin(o,k),P);
+            for(var r:new BlockPos[]{TetherSite.HOLD_AT,new BlockPos(0,1,-60),TetherSite.INNER_HATCH}){var found=TetherSite.baseAt(o,b.offset(r));
+                h.assertTrue(b.equals(found),"copy "+k+", at "+r+": the base of the copy the camera is in, "+b+", not "+found);}}
+        h.assertTrue(TetherSite.baseAt(o,o)==null,"nowhere near the station, no base");
+        h.succeed();
+    }
+
+    /** The suit comes in out of the dark: black against the black far out on the line, as the line's far end is, coming into the light as
+     * it comes in, and lit at arm's length. */
+    @GameTest(template="empty",batch="tether_the_suit_comes_in_out_of_the_dark",timeoutTicks=200)
+    public static void theSuitComesInOutOfTheDark(GameTestHelper h){
+        float last=-1;boolean between=false;
+        for(int t=0;t<=TetherReel.STILL;t++){float s=TetherReel.lit(TetherReel.suitDistance(t));
+            h.assertTrue(s>=0&&s<=1&&s>=last,"it only brightens as it comes in, at "+t+": "+s+" after "+last);
+            if(t<=TetherReel.REEL)h.assertTrue(s==0,"black until the reel: "+s+" at "+t);
+            between|=s>0&&s<1;last=s;}
+        h.assertTrue(between,"seen coming into the light");
+        h.assertTrue(TetherReel.lit(TetherReel.suitDistance(TetherReel.STILL))==1&&TetherReel.lit(1)==1,"lit at arm's length");
+        h.succeed();
+    }
+
+    /** A reader whose Tether is finished, still in the station, is not taken by the inner hatch again, and is free to go. */
+    @GameTest(template="empty",batch="tether_a_finished_reader_is_not_committed_again",timeoutTicks=4000)
+    public static void aFinishedReaderIsNotCommittedAgain(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,()->{var p=f.player("tether_done",P);var own=f.own(p,P);own.putBoolean("Completed",true);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);
+            h.assertFalse(Tether.useHatch(p,LiteraryVignettes.base(p,P).offset(TetherSite.INNER_HATCH)),"the inner hatch does not take a finished reader");
+            h.assertFalse(f.own(p,P).getBoolean("Committed")||Tether.locked(p),"not committed, and free to go back through the House's door: "+f.own(p,P));});
+    }
+
+    /** A reader back in the game mid-drift is held beside the second clip again, with the suit's weight on them, not left floating. */
+    @GameTest(template="empty",batch="tether_back_mid_drift_is_held_again",timeoutTicks=4000)
+    public static void aReaderBackInTheGameMidDriftIsHeldAgain(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->reel(f,p,s,"tether_drift_relog").thenIdle(TetherReel.PART+5)
+            .thenExecute(()->{h.assertTrue(gravity(p[0])==Tether.DRIFTING&&f.own(p[0],P).getBoolean("Parted"),"drifting");Tether.forget(p[0]);f.reload();f.at(p[0],P,2,1,-140);}).thenIdle(2)
+            .thenExecute(()->{var own=f.own(p[0],P);
+                h.assertTrue(gravity(p[0])==Tether.GRAVITY,"the suit's weight on them again: "+gravity(p[0]));
+                h.assertFalse(own.getBoolean("Parted")||own.getBoolean("Completed"),"their line whole again, nothing finished: "+own);
+                h.assertTrue(rel(f,p[0]).distanceTo(Vec3.atBottomCenterOf(TetherSite.HOLD_AT))<.1,"held beside the second clip: "+rel(f,p[0]));
+                h.assertTrue(suits(f,p[0])==1,"one suit: "+suits(f,p[0]));}));
+    }
+
+    /** Out of the station mid-drift and back through the House's door, the reader is beside the second clip and the reel runs from its start. */
+    @GameTest(template="empty",batch="tether_through_the_door_on_the_reel_it_starts_again",timeoutTicks=4000)
+    public static void throughTheHousesDoorOnTheReelItStartsAgain(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->reel(f,p,s,"tether_door_reel").thenIdle(TetherReel.PART+5)
+            .thenExecute(()->f.leave(p[0])).thenIdle(2)
+            .thenExecute(()->{h.assertTrue(suits(f,p[0])==0&&unsuited(p[0]),"out, the suit gone, their weight their own");f.arrive(p[0],P);}).thenIdle(2)
+            .thenExecute(()->{var own=f.own(p[0],P);long now=p[0].serverLevel().getGameTime();
+                h.assertTrue(own.getInt("Beat")==4&&own.getBoolean("Committed")&&!own.getBoolean("Parted")&&!own.getBoolean("Completed"),"on the reel's beat again, nothing finished: "+own);
+                h.assertTrue(own.getLong("ReelAt")>=now-3,"the reel from its start: "+own.getLong("ReelAt")+" at "+now);
+                h.assertTrue(rel(f,p[0]).distanceTo(Vec3.atBottomCenterOf(TetherSite.HOLD_AT))<.1,"beside the second clip: "+rel(f,p[0]));
+                h.assertTrue(gravity(p[0])==Tether.GRAVITY&&suits(f,p[0])==1,"the suit's weight, and one suit: "+gravity(p[0])+", "+suits(f,p[0]));}));
     }
 
     private static net.minecraft.resources.ResourceLocation id(String space,String path){return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(space,path);}

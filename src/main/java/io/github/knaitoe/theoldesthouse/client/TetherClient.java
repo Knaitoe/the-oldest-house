@@ -80,15 +80,15 @@ public final class TetherClient {
     private TetherClient(){}
     static final ResourceLocation EARTH=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/environment/tether_earth.png");
     static final ResourceLocation VISOR=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/gui/tether_visor.png");
-    private static BlockPos cachedAt;private static boolean cachedHere,was;private static Object cachedLevel;
+    private static BlockPos cachedAt,cachedBase;private static boolean was;private static Object cachedLevel;
     private static Breath breath;private static int retry;private static VertexBuffer stars;
 
     /** Whether the camera stands in Tether's place, in the dimension outside the House. */
     public static boolean here(){
         var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null||!mc.level.dimension().equals(HouseDimensions.OUTSIDE)||!HouseSightlineState.hasOrigin())return false;
         var at=mc.gameRenderer.getMainCamera().getBlockPosition();
-        if(cachedLevel!=mc.level||!at.equals(cachedAt)){cachedLevel=mc.level;cachedAt=at.immutable();cachedHere=LabyrinthPlaces.placeAt(HouseSightlineState.origin(),at)==LabyrinthPlace.TETHER;}
-        return cachedHere;
+        if(cachedLevel!=mc.level||!at.equals(cachedAt)){cachedLevel=mc.level;cachedAt=at.immutable();cachedBase=TetherSite.baseAt(HouseSightlineState.origin(),at);}
+        return cachedBase!=null;
     }
 
     // 0.4.780: the reader's own state, from the server.
@@ -129,8 +129,8 @@ public final class TetherClient {
         lastReel=t;
     }
 
-    /** Where Tether's copy stands, as this client has the House's door; null without it. */
-    static @Nullable BlockPos base(){return HouseSightlineState.hasOrigin()?LabyrinthPlaces.base(HouseSightlineState.origin(),LabyrinthPlace.TETHER):null;}
+    /** Where the copy of the station the camera is in stands; null anywhere else. */
+    static @Nullable BlockPos base(){return here()?cachedBase:null;}
     /** On the hull, with the line clipped on and the walk or the second tether's beat to come: feet north of the outer hatch. */
     static boolean onHull(LocalPlayer p){
         if(!state.committed()||state.beat()<2||state.beat()>3)return false;var b=base();
@@ -187,8 +187,9 @@ public final class TetherClient {
 
     /** The second line's clip, on the rail by the far hatch, from Tether's base. */
     static final Vec3 CLIP_AT=new Vec3(-1.9,.6,-133.5);
-    /** How far the second line is drawn out into the gap before the reel, and how much the lines sag when slack, in blocks. */
-    static final double OUT=48,SLACK_SAG=1.4,TAUT_SAG=.25;
+    /** How much the lines sag when slack, in blocks. Before the reel the second line is drawn out as far as the suit is, into the black
+     * (TetherReel.lit). */
+    static final double SLACK_SAG=1.4,TAUT_SAG=.25;
     /** The lines: the second, out into the gap, then slack, then from its clip to the suit; the reader's own, from their waist to the
      * rail beside them, until it parts and its end trails free. Drawn as thin cords facing the camera. */
     @SubscribeEvent public static void lines(RenderLevelStageEvent e){
@@ -199,11 +200,11 @@ public final class TetherClient {
         var cord=mc.getBlockRenderer().getBlockModelShaper().getBlockModel(Blocks.WHITE_WOOL.defaultBlockState()).getParticleIcon();
         var pose=e.getPoseStack();pose.pushPose();var at=pose.last();
         var clip=Vec3.atLowerCornerOf(b).add(CLIP_AT);int t=reeling()?reelTicks():-1;
-        if(t<0)cord(out,at,cam,new Vec3[]{clip,clip.add(TetherSky.GAP.scale(OUT))},cord);
+        if(t<0)cord(out,at,cam,sagging(clip,clip.add(TetherSky.GAP.scale(TetherReel.FAR)),0),cord,true);
         else{
             var suit=suitWaist(mc,partial);if(suit==null)suit=p.getEyePosition(partial).add(TetherReel.LINE.scale(TetherReel.suitDistance(t)));
             double sag=t<TetherReel.REEL?SLACK_SAG:t>=TetherReel.STILL?TAUT_SAG:Mth.lerp((t-TetherReel.REEL)/(double)(TetherReel.STILL-TetherReel.REEL),SLACK_SAG,TAUT_SAG);
-            cord(out,at,cam,sagging(clip,suit,sag),cord);
+            cord(out,at,cam,sagging(clip,suit,sag),cord,true);
         }
         boolean outside=state.committed()&&state.beat()>=2&&p.getZ()-b.getZ()<TetherSite.OUTER_HATCH.getZ()+.5;
         if(outside||t>=0){
@@ -212,10 +213,10 @@ public final class TetherClient {
                 // Parted: its end trails behind the reader, away from where they are carried.
                 var trail=new Vec3[8];double sway=(mc.level.getGameTime()+partial)*.08;
                 for(int i=0;i<trail.length;i++){double k=i*.3;trail[i]=waist.add(TetherReel.DRIFT.scale(-k)).add(0,Math.sin(sway+i*.9)*.06*i,Math.cos(sway*.7+i)*.04*i);}
-                cord(out,at,cam,trail,cord);
+                cord(out,at,cam,trail,cord,false);
             }else{
                 double z=Mth.clamp(waist.z,b.getZ()+TetherSite.HULL_NORTH,b.getZ()+TetherSite.HULL_SOUTH+1);
-                cord(out,at,cam,sagging(waist,new Vec3(b.getX()+TetherSite.RAIL_X+.5,b.getY()+.55,z),.1),cord);
+                cord(out,at,cam,sagging(waist,new Vec3(b.getX()+TetherSite.RAIL_X+.5,b.getY()+.55,z),.1),cord,false);
             }
         }
         pose.popPose();buffers.endBatch(type);
@@ -232,20 +233,22 @@ public final class TetherClient {
         var points=new Vec3[17];for(int i=0;i<points.length;i++){double u=i/16.0;points[i]=from.lerp(to,u).add(0,-sag*4*u*(1-u),0);}
         return points;
     }
-    /** A thin cord along the points, turned to face the camera; worked out from the camera, as the world is far from its origin. */
-    private static void cord(VertexConsumer out,PoseStack.Pose pose,Vec3 cam,Vec3[] points,TextureAtlasSprite s){
+    /** A thin cord along the points, turned to face the camera; worked out from the camera, as the world is far from its origin. The
+     * second line ({@code dark}) goes into the black with distance from the camera (TetherReel.lit). */
+    private static void cord(VertexConsumer out,PoseStack.Pose pose,Vec3 cam,Vec3[] points,TextureAtlasSprite s,boolean dark){
         double half=.018;
         for(int i=0;i+1<points.length;i++){
             var a=points[i].subtract(cam);var c=points[i+1].subtract(cam);var along=c.subtract(a);
             var sa=across(along,a,half);var sc=across(along,c,half);
             float v0=s.getV0()+(s.getV1()-s.getV0())*(i%2==0?0:.5F),v1=v0+(s.getV1()-s.getV0())*.5F;
-            corner(out,pose,a.subtract(sa),s.getU0(),v0);corner(out,pose,a.add(sa),s.getU1(),v0);
-            corner(out,pose,c.add(sc),s.getU1(),v1);corner(out,pose,c.subtract(sc),s.getU0(),v1);
+            float la=dark?TetherReel.lit(a.length()):1,lc=dark?TetherReel.lit(c.length()):1;
+            corner(out,pose,a.subtract(sa),s.getU0(),v0,la);corner(out,pose,a.add(sa),s.getU1(),v0,la);
+            corner(out,pose,c.add(sc),s.getU1(),v1,lc);corner(out,pose,c.subtract(sc),s.getU0(),v1,lc);
         }
     }
     private static Vec3 across(Vec3 along,Vec3 view,double half){var c=along.cross(view);double l=c.length();return l<1e-6?new Vec3(0,half,0):c.scale(half/l);}
-    private static void corner(VertexConsumer out,PoseStack.Pose pose,Vec3 at,float u,float v){
-        out.addVertex(pose,(float)at.x,(float)at.y,(float)at.z).setColor(232,224,206,255).setUv(u,v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose,0,1,0);
+    private static void corner(VertexConsumer out,PoseStack.Pose pose,Vec3 at,float u,float v,float lit){
+        out.addVertex(pose,(float)at.x,(float)at.y,(float)at.z).setColor((int)(232*lit),(int)(224*lit),(int)(206*lit),255).setUv(u,v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose,0,1,0);
     }
 
     /** Once the line has parted, the view turns slowly over as the reader is carried: a roll and a little pitch, as comfort allows. */
@@ -267,8 +270,7 @@ public final class TetherClient {
         try{
             if(stars==null)stars=buildStars();
             stars.bind();stars.drawWithShader(view,projection,GameRenderer.getPositionColorShader());VertexBuffer.unbind();
-            var origin=HouseSightlineState.hasOrigin()?HouseSightlineState.origin():null;
-            float along=origin==null?0:TetherSky.along(LabyrinthPlaces.base(origin,LabyrinthPlace.TETHER),camera);
+            var b=base();float along=b==null?0:TetherSky.along(b,camera);
             float distance=60,half=distance*(float)Math.tan(Math.toRadians(TetherSky.earthDegrees(along))/2);
             var ahead=TetherSky.EARTH;var right=ahead.cross(new Vec3(0,1,0)).normalize();var up=right.cross(ahead).normalize();var middle=ahead.scale(distance);
             RenderSystem.setShader(GameRenderer::getPositionTexShader);RenderSystem.setShaderTexture(0,EARTH);
