@@ -32,6 +32,14 @@ public final class UntilEveningAccountTests {
     @AfterBatch(batch="until_evening_account_note_once") public static void noteOnce(ServerLevel l){UntilEveningTests.close();}
 
     /** The accounts a reader carries. */
+    /** Whether the House would deal the story to this reader as their record stands, once it has taken them deep enough: from 0.4.778
+     * it is dealt from depth 10, and a test reader has no depth of their own. */
+    static boolean dealtDeep(LiteraryTests.Fixture f,ServerPlayer p){
+        var deep=new LabyrinthData();var id=p.getUUID();
+        for(int i=1;i<=UntilEvening.DEPTH;i++)deep.pushReturn(id,new LabyrinthData.Waypoint(io.github.knaitoe.theoldesthouse.house.HouseDimensions.INTERIOR,new Vec3(i,64,0),0F,true));
+        deep.setStateEntry(WitnessAccount.STATE,id.toString(),f.data().stateEntry(WitnessAccount.STATE,id.toString()));LiteraryVignettes.save(deep,id,P,f.own(p,P));
+        return UntilEvening.dealable(deep,id)&&LiteraryVignettes.canDeal(deep,id,P);
+    }
     static int accounts(ServerPlayer p){
         int n=0;var inv=p.getInventory();
         for(int i=0;i<inv.getContainerSize();i++){var c=inv.getItem(i).get(DataComponents.WRITTEN_BOOK_CONTENT);if(c!=null&&c.title().raw().equals("The account: Lowry Transfer"))n++;}
@@ -56,7 +64,7 @@ public final class UntilEveningAccountTests {
         UntilEveningOutTests.onNineteen(h,f,c,"hands")
             .thenWaitUntil(()->h.assertTrue(LowryLast.bennyAtBin(f.base(P)),"Benny by the bin"))
             .thenExecute(()->{eatThePlate(f,c[0]);back[0]=UntilEveningTests.sendable(f,c[0]);
-                h.assertTrue(LiteraryVignettes.canDeal(f.data(),c[0].getUUID(),P),"dealt while unfinished");})
+                h.assertTrue(dealtDeep(f,c[0]),"dealt while unfinished");})
             .thenWaitUntil(()->h.assertTrue(LowryLast.doorsOpen(f.base(P)),"the doors"))
             .thenExecute(()->UntilEveningOutTests.aboardB(f,c[0],0))
             .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryOut.KEY),"the offer"))
@@ -69,7 +77,7 @@ public final class UntilEveningAccountTests {
                 h.assertTrue(own.getBoolean("Completed")&&own.getString("Outcome").equals("ate_at_lowry"),"finished, ate at Lowry: "+own.getString("Outcome"));
                 h.assertTrue(own.contains("OutDay"),"the day they rode out, kept for afterwards");
                 h.assertTrue(WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.UNTIL_EVENING),"the Witness line");
-                h.assertFalse(LiteraryVignettes.canDeal(f.data(),p.getUUID(),P),"never dealt again");})
+                h.assertFalse(dealtDeep(f,p),"never dealt again");})
             .thenSucceed();
     }
 
@@ -135,11 +143,7 @@ public final class UntilEveningAccountTests {
                 h.assertFalse(own.getBoolean("Completed")||own.getBoolean("Ready")||own.contains("Outcome"),"nothing resolved: "+own.getAllKeys());
                 h.assertFalse(WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.UNTIL_EVENING),"no Witness line");
                 h.assertTrue(accounts(p)==0,"no account");
-                // Dealt again: their record, in a House that has taken them deep enough, does not keep it from them.
-                var deep=new LabyrinthData();var id=p.getUUID();
-                for(int i=1;i<=UntilEvening.DEPTH;i++)deep.pushReturn(id,new LabyrinthData.Waypoint(io.github.knaitoe.theoldesthouse.house.HouseDimensions.INTERIOR,new Vec3(i,64,0),0F,true));
-                deep.setStateEntry(WitnessAccount.STATE,id.toString(),f.data().stateEntry(WitnessAccount.STATE,id.toString()));LiteraryVignettes.save(deep,id,P,own);
-                h.assertTrue(UntilEvening.dealable(deep,id)&&LiteraryVignettes.canDeal(deep,id,P),"dealt again");})
+                h.assertTrue(dealtDeep(f,p),"dealt again");})
             .thenSucceed();
     }
 
