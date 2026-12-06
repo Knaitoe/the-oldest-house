@@ -97,6 +97,8 @@ public final class UntilEvening {
          * reader stopped the beating; Ro's night (his step, -1 before he is up and -2 once he is back, and when its leg began) and whether
          * he has taken from the box this night; and how Gil came out of the beating (0 not yet, 1 beaten, 2 stopped by a reader). */
         final Set<UUID> watchers=new LinkedHashSet<>(),kept=new LinkedHashSet<>();boolean watch,stopped,roTook;int ro=-1,gilHurt;long roLeg;
+        /** 0.4.776 (LowryDeaths): who is gone, by cast index: {the day index they died on, what of}, in cast order. */
+        final java.util.TreeMap<Integer,int[]> gone=new java.util.TreeMap<>();
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;Arrays.fill(need,LowryBox.NEED);for(int i=0;i<LowryBox.SIX;i++)share.add(new ArrayList<>());for(var m:stock)System.arraycopy(LowryBox.STOCK,0,m,0,m.length);}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         /** How far into the day, in ticks of somebody being in the copy (the clock stands while it is empty). */
@@ -129,7 +131,7 @@ public final class UntilEvening {
      * lying toward the bay doors. From day 2 nobody else sits there (LowryPeople's day-2 seats). */
     public static final int[][] OWN={{-14,-171},{-14,-169},{-14,-167},{-14,-165},{-12,-171},{-12,-164}};
     /** Where the copy is, as its people see it. */
-    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r)||r.nightAt>=0);}
+    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r)||r.nightAt>=0,LowryDeaths.mask(r));}
     /** For tests: the people's view of a copy, or null if it is not running. */
     @Nullable public static LowryPeople.State people(BlockPos b){var r=run(b);return r==null?null:state(r);}
     /** Whether this place has anything going on in memory; a reader who logs back in where it has not arrives again. */
@@ -457,6 +459,8 @@ public final class UntilEvening {
         toDay(l,r.base,r.day+1);
         // 0.4.774: what was set out and not eaten went before they slept, and everyone of the camp is a day hungrier.
         for(int w=0;w<LowryBox.SIX;w++){LowryBox.eat(r,w);r.need[w]=Math.max(0,r.need[w]-LowryHunger.FALL);}
+        // 0.4.776: who dies, before the shares and the other camps' eating.
+        LowryDeaths.dawn(r,false);
         // 0.4.775: nobody is held down past the night; each other camp eats from its box, from the morning after the one that filled it.
         r.down.clear();LowryBox.eatOthers(r);
         // On day 4 the machines are broken open and counted, and each camp's share goes into its box; from then Odile sets out the morning's.
@@ -582,7 +586,7 @@ public final class UntilEvening {
         var owed=saved.getList("Owed",Tag.TAG_STRING);for(int i=0;i<owed.size();i++)try{var c=LowryPeople.Camp.valueOf(owed.getString(i));if(c!=LowryPeople.Camp.ASHBY&&c!=LowryPeople.Camp.NONE)r.owed.add(c);}catch(IllegalArgumentException ignored){}
         var downs=saved.getList("Down",Tag.TAG_STRING);for(int i=0;i<downs.size();i++)try{r.down.add(UUID.fromString(downs.getString(i)));}catch(IllegalArgumentException ignored){}
         r.hungry=saved.contains("Hungry")?saved.getInt("Hungry"):-1;
-        r.gilHurt=saved.getInt("GilHurt");r.roTook=saved.getBoolean("RoTook");
+        r.gilHurt=saved.getInt("GilHurt");r.roTook=saved.getBoolean("RoTook");LowryDeaths.restore(r,saved);
         if(saved.contains("Given")){var n=saved.getIntArray("Given");for(int i=0;i<Math.min(r.given.length,n.length);i++)r.given[i]=Math.max(0,n[i]);}
         var shares=saved.getList("Shares",Tag.TAG_LIST);
         for(int i=0;i<Math.min(LowryBox.SIX,shares.size());i++){var one=shares.getList(i);for(int k=0;k<one.size();k++){var s=ItemStack.parseOptional(l.registryAccess(),one.getCompound(k));if(!s.isEmpty())r.share.get(i).add(s);}}
@@ -599,7 +603,7 @@ public final class UntilEvening {
         var stock=new int[r.stock.length*LowryBox.STOCK.length];int k=0;for(var m:r.stock)for(int n:m)stock[k++]=n;t.putIntArray("Stock",stock);t.putBoolean("Drawer",r.drawer);t.putIntArray("Given",r.given);
         var others=new CompoundTag();for(var c:LowryPeople.Camp.values())if(c.ordinal()<r.others.length&&r.others[c.ordinal()]!=null)others.put(c.name(),r.others[c.ordinal()].createTag(l.registryAccess()));t.put("Others",others);
         var owed=new ListTag();for(var c:r.owed)owed.add(StringTag.valueOf(c.name()));t.put("Owed",owed);
-        var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);
+        var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);LowryDeaths.save(r,t);
         var shares=new ListTag();for(var lap:r.share){var one=new ListTag();for(var s:lap)if(!s.isEmpty())one.add(s.save(l.registryAccess()));shares.add(one);}t.put("Shares",shares);
         t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);

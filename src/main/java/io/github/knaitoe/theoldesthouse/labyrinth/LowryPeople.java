@@ -60,7 +60,7 @@ public final class LowryPeople {
      * stay's day (0 for the board's day 1); whether the passenger who walks out on day 2 has gone; and (0.4.772) whether it is the day's
      * evening, when everyone seated in the waiting room dozes (0.4.775: or the night, which a reader on watch may see).
      */
-    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening){}
+    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone){}
     /** Where one of them is, from the copy's base: their feet, which way they face, and how they hold themselves. */
     public record Spot(Vec3 at,float yaw,int gesture){}
 
@@ -92,6 +92,8 @@ public final class LowryPeople {
     /** Where {@code who} is in this state; null when they are not in the place. */
     public static @Nullable Spot spot(State s,int who){
         if(who<0||who>=CAST)return null;
+        // 0.4.776: the dead are nowhere (LowryDeaths).
+        if((s.gone()>>>who&1L)!=0)return null;
         if(who==CLERK)return new Spot(Vec3.atBottomCenterOf(CLERK_AT),Direction.WEST.toYRot(),STAND);
         var coach=UntilEvening.origin(s.leg().coach());
         if(who==DRIVER){
@@ -225,6 +227,8 @@ public final class LowryPeople {
         else if(who==ADA&&s.day()==1&&!own.getBoolean("AdaDay2")){own.putBoolean("AdaDay2",true);line=s.walked()?LowryTexts.ADA_GONE:LowryTexts.ADA_SACK;heard=-1;}
         // 0.4.776: from day 7, Gil by how he came out of the beating.
         else if(who==GIL&&r!=null)line=LowryTexts.gil(r.gilHurt==2,day,heard);
+        // 0.4.776: Mrs. Tran, once the boy is gone.
+        else if(who==TRAN&&r!=null&&LowryDeaths.gone(r,DANIEL))line=LowryTexts.TRAN_ALONE[Math.max(0,Math.min(heard,LowryTexts.TRAN_ALONE.length-1))];
         else if(LowryTexts.named(who))line=LowryTexts.said(day,who,heard);
         else line=LowryTexts.crowd(day,who,heard);
         if(heard>=0)own.putInt(key,heard+1);
@@ -297,7 +301,7 @@ public final class LowryPeople {
      * is said once, for whoever is near enough to hear it. Returns where the next line is to be looked for.
      */
     static int room(ServerLevel l,BlockPos base,State s,int from){
-        var lines=LowryTexts.room(s.day());var by=all(l,base);var waiting=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(base));
+        var lines=lines(UntilEvening.run(base),s);var by=all(l,base);var waiting=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(base));
         for(int i=Math.max(0,from);i<lines.length;i++){
             var said=lines[i];var a=by[said.who()];
             if(said.when().equals("here")&&s.walked()||said.when().equals("gone")&&!s.walked())continue;
@@ -307,6 +311,11 @@ public final class LowryPeople {
             a.say(LowryTexts.NAMES[said.who()],said.text());a.speaks(said.text());return i+1;
         }
         return lines.length;
+    }
+    /** 0.4.776: the day's talk, with the day's death lines first (LowryDeaths). */
+    static LowryTexts.Room[] lines(@Nullable UntilEvening.Run r,State s){
+        var day=LowryTexts.room(s.day());if(r==null)return day;var died=LowryDeaths.said(r);if(died.length==0)return day;
+        var out=java.util.Arrays.copyOf(died,died.length+day.length);System.arraycopy(day,0,out,died.length,day.length);return out;
     }
     /** How near a reader must be to hear one of them speak (the cast standard, gametest.CastConduct.EARSHOT). */
     static final double EARSHOT=24;

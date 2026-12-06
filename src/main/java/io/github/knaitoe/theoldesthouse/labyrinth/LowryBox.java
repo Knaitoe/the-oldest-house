@@ -73,6 +73,8 @@ public final class LowryBox {
     }
     /** For tests: one of the Ashby six's own gauge, or -1. */
     public static int need(BlockPos b,int who){var r=UntilEvening.run(b);return r==null||who<0||who>=SIX?-1:r.need[who];}
+    /** For tests: sets one of the Ashby six's own gauge. */
+    public static void need(BlockPos b,int who,int n){var r=UntilEvening.run(b);if(r!=null&&who>=0&&who<SIX)r.need[who]=Math.max(0,Math.min(LowryHunger.MAX,n));}
     /** For tests: what is in one of the Ashby six's lap, copied. */
     public static List<ItemStack> share(BlockPos b,int who){
         var r=UntilEvening.run(b);if(r==null||who<0||who>=SIX)return List.of();
@@ -118,7 +120,7 @@ public final class LowryBox {
         int n=r.day<4?2:1;
         for(var c:LowryPeople.Camp.values()){
             if(c==LowryPeople.Camp.ASHBY||c==LowryPeople.Camp.NONE)continue;var box=r.others[c.ordinal()];if(box==null)continue;
-            for(int i=0;i<n*MEMBERS[c.ordinal()];i++)if(take(box).isEmpty())break;
+            for(int i=0;i<n*LowryDeaths.living(r,c,MEMBERS[c.ordinal()]);i++)if(take(box).isEmpty())break;
         }
     }
     /** 0.4.775: a reader caught at another camp's box ({@code w}, who saw, as LowryPeople.seenBy gives it): beaten down where they stand,
@@ -135,9 +137,9 @@ public final class LowryBox {
         UntilEvening.save(p.serverLevel(),r);
     }
     /** The final review of part 5: who sees a reader at another camp's box. By night from day 4 that camp keeps a sentry by it, its first
-     * person in cast order; otherwise as LowryPeople.seenBy gives it. */
+     * living person in cast order; otherwise as LowryPeople.seenBy gives it. */
     static int sees(ServerPlayer p,UntilEvening.Run r,LowryPeople.Camp c){
-        if(r.nightAt>=0&&r.day>=2)for(int w=0;w<LowryPeople.CAST;w++)if(LowryPeople.camp(w)==c)return w;
+        if(r.nightAt>=0&&r.day>=2)for(int w=0;w<LowryPeople.CAST;w++)if(LowryPeople.camp(w)==c&&!LowryDeaths.gone(r,w))return w;
         return LowryPeople.seenBy(p.serverLevel(),r.base,p);
     }
     /** Whether a sight at another camp's box is a catch: only one of Lowry's people not of Ashby catches a reader; a fellow reader, or one
@@ -160,18 +162,20 @@ public final class LowryBox {
         // 0.4.775: a morning owed for a theft: nothing is set out, and the camp's day goes from its box to the camp stolen from.
         if(!r.owed.isEmpty()){
             var to=stock(r,r.owed.remove(0));
-            for(int i=0;i<n*(SIX+woken.size());i++){var s=take(r.box);if(s.isEmpty())break;if(to!=null)to.addItem(s);}
+            for(int i=0;i<n*(LowryDeaths.living(r,LowryPeople.Camp.ASHBY,SIX)+woken.size());i++){var s=take(r.box);if(s.isEmpty())break;if(to!=null)to.addItem(s);}
             r.hungry=r.day;return got;
         }
+        // 0.4.776: the dead get no share (LowryDeaths).
         fill(r,LowryPeople.DANIEL,n);fill(r,LowryPeople.TRAN,n);fill(r,LowryPeople.WALT,n);
         for(var p:woken){var mine=new ArrayList<ItemStack>();for(int i=0;i<n;i++){var s=take(r.box);if(s.isEmpty())break;mine.add(s);}got.put(p.getUUID(),mine);}
         fill(r,LowryPeople.BENNY,n);fill(r,LowryPeople.RO,n);
-        // Odile's own share goes to Walt.
-        fill(r,LowryPeople.WALT,n);
+        // Odile's own share goes to Walt, while she lives.
+        if(!LowryDeaths.gone(r,LowryPeople.ODILE))fill(r,LowryPeople.WALT,n);
         shares(l,r);
         return got;
     }
     private static void fill(UntilEvening.Run r,int who,int n){
+        if(LowryDeaths.gone(r,who))return;
         for(int i=0;i<n;i++){var s=take(r.box);if(s.isEmpty())return;r.share.get(who).add(s);}
     }
     /** One of the Ashby six eats what is in their lap: their gauge rises by its nourishment, to the most there is, and the lap is empty. */

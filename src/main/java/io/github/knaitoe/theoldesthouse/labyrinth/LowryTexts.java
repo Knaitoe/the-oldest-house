@@ -148,6 +148,26 @@ public final class LowryTexts {
         if(day<3)return said(day,LowryPeople.GIL,heard);
         var lines=(stopped?GIL_STOPPED:GIL_HURT)[Math.min(day,DAYS-1)-3];return lines[Math.max(0,Math.min(heard,lines.length-1))];
     }
+    /** 0.4.776: the line on the day of a death, for the room, or null; and who says it, the first of them living (LowryDeaths). Walt's is
+     * part 7's. */
+    public static @javax.annotation.Nullable String died(int who){return switch(who){
+        case LowryPeople.ODILE->"Odile's gone. Every morning she gave me hers. Every morning.";
+        case LowryPeople.TRAN->"Mrs. Tran went in the night. Somebody has to tell the boy.";
+        case LowryPeople.DANIEL->"I carried him out. He didn't weigh anything.";
+        case LowryPeople.GANNETT_B->"We carried Ruth out to the cut. The cold, in the night.";
+        case LowryPeople.GIL->"Dad didn't wake up. It was his ribs, I think. Or it wasn't.";
+        case LowryPeople.MARNIE->"Marnie went down the cut. She said she'd send somebody.";
+        default->null;};}
+    static int[] diedSaidBy(int who){return switch(who){
+        case LowryPeople.ODILE->new int[]{LowryPeople.WALT,LowryPeople.RO};
+        case LowryPeople.TRAN->new int[]{LowryPeople.ODILE,LowryPeople.WALT};
+        case LowryPeople.DANIEL->new int[]{LowryPeople.TRAN,LowryPeople.ODILE,LowryPeople.WALT};
+        case LowryPeople.GANNETT_B->new int[]{LowryPeople.ADA};
+        case LowryPeople.GIL->new int[]{LowryPeople.LYLE,LowryPeople.MARNIE};
+        case LowryPeople.MARNIE->new int[]{LowryPeople.LYLE};
+        default->new int[0];};}
+    /** 0.4.776: Mrs. Tran's lines once the boy is gone, in turn, in place of her day's. */
+    public static final String[] TRAN_ALONE={"I keep his coat folded on his chair.","It's quiet. I keep listening for him anyway."};
     /** The crowd's lines by day, one a visit, from a pool. */
     private static final String[][] CROWD={
         {"Did they say evening? Evening when?","My sister's going to kill me.","There's no signal. Is there signal for you?","They'll plow by morning. They always do.","Is that clock right?"},

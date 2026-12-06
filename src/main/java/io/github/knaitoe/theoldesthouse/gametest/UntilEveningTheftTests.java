@@ -134,7 +134,8 @@ public final class UntilEveningTheftTests {
                 topUp(f,p,10);
                 int had=UntilEveningBoxTests.held(p);
                 UntilEvening.dawnNow(l,b);
-                h.assertTrue(UntilEveningBoxTests.things(f,LowryPeople.DANIEL)>0,"the third has its shares");
+                // 0.4.776: two mornings without can take the boy by the third (UntilEveningDeathTests); Benny never goes.
+                h.assertTrue(UntilEveningBoxTests.things(f,LowryPeople.BENNY)>0,"the third has its shares");
                 h.assertTrue(UntilEveningBoxTests.held(p)>had,"the reader's too");})
             .thenSucceed();
     }
