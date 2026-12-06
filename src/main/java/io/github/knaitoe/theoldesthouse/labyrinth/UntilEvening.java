@@ -74,8 +74,8 @@ public final class UntilEvening {
         int walk=-1;long walkStart;
         /** 0.4.772: when each reader lay down across the chairs by hand this day. */
         final Map<UUID,Long> laid=new HashMap<>();
-        /** When the dark between days began; -1 by day. */
-        long nightAt=-1;
+        /** When the dark between days began; -1 by day. Whether the readers were last told it is evening. */
+        long nightAt=-1;boolean toldEvening;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         /** How far into the day, in ticks of somebody being in the copy (the clock stands while it is empty). */
@@ -94,18 +94,17 @@ public final class UntilEvening {
     static final double SEAT=.5;
     /** 0.4.772: how long a reader lies before they count as asleep; the dark between days. */
     public static final int SETTLE=40,NIGHT=80;
+    /** How long a waking day is in ticks of somebody being in the copy, before the lights' hum drops; and how long the evening is before
+     * the day ends on its own. */
+    public static final int DAY_LENGTH=7200,EVENING=2400;
     /** Each reader's own chair, by their place on the copy's roll: the head cells on the Ashby wall's rows (x, z from the base), the body
      * lying toward the bay doors. From day 2 nobody else sits there (LowryPeople's day-2 seats). */
     public static final int[][] OWN={{-14,-171},{-14,-169},{-14,-167},{-14,-165},{-12,-171},{-12,-164}};
-    // stubs3-begin
-    public static final int DAY_LENGTH=7200,EVENING=2400;
-    public static boolean evening(BlockPos b){return false;}
-    // stubs3-end
     // stubs4-begin
     public static final int[] SPEAK_AT={900,600,1200,400,1500};
     // stubs4-end
     /** Where the copy is, as its people see it. */
-    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked);}
+    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r));}
     /** For tests: the people's view of a copy, or null if it is not running. */
     @Nullable public static LowryPeople.State people(BlockPos b){var r=run(b);return r==null?null:state(r);}
     /** Whether this place has anything going on in memory; a reader who logs back in where it has not arrives again. */
@@ -144,6 +143,9 @@ public final class UntilEvening {
     /** A reader's own chair in the copy, by their place on its roll (the first if they are not on it). */
     public static BlockPos ownChair(BlockPos base,UUID id){var r=run(base);return base.offset(own(r==null?List.of():List.copyOf(r.roll),id));}
     static BlockPos own(List<UUID> roll,UUID id){int i=Math.max(0,roll.indexOf(id))%OWN.length;return new BlockPos(OWN[i][0],0,OWN[i][1]);}
+    /** Whether the copy's day is in its evening: the hum dropped, the room bedding down. */
+    public static boolean evening(BlockPos b){var r=run(b);return r!=null&&evening(r);}
+    static boolean evening(Run r){return r.bayDown&&r.nightAt<0&&r.day<LAST&&r.dayT()>=DAY_LENGTH;}
     /** Whether the copy is in the dark between days. */
     public static boolean night(BlockPos b){var r=run(b);return r!=null&&r.nightAt>=0;}
     /** How far into the day the copy is, in ticks of somebody being in it; 0 when it is not running. */
@@ -328,6 +330,9 @@ public final class UntilEvening {
             if(!p.isSleeping()){it.remove();HousePackets.send(p,new HouseFadePayload(1,0,FADE_OUT));}
         }
         if(r.day>=LAST)return;
+        // The evening: the readers' hum drops (LowryRideClient) and the room dozes (LowryPeople.spot); two minutes on, the day ends anyway.
+        boolean evening=evening(r);if(evening!=r.toldEvening){r.toldEvening=evening;send(l,r);}
+        if(r.dayT()>=DAY_LENGTH+EVENING){night(l,r,in);return;}
         int asleep=0,awake=0;
         for(var p:in){
             if(!p.isAlive()||p.isSpectator())continue;
@@ -347,7 +352,7 @@ public final class UntilEvening {
      * is set where it puts them at once (no reader can see); and each reader in the copy wakes across their own chair.
      */
     static void dawn(ServerLevel l,Run r,List<ServerPlayer> in){
-        r.nightAt=-1;
+        r.nightAt=-1;r.toldEvening=false;
         if(r.day==1&&!r.walked){r.walked=true;r.walk=-1;var a=LowryPeople.find(l,r.base,LowryPeople.WALKER);if(a!=null)a.discard();}
         toDay(l,r.base,r.day+1);
         LowryPeople.settle(l,r.base,state(r));
@@ -415,7 +420,7 @@ public final class UntilEvening {
             p.teleportTo(l,p.getX()+d.getX(),p.getY()+d.getY(),p.getZ()+d.getZ(),EnumSet.allOf(RelativeMovement.class),p.getYRot(),p.getXRot());
     }
 
-    private static LowryRidePayload payload(Run r){return new LowryRidePayload(r.base.offset(origin(r.leg.coach())),r.leg.ordinal(),r.legStart,r.doorShutAt);}
+    private static LowryRidePayload payload(Run r){return new LowryRidePayload(r.base.offset(origin(r.leg.coach())),r.leg.ordinal(),r.legStart,r.doorShutAt,r.day,evening(r),-1L);}
     private static void send(ServerPlayer p,Run r){PacketDistributor.sendToPlayer(p,payload(r));}
     private static void send(ServerLevel l,Run r){var m=payload(r);for(var p:readers(l,r.base))PacketDistributor.sendToPlayer(p,m);}
 

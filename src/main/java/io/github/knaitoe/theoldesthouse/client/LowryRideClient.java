@@ -86,7 +86,7 @@ public final class LowryRideClient {
         var eye=BlockPos.containing(me.getEyePosition());boolean outdoors=mc.level.canSeeSky(eye);
         boolean waiting=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(b)).contains(me.position());
         fog=aboard?Fog.RIDING:outdoors||nearOpenDoorway(eye)?Fog.OUTSIDE:Fog.NONE;
-        sounds(mc,aboard,outdoors,waiting,white);
+        sounds(mc,aboard,outdoors,waiting,white,r.evening());
         snow(mc,r,aboard,outdoors);
     }
 
@@ -115,13 +115,13 @@ public final class LowryRideClient {
         l.want=want;l.wantPitch=pitch;return l;
     }
     /** The engine pulling while the coach moves, idling while it stands with the reader aboard; the wind aboard and out in it; the lights'
-     * hum in the waiting room. */
-    private static void sounds(Minecraft mc,boolean aboard,boolean outdoors,boolean waiting,float white){
+     * hum in the waiting room, which drops, quieter and lower, in the day's evening (0.4.772). */
+    private static void sounds(Minecraft mc,boolean aboard,boolean outdoors,boolean waiting,float white,boolean evening){
         float pull=Mth.clamp((float)(speed-.05)/.15F,0,1);
         engine=loop(mc,engine,LowryRegistry.ENGINE.get(),SoundSource.BLOCKS,aboard&&speed>.05?.7F*pull:0,.8F+(float)speed/2);
         idle=loop(mc,idle,LowryRegistry.IDLE.get(),SoundSource.BLOCKS,aboard?.45F*(1-pull):0,1F);
         wind=loop(mc,wind,LowryRegistry.WIND.get(),SoundSource.AMBIENT,aboard?.3F+.4F*white:outdoors?.75F+.25F*white:0,.9F+.2F*(float)(speed/LowryRide.CRUISE));
-        hum=loop(mc,hum,LowryRegistry.HUM.get(),SoundSource.AMBIENT,waiting&&!outdoors?.3F:0,1F);
+        hum=loop(mc,hum,LowryRegistry.HUM.get(),SoundSource.AMBIENT,waiting&&!outdoors?(evening?.14F:.3F):0,evening?.82F:1F);
     }
 
     // ------------------------------------------------------------------ snow

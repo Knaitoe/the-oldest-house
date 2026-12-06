@@ -49,9 +49,10 @@ public final class LowryPeople {
 
     /**
      * Where the copy is, as far as its people go: the ride's leg; whether the busmates have gone in (B's door has opened in the bay); the
-     * stay's day (0 for the board's day 1); and whether the passenger who walks out on day 2 has gone.
+     * stay's day (0 for the board's day 1); whether the passenger who walks out on day 2 has gone; and (0.4.772) whether it is the day's
+     * evening, when everyone seated in the waiting room dozes.
      */
-    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked){}
+    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening){}
     /** Where one of them is, from the copy's base: their feet, which way they face, and how they hold themselves. */
     public record Spot(Vec3 at,float yaw,int gesture){}
 
@@ -91,7 +92,7 @@ public final class LowryPeople {
         }
         if(ashby(who)&&!s.off())return new Spot(Vec3.atBottomCenterOf(coach.offset(COACH[who][0],0,COACH[who][1])),Direction.NORTH.toYRot(),gesture(who));
         if(who==WALKER&&s.walked())return null;
-        return seat(s.day()==0?DAY1[who]:DAY2[who],gesture(who));
+        return seat(s.day()==0?DAY1[who]:DAY2[who],s.evening()?DOZE:gesture(who));
     }
 
     /** The one {@code who} loaded in the copy, any second one discarded. */

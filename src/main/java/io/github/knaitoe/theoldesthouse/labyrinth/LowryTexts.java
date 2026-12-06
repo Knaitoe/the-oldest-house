@@ -73,7 +73,7 @@ public final class LowryTexts {
     public static final String DRIVER_MOVING="Sit down, please, while we're moving.",
         DRIVER_CALL="Last stop before Lowry. Anybody wants anything, now's the time.",
         DRIVER_WAITING="I'm not going anywhere without you. Go on.";
-    public static final String ASLEEP="He's asleep.";
+    public static final String ASLEEP="Asleep.";
     /** 0.4.772: a hand on another camp's chairs from day 2, and on chairs somebody is in. */
     public static String notYours(LowryPeople.Camp camp){return "Those chairs are "+switch(camp){case CORLISS->"Corliss";case SUMNER_FALLS->"Sumner Falls";default->"Gannett";}+"'s.";}
     public static final String TAKEN="Somebody is there.";
