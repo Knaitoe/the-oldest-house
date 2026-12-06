@@ -134,7 +134,8 @@ public final class HouseReadHall {
     }
     /** A right-click on one of the hall's fittings. The hall writes nothing to what the House has read of the reader. */
     static void use(ServerPlayer p,BlockPos b,BlockPos at,Part part){
-        if(part==Part.RUBBER_BALL)p.displayClientMessage(net.minecraft.network.chat.Component.literal("A small rubber ball, scuffed."),true);
+        String says=switch(part){case RUBBER_BALL->"A small rubber ball, scuffed.";case INVITATION->"The card says: You're not invited.";case COLLAR_TAG->"A collar tag. The name has been scratched off.";default->null;};
+        if(says!=null)p.displayClientMessage(net.minecraft.network.chat.Component.literal(says),true);
     }
     /** Noted for tests and diagnostics: a sound this reader's hall made, and where. */
     static void heard(ServerPlayer p,String what,BlockPos at){DoorSounds.note(what,net.minecraft.core.GlobalPos.of(p.level().dimension(),at.immutable()),p.getUUID());}

@@ -62,6 +62,8 @@ public final class DoorSounds {
         DOG("door.through_dog",40,"Through the door: claws on a hard floor, and a tail thumping."),
         TELEVISION("door.through_television",40,"Through the door: a television, on a channel with nothing on it.");
         final DeferredHolder<SoundEvent,SoundEvent> sound;final int every;public final String line;
+        /** The sound this carry plays, by name: what a stop packet names to cut it. */
+        public net.minecraft.resources.ResourceLocation soundId(){return sound.getId();}
         Carry(String id,int every,String line){sound=sound(id);this.every=every;this.line=line;}
     }
     public static void register(IEventBus bus){Carry.values();SOUNDS.register(bus);}
