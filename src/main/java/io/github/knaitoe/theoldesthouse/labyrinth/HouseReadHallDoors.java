@@ -170,6 +170,19 @@ public final class HouseReadHallDoors {
      * client: the set turned), then snow again, and the door slams on it, waiting for a reader in its doorway to be out of it. After
      * that the static goes on through the door, and the door answers nothing and never opens again.
      */
+    /**
+     * Whether the reader can see the set's screen: facing it, and the line from their eyes to it passing through the television's
+     * doorway, between its jambs and under its head, wherever it crosses the door's two faces ahead of them.
+     */
+    static boolean sees(ServerPlayer p,BlockPos b){
+        var screen=HouseReadHall.screen(b);if(!facing(p,screen))return false;
+        var eyes=p.getEyePosition();var door=b.offset(HouseReadHall.Flat.TELEVISION.door);
+        for(int face=0;face<=1;face++){double x=door.getX()+face;if(eyes.x>=x)continue;
+            double t=(x-eyes.x)/(screen.x-eyes.x);if(t<0||t>1)continue;
+            double y=eyes.y+(screen.y-eyes.y)*t,z=eyes.z+(screen.z-eyes.z)*t;
+            if(z<=door.getZ()+.05||z>=door.getZ()+.95||y<=door.getY()||y>=door.getY()+2)return false;}
+        return true;
+    }
     private static void television(ServerPlayer p,BlockPos b,CompoundTag visit,int age){
         if(visit.getBoolean("TvSlammed"))return;
         var flat=HouseReadHall.Flat.TELEVISION;var l=p.serverLevel();var door=b.offset(flat.door);var foot=b.offset(flat.foot());var set=b.offset(HouseReadHall.TV_AT);
@@ -183,7 +196,7 @@ public final class HouseReadHallDoors {
             return;
         }
         if(!visit.contains("TvTurnedAt")){
-            if(!facing(p,HouseReadHall.screen(b)))return;
+            if(!sees(p,b))return;
             visit.putInt("TvTurnedAt",age);screen(l,set,3,false);
             LiteraryVignettes.heard(p,HouseReadRegistry.TV_STATIC.get(),set,.8f,1f);HouseReadHall.heard(p,"hall_static",set);
         }
@@ -205,10 +218,10 @@ public final class HouseReadHallDoors {
 
     // ------------------------------------------------------------------------------------------------ the old woman
     /** Her beats, in ticks from her first knock: the light under the door, the chain, the door, her line, she sees who it is, the lean, the slam. */
-    static final int W_LIGHT=10,W_CHAIN=25,W_OPEN=35,W_LINE=45,W_SEES=85,W_LEAN=105,W_SLAM=125;
+    public static final int W_LIGHT=10,W_CHAIN=25,W_OPEN=35,W_LINE=45,W_SEES=85,W_LEAN=105,W_SLAM=125;
     /** How far short of the reader's eyes her face comes, how far from her door she leans at most, and over how many ticks. */
-    static final double LEAN_SHORT=.7,LEAN_MOST=2.5;
-    static final int LEAN_TICKS=6;
+    public static final double LEAN_SHORT=.7,LEAN_MOST=2.5;
+    public static final int LEAN_TICKS=6;
     static final String LINE="Danny? You've got your key, love.",CRYING="Behind the door, she is crying.";
     /** Her two skins' own colours, fair and dark, as tools/paint_house_read_cast.py paints them. */
     private static final int FAIR_SKIN=0xE9CDB9,DARK_SKIN=0x5B3B2B;
@@ -269,11 +282,32 @@ public final class HouseReadHallDoors {
     }
     /** Where her feet go as she leans out: her face {@link #LEAN_SHORT} short of the reader's eyes, coming from her doorway, and no further than {@link #LEAN_MOST} from her door. */
     static Vec3 lean(ServerPlayer p,BlockPos b){
-        var door=Vec3.atBottomCenterOf(b.offset(HouseReadHall.Flat.WOMAN.door));var eyes=p.getEyePosition();
-        var way=new Vec3(eyes.x-door.x,0,eyes.z-door.z);double far=way.length();if(far<1e-3)return door;way=way.scale(1/far);
-        double reach=Math.min(LEAN_MOST,Math.max(0,far-LEAN_SHORT));return door.add(way.scale(reach));
+        var door=Vec3.atBottomCenterOf(b.offset(HouseReadHall.Flat.WOMAN.door));var from=Vec3.atBottomCenterOf(b.offset(HouseReadHall.HOARD_DOORWAY));var eyes=p.getEyePosition();
+        var way=new Vec3(eyes.x-from.x,0,eyes.z-from.z);double far=way.length();if(far<1e-3)return from;way=way.scale(1/far);
+        var to=from.add(way.scale(Math.max(0,far-LEAN_SHORT)));
+        var off=new Vec3(to.x-door.x,0,to.z-door.z);double out=off.length();
+        return out>LEAN_MOST?door.add(off.scale(LEAN_MOST/out)):to;
     }
-    private static boolean doorway(ServerPlayer p,BlockPos door){var at=p.blockPosition();return at.equals(door)||at.equals(door.above());}
+    /** Whether any of the reader's body is in the door's two cells, where a shutting leaf would close on them. */
+    private static boolean doorway(ServerPlayer p,BlockPos door){return p.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(door).expandTowards(0,1,0));}
+    /**
+     * 0.4.783: the reader has stepped through the silent door. Whatever stood open behind them is shut, quietly: the old woman gone in
+     * and her door shut, the television's door shut, each face put back as its slam would have left it.
+     */
+    static void settle(ServerPlayer p,BlockPos b,CompoundTag visit){
+        var l=p.serverLevel();
+        if(visit.contains("WomanKnockedAt")&&!visit.getBoolean("WomanSlammed")){var flat=HouseReadHall.Flat.WOMAN;var door=b.offset(flat.door);var foot=b.offset(flat.foot());
+            if(visit.hasUUID("Woman")&&l.getEntity(visit.getUUID("Woman")) instanceof LiteraryActor a)a.discard();visit.remove("Woman");
+            for(var a:l.getEntitiesOfClass(LiteraryActor.class,HouseReadHall.bounds(b).inflate(8),a->a.role()==LiteraryActor.SILHOUETTE&&HouseReadHall.woman(a.phase())&&a.owner().filter(p.getUUID()::equals).isPresent()))a.discard();
+            shut(l,door);visit.putBoolean("WomanSlammed",true);visit.putInt("WomanBeat",7);
+            if(!l.getBlockState(foot.above()).is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(l,foot.above(),HouseReadRooms.part(HouseReadPropBlock.Part.PEEPHOLE).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()).setValue(HouseReadPropBlock.TURNED,true),F);
+            if(!l.getBlockState(foot).is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(l,foot,HouseReadRooms.part(HouseReadPropBlock.Part.UNDER_LIGHT).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()),F);}
+        if(visit.contains("TvOpenAt")&&!visit.getBoolean("TvSlammed")){var flat=HouseReadHall.Flat.TELEVISION;var foot=b.offset(flat.foot());
+            shut(l,b.offset(flat.door));visit.putBoolean("TvSlammed",true);
+            BuildBlocks.set(l,foot.above(),HouseReadRooms.part(HouseReadPropBlock.Part.PEEPHOLE).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()).setValue(HouseReadPropBlock.TURNED,true),F);
+            BuildBlocks.set(l,foot,HouseReadRooms.part(HouseReadPropBlock.Part.UNDER_BLUE).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()),F);}
+    }
+    private static void shut(net.minecraft.server.level.ServerLevel l,BlockPos door){var s=l.getBlockState(door);if(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock&&s.getValue(net.minecraft.world.level.block.DoorBlock.OPEN))l.setBlock(door,s.setValue(net.minecraft.world.level.block.DoorBlock.OPEN,false),Block.UPDATE_ALL);}
     private static @Nullable LiteraryActor standing(ServerPlayer p,BlockPos b,CompoundTag visit){
         var l=p.serverLevel();
         if(visit.hasUUID("Woman")&&l.getEntity(visit.getUUID("Woman")) instanceof LiteraryActor a&&a.isAlive())return a;

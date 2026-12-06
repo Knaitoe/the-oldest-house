@@ -183,6 +183,11 @@ public final class HouseReadHall {
     }
 
     static void tick(ServerPlayer p,BlockPos b,CompoundTag visit,int age){
+        // 0.4.783: a hall built before its two rooms existed, and already entered, gets them once, before either door can open on nothing.
+        if(!visit.getBoolean("Rooms783")){visit.putBoolean("Rooms783",true);var l=p.serverLevel();
+            if(!threshold(l.getBlockState(b.offset(HOARD_DOORWAY)))||!threshold(l.getBlockState(b.offset(TV_DOORWAY)))){
+                BlockState wall=HouseReadRegistry.PANELS.get().defaultBlockState(),floor=HouseReadRegistry.CARPET.get().defaultBlockState(),ceiling=HouseReadRegistry.CEILING_TILE.get().defaultBlockState();
+                hoard(l,b,wall,floor,ceiling);television(l,b,wall,floor,ceiling);}}
         // The way back: something knocks back from the side the reader left.
         if(visit.contains("BackAt")&&age>=visit.getInt("BackAt")){visit.remove("BackAt");var at=b.offset(HouseReadRooms.COAT_ENTRY);
             LiteraryVignettes.heard(p,DoorSounds.KNOCK_FAR.get(),at,.9f,.9f);DoorSounds.cue(p,"From the other side, someone knocks back.");heard(p,"hall_entry_reply",at);}
@@ -198,7 +203,7 @@ public final class HouseReadHall {
             HouseReadSites.sound(p,net.minecraft.sounds.SoundEvents.WOODEN_DOOR_OPEN,exit,.8f);heard(p,"hall_unlatched",exit);}
         // Through it, the door slams behind the reader; a moment later many hands start knocking on it from the hall's side; and a while
         // after that the hall is left behind. Once through, nothing else in the hall goes on.
-        if(visit.getBoolean("Unlatched")&&!visit.contains("ThroughAt")&&p.getZ()<b.getZ()+END-.3){visit.putInt("ThroughAt",age);
+        if(visit.getBoolean("Unlatched")&&!visit.contains("ThroughAt")&&p.getZ()<b.getZ()+END-.3){visit.putInt("ThroughAt",age);HouseReadHallDoors.settle(p,b,visit);
             var l=p.serverLevel();var s=l.getBlockState(exit);if(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)l.setBlock(exit,s.setValue(net.minecraft.world.level.block.DoorBlock.OPEN,false),Block.UPDATE_ALL);
             LiteraryVignettes.heard(p,HouseReadRegistry.SLAM.get(),exit.above(),1f,1f);heard(p,"hall_silent_slam",exit);}
         if(visit.contains("ThroughAt")){int since=age-visit.getInt("ThroughAt");
@@ -213,6 +218,7 @@ public final class HouseReadHall {
             LiteraryVignettes.heard(p,DoorSounds.KNOCK_FAR.get(),exit,3f,.8f);DoorSounds.cue(p,"Far down the hall, someone knocks once.");heard(p,"hall_idle_knock",exit);}
         HouseReadHallDoors.tick(p,b,visit,age);
     }
+    private static boolean threshold(BlockState s){return s.is(HouseReadRegistry.FITTING.get())&&s.getValue(HouseReadPropBlock.PART)==Part.THRESHOLD;}
     /** A right-click on one of the hall's fittings. The hall writes nothing to what the House has read of the reader. */
     static void use(ServerPlayer p,BlockPos b,BlockPos at,Part part){
         String says=switch(part){case RUBBER_BALL->"A small rubber ball, scuffed.";case INVITATION->"The card says: You're not invited.";case COLLAR_TAG->"A collar tag. The name has been scratched off.";default->null;};

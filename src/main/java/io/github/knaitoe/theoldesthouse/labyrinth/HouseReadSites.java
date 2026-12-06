@@ -37,8 +37,10 @@ public final class HouseReadSites {
      * 0.4.766: the porch's strap and shoes. The number was not raised for them, and nothing read it: the rule above had been
      * lost, so a porch built ahead under 0.4.765 kept neither. 0.4.767 raises it and {@link #prepare} applies the rule again.
      * 0.4.769: next door's house, the den under the porch, the ball in the yard and the kitchen's one rug.
+     * 0.4.783: the knock hall's two rooms, behind the old woman's door and the television's. A hall already entered gets them from
+     * {@link HouseReadHall#tick}.
      */
-    public static final int LAYOUT=782;
+    public static final int LAYOUT=783;
     public enum Room {
         WAITING(LabyrinthPlace.READ_WAITING,483328), BATHROOM(LabyrinthPlace.READ_BATHROOM,491520),
         COATROOM(LabyrinthPlace.READ_COATROOM,466944), SHELTER(LabyrinthPlace.READ_SHELTER,499712), PORCH(LabyrinthPlace.READ_PORCH,475136),
@@ -171,6 +173,8 @@ public final class HouseReadSites {
         if(HouseReadEntrance.room(door)!=null){p.displayClientMessage(Component.literal("The door is locked."),true);return true;}
         if(!door.id.startsWith("house_read/"))return false;var room=inside(p);if(room==null||!door.id.startsWith("house_read/"+p.getUUID()+"/"+room.key()+"/")||p.level().dimension()!=door.dimension||p.distanceToSqr(door.lower.getCenter())>36)return true;
         if(HouseReadStory.holding(p))return true;
+        // 0.4.783: the hall's silent door, once open, is walked through; a hand on it does nothing, so the step through ends the hall.
+        if(room==Room.FURTHER_DOWN&&door.id.endsWith("/on")&&HouseReadStory.ready(p,room))return true;
         // 0.4.782: the hall's apartment doors are other people's front doors. They are knocked on, never opened by hand.
         if(HouseReadHall.flat(door)!=null){if(HouseReadStory.ready(p,room)){p.displayClientMessage(Component.literal("The door is locked."),true);sound(p,net.minecraft.sounds.SoundEvents.CHEST_LOCKED,door.lower,.6f);}else HouseReadStory.locked(p,room,door.lower);return true;}
         // 0.4.166 (owner: "The doors can also just be locked ... Until the vignettes are completed."): both ways stay shut until

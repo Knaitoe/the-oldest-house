@@ -20,7 +20,8 @@ It covers:
 
 Protocol 220 adds four fitting parts to the quiet rooms' fitting block (her newspapers, the child's coat, her shape in the light under
 her door, and an unseen threshold that stops a body in a doorway nobody goes through), a door-shift message, and five sounds (a door
-chain, a slam, a creaking door, a television's static, many hands knocking). The layout is unchanged: 782.
+chain, a slam, a creaking door, a television's static, many hands knocking). Layout 783 builds again a hall that was built ahead and
+never entered; a hall already entered gets its two new rooms the next time the reader is in it, before either door can open.
 
 ## The old woman
 
@@ -32,10 +33,10 @@ Hers is the only door that opens to a knock. At the first knock, in the room's o
 4. her line, written on the action bar, quoted, gray and italic: *"Danny? You've got your key, love."* (two and a quarter seconds). Her
    mouth moves while it is up. There is no voice;
 5. she sees the reader, and her face falls to a scowl (four and a quarter seconds);
-6. she leans out into the hall toward the reader's face, stopping a little short of it, and never more than two and a half blocks from
-   her door (five and a quarter seconds);
-7. she slams the door. Its peephole is black at once, her light still on under the door (six and a quarter seconds). If the reader is
-   standing in her doorway, the slam waits until they step out of it.
+6. she leans out of her doorway toward the reader's face, stopping a little short of it, and never more than two and a half blocks
+   from her door (five and a quarter seconds);
+7. she slams the door. Its peephole is black at once, her light still on under the door (six and a quarter seconds). If any of the
+   reader's body is in her doorway, the slam waits until they are clear of it.
 
 Knocks while she answers start nothing. While her door stands open, the peephole and the light at its foot are not on the hall side
 of it; the slam puts them back.
@@ -67,13 +68,14 @@ Once the reader is past the middle of the hall, the television door creaks open 
 a reader looking at it as they pass sees it open a moment later, once they look away. Its knocks are done: a knock still waiting on
 an answer is dropped, and it answers nothing more.
 
-Behind it is a small dark room with a set on a cart. If the reader turns to the set:
+Behind it is a small dark room with a set on a cart, across from the door. It can only be seen from the hall across from its
+doorway. If the reader looks at it from where it can be seen:
 
 1. it goes from off to static;
 2. after a second it shows a picture: this hall seen from behind, down its length (its panels, carpet, ceiling tiles and lamps), and
    standing in it, a third of the screen high and back turned, a figure in the reader's own skin;
 3. two seconds later, static again;
-4. a second after that the door slams, waiting as hers does for a reader in its doorway. Its peephole is black and its blue is lit
+4. a second after that the door slams, waiting as hers does for a reader with any of their body in its doorway. Its peephole is black and its blue is lit
    again, and the static goes on through it for the rest of the visit.
 
 The old woman's door is never the one that opens behind the reader.
@@ -98,7 +100,8 @@ The silent door reverses what the others did.
    knocking."*
 5. Three and a half seconds after the slam, the closing line on black.
 
-Once through, nothing else in the hall goes on.
+Once through, nothing else in the hall goes on. Anything still standing open behind them is shut, quietly: the old woman gone in
+and her door shut, or the television's door shut. A hand on the open silent door does nothing; the step through ends the hall.
 
 ## Calls part 2 made
 
@@ -113,6 +116,7 @@ Once through, nothing else in the hall goes on.
 - **Each crying knock rattles the door softly** as it shifts, so the small shift can be placed.
 - **The set is off on its own dark-glass model** when turned on channel 0; snow is channel 3; the picture is drawn over the dark glass.
   The waiting room's set, whose channel 0 is its radar, is never turned.
+- **The set turns on only where it can be seen,** through the doorway from across the hall; from there on its beats keep time.
 - **The television door opens only while it is behind the reader.** A reader walking backward past the middle opens it a moment
   later, when they turn away.
 - **The picture's lamps are the hall's glass,** not the lamp block's own particle.
@@ -122,11 +126,12 @@ Once through, nothing else in the hall goes on.
 
 ## Testing
 
-`gametest/FurtherDownTests` (namespace `the_oldest_house_house_read`, now 42 cases) adds 17 for part 2: her answer from knock to slam,
+`gametest/FurtherDownTests` (namespace `the_oldest_house_house_read`, now 48 cases) adds 23 for part 2: her answer from knock to slam,
 her skin, the hoard, the reach of her lean, a reader taken away while she stands there, the crying and the remembered knock, knocks
 while she answers, her gestures, the television door opening behind the reader, its waiting on the doorway, its slam and the static
 after, its room, the lamps going out, the peepholes black by the far end, what stays dark, the silent door's peephole, and the slam and
-the hands. Two part 1 cases follow the opened television door, and part 1's leaving case follows the new ending.
+the hands; and a hall from before its two rooms, a reader's body over a door's sill, the set seen only through its doorway, her lean
+stopping short of a reader in her doorway, the step through while she stands there, and a hand on the open silent door. Two part 1 cases follow the opened television door, and part 1's leaving case follows the new ending.
 
 `tools/paint_house_read_cast.py` paints her two skins, `tools/draw_pell_faces.py` her faces, `tools/house_read_hall_art.py` and
 `tools/house_read_moments_art.py` the new parts and the dark set (through `tools/draw_house_read.py`), and
