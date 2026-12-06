@@ -2285,5 +2285,8 @@
   "subtitles.the_oldest_house.lowry.hum": "Lights hum",
   "subtitles.the_oldest_house.lowry.bay_door": "Bay doors roll down",
   "subtitles.the_oldest_house.lowry.chime": "Loudspeaker chimes",
-  "subtitles.the_oldest_house.lowry.speaker": "A voice on the loudspeaker"
+  "subtitles.the_oldest_house.lowry.speaker": "A voice on the loudspeaker",
+  "item.the_oldest_house.lowry_crackers": "Crackers",
+  "item.the_oldest_house.lowry_nuts": "Peanuts",
+  "item.the_oldest_house.lowry_soda": "Soda"
 }

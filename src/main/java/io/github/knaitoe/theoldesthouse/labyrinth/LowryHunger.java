@@ -72,7 +72,7 @@ public final class LowryHunger {
     private static CompoundTag own(ServerPlayer p){return LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),UntilEvening.PLACE);}
 
     /** What the terminal holds: the kiosk's coffee and candy bar and (0.4.774) the machines' crackers, peanuts and soda. */
-    static List<Item> foods(){return List.of(LowryRegistry.COFFEE.get(),LowryRegistry.CANDY.get());}
+    static List<Item> foods(){return List.of(LowryRegistry.COFFEE.get(),LowryRegistry.CANDY.get(),LowryRegistry.CRACKERS.get(),LowryRegistry.NUTS.get(),LowryRegistry.SODA.get());}
     /** Whether a thing is the terminal's own food, lent in this run. */
     public static boolean terminalFood(ItemStack s,long run){
         if(s.isEmpty()||run==0||LowryThings.lentIn(s)!=run)return false;

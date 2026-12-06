@@ -136,4 +136,24 @@ public final class UntilEveningHungerTests {
                 h.assertFalse(LowryHunger.faint(c[0]),"not slow outside");})
             .thenSucceed();
     }
+
+    /** What the machines held: crackers, peanuts, candy bars and soda, each named plainly, nourishing as it should, in stacks of sixteen,
+     * drawn, and the soda drunk. Lent in a run, each is the terminal's food. */
+    @GameTest(template="empty",batch="until_evening_hunger_foods",timeoutTicks=200)
+    public static void theTerminalsFood(GameTestHelper h){
+        String[] names={"Crackers","Peanuts","Candy bar","Soda"},ids={"crackers","nuts","candy","soda"};int[] nourish={2,1,2,1};
+        var kinds=LowryThings.Food.values();h.assertTrue(kinds.length==4,"four kinds");
+        for(int i=0;i<kinds.length;i++){
+            var s=LowryThings.food(kinds[i],3);
+            h.assertTrue(s.getCount()==3&&s.getHoverName().getString().equals(names[i]),"named "+names[i]+": "+s.getHoverName().getString());
+            var name=s.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);h.assertTrue(name!=null&&!name.getStyle().isItalic(),"plainly");
+            var food=s.get(net.minecraft.core.component.DataComponents.FOOD);h.assertTrue(food!=null&&food.nutrition()==nourish[i],names[i]+" nourishes "+nourish[i]);
+            h.assertTrue(s.getMaxStackSize()==16,names[i]+" in stacks of sixteen: "+s.getMaxStackSize());
+            h.assertTrue(UntilEveningHungerTests.class.getResource("/assets/the_oldest_house/textures/item/lowry_"+ids[i]+".png")!=null,"drawn: "+ids[i]);
+            net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,s,t->t.putLong(LowryThings.LENT,5));
+            h.assertTrue(LowryHunger.terminalFood(s,5)&&!LowryHunger.terminalFood(s,6),names[i]+" is the terminal's food in its own run");
+        }
+        h.assertTrue(LowryThings.food(LowryThings.Food.SODA,1).getUseAnimation()==net.minecraft.world.item.UseAnim.DRINK,"the soda is drunk");
+        h.succeed();
+    }
 }

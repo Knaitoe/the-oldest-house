@@ -10,7 +10,8 @@
   glass front door leaf, shut and open; a ceiling light; the break room's green lockers, brown couch, paperbacks and kettle; the
   office's route map, the desk with the passenger lists and the desk with the microphone; the bay's canopy;
 - the kiosk: its counter, the coffee, the candy rack, the register and the lit sign; a snow pole for the road;
-- and the ticket, a quarter, the receipt, a paper cup of coffee, the cup left when it is drunk, and the candy bar.
+- and the ticket, a quarter, the receipt, a paper cup of coffee, the cup left when it is drunk, and the candy bar; (0.4.774) the
+  machines' crackers, peanuts and soda.
 The rear doors of the coach are the House's own spruce door, drawn by the game.
 
 Writes the lowry_fitting block's models and states, the items' models, and their names. --check verifies everything.
@@ -559,8 +560,41 @@ def item_candy():
     return im
 
 
+def item_crackers():
+    im = clear()
+    fill(im, 3, 4, 13, 12, '#e8d8a8')                      # the sleeve of crackers, cellophane over them
+    frame(im, 3, 4, 13, 12, '#b89a5a')
+    for x in (5, 8, 11):
+        for y in (6, 9):
+            dot(im, x, y, '#c8a060')                       # the docking holes
+    fill(im, 3, 7, 13, 8, '#c8322a')                       # the red band of the label
+    dot(im, 2, 5, '#d8d0c0', 160); dot(im, 13, 11, '#d8d0c0', 160)
+    return im
+
+
+def item_nuts():
+    im = clear()
+    fill(im, 4, 3, 12, 14, '#d8b030')                      # a small bag, yellow
+    fill(im, 4, 2, 12, 3, '#b08a20')                       # its crimped top
+    fill(im, 6, 7, 10, 11, '#f4ead0')                      # the window on the front
+    for x, y in ((7, 8), (9, 8), (8, 10)):
+        dot(im, x, y, '#a8703a')                           # peanuts through it
+    return im
+
+
+def item_soda():
+    im = clear()
+    fill(im, 5, 3, 11, 15, '#b8222a')                      # a red can
+    fill(im, 5, 3, 11, 4, '#c4c8cc')                       # its lid
+    fill(im, 5, 14, 11, 15, '#9a9ea2')                     # its foot
+    fill(im, 6, 8, 10, 10, '#f2f0e6')                      # the white band
+    dot(im, 7, 3, '#7a7e82')                               # the tab
+    return im
+
+
 ITEMS = {'lowry_ticket': (item_ticket, 'Ticket'), 'lowry_quarter': (item_quarter, 'Quarter'), 'lowry_receipt': (item_receipt, 'Receipt'),
-         'lowry_coffee': (item_coffee, 'Coffee'), 'lowry_candy': (item_candy, 'Candy bar'), 'lowry_cup': (item_cup, 'Paper cup')}
+         'lowry_coffee': (item_coffee, 'Coffee'), 'lowry_candy': (item_candy, 'Candy bar'), 'lowry_cup': (item_cup, 'Paper cup'),
+         'lowry_crackers': (item_crackers, 'Crackers'), 'lowry_nuts': (item_nuts, 'Peanuts'), 'lowry_soda': (item_soda, 'Soda')}
 
 
 def textures():

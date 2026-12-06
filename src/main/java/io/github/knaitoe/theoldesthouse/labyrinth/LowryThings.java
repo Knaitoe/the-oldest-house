@@ -59,6 +59,16 @@ public final class LowryThings {
         return s;
     }
 
+    /** 0.4.774: what the terminal holds, the four kinds the machines held, each with the name it carries. */
+    public enum Food{
+        CRACKERS("Crackers"),NUTS("Peanuts"),CANDY("Candy bar"),SODA("Soda");
+        private final String label;
+        Food(String label){this.label=label;}
+        public String label(){return label;}
+        public Item item(){return switch(this){case CRACKERS->LowryRegistry.CRACKERS.get();case NUTS->LowryRegistry.NUTS.get();case CANDY->LowryRegistry.CANDY.get();case SODA->LowryRegistry.SODA.get();};}
+    }
+    /** {@code n} of a kind of the terminal's food, named plainly. */
+    public static ItemStack food(Food f,int n){return named(f.item(),n,f.label());}
     /** The run a thing was lent in, or 0. */
     public static long lentIn(ItemStack s){var d=s.isEmpty()?null:s.get(DataComponents.CUSTOM_DATA);return d==null?0:d.copyTag().getLong(LENT);}
     public static boolean lent(ItemStack s){var d=s.isEmpty()?null:s.get(DataComponents.CUSTOM_DATA);return d!=null&&d.copyTag().contains(LENT);}

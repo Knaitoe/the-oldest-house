@@ -33,7 +33,12 @@ public final class LowryRegistry {
         QUARTER=ITEMS.registerSimpleItem("lowry_quarter",new Item.Properties().stacksTo(16)),
         RECEIPT=ITEMS.registerSimpleItem("lowry_receipt",new Item.Properties().stacksTo(1)),
         CUP=ITEMS.registerSimpleItem("lowry_cup",new Item.Properties().stacksTo(1)),
-        CANDY=ITEMS.registerSimpleItem("lowry_candy",new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(2).saturationModifier(.1F).fast().build()));
+        CANDY=ITEMS.registerSimpleItem("lowry_candy",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(2).saturationModifier(.1F).fast().build())),
+        /** 0.4.774: what else the machines held: crackers and peanuts. */
+        CRACKERS=ITEMS.registerSimpleItem("lowry_crackers",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(2).saturationModifier(.1F).build())),
+        NUTS=ITEMS.registerSimpleItem("lowry_nuts",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(1).saturationModifier(.1F).build()));
+    /** 0.4.774: a can of soda from the machines, drunk. */
+    public static final DeferredItem<Soda> SODA=ITEMS.registerItem("lowry_soda",Soda::new,new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(1).saturationModifier(.1F).build()));
     public static final DeferredItem<Coffee> COFFEE=ITEMS.registerItem("lowry_coffee",Coffee::new,new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(2).saturationModifier(.1F).alwaysEdible().build()));
     private static DeferredHolder<SoundEvent,SoundEvent> sound(String id){return SOUNDS.register(id,()->SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,id)));}
     /** The engine pulling, the engine idling, the wind on the coach, the coach's door, the kiosk's register and its bell, the terminal's
@@ -44,6 +49,11 @@ public final class LowryRegistry {
     private LowryRegistry(){}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);SOUNDS.register(bus);}
 
+    /** A can of soda, drunk rather than eaten. */
+    public static final class Soda extends Item {
+        public Soda(Properties p){super(p);}
+        @Override public UseAnim getUseAnimation(ItemStack stack){return UseAnim.DRINK;}
+    }
     /** A paper cup of coffee from the kiosk, drunk rather than eaten; the cup is left, lent as the coffee was. */
     public static final class Coffee extends Item {
         public Coffee(Properties p){super(p);}
