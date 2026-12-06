@@ -1,0 +1,118 @@
+package io.github.knaitoe.theoldesthouse.labyrinth;
+
+import java.util.Map;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * 0.4.776, Until Evening, part 6 (docs/UNTIL_EVENING_0_4_776.md): the staff door and the rooms behind it. Its key hangs on a hook inside
+ * the ticket window until day 10, for the first hand the cash drawer has nothing for. With the key the door opens from the waiting room;
+ * from inside it always opens. It shuts a few seconds after it last opened, but never on anyone. At the dawn into day 14 it is broken in,
+ * open for good, and the Corliss bus keeps the break room from then.
+ */
+public final class LowryStaff {
+    private LowryStaff(){}
+    /** How long the door stands open, and how often it looks again while someone is in its doorway; the day index it is broken in and
+     * the fed camp moves in, the one the shelf is raided bare, and the last the key still hangs on its hook; the shelf's paperbacks. */
+    static final int SHUT_AFTER=60,RECHECK=20,BROKEN_ON=5,RAIDED_ON=6,KEY_UNTIL=4,SHELF=6;
+    /** The fed camp in the break room from day 14: Rudd at the kettle, Cope by the door, Dena and two of the crowd on the couch (from the
+     * copy's base); the third of the crowd stays out by their box. */
+    private static final Map<Integer,LowryPeople.Spot> STAFF_SPOTS=Map.of(
+        LowryPeople.RUDD,new LowryPeople.Spot(new Vec3(-18.5,0,-168.5),90,LowryPeople.STAND),
+        LowryPeople.COPE,new LowryPeople.Spot(new Vec3(-17.5,0,-165.5),-90,LowryPeople.STAND),
+        LowryPeople.DENA,new LowryPeople.Spot(new Vec3(-21.5,0,-164.5),0,LowryPeople.SIT),
+        LowryPeople.CORLISS_A,new LowryPeople.Spot(new Vec3(-19.5,0,-161.6),180,LowryPeople.SIT),
+        LowryPeople.CORLISS_B,new LowryPeople.Spot(new Vec3(-18.5,0,-161.6),180,LowryPeople.DOZE));
+    /** Where one of the fed camp is in the break room, or null for anyone else (the third of them stays out by their box); in the evening
+     * those sitting doze. */
+    static @Nullable LowryPeople.Spot spot(int who,boolean evening){
+        var s=STAFF_SPOTS.get(who);if(s==null)return null;
+        return evening&&s.gesture()==LowryPeople.SIT?new LowryPeople.Spot(s.at(),s.yaw(),LowryPeople.DOZE):s;
+    }
+    /** Whether the door has been broken in (from the dawn into day 14). */
+    static boolean broken(UntilEvening.Run r){return r.day>=BROKEN_ON;}
+    /** Whether the staff door stands open. */
+    static boolean open(ServerLevel l,UntilEvening.Run r){var s=l.getBlockState(r.base.offset(LowrySite.STAFF_DOOR));return s.hasProperty(DoorBlock.OPEN)&&s.getValue(DoorBlock.OPEN);}
+    private static void set(ServerLevel l,UntilEvening.Run r,boolean open){
+        var at=r.base.offset(LowrySite.STAFF_DOOR);NovelRooms.door(l,at,Direction.EAST,Blocks.IRON_DOOR,open);
+        l.playSound(null,at,open?SoundEvents.IRON_DOOR_OPEN:SoundEvents.IRON_DOOR_CLOSE,SoundSource.BLOCKS,1F,1F);
+    }
+    /** Whether a point is in the break room or the office. */
+    static boolean inside(UntilEvening.Run r,Vec3 at){var c=BlockPos.containing(at.subtract(Vec3.atLowerCornerOf(r.base)));return LowrySite.BREAK_ROOM.isInside(c)||LowrySite.OFFICE.isInside(c);}
+    /** Whether the reader carries the key, lent in this run. */
+    static boolean hasKey(ServerPlayer p,UntilEvening.Run r){
+        var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(s.is(LowryRegistry.KEY.get())&&LowryThings.lentIn(s)==r.id)return true;}
+        return false;
+    }
+    /** The key on its hook, for a hand on the shutter the cash drawer has nothing for, until day 10, once a copy. True when given. */
+    static boolean key(ServerPlayer p,UntilEvening.Run r){
+        if(r.key||r.day>KEY_UNTIL)return false;
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
+        r.key=true;LowryThings.lend(p,LowryThings.keep(LowryThings.Keep.KEY),r.id,own);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+        UntilEvening.save(p.serverLevel(),r);LowryQuarters.tell(p,LowryTexts.KEY);return true;
+    }
+    /** A hand on the staff door. Broken in, or standing open, it does nothing; from inside it opens; from the waiting room it opens to the
+     * key, and is locked to anyone without it. True when the hand was taken. */
+    static boolean door(ServerPlayer p,UntilEvening.Run r){
+        if(!r.bayDown)return false;var l=p.serverLevel();
+        if(broken(r)||open(l,r))return true;
+        if(!inside(r,p.position())&&!hasKey(p,r)){LowryQuarters.tell(p,LowryTexts.LOCKED);return true;}
+        set(l,r,true);r.doorOpenAt=r.now;UntilEvening.save(l,r);return true;
+    }
+    /** Whether anyone, a reader or one of Lowry's people, is in the door's way. */
+    private static boolean inDoorway(ServerLevel l,UntilEvening.Run r){
+        var at=r.base.offset(LowrySite.STAFF_DOOR);var way=new AABB(at.getX(),at.getY(),at.getZ(),at.getX()+1,at.getY()+2,at.getZ()+1).inflate(.1,0,.1);
+        return !l.getEntitiesOfClass(Entity.class,way,e->e.isAlive()&&!e.isSpectator()&&(e instanceof Player||e instanceof LiteraryActor a&&LowryPeople.is(a))).isEmpty();
+    }
+    /** Every tick: an open door shuts {@link #SHUT_AFTER} ticks after it last opened, unless someone is in its way, when it looks again every
+     * {@link #RECHECK}; broken in, it stands open. */
+    static void tick(ServerLevel l,UntilEvening.Run r){
+        if(!r.bayDown||!l.isLoaded(r.base.offset(LowrySite.STAFF_DOOR)))return;
+        boolean open=open(l,r);
+        if(broken(r)){if(!open)set(l,r,true);return;}
+        if(!open){r.doorOpenAt=-1;return;}
+        if(r.doorOpenAt<0){r.doorOpenAt=r.now;return;}
+        if(r.now-r.doorOpenAt<SHUT_AFTER)return;
+        if(inDoorway(l,r)){r.doorOpenAt=r.now-SHUT_AFTER+RECHECK;return;}
+        set(l,r,false);r.doorOpenAt=-1;UntilEvening.save(l,r);
+    }
+    /** At each dawn: from day 14 the door is broken in; from day 17 the shelf has been raided bare. */
+    static void dawn(ServerLevel l,UntilEvening.Run r){
+        if(r.day>=RAIDED_ON)r.shelf=0;
+        if(broken(r)&&l.isLoaded(r.base.offset(LowrySite.STAFF_DOOR))&&!open(l,r))set(l,r,true);
+    }
+    /** A hand on one of the rooms' fittings. True when it was one. */
+    static boolean fitting(ServerPlayer p,UntilEvening.Run r,LowryBlock.Kind kind){
+        switch(kind){
+            case PAPERBACKS->{
+                if(r.shelf<=0){LowryQuarters.tell(p,LowryTexts.SHELF_EMPTY);return true;}
+                r.shelf--;lend(p,r,LowryThings.Keep.PAPERBACK);LowryQuarters.tell(p,LowryTexts.SHELF);
+            }
+            case ROUTE_MAP->{
+                if(r.map){LowryQuarters.tell(p,LowryTexts.MAP_GONE);return true;}
+                r.map=true;lend(p,r,LowryThings.Keep.ROUTE_MAP);LowryQuarters.tell(p,LowryTexts.MAP);
+            }
+            case PAPERS->LowryQuarters.tell(p,LowryTexts.LISTS);
+            case MIC->LowryQuarters.tell(p,LowryTexts.MIC);
+            case KETTLE->LowryQuarters.tell(p,LowryTexts.KETTLE);
+            case LOCKERS->LowryQuarters.tell(p,LowryTexts.LOCKERS);
+            default->{return false;}
+        }
+        return true;
+    }
+    private static void lend(ServerPlayer p,UntilEvening.Run r,LowryThings.Keep k){
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
+        LowryThings.lend(p,LowryThings.keep(k),r.id,own);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);UntilEvening.save(p.serverLevel(),r);
+    }
+}

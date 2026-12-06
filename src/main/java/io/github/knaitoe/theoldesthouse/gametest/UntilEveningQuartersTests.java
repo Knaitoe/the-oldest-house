@@ -41,8 +41,8 @@ public final class UntilEveningQuartersTests {
     static java.util.List<String> told(ServerPlayer p){p.connection.resumeFlushing();return NativeTestPlayers.messages(p);}
     static int sodas(ServerPlayer p){return UntilEveningBoxTests.held(p,LowryThings.Food.SODA);}
 
-    /** On day 1 the first reader to look under the ticket window's shutter finds a roll of forty quarters; the next finds the drawer
-     * empty, and from day 2 it is locked. */
+    /** On day 1 the first reader to look under the ticket window's shutter finds a roll of forty quarters; the next finds the staff door's
+     * key (0.4.776), and after it the drawer empty; from day 2 it is locked. */
     @GameTest(template="empty",batch="until_evening_quarters_drawer",timeoutTicks=4000)
     public static void aRollOfQuartersOnDayOne(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];
@@ -53,7 +53,9 @@ public final class UntilEveningQuartersTests {
                 h.assertTrue(quarters(a)==was+LowryQuarters.ROLL,"a roll of forty: "+was+" to "+quarters(a));
                 h.assertTrue(told(a).contains(LowryTexts.DRAWER),"told what is there");
                 int theirs=quarters(b);h.assertTrue(use(f,b,LowrySite.SHUTTER),"the second hand");
-                h.assertTrue(quarters(b)==theirs&&told(b).contains(LowryTexts.DRAWER_EMPTY),"the drawer is empty");
+                // 0.4.776: the first hand the drawer has nothing for finds the staff door's key on its hook (UntilEveningStaffTests).
+                h.assertTrue(quarters(b)==theirs&&told(b).contains(LowryTexts.KEY),"the key, not quarters");
+                h.assertTrue(use(f,b,LowrySite.SHUTTER)&&quarters(b)==theirs&&told(b).contains(LowryTexts.DRAWER_EMPTY),"the drawer is empty");
                 UntilEvening.toDay(f.level(P),f.base(P),1);
                 h.assertTrue(use(f,b,LowrySite.SHUTTER)&&quarters(b)==theirs&&told(b).contains(LowryTexts.DRAWER_SHUT),"locked from day 2");})
             .thenSucceed();

@@ -69,11 +69,13 @@ public final class LowryThings {
     }
     /** 0.4.775: the things Sumner Falls trades, each with the name it carries. */
     public enum Keep{
-        COAT("Coat"),CIGARETTES("Cigarettes"),PAPERBACK("Paperback");
+        COAT("Coat"),CIGARETTES("Cigarettes"),PAPERBACK("Paperback"),
+        /** 0.4.776: the staff door's key, and the office's route map. */
+        KEY("Key"),ROUTE_MAP("Route map");
         private final String label;
         Keep(String label){this.label=label;}
         public String label(){return label;}
-        public Item item(){return switch(this){case COAT->LowryRegistry.COAT.get();case CIGARETTES->LowryRegistry.CIGARETTES.get();case PAPERBACK->LowryRegistry.PAPERBACK.get();};}
+        public Item item(){return switch(this){case COAT->LowryRegistry.COAT.get();case CIGARETTES->LowryRegistry.CIGARETTES.get();case PAPERBACK->LowryRegistry.PAPERBACK.get();case KEY->LowryRegistry.KEY.get();case ROUTE_MAP->LowryRegistry.ROUTE_MAP.get();};}
     }
     public static ItemStack keep(Keep k){return named(k.item(),1,k.label());}
     /** 0.4.775: how many things of the terminal's food lent in this run a reader carries. */

@@ -642,10 +642,31 @@ def item_paperback():
     return im
 
 
+def item_key():
+    im = clear()
+    fill(im, 3, 3, 6, 6, '#c8a040'); dot(im, 4, 4, '#3a3020'); dot(im, 5, 5, '#3a3020')   # a brass key's bow, its hole
+    line(im, 6, 6, 11, 11, '#b89030')                       # its shank
+    dot(im, 10, 12, '#b89030'); dot(im, 12, 10, '#b89030')  # its bit
+    fill(im, 9, 2, 14, 6, '#e8dcc0'); line(im, 7, 4, 9, 4, '#8a7a60')   # a paper tag on a string
+    line(im, 10, 4, 13, 4, '#7a2a20')                       # STAFF, in red pen
+    return im
+
+
+def item_route_map():
+    im = clear()
+    fill(im, 2, 3, 13, 13, '#6a4a2e')                       # a frame, dark wood
+    fill(im, 3, 4, 12, 12, '#e4dcc4')                       # the map under its glass
+    line(im, 4, 10, 11, 5, '#a83a2a'); line(im, 4, 6, 11, 11, '#4a6a9a')   # two highways crossing
+    dot(im, 6, 8, '#2a2a2a'); dot(im, 9, 7, '#2a2a2a'); dot(im, 10, 10, '#2a2a2a')   # towns, none of them Lowry
+    dot(im, 11, 4, '#f4f2ea')                               # light on the glass
+    return im
+
+
 ITEMS = {'lowry_ticket': (item_ticket, 'Ticket'), 'lowry_quarter': (item_quarter, 'Quarter'), 'lowry_receipt': (item_receipt, 'Receipt'),
          'lowry_coffee': (item_coffee, 'Coffee'), 'lowry_candy': (item_candy, 'Candy bar'), 'lowry_cup': (item_cup, 'Paper cup'),
          'lowry_crackers': (item_crackers, 'Crackers'), 'lowry_nuts': (item_nuts, 'Peanuts'), 'lowry_soda': (item_soda, 'Soda'),
-         'lowry_coat': (item_coat, 'Coat'), 'lowry_cigarettes': (item_cigarettes, 'Cigarettes'), 'lowry_paperback': (item_paperback, 'Paperback')}
+         'lowry_coat': (item_coat, 'Coat'), 'lowry_cigarettes': (item_cigarettes, 'Cigarettes'), 'lowry_paperback': (item_paperback, 'Paperback'),
+         'lowry_key': (item_key, 'Key'), 'lowry_route_map': (item_route_map, 'Route map')}
 
 
 def textures():

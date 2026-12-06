@@ -22,10 +22,12 @@ public final class LowryQuarters {
     }
     static void tell(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line),true);}
     /** A hand on the ticket window's shutter: on day 1, once the bay doors are down, the first reader finds the roll in the cash drawer,
-     * lent; anyone after finds it empty. From day 2, and before the doors are down, the drawer is locked. */
+     * lent; anyone after finds it empty. From day 2, and before the doors are down, the drawer is locked. (0.4.776: a hand it has nothing for
+     * finds the staff door's key first, once, until day 10.) */
     static boolean shutter(ServerPlayer p,UntilEvening.Run r){
-        if(!r.bayDown||r.day>0){tell(p,LowryTexts.DRAWER_SHUT);return true;}
-        if(r.drawer){tell(p,LowryTexts.DRAWER_EMPTY);return true;}
+        if(!r.bayDown){tell(p,LowryTexts.DRAWER_SHUT);return true;}
+        // 0.4.776: a hand the drawer has nothing for finds the staff door's key on its hook, until day 10 (LowryStaff).
+        if(r.day>0||r.drawer){if(LowryStaff.key(p,r))return true;tell(p,r.day>0?LowryTexts.DRAWER_SHUT:LowryTexts.DRAWER_EMPTY);return true;}
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
         r.drawer=true;LowryThings.lend(p,LowryThings.quarters(ROLL),r.id,own);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
         UntilEvening.save(p.serverLevel(),r);

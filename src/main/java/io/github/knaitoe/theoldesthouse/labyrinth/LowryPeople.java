@@ -102,6 +102,8 @@ public final class LowryPeople {
         }
         if(ashby(who)&&!s.off())return new Spot(Vec3.atBottomCenterOf(coach.offset(COACH[who][0],0,COACH[who][1])),Direction.NORTH.toYRot(),gesture(who));
         if(who==WALKER&&s.walked())return null;
+        // 0.4.776: from day 14 the fed camp keeps the break room (LowryStaff).
+        if(s.day()>=LowryStaff.BROKEN_ON&&camp(who)==Camp.CORLISS){var in=LowryStaff.spot(who,s.evening());if(in!=null)return in;}
         return seat(s.day()==0?DAY1[who]:DAY2[who],s.evening()?DOZE:gesture(who));
     }
 

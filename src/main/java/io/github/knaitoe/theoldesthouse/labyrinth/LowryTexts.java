@@ -239,6 +239,15 @@ public final class LowryTexts {
     public static final String WATCH="You take the end chair, to keep the watch.",WATCH_FAINT="Your eyes close.";
     public static final String BEAT_GIL="I didn't take anything—",BEAT_FRIENDS="Let's all stay friends.",BEAT_MARNIE="Stop it! Stop—",
         BEAT_ENOUGH="That's enough.",BEAT_STOPPED="All right. All right. Let's all stay friends.",BEAT_PLEASE="Please.",RO_NIGHT="Go back to sleep.";
+    /** 0.4.776, the staff door and the rooms behind it: the key on its hook, the door locked, and the rooms' fittings (with the power gone,
+     * the microphone and the kettle say so). */
+    public static final String KEY="On a hook inside the window hangs a key on a tag: STAFF.",LOCKED="It's locked.";
+    public static final String SHELF="A paperback from the shelf.",SHELF_EMPTY="The shelf is bare.";
+    public static final String MAP="A route map of the state, in a frame. Lowry isn't on it.",MAP_GONE="Only the frame's mark on the wall.";
+    public static final String LISTS="Passenger lists for four buses. Your name is on one, typed.";
+    public static final String MIC="The microphone stands on the desk, its light on. Nobody is at it.",MIC_OFF="The microphone stands on the desk, its light off. Nobody is at it.";
+    public static final String KETTLE="The kettle is still warm.",KETTLE_COLD="The kettle is cold.";
+    public static final String LOCKERS="The lockers are shut. One has a name tape: DISPATCH.";
     /** Short of a call's quarters. */
     public static String callShort(int n){return n==1?"It takes a quarter.":"It takes "+n+" quarters now.";}
     /** The kiosk's clerk, in turn. */

@@ -97,6 +97,9 @@ public final class UntilEvening {
          * reader stopped the beating; Ro's night (his step, -1 before he is up and -2 once he is back, and when its leg began) and whether
          * he has taken from the box this night; and how Gil came out of the beating (0 not yet, 1 beaten, 2 stopped by a reader). */
         final Set<UUID> watchers=new LinkedHashSet<>(),kept=new LinkedHashSet<>();boolean watch,stopped,roTook;int ro=-1,gilHurt;long roLeg;
+        /** 0.4.776 (LowryStaff): whether the key has been taken from its hook, how many paperbacks the shelf has, whether the route map has
+         * been taken, and when the staff door last opened (-1 when shut). */
+        boolean key,map;int shelf=LowryStaff.SHELF;long doorOpenAt=-1;
         /** 0.4.776 (LowryDeaths): who is gone, by cast index: {the day index they died on, what of}, in cast order. */
         final java.util.TreeMap<Integer,int[]> gone=new java.util.TreeMap<>();
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;Arrays.fill(need,LowryBox.NEED);for(int i=0;i<LowryBox.SIX;i++)share.add(new ArrayList<>());for(var m:stock)System.arraycopy(LowryBox.STOCK,0,m,0,m.length);}
@@ -229,6 +232,12 @@ public final class UntilEvening {
     }
 
     public static void build(ServerLevel l,BlockPos b){LowrySite.build(l,b);}
+    /** 0.4.776: a hand on an iron door, which the game itself never opens by hand: in a copy it is the staff door (LowryStaff). */
+    @SubscribeEvent public static void rightClick(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e){
+        if(!(e.getEntity() instanceof ServerPlayer p)||e.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND)return;
+        var s=e.getLevel().getBlockState(e.getPos());if(!s.is(net.minecraft.world.level.block.Blocks.IRON_DOOR))return;
+        if(use(p,e.getPos(),s)){e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);}
+    }
     /** A fitting used by hand: the kiosk's counter sells; K's and B's rear doors take a reader home until they have stepped down. */
     public static boolean use(ServerPlayer p,BlockPos pos,net.minecraft.world.level.block.state.BlockState s){
         if(LiteraryVignettes.current(p)!=PLACE)return false;var b=LiteraryVignettes.base(p,PLACE);if(b==null)return false;
@@ -238,6 +247,10 @@ public final class UntilEvening {
         if(LowryBlock.is(s,LowryBlock.Kind.BOX)){var r=run(b);int i=LowrySite.BOXES.indexOf(pos.subtract(b));return r!=null&&i>=0&&LowryBox.open(p,r,LowryPeople.Camp.values()[i]);}
         // 0.4.775, part 5: the ticket window's shutter and bell, and the machines.
         var r=run(b);if(r==null)return false;
+        // 0.4.776, part 6: the staff door, and the rooms' fittings (LowryStaff).
+        if(s.is(net.minecraft.world.level.block.Blocks.IRON_DOOR)){var local=pos.subtract(b);if(local.equals(LowrySite.STAFF_DOOR)||local.equals(LowrySite.STAFF_DOOR.above()))return LowryStaff.door(p,r);}
+        if(LowryBlock.is(s,LowryBlock.Kind.PAPERBACKS)||LowryBlock.is(s,LowryBlock.Kind.ROUTE_MAP)||LowryBlock.is(s,LowryBlock.Kind.PAPERS)||LowryBlock.is(s,LowryBlock.Kind.MIC)
+            ||LowryBlock.is(s,LowryBlock.Kind.KETTLE)||LowryBlock.is(s,LowryBlock.Kind.LOCKERS))return LowryStaff.fitting(p,r,s.getValue(LowryBlock.KIND));
         if(LowryBlock.is(s,LowryBlock.Kind.SHUTTER))return LowryQuarters.shutter(p,r);
         if(LowryBlock.is(s,LowryBlock.Kind.BELL))return LowryQuarters.bell(p,r);
         if(LowryBlock.is(s,LowryBlock.Kind.PHONE)){var local=pos.subtract(b);int i=LowrySite.PHONES.indexOf(local);if(i>=0)return LowryQuarters.phone(p,r,i);}
@@ -385,6 +398,7 @@ public final class UntilEvening {
             if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w));
             if(r.tick%20==7&&r.bayDown&&r.day>=2){LowryBox.breakOpen(l,r);LowryBox.shares(l,r);}
             if(r.bayDown){LowryHunger.press(r,in);days(l,r,in);}
+            LowryStaff.tick(l,r);
             if(r.bayDown&&r.nightAt<0&&r.now>=r.roomAt){r.roomAt=r.now+LowryPeople.TALK_GAP;int was=r.roomLine;r.roomLine=LowryPeople.room(l,r.base,state(r),r.roomLine);if(r.roomLine!=was)save(l,r);}
         }
     }
@@ -461,6 +475,8 @@ public final class UntilEvening {
         for(int w=0;w<LowryBox.SIX;w++){LowryBox.eat(r,w);r.need[w]=Math.max(0,r.need[w]-LowryHunger.FALL);}
         // 0.4.776: who dies, before the shares and the other camps' eating.
         LowryDeaths.dawn(r,false);
+        // 0.4.776: the staff door broken in from day 14, the shelf raided from day 17.
+        LowryStaff.dawn(l,r);
         // 0.4.775: nobody is held down past the night; each other camp eats from its box, from the morning after the one that filled it.
         r.down.clear();LowryBox.eatOthers(r);
         // On day 4 the machines are broken open and counted, and each camp's share goes into its box; from then Odile sets out the morning's.
@@ -587,6 +603,7 @@ public final class UntilEvening {
         var downs=saved.getList("Down",Tag.TAG_STRING);for(int i=0;i<downs.size();i++)try{r.down.add(UUID.fromString(downs.getString(i)));}catch(IllegalArgumentException ignored){}
         r.hungry=saved.contains("Hungry")?saved.getInt("Hungry"):-1;
         r.gilHurt=saved.getInt("GilHurt");r.roTook=saved.getBoolean("RoTook");LowryDeaths.restore(r,saved);
+        r.key=saved.getBoolean("Key");r.map=saved.getBoolean("Map");r.shelf=saved.contains("Shelf")?Math.max(0,Math.min(LowryStaff.SHELF,saved.getInt("Shelf"))):LowryStaff.SHELF;r.doorOpenAt=saved.contains("DoorOpenAt")?saved.getLong("DoorOpenAt"):-1;
         if(saved.contains("Given")){var n=saved.getIntArray("Given");for(int i=0;i<Math.min(r.given.length,n.length);i++)r.given[i]=Math.max(0,n[i]);}
         var shares=saved.getList("Shares",Tag.TAG_LIST);
         for(int i=0;i<Math.min(LowryBox.SIX,shares.size());i++){var one=shares.getList(i);for(int k=0;k<one.size();k++){var s=ItemStack.parseOptional(l.registryAccess(),one.getCompound(k));if(!s.isEmpty())r.share.get(i).add(s);}}
@@ -603,7 +620,7 @@ public final class UntilEvening {
         var stock=new int[r.stock.length*LowryBox.STOCK.length];int k=0;for(var m:r.stock)for(int n:m)stock[k++]=n;t.putIntArray("Stock",stock);t.putBoolean("Drawer",r.drawer);t.putIntArray("Given",r.given);
         var others=new CompoundTag();for(var c:LowryPeople.Camp.values())if(c.ordinal()<r.others.length&&r.others[c.ordinal()]!=null)others.put(c.name(),r.others[c.ordinal()].createTag(l.registryAccess()));t.put("Others",others);
         var owed=new ListTag();for(var c:r.owed)owed.add(StringTag.valueOf(c.name()));t.put("Owed",owed);
-        var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);LowryDeaths.save(r,t);
+        var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);LowryDeaths.save(r,t);t.putBoolean("Key",r.key);t.putBoolean("Map",r.map);t.putInt("Shelf",r.shelf);t.putLong("DoorOpenAt",r.doorOpenAt);
         var shares=new ListTag();for(var lap:r.share){var one=new ListTag();for(var s:lap)if(!s.isEmpty())one.add(s.save(l.registryAccess()));shares.add(one);}t.put("Shares",shares);
         t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);

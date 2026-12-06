@@ -38,9 +38,11 @@ public final class UntilEveningTheftTests {
     static int count(LiteraryTests.Fixture f,LowryPeople.Camp c){var box=LowryBox.box(f.base(P),c);return box==null?-1:LowryBox.count(box);}
     static boolean lapsEmpty(LiteraryTests.Fixture f){for(int w:UntilEveningBoxTests.ASHBY)if(UntilEveningBoxTests.things(f,w)>0)return false;return true;}
     /** Rudd, facing the reader at Corliss's box, sees them. */
-    static void ruddSees(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p){
-        atCorliss(f,p);UntilEveningBoxTests.turn(f,p,LowryPeople.RUDD);
-        var rudd=LowryPeople.find(f.level(P),f.base(P),LowryPeople.RUDD);h.assertTrue(rudd!=null&&rudd.distanceTo(p)<10,"Rudd near");
+    static void ruddSees(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p){sees(h,f,p,LowryPeople.RUDD);}
+    /** One of the other camps, facing the reader at Corliss's box, sees them. */
+    static void sees(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p,int who){
+        atCorliss(f,p);UntilEveningBoxTests.turn(f,p,who);
+        var a=LowryPeople.find(f.level(P),f.base(P),who);h.assertTrue(a!=null&&a.distanceTo(p)<10,LowryTexts.NAMES[who]+" near");
         h.assertTrue(LowryPeople.seenBy(f.level(P),f.base(P),p)!=-1,"seen");
     }
 
@@ -187,7 +189,7 @@ public final class UntilEveningTheftTests {
             .thenExecute(()->{UntilEveningBoxTests.toDayFour(f);UntilEvening.toDay(f.level(P),f.base(P),UntilEvening.LAST);})
             .thenIdle(2)
             .thenExecute(()->{
-                var p=c[0];ruddSees(h,f,p);h.assertTrue(open(f,p,CORLISS),"the hand taken");
+                var p=c[0];sees(h,f,p,LowryPeople.CORLISS_C);h.assertTrue(open(f,p,CORLISS),"the hand taken");
                 h.assertTrue(f.own(p,P).getInt("Caught")==1,"caught");
                 h.assertFalse(p.isSleeping()||LowryBox.down(f.base(P),p.getUUID()),"not held down");})
             .thenSucceed();

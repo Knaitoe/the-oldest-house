@@ -40,6 +40,9 @@ public final class LowryRegistry {
         COAT=ITEMS.registerSimpleItem("lowry_coat",new Item.Properties().stacksTo(1)),
         CIGARETTES=ITEMS.registerSimpleItem("lowry_cigarettes",new Item.Properties().stacksTo(1)),
         PAPERBACK=ITEMS.registerSimpleItem("lowry_paperback",new Item.Properties().stacksTo(1)),
+        // 0.4.776: the staff door's key, and the route map from the office wall.
+        KEY=ITEMS.registerSimpleItem("lowry_key",new Item.Properties().stacksTo(1)),
+        ROUTE_MAP=ITEMS.registerSimpleItem("lowry_route_map",new Item.Properties().stacksTo(1)),
         NUTS=ITEMS.registerSimpleItem("lowry_nuts",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(1).saturationModifier(.1F).build()));
     /** 0.4.774: a can of soda from the machines, drunk. */
     public static final DeferredItem<Soda> SODA=ITEMS.registerItem("lowry_soda",Soda::new,new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(1).saturationModifier(.1F).build()));
