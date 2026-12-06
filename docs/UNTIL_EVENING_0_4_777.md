@@ -17,7 +17,8 @@ Transfer:
   door opens on the hall. The receipt, the clock on the dash, the world's clock and the food bar all say it was one night;
 - from day 2 a reader who walks the cut past its bend leaves as somebody who left.
 
-How each reader left is recorded for the account in part 8. The story is still not dealt and adds no Witness source.
+How each reader left is recorded for the account in part 8. The story is still not dealt here and adds no Witness source; part 8
+(`docs/UNTIL_EVENING_0_4_778.md`) writes the account, makes it a Witness source and deals it.
 
 Layout is unchanged. Protocol 214 adds:
 
