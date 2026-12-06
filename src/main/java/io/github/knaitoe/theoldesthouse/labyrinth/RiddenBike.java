@@ -65,6 +65,9 @@ public abstract class RiddenBike extends Entity {
     private static final EntityDataAccessor<Integer> STROKES=SynchedEntityData.defineId(RiddenBike.class,EntityDataSerializers.INT);
     /** How far the rider is down over the bars for a hop, from nothing to one. */
     private static final EntityDataAccessor<Float> CROUCH=SynchedEntityData.defineId(RiddenBike.class,EntityDataSerializers.FLOAT);
+    /** 0.4.785: how far the bike's nose is up in a trick, in radians (a wheelie up, a stoppie down), and how far the rider's hands are off the bars, from nothing to one. */
+    private static final EntityDataAccessor<Float> NOSE=SynchedEntityData.defineId(RiddenBike.class,EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> HANDS=SynchedEntityData.defineId(RiddenBike.class,EntityDataSerializers.FLOAT);
     /** Blocks a tick: the fastest a child's bike goes on the flat, what a push in turn adds, what a second push on the same pedal adds. */
     public static final float TOP=.32F,TURN_PUSH=.06F,SAME_PUSH=.02F;
     /** How far a push tips the bike toward its own side: in turn, and twice running on the same pedal. A lean of one is over. */
@@ -109,6 +112,27 @@ public abstract class RiddenBike extends Entity {
      * only a share taken, a braked bike never quite stopped, and on a slope it crept down for as long as the brake was held.
      */
     public static final float GRIP=.012F;
+    /**
+     * 0.4.785, tricks (docs/BIKE_NIGHT_TRICKS_0_4_785.md; the owner: "I'd also like to add the ability for players to do tricks on
+     * their bikes?"). The nose, in radians. <b>A wheelie</b>: a push with the trick key held lifts a level front wheel to WHEELIE_POP
+     * and one already up by WHEELIE_PULL. Below BALANCE it sinks each tick by WHEEL_SINK and WHEEL_SETTLE of itself, so a steady two
+     * pushes a second hold it about half way up and a faster rhythm puts it past BALANCE; past it, it climbs by RISE of how far past
+     * and at least CREEP a tick, and past LOOP the rider goes off the back. The brake takes WHEELIE_BRAKE a tick off it.
+     */
+    public static final float WHEELIE_POP=.45F,WHEELIE_PULL=.25F,BALANCE=.95F,LOOP=1.25F,WHEEL_SINK=.01F,WHEEL_SETTLE=.035F,RISE=.08F,CREEP=.004F,WHEELIE_BRAKE=.04F;
+    /**
+     * <b>A stoppie</b>: the trick key and the brake held from STOPPIE_FROM (three quarters of a steady pace) up. The back rises by
+     * STOPPIE_LIFT for each block a tick of way the brake takes off, and settles STOPPIE_SETTLE a tick; past OVER_FRONT the rider goes
+     * over the bars. So a stop from a steady pace stands it a little way up, and one from most of the way to flat out puts them over.
+     */
+    public static final float STOPPIE_FROM=.75F*STEADY,STOPPIE_LIFT=3F,STOPPIE_SETTLE=.02F,OVER_FRONT=.6F;
+    /** <b>No hands</b>, in the air with the key held: how far the hands come off, or go back, each tick; and above HANDS_OFF at landing the rider is thrown. */
+    public static final float HANDS_RATE=1F/3,HANDS_OFF=.5F;
+    /** Either wheel brought down, the trick key let go or the trick's reason gone, a tick; in the air the nose eases back this much a tick. A wheelie turns at WHEELIE_TURN of the rate. */
+    public static final float SET_DOWN=.25F,AIR_EASE=.1F,WHEELIE_TURN=.6F;
+    /** Ticks a wheelie is up before it counts as one (for whoever is watching); a stoppie counts that went down this far. */
+    public static final int WHEELIE_SEEN=20;
+    public static final float STOPPIE_SEEN=.15F;
 
     /** What one make of bike does differently. The plain one is Borrasca's. */
     public static final class Stats {
@@ -129,11 +153,17 @@ public abstract class RiddenBike extends Entity {
         public static Stats of(Consumer<Stats> change){var s=new Stats();change.accept(s);return s;}
     }
     /** Why a rider came off: the bike went over, it met something head on, or it came down too hard. */
-    public enum Off{OVER,HEAD_ON,LANDING}
+    public enum Off{OVER,HEAD_ON,LANDING,
+        /** 0.4.785: a wheelie pushed past the top. */
+        BACK}
+    /** 0.4.785: a trick seen through: a wheelie held WHEELIE_SEEN ticks, a stoppie brought down with the rider on, no hands landed. */
+    public enum Trick{WHEELIE,STOPPIE,NO_HANDS}
 
     protected float lean,speed;private int lastSide,strokes;private boolean leftDown,rightDown;protected boolean done;
     protected @Nullable UUID reader;
     private boolean jumpHeld;protected boolean turboHeld;private int charge;
+    /** 0.4.785: the trick key held; the nose and hands as the server has them; how long the wheelie has been up, how far down the stoppie went, and whether this flight had the hands right off. */
+    private boolean trickHeld;private float nose,hands,deepest;private int wheelieTicks;private boolean handsOff;
     /** 0.4.520: ticks since it rolled off an edge with a hop wound up, or -1; and ticks since the cranks last went round at a kept pace. */
     private int coyote=-1,paceTicks,paceSide;
     /** 0.4.520: how far a bike rolls for each half turn of its cranks, for how often they go round at a kept pace. */
@@ -146,11 +176,11 @@ public abstract class RiddenBike extends Entity {
     /** What of its speed it has given up for height since it left the ground, which coming down gives it back. */
     private float lift;
     // The client's own drawing state: how far it has rolled, the cranks turning, the lean, crouch and pitch eased, and the server's position eased in.
-    private float rolled,rolledO,crank,crankO,crankTo,shown,shownO,down,downO,pitch,pitchO;private int seenStrokes,lerpSteps;private double lerpX,lerpY,lerpZ;private float lerpYRot;
+    private float rolled,rolledO,crank,crankO,crankTo,shown,shownO,down,downO,pitch,pitchO,noseShown,noseO,handsShown,handsO;private int seenStrokes,lerpSteps;private double lerpX,lerpY,lerpZ;private float lerpYRot;
 
     protected RiddenBike(EntityType<? extends RiddenBike> type,Level level){super(type,level);}
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder b){b.define(LEAN,0F);b.define(SPEED,0F);b.define(STROKES,0);b.define(CROUCH,0F);}
+    @Override protected void defineSynchedData(SynchedEntityData.Builder b){b.define(LEAN,0F);b.define(SPEED,0F);b.define(STROKES,0);b.define(CROUCH,0F);b.define(NOSE,0F);b.define(HANDS,0F);}
     // Never saved (the type is noSave): a bike nobody is on is a block.
     @Override protected void readAdditionalSaveData(CompoundTag t){}
     @Override protected void addAdditionalSaveData(CompoundTag t){}
@@ -159,6 +189,11 @@ public abstract class RiddenBike extends Entity {
     public float speed(){return entityData.get(SPEED);}
     public int strokes(){return entityData.get(STROKES);}
     public float crouch(){return entityData.get(CROUCH);}
+    public float nose(){return entityData.get(NOSE);}
+    public float hands(){return entityData.get(HANDS);}
+    /** The nose and hands the server is working with. For tests. */
+    public float noseNow(){return nose;}
+    public float handsNow(){return hands;}
     /** The lean and speed the server is working with, between ticks' syncs. For tests. */
     public float leanNow(){return lean;}
     public float speedNow(){return speed;}
@@ -168,11 +203,17 @@ public abstract class RiddenBike extends Entity {
     public void steady(float lean,float speed){this.lean=lean;this.speed=speed;}
     /** Whose bike this is while it is ridden, and which way it points. */
     public void setUp(ServerPlayer p,float yaw){reader=p.getUUID();setYRot(yaw);yRotO=yaw;}
-    /** The keys only this mod sends: whether the rider holds jump (the hop) and sprint (the Rattler's card). */
-    public void keys(boolean jump,boolean turbo){jumpHeld=jump;turboHeld=turbo;}
+    /** The keys only this mod sends: whether the rider holds jump (the hop), sprint (the Rattler's card) and the trick key (0.4.785). */
+    public void keys(boolean jump,boolean turbo,boolean trick){jumpHeld=jump;turboHeld=turbo;trickHeld=trick;}
+    /** Jump and sprint, the trick key as it was. */
+    public void keys(boolean jump,boolean turbo){keys(jump,turbo,trickHeld);}
 
     /** What this make does differently. */
     protected abstract Stats stats();
+    /** 0.4.785: whether the trick key does anything on it: only Bike Night's bikes (NightBike). */
+    protected boolean tricks(){return false;}
+    /** 0.4.785: a trick seen through by whoever is pedalling. */
+    protected void tricked(ServerPlayer p,Trick t){}
     /** 0.4.504: what the ground under it leaves of its way each tick, beside what any ground takes: all of it, on anything firm. */
     protected float drag(){return 1;}
     /** 0.4.504: whether what stops it this tick is ground it has sunk into, which takes nothing more off it than its drag does, and not a wall. */
@@ -270,6 +311,8 @@ public abstract class RiddenBike extends Entity {
         if(speed<s.top)speed=Math.min(s.top,speed+(same?s.samePush:s.turnPush)*load());
         lean+=side*(same?SAME_TIP:TURN_TIP);
         lastSide=side;strokes++;entityData.set(STROKES,side*strokes);
+        // 0.4.785: with the trick key held, a push pulls the front wheel up; one already up comes up further.
+        if(tricks()&&trickHeld&&speed>=STOPPED&&nose>=0){nose=nose==0?WHEELIE_POP:nose+WHEELIE_PULL;entityData.set(NOSE,nose);}
     }
 
     /** Drives the bike on, to no more than {@code limit}: the Rattler's card. */
@@ -291,7 +334,9 @@ public abstract class RiddenBike extends Entity {
         // Where the rider looks, as fast as a bike turns. Turning at speed leans it into the turn: a turn to the right (yaw going up) leans right.
         float want=Mth.wrapDegrees(p.getYRot()-getYRot());float turn=Mth.clamp(want,-s.turn,s.turn)*Math.min(1,SLOW_TURN+speed/STEADY);
         if(!grounded)turn*=AIR_TURN;
+        else if(nose>0)turn*=WHEELIE_TURN;
         setYRot(getYRot()+turn);lean+=turn*s.turnLean*speed/TOP;
+        float before=speed;
         if(braking&&grounded)speed=Math.max(0,speed*s.brake-GRIP*(1-s.brake)*10);
         // 0.4.520: in the air the brake sits the rider back, and the bike comes down a little shorter.
         else if(braking)speed*=AIR_BRAKE;
@@ -378,7 +423,8 @@ public abstract class RiddenBike extends Entity {
         // Landing. Level, it keeps its way. Crooked, it tips much further the way it leaned and loses some. Far too hard, the rider is off.
         if(!grounded&&landed){
             float impact=(float)-fall,hard=Mth.clamp((impact-SOFT)/(HARD-SOFT),0,1);
-            if(impact>s.hardFall){off(p,lean>=0?1:-1,Off.LANDING);return;}
+            if(impact>s.hardFall||hands>HANDS_OFF){off(p,lean>=0?1:-1,Off.LANDING);return;}
+            if(handsOff){handsOff=false;tricked(p,Trick.NO_HANDS);}
             if(hard>0){
                 float crooked=Math.abs(lean);
                 if(crooked>LEVEL){lean+=Math.signum(lean)*crooked*s.landTip*hard*LAND_TIP;speed*=1-.4F*Math.min(1,crooked)*Math.min(1,hard*3);}
@@ -395,11 +441,51 @@ public abstract class RiddenBike extends Entity {
         // Stopped is stopped (0.4.478): with a foot down the bike stands where it is, on the level or on a slope. It used to creep on
         // at whatever was left, which over the many ticks of turning round where it stood took it most of a block.
         if(landed&&speed<STOPPED)speed=0;
+        // Down is where this tick's move left it: a bike just put on the road has not yet been on the ground, and is not in the air.
+        if(tricks()&&trick(p,braking,landed,before))return;
         entityData.set(LEAN,Mth.clamp(lean,-1,1));entityData.set(SPEED,speed);entityData.set(CROUCH,charge/(float)CHARGE);
         if(Math.abs(lean)>=1)off(p,lean>0?1:-1,Off.OVER);
         else ridden(p);
     }
 
+    /**
+     * 0.4.785: a tick of tricks, after the ride's own: the wheelie, the stoppie, and the hands in the air. {@code before} is the speed
+     * the bike had before the brake and the road took their share this tick. True if the rider came off.
+     */
+    private boolean trick(ServerPlayer p,boolean braking,boolean down,float before){
+        float was=nose,shed=Math.max(0,before-speed);
+        if(!down){
+            // In the air the nose eases back to the line it is flying along; the hands come off while the key is held, and go back.
+            nose=nose>0?Math.max(0,nose-AIR_EASE):Math.min(0,nose+AIR_EASE);wheelieTicks=0;deepest=0;
+            hands=trickHeld?Math.min(1,hands+HANDS_RATE):Math.max(0,hands-HANDS_RATE);
+            if(hands>=1)handsOff=true;
+        }else{
+            hands=Math.max(0,hands-HANDS_RATE);handsOff=false;
+            boolean moving=speed>=STOPPED;
+            if(nose>0){
+                // A wheelie: up while the key is held and the bike is moving, else down at once.
+                if(!trickHeld||!moving)nose=Math.max(0,nose-SET_DOWN);
+                else{
+                    nose=nose<BALANCE?nose-WHEEL_SINK-WHEEL_SETTLE*nose:nose+(nose-BALANCE)*RISE+CREEP;
+                    if(braking)nose-=WHEELIE_BRAKE;
+                    if(nose>LOOP){off(p,lean>=0?1:-1,Off.BACK);return true;}
+                    nose=Math.max(0,nose);
+                    if(nose>0&&++wheelieTicks==WHEELIE_SEEN)tricked(p,Trick.WHEELIE);
+                }
+            }else if(nose<0||(trickHeld&&braking&&before>=STOPPIE_FROM)){
+                // A stoppie: the back rises by the way the brake takes off, and settles; let go of either, and it is down at once.
+                if(!trickHeld||!braking)nose=Math.min(0,nose+SET_DOWN);
+                else nose=Math.min(0,nose-STOPPIE_LIFT*shed+STOPPIE_SETTLE);
+                if(nose< -OVER_FRONT){off(p,lean>=0?1:-1,Off.OVER);return true;}
+                deepest=Math.min(deepest,nose);
+            }
+            if(nose==0)wheelieTicks=0;
+            // Either wheel back on the road: the landing's sound, and a stoppie brought down with the rider on is seen through.
+            if(was!=0&&nose==0){touched(.15F);if(deepest<= -STOPPIE_SEEN)tricked(p,Trick.STOPPIE);deepest=0;}
+        }
+        entityData.set(NOSE,nose);entityData.set(HANDS,hands);
+        return false;
+    }
     /**
      * How high (in the world) the sheet a bike rides is under the middle of the bike (a plank ramp's, the slide's chute: BikeSurface),
      * or NaN where there is none under it. The cell it is in, or the one below: a bike at the top of a cell is on the cell below, and a
@@ -499,8 +585,8 @@ public abstract class RiddenBike extends Entity {
     public void fold(double by){teleportTo(getX(),getY(),getZ()+by);onRoad=0;onSheet=0;resetFallDistance();}
     public void putBack(double x,double y,double z,float yaw){
         setYRot(yaw);yRotO=yaw;teleportTo(x,y,z);setDeltaMovement(Vec3.ZERO);setOnGround(true);resetFallDistance();
-        speed=0;lean=0;charge=0;coyote=-1;paceTicks=0;paceSide=0;lift=0;onRoad=0;onSheet=0;lastSide=0;
-        entityData.set(LEAN,0F);entityData.set(SPEED,0F);entityData.set(CROUCH,0F);
+        speed=0;lean=0;charge=0;coyote=-1;paceTicks=0;paceSide=0;lift=0;onRoad=0;onSheet=0;lastSide=0;nose=0;hands=0;deepest=0;wheelieTicks=0;handsOff=false;
+        entityData.set(LEAN,0F);entityData.set(SPEED,0F);entityData.set(CROUCH,0F);entityData.set(NOSE,0F);entityData.set(HANDS,0F);
     }
 
     /** Taken from under whoever is on it: it is gone without being stood anywhere, and everyone on it is left where they were. */
@@ -546,6 +632,8 @@ public abstract class RiddenBike extends Entity {
         double rise=getY()-y0,run=Math.hypot(getX()-x0,getZ()-z0);
         float to=run>.02?(float)Mth.clamp(Math.atan2(rise,Math.max(run,.1)),-.6,.6):0;
         pitchO=pitch;pitch+=(to-pitch)*.35F;
+        noseO=noseShown;noseShown+=(nose()-noseShown)*.5F;
+        handsO=handsShown;handsShown+=(hands()-handsShown)*.5F;
     }
     @Override public void lerpTo(double x,double y,double z,float yRot,float xRot,int steps){
         // 0.4.521: carried through the fold, or set down far off: there at once, and whoever is on it with it, not swept across what lies between.
@@ -567,4 +655,7 @@ public abstract class RiddenBike extends Entity {
     /** How far the rider is down over the bars, from nothing to one, and the bike's nose up (radians), as drawn. */
     public float shownCrouch(float partial){return Mth.lerp(partial,downO,down);}
     public float shownPitch(float partial){return Mth.lerp(partial,pitchO,pitch);}
+    /** 0.4.785: the trick's nose (radians, up for a wheelie) and how far the rider's hands are off the bars, as drawn. */
+    public float shownNose(float partial){return Mth.lerp(partial,noseO,noseShown);}
+    public float shownHands(float partial){return Mth.lerp(partial,handsO,handsShown);}
 }

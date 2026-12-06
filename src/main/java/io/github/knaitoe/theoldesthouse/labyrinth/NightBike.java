@@ -112,6 +112,8 @@ public final class NightBike extends RiddenBike {
     public boolean plain(){return entityData.get(PLAIN);}
 
     @Override protected Stats stats(){return plain()?Stats.PLAIN:make().stats;}
+    /** 0.4.785: Bike Night's bikes, the plain one too, do wheelies, stoppies and no hands (RiddenBike's tricks). */
+    @Override protected boolean tricks(){return true;}
     @Override protected double saddle(){return make().saddle()/16-.03;}
     @Override protected float load(){return getPassengers().size()>1?CARRYING:1;}
     @Override protected float cap(){return burning?stats().top*TURBO_TOP:0;}

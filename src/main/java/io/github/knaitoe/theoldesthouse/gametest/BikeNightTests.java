@@ -6965,6 +6965,158 @@ public final class BikeNightTests {
     @AfterBatch(batch="found_bike") public static void foundBikeDone(ServerLevel l){close(l);done();}
     @AfterBatch(batch="found_bike_ride") public static void foundBikeRideDone(ServerLevel l){close(l);done();}
 
+    // ------------------------------------------------------------------------------------------------ 0.4.785, tricks
+    /** A reader on a bike on its own strip, going north at {@code speed}, upright. */
+    private static NightBike trickBike(Strip s,ServerPlayer[] p,NightBike[] b,int i,String name,NightBike.Make make,float speed){
+        p[i]=s.reader(name);b[i]=s.on(p[i],make,i*2-1,0);b[i].steady(0,speed);return b[i];
+    }
+    /** Keeps a bike upright: the trick cases watch its nose, not its balance. */
+    private static void upright(RiddenBike b){b.steady(0,b.speedNow());}
+    private static int side=1;
+    private static void push(RiddenBike b){side=-side;b.pedal(side);}
+
+    /** Trick held, a push lifts the front; two pushes a second hold it up for three seconds; with none, it comes down. */
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    public static void aWheelieRisesWithThePedalsAndSinksWithout(GameTestHelper h){
+        var s=new Strip(h,20,80);final NightBike[] b={null};final ServerPlayer[] p={null};final float[] lo={9},hi={-9};final int[] t={0};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
+            s.lay();trickBike(s,p,b,0,"trick_wheelie",NightBike.Make.WASP,RiddenBike.STEADY);
+        }).thenIdle(2).thenExecute(()->{
+            b[0].keys(false,false,true);upright(b[0]);push(b[0]);
+            h.assertTrue(b[0].noseNow()>=RiddenBike.WHEELIE_POP-1e-4F,"the trick key and a push bring the front wheel up: "+b[0].noseNow());
+        }).thenExecuteFor(60,()->{
+            upright(b[0]);if(++t[0]%10==0)push(b[0]);lo[0]=Math.min(lo[0],b[0].noseNow());hi[0]=Math.max(hi[0],b[0].noseNow());
+        }).thenExecute(()->{
+            h.assertTrue(p[0].getVehicle()==b[0]&&lo[0]>=.2F&&hi[0]<RiddenBike.LOOP,"two pushes a second hold it up and short of the top: "+lo[0]+" to "+hi[0]);
+            lo[0]=9;
+        }).thenExecuteFor(40,()->{upright(b[0]);lo[0]=Math.min(lo[0],b[0].noseNow());}).thenExecute(()->{
+            h.assertTrue(lo[0]==0&&b[0].noseNow()==0&&p[0].getVehicle()==b[0]&&b[0].speedNow()>=RiddenBike.STOPPED,"with no pushes it sinks back to the road while still rolling, the rider on: "+b[0].noseNow());
+        }).thenSucceed();
+    }
+
+    /** Pushed every other tick, the front comes up past the top, and the rider goes off the back. */
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    public static void pushingTooHardGoesOffTheBack(GameTestHelper h){
+        var s=new Strip(h,21,60);final NightBike[] b={null};final ServerPlayer[] p={null};final int[] t={0};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
+            s.lay();trickBike(s,p,b,0,"trick_back",NightBike.Make.WASP,RiddenBike.STEADY);
+        }).thenIdle(2).thenExecute(()->b[0].keys(false,false,true))
+          .thenWaitUntil(()->{if(p[0].getVehicle()==b[0]){upright(b[0]);if(t[0]++%2==0)push(b[0]);}h.assertTrue(!p[0].isPassenger(),"waiting for it to go over: "+b[0].noseNow());})
+          .thenIdle(1).thenExecute(()->h.assertTrue(t[0]<40&&said(p[0],NightBikes.BACK),"off the back, and told so, within two seconds: "+t[0]))
+          .thenSucceed();
+    }
+
+    /** In a wheelie, the brake brings the front down faster than letting it sink. */
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    public static void theBrakeBringsTheFrontDown(GameTestHelper h){
+        var s=new Strip(h,22,60);final NightBike[] b={null,null};final ServerPlayer[] p={null,null};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
+            s.lay();for(int i=0;i<2;i++)trickBike(s,p,b,i,"trick_brake"+i,NightBike.Make.WASP,RiddenBike.STEADY);
+        }).thenIdle(2).thenExecute(()->{
+            for(var bike:b){bike.keys(false,false,true);upright(bike);bike.pedal(1);}
+            p[1].setPlayerInput(0,-1,false,false);
+        }).thenExecuteFor(4,()->{for(var bike:b)upright(bike);}).thenExecute(()->{
+            p[1].setPlayerInput(0,0,false,false);
+            h.assertTrue(b[0].noseNow()>0&&b[1].noseNow()<b[0].noseNow()-.1F,"braked, it comes down faster: "+b[1].noseNow()+" against "+b[0].noseNow());
+        }).thenSucceed();
+    }
+
+    /** The trick key and the brake from a steady pace: the back comes up a little and settles as it stops, the rider still on. */
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    public static void aStoppieFromASteadyPaceIsSafe(GameTestHelper h){
+        var s=new Strip(h,23,60);final NightBike[] b={null};final ServerPlayer[] p={null};final float[] lo={9};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
+            s.lay();trickBike(s,p,b,0,"trick_stoppie",NightBike.Make.WASP,RiddenBike.STEADY);
+        }).thenIdle(2).thenExecute(()->{b[0].keys(false,false,true);upright(b[0]);p[0].setPlayerInput(0,-1,false,false);lo[0]=0;})
+          .thenWaitUntil(()->{
+            if(p[0].getVehicle()==b[0]){upright(b[0]);lo[0]=Math.min(lo[0],b[0].noseNow());}
+            h.assertTrue(p[0].getVehicle()!=b[0]||(b[0].speedNow()==0&&b[0].noseNow()==0&&lo[0]<0),"waiting for it to stop and come down: "+b[0].noseNow());
+        }).thenExecute(()->{
+            p[0].setPlayerInput(0,0,false,false);
+            h.assertTrue(p[0].getVehicle()==b[0]&&lo[0]< -.1F,"the back came up and down again, the rider on: "+lo[0]);
+        }).thenSucceed();
+    }
+
+    /** The same from flat out: the rider goes over the bars. */
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    public static void aStoppieFromFlatOutGoesOverTheBars(GameTestHelper h){
+        var s=new Strip(h,24,60);final NightBike[] b={null};final ServerPlayer[] p={null};final int[] t={0};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
+            s.lay();trickBike(s,p,b,0,"trick_over",NightBike.Make.WASP,RiddenBike.TOP);
+        }).thenIdle(1).thenExecute(()->{b[0].steady(0,RiddenBike.TOP);b[0].keys(false,false,true);p[0].setPlayerInput(0,-1,false,false);})
+          .thenWaitUntil(()->{t[0]++;if(p[0].getVehicle()==b[0])upright(b[0]);h.assertTrue(!p[0].isPassenger(),"waiting for them to go over: "+b[0].noseNow());})
+          .thenIdle(1).thenExecute(()->{p[0].setPlayerInput(0,0,false,false);h.assertTrue(t[0]<30&&said(p[0],NightBikes.OVER),"over the bars, and told so: "+t[0]);})
+          .thenSucceed();
+    }
+
+    /** A full hop with the trick key held: the hands come right off; let go in time, they are back on the bars for the landing. */
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    public static void noHandsInTheAirAndBackBeforeLanding(GameTestHelper h){
+        var s=new Strip(h,25,60);final NightBike[] b={null};final ServerPlayer[] p={null};final float[] most={0};final boolean[] up={false};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
+            s.lay();trickBike(s,p,b,0,"trick_hands",NightBike.Make.WASP,.3F);b[0].keys(true,false,false);
+        }).thenExecuteFor(RiddenBike.CHARGE+1,()->b[0].steady(0,.3F)).thenExecute(()->b[0].keys(false,false,true))
+          .thenWaitUntil(()->{
+            upright(b[0]);if(!b[0].onGround())up[0]=true;most[0]=Math.max(most[0],b[0].handsNow());
+            if(b[0].handsNow()>=1)b[0].keys(false,false,false);
+            h.assertTrue(up[0]&&b[0].onGround(),"waiting for it to come down");
+        }).thenExecute(()->h.assertTrue(most[0]>=1&&p[0].getVehicle()==b[0]&&b[0].handsNow()==0,"the hands came right off and were back on for the landing: "+most[0]))
+          .thenSucceed();
+    }
+
+    /** Held through the landing, the rider comes down with no hands on the bars and goes over them. */
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    public static void landingWithNoHandsThrowsTheRider(GameTestHelper h){
+        var s=new Strip(h,26,60);final NightBike[] b={null};final ServerPlayer[] p={null};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
+            s.lay();trickBike(s,p,b,0,"trick_thrown",NightBike.Make.WASP,.3F);b[0].keys(true,false,false);
+        }).thenExecuteFor(RiddenBike.CHARGE+1,()->b[0].steady(0,.3F)).thenExecute(()->b[0].keys(false,false,true))
+          .thenWaitUntil(()->{if(p[0].getVehicle()==b[0])upright(b[0]);h.assertTrue(!p[0].isPassenger(),"waiting for the landing");})
+          .thenIdle(1).thenExecute(()->h.assertTrue(said(p[0],NightBikes.LANDING),"thrown on landing with no hands, and told so"))
+          .thenSucceed();
+    }
+
+    /** The trick key held while just riding, with no push or brake, and while stopped: nothing happens. */
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    public static void theTrickKeyAloneDoesNothing(GameTestHelper h){
+        var s=new Strip(h,27,60);final NightBike[] b={null};final ServerPlayer[] p={null};final float[] most={0};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
+            s.lay();trickBike(s,p,b,0,"trick_alone",NightBike.Make.WASP,RiddenBike.STEADY);b[0].keys(false,false,true);
+        }).thenExecuteFor(40,()->{upright(b[0]);most[0]=Math.max(most[0],Math.max(Math.abs(b[0].noseNow()),b[0].handsNow()));})
+          .thenExecute(()->b[0].steady(0,0))
+          .thenExecuteFor(10,()->most[0]=Math.max(most[0],Math.max(Math.abs(b[0].noseNow()),b[0].handsNow())))
+          .thenExecute(()->h.assertTrue(most[0]==0&&p[0].getVehicle()==b[0]&&b[0].nose()==0&&b[0].hands()==0,"riding or stopped, the key alone does nothing: "+most[0]))
+          .thenSucceed();
+    }
+
+    /** Up near the balance point, letting go of the key brings the front wheel down at once, and the rider stays on. */
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    public static void lettingGoBringsTheWheelDown(GameTestHelper h){
+        var s=new Strip(h,28,60);final NightBike[] b={null};final ServerPlayer[] p={null};final int[] t={0};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
+            s.lay();trickBike(s,p,b,0,"trick_letgo",NightBike.Make.WASP,RiddenBike.STEADY);
+        }).thenIdle(2).thenExecute(()->{b[0].keys(false,false,true);upright(b[0]);push(b[0]);})
+          .thenWaitUntil(()->{upright(b[0]);if(++t[0]%4==0&&b[0].noseNow()<.75F)push(b[0]);h.assertTrue(b[0].noseNow()>=.75F,"waiting for it to come up near the balance point: "+b[0].noseNow());})
+          .thenExecute(()->{b[0].keys(false,false,false);t[0]=0;})
+          .thenWaitUntil(()->{upright(b[0]);t[0]++;h.assertTrue(b[0].noseNow()==0,"waiting for the front wheel");})
+          .thenExecute(()->h.assertTrue(t[0]<=10&&p[0].getVehicle()==b[0],"down within half a second, the rider on: "+t[0]))
+          .thenSucceed();
+    }
+
+    /** Borrasca's bike does no tricks: the key held and the pedals pushed, its front wheel stays down. */
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=900)
+    public static void onlyBikeNightsBikesDoTricks(GameTestHelper h){
+        var s=new Strip(h,29,60);final BorrascaBike[] b={null};final ServerPlayer[] p={null};final float[] most={0};final int[] t={0};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
+            s.lay();p[0]=s.reader("trick_borrasca");var bike=BorrascaRegistry.BIKE.get().create(s.l);
+            bike.setUp(p[0],BorrascaBike.PATRICK,180);bike.moveTo(s.at.getX()+.5,s.at.getY(),s.at.getZ()+.5,180,0);s.l.addFreshEntity(bike);
+            h.assertTrue(p[0].startRiding(bike,true),"on Patrick's bike");b[0]=bike;bike.steady(0,RiddenBike.STEADY);bike.keys(false,false,true);
+        }).thenExecuteFor(20,()->{upright(b[0]);if(++t[0]%3==0)push(b[0]);most[0]=Math.max(most[0],Math.abs(b[0].noseNow()));})
+          .thenExecute(()->h.assertTrue(most[0]==0&&b[0].nose()==0,"its front wheel stays on the road: "+most[0]))
+          .thenSucceed();
+    }
+    @AfterBatch(batch="bike_tricks") public static void tricksDone(ServerLevel l){close(l);}
+
     // ------------------------------------------------------------------------------------------------ 0.4.521, the cemetery's fold
     /** The back of the town's cemetery: its last rows, its back railings, the lane, the lane's wall and the wood behind it. */
     private static AABB backOfTown(LiteraryTests.Fixture f){var b=f.base(P);return new AABB(b.getX()+CalderGraves.W-3,b.getY()-5,b.getZ()+CalderGraves.WOOD_N-3,b.getX()+CalderGraves.E+4,b.getY()+CalderGraves.TOP+2,b.getZ()+CalderGraves.SMALL_ROW+2);}

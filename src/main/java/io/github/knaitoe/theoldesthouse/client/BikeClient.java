@@ -72,7 +72,7 @@ public final class BikeClient {
         if(!pedalling){wasPedalling=false;return;}
         boolean open=mc.screen==null;
         boolean jump=open&&p.input!=null&&p.input.jumping,turbo=open&&mc.options.keySprint.isDown();
-        if(!wasPedalling||jump!=sentJump||turbo!=sentTurbo){PacketDistributor.sendToServer(new BikeKeysPayload(jump,turbo));sentJump=jump;sentTurbo=turbo;}
+        if(!wasPedalling||jump!=sentJump||turbo!=sentTurbo){PacketDistributor.sendToServer(new BikeKeysPayload(jump,turbo,false));sentJump=jump;sentTurbo=turbo;}
         wasPedalling=true;
     }
 

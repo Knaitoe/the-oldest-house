@@ -44,6 +44,8 @@ public final class NightBikes {
     public static String look(NightBike.Make make){return LOOK[make.ordinal()];}
     public static final String STOOD="You pick it up and kick the stand down.";
     public static final String OVER="It goes over, and you go with it.",HEAD_ON="Straight into it. You go over the bars.",LANDING="It comes down too hard. You go over the bars.";
+    /** 0.4.785: a wheelie pushed past the top. */
+    public static final String BACK="It comes up and over, and you go off the back.";
     public static final String PEGS="You step up onto the pegs and hold on.";
 
     // What a reader has already been shown, kept with the reader: a bit for each bike looked at, one for the keys and one for the Rattler's.
@@ -95,7 +97,7 @@ public final class NightBikes {
     }
 
     static void cameOff(ServerPlayer p,NightBike bike,RiddenBike.Off why){
-        cue(p,switch(why){case HEAD_ON->HEAD_ON;case LANDING->LANDING;default->OVER;});
+        cue(p,switch(why){case HEAD_ON->HEAD_ON;case LANDING->LANDING;case BACK->BACK;default->OVER;});
         night.cameOff(p,bike,why);
     }
     static void onPegs(ServerPlayer p,NightBike bike){
