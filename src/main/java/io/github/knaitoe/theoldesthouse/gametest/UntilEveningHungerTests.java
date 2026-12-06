@@ -34,7 +34,7 @@ public final class UntilEveningHungerTests {
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"Lowry is resident"))
             .thenExecute(()->{
                 var p=NativeTestPlayers.survival(h,name);var d=p.getFoodData();d.setFoodLevel(food);d.setSaturation(saturation);d.setExhaustion(exhaustion);
-                f.players.add(p);f.arrive(p,P);c[0]=p;})
+                f.players.add(p);f.arrive(p,P);UntilEveningTests.noted(f,p);c[0]=p;})
             .thenWaitUntil(()->h.assertTrue(UntilEvening.leg(f.base(P))==LowryRide.Leg.TO_KIOSK,"the ride begins"))
             .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryRide.TO_KIOSK_TICKS))
             .thenWaitUntil(()->h.assertTrue(UntilEvening.leg(f.base(P))==LowryRide.Leg.AT_KIOSK,"at the kiosk"))

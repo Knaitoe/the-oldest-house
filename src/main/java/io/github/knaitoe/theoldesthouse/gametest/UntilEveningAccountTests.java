@@ -28,6 +28,8 @@ public final class UntilEveningAccountTests {
     @AfterBatch(batch="until_evening_account_once") public static void once(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_account_cut") public static void cut(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_account_lines") public static void lines(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_account_note") public static void note(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_account_note_once") public static void noteOnce(ServerLevel l){UntilEveningTests.close();}
 
     /** The accounts a reader carries. */
     static int accounts(ServerPlayer p){
@@ -153,5 +155,36 @@ public final class UntilEveningAccountTests {
         fed.remove("5");own.put("Fed",fed);
         h.assertTrue(!LowryAccount.lines(own).contains(line)&&LowryAccount.lines(own).contains("I went out hungry."),"not everybody: "+LowryAccount.lines(own));
         h.succeed();
+    }
+
+    /** How far into its leg the ride is, for this reader. */
+    static long legTicks(LiteraryTests.Fixture f,ServerPlayer p){return f.level(P).getGameTime()-UntilEvening.ride(f.base(P),p).legStart();}
+    static boolean noteOpen(ServerPlayer p){
+        if(!(p.containerMenu instanceof LiteraryVignettes.Pages pages))return false;var c=pages.original().get(DataComponents.WRITTEN_BOOK_CONTENT);
+        return c!=null&&c.title().raw().equals("A note on the door");
+    }
+
+    /** A reader who has never read it: the note opens as they come aboard, and the first leg's clock stands until it is read. */
+    @GameTest(template="empty",batch="until_evening_account_note",timeoutTicks=3000)
+    public static void aNoteBeforeTheBus(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var start=new long[1];
+        UntilEveningTests.riding(h,f,c,"unread",false)
+            .thenExecute(()->{h.assertTrue(noteOpen(c[0]),"the note is open as they come aboard: "+c[0].containerMenu);start[0]=legTicks(f,c[0]);})
+            .thenIdle(100)
+            .thenExecute(()->{long t=legTicks(f,c[0]);h.assertTrue(Math.abs(t-start[0])<=1,"the first leg's clock stands while it is unread: "+start[0]+" then "+t);
+                h.assertTrue(UntilEvening.leg(f.base(P))==LowryRide.Leg.TO_KIOSK,"still on the first leg");
+                UntilEveningTests.noted(f,c[0]);start[0]=legTicks(f,c[0]);})
+            .thenIdle(40)
+            .thenExecute(()->{long t=legTicks(f,c[0]);h.assertTrue(t-start[0]>=39,"and runs once it is read: "+start[0]+" then "+t);})
+            .thenSucceed();
+    }
+    /** Read once, never shown again: a second arrival opens nothing. */
+    @GameTest(template="empty",batch="until_evening_account_note_once",timeoutTicks=3000)
+    public static void readOnce(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningTests.riding(h,f,c,"once")
+            .thenExecute(()->{var p=c[0];var own=f.own(p,P);UntilEvening.arrive(p,f.base(P),own);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);
+                h.assertTrue(p.containerMenu==p.inventoryMenu,"nothing opens on a second arrival: "+p.containerMenu);})
+            .thenSucceed();
     }
 }

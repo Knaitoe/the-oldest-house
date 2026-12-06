@@ -21,6 +21,14 @@ public final class LowryTexts {
             "Through passengers wait in the waiting room. Staff only past the steel door.\n\nThe next service is posted on the board."));
     }
 
+    // ------------------------------------------------------------------------------------------------ 0.4.778: the content note
+    /** On the coach's door as a reader comes aboard, until they have read it to the end (UntilEvening.arrive). */
+    public static ItemStack contentNote(){
+        return HouseWriting.book("A note on the door","The House",pages(
+            "CONTENT NOTE\n\nStarvation and death by cold, of adults and of children. People eating their dead: it is said and never shown, and you can take part knowingly. A beating you can join or stand against. Nothing sexual. No killing or butchery is shown.",
+            "One sitting of forty-five minutes to an hour, kept if you log out. Until you step down at the terminal you can leave by the coach's rear door. After that the ways out are the bus out and the cut."));
+    }
+
     // ------------------------------------------------------------------------------------------------ 0.4.771: what the people say
     /** The people's names as they give them (LowryPeople's who); the crowd are passengers. */
     public static final String[] NAMES={"Walt","Odile","Benny","Ro","Mrs. Tran","Daniel","Rudd","Dena","Cope","Gil","Marnie","Lyle","Ada",

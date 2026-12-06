@@ -75,7 +75,7 @@ public final class UntilEveningTests {
         h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"Lowry is resident"))
             .thenExecute(()->{
-                var p=f.player("rider",P);var b=f.base(P);
+                var p=f.player("rider",P);noted(f,p);var b=f.base(P);
                 h.assertTrue(IndianLakeRooms.bounds(b,P).contains(p.position()),"inside the place");
                 h.assertTrue(p.getY()>=b.getY(),"at the floor or above");
                 h.assertFalse(l.getBlockState(b.offset(0,-1,-3)).isAir(),"something solid underfoot");
@@ -359,14 +359,17 @@ public final class UntilEveningTests {
     static boolean frontOpen(ServerLevel l,BlockPos o){return LowryBlock.stage(l.getBlockState(o.offset(LowryCoach.FRONT_DOOR)))==1;}
     static boolean aboard(LiteraryTests.Fixture f,ServerPlayer p,BlockPos coach){return LowryCoach.aboard(f.base(P).offset(coach),p.position());}
     static LowryRide.Leg leg(LiteraryTests.Fixture f){return UntilEvening.leg(f.base(P));}
-    /** Lowry built and resident, and readers in it, the ride begun. */
-    static GameTestSequence riding(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
+    /** Lowry built and resident, and readers in it, the ride begun; 0.4.778: each has read the note on the door before. */
+    static GameTestSequence riding(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){return riding(h,f,c,prefix,true);}
+    static GameTestSequence riding(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix,boolean noted){
         var l=f.level(P);
         return h.startSequence().thenExecute(()->{f.build(P);f.chunks.hold(l,box(f));})
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"Lowry is resident"))
-            .thenExecute(()->{for(int i=0;i<c.length;i++)c[i]=f.player(prefix+i,P);})
+            .thenExecute(()->{for(int i=0;i<c.length;i++){c[i]=f.player(prefix+i,P);if(noted)noted(f,c[i]);}})
             .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.TO_KIOSK,"the ride begins"));
     }
+    /** 0.4.778: the note on the coach's door read to the end and put away, as a reader who read it on an earlier stay has it. */
+    static void noted(LiteraryTests.Fixture f,ServerPlayer p){var own=f.own(p,P);own.putBoolean("Read_ContentNote",true);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);p.closeContainer();}
 
     /** The coach runs to the kiosk and stops; the reader is aboard K where they stood in R, facing the same way; K's door opens, and
      * shuts once the stop has been long enough; the coach goes on, and stops in the bay, where B's door opens. */
@@ -438,7 +441,7 @@ public final class UntilEveningTests {
         riding(h,f,c,"first")
             .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryRide.TO_KIOSK_TICKS))
             .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.AT_KIOSK,"stopped at the kiosk"))
-            .thenExecute(()->{var late=f.player("late",P);h.assertTrue(aboard(f,late,LowrySite.K)&&!aboard(f,late,LowrySite.R),"the late reader stands in K: "+rel(late,f.base(P)));
+            .thenExecute(()->{var late=f.player("late",P);noted(f,late);h.assertTrue(aboard(f,late,LowrySite.K)&&!aboard(f,late,LowrySite.R),"the late reader stands in K: "+rel(late,f.base(P)));
                 h.assertTrue(UntilEvening.places(f.base(P)).size()==2,"a place for each");})
             .thenSucceed();
     }
@@ -496,7 +499,7 @@ public final class UntilEveningTests {
             .thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"full");var inv=p[0].getInventory();
                 for(int i=0;i<36;i++)inv.setItem(i,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE,64));
                 p[0].setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE,64));
-                f.players.add(p[0]);f.arrive(p[0],P);
+                f.players.add(p[0]);f.arrive(p[0],P);noted(f,p[0]);
                 h.assertTrue(use(f,p[0],LowrySite.KIOSK_CANDY),"a candy bar bought with no room to carry it");
                 var near=l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,p[0].getBoundingBox().inflate(8));
                 h.assertTrue(near.isEmpty(),"nothing dropped: "+near);
