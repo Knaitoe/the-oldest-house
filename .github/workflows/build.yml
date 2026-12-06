@@ -858,7 +858,7 @@ jobs:
                       if texture.startswith('the_oldest_house:'):
                           assert z.read('assets/the_oldest_house/textures/'+texture.split(':',1)[1]+'.png').startswith(b'\x89PNG\r\n\x1a\n')
               furniture=json.loads(z.read('assets/the_oldest_house/blockstates/household_furniture.json'))['variants']
-              assert len(furniture)==60, 'four directions for all fifteen furniture kinds'
+              assert len(furniture)==68, 'four directions for all seventeen furniture kinds'
               for variant in furniture.values():
                   name=variant['model'].split(':',1)[1]
                   model=json.loads(z.read(f'assets/the_oldest_house/models/{name}.json'))
@@ -1707,7 +1707,7 @@ jobs:
           expected_version = next(line.split('=', 1)[1].strip() for line in Path('gradle.properties').read_text().splitlines() if line.startswith('mod_version='))
           completed=re.findall(r'All (\d+) required tests passed',Path('build/seam-native.log').read_text())
           declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/SeamDoorTests.java').read_text()))
-          assert declared==4 and completed and int(completed[-1])==declared, (completed,declared)
+          assert declared==7 and completed and int(completed[-1])==declared, (completed,declared)
           jars=[p for p in Path('build/libs').glob('this_house_has_ghosts_in_it-*.jar') if not p.stem.endswith(('-sources','-javadoc'))]
           assert len(jars)==1, jars
           jar=jars[0]
