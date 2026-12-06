@@ -7724,5 +7724,23 @@
         "stream": false
       }
     ]
+  },
+  "house_read.door_creak": {
+    "subtitle": "subtitles.the_oldest_house.house_read.door_creak",
+    "sounds": [
+      {
+        "name": "the_oldest_house:house_read/door_creak",
+        "stream": false
+      }
+    ]
+  },
+  "house_read.tv_static": {
+    "subtitle": "subtitles.the_oldest_house.house_read.tv_static",
+    "sounds": [
+      {
+        "name": "the_oldest_house:house_read/tv_static",
+        "stream": false
+      }
+    ]
   }
 }

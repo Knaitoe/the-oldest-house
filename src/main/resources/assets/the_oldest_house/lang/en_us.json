@@ -2328,5 +2328,7 @@
   "subtitles.the_oldest_house.house_read.drip": "A tap drips",
   "subtitles.the_oldest_house.house_read.tv_off": "A television clicks off",
   "subtitles.the_oldest_house.house_read.door_chain": "A door chain comes off",
-  "subtitles.the_oldest_house.house_read.slam": "A door slams"
+  "subtitles.the_oldest_house.house_read.slam": "A door slams",
+  "subtitles.the_oldest_house.house_read.door_creak": "A door creaks open",
+  "subtitles.the_oldest_house.house_read.tv_static": "Television static"
 }

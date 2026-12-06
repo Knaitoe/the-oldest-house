@@ -66,6 +66,10 @@ def tiles(out):
    for x in range(16):v=65+((x*17+y*29+frame*31)%67);d.point((x,y),fill=(v,v+3,v-2,255))
   snow.paste(im,(0,frame*16))
  out['snow']=snow
+ # 0.4.783 (docs/FURTHER_DOWN_0_4_783.md): the knock hall's set, off: dark glass, a little green, a soft highlight in its upper corner.
+ off=Image.new('RGBA',(16,16),'#1c2120');d=ImageDraw.Draw(off)
+ d.rectangle((1,1,14,14),fill='#232a28');d.line((2,2,5,2),fill='#3a4441');d.line((2,3,3,3),fill='#323b38');d.line((1,15,15,15),fill='#151918')
+ out['screen_off']=off
 
 def models(out,model,cube):
  def C(a,b,t):return cube(a,b,t)
@@ -83,6 +87,7 @@ def models(out,model,cube):
   if i==2:e[-2]=C([2,11,14.05],[12,21,14.2],'notice')
   if i==3:e[-2]=C([2,11,14.05],[12,21,14.2],'snow')
   M('crt'+('' if i==0 else '_channel_'+str(i)),e)
+ off=[dict(x) for x in cart];off[-2]=C([2,11,14.05],[12,21,14.2],'screen_off');M('crt_off',off)
  M('cooler',[C([3,0,3],[13,15,13],'porcelain'),C([4,15,4],[12,16,12],'metal'),C([5,16.1,5],[11,24,11],'glass'),C([6,9,13.1],[8,10,15],'brass'),C([9,9,13.1],[11,10,15],'sage'),C([4,5,13.1],[12,6,15.5],'metal')])
  M('paper',[C([2,0,3],[14,.4,12],'newsprint')]);M('magazines',[C([2,0,2],[13,.8,13],'sage'),C([3,.85,3],[14,1.3,14],'magazine_cover')])
  glasses=[C([2,0,7],[6,.5,10],'rubber'),C([10,0,7],[14,.5,10],'rubber'),C([6,.1,8],[10,.4,8.7],'brass'),C([2,.55,9.2],[2.5,2,14],'rubber'),C([13.5,.55,9.2],[14,2,14],'rubber')]

@@ -29,10 +29,17 @@ public final class HallwayPainting {
      * and {@code toward} the way it faces (a unit vector toward whoever sees it), each layer drawn {@code step} nearer them than the last.
      */
     public static void paint(PoseStack.Pose pose,MultiBufferSource buffers,Vec3 origin,Vec3 right,Vec3 up,Vec3 toward,float step){
+        paint(pose,buffers,origin,right,up,toward,step,Blocks.WHITE_TERRACOTTA.defaultBlockState(),Blocks.SPRUCE_PLANKS.defaultBlockState(),
+            Blocks.SPRUCE_SLAB.defaultBlockState(),Blocks.RED_CARPET.defaultBlockState(),sprite(Blocks.LANTERN.defaultBlockState()));
+    }
+    /**
+     * 0.4.783: the same, in a hall's own materials: its walls, floor and ceiling, the runner down the middle (null for none) and its
+     * lamps (a sprite, since a lamp's block may not show its glass as its particle).
+     */
+    public static void paint(PoseStack.Pose pose,MultiBufferSource buffers,Vec3 origin,Vec3 right,Vec3 up,Vec3 toward,float step,BlockState walls,BlockState floors,BlockState ceilings,@javax.annotation.Nullable BlockState runner,TextureAtlasSprite lamp){
         var out=buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
-        var wall=sprite(Blocks.WHITE_TERRACOTTA.defaultBlockState());var floor=sprite(Blocks.SPRUCE_PLANKS.defaultBlockState());
-        var ceiling=sprite(Blocks.SPRUCE_SLAB.defaultBlockState());var carpet=sprite(Blocks.RED_CARPET.defaultBlockState());
-        var dark=sprite(Blocks.BLACK_CONCRETE.defaultBlockState());var lamp=sprite(Blocks.LANTERN.defaultBlockState());
+        var wall=sprite(walls);var floor=sprite(floors);var ceiling=sprite(ceilings);
+        var dark=sprite(Blocks.BLACK_CONCRETE.defaultBlockState());
         var face=new Face(pose,out,origin,right,up,toward,step);
         face.quad(0,0,1,1,0,dark,.20F);
         face.shape(new float[]{0,0,0,1,FAR_X0,FAR_Y1,FAR_X0,FAR_Y0},1,wall,.56F);
@@ -40,14 +47,14 @@ public final class HallwayPainting {
         face.shape(new float[]{0,0,1,0,FAR_X1,FAR_Y0,FAR_X0,FAR_Y0},2,floor,.48F);
         face.shape(new float[]{1,1,0,1,FAR_X0,FAR_Y1,FAR_X1,FAR_Y1},2,ceiling,.37F);
         face.quad(FAR_X0,FAR_Y0,FAR_X1,FAR_Y1,3,wall,.18F);
-        face.shape(new float[]{.40F,.005F,.60F,.005F,.52F,FAR_Y0+.003F,.48F,FAR_Y0+.003F},4,carpet,.62F);
+        if(runner!=null)face.shape(new float[]{.40F,.005F,.60F,.005F,.52F,FAR_Y0+.003F,.48F,FAR_Y0+.003F},4,sprite(runner),.62F);
         // The lamps along the ceiling, smaller as they go.
         for(int i=0;i<4;i++){
             float t=.28F+i*.17F,cy=.825F+(.53F-.825F)*t,size=.095F*(1-t)+.018F;
             face.quad(.5F-size,cy-size*.5F,.5F+size,cy+size*.5F,5,lamp,1);
         }
     }
-    private static TextureAtlasSprite sprite(BlockState state){return Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(state).getParticleIcon();}
+    static TextureAtlasSprite sprite(BlockState state){return Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(state).getParticleIcon();}
 
     private record Face(PoseStack.Pose pose,VertexConsumer out,Vec3 origin,Vec3 right,Vec3 up,Vec3 toward,float step){
         void quad(float u0,float v0,float u1,float v1,int layer,TextureAtlasSprite s,float shade){shape(new float[]{u0,v0,u1,v0,u1,v1,u0,v1},layer,s,shade,true);}

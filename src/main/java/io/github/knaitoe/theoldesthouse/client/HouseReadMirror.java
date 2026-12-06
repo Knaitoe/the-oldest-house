@@ -34,6 +34,8 @@ public final class HouseReadMirror implements BlockEntityRenderer<HouseReadPropB
         if(HouseReadKitchenClient.draws(state.getValue(HouseReadPropBlock.PART))){HouseReadKitchenClient.render(be,pose,out,light);return;}
         // 0.4.185: the wall clocks' hands move over their painted faces; the kitchen's says a little after four, the rest are office clocks.
         if(state.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.WALL_CLOCK){ClockHands.wall(be,pose,out,light);return;}
+        // 0.4.783: the knock hall's set, between its two spells of snow: the hall from behind, the reader standing in it.
+        if(HouseReadHallTelevision.showing(state)){HouseReadHallTelevision.draw(state,pose,out,standard,slim);return;}
         if(state.getValue(HouseReadPropBlock.PART)!=HouseReadPropBlock.Part.MIRROR||state.getValue(HouseReadPropBlock.TURNED))return;
         // 0.4.161: a true plane mirror. The glass asks to be reflected and, once it is the nearest glass in front of the camera,
         // shows the room and the people in it as the glass would, the reader as the House's version of them.

@@ -11,7 +11,8 @@
 
 0.4.783, the old woman's door (docs/FURTHER_DOWN_0_4_783.md):
 - a door chain slid off its track and let drop: links rattling, the slide, a clink against the frame;
-- a door slammed hard: the crack of the edge in the frame, a heavy thump, the frame rattling after it.
+- a door slammed hard: the crack of the edge in the frame, a heavy thump, the frame rattling after it;
+- the television door: a door creaking slowly open on dry hinges, and a television's static, a hiss with the screen's crackle in it.
 
 No sound here is a voice. Synthesized from oscillators and noise with Movie Night's building blocks; no recordings. Run from the
 repository root or tools/. Existing files are kept, so the committed sounds only change when they are deleted first.
@@ -33,6 +34,8 @@ ROWS = {
     'tv_off': 'A television clicks off',
     'door_chain': 'A door chain comes off',
     'slam': 'A door slams',
+    'door_creak': 'A door creaks open',
+    'tv_static': 'Television static',
 }
 ASSET_ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
 
@@ -201,8 +204,39 @@ def slam():
     return band(out, 40, 7000)
 
 
+def door_creak():
+    # A door swinging slowly open on dry hinges: a rasping groan that slides up and back down in pitch as it goes, catching twice.
+    total = 1.6
+    n = seconds(total)
+    t = times(n)
+    pitch = 260 + 140 * np.sin(np.pi * t / total) + 40 * np.sin(2 * np.pi * 1.3 * t)
+    phase = 2 * np.pi * np.cumsum(pitch) / RATE
+    rasp = sum(np.sign(np.sin(k * phase)) * w for k, w in ((1, 1), (2, .5), (3, .3)))
+    stick = .6 + .4 * (np.sin(2 * np.pi * 31 * t) > -.2)
+    for at in (.45, 1.05):
+        i = int(at * RATE)
+        stick[i:i + seconds(.06)] *= .15
+    out = rasp * stick * adsr(n, .08, .25) * .4 + band(rng.standard_normal(n), 1200, 4000) * adsr(n, .05, .2) * .08
+    return band(out, 180, 3600)
+
+
+def tv_static():
+    # A television on a channel with nothing on it, as heard across a small room: an even hiss, the screen's fine crackle in it, and
+    # the low buzz of the set.
+    n = seconds(2.4)
+    t = times(n)
+    hiss = band(rng.standard_normal(n), 2000, 9000) * .5
+    crackle = np.zeros(n)
+    for _ in range(70):
+        m = seconds(.004)
+        place(crackle, band(rng.standard_normal(m), 3000, 8000) * envelope(m, .0002, .0015) * rng.uniform(.3, .9), rng.uniform(0, 2.35))
+    buzz = .08 * np.sign(np.sin(2 * np.pi * 60 * t)) * .5
+    return (hiss + crackle + band(buzz, 50, 400)) * adsr(n, .02, .2)
+
+
 MAKERS = {'small_knock': small_knock, 'heavy_steps': heavy_steps, 'hit': hit, 'ball_roll': ball_roll, 'scratch': scratch,
-          'water_rise': water_rise, 'tap_off': tap_off, 'drip': drip, 'tv_off': tv_off, 'door_chain': door_chain, 'slam': slam}
+          'water_rise': water_rise, 'tap_off': tap_off, 'drip': drip, 'tv_off': tv_off, 'door_chain': door_chain, 'slam': slam,
+          'door_creak': door_creak, 'tv_static': tv_static}
 
 
 def main():

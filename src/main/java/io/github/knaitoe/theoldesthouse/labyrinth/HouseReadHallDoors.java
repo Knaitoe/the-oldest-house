@@ -27,7 +27,8 @@ public final class HouseReadHallDoors {
             // The music cuts dead at the knock; the dog leaves off for the door; the television and the tap go off a moment later.
             case MUSIC->knocked(visit,flat)?null:DoorSounds.Carry.MUSIC;
             case DOG->knocked(visit,flat)?null:DoorSounds.Carry.DOG;
-            case TELEVISION->beat(visit,flat)>=1?null:DoorSounds.Carry.TELEVISION;
+            // 0.4.783: while its door stands open the set is off, then snow; once it has slammed, the static goes on through it.
+            case TELEVISION->visit.getBoolean("TvSlammed")?DoorSounds.Carry.TELEVISION:visit.contains("TvOpenAt")||beat(visit,flat)>=1?null:DoorSounds.Carry.TELEVISION;
             case WATER->beat(visit,flat)>=5?null:DoorSounds.Carry.WATER;
             case WOMAN->null;
         };
@@ -36,6 +37,8 @@ public final class HouseReadHallDoors {
         if(flat==HouseReadHall.Flat.KID){kidKnocked(p,visit,age);return;}
         // Doors 2 to 5 answer their first knock only; later knocks sound, and nothing answers. From the knock, someone is looking out.
         if(flat==HouseReadHall.Flat.WOMAN){womanKnocked(p,b,visit,age);return;}
+        // 0.4.783: the television door, once it has opened behind the reader, answers nothing.
+        if(flat==HouseReadHall.Flat.TELEVISION&&visit.contains("TvOpenAt"))return;
         if(knocked(visit,flat))return;
         visit.putInt(key(flat)+"KnockedAt",age);turn(p.serverLevel(),b.offset(flat.foot().above()));
         var door=b.offset(flat.door);
@@ -45,10 +48,11 @@ public final class HouseReadHallDoors {
     static void tick(ServerPlayer p,BlockPos b,CompoundTag visit,int age){
         kid(p,b,visit,age);
         woman(p,b,visit,age);
+        television(p,b,visit,age);
         dogBarks(p,b,visit,age);
         leaks(p,b,visit,age);
         for(var flat:ANSWERING){
-            if(!knocked(visit,flat))continue;int since=age-visit.getInt(key(flat)+"KnockedAt"),beat=beat(visit,flat);var at=beats(flat);
+            if(!knocked(visit,flat)||flat==HouseReadHall.Flat.TELEVISION&&visit.contains("TvOpenAt"))continue;int since=age-visit.getInt(key(flat)+"KnockedAt"),beat=beat(visit,flat);var at=beats(flat);
             while(beat<at.length&&since>=at[beat]){answer(p,b,flat,beat);beat++;visit.putInt(key(flat)+"Beat",beat);}
         }
         // After the tap is turned, a slow leak, heard near the door.
@@ -134,6 +138,55 @@ public final class HouseReadHallDoors {
     private static void turn(net.minecraft.server.level.ServerLevel l,BlockPos at){var s=l.getBlockState(at);if(s.is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(l,at,s.setValue(HouseReadPropBlock.TURNED,true),F);}
     private static void put(net.minecraft.server.level.ServerLevel l,BlockPos at,HouseReadPropBlock.Part part,HouseReadHall.Flat flat){
         if(l.getBlockState(at).isAir())BuildBlocks.set(l,at,HouseReadRooms.part(part).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()),F);
+    }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.783: the door behind
+    /** The television's beats, in ticks from the reader turning to face it: the picture, static again, the slam. */
+    public static final int T_PICTURE=20,T_STATIC=60,T_SLAM=80;
+    /** How far off the reader's look something may be and still be faced, and how far away. */
+    static final double FACE_CONE=35,FACE_FAR=16;
+    /** Whether the reader is facing a point: within {@link #FACE_CONE} degrees of their look and {@link #FACE_FAR} blocks. */
+    public static boolean facing(ServerPlayer p,Vec3 at){
+        var to=at.subtract(p.getEyePosition());double far=to.length();if(far<1e-3||far>FACE_FAR)return false;
+        return p.getLookAngle().dot(to.scale(1/far))>=Math.cos(Math.toRadians(FACE_CONE));
+    }
+    /**
+     * Once the reader is past the middle of the hall, the television door creaks open behind them, onto the set, off. If they turn to
+     * face it, it comes on to snow, then a picture of this hall from behind with a figure in it in the reader's skin (drawn by the
+     * client: the set turned), then snow again, and the door slams on it, waiting for a reader in its doorway to be out of it. After
+     * that the static goes on through the door, and the door answers nothing and never opens again.
+     */
+    private static void television(ServerPlayer p,BlockPos b,CompoundTag visit,int age){
+        if(visit.getBoolean("TvSlammed"))return;
+        var flat=HouseReadHall.Flat.TELEVISION;var l=p.serverLevel();var door=b.offset(flat.door);var foot=b.offset(flat.foot());var set=b.offset(HouseReadHall.TV_AT);
+        if(!visit.contains("TvOpenAt")){
+            if(p.getZ()>=b.getZ()+HouseReadHall.MIDDLE||facing(p,Vec3.atCenterOf(door)))return;
+            visit.putInt("TvOpenAt",age);stop(p,DoorSounds.Carry.TELEVISION);
+            // What is on its face in the hall is not there while it stands open, as at her door.
+            BuildBlocks.set(l,foot,Blocks.AIR.defaultBlockState(),F);BuildBlocks.set(l,foot.above(),Blocks.AIR.defaultBlockState(),F);
+            var s=l.getBlockState(door);if(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock d)d.setOpen(null,l,s,door,true);
+            LiteraryVignettes.heard(p,HouseReadRegistry.DOOR_CREAK.get(),door.above(),.9f,1f);HouseReadHall.heard(p,"hall_creak",door);
+            return;
+        }
+        if(!visit.contains("TvTurnedAt")){
+            if(!facing(p,HouseReadHall.screen(b)))return;
+            visit.putInt("TvTurnedAt",age);screen(l,set,3,false);
+            LiteraryVignettes.heard(p,HouseReadRegistry.TV_STATIC.get(),set,.8f,1f);HouseReadHall.heard(p,"hall_static",set);
+        }
+        int since=age-visit.getInt("TvTurnedAt"),beat=visit.getInt("TvBeat");
+        if(beat==0&&since>=T_PICTURE){beat++;screen(l,set,3,true);HouseReadHall.heard(p,"hall_picture",set);}
+        if(beat==1&&since>=T_STATIC){beat++;screen(l,set,3,false);LiteraryVignettes.heard(p,HouseReadRegistry.TV_STATIC.get(),set,.8f,1f);HouseReadHall.heard(p,"hall_static",set);}
+        if(beat==2&&since>=T_SLAM&&!doorway(p,door)){beat++;visit.putBoolean("TvSlammed",true);
+            var s=l.getBlockState(door);if(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)l.setBlock(door,s.setValue(net.minecraft.world.level.block.DoorBlock.OPEN,false),Block.UPDATE_ALL);
+            LiteraryVignettes.heard(p,HouseReadRegistry.SLAM.get(),door.above(),1f,1f);HouseReadHall.heard(p,"hall_tv_slam",door);
+            // Its peephole black at once; the blue under it lit again, the static going on behind it.
+            BuildBlocks.set(l,foot.above(),HouseReadRooms.part(HouseReadPropBlock.Part.PEEPHOLE).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()).setValue(HouseReadPropBlock.TURNED,true),F);
+            BuildBlocks.set(l,foot,HouseReadRooms.part(HouseReadPropBlock.Part.UNDER_BLUE).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()),F);}
+        visit.putInt("TvBeat",beat);
+    }
+    /** The set's screen: a channel (3 is snow) and whether it is turned (off on channel 0; the hall from behind, on snow's channel). */
+    private static void screen(net.minecraft.server.level.ServerLevel l,BlockPos at,int channel,boolean turned){
+        var s=l.getBlockState(at);if(s.is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(l,at,s.setValue(HouseReadPropBlock.LIFTED,channel).setValue(HouseReadPropBlock.TURNED,turned),F);
     }
 
     // ------------------------------------------------------------------------------------------------ the old woman

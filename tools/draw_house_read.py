@@ -174,7 +174,13 @@ def outputs():
      if n in ['calendar','postcard','jukebox'] and writing:suffix='_written'
      if n in kitchen.PARTS:suffix='_turned' if turned and n in kitchen.TURNED else '_written' if writing and n in kitchen.WRITTEN else ''
      if n in porch.PARTS:suffix='_turned' if turned and n in porch.TURNED else '_written' if writing and n in porch.WRITTEN else ''
-     if n.startswith('routine_') or n=='crt':
+     if n=='crt':
+      # 0.4.783: the knock hall's set turned is off (dark glass); on snow's channel the client draws the hall from behind over it.
+      if writing:continue
+      for selected in range(4):
+       variants[f'part=crt,facing={face},lifted={selected},turned={str(turned).lower()}']={'model':'the_oldest_house:block/read_crt'+('_off' if turned else '_channel_'+str(selected) if selected else ''),'y':rot}
+      continue
+     if n.startswith('routine_'):
       if turned or writing:continue
       for selected in range(4):
        suffix=('_lifted_'+str(selected) if selected else '') if n.startswith('routine_') else ('_channel_'+str(selected) if selected else '')

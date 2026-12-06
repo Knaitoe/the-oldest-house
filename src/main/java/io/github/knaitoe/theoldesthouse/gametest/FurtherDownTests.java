@@ -47,6 +47,10 @@ public final class FurtherDownTests {
     @AfterBatch(batch="further_down_woman_away") public static void womanAwayDone(ServerLevel ignored){HouseReadTests.close();}
     @AfterBatch(batch="further_down_crying") public static void cryingDone(ServerLevel ignored){HouseReadTests.close();}
     @AfterBatch(batch="further_down_woman_busy") public static void womanBusyDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_tv_open") public static void tvOpenDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_tv_doorway") public static void tvDoorwayDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_tv_after") public static void tvAfterDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_tv_room") public static void tvRoomDone(ServerLevel ignored){HouseReadTests.close();}
 
     /** A reader in their own built hall, as if they had come in by a dealt door, standing just inside it. */
     static void enter(LiteraryTests.Fixture f,ServerPlayer p,BlockPos[] b){
@@ -505,7 +509,10 @@ public final class FurtherDownTests {
         var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->enter(f,p,b))
           .thenIdle(5).thenExecute(()->{for(var flat:ANSWERING)h.assertTrue(!turned(p,b[0],flat.foot().above()),"the "+flat+" peephole starts lit");});
         for(var flat:ANSWERING)seq=seq.thenIdle(7).thenExecute(()->{standAt(p,b[0],flat.foot());h.assertTrue(knock(p,flat),"the reader knocks on the "+flat+" door");h.assertTrue(turned(p,b[0],flat.foot().above()),"and its peephole goes black");});
-        seq.thenIdle(200).thenExecute(()->{for(var flat:ANSWERING)h.assertTrue(turned(p,b[0],flat.foot().above()),"the "+flat+" peephole stays black");}).thenSucceed();
+        // 0.4.783: knocking at the water door the reader is past the middle of the hall, and the television door opens behind them, its
+        // peephole gone with its face while it stands open.
+        seq.thenIdle(200).thenExecute(()->{for(var flat:ANSWERING)if(flat!=TV||!open(p,b[0]))h.assertTrue(turned(p,b[0],flat.foot().above()),"the "+flat+" peephole stays black");
+            h.assertTrue(open(p,b[0])&&at(p,b[0],TV.foot().above()).isAir(),"the television door has opened behind the reader at the water door");}).thenSucceed();
     }
 
     @GameTest(template="empty",batch="further_down_once",timeoutTicks=4000)
@@ -531,8 +538,9 @@ public final class FurtherDownTests {
           .thenWaitUntil(()->h.assertTrue(kid.size()==1,"and the kid knocks back"))
           .thenExecute(()->{standAt(p,b[0],MUSIC.foot());hit(p,b[0],MUSIC.foot().above(),Direction.WEST);h.assertTrue(heardAt(p,"knock",b[0].offset(MUSIC.door))==1&&heard(p,"hall_music_stop")==1,"hitting a peephole knocks on its door");})
           .thenIdle(7).thenExecute(()->{standAt(p,b[0],HouseReadHall.EXIT.south());hit(p,b[0],HouseReadHall.EXIT.south().above(),Direction.SOUTH);h.assertTrue(heardAt(p,"knock",b[0].offset(HouseReadHall.EXIT))==1,"and the silent door's");})
-          .thenIdle(7).thenExecute(()->{standAt(p,b[0],TV.foot());hit(p,b[0],TV.foot(),Direction.UP);h.assertTrue(heardAt(p,"knock",b[0].offset(TV.door))==1,"as does the light at a door's foot");
-              hit(p,b[0],TV.foot().above(3),Direction.DOWN);})
+          // 0.4.783: the dog's door, since the television's has opened behind a reader past the middle, its light gone with its face.
+          .thenIdle(7).thenExecute(()->{standAt(p,b[0],DOG.foot());hit(p,b[0],DOG.foot(),Direction.UP);h.assertTrue(heardAt(p,"knock",b[0].offset(DOG.door))==1,"as does the light at a door's foot");
+              hit(p,b[0],DOG.foot().above(3),Direction.DOWN);})
           .thenIdle(7).thenExecute(()->h.assertTrue(DoorSounds.heard().stream().filter(x->x.what().equals("knock")).count()==4,"but not the lamp over it"))
           .thenSucceed();
     }
@@ -655,6 +663,74 @@ public final class FurtherDownTests {
         a.appearance(LiteraryActor.SILHOUETTE,HouseReadPorch.NEIGHBOR);h.assertTrue(a.ownGestures(),"the porch's neighbor keeps the porch's rule");
         a.appearance(LiteraryActor.SILHOUETTE,13);h.assertTrue(!a.ownGestures(),"a silhouette from neither keeps the shared poses");
         a.discard();h.succeed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.783: the television door behind
+    static BlockState crt(ServerPlayer p,BlockPos b){return at(p,b,HouseReadHall.TV_AT);}
+    static boolean open(ServerPlayer p,BlockPos b){var s=at(p,b,TV.door);return s.getBlock() instanceof DoorBlock&&s.getValue(DoorBlock.OPEN);}
+    static void faceScreen(ServerPlayer p,BlockPos b){p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,HouseReadHall.screen(b));}
+
+    @GameTest(template="empty",batch="further_down_tv_open",timeoutTicks=4000)
+    public static void theTelevisionDoorOpensBehindAReaderPastTheMiddle(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_tv_open");BlockPos[] b={null};var creak=track(h,p,"hall_creak");var slam=track(h,p,"hall_tv_slam");int[] turned={-1};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],new BlockPos(0,0,-15));})
+          .thenIdle(10).thenExecute(()->{h.assertTrue(creak.isEmpty()&&!open(p,b[0]),"short of the middle, nothing");standAt(p,b[0],new BlockPos(0,0,-23));})
+          .thenWaitUntil(()->h.assertTrue(creak.size()==1,"past the middle, it creaks open behind them"))
+          .thenExecute(()->{h.assertTrue(open(p,b[0]),"its door stands open");var s=crt(p,b[0]);h.assertTrue(s.getValue(HouseReadPropBlock.LIFTED)==0&&s.getValue(HouseReadPropBlock.TURNED),"the television inside is off: "+s);})
+          .thenIdle(30).thenExecute(()->{h.assertTrue(heard(p,"hall_static")==0&&crt(p,b[0]).getValue(HouseReadPropBlock.LIFTED)==0,"nothing more while they face away");faceScreen(p,b[0]);})
+          .thenWaitUntil(()->h.assertTrue(heard(p,"hall_static")==1,"turned to face it, static"))
+          .thenExecute(()->{var s=crt(p,b[0]);h.assertTrue(s.getValue(HouseReadPropBlock.LIFTED)==3&&!s.getValue(HouseReadPropBlock.TURNED),"the screen is snow: "+s);turned[0]=HouseReadTests.visit(p,FD).getInt("TvTurnedAt");p.setYRot(180);p.setXRot(0);})
+          .thenWaitUntil(()->h.assertTrue(age(p)>=turned[0]+HouseReadHallDoors.T_PICTURE+1,"the picture"))
+          .thenExecute(()->h.assertTrue(crt(p,b[0]).getValue(HouseReadPropBlock.TURNED),"then a picture of this hall, from behind"))
+          .thenWaitUntil(()->h.assertTrue(age(p)>=turned[0]+HouseReadHallDoors.T_STATIC+1,"back to static"))
+          .thenExecute(()->{var s=crt(p,b[0]);h.assertTrue(s.getValue(HouseReadPropBlock.LIFTED)==3&&!s.getValue(HouseReadPropBlock.TURNED),"then snow again: "+s);})
+          .thenWaitUntil(()->h.assertTrue(slam.size()==1,"the door slams"))
+          .thenExecute(()->{h.assertTrue(slam.get(0)-turned[0]==HouseReadHallDoors.T_SLAM,"on time: "+slam+" "+turned[0]);h.assertTrue(!open(p,b[0]),"shut");})
+          .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_tv_doorway",timeoutTicks=4000)
+    public static void theTelevisionDoorWaitsForTheDoorwayToClear(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_tv_doorway");BlockPos[] b={null};var creak=track(h,p,"hall_creak");var slam=track(h,p,"hall_tv_slam");int[] turned={-1};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],new BlockPos(0,0,-23));})
+          .thenWaitUntil(()->h.assertTrue(creak.size()==1,"it creaks open"))
+          .thenExecute(()->{standAt(p,b[0],TV.door);faceScreen(p,b[0]);})
+          .thenWaitUntil(()->h.assertTrue(HouseReadTests.visit(p,FD).contains("TvTurnedAt"),"they look in from its doorway"))
+          .thenExecute(()->turned[0]=HouseReadTests.visit(p,FD).getInt("TvTurnedAt"))
+          .thenWaitUntil(()->h.assertTrue(age(p)>=turned[0]+HouseReadHallDoors.T_SLAM+20,"past the slam's time"))
+          .thenExecute(()->{h.assertTrue(slam.isEmpty()&&open(p,b[0]),"nobody is shut in a door: no slam while they stand in it");standAt(p,b[0],new BlockPos(0,0,-23));})
+          .thenWaitUntil(()->h.assertTrue(slam.size()==1,"stepped out, the slam"))
+          .thenExecute(()->h.assertTrue(!open(p,b[0]),"shut"))
+          .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_tv_after",timeoutTicks=4000)
+    public static void afterTheSlamTheStaticGoesOnAndAnswersNothing(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_tv_after");BlockPos[] b={null};var creak=track(h,p,"hall_creak");var slam=track(h,p,"hall_tv_slam");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],new BlockPos(0,0,-23));})
+          .thenWaitUntil(()->h.assertTrue(creak.size()==1,"it creaks open")).thenExecute(()->faceScreen(p,b[0]))
+          .thenWaitUntil(()->h.assertTrue(heard(p,"hall_static")==1,"static")).thenExecute(()->{p.setYRot(180);p.setXRot(0);visit(p,v->v.putInt("TvTurnedAt",v.getInt("Age")-200));})
+          .thenWaitUntil(()->h.assertTrue(slam.size()==1,"the slam"))
+          .thenExecute(()->{var visit=HouseReadTests.visit(p,FD);h.assertTrue(HouseReadHallDoors.through(visit,TV)==DoorSounds.Carry.TELEVISION,"the static goes on through the door");
+              var under=at(p,b[0],TV.foot());h.assertTrue(is(under,HouseReadPropBlock.Part.UNDER_BLUE)&&!under.getValue(HouseReadPropBlock.TURNED),"its blue lit under the door: "+under);
+              standAt(p,b[0],TV.foot());})
+          .thenIdle(5).thenExecute(()->h.assertTrue(knock(p,TV),"the reader knocks on it"))
+          .thenIdle(40).thenExecute(()->{h.assertTrue(heard(p,"hall_tv_off")==0,"nothing answers");h.assertTrue(HouseReadHallDoors.through(HouseReadTests.visit(p,FD),TV)==DoorSounds.Carry.TELEVISION,"and the static stays on");
+              standAt(p,b[0],new BlockPos(0,0,-23));})
+          .thenIdle(40).thenExecute(()->h.assertTrue(creak.size()==1&&!open(p,b[0]),"it never opens again"))
+          .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_tv_room",timeoutTicks=4000)
+    public static void theTelevisionRoomIsBehindItsDoor(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_tv_room");BlockPos[] b={null};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);
+            var s=crt(p,b[0]);h.assertTrue(is(s,HouseReadPropBlock.Part.CRT)&&s.getValue(HorizontalDirectionalBlock.FACING)==Direction.WEST,"a television across the room, facing the door: "+s);
+            h.assertTrue(s.getValue(HouseReadPropBlock.LIFTED)==0&&s.getValue(HouseReadPropBlock.TURNED),"off");
+            h.assertTrue(is(at(p,b[0],HouseReadHall.TV_DOORWAY),HouseReadPropBlock.Part.THRESHOLD)&&is(at(p,b[0],HouseReadHall.TV_DOORWAY.above()),HouseReadPropBlock.Part.THRESHOLD),"nobody gets past its doorway");
+            for(int x=4;x<=6;x++)for(int y=0;y<=2;y++)for(int z=-20;z<=-18;z++){var c=new BlockPos(x,y,z);if(c.equals(HouseReadHall.TV_AT)||c.equals(HouseReadHall.TV_DOORWAY)||c.equals(HouseReadHall.TV_DOORWAY.above()))continue;h.assertTrue(at(p,b[0],c).isAir(),"a small room: "+c);}
+            h.assertTrue(at(p,b[0],new BlockPos(7,1,-19)).is(HouseReadRegistry.PANELS.get())&&at(p,b[0],new BlockPos(5,-1,-19)).is(HouseReadRegistry.CARPET.get()),"walled and floored");
+        }).thenSucceed();
     }
 
     static final String CRYING="Behind the door, she is crying.";

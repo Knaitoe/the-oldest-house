@@ -42,6 +42,7 @@
     "forecast": "the_oldest_house:block/house_read/forecast",
     "notice": "the_oldest_house:block/house_read/notice",
     "snow": "the_oldest_house:block/house_read/snow",
+    "screen_off": "the_oldest_house:block/house_read/screen_off",
     "tabletop": "the_oldest_house:block/house_read/tabletop",
     "placard": "the_oldest_house:block/house_read/placard",
     "wallclock": "the_oldest_house:block/house_read/wallclock",

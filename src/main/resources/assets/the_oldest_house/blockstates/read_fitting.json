@@ -1408,68 +1408,132 @@
       "model": "the_oldest_house:block/read_reception",
       "y": 270
     },
-    "part=crt,facing=south,lifted=0": {
+    "part=crt,facing=south,lifted=0,turned=false": {
       "model": "the_oldest_house:block/read_crt",
       "y": 0
     },
-    "part=crt,facing=south,lifted=1": {
+    "part=crt,facing=south,lifted=1,turned=false": {
       "model": "the_oldest_house:block/read_crt_channel_1",
       "y": 0
     },
-    "part=crt,facing=south,lifted=2": {
+    "part=crt,facing=south,lifted=2,turned=false": {
       "model": "the_oldest_house:block/read_crt_channel_2",
       "y": 0
     },
-    "part=crt,facing=south,lifted=3": {
+    "part=crt,facing=south,lifted=3,turned=false": {
       "model": "the_oldest_house:block/read_crt_channel_3",
       "y": 0
     },
-    "part=crt,facing=west,lifted=0": {
+    "part=crt,facing=south,lifted=0,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 0
+    },
+    "part=crt,facing=south,lifted=1,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 0
+    },
+    "part=crt,facing=south,lifted=2,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 0
+    },
+    "part=crt,facing=south,lifted=3,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 0
+    },
+    "part=crt,facing=west,lifted=0,turned=false": {
       "model": "the_oldest_house:block/read_crt",
       "y": 90
     },
-    "part=crt,facing=west,lifted=1": {
+    "part=crt,facing=west,lifted=1,turned=false": {
       "model": "the_oldest_house:block/read_crt_channel_1",
       "y": 90
     },
-    "part=crt,facing=west,lifted=2": {
+    "part=crt,facing=west,lifted=2,turned=false": {
       "model": "the_oldest_house:block/read_crt_channel_2",
       "y": 90
     },
-    "part=crt,facing=west,lifted=3": {
+    "part=crt,facing=west,lifted=3,turned=false": {
       "model": "the_oldest_house:block/read_crt_channel_3",
       "y": 90
     },
-    "part=crt,facing=north,lifted=0": {
+    "part=crt,facing=west,lifted=0,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 90
+    },
+    "part=crt,facing=west,lifted=1,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 90
+    },
+    "part=crt,facing=west,lifted=2,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 90
+    },
+    "part=crt,facing=west,lifted=3,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 90
+    },
+    "part=crt,facing=north,lifted=0,turned=false": {
       "model": "the_oldest_house:block/read_crt",
       "y": 180
     },
-    "part=crt,facing=north,lifted=1": {
+    "part=crt,facing=north,lifted=1,turned=false": {
       "model": "the_oldest_house:block/read_crt_channel_1",
       "y": 180
     },
-    "part=crt,facing=north,lifted=2": {
+    "part=crt,facing=north,lifted=2,turned=false": {
       "model": "the_oldest_house:block/read_crt_channel_2",
       "y": 180
     },
-    "part=crt,facing=north,lifted=3": {
+    "part=crt,facing=north,lifted=3,turned=false": {
       "model": "the_oldest_house:block/read_crt_channel_3",
       "y": 180
     },
-    "part=crt,facing=east,lifted=0": {
+    "part=crt,facing=north,lifted=0,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 180
+    },
+    "part=crt,facing=north,lifted=1,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 180
+    },
+    "part=crt,facing=north,lifted=2,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 180
+    },
+    "part=crt,facing=north,lifted=3,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 180
+    },
+    "part=crt,facing=east,lifted=0,turned=false": {
       "model": "the_oldest_house:block/read_crt",
       "y": 270
     },
-    "part=crt,facing=east,lifted=1": {
+    "part=crt,facing=east,lifted=1,turned=false": {
       "model": "the_oldest_house:block/read_crt_channel_1",
       "y": 270
     },
-    "part=crt,facing=east,lifted=2": {
+    "part=crt,facing=east,lifted=2,turned=false": {
       "model": "the_oldest_house:block/read_crt_channel_2",
       "y": 270
     },
-    "part=crt,facing=east,lifted=3": {
+    "part=crt,facing=east,lifted=3,turned=false": {
       "model": "the_oldest_house:block/read_crt_channel_3",
+      "y": 270
+    },
+    "part=crt,facing=east,lifted=0,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 270
+    },
+    "part=crt,facing=east,lifted=1,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 270
+    },
+    "part=crt,facing=east,lifted=2,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
+      "y": 270
+    },
+    "part=crt,facing=east,lifted=3,turned=true": {
+      "model": "the_oldest_house:block/read_crt_off",
       "y": 270
     },
     "part=cooler,facing=south,turned=false,writing=false": {

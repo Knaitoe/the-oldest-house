@@ -62,6 +62,14 @@ public final class HouseReadHall {
     /** Her apartment, behind her door: the doorway she stands in, the child's coat and shoes by it, her light. */
     public static final BlockPos HOARD_DOORWAY=new BlockPos(4,0,-31),HOARD_COAT=new BlockPos(4,0,-30),HOARD_SHOES=new BlockPos(4,0,-32),HOARD_LIGHT=new BlockPos(6,2,-31);
 
+    // ------------------------------------------------------------------------------------------------ 0.4.783: the door behind
+    /** Past this line of the hall (its z), the television door opens behind the reader. */
+    public static final int MIDDLE=-22;
+    /** The television's room behind its door: the set across the room, facing the door, and the doorway nobody gets past. */
+    public static final BlockPos TV_AT=new BlockPos(6,0,-19),TV_DOORWAY=new BlockPos(4,0,-19);
+    /** The middle of the television's screen, in the world: what a reader turns to face. */
+    public static net.minecraft.world.phys.Vec3 screen(BlockPos b){return new net.minecraft.world.phys.Vec3(b.getX()+TV_AT.getX()+.11,b.getY()+TV_AT.getY()+1,b.getZ()+TV_AT.getZ()+.44);}
+
     public static AABB bounds(BlockPos b){return new AABB(b.getX()-4,b.getY()-3,b.getZ()-45,b.getX()+5,b.getY()+7,b.getZ()+6);}
 
     static void build(ServerLevel l,BlockPos b){
@@ -85,6 +93,18 @@ public final class HouseReadHall {
         fit(l,b,Flat.TELEVISION.foot(),Part.UNDER_BLUE,Flat.TELEVISION.facing().getOpposite());fit(l,b,Flat.WATER.foot(),Part.UNDER_WATER,Flat.WATER.facing().getOpposite());
         fit(l,b,Flat.KID.foot(),Part.CARVING,Flat.KID.facing().getOpposite());
         hoard(l,b,wall,floor,ceiling);
+        television(l,b,wall,floor,ceiling);
+    }
+    /**
+     * 0.4.783: behind the television door, a small dark room with the set across it, facing the door, off. It is the door that opens
+     * behind the reader once they are past the middle of the hall. Nobody gets past its doorway.
+     */
+    private static void television(ServerLevel l,BlockPos b,BlockState wall,BlockState floor,BlockState ceiling){
+        BuildBlocks.box(l,b.offset(4,-1,-21),b.offset(7,3,-17),wall,F);
+        BuildBlocks.box(l,b.offset(4,0,-20),b.offset(6,2,-18),Blocks.AIR.defaultBlockState(),F);
+        BuildBlocks.box(l,b.offset(4,-1,-20),b.offset(6,-1,-18),floor,F);BuildBlocks.box(l,b.offset(4,3,-20),b.offset(6,3,-18),ceiling,F);
+        fit(l,b,TV_AT,HouseReadRooms.part(Part.CRT).setValue(HorizontalDirectionalBlock.FACING,Direction.WEST).setValue(HouseReadPropBlock.TURNED,true));
+        fit(l,b,TV_DOORWAY,Part.THRESHOLD,Direction.WEST);fit(l,b,TV_DOORWAY.above(),Part.THRESHOLD,Direction.WEST);
     }
     /**
      * 0.4.783: behind the old woman's door, a hoarder's apartment: newspapers stacked to the ceiling with one narrow path between them
