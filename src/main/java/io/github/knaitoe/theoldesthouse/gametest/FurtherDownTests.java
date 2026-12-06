@@ -8,6 +8,7 @@ import net.minecraft.gametest.framework.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.*;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.gametest.*;
 
@@ -99,6 +100,33 @@ public final class FurtherDownTests {
               for(int z=-39;z<=1;z++)h.assertTrue(l.getBlockState(b[0].offset(0,0,z)).isAir()&&l.getBlockState(b[0].offset(0,-1,z)).isSolid(),"the hall's floor runs its length: "+z);
               h.assertTrue(HouseReadRooms.bounds(b[0],FD).contains(b[0].offset(0,0,-42).getCenter())&&HouseReadRooms.bounds(b[0],FD).contains(b[0].offset(0,0,1).getCenter()),"the room holds the hall and the space beyond its silent door");
               HouseReadAudit.check(h,l,b[0],FD);HouseReadExport.save(l,b[0],FD,"further_down");
+          }).thenSucceed();
+    }
+
+    private static BlockState at(ServerLevel l,BlockPos b,BlockPos rel){return l.getBlockState(b.offset(rel));}
+    private static boolean is(BlockState s,HouseReadPropBlock.Part part){return s.is(HouseReadRegistry.FITTING.get())&&s.getValue(HouseReadPropBlock.PART)==part;}
+
+    @GameTest(template="empty",batch="further_down",timeoutTicks=6000)
+    public static void theHallsFittingsStartAsTheSpecSays(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_fittings");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building"))
+          .thenExecute(()->{
+              var b=HouseReadSites.base(p.server,p.getUUID(),FD);var l=p.server.getLevel(FD.dimension());
+              for(var flat:HouseReadHall.Flat.values()){
+                  var peep=at(l,b,flat.foot().above());h.assertTrue(is(peep,HouseReadPropBlock.Part.PEEPHOLE)&&!peep.getValue(HouseReadPropBlock.TURNED)&&peep.getValue(HouseReadPropBlock.LIFTED)==0&&peep.getValue(HorizontalDirectionalBlock.FACING)==flat.facing().getOpposite(),"the "+flat+" door's peephole is a pinprick of warm light: "+peep);
+                  var lamp=at(l,b,flat.foot().above(3));h.assertTrue(is(lamp,HouseReadPropBlock.Part.HALL_LAMP)&&!lamp.getValue(HouseReadPropBlock.TURNED),"a lamp is lit over the "+flat+" door: "+lamp);
+              }
+              var silent=at(l,b,HouseReadHall.EXIT.south().above());h.assertTrue(is(silent,HouseReadPropBlock.Part.PEEPHOLE)&&silent.getValue(HouseReadPropBlock.TURNED),"the silent door's peephole is dark: "+silent);
+              h.assertTrue(is(at(l,b,HouseReadHall.EXIT.south().above(3)),HouseReadPropBlock.Part.HALL_LAMP),"and a lamp hangs over it too");
+              for(var flat:List.of(HouseReadHall.Flat.MUSIC,HouseReadHall.Flat.DOG)){var s=at(l,b,flat.foot());h.assertTrue(is(s,HouseReadPropBlock.Part.UNDER_LIGHT)&&!s.getValue(HouseReadPropBlock.TURNED)&&s.getValue(HouseReadPropBlock.LIFTED)==0,"a whole strip of light lies under the "+flat+" door: "+s);}
+              var tv=at(l,b,HouseReadHall.Flat.TELEVISION.foot());h.assertTrue(is(tv,HouseReadPropBlock.Part.UNDER_BLUE)&&!tv.getValue(HouseReadPropBlock.TURNED),"a blue flicker under the television's: "+tv);
+              var water=at(l,b,HouseReadHall.Flat.WATER.foot());h.assertTrue(is(water,HouseReadPropBlock.Part.UNDER_WATER)&&water.getValue(HouseReadPropBlock.LIFTED)==0,"a dry gap under the water door: "+water);
+              var carving=at(l,b,HouseReadHall.Flat.KID.foot());h.assertTrue(is(carving,HouseReadPropBlock.Part.CARVING),"\"hit me\" is carved low on the first door: "+carving);
+              for(var flat:List.of(HouseReadHall.Flat.WOMAN))h.assertTrue(at(l,b,flat.foot()).isAir(),"no light under the old woman's door");
+              h.assertTrue(at(l,b,HouseReadHall.EXIT.south()).isAir(),"nor under the silent door");
+              for(var rel:BlockPos.betweenClosed(-2,0,-39,2,0,1)){var s=at(l,b,rel);h.assertTrue(!is(s,HouseReadPropBlock.Part.INVITATION)&&!is(s,HouseReadPropBlock.Part.COLLAR_TAG)&&!is(s,HouseReadPropBlock.Part.RUBBER_BALL),"nothing has come out under a door yet: "+rel.toShortString());}
+              h.assertTrue(HouseReadPropBlock.light(at(l,b,HouseReadHall.Flat.KID.foot().above(3)))>0&&HouseReadPropBlock.light(at(l,b,HouseReadHall.Flat.MUSIC.foot()))>0,"the lamps and the light under the doors give light");
+              HouseReadAudit.check(h,l,b,FD);
           }).thenSucceed();
     }
 

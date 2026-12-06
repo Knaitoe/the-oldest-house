@@ -9,6 +9,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import io.github.knaitoe.theoldesthouse.labyrinth.HouseReadPropBlock.Part;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -55,7 +57,18 @@ public final class HouseReadHall {
         BuildBlocks.box(l,b.offset(-1,-1,END-3),b.offset(1,-1,END-1),floor,F);
         HouseReadRooms.door(l,b,EXIT,door,Direction.NORTH);
         for(var flat:Flat.values())HouseReadRooms.door(l,b,flat.door,door,flat.facing());
+        // Every door has a peephole at eye height and a lamp over it. The peepholes start lit, but the silent door's.
+        for(var flat:Flat.values()){fit(l,b,flat.foot().above(),Part.PEEPHOLE,flat.facing().getOpposite());fit(l,b,flat.foot().above(3),Part.HALL_LAMP,flat.facing().getOpposite());}
+        fit(l,b,EXIT.south().above(),HouseReadRooms.part(Part.PEEPHOLE).setValue(HorizontalDirectionalBlock.FACING,Direction.SOUTH).setValue(HouseReadPropBlock.TURNED,true));
+        fit(l,b,EXIT.south().above(3),Part.HALL_LAMP,Direction.SOUTH);
+        // What leaks out under them: lamplight under the music and the dog, the television's blue, the water door's dry gap, and the
+        // kid's carving low on theirs. Nothing under the old woman's door or the silent door.
+        fit(l,b,Flat.MUSIC.foot(),Part.UNDER_LIGHT,Flat.MUSIC.facing().getOpposite());fit(l,b,Flat.DOG.foot(),Part.UNDER_LIGHT,Flat.DOG.facing().getOpposite());
+        fit(l,b,Flat.TELEVISION.foot(),Part.UNDER_BLUE,Flat.TELEVISION.facing().getOpposite());fit(l,b,Flat.WATER.foot(),Part.UNDER_WATER,Flat.WATER.facing().getOpposite());
+        fit(l,b,Flat.KID.foot(),Part.CARVING,Flat.KID.facing().getOpposite());
     }
+    private static void fit(ServerLevel l,BlockPos b,BlockPos at,Part part,Direction facing){fit(l,b,at,HouseReadRooms.part(part).setValue(HorizontalDirectionalBlock.FACING,facing));}
+    private static void fit(ServerLevel l,BlockPos b,BlockPos at,BlockState state){BuildBlocks.set(l,b.offset(at),state,F);}
 
     /** The apartment door a registered door is, in a reader's hall. */
     public static @Nullable Flat flat(LabyrinthData.Door door){
