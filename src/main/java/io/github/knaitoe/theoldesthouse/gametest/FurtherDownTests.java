@@ -64,6 +64,7 @@ public final class FurtherDownTests {
     @AfterBatch(batch="further_down_on_hand") public static void onHandDone(ServerLevel ignored){HouseReadTests.close();}
     @AfterBatch(batch="further_down_tag_pet") public static void tagPetDone(ServerLevel ignored){HouseReadTests.close();}
     @AfterBatch(batch="further_down_tag_blank") public static void tagBlankDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_tag_hillary") public static void tagHillaryDone(ServerLevel ignored){HouseReadTests.close();}
 
     /** A reader in their own built hall, as if they had come in by a dealt door, standing just inside it. */
     static void enter(LiteraryTests.Fixture f,ServerPlayer p,BlockPos[] b){
@@ -927,6 +928,21 @@ public final class FurtherDownTests {
           .thenIdle(5).thenExecute(()->{sent(p);HouseReadTests.click(p,b[0].offset(in(DOG)));var got=sent(p);
               h.assertTrue(tags(got).equals(List.of("")),"no pet of theirs in this world: an empty name: "+tags(got));
               h.assertTrue(HouseReadHall.tagLine(null,"").equals("A collar tag. The name has been scratched off."),"which, with nothing on their computer, is the blank tag");})
+          .thenSucceed();
+    }
+
+    /** The final review of part 3: Hillary, the House's own dog, is tamed by the reader but named by the House; she is not one of their pets. */
+    @GameTest(template="empty",batch="further_down_tag_hillary",timeoutTicks=4000)
+    public static void theTagNeverSaysTheHousesOwnDog(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_tag_hillary");BlockPos[] b={null};var wolf=new net.minecraft.world.entity.animal.Wolf[1];
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);
+              var w=net.minecraft.world.entity.EntityType.WOLF.create(h.getLevel());w.tame(p);w.setCustomName(net.minecraft.network.chat.Component.literal(io.github.knaitoe.theoldesthouse.opening.Hillary.NAME));
+              w.setData(io.github.knaitoe.theoldesthouse.opening.OpeningRegistry.HILLARY,new io.github.knaitoe.theoldesthouse.opening.HillaryTag(p.getUUID(),p.blockPosition(),true));
+              w.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1,2,1))));h.getLevel().addFreshEntity(w);wolf[0]=w;
+              tagOut(p,b[0]);standAt(p,b[0],DOG.foot());})
+          .thenIdle(5).thenExecute(()->{sent(p);HouseReadTests.click(p,b[0].offset(in(DOG)));var got=sent(p);
+              h.assertTrue(tags(got).equals(List.of("")),"Hillary is the House's dog, not one of the reader's pets: "+tags(got));
+              wolf[0].discard();})
           .thenSucceed();
     }
 

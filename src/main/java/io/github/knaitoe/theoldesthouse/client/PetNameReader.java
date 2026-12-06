@@ -37,7 +37,7 @@ public final class PetNameReader {
         String skip=null;var server=mc.getSingleplayerServer();
         if(server!=null){var root=server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName();if(root!=null)skip=root.toString();}
         String playing=skip;
-        var reader=new Thread(()->{try{names=PetNames.read(saves,playing,id,PetNames.Cap.DEFAULT);}catch(RuntimeException e){names=List.of();}},"the_oldest_house pet names");
+        var reader=new Thread(()->{try{names=PetNames.read(saves,playing,id,PetNames.Cap.DEFAULT);}catch(Throwable e){names=List.of();/* whatever goes wrong reading, the tag falls back */}},"the_oldest_house pet names");
         reader.setDaemon(true);reader.setPriority(Thread.MIN_PRIORITY);reader.start();
     }
     /** The name for the tag from this computer's other saves; null while reading, with none, or with the setting off. */

@@ -40,13 +40,22 @@ public final class PetNameTests {
     }
     /** A save named {@code save} in {@code saves}, played at {@code played} (seconds), with these entities in one chunk of one region file. */
     static Path save(Path saves,String save,long played,CompoundTag... entities)throws IOException{
-        var root=saves.resolve(save);var folder=root.resolve("entities");Files.createDirectories(folder);
-        var level=root.resolve("level.dat");Files.write(level,new byte[]{0});Files.setLastModifiedTime(level,FileTime.fromMillis(played*1000));
-        var region=new RegionFile(new RegionStorageInfo(save,Level.OVERWORLD,"entities"),folder.resolve("r.0.0.mca"),folder,false);
-        try(region){var chunk=new CompoundTag();var list=new ListTag();for(var e:entities)list.add(e);chunk.put("Entities",list);
-            chunk.put("Position",new IntArrayTag(new int[]{0,0}));chunk.putInt("DataVersion",3955);
-            try(var out=region.getChunkDataOutputStream(new ChunkPos(0,0))){NbtIo.write(chunk,out);}}
+        var root=played(saves,save,played);
+        var chunk=new CompoundTag();var list=new ListTag();for(var e:entities)list.add(e);chunk.put("Entities",list);
+        chunk.put("Position",new IntArrayTag(new int[]{0,0}));chunk.putInt("DataVersion",3955);
+        write(root,chunk);
         return root;
+    }
+    /** Writes {@code chunk} as chunk (0, 0) of the save's overworld entity region file, as the game does. */
+    static void write(Path root,CompoundTag chunk)throws IOException{
+        var folder=root.resolve("entities");Files.createDirectories(folder);
+        try(var region=new RegionFile(new RegionStorageInfo(root.getFileName().toString(),Level.OVERWORLD,"entities"),folder.resolve("r.0.0.mca"),folder,false);
+            var out=region.getChunkDataOutputStream(new ChunkPos(0,0))){NbtIo.write(chunk,out);}
+    }
+    /** A save folder with a level.dat played at {@code played} (seconds), and nothing else. */
+    static Path played(Path saves,String save,long played)throws IOException{
+        var root=saves.resolve(save);Files.createDirectories(root);var level=root.resolve("level.dat");
+        Files.write(level,new byte[]{0});Files.setLastModifiedTime(level,FileTime.fromMillis(played*1000));return root;
     }
     static Path saves()throws IOException{var p=Files.createTempDirectory("pet_names");p.toFile().deleteOnExit();return p;}
     static String q(String name){return "\""+name+"\"";}
@@ -107,6 +116,63 @@ public final class PetNameTests {
         var longName=PetNames.plain(q("x".repeat(100)));
         h.assertTrue(longName!=null&&longName.length()==24,"a long name is cut to 24: "+longName);
         h.assertTrue(PetNames.plain(q("  "))==null&&PetNames.plain("not json {")==null,"a blank or unreadable name is none");
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ the final review's cases
+    /** Another game holding a save open leaves its region files part of a sector long between writes; reading one changes nothing. */
+    @GameTest(template="empty",batch="pet_names")
+    public static void readingASaveChangesNothingInIt(GameTestHelper h){
+        check(h,x->{var s=saves();var file=save(s,"a",100,animal("minecraft:wolf",READER,q("Rex"))).resolve("entities/r.0.0.mca");
+            Files.write(file,new byte[]{1,2,3},java.nio.file.StandardOpenOption.APPEND);Files.setLastModifiedTime(file,FileTime.fromMillis(500_000));
+            var before=Files.readAllBytes(file);
+            var got=PetNames.read(s,null,READER,PetNames.Cap.DEFAULT);
+            h.assertTrue(got.equals(List.of("Rex")),"the save is read: "+got);
+            h.assertTrue(java.util.Arrays.equals(before,Files.readAllBytes(file)),"and not a byte of it is changed: "+before.length+" bytes before, "+Files.size(file)+" after");
+            h.assertTrue(Files.getLastModifiedTime(file).toMillis()==500_000,"nor when it was last written: "+Files.getLastModifiedTime(file));});
+    }
+
+    /** Hillary, the House's own dog: tamed by the reader, named by the House. */
+    @GameTest(template="empty",batch="pet_names")
+    public static void theHousesOwnDogIsNotOneOfTheirPets(GameTestHelper h){
+        check(h,x->{var s=saves();var hillary=animal("minecraft:wolf",READER,q("Hillary"));
+            var marks=new CompoundTag();marks.put(io.github.knaitoe.theoldesthouse.opening.OpeningRegistry.HILLARY.getId().toString(),new CompoundTag());hillary.put("neoforge:attachments",marks);
+            save(s,"a",100,hillary,animal("minecraft:cat",READER,q("Biscuit")));
+            var got=PetNames.read(s,null,READER,PetNames.Cap.DEFAULT);
+            h.assertTrue(got.equals(List.of("Biscuit")),"the House's own dog is not one of the reader's pets: "+got);});
+    }
+
+    /** Files that pass the size check and still will not read: garbage the size of a real one, a torn chunk, and a chunk longer than its file. */
+    @GameTest(template="empty",batch="pet_names")
+    public static void brokenFilesPastTheSizeCheckAreSkipped(GameTestHelper h){
+        check(h,x->{var s=saves();save(s,"good",100,animal("minecraft:wolf",READER,q("Rex")));var rnd=new java.util.Random(7840);
+            var junk=played(s,"junk",300).resolve("entities");Files.createDirectories(junk);var bytes=new byte[16384];rnd.nextBytes(bytes);Files.write(junk.resolve("r.0.0.mca"),bytes);
+            var torn=save(s,"torn",400,animal("minecraft:cat",READER,q("Tom"))).resolve("entities/r.0.0.mca");
+            var t=Files.readAllBytes(torn);var noise=new byte[t.length-8192-5];rnd.nextBytes(noise);System.arraycopy(noise,0,t,8192+5,noise.length);Files.write(torn,t);
+            var cut=save(s,"short",500,animal("minecraft:cat",READER,q("Max"))).resolve("entities/r.0.0.mca");
+            var c=Files.readAllBytes(cut);c[8192]=0x7f;Files.write(cut,c);
+            List<String> got;
+            try{got=PetNames.read(s,null,READER,PetNames.Cap.DEFAULT);}catch(Throwable e){h.fail("a broken save threw: "+e);return;}
+            h.assertTrue(got.equals(List.of("Rex")),"only the good save is read: "+got);});
+    }
+
+    /** A chunk that asks for more than the reader will take is skipped, not read into memory. */
+    @GameTest(template="empty",batch="pet_names")
+    public static void aChunkPastTheReadingLimitIsSkipped(GameTestHelper h){
+        check(h,x->{var s=saves();var root=played(s,"a",100);
+            var chunk=new CompoundTag();var list=new ListTag();list.add(animal("minecraft:wolf",READER,q("Rex")));chunk.put("Entities",list);
+            chunk.put("Ballast",new IntArrayTag(new int[(int)(PetNames.LIMIT/4)+1024]));write(root,chunk);
+            List<String> got;
+            try{got=PetNames.read(s,null,READER,PetNames.Cap.DEFAULT);}catch(Throwable e){h.fail("a chunk past the limit threw: "+e);return;}
+            h.assertTrue(got.isEmpty(),"a chunk past the reading limit is skipped: "+got);});
+    }
+
+    /** A name nested deeper than any game writes is none, and throws nothing. */
+    @GameTest(template="empty",batch="pet_names")
+    public static void aNameNestedTooDeepIsNone(GameTestHelper h){
+        String deep="[".repeat(20000)+q("Rex")+"]".repeat(20000),got;
+        try{got=PetNames.plain(deep);}catch(Throwable e){h.fail("a name nested too deep threw: "+e);return;}
+        h.assertTrue(got==null||got.equals("Rex"),"it is none, or plain: "+got);
         h.succeed();
     }
 }

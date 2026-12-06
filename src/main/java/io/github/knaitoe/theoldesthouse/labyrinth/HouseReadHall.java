@@ -226,10 +226,10 @@ public final class HouseReadHall {
         String name=mine!=null&&!mine.isBlank()?mine:here!=null&&!here.isBlank()?here:null;
         return name==null?"A collar tag. The name has been scratched off.":"A collar tag. It says: "+name+".";
     }
-    /** One of the reader's own named, tamed animals, alive in any loaded level of this world, as plain text; "" for none. */
+    /** One of the reader's own named, tamed animals, alive in any loaded level of this world, as plain text; "" for none. Hillary, the House's own dog, is not one. */
     public static String ownPet(ServerPlayer p){
         for(var level:p.server.getAllLevels())for(var e:level.getAllEntities())
-            if(e instanceof net.minecraft.world.entity.OwnableEntity pet&&e.isAlive()&&e.hasCustomName()&&p.getUUID().equals(pet.getOwnerUUID())){
+            if(e instanceof net.minecraft.world.entity.OwnableEntity pet&&e.isAlive()&&e.hasCustomName()&&p.getUUID().equals(pet.getOwnerUUID())&&io.github.knaitoe.theoldesthouse.opening.Hillary.tagOf(e)==null){
                 var name=PetNames.clean(e.getCustomName().getString());if(name!=null)return name;}
         return "";
     }
