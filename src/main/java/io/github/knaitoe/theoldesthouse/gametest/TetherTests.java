@@ -59,6 +59,8 @@ public final class TetherTests {
     @AfterBatch(batch="tether_the_silence_keeps_only_breath_and_growl") public static void done11(ServerLevel l){close();}
     @AfterBatch(batch="tether_silence_is_keyed_to_the_place") public static void done12(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_breath_is_registered") public static void done13(ServerLevel l){close();}
+    @AfterBatch(batch="tether_earth_shrinks_along_the_hull") public static void done14(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_gap_is_a_door_ahead") public static void done15(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
      * miniature and name on the stair, and not dealt at any depth. */
@@ -244,6 +246,36 @@ public final class TetherTests {
         h.assertTrue(breath!=null&&breath.getLocation().equals(id(TheOldestHouse.MOD_ID,"tether.breath"))&&TetherSound.BREATH.equals(breath.getLocation()),"the breath is the_oldest_house:tether.breath");
         h.succeed();
     }
+    /** Earth is seen through the viewport from the middle of the module, and is smaller the farther along the hull the reader is: wide
+     * from the module, smaller with every step, and at the far hatch one star among the rest. */
+    @GameTest(template="empty",batch="tether_earth_shrinks_along_the_hull",timeoutTicks=200)
+    public static void earthShrinksAlongTheHull(GameTestHelper h){
+        h.assertTrue(TetherSky.earthDegrees(0)>=8,"wide from the module: "+TetherSky.earthDegrees(0));
+        for(int i=1;i<=10;i++)h.assertTrue(TetherSky.earthDegrees(i/10F)<TetherSky.earthDegrees((i-1)/10F),"smaller at "+i/10F);
+        h.assertTrue(TetherSky.earthDegrees(1)<=.3F,"a star at the far end: "+TetherSky.earthDegrees(1));
+        var b=BlockPos.ZERO;
+        h.assertTrue(TetherSky.along(b,new Vec3(.5,1,-4))==0&&TetherSky.along(b,new Vec3(.5,1,-11))==0,"none of the way in the module or the airlock");
+        h.assertTrue(Math.abs(TetherSky.along(b,new Vec3(.5,0,-74))-.5F)<1e-4,"half way at z -74: "+TetherSky.along(b,new Vec3(.5,0,-74)));
+        h.assertTrue(TetherSky.along(b,Vec3.atLowerCornerOf(TetherSite.FAR_HATCH))==1,"all the way at the far hatch");
+        // From the middle of the module at eye height, the line to Earth goes out through the viewport.
+        var eye=new Vec3(.5,1.62,-2.5);var e=TetherSky.EARTH;double t=(TetherSite.VIEWPORT_LOW.getX()-eye.x)/e.x;var at=eye.add(e.scale(t));
+        h.assertTrue(t>0&&at.y>=TetherSite.VIEWPORT_LOW.getY()&&at.y<=TetherSite.VIEWPORT_HIGH.getY()+1&&at.z>=TetherSite.VIEWPORT_LOW.getZ()&&at.z<=TetherSite.VIEWPORT_HIGH.getZ()+1,"Earth through the viewport: "+at);
+        h.succeed();
+    }
+
+    /** The gap is a door in the stars ahead along the hull: where the second line runs, not where Earth is, and narrow. */
+    @GameTest(template="empty",batch="tether_the_gap_is_a_door_ahead",timeoutTicks=200)
+    public static void theGapIsADoorAhead(GameTestHelper h){
+        var g=TetherSky.GAP;var e=TetherSky.EARTH;
+        h.assertTrue(TetherSky.inGap((float)g.x,(float)g.y,(float)g.z)&&g.z<0,"the gap, ahead along the hull");
+        h.assertFalse(TetherSky.inGap((float)e.x,(float)e.y,(float)e.z),"Earth is not in it");
+        for(float side:new float[]{8,-8}){var s=g.yRot((float)Math.toRadians(side));h.assertFalse(TetherSky.inGap((float)s.x,(float)s.y,(float)s.z),"not "+side+" degrees to the side");}
+        // From the far hatch, the line running out from the second clip goes on into the gap.
+        var eye=Vec3.atLowerCornerOf(TetherSite.FAR_HATCH).add(.5,1.62,1.5);var clip=Vec3.atCenterOf(TetherSite.SECOND_CLIP);
+        for(int t:new int[]{48,96,192}){var d=clip.add(g.scale(t)).subtract(eye);h.assertTrue(TetherSky.inGap((float)d.x,(float)d.y,(float)d.z),"the line "+t+" blocks out is in the gap");}
+        h.succeed();
+    }
+
     private static net.minecraft.resources.ResourceLocation id(String space,String path){return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(space,path);}
 
     /** A mock player is never ticked, so the game's grace after joining never runs out: clear it, as the game would have by now. */

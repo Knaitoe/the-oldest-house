@@ -1,36 +1,48 @@
 package io.github.knaitoe.theoldesthouse.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlaces;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherRegistry;
+import io.github.knaitoe.theoldesthouse.labyrinth.TetherSky;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherSound;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 
 /**
  * 0.4.779, Tether as the reader's own client has it (docs/TETHER_0_4_779.md): inside the suit. Every sound that was playing stops at
  * the door and every new one is dropped but the breathing, beat four's growl and the menu's clicks (labyrinth.TetherSound); the
  * breathing plays close and steady, for this reader alone; and in first person the visor's rim is drawn over the screen. The visor is
- * drawn at full strength whatever the comfort settings: the scene needs it seen.
+ * drawn at full strength whatever the comfort settings: the scene needs it seen. Over it all, Tether's sky (labyrinth.TetherSky): black,
+ * the yard's stars but those in the gap, and Earth; the fog is black and kept back past the hull's far end.
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,value=Dist.CLIENT)
 public final class TetherClient {
     private TetherClient(){}
+    static final ResourceLocation EARTH=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/environment/tether_earth.png");
     static final ResourceLocation VISOR=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/gui/tether_visor.png");
     private static BlockPos cachedAt;private static boolean cachedHere,was;private static Object cachedLevel;
     private static Breath breath;private static int retry;
@@ -56,6 +68,40 @@ public final class TetherClient {
 
     @SubscribeEvent public static void sound(PlaySoundEvent e){
         var sound=e.getSound();if(sound!=null&&here()&&!TetherSound.kept(sound.getLocation()))e.setSound(null);
+    }
+
+    /** Tether's sky, drawn from client.HouseOutsideEffects in place of the House's: black all round, the yard's fixed stars but those in
+     * the gap, white and steady, and Earth as wide as the camera's place along the hull gives it. */
+    public static void drawSky(Matrix4f view,Vec3 camera){
+        HouseOutsideEffects.drawAsh(view,Vec3.ZERO);
+        RenderSystem.depthMask(false);RenderSystem.disableCull();RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();RenderSystem.setShaderColor(1,1,1,1);
+        try{
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            var builder=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
+            var q=YardSky.quads();float light=.85F;
+            for(int i=0;i+12<=q.length;i+=12){
+                float cx=(q[i]+q[i+3]+q[i+6]+q[i+9])/4,cy=(q[i+1]+q[i+4]+q[i+7]+q[i+10])/4,cz=(q[i+2]+q[i+5]+q[i+8]+q[i+11])/4;
+                if(TetherSky.inGap(cx,cy,cz))continue;
+                for(int c=0;c<4;c++)builder.addVertex(view,q[i+c*3],q[i+c*3+1],q[i+c*3+2]).setColor(light,light,light,1);
+            }
+            var stars=builder.build();if(stars!=null)BufferUploader.drawWithShader(stars);
+            var origin=HouseSightlineState.hasOrigin()?HouseSightlineState.origin():null;
+            float along=origin==null?0:TetherSky.along(LabyrinthPlaces.base(origin,LabyrinthPlace.TETHER),camera);
+            float distance=60,half=distance*(float)Math.tan(Math.toRadians(TetherSky.earthDegrees(along))/2);
+            var ahead=TetherSky.EARTH;var right=ahead.cross(new Vec3(0,1,0)).normalize();var up=right.cross(ahead).normalize();var middle=ahead.scale(distance);
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);RenderSystem.setShaderTexture(0,EARTH);
+            var earth=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_TEX);
+            float[][] corners={{-1,-1,0,1},{1,-1,1,1},{1,1,1,0},{-1,1,0,0}};
+            for(var c:corners){var at=middle.add(right.scale(c[0]*half)).add(up.scale(c[1]*half));earth.addVertex(view,(float)at.x,(float)at.y,(float)at.z).setUv(c[2],c[3]);}
+            BufferUploader.drawWithShader(earth.buildOrThrow());
+        }finally{RenderSystem.disableBlend();RenderSystem.enableCull();RenderSystem.depthMask(true);RenderSystem.setShaderColor(1,1,1,1);}
+    }
+    /** Black, as space is. */
+    @SubscribeEvent public static void fogColour(ViewportEvent.ComputeFogColor e){if(here()){e.setRed(0);e.setGreen(0);e.setBlue(0);}}
+    /** Kept back, so the hull's far end is sharp to the edge of what the client draws. */
+    @SubscribeEvent public static void fog(ViewportEvent.RenderFog e){
+        if(e.getMode()!=FogRenderer.FogMode.FOG_TERRAIN||!here())return;
+        e.setNearPlaneDistance(e.getFarPlaneDistance()*.96F);e.setCanceled(true);
     }
 
     /** Close and inside the helmet, heard by this reader alone, steady. */
