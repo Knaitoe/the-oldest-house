@@ -123,6 +123,7 @@ STORY_ICONS = {
     'the_list': 'minecraft:paper',
     'waxworks': 'minecraft:candle',
     'cold_room': 'minecraft:snowball',
+    'until_evening': NS + ':lowry_stub',
 }
 BACKGROUNDS = {'house': NS + ':textures/block/manor/damask.png', 'account': NS + ':textures/block/detail_paper.png'}
 
