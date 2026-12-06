@@ -16,6 +16,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseDeathPortraits;
 import io.github.knaitoe.theoldesthouse.house.PortraitProfile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -24,7 +25,8 @@ import net.neoforged.neoforge.gametest.*;
 /**
  * 0.4.779, Tether, part 1 (docs/TETHER_0_4_779.md, from docs/superpowers/specs/2026-12-06-tether-design.md): the station built whole in
  * the void, a reader coming in through a hallway door into the module in the suit, low gravity, nothing that hurts, and the airlock
- * that commits them. Not dealt in this part.
+ * that commits them. 0.4.780 (docs/TETHER_0_4_780.md): the deal, the walk, the second tether, the reel, waking with the clip, and what
+ * the client is told. 0.4.781 (docs/TETHER_0_4_781.md): the Tether Clip's saves.
  */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_tether") @PrefixGameTestTemplate(false)
 public final class TetherTests {
@@ -91,6 +93,9 @@ public final class TetherTests {
     @AfterBatch(batch="tether_a_finished_reader_is_not_committed_again") public static void done36(ServerLevel l){close();}
     @AfterBatch(batch="tether_back_mid_drift_is_held_again") public static void done37(ServerLevel l){close();}
     @AfterBatch(batch="tether_through_the_door_on_the_reel_it_starts_again") public static void done38(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_last_solid_block") public static void done39(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_clip_acts_outside_and_in_the_halls") public static void done40(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_clip_keeps_out_of_rooms_that_catch_falls") public static void done41(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
      * miniature and name on the stair; dealt from depth 8 to a reader who has heard the growl, and never again once finished. */
@@ -669,6 +674,56 @@ public final class TetherTests {
                 h.assertTrue(own.getLong("ReelAt")>=now-3,"the reel from its start: "+own.getLong("ReelAt")+" at "+now);
                 h.assertTrue(rel(f,p[0]).distanceTo(Vec3.atBottomCenterOf(TetherSite.HOLD_AT))<.1,"beside the second clip: "+rel(f,p[0]));
                 h.assertTrue(gravity(p[0])==Tether.GRAVITY&&suits(f,p[0])==1,"the suit's weight, and one suit: "+gravity(p[0])+", "+suits(f,p[0]));}));
+    }
+
+    /** 0.4.781: the last solid block a reader stood on is ground, not water, a ladder or the air; forgotten when they go. */
+    @GameTest(template="empty",batch="tether_the_last_solid_block",timeoutTicks=200)
+    public static void theLastSolidBlockIsGroundNotWaterLadderOrAir(GameTestHelper h){
+        var p=NativeTestPlayers.survival(h,"tether_ground");var l=h.getLevel();
+        var stone=h.absolutePos(new BlockPos(1,1,1));var water=h.absolutePos(new BlockPos(3,2,1));var ladder=h.absolutePos(new BlockPos(5,2,1));
+        var placed=List.of(stone,water,water.below(),ladder,ladder.below(),ladder.north());
+        try{
+            l.setBlockAndUpdate(stone,Blocks.STONE.defaultBlockState());
+            l.setBlockAndUpdate(water.below(),Blocks.STONE.defaultBlockState());l.setBlockAndUpdate(water,Blocks.WATER.defaultBlockState());
+            l.setBlockAndUpdate(ladder.below(),Blocks.STONE.defaultBlockState());l.setBlockAndUpdate(ladder.north(),Blocks.STONE.defaultBlockState());
+            l.setBlockAndUpdate(ladder,Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING,net.minecraft.core.Direction.SOUTH));
+            TetherClip.forget(p);
+            stand(p,stone.above(),true);TetherClip.track(p);var s=TetherClip.stood(p);
+            h.assertTrue(s!=null&&s.level().equals(l.dimension())&&s.pos().equals(stone),"the stone they stood on: "+s);
+            stand(p,water,true);TetherClip.track(p);h.assertTrue(stone.equals(TetherClip.stood(p).pos()),"not ground in water: "+TetherClip.stood(p));
+            stand(p,ladder,true);TetherClip.track(p);h.assertTrue(stone.equals(TetherClip.stood(p).pos()),"not ground on a ladder: "+TetherClip.stood(p));
+            stand(p,stone.above(4),false);TetherClip.track(p);h.assertTrue(stone.equals(TetherClip.stood(p).pos()),"not ground in the air: "+TetherClip.stood(p));
+            TetherClip.forget(p);h.assertTrue(TetherClip.stood(p)==null,"forgotten");
+        }finally{NativeTestPlayers.remove(p);for(var at:placed)l.setBlockAndUpdate(at,Blocks.AIR.defaultBlockState());}
+        h.succeed();
+    }
+    /** A player set down with their feet at a block, on the ground or not, and still. */
+    private static void stand(ServerPlayer p,BlockPos feet,boolean ground){
+        p.teleportTo(p.serverLevel(),feet.getX()+.5,feet.getY(),feet.getZ()+.5,0,0);p.setDeltaMovement(Vec3.ZERO);p.setOnGround(ground);
+    }
+
+    /** 0.4.781: the clip acts out in the world and in the House's halls; never within a story, and never for a creative player or a spectator. */
+    @GameTest(template="empty",batch="tether_the_clip_acts_outside_and_in_the_halls",timeoutTicks=4000)
+    public static void theClipActsOutsideAndInTheHalls(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        var world=NativeTestPlayers.survival(h,"tether_world");f.players.add(world);
+        h.assertTrue(TetherClip.acts(world),"out in the world");
+        var halls=inHalls(f,"tether_halls");
+        h.assertTrue(TetherClip.acts(halls),"in the halls: "+LabyrinthPlaces.placeAt(f.origin,halls.blockPosition()));
+        world.setGameMode(net.minecraft.world.level.GameType.CREATIVE);h.assertFalse(TetherClip.acts(world),"never for a creative player");
+        halls.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);h.assertFalse(TetherClip.acts(halls),"nor a spectator");
+        built(h,f,()->{p[0]=f.player("tether_story",P);h.assertFalse(TetherClip.acts(p[0]),"not within a story");});
+    }
+
+    /** 0.4.781: where a scene already catches a fall (the dark halls' edge, the Sphinx stair) or caps it (the hazard rooms), the clip
+     * keeps out; the halls catch nothing of their own. */
+    @GameTest(template="empty",batch="tether_the_clip_keeps_out_of_rooms_that_catch_falls",timeoutTicks=200)
+    public static void theClipKeepsOutOfRoomsThatCatchFalls(GameTestHelper h){
+        h.assertTrue(TetherClip.catchesFalls(LabyrinthPlace.DARK_EDGE)&&TetherClip.catchesFalls(LabyrinthPlace.SPHINX_STAIR),"the dark halls' edge and the Sphinx stair catch their own falls");
+        int n=0;for(var place:LabyrinthPlace.values())if(HazardVariety.added(place)){n++;h.assertTrue(TetherClip.catchesFalls(place),"a hazard room caps its falls: "+place);}
+        h.assertTrue(n>0,"there are hazard rooms");
+        h.assertFalse(TetherClip.catchesFalls(null),"the halls catch nothing of their own");
+        h.succeed();
     }
 
     private static net.minecraft.resources.ResourceLocation id(String space,String path){return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(space,path);}
