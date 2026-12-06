@@ -13,6 +13,6 @@ public final class TetherTexts {
     /** The first paper: the laminated checklist, eight lines in capitals, the last one underlined in grease pencil. */
     public static ItemStack source(){
         return HouseWriting.book("A checklist","Airlock",List.of(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,
-            "EVA\n\n1. Clip on.\n2. Check the line.\n3. Check the seal.\n4. Open the outer hatch.\n5. Hand over hand.\n6. Do not unclip.\n7. Come back the way you went.")));
+            "EVA\n\n1. Clip on.\n2. Check the line.\n3. Check your air.\n4. Check the seal.\n5. Open the outer hatch.\n6. Hand over hand.\n7. Do not unclip.\n8. Come back the way you went.")));
     }
 }

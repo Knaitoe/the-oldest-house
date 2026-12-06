@@ -31,10 +31,22 @@
           "texture": "#c"
         },
         "east": {
-          "texture": "#c"
+          "texture": "#c",
+          "uv": [
+            1,
+            1,
+            2,
+            14
+          ]
         },
         "west": {
-          "texture": "#c"
+          "texture": "#c",
+          "uv": [
+            1,
+            1,
+            2,
+            14
+          ]
         },
         "up": {
           "texture": "#c"

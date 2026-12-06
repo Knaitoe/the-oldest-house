@@ -284,7 +284,8 @@ def fitting_models():
     # The fittings: seen through, or small.
     m['viewport'] = model([el([0, 0, 0], [16, 16, 16], {'all': 'f'}), el([0, 0, 7.5], [16, 16, 8.5], {'north': 'g', 'south': 'g'})],
                           {'f': 'viewport_frame', 'g': 'viewport_glass'}, 'viewport_frame', 'translucent')
-    m['checklist'] = model([el([2, 2, 15], [14, 15, 16], {'all': 'c'}, ('north',))], {'c': 'checklist'}, 'checklist')
+    # The card's edges show its frame's column of the picture.
+    m['checklist'] = model([element([2, 2, 15], [14, 15, 16], {'all': 'c'}, uv={'north': FULL, 'east': [1, 1, 2, 14], 'west': [1, 1, 2, 14]})], {'c': 'checklist'}, 'checklist')
     m['handhold'] = model([el([1, 7, 13], [15, 9, 15], {'all': 'y'}), el([1, 7, 15], [3, 9, 16], {'all': 'y'}), el([13, 7, 15], [15, 9, 16], {'all': 'y'})],
                           {'y': 'handhold'}, 'handhold')
     m['hatch_open'] = model([el([0, 0, 0], [16, 16, 16], {'north': 'o', 'south': 'o'}, ('north', 'south'))], {'o': 'hatch_open'}, 'hatch_open')
