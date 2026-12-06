@@ -70,7 +70,7 @@ then on: no share is set out for them, and their camp eats for its living only.
 
 Ro and Benny never die: their gauges never fall below 1. Lyle, Rudd, Dena, Cope, Ada and the crowd do not die in this part.
 
-With Odile gone, Walt has his own share only. The day after a death, its line is the room's first, once, said by the first of its
+With Odile gone, Walt has his own share only, and a reader's morning word is "Your share has been left beside you." The day after a death, its line is the room's first, once, said by the first of its
 speakers still living:
 
 | Who died | Said by | Line |
@@ -127,11 +127,12 @@ Ro still takes his one thing from the box every night from day 7.
 
 From day 14, a reader who has ever taken more than their share (more from the box, a share from a lap, or anything from another camp's
 box) hears Rudd, once a stay: "There's room inside. It's warm, and there's something hot every night. All it costs is your camp's box."
-The reader can bring the box or say no. A panel closed without an answer leaves the offer for the next hand.
+The offer and his answers are made to that reader alone, in the panel, out of the others' hearing. The reader can bring the box or say
+no. A panel closed without an answer leaves the offer for the next hand.
 
 **Bring the box.** Everything in the reader's camp's box goes into Corliss's. Rudd: "Welcome in. Let's all stay friends." From the next
 dawn on, the reader wakes standing in the break room, fed to full: "Cope sets a plate down in front of you. It's hot." Their camp sets
-out no share for them. They can still lie down on any chair.
+out no share for them. One who was away over a dawn wakes there too when they come back. They can still lie down on any chair.
 
 **No.** Rudd: "Suit yourself." He does not ask again.
 

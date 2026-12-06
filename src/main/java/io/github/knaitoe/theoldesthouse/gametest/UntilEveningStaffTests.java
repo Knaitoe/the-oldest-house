@@ -28,7 +28,10 @@ public final class UntilEveningStaffTests {
     @AfterBatch(batch="until_evening_staff_honest") public static void honest(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_staff_table") public static void table(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_staff_once") public static void once(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_staff_away") public static void away(ServerLevel l){UntilEveningTests.close();}
 
+    /** Rudd's name as the panel shows it before his lines. */
+    private static final String RUDD=LowryTexts.NAMES[LowryPeople.RUDD]+": ";
     static BlockPos door(LiteraryTests.Fixture f){return f.base(P).offset(LowrySite.STAFF_DOOR);}
     static boolean open(LiteraryTests.Fixture f){var s=f.level(P).getBlockState(door(f));return s.hasProperty(DoorBlock.OPEN)&&s.getValue(DoorBlock.OPEN);}
     static boolean use(LiteraryTests.Fixture f,ServerPlayer p,BlockPos at){return UntilEvening.use(p,at,f.level(P).getBlockState(at));}
@@ -161,11 +164,13 @@ public final class UntilEveningStaffTests {
                 held[0]=LowryBox.count(LowryBox.box(b));held[1]=LowryBox.count(LowryBox.box(b,LowryPeople.Camp.CORLISS));
                 var rudd=UntilEveningPeopleTests.talkTo(f,p,LowryPeople.RUDD);
                 h.assertTrue(Talk.replies(p).contains("Bring the box")&&Talk.replies(p).contains("No"),"the offer: "+Talk.replies(p));
+                // The final review of part 6: the offer is the reader's own, out of the others' hearing.
+                h.assertTrue(Talk.lines(p).contains(RUDD+LowryTexts.TABLE)&&!rudd.saidWithin(LowryTexts.TABLE,20),"the offer, not aloud: "+Talk.lines(p));
                 h.assertTrue(Talk.choose(p,"Bring the box"),"brought");
                 h.assertTrue(LowryBox.count(LowryBox.box(b))==0,"the camp's box empty");
                 h.assertTrue(LowryBox.count(LowryBox.box(b,LowryPeople.Camp.CORLISS))==held[0]+held[1],"Corliss's holds it: "+held[0]+"+"+held[1]+" to "+LowryBox.count(LowryBox.box(b,LowryPeople.Camp.CORLISS)));
                 h.assertTrue(f.own(p,P).getInt("Table")==5&&LowryStaff.atTable(b,p.getUUID()),"at the table");
-                h.assertTrue(rudd.saidWithin(LowryTexts.TABLE_WELCOME,20),"welcome in");
+                h.assertTrue(Talk.lines(p).contains(RUDD+LowryTexts.TABLE_WELCOME)&&!rudd.saidWithin(LowryTexts.TABLE_WELCOME,20),"welcome in, not aloud");
                 Talk.close(p);UntilEveningTheftTests.topUp(f,p,12);
                 UntilEveningQuartersTests.told(p);
                 UntilEvening.dawnNow(f.level(P),b);})
@@ -191,9 +196,32 @@ public final class UntilEveningStaffTests {
                 var p=c[0];tookMore(f,p);
                 var rudd=UntilEveningPeopleTests.talkTo(f,p,LowryPeople.RUDD);
                 h.assertTrue(Talk.choose(p,"No"),"no: "+Talk.replies(p));
-                h.assertTrue(rudd.saidWithin(LowryTexts.TABLE_NO,20)&&f.own(p,P).getBoolean("TableRefused"),"suit yourself");
+                h.assertTrue(Talk.lines(p).contains(RUDD+LowryTexts.TABLE_NO)&&!rudd.saidWithin(LowryTexts.TABLE_NO,20)&&f.own(p,P).getBoolean("TableRefused"),"suit yourself, not aloud");
                 Talk.close(p);UntilEveningPeopleTests.talkTo(f,p,LowryPeople.RUDD);
                 h.assertFalse(Talk.replies(p).contains("Bring the box"),"no second offer: "+Talk.replies(p));})
+            .thenSucceed();
+    }
+
+    /** The final review of part 6: a reader at the table who was away while the camp slept wakes at the table when they come back, fed,
+     * as they would have at the dawn. */
+    @GameTest(template="empty",batch="until_evening_staff_away",timeoutTicks=4000)
+    public static void theTableAfterAway(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        onDay(h,f,c,"away",5)
+            .thenWaitUntil(()->h.assertTrue(LowryBox.box(f.base(P))!=null&&LowryBox.box(f.base(P),LowryPeople.Camp.CORLISS)!=null,"the boxes"))
+            .thenExecute(()->{
+                var p=c[0];var b=f.base(P);tookMore(f,p);
+                UntilEveningPeopleTests.talkTo(f,p,LowryPeople.RUDD);h.assertTrue(Talk.choose(p,"Bring the box"),"brought");Talk.close(p);
+                // Away over a dawn: the reader's own day is behind the stay's when they come back.
+                var own=f.own(p,P);own.putInt("LowryDay",4);UntilEveningQuartersTests.told(p);
+                UntilEvening.arrive(p,b,own);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);})
+            .thenIdle(2)
+            .thenExecute(()->{
+                var p=c[0];var b=f.base(P);
+                h.assertTrue(p.position().distanceTo(new net.minecraft.world.phys.Vec3(b.getX()-23.5,b.getY(),b.getZ()-164.5))<.5,"wakes at the table: "+p.position());
+                h.assertTrue(LowryHunger.gauge(p)==LowryHunger.MAX,"fed full: "+LowryHunger.gauge(p));
+                h.assertTrue(f.own(p,P).getInt("AteAtTable")==1,"ate at the table");
+                h.assertTrue(UntilEveningQuartersTests.told(p).contains(LowryTexts.FED),"told so");})
             .thenSucceed();
     }
 }

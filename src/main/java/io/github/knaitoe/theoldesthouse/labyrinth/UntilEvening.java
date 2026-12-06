@@ -379,12 +379,19 @@ public final class UntilEvening {
     }
     /** A reader who has stepped down is never put back aboard. They stay where they are, unless that is in a coach, where they are put
      * down on the bay at B's step. Once the bay doors are down (0.4.772), one who was aboard or on the bay, or who has been away while the
-     * camp slept (their own LowryDay is not the stay's), wakes across their own chair, as if they had slept through it. */
+     * camp slept (their own LowryDay is not the stay's), wakes across their own chair, as if they had slept through it; 0.4.776: or at Rudd's
+     * table, fed, if they have a place at it. */
     private static void placeCommitted(ServerLevel l,Run r,ServerPlayer p,CompoundTag own){
         if(r.bayDown&&r.down.contains(p.getUUID())&&own.getInt("LowryDay")==r.day){down(l,r,p);return;}
         boolean coach=false;for(char c:new char[]{'R','K','B'})coach|=LowryCoach.aboard(r.base.offset(origin(c)),p.position());
         boolean bay=LowrySite.BAY.move(Vec3.atLowerCornerOf(r.base)).contains(p.position());
-        if(r.bayDown&&(coach||bay||own.getInt("LowryDay")!=r.day)){wake(l,r,p,List.copyOf(r.roll));LowryHunger.charge(own,r.day);return;}
+        boolean missed=own.getInt("LowryDay")!=r.day;
+        if(r.bayDown&&(coach||bay||missed)){
+            wake(l,r,p,List.copyOf(r.roll));LowryHunger.charge(own,r.day);
+            // The final review of part 6: a reader at Rudd's table who was away over a dawn wakes at the table, fed, as at the dawn itself.
+            if(missed&&r.table.contains(p.getUUID())&&p.isAlive())LowryStaff.wakeAtTable(l,r,p,own);
+            return;
+        }
         BlockPos to=coach?r.base.offset(LowrySite.B).offset(LowryCoach.STEP_OUT):null;
         if(to!=null){p.stopRiding();p.teleportTo(l,to.getX()+.5,to.getY(),to.getZ()+.5,Set.of(),p.getYRot(),p.getXRot());}
     }
@@ -518,7 +525,7 @@ public final class UntilEvening {
             wake(l,r,p,roll);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);own.putInt("LowryDay",r.day);LowryHunger.charge(own,r.day);
             if(r.table.contains(p.getUUID())&&r.committed.contains(p.getUUID())&&p.isAlive())LowryStaff.wakeAtTable(l,r,p,own);
             var mine=got.get(p.getUUID());
-            if(mine!=null&&!mine.isEmpty()){for(var s:mine)LowryThings.lend(p,s,r.id,own);p.displayClientMessage(net.minecraft.network.chat.Component.literal(LowryTexts.SHARE),true);}
+            if(mine!=null&&!mine.isEmpty()){for(var s:mine)LowryThings.lend(p,s,r.id,own);p.displayClientMessage(net.minecraft.network.chat.Component.literal(LowryDeaths.gone(r,LowryPeople.ODILE)?LowryTexts.SHARE_LEFT:LowryTexts.SHARE),true);}
             LiteraryVignettes.save(d,p.getUUID(),PLACE,own);
         }
         save(l,r);send(l,r);

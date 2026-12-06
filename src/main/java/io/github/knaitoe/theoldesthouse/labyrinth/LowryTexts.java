@@ -96,7 +96,7 @@ public final class LowryTexts {
         {"It's in my chest now. It sits there like a stone.","Don't give me yours. I mean it. I've had my years."},
         {"One each now. Half what it was.","I've stopped writing the count down. I know it."},
         {"Put your hand on the staff door. Go on. It's warm.","I know a way to get warm. Never mind."},
-        {"The box is lighter every morning than Odile says. Funny, that.","Somebody's in it at night. Don't look at me."},
+        {"The box is lighter every morning than it ought to be. Funny, that.","Somebody's in it at night. Don't look at me."},
         {"He's quiet now. He doesn't ask anymore.","I sing to him. He used to tell me to stop."},
         {"Is it night again already?","Why is it always dark?"},
         {"There's a room in back. The heat's still on in there.","Keys and doors. It all comes down to who has the key."},
@@ -190,6 +190,8 @@ public final class LowryTexts {
     public static final String BOX_TITLE="The box";
     /** 0.4.774: a reader's share, put in their hands as they wake. */
     public static final String SHARE="Odile has left your share beside you.";
+    /** The final review of part 6: the morning's word once Odile is gone. */
+    public static final String SHARE_LEFT="Your share has been left beside you.";
     /** 0.4.776: Benny up in the night, to a hand on him; Rudd's table, offered once a stay to a reader who has taken more than their share,
      * its replies and his answers; the plate a reader at the table wakes to. */
     public static final String BENNY_NIGHT="Go back to sleep.";

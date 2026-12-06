@@ -45,7 +45,10 @@ public final class UntilEveningDeathTests {
                 h.assertTrue(LowryDeaths.diedOn(b,LowryPeople.ODILE)==4&&LowryDeaths.cause(b,LowryPeople.ODILE)==LowryDeaths.HUNGER,"day 10, of hunger");
                 h.assertTrue(LowryPeople.find(f.level(P),b,LowryPeople.ODILE)==null,"never seen again");
                 h.assertTrue(LowryPeople.spot(UntilEvening.people(b),LowryPeople.ODILE)==null,"nowhere");
-                line[0]=LowryTexts.died(LowryPeople.ODILE);h.assertTrue(line[0]!=null,"a line for her");})
+                line[0]=LowryTexts.died(LowryPeople.ODILE);h.assertTrue(line[0]!=null,"a line for her");
+                // The final review of part 6: from day 10 no day line names her, since she may be gone.
+                for(int day=4;day<=7;day++)for(int who=0;who<LowryPeople.CAST;who++)for(int heard=0;heard<2;heard++)
+                    h.assertFalse(LowryTexts.said(day,who,heard).contains("Odile"),"day "+day+", "+who+": "+LowryTexts.said(day,who,heard));})
             .thenIdle(LowryPeople.TALK_GAP+40)
             .thenExecute(()->{var walt=LowryPeople.find(f.level(P),f.base(P),LowryPeople.WALT);h.assertTrue(walt!=null&&walt.saidWithin(line[0],100),"Walt says so: "+line[0]);})
             .thenSucceed();
@@ -121,7 +124,11 @@ public final class UntilEveningDeathTests {
             .thenExecute(()->{
                 var b=f.base(P);dawns(f,4);h.assertTrue(gone(f,LowryPeople.ODILE),"Odile gone");
                 UntilEveningTheftTests.topUp(f,c[0],12);
+                UntilEveningQuartersTests.told(c[0]);
                 dawns(f,1);
+                // The final review of part 6: the morning's word does not name her once she is gone.
+                var told=UntilEveningQuartersTests.told(c[0]);
+                h.assertTrue(told.contains(LowryTexts.SHARE_LEFT)&&!told.contains(LowryTexts.SHARE),"the share, without her name: "+told);
                 h.assertTrue(LowryBox.share(b,LowryPeople.ODILE).isEmpty(),"nothing in her lap");
                 h.assertTrue(LowryBox.share(b,LowryPeople.WALT).size()==1,"Walt has one share: "+LowryBox.share(b,LowryPeople.WALT).size());
                 h.assertTrue(LowryBox.share(b,LowryPeople.DANIEL).size()==1,"the boy has his");})

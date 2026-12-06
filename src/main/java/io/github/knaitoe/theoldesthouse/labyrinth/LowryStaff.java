@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * open for good, and the Corliss bus keeps the break room from then.
  *
  * From day 14 Rudd keeps a table there. A reader who has ever taken more than their share is offered a place at it once a stay, for their
- * camp's box: brought, the box's food goes into Corliss's, and from the next dawn the reader wakes in the break room, fed, and their camp
+ * camp's box, apart from the others and out of their hearing (in the panel only): brought, the box's food goes into Corliss's, and from the next dawn the reader wakes in the break room, fed, and their camp
  * sets out no share for them.
  */
 public final class LowryStaff {
@@ -115,8 +115,8 @@ public final class LowryStaff {
     static boolean table(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
         if(LowryPeople.who(a)!=LowryPeople.RUDD||r.day<TABLE_ON||r.day>=UntilEvening.LAST||!r.committed.contains(p.getUUID()))return false;
         if(own.contains("Table")||own.getBoolean("TableRefused")||!tookMore(own))return false;
-        var name=LowryTexts.NAMES[LowryPeople.RUDD];
-        a.sayTo(p,name,LowryTexts.TABLE);a.speaks(LowryTexts.TABLE);
+        // The final review of part 6: the offer is made to the reader apart, out of the others' hearing: the panel, and his mouth moving.
+        var name=LowryTexts.NAMES[LowryPeople.RUDD];a.speaks(LowryTexts.TABLE);
         Talk.begin(p,TABLE_KEY,name);Talk.line(p,name,LowryTexts.TABLE);
         Talk.ask(p,Talk.act(LowryTexts.BRING_BOX,q->answered(q,r,true)),Talk.act(LowryTexts.NO,q->answered(q,r,false)));
         return true;
@@ -134,7 +134,7 @@ public final class LowryStaff {
         }else{own.putBoolean("TableRefused",true);line=LowryTexts.TABLE_NO;}
         LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);UntilEvening.save(p.serverLevel(),r);
         var name=LowryTexts.NAMES[LowryPeople.RUDD];Talk.line(p,name,line);Talk.end(p);
-        var a=LowryPeople.find(p.serverLevel(),r.base,LowryPeople.RUDD);if(a!=null){a.sayTo(p,name,line);a.speaks(line);}
+        var a=LowryPeople.find(p.serverLevel(),r.base,LowryPeople.RUDD);if(a!=null)a.speaks(line);
     }
     /** At a dawn, a reader at the table wakes standing in the break room, fed full; own "AteAtTable" counts it. */
     static void wakeAtTable(ServerLevel l,UntilEvening.Run r,ServerPlayer p,CompoundTag own){
@@ -156,8 +156,8 @@ public final class LowryStaff {
                 r.map=true;lend(p,r,LowryThings.Keep.ROUTE_MAP);LowryQuarters.tell(p,LowryTexts.MAP);
             }
             case PAPERS->LowryQuarters.tell(p,LowryTexts.LISTS);
-            case MIC->LowryQuarters.tell(p,LowryTexts.MIC);
-            case KETTLE->LowryQuarters.tell(p,LowryTexts.KETTLE);
+            case MIC->LowryQuarters.tell(p,r.power?LowryTexts.MIC:LowryTexts.MIC_OFF);
+            case KETTLE->LowryQuarters.tell(p,r.power?LowryTexts.KETTLE:LowryTexts.KETTLE_COLD);
             case LOCKERS->LowryQuarters.tell(p,LowryTexts.LOCKERS);
             default->{return false;}
         }

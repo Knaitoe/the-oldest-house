@@ -56,7 +56,12 @@ public final class UntilEveningFireTests {
             .thenExecute(()->{
                 var l=f.level(P);var b=f.base(P);h.assertFalse(LowryFire.power(b),"the power gone");
                 for(var at:LowrySite.LIGHTS){var s=l.getBlockState(b.offset(at));
-                    h.assertTrue(LowryBlock.is(s,LowryBlock.Kind.CEILING_LIGHT)&&LowryBlock.stage(s)==1&&s.getLightEmission(l,b.offset(at))==0,"unlit at "+at);}})
+                    h.assertTrue(LowryBlock.is(s,LowryBlock.Kind.CEILING_LIGHT)&&LowryBlock.stage(s)==1&&s.getLightEmission(l,b.offset(at))==0,"unlit at "+at);}
+                // The final review of part 6: the kettle and the microphone as the power has them.
+                var p=c[0];UntilEveningQuartersTests.told(p);
+                h.assertTrue(UntilEveningStaffTests.use(f,p,b.offset(-18,0,-170))&&UntilEveningStaffTests.use(f,p,b.offset(LowrySite.SOURCE.east())),"the kettle and the microphone");
+                var told=UntilEveningQuartersTests.told(p);
+                h.assertTrue(told.contains(LowryTexts.KETTLE_COLD)&&told.contains(LowryTexts.MIC_OFF),"cold, and its light off: "+told);})
             .thenSucceed();
     }
 
