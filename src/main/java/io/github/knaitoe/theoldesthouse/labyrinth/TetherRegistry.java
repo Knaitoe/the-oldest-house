@@ -10,9 +10,10 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.*;
 
-/** 0.4.779, Tether (docs/TETHER_0_4_779.md): the station's hull and fittings, drawn by tools/draw_tether_art.py, and the breathing. */
+/** 0.4.779, Tether (docs/TETHER_0_4_779.md): the station's hull and fittings, drawn by tools/draw_tether_art.py, and the breathing; (0.4.780) the clip. */
 public final class TetherRegistry {
     private static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks(TheOldestHouse.MOD_ID);
+    private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(TheOldestHouse.MOD_ID);
     private static final DeferredRegister<SoundEvent> SOUNDS=DeferredRegister.create(Registries.SOUND_EVENT,TheOldestHouse.MOD_ID);
     private static final DeferredRegister<MapCodec<? extends Block>> CODECS=DeferredRegister.create(Registries.BLOCK_TYPE,TheOldestHouse.MOD_ID);
     private static BlockBehaviour.Properties fixed(Block like){return BlockBehaviour.Properties.ofFullCopy(like).strength(-1,3600000).noLootTable();}
@@ -23,6 +24,8 @@ public final class TetherRegistry {
     public static final DeferredBlock<TetherBlock> FITTING=BLOCKS.registerBlock("tether_fitting",TetherBlock::new,fixed(Blocks.IRON_BLOCK).noOcclusion().lightLevel(TetherBlock::light));
     /** The reader's breathing inside the helmet, heard by them alone (client.TetherClient), drawn by tools/generate_tether_audio.py. */
     public static final DeferredHolder<SoundEvent,SoundEvent> BREATH=SOUNDS.register("tether.breath",()->SoundEvent.createVariableRangeEvent(TetherSound.BREATH));
+    /** 0.4.780: the clip a reader wakes holding (TetherClipItem, docs/TETHER_0_4_780.md). */
+    public static final DeferredItem<TetherClipItem> CLIP=ITEMS.register("tether_clip",TetherClipItem::new);
     private TetherRegistry(){}
-    public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);SOUNDS.register(bus);}
+    public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);SOUNDS.register(bus);ITEMS.register(bus);}
 }

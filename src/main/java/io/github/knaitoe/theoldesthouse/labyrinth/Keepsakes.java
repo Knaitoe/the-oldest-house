@@ -140,6 +140,7 @@ public final class Keepsakes {
             case "place_for_you/Card" -> "Your name, in Mara's hand, folded to stand at a place laid for you.";
             case "the_list/Strip" -> "Torn from the sack at an eyehole, stiff where the blood dried. Out in your world, once a day, what should kill you only puts you down.";
             case "the_list/Page" -> "One of her rules, in her hand: they can hear you. Out in your world, you hear them first.";
+            case "tether/Clip" -> "Clip on. Once a day, when a fall would kill you, the line goes taut and takes you back to where you last stood; in the House, to the last door you came through. Then it waits for the next day.";
             case "feet_up/ChalkStub" -> "Worn to a stub. Carried in the House, a short fall costs you nothing, as if the floor only ever counted.";
             default -> Artifacts.line(place, key);
         };

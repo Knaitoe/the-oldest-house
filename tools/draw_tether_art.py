@@ -6,9 +6,11 @@
   the laminated checklist; a hatch, its upper half with a small round window, and an open hatch (the frame alone, passed through);
   the handrail on its stanchion; the bulkhead at the hull's far end, with its warning stripes; the clip on the rail; a ceiling lamp;
 - the visor's edge, 256x256, drawn over the screen in first person: the helmet's dark rim, round-cornered, and the glass clear;
-- the Earth, 64x64, as the sky draws it: a lit disc, sea and cloud, and the night side dark.
+- the Earth, 64x64, as the sky draws it: a lit disc, sea and cloud, and the night side dark;
+- (0.4.780) the Tether Clip in the hand: wound (bright, the gate shut, the line wound on its reel) and spent (dull, the gate open,
+  the reel bare and the line paid out), and its model turning to the spent look.
 
-Writes the tether_station and tether_fitting blocks' models and states, and their names. --check verifies everything.
+Writes the tether_station and tether_fitting blocks' models and states, the clip's models, and their names. --check verifies everything.
 """
 from pathlib import Path
 import argparse
@@ -195,6 +197,55 @@ def lamp():
     return im
 
 
+def carabiner(im, body, light, dark, gate, gate_dark, open_gate, shine=None):
+    """The clip itself, upright in the slot's upper left: a steel D, two pixels thick, its gate on the right."""
+    for x in range(3, 8):
+        dot(im, x, 1, dark); dot(im, x, 2, body)           # the top of the D
+        dot(im, x, 11, dark); dot(im, x, 10, body)         # its foot
+    for y in range(2, 11):
+        dot(im, 2, y, dark); dot(im, 3, y, light)          # the spine, catching the light
+    for y in range(3, 6):
+        dot(im, 3, y, shine or light)                      # a glint on it, while it is new
+    dot(im, 8, 2, dark); dot(im, 8, 10, dark)              # its rounded corners
+    if open_gate:
+        line(im, 7, 9, 5, 4, gate); dot(im, 6, 9, gate_dark)    # the gate swung in, the D open at its top right
+        dot(im, 8, 9, dark)
+    else:
+        for y in range(3, 10):
+            dot(im, 8, y, gate_dark); dot(im, 7, y, gate)  # the gate, shut
+    fill(im, 5, 11, 7, 13, dark)                           # the eye the line is tied through
+
+
+def reel(im, full, flange, drum):
+    """The small reel the line is kept on, below and right of the clip: its two cheeks, and between them the line wound round, or the
+    bare drum."""
+    for y in range(9, 16):
+        dot(im, 9, y, flange); dot(im, 15, y, flange)
+    for y in range(10, 15):
+        for x in range(10, 15):
+            dot(im, x, y, ('#f2f2ee' if y % 2 == 0 else '#c4c4bc') if full else drum)
+    if not full:
+        line(im, 10, 12, 14, 12, flange)
+
+
+def clip_item():
+    """The Tether Clip, wound: bright, the gate shut, its line wound on the reel."""
+    im = clear()
+    carabiner(im, '#d8dce0', '#eef2f6', '#5a5e64', ORANGE, '#a04e14', False, '#ffffff')
+    reel(im, True, '#5a5e64', None)
+    line(im, 6, 13, 8, 13, '#e8e8e4')                      # tied through the eye
+    return im
+
+
+def clip_spent():
+    """Spent: dull, the gate open, the reel bare and the line paid out, trailing away."""
+    im = clear()
+    carabiner(im, '#8e9296', '#9a9ea2', '#4a4e52', '#8a5a36', '#6a4428', True)
+    reel(im, False, '#4a4e52', '#7c8084')
+    for (x0, y0), (x1, y1) in zip([(5, 13), (4, 14), (2, 15)], [(4, 14), (2, 15), (0, 15)]):
+        line(im, x0, y0, x1, y1, '#b4b4ac')
+    return im
+
 def visor():
     """The helmet's rim round the screen: dark, a little blue at its inner edge, the corners rounded; the glass clear."""
     n = 256
@@ -253,6 +304,8 @@ def textures():
          'hatch': hatch(0), 'hatch_top': hatch(1), 'hatch_open': hatch_open(), 'rail': rail(), 'stanchion': stanchion(),
          'bulkhead': bulkhead(), 'clip': clip(), 'line': line_tex(), 'lamp': lamp(), 'steel': noisy(STEEL, 9115)}
     out = {f'block/tether/{k}.png': v for k, v in t.items()}
+    out['item/tether_clip.png'] = clip_item()
+    out['item/tether_clip_spent.png'] = clip_spent()
     out['gui/tether_visor.png'] = visor()
     out['environment/tether_earth.png'] = earth()
     return out
@@ -315,10 +368,15 @@ def files():
                     v['y'] = y
                 variants[f'facing={facing},kind={kind}'] = v
         out[f'blockstates/{block}.json'] = {'variants': variants}
+    # The clip in the hand: wound, and spent once it has caught a fall (client.TetherClient gives the model its 'spent').
+    out['models/item/tether_clip.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/tether_clip'},
+                                           'overrides': [{'predicate': {NS + 'spent': 1}, 'model': NS + 'item/tether_clip_spent'}]}
+    out['models/item/tether_clip_spent.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/tether_clip_spent'}}
     return out
 
 
-NAMES = {'block.the_oldest_house.tether_station': 'Station Hull', 'block.the_oldest_house.tether_fitting': 'Station Fittings'}
+NAMES = {'block.the_oldest_house.tether_station': 'Station Hull', 'block.the_oldest_house.tether_fitting': 'Station Fittings',
+         'item.the_oldest_house.tether_clip': 'Tether Clip'}
 
 
 def main():

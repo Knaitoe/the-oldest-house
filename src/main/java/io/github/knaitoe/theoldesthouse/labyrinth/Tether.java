@@ -15,6 +15,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -171,5 +172,14 @@ public final class Tether {
         if(old!=null&&Math.abs(old.amount()-value)<1e-6)return;
         if(old!=null)a.removeModifier(id);
         a.addTransientModifier(new AttributeModifier(id,value,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+    /** Waking on the hallway floor: the clip in the reader's empty hand, else on them, else at their feet (LiteraryVignettes.give);
+     * Tether finished, for them and for the House, and never dealt again. Once only: a second waking gives nothing. */
+    public static void wake(ServerPlayer p){
+        var own=own(p);if(own.getBoolean("Completed"))return;
+        own.putBoolean("Completed",true);for(var key:new String[]{"Committed","OpenAt","ReelAt","Parted"})own.remove(key);save(p,own);
+        LabyrinthData.get(p.server).setCompleted(PLACE.id(),true);suit(p,false);
+        var clip=LiteraryVignettes.mark(p,PLACE,"Clip",new ItemStack(TetherRegistry.CLIP.get()));var inv=p.getInventory();
+        if(inv.getSelected().isEmpty())inv.setItem(inv.selected,clip);else LiteraryVignettes.give(p,clip);
     }
 }

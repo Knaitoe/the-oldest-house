@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "the_oldest_house:item/tether_clip"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "the_oldest_house:spent": 1
+      },
+      "model": "the_oldest_house:item/tether_clip_spent"
+    }
+  ]
+}

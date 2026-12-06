@@ -2312,5 +2312,6 @@
   "subtitles.the_oldest_house.bleed.tether": "Air hisses through a seal, behind a door",
   "block.the_oldest_house.tether_station": "Station Hull",
   "block.the_oldest_house.tether_fitting": "Station Fittings",
-  "subtitles.the_oldest_house.tether.breath": "Your breathing"
+  "subtitles.the_oldest_house.tether.breath": "Your breathing",
+  "item.the_oldest_house.tether_clip": "Tether Clip"
 }

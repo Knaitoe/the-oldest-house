@@ -9,6 +9,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -67,6 +70,9 @@ public final class TetherTests {
     @AfterBatch(batch="tether_a_committed_reader_comes_back_where_their_beat_is") public static void done19(ServerLevel l){close();}
     @AfterBatch(batch="tether_a_committed_readers_copy_is_kept_while_away") public static void done20(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_line_pulls_back_from_just_beyond_reach") public static void done21(ServerLevel l){close();}
+    @AfterBatch(batch="tether_waking_gives_the_clip_in_hand") public static void done22(ServerLevel l){close();}
+    @AfterBatch(batch="tether_with_no_room_the_clip_lies_at_their_feet") public static void done23(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_clip_is_their_own_and_shows_when_spent") public static void done24(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
      * miniature and name on the stair; dealt from depth 8 to a reader who has heard the growl, and never again once finished. */
@@ -371,6 +377,71 @@ public final class TetherTests {
             .thenExecute(()->{h.assertTrue(p[0].getDeltaMovement().x<0,"drawn back toward the hull: "+p[0].getDeltaMovement());f.at(p[0],P,-2.6,0,-11);}).thenIdle(1)
             .thenExecute(()->{var v=p[0].getDeltaMovement();h.assertTrue(v.x>0&&v.z<0,"beside the airlock's wall the line holds too: "+v);f.at(p[0],P,9,1,-13.4);}).thenIdle(1)
             .thenExecute(()->{var r=rel(f,p[0]);h.assertTrue(r.z<=-13.5&&r.x>-2&&r.x<3,"set down on the hull, clear of the airlock's wall: "+r);}));
+    }
+
+    /** A reader in the halls, standing ready with nothing in hand. */
+    private static ServerPlayer inHalls(LiteraryTests.Fixture f,String name){
+        var p=NativeTestPlayers.survival(f.h,name);f.players.add(p);
+        p.teleportTo(f.in,f.origin.getX()+.5,f.origin.getY()+2,f.origin.getZ()+.5,0,0);p.setNoGravity(true);return p;
+    }
+    private static int clips(ServerPlayer p){int n=0;var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(TetherRegistry.CLIP.get()))n+=inv.getItem(i).getCount();return n;}
+
+    /** Waking puts the clip in the reader's empty hand, their own and wound; Tether is finished, for them and the House, and never dealt
+     * again however deep they go; a second waking gives nothing. */
+    @GameTest(template="empty",batch="tether_waking_gives_the_clip_in_hand",timeoutTicks=2000)
+    public static void wakingGivesTheClipInTheReadersHand(GameTestHelper h){
+        var f=fixture(h);var p=inHalls(f,"tether_wake");var d=f.data();var id=p.getUUID();
+        var own=LiteraryVignettes.personal(d,id,P);own.putBoolean("Committed",true);own.putInt("Beat",4);LiteraryVignettes.save(d,id,P,own);
+        p.getInventory().setItem(0,new ItemStack(Items.STICK));p.getInventory().selected=4;
+        Tether.wake(p);
+        var s=p.getMainHandItem();
+        h.assertTrue(s.is(TetherRegistry.CLIP.get())&&s.getCount()==1,"the clip in the reader's hand: "+s);
+        h.assertTrue(Keepsakes.mine(s,p,P,"Clip")&&!TetherClipItem.spent(s),"their own, and wound");
+        own=LiteraryVignettes.personal(d,id,P);
+        h.assertTrue(own.getBoolean("Completed")&&!own.getBoolean("Committed")&&d.isCompleted("tether"),"finished, for them and for the House: "+own);
+        for(int i=0;i<12;i++)d.pushReturn(id,new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));
+        Growl.GrowlData.get(f.in.getServer()).noteHeard(id);
+        h.assertFalse(Tether.dealable(d,id)||LiteraryVignettes.canDeal(d,id,P),"never dealt again, however deep");
+        Tether.wake(p);
+        h.assertTrue(clips(p)==1,"a second waking gives no second clip: "+clips(p));
+        close();h.succeed();
+    }
+
+    /** With no room on them, the clip lies at the reader's feet, theirs to pick up. */
+    @GameTest(template="empty",batch="tether_with_no_room_the_clip_lies_at_their_feet",timeoutTicks=2000)
+    public static void withNoRoomTheClipLiesAtTheReadersFeet(GameTestHelper h){
+        var f=fixture(h);var p=inHalls(f,"tether_full");var inv=p.getInventory();
+        h.startSequence().thenExecute(()->f.chunks.hold(f.in,p.getBoundingBox().inflate(8))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the reader's ground is resident"))
+            .thenExecute(()->{
+                for(int i=0;i<inv.items.size();i++)inv.items.set(i,new ItemStack(Items.STONE,64));
+                Tether.wake(p);
+                var near=f.in.getEntitiesOfClass(ItemEntity.class,p.getBoundingBox().inflate(2),e->e.getItem().is(TetherRegistry.CLIP.get()));
+                h.assertTrue(near.size()==1&&p.getUUID().equals(near.get(0).getTarget()),"one clip at the reader's feet, for them: "+near+", completed "+LiteraryVignettes.personal(f.data(),p.getUUID(),P)+", carried "+clips(p));
+                h.assertTrue(Keepsakes.mine(near.get(0).getItem(),p,P,"Clip"),"marked as theirs");
+                near.forEach(ItemEntity::discard);}).thenSucceed();
+    }
+
+    /** The clip is its reader's alone; spent, it shows it, and says what it does in its own line; the item's model turns to the spent
+     * look. */
+    @GameTest(template="empty",batch="tether_the_clip_is_their_own_and_shows_when_spent",timeoutTicks=2000)
+    public static void theClipIsTheReadersOwnAndShowsWhenSpent(GameTestHelper h){
+        var f=fixture(h);var p=inHalls(f,"tether_own");var q=inHalls(f,"tether_other");
+        var s=LiteraryVignettes.mark(p,P,"Clip",new ItemStack(TetherRegistry.CLIP.get()));
+        h.assertTrue(Keepsakes.mine(s,p,P,"Clip")&&!Keepsakes.mine(s,q,P,"Clip"),"the reader's own, not another's");
+        h.assertFalse(TetherClipItem.spent(s),"wound when given");
+        TetherClipItem.spend(s,true);h.assertTrue(TetherClipItem.spent(s)&&Keepsakes.mine(s,p,P,"Clip"),"spent, and still theirs");
+        TetherClipItem.spend(s,false);h.assertFalse(TetherClipItem.spent(s),"wound again the next day");
+        var lore=s.get(net.minecraft.core.component.DataComponents.LORE);
+        h.assertTrue(lore!=null&&lore.lines().stream().anyMatch(c->c.getString().toLowerCase(Locale.ROOT).contains("once a day")),"its line says what it does: "+lore);
+        try(var in=TetherTests.class.getResourceAsStream("/assets/the_oldest_house/models/item/tether_clip.json")){
+            h.assertTrue(in!=null,"the clip has a model");
+            var json=com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in,java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            boolean spent=false;
+            if(json.has("overrides"))for(var o:json.getAsJsonArray("overrides")){var pr=o.getAsJsonObject().getAsJsonObject("predicate");
+                if(pr!=null&&pr.has("the_oldest_house:spent")&&o.getAsJsonObject().get("model").getAsString().equals("the_oldest_house:item/tether_clip_spent"))spent=true;}
+            h.assertTrue(spent,"its model turns to the spent look: "+json);
+        }catch(java.io.IOException e){throw new IllegalStateException("the clip's model could not be read",e);}
+        close();h.succeed();
     }
 
     private static net.minecraft.resources.ResourceLocation id(String space,String path){return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(space,path);}

@@ -10,6 +10,7 @@ import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlaces;
+import io.github.knaitoe.theoldesthouse.labyrinth.TetherClipItem;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherRegistry;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherSky;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherSound;
@@ -18,6 +19,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -28,6 +30,7 @@ import org.joml.Matrix4f;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -128,6 +131,9 @@ public final class TetherClient {
     @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
     public static final class Layer{
         private Layer(){}
+        /** 0.4.780: the clip's model turns to its spent look while it waits for the next day. */
+        @SubscribeEvent public static void setup(FMLClientSetupEvent e){e.enqueueWork(()->ItemProperties.register(TetherRegistry.CLIP.get(),
+            ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"spent"),(stack,level,entity,seed)->TetherClipItem.spent(stack)?1:0));}
         /** In first person, the visor's rim over the whole screen, beneath the HUD. */
         @SubscribeEvent public static void register(RegisterGuiLayersEvent e){
             e.registerBelowAll(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"tether_visor"),(g,delta)->{
