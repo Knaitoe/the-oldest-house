@@ -270,7 +270,8 @@ public final class UntilEvening {
             LowryThings.reclaim(p);own.remove("Kiosk");own.remove("Committed");own.remove(LowryThings.OWED);own.putLong("LowryRun",r.id);
         }
         r.roll.add(p.getUUID());
-        if(r.committed.contains(p.getUUID()))placeCommitted(l,r,p);else board(l,r,p);
+        if(r.committed.contains(p.getUUID()))placeCommitted(l,r,p,own);else board(l,r,p);
+        if(r.bayDown)own.putInt("LowryDay",r.day);
         board(l,r.base,r.day);
         LowryPeople.ride(l,r.base,state(r));
         send(p,r);save(l,r);
@@ -284,11 +285,13 @@ public final class UntilEvening {
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);arrive(p,b,own);LiteraryVignettes.save(d,p.getUUID(),PLACE,own);
     }
     /** A reader who has stepped down is never put back aboard. They stay where they are, unless that is in a coach, where they are put
-     * down on the bay at B's step, or inside the waiting room once the bay doors are down. */
-    private static void placeCommitted(ServerLevel l,Run r,ServerPlayer p){
+     * down on the bay at B's step. Once the bay doors are down (0.4.772), one who was aboard or on the bay, or who has been away while the
+     * camp slept (their own LowryDay is not the stay's), wakes across their own chair, as if they had slept through it. */
+    private static void placeCommitted(ServerLevel l,Run r,ServerPlayer p,CompoundTag own){
         boolean coach=false;for(char c:new char[]{'R','K','B'})coach|=LowryCoach.aboard(r.base.offset(origin(c)),p.position());
         boolean bay=LowrySite.BAY.move(Vec3.atLowerCornerOf(r.base)).contains(p.position());
-        BlockPos to=r.bayDown&&(coach||bay)?r.base.offset(LowrySite.INSIDE_BAY_DOOR):coach?r.base.offset(LowrySite.B).offset(LowryCoach.STEP_OUT):null;
+        if(r.bayDown&&(coach||bay||own.getInt("LowryDay")!=r.day)){wake(l,r,p,List.copyOf(r.roll));return;}
+        BlockPos to=coach?r.base.offset(LowrySite.B).offset(LowryCoach.STEP_OUT):null;
         if(to!=null){p.stopRiding();p.teleportTo(l,to.getX()+.5,to.getY(),to.getZ()+.5,Set.of(),p.getYRot(),p.getXRot());}
     }
     private static void board(ServerLevel l,Run r,ServerPlayer p){
@@ -370,8 +373,8 @@ public final class UntilEvening {
         toDay(l,r.base,r.day+1);
         LowryPeople.settle(l,r.base,state(r));
         r.laid.clear();
-        var roll=List.copyOf(r.roll);
-        for(var p:in)wake(l,r,p,roll);
+        var roll=List.copyOf(r.roll);var d=LabyrinthData.get(l.getServer());
+        for(var p:in){wake(l,r,p,roll);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);own.putInt("LowryDay",r.day);LiteraryVignettes.save(d,p.getUUID(),PLACE,own);}
         save(l,r);send(l,r);
     }
     /** A reader woken across their own chair, the dark going. Lying there is not lying down: to end the day they lie down again. */
