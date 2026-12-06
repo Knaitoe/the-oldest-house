@@ -159,6 +159,8 @@ public final class LowryOut {
         var d=LabyrinthData.get(l.getServer());var own=own(d,p);own.putString(ENDING,ending(own));
         // 0.4.778: the account, the Witness line, the story finished (LowryAccount).
         LowryAccount.facts(r,p,own);LowryAccount.complete(p,own);
+        // 0.4.778: one quarter of theirs, before the House takes them home (LowryKeepsakes).
+        LowryKeepsakes.keepQuarter(p,r.id,own);
         LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
         if(l.getServer().getPlayerCount()==1)morning(l.getServer(),r.rideDay);
         if(LabyrinthDoors.isBusy(p))return;

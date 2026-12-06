@@ -294,6 +294,46 @@
       "model": "the_oldest_house:block/furniture_hall_stand",
       "y": 270,
       "uvlock": false
+    },
+    "facing=north,kind=pay_phone": {
+      "model": "the_oldest_house:block/lowry/phone_0",
+      "y": 0,
+      "uvlock": false
+    },
+    "facing=east,kind=pay_phone": {
+      "model": "the_oldest_house:block/lowry/phone_0",
+      "y": 90,
+      "uvlock": false
+    },
+    "facing=south,kind=pay_phone": {
+      "model": "the_oldest_house:block/lowry/phone_0",
+      "y": 180,
+      "uvlock": false
+    },
+    "facing=west,kind=pay_phone": {
+      "model": "the_oldest_house:block/lowry/phone_0",
+      "y": 270,
+      "uvlock": false
+    },
+    "facing=north,kind=mailbox": {
+      "model": "the_oldest_house:block/read_mailbox",
+      "y": 180,
+      "uvlock": false
+    },
+    "facing=east,kind=mailbox": {
+      "model": "the_oldest_house:block/read_mailbox",
+      "y": 270,
+      "uvlock": false
+    },
+    "facing=south,kind=mailbox": {
+      "model": "the_oldest_house:block/read_mailbox",
+      "y": 0,
+      "uvlock": false
+    },
+    "facing=west,kind=mailbox": {
+      "model": "the_oldest_house:block/read_mailbox",
+      "y": 90,
+      "uvlock": false
     }
   }
 }

@@ -52,18 +52,21 @@ final class HouseStructureChecks {
 
     /**
      * 0.4.704: the chest of drawers and the hall stand are still in the hall once the whole house is built, facing into it. The
-     * builder clears the cells in front of every doorway last, so a piece set in front of one is gone from every new house.
+     * builder clears the cells in front of every doorway last, so a piece set in front of one is gone from every new house. 0.4.778:
+     * and the pay phone on the hall's wall and the mailbox on the porch, each facing its own way.
      */
     private List<String> hallKeepsItsFurniture() {
         List<String> failures = new ArrayList<>();
-        var pieces = new Object[][]{{io.github.knaitoe.theoldesthouse.house.HouseKeeping.DRAWERS, io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS},
-            {io.github.knaitoe.theoldesthouse.house.HouseKeeping.STAND, io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.HALL_STAND}};
+        var pieces = new Object[][]{{io.github.knaitoe.theoldesthouse.house.HouseKeeping.DRAWERS, io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS, net.minecraft.core.Direction.EAST},
+            {io.github.knaitoe.theoldesthouse.house.HouseKeeping.STAND, io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.HALL_STAND, net.minecraft.core.Direction.EAST},
+            {io.github.knaitoe.theoldesthouse.labyrinth.LowryKeepsakes.PHONE, io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.PAY_PHONE, io.github.knaitoe.theoldesthouse.labyrinth.LowryKeepsakes.PHONE_FACING},
+            {io.github.knaitoe.theoldesthouse.labyrinth.LowryKeepsakes.MAILBOX, io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.MAILBOX, io.github.knaitoe.theoldesthouse.labyrinth.LowryKeepsakes.MAILBOX_FACING}};
         for (Object[] piece : pieces) {
             BlockPos at = (BlockPos) piece[0];
             BlockState state = get(at.getX(), at.getY(), at.getZ());
             if (!state.is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.HOUSEHOLD_FURNITURE.get())
                     || state.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.KIND) != piece[1]
-                    || state.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.FACING) != net.minecraft.core.Direction.EAST) {
+                    || state.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.FACING) != piece[2]) {
                 failures.add("the hall's " + piece[1] + " is missing or turned at " + rel(at.getX(), at.getY(), at.getZ()) + ": " + state);
             }
         }
