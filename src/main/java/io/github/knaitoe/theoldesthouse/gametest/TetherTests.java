@@ -56,6 +56,9 @@ public final class TetherTests {
     @AfterBatch(batch="tether_the_tether_holds") public static void done8(ServerLevel l){close();}
     @AfterBatch(batch="tether_rejoin_keeps_the_beat") public static void done9(ServerLevel l){close();}
     @AfterBatch(batch="tether_two_readers_two_copies") public static void done10(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_silence_keeps_only_breath_and_growl") public static void done11(ServerLevel l){close();}
+    @AfterBatch(batch="tether_silence_is_keyed_to_the_place") public static void done12(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_breath_is_registered") public static void done13(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
      * miniature and name on the stair, and not dealt at any depth. */
@@ -219,6 +222,30 @@ public final class TetherTests {
             h.assertFalse(IndianLakeRooms.bounds(a,P).contains(Vec3.atCenterOf(b))||IndianLakeRooms.bounds(b,P).contains(Vec3.atCenterOf(a)),"neither stands in the other");
         }).thenExecute(()->{SceneInstances.fixtureCap(null);SceneInstances.clear();}).thenSucceed();
     }
+    /** In Tether the reader hears their own breathing, the near growl and the menu's clicks, and nothing else. */
+    @GameTest(template="empty",batch="tether_the_silence_keeps_only_breath_and_growl",timeoutTicks=200)
+    public static void theSilenceKeepsOnlyBreathAndGrowl(GameTestHelper h){
+        h.assertTrue(TetherSound.kept(id(TheOldestHouse.MOD_ID,"tether.breath"))&&TetherSound.kept(id(TheOldestHouse.MOD_ID,"growl.near"))&&TetherSound.kept(id("minecraft","ui.button.click")),"the breath, the growl and the menu are heard");
+        h.assertFalse(TetherSound.kept(id("minecraft","block.stone.step"))||TetherSound.kept(id("minecraft","ambient.cave"))||TetherSound.kept(id(TheOldestHouse.MOD_ID,"lowry.hum")),"feet, the cave and other stories' sounds are not");
+        h.succeed();
+    }
+
+    /** The silence is the place's: on while the reader is in the station, off the moment they are out of it. */
+    @GameTest(template="empty",batch="tether_silence_is_keyed_to_the_place",timeoutTicks=4000)
+    public static void silenceIsKeyedToThePlace(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,()->{var p=f.player("tether_quiet",P);h.assertTrue(Tether.inside(p),"in the station, in the silence");f.leave(p);h.assertFalse(Tether.inside(p),"out of it in the halls");});
+    }
+
+    /** The breathing is a sound of its own, named for the place. */
+    @GameTest(template="empty",batch="tether_the_breath_is_registered",timeoutTicks=200)
+    public static void theBreathIsRegistered(GameTestHelper h){
+        var breath=TetherRegistry.BREATH.get();
+        h.assertTrue(breath!=null&&breath.getLocation().equals(id(TheOldestHouse.MOD_ID,"tether.breath"))&&TetherSound.BREATH.equals(breath.getLocation()),"the breath is the_oldest_house:tether.breath");
+        h.succeed();
+    }
+    private static net.minecraft.resources.ResourceLocation id(String space,String path){return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(space,path);}
+
     /** A mock player is never ticked, so the game's grace after joining never runs out: clear it, as the game would have by now. */
     private static void vulnerable(ServerPlayer p){
         try{var f=ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");f.setAccessible(true);f.setInt(p,0);}

@@ -7580,5 +7580,14 @@
       }
     ],
     "subtitle": "subtitles.the_oldest_house.bleed.tether"
+  },
+  "tether.breath": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:tether/breath",
+        "attenuation_distance": 4
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.tether.breath"
   }
 }

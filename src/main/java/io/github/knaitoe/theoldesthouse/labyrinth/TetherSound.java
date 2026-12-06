@@ -1,0 +1,18 @@
+package io.github.knaitoe.theoldesthouse.labyrinth;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import net.minecraft.resources.ResourceLocation;
+
+/**
+ * 0.4.779, what a reader in Tether hears (docs/TETHER_0_4_779.md): their own breathing, the Minotaur's near growl when beat four
+ * comes, and the menu's clicks, which are not of the world. Every other sound is cut (client.TetherClient).
+ */
+public final class TetherSound {
+    private TetherSound(){}
+    public static final ResourceLocation BREATH=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"tether.breath");
+    public static final ResourceLocation GROWL=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"growl.near");
+    /** Whether a sound is let through while the reader is in Tether. */
+    public static boolean kept(ResourceLocation id){
+        return id.equals(BREATH)||id.equals(GROWL)||id.getNamespace().equals("minecraft")&&id.getPath().startsWith("ui.");
+    }
+}

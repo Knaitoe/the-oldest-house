@@ -2311,5 +2311,6 @@
   "item.the_oldest_house.lowry_rudd_candy": "Starlite bar",
   "subtitles.the_oldest_house.bleed.tether": "Air hisses through a seal, behind a door",
   "block.the_oldest_house.tether_station": "Station Hull",
-  "block.the_oldest_house.tether_fitting": "Station Fittings"
+  "block.the_oldest_house.tether_fitting": "Station Fittings",
+  "subtitles.the_oldest_house.tether.breath": "Your breathing"
 }
