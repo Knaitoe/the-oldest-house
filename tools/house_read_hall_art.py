@@ -4,12 +4,15 @@ Every door has a peephole (a pinprick of warm light, or black once something is 
 music and dog doors a warm strip of light, which feet break pair by pair (lifted 1 and 2) until it is blocked end to end (lifted 3);
 under the television's a blue flicker. The water door's foot seeps and then pools (lifted 1 to 3), and its peephole streams and
 pours (lifted 1 to 3, the face bowed at 3). The kid's door has "hit me" carved low in it. The card, the collar tag and the small
-rubber ball lie on the hall carpet."""
+rubber ball lie on the hall carpet.
+
+0.4.783: behind the old woman's door, newspapers stacked to the ceiling in bundles (lifted: four ways of stacking them), a child's coat
+on a low hook, and under her door the light broken by her shape sitting against it."""
 from PIL import Image,ImageDraw
 import random
-PARTS=['under_light','under_blue','under_water','peephole','carving','hall_lamp','invitation','collar_tag','rubber_ball']
+PARTS=['under_light','under_blue','under_water','peephole','carving','hall_lamp','invitation','collar_tag','rubber_ball','newspapers','child_coat','under_shadow','threshold']
 TURNED=['under_light','under_blue','peephole','hall_lamp']
-LIFTED=['under_light','under_water','peephole']
+LIFTED=['under_light','under_water','peephole','newspapers']
 WRITTEN=[]
 def _rng(name):return random.Random(7820+sum(map(ord,name))*13)
 def variant(n,turned,lifted):
@@ -85,6 +88,16 @@ def tiles(out):
  d.rectangle((3,3,6,6),fill='#d65a4f')
  for _ in range(14):d.point((rng.randrange(16),rng.randrange(16)),fill=rng.choice(['#9a2822','#c4433a']))
  out['hall_rubber']=im
+ # 0.4.783: the edges of newspapers in a bundle, yellowed, page on page, the bundles tied with twine.
+ im=Image.new('RGBA',(16,16),'#d6cdb4');d=ImageDraw.Draw(im);rng=_rng('papers')
+ for y in range(16):d.line((0,y,15,y),fill=rng.choice(['#d8d0b8','#c9c0a5','#e3dcc6','#cfc6ab']) if y%5 else '#a89e84')
+ for y in range(16):d.point((7,y),fill='#8a6f48');d.point((8,y),fill='#6f5838')
+ out['hall_papers']=im
+ # A small coat, faded blue, two buttons, and its lining showing at the hood.
+ im=Image.new('RGBA',(16,16),'#5a7fa8');d=ImageDraw.Draw(im);rng=_rng('coat')
+ for _ in range(26):d.point((rng.randrange(16),rng.randrange(16)),fill=rng.choice(['#4f7299','#6489b2','#527699']))
+ d.line((8,2,8,15),fill='#466686');d.point((10,6),fill='#d9cfa8');d.point((10,10),fill='#d9cfa8');d.rectangle((5,0,11,1),fill='#c9b48a')
+ out['hall_coat']=im
 def extra(out,dumps):
  out['textures/block/house_read/hall_blue.png.mcmeta']=(dumps({'animation':{'frametime':3}},indent=2)+'\n').encode()
 def _glow(e,light=15):
@@ -128,3 +141,13 @@ def models(model,cube,faced):
  M('invitation',[C([4,0,5],[12,.2,10],'hall_card')],layer='cutout')
  M('collar_tag',[C([7,0,7],[9.5,.3,9.5],'hall_tag'),C([7.6,0,9.5],[8.9,.25,10.3],'brass')],layer='cutout')
  M('rubber_ball',[C([6.5,0,6.5],[9.5,3,9.5],'hall_rubber')],layer='cutout')
+ # 0.4.783: newspapers stacked to the ceiling, bundle on bundle, none quite square on the one under it.
+ stacks={0:[(1,0,1,15,6,15),(2,6,1.5,15,11,14),(1,11,2,14.5,16,15)],1:[(1.5,0,1.5,14.5,5,14.5),(1,5,1,15,10,15),(2.5,10,1,15,16,14)],
+         2:[(1,0,2,15,4,15),(1.5,4,1,14,9,14.5),(1,9,1.5,15,13,15),(2,13,2,14,16,14)],3:[(2,0,1,15,7,15),(1,7,2,14,12,15),(1.5,12,1.5,15,16,14.5)]}
+ for k,bundles in stacks.items():M('newspapers'+('' if k==0 else '_lifted_'+str(k)),[C([a,b,c],[d,e,f],'hall_papers') for a,b,c,d,e,f in bundles])
+ # A child's coat on a low hook on the wall (the wall north, at facing south): the hook at a child's height, the hood, the sleeves.
+ M('child_coat',[C([7,13,0],[9,14,2.2],'brass'),C([5.5,11.5,.5],[10.5,13.5,2.5],'hall_coat'),C([4,3,.5],[12,11.5,3],'hall_coat'),C([2.6,5,1],[4,11,2.6],'hall_coat'),C([12,5,1],[13.4,11,2.6],'hall_coat')],layer='cutout')
+ # The light under her door broken by her shape, sitting against it on the other side.
+ # The threshold of a doorway nobody goes through: nothing to see.
+ M('threshold',[])
+ M('under_shadow',[_glow(C([0,0,0],[3.5,.2,2.5],'hall_light')),C([3.5,0,0],[12.5,.2,2.5],'hall_shadow'),_glow(C([12.5,0,0],[16,.2,2.5],'hall_light'))],layer='cutout')

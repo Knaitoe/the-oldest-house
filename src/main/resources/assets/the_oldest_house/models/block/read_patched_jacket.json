@@ -153,6 +153,8 @@
     "hall_card": "the_oldest_house:block/house_read/hall_card",
     "hall_tag": "the_oldest_house:block/house_read/hall_tag",
     "hall_rubber": "the_oldest_house:block/house_read/hall_rubber",
+    "hall_papers": "the_oldest_house:block/house_read/hall_papers",
+    "hall_coat": "the_oldest_house:block/house_read/hall_coat",
     "particle": "the_oldest_house:block/house_read/patched_jacket"
   },
   "elements": [

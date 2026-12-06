@@ -7706,5 +7706,23 @@
         "stream": false
       }
     ]
+  },
+  "house_read.door_chain": {
+    "subtitle": "subtitles.the_oldest_house.house_read.door_chain",
+    "sounds": [
+      {
+        "name": "the_oldest_house:house_read/door_chain",
+        "stream": false
+      }
+    ]
+  },
+  "house_read.slam": {
+    "subtitle": "subtitles.the_oldest_house.house_read.slam",
+    "sounds": [
+      {
+        "name": "the_oldest_house:house_read/slam",
+        "stream": false
+      }
+    ]
   }
 }

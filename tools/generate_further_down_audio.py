@@ -9,6 +9,10 @@
 - a tap dripping once into standing water;
 - a television clicking off: the hiss cut, a crackle of the screen as it dies.
 
+0.4.783, the old woman's door (docs/FURTHER_DOWN_0_4_783.md):
+- a door chain slid off its track and let drop: links rattling, the slide, a clink against the frame;
+- a door slammed hard: the crack of the edge in the frame, a heavy thump, the frame rattling after it.
+
 No sound here is a voice. Synthesized from oscillators and noise with Movie Night's building blocks; no recordings. Run from the
 repository root or tools/. Existing files are kept, so the committed sounds only change when they are deleted first.
 """
@@ -27,6 +31,8 @@ ROWS = {
     'tap_off': 'A tap is turned off',
     'drip': 'A tap drips',
     'tv_off': 'A television clicks off',
+    'door_chain': 'A door chain comes off',
+    'slam': 'A door slams',
 }
 ASSET_ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
 
@@ -164,8 +170,39 @@ def tv_off():
     return band(out, 200, 8000)
 
 
+def door_chain():
+    # A chain slid along its track and let drop: a run of small metal links knocking, the knob grating along, then the free end swinging
+    # against the frame twice.
+    out = np.zeros(seconds(1.1))
+    for i in range(9):
+        m = seconds(.05)
+        link = sum(np.sin(2 * np.pi * f * times(m)) * w for f, w in ((3150, 1), (4620, .6), (6900, .3))) * envelope(m, .0005, .012)
+        place(out, link * (.35 + .05 * (i % 3)), .03 + i * .045 + rng.uniform(0, .01))
+    n = seconds(.35)
+    place(out, band(rng.standard_normal(n), 1800, 6000) * adsr(n, .02, .1) * .25, .05)
+    for at, k in ((.62, 1), (.84, .6)):
+        m = seconds(.2)
+        clink = sum(np.sin(2 * np.pi * f * times(m)) * w for f, w in ((2380, 1), (3870, .7), (5210, .4))) * envelope(m, .0008, .06)
+        place(out, clink * .8 * k, at)
+    return band(out, 900, 9000)
+
+
+def slam():
+    # A door slammed hard in its frame: the crack of the edge, the heavy thump of it home, and the frame and its glass rattling after.
+    out = np.zeros(seconds(1.2))
+    m = seconds(.5)
+    t = times(m)
+    thump = (np.sin(2 * np.pi * 72 * t) + .7 * np.sin(2 * np.pi * 118 * t) + .3 * np.sin(2 * np.pi * 190 * t)) * envelope(m, .002, .09)
+    crack = band(rng.standard_normal(m), 700, 4500) * envelope(m, .0004, .015)
+    place(out, thump + crack * .9, .01)
+    for i in range(6):
+        k = seconds(.03)
+        place(out, band(rng.standard_normal(k), 1500, 5000) * envelope(k, .0005, .01) * (.3 - .04 * i), .12 + i * .05 + rng.uniform(0, .015))
+    return band(out, 40, 7000)
+
+
 MAKERS = {'small_knock': small_knock, 'heavy_steps': heavy_steps, 'hit': hit, 'ball_roll': ball_roll, 'scratch': scratch,
-          'water_rise': water_rise, 'tap_off': tap_off, 'drip': drip, 'tv_off': tv_off}
+          'water_rise': water_rise, 'tap_off': tap_off, 'drip': drip, 'tv_off': tv_off, 'door_chain': door_chain, 'slam': slam}
 
 
 def main():

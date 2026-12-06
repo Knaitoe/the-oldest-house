@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * 0.4.782, Further Down: what is behind the hall's apartment doors, heard through them, and how each answers a knock. Every beat is
@@ -34,7 +35,8 @@ public final class HouseReadHallDoors {
     static void knocked(ServerPlayer p,BlockPos b,CompoundTag visit,int age,HouseReadHall.Flat flat){
         if(flat==HouseReadHall.Flat.KID){kidKnocked(p,visit,age);return;}
         // Doors 2 to 5 answer their first knock only; later knocks sound, and nothing answers. From the knock, someone is looking out.
-        if(flat==HouseReadHall.Flat.WOMAN||knocked(visit,flat))return;
+        if(flat==HouseReadHall.Flat.WOMAN){womanKnocked(p,b,visit,age);return;}
+        if(knocked(visit,flat))return;
         visit.putInt(key(flat)+"KnockedAt",age);turn(p.serverLevel(),b.offset(flat.foot().above()));
         var door=b.offset(flat.door);
         if(flat==HouseReadHall.Flat.MUSIC){stop(p,DoorSounds.Carry.MUSIC);HouseReadHall.heard(p,"hall_music_stop",door);}
@@ -42,6 +44,7 @@ public final class HouseReadHallDoors {
     }
     static void tick(ServerPlayer p,BlockPos b,CompoundTag visit,int age){
         kid(p,b,visit,age);
+        woman(p,b,visit,age);
         dogBarks(p,b,visit,age);
         leaks(p,b,visit,age);
         for(var flat:ANSWERING){
@@ -131,6 +134,79 @@ public final class HouseReadHallDoors {
     private static void turn(net.minecraft.server.level.ServerLevel l,BlockPos at){var s=l.getBlockState(at);if(s.is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(l,at,s.setValue(HouseReadPropBlock.TURNED,true),F);}
     private static void put(net.minecraft.server.level.ServerLevel l,BlockPos at,HouseReadPropBlock.Part part,HouseReadHall.Flat flat){
         if(l.getBlockState(at).isAir())BuildBlocks.set(l,at,HouseReadRooms.part(part).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()),F);
+    }
+
+    // ------------------------------------------------------------------------------------------------ the old woman
+    /** Her beats, in ticks from her first knock: the light under the door, the chain, the door, her line, she sees who it is, the lean, the slam. */
+    static final int W_LIGHT=10,W_CHAIN=25,W_OPEN=35,W_LINE=45,W_SEES=85,W_LEAN=105,W_SLAM=125;
+    /** How far short of the reader's eyes her face comes, how far from her door she leans at most, and over how many ticks. */
+    static final double LEAN_SHORT=.7,LEAN_MOST=2.5;
+    static final int LEAN_TICKS=6;
+    static final String LINE="Danny? You've got your key, love.";
+    /** Her two skins' own colours, fair and dark, as tools/paint_house_read_cast.py paints them. */
+    private static final int FAIR_SKIN=0xE9CDB9,DARK_SKIN=0x5B3B2B;
+    /** Her look for a reader: whichever of her two skins is further from the reader's own tone; one the House has not read gets the fair. */
+    public static int womanSkin(int tone){
+        if(tone<0)return HouseReadHall.WOMAN_FAIR;
+        return far(tone,DARK_SKIN)>far(tone,FAIR_SKIN)?HouseReadHall.WOMAN_DARK:HouseReadHall.WOMAN_FAIR;
+    }
+    private static int far(int a,int b){int r=(a>>16&255)-(b>>16&255),g=(a>>8&255)-(b>>8&255),bl=(a&255)-(b&255);return r*r+g*g+bl*bl;}
+    private static void woman(ServerPlayer p,BlockPos b,CompoundTag visit,int age){
+        if(!visit.contains("WomanKnockedAt")||visit.getBoolean("WomanSlammed"))return;
+        var flat=HouseReadHall.Flat.WOMAN;var l=p.serverLevel();var door=b.offset(flat.door);var foot=b.offset(flat.foot());
+        int since=age-visit.getInt("WomanKnockedAt"),beat=visit.getInt("WomanBeat");
+        if(beat==0&&since>=W_LIGHT){beat++;
+            // A light comes on inside, and under the door.
+            BuildBlocks.set(l,foot,HouseReadRooms.part(HouseReadPropBlock.Part.UNDER_LIGHT).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()),F);
+            var lamp=b.offset(HouseReadHall.HOARD_LIGHT);var s=l.getBlockState(lamp);if(s.is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(l,lamp,s.setValue(HouseReadPropBlock.TURNED,false),F);
+            HouseReadHall.heard(p,"hall_woman_light",foot);}
+        if(beat==1&&since>=W_CHAIN){beat++;LiteraryVignettes.heard(p,HouseReadRegistry.DOOR_CHAIN.get(),door.above(),.8f,1f);HouseReadHall.heard(p,"hall_chain",door);}
+        if(beat==2&&since>=W_OPEN){beat++;
+            // The door opens on her; what was on its face in the hall is not there while it stands open.
+            BuildBlocks.set(l,foot,Blocks.AIR.defaultBlockState(),F);BuildBlocks.set(l,foot.above(),Blocks.AIR.defaultBlockState(),F);
+            var s=l.getBlockState(door);if(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock d)d.setOpen(null,l,s,door,true);
+            visit.putInt("WomanSkin",womanSkin(HouseReadKitchen.tone(LabyrinthData.get(p.server),p.getUUID())));HouseReadHall.heard(p,"hall_woman_open",door);}
+        if(beat==3&&since>=W_LINE){beat++;HouseReadSites.called(p,LINE);HouseReadHall.heard(p,"hall_woman_line",door);}
+        if(beat==4&&since>=W_SEES){beat++;HouseReadHall.heard(p,"hall_woman_sees",door);}
+        if(beat==5&&since>=W_LEAN){beat++;HouseReadHall.heard(p,"hall_woman_lean",door);}
+        // The slam waits for a reader standing in her doorway to be out of it.
+        if(beat==6&&since>=W_SLAM&&!doorway(p,door)){beat++;visit.putBoolean("WomanSlammed",true);
+            if(visit.hasUUID("Woman")&&l.getEntity(visit.getUUID("Woman")) instanceof LiteraryActor a)a.discard();visit.remove("Woman");
+            var s=l.getBlockState(door);if(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)l.setBlock(door,s.setValue(net.minecraft.world.level.block.DoorBlock.OPEN,false),Block.UPDATE_ALL);
+            LiteraryVignettes.heard(p,HouseReadRegistry.SLAM.get(),door.above(),1f,1f);HouseReadHall.heard(p,"hall_slam",door);
+            // Its peephole black at once; her light still on inside, under the door.
+            BuildBlocks.set(l,foot.above(),HouseReadRooms.part(HouseReadPropBlock.Part.PEEPHOLE).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()).setValue(HouseReadPropBlock.TURNED,true),F);
+            BuildBlocks.set(l,foot,HouseReadRooms.part(HouseReadPropBlock.Part.UNDER_LIGHT).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()),F);}
+        visit.putInt("WomanBeat",beat);
+        if(beat<3||beat>6)return;
+        // From the door opening to the slam she stands in her doorway, found by her UUID, and stood there again if she is missing.
+        var a=standing(p,b,visit);if(a==null)return;
+        int gesture=beat==3?HouseReadHall.HOPEFUL:beat==4?HouseReadHall.SPEAKING:beat==5?HouseReadHall.SCOWL:HouseReadHall.LEAN;if(a.gesture()!=gesture)a.gesture(gesture);
+        var home=Vec3.atBottomCenterOf(b.offset(HouseReadHall.HOARD_DOORWAY));var at=home;
+        if(beat==6){double t=Math.min(1,(since-W_LEAN)/(double)LEAN_TICKS);var to=lean(p,b);at=home.add(to.subtract(home).scale(t));}
+        var eyes=p.getEyePosition();float yaw=(float)(Math.toDegrees(Math.atan2(eyes.z-at.z,eyes.x-at.x))-90);
+        a.moveTo(at.x,at.y,at.z,yaw,0);a.setYHeadRot(yaw);a.yBodyRot=yaw;
+    }
+    /** A knock on the old woman's door: the first starts her answer; while she answers, nothing. */
+    private static void womanKnocked(ServerPlayer p,BlockPos b,CompoundTag visit,int age){if(!visit.contains("WomanKnockedAt"))visit.putInt("WomanKnockedAt",age);}
+    /** Where her feet go as she leans out: her face {@link #LEAN_SHORT} short of the reader's eyes, coming from her doorway, and no further than {@link #LEAN_MOST} from her door. */
+    static Vec3 lean(ServerPlayer p,BlockPos b){
+        var door=Vec3.atBottomCenterOf(b.offset(HouseReadHall.Flat.WOMAN.door));var eyes=p.getEyePosition();
+        var way=new Vec3(eyes.x-door.x,0,eyes.z-door.z);double far=way.length();if(far<1e-3)return door;way=way.scale(1/far);
+        double reach=Math.min(LEAN_MOST,Math.max(0,far-LEAN_SHORT));return door.add(way.scale(reach));
+    }
+    private static boolean doorway(ServerPlayer p,BlockPos door){var at=p.blockPosition();return at.equals(door)||at.equals(door.above());}
+    private static @Nullable LiteraryActor standing(ServerPlayer p,BlockPos b,CompoundTag visit){
+        var l=p.serverLevel();
+        if(visit.hasUUID("Woman")&&l.getEntity(visit.getUUID("Woman")) instanceof LiteraryActor a&&a.isAlive())return a;
+        var spot=Vec3.atBottomCenterOf(b.offset(HouseReadHall.HOARD_DOORWAY));
+        if(!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(BlockPos.containing(spot))))return null;
+        // One already standing there (found before the UUID was kept, or after a reload) is her.
+        for(var a:l.getEntitiesOfClass(LiteraryActor.class,new net.minecraft.world.phys.AABB(spot,spot).inflate(4),x->x.role()==LiteraryActor.SILHOUETTE&&HouseReadHall.woman(x.phase())&&x.owner().filter(p.getUUID()::equals).isPresent())){visit.putUUID("Woman",a.getUUID());return a;}
+        var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
+        a.appearance(LiteraryActor.SILHOUETTE,visit.contains("WomanSkin")?visit.getInt("WomanSkin"):HouseReadHall.WOMAN_FAIR);a.bind(LabyrinthPlace.READ_FURTHER_DOWN,p.getUUID());
+        a.setNoGravity(true);a.noPhysics=true;a.setNoAi(true);a.setCustomNameVisible(false);a.moveTo(spot.x,spot.y,spot.z,90,0);a.setYHeadRot(90);a.yBodyRot=90;a.gesture(HouseReadHall.HOPEFUL);
+        if(!l.addFreshEntity(a))return null;visit.putUUID("Woman",a.getUUID());return a;
     }
 
     // ------------------------------------------------------------------------------------------------ the kid, and the dad
