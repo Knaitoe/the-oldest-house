@@ -142,7 +142,7 @@ public final class HouseReadHallDoors {
     /** How far short of the reader's eyes her face comes, how far from her door she leans at most, and over how many ticks. */
     static final double LEAN_SHORT=.7,LEAN_MOST=2.5;
     static final int LEAN_TICKS=6;
-    static final String LINE="Danny? You've got your key, love.";
+    static final String LINE="Danny? You've got your key, love.",CRYING="Behind the door, she is crying.";
     /** Her two skins' own colours, fair and dark, as tools/paint_house_read_cast.py paints them. */
     private static final int FAIR_SKIN=0xE9CDB9,DARK_SKIN=0x5B3B2B;
     /** Her look for a reader: whichever of her two skins is further from the reader's own tone; one the House has not read gets the fair. */
@@ -188,7 +188,18 @@ public final class HouseReadHallDoors {
         a.moveTo(at.x,at.y,at.z,yaw,0);a.setYHeadRot(yaw);a.yBodyRot=yaw;
     }
     /** A knock on the old woman's door: the first starts her answer; while she answers, nothing. */
-    private static void womanKnocked(ServerPlayer p,BlockPos b,CompoundTag visit,int age){if(!visit.contains("WomanKnockedAt"))visit.putInt("WomanKnockedAt",age);}
+    private static void womanKnocked(ServerPlayer p,BlockPos b,CompoundTag visit,int age){
+        if(!visit.contains("WomanKnockedAt")){visit.putInt("WomanKnockedAt",age);return;}
+        if(!visit.getBoolean("WomanSlammed"))return;
+        // Every knock after the slam finds her crying, sat against the door: her shape in the light under it, the door shifting in its
+        // frame. The first is how the reader finds out; a knock after that is the one the House remembers.
+        var flat=HouseReadHall.Flat.WOMAN;var door=b.offset(flat.door);var foot=b.offset(flat.foot());
+        DoorSounds.cue(p,CRYING);
+        BuildBlocks.set(p.serverLevel(),foot,HouseReadRooms.part(HouseReadPropBlock.Part.UNDER_SHADOW).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()),F);
+        io.github.knaitoe.theoldesthouse.network.HousePackets.send(p,new io.github.knaitoe.theoldesthouse.network.HouseDoorShiftPayload(door.immutable()));
+        LiteraryVignettes.heard(p,net.minecraft.sounds.SoundEvents.WOODEN_DOOR_CLOSE,door,.4f,1.6f);HouseReadHall.heard(p,"hall_crying",door);
+        if(visit.getBoolean("CryingShown"))visit.putBoolean("KnockedCrying",true);else visit.putBoolean("CryingShown",true);
+    }
     /** Where her feet go as she leans out: her face {@link #LEAN_SHORT} short of the reader's eyes, coming from her doorway, and no further than {@link #LEAN_MOST} from her door. */
     static Vec3 lean(ServerPlayer p,BlockPos b){
         var door=Vec3.atBottomCenterOf(b.offset(HouseReadHall.Flat.WOMAN.door));var eyes=p.getEyePosition();

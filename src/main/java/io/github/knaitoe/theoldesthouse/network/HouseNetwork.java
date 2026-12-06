@@ -217,6 +217,11 @@ public final class HouseNetwork {
                         (payload, context) -> io.github.knaitoe.theoldesthouse.client.HouseDoorSwingClient.swing(payload.door(), payload.open())
                 )
                 .playToClient(
+                        HouseDoorShiftPayload.TYPE,
+                        HouseDoorShiftPayload.STREAM_CODEC,
+                        (payload, context) -> io.github.knaitoe.theoldesthouse.client.HouseDoorSwingClient.shift(payload.door())
+                )
+                .playToClient(
                         HotelRoomNumbersPayload.TYPE,
                         HotelRoomNumbersPayload.STREAM_CODEC,
                         (payload, context) -> HotelPlaqueClientState.set(payload.base(), payload.laps())

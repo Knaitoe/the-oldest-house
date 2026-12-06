@@ -45,6 +45,8 @@ public final class FurtherDownTests {
     @AfterBatch(batch="further_down_hoard") public static void hoardDone(ServerLevel ignored){HouseReadTests.close();}
     @AfterBatch(batch="further_down_lean") public static void leanDone(ServerLevel ignored){HouseReadTests.close();}
     @AfterBatch(batch="further_down_woman_away") public static void womanAwayDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_crying") public static void cryingDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_woman_busy") public static void womanBusyDone(ServerLevel ignored){HouseReadTests.close();}
 
     /** A reader in their own built hall, as if they had come in by a dealt door, standing just inside it. */
     static void enter(LiteraryTests.Fixture f,ServerPlayer p,BlockPos[] b){
@@ -642,6 +644,45 @@ public final class FurtherDownTests {
           .thenIdle(5).thenExecute(()->h.assertTrue(women(p,b[0]).size()==1,"back, she is there, once: "+women(p,b[0]).size()))
           .thenWaitUntil(()->h.assertTrue(slam.size()==1,"and the slam comes"))
           .thenExecute(()->h.assertTrue(slam.get(0)-knocked[0]==125&&women(p,b[0]).isEmpty(),"on the room's own time: "+slam))
+          .thenSucceed();
+    }
+
+    static final String CRYING="Behind the door, she is crying.";
+    /** How many times this reader has been shown a line on the action bar since the counter was made, watched tick by tick. */
+    static int[] count(GameTestHelper h,ServerPlayer p,BlockPos[] b,String line,List<BlockPos> shifted){int[] n={0};h.onEachTick(()->{if(b[0]==null)return;for(var x:sent(p)){
+            if(x instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket chat&&chat.overlay()&&chat.content().getString().equals(line))n[0]++;
+            if(x instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket custom&&custom.payload() instanceof io.github.knaitoe.theoldesthouse.network.HouseDoorShiftPayload shift)shifted.add(shift.door());}});return n;}
+
+    @GameTest(template="empty",batch="further_down_crying",timeoutTicks=4000)
+    public static void everyKnockAfterTheSlamFindsHerCrying(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_crying");BlockPos[] b={null};var shifted=new ArrayList<BlockPos>();var cried=count(h,p,b,CRYING,shifted);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],WOMAN.foot());visit(p,v->v.putInt("WomanKnockedAt",v.getInt("Age")-200));})
+          .thenWaitUntil(()->h.assertTrue(HouseReadTests.visit(p,FD).getBoolean("WomanSlammed"),"she has slammed the door"))
+          .thenIdle(8).thenExecute(()->{h.assertTrue(cried[0]==0,"nothing until the reader knocks again");h.assertTrue(knock(p,WOMAN),"the reader knocks again");})
+          .thenIdle(2).thenExecute(()->{
+              h.assertTrue(cried[0]==1,"she is crying: "+cried[0]);
+              h.assertTrue(is(at(p,b[0],WOMAN.foot()),HouseReadPropBlock.Part.UNDER_SHADOW),"the light under the door broken by her shape against it");
+              h.assertTrue(shifted.contains(b[0].offset(WOMAN.door)),"the door shifts in its frame: "+shifted);
+              var v=HouseReadTests.visit(p,FD);h.assertTrue(v.getBoolean("CryingShown")&&!v.getBoolean("KnockedCrying"),"finding out does not count");
+              h.assertTrue(!HouseReadStory.closing(p.server,p.getUUID(),FD).endsWith(HouseReadStory.STILL_CRYING),"so the closing is as before");})
+          .thenIdle(8).thenExecute(()->h.assertTrue(knock(p,WOMAN),"and again"))
+          .thenIdle(2).thenExecute(()->{
+              h.assertTrue(cried[0]==2&&shifted.size()==2,"she is still crying: "+cried[0]+" "+shifted.size());
+              h.assertTrue(HouseReadTests.visit(p,FD).getBoolean("KnockedCrying"),"this knock counts");
+              h.assertTrue(HouseReadStory.closing(p.server,p.getUUID(),FD).endsWith("Back down the hall, the old woman was still crying."),"the closing carries the added line: "+HouseReadStory.closing(p.server,p.getUUID(),FD));
+              h.assertTrue(!open(p,b[0],WOMAN)&&women(p,b[0]).isEmpty(),"her door does not open again");})
+          .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_woman_busy",timeoutTicks=4000)
+    public static void knocksWhileSheIsAnsweringStartNothing(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_woman_busy");BlockPos[] b={null};int[] knocked={-1};var shifted=new ArrayList<BlockPos>();var cried=count(h,p,b,CRYING,shifted);var slam=track(h,p,"hall_slam");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],WOMAN.foot());})
+          .thenIdle(5).thenExecute(()->{h.assertTrue(knock(p,WOMAN),"the reader knocks");knocked[0]=age(p);})
+          .thenIdle(8).thenExecute(()->h.assertTrue(knock(p,WOMAN),"and again before she comes"))
+          .thenIdle(14).thenExecute(()->h.assertTrue(knock(p,WOMAN),"and once more"))
+          .thenWaitUntil(()->h.assertTrue(slam.size()==1,"the slam"))
+          .thenExecute(()->{h.assertTrue(slam.get(0)-knocked[0]==125,"on the first knock's time: "+slam);h.assertTrue(cried[0]==0&&shifted.isEmpty(),"and no crying yet");})
           .thenSucceed();
     }
 }

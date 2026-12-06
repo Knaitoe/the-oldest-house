@@ -94,6 +94,8 @@ public final class HouseDoorSwingClient {
         final BlockPos lower;
         /** How open the door is, 0 shut and 1 open, at the start and end of this swing. */
         float from, to;
+        /** 0.4.783: for a door that only shifts in its frame, how far open it gives at most before settling back; 0 for a swing. */
+        float shift;
         Stage stage = Stage.QUEUED;
         long since;
         Map<SectionRenderDispatcher.RenderSection, SectionRenderDispatcher.CompiledSection> meshes = Map.of();
@@ -105,7 +107,9 @@ public final class HouseDoorSwingClient {
         float openness(long now) {
             return switch (stage) {
                 case QUEUED, HIDING -> from;
-                case TURNING -> from + (to - from) * HouseDoorSwing.ease((now - since) / (double) SWING_NANOS);
+                case TURNING -> shift > 0
+                        ? from + shift * (float) Math.sin(Math.PI * Math.min(1.0, (now - since) / (double) SWING_NANOS))
+                        : from + (to - from) * HouseDoorSwing.ease((now - since) / (double) SWING_NANOS);
                 case ENDING, SHOWING -> to;
             };
         }
@@ -149,6 +153,7 @@ public final class HouseDoorSwingClient {
         long now = System.nanoTime();
         swing.from = swing.openness(now);
         swing.to = target;
+        swing.shift = 0;
         switch (swing.stage) {
             case TURNING, ENDING -> {
                 swing.stage = Stage.TURNING;
@@ -158,6 +163,34 @@ public final class HouseDoorSwingClient {
             default -> {
             }
         }
+    }
+
+    /** 0.4.783: how far a shut door gives when it shifts in its frame. */
+    static final float SHIFT = 0.06F;
+
+    /**
+     * 0.4.783: the shut door whose lower half is at {@code door} shifts a little in its frame and settles back, over a swing's time;
+     * its block never changes. A door already swinging is left to its swing.
+     */
+    public static void shift(BlockPos door) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        if (level != swingLevel) {
+            clear();
+            swingLevel = level;
+        }
+        BlockPos lower = door.immutable();
+        if (SWINGS.containsKey(lower)) {
+            return;
+        }
+        Swing swing = new Swing(lower);
+        swing.from = 0.0F;
+        swing.to = 0.0F;
+        swing.shift = SHIFT;
+        swing.since = System.nanoTime();
+        SWINGS.put(lower, swing);
     }
 
     @SubscribeEvent
