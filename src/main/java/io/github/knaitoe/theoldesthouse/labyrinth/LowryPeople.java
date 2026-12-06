@@ -200,6 +200,8 @@ public final class LowryPeople {
         if(r!=null&&p.isShiftKeyDown()&&LowryBox.takeFrom(p,a,r,own))return;
         if(a.gesture()==DOZE){p.displayClientMessage(Component.literal(LowryTexts.ASLEEP),true);return;}
         if(r!=null&&LowryBox.give(p,a,r,own))return;
+        // 0.4.775: Sumner Falls's three offer a trade, once a day until one is made.
+        if(r!=null&&LowryTrade.trade(p,a,r,own))return;
         int day=Math.min(s.day(),LowryTexts.DAYS-1);String key="Heard"+who+"D"+day;int heard=own.getInt(key);
         String line;
         if(who==DRIVER)line=s.leg()==LowryRide.Leg.AT_KIOSK&&UntilEvening.kioskOpen(b)?LowryTexts.DRIVER_WAITING:LowryTexts.DRIVER_MOVING;
@@ -211,6 +213,8 @@ public final class LowryPeople {
         else line=LowryTexts.crowd(day,who,heard);
         if(heard>=0)own.putInt(key,heard+1);
         a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
+        // 0.4.775: Ro at his cards, after his line, cuts the reader for their share, once a day.
+        if(r!=null)LowryTrade.cards(p,a,r,own,line);
     }
     /** How far one of Lowry's people sees a reader, and how far off where they face; how far another reader does, and how wide. */
     static final double SEE=12,SEE_READER=16;

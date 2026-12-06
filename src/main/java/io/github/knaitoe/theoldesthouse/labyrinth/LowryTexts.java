@@ -109,6 +109,16 @@ public final class LowryTexts {
         "An hour. I looked at the clock. Get some sleep, and call in the morning.",
         "— ...home. We'll wait — — —",
         "— —"};
+    /** 0.4.775: trading with Sumner Falls, by trader (Gil, Marnie, Lyle): the offer, the two bargains' replies, and the answers to them. */
+    public static final String[] TRADE_LINE={
+        "It's wool. Warmer than it looks. Something to eat for it, if you've got it.",
+        "Half a pack. I quit. Something to eat?",
+        "It's a good one. I read it twice. Have you got quarters? For the phone."};
+    public static final String[] TRADE_BAD={"Give one thing","Give one thing","Give a quarter"},TRADE_GOOD={"Give three things","Give two things","Give four quarters"};
+    public static final String[] TRADE_FAIR={"That's fair.","Okay.","Okay. Thanks."},TRADE_THANKS={"That's more than fair. Thank you.","Thanks. Really.","Four? Thanks!"};
+    public static final String NOT_NOW="Not now",TRADE_SHORT="You haven't that much.";
+    /** Ro's cards. */
+    public static final String CARDS="Cut you for it. High card takes your share.",CARDS_WON="Queen. ...Seven. Mine.",CUT="Cut";
     /** Short of a call's quarters. */
     public static String callShort(int n){return n==1?"It takes a quarter.":"It takes "+n+" quarters now.";}
     /** The kiosk's clerk, in turn. */

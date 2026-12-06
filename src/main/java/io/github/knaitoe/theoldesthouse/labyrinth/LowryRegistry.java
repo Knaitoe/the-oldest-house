@@ -36,6 +36,10 @@ public final class LowryRegistry {
         CANDY=ITEMS.registerSimpleItem("lowry_candy",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(2).saturationModifier(.1F).fast().build())),
         /** 0.4.774: what else the machines held: crackers and peanuts. */
         CRACKERS=ITEMS.registerSimpleItem("lowry_crackers",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(2).saturationModifier(.1F).build())),
+        // 0.4.775: what Sumner Falls trades: Gil's coat, Marnie's cigarettes, Lyle's paperback.
+        COAT=ITEMS.registerSimpleItem("lowry_coat",new Item.Properties().stacksTo(1)),
+        CIGARETTES=ITEMS.registerSimpleItem("lowry_cigarettes",new Item.Properties().stacksTo(1)),
+        PAPERBACK=ITEMS.registerSimpleItem("lowry_paperback",new Item.Properties().stacksTo(1)),
         NUTS=ITEMS.registerSimpleItem("lowry_nuts",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(1).saturationModifier(.1F).build()));
     /** 0.4.774: a can of soda from the machines, drunk. */
     public static final DeferredItem<Soda> SODA=ITEMS.registerItem("lowry_soda",Soda::new,new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(1).saturationModifier(.1F).build()));

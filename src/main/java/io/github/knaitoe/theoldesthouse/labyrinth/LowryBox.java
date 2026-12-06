@@ -157,7 +157,8 @@ public final class LowryBox {
     static boolean give(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
         var hand=p.getMainHandItem();if(!LowryHunger.terminalFood(hand,r.id))return false;
         int who=LowryPeople.who(a);var one=hand.split(1);
-        if(who>=0&&who<SIX){var food=one.get(DataComponents.FOOD);r.need[who]=Math.min(LowryHunger.MAX,r.need[who]+(food==null?0:food.nutrition()));UntilEvening.save(p.serverLevel(),r);}
+        if(who>=0&&who<SIX){var food=one.get(DataComponents.FOOD);r.need[who]=Math.min(LowryHunger.MAX,r.need[who]+(food==null?0:food.nutrition()));}
+        if(who>=0&&who<r.given.length)r.given[who]++;UntilEvening.save(p.serverLevel(),r);
         count(own,"Fed",who);
         var line=LowryPeople.ashby(who)?LowryTexts.THANKS[who]:LowryTexts.THANKS_ANYONE;
         a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);

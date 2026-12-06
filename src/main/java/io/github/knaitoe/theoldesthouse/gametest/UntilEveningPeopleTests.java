@@ -310,6 +310,8 @@ public final class UntilEveningPeopleTests {
                 a=talkTo(f,c[0],LowryPeople.WALT);h.assertTrue(a.saidWithin(LowryTexts.said(0,LowryPeople.WALT,1),5),"Walt's second line the second time");
                 UntilEvening.toDay(l,f.base(P),1);
                 for(int who=LowryPeople.WALT;who<=LowryPeople.ADA;who++){if(who==LowryPeople.RUDD||who==LowryPeople.ADA)continue;
+                    // 0.4.775: Sumner Falls's three first offer their trade (LowryTrade); their day's line comes the next time.
+                    if(who==LowryPeople.GIL||who==LowryPeople.MARNIE||who==LowryPeople.LYLE){talkTo(f,c[0],who);Talk.close(c[0]);}
                     a=talkTo(f,c[0],who);var line=LowryTexts.said(1,who,0);
                     h.assertTrue(!line.isEmpty()&&a.saidWithin(line,5)&&!line.equals(LowryTexts.said(0,who,0)),"day 2, "+LowryTexts.NAMES[who]+": "+line);}
             })

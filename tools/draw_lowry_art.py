@@ -11,7 +11,8 @@
   office's route map, the desk with the passenger lists and the desk with the microphone; the bay's canopy;
 - the kiosk: its counter, the coffee, the candy rack, the register and the lit sign; a snow pole for the road; (0.4.774) the camp's box;
 - and the ticket, a quarter, the receipt, a paper cup of coffee, the cup left when it is drunk, and the candy bar; (0.4.774) the
-  machines' crackers, peanuts and soda.
+  machines' crackers, peanuts and soda; (0.4.775) what the poor camp trades: Gil's wool coat, Marnie's half pack of cigarettes and
+  Lyle's paperback.
 The rear doors of the coach are the House's own spruce door, drawn by the game.
 
 Writes the lowry_fitting block's models and states, the items' models, and their names. --check verifies everything.
@@ -608,9 +609,43 @@ def item_soda():
     return im
 
 
+def item_coat():
+    im = clear()
+    fill(im, 4, 2, 12, 14, '#5a4a3a')                      # a wool coat, brown, folded
+    fill(im, 3, 4, 4, 12, '#4e4032'); fill(im, 12, 4, 13, 12, '#4e4032')   # its sleeves
+    fill(im, 7, 2, 9, 5, '#3e3228')                        # the collar, turned up
+    line(im, 8, 5, 8, 14, '#3a2e24')                       # where it buttons
+    for y in (7, 10, 13):
+        dot(im, 9, y, '#b8a888')                           # its buttons, one gone
+    fill(im, 5, 9, 6, 11, '#6a5848'); dot(im, 11, 12, '#6e5c4a')   # wear at a pocket and a cuff
+    return im
+
+
+def item_cigarettes():
+    im = clear()
+    fill(im, 4, 3, 11, 14, '#f0ece0')                      # a soft pack, white
+    fill(im, 4, 9, 11, 14, '#b8282a')                      # its red lower half
+    fill(im, 5, 2, 7, 3, '#e8dcc0'); dot(im, 9, 2, '#e8dcc0')   # three left standing in it, their filters
+    fill(im, 4, 3, 11, 3, '#c8c4b8')                       # the torn foil
+    dot(im, 7, 11, '#f2e6c8'); dot(im, 8, 11, '#f2e6c8')   # a mark on the label
+    return im
+
+
+def item_paperback():
+    im = clear()
+    fill(im, 3, 2, 12, 14, '#2a4a6a')                      # a paperback, blue, its cover creased
+    fill(im, 3, 2, 4, 14, '#1e3650')                       # the spine
+    fill(im, 6, 4, 11, 6, '#e8c860')                       # the title in yellow
+    fill(im, 6, 9, 10, 12, '#c8b898')                      # a picture on the cover
+    fill(im, 12, 3, 13, 14, '#ece4d0')                     # the pages' edge, yellowed
+    line(im, 5, 7, 11, 13, '#3a5a7a')                      # a crease across it
+    return im
+
+
 ITEMS = {'lowry_ticket': (item_ticket, 'Ticket'), 'lowry_quarter': (item_quarter, 'Quarter'), 'lowry_receipt': (item_receipt, 'Receipt'),
          'lowry_coffee': (item_coffee, 'Coffee'), 'lowry_candy': (item_candy, 'Candy bar'), 'lowry_cup': (item_cup, 'Paper cup'),
-         'lowry_crackers': (item_crackers, 'Crackers'), 'lowry_nuts': (item_nuts, 'Peanuts'), 'lowry_soda': (item_soda, 'Soda')}
+         'lowry_crackers': (item_crackers, 'Crackers'), 'lowry_nuts': (item_nuts, 'Peanuts'), 'lowry_soda': (item_soda, 'Soda'),
+         'lowry_coat': (item_coat, 'Coat'), 'lowry_cigarettes': (item_cigarettes, 'Cigarettes'), 'lowry_paperback': (item_paperback, 'Paperback')}
 
 
 def textures():

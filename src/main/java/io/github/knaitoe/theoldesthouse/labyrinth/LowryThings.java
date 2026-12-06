@@ -67,6 +67,25 @@ public final class LowryThings {
         public String label(){return label;}
         public Item item(){return switch(this){case CRACKERS->LowryRegistry.CRACKERS.get();case NUTS->LowryRegistry.NUTS.get();case CANDY->LowryRegistry.CANDY.get();case SODA->LowryRegistry.SODA.get();};}
     }
+    /** 0.4.775: the things Sumner Falls trades, each with the name it carries. */
+    public enum Keep{
+        COAT("Coat"),CIGARETTES("Cigarettes"),PAPERBACK("Paperback");
+        private final String label;
+        Keep(String label){this.label=label;}
+        public String label(){return label;}
+        public Item item(){return switch(this){case COAT->LowryRegistry.COAT.get();case CIGARETTES->LowryRegistry.CIGARETTES.get();case PAPERBACK->LowryRegistry.PAPERBACK.get();};}
+    }
+    public static ItemStack keep(Keep k){return named(k.item(),1,k.label());}
+    /** 0.4.775: how many things of the terminal's food lent in this run a reader carries. */
+    static int food(ServerPlayer p,long run){int n=0;var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(LowryHunger.terminalFood(s,run))n+=s.getCount();}return n;}
+    /** 0.4.775: takes {@code n} things of the terminal's food of this run from what a reader carries, or nothing if they have fewer; what was
+     * taken, one to a stack, or an empty list. */
+    static List<ItemStack> takeFood(ServerPlayer p,long run,int n){
+        var out=new ArrayList<ItemStack>();if(n<=0||food(p,run)<n)return out;
+        var inv=p.getInventory();
+        for(int i=0;i<inv.getContainerSize()&&out.size()<n;i++){var s=inv.getItem(i);while(LowryHunger.terminalFood(s,run)&&!s.isEmpty()&&out.size()<n)out.add(s.split(1));if(s.isEmpty())inv.setItem(i,ItemStack.EMPTY);}
+        inv.setChanged();return out;
+    }
     /** {@code n} of a kind of the terminal's food, named plainly. */
     public static ItemStack food(Food f,int n){return named(f.item(),n,f.label());}
     /** The run a thing was lent in, or 0. */
