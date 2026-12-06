@@ -32,7 +32,8 @@ It never acts:
 - in the finale;
 - for a player in creative or watching as a spectator.
 
-The House's other dimensions, where the stories outside stand, are stories' ground, so it does not act there either.
+It does not act in the House's other dimensions either. The stories outside stand there, and so do the outside grounds' ordinary
+halls. Those halls are flat yards whose edges already catch falls, so for now the clip keeps out of them too (ruling 13).
 
 ## The last solid block
 
@@ -46,7 +47,8 @@ sets it again.
 
 A fall that would kill the clip's owner is caught, once a House day:
 
-- **What counts:** falling damage, or flying into a wall, that is at least the reader's health.
+- **What counts:** falling damage, or flying into a wall, that is at least the reader's health and golden hearts together.
+- **Not a pearl:** an ender pearl's landing hurts as a fall does, but it is a throw. The clip leaves it alone and spends nothing.
 - **Carrying it:** their own clip anywhere in their inventory. Another player's clip does nothing for them.
 - **Once a day:** one save a House day, inside and outside alike (`"ClipDay"` in the reader's Tether record). A fall after it on the
   same day hurts as it would.
@@ -59,10 +61,15 @@ The fall is gone: the reader is unhurt, their falling speed is gone, and a glide
 
 The line sets the reader down, in this order:
 
-1. on the last solid block they stood on, if it is in the same dimension and within 64 blocks;
-2. else on the ground below them, in their own column (not when they are below the world's floor);
+1. on the last solid block they stood on, if it is in the same dimension and within 64 blocks across the ground, however far they
+   fell;
+2. else on the first ground below them in their own column, found going down from where they are (not when they are below the
+   world's floor). It is never the top of the column, which in the Nether would be the roof;
 3. else on the last solid block they stood on, wherever it is;
 4. else where they would wake if they died. No respawn anchor's charge is spent.
+
+Every block in steps 1 to 3 must still bear them: its top bears weight, there is no water or lava where they would stand, and there
+is room for them over it. A last block that has been dug out or built over is passed over for the next step.
 
 ### Inside the House
 
@@ -108,7 +115,7 @@ No proof stages a save. If any of these is wrong, it will show in play first:
 
 ## Tests
 
-`the_oldest_house_tether`, 59 tests, each in its own batch. Part 3 adds 20:
+`the_oldest_house_tether`, 63 tests, each in its own batch. Part 3 adds 24:
 
 - **Where it acts:**
   - the last solid block is ground, not water, a ladder or the air;
@@ -119,9 +126,13 @@ No proof stages a save. If any of these is wrong, it will show in play first:
   - a fall that would not kill is not;
   - once a House day;
   - only the owner carrying it is caught;
-  - far from the last block, they are set down below;
+  - far from the last block, they are set down on the first ground below them;
+  - under a ceiling, they are not set on the roof;
+  - a last block gone or built over is passed over;
   - below the floor, the line takes them back wherever their last block is, or to where they would wake;
-  - the clip catches before the Strip.
+  - the clip catches before the Strip;
+  - an ender pearl's landing is not a fall;
+  - golden hearts are counted.
 - **The save inside:**
   - in the halls the House returns them to their door;
   - one day for both;
@@ -142,7 +153,8 @@ Each of these was decided while building and can be changed:
    catches or caps its own falls, never in the finale.
 2. **What it remembers:** the last solid block only where it acts, so a save can never set a reader down inside a story they are not
    in. The cost: a reader who last stood in a story and then falls in the world is set down on the ground below them instead.
-3. **How far back:** 64 blocks. Farther than that, the ground below them is nearer to where they fell.
+3. **How far back:** 64 blocks, measured across the ground, however far they fell. The 64 is about how far a reader has gone. The
+   cost: a reader who glides a long way down a slope is taken back up it.
 4. **Flying into a wall** counts as a fall, so a glide that would kill is caught too.
 5. **Ahead of the Strip and a totem:** the clip goes first. The Strip's day and the totem are left for other deaths.
 6. **With no way back in the halls:** the fall is still caught and the day spent; the reader stays where they landed.
@@ -150,3 +162,8 @@ Each of these was decided while building and can be changed:
 8. **In the second's cut,** the menu's clicks are dropped too, and the breathing fades over its last quarter rather than stopping.
 9. **The taut line** is drawn at full brightness, as Tether's lines are, not lit by the world around it.
 10. **The breath on the death screen:** it stops when the reader dies. This was a deferred note from part 1.
+11. **A pearl's landing is not a fall,** so a reader who pearls away at low health is not pulled back to where they threw from. The
+    cost: a pearl's landing that kills is not caught.
+12. **Golden hearts count** with health, so the day's save is not spent on a fall they would live through.
+13. **The outside grounds:** the clip keeps out of the House's other dimensions, their ordinary halls included. Those halls are flat
+    yards whose edges already catch falls. The cost: a lethal fall in an outside hall is not caught.

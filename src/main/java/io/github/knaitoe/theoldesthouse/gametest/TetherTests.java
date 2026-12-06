@@ -113,6 +113,10 @@ public final class TetherTests {
     @AfterBatch(batch="tether_the_breath_stops_when_the_reader_dies") public static void done56(ServerLevel l){close();}
     @AfterBatch(batch="tether_logging_out_on_the_hull_keeps_their_place") public static void done57(ServerLevel l){close();}
     @AfterBatch(batch="tether_logging_out_at_the_second_clip_keeps_their_place") public static void done58(ServerLevel l){close();}
+    @AfterBatch(batch="tether_under_a_ceiling_they_are_not_set_on_the_roof") public static void done59(ServerLevel l){close();}
+    @AfterBatch(batch="tether_a_last_block_gone_or_covered_is_passed_over") public static void done60(ServerLevel l){close();}
+    @AfterBatch(batch="tether_an_ender_pearls_landing_is_not_a_fall") public static void done61(ServerLevel l){close();}
+    @AfterBatch(batch="tether_golden_hearts_are_counted") public static void done62(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
      * miniature and name on the stair; dealt from depth 8 to a reader who has heard the growl, and never again once finished. */
@@ -761,7 +765,7 @@ public final class TetherTests {
     /** 0.4.781: a fall that would kill is caught: the reader alive, unhurt, standing on the last solid block, and the day's save spent. */
     @GameTest(template="empty",batch="tether_a_fall_that_would_kill_is_caught",timeoutTicks=200)
     public static void aFallThatWouldKillIsCaught(GameTestHelper h){
-        var f=fixture(h);var ground=h.absolutePos(new BlockPos(1,1,1));var p=clipped(f,"tether_caught",ground);
+        var f=fixture(h);var ground=h.absolutePos(new BlockPos(3,1,1));var p=clipped(f,"tether_caught",ground);
         try{
             stand(p,ground.above(11).east(3),false);p.fallDistance=12;
             p.hurt(p.damageSources().fall(),40);
@@ -813,15 +817,15 @@ public final class TetherTests {
         close();h.succeed();
     }
 
-    /** 0.4.781: farther than 64 blocks from the last solid block, the reader is set down on the topmost solid block of their own column. */
+    /** 0.4.781: farther than 64 blocks from the last solid block, the reader is set down on the first ground below them in their own column. */
     @GameTest(template="empty",batch="tether_far_from_the_last_block_they_are_set_down_below",timeoutTicks=400)
     public static void farFromTheLastBlockTheyAreSetDownBelow(GameTestHelper h){
-        var f=fixture(h);var far=h.absolutePos(new BlockPos(1,1,1)).east(TetherClip.REACH+6);var near=h.absolutePos(new BlockPos(1,1,1));
+        var f=fixture(h);var far=h.absolutePos(new BlockPos(3,1,1)).east(TetherClip.REACH+6);var near=h.absolutePos(new BlockPos(3,1,1));
         try{
             var p=clipped(f,"tether_glide",far);h.getLevel().setBlockAndUpdate(near,Blocks.STONE.defaultBlockState());
             stand(p,near.above(11),false);p.hurt(p.damageSources().fall(),40);
             var l=h.getLevel();var feet=BlockPos.containing(p.position());
-            h.assertTrue(p.isAlive()&&feet.getX()==near.getX()&&feet.getZ()==near.getZ()&&feet.getY()<=near.getY()+3,"set down in their own column, not far back: "+p.position()+" for "+near);
+            h.assertTrue(p.isAlive()&&feet.equals(near.above()),"set down in their own column, on the first ground below them, not far back: "+p.position()+" for "+near);
             h.assertTrue(l.getBlockState(feet.below()).isFaceSturdy(l,feet.below(),net.minecraft.core.Direction.UP)&&l.getBlockState(feet).getCollisionShape(l,feet).isEmpty(),"standing on solid ground: "+l.getBlockState(feet.below())+" under, "+l.getBlockState(feet)+" at their feet");
         }finally{clear(h,far,near);}
         close();h.succeed();
@@ -1006,6 +1010,73 @@ public final class TetherTests {
         if(packet instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket custom&&custom.payload() instanceof io.github.knaitoe.theoldesthouse.network.TetherPayload t)return t;
         if(packet instanceof net.minecraft.network.protocol.BundlePacket<?> bundle)for(var child:bundle.subPackets())last=told(child,last);
         return last;
+    }
+
+    /** 0.4.781 (final review): with no last block within reach, the ground below is found down from where the reader is, never at the
+     * top of their column: in the Nether that would be the roof. */
+    @GameTest(template="empty",batch="tether_under_a_ceiling_they_are_not_set_on_the_roof",timeoutTicks=200)
+    public static void underACeilingTheyAreNotSetOnTheRoof(GameTestHelper h){
+        var f=fixture(h);var nether=h.getLevel().getServer().getLevel(net.minecraft.world.level.Level.NETHER);var floor=new BlockPos(8,40,8);
+        var placed=new ArrayList<BlockPos>();var stone=h.absolutePos(new BlockPos(1,1,1));
+        try{
+            for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){var b=floor.offset(dx,0,dz);nether.setBlockAndUpdate(b,Blocks.STONE.defaultBlockState());placed.add(b);
+                for(int y=1;y<=3;y++){nether.setBlockAndUpdate(b.above(y),Blocks.AIR.defaultBlockState());placed.add(b.above(y));}}
+            var p=clipped(f,"tether_nether",stone);TetherClip.forget(p);
+            p.teleportTo(nether,floor.getX()+.5,floor.getY()+1,floor.getZ()+.5,0,0);p.hasChangedDimension();p.setOnGround(true);
+            h.assertTrue(caught(p,40),"caught");
+            h.assertTrue(p.level()==nether&&BlockPos.containing(p.position()).equals(floor.above()),"set down where they fell, not on the roof: "+p.level().dimension().location()+" "+p.position());
+        }finally{for(var b:placed)nether.setBlockAndUpdate(b,Blocks.AIR.defaultBlockState());clear(h,stone);}
+        close();h.succeed();
+    }
+
+    /** 0.4.781 (final review): a last block that is gone, or has no room over it now, is passed over: the reader is not set back over the
+     * hole they dug, or into a block. */
+    @GameTest(template="empty",batch="tether_a_last_block_gone_or_covered_is_passed_over",timeoutTicks=200)
+    public static void aLastBlockGoneOrCoveredIsPassedOver(GameTestHelper h){
+        var f=fixture(h);var l=h.getLevel();
+        var ledge=h.absolutePos(new BlockPos(3,12,1));var floor=h.absolutePos(new BlockPos(3,1,1));
+        var covered=h.absolutePos(new BlockPos(6,12,1));var floor2=h.absolutePos(new BlockPos(6,1,1));
+        try{
+            var p=clipped(f,"tether_dug",ledge);l.setBlockAndUpdate(floor,Blocks.STONE.defaultBlockState());
+            l.setBlockAndUpdate(ledge,Blocks.AIR.defaultBlockState());stand(p,floor.above(),true);p.fallDistance=11;
+            h.assertTrue(caught(p,40),"the one who dug out their own block is caught");
+            h.assertTrue(BlockPos.containing(p.position()).equals(floor.above()),"not set back over the hole: "+p.position()+" for "+floor.above());
+            var q=clipped(f,"tether_covered",covered);l.setBlockAndUpdate(floor2,Blocks.STONE.defaultBlockState());
+            l.setBlockAndUpdate(covered.above(),Blocks.STONE.defaultBlockState());stand(q,floor2.above(),true);q.fallDistance=11;
+            h.assertTrue(caught(q,40),"the one whose block was built over is caught");
+            h.assertTrue(BlockPos.containing(q.position()).equals(floor2.above()),"not set down into a block: "+q.position()+" for "+floor2.above());
+        }finally{clear(h,ledge,floor,covered,covered.above(),floor2);}
+        close();h.succeed();
+    }
+
+    /** 0.4.781 (final review): an ender pearl's landing hurts as a fall does, but it is a throw, not a fall: the clip leaves it alone
+     * and spends nothing, so a reader pearling away at low health is not pulled back to where they threw from. */
+    @GameTest(template="empty",batch="tether_an_ender_pearls_landing_is_not_a_fall",timeoutTicks=200)
+    public static void anEnderPearlsLandingIsNotAFall(GameTestHelper h){
+        var f=fixture(h);var ground=h.absolutePos(new BlockPos(1,1,1));ServerPlayer[] p={null};
+        h.startSequence()
+            .thenExecute(()->{p[0]=clipped(f,"tether_pearl",ground);var at=p[0].position();
+                var pearl=new net.minecraft.world.entity.projectile.ThrownEnderpearl(h.getLevel(),p[0]);
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityTeleportEvent.EnderPearl(p[0],at.x,at.y,at.z,pearl,5,
+                    new net.minecraft.world.phys.BlockHitResult(at,net.minecraft.core.Direction.UP,ground,false)));
+                h.assertFalse(caught(p[0],40),"a pearl's landing is not caught");h.assertFalse(TetherClip.spentToday(p[0]),"and spends nothing");})
+            .thenIdle(1)
+            .thenExecute(()->{h.assertTrue(caught(p[0],40),"a fall after it is caught");clear(h,ground);})
+            .thenSucceed();
+    }
+
+    /** 0.4.781 (final review): golden hearts are counted: a fall they would see the reader through is not caught. */
+    @GameTest(template="empty",batch="tether_golden_hearts_are_counted",timeoutTicks=200)
+    public static void goldenHeartsAreCounted(GameTestHelper h){
+        var f=fixture(h);var ground=h.absolutePos(new BlockPos(1,1,1));var p=clipped(f,"tether_hearts",ground);
+        try{
+            p.setHealth(p.getMaxHealth());p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.ABSORPTION,600,1));
+            h.assertTrue(p.getAbsorptionAmount()>=8,"golden hearts: "+p.getAbsorptionAmount());
+            h.assertFalse(caught(p,p.getMaxHealth()+4),"a fall their golden hearts would see them through is not caught");
+            h.assertFalse(TetherClip.spentToday(p),"and spends nothing");
+            h.assertTrue(caught(p,p.getMaxHealth()+p.getAbsorptionAmount()),"one that takes them all is");
+        }finally{clear(h,ground);}
+        close();h.succeed();
     }
 
     private static net.minecraft.resources.ResourceLocation id(String space,String path){return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(space,path);}
