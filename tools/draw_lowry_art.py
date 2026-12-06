@@ -9,7 +9,7 @@
   window's shutter and bell; a bin, cold and burning; a bay door, rolled up and down; a high window with snow packed against it; a
   glass front door leaf, shut and open; a ceiling light; the break room's green lockers, brown couch, paperbacks and kettle; the
   office's route map, the desk with the passenger lists and the desk with the microphone; the bay's canopy;
-- the kiosk: its counter, the coffee, the candy rack, the register and the lit sign; a snow pole for the road;
+- the kiosk: its counter, the coffee, the candy rack, the register and the lit sign; a snow pole for the road; (0.4.774) the camp's box;
 - and the ticket, a quarter, the receipt, a paper cup of coffee, the cup left when it is drunk, and the candy bar; (0.4.774) the
   machines' crackers, peanuts and soda.
 The rear doors of the coach are the House's own spruce door, drawn by the game.
@@ -496,6 +496,22 @@ def reflector():
     return im
 
 
+def cardboard():
+    im = noisy(['#b08a58', '#a8845a', '#b8925e'], 7301)
+    for x in range(16):
+        dot(im, x, 2, '#c8a06a')                           # the tape along the top edge
+    fill(im, 5, 6, 11, 9, '#8a6a40')                       # a printed panel, the machine company's
+    return im
+
+
+def carton_top():
+    im = noisy(['#b08a58', '#a8845a', '#b8925e'], 7302)
+    fill(im, 2, 2, 14, 14, '#2a2420')                      # open, the inside in shadow
+    for x, y, c in ((4, 4, '#e8d8a8'), (5, 4, '#e8d8a8'), (9, 5, '#d8b030'), (10, 5, '#d8b030'), (6, 9, '#b8222a'), (11, 10, '#5a3018'), (12, 10, '#e07a2a')):
+        dot(im, x, y, c)                                   # what is left in it
+    return im
+
+
 # ---------------------------------------------------------------------------------------------------------- the things carried
 
 def item_ticket():
@@ -610,7 +626,7 @@ def textures():
          'lockers': lockers(), 'books': books(), 'kettle': kettle(), 'cabinet': cabinet(), 'route_map': route_map(), 'papers': papers(),
          'desk': desk(), 'mic': mic(), 'canopy': canopy(), 'counter': counter(), 'counter_top': counter_top(),
          'coffee_machine': coffee_machine(), 'candy_rack': candy_rack(), 'register': register(), 'register_top': register_top(),
-         'sign': sign(), 'pole': pole(), 'pole_tip': pole_tip(), 'reflector': reflector()}
+         'sign': sign(), 'pole': pole(), 'pole_tip': pole_tip(), 'reflector': reflector(), 'cardboard': cardboard(), 'carton_top': carton_top()}
     for n in range(3):
         t[f'machine_{n}'] = machine(n, False)
         t[f'machine_top_{n}'] = machine(n, True)
@@ -719,6 +735,7 @@ def fitting_models():
     m['kiosk_register_0'] = model([counter_body, el([3, 15, 5], [13, 20, 13], {'all': 'g', 'north': 'r'}, ('north',))],
                                   {'w': 'wood', 'f': 'counter', 't': 'counter_top', 'g': 'register_top', 'r': 'register'}, 'wood')
     m['kiosk_sign_0'] = model([el([1, 2, 14], [15, 14, 16], {'all': 's', 'north': 'f'}, ('north',))], {'s': 'steel', 'f': 'sign'}, 'sign')
+    m['box_0'] = model([el([2, 0, 2], [14, 7, 14], {'all': 'c', 'up': 't'})], {'c': 'cardboard', 't': 'carton_top'}, 'cardboard')
     m['snow_pole_0'] = model([el([7.5, 0, 7.5], [8.5, 22, 8.5], {'all': 'p'}), el([7.5, 22, 7.5], [8.5, 26, 8.5], {'all': 't'}),
                               el([6.5, 18, 7], [9.5, 20, 7.5], {'all': 'r'}, ('north', 'south'))], {'p': 'pole', 't': 'pole_tip', 'r': 'reflector'}, 'pole')
     return m
@@ -728,7 +745,7 @@ KINDS = ['seat', 'seat_driver', 'dash', 'panel', 'window', 'windshield', 'roof_l
          'shell', 'shell_window', 'shell_front', 'shell_wheel', 'shell_roof',
          'chair_row', 'machine', 'machine_top', 'board', 'board_day_a', 'board_day_b', 'clock', 'phone', 'shutter', 'bell', 'bin', 'bay_door', 'drifted_glass',
          'front_leaf', 'front_leaf_top', 'ceiling_light', 'lockers', 'couch', 'paperbacks', 'kettle', 'route_map', 'papers', 'mic', 'canopy',
-         'kiosk_counter', 'kiosk_coffee', 'kiosk_candy', 'kiosk_register', 'kiosk_sign', 'snow_pole']
+         'kiosk_counter', 'kiosk_coffee', 'kiosk_candy', 'kiosk_register', 'kiosk_sign', 'snow_pole', 'box']
 STAGES = {**{k: 1 for k in KINDS}, 'front_door': 2, 'front_door_top': 2, 'phone': 2, 'bin': 2, 'bay_door': 2, 'front_leaf': 2, 'front_leaf_top': 2,
           'machine': 3, 'machine_top': 3, 'board_day_a': 4, 'board_day_b': 4}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}

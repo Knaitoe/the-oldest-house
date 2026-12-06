@@ -77,6 +77,8 @@ public final class LowryTexts {
     /** 0.4.772: a hand on another camp's chairs from day 2, and on chairs somebody is in. */
     public static String notYours(LowryPeople.Camp camp){return "Those chairs are "+switch(camp){case CORLISS->"Corliss";case SUMNER_FALLS->"Sumner Falls";default->"Gannett";}+"'s.";}
     public static final String TAKEN="Somebody is there.";
+    /** 0.4.774: the camp's box, as its chest is titled. */
+    public static final String BOX_TITLE="The box";
     /** The kiosk's clerk, in turn. */
     public static final String[] CLERK={"Exact change if you can manage it.","Roads are closed past Lowry. They'll have you in by midnight."};
     /** Rudd on day 2, the first time a reader comes to him: a bar from his bus's machine, and what he says to a yes or a no. */

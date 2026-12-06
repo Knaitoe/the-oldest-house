@@ -46,6 +46,8 @@ public final class LowrySite {
     public static final List<BlockPos> PHONES=List.of(new BlockPos(15,1,-175),new BlockPos(15,1,-176));
     /** The snack machines, one by each wall, and the way each faces. */
     public static final List<BlockPos> MACHINES=List.of(new BlockPos(-1,0,-156),new BlockPos(15,0,-172),new BlockPos(-15,0,-174),new BlockPos(-8,0,-179));
+    /** 0.4.774: the camp's box, from day 4: a carton under the north end of the Ashby camp's west row. */
+    public static final BlockPos BOX=new BlockPos(-14,0,-172);
     public static final List<Direction> MACHINE_FACING=List.of(Direction.NORTH,Direction.WEST,Direction.EAST,Direction.SOUTH);
     /** The waiting room's inside, and the bay: the lanes between the coaches and the platform, as far as the banks. */
     public static final AABB WAITING_ROOM=new AABB(-15,0,-179,16,5,-155),BAY=new AABB(-18,-1,-154,18,3,-131);

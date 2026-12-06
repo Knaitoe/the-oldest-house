@@ -41,7 +41,8 @@ public final class LowryBlock extends HorizontalDirectionalBlock {
         CHAIR_ROW,MACHINE,MACHINE_TOP,BOARD,BOARD_DAY_A,BOARD_DAY_B,CLOCK,PHONE,SHUTTER,BELL,BIN,BAY_DOOR,DRIFTED_GLASS,FRONT_LEAF,FRONT_LEAF_TOP,
         CEILING_LIGHT,LOCKERS,COUCH,PAPERBACKS,KETTLE,ROUTE_MAP,PAPERS,MIC,CANOPY,
         KIOSK_COUNTER,KIOSK_COFFEE,KIOSK_CANDY,KIOSK_REGISTER,KIOSK_SIGN,
-        SNOW_POLE;
+        SNOW_POLE,
+        BOX;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -91,6 +92,7 @@ public final class LowryBlock extends HorizontalDirectionalBlock {
             case CANOPY->Block.box(0,12,0,16,16,16);
             case KIOSK_SIGN->box(f,1,2,14,15,14,16);
             case SNOW_POLE->Block.box(7,0,7,9,16,9);
+            case BOX->box(f,2,0,2,14,7,14);
         };
     }
     /** Whether a body passes through: the lights, the clock, the phone, the bell, the map, the sign and the pole; an open door or leaf; a

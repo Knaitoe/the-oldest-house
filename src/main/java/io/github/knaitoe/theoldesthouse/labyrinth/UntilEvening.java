@@ -78,6 +78,8 @@ public final class UntilEvening {
         long nightAt=-1;boolean toldEvening;
         /** The last day index the loudspeaker spoke on (-1 before it has), and when it began (-1 if not in this run's memory). */
         int spoke=-1;long spokeAt=-1;
+        /** 0.4.774: the camp's box, from day 4 (null before). */
+        @Nullable LowryBox.Stock box;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         /** How far into the day, in ticks of somebody being in the copy (the clock stands while it is empty). */
@@ -185,6 +187,8 @@ public final class UntilEvening {
     public static void skip(ServerLevel l,BlockPos b,int ticks){var r=run(b);if(r==null)return;r.legStart-=ticks;r.dayStart-=ticks;if(r.doorShutAt>=0)r.doorShutAt-=ticks;save(l,r);}
     /** For tests: the night and the dawn after it, at once. */
     public static void dawnNow(ServerLevel l,BlockPos b){var r=run(b);if(r==null)return;var in=readers(l,b);night(l,r,in);dawn(l,r,in);}
+    /** For tests: lets a copy go from memory, as when it has been empty a while, its stay saved. */
+    public static void forget(ServerLevel l,BlockPos b){var r=run(b);if(r==null)return;save(l,r);RUNS.remove(b.asLong());}
     /** For tests: lets a copy go now. */
     public static void resetNow(ServerLevel l,BlockPos b){var r=run(b);if(r!=null){reset(l,r);RUNS.remove(b.asLong());}}
 
@@ -212,6 +216,7 @@ public final class UntilEvening {
         if(LowryBlock.is(s,LowryBlock.Kind.KIOSK_COFFEE)||LowryBlock.is(s,LowryBlock.Kind.KIOSK_CANDY)||LowryBlock.is(s,LowryBlock.Kind.KIOSK_REGISTER))return kiosk(p,b,pos,s);
         if(LowryBlock.is(s,LowryBlock.Kind.REAR_DOOR)||LowryBlock.is(s,LowryBlock.Kind.REAR_DOOR_TOP))return rearDoor(p,b,pos);
         if(LowryBlock.is(s,LowryBlock.Kind.CHAIR_ROW))return lieDown(p,b,pos);
+        if(LowryBlock.is(s,LowryBlock.Kind.BOX)){var r=run(b);return r!=null&&LowryBox.open(p,r);}
         return false;
     }
     /**
@@ -339,6 +344,7 @@ public final class UntilEvening {
             ride(l,r,in,now);
             if(r.bayDown&&LowryPeople.walker(l,r,in))save(l,r);
             if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0);
+            if(r.tick%20==7&&r.bayDown&&r.day>=2)LowryBox.breakOpen(l,r);
             if(r.bayDown){LowryHunger.press(r,in);days(l,r,in);}
             if(r.bayDown&&r.nightAt<0&&r.now>=r.roomAt){r.roomAt=r.now+LowryPeople.TALK_GAP;int was=r.roomLine;r.roomLine=LowryPeople.room(l,r.base,state(r),r.roomLine);if(r.roomLine!=was)save(l,r);}
         }
@@ -392,6 +398,8 @@ public final class UntilEvening {
         r.nightAt=-1;r.toldEvening=false;
         if(r.day==1&&!r.walked){r.walked=true;r.walk=-1;var a=LowryPeople.find(l,r.base,LowryPeople.WALKER);if(a!=null)a.discard();}
         toDay(l,r.base,r.day+1);
+        // 0.4.774: on day 4 the machines are broken open and counted, and the camp's share goes into its box.
+        if(r.day>=2)LowryBox.breakOpen(l,r);
         LowryPeople.settle(l,r.base,state(r));
         r.laid.clear();
         var roll=List.copyOf(r.roll);var d=LabyrinthData.get(l.getServer());
@@ -484,6 +492,7 @@ public final class UntilEvening {
         for(int i=0;i<readers.size();i++)try{r.roll.add(UUID.fromString(readers.getString(i)));}catch(IllegalArgumentException ignored){}
         var down=saved.getList("Committed",Tag.TAG_STRING);
         for(int i=0;i<down.size();i++)try{r.committed.add(UUID.fromString(down.getString(i)));}catch(IllegalArgumentException ignored){}
+        if(saved.contains("Box")){r.box=new LowryBox.Stock(r.id);r.box.fromTag(saved.getList("Box",Tag.TAG_COMPOUND),l.registryAccess());}
         r.bayDown=saved.getBoolean("BayDown");r.day=Math.max(0,Math.min(BOARD.length-1,saved.getInt("Day")));r.dayStart=now-Math.max(0,saved.getInt("DayT"));r.roomLine=saved.getInt("RoomLine");r.spoke=saved.contains("Spoke")?saved.getInt("Spoke"):-1;r.walked=saved.getBoolean("Walked");
         return r;
     }
@@ -492,6 +501,7 @@ public final class UntilEvening {
         t.putLong("Run",r.id);t.putString("Leg",r.leg.name());t.putLong("LegStart",r.legStart);t.putLong("DoorShutAt",r.doorShutAt);
         var readers=new ListTag();for(var id:r.roll)readers.add(StringTag.valueOf(id.toString()));t.put("Readers",readers);
         var down=new ListTag();for(var id:r.committed)down.add(StringTag.valueOf(id.toString()));t.put("Committed",down);t.putBoolean("BayDown",r.bayDown);
+        if(r.box!=null)t.put("Box",r.box.createTag(l.registryAccess()));
         t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);
     }
@@ -504,7 +514,7 @@ public final class UntilEvening {
      * people gone, for the next party. */
     private static void tidy(ServerLevel l,BlockPos b,boolean bayDown){
         LowryCoach.setFrontDoor(l,b.offset(LowrySite.K),false,false);LowryCoach.setFrontDoor(l,b.offset(LowrySite.B),false,false);
-        LowryPeople.clear(l,b);board(l,b,0);LowrySite.frontLeaves(l,b,false,false);
+        LowryPeople.clear(l,b);board(l,b,0);LowrySite.frontLeaves(l,b,false,false);LowryBox.tidy(l,b);
         if(bayDown)LowrySite.bayDoors(l,b,false,false);
     }
 }
