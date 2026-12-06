@@ -111,6 +111,8 @@ public final class TetherTests {
     @AfterBatch(batch="tether_the_clip_shows_todays_save") public static void done54(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_blink_and_the_taut_line_have_their_shape") public static void done55(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_breath_stops_when_the_reader_dies") public static void done56(ServerLevel l){close();}
+    @AfterBatch(batch="tether_logging_out_on_the_hull_keeps_their_place") public static void done57(ServerLevel l){close();}
+    @AfterBatch(batch="tether_logging_out_at_the_second_clip_keeps_their_place") public static void done58(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
      * miniature and name on the stair; dealt from depth 8 to a reader who has heard the growl, and never again once finished. */
@@ -967,6 +969,43 @@ public final class TetherTests {
         for(int beat=0;beat<=4;beat++)for(boolean committed:new boolean[]{false,true})
             h.assertTrue(TetherReel.breathing(false,committed,beat,beat==4?10:-1)==TetherReel.Breath.NONE,"none once they are dead: beat "+beat+", committed "+committed);
         h.succeed();
+    }
+
+    /** 0.4.781: a committed reader half way along the hull who logs out and comes back stands where they were, on beat two and
+     * committed, in the suit's weight and held by the line; their client is told their state again on their first tick back. */
+    @GameTest(template="empty",batch="tether_logging_out_on_the_hull_keeps_their_place",timeoutTicks=4000)
+    public static void loggingOutOnTheHullKeepsTheirPlace(GameTestHelper h){awayAndBack(h,"tether_away",-70,2);}
+
+    /** 0.4.781: the same on the second tether's beat, beside the second clip. */
+    @GameTest(template="empty",batch="tether_logging_out_at_the_second_clip_keeps_their_place",timeoutTicks=4000)
+    public static void loggingOutAtTheSecondClipKeepsTheirPlace(GameTestHelper h){awayAndBack(h,"tether_away_clip",-132.5,3);}
+
+    private static void awayAndBack(GameTestHelper h,String name,double z,int beat){
+        var f=fixture(h);ServerPlayer[] p={null};UUID[] id={null};Vec3[] was={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player(name,P);id[0]=p[0].getUUID();commit(f,p[0]);}).thenIdle(Tether.OUTER_OPENS+2)
+            .thenExecute(()->f.at(p[0],P,.5,0,z)).thenIdle(2)
+            .thenExecute(()->{h.assertTrue(Tether.beat(p[0])==beat,"on beat "+beat+" before they go");was[0]=p[0].position();
+                // Leaving the player list is the logout: it posts the one PlayerLoggedOutEvent a real disconnect does.
+                f.players.remove(p[0]);NativeTestPlayers.remove(p[0]);})
+            .thenIdle(20)
+            .thenExecute(()->{var q=NativeTestPlayers.survival(h,name,id[0]);f.players.add(q);q.connection.resetPosition();p[0]=q;NativeTestPlayers.flush(q);
+                h.assertTrue(told(q)==null,"nothing of Tether told their client before their first tick back");
+                h.assertTrue(q.level()==f.level(P)&&q.position().distanceTo(was[0])<.5,"where they were: "+q.level().dimension().location()+" "+q.position()+" against "+was[0]);
+                h.assertTrue(Tether.beat(q)==beat&&f.own(q,P).getBoolean("Committed"),"on beat "+beat+", committed");})
+            .thenIdle(2)
+            .thenExecute(()->{var q=p[0];NativeTestPlayers.flush(q);var t=told(q);
+                h.assertTrue(t!=null&&t.beat()==beat&&t.committed(),"their client is told their state again: "+t);
+                h.assertTrue(suited(q),"the suit's weight on them");f.at(q,P,8.5,0,z);})
+            .thenWaitUntil(()->{var r=rel(f,p[0]);h.assertTrue(Math.hypot(r.x-.5,r.y)<=Tether.REACH+.5,"the line holds them: "+r);}));
+    }
+    /** The last Tether state sent to the player's client since the last look; null when none was. */
+    private static @javax.annotation.Nullable io.github.knaitoe.theoldesthouse.network.TetherPayload told(ServerPlayer p){
+        io.github.knaitoe.theoldesthouse.network.TetherPayload last=null;for(var packet:NativeTestPlayers.packets(p))last=told(packet,last);return last;
+    }
+    private static io.github.knaitoe.theoldesthouse.network.TetherPayload told(net.minecraft.network.protocol.Packet<?> packet,io.github.knaitoe.theoldesthouse.network.TetherPayload last){
+        if(packet instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket custom&&custom.payload() instanceof io.github.knaitoe.theoldesthouse.network.TetherPayload t)return t;
+        if(packet instanceof net.minecraft.network.protocol.BundlePacket<?> bundle)for(var child:bundle.subPackets())last=told(child,last);
+        return last;
     }
 
     private static net.minecraft.resources.ResourceLocation id(String space,String path){return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(space,path);}
