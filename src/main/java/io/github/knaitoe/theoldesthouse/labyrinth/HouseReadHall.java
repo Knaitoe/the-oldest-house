@@ -44,6 +44,15 @@ public final class HouseReadHall {
         public String key(){return name().toLowerCase(Locale.ROOT);}
     }
 
+    /** A fitting on a door's face (the carving, a peephole, the light at its foot) is struck as the door it is on; the lamp over it is not. */
+    public static BlockPos struck(BlockState s,BlockPos at){
+        if(!s.is(HouseReadRegistry.FITTING.get()))return at;
+        return switch(s.getValue(HouseReadPropBlock.PART)){
+            case CARVING,PEEPHOLE,UNDER_LIGHT,UNDER_BLUE,UNDER_WATER->at.relative(s.getValue(HorizontalDirectionalBlock.FACING).getOpposite());
+            default->at;
+        };
+    }
+
     public static AABB bounds(BlockPos b){return new AABB(b.getX()-4,b.getY()-3,b.getZ()-45,b.getX()+5,b.getY()+7,b.getZ()+6);}
 
     static void build(ServerLevel l,BlockPos b){

@@ -43,6 +43,7 @@ public final class HouseReadHallDoors {
     static void tick(ServerPlayer p,BlockPos b,CompoundTag visit,int age){
         kid(p,b,visit,age);
         dogBarks(p,b,visit,age);
+        leaks(p,b,visit,age);
         for(var flat:ANSWERING){
             if(!knocked(visit,flat))continue;int since=age-visit.getInt(key(flat)+"KnockedAt"),beat=beat(visit,flat);var at=beats(flat);
             while(beat<at.length&&since>=at[beat]){answer(p,b,flat,beat);beat++;visit.putInt(key(flat)+"Beat",beat);}
@@ -109,6 +110,22 @@ public final class HouseReadHallDoors {
         var dog=HouseReadHall.Flat.DOG;var door=b.offset(dog.door);
         if(knocked(visit,dog)||!near(p,door,BARK_NEAR)||visit.contains("DogBarkAt")&&age-visit.getInt("DogBarkAt")<BARK_EVERY)return;
         visit.putInt("DogBarkAt",age);LiteraryVignettes.heard(p,net.minecraft.sounds.SoundEvents.WOLF_AMBIENT,door,1f,1f);HouseReadHall.heard(p,"hall_bark",door);
+    }
+    /** How near a door what carries through it is heard leaking out into the hall. */
+    static final int LEAK_NEAR=5;
+    /**
+     * What carries through each door leaks out under it into the hall, quieter, heard within a few blocks of the door, as the dog's
+     * barking is. The door the reader stands at is heard through it instead, by the House's listening.
+     */
+    private static void leaks(ServerPlayer p,BlockPos b,CompoundTag visit,int age){
+        var at=DoorSounds.nearestClosed(p,LabyrinthData.get(p.server));
+        for(var flat:HouseReadHall.Flat.values()){
+            var carry=through(visit,flat);var door=b.offset(flat.door);String key=key(flat)+"LeakAt";
+            if(carry==null||!near(p,door,LEAK_NEAR)||at!=null&&at.lower.equals(door)||visit.contains(key)&&age-visit.getInt(key)<carry.every)continue;
+            visit.putInt(key,age);var c=net.minecraft.world.phys.Vec3.atBottomCenterOf(door).add(0,.3,0);
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.Holder.direct(carry.sound.get()),SoundSource.AMBIENT,c.x,c.y,c.z,.4F,.95F,p.getRandom().nextLong()));
+            HouseReadHall.heard(p,"hall_leak",door);
+        }
     }
     private static void lift(net.minecraft.server.level.ServerLevel l,BlockPos at,int lifted){var s=l.getBlockState(at);if(s.is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(l,at,s.setValue(HouseReadPropBlock.LIFTED,lifted),F);}
     private static void turn(net.minecraft.server.level.ServerLevel l,BlockPos at){var s=l.getBlockState(at);if(s.is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(l,at,s.setValue(HouseReadPropBlock.TURNED,true),F);}

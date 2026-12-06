@@ -169,7 +169,7 @@ public final class DoorSounds {
     @SubscribeEvent public static void strike(PlayerInteractEvent.LeftClickBlock e){
         if(e.getAction()!=PlayerInteractEvent.LeftClickBlock.Action.START||!(e.getEntity() instanceof ServerPlayer p)||p.isSpectator())return;
         var l=p.serverLevel();if(!HouseDimensions.isHouseDimension(l.dimension()))return;
-        var data=LabyrinthData.get(p.server);var door=data.doorAt(l.dimension(),e.getPos());if(door==null)return;
+        var data=LabyrinthData.get(p.server);var door=data.doorAt(l.dimension(),HouseReadHall.struck(l.getBlockState(e.getPos()),e.getPos()));if(door==null)return;
         var s=l.getBlockState(door.lower);if(!(s.getBlock() instanceof DoorBlock)||s.getValue(DoorBlock.OPEN))return;
         knock(p,data,door);
     }

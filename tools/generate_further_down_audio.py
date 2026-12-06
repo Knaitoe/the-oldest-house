@@ -1,6 +1,6 @@
 """Original sound for Further Down (0.4.782, docs/FURTHER_DOWN_0_4_782.md), the knock hall's flats answering a knock:
 - the kid's knocks back, small and low on the door: three quick taps of a small fist;
-- heavy footsteps crossing a room inside, towards the door;
+- heavy footsteps crossing a room inside, toward the door;
 - the other hit: one sharp, flat smack, and nothing after it;
 - a small rubber ball rolling out under a door and across a carpet, slowing, stopping;
 - a dog's claws scratching at the inside of a door, in three short bouts;

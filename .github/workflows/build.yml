@@ -3310,7 +3310,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           folder=Path('build/house-read139-art')
-          assert len(list(folder.glob('*.png')))==23
+          assert len(list(folder.glob('*.png')))==24
           assert (folder/'passed.txt').is_file()
           stands=Path('build/reading-stands')
           assert sorted(p.name for p in stands.glob('*.png'))==['dock_ring.png','stands_back.png','stands_front.png']

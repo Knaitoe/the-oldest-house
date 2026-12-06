@@ -63,7 +63,9 @@ is expecting you."* Once the silent door has opened they say: *"The door is lock
 
 ## Knocking and listening
 
-Hitting a closed door knocks on it, as on every House door, and the knock carries. In the hall a knock reaches the hall itself:
+Hitting a closed door knocks on it, as on every House door, and the knock carries. Hitting what is on a door's face (the carved
+words, a peephole, the light at its foot) knocks on that door too; the lamp over it does not. In the hall a knock reaches the hall
+itself:
 
 - **the way back** knocks back from the side the reader left, a moment later (*"From the other side, someone knocks back."*), and not
   again for three seconds;
@@ -82,6 +84,10 @@ Listening at a door tells what is behind it, through the House's listening, the 
 | Water | *"Through the door: water, moving."* |
 | The old woman, the silent door, the way back | nothing |
 
+What carries through a door also leaks out under it into the hall, quieter, heard within five blocks of the door, so a reader
+walking down the middle hears each door as they pass it. At the door itself it is heard through the door instead. What has stopped
+behind a door no longer leaks out.
+
 A reader who stands still for thirty seconds hears the silent door knock once from inside (*"Far down the hall, someone knocks
 once."*); moving starts the count again. Once it is open it no longer knocks.
 
@@ -94,7 +100,7 @@ Until the dad comes, the kid answers every round; a knock made while the kid is 
 On the third round, after the kid's answer, in the room's own time:
 
 1. heavy footsteps cross the room inside (one second after the answer);
-2. a written line on the action bar, quoted, grey and italic: *"Cut that out."* (three seconds);
+2. a written line on the action bar, quoted, gray and italic: *"Cut that out."* (three seconds);
 3. one sharp hit; the peephole goes black (four seconds). The ball does not start again, and the kid never knocks back;
 4. the kid's small rubber ball rolls out under the door (six seconds) and stops on the hall's center line, opposite the door. A hand on
    it: *"A small rubber ball, scuffed."* It stays.
@@ -136,11 +142,12 @@ each beat where they left it when they come back, and none is played twice.
 - **Knocks too quick to sound** (inside the knock's own six ticks) are not knocks, and the kid does not answer them.
 - **The dog's carry stops at the knock;** its scratching takes its place.
 - **The card and the tag** lie on the carpet one cell in from the door's foot.
+- **Five blocks** is how near a door its sound leaks out into the hall, as the dog's barking is heard.
 
 ## Testing
 
-`gametest/FurtherDownTests` (namespace `the_oldest_house_house_read`, 23 cases, one batch each where a case runs the room) checks the
+`gametest/FurtherDownTests` (namespace `the_oldest_house_house_read`, 25 cases, one batch each where a case runs the room) checks the
 chain and the late reader, the lines, the hall's build and fittings, the listening, the way back, the idle knock, the silent door and
 leaving, the doors by hand, the kid's rounds, the haircut, the dad's beat, quick knocks, the reader taken away mid-beat, and each of
-doors 2 to 5. `tools/house_read_hall_art.py` draws the fittings (through `tools/draw_house_read.py`), and
+doors 2 to 5, hitting the fittings on a door's face, and the sound leaking out into the hall. `tools/house_read_hall_art.py` draws the fittings (through `tools/draw_house_read.py`), and
 `tools/generate_further_down_audio.py` and `tools/generate_door_sound_audio.py` make the sounds; each has a `--check` in the build.
