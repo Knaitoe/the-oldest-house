@@ -201,6 +201,8 @@ public final class LowryTexts {
         LETTER_THANKS="Thank you.",LETTER_ALL_RIGHT="All right.";
     public static final String LEAVE="Listen, all of you. When I go, and I'm going, use me. I mean it. Feed the boy.",
         ADA_USE="If I go before you, use me. I'm telling you now so you'll know I meant it.";
+    /** Walt's leave once the boy is gone. */
+    public static final String LEAVE_ALONE="Listen, all of you. When I go, and I'm going, use me. I mean it.";
     /** 0.4.776: a hand on the camp's bin with something that will not burn. */
     public static final String BIN_NO="That won't burn.";
     /** 0.4.774: what each of the Ashby six says when a reader gives them something of the terminal's to eat, and anyone else. */

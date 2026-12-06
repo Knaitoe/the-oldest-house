@@ -125,6 +125,15 @@ public final class UntilEvening {
     @Nullable static Run run(BlockPos b){return RUNS.get(b.asLong());}
     /** The board's days, by the stay's day index. */
     public static final int[] BOARD={1,2,4,7,10,14,17,19};
+    /** 0.4.776: what a journal page begun in the stay is headed with (Journals.where). */
+    public static final String JOURNAL_PLACE="Lowry Transfer";
+    /** 0.4.776: the board's day for a reader in the terminal, committed, once the bay doors are down; 0 anywhere else. A journal page
+     * begun there is headed with it (Journals.day). */
+    public static int journalDay(ServerPlayer p){
+        if(LiteraryVignettes.current(p)!=PLACE||!IndianLakeRooms.inside(p,PLACE))return 0;
+        var b=LiteraryVignettes.base(p,PLACE);var r=b==null?null:run(b);
+        return r==null||!r.bayDown||!r.committed.contains(p.getUUID())?0:BOARD[Math.min(r.day,LAST)];
+    }
     /** The last day's index: day 19, part 7's, with no evening and no night. */
     public static final int LAST=7;
     /** The dark as a reader lies down: in, held while they sleep, and out as they wake (PellMorning's). */
@@ -334,7 +343,7 @@ public final class UntilEvening {
 
     /** What of a reader's own record is a stay's, forgotten on a new ride: what they heard (part 2), and (the final review of part 5) what
      * they took, gave, called, traded, lost at cards, stole and saw by night. */
-    static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned");
+    static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda");
     /** A reader comes in: the copy's ride begins if it has none, and the reader is put aboard the coach the ride is in. */
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var l=p.serverLevel();long now=l.getGameTime();
@@ -437,6 +446,8 @@ public final class UntilEvening {
         if(r.ate<r.day&&r.dayT()>=LowryBox.EAT_AT){r.ate=r.day;for(int w=0;w<LowryBox.SIX;w++)LowryBox.eat(r,w);LowryBox.shares(l,r);save(l,r);}
         if(r.day>=LAST)return;
         LowryWatch.keep(r,in,true);
+        // 0.4.776: on day 17, Walt's leave and Ada's.
+        LowryLetter.tick(l,r,in);
         // The evening: the readers' hum drops (LowryRideClient) and the room dozes (LowryPeople.spot); two minutes on, the day ends anyway.
         boolean evening=evening(r);if(evening!=r.toldEvening){r.toldEvening=evening;send(l,r);}
         if(r.dayT()>=DAY_LENGTH+EVENING){night(l,r,in);return;}

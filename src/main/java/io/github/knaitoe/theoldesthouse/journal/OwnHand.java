@@ -46,7 +46,7 @@ public final class OwnHand {
         }
         if(at==0){int next=last+1;if(next>Journals.PAGES||open.contains(next))return 0;at=next;}
         var page=b.pages.getOrDefault(at,JournalPage.BLANK);
-        if(page.begun().isEmpty()&&page.day()==0)page=page.begunAt(Journals.where(p),Journals.day(p),HouseDimensions.isHouseDimension(p.level().dimension()));
+        if(page.begun().isEmpty()&&page.day()==0)page=page.begunAt(Journals.where(p),Journals.pageDay(p),HouseDimensions.isHouseDimension(p.level().dimension()));
         b.pages.put(at,page.withNote(new JournalPage.Note(JournalPage.Mark.OWN,text,"",0,0,0)));
         data.setDirty();
         io.github.knaitoe.theoldesthouse.house.PlaytestLog.event(p,"journal_own_hand","page",at);

@@ -204,7 +204,7 @@ public final class Journals extends SavedData {
         // The reader writes; any shaped lines already on the page were set there by the House and stay as they are.
         var kept=before.withWriting(filtered.getFirst().filteredOrEmpty(),before.placed());
         // A page remembers where it was begun: the first time anything is written on it.
-        if(before.begun().isEmpty()&&before.day()==0&&!kept.empty())kept=kept.begunAt(where(p),day(p),HouseDimensions.isHouseDimension(p.level().dimension()));
+        if(before.begun().isEmpty()&&before.day()==0&&!kept.empty())kept=kept.begunAt(where(p),pageDay(p),HouseDimensions.isHouseDimension(p.level().dimension()));
         if(kept.empty()&&before.begun().isEmpty())b.pages.remove(index);else b.pages.put(index,kept);
         if(!kept.text().equals(before.text()))b.since.add(index);
         // 0.4.199: the lines the House may one day quote back to this reader, and only to them (Quotes).
@@ -232,7 +232,7 @@ public final class Journals extends SavedData {
         if(index<0){p.displayClientMessage(Component.literal("There is no room left in the journal for it."),true);return Rub.FULL;}
         var before=b.pages.getOrDefault(index,JournalPage.BLANK);
         var kept=before.withRubbing(new JournalPage.Rubbing(kind.id(),RUBBING_X,RUBBING_Y,tilt(kind.id())));
-        if(before.begun().isEmpty()&&before.day()==0)kept=kept.begunAt(where(p),day(p),HouseDimensions.isHouseDimension(p.level().dimension()));
+        if(before.begun().isEmpty()&&before.day()==0)kept=kept.begunAt(where(p),pageDay(p),HouseDimensions.isHouseDimension(p.level().dimension()));
         b.pages.put(index,kept);b.rubbed.put(kind.id(),index);data.setDirty();
         p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT,SoundSource.PLAYERS,.5F,.7F);
         open(p,journal,index);return Rub.RUBBED;
@@ -269,6 +269,8 @@ public final class Journals extends SavedData {
     }
 
     static String where(ServerPlayer p){
+        // 0.4.776: a page begun in the stay at Lowry is headed with the terminal and the board's day (pageDay).
+        if(io.github.knaitoe.theoldesthouse.labyrinth.UntilEvening.journalDay(p)>0)return io.github.knaitoe.theoldesthouse.labyrinth.UntilEvening.JOURNAL_PLACE;
         if(!HouseDimensions.isHouseDimension(p.level().dimension()))return "";
         var origin=HouseSavedData.get(p.server).houseOrigin();
         LabyrinthPlace place=origin==null||!p.level().dimension().equals(HouseDimensions.INTERIOR)?null:LabyrinthPlaces.placeAt(origin,p.blockPosition());
@@ -281,6 +283,8 @@ public final class Journals extends SavedData {
         var place=LabyrinthPlaces.placeAt(origin,p.blockPosition());return place==null?"":place.id();
     }
     static int day(ServerPlayer p){return (int)(p.server.overworld().getDayTime()/24000L)+1;}
+    /** The day a page begun now is headed with: the board's, in the stay at Lowry; otherwise the world's (day). */
+    static int pageDay(ServerPlayer p){int board=io.github.knaitoe.theoldesthouse.labyrinth.UntilEvening.journalDay(p);return board>0?board:day(p);}
 
     /** The first journal: left on the doorstep with Will's letter, addressed in the reader's own hand. Empty once one is issued. */
     public ItemStack parcel(ServerPlayer p){return issue(p.getUUID())>0?ItemStack.EMPTY:issue(p);}
