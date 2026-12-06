@@ -184,6 +184,14 @@ public final class CastConductTests {
     @AfterBatch(batch="cast_not_yet") public static void notYetDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="cast_waxworks",timeoutTicks=TIMEOUT) public static void waxworks(GameTestHelper h){sweep(h,LabyrinthPlace.WAXWORKS,c->{});}
     @GameTest(template="empty",batch="cast_cold_room",timeoutTicks=TIMEOUT) public static void coldRoom(GameTestHelper h){sweep(h,LabyrinthPlace.COLD_ROOM,c->{});}
+    /** 0.4.771: Lowry Transfer's waiting room on day 1, the reader settled in as if they had ridden in; the driver asleep behind the bay
+     * doors and the clerk out at the kiosk are where a reader does not go. */
+    @GameTest(template="empty",batch="cast_until_evening",timeoutTicks=TIMEOUT) public static void untilEvening(GameTestHelper h){
+        var place=LabyrinthPlace.UNTIL_EVENING;
+        sweep(h,place,(f,p)->{f.built.remove(place);f.arrive(p,place);UntilEvening.settle(f.level(place),f.base(place),p);
+            reachable=a->!io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.is(a)||io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.who(a)!=io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.DRIVER&&io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.who(a)!=io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.CLERK;},c->{});
+    }
+    @AfterBatch(batch="cast_until_evening") public static void untilEveningDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="cast_last_seen",timeoutTicks=TIMEOUT) public static void lastSeen(GameTestHelper h){sweep(h,LabyrinthPlace.LAST_SEEN,c->{});}
     @AfterBatch(batch="cast_last_seen") public static void lastSeenDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="cast_fallow",timeoutTicks=TIMEOUT) public static void fallow(GameTestHelper h){sweep(h,LabyrinthPlace.FALLOW,c->{});}

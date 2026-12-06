@@ -151,6 +151,14 @@ public final class TogetherConductTests {
     @AfterBatch(batch="together_not_yet") public static void notYetDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="together_waxworks",timeoutTicks=TIMEOUT) public static void waxworks(GameTestHelper h){together(h,LabyrinthPlace.WAXWORKS);}
     @GameTest(template="empty",batch="together_cold_room",timeoutTicks=TIMEOUT) public static void coldRoom(GameTestHelper h){together(h,LabyrinthPlace.COLD_ROOM);}
+    /** 0.4.771: two readers of one party at Lowry Transfer: the second comes in while the first is still riding, then each is settled
+     * into the waiting room in turn. */
+    @GameTest(template="empty",batch="together_until_evening",timeoutTicks=TIMEOUT) public static void untilEvening(GameTestHelper h){
+        var place=LabyrinthPlace.UNTIL_EVENING;
+        together(h,place,(f,p,b)->{literary(place).at(f,p,b);
+            if(io.github.knaitoe.theoldesthouse.labyrinth.UntilEvening.places(b).size()>=2)for(var q:f.players)if(b.equals(LiteraryVignettes.base(q,place)))io.github.knaitoe.theoldesthouse.labyrinth.UntilEvening.settle(f.level(place),b,q);},null,c->{});
+    }
+    @AfterBatch(batch="together_until_evening") public static void untilEveningDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="together_last_seen",timeoutTicks=TIMEOUT) public static void lastSeen(GameTestHelper h){together(h,LabyrinthPlace.LAST_SEEN);}
     @AfterBatch(batch="together_last_seen") public static void lastSeenDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="together_fallow",timeoutTicks=TIMEOUT) public static void fallow(GameTestHelper h){together(h,LabyrinthPlace.FALLOW);}

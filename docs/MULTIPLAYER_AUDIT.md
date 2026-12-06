@@ -340,3 +340,4 @@ What has changed in how readers are held, release by release, since 0.4.565:
 
 - The hotel stays one building, made for any number of guests (0.4.563).
 - The Sphinx's halls are the House's own, and stay shared.
+- **0.4.771, Lowry Transfer's people (not in the pool until its last part).** One copy for a party of one to six. Once the bay doors are down the stay is the party's: kept for them while they are all away, and full to anyone else, who is given another copy. Each reader's talk with each person, Rudd's offer and Ada's warning are their own; the room's talk is said once for everyone near. `TogetherConductTests#untilEvening`, `UntilEveningPeopleTests#aKeptStayIsNotAnotherPartys`, `UntilEveningPeopleTests#ruddOffersACandyBarOnDayTwo`, `UntilEveningPeopleTests#theRoomTalksOncePerLine` (docs/UNTIL_EVENING_0_4_771.md).

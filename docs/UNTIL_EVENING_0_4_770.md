@@ -46,8 +46,8 @@ All of it is on packed snow, with nothing else on the site.
   - **The waiting room:** four roll-down bay doors in the back wall, bolted rows of chairs in four camps, a vending machine to each
     wall, the clock, the flap board with the day on its last row, two pay phones, the ticket window with its shutter and bell, and
     high windows drifted over with snow.
-  - **Behind the steel staff door** (x -27..-17): the break room (lockers, a couch, paperbacks, a kettle, the route map) and the
-    office, with the passenger list on the desk (the source) and the loudspeaker's microphone beside it.
+  - **Behind the steel staff door** (x -27..-17): the break room (lockers, a couch, paperbacks, a kettle) and the office, with
+    the route map on its wall, the passenger list on the desk (the source) and the loudspeaker's microphone beside it.
   - **East of the waiting room** (x 17..24): two washrooms and the ticket office.
   - **The front leaves** open onto the snow cut, which runs out to x -24, z -196. They are shut in this part.
 
