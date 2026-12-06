@@ -48,6 +48,8 @@ public final class LowryDeaths {
         // Nothing is left in a lap for the dead.
         for(int w=0;w<LowryBox.SIX;w++)if(gone(r,w))r.share.get(w).clear();
     }
+    /** 0.4.777: one taken through the staff door on day 19 (LowryLast). */
+    static void take(UntilEvening.Run r,int who){die(r,who,TAKEN);}
     private static void die(UntilEvening.Run r,int who,int cause){if(!gone(r,who))r.gone.put(who,new int[]{r.day,cause});}
 
     /** The day's death lines, first of the room's talk: for each who died at this day's dawn, in cast order, their line said by the first

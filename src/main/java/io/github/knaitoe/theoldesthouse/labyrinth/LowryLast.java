@@ -6,8 +6,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * 0.4.777, Until Evening, part 7 (docs/UNTIL_EVENING_0_4_777.md): day 19.
@@ -16,6 +18,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * staff door is shut, fast to the waiting room and open from inside (LowryStaff), with smoke at its foot on the waiting room side. Behind
  * it the break room holds a camp grill and a stockpot on the counter by the kettle, coats and shoes in a pile in the corner by the
  * lockers, and the couch made up as a bed. Nothing there is named for what it is.
+ *
+ * At day time {@link #RUDD_OUT} the door opens from inside and Rudd comes out for Lyle, Cope and Dena behind him: "Lyle. Come on, son.
+ * There's room inside." A reader standing in front of Lyle while they come, or for a few seconds after Rudd reaches him, makes a stand
+ * (own "Stood"); one is enough. With a stand, Ro walks over and stands beside them, each reader who stood is beaten down across their own
+ * chair, and so is Ro; Rudd: "Suit yourself. He'll do." They take Ro back through the door, and Lyle sits back down. Without one, Lyle
+ * gets up and goes with them. Whoever goes through the door is gone, taken, and it shuts behind them.
  */
 public final class LowryLast {
     private LowryLast(){}
@@ -28,6 +36,7 @@ public final class LowryLast {
     static void tick(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
         if(r.day<UntilEvening.LAST||!r.bayDown)return;
         if(r.tick%KEEP_EVERY==11)keep(l,r);
+        rudd(l,r,in);
         if(r.tick%SMOKE_EVERY==0&&r.doorsAt<0&&!in.isEmpty()){
             var at=r.base.offset(LowrySite.STAFF_DOOR);
             if(l.isLoaded(at)&&!LowryStaff.open(l,r))l.sendParticles(ParticleTypes.SMOKE,at.getX()+1.05,at.getY()+.05,at.getZ()+.5,3,.02,.02,.3,.005);
@@ -42,5 +51,134 @@ public final class LowryLast {
     }
     private static void put(ServerLevel l,UntilEvening.Run r,BlockPos at,BlockState s){
         var c=r.base.offset(at);if(l.isLoaded(c)&&!l.getBlockState(c).equals(s))l.setBlock(c,s,Block.UPDATE_CLIENTS);
+    }
+
+    // ------------------------------------------------------------------------------------------------ Rudd comes for Lyle
+    /** The day time Rudd comes out; how long after he reaches Lyle a stand can still be made; how near Lyle a reader stands in front of
+     * him; how long the beating holds them; how long any one step may run before everyone is set where it ends. */
+    public static final int RUDD_OUT=600;
+    static final int STAND_WAIT=100,BEATEN=60,STEP_LONGEST=900;
+    static final double STAND_REACH=2.5;
+    /** Rudd's steps (Run.rudd, -1 before he comes out): out to Lyle, at Lyle, Ro coming over, the beating, back through the door, done. */
+    static final int OUT=0,AT=1,RO_COMES=2,BEAT=3,BACK=4,DONE=5;
+    /** Cope's and Dena's starts behind Rudd's, in ticks. */
+    private static final int COPE_AFTER=15,DENA_AFTER=30;
+    /** Their way out of the break room and round the north end of the Ashby rows (from the copy's base), Benny's way backward. */
+    private static final Vec3 INSIDE=new Vec3(-17.5,0,-166.5),DOOR_OUT=new Vec3(-14.5,0,-166.5);
+    private static final Vec3[] WAY={INSIDE,DOOR_OUT,new Vec3(-14.5,0,-172.5),new Vec3(-12.5,0,-172.5),new Vec3(-12.5,0,-171.5),new Vec3(-10.5,0,-171.5)};
+    /** Where each stands before Lyle, facing him, Rudd nearest; where Ro stands beside the reader; Lyle's step out of his row. */
+    private static final Vec3 RUDD_AT=new Vec3(7.3,0,-171.2),COPE_AT=new Vec3(6,0,-170.5),DENA_AT=new Vec3(8.6,0,-170.5),RO_AT=new Vec3(6.2,0,-172.5),
+        LYLE_OUT=new Vec3(7.3,0,-172.3);
+    private static final Vec3[] RUDD_WAY=then(WAY,RUDD_AT),COPE_WAY=then(WAY,COPE_AT),DENA_WAY=then(WAY,DENA_AT),
+        RO_WAY={new Vec3(-10.5,0,-168.3),new Vec3(-10.5,0,-171.5),RO_AT},BACK_WAY=back(),LYLE_BACK=then(new Vec3[]{LYLE_OUT},BACK_WAY);
+    private static Vec3[] then(Vec3[] a,Vec3... b){var out=java.util.Arrays.copyOf(a,a.length+b.length);System.arraycopy(b,0,out,a.length,b.length);return out;}
+    private static Vec3[] back(){var out=new Vec3[WAY.length];for(int i=0;i<WAY.length;i++)out[i]=WAY[WAY.length-1-i];return out;}
+    private static Vec3 world(BlockPos b,Vec3 local){return local.add(b.getX(),b.getY(),b.getZ());}
+
+    /** For tests and part 8: 0 before the stand is settled, 1 if a reader stood in front of Lyle, 2 if nobody did. */
+    public static int stand(BlockPos b){var r=UntilEvening.run(b);return r==null?0:r.stand;}
+    /** Whether one of Lowry's people is in Rudd's coming for Lyle, and left alone by LowryPeople.ensure until it is done. */
+    static boolean busy(UntilEvening.Run r,int who){
+        return r.rudd>=OUT&&r.rudd<DONE&&(who==LowryPeople.RUDD||who==LowryPeople.COPE||who==LowryPeople.DENA||who==LowryPeople.LYLE||who==LowryPeople.RO);
+    }
+    private static void step(UntilEvening.Run r,int to){r.rudd=to;r.ruddLeg=r.now;java.util.Arrays.fill(r.walkAt,0);}
+    /** One tick of {@code who} along {@code way} (Run.walkAt keeps how far, Run.ruddLeg when the step began); true once at its end, or
+     * once the step has run {@link #STEP_LONGEST}, when they are set there. */
+    private static boolean along(ServerLevel l,UntilEvening.Run r,int who,Vec3[] way){
+        var a=LowryPeople.find(l,r.base,who);if(a==null){r.walkAt[who]=way.length;return true;}
+        if(r.walkAt[who]>=way.length)return true;
+        if(a.gesture()!=LowryPeople.STAND)a.gesture(LowryPeople.STAND);
+        if(r.now-r.ruddLeg>=STEP_LONGEST){var end=world(r.base,way[way.length-1]);a.moveTo(end.x,end.y,end.z,a.getYRot(),0);r.walkAt[who]=way.length;return true;}
+        if(SceneFootpaths.walk(a,world(r.base,way[r.walkAt[who]]),LowryPeople.PACE))r.walkAt[who]++;
+        return r.walkAt[who]>=way.length;
+    }
+    /** Someone standing at the end of their way, turned to Lyle (north). */
+    private static void facing(ServerLevel l,UntilEvening.Run r,int who,int gesture){
+        var a=LowryPeople.find(l,r.base,who);if(a==null)return;float yaw=Direction.NORTH.toYRot();
+        a.moveTo(a.getX(),a.getY(),a.getZ(),yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.gesture(gesture);
+    }
+    /** A line said aloud, if anyone is near enough to hear it. */
+    private static void say(ServerLevel l,UntilEvening.Run r,int who,String line){
+        var a=LowryPeople.find(l,r.base,who);if(a!=null&&LowryPeople.heard(l,r.base,a)){a.say(LowryTexts.NAMES[who],line);a.speaks(line);}
+    }
+    /** Lyle's seat, where the readers stand in front of him (from the copy's base). */
+    private static Vec3 lyle(UntilEvening.Run r){var s=LowryPeople.spot(UntilEvening.state(r),LowryPeople.LYLE);return s==null?new Vec3(7.27,0,-173.5):s.at();}
+    /** Each reader standing in front of Lyle now: alive, up, committed, off the coaches and within {@link #STAND_REACH} of his seat. */
+    private static void stands(UntilEvening.Run r,List<ServerPlayer> in){
+        var at=world(r.base,lyle(r));
+        for(var p:in){
+            if(!p.isAlive()||p.isSpectator()||p.isSleeping()||!r.committed.contains(p.getUUID()))continue;
+            if(LowryCoach.aboard(r.base.offset(LowrySite.B),p.position())||LowryCoach.aboard(r.base.offset(UntilEvening.origin('R')),p.position()))continue;
+            if(p.position().distanceTo(at)<=STAND_REACH)r.stood.add(p.getUUID());
+        }
+    }
+    /** Day 19's Rudd: out at {@link #RUDD_OUT}, to Lyle, the stand or none, and back through the door with Ro or with Lyle. */
+    private static void rudd(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
+        if(r.rudd==DONE||r.doorsAt>=0)return;
+        if(r.rudd<OUT){if(r.dayT()<RUDD_OUT)return;step(r,OUT);LowryStaff.letIn(l,r);UntilEvening.save(l,r);}
+        long t=r.now-r.ruddLeg;
+        switch(r.rudd){
+            case OUT->{
+                stands(r,in);
+                holdDoor(l,r,LowryPeople.RUDD,RUDD_WAY,LowryPeople.COPE,COPE_WAY,LowryPeople.DENA,DENA_WAY);
+                boolean rudd=along(l,r,LowryPeople.RUDD,RUDD_WAY);
+                if(t>=COPE_AFTER)along(l,r,LowryPeople.COPE,COPE_WAY);
+                if(t>=DENA_AFTER)along(l,r,LowryPeople.DENA,DENA_WAY);
+                if(rudd){
+                    // Cope and Dena keep walking on to their places; the step's clock runs on from the start.
+                    r.rudd=AT;r.ruddAt=r.now;
+                    facing(l,r,LowryPeople.RUDD,LowryPeople.STAND);say(l,r,LowryPeople.RUDD,LowryTexts.RUDD_LYLE);
+                    var lyle=LowryPeople.find(l,r.base,LowryPeople.LYLE);if(lyle!=null)lyle.gesture(LowryPeople.STAND);
+                    UntilEvening.save(l,r);
+                }
+            }
+            case AT->{
+                stands(r,in);
+                holdDoor(l,r,LowryPeople.COPE,COPE_WAY,LowryPeople.DENA,DENA_WAY);
+                if(along(l,r,LowryPeople.COPE,COPE_WAY))facing(l,r,LowryPeople.COPE,LowryPeople.STAND);
+                if(along(l,r,LowryPeople.DENA,DENA_WAY))facing(l,r,LowryPeople.DENA,LowryPeople.STAND);
+                if(r.now-r.ruddAt<STAND_WAIT)return;
+                decide(l,r,in);
+            }
+            case RO_COMES->{if(along(l,r,LowryPeople.RO,RO_WAY))beat(l,r,in);}
+            case BEAT->{if(t>=BEATEN){step(r,BACK);var lyle=LowryPeople.find(l,r.base,LowryPeople.LYLE);if(lyle!=null)lyle.gesture(LowryPeople.SIT);UntilEvening.save(l,r);}}
+            case BACK->{
+                int taken=r.stand==1?LowryPeople.RO:LowryPeople.LYLE;var theirs=taken==LowryPeople.LYLE?LYLE_BACK:BACK_WAY;
+                holdDoor(l,r,LowryPeople.RUDD,BACK_WAY,LowryPeople.COPE,BACK_WAY,LowryPeople.DENA,BACK_WAY,taken,theirs);
+                boolean all=along(l,r,LowryPeople.RUDD,BACK_WAY)&along(l,r,LowryPeople.COPE,BACK_WAY)&along(l,r,LowryPeople.DENA,BACK_WAY)
+                    &along(l,r,taken,theirs);
+                if(!all)return;
+                LowryDeaths.take(r,taken);var a=LowryPeople.find(l,r.base,taken);if(a!=null)a.discard();
+                LowryStaff.shutBehind(l,r);r.rudd=DONE;r.settledAt=r.now;UntilEvening.save(l,r);
+            }
+            default->{}
+        }
+    }
+    /** The door held open while any of them (pairs of who and way) is still to go through it: their next point is either side of it. */
+    private static void holdDoor(ServerLevel l,UntilEvening.Run r,Object... whoAndWay){
+        for(int k=0;k+1<whoAndWay.length;k+=2){
+            int who=(Integer)whoAndWay[k];var way=(Vec3[])whoAndWay[k+1];int i=r.walkAt[who];
+            if(i<way.length&&(way[i]==INSIDE||way[i]==DOOR_OUT)&&LowryPeople.find(l,r.base,who)!=null){LowryStaff.letIn(l,r);return;}
+        }
+    }
+    /** {@link #STAND_WAIT} after Rudd reached Lyle: the readers still there who stood in front of him make the stand. */
+    private static void decide(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
+        var d=LabyrinthData.get(l.getServer());boolean any=false;
+        for(var p:in){
+            if(!r.stood.contains(p.getUUID())||!p.isAlive())continue;any=true;
+            var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);own.putInt("Stood",1);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+        }
+        if(!any)r.stood.clear();
+        r.stand=any?1:2;step(r,any?RO_COMES:BACK);UntilEvening.save(l,r);
+    }
+    /** Ro beside the reader: each who stood is beaten down across their own chair, and so is Ro where he stands; Rudd takes Ro instead. */
+    private static void beat(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
+        for(var p:in)if(r.stood.contains(p.getUUID())&&p.isAlive()){
+            l.playSound(null,p.getX(),p.getY(),p.getZ(),LowryRegistry.BLOW.get(),SoundSource.PLAYERS,1F,1F);UntilEvening.down(l,r,p);
+        }
+        var ro=LowryPeople.find(l,r.base,LowryPeople.RO);
+        if(ro!=null){ro.gesture(LowryPeople.DOWN);l.playSound(null,ro.getX(),ro.getY(),ro.getZ(),LowryRegistry.BLOW.get(),SoundSource.PLAYERS,1F,.9F);}
+        say(l,r,LowryPeople.RUDD,LowryTexts.RUDD_RO);
+        step(r,BEAT);UntilEvening.save(l,r);
     }
 }

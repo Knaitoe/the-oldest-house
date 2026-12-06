@@ -109,6 +109,8 @@ public final class LowryStaff {
         // 0.4.777: into day 19 it is shut.
         if(!broken(r)&&r.day>=UntilEvening.LAST&&l.isLoaded(r.base.offset(LowrySite.STAFF_DOOR))&&open(l,r)){set(l,r,false);r.doorOpenAt=-1;}
     }
+    /** 0.4.777 (LowryLast): the door shut behind those who went in, unless someone is in its way (then it shuts as it always does). */
+    static void shutBehind(ServerLevel l,UntilEvening.Run r){if(!broken(r)&&open(l,r)&&!inDoorway(l,r)){set(l,r,false);r.doorOpenAt=-1;}}
     /** For Benny's nights (LowryWatch): the door opened to him, from either side, and left to shut as it does for anyone. */
     static void letIn(ServerLevel l,UntilEvening.Run r){if(!broken(r)&&!open(l,r))set(l,r,true);r.doorOpenAt=r.now;}
 

@@ -268,6 +268,8 @@ public final class LowryTexts {
     public static final String SHUT_FAST="It's shut fast from the other side.",GRILL="A camp grill on the counter, still warm.",
         STOCKPOT="A stockpot with its lid on.",COAT_PILE="Coats and shoes in a pile, more than the room's own people would have worn.",
         COUCH_BED="The couch is made up as a bed, with coats for blankets.";
+    /** 0.4.777: Rudd, coming for Lyle, and taking Ro instead. */
+    public static final String RUDD_LYLE="Lyle. Come on, son. There's room inside.",RUDD_RO="Suit yourself. He'll do.";
     public static final String LOCKERS="The lockers are shut. One has a name tape: DISPATCH.";
     /** Short of a call's quarters. */
     public static String callShort(int n){return n==1?"It takes a quarter.":"It takes "+n+" quarters now.";}
