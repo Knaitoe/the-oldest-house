@@ -89,7 +89,11 @@ public final class PetNames {
         String text;
         try{var c=Component.Serializer.fromJson(customName,RegistryAccess.EMPTY);if(c==null)return null;text=c.getString();}
         catch(RuntimeException e){return null;}
-        text=ChatFormatting.stripFormatting(text);if(text==null)return null;
+        return clean(text);
+    }
+    /** A name already in plain text, formatting and control characters stripped, trimmed and cut to {@link #LONGEST}; null for none. */
+    public static @Nullable String clean(@Nullable String text){
+        if(text==null)return null;text=ChatFormatting.stripFormatting(text);if(text==null)return null;
         text=text.replaceAll("\\p{Cntrl}","").strip();if(text.isEmpty())return null;
         return text.length()>LONGEST?text.substring(0,LONGEST).strip():text;
     }

@@ -62,6 +62,8 @@ public final class FurtherDownTests {
     @AfterBatch(batch="further_down_short") public static void shortDone(ServerLevel ignored){HouseReadTests.close();}
     @AfterBatch(batch="further_down_through_her") public static void throughHerDone(ServerLevel ignored){HouseReadTests.close();}
     @AfterBatch(batch="further_down_on_hand") public static void onHandDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_tag_pet") public static void tagPetDone(ServerLevel ignored){HouseReadTests.close();}
+    @AfterBatch(batch="further_down_tag_blank") public static void tagBlankDone(ServerLevel ignored){HouseReadTests.close();}
 
     /** A reader in their own built hall, as if they had come in by a dealt door, standing just inside it. */
     static void enter(LiteraryTests.Fixture f,ServerPlayer p,BlockPos[] b){
@@ -473,7 +475,7 @@ public final class FurtherDownTests {
           .thenWaitUntil(()->h.assertTrue(tag.size()==1,"a collar tag is pushed out"))
           .thenIdle(1).thenExecute(()->{
               h.assertTrue(tag.get(0)-whine.get(0)==40&&is(at(p,b[0],in(DOG)),HouseReadPropBlock.Part.COLLAR_TAG),"onto the carpet: "+tag);
-              sent(p);HouseReadTests.click(p,b[0].offset(in(DOG)));h.assertTrue(HouseReadTests.said(sent(p),"A collar tag. The name has been scratched off."),"its name scratched off");
+              sent(p);HouseReadTests.click(p,b[0].offset(in(DOG)));h.assertTrue(tags(sent(p)).equals(List.of("")),"its name scratched off: with no pet of theirs anywhere, the reader is sent no name");
               h.assertTrue(HouseReadHall.through(p,door(p,DOG))==null,"nothing moves behind the door now");})
           .thenIdle(220).thenExecute(()->h.assertTrue(bark.size()==2,"and the dog never barks again: "+bark))
           .thenSucceed();
@@ -893,6 +895,38 @@ public final class FurtherDownTests {
               standAt(p,b[0],HouseReadHall.EXIT.south());})
           .thenIdle(5).thenExecute(()->h.assertTrue(HouseReadSites.door(p,door(p,"on")),"a hand on the open silent door"))
           .thenIdle(10).thenExecute(()->h.assertTrue(HouseReadSites.inside(p)==FD&&!HouseReadStory.closing(p),"does not end the hall: the step through does"))
+          .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.784: the tag's name
+    /** What the reader was sent for the collar tag: each message's name from this world, in order. */
+    static List<String> tags(List<net.minecraft.network.protocol.Packet<?>> packets){var out=new ArrayList<String>();
+        for(var x:packets)if(x instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket c&&c.payload() instanceof io.github.knaitoe.theoldesthouse.network.HouseTagPayload t)out.add(t.here());return out;}
+    static boolean saidTag(List<net.minecraft.network.protocol.Packet<?>> packets){
+        for(var x:packets)if(x instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket c&&c.content().getString().startsWith("A collar tag"))return true;return false;}
+    static void tagOut(ServerPlayer p,BlockPos b){hall(p).setBlock(b.offset(in(DOG)),HouseReadRooms.part(HouseReadPropBlock.Part.COLLAR_TAG).setValue(HorizontalDirectionalBlock.FACING,DOG.facing().getOpposite()),2);}
+
+    @GameTest(template="empty",batch="further_down_tag_pet",timeoutTicks=4000)
+    public static void theTagCarriesAPetFromThisWorld(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_tag_pet");BlockPos[] b={null};var wolf=new net.minecraft.world.entity.animal.Wolf[1];
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);
+              var w=net.minecraft.world.entity.EntityType.WOLF.create(h.getLevel());w.tame(p);w.setCustomName(net.minecraft.network.chat.Component.literal("Rex"));
+              w.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1,2,1))));h.getLevel().addFreshEntity(w);wolf[0]=w;
+              tagOut(p,b[0]);standAt(p,b[0],DOG.foot());})
+          .thenIdle(5).thenExecute(()->{sent(p);HouseReadTests.click(p,b[0].offset(in(DOG)));var got=sent(p);
+              h.assertTrue(tags(got).equals(List.of("Rex")),"a hand on the tag sends the reader their own named pet in this world: "+tags(got));
+              h.assertTrue(!saidTag(got),"and no line from the server: the reader's own computer puts it together");
+              wolf[0].discard();})
+          .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="further_down_tag_blank",timeoutTicks=4000)
+    public static void theTagIsBlankWithNoPetAnywhere(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_tag_blank");BlockPos[] b={null};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);tagOut(p,b[0]);standAt(p,b[0],DOG.foot());})
+          .thenIdle(5).thenExecute(()->{sent(p);HouseReadTests.click(p,b[0].offset(in(DOG)));var got=sent(p);
+              h.assertTrue(tags(got).equals(List.of("")),"no pet of theirs in this world: an empty name: "+tags(got));
+              h.assertTrue(HouseReadHall.tagLine(null,"").equals("A collar tag. The name has been scratched off."),"which, with nothing on their computer, is the blank tag");})
           .thenSucceed();
     }
 

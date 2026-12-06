@@ -90,6 +90,17 @@ public final class PetNameTests {
     }
 
     @GameTest(template="empty",batch="pet_names")
+    public static void theTagLineTakesTheReadersOwnNameFirst(GameTestHelper h){
+        var line=io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.tagLine("Biscuit","Rex");
+        h.assertTrue(line.equals("A collar tag. It says: Biscuit."),"a name from the reader's other saves comes first: "+line);
+        line=io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.tagLine(null,"Rex");
+        h.assertTrue(line.equals("A collar tag. It says: Rex."),"then one of their pets in this world: "+line);
+        line=io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.tagLine(null,"");
+        h.assertTrue(line.equals("A collar tag. The name has been scratched off."),"then the tag scratched blank: "+line);
+        h.succeed();
+    }
+
+    @GameTest(template="empty",batch="pet_names")
     public static void petNamesComeOutPlain(GameTestHelper h){
         h.assertTrue("Biscuit".equals(PetNames.plain("{\"text\":\"Bis\",\"extra\":[{\"text\":\"cuit\"}]}")),"text in parts comes out joined: "+PetNames.plain("{\"text\":\"Bis\",\"extra\":[{\"text\":\"cuit\"}]}"));
         h.assertTrue("Rex".equals(PetNames.plain(q("§cRex"))),"formatting codes come off: "+PetNames.plain(q("§cRex")));

@@ -218,10 +218,27 @@ public final class HouseReadHall {
             LiteraryVignettes.heard(p,DoorSounds.KNOCK_FAR.get(),exit,3f,.8f);DoorSounds.cue(p,"Far down the hall, someone knocks once.");heard(p,"hall_idle_knock",exit);}
         HouseReadHallDoors.tick(p,b,visit,age);
     }
+    /**
+     * 0.4.784: the collar tag's line. The name comes from the reader's other saves first ({@code mine}, read on their own computer),
+     * then one of their own named pets in this world ({@code here}); with neither, the tag is scratched blank.
+     */
+    public static String tagLine(@Nullable String mine,String here){
+        String name=mine!=null&&!mine.isBlank()?mine:here!=null&&!here.isBlank()?here:null;
+        return name==null?"A collar tag. The name has been scratched off.":"A collar tag. It says: "+name+".";
+    }
+    /** One of the reader's own named, tamed animals, alive in any loaded level of this world, as plain text; "" for none. */
+    public static String ownPet(ServerPlayer p){
+        for(var level:p.server.getAllLevels())for(var e:level.getAllEntities())
+            if(e instanceof net.minecraft.world.entity.OwnableEntity pet&&e.isAlive()&&e.hasCustomName()&&p.getUUID().equals(pet.getOwnerUUID())){
+                var name=PetNames.clean(e.getCustomName().getString());if(name!=null)return name;}
+        return "";
+    }
     private static boolean threshold(BlockState s){return s.is(HouseReadRegistry.FITTING.get())&&s.getValue(HouseReadPropBlock.PART)==Part.THRESHOLD;}
     /** A right-click on one of the hall's fittings. The hall writes nothing to what the House has read of the reader. */
     static void use(ServerPlayer p,BlockPos b,BlockPos at,Part part){
-        String says=switch(part){case RUBBER_BALL->"A small rubber ball, scuffed.";case INVITATION->"The card says: You're not invited.";case COLLAR_TAG->"A collar tag. The name has been scratched off.";default->null;};
+        // 0.4.784: the tag's line is put together on the reader's own computer, which may know a name from their other saves.
+        if(part==Part.COLLAR_TAG){io.github.knaitoe.theoldesthouse.network.HousePackets.send(p,new io.github.knaitoe.theoldesthouse.network.HouseTagPayload(ownPet(p)));return;}
+        String says=switch(part){case RUBBER_BALL->"A small rubber ball, scuffed.";case INVITATION->"The card says: You're not invited.";default->null;};
         if(says!=null)p.displayClientMessage(net.minecraft.network.chat.Component.literal(says),true);
     }
     /** Noted for tests and diagnostics: a sound this reader's hall made, and where. */
