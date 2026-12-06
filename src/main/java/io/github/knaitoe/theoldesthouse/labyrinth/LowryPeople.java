@@ -37,6 +37,9 @@ public final class LowryPeople {
     public static Camp camp(int who){return who>=0&&who<CAST?CAMP[who]:Camp.NONE;}
     /** Daniel is a small boy; Lyle is fifteen. */
     public static double size(int phase){return phase==FIRST+DANIEL?.68:phase==FIRST+LYLE?.92:1;}
+    // stubs5-begin
+    public static @Nullable String dressed(int phase,int marks){return null;}
+    // stubs5-end
 
     /** Their own gestures (LiteraryActor.ownGestures): hands in the lap, asleep in the chair, at a pad or a letter, holding cards;
      * standing; and at the wheel. */
@@ -66,6 +69,9 @@ public final class LowryPeople {
 
     /** The way a chair row faces, by where it stands (LowrySite's four camps). */
     static Direction rowFacing(int x,int z){return x<=-12?Direction.EAST:x>=11?Direction.WEST:z<=-174?Direction.SOUTH:Direction.NORTH;}
+    /** 0.4.772: whose chairs a row is, from day 2: the west wall Ashby's, the east wall Corliss's, the front rows Sumner Falls', the back
+     * rows Gannett's. */
+    static Camp chairsOf(int x,int z){return switch(rowFacing(x,z)){case EAST->Camp.ASHBY;case WEST->Camp.CORLISS;case SOUTH->Camp.SUMNER_FALLS;default->Camp.GANNETT;};}
     /** A seat in a chair row: the cell's middle, a quarter-block to one side or the other along the row. */
     static Spot seat(int[] c,int gesture){
         var f=rowFacing(c[0],c[1]);double side=c[2]==0?-.234:.234;

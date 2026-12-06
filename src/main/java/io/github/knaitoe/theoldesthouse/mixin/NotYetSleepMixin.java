@@ -9,12 +9,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * 0.4.664, Not Yet: lying on the machine's table or on one of its cots is never sleeping long enough to pass the night. The game counts
- * every sleeper in a level towards skipping it, and would wake everyone lying in the ward when it did.
+ * every sleeper in a level towards skipping it, and would wake everyone lying in the ward when it did. 0.4.772: nor is lying across Lowry
+ * Transfer's chairs (UntilEvening), whose nights are its own.
  */
 @Mixin(Player.class)
 public abstract class NotYetSleepMixin {
     @Inject(method="isSleepingLongEnough",at=@At("HEAD"),cancellable=true)
     private void house$notOnTheMachine(CallbackInfoReturnable<Boolean> cir){
-        if(NotYet.onMachineBed((Player)(Object)this))cir.setReturnValue(false);
+        if(NotYet.onMachineBed((Player)(Object)this)||io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock.lying((Player)(Object)this))cir.setReturnValue(false);
     }
 }

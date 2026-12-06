@@ -74,6 +74,9 @@ public final class LowryTexts {
         DRIVER_CALL="Last stop before Lowry. Anybody wants anything, now's the time.",
         DRIVER_WAITING="I'm not going anywhere without you. Go on.";
     public static final String ASLEEP="He's asleep.";
+    /** 0.4.772: a hand on another camp's chairs from day 2, and on chairs somebody is in. */
+    public static String notYours(LowryPeople.Camp camp){return "Those chairs are "+switch(camp){case CORLISS->"Corliss";case SUMNER_FALLS->"Sumner Falls";default->"Gannett";}+"'s.";}
+    public static final String TAKEN="Somebody is there.";
     /** The kiosk's clerk, in turn. */
     public static final String[] CLERK={"Exact change if you can manage it.","Roads are closed past Lowry. They'll have you in by midnight."};
     /** Rudd on day 2, the first time a reader comes to him: a bar from his bus's machine, and what he says to a yes or a no. */
@@ -107,6 +110,10 @@ public final class LowryTexts {
         new Room(LowryPeople.GANNETT_B,"I said I'd be there Tuesday. I said Tuesday.","")
     }};
     public static Room[] room(int day){return ROOM[Math.max(0,Math.min(DAYS-1,day))];}
+    // stubs4-begin
+    public static final String SPEAKER_WHO="The loudspeaker";
+    public static String speaker(int day){return null;}
+    // stubs4-end
 
     /** The account so far: the coach in, the kiosk, and whether the reader stepped down at the bay. */
     public static ItemStack account(String name,CompoundTag own){

@@ -15,7 +15,10 @@ import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
+import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -69,6 +72,10 @@ public final class UntilEvening {
         int roomLine;long roomAt;
         /** The passenger who walks out on day 2: the next point of their way out (-1 before they have stood up), and when they stood. */
         int walk=-1;long walkStart;
+        /** 0.4.772: when each reader lay down across the chairs by hand this day. */
+        final Map<UUID,Long> laid=new HashMap<>();
+        /** When the dark between days began; -1 by day. */
+        long nightAt=-1;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         int sinceShut(long now){return doorShutAt<0?-1:(int)Math.min(Integer.MAX_VALUE,now-doorShutAt);}
@@ -77,6 +84,24 @@ public final class UntilEvening {
     @Nullable static Run run(BlockPos b){return RUNS.get(b.asLong());}
     /** The board's days, by the stay's day index. */
     public static final int[] BOARD={1,2,4,7,10,14,17,19};
+    /** The last day's index: day 19, part 7's, with no evening and no night. */
+    public static final int LAST=7;
+    /** The dark as a reader lies down: in, held while they sleep, and out as they wake (PellMorning's). */
+    static final int FADE_IN=30,FADE_HOLD=12000,FADE_OUT=30;
+    /** How high above a chair's cell a sleeper lies, on the seat. */
+    static final double SEAT=.5;
+    // stubs2-begin
+    public static BlockPos ownChair(BlockPos base,UUID id){return base;}
+    public static boolean night(BlockPos b){return false;}
+    public static int dayTime(BlockPos b){return 0;}
+    // stubs2-end
+    // stubs3-begin
+    public static final int DAY_LENGTH=7200,EVENING=2400;
+    public static boolean evening(BlockPos b){return false;}
+    // stubs3-end
+    // stubs4-begin
+    public static final int[] SPEAK_AT={900,600,1200,400,1500};
+    // stubs4-end
     /** Where the copy is, as its people see it. */
     static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked);}
     /** For tests: the people's view of a copy, or null if it is not running. */
@@ -162,8 +187,37 @@ public final class UntilEvening {
         if(LiteraryVignettes.current(p)!=PLACE)return false;var b=LiteraryVignettes.base(p,PLACE);if(b==null)return false;
         if(LowryBlock.is(s,LowryBlock.Kind.KIOSK_COFFEE)||LowryBlock.is(s,LowryBlock.Kind.KIOSK_CANDY)||LowryBlock.is(s,LowryBlock.Kind.KIOSK_REGISTER))return kiosk(p,b,pos,s);
         if(LowryBlock.is(s,LowryBlock.Kind.REAR_DOOR)||LowryBlock.is(s,LowryBlock.Kind.REAR_DOOR_TOP))return rearDoor(p,b,pos);
+        if(LowryBlock.is(s,LowryBlock.Kind.CHAIR_ROW))return lieDown(p,b,pos);
         return false;
     }
+    /**
+     * 0.4.772, part 3: a hand on the chairs lies the reader down across them, once the stay has begun and by day (never on day 19, part
+     * 7's). On day 1 anyone sits where they like; from day 2 a reader lies only on their own camp's chairs, and nobody lies across
+     * somebody who is there. The dark comes in, and the copy keeps when they lay down. True when the hand was taken.
+     */
+    public static boolean lieDown(ServerPlayer p,BlockPos b,BlockPos at){
+        var r=run(b);var l=p.serverLevel();var s=l.getBlockState(at);
+        if(r==null||!r.bayDown||r.nightAt>=0||r.day>=LAST||!LowryBlock.is(s,LowryBlock.Kind.CHAIR_ROW)||p.isSleeping()||p.isPassenger()||!p.isAlive()||p.isSpectator())return false;
+        var local=at.subtract(b);var camp=LowryPeople.chairsOf(local.getX(),local.getZ());
+        if(r.day>=1&&camp!=LowryPeople.Camp.ASHBY){p.displayClientMessage(net.minecraft.network.chat.Component.literal(LowryTexts.notYours(camp)),true);return true;}
+        var body=LowryBlock.body(l,at,s);
+        var room=new net.minecraft.world.phys.AABB(Math.min(at.getX(),body.getX()),at.getY(),Math.min(at.getZ(),body.getZ()),Math.max(at.getX(),body.getX())+1,at.getY()+1.5,Math.max(at.getZ(),body.getZ())+1);
+        if(!l.getEntities(p,room,e->e instanceof net.minecraft.world.entity.LivingEntity&&e.isAlive()&&!e.isSpectator()).isEmpty()){
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal(LowryTexts.TAKEN),true);return true;
+        }
+        if(!lay(p,at))return false;
+        r.laid.put(p.getUUID(),r.now);
+        HousePackets.send(p,new HouseFadePayload(FADE_IN,FADE_HOLD,FADE_OUT));
+        return true;
+    }
+    /** Asleep across the chairs at {@code head}, down on the seat (the game lays a sleeper a bed's height up). */
+    static boolean lay(ServerPlayer p,BlockPos head){
+        p.startSleeping(head);if(!p.isSleeping())return false;
+        p.connection.teleport(head.getX()+.5,head.getY()+SEAT,head.getZ()+.5,p.getYRot(),p.getXRot());
+        return true;
+    }
+    /** A reader lying across Lowry's chairs stays there until the stay wakes them or they get up, whatever the hour. */
+    @SubscribeEvent public static void keepSleeping(CanContinueSleepingEvent e){if(e.getEntity() instanceof ServerPlayer p&&LowryBlock.lying(p))e.setContinueSleeping(true);}
     /** The way R's real door goes: home under the House's fade, the lent things taken back once they are out. Once a reader has stepped
      * down it is shut to them, and only rattles. */
     private static boolean rearDoor(ServerPlayer p,BlockPos b,BlockPos pos){

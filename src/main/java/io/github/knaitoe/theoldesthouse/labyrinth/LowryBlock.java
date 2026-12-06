@@ -10,6 +10,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.*;
@@ -108,6 +110,23 @@ public final class LowryBlock extends HorizontalDirectionalBlock {
         if(level.isClientSide||!(player instanceof ServerPlayer p))return InteractionResult.SUCCESS;
         return UntilEvening.use(p,pos,s)?InteractionResult.CONSUME:InteractionResult.PASS;
     }
+    // ------------------------------------------------------------------------------------------------ lying down
+    /**
+     * 0.4.772, part 3: a chair row is a bed to the game, so a reader can lie down across it (UntilEvening.lieDown), as on Pell's camp bed.
+     * The sleeper lies along the row: their body toward the next cell clockwise of the way the row faces if that is a chair of the same
+     * row, else the other way. Only blocks decide it, so the client lays them the same way. It has no OCCUPIED to set.
+     */
+    @Override public boolean isBed(BlockState s,BlockGetter level,BlockPos pos,@javax.annotation.Nullable LivingEntity sleeper){return is(s,Kind.CHAIR_ROW);}
+    @Override public void setBedOccupied(BlockState s,Level level,BlockPos pos,LivingEntity sleeper,boolean occupied){}
+    @Override public Direction getBedDirection(BlockState s,LevelReader level,BlockPos pos){
+        var f=s.getValue(FACING);if(!is(s,Kind.CHAIR_ROW))return f;
+        var next=level.getBlockState(pos.relative(f.getClockWise()));
+        return is(next,Kind.CHAIR_ROW)&&next.getValue(FACING)==f?f.getCounterClockWise():f.getClockWise();
+    }
+    /** The cell a sleeper's body lies across, from the chair their head is on. */
+    public static BlockPos body(LevelReader l,BlockPos head,BlockState s){return head.relative(s.getBedDirection(l,head).getOpposite());}
+    /** Whether someone is lying across Lowry's chairs. */
+    public static boolean lying(LivingEntity e){return e.getSleepingPos().map(at->is(e.level().getBlockState(at),Kind.CHAIR_ROW)).orElse(false);}
     @Override protected BlockState rotate(BlockState s,Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected BlockState mirror(BlockState s,Mirror m){return s.rotate(m.getRotation(s.getValue(FACING)));}
 }
