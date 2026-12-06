@@ -7115,6 +7115,80 @@ public final class BikeNightTests {
           .thenExecute(()->h.assertTrue(most[0]==0&&b[0].nose()==0,"its front wheel stays on the road: "+most[0]))
           .thenSucceed();
     }
+
+    /** The bike tells the night of each trick seen through: a wheelie once it has been up a second, a stoppie down again, no hands landed. */
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=1200)
+    public static void eachTrickSeenThroughIsTold(GameTestHelper h){
+        var s=new Strip(h,30,100);final NightBike[] b={null};final ServerPlayer[] p={null};final int[] t={0};final List<RiddenBike.Trick> seen=new ArrayList<>();
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
+            s.lay();trickBike(s,p,b,0,"trick_told",NightBike.Make.WASP,RiddenBike.STEADY);
+            NightBikes.night=new NightBikes.Night(){@Override public void tricked(ServerPlayer who,NightBike bike,RiddenBike.Trick trick){if(who==p[0])seen.add(trick);}};
+        }).thenIdle(2).thenExecute(()->{b[0].keys(false,false,true);upright(b[0]);push(b[0]);})
+          .thenExecuteFor(40,()->{upright(b[0]);if(++t[0]%10==0)push(b[0]);})
+          .thenExecute(()->{
+            h.assertTrue(seen.equals(List.of(RiddenBike.Trick.WHEELIE))&&b[0].noseNow()>0,"a wheelie held a second is told once, and not again while it stays up: "+seen);
+            b[0].keys(false,false,false);
+        }).thenIdle(6).thenExecute(()->{h.assertTrue(b[0].noseNow()==0,"down again");b[0].steady(0,RiddenBike.STEADY);b[0].keys(false,false,true);p[0].setPlayerInput(0,-1,false,false);})
+          .thenWaitUntil(()->{if(p[0].getVehicle()==b[0])upright(b[0]);h.assertTrue(seen.size()>=2||p[0].getVehicle()!=b[0],"waiting for the stoppie to be told: "+seen);})
+          .thenExecute(()->{
+            h.assertTrue(seen.equals(List.of(RiddenBike.Trick.WHEELIE,RiddenBike.Trick.STOPPIE))&&p[0].getVehicle()==b[0]&&b[0].noseNow()==0,"a stoppie is told once its back wheel is down, the rider on: "+seen);
+            p[0].setPlayerInput(0,0,false,false);b[0].steady(0,.3F);b[0].keys(true,false,false);
+        }).thenExecuteFor(RiddenBike.CHARGE+1,()->b[0].steady(0,.3F)).thenExecute(()->b[0].keys(false,false,true))
+          .thenWaitUntil(()->{
+            if(p[0].getVehicle()==b[0]){upright(b[0]);if(b[0].handsNow()>=1)b[0].keys(false,false,false);}
+            h.assertTrue(seen.size()>=3||p[0].getVehicle()!=b[0],"waiting for no hands to be told: "+seen);
+        }).thenExecute(()->h.assertTrue(seen.equals(List.of(RiddenBike.Trick.WHEELIE,RiddenBike.Trick.STOPPIE,RiddenBike.Trick.NO_HANDS))&&p[0].getVehicle()==b[0],"no hands, landed, is told: "+seen))
+          .thenSucceed();
+    }
+
+    /** The trick key is named once: on the ride after the one that shows the other keys, and not again. */
+    @GameTest(template="empty",batch="bike_tricks",timeoutTicks=600)
+    public static void theTrickKeyIsNamedOnce(GameTestHelper h){
+        var s=new Strip(h,31,20);final ServerPlayer[] p={null};final List<List<String>> heard=new ArrayList<>();
+        Runnable off=()->p[0].setPlayerInput(0,0,false,true),stand=()->p[0].setPlayerInput(0,0,false,false);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"the road's sections are in")).thenExecute(()->{
+            s.lay();p[0]=s.reader("trick_named");s.on(p[0],NightBike.Make.WASP,0,0);
+        }).thenIdle(1).thenExecute(()->{heard.add(NativeTestPlayers.messages(p[0]));off.run();})
+          .thenIdle(3).thenExecute(()->{stand.run();s.on(p[0],NightBike.Make.HARE,1,-4);})
+          .thenIdle(1).thenExecute(()->{heard.add(NativeTestPlayers.messages(p[0]));off.run();})
+          .thenIdle(3).thenExecute(()->{stand.run();s.on(p[0],NightBike.Make.COMET,-1,-8);})
+          .thenIdle(1).thenExecute(()->{
+            heard.add(NativeTestPlayers.messages(p[0]));
+            java.util.function.BiPredicate<Integer,String> has=(i,part)->heard.get(i).stream().anyMatch(m->m.contains(part));
+            h.assertTrue(has.test(0,"push the pedals")&&!has.test(0,BikeNightTexts.TRICK_HINT),"the first ride shows the other keys, and the trick key waits: "+heard.get(0));
+            h.assertTrue(has.test(1,BikeNightTexts.TRICK_HINT)&&(has.test(1,"key.the_oldest_house.bike_trick")||has.test(1,"Bike trick"))&&!has.test(1,"push the pedals"),"the next names the trick key: "+heard.get(1));
+            h.assertTrue(!has.test(2,BikeNightTexts.TRICK_HINT)&&!has.test(2,"push the pedals"),"and the one after names nothing: "+heard.get(2));
+        }).thenSucceed();
+    }
+
+    /** Gus, within sixteen blocks, says a line for each trick once a night; far off, or kept home, nothing. */
+    @GameTest(template="empty",batch="bike_tricks_gus",timeoutTicks=4000)
+    public static void gusSeesEachTrickOnce(GameTestHelper h){
+        var f=park(h);BikeNightGus.keptHome=false;var b=f.base(P);var l=f.level(P);f.build(P);final ServerPlayer[] p={null};final NightBike[] bike={null};final LiteraryActor[] gus={null};
+        java.util.function.Function<String,Long> queued=line->BikeNightGus.soon(b).stream().filter(line::equals).count();
+        h.startSequence().thenExecute(()->f.chunks.hold(l,room(f)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the park is resident"))
+            .thenExecute(()->p[0]=f.player("trick_gus",P))
+            .thenWaitUntil(()->h.assertTrue(BikeNight.bikeAt(b,NightBike.Make.WASP)!=null,"the night has begun"))
+            .thenWaitUntil(()->{gus[0]=BikeNightGus.find(l,b);h.assertTrue(gus[0]!=null&&p[0].getBbHeight()<1.1,"waiting for Gus, and for the reader to be the park's size");})
+            .thenExecute(()->bike[0]=take(h,f,p[0],NightBike.Make.WASP))
+            .thenIdle(1).thenExecute(()->{
+                var near=p[0].position().add(4,0,0);var far=p[0].position().add(0,0,BikeNightGus.TRICKS_SEEN+4);
+                gus[0].teleportTo(near.x,near.y,near.z);BikeNightGus.keptHome=true;BikeNight.HOOK.tricked(p[0],bike[0],RiddenBike.Trick.WHEELIE);BikeNightGus.keptHome=false;
+                h.assertTrue(queued.apply(BikeNightTexts.GUS_WHEELIE)==0,"kept home, he sees nothing");
+                gus[0].teleportTo(far.x,far.y,far.z);BikeNight.HOOK.tricked(p[0],bike[0],RiddenBike.Trick.WHEELIE);
+                h.assertTrue(queued.apply(BikeNightTexts.GUS_WHEELIE)==0,"too far off, he sees nothing");
+                gus[0].teleportTo(near.x,near.y,near.z);BikeNight.HOOK.tricked(p[0],bike[0],RiddenBike.Trick.WHEELIE);
+                h.assertTrue(queued.apply(BikeNightTexts.GUS_WHEELIE)==1,"near, a wheelie is his line: "+BikeNightGus.soon(b));
+                BikeNight.HOOK.tricked(p[0],bike[0],RiddenBike.Trick.WHEELIE);
+                h.assertTrue(queued.apply(BikeNightTexts.GUS_WHEELIE)==1,"and a second is not said again: "+BikeNightGus.soon(b));
+                BikeNight.HOOK.tricked(p[0],bike[0],RiddenBike.Trick.STOPPIE);
+                h.assertTrue(queued.apply(BikeNightTexts.GUS_STOPPIE)==1,"a stoppie has its own: "+BikeNightGus.soon(b));
+                BikeNight.HOOK.tricked(p[0],bike[0],RiddenBike.Trick.NO_HANDS);
+                h.assertTrue(queued.apply(BikeNightTexts.GUS_NO_HANDS)==1,"and no hands: "+BikeNightGus.soon(b));
+            }).thenSucceed();
+    }
+    @AfterBatch(batch="bike_tricks_gus") public static void tricksGusDone(ServerLevel l){done();}
     @AfterBatch(batch="bike_tricks") public static void tricksDone(ServerLevel l){close(l);}
 
     // ------------------------------------------------------------------------------------------------ 0.4.521, the cemetery's fold

@@ -158,6 +158,12 @@ public final class BikeNightTexts {
     public static final String GUS_OVER="YOU WENT OVER THE BAR. I saw it. I'm a witness. Nobody is ever going to believe me.";
     public static final String GUS_OVER_AGAIN="Again! You did it again! I'm still a witness!";
     public static final String GUS_SLIDE="The trick is don't think about the bolts.";
+    /** 0.4.785: Gus, once a night for each trick he sees (docs/BIKE_NIGHT_TRICKS_0_4_785.md). */
+    public static final String GUS_WHEELIE="Wheelie! My brother can do that the whole length of Main Street. He says. I've never actually seen it.";
+    public static final String GUS_STOPPIE="You stopped on the front wheel. On purpose? Don't tell me. I'm going to say it was on purpose.";
+    public static final String GUS_NO_HANDS="No hands! In the air! That's going in the plan for next year.";
+    /** 0.4.785: the trick key's hint, after the key's own name. */
+    public static final String TRICK_HINT=" with the pedals: a wheelie  ·  with the brake: a stoppie  ·  in the air: no hands";
     public static final String GUS_SLIDE_BIKE="You rode down the slide. On a bike. I'm telling everyone. I'm telling my mom, and she thinks I'm at the library.";
     public static final String GUS_BARS="All the way across! I can do four rungs. Four is normal.";
     public static final String GUS_EARLY="Too early. Everybody goes too early.";

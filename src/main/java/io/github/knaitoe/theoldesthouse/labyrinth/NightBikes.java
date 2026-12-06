@@ -30,6 +30,8 @@ public final class NightBikes {
         default void cameOff(ServerPlayer p,NightBike bike,RiddenBike.Off why){}
         default void parked(ServerLevel l,@Nullable UUID reader,NightBike.Make make,@Nullable BlockPos at,boolean lying){}
         default void carried(ServerPlayer onPegs,ServerPlayer pedalling){}
+        /** 0.4.785: a trick seen through by the one pedalling. */
+        default void tricked(ServerPlayer p,NightBike bike,RiddenBike.Trick t){}
     }
     public static Night night=BikeNight.HOOK;
     public static void forget(){night=BikeNight.HOOK;}
@@ -49,7 +51,7 @@ public final class NightBikes {
     public static final String PEGS="You step up onto the pegs and hold on.";
 
     // What a reader has already been shown, kept with the reader: a bit for each bike looked at, one for the keys and one for the Rattler's.
-    private static final String SEEN="BikeNightSeen";private static final int KEYS=1<<6,CARD_KEY=1<<7;
+    private static final String SEEN="BikeNightSeen";private static final int KEYS=1<<6,CARD_KEY=1<<7,TRICK_KEY=1<<8;
     private static CompoundTag kept(ServerPlayer p){
         var all=p.getPersistentData();if(!all.contains(Player.PERSISTED_NBT_TAG))all.put(Player.PERSISTED_NBT_TAG,new CompoundTag());
         return all.getCompound(Player.PERSISTED_NBT_TAG);
@@ -94,12 +96,19 @@ public final class NightBikes {
             p.displayClientMessage(line.withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);
             see(p,KEYS|(card?CARD_KEY:0));
         }
+        // 0.4.785: the trick key, named on the first ride that shows nothing else, so the line is not written over on the action bar.
+        else if(!seen(p,TRICK_KEY)){
+            p.displayClientMessage(Component.keybind("key.the_oldest_house.bike_trick").append(BikeNightTexts.TRICK_HINT).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);
+            see(p,TRICK_KEY);
+        }
     }
 
     static void cameOff(ServerPlayer p,NightBike bike,RiddenBike.Off why){
         cue(p,switch(why){case HEAD_ON->HEAD_ON;case LANDING->LANDING;case BACK->BACK;default->OVER;});
         night.cameOff(p,bike,why);
     }
+    /** 0.4.785: a trick seen through, for the night to hear of (Gus). */
+    static void tricked(ServerPlayer p,NightBike bike,RiddenBike.Trick t){night.tricked(p,bike,t);}
     static void onPegs(ServerPlayer p,NightBike bike){
         cue(p,PEGS);
         if(bike.getFirstPassenger() instanceof ServerPlayer pedalling)night.carried(p,pedalling);

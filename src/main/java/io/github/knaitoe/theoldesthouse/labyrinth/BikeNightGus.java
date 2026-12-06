@@ -96,6 +96,8 @@ public final class BikeNightGus {
     static final int[] PUSH_LATE={0,1,1,2,2,3,6};
     /** For tests: he stays where he is and says nothing, so that the playground's own cases have it to themselves. */
     public static boolean keptHome;
+    /** 0.4.785: how near the reader he must be to see a trick, in blocks. */
+    public static final double TRICKS_SEEN=16;
 
     /** A night's Gus: where his body is, what he is doing, and what he has to say. */
     static final class Friend {
@@ -515,6 +517,15 @@ public final class BikeNightGus {
     /** The next thing he has to call out about the three is due now. */
     public static void warnNow(BlockPos b){var n=BikeNight.night(b);if(n!=null){n.gus.warnAt=n.tick;n.gus.soonAt=Math.min(n.gus.soonAt,n.tick);}}
     /** What he is doing in this park, or -1. */
+    /** 0.4.785: a trick the reader saw through: if he is near enough to see it, a line for it once a night, and a cheer with it. */
+    static void trick(ServerPlayer p,BikeNight.Night n,RiddenBike.Trick t){
+        String key="trick_"+t.name();var l=p.serverLevel();
+        if(n.gus.once.contains(key)||!sees(l,n,p,TRICKS_SEEN))return;
+        saw(n,key,switch(t){case WHEELIE->BikeNightTexts.GUS_WHEELIE;case STOPPIE->BikeNightTexts.GUS_STOPPIE;case NO_HANDS->BikeNightTexts.GUS_NO_HANDS;});
+        cheer(n,l);
+    }
+    /** 0.4.785: what he has lined up to say next, oldest first. For tests. */
+    public static java.util.List<String> soon(BlockPos b){var n=BikeNight.night(b);return n==null?java.util.List.of():java.util.List.copyOf(n.gus.soon);}
     public static int doing(BlockPos b){var n=BikeNight.night(b);return n==null?-1:n.gus.doing;}
     /** He starts on his story with his next line about nothing. */
     public static void storyNow(BlockPos b){var n=BikeNight.night(b);if(n!=null&&n.gus.story<0)n.gus.idle=Math.max(n.gus.idle,STORY_AFTER);}

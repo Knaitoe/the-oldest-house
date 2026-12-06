@@ -22,7 +22,7 @@ public final class BikeRenderer extends EntityRenderer<RiddenBike> {
         BikeLook look=BikeLook.of(b);
         if(b instanceof io.github.knaitoe.theoldesthouse.labyrinth.PackBike pack&&Math.abs(pack.laid())==2)look.draw(pose,buffers.getBuffer(Sheets.cutoutBlockSheet()),yaw,propped(pack.laid()),0,b.rolled(partial),b.crank(partial),light,false);
         else if(b instanceof io.github.knaitoe.theoldesthouse.labyrinth.PackBike pack&&pack.laid()!=0)laid(look,pose,buffers.getBuffer(Sheets.cutoutBlockSheet()),yaw,pack.laid(),b.rolled(partial),b.crank(partial),light);
-        else look.draw(pose,buffers.getBuffer(Sheets.cutoutBlockSheet()),yaw,b.shownLean(partial),b.shownPitch(partial),b.rolled(partial),b.crank(partial),light,b instanceof NightBike night&&night.lit()>0);
+        else look.draw(pose,buffers.getBuffer(Sheets.cutoutBlockSheet()),yaw,b.shownLean(partial),b.shownPitch(partial)+b.shownNose(partial),b.rolled(partial),b.crank(partial),light,b instanceof NightBike night&&night.lit()>0);
         super.render(b,yaw,partial,pose,buffers,light);
     }
     /** 0.4.510: how far over a bike leaning on what is beside it is drawn, as BikeLook.draw counts a lean. */

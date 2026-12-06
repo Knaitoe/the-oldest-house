@@ -240,6 +240,7 @@ public final class BikeNight {
     // ------------------------------------------------------------------------------------------------ whose bike is whose
     /** What the bikes tell the night, and what it refuses. Outside a park it answers nothing. */
     public static final NightBikes.Night HOOK=new NightBikes.Night(){
+        @Override public void tricked(ServerPlayer p,NightBike bike,RiddenBike.Trick t){var n=night(p);if(n!=null)BikeNightGus.trick(p,n,t);}
         @Override public @Nullable String refuse(ServerPlayer p,NightBike.Make make,BlockPos at){
             var n=night(p);if(n==null)return null;var who=n.owner[make.ordinal()];
             // 0.4.482: a reader whose bike the three have had does not take another. They can still be carried on a Hopper's pegs.
