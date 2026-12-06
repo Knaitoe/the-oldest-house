@@ -3258,7 +3258,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
-      - name: Native junction chain, scene ways on, retired hallway doors, boundary safety, saved originals, six personal scene touches and going in together
+      - name: Native junction chain, scene ways on, retired hallway doors, boundary safety, saved originals, six personal scene touches, going in together and Further Down's knock hall
         shell: bash
         run: |
           set -o pipefail
@@ -3267,9 +3267,9 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          count=sum(len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/'+name).read_text())) for name in ('HouseReadTests.java','HouseReadReaderTests.java','EntrancePlaytestTests.java','PersonalityTailoringTests.java','CoopTests.java'))
+          count=sum(len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/'+name).read_text())) for name in ('HouseReadTests.java','HouseReadReaderTests.java','EntrancePlaytestTests.java','FurtherDownTests.java','PersonalityTailoringTests.java','CoopTests.java'))
           assert f'All {count} required tests passed' in Path('build/house-read-native.log').read_text()
-          assert len(list(Path('build/house-read139-proof').glob('*.json')))==6
+          assert len(list(Path('build/house-read139-proof').glob('*.json')))==7
           PY
       - name: Original native tiles and decoded domestic audio
         run: |

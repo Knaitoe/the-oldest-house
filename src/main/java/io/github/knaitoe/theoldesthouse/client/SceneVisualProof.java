@@ -54,7 +54,7 @@ public final class SceneVisualProof extends Screen {
         read=environment&&Boolean.getBoolean("the_oldest_house.houseReadSmoke");
         var models=Minecraft.getInstance().getEntityModels();body=new LiteraryRenderers.CastModel(models.bakeLayer(LiteraryRenderers.CAST));elk=new LiteraryRenderers.ElkModel(models.bakeLayer(LiteraryRenderers.ELK));
         try(var stream=Files.list(Path.of(read?"../build/house-read139-proof":meal?"../build/goatman137-proof":foyer?"../build/foyer136-proof":interiors?"../build/interior-environment-proof":environment?"../build/uncanny-environment-proof":"../build/architecture-proof"))){files=stream.filter(p->p.toString().endsWith(".json")).sorted().toList();}
-        int expected=read?6:meal?3:foyer?4:interiors?-1:environment?11:-1;
+        int expected=read?7:meal?3:foyer?4:interiors?-1:environment?11:-1;
         if(expected>=0&&files.size()!=expected)throw new IllegalStateException("Expected "+expected+" generated views, found "+files.size());
         // The architecture views are every export the server wrote; the workflow checks the set against the places (vignettes.txt) and each rendered page.
         if(files.isEmpty())throw new IllegalStateException("No native exports to render");
