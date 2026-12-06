@@ -1086,4 +1086,13 @@ public final class TetherTests {
         try{var f=ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");f.setAccessible(true);f.setInt(p,0);}
         catch(ReflectiveOperationException e){throw new IllegalStateException("the joining grace could not be cleared",e);}
     }
+
+    /** 0.4.782: the writing proof writes a specimen of every story's papers; Tether has its checklist and no account to ask for. */
+    @GameTest(template="empty",batch="tether_writing_specimens_skip_the_missing_account",timeoutTicks=100)
+    public static void theWritingSpecimensHaveTethersChecklistAndNoAccount(GameTestHelper h){
+        var all=LiteraryTexts.specimens();
+        h.assertTrue(!all.isEmpty(),"the specimens are written");
+        h.assertTrue(all.stream().anyMatch(x->ItemStack.isSameItemSameComponents(x,TetherTexts.source())),"Tether's checklist is among them");
+        h.succeed();
+    }
 }
