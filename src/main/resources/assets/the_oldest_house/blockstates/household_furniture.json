@@ -317,22 +317,22 @@
     },
     "facing=north,kind=mailbox": {
       "model": "the_oldest_house:block/read_mailbox",
-      "y": 180,
+      "y": 0,
       "uvlock": false
     },
     "facing=east,kind=mailbox": {
       "model": "the_oldest_house:block/read_mailbox",
-      "y": 270,
+      "y": 90,
       "uvlock": false
     },
     "facing=south,kind=mailbox": {
       "model": "the_oldest_house:block/read_mailbox",
-      "y": 0,
+      "y": 180,
       "uvlock": false
     },
     "facing=west,kind=mailbox": {
       "model": "the_oldest_house:block/read_mailbox",
-      "y": 90,
+      "y": 270,
       "uvlock": false
     }
   }

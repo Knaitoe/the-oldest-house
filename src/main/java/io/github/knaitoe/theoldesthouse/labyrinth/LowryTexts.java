@@ -194,6 +194,9 @@ public final class LowryTexts {
         DRIVER_CALL="Last stop before Lowry. Anybody wants anything, now's the time.",
         DRIVER_WAITING="I'm not going anywhere without you. Go on.";
     public static final String ASLEEP="Asleep.";
+    /** 0.4.778: while the coach waits on the note, to a reader who has not read it, and to the others. */
+    public static final String NOTE_WAITS="The coach waits until you have read the note on the door. A hand on anything aboard, or on anyone, opens it again.",
+        NOTE_OTHERS="The coach waits until everyone aboard has read the note on the door.";
     /** 0.4.772: a hand on another camp's chairs from day 2, and on chairs somebody is in. */
     public static String notYours(LowryPeople.Camp camp){return "Those chairs are "+switch(camp){case CORLISS->"Corliss";case SUMNER_FALLS->"Sumner Falls";default->"Gannett";}+"'s.";}
     public static final String TAKEN="Somebody is there.";

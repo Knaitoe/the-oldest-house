@@ -36,9 +36,14 @@ public final class LowryAfter {
             p.getX(),p.getY(),p.getZ(),.2F,1F,p.getRandom().nextLong()));
         return true;
     }
-    /** Waking in a House bed in the reader's own world, after a night's sleep. */
+    /** A House bed (HomeBed): a home bed in the reader's own world, or one of the manor's; not a bed out in the House past the manor,
+     * nor in a world not their own. */
+    public static boolean houseBed(ServerPlayer p){
+        return (Artifacts.ownWorld(p)||io.github.knaitoe.theoldesthouse.house.HouseDays.isInManor(p))&&io.github.knaitoe.theoldesthouse.opening.HomeBed.asleepAtHomeOrInManor(p);
+    }
+    /** Waking in a House bed, after a night's sleep. */
     @SubscribeEvent public static void woke(PlayerWakeUpEvent e){
-        if(!(e.getEntity() instanceof ServerPlayer p)||e.wakeImmediately()||e.updateLevel()||!Artifacts.ownWorld(p)||!io.github.knaitoe.theoldesthouse.opening.HomeBed.asleepAtHomeOrInManor(p))return;
+        if(!(e.getEntity() instanceof ServerPlayer p)||e.wakeImmediately()||e.updateLevel()||!houseBed(p))return;
         chime(p,HouseCalendar.today(p.server));
     }
 }

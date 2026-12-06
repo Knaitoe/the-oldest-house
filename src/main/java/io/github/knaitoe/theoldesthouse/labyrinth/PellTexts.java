@@ -846,6 +846,8 @@ public final class PellTexts {
         // 0.4.753: the waxworks becomes a Witness story.
         case "waxworks"->"I put one of them back on its mark myself.";
         case "cold_room"->"I said the line that is not in the book, and I came back up the steps by myself.";
+        // 0.4.778: Until Evening becomes a Witness story.
+        case "until_evening"->"I held the staff door for Rudd when he came for the boy.";
         default->"";
     };}
     /** The cane behind a door that will not open: when it starts; and, at the door, June calling and the answer she gets. */

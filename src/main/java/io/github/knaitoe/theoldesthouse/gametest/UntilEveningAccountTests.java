@@ -95,6 +95,20 @@ public final class UntilEveningAccountTests {
             .thenSucceed();
     }
 
+    /** An owed account is not given to a reader lying dead, whose inventory would not go with them: it waits until they are alive. */
+    @GameTest(template="empty",batch="until_evening_account_dead",timeoutTicks=200)
+    public static void anOwedAccountWaitsForTheLiving(GameTestHelper h){
+        var p=NativeTestPlayers.survival(h,"until_evening_owed_dead");var d=LabyrinthData.get(h.getLevel().getServer());var id=p.getUUID();
+        var own=LiteraryVignettes.personal(d,id,P);own.putLong("Committed",1);own.putString("Kiosk","COFFEE");own.putString(LowryOut.ENDING,"went_out_hungry");
+        own.putBoolean("AccountOwed",true);LiteraryVignettes.save(d,id,P,own);
+        p.setHealth(0);
+        h.startSequence().thenIdle(12)
+            .thenExecute(()->{h.assertTrue(accounts(p)==0&&LiteraryVignettes.personal(d,id,P).getBoolean("AccountOwed"),"not given to the dead: "+accounts(p));p.setHealth(20);})
+            .thenIdle(12)
+            .thenExecute(()->{h.assertTrue(accounts(p)==1&&!LiteraryVignettes.personal(d,id,P).getBoolean("AccountOwed"),"given once they are alive: "+accounts(p));NativeTestPlayers.remove(p);})
+            .thenSucceed();
+    }
+
     /** The bus out handling a reader twice gives one account. */
     @GameTest(template="empty",batch="until_evening_account_once",timeoutTicks=8000)
     public static void oneAccountOnly(GameTestHelper h){
@@ -121,7 +135,11 @@ public final class UntilEveningAccountTests {
                 h.assertFalse(own.getBoolean("Completed")||own.getBoolean("Ready")||own.contains("Outcome"),"nothing resolved: "+own.getAllKeys());
                 h.assertFalse(WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.UNTIL_EVENING),"no Witness line");
                 h.assertTrue(accounts(p)==0,"no account");
-                h.assertTrue(UntilEvening.dealable(f.data(),p.getUUID())&&LiteraryVignettes.canDeal(f.data(),p.getUUID(),P),"dealt again");})
+                // Dealt again: their record, in a House that has taken them deep enough, does not keep it from them.
+                var deep=new LabyrinthData();var id=p.getUUID();
+                for(int i=1;i<=UntilEvening.DEPTH;i++)deep.pushReturn(id,new LabyrinthData.Waypoint(io.github.knaitoe.theoldesthouse.house.HouseDimensions.INTERIOR,new Vec3(i,64,0),0F,true));
+                deep.setStateEntry(WitnessAccount.STATE,id.toString(),f.data().stateEntry(WitnessAccount.STATE,id.toString()));LiteraryVignettes.save(deep,id,P,own);
+                h.assertTrue(UntilEvening.dealable(deep,id)&&LiteraryVignettes.canDeal(deep,id,P),"dealt again");})
             .thenSucceed();
     }
 
@@ -174,6 +192,8 @@ public final class UntilEveningAccountTests {
             .thenIdle(100)
             .thenExecute(()->{long t=legTicks(f,c[0]);h.assertTrue(Math.abs(t-start[0])<=1,"the first leg's clock stands while it is unread: "+start[0]+" then "+t);
                 h.assertTrue(UntilEvening.leg(f.base(P))==LowryRide.Leg.TO_KIOSK,"still on the first leg");
+                h.assertTrue(UntilEveningQuartersTests.told(c[0]).contains(LowryTexts.NOTE_WAITS),"told why the coach waits");
+                c[0].closeContainer();UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.WALT);h.assertTrue(noteOpen(c[0]),"put away unread, a hand on anyone aboard gives it again: "+c[0].containerMenu);
                 UntilEveningTests.noted(f,c[0]);start[0]=legTicks(f,c[0]);})
             .thenIdle(40)
             .thenExecute(()->{long t=legTicks(f,c[0]);h.assertTrue(t-start[0]>=39,"and runs once it is read: "+start[0]+" then "+t);})

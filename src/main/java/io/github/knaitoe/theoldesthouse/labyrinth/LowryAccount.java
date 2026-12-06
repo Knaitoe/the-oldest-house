@@ -52,13 +52,14 @@ public final class LowryAccount {
     }
     private static void give(ServerPlayer p,CompoundTag own){
         var book=LiteraryTexts.ending(p.getGameProfile().getName(),UntilEvening.PLACE,own);
-        if(p.getInventory().add(book))own.remove("AccountOwed");else own.putBoolean("AccountOwed",true);
+        // A reader lying dead is not given it: their inventory does not go with them when they get up again.
+        if(p.isAlive()&&p.getInventory().add(book))own.remove("AccountOwed");else own.putBoolean("AccountOwed",true);
     }
-    /** Twice a second: an owed account to a reader out of the place with room for it. */
+    /** Twice a second: an owed account to a living reader out of the place with room for it. */
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var s=e.getServer();if(s.getTickCount()%10!=6)return;LabyrinthData d=null;
         for(var p:s.getPlayerList().getPlayers()){
-            if(p.getInventory().getFreeSlot()<0||LiteraryVignettes.inside(p,UntilEvening.PLACE))continue;
+            if(!p.isAlive()||p.getInventory().getFreeSlot()<0||LiteraryVignettes.inside(p,UntilEvening.PLACE))continue;
             if(d==null)d=LabyrinthData.get(s);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
             if(!own.getBoolean("AccountOwed"))continue;
             give(p,own);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);

@@ -18,6 +18,8 @@ November 17 candidate 0.4.673 (docs/FALLOW_0_4_673.md): a shared afternoon with 
 
 November 17 candidate 0.4.672 (docs/FALLOW_0_4_672.md): a place built for what will happen in it. Can a reader walk every way the later parts will need (the House's door round the counter, out to the road, down into the cellar) with only what the place gives them, and are the ways that must stay shut (the trailer, the pads, a shut door) really shut? Does anything that looks walked through (wheat, a lifted flap, an open door's curb) have no more body than it shows, and anything a body must climb down (the cellar's steps) leave room over the head at every step? Is the haze near enough that the scene's edge is never seen, and gone under a roof?
 
+December 6 candidate 0.4.778 (docs/UNTIL_EVENING_0_4_778.md): a story finished in parts, with a note before it. When it becomes a source, are the pool pin, the literary source count, the Pell forged line, the stair figure, the advancement (from tools/generate_advancements.py) and the lang keys all updated together, and is it dealt only from its depth? While a note holds everyone, is each reader told why, and can the one holding it up open it again from anything they would touch?
+
 December 5 candidate 0.4.770 (docs/UNTIL_EVENING_0_4_770.md): a ride made of three still coaches. Is every reader aboard moved together, in the white-out only, and is nobody left in a coach the ride has left?
 
 November 23 candidate 0.4.757 (docs/COLD_ROOM_0_4_757.md): a source of the understanding kind (pool 97, quota 33). Is the offer made only from what the House really kept of that reader, and can a reader alone still finish (by saying the line, or by waiting for the morning)?

@@ -318,8 +318,11 @@ def stand_files():
     model_path = ASSETS / 'models/block/furniture_hall_stand.json'
     states_path = ASSETS / 'blockstates/household_furniture.json'
     states = json.loads(states_path.read_text())
-    for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
-        states['variants'][f'facing={facing},kind=hall_stand'] = {'model': f'{MOD}:block/furniture_hall_stand', 'y': y, 'uvlock': False}
+    # 0.4.778: the pay phone and the mailbox (LowryKeepsakes) too. Each faces where its front looks, the mailbox's door and flag on its
+    # model's north side as the phone's dial is.
+    for kind, model in (('hall_stand', 'furniture_hall_stand'), ('pay_phone', 'lowry/phone_0'), ('mailbox', 'read_mailbox')):
+        for facing, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+            states['variants'][f'facing={facing},kind={kind}'] = {'model': f'{MOD}:block/{model}', 'y': y, 'uvlock': False}
     return {model_path: json.dumps(hall_stand(), indent=2) + '\n', states_path: json.dumps(states, indent=2) + '\n'}
 
 

@@ -118,6 +118,28 @@ public final class UntilEveningKeepsakeTests {
         return s.is(HouseBlocks.HOUSEHOLD_FURNITURE.get())&&s.getValue(HouseholdFurnitureBlock.KIND)==kind&&s.getValue(HouseholdFurnitureBlock.FACING)==facing;
     }
 
+    /** A House bed (docs/UNTIL_EVENING_PROPOSAL.md, afterwards): a home bed in the reader's own world, or one of the manor's; not one
+     * out in the House past the manor, and not while awake. */
+    @GameTest(template="empty",batch="until_evening_keepsake_bed",timeoutTicks=100)
+    public static void aManorBedIsAHouseBed(GameTestHelper h){
+        var s=h.getLevel().getServer();var house=HouseTestLevel.get(s,io.github.knaitoe.theoldesthouse.house.HouseDimensions.INTERIOR);
+        var p=NativeTestPlayers.survival(h,"until_evening_manor_sleeper");
+        var storage=s.overworld().getDataStorage();var old=io.github.knaitoe.theoldesthouse.house.HouseSavedData.get(s);
+        var origin=new BlockPos(57000,80,57000);var built=new io.github.knaitoe.theoldesthouse.house.HouseSavedData();built.markSpawned(origin);
+        boolean manor,awake,beyond;
+        storage.set("the_oldest_house",built);
+        try{
+            p.teleportTo(house,origin.getX()+io.github.knaitoe.theoldesthouse.house.HouseLayout.AXIS_X+.5,origin.getY()+1,origin.getZ()+10.5,0,0);
+            p.setSleepingPos(p.blockPosition());manor=LowryAfter.houseBed(p);
+            p.clearSleepingPos();awake=LowryAfter.houseBed(p);
+            p.teleportTo(house,origin.getX()-300.5,origin.getY()+1,origin.getZ()-300.5,0,0);p.setSleepingPos(p.blockPosition());beyond=LowryAfter.houseBed(p);
+        }finally{storage.set("the_oldest_house",old);p.clearSleepingPos();NativeTestPlayers.remove(p);}
+        h.assertTrue(manor,"a bed in the manor");
+        h.assertFalse(awake,"not awake");
+        h.assertFalse(beyond,"not out in the House past the manor");
+        h.succeed();
+    }
+
     /** Once only, on a rare night at least three days after riding out: the chime, far off; then never again. */
     @GameTest(template="empty",batch="until_evening_keepsake_chime",timeoutTicks=200)
     public static void theChimeOnce(GameTestHelper h){

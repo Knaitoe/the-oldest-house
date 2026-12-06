@@ -62,7 +62,7 @@ public final class UntilEveningTests {
         h.assertTrue(LiteraryRooms.isLiterary(P),"a story place");
         h.assertTrue(SceneInstances.copyable(P),"kept by copy");
         h.assertTrue(UntilEvening.MIN_PARTY==1&&UntilEvening.MAX_PARTY==6&&SceneInstances.party(P)==6,"a party of one to six");
-        h.assertTrue(UntilEvening.dealable(f.data(),UUID.randomUUID()),"dealt from part 8 (0.4.778)");
+        h.assertTrue(UntilEvening.DEPTH==10&&!UntilEvening.dealable(f.data(),UUID.randomUUID())&&!UntilEvening.dealable(UntilEvening.DEPTH-1)&&UntilEvening.dealable(UntilEvening.DEPTH),"dealt from part 8 (0.4.778), never before depth 10");
         var b=f.base(P);
         h.assertTrue(SceneClock.time(SceneClock.at(f.origin,b,NovelRooms.dimension(P)),0,6000)==18000,"midnight");
         close();h.succeed();

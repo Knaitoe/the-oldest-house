@@ -212,6 +212,8 @@ public final class LowryPeople {
     public static void talk(ServerPlayer p,LiteraryActor a,CompoundTag own){
         if(!is(a))return;var b=LiteraryVignettes.base(p,UntilEvening.PLACE);var s=b==null?null:UntilEvening.people(b);if(s==null)return;
         int who=who(a);var r=UntilEvening.run(b);
+        // 0.4.778: a reader who put the note on the door away unread is given it again (UntilEvening.noteAgain).
+        if(UntilEvening.noteAgain(p,r))return;
         // 0.4.775: in the night, the beating and Ro at the box (LowryWatch).
         if(r!=null&&LowryWatch.hand(p,a,r,own))return;
         // 0.4.774: a reader stooping to a lap takes the share in it; a reader holding something of the terminal's gives it.

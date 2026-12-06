@@ -10,7 +10,7 @@ finishes the story:
 - the account, *"The account: Lowry Transfer"*, written from what was recorded and in the reader's hands as the coach's door opens
   on the hall;
 - Until Evening as a Witness source (survival), resolved by riding out; walking the cut resolves nothing;
-- the House deals the story until it is finished, and never after;
+- the House deals the story from depth 10 until it is finished, and never after;
 - a content note on the coach's door, before the bus;
 - what a reader keeps: one quarter, besides the stub and the receipt, and Walt's letter. A pay phone in the manor's hall takes the
   quarter and rings four times, and a mailbox on the porch takes the letter;
@@ -32,15 +32,17 @@ As a reader comes aboard the coach for the first time, a note opens on the door,
 > One sitting of forty-five minutes to an hour, kept if you log out. Until you step down at the terminal you can leave by the
 > coach's rear door. After that the ways out are the bus out and the cut.
 
-While anyone aboard has not read it to the end, the first leg's clock stands, for everyone in the copy. A reader who puts it away
-unread is given it again by a hand on anything before they step down; the rear door still takes them home. A reader who has read
-it once, on any stay, never sees it again.
+While anyone aboard has not read it to the end, the first leg's clock stands, for everyone in the copy, and every two seconds each
+reader is told why: *"The coach waits until you have read the note on the door. A hand on anything aboard, or on anyone, opens it
+again."*, or to the others, *"The coach waits until everyone aboard has read the note on the door."* A reader who puts it away unread
+is given it again by a hand on anything aboard, or on anyone, before they step down; the rear door still takes them home. A reader
+who has read it once, on any stay, never sees it again.
 
 ## The account
 
 At the bus out, as the coach's door opens on the hall, each reader who rode out has the account in their hands. With no room in
-their inventory it is owed, and given at the hall as soon as there is room. A reader gets one account, however many times the bus
-out handles them.
+their inventory it is owed, and given as soon as they are out of the story, alive, and have room. A reader gets one account,
+however many times the bus out handles them.
 
 It is written from what was recorded, in this order:
 
@@ -64,9 +66,11 @@ Nothing of a body is named, and what was eaten at Rudd's table is never named.
 
 Until Evening is one Witness source, kind survival: *"I rode a night coach into a snowstorm and stepped down at a terminal where the
 road had closed. The board counted nineteen days. My receipt was dated the night I rode in."* Riding out resolves it, `ate_at_lowry`
-or `went_out_hungry`, and the Witness line adds *"I ate there."* or *"I went out hungry."* A reader who walked the cut resolves
-nothing, keeps no account, and is dealt the story again; a new ride forgets the old one. The pool is 98 stories (33 required, capped)
-and 74 literary places. There is an advancement, *Until evening*, in the survival tab.
+or `went_out_hungry`, and the Witness line adds *"I ate there."* or *"I went out hungry."* It is dealt from depth 10, never before. A
+reader who walked the cut resolves nothing, keeps no account, and is dealt the story again; a new ride forgets the old one. The pool
+is 98 stories (33 required, capped) and 74 literary places. There is an advancement, *Until evening*, in the survival tab. On the
+great staircase Walt stands among the reader's people, and a Pell reader's journal has its twisted line for the story: *"I held the
+staff door for Rudd when he came for the boy."*
 
 ## What is kept
 
@@ -87,7 +91,8 @@ its hall stand stands where the builder put it.
 ## Afterwards
 
 Once only, on a rare night (one in seven, by the day and the reader) at least three of the House's days after riding out, a reader
-waking in a House bed hears the loudspeaker's chime, far off, at their own position and to them alone. Nothing follows it.
+waking in a House bed (a home bed in their own world, or one of the manor's) hears the loudspeaker's chime, far off, at their own
+position and to them alone. Nothing follows it.
 
 ## More than one reader
 
@@ -112,6 +117,7 @@ The stay's own record, forgotten on a new ride, gains: `"StandBy"`, `"Camp"` (wh
 - the account in their hands;
 - the account waits for room;
 - one account only;
+- an owed account waits for the living;
 - the cut resolves nothing;
 - the account says whom;
 - the table is never named;
@@ -128,7 +134,9 @@ The stay's own record, forgotten on a new ride, gains: `"StandBy"`, `"Camp"` (wh
 - the phone rings four times;
 - the letter is posted;
 - old manors are fitted once;
+- a manor bed is a House bed;
 - the chime, once.
 
 `UntilEveningOutTests`: the camp speaks of them. `HouseStructureTests`: the hall keeps its furniture, the pay phone and the mailbox
-among it. `LiteraryTests`, `WitnessTests`, `AdvancementTests` and `CoopTests` count the new source and its coda.
+among it. `LiteraryTests`, `WitnessTests`, `AdvancementTests`, `CoopTests`, `PellHouseTests` and
+`StaircaseAccessTests` count the new source, its coda, its forged line and its figure on the stair.
