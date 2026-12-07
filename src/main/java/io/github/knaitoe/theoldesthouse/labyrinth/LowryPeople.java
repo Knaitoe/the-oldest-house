@@ -68,13 +68,15 @@ public final class LowryPeople {
     /** The Ashby six's seats on the coach, by who (x, z from the coach's origin), and the clerk's place behind the kiosk counter. */
     private static final int[][] COACH={{-2,-5},{1,-6},{2,-8},{-1,-9},{1,-10},{2,-10}};
     private static final BlockPos CLERK_AT=new BlockPos(-32,-1,-54);
-    /** Day 1: where they like (chair cell x, z, and which of its two seats). Day 2: by bus, each camp at its own wall. */
-    private static final int[][] DAY1={{-4,-163,1},{-5,-163,0},{-6,-161,1},{11,-162,0},{-4,-161,0},{-4,-161,1},
-        {-12,-170,0},{-12,-170,1},{-14,-170,0},{8,-176,0},{8,-176,1},{10,-174,0},{3,-174,0},null,null,
-        {5,-174,1},{-9,-161,0},{13,-166,1},{-14,-164,0},{13,-164,0},{11,-167,1},{-12,-166,0},{6,-174,0},{-10,-163,0},{13,-162,1}};
-    private static final int[][] DAY2={{-12,-168,0},{-12,-167,0},{-12,-168,1},{-12,-169,1},{-12,-165,0},{-12,-165,1},
-        {11,-165,0},{11,-165,1},{13,-165,0},{6,-174,0},{6,-174,1},{7,-174,0},{-7,-161,0},null,null,
-        {11,-163,0},{13,-163,1},{13,-167,0},{9,-176,0},{4,-176,1},{-5,-163,0},{-7,-161,1},{-9,-163,1},{-8,-161,0},{-5,-161,1}};
+    /** Day 1: where they like (chair cell x, z, and which of its two seats). Day 2: by bus, each camp at its own wall. 0.4.786 (owner:
+     * "two npcs positioned oddly in whitefall vignette"): a seat is narrower than a body, so each sits in a chair cell of their own and
+     * never in the seat beside someone; those who keep together are a cell apart. */
+    private static final int[][] DAY1={{-4,-163,1},{-5,-163,0},{-6,-161,0},{11,-162,0},{-5,-161,0},{-4,-161,0},
+        {-12,-170,0},{-12,-171,0},{-14,-170,0},{8,-176,0},{9,-176,0},{10,-174,0},{3,-174,0},null,null,
+        {5,-174,0},{-9,-161,0},{13,-166,1},{-14,-164,0},{13,-164,0},{11,-167,1},{-12,-166,0},{6,-174,0},{-10,-163,0},{13,-162,1}};
+    private static final int[][] DAY2={{-12,-170,0},{-12,-167,0},{-12,-171,0},{-12,-169,0},{-12,-166,0},{-12,-165,0},
+        {11,-165,0},{11,-166,0},{13,-165,0},{6,-174,0},{5,-174,0},{7,-174,0},{-7,-161,0},null,null,
+        {11,-163,0},{13,-163,1},{13,-167,0},{9,-176,0},{4,-176,1},{-5,-163,0},{-6,-161,0},{-9,-163,1},{-8,-161,0},{-5,-161,1}};
     private static int gesture(int who){return who==WALT||who==BENNY?PAD:who==RO?CARDS:SIT;}
 
     /** The way a chair row faces, by where it stands (LowrySite's four camps). */
@@ -212,8 +214,6 @@ public final class LowryPeople {
     public static void talk(ServerPlayer p,LiteraryActor a,CompoundTag own){
         if(!is(a))return;var b=LiteraryVignettes.base(p,UntilEvening.PLACE);var s=b==null?null:UntilEvening.people(b);if(s==null)return;
         int who=who(a);var r=UntilEvening.run(b);
-        // 0.4.778: a reader who put the note on the door away unread is given it again (UntilEvening.noteAgain).
-        if(UntilEvening.noteAgain(p,r))return;
         // 0.4.775: in the night, the beating and Ro at the box (LowryWatch).
         if(r!=null&&LowryWatch.hand(p,a,r,own))return;
         // 0.4.774: a reader stooping to a lap takes the share in it; a reader holding something of the terminal's gives it.

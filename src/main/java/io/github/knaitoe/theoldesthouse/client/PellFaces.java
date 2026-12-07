@@ -84,13 +84,14 @@ final class PellFaces {
 
     /**
      * 0.4.783, the old woman in the knock hall (HouseReadHall): hopeful at her door while she thinks it is Danny and while she says so,
-     * her mouth going while she speaks; then a scowl, leaning out and after. She blinks on her own clock.
+     * her mouth going while she speaks; then a scowl, leaning out and after, her mouth going again (0.4.786) as she says he is not
+     * Danny. She blinks on her own clock.
      */
     static void hall(LiteraryRenderers.CastModel m,LiteraryActor a,float age){
         int who=a.phase()==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.WOMAN_FAIR?HALL_FAIR:HALL_DARK,gesture=a.gesture(),id=a.getId();
         boolean hope=gesture==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.HOPEFUL||gesture==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.SPEAKING;
         int look=index(who,hope?"hopeful":"scowl"),mouth=0;
-        if(gesture==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.SPEAKING){float beat=beat(age,id);mouth=beat<.2F?0:beat<.62F?1:2;}
+        if(gesture==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.SPEAKING||gesture==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.SCOWL_SPEAKING){float beat=beat(age,id);mouth=beat<.2F?0:beat<.62F?1:2;}
         m.face(who,2*look+(clock(age,id)?1:0),3*look+mouth);
     }
 

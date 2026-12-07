@@ -88,6 +88,24 @@ public final class UntilEveningPeopleTests {
             .thenWaitUntil(()->{var b=f.base(P);for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d)))==1,"bay door down: "+d);});
     }
 
+    /**
+     * 0.4.786 (owner: "two npcs positioned oddly in whitefall vignette", "more oddly seated npcs"): a chair row's seats are each narrower
+     * than a body, so nobody sits in the seat beside another. On the ride in and on each day of the stay, morning and evening, everyone
+     * is at least nine tenths of a block from everyone else.
+     */
+    @GameTest(template="empty",batch="until_evening_people_apart",timeoutTicks=200)
+    public static void nobodySitsInsideAnother(GameTestHelper h){
+        var states=new java.util.ArrayList<LowryPeople.State>();
+        states.add(new LowryPeople.State(LowryRide.Leg.TO_KIOSK,false,0,false,false,0L,false));
+        for(int day=0;day<=UntilEvening.LAST;day++)for(boolean evening:new boolean[]{false,true})for(boolean walked:new boolean[]{false,true})
+            states.add(new LowryPeople.State(LowryRide.Leg.AT_BAY,true,day,walked,evening,0L,false));
+        for(var s:states)for(int a=0;a<LowryPeople.CAST;a++)for(int b=a+1;b<LowryPeople.CAST;b++){
+            var sa=LowryPeople.spot(s,a);var sb=LowryPeople.spot(s,b);if(sa==null||sb==null)continue;
+            double dx=sa.at().x-sb.at().x,dz=sa.at().z-sb.at().z,apart=Math.sqrt(dx*dx+dz*dz);
+            h.assertTrue(apart>=.9,"on "+s+", "+LowryTexts.NAMES[a]+" ("+a+") and "+LowryTexts.NAMES[b]+" ("+b+") are "+String.format("%.2f",apart)+" apart at "+sa.at()+" and "+sb.at());
+        }
+        h.succeed();
+    }
     /** Every one of Lowry's people has a painted sheet, and sits in a chair row at its seat's height facing the row's way, and in a coach
      * seat a pixel higher. */
     @GameTest(template="empty",batch="until_evening_people_faces",timeoutTicks=8000)

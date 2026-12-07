@@ -33,7 +33,8 @@ read is unchanged in every room: nothing below sets or settles a trait.
 
 ## The waiting room
 
-- Behind the frosted glass, a shape sits at the receptionist's desk, head down. It raises its head toward the reader at
+- (Removed in 0.4.786, owner: "it's supposed to be an empty waiting room"; see
+  [PLAYTEST_FIXES_0_4_786.md](PLAYTEST_FIXES_0_4_786.md).) Behind the frosted glass, a shape sits at the receptionist's desk, head down. It raises its head toward the reader at
   the counter and never gets up or slides the glass open. It is the reader's own.
 - The first time the reader uses the counter, it shows the sign-in sheet: "The sign-in sheet. The last line already has
   your name on it, in someone else's handwriting." After that the counter goes back to the calendar beyond it.

@@ -57,8 +57,8 @@ public final class HouseReadHall {
     /** Her two looks, as silhouette phases: fair and dark, one plainly unlike the reader's. */
     public static final int WOMAN_FAIR=11,WOMAN_DARK=12;
     public static boolean woman(int phase){return phase==WOMAN_FAIR||phase==WOMAN_DARK;}
-    /** Her face hopeful, hopeful as she speaks, a scowl, and the lean out into the hall. */
-    public static final int HOPEFUL=0,SPEAKING=1,SCOWL=2,LEAN=3;
+    /** Her face hopeful, hopeful as she speaks, a scowl, the lean out into the hall, and (0.4.786) the scowl as she speaks. */
+    public static final int HOPEFUL=0,SPEAKING=1,SCOWL=2,LEAN=3,SCOWL_SPEAKING=4;
     /** Her apartment, behind her door: the doorway she stands in, the child's coat and shoes by it, her light. */
     public static final BlockPos HOARD_DOORWAY=new BlockPos(4,0,-31),HOARD_COAT=new BlockPos(4,0,-30),HOARD_SHOES=new BlockPos(4,0,-32),HOARD_LIGHT=new BlockPos(6,2,-31);
 
@@ -200,6 +200,8 @@ public final class HouseReadHall {
             if(s.is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(p.serverLevel(),peep,s.setValue(HouseReadPropBlock.TURNED,false),F);heard(p,"hall_silent_lit",peep);}
         if(visit.contains("UnlatchAt")&&!visit.getBoolean("Unlatched")&&age>=visit.getInt("UnlatchAt")){visit.putBoolean("Unlatched",true);
             var l=p.serverLevel();var s=l.getBlockState(exit);if(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door)door.setOpen(null,l,s,exit,true);
+            // 0.4.786 (owner: "peephole remains after door has opened"): its peephole goes with the door, as at her door and the television's.
+            var peep=b.offset(EXIT.south().above());if(l.getBlockState(peep).is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(l,peep,Blocks.AIR.defaultBlockState(),F);
             HouseReadSites.sound(p,net.minecraft.sounds.SoundEvents.WOODEN_DOOR_OPEN,exit,.8f);heard(p,"hall_unlatched",exit);}
         // Through it, the door slams behind the reader; a moment later many hands start knocking on it from the hall's side; and a while
         // after that the hall is left behind. Once through, nothing else in the hall goes on.

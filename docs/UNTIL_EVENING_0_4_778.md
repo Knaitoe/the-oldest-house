@@ -22,6 +22,8 @@ Layout is unchanged. Protocol 215 adds two kinds of household furniture: the pay
 
 ## The content note
 
+Removed in 0.4.786: the mod's own warning at its start covers it (see [PLAYTEST_FIXES_0_4_786.md](PLAYTEST_FIXES_0_4_786.md)). As built in 0.4.778:
+
 As a reader comes aboard the coach for the first time, a note opens on the door, *"A note on the door"*, from the House:
 
 > CONTENT NOTE

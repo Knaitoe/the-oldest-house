@@ -83,12 +83,24 @@ public final class HallwayVariantsTests {
     @SafeVarargs private static void walk(GameTestHelper h,LabyrinthPlace place,List<Vec3>...routes) {
         var f=new Fixture(h,place);var reader=f.player("hall_walker");reader.setNoGravity(false);
         var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"walking chunks and entity sections are resident"));
+        if(place==LabyrinthPlace.PARALLEL_PASSAGE)seq.thenExecute(()->glassWhole(f));
         for(var route:routes) {
             var body=new Walk(f,reader,route);
             seq.thenExecute(()->{f.at(reader,.5,0,3.5);reader.setHealth(20);})
                 .thenWaitUntil(()->{body.tick();h.assertTrue(body.done(),"a body walks through the real doors: "+body.where());});
         }
         seq.thenSucceed();
+    }
+    /**
+     * 0.4.786 (owner: "glass is slightly broken on both sides of this hallway"): with its doors standing open, every pane of the glass
+     * between the two lanes reaches both its neighbours, and the doors stand in a solid frame.
+     */
+    private static void glassWhole(Fixture f){
+        for(int z=-6;z>=-32;z--)for(int y=1;y<=2;y++){var at=f.base.offset(0,y,z);var s=f.level.getBlockState(at);
+            if(s.is(Blocks.GLASS_PANE))f.h.assertTrue(s.getValue(IronBarsBlock.NORTH)&&s.getValue(IronBarsBlock.SOUTH),"the pane at "+z+","+y+" reaches both its neighbours: "+s);}
+        for(int z:new int[]{-11,-27}){
+            for(int dz:new int[]{-1,1})for(int y=1;y<=2;y++)f.h.assertTrue(f.level.getBlockState(f.base.offset(0,y,z+dz)).isCollisionShapeFullBlock(f.level,f.base.offset(0,y,z+dz)),"the door at "+z+" has a solid jamb at "+(z+dz)+","+y);
+            f.h.assertTrue(f.level.getBlockState(f.base.offset(0,2,z)).isCollisionShapeFullBlock(f.level,f.base.offset(0,2,z)),"and a solid head over it");}
     }
     @GameTest(template="empty",batch="hall_parallel",timeoutTicks=3000) public static void parallelPassageHasTwoWalkableWaysOn(GameTestHelper h){walk(h,LabyrinthPlace.PARALLEL_PASSAGE,
         route(p(.5,0,-1.5),p(-1.5,0,-3.5),p(-1.5,0,-17.5),p(-4.5,0,-17.5)),

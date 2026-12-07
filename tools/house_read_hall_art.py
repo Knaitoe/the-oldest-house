@@ -43,11 +43,20 @@ def tiles(out):
  im=Image.new('RGBA',(16,16),(52,64,72,200));d=ImageDraw.Draw(im);rng=_rng('water')
  for _ in range(26):d.point((rng.randrange(16),rng.randrange(16)),fill=rng.choice([(90,112,126,210),(40,50,58,200),(120,146,160,190)]))
  out['hall_water']=im
- # Wet wood: the door's paint dark with water, streaked.
- im=Image.new('RGBA',(16,16),'#4f3a2a');d=ImageDraw.Draw(im);rng=_rng('wet')
- for x in range(0,16,3):d.line((x,0,x,15),fill='#5d4633')
- for _ in range(18):d.point((rng.randrange(16),rng.randrange(16)),fill=rng.choice(['#6e8a96','#3f2e21']))
+ # The door's cream paint dark with water, run down in streaks. 0.4.786 (owner: "particles are slightly messed up for the water
+ # door"): this was dark brown wood, so on the cream doors the water read as two brown sticks.
+ im=Image.new('RGBA',(16,16),(176,171,156,255));d=ImageDraw.Draw(im);rng=_rng('wet')
+ for x in range(1,16,3):d.line((x,0,x,15),fill=(156,152,139,255))
+ for x in range(2,16,5):d.line((x,rng.randrange(6),x,15),fill=(198,206,206,255))
+ for _ in range(12):d.point((rng.randrange(16),rng.randrange(16)),fill=rng.choice([(214,224,228,255),(146,142,130,255)]))
  out['hall_wet']=im
+ # 0.4.786: water running down the face, thin and clear: pale, with a light catching it along its length.
+ im=Image.new('RGBA',(16,16),(176,204,218,150));d=ImageDraw.Draw(im);rng=_rng('trickle')
+ for x in range(16):
+  if x%4==1:d.line((x,0,x,15),fill=(236,246,250,210))
+  elif x%4==3:d.line((x,0,x,15),fill=(132,164,182,170))
+ for _ in range(10):d.point((rng.randrange(16),rng.randrange(16)),fill=(250,253,255,230))
+ out['hall_trickle']=im
  # The peephole's lens: lit warm, or black.
  im=Image.new('RGBA',(16,16),'#ffe2a0');d=ImageDraw.Draw(im);d.rectangle((5,5,10,10),fill='#fff3cf')
  out['peep_lit']=im
@@ -119,9 +128,10 @@ def models(model,cube,faced):
  M('under_blue_turned',[C([0,0,0],[16,.2,2],'hall_shadow')],layer='cutout')
  # Under the water door: a dry dark gap, a seep, spreading, and a wide pool with the door's face bowed out above it.
  M('under_water',[C([0,0,0],[16,.2,1],'hall_shadow')],layer='cutout')
- M('under_water_lifted_1',[C([0,0,0],[16,.2,1],'hall_shadow'),C([5,0,1],[11,.25,3],'hall_water')],layer='translucent')
- M('under_water_lifted_2',[C([0,0,0],[16,.2,1],'hall_shadow'),C([2,0,1],[14,.25,6],'hall_water')],layer='translucent')
- M('under_water_lifted_3',[C([0,0,1.5],[16,.25,10],'hall_water'),C([1,0,0],[15,16,1.5],'hall_wet')],layer='translucent')
+ # 0.4.786: the water from the peephole runs on down the lower half of the door into the seep.
+ M('under_water_lifted_1',[C([0,0,0],[16,.2,1],'hall_shadow'),C([5,0,1],[11,.25,3],'hall_water'),C([7.5,.22,0],[8.5,16,.25],'hall_trickle')],layer='translucent')
+ M('under_water_lifted_2',[C([0,0,0],[16,.2,1],'hall_shadow'),C([2,0,1],[14,.25,6],'hall_water'),C([7.4,.22,0],[8.6,16,.3],'hall_trickle')],layer='translucent')
+ M('under_water_lifted_3',[C([0,0,1.5],[16,.25,10],'hall_water'),C([1,0,0],[15,16,1.5],'hall_wet'),C([7.4,.27,1.5],[8.6,16,1.7],'hall_trickle')],layer='translucent')
  # The peephole, at eye height in the door's upper half: a brass ring round a lens.
  def ring(z0,z1):
   return [C([7,10,z0],[9,10.5,z1],'brass'),C([7,8.5,z0],[9,9,z1],'brass'),C([7,9,z0],[7.5,10,z1],'brass'),C([8.5,9,z0],[9,10,z1],'brass')]
@@ -130,9 +140,11 @@ def models(model,cube,faced):
   t='_turned' if turned else ''
   M('peephole'+t,ring(0,.5)+[lens(0,.3)],layer='cutout')
   # 1: streaks down the face from the hole; 2: water pouring out of it; 3: pouring, the face bowed out round it.
-  M('peephole'+t+'_lifted_1',ring(0,.5)+[lens(0,.3),C([7.6,0,0],[8.2,8.5,.2],'hall_wet'),C([8.4,2,0],[8.8,8.5,.15],'hall_wet')],layer='translucent')
-  M('peephole'+t+'_lifted_2',ring(0,.5)+[lens(0,.3),C([7.4,0,0],[8.6,8.5,.3],'hall_water'),C([7.6,6,.5],[8.4,9,2],'hall_water')],layer='translucent')
-  M('peephole'+t+'_lifted_3',[C([1,0,0],[15,16,1.2],'hall_wet')]+ring(1.2,1.7)+[lens(1.2,1.5),C([7.4,0,1.2],[8.6,8.5,1.5],'hall_water'),C([7.6,6,1.7],[8.4,9,3.2],'hall_water')],layer='translucent')
+  # 0.4.786: what runs down the face is water (hall_trickle), not wet wood or the stain on the carpet, and it runs on down the lower
+  # half of the door to where it pools (the foot's models below).
+  M('peephole'+t+'_lifted_1',ring(0,.5)+[lens(0,.3),C([7.6,0,0],[8.2,8.5,.2],'hall_trickle'),C([8.4,2,0],[8.8,8.5,.15],'hall_trickle')],layer='translucent')
+  M('peephole'+t+'_lifted_2',ring(0,.5)+[lens(0,.3),C([7.4,0,0],[8.6,8.5,.3],'hall_trickle'),C([7.6,6,.5],[8.4,9,2],'hall_trickle')],layer='translucent')
+  M('peephole'+t+'_lifted_3',[C([1,0,0],[15,16,1.2],'hall_wet')]+ring(1.2,1.7)+[lens(1.2,1.5),C([7.4,0,1.2],[8.6,8.5,1.5],'hall_trickle'),C([7.6,6,1.7],[8.4,9,3.2],'hall_trickle')],layer='translucent')
  # "hit me", low on the kid's door: a thin decal against the door's face.
  M('carving',[{'from':[1,2,0],'to':[15,9,.1],'faces':{'south':{'texture':'#hall_carving','uv':[0,0,14,7]},'north':{'texture':'#hall_carving','uv':[0,0,14,7]}}}],layer='cutout')
  # The lamp over a door: a glass shade on a short brass stem from the ceiling.

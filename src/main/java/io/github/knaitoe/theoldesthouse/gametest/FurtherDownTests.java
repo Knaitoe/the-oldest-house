@@ -257,7 +257,8 @@ public final class FurtherDownTests {
               h.assertTrue(DoorSounds.knock(p,LabyrinthData.get(p.server),door(p,"on")),"the reader knocks again");})
           .thenIdle(15).thenExecute(()->h.assertTrue(heard(p,"hall_unlatched")==0,"the latch takes a moment"))
           .thenWaitUntil(()->h.assertTrue(heard(p,"hall_unlatched")==1,"then the latch goes"))
-          .thenExecute(()->{h.assertTrue(hall(p).getBlockState(b[0].offset(HouseReadHall.EXIT)).getValue(DoorBlock.OPEN),"the door opens onto the hall onward");h.assertTrue(HouseReadStory.ready(p,FD),"and the room is done");h.assertTrue(heard(p,"hall_silent_reply")==1,"it answered once");})
+          .thenExecute(()->{h.assertTrue(hall(p).getBlockState(b[0].offset(HouseReadHall.EXIT)).getValue(DoorBlock.OPEN),"the door opens onto the hall onward");
+              h.assertTrue(hall(p).getBlockState(b[0].offset(HouseReadHall.EXIT.south().above())).isAir(),"0.4.786 (owner: \"peephole remains after door has opened\"): its peephole goes with it");h.assertTrue(HouseReadStory.ready(p,FD),"and the room is done");h.assertTrue(heard(p,"hall_silent_reply")==1,"it answered once");})
           .thenSucceed();
     }
 
@@ -582,11 +583,15 @@ public final class FurtherDownTests {
     /** The room's age the first time this reader is shown a written line on the action bar, watched tick by tick. */
     static int[] shown(GameTestHelper h,ServerPlayer p,BlockPos[] b,String line,boolean[] style){int[] when={-1};h.onEachTick(()->{if(b[0]==null)return;for(var x:sent(p))if(x instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket chat&&chat.content().getString().equals(line)&&when[0]<0){when[0]=age(p);
             var st=chat.content().getStyle();style[0]=chat.overlay()&&st.isItalic()&&net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.GRAY).equals(st.getColor());}});return when;}
+    /** The same for several lines at once, from the one stream of packets: the age each was first shown, and whether it was written so. */
+    static int[] shownEach(GameTestHelper h,ServerPlayer p,BlockPos[] b,String[] lines,boolean[] style){int[] when=new int[lines.length];Arrays.fill(when,-1);h.onEachTick(()->{if(b[0]==null)return;
+            for(var x:sent(p))if(x instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket chat)for(int i=0;i<lines.length;i++)if(chat.content().getString().equals(lines[i])&&when[i]<0){when[i]=age(p);
+                var st=chat.content().getStyle();style[i]=chat.overlay()&&st.isItalic()&&net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.GRAY).equals(st.getColor());}});return when;}
 
     @GameTest(template="empty",batch="further_down_woman",timeoutTicks=4000)
     public static void theOldWomanOpensToAKnockAndShutsItInTheirFace(GameTestHelper h){
         var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_woman");BlockPos[] b={null};int[] knocked={-1};boolean[] style={false};
-        var chain=track(h,p,"hall_chain");var slam=track(h,p,"hall_slam");var line=shown(h,p,b,"“Danny? You've got your key, love.”",style);
+        var chain=track(h,p,"hall_chain");var slam=track(h,p,"hall_slam");boolean[] styled={false,false};var said=shownEach(h,p,b,new String[]{"“Danny? You've got your key, love.”","“You're not Danny.”"},styled);
         h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],WOMAN.foot());})
           .thenIdle(5).thenExecute(()->{h.assertTrue(knock(p,WOMAN),"the reader knocks on the old woman's door");knocked[0]=age(p);
               h.assertTrue(HouseReadHall.through(p,door(p,WOMAN))==null,"nothing carries through it");})
@@ -599,16 +604,24 @@ public final class FurtherDownTests {
           .thenExecute(()->{h.assertTrue(age(p)-knocked[0]==35,"at +35: "+(age(p)-knocked[0]));var w=women(p,b[0]);h.assertTrue(w.size()==1,"she is in her doorway: "+w.size());
               h.assertTrue(w.get(0).position().distanceTo(Vec3.atBottomCenterOf(b[0].offset(HouseReadHall.HOARD_DOORWAY)))<.3,"just inside it");
               h.assertTrue(w.get(0).gesture()==HouseReadHall.HOPEFUL,"her face hopeful");})
-          .thenWaitUntil(()->h.assertTrue(line[0]>=0,"her line, face to face"))
-          .thenExecute(()->{h.assertTrue(line[0]-knocked[0]==45&&style[0],"written on the action bar, quoted, gray and italic, at +45: "+(line[0]-knocked[0]));})
+          .thenWaitUntil(()->h.assertTrue(said[0]>=0,"her line, face to face"))
+          .thenExecute(()->{h.assertTrue(said[0]-knocked[0]==45&&styled[0],"written on the action bar, quoted, gray and italic, at +45: "+(said[0]-knocked[0]));})
           .thenWaitUntil(()->h.assertTrue(!women(p,b[0]).isEmpty()&&women(p,b[0]).get(0).gesture()==HouseReadHall.SCOWL,"she sees who it is"))
           .thenExecute(()->h.assertTrue(age(p)-knocked[0]==85,"at +85: "+(age(p)-knocked[0])))
-          .thenWaitUntil(()->h.assertTrue(age(p)>=knocked[0]+112,"the lean"))
+          // 0.4.786 (owner: "give the old woman a brief pause and a \"you're not danny,\" before she lunges and retreats").
+          .thenWaitUntil(()->h.assertTrue(age(p)>=knocked[0]+110,"a moment more"))
+          .thenExecute(()->{var w=women(p,b[0]);h.assertTrue(w.size()==1&&w.get(0).gesture()==HouseReadHall.SCOWL&&said[1]<0,"she stops, scowling, and says nothing yet");
+              h.assertTrue(w.get(0).position().distanceTo(Vec3.atBottomCenterOf(b[0].offset(HouseReadHall.HOARD_DOORWAY)))<.3,"still in her doorway");})
+          .thenWaitUntil(()->h.assertTrue(said[1]>=0,"then her second line"))
+          .thenExecute(()->{h.assertTrue(said[1]-knocked[0]==115&&styled[1],"\"You're not Danny.\" on the action bar, quoted, gray and italic, at +115: "+(said[1]-knocked[0]));
+              var w=women(p,b[0]);h.assertTrue(w.size()==1&&w.get(0).gesture()==HouseReadHall.SCOWL_SPEAKING,"said scowling");
+              h.assertTrue(w.get(0).position().distanceTo(Vec3.atBottomCenterOf(b[0].offset(HouseReadHall.HOARD_DOORWAY)))<.3,"from her doorway, before the lunge");})
+          .thenWaitUntil(()->h.assertTrue(age(p)>=knocked[0]+142,"the lean"))
           .thenExecute(()->{var w=women(p,b[0]);h.assertTrue(w.size()==1&&w.get(0).gesture()==HouseReadHall.LEAN,"she leans out");
               double d=w.get(0).getEyePosition().distanceTo(p.getEyePosition());h.assertTrue(d<1.2,"close enough to fill the reader's view: "+d);})
           .thenWaitUntil(()->h.assertTrue(slam.size()==1,"she slams the door"))
           .thenIdle(1).thenExecute(()->{
-              h.assertTrue(slam.get(0)-knocked[0]==125,"at +125: "+slam);h.assertTrue(!open(p,b[0],WOMAN),"the door shut");
+              h.assertTrue(slam.get(0)-knocked[0]==155,"at +155: "+slam);h.assertTrue(!open(p,b[0],WOMAN),"the door shut");
               h.assertTrue(women(p,b[0]).isEmpty(),"and she is gone from the hall");
               h.assertTrue(at(p,b[0],WOMAN.foot().above()).getValue(HouseReadPropBlock.TURNED),"its peephole black at once");})
           .thenSucceed();
@@ -648,11 +661,11 @@ public final class FurtherDownTests {
         var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_lean");BlockPos[] b={null};int[] knocked={-1};var slam=track(h,p,"hall_slam");
         h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],WOMAN.foot());})
           .thenIdle(5).thenExecute(()->{h.assertTrue(knock(p,WOMAN),"the reader knocks");knocked[0]=age(p);standAt(p,b[0],new BlockPos(-2,0,-24));})
-          .thenWaitUntil(()->h.assertTrue(age(p)>=knocked[0]+112,"the lean"))
+          .thenWaitUntil(()->h.assertTrue(age(p)>=knocked[0]+HouseReadHallDoors.W_LEAN+HouseReadHallDoors.LEAN_TICKS+1,"the lean"))
           .thenExecute(()->{var w=women(p,b[0]);h.assertTrue(w.size()==1,"she leans out");var door=Vec3.atBottomCenterOf(b[0].offset(WOMAN.door));
               double d=Math.hypot(w.get(0).getX()-door.x,w.get(0).getZ()-door.z);h.assertTrue(d<=2.51,"no further than two and a half blocks from her door: "+d);})
           .thenWaitUntil(()->h.assertTrue(slam.size()==1,"the slam still comes"))
-          .thenExecute(()->{h.assertTrue(slam.get(0)-knocked[0]==125,"on time: "+slam);h.assertTrue(women(p,b[0]).isEmpty(),"nothing is left standing in the hall");})
+          .thenExecute(()->{h.assertTrue(slam.get(0)-knocked[0]==HouseReadHallDoors.W_SLAM,"on time: "+slam);h.assertTrue(women(p,b[0]).isEmpty(),"nothing is left standing in the hall");})
           .thenSucceed();
     }
 
@@ -667,7 +680,7 @@ public final class FurtherDownTests {
           .thenIdle(100).thenExecute(()->{h.assertTrue(slam.isEmpty(),"nothing goes on without them");HouseReadTests.seed(p,FD,from);standAt(p,b[0],WOMAN.foot());})
           .thenIdle(5).thenExecute(()->h.assertTrue(women(p,b[0]).size()==1,"back, she is there, once: "+women(p,b[0]).size()))
           .thenWaitUntil(()->h.assertTrue(slam.size()==1,"and the slam comes"))
-          .thenExecute(()->h.assertTrue(slam.get(0)-knocked[0]==125&&women(p,b[0]).isEmpty(),"on the room's own time: "+slam))
+          .thenExecute(()->h.assertTrue(slam.get(0)-knocked[0]==HouseReadHallDoors.W_SLAM&&women(p,b[0]).isEmpty(),"on the room's own time: "+slam))
           .thenSucceed();
     }
 
@@ -981,7 +994,7 @@ public final class FurtherDownTests {
           .thenIdle(8).thenExecute(()->h.assertTrue(knock(p,WOMAN),"and again before she comes"))
           .thenIdle(14).thenExecute(()->h.assertTrue(knock(p,WOMAN),"and once more"))
           .thenWaitUntil(()->h.assertTrue(slam.size()==1,"the slam"))
-          .thenExecute(()->{h.assertTrue(slam.get(0)-knocked[0]==125,"on the first knock's time: "+slam);h.assertTrue(cried[0]==0&&shifted.isEmpty(),"and no crying yet");})
+          .thenExecute(()->{h.assertTrue(slam.get(0)-knocked[0]==HouseReadHallDoors.W_SLAM,"on the first knock's time: "+slam);h.assertTrue(cried[0]==0&&shifted.isEmpty(),"and no crying yet");})
           .thenSucceed();
     }
 }

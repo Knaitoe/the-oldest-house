@@ -186,8 +186,6 @@ public final class UntilEvening {
     public static final int DEPTH=10;
     public static boolean dealable(LabyrinthData d,UUID reader){return dealable(d.returnDepth(reader));}
     public static boolean dealable(int depth){return depth>=DEPTH;}
-    /** 0.4.778: how often, while the coach waits on the note, each reader aboard is told why. */
-    static final int NOTE_CUE=40;
     /** A reader inside who has stepped down onto the bay in this copy's run: the way back is gone. */
     public static boolean locked(ServerPlayer p){
         if(!LiteraryVignettes.inside(p,PLACE)||LiteraryVignettes.current(p)!=PLACE)return false;
@@ -281,9 +279,6 @@ public final class UntilEvening {
     public static boolean use(ServerPlayer p,BlockPos pos,net.minecraft.world.level.block.state.BlockState s){
         if(LiteraryVignettes.current(p)!=PLACE)return false;var b=LiteraryVignettes.base(p,PLACE);if(b==null)return false;
         if(LowryBlock.is(s,LowryBlock.Kind.REAR_DOOR)||LowryBlock.is(s,LowryBlock.Kind.REAR_DOOR_TOP))return rearDoor(p,b,pos);
-        // 0.4.778: a reader who put the note away unread, and has not stepped down, is given it again for anything else they use; the rear
-        // door still takes them home.
-        if(noteAgain(p,run(b)))return true;
         if(LowryBlock.is(s,LowryBlock.Kind.KIOSK_COFFEE)||LowryBlock.is(s,LowryBlock.Kind.KIOSK_CANDY)||LowryBlock.is(s,LowryBlock.Kind.KIOSK_REGISTER))return kiosk(p,b,pos,s);
         if(LowryBlock.is(s,LowryBlock.Kind.CHAIR_ROW))return lieDown(p,b,pos);
         if(LowryBlock.is(s,LowryBlock.Kind.BOX)){var r=run(b);int i=LowrySite.BOXES.indexOf(pos.subtract(b));return r!=null&&i>=0&&LowryBox.open(p,r,LowryPeople.Camp.values()[i]);}
@@ -406,16 +401,6 @@ public final class UntilEvening {
         send(p,r);save(l,r);
         // 0.4.777: a reader whose ticket the driver has torn is not given another (LowryOut).
         if(!r.boarded.contains(p.getUUID())&&!LowryThings.has(p,LowryRegistry.TICKET.get(),r.id,own))LowryThings.lend(p,LowryThings.ticket(p),r.id,own);
-        // 0.4.778: the content note, for a reader who has never read it to the end.
-        if(!own.getBoolean("Read_ContentNote"))LiteraryVignettes.open(p,PLACE,own,"ContentNote",LowryTexts.contentNote(),p.blockPosition());
-    }
-    /** 0.4.778: whether this reader has read the note on the coach's door to the end, on this stay or an earlier one. */
-    public static boolean noted(ServerPlayer p){return LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),PLACE).getBoolean("Read_ContentNote");}
-    /** 0.4.778: a reader who put the note away unread and has not stepped down is given it again, by a hand on anything aboard (use)
-     * or on anyone (LowryPeople.talk). True: it was given. */
-    static boolean noteAgain(ServerPlayer p,@Nullable Run r){
-        if(r==null||r.committed.contains(p.getUUID())||noted(p))return false;
-        LiteraryVignettes.open(p,PLACE,"ContentNote",LowryTexts.contentNote(),p.blockPosition());return true;
     }
     /** A reader logging back in to a copy still running comes in as on arrival: aboard the coach the ride is in, and fresh if the ride is
      * a new one. One whose copy was let go arrives again (LiteraryVignettes.returned). */
@@ -473,10 +458,6 @@ public final class UntilEvening {
                 // 0.4.777: and so does the road out.
                 if(r.leg==LowryRide.Leg.OUT)r.legStart++;
             }else r.empty=0;
-            // 0.4.778: the first leg's clock stands while anyone aboard has not read the note on the door. The road is sent each tick so it
-            // stands for them too, and every two seconds each reader is told why.
-            if(r.leg==LowryRide.Leg.TO_KIOSK&&in.stream().anyMatch(q->!noted(q))){r.legStart=Math.min(r.legStart+1,now);send(l,r);
-                if(now%NOTE_CUE==0)for(var q:in)q.displayClientMessage(net.minecraft.network.chat.Component.literal(noted(q)?LowryTexts.NOTE_OTHERS:LowryTexts.NOTE_WAITS),true);}
             ride(l,r,in,now);
             // 0.4.777: the bus out (LowryOut); once the last reader on the roll is out the stay is over.
             LowryOut.tick(l,r,in);if(r.ended){reset(l,r);RUNS.remove(r.base.asLong());continue;}

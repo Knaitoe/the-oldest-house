@@ -21,14 +21,6 @@ public final class LowryTexts {
             "Through passengers wait in the waiting room. Staff only past the steel door.\n\nThe next service is posted on the board."));
     }
 
-    // ------------------------------------------------------------------------------------------------ 0.4.778: the content note
-    /** On the coach's door as a reader comes aboard, until they have read it to the end (UntilEvening.arrive). */
-    public static ItemStack contentNote(){
-        return HouseWriting.book("A note on the door","The House",pages(
-            "CONTENT NOTE\n\nStarvation and death by cold, of adults and of children. People eating their dead: it is said and never shown, and you can take part knowingly. A beating you can join or stand against. Nothing sexual. No killing or butchery is shown.",
-            "One sitting of forty-five minutes to an hour, kept if you log out. Until you step down at the terminal you can leave by the coach's rear door. After that the ways out are the bus out and the cut."));
-    }
-
     /** 0.4.778: one of the six, to a reader whose party has lost someone down the cut. */
     public static String wentDown(String name){return name+" went down the cut. Nobody's come back up it.";}
 
@@ -194,9 +186,6 @@ public final class LowryTexts {
         DRIVER_CALL="Last stop before Lowry. Anybody wants anything, now's the time.",
         DRIVER_WAITING="I'm not going anywhere without you. Go on.";
     public static final String ASLEEP="Asleep.";
-    /** 0.4.778: while the coach waits on the note, to a reader who has not read it, and to the others. */
-    public static final String NOTE_WAITS="The coach waits until you have read the note on the door. A hand on anything aboard, or on anyone, opens it again.",
-        NOTE_OTHERS="The coach waits until everyone aboard has read the note on the door.";
     /** 0.4.772: a hand on another camp's chairs from day 2, and on chairs somebody is in. */
     public static String notYours(LowryPeople.Camp camp){return "Those chairs are "+switch(camp){case CORLISS->"Corliss";case SUMNER_FALLS->"Sumner Falls";default->"Gannett";}+"'s.";}
     public static final String TAKEN="Somebody is there.";

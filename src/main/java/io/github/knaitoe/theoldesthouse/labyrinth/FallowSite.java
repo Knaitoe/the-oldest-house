@@ -167,9 +167,12 @@ public final class FallowSite {
     static void farm(ServerLevel l,BlockPos b,Random rnd){
         clearGround(l,b,-42,WINDBREAK_Z-1,-14,FARM_N-4,Blocks.GRASS_BLOCK.defaultBlockState());
         clearGround(l,b,FARM_DRIVE_X-1,SHOULDER_N-1,FARM_DRIVE_X+1,FARM_S-1,mat("gravel"));
-        // The windbreak: a row of broad trees with a gap where the drive goes through.
+        // 0.4.786: the near pad's track crosses the yard, so the yard is laid round it (it was grassed over when the farmhouse was built again).
+        track(l,b,PAD_A.getX(),WINDBREAK_Z,FARM_N-4);
+        // The windbreak: a row of broad trees with a gap where the drive goes through, and (0.4.786, owner: "single tree in fallow is
+        // misplaced") another where the near pad's track does; one stood in the track. A gap is cleared to the treetops.
         for(int x=-40;x<=-16;x+=3){
-            if(Math.abs(x-FARM_DRIVE_X)<3)continue;
+            if(Math.abs(x-FARM_DRIVE_X)<3||x>=PAD_A.getX()-1&&x<=PAD_A.getX()+2){for(int y=0;y<=8;y++)set(l,b,x,y,WINDBREAK_Z,AIR);continue;}
             int h=5+rnd.nextInt(2);
             for(int y=0;y<h;y++)set(l,b,x,y,WINDBREAK_Z,Blocks.OAK_LOG.defaultBlockState());
             var leaves=Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);
@@ -218,6 +221,11 @@ public final class FallowSite {
         set(l,b,FARM_DRIVE_X+2,0,SHOULDER_N-1,fit(FallowBlock.Kind.FARM,Direction.SOUTH,3));
     }
 
+    /** A pad's track, two worn ruts with weeds between them, in columns cx and cx+1 from row z0 north to row z1. */
+    static void track(ServerLevel l,BlockPos b,int cx,int z0,int z1){
+        for(int z=z0;z>=z1;z--){set(l,b,cx,-1,z,mat("track"));set(l,b,cx,0,z,AIR);set(l,b,cx+1,-1,z,mat("track"));set(l,b,cx+1,0,z,AIR);}
+    }
+
     /** A door, its lower half at the cell and its upper above, facing out of the wall it is set in. */
     static void door(ServerLevel l,BlockPos b,BlockPos at,Direction out){
         var d=Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING,out).setValue(DoorBlock.HINGE,DoorHingeSide.LEFT).setValue(DoorBlock.OPEN,false);
@@ -229,7 +237,7 @@ public final class FallowSite {
     static void pad(ServerLevel l,BlockPos b,BlockPos c){
         int cx=c.getX(),cz=c.getZ(),h=PAD_HALF;
         // The track: two worn ruts with weeds between them, from the road's shoulder to the gate.
-        for(int z=SHOULDER_N-1;z>cz+h;z--){set(l,b,cx,-1,z,mat("track"));set(l,b,cx,0,z,AIR);set(l,b,cx+1,-1,z,mat("track"));set(l,b,cx+1,0,z,AIR);}
+        track(l,b,cx,SHOULDER_N-1,cz+h+1);
         clearGround(l,b,cx-h,cz-h,cx+h,cz+h,mat("gravel"));
         for(int x=cx-h;x<=cx+h;x++)for(int z=cz-h;z<=cz+h;z++){
             boolean edgeX=x==cx-h||x==cx+h,edgeZ=z==cz-h||z==cz+h;

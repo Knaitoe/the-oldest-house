@@ -286,7 +286,8 @@ The read and the account are unchanged.
 
 From the owner's playtest notes (see [PLAYTEST_NOTES_0_4_769.md](PLAYTEST_NOTES_0_4_769.md)):
 
-- **One parent.** The one who cooked and the shape in the front-room chair are one person, drawn as a person, not a shadow.
+- **One parent.** The one who cooked and the shape in the front-room chair are one person, drawn as a person, not a shadow
+  (0.4.786: a silhouette again, holding a long thin thing; see [PLAYTEST_FIXES_0_4_786.md](PLAYTEST_FIXES_0_4_786.md)).
   Before the whistle they chop at the counter behind the kitchen window; after it they sit in the chair by the front window
   facing the yard, get up once to put a hand on the glass and once to carry the plate to the table. The second shape in the chair
   is gone.

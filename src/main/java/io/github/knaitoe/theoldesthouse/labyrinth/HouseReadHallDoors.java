@@ -217,12 +217,14 @@ public final class HouseReadHallDoors {
     }
 
     // ------------------------------------------------------------------------------------------------ the old woman
-    /** Her beats, in ticks from her first knock: the light under the door, the chain, the door, her line, she sees who it is, the lean, the slam. */
-    public static final int W_LIGHT=10,W_CHAIN=25,W_OPEN=35,W_LINE=45,W_SEES=85,W_LEAN=105,W_SLAM=125;
+    /** Her beats, in ticks from her first knock: the light under the door, the chain, the door, her line, she sees who it is, (0.4.786,
+     * owner: "give the old woman a brief pause and a "you're not danny," before she lunges and retreats") a pause and her second line,
+     * the lean, the slam. */
+    public static final int W_LIGHT=10,W_CHAIN=25,W_OPEN=35,W_LINE=45,W_SEES=85,W_NOT=115,W_LEAN=135,W_SLAM=155;
     /** How far short of the reader's eyes her face comes, how far from her door she leans at most, and over how many ticks. */
     public static final double LEAN_SHORT=.7,LEAN_MOST=2.5;
     public static final int LEAN_TICKS=6;
-    static final String LINE="Danny? You've got your key, love.",CRYING="Behind the door, she is crying.";
+    static final String LINE="Danny? You've got your key, love.",NOT_DANNY="You're not Danny.",CRYING="Behind the door, she is crying.";
     /** Her two skins' own colours, fair and dark, as tools/paint_house_read_cast.py paints them. */
     private static final int FAIR_SKIN=0xE9CDB9,DARK_SKIN=0x5B3B2B;
     /** Her look for a reader: whichever of her two skins is further from the reader's own tone; one the House has not read gets the fair. */
@@ -248,9 +250,10 @@ public final class HouseReadHallDoors {
             visit.putInt("WomanSkin",womanSkin(HouseReadKitchen.tone(LabyrinthData.get(p.server),p.getUUID())));HouseReadHall.heard(p,"hall_woman_open",door);}
         if(beat==3&&since>=W_LINE){beat++;HouseReadSites.called(p,LINE);HouseReadHall.heard(p,"hall_woman_line",door);}
         if(beat==4&&since>=W_SEES){beat++;HouseReadHall.heard(p,"hall_woman_sees",door);}
-        if(beat==5&&since>=W_LEAN){beat++;HouseReadHall.heard(p,"hall_woman_lean",door);}
+        if(beat==5&&since>=W_NOT){beat++;HouseReadSites.called(p,NOT_DANNY);HouseReadHall.heard(p,"hall_woman_not",door);}
+        if(beat==6&&since>=W_LEAN){beat++;HouseReadHall.heard(p,"hall_woman_lean",door);}
         // The slam waits for a reader standing in her doorway to be out of it.
-        if(beat==6&&since>=W_SLAM&&!doorway(p,door)){beat++;visit.putBoolean("WomanSlammed",true);
+        if(beat==7&&since>=W_SLAM&&!doorway(p,door)){beat++;visit.putBoolean("WomanSlammed",true);
             if(visit.hasUUID("Woman")&&l.getEntity(visit.getUUID("Woman")) instanceof LiteraryActor a)a.discard();visit.remove("Woman");
             var s=l.getBlockState(door);if(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)l.setBlock(door,s.setValue(net.minecraft.world.level.block.DoorBlock.OPEN,false),Block.UPDATE_ALL);
             LiteraryVignettes.heard(p,HouseReadRegistry.SLAM.get(),door.above(),1f,1f);HouseReadHall.heard(p,"hall_slam",door);
@@ -258,12 +261,12 @@ public final class HouseReadHallDoors {
             BuildBlocks.set(l,foot.above(),HouseReadRooms.part(HouseReadPropBlock.Part.PEEPHOLE).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()).setValue(HouseReadPropBlock.TURNED,true),F);
             BuildBlocks.set(l,foot,HouseReadRooms.part(HouseReadPropBlock.Part.UNDER_LIGHT).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()),F);}
         visit.putInt("WomanBeat",beat);
-        if(beat<3||beat>6)return;
+        if(beat<3||beat>7)return;
         // From the door opening to the slam she stands in her doorway, found by her UUID, and stood there again if she is missing.
         var a=standing(p,b,visit);if(a==null)return;
-        int gesture=beat==3?HouseReadHall.HOPEFUL:beat==4?HouseReadHall.SPEAKING:beat==5?HouseReadHall.SCOWL:HouseReadHall.LEAN;if(a.gesture()!=gesture)a.gesture(gesture);
+        int gesture=switch(beat){case 3->HouseReadHall.HOPEFUL;case 4->HouseReadHall.SPEAKING;case 5->HouseReadHall.SCOWL;case 6->HouseReadHall.SCOWL_SPEAKING;default->HouseReadHall.LEAN;};if(a.gesture()!=gesture)a.gesture(gesture);
         var home=Vec3.atBottomCenterOf(b.offset(HouseReadHall.HOARD_DOORWAY));var at=home;
-        if(beat==6){double t=Math.min(1,(since-W_LEAN)/(double)LEAN_TICKS);var to=lean(p,b);at=home.add(to.subtract(home).scale(t));}
+        if(beat==7){double t=Math.min(1,(since-W_LEAN)/(double)LEAN_TICKS);var to=lean(p,b);at=home.add(to.subtract(home).scale(t));}
         var eyes=p.getEyePosition();float yaw=(float)(Math.toDegrees(Math.atan2(eyes.z-at.z,eyes.x-at.x))-90);
         a.moveTo(at.x,at.y,at.z,yaw,0);a.setYHeadRot(yaw);a.yBodyRot=yaw;
     }
@@ -299,7 +302,7 @@ public final class HouseReadHallDoors {
         if(visit.contains("WomanKnockedAt")&&!visit.getBoolean("WomanSlammed")){var flat=HouseReadHall.Flat.WOMAN;var door=b.offset(flat.door);var foot=b.offset(flat.foot());
             if(visit.hasUUID("Woman")&&l.getEntity(visit.getUUID("Woman")) instanceof LiteraryActor a)a.discard();visit.remove("Woman");
             for(var a:l.getEntitiesOfClass(LiteraryActor.class,HouseReadHall.bounds(b).inflate(8),a->a.role()==LiteraryActor.SILHOUETTE&&HouseReadHall.woman(a.phase())&&a.owner().filter(p.getUUID()::equals).isPresent()))a.discard();
-            shut(l,door);visit.putBoolean("WomanSlammed",true);visit.putInt("WomanBeat",7);
+            shut(l,door);visit.putBoolean("WomanSlammed",true);visit.putInt("WomanBeat",8);
             if(!l.getBlockState(foot.above()).is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(l,foot.above(),HouseReadRooms.part(HouseReadPropBlock.Part.PEEPHOLE).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()).setValue(HouseReadPropBlock.TURNED,true),F);
             if(!l.getBlockState(foot).is(HouseReadRegistry.FITTING.get()))BuildBlocks.set(l,foot,HouseReadRooms.part(HouseReadPropBlock.Part.UNDER_LIGHT).setValue(HorizontalDirectionalBlock.FACING,flat.facing().getOpposite()),F);}
         if(visit.contains("TvOpenAt")&&!visit.getBoolean("TvSlammed")){var flat=HouseReadHall.Flat.TELEVISION;var foot=b.offset(flat.foot());

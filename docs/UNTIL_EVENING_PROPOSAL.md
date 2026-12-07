@@ -294,8 +294,8 @@ Eight parts, each playable and checked before the next:
 
 Starvation; death by cold; people eating their dead, said and not shown; the reader can do so knowingly. A beating the reader can
 take part in or stand against. Children are not spared: Daniel can die of hunger or cold, and Lyle, fifteen, is the one Rudd takes
-on day 19. Nothing sexual, and no killing or butchery on screen, for anyone. The door carries the content note
-before the bus, in the manner of Borrasca's trailhead.
+on day 19. Nothing sexual, and no killing or butchery on screen, for anyone. The door carried the content note
+before the bus, in the manner of Borrasca's trailhead, until 0.4.786, which left it to the mod's own warning at its start.
 
 ## Approaches
 

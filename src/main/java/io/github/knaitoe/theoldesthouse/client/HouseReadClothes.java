@@ -20,7 +20,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** Only an actually borrowed garment is drawn. No skin pixel, face or later House double is changed. */
+/** Only an actually borrowed garment is drawn (0.4.786: and Gil's coat from Until Evening, worn). No skin pixel, face or later House double is changed. */
 public final class HouseReadClothes extends RenderLayer<AbstractClientPlayer,PlayerModel<AbstractClientPlayer>> {
     public static final ModelLayerLocation STANDARD=new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"read_coat"),"main"),SLIM=new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"read_coat_slim"),"main");
     private final ModelPart cloth;
@@ -67,13 +67,18 @@ public final class HouseReadClothes extends RenderLayer<AbstractClientPlayer,Pla
     public static void coat(net.minecraft.client.model.HumanoidModel<?> body,ModelPart cloth,String type,PoseStack pose,MultiBufferSource out,int light){
         var tex=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/entity/house_read/"+type+".png");
         var worn=HouseReadWardrobe.byId(type);if(worn!=null&&worn.outfit()){outfit(body,cloth,worn.cut(),tex,pose,out,light);return;}
+        var garment=HouseReadWardrobe.byId(type);coat(body,cloth,tex,garment==null?HouseReadWardrobe.Cut.LONG:garment.cut(),pose,out,light);
+    }
+    /** A coat of the given cut on its sheet. */
+    static void coat(net.minecraft.client.model.HumanoidModel<?> body,ModelPart cloth,ResourceLocation tex,HouseReadWardrobe.Cut cut,PoseStack pose,MultiBufferSource out,int light){
         part(body.body,cloth.getChild("body"),pose,out,light,tex);part(body.rightArm,cloth.getChild("right_arm"),pose,out,light,tex);part(body.leftArm,cloth.getChild("left_arm"),pose,out,light,tex);
         // 0.4.169: the mesh follows the coat's cut. A short jacket has a collar and no skirt; a long coat a skirt; a belted coat both
         // its skirt and its belt.
-        var garment=HouseReadWardrobe.byId(type);var cut=garment==null?HouseReadWardrobe.Cut.LONG:garment.cut();
         if(cut==HouseReadWardrobe.Cut.SHORT)part(body.body,cloth.getChild("scarf"),pose,out,light,tex);else{part(body.rightLeg,cloth.getChild("right_hem"),pose,out,light,tex);part(body.leftLeg,cloth.getChild("left_hem"),pose,out,light,tex);}
         if(cut==HouseReadWardrobe.Cut.BELTED)part(body.body,cloth.getChild("belt"),pose,out,light,tex);
     }
+    /** 0.4.786: Gil's coat from Until Evening, worn (LowryRegistry.Coat). */
+    private static final ResourceLocation LOWRY_COAT=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/entity/lowry/coat.png");
     /** 0.4.172: an outfit, the top and its bottoms together, each part on its own limb so it moves with the reader. */
     private static void outfit(net.minecraft.client.model.HumanoidModel<?> body,ModelPart cloth,HouseReadWardrobe.Cut cut,ResourceLocation tex,PoseStack pose,MultiBufferSource out,int light){
         part(body.body,cloth.getChild(cut==HouseReadWardrobe.Cut.CROP?"crop":"top"),pose,out,light,tex);
@@ -111,6 +116,7 @@ public final class HouseReadClothes extends RenderLayer<AbstractClientPlayer,Pla
     public static void draw(PlayerModel<AbstractClientPlayer> body,ModelPart cloth,AbstractClientPlayer player,PoseStack pose,MultiBufferSource out,int light){
         ItemStack chest=player.getItemBySlot(EquipmentSlot.CHEST),feet=player.getItemBySlot(EquipmentSlot.FEET);
         if(chest.getItem() instanceof HouseReadRegistry.Garment garment)coat(body,cloth,garment.cloth,player.getSkin().texture(),pose,out,light);
+        else if(chest.getItem() instanceof io.github.knaitoe.theoldesthouse.labyrinth.LowryRegistry.Coat)coat(body,cloth,LOWRY_COAT,HouseReadWardrobe.Cut.LONG,pose,out,light);
         if(feet.getItem() instanceof HouseReadRegistry.Garment boots)boots(body,cloth,boots.cloth,pose,out,light);
     }
     @Override public void render(PoseStack pose,MultiBufferSource out,int light,AbstractClientPlayer p,float walk,float amount,float partial,float age,float yaw,float pitch){if(!p.isInvisible())draw(getParentModel(),cloth,p,pose,out,light);}

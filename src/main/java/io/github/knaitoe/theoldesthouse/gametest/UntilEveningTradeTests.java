@@ -52,7 +52,15 @@ public final class UntilEveningTradeTests {
                 h.assertTrue(count(p,LowryRegistry.COAT.get())==1,"a lent coat");
                 h.assertTrue(f.own(p,P).getCompound("Traded").getInt(Integer.toString(LowryPeople.GIL))==1,"a bad bargain");
                 h.assertTrue(gil.saidWithin("That's fair.",40),"Gil says so");
-                h.assertTrue(LowryTrade.given(f.base(P),LowryPeople.GIL)==1,"one thing given to Gil");})
+                h.assertTrue(LowryTrade.given(f.base(P),LowryPeople.GIL)==1,"one thing given to Gil");
+                // 0.4.786 (owner: "let the player actually wear the coat too"): used from the hand, the coat goes on, and it is still the
+                // lent coat that comes back.
+                int slot=-1;for(int i=0;i<9;i++)if(p.getInventory().getItem(i).is(LowryRegistry.COAT.get()))slot=i;
+                if(slot<0){var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(LowryRegistry.COAT.get())){var s=inv.getItem(i);inv.setItem(i,inv.getItem(0));inv.setItem(0,s);slot=0;break;}}
+                p.getInventory().selected=slot;
+                p.getMainHandItem().use(f.level(P),p,net.minecraft.world.InteractionHand.MAIN_HAND);
+                h.assertTrue(p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(LowryRegistry.COAT.get()),"the coat is worn: "+p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST));
+                h.assertTrue(count(p,LowryRegistry.COAT.get())==1,"and still the lent coat");})
             .thenSucceed();
     }
 

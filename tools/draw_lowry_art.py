@@ -12,7 +12,7 @@
 - the kiosk: its counter, the coffee, the candy rack, the register and the lit sign; a snow pole for the road; (0.4.774) the camp's box;
 - and the ticket, a quarter, the receipt, a paper cup of coffee, the cup left when it is drunk, and the candy bar; (0.4.774) the
   machines' crackers, peanuts and soda; (0.4.775) what the poor camp trades: Gil's wool coat, Marnie's half pack of cigarettes and
-  Lyle's paperback; (0.4.776) the staff key, the route map and Walt's letter;
+  Lyle's paperback, and (0.4.786) Gil's coat as worn, on the House's coat sheet; (0.4.776) the staff key, the route map and Walt's letter;
 - (0.4.777) day 19: a camp grill and a stockpot on the break room's counter, a pile of coats and shoes, the couch made up as a bed
   with coats for blankets, the coach's dashboard clock at 11:40 going in and 10:52 going out, Rudd's sack on a seat, Benny's plate,
   the ticket's torn stub and Rudd's candy bar.
@@ -634,6 +634,38 @@ def item_coat():
     return im
 
 
+def worn_coat():
+    """0.4.786 (owner: "let the player actually wear the coat too"): Gil's coat as worn, on the House's coat sheet (64x32, laid out as
+    client/HouseReadClothes cuts a long coat: the body, the sleeves, and the skirt in two halves). The icon's brown wool, darker at
+    the edges, buttoned down the middle with three pale buttons, the collar turned up, worn at a pocket."""
+    import random
+    rnd = random.Random(775)
+    im = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
+    px = im.load()
+    def rgb(h):
+        return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+    base, shade_, dark, seam, button, wear = (rgb(c) for c in ('#5a4a3a', '#4e4032', '#3e3228', '#3a2e24', '#b8a888', '#6a5848'))
+    # Each part's faces, as boxes of pixels: the body (0, 0), the sleeves (28, 0), the skirt's halves (0, 18).
+    for x0, y0, x1, y1 in ((0, 0, 27, 18), (28, 0, 48, 18), (0, 18, 19, 29)):
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                r = rnd.random()
+                px[x, y] = shade_ if r < .18 else wear if r > .95 else base
+        for x in range(x0, x1):
+            px[x, y1 - 1] = dark                            # the hems and cuffs, darker
+    for y in range(5, 18):
+        px[9, y] = seam                                     # where it buttons, down the body's front
+    for y in (7, 10, 13):
+        px[10, y] = button                                  # three buttons
+    for x in range(6, 13):
+        for y in range(5, 7):
+            if x != 9:
+                px[x, y] = dark                             # the collar, turned up
+    for x, y in ((6, 13), (7, 13), (6, 14)):
+        px[x, y] = wear                                     # wear at a pocket
+    return im
+
+
 def item_cigarettes():
     im = clear()
     fill(im, 4, 3, 11, 14, '#f0ece0')                      # a soft pack, white
@@ -1015,6 +1047,12 @@ def main():
             assert json.loads(path.read_text()) == flicker.settled(obj), rel
         else:
             path.parent.mkdir(parents=True, exist_ok=True); path.write_text(flicker.dumps(obj, indent=2) + '\n')
+    worn = worn_coat(); worn_path = A / 'textures/entity/lowry/coat.png'
+    if check:
+        with Image.open(worn_path) as actual:
+            assert actual.convert('RGBA').tobytes() == worn.tobytes(), 'entity/lowry/coat.png'
+    else:
+        worn_path.parent.mkdir(parents=True, exist_ok=True); worn.save(worn_path, optimize=True)
     lang_path = A / 'lang/en_us.json'; lang = json.loads(lang_path.read_text())
     if check:
         for key, name in NAMES.items():

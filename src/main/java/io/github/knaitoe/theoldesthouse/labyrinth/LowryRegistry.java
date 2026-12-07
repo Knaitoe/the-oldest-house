@@ -37,7 +37,8 @@ public final class LowryRegistry {
         /** 0.4.774: what else the machines held: crackers and peanuts. */
         CRACKERS=ITEMS.registerSimpleItem("lowry_crackers",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(2).saturationModifier(.1F).build())),
         // 0.4.775: what Sumner Falls trades: Gil's coat, Marnie's cigarettes, Lyle's paperback.
-        COAT=ITEMS.registerSimpleItem("lowry_coat",new Item.Properties().stacksTo(1)),
+        // 0.4.786 (owner: "let the player actually wear the coat too"): the coat goes on, in the chest slot (Coat).
+        COAT=ITEMS.register("lowry_coat",()->new Coat(new Item.Properties().stacksTo(1))),
         CIGARETTES=ITEMS.registerSimpleItem("lowry_cigarettes",new Item.Properties().stacksTo(1)),
         PAPERBACK=ITEMS.registerSimpleItem("lowry_paperback",new Item.Properties().stacksTo(1)),
         // 0.4.776: the staff door's key, and the route map from the office wall.
@@ -63,6 +64,12 @@ public final class LowryRegistry {
         KNOCK=sound("lowry.knock"),POWER=sound("lowry.power");
     @SuppressWarnings("unchecked")
     public static final DeferredHolder<SoundEvent,SoundEvent>[] LINE=new DeferredHolder[]{sound("lowry.line_1"),sound("lowry.line_2"),sound("lowry.line_3"),sound("lowry.line_4")};
+    /** 0.4.786: Gil's coat, worn in the chest slot, put on by using it as armour is; drawn on the reader by client/HouseReadClothes. */
+    public static final class Coat extends Item implements net.minecraft.world.item.Equipable{
+        Coat(Properties p){super(p);}
+        @Override public net.minecraft.world.entity.EquipmentSlot getEquipmentSlot(){return net.minecraft.world.entity.EquipmentSlot.CHEST;}
+        @Override public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level,net.minecraft.world.entity.player.Player player,net.minecraft.world.InteractionHand hand){return swapWithEquipmentSlot(this,level,player,hand);}
+    }
     private LowryRegistry(){}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);SOUNDS.register(bus);}
 

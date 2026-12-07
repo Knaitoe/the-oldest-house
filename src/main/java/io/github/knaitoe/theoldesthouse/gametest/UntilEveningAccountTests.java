@@ -187,29 +187,19 @@ public final class UntilEveningAccountTests {
         return c!=null&&c.title().raw().equals("A note on the door");
     }
 
-    /** A reader who has never read it: the note opens as they come aboard, and the first leg's clock stands until it is read. */
+    /** 0.4.786 (owner: "please remove the content warning at the start of the vignette; there's already a universal one at the beginning
+     * of the mod"): nothing opens as a reader comes aboard, the first leg's clock runs at once, and a hand on anyone aboard is only that. */
     @GameTest(template="empty",batch="until_evening_account_note",timeoutTicks=3000)
-    public static void aNoteBeforeTheBus(GameTestHelper h){
+    public static void noNoteBeforeTheBus(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var start=new long[1];
-        UntilEveningTests.riding(h,f,c,"unread",false)
-            .thenExecute(()->{h.assertTrue(noteOpen(c[0]),"the note is open as they come aboard: "+c[0].containerMenu);start[0]=legTicks(f,c[0]);})
+        UntilEveningTests.riding(h,f,c,"unread")
+            .thenExecute(()->{h.assertTrue(c[0].containerMenu==c[0].inventoryMenu,"nothing opens as they come aboard: "+c[0].containerMenu);start[0]=legTicks(f,c[0]);})
             .thenIdle(100)
-            .thenExecute(()->{long t=legTicks(f,c[0]);h.assertTrue(Math.abs(t-start[0])<=1,"the first leg's clock stands while it is unread: "+start[0]+" then "+t);
-                h.assertTrue(UntilEvening.leg(f.base(P))==LowryRide.Leg.TO_KIOSK,"still on the first leg");
-                h.assertTrue(UntilEveningQuartersTests.told(c[0]).contains(LowryTexts.NOTE_WAITS),"told why the coach waits");
-                c[0].closeContainer();UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.WALT);h.assertTrue(noteOpen(c[0]),"put away unread, a hand on anyone aboard gives it again: "+c[0].containerMenu);
-                UntilEveningTests.noted(f,c[0]);start[0]=legTicks(f,c[0]);})
-            .thenIdle(40)
-            .thenExecute(()->{long t=legTicks(f,c[0]);h.assertTrue(t-start[0]>=39,"and runs once it is read: "+start[0]+" then "+t);})
-            .thenSucceed();
-    }
-    /** Read once, never shown again: a second arrival opens nothing. */
-    @GameTest(template="empty",batch="until_evening_account_note_once",timeoutTicks=3000)
-    public static void readOnce(GameTestHelper h){
-        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
-        UntilEveningTests.riding(h,f,c,"once")
-            .thenExecute(()->{var p=c[0];var own=f.own(p,P);UntilEvening.arrive(p,f.base(P),own);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);
-                h.assertTrue(p.containerMenu==p.inventoryMenu,"nothing opens on a second arrival: "+p.containerMenu);})
+            .thenExecute(()->{long t=legTicks(f,c[0]);h.assertTrue(t-start[0]>=99,"the first leg's clock runs: "+start[0]+" then "+t);
+                h.assertTrue(UntilEveningQuartersTests.told(c[0]).stream().noneMatch(m->m.contains("note on the door")),"nobody is told to read a note: "+UntilEveningQuartersTests.told(c[0]));
+                UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.WALT);h.assertTrue(!noteOpen(c[0]),"a hand on anyone aboard opens no note: "+c[0].containerMenu);
+                var own=f.own(c[0],P);UntilEvening.arrive(c[0],f.base(P),own);LiteraryVignettes.save(f.data(),c[0].getUUID(),P,own);
+                h.assertTrue(!noteOpen(c[0]),"nor does arriving again: "+c[0].containerMenu);})
             .thenSucceed();
     }
 

@@ -47,12 +47,14 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * <p>
  * 0.4.769 (the owner: "the armchair figure should be the solo parent ... you could have the figure outside - still a silhouette -
  * could be a fellow child, relationship ambiguous to the player"): one parent, drawn as a person, who cooked and who sits in the
- * front-room chair by the window; next door, a child, still only a shape; and the truck is theirs, not this house's.
+ * front-room chair by the window; next door, a child, still only a shape; and the truck is theirs, not this house's. 0.4.786 (the
+ * owner: "the sitting person in the kitchen/porch vignette was supposed to be a silhouette, carrying something that might be a weapon
+ * or something more mundane"): the parent is a shape again, with a long thin thing in their hand (LiteraryRenderers.CastModel.porch).
  */
 @EventBusSubscriber(modid=io.github.knaitoe.theoldesthouse.TheOldestHouse.MOD_ID)
 public final class HouseReadPorch {
     private HouseReadPorch(){}
-    /** On the silhouette's role: the parent (the one who cooked, in the front-room chair; drawn as a person since 0.4.769), the small
+    /** On the silhouette's role: the parent (the one who cooked, in the front-room chair; drawn as a person from 0.4.769 to 0.4.786), the small
      *  shape upstairs, and the child next door. SITTER was the second shape in the chair until 0.4.769, and the shape behind the waiting room's glass
      *  until 0.4.786; nobody wears it now. */
     public static final int COOK=7,SMALL=8,SITTER=9,NEIGHBOR=10;
@@ -175,6 +177,50 @@ public final class HouseReadPorch {
         var step=d.scale(Math.min(1,pace/len));a.setPos(a.position().add(step));float yaw=(float)(Mth.atan2(-d.x,d.z)*Mth.RAD_TO_DEG);a.setYRot(yaw);
         if(a instanceof net.minecraft.world.entity.LivingEntity l){l.yBodyRot=yaw;l.setYHeadRot(yaw);}return false;
     }
+    /**
+     * 0.4.786 (the owner: "make sure they're not walking through the table while they loiter around the player"): the parent's ways
+     * about the house go round what stands in it. Straight to the spot when the body clears everything on the way; otherwise over the
+     * house's open floor, a cell at a time, heading for the furthest cell of the way it can reach in a straight line. Their own
+     * armchair, which they sit in, is never in the way. With no way there at all, they stay where they are.
+     */
+    static final double BODY=.3,BODY_HIGH=1.75;
+    private static boolean walk(LiteraryActor a,BlockPos b,Vec3 to,float face){
+        var next=toward(a.level(),b,a.position(),to);if(next==null)return false;
+        boolean last=next.distanceToSqr(to)<1e-6;return glide(a,next,last?face:a.getYRot())&&last;
+    }
+    /** Where to head next on the way from one spot in the house to another; null when there is no way. */
+    static @Nullable Vec3 toward(net.minecraft.world.level.Level l,BlockPos b,Vec3 from,Vec3 to){
+        if(line(l,from,to))return to;
+        int y=Mth.floor(from.y+.01);var start=new BlockPos(Mth.floor(from.x),y,Mth.floor(from.z));var goal=new BlockPos(Mth.floor(to.x),y,Mth.floor(to.z));
+        var prev=new java.util.HashMap<BlockPos,BlockPos>();var queue=new java.util.ArrayDeque<BlockPos>();prev.put(start,start);queue.add(start);
+        while(!queue.isEmpty()&&!prev.containsKey(goal)){var c=queue.poll();
+            for(var d:Direction.Plane.HORIZONTAL){var n=c.relative(d);
+                if(prev.containsKey(n)||n.getX()<b.getX()-7||n.getX()>b.getX()+7||n.getZ()<b.getZ()-25||n.getZ()>b.getZ()-7)continue;
+                if(!n.equals(goal)&&!clear(l,new Vec3(n.getX()+.5,from.y,n.getZ()+.5)))continue;
+                prev.put(n,c);queue.add(n);}}
+        if(goal.equals(start))return to;if(!prev.containsKey(goal))return null;
+        var way=new java.util.ArrayList<Vec3>();for(var c=goal;!c.equals(start);c=prev.get(c))way.add(0,new Vec3(c.getX()+.5,from.y,c.getZ()+.5));
+        way.set(way.size()-1,to);
+        for(int i=way.size()-1;i>0;i--)if(line(l,from,way.get(i)))return way.get(i);
+        return way.get(0);
+    }
+    /** Whether a body standing at a spot clears everything solid but the parent's own armchair. */
+    static boolean clear(net.minecraft.world.level.Level l,Vec3 at){
+        var box=new net.minecraft.world.phys.AABB(at.x-BODY,at.y+.05,at.z-BODY,at.x+BODY,at.y+BODY_HIGH,at.z+BODY);
+        for(var q:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ))){
+            var s=l.getBlockState(q);if(s.is(HouseReadRegistry.FITTING.get())&&s.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.ARMCHAIR)continue;
+            var shape=s.getCollisionShape(l,q);if(shape.isEmpty())continue;
+            for(var part:shape.toAabbs())if(part.move(q).intersects(box))return false;}
+        return true;
+    }
+    /**
+     * Whether a body clears everything on the straight way between two spots, looked at every fifth of a block. The last step onto a
+     * spot is not looked at, since some are set close against what they are for (the counter, the window).
+     */
+    private static boolean line(net.minecraft.world.level.Level l,Vec3 from,Vec3 to){
+        double len=from.distanceTo(to);int n=Math.max(1,(int)Math.ceil(len/.2));
+        for(int i=1;i<=n;i++){var at=from.lerp(to,i/(double)n);if(at.distanceTo(to)>BODY+.05&&!clear(l,at))return false;}return true;
+    }
     private static void look(LiteraryActor a,Vec3 at,boolean down){var d=at.subtract(a.getEyePosition());float yaw=(float)(Mth.atan2(-d.x,d.z)*Mth.RAD_TO_DEG);float body=a.yBodyRot;float turn=Mth.clamp(Mth.wrapDegrees(yaw-body),-70,70);a.setYHeadRot(body+turn);a.setXRot(down?35:(float)Mth.clamp(-Mth.atan2(d.y,Math.sqrt(d.x*d.x+d.z*d.z))*Mth.RAD_TO_DEG,-30,30));}
 
     static boolean onGravel(ServerPlayer p){var below=p.serverLevel().getBlockState(p.blockPosition().below());return below.is(Blocks.GRAVEL);}
@@ -263,13 +309,16 @@ public final class HouseReadPorch {
         // The side they keep to is taken when they start, and again if the reader walks off from them.
         if(!t.contains("HoverYaw")||off.length()>HOVER*2.2){if(off.lengthSqr()<1e-4)off=new Vec3(1,0,0);t.putFloat("HoverYaw",(float)Mth.atan2(off.z,off.x));}
         double yaw=t.getFloat("HoverYaw")+Math.sin(age/90.0)*.5;
-        var to=me.add(Math.cos(yaw)*HOVER,0,Math.sin(yaw)*HOVER);
-        to=new Vec3(Mth.clamp(to.x,b.getX()-3.6,b.getX()+4.4),b.getY()+3,Mth.clamp(to.z,b.getZ()-22.6,b.getZ()-9.4));
-        cook.gesture(glide(cook,to,cook.getYRot())?STILL:IDLE);
+        // 0.4.786: the spot on the side they keep to, or failing that the nearest round from it they can stand in and get to.
+        Vec3 to=null;
+        for(int k=0;k<=12&&to==null;k++){double turn=yaw+(k%2==1?1:-1)*((k+1)/2)*Math.PI/6;
+            var spot=me.add(Math.cos(turn)*HOVER,0,Math.sin(turn)*HOVER);spot=new Vec3(Mth.clamp(spot.x,b.getX()-3.6,b.getX()+4.4),b.getY()+3,Mth.clamp(spot.z,b.getZ()-22.6,b.getZ()-9.4));
+            if(clear(cook.level(),spot)&&toward(cook.level(),b,cook.position(),spot)!=null)to=spot;}
+        cook.gesture(to==null||walk(cook,b,to,cook.getYRot())?STILL:IDLE);
         float face=(float)(Mth.atan2(-(eye.x-cook.getX()),eye.z-cook.getZ())*Mth.RAD_TO_DEG);cook.setYRot(face);cook.yBodyRot=face;look(cook,eye,false);
     }
     /** 0.4.769: to the front-room chair and sat in it, facing the window, hands on the knees; true once there. */
-    private static boolean sit(LiteraryActor a,BlockPos b){if(glide(a,at(b,CHAIR),0)){a.gesture(SIT);return true;}a.gesture(IDLE);return false;}
+    private static boolean sit(LiteraryActor a,BlockPos b){if(walk(a,b,at(b,CHAIR),0)){a.gesture(SIT);return true;}a.gesture(IDLE);return false;}
     /**
      * The parent. Before the whistle, at the counter behind the kitchen window, chopping with the head down; after it, across to the
      * chair by the front window and sat there facing the yard, the head turned to the reader; once up to the glass with a hand flat on
@@ -285,12 +334,12 @@ public final class HouseReadPorch {
             // the parent stands at the chair a moment with it, and goes back.
             if(!t.contains("MilkFrom")){int from=Math.min(t.contains("SatAt")?t.getInt("SatAt")+40:Integer.MAX_VALUE,t.contains("InAt")?t.getInt("InAt")+MILK_UNSAT:Integer.MAX_VALUE);if(age>=from)t.putInt("MilkFrom",age);}
             if(t.contains("MilkFrom")&&age<t.getInt("MilkFrom")+100){
-                if(!glide(cook,at(b,SHOULDER),90)){cook.gesture(CARRY);return;}
+                if(!walk(cook,b,at(b,SHOULDER),90)){cook.gesture(CARRY);return;}
                 if(!t.getBoolean("Milk")){var cell=b.offset(MILK_AT);if(p.serverLevel().getBlockState(cell).isAir()){put(p.serverLevel(),b,MILK_AT,HouseReadRooms.part(HouseReadPropBlock.Part.MILK));heard(p,SoundEvents.GLASS_PLACE,cell,.5f,1.3f);}t.putBoolean("Milk",true);}
                 cook.gesture(STILL);look(cook,Vec3.atCenterOf(b.offset(MILK_AT)),true);return;
             }
             boolean shoulder=t.contains("SatAt")&&age>=t.getInt("SatAt")+40&&age<t.getInt("SatAt")+120;
-            if(shoulder){cook.gesture(STILL);if(glide(cook,at(b,SHOULDER),90))look(cook,eye,true);}
+            if(shoulder){cook.gesture(STILL);if(walk(cook,b,at(b,SHOULDER),90))look(cook,eye,true);}
             else if(place.equals("door")||place.equals("step")||place.equals("porch")){cook.gesture(IDLE);if(glide(cook,at(b,place.equals("door")?INSIDE_DOOR:PORCH),180))t.putString("CookAt",place.equals("door")?"counter":"door");}
             else if(t.getBoolean("Milk")&&inHouse(b,p.position())&&(!t.contains("AteAt")||age<t.getInt("AteAt")+HOVER_AFTER))hover(p,b,t,cook,age,eye);
             else{t.remove("HoverYaw");if(sit(cook,b)){cook.setYHeadRot(cook.yBodyRot);cook.setXRot(38);}}
@@ -318,18 +367,18 @@ public final class HouseReadPorch {
         int since=cue>0?age-cue:-1;
         if(t.contains("Truck")){if(sit(cook,b))look(cook,eye,false);return;}
         if(cue<=0){
-            glide(cook,at(b,COUNTER),0);cook.gesture(t.getBoolean("Stopped")?STILL:CHOP);look(cook,eye,true);
+            walk(cook,b,at(b,COUNTER),0);cook.gesture(t.getBoolean("Stopped")?STILL:CHOP);look(cook,eye,true);
             if(cook.gesture()==CHOP&&age%14==0)heard(p,SoundEvents.WOOD_HIT,b.offset(-2,4,-9),.3f,1.7f);
             return;
         }
         // Once, a while after the whistle: up to the counter for the plate, to the table with it, and back to the chair.
         if(since>=700&&since<700+260&&out){int stage=t.getInt("PlateStage");
-            if(stage==0){cook.gesture(IDLE);if(glide(cook,at(b,COUNTER),0))t.putInt("PlateStage",1);}
-            else if(stage==1){cook.gesture(CARRY);if(glide(cook,at(b,TABLE_SIDE),180))t.putInt("PlateStage",2);}
+            if(stage==0){cook.gesture(IDLE);if(walk(cook,b,at(b,COUNTER),0))t.putInt("PlateStage",1);}
+            else if(stage==1){cook.gesture(CARRY);if(walk(cook,b,at(b,TABLE_SIDE),180))t.putInt("PlateStage",2);}
             else if(sit(cook,b))look(cook,eye,false);
             return;}
         // Once: up to the window, a hand flat on the glass.
-        if(since>=400&&since<470&&out){if(glide(cook,at(b,GLASS_SIDE),0)){cook.gesture(GLASS);look(cook,eye,false);}else cook.gesture(IDLE);return;}
+        if(since>=400&&since<470&&out){if(walk(cook,b,at(b,GLASS_SIDE),0)){cook.gesture(GLASS);look(cook,eye,false);}else cook.gesture(IDLE);return;}
         if(sit(cook,b))look(cook,eye,false);
     }
     /**

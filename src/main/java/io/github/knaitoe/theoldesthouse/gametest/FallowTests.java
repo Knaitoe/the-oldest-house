@@ -162,6 +162,7 @@ public final class FallowTests {
                 h.assertTrue(stage(l,b,pad.below())==6&&stage(l,b,pad.offset(-FallowSite.LID_HALF,-1,0))==5,"its lid, seamed at the edge");
                 h.assertTrue(stage(l,b,pad.offset(-FallowSite.PAD_HALF+1,4,-FallowSite.PAD_HALF+1))==4,"its light on a pole");
             }
+            trackClear(h,l,b,FallowSite.SHOULDER_N-1,FallowSite.PAD_A.getZ()+FallowSite.PAD_HALF+1);
             // The garage, the yard, the cellar, the rig.
             h.assertTrue(fitting(l,b,new BlockPos(FallowSite.BAY_W+1,0,-6),FallowBlock.Kind.LIFT)&&is(l,b,new BlockPos(FallowSite.GARAGE_E,2,-6),FallowRegistry.material("metal")),"the garage: the lift's posts in corrugated walls");
             h.assertTrue(is(l,b,new BlockPos(FallowSite.TRAILER_E,2,-7),FallowRegistry.material("trailer"))&&l.getBlockState(b.offset(FallowSite.TRAILER_DOOR)).getBlock() instanceof DoorBlock,"the trailer, its door");
@@ -851,9 +852,19 @@ public final class FallowTests {
             h.assertTrue(l.getBlockState(b.offset(chimney)).isAir()&&is(l,b,wall,FallowRegistry.material("farm_siding")),"the farmhouse stands whole");
             h.assertTrue(!door[0]||l.getBlockState(b.offset(FallowSite.ONWARD)).getBlock() instanceof DoorBlock,"with its front door kept");
             h.assertTrue(is(l,b,trunk,Blocks.OAK_LOG)&&is(l,b,yard,Blocks.GRASS_BLOCK),"its windbreak grown and its yard in grass");
+            trackClear(h,l,b,FallowSite.WINDBREAK_Z,FallowSite.FARM_N-4);
             h.assertTrue(!FallowAsh.burnt(l,b),"nothing of the light is left outside");
         })
         .thenExecute(()->{done();h.succeed();});
+    }
+    /** 0.4.786 (owner: "single tree in fallow is misplaced"): the near pad's track, from row z0 north to row z1, is worn ground with
+     * nothing standing on it: no tree of the windbreak, and no grass of the farmhouse's yard laid over it. */
+    private static void trackClear(GameTestHelper h,ServerLevel l,BlockPos b,int z0,int z1){
+        int tx=FallowSite.PAD_A.getX();
+        for(int z=z0;z>=z1;z--)for(int x=tx;x<=tx+1;x++){
+            h.assertTrue(is(l,b,new BlockPos(x,-1,z),FallowRegistry.material("track")),"the near pad's track at "+x+","+z+": "+l.getBlockState(b.offset(x,-1,z)));
+            for(int y=0;y<=2;y++)h.assertTrue(l.getBlockState(b.offset(x,y,z)).isAir(),"nothing stands in the track at "+x+","+y+","+z+": "+l.getBlockState(b.offset(x,y,z)));
+        }
     }
     /** Turns a reader to look at a spot (relative to the station) with their eyes, as a client would. */
     private static void look(ServerPlayer p,BlockPos b,Vec3 rel){p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,Vec3.atLowerCornerOf(b).add(rel));}

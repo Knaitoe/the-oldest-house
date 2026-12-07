@@ -318,6 +318,12 @@ public final class HouseReadReaderTests {
         java.util.function.Supplier<net.minecraft.world.entity.animal.Wolf> dog=()->f.out.getEntity(visit(p,HouseReadSites.Room.PORCH).getUUID("Dog")) instanceof net.minecraft.world.entity.animal.Wolf w?w:null;
         java.util.function.Supplier<LiteraryActor> cook=()->f.out.getEntity(visit(p,HouseReadSites.Room.PORCH).getUUID("Cook")) instanceof LiteraryActor a?a:null;
         java.util.function.Supplier<Boolean> holding=()->p.getMainHandItem().is(HouseReadRegistry.BALL.get())&&HouseReadSites.loan(p.getMainHandItem(),p.getUUID());
+        // 0.4.786 (owner: "make sure they're not walking through the table while they loiter around the player"): from the milk on, the
+        // parent's body never stands in the table, a chair or anything else solid in the house, but their own armchair.
+        boolean[] watching={false};List<String> through=new ArrayList<>();
+        h.onEachTick(()->{if(!watching[0]||through.size()>=3)return;var c=cook.get();if(c==null)return;var box=c.getBoundingBox().deflate(.06,.1,.06);
+            for(var q:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ))){var st=f.out.getBlockState(q);if(isPart(f.out,q,HouseReadPropBlock.Part.ARMCHAIR))continue;var shape=st.getCollisionShape(f.out,q);
+                if(!shape.isEmpty()&&shape.toAabbs().stream().anyMatch(a->a.move(q).intersects(box))){through.add(f.out.getBlockState(q)+" at "+q.subtract(base[0])+" with the parent at "+c.position().subtract(Vec3.atLowerCornerOf(base[0])));break;}}});
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"source loaded")).thenExecute(()->{from[0]=source(f);stand(p,f.in,at,.5,0,2);HouseReadSites.prepare(p,HouseReadSites.Room.PORCH);})
           .thenWaitUntil(()->h.assertTrue(ready(p,HouseReadSites.Room.PORCH),"the yard is built"))
           .thenExecute(()->{base[0]=HouseReadSites.base(p.server,p.getUUID(),HouseReadSites.Room.PORCH);f.chunks.hold(f.out,HouseReadRooms.bounds(base[0],HouseReadSites.Room.PORCH));seed(p,HouseReadSites.Room.PORCH,from[0]);stand(p,f.out,base[0],.5,0,9.5);})
@@ -337,8 +343,14 @@ public final class HouseReadReaderTests {
               h.assertTrue(!holding.get()&&!f.out.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,HouseReadRooms.bounds(base[0],HouseReadSites.Room.PORCH),e->e.getItem().is(HouseReadRegistry.BALL.get())).isEmpty(),"thrown, the ball leaves the hand and flies");})
           .thenWaitUntil(()->h.assertTrue(!dog.get().getMainHandItem().isEmpty(),"the dog runs it down and takes it up in its mouth"))
           .thenWaitUntil(()->h.assertTrue(holding.get()&&dog.get().getMainHandItem().isEmpty()&&visit(p,HouseReadSites.Room.PORCH).getBoolean("Fetched"),"and brings it back to the reader's hand"))
-          .thenExecute(()->{var b=base[0];stand(p,f.out,b,1.5,3,-15.5);var v=visit(p,HouseReadSites.Room.PORCH);v.putBoolean("Milk",true);v.putInt("MilkFrom",-1000);p.getFoodData().setFoodLevel(8);})
+          .thenExecute(()->{var b=base[0];stand(p,f.out,b,1.5,3,-15.5);var v=visit(p,HouseReadSites.Room.PORCH);v.putBoolean("Milk",true);v.putInt("MilkFrom",-1000);p.getFoodData().setFoodLevel(8);watching[0]=true;})
           .thenWaitUntil(()->{var c=cook.get();double d=Math.hypot(c.getX()-p.getX(),c.getZ()-p.getZ());h.assertTrue(d>1.3&&d<2.6&&c.gesture()==HouseReadPorch.STILL,"with the milk down, the parent stands a couple of steps from the reader and watches: "+d+" "+c.gesture());})
+          // Across the table from them, and back: the parent goes round it.
+          .thenExecute(()->stand(p,f.out,base[0],.5,3,-19.5))
+          .thenWaitUntil(()->{var c=cook.get();double d=Math.hypot(c.getX()-p.getX(),c.getZ()-p.getZ());h.assertTrue(d>1.3&&d<2.6&&c.gesture()==HouseReadPorch.STILL,"the reader across the table, the parent comes round to them: "+d+" "+c.position().subtract(Vec3.atLowerCornerOf(base[0])));})
+          .thenIdle(60).thenExecute(()->stand(p,f.out,base[0],1.5,3,-15.5))
+          .thenWaitUntil(()->{var c=cook.get();double d=Math.hypot(c.getX()-p.getX(),c.getZ()-p.getZ());h.assertTrue(d>1.3&&d<2.6&&c.gesture()==HouseReadPorch.STILL,"and back again: "+d);})
+          .thenExecute(()->h.assertTrue(through.isEmpty(),"the parent never walks through the table or a chair: "+through))
           .thenExecute(()->{var supper=base[0].offset(HouseReadPorch.SUPPER_AT);click(p,supper);click(p,supper);h.assertTrue(visit(p,HouseReadSites.Room.PORCH).getInt("Bites")==1,"one bite at a time");})
           .thenIdle(HouseReadPorch.BITE_TICKS+1).thenExecute(()->{var supper=base[0].offset(HouseReadPorch.SUPPER_AT);click(p,supper);h.assertTrue(f.out.getBlockState(supper).getValue(HouseReadPropBlock.WRITING)&&!f.out.getBlockState(supper).getValue(HouseReadPropBlock.TURNED),"two bites in, half of it is gone");})
           .thenIdle(HouseReadPorch.BITE_TICKS+1).thenExecute(()->click(p,base[0].offset(HouseReadPorch.SUPPER_AT)))
@@ -348,6 +360,7 @@ public final class HouseReadReaderTests {
               var c=cook.get();h.assertTrue(Math.hypot(c.getX()-p.getX(),c.getZ()-p.getZ())<2.6,"the parent is still there while the plate is cleared");
               v.putInt("AteAt",v.getInt("Age")-HouseReadPorch.HOVER_AFTER);})
           .thenWaitUntil(()->{var c=cook.get();h.assertTrue(c.gesture()==HouseReadPorch.SIT&&c.position().distanceTo(Vec3.atLowerCornerOf(base[0]).add(3.5,3,-9.5))<.1,"a while after, back to the chair by the front window: "+c.position());})
+          .thenExecute(()->h.assertTrue(through.isEmpty(),"nor on the way back to the chair, which they sit in: "+through))
           .thenSucceed();
     }
 

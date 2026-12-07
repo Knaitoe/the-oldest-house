@@ -38,12 +38,13 @@ public final class LowryStaff {
     static final int TABLE_ON=5;
     static final Vec3 TABLE_WAKE=new Vec3(-23.5,0,-164.5);
     static final String TABLE_KEY="lowry_table";
-    /** The fed camp in the break room from day 14: Rudd at the kettle, Cope by the door, Dena and two of the crowd on the couch (from the
-     * copy's base); the third of the crowd stays out by their box. */
+    /** The fed camp in the break room from day 14: Rudd at the kettle, Cope by the door, two of the crowd on the couch and Dena standing
+     * by it (from the copy's base); the third of the crowd stays out by their box. 0.4.786: Dena sat where there is no seat; the couch
+     * holds two. */
     private static final Map<Integer,LowryPeople.Spot> STAFF_SPOTS=Map.of(
         LowryPeople.RUDD,new LowryPeople.Spot(new Vec3(-18.5,0,-168.5),90,LowryPeople.STAND),
         LowryPeople.COPE,new LowryPeople.Spot(new Vec3(-17.5,0,-165.5),-90,LowryPeople.STAND),
-        LowryPeople.DENA,new LowryPeople.Spot(new Vec3(-21.5,0,-164.5),0,LowryPeople.SIT),
+        LowryPeople.DENA,new LowryPeople.Spot(new Vec3(-21.5,0,-164.5),0,LowryPeople.STAND),
         LowryPeople.CORLISS_A,new LowryPeople.Spot(new Vec3(-19.5,0,-161.6),180,LowryPeople.SIT),
         LowryPeople.CORLISS_B,new LowryPeople.Spot(new Vec3(-18.5,0,-161.6),180,LowryPeople.DOZE));
     /** Where one of the fed camp is in the break room, or null for anyone else (the third of them stays out by their box); in the evening

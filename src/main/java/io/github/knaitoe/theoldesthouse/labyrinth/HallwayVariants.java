@@ -129,6 +129,11 @@ public final class HallwayVariants {
             var door = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING,Direction.EAST);
             set(l,b,0,0,z,door.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));
             set(l,b,0,1,z,door.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
+            // 0.4.786 (owner: "glass is slightly broken on both sides of this hallway"): a pane holds on to a door only until the door
+            // swings, then lets go of it and stops half a pane short. Each door stands in a frame of plaster: a jamb either side and
+            // a head over it.
+            for (int dz : new int[]{-1,1}) for (int y=1;y<=2;y++) set(l,b,0,y,z+dz,plaster());
+            set(l,b,0,2,z,plaster());
         }
         // One way on halfway down the first lane; the other doubles back in the lane beyond the glass.
         passage(l,b,-4,-3,-19,-17,0,3,boards(),plaster());

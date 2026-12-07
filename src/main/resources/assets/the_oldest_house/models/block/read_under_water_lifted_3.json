@@ -146,6 +146,7 @@
     "hall_blue": "the_oldest_house:block/house_read/hall_blue",
     "hall_water": "the_oldest_house:block/house_read/hall_water",
     "hall_wet": "the_oldest_house:block/house_read/hall_wet",
+    "hall_trickle": "the_oldest_house:block/house_read/hall_trickle",
     "peep_lit": "the_oldest_house:block/house_read/peep_lit",
     "peep_dark": "the_oldest_house:block/house_read/peep_dark",
     "hall_glass": "the_oldest_house:block/house_read/hall_glass",
@@ -286,6 +287,74 @@
         },
         "west": {
           "texture": "#hall_wet",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.4,
+        0.27,
+        1.5
+      ],
+      "to": [
+        8.6,
+        16,
+        1.7
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hall_trickle",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#hall_trickle",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#hall_trickle",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#hall_trickle",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#hall_trickle",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#hall_trickle",
           "uv": [
             0,
             0,
