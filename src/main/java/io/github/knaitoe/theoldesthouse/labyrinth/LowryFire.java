@@ -115,6 +115,8 @@ public final class LowryFire {
         if(kind==null){LowryQuarters.tell(p,LowryTexts.BIN_NO);return true;}
         if(kind.equals("page"))TornPages.burn(p.server,TornPages.ref(held));
         held.shrink(1);r.fuel=Math.max(SLATS,r.fuel)+1;r.heat=Math.max(0,r.heat)+LowryCamp.HEAT_PER;bin(l,r,0);
+        // 0.4.788: each of the six living is warmed by it, and thinks a little better of the reader (LowryRegard).
+        for(int w=0;w<LowryBox.SIX;w++)if(!LowryDeaths.gone(r,w))LowryRegard.change(r,p.getUUID(),w,LowryCamp.WARMED);
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
         var burned=own.getCompound("Burned");burned.putInt(kind,burned.getInt(kind)+1);own.put("Burned",burned);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
         l.playSound(null,at,SoundEvents.CAMPFIRE_CRACKLE,SoundSource.BLOCKS,1.2F,1F);

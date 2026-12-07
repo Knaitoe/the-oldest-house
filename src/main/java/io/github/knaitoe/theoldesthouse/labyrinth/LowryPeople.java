@@ -45,15 +45,14 @@ public final class LowryPeople {
     public static final int DOWN=6,STRIKE=7;
     /** 0.4.788, the camp (LowryHours): dead in the chair, slumped, where hunger or the cold left them. */
     public static final int DEAD=8;
-    /** 0.4.772, part 3: how thin the reader's camp has grown, by the stay's day: as they came on days 1 to 4, thinner on 7 and 10, thin
-     * from 14. Kept in the actor's marks (the low two bits), and only the Ashby six have it. */
-    public static int thin(int day){return day<3?0:day<5?1:2;}
     /** The sheet one of the Ashby six is drawn in for their marks, or null for their own (client.LiteraryRenderers). */
     public static @Nullable String dressed(int phase,int marks){
         if(!cast(phase)||!ashby(phase-FIRST))return null;
         return switch(marks&3){case 1->skin(phase)+"_thinner";case 2->skin(phase)+"_thin";default->null;};
     }
-    static int marks(State s,int who){return ashby(who)?thin(s.day()):0;}
+    /** 0.4.772, part 3: how thin the reader's camp has grown, kept in the actor's marks (the low two bits); only the Ashby six have it.
+     * 0.4.788: by how each of them is, not by the day (LowryHours.thin): their own when well, thinner when hungry, thin below. */
+    static int marks(State s,int who){return ashby(who)?(s.thin()>>>(2*who))&3:0;}
     /** The six who ride in with the reader. */
     public static boolean ashby(int who){return who>=WALT&&who<=DANIEL;}
 

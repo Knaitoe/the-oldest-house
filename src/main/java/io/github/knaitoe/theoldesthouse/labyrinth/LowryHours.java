@@ -82,8 +82,19 @@ public final class LowryHours {
     /** For tests: one of the six's warmth (-1 if the copy is not running), and set it, held to 0..20. */
     public static int warmth(BlockPos b,int who){var r=UntilEvening.run(b);return r==null||who<0||who>=LowryBox.SIX?-1:r.warmth[who];}
     public static void warmth(BlockPos b,int who,int n){var r=UntilEvening.run(b);if(r!=null&&who>=0&&who<LowryBox.SIX)r.warmth[who]=Math.max(0,Math.min(LowryCamp.MAX,n));}
-    /** For tests: the camp's stage. */
-    public static int stage(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.stage;}
+    /** For tests: the camp's stage, worked out now (-1 if the copy is not running). */
+    public static int stage(BlockPos b){var r=UntilEvening.run(b);if(r==null)return -1;stage(r);return r.stage;}
+    /** The camp's stage (LowryCamp.stage), at each dawn after the deaths and at the midday meal: how hungry and cold the living six are,
+     * against what is in the box, held by the day. */
+    static void stage(UntilEvening.Run r){
+        int n=0;var lows=new int[LowryBox.SIX];
+        for(int w=0;w<LowryBox.SIX;w++)if(!LowryDeaths.gone(r,w))lows[n++]=Math.min(r.need[w],r.warmth[w]);
+        r.stage=LowryCamp.stage(r.day,r.box==null?0:LowryBox.count(r.box),java.util.Arrays.copyOf(lows,n));
+    }
+    /** How thin each of the six is by how they are, two bits each by who (LowryPeople.State's {@code thin}). The dead keep how they were. */
+    static int thin(UntilEvening.Run r){
+        int m=0;for(int w=0;w<LowryBox.SIX;w++)m|=LowryCamp.thin(LowryCamp.state(r.need[w],r.warmth[w]))<<(2*w);return m;
+    }
     /** For tests: whether one of the six lies dead where they fell; whether they are dying; how many of the day's quarters have passed. */
     public static boolean body(BlockPos b,int who){var r=UntilEvening.run(b);return r!=null&&r.bodies.contains(who);}
     public static boolean dying(BlockPos b,int who){var r=UntilEvening.run(b);return r!=null&&r.dying.containsKey(who);}

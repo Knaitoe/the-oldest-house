@@ -226,15 +226,16 @@ public final class UntilEveningDaysTests {
             .thenSucceed();
     }
 
-    /** Review Focus 4: the reader's own camp grows thinner by stages between days, three looks each; nobody else's look changes. */
+    /** Review Focus 4: the reader's own camp grows thinner by stages, three looks each; nobody else's look changes. 0.4.788: by how each of
+     * them is, not by the day (LowryHours): hungry, thinner; weak, thin. */
     @GameTest(template="empty",batch="until_evening_days_thinner",timeoutTicks=4000)
     public static void theirCampGrowsThinner(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
         UntilEveningPeopleTests.inside(h,f,c,"thinner")
-            .thenExecute(()->UntilEvening.toDay(l,f.base(P),3))
+            .thenExecute(()->{UntilEvening.toDay(l,f.base(P),3);for(int w=0;w<6;w++)LowryBox.need(f.base(P),w,10);})
             .thenWaitUntil(()->{for(int who=LowryPeople.WALT;who<=LowryPeople.DANIEL;who++){var a=LowryPeople.find(l,f.base(P),who);
                 h.assertTrue(a!=null&&(a.marks()&3)==1,"thinner on day 7: "+who);var d=LowryPeople.dressed(a.phase(),a.marks());h.assertTrue(d!=null&&d.endsWith("_thinner"),"drawn thinner: "+d);}})
-            .thenExecute(()->UntilEvening.toDay(l,f.base(P),5))
+            .thenExecute(()->{UntilEvening.toDay(l,f.base(P),5);for(int w=0;w<6;w++)LowryBox.need(f.base(P),w,4);})
             .thenWaitUntil(()->{for(int who=LowryPeople.WALT;who<=LowryPeople.DANIEL;who++){var a=LowryPeople.find(l,f.base(P),who);
                 h.assertTrue(a!=null&&(a.marks()&3)==2,"thin on day 14: "+who);var d=LowryPeople.dressed(a.phase(),a.marks());h.assertTrue(d!=null&&d.endsWith("_thin"),"drawn thin: "+d);}})
             .thenExecute(()->{

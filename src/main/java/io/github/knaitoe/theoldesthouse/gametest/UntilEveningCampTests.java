@@ -28,6 +28,9 @@ public final class UntilEveningCampTests {
     @AfterBatch(batch="until_evening_camp_cold_comes") public static void coldComes(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_camp_cold_kills") public static void coldKills(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_camp_nineteen") public static void nineteen(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_painting") public static void painting(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_stage") public static void stage(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_regard") public static void regard(ServerLevel l){UntilEveningTests.close();}
 
     static void dawns(LiteraryTests.Fixture f,int n){for(int i=0;i<n;i++)UntilEvening.dawnNow(f.level(P),f.base(P));}
     /** The stay's run as saved, by the copy. */
@@ -281,4 +284,55 @@ public final class UntilEveningCampTests {
     }
     /** The reader's camp's bin's stage. */
     static int bin(LiteraryTests.Fixture f){return LowryBlock.stage(f.level(P).getBlockState(UntilEveningFireTests.ours(f)));}
+
+    /** How each of the six is shows in their painting, changed only while nobody looks: their own when well, thinner when hungry, thin
+     * when weak or worse. */
+    @GameTest(template="empty",batch="until_evening_camp_painting",timeoutTicks=4000)
+    public static void thePaintingFollowsHowTheyAre(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"painting")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,4);LowryBox.need(b,LowryPeople.DANIEL,20);LowryBox.need(b,LowryPeople.WALT,5);away(f,c[0]);})
+            .thenIdle(40)
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(painted(f,LowryPeople.DANIEL)==0,"Daniel well, in his own: "+painted(f,LowryPeople.DANIEL));
+                h.assertTrue(painted(f,LowryPeople.WALT)==2,"Walt weak, thin: "+painted(f,LowryPeople.WALT));
+                UntilEvening.toDay(l,b,2);LowryBox.need(b,LowryPeople.DANIEL,8);away(f,c[0]);})
+            .thenIdle(40)
+            .thenExecute(()->h.assertTrue(painted(f,LowryPeople.DANIEL)==1,"Daniel hungry, thinner: "+painted(f,LowryPeople.DANIEL)))
+            .thenSucceed();
+    }
+    /** The reader in the aisle, facing the bay doors, the waiting room at their back. */
+    static void away(LiteraryTests.Fixture f,ServerPlayer p){var b=f.base(P);if(p.isSleeping())p.stopSleeping();p.teleportTo(f.level(P),b.getX()+4.5,b.getY(),b.getZ()-158.5,java.util.Set.of(),0,0);}
+    /** Which painting one of them is in (their actor's marks' low two bits), or -1 if they are not there. */
+    static int painted(LiteraryTests.Fixture f,int who){var a=LowryPeople.find(f.level(P),f.base(P),who);return a==null?-1:a.marks()&3;}
+    /** The camp's stage: a fed camp is held two below the day's highest, a starved one is at it. */
+    @GameTest(template="empty",batch="until_evening_camp_stage",timeoutTicks=4000)
+    public static void aFedCampIsLowerThanAStarvedOne(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"stage")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(f.level(P),b,5);
+                for(int w=0;w<6;w++)LowryBox.need(b,w,20);
+                h.assertTrue(LowryHours.stage(b)==2,"a fed camp on day 14: "+LowryHours.stage(b));
+                for(int w=0;w<6;w++)LowryBox.need(b,w,2);
+                var box=LowryBox.box(b);if(box!=null)box.clearContent();
+                h.assertTrue(LowryHours.stage(b)==4,"a starved one: "+LowryHours.stage(b));})
+            .thenSucceed();
+    }
+    /** Each of the six holds each reader apart: fed by one, robbed by the other. */
+    @GameTest(template="empty",batch="until_evening_camp_regard",timeoutTicks=4000)
+    public static void regardForEachReaderApart(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];
+        UntilEveningPeopleTests.insideAll(h,f,c,"regard")
+            .thenExecute(()->UntilEveningBoxTests.toDayFour(f))
+            .thenExecute(()->{var b=f.base(P);var a=c[0];var o=c[1];
+                a.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,UntilEveningBoxTests.lent(f,a,LowryThings.Food.CRACKERS,0));
+                UntilEveningPeopleTests.talkTo(f,a,LowryPeople.DANIEL);
+                h.assertTrue(LowryRegard.of(b,a.getUUID(),LowryPeople.DANIEL)==LowryCamp.GIVEN,"fed: "+LowryRegard.of(b,a.getUUID(),LowryPeople.DANIEL));
+                h.assertTrue(LowryRegard.of(b,o.getUUID(),LowryPeople.DANIEL)==0,"not by the other: "+LowryRegard.of(b,o.getUUID(),LowryPeople.DANIEL));
+                h.assertFalse(LowryBox.share(b,LowryPeople.BENNY).isEmpty(),"Benny has his share");
+                o.setShiftKeyDown(true);UntilEveningPeopleTests.talkTo(f,o,LowryPeople.BENNY);o.setShiftKeyDown(false);
+                h.assertTrue(LowryRegard.of(b,o.getUUID(),LowryPeople.BENNY)==LowryCamp.ROBBED,"robbed: "+LowryRegard.of(b,o.getUUID(),LowryPeople.BENNY));
+                h.assertTrue(LowryRegard.of(b,a.getUUID(),LowryPeople.BENNY)==0,"not by the one who fed Daniel");})
+            .thenSucceed();
+    }
 }
