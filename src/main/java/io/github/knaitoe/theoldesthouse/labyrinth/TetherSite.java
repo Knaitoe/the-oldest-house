@@ -7,11 +7,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherBlock.Kind;
+import io.github.knaitoe.theoldesthouse.labyrinth.TetherBlock.Piece;
 
 /**
  * 0.4.779, Tether (docs/TETHER_0_4_779.md): the station, in the void of the House's outside dimension. The House's door is in the
  * module's south wall at (0, 0, +1); the module runs north from it to the airlock, and the hull runs north from the airlock's outer
- * hatch to the far hatch, 120 blocks of it, with the handrail along its west edge. Nothing is under it or around it.
+ * hatch to the far hatch, 120 blocks of it, with the handrail along its west edge (and, from 0.4.787, its east edge). Nothing is under
+ * it or around it.
  */
 public final class TetherSite {
     private TetherSite(){}
@@ -26,8 +28,9 @@ public final class TetherSite {
     /** The airlock: its inner hatch in the module's north wall, its chamber, and its outer hatch. */
     public static final BlockPos INNER_HATCH=new BlockPos(0,0,-9),OUTER_HATCH=new BlockPos(0,0,-13);
     public static final int CHAMBER_NORTH=-12,CHAMBER_SOUTH=-10;
-    /** The hull plates (y -1, x -2..2) and the handrail along their west edge (x -2, y 0), from the outer hatch to the far hatch. */
-    public static final int HULL_SOUTH=-14,HULL_NORTH=-134,HULL_WEST=-2,HULL_EAST=2,RAIL_X=-2;
+    /** The hull plates (y -1, x -2..2) and the handrail along their west edge (x -2, y 0), from the outer hatch to the far hatch.
+     * 0.4.787 (the owner: "there's also not a railing to the right?"): a handrail along their east edge too (x 2, y 0). */
+    public static final int HULL_SOUTH=-14,HULL_NORTH=-134,HULL_WEST=-2,HULL_EAST=2,RAIL_X=-2,RAIL_EAST_X=2;
     /** The hatch at the hull's far end, in a bulkhead, and the other clip on the rail beside it. */
     public static final BlockPos FAR_HATCH=new BlockPos(0,0,-135),SECOND_CLIP=new BlockPos(-2,0,-134);
     /** Where a reader stands with a hand on the second line: on the rail beside the second clip, where the line runs out toward the gap
@@ -42,6 +45,11 @@ public final class TetherSite {
     private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.set(l,b.offset(x,y,z),s,FLAGS);}
     private static void set(ServerLevel l,BlockPos b,BlockPos rel,BlockState s){BuildBlocks.set(l,b.offset(rel),s,FLAGS);}
     private static BlockState of(Kind k,Direction f){return TetherBlock.of(k,f);}
+    /**
+     * 0.4.787: the piece of a plate two blocks by two a block shows, from how many blocks it is across its face from the left edge
+     * where the plates begin and how many down from the top, both as the face is seen.
+     */
+    static Piece piece(int across,int down){return Piece.of(Math.floorMod(across,2)==0,Math.floorMod(down,2)==0);}
 
     /** The station, whole, in the void. The House's door and the onward door are set into it afterward, where it leaves them room. */
     public static void build(ServerLevel l,BlockPos b){
@@ -55,11 +63,19 @@ public final class TetherSite {
         set(l,b,2,2,-1,of(Kind.HANDHOLD,Direction.WEST));
         set(l,b,0,3,-2,of(Kind.LAMP,Direction.NORTH));set(l,b,0,3,-6,of(Kind.LAMP,Direction.NORTH));set(l,b,0,2,-11,of(Kind.LAMP,Direction.NORTH));
         hatch(l,b.offset(INNER_HATCH),false);hatch(l,b.offset(OUTER_HATCH),false);
+        // The hull's plates, seen from above with north at the top: two by two from the west edge and the far end.
         for(int z=HULL_SOUTH;z>=HULL_NORTH;z--){
-            for(int x=HULL_WEST;x<=HULL_EAST;x++)set(l,b,x,-1,z,of(Kind.PLATE,Direction.NORTH));
+            for(int x=HULL_WEST;x<=HULL_EAST;x++)set(l,b,x,-1,z,TetherBlock.of(Kind.PLATE,Direction.NORTH,piece(x-HULL_WEST,z-HULL_NORTH)));
             set(l,b,RAIL_X,0,z,of(z==SECOND_CLIP.getZ()?Kind.CLIP:Kind.RAIL,Direction.EAST));
+            set(l,b,RAIL_EAST_X,0,z,of(Kind.RAIL,Direction.WEST));
         }
-        for(int x=-2;x<=2;x++)for(int y=-1;y<=3;y++)if(!(x==FAR_HATCH.getX()&&(y==0||y==1)))set(l,b,x,y,FAR_HATCH.getZ(),of(Kind.BULKHEAD,Direction.SOUTH));
+        // The bulkhead, seen from the hull: a plate two wide either side of the hatch and a column of single plates over it, the
+        // stripes only along the foot of the row at the hull's height.
+        for(int x=-2;x<=2;x++)for(int y=-1;y<=3;y++){
+            if(x==FAR_HATCH.getX()&&(y==0||y==1))continue;
+            var piece=x==FAR_HATCH.getX()?Piece.WHOLE:piece(x<0?x+2:x-1,3-y);
+            set(l,b,x,y,FAR_HATCH.getZ(),TetherBlock.of(y==0?Kind.BULKHEAD_FOOT:Kind.BULKHEAD,Direction.SOUTH,piece));
+        }
     }
     /** A box's walls, deck and ceiling, one block thick, each turned to show the room's side inward; its edges are hull plate. */
     private static void shell(ServerLevel l,BlockPos b,int x0,int x1,int y0,int y1,int z0,int z1){
@@ -69,8 +85,18 @@ public final class TetherSite {
             BlockState s=faces>1&&!wy?of(Kind.PLATE,Direction.NORTH)
                 :y==y0?of(Kind.DECK,Direction.NORTH):y==y1?of(Kind.CEILING,Direction.NORTH)
                 :x==x0?of(Kind.PANEL,Direction.EAST):x==x1?of(Kind.PANEL,Direction.WEST):z==z1?of(Kind.PANEL,Direction.NORTH):of(Kind.PANEL,Direction.SOUTH);
-            set(l,b,x,y,z,s);
+            set(l,b,x,y,z,s.setValue(TetherBlock.PIECE,shellPiece(x,y,z,x0,x1,y0,y1,z0,z1)));
         }
+    }
+    /**
+     * 0.4.787: the piece of a hull plate a block of a box's shell shows, laid on the face it is on as that face is seen from outside: a
+     * wall's from the top of the box down (an end wall's faces first, as the hull is seen from it); the deck's and the ceiling's
+     * blocks between the walls from the west and the north.
+     */
+    static Piece shellPiece(int x,int y,int z,int x0,int x1,int y0,int y1,int z0,int z1){
+        if(z==z0||z==z1)return piece(z==z1?x-x0:x1-x,y1-y);   // seen from the south, left to right is east; from the north, west
+        if(x==x0||x==x1)return piece(x==x1?z1-z:z-z0,y1-y);   // seen from the east, left to right is north; from the west, south
+        return piece(x-x0,z-z0);
     }
     /** A hatch, shut (its two halves) or standing open (its frame alone, passed through). */
     public static void hatch(ServerLevel l,BlockPos at,boolean open){

@@ -11,6 +11,8 @@
   the reel bare and the line paid out), and its model turning to the spent look;
 - (0.4.780) the suit at the end of the second line: a spacesuit on a player model's outer layer, hands bare, with a name tape, and
   its helmet (shell, the visor's rim, and the glass).
+- (0.4.787) the hull's plates and the module's inside wall panels two blocks by two, each cut into four pieces for the blocks it
+  covers, and the bulkhead's foot with its warning stripes once along the hull, not on every block.
 
 Writes the tether_station and tether_fitting blocks' models and states, the clip's models, and their names. --check verifies everything.
 """
@@ -168,13 +170,77 @@ def stanchion():
     return noisy(STEEL, 9111)
 
 
-def bulkhead():
-    im = noisy(HULL, 9112)
-    frame(im, 0, 0, 16, 16, SEAM)
-    for i in range(-16, 16, 4):                            # warning stripes along its foot
-        for k in range(2):
-            line(im, i + k, 15, i + k + 3, 12, '#1a1a1a' if (i // 4) % 2 else '#e0b82e')
+# 0.4.787 (the owner: "the repeated textures for the walls in tether also look poor"): the hull and the module's inside walls are laid
+# in plates two blocks by two, so the seams and rivets come every two blocks, not round every one. Each is drawn whole, 32x32, and
+# cut into its four pieces; a block shows the piece for where it stands (TetherBlock.Piece). The one-block plate is kept for the
+# odd column and for blocks laid before.
+PIECES = ['lower_left', 'lower_right', 'upper_left', 'upper_right']
+CORNER = {'upper_left': (0, 0), 'upper_right': (16, 0), 'lower_left': (0, 16), 'lower_right': (16, 16)}
+MIRROR = {'lower_left': 'lower_right', 'lower_right': 'lower_left', 'upper_left': 'upper_right', 'upper_right': 'upper_left'}
+
+
+def big(palette, seed):
+    im = Image.new('RGBA', (32, 32)); rnd = random.Random(seed)
+    for y in range(32):
+        for x in range(32):
+            im.putpixel((x, y), shade(rnd.choice(palette), 0))
     return im
+
+
+def put_px(im, x, y, colour):
+    if 0 <= x < im.width and 0 <= y < im.height:
+        im.putpixel((x, y), shade(colour, 0))
+
+
+def big_plate():
+    im = big(HULL, 9120)
+    for i in range(32):
+        for x, y in ((i, 0), (i, 31), (0, i), (31, i)):
+            put_px(im, x, y, SEAM)                         # the seams round the plate
+        put_px(im, i, 1, '#e8eaec'); put_px(im, 1, i, '#e8eaec')       # its lit edge
+        put_px(im, i, 30, '#c4c7ca'); put_px(im, 30, i, '#c4c7ca')     # and its shaded one
+    for k in (3, 10, 21, 28):                              # rivets along the seams
+        for x, y in ((k, 3), (k, 28), (3, k), (28, k)):
+            put_px(im, x, y, RIVET); put_px(im, x + 1, y + 1, '#a6aaae')
+    return im                                              # plain between its seams, so a long run of them does not read as tiles
+
+
+def big_wall():
+    im = big(WALL, 9121)
+    for i in range(32):
+        for x, y in ((i, 0), (i, 31), (0, i), (31, i)):
+            put_px(im, x, y, '#aaa596')                    # the panel's edge
+        if 3 <= i <= 28:
+            for x, y in ((i, 3), (i, 28), (3, i), (28, i)):
+                put_px(im, x, y, '#b8b3a5')                # a recessed field in it
+            put_px(im, i, 4, '#c2bdb0'); put_px(im, 4, i, '#c2bdb0')
+    for x in range(6, 15):                                 # a stenciled label low on it, too small to read
+        for y in range(23, 26):
+            put_px(im, x, y, '#e8e4d8')
+    for x in range(7, 14):
+        put_px(im, x, 24, '#6a665c')
+    for x, y in ((6, 6), (25, 6), (6, 25), (25, 25)):      # the fasteners at its corners
+        put_px(im, x, y, '#9a9588')
+    return im
+
+
+def piece_of(whole, piece):
+    x, y = CORNER[piece]
+    return whole.crop((x, y, x + 16, y + 16))
+
+
+def foot(im):
+    """The warning stripes along a block's foot, in step from block to block (their period divides sixteen)."""
+    im = im.copy()
+    for x in range(16):
+        put_px(im, x, 10, '#2a2c30')
+        for y in range(11, 16):
+            put_px(im, x, y, '#1a1a1a' if ((x + y) // 4) % 2 else '#e0b82e')
+    return im
+
+
+def bulkhead():
+    return foot(plate())
 
 
 def clip():
@@ -354,6 +420,11 @@ def textures():
          'viewport_frame': viewport_frame(), 'viewport_glass': viewport_glass(), 'checklist': checklist(),
          'hatch': hatch(0), 'hatch_top': hatch(1), 'hatch_open': hatch_open(), 'rail': rail(), 'stanchion': stanchion(),
          'bulkhead': bulkhead(), 'clip': clip(), 'line': line_tex(), 'lamp': lamp(), 'steel': noisy(STEEL, 9115)}
+    hull, panel = big_plate(), big_wall()
+    for piece in PIECES:
+        t['plate_' + piece] = piece_of(hull, piece)
+        t['wall_' + piece] = piece_of(panel, piece)
+        t['bulkhead_' + piece] = foot(piece_of(hull, piece))
     out = {f'block/tether/{k}.png': v for k, v in t.items()}
     out['item/tether_clip.png'] = clip_item()
     out['item/tether_clip_spent.png'] = clip_spent()
@@ -375,16 +446,27 @@ def el(lo, hi, faces, whole=()):
     return element(lo, hi, faces, uv={f: FULL for f in whole} or None)
 
 
+def piece_name(base, piece):
+    return base if piece == 'whole' else f'{base}_{piece}'
+
+
 def fitting_models():
     m = {}
     cube = lambda faces: el([0, 0, 0], [16, 16, 16], faces)
-    # The station's solid kinds: each is hull plate outside, and the face turned toward the room is the room's.
-    m['plate'] = model([cube({'all': 'p'})], {'p': 'plate'}, 'plate', 'solid')
-    m['panel'] = model([cube({'all': 'p', 'north': 'w'})], {'p': 'plate', 'w': 'wall'}, 'wall', 'solid')
-    m['deck'] = model([cube({'all': 'p', 'up': 'd'})], {'p': 'plate', 'd': 'deck'}, 'deck', 'solid')
-    m['ceiling'] = model([cube({'all': 'p', 'down': 'c'})], {'p': 'plate', 'c': 'ceiling'}, 'ceiling', 'solid')
-    m['rack'] = model([cube({'all': 'p', 'north': 'r'})], {'p': 'plate', 'r': 'rack'}, 'rack', 'solid')
-    m['bulkhead'] = model([cube({'all': 'p', 'north': 'b'})], {'p': 'plate', 'b': 'bulkhead'}, 'bulkhead', 'solid')
+    # The station's solid kinds: each is hull plate outside, and the face turned toward the room is the room's. 0.4.787: each in
+    # every piece of a plate two by two (TetherBlock.Piece); the inside wall shows the same piece of its panel, mirrored, since it
+    # is seen from the other side. The bulkhead is plain plate; its foot has the stripes.
+    for piece in ['whole'] + PIECES:
+        p = piece_name('plate', piece)
+        w = piece_name('wall', MIRROR.get(piece, piece))
+        m[piece_name('plate', piece)] = model([cube({'all': 'p'})], {'p': p}, p, 'solid')
+        m[piece_name('panel', piece)] = model([cube({'all': 'p', 'north': 'w'})], {'p': p, 'w': w}, w, 'solid')
+        m[piece_name('deck', piece)] = model([cube({'all': 'p', 'up': 'd'})], {'p': p, 'd': 'deck'}, 'deck', 'solid')
+        m[piece_name('ceiling', piece)] = model([cube({'all': 'p', 'down': 'c'})], {'p': p, 'c': 'ceiling'}, 'ceiling', 'solid')
+        m[piece_name('rack', piece)] = model([cube({'all': 'p', 'north': 'r'})], {'p': p, 'r': 'rack'}, 'rack', 'solid')
+        m[piece_name('bulkhead', piece)] = model([cube({'all': 'p'})], {'p': p}, p, 'solid')
+        f = piece_name('bulkhead', piece)
+        m[piece_name('bulkhead_foot', piece)] = model([cube({'all': 'p', 'north': 'b'})], {'p': p, 'b': f}, f, 'solid')
     m['hatch'] = model([cube({'all': 's', 'north': 'h', 'south': 'h'})], {'s': 'steel', 'h': 'hatch'}, 'hatch', 'solid')
     m['hatch_top'] = model([cube({'all': 's', 'north': 'h', 'south': 'h'})], {'s': 'steel', 'h': 'hatch_top'}, 'hatch_top', 'solid')
     # The fittings: seen through, or small.
@@ -404,7 +486,8 @@ def fitting_models():
     return m
 
 
-SOLID = ['plate', 'panel', 'deck', 'ceiling', 'rack', 'bulkhead', 'hatch', 'hatch_top']
+SOLID = ['plate', 'panel', 'deck', 'ceiling', 'rack', 'bulkhead', 'hatch', 'hatch_top', 'bulkhead_foot']
+PIECED = ['plate', 'panel', 'deck', 'ceiling', 'rack', 'bulkhead', 'bulkhead_foot']
 FITTING = ['viewport', 'checklist', 'handhold', 'hatch_open', 'rail', 'clip', 'lamp']
 KINDS = SOLID + FITTING
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
@@ -416,10 +499,11 @@ def files():
         variants = {}
         for kind in KINDS:
             for facing, y in FACING_Y.items():
-                v = {'model': NS + f'block/tether/{kind}'}
-                if y:
-                    v['y'] = y
-                variants[f'facing={facing},kind={kind}'] = v
+                for piece in ['whole'] + PIECES:
+                    v = {'model': NS + 'block/tether/' + (piece_name(kind, piece) if kind in PIECED else kind)}
+                    if y:
+                        v['y'] = y
+                    variants[f'facing={facing},kind={kind},piece={piece}'] = v
         out[f'blockstates/{block}.json'] = {'variants': variants}
     # The clip in the hand: wound, and spent once it has caught a fall (client.TetherClient gives the model its 'spent').
     out['models/item/tether_clip.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/tether_clip'},

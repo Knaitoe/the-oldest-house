@@ -44,7 +44,8 @@ All of it hangs in the void, with nothing under it.
   the east wall, three handholds, two lamps, the checklist on the west wall by the airlock, and one viewport, two blocks square, on the east wall.
 - **The airlock,** three blocks long, between the inner hatch at the module's north end and the outer hatch, with a lamp of its own.
 - **The hull,** plates five wide running north from the outer hatch for 121 blocks, with a rail along the west edge and a clip on it
-  at the far end.
+  at the far end. (0.4.787 adds a rail along the east edge and lays the plates two blocks by two; see
+  [PLAYTEST_FIXES_0_4_787.md](PLAYTEST_FIXES_0_4_787.md).)
 - **The far bulkhead,** across the end of the hull, with the far hatch in it. The far hatch is the place's way on (a service door).
   It is held shut whenever the way back is, so a committed reader finds it shut.
 - **Lighting:** the module's and the airlock's lamps and the racks' small lights. The hull has no lamps.

@@ -127,9 +127,10 @@ public final class LiteraryRenderers {
                     case HouseReadShelter.STAND->{body.yRot+=sway*.04F;}
                     case HouseReadShelter.HAND->{rightArm.xRot=-1.1F;rightArm.yRot=-.18F;rightArm.zRot=0;leftArm.xRot=.05F;leftArm.yRot=0;leftArm.zRot=-.06F;head.xRot=.06F;body.yRot=sway*.03F;}
                     case HouseReadShelter.DANCE->{
-                        // A slow dance: both hands up to the partner's shoulders, swaying from foot to foot.
+                        // A slow dance: both hands at the partner's waist, swaying from foot to foot. 0.4.787: they were up on the partner's
+                        // shoulders; the reader's arms are there now (client.DanceClient), where the reader sees them.
                         body.yRot=sway*.12F;body.zRot=sway*.03F;
-                        rightArm.xRot=leftArm.xRot=-1.3F;rightArm.yRot=-.32F+body.yRot;leftArm.yRot=.32F+body.yRot;rightArm.zRot=leftArm.zRot=0;
+                        rightArm.xRot=leftArm.xRot=-1.0F;rightArm.yRot=-.12F+body.yRot;leftArm.yRot=.12F+body.yRot;rightArm.zRot=leftArm.zRot=0;
                         rightLeg.xRot=sway*.12F;leftLeg.xRot=-sway*.12F;rightLeg.yRot=leftLeg.yRot=0;head.zRot=man?.07F:-.07F;}
                     case HouseReadShelter.AFTER->{rightArm.xRot=leftArm.xRot=-.42F;rightArm.yRot=leftArm.yRot=0;rightArm.zRot=-.28F;leftArm.zRot=.28F;head.xRot=.05F;}
                     default->{

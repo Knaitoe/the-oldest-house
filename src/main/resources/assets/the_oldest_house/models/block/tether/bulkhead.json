@@ -3,8 +3,7 @@
   "render_type": "minecraft:solid",
   "textures": {
     "p": "the_oldest_house:block/tether/plate",
-    "b": "the_oldest_house:block/tether/bulkhead",
-    "particle": "the_oldest_house:block/tether/bulkhead"
+    "particle": "the_oldest_house:block/tether/plate"
   },
   "elements": [
     {
@@ -20,7 +19,7 @@
       ],
       "faces": {
         "north": {
-          "texture": "#b"
+          "texture": "#p"
         },
         "south": {
           "texture": "#p"

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
+import io.github.knaitoe.theoldesthouse.client.TetherHands;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
@@ -149,6 +150,56 @@ public final class TetherTests {
 
     /** The station, whole: the module closed round its door, its viewport and its inner hatch; the checklist; the airlock and its two
      * hatches; the hull and its rail the whole way; the bulkhead at the far end with the onward door in it, and the other clip. */
+    /**
+     * 0.4.787 (client.TetherHands): the hands go over each other along the rail. Beside a rail both hands take hold of it; in a reach
+     * the hand furthest behind lets go, comes up off the bar and closes again ahead of the body, while the other holds where it closed
+     * however the body comes on; the next reach moves the other hand. A hand left far behind lets go, and away from the rail both let go.
+     */
+    @GameTest(template="empty",batch="tether_hands_go_over_each_other")
+    public static void theHandsGoOverEachOtherAlongTheRail(GameTestHelper h){
+        var hands=new TetherHands();double railX=-1.5,railY=.64;double[] rest={0,1,0};
+        // Standing beside the west rail (on the reader's left), facing north (-z): the left hand beside them, the right further on.
+        hands.tick(false,true,0,-1,-1);
+        h.assertTrue(Math.abs(hands.grip[0]+TetherHands.NEAR_HAND)<1e-9&&Math.abs(hands.grip[1]+TetherHands.FAR_HAND)<1e-9,"both hands take hold of the rail: "+hands);
+        for(int i=0;i<4;i++)hands.tick(false,true,0,-1,-1);
+        var held=hands.at(1,0,rest,railX,railY,1);
+        h.assertTrue(Math.abs(held[0]-railX)<1e-9&&Math.abs(held[1]-railY)<1e-9&&Math.abs(held[2]+TetherHands.FAR_HAND)<1e-9,"a hand that has closed is on the bar where it closed");
+        // A reach north: the left hand (further behind) moves and closes ahead of where the body ends up.
+        h.assertTrue(hands.begin(0,-1,1.5)==-1,"the hand furthest behind moves first");
+        double top=0;
+        for(int k=1;k<=8;k++){
+            float part=k/8F;double body=-1.5*part*part*(3-2*part);
+            hands.advance(part);hands.tick(true,true,body,-1,-1);
+            var right=hands.at(1,.5F,rest,railX,railY,1);
+            h.assertTrue(Math.abs(right[2]+TetherHands.FAR_HAND)<1e-9&&Math.abs(right[1]-railY)<1e-9,"the other hand holds where it closed while the body comes on, step "+k);
+            top=Math.max(top,hands.at(-1,.5F,rest,railX,railY,1)[1]-railY);
+        }
+        h.assertTrue(top>TetherHands.LIFT*.8,"the moving hand comes up off the bar: "+top);
+        var closed=hands.at(-1,1,rest,railX,railY,1);
+        h.assertTrue(Math.abs(closed[2]+1.5+TetherHands.AHEAD)<1e-6&&Math.abs(closed[1]-railY)<1e-9,"it closes on the bar ahead of the body: "+closed[2]);
+        hands.tick(false,true,-1.5,-1,-1);
+        h.assertTrue(Math.abs(hands.grip[0]+1.5+TetherHands.AHEAD)<1e-6&&hands.moving<0,"the reach over, the hand holds there: "+hands);
+        // The next reach moves the other hand.
+        h.assertTrue(hands.begin(-1.5,-1,1.5)==1,"the hands go over each other");
+        for(int k=1;k<=8;k++){float part=k/8F;hands.advance(part);hands.tick(true,true,-1.5-1.5*part*part*(3-2*part),-1,-1);}
+        hands.tick(false,true,-3,-1,-1);
+        h.assertTrue(hands.grip[1]<hands.grip[0],"the right hand now leads: "+hands);
+        // Turned round, the hand furthest behind the new way moves.
+        h.assertTrue(hands.begin(-3,1,1.5)==1,"walking back, the hand that led is now the one behind");
+        for(int k=1;k<=8;k++){float part=k/8F;hands.advance(part);hands.tick(true,true,-3+1.5*part*part*(3-2*part),1,-1);}
+        hands.tick(false,true,-1.5,1,-1);
+        // A hand left far behind lets go and takes hold again beside the body; the other keeps its hold.
+        double ahead=hands.grip[1],body=hands.grip[0]+TetherHands.ALONG+.1;
+        h.assertTrue(Math.abs(body-ahead)<TetherHands.ALONG,"the hand ahead is still within reach: "+hands);
+        hands.tick(false,true,body,1,-1);
+        h.assertTrue(Math.abs(hands.grip[0]-(body+TetherHands.NEAR_HAND))<1e-9&&hands.grip[1]==ahead,"a hand left far behind lets go and takes hold again beside the body: "+hands);
+        // Away from the rail, both let go and hang at the reader's sides.
+        for(int i=0;i<6;i++)hands.tick(false,false,0,1,-1);
+        h.assertTrue(hands.free()&&Double.isNaN(hands.grip[0])&&Double.isNaN(hands.grip[1]),"away from the rail both hands let go: "+hands);
+        var hanging=hands.at(-1,1,rest,railX,railY,1);
+        h.assertTrue(hanging==rest||java.util.Arrays.equals(hanging,rest),"and hang at the reader's sides");
+        h.succeed();
+    }
     @GameTest(template="empty",batch="tether_the_station_is_built_whole",timeoutTicks=4000)
     public static void theStationIsBuiltWhole(GameTestHelper h){
         var f=fixture(h);
@@ -173,7 +224,23 @@ public final class TetherTests {
                 h.assertTrue(kind(f,x,-1,z,TetherBlock.Kind.PLATE),"a hull plate at "+x+",-1,"+z);
             for(int z:new int[]{TetherSite.HULL_SOUTH,-74,TetherSite.HULL_NORTH+1})h.assertTrue(kind(f,TetherSite.RAIL_X,0,z,TetherBlock.Kind.RAIL),"the rail at z "+z);
             h.assertTrue(kind(f,TetherSite.SECOND_CLIP,TetherBlock.Kind.CLIP),"the other clip on the rail by the far hatch");
-            for(int x=-2;x<=2;x++)for(int y=-1;y<=3;y++)if(!(x==0&&(y==0||y==1)))h.assertTrue(kind(f,x,y,TetherSite.FAR_HATCH.getZ(),TetherBlock.Kind.BULKHEAD),"the bulkhead at "+x+","+y);
+            // 0.4.787: the stripes once, along the foot of the bulkhead's row at the hull's height.
+            for(int x=-2;x<=2;x++)for(int y=-1;y<=3;y++)if(!(x==0&&(y==0||y==1)))h.assertTrue(kind(f,x,y,TetherSite.FAR_HATCH.getZ(),y==0?TetherBlock.Kind.BULKHEAD_FOOT:TetherBlock.Kind.BULKHEAD),"the bulkhead at "+x+","+y);
+            // 0.4.787 (owner: "there's also not a railing to the right?"): a handrail along the east edge as well.
+            for(int z:new int[]{TetherSite.HULL_SOUTH,-74,TetherSite.HULL_NORTH})h.assertTrue(kind(f,TetherSite.RAIL_EAST_X,0,z,TetherBlock.Kind.RAIL),"the east rail at z "+z);
+            // 0.4.787 (owner: "the repeated textures for the walls in tether also look poor"): plates two blocks by two, each block its piece.
+            java.util.function.BiFunction<BlockPos,TetherBlock.Piece,Boolean> piece=(rel,want)->l.getBlockState(b.offset(rel)).getValue(TetherBlock.PIECE)==want;
+            int north=TetherSite.HULL_NORTH;
+            h.assertTrue(piece.apply(new BlockPos(-2,-1,north),TetherBlock.Piece.UPPER_LEFT)&&piece.apply(new BlockPos(-1,-1,north),TetherBlock.Piece.UPPER_RIGHT)
+                &&piece.apply(new BlockPos(-2,-1,north+1),TetherBlock.Piece.LOWER_LEFT)&&piece.apply(new BlockPos(-1,-1,north+1),TetherBlock.Piece.LOWER_RIGHT)
+                &&piece.apply(new BlockPos(0,-1,north),TetherBlock.Piece.UPPER_LEFT)&&piece.apply(new BlockPos(2,-1,north+2),TetherBlock.Piece.UPPER_LEFT),"the hull is laid in plates two by two from its far end and west edge");
+            int bz=TetherSite.FAR_HATCH.getZ();
+            h.assertTrue(piece.apply(new BlockPos(-2,3,bz),TetherBlock.Piece.UPPER_LEFT)&&piece.apply(new BlockPos(-1,2,bz),TetherBlock.Piece.LOWER_RIGHT)
+                &&piece.apply(new BlockPos(1,1,bz),TetherBlock.Piece.UPPER_LEFT)&&piece.apply(new BlockPos(2,0,bz),TetherBlock.Piece.LOWER_RIGHT)
+                &&piece.apply(new BlockPos(0,2,bz),TetherBlock.Piece.WHOLE),"the bulkhead's plates are two wide either side of the hatch, with single plates over it");
+            // The module's east wall, seen from outside (from the east): its left is the south end, its top the ceiling's row.
+            h.assertTrue(piece.apply(new BlockPos(3,4,1),TetherBlock.Piece.UPPER_LEFT)&&piece.apply(new BlockPos(3,4,0),TetherBlock.Piece.UPPER_RIGHT)
+                &&piece.apply(new BlockPos(3,3,0),TetherBlock.Piece.LOWER_RIGHT),"the module's walls are laid in plates two by two as seen from outside");
             var far=b.offset(TetherSite.FAR_HATCH);
             h.assertTrue(b.offset(TetherSite.FAR_HATCH).equals(OnwardDoors.lower(b,P))&&l.getBlockState(far).getBlock() instanceof DoorBlock,"the far hatch is the way on, set in the bulkhead");
             h.assertTrue(l.getBlockState(b.offset(0,3,-2)).getLightEmission(l,b.offset(0,3,-2))>=10,"the module is lit");

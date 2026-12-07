@@ -7,6 +7,7 @@ import io.github.knaitoe.theoldesthouse.labyrinth.HouseReadShelter;
 import io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.util.Mth;
@@ -34,6 +35,12 @@ import org.joml.Vector3f;
  * front of them, the reader holds the partner at the waist, swaying with the partner's sway: on their model (seen from
  * behind, in a mirror or by anyone who sees the partner) and in their own first-person view, where both hands rest on the
  * partner's sides (0.4.769). Nothing here touches the server; the dance itself and its partner are the shelter's.
+ * <p>
+ * 0.4.787, the owner: "I really need you to find a way to improve the first person arm animations, for both the dance in the
+ * personhood vignette and the moonwalk in tether." At arm's length the partner's waist is below the view, so a reader looking at their
+ * partner saw none of their own arms, only the partner's coming at them; now the two have changed holds: the reader's arms are up on
+ * the partner's shoulders, the forearms coming up from the foot of the view either side of the partner's face, and the partner's
+ * hands are at the reader's waist.
  */
 @EventBusSubscriber(modid = TheOldestHouse.MOD_ID, value = Dist.CLIENT)
 public final class DanceClient {
@@ -123,6 +130,8 @@ public final class DanceClient {
      * On the model: hands forward at the partner's waist, the arms turning with the body's sway. 0.4.769: the arms reach straight
      * out to the partner's sides (lifted to 1.05 from hanging, turned in .2) instead of meeting in front of the reader, as the
      * first-person hands now rest there; while hand() draws the first-person arms they are left at their plain pivots, unturned.
+     * 0.4.787: the arms are up on the partner's shoulders (lifted to 1.85, all but straight ahead), as the first-person hands are; the
+     * partner's own hands are at the reader's waist (LiteraryRenderers).
      */
     public static void pose(PlayerModel<?> model, LivingEntity entity, float age) {
         if (!(entity instanceof Player player)) return;
@@ -135,8 +144,8 @@ public final class DanceClient {
         if (partner == null) return;
         float partial = age - entity.tickCount, sway = sway(partner, partial);
         model.body.yRot = -sway * .12F;
-        model.rightArm.xRot = model.leftArm.xRot = -1.05F;
-        model.rightArm.yRot = -.2F + model.body.yRot;model.leftArm.yRot = .2F + model.body.yRot;
+        model.rightArm.xRot = model.leftArm.xRot = -1.85F;
+        model.rightArm.yRot = -.04F + model.body.yRot;model.leftArm.yRot = .04F + model.body.yRot;
         model.rightArm.zRot = model.leftArm.zRot = 0;
         model.rightLeg.xRot = -sway * .12F;model.leftLeg.xRot = sway * .12F;model.rightLeg.yRot = model.leftLeg.yRot = 0;
         model.rightSleeve.copyFrom(model.rightArm);model.leftSleeve.copyFrom(model.leftArm);
@@ -168,33 +177,44 @@ public final class DanceClient {
         e.setCanceled(true);
         if (e.getHand() != InteractionHand.MAIN_HAND || !(mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof PlayerRenderer renderer)) return;
         var player = mc.player;float partial = e.getPartialTick();var camera = mc.gameRenderer.getMainCamera();var eye = camera.getPosition();
-        float yaw = camera.getYRot(), pitch = camera.getXRot();double size = player.getScale();
-        // The hands are drawn at their own field of view; squeezing view space by the ratio of the two puts them where the world shows the partner.
-        double tan = Math.tan(Math.toRadians(Double.isFinite(worldFov) ? worldFov : 70) / 2), squeeze = Double.isFinite(worldFov) && Double.isFinite(handFov) ? Math.tan(Math.toRadians(handFov) / 2) / tan : 1;
-        double aspect = mc.getWindow().getWidth() / (double) Math.max(1, mc.getWindow().getHeight());
-        var pose = e.getPoseStack();var missing = BodyLoss.missing(player);float tip = player.getSkin().model() == PlayerSkin.Model.SLIM ? 5.5F : 6F, s = .9375F * (float) size;
-        float lagY = (player.getViewYRot(partial) - Mth.lerp(partial, player.yBobO, player.yBob)) * .1F, lagX = (player.getViewXRot(partial) - Mth.lerp(partial, player.xBobO, player.xBob)) * .1F;
+        float yaw = camera.getYRot(), pitch = camera.getXRot();double size = player.getScale(), tan = viewTan(), aspect = aspect();var missing = BodyLoss.missing(player);
         for (int side : new int[]{-1, 1}) {
             if (missing == (side < 0 ? HumanoidArm.LEFT : HumanoidArm.RIGHT)) continue;
             var partner = held.get(0);
             for (var a : held) if (across(a, eye, yaw, partial) * side > across(partner, eye, yaw, partial) * side) partner = a;
             var at = partner.getPosition(partial);
-            var arm = Reach.of(side, eye.x, eye.y, eye.z, yaw, pitch, size, at.x, at.y, at.z, Mth.rotLerp(partial, partner.yBodyRotO, partner.yBodyRot), partner.getScale(), sway(partner, partial), held.size() > 1, tan, aspect);
-            // The arm's axes: along it to the hand, its palm (the model's inner side) to the partner, and the thumb side square to both.
-            var along = new Vector3f((float) -arm.bx(), (float) -arm.by(), (float) -arm.bz());var palm = new Vector3f((float) arm.px(), (float) arm.py(), (float) arm.pz()).mul(side);
-            var turn = new Quaternionf().setFromNormalized(new Matrix3f(palm, along, new Vector3f(palm).cross(along)));
-            pose.pushPose();
-            // Undo the hands' lag behind a turning view (renderHandsWithItems), so they stay on the partner through a swing.
-            pose.mulPose(Axis.YP.rotationDegrees(-lagY));pose.mulPose(Axis.XP.rotationDegrees(-lagX));pose.scale((float) squeeze, (float) squeeze, 1);
-            // The tip of the hand (the arm box's end, 12 pixels below its shoulder, 6 or 5.5 out from the middle) onto the waist.
-            pose.translate(arm.hx(), arm.hy(), arm.hz());pose.mulPose(turn);pose.scale(s, s * (float) (arm.length() / (Reach.ARM * size)), s);pose.translate(side * tip / 16, -12 / 16F, 0);
-            drawingHands = true;
-            try {
-                if (side > 0) renderer.renderRightHand(pose, e.getMultiBufferSource(), e.getPackedLight(), player);
-                else renderer.renderLeftHand(pose, e.getMultiBufferSource(), e.getPackedLight(), player);
-            } finally { drawingHands = false; }
-            pose.popPose();
+            drawArm(e, renderer, player, side, Reach.of(side, eye.x, eye.y, eye.z, yaw, pitch, size, at.x, at.y, at.z, Mth.rotLerp(partial, partner.yBodyRotO, partner.yBodyRot), partner.getScale(), sway(partner, partial), held.size() > 1, tan, aspect));
         }
+    }
+    /** The world view's half-height at one block: the tangent of half the field of view the world was drawn at this frame. */
+    static double viewTan() { return Math.tan(Math.toRadians(Double.isFinite(worldFov) ? worldFov : 70) / 2); }
+    /** The window's width over its height. */
+    static double aspect() { var w = Minecraft.getInstance().getWindow();return w.getWidth() / (double) Math.max(1, w.getHeight()); }
+    /**
+     * One of the reader's own first-person arms, drawn where {@code arm} puts it (view space at the world's field of view): the player
+     * model's arm at its own size, plain (pose() leaves it unturned), its hand's tip on the point and stretched along to the arm's
+     * length. 0.4.787: shared with TetherClient.
+     */
+    static void drawArm(RenderHandEvent e, PlayerRenderer renderer, LocalPlayer player, int side, Reach arm) {
+        float partial = e.getPartialTick();double size = player.getScale(), tan = viewTan();
+        // The hands are drawn at their own field of view; squeezing view space by the ratio of the two puts them where the world shows the point.
+        double squeeze = Double.isFinite(worldFov) && Double.isFinite(handFov) ? Math.tan(Math.toRadians(handFov) / 2) / tan : 1;
+        float tip = player.getSkin().model() == PlayerSkin.Model.SLIM ? 5.5F : 6F, s = .9375F * (float) size;
+        float lagY = (player.getViewYRot(partial) - Mth.lerp(partial, player.yBobO, player.yBob)) * .1F, lagX = (player.getViewXRot(partial) - Mth.lerp(partial, player.xBobO, player.xBob)) * .1F;
+        // The arm's axes: along it to the hand, its palm (the model's inner side) to the point it faces, and the thumb side square to both.
+        var along = new Vector3f((float) -arm.bx(), (float) -arm.by(), (float) -arm.bz());var palm = new Vector3f((float) arm.px(), (float) arm.py(), (float) arm.pz()).mul(side);
+        var turn = new Quaternionf().setFromNormalized(new Matrix3f(palm, along, new Vector3f(palm).cross(along)));
+        var pose = e.getPoseStack();pose.pushPose();
+        // Undo the hands' lag behind a turning view (renderHandsWithItems), so they stay where they are put through a swing.
+        pose.mulPose(Axis.YP.rotationDegrees(-lagY));pose.mulPose(Axis.XP.rotationDegrees(-lagX));pose.scale((float) squeeze, (float) squeeze, 1);
+        // The tip of the hand (the arm box's end, 12 pixels below its shoulder, 6 or 5.5 out from the middle) onto the point.
+        pose.translate(arm.hx(), arm.hy(), arm.hz());pose.mulPose(turn);pose.scale(s, s * (float) (arm.length() / (Reach.ARM * size)), s);pose.translate(side * tip / 16, -12 / 16F, 0);
+        drawingHands = true;
+        try {
+            if (side > 0) renderer.renderRightHand(pose, e.getMultiBufferSource(), e.getPackedLight(), player);
+            else renderer.renderLeftHand(pose, e.getMultiBufferSource(), e.getPackedLight(), player);
+        } finally { drawingHands = false; }
+        pose.popPose();
     }
     /** How far to the right of the view a partner stands (blocks). */
     private static double across(LiteraryActor a, Vec3 eye, float yaw, float partial) {
@@ -207,12 +227,18 @@ public final class DanceClient {
      * from the tip, and the way its palm faces (a unit vector across the arm). Plain arithmetic, so it can be checked outside the game.
      */
     record Reach(double hx, double hy, double hz, double bx, double by, double bz, double length, double px, double py, double pz) {
-        /** The tip of a hand on the partner's waist, at their side and a little in front of it, in the cast model's pixels (the body runs from y 0 at the neck to 12 at the hips): 0.28 blocks out, 0.89 up. */
-        static final double WAIST_X = 4.5, WAIST_Y = 9.8, WAIST_Z = -1;
+        /**
+         * The tip of a hand on the partner's shoulder, in the cast model's pixels (the body runs from y 0 at the neck to 12 at the hips,
+         * its arms from 4 to 8 out): resting on top of the shoulder over the arm, clear of the head, its fingers a little over to the
+         * back. 0.4.787: the hold was at the partner's waist, which at arm's length is below the view, so a reader looking at their
+         * partner saw nothing of their own arms; now the forearms come up from the foot of the view to the partner's shoulders.
+         */
+        static final double HOLD_X = 6, HOLD_Y = -1.8, HOLD_Z = 1;
         /** The reader's arm as drawn: twelve pixels, at the player model's 0.9375. */
         static final double ARM = 12 / 16.0 * .9375;
-        /** Where the arm runs back toward, from the eye (across, up, ahead): the elbow at the reader's side. */
-        static final double ELBOW_X = .3, ELBOW_Y = -.58, ELBOW_Z = .1;
+        /** Where the arm runs back toward, from the eye (across, up, ahead): the elbow, low in front of the reader, so the forearm comes
+         * up steeply and leaves the view soon rather than passing close by the eye. */
+        static final double ELBOW_X = .3, ELBOW_Y = -.72, ELBOW_Z = .35;
         /** The hands let down at the reader's sides, from the eye (across, up, ahead). */
         static final double REST_X = .3, REST_Y = -.88, REST_Z = .22;
         /**
@@ -231,36 +257,45 @@ public final class DanceClient {
          */
         static Reach of(int side, double ex, double ey, double ez, float yaw, float pitch, double size, double px, double py, double pz, float partnerYaw, double partnerScale, float sway, boolean inner, double tan, double aspect) {
             double yr = Math.toRadians(yaw), sy = Math.sin(yr), cy = Math.cos(yr), pr = Math.toRadians(pitch), sp = Math.sin(pr), cp = Math.cos(pr);
-            // The waist point on the partner's body as it sways (LiteraryRenderers: body yRot sway*.12, zRot sway*.03, about the neck),
+            // The shoulder point on the partner's body as it sways (LiteraryRenderers: body yRot sway*.12, zRot sway*.03, about the neck),
             // then into the world as LivingEntityRenderer draws the model: turned to 180 - yaw, flipped, 1.501 up, at the actor's scale.
-            double turn = sway * .12, lean = sway * .03, mx = (inner ? -side : side) * WAIST_X;
-            double tx = mx * Math.cos(turn) + WAIST_Z * Math.sin(turn), tz = -mx * Math.sin(turn) + WAIST_Z * Math.cos(turn);
-            double lx = tx * Math.cos(lean) - WAIST_Y * Math.sin(lean), ly = tx * Math.sin(lean) + WAIST_Y * Math.cos(lean);
+            double turn = sway * .12, lean = sway * .03, mx = (inner ? -side : side) * HOLD_X;
+            double tx = mx * Math.cos(turn) + HOLD_Z * Math.sin(turn), tz = -mx * Math.sin(turn) + HOLD_Z * Math.cos(turn);
+            double lx = tx * Math.cos(lean) - HOLD_Y * Math.sin(lean), ly = tx * Math.sin(lean) + HOLD_Y * Math.cos(lean);
             double qr = Math.toRadians(partnerYaw), qs = Math.sin(qr), qc = Math.cos(qr), wx = px + partnerScale * (lx * qc + tz * qs) / 16, wy = py + partnerScale * (1.501 - ly / 16), wz = pz + partnerScale * (lx * qs - tz * qc) / 16;
             // Let down toward the reader's sides when the partner is round to one side of the view, too far or off the floor.
             double[] seen = level(px - ex, py - ey, pz - ez, sy, cy);double bearing = Math.toDegrees(Math.atan2(seen[0], seen[2]));
             double down = Math.max(ease(40, 75, Math.abs(bearing)), Math.max(ease(1.35, 1.9, Math.hypot(seen[0], seen[2])), ease(.5, 1, Math.abs(seen[1] + 1.62 * size))));
             // The reader's body faces the partner (up to 60 degrees off the view; the head may look elsewhere), or between the two of them.
             double face = Math.toRadians(inner ? 0 : Math.max(-60, Math.min(60, bearing)) * (1 - down)), fs = Math.sin(face), fc = Math.cos(face);
-            double[] want = level(wx - ex, wy - ey, wz - ez, Math.sin(yr + face), Math.cos(yr + face)), feet = level(px - ex, py - ey, pz - ez, Math.sin(yr + face), Math.cos(yr + face));
+            double[] want = level(wx - ex, wy - ey, wz - ez, Math.sin(yr + face), Math.cos(yr + face));
             // From here on in the body's frame. Kept to sensible reaches, then let down.
-            double lat = side * Math.max(-.35 * size, Math.min(.8 * size, side * want[0])), up = Math.max(-1.1 * size, Math.min(-.25 * size, want[1])), ahead = Math.max(.12 * size, Math.min(1.1 * size, want[2]));
+            double lat = side * Math.max(-.35 * size, Math.min(.8 * size, side * want[0])), up = Math.max(-1.1 * size, Math.min(.1 * size, want[1])), ahead = Math.max(.12 * size, Math.min(1.1 * size, want[2]));
             lat += (side * REST_X * size - lat) * down;up += (REST_Y * size - up) * down;ahead += (REST_Z * size - ahead) * down;
-            // The palm toward the partner's middle (with two partners, toward the reader's own, thumb up), and toward the reader's own as the hand comes down.
-            double nl = inner ? -side : feet[0] - lat, nf = inner ? 0 : feet[2] - ahead, nn = Math.hypot(nl, nf);
-            if (nn > 1e-6) { nl /= nn;nf /= nn; }
-            nl += (-side - nl) * down;nf -= nf * down;
+            // The palm down on the shoulder, turned a little in toward the partner's neck; toward the reader's own side as the hand comes down.
+            double nl = -side * .3, nu = -1, nf = .1, nn = Math.sqrt(nl * nl + nu * nu + nf * nf);
+            nl /= nn;nu /= nn;nf /= nn;
+            nl += (-side - nl) * down;nu -= nu * down;nf -= nf * down;
             double rl = side * ELBOW_X * size, ru = ELBOW_Y * size, rf = ELBOW_Z * size;
             // Turned from the body's frame to the view's level frame, then into view space (up and ahead tilt with the pitch).
             double hl = lat * fc + ahead * fs, hf = -lat * fs + ahead * fc, pl0 = nl * fc + nf * fs, pf = -nl * fs + nf * fc, el = rl * fc + rf * fs, ef = -rl * fs + rf * fc;
-            double hx = hl, hy = up * cp + hf * sp, hz = up * sp - hf * cp, nx = pl0, ny = pf * sp, nz = -pf * cp;
-            double[] home = unit(el - hx, ru * cp + ef * sp - hy, ru * sp - ef * cp - hz);
+            return toward(side, hl, up * cp + hf * sp, up * sp - hf * cp, pl0, nu * cp + pf * sp, nu * sp - pf * cp, el, ru * cp + ef * sp, ru * sp - ef * cp, cp, sp, size, tan, aspect, STRETCH, true);
+        }
+        /**
+         * 0.4.787: an arm with the tip of its hand at ({@code hx},{@code hy},{@code hz}) in view space, its palm facing
+         * ({@code nx},{@code ny},{@code nz}), running back toward ({@code rx},{@code ry},{@code rz}), the elbow or shoulder it comes
+         * from, also in view space; {@code cp} and {@code sp} are the cosine and sine of the view's pitch. Bent toward the shortest
+         * way out of the view as Reach does for the dance, and drawn at most {@code stretch} times its length; with {@code sides}, a hand high in the view
+         * has its arm come in from the side rather than the foot. Shared with TetherClient, whose hands hold the rail.
+         */
+        static Reach toward(int side, double hx, double hy, double hz, double nx, double ny, double nz, double rx, double ry, double rz, double cp, double sp, double size, double tan, double aspect, double stretch, boolean sides) {
+            double[] home = unit(rx - hx, ry - hy, rz - hz);
             if (home == null) home = unit(0, -cp - sp, cp - sp);
             // The way back along the arm: toward the elbow, or bent as far as it has to be toward the shortest way out of the view:
             // straight down through its bottom edge, or, when that grows long (the hand high in the view), out through its side.
             double w = tan * aspect, nw = Math.sqrt(1 + w * w), nt = Math.sqrt(1 + tan * tan), ell = ARM * size, edge = EDGE * size;
             double[] below = {0, -1 / nt, tan / nt}, beside = {side / nw, 0, w / nw}, way = home;
-            double[] gate = mix(below, beside, ease(EASY, SIDE, leave(hx, hy, hz, below[0], below[1], below[2], tan, aspect, edge) / ell));
+            double[] gate = sides ? mix(below, beside, ease(EASY, SIDE, leave(hx, hy, hz, below[0], below[1], below[2], tan, aspect, edge) / ell)) : below;
             double out = leave(hx, hy, hz, way[0], way[1], way[2], tan, aspect, edge);
             if (out > EASY * ell) {
                 double lo = 0, hi = 1;
@@ -271,7 +306,7 @@ public final class DanceClient {
                 way = mix(home, gate, hi);out = leave(hx, hy, hz, way[0], way[1], way[2], tan, aspect, edge);
             }
             double bx = way[0], by = way[1], bz = way[2], length = Math.max(ell, out);
-            if (length > STRETCH * ell) { double back = length - STRETCH * ell;hx += bx * back;hy += by * back;hz += bz * back;length = STRETCH * ell; }
+            if (length > stretch * ell) { double back = length - stretch * ell;hx += bx * back;hy += by * back;hz += bz * back;length = stretch * ell; }
             // The palm square to the arm.
             double nb = nx * bx + ny * by + nz * bz;nx -= nb * bx;ny -= nb * by;nz -= nb * bz;double pl = Math.sqrt(nx * nx + ny * ny + nz * nz);
             if (pl < 1e-3) { nx = -side;ny = cp;nz = sp;nb = nx * bx + ny * by + nz * bz;nx -= nb * bx;ny -= nb * by;nz -= nb * bz;pl = Math.max(1e-9, Math.sqrt(nx * nx + ny * ny + nz * nz)); }

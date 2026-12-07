@@ -44,7 +44,8 @@ hull is put down north of the outer hatch, clear of the airlock's outside wall, 
 On the hull the movement keys pull the reader along the rail hand over hand instead of walking (client):
 
 - forward or back makes one reach of a block and a half along the hull, over eight ticks, the way they face, one hand and then the other;
-- the keys to the sides do nothing;
+- the keys to the sides do nothing (from 0.4.787 they take the reader over to the rail on that side; see
+  [PLAYTEST_FIXES_0_4_787.md](PLAYTEST_FIXES_0_4_787.md));
 - jumping is theirs still.
 
 Earth grows smaller along the hull, as in part 1. Two blocks short of the far hatch they are on beat 3, the second tether's beat.
@@ -107,7 +108,8 @@ and once as none when they leave the station. The client counts the reel on from
   (`TetherReel.breath`).
 - **The growl** (`growl.near`) is played by the client at its moment, relative and unattenuated, never by the halls' growl.
 - **The hands:** on the hull, in first person, both bare hands. The reaching hand goes out ahead and over to the rail, closes, and
-  draws back as the body comes on.
+  draws back as the body comes on. (From 0.4.787 each hand holds the rail where it closes while the body comes on past it, and they
+  go over each other; see [PLAYTEST_FIXES_0_4_787.md](PLAYTEST_FIXES_0_4_787.md).)
 - **The lines** are thin cords facing the camera:
   - the second line runs out from its clip 18 blocks toward the gap before the reel;
   - it sags slack from the reel's start, and runs from its clip to the suit, drawing taut as the suit comes in;
@@ -137,7 +139,8 @@ The server side is tested in the game.
 from the side, from behind, and the visor close. The first picture showed the body drawn at a child's size, with the helmet a head
 above it, and the name tape facing backward. Both were fixed before the commit.
 
-**The rest of the client has not been seen in a client frame of a live Tether.** That is the breathing changing, the growl's moment,
+**The rest of the client has not been seen in a client frame of a live Tether.** (0.4.787: the hands on the hull have since been
+seen, by `tools/run_arms_proof.py`; see [PLAYTEST_FIXES_0_4_787.md](PLAYTEST_FIXES_0_4_787.md).) That is the breathing changing, the growl's moment,
 the hands, the lines, the suit coming in out of the dark, being carried and the view turning. No proof stages a live Tether. If any of these is wrong, it will show in
 play first:
 
@@ -197,7 +200,7 @@ Each of these was decided while building and can be changed:
    reel. This means a relog or a restart never leaves two suits, or none.
 7. **Held, then carried:** the reader is held beside the clip until their line parts. The suit goes with them as they drift.
 8. **The rail's side:** the reaching hand goes to the rail's side as the reader faces it. That is the left walking out and the right
-   coming back.
+   coming back. (Superseded in 0.4.787: there is a rail on each side, and both hands hold the rail the reader keeps to.)
 9. **The suit comes in out of the dark:** the second line and the suit on it are black far out and lit near the reader (fully
    within 6 blocks, black beyond 15). Before this, the suit hung in plain view 18 blocks out from the moment the line went slack,
    and the drawn line jumped from 48 blocks to 18. The cost: far out, the suit is a black shape against the stars.

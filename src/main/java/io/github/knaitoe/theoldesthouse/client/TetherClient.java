@@ -129,7 +129,7 @@ public final class TetherClient {
     static boolean cutting(){return pulled>=0&&pulled<TetherClip.CUT;}
     /** How dark the save's blink is now. */
     static float blink(float partial){return pulled<0||!pulledBlink?0:TetherClip.blink(pulled+partial);}
-    @SubscribeEvent public static void out(ClientPlayerNetworkEvent.LoggingOut e){state=TetherPayload.NONE;reach=0;lastReel=-1;}
+    @SubscribeEvent public static void out(ClientPlayerNetworkEvent.LoggingOut e){state=TetherPayload.NONE;reach=0;lastReel=-1;railChoice=handRail=0;HANDS.clear();}
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){
         var mc=Minecraft.getInstance();boolean now=here();
@@ -159,53 +159,116 @@ public final class TetherClient {
         if(!state.committed()||state.beat()<2||state.beat()>3)return false;var b=base();
         return b!=null&&p.getZ()-b.getZ()<TetherSite.OUTER_HATCH.getZ();
     }
-    /** A reach along the rail: 1.5 blocks over 8 ticks; which tick of it ({@code reach}, 0 when none), its way along z, and its hand. */
+    /** A reach along the rail: 1.5 blocks over 8 ticks; which tick of it ({@code reach}, 0 when none) and its way along z. */
     static final int REACH_TICKS=8;static final double REACH_BLOCKS=1.5;
-    private static int reach,reachWay,hand=1;
+    private static int reach,reachWay;
     private static double smooth(double u){return u*u*(3-2*u);}
-    /** On the hull the movement keys pull the reader along the rail hand over hand, the way they face; jumping is theirs still. On the
-     * reel nothing they press moves them, and once their line has parted they are carried out along the line. */
+    /** 0.4.787: the reader's hands on the rail, held where they close on it (TetherHands). */
+    private static final TetherHands HANDS=new TetherHands();
+    /**
+     * 0.4.787, the owner: "there's also not a railing to the right?" The walkway has a rail on each side. The rail the reader keeps to:
+     * -1 the west one, 1 the east one, 0 whichever is nearer (the west one, the line's, when they are as near). The left and right keys
+     * take the reader over to the rail on that side; the hands go to the rail the reader keeps to once they have let go of the other.
+     */
+    private static int railChoice,handRail;
+    /** How far from the rail's middle the reader keeps while holding it (blocks), and how fast they are drawn over to it, at most. */
+    static final double FROM_RAIL=.6,DRAW=.3,DRAW_MOST=.12;
+    /** For the arms proof (ArmsSocketClient): the reach's tick and way, and where the hands are. */
+    static String reachState(){return "reach "+reach+" way "+reachWay+" rail "+handRail+" "+HANDS;}
+    /** The middle of a rail's bar along x, from Tether's base: the west rail's for -1, the east one's for 1. */
+    static double railX(int rail){return (rail>0?TetherSite.RAIL_EAST_X:TetherSite.RAIL_X)+.5;}
+    /** The rail the reader keeps to, standing {@code x} along from Tether's base: the west one where a station built before 0.4.787,
+     * which keeps its one rail, has no east one. */
+    private static int rail(LocalPlayer p,net.minecraft.core.BlockPos b,double x){
+        int r=railChoice!=0?railChoice:Math.abs(x-railX(1))<Math.abs(x-railX(-1))?1:-1;
+        return r>0&&!eastRail(p,b)?-1:r;
+    }
+    /** Whether the east rail runs beside the reader (the nearest hull block along it, from the outer hatch to the far one). */
+    private static boolean eastRail(LocalPlayer p,net.minecraft.core.BlockPos b){
+        int z=Mth.clamp(Mth.floor(p.getZ())-b.getZ(),TetherSite.HULL_NORTH,TetherSite.HULL_SOUTH);
+        return io.github.knaitoe.theoldesthouse.labyrinth.TetherBlock.is(p.level().getBlockState(b.offset(TetherSite.RAIL_EAST_X,0,z)),io.github.knaitoe.theoldesthouse.labyrinth.TetherBlock.Kind.RAIL);
+    }
+    /** Where along x the reader keeps beside a rail, from Tether's base. */
+    static double beside(int rail){return railX(rail)+(rail>0?-FROM_RAIL:FROM_RAIL);}
+    /** On the hull the movement keys pull the reader along the rail hand over hand, the way they face, and left and right take them over
+     * to the rail on that side; jumping is theirs still. On the reel nothing they press moves them, and once their line has parted they
+     * are carried out along the line. */
     @SubscribeEvent public static void input(MovementInputUpdateEvent e){
-        var mc=Minecraft.getInstance();if(e.getEntity()!=mc.player||!here()){reach=0;return;}var in=e.getInput();var p=mc.player;
+        var mc=Minecraft.getInstance();if(e.getEntity()!=mc.player||!here()){reach=0;railChoice=0;HANDS.clear();return;}var in=e.getInput();var p=mc.player;
         if(reeling()){
-            in.forwardImpulse=in.leftImpulse=0;in.up=in.down=in.left=in.right=in.jumping=in.shiftKeyDown=false;reach=0;
+            in.forwardImpulse=in.leftImpulse=0;in.up=in.down=in.left=in.right=in.jumping=in.shiftKeyDown=false;reach=0;HANDS.clear();
             if(reelTicks()>=TetherReel.PART)p.setDeltaMovement(TetherReel.DRIFT.scale(TetherReel.DRIFT_SPEED));
             return;
         }
-        if(!onHull(p)){reach=0;return;}
-        boolean forward=in.up,back=in.down;
+        var b=base();
+        if(!onHull(p)||b==null){reach=0;HANDS.clear();return;}
+        boolean forward=in.up,back=in.down,left=in.left,right=in.right;
         in.forwardImpulse=in.leftImpulse=0;in.up=in.down=in.left=in.right=false;
-        if(reach==0&&forward!=back){int facing=p.getLookAngle().z>0?1:-1;reachWay=forward?facing:-facing;reach=1;hand=-hand;}
+        double x=p.getX()-b.getX(),rightX=-Math.cos(Math.toRadians(p.getYRot()));
+        // Left or right: over to the rail on that side of the view.
+        if(left!=right&&Math.abs(rightX)>.3)railChoice=(right?1:-1)*(rightX>0?1:-1);
+        int rail=rail(p,b,x),facing=p.getLookAngle().z>0?1:-1;
+        if(handRail==0)handRail=rail;
+        if(reach==0&&forward!=back){reachWay=forward?facing:-facing;reach=1;HANDS.begin(p.getZ(),reachWay,REACH_BLOCKS);}
+        var v=p.getDeltaMovement();double vx=v.x,vz=v.z,off=beside(rail)-x;
+        // Drawn over to the rail's side while moving along it, or while going across to it.
+        if(reach>0||Math.abs(off)>.25||left!=right)vx=Mth.clamp(off*DRAW,-DRAW_MOST,DRAW_MOST);
+        boolean stepped=reach>0;
         if(reach>0){
-            double step=REACH_BLOCKS*(smooth(reach/(double)REACH_TICKS)-smooth((reach-1)/(double)REACH_TICKS));
-            var v=p.getDeltaMovement();p.setDeltaMovement(v.x*.5,v.y,reachWay*step);
+            vz=reachWay*REACH_BLOCKS*(smooth(reach/(double)REACH_TICKS)-smooth((reach-1)/(double)REACH_TICKS));
+            HANDS.advance(reach/(float)REACH_TICKS);
             if(++reach>REACH_TICKS)reach=0;
         }
+        p.setDeltaMovement(vx,v.y,vz);
+        // The hands stay on the rail they hold until they have let go of it, then go to the one the reader keeps to.
+        if(handRail!=rail&&HANDS.free())handRail=rail;
+        double across=Math.abs(railX(handRail)-x);
+        int railSide=rightX*(railX(handRail)-x)>0?1:-1;
+        HANDS.tick(stepped,handRail==rail&&across<=TetherHands.ACROSS,p.getZ(),facing,railSide);
     }
-    /** Which side of the reader the rail is on: 1 their right, -1 their left. */
-    private static int railSide(LocalPlayer p,BlockPos b){
-        double yaw=Math.toRadians(p.getYRot());double rightX=-Math.cos(yaw);
-        return rightX*(b.getX()+TetherSite.RAIL_X+.5-p.getX())>0?1:-1;
-    }
-    /** How far out the reaching hand is through a reach: out to the rail, a moment's hold as it closes, and back as the body comes on. */
-    private static float reachOut(float u){return u<.35F?u/.35F:u<.5F?1:1-(u-.5F)/.5F;}
-    /** On the hull in first person: both bare hands, the reaching one out to the rail and back. */
+    /** The rail's bar, where a hand closes on it, above Tether's base (blocks): the bar runs 9 to 11 sixteenths up. */
+    static final double GRIP_Y=.64;
+    /** Where the hands hang at the reader's sides, from the eye: across, up and ahead in the view's level frame (blocks). */
+    static final double HANG_X=.3,HANG_Y=-.88,HANG_Z=.22;
+    /** Where each arm comes from, from the eye (across, up, ahead): the shoulder. */
+    static final double SHOULDER_X=.32,SHOULDER_Y=-.34,SHOULDER_Z=0;
+    /** How long an arm may be drawn, in its own lengths, before its hand comes back off the rail toward the reader. */
+    static final double STRETCH=2;
+    /**
+     * On the hull in first person: both bare hands, holding the rail where they closed on it, one coming up and over to close on it
+     * further on through each reach (TetherHands). 0.4.787: they used to be fixed on the screen, held out ahead end on, the reaching one
+     * flung up into the sky; now each is drawn as the dance's are (DanceClient.drawArm), its hand where it is in the world, the arm
+     * running back toward the shoulder and only as far as it must to leave the view, always through its foot (never in from
+     * the side, which beside a rail is out over the drop).
+     */
     @SubscribeEvent public static void hand(RenderHandEvent e){
         var mc=Minecraft.getInstance();if(mc.player==null||!here()||!onHull(mc.player))return;var b=base();if(b==null)return;
         e.setCanceled(true);if(e.getHand()!=InteractionHand.MAIN_HAND)return;
-        var renderer=mc.getEntityRenderDispatcher().getRenderer(mc.player);if(!(renderer instanceof PlayerRenderer player))return;
-        float u=reach==0?-1:Math.min(1,(reach-1+e.getPartialTick())/REACH_TICKS);int rail=railSide(mc.player,b);var missing=BodyLoss.missing(mc.player);
+        if(!(mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof PlayerRenderer renderer))return;
+        var p=mc.player;float partial=e.getPartialTick();var camera=mc.gameRenderer.getMainCamera();var eye=camera.getPosition();
+        double size=p.getScale(),tan=DanceClient.viewTan(),aspect=DanceClient.aspect();
+        double yr=Math.toRadians(camera.getYRot()),sy=Math.sin(yr),cy=Math.cos(yr),pr=Math.toRadians(camera.getXRot()),sp=Math.sin(pr),cp=Math.cos(pr);
+        double railX=b.getX()+railX(handRail==0?-1:handRail),railY=b.getY()+GRIP_Y;int in=eye.x>railX?1:-1;var missing=BodyLoss.missing(p);
         for(int side:new int[]{-1,1}){
             if(missing==(side<0?HumanoidArm.LEFT:HumanoidArm.RIGHT))continue;
-            float w=u>=0&&side==hand?reachOut(u):0;var pose=e.getPoseStack();pose.pushPose();
-            // The skin arm's own basis (as client.CanoePushClient), the palm going out ahead and over to the rail.
-            pose.translate(side*(.44+.10*w)+rail*.22*w,-.55+.16*w,-.88-.30*w);
-            pose.mulPose(Axis.YP.rotationDegrees(side*(45-20*w)));pose.translate(-side,3.6,3.5);
-            pose.mulPose(Axis.ZP.rotationDegrees(side*(120+18*w)));pose.mulPose(Axis.XP.rotationDegrees(200-35*w));
-            pose.mulPose(Axis.YP.rotationDegrees(-side*135));pose.translate(side*5.6,0,0);
-            if(side>0)player.renderRightHand(pose,e.getMultiBufferSource(),e.getPackedLight(),mc.player);else player.renderLeftHand(pose,e.getMultiBufferSource(),e.getPackedLight(),mc.player);
-            pose.popPose();
+            // The level frame (across to the right, up, ahead) into the world, for where the hand hangs.
+            double ha=side*HANG_X*size,hu=HANG_Y*size,hf=HANG_Z*size;
+            double[] rest={eye.x-ha*cy-hf*sy,eye.y+hu,eye.z-ha*sy+hf*cy};
+            double[] at=HANDS.at(side,partial,rest,railX,railY,in);
+            double lift=HANDS.lift(side,partial),w=HANDS.hold[TetherHands.index(side)];
+            // The palm down onto the bar and a little round its outside; coming over in a reach, turned ahead; hanging, in toward the body.
+            double[] palm=new double[]{-in*.35,-1,reachWay*.9*lift};
+            double[] hang=new double[]{-side*-cy,0,-side*-sy};
+            for(int k=0;k<3;k++)palm[k]=hang[k]+(palm[k]-hang[k])*w;
+            var hand=view(at[0]-eye.x,at[1]-eye.y,at[2]-eye.z,sy,cy,sp,cp);var face=view(palm[0],palm[1],palm[2],sy,cy,sp,cp);
+            double ra=side*SHOULDER_X*size,ru=SHOULDER_Y*size,rf=SHOULDER_Z*size;
+            DanceClient.drawArm(e,renderer,p,side,DanceClient.Reach.toward(side,hand[0],hand[1],hand[2],face[0],face[1],face[2],ra,ru*cp+rf*sp,ru*sp-rf*cp,cp,sp,size,tan,aspect,STRETCH,false));
         }
+    }
+    /** A world offset into view space: across to the right, up, and toward the eye (the view looks down -z), for a view turned {@code
+     * sy}/{@code cy} (the yaw's sine and cosine) and pitched {@code sp}/{@code cp}. */
+    static double[] view(double dx,double dy,double dz,double sy,double cy,double sp,double cp){
+        double across=-dx*cy-dz*sy,ahead=-dx*sy+dz*cy;return new double[]{across,dy*cp+ahead*sp,dy*sp-ahead*cp};
     }
 
     /** The second line's clip, on the rail by the far hatch, from Tether's base. */
