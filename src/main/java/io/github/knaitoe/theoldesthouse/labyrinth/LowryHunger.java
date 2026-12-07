@@ -86,6 +86,11 @@ public final class LowryHunger {
         if(!own.contains(GAUGE))return;
         // 0.4.777: Benny's plate fills them (LowryLast).
         if(LowryLast.ate(p,s,own)){LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);return;}
+        // 0.4.794: a piece of the camp's dead, handed out at the afternoon meal, fills them as it filled the camp (LowryMeal).
+        if(LowryMeal.meat(s)&&LowryThings.lentIn(s)==own.getLong("LowryRun")&&own.getLong("LowryRun")!=0){
+            own.putInt(GAUGE,Math.min(MAX,own.getInt(GAUGE)+LowryMeal.MEAT));LowryMeal.ate(own,s);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+            p.getFoodData().setFoodLevel(own.getInt(GAUGE));return;
+        }
         if(!terminalFood(s,own.getLong("LowryRun")))return;
         var food=s.get(DataComponents.FOOD);int n=food==null?0:food.nutrition();
         own.putInt(GAUGE,Math.min(MAX,own.getInt(GAUGE)+n));LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);

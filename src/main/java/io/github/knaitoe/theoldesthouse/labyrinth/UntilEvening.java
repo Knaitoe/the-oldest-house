@@ -167,6 +167,9 @@ public final class UntilEvening {
         long robbed;int coats,stripped;
         /** 0.4.794 (LowryLeave): which of the six the camp, or a reader answered, has asked for their leave. */
         int asked;
+        /** 0.4.794 (LowryMeal): the afternoon meal under way, or null; the day index the camp last ate of its dead (-1 before); whether one
+         * is owed now (for tests); how many afternoons each of the six's bodies has fed the camp, by who. */
+        @Nullable LowryMeal.Meal meal;int mealDay=-1;boolean mealNow;final int[] used=new int[LowryBox.SIX];
         /** 0.4.788 (LowryRegard): what each of the six thinks of each reader, by reader, by who. */
         final Map<UUID,int[]> regard=new HashMap<>();
         /** 0.4.788 (LowryCount): whether Odile has given the count over. */
@@ -531,7 +534,9 @@ public final class UntilEvening {
             if(r.bayDown)LowryScenes.tick(l,r);
             // 0.4.793: the beatings (LowryBeat).
             if(r.bayDown)LowryBeat.tick(l,r);
-            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w)||LowryLast.busy(r,w)||LowryOut.busy(r,w)||LowryScenes.busy(r,w)||LowryBeat.busy(r,w)||LowryLonnie.busy(r,w)||LowryBedtime.busy(r,w));
+            // 0.4.794: the afternoon meal (LowryMeal).
+            LowryMeal.tick(l,r);
+            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w)||LowryLast.busy(r,w)||LowryOut.busy(r,w)||LowryScenes.busy(r,w)||LowryBeat.busy(r,w)||LowryMeal.busy(r,w)||LowryLonnie.busy(r,w)||LowryBedtime.busy(r,w));
             if(r.tick%20==7&&r.bayDown&&r.day>=2){LowryBox.breakOpen(l,r);LowryBox.shares(l,r);LowryFire.keep(l,r);}
             if(r.bayDown){LowryHunger.press(r,in);days(l,r,in);}
             LowryStaff.tick(l,r);
@@ -589,8 +594,8 @@ public final class UntilEvening {
             if(at!=null&&p.isSleeping()&&r.now-at>=SETTLE)asleep++;else awake++;
         }
         // 0.4.791: the camp does not bed down while it has its dead to carry, or a scene under way; the evening's limit ends the day anyway.
-        // 0.4.793: nor while a beating is (LowryBeat).
-        if(asleep>0&&awake==0&&!LowryScenes.underWay(r)&&!LowryBeat.underWay(r)&&!LowryCarry.due(r))night(l,r,in);
+        // 0.4.793: nor while a beating is (LowryBeat). 0.4.794: nor while the afternoon meal is, short of the eating (LowryMeal).
+        if(asleep>0&&awake==0&&!LowryScenes.underWay(r)&&!LowryBeat.underWay(r)&&!LowryMeal.underWay(r)&&!LowryCarry.due(r))night(l,r,in);
     }
     /** The loudspeaker gives the day's line, once: each reader in the building hears it (LowryRideClient chimes and captions it) and
      * keeps it in their journal under the day. */
@@ -608,6 +613,8 @@ public final class UntilEvening {
         // 0.4.789: who had something to eat, to be seen eating it (LowryPeople).
         long m=0;for(int w=0;w<LowryBox.SIX;w++)if(!r.share.get(w).isEmpty()&&!r.dying.containsKey(w)&&!LowryDeaths.gone(r,w))m|=1L<<w;
         r.eating=m;r.ateAt=r.now;
+        // 0.4.794: crackers in their hands, not the afternoon's meat (LowryMeal).
+        LowryMeal.clear(l,r);
         r.ate=r.day;for(int w=0;w<LowryBox.SIX;w++)LowryBox.eat(r,w);LowryHours.stage(r);LowryBox.shares(l,r);save(l,r);
     }
     /** The night: the dark for every reader in the copy not already lying in it. 0.4.775: with a reader on watch, a watch night
@@ -624,6 +631,8 @@ public final class UntilEvening {
         LowryRation.dusk(l,r,in);
         // 0.4.788: the quarters left of the day, before the power can go (LowryHours).
         LowryHours.finish(l,r);
+        // 0.4.794: the afternoon meal finished, or the one the day was owed eaten (LowryMeal).
+        LowryMeal.night(l,r);
         LowryWatch.begin(l,r);
         // 0.4.776: after day 14 the power goes as the night comes.
         LowryFire.night(l,r);
@@ -657,6 +666,8 @@ public final class UntilEvening {
         LowryFire.keep(l,r);
         // 0.4.789: the blood of the day before has dried.
         LowryScenes.dry(l,r);
+        // 0.4.794: into day 19, Walt found cut (LowryMeal).
+        LowryMeal.dawn(l,r);
         // 0.4.777: day 19's room.
         LowryLast.dawn(l,r);
         // 0.4.775: nobody is held down past the night; each other camp eats from its box, from the morning after the one that filled it.
@@ -819,7 +830,7 @@ public final class UntilEvening {
         r.rationed=saved.contains("Rationed")?saved.getInt("Rationed"):r.box!=null?r.day:-1;
         // 0.4.793: the beatings, last, since one saved is done as it comes back, on the day, the gauges and the laps restored (LowryBeat).
         LowryBeat.restore(r,saved);
-        LowryTheft.restore(r,saved);LowryPockets.restore(r,saved);LowryLeave.restore(r,saved);
+        LowryTheft.restore(r,saved);LowryPockets.restore(r,saved);LowryLeave.restore(r,saved);LowryMeal.restore(r,saved);
         return r;
     }
     static void save(ServerLevel l,Run r){
@@ -832,7 +843,7 @@ public final class UntilEvening {
         var stock=new int[r.stock.length*LowryBox.STOCK.length];int k=0;for(var m:r.stock)for(int n:m)stock[k++]=n;t.putIntArray("Stock",stock);t.putBoolean("Drawer",r.drawer);t.putIntArray("Given",r.given);
         var others=new CompoundTag();for(var c:LowryPeople.Camp.values())if(c.ordinal()<r.others.length&&r.others[c.ordinal()]!=null)others.put(c.name(),r.others[c.ordinal()].createTag(l.registryAccess()));t.put("Others",others);
         var owed=new ListTag();for(var c:r.owed)owed.add(StringTag.valueOf(c.name()));t.put("Owed",owed);
-        var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);LowryDeaths.save(r,t);LowryHours.save(r,t);LowryScenes.save(r,t);LowryRegard.save(r,t);LowryBeat.save(r,t);LowryTheft.save(r,t);LowryPockets.save(r,t);LowryLeave.save(r,t);t.putBoolean("Counted",r.counted);t.putInt("Rationed",r.rationed);t.putBoolean("Key",r.key);t.putBoolean("Map",r.map);
+        var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);LowryDeaths.save(r,t);LowryHours.save(r,t);LowryScenes.save(r,t);LowryRegard.save(r,t);LowryBeat.save(r,t);LowryTheft.save(r,t);LowryPockets.save(r,t);LowryLeave.save(r,t);LowryMeal.save(r,t);t.putBoolean("Counted",r.counted);t.putInt("Rationed",r.rationed);t.putBoolean("Key",r.key);t.putBoolean("Map",r.map);
         var table=new ListTag();for(var id:r.table)table.add(StringTag.valueOf(id.toString()));t.put("Table",table);t.putBoolean("Power",r.power);t.putInt("Fuel",r.fuel);if(r.letter!=null)t.putUUID("Letter",r.letter);if(r.letterTo!=null)t.putUUID("LetterTo",r.letterTo);t.putInt("Leave",r.leave);t.putInt("CarriedDay",r.carried);t.putIntArray("Leaves",r.leaves.clone());t.putInt("Shelf",r.shelf);t.putLong("DoorOpenAt",r.doorOpenAt);
         var shares=new ListTag();for(var lap:r.share){var one=new ListTag();for(var s:lap)if(!s.isEmpty())one.add(s.save(l.registryAccess()));shares.add(one);}t.put("Shares",shares);
         t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);t.putLong("DoorsAt",r.doorsAt);t.putInt("Stand",r.stand);t.putInt("Rudd",r.rudd);t.putLong("RuddLeg",r.ruddLeg);t.putLong("RuddAt",r.ruddAt);t.putLong("SettledAt",r.settledAt);t.putIntArray("WalkAt",r.walkAt);t.putInt("PlateStep",r.plate);t.putLong("PlateAt",r.plateAt);t.putLong("PlateLeg",r.plateLeg);

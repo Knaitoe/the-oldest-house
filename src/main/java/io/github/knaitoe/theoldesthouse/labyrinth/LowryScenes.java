@@ -155,7 +155,8 @@ public final class LowryScenes {
         for(var it=r.scenes.iterator();it.hasNext();){
             var s=it.next();boolean free=true;
             // 0.4.793: nor does one begin while any of its people is in a beating under way (LowryBeat).
-            for(int w:s.people())if(claimed.contains(w)||s.beat<0&&LowryBeat.busy(r,w))free=false;
+            // 0.4.794: nor while one of them is at the afternoon meal (LowryMeal).
+            for(int w:s.people())if(claimed.contains(w)||s.beat<0&&(LowryBeat.busy(r,w)||LowryMeal.busy(r,w)))free=false;
             for(int w:s.people())claimed.add(w);
             if(!free)continue;
             // A bearer dead or dying under way: the scene ends at once, the body where it was going, the bearers where they belong.
@@ -473,6 +474,8 @@ public final class LowryScenes {
         l.setBlock(c,LowryBlock.of(LowryBlock.Kind.BLOOD,facing,0),Block.UPDATE_CLIENTS);
         if(r.blood.add(at.asLong()))UntilEvening.save(l,r);
     }
+    /** 0.4.794, for tests: how many cells of the copy hold blood. */
+    public static int bloodCount(BlockPos b){var r=UntilEvening.run(b);return r==null?0:r.blood.size();}
     /** At the dawn the blood of the day before has dried; a cell that holds blood no longer is let go. */
     static void dry(ServerLevel l,UntilEvening.Run r){
         for(var it=r.blood.iterator();it.hasNext();){

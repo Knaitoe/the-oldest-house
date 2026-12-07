@@ -183,7 +183,8 @@ public final class LowryBeat {
         boolean changed=false;var claimed=new HashSet<Integer>();
         for(var it=r.beatings.iterator();it.hasNext();){
             var s=it.next();boolean free=true;
-            for(int w:s.people())if(claimed.contains(w)||LowryScenes.busy(r,w))free=false;
+            // 0.4.794: nor does one begin while any of its people is at the afternoon meal (LowryMeal).
+            for(int w:s.people())if(claimed.contains(w)||LowryScenes.busy(r,w)||s.beat<0&&LowryMeal.busy(r,w))free=false;
             for(int w:s.people())claimed.add(w);
             if(!free)continue;
             if(s.beat<0){

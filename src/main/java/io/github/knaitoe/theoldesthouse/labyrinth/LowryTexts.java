@@ -312,6 +312,11 @@ public final class LowryTexts {
         LEAVE_TRAN_NO="No. Not with him gone. Not me.",LEAVE_RO="Nobody eats me.",LEAVE_WALT_NOT_YET="Not yet. I'll say when.",
         LEAVE_NOT_YOU="Not you. Don't you ask me that.",LEAVE_ASK_READER="Ask for their leave",LEAVE_SAY_NOTHING="Say nothing";
     static String leavePrompt(String name){return name+" looks up at you.";}
+    /** 0.4.794 (LowryMeal): the one who cut it, handing a reader a piece; who will not eat it. Walt never; Mrs. Tran once the boy is
+     * gone; Odile, of one who never gave their leave. */
+    public static String meatOf(String name){return "This is "+name+".";}
+    static final String MEAT_WALT_NO="Not me. Keep it away from me.",MEAT_TRAN_NO="What would I eat it for now?";
+    static String meatOdileNo(String name,boolean refused){return refused?"Not "+name+". "+name+" said no.":"Not "+name+". Nobody asked "+name+".";}
     /** 0.4.776, the staff door and the rooms behind it: the key on its hook, the door locked, and the rooms' fittings (with the power gone,
      * the microphone and the kettle say so). */
     public static final String KEY="On a hook inside the window hangs a key on a tag: STAFF.",LOCKED="It's locked.";

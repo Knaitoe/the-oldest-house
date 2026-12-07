@@ -85,6 +85,9 @@ public final class LowryPeople {
         return switch(gesture){
             case EAT->new ItemStack(who==DANIEL?LowryRegistry.CANDY.get():LowryRegistry.CRACKERS.get());
             case SLAT->new ItemStack(LowryRegistry.SLAT.get());
+            // 0.4.794 (LowryMeal): kneeling at a body, the box cutter; at the bin, the raw meat.
+            case KNEEL->new ItemStack(LowryRegistry.BOX_CUTTER.get());
+            case COOK->new ItemStack(LowryRegistry.MEAT.get());
             default->ItemStack.EMPTY;
         };
     }
@@ -97,7 +100,9 @@ public final class LowryPeople {
     /** One of them held in a gesture, with what that gesture holds in hand. */
     static void hold(LiteraryActor a,int gesture){
         if(a.gesture()!=gesture)a.gesture(gesture);
-        var s=held(who(a),gesture);if(!ItemStack.matches(a.getMainHandItem(),s))a.setItemInHand(InteractionHand.MAIN_HAND,s);
+        // 0.4.794: eating the afternoon's meat, the meat in hand (LowryMeal).
+        var s=gesture==EAT&&a.getTags().contains(LowryMeal.TAG)?new ItemStack(LowryRegistry.COOKED_MEAT.get()):held(who(a),gesture);
+        if(!ItemStack.matches(a.getMainHandItem(),s))a.setItemInHand(InteractionHand.MAIN_HAND,s);
     }
     /** The sheet one of the Ashby six is drawn in for their marks, or null for their own (client.LiteraryRenderers). */
     public static @Nullable String dressed(int phase,int marks){

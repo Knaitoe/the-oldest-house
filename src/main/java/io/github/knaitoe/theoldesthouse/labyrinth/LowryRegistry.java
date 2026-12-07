@@ -50,7 +50,12 @@ public final class LowryRegistry {
         STUB=ITEMS.registerSimpleItem("lowry_stub",new Item.Properties().stacksTo(1)),
         RUDD_CANDY=ITEMS.registerSimpleItem("lowry_rudd_candy",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(4).saturationModifier(.3F).build())),
         NUTS=ITEMS.registerSimpleItem("lowry_nuts",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(1).saturationModifier(.1F).build())),
-        SLAT=ITEMS.registerSimpleItem("lowry_slat",new Item.Properties().stacksTo(16));
+        SLAT=ITEMS.registerSimpleItem("lowry_slat",new Item.Properties().stacksTo(16)),
+        // 0.4.794 (LowryMeal): what is cut from one of the camp's dead, raw and cooked, and what it is cut with. The cooked is lent to a
+        // reader by the name of whom it was; eaten in the place it fills the gauge whatever it says here.
+        MEAT=ITEMS.registerSimpleItem("lowry_meat",new Item.Properties().stacksTo(16)),
+        COOKED_MEAT=ITEMS.registerSimpleItem("lowry_cooked_meat",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(8).saturationModifier(.6F).alwaysEdible().build())),
+        BOX_CUTTER=ITEMS.registerSimpleItem("lowry_box_cutter",new Item.Properties().stacksTo(1));
     /** 0.4.774: a can of soda from the machines, drunk. */
     /** 0.4.788: the count (LowryCount). */
     public static final DeferredItem<LowryCount> COUNT=ITEMS.registerItem("lowry_count",LowryCount::new,new Item.Properties().stacksTo(1));

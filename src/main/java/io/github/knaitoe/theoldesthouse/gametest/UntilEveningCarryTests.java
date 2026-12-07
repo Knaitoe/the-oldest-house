@@ -270,7 +270,8 @@ public final class UntilEveningCarryTests {
             .thenSucceed();
     }
 
-    /** At the dawn into day 19 Walt dies, and his body lies on the back room's floor, as he asked. */
+    /** At the dawn into day 19 Walt dies, and his body lies on the back room's floor, as he asked. 0.4.794: cut there in the night, for
+     * the plates (LowryMeal), and blood beside him. */
     @GameTest(template="empty",batch="until_evening_carry_walt",timeoutTicks=4000)
     public static void waltInTheBackRoom(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
@@ -278,7 +279,9 @@ public final class UntilEveningCarryTests {
             .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,UntilEvening.LAST-1);allStrong(b);UntilEvening.dawnNow(l,b);
                 h.assertTrue(UntilEvening.day(b)==UntilEvening.LAST,"day 19");
                 h.assertTrue(LowryDeaths.gone(b,LowryPeople.WALT)&&LowryScenes.lies(b,LowryPeople.WALT)==LowryScenes.WASHROOM,"Walt dead, laid in the back room");})
-            .thenWaitUntil(()->h.assertTrue(back(l,f.base(P),LowryPeople.WALT),"on its floor"))
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(LowryScenes.wasCut(b,LowryPeople.WALT),"cut");h.assertTrue(LowryScenes.bloodCount(b)>0,"blood");})
+            .thenWaitUntil(()->{var at=UntilEveningSceneTests.at(l,f.base(P),LowryPeople.WALT);
+                h.assertTrue(at!=null&&UntilEveningSceneTests.inBackRoom(at)&&UntilEveningSceneTests.gesture(l,f.base(P),LowryPeople.WALT)==LowryPeople.CUT,"on its floor, cut");})
             .thenSucceed();
     }
 

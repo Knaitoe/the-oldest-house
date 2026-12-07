@@ -39,7 +39,7 @@ public final class LowryThings {
     private static final int[] MONTH={31,28,31,30,31,30,31,31,30,31,30,31};
 
     private static Component plain(String s){return Component.literal(s).withStyle(st->st.withItalic(false));}
-    private static ItemStack named(Item item,int n,String name,String... lore){
+    static ItemStack named(Item item,int n,String name,String... lore){
         var s=new ItemStack(item,n);s.set(DataComponents.CUSTOM_NAME,plain(name));
         if(lore.length>0)s.set(DataComponents.LORE,new ItemLore(Arrays.stream(lore).map(LowryThings::plain).toList()));
         return s;
@@ -183,6 +183,8 @@ public final class LowryThings {
         if(LowryLast.plate(s)){if(e.getPlayer() instanceof ServerPlayer p&&inside(p))LowryLast.setDown(p,s);return;}
         // 0.4.788: the count passes from hand to hand (LowryCount).
         if(s.is(LowryRegistry.COUNT.get()))return;
+        // 0.4.794: a piece of the camp's dead set down is refused, and gone (LowryMeal).
+        if(LowryMeal.meat(s)&&lent(s)){e.setCanceled(true);if(e.getPlayer() instanceof ServerPlayer p&&inside(p))LowryMeal.refused(p,s);return;}
         if(!lent(s))return;
         e.setCanceled(true);
         if(!(e.getPlayer() instanceof ServerPlayer p)||!inside(p))return;

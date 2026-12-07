@@ -882,13 +882,70 @@ def item_slat():
     dot(im, 7, 8, '#6a6a6a'); dot(im, 10, 5, '#6a6a6a')    # the holes the bolts went through
     return im
 
+def meat_shape():
+    """0.4.794: the outline of a piece cut from a body, a slab longer than it is wide, uneven along its cut edge."""
+    cells = []
+    for y in range(3, 14):
+        for x in range(2, 15):
+            dx, dy = (x - 8.2) / 6.2, (y - 8.4) / 4.6
+            if dx * dx + dy * dy <= 1 - .06 * math.sin(x * 1.7 + y * .9):
+                cells.append((x, y))
+    return cells
+
+
+def item_meat():
+    im = clear()
+    cells = meat_shape()
+    for x, y in cells:
+        im.putpixel((x, y), (168, 38, 46, 255) if (x * 7 + y * 3) % 5 else (146, 30, 38, 255))   # raw, dark red
+    for x, y in cells:
+        if (x, y - 1) not in cells or (x - 1, y) not in cells:
+            im.putpixel((x, y), (222, 196, 176, 255))                 # the pale edge of the fat
+    for x, y in ((6, 8), (7, 9), (9, 7), (10, 9), (11, 8)):
+        dot(im, x, y, '#d0606a')                                    # the grain
+    dot(im, 12, 11, '#6a1018'); dot(im, 4, 10, '#6a1018')           # where it was cut, darker
+    return im
+
+
+def item_cooked_meat():
+    im = clear()
+    cells = meat_shape()
+    for x, y in cells:
+        im.putpixel((x, y), (122, 70, 44, 255) if (x * 5 + y * 3) % 4 else (106, 58, 36, 255))   # cooked through, brown
+    for x, y in cells:
+        if (x, y - 1) not in cells or (x - 1, y) not in cells or (x + 1, y) not in cells:
+            im.putpixel((x, y), (60, 34, 22, 255))                    # the edge charred
+    for x in range(4, 13, 3):
+        for y in range(5, 13):
+            if (x + (y - 5), y) in cells:
+                dot(im, x + (y - 5), y, '#2e1a10')                  # the marks of the grate
+    dot(im, 7, 6, '#a06a46'); dot(im, 10, 10, '#a06a46')            # fat, cooked clear
+    return im
+
+
+def item_box_cutter():
+    im = clear()
+    for i in range(9):                                              # the yellow handle, along the diagonal
+        x, y = 2 + i, 13 - i
+        dot(im, x, y, '#d8b020'); dot(im, x + 1, y, '#b89010'); dot(im, x, y - 1, '#e8c840')
+    for x, y in ((4, 11), (6, 9), (8, 7)):
+        dot(im, x, y, '#8a6a08')                                    # the grip's ridges
+    dot(im, 9, 5, '#5a5a5e'); dot(im, 10, 5, '#5a5a5e')             # the slider
+    for i in range(4):                                              # the blade, out
+        x, y = 11 + i, 4 - i
+        dot(im, x, y, '#d8dce0'); dot(im, x, y + 1, '#9ca0a4')
+    dot(im, 15, 0, '#f0f2f4')                                       # its point
+    return im
+
+
 ITEMS = {'lowry_ticket': (item_ticket, 'Ticket'), 'lowry_quarter': (item_quarter, 'Quarter'), 'lowry_receipt': (item_receipt, 'Receipt'),
          'lowry_coffee': (item_coffee, 'Coffee'), 'lowry_candy': (item_candy, 'Candy bar'), 'lowry_cup': (item_cup, 'Paper cup'),
          'lowry_crackers': (item_crackers, 'Crackers'), 'lowry_nuts': (item_nuts, 'Peanuts'), 'lowry_soda': (item_soda, 'Soda'),
          'lowry_coat': (item_coat, 'Coat'), 'lowry_cigarettes': (item_cigarettes, 'Cigarettes'), 'lowry_paperback': (item_paperback, 'Paperback'),
          'lowry_key': (item_key, 'Key'), 'lowry_route_map': (item_route_map, 'Route map'), 'lowry_letter': (item_letter, 'Letter'),
          'lowry_plate': (item_plate, 'Plate'), 'lowry_stub': (item_stub, 'Ticket stub'), 'lowry_rudd_candy': (item_rudd_candy, 'Starlite bar'),
-         'lowry_count': (item_count, 'The count'), 'lowry_slat': (item_slat, 'Slat')}
+         'lowry_count': (item_count, 'The count'), 'lowry_slat': (item_slat, 'Slat'), 'lowry_meat': (item_meat, 'Raw meat'),
+         'lowry_cooked_meat': (item_cooked_meat, 'Meat'), 'lowry_box_cutter': (item_box_cutter, 'Box cutter')}
 
 
 def textures():

@@ -67,6 +67,8 @@ public final class LowryFire {
      * then, Ashby's is as its fire is: lit, embers at the last of it, or cold. */
     private static void bin(ServerLevel l,UntilEvening.Run r,int i){
         int stage=i>0?r.day<COLD_ON?1:0:r.day>=UntilEvening.LAST?1:r.heat>LowryCamp.HEAT_PER?1:r.heat>0?2:0;
+        // 0.4.794: lit while the afternoon's meat cooks on it (LowryMeal).
+        if(i==0&&LowryMeal.cooking(r))stage=1;
         var want=LowryBlock.of(LowryBlock.Kind.BIN,Direction.NORTH,stage);
         var c=r.base.offset(BINS.get(i));if(!l.isLoaded(c))return;var s=l.getBlockState(c);
         if(s.isAir()||LowryBlock.is(s,LowryBlock.Kind.BIN)&&!s.equals(want))l.setBlock(c,want,Block.UPDATE_CLIENTS);
