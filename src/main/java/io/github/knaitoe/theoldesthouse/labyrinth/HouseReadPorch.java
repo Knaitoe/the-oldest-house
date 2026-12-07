@@ -431,6 +431,8 @@ public final class HouseReadPorch {
      */
     private static void dog(ServerPlayer p,BlockPos b,CompoundTag t,Wolf w,int cue,boolean under){
         if(cue>0&&!t.getBoolean("DogWent")){t.putBoolean("DogWent",true);heard(p,SoundEvents.WOLF_WHINE,w.blockPosition(),.6f,1);}
+        // 0.4.794: patted, it stays where it is, turned to whoever pats it, until the pat is over.
+        if(petting(w))return;
         if(!w.getMainHandItem().isEmpty()){bring(p,b,t,w);return;}
         var ball=loose(p,b);
         if(ball!=null){
@@ -510,12 +512,38 @@ public final class HouseReadPorch {
 
     // The dog is the yard's, not the reader's: no taming, no leads, no harm.
     private static boolean porchDog(Entity e){return e instanceof Wolf w&&w.getTags().contains(DOG_TAG);}
-    @SubscribeEvent public static void pet(PlayerInteractEvent.EntityInteract e){
-        if(!porchDog(e.getTarget()))return;e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
-        if(e.getLevel().isClientSide||e.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND||!(e.getEntity() instanceof ServerPlayer p))return;
-        heard(p,SoundEvents.WOLF_PANT,e.getTarget().blockPosition(),.6f,1);HouseReadSites.act(p,HouseReadSites.Room.PORCH,"petted the dog");
+    /**
+     * 0.4.794 (the owner: "let the player pet the puppy by right clicking"): a hand on the dog is a pat, as with a companion
+     * (opening.CompanionOrders.pet): the hand strokes its head, it leans into it and wags, and it turns to whoever pats it and stays put
+     * until the pat is over. A right click reaches the server first as the interaction at a point, and before this the pat waited on the
+     * plain interaction, which that one, answered, never let through: nothing happened. Either now pats, once for one click.
+     */
+    public static final int PAT=44;
+    static final String PAT_UNTIL="HouseReadPatUntil";
+    /** Whether the dog is being patted. */
+    public static boolean petting(Wolf w){return w.level().getGameTime()<w.getPersistentData().getLong(PAT_UNTIL);}
+    private static void pat(ServerPlayer p,Wolf w){
+        var l=p.serverLevel();long now=l.getGameTime();var data=w.getPersistentData();
+        // One pat at a time, and a moment between: both halves of one click, or a held button, are one pat.
+        if(now<data.getLong(PAT_UNTIL)+4)return;
+        data.putLong(PAT_UNTIL,now+PAT);
+        face(w,p.position());
+        heard(p,SoundEvents.WOLF_PANT,w.blockPosition(),.6f,1.2f);
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART,w.getX(),w.getY()+w.getBbHeight()+.2,w.getZ(),2,.2,.1,.2,0);
+        for(var viewer:l.players())if(viewer.distanceToSqr(w)<4096)
+            io.github.knaitoe.theoldesthouse.network.HousePackets.send(viewer,new io.github.knaitoe.theoldesthouse.network.PettingPayload(p.getId(),w.getId(),PAT));
+        var own=HouseReadSites.state(p.server,p.getUUID());var visit=own.getCompound(HouseReadSites.Room.PORCH.key());
+        HouseReadSites.remember(visit,"Petted","petted the dog");own.put(HouseReadSites.Room.PORCH.key(),visit);HouseReadSites.save(p.server,p.getUUID(),own);
     }
-    @SubscribeEvent public static void petSpecific(PlayerInteractEvent.EntityInteractSpecific e){if(porchDog(e.getTarget())){e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);}}
+    // Answered with no swing of the arm: the pat is the hand's motion.
+    @SubscribeEvent public static void pet(PlayerInteractEvent.EntityInteract e){
+        if(!porchDog(e.getTarget()))return;e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.CONSUME);
+        if(!e.getLevel().isClientSide&&e.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&e.getEntity() instanceof ServerPlayer p)pat(p,(Wolf)e.getTarget());
+    }
+    @SubscribeEvent public static void petSpecific(PlayerInteractEvent.EntityInteractSpecific e){
+        if(!porchDog(e.getTarget()))return;e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.CONSUME);
+        if(!e.getLevel().isClientSide&&e.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&e.getEntity() instanceof ServerPlayer p)pat(p,(Wolf)e.getTarget());
+    }
     @SubscribeEvent public static void harm(AttackEntityEvent e){if(porchDog(e.getTarget()))e.setCanceled(true);}
 
     /**

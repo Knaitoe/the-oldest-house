@@ -30,6 +30,7 @@ public final class HouseReadReaderTests {
     @AfterBatch(batch="read_body163") public static void bodyDone(ServerLevel ignored){close();}
     @AfterBatch(batch="read_evening") public static void eveningDone(ServerLevel ignored){close();}
     @AfterBatch(batch="read_supper") public static void supperDone(ServerLevel ignored){close();}
+    @AfterBatch(batch="read_pet") public static void petDone(ServerLevel ignored){close();}
     private static void close(){HouseReadSites.clear();if(active!=null){active.close();active=null;}}
     private static LiteraryTests.Fixture fixture(GameTestHelper h){active=new LiteraryTests.Fixture(h);return active;}
     private static ServerPlayer player(GameTestHelper h,LiteraryTests.Fixture f,String name){var p=NativeTestPlayers.survival(h,name);f.players.add(p);io.github.knaitoe.theoldesthouse.opening.OpeningSequence.state(p).markEntered();p.setNoGravity(true);return p;}
@@ -302,6 +303,39 @@ public final class HouseReadReaderTests {
               var dog=f.out.getEntity(visit(hid,HouseReadSites.Room.PORCH).getUUID("Dog"));h.assertTrue(dog instanceof net.minecraft.world.entity.animal.Wolf w&&w.isInSittingPose()&&!w.isTame(),"the dog went under the porch at the whistle and lay down, and is nobody's");
               for(var line:HouseReadPorch.LINES)h.assertTrue(!line.contains("you're")&&!line.matches(".*\\b(honey|sweetheart|kiddo|mom|dad)\\b.*"),"no line says who the speaker is to the reader: "+line);
           }).thenSucceed();
+    }
+
+    /**
+     * 0.4.794, the owner: "let the player pet the puppy by right clicking". A right click on the dog reaches the server as it does from
+     * a real client, the interaction at a point first: the reader's hand pats it, once however the click arrives; it turns to them and
+     * stays put for the pat, and once the pat is over it goes back to following them. The pat is kept beside the read.
+     */
+    @GameTest(template="empty",batch="read_pet",timeoutTicks=3000)
+    public static void thePorchDogIsPettedByHand(GameTestHelper h){
+        var f=fixture(h);var p=player(h,f,"petter");var at=f.origin.offset(0,0,-5);f.chunks.hold(f.in,new AABB(at).inflate(8));BlockPos[] base={null};LabyrinthData.Door[] from={null};Vec3[] held={null};
+        h.onEachTick(()->transition(p));
+        java.util.function.Supplier<net.minecraft.world.entity.animal.Wolf> dog=()->{var v=visit(p,HouseReadSites.Room.PORCH);return v.hasUUID("Dog")&&f.out.getEntity(v.getUUID("Dog")) instanceof net.minecraft.world.entity.animal.Wolf w?w:null;};
+        java.util.function.Supplier<Long> pats=()->visit(p,HouseReadSites.Room.PORCH).getList("Actions",net.minecraft.nbt.Tag.TAG_STRING).stream().filter(s->s.getAsString().equals("petted the dog")).count();
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"source loaded")).thenExecute(()->{from[0]=source(f);stand(p,f.in,at,.5,0,2);HouseReadSites.prepare(p,HouseReadSites.Room.PORCH);})
+          .thenWaitUntil(()->h.assertTrue(ready(p,HouseReadSites.Room.PORCH),"the yard is built"))
+          .thenExecute(()->{base[0]=HouseReadSites.base(p.server,p.getUUID(),HouseReadSites.Room.PORCH);f.chunks.hold(f.out,HouseReadRooms.bounds(base[0],HouseReadSites.Room.PORCH));seed(p,HouseReadSites.Room.PORCH,from[0]);visit(p,HouseReadSites.Room.PORCH).putInt("WhistleAgain",1_000_000);stand(p,f.out,base[0],-1.5,0,6.5);})
+          .thenWaitUntil(()->{var w=dog.get();h.assertTrue(w!=null&&w.distanceTo(p)<2.6,"the dog comes to the reader in the yard (the whistle held off): "+(w==null?"none":w.position()));})
+          .thenExecute(()->{var w=dog.get();
+              p.connection.handleInteract(net.minecraft.network.protocol.game.ServerboundInteractPacket.createInteractionPacket(w,false,InteractionHand.MAIN_HAND,new Vec3(0,.5,0)));
+              h.assertTrue(HouseReadPorch.petting(w),"a right click on the dog pats it");
+              var d=p.position().subtract(w.position());float toward=(float)(net.minecraft.util.Mth.atan2(-d.x,d.z)*net.minecraft.util.Mth.RAD_TO_DEG);
+              h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(w.getYHeadRot()-toward))<15,"it turns to the reader: "+w.getYHeadRot()+" to "+toward);
+              h.assertTrue(pats.get()==1,"the pat kept beside the read");
+              // The plain interaction too, as a client that sends both would: still one pat.
+              p.connection.handleInteract(net.minecraft.network.protocol.game.ServerboundInteractPacket.createInteractionPacket(w,false,InteractionHand.MAIN_HAND));
+              h.assertTrue(pats.get()==1,"one pat for one click: "+pats.get());
+              held[0]=w.position();stand(p,f.out,base[0],3.5,0,7.5);})
+          .thenIdle(HouseReadPorch.PAT-8)
+          .thenExecute(()->{var w=dog.get();h.assertTrue(HouseReadPorch.petting(w)&&w.position().distanceTo(held[0])<.05,"it stays put for the pat: "+w.position()+" from "+held[0]);})
+          .thenWaitUntil(()->{var w=dog.get();h.assertTrue(!HouseReadPorch.petting(w)&&w.distanceTo(p)<2.6,"the pat over, it follows the reader again: "+w.position());})
+          .thenExecute(()->{var w=dog.get();p.connection.handleInteract(net.minecraft.network.protocol.game.ServerboundInteractPacket.createInteractionPacket(w,false,InteractionHand.MAIN_HAND,new Vec3(0,.5,0)));
+              h.assertTrue(HouseReadPorch.petting(w)&&pats.get()==1,"petted again, and the read keeps it once: "+pats.get());})
+          .thenSucceed();
     }
 
     /**
