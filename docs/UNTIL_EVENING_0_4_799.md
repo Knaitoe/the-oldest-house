@@ -17,15 +17,19 @@ The account is written at the bus out, or when the camp eats the reader, or when
 
 - **Who carried each of the six, and where.** "Benny and Ro carried Odile out to the cut." "Ro dragged Odile out to the cut." "Dena and
   Cope carried Odile through the staff door." "Nobody moved Odile." The back room and the staff door are named as such.
-- **The other camps' dead** the story keeps by name, after the six: Gil, the woman in the back rows, and Ada, each with where their own
-  people carried them. "Gil was beaten to death on day 14. Their people carried Gil through the staff door."
+- **The other camps' dead** the story keeps by name, after the six: Gil, one of the people in the back rows, and Ada, each with who carried
+  them and where. Carried by their own people, it says so; by others, by name: "Gil was beaten to death on day 14. Cope and Dena carried
+  Gil through the staff door." Moved with nobody seen to carry them, only where: "Gil was carried through the staff door."
 - **One of the six the camp cut and ate**, with their leave as it stood, and what the reader did: "The camp cut Odile in the back room and
-  ate. Odile had given leave. I ate of Odile." Or "Odile had refused.", or "Odile had never said."; or "I would not eat of Odile."
+  ate. Odile had given leave. I ate of Odile." Or "Odile had refused.", or "Odile had never said."; or "I would not eat of Odile." Walt
+  cut before the last day is told the same way, with "Walt had given leave in his letter."; Walt on the plate the reader was handed is
+  told by the plate.
 - **Each reader the camp settled on**, by name, with their leave and whether this reader ate of them: "On day 14 the camp settled on
   Ann, and killed them on the floor in front of their chair. Ann had given leave. I ate of Ann."
 - **Each beating the reader joined, or stood in front of**, in order: "On day 10 the camp set on Ro, and I joined in." "On day 14 the camp
   set on Mrs. Tran. I stood in front of them, and they stopped." "On day 17 the camp set on Odile to kill. I stood in front of them. They
-  beat me down and went on." The Sumner Falls people's own beating says so. Gil's has its own line, as before.
+  beat me down and went on." Each says whose people did it, by the first who struck: "On day 7 the people in the back rows set on one of
+  the Sumner Falls people." "On day 12 Corliss's people set on Ann." Gil's has its own line, as before.
 - **The stand for Lyle** is said only for a stand for Lyle. A stand in a beating no longer reads as one.
 - **The other stands**: in front of Corliss's people come for the dead; speaking against the cutting; asking the six for leave, by name.
 - **Walt's letter as it went**: given and carried out; given and lost ("I did not have it when I left."); taken from his lap; or carried
@@ -49,6 +53,8 @@ The account is written at the bus out, or when the camp eats the reader, or when
   says "I can't" is not asked again, and the next reader to come to him is.
 - **The eaten, in order.** Two readers killed before the camp eats the first are two afternoons' meals, the first killed first. A save
   keeps them.
+- **Odile eats of a reader who gave their leave**, as of any of the six who gave it, and says nothing against it. Of one who refused she
+  says they said no.
 
 ### Also: the final review of part 9
 
@@ -89,7 +95,8 @@ Each of the owner's asks for Whitefall, in their own words, and where in the cam
 Nobody's bearers were kept, so the account says nothing of who carried the dead of a stay saved before. Only the last reader eaten was
 kept; they are still eaten. The readers lost before were not kept, so they are not on its list. A record from before keeps "I ate mine."
 for the readers eaten, and the stand for Lyle it kept as `Stood` reads as one of the camp standing. A pot from a table before 0.4.799 was
-not kept with the world.
+not kept with the world. A beating kept before says whose people struck only for the Sumner Falls man (the people in the back rows); any
+other reads as the camp's.
 
 ## The values
 
@@ -121,11 +128,11 @@ Calls made while building, each with what it costs if wrong:
 ## How it is proved
 
 - `UntilEveningAccountTests`: who carried them; an old record still reading; the other camps' dead; carried unwatched; eaten by leave;
-  readers eaten by name; a stand for Gil not the line for Lyle; stands and joinings in order; the other stands; the letter as it went; what
-  was read; the cards.
+  readers eaten by name; a stand for Gil not the line for Lyle; stands and joinings in order; a beating told as whose people struck; Walt
+  cut before the last day; the other stands; the letter as it went; what was read; the cards.
 - `UntilEveningReadersTests`: robbing a dozing reader; only Lowry's things; awake not robbed; seen by the camp; once a day; the letter
   changing hands; Walt asking another, when the first says no and when they leave; the robbing lines.
-- `UntilEveningEatenTests`: two readers eaten, both meals, in order, over a save.
+- `UntilEveningEatenTests`: two readers eaten, both meals, in order, over a save; Odile eats of a reader who gave their leave.
 - `UntilEveningBeatTests`: two joinings in one beating, one entry.
 - `UntilEveningLastTests`: the stand for Lyle in `StoodLyle`.
 - `UntilEveningReadingTests`: a lost reader crossed off.

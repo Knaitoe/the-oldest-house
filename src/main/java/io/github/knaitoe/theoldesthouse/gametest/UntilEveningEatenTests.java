@@ -226,6 +226,27 @@ public final class UntilEveningEatenTests {
             .thenSucceed();
     }
 
+    /** A reader who gave their leave, eaten: Odile eats of them, as of any who gave it, and says neither that they said no nor that
+     * nobody asked. */
+    @GameTest(template="empty",batch="until_evening_eaten_gave",timeoutTicks=8000)
+    public static void odileEatsOfOneWhoGave(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var back=new Vec3[1];var name=new String[1];
+        day14two(h,f,c,"eatengave")
+            .thenExecute(()->{thought(f,c[0],-8);back[0]=UntilEveningTests.sendable(f,c[0]);name[0]=c[0].getGameProfile().getName();LowryPick.now(f.base(P));})
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryPick.KEY),"asked"))
+            .thenExecute(()->Talk.choose(c[0],LowryTexts.PICK_GIVE))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
+            // The meal served at once, with Odile's need emptied first, so that what she ate is what this meal gave her.
+            .thenExecute(()->{var b=f.base(P);UntilEvening.dawnNow(f.level(P),b);UntilEveningCarryTests.allStrong(b);LowryRation.done(b);
+                LowryBox.need(b,LowryPeople.ODILE,0);LowryMeal.serveReader(f.level(P),b);
+                h.assertTrue(LowryBox.need(b,LowryPeople.ODILE)==LowryMeal.MEAT,"Odile eats of one who gave their leave: "+LowryBox.need(b,LowryPeople.ODILE));})
+            .thenWaitUntil(()->h.assertTrue(held(c[1],name[0]),"handed round"))
+            .thenExecute(()->{var odile=LowryPeople.find(f.level(P),f.base(P),LowryPeople.ODILE);
+                h.assertTrue(odile!=null,"Odile is here");
+                h.assertFalse(odile.saidWithin(LowryTexts.meatOdileNo(name[0],true),400)||odile.saidWithin(LowryTexts.meatOdileNo(name[0],false),400),"and says no line against it");})
+            .thenSucceed();
+    }
+
     /** Pure: eating any of the dead is eating at Lowry; the account says the pieces were handed round only if they were, and whether the
      * reader ate theirs or put it down. */
     @GameTest(template="empty",batch="until_evening_eaten_pure",timeoutTicks=200)

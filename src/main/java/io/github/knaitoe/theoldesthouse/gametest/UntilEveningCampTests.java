@@ -577,7 +577,8 @@ public final class UntilEveningCampTests {
             .thenExecute(()->{var b=f.base(P);
                 h.assertTrue(LowryDeaths.cause(b,LowryPeople.ODILE)==LowryDeaths.HUNGER,"of hunger: "+LowryDeaths.cause(b,LowryPeople.ODILE));
                 var g=LowryAccount.camp(b).getIntArray(Integer.toString(LowryPeople.ODILE));
-                h.assertTrue(g.length==3&&g[0]==4&&g[1]==LowryDeaths.HUNGER&&g[2]==1,"recorded as in the day: "+java.util.Arrays.toString(g));})
+                // 0.4.799: a fourth number, where they lie; they died in their seat and lie there.
+                h.assertTrue(g.length==4&&g[0]==4&&g[1]==LowryDeaths.HUNGER&&g[2]==1&&g[3]==LowryScenes.SEAT,"recorded as in the day: "+java.util.Arrays.toString(g));})
             .thenSucceed();
     }
     /** The account: a death in the waking day is on its day; one found in the morning, in the night before it. */

@@ -497,7 +497,7 @@ public final class LowryBeat {
         return false;
     }
     /** 0.4.799: a joining (1) or a stand (2), kept for the account (own Stands: the board's day, whom, what the reader did, whether it was
-     * to kill, whether the stand held, and the other camp's script), once a beating for each reader; a stand that holds after one that
+     * to kill, whether the stand held, the other camp's script, and whose people struck), once a beating for each reader; a stand that holds after one that
      * did not is the same entry, and holds. Gil's beating has its own line (own Beating). */
     private static void record(ServerPlayer p,UntilEvening.Run r,Beating s,CompoundTag own,int did,boolean held){
         if(s.script==GIL)return;var list=own.getList("Stands",net.minecraft.nbt.Tag.TAG_COMPOUND);
@@ -509,7 +509,10 @@ public final class LowryBeat {
         if(s.victim==READER){var q=s.reader==null?null:p.server.getPlayerList().getPlayer(s.reader);who=q!=null?q.getGameProfile().getName():"one of us";}
         else who=LowryTexts.killed(s.victim);
         var t=new CompoundTag();t.putInt("Day",LowryAccount.board(r.day));t.putString("Who",who);t.putInt("Did",did);t.putInt("Kill",s.kill?1:0);
-        t.putInt("Held",held?1:0);t.putInt("Script",s.script);list.add(t);own.put("Stands",list);
+        t.putInt("Held",held?1:0);t.putInt("Script",s.script);
+        // Part 10's review: whose people did it, by the camp of the first who struck, plus one (none in a record from before).
+        if(s.by.length>0)t.putInt("By",LowryPeople.camp(s.by[0]).ordinal()+1);
+        list.add(t);own.put("Stands",list);
     }
     /** A reader who stood and failed: three blows heard on them, knocked back from the first who beats, their food bar down by
      * {@link #BEATEN_DOWN} (never below one), and told. */

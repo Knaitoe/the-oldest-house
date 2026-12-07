@@ -104,13 +104,17 @@ public final class LowryMeal {
     /** Whether one of the six eats of {@code body}: Walt never; Odile only of one who gave their leave; Mrs. Tran only while the boy lives,
      * to keep feeding him; the boy as his mother does, or, she gone, as the rest do; Benny and Ro always. Nobody of themselves, and not the
      * dead or dying. */
-    static boolean eats(UntilEvening.Run r,int who,int body){
+    static boolean eats(UntilEvening.Run r,int who,int body){return eats(r,who,body,gave(r,body));}
+    /** As above, for a meal: a reader's leave is their own answer when the camp settled on them (Task 5), not one of the six's. */
+    static boolean eats(UntilEvening.Run r,int who,Meal m){return eats(r,who,m.body,m.reader!=null?!m.readerSaidNo:gave(r,m.body));}
+    private static boolean eats(UntilEvening.Run r,int who,int body,boolean given){
         if(!six(who)||who==body||LowryDeaths.gone(r,who)||r.dying.containsKey(who))return false;
         return switch(who){
             case LowryPeople.WALT->false;
-            case LowryPeople.ODILE->gave(r,body);
+            case LowryPeople.ODILE->given;
             case LowryPeople.TRAN->!LowryDeaths.gone(r,LowryPeople.DANIEL);
-            case LowryPeople.DANIEL->LowryDeaths.gone(r,LowryPeople.TRAN)?eats(r,LowryPeople.BENNY,body)||eats(r,LowryPeople.RO,body)||eats(r,LowryPeople.ODILE,body):eats(r,LowryPeople.TRAN,body);
+            case LowryPeople.DANIEL->LowryDeaths.gone(r,LowryPeople.TRAN)?eats(r,LowryPeople.BENNY,body,given)||eats(r,LowryPeople.RO,body,given)||eats(r,LowryPeople.ODILE,body,given)
+                :eats(r,LowryPeople.TRAN,body,given);
             default->true;
         };
     }
@@ -298,7 +302,7 @@ public final class LowryMeal {
         if(m.ate)return;m.ate=true;
         long mask=0;
         for(int w=0;w<LowryBox.SIX;w++){
-            if(!eats(r,w,m.body))continue;
+            if(!eats(r,w,m))continue;
             r.need[w]=Math.min(LowryHunger.MAX,r.need[w]+MEAT);mask|=1L<<w;
             var a=LowryPeople.find(l,r.base,w);if(a!=null)a.addTag(TAG);
         }
@@ -310,9 +314,9 @@ public final class LowryMeal {
         }
         var name=m.reader!=null?m.reader:LowryTexts.NAMES[m.body];
         if(!LowryDeaths.gone(r,LowryPeople.WALT)&&!r.dying.containsKey(LowryPeople.WALT))say(l,r,LowryPeople.WALT,LowryTexts.MEAT_WALT_NO);
-        if(!eats(r,LowryPeople.ODILE,m.body)&&!LowryDeaths.gone(r,LowryPeople.ODILE)&&!r.dying.containsKey(LowryPeople.ODILE)&&m.body!=LowryPeople.ODILE)
+        if(!eats(r,LowryPeople.ODILE,m)&&!LowryDeaths.gone(r,LowryPeople.ODILE)&&!r.dying.containsKey(LowryPeople.ODILE)&&m.body!=LowryPeople.ODILE)
             say(l,r,LowryPeople.ODILE,LowryTexts.meatOdileNo(name,six(m.body)&&r.leaves[m.body]==LowryCarry.REFUSED||m.reader!=null&&m.readerSaidNo));
-        if(!eats(r,LowryPeople.TRAN,m.body)&&!LowryDeaths.gone(r,LowryPeople.TRAN)&&!r.dying.containsKey(LowryPeople.TRAN)&&m.body!=LowryPeople.TRAN)say(l,r,LowryPeople.TRAN,LowryTexts.MEAT_TRAN_NO);
+        if(!eats(r,LowryPeople.TRAN,m)&&!LowryDeaths.gone(r,LowryPeople.TRAN)&&!r.dying.containsKey(LowryPeople.TRAN)&&m.body!=LowryPeople.TRAN)say(l,r,LowryPeople.TRAN,LowryTexts.MEAT_TRAN_NO);
         if(offer)offer(l,r,m);
     }
     /** Each reader of the camp in the copy, alive, handed a piece by the one who cut it, by name. */

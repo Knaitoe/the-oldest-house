@@ -252,9 +252,15 @@ public final class UntilEveningAccountTests {
         camp.putIntArray(Integer.toString(LowryPeople.GIL),new int[]{5,LowryDeaths.BEATEN,1,LowryScenes.BREAK});
         camp.putIntArray(Integer.toString(LowryPeople.GANNETT_B),new int[]{3,LowryDeaths.SICK,0,LowryScenes.OUT});own.put("Camp",camp);
         var all=String.join("\n",LowryAccount.lines(own));
-        h.assertTrue(all.contains("Gil was beaten to death on day 14. Their people carried Gil through the staff door."),"Gil: "+all);
-        h.assertTrue(all.contains("One of the people in the back rows had been sick, and died in the night before day 7. Their people carried them out to the cut."),"Ruth: "+all);
+        h.assertTrue(all.contains("Gil was beaten to death on day 14. Gil was carried through the staff door."),"Gil, nobody seen to carry him: "+all);
+        h.assertTrue(all.contains("One of the people in the back rows had been sick, and died in the night before day 7. They were carried out to the cut."),"Ruth: "+all);
         h.assertFalse(all.contains("Of the six I sat with, Gil"),"not among the six: "+all);
+        // Part 10's review: who carried them, as the scene had it. Gil's are Rudd's people, not his own.
+        camp.putIntArray(LowryPeople.GIL+"Bearers",new int[]{LowryScenes.Kind.CARRY.ordinal(),LowryPeople.COPE,LowryPeople.DENA});
+        camp.putIntArray(LowryPeople.GANNETT_B+"Bearers",new int[]{LowryScenes.Kind.CARRY.ordinal(),LowryPeople.GANNETT_C,LowryPeople.GANNETT_D});
+        all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("Gil was beaten to death on day 14. Cope and Dena carried Gil through the staff door."),"Gil's bearers by name: "+all);
+        h.assertTrue(all.contains("died in the night before day 7. Their people carried them out to the cut."),"Ruth's, her own people: "+all);
         h.succeed();
     }
     /** 0.4.799, part 10: a body carried in the morning with the reader turned away: who carried it is kept, and where it lies. */
@@ -286,6 +292,22 @@ public final class UntilEveningAccountTests {
         var all=String.join("\n",LowryAccount.lines(own));
         h.assertTrue(all.contains("Odile had given leave. I would not eat of Odile."),"refused: "+all);
         h.assertFalse(String.join("\n",LowryAccount.lines(goneOdile(LowryScenes.WASHROOM,null))).contains("The camp cut"),"not cut, not said");
+        h.succeed();
+    }
+    /** 0.4.799, part 10's review: Walt cut before the last day is told, with his leave as his letter gave it; Walt on a plate the reader
+     * was handed is told by the plate, not twice. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void waltCutIsTold(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,"went_out_hungry");
+        var camp=new CompoundTag();camp.putIntArray(Integer.toString(LowryPeople.WALT),new int[]{4,LowryDeaths.SICK,0,LowryScenes.WASHROOM});
+        camp.putInt(LowryPeople.WALT+"Used",1);own.put("Camp",camp);own.putInt("AteOf",1<<LowryPeople.WALT);
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("The camp cut Walt in the back room and ate. Walt had given leave in his letter. I ate of Walt."),"Walt cut on day 17: "+all);
+        h.assertFalse(all.contains("Walt had never said."),"his letter was his leave: "+all);
+        own.putInt("Plate",1);
+        all=String.join("\n",LowryAccount.lines(own));
+        h.assertFalse(all.contains("The camp cut Walt"),"the plate tells it: "+all);
+        h.assertTrue(all.contains("He said it was Walt, and that Walt said yes."),"the plate: "+all);
         h.succeed();
     }
     /** 0.4.799, part 10: each reader the camp settled on, their leave, and whether this reader ate of them, by name; an old record's one line. */
@@ -328,10 +350,26 @@ public final class UntilEveningAccountTests {
         stands.add(stand(7,"one of the Sumner Falls people",2,0,0,LowryBeat.SUMNER));stands.add(stand(10,"Ro",1,0,0,0));
         stands.add(stand(14,"Mrs. Tran",2,0,1,0));stands.add(stand(17,"Odile",2,1,0,0));own.put("Stands",stands);
         var all=String.join("\n",LowryAccount.lines(own));
-        String[] want={"On day 7 the Sumner Falls people set on one of their own. I stood in front of them. They beat me down and went on.",
+        String[] want={"On day 7 the people in the back rows set on one of the Sumner Falls people. I stood in front of them. They beat me down and went on.",
             "On day 10 the camp set on Ro, and I joined in.","On day 14 the camp set on Mrs. Tran. I stood in front of them, and they stopped.",
             "On day 17 the camp set on Odile to kill. I stood in front of them. They beat me down and went on."};
         int at=-1;for(var w:want){int i=all.indexOf(w);h.assertTrue(i>at,"in order, "+w+": "+all);at=i;}
+        h.assertFalse(all.contains("set on one of their own"),"the Sumner Falls people did not beat their own: "+all);
+        h.succeed();
+    }
+    /** Part 10's review: a beating is told as done by the people who did it, by the camp of the first who struck: Corliss's people beating
+     * a reader down, the back rows on the Sumner Falls man, the six on one of their own. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void aBeatingIsTheirsWhoStruck(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,"went_out_hungry");
+        var stands=new net.minecraft.nbt.ListTag();
+        var ann=stand(12,"Ann",2,0,0,0);ann.putInt("By",LowryPeople.Camp.CORLISS.ordinal()+1);stands.add(ann);
+        var sumner=stand(7,"one of the Sumner Falls people",1,0,0,LowryBeat.SUMNER);sumner.putInt("By",LowryPeople.Camp.GANNETT.ordinal()+1);stands.add(sumner);
+        var ro=stand(10,"Ro",2,0,1,0);ro.putInt("By",LowryPeople.Camp.ASHBY.ordinal()+1);stands.add(ro);own.put("Stands",stands);
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("On day 12 Corliss's people set on Ann. I stood in front of them. They beat me down and went on."),"Corliss's people: "+all);
+        h.assertTrue(all.contains("On day 7 the people in the back rows set on one of the Sumner Falls people, and I joined in."),"the back rows: "+all);
+        h.assertTrue(all.contains("On day 10 the camp set on Ro. I stood in front of them, and they stopped."),"the six: "+all);
         h.succeed();
     }
     static CompoundTag stand(int day,String who,int did,int kill,int held,int script){

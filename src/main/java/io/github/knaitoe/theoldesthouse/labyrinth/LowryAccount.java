@@ -30,8 +30,8 @@ public final class LowryAccount {
     /** 0.4.799: the other camps' dead the story keeps by name: Ruth, Gil and Ada. */
     private static final int[] OTHERS={LowryPeople.GANNETT_B,LowryPeople.GIL,LowryPeople.ADA};
     /** Who of the camp is gone: the day index, what of, and 0.4.788's 1 for one who died in the waking day (LowryHours), by who.
-     * 0.4.799: and, for the six and the other camps' named dead, where they lie (LowryScenes' places); for the six, who carried them
-     * ({@code <w>Bearers}: the scene's kind, head and feet), their leave as it stood ({@code <w>Leave}) and how often the camp cut them
+     * 0.4.799: and, for the six and the other camps' named dead, where they lie (LowryScenes' places) and who carried them
+     * ({@code <w>Bearers}: the scene's kind, head and feet); for the six, their leave as it stood ({@code <w>Leave}) and how often the camp cut them
      * ({@code <w>Used}). Lyle is never moved. */
     static CompoundTag camp(UntilEvening.Run r){
         var camp=new CompoundTag();
@@ -44,7 +44,9 @@ public final class LowryAccount {
             // 0.4.795: one a reader struck to death, and who (LowryBlows).
             var by=r.killedBy.get(w);if(by!=null)camp.putString(w+"By",by);}
         for(int w:OTHERS){var g=r.gone.get(w);if(g==null||g.length<2)continue;
-            camp.putIntArray(Integer.toString(w),new int[]{g[0],g[1],r.stilled.contains(w)?1:0,LowryScenes.moved(r,w)?LowryScenes.placeOf(w):LowryScenes.SEAT});}
+            camp.putIntArray(Integer.toString(w),new int[]{g[0],g[1],r.stilled.contains(w)?1:0,LowryScenes.moved(r,w)?LowryScenes.placeOf(w):LowryScenes.SEAT});
+            // Part 10's review: who carried them, as for the six.
+            var by=r.carriedBy.get(w);if(by!=null)camp.putIntArray(w+"Bearers",by.clone());}
         return camp;
     }
     /** At the bus out: who of the camp was gone and how, the stand, the receipt's date and the plate carried out. */
@@ -232,7 +234,8 @@ public final class LowryAccount {
             var said=death(own,camp,w,n,g);if(said!=null)s.add(said);
             // 0.4.799: who carried them, and where; one taken through the staff door, and Walt on the plate, are told elsewhere.
             if(g.length>3&&g[1]!=LowryDeaths.TAKEN&&!(w==LowryPeople.WALT&&own.getInt("Plate")>0))s.add(carried(n,g[3],camp.getIntArray(w+"Bearers")));
-            if(w!=LowryPeople.WALT&&camp.getInt(w+"Used")>0)s.add(cut(own,camp,w,n));
+            // Part 10's review: Walt cut before the last day is told here; Walt on a plate the reader was handed, by the plate.
+            if(camp.getInt(w+"Used")>0&&!(w==LowryPeople.WALT&&own.getInt("Plate")>0))s.add(cut(own,camp,w,n));
         }
         // 0.4.794: with Ro gone, Rudd takes the strongest left in his place, or, with nobody, Lyle after all. A stay saved before had Ro.
         int taken=own.contains("StandTaken")?own.getInt("StandTaken")-1:LowryPeople.RO;String t=taken>=0?name(taken):"";
@@ -281,9 +284,10 @@ public final class LowryAccount {
     private static String place(int where){
         return switch(where){case LowryScenes.WASHROOM->"to the back room";case LowryScenes.BREAK->"through the staff door";case LowryScenes.CORNER->"to their corner";default->"out to the cut";};
     }
-    /** 0.4.799: one of the six the camp cut: their leave as it stood, and whether this reader ate of them. */
+    /** 0.4.799: one of the six the camp cut: their leave as it stood, and whether this reader ate of them. Walt's is his letter's
+     * (LowryLetter), whatever he was asked. */
     private static String cut(CompoundTag own,CompoundTag camp,int w,String n){
-        String leave=switch(camp.getInt(w+"Leave")){case LowryCarry.GIVEN->n+" had given leave.";case LowryCarry.REFUSED->n+" had refused.";default->n+" had never said.";};
+        String leave=w==LowryPeople.WALT?n+" had given leave in his letter.":switch(camp.getInt(w+"Leave")){case LowryCarry.GIVEN->n+" had given leave.";case LowryCarry.REFUSED->n+" had refused.";default->n+" had never said.";};
         String did=(own.getInt("AteOf")>>w&1)!=0?" I ate of "+n+".":(own.getInt("RefusedOf")>>w&1)!=0?" I would not eat of "+n+".":"";
         return "The camp cut "+n+" in the back room and ate. "+leave+did;
     }
@@ -294,15 +298,22 @@ public final class LowryAccount {
             var g=camp.getIntArray(Integer.toString(w));if(g.length<2)continue;
             String n=w==LowryPeople.GANNETT_B?LowryTexts.killed(w):name(w);var said=death(own,camp,w,n,g);if(said==null)continue;
             said=Character.toUpperCase(said.charAt(0))+said.substring(1);
-            if(g.length>3&&g[3]!=LowryScenes.SEAT)said+=" Their people carried "+(w==LowryPeople.GANNETT_B?"them":n)+" "+place(g[3])+".";
+            // Part 10's review: carried by their own people, so said; by others (Gil, by Rudd's), by name; with nobody seen to, only where.
+            if(g.length>3&&g[3]!=LowryScenes.SEAT){var by=camp.getIntArray(w+"Bearers");boolean them=w==LowryPeople.GANNETT_B;
+                if(by.length==3&&by[1]>=0&&LowryPeople.camp(by[1])!=LowryPeople.camp(w))said+=" "+carried(n,g[3],by);
+                else if(by.length==3&&by[1]>=0)said+=" Their people carried "+(them?"them":n)+" "+place(g[3])+".";
+                else said+=" "+(them?"They were":n+" was")+" carried "+place(g[3])+".";}
             out.add(said);
         }
         return out;
     }
-    /** 0.4.799: one beating the reader joined or stood in front of (LowryBeat): whom, and how it went. */
+    /** 0.4.799: one beating the reader joined or stood in front of (LowryBeat): who did it, whom, and how it went. Part 10's review: who
+     * did it is whose people struck (own Stands' By); a record from before has the back rows for the Sumner Falls man and the camp else. */
     private static String stand(CompoundTag t){
-        int day=t.getInt("Day");String who=t.getString("Who");
-        String set=t.getInt("Script")==LowryBeat.SUMNER?"On day "+day+" the Sumner Falls people set on one of their own.":"On day "+day+" the camp set on "+who+(t.getInt("Kill")>0?" to kill.":".");
+        int day=t.getInt("Day");String who=t.getString("Who");int by=t.getInt("By")-1;
+        var camp=by>=0&&by<LowryPeople.Camp.values().length?LowryPeople.Camp.values()[by]:t.getInt("Script")==LowryBeat.SUMNER?LowryPeople.Camp.GANNETT:LowryPeople.Camp.ASHBY;
+        String people=switch(camp){case CORLISS->"Corliss's people";case SUMNER_FALLS->"the Sumner Falls people";case GANNETT->"the people in the back rows";default->"the camp";};
+        String set="On day "+day+" "+people+" set on "+who+(t.getInt("Kill")>0?" to kill.":".");
         if(t.getInt("Did")==1)return set.substring(0,set.length()-1)+", and I joined in.";
         return set+(t.getInt("Held")>0?" I stood in front of them, and they stopped.":" I stood in front of them. They beat me down and went on.");
     }
