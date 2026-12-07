@@ -300,10 +300,14 @@ def bin_side():
     return im
 
 
-def bin_top(lit):
+def bin_top(stage):
     im = noisy(STEEL, 7205)
     fill(im, 2, 2, 14, 14, '#141414')
-    if lit:
+    if stage == 2:
+        # 0.4.788: the camp's fire burned down to embers.
+        for x, y, c in ((5, 7, '#6a1e12'), (8, 6, '#8a2a14'), (10, 9, '#a8441c'), (6, 10, '#7a2414'), (9, 8, '#c25a20'), (11, 6, '#5a1a10')):
+            dot(im, x, y, c)
+    if stage == 1:
         for x, y, c in ((5, 6, '#e8b82a'), (8, 5, '#f0d060'), (10, 8, '#e07a2a'), (6, 9, '#c8322a'), (9, 10, '#e8b82a'), (7, 7, '#f8e8a0'), (11, 6, '#e07a2a')):
             fill(im, x, y, x + 2, y + 2, c)
     return im
@@ -864,7 +868,8 @@ def textures():
         t[f'day_{d}'] = day(d)
     for n in range(2):
         t[f'phone_{n}'] = phone(n == 1)
-        t[f'bin_top_{n}'] = bin_top(n == 1)
+    for n in range(3):
+        t[f'bin_top_{n}'] = bin_top(n)
     out = {f'block/lowry/{k}.png': v for k, v in t.items()}
     out.update({f'item/{k}.png': f() for k, (f, _) in ITEMS.items()})
     return out
@@ -939,6 +944,7 @@ def fitting_models():
     m['clock_0'] = model([el([3, 3, 14], [13, 13, 16], {'all': 's', 'north': 'f'}, ('north',))], {'s': 'steel', 'f': 'clock'}, 'clock')
     for n in range(2):
         m[f'phone_{n}'] = model([el([4, 1, 11], [12, 15, 16], {'all': 'c', 'north': 'f'}, ('north',))], {'c': 'chrome', 'f': f'phone_{n}'}, 'chrome')
+    for n in range(3):
         m[f'bin_{n}'] = model([el([3, 0, 3], [13, 13, 13], {'all': 's', 'up': 't'}, ('up',))], {'s': 'bin', 't': f'bin_top_{n}'}, 'bin')
     m['shutter_0'] = model([cube('b', north='s')], {'b': 'brick', 's': 'shutter'}, 'shutter')
     m['bell_0'] = model([el([5, 0, 5], [11, 1, 11], {'all': 's'}), el([6, 1, 6], [10, 3, 10], {'all': 'c'}), el([7.5, 3, 7.5], [8.5, 4, 8.5], {'all': 'c'})],
@@ -992,7 +998,7 @@ KINDS = ['seat', 'seat_driver', 'dash', 'panel', 'window', 'windshield', 'roof_l
          'front_leaf', 'front_leaf_top', 'ceiling_light', 'lockers', 'couch', 'paperbacks', 'kettle', 'route_map', 'papers', 'mic', 'canopy',
          'kiosk_counter', 'kiosk_coffee', 'kiosk_candy', 'kiosk_register', 'kiosk_sign', 'snow_pole', 'box',
          'grill', 'stockpot', 'coat_pile', 'dash_clock']
-STAGES = {**{k: 1 for k in KINDS}, 'front_door': 2, 'front_door_top': 2, 'phone': 2, 'bin': 2, 'ceiling_light': 2, 'bay_door': 2, 'front_leaf': 2, 'front_leaf_top': 2,
+STAGES = {**{k: 1 for k in KINDS}, 'front_door': 2, 'front_door_top': 2, 'phone': 2, 'bin': 3, 'ceiling_light': 2, 'bay_door': 2, 'front_leaf': 2, 'front_leaf_top': 2,
           'machine': 3, 'machine_top': 3, 'board_day_a': 4, 'board_day_b': 4, 'couch': 2, 'seat': 2, 'dash_clock': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 # The rear doors are the game's own door, drawn facing east; the fittings are drawn facing north.

@@ -16,7 +16,8 @@ import net.neoforged.neoforge.gametest.*;
 /**
  * 0.4.776, Until Evening, part 6 (docs/UNTIL_EVENING_0_4_776.md): the power goes in the night after day 14, and every light with it. On
  * day 17 a bin burns at each camp; the reader's camp's burns what it is given that will burn, a journal's torn page among them, which is
- * gone for good. With too little burned, the cold before day 19 takes the camp's weakest.
+ * gone for good. With too little burned, the cold before day 19 takes the camp's weakest. 0.4.788: the camp's bin burns down a quarter at a
+ * time, and what is burned in it keeps the six warm (LowryHours).
  */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening") @PrefixGameTestTemplate(false)
 public final class UntilEveningFireTests {
@@ -27,6 +28,7 @@ public final class UntilEveningFireTests {
     @AfterBatch(batch="until_evening_fire_burns") public static void burns(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_fire_page") public static void page(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_fire_cold") public static void cold(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_fire_warm") public static void warm(ServerLevel l){UntilEveningTests.close();}
 
     /** The four camps' bins (Ashby's first), from the copy's base. */
     static final BlockPos[] BINS={new BlockPos(-12,0,-173),new BlockPos(12,0,-161),new BlockPos(1,0,-174),new BlockPos(-11,0,-162)};
@@ -65,15 +67,16 @@ public final class UntilEveningFireTests {
             .thenSucceed();
     }
 
-    /** At the dawn into day 17 a bin stands lit at each camp, and the reader's camp's has five slats in it. */
+    /** At the dawn into day 17 a bin stands lit at each camp, and the reader's camp's has five slats in it; 0.4.788: lit as the power
+     * went, two days before, it is down to embers. */
     @GameTest(template="empty",batch="until_evening_fire_bins",timeoutTicks=4000)
     public static void binsOnSeventeen(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
         toSeventeen(h,f,c,"bins")
             .thenExecute(()->{
                 var l=f.level(P);var b=f.base(P);
-                for(var at:BINS){var s=l.getBlockState(b.offset(at));
-                    h.assertTrue(LowryBlock.is(s,LowryBlock.Kind.BIN)&&LowryBlock.stage(s)==1&&s.getLightEmission(l,b.offset(at))==14,"a lit bin at "+at);}
+                for(int i=0;i<BINS.length;i++){var at=BINS[i];var s=l.getBlockState(b.offset(at));int stage=i==0?2:1,light=i==0?6:14;
+                    h.assertTrue(LowryBlock.is(s,LowryBlock.Kind.BIN)&&LowryBlock.stage(s)==stage&&s.getLightEmission(l,b.offset(at))==light,"a bin at "+at+": "+s);}
                 h.assertTrue(LowryFire.fuel(b)==5,"five slats: "+LowryFire.fuel(b));})
             .thenSucceed();
     }
@@ -117,19 +120,34 @@ public final class UntilEveningFireTests {
             .thenSucceed();
     }
 
-    /** With only the camp's own slats burned, the cold before day 19 takes the weakest of the camp; Ro and Benny live. */
+    /** With only the camp's own slats burned, the cold before day 19 takes the weakest of the camp, and leaves them where they fell; Ro and
+     * Benny live. 0.4.788: day 17 ends at twelve warmth, and day 18 takes sixteen (LowryHours). */
     @GameTest(template="empty",batch="until_evening_fire_cold",timeoutTicks=4000)
     public static void theCold(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
         toSeventeen(h,f,c,"cold")
             .thenExecute(()->{
                 var b=f.base(P);h.assertTrue(LowryFire.fuel(b)==5,"five slats");
-                for(int w=0;w<6;w++)LowryBox.need(b,w,4);
+                for(int w=0;w<6;w++)LowryBox.need(b,w,20);
                 UntilEvening.dawnNow(f.level(P),b);
                 for(int w:new int[]{LowryPeople.DANIEL,LowryPeople.TRAN,LowryPeople.ODILE})
-                    h.assertTrue(LowryDeaths.gone(b,w)&&LowryDeaths.cause(b,w)==LowryDeaths.COLD,LowryTexts.NAMES[w]+" gone in the cold: "+LowryDeaths.cause(b,w));
+                    h.assertTrue(LowryDeaths.gone(b,w)&&LowryDeaths.cause(b,w)==LowryDeaths.COLD&&LowryHours.body(b,w),LowryTexts.NAMES[w]+" gone in the cold: "+LowryDeaths.cause(b,w));
                 for(int w:new int[]{LowryPeople.RO,LowryPeople.BENNY})
-                    h.assertTrue(!LowryDeaths.gone(b,w)&&LowryBox.need(b,w)>=1,LowryTexts.NAMES[w]+" lives: "+LowryBox.need(b,w));})
+                    h.assertTrue(!LowryDeaths.gone(b,w)&&LowryHours.warmth(b,w)==1,LowryTexts.NAMES[w]+" lives: "+LowryHours.warmth(b,w));})
+            .thenSucceed();
+    }
+    /** 0.4.788: three things burned on day 17 keep the bin lit through day 18, and the six warm. */
+    @GameTest(template="empty",batch="until_evening_fire_warm",timeoutTicks=4000)
+    public static void enoughBurnedKeepsThemWarm(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        toSeventeen(h,f,c,"warm")
+            .thenExecute(()->{
+                var p=c[0];var b=f.base(P);
+                for(int i=0;i<3;i++){holding(p,new ItemStack(LowryRegistry.PAPERBACK.get()));h.assertTrue(use(f,p,ours(f)),"burned");}
+                h.assertTrue(LowryFire.fuel(b)==8,"three burned: "+LowryFire.fuel(b));
+                UntilEvening.dawnNow(f.level(P),b);
+                for(int w=0;w<6;w++)h.assertTrue(LowryHours.warmth(b,w)==LowryCamp.MAX,LowryTexts.NAMES[w]+" warm: "+LowryHours.warmth(b,w));
+                for(int w:new int[]{LowryPeople.DANIEL,LowryPeople.TRAN,LowryPeople.ODILE})h.assertFalse(LowryDeaths.gone(b,w),LowryTexts.NAMES[w]+" lives");})
             .thenSucceed();
     }
 }

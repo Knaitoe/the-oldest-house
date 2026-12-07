@@ -555,8 +555,6 @@ public final class UntilEvening {
         // 0.4.774: what was set out and not eaten went before they slept.
         for(int w=0;w<LowryBox.SIX;w++)LowryBox.eat(r,w);
         int from=r.day;toDay(l,r.base,r.day+1);
-        // 0.4.776: into day 19, the cold, if too little was burned.
-        LowryFire.cold(r);
         // 0.4.788: the days the board skipped pass, and whoever died in the night or in them is found (LowryHours).
         LowryHours.dawn(l,r,from);
         // 0.4.776: who dies by the story, before the shares and the other camps' eating.

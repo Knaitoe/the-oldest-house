@@ -58,6 +58,8 @@ public final class LowryHours {
             if(floored(w)){r.need[w]=Math.max(1,r.need[w]);r.warmth[w]=Math.max(1,r.warmth[w]);}
             if(LowryCamp.state(r.need[w],r.warmth[w])==LowryCamp.DYING)dying(l,r,w,live);
         }
+        // The camp's fire burns down a quarter, once the power is gone (LowryFire).
+        if(!r.power&&r.heat>0)r.heat--;
     }
     /** Benny never dies; Walt's death is the story's; Ro keeps his floor until part 4. */
     private static boolean floored(int w){return w==LowryPeople.BENNY||w==LowryPeople.WALT||w==LowryPeople.RO;}

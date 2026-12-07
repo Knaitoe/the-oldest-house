@@ -56,18 +56,24 @@ public final class LowryBlock extends HorizontalDirectionalBlock {
     public static int stage(BlockState s){return s.is(LowryRegistry.FITTING.get())?s.getValue(STAGE):-1;}
     /** How many stages a fitting is drawn in. */
     public static int stages(Kind k){return switch(k){
-        case FRONT_DOOR,FRONT_DOOR_TOP,PHONE,BIN,BAY_DOOR,FRONT_LEAF,FRONT_LEAF_TOP,CEILING_LIGHT,COUCH,SEAT,DASH_CLOCK->2;
-        case MACHINE,MACHINE_TOP->3;
+        case FRONT_DOOR,FRONT_DOOR_TOP,PHONE,BAY_DOOR,FRONT_LEAF,FRONT_LEAF_TOP,CEILING_LIGHT,COUCH,SEAT,DASH_CLOCK->2;
+        // 0.4.788: a bin cold, lit, and in embers.
+        case MACHINE,MACHINE_TOP,BIN->3;
         case BOARD_DAY_A,BOARD_DAY_B->4;
         default->1;};}
     /** The coach's roof lights, the terminal's ceiling lights (0.4.776: not once the power is gone, stage 1), the kiosk's sign, the clock's
-     * face, the machines' fronts (not once broken open) and a lit bin (stage 1). */
+     * face, the machines' fronts (not once broken open) and a lit bin (stage 1; 0.4.788: in embers, stage 2, a little). */
     public static int light(BlockState s){int stage=s.getValue(STAGE);return switch(s.getValue(KIND)){case ROOF_LIGHT->9;case CEILING_LIGHT->stage==0?13:0;case KIOSK_SIGN->15;case CLOCK->4;
-        case MACHINE,MACHINE_TOP->stage==0?7:0;case BIN->stage==1?14:0;default->0;};}
-    /** 0.4.776: a lit bin's flames, smoke and crackle. */
+        case MACHINE,MACHINE_TOP->stage==0?7:0;case BIN->stage==1?14:stage==2?6:0;default->0;};}
+    /** 0.4.776: a lit bin's flames, smoke and crackle. 0.4.788: in embers, a little smoke and the odd small flame, and no crackle. */
     @Override public void animateTick(BlockState s,Level level,BlockPos pos,net.minecraft.util.RandomSource rand){
-        if(!is(s,Kind.BIN)||s.getValue(STAGE)!=1)return;
+        if(!is(s,Kind.BIN)||s.getValue(STAGE)!=1&&s.getValue(STAGE)!=2)return;
         double x=pos.getX()+.5,y=pos.getY()+13/16D,z=pos.getZ()+.5;
+        if(s.getValue(STAGE)==2){
+            if(rand.nextInt(2)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,x-.15+rand.nextDouble()*.3,y+.05,z-.15+rand.nextDouble()*.3,0,.02,0);
+            if(rand.nextInt(6)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.SMALL_FLAME,x-.2+rand.nextDouble()*.4,y,z-.2+rand.nextDouble()*.4,0,.005,0);
+            return;
+        }
         if(rand.nextInt(8)==0)level.playLocalSound(x,y,z,net.minecraft.sounds.SoundEvents.CAMPFIRE_CRACKLE,net.minecraft.sounds.SoundSource.BLOCKS,.5F+rand.nextFloat(),.6F+rand.nextFloat()*.7F,false);
         for(int i=0;i<2;i++)level.addParticle(net.minecraft.core.particles.ParticleTypes.FLAME,x-.2+rand.nextDouble()*.4,y,z-.2+rand.nextDouble()*.4,0,.02,0);
         if(rand.nextInt(3)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,x-.15+rand.nextDouble()*.3,y+.2,z-.15+rand.nextDouble()*.3,0,.04,0);

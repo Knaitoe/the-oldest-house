@@ -24,6 +24,10 @@ public final class UntilEveningCampTests {
     @AfterBatch(batch="until_evening_camp_floors") public static void floors(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_camp_old_save") public static void oldSave(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_camp_kept") public static void kept(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_burns_down") public static void burnsDown(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_cold_comes") public static void coldComes(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_cold_kills") public static void coldKills(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_nineteen") public static void nineteen(ServerLevel l){UntilEveningTests.close();}
 
     static void dawns(LiteraryTests.Fixture f,int n){for(int i=0;i<n;i++)UntilEvening.dawnNow(f.level(P),f.base(P));}
     /** The stay's run as saved, by the copy. */
@@ -200,4 +204,81 @@ public final class UntilEveningCampTests {
             .thenWaitUntil(()->h.assertTrue(LowryDeaths.gone(f.base(P),LowryPeople.ODILE)&&LowryHours.body(f.base(P),LowryPeople.ODILE),"and she dies after"))
             .thenSucceed();
     }
+
+    /** The camp lights its bin as the power goes, and it burns down a quarter at a time: embers, then out; what is burned lights it again. */
+    @GameTest(template="empty",batch="until_evening_camp_burns_down",timeoutTicks=4000)
+    public static void theFireBurnsDown(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningFireTests.toSeventeen(h,f,c,"burns_down")
+            .thenIdle(25)
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(LowryFire.heat(b)==2&&bin(f)==2,"embers on the morning of day 17: "+LowryFire.heat(b)+", "+bin(f));
+                UntilEveningFireTests.holding(c[0],new net.minecraft.world.item.ItemStack(LowryRegistry.PAPERBACK.get()));
+                h.assertTrue(UntilEveningFireTests.use(f,c[0],UntilEveningFireTests.ours(f)),"burned");
+                h.assertTrue(LowryFire.heat(b)==4&&bin(f)==1,"lit: "+LowryFire.heat(b)+", "+bin(f));
+                UntilEvening.skip(f.level(P),b,2*LowryHours.QUARTER);})
+            .thenIdle(25)
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(LowryFire.heat(b)==2&&bin(f)==2,"embers again: "+LowryFire.heat(b)+", "+bin(f));
+                UntilEvening.skip(f.level(P),b,2*LowryHours.QUARTER);})
+            .thenIdle(25)
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(LowryFire.heat(b)==0&&bin(f)==0,"out: "+LowryFire.heat(b)+", "+bin(f));
+                UntilEveningFireTests.holding(c[0],new net.minecraft.world.item.ItemStack(LowryRegistry.PAPERBACK.get()));
+                h.assertTrue(UntilEveningFireTests.use(f,c[0],UntilEveningFireTests.ours(f)),"burned in the cold bin");
+                h.assertTrue(LowryFire.heat(b)==2&&bin(f)==2,"lit again: "+LowryFire.heat(b)+", "+bin(f));})
+            .thenSucceed();
+    }
+    /** Away from the fire the six grow cold a quarter at a time, and a thing burned warms them again. */
+    @GameTest(template="empty",batch="until_evening_camp_cold_comes",timeoutTicks=4000)
+    public static void theColdComesAwayFromTheFire(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningFireTests.toSeventeen(h,f,c,"cold_comes")
+            .thenExecute(()->{var b=f.base(P);LowryFire.heat(b,0);for(int w=0;w<6;w++)LowryHours.warmth(b,w,LowryCamp.MAX);
+                UntilEvening.skip(f.level(P),b,LowryHours.QUARTER);})
+            .thenIdle(3)
+            .thenExecute(()->{var b=f.base(P);
+                for(int w=0;w<6;w++)h.assertTrue(LowryHours.warmth(b,w)==LowryCamp.MAX-LowryCamp.COLD_FALL,"colder: "+LowryHours.warmth(b,w));
+                UntilEveningFireTests.holding(c[0],new net.minecraft.world.item.ItemStack(LowryRegistry.PAPERBACK.get()));
+                h.assertTrue(UntilEveningFireTests.use(f,c[0],UntilEveningFireTests.ours(f)),"burned");
+                UntilEvening.skip(f.level(P),b,LowryHours.QUARTER);})
+            .thenIdle(3)
+            .thenExecute(()->{var b=f.base(P);
+                for(int w=0;w<6;w++)h.assertTrue(LowryHours.warmth(b,w)==LowryCamp.MAX,"warm again: "+LowryHours.warmth(b,w));
+                h.assertTrue(LowryFire.heat(b)==LowryCamp.HEAT_PER-1,"burning down: "+LowryFire.heat(b));})
+            .thenSucceed();
+    }
+    /** The cold kills as hunger does: at nothing, one of the six is dying, and still a little after. */
+    @GameTest(template="empty",batch="until_evening_camp_cold_kills",timeoutTicks=4000)
+    public static void theColdCanKill(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningFireTests.toSeventeen(h,f,c,"cold_kills")
+            .thenExecute(()->{var b=f.base(P);LowryFire.heat(b,0);LowryHours.warmth(b,LowryPeople.TRAN,4);LowryBox.need(b,LowryPeople.TRAN,20);
+                UntilEvening.skip(f.level(P),b,LowryHours.QUARTER);})
+            .thenIdle(3)
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(LowryHours.dying(b,LowryPeople.TRAN)&&!LowryDeaths.gone(b,LowryPeople.TRAN),"dying");})
+            .thenIdle(LowryHours.STILL+5)
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(LowryDeaths.gone(b,LowryPeople.TRAN)&&LowryDeaths.cause(b,LowryPeople.TRAN)==LowryDeaths.COLD&&LowryHours.body(b,LowryPeople.TRAN),
+                    "gone of the cold, and her body left: "+LowryDeaths.cause(b,LowryPeople.TRAN));})
+            .thenSucceed();
+    }
+    /** Day 19 runs no hours: nobody's food or warmth moves, nobody dies of either, and Benny's fire burns whatever it was given. */
+    @GameTest(template="empty",batch="until_evening_camp_nineteen",timeoutTicks=4000)
+    public static void dayNineteenRunsNoHours(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningFireTests.toSeventeen(h,f,c,"nineteen")
+            .thenExecute(()->{var b=f.base(P);LowryFire.heat(b,40);UntilEvening.dawnNow(f.level(P),b);
+                h.assertTrue(UntilEvening.day(b)==7,"day 19");if(c[0].isSleeping())c[0].stopSleeping();
+                LowryFire.heat(b,0);
+                for(int w:new int[]{LowryPeople.ODILE,LowryPeople.TRAN}){LowryBox.need(b,w,1);LowryHours.warmth(b,w,1);}
+                UntilEvening.skip(f.level(P),b,3*LowryHours.QUARTER);})
+            .thenIdle(25)
+            .thenExecute(()->{var b=f.base(P);
+                for(int w:new int[]{LowryPeople.ODILE,LowryPeople.TRAN})
+                    h.assertTrue(LowryBox.need(b,w)==1&&LowryHours.warmth(b,w)==1&&!LowryHours.dying(b,w)&&!LowryDeaths.gone(b,w),
+                        LowryTexts.NAMES[w]+" as they were: "+LowryBox.need(b,w)+", "+LowryHours.warmth(b,w));
+                h.assertTrue(bin(f)==1,"Benny's fire: "+bin(f));})
+            .thenSucceed();
+    }
+    /** The reader's camp's bin's stage. */
+    static int bin(LiteraryTests.Fixture f){return LowryBlock.stage(f.level(P).getBlockState(UntilEveningFireTests.ours(f)));}
 }
