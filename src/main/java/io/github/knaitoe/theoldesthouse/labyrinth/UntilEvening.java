@@ -575,6 +575,8 @@ public final class UntilEvening {
         r.nightAt=r.now;
         // 0.4.789: whatever the camp was doing with its dead is done (LowryScenes).
         LowryScenes.finish(l,r);
+        // 0.4.791: on day 17, Ada dead by now and in Gannett's corner (LowryCarry).
+        LowryCarry.night(r);
         // 0.4.788: a ration nobody set is set out before they sleep (LowryRation).
         LowryRation.dusk(l,r,in);
         // 0.4.788: the quarters left of the day, before the power can go (LowryHours).

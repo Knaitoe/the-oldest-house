@@ -19,8 +19,12 @@ public final class LowryDeaths {
     public static final int HUNGER=1,COLD=2,SICK=3,CUT=4,TAKEN=5;
     /** Walt's, Ruth's, Gil's and Marnie's dawns. */
     static final int WALT_ON=7,RUTH_ON=4,GIL_ON=5,MARNIE_ON=6;
-    /** 0.4.777: the quiet camp, gone at the dawn into day 19 (Ruth is gone before them). */
-    private static final int[] QUIET={LowryPeople.ADA,LowryPeople.GANNETT_A,LowryPeople.GANNETT_C,LowryPeople.GANNETT_D};
+    /** 0.4.777: the quiet camp, gone at the dawn into day 19 (Ruth is gone before them; 0.4.791: and Ada, on day 17). */
+    private static final int[] QUIET={LowryPeople.GANNETT_A,LowryPeople.GANNETT_C,LowryPeople.GANNETT_D};
+    /** 0.4.791: how far into day 17 Ada dies, in ticks. */
+    public static final int ADA_DIES_AT=3600;
+    /** 0.4.791: Ada dies, sick, on day 17: in the afternoon, or as the night comes if it comes first. */
+    static void ada(UntilEvening.Run r){if(r.day==LowryLetter.ON&&!gone(r,LowryPeople.ADA)){die(r,LowryPeople.ADA,SICK);r.stilled.add(LowryPeople.ADA);}}
 
     public static boolean gone(BlockPos b,int who){var r=UntilEvening.run(b);return r!=null&&gone(r,who);}
     static boolean gone(UntilEvening.Run r,int who){return r.gone.containsKey(who);}
@@ -28,6 +32,7 @@ public final class LowryDeaths {
     public static int diedOn(BlockPos b,int who){var r=UntilEvening.run(b);var g=r==null?null:r.gone.get(who);return g==null?-1:g[0];}
     /** What someone died of, or 0. */
     public static int cause(BlockPos b,int who){var r=UntilEvening.run(b);var g=r==null?null:r.gone.get(who);return g==null?0:g[1];}
+    static int cause(UntilEvening.Run r,int who){var g=r.gone.get(who);return g==null?0:g[1];}
     /** The gone, as LowryPeople.State's mask: bit {@code who}. */
     static long mask(UntilEvening.Run r){long m=0;for(int w:r.gone.keySet())m|=1L<<w;return m;}
     /** How many of a camp of {@code members} are living. */
@@ -42,7 +47,9 @@ public final class LowryDeaths {
         // 0.4.791: Walt dies in the night after day 17, and Benny carries him to the back room in it: his body lies on its floor by the dawn.
         if(r.day>=WALT_ON&&!gone(r,LowryPeople.WALT)){fall(r,LowryPeople.WALT,SICK);LowryScenes.lay(r,LowryPeople.WALT,LowryScenes.WASHROOM);}
         // 0.4.777: into day 19 the quiet camp is gone, and the poor camp is down to Lyle: Gil taken, Marnie down the cut.
-        if(r.day>=UntilEvening.LAST){for(int w:QUIET)die(r,w,TAKEN);die(r,LowryPeople.GIL,TAKEN);die(r,LowryPeople.MARNIE,CUT);}
+        if(r.day>=UntilEvening.LAST){for(int w:QUIET)die(r,w,TAKEN);die(r,LowryPeople.GIL,TAKEN);die(r,LowryPeople.MARNIE,CUT);
+            // 0.4.791: a stay that never passed the night of day 17 (an old one) still has Ada dead on it.
+            if(!gone(r,LowryPeople.ADA))r.gone.put(LowryPeople.ADA,new int[]{LowryLetter.ON,SICK});}
         // Nothing is left in a lap for the dead.
         for(int w=0;w<LowryBox.SIX;w++)if(gone(r,w))r.share.get(w).clear();
     }

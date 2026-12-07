@@ -34,6 +34,9 @@ public final class UntilEveningCarryTests {
     @AfterBatch(batch="until_evening_carry_ruth_unwatched") public static void ruthUnwatchedAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_carry_places") public static void placesAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_carry_old") public static void oldAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_carry_gil") public static void gilAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_carry_ada") public static void adaAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_carry_ada_night") public static void adaNightAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** Day 7, the six in their seats. */
     static GameTestSequence day7(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
@@ -364,6 +367,65 @@ public final class UntilEveningCarryTests {
                 UntilEveningSceneTests.facingTheBayDoor(f,c[0]);UntilEvening.skip(l,b,LowryCarry.CARRY_AT);})
             .thenWaitUntil(()->h.assertTrue(atPlace(l,f.base(P),LowryPeople.GANNETT_B),"Ruth carried out"))
             .thenExecute(()->h.assertTrue(out(l,f.base(P),LowryPeople.ODILE),"Odile where she was laid"))
+            .thenSucceed();
+    }
+
+    /** Beaten and unfed, Gil is dead at the dawn into day 14; watched, Cope and Dena carry him through the staff door, Marnie and Lyle
+     * reaching after him as far as the doorway and no further; he lies on the break room's floor, and they go back to their seats. */
+    @GameTest(template="empty",batch="until_evening_carry_gil",timeoutTicks=8000)
+    public static void gilIsCarriedThroughTheStaffDoor(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);boolean[] reached=new boolean[2],through={false};
+        int[] after={LowryPeople.MARNIE,LowryPeople.LYLE};
+        day7(h,f,c,"carrygil")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,4);LowryWatch.gilHurt(b,1);allStrong(b);UntilEvening.dawnNow(l,b);allStrong(b);
+                h.assertTrue(UntilEvening.day(b)==5&&LowryDeaths.gone(b,LowryPeople.GIL),"day 14, Gil gone");
+                var spot=LowryPeople.spot(UntilEvening.people(b),LowryPeople.GIL);
+                h.assertTrue(spot!=null&&spot.gesture()==LowryPeople.DEAD,"slumped in his seat: "+spot);
+                UntilEveningSceneTests.watching(f,c[0]);UntilEvening.skip(l,b,LowryCarry.CARRY_AT);})
+            .thenWaitUntil(()->{var sc=sceneOf(f.base(P),LowryPeople.GIL);h.assertTrue(sc.length>0&&sc[5]>=0,"begun");})
+            .thenExecute(()->{var sc=sceneOf(f.base(P),LowryPeople.GIL);
+                h.assertTrue(sc[0]==LowryScenes.Kind.CARRY.ordinal()&&sc[2]==LowryPeople.DENA&&sc[3]==LowryPeople.COPE&&sc[4]==LowryScenes.BREAK,
+                    "Cope at his feet, Dena at his head, to the break room: "+Arrays.toString(sc));})
+            .thenWaitUntil(()->{var b=f.base(P);
+                for(int i=0;i<2;i++){if(UntilEveningSceneTests.gesture(l,b,after[i])==LowryPeople.REACH)reached[i]=true;
+                    var at=UntilEveningSceneTests.at(l,b,after[i]);if(at!=null&&at.x<-15.05)through[0]=true;}
+                h.assertTrue(sceneOf(b,LowryPeople.GIL).length==0&&atPlace(l,b,LowryPeople.GIL),"on the break room's floor");})
+            .thenExecute(()->{h.assertTrue(reached[0]&&reached[1],"Marnie and Lyle reached after him");h.assertFalse(through[0],"they stopped short of the door");
+                h.assertTrue(LowrySite.BREAK_ROOM.isInside(BlockPos.containing(LowryScenes.restOf(LowryPeople.GIL).at())),"in the break room");})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.MARNIE)&&UntilEveningPeopleTests.placed(f,LowryPeople.LYLE),"back in their seats"))
+            .thenSucceed();
+    }
+
+    /** On day 17 Ada dies in the afternoon, slumped in her chair; later Gannett's carry her to their corner. */
+    @GameTest(template="empty",batch="until_evening_carry_ada",timeoutTicks=6000)
+    public static void adaDiesInTheAfternoon(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"carryada")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,LowryLetter.ON);allStrong(b);UntilEveningSceneTests.facingTheBayDoor(f,c[0]);
+                UntilEvening.skip(l,b,LowryDeaths.ADA_DIES_AT-20);})
+            .thenIdle(5)
+            .thenExecute(()->h.assertFalse(LowryDeaths.gone(f.base(P),LowryPeople.ADA),"not yet"))
+            .thenWaitUntil(()->h.assertTrue(LowryDeaths.gone(f.base(P),LowryPeople.ADA),"gone"))
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(LowryDeaths.cause(b,LowryPeople.ADA)==LowryDeaths.SICK&&LowryDeaths.diedOn(b,LowryPeople.ADA)==LowryLetter.ON,"sick, on day 17");
+                var spot=LowryPeople.spot(UntilEvening.people(b),LowryPeople.ADA);
+                h.assertTrue(spot!=null&&spot.gesture()==LowryPeople.DEAD,"slumped in her chair: "+spot);
+                h.assertFalse(LowryScenes.moved(b,LowryPeople.ADA),"left there for now");
+                UntilEvening.skip(l,b,LowryCarry.ADA_CARRY_AT-LowryDeaths.ADA_DIES_AT);})
+            .thenWaitUntil(()->h.assertTrue(atPlace(l,f.base(P),LowryPeople.ADA),"in Gannett's corner"))
+            .thenSucceed();
+    }
+
+    /** A night that comes before Ada's hour: she is gone and in her corner by the dawn, and day 19 does not show her. */
+    @GameTest(template="empty",batch="until_evening_carry_ada_night",timeoutTicks=4000)
+    public static void adaBeforeTheNight(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"carryadanight")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,LowryLetter.ON);allStrong(b);UntilEvening.nightNow(l,b);
+                h.assertTrue(LowryDeaths.gone(b,LowryPeople.ADA)&&LowryDeaths.cause(b,LowryPeople.ADA)==LowryDeaths.SICK,"gone in the night");
+                h.assertTrue(LowryScenes.moved(b,LowryPeople.ADA),"in her corner");
+                UntilEvening.dawnNow(l,b);
+                h.assertTrue(UntilEvening.day(b)==UntilEvening.LAST&&LowryPeople.spot(UntilEvening.people(b),LowryPeople.ADA)==null,"day 19 does not show her");})
             .thenSucceed();
     }
 }

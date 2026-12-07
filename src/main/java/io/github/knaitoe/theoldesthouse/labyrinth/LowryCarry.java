@@ -72,24 +72,33 @@ public final class LowryCarry {
     /** Whether the camp has a carry still to make today: owed, with a body in its seat to carry (UntilEvening.days waits for it). */
     static boolean due(UntilEvening.Run r){return owed(r)&&(!inSeats(r).isEmpty()||!theirs(r).isEmpty());}
 
-    /** 0.4.791: the other camps' dead the morning carry takes, slumped in their seats and in no scene: Ruth, from day 10. */
+    /** 0.4.791: the other camps' dead the morning carry takes, slumped in their seats and in no scene: Ruth, from day 10; Gil, if he died
+     * at the dawn into day 14. */
     private static java.util.List<Integer> theirs(UntilEvening.Run r){
         var out=new ArrayList<Integer>();
-        for(int w:new int[]{LowryPeople.GANNETT_B})
+        for(int w:new int[]{LowryPeople.GANNETT_B,LowryPeople.GIL})
             if(LowryDeaths.gone(r,w)&&LowryScenes.shown(w,r.day)&&!LowryScenes.moved(r,w)&&!LowryScenes.queued(r,w))out.add(w);
         return out;
     }
-    /** 0.4.791: who of the other camps carries one of their dead, {feet, head}, the first two living of their own: Ruth by a Gannett man
-     * at her feet, leading, and Ada at her head. */
+    /** 0.4.791: who carries one of the other camps' dead, {feet, head}, the first two living: Ruth by a Gannett man at her feet, leading,
+     * and Ada at her head; Gil by Cope and Dena of Corliss; Ada by Gannett's men. */
     static int[] theirBearers(UntilEvening.Run r,int body){
-        int[] order=body==LowryPeople.GANNETT_B?new int[]{LowryPeople.GANNETT_C,LowryPeople.ADA,LowryPeople.GANNETT_D,LowryPeople.GANNETT_A}:new int[0];
+        int[] order=switch(body){
+            case LowryPeople.GANNETT_B->new int[]{LowryPeople.GANNETT_C,LowryPeople.ADA,LowryPeople.GANNETT_D,LowryPeople.GANNETT_A};
+            // Gil is not carried by his own: Corliss take him through the staff door, Cope at his feet and Dena at his head.
+            case LowryPeople.GIL->new int[]{LowryPeople.COPE,LowryPeople.DENA,LowryPeople.RUDD,LowryPeople.CORLISS_A};
+            case LowryPeople.ADA->new int[]{LowryPeople.GANNETT_C,LowryPeople.GANNETT_D,LowryPeople.GANNETT_A};
+            default->new int[0];
+        };
         var out=new ArrayList<Integer>();for(int w:order)if(out.size()<2&&!LowryDeaths.gone(r,w))out.add(w);
         return out.stream().mapToInt(Integer::intValue).toArray();
     }
     /** One of the other camps' dead carried to their place by their own, or dragged by one; with none of their own left, simply there. */
     static void carryTheirs(UntilEvening.Run r,int w){
         int to=LowryScenes.placeOf(w);int[] by=theirBearers(r,w);
-        boolean queued=by.length>=2?LowryScenes.queue(r,LowryScenes.Kind.CARRY,w,by[1],by[0],to):by.length==1&&LowryScenes.queue(r,LowryScenes.Kind.DRAG,w,by[0],-1,to);
+        // Gil's people go after him as far as the staff door, reaching.
+        int[] after=w==LowryPeople.GIL?new int[]{LowryPeople.MARNIE,LowryPeople.LYLE}:new int[0];
+        boolean queued=by.length>=2?LowryScenes.queue(r,LowryScenes.Kind.CARRY,w,by[1],by[0],to,after):by.length==1&&LowryScenes.queue(r,LowryScenes.Kind.DRAG,w,by[0],-1,to,after);
         if(!queued)r.moved|=1L<<w;
     }
     /**
@@ -109,6 +118,20 @@ public final class LowryCarry {
         }
         for(int w:theirs(r))carryTheirs(r,w);
         UntilEvening.save(l,r);
+    }
+
+    /** How far into day 17 Gannett's carry Ada to their corner, in ticks. */
+    public static final int ADA_CARRY_AT=4200;
+    /** 0.4.791: on day 17, from {@link #ADA_CARRY_AT}, Ada dead and still in her chair is carried to Gannett's corner. */
+    static void ada(UntilEvening.Run r){
+        int w=LowryPeople.ADA;
+        if(LowryDeaths.gone(r,w)&&LowryDeaths.cause(r,w)==LowryDeaths.SICK&&LowryScenes.shown(w,r.day)&&!LowryScenes.moved(r,w)&&!LowryScenes.queued(r,w))carryTheirs(r,w);
+    }
+    /** 0.4.791: as the night of day 17 comes, after the scenes are finished: Ada dies if she has not, and lies in her corner by the dawn. */
+    static void night(UntilEvening.Run r){
+        if(r.day!=LowryLetter.ON)return;
+        LowryDeaths.ada(r);
+        int w=LowryPeople.ADA;if(LowryDeaths.gone(r,w)&&!LowryScenes.queued(r,w))r.moved|=1L<<w;
     }
 
     /** For tests: one of the six's leave set. */

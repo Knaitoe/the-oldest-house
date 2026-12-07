@@ -22,7 +22,7 @@ import net.minecraft.world.item.component.CustomData;
 public final class LowryLetter {
     private LowryLetter(){}
     /** The day index of the letter and the leave; the day times of Walt's leave and Ada's; how far they are heard. */
-    static final int ON=6,LEAVE_AT=1800,ADA_AT=2400;
+    public static final int ON=6,LEAVE_AT=1800,ADA_AT=2400;
     static final double EARSHOT=24;
     /** The panel's key; the letter's custom data: the run it was written in, and whether it was finished. */
     static final String KEY="lowry_letter",RUN="LowryLetterRun",FINISHED="Finished";
@@ -69,6 +69,9 @@ public final class LowryLetter {
         if(r.day!=ON||!r.bayDown||r.nightAt>=0)return;int t=r.dayT();
         if(t>=LEAVE_AT&&(r.leave&1)==0){r.leave|=1;r.leaves[LowryPeople.WALT]=LowryCarry.GIVEN;aloud(l,r,in,LowryPeople.WALT,LowryDeaths.gone(r,LowryPeople.DANIEL)?LowryTexts.LEAVE_ALONE:LowryTexts.LEAVE,"HeardLeave");}
         if(t>=ADA_AT&&(r.leave&2)==0){r.leave|=2;aloud(l,r,in,LowryPeople.ADA,LowryTexts.ADA_USE,"HeardAda");}
+        // 0.4.791: Ada dies in the afternoon, and Gannett's carry her to their corner later (LowryCarry).
+        if(t>=LowryDeaths.ADA_DIES_AT)LowryDeaths.ada(r);
+        if(t>=LowryCarry.ADA_CARRY_AT)LowryCarry.ada(r);
     }
     /** A line said aloud for the room; each reader awake and in earshot keeps having heard it. */
     private static void aloud(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in,int who,String line,String key){

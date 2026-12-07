@@ -42,15 +42,17 @@ public final class UntilEveningLastTests {
     }
     static int stage(LiteraryTests.Fixture f,BlockPos at){return LowryBlock.stage(f.level(P).getBlockState(f.base(P).offset(at)));}
 
-    /** At the dawn into day 19 the quiet camp is gone, and their bin is cold while the reader's camp's burns. */
+    /** At the dawn into day 19 the quiet camp is gone (Ada dead of her sickness on day 17), and their bin is cold while the reader's camp's burns. */
     @GameTest(template="empty",batch="until_evening_last_quiet",timeoutTicks=4000)
     public static void theQuietCampIsGone(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
         onNineteen(h,f,c,"quiet")
             .thenExecute(()->{
                 var b=f.base(P);
-                for(int w:new int[]{LowryPeople.ADA,LowryPeople.GANNETT_A,LowryPeople.GANNETT_C,LowryPeople.GANNETT_D})
+                for(int w:new int[]{LowryPeople.GANNETT_A,LowryPeople.GANNETT_C,LowryPeople.GANNETT_D})
                     h.assertTrue(LowryDeaths.gone(b,w)&&LowryDeaths.cause(b,w)==LowryDeaths.TAKEN&&LowryDeaths.diedOn(b,w)==7,"gone: "+w);
+                // 0.4.791: Ada died of her sickness on day 17, before the night they were taken.
+                h.assertTrue(LowryDeaths.gone(b,LowryPeople.ADA)&&LowryDeaths.cause(b,LowryPeople.ADA)==LowryDeaths.SICK&&LowryDeaths.diedOn(b,LowryPeople.ADA)==6,"Ada on day 17");
                 h.assertTrue(stage(f,UntilEveningFireTests.BINS[3])==0,"their bin cold");
                 h.assertTrue(stage(f,UntilEveningFireTests.BINS[0])==1,"ours lit");})
             .thenSucceed();

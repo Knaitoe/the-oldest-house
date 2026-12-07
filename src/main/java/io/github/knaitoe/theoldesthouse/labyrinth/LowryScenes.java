@@ -75,10 +75,14 @@ public final class LowryScenes {
         final Kind kind;final int body,head,feet,to;
         int beat=-1,at,opened;long legAt,doorAt;
         final List<Vec3> way=new ArrayList<>(),trail=new ArrayList<>();final List<Integer> doors=new ArrayList<>();
-        Vec3 from,lift,dir,headAt,feetAt;LowryPeople.Spot rest;final boolean[] back=new boolean[2];
+        Vec3 from,lift,dir,headAt,feetAt;LowryPeople.Spot rest;final boolean[] back=new boolean[4];
+        /** 0.4.791: those who follow the body, reaching after it, as far as their stops (LowryScenes.stopsOf), and then go home. */
+        int[] followers=new int[0];
         Scene(Kind kind,int body,int head,int feet,int to){this.kind=kind;this.body=body;this.head=head;this.feet=feet;this.to=to;}
-        int[] people(){return feet<0?new int[]{body,head}:new int[]{body,head,feet};}
+        int[] people(){var b=bearers();var out=new int[1+b.length+followers.length];out[0]=body;System.arraycopy(b,0,out,1,b.length);System.arraycopy(followers,0,out,1+b.length,followers.length);return out;}
         int[] bearers(){return feet<0?new int[]{head}:new int[]{feet,head};}
+        /** Everyone of the scene who goes home after it: the bearers, then the followers. */
+        int[] home(){var b=bearers();var out=Arrays.copyOf(b,b.length+followers.length);System.arraycopy(followers,0,out,b.length,followers.length);return out;}
         /** Who walks the way first: the one at the feet, who leads, or the one dragging. */
         int leader(){return feet<0?head:feet;}
     }
@@ -124,7 +128,18 @@ public final class LowryScenes {
     private static boolean bearersAble(UntilEvening.Run r,Scene s){for(int w:s.bearers())if(!able(r,w))return false;return true;}
     private static boolean queue(UntilEvening.Run r,Scene s){if(!valid(r,s))return false;r.scenes.add(s);return true;}
     /** 0.4.791 (LowryCarry): a scene queued on the run; false as for {@link #carry}. */
-    static boolean queue(UntilEvening.Run r,Kind kind,int body,int head,int feet,int to){return queue(r,new Scene(kind,body,head,kind==Kind.CARRY?feet:-1,to));}
+    static boolean queue(UntilEvening.Run r,Kind kind,int body,int head,int feet,int to){return queue(r,kind,body,head,feet,to,new int[0]);}
+    /** 0.4.791: a scene queued with those who follow the body, each able and with a stop to keep to (at most two). */
+    static boolean queue(UntilEvening.Run r,Kind kind,int body,int head,int feet,int to,int[] followers){
+        var s=new Scene(kind,body,head,kind==Kind.CARRY?feet:-1,to);s.followers=followersFor(r,s,followers);return queue(r,s);
+    }
+    private static int[] followersFor(UntilEvening.Run r,Scene s,int[] want){
+        int stops=stopsOf(s.body).length;var out=new ArrayList<Integer>();
+        for(int w:want)if(out.size()<Math.min(2,stops)&&able(r,w)&&w!=s.body&&w!=s.head&&w!=s.feet&&!out.contains(w))out.add(w);
+        return out.stream().mapToInt(Integer::intValue).toArray();
+    }
+    /** 0.4.791: where those following a body stop, nearest the door first: Gil's people, short of the staff door. */
+    static Vec3[] stopsOf(int body){return body==LowryPeople.GIL?new Vec3[]{new Vec3(-14.5,0,-168.2),new Vec3(-14.5,0,-169.4)}:new Vec3[0];}
     /** 0.4.791: whether any scene is queued or under way; the camp does not bed down while one is (UntilEvening.days). */
     static boolean underWay(UntilEvening.Run r){return !r.scenes.isEmpty();}
     /** 0.4.791: whether a scene is queued or under way for this body. */
@@ -217,18 +232,18 @@ public final class LowryScenes {
         if(scripted(s.body)){
             r.moved|=1L<<s.body;var rest=restOf(s.body);
             LowryPeople.pose(l,r.base,s.body,world(r,rest.at()),rest.yaw(),LowryPeople.FLOOR);
-            if(begun)for(int w:s.bearers())seat(l,r,w);
+            if(begun)for(int w:s.home())seat(l,r,w);
             return;
         }
         if((r.lies[s.body]&3)!=s.to)lay(r,s.body,s.to);
         var rest=rest(s.to,r.lies[s.body]>>>2&7);
         LowryPeople.pose(l,r.base,s.body,world(r,rest.at()),rest.yaw(),(r.cut>>>s.body&1L)!=0?LowryPeople.CUT:LowryPeople.FLOOR);
-        if(begun)for(int w:s.bearers())seat(l,r,w);
+        if(begun)for(int w:s.home())seat(l,r,w);
     }
     /** A scene under way ended at once: its body laid where it was going, every bearer where the state puts them (a seat, or where the
      * dead sit), and the doors it opened owed shut. */
     private static void end(ServerLevel l,UntilEvening.Run r,Scene s){
-        if(laid(r,s)){if(s.rest==null)plan(r,s);outcome(l,r,s,true);}else for(int w:s.bearers())seat(l,r,w);
+        if(laid(r,s)){if(s.rest==null)plan(r,s);outcome(l,r,s,true);}else for(int w:s.home())seat(l,r,w);
         r.shut|=s.opened;
     }
     private static void seat(ServerLevel l,UntilEvening.Run r,int w){
@@ -239,6 +254,7 @@ public final class LowryScenes {
 
     /** One tick of a scene under way; true once it is done. */
     private static boolean play(ServerLevel l,UntilEvening.Run r,Scene s){
+        if(s.beat>=LIFT&&s.beat<BACK)follow(l,r,s);
         switch(s.beat){
             case GATHER->{
                 boolean done=true;int[] who=s.bearers();
@@ -272,7 +288,7 @@ public final class LowryScenes {
                 r.shut|=s.opened;s.beat=BACK;s.legAt=r.now;
             }
             case BACK->{
-                int[] who=s.bearers();boolean done=true;var state=UntilEvening.state(r);
+                int[] who=s.home();boolean done=true;var state=UntilEvening.state(r);
                 for(int i=0;i<who.length;i++){
                     if(s.back[i])continue;var a=LowryPeople.find(l,r.base,who[i]);var spot=LowryPeople.spot(state,who[i]);
                     if(a==null||spot==null){s.back[i]=true;continue;}
@@ -284,6 +300,21 @@ public final class LowryScenes {
             default->{}
         }
         return s.beat>=DONE;
+    }
+    /** 0.4.791: those following the body walk after it, reaching, a step apart behind the last of its bearers, until the place it goes to
+     * is nearer than their stop; then they stand at their stop, reaching after it. */
+    private static void follow(ServerLevel l,UntilEvening.Run r,Scene s){
+        var stops=stopsOf(s.body);if(s.rest==null)return;var rest=world(r,s.rest.at());
+        for(int i=0;i<s.followers.length&&i<stops.length;i++){
+            var a=LowryPeople.find(l,r.base,s.followers[i]);if(a==null||!able(r,s.followers[i]))continue;
+            var stop=world(r,stops[i]);
+            double gap=(s.kind==Kind.CARRY?LowryPeople.SPAN:LowryPeople.DRAG_GAP)+1+i;
+            var behind=s.trail.isEmpty()?stop:back(s.trail,gap);
+            var to=behind.distanceToSqr(rest)<=stop.distanceToSqr(rest)?stop:behind;
+            if(a.position().distanceToSqr(to)>.04)SceneFootpaths.walk(a,to,LowryPeople.PACE);
+            else{var d=rest.subtract(a.position());set(a,a.position(),yaw(new Vec3(d.x,0,d.z)),LowryPeople.REACH);}
+            LowryPeople.hold(a,LowryPeople.REACH);
+        }
     }
     /** The lift: the bearers at their ends, the body raised between them (or on the floor at the feet of the one dragging it). */
     private static void lift(ServerLevel l,UntilEvening.Run r,Scene s){
@@ -460,7 +491,8 @@ public final class LowryScenes {
     static void save(UntilEvening.Run r,CompoundTag t){
         t.putIntArray("Lies",r.lies.clone());t.putLong("Cut",r.cut);t.putInt("Shut",r.shut);t.putLong("Moved",r.moved);
         t.putLongArray("Blood",r.blood.stream().mapToLong(Long::longValue).toArray());
-        var q=new ListTag();for(var s:r.scenes)q.add(new IntArrayTag(new int[]{s.kind.ordinal(),s.body,s.head,s.feet,s.to,s.beat>=0?1:0,s.opened}));t.put("Scenes",q);
+        var q=new ListTag();for(var s:r.scenes)q.add(new IntArrayTag(new int[]{s.kind.ordinal(),s.body,s.head,s.feet,s.to,s.beat>=0?1:0,s.opened,
+            s.followers.length>0?s.followers[0]:-1,s.followers.length>1?s.followers[1]:-1}));t.put("Scenes",q);
     }
     /** A stay saved before 0.4.789 has none of these: its bodies are in their seats, none cut, and no blood. */
     static void restore(UntilEvening.Run r,CompoundTag t){
@@ -479,6 +511,7 @@ public final class LowryScenes {
         for(int i=0;i<q.size();i++){
             var v=q.getIntArray(i);if(v.length<7||v[0]<0||v[0]>=Kind.values().length)continue;
             var s=new Scene(Kind.values()[v[0]],v[1],v[2],v[0]!=Kind.CARRY.ordinal()?-1:v[3],v[4]);
+            if(v.length>=9)s.followers=followersFor(r,s,new int[]{v[7],v[8]});
             if(v[5]==1){if(laid(r,s)){if(scripted(s.body))r.moved|=1L<<s.body;else if((r.lies[s.body]&3)!=s.to)lay(r,s.body,s.to);r.shut|=(v[6]&3)|BACK_DOOR&(s.to==WASHROOM?BACK_DOOR:0);}}
             else if(valid(r,s))r.scenes.add(s);
         }
