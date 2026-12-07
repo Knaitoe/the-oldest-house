@@ -42,6 +42,8 @@ public final class HouseSitting {
                 || io.github.knaitoe.theoldesthouse.labyrinth.LodgingThing.seat(state)
                 || io.github.knaitoe.theoldesthouse.labyrinth.LongerBlock.seat(state)
                 || io.github.knaitoe.theoldesthouse.labyrinth.KingBlock.seat(state)
+                // 0.4.792: the night coach's seats in Until Evening.
+                || io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock.is(state,io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock.Kind.SEAT)
                 || io.github.knaitoe.theoldesthouse.labyrinth.NurseryBlock.is(state,io.github.knaitoe.theoldesthouse.labyrinth.NurseryBlock.Kind.CHAIR)
                 || state.is(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryRegistry.INTERIOR.get())&&state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.VignetteInteriorBlock.KIND).seat()
                 || wardSeat(state)
@@ -88,6 +90,12 @@ public final class HouseSitting {
             height=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.LongerBlock.KIND).seatHeight()/16.;
         }
         if(state.is(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryRegistry.INTERIOR.get())&&state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.VignetteInteriorBlock.KIND).seat())height=9/16.;
+        // 0.4.792: a seat on the night coach, the cushion seven pixels up; never one a passenger sits in.
+        boolean coach=io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock.is(state,io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock.Kind.SEAT);
+        if(coach){
+            if(!player.level().getEntitiesOfClass(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor.class,new AABB(pos),a->a.isAlive()&&a.blockPosition().equals(pos)).isEmpty())return false;
+            height=7/16.;
+        }
         // 0.4.644: the carriage's seats in the King's country.
         if(io.github.knaitoe.theoldesthouse.labyrinth.KingBlock.seat(state))height=io.github.knaitoe.theoldesthouse.labyrinth.KingBlock.SEAT_HEIGHT;
         if(io.github.knaitoe.theoldesthouse.labyrinth.UncannyFurnitureBlock.isSeat(state))height=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.UncannyFurnitureBlock.KIND).seatHeight()/16.;
@@ -119,6 +127,7 @@ public final class HouseSitting {
         if(readChair(state)){float yaw=state.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(io.github.knaitoe.theoldesthouse.labyrinth.PellThing.seat(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.PellThing.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(io.github.knaitoe.theoldesthouse.labyrinth.LongerBlock.seat(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.LongerBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);io.github.knaitoe.theoldesthouse.labyrinth.Longer.sat(player,state);}
+        if(coach){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(io.github.knaitoe.theoldesthouse.labyrinth.LodgingThing.seat(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.LodgingThing.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(io.github.knaitoe.theoldesthouse.labyrinth.HouseReadSites.inside(player)==null)HouseExperience.sat(player,pos,state);
         return true;
