@@ -3,7 +3,10 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * 0.4.791, Until Evening, the camp, part 3 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-3.md): who of the reader's camp
@@ -15,6 +18,9 @@ import net.minecraft.server.level.ServerLevel;
  * <li>Who carries: the able, the living of the six who are not dying and are weak or better, never Walt (he is sick) nor the boy. The two
  * strongest by the lower of food and warmth carry an adult, the stronger at the feet, leading; one alone drags. The boy is carried in
  * his mother's arms, or Odile's if she is gone, or the strongest able's if both are.</li>
+ * <li>0.4.794, part 5 (the owner: "If a group overpowers another, they could claim their dead as food"): from day 14 an adult of the six
+ * other than Walt whom the six cannot carry between two is Corliss's. Cope and Dena carry it through the staff door to the break room,
+ * Dena saying so, and the six never eat of it. A reader's hand on either of them as they go is put down hard, and the body goes on.</li>
  * </ul>
  */
 public final class LowryCarry {
@@ -112,12 +118,39 @@ public final class LowryCarry {
         r.carried=r.day;
         for(int w:inSeats(r)){
             int to=where(r,w);int[] by=bearers(r,w);
+            if(claims(r,w,by)){if(LowryScenes.queue(r,LowryScenes.Kind.CARRY,w,LowryPeople.DENA,LowryPeople.COPE,LowryScenes.BREAK))say(l,r,LowryPeople.DENA,LowryTexts.CLAIM);continue;}
             if(w==LowryPeople.DANIEL&&by.length==1)LowryScenes.queue(r,LowryScenes.Kind.CRADLE,w,by[0],-1,to);
             else if(by.length>=2)LowryScenes.queue(r,LowryScenes.Kind.CARRY,w,by[1],by[0],to);
             else if(by.length==1)LowryScenes.queue(r,LowryScenes.Kind.DRAG,w,by[0],-1,to);
         }
         for(int w:theirs(r))carryTheirs(r,w);
         UntilEvening.save(l,r);
+    }
+
+    /** 0.4.794: the first day index Corliss claim the six's dead: day 14, the staff door broken in. */
+    public static final int CLAIM_FROM=LowryStaff.BROKEN_ON;
+    private static boolean upright(UntilEvening.Run r,int w){return !LowryDeaths.gone(r,w)&&!r.dying.containsKey(w);}
+    /** Whether Corliss take one of the six's body this morning: from {@link #CLAIM_FROM} to the day before the last, an adult other than
+     * Walt (his body is the last day's), fewer than two of the six able to carry it, and Cope and Dena both on their feet. */
+    static boolean claims(UntilEvening.Run r,int w,int[] by){
+        return r.day>=CLAIM_FROM&&r.day<UntilEvening.LAST&&w!=LowryPeople.DANIEL&&w!=LowryPeople.WALT&&by.length<2
+            &&upright(r,LowryPeople.COPE)&&upright(r,LowryPeople.DENA);
+    }
+    /** A reader's hand on Cope or Dena while they take one of the six's body: put down hard (three blows, knocked back, the food bar down by
+     * LowryBeat.BEATEN_DOWN, never below one), told so; own {@code StoodCorliss} counts it. The carry goes on. */
+    static boolean hand(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
+        int who=LowryPeople.who(a);
+        if(r.nightAt>=0||who!=LowryPeople.COPE&&who!=LowryPeople.DENA||!LowryScenes.claiming(r,who)||!r.committed.contains(p.getUUID()))return false;
+        own.putInt("StoodCorliss",own.getInt("StoodCorliss")+1);
+        var l=p.serverLevel();for(int i=0;i<3;i++)r.blows.add(new long[]{r.now+i*9,p.blockPosition().asLong()});LowryBox.blows(l,r);
+        p.knockback(.6,a.getX()-p.getX(),a.getZ()-p.getZ());p.hurtMarked=true;
+        int g=LowryHunger.gauge(p);if(g>1)LowryHunger.gauge(p,Math.max(1,g-LowryBeat.BEATEN_DOWN));
+        var line=LowryTexts.CLAIM_OFF;a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
+        p.displayClientMessage(Component.literal(LowryTexts.CLAIM_BEATEN),true);
+        UntilEvening.save(l,r);return true;
+    }
+    private static void say(ServerLevel l,UntilEvening.Run r,int who,String line){
+        var a=LowryPeople.find(l,r.base,who);if(a!=null&&LowryPeople.heard(l,r.base,a)){a.say(LowryTexts.NAMES[who],line);a.speaks(line);}
     }
 
     /** How far into day 17 Gannett's carry Ada to their corner, in ticks. */
@@ -140,6 +173,8 @@ public final class LowryCarry {
     public static int leave(BlockPos b,int who){var r=UntilEvening.run(b);return r==null?-1:leave(r,who);}
     /** For tests: where one of the six's body would go now. */
     public static int where(BlockPos b,int who){var r=UntilEvening.run(b);return r==null?-1:where(r,who);}
+    /** For tests: whether one of the six's body is Corliss's, laid in the break room. */
+    public static boolean claimed(BlockPos b,int who){var r=UntilEvening.run(b);return r!=null&&who>=0&&who<LowryBox.SIX&&LowryDeaths.gone(r,who)&&(r.lies[who]&3)==LowryScenes.BREAK;}
     /** For tests: who would carry one of the six's body now. */
     public static int[] bearers(BlockPos b,int body){var r=UntilEvening.run(b);return r==null?new int[0]:bearers(r,body);}
 }

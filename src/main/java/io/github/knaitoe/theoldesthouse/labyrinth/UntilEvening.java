@@ -170,6 +170,8 @@ public final class UntilEvening {
         /** 0.4.794 (LowryMeal): the afternoon meal under way, or null; the day index the camp last ate of its dead (-1 before); whether one
          * is owed now (for tests); how many afternoons each of the six's bodies has fed the camp, by who. */
         @Nullable LowryMeal.Meal meal;int mealDay=-1;boolean mealNow;final int[] used=new int[LowryBox.SIX];
+        /** 0.4.794: the six's bodies the camp argued over before first cutting them (LowryMeal). */
+        int argued;
         /** 0.4.788 (LowryRegard): what each of the six thinks of each reader, by reader, by who. */
         final Map<UUID,int[]> regard=new HashMap<>();
         /** 0.4.788 (LowryCount): whether Odile has given the count over. */
@@ -431,7 +433,11 @@ public final class UntilEvening {
 
     /** What of a reader's own record is a stay's, forgotten on a new ride: what they heard (part 2), and (the final review of part 5) what
      * they took, gave, called, traded, lost at cards, stole and saw by night. */
-    static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|HeardLonnie|ToldSleep|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda|Stood|Plate|AtePlate|PlateDown|PlateGiven|TookCandy|StandBy|Camp|ReceiptDay|PlateOut|Quarter|WentDown|ToldWent");
+    static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|HeardLonnie|ToldSleep|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda|Stood|Plate|AtePlate|PlateDown|PlateGiven|TookCandy|StandBy|Camp|ReceiptDay|PlateOut|Quarter|WentDown|ToldWent"
+        // 0.4.794: part 4's and part 5's, which a new ride had kept.
+        +"|Joined|Robbed|CaughtDay|CoatGiven|Punished|SawTheft|Shoved|Stripped|AskedLeave|LeaveGiven|LeaveRefused|AteOf|RefusedOf|Objected|StoodCorliss");
+    /** For tests: whether a key of a reader's own is the stay's, forgotten on a new ride. */
+    public static boolean stays(String key){return STAY.matcher(key).matches();}
     /** What of a reader's own record is a stay's, forgotten: on a new ride, and (0.4.777) when they walk the cut (LowryOut). */
     static void forget(CompoundTag own){
         for(var k:new String[]{"Kiosk","Committed",LowryThings.OWED,"LowryRun","RuddDay2","AdaDay2","LowryDay"})own.remove(k);

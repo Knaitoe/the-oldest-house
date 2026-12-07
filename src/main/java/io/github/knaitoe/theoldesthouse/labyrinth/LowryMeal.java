@@ -1,5 +1,8 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -28,6 +31,9 @@ import net.minecraft.world.phys.Vec3;
  * those who will not say so.</li>
  * <li>Each reader of the camp in the copy is handed a piece by the one who cut it, by name. Eaten in the stay it fills the gauge by
  * {@link #MEAT} (own {@code AteOf}, a mask by whom); set down, it is refused and gone (own {@code RefusedOf}).</li>
+ * <li>At stage 4, before a body that never gave its leave is first cut, Odile (else Mrs. Tran) argues against it, and thinks the less of
+ * the one cutting ({@link #OBJECTED}); the one cutting answers and goes anyway. A reader's hand on them as they argue objects too: own
+ * {@code Objected}, and the one cutting thinks the less of them.</li>
  * <li>Seen by a reader, it is played out; unseen, its outcome at once. The night finishes it, and settles a meal the day was owed; a stay
  * brought back from memory settles one under way.</li>
  * </ul>
@@ -38,8 +44,10 @@ public final class LowryMeal {
     /** How far into the waking day the camp cuts; how long the cutting and the cooking take; what a piece fills; how many afternoons a
      * body feeds the camp. */
     public static final int CUT_AT=4200,CUT_FOR=100,COOK_FOR=100,MEAT=8,MEALS=3;
-    /** The meal's beats, in order. */
-    public static final int WALK=0,CUTTING=1,TO_FIRE=2,COOKING=3,HOME=4,EATING=5,DONE=6;
+    /** The meal's beats, in order: the argument first, when there is one. */
+    public static final int ARGUE=0,WALK=1,CUTTING=2,TO_FIRE=3,COOKING=4,HOME=5,EATING=6,DONE=7;
+    /** How long the argument goes on, and when the one cutting answers; what an objection costs in the regard of the one objected to. */
+    public static final int ARGUE_FOR=80,ANSWER_AT=40,OBJECTED=-3;
     /** How long a leg of a walk may run before the one walking is set at its end. */
     static final int LEG_LONGEST=400;
     /** The tag on one of the six eating it, for the hand (LowryPeople.hold); the custom data that says whom a piece is of. */
@@ -55,6 +63,8 @@ public final class LowryMeal {
         final int body,cutter;int beat=WALK,leg;long legAt,beatAt;
         /** Whether the bin was set down for the cooking; whether the body has been cut, and the camp has eaten, by this meal. */
         boolean placed,cut,ate;
+        /** Who argues against it (-1 for nobody); whether they have said so, and been answered; the readers who objected too. */
+        int objector=-1;boolean objected,answered;final Set<UUID> readers=new HashSet<>();
         Meal(int body,int cutter){this.body=body;this.cutter=cutter;}
     }
 
@@ -98,6 +108,14 @@ public final class LowryMeal {
         };
     }
 
+    /** Who argues against cutting {@code body}: at its first cutting, a body that never gave its leave (and is not Walt), Odile if she is
+     * on her feet and not the one cutting, else Mrs. Tran; -1 for nobody. */
+    static int objector(UntilEvening.Run r,int body,int cutter){
+        if(!six(body)||gave(r,body)||r.used[body]>0)return -1;
+        for(int w:new int[]{LowryPeople.ODILE,LowryPeople.TRAN})if(w!=body&&w!=cutter&&!LowryDeaths.gone(r,w)&&!r.dying.containsKey(w))return w;
+        return -1;
+    }
+
     /** Whether one of Lowry's people is in a meal under way, and left alone by LowryPeople.ensure until it is back in its seat. */
     static boolean busy(UntilEvening.Run r,int who){return r.meal!=null&&r.meal.beat<EATING&&r.meal.cutter==who;}
     /** Whether a meal holds the camp from bedding down: owed now, or under way short of the eating. */
@@ -120,6 +138,9 @@ public final class LowryMeal {
             int body=body(r),cutter=cutter(r);
             if(!may(r,body,cutter)){if(r.mealNow&&(body<0||cutter<0))r.mealNow=false;return;}
             r.mealNow=false;r.mealDay=r.day;var m=new Meal(body,cutter);r.meal=m;m.legAt=r.now;m.beatAt=r.now;
+            // Before the first cutting of one who never said yes: the argument, seen or not; what it costs stands either way.
+            int o=objector(r,body,cutter);
+            if(o>=0){m.objector=o;m.beat=ARGUE;r.argued|=1<<body;LowryBeat.among(r,o,cutter,OBJECTED);}
             if(!seen(l,r,m)){m.beat=EATING;m.beatAt=r.now;cut(l,r,m);eat(l,r,m,true);}
             UntilEvening.save(l,r);
         }
@@ -150,6 +171,18 @@ public final class LowryMeal {
     private static boolean play(ServerLevel l,UntilEvening.Run r,Meal m){
         var a=LowryPeople.find(l,r.base,m.cutter);boolean late=r.now-m.legAt>=LEG_LONGEST;
         switch(m.beat){
+            case ARGUE->{
+                long t=r.now-m.beatAt;var o=LowryPeople.find(l,r.base,m.objector);
+                if(!m.objected){
+                    m.objected=true;
+                    // The one cutting up out of their seat, turned to the one arguing.
+                    var spot=LowryPeople.spot(UntilEvening.state(r),m.cutter);
+                    if(a!=null&&spot!=null){var at=front(spot);set(a,world(r,at),o==null?spot.yaw():yaw(world(r,at),o.position()),LowryPeople.STAND);}
+                    say(l,r,m.objector,LowryTexts.objectNoLeave(LowryTexts.NAMES[m.body],r.leaves[m.body]==LowryCarry.REFUSED));
+                }
+                if(t>=ANSWER_AT&&!m.answered){m.answered=true;say(l,r,m.cutter,LowryTexts.OBJECT_ANSWER);}
+                if(t>=ARGUE_FOR){m.beat=WALK;m.leg=0;m.legAt=r.now;}
+            }
             case WALK->{
                 var way=in(r,m);
                 if(m.leg==1&&!LowrySite.washroomOpen(l,r.base))LowrySite.washroomDoor(l,r.base,true);
@@ -198,6 +231,16 @@ public final class LowryMeal {
             default->{}
         }
         return m.beat>=DONE;
+    }
+    /** A reader's hand on the one cutting as they argue: an objection, once a meal. Own {@code Objected}, and the one cutting thinks the
+     * less of them; they say so. */
+    static boolean hand(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
+        var m=r.meal;int who=LowryPeople.who(a);
+        if(m==null||m.beat!=ARGUE||who!=m.cutter||!r.committed.contains(p.getUUID()))return false;
+        if(!m.readers.add(p.getUUID()))return true;
+        own.putInt("Objected",own.getInt("Objected")+1);LowryRegard.change(r,p.getUUID(),m.cutter,OBJECTED);
+        var line=LowryTexts.OBJECT_READER;a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
+        UntilEvening.save(p.serverLevel(),r);return true;
     }
     /** The way to the body: the aisle short of the back room's door, the doorway, then where they kneel. */
     private static Vec3[] in(UntilEvening.Run r,Meal m){return new Vec3[]{SHORT,DOOR,kneel(r,m.body).at()};}
@@ -323,13 +366,13 @@ public final class LowryMeal {
 
     /** With the stay's run: the day the camp last ate of its dead, how many afternoons each body has fed it, and a meal under way. */
     static void save(UntilEvening.Run r,CompoundTag t){
-        t.putInt("MealDay",r.mealDay);t.putIntArray("Used",r.used.clone());
+        t.putInt("MealDay",r.mealDay);t.putIntArray("Used",r.used.clone());t.putInt("Argued",r.argued);
         if(r.meal!=null)t.putIntArray("Meal",new int[]{r.meal.body,r.meal.cutter,r.meal.cut?1:0,r.meal.ate?1:0});else t.remove("Meal");
     }
     /** A stay saved before 0.4.794 has eaten nobody. A meal saved under way is done as it comes back: the body cut and the camp fed, nobody
      * there to be handed theirs (the blood with it only if it was set before). */
     static void restore(UntilEvening.Run r,CompoundTag t){
-        r.mealDay=t.contains("MealDay")?t.getInt("MealDay"):-1;var used=t.getIntArray("Used");
+        r.mealDay=t.contains("MealDay")?t.getInt("MealDay"):-1;var used=t.getIntArray("Used");r.argued=t.getInt("Argued")&63;
         for(int w=0;w<LowryBox.SIX;w++)r.used[w]=w<used.length?Math.max(0,Math.min(MEALS,used[w])):0;
         r.meal=null;r.mealNow=false;var v=t.getIntArray("Meal");
         if(v.length>=4&&six(v[0])&&LowryDeaths.gone(r,v[0])){
@@ -351,6 +394,8 @@ public final class LowryMeal {
     public static void used(BlockPos b,int body,int n){var r=UntilEvening.run(b);if(r!=null&&six(body))r.used[body]=Math.max(0,Math.min(MEALS,n));}
     /** Whether one of the six eats of a body. */
     public static boolean eats(BlockPos b,int who,int body){var r=UntilEvening.run(b);return r!=null&&eats(r,who,body);}
+    /** For tests: whether the camp argued over cutting a body. */
+    public static boolean argued(BlockPos b,int body){var r=UntilEvening.run(b);return r!=null&&six(body)&&(r.argued>>>body&1)!=0;}
     /** For tests: the meal's beat, or -1 for none. */
     public static int beat(BlockPos b){var r=UntilEvening.run(b);return r==null||r.meal==null?-1:r.meal.beat;}
 }

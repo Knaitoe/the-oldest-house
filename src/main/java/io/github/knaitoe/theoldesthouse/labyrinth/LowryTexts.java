@@ -317,6 +317,13 @@ public final class LowryTexts {
     public static String meatOf(String name){return "This is "+name+".";}
     static final String MEAT_WALT_NO="Not me. Keep it away from me.",MEAT_TRAN_NO="What would I eat it for now?";
     static String meatOdileNo(String name,boolean refused){return refused?"Not "+name+". "+name+" said no.":"Not "+name+". Nobody asked "+name+".";}
+    /** 0.4.794, part 5: the argument before a body that never gave its leave is first cut; the one cutting's answer, to the camp and to a
+     * reader who puts a hand on them as they go. */
+    static String objectNoLeave(String name,boolean refused){return refused?"You can't. "+name+" told you no. You heard it.":"You can't. Nobody ever asked "+name+".";}
+    static final String OBJECT_ANSWER="Then you can starve. Nobody's making you eat.",OBJECT_READER="Move your hand. It's done either way.";
+    /** 0.4.794, part 5: Corliss's claim on a body the six cannot carry between two, from day 14; a reader standing in their way. */
+    static final String CLAIM="You can't lift it between you. We'll take it.",CLAIM_OFF="Get off it. It's ours now.",
+        CLAIM_BEATEN="You get in their way. They put you down and carry it past you.";
     /** 0.4.776, the staff door and the rooms behind it: the key on its hook, the door locked, and the rooms' fittings (with the power gone,
      * the microphone and the kettle say so). */
     public static final String KEY="On a hook inside the window hangs a key on a tag: STAFF.",LOCKED="It's locked.";

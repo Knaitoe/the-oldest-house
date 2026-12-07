@@ -99,6 +99,9 @@ public final class LowryScenes {
     public static int scenes(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.scenes.size();}
     public static int beat(BlockPos b){var r=UntilEvening.run(b);return r==null||r.scenes.isEmpty()?-1:r.scenes.get(0).beat;}
     public static int started(BlockPos b){var r=UntilEvening.run(b);if(r==null)return -1;int n=0;for(var s:r.scenes)if(s.beat>=0)n++;return n;}
+    /** 0.4.794: whether one of the six's body is being taken to the break room by Corliss, the scene queued or under way, and {@code w} one
+     * of those carrying it. */
+    static boolean claiming(UntilEvening.Run r,int w){for(var s:r.scenes)if(six(s.body)&&s.to==BREAK&&(s.head==w||s.feet==w))return true;return false;}
     /** 0.4.791, for tests: whether one of the other camps' dead has been moved to their place. */
     public static boolean moved(BlockPos b,int who){var r=UntilEvening.run(b);return r!=null&&moved(r,who);}
     /** 0.4.791, for tests: one of the six's places for a body. */
@@ -123,7 +126,8 @@ public final class LowryScenes {
     /** Whether a scene's body is a body and its place one a body goes to: all a scene under way needs to be finished. */
     private static boolean laid(UntilEvening.Run r,Scene s){
         if(scripted(s.body))return LowryDeaths.gone(r,s.body)&&s.to==placeOf(s.body);
-        return six(s.body)&&LowryDeaths.gone(r,s.body)&&r.bodies.contains(s.body)&&(s.to==WASHROOM||s.to==OUT);
+        // 0.4.794, part 5: or the break room, Corliss's claim (LowryCarry).
+        return six(s.body)&&LowryDeaths.gone(r,s.body)&&r.bodies.contains(s.body)&&(s.to==WASHROOM||s.to==OUT||s.to==BREAK);
     }
     private static boolean bearersAble(UntilEvening.Run r,Scene s){for(int w:s.bearers())if(!able(r,w))return false;return true;}
     private static boolean queue(UntilEvening.Run r,Scene s){if(!valid(r,s))return false;r.scenes.add(s);return true;}
@@ -195,6 +199,8 @@ public final class LowryScenes {
         s.way.clear();s.doors.clear();
         if(scripted)scriptedWay(s);
         else if(s.to==WASHROOM){point(s,15,-162.5,0);point(s,17.5,-162.5,BACK_DOOR);}
+        // 0.4.794: Corliss's claim goes the way they take Gil, along the camp's south end and through the staff door.
+        else if(s.to==BREAK){point(s,-10.5,-172.5,0);point(s,-14.5,-172.5,0);point(s,-14.5,-166.5,0);point(s,-15.5,-166.5,0);point(s,-17.5,-166.5,0);}
         else{point(s,.5,-178.5,0);point(s,.5,-181.5,LEAVES);if(s.rest.at().x<LowrySite.FRONT_LEAF.getX())point(s,.5,LowrySite.CUT_END.getZ()+.5,0);}
         s.way.add(s.rest.at());s.doors.add(0);
         // From a seat, the body is lifted out of it into the aisle, far enough out that the one at its head stands clear of the chairs;
@@ -435,7 +441,7 @@ public final class LowryScenes {
 
     static void lay(UntilEvening.Run r,int who,int where){
         if(who<0||who>=LowryBox.SIX)return;
-        if(where!=WASHROOM&&where!=OUT){r.lies[who]=SEAT;return;}
+        if(where!=WASHROOM&&where!=OUT&&where!=BREAK){r.lies[who]=SEAT;return;}
         int used=0;for(int o=0;o<LowryBox.SIX;o++)if(o!=who&&r.bodies.contains(o)&&(r.lies[o]&3)==where)used|=1<<(r.lies[o]>>>2&7);
         int slot=0;while(slot<SLOTS-1&&(used>>>slot&1)!=0)slot++;
         r.lies[who]=where|slot<<2;
@@ -456,6 +462,9 @@ public final class LowryScenes {
             return slot<4?new LowryPeople.Spot(new Vec3(21.6,0,rows[slot]),Direction.WEST.toYRot(),LowryPeople.FLOOR)
                 :new LowryPeople.Spot(new Vec3(18.9,0,near[slot-4]),Direction.WEST.toYRot(),LowryPeople.FLOOR);
         }
+        // 0.4.794: Corliss's claim, in the break room clear of its fittings and the table, heads to the west like Gil's: one by the
+        // counter, then along the north wall.
+        if(where==BREAK){double[] z={-168.5,-162.5,-163.5};return new LowryPeople.Spot(new Vec3(-23.5,0,z[Math.min(slot,z.length-1)]),Direction.EAST.toYRot(),LowryPeople.FLOOR);}
         var leaf=LowrySite.FRONT_LEAF;
         if(slot<SLOTS-1)return new LowryPeople.Spot(new Vec3(leaf.getX()+.5,0,leaf.getZ()-2.5-2*slot),Direction.SOUTH.toYRot(),LowryPeople.FLOOR);
         return new LowryPeople.Spot(new Vec3(leaf.getX()-2.5,0,LowrySite.CUT_END.getZ()+.5),Direction.EAST.toYRot(),LowryPeople.FLOOR);
@@ -501,7 +510,7 @@ public final class LowryScenes {
     /** A stay saved before 0.4.789 has none of these: its bodies are in their seats, none cut, and no blood. */
     static void restore(UntilEvening.Run r,CompoundTag t){
         var lies=t.getIntArray("Lies");
-        for(int w=0;w<LowryBox.SIX;w++){int v=w<lies.length?lies[w]:0;r.lies[w]=(v&3)<=OUT?v&31:SEAT;}
+        for(int w=0;w<LowryBox.SIX;w++){int v=w<lies.length?lies[w]:0;r.lies[w]=(v&3)<=BREAK?v&31:SEAT;}
         r.cut=t.getLong("Cut")&0x3FL;r.shut=t.getInt("Shut")&3;
         // 0.4.791: a stay saved before has moved none of the other camps' dead; on day 19, which has no morning carry, Ruth is out. The day
         // is read here as UntilEvening.restore reads it after, so that a scene of theirs queued comes back.

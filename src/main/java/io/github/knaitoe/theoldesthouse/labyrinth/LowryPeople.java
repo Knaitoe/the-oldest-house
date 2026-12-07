@@ -367,6 +367,9 @@ public final class LowryPeople {
         if(who==LONNIE){LowryLonnie.talk(p,a,own);return;}
         // 0.4.793: a beating under way: standing in front of it, or joining in (LowryBeat).
         if(r!=null&&LowryBeat.hand(p,a,r,own))return;
+        // 0.4.794: the argument before a body without leave is first cut (LowryMeal); Corliss taking one of the six's dead (LowryCarry).
+        if(r!=null&&LowryMeal.hand(p,a,r,own))return;
+        if(r!=null&&LowryCarry.hand(p,a,r,own))return;
         // 0.4.775: in the night, the beating and Ro at the box (LowryWatch).
         if(r!=null&&LowryWatch.hand(p,a,r,own))return;
         // 0.4.774: a reader stooping to a lap takes the share in it; a reader holding something of the terminal's gives it.
