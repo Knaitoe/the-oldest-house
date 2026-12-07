@@ -14,7 +14,7 @@ public record ActorSeat(int seatHeight,@Nullable Direction facing){
         var state=a.level().getBlockState(a.blockPosition());
         // 0.4.771, Until Evening: Lowry Transfer's bolted chair rows, six pixels up, and the night coach's seats, seven.
         // 0.4.789: not one of them laid on the floor, carried or carrying over a row, or kneeling or standing to a task there.
-        if(LowryBlock.is(state,LowryBlock.Kind.CHAIR_ROW))return LowryPeople.is(a)&&LowryPeople.offSeat(a.gesture())?null:new ActorSeat(6,state.getValue(LowryBlock.FACING));
+        if(LowryBlock.is(state,LowryBlock.Kind.CHAIR_ROW))return LowryPeople.is(a)&&(LowryPeople.offSeat(a.gesture())||a.gesture()==LowryPeople.STAND)?null:new ActorSeat(6,state.getValue(LowryBlock.FACING));
         if(LowryBlock.is(state,LowryBlock.Kind.SEAT)||LowryBlock.is(state,LowryBlock.Kind.SEAT_DRIVER))return new ActorSeat(7,state.getValue(LowryBlock.FACING));
         if(state.is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.HOUSEHOLD_FURNITURE.get())){var kind=state.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.KIND);return kind.seat?new ActorSeat(kind.seatHeight,state.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.FACING)):null;}
         if(state.is(LiteraryRegistry.ROADHOUSE.get())){var kind=state.getValue(RoadhouseBlock.KIND);return kind.seat()?new ActorSeat(kind.seatHeight,state.getValue(RoadhouseBlock.FACING)):null;}

@@ -77,6 +77,14 @@ public final class LowrySite {
         COUCH=new BlockPos(-20,0,-162);
     /** 0.4.772: the two washrooms off the waiting room's east wall (as rooms() builds them). */
     public static final List<BoundingBox> WASHROOMS=List.of(new BoundingBox(17,0,-160,23,3,-157),new BoundingBox(17,0,-165,23,3,-162));
+    /** 0.4.789: the north washroom's door, the back room where the camp lays its dead (LowryScenes). */
+    public static final BlockPos BACK_ROOM_DOOR=new BlockPos(16,0,-163);
+    /** 0.4.789: the back room's door (the north washroom's), open or shut (LowryScenes). */
+    public static boolean washroomOpen(ServerLevel l,BlockPos b){var s=l.getBlockState(b.offset(BACK_ROOM_DOOR));return s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock&&s.getValue(net.minecraft.world.level.block.DoorBlock.OPEN);}
+    static void washroomDoor(ServerLevel l,BlockPos b,boolean open){
+        var at=b.offset(BACK_ROOM_DOOR);var s=l.getBlockState(at);
+        if(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock d&&s.getValue(net.minecraft.world.level.block.DoorBlock.OPEN)!=open)d.setOpen(null,l,s,at,open);
+    }
     /** Whether a spot (from the base) is in the building, where the loudspeaker is heard: the waiting room or a room off it. */
     public static boolean building(net.minecraft.world.phys.Vec3 at){
         if(WAITING_ROOM.contains(at))return true;

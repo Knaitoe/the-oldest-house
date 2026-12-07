@@ -134,7 +134,9 @@ public final class UntilEvening {
         /** 0.4.789 (LowryPeople): when the last midday meal was eaten, and who of the six had something to eat at it, as a mask. */
         long ateAt=-1,eating;
         /** 0.4.789 (LowryScenes): where each of the six's body lies, by who, its place and slot; and a mask of the bodies cut. */
-        final int[] lies=new int[LowryBox.SIX];long cut;final Set<Integer> bodies=new java.util.TreeSet<>(),stilled=new java.util.TreeSet<>();
+        final int[] lies=new int[LowryBox.SIX];long cut;
+        /** 0.4.789 (LowryScenes): the scenes queued and under way, in order; the doors owed shut once their doorways are clear. */
+        final List<LowryScenes.Scene> scenes=new ArrayList<>();int shut;final Set<Integer> bodies=new java.util.TreeSet<>(),stilled=new java.util.TreeSet<>();
         /** 0.4.788 (LowryRegard): what each of the six thinks of each reader, by reader, by who. */
         final Map<UUID,int[]> regard=new HashMap<>();
         /** 0.4.788 (LowryCount): whether Odile has given the count over. */
@@ -261,6 +263,8 @@ public final class UntilEvening {
     /** For tests: moves a copy's ride on by {@code ticks}. */
     public static void skip(ServerLevel l,BlockPos b,int ticks){var r=run(b);if(r==null)return;r.legStart-=ticks;r.dayStart-=ticks;if(r.doorShutAt>=0)r.doorShutAt-=ticks;save(l,r);}
     /** For tests: the night and the dawn after it, at once. */
+    /** For tests: the night comes now, if it has not. */
+    public static void nightNow(ServerLevel l,BlockPos b){var r=run(b);if(r!=null&&r.nightAt<0)night(l,r,readers(l,b));}
     public static void dawnNow(ServerLevel l,BlockPos b){var r=run(b);if(r==null)return;var in=readers(l,b);if(r.nightAt<0)night(l,r,in);dawn(l,r,in);}
     /** For tests: lets a copy go from memory, as when it has been empty a while, its stay saved. */
     public static void forget(ServerLevel l,BlockPos b){var r=run(b);if(r==null)return;save(l,r);RUNS.remove(b.asLong());}
@@ -478,7 +482,9 @@ public final class UntilEvening {
             // 0.4.777: the bus out (LowryOut); once the last reader on the roll is out the stay is over.
             LowryOut.tick(l,r,in);if(r.ended){reset(l,r);RUNS.remove(r.base.asLong());continue;}
             if(r.bayDown&&LowryPeople.walker(l,r,in))save(l,r);
-            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w)||LowryLast.busy(r,w)||LowryOut.busy(r,w));
+            // 0.4.789: the scenes that move the camp's dead (LowryScenes).
+            if(r.bayDown)LowryScenes.tick(l,r);
+            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w)||LowryLast.busy(r,w)||LowryOut.busy(r,w)||LowryScenes.busy(r,w));
             if(r.tick%20==7&&r.bayDown&&r.day>=2){LowryBox.breakOpen(l,r);LowryBox.shares(l,r);LowryFire.keep(l,r);}
             if(r.bayDown){LowryHunger.press(r,in);days(l,r,in);}
             LowryStaff.tick(l,r);
@@ -553,6 +559,8 @@ public final class UntilEvening {
      * (LowryWatch): the watchers' dark is short and their lights low, and everyone else's dark is held to the dawn. */
     static void night(ServerLevel l,Run r,List<ServerPlayer> in){
         r.nightAt=r.now;
+        // 0.4.789: whatever the camp was doing with its dead is done (LowryScenes).
+        LowryScenes.finish(l,r);
         // 0.4.788: a ration nobody set is set out before they sleep (LowryRation).
         LowryRation.dusk(l,r,in);
         // 0.4.788: the quarters left of the day, before the power can go (LowryHours).

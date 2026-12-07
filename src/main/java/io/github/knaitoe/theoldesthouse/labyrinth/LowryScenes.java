@@ -1,8 +1,15 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntArrayTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -10,11 +17,263 @@ import net.minecraft.world.phys.Vec3;
  * lie. One of the six dead of hunger or cold stays in their seat until they are moved: to the north washroom, the back room, where they
  * lie on the floor, or out of the front door into the cut through the drift. Each place has its slots, taken in order, the lowest free
  * first. A body may also be cut, and is then drawn cut where it lies.
+ * <p>
+ * The scenes that move a body: two of the six carry it between them, or one drags it along the floor. Scenes wait in a queue on the
+ * run; one starts once none of its people is in an earlier one. If any reader in the copy can see one of its people or its way, it is
+ * played out beat by beat: the bearers gather at the body, lift it, carry it (a door opened as they reach it), set it down in its place
+ * and walk back to their seats, the door shut behind them once its doorway is clear. Unseen, its outcome simply happens. The night
+ * finishes every scene at once, and so does a copy brought back from memory.
  */
 public final class LowryScenes {
     private LowryScenes(){}
     /** Where a body lies: in its seat, on the back room's floor, out in the cut. */
     public static final int SEAT=0,WASHROOM=1,OUT=2;
+    /** A scene's beats, in order (DOOR comes between legs of CARRY), and how long a leg may run before its people are set at its end. */
+    public static final int GATHER=0,LIFT=1,CARRY=2,DOOR=3,SET_DOWN=4,BACK=5,DONE=6,LEG_LONGEST=400;
+    /** How long the lift and a door take, in ticks; how fast a body is carried and dragged, in blocks a tick. */
+    static final int LIFT_FOR=20,DOOR_FOR=10;static final double CARRY_PACE=.09,DRAG_PACE=.06;
+    /** The doors a way goes through: the back room's, and the front leaves. */
+    static final int BACK_DOOR=1,LEAVES=2;
+    public enum Kind{CARRY,DRAG}
+    /** One scene: the body, who carries it (by its head and by its feet) or drags it ({@code head}, {@code feet} -1), and where to. */
+    static final class Scene {
+        final Kind kind;final int body,head,feet,to;
+        int beat=-1,at,opened;long legAt,doorAt;
+        final List<Vec3> way=new ArrayList<>(),trail=new ArrayList<>();final List<Integer> doors=new ArrayList<>();
+        Vec3 from,lift,dir,headAt,feetAt;LowryPeople.Spot rest;final boolean[] back=new boolean[2];
+        Scene(Kind kind,int body,int head,int feet,int to){this.kind=kind;this.body=body;this.head=head;this.feet=feet;this.to=to;}
+        int[] people(){return feet<0?new int[]{body,head}:new int[]{body,head,feet};}
+        int[] bearers(){return feet<0?new int[]{head}:new int[]{feet,head};}
+        /** Who walks the way first: the one at the feet, who leads, or the one dragging. */
+        int leader(){return feet<0?head:feet;}
+    }
+
+    /** Queues two of the six carrying a body to the back room or out; false if anyone named is not of the six, the body is not a body,
+     * a bearer is dead or dying, or the body is already there. */
+    public static boolean carry(BlockPos b,int body,int head,int feet,int to){var r=UntilEvening.run(b);return r!=null&&queue(r,new Scene(Kind.CARRY,body,head,feet,to));}
+    /** Queues one of the six dragging a body to the back room or out; false as for {@link #carry}. */
+    public static boolean drag(BlockPos b,int body,int by,int to){var r=UntilEvening.run(b);return r!=null&&queue(r,new Scene(Kind.DRAG,body,by,-1,to));}
+    /** For tests: how many scenes are queued or under way; the first's beat (-1 for none, or not yet begun); how many are under way. */
+    public static int scenes(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.scenes.size();}
+    public static int beat(BlockPos b){var r=UntilEvening.run(b);return r==null||r.scenes.isEmpty()?-1:r.scenes.get(0).beat;}
+    public static int started(BlockPos b){var r=UntilEvening.run(b);if(r==null)return -1;int n=0;for(var s:r.scenes)if(s.beat>=0)n++;return n;}
+
+    private static boolean six(int w){return w>=0&&w<LowryBox.SIX;}
+    private static boolean able(UntilEvening.Run r,int w){return six(w)&&!LowryDeaths.gone(r,w)&&!r.dying.containsKey(w);}
+    private static boolean valid(UntilEvening.Run r,Scene s){
+        if(!six(s.body)||!LowryDeaths.gone(r,s.body)||!r.bodies.contains(s.body)||(s.to!=WASHROOM&&s.to!=OUT)||(r.lies[s.body]&3)==s.to)return false;
+        if(!able(r,s.head)||s.head==s.body)return false;
+        return s.kind==Kind.DRAG||able(r,s.feet)&&s.feet!=s.body&&s.feet!=s.head;
+    }
+    private static boolean queue(UntilEvening.Run r,Scene s){if(!valid(r,s))return false;r.scenes.add(s);return true;}
+    /** Whether one of Lowry's people is in a scene under way, and left alone by LowryPeople.ensure until it is done. */
+    static boolean busy(UntilEvening.Run r,int who){for(var s:r.scenes)if(s.beat>=0)for(int w:s.people())if(w==who)return true;return false;}
+
+    /** Each tick of the waking day: every scene whose people are free begins, played out if seen and otherwise done at once, and every
+     * scene under way goes on; then any door owed shut is shut once its doorway is clear. At night, every scene is finished. */
+    static void tick(ServerLevel l,UntilEvening.Run r){
+        if(!r.scenes.isEmpty()&&r.nightAt>=0)finish(l,r);
+        boolean changed=false;var claimed=new HashSet<Integer>();
+        for(var it=r.scenes.iterator();it.hasNext();){
+            var s=it.next();boolean free=true;
+            for(int w:s.people())if(claimed.contains(w))free=false;
+            for(int w:s.people())claimed.add(w);
+            if(!free)continue;
+            if(s.beat<0){
+                if(!valid(r,s)){it.remove();changed=true;continue;}
+                plan(r,s);
+                if(!seen(l,r,s)){outcome(l,r,s,false);it.remove();changed=true;continue;}
+                s.beat=GATHER;s.legAt=r.now;changed=true;
+            }
+            if(play(l,r,s)){it.remove();changed=true;}
+        }
+        shut(l,r);
+        if(changed)UntilEvening.save(l,r);
+    }
+    /** As the night comes: every scene's outcome at once, the bearers in their seats and the doors shut. */
+    static void finish(ServerLevel l,UntilEvening.Run r){
+        if(r.scenes.isEmpty()&&r.shut==0)return;
+        for(var s:List.copyOf(r.scenes)){
+            if(valid(r,s)){if(s.rest==null)plan(r,s);outcome(l,r,s,s.beat>=0);r.shut|=s.to==OUT?LEAVES|BACK_DOOR:BACK_DOOR;}
+        }
+        r.scenes.clear();
+        if((r.shut&BACK_DOOR)!=0)LowrySite.washroomDoor(l,r.base,false);
+        if((r.shut&LEAVES)!=0)LowrySite.frontLeaves(l,r.base,false,true);
+        r.shut=0;UntilEvening.save(l,r);
+    }
+
+    /** The scene's way and places: where the body is lifted, which way it faces, each bearer's place at it, the way to its rest. */
+    private static void plan(UntilEvening.Run r,Scene s){
+        var from=LowryPeople.spot(UntilEvening.state(r),s.body);
+        int fromPlace=r.lies[s.body]&3;
+        s.rest=rest(s.to,slot(r,s.body,s.to));
+        s.way.clear();s.doors.clear();
+        if(fromPlace==WASHROOM){point(s,17.5,-162.5,0);point(s,15,-162.5,BACK_DOOR);}
+        if(fromPlace==OUT){point(s,.5,-181.5,0);point(s,.5,-178.5,LEAVES);}
+        if(s.to==WASHROOM){point(s,15,-162.5,0);point(s,17.5,-162.5,BACK_DOOR);}
+        else{point(s,.5,-178.5,0);point(s,.5,-181.5,LEAVES);if(s.rest.at().x<LowrySite.FRONT_LEAF.getX())point(s,.5,LowrySite.CUT_END.getZ()+.5,0);}
+        s.way.add(s.rest.at());s.doors.add(0);
+        // From a seat, the body is lifted out of it into the aisle, far enough out that the one at its head stands clear of the chairs;
+        // from a floor, where it lies.
+        var seat=from;s.from=seat==null?null:seat.at();
+        if(seat!=null&&seat.gesture()==LowryPeople.DEAD)s.lift=seat.at().add(Vec3.directionFromRotation(0,seat.yaw()).scale(2));
+        else s.lift=seat==null?s.way.get(0):seat.at();
+        var d=s.way.get(0).subtract(s.lift);d=new Vec3(d.x,0,d.z);
+        s.dir=d.lengthSqr()<.01?Vec3.directionFromRotation(0,seat==null?0:seat.yaw()):d.normalize();
+        double reach=s.kind==Kind.CARRY?LowryPeople.SPAN/2:LowryPeople.DRAG_GAP;
+        s.feetAt=s.lift.add(s.dir.scale(reach));s.headAt=s.kind==Kind.CARRY?s.lift.subtract(s.dir.scale(reach)):s.feetAt;
+    }
+    private static void point(Scene s,double x,double z,int door){s.way.add(new Vec3(x,0,z));s.doors.add(door);}
+    /** The slot a body laid at {@code where} would have: the lowest free there. */
+    private static int slot(UntilEvening.Run r,int who,int where){
+        int used=0;for(int o=0;o<LowryBox.SIX;o++)if(o!=who&&r.bodies.contains(o)&&(r.lies[o]&3)==where)used|=1<<(r.lies[o]>>>2&7);
+        int slot=0;while(slot<SLOTS-1&&(used>>>slot&1)!=0)slot++;return slot;
+    }
+    private static Vec3 world(UntilEvening.Run r,Vec3 local){return local.add(r.base.getX(),r.base.getY(),r.base.getZ());}
+    /** Whether any reader can see one of the scene's people, the body's way or where it goes. */
+    private static boolean seen(ServerLevel l,UntilEvening.Run r,Scene s){
+        for(int w:s.people()){var a=LowryPeople.find(l,r.base,w);if(a!=null&&LiteraryVignettes.watched(l,a.getEyePosition()))return true;}
+        if(LiteraryVignettes.watched(l,world(r,s.lift).add(0,1.5,0)))return true;
+        for(var p:s.way)if(LiteraryVignettes.watched(l,world(r,p).add(0,1.5,0)))return true;
+        return false;
+    }
+    private static float yaw(Vec3 d){return (float)Math.toDegrees(Math.atan2(-d.x,d.z));}
+    private static void set(LiteraryActor a,Vec3 at,float yaw,int gesture){
+        a.setNoGravity(true);a.setDeltaMovement(Vec3.ZERO);a.moveTo(at.x,at.y,at.z,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);LowryPeople.hold(a,gesture);
+    }
+    /** The body at its rest, and, if they were moved, the bearers in their seats; where it lies is recorded. */
+    private static void outcome(ServerLevel l,UntilEvening.Run r,Scene s,boolean begun){
+        lay(r,s.body,s.to);
+        var rest=rest(s.to,r.lies[s.body]>>>2&7);
+        LowryPeople.pose(l,r.base,s.body,world(r,rest.at()),rest.yaw(),(r.cut>>>s.body&1L)!=0?LowryPeople.CUT:LowryPeople.FLOOR);
+        if(begun)for(int w:s.bearers())seat(l,r,w);
+    }
+    private static void seat(ServerLevel l,UntilEvening.Run r,int w){
+        var spot=LowryPeople.spot(UntilEvening.state(r),w);if(spot!=null)LowryPeople.pose(l,r.base,w,world(r,spot.at()),spot.yaw(),spot.gesture());
+    }
+    /** Where a bearer walks to before sitting down: a step in front of their seat. */
+    private static Vec3 front(LowryPeople.Spot spot){return spot.at().add(Vec3.directionFromRotation(0,spot.yaw()));}
+
+    /** One tick of a scene under way; true once it is done. */
+    private static boolean play(ServerLevel l,UntilEvening.Run r,Scene s){
+        switch(s.beat){
+            case GATHER->{
+                boolean done=true;int[] who=s.bearers();
+                for(int i=0;i<who.length;i++){
+                    var a=LowryPeople.find(l,r.base,who[i]);if(a==null)continue;var to=world(r,i==0?s.feetAt:s.headAt);
+                    LowryPeople.hold(a,LowryPeople.STAND);
+                    if(r.now-s.legAt>=LEG_LONGEST)set(a,to,a.getYRot(),LowryPeople.STAND);
+                    else if(!SceneFootpaths.walk(a,to,LowryPeople.PACE))done=false;
+                }
+                if(done){lift(l,r,s);s.beat=LIFT;s.legAt=r.now;}
+            }
+            case LIFT->{
+                // The body comes up out of its seat (or off the floor) to where they hold it, over the lift.
+                var a=LowryPeople.find(l,r.base,s.body);double k=Math.min(1,(r.now-s.legAt)/(double)LIFT_FOR);
+                if(a!=null&&s.from!=null){var to=s.kind==Kind.CARRY?s.lift.add(0,LowryPeople.BORNE_Y,0):s.lift;var at=s.from.lerp(to,k);
+                    set(a,world(r,at),s.kind==Kind.CARRY?yaw(s.dir):yaw(s.dir.reverse()),s.kind==Kind.CARRY?LowryPeople.BORNE:LowryPeople.DRAGGED);}
+                if(k>=1){s.beat=CARRY;s.at=0;s.legAt=r.now;}
+            }
+            case CARRY->carry(l,r,s);
+            case DOOR->{if(r.now-s.doorAt>=DOOR_FOR)s.beat=CARRY;}
+            case SET_DOWN->{
+                lay(r,s.body,s.to);var rest=rest(s.to,r.lies[s.body]>>>2&7);var a=LowryPeople.find(l,r.base,s.body);
+                if(a!=null)set(a,world(r,rest.at()),rest.yaw(),(r.cut>>>s.body&1L)!=0?LowryPeople.CUT:LowryPeople.FLOOR);
+                for(int w:s.bearers()){var b=LowryPeople.find(l,r.base,w);if(b!=null)LowryPeople.hold(b,LowryPeople.STAND);}
+                r.shut|=s.opened;s.beat=BACK;s.legAt=r.now;
+            }
+            case BACK->{
+                int[] who=s.bearers();boolean done=true;var state=UntilEvening.state(r);
+                for(int i=0;i<who.length;i++){
+                    if(s.back[i])continue;var a=LowryPeople.find(l,r.base,who[i]);var spot=LowryPeople.spot(state,who[i]);
+                    if(a==null||spot==null){s.back[i]=true;continue;}
+                    if(r.now-s.legAt>=LEG_LONGEST||SceneFootpaths.walk(a,world(r,front(spot)),LowryPeople.PACE)){seat(l,r,who[i]);s.back[i]=true;}
+                    else{LowryPeople.hold(a,LowryPeople.STAND);done=false;}
+                }
+                if(done)s.beat=DONE;
+            }
+            default->{}
+        }
+        return s.beat>=DONE;
+    }
+    /** The lift: the bearers at their ends, the body raised between them (or on the floor at the feet of the one dragging it). */
+    private static void lift(ServerLevel l,UntilEvening.Run r,Scene s){
+        var body=LowryPeople.find(l,r.base,s.body);float way=yaw(s.dir);
+        s.trail.clear();
+        if(s.kind==Kind.CARRY){
+            var f=LowryPeople.find(l,r.base,s.feet);var h=LowryPeople.find(l,r.base,s.head);
+            if(f!=null)set(f,world(r,s.feetAt),way,LowryPeople.BEAR_FEET);
+            if(h!=null)set(h,world(r,s.headAt),way,LowryPeople.BEAR_HEAD);
+            if(body!=null&&s.from==null)set(body,world(r,s.lift).add(0,LowryPeople.BORNE_Y,0),way,LowryPeople.BORNE);
+            s.trail.add(world(r,s.headAt));s.trail.add(world(r,s.lift));s.trail.add(world(r,s.feetAt));
+        }else{
+            var by=LowryPeople.find(l,r.base,s.head);float back=yaw(s.dir.reverse());
+            if(by!=null)set(by,world(r,s.feetAt),back,LowryPeople.DRAG);
+            if(body!=null&&s.from==null)set(body,world(r,s.lift),back,LowryPeople.DRAGGED);
+            s.trail.add(world(r,s.lift));s.trail.add(world(r,s.feetAt));
+        }
+    }
+    /** One tick of the carrying: the leader along the way, a door opened as they reach it, the rest following along their track. */
+    private static void carry(ServerLevel l,UntilEvening.Run r,Scene s){
+        var lead=LowryPeople.find(l,r.base,s.leader());
+        if(lead==null||s.at>=s.way.size()){s.beat=SET_DOWN;return;}
+        int door=s.doors.get(s.at);
+        if(door!=0&&(s.opened&door)==0){
+            s.opened|=door;if(door==BACK_DOOR)LowrySite.washroomDoor(l,r.base,true);else LowrySite.frontLeaves(l,r.base,true,true);
+            s.beat=DOOR;s.doorAt=r.now;return;
+        }
+        var to=world(r,s.way.get(s.at));boolean there;
+        if(r.now-s.legAt>=LEG_LONGEST){
+            // Too long on a leg (stuck): set at the way's end, the others behind along its last stretch, every door on the rest of it opened.
+            for(int i=s.at;i<s.doors.size();i++){int d=s.doors.get(i);if(d!=0&&(s.opened&d)==0){s.opened|=d;if(d==BACK_DOOR)LowrySite.washroomDoor(l,r.base,true);else LowrySite.frontLeaves(l,r.base,true,true);}}
+            var end=world(r,s.way.get(s.way.size()-1));var before=s.way.size()>1?world(r,s.way.get(s.way.size()-2)):s.trail.get(s.trail.size()-1);
+            lead.moveTo(end.x,end.y,end.z,lead.getYRot(),0);s.trail.add(before);s.trail.add(end);s.at=s.way.size();there=true;
+        }else{
+            there=s.kind==Kind.CARRY?SceneFootpaths.walk(lead,to,CARRY_PACE):SceneFootpaths.step(lead,to,DRAG_PACE);
+            var now=lead.position();if(s.trail.isEmpty()||s.trail.get(s.trail.size()-1).distanceToSqr(now)>.0025)s.trail.add(now);
+            // Each stretch of the way is a leg of its own.
+            if(there){s.at++;s.legAt=r.now;}
+        }
+        var body=LowryPeople.find(l,r.base,s.body);var leadAt=lead.position();
+        if(s.kind==Kind.CARRY){
+            var mid=back(s.trail,LowryPeople.SPAN/2);var tail=back(s.trail,LowryPeople.SPAN);
+            LowryPeople.hold(lead,LowryPeople.BEAR_FEET);
+            if(body!=null)set(body,mid.add(0,LowryPeople.BORNE_Y,0),yaw(leadAt.subtract(mid)),LowryPeople.BORNE);
+            var h=LowryPeople.find(l,r.base,s.head);if(h!=null)set(h,tail,yaw(mid.subtract(tail)),LowryPeople.BEAR_HEAD);
+        }else{
+            var at=back(s.trail,LowryPeople.DRAG_GAP);float facing=yaw(at.subtract(leadAt));
+            set(lead,leadAt,facing,LowryPeople.DRAG);
+            if(body!=null)set(body,at,facing,LowryPeople.DRAGGED);
+        }
+        if(s.at>=s.way.size())s.beat=SET_DOWN;
+    }
+    /** The point {@code d} back along a track from its newest end (its oldest end if the track is shorter). */
+    static Vec3 back(List<Vec3> trail,double d){
+        if(trail.isEmpty())return Vec3.ZERO;
+        for(int i=trail.size()-1;i>0;i--){
+            var a=trail.get(i);var b=trail.get(i-1);double len=a.distanceTo(b);
+            if(len>=d)return len<1e-6?a:a.add(b.subtract(a).scale(d/len));
+            d-=len;
+        }
+        return trail.get(0);
+    }
+    /** Any door owed shut (after a scene, or brought back with the copy) is shut once nobody is in its doorway and no bearer of a scene
+     * under way is on its far side. */
+    private static void shut(ServerLevel l,UntilEvening.Run r){
+        if(r.shut==0)return;
+        if((r.shut&BACK_DOOR)!=0&&clear(l,r,LowrySite.BACK_ROOM_DOOR,LowrySite.BACK_ROOM_DOOR,true)){LowrySite.washroomDoor(l,r.base,false);r.shut&=~BACK_DOOR;}
+        if((r.shut&LEAVES)!=0&&clear(l,r,LowrySite.FRONT_LEAF.west(),LowrySite.FRONT_LEAF,false)){LowrySite.frontLeaves(l,r.base,false,true);r.shut&=~LEAVES;}
+    }
+    private static boolean clear(ServerLevel l,UntilEvening.Run r,BlockPos from,BlockPos to,boolean backRoom){
+        var box=new AABB(r.base.offset(from)).minmax(new AABB(r.base.offset(to).above()));
+        if(!l.getEntities((net.minecraft.world.entity.Entity)null,box,e->e.isAlive()&&(e instanceof Player p&&!p.isSpectator()||e instanceof LiteraryActor)).isEmpty())return false;
+        for(var s:r.scenes)if(s.beat>=0)for(int w:s.bearers()){
+            var a=LowryPeople.find(l,r.base,w);if(a==null)continue;var at=a.position().subtract(r.base.getX(),r.base.getY(),r.base.getZ());
+            if(backRoom?LowrySite.WASHROOMS.get(1).isInside(BlockPos.containing(at)):at.z<LowrySite.FRONT_LEAF.getZ())return false;
+        }
+        return true;
+    }
+
     /** How many bodies each place has room for. */
     static final int SLOTS=8;
 
@@ -54,11 +313,22 @@ public final class LowryScenes {
         return new LowryPeople.Spot(new Vec3(leaf.getX()-2.5,0,LowrySite.CUT_END.getZ()+.5),Direction.EAST.toYRot(),LowryPeople.FLOOR);
     }
 
-    static void save(UntilEvening.Run r,CompoundTag t){t.putIntArray("Lies",r.lies.clone());t.putLong("Cut",r.cut);}
+    static void save(UntilEvening.Run r,CompoundTag t){
+        t.putIntArray("Lies",r.lies.clone());t.putLong("Cut",r.cut);t.putInt("Shut",r.shut);
+        var q=new ListTag();for(var s:r.scenes)q.add(new IntArrayTag(new int[]{s.kind.ordinal(),s.body,s.head,s.feet,s.to,s.beat>=0?1:0,s.opened}));t.put("Scenes",q);
+    }
     /** A stay saved before 0.4.789 has neither: its bodies are in their seats, none cut. */
     static void restore(UntilEvening.Run r,CompoundTag t){
         var lies=t.getIntArray("Lies");
         for(int w=0;w<LowryBox.SIX;w++){int v=w<lies.length?lies[w]:0;r.lies[w]=(v&3)<=OUT?v&31:SEAT;}
-        r.cut=t.getLong("Cut")&0x3FL;
+        r.cut=t.getLong("Cut")&0x3FL;r.shut=t.getInt("Shut")&3;
+        // The queue comes back as it was, but a scene under way is finished: its body where it was going, its doors owed shut.
+        r.scenes.clear();var q=t.getList("Scenes",Tag.TAG_INT_ARRAY);
+        for(int i=0;i<q.size();i++){
+            var v=q.getIntArray(i);if(v.length<7||v[0]<0||v[0]>=Kind.values().length)continue;
+            var s=new Scene(Kind.values()[v[0]],v[1],v[2],v[0]==Kind.DRAG.ordinal()?-1:v[3],v[4]);
+            if(!valid(r,s))continue;
+            if(v[5]==1){lay(r,s.body,s.to);r.shut|=(v[6]&3)|BACK_DOOR&(s.to==WASHROOM?BACK_DOOR:0);}else r.scenes.add(s);
+        }
     }
 }
