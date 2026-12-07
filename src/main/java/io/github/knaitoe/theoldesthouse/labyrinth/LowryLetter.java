@@ -63,7 +63,12 @@ public final class LowryLetter {
      * he asked. */
     static boolean ask(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
         if(LowryPeople.who(a)!=LowryPeople.WALT||r.day!=ON||r.letter!=null||!r.committed.contains(p.getUUID()))return false;
-        if(r.letterTo!=null&&!r.letterTo.equals(p.getUUID()))return false;
+        // 0.4.799: he waits on the one he asked only while they are here and have not answered; one who said they can't is not asked again.
+        if(r.letterNo.contains(p.getUUID()))return false;
+        if(r.letterTo!=null&&!r.letterTo.equals(p.getUUID())){
+            var q=p.server.getPlayerList().getPlayer(r.letterTo);
+            if(q!=null&&LiteraryVignettes.inside(q,UntilEvening.PLACE)&&Talk.waiting(q,KEY))return false;
+        }
         r.letterTo=p.getUUID();UntilEvening.save(p.serverLevel(),r);
         var name=LowryTexts.NAMES[LowryPeople.WALT];
         a.sayTo(p,name,LowryTexts.LETTER_ASK);a.speaks(LowryTexts.LETTER_ASK);
@@ -79,7 +84,7 @@ public final class LowryLetter {
             var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);own.putInt("Letter",1);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
             var s=letter(r);if(!p.getInventory().add(s))p.drop(s,false);
             line=LowryTexts.LETTER_THANKS;
-        }else line=LowryTexts.LETTER_ALL_RIGHT;
+        }else{line=LowryTexts.LETTER_ALL_RIGHT;r.letterNo.add(p.getUUID());if(p.getUUID().equals(r.letterTo))r.letterTo=null;}
         UntilEvening.save(p.serverLevel(),r);
         var name=LowryTexts.NAMES[LowryPeople.WALT];Talk.line(p,name,line);Talk.end(p);
         var a=LowryPeople.find(p.serverLevel(),r.base,LowryPeople.WALT);if(a!=null){a.sayTo(p,name,line);a.speaks(line);}

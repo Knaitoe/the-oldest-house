@@ -153,7 +153,8 @@ public final class WitnessAccount {
         // the shift at six with every hour's round in the log.
         WAXWORKS("waxworks","The night shift","survival","I kept a night shift in a wax museum with a flashlight and counted the figures every hour. The plaques said twenty-three."),
         COLD_ROOM("cold_room","The back bedroom","understanding","I knelt by a bed in a cold house on a hill and read from a book, while something in the bed said my name."),
-        // 0.4.778 (docs/UNTIL_EVENING_0_4_778.md): resolved by riding out of Lowry Transfer; walking the cut resolves nothing.
+        // 0.4.778 (docs/UNTIL_EVENING_0_4_778.md): resolved by riding out of Lowry Transfer; 0.4.794, by being eaten there (LowryPick); 0.4.795,
+        // by walking on into the snow past the cut (LowrySnow). Walking the cut and coming back resolves nothing.
         UNTIL_EVENING("until_evening","Until evening","survival","I rode a night coach into a snowstorm and stepped down at a terminal where the road had closed. The board counted nineteen days. My receipt was dated the night I rode in.");
         public final String id, title, kind, text;
         Story(String id,String title,String kind,String text){this.id=id;this.title=title;this.kind=kind;this.text=text;}

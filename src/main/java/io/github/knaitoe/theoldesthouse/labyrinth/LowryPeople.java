@@ -447,7 +447,9 @@ public final class LowryPeople {
      * living reader in the copy, up and within {@link #SEE_READER} blocks, with the reader within 70 degrees of where they look and nothing
      * between. Returns the person's cast index, -2 for another reader, or -1 for nobody.
      */
-    public static int seenBy(ServerLevel l,BlockPos base,ServerPlayer p){
+    public static int seenBy(ServerLevel l,BlockPos base,ServerPlayer p){return seenBy(l,base,p,null);}
+    /** 0.4.799: the same, with one reader who does not count (the one being robbed, LowryReaders). */
+    static int seenBy(ServerLevel l,BlockPos base,ServerPlayer p,@Nullable UUID except){
         var r=UntilEvening.run(base);boolean night=r!=null&&r.nightAt>=0;
         var eye=p.getEyePosition();var by=all(l,base);
         for(int w=0;w<CAST;w++){
@@ -458,7 +460,7 @@ public final class LowryPeople {
             if(a.hasLineOfSight(p))return w;
         }
         for(var q:UntilEvening.readers(l,base)){
-            if(q==p||!q.isAlive()||q.isSpectator()||q.isSleeping()||night&&!r.watchers.contains(q.getUUID()))continue;
+            if(q==p||q.getUUID().equals(except)||!q.isAlive()||q.isSpectator()||q.isSleeping()||night&&!r.watchers.contains(q.getUUID()))continue;
             var to=eye.subtract(q.getEyePosition());if(to.lengthSqr()>SEE_READER*SEE_READER||to.lengthSqr()<1e-6)continue;
             if(q.getViewVector(1).dot(to.normalize())<VIEW)continue;
             if(q.hasLineOfSight(p))return -2;

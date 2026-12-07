@@ -122,6 +122,21 @@ public final class UntilEveningReadingTests {
         p.closeContainer();p.server.getPlayerList().remove(p);
         h.succeed();
     }
+    /** 0.4.799, part 10: Walt's letter kept, finished in a stay and used at home: it opens, and no stay's record is touched. */
+    @GameTest(template="empty",batch="until_evening_reading_outside",timeoutTicks=200)
+    public static void theLetterOpensAtHome(GameTestHelper h){
+        var p=h.makeMockServerPlayerInLevel();
+        var s=new ItemStack(LowryRegistry.LETTER.get());
+        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,s,t->{t.putLong("LowryLetterRun",7L);t.putBoolean("Finished",true);});
+        s.set(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT,LowryReading.letterBook(LowryReading.letter(6,true,false)).get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT));
+        h.assertTrue(LowryLetter.finished(s),"a finished letter");
+        p.setItemInHand(InteractionHand.MAIN_HAND,s);useHeld(p);
+        h.assertTrue(p.containerMenu instanceof LecternMenu,"open: "+p.containerMenu);
+        var own=LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),P);
+        h.assertTrue(own.getInt("Read")==0,"nothing kept: "+own.getInt("Read"));
+        p.closeContainer();p.server.getPlayerList().remove(p);
+        h.succeed();
+    }
     /** What a reader read belongs to the stay, and is forgotten on a new ride. */
     @GameTest(template="empty",batch="until_evening_reading_pure",timeoutTicks=200)
     public static void anOldStayHasReadNothing(GameTestHelper h){h.assertTrue(UntilEvening.stays("Read"),"Read is a stay's");h.succeed();}

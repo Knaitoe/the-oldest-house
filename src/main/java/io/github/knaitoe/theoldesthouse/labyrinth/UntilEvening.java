@@ -200,6 +200,10 @@ public final class UntilEvening {
         final java.util.ArrayDeque<LowryPick.Eaten> eatenQueue=new java.util.ArrayDeque<>();
         /** The final review of 0.4.798: readers gone dead from the stay, by name, crossed off the passenger list (LowryReading). */
         final Map<UUID,String> lost=new LinkedHashMap<>();
+        /** 0.4.799 (LowryReaders): the waking day each robber last tried each reader's pockets, by "robber>robbed"; not kept over a save. */
+        final Map<String,Integer> robTries=new HashMap<>();
+        /** 0.4.799 (LowryLetter.ask): the readers who told Walt they can't; he does not ask them again. Not kept over a save. */
+        final Set<UUID> letterNo=new HashSet<>();
         /** 0.4.788 (LowryRegard): what each of the six thinks of each reader, by reader, by who. */
         final Map<UUID,int[]> regard=new HashMap<>();
         /** 0.4.788 (LowryCount): whether Odile has given the count over. */

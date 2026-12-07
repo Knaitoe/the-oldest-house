@@ -134,6 +134,7 @@ public final class LowryAccount {
         switch(own.getInt("Letter")){
             case 1->letter.add(burnt?"Walt gave me a letter for his daughter.":"Walt gave me a letter for his daughter, and I said I would see it got to her."+lost);
             case 2->letter.add("While Walt slept I took the letter he was writing to his daughter from his lap."+lost);
+            // 0.4.799: taken from another reader's pockets (LowryReaders), or come by some other way; the robbing has its own line.
             default->{if(carried)letter.add("I carried Walt's letter out with me.");}
         }
         if(own.getBoolean("HeardLeave"))letter.add("On day 17 I heard Walt give his leave.");
@@ -146,6 +147,11 @@ public final class LowryAccount {
         if(own.getInt("Objected")>0)out.add("When the camp cut its dead, I spoke against it.");
         var asked=new ArrayList<String>();for(int w=0;w<LowryBox.SIX;w++)if((own.getInt("AskedOf")>>w&1)!=0)asked.add(name(w));
         if(!asked.isEmpty())out.add("I asked "+list(asked)+" for leave.");
+        // 0.4.799: another reader's pockets, and one's own (LowryReaders).
+        for(var one:own.getList("RobbedReaders",net.minecraft.nbt.Tag.TAG_COMPOUND)){var t=(CompoundTag)one;String n=t.getString("Name");
+            out.add("I went through "+n+"'s pockets while they "+(t.getInt("Down")>0?"were down":"slept")+", and took "+t.getString("Thing")+".");}
+        for(var one:own.getList("RobbedBy",net.minecraft.nbt.Tag.TAG_COMPOUND)){var t=(CompoundTag)one;
+            out.add(t.getString("Seer")+" told me "+t.getString("Name")+" had been in my pockets while I "+(t.getInt("Down")>0?"was down":"slept")+".");}
         // 0.4.794: the other camps, seen eating (LowryGannett).
         if(own.getBoolean("SawAdaEaten"))out.add("On day 17 the people in the back rows cut Ada where they had laid her, and cooked her at their bin, and ate. One of them would not.");
         // 0.4.795: whom the reader beat to death (LowryBlows), in the order they did it.
