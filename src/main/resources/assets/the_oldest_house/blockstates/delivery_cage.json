@@ -1,0 +1,184 @@
+{
+  "variants": {
+    "facing=north,half=lower,picture=lamp": {
+      "model": "the_oldest_house:block/delivery/cage_lower"
+    },
+    "facing=north,half=lower,picture=armchair": {
+      "model": "the_oldest_house:block/delivery/cage_lower"
+    },
+    "facing=north,half=lower,picture=clock": {
+      "model": "the_oldest_house:block/delivery/cage_lower"
+    },
+    "facing=north,half=lower,picture=kettle": {
+      "model": "the_oldest_house:block/delivery/cage_lower"
+    },
+    "facing=north,half=lower,picture=rug": {
+      "model": "the_oldest_house:block/delivery/cage_lower"
+    },
+    "facing=north,half=lower,picture=standard_lamp": {
+      "model": "the_oldest_house:block/delivery/cage_lower"
+    },
+    "facing=north,half=upper,picture=lamp": {
+      "model": "the_oldest_house:block/delivery/cage_upper_lamp"
+    },
+    "facing=north,half=upper,picture=armchair": {
+      "model": "the_oldest_house:block/delivery/cage_upper_armchair"
+    },
+    "facing=north,half=upper,picture=clock": {
+      "model": "the_oldest_house:block/delivery/cage_upper_clock"
+    },
+    "facing=north,half=upper,picture=kettle": {
+      "model": "the_oldest_house:block/delivery/cage_upper_kettle"
+    },
+    "facing=north,half=upper,picture=rug": {
+      "model": "the_oldest_house:block/delivery/cage_upper_rug"
+    },
+    "facing=north,half=upper,picture=standard_lamp": {
+      "model": "the_oldest_house:block/delivery/cage_upper_standard_lamp"
+    },
+    "facing=east,half=lower,picture=lamp": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 90
+    },
+    "facing=east,half=lower,picture=armchair": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 90
+    },
+    "facing=east,half=lower,picture=clock": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 90
+    },
+    "facing=east,half=lower,picture=kettle": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 90
+    },
+    "facing=east,half=lower,picture=rug": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 90
+    },
+    "facing=east,half=lower,picture=standard_lamp": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 90
+    },
+    "facing=east,half=upper,picture=lamp": {
+      "model": "the_oldest_house:block/delivery/cage_upper_lamp",
+      "y": 90
+    },
+    "facing=east,half=upper,picture=armchair": {
+      "model": "the_oldest_house:block/delivery/cage_upper_armchair",
+      "y": 90
+    },
+    "facing=east,half=upper,picture=clock": {
+      "model": "the_oldest_house:block/delivery/cage_upper_clock",
+      "y": 90
+    },
+    "facing=east,half=upper,picture=kettle": {
+      "model": "the_oldest_house:block/delivery/cage_upper_kettle",
+      "y": 90
+    },
+    "facing=east,half=upper,picture=rug": {
+      "model": "the_oldest_house:block/delivery/cage_upper_rug",
+      "y": 90
+    },
+    "facing=east,half=upper,picture=standard_lamp": {
+      "model": "the_oldest_house:block/delivery/cage_upper_standard_lamp",
+      "y": 90
+    },
+    "facing=south,half=lower,picture=lamp": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 180
+    },
+    "facing=south,half=lower,picture=armchair": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 180
+    },
+    "facing=south,half=lower,picture=clock": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 180
+    },
+    "facing=south,half=lower,picture=kettle": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 180
+    },
+    "facing=south,half=lower,picture=rug": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 180
+    },
+    "facing=south,half=lower,picture=standard_lamp": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 180
+    },
+    "facing=south,half=upper,picture=lamp": {
+      "model": "the_oldest_house:block/delivery/cage_upper_lamp",
+      "y": 180
+    },
+    "facing=south,half=upper,picture=armchair": {
+      "model": "the_oldest_house:block/delivery/cage_upper_armchair",
+      "y": 180
+    },
+    "facing=south,half=upper,picture=clock": {
+      "model": "the_oldest_house:block/delivery/cage_upper_clock",
+      "y": 180
+    },
+    "facing=south,half=upper,picture=kettle": {
+      "model": "the_oldest_house:block/delivery/cage_upper_kettle",
+      "y": 180
+    },
+    "facing=south,half=upper,picture=rug": {
+      "model": "the_oldest_house:block/delivery/cage_upper_rug",
+      "y": 180
+    },
+    "facing=south,half=upper,picture=standard_lamp": {
+      "model": "the_oldest_house:block/delivery/cage_upper_standard_lamp",
+      "y": 180
+    },
+    "facing=west,half=lower,picture=lamp": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 270
+    },
+    "facing=west,half=lower,picture=armchair": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 270
+    },
+    "facing=west,half=lower,picture=clock": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 270
+    },
+    "facing=west,half=lower,picture=kettle": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 270
+    },
+    "facing=west,half=lower,picture=rug": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 270
+    },
+    "facing=west,half=lower,picture=standard_lamp": {
+      "model": "the_oldest_house:block/delivery/cage_lower",
+      "y": 270
+    },
+    "facing=west,half=upper,picture=lamp": {
+      "model": "the_oldest_house:block/delivery/cage_upper_lamp",
+      "y": 270
+    },
+    "facing=west,half=upper,picture=armchair": {
+      "model": "the_oldest_house:block/delivery/cage_upper_armchair",
+      "y": 270
+    },
+    "facing=west,half=upper,picture=clock": {
+      "model": "the_oldest_house:block/delivery/cage_upper_clock",
+      "y": 270
+    },
+    "facing=west,half=upper,picture=kettle": {
+      "model": "the_oldest_house:block/delivery/cage_upper_kettle",
+      "y": 270
+    },
+    "facing=west,half=upper,picture=rug": {
+      "model": "the_oldest_house:block/delivery/cage_upper_rug",
+      "y": 270
+    },
+    "facing=west,half=upper,picture=standard_lamp": {
+      "model": "the_oldest_house:block/delivery/cage_upper_standard_lamp",
+      "y": 270
+    }
+  }
+}

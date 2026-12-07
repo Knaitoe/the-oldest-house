@@ -1,0 +1,129 @@
+package io.github.knaitoe.theoldesthouse.gametest;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.*;
+import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.server.level.*;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.gametest.*;
+
+/** 0.4.801, the Delivery Passage: the cages pushed and pulled, every way out reachable, the room, and the cages put back. */
+@GameTestHolder(TheOldestHouse.MOD_ID+"_exploration") @PrefixGameTestTemplate(false)
+public final class DeliveryPassageTests {
+    private DeliveryPassageTests(){}
+    private static final LabyrinthPlace P=LabyrinthPlace.DELIVERY_PASSAGE;
+    private static Fixture active;
+    private static final class Fixture implements AutoCloseable {
+        final GameTestHelper h;final ServerLevel level;final BlockPos origin=new BlockPos(132000,80,132000),base;
+        final HouseSavedData oldHouse;final LabyrinthData oldData;final NativeTestChunks chunks=new NativeTestChunks();final List<ServerPlayer> readers=new ArrayList<>();
+        Fixture(GameTestHelper h){
+            this.h=h;var server=h.getLevel().getServer();level=HouseTestLevel.get(server,NovelRooms.dimension(P));
+            oldHouse=HouseSavedData.get(server);oldData=LabyrinthData.get(server);
+            var house=new HouseSavedData();house.markSpawned(origin);house.markInteriorInitialized();
+            var store=server.overworld().getDataStorage();store.set("the_oldest_house",house);store.set("the_oldest_house_labyrinth",new LabyrinthData());
+            base=LabyrinthPlaces.base(origin,P);var r=P.room();
+            chunks.hold(level,new AABB(base.getX()+r.minX()-2,base.getY()+r.minY()-2,base.getZ()+r.minZ()-2,base.getX()+r.maxX()+3,base.getY()+r.maxY()+3,base.getZ()+18));
+            active=this;
+        }
+        void build(){HallwayVariants.build(level,base,P);OnwardDoors.install(level,base,P);LabyrinthData.get(level.getServer()).setBuilt(LabyrinthBuilder.VERSION,origin);LabyrinthData.get(level.getServer()).setReady(P.id(),true);}
+        ServerPlayer reader(String name,double x,double z){var p=NativeTestPlayers.survival(h,name);readers.add(p);p.teleportTo(level,base.getX()+x,base.getY(),base.getZ()+z,180,0);p.setNoGravity(true);return p;}
+        BlockPos at(int x,int y,int z){return base.offset(x,y,z);}
+        void ready(Runnable r){h.startSequence().thenWaitUntil(()->h.assertTrue(chunks.ready(),"the hall's chunks are resident")).thenExecute(r).thenSucceed();}
+        @Override public void close(){for(var p:readers)NativeTestPlayers.remove(p);chunks.close();var store=level.getServer().overworld().getDataStorage();store.set("the_oldest_house",oldHouse);store.set("the_oldest_house_labyrinth",oldData);}
+    }
+    private static void close(){if(active!=null){active.close();active=null;}}
+    private static boolean cage(Fixture f,int x,int z){var s=f.level.getBlockState(f.at(x,0,z));return DeliveryCageBlock.is(s)&&s.getValue(DeliveryCageBlock.HALF)==DoubleBlockHalf.LOWER&&DeliveryCageBlock.is(f.level.getBlockState(f.at(x,1,z)));}
+
+    /** "Moving one cage opens the route but blocks a different doorway": from the start nothing is open, and every way out can be got to. */
+    @GameTest(template="empty",batch="delivery_rules")
+    public static void everyWayOutCanBeReached(GameTestHelper h){
+        var start=new HashSet<DeliveryPassage.Cell>();for(var c:DeliveryPassage.START_CAGES)start.add(c.cell());
+        var reach=DeliveryPassage.reach(start,DeliveryPassage.START);
+        for(var way:List.of(DeliveryPassage.WEST_WAY,DeliveryPassage.EAST_WAY,DeliveryPassage.ROOM_WAY)){
+            h.assertTrue(!reach.contains(way),"the cages stand between the way in and "+way);
+            h.assertTrue(DeliveryPassage.solvable(start,way,400000),"pushing and pulling, a reader gets to "+way);
+        }
+        // Each side passage is shut off by a cage standing in front of it.
+        var west=new HashSet<DeliveryPassage.Cell>();west.add(new DeliveryPassage.Cell(-1,DeliveryPassage.WEST_Z));
+        h.assertTrue(!DeliveryPassage.reach(west,new DeliveryPassage.Cell(-1,DeliveryPassage.WEST_Z+1)).contains(DeliveryPassage.WEST_WAY)&&DeliveryPassage.reach(Set.of(),new DeliveryPassage.Cell(-1,DeliveryPassage.WEST_Z+1)).contains(DeliveryPassage.WEST_WAY),"a cage in front of the west passage shuts it");
+        h.succeed();
+    }
+
+    /** Right-clicked, a cage goes a block away; crouching, a block nearer; never into another cage, a wall or a reader. */
+    @GameTest(template="empty",batch="delivery_cages",timeoutTicks=600)
+    public static void cagesArePushedAndPulled(GameTestHelper h){
+        var f=new Fixture(h);
+        f.ready(()->{
+            f.build();
+            h.assertTrue(cage(f,-1,-5)&&cage(f,0,-5),"the first row stands across the corridor");
+            var p=f.reader("cage_pusher",-.5,-3.5);
+            DeliveryPassage.handle(f.level,f.at(-1,1,-5),p);
+            h.assertTrue(!cage(f,-1,-5)&&cage(f,-1,-6),"pushed from the south by its top, it goes a block north, both halves");
+            p.teleportTo(f.level,f.base.getX()-.5,f.base.getY(),f.base.getZ()-7.5,0,0);p.setShiftKeyDown(true);
+            DeliveryPassage.handle(f.level,f.at(-1,0,-6),p);
+            h.assertTrue(!cage(f,-1,-6)&&cage(f,-1,-7),"pulled from two blocks north, it comes a block towards the reader");
+            DeliveryPassage.handle(f.level,f.at(-1,0,-7),p);
+            h.assertTrue(cage(f,-1,-7),"pulled into the cell the reader stands in, it does not move");
+            p.setShiftKeyDown(false);p.teleportTo(f.level,f.base.getX()+.5,f.base.getY(),f.base.getZ()-11.5,180,0);
+            DeliveryPassage.handle(f.level,f.at(0,0,-13),p);
+            h.assertTrue(!cage(f,0,-13)&&cage(f,0,-14),"pushed from the south, the second row's east cage goes on north");
+            var q=f.reader("cage_blocked",-.5,-11.5);
+            DeliveryPassage.handle(f.level,f.at(-1,0,-13),q);
+            h.assertTrue(cage(f,-1,-13)&&cage(f,-1,-14),"a cage with another behind it does not move");
+            q.teleportTo(f.level,f.base.getX()+.5,f.base.getY(),f.base.getZ()-12.5,90,0);
+            DeliveryPassage.handle(f.level,f.at(-1,0,-13),q);
+            h.assertTrue(cage(f,-1,-13),"nor into the wall");
+            var r=f.reader("cage_in_the_way",-.5,-7.5);
+            p.teleportTo(f.level,f.base.getX()-.5,f.base.getY(),f.base.getZ()-5.5,180,0);
+            DeliveryPassage.handle(f.level,f.at(-1,0,-7),p);
+            h.assertTrue(cage(f,-1,-7),"nor into a reader standing where it would go");
+        });
+    }
+    @AfterBatch(batch="delivery_cages") public static void cagesDone(ServerLevel l){close();}
+
+    /** "Behind the last cage is a room already furnished with the objects pictured on the boxes." */
+    @GameTest(template="empty",batch="delivery_room",timeoutTicks=600)
+    public static void theRoomHasWhatTheBoxesSay(GameTestHelper h){
+        var f=new Fixture(h);
+        f.ready(()->{
+            f.build();
+            var r=P.room();var found=new HashSet<String>();
+            for(int x=r.minX();x<=r.maxX();x++)for(int y=0;y<=2;y++)for(int z=DeliveryPassage.ROOM_NEAR;z>=r.minZ();z--){
+                var s=f.level.getBlockState(f.at(x,y,z));
+                if(s.getBlock() instanceof HouseholdFurnitureBlock&&s.getValue(HouseholdFurnitureBlock.KIND)==HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR)found.add("armchair");
+                if(s.getBlock() instanceof VacantBlock&&s.getValue(VacantBlock.KIND)==VacantBlock.Kind.LAMP)found.add("lamp");
+                if(s.getBlock() instanceof VacantBlock&&s.getValue(VacantBlock.KIND)==VacantBlock.Kind.RUG)found.add("rug");
+                if(s.getBlock() instanceof PlaceForYouBlock&&s.getValue(PlaceForYouBlock.KIND)==PlaceForYouBlock.Kind.KETTLE)found.add("kettle");
+                if(s.getBlock() instanceof FeetUpBlock&&s.getValue(FeetUpBlock.KIND)==FeetUpBlock.Kind.FLOOR_LAMP)found.add("standard_lamp");
+                if(s.getBlock() instanceof HouseReadPropBlock&&s.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.WALL_CLOCK)found.add("clock");
+            }
+            for(var picture:DeliveryCageBlock.Picture.values())h.assertTrue(found.contains(picture.getSerializedName()),"the room has the "+picture.getSerializedName()+" pictured on a box: "+found);
+            for(var door:P.doors())if(!door.name().equals("entry"))h.assertTrue(f.level.getBlockState(f.base.offset(door.rel())).getBlock() instanceof DoorBlock,"a door stands at "+door.name());
+        });
+    }
+    @AfterBatch(batch="delivery_room") public static void roomDone(ServerLevel l){close();}
+
+    /** The cages go back where they started once nobody has been in the hall for a minute, and not while somebody is. */
+    @GameTest(template="empty",batch="delivery_reset",timeoutTicks=600)
+    public static void anEmptyHallPutsItsCagesBack(GameTestHelper h){
+        var f=new Fixture(h);
+        f.ready(()->{
+            f.build();var server=f.level.getServer();
+            var p=f.reader("cage_mover",-.5,-3.5);DeliveryPassage.handle(f.level,f.at(-1,0,-5),p);
+            h.assertTrue(cage(f,-1,-6),"moved");
+            for(int i=0;i<DeliveryPassage.AWAY/20+2;i++)DeliveryPassage.idle(server);
+            h.assertTrue(cage(f,-1,-6),"with a reader in the hall, the cages stay as they were left");
+            p.teleportTo(f.level,f.base.getX()+.5,f.base.getY(),f.base.getZ()+30,0,0);
+            for(int i=0;i<DeliveryPassage.AWAY/20-2;i++)DeliveryPassage.idle(server);
+            h.assertTrue(cage(f,-1,-6),"not before a minute");
+            for(int i=0;i<3;i++)DeliveryPassage.idle(server);
+            h.assertTrue(cage(f,-1,-5)&&!cage(f,-1,-6),"after a minute of nobody, back where it started");
+        });
+    }
+    @AfterBatch(batch="delivery_reset") public static void resetDone(ServerLevel l){close();}
+}

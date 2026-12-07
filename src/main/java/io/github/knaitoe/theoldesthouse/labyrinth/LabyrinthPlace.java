@@ -766,6 +766,12 @@ public enum LabyrinthPlace {
     DIVIDING_WALL("dividing_wall",Kind.GRAY,256,new BoundingBox(-11,-1,-42,11,16,0),grayDoors(0,0,-42)),
     LOW_LINTELS("low_lintels",Kind.GRAY,257,new BoundingBox(-8,-1,-48,8,15,0),grayDoors(0,0,-48)),
     OPENING_SEAMS("opening_seams",Kind.GRAY,258,new BoundingBox(-4,-6,-38,5,12,0),grayDoors(0,0,-38)),
+    /** 0.4.801 (docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md, the owner's list of December 7): the Delivery Passage. */
+    DELIVERY_PASSAGE("delivery_passage",Kind.GRAY,264,new BoundingBox(-7,-1,-36,7,4,0),List.of(
+        new DoorSpec("entry",new BlockPos(0,0,1),Direction.SOUTH,LabyrinthData.RETURN),
+        new DoorSpec("west",new BlockPos(-7,0,-10),Direction.EAST,LabyrinthData.DEALT),
+        new DoorSpec("east",new BlockPos(7,0,-18),Direction.WEST,LabyrinthData.DEALT),
+        new DoorSpec("far",new BlockPos(0,0,-36),Direction.SOUTH,LabyrinthData.DEALT))),
     /** 0.4.749, the waxworks (Waxworks, docs/WAXWORKS_0_4_749.md): Merriman's Wax Museum after closing, the staff corridor, the security
      * office under its six monitors, the ring corridor and five dark galleries of figures (WaxSite). This part, the place. Not dealt until part 2. */
     WAXWORKS("waxworks",Kind.RECURRING,259,new BoundingBox(WaxSite.WEST,WaxSite.BOTTOM,WaxSite.NORTH,WaxSite.EAST,WaxSite.TOP,0),literaryEntry()),

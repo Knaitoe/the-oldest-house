@@ -1,0 +1,210 @@
+package io.github.knaitoe.theoldesthouse.labyrinth;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
+import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * 0.4.801, the Delivery Passage (docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md, the owner: "A narrow service corridor
+ * crowded with parcels on wheeled cages. Moving one cage opens the route but blocks a different doorway. Behind the last cage is a room
+ * already furnished with the objects pictured on the boxes.").
+ *
+ * <p>The corridor is two cages wide (x -1 and 0) from the way in to z -26. A side passage opens west at z -10 to the west door, and one
+ * east at z -18 to the east door. At the end, the sitting room, with the far door in its back wall. The cages stand in rows across the
+ * corridor. Pushed out of its row, a cage goes on to stand in front of a side passage further along, or in it, and that door is shut off
+ * until it is moved again. Any arrangement can be undone by pulling.
+ *
+ * <p>The cages are blocks, so every reader sees the same arrangement and anyone can move them. They go back where they started when
+ * the hall is rebuilt, and once nobody has been in it for a minute.
+ */
+@EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
+public final class DeliveryPassage {
+    private DeliveryPassage(){}
+    public static final LabyrinthPlace PLACE=LabyrinthPlace.DELIVERY_PASSAGE;
+    public static final String STATE="delivery_passage";
+    public static final int WEST_X=-1,EAST_X=0,NEAR_Z=-1,FAR_Z=-26,WEST_Z=-10,EAST_Z=-18,PASSAGE_LEN=4,ROOM_NEAR=-27,ROOM_FAR=-35,AWAY=1200;
+    /** Where a reader stands to be through each way out: in the west passage, in the east passage, in the room. */
+    public static final Cell WEST_WAY=new Cell(-2-PASSAGE_LEN,WEST_Z),EAST_WAY=new Cell(2+PASSAGE_LEN,EAST_Z),ROOM_WAY=new Cell(-1,ROOM_NEAR-1);
+    public static final Cell START=new Cell(0,0);
+
+    public record Cell(int x,int z){
+        Cell step(Direction d){return new Cell(x+d.getStepX(),z+d.getStepZ());}
+        BlockPos at(BlockPos base,int y){return base.offset(x,y,z);}
+    }
+    public record Cage(Cell cell,DeliveryCageBlock.Picture picture){}
+    /** Where the cages stand to begin with: four rows across the corridor, two of them with a cage behind. */
+    public static final List<Cage> START_CAGES=List.of(
+            new Cage(new Cell(-1,-5),DeliveryCageBlock.Picture.LAMP),new Cage(new Cell(0,-5),DeliveryCageBlock.Picture.KETTLE),
+            new Cage(new Cell(-1,-13),DeliveryCageBlock.Picture.CLOCK),new Cage(new Cell(0,-13),DeliveryCageBlock.Picture.RUG),
+            new Cage(new Cell(-1,-14),DeliveryCageBlock.Picture.ARMCHAIR),
+            new Cage(new Cell(-1,-21),DeliveryCageBlock.Picture.STANDARD_LAMP),new Cage(new Cell(0,-21),DeliveryCageBlock.Picture.LAMP),
+            new Cage(new Cell(0,-22),DeliveryCageBlock.Picture.CLOCK),
+            new Cage(new Cell(-1,-25),DeliveryCageBlock.Picture.ARMCHAIR),new Cage(new Cell(0,-25),DeliveryCageBlock.Picture.KETTLE));
+
+    /** Where a cage may stand: the corridor, the two side passages short of their doors, and the room's first row. */
+    public static boolean track(Cell c){
+        if((c.x()==WEST_X||c.x()==EAST_X)&&c.z()<=NEAR_Z&&c.z()>=ROOM_NEAR)return true;
+        if(c.z()==WEST_Z&&c.x()<=-2&&c.x()>=-1-PASSAGE_LEN)return true;
+        return c.z()==EAST_Z&&c.x()>=1&&c.x()<=1+PASSAGE_LEN;
+    }
+    /** Where a reader may walk: the cages' track, the way in, the cells by the side doors, and the room. */
+    public static boolean floor(Cell c){
+        if(track(c)||c.equals(START)||c.equals(WEST_WAY)||c.equals(EAST_WAY))return true;
+        return c.z()<=ROOM_NEAR&&c.z()>=ROOM_FAR&&c.x()>=-4&&c.x()<=4&&!furniture(c);
+    }
+    /** The cells of the room taken by its furniture, which a reader goes round. */
+    static boolean furniture(Cell c){return FURNITURE.containsKey(c);}
+    private static final Map<Cell,BlockState> FURNITURE=new HashMap<>();
+    private static Map<Cell,BlockState> furniture(){
+        if(FURNITURE.isEmpty()){
+            FURNITURE.put(new Cell(-3,-31),HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.EAST));
+            FURNITURE.put(new Cell(-4,-33),VacantBlock.of(VacantBlock.Kind.TABLE,Direction.EAST));
+            FURNITURE.put(new Cell(3,-33),FeetUpBlock.of(FeetUpBlock.Kind.FLOOR_LAMP,Direction.WEST));
+            FURNITURE.put(new Cell(3,-29),VacantBlock.of(VacantBlock.Kind.TABLE,Direction.WEST));
+        }
+        return FURNITURE;
+    }
+
+    // ---- the cages in the world ----
+
+    public static void build(ServerLevel l,BlockPos b){
+        var plywood=HallRegistry.surface("floor_worn").defaultBlockState();var block=HallRegistry.surface("plaster").defaultBlockState();
+        var ceiling=HallRegistry.surface("ceiling").defaultBlockState();
+        var r=PLACE.room();HallwayVariants.box(l,b,r.minX(),r.minY(),r.minZ(),r.maxX(),r.maxY(),0,block);
+        // The corridor, three high, the side passages and the room.
+        HallwayVariants.box(l,b,WEST_X,0,FAR_Z,EAST_X,2,NEAR_Z,HallwayVariants.air());
+        HallwayVariants.box(l,b,WEST_X,-1,ROOM_NEAR,EAST_X,-1,NEAR_Z,plywood);HallwayVariants.box(l,b,WEST_X,3,FAR_Z,EAST_X,3,NEAR_Z,ceiling);
+        HallwayVariants.box(l,b,-2-PASSAGE_LEN,0,WEST_Z,-2,2,WEST_Z,HallwayVariants.air());HallwayVariants.box(l,b,-2-PASSAGE_LEN,-1,WEST_Z,-2,-1,WEST_Z,plywood);
+        HallwayVariants.box(l,b,1,0,EAST_Z,2+PASSAGE_LEN,2,EAST_Z,HallwayVariants.air());HallwayVariants.box(l,b,1,-1,EAST_Z,2+PASSAGE_LEN,-1,EAST_Z,plywood);
+        HallwayVariants.box(l,b,-4,0,ROOM_FAR,4,2,ROOM_NEAR,HallwayVariants.air());
+        HallwayVariants.box(l,b,-4,-1,ROOM_FAR,4,-1,ROOM_NEAR,HallRegistry.surface("floor").defaultBlockState());
+        HallwayVariants.box(l,b,-4,3,ROOM_FAR,4,3,ROOM_NEAR,ceiling);
+        // A strip of lights down the corridor, and the room's own lamp.
+        for(int z=-3;z>=FAR_Z;z-=6)HallwayVariants.set(l,b,0,3,z,TrialBlock.of(TrialBlock.Kind.STILL_LAMP,1));
+        // The room: laid out with what the boxes say, as if somebody lives here.
+        for(int x=-2;x<=1;x++)for(int z=-30;z>=-33;z--)HallwayVariants.set(l,b,x,0,z,VacantBlock.of(VacantBlock.Kind.RUG,Direction.NORTH));
+        for(var e:furniture().entrySet())HallwayVariants.set(l,b,e.getKey().x(),0,e.getKey().z(),e.getValue());
+        HallwayVariants.set(l,b,-4,1,-33,VacantBlock.of(VacantBlock.Kind.LAMP,Direction.EAST));
+        HallwayVariants.set(l,b,3,1,-29,PlaceForYouBlock.of(PlaceForYouBlock.Kind.KETTLE,Direction.WEST));
+        HallwayVariants.set(l,b,-2,1,ROOM_FAR,HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,HouseReadPropBlock.Part.WALL_CLOCK)
+                .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,Direction.SOUTH));
+        reset(l,b);
+    }
+    /** The cages back where they started, and none anywhere else on their track. */
+    public static void reset(ServerLevel l,BlockPos b){
+        for(var c:trackCells())for(int y=0;y<=1;y++)if(DeliveryCageBlock.is(l.getBlockState(c.at(b,y))))HallwayVariants.set(l,b,c.x(),y,c.z(),HallwayVariants.air());
+        for(var cage:START_CAGES)place(l,b,cage.cell(),cage.picture());
+    }
+    static List<Cell> trackCells(){
+        var out=new ArrayList<Cell>();
+        for(int z=NEAR_Z;z>=ROOM_NEAR;z--)for(int x=WEST_X;x<=EAST_X;x++)out.add(new Cell(x,z));
+        for(int x=-2;x>=-1-PASSAGE_LEN;x--)out.add(new Cell(x,WEST_Z));
+        for(int x=1;x<=1+PASSAGE_LEN;x++)out.add(new Cell(x,EAST_Z));
+        return out;
+    }
+    private static void place(ServerLevel l,BlockPos b,Cell c,DeliveryCageBlock.Picture picture){
+        HallwayVariants.set(l,b,c.x(),0,c.z(),DeliveryCageBlock.of(picture,DoubleBlockHalf.LOWER));
+        HallwayVariants.set(l,b,c.x(),1,c.z(),DeliveryCageBlock.of(picture,DoubleBlockHalf.UPPER));
+    }
+    /** The cages as they stand now, each by the cell its lower half is in. */
+    public static Set<Cell> cages(ServerLevel l,BlockPos b){
+        var out=new HashSet<Cell>();
+        for(var c:trackCells()){var s=l.getBlockState(c.at(b,0));if(DeliveryCageBlock.is(s)&&s.getValue(DeliveryCageBlock.HALF)==DoubleBlockHalf.LOWER)out.add(c);}
+        return out;
+    }
+
+    /** A right-click on a cage: pushed away from the reader, or pulled towards them if they crouch. */
+    public static void handle(ServerLevel l,BlockPos at,ServerPlayer p){
+        var origin=HouseSavedData.get(l.getServer()).houseOrigin();if(origin==null)return;
+        var b=LabyrinthPlaces.base(origin,PLACE);if(b==null)return;
+        var s=l.getBlockState(at);if(!DeliveryCageBlock.is(s))return;
+        var lower=s.getValue(DeliveryCageBlock.HALF)==DoubleBlockHalf.UPPER?at.below():at;
+        var cell=new Cell(lower.getX()-b.getX(),lower.getZ()-b.getZ());if(!track(cell))return;
+        double dx=p.getX()-(lower.getX()+.5),dz=p.getZ()-(lower.getZ()+.5);
+        var toward=Math.abs(dx)>=Math.abs(dz)?(dx>0?Direction.EAST:Direction.WEST):(dz>0?Direction.SOUTH:Direction.NORTH);
+        boolean pull=p.isShiftKeyDown();var dir=pull?toward:toward.getOpposite();
+        var target=cell.step(dir);
+        if(!free(l,b,target)){p.displayClientMessage(Component.literal(pull&&occupied(l,b,target)?"Step back to pull it.":"It won't go."),true);
+            l.playSound(null,lower,SoundEvents.CHAIN_HIT,SoundSource.BLOCKS,.6F,.6F);return;}
+        var picture=s.getValue(DeliveryCageBlock.PICTURE);
+        for(int y=0;y<=1;y++)HallwayVariants.set(l,b,cell.x(),y,cell.z(),HallwayVariants.air());
+        place(l,b,target,picture);
+        l.playSound(null,target.at(b,0),SoundEvents.CHAIN_PLACE,SoundSource.BLOCKS,.8F,.55F+l.random.nextFloat()*.1F);
+        l.playSound(null,target.at(b,0),SoundEvents.MINECART_RIDING,SoundSource.BLOCKS,.25F,1.4F);
+    }
+    /** Whether a cage can roll into a cell: on its track, nothing in it, and nobody standing there. */
+    static boolean free(ServerLevel l,BlockPos b,Cell c){
+        if(!track(c))return false;
+        for(int y=0;y<=1;y++)if(!l.getBlockState(c.at(b,y)).isAir())return false;
+        return !occupied(l,b,c);
+    }
+    private static boolean occupied(ServerLevel l,BlockPos b,Cell c){
+        var at=c.at(b,0);var box=new AABB(at.getX(),at.getY(),at.getZ(),at.getX()+1,at.getY()+2,at.getZ()+1);
+        return !l.getEntitiesOfClass(LivingEntity.class,box,e->!e.isSpectator()).isEmpty();
+    }
+
+    // ---- nobody here for a minute ----
+
+    @SubscribeEvent public static void tick(ServerTickEvent.Post e){tick(e.getServer());}
+    public static void tick(MinecraftServer server){
+        if(server.getTickCount()%20==0)idle(server);
+    }
+    /** Every second: counts how long the hall has stood empty, and puts the cages back after {@link #AWAY} ticks of it. */
+    public static void idle(MinecraftServer server){
+        var origin=HouseSavedData.get(server).houseOrigin();if(origin==null)return;
+        var data=LabyrinthData.get(server);if(!LabyrinthBuilder.isPlaceReady(data,PLACE))return;
+        var b=LabyrinthPlaces.base(origin,PLACE);var l=server.getLevel(NovelRooms.dimension(PLACE));if(b==null||l==null||!l.isLoaded(b))return;
+        var room=PLACE.room();var box=new AABB(b.getX()+room.minX(),b.getY()+room.minY(),b.getZ()+room.minZ(),b.getX()+room.maxX()+1,b.getY()+room.maxY()+1,b.getZ()+room.maxZ()+2);
+        var t=data.stateEntry(STATE,Long.toString(b.asLong()));
+        boolean someone=server.getPlayerList().getPlayers().stream().anyMatch(p->p.level()==l&&!p.isSpectator()&&box.contains(p.position()));
+        int away=someone?0:t.getInt("Away")+20;
+        if(away>=AWAY&&!cages(l,b).equals(startCells())){reset(l,b);away=0;}
+        if(away!=t.getInt("Away")){t.putInt("Away",away);data.setStateEntry(STATE,Long.toString(b.asLong()),t);}
+    }
+    static Set<Cell> startCells(){var out=new HashSet<Cell>();for(var c:START_CAGES)out.add(c.cell());return out;}
+
+    // ---- what can be reached ----
+
+    /** The cells a reader can walk to from {@code from} with the cages where they are. */
+    public static Set<Cell> reach(Set<Cell> cages,Cell from){
+        var seen=new HashSet<Cell>();var todo=new ArrayDeque<Cell>();seen.add(from);todo.add(from);
+        while(!todo.isEmpty()){var c=todo.poll();for(var d:Direction.Plane.HORIZONTAL){var n=c.step(d);if(floor(n)&&!cages.contains(n)&&seen.add(n))todo.add(n);}}
+        return seen;
+    }
+    /**
+     * Whether a reader coming in can, by pushing and pulling, stand at {@code goal}. A push needs the reader beside the cage on the far
+     * side from where it goes; a pull needs them two cells off in the way it comes, with the cell between empty.
+     */
+    public static boolean solvable(Set<Cell> start,Cell goal,int limit){
+        var seen=new HashSet<Set<Cell>>();var todo=new ArrayDeque<Set<Cell>>();seen.add(start);todo.add(start);
+        while(!todo.isEmpty()&&seen.size()<limit){
+            var cages=todo.poll();var reach=reach(cages,START);if(reach.contains(goal))return true;
+            for(var c:cages)for(var d:Direction.Plane.HORIZONTAL){
+                var to=c.step(d);if(!track(to)||cages.contains(to))continue;
+                boolean push=reach.contains(c.step(d.getOpposite())),pull=reach.contains(to.step(d));
+                if(!push&&!pull)continue;
+                var next=new HashSet<>(cages);next.remove(c);next.add(to);
+                if(seen.add(next))todo.add(next);
+            }
+        }
+        return false;
+    }
+}

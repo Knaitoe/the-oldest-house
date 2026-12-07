@@ -17,7 +17,8 @@ public final class HallwayVariants {
             LabyrinthPlace.PARALLEL_PASSAGE, LabyrinthPlace.BACK_STAIR, LabyrinthPlace.FALLING_PLASTER,
             LabyrinthPlace.CROSSED_GALLERIES, LabyrinthPlace.THREE_VAULTS, LabyrinthPlace.STEAM_WALK,
             LabyrinthPlace.BEHIND_GARAGES, LabyrinthPlace.ORCHARD_ROWS, LabyrinthPlace.DOWNED_LINE,
-            LabyrinthPlace.DIVIDING_WALL, LabyrinthPlace.LOW_LINTELS, LabyrinthPlace.OPENING_SEAMS);
+            LabyrinthPlace.DIVIDING_WALL, LabyrinthPlace.LOW_LINTELS, LabyrinthPlace.OPENING_SEAMS,
+            LabyrinthPlace.DELIVERY_PASSAGE);
     public static final int[] SPANS = {-8, -17, -26}, STEAM_BAYS = {-9, -19, -29}, SEAMS = {-10, -21, -32};
     public static boolean is(LabyrinthPlace place) { return place!=null&&PLACES.contains(place); }
     public static boolean yard(LabyrinthPlace place) {
@@ -39,7 +40,8 @@ public final class HallwayVariants {
     }
     public static int weight(LabyrinthPlace place, int depth) {
         if (depth < firstDepth(place)) return 0;
-        if (place == LabyrinthPlace.PARALLEL_PASSAGE || place == LabyrinthPlace.BACK_STAIR || place == LabyrinthPlace.FALLING_PLASTER)
+        if (place == LabyrinthPlace.PARALLEL_PASSAGE || place == LabyrinthPlace.BACK_STAIR || place == LabyrinthPlace.FALLING_PLASTER
+                || place == LabyrinthPlace.DELIVERY_PASSAGE)
             return depth >= 9 ? 0 : hazard(place) ? 6 : 12;
         if (place == LabyrinthPlace.CROSSED_GALLERIES || place == LabyrinthPlace.THREE_VAULTS || place == LabyrinthPlace.STEAM_WALK)
             return depth >= DarkHalls.ONLY_DEPTH ? 0 : hazard(place) ? 7 : 14;
@@ -103,6 +105,7 @@ public final class HallwayVariants {
             case DIVIDING_WALL -> dividing(level,base,place);
             case LOW_LINTELS -> lintels(level,base,place);
             case OPENING_SEAMS -> seams(level,base,place);
+            case DELIVERY_PASSAGE -> DeliveryPassage.build(level,base);
             default -> throw new IllegalArgumentException(place.id());
         }
         BlockState wall = deep(place) ? dark() : yard(place) ? PuzzleRegistry.yardMaterial("clapboard").defaultBlockState()

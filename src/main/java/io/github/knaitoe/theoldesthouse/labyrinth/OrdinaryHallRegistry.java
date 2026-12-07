@@ -54,6 +54,9 @@ public final class OrdinaryHallRegistry {
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HallDripBlock>> DRIP_TYPE=CODECS.register("hall_cistern_drip",()->HallDripBlock.CODEC);
     /** 0.4.391: the cistern's vault where it drips (HallDripBlock). */
     public static final DeferredBlock<HallDripBlock> DRIP=BLOCKS.registerBlock("hall_cistern_drip",HallDripBlock::new,fixed(Blocks.STONE_BRICKS));
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<DeliveryCageBlock>> CAGE_TYPE=CODECS.register("delivery_cage",()->DeliveryCageBlock.CODEC);
+    /** 0.4.801: the Delivery Passage's roll cages (DeliveryCageBlock), pushed and pulled a block at a time. */
+    public static final DeferredBlock<DeliveryCageBlock> CAGE=BLOCKS.registerBlock("delivery_cage",DeliveryCageBlock::new,fixed(Blocks.IRON_BARS).noOcclusion().sound(SoundType.CHAIN));
     private OrdinaryHallRegistry(){}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);}
 }

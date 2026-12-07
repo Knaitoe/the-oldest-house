@@ -2338,5 +2338,6 @@
   "item.the_oldest_house.lowry_meat": "Raw meat",
   "item.the_oldest_house.lowry_cooked_meat": "Meat",
   "item.the_oldest_house.lowry_box_cutter": "Box cutter",
-  "item.the_oldest_house.lowry_cards": "Pack of cards"
+  "item.the_oldest_house.lowry_cards": "Pack of cards",
+  "block.the_oldest_house.delivery_cage": "Roll Cage"
 }
