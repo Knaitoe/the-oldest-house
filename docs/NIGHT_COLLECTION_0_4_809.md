@@ -85,7 +85,11 @@ Each reader's ending is set when they walk into the alley.
 - Number 4 asks only the first reader along its pavement.
 - Each reader hears the answers within eight blocks of them, and their record keeps what they heard, opened, pulled and carried.
 - Anyone pulling something out stops the truck for everyone. Each reader's ending is still their own.
-- The collectors face the reader they stare at. A bin a reader is wheeling goes back to its kerb if the reader leaves the street.
+- The collector who comes back to an open panel looks at whoever opened it, if they are still on the street, and otherwise at the
+  nearest reader. A reader looked at who never opened it has an account that says somebody else left it open.
+- Two readers can reach into the same open panel. Only the first to pull brings anything out; the other is told nothing comes to their
+  hand.
+- A bin a reader is wheeling goes back to its kerb if the reader leaves the street.
 
 ## Wiring
 
@@ -104,6 +108,7 @@ slot moves.
 putting the bin back and shutting the gate, with the porch light going out when it answers; the last three bins left at the kerb; number
 4's window asking only the first reader; the three bins brought back and the alley giving done the favor; "Mind your back" holding the
 round; a panel opened while both collectors are up the path, the pull, the stare, and the truck stopped for good; and walking away
-being each reader's own. Each was seen to fail with its behavior switched off. The tests caught two faults before release: the window's
+being each reader's own; and with two readers at one panel, the collector looking at the one who opened it and only the first pull bringing
+anything out. Each was seen to fail with its behavior switched off. The tests caught two faults before release: the window's
 question and the panel's choice never opened a conversation, so no choices appeared, and the panel count was overwritten by the record
 the hand's handler saved after it. The group, cast and together sweeps have a Night Collection case.

@@ -307,7 +307,8 @@ public final class NightCollection {
         var pos=where(t);
         if(t.getInt("Panels")!=0&&(!upThePath(pos[0])||!upThePath(pos[1]))){
             int who=!upThePath(pos[0])?0:1;shutPanels(l,b,t,k);t.putInt("Stare",STARE);t.putInt("StareBy",who);t.putBoolean("SlowNext",true);
-            ServerPlayer near=null;double best=1e9;for(var q:group){double d=q.position().distanceTo(at(b,pos[who]));if(d<best){best=d;near=q;}}
+            // He looks at whoever opened it, if they are still on the street; otherwise at the nearest reader.
+            ServerPlayer near=null;double best=1e9;for(var q:group){if(q.getStringUUID().equals(t.getString("OpenedBy"))){near=q;break;}double d=q.position().distanceTo(at(b,pos[who]));if(d<best){best=d;near=q;}}
             if(near!=null){t.putString("StareAt",near.getStringUUID());var own=own(near);own.putBoolean("Seen",true);save(near,own);}
             collectors(l,b,t,group);return;
         }
@@ -411,7 +412,7 @@ public final class NightCollection {
             var pos=where(t);if(t.getBoolean("Halted")||!upThePath(pos[0])||!upThePath(pos[1])){cue(p,CollectionTexts.LATCH);return true;}
             t.putInt("Panels",t.getInt("Panels")|bit(which));l.setBlock(at,CollectionBlock.of(CollectionBlock.Kind.PANEL,net.minecraft.core.Direction.NORTH,1),Block.UPDATE_CLIENTS);
             heard(p,Vec3.atCenterOf(at),SoundEvents.IRON_TRAPDOOR_OPEN,.7F,.8F);
-            own.putInt("Opened",own.getInt("Opened")+1);
+            own.putInt("Opened",own.getInt("Opened")+1);t.putString("OpenedBy",p.getStringUUID());
             cue(p,CollectionTexts.DARK);say(p,CollectionTexts.ANSWERS[k]);return true;
         }
         if((t.getInt("Released")&bit(which))!=0){cue(p,CollectionTexts.ONCE);return true;}
@@ -421,7 +422,9 @@ public final class NightCollection {
     }
     /** Something pulled out: it goes past into the dark, a porch light comes on, the reader keeps a thing from it, and the truck will stop for good. */
     public static void pull(ServerPlayer q,int which){
-        var b=base(q);if(b==null)return;var t=world(q.server);if(!t.getBoolean("AtStop")||(t.getInt("Panels")&bit(which))==0||(t.getInt("Released")&bit(which))!=0)return;
+        var b=base(q);if(b==null)return;var t=world(q.server);if(!t.getBoolean("AtStop")||(t.getInt("Panels")&bit(which))==0)return;
+        // Somebody else pulled first: nothing comes to this hand.
+        if((t.getInt("Released")&bit(which))!=0){cue(q,CollectionTexts.ONCE);return;}
         int k=t.getInt("Stop");var l=q.serverLevel();
         t.putInt("Released",t.getInt("Released")|bit(which));t.putBoolean("Halt",true);
         var own=own(q);own.putInt("Pulled",own.getInt("Pulled")+1);

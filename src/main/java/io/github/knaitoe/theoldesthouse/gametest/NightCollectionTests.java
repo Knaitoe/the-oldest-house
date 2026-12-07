@@ -75,6 +75,7 @@ public final class NightCollectionTests {
     @AfterBatch(batch="collection_mind") public static void done6(ServerLevel l){close();}
     @AfterBatch(batch="collection_panel") public static void done7(ServerLevel l){close();}
     @AfterBatch(batch="collection_walked") public static void done8(ServerLevel l){close();}
+    @AfterBatch(batch="collection_two_panel") public static void done9(ServerLevel l){close();}
 
     /** The place, its notice and its account, its door, and the depth and the yard it is dealt from. */
     @GameTest(template="empty",batch="collection_wired",timeoutTicks=400)
@@ -229,5 +230,30 @@ public final class NightCollectionTests {
                 NightCollection.edit(f.in.getServer(),t->t.putBoolean("Favor",true));alley(p[1]);}).thenIdle(3)
             .thenExecute(()->{h.assertTrue(f.own(p[1],P).getString("Outcome").equals(NightCollection.FAVOR),"the other has the favor");
                 h.assertTrue(f.own(p[0],P).getString("Outcome").equals(NightCollection.WALKED),"and the first still walked away");}));
+    }
+
+    /**
+     * Two readers at a panel: the one who opened it is the one the collector looks at, even with the other nearer him; the other's
+     * account does not say they left it open. Pulling after the first has, nothing comes to the second's hand.
+     */
+    @GameTest(template="empty",batch="collection_two_panel",timeoutTicks=4000)
+    public static void theCollectorLooksAtWhoeverOpenedThePanel(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};double up=NightCollection.bothUp(0);
+        built(h,f,s->{var q=toStop(h,f,s.thenExecute(()->{p[0]=f.player("collection_opener",P);p[1]=f.player("collection_bystander",P);watch(p[0],0);watch(p[1],0);}),0)
+                .thenExecute(()->stand(p[0],CollectionSite.panel(0,0).getX()+.5,0,-7.5));
+            q=clock(f,q,up+1).thenIdle(1).thenExecute(()->{
+                h.assertTrue(hand(p[0],CollectionSite.panel(0,0))&&CollectionBlock.stage(at(f,CollectionSite.panel(0,0)))==1,"the first reader opens it");
+                h.assertTrue(hand(p[0],CollectionSite.panel(0,0))&&Talk.waiting(p[0],NightCollection.PANEL_TALK),"and reaches in");
+                stand(p[1],CollectionSite.panel(0,0).getX()+.5,0,-7.5);
+                h.assertTrue(hand(p[1],CollectionSite.panel(0,0))&&Talk.waiting(p[1],NightCollection.PANEL_TALK),"the second reaches in too");
+                Talk.choose(p[0],CollectionTexts.PULL);Talk.choose(p[1],CollectionTexts.PULL);
+                h.assertTrue(f.own(p[0],P).getInt("Pulled")==1&&f.own(p[1],P).getInt("Pulled")==0,"only the first pull brings anything");
+                // The second stands near the gate, out of the collectors' way; the opener is further back along the pavement.
+                stand(p[1],CollectionSite.path(0)+4,0,-8.5);stand(p[0],CollectionSite.path(0)+9,0,-8.5);});
+            return q.thenWaitUntil(()->h.assertTrue(world(f).getInt("Stare")>0,"a collector comes back"))
+                .thenExecute(()->{var t=world(f);h.assertTrue(t.getString("StareAt").equals(p[0].getStringUUID()),"he looks at the one who opened it");
+                    h.assertTrue(f.own(p[0],P).getBoolean("Seen")&&!f.own(p[1],P).getBoolean("Seen"),"only they were seen");
+                    var own=f.own(p[1],P);own.putBoolean("Seen",true);
+                    h.assertTrue(text(CollectionTexts.account("collection_bystander",own)).contains("a panel somebody had left open"),"a reader who never opened it is not said to have");});});
     }
 }

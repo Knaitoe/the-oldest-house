@@ -64,7 +64,7 @@ public final class CollectionTexts {
         else if(bins>1)out.add("I wheeled "+bins+" bins back up their paths.");
         if(own.getBoolean("Heard"))out.add("Each time the hopper closed, something inside the truck answered the house.");
         if(own.getInt("Opened")>0)out.add("While the collectors were up a path, I opened a panel on the truck. It was dark in there.");
-        if(own.getBoolean("Seen"))out.add("One of them came back and shut the panel I had left open. He looked at me for a full second.");
+        if(own.getBoolean("Seen"))out.add(own.getInt("Opened")>0?"One of them came back and shut the panel I had left open. He looked at me for a full second.":"One of them came back and shut a panel somebody had left open. He looked at me for a full second.");
         int pulled=own.getInt("Pulled"),lights=own.getInt("Lights");
         switch(own.getString("Outcome")){
             case FAVOR->out.add("The three bins were back. Upstairs at number 4 a light went on, and off again, and I left by the alley.");
