@@ -106,6 +106,13 @@ public final class LowryHours {
     static int thin(UntilEvening.Run r){
         int m=0;for(int w=0;w<LowryBox.SIX;w++)m|=LowryCamp.thin(LowryCamp.state(r.need[w],r.warmth[w]))<<(2*w);return m;
     }
+    /** 0.4.789: how each of the six is (LowryCamp.state), three bits each by who, for how they sit (LowryPeople.State's {@code how}): the
+     * dying as dying, whatever has reached them since; the dead as well, their bodies placed apart. */
+    static int how(UntilEvening.Run r){
+        int m=0;
+        for(int w=0;w<LowryBox.SIX;w++)m|=(LowryDeaths.gone(r,w)?LowryCamp.WELL:r.dying.containsKey(w)?LowryCamp.DYING:LowryCamp.state(r.need[w],r.warmth[w]))<<(3*w);
+        return m;
+    }
     /** For tests: whether one of the six lies dead where they fell; whether they are dying; how many of the day's quarters have passed. */
     public static boolean body(BlockPos b,int who){var r=UntilEvening.run(b);return r!=null&&r.bodies.contains(who);}
     public static boolean dying(BlockPos b,int who){var r=UntilEvening.run(b);return r!=null&&r.dying.containsKey(who);}
@@ -119,6 +126,8 @@ public final class LowryHours {
         t.putIntArray("Bodies",r.bodies.stream().mapToInt(Integer::intValue).toArray());
         t.putIntArray("Stilled",r.stilled.stream().mapToInt(Integer::intValue).toArray());
         var of=new CompoundTag();for(var e:r.dyingOf.entrySet())of.putInt(Integer.toString(e.getKey()),e.getValue());t.put("DyingOf",of);
+        // 0.4.789: the midday meal, by ticks since it, as the clock stands while the copy is empty.
+        t.putLong("AteAt",r.ateAt<0?-1:Math.max(0,r.now-r.ateAt));t.putLong("Eating",r.eating);
     }
     /** A stay saved before 0.4.788 has none of these: its six are warm, no fire is lit, and its day counts as stepped, since its dawn
      * charged the day's fall the old way. */
@@ -132,6 +141,7 @@ public final class LowryHours {
         for(var k:d.getAllKeys()){int w;try{w=Integer.parseInt(k);}catch(NumberFormatException x){continue;}if(w>=0&&w<LowryBox.SIX)r.dying.put(w,r.now+Math.max(0,d.getLong(k)));}
         r.bodies.clear();for(int w:t.getIntArray("Bodies"))if(w>=0&&w<LowryBox.SIX)r.bodies.add(w);
         r.stilled.clear();for(int w:t.getIntArray("Stilled"))if(w>=0&&w<LowryBox.SIX)r.stilled.add(w);
+        long ate=t.contains("AteAt")?t.getLong("AteAt"):-1;r.ateAt=ate<0?-1:r.now-ate;r.eating=t.getLong("Eating")&0x3FL;
         r.dyingOf.clear();var of=t.getCompound("DyingOf");
         for(var k:of.getAllKeys()){int w;try{w=Integer.parseInt(k);}catch(NumberFormatException x){continue;}int c=of.getInt(k);if(r.dying.containsKey(w)&&(c==LowryDeaths.HUNGER||c==LowryDeaths.COLD))r.dyingOf.put(w,c);}
     }

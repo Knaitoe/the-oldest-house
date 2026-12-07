@@ -59,6 +59,8 @@ public final class LowryPeople {
     /** A body carried: how far apart its two bearers walk, a full-grown body between them (LowryScenes, client.LowryPoseProof), and how
      * high it is held off the floor. The one who drags a body walks this far from it. */
     public static final double SPAN=2.2,BORNE_Y=.62,DRAG_GAP=1.45;
+    /** 0.4.789: how long the six are seen eating their midday meal, in ticks. */
+    public static final int EAT_FOR=100;
     /** Whether one in this gesture is off any seat they are over: on the floor, carried, carrying, kneeling or standing to a task. */
     public static boolean offSeat(int gesture){return gesture>=FLOOR&&gesture<=CUT;}
     /** Whether one in this gesture lies on the floor. The borne body lies as they do, but held up between its bearers. */
@@ -100,8 +102,12 @@ public final class LowryPeople {
      */
     /** 0.4.777: {@code doors}, whether the bay doors are open on day 19 (LowryLast). 0.4.788: {@code bodies}, the dead of the reader's camp
      * whose bodies lie where they fell, a mask as {@code gone} is (LowryHours); and {@code thin}, how thin each of the six is by how they
-     * are, two bits each by who. */
-    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin){}
+     * are, two bits each by who. 0.4.789: {@code how}, how each of the six is (LowryCamp.state), three bits each by who, the dead as well;
+     * and {@code eating}, a mask of those eating their midday meal now. */
+    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating){}
+    /** 0.4.789: {@code how} with all six well. */
+    public static final int ALL_WELL=allWell();
+    private static int allWell(){int m=0;for(int w=0;w<6;w++)m|=LowryCamp.WELL<<(3*w);return m;}
     /** Where one of them is, from the copy's base: their feet, which way they face, and how they hold themselves. */
     public record Spot(Vec3 at,float yaw,int gesture){}
 
@@ -151,8 +157,19 @@ public final class LowryPeople {
         if(who==WALKER&&s.walked())return null;
         // 0.4.776: from day 14 the fed camp keeps the break room (LowryStaff).
         if(s.day()>=LowryStaff.BROKEN_ON&&camp(who)==Camp.CORLISS){var in=LowryStaff.spot(who,s.evening());if(in!=null)return in;}
-        return seat(s.day()==0?DAY1[who]:DAY2[who],s.evening()?DOZE:gesture(who));
+        var c=s.day()==0?DAY1[who]:DAY2[who];
+        if(!ashby(who))return seat(c,s.evening()?DOZE:gesture(who));
+        // 0.4.789: the six sit by how they are. The failing and the dying shiver, and cannot sleep for it; the weak lie curled across their
+        // own chair's two seats by day; those with something to eat at midday eat it where they sit.
+        int how=s.how()>>>(3*who)&7;boolean cold=how<=LowryCamp.FAILING;
+        if(s.evening())return seat(c,cold?SHIVER:DOZE);
+        if(how==LowryCamp.WEAK)return across(c);
+        if((s.eating()>>>who&1L)!=0)return seat(c,EAT);
+        return seat(c,cold?SHIVER:gesture(who));
     }
+    /** 0.4.789: lying curled across both seats of a chair cell (ACROSS): the cell's middle, facing as the row faces; the renderer lays the
+     * body along the row. */
+    static Spot across(int[] c){return new Spot(new Vec3(c[0]+.5,0,c[1]+.5),rowFacing(c[0],c[1]).toYRot(),ACROSS);}
 
     /** The one {@code who} loaded in the copy, any second one discarded. */
     public static @Nullable LiteraryActor find(ServerLevel l,BlockPos base,int who){return all(l,base)[who];}

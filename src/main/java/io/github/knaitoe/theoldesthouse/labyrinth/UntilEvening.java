@@ -130,7 +130,9 @@ public final class UntilEvening {
          * lies where they fell; and of those, who died in the waking day. What each of the dying is dying of, hunger or cold, as it was
          * when they reached nothing. */
         final int[] warmth=new int[LowryBox.SIX];int quarter,heat=-1,stage;
-        final Map<Integer,Long> dying=new java.util.TreeMap<>();final Map<Integer,Integer> dyingOf=new java.util.TreeMap<>();final Set<Integer> bodies=new java.util.TreeSet<>(),stilled=new java.util.TreeSet<>();
+        final Map<Integer,Long> dying=new java.util.TreeMap<>();final Map<Integer,Integer> dyingOf=new java.util.TreeMap<>();
+        /** 0.4.789 (LowryPeople): when the last midday meal was eaten, and who of the six had something to eat at it, as a mask. */
+        long ateAt=-1,eating;final Set<Integer> bodies=new java.util.TreeSet<>(),stilled=new java.util.TreeSet<>();
         /** 0.4.788 (LowryRegard): what each of the six thinks of each reader, by reader, by who. */
         final Map<UUID,int[]> regard=new HashMap<>();
         /** 0.4.788 (LowryCount): whether Odile has given the count over. */
@@ -178,7 +180,7 @@ public final class UntilEvening {
      * lying toward the bay doors. From day 2 nobody else sits there (LowryPeople's day-2 seats). */
     public static final int[][] OWN={{-14,-171},{-14,-169},{-14,-167},{-14,-165},{-12,-171},{-12,-164}};
     /** Where the copy is, as its people see it. */
-    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r)||r.nightAt>=0,LowryDeaths.mask(r),r.doorsAt>=0,LowryDeaths.bodies(r),LowryHours.thin(r));}
+    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r)||r.nightAt>=0,LowryDeaths.mask(r),r.doorsAt>=0,LowryDeaths.bodies(r),LowryHours.thin(r),LowryHours.how(r),r.ateAt>=0&&r.now-r.ateAt<LowryPeople.EAT_FOR?r.eating:0L);}
     /** For tests: the people's view of a copy, or null if it is not running. */
     @Nullable public static LowryPeople.State people(BlockPos b){var r=run(b);return r==null?null:state(r);}
     /** Whether this place has anything going on in memory; a reader who logs back in where it has not arrives again. */
@@ -539,7 +541,12 @@ public final class UntilEvening {
     }
     /** The midday meal: the six eat what is in their laps, and the camp's stage is worked out. 0.4.788: in the waking day at
      * {@link LowryBox#EAT_AT}, or, if the night comes first, as the night steps the hours of the day past it (LowryHours.finish). */
-    static void meal(ServerLevel l,Run r){r.ate=r.day;for(int w=0;w<LowryBox.SIX;w++)LowryBox.eat(r,w);LowryHours.stage(r);LowryBox.shares(l,r);save(l,r);}
+    static void meal(ServerLevel l,Run r){
+        // 0.4.789: who had something to eat, to be seen eating it (LowryPeople).
+        long m=0;for(int w=0;w<LowryBox.SIX;w++)if(!r.share.get(w).isEmpty()&&!r.dying.containsKey(w)&&!LowryDeaths.gone(r,w))m|=1L<<w;
+        r.eating=m;r.ateAt=r.now;
+        r.ate=r.day;for(int w=0;w<LowryBox.SIX;w++)LowryBox.eat(r,w);LowryHours.stage(r);LowryBox.shares(l,r);save(l,r);
+    }
     /** The night: the dark for every reader in the copy not already lying in it. 0.4.775: with a reader on watch, a watch night
      * (LowryWatch): the watchers' dark is short and their lights low, and everyone else's dark is held to the dawn. */
     static void night(ServerLevel l,Run r,List<ServerPlayer> in){

@@ -18,6 +18,19 @@ public final class UntilEveningSceneTests {
     private UntilEveningSceneTests(){}
     private static final LabyrinthPlace P=LabyrinthPlace.UNTIL_EVENING;
     @AfterBatch(batch="until_evening_scene_slat") public static void slat(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_scene_across") public static void across(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_scene_shiver") public static void shiver(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_scene_eat") public static void eat(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_scene_empty_lap") public static void emptyLap(ServerLevel l){UntilEveningTests.close();}
+
+    /** The reader turned to face away from one of Lowry's people, so that they can be moved unseen. */
+    static void away(ServerPlayer p,LiteraryActor a){
+        float yaw=(float)(Math.toDegrees(Math.atan2(p.getZ()-a.getZ(),p.getX()-a.getX()))-90);
+        p.teleportTo(p.serverLevel(),p.getX(),p.getY(),p.getZ(),java.util.Set.of(),yaw,0);
+    }
+    /** The state as it would be with all of the six well and nobody eating. */
+    static LowryPeople.State well(LowryPeople.State s){return new LowryPeople.State(s.leg(),s.off(),s.day(),s.walked(),s.evening(),s.gone(),s.doors(),s.bodies(),s.thin(),LowryPeople.ALL_WELL,0L);}
+    static int gesture(ServerLevel l,net.minecraft.core.BlockPos b,int who){var a=LowryPeople.find(l,b,who);return a==null?-1:a.gesture();}
 
     /** The camp's new poses are each their own gesture, none taken from those before, and the ones on the floor say so. */
     @GameTest(template="empty",batch="until_evening_scene_poses")
@@ -65,6 +78,74 @@ public final class UntilEveningSceneTests {
                 h.assertTrue(UntilEveningFireTests.use(f,c[0],UntilEveningFireTests.ours(f)),"burned");
                 h.assertTrue(LowryFire.heat(b)==LowryCamp.HEAT_PER,"lit by it: "+LowryFire.heat(b));
                 h.assertTrue(c[0].getMainHandItem().isEmpty(),"gone into the fire");})
+            .thenSucceed();
+    }
+
+    /** The weak of the six lie curled across their own chair's two seats by day, and in no one else's: Ro, at five of food on day 7. */
+    @GameTest(template="empty",batch="until_evening_scene_across",timeoutTicks=4000)
+    public static void theWeakLieAcross(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"sceneacross")
+            .thenExecute(()->UntilEvening.toDay(l,f.base(P),3))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.RO),"Ro in his seat"))
+            .thenExecute(()->{var b=f.base(P);LowryBox.need(b,LowryPeople.RO,5);
+                var s=UntilEvening.people(b);var spot=LowryPeople.spot(s,LowryPeople.RO);var seat=LowryPeople.spot(well(s),LowryPeople.RO);
+                h.assertTrue(spot.gesture()==LowryPeople.ACROSS,"across: "+spot.gesture());
+                h.assertTrue(Math.floor(spot.at().x)==Math.floor(seat.at().x)&&Math.floor(spot.at().z)==Math.floor(seat.at().z),"in his own chair: "+spot.at()+" "+seat.at());
+                h.assertTrue(Math.abs(spot.at().x%1)==.5&&Math.abs(spot.at().z%1)==.5,"at its middle: "+spot.at());
+                for(int w=0;w<LowryPeople.CAST;w++){var o=w==LowryPeople.RO?null:LowryPeople.spot(s,w);
+                    if(o!=null)h.assertFalse(Math.floor(o.at().x)==Math.floor(spot.at().x)&&Math.floor(o.at().z)==Math.floor(spot.at().z)&&Math.abs(o.at().y-spot.at().y)<1,"nobody else in it: "+w);}
+                away(c[0],LowryPeople.find(l,b,LowryPeople.RO));})
+            .thenWaitUntil(()->h.assertTrue(gesture(l,f.base(P),LowryPeople.RO)==LowryPeople.ACROSS&&UntilEveningPeopleTests.placed(f,LowryPeople.RO),"Ro lies across"))
+            .thenSucceed();
+    }
+    /** The failing of the six shiver by day, and go on shivering in the evening while the rest doze. */
+    @GameTest(template="empty",batch="until_evening_scene_shiver",timeoutTicks=4000)
+    public static void theFailingShiver(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"sceneshiver")
+            .thenExecute(()->UntilEvening.toDay(l,f.base(P),3))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.TRAN),"Mrs. Tran in her seat"))
+            .thenExecute(()->{var b=f.base(P);LowryHours.warmth(b,LowryPeople.TRAN,2);
+                h.assertTrue(LowryPeople.spot(UntilEvening.people(b),LowryPeople.TRAN).gesture()==LowryPeople.SHIVER,"shivering");})
+            .thenWaitUntil(()->h.assertTrue(gesture(l,f.base(P),LowryPeople.TRAN)==LowryPeople.SHIVER,"she shivers"))
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),UntilEvening.DAY_LENGTH))
+            .thenWaitUntil(()->h.assertTrue(LowryHours.quarter(f.base(P))==LowryCamp.QUARTERS,"the day's hours stepped"))
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(UntilEvening.evening(b),"evening");LowryHours.warmth(b,LowryPeople.TRAN,2);
+                var s=UntilEvening.people(b);
+                h.assertTrue(LowryPeople.spot(s,LowryPeople.TRAN).gesture()==LowryPeople.SHIVER,"shivering in the evening");
+                h.assertTrue(LowryPeople.spot(s,LowryPeople.DANIEL).gesture()==LowryPeople.DOZE,"the rest doze");})
+            .thenSucceed();
+    }
+    /** At midday the six eat with it in their hands, Daniel a candy bar and Walt crackers, and after a while sit as before, hands empty. */
+    @GameTest(template="empty",batch="until_evening_scene_eat",timeoutTicks=4000)
+    public static void theyEatWithItInHand(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"sceneeat")
+            .thenExecute(()->{UntilEveningCampTests.toFour(f,c);LowryRation.setOut(l,f.base(P));})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.DANIEL)&&UntilEveningPeopleTests.placed(f,LowryPeople.WALT),"in their seats"))
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryBox.EAT_AT))
+            .thenWaitUntil(()->{var b=f.base(P);var d=LowryPeople.find(l,b,LowryPeople.DANIEL);var w=LowryPeople.find(l,b,LowryPeople.WALT);
+                h.assertTrue(d.gesture()==LowryPeople.EAT&&d.getMainHandItem().is(LowryRegistry.CANDY.get()),"Daniel eats a candy bar");
+                h.assertTrue(w.gesture()==LowryPeople.EAT&&w.getMainHandItem().is(LowryRegistry.CRACKERS.get()),"Walt eats crackers");})
+            .thenWaitUntil(()->{var b=f.base(P);var d=LowryPeople.find(l,b,LowryPeople.DANIEL);var w=LowryPeople.find(l,b,LowryPeople.WALT);
+                h.assertTrue(d.gesture()==LowryPeople.SIT&&d.getMainHandItem().isEmpty(),"Daniel done: "+d.gesture());
+                h.assertTrue(w.gesture()==LowryPeople.PAD&&w.getMainHandItem().isEmpty(),"Walt done: "+w.gesture());})
+            .thenSucceed();
+    }
+    /** One with nothing in their lap at midday does not eat: Odile, whose share is in Walt's. */
+    @GameTest(template="empty",batch="until_evening_scene_empty_lap",timeoutTicks=4000)
+    public static void nobodyEatsWithAnEmptyLap(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"sceneemptylap")
+            .thenExecute(()->{UntilEveningCampTests.toFour(f,c);LowryRation.setOut(l,f.base(P));
+                h.assertTrue(LowryBox.share(f.base(P),LowryPeople.ODILE).isEmpty(),"nothing in her lap");})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.ODILE)&&UntilEveningPeopleTests.placed(f,LowryPeople.DANIEL),"in their seats"))
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryBox.EAT_AT))
+            .thenWaitUntil(()->h.assertTrue(gesture(l,f.base(P),LowryPeople.DANIEL)==LowryPeople.EAT,"Daniel eats"))
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(gesture(l,b,LowryPeople.ODILE)!=LowryPeople.EAT,"Odile does not");
+                h.assertTrue((UntilEvening.people(b).eating()>>>LowryPeople.ODILE&1L)==0,"not among the eating");})
             .thenSucceed();
     }
 }
