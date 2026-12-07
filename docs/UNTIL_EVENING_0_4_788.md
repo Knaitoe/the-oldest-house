@@ -36,14 +36,15 @@ until part 4.
 ## The bodies
 
 Death comes at any hour, not only at the dawn. One of the six who reaches nothing says their last words where they sit, and 60 ticks
-on they are still:
+on they are still, of whichever gave out first, hunger or cold, whatever reaches them in those ticks; past eating, they take nothing
+from their lap. One still in their last words when the night comes is still as it comes, on the day they spoke:
 
 - Odile: *"Give it to the boy. Whatever I had."*
 - Ro: *"Don't let them have my coat."*
 - Mrs. Tran: *"Daniel. Daniel, come here."*
 - Daniel: *"I'm cold, Mama."*
 
-Walt and Benny have none. The body stays where it fell, in its seat, lying across it, until part 3 carries it.
+Walt and Benny have none. The body stays where it fell, slumped in its seat, until part 3 carries it.
 A reader who talks to it is told *"Name doesn't move."* A death the room heard in the waking day is not said again the next morning.
 Daniel's morning line is now *"Daniel went in the night. He's still in his chair."*
 
@@ -78,8 +79,8 @@ something) or +1 given more (one above). Nothing acts on it yet; later parts do.
 
 ## The count
 
-On day 2, from 600 ticks into the day, Odile gives the count to the reader in the waiting room nearest her, if she is living and
-awake, once:
+From day 2, 600 ticks into any waking day, Odile gives the count to the reader in the waiting room nearest her, if she is living and
+awake, once (a day 2 the readers sleep through is not the end of it):
 
 > *"I can't keep it. I'll give it all to the boy, I know I will. You do it."*
 
@@ -96,7 +97,7 @@ will do it if nobody does."* (once Odile is gone, *"The box is to be shared out.
 themselves."*).
 
 While the morning's ration is still to be set, a hand on the camp's box opens the ration instead of the box: a sheet with a row for
-each of the living six, in the order they sit, and each reader there to be fed, each with how they are, a minus, their share and a
+each of the living six, in cast order, and each reader there to be fed, each with how they are, a minus, their share and a
 plus. The shares start even, two things each on days 4 and 7 and one after, while the box lasts. Under them: *"In the box: X. Set
 out: Y."*, and Y cannot go over X. *"Set it out"* sets it; *"Not now"* or Escape closes it, and the box shows it again until somebody
 sets it.
@@ -170,10 +171,27 @@ Calls made while building, each with what it costs if wrong:
 - A spectating reader has no row and no share. Before, a spectating reader had a share.
 - The panel's title has no day number, so the client does not load the server's stay.
 
+## After the review
+
+A review of the whole part found these, each fixed and proved by a test that failed first:
+
+- A night that came before midday stepped the day's hours without the meal, so one of the six fed in their lap could starve before
+  the dawn ate it. The night now steps the hours with the meal in its place among them, before the second quarter's fall.
+- One fed in their last words died of cold, since the cause was read as they went still. It is now what gave out first, kept from
+  the moment they reached nothing (saved with the stay), and the dying no longer eat.
+- One in their last words as the night came was found in the morning, dated to the next day. They are now still as the night comes.
+- The count was given only on day 2, so a day 2 slept through lost it. Odile now gives it on any waking day from day 2.
+- A stay saved before 0.4.788, after the power went, came back with a cold bin. Its fire now comes back lit, full.
+- The account said every death of the six was in the night. One in the waking day is now on its day: *"Odile starved on day 10."*;
+  one found in the morning is still *"in the night before day N"*.
+- A ration that set out nothing at all, from a box with something in it, left none of the six short. Each of them is now.
+
 ## How it is proved
 
-`UntilEveningCampTests` (30 tests): the rules as plain arithmetic; the hours, the skipped days and deaths at any hour; the floors; an
+`UntilEveningCampTests` (37 tests): the rules as plain arithmetic; the hours, the skipped days and deaths at any hour; the floors; an
 old save and a forgotten copy; the fire burning down, the cold and the cold that kills; the paintings by how they are; the stage;
 regard for each reader apart; the count handed over, what it says, and passing it from hand to hand; and the ration: the panel in
 the morning, a reader's set, Odile's, the hungriest's, only the first set kept, a set the box cannot fill, and a reader at the table.
-The tests that read the shares after a dawn now set the morning out first, as Odile would (`LowryRation.setOut`).
+The tests that read the shares after a dawn now set the morning out first, as Odile would (`LowryRation.setOut`). Seven more prove the
+review's fixes below, and the old-save test now takes the camp's keys out after the copy is let go, not before (letting it go saves
+it).

@@ -81,7 +81,7 @@ public final class LowryRation {
         if(!due(r)||day!=r.day){LowryQuarters.tell(p,LowryTexts.RATION_SET);return;}
         var rows=rows(l,r);
         if(!fed(r,p)||!fits(rows,ids,shares,LowryBox.count(r.box))){LowryQuarters.tell(p,LowryTexts.RATION_WRONG);return;}
-        var given=new int[rows.size()];
+        var given=new int[rows.size()];int held=LowryBox.count(r.box);
         for(int i=0;i<ids.length;i++)for(int j=0;j<rows.size();j++)if(rows.get(j).id()==ids[i])given[j]=shares[i];
         var d=LabyrinthData.get(p.server);var in=UntilEvening.readers(l,r.base);
         for(int j=0;j<rows.size();j++){
@@ -100,7 +100,9 @@ public final class LowryRation {
         }
         // Each of the six, as they were given against everyone's shares, thinks better or worse of who set them.
         var judged=LowryCamp.judge(given);
-        for(int j=0;j<rows.size();j++)if(rows.get(j).reader()==null)LowryRegard.change(r,p.getUUID(),rows.get(j).id(),judged[j]);
+        // Nothing at all set out, from a box with something in it, leaves every one of them short.
+        boolean none=held>0&&java.util.Arrays.stream(given).allMatch(n->n<=0);
+        for(int j=0;j<rows.size();j++)if(rows.get(j).reader()==null)LowryRegard.change(r,p.getUUID(),rows.get(j).id(),none?LowryCamp.SHORT:judged[j]);
         r.rationed=r.day;LowryBox.shares(l,r);UntilEvening.save(l,r);
     }
     /** Whether a set names only rows of the panel, each once, with no share below nothing and no more than the box holds in all. */

@@ -25,11 +25,17 @@ public final class LowryAccount {
     /** The Ashby six and Lyle, whose goings the account gives. */
     private static final int[] CAMP={LowryPeople.WALT,LowryPeople.ODILE,LowryPeople.BENNY,LowryPeople.RO,LowryPeople.TRAN,LowryPeople.DANIEL,LowryPeople.LYLE};
 
+    /** For tests: what the account would keep of the camp's dead, as the copy stands. */
+    public static CompoundTag camp(net.minecraft.core.BlockPos b){var r=UntilEvening.run(b);return r==null?new CompoundTag():camp(r);}
+    /** Who of the camp is gone: the day index, what of, and 0.4.788's 1 for one who died in the waking day (LowryHours), by who. */
+    static CompoundTag camp(UntilEvening.Run r){
+        var camp=new CompoundTag();
+        for(int w:CAMP){var g=r.gone.get(w);if(g!=null&&g.length>=2)camp.putIntArray(Integer.toString(w),new int[]{g[0],g[1],r.stilled.contains(w)?1:0});}
+        return camp;
+    }
     /** At the bus out: who of the camp was gone and how, the stand, the receipt's date and the plate carried out. */
     static void facts(UntilEvening.Run r,ServerPlayer p,CompoundTag own){
-        var camp=new CompoundTag();
-        for(int w:CAMP){var g=r.gone.get(w);if(g!=null&&g.length>=2)camp.putIntArray(Integer.toString(w),new int[]{g[0],g[1]});}
-        own.put("Camp",camp);own.putInt("StandBy",r.stand);own.remove("ReceiptDay");own.remove("PlateOut");
+        own.put("Camp",camp(r));own.putInt("StandBy",r.stand);own.remove("ReceiptDay");own.remove("PlateOut");
         long at=-1;var inv=p.getInventory();
         for(int i=0;i<inv.getContainerSize();i++){
             var s=inv.getItem(i);
@@ -144,10 +150,12 @@ public final class LowryAccount {
         var s=new ArrayList<String>();var camp=own.getCompound("Camp");
         for(int w:CAMP){
             var g=camp.getIntArray(Integer.toString(w));if(g.length<2)continue;String n=name(w);int d=board(g[0]);
+            // 0.4.788: one who died in the waking day died on it; one found in the morning, in the night before.
+            String when=g.length>2&&g[2]==1?" on day "+d+".":" in the night before day "+d+".";
             switch(g[1]){
-                case LowryDeaths.HUNGER->s.add(n+" starved, in the night before day "+d+".");
-                case LowryDeaths.COLD->s.add("The cold took "+n+" in the night before day "+d+".");
-                case LowryDeaths.SICK->s.add(n+" had been sick, and died in the night before day "+d+".");
+                case LowryDeaths.HUNGER->s.add(n+" starved"+(g.length>2&&g[2]==1?"":",")+when);
+                case LowryDeaths.COLD->s.add("The cold took "+n+when);
+                case LowryDeaths.SICK->s.add(n+" had been sick, and died"+when);
                 // Ro and Lyle go with Rudd on the last day, and the stand says so.
                 case LowryDeaths.TAKEN->{if(g[0]<UntilEvening.LAST)s.add(n+" went through the staff door with Rudd on day "+d+".");}
                 default->s.add(n+" was gone by day "+d+".");

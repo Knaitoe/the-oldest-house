@@ -34,10 +34,18 @@ public final class LowryHours {
         }
         if(changed){LowryBox.shares(l,r);UntilEvening.save(l,r);}
     }
-    /** As the night begins: the quarters left of the day, unseen. Whoever reaches nothing in them is dying, and dies at the dawn. */
+    /** As the night begins: whoever is in their last words is still now, on the day they spoke them; then the quarters left of the day,
+     * unseen, with the midday meal in its place among them if the night came before it. Whoever reaches nothing in them is dying, and
+     * dies at the dawn. */
     static void finish(ServerLevel l,UntilEvening.Run r){
         if(r.day>=UntilEvening.LAST)return;
-        while(r.quarter<LowryCamp.QUARTERS){r.quarter++;step(l,r,r.quarter,false);}
+        for(var w:List.copyOf(r.dying.keySet()))if(still(r,w))r.stilled.add(w);
+        r.dying.clear();r.dyingOf.clear();
+        while(r.quarter<LowryCamp.QUARTERS){
+            if(r.ate<r.day&&(r.quarter+1)*QUARTER>=LowryBox.EAT_AT)UntilEvening.meal(l,r);
+            r.quarter++;step(l,r,r.quarter,false);
+        }
+        if(r.ate<r.day)UntilEvening.meal(l,r);
     }
     /** At the dawn, the board turned from day index {@code from}: four quarters for each day it skipped, unseen; then the dying die, found
      * this morning; and the new day begins at its first quarter. */
@@ -45,7 +53,7 @@ public final class LowryHours {
         int was=UntilEvening.BOARD[Math.max(0,Math.min(UntilEvening.BOARD.length-1,from))];
         for(int d=UntilEvening.BOARD[r.day]-was-1;d>0;d--)for(int q=1;q<=LowryCamp.QUARTERS;q++)step(l,r,q,false);
         for(var w:List.copyOf(r.dying.keySet()))still(r,w);
-        r.dying.clear();r.quarter=0;
+        r.dying.clear();r.dyingOf.clear();r.quarter=0;
         // And at every dawn, the floors kept whatever else took from them (day 19's dawn steps nothing).
         for(int w=0;w<LowryBox.SIX;w++)if(floored(w)){r.need[w]=Math.max(1,r.need[w]);r.warmth[w]=Math.max(1,r.warmth[w]);}
     }
@@ -66,6 +74,8 @@ public final class LowryHours {
     /** One of the six reaches nothing. Seen, in the waking day: their last words where they sit, and stillness {@link #STILL} after.
      * Unseen: stillness at the next settling. */
     private static void dying(ServerLevel l,UntilEvening.Run r,int w,boolean live){
+        // What gave out first is what they die of, whatever reaches them after.
+        r.dyingOf.put(w,r.need[w]<=0?LowryDeaths.HUNGER:LowryDeaths.COLD);
         if(!live){r.dying.put(w,r.now);return;}
         r.dying.put(w,r.now+STILL);
         var line=LowryTexts.LAST_WORDS[w];var a=LowryPeople.find(l,r.base,w);
@@ -74,8 +84,9 @@ public final class LowryHours {
     /** One of the dying dies, of whichever gave out first, and their body stays where they were; nothing is left in their lap. True if
      * they died now. */
     private static boolean still(UntilEvening.Run r,int w){
+        Integer of=r.dyingOf.remove(w);
         if(LowryDeaths.gone(r,w))return false;
-        LowryDeaths.fall(r,w,r.need[w]<=0?LowryDeaths.HUNGER:LowryDeaths.COLD);r.share.get(w).clear();
+        LowryDeaths.fall(r,w,of!=null?of:r.need[w]<=0?LowryDeaths.HUNGER:LowryDeaths.COLD);r.share.get(w).clear();
         return true;
     }
 
@@ -107,17 +118,21 @@ public final class LowryHours {
         var d=new CompoundTag();for(var e:r.dying.entrySet())d.putLong(Integer.toString(e.getKey()),Math.max(0,e.getValue()-r.now));t.put("Dying",d);
         t.putIntArray("Bodies",r.bodies.stream().mapToInt(Integer::intValue).toArray());
         t.putIntArray("Stilled",r.stilled.stream().mapToInt(Integer::intValue).toArray());
+        var of=new CompoundTag();for(var e:r.dyingOf.entrySet())of.putInt(Integer.toString(e.getKey()),e.getValue());t.put("DyingOf",of);
     }
     /** A stay saved before 0.4.788 has none of these: its six are warm, no fire is lit, and its day counts as stepped, since its dawn
      * charged the day's fall the old way. */
     static void restore(UntilEvening.Run r,CompoundTag t){
         if(t.contains("Warmth")){var w=t.getIntArray("Warmth");for(int i=0;i<Math.min(LowryBox.SIX,w.length);i++)r.warmth[i]=Math.max(0,Math.min(LowryCamp.MAX,w[i]));}
         r.quarter=t.contains("Quarter")?Math.max(0,Math.min(LowryCamp.QUARTERS,t.getInt("Quarter"))):LowryCamp.QUARTERS;
-        r.heat=t.contains("Heat")?Math.max(-1,t.getInt("Heat")):-1;
+        // A stay saved before 0.4.788 after the power went had its slats lit then: its fire is lit, full, as the power going lights it.
+        r.heat=t.contains("Heat")?Math.max(-1,t.getInt("Heat")):t.contains("Power")&&!t.getBoolean("Power")?LowryFire.SLATS*LowryCamp.HEAT_PER:-1;
         r.stage=Math.max(0,Math.min(4,t.getInt("Stage")));
         r.dying.clear();var d=t.getCompound("Dying");
         for(var k:d.getAllKeys()){int w;try{w=Integer.parseInt(k);}catch(NumberFormatException x){continue;}if(w>=0&&w<LowryBox.SIX)r.dying.put(w,r.now+Math.max(0,d.getLong(k)));}
         r.bodies.clear();for(int w:t.getIntArray("Bodies"))if(w>=0&&w<LowryBox.SIX)r.bodies.add(w);
         r.stilled.clear();for(int w:t.getIntArray("Stilled"))if(w>=0&&w<LowryBox.SIX)r.stilled.add(w);
+        r.dyingOf.clear();var of=t.getCompound("DyingOf");
+        for(var k:of.getAllKeys()){int w;try{w=Integer.parseInt(k);}catch(NumberFormatException x){continue;}int c=of.getInt(k);if(r.dying.containsKey(w)&&(c==LowryDeaths.HUNGER||c==LowryDeaths.COLD))r.dyingOf.put(w,c);}
     }
 }

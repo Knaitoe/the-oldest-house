@@ -188,9 +188,10 @@ public final class LowryBox {
         if(LowryDeaths.gone(r,who))return;
         for(int i=0;i<n;i++){var s=take(r.box);if(s.isEmpty())return;r.share.get(who).add(s);}
     }
-    /** One of the Ashby six eats what is in their lap: their gauge rises by its nourishment, to the most there is, and the lap is empty. */
+    /** One of the Ashby six eats what is in their lap: their gauge rises by its nourishment, to the most there is, and the lap is empty.
+     * 0.4.788: not one of the dying, who is past eating (LowryHours). */
     static void eat(UntilEvening.Run r,int who){
-        var lap=r.share.get(who);if(lap.isEmpty())return;
+        var lap=r.share.get(who);if(lap.isEmpty()||r.dying.containsKey(who))return;
         int n=0;for(var s:lap){var food=s.get(DataComponents.FOOD);if(food!=null)n+=food.nutrition()*s.getCount();}
         r.need[who]=Math.min(LowryHunger.MAX,r.need[who]+n);lap.clear();
     }

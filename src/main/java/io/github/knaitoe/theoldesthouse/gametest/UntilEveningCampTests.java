@@ -41,6 +41,12 @@ public final class UntilEveningCampTests {
     @AfterBatch(batch="until_evening_camp_ration_first") public static void rationFirst(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_camp_ration_refused") public static void rationRefused(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_camp_ration_table") public static void rationTable(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_early_night") public static void earlyNight(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_cause") public static void cause(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_nightfall") public static void nightfall(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_count_later") public static void countLater(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_old_fire") public static void oldFire(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_nothing") public static void nothing(ServerLevel l){UntilEveningTests.close();}
 
     /** {@code n} dawns, each morning's ration set out as Odile would (LowryRation). */
     static void dawns(LiteraryTests.Fixture f,int n){for(int i=0;i<n;i++){UntilEvening.dawnNow(f.level(P),f.base(P));LowryRation.setOut(f.level(P),f.base(P));}}
@@ -185,16 +191,21 @@ public final class UntilEveningCampTests {
                     h.assertTrue(LowryBox.need(b,w)>=1&&LowryHours.warmth(b,w)>=1,LowryTexts.NAMES[w]+" above nothing: "+LowryBox.need(b,w)+", "+LowryHours.warmth(b,w));}})
             .thenSucceed();
     }
+    /** Lets the copy go from memory (which saves it) and then takes the camp's keys out of what was saved, as a stay saved before
+     * 0.4.788 would have it. */
+    static void asBefore(ServerLevel l,net.minecraft.core.BlockPos b){
+        UntilEvening.forget(l,b);
+        var all=LabyrinthData.get(l.getServer()).state("until_evening_ride");var t=all.getCompound(Long.toString(b.asLong()));
+        for(var k:new String[]{"Warmth","Heat","Rationed","Quarter","Stage","Dying","Bodies","Stilled","DyingOf"})t.remove(k);
+        all.put(Long.toString(b.asLong()),t);LabyrinthData.get(l.getServer()).setState("until_evening_ride",all);
+    }
     /** A stay saved before the camp was simulated, its keys missing, comes back with warmth full, no fire lit and no second ration. */
     @GameTest(template="empty",batch="until_evening_camp_old_save",timeoutTicks=4000)
     public static void aStaySavedBeforeKeepsItsMorning(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
         UntilEveningPeopleTests.inside(h,f,c,"campoldsave")
             .thenExecute(()->{var b=f.base(P);dawns(f,2);
-                var all=LabyrinthData.get(l.getServer()).state("until_evening_ride");var t=all.getCompound(Long.toString(b.asLong()));
-                for(var k:new String[]{"Warmth","Heat","Rationed","Quarter","Stage","Dying","Bodies"})t.remove(k);
-                all.put(Long.toString(b.asLong()),t);LabyrinthData.get(l.getServer()).setState("until_evening_ride",all);
-                UntilEvening.forget(l,b);var own=f.own(c[0],P);UntilEvening.arrive(c[0],b,own);LiteraryVignettes.save(f.data(),c[0].getUUID(),P,own);
+                asBefore(l,b);var own=f.own(c[0],P);UntilEvening.arrive(c[0],b,own);LiteraryVignettes.save(f.data(),c[0].getUUID(),P,own);
                 h.assertTrue(UntilEvening.running(b)&&UntilEvening.day(b)==2,"back on day 4");
                 for(int w=0;w<6;w++)h.assertTrue(LowryHours.warmth(b,w)==LowryCamp.MAX,"warm: "+w);
                 h.assertTrue(LowryFire.heat(b)==-1,"no fire lit");
@@ -535,6 +546,100 @@ public final class UntilEveningCampTests {
                 UntilEveningQuartersTests.told(c[0]);LowryRation.set(c[0],2,new int[]{theirs},new int[]{1});
                 h.assertTrue(UntilEveningQuartersTests.told(c[0]).contains(LowryTexts.RATION_WRONG),"refused");
                 h.assertTrue(LowryRation.due(b),"still due");})
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ the final review of part 1
+    /** Readers who lie down before midday end the day early, and it is the same day as one played out: the camp eats at its midday,
+     * before the second quarter's fall, and Mrs. Tran, fed from her lap, lives to the morning. */
+    @GameTest(template="empty",batch="until_evening_camp_early_night",timeoutTicks=4000)
+    public static void anEarlyNightKeepsTheMidday(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"campearlynight")
+            .thenExecute(()->{var b=f.base(P);toFour(f,c);LowryBox.need(b,LowryPeople.TRAN,2);
+                LowryRation.set(c[0],UntilEvening.day(b),new int[]{LowryPeople.TRAN},new int[]{4});
+                h.assertFalse(LowryBox.share(b,LowryPeople.TRAN).isEmpty(),"in her lap");
+                UntilEvening.dawnNow(l,b);
+                h.assertFalse(LowryDeaths.gone(b,LowryPeople.TRAN)||LowryHours.body(b,LowryPeople.TRAN),"alive in the morning");
+                h.assertTrue(LowryBox.need(b,LowryPeople.TRAN)>0,"fed: "+LowryBox.need(b,LowryPeople.TRAN));})
+            .thenSucceed();
+    }
+    /** One who reaches nothing dies of what gave out first, though they are fed in their last words; and the account says it was in the
+     * day, not in the night before. */
+    @GameTest(template="empty",batch="until_evening_camp_cause",timeoutTicks=4000)
+    public static void theCauseIsWhatGaveOutFirst(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"campcause")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,4);LowryBox.need(b,LowryPeople.ODILE,1);UntilEvening.skip(l,b,2*LowryHours.QUARTER);})
+            .thenWaitUntil(()->h.assertTrue(LowryHours.dying(f.base(P),LowryPeople.ODILE),"dying"))
+            .thenExecute(()->LowryBox.need(f.base(P),LowryPeople.ODILE,12))
+            .thenWaitUntil(()->h.assertTrue(LowryDeaths.gone(f.base(P),LowryPeople.ODILE),"gone"))
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(LowryDeaths.cause(b,LowryPeople.ODILE)==LowryDeaths.HUNGER,"of hunger: "+LowryDeaths.cause(b,LowryPeople.ODILE));
+                var g=LowryAccount.camp(b).getIntArray(Integer.toString(LowryPeople.ODILE));
+                h.assertTrue(g.length==3&&g[0]==4&&g[1]==LowryDeaths.HUNGER&&g[2]==1,"recorded as in the day: "+java.util.Arrays.toString(g));})
+            .thenSucceed();
+    }
+    /** The account: a death in the waking day is on its day; one found in the morning, in the night before it. */
+    @GameTest(template="empty",batch="until_evening_camp_account_day",timeoutTicks=200)
+    public static void theAccountSaysWhenInTheDay(GameTestHelper h){
+        var own=new net.minecraft.nbt.CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,"ate_at_lowry");
+        var camp=new net.minecraft.nbt.CompoundTag();camp.putIntArray(Integer.toString(LowryPeople.ODILE),new int[]{4,LowryDeaths.HUNGER,1});
+        camp.putIntArray(Integer.toString(LowryPeople.TRAN),new int[]{5,LowryDeaths.COLD});own.put("Camp",camp);
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("Odile starved on day 10."),"in the day: "+all);
+        h.assertTrue(all.contains("The cold took Mrs. Tran in the night before day 14."),"in the night: "+all);
+        h.succeed();
+    }
+    /** One still in their last words when the night comes is still as it comes, on the day they spoke, and is not found again in the
+     * morning. */
+    @GameTest(template="empty",batch="until_evening_camp_nightfall",timeoutTicks=4000)
+    public static void lastWordsAtNightfallEndThatDay(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"campnightfall")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,4);LowryBox.need(b,LowryPeople.ODILE,1);UntilEvening.skip(l,b,2*LowryHours.QUARTER);})
+            .thenWaitUntil(()->h.assertTrue(LowryHours.dying(f.base(P),LowryPeople.ODILE),"dying"))
+            .thenExecute(()->{var b=f.base(P);UntilEvening.dawnNow(l,b);
+                h.assertTrue(LowryDeaths.gone(b,LowryPeople.ODILE)&&LowryDeaths.diedOn(b,LowryPeople.ODILE)==4,"on day 10: "+LowryDeaths.diedOn(b,LowryPeople.ODILE));})
+            .thenSucceed();
+    }
+    /** A day 2 that passes without Odile giving the count over (the readers lay down at once) is not the end of it: she gives it on the
+     * next waking day. */
+    @GameTest(template="empty",batch="until_evening_camp_count_later",timeoutTicks=4000)
+    public static void theCountWaitsForAWakingDay(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"countlater")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.dawnNow(f.level(P),b);UntilEvening.dawnNow(f.level(P),b);
+                h.assertTrue(UntilEvening.day(b)==2&&!LowryCount.handed(b),"day 4, not handed");if(c[0].isSleeping())c[0].stopSleeping();})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.ODILE),"Odile in her seat"))
+            .thenExecute(()->{var l=f.level(P);var b=f.base(P);var o=LowryPeople.find(l,b,LowryPeople.ODILE);
+                c[0].teleportTo(l,o.getX()+(o.getX()-b.getX()<0?1:-1),o.getY(),o.getZ(),java.util.Set.of(),0,0);
+                UntilEvening.skip(l,b,LowryCount.AT);})
+            .thenWaitUntil(()->h.assertTrue(LowryCount.handed(f.base(P)),"handed"))
+            .thenExecute(()->h.assertTrue(counts(c[0])==1,"to the reader: "+counts(c[0])))
+            .thenSucceed();
+    }
+    /** A stay saved before 0.4.788 after the power went comes back with its fire lit, not cold. */
+    @GameTest(template="empty",batch="until_evening_camp_old_fire",timeoutTicks=4000)
+    public static void anOldStayAfterThePowerKeepsItsFire(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningFireTests.toSeventeen(h,f,c,"campoldfire")
+            .thenExecute(()->{var b=f.base(P);
+                h.assertFalse(LowryFire.power(b),"the power gone");
+                asBefore(l,b);var own=f.own(c[0],P);UntilEvening.arrive(c[0],b,own);LiteraryVignettes.save(f.data(),c[0].getUUID(),P,own);
+                h.assertTrue(UntilEvening.running(b)&&UntilEvening.day(b)==6,"back on day 17");
+                h.assertTrue(LowryFire.heat(b)>0,"the fire lit: "+LowryFire.heat(b));})
+            .thenSucceed();
+    }
+    /** A ration that gives the six nothing at all, from a box with something in it, leaves each of them short. */
+    @GameTest(template="empty",batch="until_evening_camp_nothing",timeoutTicks=4000)
+    public static void givingTheCampNothingLeavesThemShort(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"campnothing")
+            .thenExecute(()->{var b=f.base(P);toFour(f,c);
+                LowryRation.set(c[0],UntilEvening.day(b),new int[0],new int[0]);
+                h.assertFalse(LowryRation.due(b),"set, as nothing");
+                for(int w=0;w<6;w++)h.assertTrue(LowryRegard.of(b,c[0].getUUID(),w)==LowryCamp.SHORT,"short: "+w+" "+LowryRegard.of(b,c[0].getUUID(),w));})
             .thenSucceed();
     }
 }

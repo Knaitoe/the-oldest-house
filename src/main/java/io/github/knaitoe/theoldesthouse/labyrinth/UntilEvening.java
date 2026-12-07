@@ -127,9 +127,10 @@ public final class UntilEvening {
         final Map<UUID,Long> cutAt=new HashMap<>();
         /** 0.4.788 (LowryHours): the six's warmth, by who; how many of the day's quarters have been stepped; the camp's fire, in quarters
          * of burning left (-1 before the power goes); the camp's stage; the dying, by who, with when they are still; the dead whose body
-         * lies where they fell; and of those, who died in the waking day. */
+         * lies where they fell; and of those, who died in the waking day. What each of the dying is dying of, hunger or cold, as it was
+         * when they reached nothing. */
         final int[] warmth=new int[LowryBox.SIX];int quarter,heat=-1,stage;
-        final Map<Integer,Long> dying=new java.util.TreeMap<>();final Set<Integer> bodies=new java.util.TreeSet<>(),stilled=new java.util.TreeSet<>();
+        final Map<Integer,Long> dying=new java.util.TreeMap<>();final Map<Integer,Integer> dyingOf=new java.util.TreeMap<>();final Set<Integer> bodies=new java.util.TreeSet<>(),stilled=new java.util.TreeSet<>();
         /** 0.4.788 (LowryRegard): what each of the six thinks of each reader, by reader, by who. */
         final Map<UUID,int[]> regard=new HashMap<>();
         /** 0.4.788 (LowryCount): whether Odile has given the count over. */
@@ -504,7 +505,7 @@ public final class UntilEvening {
         // 0.4.788: the morning's ration, if no reader has set it by now (LowryRation).
         LowryRation.keep(l,r,in);
         // 0.4.774: at midday the camp eats what Odile set out that morning, watched or not.
-        if(r.ate<r.day&&r.dayT()>=LowryBox.EAT_AT){r.ate=r.day;for(int w=0;w<LowryBox.SIX;w++)LowryBox.eat(r,w);LowryHours.stage(r);LowryBox.shares(l,r);save(l,r);}
+        if(r.ate<r.day&&r.dayT()>=LowryBox.EAT_AT)meal(l,r);
         // 0.4.788: the camp's hours, each quarter of the day (LowryHours); on day 2, the count from Odile's hand (LowryCount).
         LowryHours.tick(l,r);LowryCount.hand(l,r,in);
         // 0.4.777: day 19 (LowryLast).
@@ -536,6 +537,9 @@ public final class UntilEvening {
         }
         save(l,r);send(l,r);
     }
+    /** The midday meal: the six eat what is in their laps, and the camp's stage is worked out. 0.4.788: in the waking day at
+     * {@link LowryBox#EAT_AT}, or, if the night comes first, as the night steps the hours of the day past it (LowryHours.finish). */
+    static void meal(ServerLevel l,Run r){r.ate=r.day;for(int w=0;w<LowryBox.SIX;w++)LowryBox.eat(r,w);LowryHours.stage(r);LowryBox.shares(l,r);save(l,r);}
     /** The night: the dark for every reader in the copy not already lying in it. 0.4.775: with a reader on watch, a watch night
      * (LowryWatch): the watchers' dark is short and their lights low, and everyone else's dark is held to the dawn. */
     static void night(ServerLevel l,Run r,List<ServerPlayer> in){
