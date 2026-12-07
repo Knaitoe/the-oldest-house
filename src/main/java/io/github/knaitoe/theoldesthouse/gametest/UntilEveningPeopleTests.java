@@ -328,16 +328,17 @@ public final class UntilEveningPeopleTests {
         inside(h,f,c,"words")
             .thenWaitUntil(()->{for(int who=LowryPeople.WALT;who<=LowryPeople.ADA;who++)h.assertTrue(LowryPeople.find(l,f.base(P),who)!=null,"there: "+who);})
             .thenExecute(()->{
-                for(int who=LowryPeople.WALT;who<=LowryPeople.ADA;who++){var a=talkTo(f,c[0],who);var line=LowryTexts.said(0,who,0);
+                // 0.4.796: each from their own pools (LowryWords), the arrival's opener first.
+                for(int who=LowryPeople.WALT;who<=LowryPeople.ADA;who++){var a=talkTo(f,c[0],who);var line=word(who,0);
                     h.assertTrue(!line.isEmpty()&&a.saidWithin(line,5),"day 1, "+LowryTexts.NAMES[who]+": "+line);}
                 var a=talkTo(f,c[0],LowryPeople.CORLISS_A);h.assertTrue(a.saidWithin(LowryTexts.crowd(0,LowryPeople.CORLISS_A,0),5),"one of the crowd");
-                a=talkTo(f,c[0],LowryPeople.WALT);h.assertTrue(a.saidWithin(LowryTexts.said(0,LowryPeople.WALT,1),5),"Walt's second line the second time");
+                a=talkTo(f,c[0],LowryPeople.WALT);h.assertTrue(a.saidWithin(word(LowryPeople.WALT,1),5),"Walt's second line the second time: "+a.lastSaid());
                 UntilEvening.toDay(l,f.base(P),1);
                 for(int who=LowryPeople.WALT;who<=LowryPeople.ADA;who++){if(who==LowryPeople.RUDD||who==LowryPeople.ADA)continue;
                     // 0.4.775: Sumner Falls's three first offer their trade (LowryTrade); their day's line comes the next time.
                     if(who==LowryPeople.GIL||who==LowryPeople.MARNIE||who==LowryPeople.LYLE){talkTo(f,c[0],who);Talk.close(c[0]);}
-                    a=talkTo(f,c[0],who);var line=LowryTexts.said(1,who,0);
-                    h.assertTrue(!line.isEmpty()&&a.saidWithin(line,5)&&!line.equals(LowryTexts.said(0,who,0)),"day 2, "+LowryTexts.NAMES[who]+": "+line);}
+                    a=talkTo(f,c[0],who);var line=a.lastSaid();
+                    h.assertTrue(theirs(who,line)&&!line.equals(word(who,0)),"day 2, "+LowryTexts.NAMES[who]+": "+line);}
             })
             .thenSucceed();
     }
@@ -360,7 +361,7 @@ public final class UntilEveningPeopleTests {
                 h.assertTrue(Talk.choose(c[1],LowryTexts.NO_THANKS),"refused");
                 h.assertTrue(candy(c[1])==theirs&&f.own(c[1],P).getString("RuddDay2").equals("left"),"the second has none, and left it");
                 a=talkTo(f,c[0],LowryPeople.RUDD);
-                h.assertTrue(a.saidWithin(LowryTexts.said(1,LowryPeople.RUDD,0),5),"the first, back again, hears his day's line");
+                h.assertTrue(a.saidWithin(word(LowryPeople.RUDD,0),5),"the first, back again, hears his own line: "+a.lastSaid());
                 h.assertTrue(candy(c[0])==before+1,"and is not given another");})
             .thenSucceed();
     }
@@ -371,10 +372,10 @@ public final class UntilEveningPeopleTests {
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
         inside(h,f,c,"ada")
             .thenExecute(()->{
-                var a=talkTo(f,c[0],LowryPeople.ADA);h.assertTrue(a.saidWithin(LowryTexts.said(0,LowryPeople.ADA,0),5),"day 1, no warning");
+                var a=talkTo(f,c[0],LowryPeople.ADA);h.assertTrue(a.saidWithin(word(LowryPeople.ADA,0),5),"day 1, no warning");
                 UntilEvening.toDay(l,f.base(P),1);
                 a=talkTo(f,c[0],LowryPeople.ADA);h.assertTrue(a.saidWithin(LowryTexts.ADA_SACK,5),"day 2, the warning");
-                a=talkTo(f,c[0],LowryPeople.ADA);h.assertTrue(a.saidWithin(LowryTexts.said(1,LowryPeople.ADA,0),5),"then her day's line");})
+                a=talkTo(f,c[0],LowryPeople.ADA);h.assertTrue(a.saidWithin(word(LowryPeople.ADA,1),5),"then her own line: "+a.lastSaid());})
             .thenSucceed();
     }
 
@@ -511,24 +512,25 @@ public final class UntilEveningPeopleTests {
             .thenSucceed();
     }
 
-    /** 0.4.776: a named person's lines on a day, in turn, until the last is said again. */
-    static java.util.Set<String> lines(int day,int who){var out=new java.util.LinkedHashSet<String>();for(int i=0;i<9;i++)out.add(LowryTexts.said(day,who,i));return out;}
-    /** 0.4.776: every one of the thirteen named has two lines or more of their own on each day from day 4 to day 17, none of them said on
-     * an earlier day; the room has four to six lines a day; and Gil's two sets differ. */
+    /** 0.4.796: the {@code n}th arrival line of one of the named (LowryWords). */
+    static String word(int who,int n){return UntilEveningWordsTests.nth(LowryWords.pool(who,LowryWords.Stretch.ARRIVAL,"general"),n);}
+    /** 0.4.796: whether a line is one of a named person's arrival lines. */
+    static boolean theirs(int who,String line){
+        if(line.isEmpty())return false;
+        for(var k:LowryWords.POOLS)for(var x:LowryWords.pool(who,LowryWords.Stretch.ARRIVAL,k))if(LowryWords.text(x).equals(line))return true;
+        return false;
+    }
+    /** 0.4.776: every one of the thirteen named has words of their own from day 4 on (0.4.796: their pools, UntilEveningWordsTests); the
+     * room has four to six lines a day of its old talk; and Gil's two sets differ. */
     @GameTest(template="empty",batch="until_evening_people_all_days")
     public static void everyDayHasItsOwnWords(GameTestHelper h){
         h.assertTrue(LowryTexts.DAYS==7,"seven days of words: "+LowryTexts.DAYS);
-        for(int who=0;who<=LowryPeople.ADA;who++)for(int day=2;day<=6;day++){
-            var mine=lines(day,who);h.assertTrue(mine.size()>=2,LowryTexts.NAMES[who]+" has two lines on day index "+day+": "+mine);
-            for(var t:mine){
-                h.assertFalse(t.isBlank(),LowryTexts.NAMES[who]+" says something on day index "+day);
-                for(int e=0;e<day;e++)h.assertFalse(lines(e,who).contains(t),LowryTexts.NAMES[who]+"'s line on day index "+day+" was said on "+e+": "+t);
-            }
-        }
+        for(int who=0;who<=LowryPeople.ADA;who++)for(var st:new LowryWords.Stretch[]{LowryWords.Stretch.COUNTING,LowryWords.Stretch.HUNGER,LowryWords.Stretch.END})
+            h.assertTrue(LowryWords.pool(who,st,"general").length>=2,LowryTexts.NAMES[who]+" has words in "+st.key);
         for(int day=2;day<=6;day++){var room=LowryTexts.room(day);h.assertTrue(room.length>=4&&room.length<=6,"the room's talk on day index "+day+": "+room.length);}
-        for(int day=3;day<=6;day++)for(int i=0;i<2;i++){
-            h.assertFalse(LowryTexts.gil(true,day,i).isBlank()||LowryTexts.gil(false,day,i).isBlank(),"Gil's lines on day index "+day);
-            h.assertFalse(LowryTexts.gil(true,day,i).equals(LowryTexts.gil(false,day,i)),"Gil's two sets differ on day index "+day);
+        for(var st:new LowryWords.Stretch[]{LowryWords.Stretch.COUNTING,LowryWords.Stretch.HUNGER,LowryWords.Stretch.END}){
+            var hurt=java.util.List.of(LowryWords.pool(LowryPeople.GIL,st,"general"));
+            for(var t:LowryWords.pool(LowryPeople.GIL,st,"stopped"))h.assertFalse(hurt.contains(t),"Gil's two sets differ in "+st.key+": "+t);
         }
         h.succeed();
     }
@@ -546,10 +548,12 @@ public final class UntilEveningPeopleTests {
                 talkTo(f,p,LowryPeople.GIL);
                 h.assertTrue(Talk.choose(p,LowryTexts.NOT_NOW),"the coat's offer put off: "+Talk.replies(p));
                 var gil=talkTo(f,p,LowryPeople.GIL);
-                h.assertTrue(gil.saidWithin(LowryTexts.gil(true,3,0),40),"somebody stood up for him: "+LowryTexts.gil(true,3,0));
+                var stopped=UntilEveningWordsTests.nth(LowryWords.pool(LowryPeople.GIL,LowryWords.Stretch.COUNTING,"stopped"),0);
+                h.assertTrue(gil.saidWithin(stopped,40),"somebody stood up for him: "+gil.lastSaid());
                 LowryWatch.gilHurt(b,1);
                 gil=talkTo(f,p,LowryPeople.GIL);
-                h.assertTrue(gil.saidWithin(LowryTexts.gil(false,3,1),40),"his ribs: "+LowryTexts.gil(false,3,1));})
+                var hurt=UntilEveningWordsTests.nth(LowryWords.pool(LowryPeople.GIL,LowryWords.Stretch.COUNTING,"general"),0);
+                h.assertTrue(gil.saidWithin(hurt,40),"his ribs: "+gil.lastSaid());})
             .thenSucceed();
     }
 }

@@ -1,0 +1,301 @@
+{
+  "arrival": {
+    "general": [
+      "Benny. Heating and cooling, mostly rooftops. If this place loses its heat, I'm the one to yell at.",
+      "It's a ridge back home. I can never get the left side right.",
+      "Marisol will be at the station with a sign. She makes one every time, like I'd miss her.",
+      "I've ridden this line five winters. Never once on time, and never once this late.",
+      "My old man plowed for the county. He'd have this road open by breakfast and complain the whole way.",
+      "[+Ro] Ro took six shells off me before I got my coat off. I don't even know the rules yet.",
+      "You want gum? I've got the cinnamon kind. Nobody ever wants the cinnamon kind, so I always have some.",
+      "Same ridge. You're going to see a lot of it.",
+      "If they said evening, they meant evening somewhere.",
+      "These chairs are bolted down in rows. Whoever built this place never had to sleep in it.",
+      "The heat in here comes off one blower by the door. The bearing's going. I'm not telling anybody.",
+      "Our machine's got peanut butter crackers. I'd trade every one of them for a hot dog off a roller.",
+      "The sack guy shook my hand twice today. Nobody shakes your hand twice unless they're counting something.",
+      "I might draw this place next. The clock, the board, all of us in our rows. For the record."
+    ],
+    "grateful": [
+      "You're all right. I'm putting you in the drawing. Bottom corner, by the trees.",
+      "You didn't have to do that. I'll get you back. I always get people back.",
+      "I'll remember that. I'm terrible with names, but I'm good with that kind of thing."
+    ],
+    "wary": [
+      "Something of mine walked off. I'm not saying it was you. I'm saying I've got eyes.",
+      "I saw where your hand went. We've got a day in here, maybe two. Let's not start like that.",
+      "I talk a lot. That doesn't mean I don't see things."
+    ],
+    "afraid": [
+      "Whoa. Okay. I'm sitting down. Look, I'm right here, sitting down.",
+      "[+Ro] You come near me again and I'm calling Ro. He's meaner than he looks, and he looks mean.",
+      "I don't know what that was. I don't want to know. Just stay over on that side."
+    ],
+    "death": [
+      "Somebody died. In a bus station, with the lights on and the vending machines humming.",
+      "I keep looking over there. Somebody should put a coat over the face, at least."
+    ],
+    "beating": [
+      "That was a beating. A real one. I thought we were all just waiting for a bus.",
+      "You hear the sound it makes? I didn't know a person made that sound."
+    ],
+    "killing": [
+      "Somebody got killed in here. Over what? It's a bus station. We're waiting for a bus.",
+      "I'm going to keep talking, okay? If I stop talking, I'm going to think about it."
+    ]
+  },
+  "counting": {
+    "general": [
+      "So they cracked the machines open. I could've done it with a coat hanger and saved the glass.",
+      "The ridge again. I've drawn it a hundred times now.",
+      "Want to see it? It's not finished. It never is.",
+      "[+Gil] Corliss went at Gil by their machine. I looked at my shoes. I'm not proud of my shoes.",
+      "[+Odile] Odile counts it out like a bank teller. I'd hate to come up short in front of her.",
+      "Two crackers is a snack. Two crackers is not a day. Somebody should put that on a sign.",
+      "Marisol's laugh carries across a whole parking lot.",
+      "She's probably called every station on the line by now.",
+      "Rudd's dealing at his wall now. I watched a man bet his gloves on a seven and lose them.",
+      "[+Ro] Ro took my last quarter on a cut. I watched his hands the whole time. Nothing.",
+      "I traded my good socks for four crackers. Rudd said it was a fair price. Rudd says that a lot.",
+      "My feet are in a garbage bag. Never let anybody tell you a garbage bag isn't a sleeping bag.",
+      "You get used to the smell in here. That's the part that worries me."
+    ],
+    "hungry": [
+      "My stomach's making a noise like a compressor with a bad valve.",
+      "I keep thinking about that egg salad in Billings. I take back everything I ever said about it.",
+      "Is there anything going? Not a lot. Half a cracker. A crumb with ambition."
+    ],
+    "cold": [
+      "I can't get warm. Which is funny, considering what I do for a living.",
+      "That blower by the door quit. I could fix it with a screwdriver. Nobody's got a screwdriver."
+    ],
+    "weak": [
+      "I stood up too fast and the room went sideways. I'm sitting for a while.",
+      "You talk for a bit. I haven't got the wind for it today."
+    ],
+    "failing": [
+      "I just need to lie here a while. I'm not going anywhere. I always get up.",
+      "Tell somebody I'm still talking. That's how they'll know I'm fine."
+    ],
+    "grateful": [
+      "You gave me yours. Nobody gives anybody theirs anymore. I'm going to tell people about you.",
+      "When we're out, I'm buying you dinner. Somewhere with tablecloths and a waiter who hates us.",
+      "That helped. I can feel my hands again, and I was starting to miss them."
+    ],
+    "wary": [
+      "The box was short this morning, and you were up. I'm just putting those two things next to each other.",
+      "I counted mine twice today. I never used to count.",
+      "Whatever you took, I hope it was worth what it's going to cost you in here."
+    ],
+    "afraid": [
+      "Just tell me what you want. You don't have to hit anybody for it.",
+      "[+Ro] I told Ro about you. He said keep my back to the wall. So that's where it is now.",
+      "I'm not in your way. Look. I'm not even near your way."
+    ],
+    "death": [
+      "People aren't supposed to die waiting for a bus. That's not a thing that happens.",
+      "Somebody's going to have to carry them. I'll take the feet. I can't do faces.",
+      "They're dead. Somebody close the eyes. I don't want to be the somebody."
+    ],
+    "beating": [
+      "They kept kicking after it was over. That's the part I'll remember.",
+      "I looked away. Everybody looked away. Like the whole room had practiced.",
+      "That's going to happen again, isn't it. Now that it's happened once."
+    ],
+    "meal": [
+      "We cooked a person and ate them. Somebody had to say it out loud, so there. I said it.",
+      "It tastes like meat. That's the worst thing I can tell you. It just tastes like meat.",
+      "I had a piece. I'm not going to pretend I didn't. I had a piece and I'm still hungry."
+    ],
+    "killing": [
+      "Somebody decided a person should be dead, and now they are. I watched it get decided.",
+      "I keep hearing it. The second hit. The first one, fine, but the second one.",
+      "That's a killing. We've got a killing now. What do we even do with that?"
+    ]
+  },
+  "hunger": {
+    "general": [
+      "I'm going to tell you something, and then you're going to act like I didn't.",
+      "Put your hand on the staff door. Go on. It's warm.",
+      "I know a way to get warm. Never mind.",
+      "There's a radiator back there that ticks like a clock. I put my hands on it and nearly cried.",
+      "Rudd's people aren't thin. Look at them, then look at us.",
+      "Rudd gave me something hot back there. I knew what it was by the second bite.",
+      "Somebody's lying out in the cut, in the cold, keeping. I'm only saying what everybody's thinking.",
+      "The north washroom's the coldest room in the building. I've been thinking about that. So has everybody.",
+      "Meat's meat. I'm sorry. Somebody was going to say it first, and it was always going to be me.",
+      "[+Daniel] The boy asked me to draw him a dog. It came out like my ridge with legs. He liked it anyway.",
+      "Marisol and I met on a bus like this one. Snowed in two days.",
+      "She doesn't make signs. I made that up. She's never met a bus in her life.",
+      "Cope took the staff door off with a fire extinguisher. Hinges and all. I'd have done it for a sandwich.",
+      "I drew Rudd's table from memory. Then I tore the page out. Nobody needs that one."
+    ],
+    "hungry": [
+      "I could eat the pad. I've thought about eating the pad, honestly.",
+      "Don't ask me what I'd eat right now. I mean it. Don't ask.",
+      "Hungry isn't the word anymore. I tried drawing it and it's just a hole in the page."
+    ],
+    "cold": [
+      "Hands in the armpits. A heating professional, everybody. Look at him go.",
+      "The cold's in my knees. It's never been in my knees before."
+    ],
+    "weak": [
+      "My hand shakes when I draw. The ridge comes out like there was an earthquake.",
+      "I'm good sitting. Sitting's my best thing now."
+    ],
+    "failing": [
+      "Don't let anybody carry me anywhere. I'm still in here. I'm still talking, see?",
+      "Tell Rudd I'll come in. Tell him I'll do whatever he wants. I'm cold all the way through."
+    ],
+    "grateful": [
+      "You fed me. I'm going to remember that when it counts, and it's going to count.",
+      "There's warm in back if you ever need it. I'll tell them you're with me.",
+      "You warmed me up. I do that for a living and you did it better."
+    ],
+    "wary": [
+      "I know what you took. Everybody's taking. Just don't take from me again.",
+      "You'd be surprised what I see when I'm drawing. Eyes down, ears open.",
+      "I moved my chair away from yours. Don't take it personal. Actually, take it personal."
+    ],
+    "afraid": [
+      "[+Ro] I'm keeping Ro between us from now on. That's not an insult. That's a plan.",
+      "You hit hard for somebody this hungry. Where are you getting it from?",
+      "I go along with everybody. I'd have gone along with you. You didn't have to hit me."
+    ],
+    "death": [
+      "Don't put them out in the cut. I'm just saying it. Don't waste them.",
+      "That's another one. I'm not counting anymore. I lost count on purpose.",
+      "[+Daniel] Get a coat over them before the boy wakes up."
+    ],
+    "beating": [
+      "They broke something in there. I heard it go.",
+      "Everybody's got a temper now. It's the hunger. It turns you into a dog.",
+      "Nobody takes anything anymore without paying. That's the rule now, and that's what it costs."
+    ],
+    "meal": [
+      "We ate. I cut, we cooked it on the grate, and we ate. I'm not going to talk around it.",
+      "That was a person this morning. Now it's in me. I keep doing that sum.",
+      "I washed my hands in the snow after. Twice. It doesn't come off the way you'd think."
+    ],
+    "killing": [
+      "They held them down and that was it. It's quick. I didn't know it would be quick.",
+      "We're doing this now. I knew we'd get here. I didn't think it'd be so soon.",
+      "That one never said yes. I heard them not say it."
+    ]
+  },
+  "end": {
+    "general": [
+      "Everything burns if you're patient. Slats, paperbacks, the letters off the board. I'm the fire man now.",
+      "There's nobody at the station. There never was.",
+      "Marisol. I like saying her name. That's all she is.",
+      "I'm burning the ridge a page at a time. I'm keeping one back. Just the one.",
+      "[+Walt] Walt asked me to be the one, after. I said yes. Somebody had to say yes back to him.",
+      "[-Walt] I did Walt in the night, like he asked. Fast and careful. I kept his own coat over his face.",
+      "[+Daniel][-Walt] The best of him is for the boy. Walt said so. I'm doing what Walt said.",
+      "I'm the one who cuts now. I'm good at it. I was always good with my hands.",
+      "Corliss isn't asking anymore. They pick, and they come with a slat.",
+      "I talk so I don't hear the wind. And so I don't hear the other thing.",
+      "[+Ro] Ro says it's down to whoever's stubborn. I'm not stubborn. I'm just still here.",
+      "Nobody's waiting for me anywhere. That's the good thing about nobody. You can't let nobody down.",
+      "When those doors open, I'm on that bus before the driver has his gloves off."
+    ],
+    "hungry": [
+      "My stomach doesn't even ask anymore. It just sits there like a dog that gave up.",
+      "I'll eat what there is. I don't ask what there is.",
+      "Rudd says there's a plate coming. Rudd says a lot of things."
+    ],
+    "cold": [
+      "Get me by the fire. Not near it. In it.",
+      "I can't feel the pencil. I'm drawing anyway. It's mostly snow now, which helps."
+    ],
+    "weak": [
+      "I'm saving what I've got for the doors. Talk to me later.",
+      "Lift my arm for me, would you. Just to see if it still goes."
+    ],
+    "failing": [
+      "Benny always lives. I've said it so many times. Say it back to me.",
+      "Don't let them pick me. I'm the one who cuts. Tell them who cuts."
+    ],
+    "grateful": [
+      "You kept me by the fire. I owe you the rest of my life, however long that turns out to be.",
+      "Here. Sit where I was. It's the warm spot. I mean it.",
+      "That's the nicest thing anybody's done in here. I keep track of the nice things. It doesn't take long."
+    ],
+    "wary": [
+      "I've got a box cutter and I know what it's for now. Stay out of my things.",
+      "You took from the camp. In here, now, people get picked for that. I'm only telling you.",
+      "I see you looking at the box. I look at it too. Difference is, I don't touch it."
+    ],
+    "afraid": [
+      "Please. I'm the one who carries. You need somebody who carries.",
+      "I'll do whatever you say. I always do what people say. That's how I'm still here.",
+      "You hit people now. Okay. I'm sleeping where you can't reach me."
+    ],
+    "death": [
+      "Another one in the night. Get a coat over them and I'll get the box cutter.",
+      "I'm not crying. It's the smoke. It's honestly the smoke.",
+      "They go in the washroom with the others. I don't decide that. I just carry."
+    ],
+    "beating": [
+      "Even now somebody finds the strength to beat somebody. Where does it come from?",
+      "I held their coat while it happened. Don't ask me why I held their coat.",
+      "Leave them lying. They'll get up or they won't. That's how it is now."
+    ],
+    "meal": [
+      "[+Daniel] We ate tonight. I cooked it on the grate and gave the boy the soft part.",
+      "Second time's easier. Third time you stop counting. I'm past the third time.",
+      "I salted it with packets from the machine. That's where we are. Salt from the machine."
+    ],
+    "killing": [
+      "They asked, and they said no, and it got done anyway. I watched the whole thing.",
+      "I didn't hold. I didn't swing. I'll be the one who cuts, though. You know that.",
+      "Out there that's murder. In here it's dinner. I didn't make it that way."
+    ]
+  },
+  "road": {
+    "general": [
+      "Look at that. A bus. A real one, with a driver and a heater that works.",
+      "I'm going to sleep the whole way. Wake me if it's Marisol. That's a joke. You can laugh.",
+      "I ate. You know I ate. I'm not going to be one of the ones on this bus who pretends.",
+      "[-Walt] I told everybody Walt meant it. He did. I'm going to keep telling people that.",
+      "My mother's ridge is going to look exactly the same. That's the part that gets me.",
+      "There's more empty seats than full ones. I keep looking at the empty ones.",
+      "[+Ro] Ro hasn't said a word since the doors. Which, for Ro, is a speech.",
+      "[+Daniel] The boy's asleep against the window. Let him. Nobody wake him up.",
+      "People are going to ask how it was. I'm going to say it was cold. It was cold.",
+      "First thing I want is a hamburger. Then I want to not think about the hamburger.",
+      "I'll tell you what I'll miss about Lowry. I checked. Nothing.",
+      "Benny always lives. I used to say it like it was a joke.",
+      "I'm going to draw the station once, from the window, pulling out. Then never again."
+    ],
+    "hungry": [
+      "I watched the driver eat a sandwich. I could tell you every bite.",
+      "First diner, I'm getting off and eating down the whole left side of the menu."
+    ],
+    "cold": [
+      "The heater's on my ankles again. Some things never change. I could hug that heater.",
+      "I'm still cold. I think I'll be cold till spring."
+    ],
+    "weak": [
+      "Help me down the step when we get off. I'll help you. We'll look like a pair of old timers.",
+      "I can't lift my bag. Leave it. There's nothing in it I want."
+    ],
+    "failing": [
+      "Keep talking to me. If I go quiet, that's not me. That's something wrong.",
+      "I made it this far. Don't let me stop on a bus. That would be stupid."
+    ],
+    "grateful": [
+      "You kept me going in there. Out here that's a figure of speech. In there it wasn't.",
+      "Sit with me. I'll talk the whole way, and you won't have to say a word.",
+      "I'm going to mail you a drawing. Give me an address. Any address."
+    ],
+    "wary": [
+      "I know what you did in there. I did things too. Let's just sit apart.",
+      "You take the window. I'll take the aisle. That's close enough for me."
+    ],
+    "afraid": [
+      "I'm getting off at the next stop. Whatever the next stop is.",
+      "Don't sit by me. Please. There's a whole bus."
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "arrival": {
+    "general": [
+      "Sit down, please, while we're moving.",
+      "Lowry's an hour from the kiosk on a good night. Tonight, call it two.",
+      "Eleven years on this route. I've seen it worse. Not a lot worse.",
+      "The heater's doing all it can. Keep your coat on.",
+      "Don't talk to me on the curves, please. I need both hands and all my head.",
+      "Radio says the plows are out. Radio says a lot of things.",
+      "Lowry's a transfer station. Warm, dry, plenty of chairs. We'll sit it out there.",
+      "There's no food on this coach. I'm sorry. There never is.",
+      "I get paid to drive, not to talk. You're all right, though.",
+      "The restroom's in back. The door sticks. Lean on it."
+    ]
+  },
+  "road": {
+    "general": [
+      "Sit anywhere you like. Nobody's checking seats today.",
+      "They wouldn't let me back up the road till the plow went through. I tried. I want you to know I tried.",
+      "There's a blanket under every third seat. Take two if you need them.",
+      "I'm not going to ask what happened in there. You tell me if you want to.",
+      "The first town has a clinic and a diner. Both open, both warm.",
+      "That smell's the heater. It sat cold a long time. It'll burn off.",
+      "Eyes on the road. That's my whole job today. Yours is to sit.",
+      "Keep your stub. The company will want to see it, and you'll want them to.",
+      "That was my last run up this way. I told them so this morning.",
+      "Go slow when you eat. All of you. Slow."
+    ]
+  }
+}

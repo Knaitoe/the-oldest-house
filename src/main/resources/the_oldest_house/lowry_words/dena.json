@@ -1,0 +1,60 @@
+{
+  "arrival": {
+    "general": [
+      "Dena, Corliss bus. Anything you need to know, Hollis is the one to ask.",
+      "We're going to be here a while, aren't we.",
+      "Hollis says we keep to our own wall. Makes sense to me.",
+      "Hollis says the plows don't run at night out here. He'd know.",
+      "I didn't know him before the bus. He knew my name by the second stop.",
+      "Hollis says every bus looks after its own. I think that's right.",
+      "Hollis says not to waste quarters on the phone till there's something to tell.",
+      "He gave a candy bar to everybody in our back row. He didn't have to do that.",
+      "I like a man who keeps a list. You always know where you are with him.",
+      "Hollis says the man who went down the cut knew what he was doing. I hope he's right."
+    ]
+  },
+  "counting": {
+    "general": [
+      "Hollis says a camp's only as good as its box.",
+      "Hollis counts ours twice a day. He says somebody's been at it.",
+      "Hollis says to stay out of it, so I stay out of it.",
+      "Hollis says what happened to that man was his own doing.",
+      "I didn't watch, at first light. I heard it, though. You can't help hearing.",
+      "Hollis lets you win the first few hands. He says it's only manners.",
+      "Cope does what Hollis says, and so do I. It's easier that way.",
+      "Hollis says the front rows are trouble. I keep my bag between my feet.",
+      "Hollis says fair prices, and he means it.",
+      "[+Gil] Hollis says Gil had his hand right in the machine. I didn't see it myself."
+    ]
+  },
+  "hunger": {
+    "general": [
+      "There's a room back there. Hollis has been in it. He says it's warm.",
+      "Don't tell anybody about the room.",
+      "It's warm in here. You forget.",
+      "There's a kettle. It still works.",
+      "Hollis says the dead don't need anything. Only the living do.",
+      "I didn't think I could eat a person. You can, after the first time.",
+      "Hollis does the cutting himself. He's careful not to waste any.",
+      "I slept on a couch last night. A real couch, with a cushion.",
+      "Hollis says you can come in if you bring something. He means your box.",
+      "Hollis says it all comes down to who has the key. He has the key.",
+      "Shut the door behind you. Hollis says the heat goes out the cracks."
+    ]
+  },
+  "end": {
+    "general": [
+      "Hollis says it's every bus for itself now. He always said that.",
+      "Hollis doesn't sleep anymore. He sits by the door.",
+      "There's soup. Hollis says there'll be soup as long as there's people.",
+      "I only held an arm, and Cope did the rest. Hollis says nobody's to blame for weather.",
+      "Hollis says somebody's always going to say no. They can say it all they like.",
+      "I keep the knife clean. Hollis says that's the important part.",
+      "Hollis says don't look at their faces while you do it. It helps.",
+      "Hollis says let's all stay friends. So I'm being friendly.",
+      "It's warm by the stove. I don't go out front anymore, it's too dark.",
+      "I'm not hungry. First time in two weeks I can say that.",
+      "Hollis says when the bus comes, we all got through the same way, and that's all anybody needs to say."
+    ]
+  }
+}

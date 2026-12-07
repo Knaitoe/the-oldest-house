@@ -288,6 +288,7 @@ public final class LowryMeal {
     /** The eating, once: each who eats fed {@link #MEAT}, seen eating it in their seat; those who will not say so; and each reader of the
      * camp in the copy handed a piece, if {@code offer}. */
     private static void eat(ServerLevel l,UntilEvening.Run r,Meal m,boolean offer){
+        LowryWords.saw(r,LowryWords.MEAL);
         if(m.ate)return;m.ate=true;
         long mask=0;
         for(int w=0;w<LowryBox.SIX;w++){

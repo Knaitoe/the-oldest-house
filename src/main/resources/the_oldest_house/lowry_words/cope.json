@@ -1,0 +1,56 @@
+{
+  "arrival": {
+    "general": [
+      "Cope.",
+      "Hollis says.",
+      "Corliss wall.",
+      "Not yours.",
+      "Big snow.",
+      "Keep walking.",
+      "His sack.",
+      "Evening. Sure.",
+      "Hollis counts."
+    ]
+  },
+  "counting": {
+    "general": [
+      "No.",
+      "Move.",
+      "Back.",
+      "Sit.",
+      "Box stays.",
+      "Thief.",
+      "Our box.",
+      "Count's short.",
+      "He'll live.",
+      "Deal's done."
+    ]
+  },
+  "hunger": {
+    "general": [
+      "Warm.",
+      "Door.",
+      "Inside.",
+      "Out.",
+      "Meat.",
+      "Eat.",
+      "Hot plate.",
+      "Bring something.",
+      "Kettle's on."
+    ]
+  },
+  "end": {
+    "general": [
+      "Cold.",
+      "Go.",
+      "Hold him.",
+      "Slat.",
+      "Next one.",
+      "Quiet now.",
+      "Your turn.",
+      "[+Lyle] Lyle. Inside.",
+      "Bay doors.",
+      "Plate."
+    ]
+  }
+}

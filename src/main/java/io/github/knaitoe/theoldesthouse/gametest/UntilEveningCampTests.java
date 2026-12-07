@@ -176,7 +176,7 @@ public final class UntilEveningCampTests {
             .thenExecute(()->{NativeTestPlayers.messages(c[0]);var a=UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.DANIEL);
                 c[0].connection.resumeFlushing();var told=NativeTestPlayers.messages(c[0]);
                 h.assertTrue(told.contains(LowryTexts.still(LowryPeople.DANIEL)),"told he does not move: "+told);
-                for(int heard=0;heard<3;heard++)h.assertFalse(a.saidWithin(LowryTexts.said(5,LowryPeople.DANIEL,heard),40),"no line of his");})
+                for(var line:LowryWords.pool(LowryPeople.DANIEL,LowryWords.Stretch.HUNGER,"general"))h.assertFalse(a.saidWithin(LowryWords.text(line),40),"no line of his");})
             .thenSucceed();
     }
     /** Benny, Ro and Walt at nothing of food and warmth never fall to nothing, and none of them dies of it. */

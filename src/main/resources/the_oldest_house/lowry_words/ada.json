@@ -1,0 +1,59 @@
+{
+  "arrival": {
+    "general": [
+      "Ada. We came in on the late one.",
+      "We keep to ourselves back here. It's worked so far.",
+      "[+Ruth] That's Ruth asleep on the bags. She slept the whole way and still wants a nap.",
+      "Our driver took the last hour at a walk. I counted the posts with him.",
+      "Four of us came in on Gannett. It's a small camp, and it suits us.",
+      "Somebody keeps saying by evening. I've stopped listening for it.",
+      "We don't need anything. If we do, we'll say.",
+      "The man with the sack came by. I told him we had nothing, and we had a little.",
+      "[+Ruth] Ruth keeps a comb in her coat. She does my hair when she can't sleep.",
+      "That corner's cold and nobody wanted it. That makes it ours."
+    ]
+  },
+  "counting": {
+    "general": [
+      "Every bus has a box now. Ours fits under one arm.",
+      "Corliss has been counting their box out loud. Somebody's going to pay for it.",
+      "We keep to ourselves. It's how you get through.",
+      "We could put the two boxes together.",
+      "There's four of us and six of you. It would last the same, and nobody would have to watch.",
+      "[+Ruth] Ruth gives me half of hers. I put it back in her pocket when she's asleep.",
+      "A Sumner Falls man took from one of our laps. We sorted it out ourselves.",
+      "[+Ruth] I don't play cards. Ruth does, and she cheats, and at her age she's earned it.",
+      "[+Odile] Your Odile counts fair, I've watched her. I'd pool with you and nobody else.",
+      "My chest's been bad since the bus. It'll pass."
+    ]
+  },
+  "hunger": {
+    "general": [
+      "Three of us now. Three's still a camp.",
+      "[-Ruth] Ruth used to braid my hair on the bus. Hours of it.",
+      "They broke the staff door this morning. Nobody stopped them.",
+      "It's warm in there, I hear. I'd rather be cold with my own.",
+      "[-Ruth] I kept her comb. I can't braid, so I just hold it.",
+      "[-Ruth] One of ours wants to dig her out of the cut, for food. I said not yet.",
+      "They're cutting up the dead by the north washroom. I don't look, but I know.",
+      "My cough's worse. Don't stand so close, I don't know what it is.",
+      "[+Odile] The offer stands. Two boxes, one count, and your Odile doing it.",
+      "Corliss has a pot going in back. Whatever's in it came in on its own two legs."
+    ]
+  },
+  "end": {
+    "general": [
+      "I'm not getting up today. I'll talk to you from here.",
+      "If I go, my people will know what to do.",
+      "I've told them what I want. They know.",
+      "When it's me, don't let Corliss have me. Gannett feeds Gannett.",
+      "My chest is full of water. I can hear it when I lie still.",
+      "I'd rather feed my own than leave them hungry over a little pride.",
+      "Corliss came for our books. Let them burn them, I've read enough.",
+      "One of mine won't eat, after. Talk to him for me, he'll listen to an outsider.",
+      "[-Ruth] Ruth would have said this prettier. I'm saying it plain.",
+      "[+Walt] Your old man with the letter is going too. We cough the same.",
+      "[+Daniel] Keep the boy close tonight. They'll be coming round with slats."
+    ]
+  }
+}

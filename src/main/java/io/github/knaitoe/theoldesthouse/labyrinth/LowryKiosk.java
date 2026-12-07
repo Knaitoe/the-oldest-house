@@ -17,8 +17,10 @@ public final class LowryKiosk {
 
     /** A reader speaks to the clerk: she says her line, in turn as before, and the panel opens. */
     static void talk(ServerPlayer p,LiteraryActor a,BlockPos b,CompoundTag own){
-        var name=LowryTexts.NAMES[LowryPeople.CLERK];String key="Heard"+LowryPeople.CLERK+"D0";int heard=own.getInt(key);own.putInt(key,heard+1);
-        var line=LowryTexts.CLERK[Math.floorMod(heard,LowryTexts.CLERK.length)];
+        var name=LowryTexts.NAMES[LowryPeople.CLERK];
+        // 0.4.796: from her own pool, in turn (LowryWords); her old lines if the stay is not running.
+        var s=UntilEvening.people(b);var line=s==null?"":LowryWords.say(UntilEvening.run(b),s,LowryPeople.CLERK,p,own);
+        if(line.isEmpty()){String key="Heard"+LowryPeople.CLERK+"D0";int heard=own.getInt(key);own.putInt(key,heard+1);line=LowryTexts.CLERK[Math.floorMod(heard,LowryTexts.CLERK.length)];}
         Talk.begin(p,KEY,name);Talk.line(p,name,line);a.sayTo(p,name,line);a.speaks(line);
         menu(p,a,b);
     }

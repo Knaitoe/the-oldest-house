@@ -423,17 +423,14 @@ public final class LowryPeople {
         // 0.4.792: told of Lonnie once he is up out of the back row on the road.
         if(who==DRIVER&&LowryLonnie.troubling(s))line=LowryTexts.DRIVER_LONNIE;
         else if(who==DRIVER&&s.doors()&&s.leg()==LowryRide.Leg.AT_BAY)line=LowryTexts.DRIVER_TICKET;
-        else if(who==DRIVER)line=s.leg()==LowryRide.Leg.AT_KIOSK&&UntilEvening.kioskOpen(b)?LowryTexts.DRIVER_WAITING:LowryTexts.DRIVER_MOVING;
-        else if(who==CLERK)line=LowryTexts.CLERK[Math.floorMod(heard,LowryTexts.CLERK.length)];
+        else if(who==DRIVER&&s.leg()==LowryRide.Leg.AT_KIOSK&&UntilEvening.kioskOpen(b))line=LowryTexts.DRIVER_WAITING;
         // Rudd's offer and Ada's warning are day 2's only (the final review of part 3).
         else if(who==RUDD&&s.day()==1&&!own.contains("RuddDay2")){offer(p,a);return;}
         else if(who==ADA&&s.day()==1&&!own.getBoolean("AdaDay2")){own.putBoolean("AdaDay2",true);line=s.walked()?LowryTexts.ADA_GONE:LowryTexts.ADA_SACK;heard=-1;}
-        // 0.4.776: from day 7, Gil by how he came out of the beating.
-        else if(who==GIL&&r!=null)line=LowryTexts.gil(r.gilHurt==2,day,heard);
-        // 0.4.776: Mrs. Tran, once the boy is gone.
-        else if(who==TRAN&&r!=null&&LowryDeaths.gone(r,DANIEL))line=LowryTexts.TRAN_ALONE[Math.max(0,Math.min(heard,LowryTexts.TRAN_ALONE.length-1))];
-        else if(LowryTexts.named(who))line=LowryTexts.said(day,who,heard);
-        else line=LowryTexts.crowd(day,who,heard);
+        // 0.4.796: everyone named, the driver and the clerk, from their own pools by the stretch and the moment (LowryWords): Gil by how he
+        // came out of the beating, Mrs. Tran once the boy is gone.
+        else if(LowryWords.has(who)){line=LowryWords.say(r,s,who,p,own);heard=-1;if(line.isEmpty())return;}
+        else line=LowryTexts.crowd(s.day(),who,heard);
         if(heard>=0)own.putInt(key,heard+1);
         a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
         // 0.4.775: Ro at his cards, after his line, cuts the reader for their share, once a day.
@@ -509,15 +506,20 @@ public final class LowryPeople {
             var said=lines[i];var a=by[said.who()];
             if(said.when().equals("here")&&s.walked()||said.when().equals("gone")&&!s.walked())continue;
             if(a==null||!waiting.contains(a.position())||!up(r,a,said.who()))continue;
+            // 0.4.796: a line of LowryWords's keeps to its tags.
+            if(!LowryWords.holds(said.text(),LowryWords.alive(r)))continue;
             // 0.4.775: a line nobody is near enough to hear goes unsaid, one at a time, so the day's talk is not lost all at once.
             if(!heard(l,base,a))return i+1;
-            a.say(LowryTexts.NAMES[said.who()],said.text());a.speaks(said.text());return i+1;
+            var t=LowryWords.text(said.text());a.say(LowryTexts.NAMES[said.who()],t);a.speaks(t);return i+1;
         }
         return lines.length;
     }
     /** 0.4.776: the day's talk, with the day's death lines first (LowryDeaths). */
     static LowryTexts.Room[] lines(@Nullable UntilEvening.Run r,State s){
-        var day=LowryTexts.room(s.day());if(r==null)return day;var died=LowryDeaths.said(r);if(died.length==0)return day;
+        // 0.4.796: the day's talk grows (LowryWords), and day 19 has its own.
+        var old=LowryTexts.room(s.day());var more=LowryWords.room(s.day());var day=java.util.Arrays.copyOf(old,old.length+more.length);
+        System.arraycopy(more,0,day,old.length,more.length);
+        if(r==null)return day;var died=LowryDeaths.said(r);if(died.length==0)return day;
         var out=java.util.Arrays.copyOf(died,died.length+day.length);System.arraycopy(day,0,out,died.length,day.length);return out;
     }
     /** How near a reader must be to hear one of them speak (the cast standard, gametest.CastConduct.EARSHOT). */

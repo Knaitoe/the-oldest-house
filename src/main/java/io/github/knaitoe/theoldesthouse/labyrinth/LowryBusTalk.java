@@ -20,6 +20,7 @@ import net.minecraft.world.phys.AABB;
  * Lonnie, sat down by a reader alone (LowryLonnie).</li>
  * <li>The first line comes {@link #FIRST_AFTER} ticks after the reader sits. Standing up stops it; sitting down again goes on from where it
  * was. Each reader is talked to alone, and only on the ride in.</li>
+ * <li>0.4.796: on the ride in and on the road out they talk among themselves too, aloud ({@link #among}).</li>
  * </ul>
  */
 public final class LowryBusTalk {
@@ -65,6 +66,7 @@ public final class LowryBusTalk {
 
     /** One tick: each reader sat on the coach on the ride in hears whoever is beside them, when it is time. */
     static void tick(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
+        among(l,r);
         if(r.bayDown||r.leg==LowryRide.Leg.OUT){r.bus.clear();return;}
         for(var p:in){
             var id=p.getUUID();
@@ -88,5 +90,38 @@ public final class LowryBusTalk {
     public static int said(BlockPos b,UUID reader,int who){
         var r=UntilEvening.run(b);if(r==null||who<0||who>=LowryPeople.CAST)return 0;
         var said=r.busSaid.get(reader);return said==null?0:said[who];
+    }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.796: among themselves
+    /** Ticks from the coach moving off to the first exchange among them; from the end of one to the next; between the lines of one. */
+    public static final int EXCHANGE_FIRST=200,EXCHANGE_EVERY=600,LINE_EVERY=60;
+    /** One of Lowry loaded, living and awake, by who; or null. */
+    static @Nullable LiteraryActor aboard(LiteraryActor[] by,UntilEvening.Run r,int who){
+        var a=who>=0&&who<by.length?by[who]:null;
+        return a!=null&&a.isAlive()&&LowryPeople.up(r,a,who)?a:null;
+    }
+    /**
+     * 0.4.796 (LowryWords): on the ride in, to the kiosk and on from it, the six talk among themselves aloud, and on the road out the
+     * living do. An exchange comes {@link #EXCHANGE_FIRST} ticks after the coach moves off and {@link #EXCHANGE_EVERY} after the last one
+     * ended, its lines {@link #LINE_EVERY} apart, each exchange in turn and round again. One whose speakers are not all there, living and
+     * awake is passed over; one whose next speaker is no longer is broken off. Whoever is near enough hears it.
+     */
+    static void among(ServerLevel l,UntilEvening.Run r){
+        boolean out=r.leg==LowryRide.Leg.OUT;
+        if(!out&&r.leg!=LowryRide.Leg.TO_KIOSK&&r.leg!=LowryRide.Leg.TO_LOWRY){r.talkLeg=null;r.talkLine=-1;return;}
+        if(r.talkLeg!=r.leg){r.talkLeg=r.leg;r.talkAt=r.now+EXCHANGE_FIRST;r.talkLine=-1;}
+        if(r.now<r.talkAt)return;
+        var by=LowryPeople.all(l,r.base);
+        if(r.talkLine<0){
+            int n=LowryWords.exchange(out,out?r.talkOutN:r.talkN,w->aboard(by,r,w)!=null,LowryWords.alive(r));
+            if(n<0){r.talkAt=r.now+EXCHANGE_EVERY;return;}
+            r.talkEx=n;r.talkLine=0;if(out)r.talkOutN=n+1;else r.talkN=n+1;
+        }
+        var ex=LowryWords.exchanges(out).get(r.talkEx);
+        var x=r.talkLine<ex.length?ex[r.talkLine]:null;var a=x==null?null:aboard(by,r,x.who());
+        if(x==null||a==null){r.talkLine=-1;r.talkAt=r.now+EXCHANGE_EVERY;return;}
+        var t=LowryWords.text(x.text());a.say(LowryTexts.NAMES[x.who()],t);a.speaks(t);
+        r.talkLine++;
+        if(r.talkLine>=ex.length){r.talkLine=-1;r.talkAt=r.now+EXCHANGE_EVERY;}else r.talkAt=r.now+LINE_EVERY;
     }
 }

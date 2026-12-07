@@ -49,9 +49,9 @@ public final class UntilEveningDeathTests {
                 h.assertTrue(LowryHours.body(b,LowryPeople.ODILE),"her body stays");
                 var spot=LowryPeople.spot(UntilEvening.people(b),LowryPeople.ODILE);h.assertTrue(spot!=null&&spot.gesture()==LowryPeople.DEAD,"still, in her seat");
                 line[0]=LowryTexts.died(LowryPeople.ODILE);h.assertTrue(line[0]!=null,"a line for her");
-                // The final review of part 6: from day 10 no day line names her, since she may be gone.
-                for(int day=4;day<=7;day++)for(int who=0;who<LowryPeople.CAST;who++)for(int heard=0;heard<2;heard++)
-                    h.assertFalse(LowryTexts.said(day,who,heard).contains("Odile"),"day "+day+", "+who+": "+LowryTexts.said(day,who,heard));})
+                // The final review of part 6: no line names her that is not held to whether she lives (0.4.796: the pools' tags).
+                for(int who=0;who<=LowryPeople.CLERK;who++)for(var st:LowryWords.Stretch.values())for(var k:LowryWords.POOLS)for(var said:LowryWords.pool(who,st,k))
+                    h.assertFalse(who!=LowryPeople.ODILE&&LowryWords.text(said).contains("Odile")&&!said.contains("[+Odile]")&&!said.contains("[-Odile]"),who+" "+st+" "+k+": "+said);})
             .thenIdle(LowryPeople.TALK_GAP+40)
             .thenExecute(()->{var walt=LowryPeople.find(f.level(P),f.base(P),LowryPeople.WALT);h.assertTrue(walt!=null&&walt.saidWithin(line[0],100),"Walt says so: "+line[0]);})
             .thenSucceed();

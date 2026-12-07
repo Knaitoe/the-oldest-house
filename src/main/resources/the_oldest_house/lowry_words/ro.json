@@ -1,0 +1,277 @@
+{
+  "arrival": {
+    "general": [
+      "Ro. Just Ro.",
+      "Where from? The bus.",
+      "You play? Peanut shells. I'm not a monster.",
+      "Driver says evening. Drivers say a lot of things.",
+      "Nothing in my pockets but a deck. I travel light.",
+      "Want to know about me? Win a hand.",
+      "Everybody's picking a wall like it's church. Fine. This one's ours.",
+      "The guy with the sack has been round every wall today. He's counting.",
+      "Sack guy offered me a candy bar. Nobody gives away candy. He's buying something.",
+      "[+Walt] The old man coughs every eleven minutes. I timed it. Nothing else to do.",
+      "Snow's halfway up the doors. Nobody's driving through that by evening.",
+      "Clock's four minutes slow. Nobody here is ever going to fix it."
+    ],
+    "grateful": [
+      "Huh. Thanks. I'll remember who.",
+      "You didn't have to. I don't forget a thing like that.",
+      "Okay. You're all right. Don't make it a whole thing."
+    ],
+    "wary": [
+      "Hands where I can see them. Cards or no cards.",
+      "I watched you. I always watch. That's how I win.",
+      "Light fingers. Same here. Difference is, I don't get seen."
+    ],
+    "afraid": [
+      "Do that again. See what happens.",
+      "Okay. Now I know who you are.",
+      "I sleep sitting up now. Thanks for that."
+    ],
+    "death": [
+      "Dead, and it's not even the hungry part yet. That's a bad sign.",
+      "First one. Somebody write the day down."
+    ],
+    "beating": [
+      "That's a beating. In a bus station. Real nice.",
+      "Somebody got stomped and the machines are still full. What was it for, then?"
+    ],
+    "killing": [
+      "Nobody's even hungry yet. That wasn't hunger. That was somebody wanting to.",
+      "Whoever did that, I'm sitting with my back to a wall from now on."
+    ]
+  },
+  "counting": {
+    "general": [
+      "So now there's a box. Now there's something to steal.",
+      "Corliss is short a few things, and they've decided it was the front rows. Watch.",
+      "Somebody's getting it tonight. Mark me.",
+      "[+Gil] Rudd watched them go at Gil and smiled the whole time. Remember that face.",
+      "Rudd lets you win small. Then he asks for the box. Watch for the box.",
+      "Cards keep your hands busy. Hands busy, you don't think about your stomach.",
+      "I'll cut anybody. I always win. Don't ask me how.",
+      "Trade's a nice word for it. Corliss names the price and you pay it.",
+      "[+Lyle] Lyle plays cards like he's apologizing. I took his gum twice.",
+      "[+Odile] Odile gives hers away when she thinks nobody's looking. I'm always looking.",
+      "Keep your share on you. A chair isn't a pocket.",
+      "Night's the busy time in here. Everybody's asleep and nobody is."
+    ],
+    "hungry": [
+      "Box is over there. I'm over here. For now.",
+      "My stomach's talking. I don't like what it says.",
+      "Got anything? I'll cut you for it. Or I won't. Got anything?"
+    ],
+    "cold": [
+      "Floor's cold. Coats don't reach the floor.",
+      "Give me a corner of that. Just a corner."
+    ],
+    "weak": [
+      "My deal. Watch the cards, not my hands.",
+      "Legs went funny. Sitting's a choice. I'm choosing it."
+    ],
+    "failing": [
+      "I'm not done. I'm resting my eyes. Big difference.",
+      "Don't let them count me out. I'm still in the count."
+    ],
+    "grateful": [
+      "You're feeding me. Why? Never mind. Don't stop.",
+      "I owe you a hand. Next time I'm dealing, I'll remember it.",
+      "Okay. That counts. I keep score."
+    ],
+    "wary": [
+      "Your share looks bigger than mine. I noticed. I notice things.",
+      "You've been in my coat. Next time I'll be awake.",
+      "Don't sit by the box. Sit by me. Easier to watch you."
+    ],
+    "afraid": [
+      "You hit me, I hit back. That's all the rules there are.",
+      "Keep your distance. I mean a lot of distance."
+    ],
+    "death": [
+      "Fix the count. One less.",
+      "Didn't take long. It doesn't, I guess."
+    ],
+    "beating": [
+      "Saw that coming a mile off. Nobody listens to me.",
+      "That's how it goes now. Box comes up short, somebody bleeds."
+    ],
+    "meal": [
+      "We ate one. I'm not going to pretend we didn't. Neither are you.",
+      "Tasted like what it was. Nobody threw it up. That says something."
+    ],
+    "killing": [
+      "That's a dead body somebody made. Different from the other kind.",
+      "Okay. Now we know what people in here will do."
+    ]
+  },
+  "hunger": {
+    "general": [
+      "Here's where people stop being nice.",
+      "The box is lighter every morning than it ought to be. Funny, that.",
+      "Somebody's in it at night. Don't look at me.",
+      "Benny goes in back and comes out warm. Ask him what's for dinner. Watch his face.",
+      "We're going to eat somebody. Maybe not today. But somebody, and soon.",
+      "Rudd's still dealing. He wants boxes now, not shells. Don't sit down with him.",
+      "[+Walt] Walt's giving his away again. Somebody slap his hand.",
+      "They're going to start asking people for their leave. My answer's short.",
+      "Corliss moved in back. Kettle, couch, the works.",
+      "Smell that? That's them. Something hot.",
+      "Corliss carried a body through that door and came out fed. That's not a riddle.",
+      "Nobody steals where anybody can see anymore. That's progress."
+    ],
+    "hungry": [
+      "I'd eat a boot. Don't give me ideas.",
+      "Hungry makes you honest. Here's honest. I'd eat off that grate."
+    ],
+    "cold": [
+      "Fingers won't hold a deck. That's how cold.",
+      "Close up. Doesn't matter who. Close up."
+    ],
+    "weak": [
+      "Cut you for your share. My deck. My deal.",
+      "Can't win clean anymore. So I don't."
+    ],
+    "failing": [
+      "Tell them Ro said no. Before, during, after. No.",
+      "I'm not dying in a bus station. I refuse. Write that down."
+    ],
+    "grateful": [
+      "You fed me. In here that's a promise. I keep mine.",
+      "Fine. You're one of mine now. Don't make me sorry.",
+      "When it comes to it, I'll stand with you. That's what that bought."
+    ],
+    "wary": [
+      "I know who's in the box at night. Takes one to know one.",
+      "You're eating somebody's share. Not mine. Not again.",
+      "Count's off by yours. Fix it or I fix it."
+    ],
+    "afraid": [
+      "Hit me again. I'm weaker than I was. I'm not slower.",
+      "Fine. Now I keep a slat by my chair.",
+      "I'll be awake when you are. Every night."
+    ],
+    "death": [
+      "Washroom or the cut. Somebody decide. I'm not carrying for nothing.",
+      "Another one. Count's getting short and nobody's eating less.",
+      "Don't cover the face. Start doing that and it's somebody."
+    ],
+    "beating": [
+      "That's what a thief gets now. Remember it next time your hand's in the box.",
+      "They went too long. Nobody stopped them. I didn't either."
+    ],
+    "meal": [
+      "We ate. It was a person. I'll say it twice if you want.",
+      "Ate my piece and kept it down. Don't make it a speech."
+    ],
+    "killing": [
+      "They picked one and that was it. Today it wasn't me.",
+      "That's not hunger anymore. That's a decision.",
+      "I held a leg. Now you know that about me."
+    ]
+  },
+  "end": {
+    "general": [
+      "Lights are gone. Now it's fire, and whoever's got something to burn.",
+      "Count heads. Go on. I did.",
+      "It's down to whoever's stubborn. I'm stubborn.",
+      "[+Walt] Walt gave his leave. Fine. That's Walt. Mine's not on the table.",
+      "[-Walt] Benny did Walt in the washroom. Didn't take long. He's good at it now.",
+      "They'll pick somebody who's down. I'm not down. Keep that in mind.",
+      "Corliss doesn't trade anymore. Corliss takes.",
+      "Burn the cards last. I mean it. Last.",
+      "[+Lyle] Rudd's been watching Lyle all week. You watch Rudd.",
+      "Two hold, one swings. I've seen it enough to know the jobs.",
+      "I'd walk out the cut before I'd lie still for a slat.",
+      "Nobody's coming. Bus, plow, nobody. It's us and the fire."
+    ],
+    "hungry": [
+      "Bring me a plate. I don't care whose. Yeah. I said it.",
+      "Hungry enough to eat what's in the washroom. Hungry enough to say so."
+    ],
+    "cold": [
+      "Fire's yours to keep. Keep it. I can't feel my feet.",
+      "Sit closer. I don't bite. Not yet."
+    ],
+    "weak": [
+      "I'm dealing off the bottom now. You'd do the same.",
+      "Lend me your arm as far as the fire. Don't tell anybody."
+    ],
+    "failing": [
+      "If they come with the slat, I'm taking a finger with me. Tell them.",
+      "Not like this. Not lying down. Get me sitting up."
+    ],
+    "grateful": [
+      "You kept me fed when it counted. When something else counts, I'll be in front of you.",
+      "You're the only one in here I'd turn my back on. Don't prove me wrong."
+    ],
+    "wary": [
+      "Light on the box, heavy on your share. People get picked for that now.",
+      "Stay off my chair at night. I'm not asleep. I'm never asleep."
+    ],
+    "afraid": [
+      "You come at me, it takes two to hold me. The third better be quick.",
+      "I see you with that slat. I've got one too.",
+      "Go on, then. I'll be the hardest thing you ever did."
+    ],
+    "death": [
+      "Take the coat first. The living need it.",
+      "Another chair empty. Burn the chair."
+    ],
+    "beating": [
+      "Beating's a waste now. Feed them or finish it.",
+      "That's twice I've watched that. I'm done watching."
+    ],
+    "meal": [
+      "Ate. Again. Goes down easier every time, and I hate that worst.",
+      "That was somebody I played cards with. I took their shells. Now this."
+    ],
+    "killing": [
+      "That's what no gets you now. A slat. Remember that when they ask you.",
+      "Quicker than you'd think. Not quick enough."
+    ]
+  },
+  "road": {
+    "general": [
+      "Bus came. Somebody owes me money.",
+      "Window seat. I earned it.",
+      "Don't ask me what I ate. You were there.",
+      "Some of us ate and some of us didn't. Look around. You can't tell which.",
+      "Cards went in the fire. I'll buy a deck in the first town that sells one.",
+      "Rudd's got the sack on his knees. Still half full. Of course it is.",
+      "[+Lyle] Rudd's got a hand on Lyle's shoulder like he paid for him.",
+      "[-Walt] Walt wrote that whole letter. Somebody tell me it gets where it's going.",
+      "Driver says four hours to anywhere. I can do four hours.",
+      "Nobody's going to believe it. Good. I'm not telling it.",
+      "Stubborn got me out. Nothing else did."
+    ],
+    "hungry": [
+      "First diner, I eat anything that used to moo. Anything.",
+      "Still hungry. Nineteen days, and a bus doesn't fix it."
+    ],
+    "cold": [
+      "Heater's on. I'll believe it in an hour.",
+      "Feet won't warm up. Give them a week."
+    ],
+    "weak": [
+      "Wake me at the stop. I'll stand when I have to.",
+      "Walked onto this bus on my own legs. That's all they had."
+    ],
+    "failing": [
+      "Made it out. Don't let me quit in a seat.",
+      "Keep me awake. Deal me a hand. Anything."
+    ],
+    "grateful": [
+      "You kept me alive in there. I'm saying it once. That was it.",
+      "Ever need a fourth for cards, I'll deal you straight."
+    ],
+    "wary": [
+      "Sit where I can see you. Habit.",
+      "Your hands stay in your lap. Mine stay in mine. Long ride."
+    ],
+    "afraid": [
+      "I'll get off before you, or after. Not with you.",
+      "You're on the bus. So am I. Leave it there."
+    ]
+  }
+}

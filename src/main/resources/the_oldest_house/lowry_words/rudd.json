@@ -1,0 +1,75 @@
+{
+  "arrival": {
+    "general": [
+      "Hollis Rudd. Hell of a night to be anywhere.",
+      "Just my things. Never mind the sack.",
+      "Way I see it, every bus looks after its own. Nothing personal.",
+      "Let's all stay friends. That's all I'm saying.",
+      "Six of you on the Ashby bus, plus you. I like to know who's who.",
+      "What's in your machine? I'm only asking so I know where everybody stands.",
+      "I've been in sales thirty years. You learn to count a room before you sit down in it.",
+      "Evening's a figure of speech. I take it as one.",
+      "Anybody runs short, you come see me first. I'd rather that than have folks helping themselves.",
+      "A man walks down that cut, he's made his choice. I wish him well."
+    ]
+  },
+  "counting": {
+    "general": [
+      "Machines are open. Every bus has its box. Simple.",
+      "Somebody's been in ours. I'll find out who.",
+      "Got a coat off a man for a packet of crackers. Trade is good.",
+      "Anybody wants to trade, I'm open. Fair prices.",
+      "That business at first light, I took no pleasure in it. A box is a box.",
+      "Sit down a minute and I'll deal you a hand. Small stakes, just to pass the time.",
+      "Look at that, you won. I told you I'm no good at this game.",
+      "Let's raise it a little. Make it worth sitting here for.",
+      "I keep a list of who has what. It keeps everybody honest.",
+      "[+Gil] Gil and I have an understanding now. Nothing personal in it.",
+      "One hand, your camp's box against whatever you like from my sack. Now that's a game."
+    ]
+  },
+  "hunger": {
+    "general": [
+      "There's a room in back. The heat's still on in there.",
+      "Keys and doors. It all comes down to who has the key.",
+      "There's a table in here. There's room at it, for the right people.",
+      "Everybody's welcome who brings something.",
+      "Your Benny's been by a few times. Now there's a man who knows how to get along.",
+      "I don't need to see your box. I know what's in it to the cracker.",
+      "Every camp in here is eating its dead. I'm only the one who says so.",
+      "It's meat, and it's hot. Whose it was is between you and your stomach.",
+      "Bring your box and there's a chair for you. Bring a little more and there's two.",
+      "Nobody in back goes cold tonight. I wish I could say the same for out there.",
+      "I'm not a hard man. I just do the counting nobody else wants to do."
+    ]
+  },
+  "end": {
+    "general": [
+      "Mind your step. It's dark back here too, only warmer.",
+      "Let's all stay friends.",
+      "Nobody has to go cold. That's all I'm saying.",
+      "There's no box anymore. There's just who's left, and you can count that as well as I can.",
+      "You bring me somebody, there's a plate in it for you. Two, if they don't make trouble.",
+      "Somebody always says no. It slows things down, is all it does.",
+      "[+Lyle] Lyle's a good kid. I've got a place for him in here when the time comes.",
+      "Sit and eat. Nobody back here's going to ask you anything you don't want asked.",
+      "Burn the chairs if you have to. Chairs don't matter.",
+      "The bus is coming, I can feel it. Let's make sure we're all here to meet it.",
+      "Bay doors are open. Have a plate before you go, there's no telling when you'll eat next."
+    ]
+  },
+  "road": {
+    "general": [
+      "Well, here we are. Not all of us, but here we are.",
+      "Candy bar? Go on, I've got plenty. I kept some back, is all.",
+      "[+Lyle] Let Lyle sleep. He's had a time of it.",
+      "Every bus looked after its own. Some of us were better at it than others.",
+      "When they ask, and they'll ask, it was the cold. Mostly it was the cold.",
+      "I sleep fine, myself. Always have.",
+      "Nobody on this bus did anything the rest didn't. You remember that when people ask.",
+      "Three hours to the city, the driver says. Real food at the end of it.",
+      "Let's all stay friends on the way down. It's a long ride to be anything else.",
+      "I've got every name from that place written down. I'll be in touch."
+    ]
+  }
+}

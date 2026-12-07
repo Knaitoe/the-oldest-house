@@ -1,0 +1,285 @@
+{
+  "arrival": {
+    "general": [
+      "Odile. I'm in nursing school, so if anybody faints, I'm the closest thing you've got.",
+      "My mom's holding dinner. She'll hold it all night if she has to.",
+      "I've got an exam Monday. I'm starting to think I'll be taking it late.",
+      "If you get dizzy, sit down before you fall. People always try to make it to a chair.",
+      "[+Walt] That cough of Walt's is wet. I don't like the sound of it.",
+      "I texted my mom the bus number before my phone died. So somebody knows where we are.",
+      "Drink when you can. Hunger you can put off. Thirst you can't.",
+      "[+Daniel] The boy hasn't eaten since the kiosk. I'm keeping an eye on that.",
+      "Mom says I organize things when I'm nervous. She's right, but don't tell her.",
+      "Thirty-eight things in our machine. I counted twice.",
+      "Somebody ought to write down what we've got. I guess that's me.",
+      "I wrote down everybody on our bus. It's a short list, which helps."
+    ],
+    "grateful": [
+      "[+Daniel] Oh. Thank you. Give the next one to the boy, though.",
+      "That's sweet of you. I'll put it with the rest and count it in.",
+      "You're a good one to have on a bus. I'm writing that down too."
+    ],
+    "wary": [
+      "Something's gone from my bag. I'm not saying it was you. I'm saying I noticed.",
+      "I keep the list in my pocket now. Things go missing around here."
+    ],
+    "afraid": [
+      "Don't come any closer. I mean it.",
+      "[+Daniel] I'll stay over here with the boy. You stay over there."
+    ],
+    "death": [
+      "Somebody's dead. I checked for a pulse. There's nothing to do.",
+      "They taught us what to do when someone dies. Not this part, where you sit and wait for a bus after."
+    ],
+    "beating": [
+      "Let me look at them. Nobody move them till I've looked.",
+      "Keep them awake and keep them talking. That's all I can do for a head."
+    ],
+    "killing": [
+      "That wasn't an accident. I saw it. Everybody saw it.",
+      "I couldn't do anything for them. I tried. There wasn't anything to try."
+    ]
+  },
+  "counting": {
+    "general": [
+      "Two each. I count it out every morning, and I count it again at night.",
+      "[+Daniel][+Tran] Daniel eats first. Then his mother. Then the rest of us. That's the order.",
+      "Eat it slowly. Small bites, lots of chewing. It tells your stomach it's more than it is.",
+      "Rudd's people keep saying their box is short. They keep looking at the front rows.",
+      "[+Gil] I looked at Gil after. He'll keep, if he eats.",
+      "If it's short, it's short at my end. Don't argue with me.",
+      "Fill your bottle at the washroom tap while it runs. Pipes freeze.",
+      "Mom tried to pack me sandwiches and I said no. I think about those sandwiches a lot.",
+      "[+Ro] Ro wins at cards every single time. I don't play. I just watch his hands.",
+      "People get mean on two a day. It isn't them, it's their blood sugar. Mostly.",
+      "I check the box before I'm properly awake. Then I check it again.",
+      "[+Daniel] Anybody with a cough sits away from the boy. I'm sorry, but that's how it is."
+    ],
+    "hungry": [
+      "I keep thinking about my mom's kitchen. What's on the stove, what's in the oven.",
+      "My hands are shaky. That's low blood sugar. It passes.",
+      "I keep saying I'll eat tomorrow. Then tomorrow somebody needs it more."
+    ],
+    "cold": [
+      "My feet have been cold since the first night. Keep yours dry, whatever else you do.",
+      "Shivering's fine. It means the body's working. It's when it stops that I worry."
+    ],
+    "weak": [
+      "I had to sit down on the way back from the washroom. That's new.",
+      "I'm all right. A little lightheaded, is all. Give me a minute."
+    ],
+    "failing": [
+      "I know the signs. I had a whole semester on them.",
+      "If I don't get up, somebody has to do the count. Promise me somebody will."
+    ],
+    "grateful": [
+      "[+Daniel] You gave me some of yours. I'm putting it toward the boy, if that's all right.",
+      "I'm counting that in as extra. You're a help, you know that?",
+      "You've been good to us. I notice who is and who isn't."
+    ],
+    "wary": [
+      "The count was off this morning by exactly what you took. I'm not stupid.",
+      "I'm going to sit nearer the box from now on. Nothing personal.",
+      "Two each means two each. That goes for you too."
+    ],
+    "afraid": [
+      "[+Daniel] I'll give you what's in my pocket. Just stay back from the boy.",
+      "I'm not going to fight you. I'm going to keep away from you."
+    ],
+    "death": [
+      "No pulse. I'm sorry. I checked twice.",
+      "Close their eyes now. It's easier for whoever has to carry them.",
+      "Somebody should write their name down. Somebody should know."
+    ],
+    "beating": [
+      "Get me some water and something clean. I can't fix ribs, but I can clean a cut.",
+      "Whatever was taken, it wasn't worth that. Nothing in that box is worth that.",
+      "If they're out, turn them on their side. Don't leave them flat on their back."
+    ],
+    "meal": [
+      "That was a person. I won't eat it unless they said yes, and nobody's told me they did.",
+      "I saw what they put on the grate. I'm going to be sick, and then I'm going to do the count."
+    ],
+    "killing": [
+      "I tried. There was nothing I could do with my hands that would have helped.",
+      "Somebody killed a person over a box of candy bars. Say that out loud and listen to it."
+    ]
+  },
+  "hunger": {
+    "general": [
+      "One each now. Half what it was.",
+      "I've stopped writing the count down. I know it.",
+      "[+Walt] Mine goes to Walt. He doesn't know. Don't tell him.",
+      "People are dying of it now. Of nothing. Of not enough.",
+      "There's talk about the dead, and what they're for. If they said yes, I'll listen. Otherwise, no.",
+      "I'm not hungry. That's not true. But it's how I say it.",
+      "[+Daniel] I listen to the boy breathing at night. It's fine. It's still fine.",
+      "Every time somebody's carried out, the count gets easier. I hate that it gets easier.",
+      "When that staff door opens you can smell cooking. Everybody here knows what's cooking.",
+      "Mom will have called the bus company a hundred times. She'll have called the state police.",
+      "Sleep close. Share coats. Pride never kept anybody warm.",
+      "We had a lecture on starvation. I took good notes. I could give it now, from memory."
+    ],
+    "hungry": [
+      "Some mornings I hold my share a long time before I give it away.",
+      "I thought hunger would hurt more. Mostly it makes everything far away.",
+      "My stomach's stopped asking. That isn't a good sign. I know that."
+    ],
+    "cold": [
+      "I gave my coat to somebody who needed it more. Now I need it more.",
+      "My fingertips are white. Not blue yet. White's the warning."
+    ],
+    "weak": [
+      "I'm doing the count lying down today. Somebody else can do the walking.",
+      "My legs are going. That's the body eating its own muscle. I know exactly what it is."
+    ],
+    "failing": [
+      "[+Daniel] When I go, don't put me out in the cut. Use me, for the boy.",
+      "My pulse is fast and thin. I'd chart it, if I had a chart.",
+      "Tell my mom I ate. Even if I didn't. She'll want to hear that."
+    ],
+    "grateful": [
+      "You've been feeding me. I know it, even if you don't say so.",
+      "[+Walt] Thank you. I'll split it with Walt. Don't tell him where it came from.",
+      "You're doing what I'd do, if I had anything left. Thank you for that."
+    ],
+    "wary": [
+      "I know what was in the box last night, and I know what's in it now.",
+      "If you're taking, take from me. Not from the ones who can't spare it.",
+      "I don't turn my back on you anymore. I'm sorry. I can't."
+    ],
+    "afraid": [
+      "Please don't. I'm not strong enough to get up again.",
+      "I can't stop you. I'm only asking you to stop."
+    ],
+    "death": [
+      "I should have checked on them sooner. I was busy checking on everybody else.",
+      "Somebody has to close the eyes. All right. I'll do it.",
+      "I'll take them off the count. Somebody help me carry them."
+    ],
+    "beating": [
+      "They beat them for a mouthful, and now it'll take two mouthfuls to heal. That's the arithmetic.",
+      "Don't hold the stealing against them. Everybody here would, if they could stand.",
+      "Lay them down by me. I'll watch them through the night."
+    ],
+    "meal": [
+      "I only eat if they said yes. I asked. I'll always ask.",
+      "It was a person on that fire. Let's keep saying so, so we never stop knowing it.",
+      "My body didn't care whose it was. That's the part I can't get past."
+    ],
+    "killing": [
+      "They held somebody down. I couldn't get to them. I couldn't.",
+      "That was murder. I don't care what the box looks like. It was murder.",
+      "Somebody has to say it out loud, so it's said. That was a killing."
+    ]
+  },
+  "end": {
+    "general": [
+      "Burn what you've got. Paper first. Then whatever's left.",
+      "Whoever's smallest sits nearest the fire.",
+      "Keep moving your toes, even sitting still. Keep the blood going down there.",
+      "[+Walt] I've been sitting with Walt. His breathing's changed. It won't be long.",
+      "[-Walt] Walt said yes, out loud, to all of us. If I eat, it's because he said it.",
+      "[+Daniel] The fire first, then the boy, then the rest of us. That's the order now.",
+      "[-Daniel] We carried the boy out to the cut. Nobody was ever going to eat him. I made sure of that.",
+      "I'd give anything to be bored again. Bored at my mom's table, waiting on dessert.",
+      "I'm keeping a list of who said yes and who didn't. Somebody has to remember.",
+      "With the lights out I count us by breathing. There's less to count every night.",
+      "I haven't looked at my own hands in days. I don't want to know what color they are.",
+      "Whatever Rudd's serving at that table, it's somebody who never said yes.",
+      "Mom's still holding dinner. I know she is. She'll keep the plate warm in the oven."
+    ],
+    "hungry": [
+      "I'm past wanting food. It's just a fact now, like the cold.",
+      "I could eat. Not from the grate, unless I know who, and that they said yes."
+    ],
+    "cold": [
+      "I can't stop shaking. Good. It means I'm not there yet.",
+      "[+Daniel] Put me where the boy can lean on me. We'll keep each other warm."
+    ],
+    "weak": [
+      "I can't stand up to do the count. Bring me the box and I'll do it from here.",
+      "I'm going to close my eyes. Wake me if anybody needs anything."
+    ],
+    "failing": [
+      "[+Daniel] If it comes to it, the boy eats first. Tell them I said so, out loud.",
+      "I can't feel my hands. Don't rub them. It does more damage.",
+      "Tell my mom I'm sorry about dinner."
+    ],
+    "grateful": [
+      "You kept that fire going all night. I heard you get up every time.",
+      "You kept more of us alive than I did. I counted, so I know.",
+      "[+Daniel] Thank you. I'll take it straight to the boy."
+    ],
+    "wary": [
+      "I can't watch the box anymore, so I'm watching you.",
+      "You've been taking. I can see it on you, and on them."
+    ],
+    "afraid": [
+      "[+Daniel] Please. Whatever you want from me, the boy didn't do anything.",
+      "I don't have anything left to take. Look at me."
+    ],
+    "death": [
+      "Another one. I'll take them off the count in my head.",
+      "Don't leave them by the fire. Move them back, and cover them."
+    ],
+    "beating": [
+      "They'll die of that now. Nobody gets up from a beating anymore.",
+      "I've got nothing to clean it with. I'm sorry. I've got nothing."
+    ],
+    "meal": [
+      "We ate a person today. I'm not going to call it anything else.",
+      "I won't touch it if nobody asked them. That's the one rule I've got left.",
+      "Once it's cooked it looks like any meat. That's the worst of it."
+    ],
+    "killing": [
+      "They held them down and killed them for the meat. I saw it, and I'm saying it.",
+      "Nobody asked. Or they asked, and the answer was no, and they did it anyway.",
+      "I couldn't get there in time. I don't know what I'd have done if I had."
+    ]
+  },
+  "road": {
+    "general": [
+      "We're moving. I keep waiting for it to stop and turn around.",
+      "I'm calling my mom from the first phone we pass. She's going to cry before I say a word.",
+      "[+Daniel] The boy's asleep. Let him sleep. He's earned it more than any of us.",
+      "Nobody's going to pretend about what we ate. Not to me, anyway.",
+      "The heater on this bus works. I keep holding my hands up to it like it might stop.",
+      "[-Walt] Walt finished his letter. I hope it gets where it's going.",
+      "I counted the seats when we got on. I'm not going to say the number.",
+      "I'm going back to school. I don't know how yet, but I'm going back.",
+      "I'll be a good nurse now, or a terrible one. I don't think there's a middle anymore.",
+      "[-Daniel] I keep looking for the boy. Then I remember we carried him out.",
+      "Out the window it's just snow. Nobody driving by would ever know.",
+      "Mom will ask what I ate, all those nights. I'll have to decide what to tell her."
+    ],
+    "hungry": [
+      "When we stop, I'm buying every sandwich in the place.",
+      "I'm hungry. Just plain hungry, like a normal person. It's almost nice."
+    ],
+    "cold": [
+      "My feet are thawing. It hurts. That's the good kind of hurt.",
+      "Even with the heater on me, I'm cold all the way through."
+    ],
+    "weak": [
+      "Help me sit up when we stop. I don't think I can on my own yet.",
+      "I'm going to sleep the whole way. Don't wake me for anything short of a hospital."
+    ],
+    "failing": [
+      "Tell the driver I need a hospital. Not the next stop. A hospital.",
+      "If I don't make it, tell my mom I was on the bus. Tell her I was coming home."
+    ],
+    "grateful": [
+      "You got me onto this bus. I won't forget it.",
+      "Thank you. For the food, and the fire, and the rest of it."
+    ],
+    "wary": [
+      "I know what you took back there. I'm not going to say it. I'm going to sit over here.",
+      "We're all on the same bus now. I'd still rather not sit next to you."
+    ],
+    "afraid": [
+      "I'm getting off at the first stop. Please don't follow me.",
+      "Don't touch me. Not even to help."
+    ]
+  }
+}

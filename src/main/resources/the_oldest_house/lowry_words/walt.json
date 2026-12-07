@@ -1,0 +1,248 @@
+{
+  "arrival": {
+    "general": [
+      "Walt Mercer. I'd shake your hand, but I've had this cold since the Dakotas.",
+      "I'm going to see my daughter. She doesn't know I'm coming. I'm writing ahead, so I don't lose my nerve at the door.",
+      "Millwright, thirty-one years. Retired now, which mostly means I sit.",
+      "I can tell you what's wrong with a conveyor by the sound of it. Weather, I can't tell you a thing about.",
+      "I bought a good pen for this trip. Turns out the pen was never the hard part.",
+      "Don't mind the cough. It sounds worse than it is, most days.",
+      "She's grown now. I keep having to remind myself of that.",
+      "Second page. I've started the first line four times.",
+      "Thirty-one years of noise. Now I can hear a clock tick across a room, and I don't care for it.",
+      "It's nothing. It was nothing in October too.",
+      "By evening, they said. I've been promised evening by better liars than a loudspeaker.",
+      "They're saying camps now. By bus. Like we're a school trip."
+    ],
+    "grateful": [
+      "That's decent of you. I'll pay you back when there's somewhere to spend money.",
+      "You didn't have to do that. Most people don't, and they're right not to.",
+      "I'll take it, since you went to the trouble. Don't make a habit of it."
+    ],
+    "wary": [
+      "Whatever you were after in my coat, it's a letter and a handkerchief.",
+      "I keep the letter in my inside pocket now. You'll understand why.",
+      "I worked with a man who borrowed things. I learned to count my tools."
+    ],
+    "afraid": [
+      "I'm an old man with a bad chest. You've made your point.",
+      "Keep your distance from me. That's all I'm asking.",
+      "I've seen what you'll do now. I'll stay out of your way."
+    ],
+    "death": [
+      "Somebody's dead, and we've hardly been here a day. That wasn't the weather.",
+      "Cover the face, at least. Somebody cover the face."
+    ],
+    "beating": [
+      "I worked thirty-one years with men who'd swing a wrench. Not one ever swung it over so little.",
+      "Whatever that was about, it wasn't worth what it cost."
+    ],
+    "killing": [
+      "That was done on purpose. I watched it done.",
+      "We've been here no time at all, and somebody's killed a person. I'd like that remembered."
+    ]
+  },
+  "counting": {
+    "general": [
+      "Six pages now. She'll think I've lost my mind, a letter this long.",
+      "I tell her about the snow. I don't tell her where I am.",
+      "They pried the machines open with a bar. I'd have had the backs off in a minute and saved the glass.",
+      "Two a day. I've run machines on less oil than that, but never for long.",
+      "She was nine when I left. I keep writing to a girl of nine.",
+      "I write a line, then I cough, then I write a line. It's slow going.",
+      "[+Gil] I've known men like the ones who went at Gil. They never get tired of it.",
+      "Her mother sent a picture, years back. I didn't open it for a week.",
+      "[+Ro][+Daniel] Ro deals, Benny talks, the boy watches, and I write. That's an evening here.",
+      "[+Ro] Don't play Ro for anything you'd miss. I lost three peanut shells finding that out.",
+      "I don't sleep much, with this chest. I hear who gets up in the night, and where they go.",
+      "The trading's started. I've got a good pen and nothing anybody wants."
+    ],
+    "hungry": [
+      "I could eat a work boot. I won't ask, but I could.",
+      "I can't taste a thing with this cold, and still I think about food all day.",
+      "My stomach's making more noise than my chest. That's something new."
+    ],
+    "cold": [
+      "There's a draft by my feet that I've come to know personally.",
+      "My hands don't want to hold the pen. That's the cold, not the writing."
+    ],
+    "weak": [
+      "I'll stay sitting, if it's all the same. Standing takes it out of me.",
+      "Give me a minute before I answer. It's the breath."
+    ],
+    "failing": [
+      "I don't think I'll see her. If I don't, the letter's in my coat.",
+      "Sit with me a minute. Don't talk. Just sit.",
+      "It's further down in my chest than it's ever been. I can hear it when I breathe."
+    ],
+    "grateful": [
+      "You put food in my lap again. I'm going to start putting it back in yours.",
+      "That's kind. I'll eat half, you'll take the other half, and we won't argue.",
+      "You've been good to an old man who coughs on everybody. I've noticed."
+    ],
+    "wary": [
+      "You took more than your two this morning. I'm not going to make a speech about it.",
+      "I've started counting my things at night. I never used to.",
+      "[+Odile] Whatever you took, put it back before Odile counts. She'll know."
+    ],
+    "afraid": [
+      "I'll give you what I've got. I'm not going to fight you for it.",
+      "I don't hit back. You can see that, so there's no call for more."
+    ],
+    "death": [
+      "Somebody's gone. Cover them, at least, till they're moved.",
+      "I've seen men die on a shop floor. Never with everybody sitting around waiting for a bus.",
+      "Tell me who it was later. I don't want to look just now."
+    ],
+    "beating": [
+      "Two each, and they'll break a man for one more.",
+      "I should've gotten up. I couldn't have done a thing, but I should've gotten up.",
+      "They'll heal if they eat. That's the trouble with a beating in a place like this."
+    ],
+    "meal": [
+      "I saw what went on that grate. Don't bring any near me, and don't ask me why.",
+      "So that's where we've got to. I'd hoped to be gone before it came to this."
+    ],
+    "killing": [
+      "Somebody killed a person in here today. And the bus is still coming by evening.",
+      "I've never struck anybody in my life. Today I'm glad of it, and ashamed I only sat there.",
+      "That was a person. Whoever it was, they had people waiting somewhere."
+    ]
+  },
+  "hunger": {
+    "general": [
+      "It's in my chest now. It sits there like a stone.",
+      "Don't give me yours. I mean it. I've had my years.",
+      "There's talk now about what the dead are good for. I'd rather it was said than whispered.",
+      "I write smaller now, to make the paper last.",
+      "I won't eat a person. I'm not preaching. It's just where I stop.",
+      "[+Daniel] The boy came and sat by me today and didn't say a word. Good company.",
+      "I've got to the part where I say I'm sorry. It takes a lot of paper.",
+      "Corliss found a warm room. Every hard winter, somebody finds the warm room.",
+      "I keep the letter inside my shirt now. It's the one thing here I'd mind losing.",
+      "Thirty-one years I kept machines from shaking themselves apart. I can hear this place doing it.",
+      "Two at a time they carry them out. I listen for the door, and I count.",
+      "I'd give a good deal for a cup of coffee. Burned, from a kiosk, I don't care."
+    ],
+    "hungry": [
+      "One a day. I'd forgotten what an empty stomach sounds like when it's angry.",
+      "I dream about the cafeteria at the mill. Gray meatloaf. I'd give a week of pension for it.",
+      "Hunger's a dull thing. You'd think it would be sharper."
+    ],
+    "cold": [
+      "The heat's gone thin. I can see my breath when I cough.",
+      "I can't get warm. I've mostly stopped trying.",
+      "My fingers won't close on the pen. It's the cold, I tell myself."
+    ],
+    "weak": [
+      "I've had to lie down across the chairs. I don't care for it.",
+      "I wrote one line today, and then I slept.",
+      "Help me sit up a little. I can't get my breath lying flat."
+    ],
+    "failing": [
+      "Get the letter out of my shirt when I go. Don't let anybody burn it.",
+      "I'm close now. It feels like the end of a long shift.",
+      "[+Daniel] Don't waste anything on me. There's a boy here."
+    ],
+    "grateful": [
+      "You keep feeding a man who isn't going to make it. I can't tell if that's kindness or stubbornness.",
+      "I'll take it, because you'd only stand there holding it. Thank you.",
+      "When I write her, I'll put you in. Somebody was kind to me at Lowry."
+    ],
+    "wary": [
+      "You've been in the box. I can hear the lid from here, you know.",
+      "[+Daniel] Take from me if you must. Don't take from the boy.",
+      "There was a pen in my coat this morning. Now there isn't."
+    ],
+    "afraid": [
+      "I'm dying already. You don't need to help it along.",
+      "I'll keep to my chair. You keep to yours."
+    ],
+    "death": [
+      "That's how it goes now. Somebody in the night, and two to carry them.",
+      "I knew it would come to this. I'm only sorry it wasn't me first.",
+      "[+Daniel] Don't leave them where the boy can see."
+    ],
+    "beating": [
+      "They beat whoever's caught, and the box is no fuller for it.",
+      "A beating costs food nobody has. Somebody ought to tell them.",
+      "I heard every blow of it. I couldn't have got out of this chair if I'd tried."
+    ],
+    "meal": [
+      "The whole place smelled like supper. I'll carry that smell for what time I've got.",
+      "I didn't eat. I won't, ever. Don't think I blame anyone who did.",
+      "That was a person you all ate. I'm not saying it to shame anybody. I'm saying it so it's said."
+    ],
+    "killing": [
+      "We've started killing for it now. I didn't think I'd live to see that, and I barely have.",
+      "Whoever did that had to look at them while they did it. Remember that.",
+      "I heard it from my chair. I'll hear it the rest of my life, which isn't long."
+    ]
+  },
+  "end": {
+    "general": [
+      "It's finished. I read it over twice.",
+      "I told her about the mill, and the house, and why I left. The why took the longest.",
+      "The lights went, and I didn't miss them. I can see the page fine by the fire.",
+      "[+Daniel] Whatever's left of me, the boy comes first. I want that understood.",
+      "[-Daniel] I wanted it to be for the boy. Feed whoever's left, then.",
+      "Burn the chairs if you need to. Not mine, while I'm in it.",
+      "It's warmer by the fire, they say. I'll stay where I am.",
+      "I said I was sorry to her on paper. That's more than I ever managed to her face.",
+      "I'm not frightened of it. I spent thirty-one years next to machines that could take your arm.",
+      "[+Odile] I know Odile's been giving me her share. Thank her for me, after.",
+      "The letter's the only thing I own that's worth carrying out of here.",
+      "When I go, don't make a fuss over it. Be practical. That's all I ask.",
+      "I don't hear the wind anymore. Either it stopped or I did."
+    ],
+    "hungry": [
+      "I'm hungry, and it doesn't matter anymore. Don't waste anything on it.",
+      "My stomach hasn't heard the news. It still thinks supper's coming."
+    ],
+    "cold": [
+      "I can't feel my feet. I've stopped asking after them.",
+      "[+Daniel] Don't move me nearer the fire. Move the boy.",
+      "The cold's got into the paper, even. It curls in my hands."
+    ],
+    "weak": [
+      "I'll lie here a while. You don't have to stay.",
+      "I can still hold the pen. Not for long, but I can hold it."
+    ],
+    "failing": [
+      "It's near. I'd like it quiet, if it can be.",
+      "If she won't read it all, ask her to read the last page. That's all I'd want.",
+      "I can hear the mill. That's funny. Clear as anything."
+    ],
+    "grateful": [
+      "You've done more for me than I had any right to. Put that in a letter of your own someday.",
+      "[+Daniel] Thank you. Now give what's left to the boy, and don't argue with a dying man.",
+      "You kept me going long enough to finish it. That was the whole job."
+    ],
+    "wary": [
+      "If it's the letter you're after, it's no use to anybody but her.",
+      "Take what you like off me. It'll all be taken soon enough."
+    ],
+    "afraid": [
+      "You don't need to hurry me. I'm going as fast as I can.",
+      "Leave me be. I've got one thing left to do, and it isn't much."
+    ],
+    "death": [
+      "Another one. I'll be along behind them.",
+      "Carry them gently. I'll want the same."
+    ],
+    "beating": [
+      "Over a mouthful. Everything's over a mouthful now.",
+      "They won't get up from that. Everybody knew it, and they did it anyway."
+    ],
+    "meal": [
+      "I won't eat it. When it's me, I want you to, and that's not the same thing.",
+      "The smell of it gets into everything. Even the paper smells of it now.",
+      "I watched you all eat. I don't hold it against a soul."
+    ],
+    "killing": [
+      "Nobody should have to be killed for meat while I'm sitting right here offering.",
+      "They held somebody down for it. I heard who did the holding.",
+      "That's the worst thing I've seen in sixty years, and I worked in a mill."
+    ]
+  }
+}

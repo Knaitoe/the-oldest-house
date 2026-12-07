@@ -1,0 +1,58 @@
+{
+  "arrival": {
+    "general": [
+      "Marnie, Sumner Falls. Don't ask me for a cigarette, I quit.",
+      "[+Gil] Dad thinks his brother's going to be glad to see us.",
+      "Ours has soda and gum. That's about it.",
+      "I quit somewhere around the state line. I keep patting my pocket anyway.",
+      "[+Gil] My uncle hasn't talked to Dad in eleven years. That's what we're riding into.",
+      "I waited tables at a truck stop. You get good at reading people who want something.",
+      "That Rudd smiles at you like he's measuring for curtains.",
+      "[+Lyle] Lyle reads that book like the end might change. It never does.",
+      "Evening, sure. I've been told evening by better liars.",
+      "Somebody walked down the cut this morning. He didn't even look back."
+    ]
+  },
+  "counting": {
+    "general": [
+      "I had hold of Cope's coat. He didn't even turn around.",
+      "[+Gil] Dad keeps saying his brother will have work. His brother doesn't know we exist.",
+      "[+Gil][+Lyle] Dad gave his gloves to Lyle. He thinks I didn't see.",
+      "I keep wanting a cigarette. I quit. I keep quitting.",
+      "Don't let me start again. Even if I ask.",
+      "I'd trade the half pack for anything. That proves I quit, right?",
+      "I keep thinking about who just stood there and watched. I'm good at faces.",
+      "[+Lyle] Lyle's been playing cards for our food. Don't take it all off him.",
+      "[+Gil] Dad says he didn't take anything, and I believe him. I also know him.",
+      "Rudd counts their box like he's saying grace."
+    ]
+  },
+  "hunger": {
+    "general": [
+      "That man who walked out. Somebody would have heard by now, if he made it.",
+      "The cut goes somewhere. Everything goes somewhere.",
+      "If I went now, I'd be somewhere by dark.",
+      "[+Lyle] Lyle says don't. Lyle doesn't get a vote.",
+      "[+Gil] Dad can't keep anything down. I chew it soft for him first.",
+      "They're eating the dead in here. Everybody knows it, so I'm saying it.",
+      "I smelled it cooking and my mouth watered. I hate that more than anything.",
+      "[-Ruth] Gannett carried their old woman out to the cut. They came back with her coat and not her.",
+      "I'd kill for a cigarette. In here I'd better say that's a figure of speech.",
+      "Corliss has the heat and the kettle. We've got a door hanging off its hinges."
+    ]
+  },
+  "end": {
+    "general": [
+      "I'm still here. I said I'd go, and I'm still here.",
+      "[+Lyle] Lyle keeps the fire going. He's good at it.",
+      "Somebody's bound to send a plow. I could meet it halfway.",
+      "[+Gil] Dad says no. Dad says a lot of things.",
+      "[-Gil] They took Dad through that door. I had his hand, and they took him anyway.",
+      "I'm not eating it. I'd sooner walk out there than end up back there.",
+      "If I go down the cut, I'll send somebody back. You'll know it was me.",
+      "I'd give my last smoke to see that bus. I don't even have the last one.",
+      "[+Lyle] If something happens to me, watch Lyle. Watch Rudd when he's near him.",
+      "In the dark you hear everything. Who's eating, and who isn't."
+    ]
+  }
+}

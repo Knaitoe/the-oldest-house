@@ -91,7 +91,7 @@ public final class UntilEveningTradeTests {
                 Talk.close(p);var gil=UntilEveningPeopleTests.talkTo(f,p,LowryPeople.GIL);
                 h.assertFalse(Talk.replies(p).contains("Give one thing"),"no second offer: "+Talk.replies(p));
                 h.assertTrue(count(p,LowryRegistry.COAT.get())==1&&UntilEveningBoxTests.held(p,LowryThings.Food.CRACKERS)==2,"nothing more changes hands");
-                h.assertTrue(f.own(p,P).getInt("Heard"+LowryPeople.GIL+"D1")>0,"his day's talk, as before");})
+                h.assertTrue(f.own(p,P).getCompound("Words").contains("L"+LowryPeople.GIL),"his own talk, as before");})
             .thenSucceed();
     }
 
@@ -120,7 +120,7 @@ public final class UntilEveningTradeTests {
                 var ro=LowryPeople.find(f.level(P),f.base(P),LowryPeople.RO);h.assertTrue(ro!=null&&ro.gesture()==LowryPeople.CARDS,"Ro at his cards");
                 int was=LowryBox.need(f.base(P),LowryPeople.RO);
                 UntilEveningPeopleTests.talkTo(f,p,LowryPeople.RO);
-                h.assertTrue(f.own(p,P).getInt("Heard"+LowryPeople.RO+"D1")>0,"his day's line first");
+                h.assertTrue(f.own(p,P).getCompound("Words").contains("L"+LowryPeople.RO),"his own line first");
                 h.assertTrue(Talk.replies(p).contains("Cut")&&Talk.replies(p).contains("Not now"),"the cut offered: "+Talk.replies(p));
                 h.assertTrue(Talk.choose(p,"Cut"),"cut");
                 h.assertTrue(UntilEveningBoxTests.held(p,LowryThings.Food.CANDY)==0,"the candy bar gone");

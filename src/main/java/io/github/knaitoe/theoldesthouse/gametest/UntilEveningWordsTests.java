@@ -1,0 +1,266 @@
+package io.github.knaitoe.theoldesthouse.gametest;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import io.github.knaitoe.theoldesthouse.labyrinth.LowryWords.Stretch;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.regex.Pattern;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.gametest.*;
+
+/** 0.4.796, Until Evening, the camp, part 7: the words (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-7.md). */
+@GameTestHolder(TheOldestHouse.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class UntilEveningWordsTests {
+    private UntilEveningWordsTests(){}
+    private static final LabyrinthPlace P=LabyrinthPlace.UNTIL_EVENING;
+    @AfterBatch(batch="until_evening_words_moments") public static void momentsAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_event") public static void eventAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_two") public static void twoAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_after") public static void afterAfter(ServerLevel l){deaf();UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_bus") public static void busAfter(ServerLevel l){deaf();UntilEveningTests.close();}
+
+    static final Predicate<String> ALL_LIVE=n->true;
+    /** The {@code n}th line of a pool whose tags hold with everyone living, without its tags. */
+    static String nth(String[] pool,int n){int k=0;for(var line:pool)if(LowryWords.holds(line,ALL_LIVE)&&k++==n)return LowryWords.text(line);return "";}
+
+    // ------------------------------------------------------------------------------------------------ Task 1: the choosing
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void theStretches(GameTestHelper h){
+        h.assertTrue(LowryWords.stretch(LowryRide.Leg.TO_KIOSK,0)==Stretch.ARRIVAL,"the bus in");
+        h.assertTrue(LowryWords.stretch(LowryRide.Leg.AT_BAY,1)==Stretch.ARRIVAL,"day 2");
+        h.assertTrue(LowryWords.stretch(LowryRide.Leg.AT_BAY,2)==Stretch.COUNTING,"day 4");
+        h.assertTrue(LowryWords.stretch(LowryRide.Leg.AT_BAY,5)==Stretch.HUNGER,"day 14");
+        h.assertTrue(LowryWords.stretch(LowryRide.Leg.AT_BAY,7)==Stretch.END,"day 19");
+        h.assertTrue(LowryWords.stretch(LowryRide.Leg.OUT,7)==Stretch.ROAD,"the bus out");
+        h.succeed();
+    }
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void stateAndStanding(GameTestHelper h){
+        h.assertTrue(LowryWords.state(20,20)==null,"well");
+        h.assertTrue("hungry".equals(LowryWords.state(10,12)),"hungry");
+        h.assertTrue("cold".equals(LowryWords.state(12,10)),"cold");
+        h.assertTrue("weak".equals(LowryWords.state(5,5)),"weak");
+        h.assertTrue("failing".equals(LowryWords.state(1,9)),"failing");
+        h.assertTrue(LowryWords.standing(0,false)==null,"nothing");
+        h.assertTrue("grateful".equals(LowryWords.standing(4,false)),"grateful");
+        h.assertTrue("wary".equals(LowryWords.standing(-2,false)),"wary");
+        h.assertTrue("afraid".equals(LowryWords.standing(-6,false)),"afraid");
+        h.assertTrue("afraid".equals(LowryWords.standing(9,true)),"afraid of one who killed");
+        h.succeed();
+    }
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void inTurnWithoutRepeats(GameTestHelper h){
+        var pool=new String[]{"a","b","c"};long mask=0;var got=new ArrayList<Integer>();int last=-1;
+        for(int n=0;n<3;n++){int i=LowryWords.index(pool,mask,last,true,true,ALL_LIVE);got.add(i);mask=LowryWords.said(mask,i,true);last=i;}
+        h.assertTrue(got.equals(List.of(0,1,2)),"in order: "+got);
+        h.succeed();
+    }
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void aSpentPoolComesRound(GameTestHelper h){
+        var pool=new String[]{"a","b","c"};
+        int i=LowryWords.index(pool,0b111,2,true,true,ALL_LIVE);
+        h.assertTrue(i==1,"round again, past the opener and the last: "+i);
+        h.assertTrue(LowryWords.said(0b111,i,true)==0b011,"a fresh round, the opener and it said");
+        h.assertTrue(LowryWords.index(pool,0b111,2,false,false,ALL_LIVE)==-1,"a moment's pool does not come round");
+        h.succeed();
+    }
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void tagsHold(GameTestHelper h){
+        Predicate<String> odileDead=n->!n.equals("Odile");
+        h.assertFalse(LowryWords.holds("[+Odile] She counts.",odileDead),"not once she is dead");
+        h.assertTrue(LowryWords.holds("[+Odile] She counts.",ALL_LIVE)&&LowryWords.text("[+Odile] She counts.").equals("She counts."),"while she lives, without the tag");
+        h.assertTrue(LowryWords.holds("[-Odile][+Walt] x",odileDead)&&!LowryWords.holds("[-Odile] x",ALL_LIVE),"the reverse");
+        h.succeed();
+    }
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void anOldStayHasNoEvent(GameTestHelper h){
+        var old=LowryWords.restored(true);h.assertTrue(old[0]==-1&&old[1]==-1&&old[2]==0,"nothing seen: "+java.util.Arrays.toString(old));
+        var now=LowryWords.restored(false);h.assertTrue(now[0]==LowryWords.KILLING&&now[1]==3&&now[2]==5,"kept: "+java.util.Arrays.toString(now));
+        h.succeed();
+    }
+
+    /** Day 4, the reader inside, the six in their seats, fed and warm. */
+    static GameTestSequence day4(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
+        var l=f.level(P);
+        return (c.length>1?UntilEveningPeopleTests.insideAll(h,f,c,prefix):UntilEveningPeopleTests.inside(h,f,c,prefix))
+            .thenExecute(()->UntilEvening.toDay(l,f.base(P),2))
+            .thenWaitUntil(()->{for(int w=LowryPeople.WALT;w<=LowryPeople.DANIEL;w++)h.assertTrue(UntilEveningPeopleTests.placed(f,w),"in their seats: "+w);})
+            .thenExecute(()->{var b=f.base(P);UntilEveningCarryTests.allStrong(b);LowryRation.done(b);});
+    }
+    /** Walt hungry: a general line, then a hungry one, then general, then hungry. */
+    @GameTest(template="empty",batch="until_evening_words_moments",timeoutTicks=4000)
+    public static void momentsAlternate(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();int w=LowryPeople.WALT;
+        var seq=day4(h,f,c,"wordsmoments").thenExecute(()->{LowryBox.need(f.base(P),w,10);h.assertTrue("hungry".equals(LowryWords.state(10,LowryHours.warmth(f.base(P),w))),"hungry");});
+        for(int n=0;n<4;n++)seq=seq.thenExecute(()->{var a=UntilEveningPeopleTests.talkTo(f,c[0],w);heard.add(a.lastSaid());}).thenIdle(5);
+        seq.thenExecute(()->{
+            var g=LowryWords.pool(w,Stretch.COUNTING,"general");var m=LowryWords.pool(w,Stretch.COUNTING,"hungry");
+            h.assertTrue(heard.equals(List.of(nth(g,0),nth(m,0),nth(g,1),nth(m,1))),"general, hungry, general, hungry: "+heard);
+        }).thenSucceed();
+    }
+    /** A death seen: Odile's next line is of it, and the one after is not. */
+    @GameTest(template="empty",batch="until_evening_words_event",timeoutTicks=4000)
+    public static void theEventFirst(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();int w=LowryPeople.ODILE;
+        day4(h,f,c,"wordsevent")
+            .thenExecute(()->{var a=UntilEveningPeopleTests.talkTo(f,c[0],w);heard.add(a.lastSaid());LowryWords.saw(f.base(P),LowryWords.DEATH);})
+            .thenIdle(5)
+            .thenExecute(()->heard.add(UntilEveningPeopleTests.talkTo(f,c[0],w).lastSaid()))
+            .thenIdle(5)
+            .thenExecute(()->heard.add(UntilEveningPeopleTests.talkTo(f,c[0],w).lastSaid()))
+            .thenExecute(()->{
+                var death=LowryWords.pool(w,Stretch.COUNTING,"death");
+                h.assertTrue(heard.get(1).equals(nth(death,0)),"of the death: "+heard);
+                for(var line:death)h.assertFalse(heard.get(2).equals(LowryWords.text(line)),"and then not: "+heard);
+            }).thenSucceed();
+    }
+    /** Each reader their own turn: the second's first line from Ro is his opener, after the first has heard two. */
+    @GameTest(template="empty",batch="until_evening_words_two",timeoutTicks=4000)
+    public static void eachReaderTheirOwnTurn(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var heard=new ArrayList<String>();int w=LowryPeople.RO;
+        day4(h,f,c,"wordstwo")
+            .thenExecute(()->UntilEveningPeopleTests.talkTo(f,c[0],w)).thenIdle(5)
+            .thenExecute(()->UntilEveningPeopleTests.talkTo(f,c[0],w)).thenIdle(5)
+            .thenExecute(()->heard.add(UntilEveningPeopleTests.talkTo(f,c[1],w).lastSaid()))
+            .thenExecute(()->h.assertTrue(heard.get(0).equals(nth(LowryWords.pool(w,Stretch.COUNTING,"general"),0)),"the opener: "+heard))
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ Task 2: the words
+    static final String[] SIX={"walt","odile","benny","ro","tran","daniel"};
+    static final String[] STATES={"hungry","cold","weak","failing"},STANDINGS={"grateful","wary","afraid"},EVENTS={"death","beating","meal","killing"};
+    static int n(int who,Stretch st,String key){return LowryWords.pool(who,st,key).length;}
+    static void atLeast(GameTestHelper h,List<String> short_,int who,Stretch st,String key,int n){if(n(who,st,key)<n)short_.add(LowryWords.file(who)+"."+st.key+"."+key+" "+n(who,st,key)+"<"+n);}
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void everyPoolIsFull(GameTestHelper h){
+        var short_=new ArrayList<String>();
+        for(int w=LowryPeople.WALT;w<=LowryPeople.DANIEL;w++)for(var st:Stretch.values()){
+            if(w==LowryPeople.WALT&&st==Stretch.ROAD)continue;
+            atLeast(h,short_,w,st,"general",10);for(var k:STANDINGS)atLeast(h,short_,w,st,k,2);
+            if(st==Stretch.ARRIVAL)for(var k:new String[]{"death","beating","killing"})atLeast(h,short_,w,st,k,2);
+            if(st!=Stretch.ARRIVAL)for(var k:STATES)atLeast(h,short_,w,st,k,2);
+            if(st!=Stretch.ARRIVAL&&st!=Stretch.ROAD)for(var k:EVENTS)atLeast(h,short_,w,st,k,2);
+            if(w==LowryPeople.TRAN&&st!=Stretch.ARRIVAL)atLeast(h,short_,w,st,"alone",6);
+        }
+        for(int w=LowryPeople.RUDD;w<=LowryPeople.ADA;w++)for(var st:Stretch.values()){
+            if(st==Stretch.ROAD&&w!=LowryPeople.RUDD&&w!=LowryPeople.LYLE)continue;
+            atLeast(h,short_,w,st,"general",8);
+            if(w==LowryPeople.GIL&&st!=Stretch.ARRIVAL&&st!=Stretch.ROAD)atLeast(h,short_,w,st,"stopped",6);
+        }
+        atLeast(h,short_,LowryPeople.DRIVER,Stretch.ARRIVAL,"general",8);atLeast(h,short_,LowryPeople.DRIVER,Stretch.ROAD,"general",8);
+        atLeast(h,short_,LowryPeople.CLERK,Stretch.ARRIVAL,"general",8);
+        h.assertTrue(short_.isEmpty(),"short: "+short_);
+        h.assertTrue(nth(LowryWords.pool(LowryPeople.DRIVER,Stretch.ARRIVAL,"general"),0).equals(LowryTexts.DRIVER_MOVING),"the driver's opener");
+        h.succeed();
+    }
+    /** Every line, by where it is: who.stretch.pool[i]. */
+    static HashMap<String,String> every(){
+        var out=new HashMap<String,String>();
+        for(int w=0;w<=LowryPeople.CLERK;w++)for(var st:Stretch.values())for(var k:LowryWords.POOLS){var p=LowryWords.pool(w,st,k);for(int i=0;i<p.length;i++)out.put(LowryWords.file(w)+"."+st.key+"."+k+"["+i+"]",p[i]);}
+        return out;
+    }
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void noLineTwice(GameTestHelper h){
+        var seen=new HashMap<String,String>();var twice=new ArrayList<String>();
+        for(var e:every().entrySet()){var k=LowryWords.text(e.getValue()).toLowerCase();var was=seen.put(k,e.getKey());if(was!=null)twice.add(was+" & "+e.getKey());}
+        h.assertTrue(twice.isEmpty(),"twice: "+twice);h.succeed();
+    }
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void shortAndPlain(GameTestHelper h){
+        var bad=new ArrayList<String>();
+        for(var e:every().entrySet()){var t=LowryWords.text(e.getValue());if(t.isBlank()||t.length()>140||t.contains("—")||t.contains("–")||t.contains(";")||t.contains("[")||t.contains("\""))bad.add(e.getKey()+": "+t);}
+        h.assertTrue(bad.isEmpty(),"not plain: "+bad);h.succeed();
+    }
+    static final Pattern TAG=Pattern.compile("\\[([+-])([A-Za-z]+)\\]");
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void tagsAreNames(GameTestHelper h){
+        var names=java.util.Set.of("Walt","Odile","Benny","Ro","Tran","Daniel","Rudd","Dena","Cope","Gil","Marnie","Lyle","Ada","Ruth");var bad=new ArrayList<String>();
+        for(var e:every().entrySet()){var m=TAG.matcher(e.getValue());while(m.find())if(!names.contains(m.group(2)))bad.add(e.getKey()+": "+m.group(2));}
+        h.assertTrue(bad.isEmpty(),"unknown tags: "+bad);h.succeed();
+    }
+    /** A line naming one who can be dead carries a tag for them, but for one speaking of themselves, and Mrs. Tran's general pool (said
+     * only while the boy lives) naming him. */
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void noUntaggedNameOfTheMortal(GameTestHelper h){
+        var mortal=new java.util.LinkedHashMap<String,Pattern>();
+        for(var n:new String[]{"Walt","Odile","Ro","Gil","Marnie","Lyle","Ada","Ruth"})mortal.put(n,Pattern.compile("\\b"+n+"\\b"));
+        mortal.put("Tran",Pattern.compile("\\bMrs\\. Tran\\b"));mortal.put("Daniel",Pattern.compile("\\bDaniel\\b|\\bthe boy\\b"));
+        var self=new String[]{"Walt","Odile","Benny","Ro","Tran","Daniel","Rudd","Dena","Cope","Gil","Marnie","Lyle","Ada"};var bad=new ArrayList<String>();
+        for(int w=0;w<=LowryPeople.CLERK;w++)for(var st:Stretch.values())for(var k:LowryWords.POOLS)for(var line:LowryWords.pool(w,st,k)){
+            var t=LowryWords.text(line);
+            for(var e:mortal.entrySet()){
+                if(w<self.length&&self[w].equals(e.getKey()))continue;
+                if(w==LowryPeople.TRAN&&k.equals("general")&&e.getKey().equals("Daniel"))continue;
+                if(e.getValue().matcher(t).find()&&!line.contains("[+"+e.getKey()+"]")&&!line.contains("[-"+e.getKey()+"]"))bad.add(LowryWords.file(w)+"."+st.key+"."+k+": "+line);
+            }
+        }
+        h.assertTrue(bad.isEmpty(),"untagged: "+bad);h.succeed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ Task 3: the room and the buses
+    /** What a test listens for, taken off after its batch. */
+    private static java.util.function.BiConsumer<LiteraryActor,String> ear;
+    static void deaf(){if(ear!=null){LiteraryActor.SAID.remove(ear);ear=null;}}
+    static void listen(java.util.function.BiConsumer<LiteraryActor,String> e){deaf();ear=e;LiteraryActor.SAID.add(e);}
+    static final int SIXES=LowryPeople.DANIEL+1;
+
+    /** Each day's room talk about ten lines, day 19's six; three or more lines after each thing seen, each by one of the six; four or more
+     * exchanges each way, of two to four lines, the ride in's among the six. */
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void theRoomGrows(GameTestHelper h){
+        var thin=new ArrayList<String>();
+        for(int d=0;d<UntilEvening.BOARD.length;d++){int n=LowryTexts.room(d).length+LowryWords.room(d).length;if(n<(d<UntilEvening.LAST?10:6))thin.add(d+": "+n);}
+        h.assertTrue(thin.isEmpty(),"thin days: "+thin);
+        for(var st:new Stretch[]{Stretch.COUNTING,Stretch.HUNGER,Stretch.END})for(int k=0;k<4;k++){
+            var a=LowryWords.after(st,k);h.assertTrue(a.length>=3,"after "+st.key+" "+k+": "+a.length);
+            for(var x:a)h.assertTrue(x.who()>=0&&x.who()<SIXES,"said by one of the six: "+x.text());
+        }
+        h.assertTrue(LowryWords.exchanges(false).size()>=4&&LowryWords.exchanges(true).size()>=4,"four exchanges each way");
+        for(var ex:LowryWords.exchanges(false)){
+            h.assertTrue(ex.length>=2&&ex.length<=4,"two to four lines");
+            for(var x:ex)h.assertTrue(x.who()>=0&&x.who()<SIXES,"among the six: "+x.text());
+        }
+        for(var ex:LowryWords.exchanges(true)){h.assertTrue(ex.length>=2&&ex.length<=4,"two to four lines");for(var x:ex)h.assertTrue(x.who()>=0,"someone: "+x.text());}
+        h.succeed();
+    }
+    /** On the way out an exchange whose speaker is dead is passed over. */
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void theLivingTalkOnTheWayOut(GameTestHelper h){
+        var all=LowryWords.exchanges(true);int first=all.get(0)[0].who();
+        h.assertTrue(LowryWords.exchange(true,0,w->true,ALL_LIVE)==0,"in turn, from the first");
+        int n=LowryWords.exchange(true,0,w->w!=first,ALL_LIVE);
+        h.assertTrue(n>0,"passed over: "+n);
+        for(var x:all.get(n))h.assertTrue(x.who()!=first,"nobody dead speaks: "+x.text());
+        h.assertTrue(LowryWords.exchange(true,0,w->false,ALL_LIVE)==-1,"nobody living, nothing said");
+        h.succeed();
+    }
+    /** A beating seen: within the room's talk gap one of the six, living, says aloud what is said after one, and only once. */
+    @GameTest(template="empty",batch="until_evening_words_after",timeoutTicks=4000)
+    public static void afterAnEvent(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();var lines=new java.util.HashSet<String>();
+        for(var x:LowryWords.after(Stretch.COUNTING,LowryWords.BEATING))lines.add(LowryWords.text(x.text()));
+        day4(h,f,c,"wordsafter")
+            .thenExecute(()->{listen((a,t)->{if(lines.contains(t))heard.add(t);});LowryWords.saw(f.base(P),LowryWords.BEATING);})
+            .thenWaitUntil(()->h.assertTrue(heard.size()==1,"said after it"))
+            .thenIdle(LowryPeople.TALK_GAP*2+20)
+            .thenExecute(()->h.assertTrue(heard.size()==1,"once: "+heard))
+            .thenSucceed();
+    }
+    /** On the ride to the kiosk the six talk among themselves: a reader on the coach hears an exchange begun within 900 ticks. */
+    @GameTest(template="empty",batch="until_evening_words_bus",timeoutTicks=3000)
+    public static void theSixTalkOnTheBus(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();var lines=new java.util.HashSet<String>();long[] from={0};
+        for(var ex:LowryWords.exchanges(false))for(var x:ex)lines.add(LowryWords.text(x.text()));
+        UntilEveningTests.riding(h,f,c,"wordsbus")
+            .thenExecute(()->{from[0]=f.level(P).getGameTime();listen((a,t)->{if(lines.contains(t)&&c[0]!=null&&c[0].distanceTo(a)<=24)heard.add(t);});})
+            .thenWaitUntil(()->h.assertTrue(heard.size()>=2,"an exchange heard: "+heard))
+            .thenExecute(()->h.assertTrue(f.level(P).getGameTime()-from[0]<=900+LowryBusTalk.LINE_EVERY*3,"within 900 ticks: "+(f.level(P).getGameTime()-from[0])))
+            .thenSucceed();
+    }
+}

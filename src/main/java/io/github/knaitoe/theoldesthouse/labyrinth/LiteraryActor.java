@@ -155,8 +155,11 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
         setCustomName(Component.literal(text));setCustomNameVisible(true);spokenFor=Dialogue.ticks(text);
         entityData.set(SPEAKER,speaker==null?"":speaker);
         if(!again&&!level().isClientSide){address();TalkHistory.overheard(this,speaker,text);for(var heard:SAID)heard.accept(this,text);}
-        if(!level().isClientSide)lastSaid.put(text,level().getGameTime());
+        if(!level().isClientSide){lastSaid.put(text,level().getGameTime());lastLine=text;}
     }
+    private String lastLine="";
+    /** 0.4.796: the last line said aloud (empty for none), for tests. */
+    public String lastSaid(){return lastLine;}
     /** 0.4.685: when each line was last said aloud, so a scene can keep a person from saying the same thing twice in a breath. */
     private final java.util.Map<String,Long> lastSaid=new java.util.HashMap<>();
     /** 0.4.685: whether this line was said aloud within the last so many ticks. */

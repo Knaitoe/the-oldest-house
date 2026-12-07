@@ -1,0 +1,338 @@
+{
+  "arrival": {
+    "general": [
+      "Mrs. Tran. This is Daniel. He doesn't talk to strangers, and I don't, much.",
+      "He's been awake since we got on. Maybe now he'll sleep.",
+      "He has a coat, a hat and two pairs of socks on. I thought that was too much.",
+      "We were going to my sister's. She'll have the whole kitchen cleaned for him by now.",
+      "If you have a cold, sit over there, please. Not near him.",
+      "Evening, they said. I told him evening. Now he holds me to it.",
+      "We're with you, I think. The Ashby bus.",
+      "I don't need anything. He might. I'll ask if he does.",
+      "I put our coats across two chairs. It's a bed, if you don't mind the armrest.",
+      "He likes the man with the drawing pad. He calls it the mountain.",
+      "Don't give him candy. He'll take it from anybody, and then he won't sleep.",
+      "I don't know anybody here. That's all right. I don't need to."
+    ],
+    "grateful": [
+      "[+Daniel] You gave him something. I saw. I don't forget a thing like that.",
+      "If you want the chair by us, it's yours.",
+      "[+Daniel] He wants to sit by you. I said all right. I don't say that to everybody."
+    ],
+    "wary": [
+      "[+Daniel] I saw what you took. Don't take from us again. Not from him.",
+      "I keep our things where I can see them now. You know why.",
+      "Count your own. Leave ours alone."
+    ],
+    "afraid": [
+      "[+Daniel] Don't come near him. Stay over there.",
+      "I saw what you did. You stay on your side of the room.",
+      "[+Daniel] You put a hand on him and I'll break it."
+    ],
+    "death": [
+      "[+Daniel] Somebody's dead on the floor, and he saw. He saw the whole thing.",
+      "One day here. One day, and somebody's dead.",
+      "[+Daniel] I turned his face to the wall. He keeps asking why they're lying like that."
+    ],
+    "beating": [
+      "[+Daniel] Not in front of him. Whatever it is, not in front of him.",
+      "We haven't been here two days, and people are hitting."
+    ],
+    "killing": [
+      "[+Daniel] Somebody was killed and he watched. Where do I take him that he can't see?",
+      "I'll sleep sitting up now. With my back to the wall."
+    ]
+  },
+  "counting": {
+    "general": [
+      "The machines are open. I got him the crackers before anybody could argue.",
+      "He sleeps most of the day now. I let him.",
+      "When he sleeps, he doesn't ask.",
+      "They beat that man at first light, by the machine. I held him so he faced me.",
+      "He asks when the bus is coming. I say evening.",
+      "I traded my earrings and my good scarf. Whatever gets him one more thing.",
+      "I don't play cards. I can't lose anything. Everything I have is his.",
+      "He asked if we were going to eat today. I said yes.",
+      "His pants are loose at the waist. I tied them up with a shoelace.",
+      "People watch the box at night. I watch the people.",
+      "If somebody takes from his share, I'll know who. I'll know.",
+      "[+Odile] Odile is good to him. She gives him the round crackers. He likes the round ones."
+    ],
+    "hungry": [
+      "[-Daniel] I'm hungry. I never used to say it. Now there's no reason not to.",
+      "[+Daniel] I'm fine. Give mine to him.",
+      "[+Daniel] Don't tell him I didn't eat. He'll try to give it back."
+    ],
+    "cold": [
+      "[+Daniel] Is there another coat anywhere? Not for me. For him.",
+      "The cold comes through my shoes. I sit on my feet."
+    ],
+    "weak": [
+      "[-Daniel] I don't get up much now. What would I get up for.",
+      "[+Daniel] I stand up too fast and the room goes white. Don't tell him.",
+      "I'll sit. Just a minute. I'm all right sitting."
+    ],
+    "failing": [
+      "[+Daniel] If I sleep too long, wake me. He needs somebody awake.",
+      "[+Daniel] Promise me you'll feed him. Say it out loud so I hear it.",
+      "My hands won't stop. It's the cold, or it's me."
+    ],
+    "grateful": [
+      "[+Daniel] You fed him. I'll remember that, whatever else happens here.",
+      "You can sit with us. I don't say that to people.",
+      "[+Daniel] He asked if you're our friend. I said yes."
+    ],
+    "wary": [
+      "[+Daniel] You took more than you should. He went with less. I watched.",
+      "I sleep with a hand on our things now. Because of you.",
+      "[+Daniel] Don't come near his chair."
+    ],
+    "afraid": [
+      "[+Daniel] Don't look at him. Don't talk to him. Go.",
+      "[+Daniel] I'm not scared of you. I'm scared for him. Get away from us.",
+      "You come near us at night, I'll be awake."
+    ],
+    "death": [
+      "[-Daniel] Don't tell me who it was. I don't want to know who anymore.",
+      "[+Daniel] Somebody died over there. I told him they're asleep. He knows better.",
+      "[+Daniel] They'll carry them out to the cut. Don't let him see that part."
+    ],
+    "beating": [
+      "[+Daniel] He hid under the chairs while they were hitting. I had to pull him out.",
+      "That's what a cracker costs now. A beating.",
+      "[+Daniel] Anybody touches his share, I'll do worse than that."
+    ],
+    "meal": [
+      "[-Daniel] They cooked a person. I didn't eat. I have nobody to eat for now.",
+      "[+Daniel] It was meat off a dead person. I ate it so I could keep giving him mine.",
+      "[+Daniel] They cut somebody dead and cooked it on the fire. I fed him some. God help me."
+    ],
+    "killing": [
+      "[+Daniel] They killed somebody in front of him. I covered his eyes too late.",
+      "They held them down and it was over. So quick. That's the worst of it.",
+      "[+Daniel] Nobody touches him. I'll kill anybody who tries. Tell them that."
+    ],
+    "alone": [
+      "[-Daniel] I carried him out to the cut myself. I wouldn't let anybody else touch him.",
+      "[-Daniel] Every morning I count him in, and then I remember.",
+      "[-Daniel] Don't give me anything. Give it to somebody who has somebody.",
+      "[-Daniel] He was so light at the end. I carried him with one arm.",
+      "I don't want to talk. Sit, if you want. Just don't talk.",
+      "[-Daniel] He asked me if it was evening. I said soon. That was the last thing he asked.",
+      "[-Daniel] I keep his hat in my pocket. I keep my hand on it."
+    ]
+  },
+  "hunger": {
+    "general": [
+      "People are dying now. I keep him between me and the wall.",
+      "He's quiet now. He doesn't ask anymore.",
+      "I sing to him. He used to tell me to stop.",
+      "I took a cracker from the box last night. For him. I'd do it again.",
+      "They carry the dead past our chairs. I turn him so he doesn't see the feet.",
+      "I give him mine. He thinks it's extra.",
+      "They're eating the dead now. If I eat, he gets my share. So I eat.",
+      "They have heat back there. I'd crawl in on my knees if they'd take him.",
+      "His hands are cold all the time.",
+      "He counts my ribs through my sweater, like a game. I let him.",
+      "Don't stand so close to him. It's nothing against you. It's everybody, now.",
+      "I sit up at night. Somebody has to be awake."
+    ],
+    "hungry": [
+      "[-Daniel] I'm hungry, and I don't care. That's new.",
+      "[+Daniel] Whatever there is, he eats first. Then we can talk about me.",
+      "I'm hungry. Everybody's hungry. Saying it doesn't fill anything."
+    ],
+    "cold": [
+      "[+Daniel] My coat's on him. I'm all right in the sweater.",
+      "The cold gets in at the back of the neck and stays there.",
+      "Is there room nearer the fire? Not much. Just for my hands."
+    ],
+    "weak": [
+      "[+Daniel] I can't lift him anymore. He climbs up on me himself.",
+      "My legs aren't mine. I tell them to stand. They think it over.",
+      "Let me lie here a while. Wake me if anything changes."
+    ],
+    "failing": [
+      "[-Daniel] Don't feed me. Let me go after him.",
+      "[+Odile][+Daniel] If I don't wake up, he goes to Odile. Tell her I said so.",
+      "[+Daniel] When I go, keep him warm. That's all I ask. Keep him warm."
+    ],
+    "grateful": [
+      "[+Daniel] You've kept him alive. Do you know that? You have.",
+      "I saved you a place by us. Take it.",
+      "Whatever I have left is yours. It isn't much."
+    ],
+    "wary": [
+      "You're eating better than the rest of us. Don't think nobody sees.",
+      "[+Daniel] I'd fight you for his share. I'm weak and I'd still win.",
+      "I've counted. I know what you took."
+    ],
+    "afraid": [
+      "[+Daniel] You keep away from him. You've done enough.",
+      "I sleep with my back to the wall now. I want to see you coming.",
+      "[+Daniel] Come near him and you'll have to kill me first."
+    ],
+    "death": [
+      "[-Daniel] Somebody else. Let them go. Let them all go where he went.",
+      "[+Daniel] Another one. He asked if they're sleeping. I said yes.",
+      "[+Daniel] I don't let him look anymore. I keep his face in my coat."
+    ],
+    "beating": [
+      "[+Daniel] He put his hands over his ears. He knows to do that now.",
+      "Over food. Every bit of it is over food now.",
+      "Let them hit each other. As long as it stays over there."
+    ],
+    "meal": [
+      "[-Daniel] They held a piece out to me. I shook my head. I only ever ate for him.",
+      "[+Daniel] It was a person. I know it was. I ate a piece so he'd eat his.",
+      "[+Daniel] He asked what meat it was. I said chicken. Don't you tell him different."
+    ],
+    "killing": [
+      "[+Daniel] They held somebody down and hit them till they stopped. I sang to him the whole time.",
+      "They decide together now who it is. Then two hold and one hits.",
+      "[+Daniel] They'll come for the weak ones next. I'm weak. Who has him then?"
+    ],
+    "alone": [
+      "[-Daniel] I keep his coat folded on his chair.",
+      "[-Daniel] It's quiet. I keep listening for him anyway.",
+      "[-Daniel] The snow had him covered by the next morning. I went and looked.",
+      "[-Daniel] People keep handing me things. I hand them back.",
+      "[-Daniel] I used to know the time of day by when he got hungry.",
+      "[-Daniel] Don't sit there. That was his chair.",
+      "[-Daniel] I still sing sometimes, out of habit. Nobody tells me to stop."
+    ]
+  },
+  "end": {
+    "general": [
+      "The lights went. I keep one hand on him in the dark, so I know.",
+      "I keep him inside my coat.",
+      "Give me anything that burns. My shoes, if it comes to it.",
+      "He said thank you this morning. I hadn't given him anything.",
+      "[-Walt] Walt said use him, and feed the boy. So I do what Walt said.",
+      "He sleeps against me and I count his breaths. I'm into the thousands.",
+      "They pick the weakest now. When they look over, I sit up straight.",
+      "If it's somebody or him, it's somebody. I'll hold the slat myself.",
+      "He was a different boy when we got here. Rounder. Louder.",
+      "When the doors open, we walk straight to the bus. We don't look at anything.",
+      "I tell him about my sister's kitchen. Every pot on the stove. He tells it back to me.",
+      "Don't ask me what I fed him. I fed him. That's all you need to know."
+    ],
+    "hungry": [
+      "[-Daniel] Hunger is just a noise now, like the wind.",
+      "[+Daniel] Is there anything? Anything. For him, I mean.",
+      "I chewed a wrapper. There's a taste if you chew long enough."
+    ],
+    "cold": [
+      "[+Daniel] Pull him nearer the fire. Not me. Him.",
+      "I can't feel my feet. I keep looking down to see they're there.",
+      "Is the fire still going? I can't tell from here."
+    ],
+    "weak": [
+      "[+Daniel] I can't hold him on my lap now. He sits against me instead.",
+      "I'm all right lying down. Talk to me lying down.",
+      "Don't help me up. I'll do it. I have to show them I can."
+    ],
+    "failing": [
+      "[-Daniel] I'm nearly where he is. Don't hold me back.",
+      "[+Daniel] I'm going. Keep him by the fire. Keep him fed. Whatever it takes.",
+      "[+Daniel] When I'm gone, he'll be cold on that side. Sit there for me."
+    ],
+    "grateful": [
+      "[+Daniel] You kept the fire for him, all night. I watched you.",
+      "You're one of the good ones. There aren't many left in here.",
+      "[+Daniel] If we get out, you'll eat at my sister's. He'll tell her about you."
+    ],
+    "wary": [
+      "I don't trust you near the box. I don't trust you near anything.",
+      "[+Daniel] You took from him. Don't think I'll forget it on the bus.",
+      "Sit where I can see your hands."
+    ],
+    "afraid": [
+      "[+Daniel] Don't you look at him. I see you looking. Look somewhere else.",
+      "I know what you can do now. Stay away from us.",
+      "Keep walking. There's nothing for you here."
+    ],
+    "death": [
+      "[-Daniel] Another one. I hope somebody sat with them. Nobody should go alone.",
+      "[+Daniel] Another one gone. He didn't ask this time. That's worse.",
+      "[+Daniel] Cover them with something, please. He doesn't need to see a face."
+    ],
+    "beating": [
+      "[+Daniel] They beat somebody for a mouthful. I'd do the same for his. Don't think I wouldn't.",
+      "[+Daniel] He doesn't cry when they hit people now. He just turns into my coat.",
+      "Nobody stops it anymore. Nobody even stands up."
+    ],
+    "meal": [
+      "[-Daniel] Eat, they tell me. Eat. For what? Let somebody else have my piece.",
+      "[+Daniel] I cut his piece small so he won't see what it is. He sees anyway.",
+      "[-Walt][+Daniel] Walt told us to feed the boy. So I feed him. Whoever it is."
+    ],
+    "killing": [
+      "[+Daniel] They held that one down and finished it with a chair slat. I had his face in my coat.",
+      "[+Daniel] If they come for him, I'll take the slat out of their hands and use it.",
+      "Somebody said no, and it didn't matter. No doesn't matter in here anymore."
+    ],
+    "alone": [
+      "[-Daniel] Every time I wake in the dark, I reach for him.",
+      "[-Daniel] I burned his coat. Somebody may as well be warm.",
+      "[-Daniel] Burn whatever you want. Not his hat. Anything but his hat.",
+      "[-Daniel] They asked for my leave. I said no. Let them ask again.",
+      "[-Daniel] His birthday's in March. I keep doing the arithmetic.",
+      "I don't sleep. I sit until the dark changes.",
+      "[-Daniel] When the bus comes, I don't know if I'll get on. Where would I go?"
+    ]
+  },
+  "road": {
+    "general": [
+      "He's on the bus. I'm on the bus. That's all I wanted.",
+      "He asked if the bus is real. I said touch the seat. It's real.",
+      "I fed him what they gave me. I'll tell him what it was when he's grown. Or I won't.",
+      "My sister will ask what happened. I'll say snow. That's all I'll say.",
+      "He's asleep. Warm, finally. Look at his cheeks.",
+      "I ate it too, so I could keep feeding him. I'd do it again.",
+      "Don't talk to him about the station. If he talks about it, just listen.",
+      "The heater's on my feet. I keep thinking it'll stop.",
+      "[-Walt] Walt fed my son. Someday I'm going to say that out loud to somebody.",
+      "Nineteen days of evening, and the bus came in the morning.",
+      "[-Ro] Ro isn't on the bus. I keep looking for him at the back.",
+      "Look at the snow. It looks like nothing. Like it never did anything."
+    ],
+    "hungry": [
+      "[+Daniel] When we stop, he eats first. A real meal, with a fork.",
+      "I'm hungry. I can say that now. It's allowed now."
+    ],
+    "cold": [
+      "[+Daniel] Put your coat over his legs. Just till the heater gets going.",
+      "I'm still cold. I think I'll be cold a long time."
+    ],
+    "weak": [
+      "[+Daniel] I'll need help down the steps. Don't let him see you help me.",
+      "Let me lean on the window. I'm all right leaning."
+    ],
+    "failing": [
+      "[+Daniel] If I don't make it to my sister's, her address is sewn in his coat.",
+      "Stay awake with me. Talk about anything. Not the station."
+    ],
+    "grateful": [
+      "[+Daniel] He's alive because of you. I'm going to tell him your name.",
+      "Write your name down for me. I want it somewhere I'll keep."
+    ],
+    "wary": [
+      "We're on the bus now. You don't get to take anything else from us.",
+      "Sit further up, please. Not behind us."
+    ],
+    "afraid": [
+      "[+Daniel] Don't sit by him. There are other seats.",
+      "When we get off, don't follow us. I mean it."
+    ],
+    "alone": [
+      "[-Daniel] He's out there in the cut, and I'm on the bus. That's the wrong way round.",
+      "[-Daniel] I bought two tickets. The driver didn't ask about the other one.",
+      "[-Daniel] My sister will come out to the bus with her arms open. What do I tell her?",
+      "[-Daniel] I keep looking at the seat next to me.",
+      "[-Daniel] In the spring the snow goes. Somebody will find him. I want it to be me.",
+      "I'm sorry. I can't talk. Not yet.",
+      "[-Daniel] He always wanted the window. Nobody sits in it now."
+    ]
+  }
+}

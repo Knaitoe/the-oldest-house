@@ -31,129 +31,8 @@ public final class LowryTexts {
         "A passenger","A passenger","Lonnie"};
     /** How many of the stay's days have lines of their own (0.4.776: days 1 to 17); a later day says the last of them. */
     public static final int DAYS=7;
-    /** 0.4.776: Gil's lines from day 7, by how he came out of the beating: beaten, or stopped by a reader (Run.gilHurt 2). */
-    private static final String[][] GIL_HURT={{"It's my ribs. I can breathe if I don't breathe deep.","I didn't take anything. I'd have said."},{"Every time I move, it's the ribs.","Marnie wants me to eat. I can't keep it down."},{"Somebody brought me something to eat. I won't forget it.","The ribs are mending. Slow."},{"I can sit up now. I couldn't, for a while.","My brother would have come for us, if he knew."}},
-        GIL_STOPPED={{"Somebody stood up for me that night. I won't forget that.","They stopped. I didn't think they'd stop."},{"It's not so bad. A few bruises. It could have been worse.","Corliss won't look at me now. That's fine by me."},{"They're in the back now, Corliss. Let them have it.","I'm all right. Honest. Save it for somebody who needs it."},{"We'll get out of here. I believe that.","When the road opens, I'm walking to my brother's. All of us are."}};
-    /** Each named person's lines, by day and who: one a visit, in turn, the last said again. */
-    private static final String[][][] SAID={{
-        {"Walt Mercer. I'd shake your hand, but I've had this cold since the Dakotas.","I'm going to see my daughter. She doesn't know I'm coming. I'm writing ahead, so I don't lose my nerve at the door.","Millwright, thirty-one years. Retired now, which mostly means I sit."},
-        {"Odile. I'm in nursing school, so if anybody faints, I'm the closest thing you've got.","My mom's holding dinner. She'll hold it all night if she has to."},
-        {"It's a ridge back home. I can never get the left side right.","Marisol will be at the station with a sign. She makes one every time, like I'd miss her."},
-        {"Ro. Just Ro.","Where from? The bus.","You play? Peanut shells. I'm not a monster."},
-        {"He's been awake since we got on. Maybe now he'll sleep."},
-        {"Is this where we're going?","Is it still night?"},
-        {"Hollis Rudd. Hell of a night to be anywhere.","Just my things. Never mind the sack."},
-        {"We're going to be here a while, aren't we."},
-        {"Cope."},
-        {"Gil Pruett. That's my girl Marnie, and Lyle. We're headed to my brother's. He's got work for me."},
-        {"Dad thinks his brother's going to be glad to see us."},
-        {"Is there an outlet anywhere? My phone's been dead since the kiosk."},
-        {"Ada. We came in on the late one."},
-        {""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""}
-    },{
-        {"Second page. I've started the first line four times.","They're saying camps now. By bus. Like we're a school trip.","It's nothing. It was nothing in October too."},
-        {"Thirty-eight things in our machine. I counted twice.","Somebody ought to write down what we've got. I guess that's me."},
-        {"Same ridge. You're going to see a lot of it.","If they said evening, they meant evening somewhere."},
-        {"Everybody's picking a wall like it's church. Fine. This one's ours.","The guy with the sack has been round every wall today. He's counting."},
-        {"We're with you, I think. The Ashby bus."},
-        {"A man gave me a candy bar. He had a whole row."},
-        {"Way I see it, every bus looks after its own. Nothing personal.","Let's all stay friends. That's all I'm saying."},
-        {"Hollis says we keep to our own wall. Makes sense to me."},
-        {"Hollis says."},
-        {"Sumner Falls bus, I guess that makes us. Our machine was half empty when we got here."},
-        {"Ours has soda and gum. That's about it."},
-        {"A guy walked out the front this morning. Down that path in the snow."},
-        {"We keep to ourselves back here. It's worked so far."},
-        {""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""}
-    },{
-        {"Six pages now. She'll think I've lost my mind, a letter this long.","I tell her about the snow. I don't tell her where I am."},
-        {"Two each. I count it out every morning, and I count it again at night.","Rudd's people keep saying their box is short. They keep looking at the front rows."},
-        {"The ridge again. I've drawn it a hundred times now.","Want to see it? It's not finished. It never is."},
-        {"Corliss is short a few things, and they've decided it was the front rows. Watch.","Somebody's getting it tonight. Mark me."},
-        {"He sleeps most of the day now. I let him.","When he sleeps, he doesn't ask."},
-        {"Is it evening yet?","Mom says evening. Which one?"},
-        {"Machines are open. Every bus has its box. Simple.","Somebody's been in ours. I'll find out who."},
-        {"Hollis says a camp's only as good as its box.","Hollis counts ours twice a day. He says somebody's been at it."},
-        {"No.","Move."},
-        {"My brother's place has a woodstove. I keep thinking about that stove.","He doesn't know we're coming. I was going to surprise him."},
-        {"Dad keeps saying his brother will have work. His brother doesn't know we exist.","Dad gave his gloves to Lyle. He thinks I didn't see."},
-        {"Found an outlet behind the machines. Dead.","My phone's at one percent forever now. I still check it."},
-        {"Corliss has been counting their box out loud. Somebody's going to pay for it.","We keep to ourselves. It's how you get through."},
-        {""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""}
-    },{
-        {"She was nine when I left. I keep writing to a girl of nine.","Her mother sent a picture, years back. I didn't open it for a week."},
-        {"Daniel eats first. Then his mother. Then the rest of us. That's the order.","If it's short, it's short at my end. Don't argue with me."},
-        {"Marisol's laugh carries across a whole parking lot.","She's probably called every station on the line by now."},
-        {"Cards keep your hands busy. Hands busy, you don't think about your stomach.","I'll cut anybody. I always win. Don't ask me how."},
-        {"He asks when the bus is coming. I say evening.","He asked if we were going to eat today. I said yes."},
-        {"I dreamed about pancakes. With the syrup in the little square things.","Do you have anything? I'm only asking."},
-        {"Got a coat off a man for a packet of crackers. Trade is good.","Anybody wants to trade, I'm open. Fair prices."},
-        {"Hollis says to stay out of it, so I stay out of it.","Hollis says what happened to that man was his own doing."},
-        {"Back.","Sit."},
-        null,
-        {"I keep wanting a cigarette. I quit. I keep quitting.","Don't let me start again. Even if I ask."},
-        {"I know that whole book by heart now. I could say it to you.","The ending's wrong. I keep rewriting it in my head."},
-        {"We could put the two boxes together.","There's four of us and six of you. It would last the same, and nobody would have to watch."},
-        {""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""}
-    },{
-        {"It's in my chest now. It sits there like a stone.","Don't give me yours. I mean it. I've had my years."},
-        {"One each now. Half what it was.","I've stopped writing the count down. I know it."},
-        {"Put your hand on the staff door. Go on. It's warm.","I know a way to get warm. Never mind."},
-        {"The box is lighter every morning than it ought to be. Funny, that.","Somebody's in it at night. Don't look at me."},
-        {"He's quiet now. He doesn't ask anymore.","I sing to him. He used to tell me to stop."},
-        {"Is it night again already?","Why is it always dark?"},
-        {"There's a room in back. The heat's still on in there.","Keys and doors. It all comes down to who has the key."},
-        {"There's a room back there. Hollis has been in it. He says it's warm.","Don't tell anybody about the room."},
-        {"Warm.","Door."},
-        null,
-        {"That man who walked out. Somebody would have heard by now, if he made it.","The cut goes somewhere. Everything goes somewhere."},
-        {"Is the phone still working? The one by the window?","I'd call my friend Danny. He'd laugh at me."},
-        {"Ruth used to braid my hair on the bus. Hours of it.","Three of us now. Three's still a camp."},
-        {""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""}
-    },{
-        {"I write smaller now, to make the paper last.","I've got to the part where I say I'm sorry. It takes a lot of paper."},
-        {"Mine goes to Walt. He doesn't know. Don't tell him.","I'm not hungry. That's not true. But it's how I say it."},
-        {"Marisol and I met on a bus like this one. Snowed in two days.","She doesn't make signs. I made that up. She's never met a bus in her life."},
-        {"Corliss moved in back. Kettle, couch, the works.","Smell that? That's them. Something hot."},
-        {"I give him mine. He thinks it's extra.","His hands are cold all the time."},
-        {"I'm cold.","Are you going to stay?"},
-        {"There's a table in here. There's room at it, for the right people.","Everybody's welcome who brings something."},
-        {"It's warm in here. You forget.","There's a kettle. It still works."},
-        {"Inside.","Out."},
-        null,
-        {"If I went now, I'd be somewhere by dark.","Lyle says don't. Lyle doesn't get a vote."},
-        {"They've got the back rooms now. I saw a kettle.","The door's broken. Anybody could go in. Nobody does."},
-        {"They broke the staff door this morning. Nobody stopped them.","It's warm in there, I hear. I'd rather be cold with my own."},
-        {""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""}
-    },{
-        {"It's finished. I read it over twice.","It's warmer by the fire, they say. I'll stay where I am."},
-        {"Burn what you've got. Paper first. Then whatever's left.","Whoever's smallest sits nearest the fire."},
-        {"There's nobody at the station. There never was.","Marisol. I like saying her name. That's all she is."},
-        {"Count heads. Go on. I did.","It's down to whoever's stubborn. I'm stubborn."},
-        {"I keep him inside my coat.","He said thank you this morning. I hadn't given him anything."},
-        {"Is it evening now?","I can see the fire from here."},
-        {"Let's all stay friends.","Nobody has to go cold. That's all I'm saying."},
-        {"Hollis says it's every bus for itself now. He always said that.","Hollis doesn't sleep anymore. He sits by the door."},
-        {"Cold.","Go."},
-        null,
-        {"I'm still here. I said I'd go, and I'm still here.","Lyle keeps the fire going. He's good at it."},
-        {"The bin takes paper best. I've been tearing up anything.","Do you hear that? The wind's changed."},
-        {"If I go, my people will know what to do.","I've told them what I want. They know."},
-        {""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""},{""}
-    }};
     /** Who among them has words of their own: the thirteen named. */
     public static boolean named(int who){return who>=0&&who<=LowryPeople.ADA;}
-    /** A named person's {@code heard}-th line on day index {@code day}; nothing for anyone the table has no row for (Lonnie, after it). */
-    public static String said(int day,int who,int heard){
-        var row=SAID[Math.max(0,Math.min(DAYS-1,day))];if(who<0||who>=row.length||row[who]==null)return "";
-        var lines=row[who];return lines[Math.max(0,Math.min(heard,lines.length-1))];
-    }
-    static{for(int day=3;day<DAYS;day++)SAID[day][LowryPeople.GIL]=GIL_HURT[day-3];}
-    /** 0.4.776: Gil's {@code heard}-th line on day index {@code day}: from day 7 (index 3), by whether a reader stopped his beating. */
-    public static String gil(boolean stopped,int day,int heard){
-        if(day<3)return said(day,LowryPeople.GIL,heard);
-        var lines=(stopped?GIL_STOPPED:GIL_HURT)[Math.min(day,DAYS-1)-3];return lines[Math.max(0,Math.min(heard,lines.length-1))];
-    }
     /** 0.4.776: the line on the day of a death, for the room, or null; and who says it, the first of them living (LowryDeaths). Walt's is
      * part 7's. */
     public static @javax.annotation.Nullable String died(int who){return switch(who){
@@ -172,8 +51,6 @@ public final class LowryTexts {
         case LowryPeople.GIL->new int[]{LowryPeople.LYLE,LowryPeople.MARNIE};
         case LowryPeople.MARNIE->new int[]{LowryPeople.LYLE};
         default->new int[0];};}
-    /** 0.4.776: Mrs. Tran's lines once the boy is gone, in turn, in place of her day's. */
-    public static final String[] TRAN_ALONE={"I keep his coat folded on his chair.","It's quiet. I keep listening for him anyway."};
     /** The crowd's lines by day, one a visit, from a pool. */
     private static final String[][] CROWD={
         {"Did they say evening? Evening when?","My sister's going to kill me.","There's no signal. Is there signal for you?","They'll plow by morning. They always do.","Is that clock right?"},
@@ -183,7 +60,10 @@ public final class LowryTexts {
         {"Somebody died back there. In the night.","One a day now. One thing.","The cold comes up through the floor.","I don't talk about food anymore. It doesn't help.","Did you hear a knock last night?"},
         {"They broke down the staff door this morning.","You can smell their kettle from here.","Don't look at them. They're not looking at us.","I gave up on the board.","My sister would know what to do. She always does."},
         {"The lights went in the night. All of them.","Feed the fire. Anything that burns.","I burned my book. I'd read it anyway.","Is that snow or ash?","Nobody's talking now."}};
-    public static String crowd(int day,int who,int heard){var pool=CROWD[Math.max(0,Math.min(DAYS-1,day))];return pool[Math.floorMod(who*3+heard,pool.length)];}
+    public static String crowd(int day,int who,int heard){
+        // 0.4.796: day 19 has its own (LowryWords).
+        if(day>=DAYS){var last=LowryWords.crowdLast();if(last.length>0)return last[Math.floorMod(who*3+heard,last.length)];}
+        var pool=CROWD[Math.max(0,Math.min(DAYS-1,day))];return pool[Math.floorMod(who*3+heard,pool.length)];}
     /** The driver: at the wheel, and when the coach stands at the kiosk. Asleep, he says nothing. */
     public static final String DRIVER_MOVING="Sit down, please, while we're moving.",
         DRIVER_CALL="Last stop before Lowry. Anybody wants anything, now's the time.",

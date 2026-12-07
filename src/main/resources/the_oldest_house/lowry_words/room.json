@@ -1,0 +1,245 @@
+{
+  "days": [
+    [
+      {"who": "walt", "text": "Whoever bolted these chairs down never had to sleep in one.", "when": ""},
+      {"who": "benny", "text": "Hear that whistle? That's the wind finding the gap under the front doors.", "when": ""},
+      {"who": "daniel", "text": "Are we sleeping here? On the chairs?", "when": ""},
+      {"who": "tran", "text": "[+Daniel] Quieter, please, all of you. He's only just asleep.", "when": ""}
+    ],
+    [
+      {"who": "walt", "text": "Somebody ought to talk to that fellow by the doors. He's got his boots laced to the top.", "when": "here"},
+      {"who": "benny", "text": "He didn't take a hat. You don't walk out in that without a hat.", "when": "gone"},
+      {"who": "rudd", "text": "Corliss has a whole row of crackers. Sumner Falls, what've you got over there?", "when": ""},
+      {"who": "tran", "text": "[+Daniel] We'll take the end chairs. He likes the end.", "when": ""}
+    ],
+    [
+      {"who": "walt", "text": "[+Gil] Whatever Gil took out of that machine, it wasn't worth this morning.", "when": ""},
+      {"who": "benny", "text": "A pry bar. Who packs a pry bar for a bus ride?", "when": ""},
+      {"who": "marnie", "text": "[+Gil] Dad, sit by me. Don't go near their wall again.", "when": ""},
+      {"who": "cope", "text": "Your wall.", "when": ""},
+      {"who": "dena", "text": "Hollis says the next hand in our box gets broken.", "when": ""},
+      {"who": "daniel", "text": "[+Odile] Is two a lot? Odile says two is a lot.", "when": ""}
+    ],
+    [
+      {"who": "ro", "text": "Peanut shells aren't worth what they were. Now we play for crackers.", "when": ""},
+      {"who": "ada", "text": "We keep our things in our laps and our eyes open. Everybody should.", "when": ""},
+      {"who": "gil", "text": "[+Lyle][+Marnie] Lyle, give that blanket to your sister. I'm warm enough.", "when": ""},
+      {"who": "walt", "text": "That fellow Rudd would sell you your own coat and call it a favor.", "when": ""},
+      {"who": "benny", "text": "Anybody trade me a pencil? I'm down to the stub and the ridge isn't done.", "when": ""},
+      {"who": "tran", "text": "[+Daniel] Daniel, come away from their wall. Sit here by me.", "when": ""},
+      {"who": "cope", "text": "Hands off.", "when": ""}
+    ],
+    [
+      {"who": "ada", "text": "[-Ruth] The snow had Ruth covered before we got back to the doors.", "when": ""},
+      {"who": "odile", "text": "Keep your shoes on when you sleep, everybody. Feet go first.", "when": ""},
+      {"who": "benny", "text": "[+Walt] Walt, take my scarf for your mouth. That cough's going right through the wall.", "when": ""},
+      {"who": "marnie", "text": "I traded my last cigarettes for crackers. So I guess I quit.", "when": ""},
+      {"who": "dena", "text": "Hollis says what's in the back is Corliss business.", "when": ""},
+      {"who": "daniel", "text": "[-Ruth] Where did they take the lady who did the braids? Is she coming back?", "when": ""},
+      {"who": "ro", "text": "One each, they say. Look at Corliss and tell me they're on one each.", "when": ""}
+    ],
+    [
+      {"who": "benny", "text": "Their door's open and nobody's standing at it. I'm only saying.", "when": ""},
+      {"who": "marnie", "text": "[+Gil] Dad, eat something. Anything. Please.", "when": ""},
+      {"who": "tran", "text": "[+Daniel] Daniel, don't look at that door. Look at me.", "when": ""},
+      {"who": "ro", "text": "That's meat they're cooking back there. There's no meat in this building. Think about it.", "when": ""},
+      {"who": "ada", "text": "My people keep asking me what the dead are for. I told them to wait.", "when": ""},
+      {"who": "lyle", "text": "[+Gil] Dad's asleep. He's still breathing. I checked twice.", "when": ""},
+      {"who": "odile", "text": "[+Daniel] Keep the boy wrapped up tonight. If the power goes, it goes fast.", "when": ""}
+    ],
+    [
+      {"who": "benny", "text": "Chair slats burn hot and quick. Break them one at a time, not all at once.", "when": ""},
+      {"who": "tran", "text": "[+Daniel] Don't take his coat for the fire. Take mine first.", "when": ""},
+      {"who": "marnie", "text": "I'm walking out. I mean it this time. Somebody's at the other end of that cut.", "when": ""},
+      {"who": "lyle", "text": "[+Marnie] Marnie, don't. Nobody who goes down the cut comes back.", "when": ""},
+      {"who": "ro", "text": "Corliss is out of things to burn. Watch which way they look next.", "when": ""},
+      {"who": "walt", "text": "My chest sounds like a bellows with a hole in it. Don't mind me.", "when": ""},
+      {"who": "daniel", "text": "Can I put a paper in the fire? Can I do one?", "when": ""},
+      {"who": "ada", "text": "We'll do our own. Nobody else lays a hand on our dead.", "when": ""}
+    ],
+    [
+      {"who": "benny", "text": "[-Walt] Walt's in the washroom, under his coat. I did what he asked me to.", "when": ""},
+      {"who": "odile", "text": "[-Walt] Nobody sit in Walt's chair. Not today.", "when": ""},
+      {"who": "ro", "text": "Smoke under their door again. They've been cooking since before it got light.", "when": ""},
+      {"who": "tran", "text": "[+Daniel] Stay right by me today. Whatever happens, you stay here.", "when": ""},
+      {"who": "daniel", "text": "[-Walt] Where did Walt go? He didn't say goodbye.", "when": ""},
+      {"who": "lyle", "text": "Gannett's chairs are empty. Every one of them.", "when": ""},
+      {"who": "benny", "text": "The board says nineteen. I quit believing the board around seven.", "when": ""},
+      {"who": "odile", "text": "Everybody up and moving. Sitting still is how the cold gets in.", "when": ""}
+    ]
+  ],
+  "after": {
+    "counting": {
+      "death": [
+        {"who": "walt", "text": "That's the first one. Don't anybody tell me it's the last."},
+        {"who": "odile", "text": "There's nothing to do. I checked. Somebody find a coat to put over the face."},
+        {"who": "ro", "text": "So it's started. Nobody act surprised."},
+        {"who": "daniel", "text": "Why are they covering them up? Are they cold?"},
+        {"who": "benny", "text": "Somebody should say something over them. I don't know what. Somebody."}
+      ],
+      "beating": [
+        {"who": "walt", "text": "Beating somebody over crackers. Thirty-one years at the mill and I never saw the like."},
+        {"who": "odile", "text": "Let me look. Hold still. Nothing's broken that I can feel."},
+        {"who": "ro", "text": "That's the rule now. Get caught, get hit. Everybody remember it."},
+        {"who": "tran", "text": "[+Daniel] Face in my coat. Keep it there till I say."},
+        {"who": "benny", "text": "Okay. It's over. Everybody sit down now."}
+      ],
+      "meal": [
+        {"who": "ro", "text": "We ate a person. Somebody had to say it out loud, so there."},
+        {"who": "odile", "text": "That was a person we ate. I'm writing it in the count with everything else."},
+        {"who": "benny", "text": "It was meat, and it was one of us, and I ate it. Now nobody has to wonder."},
+        {"who": "walt", "text": "Not for me. Do what you have to. Just not me."}
+      ],
+      "killing": [
+        {"who": "odile", "text": "They were breathing a minute ago. Somebody in this room did that."},
+        {"who": "walt", "text": "There's no coming back from that. Not for any of us."},
+        {"who": "ro", "text": "Killed over what? Look around. Over nothing."},
+        {"who": "benny", "text": "Nobody move. Nobody do one more thing. Everybody just sit."},
+        {"who": "tran", "text": "[+Daniel] Come here. Here. Don't turn around."}
+      ]
+    },
+    "hunger": {
+      "death": [
+        {"who": "odile", "text": "Did they say anything first? Did anybody ask them?"},
+        {"who": "benny", "text": "I'll take the feet. Somebody take the shoulders."},
+        {"who": "ro", "text": "Everybody's thinking it, so I'll say it. That's meat now."},
+        {"who": "walt", "text": "Cover them first. Whatever comes after, cover them first."},
+        {"who": "tran", "text": "[+Daniel] Don't go near. You stay here with me."}
+      ],
+      "beating": [
+        {"who": "ro", "text": "Take from this camp and that's what you get. I'd do it again."},
+        {"who": "odile", "text": "One thing out of the box, and we did that to a person."},
+        {"who": "benny", "text": "Somebody get them a coat. They'll freeze lying on the floor like that."},
+        {"who": "walt", "text": "I'm too old for this. So are the rest of you."}
+      ],
+      "meal": [
+        {"who": "benny", "text": "We cooked a person and we ate. I'm not going to call it anything else."},
+        {"who": "odile", "text": "I'm going to be a nurse, and I ate a person today. Both of those are true."},
+        {"who": "ro", "text": "Well. It's in us now. No giving it back."},
+        {"who": "tran", "text": "[+Daniel] I ate so I can keep feeding him. That's the only reason."},
+        {"who": "walt", "text": "Don't save me any. I mean it. Not that."}
+      ],
+      "killing": [
+        {"who": "odile", "text": "They were alive. I was looking right at them, and they were alive."},
+        {"who": "ro", "text": "That's the line, then. We're on the other side of it."},
+        {"who": "benny", "text": "It's done. So help me carry. It's done, so help."},
+        {"who": "walt", "text": "I've seen a lot of things in my life. I never thought I'd see this."},
+        {"who": "tran", "text": "[+Daniel] Nobody touches him. Nobody even looks at him."}
+      ]
+    },
+    "end": {
+      "death": [
+        {"who": "benny", "text": "I'll get the feet. You get the shoulders. We all know the way now."},
+        {"who": "odile", "text": "Close the eyes first. We'll talk about the rest after."},
+        {"who": "ro", "text": "One less. That's more for the rest of us. That's how it adds up now."},
+        {"who": "tran", "text": "[+Daniel] Come away from there. Come inside my coat."},
+        {"who": "walt", "text": "Won't be long for me either. Don't make a fuss when it's my turn."}
+      ],
+      "beating": [
+        {"who": "ro", "text": "Hit them again and they'll be dinner. That what you want?"},
+        {"who": "odile", "text": "Stop it. We haven't got the strength to spend on this."},
+        {"who": "benny", "text": "Everybody back to the fire. It's done. Back to the fire."},
+        {"who": "daniel", "text": "Is it over? Can I open my eyes now?"}
+      ],
+      "meal": [
+        {"who": "benny", "text": "That's a person in the pan. Eat it or don't. Nobody's keeping score."},
+        {"who": "ro", "text": "I said nobody eats me. I never said I wouldn't eat."},
+        {"who": "odile", "text": "We ate somebody we knew. I keep saying it so I don't stop knowing it."},
+        {"who": "tran", "text": "[+Daniel] Eat it. I know what it is. Eat it anyway."}
+      ],
+      "killing": [
+        {"who": "odile", "text": "Held down and hit with a chair slat. That's what we do now."},
+        {"who": "benny", "text": "Somebody take that slat and put it in the fire. I don't want to see it."},
+        {"who": "ro", "text": "They said no. Everybody here heard them say no."},
+        {"who": "walt", "text": "I'm going anyway, you hear me? You didn't need to do that to anybody."},
+        {"who": "tran", "text": "[+Daniel] Don't look. It's finished. Don't look at it."}
+      ]
+    }
+  },
+  "bus_in": [
+    [
+      {"who": "benny", "text": "That's a real cough. You want a lozenge? I've got cherry and I've got the other kind."},
+      {"who": "walt", "text": "The other kind. Cherry tastes like medicine trying to pass for candy."},
+      {"who": "benny", "text": "That's what I always say. Nobody ever agrees with me."}
+    ],
+    [
+      {"who": "daniel", "text": "Is it snowing everywhere? Is it snowing at home?"},
+      {"who": "tran", "text": "Everywhere. Close your eyes now."},
+      {"who": "odile", "text": "[+Daniel] He can have my scarf if he's cold. It's clean, I promise."},
+      {"who": "tran", "text": "[+Daniel] He's fine. Thank you."}
+    ],
+    [
+      {"who": "ro", "text": "Cards, anybody? Shells only. Nobody loses their rent on this bus."},
+      {"who": "benny", "text": "I'll play. Fair warning, I'm bad at it and I talk the whole time."},
+      {"who": "ro", "text": "I noticed the talking."}
+    ],
+    [
+      {"who": "odile", "text": "That cough's down in your chest. Has anybody listened to it?"},
+      {"who": "walt", "text": "A doctor in Fargo. He said rest. This is me resting."},
+      {"who": "odile", "text": "Drink water when we stop. More than you want."}
+    ],
+    [
+      {"who": "benny", "text": "I can't see the road. I can't see the lines. I'm not sure he can either."},
+      {"who": "ro", "text": "He can. Or he can't and he's good at faking it."},
+      {"who": "walt", "text": "Leave the man alone. He's got enough to look at."}
+    ],
+    [
+      {"who": "daniel", "text": "Are you a grandpa?"},
+      {"who": "walt", "text": "Somebody's, maybe. Nobody's told me."},
+      {"who": "tran", "text": "[+Daniel] Daniel. Let the man rest."}
+    ]
+  ],
+  "bus_out": [
+    [
+      {"who": "benny", "text": "How long to the next town?"},
+      {"who": "driver", "text": "Two hours if it stays like this. It'll stay like this."},
+      {"who": "benny", "text": "Two hours. I did nineteen days. I can do two hours."}
+    ],
+    [
+      {"who": "rudd", "text": "You look done in, friend. It was a long stay for everybody."},
+      {"who": "benny", "text": "Don't call me friend. Turn around and don't call me anything."},
+      {"who": "rudd", "text": "All right. No harm meant. Long road home, that's all."}
+    ],
+    [
+      {"who": "driver", "text": "There's water in the cooler by the door. Small sips, all of you."},
+      {"who": "benny", "text": "We know about small. We got good at small."}
+    ],
+    [
+      {"who": "odile", "text": "[-Walt] Did you keep anything of Walt's? Anything at all?"},
+      {"who": "benny", "text": "[-Walt] His pencil. It's worn down to nothing. I'm keeping it anyway."}
+    ],
+    [
+      {"who": "ro", "text": "Somebody say it, then. We ate people, and now we're riding home."},
+      {"who": "benny", "text": "Some of us did. Not everybody. Don't put it on everybody."},
+      {"who": "ro", "text": "Some of us. The rest watched. It's the same bus."}
+    ],
+    [
+      {"who": "daniel", "text": "Is this the evening bus? The one they said?"},
+      {"who": "tran", "text": "It's morning. Look, it's light out."},
+      {"who": "benny", "text": "[+Daniel] First real morning in a while, buddy. Have a look at it."}
+    ],
+    [
+      {"who": "rudd", "text": "[+Lyle] Get some sleep, Lyle. Nobody's coming for anybody now."},
+      {"who": "lyle", "text": "I'm not tired. Don't sit by me."}
+    ],
+    [
+      {"who": "lyle", "text": "I looked in the back before we got on. I saw the table."},
+      {"who": "benny", "text": "Then you saw. Nobody on this bus is going to tell you different."}
+    ],
+    [
+      {"who": "driver", "text": "Anybody needs a doctor, tell me now and I'll radio ahead."},
+      {"who": "odile", "text": "Radio for all of us. Every one."}
+    ],
+    [
+      {"who": "odile", "text": "I'm going to tell my mom all of it. I don't know how yet."},
+      {"who": "ro", "text": "Tell her about the cards. Leave out the rest."}
+    ]
+  ],
+  "crowd_last": [
+    "Nineteen days. Nobody back home is going to believe nineteen days.",
+    "I'm not asking what you ate. Don't you ask me.",
+    "These shoes aren't mine. I don't remember whose they were.",
+    "Is that an engine? Tell me somebody else hears an engine.",
+    "When I get out of here, I'm not looking back at this place. Not once."
+  ]
+}

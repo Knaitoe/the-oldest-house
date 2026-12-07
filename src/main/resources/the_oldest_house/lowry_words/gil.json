@@ -1,0 +1,91 @@
+{
+  "arrival": {
+    "general": [
+      "[+Marnie][+Lyle] Gil Pruett. That's my girl Marnie, and Lyle. We're headed to my brother's. He's got work for me.",
+      "Sumner Falls bus, I guess that makes us. Our machine was half empty when we got here.",
+      "The mill shut in the spring. Thirty years, and then a letter in the box.",
+      "I sold the truck for the tickets. Three tickets and a bag of sandwiches, and the sandwiches are gone.",
+      "That fellow with the sack has been by our chairs twice. Asked what we had, friendly as you like.",
+      "[+Lyle] Lyle's been staring at that dead phone since the kiosk. You remember fifteen.",
+      "[+Marnie] Marnie quit smoking on the bus. Picked a fine week for it.",
+      "I didn't tell my brother we were coming. Hard to say no to a man on your step.",
+      "If they say evening, I'll believe evening. What else is there to do.",
+      "[+Marnie][+Lyle] That man walked out this morning and I near went after him. Then I looked at my kids."
+    ]
+  },
+  "counting": {
+    "general": [
+      "It's my ribs. I can breathe if I don't breathe deep.",
+      "I didn't take anything. I'd have said.",
+      "My brother's place has a woodstove. I keep thinking about that stove.",
+      "He doesn't know we're coming. I was going to surprise him.",
+      "That machine was open when I got to it. Looking isn't taking.",
+      "[+Marnie][+Lyle] They did it in front of my kids. That's the part I can't get past.",
+      "Don't sit too near me. Corliss watches who sits near me.",
+      "Rudd came by after and shook my hand. Like we'd closed a deal.",
+      "Our box is gum and orange soda. A man can't mend on gum.",
+      "I sleep sitting up now. Lying flat, the ribs won't let me."
+    ],
+    "stopped": [
+      "Somebody stood up for me that night. I won't forget that.",
+      "They stopped. I didn't think they'd stop.",
+      "A bruise the size of a hand. That's all I came away with.",
+      "Rudd smiled at me after, like nothing happened. Maybe to him nothing did.",
+      "I never took a thing from that machine. You stepped in anyway, and I won't ask why.",
+      "[+Marnie] Marnie cried after. She hasn't cried since her mother's funeral.",
+      "My brother's got a woodstove. When we get there, you come sit by it.",
+      "Cope walks the long way round our chairs now.",
+      "If you need something, say so. We haven't got much, but say so."
+    ]
+  },
+  "hunger": {
+    "general": [
+      "Every time I move, it's the ribs.",
+      "[+Marnie] Marnie wants me to eat. I can't keep it down.",
+      "Somebody brought me something to eat. I won't forget it.",
+      "The ribs are mending. Slow.",
+      "They're eating the dead over there. I can't. Not yet.",
+      "If I go, put me out in the cut. Don't let them take me through that door.",
+      "[+Lyle] Lyle brings me snow in a cup. It's something to swallow.",
+      "I keep doing the sums, three of us and one thing a day. It doesn't come out.",
+      "There's a smell from the back. I know what it is, and so do you.",
+      "Thirty years I never missed a shift. I'd like somebody to know that."
+    ],
+    "stopped": [
+      "It's not so bad. A few bruises. It could have been worse.",
+      "Corliss won't look at me now. That's fine by me.",
+      "They're in the back now, Corliss. Let them have it.",
+      "I'm all right. Honest. Save it for somebody who needs it.",
+      "[+Marnie][+Lyle] I give the kids my one. I'm the biggest, I've got the most to burn.",
+      "They're cooking somebody in the corner over there. I won't, not while I can stand.",
+      "Rudd asked me in, warm room and a hot plate. I'd rather sit out here with my own.",
+      "I can still lift. If somebody needs carrying out, come get me.",
+      "[+Lyle] We said grace over one cracker last night. Lyle laughed, first time in a week."
+    ]
+  },
+  "end": {
+    "general": [
+      "I can sit up now. I couldn't, for a while.",
+      "My brother would have come for us, if he knew.",
+      "[+Marnie][+Lyle] In the dark I can't tell if my kids are breathing. I keep a hand out.",
+      "[+Lyle] Rudd's been looking at Lyle. I see him do it.",
+      "[+Marnie] Marnie keeps talking about the cut. I told her it's two hundred miles of nothing.",
+      "[-Marnie] Marnie went down the cut. She's got her mother's legs, she'll make it.",
+      "I hear them at night, back there. I hold my breath till it stops.",
+      "If they come for mine, they'll have to go through me. I'm not much, but I'm in the way.",
+      "[+Lyle] Don't give me anything. Give it to Lyle.",
+      "I ate what they gave me. I didn't ask, and I know."
+    ],
+    "stopped": [
+      "We'll get out of here. I believe that.",
+      "When the road opens, I'm walking to my brother's. All of us are.",
+      "[+Lyle] Lyle asks what's back there. I tell him a kitchen, and that's no lie.",
+      "Rudd came round with a plate and a big smile. I set it on the floor.",
+      "I've still got my legs. I'll carry what needs carrying.",
+      "[+Marnie] I can't keep Marnie from the cut much longer. She's made up her mind.",
+      "[-Marnie] My girl went down the cut at first light. I let her go.",
+      "They're taking living people now. I sit with my back to the wall.",
+      "Sit by our chairs tonight, if you want. Two's harder to take than one."
+    ]
+  }
+}

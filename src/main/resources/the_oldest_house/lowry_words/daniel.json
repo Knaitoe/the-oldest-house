@@ -1,0 +1,295 @@
+{
+  "arrival": {
+    "general": [
+      "I'm Daniel. What's your name?",
+      "Is this where we're going?",
+      "Is it still night?",
+      "The driver has a big coffee. I'm not allowed coffee.",
+      "Why is everybody sleeping in chairs?",
+      "They said evening. That's after lunch, right?",
+      "A man gave me a candy bar. He had a whole row.",
+      "The snow is up to the window. Is it going to come inside?",
+      "That man draws the same mountain. I asked him why. He said practice.",
+      "Can I push the buttons on the machine?",
+      "[+Tran] Mom made me wear two socks on each foot. It's itchy.",
+      "Are you on our bus? You can sit with us."
+    ],
+    "grateful": [
+      "You're nice. You can be my friend.",
+      "[+Tran] I told Mom you gave me something. She said say thank you. Thank you.",
+      "Do you want to see my car? It's blue. It has a door that opens."
+    ],
+    "wary": [
+      "[+Tran] You took more. Mom says that's not fair.",
+      "That was mine. You took it.",
+      "I'm not sharing with you."
+    ],
+    "afraid": [
+      "You hit somebody. I saw you.",
+      "[+Tran] I'm staying by Mom. Don't come over here.",
+      "Are you going to hit again?"
+    ],
+    "death": [
+      "[-Tran] Mom won't wake up. Make her wake up.",
+      "Why is that person on the floor? Are they asleep?",
+      "[+Tran] Mom says don't look. Why can't I look?"
+    ],
+    "beating": [
+      "Somebody got hit. It made a loud sound.",
+      "Why were they hitting? Did somebody do something bad?"
+    ],
+    "killing": [
+      "[-Tran] I want Mom. I want Mom.",
+      "They hit and hit, and now it's quiet. Why is it quiet?",
+      "[+Tran] Mom covered my eyes, but I saw. Somebody's not moving."
+    ]
+  },
+  "counting": {
+    "general": [
+      "They broke the machines open. Now there's a box.",
+      "Is it evening yet?",
+      "[+Tran] Mom says evening. Which one?",
+      "[+Odile] Odile counts the box. She lets me say the numbers.",
+      "They hit a man by the machine. He kept saying he didn't take anything.",
+      "I dreamed about pancakes. With the syrup in the little square things.",
+      "[+Tran] My pants are too big now. Mom tied them with a string.",
+      "Do you have anything? I'm only asking.",
+      "[+Ro] Ro showed me a card trick. He says don't tell anybody how.",
+      "I'm counting the days on my fingers. I ran out of one hand.",
+      "[+Tran] When I'm hungry I'm not supposed to say. Mom says it makes it worse.",
+      "My tummy makes noises. Listen.",
+      "[+Odile][-Tran] Odile says Mom can't come back. Why can't she?"
+    ],
+    "hungry": [
+      "I'm hungry. My tummy hurts from it.",
+      "Can I have a cracker? Just one?",
+      "[+Tran] Mom gave me hers. Is that allowed?"
+    ],
+    "cold": [
+      "My fingers are cold. Feel.",
+      "Is there a blanket? A little one?"
+    ],
+    "weak": [
+      "I'm tired. My legs are tired.",
+      "I don't want to play. I want to lie down."
+    ],
+    "failing": [
+      "I'm so cold I can't stop shaking.",
+      "[+Tran] Can you get Mom? I want Mom.",
+      "My eyes keep closing. Is that okay?"
+    ],
+    "grateful": [
+      "You gave me something. You're my best friend now.",
+      "I saved you a cracker. No, I ate it. Sorry.",
+      "Can I sit by you? You can hold my car."
+    ],
+    "wary": [
+      "You took from the box. I saw. That's for everybody.",
+      "[+Odile] Odile said somebody took too much. It was you."
+    ],
+    "afraid": [
+      "Don't hit anybody. Please.",
+      "[+Tran] I'm going on Mom's other side. Away from you.",
+      "You hurt somebody. I don't like you anymore."
+    ],
+    "death": [
+      "[-Tran] Is it like Mom? Are they not coming back either?",
+      "[+Tran] Is dead like sleeping? Mom says no.",
+      "Somebody died. Where do they go?"
+    ],
+    "beating": [
+      "They hit somebody for taking. Is that the rule now?",
+      "I put my hands on my ears. It still came in.",
+      "[+Tran] Mom says don't watch when they hit. I didn't watch. I heard."
+    ],
+    "meal": [
+      "[+Tran] They cooked somebody who died. Mom says it's okay because they're dead.",
+      "It was meat from a person. I ate it. It was hot.",
+      "Is it okay to eat people if they're dead? Benny says it is."
+    ],
+    "killing": [
+      "They hurt somebody until they stopped moving. Why?",
+      "[+Tran] Mom held me really tight. Somebody was screaming.",
+      "Is somebody going to do that to us?"
+    ]
+  },
+  "hunger": {
+    "general": [
+      "People keep getting carried. Where are they taking them?",
+      "Is it night again already?",
+      "Why is it always dark?",
+      "[+Tran] Mom's arms are skinny now. My fingers go all the way around.",
+      "They broke the door in the back. A big man did it. It was so loud.",
+      "I'm cold.",
+      "I'm being good. I'm not asking.",
+      "There's a smell from the back room. Like dinner.",
+      "[+Walt] Can you tell a story? Walt tells good ones.",
+      "Are you going to stay?",
+      "Benny goes in the back door at night. I saw him.",
+      "My teeth won't stop clicking.",
+      "[-Tran] I want my mom. Nobody tells me where she went."
+    ],
+    "hungry": [
+      "Is there anything? I'll eat anything.",
+      "My tummy stopped hurting. Is that good?",
+      "Can I have some of yours? A little bit?"
+    ],
+    "cold": [
+      "My feet are cold in my shoes. Can I put them on you?",
+      "My nose is cold. Feel it."
+    ],
+    "weak": [
+      "I can't get up. My legs are wobbly.",
+      "Can you carry me? I'm too tired to walk."
+    ],
+    "failing": [
+      "I'm sleepy all the time. Is that okay?",
+      "[+Tran] Tell Mom I'm okay. Tell her I'm not cold.",
+      "Everything is far away. Like a dream."
+    ],
+    "grateful": [
+      "You gave me some. I'll give you some when we get home.",
+      "I like it when you sit here."
+    ],
+    "wary": [
+      "You took the food. Now there's not enough.",
+      "Don't take mine. Please. It's mine."
+    ],
+    "afraid": [
+      "You hit people. I'm scared of you.",
+      "[+Tran] Mom says stay away from you. I'm staying away.",
+      "Please don't hit anybody else."
+    ],
+    "death": [
+      "[-Tran] Did they go where Mom went?",
+      "[+Tran] Do dead people get cold? Mom says no.",
+      "Why do they put a coat on their face?"
+    ],
+    "beating": [
+      "They hit somebody. I hid under the chair.",
+      "Everybody's angry. Why is everybody angry?"
+    ],
+    "meal": [
+      "[+Tran] They cut a dead person and cooked it. I ate some. Mom said eat.",
+      "It's people meat. Benny cooked it on the fire.",
+      "I don't want to eat the person. Do I have to?"
+    ],
+    "killing": [
+      "They held somebody down and hit with a stick. I closed my eyes.",
+      "[+Tran] Is that going to happen to Mom?",
+      "Why didn't anybody stop them?"
+    ]
+  },
+  "end": {
+    "general": [
+      "The lights went off. All of them. I don't like it.",
+      "Is it evening now?",
+      "[+Walt] Walt says he's had his years. What does that mean?",
+      "I can see the fire from here.",
+      "We burned the books. And a map. And a chair.",
+      "[+Tran] Mom keeps me in her coat. It smells like Mom.",
+      "Can I hold your hand? It's dark.",
+      "[-Walt] Benny says Walt said yes. Said yes to what?",
+      "Everybody keeps saying evening. It's never evening.",
+      "[+Tran] I'm being really quiet. Mom says that's good.",
+      "When we get home, I'm going to eat pancakes. A hundred.",
+      "[-Tran] Can you sit with me? Mom used to sit with me.",
+      "Is the bus stuck in the snow too?"
+    ],
+    "hungry": [
+      "Is there more meat? I'll eat it. I don't care now.",
+      "My tummy is talking again.",
+      "Can I have the last one?"
+    ],
+    "cold": [
+      "My toes don't wiggle anymore.",
+      "Can I sit closer to the fire? Closer?"
+    ],
+    "weak": [
+      "I can't hold my head up. Can I lie on you?",
+      "I'm too tired to talk."
+    ],
+    "failing": [
+      "[+Tran] Where's Mom? I want Mom here.",
+      "It's not so cold now. It's okay now.",
+      "Is it evening? I can't see the fire anymore."
+    ],
+    "grateful": [
+      "You kept the fire going. I saw you do it.",
+      "When the bus comes, sit by me."
+    ],
+    "wary": [
+      "You took more again. I'm telling.",
+      "That's not your turn. It's somebody else's turn."
+    ],
+    "afraid": [
+      "[+Tran] Don't hurt anybody. Don't hurt Mom.",
+      "I'm hiding. Don't look at me.",
+      "You hit really hard. I heard it."
+    ],
+    "death": [
+      "[-Tran] Somebody else is gone, like Mom. Everybody's going.",
+      "[+Tran] Mom says they're with God now. Is God cold?",
+      "Who is it? Nobody will tell me."
+    ],
+    "beating": [
+      "They were hitting again. I counted the hits. Then I stopped counting.",
+      "Why do the grown-ups hit now?"
+    ],
+    "meal": [
+      "[+Tran] They're cooking a person. I can smell it. Mom says eat it.",
+      "[-Walt] Walt said to feed me. Is this how?",
+      "I ate the person meat. I didn't cry."
+    ],
+    "killing": [
+      "They made a person lie down and then they hit them dead. I saw it.",
+      "[+Tran] Mom sang really loud so I wouldn't hear. I heard.",
+      "[+Tran] Are they going to pick me? Mom says never."
+    ]
+  },
+  "road": {
+    "general": [
+      "It's a real bus. It came.",
+      "It's morning. Everybody said evening.",
+      "The bus is warm. My hands are hot now. Feel.",
+      "Where are we going now? Is it far?",
+      "[+Tran] Mom's crying. She says it's the good kind.",
+      "I'm going to tell everybody at school about the snow.",
+      "Can I sit by the window? I want to watch it go away.",
+      "The driver came back. He said he would.",
+      "[-Walt] Walt didn't come. Benny says Walt stayed.",
+      "Will there be food where we're going? Real food?",
+      "[-Tran] Mom's not on the bus. Who's going to take me to my aunt's?",
+      "[+Ro] Ro let me hold the cards. He says I'm good luck now.",
+      "[+Tran] I ate the meat. Mom says we don't talk about it. I'm not talking about it."
+    ],
+    "hungry": [
+      "When do we stop for food? Do they have pancakes?",
+      "I'm still hungry. Even on the bus."
+    ],
+    "cold": [
+      "It's cold by the window. Can I sit in the middle?",
+      "My fingers still hurt from the cold."
+    ],
+    "weak": [
+      "Can I sleep on you? Just till we stop.",
+      "I'm too tired to look out the window."
+    ],
+    "failing": [
+      "I feel funny. Everything is going slow.",
+      "[+Tran] Wake Mom up. I don't feel good."
+    ],
+    "grateful": [
+      "You're coming too? Good.",
+      "You can have my window. Just for a little bit."
+    ],
+    "wary": [
+      "Don't sit there. You took stuff.",
+      "[+Tran] I'm watching you. Mom says to watch you."
+    ],
+    "afraid": [
+      "Are you going to hit people on the bus too?",
+      "I'm sitting up by the driver. Away from you."
+    ]
+  }
+}

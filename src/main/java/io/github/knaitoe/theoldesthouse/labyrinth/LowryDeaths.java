@@ -64,7 +64,7 @@ public final class LowryDeaths {
     static void take(UntilEvening.Run r,int who){die(r,who,TAKEN);}
     /** 0.4.794: one of the other camps killed (LowryGannett). */
     static void killed(UntilEvening.Run r,int who){die(r,who,KILLED);}
-    private static void die(UntilEvening.Run r,int who,int cause){if(!gone(r,who))r.gone.put(who,new int[]{r.day,cause});}
+    private static void die(UntilEvening.Run r,int who,int cause){if(!gone(r,who)){r.gone.put(who,new int[]{r.day,cause});LowryWords.saw(r,cause==KILLED||cause==STRUCK?LowryWords.KILLING:LowryWords.DEATH);}}
     /** 0.4.788: one of the reader's camp dead of hunger or cold (LowryHours), their body left where it fell. */
     static void fall(UntilEvening.Run r,int who,int cause){die(r,who,cause);r.bodies.add(who);}
     /** For tests: one of the six dead of {@code cause}, their body where they were. */

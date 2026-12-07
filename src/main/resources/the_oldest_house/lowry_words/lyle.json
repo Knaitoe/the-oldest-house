@@ -1,0 +1,73 @@
+{
+  "arrival": {
+    "general": [
+      "Lyle Pruett. Sumner Falls, if anybody asks, and nobody does.",
+      "Is there an outlet anywhere? My phone's been dead since the kiosk.",
+      "Danny's going to think I died. I was supposed to text him at every stop.",
+      "I've got a western somebody left on the seat. I'm on my third time through.",
+      "Does that clock even run? It says the same thing every time I look.",
+      "[+Marnie] Don't offer Marnie a cigarette. She'll take it, and then she'll be mad at you.",
+      "[+Gil] Dad says his brother has a yard full of trucks. I've never met him.",
+      "Our machine has orange soda. I don't like orange soda, and I've had three.",
+      "It doesn't even look like snow out there. It looks like static.",
+      "A guy walked out the front this morning. Down that path in the snow."
+    ]
+  },
+  "counting": {
+    "general": [
+      "Found an outlet behind the machines. Dead.",
+      "My phone's at one percent forever now. I still check it.",
+      "I know that whole book by heart now. I could say it to you.",
+      "The ending's wrong. I keep rewriting it in my head.",
+      "[+Marnie] I didn't see it. Marnie put her hand over my eyes like I'm six.",
+      "Want to play? I'll stake gum, we've got a lot of gum.",
+      "I lost on a seven and a nine. Only an eight wins that, and I knew it.",
+      "[+Gil] Dad says don't play cards with the man with the sack. So I play with you.",
+      "There's a guy in the book who gets snowed in too. He makes it, but it's a book.",
+      "I counted the floor tiles. Four hundred and twelve, not counting the cracked ones."
+    ]
+  },
+  "hunger": {
+    "general": [
+      "Is the phone still working? The one by the window?",
+      "I'd call my friend Danny. He'd laugh at me.",
+      "They've got the back rooms now. I saw a kettle.",
+      "The door's broken. Anybody could go in. Nobody does.",
+      "There's a man by the washroom cutting up somebody he knew. I watched for a while.",
+      "Mr. Rudd asked how old I am. Then he asked how much I weigh.",
+      "[+Gil] Dad says he isn't hungry and gives me his. He's a bad liar.",
+      "[+Marnie] I'm not even hungry anymore. Marnie says that's a bad sign.",
+      "If I eat it, does it count? If I didn't know who it was?",
+      "In the book they eat their horse. I used to skip that part.",
+      "I keep rewriting the ending so they get out. In the real one they don't."
+    ]
+  },
+  "end": {
+    "general": [
+      "The bin takes paper best. I've been tearing up anything.",
+      "Do you hear that? The wind's changed.",
+      "I burned the book. I still know it, so it's not really gone.",
+      "[+Gil] Dad keeps a hand on my arm when he sleeps. So he knows where I am.",
+      "[-Gil] They carried Dad through that door. I had his foot, and his shoe came off.",
+      "[-Marnie] Marnie's sending somebody, she promised. I'm keeping her chair for her.",
+      "Mr. Rudd says there's room inside for me. Just for me.",
+      "If they come for me, I'm not walking. They'll have to drag me.",
+      "I can't feel my toes. I checked, they're still there.",
+      "Danny would have a joke for this. I can't think of one."
+    ]
+  },
+  "road": {
+    "general": [
+      "I'm sitting with Mr. Rudd. He says somebody has to look out for me now.",
+      "There's a plug under the seat. I don't want to turn my phone on.",
+      "Danny's going to ask what it was like. I'm going to say cold.",
+      "[-Marnie] Keep looking out your side. Marnie could be along the road somewhere.",
+      "[-Gil] My uncle doesn't know we were coming. Now I have to tell him about Dad.",
+      "I ate, the last day, and I didn't ask whose. I'm telling you so somebody knows.",
+      "Mr. Rudd gave me a candy bar. He had a whole sack the whole time.",
+      "I keep rewriting the ending. In mine the bus comes on day four.",
+      "It's so bright out it hurts. I forgot outside was like this.",
+      "He says he'll buy me a charger when we get there. I didn't ask him to."
+    ]
+  }
+}

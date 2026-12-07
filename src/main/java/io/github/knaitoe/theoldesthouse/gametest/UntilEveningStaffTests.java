@@ -148,7 +148,7 @@ public final class UntilEveningStaffTests {
             .thenExecute(()->{
                 var p=c[0];var rudd=UntilEveningPeopleTests.talkTo(f,p,LowryPeople.RUDD);
                 h.assertFalse(Talk.replies(p).contains("Bring the box"),"no offer: "+Talk.replies(p));
-                h.assertTrue(rudd.saidWithin(LowryTexts.said(5,LowryPeople.RUDD,0),20),"his day line");})
+                h.assertTrue(rudd.saidWithin(UntilEveningWordsTests.nth(LowryWords.pool(LowryPeople.RUDD,LowryWords.Stretch.HUNGER,"general"),0),20),"his own line: "+rudd.lastSaid());})
             .thenSucceed();
     }
 

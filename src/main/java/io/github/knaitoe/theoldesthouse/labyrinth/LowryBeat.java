@@ -292,7 +292,7 @@ public final class LowryBeat {
     }
     /** A beating under way ended at once: its outcome, if it has not had one, and its people where the state puts them. */
     private static void end(ServerLevel l,UntilEvening.Run r,Beating s){
-        if(!s.stopped)s.fallen=Math.max(s.fallen,s.blows);settle(r,s);witnesses(l,s);
+        if(!s.stopped)s.fallen=Math.max(s.fallen,s.blows);settle(r,s);witnesses(l,s);LowryWords.saw(r,LowryWords.BEATING);
         for(int w:s.people())home(l,r,w);
         if(s.stopped||s.reader!=null&&!s.kill)release(l,s);
     }
