@@ -267,7 +267,7 @@ public final class GroupSweepTests {
                 WitnessAccount.resolve(reader,story,"sweep");own=f.own(reader,place);own.putBoolean("Completed",true);LiteraryVignettes.save(f.data(),reader.getUUID(),place,own);
             }else{
                 var b=LiteraryVignettes.base(reader,place);
-                var at=place==LabyrinthPlace.TUNNEL_PERIPHERY?TunnelPassage.account(l,b):LiteraryRooms.ending(place);
+                var at=place==LabyrinthPlace.TUNNEL_PERIPHERY?TunnelPassage.account(l,b):place==LabyrinthPlace.OTHER_PLATFORM?OtherPlatform.account(own):LiteraryRooms.ending(place);
                 try{f.read(reader,place,at);}catch(GameTestAssertException e){throw new GameTestAssertException(tag()+": the ready reader's account at "+at.toShortString()+" opens and reads: "+e.getMessage());}
             }
             h.assertTrue(WitnessAccount.has(f.data(),reader.getUUID(),story),tag()+": reading their account resolves the story for the reader who read it");
@@ -489,6 +489,8 @@ public final class GroupSweepTests {
     @AfterBatch(batch="group_until_evening") public static void untilEveningDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="group_repair_visit",timeoutTicks=TIMEOUT) public static void repairVisit(GameTestHelper h){sweep(h,LabyrinthPlace.REPAIR_VISIT);}
     @AfterBatch(batch="group_repair_visit") public static void repairVisitDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="group_other_platform",timeoutTicks=TIMEOUT) public static void otherPlatform(GameTestHelper h){sweep(h,LabyrinthPlace.OTHER_PLATFORM);}
+    @AfterBatch(batch="group_other_platform") public static void otherPlatformDone(ServerLevel l){close();}
     @AfterBatch(batch="group_pinehook") public static void pinehookDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="group_last_crossing",timeoutTicks=TIMEOUT) public static void lastCrossing(GameTestHelper h){sweep(h,LabyrinthPlace.LAST_CROSSING);}
     @AfterBatch(batch="group_last_crossing") public static void lastCrossingDone(ServerLevel l){close();}

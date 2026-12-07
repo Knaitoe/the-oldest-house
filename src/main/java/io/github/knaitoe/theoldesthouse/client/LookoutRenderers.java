@@ -66,6 +66,9 @@ public final class LookoutRenderers {
             boolean walks=a.gesture()==2||fallow;crouching=a.phase()==1;super.setupAnim(a,walks?walk:0,walks?amount:0,age,yaw,pitch);
             if(a.gesture()==1&&!fallow){rightArm.xRot=-1.72F;leftArm.xRot=-1.72F;rightArm.yRot=-.42F;leftArm.yRot=.42F;rightArm.zRot=0;leftArm.zRot=0;head.xRot=0;
                 rightSleeve.copyFrom(rightArm);leftSleeve.copyFrom(leftArm);hat.copyFrom(head);}
+            // 0.4.808: The Other Platform's figure holding a train door open with one arm (gesture 3), and sitting (gesture 4).
+            if(a.gesture()==3&&!fallow){rightArm.xRot=-1.45F;rightArm.yRot=-.55F;rightArm.zRot=0;rightSleeve.copyFrom(rightArm);}
+            if(a.gesture()==4&&!fallow){rightLeg.xRot=-1.41F;leftLeg.xRot=-1.41F;rightLeg.yRot=.1F;leftLeg.yRot=-.1F;rightPants.copyFrom(rightLeg);leftPants.copyFrom(leftLeg);}
         }
     }
     public static final class Double extends MobRenderer<LiteraryActor,DoubleModel> {
@@ -73,7 +76,7 @@ public final class LookoutRenderers {
         public Double(EntityRendererProvider.Context c){super(c,new DoubleModel(c.bakeLayer(ModelLayers.PLAYER),false),.3F);wide=model;slim=new DoubleModel(c.bakeLayer(ModelLayers.PLAYER_SLIM),true);addLayer(new net.minecraft.client.renderer.entity.layers.ItemInHandLayer<>(this,c.getItemInHandRenderer()));}
         @Override public void render(LiteraryActor a,float yaw,float partial,PoseStack p,MultiBufferSource out,int light){
             var skin=UncannyActorRenderer.houseSkin();model=skin!=null&&skin.model()==net.minecraft.client.resources.PlayerSkin.Model.SLIM?slim:wide;
-            p.pushPose();if(a.phase()==1)p.translate(0,-.125,0);super.render(a,yaw,partial,p,out,light);p.popPose();
+            p.pushPose();if(a.phase()==1)p.translate(0,-.125,0);if(a.gesture()==4)p.translate(0,-.3,0);super.render(a,yaw,partial,p,out,light);p.popPose();
         }
         @Override public ResourceLocation getTextureLocation(LiteraryActor a){var skin=UncannyActorRenderer.houseSkin();return skin!=null?skin.texture():net.minecraft.client.resources.DefaultPlayerSkin.getDefaultTexture();}
         @Override protected boolean shouldShowName(LiteraryActor a){return false;}

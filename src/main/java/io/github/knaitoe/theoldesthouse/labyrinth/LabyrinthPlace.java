@@ -796,7 +796,10 @@ public enum LabyrinthPlace {
     TETHER("tether",Kind.ONE_SHOT,262,new BoundingBox(TetherSite.WEST,TetherSite.BOTTOM,TetherSite.NORTH,TetherSite.EAST,TetherSite.TOP,TetherSite.SOUTH),literaryEntry()),
     /** 0.4.807, the Repair Visit (RepairVisit, docs/REPAIR_VISIT_0_4_807.md): a row house with water through the kitchen ceiling, its
      * rooms up and down, its yard and the crawl space under it (RepairSite). Dealt from depth 4. */
-    REPAIR_VISIT("repair_visit",Kind.ONE_SHOT,270,new BoundingBox(RepairSite.WEST,RepairSite.BOTTOM,RepairSite.NORTH,RepairSite.EAST,RepairSite.TOP,RepairSite.SOUTH),literaryEntry());
+    REPAIR_VISIT("repair_visit",Kind.ONE_SHOT,270,new BoundingBox(RepairSite.WEST,RepairSite.BOTTOM,RepairSite.NORTH,RepairSite.EAST,RepairSite.TOP,RepairSite.SOUTH),literaryEntry()),
+    /** 0.4.808, The Other Platform (OtherPlatform, docs/OTHER_PLATFORM_0_4_808.md): two platforms with the line between them in a tiled
+     * tunnel, the train laid when it comes in, the exit stairs behind a gate (PlatformSite). Dealt from depth 16. */
+    OTHER_PLATFORM("other_platform",Kind.ONE_SHOT,271,new BoundingBox(PlatformSite.WEST,PlatformSite.BOTTOM,PlatformSite.NORTH,PlatformSite.EAST,PlatformSite.TOP,PlatformSite.SOUTH),literaryEntry());
 
     /** What a place is to the dealer. */
     public enum Kind {

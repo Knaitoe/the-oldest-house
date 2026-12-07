@@ -113,6 +113,7 @@ ROWS = {
     'until_evening': 'An engine idles and wind drives snow, behind a door',
     'tether': 'Air hisses through a seal, behind a door',
     'repair_visit': 'Water drips into a pan, behind a door',
+    'other_platform': 'A train hums in a tunnel, behind a door',
     'last_seen': 'Traffic passes and pigeons coo, behind a door',
     'fallow': 'Wind goes over wheat behind a door',
     'the_list': 'Crickets and a dog behind a door',
@@ -609,6 +610,19 @@ def pan_drips():
     return out + hush
 
 
+def tunnel_hum():
+    # 0.4.808: a train standing in a tunnel: a low electric hum with a slow beat in it, a fluorescent tube's buzz over it that drops out
+    # and comes back, and far off one drip into standing water.
+    n = seconds(3.4); t = times(n)
+    hum = (np.sin(2 * np.pi * 50 * t) + .6 * np.sin(2 * np.pi * 100.7 * t) + .3 * np.sin(2 * np.pi * 150 * t)) * (.75 + .25 * np.sin(2 * np.pi * .7 * t))
+    gate = (np.sin(2 * np.pi * 1.3 * t) > -.6) * (t % 1.7 > .2)
+    buzz = band(noise(n), 2500, 6000) * .05 * gate + np.sin(2 * np.pi * 120 * t) * .08 * gate
+    out = hum * .3 + buzz
+    m = seconds(.3); drip = np.sin(2 * np.pi * np.cumsum(900 * (1 - .3 * times(m) / .3)) / RATE) * envelope(m, .001, .08)
+    place(out, drip * .25, 2.4)
+    return out
+
+
 def seal_hiss():
     # Air going out through a door's seal toward nothing: a thin, steady hiss with a slow pull in it, and under it no room at all.
     n = seconds(3.4)
@@ -721,6 +735,7 @@ MAKERS = {
     'cold_room': own(('cold_room/room', 0, 1, 1400, 0, 3.6)),
     'tether': seal_hiss,
     'repair_visit': pan_drips,
+    'other_platform': tunnel_hum,
     'until_evening': own(('backseat/idle', 0, .7, 700, 0, 3.4), ('fallow/wind', 0, .9, 1600, .3, 3.4)),
     'last_seen': own(('last_seen/traffic', 0, .8, 1800, .5, 3.4), ('last_seen/pigeons', 1.3, .7, 2400)),
     'fallow': own(('fallow/wind', 0, 1, 1600, .3, 3.4), ('fallow/insects', 1.0, .5, 2600, .4, 2.0)),

@@ -1,0 +1,80 @@
+# The Other Platform (0.4.808)
+
+The second of the three vignettes from the owner's list of December 7 (design:
+[superpowers/specs/2026-12-07-three-vignettes-design.md](superpowers/specs/2026-12-07-three-vignettes-design.md)). The reader comes down
+onto an empty underground platform. Across the line, under a broken light, somebody stands very still. The only way across is through the
+train, and the train's doors keep changing.
+
+It is dealt from return depth 16. It is a Witness source of the survival kind: pool 100, quota 33, three endings.
+
+## The station (`PlatformSite`)
+
+- A near platform, the line, and a shorter far platform, with tiled walls, a green band, yellow edges and lamps. One lamp over the far
+  platform is broken and flickers.
+- The notice on the near platform is the source: there is no way across except through the train, and the exit is on the far platform.
+- The exit is a gate at the back of the far platform, up a stair to the onward door. A second stair beside it is barred.
+- The track bed is a block and a half below the platforms. Its rails are dead. A ladder at each end of the near platform is the only way
+  up. The far platform's edge is too high to climb.
+- The account is on a stand by the exit gate. A reader who started on the far platform has theirs on the near platform.
+- The station is one shared copy. After two minutes with nobody in it, the train is taken away and it starts again.
+
+## The train (`OtherPlatform`)
+
+- Twenty seconds after a reader stands on a platform, air pushes out of the tunnel and the train comes in, built a carriage at a time from
+  the west end. It does not come while anybody is on the line.
+- Five carriages, each with a door on the near side, two on the far side and a door at each end into the next carriage.
+- Every eight seconds the lights in one more carriage go out, and the doors change by a timetable of five turns. After the fifth, every
+  light comes back on and the timetable starts again.
+- In every turn, one far-side door opens onto the far platform and one opens past its end onto the track. One end door is locked.
+- Stepping out of a door onto the track costs two hearts, never the last. The reader walks round in the dark to a ladder.
+
+## The figure
+
+- Before the train comes, it moves about the far platform on its own: under the broken light, at the timetable, on the bench, at the edge.
+- Once the train is in, it is a carriage or two along from the reader, walking the aisle or sitting. It is never in the reader's own
+  carriage, and anyone who comes within four blocks finds nobody there.
+- After twenty seconds on the train, or after a fall, it is holding a door open in the reader's carriage: the far door that opens onto the
+  platform, held open whatever the timetable says. It stands half in the doorway with one arm on the door, facing the platform, not the
+  reader.
+- It is the reader's own shape. Each reader sees it in their own skin.
+- It is out of sight whenever anybody stands on the far platform.
+
+## The endings
+
+- **Let it hold the door.** The reader goes out through the door it is holding. They are at the foot of the exit stairs, and it is not
+  anywhere.
+- **Went the long way.** The reader crosses by any other door. If it had offered, the door it held is shut when they look back.
+- **Held it for someone.** One reader holds a door for another, who goes through past them.
+
+## The account (`PlatformTexts.account`)
+
+- Which platform the reader came down onto, and who stood across the line.
+- The train, and its lights going out a carriage at a time.
+- Each fall to the track.
+- Whether they let it hold the door, let a friend hold it, held it for a friend, or found their own way.
+- Which platform they came out on.
+
+## More than one reader
+
+- The station, the train and the timetable are shared.
+- The first reader comes down onto the near platform and the second onto the far platform; after that they alternate. A reader who
+  started on the far platform crosses to the near one.
+- While anyone stands on the far platform, there is no figure. The other reader is the one standing across the line.
+- A reader can hold any open door of the train by using it. It stays open, whatever the timetable says, while they stay within reach of
+  it. A shut door has no handle on that side, and a locked end door stays locked.
+  Going through a door a friend holds is let it hold the door, with the friend named. The holder's ending, held it for someone, is set
+  at the same moment.
+
+## Wiring
+
+Witness line, advancement (`account/other_platform`, a rail), the stair figure ("the one who held the door"), Pell's forged line, the
+door bleed (a tunnel's hum and a flickering tube light), the miniature note, the together line ("%s was on the other side of the line."),
+and the onward door at the top of the exit stairs.
+
+## Tests
+
+`OtherPlatformTests`: the wiring and depth, the station built whole and empty, the train coming after twenty seconds and waiting for the
+line, the lights failing a carriage at a time and coming round, a fall costing two hearts and never the last, the figure holding the door
+and the reader letting it, the long way, and two readers split across the platforms with one holding the door for the other. Each was
+seen to fail with its behavior switched off. The group, cast and together sweeps have an Other Platform case. The cast sweep first
+caught the figure being removed in front of a reader. It now goes from sight instead.

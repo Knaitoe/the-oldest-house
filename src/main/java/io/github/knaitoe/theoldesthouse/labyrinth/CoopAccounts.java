@@ -127,6 +127,7 @@ final class CoopAccounts {
         together(WAXWORKS,with("%s {was} on the night shift with me."));
         together(COLD_ROOM,with("%s {was} in the back bedroom with me."));
         together(REPAIR_VISIT,with("%s {was} in the house with me."));
+        together(OTHER_PLATFORM,with("%s {was} on the other side of the line."));
         // 0.4.778: Until Evening. Who rode out on the coach together; a reader who walked the cut has no account to carry it.
         together(UNTIL_EVENING,with("%s rode out on the coach with me."));
         together(NOT_YET,party("%s had stayed down before me. The far door had been opened once already, and had shut again.",

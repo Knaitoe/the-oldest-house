@@ -125,6 +125,7 @@ public enum DoorBleed {
     UNTIL_EVENING(new Spec().drawn(1).light(0xBFD4FF,Rhythm.STEADY).glow(.4F).air(Air.SNOW).sound("bleed.until_evening")),
     // 0.4.779: a thin hiss of air going out under the door, toward whatever is on the other side, and a hard white light.
     REPAIR_VISIT(new Spec().light(0xF2DDB0,Rhythm.STEADY).glow(.3F).sound("bleed.repair_visit")),
+    OTHER_PLATFORM(new Spec().light(0xDDE8E2,Rhythm.TUBE).glow(.25F).sound("bleed.other_platform")),
     TETHER(new Spec().light(0xDCE8FF,Rhythm.STEADY).glow(.25F).sound("bleed.tether")),
     NOT_YET(new Spec().light(0xD8E2DC,Rhythm.STEADY).glow(.4F).sound("bleed.not_yet")),
     // 0.4.667: morning daylight under the door, and the avenue beyond it.

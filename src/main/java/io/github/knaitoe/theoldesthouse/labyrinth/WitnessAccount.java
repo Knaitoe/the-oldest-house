@@ -157,6 +157,9 @@ public final class WitnessAccount {
         // by walking on into the snow past the cut (LowrySnow). Walking the cut and coming back resolves nothing.
         // 0.4.807 (docs/REPAIR_VISIT_0_4_807.md): resolved by the account on the hall stand, ready to everyone in the house when the stopcock
         // is turned, and to a reader who goes out of the front door with the water still running after a repair.
+        // 0.4.808 (docs/OTHER_PLATFORM_0_4_808.md): resolved by the account by the exit gate, or on the near platform for a reader who
+        // came down onto the far one, once the reader is out of the train on the platform they were crossing to.
+        OTHER_PLATFORM("other_platform","The other platform","survival","I came down onto an empty platform. Across the line somebody stood under a broken light, and the only way across was through the train."),
         REPAIR_VISIT("repair_visit","The repair visit","understanding","I went to a row house to mend a leak. Every repair I made moved the water somewhere else, and the tenant kept moving dinner."),
         UNTIL_EVENING("until_evening","Until evening","survival","I rode a night coach into a snowstorm and stepped down at a terminal where the road had closed. The board counted nineteen days. My receipt was dated the night I rode in.");
         public final String id, title, kind, text;

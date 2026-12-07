@@ -125,6 +125,7 @@ STORY_ICONS = {
     'cold_room': 'minecraft:snowball',
     'until_evening': NS + ':lowry_stub',
     'repair_visit': 'minecraft:bucket',
+    'other_platform': 'minecraft:rail',
 }
 BACKGROUNDS = {'house': NS + ':textures/block/manor/damask.png', 'account': NS + ':textures/block/detail_paper.png'}
 

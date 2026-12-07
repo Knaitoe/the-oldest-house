@@ -2349,5 +2349,8 @@
   "block.the_oldest_house.repair_fitting": "Row House Fitting",
   "subtitles.the_oldest_house.bleed.repair_visit": "Water drips into a pan, behind a door",
   "advancements.the_oldest_house.account.repair_visit.title": "The repair visit",
-  "advancements.the_oldest_house.account.repair_visit.description": "I went to a row house to mend a leak."
+  "advancements.the_oldest_house.account.repair_visit.description": "I went to a row house to mend a leak.",
+  "subtitles.the_oldest_house.bleed.other_platform": "A train hums in a tunnel, behind a door",
+  "advancements.the_oldest_house.account.other_platform.title": "The other platform",
+  "advancements.the_oldest_house.account.other_platform.description": "I came down onto an empty platform."
 }
