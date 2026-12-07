@@ -135,6 +135,8 @@ public final class UntilEvening {
         long ateAt=-1,eating;
         /** 0.4.789 (LowryScenes): where each of the six's body lies, by who, its place and slot; and a mask of the bodies cut. */
         final int[] lies=new int[LowryBox.SIX];long cut;
+        /** 0.4.789 (LowryScenes): the blood set in the copy, by cell (relative to the base), to dry at the dawn and go with the copy. */
+        final Set<Long> blood=new LinkedHashSet<>();
         /** 0.4.789 (LowryScenes): the scenes queued and under way, in order; the doors owed shut once their doorways are clear. */
         final List<LowryScenes.Scene> scenes=new ArrayList<>();int shut;final Set<Integer> bodies=new java.util.TreeSet<>(),stilled=new java.util.TreeSet<>();
         /** 0.4.788 (LowryRegard): what each of the six thinks of each reader, by reader, by who. */
@@ -594,6 +596,8 @@ public final class UntilEvening {
         LowryStaff.dawn(l,r);
         // 0.4.776: the power stays gone; the bins from day 17, cold from day 19.
         LowryFire.keep(l,r);
+        // 0.4.789: the blood of the day before has dried.
+        LowryScenes.dry(l,r);
         // 0.4.777: day 19's room.
         LowryLast.dawn(l,r);
         // 0.4.775: nobody is held down past the night; each other camp eats from its box, from the morning after the one that filled it.
@@ -766,7 +770,7 @@ public final class UntilEvening {
     }
     /** A copy let go: its coaches' doors shut, its bay doors up as built, and its saved ride forgotten. */
     private static void reset(ServerLevel l,Run r){
-        tidy(l,r.base,r.bayDown);
+        LowryScenes.tidy(l,r);tidy(l,r.base,r.bayDown);
         var d=LabyrinthData.get(l.getServer());var all=d.state(STATE);all.remove(Long.toString(r.base.asLong()));d.setState(STATE,all);
     }
     /** The coaches' doors shut, the bay doors put back up and the front leaves shut, quietly, the board back to the first day, and the

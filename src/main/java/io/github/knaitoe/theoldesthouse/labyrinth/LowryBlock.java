@@ -33,6 +33,7 @@ import net.minecraft.world.phys.shapes.*;
  * <li>The kiosk: its counter, the coffee, the candy rack, the register and the lit sign. And a snow pole for the road.</li>
  * <li>0.4.777, day 19: a camp grill and a stockpot on the break room's counter, a pile of coats and shoes, the couch made up as a bed (stage
  * 1), and the clock on the coach's dash.</li>
+ * <li>0.4.789, the camp: blood on the floor, fresh (0) or dried (1), a sixteenth high.</li>
  * </ul>
  */
 public final class LowryBlock extends HorizontalDirectionalBlock {
@@ -45,7 +46,8 @@ public final class LowryBlock extends HorizontalDirectionalBlock {
         KIOSK_COUNTER,KIOSK_COFFEE,KIOSK_CANDY,KIOSK_REGISTER,KIOSK_SIGN,
         SNOW_POLE,
         BOX,
-        GRILL,STOCKPOT,COAT_PILE,DASH_CLOCK;
+        GRILL,STOCKPOT,COAT_PILE,DASH_CLOCK,
+        BLOOD;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -59,6 +61,8 @@ public final class LowryBlock extends HorizontalDirectionalBlock {
         case FRONT_DOOR,FRONT_DOOR_TOP,PHONE,BAY_DOOR,FRONT_LEAF,FRONT_LEAF_TOP,CEILING_LIGHT,COUCH,SEAT,DASH_CLOCK->2;
         // 0.4.788: a bin cold, lit, and in embers.
         case MACHINE,MACHINE_TOP,BIN->3;
+        // 0.4.789: blood fresh, and dried.
+        case BLOOD->2;
         case BOARD_DAY_A,BOARD_DAY_B->4;
         default->1;};}
     /** The coach's roof lights, the terminal's ceiling lights (0.4.776: not once the power is gone, stage 1), the kiosk's sign, the clock's
@@ -115,14 +119,15 @@ public final class LowryBlock extends HorizontalDirectionalBlock {
             case GRILL,STOCKPOT->Block.box(0,0,0,16,15,16);
             case COAT_PILE->Block.box(0,0,0,16,9,16);
             case DASH_CLOCK->box(f,4,0,11,12,4,16);
+            case BLOOD->Block.box(0,0,0,16,1,16);
         };
     }
-    /** Whether a body passes through: the lights, the clock, the phone, the bell, the map, the sign and the pole; an open door or leaf; a
-     * bay door rolled up. */
+    /** Whether a body passes through: the lights, the clock, the phone, the bell, the map, the sign and the pole; blood on the floor; an
+     * open door or leaf; a bay door rolled up. */
     public static boolean passable(BlockState s){
         int stage=s.getValue(STAGE);
         return switch(s.getValue(KIND)){
-            case ROOF_LIGHT,CLOCK,PHONE,BELL,CEILING_LIGHT,ROUTE_MAP,KIOSK_SIGN,SNOW_POLE,DASH_CLOCK->true;
+            case ROOF_LIGHT,CLOCK,PHONE,BELL,CEILING_LIGHT,ROUTE_MAP,KIOSK_SIGN,SNOW_POLE,DASH_CLOCK,BLOOD->true;
             case FRONT_DOOR,FRONT_DOOR_TOP,FRONT_LEAF,FRONT_LEAF_TOP->stage==1;
             case BAY_DOOR->stage==0;
             default->false;

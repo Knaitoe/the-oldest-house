@@ -9,6 +9,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -23,6 +25,8 @@ import net.minecraft.world.phys.Vec3;
  * played out beat by beat: the bearers gather at the body, lift it, carry it (a door opened as they reach it), set it down in its place
  * and walk back to their seats, the door shut behind them once its doorway is clear. Unseen, its outcome simply happens. The night
  * finishes every scene at once, and so does a copy brought back from memory.
+ * <p>
+ * Blood: set on a floor, fresh; dried by the next dawn; taken up when the copy is put back for the next party.
  */
 public final class LowryScenes {
     private LowryScenes(){}
@@ -313,15 +317,46 @@ public final class LowryScenes {
         return new LowryPeople.Spot(new Vec3(leaf.getX()-2.5,0,LowrySite.CUT_END.getZ()+.5),Direction.EAST.toYRot(),LowryPeople.FLOOR);
     }
 
+    /**
+     * Blood on the floor at {@code at} (relative to the base): fresh, on a cell with nothing standing in it and a floor under it, kept on
+     * the run. Fresh again on blood already there. Part 5 sets it where a body is cut.
+     */
+    public static void blood(ServerLevel l,BlockPos b,BlockPos at){
+        var r=UntilEvening.run(b);var c=b.offset(at);if(r==null||!l.isLoaded(c))return;
+        var s=l.getBlockState(c);if(!s.isAir()&&!LowryBlock.is(s,LowryBlock.Kind.BLOOD))return;
+        if(!l.getBlockState(c.below()).isFaceSturdy(l,c.below(),Direction.UP))return;
+        // Each pool turned its own way, by its cell, so that two side by side are not the same.
+        var facing=Direction.from2DDataValue(Math.floorMod(at.getX()*31+at.getZ()*17,4));
+        l.setBlock(c,LowryBlock.of(LowryBlock.Kind.BLOOD,facing,0),Block.UPDATE_CLIENTS);
+        if(r.blood.add(at.asLong()))UntilEvening.save(l,r);
+    }
+    /** At the dawn the blood of the day before has dried; a cell that holds blood no longer is let go. */
+    static void dry(ServerLevel l,UntilEvening.Run r){
+        for(var it=r.blood.iterator();it.hasNext();){
+            var c=r.base.offset(BlockPos.of(it.next()));if(!l.isLoaded(c))continue;
+            var s=l.getBlockState(c);
+            if(!LowryBlock.is(s,LowryBlock.Kind.BLOOD))it.remove();
+            else if(LowryBlock.stage(s)==0)l.setBlock(c,s.setValue(LowryBlock.STAGE,1),Block.UPDATE_CLIENTS);
+        }
+    }
+    /** The copy put back for the next party: the blood taken up. */
+    static void tidy(ServerLevel l,UntilEvening.Run r){
+        for(long at:r.blood){var c=r.base.offset(BlockPos.of(at));if(l.isLoaded(c)&&LowryBlock.is(l.getBlockState(c),LowryBlock.Kind.BLOOD))l.setBlock(c,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
+        r.blood.clear();
+    }
+
+
     static void save(UntilEvening.Run r,CompoundTag t){
         t.putIntArray("Lies",r.lies.clone());t.putLong("Cut",r.cut);t.putInt("Shut",r.shut);
+        t.putLongArray("Blood",r.blood.stream().mapToLong(Long::longValue).toArray());
         var q=new ListTag();for(var s:r.scenes)q.add(new IntArrayTag(new int[]{s.kind.ordinal(),s.body,s.head,s.feet,s.to,s.beat>=0?1:0,s.opened}));t.put("Scenes",q);
     }
-    /** A stay saved before 0.4.789 has neither: its bodies are in their seats, none cut. */
+    /** A stay saved before 0.4.789 has none of these: its bodies are in their seats, none cut, and no blood. */
     static void restore(UntilEvening.Run r,CompoundTag t){
         var lies=t.getIntArray("Lies");
         for(int w=0;w<LowryBox.SIX;w++){int v=w<lies.length?lies[w]:0;r.lies[w]=(v&3)<=OUT?v&31:SEAT;}
         r.cut=t.getLong("Cut")&0x3FL;r.shut=t.getInt("Shut")&3;
+        r.blood.clear();for(long at:t.getLongArray("Blood"))r.blood.add(at);
         // The queue comes back as it was, but a scene under way is finished: its body where it was going, its doors owed shut.
         r.scenes.clear();var q=t.getList("Scenes",Tag.TAG_INT_ARRAY);
         for(int i=0;i<q.size();i++){

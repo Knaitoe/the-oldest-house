@@ -13,7 +13,7 @@ public final class HouseNetwork {
     }
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("224")
+        event.registrar("225")
                 .playToClient(LowryRationPayload.TYPE,LowryRationPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.LowryRationScreen.accept(payload)))
                 .playToServer(LowryRationSetPayload.TYPE,LowryRationSetPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->{if(context.player() instanceof net.minecraft.server.level.ServerPlayer p)io.github.knaitoe.theoldesthouse.labyrinth.LowryRation.set(p,payload.day(),payload.ids(),payload.shares());}))
                 .playToClient(TetherClipPayload.TYPE,TetherClipPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.TetherClient.pulled(payload)))

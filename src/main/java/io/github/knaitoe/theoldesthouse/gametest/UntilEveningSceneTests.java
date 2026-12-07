@@ -36,6 +36,9 @@ public final class UntilEveningSceneTests {
     @AfterBatch(batch="until_evening_scene_stuck") public static void stuck(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_scene_doorway") public static void doorway(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_scene_drag") public static void drag(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_scene_blood") public static void blood(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_scene_blood_dries") public static void bloodDries(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_scene_blood_cleared") public static void bloodCleared(ServerLevel l){UntilEveningTests.close();}
     /** The reader in the middle of the waiting room, looking west at the Ashby wall. */
     static void watching(LiteraryTests.Fixture f,ServerPlayer p){var b=f.base(P);p.teleportTo(f.level(P),b.getX()+2.5,b.getY(),b.getZ()-167.5,java.util.Set.of(),90,0);}
     /** The reader just inside the bay door, facing it, with the whole room at their back. */
@@ -410,6 +413,44 @@ public final class UntilEveningSceneTests {
                 h.assertTrue(Math.abs(body.subtract(by).horizontalDistance()-LowryPeople.DRAG_GAP)<.5,"behind: "+body.subtract(by).horizontalDistance());})
             .thenWaitUntil(()->h.assertTrue(LowryScenes.scenes(f.base(P))==0,"done"))
             .thenWaitUntil(()->h.assertTrue(LowryScenes.lies(f.base(P),LowryPeople.ODILE)==LowryScenes.WASHROOM&&gesture(l,f.base(P),LowryPeople.ODILE)==LowryPeople.FLOOR,"on the back room's floor"))
+            .thenSucceed();
+    }
+
+    /** A cell of the back room's floor, clear of its cauldron. */
+    static final net.minecraft.core.BlockPos BLOOD_AT=new net.minecraft.core.BlockPos(20,0,-163);
+    static boolean blood(ServerLevel l,net.minecraft.core.BlockPos b,net.minecraft.core.BlockPos at,int stage){var s=l.getBlockState(b.offset(at));return LowryBlock.is(s,LowryBlock.Kind.BLOOD)&&LowryBlock.stage(s)==stage;}
+    /** Blood set on the back room's floor lies there fresh, a skin on the tiles a body walks through; none is set where something stands. */
+    @GameTest(template="empty",batch="until_evening_scene_blood",timeoutTicks=4000)
+    public static void bloodLiesOnTheTiles(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"sceneblood")
+            .thenExecute(()->{var b=f.base(P);LowryScenes.blood(l,b,BLOOD_AT);
+                h.assertTrue(blood(l,b,BLOOD_AT,0),"fresh blood on the tiles: "+l.getBlockState(b.offset(BLOOD_AT)));
+                h.assertTrue(l.getBlockState(b.offset(BLOOD_AT)).getCollisionShape(l,b.offset(BLOOD_AT)).isEmpty(),"walked through");
+                var cauldron=new net.minecraft.core.BlockPos(23,0,-163);LowryScenes.blood(l,b,cauldron);
+                h.assertTrue(l.getBlockState(b.offset(cauldron)).is(net.minecraft.world.level.block.Blocks.CAULDRON),"the cauldron stands");})
+            .thenSucceed();
+    }
+    /** By the next morning it has dried, and it is kept with the stay: a copy forgotten and come back to still has it, and dries it. */
+    @GameTest(template="empty",batch="until_evening_scene_blood_dries",timeoutTicks=4000)
+    public static void itDriesByMorning(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"sceneblooddries")
+            .thenExecute(()->{var b=f.base(P);LowryScenes.blood(l,b,BLOOD_AT);
+                UntilEvening.forget(l,b);var own=f.own(c[0],P);UntilEvening.arrive(c[0],b,own);LiteraryVignettes.save(f.data(),c[0].getUUID(),P,own);
+                h.assertTrue(blood(l,b,BLOOD_AT,0),"still fresh");
+                UntilEvening.dawnNow(l,b);
+                h.assertTrue(blood(l,b,BLOOD_AT,1),"dried by morning: "+l.getBlockState(b.offset(BLOOD_AT)));})
+            .thenSucceed();
+    }
+    /** The copy put back for the next party takes it up. */
+    @GameTest(template="empty",batch="until_evening_scene_blood_cleared",timeoutTicks=4000)
+    public static void theCopyClearsIt(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"scenebloodcleared")
+            .thenExecute(()->{var b=f.base(P);LowryScenes.blood(l,b,BLOOD_AT);h.assertTrue(blood(l,b,BLOOD_AT,0),"set");
+                UntilEvening.resetNow(l,b);
+                h.assertTrue(l.getBlockState(b.offset(BLOOD_AT)).isAir(),"none left: "+l.getBlockState(b.offset(BLOOD_AT)));})
             .thenSucceed();
     }
 }

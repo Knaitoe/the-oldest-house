@@ -15,7 +15,8 @@
   Lyle's paperback, and (0.4.786) Gil's coat as worn, on the House's coat sheet; (0.4.776) the staff key, the route map and Walt's letter;
 - (0.4.777) day 19: a camp grill and a stockpot on the break room's counter, a pile of coats and shoes, the couch made up as a bed
   with coats for blankets, the coach's dashboard clock at 11:40 going in and 10:52 going out, Rudd's sack on a seat, Benny's plate,
-  the ticket's torn stub and Rudd's candy bar.
+  the ticket's torn stub and Rudd's candy bar;
+- (0.4.789) blood on the tiles, fresh and dried.
 The rear doors of the coach are the House's own spruce door, drawn by the game.
 
 Writes the lowry_fitting block's models and states, the items' models, and their names. --check verifies everything.
@@ -783,6 +784,28 @@ def coat_pile():
     return im
 
 
+def blood(dried):
+    """0.4.789: blood on the tiles where a body was cut: dark and wet, with the light on it; by the morning dried brown-black, darker at
+    its edge and cracked. The same pool both times, and a few drops thrown clear of it."""
+    im = clear()
+    colors = ['#3a1410', '#341210', '#40180f'] if dried else ['#5c0a0e', '#681012', '#520a0c']
+    for y in range(16):
+        for x in range(16):
+            dx, dy = (x - 7.5) / 6.5, (y - 8.5) / 5.0
+            wobble = 0.18 * math.sin(x * 1.3 + 0.7) + 0.14 * math.cos(y * 1.7 + 1.9)
+            d = dx * dx + dy * dy
+            if d < 1 + wobble:
+                c = colors[((x * 73856093) ^ (y * 19349663)) % 3]
+                dot(im, x, y, '#2a0e0c' if dried and d > 0.78 + wobble else c)
+    for x, y in ((1, 2), (14, 2), (13, 14), (2, 14), (15, 9)):
+        dot(im, x, y, colors[0])
+    if dried:
+        line(im, 4, 9, 7, 8, '#241008'); line(im, 9, 6, 11, 9, '#241008')     # cracks
+    else:
+        dot(im, 5, 6, '#a0302c'); dot(im, 6, 6, '#8a2422'); dot(im, 10, 10, '#8a2422')   # the light on it
+    return im
+
+
 def blanket():
     im = clear()
     fill(im, 0, 0, 16, 16, '#4a4a5a')                       # a coat laid over the couch for a blanket
@@ -893,6 +916,8 @@ def textures():
         t[f'phone_{n}'] = phone(n == 1)
     for n in range(3):
         t[f'bin_top_{n}'] = bin_top(n)
+    for n in range(2):
+        t[f'blood_{n}'] = blood(n == 1)
     out = {f'block/lowry/{k}.png': v for k, v in t.items()}
     out.update({f'item/{k}.png': f() for k, (f, _) in ITEMS.items()})
     return out
@@ -1009,6 +1034,8 @@ def fitting_models():
                              {'c': 'coat_pile'}, 'coat_pile')
     for n, face in enumerate(('dash_clock_night', 'dash_clock')):
         m[f'dash_clock_{n}'] = model([el([4, 0, 11], [12, 4, 16], {'all': 'v', 'north': 'f'}, ('north',))], {'v': 'vinyl', 'f': face}, 'vinyl')
+    for n in range(2):
+        m[f'blood_{n}'] = model([el([0, 0, 0], [16, 0.25, 16], {'up': 'b'}, ('up',))], {'b': f'blood_{n}'}, f'blood_{n}')
     m['box_0'] = model([el([2, 0, 2], [14, 7, 14], {'all': 'c', 'up': 't'})], {'c': 'cardboard', 't': 'carton_top'}, 'cardboard')
     m['snow_pole_0'] = model([el([7.5, 0, 7.5], [8.5, 22, 8.5], {'all': 'p'}), el([7.5, 22, 7.5], [8.5, 26, 8.5], {'all': 't'}),
                               el([6.5, 18, 7], [9.5, 20, 7.5], {'all': 'r'}, ('north', 'south'))], {'p': 'pole', 't': 'pole_tip', 'r': 'reflector'}, 'pole')
@@ -1020,9 +1047,9 @@ KINDS = ['seat', 'seat_driver', 'dash', 'panel', 'window', 'windshield', 'roof_l
          'chair_row', 'machine', 'machine_top', 'board', 'board_day_a', 'board_day_b', 'clock', 'phone', 'shutter', 'bell', 'bin', 'bay_door', 'drifted_glass',
          'front_leaf', 'front_leaf_top', 'ceiling_light', 'lockers', 'couch', 'paperbacks', 'kettle', 'route_map', 'papers', 'mic', 'canopy',
          'kiosk_counter', 'kiosk_coffee', 'kiosk_candy', 'kiosk_register', 'kiosk_sign', 'snow_pole', 'box',
-         'grill', 'stockpot', 'coat_pile', 'dash_clock']
+         'grill', 'stockpot', 'coat_pile', 'dash_clock', 'blood']
 STAGES = {**{k: 1 for k in KINDS}, 'front_door': 2, 'front_door_top': 2, 'phone': 2, 'bin': 3, 'ceiling_light': 2, 'bay_door': 2, 'front_leaf': 2, 'front_leaf_top': 2,
-          'machine': 3, 'machine_top': 3, 'board_day_a': 4, 'board_day_b': 4, 'couch': 2, 'seat': 2, 'dash_clock': 2}
+          'machine': 3, 'machine_top': 3, 'board_day_a': 4, 'board_day_b': 4, 'couch': 2, 'seat': 2, 'dash_clock': 2, 'blood': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 # The rear doors are the game's own door, drawn facing east; the fittings are drawn facing north.
 VANILLA_DOOR = {'rear_door', 'rear_door_top'}
