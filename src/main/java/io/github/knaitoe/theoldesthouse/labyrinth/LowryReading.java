@@ -240,6 +240,8 @@ public final class LowryReading {
                 lines.add(name(w,r));
             }
             if(camp==LowryPeople.Camp.ASHBY)for(var id:r.roll){var n=LowryCount.name(s,id);if(n!=null)lines.add(Component.literal(n));}
+            // The final review of 0.4.798: a reader gone dead from the stay stays on the list, struck through, as the camp's dead do.
+            if(camp==LowryPeople.Camp.ASHBY)r.lost.forEach((id,n)->{if(!r.roll.contains(id))lines.add(Component.literal(n).withStyle(ChatFormatting.STRIKETHROUGH));});
             if(camp==LowryPeople.Camp.ASHBY)lines.add(Component.literal(LowryTexts.NAMES[LowryPeople.LONNIE]+SET_DOWN));
             pages.addAll(sheet("FROM "+LowryTexts.campName(camp).toUpperCase(java.util.Locale.ROOT),lines));
         }

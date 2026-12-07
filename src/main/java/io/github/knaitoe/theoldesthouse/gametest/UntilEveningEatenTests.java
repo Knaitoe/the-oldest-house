@@ -19,6 +19,7 @@ public final class UntilEveningEatenTests {
     private UntilEveningEatenTests(){}
     private static final LabyrinthPlace P=LabyrinthPlace.UNTIL_EVENING;
     @AfterBatch(batch="until_evening_eaten_caught") public static void caughtAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_eaten_two") public static void twoAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_eaten_disliked") public static void dislikedAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_eaten_ends") public static void endsAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_eaten_given") public static void givenAfter(ServerLevel l){UntilEveningTests.close();}
@@ -239,5 +240,23 @@ public final class UntilEveningEatenTests {
         all=String.join("\n",LowryAccount.lines(own));
         h.assertTrue(all.contains("handed round pieces of Sam")&&all.contains("I did not eat mine.")&&!all.contains("I ate mine."),"handed round, and put down: "+all);
         h.succeed();
+    }
+
+    /** 0.4.799, part 10: two readers the camp settled on, the second before the first one's meal: each meal comes, in the order they
+     * died, and a save keeps the queue. */
+    @GameTest(template="empty",batch="until_evening_eaten_two",timeoutTicks=3000)
+    public static void twoReadersEatenBothMeals(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"eatentwo")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,3);int d=UntilEvening.day(b);
+                LowryPick.queueEaten(b,"Ann",d-1,true);LowryPick.queueEaten(b,"Bo",d,false);
+                h.assertTrue("Ann".equals(LowryMeal.nextReader(b)),"Ann first: "+LowryMeal.nextReader(b));
+                UntilEvening.forget(l,b);var own=f.own(c[0],P);UntilEvening.arrive(c[0],b,own);LiteraryVignettes.save(f.data(),c[0].getUUID(),P,own);
+                h.assertTrue(UntilEvening.running(b)&&"Ann".equals(LowryMeal.nextReader(b)),"kept over a save: "+LowryMeal.nextReader(b));
+                LowryMeal.serveReader(l,b);
+                h.assertTrue("Bo".equals(LowryMeal.nextReader(b)),"then Bo: "+LowryMeal.nextReader(b));
+                LowryMeal.serveReader(l,b);
+                h.assertTrue("Bo".equals(LowryMeal.nextReader(b)),"Bo's not before the next day: "+LowryMeal.nextReader(b));})
+            .thenSucceed();
     }
 }

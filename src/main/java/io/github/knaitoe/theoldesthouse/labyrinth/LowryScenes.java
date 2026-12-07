@@ -130,7 +130,12 @@ public final class LowryScenes {
         return six(s.body)&&LowryDeaths.gone(r,s.body)&&r.bodies.contains(s.body)&&(s.to==WASHROOM||s.to==OUT||s.to==BREAK);
     }
     private static boolean bearersAble(UntilEvening.Run r,Scene s){for(int w:s.bearers())if(!able(r,w))return false;return true;}
-    private static boolean queue(UntilEvening.Run r,Scene s){if(!valid(r,s))return false;r.scenes.add(s);return true;}
+    private static boolean queue(UntilEvening.Run r,Scene s){
+        if(!valid(r,s))return false;r.scenes.add(s);
+        // 0.4.799: who carried each of the six, for the account (LowryAccount); the last scene queued for a body is the one that moved it.
+        if(six(s.body))r.carriedBy.put(s.body,new int[]{s.kind.ordinal(),s.head,s.feet});
+        return true;
+    }
     /** 0.4.791 (LowryCarry): a scene queued on the run; false as for {@link #carry}. */
     static boolean queue(UntilEvening.Run r,Kind kind,int body,int head,int feet,int to){return queue(r,kind,body,head,feet,to,new int[0]);}
     /** 0.4.791: a scene queued with those who follow the body, each able and with a stop to keep to (at most two). */
@@ -506,6 +511,7 @@ public final class LowryScenes {
         t.putLongArray("Blood",r.blood.stream().mapToLong(Long::longValue).toArray());
         var q=new ListTag();for(var s:r.scenes)q.add(new IntArrayTag(new int[]{s.kind.ordinal(),s.body,s.head,s.feet,s.to,s.beat>=0?1:0,s.opened,
             s.followers.length>0?s.followers[0]:-1,s.followers.length>1?s.followers[1]:-1}));t.put("Scenes",q);
+        var by=new CompoundTag();r.carriedBy.forEach((w,v)->by.putIntArray(Integer.toString(w),v.clone()));if(!by.isEmpty())t.put("CarriedBy",by);
     }
     /** A stay saved before 0.4.789 has none of these: its bodies are in their seats, none cut, and no blood. */
     static void restore(UntilEvening.Run r,CompoundTag t){
@@ -519,6 +525,9 @@ public final class LowryScenes {
         r.moved=t.getLong("Moved")&moved;
         if(!t.contains("Moved")&&r.day>=UntilEvening.LAST)r.moved|=1L<<LowryPeople.GANNETT_B;
         r.blood.clear();for(long at:t.getLongArray("Blood"))r.blood.add(at);
+        // 0.4.799: a stay saved before kept nobody's bearers.
+        r.carriedBy.clear();var by=t.getCompound("CarriedBy");
+        for(var k:by.getAllKeys())try{int w=Integer.parseInt(k);var v=by.getIntArray(k);if(six(w)&&v.length==3&&v[0]>=0&&v[0]<Kind.values().length)r.carriedBy.put(w,v.clone());}catch(NumberFormatException ignored){}
         // The queue comes back as it was, but a scene under way is finished: its body where it was going, its doors owed shut.
         r.scenes.clear();var q=t.getList("Scenes",Tag.TAG_INT_ARRAY);
         for(int i=0;i<q.size();i++){

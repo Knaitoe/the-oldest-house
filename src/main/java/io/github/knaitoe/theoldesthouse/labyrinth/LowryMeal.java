@@ -77,7 +77,7 @@ public final class LowryMeal {
 
     private static boolean six(int w){return w>=0&&w<LowryBox.SIX;}
     /** Whether a body's leave counts as given: Walt's, by his letter, always (LowryLetter); anyone else's by their answer (LowryLeave). */
-    static boolean gave(UntilEvening.Run r,int body){return body==LowryPeople.WALT||six(body)&&r.leaves[body]==LowryCarry.GIVEN||body==LowryBeat.READER&&r.eatenGave;}
+    static boolean gave(UntilEvening.Run r,int body){return body==LowryPeople.WALT||six(body)&&r.leaves[body]==LowryCarry.GIVEN;}
 
     /** The body the camp would eat today: lying in the back room, not the boy, not spent; Walt at any stage, at stage 3 one who gave their
      * leave, at stage 4 anyone. One begun on before the rest, then the longest dead; -1 for none. */
@@ -143,7 +143,7 @@ public final class LowryMeal {
         if(r.meal==null){
             if(r.mealDay>=r.day||!r.mealNow&&r.dayT()<CUT_AT)return;
             // Task 5: a reader eaten yesterday or before is this afternoon's meal; the final review of part 5: on day 19 too.
-            if(r.eatenName!=null&&r.eatenOn<r.day){reader(l,r);return;}
+            if(readerDue(r)){reader(l,r);return;}
             if(r.day>=UntilEvening.LAST){r.mealNow=false;return;}
             int body=body(r),cutter=cutter(r);
             if(!may(r,body,cutter)){if(r.mealNow&&(body<0||cutter<0))r.mealNow=false;return;}
@@ -163,17 +163,23 @@ public final class LowryMeal {
      * eaten before today, or before day 19 one of the camp's dead the camp may cut, with one able to cut. */
     static boolean due(UntilEvening.Run r){
         if(!r.bayDown||r.meal!=null||r.mealDay>=r.day)return false;
-        if(r.eatenName!=null&&r.eatenOn<r.day)return true;
+        if(readerDue(r))return true;
         return r.day<UntilEvening.LAST&&may(r,body(r),cutter(r));
     }
     /** Task 5: the afternoon's meal of the last reader eaten, at once: the camp eats in its seats and each other reader is handed theirs.
      * With nobody able to cut, it is not eaten. */
     private static void reader(ServerLevel l,UntilEvening.Run r){
-        var name=r.eatenName;r.eatenName=null;r.mealDay=r.day;r.mealNow=false;
+        var e=r.eatenQueue.poll();if(e==null)return;r.mealDay=r.day;r.mealNow=false;
         int cutter=cutter(r);
-        if(cutter>=0){var m=new Meal(LowryBeat.READER,cutter);m.reader=name;m.readerSaidNo=!r.eatenGave;m.cut=true;eat(l,r,m,true);}
+        if(cutter>=0){var m=new Meal(LowryBeat.READER,cutter);m.reader=e.name();m.readerSaidNo=!e.gave();m.cut=true;eat(l,r,m,true);}
         UntilEvening.save(l,r);
     }
+    /** 0.4.799: a reader killed before today is waiting to be eaten, the oldest first; two killed on one day are two afternoons' meals. */
+    static boolean readerDue(UntilEvening.Run r){var e=r.eatenQueue.peek();return e!=null&&e.on()<r.day;}
+    /** For tests: the next reader the camp will eat, or null. */
+    public static @javax.annotation.Nullable String nextReader(net.minecraft.core.BlockPos b){var r=UntilEvening.run(b);var e=r==null?null:r.eatenQueue.peek();return e==null?null:e.name();}
+    /** For tests: the next reader's meal now, if one is due today, as the afternoon serves it. */
+    public static void serveReader(ServerLevel l,net.minecraft.core.BlockPos b){var r=UntilEvening.run(b);if(r!=null&&readerDue(r))reader(l,r);}
     /** As the night comes: a meal under way finished at once; one the day was owed, eaten unseen. The eaters' hands put down. */
     static void night(ServerLevel l,UntilEvening.Run r){
         if(r.meal!=null||r.mealNow){finish(l,r,false);return;}
@@ -341,14 +347,16 @@ public final class LowryMeal {
     public static int of(ItemStack s){var d=s.isEmpty()?null:s.get(DataComponents.CUSTOM_DATA);var t=d==null?null:d.copyTag();return t==null||!t.contains(OF)?-1:t.getInt(OF);}
 
     /** Eaten in the stay (LowryHunger.ate, which fills the gauge): own {@code AteOf} has whom it was of. */
-    static void ate(CompoundTag own,ItemStack s){int who=of(s);if(six(who))own.putInt("AteOf",own.getInt("AteOf")|1<<who);if(ofReader(s)!=null)own.putInt("AteReader",1);}
+    static void ate(CompoundTag own,ItemStack s){int who=of(s);if(six(who))own.putInt("AteOf",own.getInt("AteOf")|1<<who);var n=ofReader(s);
+        // 0.4.799: and of whom, by name, for the account.
+        if(n!=null){own.putInt("AteReader",1);var a=own.getCompound("AteReaders");a.putInt(n,1);own.put("AteReaders",a);}}
     /** Set down in the stay (LowryThings.toss, which cancels the drop: it is gone): own {@code RefusedOf} has whom it was of. */
     static void refused(ServerPlayer p,ItemStack s){
         int who=of(s);boolean reader=ofReader(s)!=null;if(!six(who)&&!reader)return;
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
         if(six(who))own.putInt("RefusedOf",own.getInt("RefusedOf")|1<<who);
         // The final review of part 5: a reader's piece set down is kept too (own RefusedReader).
-        if(reader)own.putInt("RefusedReader",1);
+        if(reader){own.putInt("RefusedReader",1);var n=own.getCompound("RefusedReaders");n.putInt(ofReader(s),1);own.put("RefusedReaders",n);}
         LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
     }
 

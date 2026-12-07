@@ -153,6 +153,8 @@ public final class UntilEvening {
         long ateAt=-1,eating;
         /** 0.4.789 (LowryScenes): where each of the six's body lies, by who, its place and slot; and a mask of the bodies cut. */
         final int[] lies=new int[LowryBox.SIX];long cut;
+        /** 0.4.799 (LowryScenes.queue): who carried each of the six's bodies, by who: {the scene's kind, head, feet}, -1 for none. */
+        final Map<Integer,int[]> carriedBy=new java.util.TreeMap<>();
         /** 0.4.791 (LowryScenes): a mask, by who, of the other camps' dead moved to their places. */
         long moved;
         /** 0.4.789 (LowryScenes): the blood set in the copy, by cell (relative to the base), to dry at the dawn and go with the copy. */
@@ -191,9 +193,13 @@ public final class UntilEvening {
         int caught=-1,caughtDay=-1,pickDay=-1,picked=-1,ruddTakes=-1;boolean pickNow;
         /** 0.4.794: the reader settled on today, while the camp waits for their answer ({@code readerAsk}, since {@code readerAskAt}); those
          * passed over today ({@code passedDay}); those killed and waiting for the House to take them, with their leave (LowryBeat.settle);
-         * and the last reader eaten, for the next afternoon's meal ({@code eatenName}, {@code eatenOn}, {@code eatenGave}; LowryMeal). */
+         * and the readers eaten, for the afternoons' meals ({@code eatenQueue}; LowryMeal). */
         @Nullable UUID pickedReader;boolean readerAsk;long readerAskAt;int passedDay=-1;final Set<UUID> passed=new HashSet<>();
-        final Map<UUID,Integer> eatenDue=new LinkedHashMap<>();@Nullable String eatenName;int eatenOn=-1;boolean eatenGave;
+        final Map<UUID,Integer> eatenDue=new LinkedHashMap<>();
+        /** 0.4.799: the readers eaten whose meals are still to come, oldest first (LowryPick, LowryMeal). */
+        final java.util.ArrayDeque<LowryPick.Eaten> eatenQueue=new java.util.ArrayDeque<>();
+        /** The final review of 0.4.798: readers gone dead from the stay, by name, crossed off the passenger list (LowryReading). */
+        final Map<UUID,String> lost=new LinkedHashMap<>();
         /** 0.4.788 (LowryRegard): what each of the six thinks of each reader, by reader, by who. */
         final Map<UUID,int[]> regard=new HashMap<>();
         /** 0.4.788 (LowryCount): whether Odile has given the count over. */
@@ -457,7 +463,9 @@ public final class UntilEvening {
      * they took, gave, called, traded, lost at cards, stole and saw by night. */
     static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|HeardLonnie|ToldSleep|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda|Stood|Plate|AtePlate|PlateDown|PlateGiven|TookCandy|StandBy|Camp|ReceiptDay|PlateOut|Quarter|WentDown|ToldWent|Killed|KilledList"
         // 0.4.794: part 4's and part 5's, which a new ride had kept.
-        +"|Joined|Robbed|CaughtDay|CoatGiven|Punished|SawTheft|Shoved|Stripped|AskedLeave|LeaveGiven|LeaveRefused|AteOf|RefusedOf|Objected|StoodCorliss|StandTaken|EatenDay|EatenLeave|Eaten|AteReader|Handed|RefusedReader|Words|Read|Shells|Hands|PackFrom|CalledRo|RoRefused|SawRoDeal|RuddAsked|RuddWon|RuddNo|RuddBox|Purse|SawAdaEaten|SawCorliss|SnowDay");
+        +"|Joined|Robbed|CaughtDay|CoatGiven|Punished|SawTheft|Shoved|Stripped|AskedLeave|LeaveGiven|LeaveRefused|AteOf|RefusedOf|Objected|StoodCorliss|StandTaken|EatenDay|EatenLeave|Eaten|AteReader|Handed|RefusedReader|Words|Read|Shells|Hands|PackFrom|CalledRo|RoRefused|SawRoDeal|RuddAsked|RuddWon|RuddNo|RuddBox|Purse|SawAdaEaten|SawCorliss|SnowDay"
+        // 0.4.799: part 10's, for the account.
+        +"|StoodLyle|Stands|AskedOf|EatenGave|AteReaders|RefusedReaders|LetterOut|RobbedReaders|RobbedBy");
     /** For tests: whether a key of a reader's own is the stay's, forgotten on a new ride. */
     public static boolean stays(String key){return STAY.matcher(key).matches();}
     /** What of a reader's own record is a stay's, forgotten: on a new ride, and (0.4.777) when they walk the cut (LowryOut). */
@@ -466,6 +474,10 @@ public final class UntilEvening {
         for(var k:List.copyOf(own.getAllKeys()))if(STAY.matcher(k).matches())own.remove(k);
     }
     /** 0.4.777: a reader who walked the cut (LowryOut) off the stay's roll, and out of whatever else it keeps of them. */
+    /** The final review of 0.4.798: a reader gone dead from the stay (eaten, or into the snow), kept by name for the passenger list, and let go. */
+    static void lose(Run r,ServerPlayer p){r.lost.put(p.getUUID(),p.getGameProfile().getName());letGo(r,p.getUUID());}
+    /** For tests: {@link #lose(Run,ServerPlayer)} on the copy at {@code b}. */
+    public static void lose(BlockPos b,ServerPlayer p){var r=run(b);if(r!=null){lose(r,p);save(p.serverLevel(),r);}}
     static void letGo(Run r,UUID id){
         for(var set:List.of(r.roll,r.committed,r.down,r.table,r.stood,r.watchers,r.kept,r.boarded,r.offered))set.remove(id);
         r.at.remove(id);r.laid.remove(id);r.snow.remove(id);r.snowHide.remove(id);r.bus.remove(id);r.busSaid.remove(id);

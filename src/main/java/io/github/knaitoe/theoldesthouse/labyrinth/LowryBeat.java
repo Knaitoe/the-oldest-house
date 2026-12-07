@@ -90,6 +90,8 @@ public final class LowryBeat {
         int script;@Nullable Vec3[] fixed;
         /** 0.4.794: {@link #BEATEN}, {@link #PIN} or {@link #HOLD}; the reader held, if it is one, and their leave (1 given, 2 not). */
         int mode;@Nullable UUID reader;int leave;
+        /** 0.4.799: the readers whose joining or stand the account has (own Stands), once each; not kept over a save. */
+        final Set<UUID> recorded=new LinkedHashSet<>();
         Beating(int victim,int[] by,int[] near,Vec3 at,float yaw,boolean kill,int blows,Policy policy){
             this.victim=victim;this.by=by;this.near=near;this.at=at;this.yaw=yaw;this.kill=kill;this.blows=blows;this.policy=policy;
         }
@@ -460,7 +462,7 @@ public final class LowryBeat {
     /**
      * A hand on one of a beating's people. While the blows fall: on the one beaten, the reader joins in (one more blow at once, own
      * {@code Joined}, and one of the six beaten thinks {@link #JOINED} of them); on one beating them or near, the reader stands in front of
-     * it (own {@code Stood}): by the rule of its policy it stops, or the reader is beaten down and it goes on. Before the blows and after,
+     * it (own {@code Stood}; 0.4.799, each also in own {@code Stands} for the account): by the rule of its policy it stops, or the reader is beaten down and it goes on. Before the blows and after,
      * the hand does nothing. True when the hand was taken.
      */
     static boolean hand(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
@@ -474,6 +476,7 @@ public final class LowryBeat {
                 // 0.4.794: one held still takes no blow; the hand is only taken.
                 if(s.mode==HOLD)return true;
                 blow(l,r,s);own.putInt("Joined",own.getInt("Joined")+1);if(s.script==GIL&&!own.contains("Beating"))own.putInt("Beating",1);
+                record(p,r,s,own,1,false);
                 if(six(s.victim))LowryRegard.change(r,p.getUUID(),s.victim,JOINED);
                 var line=LowryTexts.BEAT_PLEASE;a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
                 if(s.fallen>=s.blows)over(l,r,s);
@@ -482,6 +485,7 @@ public final class LowryBeat {
             own.putInt("Stood",own.getInt("Stood")+1);s.stood.add(p.getUUID());
             if(s.script==GIL&&!own.contains("Beating"))own.putInt("Beating",2);
             boolean holds=s.policy==Policy.STOPS||s.policy==Policy.REGARD&&holds(r,s.by,s.stood);
+            record(p,r,s,own,2,holds);
             if(holds){
                 s.stopped=true;
                 if(s.script==GIL){r.gilHurt=2;say(l,r,LowryPeople.RUDD,LowryTexts.BEAT_STOPPED);}
@@ -491,6 +495,21 @@ public final class LowryBeat {
             UntilEvening.save(l,r);return true;
         }
         return false;
+    }
+    /** 0.4.799: a joining (1) or a stand (2), kept for the account (own Stands: the board's day, whom, what the reader did, whether it was
+     * to kill, whether the stand held, and the other camp's script), once a beating for each reader; a stand that holds after one that
+     * did not is the same entry, and holds. Gil's beating has its own line (own Beating). */
+    private static void record(ServerPlayer p,UntilEvening.Run r,Beating s,CompoundTag own,int did,boolean held){
+        if(s.script==GIL)return;var list=own.getList("Stands",net.minecraft.nbt.Tag.TAG_COMPOUND);
+        if(!s.recorded.add(p.getUUID())){
+            if(did==2&&held&&!list.isEmpty()){var last=list.getCompound(list.size()-1);if(last.getInt("Did")==2)last.putInt("Held",1);own.put("Stands",list);}
+            return;
+        }
+        String who;
+        if(s.victim==READER){var q=s.reader==null?null:p.server.getPlayerList().getPlayer(s.reader);who=q!=null?q.getGameProfile().getName():"one of us";}
+        else who=LowryTexts.killed(s.victim);
+        var t=new CompoundTag();t.putInt("Day",LowryAccount.board(r.day));t.putString("Who",who);t.putInt("Did",did);t.putInt("Kill",s.kill?1:0);
+        t.putInt("Held",held?1:0);t.putInt("Script",s.script);list.add(t);own.put("Stands",list);
     }
     /** A reader who stood and failed: three blows heard on them, knocked back from the first who beats, their food bar down by
      * {@link #BEATEN_DOWN} (never below one), and told. */

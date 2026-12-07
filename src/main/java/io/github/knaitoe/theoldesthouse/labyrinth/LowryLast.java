@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  *
  * At day time {@link #RUDD_OUT} the door opens from inside and Rudd comes out for Lyle, Cope and Dena behind him: "Lyle. Come on, son.
  * There's room inside." A reader standing in front of Lyle while they come, or for a few seconds after Rudd reaches him, makes a stand
- * (own "Stood"); one is enough. With a stand, Ro walks over and stands beside them, each reader who stood is beaten down across their own
+ * (own "StoodLyle", 0.4.799; "Stood" before, which a stand in a beating also counted); one is enough. With a stand, Ro walks over and stands beside them, each reader who stood is beaten down across their own
  * chair, and so is Ro; Rudd: "Suit yourself. That one'll do." They take Ro back through the door, and Lyle sits back down. Without one,
  * Lyle gets up and goes with them. 0.4.794: with Ro gone, the strongest upright of Odile and Mrs. Tran comes in his place
  * ({@link #taker}); with nobody, the readers are beaten down all the same and Lyle goes. Whoever goes through the door is gone, taken, and it shuts behind them.
@@ -211,7 +211,7 @@ public final class LowryLast {
         var d=LabyrinthData.get(l.getServer());boolean any=false;
         for(var p:in){
             if(!r.stood.contains(p.getUUID())||!p.isAlive())continue;any=true;
-            var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);own.putInt("Stood",1);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+            var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);own.putInt("StoodLyle",1);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
         }
         if(!any)r.stood.clear();
         r.stand=any?1:2;r.ruddTakes=any?taker(r):-1;step(r,any?RO_COMES:BACK);UntilEvening.save(l,r);

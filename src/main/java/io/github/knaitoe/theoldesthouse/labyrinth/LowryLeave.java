@@ -89,6 +89,8 @@ public final class LowryLeave {
         if(UntilEvening.run(r.base)!=r||!askable(r,who)||LowryCarry.leave(r,who)!=LowryCarry.NONE){Talk.end(p);return;}
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
         own.putInt("AskedLeave",own.getInt("AskedLeave")+1);
+        // 0.4.799: and whom, for the account.
+        own.putInt("AskedOf",own.getInt("AskedOf")|1<<who);
         int said=answer(r,who,p.getUUID());
         if(said!=LowryCarry.NONE){
             r.leaves[who]=said;r.asked|=1<<who;

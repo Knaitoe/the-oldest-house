@@ -24,6 +24,7 @@ public final class UntilEveningAccountTests {
     private UntilEveningAccountTests(){}
     private static final LabyrinthPlace P=LabyrinthPlace.UNTIL_EVENING;
     @AfterBatch(batch="until_evening_account_hands") public static void hands(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_account_carried") public static void carried(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_account_room") public static void room(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_account_once") public static void once(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_account_lines") public static void lines(ServerLevel l){UntilEveningTests.close();}
@@ -214,4 +215,179 @@ public final class UntilEveningAccountTests {
         h.assertTrue(line.equals("Ana and Ben rode out on the coach with me."),"together: "+line);
         h.succeed();
     }
+
+    /** 0.4.799, part 10: a record with Odile gone on day index 5, of hunger, where she lies, and who carried her (or none). */
+    static CompoundTag goneOdile(int where,int[] by){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,"went_out_hungry");
+        var camp=new CompoundTag();camp.putIntArray(Integer.toString(LowryPeople.ODILE),new int[]{5,LowryDeaths.HUNGER,0,where});
+        if(by!=null)camp.putIntArray(LowryPeople.ODILE+"Bearers",by);own.put("Camp",camp);return own;
+    }
+    /** 0.4.799, part 10: who carried each of the six, and where: two carrying, one dragging, the back room, the staff door, never moved. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void whoCarriedThem(GameTestHelper h){
+        int carry=LowryScenes.Kind.CARRY.ordinal(),drag=LowryScenes.Kind.DRAG.ordinal();
+        int[][] by={{carry,LowryPeople.BENNY,LowryPeople.RO},{drag,LowryPeople.RO,-1},{carry,LowryPeople.BENNY,LowryPeople.RO},{carry,LowryPeople.DENA,LowryPeople.COPE},null};
+        int[] where={LowryScenes.OUT,LowryScenes.OUT,LowryScenes.WASHROOM,LowryScenes.BREAK,LowryScenes.SEAT};
+        String[] want={"Benny and Ro carried Odile out to the cut.","Ro dragged Odile out to the cut.","Benny and Ro carried Odile to the back room.",
+            "Dena and Cope carried Odile through the staff door.","Nobody moved Odile."};
+        for(int i=0;i<want.length;i++){var all=String.join("\n",LowryAccount.lines(goneOdile(where[i],by[i])));
+            h.assertTrue(all.contains("Odile starved, in the night before day 14.")&&all.contains(want[i]),"case "+i+": "+all);}
+        h.succeed();
+    }
+    /** 0.4.799, part 10: a stay saved before keeps three numbers for each of the dead and no bearers: the death is still told, and nothing more. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void anOldRecordStillReads(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,"went_out_hungry");
+        var camp=new CompoundTag();camp.putIntArray(Integer.toString(LowryPeople.ODILE),new int[]{5,LowryDeaths.HUNGER,0});own.put("Camp",camp);
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("Odile starved, in the night before day 14."),"the death: "+all);
+        h.assertFalse(all.contains("null")||all.contains("carried")||all.contains("dragged")||all.contains("Nobody moved"),"nothing it cannot back: "+all);
+        h.succeed();
+    }
+    /** 0.4.799, part 10: the other camps' named dead the story keeps, with their place, carried by their people. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void theOtherCampsDead(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,"went_out_hungry");
+        var camp=new CompoundTag();
+        camp.putIntArray(Integer.toString(LowryPeople.GIL),new int[]{5,LowryDeaths.BEATEN,1,LowryScenes.BREAK});
+        camp.putIntArray(Integer.toString(LowryPeople.GANNETT_B),new int[]{3,LowryDeaths.SICK,0,LowryScenes.OUT});own.put("Camp",camp);
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("Gil was beaten to death on day 14. Their people carried Gil through the staff door."),"Gil: "+all);
+        h.assertTrue(all.contains("One of the people in the back rows had been sick, and died in the night before day 7. Their people carried them out to the cut."),"Ruth: "+all);
+        h.assertFalse(all.contains("Of the six I sat with, Gil"),"not among the six: "+all);
+        h.succeed();
+    }
+    /** 0.4.799, part 10: a body carried in the morning with the reader turned away: who carried it is kept, and where it lies. */
+    @GameTest(template="empty",batch="until_evening_account_carried",timeoutTicks=4000)
+    public static void carriedUnwatched(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningCarryTests.day7(h,f,c,"accountcarried")
+            .thenExecute(()->{var b=f.base(P);UntilEveningCarryTests.allStrong(b);LowryDeaths.fall(b,LowryPeople.ODILE,LowryDeaths.HUNGER);UntilEvening.dawnNow(l,b);
+                UntilEveningCarryTests.allStrong(b);UntilEveningSceneTests.facingTheBayDoor(f,c[0]);UntilEvening.skip(l,b,LowryCarry.CARRY_AT);})
+            .thenWaitUntil(()->h.assertTrue(LowryScenes.scenes(f.base(P))==0&&LowryScenes.lies(f.base(P),LowryPeople.ODILE)!=LowryScenes.SEAT,"carried"))
+            .thenExecute(()->{var camp=LowryAccount.camp(f.base(P));var by=camp.getIntArray(LowryPeople.ODILE+"Bearers");var g=camp.getIntArray(Integer.toString(LowryPeople.ODILE));
+                h.assertTrue(by.length==3&&(by[0]==LowryScenes.Kind.CARRY.ordinal()||by[0]==LowryScenes.Kind.DRAG.ordinal())&&by[1]>=0,"who carried her: "+java.util.Arrays.toString(by));
+                h.assertTrue(g.length==4&&g[3]==LowryScenes.lies(f.base(P),LowryPeople.ODILE),"where she lies: "+java.util.Arrays.toString(g));})
+            .thenSucceed();
+    }
+
+    /** 0.4.799, part 10: one of the six the camp cut and ate: where, their leave as it stood, and what the reader did with theirs. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void eatenByLeave(GameTestHelper h){
+        String[] leave={"Odile had never said.","Odile had given leave.","Odile had refused."};
+        for(int v=0;v<3;v++){
+            var own=goneOdile(LowryScenes.WASHROOM,null);var camp=own.getCompound("Camp");camp.putInt(LowryPeople.ODILE+"Leave",v);camp.putInt(LowryPeople.ODILE+"Used",2);
+            own.putInt("AteOf",1<<LowryPeople.ODILE);
+            var all=String.join("\n",LowryAccount.lines(own));
+            h.assertTrue(all.contains("The camp cut Odile in the back room and ate. "+leave[v]+" I ate of Odile."),"leave "+v+": "+all);
+        }
+        var own=goneOdile(LowryScenes.WASHROOM,null);var camp=own.getCompound("Camp");camp.putInt(LowryPeople.ODILE+"Leave",1);camp.putInt(LowryPeople.ODILE+"Used",1);
+        own.putInt("RefusedOf",1<<LowryPeople.ODILE);
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("Odile had given leave. I would not eat of Odile."),"refused: "+all);
+        h.assertFalse(String.join("\n",LowryAccount.lines(goneOdile(LowryScenes.WASHROOM,null))).contains("The camp cut"),"not cut, not said");
+        h.succeed();
+    }
+    /** 0.4.799, part 10: each reader the camp settled on, their leave, and whether this reader ate of them, by name; an old record's one line. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void readersEatenByName(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,"went_out_hungry");
+        var eaten=new CompoundTag();eaten.putInt("Ann",14);eaten.putInt("Bo",17);own.put("Eaten",eaten);
+        var gave=new CompoundTag();gave.putInt("Ann",1);gave.putInt("Bo",2);own.put("EatenGave",gave);
+        var ate=new CompoundTag();ate.putInt("Ann",1);own.put("AteReaders",ate);own.putInt("AteReader",1);
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("On day 14 the camp settled on Ann, and killed them on the floor in front of their chair. Ann had given leave. I ate of Ann."),"Ann: "+all);
+        h.assertTrue(all.contains("On day 17 the camp settled on Bo, and killed them on the floor in front of their chair. Bo had refused."),"Bo: "+all);
+        h.assertFalse(all.contains("I ate of Bo")||all.contains("I ate mine."),"not Bo, and no single line: "+all);
+        var old=new CompoundTag();old.putLong("Committed",1);old.putString(LowryOut.ENDING,"went_out_hungry");
+        var one=new CompoundTag();one.putInt("Ann",14);old.put("Eaten",one);old.putInt("AteReader",1);
+        var said=String.join("\n",LowryAccount.lines(old));
+        h.assertTrue(said.contains("I ate mine.")&&!said.contains("had given leave")&&!said.contains("had refused"),"an old record: "+said);
+        h.succeed();
+    }
+
+    /** 0.4.799, part 10: a stand in front of a beating is not the stand for Lyle; only the stand for Lyle says so. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void aStandForGilIsNotTheLylesLine(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,"went_out_hungry");own.put("Camp",new CompoundTag());
+        own.putInt("Stood",1);own.putInt("StandBy",2);
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertFalse(all.contains("When Rudd came out for Lyle, I stood"),"a stand elsewhere: "+all);
+        h.assertTrue(all.contains("When Rudd came out for Lyle, nobody stood in front of him."),"nobody stood for Lyle: "+all);
+        own.putInt("StoodLyle",1);own.putInt("StandBy",1);
+        all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("When Rudd came out for Lyle, I stood in front of him"),"the stand for Lyle: "+all);
+        h.succeed();
+    }
+    /** 0.4.799, part 10: each stand and joining, in order: joined, stood and it held, stood against a killing and it did not, and the
+     * Sumner Falls people's own. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void standsAndJoinings(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,"went_out_hungry");
+        var stands=new net.minecraft.nbt.ListTag();
+        stands.add(stand(7,"one of the Sumner Falls people",2,0,0,LowryBeat.SUMNER));stands.add(stand(10,"Ro",1,0,0,0));
+        stands.add(stand(14,"Mrs. Tran",2,0,1,0));stands.add(stand(17,"Odile",2,1,0,0));own.put("Stands",stands);
+        var all=String.join("\n",LowryAccount.lines(own));
+        String[] want={"On day 7 the Sumner Falls people set on one of their own. I stood in front of them. They beat me down and went on.",
+            "On day 10 the camp set on Ro, and I joined in.","On day 14 the camp set on Mrs. Tran. I stood in front of them, and they stopped.",
+            "On day 17 the camp set on Odile to kill. I stood in front of them. They beat me down and went on."};
+        int at=-1;for(var w:want){int i=all.indexOf(w);h.assertTrue(i>at,"in order, "+w+": "+all);at=i;}
+        h.succeed();
+    }
+    static CompoundTag stand(int day,String who,int did,int kill,int held,int script){
+        var t=new CompoundTag();t.putInt("Day",day);t.putString("Who",who);t.putInt("Did",did);t.putInt("Kill",kill);t.putInt("Held",held);t.putInt("Script",script);return t;
+    }
+    /** 0.4.799, part 10: standing in front of Corliss's people, speaking against the cutting, and asking for leave. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void theOtherStands(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,"went_out_hungry");
+        own.putInt("StoodCorliss",1);own.putInt("Objected",1);own.putInt("AskedOf",1<<LowryPeople.ODILE|1<<LowryPeople.TRAN);
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("When Corliss's people came for our dead, I stood in front of them, and was knocked down."),"Corliss: "+all);
+        h.assertTrue(all.contains("When the camp cut its dead, I spoke against it."),"objected: "+all);
+        h.assertTrue(all.contains("I asked Odile and Mrs. Tran for leave."),"asked: "+all);
+        h.succeed();
+    }
+
+    /** 0.4.799, part 10: Walt's letter as it went: given and carried out, given and lost, taken from his lap. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void theLetterAsItWent(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,"went_out_hungry");own.putInt("Letter",1);own.putInt("LetterOut",1);
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("Walt gave me a letter for his daughter, and I said I would see it got to her.")&&!all.contains("I did not have it"),"carried out: "+all);
+        own.remove("LetterOut");all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("and I said I would see it got to her. I did not have it when I left."),"lost: "+all);
+        own.putInt("Letter",2);own.putInt("LetterOut",1);all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("While Walt slept I took the letter he was writing to his daughter from his lap.")&&!all.contains("Walt gave me"),"taken: "+all);
+        h.succeed();
+    }
+    /** 0.4.799, part 10: what the reader read, by name; and nothing said when they read nothing. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void whatIRead(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,"went_out_hungry");
+        own.putInt("Read",LowryReading.LETTER|LowryReading.LIST|LowryReading.book(LowryReading.WESTERN));
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("I read Walt's letter, the passenger list on the office desk and Dust at Little Bend."),"read: "+all);
+        own.putInt("Read",0);
+        h.assertFalse(String.join("\n",LowryAccount.lines(own)).contains("I read"),"read nothing");
+        h.succeed();
+    }
+    /** 0.4.799, part 10: the cards: with whom, won and lost, what was lost, the pack, Ro called, and Rudd's box. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void theCards(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,"went_out_hungry");
+        var hands=new net.minecraft.nbt.ListTag();
+        hands.add(hand(LowryPeople.RO,4,LowryCards.SHELL,InBetween.WIN));hands.add(hand(LowryPeople.RO,7,LowryCards.COAT,InBetween.LOSE));
+        hands.add(hand(LowryPeople.RUDD,10,LowryCards.QUARTER,InBetween.POST));own.put("Hands",hands);
+        own.putString("PackFrom","Ro");own.putInt("CalledRo",3);own.putInt("RoRefused",3);own.putInt("RuddBox",1);
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("I played cards with Ro twice and with Rudd once. I won one hand and lost two. I lost a coat and a quarter at it."),"the hands: "+all);
+        h.assertTrue(all.contains("I came away with Ro's pack of cards."),"the pack: "+all);
+        h.assertTrue(all.contains("I called Ro on his dealing. He hit me."),"called: "+all);
+        h.assertTrue(all.contains("I lost our camp's box to Rudd at cards, and gave it up."),"paid: "+all);
+        own.putInt("RuddBox",2);h.assertTrue(String.join("\n",LowryAccount.lines(own)).contains("I lost our camp's box to Rudd at cards, and would not give it up. Cope beat me down, and they took it anyway."),"refused");
+        own.putInt("RuddBox",3);h.assertTrue(String.join("\n",LowryAccount.lines(own)).contains("I lost our camp's box to Rudd at cards, and still owed it when I left."),"owed");
+        h.succeed();
+    }
+    static CompoundTag hand(int who,int day,int kind,int out){var t=new CompoundTag();t.putInt("Who",who);t.putInt("Day",day);t.putInt("Kind",kind);t.putInt("Out",out);return t;}
 }

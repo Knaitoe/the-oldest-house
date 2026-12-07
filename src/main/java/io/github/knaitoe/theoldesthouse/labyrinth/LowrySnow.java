@@ -214,7 +214,7 @@ public final class LowrySnow {
         for(var id:r.roll)if(!id.equals(p.getUUID())){var theirs=LiteraryVignettes.personal(d,id,UntilEvening.PLACE);var went=theirs.getCompound("WentDown");
             went.putInt(name,board);theirs.put("WentDown",went);LiteraryVignettes.save(d,id,UntilEvening.PLACE,theirs);}
         PacketDistributor.sendToPlayer(p,new LowrySnowPayload(r.base,0,0,-1,false,false,List.of()));
-        UntilEvening.letGo(r,p.getUUID());UntilEvening.save(l,r);
+        UntilEvening.lose(r,p);UntilEvening.save(l,r);
         if(r.roll.isEmpty())r.ended=true;
         return true;
     }

@@ -302,4 +302,38 @@ public final class CardTableTests {
         }finally{done(a,b);}
         h.succeed();
     }
+    /** The final review of 0.4.798: only emeralds that leave a seat go into the pot. One whose emeralds are all in the crafting grid or on
+     * the cursor puts nothing in, and keeps them. */
+    @GameTest(template="empty",batch="card_emeralds",timeoutTicks=200)
+    public static void onlyWhatLeavesGoesIn(GameTestHelper h){
+        var ps=two(h,3);var a=ps[0];var b=ps[1];var c=ps[2];
+        var near=h.absoluteVec(new Vec3(1.5,2,4.5));c.teleportTo(h.getLevel(),near.x,near.y,near.z,java.util.Set.of(),0,0);
+        try{
+            for(var p:ps)em(p,10);
+            PackOfCards.deal(a,b,emeraldPack());var t=CardTables.at(a.getUUID());PackOfCards.deal(a,c,emeraldPack());
+            act(b,t,CardTables.SIT,0);act(c,t,CardTables.SIT,0);h.assertTrue(t.seats.size()==3&&t.pot==2,"three sit: "+t.pot);
+            c.getInventory().clearContent();c.inventoryMenu.getCraftSlots().setItem(0,new ItemStack(Items.EMERALD,5));c.inventoryMenu.setCarried(new ItemStack(Items.EMERALD,5));
+            stakeOn(h,t,a,"Stake 2",InBetween.WIN);int all=em(a)+em(b)+t.pot;
+            act(a,t,CardTables.AGAIN,0);
+            h.assertTrue(t.pot==2&&em(a)+em(b)+t.pot==all,"one each in from the two who carry some, nothing made: "+t.pot+", "+(em(a)+em(b)+t.pot)+" of "+all);
+            h.assertTrue(c.inventoryMenu.getCraftSlots().getItem(0).getCount()==5&&c.inventoryMenu.getCarried().getCount()==5,"c's are where they were");
+        }finally{c.inventoryMenu.setCarried(ItemStack.EMPTY);c.inventoryMenu.getCraftSlots().clearContent();done(a,b,c);}
+        h.succeed();
+    }
+    /** The final review of 0.4.798: a pot the server lost without stopping (a crash) is kept with the world, and shared out among its seats
+     * when the server starts again, each as they come back. */
+    @GameTest(template="empty",batch="card_stop",timeoutTicks=200)
+    public static void aCrashGivesThePotBack(GameTestHelper h){
+        var ps=two(h,2);var a=ps[0];var b=ps[1];
+        try{
+            em(a,10);em(b,10);PackOfCards.deal(a,b,emeraldPack());var t=CardTables.at(a.getUUID());act(b,t,CardTables.SIT,0);
+            h.assertTrue(t.pot==2&&em(a)==9&&em(b)==9,"one each in");
+            CardTables.forgetAll();h.assertFalse(CardTables.open(t),"the tables gone with the process");
+            CardTables.started(a.server);CardTables.back(a);
+            h.assertTrue(em(a)==10&&em(b)==9,"a has theirs back as they come in: "+em(a)+" "+em(b));
+            CardTables.back(b);CardTables.back(a);
+            h.assertTrue(em(a)==10&&em(b)==10,"b too, and only once: "+em(a)+" "+em(b));
+        }finally{CardTables.forgetAll();done(a,b);}
+        h.succeed();
+    }
 }

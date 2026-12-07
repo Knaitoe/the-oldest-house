@@ -7,6 +7,8 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -209,9 +211,12 @@ public final class LowryPick {
         if(l.getServer().getPlayerCount()==1)LowryOut.morning(l.getServer(),r.rideDay);
         String name=p.getGameProfile().getName();
         for(var id:r.roll)if(!id.equals(p.getUUID())){var theirs=LiteraryVignettes.personal(d,id,UntilEvening.PLACE);var eaten=theirs.getCompound("Eaten");
-            eaten.putInt(name,board);theirs.put("Eaten",eaten);LiteraryVignettes.save(d,id,UntilEvening.PLACE,theirs);}
-        r.eatenName=name;r.eatenOn=r.day;r.eatenGave=leave==1;
-        UntilEvening.letGo(r,p.getUUID());UntilEvening.save(l,r);
+            eaten.putInt(name,board);theirs.put("Eaten",eaten);
+            // 0.4.799: and whether they gave leave (1) or refused (2), for the account.
+            var gave=theirs.getCompound("EatenGave");gave.putInt(name,leave==1?1:2);theirs.put("EatenGave",gave);
+            LiteraryVignettes.save(d,id,UntilEvening.PLACE,theirs);}
+        r.eatenQueue.add(new Eaten(name,r.day,leave==1));
+        UntilEvening.lose(r,p);UntilEvening.save(l,r);
         if(r.roll.isEmpty())r.ended=true;
         return true;
     }
@@ -220,17 +225,31 @@ public final class LowryPick {
         var a=LowryPeople.find(l,r.base,who);if(a!=null&&LowryPeople.heard(l,r.base,a)){a.say(LowryTexts.NAMES[who],line);a.speaks(line);}
     }
 
+    /** 0.4.799: a reader eaten, by name, the run's day they were killed on, and whether they gave leave; the camp's meal of them comes the
+     * afternoon after, oldest first (LowryMeal). */
+    public record Eaten(String name,int on,boolean gave){}
+    /** For tests: a reader eaten, queued for the camp's meal as {@link #eaten} queues one. */
+    public static void queueEaten(BlockPos b,String name,int on,boolean gave){var r=UntilEvening.run(b);if(r!=null)r.eatenQueue.add(new Eaten(name,on,gave));}
     static void save(UntilEvening.Run r,CompoundTag t){
         t.putInt("PickDay",r.pickDay);t.putInt("Picked",r.picked);t.putInt("Caught",r.caught);t.putInt("CaughtDay",r.caughtDay);
-        // Task 5: the last reader eaten, for the next meal. One asked or held is not kept: a stay brought back has let them be.
-        if(r.eatenName!=null){t.putString("EatenName",r.eatenName);t.putInt("EatenOn",r.eatenOn);t.putBoolean("EatenGave",r.eatenGave);}
+        // Task 5: the readers eaten, for the meals to come. One asked or held is not kept: a stay brought back has let them be.
+        // 0.4.799: every one of them, oldest first, not only the last.
+        var q=new ListTag();for(var e:r.eatenQueue){var c=new CompoundTag();c.putString("Name",e.name());c.putInt("On",e.on());c.putBoolean("Gave",e.gave());q.add(c);}
+        if(!q.isEmpty())t.put("EatenQueue",q);
+        // The readers gone dead from the stay, for the passenger list (the final review of 0.4.798).
+        var lost=new CompoundTag();r.lost.forEach((id,n)->lost.putString(id.toString(),n));if(!lost.isEmpty())t.put("LostReaders",lost);
     }
     /** A stay saved before 0.4.794 has settled on nobody and caught nobody. */
     static void restore(UntilEvening.Run r,CompoundTag t){
         r.pickDay=t.contains("PickDay")?t.getInt("PickDay"):-1;r.picked=t.contains("Picked")?Math.max(-1,Math.min(LowryBox.SIX-1,t.getInt("Picked"))):-1;
         r.caught=t.contains("Caught")?Math.max(-1,Math.min(LowryBox.SIX-1,t.getInt("Caught"))):-1;r.caughtDay=t.contains("CaughtDay")?t.getInt("CaughtDay"):-1;
         r.pickNow=false;
-        r.eatenName=t.contains("EatenName")?t.getString("EatenName"):null;r.eatenOn=t.contains("EatenOn")?t.getInt("EatenOn"):-1;r.eatenGave=t.getBoolean("EatenGave");
+        r.eatenQueue.clear();
+        for(var e:t.getList("EatenQueue",Tag.TAG_COMPOUND)){var c=(CompoundTag)e;r.eatenQueue.add(new Eaten(c.getString("Name"),c.getInt("On"),c.getBoolean("Gave")));}
+        // A stay saved before 0.4.799 kept only the last one.
+        if(r.eatenQueue.isEmpty()&&t.contains("EatenName"))r.eatenQueue.add(new Eaten(t.getString("EatenName"),t.contains("EatenOn")?t.getInt("EatenOn"):-1,t.getBoolean("EatenGave")));
+        r.lost.clear();var lost=t.getCompound("LostReaders");
+        for(var k:lost.getAllKeys())try{r.lost.put(UUID.fromString(k),lost.getString(k));}catch(IllegalArgumentException ignored){}
     }
 
     // ------------------------------------------------------------------------------------------------ for tests

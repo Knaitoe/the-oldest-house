@@ -8,6 +8,11 @@ import java.util.*;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,6 +25,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -274,8 +281,11 @@ public final class CardTables {
     static int take(Table t,UUID id,int n){
         if(n<=0)return 0;
         if(!t.emeralds){int has=t.shells.getOrDefault(id,0),k=Math.min(has,n);t.shells.put(id,has-k);return k;}
-        var p=t.level.getServer().getPlayerList().getPlayer(id);
-        return p==null?0:p.getInventory().clearOrCountMatchingItems(s->s.is(Items.EMERALD),Math.min(n,emeralds(p)),p.inventoryMenu.getCraftSlots());
+        var p=t.level.getServer().getPlayerList().getPlayer(id);if(p==null)return 0;
+        // The final review of 0.4.798: only what leaves the inventory. Asked for none, the vanilla call counts instead of taking, the cursor and
+        // the crafting grid with it; nothing is taken from either.
+        int k=Math.min(n,emeralds(p));if(k<=0)return 0;
+        return net.minecraft.world.ContainerHelper.clearOrCountMatchingItems(p.getInventory(),s->s.is(Items.EMERALD),k,false);
     }
     /** Gives a seat {@code n} out of the pot. */
     static void give(Table t,UUID id,int n){
@@ -294,7 +304,7 @@ public final class CardTables {
      * and in the table's level, the odd ones to the first; with nobody to share it, it is set down where the game was played.
      */
     static void share(Table t,@Nullable UUID also){
-        int pot=t.pot;t.pot=0;if(pot<=0)return;
+        int pot=t.pot;t.pot=0;keep(t);if(pot<=0)return;
         var ids=new ArrayList<UUID>(t.seats);if(also!=null&&!ids.contains(also))ids.add(also);
         var to=new ArrayList<ServerPlayer>();
         for(var id:ids){var p=t.level.getServer().getPlayerList().getPlayer(id);if(p!=null&&p.isAlive()&&!p.isSpectator()&&p.level()==t.level)to.add(p);}
@@ -339,6 +349,7 @@ public final class CardTables {
         if(t.host!=null)for(var id:List.copyOf(t.seats)){var p=t.level.getServer().getPlayerList().getPlayer(id);if(p!=null)t.host.left(t,p,t.played(id));}
         if(TABLES.remove(t.id)==null)return;if(t.key!=null)BY_KEY.remove(t.key,t);t.closedWith=why;
         if(t.emeralds&&t.pot>0)share(t,null);
+        keep(t);
         var everyone=new LinkedHashSet<UUID>(t.seats);everyone.addAll(t.watchers);everyone.addAll(t.asked.keySet());
         for(var id:everyone){if(SEATED.get(id)==t)SEATED.remove(id);var p=t.level.getServer().getPlayerList().getPlayer(id);if(p!=null)HousePackets.send(p,closed(t.id,why));}
         t.seats.clear();t.watchers.clear();t.asked.clear();
@@ -428,6 +439,7 @@ public final class CardTables {
         t.aside.clear();
         var everyone=new LinkedHashSet<UUID>(t.seats);everyone.addAll(t.watchers);everyone.addAll(t.asked.keySet());
         for(var id:everyone){var p=t.level.getServer().getPlayerList().getPlayer(id);if(p!=null)send(t,p);}
+        keep(t);
     }
 
     // ---- the tick ----
@@ -456,5 +468,35 @@ public final class CardTables {
     /** The server stopping: every table closes while its players are still here, an emerald pot shared out among them. */
     @SubscribeEvent public static void stopping(ServerStoppingEvent e){stopping(e.getServer());}
     public static void stopping(MinecraftServer s){for(var t:List.copyOf(TABLES.values()))close(t,"");}
-    @SubscribeEvent public static void stopped(ServerStoppedEvent e){TABLES.clear();BY_KEY.clear();SEATED.clear();NO_THANKS.clear();}
+    // ---- the final review of 0.4.798: an emerald pot kept with the world, so that a server lost without stopping gives it back ----
+    static final String POTS="card_pots",OWED="card_owed";
+    public static final String BACK="The emeralds left on a card table when the game stopped come back to you.";
+    /** An emerald table's pot and seats as the world keeps them; none once it is shared out or the table closed. */
+    static void keep(Table t){
+        if(!t.emeralds)return;var d=LabyrinthData.get(t.level.getServer());var all=d.state(POTS);String k=t.id+"@"+t.opened;
+        if(t.pot<=0||!TABLES.containsKey(t.id)){if(all.contains(k)){all.remove(k);d.setState(POTS,all);}return;}
+        var e=new CompoundTag();e.putInt("Pot",t.pot);var seats=new ListTag();for(var s:t.seats)seats.add(NbtUtils.createUUID(s));e.put("Seats",seats);
+        all.put(k,e);d.setState(POTS,all);
+    }
+    /** The server started: each pot kept from before it stopped without closing its tables is owed to that table's seats, shared as the
+     * game's end shares it, the odd ones to the first. */
+    @SubscribeEvent public static void started(ServerStartedEvent e){started(e.getServer());}
+    public static void started(MinecraftServer s){
+        var d=LabyrinthData.get(s);var all=d.state(POTS);if(all.isEmpty())return;var owed=d.state(OWED);
+        for(var k:all.getAllKeys()){
+            var e=all.getCompound(k);int pot=e.getInt("Pot");var seats=e.getList("Seats",Tag.TAG_INT_ARRAY);if(pot<=0||seats.isEmpty())continue;
+            int each=pot/seats.size(),odd=pot%seats.size();
+            for(int i=0;i<seats.size();i++){var id=NbtUtils.loadUUID(seats.get(i)).toString();owed.putInt(id,owed.getInt(id)+each+(i<odd?1:0));}
+        }
+        d.setState(POTS,new CompoundTag());d.setState(OWED,owed);
+    }
+    /** A player comes in: what a lost pot owes them, into their hands, once. */
+    @SubscribeEvent public static void loggedIn(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p)back(p);}
+    public static void back(ServerPlayer p){
+        var d=LabyrinthData.get(p.server);var owed=d.state(OWED);var id=p.getUUID().toString();int n=owed.getInt(id);if(n<=0)return;
+        owed.remove(id);d.setState(OWED,owed);hand(p,n);p.displayClientMessage(Component.literal(BACK),false);
+    }
+    /** The tables forgotten, as a process that dies forgets them: nothing is shared. Also for tests. */
+    public static void forgetAll(){TABLES.clear();BY_KEY.clear();SEATED.clear();NO_THANKS.clear();}
+    @SubscribeEvent public static void stopped(ServerStoppedEvent e){forgetAll();}
 }

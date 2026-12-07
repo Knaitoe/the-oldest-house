@@ -19,6 +19,7 @@ public final class UntilEveningBeatTests {
     private UntilEveningBeatTests(){}
     private static final LabyrinthPlace P=LabyrinthPlace.UNTIL_EVENING;
     @AfterBatch(batch="until_evening_beat_watched") public static void watchedAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_beat_join_once") public static void joinOnceAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_beat_unwatched") public static void unwatchedAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_beat_dawn") public static void dawnAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_beat_kill") public static void killAfter(ServerLevel l){UntilEveningTests.close();}
@@ -213,6 +214,21 @@ public final class UntilEveningBeatTests {
                 var own=f.own(c[0],P);UntilEvening.arrive(c[0],b,own);LiteraryVignettes.save(f.data(),c[0].getUUID(),P,own);
                 h.assertTrue(UntilEvening.running(b),"back");
                 h.assertTrue(LowryBeat.beatings(b)==0,"no beating left: "+LowryBeat.beatings(b));h.assertTrue(LowryBeat.downed(b,LowryPeople.RO),"Ro down");})
+            .thenSucceed();
+    }
+
+    /** 0.4.799, part 10: a reader's hands on one beating, more than once, are one joining in the account's record. */
+    @GameTest(template="empty",batch="until_evening_beat_join_once",timeoutTicks=3000)
+    public static void oneJoinOneEntry(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        watched(h,f,c,"beatjoinonce")
+            .thenExecute(()->LowryBeat.beat(f.base(P),LowryPeople.RO,BY,false))
+            .thenWaitUntil(()->h.assertTrue(falling(f.base(P),1),"the blows falling"))
+            .thenExecute(()->{var b=f.base(P);UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.RO);UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.RO);
+                var own=f.own(c[0],P);var stands=own.getList("Stands",net.minecraft.nbt.Tag.TAG_COMPOUND);
+                h.assertTrue(own.getInt("Joined")>=1,"joined: "+own.getInt("Joined"));
+                h.assertTrue(stands.size()==1&&stands.getCompound(0).getInt("Did")==1&&stands.getCompound(0).getString("Who").equals("Ro")
+                    &&stands.getCompound(0).getInt("Day")==UntilEvening.BOARD[UntilEvening.day(b)],"one entry: "+stands);})
             .thenSucceed();
     }
 }

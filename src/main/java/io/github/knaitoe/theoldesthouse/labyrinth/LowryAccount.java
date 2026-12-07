@@ -27,21 +27,36 @@ public final class LowryAccount {
 
     /** For tests: what the account would keep of the camp's dead, as the copy stands. */
     public static CompoundTag camp(net.minecraft.core.BlockPos b){var r=UntilEvening.run(b);return r==null?new CompoundTag():camp(r);}
-    /** Who of the camp is gone: the day index, what of, and 0.4.788's 1 for one who died in the waking day (LowryHours), by who. */
+    /** 0.4.799: the other camps' dead the story keeps by name: Ruth, Gil and Ada. */
+    private static final int[] OTHERS={LowryPeople.GANNETT_B,LowryPeople.GIL,LowryPeople.ADA};
+    /** Who of the camp is gone: the day index, what of, and 0.4.788's 1 for one who died in the waking day (LowryHours), by who.
+     * 0.4.799: and, for the six and the other camps' named dead, where they lie (LowryScenes' places); for the six, who carried them
+     * ({@code <w>Bearers}: the scene's kind, head and feet), their leave as it stood ({@code <w>Leave}) and how often the camp cut them
+     * ({@code <w>Used}). Lyle is never moved. */
     static CompoundTag camp(UntilEvening.Run r){
         var camp=new CompoundTag();
-        for(int w:CAMP){var g=r.gone.get(w);if(g!=null&&g.length>=2)camp.putIntArray(Integer.toString(w),new int[]{g[0],g[1],r.stilled.contains(w)?1:0});
+        for(int w:CAMP){var g=r.gone.get(w);if(g==null||g.length<2)continue;int still=r.stilled.contains(w)?1:0;
+            if(w<LowryBox.SIX){
+                camp.putIntArray(Integer.toString(w),new int[]{g[0],g[1],still,r.lies[w]&3});
+                var by=r.carriedBy.get(w);if(by!=null)camp.putIntArray(w+"Bearers",by.clone());
+                if(r.leaves[w]!=LowryCarry.NONE)camp.putInt(w+"Leave",r.leaves[w]);if(r.used[w]>0)camp.putInt(w+"Used",r.used[w]);
+            }else camp.putIntArray(Integer.toString(w),new int[]{g[0],g[1],still});
             // 0.4.795: one a reader struck to death, and who (LowryBlows).
             var by=r.killedBy.get(w);if(by!=null)camp.putString(w+"By",by);}
+        for(int w:OTHERS){var g=r.gone.get(w);if(g==null||g.length<2)continue;
+            camp.putIntArray(Integer.toString(w),new int[]{g[0],g[1],r.stilled.contains(w)?1:0,LowryScenes.moved(r,w)?LowryScenes.placeOf(w):LowryScenes.SEAT});}
         return camp;
     }
     /** At the bus out: who of the camp was gone and how, the stand, the receipt's date and the plate carried out. */
     static void facts(UntilEvening.Run r,ServerPlayer p,CompoundTag own){
         own.put("Camp",camp(r));own.putInt("StandBy",r.stand);own.putInt("StandTaken",r.ruddTakes+1);own.remove("ReceiptDay");own.remove("PlateOut");
+        own.remove("LetterOut");
         long at=-1;var inv=p.getInventory();
         for(int i=0;i<inv.getContainerSize();i++){
             var s=inv.getItem(i);
             if(LowryLast.ours(s,r.id))own.putInt("PlateOut",1);
+            // 0.4.799: Walt's letter of this stay, carried out (LowryLetter).
+            if(s.is(LowryRegistry.LETTER.get())){var c=s.get(DataComponents.CUSTOM_DATA);if(c!=null&&c.copyTag().getInt(LowryLetter.RUN)==r.id)own.putInt("LetterOut",1);}
             var d=s.is(LowryRegistry.RECEIPT.get())?s.get(DataComponents.CUSTOM_DATA):null;
             // The newest receipt they carry is this stay's.
             if(d!=null&&d.copyTag().contains("Day")&&d.copyTag().getLong("At")>at){at=d.copyTag().getLong("At");own.putLong("ReceiptDay",d.copyTag().getLong("Day"));}
@@ -114,9 +129,23 @@ public final class LowryAccount {
         if(burned.getInt("letter")>0)fire.add("Walt's letter");
         if(!fire.isEmpty())out.add("I put "+list(fire)+" on our fire.");
         var letter=new ArrayList<String>();
-        if(own.getInt("Letter")>0)letter.add(burned.getInt("letter")>0?"Walt gave me a letter for his daughter.":"Walt gave me a letter for his daughter, and I said I would see it got to her.");
+        // 0.4.799 (the final review of 0.4.798): the letter as it went: given or taken from his lap, and carried out or not.
+        boolean burnt=burned.getInt("letter")>0,carried=own.getInt("LetterOut")>0;String lost=burnt||carried?"":" I did not have it when I left.";
+        switch(own.getInt("Letter")){
+            case 1->letter.add(burnt?"Walt gave me a letter for his daughter.":"Walt gave me a letter for his daughter, and I said I would see it got to her."+lost);
+            case 2->letter.add("While Walt slept I took the letter he was writing to his daughter from his lap."+lost);
+            default->{if(carried)letter.add("I carried Walt's letter out with me.");}
+        }
         if(own.getBoolean("HeardLeave"))letter.add("On day 17 I heard Walt give his leave.");
         if(!letter.isEmpty())out.add(String.join(" ",letter));
+        var read=read(own.getInt("Read"));if(!read.isEmpty())out.add("I read "+list(read)+".");
+        var cards=cards(own);if(!cards.isEmpty())out.add(cards);
+        // 0.4.799: each beating the reader joined or stood in front of, in order, and the other stands.
+        for(var one:own.getList("Stands",net.minecraft.nbt.Tag.TAG_COMPOUND))out.add(stand((CompoundTag)one));
+        if(own.getInt("StoodCorliss")>0)out.add("When Corliss's people came for our dead, I stood in front of them, and was knocked down.");
+        if(own.getInt("Objected")>0)out.add("When the camp cut its dead, I spoke against it.");
+        var asked=new ArrayList<String>();for(int w=0;w<LowryBox.SIX;w++)if((own.getInt("AskedOf")>>w&1)!=0)asked.add(name(w));
+        if(!asked.isEmpty())out.add("I asked "+list(asked)+" for leave.");
         // 0.4.794: the other camps, seen eating (LowryGannett).
         if(own.getBoolean("SawAdaEaten"))out.add("On day 17 the people in the back rows cut Ada where they had laid her, and cooked her at their bin, and ate. One of them would not.");
         // 0.4.795: whom the reader beat to death (LowryBlows), in the order they did it.
@@ -125,14 +154,25 @@ public final class LowryAccount {
         boolean eaten=own.getString(LowryOut.ENDING).equals(LowryPick.EATEN);
         boolean snow=own.getString(LowryOut.ENDING).equals(LowrySnow.ENDING);
         if(own.contains("Camp")&&!eaten)out.add(day19(own,snow));
+        // 0.4.799: the other camps' dead the story keeps, and where their people carried them.
+        if(own.contains("Camp"))out.addAll(others(own));
         // 0.4.794: a reader of the party the camp settled on, in the order they went; and whether this reader ate of them.
         var ate=own.getCompound("Eaten");var eatenNames=new ArrayList<>(ate.getAllKeys());
         eatenNames.sort(java.util.Comparator.<String>comparingInt(ate::getInt).thenComparing(java.util.Comparator.naturalOrder()));
         // The final review of part 5: the pieces handed round only if this reader was handed one.
         var handed=own.getCompound("Handed");
-        for(var name:eatenNames)out.add("On day "+ate.getInt(name)+" the camp settled on "+name+", and killed them on the floor in front of their chair."+(handed.contains(name)?" The next afternoon they handed round pieces of "+name+".":""));
-        if(!eatenNames.isEmpty()&&own.getInt("AteReader")>0)out.add("I ate mine.");
-        else if(!eatenNames.isEmpty()&&own.getInt("RefusedReader")>0)out.add("I did not eat mine.");
+        // 0.4.799: each one's leave, and whether this reader ate of them, by name; a record from before has the one line it had.
+        var gave=own.getCompound("EatenGave");var ateOf=own.getCompound("AteReaders");var refusedOf=own.getCompound("RefusedReaders");
+        boolean byName=own.contains("EatenGave")||own.contains("AteReaders")||own.contains("RefusedReaders");
+        for(var name:eatenNames){
+            var line=new StringBuilder("On day "+ate.getInt(name)+" the camp settled on "+name+", and killed them on the floor in front of their chair.");
+            if(gave.getInt(name)==1)line.append(" ").append(name).append(" had given leave.");else if(gave.getInt(name)==2)line.append(" ").append(name).append(" had refused.");
+            if(handed.contains(name))line.append(" The next afternoon they handed round pieces of ").append(name).append(".");
+            if(ateOf.getInt(name)>0)line.append(" I ate of ").append(name).append(".");else if(refusedOf.getInt(name)>0)line.append(" I would not eat of ").append(name).append(".");
+            out.add(line.toString());
+        }
+        if(!byName&&!eatenNames.isEmpty()&&own.getInt("AteReader")>0)out.add("I ate mine.");
+        else if(!byName&&!eatenNames.isEmpty()&&own.getInt("RefusedReader")>0)out.add("I did not eat mine.");
         if(eaten){
             out.add("On day "+own.getInt("EatenDay")+" the camp settled on me. They asked me for my leave"+(own.getInt("EatenLeave")==1
                 ?", and I gave it. One of them held me still on the floor in front of my chair until it was over."
@@ -172,7 +212,8 @@ public final class LowryAccount {
         var stole=own.getCompound("Stole");for(var c:LowryPeople.Camp.values())if(stole.getInt(c.name())>0)s.add("I took from the "+LowryTexts.campName(c)+" box.");
         int caught=own.getInt("Caught");if(caught>0)s.add("I was caught at another camp's box "+times(caught)+".");
         var traded=names(own.getCompound("Traded"));if(!traded.isEmpty())s.add("I made a bargain with "+list(traded)+".");
-        if(own.getInt("LostAtCards")>0)s.add("I lost at cards.");
+        // A record from before 0.4.799 has no hands, only that the reader lost.
+        if(own.getInt("LostAtCards")>0&&!own.contains("Hands"))s.add("I lost at cards.");
         if(own.getInt("Table")>0)s.add("On day "+board(own.getInt("Table"))+" Rudd gave me a chair at his table in the staff room"+(own.getInt("AteAtTable")>0?", and I ate there. Nobody said what it was.":"."));
         else if(own.getBoolean("TableRefused"))s.add("Rudd offered me a chair at his table, and I said no.");
         return String.join(" ",s);
@@ -181,28 +222,19 @@ public final class LowryAccount {
     private static String day19(CompoundTag own,boolean snow){
         var s=new ArrayList<String>();var camp=own.getCompound("Camp");
         for(int w:CAMP){
-            var g=camp.getIntArray(Integer.toString(w));if(g.length<2)continue;String n=name(w);int d=board(g[0]);
-            // 0.4.788: one who died in the waking day died on it; one found in the morning, in the night before.
-            String when=g.length>2&&g[2]==1?" on day "+d+".":" in the night before day "+d+".";
-            switch(g[1]){
-                case LowryDeaths.HUNGER->s.add(n+" starved"+(g.length>2&&g[2]==1?"":",")+when);
-                case LowryDeaths.COLD->s.add("The cold took "+n+when);
-                case LowryDeaths.SICK->s.add(n+" had been sick, and died"+when);
-                // 0.4.793: a beating that killed (LowryBeat) is always in the waking day.
-                case LowryDeaths.BEATEN->s.add(n+" was beaten to death on day "+d+".");
-                // 0.4.794: the one the camp settled on (LowryPick), also always in the waking day.
-                case LowryDeaths.KILLED->s.add("The camp killed "+n+" on day "+d+".");
-                // 0.4.795: struck to death by a reader; this reader's own say so above (LowryBlows).
-                case LowryDeaths.STRUCK->{if(!LowryAccount.killedBy(own,n))s.add((camp.contains(w+"By")?camp.getString(w+"By"):"Somebody")+" beat "+n+" to death on day "+d+".");}
-                // Ro and Lyle go with Rudd on the last day, and the stand says so.
-                case LowryDeaths.TAKEN->{if(g[0]<UntilEvening.LAST)s.add(n+" went through the staff door with Rudd on day "+d+".");}
-                default->s.add(n+" was gone by day "+d+".");
-            }
+            var g=camp.getIntArray(Integer.toString(w));if(g.length<2)continue;String n=name(w);
+            var said=death(own,camp,w,n,g);if(said!=null)s.add(said);
+            // 0.4.799: who carried them, and where; one taken through the staff door, and Walt on the plate, are told elsewhere.
+            if(g.length>3&&g[1]!=LowryDeaths.TAKEN&&!(w==LowryPeople.WALT&&own.getInt("Plate")>0))s.add(carried(n,g[3],camp.getIntArray(w+"Bearers")));
+            if(w!=LowryPeople.WALT&&camp.getInt(w+"Used")>0)s.add(cut(own,camp,w,n));
         }
         // 0.4.794: with Ro gone, Rudd takes the strongest left in his place, or, with nobody, Lyle after all. A stay saved before had Ro.
         int taken=own.contains("StandTaken")?own.getInt("StandTaken")-1:LowryPeople.RO;String t=taken>=0?name(taken):"";
-        if(own.getInt("Stood")>0&&taken<0)s.add("When Rudd came out for Lyle, I stood in front of him. They beat me down. There was nobody else of ours to take, and Lyle went through the staff door with him.");
-        else if(own.getInt("Stood")>0)s.add("When Rudd came out for Lyle, I stood in front of him, and "+t+" stood up beside me. They beat us down. Rudd took "+t+" through the staff door instead, and let Lyle be.");
+        // 0.4.799: the stand for Lyle alone (own StoodLyle). A record from before kept it as Stood, which a stand in a beating also counted,
+        // so that is not read: such a reader's stand reads as one of us standing.
+        boolean stood=own.getInt("StoodLyle")>0;
+        if(stood&&taken<0)s.add("When Rudd came out for Lyle, I stood in front of him. They beat me down. There was nobody else of ours to take, and Lyle went through the staff door with him.");
+        else if(stood)s.add("When Rudd came out for Lyle, I stood in front of him, and "+t+" stood up beside me. They beat us down. Rudd took "+t+" through the staff door instead, and let Lyle be.");
         else if(own.getInt("StandBy")==1&&taken<0)s.add("When Rudd came out for Lyle, one of us stood in front of him. There was nobody else of ours to take, and Lyle went through the staff door with him.");
         else if(own.getInt("StandBy")==1)s.add("When Rudd came out for Lyle, one of us stood in front of him, and "+t+" stood up beside them. Rudd took "+t+" through the staff door instead, and let Lyle be.");
         else if(own.getInt("StandBy")==2)s.add("When Rudd came out for Lyle, nobody stood in front of him. Lyle went through the staff door with him.");
@@ -210,6 +242,99 @@ public final class LowryAccount {
         // 0.4.795: one who walked into the snow says who was still in their chairs when they went (LowrySnow).
         if(snow)s.add(rode.isEmpty()?"None of the six I sat with was alive when I walked down the cut.":list(rode)+(rode.size()==1?" was":" were")+" still in our chairs when I walked down the cut.");
         else s.add(rode.isEmpty()?"None of the six I sat with rode out.":"Of the six I sat with, "+list(rode)+" rode out with me.");
+        return String.join(" ",s);
+    }
+    /** One of the camp's going, or null where another line tells it: one this reader struck down, and Ro or Lyle taken on the last day. */
+    private static @javax.annotation.Nullable String death(CompoundTag own,CompoundTag camp,int w,String n,int[] g){
+        int d=board(g[0]);
+        // 0.4.788: one who died in the waking day died on it; one found in the morning, in the night before.
+        String when=g.length>2&&g[2]==1?" on day "+d+".":" in the night before day "+d+".";
+        return switch(g[1]){
+            case LowryDeaths.HUNGER->n+" starved"+(g.length>2&&g[2]==1?"":",")+when;
+            case LowryDeaths.COLD->"The cold took "+n+when;
+            case LowryDeaths.SICK->n+" had been sick, and died"+when;
+            // 0.4.793: a beating that killed (LowryBeat) is always in the waking day.
+            case LowryDeaths.BEATEN->n+" was beaten to death on day "+d+".";
+            // 0.4.794: the one the camp settled on (LowryPick), also always in the waking day.
+            case LowryDeaths.KILLED->"The camp killed "+n+" on day "+d+".";
+            // 0.4.795: struck to death by a reader; this reader's own say so above (LowryBlows).
+            case LowryDeaths.STRUCK->killedBy(own,n)?null:(camp.contains(w+"By")?camp.getString(w+"By"):"Somebody")+" beat "+n+" to death on day "+d+".";
+            // Ro and Lyle go with Rudd on the last day, and the stand says so.
+            case LowryDeaths.TAKEN->g[0]<UntilEvening.LAST?n+" went through the staff door with Rudd on day "+d+".":null;
+            default->n+" was gone by day "+d+".";
+        };
+    }
+    /** 0.4.799: who moved one of the six, and where to; or that nobody did. */
+    private static String carried(String n,int where,int[] by){
+        if(where==LowryScenes.SEAT)return "Nobody moved "+n+".";
+        String to=place(where);
+        if(by.length<3||by[1]<0)return n+" was carried "+to+".";
+        if(by[0]==LowryScenes.Kind.DRAG.ordinal()||by[2]<0)return name(by[1])+(by[0]==LowryScenes.Kind.DRAG.ordinal()?" dragged ":" carried ")+n+" "+to+".";
+        return name(by[1])+" and "+name(by[2])+" carried "+n+" "+to+".";
+    }
+    private static String place(int where){
+        return switch(where){case LowryScenes.WASHROOM->"to the back room";case LowryScenes.BREAK->"through the staff door";case LowryScenes.CORNER->"to their corner";default->"out to the cut";};
+    }
+    /** 0.4.799: one of the six the camp cut: their leave as it stood, and whether this reader ate of them. */
+    private static String cut(CompoundTag own,CompoundTag camp,int w,String n){
+        String leave=switch(camp.getInt(w+"Leave")){case LowryCarry.GIVEN->n+" had given leave.";case LowryCarry.REFUSED->n+" had refused.";default->n+" had never said.";};
+        String did=(own.getInt("AteOf")>>w&1)!=0?" I ate of "+n+".":(own.getInt("RefusedOf")>>w&1)!=0?" I would not eat of "+n+".":"";
+        return "The camp cut "+n+" in the back room and ate. "+leave+did;
+    }
+    /** 0.4.799: the other camps' named dead, and where their people carried them. */
+    private static List<String> others(CompoundTag own){
+        var out=new ArrayList<String>();var camp=own.getCompound("Camp");
+        for(int w:OTHERS){
+            var g=camp.getIntArray(Integer.toString(w));if(g.length<2)continue;
+            String n=w==LowryPeople.GANNETT_B?LowryTexts.killed(w):name(w);var said=death(own,camp,w,n,g);if(said==null)continue;
+            said=Character.toUpperCase(said.charAt(0))+said.substring(1);
+            if(g.length>3&&g[3]!=LowryScenes.SEAT)said+=" Their people carried "+(w==LowryPeople.GANNETT_B?"them":n)+" "+place(g[3])+".";
+            out.add(said);
+        }
+        return out;
+    }
+    /** 0.4.799: one beating the reader joined or stood in front of (LowryBeat): whom, and how it went. */
+    private static String stand(CompoundTag t){
+        int day=t.getInt("Day");String who=t.getString("Who");
+        String set=t.getInt("Script")==LowryBeat.SUMNER?"On day "+day+" the Sumner Falls people set on one of their own.":"On day "+day+" the camp set on "+who+(t.getInt("Kill")>0?" to kill.":".");
+        if(t.getInt("Did")==1)return set.substring(0,set.length()-1)+", and I joined in.";
+        return set+(t.getInt("Held")>0?" I stood in front of them, and they stopped.":" I stood in front of them. They beat me down and went on.");
+    }
+    /** 0.4.799: what the reader read in the stay (LowryReading), in the order the account gives it. */
+    private static List<String> read(int bits){
+        var out=new ArrayList<String>();
+        if((bits&LowryReading.LETTER)!=0)out.add("Walt's letter");
+        if((bits&LowryReading.LIST)!=0)out.add("the passenger list on the office desk");
+        if((bits&LowryReading.COUNT)!=0)out.add("Odile's count");
+        for(int t=0;t<LowryReading.TITLES;t++)if((bits&LowryReading.book(t))!=0)out.add(LowryReading.TITLE[t]);
+        return out;
+    }
+    /** 0.4.799: the cards (LowryCards): with whom and how often, won and lost, what was lost at it, the pack, Ro called, and Rudd's box. */
+    private static String cards(CompoundTag own){
+        var s=new ArrayList<String>();var hands=own.getList("Hands",net.minecraft.nbt.Tag.TAG_COMPOUND);
+        if(!hands.isEmpty()){
+            var with=new java.util.LinkedHashMap<Integer,Integer>();int won=0,lost=0;var gone=new java.util.LinkedHashMap<Integer,Integer>();
+            for(var one:hands){var h=(CompoundTag)one;with.merge(h.getInt("Who"),1,Integer::sum);
+                if(h.getInt("Out")==InBetween.WIN)won++;else{lost++;int k=h.getInt("Kind");if(k!=LowryCards.SHELL&&k!=LowryCards.BOX)gone.merge(k,1,Integer::sum);}}
+            var people=new ArrayList<String>();with.forEach((w,n)->people.add("with "+name(w)+" "+times(n)));
+            s.add("I played cards "+list(people)+".");
+            if(lost==0)s.add(won==1?"I won it.":"I won every hand.");
+            else if(won==0)s.add(lost==1?"I lost it.":"I lost every hand.");
+            else s.add("I won "+words(won)+(won==1?" hand":" hands")+" and lost "+words(lost)+".");
+            var things=new ArrayList<String>();
+            gone.forEach((k,n)->things.add(switch(k){
+                case LowryCards.FOOD->"food";case LowryCards.QUARTER->n==1?"a quarter":words(n)+" quarters";
+                case LowryCards.CIGARETTES->"cigarettes";default->n==1?"a coat":words(n)+" coats";}));
+            if(!things.isEmpty())s.add("I lost "+list(things)+" at it.");
+        }
+        if(own.contains("PackFrom"))s.add("I came away with "+own.getString("PackFrom")+"'s pack of cards.");
+        if(own.getInt("CalledRo")>0)s.add(own.getInt("RoRefused")>0?"I called Ro on his dealing. He hit me.":"I called Ro on his dealing, and he gave back what he had taken.");
+        switch(own.getInt("RuddBox")){
+            case 1->s.add("I lost our camp's box to Rudd at cards, and gave it up.");
+            case 2->s.add("I lost our camp's box to Rudd at cards, and would not give it up. Cope beat me down, and they took it anyway.");
+            case LowryCards.OWED->s.add("I lost our camp's box to Rudd at cards, and still owed it when I left.");
+            default->{}
+        }
         return String.join(" ",s);
     }
     /** Decision 10: every one of the six had food from the reader, and the reader ate neither the plate nor at Rudd's table. */

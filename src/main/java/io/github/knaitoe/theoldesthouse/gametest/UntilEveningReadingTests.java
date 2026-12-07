@@ -24,6 +24,7 @@ public final class UntilEveningReadingTests {
     private UntilEveningReadingTests(){}
     private static final LabyrinthPlace P=LabyrinthPlace.UNTIL_EVENING;
     @AfterBatch(batch="until_evening_reading_shelf") public static void shelf(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_reading_lost") public static void lostAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_reading_hand") public static void hand(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_reading_count") public static void count(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_reading_given") public static void given(ServerLevel l){UntilEveningTests.close();}
@@ -217,6 +218,19 @@ public final class UntilEveningReadingTests {
                 LowryReading.openList(p,desk);
                 h.assertTrue(p.containerMenu instanceof LiteraryVignettes.Pages pages&&struckOnList(pages.original(),"Walt"),"then crossed off");
                 h.assertTrue((f.own(p,P).getInt("Read")&LowryReading.LIST)!=0,"read");})
+            .thenSucceed();
+    }
+
+    /** The final review of 0.4.798: a reader the camp ate, or who walked into the snow, is crossed off the list, not left off it. */
+    @GameTest(template="empty",batch="until_evening_reading_lost",timeoutTicks=4000)
+    public static void aLostReaderIsCrossedOff(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningStaffTests.onDay(h,f,c,"readlost",3)
+            .thenExecute(()->{var p=c[0];var b=f.base(P);var n=p.getGameProfile().getName();
+                var before=LowryReading.list(p.server,b);var c0=before.get(DataComponents.WRITTEN_BOOK_CONTENT);
+                h.assertTrue(c0!=null&&c0.pages().stream().anyMatch(q->q.raw().getString().contains(n))&&!struckOnList(before,n),"on the list");
+                UntilEvening.lose(b,p);
+                var s=LowryReading.list(p.server,b);h.assertTrue(struckOnList(s,n),"crossed off: "+n);})
             .thenSucceed();
     }
 }

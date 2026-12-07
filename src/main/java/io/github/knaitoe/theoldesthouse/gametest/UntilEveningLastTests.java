@@ -135,7 +135,7 @@ public final class UntilEveningLastTests {
                 h.assertTrue(LowryDeaths.cause(b,LowryPeople.LYLE)==LowryDeaths.TAKEN,"taken");
                 h.assertFalse(LowryDeaths.gone(b,LowryPeople.RO),"Ro lives");
                 h.assertFalse(UntilEveningStaffTests.open(f),"the door shut behind them");
-                h.assertTrue(f.own(c[0],P).getInt("Stood")==0,"never stood");})
+                h.assertTrue(f.own(c[0],P).getInt("StoodLyle")==0,"never stood");})
             .thenSucceed();
     }
 
@@ -147,7 +147,7 @@ public final class UntilEveningLastTests {
         onNineteen(h,f,c,"stand")
             .thenExecute(()->{byLyle(f,c[0],0);nearlyRudd(f);})
             .thenWaitUntil(()->h.assertTrue(LowryLast.stand(f.base(P))==1,"a stand"))
-            .thenExecute(()->{h.assertTrue(f.own(c[0],P).getInt("Stood")==1,"stood");t[0]=f.level(P).getGameTime();})
+            .thenExecute(()->{h.assertTrue(f.own(c[0],P).getInt("StoodLyle")==1,"stood");t[0]=f.level(P).getGameTime();})
             .thenWaitUntil(()->h.assertTrue(c[0].isSleeping(),"beaten down across their chair"))
             .thenWaitUntil(()->h.assertTrue(LowryDeaths.gone(f.base(P),LowryPeople.RO),"Ro gone"))
             // Ro walks over, is beaten down, and is walked back, each step well within its limit.
@@ -170,7 +170,7 @@ public final class UntilEveningLastTests {
             .thenIdle(2)
             .thenExecute(()->{byLyle(f,c[0],0);UntilEveningStaffTests.byTheDoor(f,c[1]);nearlyRudd(f);})
             .thenWaitUntil(()->h.assertTrue(LowryLast.stand(f.base(P))==1,"a stand"))
-            .thenExecute(()->{h.assertTrue(f.own(c[1],P).getInt("Stood")==0&&!c[1].isSleeping(),"the other neither stood nor was beaten");})
+            .thenExecute(()->{h.assertTrue(f.own(c[1],P).getInt("StoodLyle")==0&&!c[1].isSleeping(),"the other neither stood nor was beaten");})
             .thenWaitUntil(()->h.assertTrue(LowryDeaths.gone(f.base(P),LowryPeople.RO),"Ro gone"))
             .thenExecute(()->h.assertFalse(LowryDeaths.gone(f.base(P),LowryPeople.LYLE),"Lyle saved"))
             .thenSucceed();
