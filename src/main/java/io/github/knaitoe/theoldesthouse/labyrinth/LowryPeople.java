@@ -23,14 +23,16 @@ public final class LowryPeople {
     private LowryPeople(){}
     public static final int FIRST=317;
     public static final int WALT=0,ODILE=1,BENNY=2,RO=3,TRAN=4,DANIEL=5,RUDD=6,DENA=7,COPE=8,GIL=9,MARNIE=10,LYLE=11,ADA=12,DRIVER=13,CLERK=14,
-        CORLISS_A=15,CORLISS_B=16,CORLISS_C=17,SUMNER_A=18,SUMNER_B=19,WALKER=20,GANNETT_A=21,GANNETT_B=22,GANNETT_C=23,GANNETT_D=24,CAST=25;
+        CORLISS_A=15,CORLISS_B=16,CORLISS_C=17,SUMNER_A=18,SUMNER_B=19,WALKER=20,GANNETT_A=21,GANNETT_B=22,GANNETT_C=23,GANNETT_D=24,
+        /** 0.4.792: the man the driver puts off the coach at the kiosk (LowryLonnie). */
+        LONNIE=25,CAST=26;
     private static final String[] SKINS={"walt","odile","benny","ro","tran","daniel","rudd","dena","cope","gil","marnie","lyle","ada","driver","clerk",
-        "corliss_a","corliss_b","corliss_c","sumner_a","sumner_b","walker","gannett_a","gannett_b","gannett_c","gannett_d"};
+        "corliss_a","corliss_b","corliss_c","sumner_a","sumner_b","walker","gannett_a","gannett_b","gannett_c","gannett_d","lonnie"};
     /** The camps, each named for the city its coach left from, and the people of none (the driver, the clerk). */
     public enum Camp{ASHBY,CORLISS,SUMNER_FALLS,GANNETT,NONE}
     private static final Camp[] CAMP={Camp.ASHBY,Camp.ASHBY,Camp.ASHBY,Camp.ASHBY,Camp.ASHBY,Camp.ASHBY,Camp.CORLISS,Camp.CORLISS,Camp.CORLISS,
         Camp.SUMNER_FALLS,Camp.SUMNER_FALLS,Camp.SUMNER_FALLS,Camp.GANNETT,Camp.NONE,Camp.NONE,Camp.CORLISS,Camp.CORLISS,Camp.CORLISS,
-        Camp.SUMNER_FALLS,Camp.SUMNER_FALLS,Camp.GANNETT,Camp.GANNETT,Camp.GANNETT,Camp.GANNETT,Camp.GANNETT};
+        Camp.SUMNER_FALLS,Camp.SUMNER_FALLS,Camp.GANNETT,Camp.GANNETT,Camp.GANNETT,Camp.GANNETT,Camp.GANNETT,Camp.NONE};
 
     public static boolean cast(int phase){return phase>=FIRST&&phase<FIRST+CAST;}
     public static String skin(int phase){return "lowry_"+SKINS[Math.max(0,Math.min(CAST-1,phase-FIRST))];}
@@ -111,7 +113,8 @@ public final class LowryPeople {
      * are, two bits each by who. 0.4.789: {@code how}, how each of the six is (LowryCamp.state), three bits each by who, the dead as well;
      * and {@code eating}, a mask of those eating their midday meal now. {@code lies}, where each body of the six lies (LowryScenes), five bits
      * each by who: the place in the low two, the slot above; and {@code cut}, a mask of the bodies cut. */
-    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating,long lies,long cut,long moved){}
+    /** 0.4.792: {@code lonnie}, where Lonnie is in being put off the coach (LowryLonnie): his stage, and the seat he took. */
+    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating,long lies,long cut,long moved,int lonnie){}
     /** 0.4.789: {@code how} with all six well. */
     public static final int ALL_WELL=allWell();
     private static int allWell(){int m=0;for(int w=0;w<6;w++)m|=LowryCamp.WELL<<(3*w);return m;}
@@ -126,10 +129,10 @@ public final class LowryPeople {
      * never in the seat beside someone; those who keep together are a cell apart. */
     private static final int[][] DAY1={{-4,-163,1},{-5,-163,0},{-6,-161,0},{11,-162,0},{-5,-161,0},{-4,-161,0},
         {-12,-170,0},{-12,-171,0},{-14,-170,0},{8,-176,0},{9,-176,0},{10,-174,0},{3,-174,0},null,null,
-        {5,-174,0},{-9,-161,0},{13,-166,1},{-14,-164,0},{13,-164,0},{11,-167,1},{-12,-166,0},{6,-174,0},{-10,-163,0},{13,-162,1}};
+        {5,-174,0},{-9,-161,0},{13,-166,1},{-14,-164,0},{13,-164,0},{11,-167,1},{-12,-166,0},{6,-174,0},{-10,-163,0},{13,-162,1},null};
     private static final int[][] DAY2={{-12,-170,0},{-12,-167,0},{-12,-171,0},{-12,-169,0},{-12,-166,0},{-12,-165,0},
         {11,-165,0},{11,-166,0},{13,-165,0},{6,-174,0},{5,-174,0},{7,-174,0},{-7,-161,0},null,null,
-        {11,-163,0},{13,-163,1},{13,-167,0},{9,-176,0},{4,-176,1},{-5,-163,0},{-6,-161,0},{-9,-163,1},{-8,-161,0},{-5,-161,1}};
+        {11,-163,0},{13,-163,1},{13,-167,0},{9,-176,0},{4,-176,1},{-5,-163,0},{-6,-161,0},{-9,-163,1},{-8,-161,0},{-5,-161,1},null};
     private static int gesture(int who){return who==WALT||who==BENNY?PAD:who==RO?CARDS:SIT;}
 
     /** The way a chair row faces, by where it stands (LowrySite's four camps). */
@@ -164,6 +167,9 @@ public final class LowryPeople {
             return (s.cut()>>>who&1L)!=0?new Spot(rest.at(),rest.yaw(),CUT):rest;
         }
         if(who==CLERK)return new Spot(Vec3.atBottomCenterOf(CLERK_AT),Direction.WEST.toYRot(),STAND);
+        // 0.4.792: Lonnie, on the ride to the kiosk and put off there; Benny up in the aisle while Lonnie is over the boy.
+        if(who==LONNIE)return LowryLonnie.spot(s);
+        if(who==BENNY){var up=LowryLonnie.benny(s);if(up!=null)return up;}
         var coach=UntilEvening.origin(s.leg().coach());
         if(who==DRIVER){
             if(s.leg()!=LowryRide.Leg.AT_BAY)return new Spot(Vec3.atBottomCenterOf(coach.offset(-2,0,-15)),Direction.NORTH.toYRot(),DRIVE);
@@ -260,7 +266,7 @@ public final class LowryPeople {
         var by=all(l,base);
         for(int who=0;who<CAST;who++){
             // 0.4.777: on the road out Rudd and Lyle ride with them.
-            if(!ashby(who)&&who!=DRIVER&&!(s.leg()==LowryRide.Leg.OUT&&(who==RUDD||who==LYLE)))continue;
+            if(!ashby(who)&&who!=DRIVER&&who!=LONNIE&&!(s.leg()==LowryRide.Leg.OUT&&(who==RUDD||who==LYLE)))continue;
             var spot=spot(s,who);if(spot==null)continue;
             if(ashby(who)&&s.off())continue;
             var at=world(base,spot.at());var a=by[who];
@@ -303,6 +309,7 @@ public final class LowryPeople {
         if(r!=null&&LowryDeaths.gone(r,who)){p.displayClientMessage(Component.literal(LowryTexts.still(who)),true);return;}
         // 0.4.792: the clerk's panel at the kiosk (LowryKiosk).
         if(who==CLERK){LowryKiosk.talk(p,a,b,own);return;}
+        if(who==LONNIE){LowryLonnie.talk(p,a,own);return;}
         // 0.4.775: in the night, the beating and Ro at the box (LowryWatch).
         if(r!=null&&LowryWatch.hand(p,a,r,own))return;
         // 0.4.774: a reader stooping to a lap takes the share in it; a reader holding something of the terminal's gives it.
@@ -328,7 +335,9 @@ public final class LowryPeople {
         }
         int day=Math.min(s.day(),LowryTexts.DAYS-1);String key="Heard"+who+"D"+day;int heard=own.getInt(key);
         String line;
-        if(who==DRIVER&&s.doors()&&s.leg()==LowryRide.Leg.AT_BAY)line=LowryTexts.DRIVER_TICKET;
+        // 0.4.792: told of Lonnie while he is aboard.
+        if(who==DRIVER&&LowryLonnie.aboard(s))line=LowryTexts.DRIVER_LONNIE;
+        else if(who==DRIVER&&s.doors()&&s.leg()==LowryRide.Leg.AT_BAY)line=LowryTexts.DRIVER_TICKET;
         else if(who==DRIVER)line=s.leg()==LowryRide.Leg.AT_KIOSK&&UntilEvening.kioskOpen(b)?LowryTexts.DRIVER_WAITING:LowryTexts.DRIVER_MOVING;
         else if(who==CLERK)line=LowryTexts.CLERK[Math.floorMod(heard,LowryTexts.CLERK.length)];
         // Rudd's offer and Ada's warning are day 2's only (the final review of part 3).

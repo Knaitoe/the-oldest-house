@@ -2024,6 +2024,14 @@
     "phase": 341
   },
   {
+    "name": "literary_lowry_lonnie",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 342
+  },
+  {
     "name": "literary_lowry_walt_thinner",
     "logical": 128,
     "model": "literary",

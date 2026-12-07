@@ -28,7 +28,7 @@ public final class LowryTexts {
     /** The people's names as they give them (LowryPeople's who); the crowd are passengers. */
     public static final String[] NAMES={"Walt","Odile","Benny","Ro","Mrs. Tran","Daniel","Rudd","Dena","Cope","Gil","Marnie","Lyle","Ada",
         "The driver","The clerk","A passenger","A passenger","A passenger","A passenger","A passenger","A passenger","A passenger","A passenger",
-        "A passenger","A passenger"};
+        "A passenger","A passenger","Lonnie"};
     /** How many of the stay's days have lines of their own (0.4.776: days 1 to 17); a later day says the last of them. */
     public static final int DAYS=7;
     /** 0.4.776: Gil's lines from day 7, by how he came out of the beating: beaten, or stopped by a reader (Run.gilHurt 2). */
@@ -332,6 +332,23 @@ public final class LowryTexts {
         {"Seat's free. I'm not dealing you in."},
         {"Quietly, please. He's nearly asleep."}};
     public static final String[] CLERK={"Exact change if you can manage it.","Roads are closed past Lowry. They'll have you in by midnight."};
+    /** 0.4.792: Lonnie (LowryLonnie), drunk, loud and in people's way: to a reader he has sat down by, on and on, the first once and the
+     * rest round again; at Odile across the aisle; over the boy; argued with by the driver; and shouting from the lot. Nothing more. */
+    public static final String[] LONNIE_BESIDE={"Name's Lonnie. Scoot over. No, you're fine, I'll sit on the edge. That your coat I'm on?",
+        "You want some of this? It isn't coffee. It's better than coffee.",
+        "Where you headed? Don't tell me. I'm good at this. Somewhere cold.",
+        "Driver won't let me smoke. I asked him nice. I asked him twice nice.",
+        "Nobody talks anymore. You notice that? Everybody looking at their hands.",
+        "Hey. I'm talking to you. It's rude, not answering a person.",
+        "You got any cash on you? I'm not asking for it. I'm asking if you got it."},
+        LONNIE_ODILE={"Nurse, huh? I got a thing on my elbow you could look at.","What're you reading? Read it to me. Out loud, come on.","Don't be like that. I'm being friendly."},
+        LONNIE_BOY={"What've you got there, buddy? Let me see it.","I'm not gonna hurt him. I'm talking to him. A kid can talk."},
+        LONNIE_SHOUT={"You can't do this! I paid for a ticket!","Hey! Open the door! It's a blizzard!","I'll remember you! Every one of you!"};
+    public static final String ODILE_LONNIE="I'm studying. Please leave me alone.",TRAN_LONNIE="Don't touch him. Go back to your seat.",
+        BENNY_LONNIE="Hey. Sit down, man. Sit down or I'll sit you down.",
+        DRIVER_LONNIE="I see him. Next stop, he's off my bus.",DRIVER_OFF="That's enough. Get your bag. This is your stop.",
+        LONNIE_ARGUE="It's a blizzard out there! You can't put a man off in a blizzard!",
+        DRIVER_GO="There's a heater in that kiosk and a phone on the wall. Move.";
     /** 0.4.792: the clerk's panel (LowryKiosk): what a reader can ask for and ask about, and what she says. */
     public static final String[] CLERK_BUY={"Coffee","A candy bar","Just change for the phone"};
     /** What she says as she sells it, by LowryThings.Purchase: coffee, candy, nothing. */

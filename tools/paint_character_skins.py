@@ -620,6 +620,8 @@ LOOKS = {
     'literary_lowry_gannett_b': Look('#c49a7c','#3a3028','short','#3a4a5a','#2a2e34','coat','#a8a49c',eyes='#4a3a2a',sleeve=11),
     'literary_lowry_gannett_c': Look('#9a6a4a','#141210','coils','#6a5a3e','#3a3428','coat','#d8c8a0',eyes='#2a2018',sleeve=11,mark='winter',scarf='#8a3a2e'),
     'literary_lowry_gannett_d': Look('#dcb496','#6a4228','fringe','#2e4a7a','#3a3a44','coat','#e8e2d2',eyes='#4a5a4a',sleeve=11),
+    # 0.4.792: Lonnie, the man put off the coach at the kiosk: ruddy, unshaven, a worn work jacket.
+    'literary_lowry_lonnie': Look('#d89a7e','#7a5a3a','mullet','#4e5634','#2e3038','jacket','#b8a888',eyes='#5a5a4a',age=1,beard='stubble',sleeve=11),
 }
 
 for group in ('crew', 'guest'):
@@ -3039,6 +3041,9 @@ def is_child(name,look):
 
 # Sheets that are made alike on purpose and stay alike: the King's two brothers in the wood, "alike as two buttons" (0.4.643).
 SAME_MAKE={'literary_king_dee':'literary_king_dum'}
+# 0.4.792: people added to a scene after its others were painted, given their make after everyone else's, so that nobody already
+# painted changes (Until Evening's Lonnie).
+LATER={'literary_lowry_lonnie'}
 
 
 # The words a person's other sheets are named by: the same person changed, hurt, dressed for another day, or seen another way.
@@ -3072,7 +3077,7 @@ def vary_cast():
             return person(base) if base else name
         for name in sorted(names):people.setdefault(person(name),[]).append(name)
         chosen=[];used_cuts=[];builds=[]
-        for key,sheets in sorted(people.items()):
+        for key,sheets in sorted(people.items(),key=lambda kv:(kv[0] in LATER,kv[0])):
             first=LOOKS[sheets[0]];child=is_child(sheets[0],first);kept=sheets[0].startswith(KEPT_FACES)
             change={'classic':True} if kept else {'varied':True}
             if not kept and all(plain_face(LOOKS[n]) for n in sheets) and not (first.brow or first.eyeset or first.nose or first.mouth or first.jaw):

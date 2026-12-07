@@ -72,7 +72,7 @@ public final class UntilEveningSceneTests {
         p.teleportTo(p.serverLevel(),p.getX(),p.getY(),p.getZ(),java.util.Set.of(),yaw,0);
     }
     /** The state as it would be with all of the six well and nobody eating. */
-    static LowryPeople.State well(LowryPeople.State s){return new LowryPeople.State(s.leg(),s.off(),s.day(),s.walked(),s.evening(),s.gone(),s.doors(),s.bodies(),s.thin(),LowryPeople.ALL_WELL,0L,s.lies(),s.cut(),s.moved());}
+    static LowryPeople.State well(LowryPeople.State s){return new LowryPeople.State(s.leg(),s.off(),s.day(),s.walked(),s.evening(),s.gone(),s.doors(),s.bodies(),s.thin(),LowryPeople.ALL_WELL,0L,s.lies(),s.cut(),s.moved(),s.lonnie());}
     static int gesture(ServerLevel l,net.minecraft.core.BlockPos b,int who){var a=LowryPeople.find(l,b,who);return a==null?-1:a.gesture();}
 
     /** The camp's new poses are each their own gesture, none taken from those before, and the ones on the floor say so. */

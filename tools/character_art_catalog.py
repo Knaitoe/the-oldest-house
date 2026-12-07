@@ -133,8 +133,9 @@ def entries():
     # 0.4.754, the cold room: the mother, her daughter and the priest, on three hundred and fourteen to sixteen.
     for i,name in enumerate(['mother','girl','priest']):
         rows.append({'name':'literary_cold_'+name,'logical':128,'model':'literary','role':'STRANGER','number':0,'phase':314+i})
-    # 0.4.771, Until Evening: Lowry Transfer's people, on three hundred and seventeen to forty-one (labyrinth/LowryPeople).
-    for i,name in enumerate(['walt','odile','benny','ro','tran','daniel','rudd','dena','cope','gil','marnie','lyle','ada','driver','clerk','corliss_a','corliss_b','corliss_c','sumner_a','sumner_b','walker','gannett_a','gannett_b','gannett_c','gannett_d']):
+    # 0.4.771, Until Evening: Lowry Transfer's people, on three hundred and seventeen to forty-one (labyrinth/LowryPeople); 0.4.792: Lonnie,
+    # on three hundred and forty-two.
+    for i,name in enumerate(['walt','odile','benny','ro','tran','daniel','rudd','dena','cope','gil','marnie','lyle','ada','driver','clerk','corliss_a','corliss_b','corliss_c','sumner_a','sumner_b','walker','gannett_a','gannett_b','gannett_c','gannett_d','lonnie']):
         rows.append({'name':'literary_lowry_'+name,'logical':128,'model':'literary','role':'STRANGER','number':0,'phase':317+i})
     # 0.4.772: the reader's camp thinner by stages, on their own phases; their marks pick the sheet.
     for i,name in enumerate(['walt','odile','benny','ro','tran','daniel']):

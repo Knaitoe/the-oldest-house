@@ -22,6 +22,8 @@ public final class UntilEveningBusTests {
     @AfterBatch(batch="until_evening_bus_swap") public static void swap(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_bus_seatmates") public static void mates(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_bus_clerk") public static void clerk(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_bus_lonnie_road") public static void lonnie0(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_bus_lonnie_off") public static void lonnie1(ServerLevel l){UntilEveningTests.close();}
 
     /** An empty seat, from the coach's origin, by nobody: the third row, right of the aisle. */
     static final BlockPos FREE=new BlockPos(1,0,-3);
@@ -131,6 +133,49 @@ public final class UntilEveningBusTests {
                 h.assertTrue(Talk.choose(c[0],"Goodbye")&&Talk.replies(c[0]).isEmpty(),"goodbye");
                 UntilEveningPeopleTests.talkTo(f,c[1],LowryPeople.CLERK);
                 h.assertTrue(Talk.choose(c[1],"A candy bar")&&count(c[1],LowryRegistry.CANDY.get())==1&&f.own(c[1],P).getString("Kiosk").equals("CANDY"),"the other reader's candy bar");})
+            .thenSucceed();
+    }
+
+    static BlockPos block(LiteraryTests.Fixture f,int who){var a=LowryPeople.find(f.level(P),f.base(P),who);return a==null?null:a.blockPosition().subtract(f.base(P));}
+
+    /** Lonnie in the back row; told of, the driver says he sees him; up the aisle to sit by the reader sitting alone, talking at them;
+     * then over Mrs. Tran and the boy, reaching, and Benny up in the aisle. */
+    @GameTest(template="empty",batch="until_evening_bus_lonnie_road",timeoutTicks=3000)
+    public static void lonnieOnTheRoad(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);var r=LowrySite.R;
+        UntilEveningTests.riding(h,f,c,"lonnie")
+            .thenWaitUntil(()->h.assertTrue(r.offset(2,0,-13).equals(block(f,LowryPeople.LONNIE)),"Lonnie in the back row: "+block(f,LowryPeople.LONNIE)))
+            .thenExecute(()->{var d=UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.DRIVER);
+                h.assertTrue(d.saidWithin(LowryTexts.DRIVER_LONNIE,5),"the driver sees him");
+                sitAt(f,c[0],-2,-3);h.assertTrue(seat(c[0])!=null,"the reader sits alone");
+                UntilEvening.skip(l,f.base(P),LowryLonnie.UP_AT);})
+            .thenWaitUntil(()->h.assertTrue(r.offset(-1,0,-3).equals(block(f,LowryPeople.LONNIE))&&LowryPeople.find(l,f.base(P),LowryPeople.LONNIE).gesture()==LowryPeople.SIT,"sat by the reader: "+block(f,LowryPeople.LONNIE)))
+            .thenWaitUntil(()->h.assertTrue(said(f,c[0],LowryPeople.LONNIE)>=2,"talking at them: "+said(f,c[0],LowryPeople.LONNIE)))
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryLonnie.TO_BOY-LowryLonnie.UP_AT))
+            .thenWaitUntil(()->{h.assertTrue(r.offset(0,0,-10).equals(block(f,LowryPeople.LONNIE))&&LowryPeople.find(l,f.base(P),LowryPeople.LONNIE).gesture()==LowryPeople.REACH,"over Mrs. Tran and the boy: "+block(f,LowryPeople.LONNIE));
+                h.assertTrue(r.offset(0,0,-8).equals(block(f,LowryPeople.BENNY))&&LowryPeople.find(l,f.base(P),LowryPeople.BENNY).gesture()==LowryPeople.STAND,"Benny up: "+block(f,LowryPeople.BENNY));})
+            .thenSucceed();
+    }
+
+    /** At the kiosk, with the stop long enough: the door holds for Lonnie; the driver gets up and walks him off; he is on the lot, and
+     * then the door shuts; on the road to Lowry he is nowhere. */
+    @GameTest(template="empty",batch="until_evening_bus_lonnie_off",timeoutTicks=4000)
+    public static void walkedOffAtTheKiosk(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);var up=new boolean[1];
+        UntilEveningTests.riding(h,f,c,"put")
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryRide.TO_KIOSK_TICKS))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.leg(f)==LowryRide.Leg.AT_KIOSK,"at the kiosk"))
+            .thenExecute(()->{h.assertTrue(LowrySite.K.offset(0,0,-10).equals(block(f,LowryPeople.LONNIE)),"Lonnie still over the boy: "+block(f,LowryPeople.LONNIE));
+                UntilEvening.skip(l,f.base(P),LowryRide.KIOSK_MIN_TICKS);})
+            .thenWaitUntil(()->{var k=f.base(P).offset(LowrySite.K);var a=LowryPeople.find(l,f.base(P),LowryPeople.LONNIE);
+                if(LowryPeople.find(l,f.base(P),LowryPeople.DRIVER).gesture()==LowryPeople.STAND)up[0]=true;
+                if(a!=null&&LowryCoach.aboard(k,a.position()))h.assertTrue(UntilEveningTests.frontOpen(l,k),"the door holds while he is aboard");
+                h.assertTrue(a!=null&&!LowryCoach.aboard(k,a.position())&&LowrySite.KIOSK_LOT.isInside(a.blockPosition().subtract(f.base(P))),"off, on the lot");})
+            .thenExecute(()->h.assertTrue(up[0],"the driver got up for him"))
+            .thenWaitUntil(()->h.assertFalse(UntilEveningTests.frontOpen(l,f.base(P).offset(LowrySite.K)),"then the door shuts"))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.leg(f)==LowryRide.Leg.TO_LOWRY,"on to Lowry"))
+            .thenIdle(30)
+            .thenExecute(()->h.assertTrue(LowryPeople.find(l,f.base(P),LowryPeople.LONNIE)==null,"Lonnie is nowhere"))
             .thenSucceed();
     }
 }

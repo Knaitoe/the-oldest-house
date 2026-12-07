@@ -16,7 +16,8 @@ import net.minecraft.world.phys.AABB;
  * <ul>
  * <li>Beside means the other seat of the pair; a reader on the aisle with nobody beside them has whoever sits across the aisle.</li>
  * <li>Walt, Ro and Mrs. Tran keep to themselves: one line, and no more. Odile says a little: her few lines, spaced out. Benny talks on
- * and on, a line every {@link #RAMBLE_EVERY} ticks, his first line once and the rest round again, as long as the reader stays.</li>
+ * and on, a line every {@link #RAMBLE_EVERY} ticks, his first line once and the rest round again, as long as the reader stays. So does
+ * Lonnie, sat down by a reader alone (LowryLonnie).</li>
  * <li>The first line comes {@link #FIRST_AFTER} ticks after the reader sits. Standing up stops it; sitting down again goes on from where it
  * was. Each reader is talked to alone, and only on the ride in.</li>
  * </ul>
@@ -33,12 +34,12 @@ public final class LowryBusTalk {
         return switch(who){
             case LowryPeople.WALT,LowryPeople.RO,LowryPeople.TRAN->QUIET;
             case LowryPeople.ODILE->LITTLE;
-            case LowryPeople.BENNY->RAMBLE;
+            case LowryPeople.BENNY,LowryPeople.LONNIE->RAMBLE;
             default->NONE;
         };
     }
     /** Their lines to a reader beside them, or null. */
-    static @Nullable String[] lines(int who){return who>=0&&who<LowryTexts.SEATMATE.length?LowryTexts.SEATMATE[who]:null;}
+    static @Nullable String[] lines(int who){return who==LowryPeople.LONNIE?LowryTexts.LONNIE_BESIDE:who>=0&&who<LowryTexts.SEATMATE.length?LowryTexts.SEATMATE[who]:null;}
     /** Which of {@code count} lines the {@code n}th said is: each in turn, then round again from the second (the first is an opening). */
     public static int index(int n,int count){return count<=1?0:n<count?n:1+(n-1)%(count-1);}
 

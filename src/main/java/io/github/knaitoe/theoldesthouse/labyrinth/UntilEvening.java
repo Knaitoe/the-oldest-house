@@ -64,6 +64,9 @@ public final class UntilEvening {
         /** 0.4.792: who each reader sat on the coach sits beside and when they next speak (LowryBusTalk), and how many lines each of
          * the coach has said to each reader. Kept for the ride only. */
         final Map<UUID,long[]> bus=new HashMap<>();final Map<UUID,int[]> busSaid=new HashMap<>();
+        /** 0.4.792: Lonnie (LowryLonnie): his stage and the seat he took, packed; when his stage or its step began; its step. Saved as
+         * {@code Lonnie}. */
+        int lonnie;long lonnieAt;int lonnieStep;
         /** Whether K's and B's front doors stand open, as this copy last set them. */
         boolean kioskOpen,bayOpen;
         /** The readers who have stepped down onto the bay, and whether the bay doors have rolled down behind them. */
@@ -195,7 +198,7 @@ public final class UntilEvening {
      * lying toward the bay doors. From day 2 nobody else sits there (LowryPeople's day-2 seats). */
     public static final int[][] OWN={{-14,-171},{-14,-169},{-14,-167},{-14,-165},{-12,-171},{-12,-164}};
     /** Where the copy is, as its people see it. */
-    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r)||r.nightAt>=0,LowryDeaths.mask(r),r.doorsAt>=0,LowryDeaths.bodies(r),LowryHours.thin(r),LowryHours.how(r),r.ateAt>=0&&r.now-r.ateAt<LowryPeople.EAT_FOR?r.eating:0L,LowryScenes.lies(r),r.cut&LowryDeaths.bodies(r),r.moved);}
+    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r)||r.nightAt>=0,LowryDeaths.mask(r),r.doorsAt>=0,LowryDeaths.bodies(r),LowryHours.thin(r),LowryHours.how(r),r.ateAt>=0&&r.now-r.ateAt<LowryPeople.EAT_FOR?r.eating:0L,LowryScenes.lies(r),r.cut&LowryDeaths.bodies(r),r.moved,r.lonnie);}
     /** For tests: the people's view of a copy, or null if it is not running. */
     @Nullable public static LowryPeople.State people(BlockPos b){var r=run(b);return r==null?null:state(r);}
     /** Whether this place has anything going on in memory; a reader who logs back in where it has not arrives again. */
@@ -409,7 +412,7 @@ public final class UntilEvening {
 
     /** What of a reader's own record is a stay's, forgotten on a new ride: what they heard (part 2), and (the final review of part 5) what
      * they took, gave, called, traded, lost at cards, stole and saw by night. */
-    static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda|Stood|Plate|AtePlate|PlateDown|PlateGiven|TookCandy|StandBy|Camp|ReceiptDay|PlateOut|Quarter|WentDown|ToldWent");
+    static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|HeardLonnie|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda|Stood|Plate|AtePlate|PlateDown|PlateGiven|TookCandy|StandBy|Camp|ReceiptDay|PlateOut|Quarter|WentDown|ToldWent");
     /** What of a reader's own record is a stay's, forgotten: on a new ride, and (0.4.777) when they walk the cut (LowryOut). */
     static void forget(CompoundTag own){
         for(var k:new String[]{"Kiosk","Committed",LowryThings.OWED,"LowryRun","RuddDay2","AdaDay2","LowryDay"})own.remove(k);
@@ -501,14 +504,14 @@ public final class UntilEvening {
                 if(r.leg==LowryRide.Leg.OUT)r.legStart++;
             }else r.empty=0;
             ride(l,r,in,now);
-            // 0.4.792: whoever a reader sits beside on the coach (LowryBusTalk).
-            LowryBusTalk.tick(l,r,in);
+            // 0.4.792: Lonnie, put off at the kiosk (LowryLonnie); whoever a reader sits beside on the coach (LowryBusTalk).
+            LowryLonnie.tick(l,r,in);LowryBusTalk.tick(l,r,in);
             // 0.4.777: the bus out (LowryOut); once the last reader on the roll is out the stay is over.
             LowryOut.tick(l,r,in);if(r.ended){reset(l,r);RUNS.remove(r.base.asLong());continue;}
             if(r.bayDown&&LowryPeople.walker(l,r,in))save(l,r);
             // 0.4.789: the scenes that move the camp's dead (LowryScenes).
             if(r.bayDown)LowryScenes.tick(l,r);
-            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w)||LowryLast.busy(r,w)||LowryOut.busy(r,w)||LowryScenes.busy(r,w));
+            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w)||LowryLast.busy(r,w)||LowryOut.busy(r,w)||LowryScenes.busy(r,w)||LowryLonnie.busy(r,w));
             if(r.tick%20==7&&r.bayDown&&r.day>=2){LowryBox.breakOpen(l,r);LowryBox.shares(l,r);LowryFire.keep(l,r);}
             if(r.bayDown){LowryHunger.press(r,in);days(l,r,in);}
             LowryStaff.tick(l,r);
@@ -683,13 +686,14 @@ public final class UntilEvening {
         if(r.leg==LowryRide.Leg.AT_KIOSK){
             var k=r.base.offset(LowrySite.K);
             boolean open=r.doorShutAt<0&&t>=LowryRide.DOOR_OPENS_AT;
-            if(open&&t>=LowryRide.KIOSK_MIN_TICKS&&in.stream().allMatch(p->LowryCoach.aboard(k,p.position()))){open=false;r.doorShutAt=now;send(l,r);save(l,r);}
+            // 0.4.792: and never with Lonnie still aboard (LowryLonnie).
+            if(open&&t>=LowryRide.KIOSK_MIN_TICKS&&in.stream().allMatch(p->LowryCoach.aboard(k,p.position()))&&LowryLonnie.off(r)){open=false;r.doorShutAt=now;send(l,r);save(l,r);}
             if(open!=r.kioskOpen){r.kioskOpen=open;LowryCoach.setFrontDoor(l,k,open);if(open)LowryPeople.call(l,r.base);}
         }
         if(r.leg==LowryRide.Leg.AT_BAY)bay(l,r,in,t);
         if(LowryRide.ends(r.leg,t,r.sinceShut(now))){
             char from=r.leg.coach();r.leg=r.leg.next();r.legStart=now;r.doorShutAt=-1;
-            swap(l,r.base,from,r.leg.coach());LowryPeople.ride(l,r.base,state(r));send(l,r);save(l,r);
+            LowryLonnie.legChanged(r);swap(l,r.base,from,r.leg.coach());LowryPeople.ride(l,r.base,state(r));send(l,r);save(l,r);
             if(r.leg==LowryRide.Leg.OUT)LowryOut.away(l,r,in);
         }
     }
@@ -773,7 +777,7 @@ public final class UntilEvening {
         r.stand=Math.max(0,Math.min(2,saved.getInt("Stand")));r.rudd=saved.contains("Rudd")?Math.max(-1,Math.min(LowryLast.DONE,saved.getInt("Rudd"))):-1;r.ruddLeg=saved.getLong("RuddLeg");
         r.ruddAt=saved.contains("RuddAt")?saved.getLong("RuddAt"):-1;r.settledAt=saved.contains("SettledAt")?saved.getLong("SettledAt"):-1;
         r.plate=saved.contains("PlateStep")?Math.max(-1,Math.min(1,saved.getInt("PlateStep"))):-1;r.plateAt=saved.contains("PlateAt")?saved.getLong("PlateAt"):-1;r.plateLeg=saved.contains("PlateLeg")?saved.getLong("PlateLeg"):-1;
-        r.rideDay=saved.contains("RideDay")?saved.getLong("RideDay"):-1;
+        r.rideDay=saved.contains("RideDay")?saved.getLong("RideDay"):-1;LowryLonnie.restore(r,saved);
         {var boarded=saved.getList("Boarded",Tag.TAG_STRING);for(int i=0;i<boarded.size();i++)try{r.boarded.add(UUID.fromString(boarded.getString(i)));}catch(IllegalArgumentException ignored){}}
         {var w=saved.getIntArray("WalkAt");for(int i=0;i<Math.min(w.length,r.walkAt.length);i++)r.walkAt[i]=Math.max(0,w[i]);}
                 r.power=!saved.contains("Power")||saved.getBoolean("Power");r.fuel=saved.contains("Fuel")?saved.getInt("Fuel"):-1;
@@ -800,7 +804,7 @@ public final class UntilEvening {
         var table=new ListTag();for(var id:r.table)table.add(StringTag.valueOf(id.toString()));t.put("Table",table);t.putBoolean("Power",r.power);t.putInt("Fuel",r.fuel);if(r.letter!=null)t.putUUID("Letter",r.letter);if(r.letterTo!=null)t.putUUID("LetterTo",r.letterTo);t.putInt("Leave",r.leave);t.putInt("CarriedDay",r.carried);t.putIntArray("Leaves",r.leaves.clone());t.putInt("Shelf",r.shelf);t.putLong("DoorOpenAt",r.doorOpenAt);
         var shares=new ListTag();for(var lap:r.share){var one=new ListTag();for(var s:lap)if(!s.isEmpty())one.add(s.save(l.registryAccess()));shares.add(one);}t.put("Shares",shares);
         t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);t.putLong("DoorsAt",r.doorsAt);t.putInt("Stand",r.stand);t.putInt("Rudd",r.rudd);t.putLong("RuddLeg",r.ruddLeg);t.putLong("RuddAt",r.ruddAt);t.putLong("SettledAt",r.settledAt);t.putIntArray("WalkAt",r.walkAt);t.putInt("PlateStep",r.plate);t.putLong("PlateAt",r.plateAt);t.putLong("PlateLeg",r.plateLeg);
-        t.putLong("RideDay",r.rideDay);var boarded=new ListTag();for(var id:r.boarded)boarded.add(StringTag.valueOf(id.toString()));t.put("Boarded",boarded);
+        t.putLong("RideDay",r.rideDay);t.putInt("Lonnie",r.lonnie);var boarded=new ListTag();for(var id:r.boarded)boarded.add(StringTag.valueOf(id.toString()));t.put("Boarded",boarded);
         all.put(Long.toString(r.base.asLong()),t);d.setState(STATE,all);
     }
     /** A copy let go: its coaches' doors shut, its bay doors up as built, and its saved ride forgotten. */
