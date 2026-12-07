@@ -848,13 +848,24 @@ def item_rudd_candy():
     dot(im, 1, 5, '#4a5a7a'); dot(im, 14, 10, '#4a5a7a'); dot(im, 2, 10, '#4a5a7a')   # the corners worn soft
     return im
 
+def item_slat():
+    im = clear()
+    for i in range(11):                                    # a chair's slat, pale wood, along the diagonal
+        x, y = 3 + i, 12 - i
+        dot(im, x, y, '#c8a878'); dot(im, x + 1, y, '#b8945e'); dot(im, x, y - 1, '#d8bc8e')
+    dot(im, 14, 1, '#c8a878'); dot(im, 13, 0, '#b8945e')   # its split end, where it came away
+    dot(im, 15, 2, '#a88450'); dot(im, 12, 1, '#d8bc8e')
+    dot(im, 2, 13, '#8a6a40'); dot(im, 3, 13, '#8a6a40'); dot(im, 2, 12, '#9a7a4a')   # the end that was bolted, darker
+    dot(im, 7, 8, '#6a6a6a'); dot(im, 10, 5, '#6a6a6a')    # the holes the bolts went through
+    return im
+
 ITEMS = {'lowry_ticket': (item_ticket, 'Ticket'), 'lowry_quarter': (item_quarter, 'Quarter'), 'lowry_receipt': (item_receipt, 'Receipt'),
          'lowry_coffee': (item_coffee, 'Coffee'), 'lowry_candy': (item_candy, 'Candy bar'), 'lowry_cup': (item_cup, 'Paper cup'),
          'lowry_crackers': (item_crackers, 'Crackers'), 'lowry_nuts': (item_nuts, 'Peanuts'), 'lowry_soda': (item_soda, 'Soda'),
          'lowry_coat': (item_coat, 'Coat'), 'lowry_cigarettes': (item_cigarettes, 'Cigarettes'), 'lowry_paperback': (item_paperback, 'Paperback'),
          'lowry_key': (item_key, 'Key'), 'lowry_route_map': (item_route_map, 'Route map'), 'lowry_letter': (item_letter, 'Letter'),
          'lowry_plate': (item_plate, 'Plate'), 'lowry_stub': (item_stub, 'Ticket stub'), 'lowry_rudd_candy': (item_rudd_candy, 'Starlite bar'),
-         'lowry_count': (item_count, 'The count')}
+         'lowry_count': (item_count, 'The count'), 'lowry_slat': (item_slat, 'Slat')}
 
 
 def textures():

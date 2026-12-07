@@ -96,6 +96,10 @@ neoForge {
                 systemProperty 'the_oldest_house.backseatArtSmoke', 'true'
                 programArguments.addAll '--width', '1200', '--height', '800'
             }
+            if (providers.gradleProperty('lowryPoseSmoke').isPresent()) {
+                systemProperty 'the_oldest_house.lowryPoseSmoke', 'true'
+                programArguments.addAll '--width', '1200', '--height', '800'
+            }
             if (providers.gradleProperty('secondPersonPoseSmoke').isPresent()) {
                 systemProperty 'the_oldest_house.secondPersonPoseSmoke', 'true'
                 programArguments.addAll '--width', '1200', '--height', '800'

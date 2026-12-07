@@ -3116,6 +3116,34 @@ for _who in ('walt','odile','benny','ro','tran','daniel'):
             jaw=_base.jaw if _base.face_style=='child' else 'hollow',build=_build)
 
 
+def cut_sheet(thin,name):
+    """0.4.789, Until Evening, the camp, part 2: one of the six cut, lying on the floor: their thin sheet with a coat laid over them to the
+    chin and the blood come through at its edges. The head is left as it is, so who it is stays plain. Every face of the body, the arms,
+    the legs and the long coat's skirt (the sheet's sixteenths times its scale) is the coat, folds in it running down; the side faces
+    darken to blood toward the back, where it has soaked from under them."""
+    import random,zlib
+    im=thin.copy();px=im.load();k=im.size[0]//128;rnd=random.Random(zlib.crc32(name.encode()))
+    coat,fold,blood,dried=(0x4a,0x40,0x38),(0x3a,0x32,0x30),(0x5a,0x1a,0x18),(0x3e,0x14,0x12)
+    def faces(u,v,w,h,d):
+        return {'top':(u+d,v,w,d),'bottom':(u+d+w,v,w,d),'right':(u,v+d,d,h),'front':(u+d,v+d,w,h),'left':(u+d+w,v+d,d,h),'back':(u+2*d+w,v+d,w,h)}
+    boxes=[faces(16,16,8,12,4),faces(40,16,4,12,4),faces(0,16,4,12,4),faces(32,48,4,12,4),faces(16,48,4,12,4),faces(64,28,9,17,5)]
+    for box in boxes:
+        for side,(u,v,w,h) in box.items():
+            x0,y0,x1,y1=u*k,v*k,(u+w)*k,(v+h)*k
+            folds={x0+rnd.randrange(max(1,x1-x0)) for _ in range(max(1,(x1-x0)//6))}
+            for x in range(x0,x1):
+                for y in range(y0,y1):
+                    c=fold if x in folds or (x-1 in folds and rnd.random()<.5) else coat
+                    if side in('right','left'):
+                        # Toward the back (the right face's left edge, the left face's right edge), soaked through.
+                        f=(x1-1-x)/max(1,x1-x0-1) if side=='right' else (x-x0)/max(1,x1-x0-1)
+                        if f+rnd.uniform(-.15,.15)>.45:c=blood if rnd.random()<.8 else dried
+                    elif side=='back':c=dried if rnd.random()<.7 else blood
+                    elif side=='front' and (x-x0<k or x1-1-x<k) and rnd.random()<.55:c=blood
+                    n=rnd.randint(-5,5);px[x,y]=(max(0,min(255,c[0]+n)),max(0,min(255,c[1]+n)),max(0,min(255,c[2]+n)),255)
+    return im
+
+
 def builds_json():
     """cast_builds.json: each painted sheet whose person is not of the common build, by its texture's name."""
     rows={name:dict(zip(('height','shoulders','depth','limbs'),BUILDS[look.build])) for name,look in sorted(LOOKS.items()) if look.build}
@@ -3125,6 +3153,8 @@ def builds_json():
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');args=parser.parse_args()
     paintings={name:paint(look) for name,look in LOOKS.items()}
+    # 0.4.789, Until Evening, the camp, part 2: the six, cut, from their thin sheets.
+    for who in ('walt','odile','benny','ro','tran','daniel'):paintings[f'literary_lowry_{who}_cut']=cut_sheet(paintings[f'literary_lowry_{who}_thin'],who)
     from draw_backseat_stowaway import paint as stowaway
     paintings['backseat_stowaway']=stowaway()
     # 0.4.171: the tunnel's stooping giant has her own painter (wet hair, butcher paper, no wound); her neck keeps its opaque net.

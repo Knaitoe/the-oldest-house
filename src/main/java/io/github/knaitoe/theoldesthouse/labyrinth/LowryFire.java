@@ -102,6 +102,8 @@ public final class LowryFire {
         if(TornPages.ref(s)!=null)return "page";
         if(s.is(LowryRegistry.LETTER.get()))return "letter";
         if(LowryLast.ours(s,run))return "plate";
+        // 0.4.789: a chair's slat (LowryRegistry.SLAT).
+        if(s.is(LowryRegistry.SLAT.get()))return "slat";
         return null;
     }
     /** A hand on a bin. The reader's camp's burns one of what the hand holds, if it will burn, or says it will not; an empty hand does

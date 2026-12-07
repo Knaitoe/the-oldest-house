@@ -49,7 +49,8 @@ public final class LowryRegistry {
         PLATE=ITEMS.registerSimpleItem("lowry_plate",new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(8).saturationModifier(.6F).alwaysEdible().build())),
         STUB=ITEMS.registerSimpleItem("lowry_stub",new Item.Properties().stacksTo(1)),
         RUDD_CANDY=ITEMS.registerSimpleItem("lowry_rudd_candy",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(4).saturationModifier(.3F).build())),
-        NUTS=ITEMS.registerSimpleItem("lowry_nuts",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(1).saturationModifier(.1F).build()));
+        NUTS=ITEMS.registerSimpleItem("lowry_nuts",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(1).saturationModifier(.1F).build())),
+        SLAT=ITEMS.registerSimpleItem("lowry_slat",new Item.Properties().stacksTo(16));
     /** 0.4.774: a can of soda from the machines, drunk. */
     /** 0.4.788: the count (LowryCount). */
     public static final DeferredItem<LowryCount> COUNT=ITEMS.registerItem("lowry_count",LowryCount::new,new Item.Properties().stacksTo(1));

@@ -9,6 +9,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
@@ -45,6 +47,41 @@ public final class LowryPeople {
     public static final int DOWN=6,STRIKE=7;
     /** 0.4.788, the camp (LowryHours): dead in the chair, slumped, where hunger or the cold left them. */
     public static final int DEAD=8;
+    /**
+     * 0.4.789, the camp, part 2 (client.LiteraryRenderers draws them): eating, a hand to the mouth with what they were given; shivering,
+     * arms wrapped round themselves; lying on their side across two seats, too weak to sit; dead on the floor, on their back; the two who
+     * carry a body, at its head and at its feet, and the body between them; dragging a body by the wrists, and the body dragged; holding
+     * someone down, and held; striking with a slat; kneeling at a body to cut it; standing at the fire with something to cook; and a cut
+     * body, a coat over it to the chin.
+     */
+    public static final int EAT=9,SHIVER=10,ACROSS=11,FLOOR=12,BEAR_HEAD=13,BEAR_FEET=14,BORNE=15,DRAG=16,DRAGGED=17,PIN=18,PINNED=19,SLAT=20,
+        KNEEL=21,COOK=22,CUT=23;
+    /** A body carried: how far apart its two bearers walk, a full-grown body between them (LowryScenes, client.LowryPoseProof), and how
+     * high it is held off the floor. The one who drags a body walks this far from it. */
+    public static final double SPAN=2.2,BORNE_Y=.62,DRAG_GAP=1.45;
+    /** Whether one in this gesture is off any seat they are over: on the floor, carried, carrying, kneeling or standing to a task. */
+    public static boolean offSeat(int gesture){return gesture>=FLOOR&&gesture<=CUT;}
+    /** Whether one in this gesture lies on the floor. The borne body lies as they do, but held up between its bearers. */
+    public static boolean lying(int gesture){return gesture==FLOOR||gesture==DRAGGED||gesture==PINNED||gesture==CUT||gesture==DOWN;}
+    /** What one of them holds in this gesture: eating, what they were given (Daniel a candy bar, the rest crackers); striking, a slat. */
+    public static ItemStack held(int who,int gesture){
+        return switch(gesture){
+            case EAT->new ItemStack(who==DANIEL?LowryRegistry.CANDY.get():LowryRegistry.CRACKERS.get());
+            case SLAT->new ItemStack(LowryRegistry.SLAT.get());
+            default->ItemStack.EMPTY;
+        };
+    }
+    /** The sheet one of them is drawn in, in this gesture and with these marks, or null for their own: one of the six cut, their cut sheet
+     * (a coat laid over them to the chin); otherwise by their marks, as {@link #dressed(int,int)}. */
+    public static @Nullable String dressed(int phase,int gesture,int marks){
+        if(gesture==CUT&&cast(phase)&&ashby(phase-FIRST))return skin(phase)+"_cut";
+        return dressed(phase,marks);
+    }
+    /** One of them held in a gesture, with what that gesture holds in hand. */
+    static void hold(LiteraryActor a,int gesture){
+        if(a.gesture()!=gesture)a.gesture(gesture);
+        var s=held(who(a),gesture);if(!ItemStack.matches(a.getMainHandItem(),s))a.setItemInHand(InteractionHand.MAIN_HAND,s);
+    }
     /** The sheet one of the Ashby six is drawn in for their marks, or null for their own (client.LiteraryRenderers). */
     public static @Nullable String dressed(int phase,int marks){
         if(!cast(phase)||!ashby(phase-FIRST))return null;
@@ -131,7 +168,7 @@ public final class LowryPeople {
     private static boolean on(LiteraryActor a,Vec3 at,float yaw){return a.position().distanceToSqr(at)<.01&&Math.abs(net.minecraft.util.Mth.wrapDegrees(a.getYRot()-yaw))<1;}
     private static void place(LiteraryActor a,Vec3 at,Spot s,int marks){
         if(a.marks()!=marks)a.marks(marks);
-        a.setNoGravity(true);a.setDeltaMovement(Vec3.ZERO);a.moveTo(at.x,at.y,at.z,s.yaw(),0);a.setYBodyRot(s.yaw());a.setYHeadRot(s.yaw());a.gesture(s.gesture());
+        a.setNoGravity(true);a.setDeltaMovement(Vec3.ZERO);a.moveTo(at.x,at.y,at.z,s.yaw(),0);a.setYBodyRot(s.yaw());a.setYHeadRot(s.yaw());hold(a,s.gesture());
     }
     /** 0.4.775 (LowryWatch): one of them set at once at {@code at}, facing {@code yaw}, holding themselves so; made there if missing. */
     static void pose(ServerLevel l,BlockPos base,int who,Vec3 at,float yaw,int gesture){
@@ -162,7 +199,7 @@ public final class LowryPeople {
                 continue;
             }
             if(on(a,at,spot.yaw())){
-                if(a.gesture()!=spot.gesture())a.gesture(spot.gesture());
+                hold(a,spot.gesture());
                 // A look changes only unseen.
                 if(a.marks()!=marks(s,who)&&!LiteraryVignettes.watched(l,a.getEyePosition()))a.marks(marks(s,who));
                 continue;
