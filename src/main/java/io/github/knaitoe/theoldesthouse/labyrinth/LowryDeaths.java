@@ -50,6 +50,8 @@ public final class LowryDeaths {
     private static void die(UntilEvening.Run r,int who,int cause){if(!gone(r,who))r.gone.put(who,new int[]{r.day,cause});}
     /** 0.4.788: one of the reader's camp dead of hunger or cold (LowryHours), their body left where it fell. */
     static void fall(UntilEvening.Run r,int who,int cause){die(r,who,cause);r.bodies.add(who);}
+    /** For tests: one of the six dead of {@code cause}, their body where they were. */
+    public static void fall(BlockPos b,int who,int cause){var r=UntilEvening.run(b);if(r!=null&&who>=0&&who<LowryBox.SIX){fall(r,who,cause);r.share.get(who).clear();}}
     /** 0.4.788: the dead whose bodies lie where they fell, as LowryPeople.State's mask. */
     static long bodies(UntilEvening.Run r){long m=0;for(int w:r.bodies)if(gone(r,w))m|=1L<<w;return m;}
 

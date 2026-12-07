@@ -96,9 +96,9 @@ public final class UntilEveningPeopleTests {
     @GameTest(template="empty",batch="until_evening_people_apart",timeoutTicks=200)
     public static void nobodySitsInsideAnother(GameTestHelper h){
         var states=new java.util.ArrayList<LowryPeople.State>();
-        states.add(new LowryPeople.State(LowryRide.Leg.TO_KIOSK,false,0,false,false,0L,false,0L,0,LowryPeople.ALL_WELL,0L));
+        states.add(new LowryPeople.State(LowryRide.Leg.TO_KIOSK,false,0,false,false,0L,false,0L,0,LowryPeople.ALL_WELL,0L,0L,0L));
         for(int day=0;day<=UntilEvening.LAST;day++)for(boolean evening:new boolean[]{false,true})for(boolean walked:new boolean[]{false,true})
-            states.add(new LowryPeople.State(LowryRide.Leg.AT_BAY,true,day,walked,evening,0L,false,0L,0,LowryPeople.ALL_WELL,0L));
+            states.add(new LowryPeople.State(LowryRide.Leg.AT_BAY,true,day,walked,evening,0L,false,0L,0,LowryPeople.ALL_WELL,0L,0L,0L));
         for(var s:states)for(int a=0;a<LowryPeople.CAST;a++)for(int b=a+1;b<LowryPeople.CAST;b++){
             var sa=LowryPeople.spot(s,a);var sb=LowryPeople.spot(s,b);if(sa==null||sb==null)continue;
             double dx=sa.at().x-sb.at().x,dz=sa.at().z-sb.at().z,apart=Math.sqrt(dx*dx+dz*dz);

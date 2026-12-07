@@ -103,8 +103,9 @@ public final class LowryPeople {
     /** 0.4.777: {@code doors}, whether the bay doors are open on day 19 (LowryLast). 0.4.788: {@code bodies}, the dead of the reader's camp
      * whose bodies lie where they fell, a mask as {@code gone} is (LowryHours); and {@code thin}, how thin each of the six is by how they
      * are, two bits each by who. 0.4.789: {@code how}, how each of the six is (LowryCamp.state), three bits each by who, the dead as well;
-     * and {@code eating}, a mask of those eating their midday meal now. */
-    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating){}
+     * and {@code eating}, a mask of those eating their midday meal now. {@code lies}, where each body of the six lies (LowryScenes), five bits
+     * each by who: the place in the low two, the slot above; and {@code cut}, a mask of the bodies cut. */
+    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating,long lies,long cut){}
     /** 0.4.789: {@code how} with all six well. */
     public static final int ALL_WELL=allWell();
     private static int allWell(){int m=0;for(int w=0;w<6;w++)m|=LowryCamp.WELL<<(3*w);return m;}
@@ -143,7 +144,14 @@ public final class LowryPeople {
         if(who<0||who>=CAST)return null;
         // 0.4.776: the dead are nowhere (LowryDeaths); 0.4.788: but one of the six dead of hunger or cold in the waiting room is left in
         // their chair until they are carried (LowryHours).
-        if((s.gone()>>>who&1L)!=0)return (s.bodies()>>>who&1L)!=0&&ashby(who)&&s.off()&&s.leg()==LowryRide.Leg.AT_BAY?seat(s.day()==0?DAY1[who]:DAY2[who],DEAD):null;
+        // 0.4.789: until it is moved, to the back room's floor or out into the cut (LowryScenes), where it lies cut if it was.
+        if((s.gone()>>>who&1L)!=0){
+            if((s.bodies()>>>who&1L)==0||!ashby(who)||!s.off()||s.leg()!=LowryRide.Leg.AT_BAY)return null;
+            int lie=(int)(s.lies()>>>(5*who)&31);
+            if((lie&3)==LowryScenes.SEAT)return seat(s.day()==0?DAY1[who]:DAY2[who],DEAD);
+            var rest=LowryScenes.rest(lie&3,lie>>>2);
+            return (s.cut()>>>who&1L)!=0?new Spot(rest.at(),rest.yaw(),CUT):rest;
+        }
         if(who==CLERK)return new Spot(Vec3.atBottomCenterOf(CLERK_AT),Direction.WEST.toYRot(),STAND);
         var coach=UntilEvening.origin(s.leg().coach());
         if(who==DRIVER){
