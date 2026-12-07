@@ -7751,5 +7751,14 @@
         "stream": false
       }
     ]
+  },
+  "bleed.repair_visit": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:bleed/repair_visit",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.bleed.repair_visit"
   }
 }

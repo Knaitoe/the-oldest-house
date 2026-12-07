@@ -62,6 +62,7 @@ final class OnwardPlacements {
         r.put(TALL_GRASS,TallGrassSite.GATE.getX(),0,TallGrassSite.GATE.getZ(),NORTH,()->Blocks.SPRUCE_DOOR); // 0.4.349: the field gate in the brush across the road
         r.put(THE_DRAWING,DrawingSite.HALL_DOOR.getX(),0,DrawingSite.HALL_DOOR.getZ(),SOUTH,()->Blocks.SPRUCE_DOOR); // 0.4.407: the meeting hall's door off the square
         r.put(KEPT,KeptSite.ONWARD.getX(),0,KeptSite.ONWARD.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.410: a service door in the hall's north wall
+        r.put(REPAIR_VISIT,RepairSite.ONWARD.getX(),0,RepairSite.ONWARD.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.807: the yard's back gate
         r.put(TETHER,TetherSite.FAR_HATCH.getX(),0,TetherSite.FAR_HATCH.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.779: the far hatch at the hull's end, shut while the reader is out on the line
         r.put(UNTIL_EVENING,LowrySite.ONWARD.getX(),0,LowrySite.ONWARD.getZ(),EAST,OnwardRegistry.SERVICE); // 0.4.770: the service door in the station office's west wall
         r.put(COLD_ROOM,ColdSite.ONWARD.getX(),0,ColdSite.ONWARD.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.754: the kitchen's back door

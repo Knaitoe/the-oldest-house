@@ -1,0 +1,84 @@
+# The Repair Visit (0.4.807)
+
+The first of the three vignettes from the owner's list of December 7 (design:
+[superpowers/specs/2026-12-07-three-vignettes-design.md](superpowers/specs/2026-12-07-three-vignettes-design.md)). The reader is
+expected at a row house with water coming through the kitchen ceiling. The tenant takes them for the repair person. Every repair moves
+the water somewhere else, and the tenant keeps moving dinner ahead of it. The real job is under the house.
+
+It is dealt from return depth 4. It is a Witness source of the understanding kind: pool 99, quota 33, two endings.
+
+## The house (`RepairSite`, `RepairBlock`)
+
+- 31 Weir Terrace: a front room with a nook under the stairs, a kitchen at the back, a yard with brick walls and a back gate. Upstairs
+  are a landing, the front bedroom, a bathroom and a box room. A crawl space runs under the whole ground floor, a block and a half high.
+- The house's own fittings are one block (`repair_fitting`) in thirteen kinds, each with up to four stages. They are drawn by
+  `tools/draw_repair_visit.py`: the bathroom tap, the papered bedroom wall and its skirting board, the front room ceiling, standing water,
+  the board at the stair head, the stopcock, the kitchen table, the low table, a dinner tray, the broom, the hall stand and the doormat.
+  Chairs, the stove, the sink, the beds and the hooks are the cold room's.
+- The job sheet is on the doormat inside the front door (the source). The account is on the hall stand by the door (the end).
+- The house is one shared copy. After two minutes with nobody in it, it is put back as it was.
+
+## Coming in (`RepairVisit.arrive`)
+
+- The tenant says "Oh, thank goodness. Come in, come in.", moves a chair out of the way, and puts a tea towel in the reader's hands.
+  "Sorry about the mess."
+- The first reader in is the repair person. Every later reader is the helper: "Oh, and you've brought your helper."
+- Talking to the tenant gets a line about the evening, the neighbors or the weather. Never the water.
+
+## The water
+
+The water is a chain of leaks. It spreads a step every ten seconds where it is.
+
+| Where the water is | What spreads | The repair that moves it on | Where it goes next |
+|---|---|---|---|
+| Kitchen ceiling | A drip into a pan on the table, a puddle across the kitchen floor | Turn off the bathroom tap | The front bedroom wall |
+| Front bedroom wall | A stain up the paper | Pull off the skirting board, wrap the split pipe in the towel | The stairs, under the carpet |
+| The stairs | Wet treads: slow, squelching, and a sprint slides you down | Lift the board at the stair head, then hit the seized valve | The front room ceiling |
+| Front room ceiling | The ceiling bulges lower | Poke it with anything long (the broom from the kitchen, a stick, a rod, a hoe, a shovel) | The landing ceiling, and the front room floods ankle deep |
+| Landing ceiling | Water across the landing | Nothing in the house | |
+
+- From the stairs on, the doors have swollen. The first try at a shut door only moves it in its frame ("The door sticks in its
+  frame."); a second try soon after opens it.
+- From the front room ceiling on, the landing's plaster has come down low enough to crouch under.
+- The valve is hit (left click), not turned.
+
+## Dinner
+
+- Dinner starts on the kitchen table. Once the kitchen puddle covers six cells, or after the first repair, the tenant carries it to the
+  low table in the front room. When the water reaches the front room ceiling, it goes on a tray on the landing. When the front room
+  floods, it goes on the bed in the front bedroom.
+- The tenant walks it there each time, and says "Sorry about all this." to everyone near.
+
+## The endings
+
+- **The stopcock.** Down the coal hole in the yard, along the crawl space, to the stopcock under the front step. Four stiff turns, and the
+  water stops everywhere at once. Every reader in the house has the ending `turned_it_off_at_the_main`. Then, overhead, through the
+  floor, water patters into a bucket: someone wringing out a towel, twice, and then once more. The standing water dries a cell a second.
+- **Kept mending.** A reader who has been further in than the front room, with a repair made, who goes out of the front door with the
+  water still running has `kept_mending`.
+
+## The account (`RepairTexts.account`)
+
+- Whether the tenant took the reader for the repair person or the helper.
+- Each repair in its order, with who made it and where the water went next.
+- Who went down the coal hole and turned it off, and the towel wrung overhead; or "I left by the front door with the water still
+  running."
+- Where dinner was last served, and that a place was laid for the reader.
+
+## More than one reader
+
+- The house, the water, the tenant and dinner are shared. Any reader's repair moves the water on for everyone.
+- The stopcock ends it for everyone inside, and each account names who turned it.
+- A reader's own record holds whether they were the helper, their towel, and what their account tells.
+
+## Wiring
+
+Witness line, advancement (`account/repair_visit`, a bucket), the stair figure ("the tenant from Weir Terrace"), Pell's forged line,
+the door bleed (water dripping into a pan, behind a door), the miniature note, the together line ("%s was in the house with me."), and
+the onward door in the yard.
+
+## Tests
+
+`RepairVisitTests`: the wiring and depth, the house built whole, the repair person and the helper, every repair moving the water on with
+dinner ahead of it and the house put back, the swollen doors, the stopcock ending it for two readers with the towel wrung, and kept
+mending. Each was seen to fail with its behavior switched off. The group, cast and together sweeps have a Repair Visit case.

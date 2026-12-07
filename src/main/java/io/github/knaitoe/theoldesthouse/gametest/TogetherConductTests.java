@@ -159,6 +159,9 @@ public final class TogetherConductTests {
             if(io.github.knaitoe.theoldesthouse.labyrinth.UntilEvening.places(b).size()>=2)for(var q:f.players)if(b.equals(LiteraryVignettes.base(q,place)))io.github.knaitoe.theoldesthouse.labyrinth.UntilEvening.settle(f.level(place),b,q);},null,c->{});
     }
     @AfterBatch(batch="together_until_evening") public static void untilEveningDone(ServerLevel l){close();}
+    /** 0.4.807: two readers in the one row house, the repair person and the helper. */
+    @GameTest(template="empty",batch="together_repair_visit",timeoutTicks=TIMEOUT) public static void repairVisit(GameTestHelper h){together(h,LabyrinthPlace.REPAIR_VISIT);}
+    @AfterBatch(batch="together_repair_visit") public static void repairVisitDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="together_last_seen",timeoutTicks=TIMEOUT) public static void lastSeen(GameTestHelper h){together(h,LabyrinthPlace.LAST_SEEN);}
     @AfterBatch(batch="together_last_seen") public static void lastSeenDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="together_fallow",timeoutTicks=TIMEOUT) public static void fallow(GameTestHelper h){together(h,LabyrinthPlace.FALLOW);}

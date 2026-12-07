@@ -155,6 +155,9 @@ public final class WitnessAccount {
         COLD_ROOM("cold_room","The back bedroom","understanding","I knelt by a bed in a cold house on a hill and read from a book, while something in the bed said my name."),
         // 0.4.778 (docs/UNTIL_EVENING_0_4_778.md): resolved by riding out of Lowry Transfer; 0.4.794, by being eaten there (LowryPick); 0.4.795,
         // by walking on into the snow past the cut (LowrySnow). Walking the cut and coming back resolves nothing.
+        // 0.4.807 (docs/REPAIR_VISIT_0_4_807.md): resolved by the account on the hall stand, ready to everyone in the house when the stopcock
+        // is turned, and to a reader who goes out of the front door with the water still running after a repair.
+        REPAIR_VISIT("repair_visit","The repair visit","understanding","I went to a row house to mend a leak. Every repair I made moved the water somewhere else, and the tenant kept moving dinner."),
         UNTIL_EVENING("until_evening","Until evening","survival","I rode a night coach into a snowstorm and stepped down at a terminal where the road had closed. The board counted nineteen days. My receipt was dated the night I rode in.");
         public final String id, title, kind, text;
         Story(String id,String title,String kind,String text){this.id=id;this.title=title;this.kind=kind;this.text=text;}

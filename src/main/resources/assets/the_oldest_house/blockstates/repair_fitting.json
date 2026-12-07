@@ -1,0 +1,784 @@
+{
+  "variants": {
+    "facing=north,kind=tap,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/tap_0"
+    },
+    "facing=north,kind=tap,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/tap_1"
+    },
+    "facing=north,kind=tap,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/tap_2"
+    },
+    "facing=north,kind=tap,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/tap_2"
+    },
+    "facing=north,kind=wall,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/wall_0"
+    },
+    "facing=north,kind=wall,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/wall_1"
+    },
+    "facing=north,kind=wall,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/wall_2"
+    },
+    "facing=north,kind=wall,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/wall_3"
+    },
+    "facing=north,kind=skirting,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/skirting_0"
+    },
+    "facing=north,kind=skirting,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/skirting_1"
+    },
+    "facing=north,kind=skirting,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/skirting_2"
+    },
+    "facing=north,kind=skirting,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/skirting_2"
+    },
+    "facing=north,kind=sag,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/sag_0"
+    },
+    "facing=north,kind=sag,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/sag_1"
+    },
+    "facing=north,kind=sag,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/sag_2"
+    },
+    "facing=north,kind=sag,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/sag_3"
+    },
+    "facing=north,kind=puddle,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/puddle_0"
+    },
+    "facing=north,kind=puddle,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/puddle_1"
+    },
+    "facing=north,kind=puddle,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/puddle_2"
+    },
+    "facing=north,kind=puddle,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/puddle_2"
+    },
+    "facing=north,kind=board,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/board_0"
+    },
+    "facing=north,kind=board,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/board_1"
+    },
+    "facing=north,kind=board,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/board_2"
+    },
+    "facing=north,kind=board,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/board_2"
+    },
+    "facing=north,kind=stopcock,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_0"
+    },
+    "facing=north,kind=stopcock,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_1"
+    },
+    "facing=north,kind=stopcock,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_2"
+    },
+    "facing=north,kind=stopcock,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_3"
+    },
+    "facing=north,kind=table,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/table_0"
+    },
+    "facing=north,kind=table,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/table_1"
+    },
+    "facing=north,kind=table,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/table_2"
+    },
+    "facing=north,kind=table,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/table_3"
+    },
+    "facing=north,kind=low_table,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/low_table_0"
+    },
+    "facing=north,kind=low_table,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/low_table_1"
+    },
+    "facing=north,kind=low_table,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/low_table_1"
+    },
+    "facing=north,kind=low_table,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/low_table_1"
+    },
+    "facing=north,kind=tray,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/tray_0"
+    },
+    "facing=north,kind=tray,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/tray_1"
+    },
+    "facing=north,kind=tray,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/tray_1"
+    },
+    "facing=north,kind=tray,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/tray_1"
+    },
+    "facing=north,kind=broom,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/broom_0"
+    },
+    "facing=north,kind=broom,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/broom_1"
+    },
+    "facing=north,kind=broom,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/broom_1"
+    },
+    "facing=north,kind=broom,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/broom_1"
+    },
+    "facing=north,kind=hall_stand,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0"
+    },
+    "facing=north,kind=hall_stand,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0"
+    },
+    "facing=north,kind=hall_stand,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0"
+    },
+    "facing=north,kind=hall_stand,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0"
+    },
+    "facing=north,kind=doormat,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/doormat_0"
+    },
+    "facing=north,kind=doormat,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/doormat_1"
+    },
+    "facing=north,kind=doormat,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/doormat_1"
+    },
+    "facing=north,kind=doormat,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/doormat_1"
+    },
+    "facing=east,kind=tap,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/tap_0",
+      "y": 90
+    },
+    "facing=east,kind=tap,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/tap_1",
+      "y": 90
+    },
+    "facing=east,kind=tap,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/tap_2",
+      "y": 90
+    },
+    "facing=east,kind=tap,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/tap_2",
+      "y": 90
+    },
+    "facing=east,kind=wall,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/wall_0",
+      "y": 90
+    },
+    "facing=east,kind=wall,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/wall_1",
+      "y": 90
+    },
+    "facing=east,kind=wall,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/wall_2",
+      "y": 90
+    },
+    "facing=east,kind=wall,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/wall_3",
+      "y": 90
+    },
+    "facing=east,kind=skirting,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/skirting_0",
+      "y": 90
+    },
+    "facing=east,kind=skirting,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/skirting_1",
+      "y": 90
+    },
+    "facing=east,kind=skirting,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/skirting_2",
+      "y": 90
+    },
+    "facing=east,kind=skirting,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/skirting_2",
+      "y": 90
+    },
+    "facing=east,kind=sag,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/sag_0",
+      "y": 90
+    },
+    "facing=east,kind=sag,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/sag_1",
+      "y": 90
+    },
+    "facing=east,kind=sag,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/sag_2",
+      "y": 90
+    },
+    "facing=east,kind=sag,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/sag_3",
+      "y": 90
+    },
+    "facing=east,kind=puddle,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/puddle_0",
+      "y": 90
+    },
+    "facing=east,kind=puddle,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/puddle_1",
+      "y": 90
+    },
+    "facing=east,kind=puddle,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/puddle_2",
+      "y": 90
+    },
+    "facing=east,kind=puddle,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/puddle_2",
+      "y": 90
+    },
+    "facing=east,kind=board,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/board_0",
+      "y": 90
+    },
+    "facing=east,kind=board,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/board_1",
+      "y": 90
+    },
+    "facing=east,kind=board,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/board_2",
+      "y": 90
+    },
+    "facing=east,kind=board,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/board_2",
+      "y": 90
+    },
+    "facing=east,kind=stopcock,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_0",
+      "y": 90
+    },
+    "facing=east,kind=stopcock,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_1",
+      "y": 90
+    },
+    "facing=east,kind=stopcock,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_2",
+      "y": 90
+    },
+    "facing=east,kind=stopcock,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_3",
+      "y": 90
+    },
+    "facing=east,kind=table,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/table_0",
+      "y": 90
+    },
+    "facing=east,kind=table,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/table_1",
+      "y": 90
+    },
+    "facing=east,kind=table,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/table_2",
+      "y": 90
+    },
+    "facing=east,kind=table,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/table_3",
+      "y": 90
+    },
+    "facing=east,kind=low_table,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/low_table_0",
+      "y": 90
+    },
+    "facing=east,kind=low_table,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/low_table_1",
+      "y": 90
+    },
+    "facing=east,kind=low_table,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/low_table_1",
+      "y": 90
+    },
+    "facing=east,kind=low_table,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/low_table_1",
+      "y": 90
+    },
+    "facing=east,kind=tray,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/tray_0",
+      "y": 90
+    },
+    "facing=east,kind=tray,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/tray_1",
+      "y": 90
+    },
+    "facing=east,kind=tray,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/tray_1",
+      "y": 90
+    },
+    "facing=east,kind=tray,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/tray_1",
+      "y": 90
+    },
+    "facing=east,kind=broom,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/broom_0",
+      "y": 90
+    },
+    "facing=east,kind=broom,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/broom_1",
+      "y": 90
+    },
+    "facing=east,kind=broom,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/broom_1",
+      "y": 90
+    },
+    "facing=east,kind=broom,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/broom_1",
+      "y": 90
+    },
+    "facing=east,kind=hall_stand,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0",
+      "y": 90
+    },
+    "facing=east,kind=hall_stand,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0",
+      "y": 90
+    },
+    "facing=east,kind=hall_stand,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0",
+      "y": 90
+    },
+    "facing=east,kind=hall_stand,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0",
+      "y": 90
+    },
+    "facing=east,kind=doormat,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/doormat_0",
+      "y": 90
+    },
+    "facing=east,kind=doormat,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/doormat_1",
+      "y": 90
+    },
+    "facing=east,kind=doormat,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/doormat_1",
+      "y": 90
+    },
+    "facing=east,kind=doormat,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/doormat_1",
+      "y": 90
+    },
+    "facing=south,kind=tap,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/tap_0",
+      "y": 180
+    },
+    "facing=south,kind=tap,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/tap_1",
+      "y": 180
+    },
+    "facing=south,kind=tap,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/tap_2",
+      "y": 180
+    },
+    "facing=south,kind=tap,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/tap_2",
+      "y": 180
+    },
+    "facing=south,kind=wall,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/wall_0",
+      "y": 180
+    },
+    "facing=south,kind=wall,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/wall_1",
+      "y": 180
+    },
+    "facing=south,kind=wall,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/wall_2",
+      "y": 180
+    },
+    "facing=south,kind=wall,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/wall_3",
+      "y": 180
+    },
+    "facing=south,kind=skirting,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/skirting_0",
+      "y": 180
+    },
+    "facing=south,kind=skirting,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/skirting_1",
+      "y": 180
+    },
+    "facing=south,kind=skirting,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/skirting_2",
+      "y": 180
+    },
+    "facing=south,kind=skirting,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/skirting_2",
+      "y": 180
+    },
+    "facing=south,kind=sag,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/sag_0",
+      "y": 180
+    },
+    "facing=south,kind=sag,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/sag_1",
+      "y": 180
+    },
+    "facing=south,kind=sag,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/sag_2",
+      "y": 180
+    },
+    "facing=south,kind=sag,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/sag_3",
+      "y": 180
+    },
+    "facing=south,kind=puddle,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/puddle_0",
+      "y": 180
+    },
+    "facing=south,kind=puddle,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/puddle_1",
+      "y": 180
+    },
+    "facing=south,kind=puddle,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/puddle_2",
+      "y": 180
+    },
+    "facing=south,kind=puddle,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/puddle_2",
+      "y": 180
+    },
+    "facing=south,kind=board,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/board_0",
+      "y": 180
+    },
+    "facing=south,kind=board,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/board_1",
+      "y": 180
+    },
+    "facing=south,kind=board,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/board_2",
+      "y": 180
+    },
+    "facing=south,kind=board,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/board_2",
+      "y": 180
+    },
+    "facing=south,kind=stopcock,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_0",
+      "y": 180
+    },
+    "facing=south,kind=stopcock,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_1",
+      "y": 180
+    },
+    "facing=south,kind=stopcock,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_2",
+      "y": 180
+    },
+    "facing=south,kind=stopcock,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_3",
+      "y": 180
+    },
+    "facing=south,kind=table,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/table_0",
+      "y": 180
+    },
+    "facing=south,kind=table,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/table_1",
+      "y": 180
+    },
+    "facing=south,kind=table,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/table_2",
+      "y": 180
+    },
+    "facing=south,kind=table,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/table_3",
+      "y": 180
+    },
+    "facing=south,kind=low_table,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/low_table_0",
+      "y": 180
+    },
+    "facing=south,kind=low_table,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/low_table_1",
+      "y": 180
+    },
+    "facing=south,kind=low_table,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/low_table_1",
+      "y": 180
+    },
+    "facing=south,kind=low_table,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/low_table_1",
+      "y": 180
+    },
+    "facing=south,kind=tray,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/tray_0",
+      "y": 180
+    },
+    "facing=south,kind=tray,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/tray_1",
+      "y": 180
+    },
+    "facing=south,kind=tray,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/tray_1",
+      "y": 180
+    },
+    "facing=south,kind=tray,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/tray_1",
+      "y": 180
+    },
+    "facing=south,kind=broom,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/broom_0",
+      "y": 180
+    },
+    "facing=south,kind=broom,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/broom_1",
+      "y": 180
+    },
+    "facing=south,kind=broom,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/broom_1",
+      "y": 180
+    },
+    "facing=south,kind=broom,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/broom_1",
+      "y": 180
+    },
+    "facing=south,kind=hall_stand,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0",
+      "y": 180
+    },
+    "facing=south,kind=hall_stand,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0",
+      "y": 180
+    },
+    "facing=south,kind=hall_stand,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0",
+      "y": 180
+    },
+    "facing=south,kind=hall_stand,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0",
+      "y": 180
+    },
+    "facing=south,kind=doormat,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/doormat_0",
+      "y": 180
+    },
+    "facing=south,kind=doormat,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/doormat_1",
+      "y": 180
+    },
+    "facing=south,kind=doormat,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/doormat_1",
+      "y": 180
+    },
+    "facing=south,kind=doormat,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/doormat_1",
+      "y": 180
+    },
+    "facing=west,kind=tap,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/tap_0",
+      "y": 270
+    },
+    "facing=west,kind=tap,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/tap_1",
+      "y": 270
+    },
+    "facing=west,kind=tap,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/tap_2",
+      "y": 270
+    },
+    "facing=west,kind=tap,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/tap_2",
+      "y": 270
+    },
+    "facing=west,kind=wall,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/wall_0",
+      "y": 270
+    },
+    "facing=west,kind=wall,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/wall_1",
+      "y": 270
+    },
+    "facing=west,kind=wall,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/wall_2",
+      "y": 270
+    },
+    "facing=west,kind=wall,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/wall_3",
+      "y": 270
+    },
+    "facing=west,kind=skirting,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/skirting_0",
+      "y": 270
+    },
+    "facing=west,kind=skirting,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/skirting_1",
+      "y": 270
+    },
+    "facing=west,kind=skirting,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/skirting_2",
+      "y": 270
+    },
+    "facing=west,kind=skirting,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/skirting_2",
+      "y": 270
+    },
+    "facing=west,kind=sag,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/sag_0",
+      "y": 270
+    },
+    "facing=west,kind=sag,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/sag_1",
+      "y": 270
+    },
+    "facing=west,kind=sag,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/sag_2",
+      "y": 270
+    },
+    "facing=west,kind=sag,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/sag_3",
+      "y": 270
+    },
+    "facing=west,kind=puddle,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/puddle_0",
+      "y": 270
+    },
+    "facing=west,kind=puddle,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/puddle_1",
+      "y": 270
+    },
+    "facing=west,kind=puddle,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/puddle_2",
+      "y": 270
+    },
+    "facing=west,kind=puddle,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/puddle_2",
+      "y": 270
+    },
+    "facing=west,kind=board,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/board_0",
+      "y": 270
+    },
+    "facing=west,kind=board,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/board_1",
+      "y": 270
+    },
+    "facing=west,kind=board,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/board_2",
+      "y": 270
+    },
+    "facing=west,kind=board,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/board_2",
+      "y": 270
+    },
+    "facing=west,kind=stopcock,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_0",
+      "y": 270
+    },
+    "facing=west,kind=stopcock,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_1",
+      "y": 270
+    },
+    "facing=west,kind=stopcock,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_2",
+      "y": 270
+    },
+    "facing=west,kind=stopcock,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/stopcock_3",
+      "y": 270
+    },
+    "facing=west,kind=table,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/table_0",
+      "y": 270
+    },
+    "facing=west,kind=table,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/table_1",
+      "y": 270
+    },
+    "facing=west,kind=table,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/table_2",
+      "y": 270
+    },
+    "facing=west,kind=table,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/table_3",
+      "y": 270
+    },
+    "facing=west,kind=low_table,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/low_table_0",
+      "y": 270
+    },
+    "facing=west,kind=low_table,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/low_table_1",
+      "y": 270
+    },
+    "facing=west,kind=low_table,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/low_table_1",
+      "y": 270
+    },
+    "facing=west,kind=low_table,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/low_table_1",
+      "y": 270
+    },
+    "facing=west,kind=tray,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/tray_0",
+      "y": 270
+    },
+    "facing=west,kind=tray,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/tray_1",
+      "y": 270
+    },
+    "facing=west,kind=tray,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/tray_1",
+      "y": 270
+    },
+    "facing=west,kind=tray,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/tray_1",
+      "y": 270
+    },
+    "facing=west,kind=broom,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/broom_0",
+      "y": 270
+    },
+    "facing=west,kind=broom,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/broom_1",
+      "y": 270
+    },
+    "facing=west,kind=broom,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/broom_1",
+      "y": 270
+    },
+    "facing=west,kind=broom,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/broom_1",
+      "y": 270
+    },
+    "facing=west,kind=hall_stand,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0",
+      "y": 270
+    },
+    "facing=west,kind=hall_stand,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0",
+      "y": 270
+    },
+    "facing=west,kind=hall_stand,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0",
+      "y": 270
+    },
+    "facing=west,kind=hall_stand,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/hall_stand_0",
+      "y": 270
+    },
+    "facing=west,kind=doormat,stage=0": {
+      "model": "the_oldest_house:block/repair_visit/doormat_0",
+      "y": 270
+    },
+    "facing=west,kind=doormat,stage=1": {
+      "model": "the_oldest_house:block/repair_visit/doormat_1",
+      "y": 270
+    },
+    "facing=west,kind=doormat,stage=2": {
+      "model": "the_oldest_house:block/repair_visit/doormat_1",
+      "y": 270
+    },
+    "facing=west,kind=doormat,stage=3": {
+      "model": "the_oldest_house:block/repair_visit/doormat_1",
+      "y": 270
+    }
+  }
+}

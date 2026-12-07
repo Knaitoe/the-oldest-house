@@ -1,0 +1,231 @@
+package io.github.knaitoe.theoldesthouse.labyrinth;
+
+import io.github.knaitoe.theoldesthouse.labyrinth.RepairBlock.Kind;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * 0.4.807, the Repair Visit (docs/REPAIR_VISIT_0_4_807.md): a two-story row house, built whole in its interior slot, with the night
+ * over its back yard. The House's door is its front door, in the south wall at (0, 0, 0).
+ * <p>
+ * Downstairs, the front room, with the stair rising north along its east side, and through the door in its north wall the kitchen,
+ * the back door, and the yard behind its walls. Upstairs, the landing at the stair's head, the front bedroom over the front room, the
+ * bathroom over the kitchen, and a box room behind it. Under the floor, the crawl space, one and a half high, from the coal hole in the
+ * yard to the stopcock under the front step. The walls, boards and plaster are the cold room's (ColdRegistry); the fittings that
+ * change are the house's own (RepairBlock).
+ * <p>
+ * All positions are relative to the place's base, the floor inside the front door; north is negative z.
+ */
+public final class RepairSite {
+    private RepairSite(){}
+    private static final int F=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
+    public static final int WEST=-7,EAST=5,NORTH=-25,BOTTOM=-5,TOP=9,SOUTH=0;
+    /** An area of the house: its air from (x0,y0,z0) to (x1,y1,z1), standing on y0. */
+    public record Area(String name,int x0,int y0,int z0,int x1,int y1,int z1){
+        public boolean contains(Vec3 r){return r.x>=x0&&r.x<x1+1&&r.z>=z0&&r.z<z1+1&&r.y>y0-1&&r.y<y1+1;}
+        boolean holds(int x,int y,int z){return x>=x0&&x<=x1&&y>=y0&&y<=y1&&z>=z0&&z<=z1;}
+    }
+    public static final Area FRONT=new Area("front room",-5,0,-7,1,2,-1),NOOK=new Area("front room",2,0,-7,3,2,-6),
+        KITCHEN=new Area("kitchen",-5,0,-14,3,2,-9),YARD=new Area("yard",-5,0,-23,3,8,-16),
+        STAIR=new Area("stair",2,0,-5,3,6,-1),LANDING=new Area("landing",2,4,-14,3,6,-6),
+        FRONT_BEDROOM=new Area("front bedroom",-5,4,-7,0,6,-1),BATHROOM=new Area("bathroom",-2,4,-11,0,6,-9),
+        BOX_ROOM=new Area("box room",-5,4,-14,0,6,-13),CRAWL=new Area("crawl space",-5,-3,-17,3,-3,-1);
+    public static final List<Area> ROOMS=List.of(FRONT,NOOK,KITCHEN,STAIR,LANDING,FRONT_BEDROOM,BATHROOM,BOX_ROOM);
+    /** Whether a position is in the house above ground, or in the crawl space, or anywhere of the place's at all. */
+    public static boolean indoors(Vec3 r){for(var a:ROOMS)if(a.contains(r))return true;return false;}
+    public static boolean under(Vec3 r){return r.x>=CRAWL.x0()&&r.x<CRAWL.x1()+1&&r.z>=CRAWL.z0()&&r.z<CRAWL.z1()+1&&r.y>=-3.01&&r.y<-1;}
+    /** The doors: the kitchen's off the front room, the back door, the front bedroom's, the bathroom's and the box room's off the landing. */
+    public static final BlockPos KITCHEN_DOOR=new BlockPos(-1,0,-8),BACK_DOOR=new BlockPos(0,0,-15),BEDROOM_DOOR=new BlockPos(1,4,-6),
+        BATH_DOOR=new BlockPos(1,4,-10),BOX_DOOR=new BlockPos(1,4,-13);
+    public static final List<BlockPos> DOORS=List.of(KITCHEN_DOOR,BACK_DOOR,BEDROOM_DOOR,BATH_DOOR,BOX_DOOR);
+    /** The n-th tread (from nought) stands at y n, z -2-n, over the stair's two columns. */
+    public static final int TREADS=4;
+    public static boolean onStair(Vec3 r){return r.x>=2&&r.x<4&&r.z>=-6&&r.z<-1&&r.y>=0&&r.y<4.6;}
+
+    // ------------------------------------------------------------------------------------------------ the fittings
+    /** Inside the front door: the doormat, with the job sheet on it (the source); the hall stand beside the door (the account). */
+    public static final BlockPos DOORMAT=new BlockPos(0,-1,-1),HALL_STAND=new BlockPos(-2,0,-1),HOOKS=new BlockPos(1,1,-1);
+    public static final BlockPos SOURCE=DOORMAT,ENDING=HALL_STAND;
+    /** The chair in the way inside the door, and where it is moved to. */
+    public static final BlockPos CHAIR=new BlockPos(-1,0,-2),CHAIR_MOVED=new BlockPos(-5,0,-2);
+    /** The front room's low table under the middle of its ceiling, and that ceiling: the cells that sag. */
+    public static final BlockPos LOW_TABLE=new BlockPos(-3,0,-4);
+    public static final List<BlockPos> SAG=List.of(new BlockPos(-3,3,-4),new BlockPos(-2,3,-4),new BlockPos(-3,3,-5),new BlockPos(-2,3,-5),new BlockPos(-3,3,-3),new BlockPos(-2,3,-3));
+    /** The kitchen: the table under the drip, the drip in the ceiling over it, its chairs, the stove, the sink and the broom. */
+    public static final BlockPos TABLE=new BlockPos(-1,0,-11),DRIP=new BlockPos(-1,3,-11),STOVE=new BlockPos(-4,0,-14),SINK=new BlockPos(-3,0,-14),BROOM=new BlockPos(3,0,-9);
+    /** The bathroom's basin, over the kitchen table. */
+    public static final BlockPos TAP=new BlockPos(-1,4,-11);
+    /** The front bedroom's north wall, which the bathroom's pipe runs through; the skirting over the pipe; where the stain starts. */
+    public static final int STAIN_Z=-8;
+    public static final BlockPos SKIRTING=new BlockPos(-2,4,-8),STAIN_FROM=new BlockPos(-2,5,-8);
+    /** The bed in the front bedroom, its head and foot, and where dinner goes on it. */
+    public static final BlockPos BED_HEAD=new BlockPos(-5,4,-3),BED_FOOT=new BlockPos(-4,4,-3),BED_TRAY=new BlockPos(-4,5,-3);
+    public static final BlockPos BOX_HEAD=new BlockPos(-5,4,-14),BOX_FOOT=new BlockPos(-4,4,-14);
+    /** The landing's top board, at the stair's head, over the stop valve; where dinner goes on the landing. */
+    public static final BlockPos BOARD=new BlockPos(2,3,-6),LANDING_TRAY=new BlockPos(3,4,-11);
+    /** Where the landing's plaster comes down once it sags: half a block lower over these. */
+    public static final List<BlockPos> LOW_CEILING=List.of(new BlockPos(2,5,-8),new BlockPos(3,5,-8),new BlockPos(2,5,-9),new BlockPos(3,5,-9),new BlockPos(2,5,-10),new BlockPos(3,5,-10));
+    /** The coal hole's hatch in the yard, the ladder under it, and the stopcock under the front step. */
+    public static final BlockPos HATCH=new BlockPos(2,-1,-17),STOPCOCK=new BlockPos(0,-3,-1);
+    /** The way on: the yard's back gate. */
+    public static final BlockPos ONWARD=new BlockPos(-2,0,-24);
+    /** Where the resident keeps with dinner in each of its places: the kitchen, the front room, the landing, the front bedroom. */
+    public static final BlockPos[] RESIDENT={new BlockPos(-3,0,-12),new BlockPos(-4,0,-5),new BlockPos(2,4,-12),new BlockPos(-2,4,-3)};
+    /** The ways between those places, each a run of points walked straight from one to the next. */
+    public static final Vec3[][] CARRY={
+        {new Vec3(-2.5,0,-11.5),new Vec3(-.5,0,-9.5),new Vec3(-.5,0,-6.5),new Vec3(-3.5,0,-4.5)},
+        {new Vec3(-3.5,0,-4.5),new Vec3(-.5,0,-.5),new Vec3(2.5,0,-.5),new Vec3(2.5,4,-5.5),new Vec3(2.5,4,-11.5)},
+        {new Vec3(2.5,4,-11.5),new Vec3(2.5,4,-5.5),new Vec3(-.5,4,-5.5),new Vec3(-1.5,4,-3.5)}};
+
+    /** The floor cells of the kitchen the puddle spreads over, nearest the drip first. */
+    public static List<BlockPos> kitchenFloor(){
+        var out=new ArrayList<BlockPos>();
+        for(int x=KITCHEN.x0();x<=KITCHEN.x1();x++)for(int z=KITCHEN.z0();z<=KITCHEN.z1();z++)out.add(new BlockPos(x,0,z));
+        out.sort(Comparator.comparingDouble((BlockPos c)->c.distSqr(new BlockPos(TABLE.getX(),0,TABLE.getZ()))).thenComparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ));
+        return out;
+    }
+    /** The front bedroom's north wall, the stain's start first. */
+    public static List<BlockPos> stainWall(){
+        var out=new ArrayList<BlockPos>();
+        for(int x=FRONT_BEDROOM.x0();x<=FRONT_BEDROOM.x1();x++)for(int y=4;y<=6;y++)if(!(x==SKIRTING.getX()&&y==SKIRTING.getY()))out.add(new BlockPos(x,y,STAIN_Z));
+        out.sort(Comparator.comparingDouble((BlockPos c)->c.distSqr(STAIN_FROM)).thenComparingInt(BlockPos::getX).thenComparingInt(BlockPos::getY));
+        return out;
+    }
+    /** The front room's floor, flooded ankle deep once its ceiling has burst. */
+    public static List<BlockPos> frontFloor(){
+        var out=new ArrayList<BlockPos>();
+        for(var a:List.of(FRONT,NOOK))for(int x=a.x0();x<=a.x1();x++)for(int z=a.z0();z<=a.z1();z++)out.add(new BlockPos(x,0,z));
+        return out;
+    }
+
+    // ------------------------------------------------------------------------------------------------ building
+    private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.set(l,b.offset(x,y,z),s,F);}
+    private static void set(ServerLevel l,BlockPos b,BlockPos at,BlockState s){BuildBlocks.set(l,b.offset(at),s,F);}
+    private static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){NovelRooms.box(l,b,x0,y0,z0,x1,y1,z1,s);}
+    private static void air(ServerLevel l,BlockPos b,Area a){box(l,b,a.x0(),a.y0(),a.z0(),a.x1(),a.y1(),a.z1(),AIR);}
+    public static BlockState mat(String name){return ColdSite.mat(name);}
+    static BlockState fit(Kind kind,Direction facing,int stage){return RepairBlock.of(kind,facing,stage);}
+    static BlockState cold(ColdBlock.Kind kind,Direction facing){return ColdBlock.of(kind,facing);}
+    private static final BlockState AIR=Blocks.AIR.defaultBlockState(),NIGHT=Blocks.BLACK_CONCRETE.defaultBlockState(),EARTH=Blocks.COARSE_DIRT.defaultBlockState();
+    private static final Direction N=Direction.NORTH,S=Direction.SOUTH,E=Direction.EAST,W=Direction.WEST;
+
+    /** The house as it is before anything has happened in it: dry upstairs, the drip in the kitchen ceiling, dinner on the kitchen table. */
+    public static void build(ServerLevel l,BlockPos b){
+        box(l,b,WEST,BOTTOM,NORTH,EAST,TOP,SOUTH,NIGHT);
+        box(l,b,WEST,BOTTOM,NORTH,EAST,-1,SOUTH,EARTH);
+        box(l,b,-6,-1,-16,4,8,0,mat("brick"));
+        for(var a:List.of(FRONT,NOOK,KITCHEN,STAIR,LANDING,FRONT_BEDROOM,BATHROOM,BOX_ROOM,YARD))air(l,b,a);
+        floors(l,b);stair(l,b);yard(l,b);crawl(l,b);
+        for(var d:DOORS)door(l,b,d);
+        downstairs(l,b);upstairs(l,b);
+    }
+    /**
+     * The paper on the walls, the boards and linoleum underfoot, the plaster overhead: downstairs' ceilings are the upstairs floor's
+     * underside, so they are laid last and the rooms over them have their carpet laid on top.
+     */
+    private static void floors(ServerLevel l,BlockPos b){
+        for(int pass=0;pass<3;pass++)for(var a:ROOMS){
+            for(int x=a.x0()-1;x<=a.x1()+1;x++)for(int z=a.z0()-1;z<=a.z1()+1;z++)for(int y=a.y0()-1;y<=a.y1()+1;y++){
+                if(open(x,y,z))continue;
+                boolean over=x>=a.x0()&&x<=a.x1()&&z>=a.z0()&&z<=a.z1();
+                if(pass==0&&y>=a.y0()&&y<=a.y1()&&z!=-15)set(l,b,x,y,z,mat("paper"));
+                if(pass==1&&over&&y==a.y0()-1)set(l,b,x,y,z,a==KITCHEN?mat("lino"):a==LANDING?mat("runner"):mat("boards"));
+                if(pass==2&&over&&y==a.y1()+1)set(l,b,x,y,z,mat("plaster"));
+            }
+        }
+        for(var a:List.of(FRONT_BEDROOM,BOX_ROOM,BATHROOM))box(l,b,a.x0(),4,a.z0(),a.x1(),4,a.z1(),(a==BATHROOM?Blocks.LIGHT_GRAY_CARPET:Blocks.BROWN_CARPET).defaultBlockState());
+        for(int x=LANDING.x0();x<=LANDING.x1();x++)for(int z=LANDING.z0();z<=LANDING.z1();z++)set(l,b,x,3,z,mat("runner"));
+    }
+    /** Whether a cell is open by the plan; the build is worked out from the plan, never read back from the world. */
+    static boolean open(int x,int y,int z){
+        for(var a:ROOMS)if(a.holds(x,y,z))return true;
+        for(var d:DOORS)if(x==d.getX()&&z==d.getZ()&&(y==d.getY()||y==d.getY()+1))return true;
+        return x==0&&z==0&&(y==0||y==1);
+    }
+    /** The stair up the front room's east side, under it filled, the boards over the hall at its foot, and the treads' runner. */
+    private static void stair(ServerLevel l,BlockPos b){
+        for(int n=0;n<TREADS;n++)for(int x=2;x<=3;x++){
+            int z=-2-n;
+            for(int y=0;y<n;y++)set(l,b,x,y,z,mat("boards"));
+            set(l,b,x,n,z,ColdRegistry.TREADS.get().defaultBlockState().setValue(StairBlock.FACING,N));
+        }
+        for(int x=2;x<=3;x++){set(l,b,x,3,-1,mat("plaster"));set(l,b,x,3,-2,mat("plaster"));set(l,b,x,4,-1,mat("paper"));set(l,b,x,4,-2,mat("paper"));}
+        set(l,b,BOARD,fit(Kind.BOARD,N,0));
+    }
+    private static void door(ServerLevel l,BlockPos b,BlockPos at){
+        var facing=at.getZ()==-8||at.getZ()==-15?N:W;
+        var s=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,facing).setValue(DoorBlock.HINGE,DoorHingeSide.LEFT).setValue(DoorBlock.OPEN,false);
+        set(l,b,at,s.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,at.above(),s.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
+    }
+    /** The yard: flags underfoot, its walls, the coal hole's hatch, the back gate's place, a lantern either side. */
+    private static void yard(ServerLevel l,BlockPos b){
+        box(l,b,-6,-1,-24,4,-1,-16,mat("flags"));
+        box(l,b,-6,0,-24,-6,2,-16,mat("brick"));box(l,b,4,0,-24,4,2,-16,mat("brick"));box(l,b,-6,0,-24,4,2,-24,mat("brick"));
+        set(l,b,HATCH,Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING,S).setValue(TrapDoorBlock.HALF,Half.TOP).setValue(TrapDoorBlock.OPEN,false));
+        set(l,b,-4,0,-22,Blocks.LANTERN.defaultBlockState());set(l,b,3,0,-21,Blocks.LANTERN.defaultBlockState());
+        set(l,b,-3,0,-17,Blocks.COMPOSTER.defaultBlockState());
+    }
+    /** Under the floor: earth below, the joists (half a block) overhead, the shaft down from the coal hole with its ladder, the main. */
+    private static void crawl(ServerLevel l,BlockPos b){
+        air(l,b,CRAWL);
+        var joist=Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP);
+        for(int x=CRAWL.x0();x<=CRAWL.x1();x++)for(int z=CRAWL.z0();z<=CRAWL.z1();z++)set(l,b,x,-2,z,joist);
+        for(int y=-3;y<=-2;y++)set(l,b,HATCH.getX(),y,HATCH.getZ(),Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,S));
+        set(l,b,HATCH.getX(),-2,HATCH.getZ()+1,joist);
+        for(int z=-2;z>=-16;z--)set(l,b,-5,-3,z,Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS,Direction.Axis.Z));
+        set(l,b,STOPCOCK,fit(Kind.STOPCOCK,N,0));
+    }
+    private static void downstairs(ServerLevel l,BlockPos b){
+        set(l,b,DOORMAT,fit(Kind.DOORMAT,N,0));
+        set(l,b,HALL_STAND,fit(Kind.HALL_STAND,N,0));
+        set(l,b,HOOKS,cold(ColdBlock.Kind.HOOKS,N));
+        set(l,b,CHAIR,cold(ColdBlock.Kind.CHAIR,S));
+        set(l,b,LOW_TABLE,fit(Kind.LOW_TABLE,N,0));
+        for(var c:SAG)set(l,b,c,fit(Kind.SAG,N,0));
+        set(l,b,-4,2,-2,cold(ColdBlock.Kind.BULB,N));set(l,b,1,2,-12,cold(ColdBlock.Kind.BULB,N));
+        set(l,b,TABLE,fit(Kind.TABLE,N,3));
+        set(l,b,TABLE.west(),cold(ColdBlock.Kind.CHAIR,E));set(l,b,TABLE.east(),cold(ColdBlock.Kind.CHAIR,W));
+        set(l,b,STOVE,cold(ColdBlock.Kind.STOVE,S));set(l,b,SINK,cold(ColdBlock.Kind.SINK,S));
+        set(l,b,BROOM,fit(Kind.BROOM,N,0));
+    }
+    private static void upstairs(ServerLevel l,BlockPos b){
+        for(var c:stainWall())set(l,b,c,fit(Kind.WALL,N,0));
+        set(l,b,SKIRTING,fit(Kind.SKIRTING,N,0));
+        set(l,b,TAP,fit(Kind.TAP,S,0));
+        set(l,b,BED_HEAD,ColdBlock.of(ColdBlock.Kind.BED,E,0));set(l,b,BED_FOOT,ColdBlock.of(ColdBlock.Kind.BED,E,1));
+        set(l,b,BOX_HEAD,ColdBlock.of(ColdBlock.Kind.BED,E,0));set(l,b,BOX_FOOT,ColdBlock.of(ColdBlock.Kind.BED,E,1));
+        set(l,b,-5,4,-6,cold(ColdBlock.Kind.DRESSER,E));
+        set(l,b,-2,6,-4,cold(ColdBlock.Kind.BULB,N));set(l,b,3,6,-10,cold(ColdBlock.Kind.BULB,N));set(l,b,-1,6,-10,cold(ColdBlock.Kind.BULB,N));set(l,b,-3,6,-13,cold(ColdBlock.Kind.BULB,N));
+    }
+    /** Every fitting put back as it was built, the doors shut, the chair back in the way and the landing's plaster up. */
+    public static void refit(ServerLevel l,BlockPos b){
+        downstairs(l,b);upstairs(l,b);
+        set(l,b,BOARD,fit(Kind.BOARD,N,0));set(l,b,STOPCOCK,fit(Kind.STOPCOCK,N,0));
+        set(l,b,CHAIR_MOVED,AIR);set(l,b,LANDING_TRAY,AIR);set(l,b,BED_TRAY,AIR);
+        for(var d:DOORS)door(l,b,d);
+        set(l,b,HATCH,Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING,S).setValue(TrapDoorBlock.HALF,Half.TOP).setValue(TrapDoorBlock.OPEN,false));
+        lowCeiling(l,b,false);
+    }
+    /** The landing's plaster come half a block lower, so that a reader goes under it crouching. */
+    public static void lowCeiling(ServerLevel l,BlockPos b,boolean low){
+        var s=low?Blocks.SMOOTH_QUARTZ_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP):AIR;
+        for(var c:LOW_CEILING)set(l,b,c,s);
+    }
+}

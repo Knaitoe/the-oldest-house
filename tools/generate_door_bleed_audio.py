@@ -112,6 +112,7 @@ ROWS = {
     'cold_room': 'Wind presses at a window, behind a door',
     'until_evening': 'An engine idles and wind drives snow, behind a door',
     'tether': 'Air hisses through a seal, behind a door',
+    'repair_visit': 'Water drips into a pan, behind a door',
     'last_seen': 'Traffic passes and pigeons coo, behind a door',
     'fallow': 'Wind goes over wheat behind a door',
     'the_list': 'Crickets and a dog behind a door',
@@ -594,6 +595,20 @@ def tall_grass():
 
 
 # --------------------------------------------------------------------------------------------- rooms heard as their own sounds
+def pan_drips():
+    # 0.4.807: a drip from a ceiling into a pan half full: each drop a short bright plink that falls a little in pitch, and between them
+    # the room's hush; one drop in four lands on the pan's rim instead.
+    out = np.zeros(seconds(3.4))
+    for i, at in enumerate((.2, .95, 1.6, 2.2, 2.9)):
+        m = seconds(.25)
+        t = times(m)
+        f = (1250 if i % 4 != 3 else 2300) * (1 - .25 * np.minimum(t, .05) / .05)
+        plink = np.sin(2 * np.pi * np.cumsum(f) / RATE) * envelope(m, .001, .06)
+        place(out, plink * (.7 if i % 4 != 3 else .4), at)
+    hush = band(noise(len(out)), 200, 900) * .04
+    return out + hush
+
+
 def seal_hiss():
     # Air going out through a door's seal toward nothing: a thin, steady hiss with a slow pull in it, and under it no room at all.
     n = seconds(3.4)
@@ -705,6 +720,7 @@ MAKERS = {
     'waxworks': own(('waxworks/room', 0, 1, 1200, 0, 3.4)),
     'cold_room': own(('cold_room/room', 0, 1, 1400, 0, 3.6)),
     'tether': seal_hiss,
+    'repair_visit': pan_drips,
     'until_evening': own(('backseat/idle', 0, .7, 700, 0, 3.4), ('fallow/wind', 0, .9, 1600, .3, 3.4)),
     'last_seen': own(('last_seen/traffic', 0, .8, 1800, .5, 3.4), ('last_seen/pigeons', 1.3, .7, 2400)),
     'fallow': own(('fallow/wind', 0, 1, 1600, .3, 3.4), ('fallow/insects', 1.0, .5, 2600, .4, 2.0)),

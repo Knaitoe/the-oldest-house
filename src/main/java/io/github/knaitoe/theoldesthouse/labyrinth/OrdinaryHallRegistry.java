@@ -69,6 +69,9 @@ public final class OrdinaryHallRegistry {
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<WedgeStoreBlock>> WEDGE_STORE_TYPE=CODECS.register("wedge_store",()->WedgeStoreBlock.CODEC);
     /** 0.4.804: what stands in the fire doors' bays to hold a door with (WedgeStoreBlock). */
     public static final DeferredBlock<WedgeStoreBlock> WEDGE_STORE=BLOCKS.registerBlock("wedge_store",WedgeStoreBlock::new,fixed(Blocks.SPRUCE_PLANKS).noOcclusion());
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<RepairBlock>> REPAIR_TYPE=CODECS.register("repair_fitting",()->RepairBlock.CODEC);
+    /** 0.4.807: the Repair Visit's row house fittings (RepairBlock): the basin, the wallpaper, the ceiling, the water, the valve and the main. */
+    public static final DeferredBlock<RepairBlock> REPAIR=BLOCKS.registerBlock("repair_fitting",RepairBlock::new,fixed(Blocks.SPRUCE_PLANKS).noOcclusion());
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(TheOldestHouse.MOD_ID);
     /** 0.4.804: a fire extinguisher and a stacking chair from the bays, each able to hold a fire door open (FireDoors). */
     public static final DeferredItem<net.minecraft.world.item.Item> EXTINGUISHER=ITEMS.registerSimpleItem("fire_extinguisher",new net.minecraft.world.item.Item.Properties().stacksTo(1));

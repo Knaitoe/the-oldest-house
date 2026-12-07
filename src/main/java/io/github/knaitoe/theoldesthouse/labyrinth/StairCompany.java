@@ -140,6 +140,8 @@ public final class StairCompany {
             figure("the priest from the cold house",S,ColdRoom.FIRST+ColdRoom.PRIEST,Story.COLD_ROOM),
             // 0.4.778: Walt, off the Ashby coach, whose letter it was.
             figure("Walt, off the Ashby coach",S,LowryPeople.FIRST+LowryPeople.WALT,Story.UNTIL_EVENING),
+            // 0.4.807: the tenant of 31 Weir Terrace, who kept moving dinner.
+            figure("the tenant from Weir Terrace",S,RepairVisit.RESIDENT,Story.REPAIR_VISIT),
             figure("the swimmer, out of the water",S,LastSwimmer.STOOD,Story.LAST_SWIMMER),
             figure("Mr. Harrigan, on his feet",LiteraryActor.HARRIGAN,HarriganVignette.STANDING_PHASE,Story.HARRIGAN),
             // 0.4.655: eight of the stories' own creatures, each drawn by its own story's renderer in the place of the body that stands for it.

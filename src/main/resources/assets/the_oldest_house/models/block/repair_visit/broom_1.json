@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "wood": "the_oldest_house:block/cold_room/table_wood",
+    "bristle": "the_oldest_house:block/repair_visit/bristle",
+    "particle": "the_oldest_house:block/repair_visit/bristle"
+  },
+  "elements": []
+}

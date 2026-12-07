@@ -2345,5 +2345,9 @@
   "block.the_oldest_house.fire_door": "Fire Door",
   "block.the_oldest_house.wedge_store": "Door Bay",
   "item.the_oldest_house.fire_extinguisher": "Fire Extinguisher",
-  "item.the_oldest_house.stacking_chair": "Stacking Chair"
+  "item.the_oldest_house.stacking_chair": "Stacking Chair",
+  "block.the_oldest_house.repair_fitting": "Row House Fitting",
+  "subtitles.the_oldest_house.bleed.repair_visit": "Water drips into a pan, behind a door",
+  "advancements.the_oldest_house.account.repair_visit.title": "The repair visit",
+  "advancements.the_oldest_house.account.repair_visit.description": "I went to a row house to mend a leak."
 }

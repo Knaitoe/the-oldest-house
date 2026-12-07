@@ -196,6 +196,9 @@ public final class CastConductTests {
             reachable=a->!io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.is(a)||io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.who(a)!=io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.DRIVER&&io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.who(a)!=io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.CLERK;},c->{});
     }
     @AfterBatch(batch="cast_until_evening") public static void untilEveningDone(ServerLevel l){close();}
+    /** 0.4.807: the row house, and its tenant where dinner is. */
+    @GameTest(template="empty",batch="cast_repair_visit",timeoutTicks=TIMEOUT) public static void repairVisit(GameTestHelper h){sweep(h,LabyrinthPlace.REPAIR_VISIT,c->{});}
+    @AfterBatch(batch="cast_repair_visit") public static void repairVisitDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="cast_last_seen",timeoutTicks=TIMEOUT) public static void lastSeen(GameTestHelper h){sweep(h,LabyrinthPlace.LAST_SEEN,c->{});}
     @AfterBatch(batch="cast_last_seen") public static void lastSeenDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="cast_fallow",timeoutTicks=TIMEOUT) public static void fallow(GameTestHelper h){sweep(h,LabyrinthPlace.FALLOW,c->{});}

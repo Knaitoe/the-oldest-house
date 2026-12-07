@@ -420,6 +420,8 @@ LOOKS = {
     'literary_wax_stranger': Look('#d2b49a','#3a2e26','short','#4a4e54','#2e3238','jacket','#d8d2c4',eyes='#4a4a46',mark='museum'),
     # 0.4.754, the cold room (docs/COLD_ROOM_0_4_754.md): the mother in a cardigan over her housedress; her daughter in a nightdress,
     # barefoot, with the sunken eyes and the slack mouth of the possessed mark; the priest in his black suit and collar, glasses on.
+    # 0.4.807, the Repair Visit: the tenant, in a cardigan, tired and grey.
+    'literary_repair_resident': Look('#e0bfa4','#8e8a84','tied','#7a4e3a','#4a4440','cardigan','#e6e0cf',eyes='#5a5040',age=2),
     'literary_cold_mother': Look('#d8b89c','#5a3a26','tied','#6a625a','#3a3836','cardigan','#d8d0bc',eyes='#4a5a4a',age=1),
     'literary_cold_girl': Look('#d8ccc0','#6a4a2a','long','#d8d4c8','#c8c4b8','dress','#d8d4c8',eyes='#3a3a3a',face_style='child',mark='possessed'),
     'literary_cold_priest': Look('#c8a88c','#c8c4bc','receding','#1e1e22','#1a1a1e','cleric','#e8e4da',eyes='#4a5040',age=2,glasses=True),

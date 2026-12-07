@@ -2128,6 +2128,14 @@
     "phase": 322
   },
   {
+    "name": "literary_repair_resident",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 360
+  },
+  {
     "name": "literary_notyet_ines",
     "logical": 128,
     "model": "literary",

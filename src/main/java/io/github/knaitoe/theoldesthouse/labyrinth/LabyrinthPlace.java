@@ -793,7 +793,10 @@ public enum LabyrinthPlace {
     UNTIL_EVENING("until_evening",Kind.ONE_SHOT,261,new BoundingBox(-48,-5,-200,24,18,1),literaryEntry()),
     /** 0.4.779, Tether (Tether, docs/TETHER_0_4_779.md): a station above the Earth in the void, its module, airlock and hull (TetherSite).
      * This part, the place, coming in and the airlock. Each reader has a copy of their own. Not dealt until the story can be finished. */
-    TETHER("tether",Kind.ONE_SHOT,262,new BoundingBox(TetherSite.WEST,TetherSite.BOTTOM,TetherSite.NORTH,TetherSite.EAST,TetherSite.TOP,TetherSite.SOUTH),literaryEntry());
+    TETHER("tether",Kind.ONE_SHOT,262,new BoundingBox(TetherSite.WEST,TetherSite.BOTTOM,TetherSite.NORTH,TetherSite.EAST,TetherSite.TOP,TetherSite.SOUTH),literaryEntry()),
+    /** 0.4.807, the Repair Visit (RepairVisit, docs/REPAIR_VISIT_0_4_807.md): a row house with water through the kitchen ceiling, its
+     * rooms up and down, its yard and the crawl space under it (RepairSite). Dealt from depth 4. */
+    REPAIR_VISIT("repair_visit",Kind.ONE_SHOT,270,new BoundingBox(RepairSite.WEST,RepairSite.BOTTOM,RepairSite.NORTH,RepairSite.EAST,RepairSite.TOP,RepairSite.SOUTH),literaryEntry());
 
     /** What a place is to the dealer. */
     public enum Kind {

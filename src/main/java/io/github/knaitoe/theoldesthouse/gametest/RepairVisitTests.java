@@ -1,0 +1,209 @@
+package io.github.knaitoe.theoldesthouse.gametest;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
+import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import io.github.knaitoe.theoldesthouse.labyrinth.RepairBlock.Kind;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.gametest.*;
+
+/**
+ * 0.4.807, the Repair Visit (docs/REPAIR_VISIT_0_4_807.md, from docs/superpowers/specs/2026-12-07-three-vignettes-design.md): the row
+ * house built whole; the first reader in the repair person and the next a helper; every repair moving the water on and dinner ahead of
+ * it; the swollen doors; the stopcock ending it for everyone inside, and the towel wrung overhead; a reader who leaves by the front door
+ * with the water running; the account.
+ */
+@GameTestHolder(TheOldestHouse.MOD_ID+"_exploration")
+@PrefixGameTestTemplate(false)
+public final class RepairVisitTests {
+    private RepairVisitTests(){}
+    private static final LabyrinthPlace P=LabyrinthPlace.REPAIR_VISIT;
+    private static LiteraryTests.Fixture active;
+    private static LiteraryTests.Fixture fixture(GameTestHelper h){if(active!=null)active.close();active=new LiteraryTests.Fixture(h);return active;}
+    private static void close(){if(active!=null){active.close();active=null;}}
+    private static AABB box(LiteraryTests.Fixture f){var b=f.base(P);return new AABB(b.getX()+RepairSite.WEST,b.getY()+RepairSite.BOTTOM,b.getZ()+RepairSite.NORTH,b.getX()+RepairSite.EAST+1,b.getY()+RepairSite.TOP+1,b.getZ()+RepairSite.SOUTH+1);}
+    private static net.minecraft.world.level.block.state.BlockState at(LiteraryTests.Fixture f,BlockPos rel){return f.level(P).getBlockState(f.base(P).offset(rel));}
+    private static boolean kind(LiteraryTests.Fixture f,BlockPos rel,Kind k){return RepairBlock.is(at(f,rel),k);}
+    private static int stage(LiteraryTests.Fixture f,BlockPos rel){return RepairBlock.stage(at(f,rel));}
+    /** Holds the house's chunks, builds it, and runs the rest of the case once it stands. */
+    private static void built(GameTestHelper h,LiteraryTests.Fixture f,java.util.function.UnaryOperator<GameTestSequence> then){
+        var l=f.level(P);
+        then.apply(h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the house is resident"))
+            .thenExecute(()->f.build(P))).thenSucceed();
+    }
+    /** The reader stood at a place in the house, relative to its base. */
+    private static void stand(ServerPlayer p,double x,double y,double z){var b=LiteraryVignettes.base(p,P);p.teleportTo(p.serverLevel(),b.getX()+x,b.getY()+y,b.getZ()+z,180,0);p.setDeltaMovement(Vec3.ZERO);}
+    /** A hand on something of the house's, from where the reader stands; true when the house took it. */
+    private static boolean hand(ServerPlayer p,BlockPos rel){var at=LiteraryVignettes.base(p,P).offset(rel);var e=new PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,at,new BlockHitResult(at.getCenter(),Direction.UP,at,false));NeoForge.EVENT_BUS.post(e);return e.isCanceled();}
+    private static boolean hit(ServerPlayer p,BlockPos rel){var e=new PlayerInteractEvent.LeftClickBlock(p,LiteraryVignettes.base(p,P).offset(rel),Direction.UP,PlayerInteractEvent.LeftClickBlock.Action.START);NeoForge.EVENT_BUS.post(e);return e.isCanceled();}
+    private static CompoundTagView world(LiteraryTests.Fixture f){return new CompoundTagView(RepairVisit.world(f.in.getServer()));}
+    private record CompoundTagView(net.minecraft.nbt.CompoundTag t){int water(){return RepairVisit.water(t);}int dinner(){return RepairVisit.dinner(t);}boolean off(){return RepairVisit.off(t);}List<String> repairs(){return RepairVisit.repairs(t);}}
+    private static String text(ItemStack book){return String.join(" ",book.get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(pg->pg.raw().getString()).toList());}
+    private static void dinnerArrives(LiteraryTests.Fixture f){RepairVisit.arrive(f.level(P),f.base(P),f.in.getServer());}
+    private static boolean holds(ServerPlayer p,String name){for(int i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(s.has(DataComponents.CUSTOM_NAME)&&s.getHoverName().getString().equals(name))return true;}return false;}
+
+    @AfterBatch(batch="repair_visit_wired") public static void done0(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_built") public static void done1(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_repair_person_and_helper") public static void done2(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_every_repair_moves_the_water") public static void done3(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_doors_stick") public static void done4(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_stopcock") public static void done5(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_kept_mending") public static void done6(ServerLevel l){close();}
+
+    /** The place, its paper and its end, its door, and the depth it is dealt from. */
+    @GameTest(template="empty",batch="repair_visit_wired",timeoutTicks=400)
+    public static void placeIsWiredAndDealtFromDepthFour(GameTestHelper h){
+        var f=fixture(h);
+        h.assertTrue(LabyrinthPlace.byId("repair_visit")==P&&LiteraryRooms.isLiterary(P)&&P.kind()==LabyrinthPlace.Kind.ONE_SHOT,"a one-shot story");
+        h.assertTrue(LiteraryRooms.source(P).equals(RepairSite.DOORMAT)&&LiteraryRooms.ending(P).equals(RepairSite.HALL_STAND),"the job sheet on the mat, the account on the hall stand");
+        var sheet=text(LiteraryTexts.source(P));
+        h.assertTrue(sheet.contains("31 Weir Terrace")&&sheet.contains("Stopcock: coal hole"),"the job sheet names the house and where the stopcock is");
+        h.assertTrue(LiteraryTexts.hint(P)!=null&&!LiteraryTexts.hint(P).toLowerCase(Locale.ROOT).contains("water"),"a hint that does not name the water");
+        var d=new LabyrinthData();var id=UUID.randomUUID();
+        for(int i=0;i<3;i++)d.pushReturn(id,new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));
+        h.assertFalse(RepairVisit.dealable(d,id)||LiteraryVignettes.canDeal(d,id,P),"not dealt at depth three");
+        d.pushReturn(id,new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(40,64,0),0F,true));
+        h.assertTrue(RepairVisit.dealable(d,id),"dealt from depth four");
+        h.assertTrue(WitnessAccount.Story.of("repair_visit")==WitnessAccount.Story.REPAIR_VISIT&&WitnessAccount.Story.REPAIR_VISIT.kind.equals("understanding"),"a Witness source of the understanding kind");
+        h.assertTrue(DoorBleed.own(P)==DoorBleed.REPAIR_VISIT,"its own door");
+        h.succeed();
+    }
+
+    /** The house as nobody has touched it: the tap running, the board down, the stopcock open, dinner and the pan on the kitchen table. */
+    @GameTest(template="empty",batch="repair_visit_built",timeoutTicks=2000)
+    public static void theHouseIsBuiltWhole(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            h.assertTrue(kind(f,RepairSite.DOORMAT,Kind.DOORMAT)&&kind(f,RepairSite.HALL_STAND,Kind.HALL_STAND),"the mat and the hall stand");
+            h.assertTrue(kind(f,RepairSite.TAP,Kind.TAP)&&stage(f,RepairSite.TAP)==0,"the bathroom tap running");
+            h.assertTrue(kind(f,RepairSite.SKIRTING,Kind.SKIRTING)&&stage(f,RepairSite.SKIRTING)==0,"the skirting board on");
+            h.assertTrue(kind(f,RepairSite.BOARD,Kind.BOARD)&&stage(f,RepairSite.BOARD)==0,"the runner down at the stair head");
+            h.assertTrue(kind(f,RepairSite.STOPCOCK,Kind.STOPCOCK)&&stage(f,RepairSite.STOPCOCK)==0,"the stopcock open under the front step");
+            h.assertTrue(kind(f,RepairSite.TABLE,Kind.TABLE)&&stage(f,RepairSite.TABLE)==3,"dinner and the pan on the kitchen table");
+            h.assertTrue(kind(f,RepairSite.BROOM,Kind.BROOM)&&stage(f,RepairSite.BROOM)==0,"the broom against the kitchen wall");
+            for(var c:RepairSite.SAG)h.assertTrue(kind(f,c,Kind.SAG)&&stage(f,c)==0,"the front room ceiling flat at "+c);
+            for(var c:RepairSite.DOORS)h.assertTrue(at(f,c).getBlock() instanceof DoorBlock&&!at(f,c).getValue(DoorBlock.OPEN),"a shut door at "+c);
+            h.assertTrue(at(f,RepairSite.HATCH).getBlock() instanceof TrapDoorBlock,"the coal hole's hatch in the yard");
+            for(int n=1;n<=RepairSite.CRAWL.x1()-RepairSite.CRAWL.x0();n++)h.assertTrue(at(f,new BlockPos(RepairSite.CRAWL.x0()+n,-3,-2)).isAir(),"the crawl space open under the front room");
+        }));
+    }
+
+    /** The first reader in is the repair person; the next is a helper. The resident moves the chair and gives each a towel. */
+    @GameTest(template="empty",batch="repair_visit_repair_person_and_helper",timeoutTicks=2000)
+    public static void theFirstInIsTheRepairPersonAndTheNextAHelper(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_first",P);p[1]=f.player("repair_second",P);
+                h.assertFalse(f.own(p[0],P).getBoolean("Helper"),"the first in is the repair person");
+                h.assertTrue(f.own(p[1],P).getBoolean("Helper"),"the next is the helper");
+                h.assertTrue(holds(p[0],"A tea towel")&&holds(p[1],"A tea towel"),"each has a towel in their hands");
+                h.assertTrue(at(f,RepairSite.CHAIR).isAir()&&at(f,RepairSite.CHAIR_MOVED).getBlock() instanceof ColdBlock,"the chair moved out of the way");})
+            .thenWaitUntil(()->h.assertTrue(RepairVisit.find(f.level(P),f.base(P))!=null,"the resident is in the house")));
+    }
+
+    /**
+     * Every repair moves the water on: the tap to the bedroom wall, the wrapped pipe to the stairs, the valve hit to the front room
+     * ceiling, the ceiling burst to the landing; and dinner keeps ahead of it, from the kitchen to the bed.
+     */
+    @GameTest(template="empty",batch="repair_visit_every_repair_moves_the_water",timeoutTicks=3000)
+    public static void everyRepairMovesTheWaterOn(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_mender",P);
+                h.assertTrue(world(f).water()==0&&world(f).dinner()==0,"water through the kitchen ceiling, dinner in the kitchen");
+                stand(p[0],-.5,4,-9.5);h.assertTrue(hand(p[0],RepairSite.TAP),"the tap is the house's");
+                h.assertTrue(stage(f,RepairSite.TAP)==1&&world(f).water()==1&&world(f).repairs().equals(List.of("tap")),"the tap off, and the water in the bedroom wall");
+                dinnerArrives(f);
+                h.assertTrue(world(f).dinner()==1&&stage(f,RepairSite.LOW_TABLE)==1&&stage(f,RepairSite.TABLE)==2,"dinner carried to the front room, the pan left");
+                ItemStack towel=ItemStack.EMPTY;for(int i=0;i<p[0].getInventory().getContainerSize();i++)if(p[0].getInventory().getItem(i).getHoverName().getString().equals("A tea towel")){towel=p[0].getInventory().getItem(i).copy();p[0].getInventory().setItem(i,ItemStack.EMPTY);}
+                h.assertFalse(towel.isEmpty(),"the towel the resident gave");
+                stand(p[0],-1.5,4,-6.5);hand(p[0],RepairSite.SKIRTING);
+                h.assertTrue(stage(f,RepairSite.SKIRTING)==1&&world(f).water()==1,"the skirting off over the split");
+                hand(p[0],RepairSite.SKIRTING);h.assertTrue(world(f).water()==1,"a bare hand does not stop the split");
+                p[0].setItemInHand(InteractionHand.MAIN_HAND,towel);
+                hand(p[0],RepairSite.SKIRTING);
+                h.assertTrue(stage(f,RepairSite.SKIRTING)==2&&world(f).water()==2&&p[0].getMainHandItem().isEmpty(),"the split wrapped in the towel, the water on the stairs");
+                stand(p[0],2.5,4,-7.5);hit(p[0],RepairSite.BOARD);h.assertTrue(world(f).water()==2,"the valve is under the runner");
+                hand(p[0],RepairSite.BOARD);h.assertTrue(stage(f,RepairSite.BOARD)==1,"the runner lifted over the valve");
+                hand(p[0],RepairSite.BOARD);h.assertTrue(world(f).water()==2,"the valve does not turn by hand");
+                h.assertTrue(hit(p[0],RepairSite.BOARD),"the valve hit");
+                h.assertTrue(stage(f,RepairSite.BOARD)==2&&world(f).water()==3,"the valve turned, the water in the front room ceiling");
+                h.assertTrue(at(f,RepairSite.LOW_CEILING.get(0)).is(net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ_SLAB),"the landing's plaster down low");
+                dinnerArrives(f);
+                h.assertTrue(world(f).dinner()==2&&kind(f,RepairSite.LANDING_TRAY,Kind.TRAY),"dinner on a tray on the landing");
+                stand(p[0],-1.5,0,-3.5);p[0].setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);hand(p[0],RepairSite.SAG.get(0));
+                h.assertTrue(world(f).water()==3&&stage(f,RepairSite.SAG.get(0))<3,"a hand cannot reach the ceiling");
+                p[0].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.STICK));hand(p[0],RepairSite.SAG.get(0));
+                h.assertTrue(world(f).water()==4&&stage(f,RepairSite.SAG.get(0))==3,"something long bursts it, and the water comes through the landing ceiling");
+                var furniture=Set.of(RepairSite.CHAIR_MOVED,RepairSite.LOW_TABLE,RepairSite.HALL_STAND);
+                for(var c:RepairSite.frontFloor())h.assertTrue(furniture.contains(c)||kind(f,c,Kind.PUDDLE)&&stage(f,c)==2,"the front room ankle deep round the furniture, at "+c);
+                dinnerArrives(f);
+                h.assertTrue(world(f).dinner()==3&&kind(f,RepairSite.BED_TRAY,Kind.TRAY)&&stage(f,RepairSite.BED_TRAY)==1,"dinner on the bed in the front bedroom");
+                h.assertTrue(world(f).repairs().equals(List.of("tap","pipe","valve","ceiling")),"the repairs in their order");
+                h.assertFalse(f.own(p[0],P).getBoolean("Ready"),"none of it is the end");
+                RepairVisit.reset(f.level(P),f.base(P));
+                h.assertTrue(stage(f,RepairSite.TAP)==0&&stage(f,RepairSite.SKIRTING)==0&&stage(f,RepairSite.BOARD)==0&&stage(f,RepairSite.SAG.get(0))==0&&!kind(f,RepairSite.frontFloor().get(0),Kind.PUDDLE),"the house put back as it was");}));
+    }
+
+    /** From the second leak the doors have swollen: the first try only moves one in its frame, the next opens it. */
+    @GameTest(template="empty",batch="repair_visit_doors_stick",timeoutTicks=2000)
+    public static void theSwollenDoorsStick(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_door",P);stand(p[0],-.5,0,-6.5);
+                h.assertFalse(hand(p[0],RepairSite.KITCHEN_DOOR),"a dry house's doors open");
+                RepairVisit.edit(f.in.getServer(),t->t.putInt("Water",2));
+                h.assertTrue(hand(p[0],RepairSite.KITCHEN_DOOR),"the swollen door sticks");
+                h.assertFalse(hand(p[0],RepairSite.KITCHEN_DOOR),"the next try opens it");
+                h.assertTrue(hand(p[0],RepairSite.KITCHEN_DOOR.above()),"the door's top half sticks as the bottom does, again");}));
+    }
+
+    /**
+     * Four turns of the stopcock under the front step stop the water everywhere at once, and every reader in the house has their ending,
+     * the turner named in each account; then, overhead, the towel is wrung twice and once more.
+     */
+    @GameTest(template="empty",batch="repair_visit_stopcock",timeoutTicks=3000)
+    public static void theStopcockEndsItForEveryoneInside(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_turner",P);p[1]=f.player("repair_helper",P);
+                stand(p[1],-2.5,0,-11.5);stand(p[0],-.5,4,-9.5);hand(p[0],RepairSite.TAP);dinnerArrives(f);
+                stand(p[0],.5,-3,-2.5);
+                for(int i=1;i<RepairVisit.TURNS;i++){hand(p[0],RepairSite.STOPCOCK);h.assertFalse(world(f).off(),"turn "+i+" is not the last");}
+                hand(p[0],RepairSite.STOPCOCK);
+                h.assertTrue(world(f).off()&&stage(f,RepairSite.STOPCOCK)==3,"off at the main");
+                for(var q:p){var own=f.own(q,P);h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(RepairVisit.TURNED)&&own.getString("Turner").equals("repair_turner"),"every reader inside has the ending: "+q.getGameProfile().getName());}
+                int was=world(f).water();RepairVisit.spread(f.level(P),f.base(P),RepairVisit.world(f.in.getServer()));h.assertTrue(world(f).water()==was,"the water goes nowhere now");
+                var mine=text(RepairTexts.account("repair_turner",f.own(p[0],P)));
+                h.assertTrue(mine.contains("took me for the repair person")&&mine.contains("I turned off the tap")&&mine.contains("I went down the coal hole"),"the turner's account: "+mine);
+                var theirs=text(RepairTexts.account("repair_helper",f.own(p[1],P)));
+                h.assertTrue(theirs.contains("took me for the helper")&&theirs.contains("repair_turner went down the coal hole")&&theirs.contains("Dinner was last served in the front room"),"the helper's account: "+theirs);})
+            .thenIdle(RepairVisit.WRING[RepairVisit.WRING.length-1]+5)
+            .thenExecute(()->{for(var q:p)h.assertTrue(f.own(q,P).getInt("Wrung")==3,"the towel wrung overhead, twice and once more, for "+q.getGameProfile().getName());}));
+    }
+
+    /** A reader who has been further in, with a repair made, who goes out of the front door with the water still running: kept mending. */
+    @GameTest(template="empty",batch="repair_visit_kept_mending",timeoutTicks=2000)
+    public static void leavingWithTheWaterRunningKeptMending(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_leaver",P);stand(p[0],.5,0,-.8);})
+            .thenIdle(12).thenExecute(()->{h.assertFalse(f.own(p[0],P).getBoolean("Ready"),"just in at the door is not leaving");stand(p[0],-2.5,0,-11.5);})
+            .thenIdle(12).thenExecute(()->{stand(p[0],-.5,4,-9.5);hand(p[0],RepairSite.TAP);stand(p[0],.5,0,-.8);})
+            .thenIdle(12).thenExecute(()->{var own=f.own(p[0],P);
+                h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(RepairVisit.KEPT),"out of the front door with the water running");
+                var account=text(RepairTexts.account("repair_leaver",own));
+                h.assertTrue(account.contains("I turned off the tap")&&account.contains("I left by the front door with the water still running"),"the account: "+account);}));
+    }
+}

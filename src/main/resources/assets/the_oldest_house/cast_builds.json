@@ -1613,6 +1613,12 @@
   "limbs": 1.1,
   "shoulders": 1.14
  },
+ "literary_repair_resident": {
+  "depth": 1.16,
+  "height": 0.95,
+  "limbs": 1.1,
+  "shoulders": 1.1
+ },
  "literary_replacement": {
   "depth": 1.16,
   "height": 0.95,
