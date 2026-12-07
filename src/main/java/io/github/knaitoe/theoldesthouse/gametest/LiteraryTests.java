@@ -127,7 +127,7 @@ public final class LiteraryTests {
             h.assertTrue(Dialogue.percent()==100&&Dialogue.ticks(lengthy)==Dialogue.MOST,"and the world's setting is the usual time until somebody changes it");
             a[0]=LiteraryVignettes.actor(p,place,"DialogueProbe",LiteraryActor.STRANGER,new BlockPos(0,0,-6),true);
             h.assertTrue(a[0]!=null&&!a[0].saying(),"somebody who has said nothing is saying nothing");
-            a[0].say("Patrick",lengthy);said[0]=h.getLevel().getGameTime();
+            a[0].say("Patrick",lengthy);said[0]=a[0].tickCount;
             h.assertTrue(a[0].saying()&&a[0].isCustomNameVisible(),"a line is up as soon as it is said");
         })
         .thenIdle(130)
@@ -135,11 +135,13 @@ public final class LiteraryTests {
         // 0.4.480 (CI, run 1528, on 0.4.478): this used to wait the line's own time and two ticks, and failed on a slower machine with
         // the line still up. A person takes their own line down, on their own ticks, and one made a moment before their part of the
         // world began to tick is that moment behind the game's clock. So the case waits for the line to go, and then holds it to
-        // having had its time and not much more.
+        // having had its time and not much more. 0.4.787 (CI on 0.4.787): a slower machine still saw the game's clock run 313 ticks
+        // on a line of 240, the person's own ticks lagging the world's; the line is counted down on the person's own ticks
+        // (LiteraryActor.tick), so it is held to those.
         .thenWaitUntil(()->h.assertTrue(!a[0].saying()&&!a[0].isCustomNameVisible(),"waiting for the line to go"))
         .thenExecute(()->{
-            long took=h.getLevel().getGameTime()-said[0];
-            h.assertTrue(took>=Dialogue.MOST-1&&took<=Dialogue.MOST+60,"and it goes when it has been read: after "+took+" ticks, for a line whose time is "+Dialogue.MOST);
+            long took=a[0].tickCount-said[0];
+            h.assertTrue(took>=Dialogue.MOST-1&&took<=Dialogue.MOST+2,"and it goes when it has been read: after "+took+" of the speaker's ticks, for a line whose time is "+Dialogue.MOST);
             HouseConfig.READING_TIME.set(200);
             h.assertTrue(Dialogue.ticks(brief)==Dialogue.LEAST*2,"the world's setting at 200 gives a brief line ten seconds");
             a[0].say(brief);
