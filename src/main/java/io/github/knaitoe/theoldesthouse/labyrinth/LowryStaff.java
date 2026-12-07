@@ -166,7 +166,8 @@ public final class LowryStaff {
         switch(kind){
             case PAPERBACKS->{
                 if(r.shelf<=0){LowryQuarters.tell(p,LowryTexts.SHELF_EMPTY);return true;}
-                r.shelf--;lend(p,r,LowryThings.Keep.PAPERBACK);LowryQuarters.tell(p,LowryTexts.SHELF);
+                // 0.4.798: the shelf's six titles, in order (LowryReading).
+                var book=LowryReading.shelf(SHELF-r.shelf);r.shelf--;lend(p,r,book);LowryQuarters.tell(p,LowryTexts.SHELF);
             }
             case ROUTE_MAP->{
                 if(r.map){LowryQuarters.tell(p,LowryTexts.MAP_GONE);return true;}
@@ -185,8 +186,9 @@ public final class LowryStaff {
         }
         return true;
     }
-    private static void lend(ServerPlayer p,UntilEvening.Run r,LowryThings.Keep k){
+    private static void lend(ServerPlayer p,UntilEvening.Run r,LowryThings.Keep k){lend(p,r,LowryThings.keep(k));}
+    private static void lend(ServerPlayer p,UntilEvening.Run r,net.minecraft.world.item.ItemStack thing){
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
-        LowryThings.lend(p,LowryThings.keep(k),r.id,own);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);UntilEvening.save(p.serverLevel(),r);
+        LowryThings.lend(p,thing,r.id,own);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);UntilEvening.save(p.serverLevel(),r);
     }
 }

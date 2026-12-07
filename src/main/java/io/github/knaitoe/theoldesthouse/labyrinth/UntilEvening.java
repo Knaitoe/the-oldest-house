@@ -457,7 +457,7 @@ public final class UntilEvening {
      * they took, gave, called, traded, lost at cards, stole and saw by night. */
     static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|HeardLonnie|ToldSleep|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda|Stood|Plate|AtePlate|PlateDown|PlateGiven|TookCandy|StandBy|Camp|ReceiptDay|PlateOut|Quarter|WentDown|ToldWent|Killed|KilledList"
         // 0.4.794: part 4's and part 5's, which a new ride had kept.
-        +"|Joined|Robbed|CaughtDay|CoatGiven|Punished|SawTheft|Shoved|Stripped|AskedLeave|LeaveGiven|LeaveRefused|AteOf|RefusedOf|Objected|StoodCorliss|StandTaken|EatenDay|EatenLeave|Eaten|AteReader|Handed|RefusedReader|Words|Shells|Hands|PackFrom|CalledRo|RoRefused|SawRoDeal|RuddAsked|RuddWon|RuddNo|RuddBox|Purse|SawAdaEaten|SawCorliss|SnowDay");
+        +"|Joined|Robbed|CaughtDay|CoatGiven|Punished|SawTheft|Shoved|Stripped|AskedLeave|LeaveGiven|LeaveRefused|AteOf|RefusedOf|Objected|StoodCorliss|StandTaken|EatenDay|EatenLeave|Eaten|AteReader|Handed|RefusedReader|Words|Read|Shells|Hands|PackFrom|CalledRo|RoRefused|SawRoDeal|RuddAsked|RuddWon|RuddNo|RuddBox|Purse|SawAdaEaten|SawCorliss|SnowDay");
     /** For tests: whether a key of a reader's own is the stay's, forgotten on a new ride. */
     public static boolean stays(String key){return STAY.matcher(key).matches();}
     /** What of a reader's own record is a stay's, forgotten: on a new ride, and (0.4.777) when they walk the cut (LowryOut). */

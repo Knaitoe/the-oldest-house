@@ -43,7 +43,8 @@ public final class LowryCount extends Item {
         var b=LiteraryVignettes.base(p,UntilEvening.PLACE);var r=b==null?null:UntilEvening.run(b);
         if(r!=null)stack.set(DataComponents.WRITTEN_BOOK_CONTENT,page(p.server,r));
         if(!stack.has(DataComponents.WRITTEN_BOOK_CONTENT))return;
-        p.inventoryMenu.broadcastChanges();p.openItemGui(stack,hand);
+        // 0.4.798: opened on the House's lectern view; the vanilla item view opens only written books, so the count never opened.
+        p.inventoryMenu.broadcastChanges();NativeItemReader.open(p,stack,hand);LowryReading.read(p,LowryReading.COUNT);
     }
     /** The count's page for a stay. */
     static WrittenBookContent page(MinecraftServer s,UntilEvening.Run r){
@@ -63,7 +64,7 @@ public final class LowryCount extends Item {
         return LowryTexts.count(hand,lines,r.box==null?0:LowryBox.count(r.box));
     }
     private static int board(int day){return UntilEvening.BOARD[Math.max(0,Math.min(UntilEvening.BOARD.length-1,day))];}
-    private static @Nullable String name(MinecraftServer s,UUID id){
+    static @Nullable String name(MinecraftServer s,UUID id){
         var p=s.getPlayerList().getPlayer(id);if(p!=null)return p.getGameProfile().getName();
         var cache=s.getProfileCache();if(cache==null)return null;return cache.get(id).map(g->g.getName()).orElse(null);
     }

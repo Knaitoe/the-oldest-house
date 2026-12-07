@@ -35,7 +35,28 @@ public final class LowryLetter {
     static ItemStack letter(UntilEvening.Run r){
         var s=new ItemStack(LowryRegistry.LETTER.get());boolean done=r.given[LowryPeople.WALT]>0;
         CustomData.update(DataComponents.CUSTOM_DATA,s,t->{t.putLong(RUN,r.id);t.putBoolean(FINISHED,done);});
+        // 0.4.798: what he has written so far, read in hand (LowryReading.letter).
+        var book=LowryReading.letterBook(LowryReading.letter(r.day,done,LowryDeaths.gone(r,LowryPeople.DANIEL)));
+        s.set(DataComponents.WRITTEN_BOOK_CONTENT,book.get(DataComponents.WRITTEN_BOOK_CONTENT));
         return s;
+    }
+
+    /** 0.4.798: whether Walt still has his letter in his lap: not given or taken, to day 17. */
+    static boolean inLap(UntilEvening.Run r){return r.letter==null&&r.day<=ON;}
+    /** 0.4.798: a stoop on Walt with his letter in his lap. Dozing and seen by nobody, it is the reader's, written to today and not lent (own
+     * Letter 2), and he has no letter to ask about on day 17; awake or seen, the reader is caught as at anyone's pockets (LowryPockets.rob).
+     * Taking it is robbing him, as the six see it. The caller saves {@code own}. */
+    static boolean fromLap(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
+        var l=p.serverLevel();int saw=LowryPeople.asleep(a.gesture())?LowryPeople.seenBy(l,r.base,p):LowryPeople.WALT;
+        LowryRegard.change(r,p.getUUID(),LowryPeople.WALT,LowryCamp.ROBBED);
+        if(saw==-1){
+            r.letter=p.getUUID();own.putInt("Letter",2);
+            var s=letter(r);if(!p.getInventory().add(s))p.drop(s,false);
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal(LowryTexts.robbed(LowryTexts.NAMES[LowryPeople.WALT],"his letter")),true);
+        }else if(LowryPeople.ashby(saw)){LowryPeople.witnessed(p,r.base,own,saw);LowryTheft.caught(p,r,saw,own);}
+        else if(LowryBox.catches(saw))LowryBox.caught(p,r,LowryPeople.camp(saw),saw);
+        else LowryPeople.witnessed(p,r.base,own,saw,false);
+        UntilEvening.save(l,r);return true;
     }
 
     /** A hand on Walt on day 17: his request and the panel, to the first reader he asks, until one of them says they will. True when

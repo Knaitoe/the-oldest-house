@@ -30,6 +30,12 @@ public final class LowryTrade {
     /** For tests and part 6: how many things to eat one of Lowry's people has been given, or 0. */
     public static int given(BlockPos b,int who){var r=UntilEvening.run(b);return r==null||who<0||who>=r.given.length?0:r.given[who];}
 
+    /** What a trader gives: Lyle's paperback is his western (0.4.798, LowryReading); the rest are as named. Empty for one who trades
+     * nothing. */
+    public static net.minecraft.world.item.ItemStack goods(int who){
+        int i=offer(who);if(i<0)return net.minecraft.world.item.ItemStack.EMPTY;var k=OFFERS[i].item;
+        return k==LowryThings.Keep.PAPERBACK?LowryReading.paperback(LowryReading.WESTERN,LowryReading.LYLE_INSIDE):LowryThings.keep(k);
+    }
     static int offer(int who){for(int i=0;i<OFFERS.length;i++)if(OFFERS[i].who==who)return i;return -1;}
     /** A hand on one of Sumner Falls's three, from day 2: their offer and the panel, once a day until a trade is made. True when made. */
     static boolean trade(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
@@ -58,7 +64,7 @@ public final class LowryTrade {
             r.given[o.who]+=n;var fed=own.getCompound("Fed");fed.putInt(k,fed.getInt(k)+n);own.put("Fed",fed);
         }
         traded.putInt(k,good?2:1);own.put("Traded",traded);
-        LowryThings.lend(p,LowryThings.keep(o.item),r.id,own);
+        LowryThings.lend(p,goods(o.who),r.id,own);
         LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);UntilEvening.save(p.serverLevel(),r);
         var name=LowryTexts.NAMES[o.who];var line=good?LowryTexts.TRADE_THANKS[i]:LowryTexts.TRADE_FAIR[i];
         Talk.line(p,name,line);if(a.isAlive()){a.sayTo(p,name,line);a.speaks(line);}

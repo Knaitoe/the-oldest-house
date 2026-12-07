@@ -26,11 +26,14 @@ public final class LowryPockets {
         return switch(who){
             case LowryPeople.WALT,LowryPeople.MARNIE->LowryThings.keep(LowryThings.Keep.COAT);
             case LowryPeople.ODILE,LowryPeople.DENA->LowryThings.quarters(2);
-            case LowryPeople.BENNY,LowryPeople.RO,LowryPeople.RUDD,LowryPeople.LYLE->LowryThings.keep(LowryThings.Keep.CIGARETTES);
+            case LowryPeople.RO,LowryPeople.RUDD,LowryPeople.LYLE->LowryThings.keep(LowryThings.Keep.CIGARETTES);
+            // 0.4.798: a paperback in each camp (LowryReading): Benny's crosswords, Ada's hymns, a Corliss passenger's romance.
+            case LowryPeople.BENNY->LowryReading.paperback(LowryReading.CROSSWORDS,LowryReading.BENNY_INSIDE);
+            case LowryPeople.CORLISS_A->LowryReading.paperback(LowryReading.NURSE,LowryReading.CORLISS_INSIDE);
             case LowryPeople.TRAN->LowryThings.quarters(3);
             case LowryPeople.COPE->LowryThings.quarters(4);
             case LowryPeople.GIL->LowryThings.quarters(1);
-            case LowryPeople.ADA->LowryThings.keep(LowryThings.Keep.PAPERBACK);
+            case LowryPeople.ADA->LowryReading.paperback(LowryReading.HYMNS,LowryReading.ADA_INSIDE);
             default->who>=LowryPeople.CORLISS_A&&who<=LowryPeople.GANNETT_D?LowryThings.quarters(1):ItemStack.EMPTY;
         };
     }
@@ -53,6 +56,8 @@ public final class LowryPockets {
         int who=LowryPeople.who(a);
         if(who<0||who>=LowryPeople.CAST||who==LowryPeople.DRIVER||who==LowryPeople.CLERK||who==LowryPeople.LONNIE||!r.bayDown||LowryDeaths.gone(r,who))return false;
         if(who<LowryBox.SIX&&!r.share.get(who).isEmpty())return false;
+        // 0.4.798: Walt's letter is in his lap while he has it, and is what a stoop finds first (LowryLetter.fromLap).
+        if(who==LowryPeople.WALT&&LowryLetter.inLap(r))return LowryLetter.fromLap(p,a,r,own);
         var thing=pocket(who);
         if(thing.isEmpty()||(r.robbed>>>who&1)!=0){p.displayClientMessage(Component.literal(LowryTexts.POCKETS_EMPTY),true);return true;}
         var l=p.serverLevel();

@@ -300,7 +300,7 @@ public final class LiteraryVignettes {
         else if(place==LabyrinthPlace.NOT_YET&&NotYet.cotClick(p,b,rel,own,e.getPos())){handled=true;}
         // 0.4.671: Last Seen's account is under the reader's own folder in Nora's drawer; the drawer answers before the account.
         else if(place==LabyrinthPlace.LAST_SEEN&&LastSeen.drawer(p,b,rel,own)){handled=true;}
-        else if(rel.equals(LiteraryRooms.source(place))&&!oldLot||oldLot&&rel.equals(ElkLot.OLD_SOURCE)||SceneReview.readingAlias(p.serverLevel(),b,place,rel)){open(p,place,own,"Source",SceneHuntReview.sourceBook(p.serverLevel(),b,place),e.getPos());handled=true;}
+        else if(rel.equals(LiteraryRooms.source(place))&&!oldLot||oldLot&&rel.equals(ElkLot.OLD_SOURCE)||SceneReview.readingAlias(p.serverLevel(),b,place,rel)){if(place==LabyrinthPlace.UNTIL_EVENING)LowryReading.openList(p,own,e.getPos());else open(p,place,own,"Source",SceneHuntReview.sourceBook(p.serverLevel(),b,place),e.getPos());handled=true;}
         else if((oldLot?rel.equals(ElkLot.OLD_ENDING):place==LabyrinthPlace.TUNNEL_PERIPHERY?rel.equals(TunnelPassage.account(p.serverLevel(),b)):rel.equals(LiteraryRooms.ending(place)))&&own.getBoolean("Ready")){open(p,place,own,"Ending",LiteraryTexts.ending(p,place,own),e.getPos());handled=true;}
         else switch(place){
             case PAINTED_INTERIOR,SECOND_WAITRESS,TUNNEL_PERIPHERY,MISSING_SLEEP,LAYERED_MAN,MOTION_LIGHT->handled=UncannyStories.click(p,b,rel,place,own);

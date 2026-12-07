@@ -44,12 +44,14 @@ public final class UntilEveningRobTests {
     @GameTest(template="empty",batch="until_evening_rob_pockets")
     public static void pocketsByPerson(GameTestHelper h){
         var coat=LowryThings.keep(LowryThings.Keep.COAT);var smokes=LowryThings.keep(LowryThings.Keep.CIGARETTES);
-        pocket(h,LowryPeople.WALT,coat);pocket(h,LowryPeople.ODILE,LowryThings.quarters(2));pocket(h,LowryPeople.BENNY,smokes);
+        pocket(h,LowryPeople.WALT,coat);pocket(h,LowryPeople.ODILE,LowryThings.quarters(2));pocket(h,LowryPeople.BENNY,LowryReading.paperback(LowryReading.CROSSWORDS,LowryReading.BENNY_INSIDE));
         pocket(h,LowryPeople.RO,smokes);pocket(h,LowryPeople.TRAN,LowryThings.quarters(3));pocket(h,LowryPeople.DANIEL,ItemStack.EMPTY);
         pocket(h,LowryPeople.RUDD,smokes);pocket(h,LowryPeople.DENA,LowryThings.quarters(2));pocket(h,LowryPeople.COPE,LowryThings.quarters(4));
         pocket(h,LowryPeople.GIL,LowryThings.quarters(1));pocket(h,LowryPeople.MARNIE,coat);pocket(h,LowryPeople.LYLE,smokes);
         pocket(h,LowryPeople.ADA,LowryThings.keep(LowryThings.Keep.PAPERBACK));
-        for(int w=LowryPeople.CORLISS_A;w<=LowryPeople.GANNETT_D;w++)pocket(h,w,LowryThings.quarters(1));
+        // 0.4.798: the first of Corliss's crowd carries their camp's paperback (LowryReading).
+        pocket(h,LowryPeople.CORLISS_A,LowryReading.paperback(LowryReading.NURSE,LowryReading.CORLISS_INSIDE));
+        for(int w=LowryPeople.CORLISS_A+1;w<=LowryPeople.GANNETT_D;w++)pocket(h,w,LowryThings.quarters(1));
         pocket(h,LowryPeople.DRIVER,ItemStack.EMPTY);pocket(h,LowryPeople.CLERK,ItemStack.EMPTY);
         h.succeed();
     }
@@ -61,6 +63,9 @@ public final class UntilEveningRobTests {
         UntilEveningStealTests.day10(h,f,c,"robdozing",2)
             .thenExecute(()->{var b=f.base(P);LowryTheft.lap(b,LowryPeople.WALT,0);LowryPeople.find(f.level(P),b,LowryPeople.WALT).gesture(LowryPeople.DOZE);
                 stoop(f,c[0],LowryPeople.WALT);
+                // 0.4.798: his letter is in his lap, and is found first (LowryLetter.fromLap); then his coat.
+                h.assertTrue(UntilEveningLetterTests.letter(c[0]).is(LowryRegistry.LETTER.get()),"his letter first");
+                LowryPeople.find(f.level(P),b,LowryPeople.WALT).gesture(LowryPeople.DOZE);stoop(f,c[0],LowryPeople.WALT);
                 h.assertTrue(held(c[0],coat)==1,"a coat: "+held(c[0],coat));
                 h.assertTrue(f.own(c[0],P).getCompound("Robbed").getInt("0")==1,"Walt robbed");h.assertFalse(LowryBox.down(b,c[0].getUUID()),"not caught");
                 LowryPeople.find(f.level(P),b,LowryPeople.WALT).gesture(LowryPeople.DOZE);stoop(f,c[0],LowryPeople.WALT);

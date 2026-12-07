@@ -40,11 +40,12 @@ public final class LowryRegistry {
         // 0.4.786 (owner: "let the player actually wear the coat too"): the coat goes on, in the chest slot (Coat).
         COAT=ITEMS.register("lowry_coat",()->new Coat(new Item.Properties().stacksTo(1))),
         CIGARETTES=ITEMS.registerSimpleItem("lowry_cigarettes",new Item.Properties().stacksTo(1)),
-        PAPERBACK=ITEMS.registerSimpleItem("lowry_paperback",new Item.Properties().stacksTo(1)),
+        // 0.4.798: the paperbacks and Walt's letter are read in hand (LowryPaper).
+        PAPERBACK=ITEMS.register("lowry_paperback",()->new LowryPaper(new Item.Properties().stacksTo(1))),
         // 0.4.776: the staff door's key, and the route map from the office wall.
         KEY=ITEMS.registerSimpleItem("lowry_key",new Item.Properties().stacksTo(1)),
         ROUTE_MAP=ITEMS.registerSimpleItem("lowry_route_map",new Item.Properties().stacksTo(1)),
-        LETTER=ITEMS.registerSimpleItem("lowry_letter",new Item.Properties().stacksTo(1)),
+        LETTER=ITEMS.register("lowry_letter",()->new LowryPaper(new Item.Properties().stacksTo(1))),
         // 0.4.777: Benny's plate (LowryLast), the reader's own, not lent; eaten in the place it fills the gauge whatever it says here.
         PLATE=ITEMS.registerSimpleItem("lowry_plate",new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(8).saturationModifier(.6F).alwaysEdible().build())),
         STUB=ITEMS.registerSimpleItem("lowry_stub",new Item.Properties().stacksTo(1)),
