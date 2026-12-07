@@ -39,7 +39,8 @@ public final class LowryDeaths {
         if(r.day>=RUTH_ON)die(r,LowryPeople.GANNETT_B,COLD);
         if(r.day==GIL_ON&&r.gilHurt==1&&r.given[LowryPeople.GIL]==0)die(r,LowryPeople.GIL,HUNGER);
         if(r.day==MARNIE_ON&&r.given[LowryPeople.MARNIE]==0)die(r,LowryPeople.MARNIE,CUT);
-        if(r.day>=WALT_ON)die(r,LowryPeople.WALT,SICK);
+        // 0.4.791: Walt dies in the night after day 17, and Benny carries him to the back room in it: his body lies on its floor by the dawn.
+        if(r.day>=WALT_ON&&!gone(r,LowryPeople.WALT)){fall(r,LowryPeople.WALT,SICK);LowryScenes.lay(r,LowryPeople.WALT,LowryScenes.WASHROOM);}
         // 0.4.777: into day 19 the quiet camp is gone, and the poor camp is down to Lyle: Gil taken, Marnie down the cut.
         if(r.day>=UntilEvening.LAST){for(int w:QUIET)die(r,w,TAKEN);die(r,LowryPeople.GIL,TAKEN);die(r,LowryPeople.MARNIE,CUT);}
         // Nothing is left in a lap for the dead.

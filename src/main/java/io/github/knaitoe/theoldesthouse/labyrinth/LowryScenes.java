@@ -66,6 +66,8 @@ public final class LowryScenes {
     public static int scenes(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.scenes.size();}
     public static int beat(BlockPos b){var r=UntilEvening.run(b);return r==null||r.scenes.isEmpty()?-1:r.scenes.get(0).beat;}
     public static int started(BlockPos b){var r=UntilEvening.run(b);if(r==null)return -1;int n=0;for(var s:r.scenes)if(s.beat>=0)n++;return n;}
+    /** 0.4.791, for tests: the {@code i}th scene queued or under way, as {kind, body, head, feet, to, beat}; empty if there is none. */
+    public static int[] scene(BlockPos b,int i){var r=UntilEvening.run(b);if(r==null||i<0||i>=r.scenes.size())return new int[0];var s=r.scenes.get(i);return new int[]{s.kind.ordinal(),s.body,s.head,s.feet,s.to,s.beat};}
 
     private static boolean six(int w){return w>=0&&w<LowryBox.SIX;}
     private static boolean able(UntilEvening.Run r,int w){return six(w)&&!LowryDeaths.gone(r,w)&&!r.dying.containsKey(w);}
@@ -82,6 +84,12 @@ public final class LowryScenes {
     private static boolean laid(UntilEvening.Run r,Scene s){return six(s.body)&&LowryDeaths.gone(r,s.body)&&r.bodies.contains(s.body)&&(s.to==WASHROOM||s.to==OUT);}
     private static boolean bearersAble(UntilEvening.Run r,Scene s){for(int w:s.bearers())if(!able(r,w))return false;return true;}
     private static boolean queue(UntilEvening.Run r,Scene s){if(!valid(r,s))return false;r.scenes.add(s);return true;}
+    /** 0.4.791 (LowryCarry): a scene queued on the run; false as for {@link #carry}. */
+    static boolean queue(UntilEvening.Run r,Kind kind,int body,int head,int feet,int to){return queue(r,new Scene(kind,body,head,kind==Kind.CARRY?feet:-1,to));}
+    /** 0.4.791: whether any scene is queued or under way; the camp does not bed down while one is (UntilEvening.days). */
+    static boolean underWay(UntilEvening.Run r){return !r.scenes.isEmpty();}
+    /** 0.4.791: whether a scene is queued or under way for this body. */
+    static boolean queued(UntilEvening.Run r,int body){for(var s:r.scenes)if(s.body==body)return true;return false;}
     /** Whether one of Lowry's people is in a scene under way, and left alone by LowryPeople.ensure until it is done. */
     static boolean busy(UntilEvening.Run r,int who){for(var s:r.scenes)if(s.beat>=0)for(int w:s.people())if(w==who)return true;return false;}
 

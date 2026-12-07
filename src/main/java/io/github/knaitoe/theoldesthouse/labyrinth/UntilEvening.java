@@ -111,6 +111,8 @@ public final class UntilEvening {
         @Nullable UUID letter,letterTo;int leave;
         /** 0.4.791 (LowryCarry): each of the six's leave, by who: never said, given or refused. */
         final int[] leaves=new int[LowryBox.SIX];
+        /** 0.4.791 (LowryCarry): the last day index the camp carried its dead on (-1 before it has). */
+        int carried=-1;
         /** 0.4.776 (LowryDeaths): who is gone, by cast index: {the day index they died on, what of}, in cast order. */
         final java.util.TreeMap<Integer,int[]> gone=new java.util.TreeMap<>();
         /** 0.4.777 (LowryLast): when the bay doors opened on day 19, -1 until then. */
@@ -525,6 +527,8 @@ public final class UntilEvening {
         if(r.ate<r.day&&r.dayT()>=LowryBox.EAT_AT)meal(l,r);
         // 0.4.788: the camp's hours, each quarter of the day (LowryHours); on day 2, the count from Odile's hand (LowryCount).
         LowryHours.tick(l,r);LowryCount.hand(l,r,in);
+        // 0.4.791: the morning's carry of the camp's dead (LowryCarry).
+        LowryCarry.morning(l,r);
         // 0.4.777: day 19 (LowryLast).
         if(r.day>=LAST){LowryLast.tick(l,r,in);return;}
         LowryWatch.keep(r,in,true);
@@ -542,7 +546,8 @@ public final class UntilEvening {
             Long at=r.laid.get(p.getUUID());
             if(at!=null&&p.isSleeping()&&r.now-at>=SETTLE)asleep++;else awake++;
         }
-        if(asleep>0&&awake==0)night(l,r,in);
+        // 0.4.791: the camp does not bed down while it has its dead to carry, or a scene under way; the evening's limit ends the day anyway.
+        if(asleep>0&&awake==0&&!LowryScenes.underWay(r)&&!LowryCarry.due(r))night(l,r,in);
     }
     /** The loudspeaker gives the day's line, once: each reader in the building hears it (LowryRideClient chimes and captions it) and
      * keeps it in their journal under the day. */
@@ -739,7 +744,7 @@ public final class UntilEvening {
         r.hungry=saved.contains("Hungry")?saved.getInt("Hungry"):-1;
         r.gilHurt=saved.getInt("GilHurt");r.roTook=saved.getBoolean("RoTook");LowryDeaths.restore(r,saved);LowryHours.restore(r,saved);LowryScenes.restore(r,saved);LowryRegard.restore(r,saved);r.counted=saved.getBoolean("Counted");
         var table=saved.getList("Table",Tag.TAG_STRING);for(int i=0;i<table.size();i++)try{r.table.add(UUID.fromString(table.getString(i)));}catch(IllegalArgumentException ignored){}
-        r.letter=saved.hasUUID("Letter")?saved.getUUID("Letter"):null;r.letterTo=saved.hasUUID("LetterTo")?saved.getUUID("LetterTo"):null;r.leave=saved.getInt("Leave");
+        r.letter=saved.hasUUID("Letter")?saved.getUUID("Letter"):null;r.letterTo=saved.hasUUID("LetterTo")?saved.getUUID("LetterTo"):null;r.leave=saved.getInt("Leave");r.carried=saved.contains("CarriedDay")?saved.getInt("CarriedDay"):-1;
         // 0.4.791: a stay saved before it keeps only Walt's leave, if he had said it.
         var leaves=saved.getIntArray("Leaves");for(int w=0;w<LowryBox.SIX;w++)r.leaves[w]=w<leaves.length?Math.max(LowryCarry.NONE,Math.min(LowryCarry.REFUSED,leaves[w])):LowryCarry.NONE;
         if(!saved.contains("Leaves")&&(r.leave&1)!=0)r.leaves[LowryPeople.WALT]=LowryCarry.GIVEN;r.doorsAt=saved.contains("DoorsAt")?saved.getLong("DoorsAt"):-1;
@@ -770,7 +775,7 @@ public final class UntilEvening {
         var others=new CompoundTag();for(var c:LowryPeople.Camp.values())if(c.ordinal()<r.others.length&&r.others[c.ordinal()]!=null)others.put(c.name(),r.others[c.ordinal()].createTag(l.registryAccess()));t.put("Others",others);
         var owed=new ListTag();for(var c:r.owed)owed.add(StringTag.valueOf(c.name()));t.put("Owed",owed);
         var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);LowryDeaths.save(r,t);LowryHours.save(r,t);LowryScenes.save(r,t);LowryRegard.save(r,t);t.putBoolean("Counted",r.counted);t.putInt("Rationed",r.rationed);t.putBoolean("Key",r.key);t.putBoolean("Map",r.map);
-        var table=new ListTag();for(var id:r.table)table.add(StringTag.valueOf(id.toString()));t.put("Table",table);t.putBoolean("Power",r.power);t.putInt("Fuel",r.fuel);if(r.letter!=null)t.putUUID("Letter",r.letter);if(r.letterTo!=null)t.putUUID("LetterTo",r.letterTo);t.putInt("Leave",r.leave);t.putIntArray("Leaves",r.leaves.clone());t.putInt("Shelf",r.shelf);t.putLong("DoorOpenAt",r.doorOpenAt);
+        var table=new ListTag();for(var id:r.table)table.add(StringTag.valueOf(id.toString()));t.put("Table",table);t.putBoolean("Power",r.power);t.putInt("Fuel",r.fuel);if(r.letter!=null)t.putUUID("Letter",r.letter);if(r.letterTo!=null)t.putUUID("LetterTo",r.letterTo);t.putInt("Leave",r.leave);t.putInt("CarriedDay",r.carried);t.putIntArray("Leaves",r.leaves.clone());t.putInt("Shelf",r.shelf);t.putLong("DoorOpenAt",r.doorOpenAt);
         var shares=new ListTag();for(var lap:r.share){var one=new ListTag();for(var s:lap)if(!s.isEmpty())one.add(s.save(l.registryAccess()));shares.add(one);}t.put("Shares",shares);
         t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);t.putLong("DoorsAt",r.doorsAt);t.putInt("Stand",r.stand);t.putInt("Rudd",r.rudd);t.putLong("RuddLeg",r.ruddLeg);t.putLong("RuddAt",r.ruddAt);t.putLong("SettledAt",r.settledAt);t.putIntArray("WalkAt",r.walkAt);t.putInt("PlateStep",r.plate);t.putLong("PlateAt",r.plateAt);t.putLong("PlateLeg",r.plateLeg);
         t.putLong("RideDay",r.rideDay);var boarded=new ListTag();for(var id:r.boarded)boarded.add(StringTag.valueOf(id.toString()));t.put("Boarded",boarded);

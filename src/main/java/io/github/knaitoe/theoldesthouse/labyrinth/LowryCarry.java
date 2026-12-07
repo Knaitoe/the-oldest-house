@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
 /**
  * 0.4.791, Until Evening, the camp, part 3 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-3.md): who of the reader's camp
@@ -55,6 +56,37 @@ public final class LowryCarry {
         }
         if(able.size()>=2)return new int[]{able.get(0),able.get(1)};
         return able.isEmpty()?new int[0]:new int[]{able.get(0)};
+    }
+
+    /** How far into the waking day the camp carries its dead, in ticks. */
+    public static final int CARRY_AT=300;
+    /** The bodies of the six still in their seats and in no scene, oldest death first. */
+    private static java.util.List<Integer> inSeats(UntilEvening.Run r){
+        var out=new ArrayList<Integer>();
+        for(int w=0;w<LowryBox.SIX;w++)if(r.bodies.contains(w)&&LowryDeaths.gone(r,w)&&(r.lies[w]&3)==LowryScenes.SEAT&&!LowryScenes.queued(r,w))out.add(w);
+        out.sort(Comparator.comparingInt((Integer w)->r.gone.get(w)[0]));
+        return out;
+    }
+    /** Whether this morning's carry is still to come: a waking day from day index 1 to the one before the last, not yet carried. */
+    private static boolean owed(UntilEvening.Run r){return r.day>=1&&r.day<UntilEvening.LAST&&r.carried<r.day;}
+    /** Whether the camp has a carry still to make today: owed, with a body in its seat to carry (UntilEvening.days waits for it). */
+    static boolean due(UntilEvening.Run r){return owed(r)&&!inSeats(r).isEmpty();}
+    /**
+     * Once a waking day, from day index 1 to the one before the last, {@link #CARRY_AT} into it: each of the six whose body lies in its
+     * seat, oldest death first, is carried where the stage and their leave say, by whoever is able: the boy in someone's arms, an adult
+     * by two, or dragged by one. With nobody able, the body stays, to be tried again the next morning. One who dies after it lies in their
+     * seat until then.
+     */
+    static void morning(ServerLevel l,UntilEvening.Run r){
+        if(!owed(r)||r.nightAt>=0||r.dayT()<CARRY_AT)return;
+        r.carried=r.day;
+        for(int w:inSeats(r)){
+            int to=where(r,w);int[] by=bearers(r,w);
+            if(w==LowryPeople.DANIEL&&by.length==1)LowryScenes.queue(r,LowryScenes.Kind.CRADLE,w,by[0],-1,to);
+            else if(by.length>=2)LowryScenes.queue(r,LowryScenes.Kind.CARRY,w,by[1],by[0],to);
+            else if(by.length==1)LowryScenes.queue(r,LowryScenes.Kind.DRAG,w,by[0],-1,to);
+        }
+        UntilEvening.save(l,r);
     }
 
     /** For tests: one of the six's leave set. */
