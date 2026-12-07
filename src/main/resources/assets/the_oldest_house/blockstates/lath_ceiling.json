@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "cracked=false": {
+      "model": "the_oldest_house:block/lath_ceiling/whole"
+    },
+    "cracked=true": {
+      "model": "the_oldest_house:block/lath_ceiling/cracked"
+    }
+  }
+}

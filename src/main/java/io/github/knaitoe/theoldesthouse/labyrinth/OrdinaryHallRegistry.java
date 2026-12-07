@@ -60,6 +60,9 @@ public final class OrdinaryHallRegistry {
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<SoftCarpetBlock>> CARPET_TYPE=CODECS.register("soft_carpet",()->SoftCarpetBlock.CODEC);
     /** 0.4.802: the Soft Landing's carpet (SoftCarpetBlock), over joists and over nothing. */
     public static final DeferredBlock<SoftCarpetBlock> CARPET=BLOCKS.registerBlock("soft_carpet",SoftCarpetBlock::new,fixed(Blocks.BROWN_CARPET).noOcclusion().sound(SoundType.WOOL));
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<LathCeilingBlock>> LATH_TYPE=CODECS.register("lath_ceiling",()->LathCeilingBlock.CODEC);
+    /** 0.4.803: the Room Above's ceiling of lath and plaster (LathCeilingBlock), knocked on from below and cracked from above. */
+    public static final DeferredBlock<LathCeilingBlock> LATH=BLOCKS.registerBlock("lath_ceiling",LathCeilingBlock::new,fixed(Blocks.MUD_BRICKS).sound(SoundType.WOOD));
     private OrdinaryHallRegistry(){}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);}
 }

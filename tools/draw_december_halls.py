@@ -1,6 +1,7 @@
 """The halls and hazards of the owner's list of December 7. 0.4.801, the Delivery Passage: the roll cages' wire, taped boxes and the
 six printed pictures on the boxes (a lamp, an armchair, a clock, a kettle, a rug, a standard lamp), the cage's two halves as models,
-its states and its name. 0.4.802, the Soft Landing: the carpet, flat, sagging, dimpled, rolled back and lifted. --check verifies
+its states and its name. 0.4.802, the Soft Landing: the carpet, flat, sagging, dimpled, rolled back and lifted. 0.4.803, the Room Above: the
+lath and plaster ceiling, whole and cracked. --check verifies
 everything."""
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -67,8 +68,24 @@ def underside():
     return im
 
 
+def plaster(cracked=False):
+    im = Image.new('RGBA', (16, 16), '#cfc6b2'); d = ImageDraw.Draw(im)
+    for x, y in ((3, 2), (11, 4), (6, 9), (13, 12), (1, 13)): d.point((x, y), fill='#bdb39d')
+    d.line((0, 15, 15, 15), fill='#b7ad97')
+    if cracked:
+        d.line((2, 3, 6, 7), fill='#6d6250'); d.line((6, 7, 5, 11), fill='#6d6250'); d.line((6, 7, 12, 9), fill='#6d6250')
+        d.line((12, 9, 14, 13), fill='#6d6250'); d.rectangle((7, 8, 9, 8), fill='#8b6f4a')
+    return im
+
+
+def lath():
+    im = Image.new('RGBA', (16, 16), '#3b2f24'); d = ImageDraw.Draw(im)
+    for y in range(1, 16, 4): d.rectangle((0, y, 15, y + 1), fill='#7d6243')
+    return im
+
+
 def textures():
-    out = {'block/soft_carpet/carpet.png': carpet(), 'block/soft_carpet/dimpled.png': carpet(True), 'block/soft_carpet/underside.png': underside(),'block/delivery/mesh.png': mesh(), 'block/delivery/card.png': card(), 'block/delivery/wheel.png': wheel()}
+    out = {'block/lath_ceiling/plaster.png': plaster(), 'block/lath_ceiling/cracked.png': plaster(True), 'block/lath_ceiling/lath.png': lath(),'block/soft_carpet/carpet.png': carpet(), 'block/soft_carpet/dimpled.png': carpet(True), 'block/soft_carpet/underside.png': underside(),'block/delivery/mesh.png': mesh(), 'block/delivery/card.png': card(), 'block/delivery/wheel.png': wheel()}
     for p in PICTURES: out[f'block/delivery/picture_{p}.png'] = picture(p)
     return out
 
@@ -104,6 +121,11 @@ def models():
     out['models/block/soft_carpet/rolled.json'] = {'textures': ct, 'elements': [
         el([0, 15, 0], [4, 19, 16], {**{s: 'carpet' for s in SIDES}, 'up': 'carpet', 'down': 'under'})]}
     out['models/block/soft_carpet/lifted.json'] = {'textures': ct, 'elements': []}
+    for crack in (False, True):
+        t = {'down': NS + 'block/lath_ceiling/' + ('cracked' if crack else 'plaster'), 'lath': NS + 'block/lath_ceiling/lath',
+             'particle': NS + 'block/lath_ceiling/plaster'}
+        out[f'models/block/lath_ceiling/{"cracked" if crack else "whole"}.json'] = {'textures': t, 'elements': [
+            el([0, 0, 0], [16, 16, 16], {**{s: 'lath' for s in SIDES}, 'up': 'lath', 'down': 'down'})]}
     return out
 
 
@@ -128,10 +150,13 @@ def files():
             if lay == 'rolled' and roll_y[facing]: v['y'] = roll_y[facing]
             carpet_variants[f'facing={facing},lay={lay}'] = v
     out['blockstates/soft_carpet.json'] = {'variants': carpet_variants}
+    out['blockstates/lath_ceiling.json'] = {'variants': {'cracked=false': {'model': NS + 'block/lath_ceiling/whole'},
+                                                         'cracked=true': {'model': NS + 'block/lath_ceiling/cracked'}}}
     return out
 
 
-NAMES = {'block.the_oldest_house.delivery_cage': 'Roll Cage', 'block.the_oldest_house.soft_carpet': 'Fitted Carpet'}
+NAMES = {'block.the_oldest_house.delivery_cage': 'Roll Cage', 'block.the_oldest_house.soft_carpet': 'Fitted Carpet',
+         'block.the_oldest_house.lath_ceiling': 'Lath and Plaster'}
 
 
 def main():
