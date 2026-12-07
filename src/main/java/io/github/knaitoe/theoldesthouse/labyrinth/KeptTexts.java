@@ -64,7 +64,7 @@ public final class KeptTexts {
     };
     static final String[] COLD={"Cold now. It knows we hate the cold.","Keep moving. If you stop it gets into you."};
     static final String WIRE_ROUND="We know a way round. You go under.",WIRE_UNDER="Under the wires. On your front. Don't let them touch your neck.";
-    static final String[] HALL={"Look at it. All those places laid.","Don't look at the chairs. They only turn if you look at them."};
+    static final String[] HALL={"Look at it. All those places laid.","What's wrong with the chairs?"};
     static final String[] CRATE={"There. It's there. It said.","Open one. Go on, you've got hands. Open one.","There's nothing to open them with.","Of course there isn't.","Can we stop."};
     /** Each one's asking, at their cell's door. */
     static final String[][] ASK={

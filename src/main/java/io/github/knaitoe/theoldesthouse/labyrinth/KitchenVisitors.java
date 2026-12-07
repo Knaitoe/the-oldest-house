@@ -80,63 +80,119 @@ public final class KitchenVisitors {
 
     /** What someone likes and does not, by stroke. */
     record Palate(Set<Texture> likeT,Set<Seasoning> likeS,Set<Cook> likeC,Set<Texture> hateT,Set<Seasoning> hateS,Set<Cook> hateC){}
-    /** Everything a visitor says. lastTime takes the strokes of what the reader gave them before. */
-    record Voice(String name,String book,String greet,String lastTime,String hungry,List<String> history,String loved,String good,String polite,
-                 Map<Object,String> dislike,String underdone,String burnt,String full,String refuse,String leaving,String story){}
+    /**
+     * Everything a visitor says. 0.4.800 (the owner's playtest notes): pools in place of single lines, turned over as a reader talks to
+     * them. What they remember of the last meal goes by how it went: {@code fondly} for one they loved, {@code fair} for one that was all
+     * right, {@code sore} for one that was wrong; each takes the strokes of the dish. {@code regular} is for a reader who has fed them
+     * {@link #REGULAR} times or more.
+     */
+    record Voice(String name,String book,List<String> greet,List<String> fondly,List<String> fair,List<String> sore,List<String> hungry,List<String> history,
+                 List<String> loved,List<String> good,List<String> polite,Map<Object,String> dislike,String underdone,String burnt,String full,String refuse,
+                 List<String> stay,List<String> leaving,List<String> regular,String story){}
     record Visitor(int phase,Palate palate,Voice voice){}
+    /** Meals from one reader before a visitor knows them for it. */
+    public static final int REGULAR=3;
 
     static final List<Visitor> CAST=List.of(
         new Visitor(JOHNNY,new Palate(EnumSet.of(Texture.CRISP),EnumSet.of(Seasoning.SHARP,Seasoning.SALTY),EnumSet.of(Cook.WELL_DONE,Cook.BURNT),EnumSet.of(Texture.CREAMY),EnumSet.of(Seasoning.SWEET),EnumSet.noneOf(Cook.class)),
             new Voice("Johnny","Johnny",
-                "Is there coffee? No. Fine. I'll sit.",
-                "You again. Last time it was %s. I've been thinking about it.",
-                "I don't really eat. I graze. Something with an edge to it, if you're making something.",
+                List.of("Is there coffee? No. Fine. I'll sit.","Don't get up. I know where the chairs are.","Somebody left the light on in here. I followed it.",
+                        "I was passing. I'm always passing."),
+                List.of("You again. Last time it was %s. I've been thinking about it.","You did me %s last time. I'd have that again.",
+                        "I keep tasting %s. That was you, wasn't it."),
+                List.of("Last time it was %s. It was fine. I'm not complaining.","You gave me %s. I ate all of it. From me that's a review."),
+                List.of("Last time it was %s. I've had worse. I've had better, too.","You gave me %s last time. I'm braver now."),
+                List.of("I don't really eat. I graze. Something with an edge to it, if you're making something.","Pickles. Anything sharp. Something that bites back.",
+                        "If it's crisp, I'll eat it. If it's soft, I'll still eat it, but I'll talk about it."),
                 List.of("I worked in a shop once where the only food was what the place next door threw out at closing. Pickles, mostly. I got a taste for it.",
                         "There's a counter I keep meaning to go back to. Eight stools. I can't remember the street.",
-                        "I keep ending up in other people's kitchens. I don't mind. Nobody asks you anything in a kitchen."),
-                "Oh, that's got teeth. Good.","Yeah. That's all right.","Thanks. Really.",
+                        "I keep ending up in other people's kitchens. I don't mind. Nobody asks you anything in a kitchen.",
+                        "I used to sleep on a night bus that went round and round. Cheapest bed in the city. You learn the stops in your sleep.",
+                        "There's a hall I keep going back to. It's the same every time. I'm not."),
+                List.of("Oh, that's got teeth. Good.","That's it. That's the thing.","Now that bites back. Thank you."),
+                List.of("Yeah. That's all right.","Not bad. Not bad at all.","I'd eat that again."),
+                List.of("Thanks. Really.","Thanks. It's food. I mean that kindly."),
                 Map.of(Seasoning.SWEET,"Too sweet. Like being talked down to.",Texture.CREAMY,"It's like eating a pillow. I'll finish it."),
                 "Still cold in the middle. I've had worse. Recently.","Burnt on the bottom. Honestly? Fine.",
-                "I couldn't. I mean it.","I'll pass.","Somewhere to be. Probably not, but still.",
+                "I couldn't. I mean it.","I'll pass.",
+                List.of("Thanks. I might.","Careful. I take people up on that.","I'll stay till the light changes."),
+                List.of("Somewhere to be. Probably not, but still.","I'll let myself out. I always do.","Right. Thanks for the chair."),
+                List.of("You keep feeding me. People will talk.","This is getting to be a habit. I don't have many good ones."),
                 "The best thing I ever ate was at four in the morning, out of a paper tray, on a curb, with people I don't talk to any more. This is close.")),
         new Visitor(HOLLOWAY,new Palate(EnumSet.of(Texture.CRISP),EnumSet.of(Seasoning.SALTY),EnumSet.of(Cook.WELL_DONE,Cook.BURNT),EnumSet.of(Texture.SOFT,Texture.CREAMY),EnumSet.of(Seasoning.SWEET),EnumSet.of(Cook.UNDERDONE)),
             new Voice("Holloway","Holloway",
-                "Don't mind me. I'll not be long.",
-                "Last time you gave me %s. I remember a good meal.",
-                "I could eat. Salt, and cooked hard. Down there you learn not to trust anything soft.",
+                List.of("Don't mind me. I'll not be long.","Is the fire in? Good. I'll sit near it.","I left the camp banked. It'll keep an hour.",
+                        "Evening. If it is evening. I lose track down there."),
+                List.of("Last time you gave me %s. I remember a good meal.","I still think about %s. That was cooked properly.",
+                        "You did me %s last time. Salt and fire. I've had it in my head since."),
+                List.of("Last time it was %s. It kept me going. That's what food's for.","You gave me %s. I ate it. I don't waste."),
+                List.of("Last time you gave me %s. I ate it. I'll not pretend I liked it.","Last time it was %s. I was up half the night with it. Cook it through.",
+                        "You gave me %s. I've eaten worse, but not by much."),
+                List.of("I could eat. Salt, and cooked hard. Down there you learn not to trust anything soft.",
+                        "Hungry? I've been hungry since the first week. You stop noticing. Then somebody asks.",
+                        "Anything with salt on it. I'll not be fussy, except about that."),
                 List.of("Seven days down we ran out of everything but salt pork. Ate it every way there is. Never got sick of it, which tells you something about me.",
                         "I kept the camp. Somebody has to keep the camp, or there's nothing to come back to.",
-                        "The others went on ahead. I stayed with the fire. I'm still not sure which of us was right."),
-                "That's a proper camp meal. Thank you.","That'll do. That'll do fine.","Obliged.",
+                        "The others went on ahead. I stayed with the fire. I'm still not sure which of us was right.",
+                        "I keep a count of the days on the barrel lid. I've lost count of the count.",
+                        "You hear things down there you'd swear were people. You go and look the first few times."),
+                List.of("That's a proper camp meal. Thank you.","Now that's cooked. That's how you cook.","Salt and char. You've done this before."),
+                List.of("That'll do. That'll do fine.","Good. Fills the hole.","Plain and hot. No complaints."),
+                List.of("Obliged.","Thank you. I'll not waste it."),
                 Map.of(Texture.SOFT,"Slop. I'll eat it. I've eaten worse off a boot.",Texture.CREAMY,"Slop. I'll eat it. I've eaten worse off a boot.",Seasoning.SWEET,"Sweet. Never had the taste for it."),
                 "It's not done. You learn to cook it through, down there, or you learn the other way.","Bit of char never hurt anyone.",
-                "No more. I'll walk heavy.","Not that.","I'll get back. There's a lot of dark to keep an eye on.",
+                "No more. I'll walk heavy.","Not that.",
+                List.of("Thanks. I might.","Not long. Somebody has to see to the fire.","Kind of you. I'll sit while it's warm."),
+                List.of("I'll get back. There's a lot of dark to keep an eye on.","The fire'll be low. I'll go.","Obliged for the chair. Keep your door shut."),
+                List.of("You feed me more than I feed myself.","I'd keep a place for you at the fire, if you came down. Don't come down."),
                 "My brother cooked like this. Salt and fire and no talking. I haven't thought about him in a long time.")),
         new Visitor(TENANT,new Palate(EnumSet.of(Texture.SOFT,Texture.CREAMY),EnumSet.of(Seasoning.PLAIN,Seasoning.SWEET),EnumSet.of(Cook.THROUGH),EnumSet.noneOf(Texture.class),EnumSet.of(Seasoning.FIERY,Seasoning.SHARP),EnumSet.of(Cook.BURNT)),
             new Voice("The tenant","The tenant from the flat",
-                "I don't have a kitchen at the moment. It's nice to sit in one.",
-                "You fed me last time. %s. I've been thinking about it.",
-                "A little. Something soft. I lost the knack of chewing, with all that carrying.",
+                List.of("I don't have a kitchen at the moment. It's nice to sit in one.","Sorry. Is it all right if I sit? I won't touch anything.",
+                        "I keep walking into kitchens. Habit."),
+                List.of("You fed me last time. %s. I've been thinking about it.","Last time you made %s. I nearly wrote it down so I'd remember."),
+                List.of("You gave me %s last time. It was very kind of you.","Last time it was %s. I was glad of it."),
+                List.of("Last time it was %s. I didn't like to say.","You gave me %s. I'm sure it was my mouth, not the food."),
+                List.of("A little. Something soft. I lost the knack of chewing, with all that carrying.","I'd better not. Well. A little. If it's soft.",
+                        "I haven't cooked since the van came. I don't know where the pans went."),
                 List.of("Everything went down to the van. I kept thinking I'd left the kettle on.",
                         "The new people will paint over the marks on the doorframe. I suppose that's right.",
-                        "I keep the keys in my pocket. I don't know who to give them back to."),
-                "That's what my kitchen used to smell like. Thank you.","That's very kind.","Thank you. Really.",
+                        "I keep the keys in my pocket. I don't know who to give them back to.",
+                        "The new people asked if the radiator in the back bedroom works. I said yes. It doesn't.",
+                        "I used to know which stair creaked. I'd step over it coming in late, every time, for years."),
+                List.of("That's what my kitchen used to smell like. Thank you.","Oh. That's like home. The old one.","I'd forgotten food could be like that."),
+                List.of("That's very kind.","That's lovely. Thank you."),
+                List.of("Thank you. Really.","That was very good of you."),
                 Map.of(Seasoning.FIERY,"Oh, that's got a kick. I'll go slowly.",Seasoning.SHARP,"Sharp. My mouth isn't what it was."),
                 "Not quite there, is it. Never mind.","It's caught on the bottom. Never mind.",
-                "No more for me. Really.","I'd rather not.","I have the keys to hand back. I keep forgetting where.",
+                "No more for me. Really.","I'd rather not.",
+                List.of("Thanks. I might.","I shouldn't. Just a minute more, then.","I'll keep out of the way."),
+                List.of("I have the keys to hand back. I keep forgetting where.","I'll go before I get used to it.","Thank you for the chair. I'll put it back."),
+                List.of("You always feed me. I don't know what I've done to deserve it.","If I had a kitchen I'd have you round. I'd do it properly."),
                 "We had a table like this. Four chairs, one that wobbled. I always sat on that one, so nobody else had to.")),
         new Visitor(TRAVELLER,new Palate(EnumSet.of(Texture.SOFT,Texture.CREAMY),EnumSet.of(Seasoning.SALTY,Seasoning.EARTHY),EnumSet.of(Cook.THROUGH,Cook.WELL_DONE),EnumSet.noneOf(Texture.class),EnumSet.of(Seasoning.BITTER,Seasoning.MUDDLED),EnumSet.of(Cook.UNDERDONE)),
             new Voice("The traveller","Someone passing through",
-                "Is this the kitchen? Everyone says there's a kitchen.",
-                "I found it again. And you. Last time you made %s.",
-                "I've been eating what I find in drawers. Anything hot would be something.",
+                List.of("Is this the kitchen? Everyone says there's a kitchen.","Oh, it's the kitchen again. Good. I thought I'd lost it.",
+                        "Is anyone sitting here? I'll move if they are."),
+                List.of("I found it again. And you. Last time you made %s.","You made %s last time. I've been looking for this room ever since."),
+                List.of("Last time it was %s. It was hot. That counts for a lot.","You gave me %s. I remember the plate, mostly."),
+                List.of("Last time it was %s. I ate it anyway. I was very hungry.","You gave me %s. I'm not complaining. I'm just remembering."),
+                List.of("I've been eating what I find in drawers. Anything hot would be something.","Is anything hot? I'll eat it standing.",
+                        "I had half a biscuit from a drawer upstairs. That was yesterday, I think."),
                 List.of("I came in through a door in my own hallway. I've been looking for it since.",
                         "Some of the rooms have people in them. Some of them talk to you. I stopped answering.",
-                        "I left a coat on a chair somewhere. If you see it, it isn't mine any more."),
-                "Hot. Salt. I could cry.","That's really good.","Thank you. I mean it.",
+                        "I left a coat on a chair somewhere. If you see it, it isn't mine any more.",
+                        "There was a room full of coats. I tried them all on. None of them were mine either.",
+                        "I asked a man in a hall which way was out. He pointed at me."),
+                List.of("Hot. Salt. I could cry.","Oh. Oh, that's good.","That's the best thing I've eaten in here."),
+                List.of("That's really good.","Thank you. That's warm all the way down."),
+                List.of("Thank you. I mean it.","Thanks. That'll keep me going."),
                 Map.of(Seasoning.BITTER,"Bitter. That's all right, I'm awake now.",Seasoning.MUDDLED,"There's a lot going on in this."),
                 "It's fine. It's warm, mostly.","A bit burnt. Still warm.",
-                "I couldn't fit another thing.","No, thank you.","I'm going to try the next door. Maybe it's mine.",
+                "I couldn't fit another thing.","No, thank you.",
+                List.of("Thanks. I might.","Could I? Just till my feet stop.","I'd like that. I don't stay anywhere long."),
+                List.of("I'm going to try the next door. Maybe it's mine.","I'll try left this time. I always go right.","If I find my door, I'll leave it open for you."),
+                List.of("You're always here. Are you lost too?","I've started to think of this as my kitchen. Sorry. Yours."),
                 "Someone made soup like this for me once, when I was ill, and sat on the end of the bed while I ate it. I'd forgotten that.")));
     public static @Nullable Visitor cast(int phase){for(var v:CAST)if(v.phase()==phase)return v;return null;}
 
@@ -245,7 +301,7 @@ public final class KitchenVisitors {
             boolean done=t.getBoolean("Fed")?occ-t.getInt("FedAt")>=AFTER_MEAL:since>=STAY;
             // 0.4.600: somebody has found him where he lives. There is one of him, and it is not the one at this table.
             if(done||elsewhere(s,a.phase()))leave(l,b,a,t,occ);
-            else if(since%45==20&&!t.getBoolean("Fed")){var v=cast(a.phase());if(v!=null)speak(a,v.voice().hungry());}
+            else if(since%45==20&&!t.getBoolean("Fed")){var v=cast(a.phase());if(v!=null)speak(a,pick(v.voice().hungry(),t.getInt("Round")+since/45));}
         }
         else if(stage==LEAVING&&(!WALKS.containsKey(a.getUUID())&&!seen(l,a.position())||since>WALK_LIMIT*2)){
             // 0.4.600: out, the door shut behind them, and nobody looking. (Somebody standing in the doorway to watch keeps them
@@ -389,7 +445,7 @@ public final class KitchenVisitors {
      * and a little way along the passage and to one side. They walk it from where they are.
      */
     static void leave(ServerLevel l,BlockPos b,LiteraryActor a,CompoundTag t,int occ){
-        var v=cast(a.phase());if(v!=null)speak(a,v.voice().leaving());
+        var v=cast(a.phase());if(v!=null)speak(a,pick(v.voice().leaving(),t.getInt("Round")));
         var path=new ArrayList<Vec3>();
         if(t.getInt("Stage")==SEATED&&t.contains("Chair"))path.add(stepOut(l,b,b.offset(BlockPos.of(t.getLong("Chair")))));
         path.add(at(b,IN_FRONT));path.add(at(b,BEHIND[0]));
@@ -401,7 +457,7 @@ public final class KitchenVisitors {
     static void greetAll(ServerLevel l,LiteraryActor a,List<ServerPlayer> here){
         var v=cast(a.phase());if(v==null)return;
         if(a.phase()==HOLLOWAY&&here.stream().anyMatch(p->HollowayVignette.personal(LabyrinthData.get(l.getServer()),p.getUUID()).getBoolean("Looted"))){speak(a,"One of you has been in my barrel. I'll sit anyway.");return;}
-        speak(a,v.voice().greet());
+        speak(a,pick(v.voice().greet(),shared(l.getServer()).getInt("Round")));
     }
 
     // ------------------------------------------------------------------ talking and eating
@@ -412,17 +468,64 @@ public final class KitchenVisitors {
         talk(p,a,v);
     }
     static void talk(ServerPlayer p,LiteraryActor a,Visitor v){
-        var key="kitchen_"+v.phase();var mem=memory(p.server,p.getUUID()).getCompound("V"+v.phase());
+        var key="kitchen_"+v.phase();var mem=memory(p.server,p.getUUID());var vm=mem.getCompound("V"+v.phase());
+        String open=opening(v.phase(),vm,known(p.server,p.getUUID(),v.phase()));int spoke=vm.getInt("Spoke");
+        mem.put("V"+v.phase(),vm);memory(p.server,p.getUUID(),mem);
         Talk.begin(p,key,v.voice().name());
-        if(mem.contains("Last"))Talk.line(p,v.voice().name(),String.format(v.voice().lastTime(),Dish.load(mem.getCompound("Last")).strokes()));
-        else Talk.line(p,v.voice().name(),v.voice().greet());
+        Talk.line(p,v.voice().name(),open);
         Talk.ask(p,List.of(
-            Talk.reply("Are you hungry?",who->{Talk.line(who,v.voice().name(),v.voice().hungry());speak(a,v.voice().hungry());Talk.end(who);}),
-            Talk.reply("Where have you come from?",who->{var m=memory(who.server,who.getUUID());var vm=m.getCompound("V"+v.phase());int told=vm.getInt("Told");
-                var line=v.voice().history().get(told%v.voice().history().size());vm.putInt("Told",told+1);m.put("V"+v.phase(),vm);memory(who.server,who.getUUID(),m);
+            Talk.reply("Are you hungry?",who->{var line=pick(v.voice().hungry(),spoke);Talk.line(who,v.voice().name(),line);speak(a,line);Talk.end(who);}),
+            Talk.reply("Where have you come from?",who->{var m=memory(who.server,who.getUUID());var vm2=m.getCompound("V"+v.phase());int told=vm2.getInt("Told");
+                var line=pick(v.voice().history(),told);vm2.putInt("Told",told+1);m.put("V"+v.phase(),vm2);memory(who.server,who.getUUID(),m);
                 Talk.line(who,v.voice().name(),line);speak(a,line);Talk.end(who);}),
-            Talk.reply("Stay as long as you like.",who->{var t=shared(who.server);if(t.getInt("Who")==v.phase()){t.putInt("StageAt",t.getInt("StageAt")+60);shared(who.server,t);}Talk.line(who,v.voice().name(),"Thanks. I might.");speak(a,"Thanks. I might.");Talk.end(who);}),
+            Talk.reply("Stay as long as you like.",who->{var t=shared(who.server);if(t.getInt("Who")==v.phase()){t.putInt("StageAt",t.getInt("StageAt")+60);shared(who.server,t);}
+                var line=pick(v.voice().stay(),spoke);Talk.line(who,v.voice().name(),line);speak(a,line);Talk.end(who);}),
             Talk.act("Leave them be.",Talk::close)));
+    }
+    /** The n-th line of a pool, round and round. */
+    static String pick(List<String> pool,int n){return pool.get(Math.floorMod(n,pool.size()));}
+    /** For tests: one of a visitor's pools by name: greet, hungry, history, stay, leaving, regular, loved, good, polite. */
+    public static List<String> pool(int phase,String which){
+        var v=cast(phase);if(v==null)return List.of();var w=v.voice();
+        return switch(which){case "greet"->w.greet();case "hungry"->w.hungry();case "history"->w.history();case "stay"->w.stay();case "leaving"->w.leaving();
+            case "regular"->w.regular();case "loved"->w.loved();case "good"->w.good();case "polite"->w.polite();default->List.of();};
+    }
+    /**
+     * 0.4.800: how a visitor opens a talk with a reader whose memory of them is {@code vm} (counted in it as {@code Spoke}). What they know of
+     * the reader from where they live ({@link #known}) the first time; to a regular, every other time, that they keep being fed; else the
+     * last meal, by how it went; else a greeting. Each pool is turned over a line a talk. Public for tests.
+     */
+    public static String opening(int phase,CompoundTag vm,@Nullable String known){
+        var v=cast(phase);if(v==null)return "";var w=v.voice();int n=vm.getInt("Spoke");vm.putInt("Spoke",n+1);
+        if(known!=null&&!vm.getBoolean("Knew")){vm.putBoolean("Knew",true);return known;}
+        if(vm.getInt("Fed")>=REGULAR&&n%2==1)return pick(w.regular(),n/2);
+        if(vm.contains("Last")){var d=Dish.load(vm.getCompound("Last"));int how=verdict(v,d);
+            return String.format(pick(how>0?w.fondly():how<0?w.sore():w.fair(),n),d.strokes());}
+        return pick(w.greet(),n);
+    }
+    /** How a meal went for a visitor, as {@link #response} has it: 1 loved, -1 wrong (the cook they cannot stand, or more they hate than like), 0 all right. */
+    static int verdict(Visitor v,Dish d){
+        var pal=v.palate();
+        if(d.cook()==Cook.UNDERDONE&&!pal.likeC().contains(Cook.UNDERDONE)||d.cook()==Cook.BURNT&&!pal.likeC().contains(Cook.BURNT))return -1;
+        int score=score(pal,d);return score>=2?1:score<0?-1:0;
+    }
+    /** What a visitor knows of a reader from where the visitor lives, or null. */
+    static @Nullable String known(MinecraftServer s,UUID reader,int phase){
+        var data=LabyrinthData.get(s);
+        return known(phase,phase==HOLLOWAY?HollowayVignette.personal(data,reader):new CompoundTag(),phase==TENANT&&movedOut(data,reader),phase==JOHNNY?Truant.record(s,reader):new CompoundTag());
+    }
+    /**
+     * 0.4.800: Holloway knows a reader who sat at his fire three times and took nothing (his camp's {@code Honest0505}); the tenant, the
+     * reader who carried their things down; Johnny, a reader he has met in his hall, and one who hurt him there otherwise. Public for tests.
+     */
+    public static @Nullable String known(int phase,CompoundTag camp,boolean carried,CompoundTag truant){
+        return switch(phase){
+            case HOLLOWAY->camp.getBoolean("Honest0505")?"You came to my fire three times and never put a hand in the barrel. Sit where I can see you. I mean that kindly.":null;
+            case TENANT->carried?"You're the one who carried my things down. Every box. I never said thank you. Thank you.":null;
+            case JOHNNY->!truant.getString("Harm").isEmpty()?"You hurt me, down in the hall. I'm not going to make a thing of it. I remember, that's all."
+                :truant.getInt("Meetings")>0?"We've met. Down in the hall. I'm better company up here.":null;
+            default->null;
+        };
     }
     /**
      * Something to eat, held out. They take one, eat it, and say what they make of it once they have; the reader's own memory and the
@@ -439,7 +542,7 @@ public final class KitchenVisitors {
         // A bowl comes back to the hand that held it out.
         if(eaten.is(Items.MUSHROOM_STEW)||eaten.is(Items.RABBIT_STEW)||eaten.is(Items.BEETROOT_SOUP)||made&&dish.texture()!=Texture.CRISP){var bowl=new ItemStack(Items.BOWL);if(!p.getInventory().add(bowl))p.drop(bowl,false);}
         var mem=memory(s,p.getUUID());var vm=mem.getCompound("V"+v.phase());
-        String line=response(v,dish,made&&!vm.getBoolean("Loved"));
+        String line=response(v,dish,made&&!vm.getBoolean("Loved"),vm.getInt("Fed"));
         if(made&&score(v.palate(),dish)>=2)vm.putBoolean("Loved",true);
         vm.putInt("Fed",vm.getInt("Fed")+1);vm.put("Last",dish.save());mem.put("V"+v.phase(),vm);memory(s,p.getUUID(),mem);
         if(t.getInt("Who")==a.phase()){t.putBoolean("Fed",true);t.putInt("FedAt",t.getInt("Occ"));t.putInt("Meals",t.getInt("Meals")+1);shared(s,t);}
@@ -455,14 +558,14 @@ public final class KitchenVisitors {
         if(pal.hateT().contains(d.texture()))n--;if(pal.hateS().contains(d.seasoning()))n--;if(pal.hateC().contains(d.cook()))n--;return n;
     }
     /** What they make of it: the cook first if it was wrong, then what they cannot stand, then how much they liked it. */
-    static String response(Visitor v,Dish d,boolean firstLove){
+    static String response(Visitor v,Dish d,boolean firstLove,int n){
         var pal=v.palate();var voice=v.voice();int score=score(pal,d);
         if(d.cook()==Cook.UNDERDONE&&!pal.likeC().contains(Cook.UNDERDONE))return voice.underdone();
         if(d.cook()==Cook.BURNT&&!pal.likeC().contains(Cook.BURNT))return voice.burnt();
         if(score<=0){if(pal.hateS().contains(d.seasoning())&&voice.dislike().containsKey(d.seasoning()))return voice.dislike().get(d.seasoning());if(pal.hateT().contains(d.texture())&&voice.dislike().containsKey(d.texture()))return voice.dislike().get(d.texture());}
-        if(score>=2)return firstLove?voice.loved()+" "+voice.story():voice.loved();
+        if(score>=2)return firstLove?pick(voice.loved(),n)+" "+voice.story():pick(voice.loved(),n);
         if(d.cook()==Cook.BURNT)return voice.burnt();
-        return score==1?voice.good():voice.polite();
+        return pick(score==1?voice.good():voice.polite(),n);
     }
     /** Struck: they get up and go. */
     public static void struck(ServerPlayer p,LiteraryActor a){
