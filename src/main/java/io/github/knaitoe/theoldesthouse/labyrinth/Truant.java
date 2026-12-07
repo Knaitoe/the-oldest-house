@@ -145,6 +145,8 @@ public final class Truant {
     /** Which side of the heavy door each reader was last on, wholly: +1 the near side, -1 through. */
     static final Map<UUID,Integer> SIDE=new HashMap<>();
     static final Set<LabyrinthPlace> OCCUPIED=EnumSet.noneOf(LabyrinthPlace.class);
+    /** 0.4.800: who is in one of his places, as of the last tick (TruantPlaces.weight). */
+    static final Set<UUID> INSIDE=new HashSet<>();
     @SubscribeEvent public static void stopped(ServerStoppedEvent e){scene=null;WITH.clear();HELPED.clear();WITHDRAWN.clear();ASKED.clear();NEAR.clear();SIDE.clear();OCCUPIED.clear();FORCED=null;TruantBody.clear();TruantYard.clearAll();TruantSentence.clearAll();}
     /** A lamp he put out is never lost to a stop. */
     @SubscribeEvent public static void stopping(ServerStoppingEvent e){var l=e.getServer().getLevel(HouseDimensions.INTERIOR);if(l!=null)relight(l,null,true);}
@@ -160,6 +162,7 @@ public final class Truant {
         if(origin==null||l==null)return;
         Map<LabyrinthPlace,List<ServerPlayer>> here=new EnumMap<>(LabyrinthPlace.class);
         for(var p:server.getPlayerList().getPlayers()){var place=placeOf(p,origin);if(place!=null)here.computeIfAbsent(place,k->new ArrayList<>()).add(p);}
+        INSIDE.clear();for(var ps:here.values())for(var p:ps)INSIDE.add(p.getUUID());
         if(l.getGameTime()%10==0)relight(l,here,false);
         // 0.4.767: with nobody there the move is not asked for again, and the chunks it was holding stayed held.
         if(here.isEmpty()&&OCCUPIED.isEmpty()){TruantBody.clear();return;}
@@ -190,6 +193,8 @@ public final class Truant {
             if(scene==null||scene.place!=place){scene=new Scene(place);TruantService.newScene();TruantYard.newScene();TruantSentence.newScene();}
             s=state(server);var before=s.hasUUID("Body")?s.getUUID("Body"):null;var a=RoomActors.one(l,box,s,"Body",Truant::isTruant);
             if(a!=null&&!box.contains(a.position())){a.bind(place,null);place(a,b,home(place),0);}
+            // 0.4.800: here, his place's room loaded, and his body nowhere: it is lost, and he is made again (TruantBody).
+            if(a==null&&s.hasUUID("Body")&&TruantBody.loaded(server,s.getUUID("Body"))==null){s.remove("Body");s.remove("BodyPos");}
             if(a==null&&!s.hasUUID("Body"))a=spawn(l,b,place,s);
             if(!Objects.equals(before,s.hasUUID("Body")?s.getUUID("Body"):null))save(server,s);
             if(a==null)continue;
@@ -509,6 +514,11 @@ public final class Truant {
         String who=who(own);beginTalk(p,a,who,meeting);
         var place=LabyrinthPlace.byId(a.scene());
         for(var said:TruantTexts.remembers(own,first,place))line(p,a,who,said);
+        // 0.4.800: someone he knows of, where this reader has been.
+        {var data=LabyrinthData.get(server);var met=new java.util.HashSet<String>();
+            for(var k:TruantTexts.PEOPLE.keySet())if(k.equals("holloway_camp")?LabyrinthDealer.metHolloway(data,id):data.visited(id).contains(k))met.add(k);
+            var mine=record(server,id);var remark=TruantTexts.remark(mine,met,data.state(HollowayVignette.ID).getBoolean("ActorDead"),lastStory(server,id));
+            if(remark!=null){record(server,id,mine);own=mine;line(p,a,who,remark);}}
         // 0.4.282: past twenty, he is wearing: he repeats a question already answered, tells their story as his, misremembers.
         if(!first&&collecting(own,deepest(server,id))){var worn=TruantTexts.worn(own,worn(own));if(worn!=null)line(p,a,who,worn);}
         // A kept promise is thanked for once.
@@ -966,6 +976,8 @@ public final class Truant {
     public static String debug(MinecraftServer server){var sc=scene;return state(server).toString()+(sc==null?" scene=none":" scene="+sc.place.id()+" turn="+sc.turn+" target="+sc.target+" holding="+sc.holding+" crossing="+sc.crossing+" lamp="+sc.lamp+" looked="+sc.looked+" aside="+sc.aside+" struggles="+sc.struggles+" cover="+sc.cover+" shove="+sc.shove+"/"+sc.shoveTicks+" leg="+sc.leg+" turned="+sc.turned+" favour="+sc.favour);}
     /** 0.4.600: whether a reader is in one of his places: he is with them there, or on his way (he is one man; KitchenVisitors). */
     public static boolean withSomeone(){return !OCCUPIED.isEmpty();}
+    /** 0.4.800: whether anyone but this reader is in one of his places: he is with them, and his other places stand empty. */
+    public static boolean withSomeoneBut(UUID reader){for(var id:INSIDE)if(!id.equals(reader))return true;return false;}
     /** 0.4.282: makes his next chosen meeting this turn (the multiplayer gate still applies); null to choose as in play. */
     public static void force(@Nullable Turn turn){FORCED=turn;}
     /** What he is at the present meeting, or null. */
@@ -979,6 +991,8 @@ public final class Truant {
     public static int lampStage(){return scene!=null&&scene.place==TruantPlaces.LAMP?scene.lamp:-1;}
     /** Ends every reader's present meeting, as if they had been apart a long while. */
     public static void apart(){WITH.clear();HELPED.clear();WITHDRAWN.clear();ASKED.clear();NEAR.clear();}
+    /** For tests: his body lost, as if it had been, with {@code at} saved as where he was (null for nowhere). */
+    public static void lose(MinecraftServer server,@Nullable LabyrinthPlace at){var s=state(server);s.putUUID("Body",UUID.randomUUID());if(at==null)s.remove("At");else s.putString("At",at.id());save(server,s);}
     /** Forgets what he was doing, as a fresh arrival would find him. */
-    public static void fresh(){scene=null;OPENED_ALONE=-1;OCCUPIED.clear();TruantSentence.clearAll();}
+    public static void fresh(){scene=null;OPENED_ALONE=-1;OCCUPIED.clear();INSIDE.clear();TruantSentence.clearAll();}
 }

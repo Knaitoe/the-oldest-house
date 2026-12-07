@@ -1033,7 +1033,7 @@ public final class ExplorationPassTests {
             }
             double rate=folds/(double)(halls*doors.size());
             h.assertTrue(shallow==0,"no folds before depth twelve: "+shallow);
-            h.assertTrue(rate>=.05&&rate<=.2,"about one ordinary door in seven, at most one a hall: "+folds+" of "+halls*doors.size()+" doors");
+            h.assertTrue(rate>=.05&&rate<=.2,"about one ordinary door in ten, at most one a hall: "+folds+" of "+halls*doors.size()+" doors");
             h.assertTrue(withFold!=null&&without!=null,"some halls fold and some do not");
             // The same route, the same doors: a second reader who came the same way finds the same fold, kept even where their own deal differs.
             var friend=UUID.randomUUID();foldRoute(d,friend,origin,Folds.FOLD_DEPTH+2,foldSeed,null);

@@ -7,11 +7,17 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,6 +32,19 @@ public final class PieceItem extends BlockItem {
     @Override public void appendHoverText(ItemStack s,TooltipContext c,List<Component> lines,TooltipFlag f){
         var story=StoryPieces.story(getBlock());
         if(story!=null)lines.add(Component.literal(story.title).withStyle(ChatFormatting.DARK_GRAY));
+    }
+    /** 0.4.800, the owner's playtest notes ("the Red Death mask, make it wearable"): the Masque's mask is worn on the head. */
+    public static boolean mask(ItemStack s){return !s.isEmpty()&&s.getItem() instanceof PieceItem piece&&piece.getBlock()==LiteraryRegistry.MASQUE.get()&&"mask".equals(StoryPieces.kind(s));}
+    @Override public @Nullable EquipmentSlot getEquipmentSlot(ItemStack s){return mask(s)?EquipmentSlot.HEAD:null;}
+    /** The mask, used from the hand, is put on, and whatever was worn comes into the hand (as a helmet is). Anything else as a block. */
+    @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
+        var s=player.getItemInHand(hand);if(!mask(s))return super.use(level,player,hand);
+        var worn=player.getItemBySlot(EquipmentSlot.HEAD);
+        if(ItemStack.matches(s,worn))return InteractionResultHolder.fail(s);
+        if(!level.isClientSide())player.awardStat(Stats.ITEM_USED.get(this));
+        var back=worn.isEmpty()?s:worn.copyAndClear();var on=player.isCreative()?s.copy():s.copyAndClear();
+        player.setItemSlot(EquipmentSlot.HEAD,on);
+        return InteractionResultHolder.sidedSuccess(back,level.isClientSide());
     }
     @Override public InteractionResult place(BlockPlaceContext c){
         var level=c.getLevel();

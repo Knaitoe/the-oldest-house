@@ -67,8 +67,73 @@ public final class TruantTexts {
         if(out.isEmpty())out.add("You again. Good.");
         return out;
     }
-    /** Told about a place: he says its name back. */
-    public static String heard(String placeId){var name=StaircaseProse.place(placeId);return Character.toUpperCase(name.charAt(0))+name.substring(1)+".";}
+    /** Told about a place: he says its name back; 0.4.800, of a place with someone in it he knows of, something of them too. */
+    public static String heard(String placeId){var who=PEOPLE.get(placeId);if(who!=null)return who.heard();var name=StaircaseProse.place(placeId);return Character.toUpperCase(name.charAt(0))+name.substring(1)+".";}
+
+    /**
+     * 0.4.800, the owner's playtest notes ("Truant should have special reactions to key npcs -- the mother, holloway, etc"): the places
+     * whose people he knows of. Told of one, he names them, asks after them and not the place, and his papers keep what the reader said
+     * of them. The first time he meets a reader who has been to one, he says so, once ({@link #remark}).
+     */
+    public record Person(String heard,Follow follow,String[] pages,String remark,String gone){}
+    static final java.util.Map<String,Person> PEOPLE;
+    static{
+        var m=new java.util.LinkedHashMap<String,Person>();
+        m.put("holloway_camp",new Person("Holloway's camp. You met Holloway, then.",
+            new Follow("Did he let you sit at his fire?",
+                new String[]{"He did.","I took from his barrel.","He's dead."},
+                new String[]{"He let me, once. Salt and no talking. Don't tell him I said he was kind.",
+                             "He'll have counted it. He counts everything. Keep out of his way a while.",
+                             "Then the fire's out down there. Somebody ought to go and see. Not me."}),
+            new String[]{"\"Holloway let me sit at his fire in {place}. Salt and no talking.\"",
+                         "\"I took from Holloway's barrel. He'll have counted it.\"",
+                         "\"Holloway is dead. Nobody keeps {place} now.\""},
+            "You've been down at Holloway's. You've got his smoke on you.",
+            "Holloway's dead, I hear. I sat at his fire once. Nobody's keeping it now."));
+        m.put("mother_of_strays",new Person("The Mother's den. She'll have had something off you.",
+            new Follow("What did she keep of yours?",
+                new String[]{"Nothing.","Something I'd lost.","I'd rather not say."},
+                new String[]{"Then she's waiting. She's patient.","She keeps it well. Better than you did, I expect. Better than I would.",
+                             "No. Don't say. She listens."}),
+            new String[]{"\"The Mother kept nothing of mine in {place}. She's waiting.\"",
+                         "\"The Mother keeps something I lost. She keeps it better than I did.\"",
+                         "\"I won't say what the Mother keeps of mine. She listens.\""},
+            "You've been to the Mother. Mind what you drop near her. She keeps it.",""));
+        m.put("wheel",new Person("The wheel of rooms. All those doors with numbers on.",
+            new Follow("Did you get to the last room? Her mother's?",
+                new String[]{"I did.","I went round and round.","I didn't want to."},
+                new String[]{"Then you saw her. Sit with that a while before you tell anyone.","Most do. It goes round so you'll stop looking for the end.",
+                             "No. I never went in either."}),
+            new String[]{"\"I got to the last room in {place}. Her mother was there.\"",
+                         "\"I went round and round {place}. I never found the end.\"",
+                         "\"I didn't go into the last room in {place}. I didn't want to.\""},
+            "You've been round the wheel. You were small in there, weren't you. It wears off.",""));
+        m.put("masque",new Person("The seven rooms. The coloured ones, and the black one.",
+            new Follow("Did you go all the way to the black room?",
+                new String[]{"I did.","I turned back.","Someone else did."},
+                new String[]{"Then you know what was in it. Don't tell me.","Good. Turning back's not talked about enough.",
+                             "Then they know. Don't ask them."}),
+            new String[]{"\"I went as far as the black room in {place}. I won't say what was in it.\"",
+                         "\"I turned back in {place}, before the black room.\"",
+                         "\"Somebody else went on into the black room in {place}. I didn't ask.\""},
+            "You've been in the seven rooms. You stop when a clock strikes. I saw you do it.",""));
+        PEOPLE=java.util.Collections.unmodifiableMap(m);
+    }
+    /**
+     * 0.4.800: the first time he talks with a reader who has been where one of {@link #PEOPLE} is ({@code met}), he says so: once a person,
+     * one a talk, never the place the reader is about to be asked to tell him of ({@code last}). Kept in the reader's {@code Remarked}.
+     * Of Holloway once he is dead, that he is. Null when there is nothing to say.
+     */
+    public static @Nullable String remark(CompoundTag own,java.util.Set<String> met,boolean hollowayDead,String last){
+        var done=own.getList("Remarked",Tag.TAG_STRING);
+        for(var e:PEOPLE.entrySet()){
+            var id=e.getKey();if(!met.contains(id)||id.equals(last))continue;
+            boolean said=false;for(int i=0;i<done.size();i++)if(done.getString(i).equals(id))said=true;if(said)continue;
+            done.add(net.minecraft.nbt.StringTag.valueOf(id));own.put("Remarked",done);
+            var p=e.getValue();return hollowayDead&&!p.gone().isEmpty()?p.gone():p.remark();
+        }
+        return null;
+    }
 
     /** The one thing he asks after a place, the reader's three answers to it, and what he says to each. */
     public record Follow(String question,String[] answers,String[] replies){}
@@ -158,7 +223,8 @@ public final class TruantTexts {
         for(int i=told.size()-1;i>=0;i--){
             String id=told.getString(i);if(!answers.contains(id))continue;
             int k=Math.max(0,Math.min(2,answers.getInt(id)));int f=Math.floorMod(id.hashCode(),FOLLOWS.size());String name=StaircaseProse.place(id);
-            return new Page(id,List.of(PAGES[f][k].replace("{place}",name).replace("{Place}",cap(name))));
+            var who=PEOPLE.get(id);String line=who!=null?who.pages()[k]:PAGES[f][k];
+            return new Page(id,List.of(line.replace("{place}",name).replace("{Place}",cap(name))));
         }
         return null;
     }
@@ -204,5 +270,5 @@ public final class TruantTexts {
     }
     public static String agreed(String what){return what.equals("go_back")?"Go on, then. I won't hold it for you.":what.equals("cross_alone")?"I'll watch.":"Good.";}
     /** The same question for the same place, every time. */
-    public static Follow follow(String placeId){return FOLLOWS.get(Math.floorMod(placeId.hashCode(),FOLLOWS.size()));}
+    public static Follow follow(String placeId){var who=PEOPLE.get(placeId);return who!=null?who.follow():FOLLOWS.get(Math.floorMod(placeId.hashCode(),FOLLOWS.size()));}
 }

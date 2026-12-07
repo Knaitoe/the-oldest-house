@@ -50,6 +50,10 @@ public final class KeptTexts {
     public static String returned(int visits){return "YOU CAME BACK. "+(visits==2?"TWICE NOW.":visits+" TIMES NOW.")+" THEY NEVER LEAVE, SO THEY CANNOT COME BACK.";}
     public static final String FOOD="I PROMISED THEM FOOD. THERE IS FOOD.";
     public static final String NOTICED="YOU LET THEM GO.",ASKED="WHAT WOULD YOU SAY TO ME NOW, IF YOU COULD.",AFTER="NOW YOU CAN'T.";
+    /** 0.4.800: what a reader is told who chats in the machine after their mouth is taken (Kept.mute). */
+    public static final String MUTE="You try to speak. No sound comes.";
+    /** 0.4.800: told once the machine has done, so the account is found (KeptSite.TRAY). */
+    public static final String PRINTED="By the way out, paper is feeding into a tray.";
     static String join(List<String> parts){if(parts.size()<=1)return parts.isEmpty()?"":parts.get(0);return String.join(", ",parts.subList(0,parts.size()-1))+" AND "+parts.get(parts.size()-1);}
 
     // ------------------------------------------------------------------------------------------------ the four
@@ -64,7 +68,7 @@ public final class KeptTexts {
     };
     static final String[] COLD={"Cold now. It knows we hate the cold.","Keep moving. If you stop it gets into you."};
     static final String WIRE_ROUND="We know a way round. You go under.",WIRE_UNDER="Under the wires. On your front. Don't let them touch your neck.";
-    static final String[] HALL={"Look at it. All those places laid.","Don't look at the chairs. They only turn if you look at them."};
+    static final String[] HALL={"Look at it. All those places laid.","What's wrong with the chairs?"};
     static final String[] CRATE={"There. It's there. It said.","Open one. Go on, you've got hands. Open one.","There's nothing to open them with.","Of course there isn't.","Can we stop."};
     /** Each one's asking, at their cell's door. */
     static final String[][] ASK={

@@ -40,7 +40,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *
  * <p>The four are shared by everyone in the machine, and each release counts for every reader who had their eyes shut by that door when
  * it opened. A reader who has let all four go, in one visit or across several, is noticed: every screen in the machine wakes, and the
- * machine takes their mouth. It is permanent (see {@link FaceLoss}); their chat is left alone. The machine puts the four back whenever it
+ * machine takes their mouth. It is permanent (see {@link FaceLoss}). 0.4.800: for the rest of that visit no sound comes when they chat
+ * ({@link #mute}). The machine puts the four back whenever it
  * is empty, so later visits can let them go again, and they remember having been out.
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
@@ -360,13 +361,29 @@ public final class Kept {
             if(t==NOTICE+50)machine(p,KeptTexts.ASKED);
             if(t==TAKE){
                 FaceLoss.take(p);
-                var own=own(p);own.putBoolean("Taken",true);
+                // 0.4.800: and their voice, for the rest of this visit (mute).
+                var own=own(p);own.putBoolean("Taken",true);own.putInt("Mute",own.getInt("Visits"));
                 LiteraryVignettes.ready(p,PLACE,own,OUTCOME);save(p,own);
                 cue(p,"Your hand goes to your face. There is nothing there to open.");
                 if(b!=null)tray(p,b);
             }
-            if(t==TAKE+60){machine(p,KeptTexts.AFTER);NOTICED.remove(id);}
+            if(t==TAKE+60)machine(p,KeptTexts.AFTER);
+            // 0.4.800: where the account is, said once the machine has done talking (the owner could not find it).
+            if(t==TAKE+120){cue(p,KeptTexts.PRINTED);NOTICED.remove(id);}
         }
+    }
+    /**
+     * 0.4.800, the owner's playtest notes ("Take away the player's ability to speak for the remainder of this vignette, Kept, after
+     * releasing the npcs -- after AM tells them they can't respond"): from the taking to the end of that visit, whatever the reader types
+     * is not said, and they are told no sound comes. Kept by the visit it was taken on (own Mute), so a later visit has their voice back.
+     */
+    public static boolean mute(ServerPlayer p){
+        if(LiteraryVignettes.current(p)!=PLACE)return false;
+        var own=own(p);return own.getBoolean("Taken")&&own.contains("Mute")&&own.getInt("Mute")==own.getInt("Visits");
+    }
+    @SubscribeEvent(priority=net.neoforged.bus.api.EventPriority.HIGHEST) public static void chat(net.neoforged.neoforge.event.ServerChatEvent e){
+        if(!mute(e.getPlayer()))return;
+        e.setCanceled(true);e.getPlayer().displayClientMessage(Component.literal(KeptTexts.MUTE).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);
     }
     static void tray(ServerPlayer p,BlockPos b){var at=b.offset(KeptSite.TRAY);var st=p.serverLevel().getBlockState(at);if(KeptBlock.is(st,KeptBlock.Kind.TRAY))p.connection.send(new ClientboundBlockUpdatePacket(at,st.setValue(KeptBlock.STAGE,1)));}
 

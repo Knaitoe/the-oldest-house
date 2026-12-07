@@ -17,7 +17,8 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 /**
  * 0.4.410, what the machine in the Kept took: a reader's mouth. The loss is the reader's own, saved with the world, and permanent: it
  * survives death, every door and every login, and every viewer draws that reader's face smooth below the eyes, in mirrors too. Nothing
- * else about them changes; they can speak, write and chat as before. Nothing in the House gives it back yet.
+ * else about them changes; they can speak, write and chat as before, except in the machine for the rest of the visit it was taken on
+ * (0.4.800, Kept.mute). Nothing in the House gives it back yet.
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
 public final class FaceLoss {

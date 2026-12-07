@@ -6,7 +6,7 @@ This is the next series' Ellison proposal ([DESIGN_PROPOSALS_NEXT.md](DESIGN_PRO
 
 Its open decisions are taken as the proposal recommends:
 
-- **The punishment:** (c), a persistent blank face, with chat left alone.
+- **The punishment:** (c), a persistent blank face, with chat left alone. (0.4.800: except for the rest of the visit it is taken on, when no sound comes.)
 - **Skins:** the four captives wear painted placeholder skins, not the readers' own.
 
 The source is treated as protected, so only its shape is used:
@@ -22,7 +22,7 @@ The place is an interior slot, 45 blocks across and 98 deep, inside a machine. O
 
 - **The corridor of cabinets.** Cabinets stand on both sides, humming, with reels and rows of small lamps. Cathode screens are set into them every few blocks. Cable runs along the floor.
   - **The printer** stands by the door on its stand, with its paper run out on the floor (the source).
-  - **The tray** it prints into stands across from it (where the account waits).
+  - **The tray** it prints into stands across from it (where the account waits). (0.4.800: moved to the hall, beside the way on.)
   - **The four captives** sit on the floor against the cabinets.
 - **The cave of ice.** The machine has made it, badly, out of its own casing: frost underfoot, rime on the walls, cabinets sealed in it, icicles that do not drip.
 - **The wire.** A room of wire grown into a thicket too dense to push through. One crawl runs under it, a block high, turning twice.
@@ -76,7 +76,7 @@ A reader who has let all four go, in one visit or across several, is noticed:
 1. Every screen in the machine wakes at once.
 2. It tells them they let the four go, and asks what they would say to it now, if they could.
 3. **The punishment.** It takes their mouth. From then on every viewer, and every mirror, draws that reader's face smooth below the eyes. It is permanent, saved with the world, and survives death, doors and logins. Their chat is untouched. Nothing in the House gives it back yet.
-4. The account then waits in the tray by the door. There is one source (`the_kept`, release).
+4. The account then waits in the tray by the door (0.4.800: by the way on, and the reader is told so). There is one source (`the_kept`, release).
 
 The account says:
 

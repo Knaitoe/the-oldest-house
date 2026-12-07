@@ -2,9 +2,11 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.HouseConfig;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.util.RandomSource;
@@ -519,6 +521,7 @@ public final class LabyrinthDealer {
         List<LabyrinthPlace> standing = new ArrayList<>(gray);
         standing.removeIf(p -> !LabyrinthBuilder.isPlaceReady(data, p));
         if (!standing.isEmpty()) gray = standing;
+        unrepeated(gray, data, player);
         LabyrinthPlace next = gray.isEmpty() ? LabyrinthPlace.JUNCTION : weightedGray(gray, data, player, random);
         data.deal(player, door, next.id(), false);
         Map<String, LabyrinthData.Deal> now = new LinkedHashMap<>();
@@ -715,6 +718,30 @@ public final class LabyrinthDealer {
             data.setDryDeals(player, (int) Math.min(100L, (long) data.dryDeals(player) + 1));
     }
 
+    /**
+     * 0.4.800, the owner's playtest notes ("There are far too many hallways looping back onto themselves"): none of the last
+     * {@link #COME_ROUND} places a reader was in is dealt to a way on while at least two others with a weight can be; with fewer, only the
+     * one just left is kept back, as before. Removes from {@code gray} in place.
+     */
+    public static final int COME_ROUND = 4;
+    public static void unrepeated(List<LabyrinthPlace> gray, LabyrinthData data, UUID player) {
+        int depth = data.returnDepth(player);
+        long fresh = gray.stream().filter(p -> { int age = data.recentVisit(player, p); return (age < 0 || age >= COME_ROUND) && dealable(data, player, p, depth); }).count();
+        if (fresh >= 2) gray.removeIf(p -> { int age = data.recentVisit(player, p); return age >= 0 && age < COME_ROUND; });
+        else if (gray.stream().filter(p -> data.recentVisit(player, p) != 1).count() >= 2) gray.removeIf(p -> data.recentVisit(player, p) == 1);
+    }
+    /** 0.4.800: the halls not yet given to another door of this hall, where one of them can be dealt; else all of them. */
+    private static List<LabyrinthPlace> apart(List<LabyrinthPlace> gray, Set<LabyrinthPlace> given, LabyrinthData data, UUID player) {
+        if (given.isEmpty()) return gray;
+        int depth = data.returnDepth(player);
+        List<LabyrinthPlace> rest = gray.stream().filter(p -> !given.contains(p)).toList();
+        return rest.stream().anyMatch(p -> dealable(data, player, p, depth)) ? rest : gray;
+    }
+    /** Whether {@link #pickGray} could deal a place: an ordinary way on with a weight, not an anomaly or a trial. */
+    private static boolean dealable(LabyrinthData data, UUID player, LabyrinthPlace place, int depth) {
+        return !LabyrinthPacing.anomaly(place) && !LabyrinthPacing.physicalTrial(place) && grayWeight(data, player, place, depth) > 0;
+    }
+
     private static LabyrinthPlace pickGray(List<LabyrinthPlace> gray, LabyrinthData data, UUID player, RandomSource random) {
         gray = gray.stream().filter(place -> !LabyrinthPacing.anomaly(place)&&!LabyrinthPacing.physicalTrial(place)).toList();
         return weightedGray(gray, data, player, random);
@@ -806,8 +833,7 @@ public final class LabyrinthDealer {
         // nor ping-pong back into the hall the explorer has just come from.
         if (here != null) gray.remove(here);
         if (SpeakUp.held(data, player)) gray.removeIf(SpeakUp::needsVoice);
-        if (gray.stream().filter(p -> data.recentVisit(player, p) != 1).count() >= 2)
-            gray.removeIf(p -> data.recentVisit(player, p) == 1);
+        unrepeated(gray, data, player);
         List<LabyrinthPlace> odd = gray.stream().filter(p->!HazardVariety.sibling(p)).filter(LabyrinthPacing::anomaly)
                 .filter(p -> !LabyrinthPacing.loop(p) || LabyrinthPacing.loopDue(data, player)).toList();
         List<LabyrinthData.Door> choices = new ArrayList<>(doors);
@@ -833,6 +859,8 @@ public final class LabyrinthDealer {
                 &&random.nextInt(LabyrinthPacing.TRIAL_ONLY_IN)==0;
         List<LabyrinthPlace> trialsLeft=new ArrayList<>(dueTrials);
         if(trialOnly){oddDoor=null;trialDoor=null;restDoor=null;}
+        // 0.4.800: the ordinary halls dealt to this hall's doors so far, so that two doors do not open onto the same hall.
+        Set<LabyrinthPlace> given = new HashSet<>();
         for (LabyrinthData.Door door : doors) {
             if (door == lucky && voiceHere) {
                 data.deal(player, door, LabyrinthPlace.SPEAK_UP.id(), false);
@@ -856,11 +884,15 @@ public final class LabyrinthDealer {
             } else if (quietDoors.contains(door)) {
                 // The quiet room opens onto an ordinary hall, so the door is dealt one.
                 List<LabyrinthPlace> plain = gray.stream().filter(LabyrinthPacing::ordinary).toList();
-                data.deal(player, door, (plain.isEmpty() ? LabyrinthPlace.GRAY_CORRIDOR : pickGray(plain, data, player, random)).id(), false);
+                LabyrinthPlace next = plain.isEmpty() ? LabyrinthPlace.GRAY_CORRIDOR : pickGray(apart(plain, given, data, player), data, player, random);
+                given.add(next);
+                data.deal(player, door, next.id(), false);
             } else if(door==trialDoor){
                 data.deal(player,door,HazardVariety.routeVariant(weightedGray(trials,data,player,random),(here==null?0:data.nodeKey(player,here))^door.id.hashCode(),data).id(),lyingLeak(data,player,random));
             } else {
-                data.deal(player, door, pickGray(gray, data, player, random).id(), lyingLeak(data, player, random));
+                LabyrinthPlace next = pickGray(apart(gray, given, data, player), data, player, random);
+                given.add(next);
+                data.deal(player, door, next.id(), lyingLeak(data, player, random));
             }
         }
         if (finaleOffered(data, player) && random.nextInt(100) < 18) {

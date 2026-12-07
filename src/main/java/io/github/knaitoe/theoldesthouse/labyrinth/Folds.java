@@ -25,9 +25,11 @@ import net.minecraft.util.RandomSource;
  * Readers who go through one door together go together: whoever follows a fold through the same door within {@link #WINDOW} ticks lands
  * where the first did and loses as many crossings; whoever follows a reader who went on through it goes on too, never folded alone.
  * Never in a hall entered straight from a story, never through a story's, trial's or the staircase's door, never the hall's only way on.
+ * <p>
+ * 0.4.800, the owner's playtest notes ("There are far too many hallways looping back onto themselves"): one door in ten, from one in seven.
  */
 public final class Folds {
-    public static final int FOLD_DEPTH = LabyrinthPacing.DEEP_DEPTH, FOLD_IN = 7, MIN_BACK = 2, MAX_BACK = 4;
+    public static final int FOLD_DEPTH = LabyrinthPacing.DEEP_DEPTH, FOLD_IN = 10, MIN_BACK = 2, MAX_BACK = 4;
     /** How long friends following through the same door go where the first went, in ticks (as GroupCrossings). */
     public static final int WINDOW = GroupCrossings.WINDOW;
     /** Shared: which door of a hall, as reached by its route, folds and how far. */
