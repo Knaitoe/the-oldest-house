@@ -1,0 +1,68 @@
+package io.github.knaitoe.theoldesthouse.labyrinth;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import net.minecraft.core.BlockPos;
+
+/**
+ * 0.4.791, Until Evening, the camp, part 3 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-3.md): who of the reader's camp
+ * is carried where, and by whom.
+ * <ul>
+ * <li>Leave, kept for each of the six: none, given or refused. Walt gives his on day 17 as he says it; the asking is part 5's.</li>
+ * <li>Where a body goes: the boy always out to the cut; Walt always to the back room (he asked them to feed the boy with him); at stage
+ * 4 anyone to the back room; at stage 3 anyone who gave their leave; everyone else out to the cut.</li>
+ * <li>Who carries: the able, the living of the six who are not dying and are weak or better, never Walt (he is sick) nor the boy. The two
+ * strongest by the lower of food and warmth carry an adult, the stronger at the feet, leading; one alone drags. The boy is carried in
+ * his mother's arms, or Odile's if she is gone, or the strongest able's if both are.</li>
+ * </ul>
+ */
+public final class LowryCarry {
+    private LowryCarry(){}
+    /** Leave: never said, given, refused. */
+    public static final int NONE=0,GIVEN=1,REFUSED=2;
+    /** Ties in strength go to these first. */
+    private static final int[] ORDER={LowryPeople.BENNY,LowryPeople.RO,LowryPeople.TRAN,LowryPeople.ODILE};
+
+    /** Where one of the six's body goes, by the camp's stage and their leave. */
+    public static int where(int who,int stage,int leave){
+        if(who==LowryPeople.DANIEL)return LowryScenes.OUT;
+        if(who==LowryPeople.WALT||stage>=4||stage>=3&&leave==GIVEN)return LowryScenes.WASHROOM;
+        return LowryScenes.OUT;
+    }
+    static int where(UntilEvening.Run r,int who){return where(who,r.stage,leave(r,who));}
+    static int leave(UntilEvening.Run r,int who){return who>=0&&who<LowryBox.SIX?r.leaves[who]:NONE;}
+
+    /** How strong one of the six is: the lower of their food and their warmth. */
+    static int strength(UntilEvening.Run r,int who){return Math.min(r.need[who],r.warmth[who]);}
+    /** Whether one of the six can carry: living, not dying, weak or better, and neither Walt nor the boy. */
+    static boolean able(UntilEvening.Run r,int who){
+        if(who<0||who>=LowryBox.SIX||who==LowryPeople.WALT||who==LowryPeople.DANIEL)return false;
+        if(LowryDeaths.gone(r,who)||r.dying.containsKey(who))return false;
+        return LowryCamp.state(r.need[who],r.warmth[who])>=LowryCamp.WEAK;
+    }
+    /** The able other than {@code body}, strongest first, ties in {@link #ORDER}. */
+    private static java.util.List<Integer> strongest(UntilEvening.Run r,int body){
+        var out=new ArrayList<Integer>();for(int w:ORDER)if(w!=body&&able(r,w))out.add(w);
+        out.sort(Comparator.comparingInt((Integer w)->-strength(r,w)));
+        return out;
+    }
+    /** Who carries {@code body}: {feet, head} for two, {by} for one dragging or holding the boy, or none. */
+    static int[] bearers(UntilEvening.Run r,int body){
+        var able=strongest(r,body);
+        if(body==LowryPeople.DANIEL){
+            for(int w:new int[]{LowryPeople.TRAN,LowryPeople.ODILE})if(able(r,w)&&!LowryDeaths.gone(r,w))return new int[]{w};
+            return able.isEmpty()?new int[0]:new int[]{able.get(0)};
+        }
+        if(able.size()>=2)return new int[]{able.get(0),able.get(1)};
+        return able.isEmpty()?new int[0]:new int[]{able.get(0)};
+    }
+
+    /** For tests: one of the six's leave set. */
+    public static void leave(BlockPos b,int who,int value){var r=UntilEvening.run(b);if(r!=null&&who>=0&&who<LowryBox.SIX)r.leaves[who]=Math.max(NONE,Math.min(REFUSED,value));}
+    /** For tests: one of the six's leave, or -1 if the copy is not running. */
+    public static int leave(BlockPos b,int who){var r=UntilEvening.run(b);return r==null?-1:leave(r,who);}
+    /** For tests: where one of the six's body would go now. */
+    public static int where(BlockPos b,int who){var r=UntilEvening.run(b);return r==null?-1:where(r,who);}
+    /** For tests: who would carry one of the six's body now. */
+    public static int[] bearers(BlockPos b,int body){var r=UntilEvening.run(b);return r==null?new int[0]:bearers(r,body);}
+}

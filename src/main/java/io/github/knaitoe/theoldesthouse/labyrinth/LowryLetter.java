@@ -67,7 +67,7 @@ public final class LowryLetter {
     /** Each tick of day 17: Walt's leave from {@link #LEAVE_AT}, Ada's from {@link #ADA_AT}, each said once (Run.leave). */
     static void tick(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
         if(r.day!=ON||!r.bayDown||r.nightAt>=0)return;int t=r.dayT();
-        if(t>=LEAVE_AT&&(r.leave&1)==0){r.leave|=1;aloud(l,r,in,LowryPeople.WALT,LowryDeaths.gone(r,LowryPeople.DANIEL)?LowryTexts.LEAVE_ALONE:LowryTexts.LEAVE,"HeardLeave");}
+        if(t>=LEAVE_AT&&(r.leave&1)==0){r.leave|=1;r.leaves[LowryPeople.WALT]=LowryCarry.GIVEN;aloud(l,r,in,LowryPeople.WALT,LowryDeaths.gone(r,LowryPeople.DANIEL)?LowryTexts.LEAVE_ALONE:LowryTexts.LEAVE,"HeardLeave");}
         if(t>=ADA_AT&&(r.leave&2)==0){r.leave|=2;aloud(l,r,in,LowryPeople.ADA,LowryTexts.ADA_USE,"HeardAda");}
     }
     /** A line said aloud for the room; each reader awake and in earshot keeps having heard it. */
