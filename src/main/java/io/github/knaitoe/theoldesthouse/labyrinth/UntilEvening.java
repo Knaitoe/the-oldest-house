@@ -157,6 +157,8 @@ public final class UntilEvening {
         /** 0.4.793 (LowryBeat): the beatings queued and under way, in order; what each of the six thinks of each other, by who, by whom;
          * and masks, by who, of the six beaten down until the dawn and of those beaten to death where they fell. */
         final List<LowryBeat.Beating> beatings=new ArrayList<>();final int[][] among=new int[LowryBox.SIX][LowryBox.SIX];int downed,fell;
+        /** 0.4.793 (LowryBeat.scripts): which of the other camps' two beatings have come. */
+        int scripted;
         /** 0.4.793 (LowryTheft): the day index of the day's theft, done or passed over; for tests, the next thief and whether they are
          * seen (-1 for the day's own); who beat the last thief seen. */
         int stole=-1,theftThief=-1,theftSeen=-1;int[] lastBy=new int[0];

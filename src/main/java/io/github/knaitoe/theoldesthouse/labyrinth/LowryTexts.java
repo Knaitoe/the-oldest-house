@@ -288,6 +288,7 @@ public final class LowryTexts {
         // 0.4.793, the camp's own beatings (LowryBeat): the first blow, the last, the last that killed, a stand that holds; a stand that fails.
         BEAT_FIRST="You think nobody saw you? Everybody's hungry.",BEAT_LAST="That's enough. Leave them there.",
         BEAT_DEAD="Stop. That's it. Nobody touch them till morning.",BEAT_LET_GO="All right. For you. Not again.",
+        SUMNER_CANDY="That was in my bag. You don't go in my bag.",
         STOOD_BEATEN="You get in front of it. They beat you down, and go on.",BEAT_STOPPED="All right. All right. Let's all stay friends.",BEAT_PLEASE="Please.",RO_NIGHT="Go back to sleep.";
     /** 0.4.793, the camp's thefts (LowryTheft): one of the six who saw names the thief to the room, each in their own way (%s is the
      * thief's name); Walt and the boy are never the ones who saw. */

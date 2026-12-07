@@ -23,6 +23,9 @@ public final class UntilEveningWatchTests {
     @AfterBatch(batch="until_evening_watch_join") public static void join(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_watch_ro") public static void ro(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_watch_nobody") public static void nobody(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_watch_ro4") public static void ro4(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_watch_sumner") public static void sumner(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_watch_sumner_unseen") public static void sumnerUnseen(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_watch_faint") public static void faint(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_watch_seen") public static void seen(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_watch_benny") public static void benny(ServerLevel l){UntilEveningTests.close();}
@@ -66,27 +69,42 @@ public final class UntilEveningWatchTests {
             .thenSucceed();
     }
 
-    /** The night after day 4: Gil down, Cope over him. A watcher who stands against it stops the blows, and Gil is in his seat by
-     * morning, hurt less. */
+    /** The reader in the middle of the room, looking toward {@code local} (from the copy's base). */
+    static void lookAt(LiteraryTests.Fixture f,ServerPlayer p,net.minecraft.world.phys.Vec3 local){
+        var b=f.base(P);if(p.isSleeping())p.stopSleeping();var from=new net.minecraft.world.phys.Vec3(b.getX()+2.5,b.getY()+1.6,b.getZ()-167.5);
+        var to=local.add(b.getX(),b.getY()+.5,b.getZ());var d=to.subtract(from);
+        float yaw=(float)Math.toDegrees(Math.atan2(-d.x,d.z)),pitch=(float)Math.toDegrees(-Math.atan2(d.y,Math.sqrt(d.x*d.x+d.z*d.z)));
+        p.teleportTo(f.level(P),b.getX()+2.5,b.getY(),b.getZ()-167.5,java.util.Set.of(),yaw,pitch);
+    }
+    /** Day index {@code day} with its box set out, the reader looking toward {@code local} (or, with null, facing the bay door, the room at
+     * their back), and the day moved on to {@code at}. */
+    static GameTestSequence morning(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String name,int day,int at,net.minecraft.world.phys.Vec3 local){
+        return UntilEveningPeopleTests.inside(h,f,c,name)
+            .thenExecute(()->UntilEvening.toDay(f.level(P),f.base(P),day))
+            .thenWaitUntil(()->h.assertTrue(LowryBox.box(f.base(P))!=null,"the box"))
+            .thenExecute(()->{if(local==null)UntilEveningSceneTests.facingTheBayDoor(f,c[0]);else lookAt(f,c[0],local);UntilEvening.skip(f.level(P),f.base(P),at);});
+    }
+    static LiteraryActor actor(LiteraryTests.Fixture f,int who){return LowryPeople.find(f.level(P),f.base(P),who);}
+
+    /** The morning of day 4: Gil down by Corliss's machine, Cope over him. A reader who stands against it stops the blows, and Gil goes back
+     * to his seat, hurt less. */
     @GameTest(template="empty",batch="until_evening_watch_beating",timeoutTicks=4000)
     public static void theBeatingOnDayFour(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
-        onWatch(h,f,c,"beating",2)
-            .thenExecuteAfter(40,()->{
-                var l=f.level(P);var b=f.base(P);
-                var gil=LowryPeople.find(l,b,LowryPeople.GIL);var cope=LowryPeople.find(l,b,LowryPeople.COPE);
+        morning(h,f,c,"beating",2,LowryBeat.GIL_AT,LowryWatch.GIL_AT)
+            .thenWaitUntil(()->{var gil=actor(f,LowryPeople.GIL);var cope=actor(f,LowryPeople.COPE);
                 h.assertTrue(gil!=null&&gil.gesture()==LowryPeople.DOWN,"Gil down");
                 h.assertTrue(cope!=null&&cope.gesture()==LowryPeople.STRIKE,"Cope over him");
+                h.assertTrue(UntilEveningBeatTests.falling(f.base(P),1),"the blows falling");})
+            .thenExecute(()->{
                 UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.COPE);
                 h.assertTrue(f.own(c[0],P).getInt("Beating")==2,"stood against it");
-                var rudd=LowryPeople.find(l,b,LowryPeople.RUDD);h.assertTrue(rudd!=null&&rudd.saidWithin(LowryTexts.BEAT_STOPPED,20),"Rudd stops it");
+                var rudd=actor(f,LowryPeople.RUDD);h.assertTrue(rudd!=null&&rudd.saidWithin(LowryTexts.BEAT_STOPPED,20),"Rudd stops it");
                 blows(c[0]);})
             .thenExecuteAfter(60,()->h.assertTrue(blows(c[0])==0,"no blow follows"))
-            .thenExecute(()->UntilEvening.dawnNow(f.level(P),f.base(P)))
-            .thenExecute(()->{
-                var b=f.base(P);var gil=LowryPeople.find(f.level(P),b,LowryPeople.GIL);var spot=LowryPeople.spot(UntilEvening.people(b),LowryPeople.GIL);
-                h.assertTrue(gil!=null&&spot!=null&&gil.position().distanceTo(spot.at().add(b.getX(),b.getY(),b.getZ()))<.2,"Gil in his seat");
-                h.assertTrue(LowryWatch.gilHurt(b)==2,"stopped by a reader: "+LowryWatch.gilHurt(b));})
+            .thenWaitUntil(()->{var b=f.base(P);var gil=actor(f,LowryPeople.GIL);var spot=LowryPeople.spot(UntilEvening.people(b),LowryPeople.GIL);
+                h.assertTrue(gil!=null&&spot!=null&&gil.position().distanceTo(spot.at().add(b.getX(),b.getY(),b.getZ()))<.2,"Gil in his seat");})
+            .thenExecute(()->h.assertTrue(LowryWatch.gilHurt(f.base(P))==2,"stopped by a reader: "+LowryWatch.gilHurt(f.base(P))))
             .thenSucceed();
     }
 
@@ -94,11 +112,75 @@ public final class UntilEveningWatchTests {
     @GameTest(template="empty",batch="until_evening_watch_join",timeoutTicks=4000)
     public static void joiningIn(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
-        onWatch(h,f,c,"join",2)
-            .thenExecuteAfter(40,()->{
+        morning(h,f,c,"join",2,LowryBeat.GIL_AT,LowryWatch.GIL_AT)
+            .thenWaitUntil(()->h.assertTrue(UntilEveningBeatTests.falling(f.base(P),1),"the blows falling"))
+            .thenExecute(()->{
                 var gil=UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.GIL);
                 h.assertTrue(f.own(c[0],P).getInt("Beating")==1,"joined in");
                 h.assertTrue(gil.saidWithin(LowryTexts.BEAT_PLEASE,20),"Gil says please");})
+            .thenSucceed();
+    }
+
+    /** The night after day 4, now, Ro gets up and takes one thing from the box; a watcher facing it sees him. */
+    @GameTest(template="empty",batch="until_evening_watch_ro4",timeoutTicks=4000)
+    public static void roOnTheNightAfterDayFour(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var before=new int[1];
+        UntilEveningPeopleTests.inside(h,f,c,"ro4")
+            .thenExecute(()->evening(f,2))
+            .thenWaitUntil(()->h.assertTrue(LowryBox.box(f.base(P))!=null,"the box"))
+            .thenExecute(()->{var p=c[0];h.assertTrue(use(f,p,endChair(f)),"on watch");
+                p.teleportTo(f.level(P),p.getX(),p.getY(),p.getZ(),java.util.Set.of(),180,10);before[0]=LowryBox.count(LowryBox.box(f.base(P)));})
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.night(f.base(P)),"the night"))
+            .thenWaitUntil(()->{
+                h.assertTrue(LowryBox.count(LowryBox.box(f.base(P)))==before[0]-1,"one thing fewer: "+before[0]+" to "+LowryBox.count(LowryBox.box(f.base(P))));
+                h.assertTrue(f.own(c[0],P).getInt("SawRoAtBox")==1,"seen");})
+            .thenSucceed();
+    }
+
+    /** With nobody looking, Gil is still beaten on the morning of day 4, at once; and from the night after it the box loses one thing to
+     * Ro. */
+    @GameTest(template="empty",batch="until_evening_watch_nobody",timeoutTicks=4000)
+    public static void nightsNobodyWatches(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        morning(h,f,c,"nobody",2,LowryBeat.GIL_AT,null)
+            .thenWaitUntil(()->h.assertTrue(LowryWatch.gilHurt(f.base(P))==1,"Gil beaten, unwatched: "+LowryWatch.gilHurt(f.base(P))))
+            .thenExecute(()->{
+                var l=f.level(P);var b=f.base(P);h.assertTrue(LowryBeat.beatings(b)==0,"done at once");
+                h.assertTrue(actor(f,LowryPeople.GIL).gesture()!=LowryPeople.DOWN,"nobody moved");
+                // The day's ration set out first (LowryRation), so what the box loses in the night is Ro's alone.
+                LowryRation.setOut(l,b);var box=LowryBox.box(b);int was=LowryBox.count(box);
+                UntilEvening.dawnNow(l,b);
+                h.assertTrue(LowryBox.count(box)==was-1,"one fewer: "+was+" to "+LowryBox.count(box));})
+            .thenSucceed();
+    }
+
+    /** Day 7: the man from Sumner Falls down in front of Gannett's front row, two of Gannett's beating him. A reader who stands in front of
+     * it is beaten down, and it goes on. */
+    @GameTest(template="empty",batch="until_evening_watch_sumner",timeoutTicks=4000)
+    public static void theSumnerManBeaten(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var n=new int[1];
+        morning(h,f,c,"sumner",3,LowryBeat.SUMNER_AT,LowryBeat.SUMNER_DOWN)
+            .thenWaitUntil(()->{
+                h.assertTrue(actor(f,LowryPeople.SUMNER_A).gesture()==LowryPeople.DOWN,"the man down");
+                h.assertTrue(actor(f,LowryPeople.GANNETT_C).gesture()==LowryPeople.STRIKE&&actor(f,LowryPeople.GANNETT_D).gesture()==LowryPeople.STRIKE,"two over him");
+                h.assertTrue(UntilEveningBeatTests.falling(f.base(P),1),"the blows falling");})
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(actor(f,LowryPeople.GANNETT_A).saidWithin(LowryTexts.SUMNER_CANDY,40),"hers, she says");
+                UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.GANNETT_C);
+                h.assertTrue(f.own(c[0],P).getInt("Stood")==1,"stood");
+                var v=LowryBeat.beating(b,0);h.assertTrue(v.length>0&&v[3]==0,"not stopped");n[0]=v[2];})
+            .thenWaitUntil(()->{var b=f.base(P);h.assertTrue(LowryBeat.beatings(b)==0||LowryBeat.beating(b,0)[2]>n[0],"it goes on");})
+            .thenSucceed();
+    }
+
+    /** Unwatched, it simply happens: nobody moves, and it is done. */
+    @GameTest(template="empty",batch="until_evening_watch_sumner_unseen",timeoutTicks=4000)
+    public static void theSumnerManUnwatched(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        morning(h,f,c,"sumnerunseen",3,LowryBeat.SUMNER_AT,null)
+            .thenWaitUntil(()->h.assertTrue((LowryBeat.scripted(f.base(P))&LowryBeat.SUMNER)!=0,"it has happened"))
+            .thenExecute(()->{h.assertTrue(LowryBeat.beatings(f.base(P))==0,"done at once");
+                h.assertTrue(actor(f,LowryPeople.SUMNER_A).gesture()!=LowryPeople.DOWN,"nobody moved");})
             .thenSucceed();
     }
 
@@ -115,23 +197,6 @@ public final class UntilEveningWatchTests {
             .thenWaitUntil(()->{
                 h.assertTrue(LowryBox.count(LowryBox.box(f.base(P)))==before[0]-1,"one thing fewer: "+before[0]+" to "+LowryBox.count(LowryBox.box(f.base(P))));
                 h.assertTrue(f.own(c[0],P).getInt("SawRoAtBox")==1,"seen");})
-            .thenSucceed();
-    }
-
-    /** With nobody on watch the nights still happen: Gil is beaten after day 4, and from day 7 the box loses one thing to Ro. */
-    @GameTest(template="empty",batch="until_evening_watch_nobody",timeoutTicks=4000)
-    public static void nightsNobodyWatches(GameTestHelper h){
-        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
-        UntilEveningPeopleTests.inside(h,f,c,"nobody")
-            .thenExecute(()->UntilEvening.toDay(f.level(P),f.base(P),2))
-            .thenWaitUntil(()->h.assertTrue(LowryBox.box(f.base(P))!=null,"the box"))
-            .thenExecute(()->{
-                var l=f.level(P);var b=f.base(P);var p=c[0];
-                UntilEvening.dawnNow(l,b);h.assertTrue(LowryWatch.gilHurt(b)==1,"Gil beaten, unwatched: "+LowryWatch.gilHurt(b));
-                // 0.4.788: day 7's ration set out first (LowryRation), so what the box loses in the night is Ro's alone.
-                LowryRation.setOut(l,b);var box=LowryBox.box(b);int was=LowryBox.count(box);
-                UntilEvening.dawnNow(l,b);
-                h.assertTrue(LowryBox.count(box)==was-1,"one fewer: "+was+" to "+LowryBox.count(box));})
             .thenSucceed();
     }
 

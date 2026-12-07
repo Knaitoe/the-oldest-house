@@ -24,10 +24,10 @@ import net.minecraft.world.phys.Vec3;
  * watcher's dark is short and their lights stay low (LowryRidePayload.watch), everyone else's dark is held to the dawn, and it lasts until
  * every watcher has lain down or left, at least the part 3 night and never more than {@link #WATCH_LIMIT}.
  *
- * What happens in the dark happens whether anyone watches. The night after day 4, Corliss beats Gil by their box: watched, it is played
- * out (the blows, the lines, a hand on Cope, Rudd or Dena to stop it, a hand on Gil to join in); unwatched, it is only kept
- * ({@code Run.gilHurt}). From day 7, Ro gets up and takes one thing from the box: a watcher who can see the take keeps it (own
- * "SawRoAtBox"), and unwatched, the box loses the thing at the dawn.
+ * What happens in the dark happens whether anyone watches. From the night after day 4, Ro gets up and takes one thing from the box: a
+ * watcher who can see the take keeps it (own "SawRoAtBox"), and unwatched, the box loses the thing at the dawn. (0.4.793: Corliss beats
+ * Gil no longer by night but on the morning of day 4, in the day's light, LowryBeat; the night only keeps its outcome if the day passed
+ * it by.)
  *
  * 0.4.776: from the night after day 10 the nights are Benny's. He gets up, goes round the north end of the rows and down the west aisle to
  * the staff door, knocks, and is let in; five minutes on he comes back the same way and dozes in his chair. A watcher who can see him as the
@@ -41,12 +41,14 @@ public final class LowryWatch {
     static final double KEEP=3;
     /** A watcher's dark as the night comes: in, held, out. */
     static final int DARK_IN=10,DARK_HOLD=10,DARK_OUT=20;
-    /** The night of the beating (after day 4), and the first of Ro's (after day 7), by the day index the night follows. */
-    static final int BEAT_NIGHT=2,RO_FROM=3;
-    /** The beating, from the base: Gil down on the floor by the Corliss box, Cope over him, Rudd and Dena by. */
-    static final Vec3 GIL_AT=new Vec3(12.5,0,-170.5),COPE_AT=new Vec3(11.5,0,-170.5),RUDD_AT=new Vec3(13.5,0,-171.8),DENA_AT=new Vec3(13.5,0,-169.2);
-    /** Ticks from the night's start: a blow every {@code BLOW_EVERY} from {@code FIRST_BLOW} to {@code LAST_BLOW}; the lines. */
-    static final int FIRST_BLOW=30,BLOW_EVERY=15,LAST_BLOW=630,GIL_LINE=40,RUDD_LINE=160,MARNIE_LINE=330,ENOUGH=LAST_BLOW+20;
+    /** The first of Ro's nights (0.4.793: after day 4), by the day index the night follows. */
+    static final int RO_FROM=2;
+    /** Gil's beating (LowryBeat, on the morning of day 4), from the base: Gil down on the floor by the Corliss box, Cope over him, Rudd and
+     * Dena by. */
+    public static final Vec3 GIL_AT=new Vec3(12.5,0,-170.5);
+    static final Vec3 COPE_AT=new Vec3(11.5,0,-170.5),RUDD_AT=new Vec3(13.5,0,-171.8),DENA_AT=new Vec3(13.5,0,-169.2);
+    /** Gil's blows and lines, as ticks into it as the night had them: LowryBeat counts them in blows from these. */
+    static final int FIRST_BLOW=30,LAST_BLOW=630,RUDD_LINE=160,MARNIE_LINE=330;
     /** Ro's night: when he gets up; his way to the box's east side (out of his chair to the front of the row, up it, round its end); how
      * long he stays there; and how long a leg of it may take before he is set at its end. */
     static final int RO_UP=40,RO_STAYS=40,RO_LEG=200;
@@ -74,11 +76,6 @@ public final class LowryWatch {
     private static void tell(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line),true);}
     private static Vec3 world(BlockPos b,Vec3 local){return local.add(b.getX(),b.getY(),b.getZ());}
     private static int t(UntilEvening.Run r){return (int)Math.min(Integer.MAX_VALUE,r.now-r.nightAt);}
-    /** Whether this night is the beating's, played out. */
-    static boolean beat(UntilEvening.Run r){return r.nightAt>=0&&r.watch&&r.day==BEAT_NIGHT;}
-    /** Whether the blows are still falling. */
-    private static boolean blowing(UntilEvening.Run r){return beat(r)&&!r.stopped&&t(r)<=LAST_BLOW;}
-    private static boolean inBeat(int who){return who==LowryPeople.GIL||who==LowryPeople.COPE||who==LowryPeople.RUDD||who==LowryPeople.DENA;}
 
     /**
      * A hand on the end chair: in the evening, from day 2 to day 17, the reader goes on watch, set on the chair. True when that is the
@@ -104,36 +101,17 @@ public final class LowryWatch {
             return true;});
     }
 
-    /** The night's start: a watch night if anyone is on watch, with whatever that night holds (the beating, Ro's hand in the box, or
-     * Benny at the staff door). */
+    /** The night's start: a watch night if anyone is on watch, with whatever that night holds (Ro's hand in the box, or Benny at the staff
+     * door). */
     static void begin(ServerLevel l,UntilEvening.Run r){
         r.stopped=false;r.ro=-1;r.benny=-1;
         r.kept.clear();r.kept.addAll(r.watchers);r.watch=!r.watchers.isEmpty();
-        if(!r.watch)return;
-        if(r.day==BEAT_NIGHT){
-            var b=r.base;
-            LowryPeople.pose(l,b,LowryPeople.GIL,world(b,GIL_AT),Direction.WEST.toYRot(),LowryPeople.DOWN);
-            LowryPeople.pose(l,b,LowryPeople.COPE,world(b,COPE_AT),Direction.EAST.toYRot(),LowryPeople.STRIKE);
-            LowryPeople.pose(l,b,LowryPeople.RUDD,world(b,RUDD_AT),facing(RUDD_AT,GIL_AT),LowryPeople.STAND);
-            LowryPeople.pose(l,b,LowryPeople.DENA,world(b,DENA_AT),facing(DENA_AT,GIL_AT),LowryPeople.STAND);
-        }
     }
-    private static float facing(Vec3 from,Vec3 to){return (float)Math.toDegrees(Math.atan2(-(to.x-from.x),to.z-from.z));}
 
-    /** Each tick of a watch night: the beating's blows and lines, Ro's walk to the box and back, or (from day 10) Benny's to the staff
-     * door. */
+    /** Each tick of a watch night: Ro's walk to the box and back, or (from day 10) Benny's to the staff door. */
     static void tick(ServerLevel l,UntilEvening.Run r){
         if(!r.watch||r.nightAt<0)return;
         int t=t(r);var b=r.base;
-        if(r.day==BEAT_NIGHT){
-            if(blowing(r)&&t>=FIRST_BLOW&&(t-FIRST_BLOW)%BLOW_EVERY==0){blow(l,r);if(r.gilHurt==0)r.gilHurt=1;}
-            if(r.stopped)return;
-            if(t==GIL_LINE)say(l,b,LowryPeople.GIL,LowryTexts.BEAT_GIL);
-            if(t==RUDD_LINE)say(l,b,LowryPeople.RUDD,LowryTexts.BEAT_FRIENDS);
-            if(t==MARNIE_LINE)say(l,b,LowryPeople.MARNIE,LowryTexts.BEAT_MARNIE);
-            if(t==ENOUGH){say(l,b,LowryPeople.RUDD,LowryTexts.BEAT_ENOUGH);var cope=LowryPeople.find(l,b,LowryPeople.COPE);if(cope!=null)cope.gesture(LowryPeople.STAND);}
-            return;
-        }
         if(r.day>=BENNY_FROM){benny(l,r);return;}
         if(r.day<RO_FROM||r.ro==-2)return;
         var ro=LowryPeople.find(l,b,LowryPeople.RO);if(ro==null)return;
@@ -206,61 +184,30 @@ public final class LowryWatch {
         if(to.lengthSqr()>LowryPeople.SEE_READER*LowryPeople.SEE_READER||to.lengthSqr()<1e-6)return false;
         return p.getViewVector(1).dot(to.normalize())>=LowryPeople.VIEW&&p.hasLineOfSight(a);
     }
-    private static void blow(ServerLevel l,UntilEvening.Run r){
-        var at=world(r.base,GIL_AT);l.playSound(null,at.x,at.y,at.z,LowryRegistry.BLOW.get(),SoundSource.PLAYERS,1F,.9F+l.random.nextFloat()*.2F);
-    }
-    /** A line of the night's, said only if a reader is near enough to hear it. */
-    private static void say(ServerLevel l,BlockPos b,int who,String line){var a=LowryPeople.find(l,b,who);if(a!=null&&LowryPeople.heard(l,b,a)){a.say(LowryTexts.NAMES[who],line);a.speaks(line);}}
 
     /** Whether one of Lowry's people is in this night's doings, and left alone by LowryPeople.ensure until the dawn settles them. */
     static boolean busy(UntilEvening.Run r,int who){
         if(r.nightAt<0||!r.watch)return false;
-        if(r.day==BEAT_NIGHT)return inBeat(who);
         return who==LowryPeople.RO&&r.ro>=0||who==LowryPeople.BENNY&&r.benny>=0;
     }
 
-    /**
-     * A hand on one of them in the night. While the blows fall, a hand on Cope, Rudd or Dena stands against it (the blows stop, the
-     * reader is knocked back, own "Beating" 2), and a hand on Gil joins in (one more blow, own "Beating" 1); after, a hand on any of the
-     * four does nothing. A hand on Ro or Benny while he is up: he sends the reader back to sleep. True when the hand was taken.
-     */
+    /** A hand on Ro or Benny in the night while he is up: he sends the reader back to sleep. True when the hand was taken. */
     static boolean hand(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
         if(r.nightAt<0)return false;
         int who=LowryPeople.who(a);var name=LowryTexts.NAMES[who];
-        if(beat(r)&&inBeat(who)){
-            if(!blowing(r))return true;
-            if(who==LowryPeople.GIL){
-                blow(p.serverLevel(),r);if(r.gilHurt==0)r.gilHurt=1;
-                if(!own.contains("Beating"))own.putInt("Beating",1);
-                a.sayTo(p,name,LowryTexts.BEAT_PLEASE);a.speaks(LowryTexts.BEAT_PLEASE);
-                return true;
-            }
-            r.stopped=true;r.gilHurt=2;
-            if(!own.contains("Beating"))own.putInt("Beating",2);
-            var cope=LowryPeople.find(p.serverLevel(),r.base,LowryPeople.COPE);if(cope!=null)cope.gesture(LowryPeople.STAND);
-            var from=cope!=null?cope:a;p.knockback(.6,from.getX()-p.getX(),from.getZ()-p.getZ());p.hurtMarked=true;
-            say(p.serverLevel(),r.base,LowryPeople.RUDD,LowryTexts.BEAT_STOPPED);
-            UntilEvening.save(p.serverLevel(),r);
-            return true;
-        }
         if(who==LowryPeople.RO&&busy(r,who)){a.sayTo(p,name,LowryTexts.RO_NIGHT);a.speaks(LowryTexts.RO_NIGHT);return true;}
         if(who==LowryPeople.BENNY&&busy(r,who)){a.sayTo(p,name,LowryTexts.BENNY_NIGHT);a.speaks(LowryTexts.BENNY_NIGHT);return true;}
         return false;
     }
 
     /**
-     * The night's end, before the dawn turns the day: what happened unwatched is kept (Gil beaten; Ro's one thing from the box; from day
-     * 10, Benny fed behind the staff door), and a
-     * reader who kept the beating's watch and did nothing has own "Beating" 3.
+     * The night's end, before the dawn turns the day: what happened unwatched is kept (Ro's one thing from the box; from day 10, Benny fed
+     * behind the staff door); and Gil beaten, if day 4 went by without its morning (LowryBeat.scripts).
      */
     static void end(ServerLevel l,UntilEvening.Run r){
-        if(r.day==BEAT_NIGHT&&r.gilHurt==0)r.gilHurt=1;
+        if(r.day==LowryBeat.GIL_DAY&&r.gilHurt==0)r.gilHurt=1;
         if(r.day>=RO_FROM)roTakes(r);
         if(r.day>=BENNY_FROM)r.need[LowryPeople.BENNY]=Math.min(LowryHunger.MAX,r.need[LowryPeople.BENNY]+BENNY_FED);
-        if(r.watch&&r.day==BEAT_NIGHT){
-            var d=LabyrinthData.get(l.getServer());
-            for(var id:r.kept){var own=LiteraryVignettes.personal(d,id,UntilEvening.PLACE);if(!own.contains("Beating")){own.putInt("Beating",3);LiteraryVignettes.save(d,id,UntilEvening.PLACE,own);}}
-        }
         r.watchers.clear();r.kept.clear();r.watch=false;r.stopped=false;r.roTook=false;r.ro=-1;r.benny=-1;
     }
 }
