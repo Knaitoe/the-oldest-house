@@ -1,5 +1,7 @@
 # Ten found papers
 
+The follow-up pack is [Twelve unsent letters](../unsent_letters/README.md).
+
 Artwork for the ten notes proposed on December 7. Based on development commit
 `b7fedf8c973f7f330b98e92c15870fb3218cabf1` (`claude/awesome-euler-cbl1r2`).
 
