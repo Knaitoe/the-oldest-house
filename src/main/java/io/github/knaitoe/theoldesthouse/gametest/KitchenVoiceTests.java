@@ -82,7 +82,7 @@ public final class KitchenVoiceTests {
         h.assertTrue(KitchenVisitors.known(KitchenVisitors.TENANT,new CompoundTag(),false,new CompoundTag())==null,"and not one who did not");
         var met=new CompoundTag();met.putInt("Meetings",2);
         var hurt=met.copy();hurt.putString("Harm","shove");
-        var j1=KitchenVisitors.known(KitchenVisitors.JOHNNY,new CompoundTag(),false,met),j2=KitchenVisitors.known(KitchenVisitors.JOHNNY,new CompoundTag(),false,hurt);
+        var j1=KitchenVisitors.known(KitchenVisitors.JOHNNY,new CompoundTag(),false,met);var j2=KitchenVisitors.known(KitchenVisitors.JOHNNY,new CompoundTag(),false,hurt);
         h.assertTrue(j1!=null&&j2!=null&&!j1.equals(j2),"Johnny knows a reader from his hall, and one who hurt him there otherwise: "+j1+" / "+j2);
         var vm=new CompoundTag();
         h.assertTrue(KitchenVisitors.opening(KitchenVisitors.HOLLOWAY,vm,holloway).equals(holloway),"said the first time they talk");

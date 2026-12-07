@@ -151,6 +151,12 @@ public final class DarkHalls {
     }
     /** The edge: a walkway three wide along the west wall of a room it cannot see, a drop of thirteen beside it, no rail. */
     public static final int EDGE_DROP=-12,EDGE_CAUGHT=-4;
+    /**
+     * 0.4.800 (the owner's playtest notes: "The user shouldn't be able to see the bottom on this map"): how far a reader sees in the
+     * edge, and where the dark begins (client DarkEdgeFog). The fog is a cylinder, so the floor of the drop, more than thirteen blocks
+     * under the eye, is never drawn; the face of the drop shows only as far down as this.
+     */
+    public static final float EDGE_SIGHT=10.5F,EDGE_NEAR=1.5F;
     private static void edge(ServerLevel l,BlockPos b){
         for(int z=-1;z>=-64;z--)for(int x=-1;x<=1;x++)column(l,b,x,z,0,z>-4?4:9);
         for(int z=-4;z>=-63;z--)for(int x=2;x<=19;x++){set(l,b,x,EDGE_DROP-1,z,floor());for(int y=EDGE_DROP;y<=8;y++)set(l,b,x,y,z,AIR);set(l,b,x,9,z,ceiling());}

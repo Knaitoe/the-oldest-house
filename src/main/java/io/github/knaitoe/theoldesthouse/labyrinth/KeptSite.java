@@ -28,8 +28,10 @@ public final class KeptSite {
     public static final int CORRIDOR_HALF=4,CORRIDOR_N=-26,CORRIDOR_HIGH=6;
     /** The ice cave between its walls; the wire room between its walls, with the thicket's own rows; the dining hall between its walls. */
     public static final int CAVE_S=-28,CAVE_N=-49,JUNGLE_S=-51,THICKET_S=-54,THICKET_N=-66,JUNGLE_N=-69,HALL_S=-71,HALL_N=-96,HALL_HALF=14,HALL_HIGH=8;
-    /** The printer (the source) and the tray it prints the account into, either side of the corridor near the door. */
-    public static final BlockPos PRINTER=new BlockPos(3,0,-4),TRAY=new BlockPos(-3,0,-4);
+    /** The printer (the source), in the corridor near the door, and the tray it prints the account into. 0.4.800, the owner's playtest
+     * notes ("Make the final account of kept easier to locate? I couldn't."): the tray stands in the hall beside the way on, where the
+     * reader is when it prints, not back at the door (OLD_TRAY, where a machine built before had it). */
+    public static final BlockPos PRINTER=new BlockPos(3,0,-4),TRAY=new BlockPos(6,0,-96),OLD_TRAY=new BlockPos(-3,0,-4);
     /** The crate of tins at the head of the hall, and the way on, in the hall's north wall. */
     public static final BlockPos CRATE=new BlockPos(0,0,-95),ONWARD=new BlockPos(8,0,-97);
     /** The crawl through the wire: one block high, one wide, turning twice; and the two cells it opens from. */
@@ -77,6 +79,22 @@ public final class KeptSite {
     public static int cellOf(BlockPos rel){for(int i=0;i<CELL_DOORS.length;i++)if(rel.equals(CELL_DOORS[i])||rel.equals(CELL_DOORS[i].above()))return i;return -1;}
     /** Inside a cell, past its door, in the glare. */
     public static boolean inCell(Vec3 r){return r.z<HALL_S&&r.z>HALL_N&&Math.abs(r.x-.5)>HALL_HALF+1.5;}
+    /**
+     * 0.4.800, the owner's playtest notes ("try to make those 'blinding' rooms truly dazzling/blinding for the player"): how much of a
+     * reader's sight one cell's glare takes, 0 to 1, from where their eyes are ({@code eye}, from the base) and which way they look. Open,
+     * looked into from the hall: by how straight they look at the doorway and how near they are, the whole of their sight from six blocks
+     * in. Shut: only a thread of it round the door, close to and looking at it. Line of sight is the viewer's to judge; inside a cell,
+     * see {@link #inCell}.
+     */
+    public static double glare(Vec3 eye,Vec3 look,int cell,boolean open){
+        var d=CELL_DOORS[cell];int side=d.getX()<0?-1:1;var door=new Vec3(d.getX()+.5,1,d.getZ()+.5);
+        // Only from the hall side of the doorway.
+        if((eye.x-door.x)*side>0)return 0;
+        var to=door.subtract(eye);double dist=to.length();if(dist<.01)return open?1:0;
+        double straight=look.normalize().dot(to.scale(1/dist));
+        if(open)return Math.max(0,Math.min(1,(straight-.55)/.35))*Math.max(0,Math.min(1,(22-dist)/16));
+        return straight<.8||dist>5?0:.12*(straight-.8)/.2*(5-dist)/5;
+    }
     /** Just outside a cell's door, standing where the captive stands to ask. */
     public static Vec3 cellFront(int cell){var d=CELL_DOORS[cell];return new Vec3(d.getX()+.5+(d.getX()<0?1.2:-1.2),0,d.getZ()+.5);}
     /** The far end of a cell, where the captive goes into the glare. */
@@ -117,7 +135,6 @@ public final class KeptSite {
             if(z%6==-3)set(l,b,0,CORRIDOR_HIGH,z,fit(KeptBlock.Kind.TUBE,Direction.NORTH));
         }
         set(l,b,PRINTER,fit(KeptBlock.Kind.PRINTER,Direction.WEST));
-        set(l,b,TRAY,fit(KeptBlock.Kind.TRAY,Direction.EAST));
     }
 
     /** An ice cave the machine has imitated out of its own casing: frost underfoot, rime on the walls, cabinets sealed in it. */
@@ -172,6 +189,7 @@ public final class KeptSite {
         for(int t:TABLE_X)for(int z=TABLE_S;z>=TABLE_N;z--)set(l,b,t,0,z,fit(KeptBlock.Kind.TABLE,Direction.NORTH,1));
         for(var c:CHAIRS)set(l,b,c,fit(KeptBlock.Kind.CHAIR,facing(c)));
         set(l,b,CRATE,fit(KeptBlock.Kind.CRATE,Direction.SOUTH));
+        set(l,b,TRAY,fit(KeptBlock.Kind.TRAY,Direction.SOUTH));
         // Screens set into the flocked walls between the cells; chandeliers of cable and bulbs down the aisles.
         for(int z:new int[]{-76,-84,-92})for(int side:new int[]{-1,1})set(l,b,side*(w+1),2,z,fit(KeptBlock.Kind.SCREEN,side<0?Direction.EAST:Direction.WEST));
         for(int x=-1;x<=1;x++)set(l,b,x,3,HALL_N-1,fit(KeptBlock.Kind.SCREEN,Direction.SOUTH));
@@ -231,5 +249,10 @@ public final class KeptSite {
         }
     }
     /** The hall as it was: every cell shut, every chair drawn up, every screen dark. */
-    public static void reset(ServerLevel l,BlockPos b){for(int i=0;i<CELL_DOORS.length;i++)door(l,b,i,false);chairs(l,b,List.of());allScreens(l,b,0);}
+    public static void reset(ServerLevel l,BlockPos b){for(int i=0;i<CELL_DOORS.length;i++)door(l,b,i,false);chairs(l,b,List.of());allScreens(l,b,0);tray(l,b);}
+    /** 0.4.800: a machine built before has its tray moved from the door to the way on; the tray is put back empty either way. */
+    static void tray(ServerLevel l,BlockPos b){
+        if(KeptBlock.is(l.getBlockState(b.offset(OLD_TRAY)),KeptBlock.Kind.TRAY))set(l,b,OLD_TRAY,AIR);
+        if(!KeptBlock.is(l.getBlockState(b.offset(TRAY)),KeptBlock.Kind.TRAY))set(l,b,TRAY,fit(KeptBlock.Kind.TRAY,Direction.SOUTH));
+    }
 }

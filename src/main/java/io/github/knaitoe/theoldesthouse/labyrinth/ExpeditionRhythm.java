@@ -30,9 +30,11 @@ public final class ExpeditionRhythm {
     }
     /** All choices are navigable and calm; unavailable rooms never enter the map. */
     public static boolean deal(LabyrinthData data,UUID player,List<LabyrinthData.Door> doors,LabyrinthPlace here,RandomSource random){
-        var calm=LabyrinthDealer.grayAvailable(data,player).stream()
+        var calm=new java.util.ArrayList<>(LabyrinthDealer.grayAvailable(data,player).stream()
                 .filter(p->p!=here&&(LabyrinthPacing.ordinary(p)||LabyrinthPacing.quiet(p)))
-                .filter(LabyrinthDealer::onward).filter(p->LabyrinthDealer.grayWeight(p,data.returnDepth(player))>0).toList();
+                .filter(LabyrinthDealer::onward).filter(p->LabyrinthDealer.grayWeight(p,data.returnDepth(player))>0).toList());
+        // 0.4.800: not the halls the reader has just been through (LabyrinthDealer.unrepeated).
+        LabyrinthDealer.unrepeated(calm,data,player);
         if(calm.isEmpty())return false;
         var quiet=calm.stream().filter(LabyrinthPacing::quiet).toList();
         var ordinary=calm.stream().filter(LabyrinthPacing::ordinary).toList();

@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.StoryPieces;
+import io.github.knaitoe.theoldesthouse.labyrinth.PieceItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -47,6 +48,8 @@ public final class PieceClient {
                     var mc=Minecraft.getInstance();
                     renderer=new BlockEntityWithoutLevelRenderer(mc.getBlockEntityRenderDispatcher(),mc.getEntityModels()){
                         @Override public void renderByItem(ItemStack stack,ItemDisplayContext context,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
+                            // 0.4.800: the mask worn is drawn on the face (MaskLayer), not as its block on top of the head.
+                            if(context==ItemDisplayContext.HEAD&&PieceItem.mask(stack))return;
                             drawModel(StoryPieces.state(stack),pose,buffers,light,overlay);
                         }
                     };

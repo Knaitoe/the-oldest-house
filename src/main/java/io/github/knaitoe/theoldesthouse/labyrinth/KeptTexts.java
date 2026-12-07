@@ -50,6 +50,10 @@ public final class KeptTexts {
     public static String returned(int visits){return "YOU CAME BACK. "+(visits==2?"TWICE NOW.":visits+" TIMES NOW.")+" THEY NEVER LEAVE, SO THEY CANNOT COME BACK.";}
     public static final String FOOD="I PROMISED THEM FOOD. THERE IS FOOD.";
     public static final String NOTICED="YOU LET THEM GO.",ASKED="WHAT WOULD YOU SAY TO ME NOW, IF YOU COULD.",AFTER="NOW YOU CAN'T.";
+    /** 0.4.800: what a reader is told who chats in the machine after their mouth is taken (Kept.mute). */
+    public static final String MUTE="You try to speak. No sound comes.";
+    /** 0.4.800: told once the machine has done, so the account is found (KeptSite.TRAY). */
+    public static final String PRINTED="By the way out, paper is feeding into a tray.";
     static String join(List<String> parts){if(parts.size()<=1)return parts.isEmpty()?"":parts.get(0);return String.join(", ",parts.subList(0,parts.size()-1))+" AND "+parts.get(parts.size()-1);}
 
     // ------------------------------------------------------------------------------------------------ the four

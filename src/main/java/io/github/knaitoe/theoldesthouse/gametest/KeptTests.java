@@ -35,6 +35,8 @@ public final class KeptTests {
     private static void close(){if(active!=null){active.close();active=null;}Kept.clearAll();}
     @net.minecraft.gametest.framework.AfterBatch(batch="kept_doors") public static void keptDoorsDone(net.minecraft.server.level.ServerLevel l){close();}
     @net.minecraft.gametest.framework.AfterBatch(batch="kept_walk") public static void keptWalkDone(net.minecraft.server.level.ServerLevel l){close();}
+    @net.minecraft.gametest.framework.AfterBatch(batch="kept_mute") public static void keptMuteDone(net.minecraft.server.level.ServerLevel l){close();}
+    @net.minecraft.gametest.framework.AfterBatch(batch="kept_tray") public static void keptTrayDone(net.minecraft.server.level.ServerLevel l){close();}
     private static AABB box(LiteraryTests.Fixture f){var b=f.base(P);return new AABB(b.getX()-23,b.getY()-3,b.getZ()-99,b.getX()+23,b.getY()+11,b.getZ()+12);}
     private static String text(net.minecraft.world.item.ItemStack book){var c=book.get(DataComponents.WRITTEN_BOOK_CONTENT);return String.join(" ",c.pages().stream().map(pg->pg.raw().getString()).toList());}
     /** Stands in front of a cell's door, on the hall side, and right-clicks it. */
@@ -149,6 +151,54 @@ public final class KeptTests {
             })
             .thenWaitUntil(()->{for(int i=0;i<4;i++){var a=Kept.actor(l,b,i);h.assertTrue(a!=null&&a.gesture()==Kept.SIT,"all four sat in the corridor again: "+i);}})
             .thenExecute(()->Kept.resetNow(l,b))
+            .thenSucceed();
+    }
+
+    /** 0.4.800, the owner's playtest notes: "Take away the player's ability to speak for the remainder of this vignette, Kept, after
+     * releasing the npcs -- after AM tells them they can't respond." From the taking to the end of that visit, what the reader types is
+     * not said and they are told no sound comes; another reader in the machine is heard as before; on the next visit they speak again. */
+    @GameTest(template="empty",batch="kept_mute",timeoutTicks=3000)
+    public static void afterTheTakingNoSoundComes(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);ServerPlayer[] r=new ServerPlayer[2];
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the machine is resident"))
+            .thenExecute(()->{
+                r[0]=f.player("kept_mute",P);r[1]=f.player("kept_heard",P);f.source(r[0],P);f.source(r[1],P);
+                f.at(r[0],P,-5.5,0,-80.5);f.at(r[1],P,-6.5,0,-81.5);
+                h.assertFalse(Kept.mute(r[0]),"before the taking they can speak");
+                var own=f.own(r[0],P);own.putInt("Released",15);LiteraryVignettes.save(f.data(),r[0].getUUID(),P,own);
+            })
+            .thenWaitUntil(()->h.assertTrue(f.own(r[0],P).getBoolean("Taken"),"all four let go: the machine takes their mouth"))
+            .thenExecute(()->{
+                h.assertTrue(Kept.mute(r[0])&&!Kept.mute(r[1]),"the reader whose mouth was taken cannot speak; the other can");
+                var said=new net.neoforged.neoforge.event.ServerChatEvent(r[0],"hello",net.minecraft.network.chat.Component.literal("hello"));
+                NeoForge.EVENT_BUS.post(said);h.assertTrue(said.isCanceled(),"what they type is not said");
+                var heard=new net.neoforged.neoforge.event.ServerChatEvent(r[1],"hello",net.minecraft.network.chat.Component.literal("hello"));
+                NeoForge.EVENT_BUS.post(heard);h.assertFalse(heard.isCanceled(),"the other reader is heard");
+                Kept.resetNow(l,b);f.arrive(r[0],P);
+                h.assertFalse(Kept.mute(r[0]),"on the next visit they speak again");
+            })
+            .thenSucceed();
+    }
+
+    /** 0.4.800, the owner's playtest notes ("Make the final account of kept easier to locate? I couldn't."): the tray the account prints
+     * into stands in the hall beside the way on, where the reader is when it prints; a machine built before has its tray moved there. */
+    @GameTest(template="empty",batch="kept_tray",timeoutTicks=1200)
+    public static void theTrayIsByTheWayOut(GameTestHelper h){
+        h.assertTrue(KeptSite.TRAY.getZ()<=KeptSite.HALL_S&&KeptSite.TRAY.getZ()>=KeptSite.HALL_N&&KeptSite.TRAY.distManhattan(KeptSite.ONWARD)<=3,
+            "the tray is in the hall, by the way on: "+KeptSite.TRAY);
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the machine is resident"))
+            .thenExecute(()->{
+                h.assertTrue(KeptBlock.is(l.getBlockState(b.offset(KeptSite.TRAY)),KeptBlock.Kind.TRAY),"built there");
+                // A machine built before 0.4.800: the tray by the printer, nothing by the way on.
+                l.setBlock(b.offset(KeptSite.TRAY),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2);
+                l.setBlock(b.offset(KeptSite.OLD_TRAY),KeptBlock.of(KeptBlock.Kind.TRAY,Direction.EAST),2);
+                KeptSite.reset(l,b);
+                h.assertTrue(KeptBlock.is(l.getBlockState(b.offset(KeptSite.TRAY)),KeptBlock.Kind.TRAY)&&l.getBlockState(b.offset(KeptSite.OLD_TRAY)).isAir(),
+                    "reset, the old machine's tray is by the way on");
+            })
             .thenSucceed();
     }
 }

@@ -64,6 +64,9 @@ public final class TruantPlaces {
     static final int MAX_HALL_GAP=9;
     public static int weight(LabyrinthData data,UUID player,int depth){
         if(depth<FROM_DEPTH)return 0;
+        // 0.4.800 (the owner's playtest notes: "Seems to be a truant map, but truant isn't present?"): while he is with somebody else,
+        // none of his places is dealt to anyone, since he would not be in it.
+        if(Truant.withSomeoneBut(player))return 0;
         for(var place:PLACES){int age=data.recentVisit(player,place);if(age>=0&&age<REPEAT)return 0;}
         int gap=data.truantHallGap(player);
         return gap<5?WEIGHT:WEIGHT+3+(gap-5);
