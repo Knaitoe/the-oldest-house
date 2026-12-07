@@ -18,7 +18,8 @@ public final class HallwayVariants {
             LabyrinthPlace.CROSSED_GALLERIES, LabyrinthPlace.THREE_VAULTS, LabyrinthPlace.STEAM_WALK,
             LabyrinthPlace.BEHIND_GARAGES, LabyrinthPlace.ORCHARD_ROWS, LabyrinthPlace.DOWNED_LINE,
             LabyrinthPlace.DIVIDING_WALL, LabyrinthPlace.LOW_LINTELS, LabyrinthPlace.OPENING_SEAMS,
-            LabyrinthPlace.DELIVERY_PASSAGE, LabyrinthPlace.SOFT_LANDING, LabyrinthPlace.ROOM_ABOVE);
+            LabyrinthPlace.DELIVERY_PASSAGE, LabyrinthPlace.SOFT_LANDING, LabyrinthPlace.ROOM_ABOVE,
+            LabyrinthPlace.FIRE_DOORS);
     public static final int[] SPANS = {-8, -17, -26}, STEAM_BAYS = {-9, -19, -29}, SEAMS = {-10, -21, -32};
     public static boolean is(LabyrinthPlace place) { return place!=null&&PLACES.contains(place); }
     public static boolean yard(LabyrinthPlace place) {
@@ -27,7 +28,7 @@ public final class HallwayVariants {
     public static boolean hazard(LabyrinthPlace place) {
         return place == LabyrinthPlace.FALLING_PLASTER || place == LabyrinthPlace.STEAM_WALK
                 || place == LabyrinthPlace.DOWNED_LINE || place == LabyrinthPlace.OPENING_SEAMS
-                || place == LabyrinthPlace.SOFT_LANDING;
+                || place == LabyrinthPlace.SOFT_LANDING || place == LabyrinthPlace.FIRE_DOORS;
     }
     public static boolean deep(LabyrinthPlace place) {
         return place == LabyrinthPlace.DIVIDING_WALL || place == LabyrinthPlace.LOW_LINTELS || place == LabyrinthPlace.OPENING_SEAMS
@@ -36,7 +37,7 @@ public final class HallwayVariants {
     public static int firstDepth(LabyrinthPlace place) {
         if (deep(place)) return 16;
         if (place == LabyrinthPlace.STEAM_WALK || place == LabyrinthPlace.SOFT_LANDING) return 10;
-        if (place == LabyrinthPlace.CROSSED_GALLERIES || place == LabyrinthPlace.THREE_VAULTS) return 9;
+        if (place == LabyrinthPlace.CROSSED_GALLERIES || place == LabyrinthPlace.THREE_VAULTS || place == LabyrinthPlace.FIRE_DOORS) return 9;
         if (yard(place) || place == LabyrinthPlace.FALLING_PLASTER) return 6;
         return 0;
     }
@@ -111,6 +112,7 @@ public final class HallwayVariants {
             case DELIVERY_PASSAGE -> DeliveryPassage.build(level,base);
             case SOFT_LANDING -> SoftLanding.build(level,base);
             case ROOM_ABOVE -> RoomAbove.build(level,base);
+            case FIRE_DOORS -> FireDoors.build(level,base);
             default -> throw new IllegalArgumentException(place.id());
         }
         BlockState wall = deep(place) ? dark() : yard(place) ? PuzzleRegistry.yardMaterial("clapboard").defaultBlockState()

@@ -776,6 +776,8 @@ public enum LabyrinthPlace {
     SOFT_LANDING("soft_landing",Kind.GRAY,265,new BoundingBox(-5,-6,-34,5,4,0),grayDoors(0,0,-34)),
     /** 0.4.803: the Room Above, a low corridor under an occupied room (RoomAbove). */
     ROOM_ABOVE("room_above",Kind.GRAY,266,new BoundingBox(-8,-1,-36,5,7,0),grayDoors(1,0,-36)),
+    /** 0.4.804, the closing fire doors (FireDoors). */
+    FIRE_DOORS("fire_doors",Kind.GRAY,267,new BoundingBox(-4,-1,-54,3,4,0),grayDoors(0,0,-54)),
     /** 0.4.749, the waxworks (Waxworks, docs/WAXWORKS_0_4_749.md): Merriman's Wax Museum after closing, the staff corridor, the security
      * office under its six monitors, the ring corridor and five dark galleries of figures (WaxSite). This part, the place. Not dealt until part 2. */
     WAXWORKS("waxworks",Kind.RECURRING,259,new BoundingBox(WaxSite.WEST,WaxSite.BOTTOM,WaxSite.NORTH,WaxSite.EAST,WaxSite.TOP,0),literaryEntry()),

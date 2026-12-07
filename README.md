@@ -2,6 +2,8 @@
 
 *This House Has Ghosts in It* is a horror mod for Minecraft Java Edition 1.21.1 on NeoForge. It is in private development; nothing here is a public release.
 
+Development candidate **0.4.804** adds the closing fire doors, a hazard from the owner's list of December 7: a long hall of heavy doors on closers. A door stands open while you are by it and bangs shut once you leave it, and each bang sets the next door ahead closing. Wedges, an extinguisher and a chair from the side bays hold a door open; a chair is slow to carry. After the third door, something unseen comes from behind, hammering at each shut door. If it catches a reader, it throws them through the next door. See `docs/FIRE_DOORS_0_4_804.md`.
+
 Development candidate **0.4.803** adds the Room Above, a deep hall from the owner's list of December 7: a low corridor under a furnished room. Steps overhead keep ahead of each reader. A knock on the ceiling stops them, then brings them to stand right over the reader. Standing still draws the chair up overhead, and a crouching reader is not followed. The ceiling cracks where they stand, and near the end it opens on the underside of the furniture. Nobody is up there. See `docs/ROOM_ABOVE_0_4_803.md`.
 
 Development candidate **0.4.802** adds the Soft Landing, a hazard from the owner's list of December 7: a corridor carpeted over missing boards. The carpet sinks and tears anywhere but over the bending joists. Dropped things leave a dimple over the gaps, and the edge lifts to show a row's joists. A fall lands in a crawlway that leads on to a hatch by the far door. See docs/SOFT_LANDING_0_4_802.md.

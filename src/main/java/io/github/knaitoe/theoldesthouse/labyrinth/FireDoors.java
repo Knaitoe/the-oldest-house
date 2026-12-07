@@ -1,0 +1,224 @@
+package io.github.knaitoe.theoldesthouse.labyrinth;
+
+import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
+import java.util.*;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * 0.4.804, the closing fire doors (docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md, 5). The owner: "A long
+ * institutional hall divided by heavy doors on closers. Opening each door gives you a clear view of the next stretch. When the door
+ * behind shuts, the next one begins closing too. You can wedge them with nearby objects, but carrying wedges takes time and leaves you
+ * exposed. Establish the mechanism safely before introducing anything approaching from behind."
+ *
+ * <p>Six double doors ({@link FireDoorBlock}) stand across the hall, {@link #DOORS}. A shut door opens with a right-click, slowly
+ * ({@link #SWING}). An open door stands open while a reader is by it; with nobody by it, its closer takes it shut over {@link #CLOSE}
+ * and it bangs. A bang starts the next door ahead closing, whoever is by it. Each stretch has a side bay ({@link WedgeStoreBlock}) of
+ * things to hold a door with: a box of wedges, an extinguisher, a stacking chair. One is put under an open door with a right-click while
+ * it is held, and the door stays open; a right-click on a held door kicks it loose, and the door bangs at once. A chair is carried at
+ * half pace. Once a reader is through the third door, something comes from behind: never seen, its steps heavy on the floor, every
+ * door in its way that is shut and unwedged holding it {@link #HOLD} before it bangs open. If it reaches a reader they are thrown
+ * through the next door ahead, for three hearts and never the last, and every door behind them bangs shut. All the hall's state is
+ * the hazard's room tag (HallwayHazards), shared by every reader in it.
+ */
+public final class FireDoors {
+    private FireDoors(){}
+    public static final LabyrinthPlace PLACE=LabyrinthPlace.FIRE_DOORS;
+    public static final int WEST=-2,EAST=2,NEAR=-1,FAR=-52,BAY_X=-3;
+    public static final int[] DOORS={-8,-16,-24,-32,-40,-48};
+    /** Ticks a shut door takes to swing open; ticks the closer takes; how near a reader keeps it open; ticks a shut door holds what comes. */
+    public static final int SWING=20,CLOSE=60,BY=2,HOLD=80;
+    /** Ticks to a step of what comes; the door a reader must be through before it starts (the third); its blow; ticks away before the hall is put back. */
+    public static final int PACE=7,FIRST=2,THROW=6,AWAY=200;
+    public static final int SHUT=0,OPENING=1,OPEN=2;
+    public static int door(int z){for(int i=0;i<DOORS.length;i++)if(DOORS[i]==z)return i;return -1;}
+    public static int state(CompoundTag room,int i){return room.getInt("S"+i);}
+    public static int timer(CompoundTag room,int i){return room.getInt("T"+i);}
+    public static FireDoorBlock.Wedge wedge(CompoundTag room,int i){return FireDoorBlock.Wedge.values()[Math.max(0,Math.min(3,room.getInt("W"+i)))];}
+    public static boolean forced(CompoundTag room,int i){return room.getBoolean("C"+i);}
+    public static boolean coming(CompoundTag room){return room.getBoolean("FOn");}
+    /** Where what comes is, as the hall's z. */
+    public static int behind(CompoundTag room){return room.getInt("FZ");}
+    public static boolean held(CompoundTag room,UUID reader){return has(room,"Held",reader);}
+
+    // ---- the hall ----
+
+    public static void build(ServerLevel l,BlockPos b){
+        var wall=WaxRegistry.material("block").defaultBlockState();var floor=WaxRegistry.material("lino").defaultBlockState();var ceiling=WaxRegistry.material("tile").defaultBlockState();
+        var r=PLACE.room();HallwayVariants.box(l,b,r.minX(),r.minY(),r.minZ(),r.maxX(),r.maxY(),0,wall);
+        HallwayVariants.box(l,b,WEST,0,FAR,EAST,2,NEAR,HallwayVariants.air());HallwayVariants.box(l,b,-1,0,FAR-1,1,2,FAR-1,HallwayVariants.air());
+        HallwayVariants.box(l,b,WEST,-1,FAR-1,EAST,-1,NEAR,floor);HallwayVariants.box(l,b,WEST,3,FAR-1,EAST,3,NEAR,ceiling);
+        for(int i=0;i<DOORS.length;i++){
+            int d=DOORS[i];HallwayVariants.box(l,b,WEST,0,d,EAST,2,d,wall);
+            // The bay before the door: the wedges, the extinguisher and the chair.
+            HallwayVariants.box(l,b,BAY_X,0,d+3,BAY_X,2,d+5,HallwayVariants.air());HallwayVariants.box(l,b,BAY_X,-1,d+3,BAY_X,-1,d+5,floor);HallwayVariants.box(l,b,BAY_X,3,d+3,BAY_X,3,d+5,ceiling);
+        }
+        for(int z=-4;z>FAR;z-=6)if(door(z)<0)HallwayVariants.set(l,b,0,3,z,Blocks.SEA_LANTERN.defaultBlockState());
+        reset(l,b,HallwayHazards.state(l,b));
+    }
+    /** Every door shut and unheld, every bay full, nothing coming. */
+    public static void reset(ServerLevel l,BlockPos b,CompoundTag room){
+        for(var k:new ArrayList<>(room.getAllKeys()))room.remove(k);
+        for(int i=0;i<DOORS.length;i++){
+            set(l,b,i,false,FireDoorBlock.Wedge.NONE);int d=DOORS[i];
+            HallwayVariants.set(l,b,BAY_X,0,d+5,WedgeStoreBlock.full(WedgeStoreBlock.Kind.BOX));
+            HallwayVariants.set(l,b,BAY_X,0,d+4,WedgeStoreBlock.full(WedgeStoreBlock.Kind.EXTINGUISHER));
+            HallwayVariants.set(l,b,BAY_X,0,d+3,WedgeStoreBlock.full(WedgeStoreBlock.Kind.CHAIR));
+        }
+        save(l,b,room);
+    }
+    static void save(ServerLevel l,BlockPos b,CompoundTag room){LabyrinthData.get(l.getServer()).setStateEntry(HallwayHazards.STATE,Long.toString(b.asLong()),room);}
+    private static void set(ServerLevel l,BlockPos b,int i,boolean open,FireDoorBlock.Wedge wedge){
+        for(var c:FireDoorBlock.Column.values())for(var h:DoubleBlockHalf.values())
+            HallwayVariants.set(l,b,c.ordinal()-1,h==DoubleBlockHalf.LOWER?0:1,DOORS[i],FireDoorBlock.of(c,h,open,wedge));
+    }
+    private static BlockPos at(BlockPos b,int i){return b.offset(0,0,DOORS[i]);}
+
+    // ---- the doors ----
+
+    /** A right-click on a door: a shut door starts to swing; an open one is held with what the reader carries, or kicked loose. */
+    public static boolean use(ServerLevel l,BlockPos at,ServerPlayer p,ItemStack stack){
+        var origin=HouseSavedData.get(l.getServer()).houseOrigin();if(origin==null)return false;
+        var b=LabyrinthPlaces.base(origin,PLACE);if(b==null||!FireDoorBlock.is(l.getBlockState(at)))return false;
+        int i=door(at.getZ()-b.getZ());if(i<0)return false;
+        var room=HallwayHazards.state(l,b);boolean done=act(l,b,room,i,p,stack);save(l,b,room);return done;
+    }
+    public static boolean act(ServerLevel l,BlockPos b,CompoundTag room,int i,ServerPlayer p,ItemStack stack){
+        int s=state(room,i);
+        if(s==SHUT){open(l,b,room,i,SWING);return true;}
+        if(s==OPENING)return true;
+        var w=wedge(room,i);var kind=kind(stack);
+        if(w==FireDoorBlock.Wedge.NONE&&kind!=FireDoorBlock.Wedge.NONE){
+            room.putInt("W"+i,kind.ordinal());room.putBoolean("C"+i,false);if(!p.getAbilities().instabuild)stack.shrink(1);set(l,b,i,true,kind);
+            l.playSound(null,at(b,i),kind==FireDoorBlock.Wedge.WEDGE?SoundEvents.WOOD_PLACE:SoundEvents.METAL_PLACE,SoundSource.BLOCKS,1F,.8F);
+            add(room,"Held",p.getUUID());return true;
+        }
+        if(w!=FireDoorBlock.Wedge.NONE){
+            var c=at(b,i);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,new ItemStack(item(w))));
+            room.putInt("W"+i,0);bang(l,b,room,i,true);return true;
+        }
+        p.displayClientMessage(Component.literal("The closer pulls the door out of your hand."),true);return true;
+    }
+    /** Starts a door swinging open; with {@code swing} 0 it is open at once. */
+    static void open(ServerLevel l,BlockPos b,CompoundTag room,int i,int swing){
+        room.putBoolean("C"+i,false);var c=at(b,i);
+        if(swing<=0){room.putInt("S"+i,OPEN);room.putInt("T"+i,CLOSE);set(l,b,i,true,wedge(room,i));l.playSound(null,c,SoundEvents.IRON_DOOR_OPEN,SoundSource.BLOCKS,1.4F,.5F);return;}
+        room.putInt("S"+i,OPENING);room.putInt("T"+i,swing);l.playSound(null,c,SoundEvents.IRON_DOOR_OPEN,SoundSource.BLOCKS,.8F,.45F);
+    }
+    /** A door bangs shut; then, with {@code chain}, the next door ahead starts closing if it is open and unheld. */
+    static void bang(ServerLevel l,BlockPos b,CompoundTag room,int i,boolean chain){
+        room.putInt("S"+i,SHUT);room.putInt("T"+i,0);room.putBoolean("C"+i,false);set(l,b,i,false,FireDoorBlock.Wedge.NONE);
+        var c=at(b,i);l.playSound(null,c,SoundEvents.IRON_DOOR_CLOSE,SoundSource.BLOCKS,1.6F,.5F);l.playSound(null,c,SoundEvents.ZOMBIE_ATTACK_IRON_DOOR,SoundSource.BLOCKS,.5F,.6F);
+        int j=i+1;if(chain&&j<DOORS.length&&state(room,j)==OPEN&&wedge(room,j)==FireDoorBlock.Wedge.NONE)room.putBoolean("C"+j,true);
+    }
+    static FireDoorBlock.Wedge kind(ItemStack stack){
+        if(stack.is(TraceRegistry.WEDGE.get()))return FireDoorBlock.Wedge.WEDGE;
+        if(stack.is(OrdinaryHallRegistry.EXTINGUISHER.get()))return FireDoorBlock.Wedge.EXTINGUISHER;
+        if(stack.is(OrdinaryHallRegistry.CHAIR.get()))return FireDoorBlock.Wedge.CHAIR;
+        return FireDoorBlock.Wedge.NONE;
+    }
+    static Item item(FireDoorBlock.Wedge w){
+        return switch(w){case EXTINGUISHER->OrdinaryHallRegistry.EXTINGUISHER.get();case CHAIR->OrdinaryHallRegistry.CHAIR.get();default->TraceRegistry.WEDGE.get();};
+    }
+    /** A right-click on a bay's store: one of what is there, if anything is. */
+    public static boolean take(ServerLevel l,BlockPos at,ServerPlayer p){
+        var s=l.getBlockState(at);if(!WedgeStoreBlock.is(s))return false;
+        int left=s.getValue(WedgeStoreBlock.LEFT);if(left<=0)return true;
+        var kind=s.getValue(WedgeStoreBlock.KIND);
+        var stack=new ItemStack(kind==WedgeStoreBlock.Kind.BOX?TraceRegistry.WEDGE.get():kind==WedgeStoreBlock.Kind.CHAIR?OrdinaryHallRegistry.CHAIR.get():OrdinaryHallRegistry.EXTINGUISHER.get());
+        if(!p.getInventory().add(stack))p.drop(stack,false);
+        l.setBlock(at,s.setValue(WedgeStoreBlock.LEFT,left-1),3);l.playSound(null,at,kind==WedgeStoreBlock.Kind.BOX?SoundEvents.WOOD_HIT:SoundEvents.METAL_HIT,SoundSource.BLOCKS,.7F,1F);
+        return true;
+    }
+
+    // ---- each tick ----
+
+    public static void tick(ServerLevel l,BlockPos b,CompoundTag room,List<ServerPlayer> readers){
+        long now=l.getGameTime();
+        if(room.contains("Seen")&&now-room.getLong("Seen")>AWAY)reset(l,b,room);
+        room.putLong("Seen",now);
+        for(var p:readers)if(p.getItemInHand(InteractionHand.MAIN_HAND).is(OrdinaryHallRegistry.CHAIR.get())||p.getItemInHand(InteractionHand.OFF_HAND).is(OrdinaryHallRegistry.CHAIR.get()))
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,10,2,false,false,false));
+        doors(l,b,room,readers);
+        follow(l,b,room,readers);
+        for(var p:readers)if(z(b,p)<=FAR&&!has(room,"Told",p.getUUID())){
+            add(room,"Told",p.getUUID());
+            p.displayClientMessage(Component.literal(held(room,p.getUUID())?"Behind you, a door you held still stands open.":"Behind you the doors are banging shut, one after another.")
+                .withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);
+        }
+    }
+    static int z(BlockPos b,ServerPlayer p){return p.getBlockZ()-b.getZ();}
+    private static boolean by(BlockPos b,int i,List<ServerPlayer> readers){
+        double plane=b.getZ()+DOORS[i]+.5;for(var p:readers)if(Math.abs(p.getZ()-plane)<=BY+.5)return true;return false;
+    }
+    private static boolean inDoorway(BlockPos b,int i,List<ServerPlayer> readers){
+        var box=new AABB(b.getX()-1,b.getY(),b.getZ()+DOORS[i]+7/16.,b.getX()+2,b.getY()+2,b.getZ()+DOORS[i]+9/16.);
+        for(var p:readers)if(p.getBoundingBox().intersects(box))return true;return false;
+    }
+    public static void doors(ServerLevel l,BlockPos b,CompoundTag room,List<ServerPlayer> readers){
+        for(int i=0;i<DOORS.length;i++){
+            int s=state(room,i),t=timer(room,i);
+            if(s==OPENING){if(--t<=0){room.putInt("S"+i,OPEN);room.putInt("T"+i,CLOSE);set(l,b,i,true,wedge(room,i));}else room.putInt("T"+i,t);continue;}
+            if(s!=OPEN||wedge(room,i)!=FireDoorBlock.Wedge.NONE)continue;
+            if(!forced(room,i)&&by(b,i,readers)){room.putInt("T"+i,CLOSE);continue;}
+            if(t==CLOSE)l.playSound(null,at(b,i),SoundEvents.FIRE_EXTINGUISH,SoundSource.BLOCKS,.3F,.5F);
+            if(--t<=0){if(inDoorway(b,i,readers))t=1;else{bang(l,b,room,i,true);continue;}}
+            room.putInt("T"+i,t);
+        }
+    }
+
+    // ---- what comes from behind ----
+
+    public static void follow(ServerLevel l,BlockPos b,CompoundTag room,List<ServerPlayer> readers){
+        if(!coming(room)){
+            for(var p:readers)if(z(b,p)<DOORS[FIRST]){room.putBoolean("FOn",true);room.putInt("FZ",0);room.putInt("FT",0);room.putInt("FH",0);break;}
+            return;
+        }
+        int t=room.getInt("FT")+1;if(t<PACE){room.putInt("FT",t);return;}room.putInt("FT",0);
+        int at=behind(room),next=at-1,k=door(next);
+        if(next<=DOORS[DOORS.length-1])return;
+        if(k>=0&&state(room,k)!=OPEN){
+            int h=room.getInt("FH")+PACE;l.playSound(null,at(b,k),SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,SoundSource.HOSTILE,.7F,.5F);
+            if(h<HOLD){room.putInt("FH",h);return;}
+            room.putInt("FH",0);open(l,b,room,k,0);
+        }
+        room.putInt("FZ",next);l.playSound(null,b.getX()+.5,b.getY(),b.getZ()+next+.5,SoundEvents.NETHERITE_BLOCK_STEP,SoundSource.HOSTILE,1.4F,.5F);
+        for(var p:readers){int rz=z(b,p);if(rz<=next&&next-rz<=1)thrown(l,b,room,p);}
+    }
+    /** What comes has reached a reader: through the next door ahead with them, and every door behind them shut. */
+    public static boolean thrown(ServerLevel l,BlockPos b,CompoundTag room,ServerPlayer p){
+        int rz=z(b,p),k=-1;for(int i=0;i<DOORS.length;i++)if(DOORS[i]<rz){k=i;break;}
+        if(k<0)return false;
+        if(p.getHealth()>1F)p.hurt(l.damageSources().generic(),Math.min(THROW,p.getHealth()-1F));
+        if(state(room,k)!=OPEN)open(l,b,room,k,0);
+        p.teleportTo(l,b.getX()+Math.max(-1.5,Math.min(1.5,p.getX()-b.getX()-.5))+.5,b.getY(),b.getZ()+DOORS[k]-1.5,p.getYRot(),p.getXRot());
+        p.setDeltaMovement(0,.2,-.6);p.hurtMarked=true;
+        for(int j=0;j<k;j++){
+            var w=wedge(room,j);
+            if(w!=FireDoorBlock.Wedge.NONE){var c=at(b,j);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,new ItemStack(item(w))));room.putInt("W"+j,0);}
+            if(state(room,j)!=SHUT||w!=FireDoorBlock.Wedge.NONE)bang(l,b,room,j,false);
+        }
+        room.putInt("FZ",0);room.putInt("FH",0);room.putInt("FT",0);
+        p.displayClientMessage(Component.literal("You are thrown through the door."),true);
+        return true;
+    }
+
+    private static boolean has(CompoundTag room,String key,UUID id){for(var t:room.getList(key,8))if(t.getAsString().equals(id.toString()))return true;return false;}
+    private static void add(CompoundTag room,String key,UUID id){if(has(room,key,id))return;var list=room.getList(key,8);list.add(StringTag.valueOf(id.toString()));room.put(key,list);}
+}

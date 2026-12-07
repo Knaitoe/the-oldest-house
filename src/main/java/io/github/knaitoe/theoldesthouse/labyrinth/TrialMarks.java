@@ -35,7 +35,8 @@ public final class TrialMarks {
         Map.entry("following_door","the door that would not be looked at"),
         Map.entry("falling_plaster","the passage whose ceiling fell"),Map.entry("steam_walk","the walk between the steam pipes"),
         Map.entry("downed_line","the lane beneath the fallen wire"),Map.entry("opening_seams","the floor that opened in seams"),
-        Map.entry("soft_landing","the carpet over nothing"));
+        Map.entry("soft_landing","the carpet over nothing"),
+        Map.entry("fire_doors","the doors that shut behind"));
 
     /** The kind of trial a place is, if it is one: a sibling counts as the room it varies. */
     public static @Nullable LabyrinthPlace kind(@Nullable LabyrinthPlace place){

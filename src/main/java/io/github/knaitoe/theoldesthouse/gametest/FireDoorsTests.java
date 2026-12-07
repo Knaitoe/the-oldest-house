@@ -1,0 +1,127 @@
+package io.github.knaitoe.theoldesthouse.gametest;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.*;
+import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.*;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.gametest.*;
+
+/** 0.4.804, the closing fire doors: the closers and the chain, wedges and the bays, and what comes from behind. */
+@GameTestHolder(TheOldestHouse.MOD_ID+"_exploration") @PrefixGameTestTemplate(false)
+public final class FireDoorsTests {
+    private FireDoorsTests(){}
+    private static final LabyrinthPlace P=LabyrinthPlace.FIRE_DOORS;
+    private static final class Fixture implements AutoCloseable {
+        final GameTestHelper h;final ServerLevel level;final BlockPos origin,base;final CompoundTag room=new CompoundTag();
+        final HouseSavedData oldHouse;final LabyrinthData oldData;final NativeTestChunks chunks=new NativeTestChunks();final List<ServerPlayer> readers=new ArrayList<>();
+        Fixture(GameTestHelper h,int at){
+            this.h=h;origin=new BlockPos(at,80,at);var server=h.getLevel().getServer();level=HouseTestLevel.get(server,NovelRooms.dimension(P));
+            oldHouse=HouseSavedData.get(server);oldData=LabyrinthData.get(server);
+            var house=new HouseSavedData();house.markSpawned(origin);house.markInteriorInitialized();
+            var store=server.overworld().getDataStorage();store.set("the_oldest_house",house);store.set("the_oldest_house_labyrinth",new LabyrinthData());
+            base=LabyrinthPlaces.base(origin,P);var r=P.room();
+            chunks.hold(level,new AABB(base.getX()+r.minX()-2,base.getY()+r.minY()-2,base.getZ()+r.minZ()-2,base.getX()+r.maxX()+3,base.getY()+r.maxY()+3,base.getZ()+18));
+        }
+        ServerPlayer reader(String name,double x,double z){var p=NativeTestPlayers.survival(h,name);readers.add(p);p.teleportTo(level,base.getX()+x,base.getY(),base.getZ()+z,180,0);p.setNoGravity(true);ready(p);return p;}
+        static void ready(ServerPlayer p){p.hasChangedDimension();p.invulnerableTime=0;try{var f=ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");f.setAccessible(true);f.setInt(p,0);}catch(ReflectiveOperationException e){throw new IllegalStateException(e);}}
+        void place(ServerPlayer p,double x,double z){p.teleportTo(level,base.getX()+x,base.getY(),base.getZ()+z,180,0);}
+        boolean open(int i){var s=level.getBlockState(base.offset(0,0,FireDoors.DOORS[i]));return FireDoorBlock.is(s)&&s.getValue(FireDoorBlock.OPEN);}
+        void doors(int ticks,List<ServerPlayer> by){for(int t=0;t<ticks;t++)FireDoors.doors(level,base,room,by);}
+        void run(Runnable r){h.startSequence().thenWaitUntil(()->h.assertTrue(chunks.ready(),"resident")).thenExecute(()->{try{HallwayVariants.build(level,base,P);r.run();}finally{close();}}).thenSucceed();}
+        @Override public void close(){for(var p:readers)NativeTestPlayers.remove(p);chunks.close();var store=level.getServer().overworld().getDataStorage();store.set("the_oldest_house",oldHouse);store.set("the_oldest_house_labyrinth",oldData);}
+    }
+
+    /** "Heavy doors on closers": a shut door swings open slowly, stands open while a reader is by it, and bangs shut once nobody is;
+     * a bang starts the next door ahead closing, whoever is by it; nothing shuts on a reader in the doorway. */
+    @GameTest(template="empty",batch="fire_doors_closers",timeoutTicks=600)
+    public static void theDoorsCloseAndTheNextOneFollows(GameTestHelper h){
+        var f=new Fixture(h,150000);
+        f.run(()->{
+            h.assertTrue(HallwayVariants.hazard(P)&&HallwayVariants.firstDepth(P)==9&&HallwayVariants.weight(P,9)==7&&TrialMarks.name(P).equals("the doors that shut behind"),"a mid hazard with its own mark");
+            for(int i=0;i<FireDoors.DOORS.length;i++)h.assertTrue(!f.open(i),"every door starts shut: "+i);
+            var s=f.level.getBlockState(f.base.offset(-1,1,FireDoors.DOORS[0]));
+            h.assertTrue(FireDoorBlock.is(s)&&s.getValue(FireDoorBlock.HALF)==DoubleBlockHalf.UPPER&&!s.getCollisionShape(f.level,f.base).isEmpty(),"a shut door stops a reader");
+            var p=f.reader("fire_a",.5,-6.5);var q=f.reader("fire_b",.5,-14.5);
+            h.assertTrue(FireDoors.act(f.level,f.base,f.room,0,p,ItemStack.EMPTY)&&FireDoors.state(f.room,0)==FireDoors.OPENING,"a right-click starts it swinging");
+            f.doors(FireDoors.SWING-1,List.of(p));h.assertTrue(!f.open(0),"it takes a second to swing");
+            f.doors(1,List.of(p));h.assertTrue(f.open(0)&&FireDoors.state(f.room,0)==FireDoors.OPEN,"then it is open");
+            f.doors(200,List.of(p));h.assertTrue(f.open(0),"it stands open while a reader is by it");
+            FireDoors.act(f.level,f.base,f.room,1,q,ItemStack.EMPTY);f.doors(FireDoors.SWING,List.of(p,q));h.assertTrue(f.open(1),"the next one opened");
+            f.place(p,.5,-12.5);f.doors(FireDoors.CLOSE-1,List.of(p,q));h.assertTrue(f.open(0),"with nobody by it, the closer takes three seconds");
+            f.doors(1,List.of(p,q));h.assertTrue(!f.open(0)&&FireDoors.forced(f.room,1),"it bangs, and the next door ahead starts closing");
+            f.place(q,.5,-15.5);f.doors(FireDoors.CLOSE+20,List.of(p,q));h.assertTrue(f.open(1),"but not on a reader standing in the doorway");
+            f.place(q,.5,-14.5);f.doors(FireDoors.CLOSE,List.of(p,q));h.assertTrue(!f.open(1),"then shut, though they are by it");
+        });
+    }
+
+    /** "You can wedge them with nearby objects": the bays give wedges, an extinguisher and a chair; anything of them holds an open
+     * door; a held door kicked loose bangs at once and the wedge drops; a chair is carried at half pace. */
+    @GameTest(template="empty",batch="fire_doors_wedges",timeoutTicks=600)
+    public static void wedgesHoldTheDoors(GameTestHelper h){
+        var f=new Fixture(h,151000);
+        f.run(()->{
+            var p=f.reader("fire_c",.5,-4.5);int d=FireDoors.DOORS[0];
+            var box=f.base.offset(FireDoors.BAY_X,0,d+5);var chair=f.base.offset(FireDoors.BAY_X,0,d+3);var ext=f.base.offset(FireDoors.BAY_X,0,d+4);
+            h.assertTrue(FireDoors.take(f.level,box,p)&&FireDoors.take(f.level,box,p)&&FireDoors.take(f.level,box,p)&&p.getInventory().countItem(TraceRegistry.WEDGE.get())==2,"two wedges in the box");
+            FireDoors.take(f.level,ext,p);FireDoors.take(f.level,chair,p);
+            h.assertTrue(p.getInventory().countItem(OrdinaryHallRegistry.EXTINGUISHER.get())==1&&p.getInventory().countItem(OrdinaryHallRegistry.CHAIR.get())==1,"an extinguisher and a chair");
+            p.getInventory().clearContent();p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(OrdinaryHallRegistry.CHAIR.get()));
+            FireDoors.tick(f.level,f.base,f.room,List.of(p));var slow=p.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            h.assertTrue(slow!=null&&slow.getAmplifier()>=2,"carrying a chair is slow");
+            FireDoors.act(f.level,f.base,f.room,0,p,ItemStack.EMPTY);f.doors(FireDoors.SWING,List.of(p));
+            h.assertTrue(FireDoors.act(f.level,f.base,f.room,0,p,p.getMainHandItem())&&FireDoors.wedge(f.room,0)==FireDoorBlock.Wedge.CHAIR&&p.getMainHandItem().isEmpty(),"the chair is put under the door");
+            h.assertTrue(FireDoors.held(f.room,p.getUUID()),"the reader has held a door");
+            var mid=f.level.getBlockState(f.base.offset(0,0,d));h.assertTrue(mid.getValue(FireDoorBlock.WEDGE)==FireDoorBlock.Wedge.CHAIR,"the chair is there to see");
+            f.place(p,.5,-30.5);f.doors(FireDoors.CLOSE*3,List.of(p));h.assertTrue(f.open(0),"a held door stays open with nobody by it");
+            FireDoors.act(f.level,f.base,f.room,0,p,ItemStack.EMPTY);
+            h.assertTrue(!f.open(0)&&FireDoors.wedge(f.room,0)==FireDoorBlock.Wedge.NONE,"kicked loose, it bangs at once");
+            h.assertTrue(!f.level.getEntitiesOfClass(ItemEntity.class,new AABB(f.base.offset(0,0,d)).inflate(3),e->e.getItem().is(OrdinaryHallRegistry.CHAIR.get())).isEmpty(),"and the chair lies by it");
+            var q=f.reader("fire_d",.5,-4.5);
+            h.assertTrue(!FireDoors.held(f.room,q.getUUID()),"each reader's own");
+        });
+    }
+
+    /** "Anything approaching from behind": nothing comes until a reader is through the third door; it steps closer, a shut door holds
+     * it four seconds and then bangs open; reaching a reader it throws them through the next door, for three hearts and never the last,
+     * and every door behind them bangs shut. */
+    @GameTest(template="empty",batch="fire_doors_behind",timeoutTicks=800)
+    public static void somethingComesFromBehind(GameTestHelper h){
+        var f=new Fixture(h,152000);
+        f.run(()->{
+            var p=f.reader("fire_e",.5,-20.5);
+            for(int t=0;t<100;t++)FireDoors.follow(f.level,f.base,f.room,List.of(p));
+            h.assertTrue(!FireDoors.coming(f.room),"the first stretches are safe");
+            f.place(p,.5,-25.5);FireDoors.follow(f.level,f.base,f.room,List.of(p));
+            h.assertTrue(FireDoors.coming(f.room)&&FireDoors.behind(f.room)==0,"once through the third door, something starts from the way in");
+            for(int t=0;t<FireDoors.PACE*3;t++)FireDoors.follow(f.level,f.base,f.room,List.of(p));
+            h.assertTrue(FireDoors.behind(f.room)==-3,"a step at a time: "+FireDoors.behind(f.room));
+            f.room.putInt("FZ",FireDoors.DOORS[0]+1);
+            for(int t=0;t<FireDoors.HOLD-FireDoors.PACE;t++)FireDoors.follow(f.level,f.base,f.room,List.of(p));
+            h.assertTrue(FireDoors.behind(f.room)==FireDoors.DOORS[0]+1&&!f.open(0),"a shut door holds it");
+            for(int t=0;t<FireDoors.PACE*2;t++)FireDoors.follow(f.level,f.base,f.room,List.of(p));
+            h.assertTrue(f.open(0)&&FireDoors.behind(f.room)<=FireDoors.DOORS[0],"then it bangs open and comes on");
+            // Two doors behind the reader open, one held; it reaches them.
+            FireDoors.act(f.level,f.base,f.room,1,p,ItemStack.EMPTY);FireDoors.act(f.level,f.base,f.room,2,p,ItemStack.EMPTY);f.doors(FireDoors.SWING,List.of());
+            FireDoors.act(f.level,f.base,f.room,1,p,new ItemStack(TraceRegistry.WEDGE.get()));
+            p.setHealth(20F);f.room.putInt("FZ",-24);f.room.putInt("FT",FireDoors.PACE-1);f.place(p,.5,-25.5);
+            FireDoors.follow(f.level,f.base,f.room,List.of(p));
+            h.assertTrue(p.getHealth()==20F-FireDoors.THROW,"three hearts: "+p.getHealth());
+            h.assertTrue(f.open(3)&&p.getZ()<f.base.getZ()+FireDoors.DOORS[3],"thrown through the next door ahead");
+            for(int i=0;i<3;i++)h.assertTrue(!f.open(i)&&FireDoors.wedge(f.room,i)==FireDoorBlock.Wedge.NONE,"every door behind bangs shut, held or not: "+i);
+            h.assertTrue(FireDoors.behind(f.room)==0,"and it starts again from the way in");
+            p.setHealth(2F);Fixture.ready(p);f.place(p,.5,-36.5);f.room.putInt("FZ",-35);
+            h.assertTrue(FireDoors.thrown(f.level,f.base,f.room,p)&&p.getHealth()==1F&&p.isAlive(),"never the last heart");
+            f.place(p,.5,-50.5);h.assertTrue(!FireDoors.thrown(f.level,f.base,f.room,p),"past the last door it cannot throw them on");
+        });
+    }
+}

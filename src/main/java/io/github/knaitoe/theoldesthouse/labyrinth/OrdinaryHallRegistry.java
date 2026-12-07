@@ -63,6 +63,16 @@ public final class OrdinaryHallRegistry {
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<LathCeilingBlock>> LATH_TYPE=CODECS.register("lath_ceiling",()->LathCeilingBlock.CODEC);
     /** 0.4.803: the Room Above's ceiling of lath and plaster (LathCeilingBlock), knocked on from below and cracked from above. */
     public static final DeferredBlock<LathCeilingBlock> LATH=BLOCKS.registerBlock("lath_ceiling",LathCeilingBlock::new,fixed(Blocks.MUD_BRICKS).sound(SoundType.WOOD));
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<FireDoorBlock>> FIRE_DOOR_TYPE=CODECS.register("fire_door",()->FireDoorBlock.CODEC);
+    /** 0.4.804: the closing fire doors (FireDoorBlock), heavy double doors on closers. */
+    public static final DeferredBlock<FireDoorBlock> FIRE_DOOR=BLOCKS.registerBlock("fire_door",FireDoorBlock::new,fixed(Blocks.IRON_BLOCK).noOcclusion().sound(SoundType.METAL));
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<WedgeStoreBlock>> WEDGE_STORE_TYPE=CODECS.register("wedge_store",()->WedgeStoreBlock.CODEC);
+    /** 0.4.804: what stands in the fire doors' bays to hold a door with (WedgeStoreBlock). */
+    public static final DeferredBlock<WedgeStoreBlock> WEDGE_STORE=BLOCKS.registerBlock("wedge_store",WedgeStoreBlock::new,fixed(Blocks.SPRUCE_PLANKS).noOcclusion());
+    private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(TheOldestHouse.MOD_ID);
+    /** 0.4.804: a fire extinguisher and a stacking chair from the bays, each able to hold a fire door open (FireDoors). */
+    public static final DeferredItem<net.minecraft.world.item.Item> EXTINGUISHER=ITEMS.registerSimpleItem("fire_extinguisher",new net.minecraft.world.item.Item.Properties().stacksTo(1));
+    public static final DeferredItem<net.minecraft.world.item.Item> CHAIR=ITEMS.registerSimpleItem("stacking_chair",new net.minecraft.world.item.Item.Properties().stacksTo(1));
     private OrdinaryHallRegistry(){}
-    public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);}
+    public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);}
 }

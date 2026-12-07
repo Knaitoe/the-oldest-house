@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "kind=box,left=0": {
+      "model": "the_oldest_house:block/fire_door/store_box_empty"
+    },
+    "kind=box,left=1": {
+      "model": "the_oldest_house:block/fire_door/store_box"
+    },
+    "kind=box,left=2": {
+      "model": "the_oldest_house:block/fire_door/store_box"
+    },
+    "kind=extinguisher,left=0": {
+      "model": "the_oldest_house:block/fire_door/store_bracket"
+    },
+    "kind=extinguisher,left=1": {
+      "model": "the_oldest_house:block/fire_door/store_extinguisher"
+    },
+    "kind=extinguisher,left=2": {
+      "model": "the_oldest_house:block/fire_door/store_extinguisher"
+    },
+    "kind=chair,left=0": {
+      "model": "the_oldest_house:block/fire_door/store_none"
+    },
+    "kind=chair,left=1": {
+      "model": "the_oldest_house:block/fire_door/store_chair"
+    },
+    "kind=chair,left=2": {
+      "model": "the_oldest_house:block/fire_door/store_chair"
+    }
+  }
+}

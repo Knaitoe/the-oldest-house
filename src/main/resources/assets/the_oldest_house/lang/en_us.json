@@ -2341,5 +2341,9 @@
   "item.the_oldest_house.lowry_cards": "Pack of cards",
   "block.the_oldest_house.delivery_cage": "Roll Cage",
   "block.the_oldest_house.soft_carpet": "Fitted Carpet",
-  "block.the_oldest_house.lath_ceiling": "Lath and Plaster"
+  "block.the_oldest_house.lath_ceiling": "Lath and Plaster",
+  "block.the_oldest_house.fire_door": "Fire Door",
+  "block.the_oldest_house.wedge_store": "Door Bay",
+  "item.the_oldest_house.fire_extinguisher": "Fire Extinguisher",
+  "item.the_oldest_house.stacking_chair": "Stacking Chair"
 }
