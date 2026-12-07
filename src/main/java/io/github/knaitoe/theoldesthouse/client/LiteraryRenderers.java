@@ -383,6 +383,8 @@ public final class LiteraryRenderers {
                 // a blow (every fifteen ticks), the head bent to them.
                 case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.DOWN->{for(var part:new ModelPart[]{rightLeg,leftLeg}){part.xRot=0;part.yRot=0;part.zRot=0;}rightArm.xRot=-2.6F;leftArm.xRot=-2.4F;rightArm.yRot=-.5F;leftArm.yRot=.5F;head.xRot=0;head.yRot=.35F;hat.copyFrom(head);body.xRot=0;}
                 case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.STRIKE->{float swing=net.minecraft.util.Mth.sin(t*(net.minecraft.util.Mth.TWO_PI/15F));rightArm.xRot=-1.7F+swing*1.1F;rightArm.yRot=-.15F;leftArm.xRot=-.4F;head.xRot=.55F;hat.copyFrom(head);body.xRot=.22F+swing*.08F;}
+                // 0.4.788, the camp (labyrinth/LowryHours): dead in the chair, the head fallen forward and over, the arms hanging.
+                case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.DEAD->{head.xRot=.95F;head.yRot=0;head.zRot=.35F;hat.copyFrom(head);rightArm.xRot=-.1F;leftArm.xRot=-.12F;rightArm.yRot=0;leftArm.yRot=0;rightArm.zRot=.08F;leftArm.zRot=-.08F;body.xRot=.3F;}
                 default->{}
             }
         }

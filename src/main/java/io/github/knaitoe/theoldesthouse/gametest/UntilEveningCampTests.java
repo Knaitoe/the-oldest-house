@@ -3,6 +3,8 @@ package io.github.knaitoe.theoldesthouse.gametest;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import net.minecraft.gametest.framework.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.gametest.*;
 
 /**
@@ -13,6 +15,23 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening") @PrefixGameTestTemplate(false)
 public final class UntilEveningCampTests {
     private UntilEveningCampTests(){}
+    private static final LabyrinthPlace P=LabyrinthPlace.UNTIL_EVENING;
+    @AfterBatch(batch="until_evening_camp_falls") public static void falls(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_skipped") public static void skipped(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_any_hour") public static void anyHour(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_found") public static void found(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_body") public static void body(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_floors") public static void floors(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_old_save") public static void oldSave(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_kept") public static void kept(ServerLevel l){UntilEveningTests.close();}
+
+    static void dawns(LiteraryTests.Fixture f,int n){for(int i=0;i<n;i++)UntilEvening.dawnNow(f.level(P),f.base(P));}
+    /** The stay's run as saved, by the copy. */
+    static net.minecraft.nbt.CompoundTag saved(LiteraryTests.Fixture f){return LabyrinthData.get(f.level(P).getServer()).state("until_evening_ride").getCompound(Long.toString(f.base(P).asLong()));}
+    /** The copy let go from memory and brought back by the reader, as when everyone left and one came back. */
+    static void again(LiteraryTests.Fixture f,ServerPlayer p){
+        var b=f.base(P);UntilEvening.forget(f.level(P),b);var own=f.own(p,P);UntilEvening.arrive(p,b,own);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);
+    }
 
     /** A day's fall comes a quarter at a time, never rising, and adds to the day's whole: half by midday, the rest by night. */
     @GameTest(template="empty",batch="until_evening_camp_sums")
@@ -59,5 +78,126 @@ public final class UntilEveningCampTests {
         h.assertTrue(j[0]==0&&j[1]==0&&j[2]==LowryCamp.SHORT&&j[3]==LowryCamp.MORE,"short and more against the mean: "+java.util.Arrays.toString(j));
         h.assertTrue(java.util.Arrays.equals(LowryCamp.even(5,4,2),new int[]{2,2,1,0}),"even shares while the box lasts");
         h.succeed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ Task 2: the hours
+    /** Food falls through the day, not only at dawn: Odile, who gives her share away and so eats nothing at midday, is down a day's fall
+     * for each of days 1 to 3 on the morning of day 4, one less by midday, and one less again by night. */
+    @GameTest(template="empty",batch="until_evening_camp_falls",timeoutTicks=4000)
+    public static void foodFallsThroughTheDay(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"campfalls")
+            .thenExecute(()->{dawns(f,2);var b=f.base(P);
+                h.assertTrue(LowryBox.need(b,LowryPeople.ODILE)==16-3*LowryCamp.DAY_FALL,"three days down on day 4: "+LowryBox.need(b,LowryPeople.ODILE));
+                UntilEvening.skip(l,b,2*LowryHours.QUARTER);})
+            .thenWaitUntil(()->h.assertTrue(LowryBox.need(f.base(P),LowryPeople.ODILE)==16-3*LowryCamp.DAY_FALL-1,"one less by midday: "+LowryBox.need(f.base(P),LowryPeople.ODILE)))
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),2*LowryHours.QUARTER))
+            .thenWaitUntil(()->h.assertTrue(LowryBox.need(f.base(P),LowryPeople.ODILE)==16-4*LowryCamp.DAY_FALL,"and again by night: "+LowryBox.need(f.base(P),LowryPeople.ODILE)))
+            .thenSucceed();
+    }
+    /** The days the board skips pass at the dawn: from day 7 into day 10, day 7's fall and days 8 and 9's. */
+    @GameTest(template="empty",batch="until_evening_camp_skipped",timeoutTicks=4000)
+    public static void theSkippedDaysPassAtDawn(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"campskipped")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,3);for(int w=0;w<6;w++){LowryBox.need(b,w,20);h.assertTrue(LowryBox.share(b,w).isEmpty(),"nothing in the lap: "+w);}
+                dawns(f,1);h.assertTrue(UntilEvening.day(b)==4,"day 10");
+                for(int w=0;w<6;w++)h.assertTrue(LowryBox.need(b,w)==20-3*LowryCamp.DAY_FALL,LowryTexts.NAMES[w]+" three days down: "+LowryBox.need(b,w));})
+            .thenSucceed();
+    }
+    /** Odile at the edge of nothing on day 10: as midday's fall takes her there she says her last words where she sits, and a little
+     * after is still, dead of hunger, and her body stays in her seat. */
+    @GameTest(template="empty",batch="until_evening_camp_any_hour",timeoutTicks=4000)
+    public static void deathComesAtAnyHourAndLeavesABody(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"campanyhour")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,4);LowryBox.need(b,LowryPeople.ODILE,1);UntilEvening.skip(l,b,2*LowryHours.QUARTER);})
+            .thenWaitUntil(()->h.assertTrue(LowryHours.dying(f.base(P),LowryPeople.ODILE),"dying"))
+            .thenExecute(()->{var a=LowryPeople.find(l,f.base(P),LowryPeople.ODILE);
+                h.assertTrue(a!=null&&a.saidWithin(LowryTexts.LAST_WORDS[LowryPeople.ODILE],100),"her last words");
+                h.assertFalse(LowryDeaths.gone(f.base(P),LowryPeople.ODILE),"not yet gone");})
+            .thenWaitUntil(()->h.assertTrue(LowryDeaths.gone(f.base(P),LowryPeople.ODILE),"gone"))
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(LowryDeaths.cause(b,LowryPeople.ODILE)==LowryDeaths.HUNGER&&LowryDeaths.diedOn(b,LowryPeople.ODILE)==4,"of hunger, on day 10");
+                h.assertTrue(LowryHours.body(b,LowryPeople.ODILE),"a body");})
+            .thenWaitUntil(()->{var a=LowryPeople.find(l,f.base(P),LowryPeople.ODILE);
+                h.assertTrue(a!=null&&a.gesture()==LowryPeople.DEAD,"still in her seat: "+(a==null?"none":a.gesture()));
+                var spot=LowryPeople.spot(UntilEvening.people(f.base(P)),LowryPeople.ODILE);
+                h.assertTrue(spot!=null&&spot.gesture()==LowryPeople.DEAD&&a.position().distanceToSqr(spot.at().add(f.base(P).getX(),f.base(P).getY(),f.base(P).getZ()))<.01,"where she sat");})
+            .thenSucceed();
+    }
+    /** Mrs. Tran at the edge of nothing as day 10 ends dies in the night, and is found in the morning: gone on day 14 with a body, and
+     * the morning's death line said. */
+    @GameTest(template="empty",batch="until_evening_camp_found",timeoutTicks=4000)
+    public static void aDeathInTheNightIsFoundInTheMorning(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);var line=new String[1];
+        UntilEveningPeopleTests.inside(h,f,c,"campfound")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,4);LowryBox.need(b,LowryPeople.TRAN,1);dawns(f,1);
+                h.assertTrue(LowryDeaths.gone(b,LowryPeople.TRAN)&&LowryDeaths.diedOn(b,LowryPeople.TRAN)==5,"found on day 14");
+                h.assertTrue(LowryHours.body(b,LowryPeople.TRAN),"a body");
+                line[0]=LowryTexts.died(LowryPeople.TRAN);h.assertTrue(line[0]!=null,"a line for her");})
+            .thenIdle(LowryPeople.TALK_GAP+40)
+            .thenExecute(()->{boolean said=false;for(int by:new int[]{LowryPeople.ODILE,LowryPeople.WALT}){var a=LowryPeople.find(l,f.base(P),by);if(a!=null&&a.saidWithin(line[0],200))said=true;}
+                h.assertTrue(said,"said in the morning: "+line[0]);})
+            .thenSucceed();
+    }
+    /** A body does not answer: the reader is told it does not move, and it says nothing of its day. */
+    @GameTest(template="empty",batch="until_evening_camp_body",timeoutTicks=4000)
+    public static void aBodyDoesNotAnswer(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"campbody")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,4);LowryBox.need(b,LowryPeople.DANIEL,1);dawns(f,1);h.assertTrue(LowryHours.body(b,LowryPeople.DANIEL),"a body");})
+            .thenWaitUntil(()->{var a=LowryPeople.find(l,f.base(P),LowryPeople.DANIEL);h.assertTrue(a!=null&&a.gesture()==LowryPeople.DEAD,"still");})
+            .thenExecute(()->{NativeTestPlayers.messages(c[0]);var a=UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.DANIEL);
+                c[0].connection.resumeFlushing();var told=NativeTestPlayers.messages(c[0]);
+                h.assertTrue(told.contains(LowryTexts.still(LowryPeople.DANIEL)),"told he does not move: "+told);
+                for(int heard=0;heard<3;heard++)h.assertFalse(a.saidWithin(LowryTexts.said(5,LowryPeople.DANIEL,heard),40),"no line of his");})
+            .thenSucceed();
+    }
+    /** Benny, Ro and Walt at nothing of food and warmth never fall to nothing, and none of them dies of it. */
+    @GameTest(template="empty",batch="until_evening_camp_floors",timeoutTicks=4000)
+    public static void bennyRoAndWaltNeverFallToNothing(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"campfloors")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,4);
+                for(int i=0;i<2;i++){for(int w:new int[]{LowryPeople.BENNY,LowryPeople.RO,LowryPeople.WALT}){LowryBox.need(b,w,0);LowryHours.warmth(b,w,0);}dawns(f,1);}
+                for(int w:new int[]{LowryPeople.BENNY,LowryPeople.RO,LowryPeople.WALT}){
+                    h.assertFalse(LowryDeaths.gone(b,w),LowryTexts.NAMES[w]+" lives");
+                    h.assertTrue(LowryBox.need(b,w)>=1&&LowryHours.warmth(b,w)>=1,LowryTexts.NAMES[w]+" above nothing: "+LowryBox.need(b,w)+", "+LowryHours.warmth(b,w));}})
+            .thenSucceed();
+    }
+    /** A stay saved before the camp was simulated, its keys missing, comes back with warmth full and no fire lit. */
+    @GameTest(template="empty",batch="until_evening_camp_old_save",timeoutTicks=4000)
+    public static void aStaySavedBeforeKeepsItsMorning(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"campoldsave")
+            .thenExecute(()->{var b=f.base(P);dawns(f,2);
+                var all=LabyrinthData.get(l.getServer()).state("until_evening_ride");var t=all.getCompound(Long.toString(b.asLong()));
+                for(var k:new String[]{"Warmth","Heat","Rationed","Quarter","Stage","Dying","Bodies"})t.remove(k);
+                all.put(Long.toString(b.asLong()),t);LabyrinthData.get(l.getServer()).setState("until_evening_ride",all);
+                UntilEvening.forget(l,b);var own=f.own(c[0],P);UntilEvening.arrive(c[0],b,own);LiteraryVignettes.save(f.data(),c[0].getUUID(),P,own);
+                h.assertTrue(UntilEvening.running(b)&&UntilEvening.day(b)==2,"back on day 4");
+                for(int w=0;w<6;w++)h.assertTrue(LowryHours.warmth(b,w)==LowryCamp.MAX,"warm: "+w);
+                h.assertTrue(LowryFire.heat(b)==-1,"no fire lit");})
+            .thenSucceed();
+    }
+    /** The camp is kept with the stay: a copy let go from memory mid-day comes back with the quarter it had reached, the dying still
+     * dying, the bodies where they were, and warmth as it was. */
+    @GameTest(template="empty",batch="until_evening_camp_kept",timeoutTicks=4000)
+    public static void theCampIsKeptWhenTheCopyIsForgotten(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);var q=new int[1];
+        UntilEveningPeopleTests.inside(h,f,c,"campkept")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,4);LowryBox.need(b,LowryPeople.TRAN,1);UntilEvening.skip(l,b,2*LowryHours.QUARTER);})
+            .thenWaitUntil(()->h.assertTrue(LowryHours.body(f.base(P),LowryPeople.TRAN),"Mrs. Tran's body"))
+            .thenExecute(()->{var b=f.base(P);LowryBox.need(b,LowryPeople.ODILE,1);UntilEvening.skip(l,b,2*LowryHours.QUARTER);})
+            .thenWaitUntil(()->h.assertTrue(LowryHours.dying(f.base(P),LowryPeople.ODILE),"Odile dying"))
+            .thenExecute(()->{var b=f.base(P);LowryHours.warmth(b,LowryPeople.RO,9);q[0]=LowryHours.quarter(b);h.assertTrue(q[0]==4,"the day's quarters passed: "+q[0]);
+                again(f,c[0]);
+                h.assertTrue(LowryHours.quarter(b)==q[0],"the same quarter: "+LowryHours.quarter(b));
+                h.assertTrue(LowryHours.body(b,LowryPeople.TRAN)&&LowryDeaths.gone(b,LowryPeople.TRAN),"her body kept");
+                h.assertTrue(LowryHours.dying(b,LowryPeople.ODILE)&&!LowryDeaths.gone(b,LowryPeople.ODILE),"still dying");
+                h.assertTrue(LowryHours.warmth(b,LowryPeople.RO)==9,"Ro's warmth: "+LowryHours.warmth(b,LowryPeople.RO));})
+            .thenWaitUntil(()->h.assertTrue(LowryDeaths.gone(f.base(P),LowryPeople.ODILE)&&LowryHours.body(f.base(P),LowryPeople.ODILE),"and she dies after"))
+            .thenSucceed();
     }
 }

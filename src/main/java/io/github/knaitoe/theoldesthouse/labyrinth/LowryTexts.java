@@ -156,7 +156,7 @@ public final class LowryTexts {
     public static @javax.annotation.Nullable String died(int who){return switch(who){
         case LowryPeople.ODILE->"Odile's gone. Every morning she gave me hers. Every morning.";
         case LowryPeople.TRAN->"Mrs. Tran went in the night. Somebody has to tell the boy.";
-        case LowryPeople.DANIEL->"I carried him out. He didn't weigh anything.";
+        case LowryPeople.DANIEL->"Daniel went in the night. He's still in his chair.";
         case LowryPeople.GANNETT_B->"We carried Ruth out to the cut. The cold, in the night.";
         case LowryPeople.GIL->"Dad didn't wake up. It was his ribs, I think. Or it wasn't.";
         case LowryPeople.MARNIE->"Marnie went down the cut. She said she'd send somebody.";
@@ -186,6 +186,10 @@ public final class LowryTexts {
         DRIVER_CALL="Last stop before Lowry. Anybody wants anything, now's the time.",
         DRIVER_WAITING="I'm not going anywhere without you. Go on.";
     public static final String ASLEEP="Asleep.";
+    /** 0.4.788, the camp (LowryHours): what one of the six says as they die in the waking day, by who (Benny, Walt and Ro do not die so);
+     * and what a reader finds when they go to a body. */
+    public static final String[] LAST_WORDS={null,"Give it to the boy. Whatever I had.",null,"Don't let them have my coat.","Daniel. Daniel, come here.","I'm cold, Mama."};
+    public static String still(int who){return NAMES[who]+" doesn't move.";}
     /** 0.4.772: a hand on another camp's chairs from day 2, and on chairs somebody is in. */
     public static String notYours(LowryPeople.Camp camp){return "Those chairs are "+switch(camp){case CORLISS->"Corliss";case SUMNER_FALLS->"Sumner Falls";default->"Gannett";}+"'s.";}
     public static final String TAKEN="Somebody is there.";

@@ -9,17 +9,16 @@ import net.minecraft.nbt.CompoundTag;
  * Odile, Mrs. Tran and Daniel each die at nothing; Ro and Benny never fall below one; Walt goes at the dawn into day 19 whatever the reader
  * does. Of the other camps, Ruth goes at the dawn into day 10, Gil at the dawn into day 14 if he was beaten and nobody fed him, and Marnie
  * walks down the cut at the dawn into day 17 if nobody fed her or traded with her. 0.4.777: at the dawn into day 19 Ada and Gannett's crowd
- * are gone, taken, and so is Gil; Marnie walks down the cut; Lyle is left. Day 19 says none of it aloud. Nothing of a body is shown: the dead are gone at a dawn,
- * and on that day the first living of those near them says so, first of the room's talk.
+ * are gone, taken, and so is Gil; Marnie walks down the cut; Lyle is left. Day 19 says none of it aloud. The dead are gone at a dawn, and on that day the first
+ * living of those near them says so, first of the room's talk. 0.4.788: the reader's camp dies of hunger and cold at any hour (LowryHours),
+ * and their bodies are left where they fell.
  */
 public final class LowryDeaths {
     private LowryDeaths(){}
     /** What a person died of. */
     public static final int HUNGER=1,COLD=2,SICK=3,CUT=4,TAKEN=5;
-    /** The first day index anyone dies of their gauge (day 10); Walt's, Ruth's, Gil's and Marnie's dawns. */
-    static final int FROM=4,WALT_ON=7,RUTH_ON=4,GIL_ON=5,MARNIE_ON=6;
-    /** Who of the Ashby six dies of their gauge at nothing. */
-    private static final int[] STARVE={LowryPeople.ODILE,LowryPeople.TRAN,LowryPeople.DANIEL};
+    /** Walt's, Ruth's, Gil's and Marnie's dawns. */
+    static final int WALT_ON=7,RUTH_ON=4,GIL_ON=5,MARNIE_ON=6;
     /** 0.4.777: the quiet camp, gone at the dawn into day 19 (Ruth is gone before them). */
     private static final int[] QUIET={LowryPeople.ADA,LowryPeople.GANNETT_A,LowryPeople.GANNETT_C,LowryPeople.GANNETT_D};
 
@@ -34,11 +33,9 @@ public final class LowryDeaths {
     /** How many of a camp of {@code members} are living. */
     static int living(UntilEvening.Run r,LowryPeople.Camp c,int members){int n=members;for(int w:r.gone.keySet())if(LowryPeople.camp(w)==c)n--;return Math.max(0,n);}
 
-    /** At each dawn, after the fall and before the shares and the other camps' eating: who dies. ({@code cold}: the cold took the six's
-     * gauges down this dawn, part 6's Task 5.) */
-    static void dawn(UntilEvening.Run r,boolean cold){
-        r.need[LowryPeople.RO]=Math.max(1,r.need[LowryPeople.RO]);r.need[LowryPeople.BENNY]=Math.max(1,r.need[LowryPeople.BENNY]);
-        if(r.day>=FROM)for(int w:STARVE)if(r.need[w]<=0)die(r,w,cold?COLD:HUNGER);
+    /** At each dawn, after the hours (LowryHours) and before the shares and the other camps' eating: who dies by the story. 0.4.788: the
+     * reader's camp dies of hunger and cold at any hour now, in LowryHours, and Ro's and Benny's floors are kept there. */
+    static void dawn(UntilEvening.Run r){
         if(r.day>=RUTH_ON)die(r,LowryPeople.GANNETT_B,COLD);
         if(r.day==GIL_ON&&r.gilHurt==1&&r.given[LowryPeople.GIL]==0)die(r,LowryPeople.GIL,HUNGER);
         if(r.day==MARNIE_ON&&r.given[LowryPeople.MARNIE]==0)die(r,LowryPeople.MARNIE,CUT);
@@ -51,6 +48,10 @@ public final class LowryDeaths {
     /** 0.4.777: one taken through the staff door on day 19 (LowryLast). */
     static void take(UntilEvening.Run r,int who){die(r,who,TAKEN);}
     private static void die(UntilEvening.Run r,int who,int cause){if(!gone(r,who))r.gone.put(who,new int[]{r.day,cause});}
+    /** 0.4.788: one of the reader's camp dead of hunger or cold (LowryHours), their body left where it fell. */
+    static void fall(UntilEvening.Run r,int who,int cause){die(r,who,cause);r.bodies.add(who);}
+    /** 0.4.788: the dead whose bodies lie where they fell, as LowryPeople.State's mask. */
+    static long bodies(UntilEvening.Run r){long m=0;for(int w:r.bodies)if(gone(r,w))m|=1L<<w;return m;}
 
     /** The day's death lines, first of the room's talk: for each who died at this day's dawn, in cast order, their line said by the first
      * living of those who would say it. */
@@ -59,7 +60,8 @@ public final class LowryDeaths {
         // 0.4.777: day 19 has no death lines; Benny's plate is how the camp hears of Walt (LowryLast).
         if(r.day>=UntilEvening.LAST)return out.toArray(new LowryTexts.Room[0]);
         for(var e:r.gone.entrySet()){
-            if(e.getValue()[0]!=r.day)continue;var line=LowryTexts.died(e.getKey());if(line==null)continue;
+            // 0.4.788: one who died in the waking day said their last words; the morning's line is for the dead found.
+            if(e.getValue()[0]!=r.day||r.stilled.contains(e.getKey()))continue;var line=LowryTexts.died(e.getKey());if(line==null)continue;
             for(int by:LowryTexts.diedSaidBy(e.getKey()))if(!gone(r,by)){out.add(new LowryTexts.Room(by,line,""));break;}
         }
         return out.toArray(new LowryTexts.Room[0]);

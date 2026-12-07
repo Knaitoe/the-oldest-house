@@ -228,11 +228,11 @@ public final class UntilEveningBoxTests {
             .thenExecute(()->{
                 for(var s:LowryBox.share(f.base(P),LowryPeople.DANIEL)){var food=s.get(net.minecraft.core.component.DataComponents.FOOD);n[0]+=(food==null?0:food.nutrition())*s.getCount();}
                 h.assertTrue(n[0]>0,"Daniel has something to eat");
-                h.assertTrue(LowryBox.need(f.base(P),LowryPeople.DANIEL)==16-2*LowryHunger.FALL,"two days down: "+LowryBox.need(f.base(P),LowryPeople.DANIEL));
+                h.assertTrue(LowryBox.need(f.base(P),LowryPeople.DANIEL)==16-3*LowryCamp.DAY_FALL,"two days down: "+LowryBox.need(f.base(P),LowryPeople.DANIEL));
                 UntilEvening.skip(l,f.base(P),LowryBox.EAT_AT);})
             .thenWaitUntil(()->{for(int w:ASHBY)h.assertTrue(things(f,w)==0,"eaten: "+w);})
             .thenExecute(()->{
-                int want=Math.min(LowryHunger.MAX,16-2*LowryHunger.FALL+n[0]);
+                int want=Math.min(LowryHunger.MAX,16-3*LowryCamp.DAY_FALL+n[0]);
                 h.assertTrue(LowryBox.need(f.base(P),LowryPeople.DANIEL)==want,"Daniel fed: "+LowryBox.need(f.base(P),LowryPeople.DANIEL)+", not "+want);
                 h.assertTrue(displays(f)==0,"no laps hold anything: "+displays(f));})
             .thenSucceed();
@@ -286,7 +286,7 @@ public final class UntilEveningBoxTests {
                 h.assertTrue(f.own(p,P).getCompound("TookFrom").getInt(Integer.toString(LowryPeople.DANIEL))==1,"recorded");
                 UntilEvening.skip(l,f.base(P),LowryBox.EAT_AT);})
             .thenWaitUntil(()->h.assertTrue(things(f,LowryPeople.WALT)==0,"midday"))
-            .thenExecute(()->h.assertTrue(LowryBox.need(f.base(P),LowryPeople.DANIEL)==16-2*LowryHunger.FALL,"Daniel ate nothing: "+LowryBox.need(f.base(P),LowryPeople.DANIEL)))
+            .thenExecute(()->h.assertTrue(LowryBox.need(f.base(P),LowryPeople.DANIEL)==16-3*LowryCamp.DAY_FALL,"Daniel ate nothing: "+LowryBox.need(f.base(P),LowryPeople.DANIEL)))
             .thenSucceed();
     }
 

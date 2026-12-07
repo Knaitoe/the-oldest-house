@@ -1,0 +1,110 @@
+package io.github.knaitoe.theoldesthouse.labyrinth;
+
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+
+/**
+ * 0.4.788, Until Evening, the camp, part 1 (docs/superpowers/specs/2026-12-07-until-evening-the-camp-design.md): the camp's hours. The
+ * reader's camp of six is stepped by quarter-days, by LowryCamp's rules: through the waking day as its clock passes each quarter; at the
+ * night's start for whatever quarters of the day were left; and at the dawn for every day the board skips. Each step lowers food, moves
+ * warmth, and burns the camp's fire down once the power has gone.
+ * <p>
+ * One of the six at nothing of either is dying. In the waking day they say their last words where they sit and are still a little after;
+ * at night, or in the days the board skips, they die unseen and are found in the morning. Either way the body stays where it fell, among
+ * the living (LowryPeople's spot), until it is carried (part 3). Benny never dies, Walt's death is the story's, and Ro keeps a floor of one
+ * until he can steal for himself (part 4): none of the three falls to nothing.
+ */
+public final class LowryHours {
+    private LowryHours(){}
+    /** A quarter of the waking day, in ticks; from a dying one's last words to their stillness. */
+    public static final int QUARTER=UntilEvening.DAY_LENGTH/LowryCamp.QUARTERS,STILL=60;
+
+    /** In the waking day, after the midday meal: each quarter whose time has come is stepped, seen; then whoever's stillness is due
+     * dies. Not on day 19, which runs no hours. */
+    static void tick(ServerLevel l,UntilEvening.Run r){
+        if(r.day>=UntilEvening.LAST)return;
+        boolean changed=false;
+        while(r.quarter<LowryCamp.QUARTERS&&r.dayT()>=(r.quarter+1)*QUARTER){r.quarter++;step(l,r,r.quarter,true);changed=true;}
+        for(var it=r.dying.entrySet().iterator();it.hasNext();){
+            var e=it.next();if(r.now<e.getValue())continue;it.remove();
+            // Died in the waking day, seen or not: the room's morning line is not said of them (LowryDeaths.said).
+            if(still(r,e.getKey()))r.stilled.add(e.getKey());changed=true;
+        }
+        if(changed){LowryBox.shares(l,r);UntilEvening.save(l,r);}
+    }
+    /** As the night begins: the quarters left of the day, unseen. Whoever reaches nothing in them is dying, and dies at the dawn. */
+    static void finish(ServerLevel l,UntilEvening.Run r){
+        if(r.day>=UntilEvening.LAST)return;
+        while(r.quarter<LowryCamp.QUARTERS){r.quarter++;step(l,r,r.quarter,false);}
+    }
+    /** At the dawn, the board turned from day index {@code from}: four quarters for each day it skipped, unseen; then the dying die, found
+     * this morning; and the new day begins at its first quarter. */
+    static void dawn(ServerLevel l,UntilEvening.Run r,int from){
+        int was=UntilEvening.BOARD[Math.max(0,Math.min(UntilEvening.BOARD.length-1,from))];
+        for(int d=UntilEvening.BOARD[r.day]-was-1;d>0;d--)for(int q=1;q<=LowryCamp.QUARTERS;q++)step(l,r,q,false);
+        for(var w:List.copyOf(r.dying.keySet()))still(r,w);
+        r.dying.clear();r.quarter=0;
+        // And at every dawn, the floors kept whatever else took from them (day 19's dawn steps nothing).
+        for(int w=0;w<LowryBox.SIX;w++)if(floored(w)){r.need[w]=Math.max(1,r.need[w]);r.warmth[w]=Math.max(1,r.warmth[w]);}
+    }
+    /** One quarter ({@code quarter}, 1 to 4, of its day) for each of the six living and not already dying. */
+    static void step(ServerLevel l,UntilEvening.Run r,int quarter,boolean live){
+        for(int w=0;w<LowryBox.SIX;w++){
+            if(LowryDeaths.gone(r,w)||r.dying.containsKey(w))continue;
+            r.need[w]=Math.max(0,r.need[w]-LowryCamp.fall(quarter));
+            r.warmth[w]=LowryCamp.warm(r.warmth[w],r.power,r.heat>0);
+            if(floored(w)){r.need[w]=Math.max(1,r.need[w]);r.warmth[w]=Math.max(1,r.warmth[w]);}
+            if(LowryCamp.state(r.need[w],r.warmth[w])==LowryCamp.DYING)dying(l,r,w,live);
+        }
+    }
+    /** Benny never dies; Walt's death is the story's; Ro keeps his floor until part 4. */
+    private static boolean floored(int w){return w==LowryPeople.BENNY||w==LowryPeople.WALT||w==LowryPeople.RO;}
+    /** One of the six reaches nothing. Seen, in the waking day: their last words where they sit, and stillness {@link #STILL} after.
+     * Unseen: stillness at the next settling. */
+    private static void dying(ServerLevel l,UntilEvening.Run r,int w,boolean live){
+        if(!live){r.dying.put(w,r.now);return;}
+        r.dying.put(w,r.now+STILL);
+        var line=LowryTexts.LAST_WORDS[w];var a=LowryPeople.find(l,r.base,w);
+        if(line!=null&&a!=null){a.say(LowryTexts.NAMES[w],line);a.speaks(line);}
+    }
+    /** One of the dying dies, of whichever gave out first, and their body stays where they were; nothing is left in their lap. True if
+     * they died now. */
+    private static boolean still(UntilEvening.Run r,int w){
+        if(LowryDeaths.gone(r,w))return false;
+        LowryDeaths.fall(r,w,r.need[w]<=0?LowryDeaths.HUNGER:LowryDeaths.COLD);r.share.get(w).clear();
+        return true;
+    }
+
+    /** For tests: one of the six's warmth (-1 if the copy is not running), and set it, held to 0..20. */
+    public static int warmth(BlockPos b,int who){var r=UntilEvening.run(b);return r==null||who<0||who>=LowryBox.SIX?-1:r.warmth[who];}
+    public static void warmth(BlockPos b,int who,int n){var r=UntilEvening.run(b);if(r!=null&&who>=0&&who<LowryBox.SIX)r.warmth[who]=Math.max(0,Math.min(LowryCamp.MAX,n));}
+    /** For tests: the camp's stage. */
+    public static int stage(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.stage;}
+    /** For tests: whether one of the six lies dead where they fell; whether they are dying; how many of the day's quarters have passed. */
+    public static boolean body(BlockPos b,int who){var r=UntilEvening.run(b);return r!=null&&r.bodies.contains(who);}
+    public static boolean dying(BlockPos b,int who){var r=UntilEvening.run(b);return r!=null&&r.dying.containsKey(who);}
+    public static int quarter(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.quarter;}
+
+    /** With the stay's run: warmth, the day's quarters, the fire, the stage, the dying (by ticks to their stillness, as the clock stands
+     * while the copy is empty), the bodies, and those who died in the waking day. */
+    static void save(UntilEvening.Run r,CompoundTag t){
+        t.putIntArray("Warmth",r.warmth);t.putInt("Quarter",r.quarter);t.putInt("Heat",r.heat);t.putInt("Stage",r.stage);
+        var d=new CompoundTag();for(var e:r.dying.entrySet())d.putLong(Integer.toString(e.getKey()),Math.max(0,e.getValue()-r.now));t.put("Dying",d);
+        t.putIntArray("Bodies",r.bodies.stream().mapToInt(Integer::intValue).toArray());
+        t.putIntArray("Stilled",r.stilled.stream().mapToInt(Integer::intValue).toArray());
+    }
+    /** A stay saved before 0.4.788 has none of these: its six are warm, no fire is lit, and its day counts as stepped, since its dawn
+     * charged the day's fall the old way. */
+    static void restore(UntilEvening.Run r,CompoundTag t){
+        if(t.contains("Warmth")){var w=t.getIntArray("Warmth");for(int i=0;i<Math.min(LowryBox.SIX,w.length);i++)r.warmth[i]=Math.max(0,Math.min(LowryCamp.MAX,w[i]));}
+        r.quarter=t.contains("Quarter")?Math.max(0,Math.min(LowryCamp.QUARTERS,t.getInt("Quarter"))):LowryCamp.QUARTERS;
+        r.heat=t.contains("Heat")?Math.max(-1,t.getInt("Heat")):-1;
+        r.stage=Math.max(0,Math.min(4,t.getInt("Stage")));
+        r.dying.clear();var d=t.getCompound("Dying");
+        for(var k:d.getAllKeys()){int w;try{w=Integer.parseInt(k);}catch(NumberFormatException x){continue;}if(w>=0&&w<LowryBox.SIX)r.dying.put(w,r.now+Math.max(0,d.getLong(k)));}
+        r.bodies.clear();for(int w:t.getIntArray("Bodies"))if(w>=0&&w<LowryBox.SIX)r.bodies.add(w);
+        r.stilled.clear();for(int w:t.getIntArray("Stilled"))if(w>=0&&w<LowryBox.SIX)r.stilled.add(w);
+    }
+}

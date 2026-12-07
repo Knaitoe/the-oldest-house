@@ -37,6 +37,8 @@ public final class LowryFire {
     public static boolean power(BlockPos b){var r=UntilEvening.run(b);return r==null||r.power;}
     /** For tests: how many things the reader's camp's bin has burned, its slats with them; -1 before it stands. */
     public static int fuel(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.fuel;}
+    /** 0.4.788, for tests: the reader's camp's fire, in quarters of burning left; -1 before the power goes, or if the copy is not running. */
+    public static int heat(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.heat;}
 
     /** The night's start: after day 14, the power goes. */
     static void night(ServerLevel l,UntilEvening.Run r){if(r.day>=POWER_OFF&&r.power)cut(l,r);}

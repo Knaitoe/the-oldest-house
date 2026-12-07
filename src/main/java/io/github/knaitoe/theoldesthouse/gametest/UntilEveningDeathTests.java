@@ -33,7 +33,8 @@ public final class UntilEveningDeathTests {
         for(int i=0;i<n;i++){p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,UntilEveningBoxTests.lent(f,p,LowryThings.Food.CRACKERS,0));UntilEveningPeopleTests.talkTo(f,p,who);}
     }
 
-    /** Nobody feeds Odile, who gives her own share to Walt: at the dawn into day 10 she is gone, of hunger, and Walt says so first. */
+    /** Nobody feeds Odile, who gives her own share to Walt: at the dawn into day 10 she is found dead of hunger in her seat, and Walt says
+     * so first. */
     @GameTest(template="empty",batch="until_evening_death_odile",timeoutTicks=4000)
     public static void odileGoesFirstIfNobodyFeedsHer(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var line=new String[1];
@@ -43,8 +44,9 @@ public final class UntilEveningDeathTests {
                 dawns(f,1);
                 h.assertTrue(gone(f,LowryPeople.ODILE),"gone on day 10");
                 h.assertTrue(LowryDeaths.diedOn(b,LowryPeople.ODILE)==4&&LowryDeaths.cause(b,LowryPeople.ODILE)==LowryDeaths.HUNGER,"day 10, of hunger");
-                h.assertTrue(LowryPeople.find(f.level(P),b,LowryPeople.ODILE)==null,"never seen again");
-                h.assertTrue(LowryPeople.spot(UntilEvening.people(b),LowryPeople.ODILE)==null,"nowhere");
+                // 0.4.788: her body stays where she sat (LowryHours).
+                h.assertTrue(LowryHours.body(b,LowryPeople.ODILE),"her body stays");
+                var spot=LowryPeople.spot(UntilEvening.people(b),LowryPeople.ODILE);h.assertTrue(spot!=null&&spot.gesture()==LowryPeople.DEAD,"still, in her seat");
                 line[0]=LowryTexts.died(LowryPeople.ODILE);h.assertTrue(line[0]!=null,"a line for her");
                 // The final review of part 6: from day 10 no day line names her, since she may be gone.
                 for(int day=4;day<=7;day++)for(int who=0;who<LowryPeople.CAST;who++)for(int heard=0;heard<2;heard++)
@@ -68,7 +70,7 @@ public final class UntilEveningDeathTests {
             .thenSucceed();
     }
 
-    /** The boy at nothing at the dawn into day 14 is gone, and his mother says she carried him out. */
+    /** The boy at nothing at the dawn into day 14 is gone, and his mother says so. */
     @GameTest(template="empty",batch="until_evening_death_boy",timeoutTicks=4000)
     public static void theBoyCanDie(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
@@ -81,7 +83,7 @@ public final class UntilEveningDeathTests {
                 h.assertFalse(gone(f,LowryPeople.TRAN),"his mother lives");})
             .thenIdle(LowryPeople.TALK_GAP+40)
             .thenExecute(()->{var tran=LowryPeople.find(f.level(P),f.base(P),LowryPeople.TRAN);
-                h.assertTrue(tran!=null&&tran.saidWithin("I carried him out. He didn't weigh anything.",100),"Mrs. Tran says so");})
+                h.assertTrue(tran!=null&&tran.saidWithin(LowryTexts.died(LowryPeople.DANIEL),100),"Mrs. Tran says so");})
             .thenSucceed();
     }
 
@@ -125,6 +127,8 @@ public final class UntilEveningDeathTests {
                 var b=f.base(P);dawns(f,4);h.assertTrue(gone(f,LowryPeople.ODILE),"Odile gone");
                 UntilEveningTheftTests.topUp(f,c[0],12);
                 UntilEveningQuartersTests.told(c[0]);
+                // 0.4.788: fed, so the boy lives to the next morning through the hours between (LowryHours).
+                LowryBox.need(b,LowryPeople.DANIEL,LowryCamp.MAX);
                 dawns(f,1);
                 // The final review of part 6: the morning's word does not name her once she is gone.
                 var told=UntilEveningQuartersTests.told(c[0]);
