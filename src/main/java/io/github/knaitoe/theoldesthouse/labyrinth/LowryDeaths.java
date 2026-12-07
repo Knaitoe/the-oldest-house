@@ -51,7 +51,8 @@ public final class LowryDeaths {
         // 0.4.791: Walt dies in the night after day 17, and Benny carries him to the back room in it: his body lies on its floor by the dawn.
         if(r.day>=WALT_ON&&!gone(r,LowryPeople.WALT)){fall(r,LowryPeople.WALT,SICK);LowryScenes.lay(r,LowryPeople.WALT,LowryScenes.WASHROOM);}
         // 0.4.777: into day 19 the quiet camp is gone, and the poor camp is down to Lyle: Gil taken, Marnie down the cut.
-        if(r.day>=UntilEvening.LAST){for(int w:QUIET)die(r,w,TAKEN);die(r,LowryPeople.GIL,TAKEN);die(r,LowryPeople.MARNIE,CUT);
+        // 0.4.794: the last of them killed, the one who would not go (LowryGannett); the others taken.
+        if(r.day>=UntilEvening.LAST){for(int w:QUIET)die(r,w,w==LowryPeople.GANNETT_D?KILLED:TAKEN);die(r,LowryPeople.GIL,TAKEN);die(r,LowryPeople.MARNIE,CUT);
             // 0.4.791: a stay that never passed the night of day 17 (an old one) still has Ada dead on it.
             if(!gone(r,LowryPeople.ADA))r.gone.put(LowryPeople.ADA,new int[]{LowryLetter.ON,SICK});}
         // Nothing is left in a lap for the dead.
@@ -59,6 +60,8 @@ public final class LowryDeaths {
     }
     /** 0.4.777: one taken through the staff door on day 19 (LowryLast). */
     static void take(UntilEvening.Run r,int who){die(r,who,TAKEN);}
+    /** 0.4.794: one of the other camps killed (LowryGannett). */
+    static void killed(UntilEvening.Run r,int who){die(r,who,KILLED);}
     private static void die(UntilEvening.Run r,int who,int cause){if(!gone(r,who))r.gone.put(who,new int[]{r.day,cause});}
     /** 0.4.788: one of the reader's camp dead of hunger or cold (LowryHours), their body left where it fell. */
     static void fall(UntilEvening.Run r,int who,int cause){die(r,who,cause);r.bodies.add(who);}

@@ -404,6 +404,8 @@ public final class LowryMeal {
     }
 
     // ------------------------------------------------------------------------------------------------ for tests
+    /** 0.4.794, Task 6: whether Gannett's crowd have cut Ada (LowryGannett). */
+    public static boolean adaCut(BlockPos b){var r=UntilEvening.run(b);return r!=null&&LowryGannett.cut(r);}
     /** The body the camp would eat today, or -1; who would cut it, or -1. */
     public static int body(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:body(r);}
     public static int cutter(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:cutter(r);}

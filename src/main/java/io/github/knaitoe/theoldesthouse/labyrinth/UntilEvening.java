@@ -170,6 +170,8 @@ public final class UntilEvening {
         /** 0.4.794 (LowryMeal): the afternoon meal under way, or null; the day index the camp last ate of its dead (-1 before); whether one
          * is owed now (for tests); how many afternoons each of the six's bodies has fed the camp, by who. */
         @Nullable LowryMeal.Meal meal;int mealDay=-1;boolean mealNow;final int[] used=new int[LowryBox.SIX];
+        /** 0.4.794 (LowryGannett): Gannett's crowd's afternoon with Ada on day 17, and Corliss come for them that night; null when none. */
+        @Nullable LowryGannett.Ada gannettAda;@Nullable LowryGannett.Night corliss;
         /** 0.4.794: the six's bodies the camp argued over before first cutting them (LowryMeal). */
         int argued;
         /** 0.4.794: the thief seen today and the day (LowryTheft); the day the camp last settled on a living one, whom, and whether it was
@@ -227,7 +229,7 @@ public final class UntilEvening {
      * lying toward the bay doors. From day 2 nobody else sits there (LowryPeople's day-2 seats). */
     public static final int[][] OWN={{-14,-171},{-14,-169},{-14,-167},{-14,-165},{-12,-171},{-12,-164}};
     /** Where the copy is, as its people see it. */
-    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r)||r.nightAt>=0,LowryDeaths.mask(r),r.doorsAt>=0,LowryDeaths.bodies(r),LowryHours.thin(r),LowryHours.how(r),r.ateAt>=0&&r.now-r.ateAt<LowryPeople.EAT_FOR?r.eating:0L,LowryScenes.lies(r),r.cut&LowryDeaths.bodies(r),r.moved,r.lonnie,LowryBeat.mask(r));}
+    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r)||r.nightAt>=0,LowryDeaths.mask(r),r.doorsAt>=0,LowryDeaths.bodies(r),LowryHours.thin(r),LowryHours.how(r),r.ateAt>=0&&r.now-r.ateAt<LowryPeople.EAT_FOR?r.eating:0L,LowryScenes.lies(r),r.cut&(LowryDeaths.bodies(r)|1L<<LowryPeople.ADA),r.moved,r.lonnie,LowryBeat.mask(r));}
     /** For tests: the people's view of a copy, or null if it is not running. */
     @Nullable public static LowryPeople.State people(BlockPos b){var r=run(b);return r==null?null:state(r);}
     /** Whether this place has anything going on in memory; a reader who logs back in where it has not arrives again. */
@@ -443,7 +445,7 @@ public final class UntilEvening {
      * they took, gave, called, traded, lost at cards, stole and saw by night. */
     static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|HeardLonnie|ToldSleep|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda|Stood|Plate|AtePlate|PlateDown|PlateGiven|TookCandy|StandBy|Camp|ReceiptDay|PlateOut|Quarter|WentDown|ToldWent"
         // 0.4.794: part 4's and part 5's, which a new ride had kept.
-        +"|Joined|Robbed|CaughtDay|CoatGiven|Punished|SawTheft|Shoved|Stripped|AskedLeave|LeaveGiven|LeaveRefused|AteOf|RefusedOf|Objected|StoodCorliss|StandTaken|EatenDay|EatenLeave|Eaten|AteReader");
+        +"|Joined|Robbed|CaughtDay|CoatGiven|Punished|SawTheft|Shoved|Stripped|AskedLeave|LeaveGiven|LeaveRefused|AteOf|RefusedOf|Objected|StoodCorliss|StandTaken|EatenDay|EatenLeave|Eaten|AteReader|SawAdaEaten|SawCorliss");
     /** For tests: whether a key of a reader's own is the stay's, forgotten on a new ride. */
     public static boolean stays(String key){return STAY.matcher(key).matches();}
     /** What of a reader's own record is a stay's, forgotten: on a new ride, and (0.4.777) when they walk the cut (LowryOut). */
@@ -550,9 +552,11 @@ public final class UntilEvening {
             if(r.bayDown)LowryBeat.tick(l,r);
             // 0.4.794: the afternoon meal (LowryMeal).
             LowryMeal.tick(l,r);
+            // 0.4.794: on day 17, Gannett's crowd and Ada (LowryGannett).
+            LowryGannett.tick(l,r);
             // 0.4.794: toward evening at stage 4, a living one (LowryPick).
             LowryPick.tick(l,r);
-            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w)||LowryLast.busy(r,w)||LowryOut.busy(r,w)||LowryScenes.busy(r,w)||LowryBeat.busy(r,w)||LowryBeat.shivers(r,w)||LowryMeal.busy(r,w)||LowryLonnie.busy(r,w)||LowryBedtime.busy(r,w));
+            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w)||LowryLast.busy(r,w)||LowryOut.busy(r,w)||LowryScenes.busy(r,w)||LowryBeat.busy(r,w)||LowryBeat.shivers(r,w)||LowryMeal.busy(r,w)||LowryGannett.busy(r,w)||LowryLonnie.busy(r,w)||LowryBedtime.busy(r,w));
             if(r.tick%20==7&&r.bayDown&&r.day>=2){LowryBox.breakOpen(l,r);LowryBox.shares(l,r);LowryFire.keep(l,r);}
             if(r.bayDown){LowryHunger.press(r,in);days(l,r,in);}
             LowryStaff.tick(l,r);
@@ -649,6 +653,8 @@ public final class UntilEvening {
         LowryHours.finish(l,r);
         // 0.4.794: the afternoon meal finished, or the one the day was owed eaten (LowryMeal).
         LowryMeal.night(l,r);
+        // 0.4.794: and on day 17 Gannett's crowd's (LowryGannett).
+        LowryGannett.night(l,r);
         LowryWatch.begin(l,r);
         // 0.4.776: after day 14 the power goes as the night comes.
         LowryFire.night(l,r);
@@ -665,7 +671,7 @@ public final class UntilEvening {
     static void dawn(ServerLevel l,Run r,List<ServerPlayer> in){
         r.nightAt=-1;r.toldEvening=false;
         // 0.4.775: what the night held, watched or not, is kept before the day turns.
-        LowryWatch.end(l,r);
+        LowryWatch.end(l,r);LowryGannett.dawn(r);
         if(r.day==1&&!r.walked)walkedOut(l,r);
         // 0.4.774: what was set out and not eaten went before they slept.
         for(int w=0;w<LowryBox.SIX;w++)LowryBox.eat(r,w);

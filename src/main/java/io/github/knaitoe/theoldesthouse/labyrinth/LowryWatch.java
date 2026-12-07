@@ -112,6 +112,8 @@ public final class LowryWatch {
     static void tick(ServerLevel l,UntilEvening.Run r){
         if(!r.watch||r.nightAt<0)return;
         int t=t(r);var b=r.base;
+        // 0.4.794: the night of day 17, Cope and Dena come for Gannett's crowd (LowryGannett), while Benny goes to the door as ever.
+        if(r.day==LowryLetter.ON)LowryGannett.corliss(l,r);
         if(r.day>=BENNY_FROM){benny(l,r);return;}
         if(r.day<RO_FROM||r.ro==-2)return;
         var ro=LowryPeople.find(l,b,LowryPeople.RO);if(ro==null)return;
@@ -197,6 +199,7 @@ public final class LowryWatch {
         int who=LowryPeople.who(a);var name=LowryTexts.NAMES[who];
         if(who==LowryPeople.RO&&busy(r,who)){a.sayTo(p,name,LowryTexts.RO_NIGHT);a.speaks(LowryTexts.RO_NIGHT);return true;}
         if(who==LowryPeople.BENNY&&busy(r,who)){a.sayTo(p,name,LowryTexts.BENNY_NIGHT);a.speaks(LowryTexts.BENNY_NIGHT);return true;}
+        if((who==LowryPeople.COPE||who==LowryPeople.DENA)&&LowryGannett.busy(r,who)){a.sayTo(p,name,LowryTexts.CORLISS_NIGHT);a.speaks(LowryTexts.CORLISS_NIGHT);return true;}
         return false;
     }
 

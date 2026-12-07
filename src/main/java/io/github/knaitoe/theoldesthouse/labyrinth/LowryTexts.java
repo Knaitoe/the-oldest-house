@@ -326,6 +326,10 @@ public final class LowryTexts {
     static final String PICK_ASK="It has to be somebody. It's going to be you.",PICK_GIVEN="Do it. I'm done.",PICK_NO="No. No. Get away from me.",
         PICK_HOLD="Hold still. It's nearly over.";
     /** 0.4.794: a reader settled on, asked on the panel: what is put to them, and their two answers. */
+    /** 0.4.794, Task 6 (LowryGannett): the first of Gannett's crowd will not eat of Ada; Dena wakes them in the night of day 17, the last of
+     * them answers, Dena walks the first out and Cope the second; a hand on Cope or Dena while they are at it. */
+    public static final String ADA_NOT_EAT="I can't. I sat with her.",CORLISS_UP="Up. The three of you. You're coming with us.",
+        CORLISS_NO="No. Not like this.",CORLISS_WALK="You. Walk.",CORLISS_NOW="Now you.",CORLISS_NIGHT="This isn't yours. Go back to your chair.";
     public static final String PICK_PROMPT="They have all stopped what they were doing. They are looking at you.",PICK_GIVE="Give your leave",PICK_REFUSE="Refuse";
     static final String CLAIM="You can't lift it between you. We'll take it.",CLAIM_OFF="Get off it. It's ours now.",
         CLAIM_BEATEN="You get in their way. They put you down and carry it past you.";
@@ -338,7 +342,7 @@ public final class LowryTexts {
     public static final String MIC="The microphone stands on the desk, its light on. Nobody is at it.",MIC_OFF="The microphone stands on the desk, its light off. Nobody is at it.";
     public static final String KETTLE="The kettle is still warm.",KETTLE_COLD="The kettle is cold.";
     /** 0.4.777: day 19 (LowryLast): the staff door from the waiting room, and the break room behind it. */
-    public static final String SHUT_FAST="It's shut fast from the other side.",GRILL="A camp grill on the counter, still warm.",
+    public static final String SHUT_FAST="It's shut fast from the other side.",GRILL="A camp grill on the counter, still warm. There is meat on it.",
         STOCKPOT="A stockpot with its lid on.",COAT_PILE="Coats and shoes in a pile, more than the room's own people would have worn.",
         COUCH_BED="The couch is made up as a bed, with coats for blankets.";
     /** 0.4.777: Rudd, coming for Lyle, and taking Ro instead. */

@@ -511,7 +511,7 @@ public final class LowryScenes {
     static void restore(UntilEvening.Run r,CompoundTag t){
         var lies=t.getIntArray("Lies");
         for(int w=0;w<LowryBox.SIX;w++){int v=w<lies.length?lies[w]:0;r.lies[w]=(v&3)<=BREAK?v&31:SEAT;}
-        r.cut=t.getLong("Cut")&0x3FL;r.shut=t.getInt("Shut")&3;
+        r.cut=t.getLong("Cut")&(0x3FL|1L<<LowryPeople.ADA);r.shut=t.getInt("Shut")&3;
         // 0.4.791: a stay saved before has moved none of the other camps' dead; on day 19, which has no morning carry, Ruth is out. The day
         // is read here as UntilEvening.restore reads it after, so that a scene of theirs queued comes back.
         r.day=Math.max(0,Math.min(UntilEvening.BOARD.length-1,t.getInt("Day")));

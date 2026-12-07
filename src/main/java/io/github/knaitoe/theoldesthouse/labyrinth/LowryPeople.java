@@ -182,7 +182,16 @@ public final class LowryPeople {
             // 0.4.791: Ruth, Gil and Ada slumped where they sat until they are moved, then at their places (LowryScenes).
             if(LowryScenes.scripted(who)){
                 if(!s.off()||s.leg()!=LowryRide.Leg.AT_BAY||!LowryScenes.shown(who,s.day()))return null;
-                return (s.moved()>>>who&1L)!=0?LowryScenes.restOf(who):seat(DAY2[who],DEAD);
+                if((s.moved()>>>who&1L)==0)return seat(DAY2[who],DEAD);
+                // 0.4.794: Ada, cut where she lies on day 17 (LowryGannett).
+                var lies=LowryScenes.restOf(who);
+                return lies!=null&&(s.cut()>>>who&1L)!=0?new Spot(lies.at(),lies.yaw(),CUT):lies;
+            }
+            // 0.4.794: the last of Gannett's crowd, killed by Corliss in the night of day 17: on the floor where it was done, that night; cut
+            // on the break room's table on day 19 (LowryGannett).
+            if(who==GANNETT_D){
+                if(!s.off()||s.leg()!=LowryRide.Leg.AT_BAY)return null;
+                return s.day()>=UntilEvening.LAST?LowryGannett.TABLE_BODY:s.day()==LowryLetter.ON?LowryGannett.KILLED_BODY:null;
             }
             if((s.bodies()>>>who&1L)==0||!ashby(who)||!s.off()||s.leg()!=LowryRide.Leg.AT_BAY)return null;
             int lie=(int)(s.lies()>>>(5*who)&31);
@@ -207,9 +216,10 @@ public final class LowryPeople {
         if(s.leg()==LowryRide.Leg.OUT)return who==RUDD||who==LYLE?new Spot(Vec3.atBottomCenterOf(coach.offset(who==RUDD?LowryOut.RUDD_SEAT:LowryOut.LYLE_SEAT)),Direction.NORTH.toYRot(),SIT):null;
         if(who==WALKER&&s.walked())return null;
         // 0.4.776: from day 14 the fed camp keeps the break room (LowryStaff).
-        if(s.day()>=LowryStaff.BROKEN_ON&&camp(who)==Camp.CORLISS){var in=LowryStaff.spot(who,s.evening());if(in!=null)return in;}
+        if(s.day()>=LowryStaff.BROKEN_ON&&camp(who)==Camp.CORLISS){var in=LowryStaff.spot(who,s.evening(),s.day());if(in!=null)return in;}
         var c=s.day()==0?DAY1[who]:DAY2[who];
-        if(!ashby(who))return s.evening()?rest(c,who):seat(c,gesture(who));
+        // 0.4.794: the other camps eat in their seats too (LowryGannett).
+        if(!ashby(who))return s.evening()?rest(c,who):seat(c,(s.eating()>>>who&1L)!=0?EAT:gesture(who));
         // 0.4.789: the six sit by how they are. The failing and the dying shiver, and cannot sleep for it; the weak lie curled across their
         // own chair's two seats by day; those with something to eat at midday eat it where they sit.
         // 0.4.793: one beaten down lies where they fell until the dawn, evening or not (LowryBeat).

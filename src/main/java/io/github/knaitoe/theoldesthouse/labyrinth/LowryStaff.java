@@ -37,6 +37,8 @@ public final class LowryStaff {
     /** The first day index of Rudd's table; where a reader at it wakes (from the copy's base), facing the couch; the panel's key. */
     static final int TABLE_ON=5;
     static final Vec3 TABLE_WAKE=new Vec3(-23.5,0,-164.5);
+    /** 0.4.794: Dena on day 19, at the south side of the break room's table, turned to it, her hands on her work. */
+    static final LowryPeople.Spot TABLE_DENA=new LowryPeople.Spot(new Vec3(-21,0,-164.4),Direction.NORTH.toYRot(),LowryPeople.COOK);
     static final String TABLE_KEY="lowry_table";
     /** The fed camp in the break room from day 14: Rudd at the kettle, Cope by the door, two of the crowd on the couch and Dena standing
      * by it (from the copy's base); the third of the crowd stays out by their box. 0.4.786: Dena sat where there is no seat; the couch
@@ -49,7 +51,9 @@ public final class LowryStaff {
         LowryPeople.CORLISS_B,new LowryPeople.Spot(new Vec3(-18.5,0,-161.6),180,LowryPeople.DOZE));
     /** Where one of the fed camp is in the break room, or null for anyone else (the third of them stays out by their box); in the evening
      * those sitting doze. */
-    static @Nullable LowryPeople.Spot spot(int who,boolean evening){
+    static @Nullable LowryPeople.Spot spot(int who,boolean evening,int day){
+        // 0.4.794: on day 19 Dena stands at the table, at what lies on it (LowryGannett).
+        if(who==LowryPeople.DENA&&day>=UntilEvening.LAST)return TABLE_DENA;
         var s=STAFF_SPOTS.get(who);if(s==null)return null;
         return evening&&s.gesture()==LowryPeople.SIT?new LowryPeople.Spot(s.at(),s.yaw(),LowryPeople.DOZE):s;
     }

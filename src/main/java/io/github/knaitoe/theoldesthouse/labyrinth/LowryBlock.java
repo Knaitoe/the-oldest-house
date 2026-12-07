@@ -59,6 +59,8 @@ public final class LowryBlock extends HorizontalDirectionalBlock {
     /** How many stages a fitting is drawn in. */
     public static int stages(Kind k){return switch(k){
         case FRONT_DOOR,FRONT_DOOR_TOP,PHONE,BAY_DOOR,FRONT_LEAF,FRONT_LEAF_TOP,CEILING_LIGHT,COUCH,SEAT,DASH_CLOCK->2;
+        // 0.4.794: the grill bare, and with meat on it.
+        case GRILL->2;
         // 0.4.788: a bin cold, lit, and in embers.
         case MACHINE,MACHINE_TOP,BIN->3;
         // 0.4.789: blood fresh, and dried.

@@ -75,6 +75,8 @@ public final class LowrySite {
      * the corner by the lockers, and the couch's west end. */
     public static final BlockPos GRILL=new BlockPos(-19,0,-170),STOCKPOT=new BlockPos(-20,0,-170),COAT_PILE=new BlockPos(-26,0,-169),
         COUCH=new BlockPos(-20,0,-162);
+    /** 0.4.794: day 19's table in the break room, two counters long, the west one of them (LowryLast). */
+    public static final BlockPos TABLE=new BlockPos(-22,0,-166);
     /** 0.4.772: the two washrooms off the waiting room's east wall (as rooms() builds them). */
     public static final List<BoundingBox> WASHROOMS=List.of(new BoundingBox(17,0,-160,23,3,-157),new BoundingBox(17,0,-165,23,3,-162));
     /** 0.4.789: the north washroom's door, the back room where the camp lays its dead (LowryScenes). */

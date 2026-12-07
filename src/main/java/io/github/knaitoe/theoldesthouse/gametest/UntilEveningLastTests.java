@@ -49,8 +49,9 @@ public final class UntilEveningLastTests {
         onNineteen(h,f,c,"quiet")
             .thenExecute(()->{
                 var b=f.base(P);
+                // 0.4.794: the last of them killed, the one who would not go (LowryGannett).
                 for(int w:new int[]{LowryPeople.GANNETT_A,LowryPeople.GANNETT_C,LowryPeople.GANNETT_D})
-                    h.assertTrue(LowryDeaths.gone(b,w)&&LowryDeaths.cause(b,w)==LowryDeaths.TAKEN&&LowryDeaths.diedOn(b,w)==7,"gone: "+w);
+                    h.assertTrue(LowryDeaths.gone(b,w)&&LowryDeaths.cause(b,w)==(w==LowryPeople.GANNETT_D?LowryDeaths.KILLED:LowryDeaths.TAKEN)&&LowryDeaths.diedOn(b,w)==7,"gone: "+w);
                 // 0.4.791: Ada died of her sickness on day 17, before the night they were taken.
                 h.assertTrue(LowryDeaths.gone(b,LowryPeople.ADA)&&LowryDeaths.cause(b,LowryPeople.ADA)==LowryDeaths.SICK&&LowryDeaths.diedOn(b,LowryPeople.ADA)==6,"Ada on day 17");
                 h.assertTrue(stage(f,UntilEveningFireTests.BINS[3])==0,"their bin cold");

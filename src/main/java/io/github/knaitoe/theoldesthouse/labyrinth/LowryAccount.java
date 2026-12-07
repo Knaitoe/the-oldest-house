@@ -113,6 +113,9 @@ public final class LowryAccount {
         if(own.getInt("Letter")>0)letter.add(burned.getInt("letter")>0?"Walt gave me a letter for his daughter.":"Walt gave me a letter for his daughter, and I said I would see it got to her.");
         if(own.getBoolean("HeardLeave"))letter.add("On day 17 I heard Walt give his leave.");
         if(!letter.isEmpty())out.add(String.join(" ",letter));
+        // 0.4.794: the other camps, seen eating (LowryGannett).
+        if(own.getBoolean("SawAdaEaten"))out.add("On day 17 the people in the back rows cut Ada where they had laid her, and cooked her at their bin, and ate. One of them would not.");
+        if(own.getBoolean("SawCorliss"))out.add("On the night of day 17 I kept watch. Cope and Dena came out of the staff door for the people in the back rows. One of the men would not go, and they killed him on the floor at the end of his row. They walked the other two through the staff door.");
         boolean eaten=own.getString(LowryOut.ENDING).equals(LowryPick.EATEN);
         if(own.contains("Camp")&&!eaten)out.add(day19(own));
         // 0.4.794: a reader of the party the camp settled on, in the order they went; and whether this reader ate of them.

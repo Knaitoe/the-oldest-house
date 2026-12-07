@@ -54,16 +54,18 @@ public final class LowryLast {
             if(l.isLoaded(at)&&!LowryStaff.open(l,r))l.sendParticles(ParticleTypes.SMOKE,at.getX()+1.05,at.getY()+.05,at.getZ()+.5,3,.02,.02,.3,.005);
         }
     }
-    /** The break room on day 19: the grill and the stockpot on the counter, the coat pile by the lockers, the couch made up. */
+    /** The break room on day 19: the grill (0.4.794: with meat on it) and the stockpot on the counter, the coat pile by the lockers, the
+     * couch made up; 0.4.794: and a table, where the last of Gannett's crowd lies cut (LowryGannett). */
     static void keep(ServerLevel l,UntilEvening.Run r){
-        put(l,r,LowrySite.GRILL,LowryBlock.of(LowryBlock.Kind.GRILL,Direction.SOUTH,0));
+        put(l,r,LowrySite.GRILL,LowryBlock.of(LowryBlock.Kind.GRILL,Direction.SOUTH,1));
+        for(int x=0;x<2;x++)put(l,r,LowrySite.TABLE.east(x),LowryBlock.of(LowryBlock.Kind.KIOSK_COUNTER,Direction.SOUTH,0));
         put(l,r,LowrySite.STOCKPOT,LowryBlock.of(LowryBlock.Kind.STOCKPOT,Direction.SOUTH,0));
         put(l,r,LowrySite.COAT_PILE,LowryBlock.of(LowryBlock.Kind.COAT_PILE,Direction.EAST,0));
         for(int x=0;x<2;x++)put(l,r,LowrySite.COUCH.east(x),LowryBlock.of(LowryBlock.Kind.COUCH,Direction.NORTH,1));
     }
     /** For the next party (UntilEvening's tidy): day 19's room put away, the grill, the stockpot and the coats gone, the couch bare. */
     static void tidy(ServerLevel l,BlockPos b){
-        for(var at:new BlockPos[]{LowrySite.GRILL,LowrySite.STOCKPOT,LowrySite.COAT_PILE}){
+        for(var at:new BlockPos[]{LowrySite.GRILL,LowrySite.STOCKPOT,LowrySite.COAT_PILE,LowrySite.TABLE,LowrySite.TABLE.east()}){
             var c=b.offset(at);if(l.isLoaded(c)&&!l.getBlockState(c).isAir())l.setBlock(c,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
         }
         for(int x=0;x<2;x++){var c=b.offset(LowrySite.COUCH.east(x));if(!l.isLoaded(c))continue;var s=l.getBlockState(c);if(LowryBlock.is(s,LowryBlock.Kind.COUCH)&&LowryBlock.stage(s)!=0)l.setBlock(c,s.setValue(LowryBlock.STAGE,0),Block.UPDATE_CLIENTS);}
