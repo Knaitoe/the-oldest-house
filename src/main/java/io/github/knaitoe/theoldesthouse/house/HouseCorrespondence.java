@@ -25,17 +25,23 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 public final class HouseCorrespondence {
     public static final String ID="house_correspondence_0431";
     public record Encounter(String binding,String note,String legacy,int chapter,ItemStack book,boolean taken) {}
-    private static final List<CorrespondenceTexts.Note> CATALOGUE=catalogue();
-    private static final int ORIGINAL_COUNT=CATALOGUE.size()-NovelCorrespondence.halls().size();
+    private static final List<CorrespondenceTexts.Note> CATALOGUE=build();
+    /** The 108 originals and the 17 legacy chapters: the old positions a saved {@code Cursor} counts in. */
+    public static final int ORIGINAL_COUNT=CorrespondenceTexts.originals().size()+Arrays.stream(HouseMarginalia.Thread.values()).mapToInt(t->t.chapters).sum();
+    private static final int NOVEL_END=ORIGINAL_COUNT+NovelCorrespondence.halls().size();
     private HouseCorrespondence() {}
-    private static List<CorrespondenceTexts.Note> catalogue() {
+    /** Every note a hall paper can hold, in saved-cursor order. */
+    public static List<CorrespondenceTexts.Note> catalogue(){return CATALOGUE;}
+    private static List<CorrespondenceTexts.Note> build() {
         var all=new ArrayList<>(CorrespondenceTexts.originals());
         int[] gates={0,6,8,12,16};
         for(var thread:HouseMarginalia.Thread.values())for(int n=0;n<thread.chapters;n++)
             all.add(new CorrespondenceTexts.Note("R_"+thread.getSerializedName()+"_"+n,"","",
                     HouseWriting.WritingStyle.PLAIN,"legacy_"+thread.getSerializedName(),n,gates[n],thread,""));
         // Append after all 125 old positions: saved cursors and legacy IDs keep their meaning.
-        all.addAll(NovelCorrespondence.halls());return List.copyOf(all);
+        all.addAll(NovelCorrespondence.halls());
+        // 0.4.790: the hallway notes after the novel papers, so their cursor keeps its meaning too.
+        all.addAll(HallNotes.all());return List.copyOf(all);
     }
     public static CompoundTag record(LabyrinthData data,UUID reader){return data.stateEntry(ID,reader.toString());}
     private static void save(LabyrinthData data,UUID reader,CompoundTag own){var all=data.state(ID);all.put(reader.toString(),own);data.setState(ID,all);}
@@ -100,6 +106,8 @@ public final class HouseCorrespondence {
         // A source find may share every fourth completed reading, without consuming the old cursor.
         // Historical poems and letters are optional and never a new progression checklist.
         if(Math.floorMod(own.getInt("ReadCount"),4)==3){var source=source(reader,own,surface,true);if(source!=null)return source;}
+        // 0.4.790: the six stories have the reading one after it, and come before the novel papers once the originals are read.
+        if(Math.floorMod(own.getInt("ReadCount"),4)==1){var story=story(reader,own,surface,true);if(story!=null)return story;}
         int cursor=Math.floorMod(own.getInt("Cursor"),ORIGINAL_COUNT);
         CorrespondenceTexts.Note chosen=null;int best=Integer.MAX_VALUE;
         for(int i=0;i<ORIGINAL_COUNT;i++){
@@ -108,10 +116,12 @@ public final class HouseCorrespondence {
             if(score<best){best=score;chosen=n;}
         }
         if(chosen!=null)return chosen;
+        var story=story(reader,own,surface,false);if(story!=null)return story;
         var source=source(reader,own,surface,false);if(source!=null)return source;
         // Revisit an existing original when the next installments are not yet due. Never mint filler.
         var books=own.getCompound("Books");
-        for(int i=0;i<CATALOGUE.size();i++){var n=CATALOGUE.get((cursor+i)%CATALOGUE.size());if(books.contains(n.id()))return n;}
+        // The Solitary Hand's pages are read off their own sheet, never a paper.
+        for(int i=0;i<CATALOGUE.size();i++){var n=CATALOGUE.get((cursor+i)%CATALOGUE.size());if(books.contains(n.id())&&!n.chain().equals(HallNotes.SOLITARY))return n;}
         throw new IllegalStateException("No mundane first letter available");
     }
     private static CorrespondenceTexts.Note source(ServerPlayer p,CompoundTag own,HouseMarginalia.Thread surface,boolean match){
@@ -119,9 +129,14 @@ public final class HouseCorrespondence {
         for(int step=0;step<sources.size();step++){var n=sources.get((cursor+step)%sources.size());if((!match||n.surface()==surface)&&eligible(p,own,n))return n;}
         return null;
     }
+    private static CorrespondenceTexts.Note story(ServerPlayer p,CompoundTag own,HouseMarginalia.Thread surface,boolean match){
+        var stories=HallNotes.stories();int cursor=Math.floorMod(own.getInt("HallCursor"),stories.size());
+        for(int step=0;step<stories.size();step++){var n=stories.get((cursor+step)%stories.size());if((!match||n.surface()==surface)&&eligible(p,own,n))return n;}
+        return null;
+    }
     private static boolean eligible(ServerPlayer p,CompoundTag own,CorrespondenceTexts.Note n){
         var data=LabyrinthData.get(p.server);
-        if(own.getCompound("Read").getBoolean(n.id()))return false;
+        if(own.getCompound("Read").getBoolean(n.id())||n.chain().equals(HallNotes.SOLITARY))return false;
         if(n.id().equals(NovelCorrespondence.ROOTS))return HouseExperience.record(data,p.getUUID()).getInt("Returns")>0;
         if(data.returnDepth(p.getUUID())<n.depth())return false;
         if(!n.chain().isEmpty()){
@@ -129,7 +144,8 @@ public final class HouseCorrespondence {
             if(n.chain().startsWith("legacy_"))next=Math.max(next,HouseMarginalia.next(data,p.getUUID(),n.surface()));
             if(n.installment()!=next)return false;
             var steps=own.getCompound("ChainStep");
-            int spacing=n.installment()==5?4:2;
+            // The hallway notes' chains come one to a hall; the others wait two crossings (four before a fifth installment).
+            int spacing=HallNotes.contains(n.id())?1:n.installment()==5?4:2;
             if(steps.contains(n.chain())&&own.getLong("Step")-steps.getLong(n.chain())<spacing)return false;
         }
         if(n.chain().equals("L")&&!own.getCompound("Facts").getCompound("L").contains("possession")&&lost(p)==null)return false;
@@ -211,7 +227,8 @@ public final class HouseCorrespondence {
             for(int i=0;i<CATALOGUE.size();i++)if(CATALOGUE.get(i).id().equals(encountered.note())){
                 var n=CATALOGUE.get(i);
                 if(i<ORIGINAL_COUNT)own.putInt("Cursor",(i+1)%ORIGINAL_COUNT);
-                else own.putInt("NovelCursor",(i-ORIGINAL_COUNT+1)%NovelCorrespondence.halls().size());
+                else if(i<NOVEL_END)own.putInt("NovelCursor",(i-ORIGINAL_COUNT+1)%NovelCorrespondence.halls().size());
+                else if(!n.chain().equals(HallNotes.SOLITARY))own.putInt("HallCursor",(HallNotes.stories().indexOf(n)+1)%HallNotes.stories().size());
                 if(!n.chain().isEmpty()){
                     var next=own.getCompound("Next");next.putInt(n.chain(),Math.max(next.getInt(n.chain()),n.installment()+1));own.put("Next",next);
                     var steps=own.getCompound("ChainStep");steps.putLong(n.chain(),own.getLong("Step"));own.put("ChainStep",steps);

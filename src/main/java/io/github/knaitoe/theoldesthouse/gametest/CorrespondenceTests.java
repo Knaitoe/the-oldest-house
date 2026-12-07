@@ -113,7 +113,7 @@ public final class CorrespondenceTests {
         h.runAfterDelay(8,()->{
             sourceFacts(f,p);var drawer=(BarrelBlockEntity)f.level.getBlockEntity(f.origin.offset(8,1,22));ItemStack reply=drawer.getItem(0).copy();
             var seen=new HashSet<String>();var next=new HashMap<String,Integer>();
-            int total=125+NovelCorrespondence.halls().size();
+            int total=125+NovelCorrespondence.halls().size()+HallNotes.stories().size();
             for(int iteration=0;iteration<total;iteration++){
                 var menu=f.open(p,HouseMarginalia.Thread.values()[iteration%4]);String id=id(menu.book());
                 h.assertTrue(seen.add(id),"the expanded pool is reachable without repeated filler: "+id);
@@ -121,12 +121,17 @@ public final class CorrespondenceTests {
                     String chain=id.substring(0,1);int n=Integer.parseInt(id.substring(1));
                     h.assertTrue(n==next.getOrDefault(chain,1),"each chain reaches its actual next installment: "+id);next.put(chain,n+1);
                 }
+                var note=CorrespondenceTexts.find(id);
+                if(HallNotes.contains(id)&&!note.chain().isEmpty()){
+                    h.assertTrue(note.installment()==next.getOrDefault(note.chain(),0),"the notices and the letters stay in order: "+id);next.put(note.chain(),note.installment()+1);
+                }
                 if(id.startsWith("HOL_P")){
                     int n=Integer.parseInt(id.substring(5));h.assertTrue(n==next.getOrDefault(NovelCorrespondence.PELAFINA_CHAIN,1),"dated source letters stay ordered: "+id);next.put(NovelCorrespondence.PELAFINA_CHAIN,n+1);
                 }
                 f.end(p,menu);travel(p);travel(p);
             }
-            h.assertTrue(seen.size()==total&&seen.stream().filter(id->!id.startsWith("R_")&&!NovelCorrespondence.contains(id)).count()==108&&seen.stream().filter(NovelCorrespondence::contains).count()==45,"all 108 authored pieces, 17 legacy installments and 45 new hall source papers can be discovered");
+            h.assertTrue(seen.size()==total&&seen.stream().filter(id->!id.startsWith("R_")&&!NovelCorrespondence.contains(id)&&!HallNotes.contains(id)).count()==108&&seen.stream().filter(NovelCorrespondence::contains).count()==45
+                &&seen.stream().filter(HallNotes::contains).count()==16&&seen.stream().noneMatch(id->id.startsWith("HN_SOL")),"all 108 authored pieces, 17 legacy installments, 45 new hall source papers and the six stories' 16 papers can be discovered, and no Solitary page: "+seen.size());
             h.assertTrue(own(f,p).getCompound("Next").getInt(NovelCorrespondence.PELAFINA_CHAIN)==7&&!seen.contains(NovelCorrespondence.PANTHER),"the full dated chain is reachable; the Panther belongs on the staircase");
             StringBuilder acrostic=new StringBuilder();for(String sentence:text(HouseCorrespondence.preview(p,"B04")).split("\\."))if(!sentence.isBlank())acrostic.append(sentence.strip().charAt(0));
             h.assertTrue(acrostic.toString().equals("LETMEOUT"),"native pagination preserves the maternal letter's optional acrostic");
