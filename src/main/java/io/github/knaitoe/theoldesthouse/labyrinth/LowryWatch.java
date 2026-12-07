@@ -200,7 +200,7 @@ public final class LowryWatch {
         if(food!=null)r.need[LowryPeople.RO]=Math.min(LowryHunger.MAX,r.need[LowryPeople.RO]+food.nutrition());
     }
     /** The reader rule (LowryPeople.seenBy): within its distance, within its angle of where the reader looks, with a clear line. */
-    private static boolean sees(ServerPlayer p,LivingEntity a){
+    static boolean sees(ServerPlayer p,LivingEntity a){
         if(!p.isAlive()||p.isSpectator()||p.isSleeping())return false;
         var to=a.getEyePosition().subtract(p.getEyePosition());
         if(to.lengthSqr()>LowryPeople.SEE_READER*LowryPeople.SEE_READER||to.lengthSqr()<1e-6)return false;

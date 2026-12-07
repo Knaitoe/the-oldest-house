@@ -96,6 +96,8 @@ public final class LowryHours {
     /** For tests: the camp's stage, worked out now (-1 if the copy is not running). */
     public static int stage(BlockPos b){var r=UntilEvening.run(b);if(r==null)return -1;stage(r);return r.stage;}
     /** 0.4.791, for tests: the camp's stage set, until it is next worked out (the midday meal, the dawn). */
+    /** For tests: the camp's stage as it stands, not worked out again. */
+    public static int stageNow(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.stage;}
     public static void stage(BlockPos b,int n){var r=UntilEvening.run(b);if(r!=null)r.stage=Math.max(0,Math.min(4,n));}
     /** 0.4.791, for tests: one of the six set dying of hunger now, still {@link #STILL} on. */
     public static void dyingNow(BlockPos b,int who){var r=UntilEvening.run(b);if(r!=null&&who>=0&&who<LowryBox.SIX&&!LowryDeaths.gone(r,who)){r.dyingOf.put(who,LowryDeaths.HUNGER);r.dying.put(who,r.now+STILL);}}

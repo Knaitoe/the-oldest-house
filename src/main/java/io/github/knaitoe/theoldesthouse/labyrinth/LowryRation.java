@@ -30,6 +30,8 @@ public final class LowryRation {
 
     public static boolean due(BlockPos b){var r=UntilEvening.run(b);return r!=null&&due(r);}
     /** Whether the morning's ration is still to be set: the box is open, it is day 4 to 17, and nobody has set today's. */
+    /** For tests: the day's ration counted as set, and nothing set out. */
+    public static void done(BlockPos b){var r=UntilEvening.run(b);if(r!=null)r.rationed=r.day;}
     static boolean due(UntilEvening.Run r){return r.box!=null&&r.day>=2&&r.day<UntilEvening.LAST&&r.rationed<r.day;}
     /** Things to a share: two on days 4 and 7, one after. */
     static int each(UntilEvening.Run r){return r.day<4?2:1;}

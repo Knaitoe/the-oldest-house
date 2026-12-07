@@ -244,9 +244,12 @@ public final class LowryBox {
     static boolean takeFrom(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own){
         int who=LowryPeople.who(a);if(who<0||who>=SIX||r.share.get(who).isEmpty())return false;
         var lap=r.share.get(who);for(var s:lap)LowryThings.lend(p,s.copy(),r.id,own);lap.clear();
-        count(own,"TookFrom",who);LowryPeople.seen(p,r.base,own);
+        count(own,"TookFrom",who);
+        // 0.4.793: seen by one of the six, punished by the camp's stage (LowryTheft).
+        int saw=LowryPeople.seenBy(p.serverLevel(),r.base,p);LowryPeople.witnessed(p,r.base,own,saw);
         // 0.4.788: and robbed, worse (LowryRegard).
         LowryRegard.change(r,p.getUUID(),who,LowryCamp.ROBBED);
+        if(LowryPeople.ashby(saw))LowryTheft.caught(p,r,saw,own);
         shares(p.serverLevel(),r);UntilEvening.save(p.serverLevel(),r);
         return true;
     }
@@ -260,7 +263,7 @@ public final class LowryBox {
     static void closed(ServerPlayer p,UntilEvening.Run r,LowryPeople.Camp c,int net,int saw){
         if(net<=0)return;
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
-        if(c==LowryPeople.Camp.ASHBY){own.putInt("TookMore",own.getInt("TookMore")+net);LowryPeople.witnessed(p,r.base,own,saw);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);return;}
+        if(c==LowryPeople.Camp.ASHBY){own.putInt("TookMore",own.getInt("TookMore")+net);LowryPeople.witnessed(p,r.base,own,saw);if(LowryPeople.ashby(saw))LowryTheft.caught(p,r,saw,own);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);return;}
         var stole=own.getCompound("Stole");stole.putInt(c.name(),stole.getInt(c.name())+net);own.put("Stole",stole);
         // Seen by a fellow reader or one of their own, it is seen, and no more (the final review of part 5).
         if(saw!=-1&&!catches(saw))LowryPeople.witnessed(p,r.base,own,saw,false);

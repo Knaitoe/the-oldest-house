@@ -289,6 +289,18 @@ public final class LowryTexts {
         BEAT_FIRST="You think nobody saw you? Everybody's hungry.",BEAT_LAST="That's enough. Leave them there.",
         BEAT_DEAD="Stop. That's it. Nobody touch them till morning.",BEAT_LET_GO="All right. For you. Not again.",
         STOOD_BEATEN="You get in front of it. They beat you down, and go on.",BEAT_STOPPED="All right. All right. Let's all stay friends.",BEAT_PLEASE="Please.",RO_NIGHT="Go back to sleep.";
+    /** 0.4.793, the camp's thefts (LowryTheft): one of the six who saw names the thief to the room, each in their own way (%s is the
+     * thief's name); Walt and the boy are never the ones who saw. */
+    static final String[] THIEF={"%s took from it. I saw.","%s. I saw you take that.","Hey! %s is stealing!","%s's got a hand in it. Right there.",
+        "%s took it. I watched.",""};
+    /** The thief's name in the line of the one who saw. */
+    static String thief(int saw,int thief){return saw<0||saw>=THIEF.length||THIEF[saw].isEmpty()?"":String.format(THIEF[saw],NAMES[thief]);}
+    /** 0.4.793: one of the six names a reader they caught taking, aloud to the room (%s is the reader's name). */
+    static final String[] NAMED={"%s. Put it back. Everybody saw that.","Look, everyone. %s is stealing from us.","Hey! Hey! %s's a thief!",
+        "%s's taking. Everybody see that?","Thief. %s is a thief.","Mom, %s took something."};
+    static String named(int who,String reader){return who<0||who>=NAMED.length?"":String.format(NAMED[who],reader);}
+    /** What a reader caught at stage 1 feels: a shove. */
+    public static final String SHOVED="A hand in your chest shoves you back.";
     /** 0.4.776, the staff door and the rooms behind it: the key on its hook, the door locked, and the rooms' fittings (with the power gone,
      * the microphone and the kettle say so). */
     public static final String KEY="On a hook inside the window hangs a key on a tag: STAFF.",LOCKED="It's locked.";
