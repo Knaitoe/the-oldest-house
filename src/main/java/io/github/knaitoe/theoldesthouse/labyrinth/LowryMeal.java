@@ -38,6 +38,9 @@ import net.minecraft.world.phys.Vec3;
  * brought back from memory settles one under way.</li>
  * </ul>
  * Walt is cut in the night after day 17 for the plates of day 19 (LowryLast): his body is found cut at that dawn.
+ * <p>0.4.794, Task 5: the afternoon after a reader is eaten (LowryPick.eaten), the camp eats of them in their seats, in place of a body
+ * from the back room: each who would eat one who gave, or never gave, their leave; and each other reader is handed a piece by the one
+ * who cuts, "This is" their name. Eaten in the stay, own {@code AteReader}.
  */
 public final class LowryMeal {
     private LowryMeal(){}
@@ -52,7 +55,7 @@ public final class LowryMeal {
     static final int LEG_LONGEST=400;
     /** The tag on one of the six eating it, for the hand (LowryPeople.hold); the custom data that says whom a piece is of. */
     public static final String TAG="lowry_meat";
-    static final String OF="LowryMeatOf";
+    static final String OF="LowryMeatOf",OF_READER="LowryMeatOfReader";
     /** The camp's bin (LowryFire.BINS), and where the cook stands at it, facing it. */
     public static final BlockPos BIN=LowryFire.BINS.get(0);
     static final Vec3 COOK_AT=new Vec3(-10.6,0,-172.5);
@@ -61,6 +64,8 @@ public final class LowryMeal {
 
     static final class Meal {
         final int body,cutter;int beat=WALK,leg;long legAt,beatAt;
+        /** Task 5: the reader eaten, when the body is one ({@code body} LowryBeat.READER). */
+        @javax.annotation.Nullable String reader;
         /** Whether the bin was set down for the cooking; whether the body has been cut, and the camp has eaten, by this meal. */
         boolean placed,cut,ate;
         /** Who argues against it (-1 for nobody); whether they have said so, and been answered; the readers who objected too. */
@@ -70,7 +75,7 @@ public final class LowryMeal {
 
     private static boolean six(int w){return w>=0&&w<LowryBox.SIX;}
     /** Whether a body's leave counts as given: Walt's, by his letter, always (LowryLetter); anyone else's by their answer (LowryLeave). */
-    static boolean gave(UntilEvening.Run r,int body){return body==LowryPeople.WALT||six(body)&&r.leaves[body]==LowryCarry.GIVEN;}
+    static boolean gave(UntilEvening.Run r,int body){return body==LowryPeople.WALT||six(body)&&r.leaves[body]==LowryCarry.GIVEN||body==LowryBeat.READER&&r.eatenGave;}
 
     /** The body the camp would eat today: lying in the back room, not the boy, not spent; Walt at any stage, at stage 3 one who gave their
      * leave, at stage 4 anyone. One begun on before the rest, then the longest dead; -1 for none. */
@@ -135,6 +140,8 @@ public final class LowryMeal {
         if(r.tick%20==9&&r.meal==null)cold(l,r);
         if(r.meal==null){
             if(r.day>=UntilEvening.LAST||r.mealDay>=r.day||!r.mealNow&&r.dayT()<CUT_AT)return;
+            // Task 5: a reader eaten yesterday or before is this afternoon's meal.
+            if(r.eatenName!=null&&r.eatenOn<r.day){reader(l,r);return;}
             int body=body(r),cutter=cutter(r);
             if(!may(r,body,cutter)){if(r.mealNow&&(body<0||cutter<0))r.mealNow=false;return;}
             r.mealNow=false;r.mealDay=r.day;var m=new Meal(body,cutter);r.meal=m;m.legAt=r.now;m.beatAt=r.now;
@@ -148,6 +155,14 @@ public final class LowryMeal {
         // The one cutting dead or dying under way: what was done stands, and they are where the state puts them.
         if(m.beat<EATING&&(LowryDeaths.gone(r,m.cutter)||r.dying.containsKey(m.cutter))){finish(l,r,true);return;}
         if(play(l,r,m)){clear(l,r);r.meal=null;UntilEvening.save(l,r);}
+    }
+    /** Task 5: the afternoon's meal of the last reader eaten, at once: the camp eats in its seats and each other reader is handed theirs.
+     * With nobody able to cut, it is not eaten. */
+    private static void reader(ServerLevel l,UntilEvening.Run r){
+        var name=r.eatenName;r.eatenName=null;r.mealDay=r.day;r.mealNow=false;
+        int cutter=cutter(r);
+        if(cutter>=0){var m=new Meal(LowryBeat.READER,cutter);m.reader=name;m.cut=true;eat(l,r,m,true);}
+        UntilEvening.save(l,r);
     }
     /** As the night comes: a meal under way finished at once; one the day was owed, eaten unseen. The eaters' hands put down. */
     static void night(ServerLevel l,UntilEvening.Run r){
@@ -276,7 +291,7 @@ public final class LowryMeal {
             if((mask>>>w&1L)==0||busy(r,w))continue;var spot=LowryPeople.spot(state,w);
             if(spot!=null)LowryPeople.pose(l,r.base,w,world(r,spot.at()),spot.yaw(),spot.gesture());
         }
-        var name=LowryTexts.NAMES[m.body];
+        var name=m.reader!=null?m.reader:LowryTexts.NAMES[m.body];
         if(!LowryDeaths.gone(r,LowryPeople.WALT)&&!r.dying.containsKey(LowryPeople.WALT))say(l,r,LowryPeople.WALT,LowryTexts.MEAT_WALT_NO);
         if(!eats(r,LowryPeople.ODILE,m.body)&&!LowryDeaths.gone(r,LowryPeople.ODILE)&&!r.dying.containsKey(LowryPeople.ODILE)&&m.body!=LowryPeople.ODILE)
             say(l,r,LowryPeople.ODILE,LowryTexts.meatOdileNo(name,six(m.body)&&r.leaves[m.body]==LowryCarry.REFUSED));
@@ -285,12 +300,12 @@ public final class LowryMeal {
     }
     /** Each reader of the camp in the copy, alive, handed a piece by the one who cut it, by name. */
     private static void offer(ServerLevel l,UntilEvening.Run r,Meal m){
-        var name=LowryTexts.NAMES[m.body];var line=LowryTexts.meatOf(name);var by=LowryPeople.find(l,r.base,m.cutter);
+        var name=m.reader!=null?m.reader:LowryTexts.NAMES[m.body];var line=LowryTexts.meatOf(name);var by=LowryPeople.find(l,r.base,m.cutter);
         var d=LabyrinthData.get(l.getServer());
         for(var p:UntilEvening.readers(l,r.base)){
             if(!r.committed.contains(p.getUUID())||!p.isAlive()||p.isSpectator()||!LowryThings.inside(p))continue;
             var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
-            LowryThings.lend(p,piece(m.body),r.id,own);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+            LowryThings.lend(p,m.reader!=null?piece(m.reader):piece(m.body),r.id,own);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
             if(by!=null&&p.distanceTo(by)<=LowryPeople.EARSHOT){by.sayTo(p,LowryTexts.NAMES[m.cutter],line);by.speaks(line);}
             else p.sendSystemMessage(Component.literal(LowryTexts.NAMES[m.cutter]+": "+line));
         }
@@ -300,12 +315,19 @@ public final class LowryMeal {
         var s=LowryThings.named(LowryRegistry.COOKED_MEAT.get(),1,"Meat",LowryTexts.NAMES[body]);
         CustomData.update(DataComponents.CUSTOM_DATA,s,t->t.putInt(OF,body));return s;
     }
+    /** Task 5: a piece of a reader, cooked: "Meat", with their name under it. */
+    static ItemStack piece(String reader){
+        var s=LowryThings.named(LowryRegistry.COOKED_MEAT.get(),1,"Meat",reader);
+        CustomData.update(DataComponents.CUSTOM_DATA,s,t->t.putString(OF_READER,reader));return s;
+    }
+    /** Task 5: the reader a piece is of, or null. */
+    public static @javax.annotation.Nullable String ofReader(ItemStack s){var d=s.isEmpty()?null:s.get(DataComponents.CUSTOM_DATA);var t=d==null?null:d.copyTag();return t==null||!t.contains(OF_READER)?null:t.getString(OF_READER);}
     /** Whether a thing is a piece of the camp's dead; and whom it is of (-1 if it says nobody). */
     public static boolean meat(ItemStack s){return !s.isEmpty()&&s.is(LowryRegistry.COOKED_MEAT.get());}
     public static int of(ItemStack s){var d=s.isEmpty()?null:s.get(DataComponents.CUSTOM_DATA);var t=d==null?null:d.copyTag();return t==null||!t.contains(OF)?-1:t.getInt(OF);}
 
     /** Eaten in the stay (LowryHunger.ate, which fills the gauge): own {@code AteOf} has whom it was of. */
-    static void ate(CompoundTag own,ItemStack s){int who=of(s);if(six(who))own.putInt("AteOf",own.getInt("AteOf")|1<<who);}
+    static void ate(CompoundTag own,ItemStack s){int who=of(s);if(six(who))own.putInt("AteOf",own.getInt("AteOf")|1<<who);if(ofReader(s)!=null)own.putInt("AteReader",1);}
     /** Set down in the stay (LowryThings.toss, which cancels the drop: it is gone): own {@code RefusedOf} has whom it was of. */
     static void refused(ServerPlayer p,ItemStack s){
         int who=of(s);if(!six(who))return;

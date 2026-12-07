@@ -74,7 +74,9 @@ public final class LowryAccount {
 
     /** The Witness line: the story's, and how the reader came out. */
     public static String witness(CompoundTag own,String text){
-        return switch(own.getString(LowryOut.ENDING)){case "ate_at_lowry"->text+" I ate there.";case "went_out_hungry"->text+" I went out hungry.";default->text;};
+        return switch(own.getString(LowryOut.ENDING)){case "ate_at_lowry"->text+" I ate there.";case "went_out_hungry"->text+" I went out hungry.";
+            // 0.4.794: settled on by the camp and killed (LowryPick).
+            case LowryPick.EATEN->text+" I was eaten at Lowry Transfer."+(own.getInt("EatenLeave")==1?" I said they could.":"");default->text;};
     }
 
     /** The account's paragraphs, from the reader's own record. */
@@ -111,7 +113,19 @@ public final class LowryAccount {
         if(own.getInt("Letter")>0)letter.add(burned.getInt("letter")>0?"Walt gave me a letter for his daughter.":"Walt gave me a letter for his daughter, and I said I would see it got to her.");
         if(own.getBoolean("HeardLeave"))letter.add("On day 17 I heard Walt give his leave.");
         if(!letter.isEmpty())out.add(String.join(" ",letter));
-        if(own.contains("Camp"))out.add(day19(own));
+        boolean eaten=own.getString(LowryOut.ENDING).equals(LowryPick.EATEN);
+        if(own.contains("Camp")&&!eaten)out.add(day19(own));
+        // 0.4.794: a reader of the party the camp settled on, in the order they went; and whether this reader ate of them.
+        var ate=own.getCompound("Eaten");var eatenNames=new ArrayList<>(ate.getAllKeys());
+        eatenNames.sort(java.util.Comparator.<String>comparingInt(ate::getInt).thenComparing(java.util.Comparator.naturalOrder()));
+        for(var name:eatenNames)out.add("On day "+ate.getInt(name)+" the camp settled on "+name+", and killed them on the floor in front of their chair. The next afternoon they handed round pieces of "+name+".");
+        if(!eatenNames.isEmpty()&&own.getInt("AteReader")>0)out.add("I ate mine.");
+        if(eaten){
+            out.add("On day "+own.getInt("EatenDay")+" the camp settled on me. They asked me for my leave"+(own.getInt("EatenLeave")==1
+                ?", and I gave it. One of them held me still on the floor in front of my chair until it was over."
+                :", and I would not give it. Two of them held me down on the floor in front of my chair, and the third struck me with a slat until it was over."));
+            out.add("I came to in the hall, with the stub of my ticket.");
+        }
         // 0.4.778: a reader of the party who walked the cut, in the order they went.
         var went=own.getCompound("WentDown");var names=new ArrayList<>(went.getAllKeys());
         names.sort(java.util.Comparator.<String>comparingInt(went::getInt).thenComparing(java.util.Comparator.naturalOrder()));

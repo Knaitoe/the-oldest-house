@@ -175,6 +175,11 @@ public final class UntilEvening {
         /** 0.4.794: the thief seen today and the day (LowryTheft); the day the camp last settled on a living one, whom, and whether it was
          * asked for now (LowryPick); whom Rudd takes in Lyle's place on day 19 (LowryLast; -1 before the stand, or with nobody to take). */
         int caught=-1,caughtDay=-1,pickDay=-1,picked=-1,ruddTakes=-1;boolean pickNow;
+        /** 0.4.794: the reader settled on today, while the camp waits for their answer ({@code readerAsk}, since {@code readerAskAt}); those
+         * passed over today ({@code passedDay}); those killed and waiting for the House to take them, with their leave (LowryBeat.settle);
+         * and the last reader eaten, for the next afternoon's meal ({@code eatenName}, {@code eatenOn}, {@code eatenGave}; LowryMeal). */
+        @Nullable UUID pickedReader;boolean readerAsk;long readerAskAt;int passedDay=-1;final Set<UUID> passed=new HashSet<>();
+        final Map<UUID,Integer> eatenDue=new LinkedHashMap<>();@Nullable String eatenName;int eatenOn=-1;boolean eatenGave;
         /** 0.4.788 (LowryRegard): what each of the six thinks of each reader, by reader, by who. */
         final Map<UUID,int[]> regard=new HashMap<>();
         /** 0.4.788 (LowryCount): whether Odile has given the count over. */
@@ -438,7 +443,7 @@ public final class UntilEvening {
      * they took, gave, called, traded, lost at cards, stole and saw by night. */
     static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|HeardLonnie|ToldSleep|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda|Stood|Plate|AtePlate|PlateDown|PlateGiven|TookCandy|StandBy|Camp|ReceiptDay|PlateOut|Quarter|WentDown|ToldWent"
         // 0.4.794: part 4's and part 5's, which a new ride had kept.
-        +"|Joined|Robbed|CaughtDay|CoatGiven|Punished|SawTheft|Shoved|Stripped|AskedLeave|LeaveGiven|LeaveRefused|AteOf|RefusedOf|Objected|StoodCorliss|StandTaken");
+        +"|Joined|Robbed|CaughtDay|CoatGiven|Punished|SawTheft|Shoved|Stripped|AskedLeave|LeaveGiven|LeaveRefused|AteOf|RefusedOf|Objected|StoodCorliss|StandTaken|EatenDay|EatenLeave|Eaten|AteReader");
     /** For tests: whether a key of a reader's own is the stay's, forgotten on a new ride. */
     public static boolean stays(String key){return STAY.matcher(key).matches();}
     /** What of a reader's own record is a stay's, forgotten: on a new ride, and (0.4.777) when they walk the cut (LowryOut). */

@@ -325,6 +325,8 @@ public final class LowryTexts {
     /** 0.4.794, part 5: a living one settled on and asked; their answer; what is said as it is done. */
     static final String PICK_ASK="It has to be somebody. It's going to be you.",PICK_GIVEN="Do it. I'm done.",PICK_NO="No. No. Get away from me.",
         PICK_HOLD="Hold still. It's nearly over.";
+    /** 0.4.794: a reader settled on, asked on the panel: what is put to them, and their two answers. */
+    public static final String PICK_PROMPT="They have all stopped what they were doing. They are looking at you.",PICK_GIVE="Give your leave",PICK_REFUSE="Refuse";
     static final String CLAIM="You can't lift it between you. We'll take it.",CLAIM_OFF="Get off it. It's ours now.",
         CLAIM_BEATEN="You get in their way. They put you down and carry it past you.";
     /** 0.4.776, the staff door and the rooms behind it: the key on its hook, the door locked, and the rooms' fittings (with the power gone,
