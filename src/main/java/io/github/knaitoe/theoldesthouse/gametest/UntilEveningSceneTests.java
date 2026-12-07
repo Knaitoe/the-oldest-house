@@ -79,10 +79,12 @@ public final class UntilEveningSceneTests {
     @GameTest(template="empty",batch="until_evening_scene_poses")
     public static void everyPoseIsItsOwn(GameTestHelper h){
         int[] poses={LowryPeople.EAT,LowryPeople.SHIVER,LowryPeople.ACROSS,LowryPeople.FLOOR,LowryPeople.BEAR_HEAD,LowryPeople.BEAR_FEET,LowryPeople.BORNE,
-            LowryPeople.DRAG,LowryPeople.DRAGGED,LowryPeople.PIN,LowryPeople.PINNED,LowryPeople.SLAT,LowryPeople.KNEEL,LowryPeople.COOK,LowryPeople.CUT};
+            LowryPeople.DRAG,LowryPeople.DRAGGED,LowryPeople.PIN,LowryPeople.PINNED,LowryPeople.SLAT,LowryPeople.KNEEL,LowryPeople.COOK,LowryPeople.CUT,
+            LowryPeople.CRADLE,LowryPeople.REACH};
         var seen=new HashSet<Integer>();
         for(int g:poses){h.assertTrue(g>LowryPeople.DEAD&&g<64,"a new gesture, in range: "+g);h.assertTrue(seen.add(g),"its own: "+g);}
-        h.assertTrue(seen.size()==15,"fifteen");
+        h.assertTrue(seen.size()==17,"seventeen");
+        h.assertTrue(LowryPeople.offSeat(LowryPeople.CRADLE)&&LowryPeople.offSeat(LowryPeople.REACH),"both off the seat");
         var floor=java.util.Set.of(LowryPeople.FLOOR,LowryPeople.DRAGGED,LowryPeople.PINNED,LowryPeople.CUT,LowryPeople.DOWN);
         for(int g=0;g<64;g++)h.assertTrue(LowryPeople.lying(g)==floor.contains(g),"on the floor or not: "+g);
         h.succeed();
@@ -535,4 +537,30 @@ public final class UntilEveningSceneTests {
                 h.assertTrue(l.getBlockState(b.offset(BLOOD_AT)).isAir(),"none left: "+l.getBlockState(b.offset(BLOOD_AT)));})
             .thenSucceed();
     }
+
+    /** 0.4.791: the boy carried out in his mother's arms: she holds him across them, up off the floor and close in front of her, and once
+     * he is laid in the cut she is back in her seat. */
+    @GameTest(template="empty",batch="until_evening_scene_cradle",timeoutTicks=6000)
+    public static void aChildIsCarriedInArms(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"scenecradle")
+            .thenExecute(()->UntilEvening.toDay(l,f.base(P),3))
+            .thenWaitUntil(()->{for(int w=LowryPeople.WALT;w<=LowryPeople.DANIEL;w++)h.assertTrue(UntilEveningPeopleTests.placed(f,w),"in their seats: "+w);})
+            .thenExecute(()->{var b=f.base(P);UntilEvening.walkedOut(l,b);LowryDeaths.fall(b,LowryPeople.DANIEL,LowryDeaths.HUNGER);watching(f,c[0]);
+                h.assertFalse(LowryScenes.cradle(b,LowryPeople.ODILE,LowryPeople.TRAN,LowryScenes.OUT),"only a child is carried in the arms");
+                h.assertTrue(LowryScenes.cradle(b,LowryPeople.DANIEL,LowryPeople.TRAN,LowryScenes.OUT),"queued");})
+            .thenWaitUntil(()->h.assertTrue(LowryScenes.beat(f.base(P))==LowryScenes.CARRY,"carrying"))
+            .thenIdle(10)
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(gesture(l,b,LowryPeople.TRAN)==LowryPeople.CRADLE&&gesture(l,b,LowryPeople.DANIEL)==LowryPeople.BORNE,"in her arms: "+gesture(l,b,LowryPeople.TRAN)+"/"+gesture(l,b,LowryPeople.DANIEL));
+                var her=at(l,b,LowryPeople.TRAN);var him=at(l,b,LowryPeople.DANIEL);double across=Math.hypot(him.x-her.x,him.z-her.z);
+                h.assertTrue(Math.abs(him.y-her.y-LowryPeople.CRADLE_Y)<=.15,"held up: "+(him.y-her.y));
+                h.assertTrue(across<=LowryPeople.CRADLE_OUT+.3,"close in front of her: "+across);})
+            .thenWaitUntil(()->h.assertTrue(LowryScenes.scenes(f.base(P))==0,"done"))
+            .thenWaitUntil(()->{var b=f.base(P);
+                h.assertTrue(LowryScenes.lies(b,LowryPeople.DANIEL)==LowryScenes.OUT&&gesture(l,b,LowryPeople.DANIEL)==LowryPeople.FLOOR,"laid in the cut");
+                h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.TRAN),"she is back in her seat");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="until_evening_scene_cradle") public static void cradle(ServerLevel l){UntilEveningTests.close();}
 }

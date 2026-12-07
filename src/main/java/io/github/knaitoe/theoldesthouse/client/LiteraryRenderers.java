@@ -414,6 +414,11 @@ public final class LiteraryRenderers {
                 case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.KNEEL->{kneel();coat.visible=false;rightArm.xRot=-1.0F+net.minecraft.util.Mth.sin(t*.5F)*.35F;rightArm.yRot=-.2F;leftArm.xRot=-.7F;leftArm.yRot=.25F;body.xRot=.35F;head.xRot=.7F;hat.copyFrom(head);}
                 // At the fire with something to cook: standing, both arms out at the waist, still.
                 case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.COOK->{rightArm.xRot=-.85F;leftArm.xRot=-.85F;rightArm.yRot=-.15F;leftArm.yRot=.15F;head.xRot=.4F;hat.copyFrom(head);}
+                // 0.4.791, the camp, part 3. A child in the arms: standing, a little back under the weight, both forearms forward and in
+                // under what is held, the head bent to it.
+                case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.CRADLE->{coat.visible=false;body.xRot=-.06F;rightArm.xRot=-1.15F;leftArm.xRot=-1.05F;rightArm.yRot=-.55F;leftArm.yRot=.6F;rightArm.zRot=0;leftArm.zRot=0;head.xRot=.55F;head.yRot=0;hat.copyFrom(head);}
+                // Reaching after a body carried off: leaning on toward it, both arms out at the shoulders, the hands open, the head up to it.
+                case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.REACH->{float sway=net.minecraft.util.Mth.sin(t*.4F)*.06F;body.xRot=.3F;rightArm.xRot=-1.55F+sway;leftArm.xRot=-1.5F-sway;rightArm.yRot=-.08F;leftArm.yRot=.08F;rightArm.zRot=0;leftArm.zRot=0;head.xRot=-.25F;head.yRot=0;hat.copyFrom(head);}
                 default->{}
             }
         }

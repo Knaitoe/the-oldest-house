@@ -65,7 +65,11 @@ public final class LowryPoseProof extends Screen {
             new Cell("the slat",List.of(at(LowryPeople.RO,LowryPeople.SLAT))),
             new Cell("kneeling to cut",List.of(new Body(LowryPeople.RO,LowryPeople.KNEEL,-.75,0,0,90,0),new Body(LowryPeople.ODILE,LowryPeople.CUT,0,0,0,0,0))),
             new Cell("at the fire",List.of(at(LowryPeople.BENNY,LowryPeople.COOK))),
-            new Cell("down (the watch)",List.of(at(LowryPeople.GIL,LowryPeople.DOWN))));
+            new Cell("down (the watch)",List.of(at(LowryPeople.GIL,LowryPeople.DOWN))),
+            // 0.4.791: a child in the arms, held across them; and reaching after a body carried off.
+            new Cell("carried in arms",List.of(at(LowryPeople.TRAN,LowryPeople.CRADLE),new Body(LowryPeople.DANIEL,LowryPeople.BORNE,0,LowryPeople.CRADLE_Y,LowryPeople.CRADLE_OUT,90,0))),
+            new Cell("holding on",List.of(new Body(LowryPeople.COPE,LowryPeople.BEAR_FEET,0,0,half+1.6,0,0),new Body(LowryPeople.GIL,LowryPeople.BORNE,0,LowryPeople.BORNE_Y,1.6,0,0),
+                new Body(LowryPeople.DENA,LowryPeople.BEAR_HEAD,0,0,1.6-half,0,0),new Body(LowryPeople.MARNIE,LowryPeople.REACH,0,0,-.4,0,0))));
     }
 
     @Override public void render(GuiGraphics g,int x,int y,float delta){

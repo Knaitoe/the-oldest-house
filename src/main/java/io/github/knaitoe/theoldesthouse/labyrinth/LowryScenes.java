@@ -38,8 +38,10 @@ public final class LowryScenes {
     static final int LIFT_FOR=20,DOOR_FOR=10;static final double CARRY_PACE=.09,DRAG_PACE=.06;
     /** The doors a way goes through: the back room's, and the front leaves. */
     static final int BACK_DOOR=1,LEAVES=2;
-    public enum Kind{CARRY,DRAG}
-    /** One scene: the body, who carries it (by its head and by its feet) or drags it ({@code head}, {@code feet} -1), and where to. */
+    /** 0.4.791: CRADLE, a child carried in one person's arms. */
+    public enum Kind{CARRY,DRAG,CRADLE}
+    /** One scene: the body, who carries it (by its head and by its feet), drags it or holds it in their arms ({@code head}, {@code feet}
+     * -1), and where to. */
     static final class Scene {
         final Kind kind;final int body,head,feet,to;
         int beat=-1,at,opened;long legAt,doorAt;
@@ -57,6 +59,9 @@ public final class LowryScenes {
     public static boolean carry(BlockPos b,int body,int head,int feet,int to){var r=UntilEvening.run(b);return r!=null&&queue(r,new Scene(Kind.CARRY,body,head,feet,to));}
     /** Queues one of the six dragging a body to the back room or out; false as for {@link #carry}. */
     public static boolean drag(BlockPos b,int body,int by,int to){var r=UntilEvening.run(b);return r!=null&&queue(r,new Scene(Kind.DRAG,body,by,-1,to));}
+    /** 0.4.791: queues one of the six carrying the boy in their arms to where he is laid; false as for {@link #carry}, and for any body but
+     * the boy's. */
+    public static boolean cradle(BlockPos b,int body,int by,int to){var r=UntilEvening.run(b);return r!=null&&queue(r,new Scene(Kind.CRADLE,body,by,-1,to));}
     /** For tests: how many scenes are queued or under way; the first's beat (-1 for none, or not yet begun); how many are under way. */
     public static int scenes(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.scenes.size();}
     public static int beat(BlockPos b){var r=UntilEvening.run(b);return r==null||r.scenes.isEmpty()?-1:r.scenes.get(0).beat;}
@@ -69,6 +74,8 @@ public final class LowryScenes {
     private static boolean valid(UntilEvening.Run r,Scene s){
         if(!laid(r,s)||(r.lies[s.body]&3)!=SEAT)return false;
         if(s.head==s.body||s.kind==Kind.CARRY&&(s.feet==s.body||s.feet==s.head))return false;
+        // Only a child is held in the arms.
+        if(s.kind==Kind.CRADLE&&s.body!=LowryPeople.DANIEL)return false;
         return bearersAble(r,s);
     }
     /** Whether a scene's body is a body and its place one a body goes to: all a scene under way needs to be finished. */
@@ -133,6 +140,8 @@ public final class LowryScenes {
         s.dir=d.lengthSqr()<.01?Vec3.directionFromRotation(0,seat==null?0:seat.yaw()):d.normalize();
         double reach=s.kind==Kind.CARRY?LowryPeople.SPAN/2:LowryPeople.DRAG_GAP;
         s.feetAt=s.lift.add(s.dir.scale(reach));s.headAt=s.kind==Kind.CARRY?s.lift.subtract(s.dir.scale(reach)):s.feetAt;
+        // A child in the arms: the one holding him stands just behind where he is lifted, facing the way.
+        if(s.kind==Kind.CRADLE){s.feetAt=s.lift.subtract(s.dir.scale(LowryPeople.CRADLE_OUT));s.headAt=s.feetAt;}
     }
     private static void point(Scene s,double x,double z,int door){s.way.add(new Vec3(x,0,z));s.doors.add(door);}
     /** The slot a body laid at {@code where} would have: the lowest free there. */
@@ -187,8 +196,10 @@ public final class LowryScenes {
             case LIFT->{
                 // The body comes up out of its seat (or off the floor) to where they hold it, over the lift.
                 var a=LowryPeople.find(l,r.base,s.body);double k=Math.min(1,(r.now-s.legAt)/(double)LIFT_FOR);
-                if(a!=null&&s.from!=null){var to=s.kind==Kind.CARRY?s.lift.add(0,LowryPeople.BORNE_Y,0):s.lift;var at=s.from.lerp(to,k);
-                    set(a,world(r,at),s.kind==Kind.CARRY?yaw(s.dir):yaw(s.dir.reverse()),s.kind==Kind.CARRY?LowryPeople.BORNE:LowryPeople.DRAGGED);}
+                if(a!=null&&s.from!=null){
+                    var to=s.kind==Kind.CARRY?s.lift.add(0,LowryPeople.BORNE_Y,0):s.kind==Kind.CRADLE?s.lift.add(0,LowryPeople.CRADLE_Y,0):s.lift;var at=s.from.lerp(to,k);
+                    float facing=s.kind==Kind.CARRY?yaw(s.dir):s.kind==Kind.CRADLE?yaw(s.dir)+90:yaw(s.dir.reverse());
+                    set(a,world(r,at),facing,s.kind==Kind.DRAG?LowryPeople.DRAGGED:LowryPeople.BORNE);}
                 if(k>=1){s.beat=CARRY;s.at=0;s.legAt=r.now;}
             }
             case CARRY->carry(l,r,s);
@@ -223,6 +234,11 @@ public final class LowryScenes {
             if(h!=null)set(h,world(r,s.headAt),way,LowryPeople.BEAR_HEAD);
             if(body!=null&&s.from==null)set(body,world(r,s.lift).add(0,LowryPeople.BORNE_Y,0),way,LowryPeople.BORNE);
             s.trail.add(world(r,s.headAt));s.trail.add(world(r,s.lift));s.trail.add(world(r,s.feetAt));
+        }else if(s.kind==Kind.CRADLE){
+            var by=LowryPeople.find(l,r.base,s.head);
+            if(by!=null)set(by,world(r,s.feetAt),way,LowryPeople.CRADLE);
+            if(body!=null&&s.from==null)set(body,world(r,s.lift).add(0,LowryPeople.CRADLE_Y,0),way+90,LowryPeople.BORNE);
+            s.trail.add(world(r,s.feetAt));
         }else{
             var by=LowryPeople.find(l,r.base,s.head);float back=yaw(s.dir.reverse());
             if(by!=null)set(by,world(r,s.feetAt),back,LowryPeople.DRAG);
@@ -243,7 +259,7 @@ public final class LowryScenes {
             var end=world(r,s.way.get(s.way.size()-1));var before=s.way.size()>1?world(r,s.way.get(s.way.size()-2)):s.trail.get(s.trail.size()-1);
             lead.moveTo(end.x,end.y,end.z,lead.getYRot(),0);s.trail.add(before);s.trail.add(end);s.at=s.way.size();there=true;
         }else{
-            there=s.kind==Kind.CARRY?SceneFootpaths.walk(lead,to,CARRY_PACE):SceneFootpaths.step(lead,to,DRAG_PACE);
+            there=s.kind==Kind.DRAG?SceneFootpaths.step(lead,to,DRAG_PACE):SceneFootpaths.walk(lead,to,CARRY_PACE);
             var now=lead.position();if(s.trail.isEmpty()||s.trail.get(s.trail.size()-1).distanceToSqr(now)>.0025)s.trail.add(now);
             // Each stretch of the way is a leg of its own.
             if(there){s.at++;s.legAt=r.now;}
@@ -254,6 +270,11 @@ public final class LowryScenes {
             LowryPeople.hold(lead,LowryPeople.BEAR_FEET);
             if(body!=null)set(body,mid.add(0,LowryPeople.BORNE_Y,0),yaw(leadAt.subtract(mid)),LowryPeople.BORNE);
             var h=LowryPeople.find(l,r.base,s.head);if(h!=null)set(h,tail,yaw(mid.subtract(tail)),LowryPeople.BEAR_HEAD);
+        }else if(s.kind==Kind.CRADLE){
+            // Held across the arms, close in front of the one walking, turned a quarter to lie across them.
+            LowryPeople.hold(lead,LowryPeople.CRADLE);
+            var ahead=Vec3.directionFromRotation(0,lead.getYRot()).scale(LowryPeople.CRADLE_OUT);
+            if(body!=null)set(body,leadAt.add(ahead).add(0,LowryPeople.CRADLE_Y,0),lead.getYRot()+90,LowryPeople.BORNE);
         }else{
             var at=back(s.trail,LowryPeople.DRAG_GAP);float facing=yaw(at.subtract(leadAt));
             set(lead,leadAt,facing,LowryPeople.DRAG);
@@ -390,7 +411,7 @@ public final class LowryScenes {
         r.scenes.clear();var q=t.getList("Scenes",Tag.TAG_INT_ARRAY);
         for(int i=0;i<q.size();i++){
             var v=q.getIntArray(i);if(v.length<7||v[0]<0||v[0]>=Kind.values().length)continue;
-            var s=new Scene(Kind.values()[v[0]],v[1],v[2],v[0]==Kind.DRAG.ordinal()?-1:v[3],v[4]);
+            var s=new Scene(Kind.values()[v[0]],v[1],v[2],v[0]!=Kind.CARRY.ordinal()?-1:v[3],v[4]);
             if(v[5]==1){if(laid(r,s)){if((r.lies[s.body]&3)!=s.to)lay(r,s.body,s.to);r.shut|=(v[6]&3)|BACK_DOOR&(s.to==WASHROOM?BACK_DOOR:0);}}
             else if(valid(r,s))r.scenes.add(s);
         }

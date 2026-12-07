@@ -56,13 +56,19 @@ public final class LowryPeople {
      */
     public static final int EAT=9,SHIVER=10,ACROSS=11,FLOOR=12,BEAR_HEAD=13,BEAR_FEET=14,BORNE=15,DRAG=16,DRAGGED=17,PIN=18,PINNED=19,SLAT=20,
         KNEEL=21,COOK=22,CUT=23;
+    /** 0.4.791, the camp, part 3 (client.LiteraryRenderers draws them): a child carried in someone's arms, standing, the arms bent under what
+     * they hold and the head bent to it (the child BORNE across the arms); and reaching after a body being carried away, leaning on, both
+     * arms out at the shoulders, the hands open. */
+    public static final int CRADLE=24,REACH=25;
+    /** How high a child is held in the arms, and how far out in front of the one holding it. */
+    public static final double CRADLE_Y=.75,CRADLE_OUT=.35;
     /** A body carried: how far apart its two bearers walk, a full-grown body between them (LowryScenes, client.LowryPoseProof), and how
      * high it is held off the floor. The one who drags a body walks this far from it. */
     public static final double SPAN=2.2,BORNE_Y=.62,DRAG_GAP=1.45;
     /** 0.4.789: how long the six are seen eating their midday meal, in ticks. */
     public static final int EAT_FOR=100;
     /** Whether one in this gesture is off any seat they are over: on the floor, carried, carrying, kneeling or standing to a task. */
-    public static boolean offSeat(int gesture){return gesture>=FLOOR&&gesture<=CUT;}
+    public static boolean offSeat(int gesture){return gesture>=FLOOR&&gesture<=REACH;}
     /** Whether one in this gesture lies on the floor. The borne body lies as they do, but held up between its bearers. */
     public static boolean lying(int gesture){return gesture==FLOOR||gesture==DRAGGED||gesture==PINNED||gesture==CUT||gesture==DOWN;}
     /** What one of them holds in this gesture: eating, what they were given (Daniel a candy bar, the rest crackers); striking, a slat. */
@@ -234,8 +240,9 @@ public final class LowryPeople {
             if((adrift(a.gesture())||!LiteraryVignettes.watched(l,a.getEyePosition())&&!LiteraryVignettes.watched(l,at.add(0,1.5,0)))&&loaded(l,BlockPos.containing(at)))place(a,at,spot,marks(s,who));
         }
     }
-    /** 0.4.789: the poses only a scene under way holds (LowryScenes): carrying, borne, dragging, dragged. */
-    static boolean adrift(int gesture){return gesture==BEAR_HEAD||gesture==BEAR_FEET||gesture==BORNE||gesture==DRAG||gesture==DRAGGED;}
+    /** 0.4.789: the poses only a scene under way holds (LowryScenes): carrying, borne, dragging, dragged; 0.4.791: carrying in the arms,
+     * and reaching after. */
+    static boolean adrift(int gesture){return gesture==BEAR_HEAD||gesture==BEAR_FEET||gesture==BORNE||gesture==DRAG||gesture==DRAGGED||gesture==CRADLE||gesture==REACH;}
     /** Whether one of Lowry's people is up to see or speak: not dozing, and not dead, however a body lies or is carried (the final
      * review of part 2: a body on a floor or borne is not drawn DEAD). */
     static boolean up(@Nullable UntilEvening.Run r,LiteraryActor a,int who){return a.gesture()!=DOZE&&a.gesture()!=DEAD&&(r==null||!LowryDeaths.gone(r,who));}
