@@ -35,7 +35,8 @@ public final class UntilEveningCardsTests {
     /** Stakes the reader's {@code label} at their table, the third card forced to {@code out}. */
     static void stake(GameTestHelper h,CardTables.Table t,ServerPlayer p,String label,int out){
         var v=CardTables.view(t,p);int i=v.stakes().indexOf(label);h.assertTrue(v.mine()&&i>=0,"may stake "+label+": "+v.stakes());
-        t.force=out;CardTables.act(p,new CardActionPayload(t.id,CardTables.STAKE,i));
+        // A five and a ten, so the outcome forced can come: a two and an ace leave no card outside.
+        t.a=InBetween.card(5,0);t.b=InBetween.card(10,1);t.force=out;CardTables.act(p,new CardActionPayload(t.id,CardTables.STAKE,i));
     }
     static void again(CardTables.Table t,ServerPlayer p){CardTables.act(p,new CardActionPayload(t.id,CardTables.AGAIN,0));}
     static int quarters(ServerPlayer p){return UntilEveningOutTests.count(p,LowryRegistry.QUARTER.get(),true);}
@@ -123,7 +124,7 @@ public final class UntilEveningCardsTests {
                 var t=LowryCards.sit(p,f.base(P),LowryPeople.RO);t.dealerPlays=false;
                 var v=CardTables.view(t,p);int i=v.stakes().indexOf("Stake a quarter");h.assertTrue(i>=0,"a quarter offered");
                 spend(p,1);
-                t.force=InBetween.LOSE;CardTables.act(p,new CardActionPayload(t.id,CardTables.STAKE,i));
+                t.a=InBetween.card(5,0);t.b=InBetween.card(10,1);t.force=InBetween.LOSE;CardTables.act(p,new CardActionPayload(t.id,CardTables.STAKE,i));
                 h.assertTrue(quarters(p)==0&&UntilEveningBoxTests.held(p,LowryThings.Food.CANDY)==1,"nothing else taken");})
             .thenSucceed();
     }
@@ -172,10 +173,10 @@ public final class UntilEveningCardsTests {
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
         by(h,f,c,"cardscall2",2,LowryPeople.RO)
             .thenExecute(()->{var p=c[0];var b=f.base(P);UntilEveningCarryTests.strong(b,LowryPeople.RO,5);LowryHours.stage(b,2);lend(f,p,LowryThings.quarters(8));
-                var t=LowryCards.sit(p,b,LowryPeople.RO);lose(h,t,p,3);float hp=p.getHealth();int[] was=new int[SIX];
+                var t=LowryCards.sit(p,b,LowryPeople.RO);lose(h,t,p,3);LowryHunger.gauge(p,16);int[] was=new int[SIX];
                 for(int w=0;w<SIX;w++)was[w]=LowryRegard.of(b,p.getUUID(),w);
                 CardTables.act(p,new CardActionPayload(t.id,CardTables.CALL,0));
-                h.assertFalse(CardTables.open(t),"the table closed");h.assertTrue(p.getHealth()<hp,"hit: "+p.getHealth());
+                h.assertFalse(CardTables.open(t),"the table closed");h.assertTrue(LowryHunger.gauge(p)==16-1,"hit: "+LowryHunger.gauge(p));
                 for(int w=0;w<SIX;w++)h.assertTrue(LowryRegard.of(b,p.getUUID(),w)==was[w]-1,"less of them: "+w);
                 h.assertTrue(LowryCards.sit(p,b,LowryPeople.RO)==null,"no more today");})
             .thenSucceed();
