@@ -199,7 +199,7 @@ public final class HouseReadMoments {
             if(age%20==1)HouseReadSites.sound(p,HouseReadRegistry.CLOCK.get(),b.offset(-6,0,-10),.30f);
             if(age%120==1)HouseReadSites.sound(p,HouseReadRegistry.RAIN.get(),b.offset(-8,2,-5),.4f);
             if(age%5==0)p.serverLevel().sendParticles(p,ParticleTypes.FALLING_WATER,false,b.getX()+8+p.getRandom().nextDouble()*3,b.getY()+3.8,b.getZ()-10+p.getRandom().nextDouble()*12,2,.2,.1,.2,0);
-            clerk(p,b,t);
+            emptyDesk(p,b,t);
             // 0.4.765: low voices behind the office door until the reader is called through it.
             if(!t.getBoolean("Called")&&age>=60&&age-t.getInt("VoicesAt")>=DoorSounds.Carry.VOICES.every+40){t.putInt("VoicesAt",age);HouseReadSites.sound(p,DoorSounds.Carry.VOICES.sound.get(),b.offset(exit(room)).north(),.45f);}
             // The receptionist calls the reader through, and the House takes them on.
@@ -306,19 +306,18 @@ public final class HouseReadMoments {
     }
     static void literal(CompoundTag t,String words){var list=t.getList("Actions",Tag.TAG_STRING);if(list.size()<64)list.add(StringTag.valueOf(words));t.put("Actions",list);}
     public static void clear(){LAST_MUSIC.clear();}
-    /** 0.4.765: the waiting room's sign-in sheet; the shape behind the frosted glass, which never slides it open. */
+    /** 0.4.765: the waiting room's sign-in sheet. */
     public static final String SHEET="The sign-in sheet. The last line already has your name on it, in someone else's handwriting.";
-    static final Vec3 CLERK_AT=new Vec3(2.5,.5,-13.4);
-    private static void clerk(ServerPlayer p,BlockPos b,CompoundTag t){
-        var l=p.serverLevel();var spot=new Vec3(b.getX()+CLERK_AT.x,b.getY()+CLERK_AT.y,b.getZ()+CLERK_AT.z);
-        if(!t.hasUUID("Clerk")){if(!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(BlockPos.containing(spot))))return;var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return;
-            a.appearance(LiteraryActor.SILHOUETTE,HouseReadPorch.SITTER);a.bind(LabyrinthPlace.READ_WAITING,p.getUUID());a.setNoGravity(true);a.noPhysics=true;a.setNoAi(true);a.setCustomNameVisible(false);
-            a.moveTo(spot.x,spot.y,spot.z,0,0);a.setYHeadRot(0);a.yBodyRot=0;a.gesture(HouseReadPorch.SIT);if(l.addFreshEntity(a))t.putUUID("Clerk",a.getUUID());return;}
-        if(!(l.getEntity(t.getUUID("Clerk")) instanceof LiteraryActor a))return;
-        // Head down over the desk; up, toward the reader, while they stand at the counter. It never gets up.
-        boolean at=p.getZ()<b.getZ()-9&&Math.abs(p.getX()-b.getX()-.5)<7;
-        float yaw=at?(float)Math.toDegrees(Math.atan2(-(p.getX()-a.getX()),p.getZ()-a.getZ())):0;a.setYHeadRot(Math.max(-60,Math.min(60,yaw)));a.setXRot(at?0:35);
-        if(at&&!t.getBoolean("ClerkLooked")){t.putBoolean("ClerkLooked",true);}
+    /**
+     * 0.4.786 (owner: "please get rid of the silhouette in the waiting room. the idea is that it's supposed to be an empty waiting
+     * room"): nobody sits behind the frosted glass. The shape 0.4.765 seated at the receptionist's desk, here since, is taken away
+     * once the desk's entities have loaded.
+     */
+    private static final Vec3 DESK=new Vec3(2.5,.5,-13.4);
+    private static void emptyDesk(ServerPlayer p,BlockPos b,CompoundTag t){
+        if(!t.hasUUID("Clerk"))return;var l=p.serverLevel();
+        if(!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(BlockPos.containing(b.getX()+DESK.x,b.getY()+DESK.y,b.getZ()+DESK.z))))return;
+        var shape=l.getEntity(t.getUUID("Clerk"));if(shape!=null)shape.discard();t.remove("Clerk");t.remove("ClerkLooked");
     }
     /** 0.4.765: the bathroom's knock, a few seconds in, and the one line said through the door after it. */
     public static final int KNOCK_AT=40;

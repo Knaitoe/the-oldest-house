@@ -53,7 +53,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 public final class HouseReadPorch {
     private HouseReadPorch(){}
     /** On the silhouette's role: the parent (the one who cooked, in the front-room chair; drawn as a person since 0.4.769), the small
-     *  shape upstairs, and the child next door. SITTER was the second shape in the chair until 0.4.769; the waiting room's clerk wears it. */
+     *  shape upstairs, and the child next door. SITTER was the second shape in the chair until 0.4.769, and the shape behind the waiting room's glass
+     *  until 0.4.786; nobody wears it now. */
     public static final int COOK=7,SMALL=8,SITTER=9,NEIGHBOR=10;
     public static boolean cast(int phase){return phase>=COOK&&phase<=NEIGHBOR;}
     /** The cook's poses: standing and swaying, chopping, a hand to the glass, carrying, stock still, sat on the step, an arm raised, at
