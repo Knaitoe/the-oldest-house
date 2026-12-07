@@ -307,7 +307,7 @@ public final class UntilEveningOutTests {
             .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
             .thenExecute(()->{var q=c[1];var went=f.own(q,P).getCompound("WentDown");
                 h.assertTrue(went.getInt(c[0].getGameProfile().getName())==2,"kept, with the board's day: "+went);
-                who[0]=-1;for(int i=LowryPeople.WALT;i<=LowryPeople.DANIEL&&who[0]<0;i++){var a=LowryPeople.find(f.level(P),f.base(P),i);if(a!=null&&a.gesture()!=LowryPeople.DOZE)who[0]=i;}
+                who[0]=-1;for(int i=LowryPeople.WALT;i<=LowryPeople.DANIEL&&who[0]<0;i++){var a=LowryPeople.find(f.level(P),f.base(P),i);if(a!=null&&!LowryPeople.asleep(a.gesture()))who[0]=i;}
                 h.assertTrue(who[0]>=0,"one of the six awake");
                 var a=UntilEveningPeopleTests.talkTo(f,q,who[0]);h.assertTrue(a.saidWithin(line[0],40),LowryTexts.NAMES[who[0]]+" says so");})
             .thenIdle(45)

@@ -55,6 +55,9 @@ public final class LowryPoseProof extends Screen {
             new Cell("eating, Daniel",List.of(seated(LowryPeople.DANIEL,LowryPeople.EAT))),
             new Cell("shivering",List.of(seated(LowryPeople.TRAN,LowryPeople.SHIVER))),
             new Cell("across the seats",List.of(new Body(LowryPeople.RO,LowryPeople.ACROSS,0,0,0,0,-6))),
+            // 0.4.792: the first night, asleep across the seats and on the floor in front of them.
+            new Cell("asleep across the seats",List.of(new Body(LowryPeople.ODILE,LowryPeople.BUNK,0,0,0,0,-6))),
+            new Cell("asleep on the floor",List.of(at(LowryPeople.BENNY,LowryPeople.SLEEP))),
             new Cell("dead in the chair",List.of(seated(LowryPeople.ODILE,LowryPeople.DEAD))),
             new Cell("on the floor",List.of(at(LowryPeople.ODILE,LowryPeople.FLOOR))),
             new Cell("cut",List.of(at(LowryPeople.ODILE,LowryPeople.CUT))),

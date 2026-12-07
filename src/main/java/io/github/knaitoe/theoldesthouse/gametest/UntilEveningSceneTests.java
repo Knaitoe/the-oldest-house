@@ -80,10 +80,12 @@ public final class UntilEveningSceneTests {
     public static void everyPoseIsItsOwn(GameTestHelper h){
         int[] poses={LowryPeople.EAT,LowryPeople.SHIVER,LowryPeople.ACROSS,LowryPeople.FLOOR,LowryPeople.BEAR_HEAD,LowryPeople.BEAR_FEET,LowryPeople.BORNE,
             LowryPeople.DRAG,LowryPeople.DRAGGED,LowryPeople.PIN,LowryPeople.PINNED,LowryPeople.SLAT,LowryPeople.KNEEL,LowryPeople.COOK,LowryPeople.CUT,
-            LowryPeople.CRADLE,LowryPeople.REACH};
+            LowryPeople.CRADLE,LowryPeople.REACH,LowryPeople.SLEEP,LowryPeople.BUNK};
         var seen=new HashSet<Integer>();
         for(int g:poses){h.assertTrue(g>LowryPeople.DEAD&&g<64,"a new gesture, in range: "+g);h.assertTrue(seen.add(g),"its own: "+g);}
-        h.assertTrue(seen.size()==17,"seventeen");
+        h.assertTrue(seen.size()==19,"nineteen");
+        h.assertTrue(LowryPeople.offSeat(LowryPeople.SLEEP)&&!LowryPeople.offSeat(LowryPeople.BUNK),"asleep on the floor off the seat, across the seats on it");
+        for(int g=0;g<64;g++)h.assertTrue(LowryPeople.asleep(g)==(g==LowryPeople.DOZE||g==LowryPeople.SLEEP||g==LowryPeople.BUNK),"asleep or not: "+g);
         h.assertTrue(LowryPeople.offSeat(LowryPeople.CRADLE)&&LowryPeople.offSeat(LowryPeople.REACH),"both off the seat");
         var floor=java.util.Set.of(LowryPeople.FLOOR,LowryPeople.DRAGGED,LowryPeople.PINNED,LowryPeople.CUT,LowryPeople.DOWN);
         for(int g=0;g<64;g++)h.assertTrue(LowryPeople.lying(g)==floor.contains(g),"on the floor or not: "+g);
@@ -159,7 +161,7 @@ public final class UntilEveningSceneTests {
             .thenExecute(()->{var b=f.base(P);h.assertTrue(UntilEvening.evening(b),"evening");LowryHours.warmth(b,LowryPeople.TRAN,2);
                 var s=UntilEvening.people(b);
                 h.assertTrue(LowryPeople.spot(s,LowryPeople.TRAN).gesture()==LowryPeople.SHIVER,"shivering in the evening");
-                h.assertTrue(LowryPeople.spot(s,LowryPeople.DANIEL).gesture()==LowryPeople.DOZE,"the rest doze");})
+                h.assertTrue(LowryPeople.asleep(LowryPeople.spot(s,LowryPeople.DANIEL).gesture()),"the rest sleep");})
             .thenSucceed();
     }
     /** At midday the six eat with it in their hands, Daniel a candy bar and Walt crackers, and after a while sit as before, hands empty. */

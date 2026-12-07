@@ -67,6 +67,9 @@ public final class UntilEvening {
         /** 0.4.792: Lonnie (LowryLonnie): his stage and the seat he took, packed; when his stage or its step began; its step. Saved as
          * {@code Lonnie}. */
         int lonnie;long lonnieAt;int lonnieStep;
+        /** 0.4.792: Odile seeing the readers to bed on the first evening (LowryBedtime): where she is, the reader she is going to, and when
+         * that began. Not saved: a walk under way when the stay was let go is over, and she is set back by LowryPeople.ensure. */
+        int bed=LowryBedtime.DOWN;@Nullable UUID bedFor;long bedAt;
         /** Whether K's and B's front doors stand open, as this copy last set them. */
         boolean kioskOpen,bayOpen;
         /** The readers who have stepped down onto the bay, and whether the bay doors have rolled down behind them. */
@@ -412,7 +415,7 @@ public final class UntilEvening {
 
     /** What of a reader's own record is a stay's, forgotten on a new ride: what they heard (part 2), and (the final review of part 5) what
      * they took, gave, called, traded, lost at cards, stole and saw by night. */
-    static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|HeardLonnie|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda|Stood|Plate|AtePlate|PlateDown|PlateGiven|TookCandy|StandBy|Camp|ReceiptDay|PlateOut|Quarter|WentDown|ToldWent");
+    static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|HeardLonnie|ToldSleep|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda|Stood|Plate|AtePlate|PlateDown|PlateGiven|TookCandy|StandBy|Camp|ReceiptDay|PlateOut|Quarter|WentDown|ToldWent");
     /** What of a reader's own record is a stay's, forgotten: on a new ride, and (0.4.777) when they walk the cut (LowryOut). */
     static void forget(CompoundTag own){
         for(var k:new String[]{"Kiosk","Committed",LowryThings.OWED,"LowryRun","RuddDay2","AdaDay2","LowryDay"})own.remove(k);
@@ -506,12 +509,14 @@ public final class UntilEvening {
             ride(l,r,in,now);
             // 0.4.792: Lonnie, put off at the kiosk (LowryLonnie); whoever a reader sits beside on the coach (LowryBusTalk).
             LowryLonnie.tick(l,r,in);LowryBusTalk.tick(l,r,in);
+            // 0.4.792: on the first evening, Odile sees the readers to bed (LowryBedtime).
+            LowryBedtime.tick(l,r,in);
             // 0.4.777: the bus out (LowryOut); once the last reader on the roll is out the stay is over.
             LowryOut.tick(l,r,in);if(r.ended){reset(l,r);RUNS.remove(r.base.asLong());continue;}
             if(r.bayDown&&LowryPeople.walker(l,r,in))save(l,r);
             // 0.4.789: the scenes that move the camp's dead (LowryScenes).
             if(r.bayDown)LowryScenes.tick(l,r);
-            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w)||LowryLast.busy(r,w)||LowryOut.busy(r,w)||LowryScenes.busy(r,w)||LowryLonnie.busy(r,w));
+            if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w)||LowryLast.busy(r,w)||LowryOut.busy(r,w)||LowryScenes.busy(r,w)||LowryLonnie.busy(r,w)||LowryBedtime.busy(r,w));
             if(r.tick%20==7&&r.bayDown&&r.day>=2){LowryBox.breakOpen(l,r);LowryBox.shares(l,r);LowryFire.keep(l,r);}
             if(r.bayDown){LowryHunger.press(r,in);days(l,r,in);}
             LowryStaff.tick(l,r);

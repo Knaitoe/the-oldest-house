@@ -155,7 +155,8 @@ public final class UntilEveningDaysTests {
             .thenSucceed();
     }
 
-    /** Six minutes into the day the lights' hum drops and the room beds down: everyone seated in the waiting room dozes in their chair. */
+    /** Six minutes into the day the lights' hum drops and the room beds down: everyone in the waiting room is asleep (0.4.792: in their
+     * chair, across it, or on the floor in front of it). */
     @GameTest(template="empty",batch="until_evening_days_evening",timeoutTicks=4000)
     public static void theHumDropsAndTheCampBedsDown(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
@@ -167,7 +168,7 @@ public final class UntilEveningDaysTests {
                 var room=LowrySite.WAITING_ROOM.move(net.minecraft.world.phys.Vec3.atLowerCornerOf(b));
                 for(int who=0;who<LowryPeople.CAST;who++){
                     var a=LowryPeople.find(l,b,who);if(a==null||!room.contains(a.position()))continue;
-                    h.assertTrue(a.gesture()==LowryPeople.DOZE,"dozing in their chair: "+who);
+                    h.assertTrue(LowryPeople.asleep(a.gesture()),"asleep, in their chair, across it or on the floor in front of it: "+who);
                 }
             })
             .thenSucceed();

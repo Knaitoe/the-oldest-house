@@ -186,7 +186,7 @@ public final class UntilEveningWatchTests {
             .thenWaitUntil(()->{
                 var b=f.base(P);h.assertTrue(UntilEvening.night(b),"still night");
                 var benny=LowryPeople.find(f.level(P),b,LowryPeople.BENNY);
-                h.assertTrue(benny!=null&&benny.gesture()==LowryPeople.DOZE&&UntilEveningPeopleTests.placed(f,LowryPeople.BENNY),"back in his chair");})
+                h.assertTrue(benny!=null&&LowryPeople.asleep(benny.gesture())&&UntilEveningPeopleTests.placed(f,LowryPeople.BENNY),"back, and asleep where he sleeps");})
             .thenSucceed();
     }
 

@@ -72,7 +72,7 @@ public final class LowryCount extends Item {
      * her. With none there, she waits. */
     static void hand(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
         if(r.counted||r.day<1||r.day>=UntilEvening.LAST||r.dayT()<AT||LowryDeaths.gone(r,LowryPeople.ODILE))return;
-        var a=LowryPeople.find(l,r.base,LowryPeople.ODILE);if(a==null||a.gesture()==LowryPeople.DOZE)return;
+        var a=LowryPeople.find(l,r.base,LowryPeople.ODILE);if(a==null||LowryPeople.asleep(a.gesture()))return;
         var room=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(r.base));
         ServerPlayer to=null;double best=Double.MAX_VALUE;
         for(var p:in){

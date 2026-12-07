@@ -5,6 +5,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseSitting;
 import io.github.knaitoe.theoldesthouse.house.SeatEntity;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,7 +13,8 @@ import net.neoforged.neoforge.gametest.*;
 
 /**
  * 0.4.792, Until Evening, the bus and the first night (docs/superpowers/plans/2026-12-07-until-evening-the-bus-and-the-first-night.md):
- * the readers sit on the coach, and stay sat through each change of coach.
+ * the readers sit on the coach, and stay sat through each change of coach; whoever sits beside them talks in their own way; the clerk;
+ * Lonnie put off at the kiosk; and the first night, the room lying down and Odile seeing the readers to bed.
  */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening") @PrefixGameTestTemplate(false)
 public final class UntilEveningBusTests {
@@ -24,6 +26,10 @@ public final class UntilEveningBusTests {
     @AfterBatch(batch="until_evening_bus_clerk") public static void clerk(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_bus_lonnie_road") public static void lonnie0(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_bus_lonnie_off") public static void lonnie1(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_bus_room_lies") public static void lies(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_bus_bedtime") public static void bedtime(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_bus_bedtime_laid") public static void laid(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_bus_bedtime_later") public static void later(ServerLevel l){UntilEveningTests.close();}
 
     /** An empty seat, from the coach's origin, by nobody: the third row, right of the aisle. */
     static final BlockPos FREE=new BlockPos(1,0,-3);
@@ -176,6 +182,86 @@ public final class UntilEveningBusTests {
             .thenWaitUntil(()->h.assertTrue(UntilEveningTests.leg(f)==LowryRide.Leg.TO_LOWRY,"on to Lowry"))
             .thenIdle(30)
             .thenExecute(()->h.assertTrue(LowryPeople.find(l,f.base(P),LowryPeople.LONNIE)==null,"Lonnie is nowhere"))
+            .thenSucceed();
+    }
+
+    /** The evening's state of the waiting room on a day, all well and nobody eating. */
+    static LowryPeople.State evening(int day){return new LowryPeople.State(LowryRide.Leg.AT_BAY,true,day,false,true,0L,false,0L,0,LowryPeople.ALL_WELL,0L,0L,0L,0L,0);}
+
+    /** In the evening the waiting room beds down, every one of them asleep: across their own chairs, on the floor in front of their row, or
+     * in their chair; at least five of each lying down, each on the floor on a clear cell with a floor under it. */
+    @GameTest(template="empty",batch="until_evening_bus_room_lies",timeoutTicks=8000)
+    public static void theRoomLiesDown(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var l=f.level(P);
+        h.startSequence().thenExecute(()->{f.build(P);f.chunks.hold(l,UntilEveningTests.box(f));})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"Lowry is resident"))
+            .thenExecute(()->{
+                var b=f.base(P);
+                for(int day:new int[]{0,1,5}){
+                    var s=evening(day);int across=0,floor=0;
+                    for(int who=0;who<LowryPeople.CAST;who++){
+                        // The waiting room's: from day 6 the fed camp keeps the break room, and its watch stands (LowryStaff).
+                        var spot=LowryPeople.spot(s,who);if(spot==null||!LowrySite.WAITING_ROOM.contains(spot.at()))continue;
+                        h.assertTrue(LowryPeople.asleep(spot.gesture()),"asleep on day "+(day+1)+": "+LowryTexts.NAMES[who]+" holds "+spot.gesture());
+                        if(spot.gesture()==LowryPeople.BUNK)across++;
+                        if(spot.gesture()!=LowryPeople.SLEEP)continue;
+                        floor++;var cell=BlockPos.containing(spot.at()).offset(b);
+                        h.assertTrue(l.getBlockState(cell).isAir()&&l.getBlockState(cell.below()).isFaceSturdy(l,cell.below(),Direction.UP),"a clear floor for "+LowryTexts.NAMES[who]+" at "+spot.at());
+                    }
+                    h.assertTrue(across>=5&&floor>=5,"day "+(day+1)+": "+across+" across their chairs, "+floor+" on the floor");
+                }
+            })
+            .thenExecute(UntilEveningTests::close).thenSucceed();
+    }
+
+    /** On the first evening, a while in, Odile gets up, goes to the reader standing in the room and tells them to lie down, and goes back
+     * and lies across her chairs; once. */
+    @GameTest(template="empty",batch="until_evening_bus_bedtime",timeoutTicks=6000)
+    public static void odileTellsTheReader(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"bedtime")
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.ODILE),"Odile in her chair"))
+            .thenExecute(()->{f.at(c[0],P,.5,0,-168.5);UntilEvening.skip(l,f.base(P),UntilEvening.DAY_LENGTH+LowryBedtime.TELL_AT);})
+            .thenWaitUntil(()->{var a=LowryPeople.find(l,f.base(P),LowryPeople.ODILE);h.assertTrue(a!=null&&a.gesture()==LowryPeople.STAND,"she gets up");})
+            .thenWaitUntil(()->{var a=LowryPeople.find(l,f.base(P),LowryPeople.ODILE);
+                h.assertTrue(a.saidWithin(LowryTexts.ODILE_SLEEP,40),"she tells them to lie down");
+                h.assertTrue(a.distanceTo(c[0])<3,"come to them: "+a.distanceTo(c[0]));
+                h.assertTrue(f.own(c[0],P).getBoolean("ToldSleep"),"told, kept");})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.ODILE)&&LowryPeople.find(l,f.base(P),LowryPeople.ODILE).gesture()==LowryPeople.BUNK,"back, and lying across her chairs"))
+            .thenIdle(120)
+            .thenExecute(()->{var a=LowryPeople.find(l,f.base(P),LowryPeople.ODILE);
+                h.assertTrue(a.gesture()==LowryPeople.BUNK&&!a.saidWithin(LowryTexts.ODILE_SLEEP,110),"once");})
+            .thenSucceed();
+    }
+
+    /** With one reader lying down and one standing, she tells only the one standing. */
+    @GameTest(template="empty",batch="until_evening_bus_bedtime_laid",timeoutTicks=6000)
+    public static void notTheReaderLyingDown(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var l=f.level(P);
+        UntilEveningPeopleTests.insideAll(h,f,c,"abed")
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.ODILE),"Odile in her chair"))
+            .thenExecute(()->{UntilEvening.skip(l,f.base(P),UntilEvening.DAY_LENGTH);f.at(c[1],P,.5,0,-168.5);
+                h.assertTrue(UntilEveningDaysTests.use(f,c[0],-14,-167)&&c[0].isSleeping(),"one lies down");
+                UntilEvening.skip(l,f.base(P),LowryBedtime.TELL_AT);})
+            .thenWaitUntil(()->h.assertTrue(f.own(c[1],P).getBoolean("ToldSleep"),"the one standing is told"))
+            .thenExecute(()->{h.assertTrue(c[0].isSleeping(),"the other still lying there");
+                h.assertFalse(f.own(c[0],P).getBoolean("ToldSleep"),"and not told");})
+            .thenSucceed();
+    }
+
+    /** On the evenings after the first she stays where she lies. */
+    @GameTest(template="empty",batch="until_evening_bus_bedtime_later",timeoutTicks=6000)
+    public static void onlyDayOne(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"later")
+            .thenExecute(()->UntilEvening.toDay(l,f.base(P),1))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.ODILE),"Odile in her chair"))
+            .thenExecute(()->{f.at(c[0],P,.5,0,-168.5);UntilEvening.skip(l,f.base(P),UntilEvening.DAY_LENGTH+LowryBedtime.TELL_AT);})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.ODILE)&&LowryPeople.asleep(LowryPeople.find(l,f.base(P),LowryPeople.ODILE).gesture()),"asleep"))
+            .thenIdle(200)
+            .thenExecute(()->{var a=LowryPeople.find(l,f.base(P),LowryPeople.ODILE);
+                h.assertTrue(LowryPeople.asleep(a.gesture())&&!a.saidWithin(LowryTexts.ODILE_SLEEP,200),"she does not get up");
+                h.assertFalse(f.own(c[0],P).getBoolean("ToldSleep"),"not told");})
             .thenSucceed();
     }
 }

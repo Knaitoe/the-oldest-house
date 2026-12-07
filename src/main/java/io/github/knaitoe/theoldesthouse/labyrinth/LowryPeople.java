@@ -62,6 +62,11 @@ public final class LowryPeople {
      * they hold and the head bent to it (the child BORNE across the arms); and reaching after a body being carried away, leaning on, both
      * arms out at the shoulders, the hands open. */
     public static final int CRADLE=24,REACH=25;
+    /** 0.4.792, the first night (LowryBedtime): asleep on the floor in front of their row, on the side, the knees drawn up and an arm under
+     * the head; and asleep across their own chair's two seats, as the weak lie by day, the head down on an arm. */
+    public static final int SLEEP=26,BUNK=27;
+    /** Whether one in this gesture is asleep: in their chair, on the floor, or across their chairs. */
+    public static boolean asleep(int gesture){return gesture==DOZE||gesture==SLEEP||gesture==BUNK;}
     /** How high a child is held in the arms, and how far out in front of the one holding it. */
     public static final double CRADLE_Y=.75,CRADLE_OUT=.35;
     /** A body carried: how far apart its two bearers walk, a full-grown body between them (LowryScenes, client.LowryPoseProof), and how
@@ -69,9 +74,11 @@ public final class LowryPeople {
     public static final double SPAN=2.2,BORNE_Y=.62,DRAG_GAP=1.45;
     /** 0.4.789: how long the six are seen eating their midday meal, in ticks. */
     public static final int EAT_FOR=100;
-    /** Whether one in this gesture is off any seat they are over: on the floor, carried, carrying, kneeling or standing to a task. */
-    public static boolean offSeat(int gesture){return gesture>=FLOOR&&gesture<=REACH;}
-    /** Whether one in this gesture lies on the floor. The borne body lies as they do, but held up between its bearers. */
+    /** Whether one in this gesture is off any seat they are over: on the floor, carried, carrying, kneeling or standing to a task, or
+     * (0.4.792) asleep on the floor. */
+    public static boolean offSeat(int gesture){return gesture>=FLOOR&&gesture<=REACH||gesture==SLEEP;}
+    /** Whether one in this gesture lies on the floor on the back or face down. The borne body lies as they do, but held up between its
+     * bearers; one asleep on the floor (SLEEP) lies on the side, laid by its own turn. */
     public static boolean lying(int gesture){return gesture==FLOOR||gesture==DRAGGED||gesture==PINNED||gesture==CUT||gesture==DOWN;}
     /** What one of them holds in this gesture: eating, what they were given (Daniel a candy bar, the rest crackers); striking, a slat. */
     public static ItemStack held(int who,int gesture){
@@ -134,6 +141,12 @@ public final class LowryPeople {
         {11,-165,0},{11,-166,0},{13,-165,0},{6,-174,0},{5,-174,0},{7,-174,0},{-7,-161,0},null,null,
         {11,-163,0},{13,-163,1},{13,-167,0},{9,-176,0},{4,-176,1},{-5,-163,0},{-6,-161,0},{-9,-163,1},{-8,-161,0},{-5,-161,1},null};
     private static int gesture(int who){return who==WALT||who==BENNY?PAD:who==RO?CARDS:SIT;}
+    /** 0.4.792, the first night: how each sleeps, every evening, by who. Across their own chair's two seats (Odile, Mrs. Tran and the boy;
+     * Rudd, Gil, three of Corliss's and of Gannett's, Walker); on the floor in front of their row (Benny, Dena, Cope, Marnie, Lyle, a third
+     * of Corliss's, the second of Sumner Falls's, a third of Gannett's); or in their chair (Walt with his pad, Ro, Ada, the first of
+     * Sumner Falls's and of Gannett's). Nobody asleep on the floor has another beside them on it. */
+    private static final int[] REST={DOZE,BUNK,SLEEP,DOZE,BUNK,BUNK,BUNK,SLEEP,SLEEP,BUNK,SLEEP,SLEEP,DOZE,DOZE,DOZE,
+        BUNK,BUNK,SLEEP,DOZE,SLEEP,BUNK,DOZE,BUNK,SLEEP,BUNK,DOZE};
 
     /** The way a chair row faces, by where it stands (LowrySite's four camps). */
     static Direction rowFacing(int x,int z){return x<=-12?Direction.EAST:x>=11?Direction.WEST:z<=-174?Direction.SOUTH:Direction.NORTH;}
@@ -183,11 +196,11 @@ public final class LowryPeople {
         // 0.4.776: from day 14 the fed camp keeps the break room (LowryStaff).
         if(s.day()>=LowryStaff.BROKEN_ON&&camp(who)==Camp.CORLISS){var in=LowryStaff.spot(who,s.evening());if(in!=null)return in;}
         var c=s.day()==0?DAY1[who]:DAY2[who];
-        if(!ashby(who))return seat(c,s.evening()?DOZE:gesture(who));
+        if(!ashby(who))return s.evening()?rest(c,who):seat(c,gesture(who));
         // 0.4.789: the six sit by how they are. The failing and the dying shiver, and cannot sleep for it; the weak lie curled across their
         // own chair's two seats by day; those with something to eat at midday eat it where they sit.
         int how=s.how()>>>(3*who)&7;boolean cold=how<=LowryCamp.FAILING;
-        if(s.evening())return seat(c,cold?SHIVER:DOZE);
+        if(s.evening())return cold?seat(c,SHIVER):rest(c,who);
         if(how==LowryCamp.WEAK)return across(c);
         if((s.eating()>>>who&1L)!=0)return seat(c,EAT);
         return seat(c,cold?SHIVER:gesture(who));
@@ -195,6 +208,22 @@ public final class LowryPeople {
     /** 0.4.789: lying curled across both seats of a chair cell (ACROSS): the cell's middle, facing as the row faces; the renderer lays the
      * body along the row. */
     static Spot across(int[] c){return new Spot(new Vec3(c[0]+.5,0,c[1]+.5),rowFacing(c[0],c[1]).toYRot(),ACROSS);}
+    /** 0.4.792: asleep for the night, as each sleeps (REST): across the chair cell's two seats as {@link #across}, on the floor in front of
+     * it, along the row and facing as it faces, or in their seat. */
+    static Spot rest(int[] c,int who){
+        int g=who>=0&&who<REST.length?REST[who]:DOZE;var f=rowFacing(c[0],c[1]);
+        return switch(g){
+            case BUNK->new Spot(new Vec3(c[0]+.5,0,c[1]+.5),f.toYRot(),BUNK);
+            case SLEEP->new Spot(front(c),f.toYRot(),SLEEP);
+            default->seat(c,g);
+        };
+    }
+    /** The middle of the floor cell in front of a chair cell, where its row's feet go. */
+    static Vec3 front(int[] c){var f=rowFacing(c[0],c[1]);return new Vec3(c[0]+.5+f.getStepX(),0,c[1]+.5+f.getStepZ());}
+    /** 0.4.792: the floor in front of one's own chair this day, in this state, or null for one without a chair in the waiting room. */
+    static @Nullable Vec3 front(State s,int who){
+        if(who<0||who>=CAST)return null;var c=s.day()==0?DAY1[who]:DAY2[who];return c==null?null:front(c);
+    }
 
     /** The one {@code who} loaded in the copy, any second one discarded. */
     public static @Nullable LiteraryActor find(ServerLevel l,BlockPos base,int who){return all(l,base)[who];}
@@ -229,7 +258,7 @@ public final class LowryPeople {
      * another beat is moving (the passenger walking out).
      */
     public static void ensure(ServerLevel l,BlockPos base,State s,IntPredicate busy){
-        var by=all(l,base);
+        var by=all(l,base);boolean settled=false;
         for(int who=0;who<CAST;who++){
             if(busy.test(who))continue;
             var spot=spot(s,who);var a=by[who];
@@ -248,15 +277,22 @@ public final class LowryPeople {
             }
             // 0.4.789: one left mid-scene (a scene finished while nobody was loaded there) is set right at once, seen or not, rather than
             // left holding a body up in the air until nobody looks.
-            if((adrift(a.gesture())||!LiteraryVignettes.watched(l,a.getEyePosition())&&!LiteraryVignettes.watched(l,at.add(0,1.5,0)))&&loaded(l,BlockPos.containing(at)))place(a,at,spot,marks(s,who));
+            if(!loaded(l,BlockPos.containing(at)))continue;
+            if(adrift(a.gesture())||!LiteraryVignettes.watched(l,a.getEyePosition())&&!LiteraryVignettes.watched(l,at.add(0,1.5,0))){place(a,at,spot,marks(s,who));continue;}
+            // 0.4.792: lying down for the night, or getting up from it, is seen: one within a step of their place is set there watched,
+            // one each time round, so that the room beds down a body at a time.
+            if(!settled&&lies(spot.gesture())!=lies(a.gesture())&&a.position().distanceToSqr(at)<SETTLE_NEAR*SETTLE_NEAR){place(a,at,spot,marks(s,who));settled=true;}
         }
     }
     /** 0.4.789: the poses only a scene under way holds (LowryScenes): carrying, borne, dragging, dragged; 0.4.791: carrying in the arms,
      * and reaching after. */
+    /** 0.4.792: how far one lying down for the night or getting up from it may be set, watched; and whether a gesture is lying asleep. */
+    static final double SETTLE_NEAR=1.6;
+    private static boolean lies(int gesture){return gesture==SLEEP||gesture==BUNK;}
     static boolean adrift(int gesture){return gesture==BEAR_HEAD||gesture==BEAR_FEET||gesture==BORNE||gesture==DRAG||gesture==DRAGGED||gesture==CRADLE||gesture==REACH;}
     /** Whether one of Lowry's people is up to see or speak: not dozing, and not dead, however a body lies or is carried (the final
      * review of part 2: a body on a floor or borne is not drawn DEAD). */
-    static boolean up(@Nullable UntilEvening.Run r,LiteraryActor a,int who){return a.gesture()!=DOZE&&a.gesture()!=DEAD&&(r==null||!LowryDeaths.gone(r,who));}
+    static boolean up(@Nullable UntilEvening.Run r,LiteraryActor a,int who){return !asleep(a.gesture())&&a.gesture()!=DEAD&&(r==null||!LowryDeaths.gone(r,who));}
     /**
      * The coach's passengers and its driver set at once where the state puts them: on a reader's arrival, and when the readers aboard are
      * moved from one still coach into the next in the white (UntilEvening.swap), where the passengers are moved with them. One left in
@@ -314,7 +350,7 @@ public final class LowryPeople {
         if(r!=null&&LowryWatch.hand(p,a,r,own))return;
         // 0.4.774: a reader stooping to a lap takes the share in it; a reader holding something of the terminal's gives it.
         if(r!=null&&p.isShiftKeyDown()&&LowryBox.takeFrom(p,a,r,own))return;
-        if(a.gesture()==DOZE){p.displayClientMessage(Component.literal(LowryTexts.ASLEEP),true);return;}
+        if(asleep(a.gesture())){p.displayClientMessage(Component.literal(LowryTexts.ASLEEP),true);return;}
         // 0.4.777: on day 19, Benny's plate, and the plate handed on (LowryLast).
         if(r!=null&&LowryLast.hand(p,a,r,own))return;
         if(r!=null&&LowryBox.give(p,a,r,own))return;

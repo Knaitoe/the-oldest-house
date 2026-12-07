@@ -344,6 +344,8 @@ public final class LowryTexts {
         LONNIE_ODILE={"Nurse, huh? I got a thing on my elbow you could look at.","What're you reading? Read it to me. Out loud, come on.","Don't be like that. I'm being friendly."},
         LONNIE_BOY={"What've you got there, buddy? Let me see it.","I'm not gonna hurt him. I'm talking to him. A kid can talk."},
         LONNIE_SHOUT={"You can't do this! I paid for a ticket!","Hey! Open the door! It's a blizzard!","I'll remember you! Every one of you!"};
+    /** 0.4.792, the first night (LowryBedtime): Odile, going round the readers still up. */
+    public static final String ODILE_SLEEP="Nobody's coming for us tonight. Find two chairs together and lie down. Sleep while it's quiet.";
     public static final String ODILE_LONNIE="I'm studying. Please leave me alone.",TRAN_LONNIE="Don't touch him. Go back to your seat.",
         BENNY_LONNIE="Hey. Sit down, man. Sit down or I'll sit you down.",
         DRIVER_LONNIE="I see him. Next stop, he's off my bus.",DRIVER_OFF="That's enough. Get your bag. This is your stop.",

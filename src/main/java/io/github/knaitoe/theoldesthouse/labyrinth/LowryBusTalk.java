@@ -71,7 +71,7 @@ public final class LowryBusTalk {
             var seat=p.getVehicle() instanceof SeatEntity s&&LowryBlock.is(l.getBlockState(s.support()),LowryBlock.Kind.SEAT)?s.support():null;
             var a=seat==null?null:mate(l,r,seat);int who=a==null?-1:LowryPeople.who(a);
             var lines=lines(who);
-            if(a==null||way(who)==NONE||lines==null||a.gesture()==LowryPeople.DOZE){r.bus.remove(id);continue;}
+            if(a==null||way(who)==NONE||lines==null||LowryPeople.asleep(a.gesture())){r.bus.remove(id);continue;}
             var at=r.bus.get(id);
             if(at==null||at[0]!=who){at=new long[]{who,r.now+FIRST_AFTER};r.bus.put(id,at);}
             if(r.now<at[1])continue;

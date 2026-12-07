@@ -391,6 +391,10 @@ public final class LiteraryRenderers {
                 case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.SHIVER->{float shake=net.minecraft.util.Mth.sin(t*2.1F)*.03F;head.xRot=.5F;head.yRot=0;head.zRot=shake;hat.copyFrom(head);rightArm.xRot=-.9F+shake;rightArm.yRot=-.9F;rightArm.zRot=0;leftArm.xRot=-.9F-shake;leftArm.yRot=.9F;leftArm.zRot=0;body.xRot=.12F;}
                 // Too weak to sit: on the side across two seats (setupRotations lays them so), the knees drawn up, the hands together.
                 case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.ACROSS->{leftLeg.xRot=rightLeg.xRot=-1.9F;leftLeg.yRot=rightLeg.yRot=0;rightArm.xRot=-1.05F;rightArm.yRot=-.45F;leftArm.xRot=-1.0F;leftArm.yRot=.45F;head.xRot=.3F;head.yRot=0;hat.copyFrom(head);}
+                // 0.4.792, the first night (labyrinth/LowryBedtime): asleep on the side, as across the seats but the lower arm up under the head
+                // and the upper one over in front; across the seats the knees drawn up tight, on the floor (SLEEP) less, one before the other.
+                case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.BUNK,io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.SLEEP->{boolean floor=gesture==io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.SLEEP;leftLeg.xRot=floor?-1.35F:-1.9F;rightLeg.xRot=floor?-1.0F:-1.75F;leftLeg.yRot=rightLeg.yRot=0;
+                    leftArm.xRot=-2.85F;leftArm.yRot=.15F;leftArm.zRot=0;rightArm.xRot=-.95F;rightArm.yRot=-.5F;rightArm.zRot=0;head.xRot=.12F;head.yRot=0;head.zRot=0;hat.copyFrom(head);}
                 // On the back on the floor (laid by setupRotations): the arms at the sides, the legs straight, the head turned a little;
                 // and a cut body the same, under its coat (the cut sheet, LowryPeople.dressed).
                 case io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.FLOOR,io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.CUT->{laidStill(gesture==io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.CUT?.15F:.4F);}
@@ -1802,12 +1806,16 @@ public final class LiteraryRenderers {
      * 0.4.775 and 0.4.789: one of Lowry's people laid down for their gesture (labyrinth.LowryPeople), the pose stack the actor's own, its
      * feet at the origin and turned to its facing: face down on the floor (DOWN, the watch); on the back, the head away from the facing
      * (FLOOR, CUT, DRAGGED, PINNED, and BORNE, held up between two); on the side across two seats, the seated body turned over onto its
-     * left side and raised onto the seats (ACROSS).
+     * left side and raised onto the seats (ACROSS, and 0.4.792 asleep there, BUNK); and (0.4.792) asleep on the floor, turned over the same
+     * way and raised only so far that the lower arm, up under the head, is half in the floor (SLEEP).
      */
+    /** How far one asleep on the floor on their side is raised, in blocks, to the middle of the body. */
+    static final double SLEEP_UP=.32;
     public static void lowryLaid(PoseStack p,int gesture){
         if(gesture==io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.DOWN){p.mulPose(Axis.XP.rotationDegrees(-90));p.translate(0,-1,.16);return;}
         if(io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.lying(gesture)||gesture==io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.BORNE){p.mulPose(Axis.XP.rotationDegrees(90));p.translate(0,-1,-.14);return;}
-        if(gesture==io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.ACROSS){p.mulPose(Axis.ZP.rotationDegrees(90));p.translate(.68,-1,0);}
+        if(gesture==io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.ACROSS||gesture==io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.BUNK){p.mulPose(Axis.ZP.rotationDegrees(90));p.translate(.68,-1,0);return;}
+        if(gesture==io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.SLEEP){p.mulPose(Axis.ZP.rotationDegrees(90));p.translate(SLEEP_UP,-1,0);}
     }
     private static final class CleanerKit extends net.minecraft.client.renderer.entity.layers.ItemInHandLayer<LiteraryActor,CastModel>{
         private final net.minecraft.client.renderer.ItemInHandRenderer hands;

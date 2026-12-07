@@ -143,7 +143,7 @@ public final class LowryWatch {
         int back=RO_WAY.length-2-(r.ro-RO_AT_BOX-1);
         if(back>=0){if(walk(ro,world(b,RO_WAY[back]),r)){r.ro++;r.roLeg=r.now;}return;}
         var spot=LowryPeople.spot(UntilEvening.state(r),LowryPeople.RO);
-        if(spot!=null)LowryPeople.pose(l,b,LowryPeople.RO,world(b,spot.at()),spot.yaw(),LowryPeople.DOZE);
+        if(spot!=null)LowryPeople.pose(l,b,LowryPeople.RO,world(b,spot.at()),spot.yaw(),spot.gesture());
         r.ro=-2;
     }
     /** One step of Ro's way; set at its end if the leg runs long. True on arrival. */
@@ -153,7 +153,7 @@ public final class LowryWatch {
         if(leg<RO_LEG)return false;
         a.moveTo(to.x,to.y,to.z,a.getYRot(),0);return true;
     }
-    /** A tick of Benny's night: up, along his way, the knock, let in, inside, let out, back along his way, and dozing in his chair. */
+    /** A tick of Benny's night: up, along his way, the knock, let in, inside, let out, back along his way, and asleep where he sleeps (LowryPeople.rest). */
     private static void benny(ServerLevel l,UntilEvening.Run r){
         if(r.benny==-2)return;
         var b=r.base;var a=LowryPeople.find(l,b,LowryPeople.BENNY);if(a==null)return;
@@ -170,7 +170,7 @@ public final class LowryWatch {
         int back=AT_DOOR-2-(r.benny-BACK);
         if(back>=0){if(walk(a,world(b,BENNY_WAY[back]),leg))step(r,r.benny+1);return;}
         var spot=LowryPeople.spot(UntilEvening.state(r),LowryPeople.BENNY);
-        if(spot!=null)LowryPeople.pose(l,b,LowryPeople.BENNY,world(b,spot.at()),spot.yaw(),LowryPeople.DOZE);
+        if(spot!=null)LowryPeople.pose(l,b,LowryPeople.BENNY,world(b,spot.at()),spot.yaw(),spot.gesture());
         r.benny=-2;
     }
     private static void step(UntilEvening.Run r,int to){r.benny=to;r.bennyLeg=r.now;}
