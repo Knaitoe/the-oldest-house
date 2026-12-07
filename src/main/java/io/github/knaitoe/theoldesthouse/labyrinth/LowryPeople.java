@@ -373,6 +373,8 @@ public final class LowryPeople {
         // 0.4.777: on day 19, Benny's plate, and the plate handed on (LowryLast).
         if(r!=null&&LowryLast.hand(p,a,r,own))return;
         if(r!=null&&LowryBox.give(p,a,r,own))return;
+        // 0.4.794: an empty hand on one of the six failing, from stage 3, offers to ask for their leave (LowryLeave).
+        if(r!=null&&LowryLeave.ask(p,a,r,own))return;
         // 0.4.775: Sumner Falls's three offer a trade, once a day until one is made.
         if(r!=null&&LowryTrade.trade(p,a,r,own))return;
         // 0.4.776: from day 14, Rudd's table, offered once to a reader who has taken more than their share (LowryStaff).

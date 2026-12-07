@@ -165,6 +165,8 @@ public final class UntilEvening {
         /** 0.4.793 (LowryPockets): who has been robbed this stay, by cast index; which of the six wear a coat a reader put on them; which of
          * the six dead have had their coat taken. */
         long robbed;int coats,stripped;
+        /** 0.4.794 (LowryLeave): which of the six the camp, or a reader answered, has asked for their leave. */
+        int asked;
         /** 0.4.788 (LowryRegard): what each of the six thinks of each reader, by reader, by who. */
         final Map<UUID,int[]> regard=new HashMap<>();
         /** 0.4.788 (LowryCount): whether Odile has given the count over. */
@@ -561,6 +563,8 @@ public final class UntilEvening {
         LowryRation.keep(l,r,in);
         // 0.4.793: the day's theft, after it (LowryTheft).
         LowryTheft.tick(l,r,in);
+        // 0.4.794: the failing asked for their leave (LowryLeave).
+        LowryLeave.tick(l,r);
         // 0.4.774: at midday the camp eats what Odile set out that morning, watched or not.
         if(r.ate<r.day&&r.dayT()>=LowryBox.EAT_AT)meal(l,r);
         // 0.4.788: the camp's hours, each quarter of the day (LowryHours); on day 2, the count from Odile's hand (LowryCount).
@@ -815,7 +819,7 @@ public final class UntilEvening {
         r.rationed=saved.contains("Rationed")?saved.getInt("Rationed"):r.box!=null?r.day:-1;
         // 0.4.793: the beatings, last, since one saved is done as it comes back, on the day, the gauges and the laps restored (LowryBeat).
         LowryBeat.restore(r,saved);
-        LowryTheft.restore(r,saved);LowryPockets.restore(r,saved);
+        LowryTheft.restore(r,saved);LowryPockets.restore(r,saved);LowryLeave.restore(r,saved);
         return r;
     }
     static void save(ServerLevel l,Run r){
@@ -828,7 +832,7 @@ public final class UntilEvening {
         var stock=new int[r.stock.length*LowryBox.STOCK.length];int k=0;for(var m:r.stock)for(int n:m)stock[k++]=n;t.putIntArray("Stock",stock);t.putBoolean("Drawer",r.drawer);t.putIntArray("Given",r.given);
         var others=new CompoundTag();for(var c:LowryPeople.Camp.values())if(c.ordinal()<r.others.length&&r.others[c.ordinal()]!=null)others.put(c.name(),r.others[c.ordinal()].createTag(l.registryAccess()));t.put("Others",others);
         var owed=new ListTag();for(var c:r.owed)owed.add(StringTag.valueOf(c.name()));t.put("Owed",owed);
-        var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);LowryDeaths.save(r,t);LowryHours.save(r,t);LowryScenes.save(r,t);LowryRegard.save(r,t);LowryBeat.save(r,t);LowryTheft.save(r,t);LowryPockets.save(r,t);t.putBoolean("Counted",r.counted);t.putInt("Rationed",r.rationed);t.putBoolean("Key",r.key);t.putBoolean("Map",r.map);
+        var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);LowryDeaths.save(r,t);LowryHours.save(r,t);LowryScenes.save(r,t);LowryRegard.save(r,t);LowryBeat.save(r,t);LowryTheft.save(r,t);LowryPockets.save(r,t);LowryLeave.save(r,t);t.putBoolean("Counted",r.counted);t.putInt("Rationed",r.rationed);t.putBoolean("Key",r.key);t.putBoolean("Map",r.map);
         var table=new ListTag();for(var id:r.table)table.add(StringTag.valueOf(id.toString()));t.put("Table",table);t.putBoolean("Power",r.power);t.putInt("Fuel",r.fuel);if(r.letter!=null)t.putUUID("Letter",r.letter);if(r.letterTo!=null)t.putUUID("LetterTo",r.letterTo);t.putInt("Leave",r.leave);t.putInt("CarriedDay",r.carried);t.putIntArray("Leaves",r.leaves.clone());t.putInt("Shelf",r.shelf);t.putLong("DoorOpenAt",r.doorOpenAt);
         var shares=new ListTag();for(var lap:r.share){var one=new ListTag();for(var s:lap)if(!s.isEmpty())one.add(s.save(l.registryAccess()));shares.add(one);}t.put("Shares",shares);
         t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);t.putLong("DoorsAt",r.doorsAt);t.putInt("Stand",r.stand);t.putInt("Rudd",r.rudd);t.putLong("RuddLeg",r.ruddLeg);t.putLong("RuddAt",r.ruddAt);t.putLong("SettledAt",r.settledAt);t.putIntArray("WalkAt",r.walkAt);t.putInt("PlateStep",r.plate);t.putLong("PlateAt",r.plateAt);t.putLong("PlateLeg",r.plateLeg);

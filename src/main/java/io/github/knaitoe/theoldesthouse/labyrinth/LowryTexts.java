@@ -306,6 +306,12 @@ public final class LowryTexts {
     public static final String POCKETS_EMPTY="There's nothing on them to take.",NOTHING_MORE="There's nothing more on them.",COAT_THANKS="Oh. Thank you.";
     static String robbed(String name,String thing){return "You go through "+name+"'s things. You take "+thing+".";}
     static String stripped(String name){return "You take "+name+"'s coat.";}
+    /** 0.4.794, leave (LowryLeave): the camp's asking; each answer; a reader's panel. */
+    public static final String LEAVE_ASK="If it comes to it. If you go. Can we?",
+        LEAVE_ODILE="If it comes to that, feed the boy with me.",LEAVE_TRAN="Him first. Then me, if you have to.",
+        LEAVE_TRAN_NO="No. Not with him gone. Not me.",LEAVE_RO="Nobody eats me.",LEAVE_WALT_NOT_YET="Not yet. I'll say when.",
+        LEAVE_NOT_YOU="Not you. Don't you ask me that.",LEAVE_ASK_READER="Ask for their leave",LEAVE_SAY_NOTHING="Say nothing";
+    static String leavePrompt(String name){return name+" looks up at you.";}
     /** 0.4.776, the staff door and the rooms behind it: the key on its hook, the door locked, and the rooms' fittings (with the power gone,
      * the microphone and the kettle say so). */
     public static final String KEY="On a hook inside the window hangs a key on a tag: STAFF.",LOCKED="It's locked.";
