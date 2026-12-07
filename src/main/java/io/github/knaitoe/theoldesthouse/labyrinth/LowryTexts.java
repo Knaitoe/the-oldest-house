@@ -190,6 +190,20 @@ public final class LowryTexts {
      * and what a reader finds when they go to a body. */
     public static final String[] LAST_WORDS={null,"Give it to the boy. Whatever I had.",null,"Don't let them have my coat.","Daniel. Daniel, come here.","I'm cold, Mama."};
     public static String still(int who){return NAMES[who]+" doesn't move.";}
+    /** 0.4.788, the count (LowryCount): what Odile says as she gives it over; and its page, whose hand it is in, a line for each of the six
+     * and each reader, and what is in the box ({@code box} things, none before day 4). The six and the hand on the first page, the rest
+     * after, six lines to a page. */
+    public static final String COUNT_HANDED="I can't keep it. I'll give it all to the boy, I know I will. You do it.";
+    public static net.minecraft.world.item.component.WrittenBookContent count(String hand,java.util.List<String> lines,int box){
+        var pages=new java.util.ArrayList<net.minecraft.server.network.Filterable<net.minecraft.network.chat.Component>>();
+        var first=new StringBuilder(hand).append("\n");var rest=new java.util.ArrayList<String>();
+        for(int i=0;i<lines.size();i++)if(i<LowryBox.SIX)first.append("\n").append(lines.get(i));else rest.add(lines.get(i));
+        pages.add(net.minecraft.server.network.Filterable.passThrough(net.minecraft.network.chat.Component.literal(first.toString())));
+        rest.add(box>0?"In the box: "+box+".":"None in the box.");
+        for(int i=0;i<rest.size();i+=LowryBox.SIX)
+            pages.add(net.minecraft.server.network.Filterable.passThrough(net.minecraft.network.chat.Component.literal(String.join("\n",rest.subList(i,Math.min(rest.size(),i+LowryBox.SIX))))));
+        return new net.minecraft.world.item.component.WrittenBookContent(net.minecraft.server.network.Filterable.passThrough("The count"),"Odile",0,pages,true);
+    }
     /** 0.4.772: a hand on another camp's chairs from day 2, and on chairs somebody is in. */
     public static String notYours(LowryPeople.Camp camp){return "Those chairs are "+switch(camp){case CORLISS->"Corliss";case SUMNER_FALLS->"Sumner Falls";default->"Gannett";}+"'s.";}
     public static final String TAKEN="Somebody is there.";

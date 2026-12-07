@@ -2332,5 +2332,6 @@
   "subtitles.the_oldest_house.house_read.slam": "A door slams",
   "subtitles.the_oldest_house.house_read.door_creak": "A door creaks open",
   "subtitles.the_oldest_house.house_read.tv_static": "Television static",
-  "subtitles.the_oldest_house.house_read.many_hands": "Many hands knock on a door"
+  "subtitles.the_oldest_house.house_read.many_hands": "Many hands knock on a door",
+  "item.the_oldest_house.lowry_count": "The count"
 }

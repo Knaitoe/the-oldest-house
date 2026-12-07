@@ -181,6 +181,8 @@ public final class LowryThings {
         var s=e.getEntity().getItem();
         // 0.4.777: Benny's plate, the reader's own, is set down where it is dropped (LowryLast).
         if(LowryLast.plate(s)){if(e.getPlayer() instanceof ServerPlayer p&&inside(p))LowryLast.setDown(p,s);return;}
+        // 0.4.788: the count passes from hand to hand (LowryCount).
+        if(s.is(LowryRegistry.COUNT.get()))return;
         if(!lent(s))return;
         e.setCanceled(true);
         if(!(e.getPlayer() instanceof ServerPlayer p)||!inside(p))return;

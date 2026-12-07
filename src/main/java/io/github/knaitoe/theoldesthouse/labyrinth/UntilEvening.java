@@ -132,6 +132,8 @@ public final class UntilEvening {
         final Map<Integer,Long> dying=new java.util.TreeMap<>();final Set<Integer> bodies=new java.util.TreeSet<>(),stilled=new java.util.TreeSet<>();
         /** 0.4.788 (LowryRegard): what each of the six thinks of each reader, by reader, by who. */
         final Map<UUID,int[]> regard=new HashMap<>();
+        /** 0.4.788 (LowryCount): whether Odile has given the count over. */
+        boolean counted;
         Run(BlockPos b,long id){base=b;this.id=id;legStart=id;now=id;Arrays.fill(need,LowryBox.NEED);Arrays.fill(warmth,LowryCamp.MAX);for(int i=0;i<LowryBox.SIX;i++)share.add(new ArrayList<>());for(var m:stock)System.arraycopy(LowryBox.STOCK,0,m,0,m.length);}
         int t(long now){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,now-legStart));}
         /** How far into the day, in ticks of somebody being in the copy (the clock stands while it is empty). */
@@ -499,8 +501,8 @@ public final class UntilEvening {
         }
         // 0.4.774: at midday the camp eats what Odile set out that morning, watched or not.
         if(r.ate<r.day&&r.dayT()>=LowryBox.EAT_AT){r.ate=r.day;for(int w=0;w<LowryBox.SIX;w++)LowryBox.eat(r,w);LowryHours.stage(r);LowryBox.shares(l,r);save(l,r);}
-        // 0.4.788: the camp's hours, each quarter of the day (LowryHours).
-        LowryHours.tick(l,r);
+        // 0.4.788: the camp's hours, each quarter of the day (LowryHours); on day 2, the count from Odile's hand (LowryCount).
+        LowryHours.tick(l,r);LowryCount.hand(l,r,in);
         // 0.4.777: day 19 (LowryLast).
         if(r.day>=LAST){LowryLast.tick(l,r,in);return;}
         LowryWatch.keep(r,in,true);
@@ -698,7 +700,7 @@ public final class UntilEvening {
         var owed=saved.getList("Owed",Tag.TAG_STRING);for(int i=0;i<owed.size();i++)try{var c=LowryPeople.Camp.valueOf(owed.getString(i));if(c!=LowryPeople.Camp.ASHBY&&c!=LowryPeople.Camp.NONE)r.owed.add(c);}catch(IllegalArgumentException ignored){}
         var downs=saved.getList("Down",Tag.TAG_STRING);for(int i=0;i<downs.size();i++)try{r.down.add(UUID.fromString(downs.getString(i)));}catch(IllegalArgumentException ignored){}
         r.hungry=saved.contains("Hungry")?saved.getInt("Hungry"):-1;
-        r.gilHurt=saved.getInt("GilHurt");r.roTook=saved.getBoolean("RoTook");LowryDeaths.restore(r,saved);LowryHours.restore(r,saved);LowryRegard.restore(r,saved);
+        r.gilHurt=saved.getInt("GilHurt");r.roTook=saved.getBoolean("RoTook");LowryDeaths.restore(r,saved);LowryHours.restore(r,saved);LowryRegard.restore(r,saved);r.counted=saved.getBoolean("Counted");
         var table=saved.getList("Table",Tag.TAG_STRING);for(int i=0;i<table.size();i++)try{r.table.add(UUID.fromString(table.getString(i)));}catch(IllegalArgumentException ignored){}
         r.letter=saved.hasUUID("Letter")?saved.getUUID("Letter"):null;r.letterTo=saved.hasUUID("LetterTo")?saved.getUUID("LetterTo"):null;r.leave=saved.getInt("Leave");r.doorsAt=saved.contains("DoorsAt")?saved.getLong("DoorsAt"):-1;
         r.stand=Math.max(0,Math.min(2,saved.getInt("Stand")));r.rudd=saved.contains("Rudd")?Math.max(-1,Math.min(LowryLast.DONE,saved.getInt("Rudd"))):-1;r.ruddLeg=saved.getLong("RuddLeg");
@@ -725,7 +727,7 @@ public final class UntilEvening {
         var stock=new int[r.stock.length*LowryBox.STOCK.length];int k=0;for(var m:r.stock)for(int n:m)stock[k++]=n;t.putIntArray("Stock",stock);t.putBoolean("Drawer",r.drawer);t.putIntArray("Given",r.given);
         var others=new CompoundTag();for(var c:LowryPeople.Camp.values())if(c.ordinal()<r.others.length&&r.others[c.ordinal()]!=null)others.put(c.name(),r.others[c.ordinal()].createTag(l.registryAccess()));t.put("Others",others);
         var owed=new ListTag();for(var c:r.owed)owed.add(StringTag.valueOf(c.name()));t.put("Owed",owed);
-        var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);LowryDeaths.save(r,t);LowryHours.save(r,t);LowryRegard.save(r,t);t.putBoolean("Key",r.key);t.putBoolean("Map",r.map);
+        var downs=new ListTag();for(var id:r.down)downs.add(StringTag.valueOf(id.toString()));t.put("Down",downs);t.putInt("Hungry",r.hungry);t.putInt("GilHurt",r.gilHurt);t.putBoolean("RoTook",r.roTook);LowryDeaths.save(r,t);LowryHours.save(r,t);LowryRegard.save(r,t);t.putBoolean("Counted",r.counted);t.putBoolean("Key",r.key);t.putBoolean("Map",r.map);
         var table=new ListTag();for(var id:r.table)table.add(StringTag.valueOf(id.toString()));t.put("Table",table);t.putBoolean("Power",r.power);t.putInt("Fuel",r.fuel);if(r.letter!=null)t.putUUID("Letter",r.letter);if(r.letterTo!=null)t.putUUID("LetterTo",r.letterTo);t.putInt("Leave",r.leave);t.putInt("Shelf",r.shelf);t.putLong("DoorOpenAt",r.doorOpenAt);
         var shares=new ListTag();for(var lap:r.share){var one=new ListTag();for(var s:lap)if(!s.isEmpty())one.add(s.save(l.registryAccess()));shares.add(one);}t.put("Shares",shares);
         t.putInt("Day",r.day);t.putInt("DayT",r.dayT());t.putInt("RoomLine",r.roomLine);t.putInt("Spoke",r.spoke);t.putBoolean("Walked",r.walked);t.putLong("DoorsAt",r.doorsAt);t.putInt("Stand",r.stand);t.putInt("Rudd",r.rudd);t.putLong("RuddLeg",r.ruddLeg);t.putLong("RuddAt",r.ruddAt);t.putLong("SettledAt",r.settledAt);t.putIntArray("WalkAt",r.walkAt);t.putInt("PlateStep",r.plate);t.putLong("PlateAt",r.plateAt);t.putLong("PlateLeg",r.plateLeg);

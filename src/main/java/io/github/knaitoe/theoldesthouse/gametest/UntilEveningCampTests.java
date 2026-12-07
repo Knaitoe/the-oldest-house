@@ -31,6 +31,9 @@ public final class UntilEveningCampTests {
     @AfterBatch(batch="until_evening_camp_painting") public static void painting(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_camp_stage") public static void stage(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_camp_regard") public static void regard(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_count_handed") public static void countHanded(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_count_says") public static void countSays(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_count_any") public static void countAny(ServerLevel l){UntilEveningTests.close();}
 
     static void dawns(LiteraryTests.Fixture f,int n){for(int i=0;i<n;i++)UntilEvening.dawnNow(f.level(P),f.base(P));}
     /** The stay's run as saved, by the copy. */
@@ -333,6 +336,73 @@ public final class UntilEveningCampTests {
                 o.setShiftKeyDown(true);UntilEveningPeopleTests.talkTo(f,o,LowryPeople.BENNY);o.setShiftKeyDown(false);
                 h.assertTrue(LowryRegard.of(b,o.getUUID(),LowryPeople.BENNY)==LowryCamp.ROBBED,"robbed: "+LowryRegard.of(b,o.getUUID(),LowryPeople.BENNY));
                 h.assertTrue(LowryRegard.of(b,a.getUUID(),LowryPeople.BENNY)==0,"not by the one who fed Daniel");})
+            .thenSucceed();
+    }
+
+    /** On day 2 Odile hands the count to the reader nearest her, once. */
+    @GameTest(template="empty",batch="until_evening_camp_count_handed",timeoutTicks=4000)
+    public static void odileHandsOverTheCount(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];
+        UntilEveningPeopleTests.insideAll(h,f,c,"count")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.dawnNow(f.level(P),b);h.assertTrue(UntilEvening.day(b)==1,"day 2");for(var p:c)if(p.isSleeping())p.stopSleeping();})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.ODILE),"Odile in her seat"))
+            .thenExecute(()->{var l=f.level(P);var b=f.base(P);var o=LowryPeople.find(l,b,LowryPeople.ODILE);
+                c[0].teleportTo(l,o.getX()+(o.getX()-b.getX()<0?1:-1),o.getY(),o.getZ(),java.util.Set.of(),0,0);
+                c[1].teleportTo(l,b.getX()+14.5,b.getY(),b.getZ()-158.5,java.util.Set.of(),0,0);
+                UntilEvening.skip(l,b,LowryCount.AT);})
+            .thenWaitUntil(()->h.assertTrue(LowryCount.handed(f.base(P)),"handed"))
+            .thenExecute(()->{var o=LowryPeople.find(f.level(P),f.base(P),LowryPeople.ODILE);
+                h.assertTrue(counts(c[0])==1&&counts(c[1])==0,"to the nearer reader: "+counts(c[0])+", "+counts(c[1]));
+                h.assertTrue(o!=null&&o.saidWithin(LowryTexts.COUNT_HANDED,100),"Odile said so");})
+            .thenIdle(40)
+            .thenExecute(()->h.assertTrue(counts(c[0])==1&&counts(c[1])==0,"only once: "+counts(c[0])+", "+counts(c[1])))
+            .thenSucceed();
+    }
+    /** How many counts a reader carries. */
+    static int counts(ServerPlayer p){return UntilEveningTradeTests.count(p,LowryRegistry.COUNT.get());}
+    /** The page the count opens on, as text, read by {@code p} from what they hold. */
+    static String page(ServerPlayer p){
+        LowryCount.read(p,net.minecraft.world.InteractionHand.MAIN_HAND);
+        var book=p.getMainHandItem().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+        if(book==null)return "";var out=new StringBuilder();for(var pg:book.pages())out.append(pg.raw().getString()).append('\n');return out.toString();
+    }
+    /** The count says how each of the six is, who is gone and on what day, and what is in the box. */
+    @GameTest(template="empty",batch="until_evening_camp_count_says",timeoutTicks=4000)
+    public static void theCountSaysHowTheyAre(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"count_says")
+            .thenExecute(()->{var b=f.base(P);dawns(f,3);LowryBox.need(b,LowryPeople.ODILE,0);dawns(f,1);if(c[0].isSleeping())c[0].stopSleeping();
+                h.assertTrue(LowryDeaths.diedOn(b,LowryPeople.ODILE)==4,"Odile gone on day 10: "+LowryDeaths.diedOn(b,LowryPeople.ODILE));
+                LowryBox.need(b,LowryPeople.WALT,5);UntilEveningTheftTests.topUp(f,c[0],6);
+                c[0].setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(LowryRegistry.COUNT.get()));
+                var text=page(c[0]);
+                h.assertTrue(text.contains("Walt - weak"),"Walt weak: "+text);
+                h.assertTrue(text.contains("Odile - gone, day 10"),"Odile gone: "+text);
+                h.assertTrue(text.contains("In Odile's hand to day 10. In yours after."),"whose hand: "+text);
+                h.assertTrue(text.contains("In the box:"),"the box: "+text);})
+            .thenSucceed();
+    }
+    /** The count passes from hand to hand: dropped by one reader and picked up by the other, it opens for them, the same. */
+    @GameTest(template="empty",batch="until_evening_camp_count_any",timeoutTicks=4000)
+    public static void anyReaderCanReadIt(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var first=new String[1];
+        UntilEveningPeopleTests.insideAll(h,f,c,"count_any")
+            .thenExecute(()->{var p=c[0];var d=f.data();var own=f.own(p,P);
+                p.getInventory().selected=0;p.getInventory().setItem(0,net.minecraft.world.item.ItemStack.EMPTY);
+                LowryThings.lend(p,new net.minecraft.world.item.ItemStack(LowryRegistry.COUNT.get()),own.getLong("LowryRun"),own);LiteraryVignettes.save(d,p.getUUID(),P,own);
+                int slot=-1;var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(LowryRegistry.COUNT.get()))slot=i;
+                h.assertTrue(slot>=0,"the count in hand");if(slot!=0){inv.setItem(0,inv.getItem(slot));inv.setItem(slot,net.minecraft.world.item.ItemStack.EMPTY);}
+                first[0]=page(p);
+                // Dropped as a reader drops a thing, and touched by the other, as a walk over it would.
+                var l=f.level(P);var item=new net.minecraft.world.entity.item.ItemEntity(l,p.getX(),p.getY(),p.getZ(),inv.getItem(0).copy());inv.setItem(0,net.minecraft.world.item.ItemStack.EMPTY);
+                var toss=new net.neoforged.neoforge.event.entity.item.ItemTossEvent(item,p);net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(toss);
+                h.assertFalse(toss.isCanceled(),"the count can be set down");
+                l.addFreshEntity(item);item.setNoPickUpDelay();c[1].teleportTo(l,p.getX(),p.getY(),p.getZ(),java.util.Set.of(),0,0);item.playerTouch(c[1]);})
+            .thenWaitUntil(()->h.assertTrue(counts(c[1])==1&&counts(c[0])==0,"picked up by the other: "+counts(c[1])+", "+counts(c[0])))
+            .thenExecute(()->{var p=c[1];var inv=p.getInventory();
+                for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(LowryRegistry.COUNT.get())){var s=inv.getItem(i);inv.setItem(i,net.minecraft.world.item.ItemStack.EMPTY);p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,s);break;}
+                var text=page(p);
+                h.assertTrue(!first[0].isEmpty()&&text.equals(first[0]),"the same page: "+text+" / "+first[0]);})
             .thenSucceed();
     }
 }

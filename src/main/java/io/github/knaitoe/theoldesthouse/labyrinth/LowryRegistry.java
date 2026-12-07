@@ -51,6 +51,8 @@ public final class LowryRegistry {
         RUDD_CANDY=ITEMS.registerSimpleItem("lowry_rudd_candy",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(4).saturationModifier(.3F).build())),
         NUTS=ITEMS.registerSimpleItem("lowry_nuts",new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(1).saturationModifier(.1F).build()));
     /** 0.4.774: a can of soda from the machines, drunk. */
+    /** 0.4.788: the count (LowryCount). */
+    public static final DeferredItem<LowryCount> COUNT=ITEMS.registerItem("lowry_count",LowryCount::new,new Item.Properties().stacksTo(1));
     public static final DeferredItem<Soda> SODA=ITEMS.registerItem("lowry_soda",Soda::new,new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(1).saturationModifier(.1F).build()));
     public static final DeferredItem<Coffee> COFFEE=ITEMS.registerItem("lowry_coffee",Coffee::new,new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(2).saturationModifier(.1F).alwaysEdible().build()));
     private static DeferredHolder<SoundEvent,SoundEvent> sound(String id){return SOUNDS.register(id,()->SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,id)));}

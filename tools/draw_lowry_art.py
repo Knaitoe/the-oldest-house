@@ -711,6 +711,17 @@ def item_route_map():
     return im
 
 
+def item_count():
+    im = clear()
+    fill(im, 3, 2, 13, 14, '#ece6d2')                       # a sheet off the back of the route map, folded once
+    line(im, 8, 2, 8, 13, '#cfc8b2')                        # the fold
+    line(im, 4, 6, 7, 3, '#e4bcb2'); line(im, 4, 11, 7, 8, '#bcc6d8')   # the map's highways, faint through the paper
+    for y in (4, 6, 8, 10, 12):
+        line(im, 9, y, 12, y, '#5a5a62')                    # names and words, in pencil
+    dot(im, 12, 13, '#d8d0ba')                              # a corner soft from handling
+    return im
+
+
 def item_letter():
     im = clear()
     fill(im, 2, 4, 14, 12, '#ece6d4')                       # an envelope, soft from a pocket
@@ -842,7 +853,8 @@ ITEMS = {'lowry_ticket': (item_ticket, 'Ticket'), 'lowry_quarter': (item_quarter
          'lowry_crackers': (item_crackers, 'Crackers'), 'lowry_nuts': (item_nuts, 'Peanuts'), 'lowry_soda': (item_soda, 'Soda'),
          'lowry_coat': (item_coat, 'Coat'), 'lowry_cigarettes': (item_cigarettes, 'Cigarettes'), 'lowry_paperback': (item_paperback, 'Paperback'),
          'lowry_key': (item_key, 'Key'), 'lowry_route_map': (item_route_map, 'Route map'), 'lowry_letter': (item_letter, 'Letter'),
-         'lowry_plate': (item_plate, 'Plate'), 'lowry_stub': (item_stub, 'Ticket stub'), 'lowry_rudd_candy': (item_rudd_candy, 'Starlite bar')}
+         'lowry_plate': (item_plate, 'Plate'), 'lowry_stub': (item_stub, 'Ticket stub'), 'lowry_rudd_candy': (item_rudd_candy, 'Starlite bar'),
+         'lowry_count': (item_count, 'The count')}
 
 
 def textures():
