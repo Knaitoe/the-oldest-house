@@ -40,6 +40,8 @@ public final class LowrySite {
     public static final BlockPos INSIDE_BAY_DOOR=READERS_BAY_DOOR.offset(1,0,-2);
     /** The front door leaf that opens (its drifted twin is west of it), the cut's end, the staff door into the break room. */
     public static final BlockPos FRONT_LEAF=new BlockPos(0,0,-180),CUT_END=new BlockPos(-24,0,-196),STAFF_DOOR=new BlockPos(-16,0,-167);
+    /** 0.4.795: the field of snow past the cut's end, open to the sky, which the reader walks in place (LowrySnow). */
+    public static final BoundingBox WHITE=new BoundingBox(-47,0,-199,-25,4,-186);
     /** The board's day cell, the clock, the ticket window's shutter and its bell. */
     public static final BlockPos BOARD_DAY=new BlockPos(4,3,-179),CLOCK=new BlockPos(-6,4,-179),SHUTTER=new BlockPos(16,1,-169),BELL=new BlockPos(15,1,-170);
     /** The phones on the east wall, the working one first. */
@@ -139,6 +141,8 @@ public final class LowrySite {
         // The cut through the drift from the front door: north, then west, one wide, to the drift where it stops.
         fill(l,b,0,0,-196,0,4,-181,Blocks.AIR);
         fill(l,b,CUT_END.getX(),0,-196,-1,4,-196,Blocks.AIR);
+        // 0.4.795: and past its end, the field of snow (LowrySnow).
+        fill(l,b,WHITE.minX(),WHITE.minY(),WHITE.minZ(),WHITE.maxX(),WHITE.maxY(),WHITE.maxZ(),Blocks.AIR);
         kiosk(l,b);
         for(var c:new BlockPos[]{R,K,B})LowryCoach.build(l,b.offset(c),LowryCoach.Variant.INTERIOR);
         // 0.4.777: R's dash has a clock (LowryOut).

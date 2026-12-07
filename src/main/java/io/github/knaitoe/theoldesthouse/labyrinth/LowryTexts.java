@@ -330,6 +330,23 @@ public final class LowryTexts {
      * them answers, Dena walks the first out and Cope the second; a hand on Cope or Dena while they are at it. */
     public static final String ADA_NOT_EAT="I can't. I sat with her.",CORLISS_UP="Up. The three of you. You're coming with us.",
         CORLISS_NO="No. Not like this.",CORLISS_WALK="You. Walk.",CORLISS_NOW="Now you.",CORLISS_NIGHT="This isn't yours. Go back to your chair.";
+    /** 0.4.795 (LowryBlows): a blow on one of the six, answered: the boy, his mother for him, one who is down, Walt and Odile pleading, Benny
+     * calling Ro, Ro and Mrs. Tran hitting back. */
+    /** 0.4.795: a blow on one of the other camps: they call Cope; he answers the reader, who is told; the driver, the clerk and Lonnie. */
+    public static final String CALL_COPE="Cope!",COPE_ANSWER="Nobody hits anybody in here but me.",
+        COPE_BEATEN="Cope puts you on the floor where you stood, and leaves you there.",BLOW_HEY="Hey! Cut that out.",
+        READER_DOWN="You go down on the floor, and stay there a while.";
+    public static final String DANIEL_CRY="Mom!",TRAN_FOR_HIM="Don't you touch him.",BLOWS_DOWN="Enough. Please. Enough.",
+        BENNY_CALLS="Ro! Get over here.",HIT_BACK="Try that again.",TRAN_BACK="Keep your hands to yourself.";
+    public static final String[] WALT_PLEAS={"Please. I'm sick, can't you see that?","Not in front of the boy.","What did I ever do to you?"},
+        ODILE_PLEAS={"Stop it. Stop.","Whatever you want, take it.","Please. We're all cold."};
+    /** 0.4.795: one a reader beat to death, as the account names them: the named by name, the other camps' crowd by their camp. */
+    public static String killed(int who){
+        if(who>=LowryPeople.CORLISS_A&&who<=LowryPeople.CORLISS_C)return "one of Corliss's people";
+        if(who==LowryPeople.SUMNER_A||who==LowryPeople.SUMNER_B)return "one of the Sumner Falls people";
+        if(who>=LowryPeople.WALKER&&who<=LowryPeople.GANNETT_D)return "one of the people in the back rows";
+        return who>=0&&who<NAMES.length?NAMES[who]:"somebody";
+    }
     public static final String PICK_PROMPT="They have all stopped what they were doing. They are looking at you.",PICK_GIVE="Give your leave",PICK_REFUSE="Refuse";
     static final String CLAIM="You can't lift it between you. We'll take it.",CLAIM_OFF="Get off it. It's ours now.",
         CLAIM_BEATEN="You get in their way. They put you down and carry it past you.";

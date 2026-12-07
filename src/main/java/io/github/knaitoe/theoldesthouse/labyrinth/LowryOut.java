@@ -29,10 +29,8 @@ import net.minecraft.world.phys.Vec3;
  * leaving puts their food bar back and takes back what is lent, as any leaving does. When the last reader on the roll is out the stay is
  * over: the copy is tidied and its saved stay forgotten.
  * <p>
- * The cut: from day 2 a living committed reader past its bend walks into the white, and {@link #CUT_WHITE} later is in the hall they
- * came from, as somebody who left: their ending kept ("walked_the_cut") and the walk counted (own "WalkedCut"), neither forgotten; they
- * are off the stay's roll and the stay forgets them, as a new ride would. The rest of the party's stay goes on; with nobody left on the
- * roll it is over.
+ * The cut: from day 2 a living committed reader past its bend is in the snow ({@link LowrySnow}, 0.4.795, which retired 0.4.777's
+ * walk into the white and back to the hall with nothing resolved).
  */
 public final class LowryOut {
     private LowryOut(){}
@@ -56,10 +54,6 @@ public final class LowryOut {
     /** Whether {@code who} is Rudd, turned round to the readers, to be left as he is. */
     static boolean busy(UntilEvening.Run r,int who){return who==LowryPeople.RUDD&&r.leg==LowryRide.Leg.OUT&&!r.offered.isEmpty();}
     private static boolean living(ServerPlayer p){return p.isAlive()&&!p.isSpectator();}
-    /** How long the white takes past the cut's bend before the reader is in the hall. */
-    public static final int CUT_WHITE=40;
-    /** The ending of a reader who walks the cut. */
-    public static final String WALKED="walked_the_cut";
     /** Where the cut's bend is passed, from the base: round it and out of sight of the leaf. */
     static final int BEND_X=-18,BEND_Z=-192;
     /** Whether a point is past the cut's bend, from a copy's base. */
@@ -67,7 +61,8 @@ public final class LowryOut {
 
     /** Each tick of a copy (UntilEvening): boarding B and its door after the doors; Rudd's candy and the way out on the road out. */
     static void tick(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
-        if(r.bayDown&&r.day>=1&&r.leg==LowryRide.Leg.AT_BAY)cut(l,r,in);
+        // 0.4.795: the cut goes on into the snow (LowrySnow).
+        LowrySnow.tick(l,r,in);
         if(r.leg==LowryRide.Leg.AT_BAY&&r.doorsAt>=0)bay(l,r,in);
         else if(r.leg==LowryRide.Leg.OUT)road(l,r,in);
     }
@@ -170,31 +165,6 @@ public final class LowryOut {
     static void morning(MinecraftServer s,long rideDay){
         if(rideDay<0)return;var w=s.overworld();long at=(rideDay+1)*24000L+1000;
         if(w.getDayTime()<at)w.setDayTime(at);
-    }
-
-    // ------------------------------------------------------------------------------------------------ the cut
-    private static void cut(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
-        for(var p:in){
-            var id=p.getUUID();
-            if(!r.committed.contains(id)||!living(p)||!pastTheBend(r.base,p.position())){r.cutAt.remove(id);continue;}
-            long at=r.cutAt.computeIfAbsent(id,k->r.now);
-            if(r.now-at>=CUT_WHITE)walked(l,r,p);
-        }
-    }
-    /** The white over, the House takes the reader back to the hall, and the stay lets them go. */
-    private static void walked(ServerLevel l,UntilEvening.Run r,ServerPlayer p){
-        if(LabyrinthDoors.isBusy(p)||!(LabyrinthDoors.finishTakeAndReturn(p,UntilEvening.PLACE)||LabyrinthDoors.sendBack(p,4,10,24,q->{})))return;
-        if(Talk.waiting(p))Talk.close(p);
-        var d=LabyrinthData.get(l.getServer());var own=own(d,p);
-        UntilEvening.forget(own);own.putString(ENDING,WALKED);own.putInt("WalkedCut",own.getInt("WalkedCut")+1);
-        LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
-        // 0.4.778: each other reader on the roll keeps who went down the cut, and on which day of the board, online or not (LowryPeople
-        // says so to them; LowryAccount writes it).
-        String name=p.getGameProfile().getName();int board=LowryAccount.board(r.day);
-        for(var id:r.roll)if(!id.equals(p.getUUID())){var theirs=LiteraryVignettes.personal(d,id,UntilEvening.PLACE);var went=theirs.getCompound("WentDown");
-            went.putInt(name,board);theirs.put("WentDown",went);LiteraryVignettes.save(d,id,UntilEvening.PLACE,theirs);}
-        UntilEvening.letGo(r,p.getUUID());UntilEvening.save(l,r);
-        if(r.roll.isEmpty())r.ended=true;
     }
 
     // ------------------------------------------------------------------------------------------------ R's fittings

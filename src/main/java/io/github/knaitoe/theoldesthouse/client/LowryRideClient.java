@@ -4,7 +4,6 @@ import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
 import io.github.knaitoe.theoldesthouse.labyrinth.LowryBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.LowryCoach;
-import io.github.knaitoe.theoldesthouse.labyrinth.LowryOut;
 import io.github.knaitoe.theoldesthouse.labyrinth.LowryRegistry;
 import io.github.knaitoe.theoldesthouse.labyrinth.LowryRide;
 import io.github.knaitoe.theoldesthouse.labyrinth.LowrySite;
@@ -84,8 +83,6 @@ public final class LowryRideClient {
         if(!inPlace(b,me.position())){if(now-received>40)clear();return;}
         leg=leg(r);legTicks=(int)Mth.clamp(now-r.legStart(),0,Integer.MAX_VALUE);sinceShut=r.doorShutAt()<0?-1:(int)Mth.clamp(now-r.doorShutAt(),0,Integer.MAX_VALUE);
         speed=LowryRide.speed(leg,legTicks);distance=LowryRide.distance(leg,legTicks);
-        // 0.4.777: past the cut's bend the snow comes down white (LowryOut).
-        cutWhite=LowryOut.pastTheBend(b,me.position())?Math.min(1F,cutWhite+1F/LowryOut.CUT_WHITE):0;
         float white=white();
         boolean aboard=LowryCoach.aboard(r.coachOrigin(),me.position());
         var eye=BlockPos.containing(me.getEyePosition());boolean outdoors=mc.level.canSeeSky(eye);
@@ -206,15 +203,17 @@ public final class LowryRideClient {
     }
 
     // ------------------------------------------------------------------ fog
-    /** 0.4.777: how white it has come down past the cut's bend. */
-    private static float cutWhite;
-    private static float white(){return ride==null?0:Math.max(cutWhite,(float)LowryRide.whiteout(leg,legTicks,sinceShut));}
+    /** 0.4.795: in the snow past the cut it is all white (LowrySnowClient). */
+    private static float white(){return ride==null?0:LowrySnowClient.active()?1:(float)LowryRide.whiteout(leg,legTicks,sinceShut);}
     @SubscribeEvent public static void fog(ViewportEvent.RenderFog e){
+        // 0.4.795: the snow past the cut closes in by how far they have walked (LowrySnowClient).
+        if(LowrySnowClient.active()){float end=LowrySnowClient.fogEnd(OUT_END);e.setNearPlaneDistance(0);e.setFarPlaneDistance(e.getMode()==FogRenderer.FogMode.FOG_SKY?end*.5F:end);e.setCanceled(true);return;}
         if(fog==Fog.NONE||ride==null)return;
         float w=white();float end=Mth.lerp(w,leg==LowryRide.Leg.OUT?DAY_END:fog==Fog.RIDING?RIDING_END:OUT_END,WHITE_END);
         e.setNearPlaneDistance(0);e.setFarPlaneDistance(e.getMode()==FogRenderer.FogMode.FOG_SKY?end*.5F:end);e.setCanceled(true);
     }
     @SubscribeEvent public static void fog(ViewportEvent.ComputeFogColor e){
+        if(LowrySnowClient.active()){e.setRed(WHITE_COLOR[0]);e.setGreen(WHITE_COLOR[1]);e.setBlue(WHITE_COLOR[2]);return;}
         if(fog==Fog.NONE||ride==null)return;float w=white();var c=leg==LowryRide.Leg.OUT?DAY_COLOR:OUT_COLOR;
         e.setRed(Mth.lerp(w,c[0],WHITE_COLOR[0]));e.setGreen(Mth.lerp(w,c[1],WHITE_COLOR[1]));e.setBlue(Mth.lerp(w,c[2],WHITE_COLOR[2]));
     }

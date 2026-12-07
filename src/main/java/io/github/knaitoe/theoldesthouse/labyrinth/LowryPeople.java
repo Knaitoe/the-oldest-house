@@ -127,10 +127,14 @@ public final class LowryPeople {
      * each by who: the place in the low two, the slot above; and {@code cut}, a mask of the bodies cut. */
     /** 0.4.792: {@code lonnie}, where Lonnie is in being put off the coach (LowryLonnie): his stage, and the seat he took. */
     /** 0.4.793: {@code beaten}, the six beaten down until the dawn in the low six bits and those beaten to death eight above (LowryBeat). */
-    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating,long lies,long cut,long moved,int lonnie,int beaten){
+    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating,long lies,long cut,long moved,int lonnie,int beaten,long struck){
         /** A state with nobody beaten. */
         public State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating,long lies,long cut,long moved,int lonnie){
-            this(leg,off,day,walked,evening,gone,doors,bodies,thin,how,eating,lies,cut,moved,lonnie,0);
+            this(leg,off,day,walked,evening,gone,doors,bodies,thin,how,eating,lies,cut,moved,lonnie,0,0L);
+        }
+        /** 0.4.795: a state with nobody struck down by a reader (LowryBlows). */
+        public State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating,long lies,long cut,long moved,int lonnie,int beaten){
+            this(leg,off,day,walked,evening,gone,doors,bodies,thin,how,eating,lies,cut,moved,lonnie,beaten,0L);
         }
     }
     /** 0.4.789: {@code how} with all six well. */
@@ -179,6 +183,8 @@ public final class LowryPeople {
         // their chair until they are carried (LowryHours).
         // 0.4.789: until it is moved, to the back room's floor or out into the cut (LowryScenes), where it lies cut if it was.
         if((s.gone()>>>who&1L)!=0){
+            // 0.4.795: one of the other camps' crowd a reader beat to death, on the floor in front of their chair until the dawn (LowryBlows).
+            if(!ashby(who)&&(s.struck()>>>(who+LowryBlows.DEAD)&1L)!=0){var c=cell(s.day()==0?0:1,who);return c==null?null:LowryBlows.downAt(c,FLOOR);}
             // 0.4.791: Ruth, Gil and Ada slumped where they sat until they are moved, then at their places (LowryScenes).
             if(LowryScenes.scripted(who)){
                 if(!s.off()||s.leg()!=LowryRide.Leg.AT_BAY||!LowryScenes.shown(who,s.day()))return null;
@@ -219,11 +225,15 @@ public final class LowryPeople {
         if(s.day()>=LowryStaff.BROKEN_ON&&camp(who)==Camp.CORLISS){var in=LowryStaff.spot(who,s.evening(),s.day());if(in!=null)return in;}
         var c=s.day()==0?DAY1[who]:DAY2[who];
         // 0.4.794: the other camps eat in their seats too (LowryGannett).
+        // 0.4.795: one of them a reader beat down lies on the floor in front of their chair until the dawn (LowryBlows).
+        if(!ashby(who)&&(s.struck()>>>who&1L)!=0)return LowryBlows.downAt(c,DOWN);
         if(!ashby(who))return s.evening()?rest(c,who):seat(c,(s.eating()>>>who&1L)!=0?EAT:gesture(who));
         // 0.4.789: the six sit by how they are. The failing and the dying shiver, and cannot sleep for it; the weak lie curled across their
         // own chair's two seats by day; those with something to eat at midday eat it where they sit.
         // 0.4.793: one beaten down lies where they fell until the dawn, evening or not (LowryBeat).
         if((s.beaten()>>>who&1)!=0)return LowryBeat.fellAt(who);
+        // 0.4.795: the boy, after a blow, by his mother (LowryBlows).
+        if(who==DANIEL&&(s.struck()>>>DANIEL&1L)!=0){var by=LowryBlows.hideAt(s);if(by!=null)return by;}
         int how=s.how()>>>(3*who)&7;boolean cold=how<=LowryCamp.FAILING;
         if(s.evening())return cold?seat(c,SHIVER):rest(c,who);
         if(how==LowryCamp.WEAK)return across(c);

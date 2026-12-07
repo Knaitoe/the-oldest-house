@@ -1,0 +1,208 @@
+package io.github.knaitoe.theoldesthouse.gametest;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.gametest.*;
+
+/**
+ * 0.4.795, Until Evening, the camp, part 6, Task 1: blows on the six. Nobody has a health bar: enough blows put one down, more while
+ * they are down kill them, and they answer by temperament. Daniel is never hurt. No blow sends the reader home.
+ */
+@GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening") @PrefixGameTestTemplate(false)
+public final class UntilEveningBlowsTests {
+    private UntilEveningBlowsTests(){}
+    private static final LabyrinthPlace P=LabyrinthPlace.UNTIL_EVENING;
+    @AfterBatch(batch="until_evening_blows_kill") public static void kill(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_weak") public static void weak(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_up") public static void up(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_boy") public static void boy(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_gap") public static void gap(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_answer") public static void answer(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_scene") public static void scene(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_cope") public static void cope(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_crowd") public static void crowd(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_catch") public static void caught(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_readers") public static void readers(ServerLevel l){UntilEveningTests.close();}
+
+    /** A blow as the game lands it: the reader's attack on them. */
+    static void blow(LiteraryTests.Fixture f,ServerPlayer p,int who){
+        var a=LowryPeople.find(f.level(P),f.base(P),who);if(a!=null)a.hurt(f.level(P).damageSources().playerAttack(p),4F);
+    }
+    /** {@code n} blows on {@code who}, one each {@link LowryBlows#GAP} and a tick. */
+    static GameTestSequence blows(GameTestSequence s,LiteraryTests.Fixture f,ServerPlayer[] c,int who,int n){
+        for(int i=0;i<n;i++)s=s.thenExecute(()->blow(f,c[0],who)).thenIdle(LowryBlows.GAP+1);
+        return s;
+    }
+    /** On day 7, everyone strong, the reader standing in front of {@code who}'s row. */
+    static GameTestSequence day7(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix,int who){
+        return UntilEveningPeopleTests.inside(h,f,c,prefix)
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(f.level(P),b,3);UntilEveningCarryTests.allStrong(b);})
+            .thenIdle(2)
+            .thenExecute(()->{var at=LowryBeat.fellAt(who).at();UntilEveningStaffTests.at(f,c[0],at.x+1,at.z);LowryHunger.gauge(c[0],16);});
+    }
+
+    @GameTest(template="empty",batch="until_evening_blows_kill",timeoutTicks=4000)
+    public static void blowsPutDownThenKill(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int ro=LowryPeople.RO;
+        var s=day7(h,f,c,"blowskill",ro);
+        s=blows(s,f,c,ro,LowryBlows.DOWN_AT);
+        s=s.thenExecute(()->{var b=f.base(P);h.assertTrue(LowryBeat.downed(b,ro),"down after "+LowryBlows.DOWN_AT+": "+LowryBlows.hits(b,ro));
+            h.assertFalse(LowryDeaths.gone(b,ro),"not yet dead");});
+        s=blows(s,f,c,ro,LowryBlows.KILL_AT);
+        s.thenExecute(()->{var b=f.base(P);var p=c[0];
+                h.assertTrue(LowryDeaths.cause(b,ro)==LowryDeaths.STRUCK,"struck to death: "+LowryDeaths.cause(b,ro));
+                h.assertTrue(p.getGameProfile().getName().equals(LowryBlows.killer(b,ro)),"the camp keeps who: "+LowryBlows.killer(b,ro));
+                var list=f.own(p,P).getList("KilledList",10);
+                h.assertTrue(f.own(p,P).getInt("Killed")==1&&list.size()==1&&list.getCompound(0).getString("Name").equals("Ro")&&list.getCompound(0).getInt("Day")==7,"theirs to keep: "+f.own(p,P));
+                h.assertTrue(LiteraryVignettes.inside(p,P),"still at Lowry");
+                h.assertTrue(LowryBeat.fell(b,ro),"lies where he fell");})
+            .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="until_evening_blows_weak",timeoutTicks=3000)
+    public static void weakGoesDownSooner(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int ro=LowryPeople.RO;
+        var s=day7(h,f,c,"blowsweak",ro).thenExecute(()->UntilEveningCarryTests.strong(f.base(P),ro,5));
+        s=blows(s,f,c,ro,LowryBlows.WEAK_DOWN);
+        s.thenExecute(()->h.assertTrue(LowryBeat.downed(f.base(P),ro),"down sooner")).thenSucceed();
+    }
+
+    /** Twenty blows each: Benny and, before the night after day 17, Walt go down and live. */
+    @GameTest(template="empty",batch="until_evening_blows_up",timeoutTicks=8000)
+    public static void bennyAndWaltGetUp(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        var s=day7(h,f,c,"blowsup",LowryPeople.BENNY);
+        s=blows(s,f,c,LowryPeople.BENNY,20);
+        s=s.thenExecute(()->{var at=LowryBeat.fellAt(LowryPeople.WALT).at();UntilEveningStaffTests.at(f,c[0],at.x+1,at.z);});
+        s=blows(s,f,c,LowryPeople.WALT,20);
+        s.thenExecute(()->{var b=f.base(P);
+                for(int w:new int[]{LowryPeople.BENNY,LowryPeople.WALT}){h.assertTrue(LowryBeat.downed(b,w),"down: "+w);h.assertFalse(LowryDeaths.gone(b,w),"alive: "+w);}})
+            .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="until_evening_blows_boy",timeoutTicks=3000)
+    public static void danielRunsToHisMother(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int dan=LowryPeople.DANIEL;
+        day7(h,f,c,"blowsboy",dan)
+            .thenExecute(()->blow(f,c[0],dan))
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(LowryBlows.hiding(b),"he runs to his mother");
+                h.assertFalse(LowryBeat.downed(b,dan)||LowryDeaths.gone(b,dan),"not hurt");h.assertTrue(LowryBlows.hits(b,dan)==0,"no blow counted");})
+            .thenWaitUntil(()->{var b=f.base(P);var a=LowryPeople.find(f.level(P),b,dan);var spot=LowryPeople.spot(UntilEvening.people(b),dan);
+                h.assertTrue(a!=null&&spot!=null&&a.position().distanceTo(spot.at().add(b.getX(),b.getY(),b.getZ()))<.3,"by his mother");})
+            .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="until_evening_blows_gap",timeoutTicks=3000)
+    public static void oneBlowAHalfSecond(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int od=LowryPeople.ODILE;
+        day7(h,f,c,"blowsgap",od)
+            .thenExecute(()->{for(int i=0;i<3;i++)blow(f,c[0],od);h.assertTrue(LowryBlows.hits(f.base(P),od)==1,"one counted: "+LowryBlows.hits(f.base(P),od));})
+            .thenIdle(LowryBlows.GAP+1)
+            .thenExecute(()->{blow(f,c[0],od);h.assertTrue(LowryBlows.hits(f.base(P),od)==2,"the next counts");})
+            .thenSucceed();
+    }
+
+    @GameTest(template="empty",batch="until_evening_blows_answer",timeoutTicks=3000)
+    public static void theyAnswer(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        day7(h,f,c,"blowsanswer",LowryPeople.RO)
+            .thenExecute(()->{var b=f.base(P);int before=LowryRegard.of(b,c[0].getUUID(),LowryPeople.RO);blow(f,c[0],LowryPeople.RO);
+                var ro=LowryPeople.find(f.level(P),b,LowryPeople.RO);
+                h.assertTrue(ro!=null&&ro.saidWithin(LowryTexts.HIT_BACK,40),"Ro hits back");
+                h.assertTrue(LowryHunger.gauge(c[0])==16-1,"the reader hit: "+LowryHunger.gauge(c[0]));
+                h.assertTrue(LowryRegard.of(b,c[0].getUUID(),LowryPeople.RO)<before,"he thinks less of them");
+                var at=LowryBeat.fellAt(LowryPeople.WALT).at();UntilEveningStaffTests.at(f,c[0],at.x+1,at.z);})
+            .thenIdle(LowryBlows.GAP+1)
+            .thenExecute(()->{blow(f,c[0],LowryPeople.WALT);var walt=LowryPeople.find(f.level(P),f.base(P),LowryPeople.WALT);
+                boolean pled=false;for(var line:LowryTexts.WALT_PLEAS)pled|=walt!=null&&walt.saidWithin(line,40);h.assertTrue(pled,"Walt pleads");})
+            .thenSucceed();
+    }
+
+    /** One in a scene takes the blow, and is not walked off it: Odile, being beaten by Ro, struck past being downed, is still in the
+     * beating, and is not downed by the reader's blows. */
+    @GameTest(template="empty",batch="until_evening_blows_scene",timeoutTicks=5000)
+    public static void aBlowDuringABeating(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int od=LowryPeople.ODILE;
+        var s=day7(h,f,c,"blowsscene",od)
+            .thenExecute(()->h.assertTrue(LowryBeat.beat(f.base(P),od,new int[]{LowryPeople.RO},false),"queued"))
+            .thenWaitUntil(()->{var b=f.base(P);h.assertTrue(LowryBeat.beatings(b)==1&&LowryBeat.beating(b,0)[1]==LowryBeat.BLOWING,"the blows falling");});
+        s=blows(s,f,c,od,LowryBlows.DOWN_AT+1);
+        s.thenExecute(()->{var b=f.base(P);h.assertTrue(LowryBlows.hits(b,od)==LowryBlows.DOWN_AT+1,"counted: "+LowryBlows.hits(b,od));
+                h.assertFalse(LowryBeat.downed(b,od),"not downed by them while in it");h.assertTrue(LowryBeat.beatings(b)==1,"still in it");})
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ Task 2: the other camps answer
+    /** On day 7, everyone strong, the reader in front of {@code who}'s chair, one of the other camps. */
+    static GameTestSequence nearOther(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix,int who){
+        return UntilEveningPeopleTests.inside(h,f,c,prefix)
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(f.level(P),b,3);UntilEveningCarryTests.allStrong(b);})
+            .thenIdle(2)
+            .thenExecute(()->{var at=LowryBlows.frontOf(who);UntilEveningStaffTests.at(f,c[0],at.x,at.z);LowryHunger.gauge(c[0],16);});
+    }
+
+    /** Gil struck: down, and up at the dawn; Cope comes and beats the reader down, and lets them up. */
+    @GameTest(template="empty",batch="until_evening_blows_cope",timeoutTicks=4000)
+    public static void copeAnswersForTheirCamp(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int gil=LowryPeople.GIL;
+        var s=nearOther(h,f,c,"blowscope",gil);
+        s=blows(s,f,c,gil,LowryBlows.DOWN_AT);
+        s.thenExecute(()->{var b=f.base(P);h.assertTrue(LowryBlows.down(b,gil),"Gil down");
+                h.assertTrue(LowryBeat.beatings(b)==1&&LowryBeat.beating(b,0)[0]==-2,"Cope comes for the reader");})
+            .thenWaitUntil(()->h.assertTrue(LowryBeat.beatings(f.base(P))==0,"done with them"))
+            .thenExecute(()->{var b=f.base(P);var p=c[0];
+                h.assertTrue(LowryHunger.gauge(p)==16-LowryBeat.BEATEN_DOWN,"beaten down: "+LowryHunger.gauge(p));
+                h.assertTrue(p.getForcedPose()==null,"let up");h.assertFalse(LowryDeaths.gone(b,gil),"Gil lives");
+                var spot=LowryPeople.spot(UntilEvening.people(b),gil);h.assertTrue(spot!=null&&spot.gesture()==LowryPeople.DOWN,"Gil on the floor: "+spot);})
+            .thenSucceed();
+    }
+
+    /** One of the back rows' crowd struck to death: on the floor in front of his chair, and the reader's to keep. */
+    @GameTest(template="empty",batch="until_evening_blows_crowd",timeoutTicks=4000)
+    public static void theCrowdCanBeKilled(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int gc=LowryPeople.GANNETT_C;
+        var s=nearOther(h,f,c,"blowscrowd",gc);
+        s=blows(s,f,c,gc,LowryBlows.DOWN_AT+LowryBlows.KILL_AT);
+        s.thenExecute(()->{var b=f.base(P);
+                h.assertTrue(LowryDeaths.cause(b,gc)==LowryDeaths.STRUCK,"struck to death: "+LowryDeaths.cause(b,gc));
+                var spot=LowryPeople.spot(UntilEvening.people(b),gc);h.assertTrue(spot!=null&&spot.gesture()==LowryPeople.FLOOR,"on the floor: "+spot);
+                var list=f.own(c[0],P).getList("KilledList",10);h.assertTrue(list.size()==1&&list.getCompound(0).getString("Name").equals(LowryTexts.killed(gc)),"theirs: "+list);})
+            .thenSucceed();
+    }
+
+    /** The reader walks off while Cope comes: he catches them where they struck. */
+    @GameTest(template="empty",batch="until_evening_blows_catch",timeoutTicks=4000)
+    public static void copeCatchesThem(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int gil=LowryPeople.GIL;var where=new net.minecraft.world.phys.Vec3[1];
+        nearOther(h,f,c,"blowscatch",gil)
+            .thenExecute(()->{where[0]=c[0].position();blow(f,c[0],gil);UntilEveningStaffTests.at(f,c[0],4.5,-156.5);})
+            .thenWaitUntil(()->{var b=f.base(P);h.assertTrue(LowryBeat.beatings(b)==1&&LowryBeat.beating(b,0)[1]==LowryBeat.BLOWING,"the blows");})
+            .thenExecute(()->{h.assertTrue(c[0].position().distanceTo(where[0])<.3,"caught where they struck: "+c[0].position().distanceTo(where[0]));
+                h.assertTrue(c[0].getForcedPose()==net.minecraft.world.entity.Pose.SWIMMING,"held down");})
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ Task 3: readers' fights
+    /** The game's own blow from one reader on another. */
+    static boolean readerBlow(ServerPlayer from,ServerPlayer to){
+        var e=new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(to,new net.neoforged.neoforge.common.damagesource.DamageContainer(to.damageSources().playerAttack(from),6));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(e);return e.isCanceled();
+    }
+    /** Ten blows between two readers: no harm, down after {@link LowryBlows#DOWN_AT}, never dead; the six think less of the one who struck. */
+    @GameTest(template="empty",batch="until_evening_blows_readers",timeoutTicks=4000)
+    public static void readersFightToDownOnly(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var before=new int[1];
+        var s=UntilEveningPeopleTests.insideAll(h,f,c,"blowsreaders")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(f.level(P),b,3);before[0]=LowryRegard.of(b,c[0].getUUID(),LowryPeople.ODILE);});
+        for(int i=0;i<10;i++){int n=i+1;s=s.thenExecute(()->{h.assertTrue(readerBlow(c[0],c[1]),"no harm done");
+            if(n==LowryBlows.DOWN_AT)h.assertTrue(LowryBlows.readerDown(f.base(P),c[1].getUUID())&&c[1].getForcedPose()==net.minecraft.world.entity.Pose.SWIMMING,"down");}).thenIdle(LowryBlows.GAP+1);}
+        s.thenExecute(()->{var q=c[1];h.assertTrue(q.isAlive()&&q.getHealth()==q.getMaxHealth(),"unharmed: "+q.getHealth());
+                h.assertTrue(LowryRegard.of(f.base(P),c[0].getUUID(),LowryPeople.ODILE)<before[0],"Odile thinks less of the one who struck");})
+            .thenWaitUntil(()->h.assertFalse(LowryBlows.readerDown(f.base(P),c[1].getUUID()),"up again"))
+            .thenExecute(()->h.assertTrue(c[1].getForcedPose()==null,"let up"))
+            .thenSucceed();
+    }
+}

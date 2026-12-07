@@ -28,7 +28,6 @@ public final class UntilEveningOutTests {
     @AfterBatch(batch="until_evening_out_dash") public static void dash(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_out_hall") public static void hall(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_out_clock") public static void clock(ServerLevel l){UntilEveningTests.close();}
-    @AfterBatch(batch="until_evening_out_cut") public static void cut(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_out_cut_first") public static void cutFirst(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_out_clock_later") public static void clockLater(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_out_late") public static void late(ServerLevel l){UntilEveningTests.close();}
@@ -223,34 +222,7 @@ public final class UntilEveningOutTests {
             .thenSucceed();
     }
 
-    /** Past the cut's bend on day 2: the white, then the hall the reader came from, as somebody who left, with nothing lent and nothing
-     * of the stay kept of them; the other reader's stay goes on. */
-    @GameTest(template="empty",batch="until_evening_out_cut",timeoutTicks=8000)
-    public static void walkedTheCut(GameTestHelper h){
-        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var back=new Vec3[1];
-        UntilEveningPeopleTests.insideAll(h,f,c,"cut")
-            .thenExecute(()->UntilEvening.toDay(f.level(P),f.base(P),1))
-            .thenIdle(2)
-            .thenExecute(()->{var p=c[0];back[0]=UntilEveningTests.sendable(f,p);
-                var own=f.own(p,P);own.putInt("Fed",1);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);
-                h.assertTrue(anyLent(p),"the ticket, lent");
-                UntilEveningStaffTests.at(f,p,-20.5,-195.5);})
-            .thenIdle(LowryOut.CUT_WHITE/2)
-            .thenExecute(()->h.assertTrue(LiteraryVignettes.inside(c[0],P),"in the white"))
-            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
-            .thenIdle(25)
-            .thenExecute(()->{var p=c[0];var own=f.own(p,P);var b=f.base(P);
-                h.assertFalse(LiteraryVignettes.inside(p,P),"out of the place");
-                h.assertTrue(own.getString(LowryOut.ENDING).equals("walked_the_cut")&&own.getInt("WalkedCut")==1,"walked the cut: "+own.getString(LowryOut.ENDING)+" "+own.getInt("WalkedCut"));
-                h.assertFalse(anyLent(p),"nothing lent kept");
-                h.assertFalse(own.contains("Fed")||own.contains("Committed")||own.contains("LowryRun"),"the stay's record of them forgotten: "+own.getAllKeys());
-                h.assertFalse(UntilEvening.onRoll(b,p.getUUID()),"off the roll");
-                var q=c[1];
-                h.assertTrue(UntilEvening.running(b)&&UntilEvening.onRoll(b,q.getUUID())&&LiteraryVignettes.inside(q,P)&&UntilEvening.day(b)==1,"the other's stay goes on");})
-            .thenSucceed();
-    }
-
-    /** On day 1 the front leaves stay shut for a reader at them, and a reader past the bend all the same is not taken. */
+    /** On day 1 the front leaves stay shut for a reader at them, and a reader past the bend all the same is not in the snow (0.4.795). */
     @GameTest(template="empty",batch="until_evening_out_cut_first",timeoutTicks=6000)
     public static void notOnDayOne(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
@@ -259,8 +231,9 @@ public final class UntilEveningOutTests {
             .thenIdle(40)
             .thenExecute(()->{h.assertTrue(LowryBlock.stage(f.level(P).getBlockState(f.base(P).offset(LowrySite.FRONT_LEAF)))==0,"the leaves shut");
                 UntilEveningStaffTests.at(f,c[0],-20.5,-195.5);})
-            .thenIdle(LowryOut.CUT_WHITE+40)
+            .thenIdle(80)
             .thenExecute(()->{var p=c[0];h.assertTrue(LiteraryVignettes.inside(p,P)&&UntilEvening.onRoll(f.base(P),p.getUUID()),"still in the stay");
+                h.assertFalse(LowrySnow.in(f.base(P),p.getUUID()),"not in the snow");
                 h.assertFalse(f.own(p,P).contains(LowryOut.ENDING),"no ending");})
             .thenSucceed();
     }
@@ -296,7 +269,8 @@ public final class UntilEveningOutTests {
         UntilEvening.loggedIn(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(p));
     }
 
-    /** 0.4.778: one walks the cut; one of the six, living and awake, says so to the other, once, and the board's day is kept. */
+    /** 0.4.778: one walks the cut (0.4.795: into the snow, until they lie down); one of the six, living and awake, says so to the other,
+     * once, and the board's day is kept. */
     @GameTest(template="empty",batch="until_evening_out_went",timeoutTicks=8000)
     public static void theCampSpeaksOfThem(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var back=new Vec3[1];var line=new String[1];var who=new int[1];
@@ -304,6 +278,8 @@ public final class UntilEveningOutTests {
             .thenExecute(()->UntilEvening.toDay(f.level(P),f.base(P),1))
             .thenIdle(2)
             .thenExecute(()->{var p=c[0];back[0]=UntilEveningTests.sendable(f,p);line[0]=LowryTexts.wentDown(p.getGameProfile().getName());UntilEveningStaffTests.at(f,p,-20.5,-195.5);})
+            .thenWaitUntil(()->h.assertTrue(LowrySnow.in(f.base(P),c[0].getUUID()),"in the snow"))
+            .thenExecuteFor(260,()->UntilEveningSnowTests.step(c[0],-1,0))
             .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
             .thenExecute(()->{var q=c[1];var went=f.own(q,P).getCompound("WentDown");
                 h.assertTrue(went.getInt(c[0].getGameProfile().getName())==2,"kept, with the board's day: "+went);

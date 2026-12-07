@@ -13,7 +13,7 @@ public final class HouseNetwork {
     }
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("229")
+        event.registrar("230")
                 .playToClient(LowryRationPayload.TYPE,LowryRationPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.LowryRationScreen.accept(payload)))
                 .playToServer(LowryRationSetPayload.TYPE,LowryRationSetPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->{if(context.player() instanceof net.minecraft.server.level.ServerPlayer p)io.github.knaitoe.theoldesthouse.labyrinth.LowryRation.set(p,payload.day(),payload.ids(),payload.shares());}))
                 .playToClient(TetherClipPayload.TYPE,TetherClipPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.TetherClient.pulled(payload)))
@@ -42,6 +42,8 @@ public final class HouseNetwork {
                 .playToClient(SourceMarkPayload.TYPE,SourceMarkPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.SourceMarkClient.accept(payload)))
                 .playToClient(NotYetSeamsPayload.TYPE,NotYetSeamsPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.NotYetClient.seams(payload.player(),payload.seams())))
                 .playToClient(LowryRidePayload.TYPE,LowryRidePayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.LowryRideClient.accept(payload)))
+                // 0.4.795: the snow past the cut (LowrySnow).
+                .playToClient(LowrySnowPayload.TYPE,LowrySnowPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.LowrySnowClient.accept(payload)))
                 .playToClient(WaxLookPayload.TYPE,WaxLookPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.WaxClient.look(payload)))
                 .playToClient(WaxMonitorPayload.TYPE,WaxMonitorPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.WaxCameras.open(payload)))
                 .playToServer(WaxFeedPayload.TYPE,WaxFeedPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->{if(context.player() instanceof net.minecraft.server.level.ServerPlayer p)io.github.knaitoe.theoldesthouse.labyrinth.WaxMonitors.feed(p,payload.feed(),payload.note());}))

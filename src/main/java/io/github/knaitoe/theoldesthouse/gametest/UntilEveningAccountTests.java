@@ -26,7 +26,6 @@ public final class UntilEveningAccountTests {
     @AfterBatch(batch="until_evening_account_hands") public static void hands(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_account_room") public static void room(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_account_once") public static void once(ServerLevel l){UntilEveningTests.close();}
-    @AfterBatch(batch="until_evening_account_cut") public static void cut(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_account_lines") public static void lines(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_account_note") public static void note(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_account_note_once") public static void noteOnce(ServerLevel l){UntilEveningTests.close();}
@@ -128,23 +127,17 @@ public final class UntilEveningAccountTests {
             .thenSucceed();
     }
 
-    /** Walking the cut: no Witness line, not finished, and the House still deals it. */
-    @GameTest(template="empty",batch="until_evening_account_cut",timeoutTicks=8000)
-    public static void theCutResolvesNothing(GameTestHelper h){
-        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var back=new Vec3[1];
-        UntilEveningPeopleTests.inside(h,f,c,"cut")
-            .thenExecute(()->UntilEvening.toDay(f.level(P),f.base(P),1))
-            .thenIdle(2)
-            .thenExecute(()->{back[0]=UntilEveningTests.sendable(f,c[0]);UntilEveningStaffTests.at(f,c[0],-20.5,-195.5);})
-            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
-            .thenIdle(25)
-            .thenExecute(()->{var p=c[0];var own=f.own(p,P);
-                h.assertTrue(own.getString(LowryOut.ENDING).equals(LowryOut.WALKED),"walked the cut");
-                h.assertFalse(own.getBoolean("Completed")||own.getBoolean("Ready")||own.contains("Outcome"),"nothing resolved: "+own.getAllKeys());
-                h.assertFalse(WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.UNTIL_EVENING),"no Witness line");
-                h.assertTrue(accounts(p)==0,"no account");
-                h.assertTrue(dealtDeep(f,p),"dealt again");})
-            .thenSucceed();
+    /** 0.4.795: walked into the snow: the snow's paragraph and the hall, who was still in their chairs, and no bus out. */
+    @GameTest(template="empty",batch="until_evening_account_lines",timeoutTicks=200)
+    public static void theSnowIsWritten(GameTestHelper h){
+        var own=new CompoundTag();own.putLong("Committed",1);own.putString(LowryOut.ENDING,LowrySnow.ENDING);own.putInt("SnowDay",7);
+        var camp=new CompoundTag();camp.putIntArray(Integer.toString(LowryPeople.WALT),new int[]{2,LowryDeaths.SICK,0});own.put("Camp",camp);
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("On day 7 I walked down the cut, past where it turned, and on into the snow.")&&all.contains("lay down in the snow."),"the snow: "+all);
+        h.assertTrue(all.contains("Odile, Benny, Ro, Mrs. Tran and Daniel were still in our chairs when I walked down the cut."),"who was left: "+all);
+        h.assertTrue(all.contains("I came to in the hall, with the stub of my ticket.")&&!all.contains("rode out")&&!all.contains("bay doors went up"),"no bus out: "+all);
+        h.assertTrue(LowryAccount.witness(own,"Text.").equals("Text. I walked out into the snow."),"the Witness line: "+LowryAccount.witness(own,"Text."));
+        h.succeed();
     }
 
     /** The account says whom, from the record: the plate, the board and the receipt side by side, and the bar last. */

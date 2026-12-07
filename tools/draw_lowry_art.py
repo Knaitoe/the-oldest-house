@@ -16,7 +16,8 @@
 - (0.4.777) day 19: a camp grill and a stockpot on the break room's counter, a pile of coats and shoes, the couch made up as a bed
   with coats for blankets, the coach's dashboard clock at 11:40 going in and 10:52 going out, Rudd's sack on a seat, Benny's plate,
   the ticket's torn stub and Rudd's candy bar;
-- (0.4.789) blood on the tiles, fresh and dried; (0.4.794) meat on the grill on day 19.
+- (0.4.789) blood on the tiles, fresh and dried; (0.4.794) meat on the grill on day 19; (0.4.795) the terminal's light, as seen
+  from the snow past the cut.
 The rear doors of the coach are the House's own spruce door, drawn by the game.
 
 Writes the lowry_fitting block's models and states, the items' models, and their names. --check verifies everything.
@@ -767,6 +768,18 @@ def meat():
     return im
 
 
+
+def glow():
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))   # the terminal's light seen through the snow: warm, soft at its edge
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5) / 7.5
+            if d < 1:
+                a = int(255 * (1 - d) ** 1.6)
+                im.putpixel((x, y), (255, 226, 176, a))
+    return im
+
+
 def stockpot():
     im = clear()
     fill(im, 0, 0, 16, 16, '#9a9ea2')                       # a steel stockpot's side
@@ -974,7 +987,7 @@ def textures():
          'desk': desk(), 'mic': mic(), 'canopy': canopy(), 'counter': counter(), 'counter_top': counter_top(),
          'coffee_machine': coffee_machine(), 'candy_rack': candy_rack(), 'register': register(), 'register_top': register_top(),
          'sign': sign(), 'pole': pole(), 'pole_tip': pole_tip(), 'reflector': reflector(), 'cardboard': cardboard(), 'carton_top': carton_top(),
-         'grill': grill(), 'grill_top': grill_top(), 'meat': meat(), 'stockpot': stockpot(), 'stockpot_lid': stockpot_lid(), 'coat_pile': coat_pile(),
+         'grill': grill(), 'grill_top': grill_top(), 'meat': meat(), 'glow': glow(), 'stockpot': stockpot(), 'stockpot_lid': stockpot_lid(), 'coat_pile': coat_pile(),
          'blanket': blanket(), 'dash_clock': dash_clock(), 'dash_clock_night': dash_clock(True), 'sack': sack()}
     for n in range(3):
         t[f'machine_{n}'] = machine(n, False)

@@ -21,6 +21,8 @@ public final class LowryDeaths {
     public static final int BEATEN=6;
     /** 0.4.794: settled on by the camp and killed, held still or held down (LowryPick). */
     public static final int KILLED=7;
+    /** 0.4.795: struck to death by a reader (LowryBlows). */
+    public static final int STRUCK=8;
     /** Walt's, Ruth's, Gil's and Marnie's dawns. */
     static final int WALT_ON=7,RUTH_ON=4,GIL_ON=5,MARNIE_ON=6;
     /** 0.4.777: the quiet camp, gone at the dawn into day 19 (Ruth is gone before them; 0.4.791: and Ada, on day 17). */
@@ -66,6 +68,8 @@ public final class LowryDeaths {
     /** 0.4.788: one of the reader's camp dead of hunger or cold (LowryHours), their body left where it fell. */
     static void fall(UntilEvening.Run r,int who,int cause){die(r,who,cause);r.bodies.add(who);}
     /** For tests: one of the six dead of {@code cause}, their body where they were. */
+    /** 0.4.795: one of the other camps' crowd struck to death by a reader (LowryBlows); they lie where LowryBlows keeps them until the dawn. */
+    static void struck(UntilEvening.Run r,int who){die(r,who,STRUCK);}
     public static void fall(BlockPos b,int who,int cause){var r=UntilEvening.run(b);if(r!=null&&who>=0&&who<LowryBox.SIX){fall(r,who,cause);r.share.get(who).clear();}}
     /** 0.4.788: the dead whose bodies lie where they fell, as LowryPeople.State's mask. */
     static long bodies(UntilEvening.Run r){long m=0;for(int w:r.bodies)if(gone(r,w))m|=1L<<w;return m;}
