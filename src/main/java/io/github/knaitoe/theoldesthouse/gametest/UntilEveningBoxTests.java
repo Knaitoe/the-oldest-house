@@ -185,7 +185,8 @@ public final class UntilEveningBoxTests {
             .thenSucceed();
     }
 
-    /** When the box runs short the boy is fed first: with three things left, Daniel has two and his mother one, and nobody else any. */
+    /** When the box runs short the boy is fed first: with three things left, Daniel has two and his mother one, and nobody else any.
+     * 0.4.793: Ro takes one thing in the night after day 4, so four are left for it. */
     @GameTest(template="empty",batch="until_evening_box_boy_first",timeoutTicks=4000)
     public static void theBoyFirst(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
@@ -193,8 +194,9 @@ public final class UntilEveningBoxTests {
             .thenExecute(()->toDayFour(f))
             .thenExecute(()->{
                 var box=LowryBox.box(f.base(P));h.assertTrue(box!=null,"the box");
-                while(LowryBox.count(box)>3)LowryBox.take(box);
-                UntilEvening.dawnNow(l,f.base(P));LowryRation.setOut(l,f.base(P));
+                while(LowryBox.count(box)>4)LowryBox.take(box);
+                UntilEvening.dawnNow(l,f.base(P));h.assertTrue(LowryBox.count(box)==3,"Ro took one in the night: "+LowryBox.count(box));
+                LowryRation.setOut(l,f.base(P));
                 h.assertTrue(UntilEvening.day(f.base(P))==3,"day 7");
                 h.assertTrue(things(f,LowryPeople.DANIEL)==2&&things(f,LowryPeople.TRAN)==1,"Daniel two, Mrs. Tran one: "+things(f,LowryPeople.DANIEL)+", "+things(f,LowryPeople.TRAN));
                 for(int w:new int[]{LowryPeople.WALT,LowryPeople.ODILE,LowryPeople.BENNY,LowryPeople.RO})h.assertTrue(things(f,w)==0,"none for "+w);
