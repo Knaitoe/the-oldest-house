@@ -32,7 +32,9 @@ public final class LowryCamp {
         return switch(state(food,warmth)){case WELL->"fine";case HUNGRY->warmth<food?"cold":"hungry";case WEAK->"weak";default->"bad";};
     }
     /** Warmth after a quarter: full while the power is on; up by a lit fire; down away from one. */
-    public static int warm(int warmth,boolean power,boolean lit){return power?MAX:lit?Math.min(MAX,warmth+WARM_UP):Math.max(0,warmth-COLD_FALL);}
+    public static int warm(int warmth,boolean power,boolean lit){return warm(warmth,power,lit,false);}
+    /** 0.4.793 (LowryPockets): the same for one wearing a coat a reader put on them, who loses half as much away from the fire. */
+    public static int warm(int warmth,boolean power,boolean lit,boolean coat){return power?MAX:lit?Math.min(MAX,warmth+WARM_UP):Math.max(0,warmth-(coat?COLD_FALL/2:COLD_FALL));}
 
     /** The highest stage each day (by the board's index) allows: waiting on days 1 and 2, counting on 4, hungry on 7, starving on 10,
      * past it from 14. */

@@ -354,6 +354,8 @@ public final class LowryPeople {
         if(!is(a))return;var b=LiteraryVignettes.base(p,UntilEvening.PLACE);var s=b==null?null:UntilEvening.people(b);if(s==null)return;
         int who=who(a);var r=UntilEvening.run(b);
         // 0.4.788: a body does not answer (LowryHours).
+        // 0.4.793: a stoop to one of the six dead takes their coat (LowryPockets).
+        if(r!=null&&p.isShiftKeyDown()&&LowryPockets.strip(p,a,r,own))return;
         if(r!=null&&LowryDeaths.gone(r,who)){p.displayClientMessage(Component.literal(LowryTexts.still(who)),true);return;}
         // 0.4.792: the clerk's panel at the kiosk (LowryKiosk).
         if(who==CLERK){LowryKiosk.talk(p,a,b,own);return;}
@@ -364,6 +366,9 @@ public final class LowryPeople {
         if(r!=null&&LowryWatch.hand(p,a,r,own))return;
         // 0.4.774: a reader stooping to a lap takes the share in it; a reader holding something of the terminal's gives it.
         if(r!=null&&p.isShiftKeyDown()&&LowryBox.takeFrom(p,a,r,own))return;
+        // 0.4.793: a stoop to anyone else goes through their pockets; a coat in hand is put on one of the six (LowryPockets).
+        if(r!=null&&p.isShiftKeyDown()&&LowryPockets.rob(p,a,r,own))return;
+        if(r!=null&&LowryPockets.dress(p,a,r,own))return;
         if(asleep(a.gesture())){p.displayClientMessage(Component.literal(LowryTexts.ASLEEP),true);return;}
         // 0.4.777: on day 19, Benny's plate, and the plate handed on (LowryLast).
         if(r!=null&&LowryLast.hand(p,a,r,own))return;

@@ -301,6 +301,10 @@ public final class LowryTexts {
     static String named(int who,String reader){return who<0||who>=NAMED.length?"":String.format(NAMED[who],reader);}
     /** What a reader caught at stage 1 feels: a shove. */
     public static final String SHOVED="A hand in your chest shoves you back.";
+    /** 0.4.793, robbing anyone (LowryPockets): nothing to take; what was taken; a coat from the dead; a coat put on one of the six. */
+    public static final String POCKETS_EMPTY="There's nothing on them to take.",NOTHING_MORE="There's nothing more on them.",COAT_THANKS="Oh. Thank you.";
+    static String robbed(String name,String thing){return "You go through "+name+"'s things. You take "+thing+".";}
+    static String stripped(String name){return "You take "+name+"'s coat.";}
     /** 0.4.776, the staff door and the rooms behind it: the key on its hook, the door locked, and the rooms' fittings (with the power gone,
      * the microphone and the kettle say so). */
     public static final String KEY="On a hook inside the window hangs a key on a tag: STAFF.",LOCKED="It's locked.";

@@ -62,7 +62,7 @@ public final class LowryHours {
         for(int w=0;w<LowryBox.SIX;w++){
             if(LowryDeaths.gone(r,w)||r.dying.containsKey(w))continue;
             r.need[w]=Math.max(0,r.need[w]-LowryCamp.fall(quarter));
-            r.warmth[w]=LowryCamp.warm(r.warmth[w],r.power,r.heat>0);
+            r.warmth[w]=LowryCamp.warm(r.warmth[w],r.power,r.heat>0,LowryPockets.coat(r,w));
             if(floored(w)){r.need[w]=Math.max(1,r.need[w]);r.warmth[w]=Math.max(1,r.warmth[w]);}
             if(LowryCamp.state(r.need[w],r.warmth[w])==LowryCamp.DYING)dying(l,r,w,live);
         }
