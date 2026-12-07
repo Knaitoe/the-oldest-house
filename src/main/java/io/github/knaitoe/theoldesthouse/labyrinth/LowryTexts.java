@@ -322,6 +322,9 @@ public final class LowryTexts {
     static String objectNoLeave(String name,boolean refused){return refused?"You can't. "+name+" told you no. You heard it.":"You can't. Nobody ever asked "+name+".";}
     static final String OBJECT_ANSWER="Then you can starve. Nobody's making you eat.",OBJECT_READER="Move your hand. It's done either way.";
     /** 0.4.794, part 5: Corliss's claim on a body the six cannot carry between two, from day 14; a reader standing in their way. */
+    /** 0.4.794, part 5: a living one settled on and asked; their answer; what is said as it is done. */
+    static final String PICK_ASK="It has to be somebody. It's going to be you.",PICK_GIVEN="Do it. I'm done.",PICK_NO="No. No. Get away from me.",
+        PICK_HOLD="Hold still. It's nearly over.";
     static final String CLAIM="You can't lift it between you. We'll take it.",CLAIM_OFF="Get off it. It's ours now.",
         CLAIM_BEATEN="You get in their way. They put you down and carry it past you.";
     /** 0.4.776, the staff door and the rooms behind it: the key on its hook, the door locked, and the rooms' fittings (with the power gone,
@@ -337,7 +340,9 @@ public final class LowryTexts {
         STOCKPOT="A stockpot with its lid on.",COAT_PILE="Coats and shoes in a pile, more than the room's own people would have worn.",
         COUCH_BED="The couch is made up as a bed, with coats for blankets.";
     /** 0.4.777: Rudd, coming for Lyle, and taking Ro instead. */
-    public static final String RUDD_LYLE="Lyle. Come on, son. There's room inside.",RUDD_RO="Suit yourself. He'll do.";
+    public static final String RUDD_LYLE="Lyle. Come on, son. There's room inside.",RUDD_RO="Suit yourself. That one'll do.",
+        // 0.4.794: a stand with nobody of the six left to take in Lyle's place.
+        RUDD_NOBODY="Nobody else? Then come on, Lyle.";
     /** 0.4.777: Benny with the plates (LowryLast). */
     /** 0.4.777: the loudspeaker's last announcement, as the bay doors open on day 19 (LowryLast); the driver at B's wheel. */
     public static final String DOORS="Attention. The bay doors are open. Lowry Transfer thanks you for your patience.",DRIVER_TICKET="Ticket.";

@@ -85,6 +85,8 @@ public final class LowryTheft {
             }
         }
         if(!seen(r,t))return;
+        // 0.4.794: the thief seen today is the first the camp settles on toward evening, at stage 4 (LowryPick).
+        r.caught=t;r.caughtDay=r.day;
         int namer=-1;
         for(int w=0;w<LowryBox.SIX;w++){if(!witness(r,w,t))continue;LowryBeat.among(r,w,t,SEEN);if(namer<0)namer=w;}
         if(six(from[0])&&from[0]!=t)LowryBeat.among(r,from[0],t,ROBBED);

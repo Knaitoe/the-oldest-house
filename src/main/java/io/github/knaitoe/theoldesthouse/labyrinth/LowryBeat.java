@@ -34,6 +34,10 @@ import net.minecraft.world.phys.Vec3;
  * </ul>
  * Daniel is never beaten and never strikes; Walt and Odile never strike. Benny is never beaten to death, nor is Walt before the night
  * after day 17, nor any of the other camps' named people.
+ * <p>0.4.794: two more ways, for the one the camp settles on (LowryPick). Held down ({@link #PIN}): two hold them on the floor and a third
+ * strikes with a slat until they are dead. Held still ({@link #HOLD}), when they gave their leave: one holds them on the floor, no blow
+ * falls, and after {@link #HELD_FOR} they are dead. Either is a death of its own (LowryDeaths.KILLED). While the blows of any beating of
+ * the six fall, the boy in his seat hides his face in his arms.
  */
 public final class LowryBeat {
     private LowryBeat(){}
@@ -44,6 +48,8 @@ public final class LowryBeat {
     public static final int BLOW_EVERY=15,BLOWS=8,KILL_BLOWS=14,HURT=3,STAND_AT=4,BEATEN_DOWN=2;
     /** A beating's beats, in order. */
     public static final int GATHER=0,BLOWING=1,BACK=2,DONE=3;
+    /** 0.4.794: a beating's way (Beating.mode): beaten, held down and struck with a slat, or held still; and how long one is held still. */
+    public static final int BEATEN=0,PIN=1,HOLD=2,HELD_FOR=120;
     /** How long a walk to their place, or home, may run before they are set at its end. */
     static final int LEG_LONGEST=400;
     /** How far from the one beaten those beating them stand, and those near. */
@@ -73,6 +79,8 @@ public final class LowryBeat {
         final Set<UUID> stood=new LinkedHashSet<>(),saw=new LinkedHashSet<>();
         /** One of the other camps' own ({@link #GIL}, {@link #SUMNER}), or 0; and its people's places, set, or null to be worked out. */
         int script;@Nullable Vec3[] fixed;
+        /** 0.4.794: {@link #BEATEN}, {@link #PIN} or {@link #HOLD}. */
+        int mode;
         Beating(int victim,int[] by,int[] near,Vec3 at,float yaw,boolean kill,int blows,Policy policy){
             this.victim=victim;this.by=by;this.near=near;this.at=at;this.yaw=yaw;this.kill=kill;this.blows=blows;this.policy=policy;
         }
@@ -141,6 +149,25 @@ public final class LowryBeat {
         var r=UntilEvening.run(b);if(r==null||!six(victim))return false;var at=fellAt(victim);
         return queue(r,victim,by,new int[0],at.at(),at.yaw(),kill,kill?KILL_BLOWS:BLOWS,Policy.REGARD);
     }
+    /** 0.4.794, for LowryPick: one of the six held down where they fell by {@code holders} and struck to death with a slat by
+     * {@code striker}. False if it cannot be queued. */
+    static boolean pinned(UntilEvening.Run r,int victim,int striker,int[] holders){
+        if(!six(victim))return false;var at=fellAt(victim);
+        var s=add(r,victim,new int[]{striker},holders,at.at(),at.yaw(),true,KILL_BLOWS,Policy.REGARD);if(s==null)return false;
+        s.mode=PIN;return true;
+    }
+    /** 0.4.794, for LowryPick: one of the six who gave their leave held still where they fell by {@code holder} until they are dead. */
+    static boolean held(UntilEvening.Run r,int victim,int holder){
+        if(!six(victim))return false;var at=fellAt(victim);
+        var s=add(r,victim,new int[]{holder},new int[0],at.at(),at.yaw(),true,1,Policy.REGARD);if(s==null)return false;
+        s.mode=HOLD;return true;
+    }
+    /** 0.4.794: whether the boy hides his face: living, in no carry, meal or beating, while the blows of a beating of the six fall. */
+    static boolean shivers(UntilEvening.Run r,int who){
+        if(who!=LowryPeople.DANIEL||!able(r,who)||LowryScenes.busy(r,who)||LowryMeal.busy(r,who)||busy(r,who))return false;
+        for(var s:r.beatings)if(s.beat==BLOWING&&!s.stopped&&six(s.victim)&&s.script==0)return true;
+        return false;
+    }
     /** For tests: how many beatings are queued or under way, and the {@code i}th as {victim, beat (-1 not begun), blows fallen, stopped}. */
     public static int beatings(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.beatings.size();}
     public static int[] beating(BlockPos b,int i){
@@ -196,6 +223,7 @@ public final class LowryBeat {
             if(play(l,r,s)){it.remove();changed=true;}
         }
         if(changed)UntilEvening.save(l,r);
+        if(shivers(r,LowryPeople.DANIEL)){var a=LowryPeople.find(l,r.base,LowryPeople.DANIEL);if(a!=null&&a.gesture()!=LowryPeople.SHIVER)LowryPeople.hold(a,LowryPeople.SHIVER);}
     }
     private static boolean valid(UntilEvening.Run r,Beating s){
         if(!able(r,s.victim))return false;
@@ -222,10 +250,19 @@ public final class LowryBeat {
     }
 
     /** Where each goes: the first who beats them a step in front of the one beaten, the second a step to their right, the third to their
-     * left, each facing them; those near two steps behind them, side by side, facing them. */
+     * left, each facing them; those near two steps behind them, side by side, facing them. Held down, the two holding them kneel at either
+     * side of them; held still, the one holding them at their side. */
     private static void plan(Beating s){
         var m=s.movers();s.marks=new Vec3[m.length];s.faces=new float[m.length];s.there=new boolean[m.length+1];s.home=new boolean[m.length];
         var dir=Vec3.directionFromRotation(0,s.yaw);var side=new Vec3(-dir.z,0,dir.x);
+        if(s.mode!=BEATEN){
+            for(int i=0;i<m.length;i++){
+                boolean holder=s.mode==HOLD||i>=s.by.length;int k=s.mode==HOLD?0:i-s.by.length;
+                s.marks[i]=holder?s.at.add(side.scale(k%2==0?OVER*.8:-OVER*.8)):s.at.add(dir.scale(OVER));
+            }
+            for(int i=0;i<m.length;i++)s.faces[i]=yaw(s.marks[i],s.at);
+            return;
+        }
         for(int i=0;i<s.by.length;i++)s.marks[i]=i==0?s.at.add(dir.scale(OVER)):s.at.add(side.scale(i==1?OVER:-OVER));
         for(int i=0;i<s.near.length;i++)s.marks[s.by.length+i]=s.at.subtract(dir.scale(NEAR)).add(side.scale((i-(s.near.length-1)/2.0)*1.2));
         if(s.fixed!=null)for(int i=0;i<Math.min(m.length,s.fixed.length);i++)s.marks[i]=s.fixed[i];
@@ -253,6 +290,14 @@ public final class LowryBeat {
                     if(a==null||late||walk(a,to)){if(a!=null)set(a,to,s.faces[i],LowryPeople.STAND);s.there[i]=true;}else all=false;
                 }
                 if(all){
+                    if(s.mode!=BEATEN){
+                        // Held down: the slat in the striker's hands, the two holding, the one held. Held still: one holding them.
+                        for(int w:s.by){var a=LowryPeople.find(l,r.base,w);if(a!=null)LowryPeople.hold(a,s.mode==PIN?LowryPeople.SLAT:LowryPeople.PIN);}
+                        for(int w:s.near){var a=LowryPeople.find(l,r.base,w);if(a!=null)LowryPeople.hold(a,LowryPeople.PIN);}
+                        var v=LowryPeople.find(l,r.base,s.victim);if(v!=null)LowryPeople.hold(v,LowryPeople.PINNED);
+                        if(s.mode==HOLD)say(l,r,s.by[0],LowryTexts.PICK_HOLD);
+                        s.beat=BLOWING;s.blowAt=r.now;return false;
+                    }
                     for(int w:s.by){var a=LowryPeople.find(l,r.base,w);if(a!=null)LowryPeople.hold(a,LowryPeople.STRIKE);}
                     // Marnie reaches toward Gil, as if to pull Cope off.
                     if(s.script==GIL){var a=LowryPeople.find(l,r.base,LowryPeople.MARNIE);if(a!=null)LowryPeople.hold(a,LowryPeople.REACH);}
@@ -260,6 +305,8 @@ public final class LowryBeat {
                 }
             }
             case BLOWING->{
+                // Held still: no blow, only the holding, until it is over.
+                if(s.mode==HOLD){if(r.now-s.blowAt>=HELD_FOR){s.fallen=s.blows;over(l,r,s);}break;}
                 if(r.now-s.blowAt>=BLOW_EVERY){blow(l,r,s);s.blowAt=r.now;lines(l,r,s);}
                 if(s.fallen>=s.blows)over(l,r,s);
             }
@@ -293,11 +340,11 @@ public final class LowryBeat {
                 else if(s.fallen==MARNIE_BLOW)say(l,r,LowryPeople.MARNIE,LowryTexts.BEAT_MARNIE);
             }
             case SUMNER->{if(s.fallen==1)say(l,r,LowryPeople.GANNETT_A,LowryTexts.SUMNER_CANDY);}
-            default->{if(s.fallen==1)say(l,r,s.by[0],LowryTexts.BEAT_FIRST);}
+            default->{if(s.fallen==1&&s.mode==BEATEN)say(l,r,s.by[0],LowryTexts.BEAT_FIRST);}
         }
     }
     private static void over(ServerLevel l,UntilEvening.Run r,Beating s){
-        if(!s.stopped){
+        if(!s.stopped&&s.mode!=HOLD){
             if(s.script==GIL)say(l,r,LowryPeople.RUDD,LowryTexts.BEAT_ENOUGH);else say(l,r,s.by[0],s.kill?LowryTexts.BEAT_DEAD:LowryTexts.BEAT_LAST);
         }
         settle(r,s);witnesses(l,s);
@@ -329,7 +376,7 @@ public final class LowryBeat {
         if(!six(v)||LowryDeaths.gone(r,v))return;
         if(s.stopped){if(s.fallen>0)r.need[v]=Math.max(0,r.need[v]-HURT);return;}
         if(s.kill){
-            r.dying.remove(v);r.dyingOf.remove(v);LowryDeaths.fall(r,v,LowryDeaths.BEATEN);r.share.get(v).clear();r.stilled.add(v);
+            r.dying.remove(v);r.dyingOf.remove(v);LowryDeaths.fall(r,v,s.mode==BEATEN?LowryDeaths.BEATEN:LowryDeaths.KILLED);r.share.get(v).clear();r.stilled.add(v);
             r.fell|=1<<v;r.downed&=~(1<<v);return;
         }
         r.downed|=1<<v;r.need[v]=Math.max(0,r.need[v]-HURT);
@@ -356,6 +403,8 @@ public final class LowryBeat {
             if(s.beat!=BLOWING||s.stopped)return true;
             var l=p.serverLevel();
             if(who==s.victim){
+                // 0.4.794: one held still takes no blow; the hand is only taken.
+                if(s.mode==HOLD)return true;
                 blow(l,r,s);own.putInt("Joined",own.getInt("Joined")+1);if(s.script==GIL&&!own.contains("Beating"))own.putInt("Beating",1);
                 if(six(s.victim))LowryRegard.change(r,p.getUUID(),s.victim,JOINED);
                 var line=LowryTexts.BEAT_PLEASE;a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
@@ -399,7 +448,7 @@ public final class LowryBeat {
         var among=new int[LowryBox.SIX*LowryBox.SIX];for(int i=0;i<LowryBox.SIX;i++)System.arraycopy(r.among[i],0,among,i*LowryBox.SIX,LowryBox.SIX);t.putIntArray("Among",among);
         var q=new ListTag();
         for(var s:r.beatings){
-            var v=new int[7+s.by.length+s.near.length];v[0]=s.victim;v[1]=s.kill?1:0;v[2]=s.blows;v[3]=s.policy.ordinal()|s.script<<4;v[4]=s.fallen;v[5]=s.stopped?1:0;v[6]=s.by.length;
+            var v=new int[7+s.by.length+s.near.length];v[0]=s.victim;v[1]=s.kill?1:0;v[2]=s.blows;v[3]=s.policy.ordinal()|s.script<<4|s.mode<<8;v[4]=s.fallen;v[5]=s.stopped?1:0;v[6]=s.by.length;
             System.arraycopy(s.by,0,v,7,s.by.length);System.arraycopy(s.near,0,v,7+s.by.length,s.near.length);q.add(new IntArrayTag(v));
         }
         t.put("Beatings",q);
@@ -413,7 +462,7 @@ public final class LowryBeat {
         for(int i=0;i<q.size();i++){
             var v=q.getIntArray(i);if(v.length<7||v[3]<0||(v[3]&15)>=Policy.values().length||v.length<7+v[6])continue;
             var by=Arrays.copyOfRange(v,7,7+v[6]);var near=Arrays.copyOfRange(v,7+v[6],v.length);
-            var s=new Beating(v[0],by,near,Vec3.ZERO,0,v[1]==1,v[2],Policy.values()[v[3]&15]);s.script=v[3]>>4;s.fallen=v[5]==1?v[4]:Math.max(v[4],v[2]);s.stopped=v[5]==1;
+            var s=new Beating(v[0],by,near,Vec3.ZERO,0,v[1]==1,v[2],Policy.values()[v[3]&15]);s.script=v[3]>>4&15;s.mode=Math.min(HOLD,v[3]>>8);s.fallen=v[5]==1?v[4]:Math.max(v[4],v[2]);s.stopped=v[5]==1;
             if(able(r,s.victim))settle(r,s);else if(s.script==GIL&&r.gilHurt==0)r.gilHurt=1;
         }
     }

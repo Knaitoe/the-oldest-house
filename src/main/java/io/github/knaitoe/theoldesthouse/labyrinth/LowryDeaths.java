@@ -19,6 +19,8 @@ public final class LowryDeaths {
     public static final int HUNGER=1,COLD=2,SICK=3,CUT=4,TAKEN=5;
     /** 0.4.793: beaten to death (LowryBeat). */
     public static final int BEATEN=6;
+    /** 0.4.794: settled on by the camp and killed, held still or held down (LowryPick). */
+    public static final int KILLED=7;
     /** Walt's, Ruth's, Gil's and Marnie's dawns. */
     static final int WALT_ON=7,RUTH_ON=4,GIL_ON=5,MARNIE_ON=6;
     /** 0.4.777: the quiet camp, gone at the dawn into day 19 (Ruth is gone before them; 0.4.791: and Ada, on day 17). */

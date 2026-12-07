@@ -26,8 +26,9 @@ import net.minecraft.world.phys.Vec3;
  * At day time {@link #RUDD_OUT} the door opens from inside and Rudd comes out for Lyle, Cope and Dena behind him: "Lyle. Come on, son.
  * There's room inside." A reader standing in front of Lyle while they come, or for a few seconds after Rudd reaches him, makes a stand
  * (own "Stood"); one is enough. With a stand, Ro walks over and stands beside them, each reader who stood is beaten down across their own
- * chair, and so is Ro; Rudd: "Suit yourself. He'll do." They take Ro back through the door, and Lyle sits back down. Without one, Lyle
- * gets up and goes with them. Whoever goes through the door is gone, taken, and it shuts behind them.
+ * chair, and so is Ro; Rudd: "Suit yourself. That one'll do." They take Ro back through the door, and Lyle sits back down. Without one,
+ * Lyle gets up and goes with them. 0.4.794: with Ro gone, the strongest upright of Odile and Mrs. Tran comes in his place
+ * ({@link #taker}); with nobody, the readers are beaten down all the same and Lyle goes. Whoever goes through the door is gone, taken, and it shuts behind them.
  *
  * A little after, Benny walks to Ashby's bin with plates from the fire. To each reader who comes to him, not at Rudd's table: "It's Walt.
  * He said yes. He said you'd know he meant it." The plate is theirs, not lent: eaten it fills them (own "AtePlate"); set down it is
@@ -97,7 +98,7 @@ public final class LowryLast {
     public static int stand(BlockPos b){var r=UntilEvening.run(b);return r==null?0:r.stand;}
     /** Whether one of Lowry's people is in Rudd's coming for Lyle, and left alone by LowryPeople.ensure until it is done. */
     static boolean busy(UntilEvening.Run r,int who){
-        return r.rudd>=OUT&&r.rudd<DONE&&(who==LowryPeople.RUDD||who==LowryPeople.COPE||who==LowryPeople.DENA||who==LowryPeople.LYLE||who==LowryPeople.RO)
+        return r.rudd>=OUT&&r.rudd<DONE&&(who==LowryPeople.RUDD||who==LowryPeople.COPE||who==LowryPeople.DENA||who==LowryPeople.LYLE||r.ruddTakes>=0&&who==r.ruddTakes)
             ||who==LowryPeople.BENNY&&r.plate>=0&&r.leg==LowryRide.Leg.AT_BAY;
     }
     private static void step(UntilEvening.Run r,int to){r.rudd=to;r.ruddLeg=r.now;java.util.Arrays.fill(r.walkAt,0);}
@@ -160,10 +161,14 @@ public final class LowryLast {
                 if(r.now-r.ruddAt<STAND_WAIT)return;
                 decide(l,r,in);
             }
-            case RO_COMES->{if(along(l,r,LowryPeople.RO,RO_WAY))beat(l,r,in);}
-            case BEAT->{if(t>=BEATEN){step(r,BACK);var lyle=LowryPeople.find(l,r.base,LowryPeople.LYLE);if(lyle!=null)lyle.gesture(LowryPeople.SIT);UntilEvening.save(l,r);}}
+            case RO_COMES->{if(r.ruddTakes<0||along(l,r,r.ruddTakes,way(r.ruddTakes)))beat(l,r,in);}
+            case BEAT->{
+                if(t<BEATEN)return;step(r,BACK);
+                if(taken(r)!=LowryPeople.LYLE){var lyle=LowryPeople.find(l,r.base,LowryPeople.LYLE);if(lyle!=null)lyle.gesture(LowryPeople.SIT);}
+                UntilEvening.save(l,r);
+            }
             case BACK->{
-                int taken=r.stand==1?LowryPeople.RO:LowryPeople.LYLE;var theirs=taken==LowryPeople.LYLE?LYLE_BACK:BACK_WAY;
+                int taken=taken(r);var theirs=taken==LowryPeople.LYLE?LYLE_BACK:BACK_WAY;
                 holdDoor(l,r,LowryPeople.RUDD,BACK_WAY,LowryPeople.COPE,BACK_WAY,LowryPeople.DENA,BACK_WAY,taken,theirs);
                 boolean all=along(l,r,LowryPeople.RUDD,BACK_WAY)&along(l,r,LowryPeople.COPE,BACK_WAY)&along(l,r,LowryPeople.DENA,BACK_WAY)
                     &along(l,r,taken,theirs);
@@ -181,6 +186,24 @@ public final class LowryLast {
             if(i<way.length&&(way[i]==INSIDE||way[i]==DOOR_OUT)&&LowryPeople.find(l,r.base,who)!=null){LowryStaff.letIn(l,r);return;}
         }
     }
+    /** 0.4.794: whom Rudd takes in Lyle's place: Ro, living and not dying; else the stronger of Odile and Mrs. Tran, living, not dying and
+     * not lying beaten (Mrs. Tran between equals); else nobody (-1). */
+    static int taker(UntilEvening.Run r){
+        if(!LowryDeaths.gone(r,LowryPeople.RO)&&!r.dying.containsKey(LowryPeople.RO))return LowryPeople.RO;
+        int best=-1;
+        for(int w:new int[]{LowryPeople.TRAN,LowryPeople.ODILE}){
+            if(LowryDeaths.gone(r,w)||r.dying.containsKey(w)||(r.downed>>>w&1)!=0)continue;
+            if(best<0||LowryCarry.strength(r,w)>LowryCarry.strength(r,best))best=w;
+        }
+        return best;
+    }
+    /** Who goes back through the door: the one taken in Lyle's place after a stand, else Lyle. */
+    private static int taken(UntilEvening.Run r){return r.stand==1&&r.ruddTakes>=0?r.ruddTakes:LowryPeople.LYLE;}
+    /** The way over to the reader standing in front of Lyle: Ro's, or from the front of another's seat. */
+    private static Vec3[] way(int who){
+        if(who==LowryPeople.RO)return RO_WAY;
+        return new Vec3[]{new Vec3(-10.5,0,LowryBeat.fellAt(who).at().z),new Vec3(-10.5,0,-171.5),RO_AT};
+    }
     /** {@link #STAND_WAIT} after Rudd reached Lyle: the readers still there who stood in front of him make the stand. */
     private static void decide(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
         var d=LabyrinthData.get(l.getServer());boolean any=false;
@@ -189,16 +212,17 @@ public final class LowryLast {
             var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);own.putInt("Stood",1);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
         }
         if(!any)r.stood.clear();
-        r.stand=any?1:2;step(r,any?RO_COMES:BACK);UntilEvening.save(l,r);
+        r.stand=any?1:2;r.ruddTakes=any?taker(r):-1;step(r,any?RO_COMES:BACK);UntilEvening.save(l,r);
     }
-    /** Ro beside the reader: each who stood is beaten down across their own chair, and so is Ro where he stands; Rudd takes Ro instead. */
+    /** Ro (or whoever comes in his place) beside the reader: each who stood is beaten down across their own chair, and so is the one beside
+     * them where they stand; Rudd takes them instead. With nobody to take, the readers are beaten down and Rudd takes Lyle after all. */
     private static void beat(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
         for(var p:in)if(r.stood.contains(p.getUUID())&&p.isAlive()){
             l.playSound(null,p.getX(),p.getY(),p.getZ(),LowryRegistry.BLOW.get(),SoundSource.PLAYERS,1F,1F);UntilEvening.down(l,r,p);
         }
-        var ro=LowryPeople.find(l,r.base,LowryPeople.RO);
+        var ro=r.ruddTakes<0?null:LowryPeople.find(l,r.base,r.ruddTakes);
         if(ro!=null){ro.gesture(LowryPeople.DOWN);l.playSound(null,ro.getX(),ro.getY(),ro.getZ(),LowryRegistry.BLOW.get(),SoundSource.PLAYERS,1F,.9F);}
-        say(l,r,LowryPeople.RUDD,LowryTexts.RUDD_RO);
+        say(l,r,LowryPeople.RUDD,r.ruddTakes<0?LowryTexts.RUDD_NOBODY:LowryTexts.RUDD_RO);
         step(r,BEAT);UntilEvening.save(l,r);
     }
 

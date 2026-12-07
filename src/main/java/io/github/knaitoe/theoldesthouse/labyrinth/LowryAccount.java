@@ -35,7 +35,7 @@ public final class LowryAccount {
     }
     /** At the bus out: who of the camp was gone and how, the stand, the receipt's date and the plate carried out. */
     static void facts(UntilEvening.Run r,ServerPlayer p,CompoundTag own){
-        own.put("Camp",camp(r));own.putInt("StandBy",r.stand);own.remove("ReceiptDay");own.remove("PlateOut");
+        own.put("Camp",camp(r));own.putInt("StandBy",r.stand);own.putInt("StandTaken",r.ruddTakes+1);own.remove("ReceiptDay");own.remove("PlateOut");
         long at=-1;var inv=p.getInventory();
         for(int i=0;i<inv.getContainerSize();i++){
             var s=inv.getItem(i);
@@ -158,13 +158,19 @@ public final class LowryAccount {
                 case LowryDeaths.SICK->s.add(n+" had been sick, and died"+when);
                 // 0.4.793: a beating that killed (LowryBeat) is always in the waking day.
                 case LowryDeaths.BEATEN->s.add(n+" was beaten to death on day "+d+".");
+                // 0.4.794: the one the camp settled on (LowryPick), also always in the waking day.
+                case LowryDeaths.KILLED->s.add("The camp killed "+n+" on day "+d+".");
                 // Ro and Lyle go with Rudd on the last day, and the stand says so.
                 case LowryDeaths.TAKEN->{if(g[0]<UntilEvening.LAST)s.add(n+" went through the staff door with Rudd on day "+d+".");}
                 default->s.add(n+" was gone by day "+d+".");
             }
         }
-        if(own.getInt("Stood")>0)s.add("When Rudd came out for Lyle, I stood in front of him, and Ro stood up beside me. They beat us down. Rudd took Ro through the staff door instead, and let Lyle be.");
-        else if(own.getInt("StandBy")==1)s.add("When Rudd came out for Lyle, one of us stood in front of him, and Ro stood up beside them. Rudd took Ro through the staff door instead, and let Lyle be.");
+        // 0.4.794: with Ro gone, Rudd takes the strongest left in his place, or, with nobody, Lyle after all. A stay saved before had Ro.
+        int taken=own.contains("StandTaken")?own.getInt("StandTaken")-1:LowryPeople.RO;String t=taken>=0?name(taken):"";
+        if(own.getInt("Stood")>0&&taken<0)s.add("When Rudd came out for Lyle, I stood in front of him. They beat me down. There was nobody else of ours to take, and Lyle went through the staff door with him.");
+        else if(own.getInt("Stood")>0)s.add("When Rudd came out for Lyle, I stood in front of him, and "+t+" stood up beside me. They beat us down. Rudd took "+t+" through the staff door instead, and let Lyle be.");
+        else if(own.getInt("StandBy")==1&&taken<0)s.add("When Rudd came out for Lyle, one of us stood in front of him. There was nobody else of ours to take, and Lyle went through the staff door with him.");
+        else if(own.getInt("StandBy")==1)s.add("When Rudd came out for Lyle, one of us stood in front of him, and "+t+" stood up beside them. Rudd took "+t+" through the staff door instead, and let Lyle be.");
         else if(own.getInt("StandBy")==2)s.add("When Rudd came out for Lyle, nobody stood in front of him. Lyle went through the staff door with him.");
         var rode=new ArrayList<String>();for(int w=LowryPeople.WALT;w<=LowryPeople.DANIEL;w++)if(!camp.contains(Integer.toString(w)))rode.add(name(w));
         s.add(rode.isEmpty()?"None of the six I sat with rode out.":"Of the six I sat with, "+list(rode)+" rode out with me.");
