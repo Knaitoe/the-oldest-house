@@ -16,7 +16,7 @@
 - (0.4.777) day 19: a camp grill and a stockpot on the break room's counter, a pile of coats and shoes, the couch made up as a bed
   with coats for blankets, the coach's dashboard clock at 11:40 going in and 10:52 going out, Rudd's sack on a seat, Benny's plate,
   the ticket's torn stub and Rudd's candy bar;
-- (0.4.789) blood on the tiles, fresh and dried.
+- (0.4.789) blood on the tiles, fresh and dried; (0.4.794) meat on the grill on day 19.
 The rear doors of the coach are the House's own spruce door, drawn by the game.
 
 Writes the lowry_fitting block's models and states, the items' models, and their names. --check verifies everything.
@@ -755,6 +755,18 @@ def grill_top():
     return im
 
 
+def meat():
+    im = clear()
+    fill(im, 0, 0, 16, 16, '#6e2c22')                       # meat seared on the grate
+    for x, y in ((2, 2), (7, 5), (12, 3), (4, 10), (10, 11), (13, 14), (1, 14)):
+        dot(im, x, y, '#8e4030')                           # redder where it is thin
+    for y in (4, 9, 14):
+        line(im, 0, y, 15, y, '#2e1812')                   # the grate's marks, charred
+    for x, y in ((5, 7), (11, 8), (3, 12)):
+        dot(im, x, y, '#c8b49a')                           # fat
+    return im
+
+
 def stockpot():
     im = clear()
     fill(im, 0, 0, 16, 16, '#9a9ea2')                       # a steel stockpot's side
@@ -962,7 +974,7 @@ def textures():
          'desk': desk(), 'mic': mic(), 'canopy': canopy(), 'counter': counter(), 'counter_top': counter_top(),
          'coffee_machine': coffee_machine(), 'candy_rack': candy_rack(), 'register': register(), 'register_top': register_top(),
          'sign': sign(), 'pole': pole(), 'pole_tip': pole_tip(), 'reflector': reflector(), 'cardboard': cardboard(), 'carton_top': carton_top(),
-         'grill': grill(), 'grill_top': grill_top(), 'stockpot': stockpot(), 'stockpot_lid': stockpot_lid(), 'coat_pile': coat_pile(),
+         'grill': grill(), 'grill_top': grill_top(), 'meat': meat(), 'stockpot': stockpot(), 'stockpot_lid': stockpot_lid(), 'coat_pile': coat_pile(),
          'blanket': blanket(), 'dash_clock': dash_clock(), 'dash_clock_night': dash_clock(True), 'sack': sack()}
     for n in range(3):
         t[f'machine_{n}'] = machine(n, False)
@@ -1085,6 +1097,11 @@ def fitting_models():
     cabinet_body = el([0, 0, 1], [16, 15, 16], {'all': 'e', 'north': 'f', 'up': 't'}, ('north',))
     m['grill_0'] = model([cabinet_body, el([2, 15, 3], [14, 19, 13], {'all': 'g', 'up': 'u'}, ('up',))],
                          {'e': 'enamel', 'f': 'cabinet', 't': 'counter_top', 'g': 'grill', 'u': 'grill_top'}, 'grill')
+    # 0.4.794: on day 19, meat on the grate.
+    m['grill_1'] = model([cabinet_body, el([2, 15, 3], [14, 19, 13], {'all': 'g', 'up': 'u'}, ('up',)),
+                          el([3.5, 19, 4], [8.5, 20.5, 9.5], {'all': 'm'}), el([9, 19, 6], [13, 20.5, 12], {'all': 'm'}),
+                          el([4, 19, 10.5], [7.5, 20, 12.5], {'all': 'm'})],
+                         {'e': 'enamel', 'f': 'cabinet', 't': 'counter_top', 'g': 'grill', 'u': 'grill_top', 'm': 'meat'}, 'grill')
     m['stockpot_0'] = model([cabinet_body, el([3, 15, 4], [13, 25, 14], {'all': 's', 'up': 'l'}, ('up',)), el([7, 25, 8], [9, 26, 10], {'all': 'l'})],
                             {'e': 'enamel', 'f': 'cabinet', 't': 'counter_top', 's': 'stockpot', 'l': 'stockpot_lid'}, 'stockpot')
     m['coat_pile_0'] = model([el([0, 0, 0], [16, 5, 16], {'all': 'c'}), el([2, 5, 1], [14, 9, 14], {'all': 'c'}), el([4, 9, 3], [12, 11, 11], {'all': 'c'})],
@@ -1106,7 +1123,7 @@ KINDS = ['seat', 'seat_driver', 'dash', 'panel', 'window', 'windshield', 'roof_l
          'kiosk_counter', 'kiosk_coffee', 'kiosk_candy', 'kiosk_register', 'kiosk_sign', 'snow_pole', 'box',
          'grill', 'stockpot', 'coat_pile', 'dash_clock', 'blood']
 STAGES = {**{k: 1 for k in KINDS}, 'front_door': 2, 'front_door_top': 2, 'phone': 2, 'bin': 3, 'ceiling_light': 2, 'bay_door': 2, 'front_leaf': 2, 'front_leaf_top': 2,
-          'machine': 3, 'machine_top': 3, 'board_day_a': 4, 'board_day_b': 4, 'couch': 2, 'seat': 2, 'dash_clock': 2, 'blood': 2}
+          'machine': 3, 'machine_top': 3, 'board_day_a': 4, 'board_day_b': 4, 'couch': 2, 'seat': 2, 'dash_clock': 2, 'blood': 2, 'grill': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 # The rear doors are the game's own door, drawn facing east; the fittings are drawn facing north.
 VANILLA_DOOR = {'rear_door', 'rear_door_top'}

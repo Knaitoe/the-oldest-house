@@ -7,8 +7,8 @@
     "t": "the_oldest_house:block/lowry/counter_top",
     "g": "the_oldest_house:block/lowry/grill",
     "u": "the_oldest_house:block/lowry/grill_top",
-    "particle": "the_oldest_house:block/lowry/grill",
-    "m": "the_oldest_house:block/lowry/meat"
+    "m": "the_oldest_house:block/lowry/meat",
+    "particle": "the_oldest_house:block/lowry/grill"
   },
   "elements": [
     {
@@ -124,16 +124,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#m"
+          "texture": "#m",
+          "uv": [
+            7.5,
+            11.5,
+            12.5,
+            13
+          ]
         },
         "south": {
-          "texture": "#m"
+          "texture": "#m",
+          "uv": [
+            3.5,
+            11.5,
+            8.5,
+            13
+          ]
         },
         "east": {
-          "texture": "#m"
+          "texture": "#m",
+          "uv": [
+            6.5,
+            11.5,
+            12,
+            13
+          ]
         },
         "west": {
-          "texture": "#m"
+          "texture": "#m",
+          "uv": [
+            4,
+            11.5,
+            9.5,
+            13
+          ]
         },
         "up": {
           "texture": "#m"
@@ -156,16 +180,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#m"
+          "texture": "#m",
+          "uv": [
+            3,
+            11.5,
+            7,
+            13
+          ]
         },
         "south": {
-          "texture": "#m"
+          "texture": "#m",
+          "uv": [
+            9,
+            11.5,
+            13,
+            13
+          ]
         },
         "east": {
-          "texture": "#m"
+          "texture": "#m",
+          "uv": [
+            4,
+            11.5,
+            10,
+            13
+          ]
         },
         "west": {
-          "texture": "#m"
+          "texture": "#m",
+          "uv": [
+            6,
+            11.5,
+            12,
+            13
+          ]
         },
         "up": {
           "texture": "#m"
@@ -188,16 +236,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#m"
+          "texture": "#m",
+          "uv": [
+            8.5,
+            12,
+            12,
+            13
+          ]
         },
         "south": {
-          "texture": "#m"
+          "texture": "#m",
+          "uv": [
+            4,
+            12,
+            7.5,
+            13
+          ]
         },
         "east": {
-          "texture": "#m"
+          "texture": "#m",
+          "uv": [
+            3.5,
+            12,
+            5.5,
+            13
+          ]
         },
         "west": {
-          "texture": "#m"
+          "texture": "#m",
+          "uv": [
+            10.5,
+            12,
+            12.5,
+            13
+          ]
         },
         "up": {
           "texture": "#m"

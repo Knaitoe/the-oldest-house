@@ -96,6 +96,8 @@ public final class UntilEveningTests {
         for(var k:List.of(LowryBlock.Kind.MACHINE,LowryBlock.Kind.MACHINE_TOP,LowryBlock.Kind.BIN))STAGES.put(k,3);
         // 0.4.789: blood fresh, and dried.
         STAGES.put(LowryBlock.Kind.BLOOD,2);
+        // 0.4.794: the grill, and the grill with meat on it.
+        STAGES.put(LowryBlock.Kind.GRILL,2);
         for(var k:List.of(LowryBlock.Kind.BOARD_DAY_A,LowryBlock.Kind.BOARD_DAY_B))STAGES.put(k,4);
     }
     /** 0.4.776: an unlit ceiling light, a broken machine and a cold bin give none; a lit bin does; 0.4.788: a bin in embers, a little. */
