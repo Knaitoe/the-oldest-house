@@ -284,7 +284,11 @@ public final class LowryTexts {
     /** 0.4.775, the watch: taking it, and too weak to; the beating's lines; Ro at the box by night. */
     public static final String WATCH="You take the end chair, to keep the watch.",WATCH_FAINT="Your eyes close.";
     public static final String BEAT_GIL="I didn't take anything—",BEAT_FRIENDS="Let's all stay friends.",BEAT_MARNIE="Stop it! Stop—",
-        BEAT_ENOUGH="That's enough.",BEAT_STOPPED="All right. All right. Let's all stay friends.",BEAT_PLEASE="Please.",RO_NIGHT="Go back to sleep.";
+        BEAT_ENOUGH="That's enough.",
+        // 0.4.793, the camp's own beatings (LowryBeat): the first blow, the last, the last that killed, a stand that holds; a stand that fails.
+        BEAT_FIRST="You think nobody saw you? Everybody's hungry.",BEAT_LAST="That's enough. Leave them there.",
+        BEAT_DEAD="Stop. That's it. Nobody touch them till morning.",BEAT_LET_GO="All right. For you. Not again.",
+        STOOD_BEATEN="You get in front of it. They beat you down, and go on.",BEAT_STOPPED="All right. All right. Let's all stay friends.",BEAT_PLEASE="Please.",RO_NIGHT="Go back to sleep.";
     /** 0.4.776, the staff door and the rooms behind it: the key on its hook, the door locked, and the rooms' fittings (with the power gone,
      * the microphone and the kettle say so). */
     public static final String KEY="On a hook inside the window hangs a key on a tag: STAFF.",LOCKED="It's locked.";

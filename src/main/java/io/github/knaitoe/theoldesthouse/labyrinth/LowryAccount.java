@@ -156,6 +156,8 @@ public final class LowryAccount {
                 case LowryDeaths.HUNGER->s.add(n+" starved"+(g.length>2&&g[2]==1?"":",")+when);
                 case LowryDeaths.COLD->s.add("The cold took "+n+when);
                 case LowryDeaths.SICK->s.add(n+" had been sick, and died"+when);
+                // 0.4.793: a beating that killed (LowryBeat) is always in the waking day.
+                case LowryDeaths.BEATEN->s.add(n+" was beaten to death on day "+d+".");
                 // Ro and Lyle go with Rudd on the last day, and the stand says so.
                 case LowryDeaths.TAKEN->{if(g[0]<UntilEvening.LAST)s.add(n+" went through the staff door with Rudd on day "+d+".");}
                 default->s.add(n+" was gone by day "+d+".");

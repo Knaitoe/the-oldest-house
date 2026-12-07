@@ -121,7 +121,13 @@ public final class LowryPeople {
      * and {@code eating}, a mask of those eating their midday meal now. {@code lies}, where each body of the six lies (LowryScenes), five bits
      * each by who: the place in the low two, the slot above; and {@code cut}, a mask of the bodies cut. */
     /** 0.4.792: {@code lonnie}, where Lonnie is in being put off the coach (LowryLonnie): his stage, and the seat he took. */
-    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating,long lies,long cut,long moved,int lonnie){}
+    /** 0.4.793: {@code beaten}, the six beaten down until the dawn in the low six bits and those beaten to death eight above (LowryBeat). */
+    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating,long lies,long cut,long moved,int lonnie,int beaten){
+        /** A state with nobody beaten. */
+        public State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating,long lies,long cut,long moved,int lonnie){
+            this(leg,off,day,walked,evening,gone,doors,bodies,thin,how,eating,lies,cut,moved,lonnie,0);
+        }
+    }
     /** 0.4.789: {@code how} with all six well. */
     public static final int ALL_WELL=allWell();
     private static int allWell(){int m=0;for(int w=0;w<6;w++)m|=LowryCamp.WELL<<(3*w);return m;}
@@ -175,6 +181,8 @@ public final class LowryPeople {
             }
             if((s.bodies()>>>who&1L)==0||!ashby(who)||!s.off()||s.leg()!=LowryRide.Leg.AT_BAY)return null;
             int lie=(int)(s.lies()>>>(5*who)&31);
+            // 0.4.793: one beaten to death, or who died beaten down, lies on the floor where they fell (LowryBeat).
+            if((lie&3)==LowryScenes.SEAT&&(s.beaten()>>>who&0x101)!=0){var fell=LowryBeat.fellAt(who);return new Spot(fell.at(),fell.yaw(),FLOOR);}
             if((lie&3)==LowryScenes.SEAT)return seat(s.day()==0?DAY1[who]:DAY2[who],DEAD);
             var rest=LowryScenes.rest(lie&3,lie>>>2);
             return (s.cut()>>>who&1L)!=0?new Spot(rest.at(),rest.yaw(),CUT):rest;
@@ -199,6 +207,8 @@ public final class LowryPeople {
         if(!ashby(who))return s.evening()?rest(c,who):seat(c,gesture(who));
         // 0.4.789: the six sit by how they are. The failing and the dying shiver, and cannot sleep for it; the weak lie curled across their
         // own chair's two seats by day; those with something to eat at midday eat it where they sit.
+        // 0.4.793: one beaten down lies where they fell until the dawn, evening or not (LowryBeat).
+        if((s.beaten()>>>who&1)!=0)return LowryBeat.fellAt(who);
         int how=s.how()>>>(3*who)&7;boolean cold=how<=LowryCamp.FAILING;
         if(s.evening())return cold?seat(c,SHIVER):rest(c,who);
         if(how==LowryCamp.WEAK)return across(c);
@@ -225,6 +235,8 @@ public final class LowryPeople {
         if(who<0||who>=CAST)return null;var c=s.day()==0?DAY1[who]:DAY2[who];return c==null?null:front(c);
     }
 
+    /** 0.4.793: one's chair cell on day index {@code day} (x, z, and which seat), or null for one without a chair in the waiting room. */
+    static @Nullable int[] cell(int day,int who){return who<0||who>=CAST?null:day==0?DAY1[who]:DAY2[who];}
     /** The one {@code who} loaded in the copy, any second one discarded. */
     public static @Nullable LiteraryActor find(ServerLevel l,BlockPos base,int who){return all(l,base)[who];}
     /** Everyone of Lowry loaded in the copy, by who, with any duplicate discarded. */
@@ -346,6 +358,8 @@ public final class LowryPeople {
         // 0.4.792: the clerk's panel at the kiosk (LowryKiosk).
         if(who==CLERK){LowryKiosk.talk(p,a,b,own);return;}
         if(who==LONNIE){LowryLonnie.talk(p,a,own);return;}
+        // 0.4.793: a beating under way: standing in front of it, or joining in (LowryBeat).
+        if(r!=null&&LowryBeat.hand(p,a,r,own))return;
         // 0.4.775: in the night, the beating and Ro at the box (LowryWatch).
         if(r!=null&&LowryWatch.hand(p,a,r,own))return;
         // 0.4.774: a reader stooping to a lap takes the share in it; a reader holding something of the terminal's gives it.

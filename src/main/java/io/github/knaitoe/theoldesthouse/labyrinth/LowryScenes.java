@@ -154,7 +154,8 @@ public final class LowryScenes {
         boolean changed=false;var claimed=new HashSet<Integer>();
         for(var it=r.scenes.iterator();it.hasNext();){
             var s=it.next();boolean free=true;
-            for(int w:s.people())if(claimed.contains(w))free=false;
+            // 0.4.793: nor does one begin while any of its people is in a beating under way (LowryBeat).
+            for(int w:s.people())if(claimed.contains(w)||s.beat<0&&LowryBeat.busy(r,w))free=false;
             for(int w:s.people())claimed.add(w);
             if(!free)continue;
             // A bearer dead or dying under way: the scene ends at once, the body where it was going, the bearers where they belong.

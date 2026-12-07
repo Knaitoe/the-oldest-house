@@ -19,6 +19,8 @@ public final class LowryRegard {
         if(reader==null||who<0||who>=LowryBox.SIX||delta==0)return;
         var v=r.regard.computeIfAbsent(reader,k->new int[LowryBox.SIX]);v[who]=LowryCamp.regard(v[who],delta);
     }
+    /** 0.4.793, for tests: one of the six's regard for a reader set, held to the reach either way. */
+    public static void set(BlockPos b,UUID reader,int who,int v){var r=UntilEvening.run(b);if(r!=null&&who>=0&&who<LowryBox.SIX)r.regard.computeIfAbsent(reader,k->new int[LowryBox.SIX])[who]=LowryCamp.regard(0,v);}
     static int of(UntilEvening.Run r,UUID reader,int who){var v=r.regard.get(reader);return v==null||who<0||who>=LowryBox.SIX?0:v[who];}
     /** One of the six's regard for a reader (0 if the copy is not running, or they have had nothing to do with each other). */
     public static int of(BlockPos b,UUID reader,int who){var r=UntilEvening.run(b);return r==null?0:of(r,reader,who);}
