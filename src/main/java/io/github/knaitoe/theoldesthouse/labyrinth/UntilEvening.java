@@ -264,6 +264,9 @@ public final class UntilEvening {
     public static int legTime(BlockPos b){var r=run(b);return r==null?0:r.t(r.now);}
     /** For tests: moves a copy's ride on by {@code ticks}. */
     public static void skip(ServerLevel l,BlockPos b,int ticks){var r=run(b);if(r==null)return;r.legStart-=ticks;r.dayStart-=ticks;if(r.doorShutAt>=0)r.doorShutAt-=ticks;save(l,r);}
+    /** For tests: the passenger who walks out on day 2 has gone, as by the dawn after it. */
+    public static void walkedOut(ServerLevel l,BlockPos b){var r=run(b);if(r!=null){walkedOut(l,r);save(l,r);}}
+    private static void walkedOut(ServerLevel l,Run r){r.walked=true;r.walk=-1;var a=LowryPeople.find(l,r.base,LowryPeople.WALKER);if(a!=null)a.discard();}
     /** For tests: the night and the dawn after it, at once. */
     /** For tests: the night comes now, if it has not. */
     public static void nightNow(ServerLevel l,BlockPos b){var r=run(b);if(r!=null&&r.nightAt<0)night(l,r,readers(l,b));}
@@ -584,7 +587,7 @@ public final class UntilEvening {
         r.nightAt=-1;r.toldEvening=false;
         // 0.4.775: what the night held, watched or not, is kept before the day turns.
         LowryWatch.end(l,r);
-        if(r.day==1&&!r.walked){r.walked=true;r.walk=-1;var a=LowryPeople.find(l,r.base,LowryPeople.WALKER);if(a!=null)a.discard();}
+        if(r.day==1&&!r.walked)walkedOut(l,r);
         // 0.4.774: what was set out and not eaten went before they slept.
         for(int w=0;w<LowryBox.SIX;w++)LowryBox.eat(r,w);
         int from=r.day;toDay(l,r.base,r.day+1);

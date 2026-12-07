@@ -52,8 +52,8 @@ public final class LowryScenes {
         int leader(){return feet<0?head:feet;}
     }
 
-    /** Queues two of the six carrying a body to the back room or out; false if anyone named is not of the six, the body is not a body,
-     * a bearer is dead or dying, or the body is already there. */
+    /** Queues two of the six carrying a body from its seat to the back room or out; false if anyone named is not of the six, the body is
+     * not a body, a bearer is dead or dying, or the body has already been laid somewhere. */
     public static boolean carry(BlockPos b,int body,int head,int feet,int to){var r=UntilEvening.run(b);return r!=null&&queue(r,new Scene(Kind.CARRY,body,head,feet,to));}
     /** Queues one of the six dragging a body to the back room or out; false as for {@link #carry}. */
     public static boolean drag(BlockPos b,int body,int by,int to){var r=UntilEvening.run(b);return r!=null&&queue(r,new Scene(Kind.DRAG,body,by,-1,to));}
@@ -64,11 +64,16 @@ public final class LowryScenes {
 
     private static boolean six(int w){return w>=0&&w<LowryBox.SIX;}
     private static boolean able(UntilEvening.Run r,int w){return six(w)&&!LowryDeaths.gone(r,w)&&!r.dying.containsKey(w);}
+    /** Whether a scene may be queued, or begin: its body a body still in its seat, its bearers able and each named once. A body laid in the
+     * back room or out in the cut is not moved again (the final review of part 2): no way out of either is walked. */
     private static boolean valid(UntilEvening.Run r,Scene s){
-        if(!six(s.body)||!LowryDeaths.gone(r,s.body)||!r.bodies.contains(s.body)||(s.to!=WASHROOM&&s.to!=OUT)||(r.lies[s.body]&3)==s.to)return false;
-        if(!able(r,s.head)||s.head==s.body)return false;
-        return s.kind==Kind.DRAG||able(r,s.feet)&&s.feet!=s.body&&s.feet!=s.head;
+        if(!laid(r,s)||(r.lies[s.body]&3)!=SEAT)return false;
+        if(s.head==s.body||s.kind==Kind.CARRY&&(s.feet==s.body||s.feet==s.head))return false;
+        return bearersAble(r,s);
     }
+    /** Whether a scene's body is a body and its place one a body goes to: all a scene under way needs to be finished. */
+    private static boolean laid(UntilEvening.Run r,Scene s){return six(s.body)&&LowryDeaths.gone(r,s.body)&&r.bodies.contains(s.body)&&(s.to==WASHROOM||s.to==OUT);}
+    private static boolean bearersAble(UntilEvening.Run r,Scene s){for(int w:s.bearers())if(!able(r,w))return false;return true;}
     private static boolean queue(UntilEvening.Run r,Scene s){if(!valid(r,s))return false;r.scenes.add(s);return true;}
     /** Whether one of Lowry's people is in a scene under way, and left alone by LowryPeople.ensure until it is done. */
     static boolean busy(UntilEvening.Run r,int who){for(var s:r.scenes)if(s.beat>=0)for(int w:s.people())if(w==who)return true;return false;}
@@ -83,6 +88,8 @@ public final class LowryScenes {
             for(int w:s.people())if(claimed.contains(w))free=false;
             for(int w:s.people())claimed.add(w);
             if(!free)continue;
+            // A bearer dead or dying under way: the scene ends at once, the body where it was going, the bearers where they belong.
+            if(s.beat>=0&&!bearersAble(r,s)){end(l,r,s);it.remove();changed=true;continue;}
             if(s.beat<0){
                 if(!valid(r,s)){it.remove();changed=true;continue;}
                 plan(r,s);
@@ -90,15 +97,18 @@ public final class LowryScenes {
                 s.beat=GATHER;s.legAt=r.now;changed=true;
             }
             if(play(l,r,s)){it.remove();changed=true;}
+            else keep(l,r,s);
         }
         shut(l,r);
         if(changed)UntilEvening.save(l,r);
     }
-    /** As the night comes: every scene's outcome at once, the bearers in their seats and the doors shut. */
+    /** As the night comes: every scene's outcome at once, the bearers of any under way in their seats, and the doors shut. A scene under
+     * way is finished whatever has become of its bearers; one only queued is done if it still may be. */
     static void finish(ServerLevel l,UntilEvening.Run r){
         if(r.scenes.isEmpty()&&r.shut==0)return;
         for(var s:List.copyOf(r.scenes)){
-            if(valid(r,s)){if(s.rest==null)plan(r,s);outcome(l,r,s,s.beat>=0);r.shut|=s.to==OUT?LEAVES|BACK_DOOR:BACK_DOOR;}
+            if(s.beat>=0)end(l,r,s);
+            else if(valid(r,s)){plan(r,s);outcome(l,r,s,false);}
         }
         r.scenes.clear();
         if((r.shut&BACK_DOOR)!=0)LowrySite.washroomDoor(l,r.base,false);
@@ -109,11 +119,8 @@ public final class LowryScenes {
     /** The scene's way and places: where the body is lifted, which way it faces, each bearer's place at it, the way to its rest. */
     private static void plan(UntilEvening.Run r,Scene s){
         var from=LowryPeople.spot(UntilEvening.state(r),s.body);
-        int fromPlace=r.lies[s.body]&3;
         s.rest=rest(s.to,slot(r,s.body,s.to));
         s.way.clear();s.doors.clear();
-        if(fromPlace==WASHROOM){point(s,17.5,-162.5,0);point(s,15,-162.5,BACK_DOOR);}
-        if(fromPlace==OUT){point(s,.5,-181.5,0);point(s,.5,-178.5,LEAVES);}
         if(s.to==WASHROOM){point(s,15,-162.5,0);point(s,17.5,-162.5,BACK_DOOR);}
         else{point(s,.5,-178.5,0);point(s,.5,-181.5,LEAVES);if(s.rest.at().x<LowrySite.FRONT_LEAF.getX())point(s,.5,LowrySite.CUT_END.getZ()+.5,0);}
         s.way.add(s.rest.at());s.doors.add(0);
@@ -147,10 +154,16 @@ public final class LowryScenes {
     }
     /** The body at its rest, and, if they were moved, the bearers in their seats; where it lies is recorded. */
     private static void outcome(ServerLevel l,UntilEvening.Run r,Scene s,boolean begun){
-        lay(r,s.body,s.to);
+        if((r.lies[s.body]&3)!=s.to)lay(r,s.body,s.to);
         var rest=rest(s.to,r.lies[s.body]>>>2&7);
         LowryPeople.pose(l,r.base,s.body,world(r,rest.at()),rest.yaw(),(r.cut>>>s.body&1L)!=0?LowryPeople.CUT:LowryPeople.FLOOR);
         if(begun)for(int w:s.bearers())seat(l,r,w);
+    }
+    /** A scene under way ended at once: its body laid where it was going, every bearer where the state puts them (a seat, or where the
+     * dead sit), and the doors it opened owed shut. */
+    private static void end(ServerLevel l,UntilEvening.Run r,Scene s){
+        if(laid(r,s)){if(s.rest==null)plan(r,s);outcome(l,r,s,true);}else for(int w:s.bearers())seat(l,r,w);
+        r.shut|=s.opened;
     }
     private static void seat(ServerLevel l,UntilEvening.Run r,int w){
         var spot=LowryPeople.spot(UntilEvening.state(r),w);if(spot!=null)LowryPeople.pose(l,r.base,w,world(r,spot.at()),spot.yaw(),spot.gesture());
@@ -222,14 +235,11 @@ public final class LowryScenes {
         var lead=LowryPeople.find(l,r.base,s.leader());
         if(lead==null||s.at>=s.way.size()){s.beat=SET_DOWN;return;}
         int door=s.doors.get(s.at);
-        if(door!=0&&(s.opened&door)==0){
-            s.opened|=door;if(door==BACK_DOOR)LowrySite.washroomDoor(l,r.base,true);else LowrySite.frontLeaves(l,r.base,true,true);
-            s.beat=DOOR;s.doorAt=r.now;return;
-        }
+        if(door!=0&&(s.opened&door)==0){open(l,r,s,door);s.beat=DOOR;s.doorAt=r.now;return;}
         var to=world(r,s.way.get(s.at));boolean there;
         if(r.now-s.legAt>=LEG_LONGEST){
             // Too long on a leg (stuck): set at the way's end, the others behind along its last stretch, every door on the rest of it opened.
-            for(int i=s.at;i<s.doors.size();i++){int d=s.doors.get(i);if(d!=0&&(s.opened&d)==0){s.opened|=d;if(d==BACK_DOOR)LowrySite.washroomDoor(l,r.base,true);else LowrySite.frontLeaves(l,r.base,true,true);}}
+            for(int i=s.at;i<s.doors.size();i++){int d=s.doors.get(i);if(d!=0)open(l,r,s,d);}
             var end=world(r,s.way.get(s.way.size()-1));var before=s.way.size()>1?world(r,s.way.get(s.way.size()-2)):s.trail.get(s.trail.size()-1);
             lead.moveTo(end.x,end.y,end.z,lead.getYRot(),0);s.trail.add(before);s.trail.add(end);s.at=s.way.size();there=true;
         }else{
@@ -261,12 +271,31 @@ public final class LowryScenes {
         }
         return trail.get(0);
     }
-    /** Any door owed shut (after a scene, or brought back with the copy) is shut once nobody is in its doorway and no bearer of a scene
-     * under way is on its far side. */
+    /** A door opened for a scene, if it is shut: the scene's from then until its body is set down. */
+    private static void open(ServerLevel l,UntilEvening.Run r,Scene s,int door){
+        s.opened|=door;if(isOpen(l,r,door))return;
+        if(door==BACK_DOOR)LowrySite.washroomDoor(l,r.base,true);else LowrySite.frontLeaves(l,r.base,true,true);
+    }
+    private static boolean isOpen(ServerLevel l,UntilEvening.Run r,int door){
+        return door==BACK_DOOR?LowrySite.washroomOpen(l,r.base):LowryBlock.stage(l.getBlockState(r.base.offset(LowrySite.FRONT_LEAF)))==1;
+    }
+    /** Each tick, the doors a scene under way has opened kept open until its body is set down, whoever else would shut them. */
+    private static void keep(ServerLevel l,UntilEvening.Run r,Scene s){
+        if(s.beat<0||s.beat>=BACK)return;
+        for(int d:new int[]{BACK_DOOR,LEAVES})if((s.opened&d)!=0)open(l,r,s,d);
+    }
+    /** Whether a door is a scene's to keep open: one under way has opened it and not yet set its body down. */
+    static boolean holds(UntilEvening.Run r,int door){for(var s:r.scenes)if(s.beat>=0&&s.beat<BACK&&(s.opened&door)!=0)return true;return false;}
+    /** Whether the front leaves, {@code open} or not, are the scenes' to keep open: held open by one under way, or open and owed shut
+     * after one, which shuts them once their doorway is clear. The passenger who walks out leaves them alone meanwhile
+     * (LowryPeople.walker). */
+    static boolean leavesHeld(UntilEvening.Run r,boolean open){return holds(r,LEAVES)||open&&(r.shut&LEAVES)!=0;}
+    /** Any door owed shut (after a scene, or brought back with the copy) is shut once nobody is in its doorway, no bearer of a scene
+     * under way is on its far side, and no scene under way holds it open. */
     private static void shut(ServerLevel l,UntilEvening.Run r){
         if(r.shut==0)return;
-        if((r.shut&BACK_DOOR)!=0&&clear(l,r,LowrySite.BACK_ROOM_DOOR,LowrySite.BACK_ROOM_DOOR,true)){LowrySite.washroomDoor(l,r.base,false);r.shut&=~BACK_DOOR;}
-        if((r.shut&LEAVES)!=0&&clear(l,r,LowrySite.FRONT_LEAF.west(),LowrySite.FRONT_LEAF,false)){LowrySite.frontLeaves(l,r.base,false,true);r.shut&=~LEAVES;}
+        if((r.shut&BACK_DOOR)!=0&&!holds(r,BACK_DOOR)&&clear(l,r,LowrySite.BACK_ROOM_DOOR,LowrySite.BACK_ROOM_DOOR,true)){LowrySite.washroomDoor(l,r.base,false);r.shut&=~BACK_DOOR;}
+        if((r.shut&LEAVES)!=0&&!holds(r,LEAVES)&&clear(l,r,LowrySite.FRONT_LEAF.west(),LowrySite.FRONT_LEAF,false)){LowrySite.frontLeaves(l,r.base,false,true);r.shut&=~LEAVES;}
     }
     private static boolean clear(ServerLevel l,UntilEvening.Run r,BlockPos from,BlockPos to,boolean backRoom){
         var box=new AABB(r.base.offset(from)).minmax(new AABB(r.base.offset(to).above()));
@@ -362,8 +391,8 @@ public final class LowryScenes {
         for(int i=0;i<q.size();i++){
             var v=q.getIntArray(i);if(v.length<7||v[0]<0||v[0]>=Kind.values().length)continue;
             var s=new Scene(Kind.values()[v[0]],v[1],v[2],v[0]==Kind.DRAG.ordinal()?-1:v[3],v[4]);
-            if(!valid(r,s))continue;
-            if(v[5]==1){lay(r,s.body,s.to);r.shut|=(v[6]&3)|BACK_DOOR&(s.to==WASHROOM?BACK_DOOR:0);}else r.scenes.add(s);
+            if(v[5]==1){if(laid(r,s)){if((r.lies[s.body]&3)!=s.to)lay(r,s.body,s.to);r.shut|=(v[6]&3)|BACK_DOOR&(s.to==WASHROOM?BACK_DOOR:0);}}
+            else if(valid(r,s))r.scenes.add(s);
         }
     }
 }

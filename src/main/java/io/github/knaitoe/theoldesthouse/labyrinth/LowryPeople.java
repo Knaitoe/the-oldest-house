@@ -229,9 +229,16 @@ public final class LowryPeople {
                 if(a.marks()!=marks(s,who)&&!LiteraryVignettes.watched(l,a.getEyePosition()))a.marks(marks(s,who));
                 continue;
             }
-            if(!LiteraryVignettes.watched(l,a.getEyePosition())&&!LiteraryVignettes.watched(l,at.add(0,1.5,0))&&loaded(l,BlockPos.containing(at)))place(a,at,spot,marks(s,who));
+            // 0.4.789: one left mid-scene (a scene finished while nobody was loaded there) is set right at once, seen or not, rather than
+            // left holding a body up in the air until nobody looks.
+            if((adrift(a.gesture())||!LiteraryVignettes.watched(l,a.getEyePosition())&&!LiteraryVignettes.watched(l,at.add(0,1.5,0)))&&loaded(l,BlockPos.containing(at)))place(a,at,spot,marks(s,who));
         }
     }
+    /** 0.4.789: the poses only a scene under way holds (LowryScenes): carrying, borne, dragging, dragged. */
+    static boolean adrift(int gesture){return gesture==BEAR_HEAD||gesture==BEAR_FEET||gesture==BORNE||gesture==DRAG||gesture==DRAGGED;}
+    /** Whether one of Lowry's people is up to see or speak: not dozing, and not dead, however a body lies or is carried (the final
+     * review of part 2: a body on a floor or borne is not drawn DEAD). */
+    static boolean up(@Nullable UntilEvening.Run r,LiteraryActor a,int who){return a.gesture()!=DOZE&&a.gesture()!=DEAD&&(r==null||!LowryDeaths.gone(r,who));}
     /**
      * The coach's passengers and its driver set at once where the state puts them: on a reader's arrival, and when the readers aboard are
      * moved from one still coach into the next in the white (UntilEvening.swap), where the passengers are moved with them. One left in
@@ -338,7 +345,7 @@ public final class LowryPeople {
         var r=UntilEvening.run(base);boolean night=r!=null&&r.nightAt>=0;
         var eye=p.getEyePosition();var by=all(l,base);
         for(int w=0;w<CAST;w++){
-            var a=by[w];if(a==null||a.gesture()==DOZE||a.gesture()==DEAD||night&&!LowryWatch.busy(r,w))continue;
+            var a=by[w];if(a==null||!up(r,a,w)||night&&!LowryWatch.busy(r,w))continue;
             var from=a.getEyePosition();if(from.distanceToSqr(eye)>SEE*SEE)continue;
             double yaw=Math.toRadians(a.getYHeadRot());var to=new Vec3(eye.x-from.x,0,eye.z-from.z);
             if(to.lengthSqr()<1e-6||new Vec3(-Math.sin(yaw),0,Math.cos(yaw)).dot(to.normalize())<FACING)continue;
@@ -389,11 +396,11 @@ public final class LowryPeople {
      * is said once, for whoever is near enough to hear it. Returns where the next line is to be looked for.
      */
     static int room(ServerLevel l,BlockPos base,State s,int from){
-        var lines=lines(UntilEvening.run(base),s);var by=all(l,base);var waiting=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(base));
+        var r=UntilEvening.run(base);var lines=lines(r,s);var by=all(l,base);var waiting=LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(base));
         for(int i=Math.max(0,from);i<lines.length;i++){
             var said=lines[i];var a=by[said.who()];
             if(said.when().equals("here")&&s.walked()||said.when().equals("gone")&&!s.walked())continue;
-            if(a==null||!waiting.contains(a.position())||a.gesture()==DOZE||a.gesture()==DEAD)continue;
+            if(a==null||!waiting.contains(a.position())||!up(r,a,said.who()))continue;
             // 0.4.775: a line nobody is near enough to hear goes unsaid, one at a time, so the day's talk is not lost all at once.
             if(!heard(l,base,a))return i+1;
             a.say(LowryTexts.NAMES[said.who()],said.text());a.speaks(said.text());return i+1;
@@ -427,8 +434,10 @@ public final class LowryPeople {
      */
     static boolean walker(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
         if(r.day<1)return false;
-        var b=r.base;var out=outside(b);boolean held=in.stream().anyMatch(p->out.intersects(p.getBoundingBox()));
-        boolean open=LowryBlock.stage(l.getBlockState(b.offset(LowrySite.FRONT_LEAF)))==1;
+        var b=r.base;var out=outside(b);boolean open=LowryBlock.stage(l.getBlockState(b.offset(LowrySite.FRONT_LEAF)))==1;
+        // 0.4.789: while a scene holds the leaves (LowryScenes), they are its: held open as if a reader stood in them, and, owed shut after
+        // it, left for it to shut.
+        boolean held=LowryScenes.leavesHeld(r,open)||in.stream().anyMatch(p->out.intersects(p.getBoundingBox()));
         // Once they have gone, the leaves open for a reader in their doorway or out in the cut, so nobody is ever shut out there (one who
         // logged out in the cut comes back to them), and shut as soon as no reader is out there.
         if(r.walked){if(open!=held)LowrySite.frontLeaves(l,b,held,true);return false;}

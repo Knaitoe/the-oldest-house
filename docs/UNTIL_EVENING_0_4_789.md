@@ -76,7 +76,10 @@ A door opened for a scene is shut behind it once nobody stands in its doorway an
 outcome simply happens: the body is in its place, the bearers in their seats. The night finishes every scene at once, and so does a
 copy brought back from memory. A leg of the way that runs too long (a bearer boxed in) is set at its end, and its doors opened.
 
-A scene is refused if a bearer is dead or dying, if the same person is named twice, or if the body is already where it is going.
+A scene is refused if a bearer is dead or dying, if the same person is named twice, or if the body has already been laid in the back
+room or the cut (a body is moved once, from its seat). A bearer who dies while carrying ends the scene at once: the body is laid where
+it was going and the bearers are set in their places. While a scene is under way the doors it opened are its own: nothing else shuts
+them until the body is set down. Anyone left holding a scene's pose after a scene finished unloaded is set right at once, seen or not.
 Queued scenes and the doors still owed shut are saved with the stay (`Scenes`, `Shut`).
 
 ### Blood on the tiles
@@ -147,22 +150,25 @@ Calls made while building, each with what it costs if wrong:
 - A leg set at its end opens every door left on the way, so no body is left behind a shut door.
 - A door waits to be shut until its doorway is clear and no bearer is beyond it, and the debt is kept after the scene and across a
   save. If wrong, a door stays open while someone stands in it.
-- A scene with a dying bearer, the same person twice, or a body already in its place is refused, and a queued scene whose people can
-  no longer do it is dropped. If wrong, a scene never plays.
+- A scene with a dying bearer, the same person twice, or a body already laid is refused, and a queued scene whose people can no longer
+  do it is dropped; one under way is ended with its outcome. If wrong, a scene never plays.
 - Blood is set only on an empty cell with a floor under it, and fresh blood on dried makes it fresh again. If wrong, no blood where a
   body lies across a fitting.
 - Each pool is turned by its cell, so two side by side differ.
 - Blood is taken up when the copy is reset, from the stay's list; a cell not loaded then keeps its blood, as the bins and the box do.
   If wrong, a stray pool in a copy reset while unloaded.
-- Test hooks: `LowryDeaths.fall(base, who, cause)` (one of the six dead where they sit) and `UntilEvening.nightNow(level, base)`.
+- Test hooks: `LowryDeaths.fall(base, who, cause)` (one of the six dead where they sit), `UntilEvening.nightNow(level, base)` and
+  `UntilEvening.walkedOut(level, base)` (the passenger who walks out gone, as after day 2).
 
 ## How it is proved
 
-`UntilEveningSceneTests` (25 tests): every new pose is its own; how they sit by how they are (lying across, shivering by day and in
-the evening, eating with it in hand and then empty-handed, nobody eating with an empty lap); where a body lies (the back room, the
-cut, every body its own place, kept across a save); the scene player (a body carried to the back room and out to the cut, the door
-opened as they reach it and shut behind them, an unwatched scene simply happening, two scenes never sharing a person, the night
-finishing a scene, a forgotten copy finishing one, a stuck leg set at its end, a door waiting for its doorway, a dragged body staying
-on the floor); and the blood (lying on the tiles and walked through, not set over the cauldron, dried by the morning across a forgotten
-copy, and taken up with the copy). `UntilEveningTests.everyFittingHasItsShapeAndLight` checks blood's two stages, their drawing, and
-that a body walks through. The pose sheet was checked by eye.
+`UntilEveningSceneTests` (30 tests): every new pose is its own; how they sit by how they are (lying across, shivering by day and in the
+evening, eating with it in hand and then empty-handed, nobody eating with an empty lap); where a body lies (the back room, the cut,
+every body its own place, kept across a save); the scene player (a body carried to the back room and out to the cut, the door opened as
+they reach it and shut behind them, an unwatched scene simply happening, two scenes never sharing a person, the night finishing a
+scene, a forgotten copy finishing one, a stuck leg set at its end, a door waiting for its doorway, a dragged body staying on the floor,
+the leaves held open through a carry out in a stay as played, the night seating bearers on their way back, a bearer who dies ending the
+scene, a body left in the air laid at once, a laid body not moved again, the dead seeing nothing); and the blood (lying on the tiles
+and walked through, not set over the cauldron, dried by the morning across a forgotten copy, and taken up with the copy).
+`UntilEveningTests.everyFittingHasItsShapeAndLight` checks blood's two stages, their drawing, and that a body walks through. The pose
+sheet was checked by eye.

@@ -36,6 +36,11 @@ public final class UntilEveningSceneTests {
     @AfterBatch(batch="until_evening_scene_stuck") public static void stuck(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_scene_doorway") public static void doorway(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_scene_drag") public static void drag(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_scene_back_night") public static void backNight(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_scene_bearer_falls") public static void bearerFalls(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_scene_adrift") public static void adrift(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_scene_laid_out") public static void laidOut(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_scene_dead_see") public static void deadSee(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_scene_blood") public static void blood(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_scene_blood_dries") public static void bloodDries(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_scene_blood_cleared") public static void bloodCleared(ServerLevel l){UntilEveningTests.close();}
@@ -293,14 +298,19 @@ public final class UntilEveningSceneTests {
                 h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.RO)&&UntilEveningPeopleTests.placed(f,LowryPeople.BENNY),"back in their seats");})
             .thenSucceed();
     }
-    /** Carried out, the front leaves open as they reach them and shut after, and the body lies in the cut. */
+    /** Carried out in a stay as it is played (the passenger long gone, so the leaves answer to readers out in the cut), the front leaves
+     * open as they reach them and stay open while they go through, then shut after; the body lies in the cut. */
     @GameTest(template="empty",batch="until_evening_scene_carry_out",timeoutTicks=6000)
     public static void carriedOutToTheCut(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
         aBody(h,f,c,"scenecarryout")
-            .thenExecute(()->{watching(f,c[0]);h.assertFalse(leaves(l,f.base(P)),"the leaves shut");
-                h.assertTrue(LowryScenes.carry(f.base(P),LowryPeople.ODILE,LowryPeople.RO,LowryPeople.WALT,LowryScenes.OUT),"queued");})
+            .thenExecute(()->{var b=f.base(P);UntilEvening.walkedOut(l,b);watching(f,c[0]);h.assertFalse(leaves(l,b),"the leaves shut");
+                h.assertTrue(LowryScenes.carry(b,LowryPeople.ODILE,LowryPeople.RO,LowryPeople.WALT,LowryScenes.OUT),"queued");})
             .thenWaitUntil(()->h.assertTrue(LowryScenes.beat(f.base(P))==LowryScenes.DOOR&&leaves(l,f.base(P)),"the leaves opened as they reach them"))
+            .thenIdle(5)
+            .thenExecute(()->h.assertTrue(leaves(l,f.base(P)),"still open while they wait at them"))
+            .thenWaitUntil(()->{var w=at(l,f.base(P),LowryPeople.WALT);h.assertTrue(w!=null&&w.z<LowrySite.FRONT_LEAF.getZ()-1,"the one leading through: "+w);})
+            .thenExecute(()->h.assertTrue(leaves(l,f.base(P)),"open while the rest come through"))
             .thenWaitUntil(()->h.assertTrue(LowryScenes.scenes(f.base(P))==0,"done"))
             .thenWaitUntil(()->{var b=f.base(P);
                 h.assertTrue(LowryScenes.lies(b,LowryPeople.ODILE)==LowryScenes.OUT,"put out");
@@ -351,7 +361,79 @@ public final class UntilEveningSceneTests {
             .thenExecute(()->{var b=f.base(P);UntilEvening.nightNow(l,b);
                 h.assertTrue(LowryScenes.scenes(b)==0,"finished");
                 h.assertTrue(LowryScenes.lies(b,LowryPeople.ODILE)==LowryScenes.WASHROOM,"laid in the back room");
+                h.assertTrue(gesture(l,b,LowryPeople.ODILE)==LowryPeople.FLOOR&&inBackRoom(at(l,b,LowryPeople.ODILE)),"on its floor: "+at(l,b,LowryPeople.ODILE));
+                h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.RO)&&UntilEveningPeopleTests.placed(f,LowryPeople.BENNY),"the bearers in their seats");
                 h.assertFalse(LowrySite.washroomOpen(l,b),"the door shut");})
+            .thenSucceed();
+    }
+    /** The night coming while the bearers walk back from the body: they are in their seats at once, and the body stays laid. */
+    @GameTest(template="empty",batch="until_evening_scene_back_night",timeoutTicks=6000)
+    public static void theNightSeatsTheBearersOnTheWayBack(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        aBody(h,f,c,"scenebacknight")
+            .thenExecute(()->{watching(f,c[0]);LowryScenes.carry(f.base(P),LowryPeople.ODILE,LowryPeople.RO,LowryPeople.BENNY,LowryScenes.WASHROOM);})
+            .thenWaitUntil(()->h.assertTrue(LowryScenes.beat(f.base(P))==LowryScenes.BACK,"walking back"))
+            .thenExecute(()->{var b=f.base(P);UntilEvening.nightNow(l,b);
+                h.assertTrue(LowryScenes.scenes(b)==0,"finished");
+                h.assertTrue(LowryScenes.lies(b,LowryPeople.ODILE)==LowryScenes.WASHROOM&&inBackRoom(at(l,b,LowryPeople.ODILE)),"laid in the back room");
+                h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.RO)&&UntilEveningPeopleTests.placed(f,LowryPeople.BENNY),"the bearers in their seats: "+at(l,b,LowryPeople.RO)+" "+at(l,b,LowryPeople.BENNY));})
+            .thenSucceed();
+    }
+    /** A bearer who dies while carrying ends the scene at once: the body where it was going, the dead one where the dead sit, the other
+     * in their seat. */
+    @GameTest(template="empty",batch="until_evening_scene_bearer_falls",timeoutTicks=6000)
+    public static void aBearerWhoFallsEndsTheScene(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        aBody(h,f,c,"scenefalls")
+            .thenExecute(()->{watching(f,c[0]);LowryScenes.carry(f.base(P),LowryPeople.ODILE,LowryPeople.RO,LowryPeople.BENNY,LowryScenes.WASHROOM);})
+            .thenWaitUntil(()->h.assertTrue(LowryScenes.beat(f.base(P))==LowryScenes.CARRY,"carrying"))
+            .thenExecute(()->LowryDeaths.fall(f.base(P),LowryPeople.RO,LowryDeaths.HUNGER))
+            .thenIdle(2)
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(LowryScenes.scenes(b)==0,"ended at once");
+                h.assertTrue(LowryScenes.lies(b,LowryPeople.ODILE)==LowryScenes.WASHROOM&&gesture(l,b,LowryPeople.ODILE)==LowryPeople.FLOOR&&inBackRoom(at(l,b,LowryPeople.ODILE)),"laid in the back room: "+at(l,b,LowryPeople.ODILE));
+                h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.RO)&&gesture(l,b,LowryPeople.RO)==LowryPeople.DEAD,"the one who fell, where the dead sit: "+gesture(l,b,LowryPeople.RO));
+                h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.BENNY),"the other in his seat");})
+            .thenSucceed();
+    }
+    /** A body left held up in the air, and a bearer bent over it (a scene finished while nobody was loaded there), are laid where they
+     * belong at once, seen or not. */
+    @GameTest(template="empty",batch="until_evening_scene_adrift",timeoutTicks=4000)
+    public static void aBodyLeftInTheAirIsLaidAtOnce(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        aBody(h,f,c,"sceneadrift")
+            .thenExecute(()->{var b=f.base(P);watching(f,c[0]);LowryScenes.lay(b,LowryPeople.ODILE,LowryScenes.WASHROOM);
+                var o=LowryPeople.find(l,b,LowryPeople.ODILE);o.setNoGravity(true);o.moveTo(b.getX()+.5,b.getY()+LowryPeople.BORNE_Y,b.getZ()-167.5,90,0);o.gesture(LowryPeople.BORNE);
+                var r=LowryPeople.find(l,b,LowryPeople.RO);r.moveTo(b.getX()+.5,b.getY(),b.getZ()-168.6,0,0);r.gesture(LowryPeople.BEAR_HEAD);})
+            .thenIdle(45)
+            .thenExecute(()->{var b=f.base(P);
+                h.assertTrue(gesture(l,b,LowryPeople.ODILE)==LowryPeople.FLOOR&&inBackRoom(at(l,b,LowryPeople.ODILE)),"laid in the back room, though seen: "+at(l,b,LowryPeople.ODILE));
+                h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.RO)&&gesture(l,b,LowryPeople.RO)!=LowryPeople.BEAR_HEAD,"the bearer in his seat: "+at(l,b,LowryPeople.RO));})
+            .thenSucceed();
+    }
+    /** A body already laid in the back room or out in the cut is not moved again. */
+    @GameTest(template="empty",batch="until_evening_scene_laid_out",timeoutTicks=4000)
+    public static void aBodyLaidOutIsNotMovedAgain(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        aBody(h,f,c,"scenelaidout",LowryPeople.TRAN)
+            .thenExecute(()->{var b=f.base(P);LowryScenes.lay(b,LowryPeople.ODILE,LowryScenes.WASHROOM);LowryScenes.lay(b,LowryPeople.TRAN,LowryScenes.OUT);
+                h.assertFalse(LowryScenes.carry(b,LowryPeople.ODILE,LowryPeople.RO,LowryPeople.BENNY,LowryScenes.OUT),"not carried out of the back room");
+                h.assertFalse(LowryScenes.drag(b,LowryPeople.ODILE,LowryPeople.RO,LowryScenes.OUT),"nor dragged");
+                h.assertFalse(LowryScenes.carry(b,LowryPeople.TRAN,LowryPeople.RO,LowryPeople.BENNY,LowryScenes.WASHROOM),"not brought in from the cut");
+                h.assertTrue(LowryScenes.scenes(b)==0,"nothing queued");})
+            .thenSucceed();
+    }
+    /** A body, however it lies, sees nothing: one laid on the back room's floor facing a reader does not see them take anything. */
+    @GameTest(template="empty",batch="until_evening_scene_dead_see",timeoutTicks=4000)
+    public static void theDeadSeeNothing(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        aBody(h,f,c,"scenedeadsee")
+            .thenExecute(()->{facingTheBayDoor(f,c[0]);LowryScenes.lay(f.base(P),LowryPeople.ODILE,LowryScenes.WASHROOM);})
+            .thenWaitUntil(()->{var b=f.base(P);h.assertTrue(gesture(l,b,LowryPeople.ODILE)==LowryPeople.FLOOR&&inBackRoom(at(l,b,LowryPeople.ODILE)),"laid in the back room");})
+            .thenExecute(()->{var b=f.base(P);var o=at(l,b,LowryPeople.ODILE);
+                c[0].teleportTo(l,b.getX()+o.x-2.5,b.getY(),b.getZ()+o.z,java.util.Set.of(),-90,0);
+                var a=LowryPeople.find(l,b,LowryPeople.ODILE);a.setYHeadRot(90);
+                int w=LowryPeople.seenBy(l,b,c[0]);h.assertTrue(w!=LowryPeople.ODILE,"the dead see nothing: "+w);})
             .thenSucceed();
     }
     /** A copy let go from memory with a scene under way comes back with it finished. */
