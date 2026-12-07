@@ -72,6 +72,9 @@ public final class OrdinaryHallRegistry {
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<RepairBlock>> REPAIR_TYPE=CODECS.register("repair_fitting",()->RepairBlock.CODEC);
     /** 0.4.807: the Repair Visit's row house fittings (RepairBlock): the basin, the wallpaper, the ceiling, the water, the valve and the main. */
     public static final DeferredBlock<RepairBlock> REPAIR=BLOCKS.registerBlock("repair_fitting",RepairBlock::new,fixed(Blocks.SPRUCE_PLANKS).noOcclusion());
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<CollectionBlock>> COLLECTION_TYPE=CODECS.register("collection_fitting",()->CollectionBlock.CODEC);
+    /** 0.4.809: the Night Collection's street things (CollectionBlock): the bins, what is put out by the porches, the porch lights, the windows, the truck's panels. */
+    public static final DeferredBlock<CollectionBlock> COLLECTION=BLOCKS.registerBlock("collection_fitting",CollectionBlock::new,fixed(Blocks.SMOOTH_STONE).noOcclusion().lightLevel(CollectionBlock::light));
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(TheOldestHouse.MOD_ID);
     /** 0.4.804: a fire extinguisher and a stacking chair from the bays, each able to hold a fire door open (FireDoors). */
     public static final DeferredItem<net.minecraft.world.item.Item> EXTINGUISHER=ITEMS.registerSimpleItem("fire_extinguisher",new net.minecraft.world.item.Item.Properties().stacksTo(1));

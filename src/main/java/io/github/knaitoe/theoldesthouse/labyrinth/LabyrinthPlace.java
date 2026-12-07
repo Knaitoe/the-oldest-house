@@ -799,7 +799,10 @@ public enum LabyrinthPlace {
     REPAIR_VISIT("repair_visit",Kind.ONE_SHOT,270,new BoundingBox(RepairSite.WEST,RepairSite.BOTTOM,RepairSite.NORTH,RepairSite.EAST,RepairSite.TOP,RepairSite.SOUTH),literaryEntry()),
     /** 0.4.808, The Other Platform (OtherPlatform, docs/OTHER_PLATFORM_0_4_808.md): two platforms with the line between them in a tiled
      * tunnel, the train laid when it comes in, the exit stairs behind a gate (PlatformSite). Dealt from depth 16. */
-    OTHER_PLATFORM("other_platform",Kind.ONE_SHOT,271,new BoundingBox(PlatformSite.WEST,PlatformSite.BOTTOM,PlatformSite.NORTH,PlatformSite.EAST,PlatformSite.TOP,PlatformSite.SOUTH),literaryEntry());
+    OTHER_PLATFORM("other_platform",Kind.ONE_SHOT,271,new BoundingBox(PlatformSite.WEST,PlatformSite.BOTTOM,PlatformSite.NORTH,PlatformSite.EAST,PlatformSite.TOP,PlatformSite.SOUTH),literaryEntry()),
+    /** 0.4.809, The Night Collection (NightCollection, docs/NIGHT_COLLECTION_0_4_809.md): one side of a residential street at night, seven
+     * houses long, a refuse truck working its way down it, the alley out past number 7 (CollectionSite). Outside; dealt from depth 6 after the yard. */
+    NIGHT_COLLECTION("night_collection",Kind.ONE_SHOT,272,new BoundingBox(CollectionSite.WEST,CollectionSite.BOTTOM,CollectionSite.NORTH,CollectionSite.EAST,CollectionSite.TOP,CollectionSite.SOUTH),literaryEntry());
 
     /** What a place is to the dealer. */
     public enum Kind {

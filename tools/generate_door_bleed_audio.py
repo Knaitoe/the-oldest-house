@@ -114,6 +114,7 @@ ROWS = {
     'tether': 'Air hisses through a seal, behind a door',
     'repair_visit': 'Water drips into a pan, behind a door',
     'other_platform': 'A train hums in a tunnel, behind a door',
+    'night_collection': 'A truck idles in a street, behind a door',
     'last_seen': 'Traffic passes and pigeons coo, behind a door',
     'fallow': 'Wind goes over wheat behind a door',
     'the_list': 'Crickets and a dog behind a door',
@@ -623,6 +624,20 @@ def tunnel_hum():
     return out
 
 
+def truck_idle():
+    # 0.4.809: a refuse truck idling in a street at night: a diesel's slow knock, a lift's hydraulic whine rising and stopping, and the
+    # clack of a bin's lid falling shut.
+    n = seconds(3.4); t = times(n)
+    knock = np.sin(2 * np.pi * 31 * t) * (.6 + .4 * (np.sin(2 * np.pi * 7.5 * t) > .3)) + .4 * np.sin(2 * np.pi * 62.3 * t)
+    rumble = band(noise(n), 40, 220) * .5
+    out = (knock * .35 + rumble) * (.85 + .15 * np.sin(2 * np.pi * .4 * t))
+    m = seconds(1.3); whine = np.sin(2 * np.pi * np.cumsum(380 + 260 * times(m) / 1.3) / RATE) * envelope(m, .2, .1) * .12
+    place(out, whine, .9)
+    c = seconds(.12); clack = band(noise(c), 600, 3000) * envelope(c, .001, .05)
+    place(out, clack * .5, 2.6)
+    return out
+
+
 def seal_hiss():
     # Air going out through a door's seal toward nothing: a thin, steady hiss with a slow pull in it, and under it no room at all.
     n = seconds(3.4)
@@ -736,6 +751,7 @@ MAKERS = {
     'tether': seal_hiss,
     'repair_visit': pan_drips,
     'other_platform': tunnel_hum,
+    'night_collection': truck_idle,
     'until_evening': own(('backseat/idle', 0, .7, 700, 0, 3.4), ('fallow/wind', 0, .9, 1600, .3, 3.4)),
     'last_seen': own(('last_seen/traffic', 0, .8, 1800, .5, 3.4), ('last_seen/pigeons', 1.3, .7, 2400)),
     'fallow': own(('fallow/wind', 0, 1, 1600, .3, 3.4), ('fallow/insects', 1.0, .5, 2600, .4, 2.0)),

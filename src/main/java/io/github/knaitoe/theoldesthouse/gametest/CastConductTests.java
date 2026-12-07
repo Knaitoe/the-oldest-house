@@ -201,6 +201,8 @@ public final class CastConductTests {
     @AfterBatch(batch="cast_repair_visit") public static void repairVisitDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="cast_other_platform",timeoutTicks=TIMEOUT) public static void otherPlatform(GameTestHelper h){sweep(h,LabyrinthPlace.OTHER_PLATFORM,c->{});}
     @AfterBatch(batch="cast_other_platform") public static void otherPlatformDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="cast_night_collection",timeoutTicks=TIMEOUT) public static void nightCollection(GameTestHelper h){sweep(h,LabyrinthPlace.NIGHT_COLLECTION,c->{});}
+    @AfterBatch(batch="cast_night_collection") public static void nightCollectionDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="cast_last_seen",timeoutTicks=TIMEOUT) public static void lastSeen(GameTestHelper h){sweep(h,LabyrinthPlace.LAST_SEEN,c->{});}
     @AfterBatch(batch="cast_last_seen") public static void lastSeenDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="cast_fallow",timeoutTicks=TIMEOUT) public static void fallow(GameTestHelper h){sweep(h,LabyrinthPlace.FALLOW,c->{});}

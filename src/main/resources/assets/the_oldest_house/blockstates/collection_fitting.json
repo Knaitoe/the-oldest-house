@@ -1,0 +1,499 @@
+{
+  "variants": {
+    "facing=north,kind=bin,stage=0": {
+      "model": "the_oldest_house:block/night_collection/bin_0"
+    },
+    "facing=north,kind=bin,stage=1": {
+      "model": "the_oldest_house:block/night_collection/bin_0"
+    },
+    "facing=north,kind=bin,stage=2": {
+      "model": "the_oldest_house:block/night_collection/bin_0"
+    },
+    "facing=north,kind=bag,stage=0": {
+      "model": "the_oldest_house:block/night_collection/bag_0"
+    },
+    "facing=north,kind=bag,stage=1": {
+      "model": "the_oldest_house:block/night_collection/bag_0"
+    },
+    "facing=north,kind=bag,stage=2": {
+      "model": "the_oldest_house:block/night_collection/bag_0"
+    },
+    "facing=north,kind=microwave,stage=0": {
+      "model": "the_oldest_house:block/night_collection/microwave_0"
+    },
+    "facing=north,kind=microwave,stage=1": {
+      "model": "the_oldest_house:block/night_collection/microwave_0"
+    },
+    "facing=north,kind=microwave,stage=2": {
+      "model": "the_oldest_house:block/night_collection/microwave_0"
+    },
+    "facing=north,kind=carpet,stage=0": {
+      "model": "the_oldest_house:block/night_collection/carpet_0"
+    },
+    "facing=north,kind=carpet,stage=1": {
+      "model": "the_oldest_house:block/night_collection/carpet_0"
+    },
+    "facing=north,kind=carpet,stage=2": {
+      "model": "the_oldest_house:block/night_collection/carpet_0"
+    },
+    "facing=north,kind=lamp,stage=0": {
+      "model": "the_oldest_house:block/night_collection/lamp_0"
+    },
+    "facing=north,kind=lamp,stage=1": {
+      "model": "the_oldest_house:block/night_collection/lamp_0"
+    },
+    "facing=north,kind=lamp,stage=2": {
+      "model": "the_oldest_house:block/night_collection/lamp_0"
+    },
+    "facing=north,kind=car_seat,stage=0": {
+      "model": "the_oldest_house:block/night_collection/car_seat_0"
+    },
+    "facing=north,kind=car_seat,stage=1": {
+      "model": "the_oldest_house:block/night_collection/car_seat_0"
+    },
+    "facing=north,kind=car_seat,stage=2": {
+      "model": "the_oldest_house:block/night_collection/car_seat_0"
+    },
+    "facing=north,kind=plates,stage=0": {
+      "model": "the_oldest_house:block/night_collection/plates_0"
+    },
+    "facing=north,kind=plates,stage=1": {
+      "model": "the_oldest_house:block/night_collection/plates_0"
+    },
+    "facing=north,kind=plates,stage=2": {
+      "model": "the_oldest_house:block/night_collection/plates_0"
+    },
+    "facing=north,kind=heater,stage=0": {
+      "model": "the_oldest_house:block/night_collection/heater_0"
+    },
+    "facing=north,kind=heater,stage=1": {
+      "model": "the_oldest_house:block/night_collection/heater_0"
+    },
+    "facing=north,kind=heater,stage=2": {
+      "model": "the_oldest_house:block/night_collection/heater_0"
+    },
+    "facing=north,kind=porch_light,stage=0": {
+      "model": "the_oldest_house:block/night_collection/porch_light_0"
+    },
+    "facing=north,kind=porch_light,stage=1": {
+      "model": "the_oldest_house:block/night_collection/porch_light_1"
+    },
+    "facing=north,kind=porch_light,stage=2": {
+      "model": "the_oldest_house:block/night_collection/porch_light_1"
+    },
+    "facing=north,kind=window,stage=0": {
+      "model": "the_oldest_house:block/night_collection/window_0"
+    },
+    "facing=north,kind=window,stage=1": {
+      "model": "the_oldest_house:block/night_collection/window_1"
+    },
+    "facing=north,kind=window,stage=2": {
+      "model": "the_oldest_house:block/night_collection/window_2"
+    },
+    "facing=north,kind=panel,stage=0": {
+      "model": "the_oldest_house:block/night_collection/panel_0"
+    },
+    "facing=north,kind=panel,stage=1": {
+      "model": "the_oldest_house:block/night_collection/panel_1"
+    },
+    "facing=north,kind=panel,stage=2": {
+      "model": "the_oldest_house:block/night_collection/panel_1"
+    },
+    "facing=east,kind=bin,stage=0": {
+      "model": "the_oldest_house:block/night_collection/bin_0",
+      "y": 90
+    },
+    "facing=east,kind=bin,stage=1": {
+      "model": "the_oldest_house:block/night_collection/bin_0",
+      "y": 90
+    },
+    "facing=east,kind=bin,stage=2": {
+      "model": "the_oldest_house:block/night_collection/bin_0",
+      "y": 90
+    },
+    "facing=east,kind=bag,stage=0": {
+      "model": "the_oldest_house:block/night_collection/bag_0",
+      "y": 90
+    },
+    "facing=east,kind=bag,stage=1": {
+      "model": "the_oldest_house:block/night_collection/bag_0",
+      "y": 90
+    },
+    "facing=east,kind=bag,stage=2": {
+      "model": "the_oldest_house:block/night_collection/bag_0",
+      "y": 90
+    },
+    "facing=east,kind=microwave,stage=0": {
+      "model": "the_oldest_house:block/night_collection/microwave_0",
+      "y": 90
+    },
+    "facing=east,kind=microwave,stage=1": {
+      "model": "the_oldest_house:block/night_collection/microwave_0",
+      "y": 90
+    },
+    "facing=east,kind=microwave,stage=2": {
+      "model": "the_oldest_house:block/night_collection/microwave_0",
+      "y": 90
+    },
+    "facing=east,kind=carpet,stage=0": {
+      "model": "the_oldest_house:block/night_collection/carpet_0",
+      "y": 90
+    },
+    "facing=east,kind=carpet,stage=1": {
+      "model": "the_oldest_house:block/night_collection/carpet_0",
+      "y": 90
+    },
+    "facing=east,kind=carpet,stage=2": {
+      "model": "the_oldest_house:block/night_collection/carpet_0",
+      "y": 90
+    },
+    "facing=east,kind=lamp,stage=0": {
+      "model": "the_oldest_house:block/night_collection/lamp_0",
+      "y": 90
+    },
+    "facing=east,kind=lamp,stage=1": {
+      "model": "the_oldest_house:block/night_collection/lamp_0",
+      "y": 90
+    },
+    "facing=east,kind=lamp,stage=2": {
+      "model": "the_oldest_house:block/night_collection/lamp_0",
+      "y": 90
+    },
+    "facing=east,kind=car_seat,stage=0": {
+      "model": "the_oldest_house:block/night_collection/car_seat_0",
+      "y": 90
+    },
+    "facing=east,kind=car_seat,stage=1": {
+      "model": "the_oldest_house:block/night_collection/car_seat_0",
+      "y": 90
+    },
+    "facing=east,kind=car_seat,stage=2": {
+      "model": "the_oldest_house:block/night_collection/car_seat_0",
+      "y": 90
+    },
+    "facing=east,kind=plates,stage=0": {
+      "model": "the_oldest_house:block/night_collection/plates_0",
+      "y": 90
+    },
+    "facing=east,kind=plates,stage=1": {
+      "model": "the_oldest_house:block/night_collection/plates_0",
+      "y": 90
+    },
+    "facing=east,kind=plates,stage=2": {
+      "model": "the_oldest_house:block/night_collection/plates_0",
+      "y": 90
+    },
+    "facing=east,kind=heater,stage=0": {
+      "model": "the_oldest_house:block/night_collection/heater_0",
+      "y": 90
+    },
+    "facing=east,kind=heater,stage=1": {
+      "model": "the_oldest_house:block/night_collection/heater_0",
+      "y": 90
+    },
+    "facing=east,kind=heater,stage=2": {
+      "model": "the_oldest_house:block/night_collection/heater_0",
+      "y": 90
+    },
+    "facing=east,kind=porch_light,stage=0": {
+      "model": "the_oldest_house:block/night_collection/porch_light_0",
+      "y": 90
+    },
+    "facing=east,kind=porch_light,stage=1": {
+      "model": "the_oldest_house:block/night_collection/porch_light_1",
+      "y": 90
+    },
+    "facing=east,kind=porch_light,stage=2": {
+      "model": "the_oldest_house:block/night_collection/porch_light_1",
+      "y": 90
+    },
+    "facing=east,kind=window,stage=0": {
+      "model": "the_oldest_house:block/night_collection/window_0",
+      "y": 90
+    },
+    "facing=east,kind=window,stage=1": {
+      "model": "the_oldest_house:block/night_collection/window_1",
+      "y": 90
+    },
+    "facing=east,kind=window,stage=2": {
+      "model": "the_oldest_house:block/night_collection/window_2",
+      "y": 90
+    },
+    "facing=east,kind=panel,stage=0": {
+      "model": "the_oldest_house:block/night_collection/panel_0",
+      "y": 90
+    },
+    "facing=east,kind=panel,stage=1": {
+      "model": "the_oldest_house:block/night_collection/panel_1",
+      "y": 90
+    },
+    "facing=east,kind=panel,stage=2": {
+      "model": "the_oldest_house:block/night_collection/panel_1",
+      "y": 90
+    },
+    "facing=south,kind=bin,stage=0": {
+      "model": "the_oldest_house:block/night_collection/bin_0",
+      "y": 180
+    },
+    "facing=south,kind=bin,stage=1": {
+      "model": "the_oldest_house:block/night_collection/bin_0",
+      "y": 180
+    },
+    "facing=south,kind=bin,stage=2": {
+      "model": "the_oldest_house:block/night_collection/bin_0",
+      "y": 180
+    },
+    "facing=south,kind=bag,stage=0": {
+      "model": "the_oldest_house:block/night_collection/bag_0",
+      "y": 180
+    },
+    "facing=south,kind=bag,stage=1": {
+      "model": "the_oldest_house:block/night_collection/bag_0",
+      "y": 180
+    },
+    "facing=south,kind=bag,stage=2": {
+      "model": "the_oldest_house:block/night_collection/bag_0",
+      "y": 180
+    },
+    "facing=south,kind=microwave,stage=0": {
+      "model": "the_oldest_house:block/night_collection/microwave_0",
+      "y": 180
+    },
+    "facing=south,kind=microwave,stage=1": {
+      "model": "the_oldest_house:block/night_collection/microwave_0",
+      "y": 180
+    },
+    "facing=south,kind=microwave,stage=2": {
+      "model": "the_oldest_house:block/night_collection/microwave_0",
+      "y": 180
+    },
+    "facing=south,kind=carpet,stage=0": {
+      "model": "the_oldest_house:block/night_collection/carpet_0",
+      "y": 180
+    },
+    "facing=south,kind=carpet,stage=1": {
+      "model": "the_oldest_house:block/night_collection/carpet_0",
+      "y": 180
+    },
+    "facing=south,kind=carpet,stage=2": {
+      "model": "the_oldest_house:block/night_collection/carpet_0",
+      "y": 180
+    },
+    "facing=south,kind=lamp,stage=0": {
+      "model": "the_oldest_house:block/night_collection/lamp_0",
+      "y": 180
+    },
+    "facing=south,kind=lamp,stage=1": {
+      "model": "the_oldest_house:block/night_collection/lamp_0",
+      "y": 180
+    },
+    "facing=south,kind=lamp,stage=2": {
+      "model": "the_oldest_house:block/night_collection/lamp_0",
+      "y": 180
+    },
+    "facing=south,kind=car_seat,stage=0": {
+      "model": "the_oldest_house:block/night_collection/car_seat_0",
+      "y": 180
+    },
+    "facing=south,kind=car_seat,stage=1": {
+      "model": "the_oldest_house:block/night_collection/car_seat_0",
+      "y": 180
+    },
+    "facing=south,kind=car_seat,stage=2": {
+      "model": "the_oldest_house:block/night_collection/car_seat_0",
+      "y": 180
+    },
+    "facing=south,kind=plates,stage=0": {
+      "model": "the_oldest_house:block/night_collection/plates_0",
+      "y": 180
+    },
+    "facing=south,kind=plates,stage=1": {
+      "model": "the_oldest_house:block/night_collection/plates_0",
+      "y": 180
+    },
+    "facing=south,kind=plates,stage=2": {
+      "model": "the_oldest_house:block/night_collection/plates_0",
+      "y": 180
+    },
+    "facing=south,kind=heater,stage=0": {
+      "model": "the_oldest_house:block/night_collection/heater_0",
+      "y": 180
+    },
+    "facing=south,kind=heater,stage=1": {
+      "model": "the_oldest_house:block/night_collection/heater_0",
+      "y": 180
+    },
+    "facing=south,kind=heater,stage=2": {
+      "model": "the_oldest_house:block/night_collection/heater_0",
+      "y": 180
+    },
+    "facing=south,kind=porch_light,stage=0": {
+      "model": "the_oldest_house:block/night_collection/porch_light_0",
+      "y": 180
+    },
+    "facing=south,kind=porch_light,stage=1": {
+      "model": "the_oldest_house:block/night_collection/porch_light_1",
+      "y": 180
+    },
+    "facing=south,kind=porch_light,stage=2": {
+      "model": "the_oldest_house:block/night_collection/porch_light_1",
+      "y": 180
+    },
+    "facing=south,kind=window,stage=0": {
+      "model": "the_oldest_house:block/night_collection/window_0",
+      "y": 180
+    },
+    "facing=south,kind=window,stage=1": {
+      "model": "the_oldest_house:block/night_collection/window_1",
+      "y": 180
+    },
+    "facing=south,kind=window,stage=2": {
+      "model": "the_oldest_house:block/night_collection/window_2",
+      "y": 180
+    },
+    "facing=south,kind=panel,stage=0": {
+      "model": "the_oldest_house:block/night_collection/panel_0",
+      "y": 180
+    },
+    "facing=south,kind=panel,stage=1": {
+      "model": "the_oldest_house:block/night_collection/panel_1",
+      "y": 180
+    },
+    "facing=south,kind=panel,stage=2": {
+      "model": "the_oldest_house:block/night_collection/panel_1",
+      "y": 180
+    },
+    "facing=west,kind=bin,stage=0": {
+      "model": "the_oldest_house:block/night_collection/bin_0",
+      "y": 270
+    },
+    "facing=west,kind=bin,stage=1": {
+      "model": "the_oldest_house:block/night_collection/bin_0",
+      "y": 270
+    },
+    "facing=west,kind=bin,stage=2": {
+      "model": "the_oldest_house:block/night_collection/bin_0",
+      "y": 270
+    },
+    "facing=west,kind=bag,stage=0": {
+      "model": "the_oldest_house:block/night_collection/bag_0",
+      "y": 270
+    },
+    "facing=west,kind=bag,stage=1": {
+      "model": "the_oldest_house:block/night_collection/bag_0",
+      "y": 270
+    },
+    "facing=west,kind=bag,stage=2": {
+      "model": "the_oldest_house:block/night_collection/bag_0",
+      "y": 270
+    },
+    "facing=west,kind=microwave,stage=0": {
+      "model": "the_oldest_house:block/night_collection/microwave_0",
+      "y": 270
+    },
+    "facing=west,kind=microwave,stage=1": {
+      "model": "the_oldest_house:block/night_collection/microwave_0",
+      "y": 270
+    },
+    "facing=west,kind=microwave,stage=2": {
+      "model": "the_oldest_house:block/night_collection/microwave_0",
+      "y": 270
+    },
+    "facing=west,kind=carpet,stage=0": {
+      "model": "the_oldest_house:block/night_collection/carpet_0",
+      "y": 270
+    },
+    "facing=west,kind=carpet,stage=1": {
+      "model": "the_oldest_house:block/night_collection/carpet_0",
+      "y": 270
+    },
+    "facing=west,kind=carpet,stage=2": {
+      "model": "the_oldest_house:block/night_collection/carpet_0",
+      "y": 270
+    },
+    "facing=west,kind=lamp,stage=0": {
+      "model": "the_oldest_house:block/night_collection/lamp_0",
+      "y": 270
+    },
+    "facing=west,kind=lamp,stage=1": {
+      "model": "the_oldest_house:block/night_collection/lamp_0",
+      "y": 270
+    },
+    "facing=west,kind=lamp,stage=2": {
+      "model": "the_oldest_house:block/night_collection/lamp_0",
+      "y": 270
+    },
+    "facing=west,kind=car_seat,stage=0": {
+      "model": "the_oldest_house:block/night_collection/car_seat_0",
+      "y": 270
+    },
+    "facing=west,kind=car_seat,stage=1": {
+      "model": "the_oldest_house:block/night_collection/car_seat_0",
+      "y": 270
+    },
+    "facing=west,kind=car_seat,stage=2": {
+      "model": "the_oldest_house:block/night_collection/car_seat_0",
+      "y": 270
+    },
+    "facing=west,kind=plates,stage=0": {
+      "model": "the_oldest_house:block/night_collection/plates_0",
+      "y": 270
+    },
+    "facing=west,kind=plates,stage=1": {
+      "model": "the_oldest_house:block/night_collection/plates_0",
+      "y": 270
+    },
+    "facing=west,kind=plates,stage=2": {
+      "model": "the_oldest_house:block/night_collection/plates_0",
+      "y": 270
+    },
+    "facing=west,kind=heater,stage=0": {
+      "model": "the_oldest_house:block/night_collection/heater_0",
+      "y": 270
+    },
+    "facing=west,kind=heater,stage=1": {
+      "model": "the_oldest_house:block/night_collection/heater_0",
+      "y": 270
+    },
+    "facing=west,kind=heater,stage=2": {
+      "model": "the_oldest_house:block/night_collection/heater_0",
+      "y": 270
+    },
+    "facing=west,kind=porch_light,stage=0": {
+      "model": "the_oldest_house:block/night_collection/porch_light_0",
+      "y": 270
+    },
+    "facing=west,kind=porch_light,stage=1": {
+      "model": "the_oldest_house:block/night_collection/porch_light_1",
+      "y": 270
+    },
+    "facing=west,kind=porch_light,stage=2": {
+      "model": "the_oldest_house:block/night_collection/porch_light_1",
+      "y": 270
+    },
+    "facing=west,kind=window,stage=0": {
+      "model": "the_oldest_house:block/night_collection/window_0",
+      "y": 270
+    },
+    "facing=west,kind=window,stage=1": {
+      "model": "the_oldest_house:block/night_collection/window_1",
+      "y": 270
+    },
+    "facing=west,kind=window,stage=2": {
+      "model": "the_oldest_house:block/night_collection/window_2",
+      "y": 270
+    },
+    "facing=west,kind=panel,stage=0": {
+      "model": "the_oldest_house:block/night_collection/panel_0",
+      "y": 270
+    },
+    "facing=west,kind=panel,stage=1": {
+      "model": "the_oldest_house:block/night_collection/panel_1",
+      "y": 270
+    },
+    "facing=west,kind=panel,stage=2": {
+      "model": "the_oldest_house:block/night_collection/panel_1",
+      "y": 270
+    }
+  }
+}

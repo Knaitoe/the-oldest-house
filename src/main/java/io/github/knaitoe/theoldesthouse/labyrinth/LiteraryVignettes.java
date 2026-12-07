@@ -149,6 +149,7 @@ public final class LiteraryVignettes {
         // 0.4.807: the Repair Visit from depth 4.
         if(place==LabyrinthPlace.REPAIR_VISIT&&!RepairVisit.dealable(d,p))return false;
         if(place==LabyrinthPlace.OTHER_PLATFORM&&!OtherPlatform.dealable(d,p))return false;
+        if(place==LabyrinthPlace.NIGHT_COLLECTION&&!NightCollection.dealable(d,p))return false;
         // 0.4.672: Fallow is not dealt until part 2.
         if(place==LabyrinthPlace.FALLOW&&!Fallow.dealable(d,p))return false;
         // 0.4.707: The list is dealt from ten crossings down, to a reader who has not had night one.
@@ -214,6 +215,7 @@ public final class LiteraryVignettes {
         if(place==LabyrinthPlace.TETHER){Tether.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.REPAIR_VISIT){RepairVisit.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.OTHER_PLATFORM){OtherPlatform.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
+        if(place==LabyrinthPlace.NIGHT_COLLECTION){NightCollection.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.FALLOW){Fallow.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.THE_LIST){TheList.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.LAST_ORDERS){LastOrders.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
@@ -343,6 +345,7 @@ public final class LiteraryVignettes {
             case COLD_ROOM->handled=ColdRoom.click(p,b,rel,own);
             case REPAIR_VISIT->handled=RepairVisit.click(p,b,rel,own);
             case OTHER_PLATFORM->handled=OtherPlatform.click(p,b,rel,own);
+            case NIGHT_COLLECTION->handled=NightCollection.click(p,b,rel,own);
             case FALLOW->handled=Fallow.click(p,b,rel,own);
             case THE_LIST->handled=TheList.click(p,b,rel,own);
             case LAST_ORDERS->handled=LastOrders.click(p,b,rel,own);
@@ -571,7 +574,7 @@ public final class LiteraryVignettes {
         Sphinx.clearAll();SphinxField.clearAll();SphinxShelf.clearAll();SphinxStair.clearAll();HeaderTanks.clearAll();FuseRooms.clearAll();TraceRooms.clearAll();
         TallyCounterItem.clearAll();LookoutNight.clearAll();WayOut.clearAll();CostumeNight.clearAll();MovieNightCast.clearAll();
     }
-    public static void clearAll(){RepairVisit.clearAll();OtherPlatform.clearAll();for(var c:CRAWLS.values())restore(c);CRAWLS.clear();RETURNED.clear();LiteraryMotion.clearAll();HolyRabbit.clearAll();ElkLotEnding.clearAll();ElkDrag.clearAll();MovieNight.clearAll();MarshSupper.clearAll();Drawing.clearAll();Corner.clearAll();BlackCity.clearAll();Kept.clearAll();NotYetMending.clearAll();NotYetTrial.clearAll();LastSeen.clearAll();Fallow.clearAll();TheList.clearAll();LastOrders.clearAll();BikeNight.clearAll();PellHouse.clearAll();LodgingHouse.clearAll();LongerRowan.clearAll();TallGrass.clearAll();GrowingThings.clearAll();LastCrossing.clearAll();Pinehook.clearAll();NurseryToys.clearAll();GhostsSet.clearAll();ClosingHall.clearAll();Storeroom.clearAll();Stillness.clearAll();Line.clearAll();OwnLight.clearAll();Polybius.clearAll();Replacement.clearAll();LastSwimmer.clearAll();PeopleLights.clearAll();PlaceForYou.clearAll();SecondPerson.clearAll();DeerRoad.clearAll();StateRoute.clearAll();Talk.clearAll();SourceMark.clearAll();VacantPossession.clearAll();UntilEvening.clearAll();}
+    public static void clearAll(){RepairVisit.clearAll();OtherPlatform.clearAll();NightCollection.clearAll();for(var c:CRAWLS.values())restore(c);CRAWLS.clear();RETURNED.clear();LiteraryMotion.clearAll();HolyRabbit.clearAll();ElkLotEnding.clearAll();ElkDrag.clearAll();MovieNight.clearAll();MarshSupper.clearAll();Drawing.clearAll();Corner.clearAll();BlackCity.clearAll();Kept.clearAll();NotYetMending.clearAll();NotYetTrial.clearAll();LastSeen.clearAll();Fallow.clearAll();TheList.clearAll();LastOrders.clearAll();BikeNight.clearAll();PellHouse.clearAll();LodgingHouse.clearAll();LongerRowan.clearAll();TallGrass.clearAll();GrowingThings.clearAll();LastCrossing.clearAll();Pinehook.clearAll();NurseryToys.clearAll();GhostsSet.clearAll();ClosingHall.clearAll();Storeroom.clearAll();Stillness.clearAll();Line.clearAll();OwnLight.clearAll();Polybius.clearAll();Replacement.clearAll();LastSwimmer.clearAll();PeopleLights.clearAll();PlaceForYou.clearAll();SecondPerson.clearAll();DeerRoad.clearAll();StateRoute.clearAll();Talk.clearAll();SourceMark.clearAll();VacantPossession.clearAll();UntilEvening.clearAll();}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){crawl(p,false);scale(p,false);HolyRabbit.release(p);RETURNED.remove(p.getUUID());}}
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p)RETURNED.put(p.getUUID(),0);}
     /**

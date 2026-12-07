@@ -421,6 +421,9 @@ LOOKS = {
     # 0.4.754, the cold room (docs/COLD_ROOM_0_4_754.md): the mother in a cardigan over her housedress; her daughter in a nightdress,
     # barefoot, with the sunken eyes and the slack mouth of the possessed mark; the priest in his black suit and collar, glasses on.
     # 0.4.807, the Repair Visit: the tenant, in a cardigan, tired and grey.
+    # 0.4.809 (The Night Collection): the two collectors on the night round, in hi-vis jackets over dark work trousers, gloved.
+    'literary_collection_first': Look('#c89a7a','#3a2c22','short','#d8d43a','#2a2d30','jacket','#3a3d40',eyes='#4a4a3a',mark='hivis',age=1,beard='stubble'),
+    'literary_collection_second': Look('#a8785a','#1c1814','close','#d8d43a','#2a2d30','jacket','#3a3d40',eyes='#3a3028',mark='hivis'),
     'literary_repair_resident': Look('#e0bfa4','#8e8a84','tied','#7a4e3a','#4a4440','cardigan','#e6e0cf',eyes='#5a5040',age=2),
     'literary_cold_mother': Look('#d8b89c','#5a3a26','tied','#6a625a','#3a3836','cardigan','#d8d0bc',eyes='#4a5a4a',age=1),
     'literary_cold_girl': Look('#d8ccc0','#6a4a2a','long','#d8d4c8','#c8c4b8','dress','#d8d4c8',eyes='#3a3a3a',face_style='child',mark='possessed'),
@@ -2631,6 +2634,18 @@ def paint(look):
             if side=='bottom':art=panel((w,h),look.skin if look.style=='swim' or look.mark in ('possessed','trunks','pell_callum') else '#292c28','skin')
             if side=='bottom' and look.mark.startswith('borrasca_dana'):art=panel((w,h),'#d6d0c2','skin')
             put(box,art)
+    if look.mark=='hivis':
+        # 0.4.809 (The Night Collection): a hi-vis jacket's reflective bands, two round the body and one round each arm near the cuff.
+        def band_over(box,rows):
+            w,h=round((box[2]-box[0])*S),round((box[3]-box[1])*S);art=Image.new('RGBA',(w,h));d=ImageDraw.Draw(art)
+            for r in rows:
+                y=round(r*h);d.rectangle((0,y,w-1,y+max(1,h//12)),fill='#c9cdd0');d.line((0,y,w-1,y),fill='#eef1f3')
+            im.paste(art,(round(box[0]*S),round(box[1]*S)),art)
+        for side,box in net(16,16,8,12,4).items():
+            if side not in ('top','bottom'):band_over(box,(.5,.72))
+        for arm in (net(40,16,4,12,4),net(32,48,4,12,4)):
+            for side,box in arm.items():
+                if side not in ('top','bottom'):band_over(box,(.7,))
     if look.mark=='winter':
         def over(box,art):im.paste(art,(round(box[0]*S),round(box[1]*S)),art)
         # A knit cap on the hat layer: ribbed, a turned-up band, and a bobble on the crown.
@@ -3014,7 +3029,7 @@ def brad_lamp():
 BUILDS={'':(1,1,1,1),'tall':(1.06,1,1,.97),'short':(.94,1,1,1),'broad':(1.02,1.12,1.06,1.06),'heavy':(1,1.14,1.3,1.1),
         'stocky':(.95,1.1,1.16,1.1),'thin':(1.02,.9,.84,.88),'lanky':(1.07,.92,.88,.88),'slight':(.96,.92,.9,.9)}
 # The builds described in a person's own design notes.
-DESCRIBED_BUILDS={'borrasca_worker_two':'heavy','literary_fallow_otis':'heavy','literary_hollow_ghoul':'thin','literary_hollow_goblin':'slight',
+DESCRIBED_BUILDS={'literary_collection_first':'broad','literary_collection_second':'lanky','borrasca_worker_two':'heavy','literary_fallow_otis':'heavy','literary_hollow_ghoul':'thin','literary_hollow_goblin':'slight',
                   'literary_kept_silas':'thin','literary_kept_petra':'thin','literary_kept_wendell':'thin','literary_kept_tamsin':'thin'}
 # Scenes whose people were designed one by one with the owner and keep their cuts, faces and builds as they are (the Borrasca cast,
 # the Ghosts set's family, the Pell house, the reader's own body, the lake's witch, the boy in the cell), save a build their own

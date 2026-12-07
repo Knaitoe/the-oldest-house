@@ -2136,6 +2136,22 @@
     "phase": 360
   },
   {
+    "name": "literary_collection_first",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 362
+  },
+  {
+    "name": "literary_collection_second",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 363
+  },
+  {
     "name": "literary_notyet_ines",
     "logical": 128,
     "model": "literary",

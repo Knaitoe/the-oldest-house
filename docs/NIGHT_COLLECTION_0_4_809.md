@@ -1,0 +1,109 @@
+# The Night Collection (0.4.809)
+
+The last of the three vignettes from the owner's list of December 7 (design:
+[superpowers/specs/2026-12-07-three-vignettes-design.md](superpowers/specs/2026-12-07-three-vignettes-design.md)). The reader comes out
+onto one side of a residential street at night. Something is put out by every porch, and a refuse truck is working its way down. The
+collectors are careful with every bin and every gate. Each time the hopper shuts, something inside the truck answers the house.
+
+It is dealt from return depth 6 to a reader who has crossed the yard at least once. It is a Witness source of the understanding kind:
+pool 101, quota 33, three endings.
+
+## The street (`CollectionSite`)
+
+- The reader comes in through a gap in a brick wall at the east end. The street runs west.
+- Seven terraced houses stand on the north side. Each has a low garden wall with a shut gate, a tiled path, a porch light, a little porch
+  roof on two posts and an iron door. Some windows are lit.
+- By every porch is a wheeled bin. Beside it is the house's thing put out: a black bag, a broken microwave, a rolled carpet, a standard
+  lamp, a child's car seat, a box of plates, a fan heater.
+- South of the road are a low wall, railings and a railway embankment. Sodium lamps stand along the kerb. The council's notice is
+  cable-tied to the first one: collections on this street now take place at night.
+- Past number 7 is the end terrace's blank wall, and beside it the alley north to the onward door. The account is on the alley wall. West
+  of that, the road goes under a railway arch into the dark.
+- The street is one shared copy. After two minutes with nobody in it, everything is put back.
+
+## The truck and the collectors (`NightCollection`)
+
+- The truck is made of block displays: a cab, a body, a hopper with its lift, and two access panels on the kerb side. It drives slowly
+  from the east end and stops at each house in turn. While it is stopped it is solid, and its two panels are real blocks.
+- Two collectors work it, in hi-vis jackets. At every stop:
+  - the first opens the gate, wheels the bin down the path, and hooks it on the lift; the lift whines and tips it;
+  - the second goes up the path for the thing put out, carries it down, and throws it in;
+  - the hopper shuts, and something inside the truck answers the house; the porch light goes out;
+  - at numbers 1 to 4 the first wheels the empty bin back up the path to the porch. At 5, 6 and 7 he leaves it at the kerb;
+  - the second goes back up the path and looks at the porch for a moment;
+  - when both are out, the first shuts the gate carefully with both hands and tries the latch. Every time.
+- What answers each house: a cough; a dog scratching to be let in, behind the second panel; "Is my porch light still on?"; a kettle
+  clicking off; a child asking "Is it morning?"; a cat crying at a door; "Thank you." Anyone within eight blocks hears it, from the
+  hopper or whichever panel is nearer.
+- A reader standing in a walking collector's way is told "Mind your back," once. After that he only waits for them to move, and the whole
+  stop waits with him.
+- Past number 7 the truck drives under the arch into the dark and the collectors go with it.
+
+## Number 4
+
+- The first reader along number 4's pavement is asked from the upstairs window: would they bring the bins back in when that lot's been?
+  "They leave them out every week. I'm up at five." The reader can say all right, ask which ones (five, six and seven), or walk on. The
+  window shuts. Nobody else is asked.
+- Any reader can wheel a bin from the kerb back up its path and set it down by its porch. When numbers 5, 6 and 7 are all back, the light
+  upstairs at number 4 goes on, and off again.
+
+## The panels
+
+- A panel is latched while either collector is on the pavement. While both are up a path, it opens on the dark, and the house's answer
+  comes from inside.
+- Reaching in, there is something there: a hand, or a collar, or a sleeve. The reader can pull or let go.
+- Pulling: something goes out past them into the dark of the street, the house's porch light comes back on, and the reader is left
+  holding something small (a slipper, a dog's lead, a mug, a child's mitten). Each panel gives once at each stop.
+- A collector coming back down the path shuts an open panel and looks at the nearest reader for a full second. The next stop goes at half
+  pace.
+- After anything has been pulled out, the truck does not move on at the end of that stop. The collectors stand by the cab, not looking,
+  and the engine runs. The favor may then be out of reach.
+
+## The endings
+
+Each reader's ending is set when they walk into the alley.
+
+- **Let something out.** They pulled something out of a panel.
+- **Done the favor.** Otherwise, if numbers 5, 6 and 7's bins are all back by their porches.
+- **Walked away.** Otherwise.
+
+## The account (`CollectionTexts.account`)
+
+- The street, and the truck working its way down it.
+- What they said to number 4's window, if they were asked, or that somebody had asked.
+- The collectors putting each bin back and closing each gate with both hands. Every time.
+- How many bins they wheeled back.
+- That something inside the truck answered each house, if they heard it.
+- The panel they opened, and the collector who came back and looked at them.
+- Their ending: the three bins back and number 4's light; or what they pulled out, the porch lights that came back on, and the truck that
+  did not move on; or leaving by the alley while the truck was still working.
+
+## More than one reader
+
+- The street, the truck, the bins and the gates are shared. Any reader can wheel any bin back, and the favor is done when the three are
+  back, whoever brought them.
+- Number 4 asks only the first reader along its pavement.
+- Each reader hears the answers within eight blocks of them, and their record keeps what they heard, opened, pulled and carried.
+- Anyone pulling something out stops the truck for everyone. Each reader's ending is still their own.
+- The collectors face the reader they stare at. A bin a reader is wheeling goes back to its kerb if the reader leaves the street.
+
+## Wiring
+
+Witness line, advancement (`account/night_collection`, a composter), the stair figure ("a collector from the night round"), Pell's
+forged line, the door bleed (a truck idling, a lift's whine and a lid falling shut), the miniature note, the together line ("%s was out
+on the street with me."), and the onward door at the end of the alley. `tools/draw_night_collection.py` draws the street's things (bin,
+the seven things put out, porch light, window, panel) and checks them with `--check`. The two collectors' skins are painted by
+`tools/paint_character_skins.py`, with a new reflective-band mark for the hi-vis jackets.
+
+The street's slot (272) was past the last column at the lowest manor heights, so `LabyrinthPlaces.MAX_COLUMNS` is now 38. No earlier
+slot moves.
+
+## Tests
+
+`NightCollectionTests`: the wiring and the depth and yard it is dealt from; the street built with everything put out; a stop's round
+putting the bin back and shutting the gate, with the porch light going out when it answers; the last three bins left at the kerb; number
+4's window asking only the first reader; the three bins brought back and the alley giving done the favor; "Mind your back" holding the
+round; a panel opened while both collectors are up the path, the pull, the stare, and the truck stopped for good; and walking away
+being each reader's own. Each was seen to fail with its behavior switched off. The tests caught two faults before release: the window's
+question and the panel's choice never opened a conversation, so no choices appeared, and the panel count was overwritten by the record
+the hand's handler saved after it. The group, cast and together sweeps have a Night Collection case.

@@ -7769,5 +7769,14 @@
       }
     ],
     "subtitle": "subtitles.the_oldest_house.bleed.other_platform"
+  },
+  "bleed.night_collection": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:bleed/night_collection",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.bleed.night_collection"
   }
 }

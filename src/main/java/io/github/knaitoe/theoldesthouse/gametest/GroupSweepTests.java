@@ -491,6 +491,8 @@ public final class GroupSweepTests {
     @AfterBatch(batch="group_repair_visit") public static void repairVisitDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="group_other_platform",timeoutTicks=TIMEOUT) public static void otherPlatform(GameTestHelper h){sweep(h,LabyrinthPlace.OTHER_PLATFORM);}
     @AfterBatch(batch="group_other_platform") public static void otherPlatformDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="group_night_collection",timeoutTicks=TIMEOUT) public static void nightCollection(GameTestHelper h){sweep(h,LabyrinthPlace.NIGHT_COLLECTION);}
+    @AfterBatch(batch="group_night_collection") public static void nightCollectionDone(ServerLevel l){close();}
     @AfterBatch(batch="group_pinehook") public static void pinehookDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="group_last_crossing",timeoutTicks=TIMEOUT) public static void lastCrossing(GameTestHelper h){sweep(h,LabyrinthPlace.LAST_CROSSING);}
     @AfterBatch(batch="group_last_crossing") public static void lastCrossingDone(ServerLevel l){close();}

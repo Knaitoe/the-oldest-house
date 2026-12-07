@@ -317,6 +317,18 @@
   "limbs": 0.88,
   "shoulders": 0.9
  },
+ "literary_collection_first": {
+  "depth": 1.06,
+  "height": 1.02,
+  "limbs": 1.06,
+  "shoulders": 1.12
+ },
+ "literary_collection_second": {
+  "depth": 0.88,
+  "height": 1.07,
+  "limbs": 0.88,
+  "shoulders": 0.92
+ },
  "literary_corner_luli": {
   "depth": 0.9,
   "height": 0.96,

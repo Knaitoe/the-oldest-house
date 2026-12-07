@@ -2352,5 +2352,9 @@
   "advancements.the_oldest_house.account.repair_visit.description": "I went to a row house to mend a leak.",
   "subtitles.the_oldest_house.bleed.other_platform": "A train hums in a tunnel, behind a door",
   "advancements.the_oldest_house.account.other_platform.title": "The other platform",
-  "advancements.the_oldest_house.account.other_platform.description": "I came down onto an empty platform."
+  "advancements.the_oldest_house.account.other_platform.description": "I came down onto an empty platform.",
+  "block.the_oldest_house.collection_fitting": "Street Fitting",
+  "advancements.the_oldest_house.account.night_collection.title": "The night collection",
+  "advancements.the_oldest_house.account.night_collection.description": "I walked down a dark street while a refuse truck worked its way along it.",
+  "subtitles.the_oldest_house.bleed.night_collection": "A truck idles in a street, behind a door"
 }

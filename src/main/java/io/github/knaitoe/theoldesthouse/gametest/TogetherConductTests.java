@@ -165,6 +165,8 @@ public final class TogetherConductTests {
     @AfterBatch(batch="together_repair_visit") public static void repairVisitDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="together_other_platform",timeoutTicks=TIMEOUT) public static void otherPlatform(GameTestHelper h){together(h,LabyrinthPlace.OTHER_PLATFORM);}
     @AfterBatch(batch="together_other_platform") public static void otherPlatformDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="together_night_collection",timeoutTicks=TIMEOUT) public static void nightCollection(GameTestHelper h){together(h,LabyrinthPlace.NIGHT_COLLECTION);}
+    @AfterBatch(batch="together_night_collection") public static void nightCollectionDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="together_last_seen",timeoutTicks=TIMEOUT) public static void lastSeen(GameTestHelper h){together(h,LabyrinthPlace.LAST_SEEN);}
     @AfterBatch(batch="together_last_seen") public static void lastSeenDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="together_fallow",timeoutTicks=TIMEOUT) public static void fallow(GameTestHelper h){together(h,LabyrinthPlace.FALLOW);}

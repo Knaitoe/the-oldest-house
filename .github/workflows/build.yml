@@ -3035,7 +3035,8 @@ jobs:
           from pathlib import Path
           import re
           completed=re.findall(r'All (\d+) required tests passed',Path('build/until-evening-native.log').read_text())
-          declared=sum(len(re.findall(r'@GameTest\s*\(',q.read_text())) for q in Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest').glob('UntilEvening*Tests.java'))
+          # Every case in the Until Evening namespace, including the card table's (CardTableTests), not only the UntilEvening files.
+          declared=sum(len(re.findall(r'@GameTest\s*\(',q.read_text())) for q in Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest').glob('*.java') if 'MOD_ID+"_until_evening"' in q.read_text())
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native Until Evening cases passed; the complete suite remains required.')
           PY_CHECK

@@ -159,6 +159,9 @@ public final class WitnessAccount {
         // is turned, and to a reader who goes out of the front door with the water still running after a repair.
         // 0.4.808 (docs/OTHER_PLATFORM_0_4_808.md): resolved by the account by the exit gate, or on the near platform for a reader who
         // came down onto the far one, once the reader is out of the train on the platform they were crossing to.
+        // 0.4.809 (docs/NIGHT_COLLECTION_0_4_809.md): resolved by the account on the alley wall, once the reader has gone into the alley past
+        // number 7: with the bins back, with something let out of the truck, or walking away while it still worked.
+        NIGHT_COLLECTION("night_collection","The night collection","understanding","I walked down a dark street while a refuse truck worked its way along it. Something inside the truck answered every house."),
         OTHER_PLATFORM("other_platform","The other platform","survival","I came down onto an empty platform. Across the line somebody stood under a broken light, and the only way across was through the train."),
         REPAIR_VISIT("repair_visit","The repair visit","understanding","I went to a row house to mend a leak. Every repair I made moved the water somewhere else, and the tenant kept moving dinner."),
         UNTIL_EVENING("until_evening","Until evening","survival","I rode a night coach into a snowstorm and stepped down at a terminal where the road had closed. The board counted nineteen days. My receipt was dated the night I rode in.");
