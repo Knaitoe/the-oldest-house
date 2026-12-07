@@ -44,7 +44,7 @@ public final class HouseCorrespondence {
         all.addAll(HallNotes.all());return List.copyOf(all);
     }
     public static CompoundTag record(LabyrinthData data,UUID reader){return data.stateEntry(ID,reader.toString());}
-    private static void save(LabyrinthData data,UUID reader,CompoundTag own){var all=data.state(ID);all.put(reader.toString(),own);data.setState(ID,all);}
+    static void save(LabyrinthData data,UUID reader,CompoundTag own){var all=data.state(ID);all.put(reader.toString(),own);data.setState(ID,all);}
     /** Called only by actual arrival/return callbacks, never by a tick or page click. */
     public static void crossed(ServerPlayer reader){
         if(!reader.isAlive()||reader.gameMode.getGameModeForPlayer()==net.minecraft.world.level.GameType.SPECTATOR)return;
@@ -100,6 +100,8 @@ public final class HouseCorrespondence {
         save(data,reader.getUUID(),own);
     }
     private static CorrespondenceTexts.Note choose(ServerPlayer reader,CompoundTag own,HouseMarginalia.Thread surface){
+        // 0.4.790: a page of the Solitary Hand dealt to this reader in this hall is on the papers they open in it, until they read it.
+        if(SolitaryHand.due(own))return SolitaryHand.page(own);
         // A return gives this poem its setting. Existing bindings and originals still win in bind().
         var roots=CorrespondenceTexts.find(NovelCorrespondence.ROOTS);
         if(surface==HouseMarginalia.Thread.ROOM&&eligible(reader,own,roots))return roots;
@@ -229,6 +231,10 @@ public final class HouseCorrespondence {
                 if(i<ORIGINAL_COUNT)own.putInt("Cursor",(i+1)%ORIGINAL_COUNT);
                 else if(i<NOVEL_END)own.putInt("NovelCursor",(i-ORIGINAL_COUNT+1)%NovelCorrespondence.halls().size());
                 else if(!n.chain().equals(HallNotes.SOLITARY))own.putInt("HallCursor",(HallNotes.stories().indexOf(n)+1)%HallNotes.stories().size());
+                if(n.chain().equals(HallNotes.SOLITARY)){
+                    // Reading a page restarts the count of halls, and the next is never dealt in the hall where this one was read.
+                    own.putInt("SolitaryWaited",0);own.putString("SolitaryPlace",HouseExperience.record(data,reader.getUUID()).getString("CurrentPlace"));
+                }
                 if(!n.chain().isEmpty()){
                     var next=own.getCompound("Next");next.putInt(n.chain(),Math.max(next.getInt(n.chain()),n.installment()+1));own.put("Next",next);
                     var steps=own.getCompound("ChainStep");steps.putLong(n.chain(),own.getLong("Step"));own.put("ChainStep",steps);

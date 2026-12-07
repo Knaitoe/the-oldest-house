@@ -32,7 +32,8 @@ The texts are the owner's drafts and go in as written. This document records how
    furniture beside it." It also does not give the rising chance.
 2. **The Solitary Hand on a sheet of its own, the six stories as hall papers (picked).** A new pinned sheet is put up on a bare wall of
    an ordinary hall for a reader who is owed a page, with a chance that rises hall by hall. The six stories join the ordinary papers'
-   choosing, as their forms ask.
+   choosing, as their forms ask. *Changed by the owner while it was built:* the pages come on the side rooms' papers, with the rising
+   chance kept (see The Solitary Hand below).
 3. **Every new note on a pinned sheet.** The notices would read well on a wall. But the letters, the exercise book and the card are
    things that lie about, and a second kind of wall paper would blur the Solitary Hand's one rule, that it is always by itself.
 
@@ -86,41 +87,34 @@ They are hall papers, chosen among the ordinary notes:
 
 ## The Solitary Hand
 
+The owner, while it was being built (December 7): *"these should have just spawned in the side rooms"*, and, asked whether on the
+side room's paper or on a pinned sheet of their own: **on the paper**. So the pages come on the ordinary papers in an ordinary hall's
+side rooms, and approach 2's pinned sheet, bare-wall search and taking-down are dropped.
+
 - **The chain.** Seven pages, `HN_SOL1`…`HN_SOL7` (chain `HN_SOLITARY`), in `solitary`, titled "a page", signed "Unsigned". Each page
   holds four numbered steps and its closing line. Pages one to five end "more when i have checked.", page six ends "i have checked.",
   and page seven has no closing line. There is no page eight.
-- **Never on an ordinary paper.** The pages are left out of the ordinary choosing.
-- **The sheet.** A new block, a sheet pinned to a wall (`PinnedPageBlock`): thin, face out from the wall, at eye height (the second
-  block up from the floor), passed through, drawn as a narrow column of writing with broad margins and a pin.
-- **Where it goes.** In an ordinary hall (`LabyrinthHalls.isHall`, not the quiet room), on a bare stretch of wall. The wall must be
-  whole for two blocks to either side and three high. The floor and the air in front must be clear for two blocks to either side
-  and two out. Nothing else may stand within four blocks: no paper, lectern, door, container or furniture. The spot must also be one
-  `RoomNotes` would let a reading go. Of the spots a hall has, the sheet takes the one its place's name picks, so every reader finds
-  it in the same place. A spot someone is looking at is passed over.
-- **When.** On a reader's arrival in an ordinary hall, while a page is owed: the next page, from page one, at least one crossing
-  after the last was read. The halls arrived in since the last page was read (or since the start) are counted. The first such hall
-  has a one in four chance, the second two in four, the third three in four, and from the fourth it is certain. The roll is fixed by
-  the reader and the crossing, so it is the same if asked again. A page is never put up in the place where the reader read the last.
-- **Reading it.** The sheet opens "Loose writing" as the papers do. A reader owed a page reads their next one, whoever the sheet was
-  put up for: finding a page is finding it. A reader who is not owed one reads the last page they read again. A reader reads one page
-  per crossing at most, and one sheet shows a reader the same page until they cross. A page can be taken. Reading a page restarts
-  the count of halls.
-- **Several readers.** Each reader has their own place in the chain. Two readers owed pages in one hall share its one sheet, and each
-  reads their own page off it.
-- **Taking the sheet down.** A sheet is held by every reader it was put up for, until their next crossing. Once nobody holds it, it is
-  taken down, but only while its spot is loaded and nobody is looking at it. The House keeps a list of the sheets it has put up.
+- **Never a paper's own choice.** The pages are left out of the ordinary choosing; a page comes only when it is dealt.
+- **When.** On a reader's arrival in an ordinary hall (`LabyrinthHalls.isHall`, not the quiet room), while a page is owed: the next
+  page, from page one, at least one crossing after the last was read. The halls arrived in since the last page was read (or since the
+  start) are counted. The first has a one in four chance, the second two in four, the third three in four, and from the fourth it is
+  certain. The roll is fixed by the reader and the crossing. A page is never dealt in the hall where the reader read the last.
+- **Reading it.** Once dealt, the page is on the papers that reader opens in that hall (the side rooms' papers), until they read it
+  or cross. A page missed waits for a later hall, and the count goes on rising. A reader reads one page per crossing at most. A page
+  can be taken. Reading a page restarts the count.
+- **Several readers.** Each reader has their own place in the chain, and the papers already bind a note per reader: two readers at one
+  paper each read their own page, or their own ordinary note.
 - **No effect.** No Witness credit, no item, and nothing else changes.
 
 ## Saved, and multiplayer
 
-- **Per reader**, in the correspondence record: `SolitaryWaited` (halls since the last page), `SolitaryDealt` (the crossing a sheet
-  was put up for them), `SolitaryPlace` (where they read the last page), and the sheet bindings. The chain's own `Next`, `ChainStep`,
-  `Read`, `Taken` and `Books` work as for any chain.
-- **The House's list** of sheets: `house_solitary_pages`, each sheet's spot with the readers holding it.
-- **Protocol 226:** a new block, so a client and a server must both be 0.4.790.
+- **Per reader**, in the correspondence record: `SolitaryWaited` (halls since the last page), `SolitaryDue` (the crossing a page was
+  dealt in) and `SolitaryPlace` (where they read the last page). The chain's own `Next`, `ChainStep`, `Read`, `Taken` and `Books` work
+  as for any chain.
+- **No new block and no protocol change:** a 0.4.789 client can join a 0.4.790 server.
 
 ## Left to the builder
 
-- The sheet's drawing, and the hands' exact slants and letters, are checked by eye on a specimen sheet. The checker
-  (`verify_writing_fonts.py`) allows `solitary`'s wider space.
-- If a hall has no bare spot, no sheet goes up there, and the count of halls goes on rising.
+- The hands' exact slants and letters are checked by eye on a specimen sheet. The checker (`verify_writing_fonts.py`) allows
+  `solitary`'s wider space.
+- A hall whose side rooms hold no paper shows no page; the count goes on rising, and the page waits.

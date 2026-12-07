@@ -7,7 +7,8 @@ import java.util.*;
 
 /**
  * 0.4.790, the owner's hallway notes: six short stories found among the hall papers, and The Solitary Hand, whose seven pages are
- * only ever read off a sheet pinned to a bare wall (see docs/superpowers/specs/2026-12-07-hallway-notes-design.md).
+ * dealt to a reader one at a time on the papers of an ordinary hall's side rooms (see {@link SolitaryHand} and
+ * docs/superpowers/specs/2026-12-07-hallway-notes-design.md).
  */
 public final class HallNotes {
     public static final String SOLITARY="HN_SOLITARY";

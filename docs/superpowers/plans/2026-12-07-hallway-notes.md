@@ -2,12 +2,12 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** The owner's new hallway notes: The Solitary Hand, seven pages on a sheet pinned to a bare hall wall, one per hall, owed per
-reader with a rising chance. Six short stories among the hall papers, by form. Ten new hands.
+**Goal:** The owner's new hallway notes: The Solitary Hand, seven pages found on the papers of an ordinary hall's side rooms, one per
+hall, owed per reader with a rising chance. Six short stories among the hall papers, by form. Ten new hands.
 
 **Architecture:** The new notes are a third list after the 125 originals and the 45 novel papers (`HallNotes`, `hall_notes.json`).
-`HouseCorrespondence` gives the six stories a share of the ordinary choosing, and binds the Solitary pages only through the new sheet
-(`PinnedPageBlock`, put up and taken down by `SolitaryHand`). `CorrespondenceTexts.pages` gains mixed hands and the Solitary column.
+`HouseCorrespondence` gives the six stories a share of the ordinary choosing, and binds a Solitary page only when `SolitaryHand` has
+dealt it to the reader in the hall they are in. `CorrespondenceTexts.pages` gains mixed hands and the Solitary column.
 The hands come from `tools/generate_writing_fonts.py`.
 
 **Tech Stack:** NeoForge 1.21.1 (Java 21), gametests; Python (PIL) asset tools.
@@ -22,21 +22,22 @@ answers).
 - Saved cursors keep their meaning: the 125 original positions and the 45 novel positions do not move.
 - A note with no hand marker lays out exactly as before.
 - No Witness credit and no gameplay effect from any new note.
-- Multiplayer: everything is per reader; one sheet can serve several readers.
-- Protocol 226 (a new block). Release 0.4.790.
+- Multiplayer: everything is per reader; one paper can serve several readers.
+- No protocol change (still 225). Release 0.4.790.
 - American spelling; they/them; plain words; never say how the reader feels.
 
 ## Review Focus
 
-1. **A sheet put up in view, or taken down in view.** A reader looking at a spot or a sheet must not see it appear or vanish. Tests:
-   `aWatchedSpotIsPassedOver`, `aSheetComesDownUnseen`.
-2. **Two readers, one sheet.** Each reads their own page off it, and one reader's reading does not advance the other.
-   Test: `twoReadersReadTheirOwnPages`.
-3. **The chain's end.** After page seven, nothing more is owed: no sheet goes up, and a sheet another reader finds shows page seven
-   again. Test: `pageSevenIsTheLast`.
+(Rewritten with Task 4, after the owner's change: the pages are on the side rooms' papers, not on a sheet of their own.)
+
+1. **Two readers, one paper.** Each reads their own page, or their own ordinary note, and one reader's reading does not advance the
+   other. Test: `twoReadersReadTheirOwnPages`.
+2. **A page missed.** It waits for a later hall, and the count goes on rising. Test: `aMissedPageWaits`.
+3. **The chain's end.** After page seven, nothing more is dealt, and the papers go back to their ordinary notes.
+   Test: `pageSevenIsTheLast`.
 4. **An older save.** A reader with cursors in the old catalogue still gets the same originals and novel papers.
    Test: `theOldPositionsKeepTheirMeaning`.
-5. **A hall with no bare wall.** No sheet goes up, nothing breaks, and the count keeps rising. Test: `aHallWithNoBareWallPutsNothingUp`.
+5. **The same hall twice.** A page is never dealt in the hall where the reader read the last. Test: `notInTheHallOfTheLastPage`.
 
 ---
 
@@ -134,49 +135,30 @@ answers).
 - [ ] **Step 5:** Run `HallNotesTests` and the correspondence classes. Expected: PASS.
 - [ ] **Step 6: Commit** "Hallway notes: the six short stories among the hall papers".
 
-### Task 4: The Solitary Hand, on a sheet of its own
+### Task 4: The Solitary Hand, on the side rooms' papers
+
+The owner, while this task was being built: *"these should have just spawned in the side rooms"*, then, asked: **on the paper**. The
+pinned sheet (its block, drawing, bare-wall search, take-down and protocol 226) was dropped before it was committed.
 
 **Files:**
-- Create: `house/PinnedPageBlock.java`, `house/SolitaryHand.java`; `tools/draw_pinned_page.py` (texture, model, blockstate);
-  `assets/.../blockstates/pinned_page.json`, `models/block/pinned_page.json`, `models/item/pinned_page.json`,
-  `textures/block/pinned_page.png`
-- Modify: `house/HouseBlocks.java` (block, codec, item), `lang/en_us.json` ("A Pinned Page"), `house/HouseMarginalia.java`
-  (`NotebookMenu.solitary(id, reader, pos)`, right-click on the sheet), `house/HouseCorrespondence.java` (`bindSolitary`;
-  `crossed` lets go of a reader's sheets; `finish` restarts the count), `house/HouseExperience.java` (`arrived` calls
-  `SolitaryHand.arrived`), `TheOldestHouse.java` (the tick), the network protocol `"226"`
+- Create: `house/SolitaryHand.java`
+- Modify: `house/HouseCorrespondence.java` (`choose` returns a dealt page first; `finish` restarts the count and keeps the place;
+  `save` package-private), `house/HouseExperience.java` (`arrived` calls `SolitaryHand.arrived`), `gametest/WritingTests.java` (the
+  corpus counts take the hall notes)
 - Test: `HallNotesTests`
 
 **Interfaces:**
-- `PinnedPageBlock`: `HorizontalDirectionalBlock`, `FACING` out from the wall; shape a 10×10 sheet one pixel deep against the wall,
-  4 to 14 pixels up; no collision; survives only against a sturdy wall face.
-- `SolitaryHand.CERTAIN=4`; `static @Nullable BlockPos spot(ServerLevel,BlockPos base,LabyrinthPlace)` (the spec's bare-wall rule,
-  picked by `place.id().hashCode()`); `static boolean owed(CompoundTag own)`; `static void arrived(ServerPlayer,LabyrinthPlace)`;
-  `static void tick(MinecraftServer)` (every 20 ticks); `static void release(ServerPlayer)`, called from `crossed`.
-- `HouseCorrespondence.bindSolitary(ServerPlayer,BlockPos)` → `Encounter`, keyed `solitary:<pos>:<step>`.
+- `SolitaryHand.CERTAIN=4`; `static boolean ordinary(LabyrinthPlace)`; `static boolean owed(CompoundTag own)`;
+  `static boolean due(CompoundTag own)`; `static Note page(CompoundTag own)`; `static void arrived(ServerPlayer,LabyrinthPlace)`.
+- Saved per reader: `SolitaryWaited`, `SolitaryDue` (the crossing a page was dealt in), `SolitaryPlace`.
 
-- [ ] **Step 1: Failing tests** (a hall built with `LabyrinthHalls.build` in the House level, `STRAIGHT_HALL`):
-  - `pageOneIsPutUpByTheFourthHall`: four arrivals in a row; by the fourth there is one sheet in the hall, at `spot()`, facing out from
-    a whole wall, its cell the second up from the floor, nothing within two blocks along the wall or out from it.
-  - `theSheetReadsTheReadersNextPage`: reading it binds `HN_SOL1`; read to the end, `Next` is 1, and opening it again in the same
-    crossing shows `HN_SOL1`; after one more arrival (in another hall), page two is owed and the roll starts again at one in four.
-  - `aMissedPageWaits`: not read, the next arrival still owes `HN_SOL1`, and the count goes on (certain by the fourth hall).
-  - `twoReadersReadTheirOwnPages`: reader A owed page three and reader B owed page one share the sheet; A reads `HN_SOL3`, B reads
-    `HN_SOL1`; neither one's reading moves the other's `Next`.
-  - `aPageCanBeTaken`: button 3 gives the reader the book; it is `Taken`, and the sheet stays on the wall.
-  - `pageSevenIsTheLast`: a reader with `Next` 7 is owed nothing; arrivals put nothing up for them; a sheet put up for another reader
-    shows them `HN_SOL7` again; the text of `HN_SOL7` ends "you can stop looking for the next one.".
-  - `aWatchedSpotIsPassedOver`: a second reader looking at the spot: nothing is put up there that arrival.
-  - `aSheetComesDownUnseen`: after the reader's next crossing, with a reader looking at the sheet it stays; looked away from, it is
-    gone within 40 ticks and the House's list is empty.
-  - `aHallWithNoBareWallPutsNothingUp`: a hall whose walls are lined with furniture: `spot()` is null, arrivals put nothing up, and
-    `SolitaryWaited` rises.
-- [ ] **Step 2:** Run them: they fail (no block).
-- [ ] **Step 3:** The block, its drawing (a pinned sheet, a narrow column of lines, broad margins), registration, lang, protocol 226.
-- [ ] **Step 4:** `SolitaryHand` and `bindSolitary` as the spec says, with the House's list `house_solitary_pages` in
-  `LabyrinthData` state; the right-click opens `NotebookMenu.solitary`, whose surface check is the sheet.
-- [ ] **Step 5:** Run `HallNotesTests`, the correspondence classes, `MarginaliaTests`, `ReviewIntegrationTests` and `RoomNotes`'
-  tests (`NotesRepairTests`). Expected: PASS.
-- [ ] **Step 6: Commit** "Hallway notes: The Solitary Hand, pinned to a bare wall".
+- [x] **Step 1: Failing tests:** `aPageIsDealtByTheFourthHall`, `aMissedPageWaits`, `twoReadersReadTheirOwnPages`,
+  `aPageCanBeTaken`, `pageSevenIsTheLast`, `notInTheHallOfTheLastPage`; `theSolitaryPagesAreNeverOnAPaper` becomes
+  `theSolitaryPagesComeOnlyWhenDealt`.
+- [x] **Step 2:** Run them: they fail.
+- [x] **Step 3:** `SolitaryHand` and the hooks.
+- [x] **Step 4:** Run `HallNotesTests`, the correspondence classes, `MarginaliaTests` and `WritingTests`. Expected: PASS.
+- [x] **Step 5: Commit** "Hallway notes: The Solitary Hand, on the side rooms' papers".
 
 ### Task 5: Release 0.4.790
 
@@ -186,4 +168,4 @@ answers).
   proved. README's paragraph ("Previous: 0.4.789 was…"), DESIGN_DOCUMENT's entry, `mod_version=0.4.790`.
 - [ ] **Step 2:** Run the quick gate (`quick_main.sh`), `HallNotesTests` and the correspondence and marginalia classes, and the font
   tools. Expected: all PASS.
-- [ ] **Step 3: Commit** "Hallway notes (0.4.790)" and push.
+- [ ] **Step 3: Commit** "Hallway notes (0.4.790)" and push. (No protocol change: the pinned sheet was dropped.)

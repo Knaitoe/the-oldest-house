@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.*;
+import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
 import java.util.*;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.*;
@@ -179,15 +180,15 @@ public final class HallNotesTests {
         h.assertTrue(paper.contains("Non-Conservation of Corridor Length")&&paper.contains("he is in the low millions."),"the paper, whole: "+paper);
         h.succeed();
     }
-    /** The Solitary Hand is never read off an ordinary paper, even when a reader has read everything else. */
+    /** A Solitary page is never a paper's own choice: with none dealt, a reader who has read everything else is never shown one. */
     @GameTest(template="empty",batch="hall_notes_solitary_papers",timeoutTicks=100)
-    public static void theSolitaryPagesAreNeverOnAPaper(GameTestHelper h){
+    public static void theSolitaryPagesComeOnlyWhenDealt(GameTestHelper h){
         solitary=new MarginaliaTests.Fixture(h,713000,false);var f=solitary;var p=f.player();
         h.runAfterDelay(8,()->{
             h.assertTrue(!HouseCorrespondence.available(p,"HN_SOL1"),"not among the papers' notes");
             var others=HouseCorrespondence.catalogue().stream().map(CorrespondenceTexts.Note::id).filter(id->!id.startsWith("HN_SOL")).toList();
             read(f,p,others,others.size());
-            // A reader who has read a page off a sheet, and an ordinary note: a paper with nothing new shows them a note again.
+            // A reader who has read a page found earlier, and an ordinary note: a paper with nothing new shows them a note again, never the page.
             var own=HouseCorrespondence.record(f.data(),p.getUUID());var books=new CompoundTag();
             for(var id:List.of("A01","HN_SOL1"))books.put(id,CorrespondenceTexts.book(CorrespondenceTexts.find(id),FACTS).save(p.registryAccess()));
             own.put("Books",books);own.putInt("Cursor",124);put(f,p,own);
@@ -211,6 +212,111 @@ public final class HallNotesTests {
         h.runAfterDelay(8,()->{
             var own=HouseCorrespondence.record(f.data(),p.getUUID());own.putInt("Cursor",7);put(f,p,own);
             var menu=f.open(p,HouseMarginalia.Thread.POEMS);h.assertTrue(id(menu.book()).equals("H01"),"the cursor's own original: "+id(menu.book()));p.closeContainer();
+            h.succeed();
+        });
+    }
+
+    // The Solitary Hand: seven pages, dealt one at a time on the side rooms' papers in ordinary halls.
+    private static final Map<String,MarginaliaTests.Fixture> HALLS=new HashMap<>();
+    static MarginaliaTests.Fixture fixture(GameTestHelper h,String batch,int coordinate){var f=new MarginaliaTests.Fixture(h,coordinate,false);HALLS.put(batch,f);return f;}
+    static void clean(String batch){var f=HALLS.remove(batch);if(f!=null)f.close();}
+    @AfterBatch(batch="hall_notes_sol_dealt") public static void cleanDealt(ServerLevel l){clean("hall_notes_sol_dealt");}
+    @AfterBatch(batch="hall_notes_sol_missed") public static void cleanMissed(ServerLevel l){clean("hall_notes_sol_missed");}
+    @AfterBatch(batch="hall_notes_sol_two") public static void cleanTwo(ServerLevel l){clean("hall_notes_sol_two");}
+    @AfterBatch(batch="hall_notes_sol_taken") public static void cleanTaken(ServerLevel l){clean("hall_notes_sol_taken");}
+    @AfterBatch(batch="hall_notes_sol_last") public static void cleanLast(ServerLevel l){clean("hall_notes_sol_last");}
+    @AfterBatch(batch="hall_notes_sol_place") public static void cleanPlace(ServerLevel l){clean("hall_notes_sol_place");}
+    static CompoundTag own(MarginaliaTests.Fixture f,ServerPlayer p){return HouseCorrespondence.record(f.data(),p.getUUID());}
+    static void next(MarginaliaTests.Fixture f,ServerPlayer p,int page){var own=own(f,p);var next=own.getCompound("Next");next.putInt(HallNotes.SOLITARY,page);own.put("Next",next);put(f,p,own);}
+    /** Arrives in ordinary halls until a page is dealt; how many it took. */
+    static int dealt(MarginaliaTests.Fixture f,ServerPlayer p){
+        int arrivals=0;while(arrivals<10&&!SolitaryHand.due(own(f,p))){HouseExperience.arrived(p,arrivals%2==0?LabyrinthPlace.STRAIGHT_HALL:LabyrinthPlace.CROSS_HALL);arrivals++;}
+        return arrivals;
+    }
+
+    /** Each ordinary hall is counted; by the fourth the page is certain, and it is on the papers of that hall. Read, it restarts the
+     * count, and the next waits for another hall. */
+    @GameTest(template="empty",batch="hall_notes_sol_dealt",timeoutTicks=100)
+    public static void aPageIsDealtByTheFourthHall(GameTestHelper h){
+        var f=fixture(h,"hall_notes_sol_dealt",721000);var p=f.player();
+        h.runAfterDelay(8,()->{
+            int arrivals=0;
+            while(!SolitaryHand.due(own(f,p))&&arrivals<SolitaryHand.CERTAIN){HouseExperience.arrived(p,LabyrinthPlace.STRAIGHT_HALL);arrivals++;
+                h.assertTrue(own(f,p).getInt("SolitaryWaited")==arrivals,"each hall counted: "+own(f,p).getInt("SolitaryWaited"));}
+            h.assertTrue(SolitaryHand.due(own(f,p)),"certain by the fourth hall: "+arrivals);
+            var menu=f.open(p,HouseMarginalia.Thread.ROOM);h.assertTrue(id(menu.book()).equals("HN_SOL1"),"page one, on a paper: "+id(menu.book()));
+            h.assertTrue(menu.book().get(DataComponents.WRITTEN_BOOK_CONTENT).title().raw().equals("a page")&&menu.book().get(DataComponents.WRITTEN_BOOK_CONTENT).author().equals("Unsigned"),"a page, unsigned");
+            f.end(p,menu);p.closeContainer();
+            var own=own(f,p);
+            h.assertTrue(own.getCompound("Next").getInt(HallNotes.SOLITARY)==1&&own.getInt("SolitaryWaited")==0&&own.getString("SolitaryPlace").equals(LabyrinthPlace.STRAIGHT_HALL.id()),"read: the count restarts "+own);
+            var again=f.open(p,HouseMarginalia.Thread.CALLS);h.assertTrue(!id(again.book()).startsWith("HN_SOL"),"one page a crossing: "+id(again.book()));p.closeContainer();
+            HouseExperience.arrived(p,LabyrinthPlace.BENT_HALL);
+            h.assertTrue(own(f,p).getInt("SolitaryWaited")==1&&SolitaryHand.page(own(f,p)).id().equals("HN_SOL2"),"page two is owed, and the count starts again at one");
+            h.succeed();
+        });
+    }
+    /** A page dealt and not read waits: the next hall still owes it, and the count goes on. */
+    @GameTest(template="empty",batch="hall_notes_sol_missed",timeoutTicks=100)
+    public static void aMissedPageWaits(GameTestHelper h){
+        var f=fixture(h,"hall_notes_sol_missed",722000);var p=f.player();
+        h.runAfterDelay(8,()->{
+            int arrivals=dealt(f,p);h.assertTrue(arrivals<=SolitaryHand.CERTAIN,"dealt: "+arrivals);
+            // The next hall, unread: still page one, and the count goes on rather than starting again.
+            HouseExperience.arrived(p,LabyrinthPlace.BENT_HALL);var own=own(f,p);
+            h.assertTrue(own.getInt("SolitaryWaited")==arrivals+1&&SolitaryHand.owed(own)&&SolitaryHand.page(own).id().equals("HN_SOL1"),"still page one, still counting: "+own.getInt("SolitaryWaited"));
+            int more=0;while(!SolitaryHand.due(own(f,p))&&more<SolitaryHand.CERTAIN){HouseExperience.arrived(p,more%2==0?LabyrinthPlace.STRAIGHT_HALL:LabyrinthPlace.CROSS_HALL);more++;}
+            h.assertTrue(SolitaryHand.due(own(f,p))&&own(f,p).getInt("SolitaryWaited")<=Math.max(SolitaryHand.CERTAIN,arrivals+1),"dealt again, certain once the count is four: "+own(f,p).getInt("SolitaryWaited"));
+            var menu=f.open(p,HouseMarginalia.Thread.HOUSEKEEPING);h.assertTrue(id(menu.book()).equals("HN_SOL1"),"found later: "+id(menu.book()));p.closeContainer();
+            h.succeed();
+        });
+    }
+    /** Two readers at one paper: each reads their own page, and neither one's reading moves the other's place in the chain. */
+    @GameTest(template="empty",batch="hall_notes_sol_two",timeoutTicks=100)
+    public static void twoReadersReadTheirOwnPages(GameTestHelper h){
+        var f=fixture(h,"hall_notes_sol_two",723000);var a=f.player();var b=f.player();
+        h.runAfterDelay(8,()->{
+            next(f,a,2);
+            h.assertTrue(dealt(f,a)<=SolitaryHand.CERTAIN&&dealt(f,b)<=SolitaryHand.CERTAIN,"both dealt");
+            var first=f.open(a,HouseMarginalia.Thread.ROOM);h.assertTrue(id(first.book()).equals("HN_SOL3"),"A's page three: "+id(first.book()));f.end(a,first);a.closeContainer();
+            h.assertTrue(own(f,b).getCompound("Next").getInt(HallNotes.SOLITARY)==0,"A's reading leaves B where they were");
+            var second=f.open(b,HouseMarginalia.Thread.ROOM);h.assertTrue(id(second.book()).equals("HN_SOL1"),"B's page one, off the same paper: "+id(second.book()));f.end(b,second);b.closeContainer();
+            h.assertTrue(own(f,a).getCompound("Next").getInt(HallNotes.SOLITARY)==3&&own(f,b).getCompound("Next").getInt(HallNotes.SOLITARY)==1,"each their own");
+            h.succeed();
+        });
+    }
+    /** A page can be taken, like the other hall notes. */
+    @GameTest(template="empty",batch="hall_notes_sol_taken",timeoutTicks=100)
+    public static void aPageCanBeTaken(GameTestHelper h){
+        var f=fixture(h,"hall_notes_sol_taken",724000);var p=f.player();
+        h.runAfterDelay(8,()->{
+            dealt(f,p);var menu=f.open(p,HouseMarginalia.Thread.POEMS);h.assertTrue(id(menu.book()).equals("HN_SOL1")&&menu.clickMenuButton(p,3),"taken");p.closeContainer();
+            h.assertTrue(p.getInventory().items.stream().anyMatch(s->id(s).equals("HN_SOL1"))&&own(f,p).getCompound("Taken").getBoolean("HN_SOL1"),"in the reader's hands");
+            h.succeed();
+        });
+    }
+    /** After page seven nothing more is owed or dealt, and the last page says so. */
+    @GameTest(template="empty",batch="hall_notes_sol_last",timeoutTicks=100)
+    public static void pageSevenIsTheLast(GameTestHelper h){
+        var f=fixture(h,"hall_notes_sol_last",725000);var p=f.player();
+        h.runAfterDelay(8,()->{
+            next(f,p,7);
+            for(int i=0;i<6;i++)HouseExperience.arrived(p,LabyrinthPlace.STRAIGHT_HALL);
+            h.assertTrue(!SolitaryHand.owed(own(f,p))&&!SolitaryHand.due(own(f,p))&&own(f,p).getInt("SolitaryWaited")==0,"nothing owed, nothing counted");
+            var menu=f.open(p,HouseMarginalia.Thread.ROOM);h.assertTrue(!id(menu.book()).startsWith("HN_SOL"),"no page: "+id(menu.book()));p.closeContainer();
+            h.assertTrue(CorrespondenceTexts.find("HN_SOL7").text().endsWith("you can stop looking for the next one.")&&CorrespondenceTexts.find("HN_SOL8")==null,"the last page, and no eighth");
+            h.succeed();
+        });
+    }
+    /** Only ordinary halls count, and the next page is never dealt in the hall where the last was read. */
+    @GameTest(template="empty",batch="hall_notes_sol_place",timeoutTicks=100)
+    public static void notInTheHallOfTheLastPage(GameTestHelper h){
+        var f=fixture(h,"hall_notes_sol_place",726000);var p=f.player();
+        h.runAfterDelay(8,()->{
+            for(var place:List.of(LabyrinthPlace.JUNCTION,LabyrinthPlace.QUIET_ROOM))HouseExperience.arrived(p,place);
+            h.assertTrue(own(f,p).getInt("SolitaryWaited")==0,"the junction and the quiet room are not counted");
+            var own=own(f,p);own.putString("SolitaryPlace",LabyrinthPlace.STRAIGHT_HALL.id());put(f,p,own);
+            for(int i=0;i<8;i++){HouseExperience.arrived(p,LabyrinthPlace.STRAIGHT_HALL);h.assertTrue(!SolitaryHand.due(own(f,p)),"never where the last was read");}
+            HouseExperience.arrived(p,LabyrinthPlace.BENT_HALL);h.assertTrue(SolitaryHand.due(own(f,p)),"certain in another hall");
             h.succeed();
         });
     }

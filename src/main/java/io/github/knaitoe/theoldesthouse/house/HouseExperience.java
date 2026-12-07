@@ -71,6 +71,8 @@ public final class HouseExperience {
                 }
             }
         }save(d,p.getUUID(),own);
+        // 0.4.790: a page of the Solitary Hand may be pinned up in an ordinary hall for a reader owed one.
+        SolitaryHand.arrived(p,place);
     }
     public static void returned(ServerPlayer p){
         var d=LabyrinthData.get(p.server);var own=record(d,p.getUUID());String id=own.getString("CurrentPlace");if(id.isEmpty())return;
