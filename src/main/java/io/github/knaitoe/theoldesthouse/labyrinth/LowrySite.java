@@ -150,6 +150,16 @@ public final class LowrySite {
         for(var c:EXTERIORS)LowryCoach.build(l,b.offset(c),LowryCoach.Variant.EXTERIOR);
     }
 
+    /** The final review of part 6: the field of snow past the cut's end carved in a copy built before 0.4.795, whose drift is still solid
+     * there. Solid snow holds nobody, so it is carved only where nobody can be. */
+    public static void field(ServerLevel l,BlockPos b){
+        var w=WHITE;boolean solid=false;
+        for(var at:new BlockPos[]{new BlockPos(w.minX(),w.minY(),w.minZ()),new BlockPos(w.maxX(),w.maxY(),w.maxZ()),new BlockPos((w.minX()+w.maxX())/2,1,(w.minZ()+w.maxZ())/2)}){
+            if(!l.getBlockState(b.offset(at)).isAir())solid=true;
+        }
+        if(solid)fill(l,b,w,Blocks.AIR);
+    }
+
     /** The waiting room: brick walls, the bay doors, the front leaves, the high windows, the board and clock, the machines, the phones,
      * the ticket window and the four camps of bolted chairs (the lights go up once the rooms are built: LIGHTS). */
     private static void terminal(ServerLevel l,BlockPos b){

@@ -485,6 +485,8 @@ public final class UntilEvening {
             // 0.4.774: the bar as they board, to be put back when they leave.
             LowryHunger.snapshot(p,own);
         }
+        // The final review of part 6: a copy built before 0.4.795 has its field of snow carved, once.
+        LowrySite.field(l,b);
         r.roll.add(p.getUUID());LowrySnow.loggedIn(r,p.getUUID());
         if(r.committed.contains(p.getUUID()))placeCommitted(l,r,p,own);else board(l,r,p);
         if(r.bayDown)own.putInt("LowryDay",r.day);
@@ -509,10 +511,10 @@ public final class UntilEvening {
      * camp slept (their own LowryDay is not the stay's), wakes across their own chair, as if they had slept through it; 0.4.776: or at Rudd's
      * table, fed, if they have a place at it. */
     private static void placeCommitted(ServerLevel l,Run r,ServerPlayer p,CompoundTag own){
+        // 0.4.795: one in the snow is where they stood, and the snow goes on (LowrySnow); the final review of part 6: on the road out too.
+        if(LowrySnow.in(r,p.getUUID()))return;
         // 0.4.777: on the road out one back is put aboard R where they stand (LowryOut).
         if(r.leg==LowryRide.Leg.OUT)return;
-        // 0.4.795: one in the snow is where they stood, and the snow goes on (LowrySnow).
-        if(LowrySnow.in(r,p.getUUID()))return;
         if(r.bayDown&&r.down.contains(p.getUUID())&&own.getInt("LowryDay")==r.day){down(l,r,p);return;}
         boolean coach=false;for(char c:new char[]{'R','K','B'})coach|=LowryCoach.aboard(r.base.offset(origin(c)),p.position());
         boolean bay=LowrySite.BAY.move(Vec3.atLowerCornerOf(r.base)).contains(p.position());

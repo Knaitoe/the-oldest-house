@@ -20,6 +20,10 @@ public final class UntilEveningSnowTests {
     @AfterBatch(batch="until_evening_snow_return") public static void ret(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_snow_dawn") public static void dawn(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_snow_own") public static void own(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_snow_left") public static void left(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_snow_catch") public static void catchAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_snow_bus") public static void bus(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_snow_old") public static void old(ServerLevel l){UntilEveningTests.close();}
 
     /** One step of a block's walk, from where they stand. */
     static void step(ServerPlayer p,double dx,double dz){p.teleportTo(p.serverLevel(),p.getX()+dx,p.getY(),p.getZ()+dz,java.util.Set.of(),p.getYRot(),p.getXRot());}
@@ -176,6 +180,54 @@ public final class UntilEveningSnowTests {
             .thenExecute(()->{var b=f.base(P);var a=c[0].getUUID();var o=c[1].getUUID();
                 h.assertTrue(LowrySnow.offset(b,a)[0]==0,"the offset walked back");
                 h.assertFalse(LowrySnow.hides(b,a,o)||LowrySnow.hides(b,o,a),"each sees the other again");})
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ the final review of part 6
+    /** A reader in the snow is not one the camp can settle on. */
+    @GameTest(template="empty",batch="until_evening_snow_left",timeoutTicks=6000)
+    public static void theSnowIsNotSettledOn(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        pastTheBend(h,f,c,"snowleft")
+            .thenExecute(()->h.assertFalse(LowryPick.candidate(f.base(P),c[0]),"not to be settled on"))
+            .thenSucceed();
+    }
+    /** A reader who struck one of Gil's camp and ran into the white: Cope does not bring them back out of it. */
+    @GameTest(template="empty",batch="until_evening_snow_catch",timeoutTicks=6000)
+    public static void copeDoesNotFollowIntoTheWhite(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int gil=LowryPeople.GIL;
+        UntilEveningBlowsTests.nearOther(h,f,c,"snowcatch",gil)
+            .thenExecute(()->{UntilEveningBlowsTests.blow(f,c[0],gil);UntilEveningStaffTests.at(f,c[0],-20.5,-195.5);})
+            .thenWaitUntil(()->h.assertTrue(LowrySnow.in(f.base(P),c[0].getUUID()),"in the snow"))
+            .thenIdle(200)
+            .thenExecute(()->{h.assertTrue(LowrySnow.in(f.base(P),c[0].getUUID()),"still in the snow");
+                h.assertTrue(LowryBeat.beatings(f.base(P))==0,"Cope let them go");h.assertTrue(c[0].getForcedPose()==null,"not held down");})
+            .thenSucceed();
+    }
+    /** Day 19: one reader aboard B, the other in the snow: B goes without them, and they are left in the white. */
+    @GameTest(template="empty",batch="until_evening_snow_bus",timeoutTicks=16000)
+    public static void theBusDoesNotWaitForTheSnow(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];
+        UntilEveningOutTests.atTheDoors(h,f,c,"snowbus")
+            .thenExecute(()->{UntilEveningOutTests.aboardB(f,c[0],0);UntilEveningStaffTests.at(f,c[1],-20.5,-195.5);})
+            .thenWaitUntil(()->h.assertTrue(LowrySnow.in(f.base(P),c[1].getUUID()),"in the snow"))
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.leg(f.base(P))==LowryRide.Leg.OUT,"on the road out"))
+            .thenIdle(40)
+            .thenExecute(()->{var o=f.base(P).offset(LowrySite.R);
+                h.assertTrue(LowryCoach.aboard(o,c[0].position()),"the one aboard rides out");
+                h.assertTrue(LowrySnow.in(f.base(P),c[1].getUUID())&&!LowryCoach.aboard(o,c[1].position()),"the other left in the white");})
+            .thenSucceed();
+    }
+    /** A copy built before 0.4.795, the field still solid drift: a reader arriving has it carved. */
+    @GameTest(template="empty",batch="until_evening_snow_old",timeoutTicks=4000)
+    public static void anOldCopyGetsItsField(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"snowold")
+            .thenExecute(()->{var l=f.level(P);var b=f.base(P);var w=LowrySite.WHITE;
+                for(int x=w.minX();x<=w.maxX();x++)for(int y=w.minY();y<=w.maxY();y++)for(int z=w.minZ();z<=w.maxZ();z++)l.setBlock(b.offset(x,y,z),net.minecraft.world.level.block.Blocks.SNOW_BLOCK.defaultBlockState(),2);
+                UntilEvening.arrive(c[0],b,f.own(c[0],P));
+                for(var at:new int[][]{{w.minX(),w.minY(),w.minZ()},{w.maxX(),w.maxY(),w.maxZ()},{(w.minX()+w.maxX())/2,1,(w.minZ()+w.maxZ())/2}})
+                    h.assertTrue(l.getBlockState(b.offset(at[0],at[1],at[2])).isAir(),"the field carved at "+java.util.Arrays.toString(at));})
             .thenSucceed();
     }
 }

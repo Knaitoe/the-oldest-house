@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.gametest.*;
 
 /** 0.4.796, Until Evening, the camp, part 7: the words (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-7.md). */
-@GameTestHolder(TheOldestHouse.MOD_ID)
+@GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening")
 @PrefixGameTestTemplate(false)
 public final class UntilEveningWordsTests {
     private UntilEveningWordsTests(){}

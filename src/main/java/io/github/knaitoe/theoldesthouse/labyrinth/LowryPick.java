@@ -118,7 +118,8 @@ public final class LowryPick {
     static boolean awake(UntilEvening.Run r,ServerPlayer p){
         // The final review of part 5: one held down for stealing today is settled on all the same (the spec's first rule); one in a
         // beating under way is not, until it is over.
-        if(!p.isAlive()||p.isSpectator()||!r.committed.contains(p.getUUID())||!LowryThings.inside(p)||LowryBeat.beaten(r,p.getUUID()))return false;
+        // The final review of part 6: one in the snow is gone from the terminal.
+        if(!p.isAlive()||p.isSpectator()||!r.committed.contains(p.getUUID())||!LowryThings.inside(p)||LowryBeat.beaten(r,p.getUUID())||LowrySnow.in(r,p.getUUID()))return false;
         return r.passedDay!=r.day||!r.passed.contains(p.getUUID());
     }
     /** The reader the camp settles on now, or null: one caught stealing from it today, else one who killed one of it, else the one the six
@@ -238,6 +239,8 @@ public final class LowryPick {
     /** The one settled on today, or -1. */
     public static int picked(BlockPos b){var r=UntilEvening.run(b);return r==null||r.pickDay<r.day?-1:r.picked;}
     /** Whether the day's choice has been made. */
+    /** For tests: whether a reader is one the camp could settle on now. */
+    public static boolean candidate(BlockPos b,ServerPlayer p){var r=UntilEvening.run(b);return r!=null&&awake(r,p);}
     public static boolean settled(BlockPos b){var r=UntilEvening.run(b);return r!=null&&r.pickDay>=r.day;}
     /** The day's choice made at once, not waiting for {@link #PICK_AT}. */
     public static void now(BlockPos b){var r=UntilEvening.run(b);if(r!=null)r.pickNow=true;}

@@ -100,7 +100,7 @@ public final class LowryBlows {
     }
     /** {@code by} hits the reader back, if they are able and not in a scene: a blow on the reader, knocked back a step, their bar a little
      * lower (never below one), and said to them. */
-    private static void hitBack(ServerLevel l,UntilEvening.Run r,ServerPlayer p,int by,String line){
+    static void hitBack(ServerLevel l,UntilEvening.Run r,ServerPlayer p,int by,String line){
         if(!able(r,by)||inScene(r,by))return;var a=LowryPeople.find(l,r.base,by);if(a==null)return;
         p.knockback(.5,a.getX()-p.getX(),a.getZ()-p.getZ());p.hurtMarked=true;
         l.getChunkSource().broadcastAndSend(p,new ClientboundHurtAnimationPacket(p));
@@ -120,7 +120,8 @@ public final class LowryBlows {
     }
     /** The reader's own: one more killed, and who, on which day of the board, in the order they did it. */
     static void kept(CompoundTag own,int who,int day){
-        own.putInt("Killed",own.getInt("Killed")+1);
+        // The final review of part 6: one of the six only; one of another camp's crowd is kept in the list, not counted as the camp's.
+        if(six(who))own.putInt("Killed",own.getInt("Killed")+1);
         var list=own.getList("KilledList",net.minecraft.nbt.Tag.TAG_COMPOUND);var one=new CompoundTag();one.putString("Name",LowryTexts.killed(who));one.putInt("Day",LowryAccount.board(day));
         list.add(one);own.put("KilledList",list);
     }
@@ -187,7 +188,7 @@ public final class LowryBlows {
     }
     /** Each tick: readers down from another's blows; and the boy's run to his mother. */
     static void tick(ServerLevel l,UntilEvening.Run r){
-        readers(l,r);
+        readers(l,r);pending(l,r);
         if(r.hideAt<0)return;
         if(!hiding(r)){r.hideAt=-1;r.ranTo=false;return;}
         if(r.ranTo)return;
@@ -197,6 +198,15 @@ public final class LowryBlows {
         if(r.now-r.hideAt>=RUN_LONGEST||walk(a,at)){LowryPeople.pose(l,r.base,LowryPeople.DANIEL,at,to.yaw(),to.gesture());r.ranTo=true;}
     }
     private static boolean walk(LiteraryActor a,Vec3 to){a.setNoGravity(false);LowryPeople.hold(a,LowryPeople.STAND);return SceneFootpaths.walk(a,to,LowryPeople.PACE*1.6);}
+    /** The final review of part 6: one of the six struck past down while in a scene goes down once they are out of it. Struck past dead,
+     * they go down too; the next blow kills. */
+    static void pending(ServerLevel l,UntilEvening.Run r){
+        for(int w=0;w<LowryBox.SIX;w++){
+            if(w==LowryPeople.DANIEL||LowryDeaths.gone(r,w)||r.dying.containsKey(w)||(r.downed>>>w&1)!=0||inScene(r,w))continue;
+            if(r.hits[w]<(weak(r,w)?WEAK_DOWN:DOWN_AT))continue;
+            r.downed|=1<<w;home(l,r,w);var a=LowryPeople.find(l,r.base,w);if(a!=null)say(l,r,a,LowryTexts.BLOWS_DOWN);UntilEvening.save(l,r);
+        }
+    }
     /** At the dawn: the counts of blows begin again, the boy is back in his seat, the other camps' people are up, and their dead are gone. */
     static void dawn(UntilEvening.Run r){Arrays.fill(r.hits,0);r.hitAt.clear();r.hideAt=-1;r.ranTo=false;r.struck=0;r.readerHits.clear();}
 
@@ -216,6 +226,9 @@ public final class LowryBlows {
         if(!(e.getEntity() instanceof ServerPlayer q)||!(e.getSource().getEntity() instanceof ServerPlayer p)||p==q)return;
         var b=LiteraryVignettes.base(q,UntilEvening.PLACE);if(b==null||!b.equals(LiteraryVignettes.base(p,UntilEvening.PLACE)))return;
         var r=UntilEvening.run(b);if(r==null)return;
+        // The final review of part 6: two readers both in the stay, on its roll, in one level; anyone else's blow lands as anywhere.
+        if(p.level()!=q.level()||!LiteraryVignettes.inside(p,UntilEvening.PLACE)||!LiteraryVignettes.inside(q,UntilEvening.PLACE)
+            ||!r.roll.contains(p.getUUID())||!r.roll.contains(q.getUUID()))return;
         e.setCanceled(true);
         readerStruck(p,q,r);
     }

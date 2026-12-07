@@ -26,6 +26,8 @@ public final class UntilEveningBlowsTests {
     @AfterBatch(batch="until_evening_blows_crowd") public static void crowd(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_catch") public static void caught(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_readers") public static void readers(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_after_scene") public static void afterScene(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_outsiders") public static void outsiders(ServerLevel l){UntilEveningTests.close();}
 
     /** A blow as the game lands it: the reader's attack on them. */
     static void blow(LiteraryTests.Fixture f,ServerPlayer p,int who){
@@ -135,6 +137,34 @@ public final class UntilEveningBlowsTests {
             .thenSucceed();
     }
 
+    /** The final review of part 6: Ro struck past down while he beats Odile goes down once the beating is over. */
+    @GameTest(template="empty",batch="until_evening_blows_after_scene",timeoutTicks=6000)
+    public static void downOnceTheSceneIsOver(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int ro=LowryPeople.RO,od=LowryPeople.ODILE;
+        var s=day7(h,f,c,"blowsafter",ro)
+            .thenExecute(()->h.assertTrue(LowryBeat.beat(f.base(P),od,new int[]{ro},false),"queued"))
+            .thenWaitUntil(()->{var b=f.base(P);h.assertTrue(LowryBeat.beatings(b)==1&&LowryBeat.beating(b,0)[1]==LowryBeat.BLOWING,"the blows falling");});
+        s=blows(s,f,c,ro,LowryBlows.DOWN_AT);
+        s.thenExecute(()->h.assertFalse(LowryBeat.downed(f.base(P),ro),"not down while in it"))
+            .thenWaitUntil(()->h.assertTrue(LowryBeat.beatings(f.base(P))==0,"the beating over"))
+            .thenWaitUntil(()->h.assertTrue(LowryBeat.downed(f.base(P),ro),"down once it is over"))
+            .thenSucceed();
+    }
+
+    /** The final review of part 6: two players outside the stay strike each other as anywhere else, while a stay is running. */
+    @GameTest(template="empty",batch="until_evening_blows_outsiders",timeoutTicks=3000)
+    public static void outsidersFightAsBefore(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"blowsoutside")
+            .thenExecute(()->{var x=h.makeMockServerPlayerInLevel();var y=h.makeMockServerPlayerInLevel();
+                h.assertFalse(LiteraryVignettes.inside(x,P)||LiteraryVignettes.inside(y,P),"neither in the stay");
+                h.assertFalse(readerBlow(x,y),"the blow lands as anywhere else");
+                h.assertFalse(LowryBlows.readerDown(f.base(P),y.getUUID()),"not the stay's");
+                // Off the server's list of players, or the ones after see more than one on the server.
+                x.server.getPlayerList().remove(x);y.server.getPlayerList().remove(y);})
+            .thenSucceed();
+    }
+
     // ------------------------------------------------------------------------------------------------ Task 2: the other camps answer
     /** On day 7, everyone strong, the reader in front of {@code who}'s chair, one of the other camps. */
     static GameTestSequence nearOther(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix,int who){
@@ -169,7 +199,9 @@ public final class UntilEveningBlowsTests {
         s.thenExecute(()->{var b=f.base(P);
                 h.assertTrue(LowryDeaths.cause(b,gc)==LowryDeaths.STRUCK,"struck to death: "+LowryDeaths.cause(b,gc));
                 var spot=LowryPeople.spot(UntilEvening.people(b),gc);h.assertTrue(spot!=null&&spot.gesture()==LowryPeople.FLOOR,"on the floor: "+spot);
-                var list=f.own(c[0],P).getList("KilledList",10);h.assertTrue(list.size()==1&&list.getCompound(0).getString("Name").equals(LowryTexts.killed(gc)),"theirs: "+list);})
+                var list=f.own(c[0],P).getList("KilledList",10);h.assertTrue(list.size()==1&&list.getCompound(0).getString("Name").equals(LowryTexts.killed(gc)),"theirs: "+list);
+                // The final review of part 6: one of another camp's crowd is not one of the six; the six do not settle on them for it.
+                h.assertTrue(f.own(c[0],P).getInt("Killed")==0,"not one of the six: "+f.own(c[0],P).getInt("Killed"));})
             .thenSucceed();
     }
 

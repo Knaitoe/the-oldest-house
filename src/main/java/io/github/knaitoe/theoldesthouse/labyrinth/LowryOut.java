@@ -73,7 +73,8 @@ public final class LowryOut {
         var coach=r.base.offset(LowrySite.B);
         for(var p:in)if(r.committed.contains(p.getUUID())&&living(p)&&LowryCoach.aboard(coach,p.position())&&r.boarded.add(p.getUUID()))board(l,r,p);
         if(r.doorShutAt>=0)return;
-        var riders=in.stream().filter(p->r.committed.contains(p.getUUID())&&living(p)).toList();
+        // The final review of part 6: one in the snow is not waited for.
+        var riders=in.stream().filter(p->r.committed.contains(p.getUUID())&&living(p)&&!LowrySnow.in(r,p.getUUID())).toList();
         if(riders.isEmpty()||!riders.stream().allMatch(p->LowryCoach.aboard(coach,p.position()))){r.aboardAt=-1;return;}
         if(r.aboardAt<0){r.aboardAt=r.now;return;}
         if(r.now-r.aboardAt<SHUT_AFTER)return;
@@ -109,7 +110,8 @@ public final class LowryOut {
     // ------------------------------------------------------------------------------------------------ the road out
     private static void road(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
         var o=r.base.offset(LowrySite.R);
-        var riders=order(r,in).stream().filter(p->r.committed.contains(p.getUUID())&&living(p)).toList();
+        // The final review of part 6: one in the snow is left there.
+        var riders=order(r,in).stream().filter(p->r.committed.contains(p.getUUID())&&living(p)&&!LowrySnow.in(r,p.getUUID())).toList();
         for(int i=0;i<riders.size();i++){var p=riders.get(i);
             // One who was not aboard as B left (away, or not on their feet) is boarded now, as B's driver would have: the ticket torn,
             // the receipt theirs.
