@@ -31,6 +31,11 @@ public final class UntilEveningCardsTests {
     @AfterBatch(batch="until_evening_cards_rudd_no") public static void ruddNo(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_cards_pack") public static void pack(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_cards_theirs") public static void theirs(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_cards_pass") public static void pass(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_cards_watchcall") public static void watchCall(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_cards_dead") public static void dead(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_cards_down") public static void down(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_cards_rudd_left") public static void ruddLeft(ServerLevel l){UntilEveningTests.close();}
 
     /** Stakes the reader's {@code label} at their table, the third card forced to {@code out}. */
     static void stake(GameTestHelper h,CardTables.Table t,ServerPlayer p,String label,int out){
@@ -60,6 +65,7 @@ public final class UntilEveningCardsTests {
             .thenExecute(()->{var p=c[0];
                 var t=LowryCards.sit(p,f.base(P),LowryPeople.RO);h.assertTrue(t!=null&&CardTables.at(p.getUUID())==t,"Ro deals on the bus");
                 h.assertTrue(f.own(p,P).getInt("Shells")==LowryCards.SHELLS_FROM_RO,"ten shells from Ro: "+f.own(p,P).getInt("Shells"));
+                h.assertTrue(CardTables.view(t,p).shells()==LowryCards.SHELLS_FROM_RO,"the shells shown: "+CardTables.view(t,p).shells());
                 h.assertTrue(CardTables.view(t,p).stakes().stream().noneMatch(s->s.contains("eat")||s.contains("quarter")),"only shells on the bus: "+CardTables.view(t,p).stakes());
                 t.dealerPlays=false;
                 stake(h,t,p,"Stake a shell",InBetween.WIN);h.assertTrue(f.own(p,P).getInt("Shells")==LowryCards.SHELLS_FROM_RO+1,"a shell won: "+f.own(p,P).getInt("Shells"));
@@ -125,7 +131,11 @@ public final class UntilEveningCardsTests {
                 var v=CardTables.view(t,p);int i=v.stakes().indexOf("Stake a quarter");h.assertTrue(i>=0,"a quarter offered");
                 spend(p,1);
                 t.a=InBetween.card(5,0);t.b=InBetween.card(10,1);t.force=InBetween.LOSE;CardTables.act(p,new CardActionPayload(t.id,CardTables.STAKE,i));
-                h.assertTrue(quarters(p)==0&&UntilEveningBoxTests.held(p,LowryThings.Food.CANDY)==1,"nothing else taken");})
+                h.assertTrue(quarters(p)==0&&UntilEveningBoxTests.held(p,LowryThings.Food.CANDY)==1,"nothing else taken");
+                if(t.phase==CardTables.SHOWN)again(t,p);lend(f,p,LowryThings.quarters(1));
+                var w=CardTables.view(t,p);int k=w.stakes().indexOf("Stake a quarter");h.assertTrue(k>=0,"a quarter offered again");
+                spend(p,1);t.a=InBetween.card(5,0);t.b=InBetween.card(10,1);t.force=InBetween.WIN;CardTables.act(p,new CardActionPayload(t.id,CardTables.STAKE,k));
+                h.assertTrue(quarters(p)==0,"a stake gone wins nothing: "+quarters(p));})
             .thenSucceed();
     }
     // ------------------------------------------------------------------------------------------------ Task 3: Ro's dealing, Lyle and Rudd
@@ -191,7 +201,8 @@ public final class UntilEveningCardsTests {
             .thenExecute(()->{var b=f.base(P);UntilEveningCarryTests.allStrong(b);UntilEveningCarryTests.strong(b,LowryPeople.RO,5);
                 var ro=LowryPeople.find(f.level(P),b,LowryPeople.RO);for(int i=0;i<2;i++)c[i].teleportTo(f.level(P),ro.getX()+1,ro.getY(),ro.getZ()+i,java.util.Set.of(),0,0);
                 var p=c[0];var q=c[1];lend(f,p,LowryThings.quarters(8));
-                var t=LowryCards.sit(p,b,LowryPeople.RO);var u=LowryCards.sit(q,b,LowryPeople.RO);h.assertTrue(t==u,"one table");
+                var t=LowryCards.sit(p,b,LowryPeople.RO);String before=CardTables.view(t,p).said();var u=LowryCards.sit(q,b,LowryPeople.RO);h.assertTrue(t==u,"one table");
+                h.assertTrue(CardTables.view(t,p).said().equals(before),"the seat's line kept: "+CardTables.view(t,p).said());
                 h.assertTrue(t.watchers.contains(q.getUUID()),"watching");h.assertTrue(CardTables.view(t,q).said().contains(p.getGameProfile().getName()),"told who plays: "+CardTables.view(t,q).said());
                 h.assertFalse(CardTables.view(t,q).mine(),"not theirs to stake");
                 lose(h,t,p,3);h.assertTrue(saw(f,q)==3,"seen from beside: "+saw(f,q));h.assertTrue(CardTables.view(t,q).canCall(),"they may call");})
@@ -228,6 +239,7 @@ public final class UntilEveningCardsTests {
         ruddAsks(h,f,c,"cardsrudd",t)
             .thenExecute(()->{var p=c[0];CardTables.act(p,new CardActionPayload(t[0].id,CardTables.PASS,0));
                 h.assertFalse(CardTables.open(t[0]),"suit yourself, and the table closed");h.assertTrue(LowryCards.sit(p,f.base(P),LowryPeople.RUDD)==null,"no more today");
+                h.assertTrue(packFrom(p,"Rudd"),"his pack all the same");
                 h.assertTrue(UntilEveningStealTests.box(f)>0,"the box still theirs");})
             .thenSucceed();
     }
@@ -238,6 +250,7 @@ public final class UntilEveningCardsTests {
         ruddAsks(h,f,c,"cardsruddpaid",t)
             .thenExecute(()->{var p=c[0];had[0]=UntilEveningStealTests.box(f);had[1]=UntilEveningTheftTests.count(f,LowryPeople.Camp.CORLISS);
                 stake(h,t[0],p,"Stake the camp's box",-1);h.assertFalse(CardTables.open(t[0]),"the hand lost");
+                h.assertTrue(t[0].closedWith.contains("Outside")||t[0].closedWith.contains("post"),"the hand shown: "+t[0].closedWith);
                 h.assertTrue(Talk.waiting(p,LowryCards.RUDD_KEY),"Rudd wants it brought");Talk.choose(p,LowryCards.PAY_UP);
                 h.assertTrue(UntilEveningStealTests.box(f)==0,"the box empty");
                 h.assertTrue(UntilEveningTheftTests.count(f,LowryPeople.Camp.CORLISS)==had[1]+had[0],"in Corliss's: "+UntilEveningTheftTests.count(f,LowryPeople.Camp.CORLISS));
@@ -297,5 +310,80 @@ public final class UntilEveningCardsTests {
             .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
             .thenExecute(()->h.assertTrue(packFrom(c[0],"Ro"),"still theirs"))
             .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.798: the final review of part 8
+    /** A pass turns no hand of the dealer's; a reader left with nothing of what they staked plays against no hand of his either. */
+    @GameTest(template="empty",batch="until_evening_cards_pass",timeoutTicks=4000)
+    public static void aPassDealsNoHand(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        dayFour(h,f,c,"cardspass")
+            .thenExecute(()->{var p=c[0];lend(f,p,LowryThings.quarters(1));
+                var t=LowryCards.sit(p,f.base(P),LowryPeople.RO);t.dealerPlays=false;stake(h,t,p,"Stake a quarter",InBetween.WIN);h.assertTrue(quarters(p)==2,"won one");
+                t.dealerPlays=true;again(t,p);CardTables.act(p,new CardActionPayload(t.id,CardTables.PASS,0));
+                h.assertTrue(t.said.equals("You pass."),"no hand of his: "+t.said);h.assertTrue(quarters(p)==2,"nothing moved: "+quarters(p));
+                again(t,p);stake(h,t,p,"Stake a quarter",InBetween.POST);h.assertTrue(quarters(p)==0,"the post took both: "+quarters(p));
+                h.assertFalse(t.said.contains("deals himself"),"nothing left to play against: "+t.said);})
+            .thenSucceed();
+    }
+    /** A watcher calls Ro: what he took goes back to the reader he took it from, and he deals that reader fair. */
+    @GameTest(template="empty",batch="until_evening_cards_watchcall",timeoutTicks=5000)
+    public static void aWatcherCallsForTheSeat(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];
+        UntilEveningPeopleTests.insideAll(h,f,c,"cardswatchcall")
+            .thenExecute(()->UntilEvening.toDay(f.level(P),f.base(P),2))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningStealTests.box(f)>=0,"the box set out"))
+            .thenExecute(()->{var b=f.base(P);UntilEveningCarryTests.allStrong(b);UntilEveningCarryTests.strong(b,LowryPeople.RO,5);LowryHours.stage(b,1);
+                var ro=LowryPeople.find(f.level(P),b,LowryPeople.RO);for(int i=0;i<2;i++)c[i].teleportTo(f.level(P),ro.getX()+1,ro.getY(),ro.getZ()+i,java.util.Set.of(),0,0);
+                var p=c[0];var q=c[1];lend(f,p,LowryThings.quarters(8));
+                var t=LowryCards.sit(p,b,LowryPeople.RO);LowryCards.sit(q,b,LowryPeople.RO);lose(h,t,p,3);h.assertTrue(quarters(p)==2,"six gone: "+quarters(p));
+                h.assertTrue(CardTables.view(t,q).canCall(),"the watcher may call");
+                CardTables.act(q,new CardActionPayload(t.id,CardTables.CALL,0));
+                h.assertTrue(quarters(p)==3&&quarters(q)==0,"back to the one he took it from: "+quarters(p)+" "+quarters(q));
+                h.assertTrue(f.own(p,P).getInt("CalledRo")!=0,"called for them too");
+                again(t,p);stake(h,t,p,"Stake a quarter",InBetween.LOSE);h.assertTrue(saw(f,p)==3,"fair to them now: "+saw(f,p));})
+            .thenSucceed();
+    }
+    /** A reader who dies at the table is given no pack. */
+    @GameTest(template="empty",batch="until_evening_cards_dead",timeoutTicks=4000)
+    public static void noPackForTheDead(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        dayFour(h,f,c,"cardsdead")
+            .thenExecute(()->{var p=c[0];lend(f,p,LowryThings.quarters(1));
+                var t=LowryCards.sit(p,f.base(P),LowryPeople.RO);t.dealerPlays=false;stake(h,t,p,"Stake a quarter",InBetween.WIN);
+                p.setHealth(0);CardTables.tick(p.server);p.setHealth(20);
+                h.assertFalse(CardTables.open(t),"the table closed");h.assertTrue(packs(p)==0,"no pack: "+packs(p));h.assertFalse(f.own(p,P).contains("PackFrom"),"none given");})
+            .thenSucceed();
+    }
+    /** A reader put down by another's blows is got up from the table. */
+    @GameTest(template="empty",batch="until_evening_cards_down",timeoutTicks=4000)
+    public static void putDownGetsThemUp(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        dayFour(h,f,c,"cardsdown")
+            .thenExecute(()->{var p=c[0];lend(f,p,LowryThings.quarters(1));
+                var t=LowryCards.sit(p,f.base(P),LowryPeople.RO);LowryBlows.putDown(f.base(P),p);CardTables.tick(p.server);
+                h.assertTrue(CardTables.at(p.getUUID())==null&&!CardTables.open(t),"got up");})
+            .thenSucceed();
+    }
+    /** Rudd's prompt left without an answer is a no: the box goes, and Cope comes. */
+    @GameTest(template="empty",batch="until_evening_cards_rudd_left",timeoutTicks=5000)
+    public static void leavingRuddsPromptIsNo(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var t=new CardTables.Table[1];
+        ruddAsks(h,f,c,"cardsruddleft",t)
+            .thenExecute(()->{var p=c[0];stake(h,t[0],p,"Stake the camp's box",-1);h.assertTrue(Talk.waiting(p,LowryCards.RUDD_KEY),"asked to bring it");Talk.close(p);})
+            .thenWaitUntil(()->h.assertTrue(f.own(c[0],P).getInt("RuddBox")==2,"refused: "+f.own(c[0],P).getInt("RuddBox")))
+            .thenExecute(()->{h.assertTrue(UntilEveningStealTests.box(f)==0,"the box gone");h.assertTrue(LowryBeat.beatings(f.base(P))==1,"Cope comes: "+LowryBeat.beatings(f.base(P)));})
+            .thenSucceed();
+    }
+    /** What a dealer pays, in words. */
+    @GameTest(template="empty",batch="until_evening_cards_pure",timeoutTicks=200)
+    public static void dealersSayWhatTheyPay(GameTestHelper h){
+        h.assertTrue(LowryCards.thing(LowryThings.food(LowryThings.Food.CANDY,1)).equals("a candy bar"),"a candy bar");
+        h.assertTrue(LowryCards.thing(LowryThings.food(LowryThings.Food.NUTS,1)).equals("a bag of peanuts"),"peanuts");
+        h.assertTrue(LowryCards.thing(LowryThings.food(LowryThings.Food.CRACKERS,1)).equals("a pack of crackers"),"crackers");
+        h.assertTrue(LowryCards.thing(LowryThings.food(LowryThings.Food.SODA,1)).equals("a soda"),"a soda");
+        h.assertTrue(LowryCards.and(java.util.List.of("a candy bar","a bag of peanuts","a soda")).equals("a candy bar, a bag of peanuts and a soda"),"in a list");
+        h.assertTrue(LowryCards.paid(java.util.List.of("a quarter","a bag of peanuts","a quarter","a bag of peanuts")).equals("two quarters and two bags of peanuts"),"counted");
+        h.succeed();
     }
 }

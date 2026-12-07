@@ -44,14 +44,14 @@ public final class InBetween {
         }
         public int left(){return cards.length-at;}
         public int draw(){if(left()<LOW)shuffle();return cards[at++];}
-        /** The next card that gives {@code want} against {@code a} and {@code b}, the cards passed over put back under in their order; the
-         * next card at all if none left can. */
+        /** The next card that gives {@code want} against {@code a} and {@code b}, the cards passed over put back under in their order. A
+         * loss wanted where none can come (no rank outside them) is the post; anything else none left can give, the next card at all. */
         public int pick(int a,int b,int want){
             if(left()<LOW)shuffle();
             for(int i=at;i<cards.length;i++)if(outcome(a,b,cards[i])==want){
                 int c=cards[i];System.arraycopy(cards,at,cards,at+1,i-at);cards[at]=c;return cards[at++];
             }
-            return draw();
+            return want==LOSE?pick(a,b,POST):draw();
         }
         /** Two cards with room between them, the ones with none set aside. */
         public int[] two(){int a=draw(),b=draw();while(!spread(a,b)){a=draw();b=draw();}return new int[]{a,b};}

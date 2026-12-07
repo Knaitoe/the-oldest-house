@@ -8,7 +8,11 @@ import io.github.knaitoe.theoldesthouse.labyrinth.PackOfCards;
 import io.github.knaitoe.theoldesthouse.network.CardActionPayload;
 import java.util.HashSet;
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -71,6 +75,13 @@ public final class CardTableTests {
         h.succeed();
     }
 
+    /** A loss wanted where no card is outside (a two and an ace): the post instead. */
+    @GameTest(template="empty",batch="card_pure",timeoutTicks=200)
+    public static void noLossFallsToThePost(GameTestHelper h){
+        for(long seed=1;seed<40;seed++){var d=new InBetween.Deck(seed);int x=d.pick(c(2),c(14),InBetween.LOSE);
+            h.assertTrue(InBetween.outcome(c(2),c(14),x)==InBetween.POST,"the post: "+InBetween.name(x));}
+        h.succeed();
+    }
     @GameTest(template="empty",batch="card_pure",timeoutTicks=200)
     public static void theSnowIsRare(GameTestHelper h){
         int n=0;for(long s=1;s<=8000;s++)if(CardTables.snows(s))n++;
@@ -138,6 +149,8 @@ public final class CardTableTests {
             h.assertTrue(PackOfCards.deal(a,b,pack()).isEmpty(),"asked");var t=CardTables.at(a.getUUID());
             CardTables.act(b,new CardActionPayload(t.id,CardTables.NO,0));
             h.assertFalse(CardTables.open(t),"no table");h.assertTrue(CardTables.at(a.getUUID())==null&&CardTables.at(b.getUUID())==null,"nobody sits");
+            h.assertTrue(PackOfCards.deal(a,b,pack()).equals(b.getGameProfile().getName()+" said no thanks."),"not asked again at once");
+            h.assertTrue(CardTables.at(a.getUUID())==null,"still no table");
         }finally{done(a,b);}
         h.succeed();
     }
@@ -164,6 +177,128 @@ public final class CardTableTests {
             var x=CardTables.view(t,a);var y=CardTables.view(t,b);
             h.assertTrue(x.snow()==t.snow&&y.snow()==t.snow&&x.age()==y.age(),"one snow");
             h.assertTrue(x.surface()==Block.getId(Blocks.STONE.defaultBlockState())&&y.surface()==x.surface(),"on the stone floor: "+x.surface());
+        }finally{done(a,b);}
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.798: for emeralds, or for fun
+    static int em(ServerPlayer p){return p.getInventory().countItem(Items.EMERALD);}
+    static void em(ServerPlayer p,int n){p.getInventory().add(new ItemStack(Items.EMERALD,n));}
+    static ItemStack emeraldPack(){var s=pack();PackOfCards.emeralds(s,true);return s;}
+    static void act(ServerPlayer p,CardTables.Table t,int action,int arg){CardTables.act(p,new CardActionPayload(t.id,action,arg));}
+    static void stakeOn(GameTestHelper h,CardTables.Table t,ServerPlayer p,String label,int out){
+        var v=CardTables.view(t,p);int i=v.stakes().indexOf(label);h.assertTrue(v.mine()&&i>=0,"may stake "+label+": "+v.stakes());
+        t.a=InBetween.card(5,0);t.b=InBetween.card(10,1);t.force=out;act(p,t,CardTables.STAKE,i);
+    }
+
+    /** Used in the air, the pack turns between for fun and for emeralds and says so; the lid says which, under what is signed. */
+    @GameTest(template="empty",batch="card_emeralds",timeoutTicks=200)
+    public static void thePackSaysWhatItIsFor(GameTestHelper h){
+        var a=two(h,1)[0];
+        try{
+            var s=pack();h.assertFalse(PackOfCards.emeralds(s),"for fun at first");
+            h.assertTrue(PackOfCards.toggle(a,s).equals(PackOfCards.FOR_EMERALDS)&&PackOfCards.emeralds(s),"for emeralds");
+            var lore=s.get(DataComponents.LORE);h.assertTrue(lore!=null&&lore.lines().size()==3&&lore.lines().get(2).getString().equals(PackOfCards.EMERALDS_LORE),"the lid says so");
+            h.assertTrue(lore.lines().get(1).getString().equals(LowryCards.INSCRIPTION[0]),"still signed");
+            h.assertTrue(PackOfCards.toggle(a,s).equals(PackOfCards.FOR_FUN)&&!PackOfCards.emeralds(s),"for fun again");
+            h.assertTrue(s.get(DataComponents.LORE).lines().size()==2,"the lid as signed");
+        }finally{done(a);}
+        h.succeed();
+    }
+    /** For emeralds: one each in from what they carry; a win takes from the pot; the post pays double; getting up ends it, and the pot is
+     * shared between the two. */
+    @GameTest(template="empty",batch="card_emeralds",timeoutTicks=200)
+    public static void playedForEmeralds(GameTestHelper h){
+        var ps=two(h,2);var a=ps[0];var b=ps[1];
+        try{
+            em(a,10);em(b,10);
+            h.assertTrue(PackOfCards.deal(a,b,emeraldPack()).isEmpty(),"asked");var t=CardTables.at(a.getUUID());
+            h.assertTrue(t.emeralds&&CardTables.view(t,a).title().equals("Ro's pack, for emeralds"),"the title says so: "+CardTables.view(t,a).title());
+            h.assertTrue(CardTables.view(t,b).said().endsWith(" deals you in, for emeralds."),"the ask says so: "+CardTables.view(t,b).said());
+            act(b,t,CardTables.SIT,0);
+            h.assertTrue(t.pot==2&&em(a)==9&&em(b)==9,"one each in: "+t.pot+" "+em(a)+" "+em(b));
+            h.assertTrue(CardTables.view(t,a).seats().startsWith("Emeralds: "),"the seats count emeralds: "+CardTables.view(t,a).seats());
+            stakeOn(h,t,a,"Stake 2",InBetween.WIN);h.assertTrue(em(a)==11&&t.pot==0,"the pot won: "+em(a)+" "+t.pot);
+            h.assertTrue(t.said.endsWith("They take 2 emeralds."),"said: "+t.said);
+            act(a,t,CardTables.AGAIN,0);h.assertTrue(b.getUUID().equals(t.turnId())&&t.pot==2&&em(a)==10&&em(b)==8,"one each in again: "+t.pot+" "+em(a)+" "+em(b));
+            stakeOn(h,t,b,"Stake 1",InBetween.POST);h.assertTrue(em(b)==6&&t.pot==4,"the post pays double: "+em(b)+" "+t.pot);
+            act(b,t,CardTables.LEAVE,0);h.assertFalse(CardTables.open(t),"the game over");
+            h.assertTrue(em(a)==12&&em(b)==8,"the pot shared out: "+em(a)+" "+em(b));
+        }finally{done(a,b);}
+        h.succeed();
+    }
+    /** Nothing to stake, no game: a holder with none is told; one asked with none cannot sit. */
+    @GameTest(template="empty",batch="card_emeralds",timeoutTicks=200)
+    public static void noEmeraldsNoGame(GameTestHelper h){
+        var ps=two(h,2);var a=ps[0];var b=ps[1];
+        try{
+            h.assertTrue(PackOfCards.deal(a,b,emeraldPack()).equals(CardTables.NO_EMERALDS),"the holder has none");h.assertTrue(CardTables.at(a.getUUID())==null,"no table");
+            em(a,5);h.assertTrue(PackOfCards.deal(a,b,emeraldPack()).isEmpty(),"asked");var t=CardTables.at(a.getUUID());
+            h.assertTrue(PackOfCards.deal(a,b,pack()).equals(CardTables.FOR_EMERALDS_GAME),"the game dealt is for emeralds");
+            act(b,t,CardTables.SIT,0);h.assertTrue(CardTables.at(b.getUUID())==null,"one with none does not sit");h.assertFalse(CardTables.open(t),"nobody else asked: the table closes");
+            h.assertTrue(em(a)==5,"nothing moved");
+        }finally{done(a,b);}
+        h.succeed();
+    }
+    /** Of three, one who gets up leaves what they put in; the last two share it when the game ends. */
+    @GameTest(template="empty",batch="card_emeralds",timeoutTicks=200)
+    public static void whoGetsUpLeavesTheirPart(GameTestHelper h){
+        var ps=two(h,3);var a=ps[0];var b=ps[1];var c=ps[2];
+        // Within four blocks of the holder, as a pack deals.
+        var near=h.absoluteVec(new Vec3(1.5,2,4.5));c.teleportTo(h.getLevel(),near.x,near.y,near.z,java.util.Set.of(),0,0);
+        try{
+            for(var p:ps)em(p,10);
+            PackOfCards.deal(a,b,emeraldPack());var t=CardTables.at(a.getUUID());h.assertTrue(PackOfCards.deal(a,c,emeraldPack()).isEmpty(),"c asked too");
+            act(b,t,CardTables.SIT,0);act(c,t,CardTables.SIT,0);h.assertTrue(t.seats.size()==3&&t.pot==2,"three sit: "+t.seats.size()+" "+t.pot);
+            stakeOn(h,t,a,"Stake 1",InBetween.LOSE);h.assertTrue(em(a)==8&&t.pot==3,"a loses one: "+em(a)+" "+t.pot);
+            act(a,t,CardTables.LEAVE,0);h.assertTrue(CardTables.open(t)&&t.pot==3&&em(a)==8,"the game goes on, the pot kept");
+            act(b,t,CardTables.LEAVE,0);h.assertFalse(CardTables.open(t),"under two, it ends");
+            h.assertTrue(em(a)==8&&em(b)+em(c)==22&&Math.abs(em(b)-em(c))<=2,"shared by the last two: "+em(b)+" "+em(c));
+        }finally{done(a,b,c);}
+        h.succeed();
+    }
+    /** A seat who dies has no share: the one left takes the pot. */
+    @GameTest(template="empty",batch="card_emeralds",timeoutTicks=200)
+    public static void theDeadHaveNoShare(GameTestHelper h){
+        var ps=two(h,2);var a=ps[0];var b=ps[1];
+        try{
+            em(a,10);em(b,10);PackOfCards.deal(a,b,emeraldPack());var t=CardTables.at(a.getUUID());act(b,t,CardTables.SIT,0);
+            b.setHealth(0);CardTables.tick(a.server);b.setHealth(20);
+            h.assertFalse(CardTables.open(t),"over");h.assertTrue(em(a)==11&&em(b)==9,"the pot to the living: "+em(a)+" "+em(b));
+        }finally{done(a,b);}
+        h.succeed();
+    }
+    /** Everyone gone at once: the pot is left on what they played on. */
+    @GameTest(template="empty",batch="card_emeralds",timeoutTicks=200)
+    public static void thePotIsLeftWhereItWasPlayed(GameTestHelper h){
+        var ps=two(h,2);var a=ps[0];var b=ps[1];var s=a.server;
+        em(a,10);em(b,10);PackOfCards.deal(a,b,emeraldPack());var t=CardTables.at(a.getUUID());act(b,t,CardTables.SIT,0);
+        s.getPlayerList().remove(a);s.getPlayerList().remove(b);CardTables.tick(s);
+        h.assertFalse(CardTables.open(t),"over");
+        int n=0;for(var e:h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).inflate(12)))
+            if(e.getItem().is(Items.EMERALD)){n+=e.getItem().getCount();e.discard();}
+        h.assertTrue(n==2,"two on the floor: "+n);
+        h.succeed();
+    }
+    /** For fun, nobody's emeralds move. */
+    @GameTest(template="empty",batch="card_emeralds",timeoutTicks=200)
+    public static void forFunNothingMoves(GameTestHelper h){
+        var ps=two(h,2);var a=ps[0];var b=ps[1];
+        try{
+            em(a,10);em(b,10);PackOfCards.deal(a,b,pack());var t=CardTables.at(a.getUUID());act(b,t,CardTables.SIT,0);
+            h.assertFalse(t.emeralds,"for fun");h.assertFalse(CardTables.view(t,b).seats().contains("Emeralds"),"shells: "+CardTables.view(t,b).seats());
+            stakeOn(h,t,a,"Stake 2",InBetween.LOSE);act(a,t,CardTables.LEAVE,0);
+            h.assertTrue(em(a)==10&&em(b)==10,"the emeralds untouched: "+em(a)+" "+em(b));
+        }finally{done(a,b);}
+        h.succeed();
+    }
+    /** The server stopping: the pot shared out while they are still here. */
+    @GameTest(template="empty",batch="card_stop",timeoutTicks=200)
+    public static void stoppingSharesThePot(GameTestHelper h){
+        var ps=two(h,2);var a=ps[0];var b=ps[1];
+        try{
+            em(a,10);em(b,10);PackOfCards.deal(a,b,emeraldPack());var t=CardTables.at(a.getUUID());act(b,t,CardTables.SIT,0);h.assertTrue(t.pot==2,"one each in");
+            CardTables.stopping(a.server);h.assertFalse(CardTables.open(t),"closed");h.assertTrue(em(a)==10&&em(b)==10,"each has theirs back: "+em(a)+" "+em(b));
         }finally{done(a,b);}
         h.succeed();
     }

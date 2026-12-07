@@ -257,6 +257,8 @@ public final class LowryBlows {
             if(!held){q.setForcedPose(Pose.SWIMMING);q.setDeltaMovement(Vec3.ZERO);}
         }
     }
+    /** For tests: a reader put down as another reader's blows would put them. */
+    public static void putDown(BlockPos b,ServerPlayer q){var r=UntilEvening.run(b);if(r==null)return;r.readerDown.put(q.getUUID(),r.now);q.setForcedPose(Pose.SWIMMING);}
     /** For tests: whether a reader lies down from another reader's blows. */
     public static boolean readerDown(BlockPos b,UUID id){var r=UntilEvening.run(b);return r!=null&&r.readerDown.containsKey(id);}
 

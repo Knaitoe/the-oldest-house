@@ -52,6 +52,8 @@ public final class LowryCards {
     /** The quarters each dealer starts a stay with. */
     static int quarters(int who){return who==LowryPeople.RO?3:who==LowryPeople.RUDD?4:who==LowryPeople.LYLE?2:0;}
     public static final String KEY="lowry_cards_deal",RUDD_KEY="lowry_cards_rudd";
+    /** RuddBox: the box lost to Rudd and not yet brought (then 1, brought; 2, refused). */
+    public static final int OWED=3;
     public static final String DEAL_ME_IN="Deal me in";
 
     /** A stake as the button reads, what it is, and how many. */
@@ -107,8 +109,8 @@ public final class LowryCards {
         final ServerLevel l;final UntilEvening.Run r;final int who;
         /** The stakes last offered, by label; the kind the reader last staked; what the dealer last won from them. */
         final List<Stake> offered=new ArrayList<>();@Nullable Stake staked,won;
-        /** Rudd asking for the box this hand. */
-        boolean asking;
+        /** Rudd asking for the box this hand; Ro called by the reader at his table, at stage 2 or later. */
+        boolean asking,thrown;
         Dealer(ServerLevel l,UntilEvening.Run r,int who){this.l=l;this.r=r;this.who=who;}
         String name(){return LowryTexts.NAMES[who];}
         @Nullable LiteraryActor actor(){return LowryPeople.find(l,r.base,who);}
@@ -152,7 +154,12 @@ public final class LowryCards {
         @Override public String settle(CardTables.Table t,ServerPlayer p,String label,int out){
             var s=stake(label);if(s==null)return "";var own=own(p);staked=s;
             String cards=InBetween.name(t.a)+" and "+InBetween.name(t.b)+", and "+InBetween.name(t.c)+".";
-            if(s.kind()==BOX){asking=false;save(p,own);lostTheBox(t,p);return cards+" Outside.";}
+            if(s.kind()==BOX){
+                asking=false;save(p,own);
+                // Rudd's deck makes sure of this hand; only a deck that has no card to lose it with leaves it between.
+                if(out==InBetween.WIN){say(p,RUDD_KEEP);String said=cards+" Between. "+RUDD_KEEP;CardTables.close(t,said);return said;}
+                String hand=cards+(out==InBetween.POST?" The post.":" Outside.");lostTheBox(t,p,hand);return hand;
+            }
             String said;
             if(out==InBetween.WIN){
                 said=cards+" Between. "+name()+" "+dealerPays(p,own,s.kind(),s.n());
@@ -176,6 +183,8 @@ public final class LowryCards {
             if(!CardTables.open(t)||staked==null||staked.kind()==BOX)return "";
             var own=own(p);int kind=staked.kind();
             if(kind==SHELL&&!shells(r)||kind!=SHELL&&shells(r))return "";
+            // Against a reader left with none of what they staked he plays no hand: he could only pay out of the box.
+            if(!holds(p,own,kind))return "";
             boolean cheat=who==LowryPeople.RO&&cheats(own);
             int[] h=cheat?t.deck.wide(SPREAD):t.deck.two();String his=InBetween.name(h[0])+" and "+InBetween.name(h[1]);
             if(cheat)sawRo(t,p,own);
@@ -189,19 +198,38 @@ public final class LowryCards {
 
         @Override public boolean canCall(CardTables.Table t,ServerPlayer p){return who==LowryPeople.RO&&cheats(own(p))&&own(p).getInt("SawRoDeal")>=SEEN_TO_CALL;}
         @Override public String call(CardTables.Table t,ServerPlayer p){
+            // Called by the reader at the table or by one watching: what he took goes back to the reader he took it from, and he is called
+            // for both of them; the one who called is the one he answers.
+            var seated=t.seats.isEmpty()?null:l.getServer().getPlayerList().getPlayer(t.seats.get(0));
             var own=own(p);own.putInt("CalledRo",r.day+1);
             if(r.stage<=1){
-                String back=won!=null?" "+name()+" "+dealerPays(p,own,won.kind(),won.n()):"";won=null;
-                save(p,own);say(p,RO_CAUGHT);return RO_CAUGHT+back;
+                save(p,own);String back="";
+                if(seated!=null){var so=own(seated);so.putInt("CalledRo",r.day+1);if(won!=null)back=" "+name()+" "+dealerPays(seated,so,won.kind(),won.n());save(seated,so);}
+                won=null;say(p,RO_CAUGHT);return RO_CAUGHT+back;
             }
-            own.putInt("RoRefused",r.day+1);save(p,own);
+            own.putInt("RoRefused",r.day+1);save(p,own);if(seated==p)thrown=true;
             for(int w=0;w<LowryBox.SIX;w++)if(!LowryDeaths.gone(r,w))LowryRegard.change(r,p.getUUID(),w,-1);
             LowryBlows.hitBack(l,r,p,LowryPeople.RO,RO_CALLED);UntilEvening.save(l,r);
             CardTables.close(t,RO_CALLED);return RO_CALLED;
         }
         @Override public void left(CardTables.Table t,ServerPlayer p,int hands){
+            if(UntilEvening.run(r.base)!=r)return;
             if(asking){asking=false;var own=own(p);own.putInt("RuddNo",r.day+1);save(p,own);}
-            if(hands>0)pack(p,this);
+            // The pack to a reader who played and is alive to take it.
+            if(hands>0&&p.isAlive())pack(p,this,thrown?RO_THROWS:GIVE[slot(who)]);
+        }
+        @Override public boolean away(ServerPlayer p){return LowryBlows.readerDown(r.base,p.getUUID())||LowryBox.down(r.base,p.getUUID())||LowryBeat.beaten(r,p.getUUID());}
+        @Override public int heldShells(CardTables.Table t,ServerPlayer p){return who==LowryPeople.RO&&LowryCards.shells(r)?own(p).getInt("Shells"):0;}
+        /** Whether the reader still has any of a kind they staked. */
+        boolean holds(ServerPlayer p,CompoundTag own,int kind){
+            return switch(kind){
+                case SHELL->own.getInt("Shells")>0;
+                case FOOD->LowryThings.food(p,r.id)>0;
+                case QUARTER->LowryThings.count(p,LowryRegistry.QUARTER.get(),r.id)>0;
+                case CIGARETTES->LowryThings.count(p,LowryRegistry.CIGARETTES.get(),r.id)>0;
+                case COAT->LowryThings.count(p,LowryRegistry.COAT.get(),r.id)>0;
+                default->false;
+            };
         }
 
         /** Whether Ro deals himself a spread to this reader: weak or worse, and not yet called by them. */
@@ -248,7 +276,7 @@ public final class LowryCards {
                     if(kind==QUARTER&&has(own,QUARTER)>0){purse(own,"Q",-1);LowryThings.lend(p,LowryThings.quarters(1),r.id,own);got.add("a quarter");continue;}
                     for(int w=0;w<worth;w++){
                         var s=stock();var f=s==null?ItemStack.EMPTY:LowryBox.take(s);
-                        if(!f.isEmpty()){got.add(f.getHoverName().getString());LowryThings.lend(p,f,r.id,own);}
+                        if(!f.isEmpty()){got.add(thing(f));LowryThings.lend(p,f,r.id,own);}
                         else if(has(own,QUARTER)>0){purse(own,"Q",-1);LowryThings.lend(p,LowryThings.quarters(1),r.id,own);got.add("a quarter");}
                     }
                     continue;
@@ -256,7 +284,7 @@ public final class LowryCards {
                 if(kind==CIGARETTES){purse(own,"C",-1);LowryThings.lend(p,LowryThings.keep(LowryThings.Keep.CIGARETTES),r.id,own);got.add("the cigarettes");}
                 else if(kind==COAT){purse(own,"K",-1);LowryThings.lend(p,LowryThings.keep(LowryThings.Keep.COAT),r.id,own);got.add("the coat");}
             }
-            return got.isEmpty()?"has nothing left to pay you with.":"pushes "+String.join(", ",got)+" across.";
+            return got.isEmpty()?"has nothing left to pay you with.":"pushes "+paid(got)+" across.";
         }
         /** The reader pays the dealer up to {@code n} of a kind, as many as they have now; how many they paid. */
         int readerPays(ServerPlayer p,CompoundTag own,int kind,int n){
@@ -277,14 +305,16 @@ public final class LowryCards {
             }
         }
 
-        /** Rudd's big stake lost: pay up, or not. */
-        void lostTheBox(CardTables.Table t,ServerPlayer p){
-            CardTables.close(t,"");var name=name();
+        /** Rudd's big stake lost, the hand shown as the table closes: pay up, or not. Owed until answered; a prompt left is a no (tick). */
+        void lostTheBox(CardTables.Table t,ServerPlayer p,String hand){
+            var own=own(p);own.putInt("RuddBox",OWED);save(p,own);
+            CardTables.close(t,hand);var name=name();
             Talk.begin(p,RUDD_KEY,name);Talk.line(p,name,RUDD_WON_BOX);say(p,RUDD_WON_BOX);
             Talk.ask(p,Talk.act(PAY_UP,q->boxPaid(q,true)),Talk.act(LowryTexts.NO,q->boxPaid(q,false)));
         }
         void boxPaid(ServerPlayer p,boolean pay){
-            Talk.end(p);if(UntilEvening.run(r.base)!=r)return;var own=own(p);if(own.getInt("RuddBox")!=0)return;
+            if(Talk.key(p).equals(RUDD_KEY))Talk.end(p);
+            if(UntilEvening.run(r.base)!=r)return;var own=own(p);int was=own.getInt("RuddBox");if(was!=0&&was!=OWED)return;
             var from=r.box;var to=LowryBox.stock(r,LowryPeople.Camp.CORLISS);
             if(from!=null&&to!=null)for(int i=0;i<from.getContainerSize();i++){var s=from.removeItemNoUpdate(i);if(!s.isEmpty())from.setItem(i,to.addItem(s));}
             own.putInt("RuddBox",pay?1:2);save(p,own);
@@ -306,6 +336,32 @@ public final class LowryCards {
         var purse=own.getCompound("Purse");String k=Integer.toString(LowryPeople.LYLE);
         return item==LowryThings.Keep.CIGARETTES&&purse.getInt("C"+k)<0||item==LowryThings.Keep.COAT&&purse.getInt("K"+k)<0;
     }
+    /** Each second: a reader who left Rudd's prompt without an answer (closed it, or was taken into another exchange) has said no. */
+    static void tick(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> in){
+        if(r.now%20!=0)return;var d=LabyrinthData.get(l.getServer());
+        for(var p:in)if(!Talk.waiting(p,RUDD_KEY)&&LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE).getInt("RuddBox")==OWED)new Dealer(l,r,LowryPeople.RUDD).boxPaid(p,false);
+    }
+    /** A thing a dealer pays out, as it is said: "a candy bar", "a bag of peanuts". */
+    public static String thing(ItemStack s){
+        for(var f:LowryThings.Food.values())if(s.is(f.item()))return switch(f){case CANDY->"a candy bar";case SODA->"a soda";case NUTS->"a bag of peanuts";case CRACKERS->"a pack of crackers";};
+        return s.getHoverName().getString().toLowerCase(java.util.Locale.ROOT);
+    }
+    /** Things said in a row: "a, b and c". */
+    public static String and(List<String> l){
+        if(l.isEmpty())return "";if(l.size()==1)return l.get(0);
+        return String.join(", ",l.subList(0,l.size()-1))+" and "+l.get(l.size()-1);
+    }
+    /** What is paid, in a row, the same things counted: "two quarters and a candy bar". */
+    public static String paid(List<String> got){
+        var order=new ArrayList<String>();var n=new java.util.HashMap<String,Integer>();
+        for(var g:got){if(!n.containsKey(g))order.add(g);n.merge(g,1,Integer::sum);}
+        var out=new ArrayList<String>();for(var g:order)out.add(many(g,n.get(g)));return and(out);
+    }
+    static final String[] NUMBERS={"","one","two","three","four","five","six","seven","eight","nine","ten"};
+    static String many(String thing,int n){
+        if(n<=1||!thing.startsWith("a "))return thing;String num=n<NUMBERS.length?NUMBERS[n]:Integer.toString(n),w=thing.substring(2);int of=w.indexOf(" of ");
+        return num+" "+(of>0?w.substring(0,of)+"s"+w.substring(of):w+"s");
+    }
     static String what(int kind,int n){
         return switch(kind){
             case SHELL->n==1?"a shell":n+" shells";
@@ -321,13 +377,13 @@ public final class LowryCards {
     /** The signer of each dealer's pack, by slot (Ro, Rudd, Lyle), and what each wrote inside the lid. */
     public static final String[] INSCRIPTION={"Cut first. Then deal. Ro","Practice up. Rudd","Better luck than mine. Lyle"};
     static final String[] GIVE={"Keep the deck. I can't eat it.","Take these. Practice up.","Here. They're yours. I mean it."};
-    /** A reader who has played gets up: the first dealer to deal them a hand this stay gives them his pack, said aloud. */
-    static void pack(ServerPlayer p,Dealer d){
+    /** A reader who has played gets up: the first dealer to deal them a hand this stay gives them his pack, with {@code line} said aloud. */
+    static void pack(ServerPlayer p,Dealer d,String line){
         var own=d.own(p);if(own.contains("PackFrom"))return;
         int slot=slot(d.who);var s=PackOfCards.signed(d.name(),INSCRIPTION[slot]);
         if(!p.getInventory().add(s))p.drop(s,false);
         own.putString("PackFrom",d.name());d.save(p,own);
-        var a=d.actor();if(a!=null){a.sayTo(p,d.name(),GIVE[slot]);a.speaks(GIVE[slot]);}
+        var a=d.actor();if(a!=null){a.sayTo(p,d.name(),line);a.speaks(line);}
     }
 
     // ------------------------------------------------------------------------------------------------ the words
@@ -338,4 +394,6 @@ public final class LowryCards {
     public static final String RUDD_ASK="You're on a run. Let's make it worth something. Your camp's box against a chair at my table.";
     public static final String SUIT_YOURSELF="Suit yourself.",RUDD_WON_BOX="That's the box, then. Bring it over.",PAY_UP="Bring it",
         RUDD_PAID="Pleasure doing business.",RUDD_REFUSED="Cope. Help them carry it.";
+    /** 0.4.798: Ro's pack to a reader who called him at stage 2; Rudd when his deck has nothing to lose the box hand with. */
+    public static final String RO_THROWS="Take the deck and get away from me.",RUDD_KEEP="Huh. Keep your box. I'm out of chairs.";
 }

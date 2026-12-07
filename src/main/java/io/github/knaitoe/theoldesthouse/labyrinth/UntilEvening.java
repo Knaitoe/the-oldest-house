@@ -608,6 +608,8 @@ public final class UntilEvening {
         LowryRation.keep(l,r,in);
         // 0.4.793: the day's theft, after it (LowryTheft).
         LowryTheft.tick(l,r,in);
+        // 0.4.798: Rudd's box, owed by a reader who left his prompt unanswered (LowryCards).
+        LowryCards.tick(l,r,in);
         // 0.4.794: the failing asked for their leave (LowryLeave).
         LowryLeave.tick(l,r);
         // 0.4.774: at midday the camp eats what Odile set out that morning, watched or not.

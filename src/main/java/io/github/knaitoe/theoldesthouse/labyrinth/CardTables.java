@@ -12,12 +12,16 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.Containers;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
@@ -28,6 +32,11 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * nothing is held between. A seat who goes more than six blocks from where they sat, dies, turns spectator or logs out is got up; a hand
  * of theirs not yet turned is void and moves nothing. No table is needed: the cards are played on whatever is under the players (the
  * owner, December 7), and the screen shows it. One game in eight, snow settles over the game on the screen.
+ * <p>0.4.798: a players' game is for fun, with shells, or for emeralds, as the pack is set (PackOfCards). The owner, December 7: "Let
+ * players barter emeralds outside of the vignette. An option to play for stakes or play for fun". For emeralds, each seat stakes from the
+ * emeralds they carry, and what is in the pot is the table's: when the game ends (under two seats, under two with emeralds, the server
+ * stopping) it is shared out among those still there and the one whose getting up ended it; a seat who gets up from three or four leaves
+ * their part in it; with nobody left to share it, it is set down where the game was played.
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
 public final class CardTables {
@@ -44,6 +53,11 @@ public final class CardTables {
      * has to answer. */
     public static final int SEATS=4,SHELLS=20,SHOWN_FOR=60,ASK_FOR=600;
     static final int[] AMOUNTS={1,2,5};
+    /** 0.4.798: what a holder, or one asked, is told about emeralds; how long after a no before the same holder may ask the same player
+     * again. */
+    public static final String NO_EMERALDS="You have no emeralds.",NONE_TO_STAKE="You have no emeralds to stake.",
+        FOR_EMERALDS_GAME="The game you're dealing is for emeralds.",FOR_FUN_GAME="The game you're dealing is for fun.",SHARED=" The pot is shared out.";
+    public static final int ASK_AGAIN=200;
 
     /** A dealer of a place: who they are, what a reader may stake with them, and what moves when a hand is won or lost. */
     public interface Host {
@@ -61,7 +75,8 @@ public final class CardTables {
         String settle(Table t,ServerPlayer p,String stake,int outcome);
         /** What is said when the reader passes. */
         default String passed(Table t,ServerPlayer p){return "Pass.";}
-        /** The dealer's own hand after the reader's, against what the reader staked (none for a pass); what is said, or nothing. */
+        /** The dealer's own hand after a staked hand of the reader's, against what they staked; what is said, or nothing. A pass turns no
+         * hand of the dealer's. */
         default String own(Table t,ServerPlayer p,@Nullable String stake){return "";}
         /** Whether the reader is offered Call it. */
         default boolean canCall(Table t,ServerPlayer p){return false;}
@@ -73,6 +88,10 @@ public final class CardTables {
         default String dealt(Table t,ServerPlayer p){return "";}
         /** What a second reader is told who comes to the table while it is taken. */
         default String busy(String reader){return dealer()+" is dealing to "+reader+".";}
+        /** 0.4.798: the shells this reader has to stake here, shown at the table; none where there are none. */
+        default int heldShells(Table t,ServerPlayer p){return 0;}
+        /** 0.4.798: whether the reader is kept from the table where they are (put down, held, beaten): got up as if they had walked off. */
+        default boolean away(ServerPlayer p){return false;}
     }
 
     public static final class Table {
@@ -101,8 +120,16 @@ public final class CardTables {
         public final Map<UUID,Integer> hands=new HashMap<>();
         /** Whether a dealer plays a hand of his own after each of the reader's; tests turn it off to see one hand alone. */
         public boolean dealerPlays=true;
-        Table(@Nullable String key,ServerLevel level,@Nullable Host host,String title){
-            this.id=next++;this.key=key;this.level=level;this.host=host;this.title=title;
+        /** Why the table closed, as its seats were told. */
+        public String closedWith="";
+        /** 0.4.798: a pack's game played for emeralds, staked from what each seat carries; the pot is the table's until the game ends. */
+        public final boolean emeralds;
+        /** The middle of the seats: where an emerald pot nobody is left to share is set down. */
+        @Nullable Vec3 middle;
+        /** A line for one viewer only (a reader come to watch a taken table), until the next thing is said at it. */
+        final Map<UUID,String> aside=new HashMap<>();
+        Table(@Nullable String key,ServerLevel level,@Nullable Host host,String title,boolean emeralds){
+            this.id=next++;this.key=key;this.level=level;this.host=host;this.title=title;this.emeralds=emeralds;
             this.deck=new InBetween.Deck(level.random.nextLong());long seed=level.random.nextLong();this.snow=snows(seed)?seed:0;this.opened=level.getGameTime();
         }
         @Nullable public UUID turnId(){return seats.isEmpty()?null:seats.get(Math.floorMod(turn,seats.size()));}
@@ -137,17 +164,19 @@ public final class CardTables {
         if(t!=null){
             if(t.seats.contains(p.getUUID())||t.watchers.contains(p.getUUID())){send(t,p);return t;}
             var was=SEATED.get(p.getUUID());if(was!=null)leave(was,p.getUUID());
-            t.watchers.add(p.getUUID());seat(t,p);t.said=host.busy(t.name(t.turnId()));sendAll(t);return t;
+            // Told who is playing, without the seat's own line being written over.
+            t.watchers.add(p.getUUID());seat(t,p);t.aside.put(p.getUUID(),host.busy(t.name(t.turnId())));send(t,p);return t;
         }
         var was=SEATED.get(p.getUUID());if(was!=null)leave(was,p.getUUID());
-        t=new Table(key,p.serverLevel(),host,host.title());TABLES.put(t.id,t);BY_KEY.put(key,t);
+        t=new Table(key,p.serverLevel(),host,host.title(),false);TABLES.put(t.id,t);BY_KEY.put(key,t);
         t.seats.add(p.getUUID());seat(t,p);up(t);t.said=host.dealt(t,p);if(TABLES.containsKey(t.id))sendAll(t);return t;
     }
 
     static void seat(Table t,ServerPlayer p){
         SEATED.put(p.getUUID(),t);t.at.put(p.getUUID(),p.position());t.names.put(p.getUUID(),p.getGameProfile().getName());
-        if(!t.watchers.contains(p.getUUID())){var at=new ArrayList<Vec3>();for(var id:t.seats){var v=t.at.get(id);if(v!=null)at.add(v);}t.surface=surface(t.level,at);}
+        if(!t.watchers.contains(p.getUUID())){var at=new ArrayList<Vec3>();for(var id:t.seats){var v=t.at.get(id);if(v!=null)at.add(v);}t.surface=surface(t.level,at);t.middle=middle(at);}
     }
+    static @Nullable Vec3 middle(List<Vec3> at){if(at.isEmpty())return null;double x=0,y=0,z=0;for(var v:at){x+=v.x;y+=v.y;z+=v.z;}return new Vec3(x/at.size(),y/at.size(),z/at.size());}
     /**
      * What the cards are played on: under the middle of {@code at}, the first block with a top to it (a floor, the ground, snow, a rug),
      * passing over a chair or seat the players sit in; the first that is not air if none has.
@@ -186,16 +215,18 @@ public final class CardTables {
     static void stake(Table t,ServerPlayer p,int i){
         if(!theirs(t,p))return;var offer=t.offered.get(p.getUUID());if(offer==null||i<0||i>=offer.size())return;
         String stake=offer.get(i);var id=p.getUUID();
+        // What they were offered may be gone by now (spent, given, eaten, the pot taken): a stake no longer offered is not played.
+        if(!offer(t,p).contains(stake))return;
         int c=t.force>=0?t.deck.pick(t.a,t.b,t.force):t.host!=null?t.host.third(t,p,stake):t.deck.draw();t.force=-1;
         int out=InBetween.outcome(t.a,t.b,c);t.c=c;t.phase=SHOWN;t.shownAt=t.level.getGameTime();t.hands.merge(id,1,Integer::sum);
         if(t.host!=null){
             String said=t.host.settle(t,p,stake,out);String own=t.dealerPlays?t.host.own(t,p,stake):"";t.said=own.isEmpty()?said:said+" "+own;
         }else{
-            int amount=amount(stake),has=t.shells.getOrDefault(id,0);amount=Math.min(amount,Math.min(has,t.pot));
-            String who=t.name(id),cards=InBetween.name(t.a)+" and "+InBetween.name(t.b)+": "+InBetween.name(c);
-            if(out==InBetween.WIN){t.shells.put(id,has+amount);t.pot-=amount;t.said=who+" stakes "+amount+" on "+cards+". They take "+amount+".";}
-            else if(out==InBetween.POST){int pay=Math.min(has,amount*2);t.shells.put(id,has-pay);t.pot+=pay;t.said=who+" stakes "+amount+" on "+cards+". The post. They pay "+pay+".";}
-            else{t.shells.put(id,has-amount);t.pot+=amount;t.said=who+" stakes "+amount+" on "+cards+". They pay "+amount+".";}
+            int amount=Math.min(amount(stake),Math.min(held(t,id),t.pot));
+            String who=t.name(id),cards=InBetween.name(t.a)+" and "+InBetween.name(t.b)+": "+InBetween.name(c),staked=who+" stakes "+count(t,amount)+" on "+cards+".";
+            if(out==InBetween.WIN){give(t,id,amount);t.pot-=amount;t.said=staked+" They take "+count(t,amount)+".";}
+            else if(out==InBetween.POST){int pay=take(t,id,amount*2);t.pot+=pay;t.said=staked+" The post. They pay "+count(t,pay)+".";}
+            else{int pay=take(t,id,amount);t.pot+=pay;t.said=staked+" They pay "+count(t,pay)+".";}
         }
         sendAll(t);
     }
@@ -203,8 +234,9 @@ public final class CardTables {
     static void pass(Table t,ServerPlayer p){
         if(!theirs(t,p))return;
         if(t.host!=null){
+            // A pass turns nothing: no third card, and no hand of the dealer's after it.
             t.hands.merge(p.getUUID(),1,Integer::sum);
-            String said=t.host.passed(t,p),own=t.dealerPlays&&TABLES.containsKey(t.id)?t.host.own(t,p,null):"";t.said=own.isEmpty()?said:said+" "+own;t.phase=SHOWN;t.shownAt=t.level.getGameTime();sendAll(t);
+            t.said=t.host.passed(t,p);t.phase=SHOWN;t.shownAt=t.level.getGameTime();sendAll(t);
         }else{t.said=t.name(p.getUUID())+" passes.";turn(t);}
     }
 
@@ -213,26 +245,68 @@ public final class CardTables {
         if(t.host!=null){if(t.seats.get(0).equals(p.getUUID())){up(t);t.said=t.host.dealt(t,p);if(TABLES.containsKey(t.id))sendAll(t);}}else turn(t);
     }
 
-    /** A players' table: the next seat with shells gets two cards; an empty pot is put in again by everyone; one seat holding every
-     * shell starts a new game. */
+    /** A players' table: the next seat with something to stake gets two cards; an empty pot is put in again by everyone. For fun, one
+     * seat holding every shell starts a new game; for emeralds, under two seats with any ends it. */
     static void turn(Table t){
         if(t.seats.size()<2){t.phase=WAIT;sendAll(t);return;}
-        int with=0;UUID last=null;for(var s:t.seats)if(t.shells.getOrDefault(s,0)>0){with++;last=s;}
+        int with=0;UUID last=null;for(var s:t.seats)if(held(t,s)>0){with++;last=s;}
         if(with<2){
+            if(t.emeralds){close(t,(t.said.isEmpty()?"":t.said+" ")+"Not enough emeralds between you."+(t.pot>0?SHARED:""));return;}
             if(last!=null)t.said=t.name(last)+" has every shell. A new game.";
-            for(var s:t.seats)t.shells.put(s,SHELLS);t.pot=0;with=t.seats.size();
+            for(var s:t.seats)t.shells.put(s,SHELLS);t.pot=0;
         }
-        if(t.pot<=0){for(var s:t.seats){int h=t.shells.getOrDefault(s,0);if(h>0){t.shells.put(s,h-1);t.pot++;}}t.said=(t.said.isEmpty()?"":t.said+" ")+"Everyone puts one in.";}
-        for(int i=0;i<t.seats.size();i++){t.turn=Math.floorMod(t.turn+1,t.seats.size());if(t.shells.getOrDefault(t.turnId(),0)>0)break;}
+        if(t.pot<=0){for(var s:t.seats)t.pot+=take(t,s,1);t.said=(t.said.isEmpty()?"":t.said+" ")+"Everyone puts one in.";}
+        for(int i=0;i<t.seats.size();i++){t.turn=Math.floorMod(t.turn+1,t.seats.size());if(held(t,t.turnId())>0)break;}
         up(t);sendAll(t);
     }
 
     static int amount(String label){var w=label.trim().split(" ");try{return Integer.parseInt(w[w.length-1]);}catch(NumberFormatException e){return 0;}}
 
+    // ---- what is staked at a players' table: shells for fun, or the emeralds each seat carries ----
+    /** What a seat has to stake: their shells, or the emeralds they carry. */
+    public static int held(Table t,@Nullable UUID id){
+        if(id==null)return 0;if(!t.emeralds)return t.shells.getOrDefault(id,0);
+        var p=t.level.getServer().getPlayerList().getPlayer(id);return p==null?0:emeralds(p);
+    }
+    /** The emeralds a player carries. */
+    public static int emeralds(ServerPlayer p){return p.getInventory().countItem(Items.EMERALD);}
+    /** Takes up to {@code n} from a seat; how many were taken. */
+    static int take(Table t,UUID id,int n){
+        if(n<=0)return 0;
+        if(!t.emeralds){int has=t.shells.getOrDefault(id,0),k=Math.min(has,n);t.shells.put(id,has-k);return k;}
+        var p=t.level.getServer().getPlayerList().getPlayer(id);
+        return p==null?0:p.getInventory().clearOrCountMatchingItems(s->s.is(Items.EMERALD),Math.min(n,emeralds(p)),p.inventoryMenu.getCraftSlots());
+    }
+    /** Gives a seat {@code n} out of the pot. */
+    static void give(Table t,UUID id,int n){
+        if(n<=0)return;if(!t.emeralds){t.shells.merge(id,n,Integer::sum);return;}
+        var p=t.level.getServer().getPlayerList().getPlayer(id);if(p!=null)hand(p,n);
+    }
+    /** Emeralds into a player's hands; those that do not fit are dropped at their feet. */
+    static void hand(ServerPlayer p,int n){
+        int most=Items.EMERALD.getDefaultInstance().getMaxStackSize();
+        while(n>0){int k=Math.min(n,most);n-=k;var s=new ItemStack(Items.EMERALD,k);if(!p.getInventory().add(s)&&!s.isEmpty())p.drop(s,false);}
+    }
+    /** An amount as it is said at the table: "2", or "2 emeralds". */
+    static String count(Table t,int n){return !t.emeralds?Integer.toString(n):n==1?"an emerald":n+" emeralds";}
+    /**
+     * An emerald game ends: the pot is shared out among those still at the table and {@code also} (who got up and so ended it), each living
+     * and in the table's level, the odd ones to the first; with nobody to share it, it is set down where the game was played.
+     */
+    static void share(Table t,@Nullable UUID also){
+        int pot=t.pot;t.pot=0;if(pot<=0)return;
+        var ids=new ArrayList<UUID>(t.seats);if(also!=null&&!ids.contains(also))ids.add(also);
+        var to=new ArrayList<ServerPlayer>();
+        for(var id:ids){var p=t.level.getServer().getPlayerList().getPlayer(id);if(p!=null&&p.isAlive()&&!p.isSpectator()&&p.level()==t.level)to.add(p);}
+        if(to.isEmpty()){if(t.middle!=null)Containers.dropItemStack(t.level,t.middle.x,t.middle.y,t.middle.z,new ItemStack(Items.EMERALD,pot));return;}
+        int each=pot/to.size(),odd=pot%to.size();
+        for(int i=0;i<to.size();i++)hand(to.get(i),each+(i<odd?1:0));
+    }
+
     /** What a seat may stake now. */
     static List<String> offer(Table t,ServerPlayer p){
         if(t.host!=null)return t.host.stakes(t,p);
-        int most=Math.min(t.shells.getOrDefault(p.getUUID(),0),t.pot);var out=new ArrayList<String>();
+        int most=Math.min(held(t,p.getUUID()),t.pot);var out=new ArrayList<String>();
         for(int v:AMOUNTS)if(v<=most)out.add("Stake "+v);
         if(most>0&&most!=1&&most!=2&&most!=5)out.add("Stake all "+most);
         return out;
@@ -249,15 +323,22 @@ public final class CardTables {
             return;
         }
         t.shells.remove(id);
-        if(t.seats.size()<2&&t.asked.isEmpty()){close(t,t.seats.isEmpty()?"":t.name(id)+" gets up. Not enough at the table.");return;}
-        if(t.seats.size()<2){t.phase=WAIT;sendAll(t);return;}
+        // Under two at an emerald game, the game is over and the pot shared now, the one who got up among them. Of three or four, what they
+        // put in stays in the pot.
+        String shared="";if(t.seats.size()<2&&t.emeralds&&t.pot>0){share(t,id);shared=SHARED;}
+        if(t.seats.size()<2&&t.asked.isEmpty()){close(t,t.seats.isEmpty()?"":t.name(id)+" gets up. Not enough at the table."+shared);return;}
+        if(t.seats.size()<2){t.said=t.name(id)+" gets up."+shared;t.phase=WAIT;sendAll(t);return;}
         if(turnAt>=0&&turnAt<turn)t.turn=turn-1;
         if(turnAt==turn){t.turn=turnAt-1;t.said=t.name(id)+" gets up.";turn(t);}else{t.said=t.name(id)+" gets up.";sendAll(t);}
     }
 
     /** Closes a table: every seat, watcher and one asked is told, with {@code why} on their screen's way out. */
     public static void close(Table t,String why){
-        if(TABLES.remove(t.id)==null)return;if(t.key!=null)BY_KEY.remove(t.key,t);
+        if(!TABLES.containsKey(t.id))return;
+        // A dealer's reader still seated gets up as if they had: what they are given on getting up (the pack), they are given.
+        if(t.host!=null)for(var id:List.copyOf(t.seats)){var p=t.level.getServer().getPlayerList().getPlayer(id);if(p!=null)t.host.left(t,p,t.played(id));}
+        if(TABLES.remove(t.id)==null)return;if(t.key!=null)BY_KEY.remove(t.key,t);t.closedWith=why;
+        if(t.emeralds&&t.pot>0)share(t,null);
         var everyone=new LinkedHashSet<UUID>(t.seats);everyone.addAll(t.watchers);everyone.addAll(t.asked.keySet());
         for(var id:everyone){if(SEATED.get(id)==t)SEATED.remove(id);var p=t.level.getServer().getPlayerList().getPlayer(id);if(p!=null)HousePackets.send(p,closed(t.id,why));}
         t.seats.clear();t.watchers.clear();t.asked.clear();
@@ -269,32 +350,46 @@ public final class CardTables {
      * A pack is dealt to another player: the holder sits (at a table of theirs, or one opened now) and the other is asked. What the holder
      * is told where it cannot be (the other at a table, too far, the seats full); empty when the other is asked.
      */
-    public static String invite(ServerPlayer holder,ServerPlayer other,String title){
+    public static String invite(ServerPlayer holder,ServerPlayer other,String title,boolean emeralds){
         if(other==holder)return "Nobody to deal to.";
         var mine=SEATED.get(holder.getUUID());
         if(mine!=null&&(mine.host!=null||!mine.seats.isEmpty()&&!mine.seats.get(0).equals(holder.getUUID())))return "You're at a table already.";
+        if(mine!=null&&mine.emeralds!=emeralds)return mine.emeralds?FOR_EMERALDS_GAME:FOR_FUN_GAME;
         if(SEATED.containsKey(other.getUUID())||askedAnywhere(other.getUUID()))return other.getGameProfile().getName()+" is at a table already.";
         if(other.level()!=holder.level()||other.distanceTo(holder)>4||!other.isAlive()||other.isSpectator())return "Nobody to deal to.";
+        // Not asked again at once after a no.
+        Long no=NO_THANKS.get(holder.getUUID()+">"+other.getUUID());
+        if(no!=null&&holder.server.overworld().getGameTime()-no<ASK_AGAIN)return other.getGameProfile().getName()+" said no thanks.";
         var t=mine;
         if(t==null){
-            t=new Table(null,holder.serverLevel(),null,title);TABLES.put(t.id,t);t.seats.add(holder.getUUID());seat(t,holder);t.shells.put(holder.getUUID(),SHELLS);t.phase=WAIT;
+            if(emeralds&&emeralds(holder)<=0)return NO_EMERALDS;
+            t=new Table(null,holder.serverLevel(),null,emeralds?title+", for emeralds":title,emeralds);TABLES.put(t.id,t);t.seats.add(holder.getUUID());seat(t,holder);
+            if(!emeralds)t.shells.put(holder.getUUID(),SHELLS);t.phase=WAIT;
         }
         if(t.seats.size()+t.asked.size()>=SEATS)return "The table is full.";
         t.asked.put(other.getUUID(),t.level.getGameTime());t.names.put(other.getUUID(),other.getGameProfile().getName());
         sendAll(t);return "";
     }
 
+    /** Who said no to whom (holder, then the one asked), and when. */
+    static final Map<String,Long> NO_THANKS=new HashMap<>();
     static boolean askedAnywhere(UUID id){for(var t:TABLES.values())if(t.asked.containsKey(id))return true;return false;}
 
     static void sitIn(Table t,ServerPlayer p){
         var id=p.getUUID();if(!t.asked.containsKey(id))return;t.asked.remove(id);
         if(t.seats.size()>=SEATS||SEATED.containsKey(id)){HousePackets.send(p,closed(t.id,"The table is full."));if(t.seats.size()<2&&t.asked.isEmpty())close(t,"");return;}
-        t.seats.add(id);seat(t,p);t.shells.put(id,SHELLS);t.said=t.name(id)+" sits in.";
-        if(t.seats.size()==2&&(t.phase==WAIT||t.a<0)){t.turn=-1;t.pot=0;turn(t);}else sendAll(t);
+        if(t.emeralds&&emeralds(p)<=0){
+            String who=t.name(id);HousePackets.send(p,closed(t.id,NONE_TO_STAKE));
+            if(t.seats.size()<2&&t.asked.isEmpty()){close(t,who+" has no emeralds.");return;}
+            t.said=who+" has no emeralds.";sendAll(t);return;
+        }
+        t.seats.add(id);seat(t,p);if(!t.emeralds)t.shells.put(id,SHELLS);t.said=t.name(id)+" sits in.";
+        if(t.seats.size()==2&&(t.phase==WAIT||t.a<0)){t.turn=-1;if(!t.emeralds)t.pot=0;turn(t);}else sendAll(t);
     }
 
     static void declined(Table t,UUID id){
         if(t.asked.remove(id)==null)return;var p=t.level.getServer().getPlayerList().getPlayer(id);if(p!=null)HousePackets.send(p,closed(t.id,""));
+        if(!t.seats.isEmpty())NO_THANKS.put(t.seats.get(0)+">"+id,t.level.getServer().overworld().getGameTime());
         String who=t.name(id);
         if(t.seats.size()<2&&t.asked.isEmpty()){close(t,who+": no thanks.");return;}
         t.said=who+": no thanks.";sendAll(t);
@@ -308,14 +403,14 @@ public final class CardTables {
     public static CardTablePayload view(Table t,ServerPlayer p){
         var id=p.getUUID();String dealer=t.host==null?"":t.host.dealer();
         if(t.asked.containsKey(id)){var holder=t.seats.isEmpty()?"":t.name(t.seats.get(0));
-            return new CardTablePayload(t.id,ASKED,t.title,dealer,holder,false,-1,-1,-1,List.of(),holder+" deals you in.",false,0,0,seats(t),t.snow,t.age(),t.surface);}
+            return new CardTablePayload(t.id,ASKED,t.title,dealer,holder,false,-1,-1,-1,List.of(),holder+" deals you in"+(t.emeralds?", for emeralds.":"."),false,0,0,seats(t),t.snow,t.age(),t.surface);}
         int phase=t.host==null&&t.seats.size()<2?WAIT:t.phase;
         boolean mine=phase==UP&&id.equals(t.turnId())&&t.seats.contains(id);
         List<String> stakes=mine?offer(t,p):List.of();if(stakes.size()>CardTablePayload.STAKES)stakes=stakes.subList(0,CardTablePayload.STAKES);t.offered.put(id,stakes);
-        String said=phase==WAIT?waiting(t):t.said;
+        String said=phase==WAIT?waiting(t):t.aside.getOrDefault(id,t.said);
         boolean call=t.host!=null&&(t.seats.contains(id)||t.watchers.contains(id))&&t.host.canCall(t,p);
         int a=phase==WAIT?-1:t.a,b=phase==WAIT?-1:t.b,c=phase==WAIT?-1:t.c;
-        return new CardTablePayload(t.id,phase,t.title,dealer,t.name(t.turnId()),mine,a,b,c,stakes,said,call,t.host==null?t.shells.getOrDefault(id,0):0,t.pot,seats(t),t.snow,t.age(),t.surface);
+        return new CardTablePayload(t.id,phase,t.title,dealer,t.name(t.turnId()),mine,a,b,c,stakes,said,call,t.host==null?held(t,id):t.host.heldShells(t,p),t.pot,seats(t),t.snow,t.age(),t.surface);
     }
 
     static String waiting(Table t){var n=new ArrayList<String>();for(var id:t.asked.keySet())n.add(t.name(id));return n.isEmpty()?"Waiting for someone to sit in.":"Waiting on "+String.join(", ",n)+".";}
@@ -323,13 +418,14 @@ public final class CardTables {
     /** Who sits at a players' table, with their shells; who watches a dealer's. */
     static String seats(Table t){
         var out=new ArrayList<String>();
-        if(t.host==null)for(var id:t.seats)out.add(t.name(id)+" "+t.shells.getOrDefault(id,0));
+        if(t.host==null)for(var id:t.seats)out.add(t.name(id)+" "+held(t,id));
         else for(var id:t.watchers)out.add(t.name(id));
-        return t.host==null?String.join("  ·  ",out):out.isEmpty()?"":"Watching: "+String.join(", ",out);
+        return t.host==null?(t.emeralds&&!out.isEmpty()?"Emeralds: ":"")+String.join("  ·  ",out):out.isEmpty()?"":"Watching: "+String.join(", ",out);
     }
 
     public static void send(Table t,ServerPlayer p){HousePackets.send(p,view(t,p));}
     static void sendAll(Table t){
+        t.aside.clear();
         var everyone=new LinkedHashSet<UUID>(t.seats);everyone.addAll(t.watchers);everyone.addAll(t.asked.keySet());
         for(var id:everyone){var p=t.level.getServer().getPlayerList().getPlayer(id);if(p!=null)send(t,p);}
     }
@@ -338,6 +434,7 @@ public final class CardTables {
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){if(e.getServer().getTickCount()%5==0)tick(e.getServer());}
     public static void tick(MinecraftServer s){
+        if(!NO_THANKS.isEmpty()){long now=s.overworld().getGameTime();NO_THANKS.values().removeIf(v->now-v>=ASK_AGAIN);}
         for(var t:List.copyOf(TABLES.values())){
             if(t.host!=null&&!t.host.valid()){close(t,t.host.dealer()+" puts the cards away.");continue;}
             var everyone=new ArrayList<UUID>(t.seats);everyone.addAll(t.watchers);
@@ -349,8 +446,15 @@ public final class CardTables {
         }
     }
 
-    /** Whether a seat has gone from the table: dead, a spectator, in another level, or more than six blocks from where they sat. */
-    static boolean gone(Table t,ServerPlayer p){var at=t.at.get(p.getUUID());return !p.isAlive()||p.isSpectator()||p.level()!=t.level||at==null||p.position().distanceTo(at)>REACH;}
+    /** Whether a seat has gone from the table: dead, a spectator, in another level, more than six blocks from where they sat, or kept from
+     * it where they are (Host.away). */
+    static boolean gone(Table t,ServerPlayer p){
+        var at=t.at.get(p.getUUID());
+        return !p.isAlive()||p.isSpectator()||p.level()!=t.level||at==null||p.position().distanceTo(at)>REACH||t.host!=null&&t.host.away(p);
+    }
 
-    @SubscribeEvent public static void stopped(ServerStoppedEvent e){TABLES.clear();BY_KEY.clear();SEATED.clear();}
+    /** The server stopping: every table closes while its players are still here, an emerald pot shared out among them. */
+    @SubscribeEvent public static void stopping(ServerStoppingEvent e){stopping(e.getServer());}
+    public static void stopping(MinecraftServer s){for(var t:List.copyOf(TABLES.values()))close(t,"");}
+    @SubscribeEvent public static void stopped(ServerStoppedEvent e){TABLES.clear();BY_KEY.clear();SEATED.clear();NO_THANKS.clear();}
 }
