@@ -19,16 +19,18 @@ public final class HallwayVariants {
             LabyrinthPlace.BEHIND_GARAGES, LabyrinthPlace.ORCHARD_ROWS, LabyrinthPlace.DOWNED_LINE,
             LabyrinthPlace.DIVIDING_WALL, LabyrinthPlace.LOW_LINTELS, LabyrinthPlace.OPENING_SEAMS,
             LabyrinthPlace.DELIVERY_PASSAGE, LabyrinthPlace.SOFT_LANDING, LabyrinthPlace.ROOM_ABOVE,
-            LabyrinthPlace.FIRE_DOORS);
+            LabyrinthPlace.FIRE_DOORS, LabyrinthPlace.RAINWARD_FENCE);
     public static final int[] SPANS = {-8, -17, -26}, STEAM_BAYS = {-9, -19, -29}, SEAMS = {-10, -21, -32};
     public static boolean is(LabyrinthPlace place) { return place!=null&&PLACES.contains(place); }
     public static boolean yard(LabyrinthPlace place) {
-        return place == LabyrinthPlace.BEHIND_GARAGES || place == LabyrinthPlace.ORCHARD_ROWS || place == LabyrinthPlace.DOWNED_LINE;
+        return place == LabyrinthPlace.BEHIND_GARAGES || place == LabyrinthPlace.ORCHARD_ROWS || place == LabyrinthPlace.DOWNED_LINE
+                || place == LabyrinthPlace.RAINWARD_FENCE;
     }
     public static boolean hazard(LabyrinthPlace place) {
         return place == LabyrinthPlace.FALLING_PLASTER || place == LabyrinthPlace.STEAM_WALK
                 || place == LabyrinthPlace.DOWNED_LINE || place == LabyrinthPlace.OPENING_SEAMS
-                || place == LabyrinthPlace.SOFT_LANDING || place == LabyrinthPlace.FIRE_DOORS;
+                || place == LabyrinthPlace.SOFT_LANDING || place == LabyrinthPlace.FIRE_DOORS
+                || place == LabyrinthPlace.RAINWARD_FENCE;
     }
     public static boolean deep(LabyrinthPlace place) {
         return place == LabyrinthPlace.DIVIDING_WALL || place == LabyrinthPlace.LOW_LINTELS || place == LabyrinthPlace.OPENING_SEAMS
@@ -113,6 +115,7 @@ public final class HallwayVariants {
             case SOFT_LANDING -> SoftLanding.build(level,base);
             case ROOM_ABOVE -> RoomAbove.build(level,base);
             case FIRE_DOORS -> FireDoors.build(level,base);
+            case RAINWARD_FENCE -> RainwardFence.build(level,base);
             default -> throw new IllegalArgumentException(place.id());
         }
         BlockState wall = deep(place) ? dark() : yard(place) ? PuzzleRegistry.yardMaterial("clapboard").defaultBlockState()
