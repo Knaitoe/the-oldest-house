@@ -21,6 +21,7 @@ public final class UntilEveningBusTests {
     @AfterBatch(batch="until_evening_bus_sits") public static void sits(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_bus_swap") public static void swap(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_bus_seatmates") public static void mates(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_bus_clerk") public static void clerk(ServerLevel l){UntilEveningTests.close();}
 
     /** An empty seat, from the coach's origin, by nobody: the third row, right of the aisle. */
     static final BlockPos FREE=new BlockPos(1,0,-3);
@@ -101,6 +102,35 @@ public final class UntilEveningBusTests {
             .thenExecute(()->{h.assertTrue(said(f,c[2],benny)==n[0]+1,"sat again, he goes on: "+said(f,c[2],benny));
                 var line=LowryTexts.SEATMATE[benny][LowryBusTalk.index(n[0],LowryTexts.SEATMATE[benny].length)];
                 h.assertTrue(LowryPeople.find(l,f.base(P),benny).saidWithin(line,10),"from where he was: "+line);})
+            .thenSucceed();
+    }
+
+    static int count(ServerPlayer p,net.minecraft.world.item.Item item){int n=0;var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(item))n+=inv.getItem(i).getCount();return n;}
+    static boolean heard(ServerPlayer p,String line){return Talk.lines(p).stream().anyMatch(s->s.endsWith(line));}
+
+    /** The clerk's panel: each question answered; coffee bought from her as from the rack, and the rack shut after; her goods gone from
+     * the panel once bought; a second reader buys a candy bar of their own; goodbye closes it. */
+    @GameTest(template="empty",batch="until_evening_bus_clerk",timeoutTicks=3000)
+    public static void theClerk(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var l=f.level(P);
+        UntilEveningTests.riding(h,f,c,"clerk")
+            .thenWaitUntil(()->h.assertTrue(LowryPeople.find(l,f.base(P),LowryPeople.CLERK)!=null,"the clerk at her counter"))
+            .thenExecute(()->{
+                UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.CLERK);
+                for(var start:new String[]{"Coffee","A candy bar","Just change","What's at Lowry","Will the road","Many buses","Goodbye"})
+                    h.assertTrue(Talk.replies(c[0]).stream().anyMatch(s->s.startsWith(start)),"offered: "+start+" in "+Talk.replies(c[0]));
+                h.assertTrue(Talk.choose(c[0],"What's at Lowry")&&heard(c[0],LowryTexts.CLERK_LOWRY),"Lowry: "+Talk.lines(c[0]));
+                h.assertTrue(Talk.choose(c[0],"Will the road")&&heard(c[0],LowryTexts.CLERK_ROAD),"the road");
+                h.assertTrue(Talk.choose(c[0],"Many buses")&&heard(c[0],LowryTexts.CLERK_BUSES),"the buses");
+                h.assertTrue(Talk.choose(c[0],"Coffee"),"coffee asked for");
+                h.assertTrue(count(c[0],LowryRegistry.COFFEE.get())==1&&count(c[0],LowryRegistry.QUARTER.get())==6&&count(c[0],LowryRegistry.RECEIPT.get())==1,"a coffee, six quarters and the receipt");
+                h.assertTrue(f.own(c[0],P).getString("Kiosk").equals("COFFEE")&&heard(c[0],LowryTexts.CLERK_SOLD[0]),"bought, and she says so");
+                h.assertTrue(Talk.replies(c[0]).stream().noneMatch(s->s.startsWith("Coffee")||s.startsWith("A candy bar")||s.startsWith("Just change")),"nothing more to buy: "+Talk.replies(c[0]));
+                var candy=f.base(P).offset(LowrySite.KIOSK_CANDY);
+                h.assertTrue(UntilEvening.use(c[0],candy,l.getBlockState(candy))&&count(c[0],LowryRegistry.CANDY.get())==0,"the rack shut to them after");
+                h.assertTrue(Talk.choose(c[0],"Goodbye")&&Talk.replies(c[0]).isEmpty(),"goodbye");
+                UntilEveningPeopleTests.talkTo(f,c[1],LowryPeople.CLERK);
+                h.assertTrue(Talk.choose(c[1],"A candy bar")&&count(c[1],LowryRegistry.CANDY.get())==1&&f.own(c[1],P).getString("Kiosk").equals("CANDY"),"the other reader's candy bar");})
             .thenSucceed();
     }
 }

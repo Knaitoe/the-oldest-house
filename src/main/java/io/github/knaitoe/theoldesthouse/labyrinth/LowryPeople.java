@@ -301,6 +301,8 @@ public final class LowryPeople {
         int who=who(a);var r=UntilEvening.run(b);
         // 0.4.788: a body does not answer (LowryHours).
         if(r!=null&&LowryDeaths.gone(r,who)){p.displayClientMessage(Component.literal(LowryTexts.still(who)),true);return;}
+        // 0.4.792: the clerk's panel at the kiosk (LowryKiosk).
+        if(who==CLERK){LowryKiosk.talk(p,a,b,own);return;}
         // 0.4.775: in the night, the beating and Ro at the box (LowryWatch).
         if(r!=null&&LowryWatch.hand(p,a,r,own))return;
         // 0.4.774: a reader stooping to a lap takes the share in it; a reader holding something of the terminal's gives it.

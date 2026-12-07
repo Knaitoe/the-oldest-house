@@ -387,9 +387,17 @@ public final class UntilEvening {
     /** The last stop sells each reader one thing, or nothing: what they chose, their change in quarters and the receipt. After that the
      * drawer is shut. */
     private static boolean kiosk(ServerPlayer p,BlockPos b,BlockPos pos,net.minecraft.world.level.block.state.BlockState s){
-        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);
-        if(!own.getString("Kiosk").isEmpty()){p.displayClientMessage(net.minecraft.network.chat.Component.literal("The register drawer is shut."),true);return true;}
         var what=LowryBlock.is(s,LowryBlock.Kind.KIOSK_COFFEE)?LowryThings.Purchase.COFFEE:LowryBlock.is(s,LowryBlock.Kind.KIOSK_CANDY)?LowryThings.Purchase.CANDY:LowryThings.Purchase.NOTHING;
+        if(!sell(p,b,pos,what))p.displayClientMessage(net.minecraft.network.chat.Component.literal("The register drawer is shut."),true);
+        return true;
+    }
+    /** Whether a reader has bought at the kiosk this ride (one thing, from the rack or the clerk). */
+    static boolean bought(ServerPlayer p){return !LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),PLACE).getString("Kiosk").isEmpty();}
+    /** The kiosk's one sale to a reader, rung up at {@code pos}: what they asked for, their quarters and the receipt, all lent; false if
+     * they have bought already. 0.4.792: the rack's and the clerk's (LowryKiosk). */
+    static boolean sell(ServerPlayer p,BlockPos b,BlockPos pos,LowryThings.Purchase what){
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);
+        if(!own.getString("Kiosk").isEmpty())return false;
         var r=run(b);long run=r!=null?r.id:own.getLong("LowryRun");long now=p.serverLevel().getGameTime();
         if(what!=LowryThings.Purchase.NOTHING)LowryThings.lend(p,LowryThings.bought(what),run,own);
         LowryThings.lend(p,LowryThings.quarters(what==LowryThings.Purchase.NOTHING?8:6),run,own);

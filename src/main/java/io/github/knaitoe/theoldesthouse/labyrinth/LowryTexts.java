@@ -332,6 +332,15 @@ public final class LowryTexts {
         {"Seat's free. I'm not dealing you in."},
         {"Quietly, please. He's nearly asleep."}};
     public static final String[] CLERK={"Exact change if you can manage it.","Roads are closed past Lowry. They'll have you in by midnight."};
+    /** 0.4.792: the clerk's panel (LowryKiosk): what a reader can ask for and ask about, and what she says. */
+    public static final String[] CLERK_BUY={"Coffee","A candy bar","Just change for the phone"};
+    /** What she says as she sells it, by LowryThings.Purchase: coffee, candy, nothing. */
+    public static final String[] CLERK_SOLD={"Black is all we've got this late. Careful, the lid doesn't fit.","Last of the peanut ones. Somebody's going to be sorry they waited.","Quarters for the phone. It eats one in three, so don't feed it fast."};
+    public static final String ASK_LOWRY="What's at Lowry?",ASK_ROAD="Will the road stay open?",ASK_BUSES="Many buses through here?",CLERK_BYE="Goodbye";
+    public static final String CLERK_LOWRY="A transfer station and a fuel pump. The station's got heat and a roof, which tonight is plenty.",
+        CLERK_ROAD="The plows came through at six. After that, your guess is as good as the radio's.",
+        CLERK_BUSES="Most nights, three. Tonight you're the first I've seen since four o'clock.",
+        CLERK_GOODBYE="Safe travels. It's a long hour to Lowry in this.";
     /** Rudd on day 2, the first time a reader comes to him: a bar from his bus's machine, and what he says to a yes or a no. */
     public static final String RUDD_OFFER="Go on. Ours had a whole row of these.",TAKE_IT="Take it",NO_THANKS="No, thanks",
         RUDD_TOOK="There you go. Every bus looks after its own.",RUDD_LEFT="Suit yourself.";
