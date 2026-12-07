@@ -231,6 +231,8 @@ public final class LowryBeat {
     /** Whether one of Lowry's people is in a beating under way, and left alone by LowryPeople.ensure until it is done. */
     static boolean busy(UntilEvening.Run r,int who){for(var s:r.beatings)if(s.beat>=0&&s.has(who))return true;return false;}
     /** Whether any beating is queued or under way; the camp does not bed down while one is. */
+    /** The final review of part 5: whether a reader is the one beaten in a beating under way. */
+    static boolean beaten(UntilEvening.Run r,java.util.UUID id){for(var s:r.beatings)if(id.equals(s.reader))return true;return false;}
     static boolean underWay(UntilEvening.Run r){return !r.beatings.isEmpty();}
 
     /** What the camp thinks of a reader standing in front of a beating: the least that any of the six beating thinks of them. */

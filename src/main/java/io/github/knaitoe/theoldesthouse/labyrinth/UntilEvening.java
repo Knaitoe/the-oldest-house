@@ -452,7 +452,7 @@ public final class UntilEvening {
      * they took, gave, called, traded, lost at cards, stole and saw by night. */
     static final java.util.regex.Pattern STAY=java.util.regex.Pattern.compile("Heard\\d+D\\d+|HeardLonnie|ToldSleep|CalledD\\d+|CardsD\\d+|TookMore|TookFrom|Fed|SeenTaking|Calls|Traded|Offered|LostAtCards|Stole|Caught|Gone|Beating|SawRoAtBox|Table|TableRefused|AteAtTable|SawBennyLetIn|Burned|Letter|HeardLeave|HeardAda|Stood|Plate|AtePlate|PlateDown|PlateGiven|TookCandy|StandBy|Camp|ReceiptDay|PlateOut|Quarter|WentDown|ToldWent|Killed|KilledList"
         // 0.4.794: part 4's and part 5's, which a new ride had kept.
-        +"|Joined|Robbed|CaughtDay|CoatGiven|Punished|SawTheft|Shoved|Stripped|AskedLeave|LeaveGiven|LeaveRefused|AteOf|RefusedOf|Objected|StoodCorliss|StandTaken|EatenDay|EatenLeave|Eaten|AteReader|SawAdaEaten|SawCorliss|SnowDay");
+        +"|Joined|Robbed|CaughtDay|CoatGiven|Punished|SawTheft|Shoved|Stripped|AskedLeave|LeaveGiven|LeaveRefused|AteOf|RefusedOf|Objected|StoodCorliss|StandTaken|EatenDay|EatenLeave|Eaten|AteReader|Handed|RefusedReader|SawAdaEaten|SawCorliss|SnowDay");
     /** For tests: whether a key of a reader's own is the stay's, forgotten on a new ride. */
     public static boolean stays(String key){return STAY.matcher(key).matches();}
     /** What of a reader's own record is a stay's, forgotten: on a new ride, and (0.4.777) when they walk the cut (LowryOut). */
@@ -627,7 +627,14 @@ public final class UntilEvening {
         }
         // 0.4.791: the camp does not bed down while it has its dead to carry, or a scene under way; the evening's limit ends the day anyway.
         // 0.4.793: nor while a beating is (LowryBeat). 0.4.794: nor while the afternoon meal is, short of the eating (LowryMeal).
-        if(asleep>0&&awake==0&&!LowryScenes.underWay(r)&&!LowryBeat.underWay(r)&&!LowryMeal.underWay(r)&&!LowryCarry.due(r))night(l,r,in);
+        // The final review of part 5: nor while the day's killing or its meal is still due; lying down early brings them on now.
+        // Each is brought on whatever else is under way or due; it waits on those in its own turn.
+        if(asleep>0&&awake==0){
+            boolean meal=LowryMeal.due(r),pick=LowryPick.due(r);
+            if(meal)r.mealNow=true;
+            if(pick)r.pickNow=true;
+            if(!meal&&!pick&&!LowryScenes.underWay(r)&&!LowryBeat.underWay(r)&&!LowryMeal.underWay(r)&&!LowryCarry.due(r))night(l,r,in);
+        }
     }
     /** The loudspeaker gives the day's line, once: each reader in the building hears it (LowryRideClient chimes and captions it) and
      * keeps it in their journal under the day. */

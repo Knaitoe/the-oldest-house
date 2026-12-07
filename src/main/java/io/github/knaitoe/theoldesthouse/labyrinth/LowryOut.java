@@ -49,8 +49,9 @@ public final class LowryOut {
 
     /** For tests and part 8: the overworld day of the night the stay's readers rode in, or -1. */
     public static long rideDay(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.rideDay;}
-    /** The ending a reader leaving on the bus out has: they ate the plate or at Rudd's table, or they went out hungry. */
-    public static String ending(CompoundTag own){return own.getInt("AtePlate")>0||own.getInt("AteAtTable")>0?"ate_at_lowry":"went_out_hungry";}
+    /** The ending a reader leaving on the bus out has: they ate the plate, at Rudd's table or (the final review of part 5) any piece of the
+     * dead, or they went out hungry. */
+    public static String ending(CompoundTag own){return own.getInt("AtePlate")>0||own.getInt("AteAtTable")>0||own.getInt("AteOf")!=0||own.getInt("AteReader")>0?"ate_at_lowry":"went_out_hungry";}
     /** Whether {@code who} is Rudd, turned round to the readers, to be left as he is. */
     static boolean busy(UntilEvening.Run r,int who){return who==LowryPeople.RUDD&&r.leg==LowryRide.Leg.OUT&&!r.offered.isEmpty();}
     private static boolean living(ServerPlayer p){return p.isAlive()&&!p.isSpectator();}

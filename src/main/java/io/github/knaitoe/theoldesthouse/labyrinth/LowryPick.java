@@ -77,13 +77,17 @@ public final class LowryPick {
         return out.stream().mapToInt(Integer::intValue).toArray();
     }
 
+    /** The final review of part 5: whether the day's killing is still to come, so the camp does not bed down before it: a reader being
+     * asked, or, at stage {@link #FROM_STAGE} before day 19, nobody settled on yet today. */
+    static boolean due(UntilEvening.Run r){return r.bayDown&&(r.readerAsk||r.stage>=FROM_STAGE&&r.pickDay<r.day&&r.day<UntilEvening.LAST);}
+
     /** Each tick: at stage {@link #FROM_STAGE}, in the waking day, once a day from {@link #PICK_AT} (or at once, asked for by a test), with
      * no meal under way, the day's choice. */
     static void tick(ServerLevel l,UntilEvening.Run r){
         due(l,r);
         if(!r.bayDown||r.nightAt>=0||r.dayT()>=UntilEvening.DAY_LENGTH){if(r.readerAsk)unanswered(l,r);return;}
         if(r.readerAsk){waiting(l,r);return;}
-        if(r.pickDay>=r.day){r.pickNow=false;return;}
+        if(r.pickDay>=r.day||r.day>=UntilEvening.LAST){r.pickNow=false;return;}
         if(r.stage<FROM_STAGE||!r.pickNow&&r.dayT()<PICK_AT||LowryMeal.underWay(r))return;
         r.pickDay=r.day;r.pickNow=false;r.picked=-1;r.pickedReader=null;
         // Task 5: a reader before the camp's own.
@@ -112,7 +116,9 @@ public final class LowryPick {
     /** Whether a reader may be settled on: alive, in play, committed, inside the terminal, not lying beaten down, not passed over today.
      * Settled on in the waking day only, they are awake; one lying across their chair since the dawn (UntilEvening.wake) is too. */
     static boolean awake(UntilEvening.Run r,ServerPlayer p){
-        if(!p.isAlive()||p.isSpectator()||!r.committed.contains(p.getUUID())||!LowryThings.inside(p)||r.down.contains(p.getUUID()))return false;
+        // The final review of part 5: one held down for stealing today is settled on all the same (the spec's first rule); one in a
+        // beating under way is not, until it is over.
+        if(!p.isAlive()||p.isSpectator()||!r.committed.contains(p.getUUID())||!LowryThings.inside(p)||LowryBeat.beaten(r,p.getUUID()))return false;
         return r.passedDay!=r.day||!r.passed.contains(p.getUUID());
     }
     /** The reader the camp settles on now, or null: one caught stealing from it today, else one who killed one of it, else the one the six
@@ -132,6 +138,8 @@ public final class LowryPick {
     /** The reader settled on, asked: aloud by {@code by}, and on the panel. */
     private static void ask(ServerLevel l,UntilEvening.Run r,ServerPlayer p,int by){
         r.pickedReader=p.getUUID();r.readerAsk=true;r.readerAskAt=r.now;
+        // Lying down, they are got up to be asked.
+        if(p.isSleeping())p.stopSleepInBed(true,true);r.laid.remove(p.getUUID());
         var name=LowryTexts.NAMES[by];var a=LowryPeople.find(l,r.base,by);
         if(a!=null){
             var to=p.position().subtract(a.position());float yaw=(float)Math.toDegrees(Math.atan2(-to.x,to.z));

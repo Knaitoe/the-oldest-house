@@ -164,6 +164,11 @@ public final class LowryTheft {
 
     // ------------------------------------------------------------------------------------------------ for tests
     /** Who would steal now, or -1. */
+    /** For tests: a reader caught taking by one of the six, as {@link #caught(ServerPlayer,UntilEvening.Run,int,CompoundTag)}. */
+    public static void caught(BlockPos b,ServerPlayer p,int saw){
+        var r=UntilEvening.run(b);if(r==null)return;var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
+        caught(p,r,saw,own);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+    }
     public static int thief(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:thief(r);}
     /** The next theft's thief, and whether it is seen (if anyone could see it). */
     public static void next(BlockPos b,int thief,boolean seen){var r=UntilEvening.run(b);if(r!=null){r.theftThief=thief;r.theftSeen=seen?1:0;}}

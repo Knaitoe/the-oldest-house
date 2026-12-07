@@ -25,6 +25,11 @@ public final class UntilEveningEatenTests {
     @AfterBatch(batch="until_evening_eaten_offered") public static void offeredAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_eaten_left") public static void leftAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_eaten_stand") public static void standAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_eaten_lie") public static void lieAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_eaten_caught_down") public static void caughtDownAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_eaten_nineteen") public static void nineteenAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_eaten_seventeen") public static void seventeenAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_eaten_said_no") public static void saidNoAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** Day 14 with two readers inside, the six fed and warm, the camp at stage 4, the readers facing the bay door. */
     static GameTestSequence day14two(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
@@ -146,5 +151,93 @@ public final class UntilEveningEatenTests {
                 h.assertTrue(LiteraryVignettes.inside(p,P)&&UntilEvening.onRoll(f.base(P),p.getUUID()),"still in the stay");
                 h.assertFalse(own.contains(LowryOut.ENDING),"no ending");})
             .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ the final review of part 5
+    /** A reader who lies down early on a day a killing is due does not end the day: the camp settles on Ro first, still on day 14. */
+    @GameTest(template="empty",batch="until_evening_eaten_lie",timeoutTicks=6000)
+    public static void lyingDownWaitsForTheKilling(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPickTests.day14(h,f,c,"eatenlie",4,LowryPeople.RO)
+            // Lying across their chair since the dawn is not lying down: up, and down again.
+            .thenExecute(()->{c[0].stopSleepInBed(true,true);h.assertTrue(UntilEveningDaysTests.use(f,c[0],-14,-169)&&c[0].isSleeping(),"lying down");})
+            .thenWaitUntil(()->h.assertTrue(LowryPick.picked(f.base(P))==LowryPeople.RO||UntilEvening.day(f.base(P))!=5,"settled on, or the night"))
+            .thenExecute(()->h.assertTrue(UntilEvening.day(f.base(P))==5&&LowryPick.picked(f.base(P))==LowryPeople.RO,"Ro settled on before the night: day "+UntilEvening.day(f.base(P))))
+            .thenSucceed();
+    }
+
+    /** Caught stealing at stage 4 and held down for it: still settled on that day. */
+    @GameTest(template="empty",batch="until_evening_eaten_caught_down",timeoutTicks=4000)
+    public static void caughtAndHeldDownIsPicked(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPickTests.day14(h,f,c,"eatencaughtdown",4)
+            .thenExecute(()->{var b=f.base(P);LowryTheft.caught(b,c[0],LowryPeople.ODILE);
+                h.assertTrue(LowryBox.down(b,c[0].getUUID())&&f.own(c[0],P).getInt("CaughtDay")==UntilEvening.day(b),"caught and held down");LowryPick.now(b);})
+            .thenWaitUntil(()->h.assertTrue(picked(f,c[0]),"settled on"))
+            .thenSucceed();
+    }
+
+    /** No killing on day 19, whatever the stage. */
+    @GameTest(template="empty",batch="until_evening_eaten_nineteen",timeoutTicks=6000)
+    public static void noKillingOnTheLastDay(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPickTests.day14(h,f,c,"eatennineteen",4)
+            .thenExecute(()->{var b=f.base(P);UntilEvening.dawnNow(l,b);UntilEveningCarryTests.allStrong(b);UntilEvening.dawnNow(l,b);UntilEveningCarryTests.allStrong(b);
+                h.assertTrue(UntilEvening.day(b)==UntilEvening.LAST,"day 19: "+UntilEvening.day(b));
+                LowryHours.stage(b,4);UntilEveningCarryTests.strong(b,LowryPeople.RO,2);thought(f,c[0],-8);LowryPick.now(b);})
+            .thenIdle(100)
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(LowryPick.picked(b)==-1&&LowryPick.pickedReader(b)==null,"nobody settled on: "+LowryPick.picked(b));})
+            .thenSucceed();
+    }
+
+    /** A reader eaten on day 17 is handed round on day 19's afternoon, by name. */
+    @GameTest(template="empty",batch="until_evening_eaten_seventeen",timeoutTicks=9000)
+    public static void eatenOnSeventeenHandedRound(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var back=new Vec3[1];var l=f.level(P);
+        day14two(h,f,c,"eatenseventeen")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.dawnNow(l,b);UntilEveningCarryTests.allStrong(b);LowryRation.done(b);LowryHours.stage(b,4);
+                h.assertTrue(UntilEvening.day(b)==6,"day 17: "+UntilEvening.day(b));
+                thought(f,c[0],-8);back[0]=UntilEveningTests.sendable(f,c[0]);LowryPick.now(b);})
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryPick.KEY),"asked"))
+            .thenExecute(()->Talk.choose(c[0],LowryTexts.PICK_REFUSE))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
+            .thenExecute(()->{var b=f.base(P);UntilEvening.dawnNow(l,b);UntilEveningCarryTests.allStrong(b);
+                h.assertTrue(UntilEvening.day(b)==UntilEvening.LAST,"day 19: "+UntilEvening.day(b));UntilEvening.skip(l,b,LowryMeal.CUT_AT);})
+            .thenWaitUntil(()->h.assertTrue(held(c[1],c[0].getGameProfile().getName()),"a piece of the first, by name"))
+            .thenExecute(()->h.assertTrue(f.own(c[1],P).getCompound("Handed").contains(c[0].getGameProfile().getName()),"handed round, kept"))
+            .thenSucceed();
+    }
+
+    /** A reader who refused, eaten: Odile, not eating, says they said no. */
+    @GameTest(template="empty",batch="until_evening_eaten_said_no",timeoutTicks=8000)
+    public static void odileKnowsTheyRefused(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var back=new Vec3[1];var name=new String[1];
+        day14two(h,f,c,"eatensaidno")
+            .thenExecute(()->{thought(f,c[0],-8);back[0]=UntilEveningTests.sendable(f,c[0]);name[0]=c[0].getGameProfile().getName();LowryPick.now(f.base(P));})
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryPick.KEY),"asked"))
+            .thenExecute(()->Talk.choose(c[0],LowryTexts.PICK_REFUSE))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
+            .thenExecute(()->{var b=f.base(P);UntilEvening.dawnNow(f.level(P),b);UntilEveningCarryTests.allStrong(b);LowryRation.done(b);UntilEvening.skip(f.level(P),b,LowryMeal.CUT_AT);})
+            .thenWaitUntil(()->h.assertTrue(held(c[1],name[0]),"handed round"))
+            .thenExecute(()->{var odile=LowryPeople.find(f.level(P),f.base(P),LowryPeople.ODILE);
+                h.assertTrue(odile!=null&&odile.saidWithin(LowryTexts.meatOdileNo(name[0],true),400),"she says they said no");
+                h.assertFalse(odile.saidWithin(LowryTexts.meatOdileNo(name[0],false),400),"not that nobody asked");})
+            .thenSucceed();
+    }
+
+    /** Pure: eating any of the dead is eating at Lowry; the account says the pieces were handed round only if they were, and whether the
+     * reader ate theirs or put it down. */
+    @GameTest(template="empty",batch="until_evening_eaten_pure",timeoutTicks=200)
+    public static void eatingIsWrittenTruly(GameTestHelper h){
+        var none=new net.minecraft.nbt.CompoundTag();h.assertTrue(LowryOut.ending(none).equals("went_out_hungry"),"nothing eaten");
+        var six=new net.minecraft.nbt.CompoundTag();six.putInt("AteOf",1<<LowryPeople.ODILE);h.assertTrue(LowryOut.ending(six).equals("ate_at_lowry"),"ate of Odile");
+        var reader=new net.minecraft.nbt.CompoundTag();reader.putInt("AteReader",1);h.assertTrue(LowryOut.ending(reader).equals("ate_at_lowry"),"ate of a reader");
+        var own=new net.minecraft.nbt.CompoundTag();own.putLong("Committed",1);var ate=new net.minecraft.nbt.CompoundTag();ate.putInt("Sam",6);own.put("Eaten",ate);
+        var all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("On day 6 the camp settled on Sam")&&!all.contains("handed round"),"not handed round: "+all);
+        var handed=new net.minecraft.nbt.CompoundTag();handed.putInt("Sam",7);own.put("Handed",handed);own.putInt("RefusedReader",1);
+        all=String.join("\n",LowryAccount.lines(own));
+        h.assertTrue(all.contains("handed round pieces of Sam")&&all.contains("I did not eat mine.")&&!all.contains("I ate mine."),"handed round, and put down: "+all);
+        h.succeed();
     }
 }

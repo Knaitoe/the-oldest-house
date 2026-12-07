@@ -128,8 +128,11 @@ public final class LowryAccount {
         // 0.4.794: a reader of the party the camp settled on, in the order they went; and whether this reader ate of them.
         var ate=own.getCompound("Eaten");var eatenNames=new ArrayList<>(ate.getAllKeys());
         eatenNames.sort(java.util.Comparator.<String>comparingInt(ate::getInt).thenComparing(java.util.Comparator.naturalOrder()));
-        for(var name:eatenNames)out.add("On day "+ate.getInt(name)+" the camp settled on "+name+", and killed them on the floor in front of their chair. The next afternoon they handed round pieces of "+name+".");
+        // The final review of part 5: the pieces handed round only if this reader was handed one.
+        var handed=own.getCompound("Handed");
+        for(var name:eatenNames)out.add("On day "+ate.getInt(name)+" the camp settled on "+name+", and killed them on the floor in front of their chair."+(handed.contains(name)?" The next afternoon they handed round pieces of "+name+".":""));
         if(!eatenNames.isEmpty()&&own.getInt("AteReader")>0)out.add("I ate mine.");
+        else if(!eatenNames.isEmpty()&&own.getInt("RefusedReader")>0)out.add("I did not eat mine.");
         if(eaten){
             out.add("On day "+own.getInt("EatenDay")+" the camp settled on me. They asked me for my leave"+(own.getInt("EatenLeave")==1
                 ?", and I gave it. One of them held me still on the floor in front of my chair until it was over."

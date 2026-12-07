@@ -316,7 +316,7 @@ public final class LowryTexts {
      * gone; Odile, of one who never gave their leave. */
     public static String meatOf(String name){return "This is "+name+".";}
     static final String MEAT_WALT_NO="Not me. Keep it away from me.",MEAT_TRAN_NO="What would I eat it for now?";
-    static String meatOdileNo(String name,boolean refused){return refused?"Not "+name+". "+name+" said no.":"Not "+name+". Nobody asked "+name+".";}
+    public static String meatOdileNo(String name,boolean refused){return refused?"Not "+name+". "+name+" said no.":"Not "+name+". Nobody asked "+name+".";}
     /** 0.4.794, part 5: the argument before a body that never gave its leave is first cut; the one cutting's answer, to the camp and to a
      * reader who puts a hand on them as they go. */
     static String objectNoLeave(String name,boolean refused){return refused?"You can't. "+name+" told you no. You heard it.":"You can't. Nobody ever asked "+name+".";}
