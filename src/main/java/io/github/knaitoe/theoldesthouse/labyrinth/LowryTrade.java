@@ -36,6 +36,8 @@ public final class LowryTrade {
         int who=LowryPeople.who(a),i=offer(who);
         if(i<0||!r.bayDown||r.day<1||r.day>=UntilEvening.LAST)return false;
         var k=Integer.toString(who);if(own.getCompound("Traded").contains(k))return false;
+        // 0.4.797: what Sumner Falls lost to this reader at Lyle's cards is not theirs to trade.
+        if(LowryCards.goneAtCards(own,OFFERS[i].item()))return false;
         var offered=own.getCompound("Offered");if(offered.getInt(k)==r.day+1)return false;
         offered.putInt(k,r.day+1);own.put("Offered",offered);
         var o=OFFERS[i];var name=LowryTexts.NAMES[who];var line=LowryTexts.TRADE_LINE[i];
@@ -71,7 +73,9 @@ public final class LowryTrade {
         own.putBoolean(today,true);
         var name=LowryTexts.NAMES[LowryPeople.RO];
         Talk.begin(p,CARDS_KEY,name);if(!said.isEmpty())Talk.line(p,name,said);Talk.line(p,name,LowryTexts.CARDS);
-        Talk.ask(p,Talk.act(LowryTexts.CUT,q->cut(q,a,r)),Talk.act(LowryTexts.NOT_NOW,q->{}));
+        // 0.4.797: the game itself beside the cut (LowryCards).
+        if(LowryCards.deals(r,LowryPeople.RO,a))Talk.ask(p,Talk.act(LowryTexts.CUT,q->cut(q,a,r)),Talk.act(LowryCards.DEAL_ME_IN,q->LowryCards.sit(q,a,r)),Talk.act(LowryTexts.NOT_NOW,q->{}));
+        else Talk.ask(p,Talk.act(LowryTexts.CUT,q->cut(q,a,r)),Talk.act(LowryTexts.NOT_NOW,q->{}));
         return true;
     }
     /** The cut: one thing to eat goes to Ro, who eats it. */

@@ -735,6 +735,21 @@ def item_letter():
 
 
 
+def item_cards():
+    im = clear()
+    fill(im, 3, 6, 12, 14, '#6a1e24')                       # a pack of cards, its box worn soft, maroon
+    for x in range(4, 12, 2):
+        for y in range(7, 14, 2):
+            dot(im, x, y, '#8a3a40')                        # the lattice on the back
+    fill(im, 3, 2, 12, 5, '#ece8dc')                        # the lid open, its inside white
+    for x in (4, 5, 7, 8, 9):
+        dot(im, x, 3, '#6a6a74')                            # written inside the lid, in pencil
+    dot(im, 5, 4, '#7a7a84'); dot(im, 6, 4, '#7a7a84'); dot(im, 9, 4, '#7a7a84')
+    line(im, 4, 5, 10, 5, '#f6f4ee')                        # the cards' edges
+    dot(im, 11, 13, '#4a1418'); dot(im, 3, 13, '#4a1418')   # its corners rubbed dark
+    return im
+
+
 # ---------------------------------------------------------------------------------------------------------- 0.4.777: day 19
 def grill():
     im = clear()
@@ -970,7 +985,8 @@ ITEMS = {'lowry_ticket': (item_ticket, 'Ticket'), 'lowry_quarter': (item_quarter
          'lowry_key': (item_key, 'Key'), 'lowry_route_map': (item_route_map, 'Route map'), 'lowry_letter': (item_letter, 'Letter'),
          'lowry_plate': (item_plate, 'Plate'), 'lowry_stub': (item_stub, 'Ticket stub'), 'lowry_rudd_candy': (item_rudd_candy, 'Starlite bar'),
          'lowry_count': (item_count, 'The count'), 'lowry_slat': (item_slat, 'Slat'), 'lowry_meat': (item_meat, 'Raw meat'),
-         'lowry_cooked_meat': (item_cooked_meat, 'Meat'), 'lowry_box_cutter': (item_box_cutter, 'Box cutter')}
+         'lowry_cooked_meat': (item_cooked_meat, 'Meat'), 'lowry_box_cutter': (item_box_cutter, 'Box cutter'),
+         'lowry_cards': (item_cards, 'Pack of cards')}
 
 
 def textures():

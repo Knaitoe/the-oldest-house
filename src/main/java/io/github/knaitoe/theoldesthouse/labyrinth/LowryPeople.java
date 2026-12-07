@@ -434,7 +434,8 @@ public final class LowryPeople {
         if(heard>=0)own.putInt(key,heard+1);
         a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
         // 0.4.775: Ro at his cards, after his line, cuts the reader for their share, once a day.
-        if(r!=null)LowryTrade.cards(p,a,r,own,line);
+        // 0.4.797: else a dealer, after his line, offers to deal the reader in (LowryCards).
+        if(r!=null&&!LowryTrade.cards(p,a,r,own,line))LowryCards.offer(p,a,r,own,line);
     }
     /** How far one of Lowry's people sees a reader, and how far off where they face; how far another reader does, and how wide. */
     static final double SEE=12,SEE_READER=16;

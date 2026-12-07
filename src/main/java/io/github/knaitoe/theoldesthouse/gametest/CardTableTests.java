@@ -3,8 +3,12 @@ package io.github.knaitoe.theoldesthouse.gametest;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.CardTables;
 import io.github.knaitoe.theoldesthouse.labyrinth.InBetween;
+import io.github.knaitoe.theoldesthouse.labyrinth.LowryCards;
+import io.github.knaitoe.theoldesthouse.labyrinth.PackOfCards;
+import io.github.knaitoe.theoldesthouse.network.CardActionPayload;
 import java.util.HashSet;
 import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -89,6 +93,78 @@ public final class CardTableTests {
         h.assertTrue(CardTables.surface(l,List.of(h.absoluteVec(new Vec3(5.5,2.125,1.5))))==Block.getId(Blocks.SNOW.defaultBlockState()),"the snow");
         h.assertTrue(CardTables.surface(l,List.of(h.absoluteVec(new Vec3(7.5,2.5,1.5))))==Block.getId(Blocks.OAK_PLANKS.defaultBlockState()),"the floor under the seat");
         h.assertTrue(CardTables.surface(l,List.of(h.absoluteVec(new Vec3(1.5,2,1.5)),h.absoluteVec(new Vec3(1.5,2,1.5))))==Block.getId(Blocks.STONE.defaultBlockState()),"two on stone");
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ Task 5: cards among players
+    /** Two players on a stone floor, three blocks apart. */
+    static ServerPlayer[] two(GameTestHelper h,int n){
+        for(int x=0;x<8;x++)for(int z=0;z<8;z++)h.setBlock(x,1,z,Blocks.STONE);
+        var out=new ServerPlayer[n];
+        for(int i=0;i<n;i++){out[i]=h.makeMockServerPlayerInLevel();var at=h.absoluteVec(new Vec3(1.5+i*3,2,1.5));out[i].teleportTo(h.getLevel(),at.x,at.y,at.z,java.util.Set.of(),0,0);}
+        return out;
+    }
+    /** Off the server's list of players and away from any table, or the tests after see them. */
+    static void done(ServerPlayer... ps){for(var p:ps){var t=CardTables.at(p.getUUID());if(t!=null)CardTables.close(t,"");p.server.getPlayerList().remove(p);}}
+    static net.minecraft.world.item.ItemStack pack(){return PackOfCards.signed("Ro",LowryCards.INSCRIPTION[0]);}
+
+    /** The pack dealt: the other asked and sat; one each in; the holder's turn first; a win takes from the pot; the turn passes. */
+    @GameTest(template="empty",batch="card_players",timeoutTicks=200)
+    public static void twoPlayersPlay(GameTestHelper h){
+        var ps=two(h,2);var a=ps[0];var b=ps[1];
+        try{
+            h.assertTrue(PackOfCards.deal(a,b,pack()).isEmpty(),"asked");
+            var t=CardTables.at(a.getUUID());h.assertTrue(t!=null&&t.players(),"the holder sits");
+            h.assertTrue("Ro's pack".equals(CardTables.view(t,a).title()),"the signer's pack: "+CardTables.view(t,a).title());
+            var asked=CardTables.view(t,b);h.assertTrue(asked.phase()==CardTables.ASKED&&asked.said().endsWith(" deals you in."),"dealt in: "+asked.said());
+            CardTables.act(b,new CardActionPayload(t.id,CardTables.SIT,0));
+            h.assertTrue(t.seats.size()==2&&t.pot==2&&t.shells.get(a.getUUID())==CardTables.SHELLS-1&&t.shells.get(b.getUUID())==CardTables.SHELLS-1,"one each in: "+t.pot);
+            h.assertTrue(a.getUUID().equals(t.turnId()),"the holder first");
+            var v=CardTables.view(t,a);h.assertTrue(v.mine()&&v.stakes().contains("Stake 2"),"stakes: "+v.stakes());h.assertFalse(CardTables.view(t,b).mine(),"not theirs");
+            t.force=InBetween.WIN;CardTables.act(a,new CardActionPayload(t.id,CardTables.STAKE,v.stakes().indexOf("Stake 2")));
+            h.assertTrue(t.shells.get(a.getUUID())==CardTables.SHELLS+1&&t.pot==0,"the pot won: "+t.shells.get(a.getUUID())+" "+t.pot);
+            CardTables.act(a,new CardActionPayload(t.id,CardTables.AGAIN,0));
+            h.assertTrue(b.getUUID().equals(t.turnId())&&t.pot==2,"the turn passes, the pot put in again: "+t.pot);
+            t.force=InBetween.POST;var w=CardTables.view(t,b);CardTables.act(b,new CardActionPayload(t.id,CardTables.STAKE,w.stakes().indexOf("Stake 1")));
+            h.assertTrue(t.shells.get(b.getUUID())==CardTables.SHELLS-4&&t.pot==4,"the post pays double: "+t.shells.get(b.getUUID())+" "+t.pot);
+            CardTables.act(b,new CardActionPayload(t.id,CardTables.LEAVE,0));h.assertFalse(CardTables.open(t),"under two, the table closes");
+        }finally{done(a,b);}
+        h.succeed();
+    }
+    @GameTest(template="empty",batch="card_players",timeoutTicks=200)
+    public static void noThanks(GameTestHelper h){
+        var ps=two(h,2);var a=ps[0];var b=ps[1];
+        try{
+            h.assertTrue(PackOfCards.deal(a,b,pack()).isEmpty(),"asked");var t=CardTables.at(a.getUUID());
+            CardTables.act(b,new CardActionPayload(t.id,CardTables.NO,0));
+            h.assertFalse(CardTables.open(t),"no table");h.assertTrue(CardTables.at(a.getUUID())==null&&CardTables.at(b.getUUID())==null,"nobody sits");
+        }finally{done(a,b);}
+        h.succeed();
+    }
+    /** Someone at another table, or far off: nothing opens, and the holder is told. */
+    @GameTest(template="empty",batch="card_players",timeoutTicks=200)
+    public static void notWhereTheyCannotSit(GameTestHelper h){
+        var ps=two(h,3);var a=ps[0];var b=ps[1];var c=ps[2];
+        try{
+            h.assertTrue(PackOfCards.deal(c,b,pack()).isEmpty(),"b asked by c");
+            h.assertTrue(PackOfCards.deal(a,b,pack()).endsWith(" is at a table already."),"b is asked elsewhere");h.assertTrue(CardTables.at(a.getUUID())==null,"a not sat");
+            var far=h.absoluteVec(new Vec3(1.5,2,7.5));c.teleportTo(h.getLevel(),far.x,far.y,far.z,java.util.Set.of(),0,0);
+            var t=CardTables.at(c.getUUID());CardTables.act(b,new CardActionPayload(t.id,CardTables.NO,0));
+            h.assertTrue(PackOfCards.deal(a,c,pack()).equals(PackOfCards.NOBODY),"too far");h.assertTrue(CardTables.at(a.getUUID())==null,"still nobody sits");
+            h.assertTrue(PackOfCards.deal(a,a,pack()).equals(PackOfCards.NOBODY),"not to themselves");
+        }finally{done(a,b,c);}
+        h.succeed();
+    }
+    /** Both seats see the one snow, at one age. */
+    @GameTest(template="empty",batch="card_players",timeoutTicks=200)
+    public static void theSnowIsShared(GameTestHelper h){
+        var ps=two(h,2);var a=ps[0];var b=ps[1];
+        try{
+            PackOfCards.deal(a,b,pack());var t=CardTables.at(a.getUUID());CardTables.act(b,new CardActionPayload(t.id,CardTables.SIT,0));
+            var x=CardTables.view(t,a);var y=CardTables.view(t,b);
+            h.assertTrue(x.snow()==t.snow&&y.snow()==t.snow&&x.age()==y.age(),"one snow");
+            h.assertTrue(x.surface()==Block.getId(Blocks.STONE.defaultBlockState())&&y.surface()==x.surface(),"on the stone floor: "+x.surface());
+        }finally{done(a,b);}
         h.succeed();
     }
 }
