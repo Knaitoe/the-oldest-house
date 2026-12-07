@@ -111,7 +111,8 @@ side rooms, and approach 2's pinned sheet, bare-wall search and taking-down are 
 - **Per reader**, in the correspondence record: `SolitaryWaited` (halls since the last page), `SolitaryDue` (the crossing a page was
   dealt in) and `SolitaryPlace` (where they read the last page). The chain's own `Next`, `ChainStep`, `Read`, `Taken` and `Books` work
   as for any chain.
-- **No new block and no protocol change:** a 0.4.789 client can join a 0.4.790 server.
+- **No new block.** The protocol moves to 226 all the same: the ten new hands are fonts a 0.4.789 client does not have, and it would
+  draw the new notes as empty boxes.
 
 ## Left to the builder
 

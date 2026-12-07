@@ -23,7 +23,7 @@ answers).
 - A note with no hand marker lays out exactly as before.
 - No Witness credit and no gameplay effect from any new note.
 - Multiplayer: everything is per reader; one paper can serve several readers.
-- No protocol change (still 225). Release 0.4.790.
+- Protocol 226, for the new hands' fonts (no new block). Release 0.4.790.
 - American spelling; they/them; plain words; never say how the reader feels.
 
 ## Review Focus
@@ -168,4 +168,4 @@ pinned sheet (its block, drawing, bare-wall search, take-down and protocol 226) 
   proved. README's paragraph ("Previous: 0.4.789 was…"), DESIGN_DOCUMENT's entry, `mod_version=0.4.790`.
 - [ ] **Step 2:** Run the quick gate (`quick_main.sh`), `HallNotesTests` and the correspondence and marginalia classes, and the font
   tools. Expected: all PASS.
-- [ ] **Step 3: Commit** "Hallway notes (0.4.790)" and push. (No protocol change: the pinned sheet was dropped.)
+- [ ] **Step 3: Commit** "Hallway notes (0.4.790)" and push. Protocol 226, for the new hands' fonts.
