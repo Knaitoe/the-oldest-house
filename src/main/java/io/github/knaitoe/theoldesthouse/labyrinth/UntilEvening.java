@@ -139,6 +139,8 @@ public final class UntilEvening {
         long ateAt=-1,eating;
         /** 0.4.789 (LowryScenes): where each of the six's body lies, by who, its place and slot; and a mask of the bodies cut. */
         final int[] lies=new int[LowryBox.SIX];long cut;
+        /** 0.4.791 (LowryScenes): a mask, by who, of the other camps' dead moved to their places. */
+        long moved;
         /** 0.4.789 (LowryScenes): the blood set in the copy, by cell (relative to the base), to dry at the dawn and go with the copy. */
         final Set<Long> blood=new LinkedHashSet<>();
         /** 0.4.789 (LowryScenes): the scenes queued and under way, in order; the doors owed shut once their doorways are clear. */
@@ -190,7 +192,7 @@ public final class UntilEvening {
      * lying toward the bay doors. From day 2 nobody else sits there (LowryPeople's day-2 seats). */
     public static final int[][] OWN={{-14,-171},{-14,-169},{-14,-167},{-14,-165},{-12,-171},{-12,-164}};
     /** Where the copy is, as its people see it. */
-    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r)||r.nightAt>=0,LowryDeaths.mask(r),r.doorsAt>=0,LowryDeaths.bodies(r),LowryHours.thin(r),LowryHours.how(r),r.ateAt>=0&&r.now-r.ateAt<LowryPeople.EAT_FOR?r.eating:0L,LowryScenes.lies(r),r.cut&LowryDeaths.bodies(r));}
+    static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r)||r.nightAt>=0,LowryDeaths.mask(r),r.doorsAt>=0,LowryDeaths.bodies(r),LowryHours.thin(r),LowryHours.how(r),r.ateAt>=0&&r.now-r.ateAt<LowryPeople.EAT_FOR?r.eating:0L,LowryScenes.lies(r),r.cut&LowryDeaths.bodies(r),r.moved);}
     /** For tests: the people's view of a copy, or null if it is not running. */
     @Nullable public static LowryPeople.State people(BlockPos b){var r=run(b);return r==null?null:state(r);}
     /** Whether this place has anything going on in memory; a reader who logs back in where it has not arrives again. */

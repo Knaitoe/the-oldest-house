@@ -111,7 +111,7 @@ public final class LowryPeople {
      * are, two bits each by who. 0.4.789: {@code how}, how each of the six is (LowryCamp.state), three bits each by who, the dead as well;
      * and {@code eating}, a mask of those eating their midday meal now. {@code lies}, where each body of the six lies (LowryScenes), five bits
      * each by who: the place in the low two, the slot above; and {@code cut}, a mask of the bodies cut. */
-    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating,long lies,long cut){}
+    public record State(LowryRide.Leg leg,boolean off,int day,boolean walked,boolean evening,long gone,boolean doors,long bodies,int thin,int how,long eating,long lies,long cut,long moved){}
     /** 0.4.789: {@code how} with all six well. */
     public static final int ALL_WELL=allWell();
     private static int allWell(){int m=0;for(int w=0;w<6;w++)m|=LowryCamp.WELL<<(3*w);return m;}
@@ -152,6 +152,11 @@ public final class LowryPeople {
         // their chair until they are carried (LowryHours).
         // 0.4.789: until it is moved, to the back room's floor or out into the cut (LowryScenes), where it lies cut if it was.
         if((s.gone()>>>who&1L)!=0){
+            // 0.4.791: Ruth, Gil and Ada slumped where they sat until they are moved, then at their places (LowryScenes).
+            if(LowryScenes.scripted(who)){
+                if(!s.off()||s.leg()!=LowryRide.Leg.AT_BAY||!LowryScenes.shown(who,s.day()))return null;
+                return (s.moved()>>>who&1L)!=0?LowryScenes.restOf(who):seat(DAY2[who],DEAD);
+            }
             if((s.bodies()>>>who&1L)==0||!ashby(who)||!s.off()||s.leg()!=LowryRide.Leg.AT_BAY)return null;
             int lie=(int)(s.lies()>>>(5*who)&31);
             if((lie&3)==LowryScenes.SEAT)return seat(s.day()==0?DAY1[who]:DAY2[who],DEAD);

@@ -72,7 +72,7 @@ public final class UntilEveningSceneTests {
         p.teleportTo(p.serverLevel(),p.getX(),p.getY(),p.getZ(),java.util.Set.of(),yaw,0);
     }
     /** The state as it would be with all of the six well and nobody eating. */
-    static LowryPeople.State well(LowryPeople.State s){return new LowryPeople.State(s.leg(),s.off(),s.day(),s.walked(),s.evening(),s.gone(),s.doors(),s.bodies(),s.thin(),LowryPeople.ALL_WELL,0L,s.lies(),s.cut());}
+    static LowryPeople.State well(LowryPeople.State s){return new LowryPeople.State(s.leg(),s.off(),s.day(),s.walked(),s.evening(),s.gone(),s.doors(),s.bodies(),s.thin(),LowryPeople.ALL_WELL,0L,s.lies(),s.cut(),s.moved());}
     static int gesture(ServerLevel l,net.minecraft.core.BlockPos b,int who){var a=LowryPeople.find(l,b,who);return a==null?-1:a.gesture();}
 
     /** The camp's new poses are each their own gesture, none taken from those before, and the ones on the floor say so. */
@@ -486,7 +486,7 @@ public final class UntilEveningSceneTests {
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
         aBody(h,f,c,"scenedrag")
             .thenExecute(()->{watching(f,c[0]);h.assertTrue(LowryScenes.drag(f.base(P),LowryPeople.ODILE,LowryPeople.RO,LowryScenes.WASHROOM),"queued");
-                h.assertFalse(LowryScenes.drag(f.base(P),LowryPeople.ODILE,LowryPeople.RUDD,LowryScenes.WASHROOM),"not one of the six");
+                h.assertFalse(LowryScenes.drag(f.base(P),LowryPeople.ODILE,LowryPeople.ODILE,LowryScenes.WASHROOM),"not by herself");
                 h.assertFalse(LowryScenes.drag(f.base(P),LowryPeople.TRAN,LowryPeople.RO,LowryScenes.WASHROOM),"not dead");})
             .thenWaitUntil(()->h.assertTrue(LowryScenes.beat(f.base(P))==LowryScenes.CARRY,"dragging"))
             .thenIdle(30)

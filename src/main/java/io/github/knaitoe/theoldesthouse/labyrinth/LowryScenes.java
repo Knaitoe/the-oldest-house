@@ -30,8 +30,37 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class LowryScenes {
     private LowryScenes(){}
-    /** Where a body lies: in its seat, on the back room's floor, out in the cut. */
-    public static final int SEAT=0,WASHROOM=1,OUT=2;
+    /** Where a body lies: in its seat, on the back room's floor, out in the cut. 0.4.791: and two places only the other camps' dead go
+     * to: the break room's floor, behind the staff door, and Gannett's corner. */
+    public static final int SEAT=0,WASHROOM=1,OUT=2,BREAK=3,CORNER=4;
+
+    /** 0.4.791: the other camps' dead the story keeps and carries: Ruth (Gannett's), Gil (Sumner Falls') and Ada (Gannett's). */
+    static boolean scripted(int who){return who==LowryPeople.GANNETT_B||who==LowryPeople.GIL||who==LowryPeople.ADA;}
+    /** Where one of them goes: Ruth out to the cut, Gil through the staff door to the break room, Ada to her camp's corner. */
+    static int placeOf(int who){return who==LowryPeople.GANNETT_B?OUT:who==LowryPeople.GIL?BREAK:who==LowryPeople.ADA?CORNER:SEAT;}
+    /** One of them's place, from the copy's base, lying on their back, their head away from the way they face: Ruth round the bend in the
+     * cut past the six's last place, her head to the west; Gil along the break room's floor by the lockers; Ada in the corner behind
+     * Gannett's rows, her head to the wall. Null for anyone else. */
+    public static @javax.annotation.Nullable LowryPeople.Spot restOf(int who){
+        if(who==LowryPeople.GANNETT_B)return new LowryPeople.Spot(new Vec3(-5.5,0,-195.5),Direction.EAST.toYRot(),LowryPeople.FLOOR);
+        if(who==LowryPeople.GIL)return new LowryPeople.Spot(new Vec3(-23.5,0,-167.5),Direction.EAST.toYRot(),LowryPeople.FLOOR);
+        if(who==LowryPeople.ADA)return new LowryPeople.Spot(new Vec3(-13.5,0,-159.5),Direction.EAST.toYRot(),LowryPeople.FLOOR);
+        return null;
+    }
+    /** Whether one of the other camps' dead is shown: from their death, at the bay, until day 19, which shows only Ruth. */
+    static boolean shown(int who,int day){return scripted(who)&&day>=1&&(who==LowryPeople.GANNETT_B||day<UntilEvening.LAST);}
+    static boolean moved(UntilEvening.Run r,int who){return who>=0&&who<64&&(r.moved>>>who&1L)!=0;}
+    /** 0.4.791: the way from one of the other camps' dead's seat, before their place. Ruth: along the gap between Gannett's rows to the
+     * middle aisle, then out as the six go. Gil: round the north end of Ashby's rows (they stand between the room and the staff door),
+     * down the wall to the door, and through it. Ada: along the gap to the corner. */
+    private static void scriptedWay(Scene s){
+        switch(s.body){
+            case LowryPeople.GANNETT_B->{point(s,-1.5,-161.5,0);point(s,.5,-178.5,0);point(s,.5,-181.5,LEAVES);point(s,.5,LowrySite.CUT_END.getZ()+.5,0);}
+            case LowryPeople.GIL->{point(s,-10.5,-172.5,0);point(s,-14.5,-172.5,0);point(s,-14.5,-166.5,0);point(s,-15.5,-166.5,0);point(s,-17.5,-166.5,0);}
+            case LowryPeople.ADA->point(s,-11.5,-161.5,0);
+            default->{}
+        }
+    }
     /** A scene's beats, in order (DOOR comes between legs of CARRY), and how long a leg may run before its people are set at its end. */
     public static final int GATHER=0,LIFT=1,CARRY=2,DOOR=3,SET_DOWN=4,BACK=5,DONE=6,LEG_LONGEST=400;
     /** How long the lift and a door take, in ticks; how fast a body is carried and dragged, in blocks a tick. */
@@ -54,10 +83,10 @@ public final class LowryScenes {
         int leader(){return feet<0?head:feet;}
     }
 
-    /** Queues two of the six carrying a body from its seat to the back room or out; false if anyone named is not of the six, the body is
-     * not a body, a bearer is dead or dying, or the body has already been laid somewhere. */
+    /** Queues two of Lowry's people carrying a body from its seat to its place (0.4.791, owner: anyone able may carry anyone's dead); false
+     * if anyone named is not of the cast, the body is not a body, a bearer is dead or dying, or the body has already been laid somewhere. */
     public static boolean carry(BlockPos b,int body,int head,int feet,int to){var r=UntilEvening.run(b);return r!=null&&queue(r,new Scene(Kind.CARRY,body,head,feet,to));}
-    /** Queues one of the six dragging a body to the back room or out; false as for {@link #carry}. */
+    /** Queues one of Lowry's people dragging a body to its place; false as for {@link #carry}. */
     public static boolean drag(BlockPos b,int body,int by,int to){var r=UntilEvening.run(b);return r!=null&&queue(r,new Scene(Kind.DRAG,body,by,-1,to));}
     /** 0.4.791: queues one of the six carrying the boy in their arms to where he is laid; false as for {@link #carry}, and for any body but
      * the boy's. */
@@ -66,22 +95,32 @@ public final class LowryScenes {
     public static int scenes(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.scenes.size();}
     public static int beat(BlockPos b){var r=UntilEvening.run(b);return r==null||r.scenes.isEmpty()?-1:r.scenes.get(0).beat;}
     public static int started(BlockPos b){var r=UntilEvening.run(b);if(r==null)return -1;int n=0;for(var s:r.scenes)if(s.beat>=0)n++;return n;}
+    /** 0.4.791, for tests: whether one of the other camps' dead has been moved to their place. */
+    public static boolean moved(BlockPos b,int who){var r=UntilEvening.run(b);return r!=null&&moved(r,who);}
+    /** 0.4.791, for tests: one of the six's places for a body. */
+    public static LowryPeople.Spot restAt(int where,int slot){return rest(where,slot);}
     /** 0.4.791, for tests: the {@code i}th scene queued or under way, as {kind, body, head, feet, to, beat}; empty if there is none. */
     public static int[] scene(BlockPos b,int i){var r=UntilEvening.run(b);if(r==null||i<0||i>=r.scenes.size())return new int[0];var s=r.scenes.get(i);return new int[]{s.kind.ordinal(),s.body,s.head,s.feet,s.to,s.beat};}
 
     private static boolean six(int w){return w>=0&&w<LowryBox.SIX;}
-    private static boolean able(UntilEvening.Run r,int w){return six(w)&&!LowryDeaths.gone(r,w)&&!r.dying.containsKey(w);}
+    private static boolean able(UntilEvening.Run r,int w){return w>=0&&w<LowryPeople.CAST&&!LowryDeaths.gone(r,w)&&!r.dying.containsKey(w);}
     /** Whether a scene may be queued, or begin: its body a body still in its seat, its bearers able and each named once. A body laid in the
      * back room or out in the cut is not moved again (the final review of part 2): no way out of either is walked. */
     private static boolean valid(UntilEvening.Run r,Scene s){
-        if(!laid(r,s)||(r.lies[s.body]&3)!=SEAT)return false;
+        // 0.4.791: one of the other camps' dead, shown and not yet moved, to their own place.
+        if(scripted(s.body)){if(!laid(r,s)||moved(r,s.body)||!shown(s.body,r.day))return false;}
+        else if(!laid(r,s)||(r.lies[s.body]&3)!=SEAT)return false;
         if(s.head==s.body||s.kind==Kind.CARRY&&(s.feet==s.body||s.feet==s.head))return false;
         // Only a child is held in the arms.
         if(s.kind==Kind.CRADLE&&s.body!=LowryPeople.DANIEL)return false;
+        // 0.4.791 (owner): anyone able may carry anyone's dead; a camp that overpowers another can take its dead.
         return bearersAble(r,s);
     }
     /** Whether a scene's body is a body and its place one a body goes to: all a scene under way needs to be finished. */
-    private static boolean laid(UntilEvening.Run r,Scene s){return six(s.body)&&LowryDeaths.gone(r,s.body)&&r.bodies.contains(s.body)&&(s.to==WASHROOM||s.to==OUT);}
+    private static boolean laid(UntilEvening.Run r,Scene s){
+        if(scripted(s.body))return LowryDeaths.gone(r,s.body)&&s.to==placeOf(s.body);
+        return six(s.body)&&LowryDeaths.gone(r,s.body)&&r.bodies.contains(s.body)&&(s.to==WASHROOM||s.to==OUT);
+    }
     private static boolean bearersAble(UntilEvening.Run r,Scene s){for(int w:s.bearers())if(!able(r,w))return false;return true;}
     private static boolean queue(UntilEvening.Run r,Scene s){if(!valid(r,s))return false;r.scenes.add(s);return true;}
     /** 0.4.791 (LowryCarry): a scene queued on the run; false as for {@link #carry}. */
@@ -134,15 +173,19 @@ public final class LowryScenes {
     /** The scene's way and places: where the body is lifted, which way it faces, each bearer's place at it, the way to its rest. */
     private static void plan(UntilEvening.Run r,Scene s){
         var from=LowryPeople.spot(UntilEvening.state(r),s.body);
-        s.rest=rest(s.to,slot(r,s.body,s.to));
+        boolean scripted=scripted(s.body);
+        s.rest=scripted?restOf(s.body):rest(s.to,slot(r,s.body,s.to));
         s.way.clear();s.doors.clear();
-        if(s.to==WASHROOM){point(s,15,-162.5,0);point(s,17.5,-162.5,BACK_DOOR);}
+        if(scripted)scriptedWay(s);
+        else if(s.to==WASHROOM){point(s,15,-162.5,0);point(s,17.5,-162.5,BACK_DOOR);}
         else{point(s,.5,-178.5,0);point(s,.5,-181.5,LEAVES);if(s.rest.at().x<LowrySite.FRONT_LEAF.getX())point(s,.5,LowrySite.CUT_END.getZ()+.5,0);}
         s.way.add(s.rest.at());s.doors.add(0);
         // From a seat, the body is lifted out of it into the aisle, far enough out that the one at its head stands clear of the chairs;
         // from a floor, where it lies.
         var seat=from;s.from=seat==null?null:seat.at();
-        if(seat!=null&&seat.gesture()==LowryPeople.DEAD)s.lift=seat.at().add(Vec3.directionFromRotation(0,seat.yaw()).scale(2));
+        // 0.4.791: Gannett's back row has its front row two steps ahead: their dead are lifted into the gap between.
+        double ahead=s.body==LowryPeople.GANNETT_B||s.body==LowryPeople.ADA?1:2;
+        if(seat!=null&&seat.gesture()==LowryPeople.DEAD)s.lift=seat.at().add(Vec3.directionFromRotation(0,seat.yaw()).scale(ahead));
         else s.lift=seat==null?s.way.get(0):seat.at();
         var d=s.way.get(0).subtract(s.lift);d=new Vec3(d.x,0,d.z);
         s.dir=d.lengthSqr()<.01?Vec3.directionFromRotation(0,seat==null?0:seat.yaw()):d.normalize();
@@ -171,6 +214,12 @@ public final class LowryScenes {
     }
     /** The body at its rest, and, if they were moved, the bearers in their seats; where it lies is recorded. */
     private static void outcome(ServerLevel l,UntilEvening.Run r,Scene s,boolean begun){
+        if(scripted(s.body)){
+            r.moved|=1L<<s.body;var rest=restOf(s.body);
+            LowryPeople.pose(l,r.base,s.body,world(r,rest.at()),rest.yaw(),LowryPeople.FLOOR);
+            if(begun)for(int w:s.bearers())seat(l,r,w);
+            return;
+        }
         if((r.lies[s.body]&3)!=s.to)lay(r,s.body,s.to);
         var rest=rest(s.to,r.lies[s.body]>>>2&7);
         LowryPeople.pose(l,r.base,s.body,world(r,rest.at()),rest.yaw(),(r.cut>>>s.body&1L)!=0?LowryPeople.CUT:LowryPeople.FLOOR);
@@ -213,8 +262,12 @@ public final class LowryScenes {
             case CARRY->carry(l,r,s);
             case DOOR->{if(r.now-s.doorAt>=DOOR_FOR)s.beat=CARRY;}
             case SET_DOWN->{
-                lay(r,s.body,s.to);var rest=rest(s.to,r.lies[s.body]>>>2&7);var a=LowryPeople.find(l,r.base,s.body);
-                if(a!=null)set(a,world(r,rest.at()),rest.yaw(),(r.cut>>>s.body&1L)!=0?LowryPeople.CUT:LowryPeople.FLOOR);
+                LowryPeople.Spot rest;boolean cut=false;
+                // 0.4.791: one of the other camps' dead at their own place.
+                if(scripted(s.body)){r.moved|=1L<<s.body;rest=restOf(s.body);}
+                else{lay(r,s.body,s.to);rest=rest(s.to,r.lies[s.body]>>>2&7);cut=(r.cut>>>s.body&1L)!=0;}
+                var a=LowryPeople.find(l,r.base,s.body);
+                if(a!=null)set(a,world(r,rest.at()),rest.yaw(),cut?LowryPeople.CUT:LowryPeople.FLOOR);
                 for(int w:s.bearers()){var b=LowryPeople.find(l,r.base,w);if(b!=null)LowryPeople.hold(b,LowryPeople.STAND);}
                 r.shut|=s.opened;s.beat=BACK;s.legAt=r.now;
             }
@@ -405,7 +458,7 @@ public final class LowryScenes {
 
 
     static void save(UntilEvening.Run r,CompoundTag t){
-        t.putIntArray("Lies",r.lies.clone());t.putLong("Cut",r.cut);t.putInt("Shut",r.shut);
+        t.putIntArray("Lies",r.lies.clone());t.putLong("Cut",r.cut);t.putInt("Shut",r.shut);t.putLong("Moved",r.moved);
         t.putLongArray("Blood",r.blood.stream().mapToLong(Long::longValue).toArray());
         var q=new ListTag();for(var s:r.scenes)q.add(new IntArrayTag(new int[]{s.kind.ordinal(),s.body,s.head,s.feet,s.to,s.beat>=0?1:0,s.opened}));t.put("Scenes",q);
     }
@@ -414,13 +467,19 @@ public final class LowryScenes {
         var lies=t.getIntArray("Lies");
         for(int w=0;w<LowryBox.SIX;w++){int v=w<lies.length?lies[w]:0;r.lies[w]=(v&3)<=OUT?v&31:SEAT;}
         r.cut=t.getLong("Cut")&0x3FL;r.shut=t.getInt("Shut")&3;
+        // 0.4.791: a stay saved before has moved none of the other camps' dead; on day 19, which has no morning carry, Ruth is out. The day
+        // is read here as UntilEvening.restore reads it after, so that a scene of theirs queued comes back.
+        r.day=Math.max(0,Math.min(UntilEvening.BOARD.length-1,t.getInt("Day")));
+        long moved=0;for(int w=0;w<LowryPeople.CAST;w++)if(scripted(w))moved|=1L<<w;
+        r.moved=t.getLong("Moved")&moved;
+        if(!t.contains("Moved")&&r.day>=UntilEvening.LAST)r.moved|=1L<<LowryPeople.GANNETT_B;
         r.blood.clear();for(long at:t.getLongArray("Blood"))r.blood.add(at);
         // The queue comes back as it was, but a scene under way is finished: its body where it was going, its doors owed shut.
         r.scenes.clear();var q=t.getList("Scenes",Tag.TAG_INT_ARRAY);
         for(int i=0;i<q.size();i++){
             var v=q.getIntArray(i);if(v.length<7||v[0]<0||v[0]>=Kind.values().length)continue;
             var s=new Scene(Kind.values()[v[0]],v[1],v[2],v[0]!=Kind.CARRY.ordinal()?-1:v[3],v[4]);
-            if(v[5]==1){if(laid(r,s)){if((r.lies[s.body]&3)!=s.to)lay(r,s.body,s.to);r.shut|=(v[6]&3)|BACK_DOOR&(s.to==WASHROOM?BACK_DOOR:0);}}
+            if(v[5]==1){if(laid(r,s)){if(scripted(s.body))r.moved|=1L<<s.body;else if((r.lies[s.body]&3)!=s.to)lay(r,s.body,s.to);r.shut|=(v[6]&3)|BACK_DOOR&(s.to==WASHROOM?BACK_DOOR:0);}}
             else if(valid(r,s))r.scenes.add(s);
         }
     }

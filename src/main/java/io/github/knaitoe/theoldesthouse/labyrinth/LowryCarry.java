@@ -70,12 +70,33 @@ public final class LowryCarry {
     /** Whether this morning's carry is still to come: a waking day from day index 1 to the one before the last, not yet carried. */
     private static boolean owed(UntilEvening.Run r){return r.day>=1&&r.day<UntilEvening.LAST&&r.carried<r.day;}
     /** Whether the camp has a carry still to make today: owed, with a body in its seat to carry (UntilEvening.days waits for it). */
-    static boolean due(UntilEvening.Run r){return owed(r)&&!inSeats(r).isEmpty();}
+    static boolean due(UntilEvening.Run r){return owed(r)&&(!inSeats(r).isEmpty()||!theirs(r).isEmpty());}
+
+    /** 0.4.791: the other camps' dead the morning carry takes, slumped in their seats and in no scene: Ruth, from day 10. */
+    private static java.util.List<Integer> theirs(UntilEvening.Run r){
+        var out=new ArrayList<Integer>();
+        for(int w:new int[]{LowryPeople.GANNETT_B})
+            if(LowryDeaths.gone(r,w)&&LowryScenes.shown(w,r.day)&&!LowryScenes.moved(r,w)&&!LowryScenes.queued(r,w))out.add(w);
+        return out;
+    }
+    /** 0.4.791: who of the other camps carries one of their dead, {feet, head}, the first two living of their own: Ruth by a Gannett man
+     * at her feet, leading, and Ada at her head. */
+    static int[] theirBearers(UntilEvening.Run r,int body){
+        int[] order=body==LowryPeople.GANNETT_B?new int[]{LowryPeople.GANNETT_C,LowryPeople.ADA,LowryPeople.GANNETT_D,LowryPeople.GANNETT_A}:new int[0];
+        var out=new ArrayList<Integer>();for(int w:order)if(out.size()<2&&!LowryDeaths.gone(r,w))out.add(w);
+        return out.stream().mapToInt(Integer::intValue).toArray();
+    }
+    /** One of the other camps' dead carried to their place by their own, or dragged by one; with none of their own left, simply there. */
+    static void carryTheirs(UntilEvening.Run r,int w){
+        int to=LowryScenes.placeOf(w);int[] by=theirBearers(r,w);
+        boolean queued=by.length>=2?LowryScenes.queue(r,LowryScenes.Kind.CARRY,w,by[1],by[0],to):by.length==1&&LowryScenes.queue(r,LowryScenes.Kind.DRAG,w,by[0],-1,to);
+        if(!queued)r.moved|=1L<<w;
+    }
     /**
      * Once a waking day, from day index 1 to the one before the last, {@link #CARRY_AT} into it: each of the six whose body lies in its
      * seat, oldest death first, is carried where the stage and their leave say, by whoever is able: the boy in someone's arms, an adult
      * by two, or dragged by one. With nobody able, the body stays, to be tried again the next morning. One who dies after it lies in their
-     * seat until then.
+     * seat until then. 0.4.791: then the other camps' dead the story carries in the morning, by their own.
      */
     static void morning(ServerLevel l,UntilEvening.Run r){
         if(!owed(r)||r.nightAt>=0||r.dayT()<CARRY_AT)return;
@@ -86,6 +107,7 @@ public final class LowryCarry {
             else if(by.length>=2)LowryScenes.queue(r,LowryScenes.Kind.CARRY,w,by[1],by[0],to);
             else if(by.length==1)LowryScenes.queue(r,LowryScenes.Kind.DRAG,w,by[0],-1,to);
         }
+        for(int w:theirs(r))carryTheirs(r,w);
         UntilEvening.save(l,r);
     }
 

@@ -30,6 +30,10 @@ public final class UntilEveningCarryTests {
     @AfterBatch(batch="until_evening_carry_falling") public static void fallingAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_carry_night") public static void nightAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_carry_walt") public static void waltAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_carry_ruth") public static void ruthAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_carry_ruth_unwatched") public static void ruthUnwatchedAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_carry_places") public static void placesAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_carry_old") public static void oldAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** Day 7, the six in their seats. */
     static GameTestSequence day7(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
@@ -53,6 +57,8 @@ public final class UntilEveningCarryTests {
         return LowryScenes.lies(b,who)==LowryScenes.WASHROOM&&at!=null&&UntilEveningSceneTests.inBackRoom(at)&&UntilEveningSceneTests.gesture(l,b,who)==LowryPeople.FLOOR;
     }
     static boolean inSeat(BlockPos b,int who){return LowryDeaths.gone(b,who)&&LowryScenes.lies(b,who)==LowryScenes.SEAT;}
+    /** The scene queued or under way for one body, as LowryScenes.scene gives it, or empty. */
+    static int[] sceneOf(BlockPos b,int body){for(int i=0;i<Math.max(0,LowryScenes.scenes(b));i++){var sc=LowryScenes.scene(b,i);if(sc.length>0&&sc[1]==body)return sc;}return new int[0];}
 
     /** Where a body goes: the boy always out, Walt always the back room, and the rest by the stage and their leave. */
     @GameTest(template="empty",batch="until_evening_carry_where")
@@ -270,6 +276,94 @@ public final class UntilEveningCarryTests {
                 h.assertTrue(UntilEvening.day(b)==UntilEvening.LAST,"day 19");
                 h.assertTrue(LowryDeaths.gone(b,LowryPeople.WALT)&&LowryScenes.lies(b,LowryPeople.WALT)==LowryScenes.WASHROOM,"Walt dead, laid in the back room");})
             .thenWaitUntil(()->h.assertTrue(back(l,f.base(P),LowryPeople.WALT),"on its floor"))
+            .thenSucceed();
+    }
+
+    /** Day 10: the dawn has Ruth dead in her seat, and the six fed and warm. */
+    static GameTestSequence day10(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
+        var l=f.level(P);
+        return day7(h,f,c,prefix)
+            .thenExecute(()->{var b=f.base(P);allStrong(b);UntilEvening.dawnNow(l,b);allStrong(b);
+                h.assertTrue(UntilEvening.day(b)==4&&LowryDeaths.gone(b,LowryPeople.GANNETT_B),"day 10, Ruth gone");
+                var spot=LowryPeople.spot(UntilEvening.people(b),LowryPeople.GANNETT_B);
+                h.assertTrue(spot!=null&&spot.gesture()==LowryPeople.DEAD,"slumped in her seat: "+spot);
+                h.assertFalse(LowryScenes.moved(b,LowryPeople.GANNETT_B),"not moved");});
+    }
+    /** Whether one of the other camps' dead lies at their place, on the ground. */
+    static boolean atPlace(ServerLevel l,BlockPos b,int who){
+        var at=UntilEveningSceneTests.at(l,b,who);var rest=LowryScenes.restOf(who);
+        return LowryScenes.moved(b,who)&&at!=null&&rest!=null&&at.distanceTo(rest.at())<.1&&UntilEveningSceneTests.gesture(l,b,who)==LowryPeople.FLOOR;
+    }
+
+    /** Watched, Ruth is carried out on day 10 by a Gannett man and Ada; she lies at her place in the cut, and is still there on day 14. */
+    @GameTest(template="empty",batch="until_evening_carry_ruth",timeoutTicks=6000)
+    public static void ruthIsCarriedOut(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        day10(h,f,c,"carryruth")
+            .thenExecute(()->{UntilEveningSceneTests.watching(f,c[0]);UntilEvening.skip(l,f.base(P),LowryCarry.CARRY_AT);})
+            .thenWaitUntil(()->{var sc=sceneOf(f.base(P),LowryPeople.GANNETT_B);h.assertTrue(sc.length>0&&sc[5]>=0,"begun");})
+            .thenExecute(()->{var sc=sceneOf(f.base(P),LowryPeople.GANNETT_B);
+                h.assertTrue(sc[0]==LowryScenes.Kind.CARRY.ordinal()&&sc[1]==LowryPeople.GANNETT_B&&sc[2]==LowryPeople.ADA&&sc[3]==LowryPeople.GANNETT_C&&sc[4]==LowryScenes.OUT,
+                    "a Gannett man at her feet, Ada at her head, out: "+Arrays.toString(sc));})
+            .thenWaitUntil(()->h.assertTrue(LowryScenes.scenes(f.base(P))==0&&atPlace(l,f.base(P),LowryPeople.GANNETT_B),"in the cut"))
+            .thenExecute(()->{var b=f.base(P);var rest=LowryScenes.restOf(LowryPeople.GANNETT_B);
+                h.assertTrue(rest.at().distanceTo(new net.minecraft.world.phys.Vec3(-5.5,0,-195.5))<.01,"her place: "+rest.at());
+                allStrong(b);UntilEvening.dawnNow(l,b);
+                var spot=LowryPeople.spot(UntilEvening.people(b),LowryPeople.GANNETT_B);
+                h.assertTrue(UntilEvening.day(b)==5&&spot!=null&&spot.gesture()==LowryPeople.FLOOR&&spot.at().distanceTo(rest.at())<.01,"still there on day 14: "+spot);})
+            .thenSucceed();
+    }
+
+    /** Unwatched, Ruth's carry simply happens: she is at her place at once, and nobody else has moved. */
+    @GameTest(template="empty",batch="until_evening_carry_ruth_unwatched",timeoutTicks=4000)
+    public static void ruthUnwatched(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        day10(h,f,c,"carryruthunwatched")
+            .thenExecute(()->{UntilEveningSceneTests.facingTheBayDoor(f,c[0]);UntilEvening.skip(l,f.base(P),LowryCarry.CARRY_AT);})
+            .thenWaitUntil(()->h.assertTrue(LowryScenes.moved(f.base(P),LowryPeople.GANNETT_B),"moved"))
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(LowryScenes.scenes(b)==0,"no scene under way");
+                h.assertTrue(UntilEveningPeopleTests.placed(f,LowryPeople.ADA)&&UntilEveningPeopleTests.placed(f,LowryPeople.GANNETT_C),"nobody moved");})
+            .thenWaitUntil(()->h.assertTrue(atPlace(l,f.base(P),LowryPeople.GANNETT_B),"lying in the cut"))
+            .thenSucceed();
+    }
+
+    /** Each of the other camps' dead has a place clear to lie in, and none is one of the six's. */
+    @GameTest(template="empty",batch="until_evening_carry_places",timeoutTicks=3000)
+    public static void theirPlacesAreClear(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        UntilEveningPeopleTests.inside(h,f,c,"carryplaces")
+            .thenExecute(()->{var b=f.base(P);
+                for(int w:new int[]{LowryPeople.GANNETT_B,LowryPeople.GIL,LowryPeople.ADA}){
+                    var rest=LowryScenes.restOf(w);h.assertTrue(rest!=null&&rest.gesture()==LowryPeople.FLOOR,"a place: "+w);
+                    var cell=BlockPos.containing(rest.at());
+                    h.assertTrue(l.getBlockState(b.offset(cell)).isAir()&&l.getBlockState(b.offset(cell).above()).isAir(),"clear: "+w+" at "+cell);
+                    for(int where:new int[]{LowryScenes.WASHROOM,LowryScenes.OUT})for(int slot=0;slot<8;slot++)
+                        h.assertTrue(BlockPos.containing(LowryScenes.restAt(where,slot).at()).distManhattan(cell)>0,"not one of the six's: "+w);
+                }})
+            .thenSucceed();
+    }
+
+    /** A stay saved before 0.4.791 comes back with no leave but Walt's, nothing moved, and the morning's carry still to come; a body
+     * already laid stays where it is. */
+    @GameTest(template="empty",batch="until_evening_carry_old",timeoutTicks=4000)
+    public static void anOldStayCarriesOn(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
+        day7(h,f,c,"carryold")
+            .thenExecute(()->{var b=f.base(P);allStrong(b);LowryDeaths.fall(b,LowryPeople.ODILE,LowryDeaths.HUNGER);LowryScenes.lay(b,LowryPeople.ODILE,LowryScenes.OUT);
+                UntilEvening.dawnNow(l,b);allStrong(b);
+                UntilEvening.forget(l,b);
+                var all=LabyrinthData.get(l.getServer()).state("until_evening_ride");var t=all.getCompound(Long.toString(b.asLong()));
+                for(var k:new String[]{"Leaves","CarriedDay","Moved"})t.remove(k);t.putInt("Leave",1);
+                all.put(Long.toString(b.asLong()),t);LabyrinthData.get(l.getServer()).setState("until_evening_ride",all);
+                var own=f.own(c[0],P);UntilEvening.arrive(c[0],b,own);LiteraryVignettes.save(f.data(),c[0].getUUID(),P,own);
+                h.assertTrue(UntilEvening.running(b)&&UntilEvening.day(b)==4,"back on day 10");
+                h.assertTrue(LowryCarry.leave(b,LowryPeople.WALT)==LowryCarry.GIVEN,"Walt's leave");
+                for(int w=LowryPeople.ODILE;w<=LowryPeople.DANIEL;w++)h.assertTrue(LowryCarry.leave(b,w)==LowryCarry.NONE,"nobody else's: "+w);
+                h.assertFalse(LowryScenes.moved(b,LowryPeople.GANNETT_B),"Ruth not moved");
+                h.assertTrue(LowryScenes.lies(b,LowryPeople.ODILE)==LowryScenes.OUT,"Odile still out");
+                UntilEveningSceneTests.facingTheBayDoor(f,c[0]);UntilEvening.skip(l,b,LowryCarry.CARRY_AT);})
+            .thenWaitUntil(()->h.assertTrue(atPlace(l,f.base(P),LowryPeople.GANNETT_B),"Ruth carried out"))
+            .thenExecute(()->h.assertTrue(out(l,f.base(P),LowryPeople.ODILE),"Odile where she was laid"))
             .thenSucceed();
     }
 }
