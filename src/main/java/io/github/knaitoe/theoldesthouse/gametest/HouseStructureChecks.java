@@ -53,14 +53,19 @@ final class HouseStructureChecks {
     /**
      * 0.4.704: the chest of drawers and the hall stand are still in the hall once the whole house is built, facing into it. The
      * builder clears the cells in front of every doorway last, so a piece set in front of one is gone from every new house. 0.4.778:
-     * and the pay phone on the hall's wall and the mailbox on the porch, each facing its own way.
+     * and the mailbox on the porch, facing the street. 0.4.794 (owner): and no pay phone on the hall's wall.
      */
     private List<String> hallKeepsItsFurniture() {
         List<String> failures = new ArrayList<>();
         var pieces = new Object[][]{{io.github.knaitoe.theoldesthouse.house.HouseKeeping.DRAWERS, io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS, net.minecraft.core.Direction.EAST},
             {io.github.knaitoe.theoldesthouse.house.HouseKeeping.STAND, io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.HALL_STAND, net.minecraft.core.Direction.EAST},
-            {io.github.knaitoe.theoldesthouse.labyrinth.LowryKeepsakes.PHONE, io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.PAY_PHONE, io.github.knaitoe.theoldesthouse.labyrinth.LowryKeepsakes.PHONE_FACING},
             {io.github.knaitoe.theoldesthouse.labyrinth.LowryKeepsakes.MAILBOX, io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.MAILBOX, io.github.knaitoe.theoldesthouse.labyrinth.LowryKeepsakes.MAILBOX_FACING}};
+        var phone = io.github.knaitoe.theoldesthouse.labyrinth.LowryKeepsakes.PHONE;
+        BlockState wall = get(phone.getX(), phone.getY(), phone.getZ());
+        if (wall.is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.HOUSEHOLD_FURNITURE.get())
+                && wall.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.KIND) == io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.PAY_PHONE) {
+            failures.add("a pay phone on the hall's wall at " + rel(phone.getX(), phone.getY(), phone.getZ()));
+        }
         for (Object[] piece : pieces) {
             BlockPos at = (BlockPos) piece[0];
             BlockState state = get(at.getX(), at.getY(), at.getZ());

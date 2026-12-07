@@ -212,11 +212,8 @@ final class HouseInteriors {
         // 0.4.704: the hall stand beside it, which keeps one thing of each reader's for the cell door (HouseKeeping.STAND).
         c.set(HouseKeeping.STAND.getX(), HouseKeeping.STAND.getY(), HouseKeeping.STAND.getZ(),
                 HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.HALL_STAND, Direction.EAST));
-        // 0.4.778: a pay phone on the hall's wall and a mailbox on the porch, for what a reader keeps from Lowry Transfer
-        // (labyrinth.LowryKeepsakes, which fits them into a manor built before).
-        var phone = io.github.knaitoe.theoldesthouse.labyrinth.LowryKeepsakes.PHONE;
-        c.set(phone.getX(), phone.getY(), phone.getZ(), HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.PAY_PHONE,
-                io.github.knaitoe.theoldesthouse.labyrinth.LowryKeepsakes.PHONE_FACING));
+        // 0.4.778: a mailbox on the porch, for Walt's letter, kept from Lowry Transfer (labyrinth.LowryKeepsakes, which fits it into a
+        // manor built before). 0.4.794 (owner): the pay phone that stood on the hall's wall with it is gone.
         var mailbox = io.github.knaitoe.theoldesthouse.labyrinth.LowryKeepsakes.MAILBOX;
         c.set(mailbox.getX(), mailbox.getY(), mailbox.getZ(), HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.MAILBOX,
                 io.github.knaitoe.theoldesthouse.labyrinth.LowryKeepsakes.MAILBOX_FACING));

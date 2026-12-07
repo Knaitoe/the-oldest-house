@@ -19,9 +19,9 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
 /**
- * 0.4.778, Until Evening, part 8 (docs/UNTIL_EVENING_0_4_778.md): what a reader keeps. One quarter goes home with them; the pay phone in
- * the manor's hall takes it and rings four times; the mailbox on the porch takes Walt's letter until the next day; a manor built before
- * has both fitted once.
+ * 0.4.778, Until Evening, part 8 (docs/UNTIL_EVENING_0_4_778.md): what a reader keeps. One quarter goes home with them; the mailbox on
+ * the porch takes Walt's letter until the next day; a manor built before has it fitted once. 0.4.794 (owner): the pay phone on the hall's
+ * wall is gone: no manor is built with it, and one that has it has it taken out, once.
  */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening") @PrefixGameTestTemplate(false)
 public final class UntilEveningKeepsakeTests {
@@ -64,23 +64,6 @@ public final class UntilEveningKeepsakeTests {
         int mine=quarters(p,false);NativeTestPlayers.remove(p);
         h.assertTrue(mine==1,"one quarter kept: "+mine);h.succeed();
     }
-    /** The pay phone takes the quarter and rings four times; nobody picks up. */
-    @GameTest(template="empty",batch="until_evening_keepsake_phone",timeoutTicks=600)
-    public static void thePhoneRingsFourTimes(GameTestHelper h){
-        var p=NativeTestPlayers.survival(h,"until_evening_caller");var at=h.absolutePos(new BlockPos(1,2,1));
-        h.startSequence().thenExecute(()->{h.getLevel().setBlockAndUpdate(at,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.PAY_PHONE,Direction.WEST));
-                p.setItemInHand(InteractionHand.MAIN_HAND,LowryThings.quarters(1));
-                h.assertTrue(LowryKeepsakes.phone(p,at),"the phone takes the hand");h.assertTrue(p.getMainHandItem().isEmpty(),"the quarter is gone");
-                p.setItemInHand(InteractionHand.MAIN_HAND,LowryThings.quarters(1));})
-            .thenIdle(50)
-            .thenExecute(()->{LowryKeepsakes.phone(p,at);h.assertTrue(!p.getMainHandItem().isEmpty(),"while it rings a hand does nothing");
-                h.assertTrue(LowryKeepsakes.rang(p)==1,"the first ring: "+LowryKeepsakes.rang(p));})
-            .thenIdle(4*60+40-50)
-            .thenExecute(()->{h.assertTrue(LowryKeepsakes.rang(p)==4,"four rings: "+LowryKeepsakes.rang(p));h.assertTrue(last(p).equals("Nobody picks up."),"nobody picks up: "+last(p));
-                p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);LowryKeepsakes.phone(p,at);
-                h.assertTrue(last(p).equals("A pay phone. It takes quarters."),"no quarter: "+last(p));NativeTestPlayers.remove(p);})
-            .thenSucceed();
-    }
     /** Walt's letter posted: in the box, flag up, until the next House day; then gone. */
     @GameTest(template="empty",batch="until_evening_keepsake_post",timeoutTicks=200)
     public static void theLetterIsPosted(GameTestHelper h){
@@ -97,22 +80,30 @@ public final class UntilEveningKeepsakeTests {
         h.assertTrue(taken.equals("The box is empty, and the flag is down."),"taken the next day: "+taken);
         h.succeed();
     }
-    /** A manor built before: fitted once, only into empty cells, and never again. */
+    /** A manor built before: its mailbox fitted once, only into an empty cell, and never again. 0.4.794: no pay phone in a new manor's
+     * hall; one in an old manor's is taken out with the fitting, once. */
     @GameTest(template="empty",batch="until_evening_keepsake_fit",timeoutTicks=600)
     public static void oldManorsAreFittedOnce(GameTestHelper h){
         ServerLevel l=h.getLevel();BlockPos origin=h.absolutePos(BlockPos.ZERO).offset(48,8,48);
         HouseBuilder.build(l,origin);
         var phone=origin.offset(LowryKeepsakes.PHONE);var box=origin.offset(LowryKeepsakes.MAILBOX);
-        h.assertTrue(isA(l.getBlockState(phone),HouseholdFurnitureBlock.Kind.PAY_PHONE,Direction.WEST),"a new manor has its pay phone: "+l.getBlockState(phone));
-        h.assertTrue(isA(l.getBlockState(box),HouseholdFurnitureBlock.Kind.MAILBOX,Direction.NORTH),"and its mailbox: "+l.getBlockState(box));
-        l.setBlockAndUpdate(phone,Blocks.AIR.defaultBlockState());l.setBlockAndUpdate(box,Blocks.AIR.defaultBlockState());
-        LabyrinthData.get(l.getServer()).setStateEntry(LowryKeepsakes.FITTED,l.dimension().location().toString(),new CompoundTag());
+        h.assertFalse(isPhone(l.getBlockState(phone)),"no pay phone in a new manor's hall: "+l.getBlockState(phone));
+        h.assertTrue(isA(l.getBlockState(box),HouseholdFurnitureBlock.Kind.MAILBOX,Direction.NORTH),"its mailbox: "+l.getBlockState(box));
+        // An old manor: the pay phone on the hall's wall, no mailbox, never fitted.
+        l.setBlockAndUpdate(phone,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.PAY_PHONE,Direction.WEST));l.setBlockAndUpdate(box,Blocks.AIR.defaultBlockState());
+        var d=LabyrinthData.get(l.getServer());var key=l.dimension().location().toString();
+        d.setStateEntry(LowryKeepsakes.FITTED,key,new CompoundTag());d.setStateEntry(LowryKeepsakes.UNFITTED,key,new CompoundTag());
         LowryKeepsakes.fit(l,origin);
-        h.assertTrue(isA(l.getBlockState(phone),HouseholdFurnitureBlock.Kind.PAY_PHONE,Direction.WEST),"fitted: the pay phone, facing into the hall: "+l.getBlockState(phone));
+        h.assertTrue(l.getBlockState(phone).isAir(),"the pay phone taken out: "+l.getBlockState(phone));
         h.assertTrue(isA(l.getBlockState(box),HouseholdFurnitureBlock.Kind.MAILBOX,Direction.NORTH),"fitted: the mailbox, facing the street: "+l.getBlockState(box));
-        l.setBlockAndUpdate(phone,Blocks.AIR.defaultBlockState());LowryKeepsakes.fit(l,origin);
-        h.assertTrue(l.getBlockState(phone).isAir(),"never again: "+l.getBlockState(phone));
+        l.setBlockAndUpdate(box,Blocks.AIR.defaultBlockState());l.setBlockAndUpdate(phone,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.PAY_PHONE,Direction.WEST));
+        LowryKeepsakes.fit(l,origin);
+        h.assertTrue(l.getBlockState(box).isAir(),"never again: "+l.getBlockState(box));
+        h.assertTrue(isPhone(l.getBlockState(phone)),"nor taken out again (a phone a reader set there is theirs)");
         h.succeed();
+    }
+    static boolean isPhone(net.minecraft.world.level.block.state.BlockState s){
+        return s.is(HouseBlocks.HOUSEHOLD_FURNITURE.get())&&s.getValue(HouseholdFurnitureBlock.KIND)==HouseholdFurnitureBlock.Kind.PAY_PHONE;
     }
     static boolean isA(net.minecraft.world.level.block.state.BlockState s,HouseholdFurnitureBlock.Kind kind,Direction facing){
         return s.is(HouseBlocks.HOUSEHOLD_FURNITURE.get())&&s.getValue(HouseholdFurnitureBlock.KIND)==kind&&s.getValue(HouseholdFurnitureBlock.FACING)==facing;
