@@ -308,6 +308,29 @@ public final class LowryTexts {
     /** Short of a call's quarters. */
     public static String callShort(int n){return n==1?"It takes a quarter.":"It takes "+n+" quarters now.";}
     /** The kiosk's clerk, in turn. */
+    /** 0.4.792: what each of the six says, unasked, to a reader sat beside them on the coach (LowryBusTalk), by who: Walt, Ro and Mrs.
+     * Tran one line and no more; Odile hers, spaced out; Benny his, on and on, the first once and the rest round again. */
+    public static final String[][] SEATMATE={
+        {"You don't mind if I write. I'm a slow hand, and there's a lot to put down."},
+        {"Oh, hi. Sit, sit. I'm reading the same page of my pharmacology book for the fifth time.",
+            "My mom keeps texting me the weather, like I can't see it out the window.",
+            "If you want to sleep, I'll wake you at the stop. I'm up anyway. Exams do that to you."},
+        {"You got the seat next to me. Fair warning, I talk. Marisol says I could talk to a fence post and it'd answer just to shut me up.",
+            "That's the ridge behind my mother's place. I've drawn it forty times. The left side always comes out like a dog lying down.",
+            "I do heating and cooling, mostly. Rooftop units. You would not believe what lives up on a roof in July.",
+            "This heater blows on my ankles and nowhere else. I could fix it in ten minutes if they'd let me at the panel.",
+            "Marisol makes a sign every time I come home. Big letters. Last time it said WELCOME HOME BEN with the N backwards. On purpose, she says.",
+            "My cousin got married in a snowstorm once. Half the guests never made it. The cake came on a snowmobile.",
+            "I had a sandwich in Billings. Egg salad. I'm still deciding whether that was a mistake.",
+            "They say evening, they mean tomorrow. They say tomorrow, they mean the day after. I've ridden these lines before.",
+            "I counted the reflectors on the posts for a while. Lost count somewhere past three hundred. Can't see them now anyway.",
+            "My dad drove a plow for the county for twenty years. He'd say this is nothing. He said that every time, and then it was something.",
+            "Every winter I tell myself I'll learn the guitar. I've got a guitar. It's very nice. Nobody has ever played it.",
+            "The boy back there has been watching the window like it's television. Same show on every channel.",
+            "You ever been to Lowry? Me neither. It's supposed to be a nice station. Big windows.",
+            "Where was I. The sign. No, I told you the sign. The ridge, then."},
+        {"Seat's free. I'm not dealing you in."},
+        {"Quietly, please. He's nearly asleep."}};
     public static final String[] CLERK={"Exact change if you can manage it.","Roads are closed past Lowry. They'll have you in by midnight."};
     /** Rudd on day 2, the first time a reader comes to him: a bar from his bus's machine, and what he says to a yes or a no. */
     public static final String RUDD_OFFER="Go on. Ours had a whole row of these.",TAKE_IT="Take it",NO_THANKS="No, thanks",

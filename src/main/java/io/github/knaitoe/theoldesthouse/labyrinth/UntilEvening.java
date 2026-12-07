@@ -61,6 +61,9 @@ public final class UntilEvening {
         LowryRide.Leg leg=LowryRide.Leg.TO_KIOSK;long legStart,doorShutAt=-1;
         /** Where each reader last stood aboard, from the origin of the coach they were in. */
         final Map<UUID,Vec3> at=new HashMap<>();
+        /** 0.4.792: who each reader sat on the coach sits beside and when they next speak (LowryBusTalk), and how many lines each of
+         * the coach has said to each reader. Kept for the ride only. */
+        final Map<UUID,long[]> bus=new HashMap<>();final Map<UUID,int[]> busSaid=new HashMap<>();
         /** Whether K's and B's front doors stand open, as this copy last set them. */
         boolean kioskOpen,bayOpen;
         /** The readers who have stepped down onto the bay, and whether the bay doors have rolled down behind them. */
@@ -407,7 +410,7 @@ public final class UntilEvening {
     /** 0.4.777: a reader who walked the cut (LowryOut) off the stay's roll, and out of whatever else it keeps of them. */
     static void letGo(Run r,UUID id){
         for(var set:List.of(r.roll,r.committed,r.down,r.table,r.stood,r.watchers,r.kept,r.boarded,r.offered))set.remove(id);
-        r.at.remove(id);r.laid.remove(id);r.cutAt.remove(id);
+        r.at.remove(id);r.laid.remove(id);r.cutAt.remove(id);r.bus.remove(id);r.busSaid.remove(id);
     }
     /** A reader comes in: the copy's ride begins if it has none, and the reader is put aboard the coach the ride is in. */
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
@@ -490,6 +493,8 @@ public final class UntilEvening {
                 if(r.leg==LowryRide.Leg.OUT)r.legStart++;
             }else r.empty=0;
             ride(l,r,in,now);
+            // 0.4.792: whoever a reader sits beside on the coach (LowryBusTalk).
+            LowryBusTalk.tick(l,r,in);
             // 0.4.777: the bus out (LowryOut); once the last reader on the roll is out the stay is over.
             LowryOut.tick(l,r,in);if(r.ended){reset(l,r);RUNS.remove(r.base.asLong());continue;}
             if(r.bayDown&&LowryPeople.walker(l,r,in))save(l,r);
