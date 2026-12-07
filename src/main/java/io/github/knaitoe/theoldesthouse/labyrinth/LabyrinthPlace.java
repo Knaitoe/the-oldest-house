@@ -780,6 +780,8 @@ public enum LabyrinthPlace {
     FIRE_DOORS("fire_doors",Kind.GRAY,267,new BoundingBox(-4,-1,-54,3,4,0),grayDoors(0,0,-54)),
     /** 0.4.805, the Rainward Fence (RainwardFence). */
     RAINWARD_FENCE("rainward_fence",Kind.GRAY,268,new BoundingBox(-12,-3,-47,12,12,0),grayDoors(0,0,-47)),
+    /** 0.4.806, the submerged doorway (SubmergedDoorway). */
+    SUBMERGED_DOORWAY("submerged_doorway",Kind.GRAY,269,new BoundingBox(-8,-7,-27,8,5,0),grayDoors(0,-2,-27)),
     /** 0.4.749, the waxworks (Waxworks, docs/WAXWORKS_0_4_749.md): Merriman's Wax Museum after closing, the staff corridor, the security
      * office under its six monitors, the ring corridor and five dark galleries of figures (WaxSite). This part, the place. Not dealt until part 2. */
     WAXWORKS("waxworks",Kind.RECURRING,259,new BoundingBox(WaxSite.WEST,WaxSite.BOTTOM,WaxSite.NORTH,WaxSite.EAST,WaxSite.TOP,0),literaryEntry()),

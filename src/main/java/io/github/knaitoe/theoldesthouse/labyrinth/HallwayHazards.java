@@ -62,6 +62,7 @@ public final class HallwayHazards {
                 case SOFT_LANDING -> SoftLanding.tick(level,base,room,entry.getValue());
                 case FIRE_DOORS -> FireDoors.tick(level,base,room,entry.getValue());
                 case RAINWARD_FENCE -> RainwardFence.tick(level,base,room,clock,entry.getValue());
+                case SUBMERGED_DOORWAY -> SubmergedDoorway.tick(level,base,room,clock,entry.getValue());
                 default -> {}
             }
             data.setStateEntry(STATE,key(base),room);

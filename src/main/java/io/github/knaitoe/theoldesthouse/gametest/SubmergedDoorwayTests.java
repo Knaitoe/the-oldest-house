@@ -1,0 +1,140 @@
+package io.github.knaitoe.theoldesthouse.gametest;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.*;
+import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.*;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Interaction;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.*;
+
+/** 0.4.806, the submerged doorway: the ledge, the room and the doorway; the current and the furniture lodging; tying, pushing and
+ * pulling; and air. */
+@GameTestHolder(TheOldestHouse.MOD_ID+"_exploration") @PrefixGameTestTemplate(false)
+public final class SubmergedDoorwayTests {
+    private SubmergedDoorwayTests(){}
+    private static final LabyrinthPlace P=LabyrinthPlace.SUBMERGED_DOORWAY;
+    private static final class Fixture implements AutoCloseable {
+        final GameTestHelper h;final ServerLevel level;final BlockPos origin,base;final CompoundTag room=new CompoundTag();
+        final HouseSavedData oldHouse;final LabyrinthData oldData;final NativeTestChunks chunks=new NativeTestChunks();final List<ServerPlayer> readers=new ArrayList<>();
+        Fixture(GameTestHelper h,int at){
+            this.h=h;origin=new BlockPos(at,80,at);var server=h.getLevel().getServer();level=HouseTestLevel.get(server,NovelRooms.dimension(P));
+            oldHouse=HouseSavedData.get(server);oldData=LabyrinthData.get(server);
+            var house=new HouseSavedData();house.markSpawned(origin);house.markInteriorInitialized();
+            var store=server.overworld().getDataStorage();store.set("the_oldest_house",house);store.set("the_oldest_house_labyrinth",new LabyrinthData());
+            base=LabyrinthPlaces.base(origin,P);var r=P.room();
+            chunks.hold(level,new AABB(base.getX()+r.minX()-2,base.getY()+r.minY()-2,base.getZ()+r.minZ()-2,base.getX()+r.maxX()+3,base.getY()+r.maxY()+3,base.getZ()+18));
+        }
+        ServerPlayer reader(String name,double x,double y,double z){var p=NativeTestPlayers.survival(h,name);readers.add(p);p.teleportTo(level,base.getX()+x,base.getY()+y,base.getZ()+z,180,0);p.setNoGravity(true);
+            p.hasChangedDimension();p.invulnerableTime=0;
+            try{var f=ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");f.setAccessible(true);f.setInt(p,0);}catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+            return p;}
+        /** Turns the current and lets the heading piece lodge. */
+        void turnAndSettle(){SubmergedDoorway.turn(level,base,room);for(int t=0;t<600;t++)SubmergedDoorway.drift(level,base,room);}
+        List<Entity> shown(){return level.getEntities((Entity)null,new AABB(base).inflate(30),e->e.getTags().contains(SubmergedDoorway.TAG));}
+        void run(Runnable r){h.startSequence().thenWaitUntil(()->h.assertTrue(chunks.ready(),"resident")).thenExecute(()->{try{HallwayVariants.build(level,base,P);r.run();}finally{for(var e:shown())e.discard();close();}}).thenSucceed();}
+        @Override public void close(){for(var p:readers)NativeTestPlayers.remove(p);chunks.close();var store=level.getServer().overworld().getDataStorage();store.set("the_oldest_house",oldHouse);store.set("the_oldest_house_labyrinth",oldData);}
+    }
+
+    /** "A flooded passage with a visible air pocket beyond a low doorway", "give them a retreat": a dry ledge with rope on hooks; the room
+     * flooded to its ceiling; a doorway a block high; the lit landing in the air beyond; and the furniture afloat, there to be seen. */
+    @GameTest(template="empty",batch="sunk_room",timeoutTicks=600)
+    public static void theLedgeTheRoomAndTheDoorway(GameTestHelper h){
+        var f=new Fixture(h,157000);
+        f.run(()->{
+            h.assertTrue(HallwayVariants.hazard(P)&&HallwayVariants.firstDepth(P)==10&&HallwayVariants.weight(P,10)==7&&TrialMarks.name(P).equals("the doorway under the water"),"a mid hazard with its own mark");
+            var l=f.level;var b=f.base;
+            h.assertTrue(l.getBlockState(b.offset(0,0,-2)).isAir()&&l.getBlockState(b.offset(0,-1,-2)).isSolid(),"the ledge is dry, a floor under it");
+            h.assertTrue(l.getFluidState(b.offset(0,-1,-5)).isSource()&&l.getBlockState(b.offset(0,0,-5)).isAir(),"the step down into the water at its edge");
+            h.assertTrue(l.getFluidState(b.offset(0,-1,-12)).isSource()&&l.getBlockState(b.offset(3,0,-12)).isSolid(),"the room is flooded to its ceiling");
+            for(int x:SubmergedDoorway.DOORWAY)h.assertTrue(l.getFluidState(b.offset(x,SubmergedDoorway.DOOR_Y,SubmergedDoorway.WALL)).isSource()&&l.getBlockState(b.offset(x,SubmergedDoorway.DOOR_Y+1,SubmergedDoorway.WALL)).isSolid(),"a doorway a block high: "+x);
+            h.assertTrue(l.getBlockState(b.offset(2,SubmergedDoorway.DOOR_Y,SubmergedDoorway.WALL)).isSolid(),"and no wider");
+            h.assertTrue(l.getBlockState(b.offset(0,-2,-24)).isAir()&&l.getBlockState(b.offset(0,1,-24)).is(Blocks.LANTERN),"beyond, air and a lit landing");
+            var p=f.reader("sunk_rope",.5,0,-2.5);
+            h.assertTrue(SubmergedDoorway.rope(f.room,SubmergedDoorway.HOOKS[0],p)&&!SubmergedDoorway.rope(f.room,SubmergedDoorway.HOOKS[0],p)&&p.getInventory().countItem(Items.LEAD)==1,"a rope from a hook, once");
+            SubmergedDoorway.show(l,b,f.room);
+            var shown=f.shown();
+            long looks=shown.stream().filter(e->e instanceof Display.BlockDisplay).count(),boxes=shown.stream().filter(e->e instanceof Interaction).count();
+            h.assertTrue(looks==SubmergedDoorway.PIECES.length+2&&boxes==SubmergedDoorway.PIECES.length,"four pieces afloat, the weed and the lamp: "+looks+" "+boxes);
+            SubmergedDoorway.show(l,b,f.room);h.assertTrue(f.shown().size()==shown.size(),"shown once");
+            for(var e:shown)if(e instanceof Interaction box){int i=SubmergedDoorway.index(box);var at=SubmergedDoorway.where(f.room,i);
+                h.assertTrue(i>=0&&Math.abs(box.getX()-b.getX()-at.x)<.01&&Math.abs(box.getZ()-b.getZ()-at.z)<.01,"each box is where its piece is");}
+        });
+    }
+
+    /** "Floating furniture gradually obstructs the opening as the water moves", "unmistakable signs of the current": the current turns,
+     * carries free pieces and a swimmer its way, and at each turn one more piece lodges in the doorway until it is shut. */
+    @GameTest(template="empty",batch="sunk_current",timeoutTicks=600)
+    public static void theCurrentShutsTheDoorway(GameTestHelper h){
+        var f=new Fixture(h,158000);
+        f.run(()->{
+            var l=f.level;var b=f.base;
+            int dir=SubmergedDoorway.current(f.room);var before=SubmergedDoorway.where(f.room,3);
+            SubmergedDoorway.drift(l,b,f.room);
+            h.assertTrue(Math.abs(SubmergedDoorway.where(f.room,3).x-before.x-dir*SubmergedDoorway.DRIFT)<1e-6,"a free piece goes with the current");
+            var p=f.reader("sunk_swimmer",.5,-3,-12.5);p.setDeltaMovement(Vec3.ZERO);
+            SubmergedDoorway.swimmer(l,b,f.room,p);h.assertTrue(Math.signum(p.getDeltaMovement().x)==dir,"and so does a swimmer: "+p.getDeltaMovement());
+            for(int n=1;n<=SubmergedDoorway.DOORWAY.length;n++){
+                f.turnAndSettle();
+                h.assertTrue(SubmergedDoorway.current(f.room)==(n%2==1?-dir:dir),"the current turns: "+n);
+                h.assertTrue(SubmergedDoorway.lodged(f.room)==n,"one more lodged each turn: "+SubmergedDoorway.lodged(f.room));
+            }
+            h.assertTrue(SubmergedDoorway.shut(f.room),"until the doorway is shut");
+            for(int x:SubmergedDoorway.DOORWAY)h.assertTrue(l.getBlockState(b.offset(x,SubmergedDoorway.DOOR_Y,SubmergedDoorway.WALL)).is(Blocks.BARRIER),"nothing gets past: "+x);
+            f.turnAndSettle();h.assertTrue(SubmergedDoorway.lodged(f.room)==SubmergedDoorway.DOORWAY.length,"the last piece has nowhere left to lodge");
+        });
+    }
+
+    /** "Players can secure furniture before swimming through or move it underwater at greater risk": rope ties a piece to a ring for good;
+     * a push moves one, for air; a lodged piece comes clear in two pulls, each for air. */
+    @GameTest(template="empty",batch="sunk_hands",timeoutTicks=600)
+    public static void tyingPushingAndPulling(GameTestHelper h){
+        var f=new Fixture(h,159000);
+        f.run(()->{
+            var l=f.level;var b=f.base;var p=f.reader("sunk_hands",.5,-3,-10.5);
+            p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.LEAD));
+            h.assertTrue(SubmergedDoorway.use(l,b,f.room,0,p,p.getMainHandItem())&&SubmergedDoorway.mode(f.room,0)==SubmergedDoorway.TIED&&p.getMainHandItem().isEmpty(),"rope ties the armchair");
+            h.assertTrue(SubmergedDoorway.secured(f.room,p.getUUID()),"the reader has secured something");
+            var tied=SubmergedDoorway.where(f.room,0);var ring=SubmergedDoorway.RINGS[SubmergedDoorway.slot(f.room,0)];
+            h.assertTrue(Math.abs(tied.z-(ring[1]+.5))<.01,"at a ring on the wall");
+            for(int n=0;n<6;n++)f.turnAndSettle();
+            h.assertTrue(SubmergedDoorway.mode(f.room,0)==SubmergedDoorway.TIED&&SubmergedDoorway.where(f.room,0).equals(tied),"a tied piece stays put, turn after turn");
+            h.assertTrue(SubmergedDoorway.lodged(f.room)==SubmergedDoorway.DOORWAY.length,"the others lodge");
+            int lodged=1;
+            p.setAirSupply(p.getMaxAirSupply());
+            h.assertTrue(SubmergedDoorway.use(l,b,f.room,lodged,p,ItemStack.EMPTY)&&SubmergedDoorway.mode(f.room,lodged)==SubmergedDoorway.LODGED&&p.getAirSupply()==p.getMaxAirSupply()-SubmergedDoorway.COST,"a pull, for air");
+            int cell=SubmergedDoorway.DOORWAY[SubmergedDoorway.slot(f.room,lodged)];
+            h.assertTrue(SubmergedDoorway.use(l,b,f.room,lodged,p,ItemStack.EMPTY)&&SubmergedDoorway.mode(f.room,lodged)==SubmergedDoorway.FREE&&p.getAirSupply()==p.getMaxAirSupply()-2*SubmergedDoorway.COST,"the second has it clear");
+            h.assertTrue(l.getFluidState(b.offset(cell,SubmergedDoorway.DOOR_Y,SubmergedDoorway.WALL)).isSource(),"and that cell of the doorway is open again");
+            p.setYRot(-90);p.setXRot(0);var at=SubmergedDoorway.where(f.room,lodged);
+            h.assertTrue(SubmergedDoorway.use(l,b,f.room,lodged,p,ItemStack.EMPTY)&&SubmergedDoorway.where(f.room,lodged).x>at.x+1,"a free piece is pushed the way the reader faces");
+            h.assertTrue(p.getAirSupply()==Math.max(0,p.getMaxAirSupply()-3*SubmergedDoorway.COST),"for air");
+        });
+    }
+
+    /** "At greater risk": a swimmer whose air runs out is washed back to the ledge, for two hearts, never the last. */
+    @GameTest(template="empty",batch="sunk_air",timeoutTicks=600)
+    public static void outOfAirBackToTheLedge(GameTestHelper h){
+        var f=new Fixture(h,160000);
+        f.run(()->{
+            var l=f.level;var b=f.base;var p=f.reader("sunk_air",.5,-3,-15.5);p.setHealth(20F);
+            p.setAirSupply(5);SubmergedDoorway.swimmer(l,b,f.room,p);h.assertTrue(p.getZ()<b.getZ()-10,"with air left, still swimming");
+            p.setAirSupply(0);SubmergedDoorway.swimmer(l,b,f.room,p);
+            h.assertTrue(Math.abs(p.getZ()-(b.getZ()-2.5))<.01&&Math.abs(p.getY()-b.getY())<.01,"washed back to the ledge");
+            h.assertTrue(p.getHealth()==20F-SubmergedDoorway.BLOW&&p.getAirSupply()==p.getMaxAirSupply(),"two hearts, and breath again: "+p.getHealth());
+            p.teleportTo(l,b.getX()+.5,b.getY()-3,b.getZ()-15.5,0,0);p.setHealth(2F);p.invulnerableTime=0;p.setAirSupply(0);
+            SubmergedDoorway.swimmer(l,b,f.room,p);h.assertTrue(p.getHealth()==1F&&p.isAlive(),"never the last heart");
+        });
+    }
+}
