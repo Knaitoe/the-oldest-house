@@ -128,10 +128,10 @@ public final class UntilEveningWatchTests {
             .thenExecute(()->{
                 var l=f.level(P);var b=f.base(P);var p=c[0];
                 UntilEvening.dawnNow(l,b);h.assertTrue(LowryWatch.gilHurt(b)==1,"Gil beaten, unwatched: "+LowryWatch.gilHurt(b));
-                var box=LowryBox.box(b);int was=LowryBox.count(box),held=UntilEveningBoxTests.held(p);
+                // 0.4.788: day 7's ration set out first (LowryRation), so what the box loses in the night is Ro's alone.
+                LowryRation.setOut(l,b);var box=LowryBox.box(b);int was=LowryBox.count(box);
                 UntilEvening.dawnNow(l,b);
-                int ration=UntilEveningBoxTests.held(p)-held;for(int w:UntilEveningBoxTests.ASHBY)ration+=UntilEveningBoxTests.things(f,w);
-                h.assertTrue(LowryBox.count(box)==was-ration-1,"one fewer than the ration left: "+was+", "+ration+", "+LowryBox.count(box));})
+                h.assertTrue(LowryBox.count(box)==was-1,"one fewer: "+was+" to "+LowryBox.count(box));})
             .thenSucceed();
     }
 

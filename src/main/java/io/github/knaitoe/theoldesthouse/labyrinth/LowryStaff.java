@@ -118,6 +118,8 @@ public final class LowryStaff {
     static void letIn(ServerLevel l,UntilEvening.Run r){if(!broken(r)&&!open(l,r))set(l,r,true);r.doorOpenAt=r.now;}
 
     /** Whether a reader has a place at Rudd's table. */
+    /** For tests: a reader seated at Rudd's table, as if they had sat down. */
+    public static void seat(BlockPos b,UUID id){var r=UntilEvening.run(b);if(r!=null)r.table.add(id);}
     public static boolean atTable(BlockPos b,UUID id){var r=UntilEvening.run(b);return r!=null&&r.table.contains(id);}
     /** Whether a reader has ever taken more than their share: from the box, from a lap, or from another camp. */
     static boolean tookMore(CompoundTag own){return own.getInt("TookMore")>0||!own.getCompound("TookFrom").isEmpty()||!own.getCompound("Stole").isEmpty();}

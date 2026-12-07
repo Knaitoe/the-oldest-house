@@ -149,22 +149,24 @@ public final class LowryBox {
     static void blows(ServerLevel l,UntilEvening.Run r){
         for(var it=r.blows.iterator();it.hasNext();){var b=it.next();if(r.now<b[0])continue;it.remove();l.playSound(null,BlockPos.of(b[1]),LowryRegistry.BLOW.get(),net.minecraft.sounds.SoundSource.PLAYERS,1F,.9F+l.random.nextFloat()*.2F);}
     }
+    /** 0.4.775: a morning owed for a theft, at the dawn into days 4 to 17: nothing is set out, and the camp's day, its living and its
+     * {@code readers} readers, goes from its box to the camp stolen from. True when the morning was owed. */
+    static boolean owe(UntilEvening.Run r,int readers){
+        if(r.box==null||r.day<2||r.day>=UntilEvening.LAST||r.owed.isEmpty())return false;
+        int n=r.day<4?2:1;var to=stock(r,r.owed.remove(0));
+        for(int i=0;i<n*(LowryDeaths.living(r,LowryPeople.Camp.ASHBY,SIX)+readers);i++){var s=take(r.box);if(s.isEmpty())break;if(to!=null)to.addItem(s);}
+        r.hungry=r.day;return true;
+    }
     /**
-     * The morning ration, at the dawn into days 4 to 17 (indexes 2 to 6): two things each on days 4 and 7, one from day 10. Shares are filled
-     * in turn, each thing from the kind there is most of: Daniel, Mrs. Tran, Walt, the readers woken (by the roll), Benny, Ro, and Odile last,
-     * whose share is set in Walt's lap. A share the box cannot fill is short, or missing. Returns the readers' shares, for the caller to put in
-     * their hands as they wake.
+     * The morning ration as Odile sets it out, on days 4 to 17 (indexes 2 to 6): two things each on days 4 and 7, one from day 10. Shares
+     * are filled in turn, each thing from the kind there is most of: Daniel, Mrs. Tran, Walt, the readers there (by the roll), Benny, Ro, and
+     * Odile last, whose share is set in Walt's lap. A share the box cannot fill is short, or missing. Returns the readers' shares, for the
+     * caller to put in their hands. 0.4.788: no longer at the dawn, but when no reader has set it (LowryRation).
      */
     static Map<UUID,List<ItemStack>> ration(ServerLevel l,UntilEvening.Run r,List<ServerPlayer> woken){
         var got=new LinkedHashMap<UUID,List<ItemStack>>();
         if(r.box==null||r.day<2||r.day>=UntilEvening.LAST)return got;
         int n=r.day<4?2:1;
-        // 0.4.775: a morning owed for a theft: nothing is set out, and the camp's day goes from its box to the camp stolen from.
-        if(!r.owed.isEmpty()){
-            var to=stock(r,r.owed.remove(0));
-            for(int i=0;i<n*(LowryDeaths.living(r,LowryPeople.Camp.ASHBY,SIX)+woken.size());i++){var s=take(r.box);if(s.isEmpty())break;if(to!=null)to.addItem(s);}
-            r.hungry=r.day;return got;
-        }
         // 0.4.776: the dead get no share (LowryDeaths).
         fill(r,LowryPeople.DANIEL,n);fill(r,LowryPeople.TRAN,n);fill(r,LowryPeople.WALT,n);
         for(var p:woken){var mine=new ArrayList<ItemStack>();for(int i=0;i<n;i++){var s=take(r.box);if(s.isEmpty())break;mine.add(s);}got.put(p.getUUID(),mine);}
@@ -173,6 +175,14 @@ public final class LowryBox {
         if(!LowryDeaths.gone(r,LowryPeople.ODILE))fill(r,LowryPeople.WALT,n);
         shares(l,r);
         return got;
+    }
+    /** 0.4.788 (LowryRation): without Odile, a morning nobody set: the living six, hungriest first (cast order between equals), take one
+     * thing each in turn, {@code n} times round, while the box lasts. */
+    static void hungriest(UntilEvening.Run r,int n){
+        if(r.box==null)return;
+        var order=new ArrayList<Integer>();for(int w=0;w<SIX;w++)if(!LowryDeaths.gone(r,w))order.add(w);
+        order.sort(java.util.Comparator.comparingInt(w->r.need[w]));
+        for(int k=0;k<n;k++)for(int w:order){var s=take(r.box);if(s.isEmpty())return;r.share.get(w).add(s);}
     }
     private static void fill(UntilEvening.Run r,int who,int n){
         if(LowryDeaths.gone(r,who))return;
@@ -268,9 +278,10 @@ public final class LowryBox {
     /** A hand on the box opens it, as a chest of three rows titled "The box". */
     static boolean open(ServerPlayer p,UntilEvening.Run r){return open(p,r,LowryPeople.Camp.ASHBY);}
     /** 0.4.775: a hand on any camp's box. Another camp's, if one of the other camps sees the reader, is caught at instead, and opens
-     * nothing. */
+     * nothing. 0.4.788: the camp's own, while the morning's ration is still to be set, shows the ration instead (LowryRation). */
     static boolean open(ServerPlayer p,UntilEvening.Run r,LowryPeople.Camp c){
         var box=stock(r,c);if(box==null)return false;
+        if(c==LowryPeople.Camp.ASHBY&&LowryRation.open(p,r))return true;
         if(c!=LowryPeople.Camp.ASHBY){int w=sees(p,r,c);if(catches(w)){caught(p,r,c,w);return true;}}
         p.openMenu(new SimpleMenuProvider((id,inv,who)->new Menu(id,inv,r,c,box),Component.literal(LowryTexts.boxTitle(c))));
         return true;

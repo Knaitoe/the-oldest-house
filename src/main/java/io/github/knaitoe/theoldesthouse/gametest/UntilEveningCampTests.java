@@ -34,8 +34,16 @@ public final class UntilEveningCampTests {
     @AfterBatch(batch="until_evening_camp_count_handed") public static void countHanded(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_camp_count_says") public static void countSays(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_camp_count_any") public static void countAny(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_ration_panel") public static void rationPanel(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_ration_set") public static void rationSet(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_ration_odile") public static void rationOdile(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_ration_hungriest") public static void rationHungriest(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_ration_first") public static void rationFirst(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_ration_refused") public static void rationRefused(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_ration_table") public static void rationTable(ServerLevel l){UntilEveningTests.close();}
 
-    static void dawns(LiteraryTests.Fixture f,int n){for(int i=0;i<n;i++)UntilEvening.dawnNow(f.level(P),f.base(P));}
+    /** {@code n} dawns, each morning's ration set out as Odile would (LowryRation). */
+    static void dawns(LiteraryTests.Fixture f,int n){for(int i=0;i<n;i++){UntilEvening.dawnNow(f.level(P),f.base(P));LowryRation.setOut(f.level(P),f.base(P));}}
     /** The stay's run as saved, by the copy. */
     static net.minecraft.nbt.CompoundTag saved(LiteraryTests.Fixture f){return LabyrinthData.get(f.level(P).getServer()).state("until_evening_ride").getCompound(Long.toString(f.base(P).asLong()));}
     /** The copy let go from memory and brought back by the reader, as when everyone left and one came back. */
@@ -86,6 +94,7 @@ public final class UntilEveningCampTests {
         h.assertTrue(LowryCamp.regard(9,LowryCamp.GIVEN)==10&&LowryCamp.regard(-8,LowryCamp.ROBBED)==-10,"held to ten either way");
         var j=LowryCamp.judge(new int[]{2,2,0,4});
         h.assertTrue(j[0]==0&&j[1]==0&&j[2]==LowryCamp.SHORT&&j[3]==LowryCamp.MORE,"short and more against the mean: "+java.util.Arrays.toString(j));
+        var none=LowryCamp.judge(new int[]{1,1,1,1,1,1,0});h.assertTrue(none[6]==LowryCamp.SHORT&&none[0]==0,"nothing at all is short: "+java.util.Arrays.toString(none));
         h.assertTrue(java.util.Arrays.equals(LowryCamp.even(5,4,2),new int[]{2,2,1,0}),"even shares while the box lasts");
         h.succeed();
     }
@@ -176,7 +185,7 @@ public final class UntilEveningCampTests {
                     h.assertTrue(LowryBox.need(b,w)>=1&&LowryHours.warmth(b,w)>=1,LowryTexts.NAMES[w]+" above nothing: "+LowryBox.need(b,w)+", "+LowryHours.warmth(b,w));}})
             .thenSucceed();
     }
-    /** A stay saved before the camp was simulated, its keys missing, comes back with warmth full and no fire lit. */
+    /** A stay saved before the camp was simulated, its keys missing, comes back with warmth full, no fire lit and no second ration. */
     @GameTest(template="empty",batch="until_evening_camp_old_save",timeoutTicks=4000)
     public static void aStaySavedBeforeKeepsItsMorning(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
@@ -188,7 +197,8 @@ public final class UntilEveningCampTests {
                 UntilEvening.forget(l,b);var own=f.own(c[0],P);UntilEvening.arrive(c[0],b,own);LiteraryVignettes.save(f.data(),c[0].getUUID(),P,own);
                 h.assertTrue(UntilEvening.running(b)&&UntilEvening.day(b)==2,"back on day 4");
                 for(int w=0;w<6;w++)h.assertTrue(LowryHours.warmth(b,w)==LowryCamp.MAX,"warm: "+w);
-                h.assertTrue(LowryFire.heat(b)==-1,"no fire lit");})
+                h.assertTrue(LowryFire.heat(b)==-1,"no fire lit");
+                h.assertFalse(LowryRation.due(b),"no second ration for a morning the old dawn set out");})
             .thenSucceed();
     }
     /** The camp is kept with the stay: a copy let go from memory mid-day comes back with the quarter it had reached, the dying still
@@ -403,6 +413,128 @@ public final class UntilEveningCampTests {
                 for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(LowryRegistry.COUNT.get())){var s=inv.getItem(i);inv.setItem(i,net.minecraft.world.item.ItemStack.EMPTY);p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,s);break;}
                 var text=page(p);
                 h.assertTrue(!first[0].isEmpty()&&text.equals(first[0]),"the same page: "+text+" / "+first[0]);})
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ Task 6: the ration
+    /** Two dawns into day 4, with nobody setting the ration. */
+    static void toFour(LiteraryTests.Fixture f,ServerPlayer... c){
+        var l=f.level(P);UntilEvening.dawnNow(l,f.base(P));UntilEvening.dawnNow(l,f.base(P));for(var p:c)if(p.isSleeping())p.stopSleeping();
+    }
+    /** On day 4 a hand on the camp's box is shown the ration, and nothing opens; once it is set, the box opens as before. */
+    @GameTest(template="empty",batch="until_evening_camp_ration_panel",timeoutTicks=4000)
+    public static void theBoxOpensThePanelInTheMorning(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"ration_panel")
+            .thenExecute(()->{toFour(f,c);var p=c[0];var b=f.base(P);var at=UntilEveningBoxTests.box(f);
+                h.assertTrue(UntilEvening.day(b)==2&&LowryRation.due(b),"due on day 4");
+                p.teleportTo(f.level(P),at.getX()+1.5,at.getY(),at.getZ()+.5,java.util.Set.of(),90,30);
+                h.assertTrue(UntilEveningBoxTests.open(f,p),"the hand taken");
+                h.assertTrue(p.containerMenu==p.inventoryMenu,"the ration, not the box");
+                LowryRation.setOut(f.level(P),b);h.assertFalse(LowryRation.due(b),"set out");
+                h.assertTrue(UntilEveningBoxTests.open(f,p)&&p.containerMenu!=p.inventoryMenu,"the box opens as before");
+                p.closeContainer();})
+            .thenSucceed();
+    }
+    /** The reader sets the ration as they will: three to the boy, one to his mother, two for themselves and nothing to anyone else. Each
+     * takes it as it was given. */
+    @GameTest(template="empty",batch="until_evening_camp_ration_set",timeoutTicks=4000)
+    public static void theReaderSetsTheRation(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"ration_set")
+            .thenExecute(()->{toFour(f,c);var p=c[0];var b=f.base(P);var box=LowryBox.box(b);
+                int was=LowryBox.count(box),had=UntilEveningBoxTests.held(p),me=LowryRation.id(b,p.getUUID());
+                h.assertTrue(me==100,"the reader's row: "+me);
+                LowryRation.set(p,2,new int[]{LowryPeople.DANIEL,LowryPeople.TRAN,me},new int[]{3,1,2});
+                h.assertTrue(UntilEveningBoxTests.things(f,LowryPeople.DANIEL)==3&&UntilEveningBoxTests.things(f,LowryPeople.TRAN)==1,"Daniel three, Mrs. Tran one: "+UntilEveningBoxTests.things(f,LowryPeople.DANIEL)+", "+UntilEveningBoxTests.things(f,LowryPeople.TRAN));
+                h.assertTrue(UntilEveningBoxTests.held(p)==had+2,"two in the reader's hands: "+had+" to "+UntilEveningBoxTests.held(p));
+                h.assertTrue(LowryBox.count(box)==was-6,"six from the box: "+was+" to "+LowryBox.count(box));
+                h.assertTrue(LowryRegard.of(b,p.getUUID(),LowryPeople.DANIEL)==LowryCamp.MORE,"the boy given more: "+LowryRegard.of(b,p.getUUID(),LowryPeople.DANIEL));
+                h.assertTrue(LowryRegard.of(b,p.getUUID(),LowryPeople.WALT)==LowryCamp.SHORT,"Walt left short: "+LowryRegard.of(b,p.getUUID(),LowryPeople.WALT));
+                h.assertFalse(LowryRation.due(b),"set");
+                again(f,p);h.assertFalse(LowryRation.due(b),"still set when the copy comes back");})
+            .thenSucceed();
+    }
+    /** Nobody sets it: a sixth of the way into the day Odile does, as she always has, and tells the reader where theirs is. */
+    @GameTest(template="empty",batch="until_evening_camp_ration_odile",timeoutTicks=4000)
+    public static void odileSetsItIfNobodyDoes(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"ration_odile")
+            .thenExecute(()->{UntilEveningQuartersTests.told(c[0]);toFour(f,c);
+                var told=UntilEveningQuartersTests.told(c[0]);h.assertTrue(told.contains(LowryTexts.RATION_DUE),"told it is to be shared out: "+told);
+                h.assertTrue(UntilEveningBoxTests.held(c[0])==0&&UntilEveningBoxTests.things(f,LowryPeople.DANIEL)==0,"nothing set out at the dawn");
+                UntilEvening.skip(f.level(P),f.base(P),LowryRation.BY);})
+            .thenWaitUntil(()->h.assertFalse(LowryRation.due(f.base(P)),"set out"))
+            .thenExecute(()->{
+                for(int w:new int[]{LowryPeople.DANIEL,LowryPeople.TRAN,LowryPeople.BENNY,LowryPeople.RO})h.assertTrue(UntilEveningBoxTests.things(f,w)==2,"two for "+w+": "+UntilEveningBoxTests.things(f,w));
+                h.assertTrue(UntilEveningBoxTests.things(f,LowryPeople.WALT)==4,"four for Walt: "+UntilEveningBoxTests.things(f,LowryPeople.WALT));
+                h.assertTrue(UntilEveningBoxTests.things(f,LowryPeople.ODILE)==0,"none for Odile");
+                h.assertTrue(UntilEveningBoxTests.held(c[0])==2,"two in the reader's hands: "+UntilEveningBoxTests.held(c[0]));
+                var told=UntilEveningQuartersTests.told(c[0]);h.assertTrue(told.contains(LowryTexts.SHARE),"told where it is: "+told);
+                var box=LowryBox.box(f.base(P));h.assertTrue(box!=null&&LowryBox.count(box)==26,"twenty-six left: "+(box==null?"none":LowryBox.count(box)));})
+            .thenSucceed();
+    }
+    /** Without Odile, nobody setting it: the hungriest take what there is, one each in turn, and the readers get nothing. */
+    @GameTest(template="empty",batch="until_evening_camp_ration_hungriest",timeoutTicks=4000)
+    public static void withoutOdileTheHungriestTake(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var had=new int[1];
+        UntilEveningPeopleTests.inside(h,f,c,"ration_hungriest")
+            .thenExecute(()->{var l=f.level(P);var b=f.base(P);
+                UntilEvening.dawnNow(l,b);LowryBox.need(b,LowryPeople.ODILE,0);UntilEvening.dawnNow(l,b);if(c[0].isSleeping())c[0].stopSleeping();
+                h.assertTrue(UntilEvening.day(b)==2&&LowryDeaths.gone(b,LowryPeople.ODILE),"Odile gone on day 4");
+                for(int w=0;w<6;w++)LowryBox.need(b,w,12);LowryBox.need(b,LowryPeople.DANIEL,3);LowryBox.need(b,LowryPeople.RO,9);
+                var box=LowryBox.box(b);while(LowryBox.count(box)>3)LowryBox.take(box);
+                var told=UntilEveningQuartersTests.told(c[0]);h.assertTrue(told.contains(LowryTexts.RATION_DUE_LEFT)&&!told.contains(LowryTexts.RATION_DUE),"told, without her name: "+told);
+                had[0]=UntilEveningBoxTests.held(c[0]);UntilEvening.skip(l,b,LowryRation.BY);})
+            .thenWaitUntil(()->h.assertFalse(LowryRation.due(f.base(P)),"set out"))
+            .thenExecute(()->{
+                for(int w:new int[]{LowryPeople.DANIEL,LowryPeople.RO,LowryPeople.WALT})h.assertTrue(UntilEveningBoxTests.things(f,w)==1,"one for "+w+": "+UntilEveningBoxTests.things(f,w));
+                for(int w:new int[]{LowryPeople.TRAN,LowryPeople.BENNY,LowryPeople.ODILE})h.assertTrue(UntilEveningBoxTests.things(f,w)==0,"none for "+w+": "+UntilEveningBoxTests.things(f,w));
+                h.assertTrue(UntilEveningBoxTests.held(c[0])==had[0],"none for the reader");
+                h.assertTrue(LowryBox.count(LowryBox.box(f.base(P)))==0,"the box empty");})
+            .thenSucceed();
+    }
+    /** Two readers set it: only the first is kept; the second is told it is already out. A set for yesterday is refused. */
+    @GameTest(template="empty",batch="until_evening_camp_ration_first",timeoutTicks=4000)
+    public static void onlyTheFirstSetsIt(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];
+        UntilEveningPeopleTests.insideAll(h,f,c,"ration_first")
+            .thenExecute(()->{toFour(f,c);var b=f.base(P);var box=LowryBox.box(b);int was=LowryBox.count(box);
+                UntilEveningQuartersTests.told(c[1]);
+                LowryRation.set(c[1],1,new int[]{LowryPeople.DANIEL},new int[]{1});
+                h.assertTrue(UntilEveningQuartersTests.told(c[1]).contains(LowryTexts.RATION_SET),"yesterday's refused");
+                h.assertTrue(LowryBox.count(box)==was&&LowryRation.due(b),"nothing taken, still due");
+                LowryRation.set(c[0],2,new int[]{LowryPeople.DANIEL},new int[]{2});
+                LowryRation.set(c[1],2,new int[]{LowryPeople.TRAN},new int[]{2});
+                h.assertTrue(UntilEveningQuartersTests.told(c[1]).contains(LowryTexts.RATION_SET),"the second told it is out");
+                h.assertTrue(LowryBox.count(box)==was-2,"only the first's taken: "+was+" to "+LowryBox.count(box));
+                h.assertTrue(UntilEveningBoxTests.things(f,LowryPeople.DANIEL)==2&&UntilEveningBoxTests.things(f,LowryPeople.TRAN)==0,"the first's shares");})
+            .thenSucceed();
+    }
+    /** A ration the box cannot fill, a share below nothing, one person twice or a row that is not there: each refused whole. */
+    @GameTest(template="empty",batch="until_evening_camp_ration_refused",timeoutTicks=4000)
+    public static void aRationTheBoxCannotFillIsRefused(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningPeopleTests.inside(h,f,c,"ration_refused")
+            .thenExecute(()->{toFour(f,c);var p=c[0];var b=f.base(P);var box=LowryBox.box(b);int was=LowryBox.count(box);
+                int[][][] sets={{{LowryPeople.DANIEL},{was+1}},{{LowryPeople.DANIEL,LowryPeople.TRAN},{-1,2}},{{LowryPeople.DANIEL,LowryPeople.DANIEL},{1,1}},{{99},{1}}};
+                for(var s:sets){UntilEveningQuartersTests.told(p);LowryRation.set(p,2,s[0],s[1]);
+                    h.assertTrue(UntilEveningQuartersTests.told(p).contains(LowryTexts.RATION_WRONG),"refused: "+java.util.Arrays.toString(s[0])+" "+java.util.Arrays.toString(s[1]));
+                    h.assertTrue(LowryBox.count(box)==was&&UntilEveningBoxTests.things(f,LowryPeople.DANIEL)==0&&LowryRation.due(b),"nothing taken");}})
+            .thenSucceed();
+    }
+    /** A reader at Rudd's table has no row in the ration, and a set naming them is refused. */
+    @GameTest(template="empty",batch="until_evening_camp_ration_table",timeoutTicks=4000)
+    public static void aReaderAtTheTableHasNoRow(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];
+        UntilEveningPeopleTests.insideAll(h,f,c,"ration_table")
+            .thenExecute(()->{toFour(f,c);var b=f.base(P);LowryStaff.seat(b,c[1].getUUID());
+                int mine=LowryRation.id(b,c[0].getUUID()),theirs=LowryRation.id(b,c[1].getUUID());
+                var ids=java.util.Arrays.stream(LowryRation.ids(f.level(P),b)).boxed().toList();
+                h.assertTrue(ids.contains(mine)&&!ids.contains(theirs)&&theirs>=100,"a row for the one not at the table only: "+ids+", "+mine+", "+theirs);
+                UntilEveningQuartersTests.told(c[0]);LowryRation.set(c[0],2,new int[]{theirs},new int[]{1});
+                h.assertTrue(UntilEveningQuartersTests.told(c[0]).contains(LowryTexts.RATION_WRONG),"refused");
+                h.assertTrue(LowryRation.due(b),"still due");})
             .thenSucceed();
     }
 }

@@ -54,12 +54,12 @@ public final class LowryCamp {
     /** Regard's reach either way, and how it moves: given food, warmed, robbed, left short in a ration, given more in one. */
     public static final int REGARD=10,GIVEN=2,WARMED=1,ROBBED=-3,SHORT=-1,MORE=1;
     public static int regard(int now,int delta){return Math.max(-REGARD,Math.min(REGARD,now+delta));}
-    /** How each share of a ration is taken: left short ({@link #SHORT}) at least one below the mean, given more ({@link #MORE}) at least
-     * one above, else nothing. */
+    /** How each share of a ration is taken: left short ({@link #SHORT}) at least one below the mean, or given nothing while others are
+     * given something; given more ({@link #MORE}) at least one above; else nothing. */
     public static int[] judge(int[] shares){
         var out=new int[shares.length];if(shares.length==0)return out;
         double sum=0;for(int s:shares)sum+=s;double mean=sum/shares.length;
-        for(int i=0;i<shares.length;i++)out[i]=shares[i]<=mean-1?SHORT:shares[i]>=mean+1?MORE:0;
+        for(int i=0;i<shares.length;i++)out[i]=shares[i]<=mean-1||shares[i]==0&&mean>0?SHORT:shares[i]>=mean+1?MORE:0;
         return out;
     }
     /** Shares of {@code each} for {@code people} in turn while {@code box} lasts. */

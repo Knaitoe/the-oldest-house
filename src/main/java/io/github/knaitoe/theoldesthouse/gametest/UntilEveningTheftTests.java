@@ -132,13 +132,15 @@ public final class UntilEveningTheftTests {
                 UntilEvening.dawnNow(l,b);h.assertTrue(lapsEmpty(f),"the first morning without");
                 UntilEvening.dawnNow(l,b);h.assertTrue(lapsEmpty(f),"the second morning without");
                 // From day 7 Ro takes one thing a night (UntilEveningWatchTests), so by now the box is near empty: topped up, the third
-                // morning has a share for the reader as well as for the boy.
+                // morning is set out, for the reader as well as the camp while Odile lives (0.4.788: without her, the hungriest take it and
+                // the reader has none; LowryRation).
                 topUp(f,p,10);
                 int had=UntilEveningBoxTests.held(p);
-                UntilEvening.dawnNow(l,b);
+                UntilEvening.dawnNow(l,b);h.assertTrue(LowryRation.due(b),"the third morning is not owed");LowryRation.setOut(l,b);
                 // 0.4.776: two mornings without can take the boy by the third (UntilEveningDeathTests); Benny never goes.
                 h.assertTrue(UntilEveningBoxTests.things(f,LowryPeople.BENNY)>0,"the third has its shares");
-                h.assertTrue(UntilEveningBoxTests.held(p)>had,"the reader's too");})
+                boolean odile=!LowryDeaths.gone(b,LowryPeople.ODILE);
+                h.assertTrue(UntilEveningBoxTests.held(p)>had==odile,"the reader's share as Odile is ("+(odile?"living":"gone")+"): "+had+" to "+UntilEveningBoxTests.held(p));})
             .thenSucceed();
     }
 

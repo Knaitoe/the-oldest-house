@@ -212,6 +212,11 @@ public final class LowryTexts {
     /** 0.4.774: a reader's share, put in their hands as they wake. */
     public static final String SHARE="Odile has left your share beside you.";
     /** The final review of part 6: the morning's word once Odile is gone. */
+    /** 0.4.788, the ration (LowryRation): a set that came too late, or for a day gone; a set the box or the room cannot match; and, at the
+     * dawn, that it is to be done, with Odile living and without her. */
+    public static final String RATION_SET="The shares are already out.",RATION_WRONG="That isn't what's in the box.",
+        RATION_DUE="The box is to be shared out. Odile will do it if nobody does.",
+        RATION_DUE_LEFT="The box is to be shared out. If nobody does it, the hungriest will help themselves.";
     public static final String SHARE_LEFT="Your share has been left beside you.";
     /** 0.4.776: Benny up in the night, to a hand on him; Rudd's table, offered once a stay to a reader who has taken more than their share,
      * its replies and his answers; the plate a reader at the table wakes to. */

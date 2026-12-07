@@ -51,8 +51,8 @@ public final class UntilEveningBoxTests {
     static int shown(ServerPlayer p,LowryThings.Food kind){int n=0;for(int i=0;i<27;i++){var s=p.containerMenu.getSlot(i).getItem();if(s.is(kind.item()))n+=s.getCount();}return n;}
     static int slotOf(ServerPlayer p,LowryThings.Food kind){for(int i=0;i<27;i++)if(p.containerMenu.getSlot(i).getItem().is(kind.item()))return i;return -1;}
     static int emptySlot(ServerPlayer p,int from,int to){for(int i=from;i<to;i++)if(p.containerMenu.getSlot(i).getItem().isEmpty())return i;return -1;}
-    /** The stay moves on from day 1 to day 4 by two nights, as it would. */
-    static void toDayFour(LiteraryTests.Fixture f){var l=f.level(P);UntilEvening.dawnNow(l,f.base(P));UntilEvening.dawnNow(l,f.base(P));}
+    /** The stay moves on from day 1 to day 4 by two nights, as it would, and the morning's ration is set out as Odile would (LowryRation). */
+    static void toDayFour(LiteraryTests.Fixture f){var l=f.level(P);UntilEvening.dawnNow(l,f.base(P));UntilEvening.dawnNow(l,f.base(P));LowryRation.setOut(l,f.base(P));}
     /** How many things a person's share holds (the test view's stacks, counted). */
     static int things(LiteraryTests.Fixture f,int who){int n=0;for(var s:LowryBox.share(f.base(P),who))n+=s.getCount();return n;}
     /** How many of a kind a share holds. */
@@ -194,7 +194,7 @@ public final class UntilEveningBoxTests {
             .thenExecute(()->{
                 var box=LowryBox.box(f.base(P));h.assertTrue(box!=null,"the box");
                 while(LowryBox.count(box)>3)LowryBox.take(box);
-                UntilEvening.dawnNow(l,f.base(P));
+                UntilEvening.dawnNow(l,f.base(P));LowryRation.setOut(l,f.base(P));
                 h.assertTrue(UntilEvening.day(f.base(P))==3,"day 7");
                 h.assertTrue(things(f,LowryPeople.DANIEL)==2&&things(f,LowryPeople.TRAN)==1,"Daniel two, Mrs. Tran one: "+things(f,LowryPeople.DANIEL)+", "+things(f,LowryPeople.TRAN));
                 for(int w:new int[]{LowryPeople.WALT,LowryPeople.ODILE,LowryPeople.BENNY,LowryPeople.RO})h.assertTrue(things(f,w)==0,"none for "+w);
@@ -208,7 +208,7 @@ public final class UntilEveningBoxTests {
     public static void halfFromDayTen(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
         UntilEveningPeopleTests.inside(h,f,c,"half")
-            .thenExecute(()->{UntilEvening.toDay(l,f.base(P),3);UntilEvening.dawnNow(l,f.base(P));})
+            .thenExecute(()->{UntilEvening.toDay(l,f.base(P),3);UntilEvening.dawnNow(l,f.base(P));LowryRation.setOut(l,f.base(P));})
             .thenExecute(()->{
                 h.assertTrue(UntilEvening.day(f.base(P))==4,"day 10");
                 for(int w:new int[]{LowryPeople.DANIEL,LowryPeople.TRAN,LowryPeople.BENNY,LowryPeople.RO})h.assertTrue(things(f,w)==1,"one for "+w+": "+things(f,w));

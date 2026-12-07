@@ -173,7 +173,7 @@ public final class UntilEveningStaffTests {
                 h.assertTrue(Talk.lines(p).contains(RUDD+LowryTexts.TABLE_WELCOME)&&!rudd.saidWithin(LowryTexts.TABLE_WELCOME,20),"welcome in, not aloud");
                 Talk.close(p);UntilEveningTheftTests.topUp(f,p,12);
                 UntilEveningQuartersTests.told(p);
-                UntilEvening.dawnNow(f.level(P),b);})
+                UntilEvening.dawnNow(f.level(P),b);LowryRation.setOut(f.level(P),b);})
             .thenIdle(2)
             .thenExecute(()->{
                 var p=c[0];var b=f.base(P);

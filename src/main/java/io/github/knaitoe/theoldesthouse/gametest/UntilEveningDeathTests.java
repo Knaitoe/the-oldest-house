@@ -25,7 +25,8 @@ public final class UntilEveningDeathTests {
     @AfterBatch(batch="until_evening_death_ruth") public static void ruth(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_death_gil_fed") public static void gilFed(ServerLevel l){UntilEveningTests.close();}
 
-    static void dawns(LiteraryTests.Fixture f,int n){for(int i=0;i<n;i++)UntilEvening.dawnNow(f.level(P),f.base(P));}
+    /** {@code n} dawns, each morning's ration set out as it would be with nobody setting it (LowryRation). */
+    static void dawns(LiteraryTests.Fixture f,int n){for(int i=0;i<n;i++){UntilEvening.dawnNow(f.level(P),f.base(P));LowryRation.setOut(f.level(P),f.base(P));}}
     static boolean gone(LiteraryTests.Fixture f,int who){return LowryDeaths.gone(f.base(P),who);}
     /** The reader puts {@code n} crackers of the terminal's into {@code who}'s hand, one at a time. */
     static void give(LiteraryTests.Fixture f,ServerPlayer p,int who,int n){
@@ -129,13 +130,16 @@ public final class UntilEveningDeathTests {
                 UntilEveningQuartersTests.told(c[0]);
                 // 0.4.788: fed, so the boy lives to the next morning through the hours between (LowryHours).
                 LowryBox.need(b,LowryPeople.DANIEL,LowryCamp.MAX);
+                int had=UntilEveningBoxTests.held(c[0]);
                 dawns(f,1);
-                // The final review of part 6: the morning's word does not name her once she is gone.
+                // The final review of part 6: the morning's word does not name her once she is gone. 0.4.788: without her, a ration nobody
+                // sets is taken by the hungriest, and the reader has none (LowryRation).
                 var told=UntilEveningQuartersTests.told(c[0]);
-                h.assertTrue(told.contains(LowryTexts.SHARE_LEFT)&&!told.contains(LowryTexts.SHARE),"the share, without her name: "+told);
+                h.assertTrue(told.contains(LowryTexts.RATION_DUE_LEFT)&&!told.contains(LowryTexts.RATION_DUE),"the ration, without her name: "+told);
                 h.assertTrue(LowryBox.share(b,LowryPeople.ODILE).isEmpty(),"nothing in her lap");
                 h.assertTrue(LowryBox.share(b,LowryPeople.WALT).size()==1,"Walt has one share: "+LowryBox.share(b,LowryPeople.WALT).size());
-                h.assertTrue(LowryBox.share(b,LowryPeople.DANIEL).size()==1,"the boy has his");})
+                h.assertTrue(LowryBox.share(b,LowryPeople.DANIEL).size()==1,"the boy has his");
+                h.assertTrue(UntilEveningBoxTests.held(c[0])==had,"none for the reader: "+had+" to "+UntilEveningBoxTests.held(c[0]));})
             .thenSucceed();
     }
 
