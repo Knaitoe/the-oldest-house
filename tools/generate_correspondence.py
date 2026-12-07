@@ -42,12 +42,14 @@ def generate():
     # Interleave the chains with loose notes; matching a surface is a preference, never an access gate.
     notes.sort(key=lambda n: (n['installment'] if n['chain'] else int(n['id'][1:]) % 6, n['id']))
     widths = {}
-    for font in ('karen', 'will', 'zampano', 'pelafina', 'johnny'):
+    # 0.4.790: the hallway notes' ten hands too.
+    for font in ('karen', 'will', 'zampano', 'pelafina', 'johnny', 'solitary', 'formal', 'redpen', 'clerk', 'signature',
+                 'reply1', 'reply2', 'reply3', 'reply4', 'reply5'):
         spec = json.loads((ROOT / f'src/main/resources/assets/the_oldest_house/font/{font}.json').read_text())
         bitmap = next(p for p in spec['providers'] if p['type'] == 'bitmap')
         im = Image.open(ROOT / f'src/main/resources/assets/the_oldest_house/textures/font/{font}.png').convert('RGBA')
         rows = bitmap['chars']; cell_w, cell_h = im.width // len(rows[0]), im.height // len(rows)
-        advances = {' ': 4}
+        advances = {' ': 7 if font == 'solitary' else 4}
         for y, row in enumerate(rows):
             for x, char in enumerate(row):
                 if char == '\0': continue

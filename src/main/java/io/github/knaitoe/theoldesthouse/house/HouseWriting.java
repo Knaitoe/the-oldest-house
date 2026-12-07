@@ -42,6 +42,13 @@ public final class HouseWriting {
     /** The other hand in a reader's journal (journal/CoAuthor), drawn by tools/draw_journal_art.py; never a book's narrator. */
     public static final ResourceLocation MARGIN_FONT=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"margin");
 
+    /** 0.4.790, the hallway notes (HallNotes): ten hands of no named writer, drawn by tools/generate_writing_fonts.py. */
+    private static ResourceLocation hand(String name) {
+        return ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID, name);
+    }
+    /** The teacher's red ink. */
+    public static final int RED_INK = 0xB3261E;
+
     public enum WritingStyle {
         PLAIN(null),
         WILL(WILL_FONT),
@@ -50,18 +57,47 @@ public final class HouseWriting {
         CHILD(CHILD_FONT),
         CLAW(CLAW_FONT),
         PELAFINA(PELAFINA_FONT),
-        JOHNNY(JOHNNY_FONT);
+        JOHNNY(JOHNNY_FONT),
+        /** The Solitary Hand: upright, each letter a pixel apart, the words wide apart. */
+        SOLITARY(hand("solitary")),
+        /** The myth: an older, formal hand. */
+        FORMAL(hand("formal")),
+        /** The teacher's comments, in red. */
+        REDPEN(hand("redpen"), RED_INK),
+        /** The fields of the police tag, filled in by hand. */
+        CLERK(hand("clerk")),
+        /** The insurer's inked signature. */
+        SIGNATURE(hand("signature")),
+        /** The five replies on the found card, each its own. */
+        REPLY1(hand("reply1")),
+        REPLY2(hand("reply2")),
+        REPLY3(hand("reply3")),
+        REPLY4(hand("reply4")),
+        REPLY5(hand("reply5"));
 
         @Nullable
         private final ResourceLocation font;
+        @Nullable
+        private final Integer color;
 
         WritingStyle(@Nullable ResourceLocation font) {
+            this(font, null);
+        }
+
+        WritingStyle(@Nullable ResourceLocation font, @Nullable Integer color) {
             this.font = font;
+            this.color = color;
         }
 
         @Nullable
         public ResourceLocation font() {
             return font;
+        }
+
+        /** The ink, if not the page's own. */
+        @Nullable
+        public Integer color() {
+            return color;
         }
     }
 
@@ -78,6 +114,7 @@ public final class HouseWriting {
         component = writing.font() == null
                 ? component
                 : component.copy().withStyle(style -> style.withFont(writing.font()));
+        if (writing.color() != null) component = component.copy().withStyle(style -> style.withColor(writing.color()));
         return HouseText.color(component);
     }
 

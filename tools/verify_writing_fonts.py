@@ -9,13 +9,15 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+NEW_HANDS = ('solitary','formal','redpen','clerk','signature','reply1','reply2','reply3','reply4','reply5')
 PREFIX = 'assets/the_oldest_house/'
 
 def verify(read):
-    for name in ('will','karen','zampano','child','pelafina','claw','hotel','johnny','margin'):
+    for name in ('will','karen','zampano','child','pelafina','claw','hotel','johnny','margin')+NEW_HANDS:
         definition = json.loads(read(PREFIX+f'font/{name}.json'))
         providers = definition['providers']
-        assert providers[0] == {'type':'space','advances':{' ':4.0}}, name
+        # The Solitary Hand's words stand wider apart (0.4.790).
+        assert providers[0] == {'type':'space','advances':{' ':7.0 if name=='solitary' else 4.0}}, name
         assert providers[-1] == {'type':'reference','id':'minecraft:default'}, name
         provider = providers[1]
         chars = provider['chars']
@@ -45,7 +47,7 @@ def verify(read):
                 if name != 'hotel': assert bbox[3]*provider['height']/h<=8, (name,'overlaps next book line')
         if name=='child': assert set(map(chr,range(0xE100,0xE120))) <= set(mapped), 'lost old child alternates'
         assert provider['height']==(16 if name=='hotel' else 9), name
-    print('PASS: nine font grids, 94 ASCII glyphs each, story punctuation, old child variants, spacing, opaque ink and fallbacks')
+    print('PASS: nineteen font grids, 94 ASCII glyphs each, story punctuation, old child variants, spacing, opaque ink and fallbacks')
 
 if __name__=='__main__':
     verify(lambda p:(ROOT/'src/main/resources'/p).read_bytes())
