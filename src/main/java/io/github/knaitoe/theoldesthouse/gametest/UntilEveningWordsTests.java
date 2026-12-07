@@ -24,6 +24,8 @@ public final class UntilEveningWordsTests {
     @AfterBatch(batch="until_evening_words_two") public static void twoAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_words_after") public static void afterAfter(ServerLevel l){deaf();UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_words_bus") public static void busAfter(ServerLevel l){deaf();UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_beat_played") public static void playedAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_beat_unseen") public static void unseenAfter(ServerLevel l){UntilEveningTests.close();}
 
     static final Predicate<String> ALL_LIVE=n->true;
     /** The {@code n}th line of a pool whose tags hold with everyone living, without its tags. */
@@ -177,6 +179,87 @@ public final class UntilEveningWordsTests {
         for(var e:every().entrySet()){var t=LowryWords.text(e.getValue());if(t.isBlank()||t.length()>140||t.contains("—")||t.contains("–")||t.contains(";")||t.contains("[")||t.contains("\""))bad.add(e.getKey()+": "+t);}
         h.assertTrue(bad.isEmpty(),"not plain: "+bad);h.succeed();
     }
+    // ------------------------------------------------------------------------------------------------ the final review of part 7
+    /** A beating watched to its end is one the camp saw. */
+    @GameTest(template="empty",batch="until_evening_words_beat_played",timeoutTicks=3000)
+    public static void aPlayedBeatingIsSeen(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningBeatTests.watched(h,f,c,"wordsbeatplayed")
+            .thenExecute(()->h.assertTrue(LowryBeat.beat(f.base(P),LowryPeople.RO,UntilEveningBeatTests.BY,false),"queued"))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningBeatTests.falling(f.base(P),1),"the blows falling"))
+            .thenWaitUntil(()->h.assertTrue(LowryBeat.beatings(f.base(P))==0,"done"))
+            .thenExecute(()->h.assertTrue(LowryWords.event(f.base(P))==LowryWords.BEATING,"seen: "+LowryWords.event(f.base(P))))
+            .thenSucceed();
+    }
+    /** A beating done out of the reader's sight is one the camp saw all the same. */
+    @GameTest(template="empty",batch="until_evening_words_beat_unseen",timeoutTicks=3000)
+    public static void anUnwatchedBeatingIsSeen(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningBeatTests.watched(h,f,c,"wordsbeatunseen")
+            .thenExecute(()->{UntilEveningSceneTests.facingTheBayDoor(f,c[0]);h.assertTrue(LowryBeat.beat(f.base(P),LowryPeople.RO,UntilEveningBeatTests.BY,false),"queued");})
+            .thenIdle(2)
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(LowryBeat.beatings(b)==0,"done at once");
+                h.assertTrue(LowryWords.event(b)==LowryWords.BEATING,"seen: "+LowryWords.event(b));})
+            .thenSucceed();
+    }
+    /** The six speak of their own camp's dead: another camp's dead, or one who walked down the cut, are not theirs to speak of; a reader's
+     * fists are a death, not the camp's killing. */
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void whoseDeathIsSeen(GameTestHelper h){
+        h.assertTrue(LowryDeaths.seen(LowryPeople.WALT,LowryDeaths.HUNGER)==LowryWords.DEATH,"Walt of hunger");
+        h.assertTrue(LowryDeaths.seen(LowryPeople.RO,LowryDeaths.BEATEN)==LowryWords.DEATH,"Ro beaten to death");
+        h.assertTrue(LowryDeaths.seen(LowryPeople.RO,LowryDeaths.STRUCK)==LowryWords.DEATH,"Ro struck by a reader");
+        h.assertTrue(LowryDeaths.seen(LowryPeople.TRAN,LowryDeaths.KILLED)==LowryWords.KILLING,"Mrs. Tran held down");
+        h.assertTrue(LowryDeaths.seen(LowryPeople.GIL,LowryDeaths.TAKEN)==-1,"Gil is Sumner Falls's");
+        h.assertTrue(LowryDeaths.seen(LowryPeople.ADA,LowryDeaths.SICK)==-1,"Ada is Corliss's");
+        h.assertTrue(LowryDeaths.seen(LowryPeople.MARNIE,LowryDeaths.CUT)==-1,"Marnie walked");
+        h.assertTrue(LowryDeaths.seen(LowryPeople.GANNETT_D,LowryDeaths.KILLED)==-1,"Gannett's killing is theirs");
+        h.assertTrue(LowryDeaths.seen(LowryPeople.COPE,LowryDeaths.STRUCK)==-1,"Cope struck by a reader");
+        h.succeed();
+    }
+    /** Every line the room says: the old table, room.json's days and after-lines, and the way out's exchanges, by where it is. */
+    static java.util.LinkedHashMap<String,LowryTexts.Room> roomLines(){
+        var out=new java.util.LinkedHashMap<String,LowryTexts.Room>();
+        for(int d=0;d<UntilEvening.BOARD.length;d++){
+            var o=LowryTexts.room(d);for(int i=0;i<o.length;i++)out.put("table."+d+"["+i+"]",o[i]);
+            var m=LowryWords.room(d);for(int i=0;i<m.length;i++)out.put("room.days."+d+"["+i+"]",m[i]);
+        }
+        for(var st:Stretch.values())for(int k=0;k<4;k++){var a=LowryWords.after(st,k);for(int i=0;i<a.length;i++)out.put("room.after."+st.key+"."+k+"["+i+"]",a[i]);}
+        var ex=LowryWords.exchanges(true);for(int n=0;n<ex.size();n++)for(int i=0;i<ex.get(n).length;i++)out.put("room.bus_out."+n+"["+i+"]",ex.get(n)[i]);
+        return out;
+    }
+    /** A room line naming one who can be dead carries a tag for them, as the pools do. */
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void theRoomNamesOnlyTheLiving(GameTestHelper h){
+        var mortal=new java.util.LinkedHashMap<String,Pattern>();
+        for(var n:new String[]{"Walt","Odile","Ro","Gil","Marnie","Lyle","Ada","Ruth"})mortal.put(n,Pattern.compile("\\b"+n+"\\b"));
+        mortal.put("Tran",Pattern.compile("\\bMrs\\. Tran\\b"));mortal.put("Daniel",Pattern.compile("\\bDaniel\\b|\\bthe boy\\b"));
+        var self=new String[]{"Walt","Odile","Benny","Ro","Tran","Daniel","Rudd","Dena","Cope","Gil","Marnie","Lyle","Ada"};var bad=new ArrayList<String>();
+        for(var e:roomLines().entrySet()){
+            var line=e.getValue().text();var t=LowryWords.text(line);int w=e.getValue().who();
+            for(var m:mortal.entrySet()){
+                if(w>=0&&w<self.length&&self[w].equals(m.getKey()))continue;
+                if(m.getValue().matcher(t).find()&&!line.contains("[+"+m.getKey()+"]")&&!line.contains("[-"+m.getKey()+"]"))bad.add(e.getKey()+": "+line);
+            }
+            var tags=TAG.matcher(line);while(tags.find())if(!mortal.containsKey(tags.group(2))&&!java.util.Set.of("Benny","Rudd","Dena","Cope").contains(tags.group(2)))bad.add(e.getKey()+": unknown tag "+tags.group(2));
+        }
+        h.assertTrue(bad.isEmpty(),"untagged: "+bad);h.succeed();
+    }
+    /** Nobody says the story's rule aloud as if it were a saying of theirs. */
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void nobodySpeaksTheRule(GameTestHelper h){
+        var bad=new ArrayList<String>();for(var e:every().entrySet())if(LowryWords.text(e.getValue()).toLowerCase().contains("always lives"))bad.add(e.getKey());
+        h.assertTrue(bad.isEmpty(),"the rule aloud: "+bad);h.succeed();
+    }
+    /** What Rudd wants of Lyle on the way out is his silence: no gifts, no "just for me", no hand on him. */
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void whatRuddWantsIsSilence(GameTestHelper h){
+        var bad=new ArrayList<String>();
+        for(var e:every().entrySet()){var t=LowryWords.text(e.getValue()).toLowerCase();
+            if(t.contains("charger")||t.contains("just for me")||t.contains("paid for him")||t.contains("look out for me"))bad.add(e.getKey()+": "+t);}
+        h.assertTrue(bad.isEmpty(),"Rudd and Lyle: "+bad);h.succeed();
+    }
+
     static final Pattern TAG=Pattern.compile("\\[([+-])([A-Za-z]+)\\]");
     @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
     public static void tagsAreNames(GameTestHelper h){

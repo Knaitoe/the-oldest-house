@@ -50,7 +50,7 @@
       "[+Gil] Dad keeps a hand on my arm when he sleeps. So he knows where I am.",
       "[-Gil] They carried Dad through that door. I had his foot, and his shoe came off.",
       "[-Marnie] Marnie's sending somebody, she promised. I'm keeping her chair for her.",
-      "Mr. Rudd says there's room inside for me. Just for me.",
+      "Mr. Rudd says there's room in back by the heat if I carry for them. And keep quiet about what I carry.",
       "If they come for me, I'm not walking. They'll have to drag me.",
       "I can't feel my toes. I checked, they're still there.",
       "Danny would have a joke for this. I can't think of one."
@@ -58,7 +58,7 @@
   },
   "road": {
     "general": [
-      "I'm sitting with Mr. Rudd. He says somebody has to look out for me now.",
+      "Mr. Rudd took the seat beside me. He says what happened at Lowry stays at Lowry.",
       "There's a plug under the seat. I don't want to turn my phone on.",
       "Danny's going to ask what it was like. I'm going to say cold.",
       "[-Marnie] Keep looking out your side. Marnie could be along the road somewhere.",
@@ -67,7 +67,7 @@
       "Mr. Rudd gave me a candy bar. He had a whole sack the whole time.",
       "I keep rewriting the ending. In mine the bus comes on day four.",
       "It's so bright out it hurts. I forgot outside was like this.",
-      "He says he'll buy me a charger when we get there. I didn't ask him to."
+      "He asked me twice if I'm going to tell anybody about the back room. I said no both times."
     ]
   }
 }

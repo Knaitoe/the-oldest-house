@@ -322,7 +322,7 @@ public final class LowryTexts {
     public static final Room[][] ROOM={{
         new Room(LowryPeople.RUDD,"They'll plow by morning. They always plow by morning.",""),
         new Room(LowryPeople.DENA,"Hollis, there's nobody at the window.",""),
-        new Room(LowryPeople.GIL,"Lyle, leave the phone alone. It won't charge from you looking at it.",""),
+        new Room(LowryPeople.GIL,"[+Lyle] Lyle, leave the phone alone. It won't charge from you looking at it.",""),
         new Room(LowryPeople.ODILE,"Does anybody know if that clock's right?",""),
         new Room(LowryPeople.RO,"Anybody want to play? Peanut shells. Nobody? Fine.",""),
         new Room(LowryPeople.MARNIE,"Dad, sit down. You're wearing a hole in the floor.",""),
@@ -342,20 +342,20 @@ public final class LowryTexts {
    
     },{
         new Room(LowryPeople.RUDD,"Every bus has its own box now. Nobody touches another bus's box. Understood?",""),
-        new Room(LowryPeople.ODILE,"Two each. Daniel, you first.",""),
+        new Room(LowryPeople.ODILE,"[+Daniel] Two each. Daniel, you first.",""),
         new Room(LowryPeople.GIL,"I haven't been near your box, Rudd.",""),
         new Room(LowryPeople.CORLISS_A,"Somebody's been at our box. I counted.",""),
         new Room(LowryPeople.RO,"Here we go.",""),
         new Room(LowryPeople.ADA,"Keep your heads down tonight.","")
     },{
-        new Room(LowryPeople.WALT,"Somebody get Gil some water.",""),
+        new Room(LowryPeople.WALT,"[+Gil] Somebody get Gil some water.",""),
         new Room(LowryPeople.MARNIE,"Dad, lie still.",""),
         new Room(LowryPeople.RUDD,"Trade's open. Anybody, any time. Fair prices.",""),
-        new Room(LowryPeople.ODILE,"Daniel first. Then you, Mrs. Tran.",""),
+        new Room(LowryPeople.ODILE,"[+Daniel][+Tran] Daniel first. Then you, Mrs. Tran.",""),
         new Room(LowryPeople.DENA,"Hollis, come sit down.",""),
         new Room(LowryPeople.LYLE,"The phone ate my last quarter.","")
     },{
-        new Room(LowryPeople.GANNETT_A,"Somebody should keep Ruth's coat. She'd want it used.",""),
+        new Room(LowryPeople.GANNETT_A,"[-Ruth] Somebody should keep Ruth's coat. She'd want it used.",""),
         new Room(LowryPeople.RO,"Somebody was up last night. I heard a door.",""),
         new Room(LowryPeople.ODILE,"One each now. I'm sorry. One each.",""),
         new Room(LowryPeople.RUDD,"There's heat in back. Some of us know how to get it.",""),
