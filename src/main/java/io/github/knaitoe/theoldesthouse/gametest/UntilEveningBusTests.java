@@ -93,7 +93,8 @@ public final class UntilEveningBusTests {
         int walt=LowryPeople.WALT,odile=LowryPeople.ODILE,benny=LowryPeople.BENNY;
         UntilEveningTests.riding(h,f,c,"mate")
             .thenWaitUntil(()->{for(int w:new int[]{walt,odile,benny})h.assertTrue(LowryPeople.find(l,f.base(P),w)!=null,"aboard: "+w);})
-            .thenExecute(()->{sitAt(f,c[0],-1,-5);sitAt(f,c[1],2,-6);sitAt(f,c[2],1,-8);
+            // Lonnie kept out of it: this is the seatmates alone, and at his time Benny would be up over the boy.
+            .thenExecute(()->{LowryLonnie.stage(f.base(P),LowryLonnie.OFF);sitAt(f,c[0],-1,-5);sitAt(f,c[1],2,-6);sitAt(f,c[2],1,-8);
                 for(var p:c)h.assertTrue(seat(p)!=null,p.getGameProfile().getName()+" sat");})
             .thenIdle(LowryBusTalk.FIRST_AFTER+2*LowryBusTalk.LITTLE_EVERY+40)
             .thenExecute(()->{h.assertTrue(said(f,c[0],walt)==1,"Walt, one line: "+said(f,c[0],walt));
@@ -144,15 +145,15 @@ public final class UntilEveningBusTests {
 
     static BlockPos block(LiteraryTests.Fixture f,int who){var a=LowryPeople.find(f.level(P),f.base(P),who);return a==null?null:a.blockPosition().subtract(f.base(P));}
 
-    /** Lonnie in the back row; told of, the driver says he sees him; up the aisle to sit by the reader sitting alone, talking at them;
-     * then over Mrs. Tran and the boy, reaching, and Benny up in the aisle. */
+    /** Lonnie in the back row, and the driver only asks the reader to sit; up the aisle to sit by the reader sitting alone, talking at
+     * them; then over Mrs. Tran and the boy, reaching, and Benny up in the aisle; told of now, the driver says he sees him. */
     @GameTest(template="empty",batch="until_evening_bus_lonnie_road",timeoutTicks=3000)
     public static void lonnieOnTheRoad(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);var r=LowrySite.R;
         UntilEveningTests.riding(h,f,c,"lonnie")
             .thenWaitUntil(()->h.assertTrue(r.offset(2,0,-13).equals(block(f,LowryPeople.LONNIE)),"Lonnie in the back row: "+block(f,LowryPeople.LONNIE)))
             .thenExecute(()->{var d=UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.DRIVER);
-                h.assertTrue(d.saidWithin(LowryTexts.DRIVER_LONNIE,5),"the driver sees him");
+                h.assertTrue(d.saidWithin(LowryTexts.DRIVER_MOVING,5),"in the back row, he is not the driver's yet");
                 sitAt(f,c[0],-2,-3);h.assertTrue(seat(c[0])!=null,"the reader sits alone");
                 UntilEvening.skip(l,f.base(P),LowryLonnie.UP_AT);})
             .thenWaitUntil(()->h.assertTrue(r.offset(-1,0,-3).equals(block(f,LowryPeople.LONNIE))&&LowryPeople.find(l,f.base(P),LowryPeople.LONNIE).gesture()==LowryPeople.SIT,"sat by the reader: "+block(f,LowryPeople.LONNIE)))
@@ -160,6 +161,7 @@ public final class UntilEveningBusTests {
             .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryLonnie.TO_BOY-LowryLonnie.UP_AT))
             .thenWaitUntil(()->{h.assertTrue(r.offset(0,0,-10).equals(block(f,LowryPeople.LONNIE))&&LowryPeople.find(l,f.base(P),LowryPeople.LONNIE).gesture()==LowryPeople.REACH,"over Mrs. Tran and the boy: "+block(f,LowryPeople.LONNIE));
                 h.assertTrue(r.offset(0,0,-8).equals(block(f,LowryPeople.BENNY))&&LowryPeople.find(l,f.base(P),LowryPeople.BENNY).gesture()==LowryPeople.STAND,"Benny up: "+block(f,LowryPeople.BENNY));})
+            .thenExecute(()->{var d=UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.DRIVER);h.assertTrue(d.saidWithin(LowryTexts.DRIVER_LONNIE,5),"told of, the driver sees him");})
             .thenSucceed();
     }
 
@@ -200,7 +202,7 @@ public final class UntilEveningBusTests {
                 for(int day:new int[]{0,1,5}){
                     var s=evening(day);int across=0,floor=0;
                     for(int who=0;who<LowryPeople.CAST;who++){
-                        // The waiting room's: from day 6 the fed camp keeps the break room, and its watch stands (LowryStaff).
+                        // The waiting room's: from day 14 (index 5) the fed camp keeps the break room, and its watch stands (LowryStaff).
                         var spot=LowryPeople.spot(s,who);if(spot==null||!LowrySite.WAITING_ROOM.contains(spot.at()))continue;
                         h.assertTrue(LowryPeople.asleep(spot.gesture()),"asleep on day "+(day+1)+": "+LowryTexts.NAMES[who]+" holds "+spot.gesture());
                         if(spot.gesture()==LowryPeople.BUNK)across++;

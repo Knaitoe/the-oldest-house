@@ -405,7 +405,8 @@ public final class UntilEveningTests {
     public static void theCoachWaitsForAReaderAtTheKiosk(GameTestHelper h){
         var f=fixture(h);var c=new ServerPlayer[2];var l=f.level(P);
         riding(h,f,c,"wait")
-            .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryRide.TO_KIOSK_TICKS))
+            // Lonnie already off: this is the reader's wait alone (UntilEveningBusTests has the door held for him).
+            .thenExecute(()->{LowryLonnie.stage(f.base(P),LowryLonnie.OFF);UntilEvening.skip(l,f.base(P),LowryRide.TO_KIOSK_TICKS);})
             .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.AT_KIOSK&&frontOpen(l,f.base(P).offset(LowrySite.K)),"stopped at the kiosk with the door open"))
             .thenExecute(()->{var out=LowrySite.K.offset(LowryCoach.STEP_OUT);f.at(c[1],P,out.getX()+.5,out.getY(),out.getZ()+.5);UntilEvening.skip(l,f.base(P),LowryRide.KIOSK_MIN_TICKS+1200);})
             .thenIdle(40)

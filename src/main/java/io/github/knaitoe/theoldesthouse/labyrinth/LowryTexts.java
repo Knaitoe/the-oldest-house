@@ -143,8 +143,11 @@ public final class LowryTexts {
     }};
     /** Who among them has words of their own: the thirteen named. */
     public static boolean named(int who){return who>=0&&who<=LowryPeople.ADA;}
-    /** A named person's {@code heard}-th line on day index {@code day}. */
-    public static String said(int day,int who,int heard){var lines=SAID[Math.max(0,Math.min(DAYS-1,day))][who];return lines[Math.max(0,Math.min(heard,lines.length-1))];}
+    /** A named person's {@code heard}-th line on day index {@code day}; nothing for anyone the table has no row for (Lonnie, after it). */
+    public static String said(int day,int who,int heard){
+        var row=SAID[Math.max(0,Math.min(DAYS-1,day))];if(who<0||who>=row.length||row[who]==null)return "";
+        var lines=row[who];return lines[Math.max(0,Math.min(heard,lines.length-1))];
+    }
     static{for(int day=3;day<DAYS;day++)SAID[day][LowryPeople.GIL]=GIL_HURT[day-3];}
     /** 0.4.776: Gil's {@code heard}-th line on day index {@code day}: from day 7 (index 3), by whether a reader stopped his beating. */
     public static String gil(boolean stopped,int day,int heard){

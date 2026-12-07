@@ -264,7 +264,7 @@ public final class UntilEveningPeopleTests {
         inside(h,f,c,"camps")
             .thenExecute(()->{UntilEvening.toDay(l,f.base(P),1);h.assertTrue(UntilEvening.day(f.base(P))==1&&state(f).day()==1,"day 2");})
             .thenWaitUntil(()->{for(int who=0;who<LowryPeople.CAST;who++){
-                    if(who==LowryPeople.DRIVER){h.assertTrue(count(f,who)==0,"the driver is gone");continue;}
+                    if(who==LowryPeople.DRIVER||who==LowryPeople.LONNIE){h.assertTrue(count(f,who)==0,"the driver and Lonnie are gone: "+who);continue;}
                     h.assertTrue(placed(f,who),"at their day-2 seat: "+who);}})
             .thenExecute(()->{var s=l.getBlockState(f.base(P).offset(LowrySite.BOARD_DAY));
                 h.assertTrue(LowryBlock.is(s,LowryBlock.Kind.BOARD_DAY_A)&&LowryBlock.stage(s)==1,"the board shows the second day: "+s);
@@ -296,8 +296,8 @@ public final class UntilEveningPeopleTests {
                 h.assertTrue(LowrySite.WAITING_ROOM.move(Vec3.atLowerCornerOf(b)).contains(c[0].position()),"back in the waiting room: "+c[0].position().subtract(Vec3.atLowerCornerOf(b)));
                 h.assertTrue(UntilEvening.locked(c[0]),"still held");
                 for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d)))==1,"the bay doors are still down: "+d);
-                for(int who=0;who<LowryPeople.CAST;who++)if(who!=LowryPeople.DRIVER)h.assertTrue(placed(f,who),"where day 2 has them: "+who);
-                h.assertTrue(count(f,-1)==LowryPeople.CAST-1,"and nobody more: "+count(f,-1));})
+                for(int who=0;who<LowryPeople.CAST;who++)if(who!=LowryPeople.DRIVER&&who!=LowryPeople.LONNIE)h.assertTrue(placed(f,who),"where day 2 has them: "+who);
+                h.assertTrue(count(f,-1)==LowryPeople.CAST-2,"and nobody more: "+count(f,-1));})
             .thenSucceed();
     }
 

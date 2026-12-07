@@ -371,8 +371,8 @@ public final class LowryPeople {
         }
         int day=Math.min(s.day(),LowryTexts.DAYS-1);String key="Heard"+who+"D"+day;int heard=own.getInt(key);
         String line;
-        // 0.4.792: told of Lonnie while he is aboard.
-        if(who==DRIVER&&LowryLonnie.aboard(s))line=LowryTexts.DRIVER_LONNIE;
+        // 0.4.792: told of Lonnie once he is up out of the back row on the road.
+        if(who==DRIVER&&LowryLonnie.troubling(s))line=LowryTexts.DRIVER_LONNIE;
         else if(who==DRIVER&&s.doors()&&s.leg()==LowryRide.Leg.AT_BAY)line=LowryTexts.DRIVER_TICKET;
         else if(who==DRIVER)line=s.leg()==LowryRide.Leg.AT_KIOSK&&UntilEvening.kioskOpen(b)?LowryTexts.DRIVER_WAITING:LowryTexts.DRIVER_MOVING;
         else if(who==CLERK)line=LowryTexts.CLERK[Math.floorMod(heard,LowryTexts.CLERK.length)];

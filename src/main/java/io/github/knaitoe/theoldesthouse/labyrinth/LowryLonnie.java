@@ -40,6 +40,8 @@ public final class LowryLonnie {
         WAY_OUT={new Vec3(.5,0,-13.5),new Vec3(2.5,-.5,-13.5),new Vec3(3.5,-.5,-13.5),new Vec3(4.5,-1,-13.5),LOT};
 
     static int stage(int lonnie){return lonnie&15;}
+    /** For tests: his stage set, as if he had come to it (OFF: put off already, and nowhere). */
+    public static void stage(BlockPos b,int stage){var r=UntilEvening.run(b);if(r!=null&&stage>=BACK&&stage<=OFF)stage(r,stage);}
     /** The seat he took up the coach, (x, z) from the coach's origin. */
     static int[] seat(int lonnie){return new int[]{(lonnie>>>4&15)-2,-(lonnie>>>8&15)};}
     private static int pack(int stage,int[] seat){return stage|(seat[0]+2)<<4|(-seat[1])<<8;}
@@ -47,6 +49,8 @@ public final class LowryLonnie {
     private static boolean riding(LowryRide.Leg leg){return leg==LowryRide.Leg.TO_KIOSK||leg==LowryRide.Leg.AT_KIOSK;}
     /** Whether he is aboard the coach, in this state. */
     static boolean aboard(LowryPeople.State s){return !s.off()&&riding(s.leg())&&stage(s.lonnie())<OFF;}
+    /** Whether he is up out of the back row on the road, making trouble: the driver has seen him then, and says so. */
+    static boolean troubling(LowryPeople.State s){int stage=stage(s.lonnie());return !s.off()&&s.leg()==LowryRide.Leg.TO_KIOSK&&(stage==UP||stage==BOY);}
 
     private static Vec3 at(BlockPos coach,Vec3 local){return local.add(coach.getX(),coach.getY(),coach.getZ());}
     private static Vec3 seatAt(BlockPos coach,int[] seat){return Vec3.atBottomCenterOf(coach.offset(seat[0],0,seat[1]));}
