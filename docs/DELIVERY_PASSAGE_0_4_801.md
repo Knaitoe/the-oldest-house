@@ -29,7 +29,7 @@ on interactivity. The design is `docs/superpowers/specs/2026-12-07-new-halls-and
 
 ## Changes
 
-- New block `delivery_cage` (`DeliveryCageBlock`), drawn by `tools/draw_delivery_passage.py`.
+- New block `delivery_cage` (`DeliveryCageBlock`), drawn by `tools/draw_december_halls.py`.
 - New place `DELIVERY_PASSAGE` in slot 264, built and run by `DeliveryPassage`.
 - `LabyrinthBuilder.VERSION` is 149.
 

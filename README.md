@@ -2,6 +2,8 @@
 
 *This House Has Ghosts in It* is a horror mod for Minecraft Java Edition 1.21.1 on NeoForge. It is in private development; nothing here is a public release.
 
+Development candidate **0.4.802** adds the Soft Landing, a hazard from the owner's list of December 7: a corridor carpeted over missing boards. The carpet sinks and tears anywhere but over the bending joists. Dropped things leave a dimple over the gaps, and the edge lifts to show a row's joists. A fall lands in a crawlway that leads on to a hatch by the far door. See docs/SOFT_LANDING_0_4_802.md.
+
 Development candidate **0.4.801** adds the Delivery Passage, the first hall from the owner's list of December 7: a service corridor crowded with roll cages that a reader pushes and pulls a block at a time. Each cage opened out of the way shuts off another door, and behind the last row is a sitting room furnished with what the boxes' pictures show. See docs/DELIVERY_PASSAGE_0_4_801.md.
 
 Development candidate **0.4.800** answers the owner's playtest notes. Truant speaks of Holloway, the Mother, the wheel of rooms and the Masque to a reader who has been there, and his places are no longer dealt empty. The dark drop has no bottom to see. In the Kept, Petra asks "What's wrong with the chairs?", a reader can no longer speak once the machine takes their mouth, the open cells white out sight, and the account prints by the way out. The kitchen's visitors speak from pools of lines and remember how the last meal went. The Red Death mask can be worn. Halls a reader has just been through are not dealt again, and fewer doors fold back. See docs/PLAYTEST_NOTES_0_4_800.md.

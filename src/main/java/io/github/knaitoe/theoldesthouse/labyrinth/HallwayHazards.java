@@ -59,6 +59,7 @@ public final class HallwayHazards {
                 case STEAM_WALK -> steam(level,base,room,clock,entry.getValue());
                 case DOWNED_LINE -> wire(level,base,room,clock,entry.getValue());
                 case OPENING_SEAMS -> seams(level,base,room,clock);
+                case SOFT_LANDING -> SoftLanding.tick(level,base,room,entry.getValue());
                 default -> {}
             }
             data.setStateEntry(STATE,key(base),room);

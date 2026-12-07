@@ -1,0 +1,67 @@
+{
+  "variants": {
+    "facing=north,lay=flat": {
+      "model": "the_oldest_house:block/soft_carpet/flat"
+    },
+    "facing=north,lay=sag": {
+      "model": "the_oldest_house:block/soft_carpet/sag"
+    },
+    "facing=north,lay=dimpled": {
+      "model": "the_oldest_house:block/soft_carpet/dimpled"
+    },
+    "facing=north,lay=rolled": {
+      "model": "the_oldest_house:block/soft_carpet/rolled",
+      "y": 90
+    },
+    "facing=north,lay=lifted": {
+      "model": "the_oldest_house:block/soft_carpet/lifted"
+    },
+    "facing=east,lay=flat": {
+      "model": "the_oldest_house:block/soft_carpet/flat"
+    },
+    "facing=east,lay=sag": {
+      "model": "the_oldest_house:block/soft_carpet/sag"
+    },
+    "facing=east,lay=dimpled": {
+      "model": "the_oldest_house:block/soft_carpet/dimpled"
+    },
+    "facing=east,lay=rolled": {
+      "model": "the_oldest_house:block/soft_carpet/rolled",
+      "y": 180
+    },
+    "facing=east,lay=lifted": {
+      "model": "the_oldest_house:block/soft_carpet/lifted"
+    },
+    "facing=south,lay=flat": {
+      "model": "the_oldest_house:block/soft_carpet/flat"
+    },
+    "facing=south,lay=sag": {
+      "model": "the_oldest_house:block/soft_carpet/sag"
+    },
+    "facing=south,lay=dimpled": {
+      "model": "the_oldest_house:block/soft_carpet/dimpled"
+    },
+    "facing=south,lay=rolled": {
+      "model": "the_oldest_house:block/soft_carpet/rolled",
+      "y": 270
+    },
+    "facing=south,lay=lifted": {
+      "model": "the_oldest_house:block/soft_carpet/lifted"
+    },
+    "facing=west,lay=flat": {
+      "model": "the_oldest_house:block/soft_carpet/flat"
+    },
+    "facing=west,lay=sag": {
+      "model": "the_oldest_house:block/soft_carpet/sag"
+    },
+    "facing=west,lay=dimpled": {
+      "model": "the_oldest_house:block/soft_carpet/dimpled"
+    },
+    "facing=west,lay=rolled": {
+      "model": "the_oldest_house:block/soft_carpet/rolled"
+    },
+    "facing=west,lay=lifted": {
+      "model": "the_oldest_house:block/soft_carpet/lifted"
+    }
+  }
+}

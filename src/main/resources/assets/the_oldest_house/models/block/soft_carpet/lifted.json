@@ -1,0 +1,8 @@
+{
+  "textures": {
+    "carpet": "the_oldest_house:block/soft_carpet/carpet",
+    "under": "the_oldest_house:block/soft_carpet/underside",
+    "particle": "the_oldest_house:block/soft_carpet/carpet"
+  },
+  "elements": []
+}

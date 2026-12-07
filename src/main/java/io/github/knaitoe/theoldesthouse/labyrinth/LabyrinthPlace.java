@@ -772,6 +772,8 @@ public enum LabyrinthPlace {
         new DoorSpec("west",new BlockPos(-7,0,-10),Direction.EAST,LabyrinthData.DEALT),
         new DoorSpec("east",new BlockPos(7,0,-18),Direction.WEST,LabyrinthData.DEALT),
         new DoorSpec("far",new BlockPos(0,0,-36),Direction.SOUTH,LabyrinthData.DEALT))),
+    /** 0.4.802: the Soft Landing, carpet over missing boards (SoftLanding). */
+    SOFT_LANDING("soft_landing",Kind.GRAY,265,new BoundingBox(-5,-6,-34,5,4,0),grayDoors(0,0,-34)),
     /** 0.4.749, the waxworks (Waxworks, docs/WAXWORKS_0_4_749.md): Merriman's Wax Museum after closing, the staff corridor, the security
      * office under its six monitors, the ring corridor and five dark galleries of figures (WaxSite). This part, the place. Not dealt until part 2. */
     WAXWORKS("waxworks",Kind.RECURRING,259,new BoundingBox(WaxSite.WEST,WaxSite.BOTTOM,WaxSite.NORTH,WaxSite.EAST,WaxSite.TOP,0),literaryEntry()),

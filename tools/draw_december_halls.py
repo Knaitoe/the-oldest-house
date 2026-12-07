@@ -1,5 +1,7 @@
-"""0.4.801, the Delivery Passage: the roll cages' wire, taped boxes and the six printed pictures on the boxes (a lamp, an armchair, a
-clock, a kettle, a rug, a standard lamp), the cage's two halves as models, its states and its name. --check verifies everything."""
+"""The halls and hazards of the owner's list of December 7. 0.4.801, the Delivery Passage: the roll cages' wire, taped boxes and the
+six printed pictures on the boxes (a lamp, an armchair, a clock, a kettle, a rug, a standard lamp), the cage's two halves as models,
+its states and its name. 0.4.802, the Soft Landing: the carpet, flat, sagging, dimpled, rolled back and lifted. --check verifies
+everything."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 import argparse, json
@@ -50,8 +52,23 @@ def picture(name):
     return im
 
 
+def carpet(dark=False):
+    base, line, fleck = ('#5e2a23', '#4a201b', '#7a3a2e') if not dark else ('#47201b', '#381915', '#5a2b23')
+    im = Image.new('RGBA', (16, 16), base); d = ImageDraw.Draw(im)
+    for y in range(0, 16, 4): d.line((0, y, 15, y), fill=line)
+    for x, y in ((2, 1), (9, 2), (5, 6), (13, 7), (1, 10), (10, 11), (6, 14)): d.point((x, y), fill=fleck)
+    d.rectangle((0, 0, 15, 15), outline=line)
+    return im
+
+
+def underside():
+    im = Image.new('RGBA', (16, 16), '#8a7a62'); d = ImageDraw.Draw(im)
+    for y in range(1, 16, 3): d.line((0, y, 15, y), fill='#7a6b55')
+    return im
+
+
 def textures():
-    out = {'block/delivery/mesh.png': mesh(), 'block/delivery/card.png': card(), 'block/delivery/wheel.png': wheel()}
+    out = {'block/soft_carpet/carpet.png': carpet(), 'block/soft_carpet/dimpled.png': carpet(True), 'block/soft_carpet/underside.png': underside(),'block/delivery/mesh.png': mesh(), 'block/delivery/card.png': card(), 'block/delivery/wheel.png': wheel()}
     for p in PICTURES: out[f'block/delivery/picture_{p}.png'] = picture(p)
     return out
 
@@ -77,9 +94,20 @@ def models():
         upper = [shell(14), el([1, 13.9, 1], [15, 14, 15], {'up': 'mesh', 'down': 'mesh'}),
                  el([2, 0, 2], [14, 12, 14], {'north': 'picture', 'south': 'card', 'east': 'card', 'west': 'card', 'up': 'card'})]
         out[f'models/block/delivery/cage_upper_{p}.json'] = {'render_type': 'minecraft:cutout', 'textures': t, 'elements': upper}
+    ct = {'carpet': NS + 'block/soft_carpet/carpet', 'under': NS + 'block/soft_carpet/underside', 'particle': NS + 'block/soft_carpet/carpet'}
+    dt = dict(ct); dt['carpet'] = NS + 'block/soft_carpet/dimpled'
+    flat = lambda y0, y1: el([0, y0, 0], [16, y1, 16], {**{s: 'carpet' for s in SIDES}, 'up': 'carpet', 'down': 'under'})
+    out['models/block/soft_carpet/flat.json'] = {'textures': ct, 'elements': [flat(15, 16)]}
+    out['models/block/soft_carpet/sag.json'] = {'textures': ct, 'elements': [flat(14, 15)]}
+    out['models/block/soft_carpet/dimpled.json'] = {'textures': dt, 'elements': [flat(14, 15)]}
+    # Rolled back to the west wall: a roll along the wall, its row's floor left bare.
+    out['models/block/soft_carpet/rolled.json'] = {'textures': ct, 'elements': [
+        el([0, 15, 0], [4, 19, 16], {**{s: 'carpet' for s in SIDES}, 'up': 'carpet', 'down': 'under'})]}
+    out['models/block/soft_carpet/lifted.json'] = {'textures': ct, 'elements': []}
     return out
 
 
+LAYS = ['flat', 'sag', 'dimpled', 'rolled', 'lifted']
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 
@@ -92,10 +120,18 @@ def files():
                 if y: v['y'] = y
                 variants[f'facing={facing},half={half},picture={p}'] = v
     out['blockstates/delivery_cage.json'] = {'variants': variants}
+    carpet_variants = {}
+    roll_y = {'west': 0, 'north': 90, 'east': 180, 'south': 270}
+    for facing in FACING_Y:
+        for lay in LAYS:
+            v = {'model': NS + 'block/soft_carpet/' + lay}
+            if lay == 'rolled' and roll_y[facing]: v['y'] = roll_y[facing]
+            carpet_variants[f'facing={facing},lay={lay}'] = v
+    out['blockstates/soft_carpet.json'] = {'variants': carpet_variants}
     return out
 
 
-NAMES = {'block.the_oldest_house.delivery_cage': 'Roll Cage'}
+NAMES = {'block.the_oldest_house.delivery_cage': 'Roll Cage', 'block.the_oldest_house.soft_carpet': 'Fitted Carpet'}
 
 
 def main():
@@ -116,7 +152,7 @@ def main():
         for key, name in NAMES.items(): assert lang.get(key) == name, key
     else:
         lang.update(NAMES); lang_path.write_text(flicker.dumps(lang, indent=2, ensure_ascii=False) + '\n')
-    print(('Verified' if check else 'Drew') + f' the roll cages: {len(images)} textures, {len(data)} models and states.')
+    print(('Verified' if check else 'Drew') + f' the December halls: {len(images)} textures, {len(data)} models and states.')
 
 
 if __name__ == '__main__':
