@@ -97,7 +97,7 @@ public final class DeliveryPassageTests {
                 var s=f.level.getBlockState(f.at(x,y,z));
                 if(s.getBlock() instanceof HouseholdFurnitureBlock&&s.getValue(HouseholdFurnitureBlock.KIND)==HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR)found.add("armchair");
                 if(s.getBlock() instanceof VacantBlock&&s.getValue(VacantBlock.KIND)==VacantBlock.Kind.LAMP)found.add("lamp");
-                if(s.getBlock() instanceof VacantBlock&&s.getValue(VacantBlock.KIND)==VacantBlock.Kind.RUG)found.add("rug");
+                if(s.getBlock() instanceof DeliveryRugBlock)found.add("rug");
                 if(s.getBlock() instanceof PlaceForYouBlock&&s.getValue(PlaceForYouBlock.KIND)==PlaceForYouBlock.Kind.KETTLE)found.add("kettle");
                 if(s.getBlock() instanceof FeetUpBlock&&s.getValue(FeetUpBlock.KIND)==FeetUpBlock.Kind.FLOOR_LAMP)found.add("standard_lamp");
                 if(s.getBlock() instanceof HouseReadPropBlock&&s.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.WALL_CLOCK)found.add("clock");
@@ -111,6 +111,18 @@ public final class DeliveryPassageTests {
             h.assertTrue(lived.size()==2,"a book on the seat and a throw over the back, once: "+lived.size());
             h.assertTrue(lived.stream().allMatch(e->e instanceof net.minecraft.world.entity.Display),"seen, not stood on");
             h.assertTrue(f.level.getBlockState(f.at(-4,1,-33)).getBlock() instanceof VacantBlock,"the lamp beside it");
+            // The owner, December 8: "the items in the pushing boxes hallway are floating above their tables.... the rug is fucked
+            // up and i assume that podium is not intended to be empty?"
+            for(var on:new int[][]{{-4,-33},{3,-29}}){var under=f.at(on[0],0,on[1]);
+                double top=f.level.getBlockState(under).getShape(f.level,under).max(net.minecraft.core.Direction.Axis.Y);
+                h.assertTrue(top>=1-1e-6,"what stands on the table at "+on[0]+","+on[1]+" stands on its top, not over it: "+top);}
+            var shade=f.level.getBlockState(f.at(3,1,-33));
+            h.assertTrue(shade.getBlock() instanceof FeetUpBlock&&shade.getValue(FeetUpBlock.KIND)==FeetUpBlock.Kind.FLOOR_LAMP&&shade.getValue(FeetUpBlock.STAGE)>=1,"the standard lamp stands whole, its shade on its stem: "+shade);
+            var cells=new HashSet<Integer>();
+            for(int x=-2;x<=1;x++)for(int z=-30;z>=-33;z--){var rug=f.level.getBlockState(f.at(x,0,z));
+                h.assertTrue(rug.getBlock() instanceof DeliveryRugBlock,"the rug lies at "+x+","+z+": "+rug);cells.add(rug.getValue(DeliveryRugBlock.CELL));
+                h.assertTrue(rug.getValue(DeliveryRugBlock.CELL)==DeliveryRugBlock.cell(x+2,-30-z).getValue(DeliveryRugBlock.CELL),"its own share of the rug at "+x+","+z);}
+            h.assertTrue(cells.size()==DeliveryRugBlock.WIDE*DeliveryRugBlock.DEEP,"one rug, each block its own share of it, not sixteen little rugs: "+cells.size());
             for(var door:P.doors())if(!door.name().equals("entry"))h.assertTrue(f.level.getBlockState(f.base.offset(door.rel())).getBlock() instanceof DoorBlock,"a door stands at "+door.name());
         });
     }
@@ -134,9 +146,12 @@ public final class DeliveryPassageTests {
             DeliveryPassage.handle(f.level,f.at(-1,0,-6),p);
             h.assertTrue(cage(f,-1,-7)&&!cage(f,-1,-6)&&DeliveryPassage.cages(f.level,f.base).size()==before,"pushed again at once, it moves on and is not doubled");
             h.assertTrue(rolls.get()==2,"and only one cage is seen rolling: "+rolls.get());
-            for(int i=0;i<DeliveryPassage.ROLL+3;i++)DeliveryPassage.roll(server);
+            for(int i=0;i<DeliveryPassage.ROLL+1;i++)DeliveryPassage.roll(server);
             h.assertTrue(!f.level.getBlockState(f.at(-1,0,-7)).getValue(DeliveryCageBlock.ROLLING)&&!f.level.getBlockState(f.at(-1,1,-7)).getValue(DeliveryCageBlock.ROLLING),"arrived, it is the cage again");
-            h.assertTrue(rolls.get()==0,"and nothing is left of the roll: "+rolls.get());
+            // The owner: "the boxes also flicker when interacted with". What slid over stays until the cage is surely drawn again.
+            h.assertTrue(rolls.get()==2,"the cage is drawn again before what slid over is taken away, never neither: "+rolls.get());
+            for(int i=0;i<DeliveryPassage.OVERLAP;i++)DeliveryPassage.roll(server);
+            h.assertTrue(rolls.get()==0,"and then nothing is left of the roll: "+rolls.get());
         });
     }
     @AfterBatch(batch="delivery_roll") public static void rollDone(ServerLevel l){close();}

@@ -1,6 +1,6 @@
 """The halls and hazards of the owner's list of December 7. 0.4.801, the Delivery Passage: the roll cages' wire, taped boxes and the
 six printed pictures on the boxes (a lamp, an armchair, a clock, a kettle, a rug, a standard lamp), the cage's two halves as models,
-its states and its name. 0.4.802, the Soft Landing: the carpet, flat, sagging, dimpled, rolled back and lifted. 0.4.803, the Room Above: the
+its states and its name, and the room's one rug, four blocks by four. 0.4.802, the Soft Landing: the carpet, flat, sagging, dimpled, rolled back and lifted. 0.4.803, the Room Above: the
 lath and plaster ceiling, whole and cracked. 0.4.804, the closing fire doors: the doors shut and open, what holds them, the bays,
 and the extinguisher and stacking chair as things to carry. --check verifies
 everything."""
@@ -60,6 +60,44 @@ def carpet(dark=False):
     for y in range(0, 16, 4): d.line((0, y, 15, y), fill=line)
     for x, y in ((2, 1), (9, 2), (5, 6), (13, 7), (1, 10), (10, 11), (6, 14)): d.point((x, y), fill=fleck)
     d.rectangle((0, 0, 15, 15), outline=line)
+    return im
+
+
+RUG_WIDE, RUG_DEEP = 4, 4
+
+
+def rug():
+    """The Delivery Passage room's one rug (the owner, December 8: "the rug is fucked up": it was sixteen little rugs), painted
+    whole at sixteen pixels a block, four by four. A worn wool rug of the kind the boxes picture: a dark binding, a faded red border
+    with a cream guard either side and small tan diamonds along it, a dusty rose field with a little abrash, a stepped medallion in
+    the middle in navy and cream with navy corners, and the pile worn pale along the west side, where feet go between the door and
+    the armchair. Each block shows its own sixteen pixels of it."""
+    import random
+    W, H = RUG_WIDE * 16, RUG_DEEP * 16
+    im = Image.new('RGBA', (W, H)); px = im.load(); rng = random.Random(801)
+    for y in range(H):
+        for x in range(W):
+            k = rng.randint(-6, 6) + (4 if (y // 9) % 2 else 0)
+            px[x, y] = (0x8a + k, 0x5a + k, 0x52 + k, 255)
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W - 1, H - 1), outline='#3a2622'); d.rectangle((1, 1, W - 2, H - 2), outline='#4a302a')
+    d.rectangle((2, 2, W - 3, H - 3), outline='#d2bf98')
+    d.rectangle((3, 3, W - 4, 8), fill='#7a2e28'); d.rectangle((3, H - 9, W - 4, H - 4), fill='#7a2e28')
+    d.rectangle((3, 3, 8, H - 4), fill='#7a2e28'); d.rectangle((W - 9, 3, W - 4, H - 4), fill='#7a2e28')
+    for i in range(11, W - 10, 6):
+        for (cx, cy) in ((i, 5), (i, H - 6), (5, i), (W - 6, i)):
+            d.polygon([(cx, cy - 1), (cx + 1, cy), (cx, cy + 1), (cx - 1, cy)], fill='#c49a66')
+    d.rectangle((9, 9, W - 10, H - 10), outline='#d2bf98')
+    cx, cy = W // 2, H // 2
+    for r_, col in ((15, '#d2bf98'), (13, '#2f4a5c'), (9, '#8a5a52'), (7, '#d2bf98'), (5, '#2f4a5c'), (2, '#7a2e28')):
+        d.polygon([(cx, cy - r_), (cx + r_, cy), (cx, cy + r_), (cx - r_, cy)], fill=col)
+    for (sx, sy) in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+        x0, y0 = (10 if sx > 0 else W - 11), (10 if sy > 0 else H - 11)
+        d.polygon([(x0, y0), (x0 + sx * 7, y0), (x0, y0 + sy * 7)], fill='#2f4a5c')
+    for y in range(10, H - 10):
+        for x in range(10, 26):
+            r0, g0, b0, a0 = px[x, y]
+            if (x + y * 3) % 5: px[x, y] = (min(255, r0 + 14), min(255, g0 + 12), min(255, b0 + 10), a0)
     return im
 
 
@@ -126,7 +164,7 @@ def textures():
     out = {'block/fire_door/door.png': door(), 'block/fire_door/door_glass.png': door(glass=True), 'block/fire_door/door_kick.png': door(kick=True),
            'block/fire_door/edge.png': plain(DOOR_DARK), 'block/fire_door/wedge.png': plain('#8a6a45', '#6d5234'), 'block/fire_door/red.png': plain('#b3231e', '#8a1a16'),
            'block/fire_door/chair.png': plain('#2f5d8a', '#264d73'), 'block/fire_door/steel.png': plain('#8d9192', '#6f7375'),
-           'item/fire_extinguisher.png': extinguisher_item(), 'item/stacking_chair.png': chair_item(),'block/lath_ceiling/plaster.png': plaster(), 'block/lath_ceiling/cracked.png': plaster(True), 'block/lath_ceiling/lath.png': lath(),'block/soft_carpet/carpet.png': carpet(), 'block/soft_carpet/dimpled.png': carpet(True), 'block/soft_carpet/underside.png': underside(),'block/delivery/mesh.png': mesh(), 'block/delivery/card.png': card(), 'block/delivery/wheel.png': wheel()}
+           'item/fire_extinguisher.png': extinguisher_item(), 'item/stacking_chair.png': chair_item(),'block/lath_ceiling/plaster.png': plaster(), 'block/lath_ceiling/cracked.png': plaster(True), 'block/lath_ceiling/lath.png': lath(),'block/soft_carpet/carpet.png': carpet(), 'block/soft_carpet/dimpled.png': carpet(True), 'block/soft_carpet/underside.png': underside(),'block/delivery/mesh.png': mesh(), 'block/delivery/card.png': card(), 'block/delivery/wheel.png': wheel(), 'block/delivery/rug.png': rug()}
     for p in PICTURES: out[f'block/delivery/picture_{p}.png'] = picture(p)
     return out
 
@@ -207,8 +245,21 @@ LAYS = ['flat', 'sag', 'dimpled', 'rolled', 'lifted']
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 
+def rug_models():
+    """One model a cell: a carpet's thickness, its own share of the one rug on top, the rug's edge on its sides."""
+    out = {}; tex = {'rug': NS + 'block/delivery/rug', 'particle': NS + 'block/delivery/rug'}
+    s = 16 / RUG_WIDE
+    for c in range(RUG_WIDE * RUG_DEEP):
+        e, n = c % RUG_WIDE, c // RUG_WIDE; u, v = e * s, n * s
+        faces = {'up': [u, v, u + s, v + s], 'down': [u, v, u + s, v + s], 'north': [u, v, u + s, v + .25], 'south': [u, v + s - .25, u + s, v + s],
+                 'west': [u, v, u + .25, v + s], 'east': [u + s - .25, v, u + s, v + s]}
+        out[f'models/block/delivery/rug_{c}.json'] = {'textures': tex, 'elements': [
+            {'from': [0, 0, 0], 'to': [16, 1, 16], 'faces': {f: {'texture': '#rug', 'uv': uv, **({'cullface': 'down'} if f == 'down' else {})} for f, uv in faces.items()}}]}
+    return out
+
+
 def files():
-    out = dict(models()); variants = {}
+    out = dict(models()); out.update(rug_models()); variants = {}
     for facing, y in FACING_Y.items():
         for half in ('lower', 'upper'):
             for p in PICTURES:
@@ -216,6 +267,7 @@ def files():
                 if y: v['y'] = y
                 for rolling in ('false', 'true'): variants[f'facing={facing},half={half},picture={p},rolling={rolling}'] = v
     out['blockstates/delivery_cage.json'] = {'variants': variants}
+    out['blockstates/delivery_rug.json'] = {'variants': {f'cell={c}': {'model': NS + f'block/delivery/rug_{c}'} for c in range(RUG_WIDE * RUG_DEEP)}}
     carpet_variants = {}
     roll_y = {'west': 0, 'north': 90, 'east': 180, 'south': 270}
     for facing in FACING_Y:
@@ -249,7 +301,7 @@ def files():
     return out
 
 
-NAMES = {'block.the_oldest_house.delivery_cage': 'Roll Cage', 'block.the_oldest_house.soft_carpet': 'Fitted Carpet',
+NAMES = {'block.the_oldest_house.delivery_cage': 'Roll Cage', 'block.the_oldest_house.delivery_rug': 'Rug', 'block.the_oldest_house.soft_carpet': 'Fitted Carpet',
          'block.the_oldest_house.lath_ceiling': 'Lath and Plaster', 'block.the_oldest_house.fire_door': 'Fire Door',
          'block.the_oldest_house.wedge_store': 'Door Bay', 'item.the_oldest_house.fire_extinguisher': 'Fire Extinguisher',
          'item.the_oldest_house.stacking_chair': 'Stacking Chair'}

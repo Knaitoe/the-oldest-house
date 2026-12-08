@@ -49,7 +49,7 @@ public final class DeliveryPassage {
     public static final Cell WEST_WAY=new Cell(-2-PASSAGE_LEN,WEST_Z),EAST_WAY=new Cell(2+PASSAGE_LEN,EAST_Z),ROOM_WAY=new Cell(-1,ROOM_NEAR-1);
     public static final Cell START=new Cell(0,0);
     /** DP-03: how long, in ticks, a moved cage is seen rolling from the cell it left, and the tag on what is seen. */
-    public static final int ROLL=5;public static final String LIVED_TAG="the_oldest_house.delivery_lived";public static final String ROLL_TAG="the_oldest_house.cage_roll";
+    public static final int ROLL=5,OVERLAP=4;public static final String LIVED_TAG="the_oldest_house.delivery_lived";public static final String ROLL_TAG="the_oldest_house.cage_roll";
 
     public record Cell(int x,int z){
         public Cell step(Direction d){return new Cell(x+d.getStepX(),z+d.getStepZ());}
@@ -82,9 +82,11 @@ public final class DeliveryPassage {
     private static Map<Cell,BlockState> furniture(){
         if(FURNITURE.isEmpty()){
             FURNITURE.put(new Cell(-3,-31),HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.EAST));
-            FURNITURE.put(new Cell(-4,-33),VacantBlock.of(VacantBlock.Kind.TABLE,Direction.EAST));
+            // Side tables whose tops are the top of their block, so the lamp and the kettle stand on them (the owner, 8 December:
+            // "the items in the pushing boxes hallway are floating above their tables").
+            FURNITURE.put(new Cell(-4,-33),HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,HouseReadPropBlock.Part.SIDE_TABLE).setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,Direction.EAST));
             FURNITURE.put(new Cell(3,-33),FeetUpBlock.of(FeetUpBlock.Kind.FLOOR_LAMP,Direction.WEST));
-            FURNITURE.put(new Cell(3,-29),VacantBlock.of(VacantBlock.Kind.TABLE,Direction.WEST));
+            FURNITURE.put(new Cell(3,-29),HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,HouseReadPropBlock.Part.SIDE_TABLE).setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,Direction.WEST));
         }
         return FURNITURE;
     }
@@ -106,9 +108,12 @@ public final class DeliveryPassage {
         // A strip of lights down the corridor, and the room's own lamp.
         for(int z=-3;z>=FAR_Z;z-=6)HallwayVariants.set(l,b,0,3,z,TrialBlock.of(TrialBlock.Kind.STILL_LAMP,1));
         // The room: laid out with what the boxes say, as if somebody lives here.
-        for(int x=-2;x<=1;x++)for(int z=-30;z>=-33;z--)HallwayVariants.set(l,b,x,0,z,VacantBlock.of(VacantBlock.Kind.RUG,Direction.NORTH));
+        // One rug, each block its own share of it (the owner: "the rug is fucked up": it was sixteen little rugs).
+        for(int x=-2;x<=1;x++)for(int z=-30;z>=-33;z--)HallwayVariants.set(l,b,x,0,z,DeliveryRugBlock.cell(x+2,-30-z));
         for(var e:furniture().entrySet())HallwayVariants.set(l,b,e.getKey().x(),0,e.getKey().z(),e.getValue());
         HallwayVariants.set(l,b,-4,1,-33,VacantBlock.of(VacantBlock.Kind.LAMP,Direction.EAST));
+        // The standard lamp's shade on its stem: it stood as a stem alone ("i assume that podium is not intended to be empty?").
+        HallwayVariants.set(l,b,3,1,-33,FeetUpBlock.of(FeetUpBlock.Kind.FLOOR_LAMP,Direction.WEST,1));
         HallwayVariants.set(l,b,3,1,-29,PlaceForYouBlock.of(PlaceForYouBlock.Kind.KETTLE,Direction.WEST));
         HallwayVariants.set(l,b,-2,1,ROOM_FAR,HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,HouseReadPropBlock.Part.WALL_CLOCK)
                 .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,Direction.SOUTH));
@@ -164,9 +169,11 @@ public final class DeliveryPassage {
         for(int x=1;x<=1+PASSAGE_LEN;x++)out.add(new Cell(x,EAST_Z));
         return out;
     }
-    private static void place(ServerLevel l,BlockPos b,Cell c,DeliveryCageBlock.Picture picture){
-        HallwayVariants.set(l,b,c.x(),0,c.z(),DeliveryCageBlock.of(picture,DoubleBlockHalf.LOWER));
-        HallwayVariants.set(l,b,c.x(),1,c.z(),DeliveryCageBlock.of(picture,DoubleBlockHalf.UPPER));
+    private static void place(ServerLevel l,BlockPos b,Cell c,DeliveryCageBlock.Picture picture){place(l,b,c,picture,false);}
+    /** Set down in a cell; a cage that is about to be seen rolling there is set down undrawn, in one change, so it never shows early. */
+    private static void place(ServerLevel l,BlockPos b,Cell c,DeliveryCageBlock.Picture picture,boolean rolling){
+        HallwayVariants.set(l,b,c.x(),0,c.z(),DeliveryCageBlock.of(picture,DoubleBlockHalf.LOWER).setValue(DeliveryCageBlock.ROLLING,rolling));
+        HallwayVariants.set(l,b,c.x(),1,c.z(),DeliveryCageBlock.of(picture,DoubleBlockHalf.UPPER).setValue(DeliveryCageBlock.ROLLING,rolling));
     }
     /** The cages as they stand now, each by the cell its lower half is in. */
     public static Set<Cell> cages(ServerLevel l,BlockPos b){
@@ -192,7 +199,7 @@ public final class DeliveryPassage {
         // Pushed again before it has arrived: the roll in hand ends here, and the next one starts from this cell.
         var rolling=ROLLS.remove(lower);if(rolling!=null)rolling.seen().forEach(Entity::discard);
         for(int y=0;y<=1;y++)HallwayVariants.set(l,b,cell.x(),y,cell.z(),HallwayVariants.air());
-        place(l,b,target,picture);
+        place(l,b,target,picture,true);
         startRoll(l,lower,target.at(b,0),picture);
         l.playSound(null,target.at(b,0),SoundEvents.CHAIN_PLACE,SoundSource.BLOCKS,.8F,.55F+l.random.nextFloat()*.1F);
         l.playSound(null,target.at(b,0),SoundEvents.MINECART_RIDING,SoundSource.BLOCKS,.25F,1.4F);
@@ -230,12 +237,14 @@ public final class DeliveryPassage {
         for(var it=ROLLS.values().iterator();it.hasNext();){var r=it.next();int age=++r.age()[0];var l=r.level();
             if(age==1)for(int y=0;y<r.seen().size();y++){var at=r.to().above(y);r.seen().get(y).moveTo(at.getX(),at.getY(),at.getZ());}
             if(age<=ROLL&&age%2==1)l.playSound(null,r.to(),SoundEvents.CHAIN_STEP,SoundSource.BLOCKS,.35F,.7F+.05F*age);
-            if(age<ROLL+2)continue;
-            arrive(l,r);it.remove();
+            // There: the cage is drawn again first, and what slid over is taken away only once the client has surely drawn it,
+            // so neither the cage nor its copy is ever missing for a frame (the owner: "the boxes also flicker when interacted with").
+            if(age==ROLL+1)shown(l,r);
+            if(age<ROLL+1+OVERLAP)continue;
+            r.seen().forEach(Entity::discard);it.remove();
         }
     }
-    private static void arrive(ServerLevel l,Roll r){
-        r.seen().forEach(Entity::discard);
+    private static void shown(ServerLevel l,Roll r){
         for(int y=0;y<=1;y++){var at=r.to().above(y);var st=l.getBlockState(at);if(DeliveryCageBlock.is(st)&&st.getValue(DeliveryCageBlock.ROLLING))l.setBlock(at,st.setValue(DeliveryCageBlock.ROLLING,false),2);}
     }
     /** A cage left undrawn with nothing rolling to it (the server stopped mid-roll) is drawn again; and stray rolls are cleared. */

@@ -39,15 +39,31 @@ on interactivity. The design is `docs/superpowers/specs/2026-12-07-new-halls-and
 - New place `DELIVERY_PASSAGE` in slot 264, built and run by `DeliveryPassage`.
 - `LabyrinthBuilder.VERSION` is 149.
 
+## December 8 fixes
+
+The owner, after playing it: "the items in the pushing boxes hallway are floating above their tables.... the boxes also flicker when
+interacted with. the rug is fucked up and i assume that podium is not intended to be empty?"
+
+- **The tables.** The lamp and the kettle stood in the block above two low tables (13 pixels high), so they hung three pixels over
+  them. The tables are now the house's side tables, whose tops are the tops of their blocks.
+- **The flicker.** When a cage arrived, the copy that slid over was taken away in the same tick the cage was drawn again. The client
+  drops an entity at once but redraws the blocks a frame or more later, so for that moment nothing was drawn. Now the cage is drawn
+  again first, and the copy goes `OVERLAP` (4) ticks later. A pushed cage is also set down undrawn in one change, instead of being set
+  down drawn and then hidden.
+- **The rug.** It was sixteen small rugs, each with its own border. It is now one rug, four blocks by four (`DeliveryRugBlock`, its
+  `cell` the share of the picture it shows), drawn whole by `tools/draw_december_halls.py`.
+- **The standard lamp.** Only the lower half (the stem and foot) was placed. Its shade now stands on it.
+
 ## Tests
 
 `DeliveryPassageTests`:
 
 - `everyWayOutCanBeReached`: searches every arrangement of the cages.
 - `cagesArePushedAndPulled`
-- `theRoomHasWhatTheBoxesSay`: also the book and the throw on the armchair, once each after a rebuild
+- `theRoomHasWhatTheBoxesSay`: also the book and the throw on the armchair, once each after a rebuild; what stands on each table
+  stands on its top; the standard lamp has its shade; the rug is one rug, each block its own share of it
 - `anEmptyHallPutsItsCagesBack`
 - `aCageIsSeenToRollIntoPlace`: the cage stands in its new cell at once and is drawn rolling there; a second push before it arrives
-  is not doubled; once there, nothing is left of the roll.
+  is not doubled; once there, the cage is drawn again before what slid over is taken away, and then nothing is left of the roll.
 
 All four were seen to fail with the behavior switched off.

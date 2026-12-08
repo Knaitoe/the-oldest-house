@@ -57,6 +57,9 @@ public final class OrdinaryHallRegistry {
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<DeliveryCageBlock>> CAGE_TYPE=CODECS.register("delivery_cage",()->DeliveryCageBlock.CODEC);
     /** 0.4.801: the Delivery Passage's roll cages (DeliveryCageBlock), pushed and pulled a block at a time. */
     public static final DeferredBlock<DeliveryCageBlock> CAGE=BLOCKS.registerBlock("delivery_cage",DeliveryCageBlock::new,fixed(Blocks.IRON_BARS).noOcclusion().sound(SoundType.CHAIN));
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<DeliveryRugBlock>> RUG_TYPE=CODECS.register("delivery_rug",()->DeliveryRugBlock.CODEC);
+    /** The Delivery Passage room's one rug (DeliveryRugBlock), four blocks by four. */
+    public static final DeferredBlock<DeliveryRugBlock> RUG=BLOCKS.registerBlock("delivery_rug",DeliveryRugBlock::new,fixed(Blocks.BROWN_CARPET).noOcclusion().sound(SoundType.WOOL));
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<SoftCarpetBlock>> CARPET_TYPE=CODECS.register("soft_carpet",()->SoftCarpetBlock.CODEC);
     /** 0.4.802: the Soft Landing's carpet (SoftCarpetBlock), over joists and over nothing. */
     public static final DeferredBlock<SoftCarpetBlock> CARPET=BLOCKS.registerBlock("soft_carpet",SoftCarpetBlock::new,fixed(Blocks.BROWN_CARPET).noOcclusion().sound(SoundType.WOOL));

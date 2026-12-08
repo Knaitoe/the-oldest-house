@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "cell=0": {
+      "model": "the_oldest_house:block/delivery/rug_0"
+    },
+    "cell=1": {
+      "model": "the_oldest_house:block/delivery/rug_1"
+    },
+    "cell=2": {
+      "model": "the_oldest_house:block/delivery/rug_2"
+    },
+    "cell=3": {
+      "model": "the_oldest_house:block/delivery/rug_3"
+    },
+    "cell=4": {
+      "model": "the_oldest_house:block/delivery/rug_4"
+    },
+    "cell=5": {
+      "model": "the_oldest_house:block/delivery/rug_5"
+    },
+    "cell=6": {
+      "model": "the_oldest_house:block/delivery/rug_6"
+    },
+    "cell=7": {
+      "model": "the_oldest_house:block/delivery/rug_7"
+    },
+    "cell=8": {
+      "model": "the_oldest_house:block/delivery/rug_8"
+    },
+    "cell=9": {
+      "model": "the_oldest_house:block/delivery/rug_9"
+    },
+    "cell=10": {
+      "model": "the_oldest_house:block/delivery/rug_10"
+    },
+    "cell=11": {
+      "model": "the_oldest_house:block/delivery/rug_11"
+    },
+    "cell=12": {
+      "model": "the_oldest_house:block/delivery/rug_12"
+    },
+    "cell=13": {
+      "model": "the_oldest_house:block/delivery/rug_13"
+    },
+    "cell=14": {
+      "model": "the_oldest_house:block/delivery/rug_14"
+    },
+    "cell=15": {
+      "model": "the_oldest_house:block/delivery/rug_15"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "textures": {
+    "rug": "the_oldest_house:block/delivery/rug",
+    "particle": "the_oldest_house:block/delivery/rug"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#rug",
+          "uv": [
+            8.0,
+            0.0,
+            12.0,
+            4.0
+          ]
+        },
+        "down": {
+          "texture": "#rug",
+          "uv": [
+            8.0,
+            0.0,
+            12.0,
+            4.0
+          ],
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#rug",
+          "uv": [
+            8.0,
+            0.0,
+            12.0,
+            0.25
+          ]
+        },
+        "south": {
+          "texture": "#rug",
+          "uv": [
+            8.0,
+            3.75,
+            12.0,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#rug",
+          "uv": [
+            8.0,
+            0.0,
+            8.25,
+            4.0
+          ]
+        },
+        "east": {
+          "texture": "#rug",
+          "uv": [
+            11.75,
+            0.0,
+            12.0,
+            4.0
+          ]
+        }
+      }
+    }
+  ]
+}
