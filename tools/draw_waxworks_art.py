@@ -614,8 +614,11 @@ def plinth_model():
 
 
 def plaque_model():
-    return model([element([7.5, 0, 7.5], [8.5, 6, 8.5], {'all': 'b'}),
-                  element([5, 6, 6.5], [11, 9, 8.5], {'all': 'b', 'north': 'p'}, rotation={'origin': [8, 6, 8], 'axis': 'x', 'angle': -22.5})],
+    # A reading stand at the height of a visitor's hand, its plate tilted back so the engraving looks up at whoever stands before it
+    # (the owner: "Informational plaques need to face player/guests"; the plate used to lean the other way, its face to the floor).
+    return model([element([6.5, 0, 6.5], [9.5, 1, 9.5], {'all': 'b'}), element([7.5, 1, 7.5], [8.5, 10, 8.5], {'all': 'b'}),
+                  element([2, 10, 6.5], [14, 15, 8.5], {'all': 'b', 'north': 'p'}, uv={'north': [0, 3, 16, 13]},
+                          rotation={'origin': [8, 10, 8], 'axis': 'x', 'angle': 22.5})],
                  {'b': 'brass', 'p': 'plaque'}, 'brass')
 
 

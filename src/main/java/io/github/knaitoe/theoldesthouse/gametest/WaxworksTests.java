@@ -154,6 +154,9 @@ public final class WaxworksTests {
                 var a=them.get(0);var feet=WaxSite.feet(fig).add(b.getX(),b.getY(),b.getZ());
                 h.assertTrue(a.position().distanceTo(feet)<.3,fig.key()+" stands on its mark: "+a.position()+" for "+feet);
                 h.assertTrue(a.gesture()==fig.pose()&&!a.addresses(),fig.key()+" holds its pose and turns to nobody");
+                // The owner: "the modeler and his partner in waxwork are dropped into the witch pose. Why?" A figure's pose is the
+                // waxworks' own, never one of the shared ones that happens to have the same number (the crawl is five, like WORKING).
+                h.assertTrue(a.ownGestures()&&!a.crawling()&&!a.reaching(),fig.key()+" in its own pose, not on all fours or reaching");
             }
             p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-30.5,90,0);told(p);
         }).thenIdle(40).thenExecute(()->{

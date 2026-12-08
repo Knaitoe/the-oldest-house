@@ -61,7 +61,7 @@ public final class WaxBlock extends HorizontalDirectionalBlock {
         var f=s.getValue(FACING);int stage=s.getValue(STAGE);
         return switch(s.getValue(KIND)){
             case PLINTH->Block.box(1,0,1,15,PLINTH_TOP,15);
-            case PLAQUE->t(f,5,0,6,11,9,10);
+            case PLAQUE->t(f,2,0,6,14,15,10);
             case ROPE->Block.box(6.5,0,6.5,9.5,15,9.5);
             case CAMERA->t(f,5,9,4,11,15,16);
             case MONITOR->t(f,1,0,4,15,13,16);
