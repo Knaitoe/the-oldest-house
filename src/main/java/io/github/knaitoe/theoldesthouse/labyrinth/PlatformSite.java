@@ -140,6 +140,12 @@ public final class PlatformSite {
     }
 
     /** The train in, its doors as the timetable's first turn has them. */
+    /** The space a carriage takes up, from below its floor to its roof (and its end wall), in world terms; past the last, the whole
+     *  train with its two end caps, as the train is finished. */
+    public static net.minecraft.world.phys.AABB footprint(BlockPos b,int i){
+        int x0=i>=CARS?-TRAIN_X:x0(i),x1=i>=CARS?TRAIN_X:x1(i)+1;
+        return new net.minecraft.world.phys.AABB(b.getX()+x0,b.getY()-1,b.getZ()+TRAIN_FAR,b.getX()+x1+1,b.getY()+4,b.getZ()+TRAIN_NEAR+1);
+    }
     public static void train(ServerLevel l,BlockPos b){for(int i=0;i<CARS;i++)car(l,b,i);caps(l,b);}
     /** One carriage of the train: its floor, its walls with windows and a stripe, its roof with two lamps, its doors shut, its seats. */
     public static void car(ServerLevel l,BlockPos b,int i){

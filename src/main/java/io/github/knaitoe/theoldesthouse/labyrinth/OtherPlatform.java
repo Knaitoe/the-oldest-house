@@ -175,7 +175,10 @@ public final class OtherPlatform {
     static void doors(ServerLevel l,BlockPos b,CompoundTag t){
         var open=open(turn(t));var held=held(t);
         for(var d:PlatformSite.doors()){boolean want=open.contains(d)||held.contains(d);var s=l.getBlockState(b.offset(d));
-            if(!(s.getBlock() instanceof DoorBlock)||s.getValue(DoorBlock.OPEN)!=want)PlatformSite.door(l,b,d,PlatformSite.facing(d),want);}
+            if(s.getBlock() instanceof DoorBlock&&s.getValue(DoorBlock.OPEN)==want)continue;
+            // A door the turn shuts waits while anybody stands in it, and shuts once they are through.
+            if(!want&&Occupancy.anyone(l,new net.minecraft.world.phys.AABB(b.offset(d)).expandTowards(0,1,0)))continue;
+            PlatformSite.door(l,b,d,PlatformSite.facing(d),want);}
     }
     /** The doors being held: the figure's, and every reader's. */
     static List<BlockPos> held(CompoundTag t){
@@ -224,6 +227,8 @@ public final class OtherPlatform {
     static void coming(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
         int building=t.contains("Building")?t.getInt("Building"):-1;
         if(building>=0){int k=t.getInt("Pull")+1;t.putInt("Pull",k);if(k<PULL)return;t.putInt("Pull",0);
+            // A carriage is not built round anybody who got down onto the line after it started coming: it waits for them.
+            if(Occupancy.anyone(l,PlatformSite.footprint(b,building))){t.putInt("Pull",PULL-1);if(l.getGameTime()%100==0)for(var q:group)cue(q,PlatformTexts.WAITS);return;}
             if(building<PlatformSite.CARS){PlatformSite.car(l,b,building);t.putInt("Building",building+1);return;}
             PlatformSite.train(l,b);t.remove("Building");t.putBoolean("In",true);t.putInt("Clock",0);t.putInt("Turn",0);lamps(l,b,0);doors(l,b,t);
             for(var q:group){cue(q,PlatformTexts.IN);heard(q,at(b,0,1,PlatformSite.AISLE),SoundEvents.PISTON_CONTRACT,.6F,.5F);}return;}

@@ -65,6 +65,8 @@ public final class OtherPlatformTests {
     @AfterBatch(batch="platform_held_door") public static void done5(ServerLevel l){close();}
     @AfterBatch(batch="platform_long_way") public static void done6(ServerLevel l){close();}
     @AfterBatch(batch="platform_two_readers") public static void done7(ServerLevel l){close();}
+    @AfterBatch(batch="platform_line_late") public static void done8(ServerLevel l){close();}
+    @AfterBatch(batch="platform_door_occupied") public static void done9(ServerLevel l){close();}
 
     /** The place, its notice and its account, its door, and the depth it is dealt from. */
     @GameTest(template="empty",batch="platform_wired",timeoutTicks=400)
@@ -202,5 +204,33 @@ public final class OtherPlatformTests {
                 h.assertTrue(theirs.getBoolean("Ready")&&theirs.getString("Outcome").equals(OtherPlatform.HELD)&&theirs.getString("HeldFor").equals("platform_near"),"the far reader held it for someone");
                 var a=text(PlatformTexts.account("platform_near",mine));h.assertTrue(a.contains("platform_far was holding the door"),"the near account: "+a);
                 var b=text(PlatformTexts.account("platform_far",theirs));h.assertTrue(b.contains("I held a door open for platform_near")&&b.contains("came down a different stair"),"the far account: "+b);}));
+    }
+
+    /** Somebody gets down onto the line after the train has started coming: it waits with a carriage still to come rather than build
+     *  that carriage round them, and comes the rest of the way once they are off. */
+    @GameTest(template="empty",batch="platform_line_late",timeoutTicks=3000)
+    public static void theTrainWaitsForSomeoneWhoGetsOntoTheLineAsItComes(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("platform_line_late",P);stand(p[0],.5,0,-3);OtherPlatform.edit(f.in.getServer(),t->t.putInt("Wait",OtherPlatform.WAIT-1));})
+            .thenWaitUntil(()->h.assertTrue(OtherPlatform.world(f.in.getServer()).contains("Building"),"it has started coming"))
+            .thenExecute(()->stand(p[0],PlatformSite.x0(3)+3.5,PlatformSite.TRACK,PlatformSite.AISLE+.5))
+            .thenIdle(OtherPlatform.PULL*(PlatformSite.CARS+3))
+            .thenExecute(()->{var t=OtherPlatform.world(f.in.getServer());h.assertFalse(OtherPlatform.in(t),"not in while they are on the line");
+                var at=p[0].blockPosition();for(int y=0;y<2;y++)h.assertTrue(f.level(P).getBlockState(at.above(y)).getCollisionShape(f.level(P),at.above(y)).isEmpty(),"nothing built round them");
+                stand(p[0],.5,0,-3);})
+            .thenWaitUntil(()->h.assertTrue(OtherPlatform.in(OtherPlatform.world(f.in.getServer())),"and then it comes in"))
+            .thenExecute(()->h.assertTrue(at(f,new BlockPos(PlatformSite.x0(3)+3,-1,PlatformSite.AISLE)).is(Blocks.SMOOTH_STONE),"the carriage it waited on, whole")));
+    }
+
+    /** A door the timetable shuts does not shut on somebody standing in it: it waits until they are through, then shuts. */
+    @GameTest(template="empty",batch="platform_door_occupied",timeoutTicks=3000)
+    public static void aDoorDoesNotShutOnSomeoneStandingInIt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};BlockPos[] door={null};int[] turn={0};
+        built(h,f,s->trainIn(h,f,s.thenExecute(()->{p[0]=f.player("platform_door_occupied",P);stand(p[0],.5,0,-3);}))
+            .thenExecute(()->{for(var d:OtherPlatform.open(0))for(int k=1;k<OtherPlatform.TURNS&&door[0]==null;k++)if(!OtherPlatform.open(k).contains(d)&&d.getZ()!=PlatformSite.AISLE){door[0]=d;turn[0]=k;}
+                h.assertTrue(door[0]!=null,"a door that the timetable shuts");h.assertTrue(open(f,door[0]),"open now");
+                stand(p[0],door[0].getX()+.5,0,door[0].getZ()+.5);int k=turn[0];OtherPlatform.edit(f.in.getServer(),t->t.putInt("Clock",k*OtherPlatform.STEP-2));})
+            .thenIdle(12).thenExecute(()->{h.assertTrue(open(f,door[0]),"it waits while they stand in it");stand(p[0],PlatformSite.x0(2)+3.5,0,PlatformSite.AISLE+.5);})
+            .thenIdle(12).thenExecute(()->h.assertFalse(open(f,door[0]),"and shuts when they are through")));
     }
 }
