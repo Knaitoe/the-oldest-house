@@ -667,7 +667,10 @@ public final class LiteraryRenderers {
         /** December 8: A Good Night Out's people in one of their gestures, dressed and seated as the renderer does it, for a review
          *  frame drawn without a world (GoodNightCastProof). seat is the chair's height in pixels, 0 for none. */
         public void goodNightFrame(int phase,int gesture,float age,int seat){
-            for(var part:new ModelPart[]{head,body,leftLeg,rightLeg,leftArm,rightArm})part.getAllParts().forEach(ModelPart::resetPose);
+            // A model is born young: drawn outside an entity renderer, it is made grown-up here, or the proofs draw a child's big head
+            // on a half-sized body, sunk into the chair.
+            young=false;crouching=false;riding=false;
+for(var part:new ModelPart[]{head,body,leftLeg,rightLeg,leftArm,rightArm})part.getAllParts().forEach(ModelPart::resetPose);
             dress(LiteraryActor.STRANGER,phase);ownLeftArm(false);
             goodNightPose(phase,gesture,age,0,seat>0);
             if(seat>0)sit(seat,1);

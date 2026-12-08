@@ -2,10 +2,10 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
-    "hook": "the_oldest_house:block/good_night_out/hook",
-    "blue": "the_oldest_house:block/good_night_out/coat_blue",
-    "camel": "the_oldest_house:block/good_night_out/coat_camel",
-    "particle": "the_oldest_house:block/good_night_out/hook"
+    "hook": "the_oldest_house:block/good_night_out/brass",
+    "blue": "the_oldest_house:block/good_night_out/coat_navy",
+    "camel": "the_oldest_house:block/good_night_out/coat_mac",
+    "particle": "the_oldest_house:block/good_night_out/brass"
   },
   "elements": [
     {

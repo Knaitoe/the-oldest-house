@@ -220,3 +220,13 @@ cast and together sweeps have a Good Night Out case.
   - The account remembers it.
   - The price card in the lobby lists the WOLF in place of cider.
   - Test: `aDrinkOnDanielsTabAndTheGreyWolf`.
+- No looping behind the bar (the owner: "please don't loop the liquor cabinet. just leave unused shelves blank rather than repeating textures"). Twelve shelves in the middle of the back bar each have their own front and back rows of bottles, and no row appears twice. The shelves at the ends stand bare against the mirror. `ClubBlock.VAR` now runs 0 to 15 for this (`ClubSite.shelf`).
+- The rest of the room gets the same care:
+  - the kitchen's walls are tiled by course: a bottle-green dado, white tile laid like brick above it, and a green cornice;
+  - the delivery crates are produce crates (potatoes, onions, greens, ale) with slats, a grower's label, and their contents on top;
+  - the pans stand on a cupboard-fronted counter: a copper pot, a saucepan, and a frying pan;
+  - the PA cabinets have tolex and brass corners, a woofer cell under a horn cell;
+  - the coats on the hooks have lapels and buttons;
+  - the stage front has a pleated red skirt under a brass rail;
+  - the hall's side of the doorway, and the lobby inside, are panelled like the room, under a tin ceiling.
+- The club's view proof (`ClubViewProof`) drew everyone as a child, with a big head and a half-sized body sunk into the chairs: a model is born young, and `goodNightFrame` never made it grown-up. It does now. The game's own renderer was never affected.

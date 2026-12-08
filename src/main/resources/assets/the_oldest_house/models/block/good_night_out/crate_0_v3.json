@@ -2,8 +2,9 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
-    "c": "the_oldest_house:block/good_night_out/crate_1",
-    "particle": "the_oldest_house:block/good_night_out/crate_1"
+    "s": "the_oldest_house:block/good_night_out/crate_side_3",
+    "t": "the_oldest_house:block/good_night_out/crate_top_3",
+    "particle": "the_oldest_house:block/good_night_out/crate_side_3"
   },
   "elements": [
     {
@@ -19,7 +20,7 @@
       ],
       "faces": {
         "north": {
-          "texture": "#c",
+          "texture": "#s",
           "uv": [
             0,
             0,
@@ -28,7 +29,7 @@
           ]
         },
         "south": {
-          "texture": "#c",
+          "texture": "#s",
           "uv": [
             0,
             0,
@@ -37,7 +38,7 @@
           ]
         },
         "east": {
-          "texture": "#c",
+          "texture": "#s",
           "uv": [
             0,
             0,
@@ -46,7 +47,7 @@
           ]
         },
         "west": {
-          "texture": "#c",
+          "texture": "#s",
           "uv": [
             0,
             0,
@@ -55,7 +56,7 @@
           ]
         },
         "up": {
-          "texture": "#c",
+          "texture": "#t",
           "uv": [
             0,
             0,
@@ -64,7 +65,7 @@
           ]
         },
         "down": {
-          "texture": "#c",
+          "texture": "#s",
           "uv": [
             0,
             0,
@@ -76,18 +77,18 @@
     },
     {
       "from": [
-        1,
-        8,
-        1
+        1.5,
+        7.5,
+        1.2
       ],
       "to": [
+        14.5,
         15,
-        15.5,
-        15
+        14.2
       ],
       "faces": {
         "north": {
-          "texture": "#c",
+          "texture": "#s",
           "uv": [
             0,
             0,
@@ -96,7 +97,7 @@
           ]
         },
         "south": {
-          "texture": "#c",
+          "texture": "#s",
           "uv": [
             0,
             0,
@@ -105,7 +106,7 @@
           ]
         },
         "east": {
-          "texture": "#c",
+          "texture": "#s",
           "uv": [
             0,
             0,
@@ -114,7 +115,7 @@
           ]
         },
         "west": {
-          "texture": "#c",
+          "texture": "#s",
           "uv": [
             0,
             0,
@@ -123,7 +124,7 @@
           ]
         },
         "up": {
-          "texture": "#c",
+          "texture": "#t",
           "uv": [
             0,
             0,
@@ -132,7 +133,7 @@
           ]
         },
         "down": {
-          "texture": "#c",
+          "texture": "#s",
           "uv": [
             0,
             0,
@@ -140,6 +141,15 @@
             16
           ]
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 0
       }
     }
   ]

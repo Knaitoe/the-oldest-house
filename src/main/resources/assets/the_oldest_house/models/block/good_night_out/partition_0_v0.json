@@ -2,10 +2,10 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
-    "tile": "the_oldest_house:block/good_night_out/white_tile",
+    "tile": "the_oldest_house:block/good_night_out/ktile_0",
     "face": "the_oldest_house:block/good_night_out/course_0",
     "back": "the_oldest_house:block/good_night_out/plaster",
-    "particle": "the_oldest_house:block/good_night_out/white_tile"
+    "particle": "the_oldest_house:block/good_night_out/ktile_0"
   },
   "elements": [
     {

@@ -50,9 +50,9 @@ public final class ClubBlock extends HorizontalDirectionalBlock {
     public static final IntegerProperty STAGE=IntegerProperty.create("stage",0,3);
     /** Which of four: for a whole thing, its part or dressing (the wall's course, the table's setting, the screen's tier, the floor's
      *  boards or tiles); for a broken one, which way it broke, so that no two wrecks are the same pile. */
-    public static final IntegerProperty VAR=IntegerProperty.create("var",0,3);
+    public static final IntegerProperty VAR=IntegerProperty.create("var",0,15);
     public ClubBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(KIND,Kind.TABLE).setValue(STAGE,0).setValue(VAR,0));}
-    public static BlockState of(Kind kind,Direction facing,int stage,int var){return GoodNightRegistry.FITTING.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,Math.max(0,Math.min(3,stage))).setValue(VAR,Math.floorMod(var,4));}
+    public static BlockState of(Kind kind,Direction facing,int stage,int var){return GoodNightRegistry.FITTING.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,Math.max(0,Math.min(3,stage))).setValue(VAR,Math.floorMod(var,16));}
     public static BlockState of(Kind kind,Direction facing,int stage){return of(kind,facing,stage,0);}
     /** The light a fitting gives: the wall lamps and the pendants over the tables. */
     public static int light(BlockState s){return is(s,Kind.SCONCE)?12:is(s,Kind.CEILING)&&s.getValue(VAR)==2?14:0;}

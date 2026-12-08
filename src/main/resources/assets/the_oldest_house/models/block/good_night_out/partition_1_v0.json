@@ -4,7 +4,7 @@
   "textures": {
     "r": "the_oldest_house:block/good_night_out/rubble_1",
     "p": "the_oldest_house:block/good_night_out/course_0",
-    "t": "the_oldest_house:block/good_night_out/white_tile",
+    "t": "the_oldest_house:block/good_night_out/ktile_0",
     "s": "the_oldest_house:block/good_night_out/stud",
     "particle": "the_oldest_house:block/good_night_out/rubble_1"
   },

@@ -2,9 +2,11 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
+    "f": "the_oldest_house:block/good_night_out/cabinet",
+    "top": "the_oldest_house:block/good_night_out/steel_top",
+    "sp": "the_oldest_house:block/good_night_out/saucepan",
     "pan": "the_oldest_house:block/good_night_out/pan",
-    "top": "the_oldest_house:block/good_night_out/leg",
-    "particle": "the_oldest_house:block/good_night_out/pan"
+    "particle": "the_oldest_house:block/good_night_out/cabinet"
   },
   "elements": [
     {
@@ -20,7 +22,7 @@
       ],
       "faces": {
         "north": {
-          "texture": "#top",
+          "texture": "#f",
           "uv": [
             0,
             0,
@@ -29,7 +31,7 @@
           ]
         },
         "south": {
-          "texture": "#top",
+          "texture": "#f",
           "uv": [
             0,
             0,
@@ -38,7 +40,7 @@
           ]
         },
         "east": {
-          "texture": "#top",
+          "texture": "#f",
           "uv": [
             0,
             0,
@@ -47,7 +49,7 @@
           ]
         },
         "west": {
-          "texture": "#top",
+          "texture": "#f",
           "uv": [
             0,
             0,
@@ -65,7 +67,7 @@
           ]
         },
         "down": {
-          "texture": "#top",
+          "texture": "#f",
           "uv": [
             0,
             0,
@@ -77,14 +79,91 @@
     },
     {
       "from": [
-        9,
+        8,
         9,
         7
       ],
       "to": [
-        14,
-        11,
-        12
+        13,
+        13.5,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sp",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#sp",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#sp",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#sp",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#sp",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#sp",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          10,
+          9,
+          9
+        ],
+        "axis": "z",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        2.5,
+        9,
+        3.5
+      ],
+      "to": [
+        7.5,
+        9.6,
+        8.5
       ],
       "faces": {
         "north": {

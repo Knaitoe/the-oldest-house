@@ -44,7 +44,7 @@ public final class ClubViewProof extends Screen {
     private record View(String name,float x,float y,float z,float yaw,float pitch){}
     private static final View[] VIEWS={
         new View("doors",.5F,1.62F,-4.3F,180,8),new View("stage",.5F,2.4F,-22.5F,0,14),new View("bar",-7.5F,1.62F,-16F,90,6),
-        new View("east",4F,1.62F,-11.5F,215,8),new View("kitchen",6.5F,1.62F,-5F,240,12),new View("above",.5F,6.4F,-4.5F,180,38)};
+        new View("east",4F,1.62F,-11.5F,215,8),new View("kitchen",6.5F,1.62F,-5F,240,12),new View("above",.5F,6.4F,-4.5F,180,38),new View("seated",4.2F,1.2F,-6.5F,90,4),new View("profile",1.5F,.9F,-4.2F,180,0)};
     private record Person(double x,double y,double z,float yaw,int phase,int gesture){}
     private final Map<BlockPos,BlockState> blocks=new HashMap<>();private final List<Person> people=new ArrayList<>();
     private int view,frames;private boolean broken,loaded;private LiteraryRenderers.CastModel model;

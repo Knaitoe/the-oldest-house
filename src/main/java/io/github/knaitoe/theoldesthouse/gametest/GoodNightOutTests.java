@@ -139,7 +139,7 @@ public final class GoodNightOutTests {
             for(var n:List.of(ClubSite.SOURCE,ClubSite.ENDING)){var st=at(f,n);var back=st.getValue(ClubBlock.FACING).getOpposite();var pos=f.base(P).offset(n);var lv=f.level(P);
                 var shape=st.getShape(lv,pos);double touch=back.getAxisDirection()==net.minecraft.core.Direction.AxisDirection.POSITIVE?shape.max(back.getAxis()):1-shape.min(back.getAxis());
                 h.assertTrue(touch>=1-1e-6,"flat against the wall behind it at "+n+": "+touch);
-                h.assertTrue(lv.getBlockState(pos.relative(back)).isSolidRender(lv,pos.relative(back)),"and there is a wall behind it at "+n);}
+                h.assertTrue(lv.getBlockState(pos.relative(back)).isFaceSturdy(lv,pos.relative(back),back.getOpposite()),"and there is a wall behind it at "+n);}
             for(int g:ClubSite.SPEAKERS)h.assertTrue(ClubBlock.is(at(f,ClubSite.GROUPS.get(g).at()),ClubBlock.Kind.SPEAKER)&&ClubBlock.stage(at(f,ClubSite.GROUPS.get(g).at()))==0,"a speaker whole");
             h.assertTrue(ClubBlock.is(at(f,ClubSite.TABLE),ClubBlock.Kind.TABLE)&&ClubBlock.seat(at(f,ClubSite.HIS_CHAIR))&&ClubBlock.seat(at(f,ClubSite.HER_CHAIR)),"his table and their two chairs");
             for(var c:ClubSite.CRATES)h.assertTrue(ClubBlock.is(at(f,c),ClubBlock.Kind.CRATE),"a crate in front of the service door at "+c);
