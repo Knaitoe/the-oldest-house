@@ -190,12 +190,6 @@ public final class OtherPlatform {
         var s=l.getBlockState(pos);if(!(s.getBlock() instanceof DoorBlock))return null;
         var lower=(s.getValue(DoorBlock.HALF)==DoubleBlockHalf.UPPER?pos.below():pos).subtract(b);return PlatformSite.doors().contains(lower)?lower:null;
     }
-    /** The door on a wall of the train nearest a reader who has just come out through it. */
-    static @Nullable BlockPos through(Vec3 r,int wall){
-        BlockPos best=null;double d=1.6;
-        for(var door:PlatformSite.doors())if(door.getZ()==wall){double e=Math.abs(door.getX()+.5-r.x);if(e<d){d=e;best=door;}}
-        return best;
-    }
     /** The door a reader needs in the carriage they are in: towards the platform they are crossing to. */
     static BlockPos needed(CompoundTag own,int car){
         if(own.getBoolean("Far"))return PlatformSite.nearDoor(car);
@@ -216,6 +210,7 @@ public final class OtherPlatform {
             if(SceneReset.ready(l,station(b))){reset(l,b);world(s,new CompoundTag());for(var q:group){var own=own(q);arrive(q,b,own);save(q,own);}}
             return;}
         t.putInt("Empty",0);
+        stale(s,t,group);
         if(l.random.nextFloat()<.18F)PlatformSite.brokenLight(l,b,l.random.nextFloat()<.35F);
         if(!in(t))coming(l,b,t,group);
         else{int c=t.getInt("Clock")+1;t.putInt("Clock",c);int turn=c/STEP%TURNS;
@@ -266,8 +261,12 @@ public final class OtherPlatform {
             if(now==PlatformSite.ON_TRACK){float h=q.getHealth();q.setHealth(Math.max(1F,h-FALL));heard(q,q.position(),SoundEvents.PLAYER_HURT,.8F,1F);
                 own.putInt("Falls",own.getInt("Falls")+1);cue(q,PlatformTexts.FELL);}
             if(now==PlatformSite.ON_TRAIN)own.putBoolean("Boarded",true);
-            if(was==PlatformSite.ON_TRAIN&&now==target(own)&&!own.getBoolean("Ready"))crossed(l,b,t,q,own,r);
-            if(was==PlatformSite.ON_TRACK&&now==target(own)&&own.getBoolean("Boarded")&&!own.getBoolean("Ready"))crossed(l,b,t,q,own,r);
+            var prev=own.contains("PX")?new Vec3(own.getDouble("PX"),own.getDouble("PY"),own.getDouble("PZ")):r;
+            // Moved further than any step, run or stumble in a tick: carried or sent, and through no door.
+            boolean bodily=prev.distanceTo(r)>MOVED;
+            if(was==PlatformSite.ON_TRAIN&&now==target(own)&&!own.getBoolean("Ready")&&!bodily)crossed(l,b,t,q,own,doorway(own,prev,r));
+            // Up off the track onto the platform: by the ladder or the edge, never through a door of the train.
+            if(was==PlatformSite.ON_TRACK&&now==target(own)&&own.getBoolean("Boarded")&&!own.getBoolean("Ready")&&!bodily)crossed(l,b,t,q,own,null);
             // Off the train, not through the door it was holding: it lets that door go.
             if(q.getStringUUID().equals(t.getString("HeldFor"))&&now!=PlatformSite.ON_TRAIN)letGo(t,q);
         }
@@ -279,14 +278,35 @@ public final class OtherPlatform {
                 int car=PlatformSite.car(r.x);if(car>=0){var door=needed(own,car);
                     t.putString("HeldFor",q.getStringUUID());t.putLong("HeldDoor",door.asLong());t.putInt("HeldCar",PlatformSite.car(door.getX()+.5));own.putBoolean("Offered",true);cue(q,PlatformTexts.HOLDING);}}
         }
-        own.putInt("Side",now);save(q,own);
+        own.putInt("Side",now);own.putDouble("PX",r.x);own.putDouble("PY",r.y);own.putDouble("PZ",r.z);save(q,own);
+    }
+    /** Further than a reader goes on foot in a tick, falling and stumbling included. */
+    public static final double MOVED=4;
+    /** The door in the train's side a reader went through between two ticks: where their way crossed that wall, at a door. */
+    static @Nullable BlockPos doorway(CompoundTag own,Vec3 from,Vec3 to){
+        boolean far=!own.getBoolean("Far");double plane=far?PlatformSite.TRAIN_FAR:PlatformSite.TRAIN_NEAR+1;int wall=far?PlatformSite.TRAIN_FAR:PlatformSite.TRAIN_NEAR;
+        double x=to.x;if((from.z-plane)*(to.z-plane)<=0&&Math.abs(to.z-from.z)>1e-6)x=from.x+(to.x-from.x)*(plane-from.z)/(to.z-from.z);
+        BlockPos best=null;double d=.8;
+        for(var door:PlatformSite.doors())if(door.getZ()==wall){double e=Math.abs(door.getX()+.5-x);if(e<=d){d=e;best=door;}}
+        return best;
+    }
+    /**
+     * The figure's offer kept only while its reader is in the station, alive and still crossing. One who goes (out, dead, logged off)
+     * releases it, and the offer can come to them again once they are back on the train long enough.
+     */
+    static void stale(MinecraftServer s,CompoundTag t,List<ServerPlayer> group){
+        var id=t.getString("HeldFor");if(id.isEmpty())return;
+        for(var q:group)if(q.getStringUUID().equals(id)&&q.isAlive()&&!own(q).getBoolean("Ready"))return;
+        t.putString("HeldFor","");
+        try{var who=UUID.fromString(id);var d=LabyrinthData.get(s);var own=LiteraryVignettes.personal(d,who,PLACE);
+            if(!own.getBoolean("Ready")){own.putBoolean("Offered",false);own.putInt("TrainTicks",0);own.putInt("Falls",0);LiteraryVignettes.save(d,who,PLACE,own);}}
+        catch(IllegalArgumentException ignored){}
     }
     static void letGo(CompoundTag t,ServerPlayer q){t.putString("HeldFor","");cue(q,PlatformTexts.LET_GO);}
     /** Whether anybody stands on the far platform: then no figure is made. */
     static boolean farOccupied(MinecraftServer s,BlockPos b){for(var q:group(s,b))if(PlatformSite.side(rel(q,b))==PlatformSite.FAR)return true;return false;}
     /** A reader out on the platform they were crossing to: which door they came through says which ending. */
-    static void crossed(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q,CompoundTag own,Vec3 r){
-        int wall=own.getBoolean("Far")?PlatformSite.TRAIN_NEAR:PlatformSite.TRAIN_FAR;var door=through(r,wall);
+    static void crossed(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q,CompoundTag own,@Nullable BlockPos door){
         if(door!=null&&q.getStringUUID().equals(t.getString("HeldFor"))&&door.equals(BlockPos.of(t.getLong("HeldDoor")))){
             t.putString("HeldFor","");t.putBoolean("Gone",true);var a=figure(l,b);if(a!=null)a.setInvisible(true);
             var foot=own.getBoolean("Far")?new BlockPos(-2,0,-3):PlatformSite.EXIT_FOOT;q.teleportTo(l,b.getX()+foot.getX()+.5,b.getY(),b.getZ()+foot.getZ()+.5,180,0);

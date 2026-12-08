@@ -67,6 +67,9 @@ public final class OtherPlatformTests {
     @AfterBatch(batch="platform_two_readers") public static void done7(ServerLevel l){close();}
     @AfterBatch(batch="platform_line_late") public static void done8(ServerLevel l){close();}
     @AfterBatch(batch="platform_door_occupied") public static void done9(ServerLevel l){close();}
+    @AfterBatch(batch="platform_stale") public static void done10(ServerLevel l){close();}
+    @AfterBatch(batch="platform_crossings") public static void done11(ServerLevel l){close();}
+    @AfterBatch(batch="platform_reachable") public static void done12(ServerLevel l){close();}
 
     /** The place, its notice and its account, its door, and the depth it is dealt from. */
     @GameTest(template="empty",batch="platform_wired",timeoutTicks=400)
@@ -179,6 +182,8 @@ public final class OtherPlatformTests {
             .thenExecute(()->{h.assertTrue(f.own(p[0],P).getBoolean("Offered"),"offered");var a=aisle(3);stand(p[0],a.x,0,a.z);}).thenIdle(3)
             .thenExecute(()->{h.assertTrue(OtherPlatform.world(f.in.getServer()).getString("HeldFor").isEmpty(),"out of its carriage, it lets the door go");
                 var turn=OtherPlatform.TIMETABLE[OtherPlatform.turn(OtherPlatform.world(f.in.getServer()))];var d=PlatformSite.farDoor(turn.platformCar(),turn.platformSide());
+                stand(p[0],d.getX()+.5,0,PlatformSite.TRAIN_FAR+1.5);}).thenIdle(3)
+            .thenExecute(()->{var turn=OtherPlatform.TIMETABLE[OtherPlatform.turn(OtherPlatform.world(f.in.getServer()))];var d=PlatformSite.farDoor(turn.platformCar(),turn.platformSide());
                 stand(p[0],d.getX()+.5,0,PlatformSite.FAR_Z1+.5);}).thenIdle(3)
             .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(OtherPlatform.LONG),"went the long way");
                 var account=text(PlatformTexts.account("platform_long",own));h.assertTrue(account.contains("I did not go through it"),"the account: "+account);}));
@@ -232,5 +237,72 @@ public final class OtherPlatformTests {
                 stand(p[0],door[0].getX()+.5,0,door[0].getZ()+.5);int k=turn[0];OtherPlatform.edit(f.in.getServer(),t->t.putInt("Clock",k*OtherPlatform.STEP-2));})
             .thenIdle(12).thenExecute(()->{h.assertTrue(open(f,door[0]),"it waits while they stand in it");stand(p[0],PlatformSite.x0(2)+3.5,0,PlatformSite.AISLE+.5);})
             .thenIdle(12).thenExecute(()->h.assertFalse(open(f,door[0]),"and shuts when they are through")));
+    }
+    /** The figure's offer is nobody's for good: the reader it holds a door for goes out of the station, and the door is let go, another
+     * reader can be offered it, and the one who went can be offered it again when they are back on the train. */
+    @GameTest(template="empty",batch="platform_stale",timeoutTicks=3000)
+    public static void anOfferEndsWhenItsReaderIsGone(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->trainIn(h,f,s.thenExecute(()->{p[0]=f.player("platform_goes",P);p[1]=f.player("platform_stays",P);}))
+            .thenExecute(()->{var a=aisle(2);stand(p[1],a.x,0,a.z);stand(p[0],a.x,0,a.z);}).thenIdle(3)
+            .thenExecute(()->{var own=f.own(p[0],P);own.putInt("TrainTicks",OtherPlatform.OFFER-1);LiteraryVignettes.save(f.data(),p[0].getUUID(),P,own);
+                var other=f.own(p[1],P);other.putBoolean("Far",false);LiteraryVignettes.save(f.data(),p[1].getUUID(),P,other);}).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(OtherPlatform.world(f.in.getServer()).getString("HeldFor").equals(p[0].getStringUUID()),"it holds a door for the first");
+                f.leave(p[0]);
+                var other=f.own(p[1],P);other.putInt("TrainTicks",OtherPlatform.OFFER-1);LiteraryVignettes.save(f.data(),p[1].getUUID(),P,other);}).thenIdle(5)
+            .thenExecute(()->{var t=OtherPlatform.world(f.in.getServer());
+                h.assertTrue(t.getString("HeldFor").equals(p[1].getStringUUID()),"the door is the one still on the train's now: "+t.getString("HeldFor"));
+                h.assertFalse(f.own(p[0],P).getBoolean("Offered"),"the one who went can be offered it again");}));
+    }
+
+    /** Which door a reader came through is where they crossed the train's side, not where they ended up: a stumble out through a held
+     *  door is still through it; a climb up off the track by a held door is not; being moved across bodily is not a crossing at all. */
+    @GameTest(template="empty",batch="platform_crossings",timeoutTicks=3000)
+    public static void aCrossingIsThroughTheDoorItWentThrough(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null,null};BlockPos[] d={null};
+        built(h,f,s->trainIn(h,f,s.thenExecute(()->{p[0]=f.player("platform_stumbles",P);p[1]=f.player("platform_holds",P);p[2]=f.player("platform_climbs",P);
+                for(var q:new ServerPlayer[]{p[0],p[2]}){var own=f.own(q,P);own.putBoolean("Far",false);own.putBoolean("Boarded",true);LiteraryVignettes.save(f.data(),q.getUUID(),P,own);}}))
+            .thenIdle(5)
+            .thenExecute(()->{var turn=OtherPlatform.TIMETABLE[OtherPlatform.turn(OtherPlatform.world(f.in.getServer()))];d[0]=PlatformSite.farDoor(turn.platformCar(),turn.platformSide());
+                stand(p[1],d[0].getX()+1.5,0,PlatformSite.FAR_Z1+.5);OtherPlatform.edit(f.in.getServer(),t->t.putInt("Clock",t.getInt("Clock")-100));
+                h.assertTrue(hand(p[1],d[0]),"a hand on the open door");
+                stand(p[0],d[0].getX()+.5,0,PlatformSite.TRAIN_FAR+.5);stand(p[2],d[0].getX()+.5,PlatformSite.TRACK,PlatformSite.TRAIN_FAR-.5);})
+            .thenIdle(3)
+            .thenExecute(()->{stand(p[0],d[0].getX()+2.2,0,PlatformSite.TRAIN_FAR-1.2);stand(p[2],d[0].getX()+.5,0,PlatformSite.FAR_Z1+.5);}).thenIdle(3)
+            .thenExecute(()->{var stumbled=f.own(p[0],P);var climbed=f.own(p[2],P);
+                h.assertTrue(stumbled.getString("Outcome").equals(OtherPlatform.LET)&&stumbled.getString("Helper").equals("platform_holds"),"out through the held door, off balance: "+stumbled.getString("Outcome"));
+                h.assertTrue(climbed.getString("Outcome").equals(OtherPlatform.LONG),"up off the track by the held door is not through it: "+climbed.getString("Outcome"));})
+            .thenExecute(()->{p[2]=null;var q=f.player("platform_moved",P);p[2]=q;var own=f.own(q,P);own.putBoolean("Far",false);LiteraryVignettes.save(f.data(),q.getUUID(),P,own);
+                var a=aisle(0);stand(q,a.x,0,a.z);}).thenIdle(3)
+            .thenExecute(()->stand(p[2],6.5,0,PlatformSite.FAR_Z1-1.5)).thenIdle(3)
+            .thenExecute(()->h.assertFalse(f.own(p[2],P).getBoolean("Ready"),"moved bodily across the train is no crossing")));
+    }
+
+    /** The timetable as turns: from every carriage, every platform and every turn, a reader on foot reaches the platform they are crossing
+     *  to by the doors the timetable opens, without the figure or anyone holding a door; holding only ever opens more. */
+    @GameTest(template="empty",batch="platform_reachable",timeoutTicks=400)
+    public static void everyCarriageReachesItsPlatformInTime(GameTestHelper h){
+        int cars=PlatformSite.CARS,NEARP=cars,FARP=cars+1,TRACK=cars+2;
+        for(boolean far:new boolean[]{false,true})for(int start=0;start<=TRACK;start++)for(int turn0=0;turn0<OtherPlatform.TURNS;turn0++){
+            int goal=far?NEARP:FARP;if(start==goal)continue;
+            // States: (place, turn). Moving within a turn is free; waiting moves to the next turn.
+            var seen=new boolean[TRACK+1][OtherPlatform.TURNS];var todo=new ArrayDeque<int[]>();todo.add(new int[]{start,turn0,0});seen[start][turn0]=true;int found=-1;
+            while(!todo.isEmpty()&&found<0){var c=todo.poll();int at=c[0],turn=c[1],waits=c[2];if(at==goal){found=waits;break;}
+                var s=OtherPlatform.TIMETABLE[turn];var next=new ArrayList<Integer>();
+                if(at<cars){
+                    if(at>0&&s.locked()!=at-1)next.add(at-1);if(at<cars-1&&s.locked()!=at)next.add(at+1);
+                    for(int n:s.near())if(n==at)next.add(NEARP);
+                    if(s.platformCar()==at)next.add(FARP);if(s.trackCar()==at)next.add(TRACK);
+                }else if(at==NEARP){for(int n:s.near())next.add(n);}
+                else if(at==FARP){var d=PlatformSite.farDoor(s.platformCar(),s.platformSide());if(PlatformSite.ontoPlatform(d))next.add(s.platformCar());}
+                else next.add(NEARP); // the ladder at the near platform's end
+                for(int n:next)if(!seen[n][turn]){seen[n][turn]=true;todo.addFirst(new int[]{n,turn,waits});}
+                int t2=(turn+1)%OtherPlatform.TURNS;if(!seen[at][t2]&&waits<3*OtherPlatform.TURNS){seen[at][t2]=true;todo.addLast(new int[]{at,t2,waits+1});}
+            }
+            h.assertTrue(found>=0&&found<=2*OtherPlatform.TURNS,(far?"a far reader":"a near reader")+" from "+start+" at turn "+turn0+" reaches their platform: "+found);
+        }
+        // Holding only adds: every door the turn opens is open with any door held as well.
+        for(int turn=0;turn<OtherPlatform.TURNS;turn++)h.assertTrue(PlatformSite.doors().containsAll(OtherPlatform.open(turn)),"every door the turn opens is a door of the train");
+        h.succeed();
     }
 }

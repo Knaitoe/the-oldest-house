@@ -45,6 +45,14 @@ It is dealt from return depth 16. It is a Witness source of the survival kind: p
   anywhere.
 - **Went the long way.** The reader crosses by any other door. If it had offered, the door it held is shut when they look back.
 - **Held it for someone.** One reader holds a door for another, who goes through past them.
+- Which door a reader came through is where their way crossed the train's side between one tick and the next, so a stumble or a
+  knock out through a door still counts as that door. Climbing up off the track is through no door, whoever is holding one nearby.
+  Being moved further than four blocks in a tick (carried or sent) is no crossing at all.
+- The figure holds a door only while the reader it holds it for is in the station, alive and still crossing. If they go, die or log
+  off, it lets the door go, another reader can be offered it, and the one who went can be offered it again once they have been back on
+  the train long enough.
+- The timetable is checked as turns: from every carriage, platform and turn, a reader on foot reaches the platform they are crossing to
+  within two rounds of the timetable, without the figure or anyone holding a door.
 
 ## The account (`PlatformTexts.account`)
 
