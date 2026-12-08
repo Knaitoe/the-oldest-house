@@ -101,4 +101,17 @@ public final class RoomAboveTests {
             }finally{close.run();}
         }).thenSucceed();
     }
+
+    /** Crouching keeps them off a reader however long they keep still; only a knock still brings them over. */
+    @GameTest(template="empty",batch="above_rules")
+    public static void crouchingKeepsThemOffEvenWhenStill(GameTestHelper h){
+        var o=new RoomAbove.Occupant(13);
+        for(int t=0;t<900;t++){var e=RoomAbove.step(o,10,true,true,RandomSource.create(t));
+            h.assertTrue(e!=RoomAbove.Event.STAND&&e!=RoomAbove.Event.SCRAPE||Math.abs(o.at-10)>RoomAbove.LEAD,"crouched and still, they do not come to stand over the reader: at "+o.at+" tick "+t);}
+        h.assertTrue(Math.abs(o.wanderTo-10)>RoomAbove.LEAD,"they wander");
+        o.knock=RoomAbove.PAUSE;
+        for(int t=0;t<RoomAbove.PAUSE+RoomAbove.HURRY*30;t++)RoomAbove.step(o,10,true,true,RandomSource.create(t));
+        h.assertTrue(o.at==10,"a knock still brings them: "+o.at);
+        h.succeed();
+    }
 }

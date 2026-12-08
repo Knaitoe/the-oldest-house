@@ -86,7 +86,8 @@ public final class RoomAbove {
         if(o.knock>0){o.knock--;if(o.knock==0){o.summoned=true;o.arrived=false;}o.moving=false;return Event.NONE;}
         if(o.summoned&&o.arrived&&Math.abs(reader-o.at)>LEAD)o.summoned=false;
         int target;
-        if(o.summoned||stillLong)target=reader;
+        // Crouching keeps them off however long the reader keeps still; only a knock brings them over a crouching reader.
+        if(o.summoned||stillLong&&!crouching)target=reader;
         else if(crouching){
             if(--o.wanderFor<=0||Math.abs(o.wanderTo-reader)<=LEAD){o.wanderTo=wander(reader,random);o.wanderFor=WANDER;}
             target=o.wanderTo;
