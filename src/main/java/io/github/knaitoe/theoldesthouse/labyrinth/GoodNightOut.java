@@ -70,7 +70,7 @@ public final class GoodNightOut {
     /** Mid to deep: never dealt before return depth 5. */
     public static final int DEPTH=5;
     public static final int SOCIAL=1,PRODROME=2,TRANSFORM=3,EUPHORIA=4,RAMPAGE=5,BREACH=6,AFTER=7;
-    public static final int SOCIAL_MIN=1400,SOCIAL_MAX=2400,PRODROME_LEN=900,TRANSFORM_LEN=640,EUPHORIA_LEN=300,RAMPAGE_MIN=2400,RAMPAGE_MAX=3600;
+    public static final int SOCIAL_MIN=1400,SOCIAL_MAX=2400,PRODROME_LEN=900,TRANSFORM_LEN=640,EUPHORIA_LEN=500,RAMPAGE_MIN=2400,RAMPAGE_MAX=3600;
     public static final int RESET=2400;
     /** The music's phrase, in ticks: every speaker still whole starts it again at each one. */
     public static final int PHRASE=160;
@@ -133,7 +133,7 @@ public final class GoodNightOut {
             case SOCIAL->social(l,b,t,group,d,c);
             case PRODROME->prodrome(l,b,t,group,d,c);
             case TRANSFORM->transform(l,b,t,group,d,c);
-            case EUPHORIA->{GoodNightBeast.euphoria(l,b,t,group,d,c);evening(l,b,t,group,d,c);if(c>=EUPHORIA_LEN)next(t,RAMPAGE);}
+            case EUPHORIA->{GoodNightBeast.euphoria(l,b,t,group,d,c);evening(l,b,t,group,d,c);if(c>=EUPHORIA_LEN&&!GoodNightBeast.reaching(t))next(t,RAMPAGE);}
             case RAMPAGE->rampage(l,b,t,group,d,c);
             case BREACH->{GoodNightBeast.breach(l,b,t,group,d,c);GoodNightPeople.rampage(l,b,t,d==null?null:rel(d,b),group);}
             case AFTER->after(l,b,t,group,d,c);
@@ -296,7 +296,7 @@ public final class GoodNightOut {
             GoodNightPeople.remember(t,GoodNightPeople.BARMAN,bar,b);
         }
         if(c==300)for(int k=0;k<3;k++){int ph=GoodNightPeople.GUEST0+k;if(GoodNightPeople.state(t,ph)!=GoodNightPeople.GONE){var r=GoodNightPeople.rec(t,ph);r.putBoolean("Leaving",true);r.putBoolean("Coat",true);r.putBoolean("Fleeing",true);GoodNightPeople.rec(t,ph,r);}}
-        if(c>=TRANSFORM_LEN){d.form(DanielEntity.BEAST);d.change(1);d.setHealth(d.getMaxHealth());stopMusic(group,GoodNightRegistry.HALL.get());
+        if(c>=TRANSFORM_LEN){d.form(DanielEntity.BEAST);d.change(1);d.setHealth(d.getMaxHealth());stopMusic(group,true);
             // The man's face came through it whole and sits on his muzzle. He will fling it off or swallow it: the server's choice, kept, so
             // every reader sees the one he made (GoodNightBeast.unmask).
             if(t.getInt("Unmask")==0)t.putInt("Unmask",l.random.nextBoolean()?GoodNightBeast.SLING:GoodNightBeast.SWALLOW);
@@ -376,16 +376,19 @@ public final class GoodNightOut {
      *  after it, nothing once the breach is made. A smashed speaker plays nothing, for everyone, from the moment it is smashed. */
     static void music(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
         int phase=t.getInt("Phase");if(phase>=BREACH)return;
-        boolean hall=phase<=TRANSFORM,heavy=phase==RAMPAGE||phase==EUPHORIA&&t.getInt("Clock")>=60;if(!hall&&!heavy)return;
+        boolean hall=phase<=TRANSFORM,heavy=phase==RAMPAGE||phase==EUPHORIA&&t.getInt("Clock")>=GoodNightBeast.ROAR_AT;if(!hall&&!heavy)return;
         if(t.getInt("Total")%PHRASE!=0&&!t.getBoolean("Restart"))return;t.remove("Restart");
         float volume=phase==PRODROME&&t.getInt("Clock")>=420||phase==TRANSFORM?1.5F:1.1F;
-        var s=hall?GoodNightRegistry.HALL.get():GoodNightRegistry.PRESSURE.get();
+        // Each speaker plays its own copy of the phrase, so that one smashed can be stopped without stopping the rest.
         for(int k=0;k<ClubSite.SPEAKERS.length;k++){int g=ClubSite.SPEAKERS[k];if(broken(t,g))continue;var at=Vec3.atCenterOf(b.offset(ClubSite.GROUPS.get(g).at()).above());
-            for(var q:group)if(q.position().distanceTo(at)<48)heard(q,at,s,SoundSource.RECORDS,volume,1F);}
+            var s=GoodNightRegistry.music(k,hall);for(var q:group)if(q.position().distanceTo(at)<48)heard(q,at,s,SoundSource.RECORDS,volume,1F);}
     }
-    static void stopMusic(List<ServerPlayer> group,SoundEvent s){for(var q:group)q.connection.send(new ClientboundStopSoundPacket(s.getLocation(),SoundSource.RECORDS));}
-    /** A speaker smashed: everything stops, and the ones still whole start again at once. */
-    static void speakerGone(CompoundTag t,List<ServerPlayer> group){stopMusic(group,GoodNightRegistry.HALL.get());stopMusic(group,GoodNightRegistry.PRESSURE.get());t.putBoolean("Restart",true);}
+    /** All the music, from every speaker: the hall's or its heavier turn. */
+    static void stopMusic(List<ServerPlayer> group,boolean hall){for(int k=0;k<ClubSite.SPEAKERS.length;k++)stop(group,GoodNightRegistry.music(k,hall));}
+    static void stop(List<ServerPlayer> group,SoundEvent s){for(var q:group)q.connection.send(new ClientboundStopSoundPacket(s.getLocation(),SoundSource.RECORDS));}
+    /** A speaker smashed: it alone goes quiet; the ones still whole go on where they were in the phrase. */
+    static void speakerGone(CompoundTag t,List<ServerPlayer> group,int g){
+        for(int k=0;k<ClubSite.SPEAKERS.length;k++)if(ClubSite.SPEAKERS[k]==g){stop(group,GoodNightRegistry.music(k,true));stop(group,GoodNightRegistry.music(k,false));}}
     /** Test hook: how many speakers are still whole. */
     public static int speakers(CompoundTag t){int n=0;for(int g:ClubSite.SPEAKERS)if(!broken(t,g))n++;return n;}
 

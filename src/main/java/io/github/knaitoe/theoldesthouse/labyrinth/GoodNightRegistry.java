@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import com.mojang.serialization.MapCodec;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -39,6 +40,10 @@ public final class GoodNightRegistry {
     public static final DeferredHolder<SoundEvent,SoundEvent> HALL=sound("good_night.hall"),PRESSURE=sound("good_night.pressure"),LAUGH=sound("good_night.laugh"),
         CHANGE=sound("good_night.change"),BREATH=sound("good_night.breath"),SNARL=sound("good_night.snarl"),ROAR=sound("good_night.roar"),WHIMPER=sound("good_night.whimper"),
         SMASH=sound("good_night.smash"),SPEAKER=sound("good_night.speaker"),WOODS=sound("good_night.woods"),TILL=sound("good_night.till");
+    /** The music again, once for each speaker (the same recordings), so that a smashed speaker can be stopped by itself. */
+    private static final List<DeferredHolder<SoundEvent,SoundEvent>> HALL_AT=List.of(sound("good_night.hall_0"),sound("good_night.hall_1"),sound("good_night.hall_2"),sound("good_night.hall_3")),
+        PRESSURE_AT=List.of(sound("good_night.pressure_0"),sound("good_night.pressure_1"),sound("good_night.pressure_2"),sound("good_night.pressure_3"));
+    public static SoundEvent music(int speaker,boolean hall){return (hall?HALL_AT:PRESSURE_AT).get(speaker).get();}
     private GoodNightRegistry(){}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);TYPES.register(bus);SOUNDS.register(bus);bus.addListener(GoodNightRegistry::attributes);}
     private static void attributes(EntityAttributeCreationEvent e){e.put(DANIEL.get(),DanielEntity.attributes().build());}

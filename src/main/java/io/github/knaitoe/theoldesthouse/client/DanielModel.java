@@ -845,25 +845,76 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
                 rightEar.xRot-=.3F;leftEar.xRot-=.3F;jaw.xRot+=.1F;}
             case DanielEntity.WINDUP->{float p=Mth.clamp(t/12F,0,1);body.xRot+=.35F*p;hips.y-=3*p;rightLeg.xRot-=.6F*p;leftLeg.xRot-=.4F*p;rightShin.xRot+=.9F*p;leftShin.xRot+=.7F*p;
                 rightArm.xRot+=.7F*p;leftArm.xRot+=.7F*p;rightArm.zRot-=.3F*p;leftArm.zRot+=.3F*p;head.xRot-=.35F*p;jaw.xRot+=.4F*p;rightEar.xRot-=.6F*p;leftEar.xRot-=.6F*p;}
-            case DanielEntity.CHARGE_RUN,DanielEntity.RUN->{float s=t*.9F;body.xRot+=.6F;hips.y-=2.5F;rightArm.xRot=-.9F+Mth.cos(s)*1.1F;leftArm.xRot=-.9F+Mth.cos(s+Mth.PI*.85F)*1.1F;
-                rightLeg.xRot=Mth.cos(s+Mth.PI)*1.1F-.5F;leftLeg.xRot=Mth.cos(s+Mth.PI*.15F)*1.1F-.5F;rightShin.xRot+=.5F+Mth.sin(s)*.4F;leftShin.xRot+=.5F-Mth.sin(s)*.4F;head.xRot-=.55F;jaw.xRot+=.25F;
-                if(act==DanielEntity.RUN){jaw.xRot-=.2F;rightEar.xRot+=.2F;leftEar.xRot+=.2F;}}
+            case DanielEntity.RUN->{
+                // Away into the woods for the joy of it: bounding, the head up, the ears loose and flopping, the mouth open, the arms
+                // flung wide and easy.
+                float s=t*.75F,bound=Math.abs(Mth.sin(s));body.xRot+=.3F-bound*.12F;hips.y-=1.2F+bound*1.8F;head.xRot-=.05F+bound*.1F;
+                rightLeg.xRot=Mth.cos(s)*1.2F-.25F;leftLeg.xRot=Mth.cos(s+Mth.PI*.2F)*1.2F-.25F;rightShin.xRot+=.4F+Mth.sin(s)*.5F;leftShin.xRot+=.4F-Mth.sin(s)*.5F;
+                rightArm.xRot=-.5F+Mth.cos(s+Mth.PI)*1.3F;leftArm.xRot=-.5F+Mth.cos(s+Mth.PI*1.2F)*1.3F;rightArm.zRot-=.35F;leftArm.zRot+=.35F;rightFingers.xRot-=.2F;leftFingers.xRot-=.2F;
+                jaw.xRot+=.35F+Mth.sin(s*2)*.12F;rightEar.xRot+=.3F+Mth.sin(s*2+.5F)*.35F;leftEar.xRot+=.3F+Mth.sin(s*2+1.1F)*.35F;rightEar.zRot-=.2F;leftEar.zRot+=.2F;}
+            case DanielEntity.CHARGE_RUN->{float s=t*.9F;body.xRot+=.6F;hips.y-=2.5F;rightArm.xRot=-.9F+Mth.cos(s)*1.1F;leftArm.xRot=-.9F+Mth.cos(s+Mth.PI*.85F)*1.1F;
+                rightLeg.xRot=Mth.cos(s+Mth.PI)*1.1F-.5F;leftLeg.xRot=Mth.cos(s+Mth.PI*.15F)*1.1F-.5F;rightShin.xRot+=.5F+Mth.sin(s)*.4F;leftShin.xRot+=.5F-Mth.sin(s)*.4F;head.xRot-=.55F;jaw.xRot+=.25F;}
             case DanielEntity.LUNGE->{float p=Mth.clamp(t/5F,0,1);body.xRot+=.4F*p;rightArm.xRot-=1.9F*p;leftArm.xRot-=1.7F*p;rightArm.zRot+=.25F*p;leftArm.zRot-=.25F*p;rightForearm.xRot+=.3F*p;leftForearm.xRot+=.3F*p;
                 jaw.xRot+=.7F*p;head.xRot-=.3F*p;rightClaws.xRot+=.5F*p;leftClaws.xRot+=.5F*p;}
             case DanielEntity.SWEEP->{float p=Mth.clamp(t/6F,0,1);rightArm.xRot-=1.4F;rightArm.yRot+=-.9F+1.8F*p;rightArm.zRot-=.4F;body.yRot=-.3F+.6F*p;jaw.xRot+=.5F;}
             case DanielEntity.TEAR->{float s=t*.7F;body.xRot+=.4F;rightArm.xRot=-1.7F+Mth.sin(s)*1.1F;leftArm.xRot=-1.7F+Mth.sin(s+Mth.PI)*1.1F;rightClaws.xRot+=.6F;leftClaws.xRot+=.6F;jaw.xRot+=.55F;head.xRot-=.2F;}
             case DanielEntity.RECOGNIZE,DanielEntity.WHIMPER->{
-                // He softens: upright, the head tipped, the ears slowly down, one hand out, the jaw working as if there were a word in it.
-                float p=Mth.clamp(t/25F,0,1);body.xRot-=.35F*p;hips.y+=1*p;head.zRot+=.25F*p;head.xRot+=.15F*p;rightEar.zRot-=.5F*p;leftEar.zRot+=.5F*p;rightEar.xRot+=.4F*p;leftEar.xRot+=.4F*p;
-                rightArm.xRot-=.9F*p;rightForearm.xRot-=.3F*p;rightFingers.xRot-=.3F*p;rightClaws.xRot-=.2F*p;jaw.xRot+=(.25F+Mth.sin(t*.25F)*.2F)*p;
-                if(act==DanielEntity.WHIMPER){head.xRot+=.35F;body.xRot+=.15F;}}
+                // He softens: the jaw that hung open closes, the ears go down and back, the shoulders drop and the arms hang; he stands
+                // up out of his crouch with the head tipped, one hand a little out, the mouth moving as if there were a word in it.
+                float p=smooth(0,25,t);body.xRot-=.35F*p;hips.y+=1.2F*p;head.zRot+=.25F*p;head.xRot+=.15F*p;
+                rightEar.zRot-=.6F*p;leftEar.zRot+=.6F*p;rightEar.xRot+=.55F*p;leftEar.xRot+=.55F*p;
+                jaw.xRot-=(.08F+breath*.04F)*p;jaw.xRot+=Math.max(0F,Mth.sin(t*.25F))*.12F*p;
+                rightArm.zRot+=.12F*p;leftArm.zRot-=.12F*p;rightArm.y+=.8F*p;leftArm.y+=.8F*p;leftArm.xRot+=.2F*p;
+                rightArm.xRot-=.6F*p;rightForearm.xRot-=.3F*p;rightFingers.xRot-=.3F*p;rightClaws.xRot-=.2F*p;
+                if(act==DanielEntity.WHIMPER){
+                    // The small noise: the head goes down and in, the ears flat, the body curling round itself, a shiver through it.
+                    float q=smooth(0,6,t),shiver=Mth.sin(t*2.1F)*.03F;head.xRot+=.4F*q;neck.xRot+=.15F*q;body.xRot+=.2F*q+shiver;rightEar.xRot+=.3F*q;leftEar.xRot+=.3F*q;
+                    rightArm.xRot+=.3F*q;rightFingers.xRot+=.5F*q;jaw.xRot+=Mth.sin(t*.9F)*.05F*q;}}
             case DanielEntity.STAGGER->{float s=t*.5F;body.zRot+=Mth.sin(s)*.25F;head.zRot+=Mth.sin(s*1.6F)*.35F;head.xRot+=.3F;rightArm.zRot-=.4F+Mth.sin(s)*.2F;leftArm.zRot+=.4F-Mth.sin(s)*.2F;
                 rightLeg.zRot+=Mth.sin(s)*.12F;leftLeg.zRot+=Mth.sin(s)*.12F;}
-            case DanielEntity.DANCE_STEP->{float s=t*.22F;hips.x+=Mth.sin(s)*1.5F;body.zRot+=Mth.sin(s)*.15F;rightArm.xRot-=1.1F+Mth.sin(s*2)*.4F;leftArm.xRot-=1.1F-Mth.sin(s*2)*.4F;
-                rightLeg.xRot+=Mth.sin(s)*.3F;leftLeg.xRot-=Mth.sin(s)*.3F;jaw.xRot+=.2F;}
+            case DanielEntity.DANCE_STEP->{
+                // The man's dance (man(), DANCE): the same sway of the hips, the same arms bent and pumping on the same count, the head
+                // rolling just behind the beat; only heavier, the claws out at the ends of the hands.
+                float s=t*.22F;hips.x+=Mth.sin(s)*1.4F;body.zRot=Mth.sin(s)*.13F;rightArm.xRot=-1.2F+Mth.sin(s*2)*.5F;leftArm.xRot=-1.2F-Mth.sin(s*2)*.5F;
+                rightArm.zRot=.3F;leftArm.zRot=-.3F;rightForearm.xRot=-.9F;leftForearm.xRot=-.9F;rightLeg.xRot=Mth.sin(s)*.35F;leftLeg.xRot=-Mth.sin(s)*.35F;
+                head.zRot=Mth.sin(s+.6F)*.12F;jaw.xRot+=.15F;rightEar.zRot+=Mth.sin(s+.6F)*.12F;leftEar.zRot+=Mth.sin(s+.6F)*.12F;}
             case DanielEntity.HANDLE->{float s=t*.6F;rightArm.xRot-=1.25F;rightForearm.xRot+=.2F;rightHand.yRot=Mth.sin(s)*.5F;rightFingers.xRot+=.7F;body.xRot-=.1F;head.xRot+=.1F;}
-            case DanielEntity.EXAMINE->{float s=t*.05F;body.xRot-=.3F;rightArm.xRot-=1.5F;leftArm.xRot-=1.3F;rightArm.yRot+=.4F;leftArm.yRot-=.4F;rightForearm.xRot-=.6F;leftForearm.xRot-=.6F;
-                rightHand.yRot=Mth.sin(s)*.6F;leftHand.yRot=-Mth.sin(s+1)*.6F;rightFingers.xRot=Mth.sin(s*3)*.4F+.2F;leftFingers.xRot=Mth.sin(s*3+1)*.4F+.2F;head.xRot+=.45F;head.yRot=Mth.sin(s*.7F)*.3F;jaw.xRot+=.15F;}
+            case DanielEntity.EXAMINE->{
+                // His hands, held up in front of him and turned over, palm and back; the fingers curl in slowly, one hand and then the
+                // other, the claws coming with them, and open again; his head follows whichever hand is moving.
+                float s=t*.05F,curlR=.5F-.5F*Mth.cos(t*.16F),curlL=.5F-.5F*Mth.cos(t*.16F-1.6F);
+                body.xRot-=.3F;rightArm.xRot-=1.5F;leftArm.xRot-=1.3F;rightArm.yRot+=.4F;leftArm.yRot-=.4F;rightForearm.xRot-=.6F;leftForearm.xRot-=.6F;
+                rightHand.yRot=Mth.sin(s)*.9F;leftHand.yRot=-Mth.sin(s+1)*.9F;rightFingers.xRot=-.25F+1.25F*curlR;leftFingers.xRot=-.25F+1.25F*curlL;
+                rightClaws.xRot+=.5F*curlR;leftClaws.xRot+=.5F*curlL;head.xRot+=.45F;head.yRot=(curlR-curlL)*.35F;jaw.xRot+=.1F;rightEar.xRot+=.15F;leftEar.xRot+=.15F;}
+            case DanielEntity.BREATHE->{
+                // His first breath in this body. Dragged in: bent over, the chest heaving, the jaws wide, the ears pinned. Then easier,
+                // and then taken for the pleasure of it: upright, the back arched, the head up and the eyes half shut, the arms opening.
+                float ease=smooth(30,50,t),hard=1-ease,heave=Mth.sin(t*(.55F-.35F*ease));
+                body.xRot+=(.45F+heave*.12F)*hard-(.3F+heave*.05F)*ease;hips.y-=1.5F*hard;head.xRot+=.35F*hard-(.55F+heave*.05F)*ease;neck.xRot-=.2F*ease;
+                jaw.xRot+=(.6F+Math.max(0F,heave)*.4F)*hard+(.15F+Math.max(0F,heave)*.1F)*ease;
+                rightEar.xRot+=.55F*hard+.25F*ease;leftEar.xRot+=.55F*hard+.25F*ease;
+                rightArm.xRot+=.35F*hard-.3F*ease;leftArm.xRot+=.35F*hard-.3F*ease;rightArm.zRot-=.55F*ease;leftArm.zRot+=.55F*ease;rightFingers.xRot+=.6F*hard-.3F*ease;leftFingers.xRot+=.6F*hard-.3F*ease;
+                if(beastNeck!=null){beastNeck.xScale*=1+.05F*heave;beastNeck.zScale*=1+.05F*heave;}}
+            case DanielEntity.STRENGTH->{
+                // It came apart more easily than he knew it would: a start, upright and still, the hands held out and looked at, the ears
+                // up, the mouth shut.
+                float jolt=smooth(0,3,t),look=smooth(4,12,t);body.xRot-=.35F*jolt;hips.y+=.8F*jolt;head.xRot+=-.25F*jolt*(1-look)+.5F*look;
+                rightArm.xRot=-1.1F*jolt-.3F*look;leftArm.xRot=-1F*jolt-.3F*look;rightArm.zRot-=.2F*jolt;leftArm.zRot+=.2F*jolt;rightForearm.xRot=-.4F*look;leftForearm.xRot=-.4F*look;
+                rightFingers.xRot=-.35F*jolt;leftFingers.xRot=-.35F*jolt;rightEar.xRot-=.55F*jolt;leftEar.xRot-=.55F*jolt;jaw.xRot-=(.08F+breath*.04F)*jolt;
+                head.yRot+=Mth.sin(t*.3F)*.15F*look;}
+            case DanielEntity.REACH->{
+                // Toward Ruth, slowly: the right hand coming out to her, palm down, the fingers open; the head low and to one side, the
+                // ears down, the mouth closed; the left arm held back against him.
+                float p=smooth(0,30,t);body.xRot+=.15F*p;head.xRot+=.2F*p;head.zRot+=.22F*p;rightArm.xRot=-1.45F*p;rightArm.yRot+=.15F*p;rightForearm.xRot=-.15F*p;
+                rightFingers.xRot=.25F*p;rightClaws.xRot+=.1F*p;leftArm.xRot+=.15F*p;leftArm.zRot+=.1F*p;leftForearm.xRot-=.7F*p;
+                rightEar.zRot-=.45F*p;leftEar.zRot+=.45F*p;rightEar.xRot+=.35F*p;leftEar.xRot+=.35F*p;jaw.xRot-=(.08F+breath*.04F)*p;}
+            case DanielEntity.DISTRESS->{
+                // She pulled away from it. He brings the hand back to his face and looks at it, the claws on it; the head down over
+                // it, the ears flat, the shoulders up, a tremor in the hand, the other arm pulled in against him.
+                float p=smooth(0,8,t),tremor=Mth.sin(t*1.9F)*.04F;body.xRot+=.25F*p;head.xRot+=.55F*p;head.zRot-=.15F*p;neck.xRot+=.15F*p;
+                rightArm.xRot=-1.55F*p+tremor;rightArm.yRot-=.35F*p;rightForearm.xRot=-.95F*p;rightHand.yRot=(.8F+tremor*2)*p;rightFingers.xRot=-.2F*p+Mth.sin(t*.2F)*.15F*p;
+                leftArm.xRot-=.5F*p;leftArm.zRot+=.35F*p;leftForearm.xRot-=1.1F*p;rightArm.y-=.6F*p;leftArm.y-=.6F*p;
+                rightEar.zRot-=.7F*p;leftEar.zRot+=.7F*p;rightEar.xRot+=.6F*p;leftEar.xRot+=.6F*p;jaw.xRot-=(.08F+breath*.04F)*p;jaw.xRot+=Math.max(0F,Mth.sin(t*.35F))*.1F*p;}
             case DanielEntity.STAND->{jaw.xRot+=.2F;}
             case DanielEntity.LISTEN->{
                 // Stopped dead: upright, the head up and still, the ears up and turned to the sound, the mouth shut, the breath held.

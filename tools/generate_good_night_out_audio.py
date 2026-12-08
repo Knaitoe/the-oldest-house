@@ -2,7 +2,8 @@
 "a single recognizable human-to-animal vocal arc, breath, shoe tear, bone/fabric pressure, mouth distortion, impact, whimper, distant
 woodland retreat. No stock howl as sole transformation."
 
-- the dance hall's music: an eight-second phrase that loops (every speaker still whole starts it again together), a bright organ and a
+- the dance hall's music: an eight-second phrase that loops (each speaker plays its own copy, all in step, so a smashed one goes
+  quiet by itself), a bright organ and a
   walking bass over brushed drums at a hundred and twenty beats to the minute;
 - its heavier turn, after the change: the same tempo, a distorted bass pounding sixteenths, a low organ in a minor key, the kick on
   every beat;
@@ -23,7 +24,7 @@ ROWS = {
     'pressure': ('Heavy music pounds', 32),
     'laugh': ('A man laughs', 16),
     'change': ('A man groans, and it becomes a growl', 24),
-    'breath': ('Something breathes heavily', 12),
+    'breath': ('Something breathes heavily', 16),
     'snarl': ('Something snarls', 20),
     'roar': ('Something roars', 48),
     'whimper': ('Something whimpers', 16),
@@ -33,6 +34,8 @@ ROWS = {
     'till': ('Coins are counted', 12),
 }
 PHRASE = 8.0
+# The music once more for each of the club's four speakers (GoodNightRegistry.music), pointing at the same recording.
+SPEAKERS = 4
 ASSET_ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
 
 
@@ -49,6 +52,9 @@ def check():
         assert path.exists() and path.stat().st_size > 1000, path
         assert sounds[f'good_night.{name}'] == entry(name, reach), name
         assert lang[f'subtitles.the_oldest_house.good_night.{name}'] == subtitle, name
+    for name in ('hall', 'pressure'):
+        for k in range(SPEAKERS):
+            assert sounds[f'good_night.{name}_{k}'] == entry(name, ROWS[name][1]), f'{name}_{k}'
     print(f'Verified A Good Night Out\'s {len(ROWS)} original cues.')
 
 
@@ -289,6 +295,9 @@ def main():
             soundfile.write(str(target), normalized(MAKERS[name]()).astype(np.float32), RATE, format='OGG', subtype='VORBIS')
         update(ASSETS / 'sounds.json', f'good_night.{name}', entry(name, reach))
         update(ASSETS / 'lang/en_us.json', f'subtitles.the_oldest_house.good_night.{name}', subtitle)
+    for name in ('hall', 'pressure'):
+        for k in range(SPEAKERS):
+            update(ASSETS / 'sounds.json', f'good_night.{name}_{k}', entry(name, ROWS[name][1]))
 
 
 if __name__ == '__main__':

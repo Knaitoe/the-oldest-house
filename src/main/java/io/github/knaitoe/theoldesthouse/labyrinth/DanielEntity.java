@@ -47,7 +47,9 @@ public final class DanielEntity extends PathfinderMob {
      *  where it lands; or the head tipped back and the face snapped down. */
         UNMASK_SLING=36,UNMASK_SWALLOW=37,
     /** Stopped to listen, its head turning; its head low, looking behind something. */
-        LISTEN=38,SNIFF=39;
+        LISTEN=38,SNIFF=39,
+    /** His first breath, hard and then easy; surprised at what he broke; reaching for Ruth; looking at his hand after. */
+        BREATHE=40,STRENGTH=41,REACH=42,DISTRESS=43;
     /** The ticks into each unmasking at which the face leaves him: the server lets it go then, and the model stops drawing it then. */
     public static final int SLING_AT=10,SWALLOW_AT=16;
     public static final float HEALTH=120;

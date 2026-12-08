@@ -54,7 +54,7 @@ public final class GoodNightBeast {
         var at=new Vec3(b.getX()+gr.centre().x,b.getY()+.8,b.getZ()+gr.centre().z);
         l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.DARK_OAK_PLANKS.defaultBlockState()),at.x,at.y,at.z,24,.5,.5,.5,.18);
         GoodNightOut.sound(group,at,GoodNightRegistry.SMASH.get(),1.1F,.85F+l.random.nextFloat()*.3F);
-        if(gr.kind()==ClubSite.Kind.SPEAKER){GoodNightOut.sound(group,at,GoodNightRegistry.SPEAKER.get(),1.2F,1F);GoodNightOut.speakerGone(t,group);}
+        if(gr.kind()==ClubSite.Kind.SPEAKER){GoodNightOut.sound(group,at,GoodNightRegistry.SPEAKER.get(),1.2F,1F);GoodNightOut.speakerGone(t,group,g);}
         if(g==ClubSite.HIS_CHAIR_GROUP&&"chair".equals(t.getString("Coat"))){
             var drop=ClubSite.HIS_CHAIR.west();if(l.getBlockState(b.offset(drop)).isAir())l.setBlock(b.offset(drop),ClubBlock.of(ClubBlock.Kind.COAT,Direction.NORTH),3);
             t.putString("Coat","floor");t.putLong("CoatAt",drop.asLong());}
@@ -73,12 +73,34 @@ public final class GoodNightBeast {
     // ------------------------------------------------------------------------------------------------ the joy
     /** Just changed: it looks at its hands, roars, takes a step of the dance it was doing, and then runs through the furniture. It hurts
      *  nobody yet; whoever is in its way is knocked aside. */
+    /** The euphoria's beats, by its clock: his first breath, his hands, the roar and the dance, Ruth. */
+    public static final int BREATH_AT=60,HANDS_AT=110,ROAR_AT=170,REACH_AT=250;
+    /** Ruth: how long he may take to come to her; how long his hand is out before it is too close; how long he looks at it after. */
+    static final int REACH_WALK=160,REACH_HOLD=40,DISTRESS_LEN=50,STRENGTH_LEN=30;
+    /** His breathing, a pattern that comes round every cycle: two short pulls and a long breath out. */
+    public static final int BREATH_CYCLE=60;
+    /** The pitch of his breath at this tick of the cycle, or 0 for none. */
+    public static float breath(int c){return switch(Math.floorMod(c,BREATH_CYCLE)){case 0->1.1F;case 7->1.18F;case 15->.78F;default->0F;};}
+    /** Ruth's reach under way and not yet over: the euphoria waits for it. */
+    public static boolean reaching(CompoundTag t){return t.contains("ReachAt")&&!t.getBoolean("Reached");}
+
     static void euphoria(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,@Nullable DanielEntity d,int c){
         if(d==null)return;var r=GoodNightOut.rel(d,b);
-        if(c<60){d.getNavigation().stop();if(!unmask(l,b,t,group,d))d.act(DanielEntity.EXAMINE);return;}
+        if(c<BREATH_AT){d.getNavigation().stop();if(!unmask(l,b,t,group,d))d.act(DanielEntity.EXAMINE);return;}
         if(d.masked())letGo(l,b,t,group,d,SWALLOW);
-        if(c==60){d.act(DanielEntity.STAND);GoodNightOut.sound(group,d.position().add(0,2,0),GoodNightRegistry.ROAR.get(),2F,1F);for(var q:group)GoodNightOut.cue(q,GoodNightTexts.WARNING);return;}
-        if(c<100){d.act(DanielEntity.DANCE_STEP);return;}
+        if(c<HANDS_AT){
+            // His first breath in this body: dragged in and fought for, then easier, then taken for the pleasure of it.
+            d.getNavigation().stop();d.act(DanielEntity.BREATHE);int k=c-BREATH_AT;var at=d.position().add(0,1.9,0);
+            if(k==2)GoodNightOut.sound(group,at,GoodNightRegistry.BREATH.get(),1.7F,.62F);
+            if(k==14)GoodNightOut.sound(group,at,GoodNightRegistry.BREATH.get(),1.6F,.68F);
+            if(k==28)GoodNightOut.sound(group,at,GoodNightRegistry.BREATH.get(),1.3F,.95F);
+            if(k==42)GoodNightOut.sound(group,at,GoodNightRegistry.BREATH.get(),1.2F,1.2F);
+            return;}
+        if(c<ROAR_AT){d.getNavigation().stop();d.act(DanielEntity.EXAMINE);return;}
+        if(c==ROAR_AT){d.act(DanielEntity.STAND);GoodNightOut.sound(group,d.position().add(0,2,0),GoodNightRegistry.ROAR.get(),2F,1F);for(var q:group)GoodNightOut.cue(q,GoodNightTexts.WARNING);return;}
+        if(c<REACH_AT){d.getNavigation().stop();d.act(DanielEntity.DANCE_STEP);return;}
+        if(!t.getBoolean("Reached")&&reach(l,b,t,group,d,c))return;
+        if(t.contains("SurpriseAt")&&c-t.getInt("SurpriseAt")<STRENGTH_LEN){d.getNavigation().stop();d.setDeltaMovement(Vec3.ZERO);d.act(DanielEntity.STRENGTH);return;}
         if(d.mind!=CHARGE){
             // Its next thing to run through: the nearest whole table, chair or partition it is not already beside.
             int best=-1;double far=1e9;
@@ -87,7 +109,42 @@ public final class GoodNightBeast {
             if(best<0){d.act(DanielEntity.STAND);return;}
             var to=ClubSite.GROUPS.get(best).centre();start(d,new Vec3(to.x-r.x,0,to.z-r.z));
         }
+        int was=brokenCount(t);
         if(!chargeStep(l,b,t,group,d,false)){d.mind=PROWL;d.mindTicks=0;}
+        // The first thing he breaks, he stops over: it came apart more easily than he knew it would.
+        if(!t.getBoolean("Surprised")&&brokenCount(t)>was){t.putBoolean("Surprised",true);t.putInt("SurpriseAt",c);d.mind=PROWL;d.mindTicks=0;d.setDeltaMovement(Vec3.ZERO);d.act(DanielEntity.STRENGTH);}
+    }
+    static int brokenCount(CompoundTag t){int n=0;for(int g=0;g<ClubSite.GROUPS.size();g++)if(GoodNightOut.broken(t,g))n++;return n;}
+
+    /**
+     * Ruth, if she is near him when he has done dancing and has not left him: he comes to her slowly and puts his hand out, and she lets
+     * him. It comes too close, the claws on it; she pulls back from it, and he looks at his hand. True while it is going on.
+     */
+    static boolean reach(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,DanielEntity d,int c){
+        var ruth=GoodNightPeople.find(l,b,GoodNightPeople.RUTH);
+        if(ruth==null||GoodNightPeople.state(t,GoodNightPeople.RUTH)!=GoodNightPeople.EVENING){t.putBoolean("Reached",true);return false;}
+        var r=GoodNightOut.rel(d,b);var rr=GoodNightPeople.rel(ruth,b);
+        if(!t.contains("ReachAt")){
+            if(ruth.distanceTo(d)>14||c>REACH_AT+REACH_WALK){t.putBoolean("Reached",true);return false;}
+            GoodNightPeople.face(ruth,b,r);ruth.gesture(GoodNightPeople.STAND);
+            if(ruth.distanceTo(d)>2.1){d.act(DanielEntity.RECOGNIZE);GoodNightOut.moveDaniel(d,b,rr,.45);return true;}
+            d.getNavigation().stop();d.setDeltaMovement(Vec3.ZERO);face(d,ruth.position());t.putInt("ReachAt",c);d.act(DanielEntity.REACH);
+            for(var q:group)if(q.distanceTo(d)<24&&q.hasLineOfSight(d)){var own=GoodNightOut.own(q);own.putBoolean("SawReach",true);GoodNightOut.save(q,own);}
+            return true;}
+        int k=c-t.getInt("ReachAt");
+        if(k<REACH_HOLD){d.getNavigation().stop();face(d,ruth.position());d.act(DanielEntity.REACH);GoodNightPeople.face(ruth,b,r);ruth.gesture(GoodNightPeople.REACH);return true;}
+        if(k==REACH_HOLD){
+            // Too close: she pulls back from his hand, a few steps, and stops there, still looking at him.
+            var away=new Vec3(rr.x-r.x,0,rr.z-r.z);away=away.lengthSqr()<1e-4?new Vec3(0,0,1):away.normalize();var to=rr.add(away.scale(2.6));
+            t.putDouble("PullX",to.x);t.putDouble("PullZ",to.z);
+            d.act(DanielEntity.DISTRESS);}
+        if(k<REACH_HOLD+DISTRESS_LEN){
+            d.getNavigation().stop();d.act(DanielEntity.DISTRESS);
+            if(k==REACH_HOLD+10)GoodNightOut.sound(group,d.position().add(0,1.8,0),GoodNightRegistry.WHIMPER.get(),.8F,1.15F);
+            var to=new Vec3(t.getDouble("PullX"),0,t.getDouble("PullZ"));
+            if(GoodNightPeople.walk(l,b,ruth,to,GoodNightPeople.HURRY,GoodNightPeople.STAND))GoodNightPeople.face(ruth,b,r);
+            return true;}
+        t.putBoolean("Reached",true);return false;
     }
 
     // ------------------------------------------------------------------------------------------------ the face
@@ -176,7 +233,8 @@ public final class GoodNightBeast {
         keepInside(d,b);
         var all=prey(l,b,t,group);t.putInt("Prey",all.size());
         listen(l,b,t,group,d);lay(l,b,t,d,all);
-        if(c%55==0)GoodNightOut.sound(group,d.position().add(0,1.8,0),GoodNightRegistry.BREATH.get(),.9F,.9F+l.random.nextFloat()*.2F);
+        // His breathing, the same two short pulls and long breath out each time, carrying through the walls.
+        float bp=breath(c);if(bp>0)GoodNightOut.sound(group,d.position().add(0,1.8,0),GoodNightRegistry.BREATH.get(),bp<1?1.9F:1.5F,bp);
         switch(d.mind){
             case WINDUP->{var p=find(all,d.target);if(p!=null)face(d,p.entity().position());d.act(DanielEntity.WINDUP);d.getNavigation().stop();
                 if(d.mindTicks==2)GoodNightOut.sound(group,d.position().add(0,1.8,0),GoodNightRegistry.SNARL.get(),1.3F,.9F);
@@ -361,23 +419,25 @@ public final class GoodNightBeast {
         if(d.dead())return;
         var r=GoodNightOut.rel(d,b);int stage=t.getInt("BreachStage");
         switch(stage){
-            case 0->{d.act(DanielEntity.RUN);GoodNightOut.moveDaniel(d,b,ClubSite.BREACH_IN,1.3);if(r.x<ClubSite.X1+1)keepInside(d,b);
+            case 0->{d.act(DanielEntity.CHARGE_RUN);GoodNightOut.moveDaniel(d,b,ClubSite.BREACH_IN,1.3);if(r.x<ClubSite.X1+1)keepInside(d,b);
                 if(GoodNightOut.near(d,b,ClubSite.BREACH_IN,1.6)||c>300){if(c>300)d.setPos(b.getX()+ClubSite.BREACH_IN.x,d.getY(),b.getZ()+ClubSite.BREACH_IN.z);t.putInt("BreachStage",1);t.putInt("BreachAt",c);}}
             case 1->{d.getNavigation().stop();face(d,new Vec3(b.getX()+16,d.getY(),b.getZ()-20.5));d.act(DanielEntity.WINDUP);
                 if(c-t.getInt("BreachAt")>=WINDUP_LEN){smash(l,b,t,group,ClubSite.BREACH_GROUP);t.putBoolean("Breached",true);
                     var at=new Vec3(b.getX()+13.5,b.getY()+1.5,b.getZ()-20.5);l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.BRICKS.defaultBlockState()),at.x,at.y,at.z,60,.6,1,1.2,.2);
-                    GoodNightOut.sound(group,at,SoundEvents.GENERIC_EXPLODE.value(),.9F,.7F);GoodNightOut.stopMusic(group,GoodNightRegistry.PRESSURE.get());
+                    GoodNightOut.sound(group,at,SoundEvents.GENERIC_EXPLODE.value(),.9F,.7F);GoodNightOut.stopMusic(group,false);
                     // The jacket it was carrying, dropped where it went through.
                     if(d.holding()){d.holding(false);var drop=new BlockPos(12,0,-20);if(l.getBlockState(b.offset(drop)).isAir()){l.setBlock(b.offset(drop),ClubBlock.of(ClubBlock.Kind.COAT,Direction.EAST),3);t.putString("Coat","floor");t.putLong("CoatAt",drop.asLong());}}
                     t.putInt("BreachStage",2);t.putInt("BreachAt",c);}}
-            case 2->{d.act(DanielEntity.RUN);move(d,b,EDGE,.32);if(GoodNightOut.near(d,b,EDGE,.8)||c-t.getInt("BreachAt")>160){t.putInt("BreachStage",3);t.putInt("BreachAt",c);}}
+            case 2->{d.act(DanielEntity.RUN);pant(group,d,c);move(d,b,EDGE,.32);if(GoodNightOut.near(d,b,EDGE,.8)||c-t.getInt("BreachAt")>160){t.putInt("BreachStage",3);t.putInt("BreachAt",c);}}
             case 3->{d.getNavigation().stop();d.setDeltaMovement(Vec3.ZERO);face(d,new Vec3(b.getX()+DEEP.x,d.getY(),b.getZ()+DEEP.z));d.act(DanielEntity.STAND);
                 if(c-t.getInt("BreachAt")==30)GoodNightOut.sound(group,d.position().add(0,2,0),GoodNightRegistry.BREATH.get(),1F,.8F);
                 if(c-t.getInt("BreachAt")>=80){t.putInt("BreachStage",4);t.putInt("BreachAt",c);GoodNightOut.sound(group,d.position(),GoodNightRegistry.WOODS.get(),1.4F,1F);}}
-            default->{d.act(DanielEntity.RUN);move(d,b,DEEP,.42);
+            default->{d.act(DanielEntity.RUN);pant(group,d,c);move(d,b,DEEP,.42);
                 if(GoodNightOut.near(d,b,DEEP,1.2)||c-t.getInt("BreachAt")>120){d.discard();t.putBoolean("Gone",true);t.putString("Daniel","");GoodNightOut.next(t,GoodNightOut.AFTER);}}
         }
     }
+    /** Out in the open and glad of it: quick, open-mouthed breaths as he runs. */
+    static void pant(List<ServerPlayer> group,DanielEntity d,int c){if(c%9==0)GoodNightOut.sound(group,d.position().add(0,1.8,0),GoodNightRegistry.BREATH.get(),1.3F,1.45F+(c%18==0?.08F:0F));}
     /** Straight there, on its own feet: outside, through rubble, the fence gap and between the trees. */
     static void move(DanielEntity d,BlockPos b,Vec3 to,double speed){
         var r=GoodNightOut.rel(d,b);var dir=new Vec3(to.x-r.x,0,to.z-r.z);if(dir.lengthSqr()<.01)return;dir=dir.normalize();
@@ -399,7 +459,7 @@ public final class GoodNightBeast {
         d.playSound(GoodNightRegistry.WHIMPER.get(),1.4F,.7F);
         var t=GoodNightOut.world(l.getServer());if(!t.contains("Base"))return;var b=BlockPos.of(t.getLong("Base"));
         var group=GoodNightOut.group(l.getServer(),b);
-        GoodNightOut.stopMusic(group,GoodNightRegistry.PRESSURE.get());GoodNightOut.stopMusic(group,GoodNightRegistry.HALL.get());
+        GoodNightOut.stopMusic(group,false);GoodNightOut.stopMusic(group,true);
         t.putBoolean("Killed",true);t.putFloat("DHealth",1);if(t.getInt("Phase")<GoodNightOut.AFTER)GoodNightOut.next(t,GoodNightOut.AFTER);
         GoodNightOut.world(l.getServer(),t);
     }

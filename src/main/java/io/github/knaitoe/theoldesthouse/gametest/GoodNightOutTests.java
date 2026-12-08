@@ -76,6 +76,10 @@ public final class GoodNightOutTests {
     @AfterBatch(batch="good_night_hunt") public static void done5(ServerLevel l){close();}
     @AfterBatch(batch="good_night_known") public static void done6(ServerLevel l){close();}
     @AfterBatch(batch="good_night_killed") public static void done7(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_euphoria") public static void doneEuphoria(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_reach") public static void doneReach(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_strength") public static void doneStrength(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_speakers") public static void doneSpeakers(ServerLevel l){close();}
     @AfterBatch(batch="good_night_breach") public static void done8(ServerLevel l){close();}
     @AfterBatch(batch="good_night_helped") public static void done9(ServerLevel l){close();}
     @AfterBatch(batch="good_night_early") public static void done10(ServerLevel l){close();}
@@ -460,5 +464,61 @@ public final class GoodNightOutTests {
                 stand(p[0],.5,-1.5);p[0].setInvulnerable(true);var d=dan(f);put(f,d,-6,-20);d.target=null;GoodNightOut.noise(f.level(P),f.base(P),t,new Vec3(-2.5,0,-12.5),30);})
             .thenWaitUntil(()->{var d=dan(f);if(d.mind==GoodNightBeast.LISTEN)listened[0]=true;h.assertTrue(listened[0],"it stops and listens where it heard it: mind "+d.mind);})
             .thenWaitUntil(()->h.assertTrue(dan(f).mind==GoodNightBeast.SEARCH&&!dan(f).searchLeft.isEmpty(),"then it looks behind the cover there: "+dan(f).mind)));
+    }
+
+    /** The change over: his first breath, hard and then easy; his hands, looked at; the dance the man danced; and longer at it all. */
+    @GameTest(template="empty",batch="good_night_euphoria",timeoutTicks=1200)
+    public static void hisFirstBreathHisHandsAndTheMansDance(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var server=f.in.getServer();
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_euphoria",P)).thenIdle(10)
+            .thenExecute(()->{stand(p[0],.5,-1.5);GoodNightOut.skipTo(server,GoodNightOut.EUPHORIA);GoodNightOut.edit(server,t->{t.remove("Gone");t.putInt("Clock",GoodNightBeast.BREATH_AT+8);});})
+            .thenWaitUntil(()->{var d=daniel(f);h.assertTrue(d!=null&&d.act()==DanielEntity.BREATHE,"his first breath: "+(d==null?"none":d.act()));})
+            .thenExecute(()->GoodNightOut.edit(server,t->t.putInt("Clock",GoodNightBeast.HANDS_AT+10))).thenIdle(2)
+            .thenExecute(()->h.assertTrue(dan(f).act()==DanielEntity.EXAMINE,"his hands: "+dan(f).act()))
+            .thenExecute(()->GoodNightOut.edit(server,t->t.putInt("Clock",GoodNightBeast.ROAR_AT+20))).thenIdle(2)
+            .thenExecute(()->{h.assertTrue(dan(f).act()==DanielEntity.DANCE_STEP,"the man's dance: "+dan(f).act());
+                h.assertTrue(GoodNightOut.EUPHORIA_LEN>=480&&GoodNightOut.EUPHORIA_LEN<=560,"about twenty-five seconds of it");}));
+    }
+
+    /** Ruth near him when it is over: he comes to her slowly and reaches for her, and she lets him; his claws come too close, she pulls
+     *  away, unhurt, and he looks at his hand. */
+    @GameTest(template="empty",batch="good_night_reach",timeoutTicks=1500)
+    public static void heReachesForRuthAndHisHandIsWrong(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};boolean[] reached={false};var server=f.in.getServer();
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_reach",P)).thenIdle(10)
+            .thenExecute(()->{stand(p[0],.5,-1.5);GoodNightOut.skipTo(server,GoodNightOut.EUPHORIA);GoodNightOut.edit(server,t->{t.remove("Gone");t.putInt("Clock",GoodNightBeast.REACH_AT-6);});})
+            .thenWaitUntil(()->h.assertTrue(daniel(f)!=null&&person(f,GoodNightPeople.RUTH)!=null,"both there"))
+            .thenExecute(()->{put(f,dan(f),-5,-19.5);put(f,person(f,GoodNightPeople.RUTH),-5,-14);})
+            .thenWaitUntil(()->{var d=dan(f);if(d.act()==DanielEntity.REACH)reached[0]=true;h.assertTrue(reached[0],"he reaches for her: "+d.act()+" at "+world(f).getInt("Clock"));})
+            .thenExecute(()->h.assertTrue(person(f,GoodNightPeople.RUTH).distanceTo(dan(f))<2.6,"she lets him come that close"))
+            .thenWaitUntil(()->h.assertTrue(dan(f).act()==DanielEntity.DISTRESS,"he looks at his hand: "+dan(f).act()))
+            .thenWaitUntil(()->h.assertTrue(world(f).getBoolean("Reached"),"and then it is done with"))
+            .thenExecute(()->{var ruth=person(f,GoodNightPeople.RUTH);h.assertTrue(ruth.distanceTo(dan(f))>3.2,"she pulled away from him: "+ruth.distanceTo(dan(f)));
+                h.assertTrue(GoodNightPeople.state(world(f),GoodNightPeople.RUTH)==GoodNightPeople.EVENING&&!GoodNightPeople.rec(world(f),GoodNightPeople.RUTH).getBoolean("Hurt"),"unhurt");}));
+    }
+
+    /** The first thing he breaks, he stops over, as if surprised that he could. */
+    @GameTest(template="empty",batch="good_night_strength",timeoutTicks=1500)
+    public static void theFirstThingHeBreaksSurprisesHim(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};boolean[] seen={false};var server=f.in.getServer();
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_strength",P)).thenIdle(10)
+            .thenExecute(()->{stand(p[0],.5,-1.5);GoodNightOut.skipTo(server,GoodNightOut.EUPHORIA);GoodNightOut.edit(server,t->{t.remove("Gone");t.putBoolean("Reached",true);t.putInt("Clock",GoodNightBeast.REACH_AT+4);});})
+            .thenWaitUntil(()->h.assertTrue(daniel(f)!=null,"he is there"))
+            .thenExecute(()->{alone(f);put(f,dan(f),2.5,-13.5);})
+            .thenWaitUntil(()->{var d=dan(f);if(d.act()==DanielEntity.STRENGTH)seen[0]=true;h.assertTrue(seen[0],"stopped over it: "+d.act()+" broke "+world(f).getBoolean("Surprised"));}));
+    }
+
+    /** A speaker smashed goes quiet by itself: the others go on where they were in the music; and his breathing keeps its own pattern. */
+    @GameTest(template="empty",batch="good_night_speakers",timeoutTicks=2000)
+    public static void aSmashedSpeakerStopsAloneAndHisBreathKeepsItsPattern(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_speakers",P)).thenIdle(10))
+            .thenExecute(()->{alone(f);stand(p[0],.5,-1.5);
+                var each=new java.util.HashSet<Object>();for(int k=0;k<ClubSite.SPEAKERS.length;k++){each.add(GoodNightRegistry.music(k,true));each.add(GoodNightRegistry.music(k,false));}
+                h.assertTrue(each.size()==ClubSite.SPEAKERS.length*2,"each speaker its own sound, so it can be stopped by itself");
+                GoodNightOut.edit(f.in.getServer(),t->GoodNightBeast.smash(f.level(P),f.base(P),t,List.of(p[0]),ClubSite.SPEAKERS[0]));
+                var t=world(f);h.assertTrue(GoodNightOut.speakers(t)==3,"one gone");h.assertFalse(t.getBoolean("Restart"),"the others not started over");
+                int n=0;for(int c=0;c<GoodNightBeast.BREATH_CYCLE;c++){if(GoodNightBeast.breath(c)>0)n++;h.assertTrue(GoodNightBeast.breath(c)==GoodNightBeast.breath(c+GoodNightBeast.BREATH_CYCLE),"the same each time");}
+                h.assertTrue(n==3,"two short, one long: "+n);}));
     }
 }
