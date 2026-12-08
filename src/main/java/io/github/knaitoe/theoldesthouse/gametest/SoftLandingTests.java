@@ -140,4 +140,21 @@ public final class SoftLandingTests {
         }).thenSucceed();
     }
     @AfterBatch(batch="soft_fall") public static void fallDone(ServerLevel l){close();}
+
+    /** Nobody is dropped by somebody else's hands: with anyone standing on the row, its edge will not lift; clear, it lifts, and a
+     * place dimpled by something dropped lifts with the rest. */
+    @GameTest(template="empty",batch="soft_held_down",timeoutTicks=600)
+    public static void aRowWithSomeoneOnItDoesNotLift(GameTestHelper h){
+        var f=new Fixture(h);var p=new ServerPlayer[1];
+        f.ready().thenExecute(()->{
+            p[0]=f.reader("soft_stander",1.5,0,-11.5);p[0].setNoGravity(true);
+            f.level.setBlock(f.at(-1,-1,-12),f.level.getBlockState(f.at(-1,-1,-12)).setValue(SoftCarpetBlock.LAY,SoftCarpetBlock.Lay.DIMPLED),3);
+            SoftLanding.lift(f.level,f.at(SoftLanding.WEST,-1,-12));
+            for(int x=SoftLanding.WEST+1;x<=SoftLanding.EAST;x++)if(x!=-1)h.assertTrue(f.lay(x,-12)==SoftCarpetBlock.Lay.FLAT,"held down by the one standing on it: "+x);
+            f.put(p[0],1.5,0,-9.5);
+            h.assertTrue(SoftLanding.lift(f.level,f.at(SoftLanding.WEST,-1,-12)),"clear, the edge lifts");
+            for(int x=SoftLanding.WEST+1;x<=SoftLanding.EAST;x++)h.assertTrue(f.lay(x,-12)==SoftCarpetBlock.Lay.LIFTED,"the whole row, the dimpled place too: "+x);
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="soft_held_down") public static void heldDone(ServerLevel l){close();}
 }

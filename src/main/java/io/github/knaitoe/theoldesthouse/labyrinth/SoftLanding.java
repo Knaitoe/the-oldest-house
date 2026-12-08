@@ -112,10 +112,14 @@ public final class SoftLanding {
         var origin=HouseSavedData.get(l.getServer()).houseOrigin();if(origin==null)return false;
         var b=LabyrinthPlaces.base(origin,PLACE);if(b==null)return false;
         int x=at.getX()-b.getX(),z=at.getZ()-b.getZ();if(at.getY()-b.getY()!=-1||x!=WEST&&x!=EAST||z>NEAR||z<FAR)return false;
+        // Anybody standing on the row holds it down: no hand turns the carpet out from under another reader or a companion.
+        if(Occupancy.anyone(l,new AABB(b.getX()+WEST,b.getY()-1,b.getZ()+z,b.getX()+EAST+1,b.getY()+2,b.getZ()+z+1))){
+            l.playSound(null,at,SoundEvents.WOOL_STEP,SoundSource.BLOCKS,.6F,.5F);return true;}
         boolean any=false;
         for(int cx=WEST;cx<=EAST;cx++){
             var c=b.offset(cx,-1,z);var s=l.getBlockState(c);
-            if(!SoftCarpetBlock.is(s)||s.getValue(SoftCarpetBlock.LAY)!=SoftCarpetBlock.Lay.FLAT)continue;
+            if(!SoftCarpetBlock.is(s))continue;var was=s.getValue(SoftCarpetBlock.LAY);
+            if(was!=SoftCarpetBlock.Lay.FLAT&&was!=SoftCarpetBlock.Lay.DIMPLED)continue;
             var lay=cx==x?SoftCarpetBlock.Lay.ROLLED:SoftCarpetBlock.Lay.LIFTED;
             l.setBlock(c,s.setValue(SoftCarpetBlock.LAY,lay).setValue(SoftCarpetBlock.FACING,x==WEST?Direction.WEST:Direction.EAST),3);
             l.scheduleTick(c,s.getBlock(),LIFT);any=true;
