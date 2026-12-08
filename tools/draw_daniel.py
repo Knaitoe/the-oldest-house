@@ -325,42 +325,281 @@ def sinews(part, name, rows, length=2):
         b.flesh = ('top', 'bottom', 'right', 'front', 'left', 'back')
 
 
-def shell(joint_part, name, box, look, region, rows, splits):
-    """The man's skin over one piece of him, as a hollow shell of tiles a pixel thick: on each face of the box, the face cut by
-    splits[face] = (cols, rows) into uneven tiles. Each tile is its own part, its pivot at the top of its outer face, so it can crack,
-    curl away from that edge and slough off on its own. The outside of a tile is the cast painter's; its underside and edges are
-    the raw flesh that was under him. Tiles are named man_<name>_<face letter><n>; DanielModel reads the face from the letter."""
+def jagged(cols, rows, seed, band=5, width=2.4):
+    """A face of his skin cut the way skin tears, not the way a grid does: the cells (col, row) of the face, each given the number
+    of the strip it goes with. The face is torn across into bands about band rows deep, and each band torn down into strips about
+    width cols wide; every tear wanders a cell this way or that as it goes, so no two edges run straight and no seam runs on from
+    one band into the next. A scrap of fewer than three cells goes with the strip it borders most."""
+    import random
+    rnd = random.Random(seed)
+    (c0, c1), (r0, r1) = cols, rows
+    W, H = c1 - c0, r1 - r0
+
+    def tear(n, length, across):
+        walks = []
+        for j in range(1, n):
+            base = round(across * j / n + rnd.uniform(-.5, .5))
+            v, walk = base, []
+            for i in range(length):
+                if i:
+                    v += rnd.choice((-1, 0, 0, 1))
+                lo = walks[-1][i] + 1 if walks else 1
+                v = max(lo, base - 1, min(v, base + 1, across - 1))
+                walk.append(v)
+            walks.append(walk)
+        return walks
+
+    bands = tear(max(1, min(H, round(H / band))), W, H)
+    cell, ids = {}, {}
+    for b in range(len(bands) + 1):
+        seams = tear(max(1, min(W, round(W / width))), H, W)
+        for y in range(H):
+            for x in range(W):
+                if sum(1 for w in bands if y >= w[x]) == b:
+                    cell[(c0 + x, r0 + y)] = ids.setdefault((b, sum(1 for w in seams if x >= w[y])), len(ids))
+    for _ in range(3):
+        sizes = {}
+        for v in cell.values():
+            sizes[v] = sizes.get(v, 0) + 1
+        for at, v in sorted(cell.items()):
+            if sizes[v] >= 3:
+                continue
+            near = [cell[(at[0] + dx, at[1] + dy)] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                    if cell.get((at[0] + dx, at[1] + dy), v) != v]
+            if near:
+                cell[at] = max(set(near), key=near.count)
+    order = {v: n for n, v in enumerate(sorted(set(cell.values())))}
+    return {at: order[v] for at, v in cell.items()}
+
+
+def runs(cells):
+    """A set of cells as few boxes as it can be: each column in runs, and runs side by side that start and end level made one."""
+    spans = []
+    for x in sorted({c for c, _ in cells}):
+        ys = sorted(r for c, r in cells if c == x)
+        start = prev = ys[0]
+        for y in ys[1:] + [None]:
+            if y != prev + 1:
+                spans.append((x, start, prev + 1))
+                start = y
+            prev = y if y is not None else prev
+    out = []
+    for x, a, b in spans:
+        for o in out:
+            if o[1] == x and o[2] == a and o[3] == b:
+                o[1] = x + 1
+                break
+        else:
+            out.append([x, x + 1, a, b])
+    return [tuple(o) for o in out]
+
+
+def place(face, box, a, b, p, q):
+    """Cols a..b and rows p..q of one face of the skin over box, as a box of model space a pixel thick. Rows run down from the top
+    of the face; on the top face they run forward from the back."""
     (x0, x1), (y0, y1), (z0, z1) = box
+    if face == 'front':
+        return ((x0 + a, x0 + b), (y1 - q, y1 - p), (z0, z0 + 1))
+    if face == 'back':
+        return ((x1 - b, x1 - a), (y1 - q, y1 - p), (z1 - 1, z1))
+    if face == 'right':
+        return ((x0, x0 + 1), (y1 - q, y1 - p), (z1 - b, z1 - a))
+    if face == 'left':
+        return ((x1 - 1, x1), (y1 - q, y1 - p), (z0 + a, z0 + b))
+    return ((x0 + a, x0 + b), (y1 - 1, y1), (z1 - q, z1 - p))
+
+
+def pivot(face, boxes):
+    """Where a strip hangs from: the middle of the top edge of its outer face (the middle of it, on the top)."""
+    lo = [min(b[i][0] for b in boxes) for i in range(3)]
+    hi = [max(b[i][1] for b in boxes) for i in range(3)]
+    mid = [(l + h) / 2 for l, h in zip(lo, hi)]
+    if face == 'front':
+        return (mid[0], hi[1], lo[2])
+    if face == 'back':
+        return (mid[0], hi[1], hi[2])
+    if face == 'right':
+        return (lo[0], hi[1], mid[2])
+    if face == 'left':
+        return (hi[0], hi[1], mid[2])
+    return (mid[0], hi[1], mid[2])
+
+
+SHRED = {'front': ((-.5, .5), (-.5, .5), (0, 2)), 'back': ((-.5, .5), (-.5, .5), (-2, 0)), 'right': ((0, 2), (-.5, .5), (-.5, .5)),
+         'left': ((-2, 0), (-.5, .5), (-.5, .5)), 'top': ((-.5, .5), (-2, 0), (-.5, .5))}
+
+
+F = DENSITY  # fine texels to a model pixel: the skin's own density, at which tears are cut
+
+
+def noise(x, y, seed):
+    """Smooth value noise in -1..1 over a grid of unit cells, the same everywhere for the same seed."""
+    import math
+    import zlib
+
+    def at(i, j):
+        h = zlib.crc32(f'{i},{j},{seed}'.encode())
+        h = (h ^ (h >> 13)) * 0x5bd1e995 & 0xffffffff
+        return ((h ^ (h >> 15)) & 0xffff) / 32767.5 - 1
+    i, j = math.floor(x), math.floor(y)
+    u, v = x - i, y - j
+    u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v)
+    a, b, c, d = at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
+
+
+def wander(x, y, seed, scale=1.4, depth=.75):
+    """How far a tear wanders from a straight line at a point, in model pixels: a slow swing and a quick ragged one over it."""
+    return depth * (noise(x / scale, y / scale, seed) + .45 * noise(x / scale * 3.1, y / scale * 3.1, seed + 'r'))
+
+
+def owners(cell, cols, span, seed, claim=None):
+    """The strip that owns each fine texel of a face: the strip of the cell its texel falls in once the texel is pushed about by
+    wander(), so every edge between strips wanders like a tear, and the strips still meet with nothing between them. claim(fx, fy)
+    may take a texel for something else first (his face); it is then no strip's."""
+    (c0, c1), (r0, r1) = cols, span
+    own = {}
+    for fy in range(r0 * F, r1 * F):
+        for fx in range(c0 * F, c1 * F):
+            if claim and claim(fx, fy):
+                continue
+            x, y = (fx + .5) / F, (fy + .5) / F
+            cx = min(c1 - 1, max(c0, int(x + wander(x, y, seed + 'x'))))
+            cy = min(r1 - 1, max(r0, int(y + wander(x, y, seed + 'y'))))
+            own[(fx, fy)] = cell[(cx, cy)]
+    return own
+
+
+def cover(texels):
+    """The cells a set of fine texels falls in: the boxes that carry them, each box drawn only where its texels are."""
+    return {(fx // F, fy // F) for fx, fy in texels}
+
+
+def majority(own):
+    """For each cell, which owner has the most of its texels: that owner's box there gives its cut edges a face."""
+    count = {}
+    for (fx, fy), k in own.items():
+        count.setdefault((fx // F, fy // F), {}).setdefault(k, 0)
+        count[(fx // F, fy // F)][k] += 1
+    return {c: max(sorted(ks), key=lambda k: ks[k]) for c, ks in count.items()}
+
+
+INNER = {'front': ('front', 'back'), 'back': ('back', 'front'), 'right': ('right', 'left'), 'left': ('left', 'right'), 'top': ('top', 'bottom')}
+
+
+def carry(part, face, box, look, region, r0, cells, mine, texels, at, prefix='skin'):
+    """Boxes on part (pivot at) over the cells, each drawn only where texels are: its outer face the painter's, its inner face
+    flesh, both cut to the shape of the texels; its edges kept only on the cells it holds most of (mine)."""
+    out = []
+    for kind, group in (('own', cells & mine), ('lent', cells - mine)):
+        for a, b, p, q in runs(group) if group else ():
+            bx = place(face, box, a, b, p, q)
+            b_ = part.box(f'{prefix}{len(out)}', *[(lo - c, hi - c) for (lo, hi), c in zip(bx, at)], 'skin')
+            b_.tile = (look, region, face, None, box, r0, bx)
+            b_.fine = (texels, a * F, p * F, (b - a) * F, (q - p) * F) + INNER[face] + (kind == 'own',)
+            out.append(bx)
+    return out
+
+
+def shell(joint_part, name, box, look, region, rows, faces, claim=None):
+    """The man's skin over one piece of him, as a hollow shell a pixel thick, torn into strips: faces[face] = (cols, rows) of that
+    face to cover, rows from its top (on the top face, from the back). The strips are laid out as jagged() tears them, and then cut
+    out of the skin texel by texel along wandering lines (owners), so no edge of one is straight; the boxes under a strip are only
+    its carriers, drawn where its texels are and clear everywhere else. Each strip is two parts: its upper part, man_<name>_<face
+    letter><n>, which hangs from the top of its outer face and peels away from there, and under it the lower flap, ..._lo, torn from
+    it along a ragged line of its own and hung from that tear, which curls further as it goes. From the underside of the upper part
+    one or two shreds of flesh, ..._s<k>, reach back into him: hidden at first, they stretch out as the strip pulls away. The
+    outside of the skin is the cast painter's; its underside and the shreds are the raw flesh that was under him. claim(face, fx, fy)
+    keeps texels out of the strips for something else (his face). DanielModel reads which face a strip is on from its letter, and
+    which of the three a part is from its ending."""
+    import random
     r0 = rows[0]
     n = 0
-    for face, (cs, rs) in splits.items():
-        for a, b in zip(cs, cs[1:]):
-            for p_, q in zip(rs, rs[1:]):
-                if face == 'front':
-                    at = (x0 + (a + b) / 2, y1 - p_, z0)
-                    bx = ((x0 + a, x0 + b), (y1 - q, y1 - p_), (z0, z0 + 1))
-                    crop = (a, b, r0 + p_, r0 + q)
-                elif face == 'back':
-                    at = (x1 - (a + b) / 2, y1 - p_, z1)
-                    bx = ((x1 - b, x1 - a), (y1 - q, y1 - p_), (z1 - 1, z1))
-                    crop = (a, b, r0 + p_, r0 + q)
-                elif face == 'right':
-                    at = (x0, y1 - p_, z1 - (a + b) / 2)
-                    bx = ((x0, x0 + 1), (y1 - q, y1 - p_), (z1 - b, z1 - a))
-                    crop = (a, b, r0 + p_, r0 + q)
-                elif face == 'left':
-                    at = (x1, y1 - p_, z0 + (a + b) / 2)
-                    bx = ((x1 - 1, x1), (y1 - q, y1 - p_), (z0 + a, z0 + b))
-                    crop = (a, b, r0 + p_, r0 + q)
-                else:  # top
-                    at = (x0 + (a + b) / 2, y1, z1 - (p_ + q) / 2)
-                    bx = ((x0 + a, x0 + b), (y1 - 1, y1), (z1 - q, z1 - p_))
-                    crop = (a, b, p_, q)
-                t = joint_part.part(f'man_{name}_{face[0]}{n}', at)
-                rel = tuple((lo - c, hi - c) for (lo, hi), c in zip(bx, at))
-                b_ = t.box('skin', *rel, 'skin', share=f'{name}.{face}{n}')
-                b_.tile = (look, region, face, crop, box, r0, bx)
-                n += 1
+    for face, (cols, span) in faces.items():
+        rnd = random.Random(f'{name}.{face}.flap')
+        seed = f'{name}.{face}'
+        cell = jagged(cols, span, seed)
+        own = owners(cell, cols, span, seed, (lambda fx, fy, f=face: claim(f, fx, fy)) if claim else None)
+        # Each strip's lower flap: the texels below a ragged line across its middle.
+        part = {}
+        for v in sorted(set(cell.values())):
+            mine = [t for t, k in own.items() if k == v]
+            if not mine:
+                continue
+            top, foot = min(y for _, y in mine), max(y for _, y in mine)
+            deep = foot - top >= 3 * F
+            mid = (top + foot) / 2 / F
+            for fx, fy in mine:
+                x = (fx + .5) / F
+                low = deep and (fy + .5) / F > mid + wander(x, mid, seed + f'.cut{v}', 1.1, .6)
+                part[(fx, fy)] = (v, low)
+        major = majority(part)
+        for v in sorted(set(cell.values())):
+            up = {t for t, k in part.items() if k == (v, False)}
+            lo = {t for t, k in part.items() if k == (v, True)}
+            if not up:
+                up, lo = up | lo, set()
+            if not up:
+                continue
+            ucells = cover(up)
+            at = pivot(face, [place(face, box, a, b, p, q) for a, b, p, q in runs(ucells)])
+            t = joint_part.part(f'man_{name}_{face[0]}{n}', at)
+            carry(t, face, box, look, region, r0, ucells, {c for c, k in major.items() if k == (v, False)}, frozenset(up), at)
+            if lo:
+                lcells = cover(lo)
+                fat = pivot(face, [place(face, box, a, b, p, q) for a, b, p, q in runs(lcells)])
+                fl = t.part(f'man_{name}_{face[0]}{n}_lo', tuple(f - a for f, a in zip(fat, at)))
+                carry(fl, face, box, look, region, r0, lcells, {c for c, k in major.items() if k == (v, True)}, frozenset(lo), fat)
+            # Shreds from the underside along the upper part's torn foot, where it comes away last.
+            cells_up = {c for c in ucells if major.get(c) == (v, False)} or ucells
+            edge = sorted((c, r) for c, r in cells_up if (c, r + 1) not in cells_up)
+            for k, (c, r) in enumerate(rnd.sample(edge, min(len(edge), 1 + (len(up) > 5 * F * F)))):
+                (bx0, bx1), (by0, by1), (bz0, bz1) = place(face, box, c, c + 1, r, r + 1)
+                inner = {'front': ((bx0 + bx1) / 2, (by0 + by1) / 2, bz1), 'back': ((bx0 + bx1) / 2, (by0 + by1) / 2, bz0),
+                         'right': (bx1, (by0 + by1) / 2, (bz0 + bz1) / 2), 'left': (bx0, (by0 + by1) / 2, (bz0 + bz1) / 2),
+                         'top': ((bx0 + bx1) / 2, by0, (bz0 + bz1) / 2)}[face]
+                sh = t.part(f'man_{name}_{face[0]}{n}_s{k}', tuple(i - a for i, a in zip(inner, at)))
+                s_ = sh.box('shred', *SHRED[face], 'skin', share=f'shred_{face}')
+                s_.flesh, s_.grow = ('top', 'bottom', 'right', 'front', 'left', 'back'), -.3
+            n += 1
+
+
+HEADBOX = ((-4, 4), (0, 8), (-4, 4))  # his whole head, in the head joint's space: the skin his face and jaw are cut from
+
+
+def in_face(fx, fy):
+    """Whether a fine texel of the front of his head is his face, the part that comes away whole: a blotchy oval from the hairline
+    to under the chin, its rim torn ragged, wider in one place and narrower in another."""
+    import math
+    x, y = (fx + .5) / F - 4, (fy + .5) / F - 4.5
+    ang = math.atan2(y, x)
+    rim = 1 + .1 * noise(math.cos(ang) * 1.8 + 7, math.sin(ang) * 1.8 + 7, 'face.rim') \
+        + .06 * noise(math.cos(ang) * 5 + 3, math.sin(ang) * 5 + 3, 'face.rag')
+    return math.hypot(x / 3.5, y / 3.85) < rim
+
+
+def face_piece(fx, fy):
+    """Which piece of his face a texel tears away with: his hair and forehead (0), his eyes and nose (1), his mouth and chin (2),
+    torn apart along ragged lines under the brows and under the nose."""
+    x, y = (fx + .5) / F, (fy + .5) / F
+    if y < 3 + wander(x, 3, 'face.brow', 1.2, .5):
+        return 0
+    return 1 if y < 5.8 + wander(x, 5.8, 'face.mouth', 1.2, .4) else 2
+
+
+FACE = {(fx, fy): face_piece(fx, fy) for fx in range(8 * F) for fy in range(8 * F) if in_face(fx, fy)}
+FACE_MAJOR = majority({t: FACE.get(t, -1) for t in ((fx, fy) for fx in range(8 * F) for fy in range(8 * F))})
+
+
+def mask_piece(part, name, at, to_head, piece):
+    """A piece of his face (face_piece), hanging from at (to_head: from the part's joint to the head joint, for the jaw), its boxes
+    drawn only where the piece is. Its front is his face; where its rim reaches the sides or top of his head, those as they were;
+    its underside is raw."""
+    p = part.part(name, at)
+    texels = frozenset(t for t, k in FACE.items() if k == piece)
+    head_at = tuple(a + o for a, o in zip(at, to_head))
+    carry(p, 'front', HEADBOX, 'shirt', HEAD, 0, cover(texels), {c for c, k in FACE_MAJOR.items() if k == piece}, texels, head_at, 'face')
+    return p
 
 
 def painted(part, name, x, y, z, look, region, rows=None, grow=0, cols=None):
@@ -385,8 +624,8 @@ def build():
     painted(body.part('man_jacket', (0, 0, 0)), 'torso', (-4, 4), (-2, 10), (-2, 2), 'jacket', TORSO, grow=.25)
     # His chest and back: shirt and skin together, sloughing off in sheets as the beast's chest swells out of him.
     shell(body, 'body', ((-4, 4), (-2, 10), (-2, 2)), 'shirt', TORSO, (0, 12), {
-        'front': ([0, 3, 5, 8], [0, 4, 7, 12]), 'back': ([0, 4, 8], [0, 3, 8, 12]),
-        'right': ([1, 3], [0, 5, 12]), 'left': ([1, 3], [0, 6, 12]), 'top': ([1, 4, 7], [1, 3])})
+        'front': ((0, 8), (0, 12)), 'back': ((0, 8), (0, 12)), 'right': ((1, 3), (0, 12)), 'left': ((1, 3), (0, 12)),
+        'top': ((1, 7), (1, 3))})
     sinews(body.part('man_sinew', (0, 0, -1.5)), 'strand', (0, 3, 5, 8))
     bb = body.part('beast_body', (0, 0, 0))
     rounded(bb, 'belly', (-4.5, 4.5), (0, 7), (-3.5, 3.5), 'fur', hook=abs_)
@@ -411,8 +650,13 @@ def build():
     mhd = head.part('man_head', (0, 0, 0))
     # His face and skull above the mouth: the skin sloughs off the bone as the muzzle and the brow come through it.
     shell(mhd, 'head', ((-4, 4), (3, 8), (-4, 4)), 'shirt', HEAD, (0, 5), {
-        'front': ([0, 3, 5, 8], [0, 2, 5]), 'back': ([0, 4, 8], [0, 5]), 'right': ([1, 4, 7], [0, 5]), 'left': ([1, 3, 7], [0, 5]),
-        'top': ([1, 4, 7], [1, 4, 7])})
+        'front': ((0, 8), (0, 5)), 'back': ((0, 8), (0, 5)), 'right': ((1, 7), (0, 5)), 'left': ((1, 7), (0, 5)), 'top': ((1, 7), (1, 7))},
+        claim=lambda face, fx, fy: face == 'front' and (fx, fy) in FACE)
+    # His face is not sloughed with the rest: a ragged oval of it comes away whole and rides out on the beast's muzzle as a mask
+    # (DanielModel), torn in three where the brow, the snout and the jaw come through it: his forehead and his eyes and nose on the
+    # head, his mouth and chin on the jaw.
+    mask_piece(head, 'mask_brow', (0, 8, -4), (0, 0, 0), 0)
+    mask_piece(head, 'mask_eyes', (0, 5, -4), (0, 0, 0), 1)
     if sheet('shirt').crop(box_px(HAT)).getbbox():
         painted(mhd, 'hat', (-4, 4), (0, 8), (-4, 4), 'shirt', HAT, grow=.5)
     bhd = head.part('beast_head', (0, 0, 0))
@@ -429,7 +673,13 @@ def build():
     tufts(bhd, 'beast_crest', ((0, 4.5, 1, -1.7, 0, 3, 5), (3.5, 0, 0, -1.2, 1.3, 2, 4)))
     jaw = joint(head, 'jaw', (0, 0, -2), (0, -1, -4))
     # The man's mouth and chin hang from the jaw too: when the jaw goes, his goes with it, pulled down and open.
-    torn(painted(jaw.part('man_jaw', (0, 0, 0)), 'face', (-4, 4), (0, 3), (-2, 6), 'shirt', HEAD, (5, 8)), 'top')
+    # The lower back and sides of his head, behind his mouth and chin.
+    lower = jaw.part('man_jaw', (0, 0, 0)).box('face', (-4, 4), (0, 3), (-2, 6), 'skin')
+    lower.tile, lower.under = ('shirt', HEAD, 'jaw', None, HEADBOX, 0, ((-4, 4), (0, 3), (-4, 4))), True
+    lower.fine = (frozenset((fx, fy) for fx in range(8 * F) for fy in range(5 * F, 8 * F) if (fx, fy) not in FACE), 0, 5 * F, 8 * F, 3 * F,
+                  'front', None, True)
+    for b in mask_piece(jaw, 'mask_mouth', (0, 2, -2), (0, 0, -2), 2).boxes:
+        b.under = True
     bj = jaw.part('beast_jaw', (0, 0, 0))
     bj.box('jaw', (-1.5, 1.5), (-2, 0), (-8, 0), 'fur', hook=jaw_bone)
     bj.box('teeth', (-1.5, 1.5), (0, 1), (-7.5, -1.5), 'teeth', hook=teeth)
@@ -443,8 +693,7 @@ def build():
     arm = joint(body, 'right_arm', (-5, 8, 0), (-8, 13.5, -1), (-.75, 0, .05))
     # His arms: the skin and the sleeve over them slough off as the beast's arms swell inside.
     shell(arm, 'right_arm', ((-3, 1), (-3, 2), (-2, 2)), 'shirt', ARM, (0, 5), {
-        'front': ([0, 2, 4], [0, 3, 5]), 'back': ([0, 2, 4], [0, 2, 5]), 'right': ([1, 3], [0, 5]), 'left': ([1, 3], [0, 5]),
-        'top': ([1, 3], [1, 3])})
+        'front': ((0, 4), (0, 5)), 'back': ((0, 4), (0, 5)), 'right': ((1, 3), (0, 5)), 'left': ((1, 3), (0, 5)), 'top': ((1, 3), (1, 3))})
     painted(arm.part('man_right_jacket', (0, 0, 0)), 'sleeve', (-3, 1), (-3, 2), (-2, 2), 'jacket', ARM, (0, 5), grow=.25)
     ba = arm.part('beast_right_arm', (0, 0, 0))
     rounded(ba, 'deltoid', (-3.5, 1.5), (-4, 2), (-2.5, 2.5), 'fur', hook=strands)
@@ -453,7 +702,7 @@ def build():
     ba.box('sleeve', (-3.5, 1.5), (-1, 2), (-2.5, 2.5), 'rag', hook=ragged)
     fore = joint(arm, 'right_forearm', (0, -3, 0), (-1, -10, 0), (-.3, 0, 0))
     shell(fore, 'right_forearm', ((-3, 1), (-5, 0), (-2, 2)), 'shirt', ARM, (5, 10), {
-        'front': ([0, 2, 4], [0, 2, 5]), 'back': ([0, 2, 4], [0, 3, 5]), 'right': ([1, 3], [0, 3, 5]), 'left': ([1, 3], [0, 2, 5])})
+        'front': ((0, 4), (0, 5)), 'back': ((0, 4), (0, 5)), 'right': ((1, 3), (0, 5)), 'left': ((1, 3), (0, 5))})
     painted(fore.part('man_right_jacket_cuff', (0, 0, 0)), 'sleeve', (-3, 1), (-5, 0), (-2, 2), 'jacket', ARM, (5, 10), grow=.25)
     bf = fore.part('beast_right_forearm', (0, 0, 0))
     bf.box('elbow', (-1.5, 1.5), (-1, 1), (-1, 2), 'fur', hook=strands)
@@ -488,7 +737,7 @@ def build():
     bl.box('knee', (-2.5, 2.5), (-10, -6), (-2.5, 2.5), 'fur', hook=strands)
     shin = joint(leg, 'right_shin', (0, -6, 0), (0, -9, 0), (1.05, 0, 0))
     shell(shin, 'right_shin', ((-2, 2), (-6, 0), (-2, 2)), 'shirt', LEG, (6, 12), {
-        'front': ([0, 2, 4], [0, 3, 6]), 'back': ([0, 4], [0, 6]), 'right': ([1, 3], [0, 6]), 'left': ([1, 3], [0, 4, 6])})
+        'front': ((0, 4), (0, 6)), 'back': ((0, 4), (0, 6)), 'right': ((1, 3), (0, 6)), 'left': ((1, 3), (0, 6))})
     bs = shin.part('beast_right_shin', (0, 0, 0))
     bs.box('shin', (-2, 2), (-4, 0), (-2, 2), 'fur', hook=strands)
     bs.box('ankle', (-1.5, 1.5), (-8, -3), (-1.5, 1.5), 'fur', hook=strands)
@@ -590,7 +839,7 @@ def flesh(w, h, seed):
     return art
 
 
-def outside(face, tb, shellbox, r0):
+def outside(face, tb, shellbox, r0, under=False):
     """Where a tile's face sits on the face of the skin it was cut from, as (col0, col1, row0, row1) in that face's texels, if it is
     on his outside at all; None if it faces in, or is a cut edge between tiles."""
     (x0, x1), (y0, y1), (z0, z1) = shellbox
@@ -606,7 +855,73 @@ def outside(face, tb, shellbox, r0):
         return (c0 - z0, c1 - z0) + rows
     if face == 'top' and b1 == y1 and r0 == 0:
         return (a0 - x0, a1 - x0, z1 - c1, z1 - c0)
+    if face == 'bottom' and under and b0 == y0:  # under his chin
+        return (a0 - x0, a1 - x0, c0 - z0, c1 - z0)
     return None
+
+
+# Where he is wet with what he came out of, and how much of each face: his mouth and jaws most, his hands and claws, the front of
+# him where it ran down. Matched on the start of a box's name in a beast part.
+BLOOD = {'muzzle': .3, 'snout': .45, 'teeth': .35, 'fang': .5, 'jaw': .5, 'nose': .2, 'chest': .16, 'belly': .12, 'neck': .14,
+         'palm': .25, 'finger': .22, 'root': .18, 'mid': .25, 'point': .3, 'thumb': .2, 'wrist': .16, 'forearm': .1, 'waist': .1}
+
+
+def bloody(root, im):
+    """Blood in the beast's fur: soft clots of it, darker where it has dried and red where it is fresh, and on the sides of a
+    piece running down from each clot a texel or two. Drawn into the beast's texels before they are set down at density."""
+    import random
+    for part in root.walk():
+        if not part.name.startswith('beast_'):
+            continue
+        for b in part.boxes:
+            share = next((v for k, v in BLOOD.items() if b.name.startswith(k)), 0)
+            if b.name in ('root', 'mid', 'point') and 'claw' not in part.name:  # a lock of the mane, not a claw
+                share = 0
+            if b.of is not None or not share:
+                continue
+            rnd = random.Random(b.key + '.blood')
+            for face, (x0, y0, w, h) in M.faces(b).items():
+                wet = [[rnd.random() for _ in range(w)] for _ in range(h)]
+                wet = [[(wet[y][x] * 2 + sum(wet[yy][xx] for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))
+                                             if 0 <= yy < h and 0 <= xx < w)) / 4 for x in range(w)] for y in range(h)]
+                cut = sorted(v for row in wet for v in row)[max(0, int(len(wet) * w * (1 - share)) - 1)] if w * h else 1
+                for y in range(h):
+                    for x in range(w):
+                        if wet[y][x] < cut:
+                            continue
+                        runs = 1 + (rnd.random() < .5) if face in SIDES else 1
+                        for dy in range(runs):
+                            if y + dy >= h:
+                                break
+                            r, g, bl, a = im.getpixel((x0 + x, y0 + y + dy))
+                            tone = rnd.choice(((58, 6, 8), (74, 8, 10), (92, 10, 12), (120, 16, 18))) if dy == 0 else (66, 8, 10)
+                            k = .85 if dy == 0 else .6
+                            im.putpixel((x0 + x, y0 + y + dy), tuple(round(c * (1 - k) + t * k) for c, t in zip((r, g, bl), tone)) + (a,))
+    return im
+
+
+def cut_out(big, b):
+    """Clears every texel of a carrier box's faces that is not its strip's: its outer face and its underside take the strip's torn
+    shape (the underside seen from behind, so turned over); its cut edges are kept only on the cells it holds most of."""
+    texels, a0, p0, W, H, outer, inner, edges = b.fine
+    clear = (0, 0, 0, 0)
+    for face, (x0, y0, w, h) in M.faces(b).items():
+        X, Y, Wd, Hd = x0 * DENSITY, y0 * DENSITY, w * DENSITY, h * DENSITY
+        if face in (outer, inner):
+            for j in range(Hd):
+                for i in range(Wd):
+                    if face == outer:
+                        t = (a0 + i, p0 + j)
+                    elif face == 'bottom':
+                        t = (a0 + i, p0 + Hd - 1 - j)
+                    else:
+                        t = (a0 + Wd - 1 - i, p0 + j)
+                    if t not in texels:
+                        big.putpixel((X + i, Y + j), clear)
+        elif not edges:
+            for j in range(Hd):
+                for i in range(Wd):
+                    big.putpixel((X + i, Y + j), clear)
 
 
 def paint_man(root, im):
@@ -623,7 +938,7 @@ def paint_man(root, im):
                 k = src.width // LOOKS[look].logical
                 net = P.net(*region)
                 for face, (x0, y0, w, h) in M.faces(b).items():
-                    crop = outside(face, tb, shellbox, r0)
+                    crop = outside(face, tb, shellbox, r0, getattr(b, 'under', False))
                     if crop is not None:
                         pa, pc = net[face][:2]
                         a, e, c, f = crop
@@ -631,6 +946,8 @@ def paint_man(root, im):
                         big.paste(cut.resize((w * DENSITY, h * DENSITY), Image.Resampling.NEAREST), (x0 * DENSITY, y0 * DENSITY))
                     else:
                         big.paste(flesh(w, h, f'{b.key}{face}'), (x0 * DENSITY, y0 * DENSITY))
+                if hasattr(b, 'fine'):
+                    cut_out(big, b)
                 continue
             if not hasattr(b, 'paint'):  # a sinew: flesh all over
                 for n, (face, (x0, y0, w, h)) in enumerate(M.faces(b).items()):
@@ -677,7 +994,7 @@ def joints(root):
 def main():
     root = build()
     rows = M.pack(root)
-    im = paint_man(root, M.draw(root))
+    im = paint_man(root, bloody(root, M.draw(root)))
     code = M.java(root)
     table = joints(root)
     source = MODEL.read_text(encoding='utf-8')

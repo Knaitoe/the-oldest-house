@@ -47,6 +47,7 @@ public final class GoodNightOutTests {
     }
     private static CompoundTag world(LiteraryTests.Fixture f){return GoodNightOut.world(f.in.getServer());}
     private static DanielEntity daniel(LiteraryTests.Fixture f){var all=f.level(P).getEntitiesOfClass(DanielEntity.class,box(f));return all.isEmpty()?null:all.get(0);}
+    private static List<DanielFace> faces(LiteraryTests.Fixture f,int kind){return f.level(P).getEntitiesOfClass(DanielFace.class,box(f).inflate(2),e->e.kind()==kind);}
     private static LiteraryActor person(LiteraryTests.Fixture f,int phase){return GoodNightPeople.find(f.level(P),f.base(P),phase);}
     private static void stand(ServerPlayer p,double x,double z){var b=LiteraryVignettes.base(p,P);p.teleportTo(p.serverLevel(),b.getX()+x,b.getY(),b.getZ()+z,180,0);p.setDeltaMovement(Vec3.ZERO);}
     private static void put(LiteraryTests.Fixture f,net.minecraft.world.entity.Entity e,double x,double z){var b=f.base(P);e.teleportTo(b.getX()+x,b.getY(),b.getZ()+z);e.setDeltaMovement(Vec3.ZERO);}
@@ -157,7 +158,39 @@ public final class GoodNightOutTests {
             .thenExecute(()->{h.assertTrue(ClubBlock.stage(at(f,new BlockPos(0,0,-23)))==1&&GoodNightOut.broken(world(f),ClubSite.STAGE_GROUP),"the stage's front torn loose");
                 GoodNightOut.edit(f.in.getServer(),t->t.putInt("Clock",GoodNightOut.TRANSFORM_LEN-2));}).thenIdle(4)
             .thenExecute(()->{var d=daniel(f);h.assertTrue(d.beast()&&d.change()==1&&world(f).getInt("Phase")==GoodNightOut.EUPHORIA,"the beast, glad of itself");
+                h.assertTrue(d.masked()&&(d.act()==DanielEntity.UNMASK_SLING||d.act()==DanielEntity.UNMASK_SWALLOW),"the man's face still on it, and about to be rid of it: "+d.act());
+                h.assertTrue(faces(f,DanielFace.POOL).size()==1,"blood where he changed");
                 h.assertTrue(f.own(p[0],P).getBoolean("SawChange"),"they saw it");}));
+    }
+
+    /** His face comes through the change whole and sits on his muzzle; he flings it off, and it flies until it meets the floor or a
+     *  wall and stays there in its blood; a club put back takes it and the blood where he changed. */
+    @GameTest(template="empty",batch="good_night_face_flung",timeoutTicks=2000)
+    public static void heFlingsTheFaceOffAndItLiesWhereItLands(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_face_flung",P)).thenIdle(10)
+            .thenExecute(()->{stand(p[0],-6,-12);GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.TRANSFORM);
+                GoodNightOut.edit(f.in.getServer(),t->{t.putInt("Clock",GoodNightOut.TRANSFORM_LEN-3);t.putInt("Unmask",GoodNightBeast.SLING);});}).thenIdle(5)
+            .thenExecute(()->{var d=daniel(f);h.assertTrue(d.beast()&&d.masked()&&d.act()==DanielEntity.UNMASK_SLING,"the beast wearing his face: "+d.act()+" "+d.masked());
+                h.assertTrue(faces(f,DanielFace.POOL).size()==1,"a pool of blood where he changed");h.assertTrue(faces(f,DanielFace.FACE).isEmpty(),"not flung yet");})
+            .thenWaitUntil(()->{var fl=faces(f,DanielFace.FACE);h.assertTrue(fl.size()==1&&fl.get(0).stuck()!=null,"flung, and stuck where it landed");})
+            .thenExecute(()->{h.assertFalse(daniel(f).masked(),"rid of it");h.assertTrue(world(f).getBoolean("Unmasked"),"and the record knows");})
+            .thenIdle(20).thenExecute(()->{var fl=faces(f,DanielFace.FACE);h.assertTrue(fl.size()==1&&fl.get(0).getDeltaMovement().lengthSqr()==0,"it stays where it is");
+                GoodNightOut.reset(f.level(P),f.base(P),world(f));
+                h.assertTrue(faces(f,DanielFace.FACE).isEmpty()&&faces(f,DanielFace.POOL).isEmpty(),"put back: no face, no blood");}));
+    }
+
+    /** Or he tips his head back and swallows it: it is gone when his jaws shut, with nothing left of it, and he goes on. */
+    @GameTest(template="empty",batch="good_night_face_swallowed",timeoutTicks=2000)
+    public static void heSwallowsTheFace(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_face_swallowed",P)).thenIdle(10)
+            .thenExecute(()->{stand(p[0],-6,-12);GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.TRANSFORM);
+                GoodNightOut.edit(f.in.getServer(),t->{t.putInt("Clock",GoodNightOut.TRANSFORM_LEN-3);t.putInt("Unmask",GoodNightBeast.SWALLOW);});}).thenIdle(5)
+            .thenExecute(()->{var d=daniel(f);h.assertTrue(d.beast()&&d.masked()&&d.act()==DanielEntity.UNMASK_SWALLOW,"the beast wearing his face: "+d.act()+" "+d.masked());})
+            .thenWaitUntil(()->h.assertFalse(daniel(f).masked(),"swallowed"))
+            .thenExecute(()->{h.assertTrue(daniel(f).actAge()>=DanielEntity.SWALLOW_AT,"when the jaws shut");h.assertTrue(faces(f,DanielFace.FACE).isEmpty(),"nothing left of it");})
+            .thenIdle(50).thenExecute(()->h.assertTrue(daniel(f).act()!=DanielEntity.UNMASK_SWALLOW&&faces(f,DanielFace.FACE).isEmpty(),"and he goes on: "+daniel(f).act())));
     }
 
     /** The hunt: it sees a reader in the hall, goes after them, and hurts them; a pan knocked over is heard from across the room. */

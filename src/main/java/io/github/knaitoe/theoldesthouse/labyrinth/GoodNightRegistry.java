@@ -30,6 +30,9 @@ public final class GoodNightRegistry {
     public static final DeferredBlock<ClubBlock> FITTING=BLOCKS.registerBlock("club_fitting",ClubBlock::new,fixed(Blocks.DARK_OAK_PLANKS).noOcclusion());
     public static final DeferredHolder<EntityType<?>,EntityType<DanielEntity>> DANIEL=TYPES.register("daniel",()->EntityType.Builder.<DanielEntity>of(DanielEntity::new,MobCategory.MISC)
         .sized(.6F,1.85F).clientTrackingRange(10).updateInterval(1).build("daniel"));
+    /** The man's face, flung off by the beast, and the blood where he changed (DanielFace). */
+    public static final DeferredHolder<EntityType<?>,EntityType<DanielFace>> FACE=TYPES.register("daniel_face",()->EntityType.Builder.<DanielFace>of(DanielFace::new,MobCategory.MISC)
+        .sized(.4F,.4F).clientTrackingRange(8).updateInterval(1).build("daniel_face"));
     private static DeferredHolder<SoundEvent,SoundEvent> sound(String id){return SOUNDS.register(id,()->SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,id)));}
     /** The dance hall's music and its heavier turn; Daniel's laugh, his change, his breath, snarl, roar and whimper; furniture and a
      *  speaker smashed; the woods; the bartender counting the till. */

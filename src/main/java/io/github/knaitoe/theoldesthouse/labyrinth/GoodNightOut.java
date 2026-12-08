@@ -110,6 +110,7 @@ public final class GoodNightOut {
     public static void arrive(ServerPlayer p,@Nullable BlockPos b,CompoundTag own){
         if(b==null)return;var t=world(p.server);
         if(!t.contains("Base")||t.getInt("Phase")==0){var l=p.serverLevel();for(var d:l.getEntitiesOfClass(DanielEntity.class,area(b)))d.discard();for(var a:l.getEntitiesOfClass(LiteraryActor.class,area(b),GoodNightPeople::is))a.discard();GoodNightPeople.clearAll();
+            for(var f:l.getEntitiesOfClass(DanielFace.class,area(b)))f.discard();
             t.putInt("Phase",SOCIAL);t.putInt("Clock",0);t.putInt("Round",t.getInt("Round")+1);t.putString("Coat","worn");}
         t.putLong("Base",b.asLong());t.putInt("Empty",0);own.putBoolean("Met",true);own.putInt("MetPhase",t.getInt("Phase"));
         world(p.server,t);
@@ -157,8 +158,9 @@ public final class GoodNightOut {
         var d=GoodNightRegistry.DANIEL.get().create(l);if(d==null)return null;
         d.moveTo(b.getX()+at.x,b.getY(),b.getZ()+at.z,t.getFloat("DYaw"),0);
         int phase=t.getInt("Phase");
-        if(phase>=EUPHORIA){d.form(t.getBoolean("Killed")?DanielEntity.DEAD:DanielEntity.BEAST);d.change(1);d.jacket(false);if(t.contains("DHealth"))d.setHealth(t.getFloat("DHealth"));}
-        else if(phase==TRANSFORM){d.form(DanielEntity.CHANGING);d.jacket(false);}
+        if(phase>=EUPHORIA){d.form(t.getBoolean("Killed")?DanielEntity.DEAD:DanielEntity.BEAST);d.change(1);d.jacket(false);if(t.contains("DHealth"))d.setHealth(t.getFloat("DHealth"));
+            d.mask(phase==EUPHORIA&&!t.getBoolean("Unmasked")&&!t.getBoolean("Killed"));}
+        else if(phase==TRANSFORM){d.form(DanielEntity.CHANGING);d.jacket(false);d.mask(true);}
         else if(phase==PRODROME&&!"worn".equals(t.getString("Coat")))d.jacket(false);
         if(!l.addFreshEntity(d))return null;t.putString("Daniel",d.getStringUUID());return d;
     }
@@ -258,7 +260,7 @@ public final class GoodNightOut {
         if(c>=520&&c<=700&&(c-520)%60==0){var w=GoodNightTexts.GOOD[(c-520)/60];line(group,b,dr,w[0],w[1]);if(w[0].equals(GoodNightTexts.RUTH)&&ruth!=null)ruth.say(w[0],w[1]);}
         if(c>=760){d.act(DanielEntity.BACK);if(ruth!=null){ruth.gesture(GoodNightPeople.REACH);}}
         if(c==820)line(group,b,dr,GoodNightTexts.DANIEL,GoodNightTexts.BACK);
-        if(c>=PRODROME_LEN){next(t,TRANSFORM);d.form(DanielEntity.CHANGING);d.act(DanielEntity.CHANGE);sound(group,d.position().add(0,1,0),GoodNightRegistry.CHANGE.get(),1.4F,1F);}
+        if(c>=PRODROME_LEN){next(t,TRANSFORM);d.form(DanielEntity.CHANGING);d.act(DanielEntity.CHANGE);d.mask(true);sound(group,d.position().add(0,1,0),GoodNightRegistry.CHANGE.get(),1.4F,1F);}
     }
 
     // ------------------------------------------------------------------------------------------------ the change
@@ -274,6 +276,11 @@ public final class GoodNightOut {
         // He staggers to the stage and goes down against it.
         var brace=new Vec3(.5,0,-21.6);if(c<TRANSFORM_LEN*.38)moveDaniel(d,b,brace,.35);else{d.getNavigation().stop();faceDaniel(d,b,new Vec3(.5,0,-12));}
         if(c==(int)(TRANSFORM_LEN*.72)&&once(t,1)){GoodNightBeast.smash(l,b,t,group,ClubSite.STAGE_GROUP);}
+        // Blood: a gout of it as each bone goes, and all through the skin coming away it runs off him; a pool of it where he goes down.
+        float pr=progress(c),was=progress(Math.max(0,c-1));
+        for(float at:new float[]{.18F,.31F,.42F,.54F})if(was<at&&pr>=at)bleed(l,d,16);
+        if(pr>.2F&&pr<.85F&&c%3==0)bleed(l,d,2);
+        if(pr>=.55F&&!t.getBoolean("Pool")){t.putBoolean("Pool",true);blood(l,d.position(),DanielFace.POOL);}
         if(c==60)line(group,b,dr,GoodNightTexts.DANIEL,GoodNightTexts.FINE);
         if(c%70==20&&c<TRANSFORM_LEN*.7)sound(group,d.position().add(0,1.6,0),GoodNightRegistry.LAUGH.get(),1F,1F-c/(float)TRANSFORM_LEN*.35F);
         if(ruth!=null&&GoodNightPeople.state(t,GoodNightPeople.RUTH)==GoodNightPeople.EVENING){
@@ -289,12 +296,31 @@ public final class GoodNightOut {
             GoodNightPeople.remember(t,GoodNightPeople.BARMAN,bar,b);
         }
         if(c==300)for(int k=0;k<3;k++){int ph=GoodNightPeople.GUEST0+k;if(GoodNightPeople.state(t,ph)!=GoodNightPeople.GONE){var r=GoodNightPeople.rec(t,ph);r.putBoolean("Leaving",true);r.putBoolean("Coat",true);r.putBoolean("Fleeing",true);GoodNightPeople.rec(t,ph,r);}}
-        if(c>=TRANSFORM_LEN){d.form(DanielEntity.BEAST);d.change(1);d.act(DanielEntity.EXAMINE);d.setHealth(d.getMaxHealth());stopMusic(group,GoodNightRegistry.HALL.get());next(t,EUPHORIA);}
+        if(c>=TRANSFORM_LEN){d.form(DanielEntity.BEAST);d.change(1);d.setHealth(d.getMaxHealth());stopMusic(group,GoodNightRegistry.HALL.get());
+            // The man's face came through it whole and sits on his muzzle. He will fling it off or swallow it: the server's choice, kept, so
+            // every reader sees the one he made (GoodNightBeast.unmask).
+            if(t.getInt("Unmask")==0)t.putInt("Unmask",l.random.nextBoolean()?GoodNightBeast.SLING:GoodNightBeast.SWALLOW);
+            d.mask(true);d.act(t.getInt("Unmask")==GoodNightBeast.SLING?DanielEntity.UNMASK_SLING:DanielEntity.UNMASK_SWALLOW);next(t,EUPHORIA);}
+    }
+    /** Blood coming off him somewhere on his body: a mist of it and drops that fall. */
+    static void bleed(ServerLevel l,DanielEntity d,int n){
+        var r=d.getRandom();var at=d.position().add((r.nextDouble()-.5)*.6,.4+r.nextDouble()*1.8,(r.nextDouble()-.5)*.6);
+        l.sendParticles(DanielFace.MIST,at.x,at.y,at.z,n,.12,.12,.12,.04);l.sendParticles(DanielFace.DROPS,at.x,at.y,at.z,Math.max(1,n/2),.08,.08,.08,.06);
+    }
+    /** Blood left lying on the floor at a place (DanielFace.POOL), or anything else DanielFace can be, stuck there from the start. */
+    static void blood(ServerLevel l,Vec3 at,int kind){
+        var f=GoodNightRegistry.FACE.get().create(l);if(f==null)return;
+        f.kind(kind);f.moveTo(at.x,Math.floor(at.y+.01)+.03,at.z,0,0);f.stick(Direction.UP,l.random.nextFloat()*360);l.addFreshEntity(f);
+    }
+    /** A face or a pool of blood (DanielFace) is the club's: it is kept while the club stands and its evening runs. */
+    static boolean keep(DanielFace f){
+        if(!(f.level() instanceof ServerLevel l))return true;var t=world(l.getServer());
+        return t.contains("Base")&&t.getInt("Phase")!=0&&area(BlockPos.of(t.getLong("Base"))).contains(f.position());
     }
 
     // ------------------------------------------------------------------------------------------------ the rampage
     static void rampage(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,@Nullable DanielEntity d,int c){
-        guests(l,b,t,group);
+        guests(l,b,t,group);if(d!=null&&d.masked())GoodNightBeast.letGo(l,b,t,group,d,GoodNightBeast.SWALLOW);
         var bar=GoodNightPeople.find(l,b,GoodNightPeople.BARMAN);var ruth=GoodNightPeople.find(l,b,GoodNightPeople.RUTH);
         // The bartender tries to calm him, and is knocked across the bar.
         if(d!=null&&bar!=null&&!t.getBoolean("Knocked")&&GoodNightPeople.state(t,GoodNightPeople.BARMAN)==GoodNightPeople.EVENING){
@@ -501,6 +527,7 @@ public final class GoodNightOut {
         for(var d:l.getEntitiesOfClass(DanielEntity.class,area(b)))d.discard();
         for(var a:l.getEntitiesOfClass(LiteraryActor.class,area(b),GoodNightPeople::is))a.discard();
         for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,area(b)))e.discard();
+        for(var f:l.getEntitiesOfClass(DanielFace.class,area(b)))f.discard();
         GoodNightPeople.clearAll();ClubSite.put(l,b);
     }
     public static void clearAll(){GoodNightPeople.clearAll();}

@@ -67,7 +67,8 @@ public final class GoodNightBeast {
      *  nobody yet; whoever is in its way is knocked aside. */
     static void euphoria(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,@Nullable DanielEntity d,int c){
         if(d==null)return;var r=GoodNightOut.rel(d,b);
-        if(c<60){d.getNavigation().stop();d.act(DanielEntity.EXAMINE);return;}
+        if(c<60){d.getNavigation().stop();if(!unmask(l,b,t,group,d))d.act(DanielEntity.EXAMINE);return;}
+        if(d.masked())letGo(l,b,t,group,d,SWALLOW);
         if(c==60){d.act(DanielEntity.STAND);GoodNightOut.sound(group,d.position().add(0,2,0),GoodNightRegistry.ROAR.get(),2F,1F);for(var q:group)GoodNightOut.cue(q,GoodNightTexts.WARNING);return;}
         if(c<100){d.act(DanielEntity.DANCE_STEP);return;}
         if(d.mind!=CHARGE){
@@ -79,6 +80,36 @@ public final class GoodNightBeast {
             var to=ClubSite.GROUPS.get(best).centre();start(d,new Vec3(to.x-r.x,0,to.z-r.z));
         }
         if(!chargeStep(l,b,t,group,d,false)){d.mind=PROWL;d.mindTicks=0;}
+    }
+
+    // ------------------------------------------------------------------------------------------------ the face
+    /** How he is rid of the man's face, chosen when the change ends and kept in the record as Unmask. */
+    public static final int SLING=1,SWALLOW=2;
+    /**
+     * Rid of the man's face, which came through the change whole and sits on his muzzle (DanielModel.mask): flung off with a whip of
+     * the head (DanielEntity.UNMASK_SLING), or the head tipped back and the face snapped down (UNMASK_SWALLOW). True while he is at it.
+     * The face leaves him at the act's own tick, by his clock, so a Daniel brought back mid-way starts it again.
+     */
+    static boolean unmask(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,DanielEntity d){
+        int way=t.getInt("Unmask");if(way==0)return false;
+        int act=way==SLING?DanielEntity.UNMASK_SLING:DanielEntity.UNMASK_SWALLOW,at=way==SLING?DanielEntity.SLING_AT:DanielEntity.SWALLOW_AT;
+        if(d.masked()){if(d.act()!=act)d.act(act);if(d.actAge()>=at)letGo(l,b,t,group,d,way);return true;}
+        return d.act()==act&&d.actAge()<at+26;
+    }
+    /** The face leaves him: thrown, it flies off to his left as the head whips round and lies where it lands (DanielFace); swallowed,
+     *  the jaws snap shut on it. Blood either way. */
+    static void letGo(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,DanielEntity d,int way){
+        d.mask(false);t.putBoolean("Unmasked",true);
+        double yaw=Math.toRadians(d.getYRot());var ahead=new Vec3(-Math.sin(yaw),0,Math.cos(yaw));var head=d.position().add(ahead.scale(.6)).add(0,2.35,0);
+        if(way==SLING){
+            var left=new Vec3(ahead.z,0,-ahead.x);var face=GoodNightRegistry.FACE.get().create(l);
+            if(face!=null){face.kind(DanielFace.FACE);face.moveTo(head.x,head.y,head.z,0,0);face.setDeltaMovement(left.scale(.5).add(ahead.scale(.22)).add(0,.2,0));l.addFreshEntity(face);}
+            l.sendParticles(DanielFace.MIST,head.x,head.y,head.z,30,.3,.2,.3,.08);l.sendParticles(DanielFace.DROPS,head.x,head.y,head.z,18,.25,.2,.25,.15);
+            GoodNightOut.sound(group,head,SoundEvents.SLIME_BLOCK_BREAK,1.4F,.5F);GoodNightOut.sound(group,head,GoodNightRegistry.SNARL.get(),1.2F,.9F);
+        }else{
+            l.sendParticles(DanielFace.MIST,head.x,head.y-.3,head.z,22,.2,.25,.2,.03);l.sendParticles(DanielFace.DROPS,head.x,head.y-.3,head.z,10,.15,.1,.15,.05);
+            GoodNightOut.sound(group,head,SoundEvents.EVOKER_FANGS_ATTACK,1.3F,.7F);GoodNightOut.sound(group,head,SoundEvents.GENERIC_EAT,1.2F,.55F);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------ the hunt

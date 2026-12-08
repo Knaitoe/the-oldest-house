@@ -42,13 +42,19 @@ public final class DanielEntity extends PathfinderMob {
     public static final int CHANGE=10;
     /** and as the beast. */
     public static final int STAND=20,PROWL=21,STALK=22,WINDUP=23,CHARGE_RUN=24,LUNGE=25,SWEEP=26,TEAR=27,RECOGNIZE=28,WHIMPER=29,STAGGER=30,
-        DANCE_STEP=31,RUN=32,HANDLE=33,LIE=34,EXAMINE=35;
+        DANCE_STEP=31,RUN=32,HANDLE=33,LIE=34,EXAMINE=35,
+    /** Rid of the man's face, which came through the change whole and sits on his muzzle: flung off with a whip of the head, to lie
+     *  where it lands; or the head tipped back and the face snapped down. */
+        UNMASK_SLING=36,UNMASK_SWALLOW=37;
+    /** The ticks into each unmasking at which the face leaves him: the server lets it go then, and the model stops drawing it then. */
+    public static final int SLING_AT=10,SWALLOW_AT=16;
     public static final float HEALTH=120;
     private static final EntityDataAccessor<Integer> FORM=SynchedEntityData.defineId(DanielEntity.class,EntityDataSerializers.INT),
         PROGRESS=SynchedEntityData.defineId(DanielEntity.class,EntityDataSerializers.INT),ACT=SynchedEntityData.defineId(DanielEntity.class,EntityDataSerializers.INT),
         ACT_AGE=SynchedEntityData.defineId(DanielEntity.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> JACKET=SynchedEntityData.defineId(DanielEntity.class,EntityDataSerializers.BOOLEAN),
-        HOLDING=SynchedEntityData.defineId(DanielEntity.class,EntityDataSerializers.BOOLEAN);
+        HOLDING=SynchedEntityData.defineId(DanielEntity.class,EntityDataSerializers.BOOLEAN),
+        MASK=SynchedEntityData.defineId(DanielEntity.class,EntityDataSerializers.BOOLEAN);
 
     // ------------------------------------------------------------------------------------------------ what he is after (GoodNightBeast)
     /** The beast's state and how long it has been in it, its target, where it last heard something, its charge, its strike and whom
@@ -62,7 +68,7 @@ public final class DanielEntity extends PathfinderMob {
     public static AttributeSupplier.Builder attributes(){return createMobAttributes().add(Attributes.MAX_HEALTH,HEALTH).add(Attributes.ARMOR,4)
         .add(Attributes.MOVEMENT_SPEED,.25).add(Attributes.FOLLOW_RANGE,32).add(Attributes.KNOCKBACK_RESISTANCE,.6).add(Attributes.STEP_HEIGHT,.6);}
     @Override protected void registerGoals(){}
-    @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(FORM,HUMAN);b.define(PROGRESS,0);b.define(ACT,IDLE);b.define(ACT_AGE,0);b.define(JACKET,true);b.define(HOLDING,false);}
+    @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(FORM,HUMAN);b.define(PROGRESS,0);b.define(ACT,IDLE);b.define(ACT_AGE,0);b.define(JACKET,true);b.define(HOLDING,false);b.define(MASK,false);}
     public int form(){return entityData.get(FORM);}
     public void form(int f){if(form()!=f){entityData.set(FORM,f);refreshDimensions();}}
     /** How far the change has gone, 0 (a man) to 1 (the beast). */
@@ -77,6 +83,8 @@ public final class DanielEntity extends PathfinderMob {
     public boolean jacket(){return entityData.get(JACKET);}public void jacket(boolean on){entityData.set(JACKET,on);}
     /** Carrying his jacket in one hand, as the beast, having picked it up. */
     public boolean holding(){return entityData.get(HOLDING);}public void holding(boolean on){entityData.set(HOLDING,on);}
+    /** The man's face still on him, from the start of the change until he is rid of it. */
+    public boolean masked(){return entityData.get(MASK);}public void mask(boolean on){entityData.set(MASK,on);}
     public boolean beast(){return form()==BEAST;}
     public boolean dead(){return form()==DEAD;}
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key){super.onSyncedDataUpdated(key);if(FORM.equals(key)||PROGRESS.equals(key))refreshDimensions();}
@@ -114,7 +122,7 @@ public final class DanielEntity extends PathfinderMob {
         if(!level().isClientSide)GoodNightOut.daniel(this);
     }
     @Override public void addAdditionalSaveData(CompoundTag t){
-        super.addAdditionalSaveData(t);t.putInt("Form",form());t.putInt("Progress",entityData.get(PROGRESS));t.putInt("Act",act());t.putBoolean("Jacket",jacket());t.putBoolean("Holding",holding());
+        super.addAdditionalSaveData(t);t.putInt("Form",form());t.putInt("Progress",entityData.get(PROGRESS));t.putInt("Act",act());t.putBoolean("Jacket",jacket());t.putBoolean("Holding",holding());t.putBoolean("Mask",masked());
         t.putInt("Mind",mind);t.putInt("MindTicks",mindTicks);t.putInt("Frustration",frustration);t.putInt("RecognizeCooldown",recognizeCooldown);t.putInt("Aggression",aggression);
         if(target!=null)t.putUUID("Target",target);t.putDouble("HeardX",heard.x);t.putDouble("HeardZ",heard.z);t.putInt("HeardTicks",heardTicks);
         t.putDouble("ChargeX",charge.x);t.putDouble("ChargeZ",charge.z);t.putInt("Strike",strike);
@@ -123,7 +131,7 @@ public final class DanielEntity extends PathfinderMob {
     }
     @Override public void readAdditionalSaveData(CompoundTag t){
         super.readAdditionalSaveData(t);entityData.set(FORM,t.getInt("Form"));entityData.set(PROGRESS,t.getInt("Progress"));entityData.set(ACT,t.getInt("Act"));
-        entityData.set(JACKET,!t.contains("Jacket")||t.getBoolean("Jacket"));entityData.set(HOLDING,t.getBoolean("Holding"));
+        entityData.set(JACKET,!t.contains("Jacket")||t.getBoolean("Jacket"));entityData.set(HOLDING,t.getBoolean("Holding"));entityData.set(MASK,t.getBoolean("Mask"));
         mind=t.getInt("Mind");mindTicks=t.getInt("MindTicks");frustration=t.getInt("Frustration");recognizeCooldown=t.getInt("RecognizeCooldown");aggression=t.getInt("Aggression");
         target=t.hasUUID("Target")?t.getUUID("Target"):null;heard=new Vec3(t.getDouble("HeardX"),0,t.getDouble("HeardZ"));heardTicks=t.getInt("HeardTicks");
         charge=new Vec3(t.getDouble("ChargeX"),0,t.getDouble("ChargeZ"));strike=t.getInt("Strike");

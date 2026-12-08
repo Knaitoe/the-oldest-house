@@ -96,6 +96,15 @@ someone as if it knew them; the receipt, if they read it; and their ending, with
   grow, in order: the right side first, then the body, then the head.
 - The beast is lean and leans forward, with long arms, tapered claws, a narrow head with both rows of teeth, small dark eyes, and the torn
   pale shirt, trousers and belt still on it.
+- The man's skin comes away in torn pieces, not squares: each face of each part is split along ragged, wandering lines, cut from the
+  texture, and each piece peels on its own: strips that sag and curl, loose flaps that hang, and small shreds that stretch and snap.
+- His face stays whole, a ragged oval of brow, eyes and mouth, and rides out on the beast's head as a mask. When the change ends he is
+  rid of it one of two ways, chosen at random and kept in the record: he whips his head and flings it, and it sticks where it hits a
+  wall or lies where it lands on the floor (`DanielFace`), or he tips his head back and snaps it down. If the hunt starts first, he
+  swallows it.
+- Blood: a spray at each bone that breaks, a steady drip through the change, a pool where he stands, a trail behind the flung face and a
+  splash where it lands, and blood in the fur of his mouth, chest, hands and claws. The face and the pool are cleared when the club is
+  put back.
 - `tools/draw_daniel.py` writes the rig and its skin, and checks them with `--check`.
 - Ruth, the bartender and the three guests are the House's people, with skins painted by `tools/paint_character_skins.py`.
 
@@ -132,7 +141,7 @@ A folding chair is only sat in while it is bare. A chair with his jacket over it
 begun with everyone there and Daniel unhurt by a blow; a drink and a dance with Ruth; the jacket over his chair and the receipt in it;
 the change, which nothing can interrupt, tearing the stage; the hunt going after a reader it sees and hurting them, and hearing the
 pans; its stopping for Ruth; killing it; the wall and the woods, and Ruth's line about the coat; getting Ruth out; leaving early by the
-crates; two readers and a dog; and the club put back. Each was seen to fail with its behavior switched off. The tests caught three faults
+crates; two readers and a dog; the club put back; and the face flung, lying still where it landed, or swallowed. Each was seen to fail with its behavior switched off. The tests caught three faults
 before release: a chair with the jacket over it sat the reader down instead of giving them the jacket; Ruth stayed hidden after
 everything was over instead of going to him or to the wall; and dancing with a reader who faced a wall walked her into it. The group,
 cast and together sweeps have a Good Night Out case.
