@@ -22,7 +22,8 @@ wide and about fifty long. Six heavy double doors stand across it, eight blocks 
 - A right-click on a bay takes one.
 - Any of them holds an open door: right-click the door while holding it. A held door stays open, and what holds it is there to see.
 - A right-click on a held door kicks it loose. The door bangs at once, and what held it drops beside it.
-- A reader carrying a chair walks at half pace.
+- A reader carrying a chair walks at half pace, whether it is in hand or put away. Wedges and the extinguisher cost nothing to carry,
+  so a chair holds a door best but is the slowest thing to bring to it.
 
 **What comes behind.** The first two stretches are safe.
 - Once a reader is through the third door, something starts from the way in. It is never seen.
@@ -64,7 +65,7 @@ each reader's own.
 
 `FireDoorsTests` has three tests:
 - the closers, the chain, and the doorway;
-- the bays, holding a door, kicking a hold loose, and a chair carried slowly;
+- the bays, holding a door, kicking a hold loose, and a chair carried slowly, in hand or put away, and wedges carried freely;
 - what comes behind: when it starts, its steps, a shut door holding it, the throw, never the last heart, and nothing past the last door.
 
 Each test was seen to fail with its behavior switched off.

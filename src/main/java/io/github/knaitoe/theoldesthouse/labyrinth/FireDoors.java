@@ -171,7 +171,8 @@ public final class FireDoors {
         long now=l.getGameTime();
         if(room.contains("Seen")&&now-room.getLong("Seen")>AWAY)reset(l,b,room);
         room.putLong("Seen",now);
-        for(var p:readers)if(p.getItemInHand(InteractionHand.MAIN_HAND).is(OrdinaryHallRegistry.CHAIR.get())||p.getItemInHand(InteractionHand.OFF_HAND).is(OrdinaryHallRegistry.CHAIR.get()))
+        // FD-04: a chair is slow to carry wherever it is on a reader, so putting it away does not dodge the cost; wedges cost nothing.
+        for(var p:readers)if(p.getInventory().countItem(OrdinaryHallRegistry.CHAIR.get())>0)
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,10,2,false,false,false));
         doors(l,b,room,readers);
         follow(l,b,room,readers);

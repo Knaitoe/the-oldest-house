@@ -76,6 +76,15 @@ public final class FireDoorsTests {
             h.assertTrue(FireDoors.take(f.level,box,p)&&FireDoors.take(f.level,box,p)&&FireDoors.take(f.level,box,p)&&p.getInventory().countItem(TraceRegistry.WEDGE.get())==2,"two wedges in the box");
             FireDoors.take(f.level,ext,p);FireDoors.take(f.level,chair,p);
             h.assertTrue(p.getInventory().countItem(OrdinaryHallRegistry.EXTINGUISHER.get())==1&&p.getInventory().countItem(OrdinaryHallRegistry.CHAIR.get())==1,"an extinguisher and a chair");
+            // FD-04: the chair's cost is the carrying, not the holding: one put away in the bag still slows; wedges never do.
+            p.getInventory().clearContent();p.getInventory().selected=0;p.getInventory().setItem(0,new ItemStack(TraceRegistry.WEDGE.get(),2));
+            FireDoors.tick(f.level,f.base,f.room,List.of(p));
+            h.assertTrue(p.getEffect(MobEffects.MOVEMENT_SLOWDOWN)==null,"wedges cost nothing to carry");
+            p.getInventory().setItem(5,new ItemStack(OrdinaryHallRegistry.CHAIR.get()));
+            FireDoors.tick(f.level,f.base,f.room,List.of(p));
+            var bagged=p.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            h.assertTrue(bagged!=null&&bagged.getAmplifier()>=2,"a chair put away is still carried slowly");
+            p.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
             p.getInventory().clearContent();p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(OrdinaryHallRegistry.CHAIR.get()));
             FireDoors.tick(f.level,f.base,f.room,List.of(p));var slow=p.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
             h.assertTrue(slow!=null&&slow.getAmplifier()>=2,"carrying a chair is slow");
