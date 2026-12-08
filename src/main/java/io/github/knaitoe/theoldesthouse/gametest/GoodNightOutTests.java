@@ -97,6 +97,7 @@ public final class GoodNightOutTests {
     @AfterBatch(batch="good_night_scent") public static void done21(ServerLevel l){close();}
     @AfterBatch(batch="good_night_thrown") public static void done22(ServerLevel l){close();}
     @AfterBatch(batch="good_night_search") public static void done23(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_late") public static void done24(ServerLevel l){close();}
 
     /** The place, its card and its account, its door, the depth it is dealt from, and a hint that gives nothing away. */
     @GameTest(template="empty",batch="good_night_wired",timeoutTicks=400)
@@ -567,5 +568,26 @@ public final class GoodNightOutTests {
                 p[0]=NativeTestPlayers.survival(h,"good_night_return",id[0]);f.players.add(p[0]);})
             .thenIdle(5).thenExecute(()->{h.assertTrue(world(f).getInt("Clock")>at[0],"and goes on with them back");
                 h.assertTrue(f.own(p[0],P).getBoolean("SawChange"),"what they saw is still theirs");h.assertTrue(dan(f).change()>was[0],"the change going on");}));
+    }
+
+    /** A reply that comes too late does nothing: Ruth's "yes" is not given from across the room, nor once the evening has turned; the
+     * bartender pours nothing after it has. */
+    @GameTest(template="empty",batch="good_night_late",timeoutTicks=1500)
+    public static void aLateReplyDoesNothing(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_late",P)).thenIdle(10)
+            .thenExecute(()->{var ruth=person(f,GoodNightPeople.RUTH);put(f,ruth,.5,-16);stand(p[0],.5,-14);LiteraryVignettes.talk(p[0],ruth);
+                h.assertTrue(Talk.waiting(p[0],GoodNightOut.TALK_RUTH),"Ruth asks");
+                stand(p[0],.5,8);Talk.choose(p[0],GoodNightTexts.R_DANCE);
+                h.assertTrue(world(f).getString("DancingWith").isEmpty()&&!f.own(p[0],P).getBoolean("Danced"),"no dance from across the room");
+                stand(p[0],.5,-14);LiteraryVignettes.talk(p[0],person(f,GoodNightPeople.RUTH));
+                var bar=person(f,GoodNightPeople.BARMAN);
+                GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.TRANSFORM);Talk.choose(p[0],GoodNightTexts.R_DANCE);
+                h.assertTrue(world(f).getString("DancingWith").isEmpty()&&!f.own(p[0],P).getBoolean("Danced"),"none once the evening has turned");})
+            .thenExecute(()->{GoodNightOut.edit(f.in.getServer(),t->t.putInt("Phase",GoodNightOut.SOCIAL));
+                var bar=person(f,GoodNightPeople.BARMAN);put(f,bar,-8,-14);stand(p[0],-7,-14);LiteraryVignettes.talk(p[0],bar);
+                h.assertTrue(Talk.waiting(p[0],GoodNightOut.TALK_BAR),"the bartender asks");
+                GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.TRANSFORM);Talk.choose(p[0],GoodNightTexts.B_BITTER);
+                h.assertTrue(!f.own(p[0],P).getBoolean("Drank"),"and nothing poured after");}));
     }
 }

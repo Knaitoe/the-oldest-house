@@ -69,6 +69,7 @@ public final class GoodNightOut {
     public static final LabyrinthPlace PLACE=LabyrinthPlace.GOOD_NIGHT_OUT;
     /** Mid to deep: never dealt before return depth 5. */
     public static final int DEPTH=5;
+    public static final double TALK_REACH=6;
     public static final int SOCIAL=1,PRODROME=2,TRANSFORM=3,EUPHORIA=4,RAMPAGE=5,BREACH=6,AFTER=7;
     public static final int SOCIAL_MIN=1400,SOCIAL_MAX=2400,PRODROME_LEN=900,TRANSFORM_LEN=640,EUPHORIA_LEN=500,RAMPAGE_MIN=2400,RAMPAGE_MAX=3600;
     public static final int RESET=2400;
@@ -476,11 +477,12 @@ public final class GoodNightOut {
             if(phase<=PRODROME&&GoodNightPeople.state(t,GoodNightPeople.RUTH)==GoodNightPeople.EVENING){
                 if(phase==PRODROME){say(p,GoodNightTexts.RUTH,GoodNightTexts.R_WORRY);return;}
                 Talk.begin(p,TALK_RUTH,GoodNightTexts.RUTH);Talk.line(p,GoodNightTexts.RUTH,GoodNightTexts.R_HELLO);own.putBoolean("Talked",true);familiar(t,p);t.putBoolean("Engaged",true);world(p.server,t);
-                Talk.ask(p,Talk.reply(GoodNightTexts.R_DANCE,q->{Talk.close(q);
+                int round=t.getInt("Round");
+                Talk.ask(p,Talk.reply(GoodNightTexts.R_DANCE,q->{Talk.close(q);if(!still(q,round,a))return;
                     // Already dancing with someone else: they wait their turn.
                     var w0=world(q.server);if(!w0.getString("DancingWith").isEmpty()&&!w0.getString("DancingWith").equals(q.getStringUUID())&&w0.getInt("DanceUntil")>w0.getInt("Total")){say(q,GoodNightTexts.RUTH,GoodNightTexts.R_TURN);return;}
                     say(q,GoodNightTexts.RUTH,GoodNightTexts.R_YES);edit(q.server,w->{w.putString("DancingWith",q.getStringUUID());w.putInt("DanceUntil",w.getInt("Total")+300);});var o=own(q);o.putBoolean("Danced",true);save(q,o);}),
-                    Talk.reply(GoodNightTexts.R_LONG,q->{Talk.close(q);say(q,GoodNightTexts.RUTH,GoodNightTexts.R_YEARS);}),Talk.act(GoodNightTexts.R_NIGHT,Talk::close));
+                    Talk.reply(GoodNightTexts.R_LONG,q->{Talk.close(q);if(still(q,round,a))say(q,GoodNightTexts.RUTH,GoodNightTexts.R_YEARS);}),Talk.act(GoodNightTexts.R_NIGHT,Talk::close));
                 return;
             }
             if(phase==AFTER&&withCoat(p)&&!t.getBoolean("Killed")){
@@ -495,13 +497,20 @@ public final class GoodNightOut {
             if(phase<=PRODROME&&GoodNightPeople.state(t,GoodNightPeople.BARMAN)==GoodNightPeople.EVENING){
                 Talk.begin(p,TALK_BAR,GoodNightTexts.BAR);Talk.line(p,GoodNightTexts.BAR,phase==PRODROME?GoodNightTexts.B_BACK:GoodNightTexts.B_HELLO);
                 if(phase==PRODROME){Talk.end(p);return;}
-                Talk.ask(p,Talk.reply(GoodNightTexts.B_BITTER,q->{Talk.close(q);drink(q,GoodNightTexts.BITTER);}),Talk.reply(GoodNightTexts.B_LEMONADE,q->{Talk.close(q);drink(q,GoodNightTexts.LEMONADE);}),Talk.act(GoodNightTexts.B_NOTHING,Talk::close));
+                int round=t.getInt("Round");
+                Talk.ask(p,Talk.reply(GoodNightTexts.B_BITTER,q->{Talk.close(q);if(still(q,round,a))drink(q,GoodNightTexts.BITTER);}),Talk.reply(GoodNightTexts.B_LEMONADE,q->{Talk.close(q);if(still(q,round,a))drink(q,GoodNightTexts.LEMONADE);}),Talk.act(GoodNightTexts.B_NOTHING,Talk::close));
                 return;
             }
             if(phase>=RAMPAGE&&GoodNightPeople.help(p,b,t,GoodNightPeople.BARMAN,a)){world(p.server,t);return;}
             return;
         }
         say(p,GoodNightTexts.GUEST,"Lovely evening. Goodnight, love.");
+    }
+    /** Whether a reply made in conversation still holds: the same evening, not yet turned, the one spoken to alive and in reach. */
+    static boolean still(ServerPlayer q,int round,net.minecraft.world.entity.Entity who){
+        var t=world(q.server);
+        boolean ok=q.isAlive()&&base(q)!=null&&t.getInt("Round")==round&&t.getInt("Phase")<PRODROME&&who.isAlive()&&who.level()==q.level()&&who.distanceTo(q)<=TALK_REACH;
+        if(!ok)cue(q,GoodNightTexts.TOO_LATE);return ok;
     }
     static void drink(ServerPlayer p,String what){
         var s=club(new ItemStack(Items.POTION),world(p.server));s.set(DataComponents.CUSTOM_NAME,Component.literal(what).withStyle(x->x.withItalic(false)));
@@ -516,9 +525,10 @@ public final class GoodNightOut {
         if(phase==PRODROME){say(p,GoodNightTexts.DANIEL,GoodNightTexts.D_HOT);return;}
         Talk.begin(p,TALK_DANIEL,GoodNightTexts.DANIEL);Talk.line(p,GoodNightTexts.DANIEL,GoodNightTexts.D_HELLO);
         var own=own(p);own.putBoolean("Talked",true);save(p,own);edit(p.server,w->{w.putBoolean("Engaged",true);familiar(w,p);});
-        Talk.ask(p,Talk.reply(GoodNightTexts.D_WHAT,q->{Talk.close(q);say(q,GoodNightTexts.DANIEL,GoodNightTexts.D_NOTHING);}),
-            Talk.reply(GoodNightTexts.D_DRINK,q->{Talk.close(q);say(q,GoodNightTexts.DANIEL,GoodNightTexts.D_BOUGHT);drink(q,GoodNightTexts.BITTER);}),
-            Talk.reply(GoodNightTexts.D_DANCE,q->{Talk.close(q);say(q,GoodNightTexts.DANIEL,GoodNightTexts.D_FEET);}),Talk.act(GoodNightTexts.D_LEAVE,Talk::close));
+        int round=t.getInt("Round");
+        Talk.ask(p,Talk.reply(GoodNightTexts.D_WHAT,q->{Talk.close(q);if(still(q,round,d))say(q,GoodNightTexts.DANIEL,GoodNightTexts.D_NOTHING);}),
+            Talk.reply(GoodNightTexts.D_DRINK,q->{Talk.close(q);if(!still(q,round,d))return;say(q,GoodNightTexts.DANIEL,GoodNightTexts.D_BOUGHT);drink(q,GoodNightTexts.BITTER);}),
+            Talk.reply(GoodNightTexts.D_DANCE,q->{Talk.close(q);if(still(q,round,d))say(q,GoodNightTexts.DANIEL,GoodNightTexts.D_FEET);}),Talk.act(GoodNightTexts.D_LEAVE,Talk::close));
     }
     /** Hit while he is still a man. */
     public static void shoved(ServerPlayer p,DanielEntity d){if(d.tickCount-d.getPersistentData().getInt("Shoved")>60){d.getPersistentData().putInt("Shoved",d.tickCount);say(p,GoodNightTexts.DANIEL,GoodNightTexts.D_SHOVED);}}

@@ -45,7 +45,7 @@ public final class GoodNightTexts {
         D_DRINK="Have a drink with us.",D_BOUGHT="Get them whatever they're having. On me.",D_DANCE="Dance?",D_FEET="Not with me, I've got two left feet. Ask Ruth, she's the dancer.",
         D_LEAVE="Leave them to it.",D_SHOVED="Steady on.",D_HOT="Not now, sorry. I'm... it's warm, isn't it.";
     /** Ruth, before. */
-    public static final String R_HELLO="Don't mind him. He's had a good week.",R_DANCE="Dance with me?",R_YES="Go on, then. Mind my feet.",R_TURN="After this one, love. Don't go anywhere.",R_LONG="How long have you been married?",
+    public static final String R_HELLO="Don't mind him. He's had a good week.",R_DANCE="Dance with me?",R_YES="Go on, then. Mind my feet.",R_TURN="After this one, love. Don't go anywhere.",TOO_LATE="Nobody is there to hear it now.",R_LONG="How long have you been married?",
         R_YEARS="Thirty-one years in May. He still can't dance.",R_NIGHT="Goodnight.",R_WATCH="Mind her feet! She bites.",R_WORRY="I don't know what's got into him tonight.";
     /** The bartender. */
     public static final String B_HELLO="Last orders were twenty minutes ago. Go on, then. What'll it be?",B_BITTER="A half of bitter.",B_LEMONADE="A lemonade.",B_NOTHING="Nothing, thanks.",
