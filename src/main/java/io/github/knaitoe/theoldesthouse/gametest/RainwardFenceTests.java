@@ -66,6 +66,30 @@ public final class RainwardFenceTests {
         });
     }
 
+    /** RF-04, "the warning, the calm and the gust should each be told apart, and in the gust whether you are in the open or behind
+     * something": each reader is given what the weather is doing where they stand, so the same moment reads differently in the open
+     * and in the lee, and the shelter's lamp stays lit through it all. */
+    @GameTest(template="empty",batch="rainward_cues",timeoutTicks=600)
+    public static void eachWeatherIsToldApart(GameTestHelper h){
+        var f=new Fixture(h,171500);
+        f.run(()->{
+            var p=f.reader("cue_open",9.5,-38.5);var q=f.reader("cue_lee",-6.5,-6.5);var both=List.of(p,q);
+            RainwardFence.tick(f.level,f.base,f.room,4,both);
+            String calm=RainwardFence.cue(f.room,p);
+            h.assertTrue(calm.equals("calm")&&RainwardFence.cue(f.room,q).equals("calm"),"in the calm only the rain: "+calm);
+            f.room.putInt("Phase",RainwardFence.WARNING);f.room.putLong("Until",1_000_000L);
+            RainwardFence.tick(f.level,f.base,f.room,8,both);
+            String rOpen=RainwardFence.cue(f.room,p),rLee=RainwardFence.cue(f.room,q);
+            h.assertTrue(rOpen.equals("rising_open")&&rLee.equals("rising_lee"),"the wind rising, out in it and behind boards: "+rOpen+" "+rLee);
+            f.gust();
+            RainwardFence.tick(f.level,f.base,f.room,12,both);
+            String gOpen=RainwardFence.cue(f.room,p),gLee=RainwardFence.cue(f.room,q);
+            h.assertTrue(gOpen.equals("gust_open")&&gLee.equals("gust_lee"),"the gust, out in it and behind boards: "+gOpen+" "+gLee);
+            h.assertTrue(new HashSet<>(List.of(calm,rOpen,rLee,gOpen,gLee)).size()==5,"no two alike");
+            h.assertTrue(f.level.getBlockState(f.base.offset(3,4,RainwardFence.SHELTER+1)).is(Blocks.LANTERN),"the shelter's lamp still lit");
+        });
+    }
+
     /** "Whenever the gusts rise": calm, the wind rising and the wire singing, then a gust that pushes a reader in the open back and not
      * one in the lee of a windbreak; then calm for a while. */
     @GameTest(template="empty",batch="rainward_gusts",timeoutTicks=600)

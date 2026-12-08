@@ -5,6 +5,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.LongTag;
@@ -71,6 +72,8 @@ public final class RainwardFence {
         return !p.isSpectator()&&z<NEAR&&z>SHELTER+.5&&lee(x,z)<0;
     }
     public static int phase(CompoundTag room){return room.getInt("Phase");}
+    /** What the weather last gave this reader where they stood: calm, rising_open, rising_lee, gust_open or gust_lee. */
+    public static String cue(CompoundTag room,ServerPlayer p){return room.getString("Cue"+p.getUUID());}
     public static int[] thing(CompoundTag room){return room.contains("TX")?new int[]{room.getInt("TX"),room.getInt("TZ")}:START.clone();}
     public static int lure(CompoundTag room){return room.contains("Lure")?room.getInt("Lure"):-1;}
 
@@ -149,15 +152,48 @@ public final class RainwardFence {
             if(clock%STEP==0)move(l,b,room,readers);
             reach(l,b,room,readers);
         }
-        // The rain, driven toward the gate.
-        if(clock%4==0)for(var p:readers)l.sendParticles(p,ParticleTypes.FALLING_WATER,true,p.getX(),p.getY()+3.5,p.getZ()-3,30,6,1.5,6,0);
+        if(clock%4==0)for(var p:readers)feel(l,b,room,p);
+    }
+    /** RF-04: what the weather does where one reader stands, so calm, the rising wind and the gust read apart, and in the wind, being
+     * out in it reads apart from being behind boards or under the lean-to. Each reader is sent their own particles, so no reader's
+     * weather is decided by where another stands. */
+    /** A sound for one reader alone, so a reader behind boards and one in the open each hear their own wind. */
+    static void hear(ServerLevel l,ServerPlayer p,net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> s,SoundSource src,double z,double up,float vol,float pitch){
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(s,src,p.getX(),p.getY()+up,z,vol,pitch,l.random.nextLong()));
+    }
+    static void feel(ServerLevel l,BlockPos b,CompoundTag room,ServerPlayer p){
+        int phase=phase(room);boolean out=open(b,p);
+        String cue=phase==CALM?"calm":(phase==WARNING?"rising_":"gust_")+(out?"open":"lee");
+        room.putString("Cue"+p.getUUID(),cue);
+        double x=p.getX(),y=p.getY(),z=p.getZ();
+        // The rain, driven toward the gate: light in the calm, heavier as the wind rises, sheeting in a gust unless boards break it.
+        int rain=switch(cue){case "calm"->12;case "rising_open","rising_lee"->22;case "gust_open"->48;default->20;};
+        l.sendParticles(p,ParticleTypes.FALLING_WATER,true,x,y+3.5,z-3,rain,6,1.5,6,0);
+        var grass=new BlockParticleOption(ParticleTypes.BLOCK,Blocks.SHORT_GRASS.defaultBlockState());
+        var leaves=new BlockParticleOption(ParticleTypes.BLOCK,Blocks.OAK_LEAVES.defaultBlockState());
+        switch(cue){
+            // The grass starts to lean and bits of it lift and go downwind, toward the gate.
+            case "rising_open"->{for(int i=0;i<5;i++)l.sendParticles(p,grass,false,x+(l.random.nextDouble()-.5)*6,y+.2,z-2+(l.random.nextDouble()-.5)*4,0,0,.08,.35,1);}
+            case "rising_lee"->{for(int i=0;i<2;i++)l.sendParticles(p,grass,false,x+(l.random.nextDouble()-.5)*6,y+.6,z-3,0,0,.02,.25,1);}
+            // In the open, leaves and torn grass go past at head height; behind boards they go over the top.
+            case "gust_open"->{for(int i=0;i<8;i++)l.sendParticles(p,i%2==0?leaves:grass,false,x+(l.random.nextDouble()-.5)*5,y+.5+l.random.nextDouble()*1.5,z-3,0,0,.03,.9,1);
+                l.sendParticles(p,ParticleTypes.CLOUD,false,x,y+1,z-2,0,0,0,.5,1);}
+            case "gust_lee"->{for(int i=0;i<4;i++)l.sendParticles(p,leaves,false,x+(l.random.nextDouble()-.5)*4,y+2.6,z-2,0,0,.02,.8,1);}
+            default->{}
+        }
     }
     /** Calm, then the wind rising and the wire singing, then the gust, then calm again for a while that is never the same twice. */
     public static void weather(ServerLevel l,BlockPos b,CompoundTag room,long clock,List<ServerPlayer> readers){
         int phase=phase(room);
         if(clock<room.getLong("Until")){
-            if(phase==WARNING&&clock%8==0)for(int z:LINES)l.playSound(null,b.getX()+.5,b.getY()+1,b.getZ()+z+.5,PuzzleRegistry.HUM.get(),SoundSource.BLOCKS,.35F,1.8F);
-            if(phase==GUSTING&&clock%20==0)for(var p:readers)l.playSound(null,p.getX(),p.getY()+2,p.getZ()-6,PuzzleRegistry.YARD_WIND.get(),SoundSource.WEATHER,1.4F,.8F);
+            // The wire sings louder and higher as the warning runs on.
+            if(phase==WARNING&&clock%8==0){float up=1F-(room.getLong("Until")-clock)/(float)WARN;
+                for(int z:LINES)l.playSound(null,b.getX()+.5,b.getY()+1,b.getZ()+z+.5,PuzzleRegistry.HUM.get(),SoundSource.BLOCKS,.45F+.4F*up,1.6F+.3F*up);}
+            // The gust: full in the open; behind boards, a muffled roar over the top and the boards knocking.
+            if(phase==GUSTING&&clock%20==0)for(var p:readers){
+                if(open(b,p))hear(l,p,PuzzleRegistry.YARD_WIND,SoundSource.WEATHER,p.getZ()-6,2,1.4F,.8F);
+                else{hear(l,p,PuzzleRegistry.YARD_WIND,SoundSource.WEATHER,p.getZ()-6,4,.6F,.55F);
+                    hear(l,p,net.minecraft.core.Holder.direct(SoundEvents.WOOD_HIT),SoundSource.BLOCKS,p.getZ()-1,1,.5F,.7F);}}
             return;
         }
         switch(phase){

@@ -20,6 +20,14 @@ about forty long. It is crossed by five lines of barbed wire on posts, with long
 - Then the wind rises and the wire starts to sing. A second and a half later the gust comes, and it lasts four seconds.
 - During a gust a reader in the open is pushed back toward the gate. A reader in the lee of a windbreak, just behind its boards, is not.
 
+**Telling them apart.** Each phase looks and sounds different, and in the wind, being out in it differs from being behind boards.
+- Calm: light rain and nothing else.
+- Rising wind: heavier rain. Bits of grass lift and go downwind toward the gate, more of them in the open. The wire sings louder and
+  higher as the warning runs on.
+- Gust, in the open: sheeting rain, leaves and torn grass going past at head height, and the full roar of the wind.
+- Gust, behind boards or under the lean-to: lighter rain, leaves going over the top, a muffled roar and the boards knocking.
+- The shelter's lamp stays lit through all of it.
+
 **The heavy thing.** It is never seen. During a gust it moves through the grass, a step every three ticks, curving toward the nearest
 reader in the open.
 - The grass it goes through is laid flat. That track stays through the next calm, so it shows where it went and which way it was
@@ -38,7 +46,8 @@ starts, and it is calm.
 ## More than one reader
 
 The field, the gusts and the heavy thing are shared. It goes for the nearest reader in the open. A shaken line draws it for everyone.
-Each reader's last windbreak is their own.
+Each reader's last windbreak is their own. Each reader is sent their own rain, debris and wind for where they stand, so two readers
+side by side, one in the open and one behind boards, see and hear different weather.
 
 ## Code
 
@@ -53,7 +62,8 @@ Each reader's last windbreak is their own.
 
 ## Tests
 
-`RainwardFenceTests` has four tests:
+`RainwardFenceTests` has these tests:
+- telling the weather apart: calm, the rising wind and the gust each give a different cue, in the open and in the lee, and the lamp stays lit;
 - the field: boards, wire, gaps, grass, and the lit shelter seen from the gate;
 - the gusts: calm, then warning, then a gust that pushes only the reader in the open, then calm;
 - the heavy thing: it comes toward the open reader, the grass is laid flat, the knockdown is back to the last windbreak for two hearts,
