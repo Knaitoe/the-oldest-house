@@ -160,9 +160,16 @@ public final class UntilEveningEatenTests {
     public static void lyingDownWaitsForTheKilling(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
         UntilEveningPickTests.day14(h,f,c,"eatenlie",4,LowryPeople.RO)
+            // 0.4.813: the midday meal comes and goes first (it feeds everyone and sets the camp's stage again), and
+            // the camp is kept at stage 4, with Ro failing, after it.
+            .thenExecute(()->UntilEvening.skip(f.level(P),f.base(P),LowryBox.EAT_AT-UntilEvening.dayTime(f.base(P))))
+            .thenIdle(5)
+            .thenExecute(()->{LowryHours.stage(f.base(P),4);UntilEveningCarryTests.strong(f.base(P),LowryPeople.RO,2);})
             // Lying across their chair since the dawn is not lying down: up, and down again. 0.4.813: with the settling still to come,
             // lying down brings it on, and the reader is up for it (LowryDay).
-            .thenExecute(()->{c[0].stopSleepInBed(true,true);h.assertTrue(UntilEveningDaysTests.use(f,c[0],-14,-169)&&!c[0].isSleeping(),"lying down brings it on");})
+            .thenExecute(()->{c[0].stopSleepInBed(true,true);h.assertTrue(UntilEveningDaysTests.use(f,c[0],-14,-169)&&!c[0].isSleeping(),"lying down brings it on");
+                // The hours gone by in a moment wear on everyone as hours do; the camp as it was set, for the settling.
+                var b=f.base(P);UntilEveningCarryTests.allStrong(b);UntilEveningCarryTests.strong(b,LowryPeople.RO,2);LowryHours.stage(b,4);})
             .thenWaitUntil(()->{if(!c[0].isSleeping()&&LowryPick.picked(f.base(P))<0&&h.getTick()%30==0)UntilEveningDaysTests.use(f,c[0],-14,-169);
                 h.assertTrue(LowryPick.picked(f.base(P))==LowryPeople.RO||UntilEvening.day(f.base(P))!=5,"settled on, or the night");})
             .thenExecute(()->h.assertTrue(UntilEvening.day(f.base(P))==5&&LowryPick.picked(f.base(P))==LowryPeople.RO,"Ro settled on before the night: day "+UntilEvening.day(f.base(P))))
