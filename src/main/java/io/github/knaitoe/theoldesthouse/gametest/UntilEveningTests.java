@@ -24,6 +24,9 @@ public final class UntilEveningTests {
     private static LiteraryTests.Fixture active;
     static LiteraryTests.Fixture fixture(GameTestHelper h){if(active!=null)active.close();active=new LiteraryTests.Fixture(h);UntilEvening.clearAll();return active;}
     static AABB box(LiteraryTests.Fixture f){var b=f.base(P);return new AABB(b.getX()-49,b.getY()-5,b.getZ()-201,b.getX()+25,b.getY()+18,b.getZ()+2);}
+    /** 0.4.813: the waking day taken on past the last of its events (the latest comes at 5400), so lying down sleeps rather than
+     *  bringing one on (LowryDay); for the tests about sleep itself. */
+    static void late(net.minecraft.server.level.ServerLevel l,net.minecraft.core.BlockPos b){int t=UntilEvening.DAY_LENGTH-400-UntilEvening.dayTime(b);if(t>0)UntilEvening.skip(l,b,t);}
     static void close(){if(active!=null){active.close();active=null;}UntilEvening.clearAll();}
     @AfterBatch(batch="until_evening") public static void done(ServerLevel l){close();}
     // Each test that keeps the shared fixture has a batch of its own, as Pinehook's do: tests in one batch run side by side.
