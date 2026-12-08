@@ -223,14 +223,36 @@ def ear(t):
     return strands(t)
 
 
+def claw_tone(top, bottom):
+    """A run of a claw: its tone goes from top to bottom down the side, a lighter edge along the front."""
+    def hook(t):
+        if t.face in ('top', 'bottom'):
+            return t.tone(top + (.6 if t.face == 'top' else -.6))
+        along = (t.y + .5) / t.h
+        return t.tone(top + (bottom - top) * along + M.LIGHT[t.face] * .4 + (.5 if t.face == 'front' else 0))
+    return hook
+
+
+def claw_of(part, length):
+    """A claw that narrows to a point: three runs, each drawn smaller than its piece of the skin than the one above (a box can be
+    no less than a pixel, but it can be drawn less), ivory at the root and grey toward the point."""
+    a = length // 3 + (length % 3 > 0)
+    b = (length - a) // 2 + ((length - a) % 2)
+    c = length - a - b
+    part.box('root', (-.5, .5), (-a, 0), (-.5, .5), 'claw', hook=claw_tone(5, 4), share=f'claw{a}a')
+    mid = part.box('mid', (-.5, .5), (-a - b + .3, -a + .3), (-.5, .5), 'claw', hook=claw_tone(4, 3), share=f'claw{b}b')
+    point = part.box('point', (-.5, .5), (-length + .6, -a - b + .6), (-.5, .5), 'claw', hook=claw_tone(3, 1.5), share=f'claw{c}c')
+    mid.grow, point.grow = -.15, -.3
+
+
 def claw(t):
-    """A claw tapers: pale at the root, darker to the point; the last texel of the point is cut to a sliver."""
-    if t.face in ('top', 'bottom'):
-        return t.tone(t.level() + (1 if t.face == 'top' else -1))
+    """A claw: ivory where it leaves the finger, going grey and darker down to the point, a lighter edge along its front."""
+    if t.face == 'top':
+        return t.tone(t.level() + 1)
+    if t.face == 'bottom':
+        return t.tone(1.2)  # the point, seen end on
     along = (t.y + .5) / t.h
-    if along > .86 and t.face in ('right', 'left'):
-        return CLEAR
-    return t.tone(4.8 - 3.4 * along ** 1.4 + M.LIGHT[t.face] * .4)
+    return t.tone(4.9 - 3.0 * along ** 1.2 + M.LIGHT[t.face] * .4 + (.5 if t.face == 'front' else 0))
 
 
 def palm(t):
@@ -280,11 +302,12 @@ def tufts(parent, prefix, rows):
             tuft(parent, f'{prefix}{k}l', (x, y, z), (rx, 0, rz), w, length)
 
 
-def painted(part, name, x, y, z, look, region, rows=None, grow=0):
+def painted(part, name, x, y, z, look, region, rows=None, grow=0, cols=None):
     """A box of the man's whose faces are cut from the cast painter's sheet: region is the piece of the player's skin it wears,
-    rows the band of that piece's sides it takes (an arm in three lengths takes its upper, middle and lower rows)."""
+    rows the band of that piece's sides it takes (an arm in three lengths takes its upper, middle and lower rows), cols the band
+    across it (the shirt in two halves, to tear apart, each takes its own half of the front, back, top and bottom)."""
     b = part.box(name, x, y, z, 'skin')
-    b.paint, b.grow = (look, region, rows or (0, region[3])), grow
+    b.paint, b.grow = (look, region, rows or (0, region[3]), cols or (0, region[2])), grow
     return b
 
 
@@ -298,7 +321,10 @@ def build():
     bh.box('waist', (-4.5, 4.5), (2, 4), (-3, 3), 'fur', hook=strands)
 
     body = joint(hips, 'body', (0, 2, 0), (0, 3, 0), (.6, 0, 0))
-    painted(body.part('man_body', (0, 0, 0)), 'torso', (-4, 4), (-2, 10), (-2, 2), 'shirt', TORSO)
+    # The shirt in two halves down the placket: as the chest comes through they tear apart and hang off the shoulders. Each
+    # half's pivot is the top of its outer edge at the back, so it swings open and sags from there.
+    painted(body.part('man_body_r', (-4, 10, 2)), 'torso', (0, 4), (-12, 0), (-4, 0), 'shirt', TORSO, cols=(0, 4))
+    painted(body.part('man_body_l', (4, 10, 2)), 'torso', (-4, 0), (-12, 0), (-4, 0), 'shirt', TORSO, cols=(4, 8))
     painted(body.part('man_jacket', (0, 0, 0)), 'torso', (-4, 4), (-2, 10), (-2, 2), 'jacket', TORSO, grow=.25)
     bb = body.part('beast_body', (0, 0, 0))
     bb.box('belly', (-4.5, 4.5), (0, 7), (-3.5, 3.5), 'fur', hook=abs_)
@@ -321,7 +347,7 @@ def build():
     tufts(bn, 'beast_ruff', ((0, 3, 2.5, -1.45, 0, 4, 7), (2.5, 2.5, 2, -1.3, .5, 3, 6), (3, .5, 0, -.6, 1.2, 2, 4)))
     head = joint(neck, 'head', (0, 1, 0), (0, 3, -2), (.3, 0, 0))
     mhd = head.part('man_head', (0, 0, 0))
-    painted(mhd, 'head', (-4, 4), (0, 8), (-4, 4), 'shirt', HEAD)
+    painted(mhd, 'head', (-4, 4), (3, 8), (-4, 4), 'shirt', HEAD, (0, 5))
     if sheet('shirt').crop(box_px(HAT)).getbbox():
         painted(mhd, 'hat', (-4, 4), (0, 8), (-4, 4), 'shirt', HAT, grow=.5)
     bhd = head.part('beast_head', (0, 0, 0))
@@ -337,6 +363,8 @@ def build():
     bhd.box('fang', (-2, -1), (-4, -2), (-11, -10), 'teeth', sym=True)
     tufts(bhd, 'beast_crest', ((0, 4.5, 1, -1.7, 0, 3, 5), (3.5, 0, 0, -1.2, 1.3, 2, 4)))
     jaw = joint(head, 'jaw', (0, 0, -2), (0, -1, -4))
+    # The man's mouth and chin hang from the jaw too: when the jaw goes, his goes with it, pulled down and open.
+    painted(jaw.part('man_jaw', (0, 0, 0)), 'face', (-4, 4), (0, 3), (-2, 6), 'shirt', HEAD, (5, 8))
     bj = jaw.part('beast_jaw', (0, 0, 0))
     bj.box('jaw', (-1.5, 1.5), (-2, 0), (-8, 0), 'fur', hook=jaw_bone)
     bj.box('teeth', (-1.5, 1.5), (0, 1), (-7.5, -1.5), 'teeth', hook=teeth)
@@ -363,18 +391,22 @@ def build():
     hand = joint(fore, 'right_hand', (0, -5, 0), (0, -12, 0))
     painted(hand.part('man_right_hand', (0, 0, 0)), 'hand', (-3, 1), (-2, 0), (-2, 2), 'shirt', ARM, (10, 12))
     bhn = hand.part('beast_right_hand', (0, 0, 0))
-    bhn.box('palm', (-2, 2), (-3, 0), (-1, 1), 'skin_dark', hook=palm)
-    thumb = bhn.part('beast_right_thumb', (2, -1, -1), (-.3, 0, .5))
-    thumb.box('thumb', (-.5, .5), (-3, 0), (-.5, .5), 'skin_dark', share='finger')
-    thumb.box('claw', (-.5, .5), (-6, -3), (-.5, .5), 'claw', hook=claw, share='claw_short')
-    fingers = joint(hand, 'right_fingers', (0, -2, 0), (0, -3, 0), (.15, 0, 0))
-    claws = joint(fingers, 'right_claws', (0, -1, 0), (0, -3, 0), (.3, 0, 0))
+    bhn.box('palm', (-2.5, 2.5), (-4, 0), (-1, 1), 'skin_dark', hook=palm)
+    thumb = bhn.part('beast_right_thumb', (2.5, -1.5, -.5), (-.4, 0, .5))
+    thumb.box('thumb', (-.5, .5), (-3, 0), (-.5, .5), 'skin_dark', share='thumb')
+    claw_of(thumb.part('beast_right_thumb_claw', (0, -3, 0), (-.5, 0, 0)), 4)
+    fingers = joint(hand, 'right_fingers', (0, -2, 0), (0, -4, 0), (.1, 0, 0))
+    claws = joint(fingers, 'right_claws', (0, -1, 0), (0, -4, 0), (0, 0, 0))
     bfi = fingers.part('beast_right_fingers', (0, 0, 0))
     claws.part('beast_right_claws', (0, 0, 0))
-    for k in range(4):
-        f = bfi.part(f'beast_right_finger{k}', (-1.5 + k, 0, 0), (.1 + .05 * abs(k - 1.5), 0, (k - 1.5) * .26))
-        f.box('finger', (-.5, .5), (-3, 0), (-.5, .5), 'skin_dark', share='finger')
-        f.box('claw', (-.5, .5), (-8, -3), (-.5, .5), 'claw', hook=claw, share='claw_long')
+    # Three long fingers a pixel apart, fanning from the knuckle; each bends once at the last joint and its claw hooks on from
+    # there, so the hand hangs open like a rake.
+    for k in range(3):
+        f = bfi.part(f'beast_right_finger{k}', (-2 + 2 * k, 0, 0), (0, 0, (1 - k) * .3))
+        f.box('finger', (-.5, .5), (-4, 0), (-.5, .5), 'skin_dark', share='finger')
+        tip = f.part(f'beast_right_finger{k}_tip', (0, -4, 0), (-.3, 0, 0))
+        tip.box('finger', (-.5, .5), (-2, 0), (-.5, .5), 'skin_dark', share='finger_tip')
+        claw_of(tip.part(f'beast_right_claw{k}', (0, -2, 0), (-.4, 0, 0)), 6)
 
     leg = joint(hips, 'right_leg', (-2, 0, 0), (-3.5, 0, 0), (-.45, 0, .05))
     painted(leg.part('man_right_leg', (0, 0, 0)), 'thigh', (-2, 2), (-6, 0), (-2, 2), 'shirt', LEG, (0, 6))
@@ -466,7 +498,7 @@ def paint_man(root, im):
         for b in part.boxes:
             if b.of is not None or not hasattr(b, 'paint'):
                 continue
-            look, region, (r0, r1) = b.paint
+            look, region, (r0, r1), (c0, c1) = b.paint
             src = sheet(look)
             k = src.width // LOOKS[look].logical
             piece = P.net(*region)
@@ -474,6 +506,10 @@ def paint_man(root, im):
                 a, c, e, f = piece[face]
                 if face not in ('top', 'bottom'):
                     c, f = c + r0, c + r1
+                if face in ('front', 'top', 'bottom'):
+                    a, e = a + c0, a + c1
+                elif face == 'back':  # the back is seen from behind: its left is the body's right
+                    a, e = e - c1, e - c0
                 cut = src.crop((a * k, c * k, e * k, f * k)).resize((w * DENSITY, h * DENSITY), Image.Resampling.NEAREST)
                 big.paste(cut, (x0 * DENSITY, y0 * DENSITY))
     return big
