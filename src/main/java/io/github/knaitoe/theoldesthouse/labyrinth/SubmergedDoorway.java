@@ -76,12 +76,14 @@ public final class SubmergedDoorway {
     public static final int HANDS=10;public static final double ARM=4.5;
     /** Ticks between turns of the current; its push on a swimmer; a free piece's drift; a heading piece's pace; air a push or pull takes; the wash's blow. */
     public static final int TURN=400,PULLS=2,COST=60,BLOW=4,AWAY=200;
-    public static final double CARRY=.02,DRIFT=.025,PACE=.06;
+    public static final double CARRY=.02,DRIFT=.025,PACE=.06,TOW=.12;
     public static final int FREE=0,TIED=1,LODGED=2,HEADING=3;
     public enum Piece {
-        ARMCHAIR(-3,-10,new Vector3f(.9F,.9F,.9F)),DOOR(3,-12,new Vector3f(1F,1F,2F)),CRATE(-2,-15,new Vector3f(.8F,.8F,.8F)),MATTRESS(2,-17,new Vector3f(1F,.3F,1.9F));
-        public final int x,z;public final Vector3f size;
-        Piece(int x,int z,Vector3f size){this.x=x;this.z=z;this.size=size;}
+        // SD-04: each handles as what it is. The current and a push take the waterlogged crate least and the light mattress most; the
+        // door, broad and flat, catches the current but is awkward to shove.
+        ARMCHAIR(-3,-10,new Vector3f(.9F,.9F,.9F),1,1.5),DOOR(3,-12,new Vector3f(1F,1F,2F),1.3,1.2),CRATE(-2,-15,new Vector3f(.8F,.8F,.8F),.5,1),MATTRESS(2,-17,new Vector3f(1F,.3F,1.9F),1.6,2);
+        public final int x,z;public final Vector3f size;public final double drift,push;
+        Piece(int x,int z,Vector3f size,double drift,double push){this.x=x;this.z=z;this.size=size;this.drift=drift;this.push=push;}
         BlockState look(){return switch(this){
             case ARMCHAIR->HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.FLORAL_ARMCHAIR,Direction.SOUTH);
             case DOOR->Blocks.SPRUCE_TRAPDOOR.defaultBlockState();
@@ -148,6 +150,8 @@ public final class SubmergedDoorway {
 
     // ---- the furniture: what a reader can do ----
 
+    /** Where a piece tied to ring k hangs: just off the wall at the ring. */
+    public static Vec3 ringSpot(int k){return new Vec3(RINGS[k][0]+.5-Math.signum(RINGS[k][0])*.9,FLOAT_Y,RINGS[k][1]+.5);}
     /** Rope tied from a piece to the nearest free ring: it stays there and never lodges. */
     public static boolean tie(ServerLevel l,BlockPos b,CompoundTag room,int i,ServerPlayer p){
         if(mode(room,i)==TIED||mode(room,i)==LODGED)return false;
@@ -155,13 +159,13 @@ public final class SubmergedDoorway {
         for(int k=0;k<RINGS.length;k++){boolean used=false;for(int j=0;j<PIECES.length;j++)if(j!=i&&mode(room,j)==TIED&&slot(room,j)==k)used=true;
             if(used)continue;double d=Math.pow(RINGS[k][0]+.5-at.x,2)+Math.pow(RINGS[k][1]+.5-at.z,2);if(d<near){near=d;best=k;}}
         if(best<0)return false;
-        room.putInt("M"+i,TIED);room.putInt("S"+i,best);put(room,i,new Vec3(RINGS[best][0]+.5-Math.signum(RINGS[best][0])*.9,FLOAT_Y,RINGS[best][1]+.5));
+        room.putInt("M"+i,TIED);room.putInt("S"+i,best);
         add(room,"Tied",p.getUUID());l.playSound(null,p.getX(),p.getY(),p.getZ(),SoundEvents.LEASH_KNOT_PLACE,SoundSource.PLAYERS,1F,.8F);return true;
     }
     /** A piece pushed through the water the way the reader faces, costing air. */
     public static boolean push(ServerLevel l,BlockPos b,CompoundTag room,int i,ServerPlayer p){
         int m=mode(room,i);if(m!=FREE&&m!=HEADING)return false;
-        var look=p.getLookAngle();var flat=new Vec3(look.x,0,look.z);if(flat.lengthSqr()<1e-4)return false;flat=flat.normalize().scale(1.5);
+        var look=p.getLookAngle();var flat=new Vec3(look.x,0,look.z);if(flat.lengthSqr()<1e-4)return false;flat=flat.normalize().scale(PIECES[i].push);
         var to=where(room,i).add(flat);
         put(room,i,new Vec3(Math.max(-SIDE+.5,Math.min(SIDE+.5,to.x)),FLOAT_Y,Math.max(POOL_FAR+.5,Math.min(POOL_NEAR-.5,to.z))));
         room.putInt("M"+i,FREE);breathe(p,COST);add(room,"Pushed",p.getUUID());
@@ -258,7 +262,12 @@ public final class SubmergedDoorway {
         int dir=current(room);
         for(int i=0;i<PIECES.length;i++){
             var at=where(room,i);int m=mode(room,i);
-            if(m==FREE)put(room,i,new Vec3(Math.max(-SIDE+.6,Math.min(SIDE+.4,at.x+dir*DRIFT)),FLOAT_Y,at.z));
+            if(m==FREE)put(room,i,new Vec3(Math.max(-SIDE+.6,Math.min(SIDE+.4,at.x+dir*DRIFT*PIECES[i].drift)),FLOAT_Y,at.z));
+            // A tied piece is hauled in along its rope to the ring, a few seconds through the water, and then hangs there.
+            else if(m==TIED){var to=ringSpot(slot(room,i));var d=to.subtract(at);
+                if(d.length()<=TOW){if(d.lengthSqr()>0){put(room,i,to);l.playSound(null,b.getX()+to.x,b.getY()+to.y,b.getZ()+to.z,SoundEvents.LEASH_KNOT_PLACE,SoundSource.BLOCKS,.8F,.6F);}}
+                else{put(room,i,at.add(d.normalize().scale(TOW)));
+                    if(l.getGameTime()%10==0)l.playSound(null,b.getX()+at.x,b.getY()+at.y,b.getZ()+at.z,SoundEvents.WOOD_STEP,SoundSource.BLOCKS,.6F,.5F);}}
             else if(m==HEADING){
                 var to=new Vec3(DOORWAY[slot(room,i)]+.5,DOOR_Y+.5,WALL+.5);var d=to.subtract(at);
                 if(d.length()<=PACE){if(!block(l,b,slot(room,i))){put(room,i,at);continue;}put(room,i,to);room.putInt("M"+i,LODGED);room.putInt("U"+i,0);

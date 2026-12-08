@@ -26,12 +26,17 @@ under the water. Through it the reader can see the channel beyond, where the wat
 **The furniture.** Four pieces float under the ceiling: an armchair, a door, a crate and a mattress. Free pieces drift with the
 current. At each turn of the current one more free piece makes for the doorway and lodges in a cell of it. After three turns the
 doorway is shut.
-- *Tying.* Take a rope from a hook and right-click a piece while holding it. The piece is tied to the nearest free ring on the wall.
+- *Tying.* Take a rope from a hook and right-click a piece while holding it. The piece is tied to the nearest free ring on the wall, and the rope
+  hauls it there through the water over a few seconds, creaking. It counts as tied at once and never lodges on the way.
   It stays there and never lodges.
 - *The hall's ropes.* A reader with no hand free leaves the rope on its hook ("Your hands are full."). The ropes are the hall's: going
   out of the hall, the ones a reader still has are hung back on the bare hooks, and a reader's own leads go with them. A rope dropped in
   the room is gathered up when the room is put right, so the hooks never come back with more than three and the hall gives no leads.
-- *Pushing.* Right-click a free piece to push it a block and a half the way you face. It costs breath.
+- *Pushing.* Right-click a free piece to push it the way you face. It costs breath.
+- *Each piece handles as what it is.* The mattress is light: the current takes it furthest and a push sends it two blocks. The crate is
+  waterlogged and heavy: the current barely moves it and a push moves it one. The door is broad and flat: it catches the current but
+  is awkward to shove. The armchair is in between. None of this changes tying or pulling, so every way the doorway can be blocked
+  still has a way clear.
 - *Pulling.* Right-click a lodged piece to pull it. Each pull costs breath, and two pulls bring it clear of the doorway.
 
 **Air.** Air drains under the water as usual. The ledge gives it back. A swimmer whose air runs out is washed back to the ledge, for
@@ -70,6 +75,8 @@ each reader's own landing line.
 `SubmergedDoorwayTests` has four tests:
 - the room: ledge, rope, flooded room, doorway, landing, and the pieces shown once each where they are;
 - the current: it carries pieces and a swimmer, turns, lodges one piece more each turn until the doorway is shut, and then no more;
+- the handling: a tied piece is hauled to its ring tick by tick and never lodges on the way, and the mattress goes further than the
+  crate in the current and under a push;
 - the hands: a tied piece stays at its ring through turn after turn, a pull costs air and two bring a piece clear, and a push moves a
   piece the way the reader faces;
 - air: a swimmer out of air is washed back to the ledge for two hearts and never the last.

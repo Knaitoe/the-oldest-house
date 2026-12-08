@@ -82,7 +82,7 @@ public final class SubmergedDoorwayTests {
             var l=f.level;var b=f.base;
             int dir=SubmergedDoorway.current(f.room);var before=SubmergedDoorway.where(f.room,3);
             SubmergedDoorway.drift(l,b,f.room);
-            h.assertTrue(Math.abs(SubmergedDoorway.where(f.room,3).x-before.x-dir*SubmergedDoorway.DRIFT)<1e-6,"a free piece goes with the current");
+            h.assertTrue(Math.abs(SubmergedDoorway.where(f.room,3).x-before.x-dir*SubmergedDoorway.DRIFT*SubmergedDoorway.PIECES[3].drift)<1e-6,"a free piece goes with the current");
             var p=f.reader("sunk_swimmer",.5,-3,-12.5);p.setDeltaMovement(Vec3.ZERO);
             SubmergedDoorway.swimmer(l,b,f.room,p);h.assertTrue(Math.signum(p.getDeltaMovement().x)==dir,"and so does a swimmer: "+p.getDeltaMovement());
             for(int n=1;n<=SubmergedDoorway.DOORWAY.length;n++){
@@ -96,6 +96,37 @@ public final class SubmergedDoorwayTests {
         });
     }
 
+    /** SD-04, "animate movement to the ring", "distinct handling": a tied piece is towed to its ring through the water rather than
+     * appearing there, and never lodges on the way; and each piece handles as what it is, the mattress light and quick in the current,
+     * the crate heavy and slow, so the same push and the same current move them differently. */
+    @GameTest(template="empty",batch="sunk_handling",timeoutTicks=600)
+    public static void eachPieceHandlesAsWhatItIs(GameTestHelper h){
+        var f=new Fixture(h,166500);
+        f.run(()->{
+            var l=f.level;var b=f.base;var p=f.reader("sunk_tow",.5,-3,-10.5);
+            p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.LEAD));
+            var start=SubmergedDoorway.where(f.room,0);
+            h.assertTrue(SubmergedDoorway.use(l,b,f.room,0,p,p.getMainHandItem())&&SubmergedDoorway.mode(f.room,0)==SubmergedDoorway.TIED,"tied");
+            var ring=SubmergedDoorway.RINGS[SubmergedDoorway.slot(f.room,0)];var goal=SubmergedDoorway.ringSpot(SubmergedDoorway.slot(f.room,0));
+            h.assertTrue(SubmergedDoorway.where(f.room,0).distanceTo(start)<1e-6,"it does not jump to the ring");
+            double last=start.distanceTo(goal);int ticks=0;
+            while(SubmergedDoorway.where(f.room,0).distanceTo(goal)>1e-6&&ticks<400){
+                SubmergedDoorway.drift(l,b,f.room);ticks++;double d=SubmergedDoorway.where(f.room,0).distanceTo(goal);
+                h.assertTrue(d<last,"it comes closer each tick: "+d);last=d;
+                h.assertTrue(SubmergedDoorway.mode(f.room,0)==SubmergedDoorway.TIED,"and it never lodges on the way");}
+            h.assertTrue(ticks>3&&ticks<200&&Math.abs(SubmergedDoorway.where(f.room,0).z-(ring[1]+.5))<.01,"towed in over a few seconds: "+ticks);
+            var P=SubmergedDoorway.PIECES;int crate=SubmergedDoorway.Piece.CRATE.ordinal(),mattress=SubmergedDoorway.Piece.MATTRESS.ordinal();
+            h.assertTrue(P[mattress].drift>P[crate].drift&&P[mattress].push>P[crate].push,"the mattress is light, the crate heavy");
+            var c0=SubmergedDoorway.where(f.room,crate);var m0=SubmergedDoorway.where(f.room,mattress);
+            SubmergedDoorway.drift(l,b,f.room);
+            h.assertTrue(Math.abs(SubmergedDoorway.where(f.room,mattress).x-m0.x)>Math.abs(SubmergedDoorway.where(f.room,crate).x-c0.x)+1e-6,"the current takes the mattress further");
+            p.setYRot(0);p.setXRot(0);p.setAirSupply(p.getMaxAirSupply());
+            c0=SubmergedDoorway.where(f.room,crate);m0=SubmergedDoorway.where(f.room,mattress);
+            SubmergedDoorway.use(l,b,f.room,crate,p,ItemStack.EMPTY);SubmergedDoorway.use(l,b,f.room,mattress,p,ItemStack.EMPTY);
+            h.assertTrue(SubmergedDoorway.where(f.room,mattress).distanceTo(m0)>SubmergedDoorway.where(f.room,crate).distanceTo(c0)+.1,"and a push sends it further");
+        });
+    }
+
     /** "Players can secure furniture before swimming through or move it underwater at greater risk": rope ties a piece to a ring for good;
      * a push moves one, for air; a lodged piece comes clear in two pulls, each for air. */
     @GameTest(template="empty",batch="sunk_hands",timeoutTicks=600)
@@ -106,6 +137,7 @@ public final class SubmergedDoorwayTests {
             p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.LEAD));
             h.assertTrue(SubmergedDoorway.use(l,b,f.room,0,p,p.getMainHandItem())&&SubmergedDoorway.mode(f.room,0)==SubmergedDoorway.TIED&&p.getMainHandItem().isEmpty(),"rope ties the armchair");
             h.assertTrue(SubmergedDoorway.secured(f.room,p.getUUID()),"the reader has secured something");
+            for(int t=0;t<200;t++)SubmergedDoorway.drift(l,b,f.room);
             var tied=SubmergedDoorway.where(f.room,0);var ring=SubmergedDoorway.RINGS[SubmergedDoorway.slot(f.room,0)];
             h.assertTrue(Math.abs(tied.z-(ring[1]+.5))<.01,"at a ring on the wall");
             for(int n=0;n<6;n++)f.turnAndSettle();
