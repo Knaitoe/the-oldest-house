@@ -216,6 +216,26 @@ public final class VacantPossession {
         cue(carrier,helper.getGameProfile().getName()+(list.size()==1?" takes the other end.":" takes some of the weight too."));
         return true;
     }
+    /**
+     * 0.4.811: the piece itself, used. Its carrier sets it down where it has been dragged to: in the van, or back where it stood; anywhere
+     * else it stays in their hands. Anyone else takes hold of it with them, or lets go again.
+     */
+    public static boolean used(ServerPlayer p,VacantPiece e){
+        var b=e.base();var carrierId=e.carrier();if(b==null||carrierId==null||LiteraryVignettes.current(p)!=PLACE)return false;
+        var flat=flat(b);if(flat==null)return false;
+        if(!p.getUUID().equals(carrierId))return p.serverLevel().getPlayerByUUID(carrierId) instanceof ServerPlayer c&&help(p,c);
+        var own=own(p);var held=carrying(own);if(held==null||held.kind()!=e.kind())return false;
+        var cell=e.cell();boolean done;
+        if(VacantSite.van(cell)||VacantSite.van(cell.below()))done=setDown(p,b,own,flat,held);
+        else if(home(b,held,e.position()))done=putBack(p,b,own,flat,held,true);
+        else{cue(p,"Bring "+held.name()+" to the van, or back where it stood.");done=true;}
+        save(p,own);return done;
+    }
+    /** Close enough to where it stood to go back there. */
+    static boolean home(BlockPos b,VacantSite.Piece piece,Vec3 at){
+        for(var c:piece.cells()){var h=Vec3.atBottomCenterOf(b.offset(c));if(Math.abs(h.x-at.x)<1.3&&Math.abs(h.z-at.z)<1.3&&Math.abs(h.y-at.y)<1.5)return true;}
+        return false;
+    }
     @SubscribeEvent public static void interact(PlayerInteractEvent.EntityInteract e){
         if(e.getHand()!=InteractionHand.MAIN_HAND||!(e.getEntity() instanceof ServerPlayer helper)||!(e.getTarget() instanceof ServerPlayer carrier))return;
         if(LiteraryVignettes.current(helper)!=PLACE)return;
@@ -296,7 +316,7 @@ public final class VacantPossession {
     }
     static boolean lift(ServerPlayer p,BlockPos b,CompoundTag own,Flat flat,VacantSite.Piece piece){
         var l=p.serverLevel();
-        VacantSite.lift(l,b,piece);flat.carried.put(piece.kind(),p.getUUID());take(p,own,piece);
+        VacantSite.lift(l,b,piece);flat.carried.put(piece.kind(),p.getUUID());take(p,own,piece);VacantPiece.lift(l,b,piece,p);
         l.playSound(null,b.offset(piece.at()),SoundEvents.WOOD_HIT,SoundSource.BLOCKS,.9F,.6F);
         String hid=switch(piece.kind()){
             case DRESSER->" Behind it, pencil marks climb the wall.";
@@ -320,7 +340,7 @@ public final class VacantPossession {
             slot=i;break;
         }
         if(slot<0){cue(p,"There's someone in the way.");return true;}
-        VacantSite.stow(l,b,piece.kind(),slot);flat.van.put(piece.kind(),slot);flat.carried.remove(piece.kind());release(p,own);
+        VacantSite.stow(l,b,piece.kind(),slot);flat.van.put(piece.kind(),slot);flat.carried.remove(piece.kind());release(p,own);VacantPiece.gone(l,b,piece.kind());
         own.putInt("Loaded228",own.getInt("Loaded228")+1);
         l.playSound(null,b.offset(VacantSite.SLOTS.get(slot)),SoundEvents.WOOD_PLACE,SoundSource.BLOCKS,1F,.7F);
         if(piece.kind()!=VacantBlock.Kind.CHAIR){
@@ -339,7 +359,7 @@ public final class VacantPossession {
     }
     static boolean putBack(ServerPlayer p,BlockPos b,CompoundTag own,Flat flat,VacantSite.Piece piece,boolean chosen){
         var l=p.serverLevel();
-        VacantSite.place(l,b,piece,true);flat.carried.remove(piece.kind());release(p,own);
+        VacantSite.place(l,b,piece,true);flat.carried.remove(piece.kind());release(p,own);VacantPiece.gone(l,b,piece.kind());
         l.playSound(null,b.offset(piece.at()),SoundEvents.WOOD_PLACE,SoundSource.BLOCKS,.9F,.8F);
         if(piece.kind()!=VacantBlock.Kind.CHAIR||!chosen){if(chosen)cue(p,"You set "+piece.name()+" back where it stood.");return true;}
         // The last chair, put back: they sit down in it again.
@@ -438,7 +458,7 @@ public final class VacantPossession {
             boolean has=holding(p);var own=has?own(p):null;
             if(!has){own=LiteraryVignettes.personal(LabyrinthData.get(server),p.getUUID(),PLACE);if(!own.contains("Carrying228"))continue;}
             var piece=carrying(own);release(p,own);save(p,own);
-            if(piece!=null)for(var flat:FLATS.values())if(p.getUUID().equals(flat.carried.get(piece.kind()))){var l=server.getLevel(NovelRooms.dimension(PLACE));if(l!=null)VacantSite.place(l,flat.base,piece,true);flat.carried.remove(piece.kind());}
+            if(piece!=null)for(var flat:FLATS.values())if(p.getUUID().equals(flat.carried.get(piece.kind()))){var l=server.getLevel(NovelRooms.dimension(PLACE));if(l!=null){VacantSite.place(l,flat.base,piece,true);VacantPiece.gone(l,flat.base,piece.kind());}flat.carried.remove(piece.kind());}
         }
     }
     static void step(ServerLevel l,Flat flat){

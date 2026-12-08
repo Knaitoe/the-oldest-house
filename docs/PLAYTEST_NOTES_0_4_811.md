@@ -33,6 +33,14 @@ The owner's third list of notes, with what was done about each.
   reflector and a steel housing in place of the flat black box. The lawn's square patches of dirt, one cell in seven, are down to a
   worn patch here and there, and the open grass has tufts and ferns. Evidence, the tape player and the torchlight still go down
   where a tuft is (a tuft gives way).
+- "Pinehook npcs should use facial/speaking animation system that's already wired elsewhere". Casey, Jude, Nina and Len now
+  have the painted faces the Pell house's people have: each blinks on their own clock, their mouth goes while a line of theirs is up,
+  and each has three looks (Casey grins, turns cagey, is afraid; Jude is easy, wary, in pain when cut; Nina is quiet, set with the
+  knife, afraid; Len is smug, sour, afraid). The masked figure and the one in the coverall show no face.
+- "Try to animate actual short flicks there, similar to how the jaws parody worked?" The television plays each film as a short
+  looping clip on a tape: Casey's wedding film (the groom trips into the cake, the bride doubles up laughing, confetti) and the
+  rented slasher (a girl on the shore at night, the masked figure behind her, the knife, the scream, black). It is an animated
+  texture, so everyone in the cabin sees the same clip.
 
 ## Tether
 
@@ -48,3 +56,14 @@ The owner's third list of notes, with what was done about each.
 - "The tether itself does not look good during the vignette." The line was a flat, two-sided ribbon. It is now a round strap,
   shaded by the station's sun, pale webbing with a safety-orange tracer every half block, and it hangs in a smooth curve.
   The proof (`gradle runClient -PtetherSmoke`) has a panel for it.
+
+## Moving Day
+
+- "Furniture in moving day should be able to be physically dragged through the house. A second or third player should be able to
+  help the first player. I'm not sure why it shrinks like this in the truck." A lifted piece no longer goes into the hand as a small
+  item (that was the shrink: the item drawn close to the camera looked big, then the real piece in the van looked small). It is out
+  in the world at its own size, pulled along the floor just ahead of whoever lifted it, turning as they turn. It catches on walls
+  and door frames, follows the carrier's own steps round a corner, goes up and down the stair, and comes free if it is truly stuck.
+  Another reader takes hold by using the piece (or the carrier, as before), and it travels between everyone holding it; up to two
+  helpers share the weight. The carrier sets it down by using it in the van, or where it stood.
+  Test: `aPieceIsDraggedThroughTheFlatAndHelped`.

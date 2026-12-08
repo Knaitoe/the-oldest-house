@@ -501,11 +501,14 @@ DISPLAY = {
     'gui': {'rotation': [30, 225, 0], 'translation': [0, 0, 0], 'scale': [0.5, 0.5, 0.5]},
     'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
     'fixed': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [0.5, 0.5, 0.5]},
-    'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.375, 0.375, 0.375]},
-    'thirdperson_lefthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.375, 0.375, 0.375]},
-    'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, -2, 0], 'scale': [0.6, 0.6, 0.6]},
-    'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, -2, 0], 'scale': [0.6, 0.6, 0.6]},
+    'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0, 0, 0]},
+    'thirdperson_lefthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0, 0, 0]},
+    'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, -2, 0], 'scale': [0, 0, 0]},
+    'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, -2, 0], 'scale': [0, 0, 0]},
 }
+# 0.4.811 (the owner: "Furniture in moving day should be able to be physically dragged through the house ... I'm not sure why it shrinks
+# like this in the truck"): nothing is drawn in the hand. The piece itself, full size, is out in the world in front of whoever has hold
+# of it (VacantPiece), so it is the same size in the flat, on the stair and in the van.
 NAMES = {'vacant_fitting': 'Furniture', 'vacant_wallpaper': 'Faded Wallpaper', 'vacant_boards': 'Worn Boards', 'vacant_boards_new': 'Unfaded Boards',
          'vacant_plaster': 'Plaster', 'vacant_stair_carpet': 'Stair Runner', 'vacant_lino': 'Hall Lino', 'vacant_brick': 'Terrace Brick',
          'vacant_pavement': 'Paving Flag', 'vacant_kerb': 'Curbstone', 'vacant_road': 'Road', 'vacant_van_panel': 'Van Panel',

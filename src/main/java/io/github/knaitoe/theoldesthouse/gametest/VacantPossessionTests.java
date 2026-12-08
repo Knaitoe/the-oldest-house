@@ -205,4 +205,42 @@ public final class VacantPossessionTests {
             .thenSucceed();
     }
     @AfterBatch(batch="vacant_weight") public static void weightDone(ServerLevel l){close();}
+
+    /**
+     * 0.4.811 (the owner: "Furniture in moving day should be able to be physically dragged through the house. A second or third player
+     * should be able to help the first player. I'm not sure why it shrinks like this in the truck."): the table lifted is out in the
+     * world at its own size, ahead of the one who lifted it, and follows them through the flat; a second reader takes hold of it by
+     * using it; used anywhere but the van or where it stood, it stays in the carrier's hands; dragged to the van and used there, it is
+     * set down in the van and is gone from the street. Nothing is drawn in the hand.
+     */
+    @GameTest(template="empty",batch="vacant_drag",timeoutTicks=1200)
+    public static void aPieceIsDraggedThroughTheFlatAndHelped(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);
+        var p=f.player("vacant_dragger",P);var q=f.player("vacant_other_end",P);
+        var table=VacantSite.piece(VacantBlock.Kind.TABLE);
+        VacantPiece[] piece={null};Vec3[] was={null};
+        h.startSequence().thenExecute(()->f.chunks.hold(l,new AABB(b.getX()-8,b.getY()-8,b.getZ()-20,b.getX()+19,b.getY()+9,b.getZ()+2)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the flat is resident"))
+            .thenExecute(()->{at(f,p,3.5,0,-7.5,180);at(f,q,4.5,0,-9.5,0);})
+            .thenWaitUntil(()->h.assertTrue(VacantPossession.tenantActor(l,b)!=null,"moving day has begun"))
+            .thenExecute(()->{
+                h.assertTrue(click(f,p,table.at())&&carrying(f,p),"the table lifted");
+                piece[0]=VacantPiece.of(l,b,VacantBlock.Kind.TABLE);
+                h.assertTrue(piece[0]!=null&&p.getUUID().equals(piece[0].carrier())&&piece[0].kind()==VacantBlock.Kind.TABLE,"the table is out in the world, held by the one who lifted it");
+                h.assertTrue(!VacantBlock.is(l.getBlockState(b.offset(table.at())),VacantBlock.Kind.TABLE),"and not where it stood");})
+            .thenWaitUntil(()->h.assertTrue(piece[0].position().distanceTo(p.position())<2.2&&piece[0].position().distanceTo(p.position())>.8,"pulled up ahead of the one who has hold of it: "+piece[0].position().subtract(p.position())))
+            .thenExecute(()->{was[0]=piece[0].position();at(f,p,3.5,0,-13.5,180);})
+            .thenWaitUntil(()->h.assertTrue(piece[0].position().distanceTo(p.position())<2.2&&piece[0].position().distanceTo(was[0])>3,"dragged along through the flat: "+piece[0].position().subtract(p.position())))
+            .thenExecute(()->{
+                at(f,q,3.5,0,-11.5,180);
+                h.assertTrue(piece[0].interact(q,net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction()&&VacantPossession.helpers(b,p.getUUID()).equals(java.util.List.of(q.getUUID())),"a second reader takes hold of it by using it");
+                h.assertTrue(piece[0].interact(p,net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction()&&carrying(f,p)&&!piece[0].isRemoved(),"used in the middle of the flat, it stays in the carrier's hands");
+                h.assertTrue(piece[0].interact(q,net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction()&&VacantPossession.helpers(b,p.getUUID()).isEmpty(),"and the second reader lets go again");
+                at(f,p,9.6,VacantSite.GROUND,-7.5,-90);})
+            .thenWaitUntil(()->h.assertTrue(VacantSite.van(piece[0].cell()),"dragged into the van: "+piece[0].cell()))
+            .thenExecute(()->h.assertTrue(piece[0].interact(p,net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction()&&!carrying(f,p)&&VacantPossession.inVan(b,VacantBlock.Kind.TABLE),"used in the van, it is set down there"))
+            .thenWaitUntil(()->h.assertTrue(piece[0].isRemoved()&&VacantPiece.of(l,b,VacantBlock.Kind.TABLE)==null,"and is gone from the street"))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="vacant_drag") public static void dragDone(ServerLevel l){close();}
 }
