@@ -51,7 +51,7 @@ public final class GoodNightPeople {
     public static CompoundTag rec(CompoundTag world,int phase){var all=world.getCompound("People");return all.getCompound(Integer.toString(phase));}
     static void rec(CompoundTag world,int phase,CompoundTag r){var all=world.getCompound("People");all.put(Integer.toString(phase),r);world.put("People",all);}
     public static int state(CompoundTag world,int phase){return rec(world,phase).getInt("State");}
-    static void state(CompoundTag world,int phase,int s){var r=rec(world,phase);r.putInt("State",s);rec(world,phase,r);}
+    public static void state(CompoundTag world,int phase,int s){var r=rec(world,phase);r.putInt("State",s);rec(world,phase,r);}
     public static boolean alive(CompoundTag world,int phase){int s=state(world,phase);return s!=DEAD&&s!=GONE;}
     /** Who has an arm round them, if anyone. */
     public static @Nullable UUID helper(CompoundTag world,int phase){var r=rec(world,phase);return r.hasUUID("Helper")?r.getUUID("Helper"):null;}

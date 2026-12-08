@@ -47,6 +47,13 @@ public final class GoodNightOutTests {
     }
     private static CompoundTag world(LiteraryTests.Fixture f){return GoodNightOut.world(f.in.getServer());}
     private static DanielEntity daniel(LiteraryTests.Fixture f){var all=f.level(P).getEntitiesOfClass(DanielEntity.class,box(f));return all.isEmpty()?null:all.get(0);}
+    /** Daniel, who must be there: a test fails, not the server, if he is not. */
+    private static DanielEntity dan(LiteraryTests.Fixture f){var d=daniel(f);if(d==null)throw new GameTestAssertException("he is not there: phase "+world(f).getInt("Phase")+" gone "+world(f).getBoolean("Gone")+"; last seen "+seenLast);
+        seenLast="mind "+d.mind+"/"+d.mindTicks+" act "+d.act()+" at "+d.position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" heard "+d.heard+"/"+d.heardTicks+" trail "+d.trail.size()+" target "+(d.target!=null)+" clock "+world(f).getInt("Clock");return d;}
+    private static String seenLast="";
+    /** Ruth and the bartender out of the room, so that he has only the reader to go after. */
+    private static void alone(LiteraryTests.Fixture f){GoodNightOut.edit(f.in.getServer(),t->{for(int who:new int[]{GoodNightPeople.RUTH,GoodNightPeople.BARMAN})GoodNightPeople.state(t,who,GoodNightPeople.OUT);});
+        for(int who:new int[]{GoodNightPeople.RUTH,GoodNightPeople.BARMAN}){var a=person(f,who);if(a!=null)a.discard();}}
     private static List<DanielFace> faces(LiteraryTests.Fixture f,int kind){return f.level(P).getEntitiesOfClass(DanielFace.class,box(f).inflate(2),e->e.kind()==kind);}
     private static LiteraryActor person(LiteraryTests.Fixture f,int phase){return GoodNightPeople.find(f.level(P),f.base(P),phase);}
     private static void stand(ServerPlayer p,double x,double z){var b=LiteraryVignettes.base(p,P);p.teleportTo(p.serverLevel(),b.getX()+x,b.getY(),b.getZ()+z,180,0);p.setDeltaMovement(Vec3.ZERO);}
@@ -56,7 +63,7 @@ public final class GoodNightOutTests {
     private static boolean holds(ServerPlayer p,java.util.function.Predicate<ItemStack> what){for(int i=0;i<p.getInventory().getContainerSize();i++)if(what.test(p.getInventory().getItem(i)))return true;return false;}
     /** The evening moved on to the rampage with him already changed and the bartender's moment passed. */
     private static GameTestSequence rampage(GameTestHelper h,LiteraryTests.Fixture f,GameTestSequence s){
-        return s.thenExecute(()->{GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.RAMPAGE);GoodNightOut.edit(f.in.getServer(),t->{t.putBoolean("Knocked",true);t.putInt("CallAt",-1);});})
+        return s.thenExecute(()->{GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.RAMPAGE);GoodNightOut.edit(f.in.getServer(),t->{t.putBoolean("Knocked",true);t.putInt("CallAt",-1);for(var k:List.of("Gone","Breached","Killed","BreachStage","Daniel"))t.remove(k);});})
             .thenWaitUntil(()->h.assertTrue(daniel(f)!=null,"he is there"))
             .thenExecute(()->{var d=daniel(f);d.form(DanielEntity.BEAST);d.change(1);d.jacket(false);d.setHealth(d.getMaxHealth());d.mind=GoodNightBeast.PROWL;d.recognizeCooldown=GoodNightBeast.COOLDOWN;});
     }
@@ -79,6 +86,10 @@ public final class GoodNightOutTests {
     @AfterBatch(batch="good_night_coat_full") public static void done17(ServerLevel l){close();}
     @AfterBatch(batch="good_night_armor") public static void done18(ServerLevel l){close();}
     @AfterBatch(batch="good_night_unseen") public static void done19(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_behind") public static void done20(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_scent") public static void done21(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_thrown") public static void done22(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_search") public static void done23(ServerLevel l){close();}
 
     /** The place, its card and its account, its door, the depth it is dealt from, and a hint that gives nothing away. */
     @GameTest(template="empty",batch="good_night_wired",timeoutTicks=400)
@@ -393,5 +404,61 @@ public final class GoodNightOutTests {
             var saved=new CompoundTag();d.saveWithoutId(saved);var back=GoodNightRegistry.DANIEL.get().create(l);back.load(saved);
             h.assertTrue(back.act()==DanielEntity.UNMASK_SLING&&Math.abs(back.actAge()-age)<=1,"the same act, as far in, after a save: "+back.actAge());
             back.tickCount+=500;h.assertTrue(Math.abs(back.actAge()-age)<=1,"whatever this copy's own age: "+back.actAge());}).thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.811, how it hunts
+    /** It sees ahead of it, not behind: a reader standing still at its back is not seen; in front of it, they are. */
+    @GameTest(template="empty",batch="good_night_behind",timeoutTicks=3000)
+    public static void itDoesNotSeeSomeoneBehindIt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};boolean[] seen={false};
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_behind",P)).thenIdle(10))
+            .thenExecute(()->{var d=dan(f);put(f,d,.5,-14);d.setYRot(180);d.setYHeadRot(180);d.setYBodyRot(180);stand(p[0],.5,-8);p[0].setInvulnerable(true);})
+            .thenExecuteFor(40,()->{var d=dan(f);if(d!=null&&p[0].getUUID().equals(d.target))seen[0]=true;})
+            .thenExecute(()->{h.assertFalse(seen[0],"a reader still at its back is not seen");var d=dan(f);
+                var ahead=Vec3.directionFromRotation(0,d.getYHeadRot()).scale(6);var dr=d.position().subtract(Vec3.atLowerCornerOf(f.base(P)));stand(p[0],dr.x+ahead.x,dr.z+ahead.z);})
+            .thenWaitUntil(()->h.assertTrue(p[0].getUUID().equals(dan(f).target),"in front of it, they are")));
+    }
+
+    /** Blood is followed where it went, mark by mark, not to wherever the bleeding reader is now. */
+    @GameTest(template="empty",batch="good_night_scent",timeoutTicks=3000)
+    public static void itFollowsTheTrailNotTheReader(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};boolean[] straight={false};
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_scent",P)).thenIdle(10))
+            .thenExecute(()->alone(f)).thenExecute(()->{var d=dan(f);put(f,d,-8,-8);d.setYRot(0);d.setYHeadRot(0);d.setYBodyRot(0);d.getNavigation().stop();
+                for(int g:ClubSite.SPEAKERS)GoodNightOut.edit(f.in.getServer(),t->{var a=t.getIntArray("Groups");if(a.length<ClubSite.GROUPS.size())a=java.util.Arrays.copyOf(a,ClubSite.GROUPS.size());a[g]=1;t.putIntArray("Groups",a);});
+                stand(p[0],-8,-20);p[0].setHealth(6);p[0].setInvulnerable(true);})
+            .thenExecuteFor(25,()->{var d=dan(f);put(f,d,-8,-8);d.setYRot(0);d.setYHeadRot(0);d.setYBodyRot(0);d.getNavigation().stop();d.target=null;d.mind=GoodNightBeast.PROWL;})
+            .thenExecute(()->{h.assertTrue(dan(f).trail.size()>=2,"a trail laid where they stood: "+dan(f).trail.size());stand(p[0],.5,-1.5);})
+            .thenWaitUntil(()->{var d=dan(f);if(p[0].getUUID().equals(d.target))straight[0]=true;var dr=d.position().subtract(Vec3.atLowerCornerOf(f.base(P)));
+                h.assertFalse(straight[0],"it did not go straight to where they are now");
+                h.assertTrue(Math.hypot(dr.x+8,dr.z+20)<2.5,"it went where the blood is: "+dr+" trail "+d.trail.size());})
+            .thenIdle(1));
+    }
+
+    /** Something thrown is heard where it lands; and feet walking close behind it on the boards are heard, though they are not seen. */
+    @GameTest(template="empty",batch="good_night_thrown",timeoutTicks=3000)
+    public static void itHearsWhatLandsAndFeetOnTheBoards(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_thrown",P)).thenIdle(10))
+            .thenExecute(()->alone(f)).thenExecute(()->{var d=dan(f);put(f,d,-6,-20);d.heardTicks=0;d.target=null;stand(p[0],.5,-1.5);p[0].setInvulnerable(true);
+                var l=f.level(P);var b=f.base(P);var thrown=new net.minecraft.world.entity.item.ItemEntity(l,b.getX()+6.5,b.getY()+2.5,b.getZ()-13.5,new ItemStack(Items.GLASS_BOTTLE));thrown.setDeltaMovement(0,0,0);l.addFreshEntity(thrown);})
+            .thenWaitUntil(()->{var d=dan(f);h.assertTrue(d.heardTicks>0&&Math.abs(d.heard.x-6.5)<1.2&&Math.abs(d.heard.z+13.5)<1.2,"it heard the bottle land: "+d.heard+" "+d.heardTicks);})
+            .thenExecute(()->{for(var e:f.level(P).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,box(f)))e.discard();
+                var d=dan(f);put(f,d,-4,-18);d.setYRot(180);d.setYHeadRot(180);d.setYBodyRot(180);d.heardTicks=0;d.mind=GoodNightBeast.PROWL;stand(p[0],-4,-13);})
+            .thenExecuteFor(12,()->{var b=f.base(P);p[0].teleportTo(p[0].getX()+.15,b.getY(),p[0].getZ());p[0].setOnGround(true);})
+            .thenExecute(()->{var d=dan(f);h.assertTrue(d.heardTicks>0&&Math.hypot(d.heard.x-p[0].getX()+f.base(P).getX(),d.heard.z-p[0].getZ()+f.base(P).getZ())<2.5,"it heard them walk: "+d.heard+" "+d.heardTicks);}));
+    }
+
+    /** Where it heard something, it stops and listens, then looks behind the cover near there; and what it tears at when it cannot get
+     *  through is what is in its way, not merely what is nearest. */
+    @GameTest(template="empty",batch="good_night_search",timeoutTicks=3000)
+    public static void itStopsToListenAndSearchesTheCover(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};boolean[] listened={false};
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_search",P)).thenIdle(10))
+            .thenExecute(()->alone(f)).thenExecute(()->{var t=world(f);int wall=ClubSite.group(new BlockPos(7,0,-20));
+                h.assertTrue(GoodNightBeast.inTheWay(t,new Vec3(4.5,0,-19.5),new Vec3(10.5,0,-19.5))==wall,"the partition between it and where it is going");
+                stand(p[0],.5,-1.5);p[0].setInvulnerable(true);var d=dan(f);put(f,d,-6,-20);d.target=null;GoodNightOut.noise(f.level(P),f.base(P),t,new Vec3(-2.5,0,-12.5),30);})
+            .thenWaitUntil(()->{var d=dan(f);if(d.mind==GoodNightBeast.LISTEN)listened[0]=true;h.assertTrue(listened[0],"it stops and listens where it heard it: mind "+d.mind);})
+            .thenWaitUntil(()->h.assertTrue(dan(f).mind==GoodNightBeast.SEARCH&&!dan(f).searchLeft.isEmpty(),"then it looks behind the cover there: "+dan(f).mind)));
     }
 }

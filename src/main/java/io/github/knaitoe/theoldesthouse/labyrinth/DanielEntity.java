@@ -45,7 +45,9 @@ public final class DanielEntity extends PathfinderMob {
         DANCE_STEP=31,RUN=32,HANDLE=33,LIE=34,EXAMINE=35,
     /** Rid of the man's face, which came through the change whole and sits on his muzzle: flung off with a whip of the head, to lie
      *  where it lands; or the head tipped back and the face snapped down. */
-        UNMASK_SLING=36,UNMASK_SWALLOW=37;
+        UNMASK_SLING=36,UNMASK_SWALLOW=37,
+    /** Stopped to listen, its head turning; its head low, looking behind something. */
+        LISTEN=38,SNIFF=39;
     /** The ticks into each unmasking at which the face leaves him: the server lets it go then, and the model stops drawing it then. */
     public static final int SLING_AT=10,SWALLOW_AT=16;
     public static final float HEALTH=120;
@@ -63,6 +65,10 @@ public final class DanielEntity extends PathfinderMob {
     public @Nullable UUID target;public Vec3 heard=Vec3.ZERO;public int heardTicks;public Vec3 charge=Vec3.ZERO;
     public int strike;public final Set<UUID> struck=new HashSet<>();public final Set<UUID> hurtBy=new HashSet<>();
     public Vec3 lastPos=Vec3.ZERO;public int stuck;
+    /** The trail of whoever is bleeding, as it was laid (GoodNightBeast.Scent): it follows where they went, not where they are. Where it
+     *  last heard something, and the cover near there still to be searched. Not kept through a save: a reloaded beast starts fresh. */
+    public final java.util.List<GoodNightBeast.Scent> trail=new java.util.ArrayList<>();
+    public Vec3 searchFrom=Vec3.ZERO;public final java.util.List<Integer> searchLeft=new java.util.ArrayList<>();
 
     public DanielEntity(EntityType<? extends DanielEntity> type,Level level){super(type,level);setPersistenceRequired();setCanPickUpLoot(false);}
     public static AttributeSupplier.Builder attributes(){return createMobAttributes().add(Attributes.MAX_HEALTH,HEALTH).add(Attributes.ARMOR,4)

@@ -392,8 +392,16 @@ public final class GoodNightOut {
     // ------------------------------------------------------------------------------------------------ noise
     /** A noise in the room, heard by him within its reach: a crate dragged, pans going over, someone calling, someone running. */
     public static void noise(ServerLevel l,BlockPos b,CompoundTag t,Vec3 r,double reach){
-        var id=t.getString("Daniel");if(id.isEmpty())return;var e=l.getEntity(UUID.fromString(id));
-        if(e instanceof DanielEntity d&&d.beast()&&rel(d,b).distanceTo(new Vec3(r.x,0,r.z))<=reach){d.heard=new Vec3(r.x,0,r.z);d.heardTicks=120;}
+        var d=daniel(l,b,t,false);
+        if(d!=null&&d.beast()&&rel(d,b).distanceTo(new Vec3(r.x,0,r.z))<=reach){d.heard=new Vec3(r.x,0,r.z);d.heardTicks=120;}
+    }
+
+    /** Something thrown in the club: it is heard where it hits. */
+    @SubscribeEvent public static void thrown(net.neoforged.neoforge.event.entity.ProjectileImpactEvent e){
+        if(!(e.getProjectile().level() instanceof ServerLevel l)||l.dimension()!=NovelRooms.dimension(PLACE))return;
+        var t=world(l.getServer());if(!t.contains("Base")||t.getInt("Phase")<EUPHORIA)return;var b=BlockPos.of(t.getLong("Base"));
+        var hit=e.getRayTraceResult().getLocation();var r=new Vec3(hit.x-b.getX(),0,hit.z-b.getZ());if(!ClubSite.inHall(new Vec3(r.x,1,r.z)))return;
+        noise(l,b,t,r,GoodNightBeast.THROWN);
     }
 
     // ------------------------------------------------------------------------------------------------ hands

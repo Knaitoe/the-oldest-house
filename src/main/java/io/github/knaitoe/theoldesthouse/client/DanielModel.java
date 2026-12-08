@@ -865,6 +865,14 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
             case DanielEntity.EXAMINE->{float s=t*.05F;body.xRot-=.3F;rightArm.xRot-=1.5F;leftArm.xRot-=1.3F;rightArm.yRot+=.4F;leftArm.yRot-=.4F;rightForearm.xRot-=.6F;leftForearm.xRot-=.6F;
                 rightHand.yRot=Mth.sin(s)*.6F;leftHand.yRot=-Mth.sin(s+1)*.6F;rightFingers.xRot=Mth.sin(s*3)*.4F+.2F;leftFingers.xRot=Mth.sin(s*3+1)*.4F+.2F;head.xRot+=.45F;head.yRot=Mth.sin(s*.7F)*.3F;jaw.xRot+=.15F;}
             case DanielEntity.STAND->{jaw.xRot+=.2F;}
+            case DanielEntity.LISTEN->{
+                // Stopped dead: upright, the head up and still, the ears up and turned to the sound, the mouth shut, the breath held.
+                float p=smooth(0,6,t);body.xRot-=.15F*p;head.xRot-=.2F*p;jaw.xRot-=(.08F+breath*.04F)*p;body.xRot-=breath*.03F*p;
+                rightEar.xRot-=.45F*p;leftEar.xRot-=.45F*p;rightEar.yRot+=.25F*p;leftEar.yRot-=.25F*p;rightArm.xRot-=.15F*p;leftArm.xRot-=.15F*p;rightFingers.xRot+=.3F*p;leftFingers.xRot+=.3F*p;}
+            case DanielEntity.SNIFF->{
+                // Bent low over something, the head down and forward, the nose working in short pulls, the ears back.
+                float p=smooth(0,8,t),pull=Mth.sin(t*1.6F)*.05F;body.xRot+=.55F*p;hips.y-=2.5F*p;rightLeg.xRot-=.5F*p;leftLeg.xRot-=.35F*p;rightShin.xRot+=.7F*p;leftShin.xRot+=.55F*p;
+                head.xRot+=.35F*p+pull;neck.xRot+=.2F*p;jaw.xRot-=.05F*p;rightEar.xRot+=.35F*p;leftEar.xRot+=.35F*p;rightArm.xRot-=.35F*p;leftArm.xRot-=.2F*p;}
             case DanielEntity.UNMASK_SLING->{
                 // He winds his head round to one side, then whips it back the other way, hard, and the face flies off; he shakes his
                 // head after it.
