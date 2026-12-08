@@ -683,6 +683,30 @@
   "limbs": 1.1,
   "shoulders": 1.1
  },
+ "literary_goodnight_barman": {
+  "depth": 1,
+  "height": 0.94,
+  "limbs": 1,
+  "shoulders": 1
+ },
+ "literary_goodnight_guest_a": {
+  "depth": 1.06,
+  "height": 1.02,
+  "limbs": 1.06,
+  "shoulders": 1.12
+ },
+ "literary_goodnight_guest_b": {
+  "depth": 0.84,
+  "height": 1.02,
+  "limbs": 0.88,
+  "shoulders": 0.9
+ },
+ "literary_goodnight_guest_c": {
+  "depth": 1.16,
+  "height": 0.95,
+  "limbs": 1.1,
+  "shoulders": 1.1
+ },
  "literary_grass_driver": {
   "depth": 1.06,
   "height": 1.02,

@@ -802,7 +802,10 @@ public enum LabyrinthPlace {
     OTHER_PLATFORM("other_platform",Kind.ONE_SHOT,271,new BoundingBox(PlatformSite.WEST,PlatformSite.BOTTOM,PlatformSite.NORTH,PlatformSite.EAST,PlatformSite.TOP,PlatformSite.SOUTH),literaryEntry()),
     /** 0.4.809, The Night Collection (NightCollection, docs/NIGHT_COLLECTION_0_4_809.md): one side of a residential street at night, seven
      * houses long, a refuse truck working its way down it, the alley out past number 7 (CollectionSite). Outside; dealt from depth 6 after the yard. */
-    NIGHT_COLLECTION("night_collection",Kind.ONE_SHOT,272,new BoundingBox(CollectionSite.WEST,CollectionSite.BOTTOM,CollectionSite.NORTH,CollectionSite.EAST,CollectionSite.TOP,CollectionSite.SOUTH),literaryEntry());
+    NIGHT_COLLECTION("night_collection",Kind.ONE_SHOT,272,new BoundingBox(CollectionSite.WEST,CollectionSite.BOTTOM,CollectionSite.NORTH,CollectionSite.EAST,CollectionSite.TOP,CollectionSite.SOUTH),literaryEntry()),
+    /** 0.4.810, A Good Night Out (GoodNightOut, docs/GOOD_NIGHT_OUT_0_4_810.md): a social club late on a dance night, its hall and bar and
+     * kitchen, the back lot behind it and the woods past the fence (ClubSite). Dealt from depth 5. */
+    GOOD_NIGHT_OUT("good_night_out",Kind.ONE_SHOT,273,new BoundingBox(ClubSite.WEST,ClubSite.BOTTOM,ClubSite.NORTH,ClubSite.EAST,ClubSite.TOP,ClubSite.SOUTH),literaryEntry());
 
     /** What a place is to the dealer. */
     public enum Kind {

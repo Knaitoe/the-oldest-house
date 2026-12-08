@@ -171,7 +171,7 @@ public final class CompanionOrders {
             pet.getPersistentData().putInt(KEY,Order.FOLLOW.ordinal());
         UUID sceneOwner=owner(pet);ServerPlayer scenePlayer=sceneOwner==null?null:level.getServer().getPlayerList().getPlayer(sceneOwner);
         if(scenePlayer!=null&&io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeaks.active(scenePlayer)){pet.getNavigation().stop();return;}
-        if(scenePlayer!=null&&(GoatmanVignette.companion(pet,scenePlayer)||CaverVignette.companion(pet,scenePlayer))){install(pet);return;}
+        if(scenePlayer!=null&&(GoatmanVignette.companion(pet,scenePlayer)||CaverVignette.companion(pet,scenePlayer)||io.github.knaitoe.theoldesthouse.labyrinth.GoodNightOut.companion(pet,scenePlayer))){install(pet);return;}
         if(!managed(pet))return;
         install(pet);
         if(pet instanceof Wolf wolf&&level.getGameTime()>=pet.getPersistentData().getLong("CompanionFearUntil"))
@@ -289,7 +289,7 @@ public final class CompanionOrders {
             if(Hillary.introductionActive(pet)||pet.getTags().contains(MotherOfStrays.PET))return false;
             if(!(level instanceof ServerLevel server)||pet.isOrderedToSit()||pet.isLeashed()||pet.isPassenger())return false;
             ServerPlayer viewer=id==null?null:server.getServer().getPlayerList().getPlayer(id);
-            if(viewer!=null&&(GoatmanVignette.companionScene(viewer)||CaverVignette.companionScene(viewer)))return true;
+            if(viewer!=null&&(GoatmanVignette.companionScene(viewer)||CaverVignette.companionScene(viewer)||io.github.knaitoe.theoldesthouse.labyrinth.GoodNightOut.companionScene(viewer)))return true;
             if(!managed(pet))return false;
             if(server.getGameTime()<pet.getPersistentData().getLong("CompanionPatUntil"))return true;
             Order order=order(pet);
@@ -309,7 +309,7 @@ public final class CompanionOrders {
                 if(pet.level().getGameTime()<pet.getPersistentData().getLong("CompanionPatUntil")){
                     pet.getNavigation().stop();pet.getLookControl().setLookAt(player,30,30);return;
                 }
-                if((GoatmanVignette.companion(pet,player)||CaverVignette.companion(pet,player)))return;
+                if((GoatmanVignette.companion(pet,player)||CaverVignette.companion(pet,player)||io.github.knaitoe.theoldesthouse.labyrinth.GoodNightOut.companion(pet,player)))return;
                 if(order(pet)==Order.FOLLOW) {pet.getNavigation().stop();pet.getLookControl().setLookAt(player,30,30);}
                 else guide(pet,player);
             }

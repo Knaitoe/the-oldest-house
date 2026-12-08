@@ -2152,6 +2152,46 @@
     "phase": 363
   },
   {
+    "name": "literary_goodnight_ruth",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 364
+  },
+  {
+    "name": "literary_goodnight_barman",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 365
+  },
+  {
+    "name": "literary_goodnight_guest_a",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 366
+  },
+  {
+    "name": "literary_goodnight_guest_b",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 367
+  },
+  {
+    "name": "literary_goodnight_guest_c",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 368
+  },
+  {
     "name": "literary_notyet_ines",
     "logical": 128,
     "model": "literary",

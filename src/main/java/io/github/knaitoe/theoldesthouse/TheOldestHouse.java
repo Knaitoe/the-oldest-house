@@ -87,6 +87,7 @@ public final class TheOldestHouse {
         io.github.knaitoe.theoldesthouse.labyrinth.FeetUpRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.TrialRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.OrdinaryHallRegistry.register(modEventBus);
+        io.github.knaitoe.theoldesthouse.labyrinth.GoodNightRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.LookoutRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.WorkPrintRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.PolaroidRegistry.register(modEventBus);

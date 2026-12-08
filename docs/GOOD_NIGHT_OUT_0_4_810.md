@@ -1,0 +1,138 @@
+# A Good Night Out (0.4.810)
+
+From the owner's design document of December 7, "A Good Night Out". The reader comes into a community social club late on a Friday,
+near closing. A man called Daniel is dancing badly with his wife Ruth and laughing too loudly. He says he feels better than he has in
+years. Partway through the evening he changes, with the lights on and nothing cut away, into something lean and long-armed that breaks
+the room apart. Nobody explains it.
+
+It is dealt from return depth 5. It is a Witness source of the survival kind: pool 102, quota 33, five endings. The hint on the stair
+says only "Somebody is having the best night of his life."
+
+## The club (`ClubSite`, `ClubBlock`)
+
+- The reader comes up the House's corridor into a little lobby. The club's card is on the lobby wall: dance night every Friday, the bar
+  closes at eleven, please collect your coats from the alcove.
+- Through double doors is the hall, twenty-five blocks across and twenty-three deep, panelled in wood to shoulder height:
+  - the stage at the north end, with a speaker on each side of it, and the polished dance floor in front of it;
+  - the bar down the west side;
+  - folding tables and chairs to the south and east, two folding partitions screening the east tables, and the coat alcove in the
+    south-west corner;
+  - the kitchen in the south-east corner, behind folding partitions. Its service door, in the east wall, has the evening's delivery
+    crates stacked in front of it.
+- Outside the east wall is the back lot, where the onward door and the account are. Past its broken fence are the woods, dark and close.
+  Nobody can go further into them than the dark.
+- The east wall behind the east tables is studwork and plaster. It is the one part of the shell that can be gone through.
+- Everything that can break belongs to a group: tables, chairs, speakers, panelling, partitions, crates, the stage's front, the pans, the
+  hooks, the kitchen door and the breach wall. What is broken is kept by group, so the room can be put back.
+- The club uses the outside dimension, so the back lot and the woods are under the sky.
+
+## The evening (`GoodNightOut`)
+
+The club is one shared copy and its evening runs once. Its phases are the social part, the turn, the change, the first rush, the hunt,
+the wall, and after.
+
+- **Social.** Daniel and Ruth sit at their table and dance. The bartender wipes the bar and counts the till. Three guests talk, and one of
+  them leaves. Daniel calls out to the dance floor. Talking to anyone, a drink, or a dance moves the evening on; otherwise it moves on
+  by itself after two minutes at most.
+  - The bartender serves a half of bitter or a lemonade, a named bottle to keep.
+  - Ruth will dance with a reader. While she does, Daniel watches from the table and laughs. She says they have been married thirty-one
+    years.
+  - Daniel cannot be hurt as a man. A reader who hits him is shoved off with a word.
+- **The turn.** He says it is hot. He takes his jacket off and it goes over the back of his chair. He counts something under his breath
+  and is short with the bartender. A glass falls off the bar and he catches it without looking. Ruth notices. He says he feels good,
+  that he has not felt like this since he was nineteen. Then he asks her not to touch his back.
+- **The change.** He staggers to the stage and braces on it. Partway through, the stage's front tears loose. He laughs through it.
+  Nothing can hurt him or stop it. Ruth says his name; the bartender says to call an ambulance; the guests run. At its end the hall music
+  stops.
+- **The first rush.** It looks round the room, roars once, and dances a step. Then it charges the furniture. Anyone in the way is knocked
+  aside, not hurt.
+- **The hunt.** The bartender tries to calm it and is thrown across the bar. Ruth calls to it and hides.
+  - It hunts the readers in the hall that it sees or hears. It stalks, winds up and charges in a straight line, lunges when close, and
+    tears at what it cannot reach. Its charge hits for nine and its lunge for seven.
+  - A reader who sprints is heard. Knocking the pans over in the kitchen is heard from across the room and draws it there.
+  - The speakers keep playing until it smashes each one; the music goes one speaker at a time.
+  - Now it can be hurt, and killed.
+- **Stopping.** It stops for Ruth when she is near, for someone holding his jacket, or for a reader it knew who has not hurt it. It looks
+  at them as if it knew them, makes a small noise, and goes on.
+- **The wall.** After long enough (sooner when nobody is left in the hall, or it is badly hurt) it goes through the east wall. It stops
+  at the trees, looks back, and runs into them.
+- **After.** If it was killed, it lies where it fell and Ruth kneels by it. If it went into the woods, Ruth walks to the hole it left.
+  "Danny?" If his jacket is still in the club, she says "Your coat's still here."
+
+## The jacket and the receipt
+
+- While his jacket is over his chair, a hand on it takes it: "Daniel's jacket", dark wool to wear or hold, and in its inside pocket a
+  receipt with a note to Ruth on the back. He has booked them a table for Saturday.
+- If it breaks his chair with the jacket still on it, the jacket falls to the floor and can be picked up there.
+- It stops for a reader holding the jacket. If it finds the jacket on the floor, it picks it up. A reader can give it to Ruth after.
+
+## Getting out
+
+- The House's door in the lobby is always the way back.
+- The service door is behind the crates. Each crate can be dragged aside, loudly. Leaving that way before the change is leaving early.
+- An arm round Ruth or the bartender (talk to them, within three blocks) brings them along behind a reader. The bartender, once hurt, is
+  slow, and so is whoever has him. Bringing either out of the hall counts as helping.
+- From the change on, a table can be turned over for cover.
+
+## The endings
+
+Each reader's ending is set when they step out onto the back lot.
+
+- **Helped** (`helped`). They got Ruth or the bartender out.
+- **Killed** (`killed`). Otherwise, if it was killed and they had hurt it.
+- **Saw him go** (`saw_him_go`). Otherwise, if they saw it go through the wall.
+- **Left early** (`left_early`). Otherwise, if they were out before the change.
+- **Got out** (`got_out`). Otherwise.
+
+## The account (`GoodNightTexts.account`)
+
+The club, the bar closing, and Daniel dancing badly with his wife; a drink, if they had one; dancing with Ruth, or talking to them; what
+he said before the change and that they saw all of it; the room broken and the music stopping one speaker at a time; its stopping for
+someone as if it knew them; the receipt, if they read it; and their ending, with Ruth's line about his coat if they heard it.
+
+## Daniel (`DanielEntity`, `DanielModel`, `GoodNightBeast`)
+
+- One entity and one rig carry the man, the change and the beast; the model never swaps. The man's parts stretch and fade as the beast's
+  grow, in order: the right side first, then the body, then the head.
+- The beast is lean and leans forward, with long arms, tapered claws, a narrow head with both rows of teeth, small dark eyes, and the torn
+  pale shirt, trousers and belt still on it.
+- `tools/draw_daniel.py` writes the rig and its skin, and checks them with `--check`.
+- Ruth, the bartender and the three guests are the House's people, with skins painted by `tools/paint_character_skins.py`.
+
+## Sound
+
+`tools/generate_good_night_out_audio.py` writes the hall music, the pressure music after the change, his laugh, the change, his
+breathing, snarl, roar and whimper, things smashing, a speaker going, the woods, and the till, and checks them with `--check`. Music is
+sent to each reader from each speaker still standing.
+
+## More than one reader
+
+- The club, the evening and Daniel are shared. Each reader's record, and their ending, is their own.
+- It hunts only readers in the hall, never one in creative mode, and never a companion.
+- Ruth dances with one reader at a time. Each reader who danced with her or had a drink is someone it knew.
+- Only one reader can have an arm round Ruth or the bartender at a time; the second is told someone already has.
+- The jacket is in one reader's hands at a time. Ruth's line about the coat is heard by each reader near her.
+- Each reader's ending depends on what they did: of two readers on the back lot after it was killed, only one who hurt it killed it.
+- A companion is fond of Daniel at first, uneasy as he turns, and after that stays behind its reader, away from him, warning. It is never
+  set on him and never harmed by him.
+- After two minutes with nobody in the club, everything is put back, ready for a new evening.
+
+## Wiring
+
+Witness line, advancement (`account/good_night_out`, a jukebox), the stair figure ("a woman in a green dress from the social club"),
+Pell's forged line, the door bleed (the hall music through a wall), the miniature note, the together line ("%s was at the club with
+me."), and the onward door at the south end of the back lot. `tools/draw_good_night_out.py` draws the club's things and checks them
+with `--check`.
+
+A folding chair is only sat in while it is bare. A chair with his jacket over it gives the jacket to a hand instead.
+
+## Tests
+
+`GoodNightOutTests`: the wiring and the depth it is dealt from, with a hint that does not give it away; the club built and the evening
+begun with everyone there and Daniel unhurt by a blow; a drink and a dance with Ruth; the jacket over his chair and the receipt in it;
+the change, which nothing can interrupt, tearing the stage; the hunt going after a reader it sees and hurting them, and hearing the
+pans; its stopping for Ruth; killing it; the wall and the woods, and Ruth's line about the coat; getting Ruth out; leaving early by the
+crates; two readers and a dog; and the club put back. Each was seen to fail with its behavior switched off. The tests caught three faults
+before release: a chair with the jacket over it sat the reader down instead of giving them the jacket; Ruth stayed hidden after
+everything was over instead of going to him or to the wall; and dancing with a reader who faced a wall walked her into it. The group,
+cast and together sweeps have a Good Night Out case.

@@ -161,6 +161,9 @@ public final class WitnessAccount {
         // came down onto the far one, once the reader is out of the train on the platform they were crossing to.
         // 0.4.809 (docs/NIGHT_COLLECTION_0_4_809.md): resolved by the account on the alley wall, once the reader has gone into the alley past
         // number 7: with the bins back, with something let out of the truck, or walking away while it still worked.
+        // 0.4.810 (docs/GOOD_NIGHT_OUT_0_4_810.md): resolved by the account by the onward door on the back lot, once the reader has stepped
+        // out of the club: having got someone out, having killed him, having seen him go into the trees, or simply having got out.
+        GOOD_NIGHT_OUT("good_night_out","A good night out","survival","I was in a social club at closing time. A man danced with his wife and said he felt better than he had in years."),
         NIGHT_COLLECTION("night_collection","The night collection","understanding","I walked down a dark street while a refuse truck worked its way along it. Something inside the truck answered every house."),
         OTHER_PLATFORM("other_platform","The other platform","survival","I came down onto an empty platform. Across the line somebody stood under a broken light, and the only way across was through the train."),
         REPAIR_VISIT("repair_visit","The repair visit","understanding","I went to a row house to mend a leak. Every repair I made moved the water somewhere else, and the tenant kept moving dinner."),

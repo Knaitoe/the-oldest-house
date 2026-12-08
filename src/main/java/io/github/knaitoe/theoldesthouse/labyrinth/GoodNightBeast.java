@@ -1,0 +1,293 @@
+package io.github.knaitoe.theoldesthouse.labyrinth;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * 0.4.810, A Good Night Out (GoodNightOut): the thing Daniel became, and what it does with the room.
+ * <p>
+ * It is not a monster in a corridor. It is an animal that has just found out how strong it is, in a room full of furniture, and it does
+ * not stay still. It goes after what it can see, then what it can hear, then the smell of whoever is bleeding. It winds up and charges
+ * through whatever is between it and what it wants, and a charge that meets the wall leaves it staggering; close up, it lunges. When it
+ * cannot reach what it wants it tears at what is near. Now and then it stops, for Ruth, for someone holding or wearing his jacket, or for
+ * someone who sat and drank with him, and looks at them as if it knew them, and makes a small noise, and goes on.
+ * <p>
+ * It never goes for a companion animal. It never leaves the hall until it goes through the east wall, and then it does not come back.
+ */
+public final class GoodNightBeast {
+    private GoodNightBeast(){}
+    /** What it is doing. */
+    public static final int PROWL=0,STALK=1,WINDUP=2,CHARGE=3,LUNGE=4,RECOVER=5,TEAR=6,RECOGNIZE=7,HANDLE=8,STAGGER=9;
+    public static final int WINDUP_LEN=18,CHARGE_LEN=22,LUNGE_LEN=12,RECOVER_LEN=26,STAGGER_LEN=44,TEAR_LEN=26,RECOGNIZE_LEN=70,HANDLE_LEN=36,COOLDOWN=500;
+    public static final double CHARGE_SPEED=.62,SIGHT=20,QUIET_SIGHT=9,HEARING=14;
+    public static final float CHARGE_HIT=9,LUNGE_HIT=7;
+
+    // ------------------------------------------------------------------------------------------------ things broken
+    /** A group of the club's things broken, with the noise and the splinters, for everyone near. A smashed speaker plays nothing more;
+     *  his chair broken with the jacket over it leaves the jacket on the floor. */
+    public static boolean smash(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,int g){
+        if(g<0||GoodNightOut.broken(t,g))return false;var gr=ClubSite.GROUPS.get(g);
+        if(gr.kind()==ClubSite.Kind.CRATE&&GoodNightOut.groupStage(t,g)>=2)return false;
+        ClubSite.breakGroup(l,b,g);GoodNightOut.groupStage(t,g,gr.kind()==ClubSite.Kind.TABLE?2:1);
+        var at=new Vec3(b.getX()+gr.centre().x,b.getY()+.8,b.getZ()+gr.centre().z);
+        l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.DARK_OAK_PLANKS.defaultBlockState()),at.x,at.y,at.z,24,.5,.5,.5,.18);
+        GoodNightOut.sound(group,at,GoodNightRegistry.SMASH.get(),1.1F,.85F+l.random.nextFloat()*.3F);
+        if(gr.kind()==ClubSite.Kind.SPEAKER){GoodNightOut.sound(group,at,GoodNightRegistry.SPEAKER.get(),1.2F,1F);GoodNightOut.speakerGone(t,group);}
+        if(g==ClubSite.HIS_CHAIR_GROUP&&"chair".equals(t.getString("Coat"))){
+            var drop=ClubSite.HIS_CHAIR.west();if(l.getBlockState(b.offset(drop)).isAir())l.setBlock(b.offset(drop),ClubBlock.of(ClubBlock.Kind.COAT,Direction.NORTH),3);
+            t.putString("Coat","floor");t.putLong("CoatAt",drop.asLong());}
+        if(gr.kind()==ClubSite.Kind.DOOR)GoodNightOut.sound(group,at,SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR,1F,.8F);
+        return true;
+    }
+    /** The nearest group still whole within reach of a point, of the kinds that can be broken by hand, or -1. */
+    static int nearestWhole(CompoundTag t,Vec3 r,double reach,boolean speakersOnly){
+        int best=-1;double far=reach;
+        for(int g=0;g<ClubSite.GROUPS.size();g++){var gr=ClubSite.GROUPS.get(g);var k=gr.kind();
+            if(k==ClubSite.Kind.BREACH||k==ClubSite.Kind.STAGE||k==ClubSite.Kind.CRATE||k==ClubSite.Kind.PANS)continue;if(speakersOnly&&k!=ClubSite.Kind.SPEAKER)continue;
+            if(GoodNightOut.broken(t,g))continue;var c=gr.centre();double d=Math.hypot(c.x-r.x,c.z-r.z);if(d<far){far=d;best=g;}}
+        return best;
+    }
+
+    // ------------------------------------------------------------------------------------------------ the joy
+    /** Just changed: it looks at its hands, roars, takes a step of the dance it was doing, and then runs through the furniture. It hurts
+     *  nobody yet; whoever is in its way is knocked aside. */
+    static void euphoria(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,@Nullable DanielEntity d,int c){
+        if(d==null)return;var r=GoodNightOut.rel(d,b);
+        if(c<60){d.getNavigation().stop();d.act(DanielEntity.EXAMINE);return;}
+        if(c==60){d.act(DanielEntity.STAND);GoodNightOut.sound(group,d.position().add(0,2,0),GoodNightRegistry.ROAR.get(),2F,1F);for(var q:group)GoodNightOut.cue(q,GoodNightTexts.WARNING);return;}
+        if(c<100){d.act(DanielEntity.DANCE_STEP);return;}
+        if(d.mind!=CHARGE){
+            // Its next thing to run through: the nearest whole table, chair or partition it is not already beside.
+            int best=-1;double far=1e9;
+            for(int g=0;g<ClubSite.GROUPS.size();g++){var k=ClubSite.GROUPS.get(g).kind();if(k!=ClubSite.Kind.TABLE&&k!=ClubSite.Kind.CHAIR&&k!=ClubSite.Kind.PARTITION)continue;
+                if(GoodNightOut.broken(t,g))continue;var cc=ClubSite.GROUPS.get(g).centre();double dd=Math.hypot(cc.x-r.x,cc.z-r.z);if(dd>2&&dd<far){far=dd;best=g;}}
+            if(best<0){d.act(DanielEntity.STAND);return;}
+            var to=ClubSite.GROUPS.get(best).centre();start(d,new Vec3(to.x-r.x,0,to.z-r.z));
+        }
+        if(!chargeStep(l,b,t,group,d,false)){d.mind=PROWL;d.mindTicks=0;}
+    }
+
+    // ------------------------------------------------------------------------------------------------ the hunt
+    /** Someone it might go after: a reader in the hall (never in the lobby, never outside), or Ruth or the bartender while they are in the room. */
+    record Prey(@Nullable ServerPlayer reader,@Nullable LiteraryActor actor,int phase){
+        Entity entity(){return reader!=null?reader:actor;}
+        UUID id(){return entity().getUUID();}
+    }
+    static List<Prey> prey(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
+        var out=new ArrayList<Prey>();
+        for(var q:group){if(q.isCreative()||!q.isAlive())continue;var r=GoodNightOut.rel(q,b);if(ClubSite.inHall(r)&&!ClubSite.inLobby(r))out.add(new Prey(q,null,0));}
+        for(int phase:new int[]{GoodNightPeople.RUTH,GoodNightPeople.BARMAN}){int s=GoodNightPeople.state(t,phase);if(s==GoodNightPeople.DEAD||s==GoodNightPeople.GONE||s==GoodNightPeople.OUT)continue;
+            var a=GoodNightPeople.find(l,b,phase);if(a!=null&&ClubSite.inHall(GoodNightPeople.rel(a,b)))out.add(new Prey(null,a,phase));}
+        return out;
+    }
+    /** Whether it can see someone: in its line of sight and near enough; someone crouched and still is only seen close. */
+    static boolean sees(DanielEntity d,Entity e){
+        double range=e instanceof ServerPlayer p&&p.isCrouching()?QUIET_SIGHT:SIGHT;
+        return d.distanceTo(e)<range&&d.hasLineOfSight(e);
+    }
+    /** Bleeding: a reader below half their health, or the bartender after the bar, can be followed without being seen or heard. */
+    static boolean bleeding(CompoundTag t,Prey p){return p.reader()!=null?p.reader().getHealth()<p.reader().getMaxHealth()*.5F:GoodNightPeople.rec(t,p.phase()).getBoolean("Hurt");}
+    /** Who to go after: someone it sees, nearest first, readers before Ruth and the bartender, and the one it was already after unless
+     *  someone else is much nearer. */
+    static @Nullable Prey choose(DanielEntity d,CompoundTag t,List<Prey> all){
+        Prey best=null;double score=1e9;
+        for(var p:all){var e=p.entity();boolean seen=sees(d,e),blood=bleeding(t,p)&&d.distanceTo(e)<24;if(!seen&&!blood)continue;
+            double s=d.distanceTo(e)+(p.actor()!=null?6:0)-(p.id().equals(d.target)?4:0)+(seen?0:5);
+            if(p.actor()!=null&&p.phase()==GoodNightPeople.RUTH&&d.recognizeCooldown==0)continue;
+            if(s<score){score=s;best=p;}}
+        return best;
+    }
+    static @Nullable Prey find(List<Prey> all,@Nullable UUID id){if(id==null)return null;for(var p:all)if(p.id().equals(id))return p;return null;}
+    static void mind(DanielEntity d,int m){d.mind=m;d.mindTicks=0;}
+    static void face(DanielEntity d,Vec3 at){float y=(float)(Math.atan2(at.z-d.getZ(),at.x-d.getX())*180/Math.PI)-90;d.setYRot(y);d.setYBodyRot(y);d.setYHeadRot(y);}
+    /** Whether someone near it is someone it knew: Ruth; a reader holding or wearing his jacket; a reader who sat with him and has not
+     *  hurt it. */
+    static @Nullable Entity known(ServerLevel l,BlockPos b,CompoundTag t,DanielEntity d,List<ServerPlayer> group){
+        var ruth=GoodNightPeople.find(l,b,GoodNightPeople.RUTH);
+        if(ruth!=null&&GoodNightPeople.alive(t,GoodNightPeople.RUTH)&&GoodNightPeople.state(t,GoodNightPeople.RUTH)!=GoodNightPeople.OUT&&d.distanceTo(ruth)<5&&d.hasLineOfSight(ruth))return ruth;
+        for(var q:group){if(!q.isAlive()||q.isCreative())continue;double near=d.distanceTo(q);
+            if(GoodNightOut.withCoat(q)&&near<6&&d.hasLineOfSight(q))return q;
+            if(GoodNightOut.familiar(t,q.getUUID())&&!d.hurtBy.contains(q.getUUID())&&near<4&&d.hasLineOfSight(q))return q;}
+        return null;
+    }
+
+    static void rampage(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,DanielEntity d,int c){
+        var r=GoodNightOut.rel(d,b);d.mindTicks++;if(d.recognizeCooldown>0)d.recognizeCooldown--;if(d.heardTicks>0)d.heardTicks--;
+        keepInside(d,b);
+        var all=prey(l,b,t,group);t.putInt("Prey",all.size());
+        // Hearing: anyone running in the hall.
+        for(var q:group)if(q.isSprinting()&&d.distanceTo(q)<HEARING){var qr=GoodNightOut.rel(q,b);if(ClubSite.inHall(qr)){d.heard=new Vec3(qr.x,0,qr.z);d.heardTicks=80;}}
+        if(c%55==0)GoodNightOut.sound(group,d.position().add(0,1.8,0),GoodNightRegistry.BREATH.get(),.9F,.9F+l.random.nextFloat()*.2F);
+        switch(d.mind){
+            case WINDUP->{var p=find(all,d.target);if(p!=null)face(d,p.entity().position());d.act(DanielEntity.WINDUP);d.getNavigation().stop();
+                if(d.mindTicks==2)GoodNightOut.sound(group,d.position().add(0,1.8,0),GoodNightRegistry.SNARL.get(),1.3F,.9F);
+                if(d.mindTicks>=WINDUP_LEN){if(p==null){mind(d,PROWL);return;}var to=p.entity().position();start(d,new Vec3(to.x-d.getX(),0,to.z-d.getZ()));}
+                return;}
+            case CHARGE->{if(!chargeStep(l,b,t,group,d,true)&&d.mind==CHARGE){mind(d,RECOVER);}return;}
+            case LUNGE->{var p=find(all,d.target);d.act(DanielEntity.LUNGE);d.getNavigation().stop();if(p!=null)face(d,p.entity().position());
+                if(d.mindTicks==6&&p!=null&&d.distanceTo(p.entity())<3.2&&d.hasLineOfSight(p.entity()))hit(l,b,t,group,d,p,LUNGE_HIT);
+                if(d.mindTicks>=LUNGE_LEN)mind(d,RECOVER);return;}
+            case RECOVER->{d.act(DanielEntity.STAND);d.getNavigation().stop();if(d.mindTicks>=RECOVER_LEN)mind(d,STALK);return;}
+            case STAGGER->{d.act(DanielEntity.STAGGER);d.getNavigation().stop();if(d.mindTicks>=STAGGER_LEN)mind(d,STALK);return;}
+            case TEAR->{d.act(DanielEntity.TEAR);d.getNavigation().stop();int g=t.getInt("Tearing");if(g>=0&&g<ClubSite.GROUPS.size())face(d,new Vec3(b.getX()+ClubSite.GROUPS.get(g).centre().x,d.getY(),b.getZ()+ClubSite.GROUPS.get(g).centre().z));
+                if(d.mindTicks>=TEAR_LEN){smash(l,b,t,group,g);d.frustration=0;mind(d,PROWL);}return;}
+            case HANDLE->{d.act(DanielEntity.HANDLE);d.getNavigation().stop();face(d,new Vec3(b.getX()+ClubSite.KITCHEN_DOOR_CELL.getX()+.5,d.getY(),b.getZ()+ClubSite.KITCHEN_DOOR_CELL.getZ()+.5));
+                if(d.mindTicks%12==1)GoodNightOut.sound(group,Vec3.atCenterOf(b.offset(ClubSite.KITCHEN_DOOR_CELL)),SoundEvents.WOODEN_DOOR_CLOSE,.8F,.7F);
+                if(d.mindTicks>=HANDLE_LEN){smash(l,b,t,group,ClubSite.DOOR_GROUP);mind(d,STALK);}return;}
+            case RECOGNIZE->{d.act(DanielEntity.RECOGNIZE);d.getNavigation().stop();var who=known(l,b,t,d,group);if(who!=null)face(d,who.position());
+                if(d.mindTicks==RECOGNIZE_LEN/2){GoodNightOut.sound(group,d.position().add(0,1.8,0),GoodNightRegistry.WHIMPER.get(),1F,1F);d.act(DanielEntity.WHIMPER);
+                    for(var q:group)if(q.distanceTo(d)<16){var own=GoodNightOut.own(q);if(!own.getBoolean("Recognized")){own.putBoolean("Recognized",true);GoodNightOut.save(q,own);}}}
+                if(d.mindTicks>=RECOGNIZE_LEN){d.recognizeCooldown=COOLDOWN;d.target=null;mind(d,PROWL);}return;}
+            default->{}
+        }
+        // Prowling or stalking: is someone it knew in front of it?
+        if(d.recognizeCooldown==0){var who=known(l,b,t,d,group);if(who!=null){mind(d,RECOGNIZE);d.target=null;return;}}
+        // His jacket on the floor, in front of it: it stops and picks it up, and carries it.
+        if("floor".equals(t.getString("Coat"))&&!d.holding()&&t.contains("CoatAt")){var at=BlockPos.of(t.getLong("CoatAt"));
+            if(Math.hypot(at.getX()+.5-r.x,at.getZ()+.5-r.z)<1.8&&ClubBlock.is(l.getBlockState(b.offset(at)),ClubBlock.Kind.COAT)){l.setBlock(b.offset(at),Blocks.AIR.defaultBlockState(),3);d.holding(true);t.putString("Coat","his");
+                d.recognizeCooldown=0;mind(d,RECOGNIZE);return;}}
+        var p=choose(d,t,all);
+        if(p!=null){d.target=p.id();var e=p.entity();var er=e.position().subtract(b.getX(),b.getY(),b.getZ());double near=d.distanceTo(e);boolean seen=sees(d,e);mind(d,d.mind==STALK?STALK:STALK);d.mindTicks=Math.max(d.mindTicks,1);
+            d.heard=new Vec3(er.x,0,er.z);d.heardTicks=Math.max(d.heardTicks,40);
+            // Behind the kitchen door: it tries the handle, then tears it out.
+            if(ClubSite.inKitchen(er)&&!ClubSite.inKitchen(r)&&!GoodNightOut.broken(t,ClubSite.DOOR_GROUP)){
+                if(GoodNightOut.near(d,b,ClubSite.KITCHEN_DOOR,1.6)){mind(d,HANDLE);return;}
+                d.act(DanielEntity.PROWL);GoodNightOut.moveDaniel(d,b,ClubSite.KITCHEN_DOOR,1.15);frustrated(l,b,t,d,r);return;}
+            if(seen&&near<2.6){mind(d,LUNGE);return;}
+            if(seen&&near>=4.5&&near<14&&d.mindTicks>20&&l.random.nextInt(4)==0){mind(d,WINDUP);return;}
+            d.act(DanielEntity.STALK);d.getNavigation().moveTo(e,seen?1.25:1.05);frustrated(l,b,t,d,r);return;
+        }
+        d.target=null;
+        // Something heard: it goes to see.
+        if(d.heardTicks>0){d.act(DanielEntity.PROWL);GoodNightOut.moveDaniel(d,b,d.heard,1.05);if(GoodNightOut.near(d,b,d.heard,1.2))d.heardTicks=0;frustrated(l,b,t,d,r);return;}
+        // Nothing: it goes for the music.
+        int speaker=nearestWhole(t,r,60,true);
+        if(speaker>=0){var at=ClubSite.GROUPS.get(speaker).centre();if(GoodNightOut.near(d,b,at,2.2)){t.putInt("Tearing",speaker);mind(d,TEAR);return;}
+            d.act(DanielEntity.PROWL);GoodNightOut.moveDaniel(d,b,at,1);frustrated(l,b,t,d,r);return;}
+        // And when the music is gone, it wanders.
+        if(d.getNavigation().isDone()){var to=ClubSite.NODES[l.random.nextInt(ClubSite.NODES.length)];if(ClubSite.inHall(to)&&!ClubSite.inLobby(to))GoodNightOut.moveDaniel(d,b,to,.9);}
+        d.act(DanielEntity.PROWL);
+    }
+    /** Not getting anywhere: after three seconds it tears at whatever is nearest; with nothing near, it gives up on what it was after. */
+    static void frustrated(ServerLevel l,BlockPos b,CompoundTag t,DanielEntity d,Vec3 r){
+        if(d.lastPos.distanceTo(d.position())<.04&&!d.getNavigation().isDone()||d.getNavigation().isStuck())d.frustration++;else d.frustration=Math.max(0,d.frustration-1);
+        d.lastPos=d.position();
+        if(d.frustration>=60){int g=nearestWhole(t,r,3.5,false);d.frustration=0;if(g>=0){t.putInt("Tearing",g);mind(d,TEAR);}else{d.target=null;d.heardTicks=0;d.getNavigation().stop();}}
+    }
+    /** It does not leave the hall (not into the lobby, not through the service door) until it goes through the wall. */
+    static void keepInside(DanielEntity d,BlockPos b){
+        var r=GoodNightOut.rel(d,b);double x=Math.max(ClubSite.X0+.6,Math.min(ClubSite.X1+.4,r.x)),z=Math.max(ClubSite.Z0+.6,Math.min(ClubSite.Z1+.4,r.z));
+        if(x!=r.x||z!=r.z){d.setPos(b.getX()+x,d.getY(),b.getZ()+z);d.getNavigation().stop();}
+    }
+
+    // ------------------------------------------------------------------------------------------------ the charge
+    static void start(DanielEntity d,Vec3 toward){
+        var dir=toward.lengthSqr()<1e-4?Vec3.directionFromRotation(0,d.getYRot()):toward.normalize();d.charge=dir;d.strike++;d.struck.clear();mind(d,CHARGE);d.act(DanielEntity.CHARGE_RUN);d.getNavigation().stop();
+        face(d,d.position().add(dir));
+    }
+    /** One tick of a charge: straight on, breaking what it runs into; striking each person in its way once (or, in its joy, only knocking
+     *  them aside); stopping against the wall, staggered. False when the charge is over. */
+    static boolean chargeStep(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,DanielEntity d,boolean hunting){
+        d.act(DanielEntity.CHARGE_RUN);var dir=d.charge;
+        if(d.mindTicks>=CHARGE_LEN){d.setDeltaMovement(Vec3.ZERO);return false;}
+        d.mindTicks++;
+        // Whatever is just ahead of it, broken.
+        boolean broke=false;var ahead=d.position().add(dir.scale(.9));
+        for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)for(int y=0;y<=1;y++){
+            var cell=BlockPos.containing(ahead.x+dx*.5,d.getY()+y,ahead.z+dz*.5).subtract(b);int g=ClubSite.group(cell);
+            if(g>=0){var k=ClubSite.GROUPS.get(g).kind();if(k!=ClubSite.Kind.BREACH&&k!=ClubSite.Kind.CRATE&&smash(l,b,t,group,g))broke=true;}}
+        var before=d.position();
+        d.setDeltaMovement(dir.x*CHARGE_SPEED,d.getDeltaMovement().y,dir.z*CHARGE_SPEED);d.move(net.minecraft.world.entity.MoverType.SELF,d.getDeltaMovement());
+        keepInside(d,b);
+        // People in its way.
+        for(var p:prey(l,b,t,group)){var e=p.entity();if(d.struck.contains(p.id())||e.distanceTo(d)>1.6)continue;d.struck.add(p.id());
+            if(hunting)hit(l,b,t,group,d,p,CHARGE_HIT);else knock(e,d,.8);}
+        if(d.position().distanceTo(before)<.15&&!broke&&d.mindTicks>2){
+            GoodNightOut.sound(group,d.position().add(0,1,0),SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,1F,.6F);d.setDeltaMovement(Vec3.ZERO);
+            if(hunting)mind(d,STAGGER);return false;}
+        return true;
+    }
+    static void knock(Entity e,DanielEntity d,double strength){
+        var away=e.position().subtract(d.position()).multiply(1,0,1);if(away.lengthSqr()<1e-4)away=d.charge;away=away.normalize();
+        if(e instanceof ServerPlayer p){p.knockback(strength,-away.x,-away.z);p.hurtMarked=true;}
+    }
+    /** Struck: a reader is hurt and thrown; Ruth or the bartender are hurt, and a second blow kills them. */
+    static void hit(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,DanielEntity d,Prey p,float damage){
+        GoodNightOut.sound(group,d.position().add(0,1.5,0),GoodNightRegistry.SNARL.get(),1.2F,1.1F);
+        if(p.reader()!=null){p.reader().hurt(l.damageSources().mobAttack(d),damage);knock(p.reader(),d,1.3);return;}
+        if(p.actor()!=null)GoodNightPeople.struck(l,b,t,p.phase(),p.actor(),group);
+    }
+
+    // ------------------------------------------------------------------------------------------------ the wall
+    /** Long enough: two to three minutes; sooner when there is nobody left in the room for it, or when it is badly hurt. */
+    static boolean breachDue(CompoundTag t,DanielEntity d,int c){
+        if(t.getBoolean("Killed"))return false;
+        if(c>=GoodNightOut.RAMPAGE_MAX)return true;
+        if(c>=GoodNightOut.RAMPAGE_MIN&&d.mind!=CHARGE&&d.mind!=LUNGE)return true;
+        if(c>=600&&t.getInt("Prey")==0&&d.mind==PROWL)return true;
+        return c>=1200&&d.getHealth()<d.getMaxHealth()*.3F&&d.mind!=CHARGE;
+    }
+    static final Vec3 EDGE=new Vec3(18.2,0,-20.5),DEEP=new Vec3(30.5,0,-20.5);
+    /** Through the east wall; to the fence at the edge of the trees, where it stops and looks; then into the trees, and gone. */
+    static void breach(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,@Nullable DanielEntity d,int c){
+        if(d==null){if(t.getBoolean("Gone")||c>40){t.putBoolean("Gone",true);GoodNightOut.next(t,GoodNightOut.AFTER);}return;}
+        if(d.dead())return;
+        var r=GoodNightOut.rel(d,b);int stage=t.getInt("BreachStage");
+        switch(stage){
+            case 0->{d.act(DanielEntity.RUN);GoodNightOut.moveDaniel(d,b,ClubSite.BREACH_IN,1.3);if(r.x<ClubSite.X1+1)keepInside(d,b);
+                if(GoodNightOut.near(d,b,ClubSite.BREACH_IN,1.6)||c>300){if(c>300)d.setPos(b.getX()+ClubSite.BREACH_IN.x,d.getY(),b.getZ()+ClubSite.BREACH_IN.z);t.putInt("BreachStage",1);t.putInt("BreachAt",c);}}
+            case 1->{d.getNavigation().stop();face(d,new Vec3(b.getX()+16,d.getY(),b.getZ()-20.5));d.act(DanielEntity.WINDUP);
+                if(c-t.getInt("BreachAt")>=WINDUP_LEN){smash(l,b,t,group,ClubSite.BREACH_GROUP);t.putBoolean("Breached",true);
+                    var at=new Vec3(b.getX()+13.5,b.getY()+1.5,b.getZ()-20.5);l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.BRICKS.defaultBlockState()),at.x,at.y,at.z,60,.6,1,1.2,.2);
+                    GoodNightOut.sound(group,at,SoundEvents.GENERIC_EXPLODE.value(),.9F,.7F);GoodNightOut.stopMusic(group,GoodNightRegistry.PRESSURE.get());
+                    // The jacket it was carrying, dropped where it went through.
+                    if(d.holding()){d.holding(false);var drop=new BlockPos(12,0,-20);if(l.getBlockState(b.offset(drop)).isAir()){l.setBlock(b.offset(drop),ClubBlock.of(ClubBlock.Kind.COAT,Direction.EAST),3);t.putString("Coat","floor");t.putLong("CoatAt",drop.asLong());}}
+                    t.putInt("BreachStage",2);t.putInt("BreachAt",c);}}
+            case 2->{d.act(DanielEntity.RUN);move(d,b,EDGE,.32);if(GoodNightOut.near(d,b,EDGE,.8)||c-t.getInt("BreachAt")>160){t.putInt("BreachStage",3);t.putInt("BreachAt",c);}}
+            case 3->{d.getNavigation().stop();d.setDeltaMovement(Vec3.ZERO);face(d,new Vec3(b.getX()+DEEP.x,d.getY(),b.getZ()+DEEP.z));d.act(DanielEntity.STAND);
+                if(c-t.getInt("BreachAt")==30)GoodNightOut.sound(group,d.position().add(0,2,0),GoodNightRegistry.BREATH.get(),1F,.8F);
+                if(c-t.getInt("BreachAt")>=80){t.putInt("BreachStage",4);t.putInt("BreachAt",c);GoodNightOut.sound(group,d.position(),GoodNightRegistry.WOODS.get(),1.4F,1F);}}
+            default->{d.act(DanielEntity.RUN);move(d,b,DEEP,.42);
+                if(GoodNightOut.near(d,b,DEEP,1.2)||c-t.getInt("BreachAt")>120){d.discard();t.putBoolean("Gone",true);t.putString("Daniel","");GoodNightOut.next(t,GoodNightOut.AFTER);}}
+        }
+    }
+    /** Straight there, on its own feet: outside, through rubble, the fence gap and between the trees. */
+    static void move(DanielEntity d,BlockPos b,Vec3 to,double speed){
+        var r=GoodNightOut.rel(d,b);var dir=new Vec3(to.x-r.x,0,to.z-r.z);if(dir.lengthSqr()<.01)return;dir=dir.normalize();
+        face(d,d.position().add(dir));d.getNavigation().stop();d.setDeltaMovement(dir.x*speed,d.getDeltaMovement().y,dir.z*speed);
+    }
+
+    // ------------------------------------------------------------------------------------------------ hurt, and killed
+    /** Hurt by someone: it turns on them. */
+    static void hurt(DanielEntity d,DamageSource source,float amount){
+        if(!(source.getEntity() instanceof ServerPlayer p))return;
+        d.aggression++;if(d.mind==PROWL||d.mind==STALK||d.mind==RECOGNIZE){d.target=p.getUUID();mind(d,STALK);d.mindTicks=21;}
+        if(d.level() instanceof ServerLevel l&&l.random.nextInt(2)==0)d.playSound(GoodNightRegistry.SNARL.get(),1.2F,1.2F);
+    }
+    /** Killed: it goes down where it is and lies there. The music, what is left of it, stops. */
+    static void killed(DanielEntity d,DamageSource source){
+        if(!(d.level() instanceof ServerLevel l)||d.dead())return;
+        if(source.getEntity() instanceof ServerPlayer p)d.hurtBy.add(p.getUUID());
+        d.form(DanielEntity.DEAD);d.act(DanielEntity.LIE);d.holding(false);d.getNavigation().stop();d.setDeltaMovement(Vec3.ZERO);d.setHealth(1);d.mind=PROWL;d.target=null;
+        d.playSound(GoodNightRegistry.WHIMPER.get(),1.4F,.7F);
+        var t=GoodNightOut.world(l.getServer());if(!t.contains("Base"))return;var b=BlockPos.of(t.getLong("Base"));
+        var group=GoodNightOut.group(l.getServer(),b);
+        GoodNightOut.stopMusic(group,GoodNightRegistry.PRESSURE.get());GoodNightOut.stopMusic(group,GoodNightRegistry.HALL.get());
+        t.putBoolean("Killed",true);t.putFloat("DHealth",1);if(t.getInt("Phase")<GoodNightOut.AFTER)GoodNightOut.next(t,GoodNightOut.AFTER);
+        GoodNightOut.world(l.getServer(),t);
+    }
+}

@@ -1,0 +1,282 @@
+package io.github.knaitoe.theoldesthouse.client;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.DanielEntity;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.geom.*;
+import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+
+/**
+ * 0.4.810, A Good Night Out (GoodNightOut, docs/GOOD_NIGHT_OUT_0_4_810.md): Daniel as one rig, the man and the thing he becomes.
+ * <p>
+ * Every joint (hips, body, neck, head, jaw, ears, shoulders, elbows, wrists, fingers, claws, knees, ankles) carries two sets of boxes:
+ * the man's ({@code man_}) and the beast's ({@code beast_}). As {@link DanielEntity#change()} goes from 0 to 1 the joints move from the
+ * man's places to the beast's, the beast's boxes grow out through the man's clothes, and the man's are stretched and then gone. The
+ * right side goes first, and the jaw last. There is no swap and no cut: whatever is drawn is him partway.
+ * <p>
+ * tools/draw_daniel.py is the one place the boxes and the two sets of joint places are written down: it draws the skin
+ * (textures/entity/daniel.png) and writes the parts and the joint table between the marked lines below. How the joints move is written
+ * here by hand.
+ */
+public final class DanielModel extends HierarchicalModel<DanielEntity> {
+    public static final ModelLayerLocation LAYER=new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"daniel"),"main");
+    public static final ResourceLocation SKIN=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/entity/daniel.png");
+    private final ModelPart root;
+    private final ModelPart[] joints=new ModelPart[JOINTS.length];
+    private final Map<String,ModelPart> named=new HashMap<>();
+    private final List<ModelPart> man=new ArrayList<>(),beast=new ArrayList<>(),jacket=new ArrayList<>(),rightBeast=new ArrayList<>(),headBeast=new ArrayList<>();
+    private ModelPart held;
+    private final ModelPart hips,body,neck,head,jaw,rightArm,leftArm,rightForearm,leftForearm,rightHand,leftHand,rightFingers,leftFingers,rightClaws,leftClaws,
+        rightLeg,leftLeg,rightShin,leftShin,rightFoot,leftFoot,rightEar,leftEar;
+    public DanielModel(ModelPart baked){
+        root=baked.getChild("root");
+        collect(root,"root");
+        for(int i=0;i<JOINTS.length;i++)joints[i]=named.get(JOINTS[i]);
+        hips=named.get("hips");body=named.get("body");neck=named.get("neck");head=named.get("head");jaw=named.get("jaw");
+        rightArm=named.get("right_arm");leftArm=named.get("left_arm");rightForearm=named.get("right_forearm");leftForearm=named.get("left_forearm");
+        rightHand=named.get("right_hand");leftHand=named.get("left_hand");rightFingers=named.get("right_fingers");leftFingers=named.get("left_fingers");
+        rightClaws=named.get("right_claws");leftClaws=named.get("left_claws");rightLeg=named.get("right_leg");leftLeg=named.get("left_leg");
+        rightShin=named.get("right_shin");leftShin=named.get("left_shin");rightFoot=named.get("right_foot");leftFoot=named.get("left_foot");
+        rightEar=named.get("right_ear");leftEar=named.get("left_ear");
+    }
+    private void collect(ModelPart p,String name){
+        named.put(name,p);
+        if(name.startsWith("man_")){if(name.contains("jacket"))jacket.add(p);else man.add(p);}
+        if(name.startsWith("beast_")){if(name.equals("beast_held"))held=p;else{beast.add(p);if(name.startsWith("beast_right")||name.equals("beast_body"))rightBeast.add(p);if(name.equals("beast_head")||name.equals("beast_jaw")||name.contains("ear"))headBeast.add(p);}}
+        for(String kid:CHILDREN.getOrDefault(name,new String[0]))collect(p.getChild(kid),kid);
+    }
+    @Override public ModelPart root(){return root;}
+
+    public static LayerDefinition createBodyLayer(){
+        MeshDefinition mesh=new MeshDefinition();
+        // <parts: written by tools/draw_daniel.py; change them there>
+        PartDefinition root=mesh.getRoot().addOrReplaceChild("root",CubeListBuilder.create(),PartPose.offset(0,24,0));
+        PartDefinition hips=root.addOrReplaceChild("hips",CubeListBuilder.create(),PartPose.offset(0,-12,0));
+        hips.addOrReplaceChild("man_hips",CubeListBuilder.create().texOffs(120,41).addBox(-4,-1,-2,8,2,4).texOffs(92,41).addBox(-4.5F,-2,-2.5F,9,1,5).texOffs(84,49).addBox(-1,-2.5F,-3,2,2,1),PartPose.offset(0,0,0));
+        hips.addOrReplaceChild("beast_hips",CubeListBuilder.create().texOffs(126,18).addBox(-5,-1,-3.5F,10,4,7).texOffs(16,31).addBox(-5.5F,-2,-4,11,1,8).texOffs(78,49).addBox(-1,-2.5F,-4.6F,2,2,1)
+                .texOffs(54,31).addBox(-5,-4,-3.5F,10,2,7),PartPose.offset(0,0,0));
+        PartDefinition body=hips.addOrReplaceChild("body",CubeListBuilder.create(),PartPose.offset(0,-2,0));
+        body.addOrReplaceChild("man_body",CubeListBuilder.create().texOffs(0,18).addBox(-4,-9,-2,8,9,4),PartPose.offset(0,0,0));
+        body.addOrReplaceChild("man_jacket",CubeListBuilder.create().texOffs(70,0).addBox(-4.5F,-9,-2.5F,9,10,5),PartPose.offset(0,0,0));
+        body.addOrReplaceChild("beast_body",CubeListBuilder.create().texOffs(114,0).addBox(-5.5F,-6,-4,11,6,8).texOffs(0,0).addBox(-7,-14,-5,14,9,9).texOffs(170,0).addBox(-8,-15,-4,16,4,9)
+                .texOffs(84,41).addBox(-1,-18,4,2,5,2).texOffs(84,41).addBox(-1,-14,4.5F,2,5,2).texOffs(84,41).addBox(-1,-9,4.2F,2,5,2)
+                .texOffs(128,31).addBox(-8.5F,-16,-3,3,3,6).mirror().texOffs(128,31).addBox(5.5F,-16,-3,3,3,6).mirror(false).texOffs(0,41).addBox(-6,-10,-5.5F,5,7,1)
+                .texOffs(240,31).addBox(1,-9,-5.5F,5,7,1).texOffs(158,31).addBox(-6,-11,4,12,7,1).texOffs(70,49).addBox(-6,-15,-5.5F,3,2,1).mirror()
+                .texOffs(70,49).addBox(3,-15,-5.5F,3,2,1),PartPose.offset(0,0,0));
+        PartDefinition neck=body.addOrReplaceChild("neck",CubeListBuilder.create(),PartPose.offset(0,-9,0));
+        neck.addOrReplaceChild("man_neck",CubeListBuilder.create().texOffs(30,49).addBox(-1.5F,-1,-1.5F,3,1,3),PartPose.offset(0,0,0));
+        neck.addOrReplaceChild("beast_neck",CubeListBuilder.create().texOffs(24,18).addBox(-3,-4,-3,6,6,6),PartPose.offset(0,0,0));
+        PartDefinition head=neck.addOrReplaceChild("head",CubeListBuilder.create(),PartPose.offset(0,-1,0));
+        head.addOrReplaceChild("man_head",CubeListBuilder.create().texOffs(72,18).addBox(-3,-6,-3,6,6,6).texOffs(180,18).addBox(-3.5F,-7,-3.5F,7,3,7).texOffs(14,49).addBox(-3.5F,-4,2.5F,7,3,1)
+                .texOffs(94,49).addBox(-4,-4,-0.5F,1,2,1).mirror().texOffs(94,49).addBox(3,-4,-0.5F,1,2,1),PartPose.offset(0,0,0));
+        head.addOrReplaceChild("beast_head",CubeListBuilder.create().texOffs(220,0).addBox(-3,-5,-5,6,6,7).texOffs(54,49).addBox(-3.5F,-5,-5.5F,7,2,1).texOffs(12,41).addBox(-4,-3,-4,1,4,4).mirror()
+                .texOffs(12,41).addBox(3,-3,-4,1,4,4).mirror(false).texOffs(88,31).addBox(-2,-2,-11,4,3,6).texOffs(180,41).addBox(-1.5F,-3,-10,3,1,5)
+                .texOffs(98,49).addBox(-1.5F,-2,-11.6F,3,1,1).texOffs(144,41).addBox(-2,1,-10.5F,4,1,5).texOffs(106,49).addBox(-2,2,-10,1,1,1).mirror()
+                .texOffs(106,49).addBox(1,2,-10,1,1,1).mirror(false).texOffs(228,41).addBox(-3,-5,2,6,4,1),PartPose.offset(0,0,0));
+        PartDefinition jaw=head.addOrReplaceChild("jaw",CubeListBuilder.create(),PartPose.offset(0,0,-2));
+        jaw.addOrReplaceChild("beast_jaw",CubeListBuilder.create().texOffs(184,31).addBox(-2,0,-6,4,2,6).texOffs(162,41).addBox(-2,-1,-6,4,1,5).texOffs(110,49).addBox(-2,-2,-5.5F,1,1,1).mirror()
+                .texOffs(110,49).addBox(1,-2,-5.5F,1,1,1),PartPose.offset(0,0,0));
+        PartDefinition rightEar=head.addOrReplaceChild("right_ear",CubeListBuilder.create(),PartPose.offset(-3,-4,0));
+        rightEar.addOrReplaceChild("beast_right_ear",CubeListBuilder.create().texOffs(8,49).addBox(-1,-4,-0.5F,2,4,1).texOffs(90,49).addBox(-0.5F,-6,-0.5F,1,2,1),PartPose.offset(0,0,0));
+        PartDefinition leftEar=head.addOrReplaceChild("left_ear",CubeListBuilder.create(),PartPose.offset(3,-4,0));
+        leftEar.addOrReplaceChild("beast_left_ear",CubeListBuilder.create().mirror().texOffs(8,49).addBox(-1,-4,-0.5F,2,4,1).texOffs(90,49).addBox(-0.5F,-6,-0.5F,1,2,1),PartPose.offset(0,0,0));
+        PartDefinition rightArm=body.addOrReplaceChild("right_arm",CubeListBuilder.create(),PartPose.offset(-5,-8,0));
+        rightArm.addOrReplaceChild("man_right_arm",CubeListBuilder.create().texOffs(230,18).addBox(-3,-1,-2,4,6,4),PartPose.offset(0,0,0));
+        rightArm.addOrReplaceChild("man_right_jacket",CubeListBuilder.create().texOffs(160,18).addBox(-3.5F,-1,-2.5F,5,6,5),PartPose.offset(0,0,0));
+        rightArm.addOrReplaceChild("beast_right_arm",CubeListBuilder.create().texOffs(48,18).addBox(-4,-3,-3,6,6,6).texOffs(152,0).addBox(-3,2,-2.5F,4,9,5).texOffs(208,18).addBox(-3.5F,1,-3,5,4,6),PartPose.offset(0,0,0));
+        PartDefinition rightForearm=rightArm.addOrReplaceChild("right_forearm",CubeListBuilder.create(),PartPose.offset(0,5,0));
+        rightForearm.addOrReplaceChild("man_right_forearm",CubeListBuilder.create().texOffs(196,41).addBox(-3,0,-2,4,2,4).texOffs(212,41).addBox(-2.5F,2,-1.5F,3,3,3),PartPose.offset(0,0,0));
+        rightForearm.addOrReplaceChild("man_right_jacket_cuff",CubeListBuilder.create().texOffs(108,31).addBox(-3.5F,0,-2.5F,5,4,5),PartPose.offset(0,0,0));
+        rightForearm.addOrReplaceChild("beast_right_forearm",CubeListBuilder.create().texOffs(98,0).addBox(-2,0,-2,4,11,4).texOffs(22,41).addBox(-2.5F,1,-1,1,5,3),PartPose.offset(0,0,0));
+        PartDefinition rightHand=rightForearm.addOrReplaceChild("right_hand",CubeListBuilder.create(),PartPose.offset(-1,5,0));
+        rightHand.addOrReplaceChild("man_right_hand",CubeListBuilder.create().texOffs(242,41).addBox(-1.5F,0,-1.5F,3,2,3),PartPose.offset(0,0,0));
+        rightHand.addOrReplaceChild("beast_right_hand",CubeListBuilder.create().texOffs(48,41).addBox(-2.5F,0,-2,5,3,4).texOffs(42,49).addBox(2,1,-2.5F,1,3,1).texOffs(46,49).addBox(2,4,-2.5F,1,3,1),PartPose.offset(0,0,0));
+        PartDefinition rightFingers=rightHand.addOrReplaceChild("right_fingers",CubeListBuilder.create(),PartPose.offset(0,2,0));
+        PartDefinition rightClaws=rightFingers.addOrReplaceChild("right_claws",CubeListBuilder.create(),PartPose.offset(0,1,0));
+        rightClaws.addOrReplaceChild("beast_right_claws",CubeListBuilder.create().texOffs(224,41).addBox(-2.5F,0,-0.5F,1,5,1).texOffs(224,41).addBox(-1.25F,0,-0.5F,1,5,1).texOffs(224,41).addBox(0,0,-0.5F,1,5,1)
+                .texOffs(224,41).addBox(1.25F,0,-0.5F,1,5,1),PartPose.offset(0,0,0));
+        rightFingers.addOrReplaceChild("beast_right_fingers",CubeListBuilder.create().texOffs(50,49).addBox(-2.5F,0,-0.5F,1,3,1).texOffs(50,49).addBox(-1.25F,0,-0.5F,1,3,1).texOffs(50,49).addBox(0,0,-0.5F,1,3,1)
+                .texOffs(50,49).addBox(1.25F,0,-0.5F,1,3,1),PartPose.offset(0,0,0));
+        PartDefinition leftArm=body.addOrReplaceChild("left_arm",CubeListBuilder.create(),PartPose.offset(5,-8,0));
+        leftArm.addOrReplaceChild("man_left_arm",CubeListBuilder.create().mirror().texOffs(230,18).addBox(-1,-1,-2,4,6,4),PartPose.offset(0,0,0));
+        leftArm.addOrReplaceChild("man_left_jacket",CubeListBuilder.create().mirror().texOffs(160,18).addBox(-1.5F,-1,-2.5F,5,6,5),PartPose.offset(0,0,0));
+        leftArm.addOrReplaceChild("beast_left_arm",CubeListBuilder.create().mirror().texOffs(48,18).addBox(-2,-3,-3,6,6,6).texOffs(152,0).addBox(-1,2,-2.5F,4,9,5).texOffs(208,18).addBox(-1.5F,1,-3,5,4,6),PartPose.offset(0,0,0));
+        PartDefinition leftForearm=leftArm.addOrReplaceChild("left_forearm",CubeListBuilder.create(),PartPose.offset(0,5,0));
+        leftForearm.addOrReplaceChild("man_left_forearm",CubeListBuilder.create().mirror().texOffs(196,41).addBox(-1,0,-2,4,2,4).texOffs(212,41).addBox(-0.5F,2,-1.5F,3,3,3),PartPose.offset(0,0,0));
+        leftForearm.addOrReplaceChild("man_left_jacket_cuff",CubeListBuilder.create().mirror().texOffs(108,31).addBox(-1.5F,0,-2.5F,5,4,5),PartPose.offset(0,0,0));
+        leftForearm.addOrReplaceChild("beast_left_forearm",CubeListBuilder.create().mirror().texOffs(98,0).addBox(-2,0,-2,4,11,4).texOffs(22,41).addBox(1.5F,1,-1,1,5,3),PartPose.offset(0,0,0));
+        PartDefinition leftHand=leftForearm.addOrReplaceChild("left_hand",CubeListBuilder.create(),PartPose.offset(1,5,0));
+        leftHand.addOrReplaceChild("man_left_hand",CubeListBuilder.create().mirror().texOffs(242,41).addBox(-1.5F,0,-1.5F,3,2,3),PartPose.offset(0,0,0));
+        leftHand.addOrReplaceChild("beast_left_hand",CubeListBuilder.create().mirror().texOffs(48,41).addBox(-2.5F,0,-2,5,3,4).texOffs(42,49).addBox(-3,1,-2.5F,1,3,1).texOffs(46,49).addBox(-3,4,-2.5F,1,3,1),PartPose.offset(0,0,0));
+        PartDefinition leftFingers=leftHand.addOrReplaceChild("left_fingers",CubeListBuilder.create(),PartPose.offset(0,2,0));
+        PartDefinition leftClaws=leftFingers.addOrReplaceChild("left_claws",CubeListBuilder.create(),PartPose.offset(0,1,0));
+        leftClaws.addOrReplaceChild("beast_left_claws",CubeListBuilder.create().mirror().texOffs(224,41).addBox(1.5F,0,-0.5F,1,5,1).texOffs(224,41).addBox(0.25F,0,-0.5F,1,5,1).texOffs(224,41).addBox(-1,0,-0.5F,1,5,1)
+                .texOffs(224,41).addBox(-2.25F,0,-0.5F,1,5,1),PartPose.offset(0,0,0));
+        leftFingers.addOrReplaceChild("beast_left_fingers",CubeListBuilder.create().mirror().texOffs(50,49).addBox(1.5F,0,-0.5F,1,3,1).texOffs(50,49).addBox(0.25F,0,-0.5F,1,3,1).texOffs(50,49).addBox(-1,0,-0.5F,1,3,1)
+                .texOffs(50,49).addBox(-2.25F,0,-0.5F,1,3,1),PartPose.offset(0,0,0));
+        leftHand.addOrReplaceChild("beast_held",CubeListBuilder.create().texOffs(112,18).addBox(-2,0,-1,4,9,3),PartPose.offset(0,2,0));
+        PartDefinition rightLeg=hips.addOrReplaceChild("right_leg",CubeListBuilder.create(),PartPose.offset(-2,0,0));
+        rightLeg.addOrReplaceChild("man_right_leg",CubeListBuilder.create().texOffs(0,31).addBox(-2,0,-2,4,6,4),PartPose.offset(0,0,0));
+        rightLeg.addOrReplaceChild("beast_right_leg",CubeListBuilder.create().texOffs(46,0).addBox(-3,-1,-3,6,10,6),PartPose.offset(0,0,0));
+        PartDefinition rightShin=rightLeg.addOrReplaceChild("right_shin",CubeListBuilder.create(),PartPose.offset(0,6,0));
+        rightShin.addOrReplaceChild("man_right_shin",CubeListBuilder.create().texOffs(224,31).addBox(-2,0,-2,4,4,4).texOffs(66,41).addBox(-2,4,-3,4,2,5),PartPose.offset(0,0,0));
+        rightShin.addOrReplaceChild("beast_right_shin",CubeListBuilder.create().texOffs(96,18).addBox(-2,0,-2,4,8,4).texOffs(204,31).addBox(-2.5F,0,-2.5F,5,3,5).texOffs(0,49).addBox(-1.5F,1,2,3,4,1),PartPose.offset(0,0,0));
+        PartDefinition rightFoot=rightShin.addOrReplaceChild("right_foot",CubeListBuilder.create(),PartPose.offset(0,6,0));
+        rightFoot.addOrReplaceChild("beast_right_foot",CubeListBuilder.create().texOffs(146,31).addBox(-1.5F,0,-1.5F,3,6,3).texOffs(30,41).addBox(-2,6,-4,4,2,5).texOffs(114,49).addBox(-2,7,-5,1,1,1)
+                .texOffs(114,49).addBox(-1,7,-5,1,1,1).texOffs(114,49).addBox(0,7,-5,1,1,1).texOffs(114,49).addBox(1,7,-5,1,1,1),PartPose.offset(0,0,0));
+        PartDefinition leftLeg=hips.addOrReplaceChild("left_leg",CubeListBuilder.create(),PartPose.offset(2,0,0));
+        leftLeg.addOrReplaceChild("man_left_leg",CubeListBuilder.create().mirror().texOffs(0,31).addBox(-2,0,-2,4,6,4),PartPose.offset(0,0,0));
+        leftLeg.addOrReplaceChild("beast_left_leg",CubeListBuilder.create().mirror().texOffs(46,0).addBox(-3,-1,-3,6,10,6),PartPose.offset(0,0,0));
+        PartDefinition leftShin=leftLeg.addOrReplaceChild("left_shin",CubeListBuilder.create(),PartPose.offset(0,6,0));
+        leftShin.addOrReplaceChild("man_left_shin",CubeListBuilder.create().mirror().texOffs(224,31).addBox(-2,0,-2,4,4,4).texOffs(66,41).addBox(-2,4,-3,4,2,5),PartPose.offset(0,0,0));
+        leftShin.addOrReplaceChild("beast_left_shin",CubeListBuilder.create().mirror().texOffs(96,18).addBox(-2,0,-2,4,8,4).texOffs(204,31).addBox(-2.5F,0,-2.5F,5,3,5).texOffs(0,49).addBox(-1.5F,1,2,3,4,1),PartPose.offset(0,0,0));
+        PartDefinition leftFoot=leftShin.addOrReplaceChild("left_foot",CubeListBuilder.create(),PartPose.offset(0,6,0));
+        leftFoot.addOrReplaceChild("beast_left_foot",CubeListBuilder.create().mirror().texOffs(146,31).addBox(-1.5F,0,-1.5F,3,6,3).texOffs(30,41).addBox(-2,6,-4,4,2,5).texOffs(114,49).addBox(1,7,-5,1,1,1)
+                .texOffs(114,49).addBox(0,7,-5,1,1,1).texOffs(114,49).addBox(-1,7,-5,1,1,1).texOffs(114,49).addBox(-2,7,-5,1,1,1),PartPose.offset(0,0,0));
+        // </parts>
+        return LayerDefinition.create(mesh,256,256);
+    }
+    // <joints: written by tools/draw_daniel.py; change them there>
+    private static final String[] JOINTS={"hips","body","neck","head","jaw","right_ear","left_ear","right_arm","right_forearm","right_hand","right_fingers","right_claws","left_arm","left_forearm","left_hand","left_fingers","left_claws","right_leg","right_shin","right_foot","left_leg","left_shin","left_foot"};
+    private static final float[][] MAN={{0,-12,0,0,0,0},{0,-2,0,0,0,0},{0,-9,0,0,0,0},{0,-1,0,0,0,0},{0,0,-2,0,0,0},{-3,-4,0,0,0,0},{3,-4,0,0,0,0},{-5,-8,0,0,0,0},{0,5,0,0,0,0},{-1,5,0,0,0,0},{0,2,0,0,0,0},{0,1,0,0,0,0},{5,-8,0,0,0,0},{0,5,0,0,0,0},{1,5,0,0,0,0},{0,2,0,0,0,0},{0,1,0,0,0,0},{-2,0,0,0,0,0},{0,6,0,0,0,0},{0,6,0,0,0,0},{2,0,0,0,0,0},{0,6,0,0,0,0},{0,6,0,0,0,0}},
+        BEAST={{0,-22.778F,1,0,0,0},{0,-3,0,0.45F,0,0},{0,-14,-3,-0.75F,0,0},{0,-3,-2,0.3F,0,0},{0,1,-4,0,0,0},{-2,-5,-1,-0.35F,0,-0.3F},{2,-5,-1,-0.35F,0,0.3F},{-8.5F,-13,-1,-0.55F,0,0.14F},{-1,11,0,-0.3F,0,0},{0,11,0,0,0,0},{0,3,0,0.2F,0,0},{0,3,0,0.3F,0,0},{8.5F,-13,-1,-0.55F,0,-0.14F},{1,11,0,-0.3F,0,0},{0,11,0,0,0,0},{0,3,0,0.2F,0,0},{0,3,0,0.3F,0,0},{-3.5F,0,0,-0.45F,0,0.05F},{0,9,0,1.05F,0,0},{0,8,0,-0.6F,0,0},{3.5F,0,0,-0.45F,0,-0.05F},{0,9,0,1.05F,0,0},{0,8,0,-0.6F,0,0}};
+    private static final Map<String,String[]> CHILDREN=new HashMap<>();
+    static{
+        CHILDREN.put("root",new String[]{"hips"});
+        CHILDREN.put("hips",new String[]{"man_hips","beast_hips","body","right_leg","left_leg"});
+        CHILDREN.put("body",new String[]{"man_body","man_jacket","beast_body","neck","right_arm","left_arm"});
+        CHILDREN.put("neck",new String[]{"man_neck","beast_neck","head"});
+        CHILDREN.put("head",new String[]{"man_head","beast_head","jaw","right_ear","left_ear"});
+        CHILDREN.put("jaw",new String[]{"beast_jaw"});
+        CHILDREN.put("right_ear",new String[]{"beast_right_ear"});
+        CHILDREN.put("left_ear",new String[]{"beast_left_ear"});
+        CHILDREN.put("right_arm",new String[]{"man_right_arm","man_right_jacket","beast_right_arm","right_forearm"});
+        CHILDREN.put("right_forearm",new String[]{"man_right_forearm","man_right_jacket_cuff","beast_right_forearm","right_hand"});
+        CHILDREN.put("right_hand",new String[]{"man_right_hand","beast_right_hand","right_fingers"});
+        CHILDREN.put("right_fingers",new String[]{"right_claws","beast_right_fingers"});
+        CHILDREN.put("right_claws",new String[]{"beast_right_claws"});
+        CHILDREN.put("left_arm",new String[]{"man_left_arm","man_left_jacket","beast_left_arm","left_forearm"});
+        CHILDREN.put("left_forearm",new String[]{"man_left_forearm","man_left_jacket_cuff","beast_left_forearm","left_hand"});
+        CHILDREN.put("left_hand",new String[]{"man_left_hand","beast_left_hand","left_fingers","beast_held"});
+        CHILDREN.put("left_fingers",new String[]{"left_claws","beast_left_fingers"});
+        CHILDREN.put("left_claws",new String[]{"beast_left_claws"});
+        CHILDREN.put("right_leg",new String[]{"man_right_leg","beast_right_leg","right_shin"});
+        CHILDREN.put("right_shin",new String[]{"man_right_shin","beast_right_shin","right_foot"});
+        CHILDREN.put("right_foot",new String[]{"beast_right_foot"});
+        CHILDREN.put("left_leg",new String[]{"man_left_leg","beast_left_leg","left_shin"});
+        CHILDREN.put("left_shin",new String[]{"man_left_shin","beast_left_shin","left_foot"});
+        CHILDREN.put("left_foot",new String[]{"beast_left_foot"});
+    }
+    // </joints>
+
+    private static float smooth(float a,float b,float v){float k=Mth.clamp((v-a)/(b-a),0,1);return k*k*(3-2*k);}
+
+    @Override public void setupAnim(DanielEntity e,float swing,float amount,float age,float yaw,float pitch){
+        root.getAllParts().forEach(ModelPart::resetPose);
+        int form=e.form(),act=e.act();float t=e.actAge()+(age-(int)age);
+        float c=form==DanielEntity.HUMAN?0:form==DanielEntity.BEAST||form==DanielEntity.DEAD?1:e.change();
+        // Where the joints are: the man's places, the beast's, or between.
+        float k=smooth(.12F,.9F,c);
+        for(int i=0;i<joints.length;i++){var j=joints[i];if(j==null)continue;float[] a=MAN[i],b=BEAST[i];
+            j.x=Mth.lerp(k,a[0],b[0]);j.y=Mth.lerp(k,a[1],b[1]);j.z=Mth.lerp(k,a[2],b[2]);j.xRot=Mth.lerp(k,a[3],b[3]);j.yRot=Mth.lerp(k,a[4],b[4]);j.zRot=Mth.lerp(k,a[5],b[5]);}
+        // Whose boxes are drawn, and how big.
+        float stretch=1+.14F*smooth(.25F,.75F,c);boolean manShown=c<.82F;
+        for(var p:man){p.visible=manShown;p.xScale=p.zScale=stretch;p.yScale=1+.06F*smooth(.25F,.75F,c);}
+        for(var p:jacket){p.visible=e.jacket()&&c<.04F;}
+        for(var p:beast){float start=rightBeast.contains(p)?.06F:headBeast.contains(p)?.3F:.14F;float g=smooth(start,.95F,c);p.visible=c>start;float s=.5F+.5F*g;p.xScale=p.yScale=p.zScale=s;}
+        if(held!=null)held.visible=e.holding()&&form==DanielEntity.BEAST;
+        boolean walking=amount>.05F;float w=swing*.6662F;float a=Math.min(1,amount);
+        if(form==DanielEntity.HUMAN)man(e,act,t,w,a,yaw,pitch);
+        else if(form==DanielEntity.CHANGING)changing(c,t,age,w,a);
+        else if(form==DanielEntity.DEAD)lie();
+        else beast(e,act,t,w,a,walking,yaw,pitch);
+    }
+
+    // ------------------------------------------------------------------------------------------------ the man
+    private void man(DanielEntity e,int act,float t,float w,float a,float yaw,float pitch){
+        head.yRot=yaw*Mth.DEG_TO_RAD;head.xRot=pitch*Mth.DEG_TO_RAD;
+        rightLeg.xRot=Mth.cos(w)*1.2F*a;leftLeg.xRot=Mth.cos(w+Mth.PI)*1.2F*a;rightShin.xRot=Math.max(0,-Mth.sin(w))*.6F*a;leftShin.xRot=Math.max(0,Mth.sin(w))*.6F*a;
+        rightArm.xRot=Mth.cos(w+Mth.PI)*.8F*a;leftArm.xRot=Mth.cos(w)*.8F*a;rightForearm.xRot=-.15F;leftForearm.xRot=-.15F;
+        switch(act){
+            case DanielEntity.DANCE->{float s=t*.22F;hips.x+=Mth.sin(s)*1.2F;body.zRot=Mth.sin(s)*.12F;rightArm.xRot=-1.2F+Mth.sin(s*2)*.5F;leftArm.xRot=-1.2F-Mth.sin(s*2)*.5F;
+                rightArm.zRot=.3F;leftArm.zRot=-.3F;rightForearm.xRot=-.9F;leftForearm.xRot=-.9F;rightLeg.xRot=Mth.sin(s)*.35F;leftLeg.xRot=-Mth.sin(s)*.35F;head.zRot=Mth.sin(s+.6F)*.1F;}
+            case DanielEntity.PARTNER->{float s=t*.14F;hips.x+=Mth.sin(s)*.9F;rightArm.xRot=-1.3F;rightArm.zRot=-.25F;rightForearm.xRot=-.5F;leftArm.xRot=-.6F;leftArm.zRot=.55F;leftForearm.xRot=-1.2F;
+                rightLeg.xRot=Mth.sin(s)*.25F;leftLeg.xRot=-Mth.sin(s)*.25F;body.zRot=Mth.sin(s)*.06F;}
+            case DanielEntity.SIT->{sit();float s=t*.08F;head.xRot=-.1F+Mth.sin(s)*.04F;rightArm.xRot=-.55F;leftArm.xRot=-.55F;rightForearm.xRot=-.5F;leftForearm.xRot=-.5F;}
+            case DanielEntity.LAUGH->{sit();float s=t*.9F;head.xRot=-.45F+Mth.sin(s)*.08F;body.xRot=-.12F+Mth.sin(s)*.05F;rightArm.xRot=-.7F;leftArm.xRot=-.4F;leftForearm.xRot=-.8F;}
+            case DanielEntity.DRINK->{sit();float lift=Mth.clamp(t/10F,0,1);rightArm.xRot=-.6F-lift*.9F;rightArm.yRot=.35F*lift;rightForearm.xRot=-1.4F*lift-.3F;head.xRot=-.25F*lift;leftArm.xRot=-.55F;leftForearm.xRot=-.5F;}
+            case DanielEntity.SWEAT->{sit();float s=t*.1F;rightArm.xRot=-2.3F;rightArm.yRot=.5F;rightForearm.xRot=-.9F+Mth.sin(s)*.15F;head.xRot=.15F;body.xRot=.08F;}
+            case DanielEntity.CATCH->{float snap=Mth.clamp(t/2F,0,1);rightArm.xRot=-1.35F*snap;rightArm.yRot=-.35F*snap;rightForearm.xRot=-.2F;head.xRot=.35F;body.xRot=.1F;if(t>14)sit();}
+            case DanielEntity.BACK->{float s=t*.6F;body.xRot=.35F+Mth.sin(s)*.04F;leftArm.xRot=.6F;leftArm.zRot=.4F;leftForearm.xRot=-1.6F;rightArm.xRot=-.9F+Mth.sin(s*1.7F)*.1F;rightArm.zRot=-.3F;
+                head.xRot=-.2F;neck.xRot=Mth.sin(s*2.3F)*.05F;rightShin.xRot=.2F;leftShin.xRot=.2F;}
+            case DanielEntity.BRACE->{body.xRot=.4F;rightArm.xRot=-1.2F;leftArm.xRot=-1.2F;}
+            default->{float breath=Mth.sin(t*.06F)*.02F;body.xRot+=breath;}
+        }
+        // From the turn on, he cannot keep still: a shoulder, the fingers, the jaw go on their own.
+        float twitch=e.change();
+        if(twitch>0){float n=t*1.7F;rightArm.zRot+=Mth.sin(n*1.3F)*Mth.sin(n*.31F)*.18F*twitch*12;rightFingers.xRot+=Math.abs(Mth.sin(n*2.1F))*.6F*twitch*12;
+            leftFingers.xRot+=Math.abs(Mth.sin(n*1.7F+1))*.5F*twitch*12;head.zRot+=Mth.sin(n*.9F)*Mth.sin(n*.23F)*.1F*twitch*12;}
+    }
+    /** Sitting on a folding chair: the hips down to its seat, the thighs out level, the shins down. */
+    private void sit(){hips.y+=7.5F;rightLeg.xRot=-1.45F;leftLeg.xRot=-1.45F;rightShin.xRot=1.45F;leftShin.xRot=1.45F;rightLeg.yRot=.1F;leftLeg.yRot=-.1F;}
+
+    // ------------------------------------------------------------------------------------------------ the change
+    private void changing(float c,float t,float age,float w,float a){
+        float n=age*.9F;
+        // It comes in surges: the back bows, a shoulder goes up, the arms jerk out and the head goes back, with a laugh in it.
+        float surge=Math.abs(Mth.sin(n*.37F))*Math.abs(Mth.sin(n*.13F+1));
+        body.xRot+=.25F*c+surge*.25F;rightArm.zRot+=-.25F*surge-.15F*c;rightArm.xRot+=-.4F*surge;leftArm.xRot+=Mth.sin(n*.5F)*.2F;
+        head.xRot+=-.5F*surge+.15F*c;head.zRot+=Mth.sin(n*.71F)*.12F;jaw.xRot+=.35F*surge+.1F*c;
+        rightFingers.xRot+=.4F+Mth.sin(n*2.3F)*.3F;leftFingers.xRot+=.3F+Mth.sin(n*1.9F)*.3F;rightClaws.xRot+=.3F;leftClaws.xRot+=.3F;
+        rightLeg.xRot+=Mth.cos(w)*.6F*a-.1F*surge;leftLeg.xRot+=Mth.cos(w+Mth.PI)*.6F*a;rightShin.xRot+=.25F*surge;leftShin.xRot+=.15F*surge;
+        // Down against the stage, near the end: one knee to the floor.
+        if(c>.5F&&c<.85F){float down=smooth(.5F,.62F,c)*(1-smooth(.78F,.85F,c));hips.y+=5*down;rightLeg.xRot-=1.1F*down;rightShin.xRot+=1.6F*down;leftLeg.xRot-=.3F*down;leftShin.xRot+=.4F*down;
+            rightArm.xRot-=1.1F*down;rightForearm.xRot-=.5F*down;}
+    }
+
+    // ------------------------------------------------------------------------------------------------ the beast
+    private void beast(DanielEntity e,int act,float t,float w,float a,boolean walking,float yaw,float pitch){
+        head.yRot=Mth.clamp(yaw,-60,60)*Mth.DEG_TO_RAD*.7F;neck.yRot=Mth.clamp(yaw,-60,60)*Mth.DEG_TO_RAD*.3F;head.xRot+=pitch*Mth.DEG_TO_RAD*.5F;
+        float breath=Mth.sin(t*.12F);body.xRot+=breath*.03F;jaw.xRot+=.08F+breath*.04F;
+        // An uneven walk, upright and heavy.
+        rightLeg.xRot+=Mth.cos(w)*.7F*a;leftLeg.xRot+=Mth.cos(w+Mth.PI)*.7F*a;rightShin.xRot+=Math.max(0,Mth.sin(w))*.5F*a;leftShin.xRot+=Math.max(0,-Mth.sin(w))*.5F*a;
+        rightArm.xRot+=Mth.cos(w+Mth.PI)*.5F*a;leftArm.xRot+=Mth.cos(w)*.45F*a;
+        switch(act){
+            case DanielEntity.STALK->{body.xRot+=.25F;hips.y-=2;rightLeg.xRot-=.3F;leftLeg.xRot-=.3F;rightShin.xRot+=.4F;leftShin.xRot+=.4F;head.xRot-=.2F;rightArm.xRot-=.25F;leftArm.xRot-=.25F;
+                rightEar.xRot-=.3F;leftEar.xRot-=.3F;jaw.xRot+=.1F;}
+            case DanielEntity.WINDUP->{float p=Mth.clamp(t/12F,0,1);body.xRot+=.35F*p;hips.y-=3*p;rightLeg.xRot-=.6F*p;leftLeg.xRot-=.4F*p;rightShin.xRot+=.9F*p;leftShin.xRot+=.7F*p;
+                rightArm.xRot+=.7F*p;leftArm.xRot+=.7F*p;rightArm.zRot-=.3F*p;leftArm.zRot+=.3F*p;head.xRot-=.35F*p;jaw.xRot+=.4F*p;rightEar.xRot-=.6F*p;leftEar.xRot-=.6F*p;}
+            case DanielEntity.CHARGE_RUN,DanielEntity.RUN->{float s=t*.9F;body.xRot+=.6F;hips.y-=2.5F;rightArm.xRot=-.9F+Mth.cos(s)*1.1F;leftArm.xRot=-.9F+Mth.cos(s+Mth.PI*.85F)*1.1F;
+                rightLeg.xRot=Mth.cos(s+Mth.PI)*1.1F-.5F;leftLeg.xRot=Mth.cos(s+Mth.PI*.15F)*1.1F-.5F;rightShin.xRot+=.5F+Mth.sin(s)*.4F;leftShin.xRot+=.5F-Mth.sin(s)*.4F;head.xRot-=.55F;jaw.xRot+=.25F;
+                if(act==DanielEntity.RUN){jaw.xRot-=.2F;rightEar.xRot+=.2F;leftEar.xRot+=.2F;}}
+            case DanielEntity.LUNGE->{float p=Mth.clamp(t/5F,0,1);body.xRot+=.4F*p;rightArm.xRot-=1.9F*p;leftArm.xRot-=1.7F*p;rightArm.zRot+=.25F*p;leftArm.zRot-=.25F*p;rightForearm.xRot+=.3F*p;leftForearm.xRot+=.3F*p;
+                jaw.xRot+=.7F*p;head.xRot-=.3F*p;rightClaws.xRot+=.5F*p;leftClaws.xRot+=.5F*p;}
+            case DanielEntity.SWEEP->{float p=Mth.clamp(t/6F,0,1);rightArm.xRot-=1.4F;rightArm.yRot+=-.9F+1.8F*p;rightArm.zRot-=.4F;body.yRot=-.3F+.6F*p;jaw.xRot+=.5F;}
+            case DanielEntity.TEAR->{float s=t*.7F;body.xRot+=.4F;rightArm.xRot=-1.7F+Mth.sin(s)*1.1F;leftArm.xRot=-1.7F+Mth.sin(s+Mth.PI)*1.1F;rightClaws.xRot+=.6F;leftClaws.xRot+=.6F;jaw.xRot+=.55F;head.xRot-=.2F;}
+            case DanielEntity.RECOGNIZE,DanielEntity.WHIMPER->{
+                // He softens: upright, the head tipped, the ears slowly down, one hand out, the jaw working as if there were a word in it.
+                float p=Mth.clamp(t/25F,0,1);body.xRot-=.35F*p;hips.y+=1*p;head.zRot+=.25F*p;head.xRot+=.15F*p;rightEar.zRot-=.5F*p;leftEar.zRot+=.5F*p;rightEar.xRot+=.4F*p;leftEar.xRot+=.4F*p;
+                rightArm.xRot-=.9F*p;rightForearm.xRot-=.3F*p;rightFingers.xRot-=.3F*p;rightClaws.xRot-=.2F*p;jaw.xRot+=(.25F+Mth.sin(t*.25F)*.2F)*p;
+                if(act==DanielEntity.WHIMPER){head.xRot+=.35F;body.xRot+=.15F;}}
+            case DanielEntity.STAGGER->{float s=t*.5F;body.zRot+=Mth.sin(s)*.25F;head.zRot+=Mth.sin(s*1.6F)*.35F;head.xRot+=.3F;rightArm.zRot-=.4F+Mth.sin(s)*.2F;leftArm.zRot+=.4F-Mth.sin(s)*.2F;
+                rightLeg.zRot+=Mth.sin(s)*.12F;leftLeg.zRot+=Mth.sin(s)*.12F;}
+            case DanielEntity.DANCE_STEP->{float s=t*.22F;hips.x+=Mth.sin(s)*1.5F;body.zRot+=Mth.sin(s)*.15F;rightArm.xRot-=1.1F+Mth.sin(s*2)*.4F;leftArm.xRot-=1.1F-Mth.sin(s*2)*.4F;
+                rightLeg.xRot+=Mth.sin(s)*.3F;leftLeg.xRot-=Mth.sin(s)*.3F;jaw.xRot+=.2F;}
+            case DanielEntity.HANDLE->{float s=t*.6F;rightArm.xRot-=1.25F;rightForearm.xRot+=.2F;rightHand.yRot=Mth.sin(s)*.5F;rightFingers.xRot+=.7F;body.xRot-=.1F;head.xRot+=.1F;}
+            case DanielEntity.EXAMINE->{float s=t*.05F;body.xRot-=.3F;rightArm.xRot-=1.5F;leftArm.xRot-=1.3F;rightArm.yRot+=.4F;leftArm.yRot-=.4F;rightForearm.xRot-=.6F;leftForearm.xRot-=.6F;
+                rightHand.yRot=Mth.sin(s)*.6F;leftHand.yRot=-Mth.sin(s+1)*.6F;rightFingers.xRot=Mth.sin(s*3)*.4F+.2F;leftFingers.xRot=Mth.sin(s*3+1)*.4F+.2F;head.xRot+=.45F;head.yRot=Mth.sin(s*.7F)*.3F;jaw.xRot+=.15F;}
+            case DanielEntity.STAND->{jaw.xRot+=.2F;}
+            default->{}
+        }
+        if(e.holding()){leftArm.xRot-=.6F;leftForearm.xRot-=.4F;leftFingers.xRot+=.8F;}
+    }
+    /** Where he fell: on his side, the arms out, still. */
+    private void lie(){root.zRot=Mth.HALF_PI;root.y=24-6;root.x=-14;body.xRot=.2F;head.xRot=.2F;jaw.xRot=.3F;rightArm.xRot=-1.2F;leftArm.xRot=-.4F;rightLeg.xRot=-.4F;leftLeg.xRot=.2F;rightShin.xRot=.6F;leftShin.xRot=.3F;
+        rightFingers.xRot=.6F;leftFingers.xRot=.6F;rightEar.zRot=-.4F;leftEar.zRot=.4F;}
+}

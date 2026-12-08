@@ -424,6 +424,13 @@ LOOKS = {
     # 0.4.809 (The Night Collection): the two collectors on the night round, in hi-vis jackets over dark work trousers, gloved.
     'literary_collection_first': Look('#c89a7a','#3a2c22','short','#d8d43a','#2a2d30','jacket','#3a3d40',eyes='#4a4a3a',mark='hivis',age=1,beard='stubble'),
     'literary_collection_second': Look('#a8785a','#1c1814','close','#d8d43a','#2a2d30','jacket','#3a3d40',eyes='#3a3028',mark='hivis'),
+    # 0.4.810 (A Good Night Out): Ruth in the green dress the note asks for, her hair up and going grey; the bartender in his waistcoat
+    # with his sleeves rolled, closing up; and the last three guests, in the coats they collect from the alcove.
+    'literary_goodnight_ruth': Look('#dcb49a','#7a6650','bun','#3e7a4c','#3e7a4c','dress','#2e5a38',eyes='#4a5a4a',age=1,brow='arched',mouth='full',shoes='#2a2622'),
+    'literary_goodnight_barman': Look('#c89c80','#b8b2a8','receding','#e8e4da','#2a2a2e','vest','#2a2a2e',eyes='#4a4a40',age=2,beard='moustache',sleeve=5),
+    'literary_goodnight_guest_a': Look('#b07a5a','#2a1e18','short','#6a4a3a','#2e2e34','jacket','#8a7a6a',eyes='#3a2e26',age=1,jaw='square'),
+    'literary_goodnight_guest_b': Look('#e0c0a8','#c8a060','long','#8a3a4a','#2a2a30','cardigan','#d8c8b0',eyes='#4a5a62',age=1,nose='button'),
+    'literary_goodnight_guest_c': Look('#8a5a3e','#1a1614','close','#3a4a5a','#26282e','shirt','#c9bc9f',eyes='#2a2018',age=2,glasses=True),
     'literary_repair_resident': Look('#e0bfa4','#8e8a84','tied','#7a4e3a','#4a4440','cardigan','#e6e0cf',eyes='#5a5040',age=2),
     'literary_cold_mother': Look('#d8b89c','#5a3a26','tied','#6a625a','#3a3836','cardigan','#d8d0bc',eyes='#4a5a4a',age=1),
     'literary_cold_girl': Look('#d8ccc0','#6a4a2a','long','#d8d4c8','#c8c4b8','dress','#d8d4c8',eyes='#3a3a3a',face_style='child',mark='possessed'),

@@ -127,6 +127,7 @@ STORY_ICONS = {
     'repair_visit': 'minecraft:bucket',
     'other_platform': 'minecraft:rail',
     'night_collection': 'minecraft:composter',
+    'good_night_out': 'minecraft:jukebox',
 }
 BACKGROUNDS = {'house': NS + ':textures/block/manor/damask.png', 'account': NS + ':textures/block/detail_paper.png'}
 

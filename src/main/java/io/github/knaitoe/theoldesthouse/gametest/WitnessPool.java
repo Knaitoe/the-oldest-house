@@ -36,8 +36,9 @@ package io.github.knaitoe.theoldesthouse.gametest;
  * 0.4.807, The repair visit: 99 / 33 / 75.
  * 0.4.808, The other platform: 100 / 33 / 76.
  * 0.4.809, The night collection: 101 / 33 / 77.
+ * 0.4.810, A good night out: 102 / 33 / 78.
  */
 final class WitnessPool {
     private WitnessPool(){}
-    static final int SOURCES=101,REQUIRED=33,LITERARY=77;
+    static final int SOURCES=102,REQUIRED=33,LITERARY=78;
 }

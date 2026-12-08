@@ -36,7 +36,7 @@ public final class HouseSitting {
     /** 0.4.239: the loose chairs (the familiar kitchen's, the shut-up rooms'), sat in from the seat; their own block decides by where the hand is. */
     private static boolean looseChair(BlockState s){return io.github.knaitoe.theoldesthouse.labyrinth.TraceBlock.is(s,io.github.knaitoe.theoldesthouse.labyrinth.TraceBlock.Kind.CHAIR);}
     public static boolean isSeat(BlockState state) {
-        return readChair(state) || looseChair(state) || io.github.knaitoe.theoldesthouse.labyrinth.HouseReadSwing.pumped(state) || io.github.knaitoe.theoldesthouse.labyrinth.UncannyFurnitureBlock.isSeat(state)
+        return readChair(state) || looseChair(state) || io.github.knaitoe.theoldesthouse.labyrinth.ClubBlock.seat(state) || io.github.knaitoe.theoldesthouse.labyrinth.HouseReadSwing.pumped(state) || io.github.knaitoe.theoldesthouse.labyrinth.UncannyFurnitureBlock.isSeat(state)
                 || io.github.knaitoe.theoldesthouse.labyrinth.WinchesterFittingBlock.seat(state)
                 || io.github.knaitoe.theoldesthouse.labyrinth.PellThing.seat(state)
                 || io.github.knaitoe.theoldesthouse.labyrinth.LodgingThing.seat(state)
@@ -68,6 +68,8 @@ public final class HouseSitting {
                 ? state.getValue(HouseholdFurnitureBlock.KIND).seatHeight/16.0 : state.is(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryRegistry.ROADHOUSE.get())?state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.RoadhouseBlock.KIND).seatHeight/16.0:.45;
         if(wardSeat(state))height=.5;
         if(looseChair(state))height=io.github.knaitoe.theoldesthouse.labyrinth.TraceBlock.SEAT;
+        // 0.4.810: the club's folding chairs in A Good Night Out.
+        if(io.github.knaitoe.theoldesthouse.labyrinth.ClubBlock.seat(state))height=7/16.0;
         // 0.4.223: the Winchester's chairs and settee; nobody sits where one of the house's people already is.
         if(io.github.knaitoe.theoldesthouse.labyrinth.WinchesterFittingBlock.seat(state)){
             if(!player.level().getEntitiesOfClass(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor.class,new AABB(pos),a->a.isAlive()).isEmpty())return false;

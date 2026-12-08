@@ -2356,5 +2356,22 @@
   "block.the_oldest_house.collection_fitting": "Street Fitting",
   "advancements.the_oldest_house.account.night_collection.title": "The night collection",
   "advancements.the_oldest_house.account.night_collection.description": "I walked down a dark street while a refuse truck worked its way along it.",
-  "subtitles.the_oldest_house.bleed.night_collection": "A truck idles in a street, behind a door"
+  "subtitles.the_oldest_house.bleed.night_collection": "A truck idles in a street, behind a door",
+  "block.the_oldest_house.club_fitting": "Club Fitting",
+  "subtitles.the_oldest_house.good_night.hall": "Dance music plays",
+  "subtitles.the_oldest_house.good_night.pressure": "Heavy music pounds",
+  "subtitles.the_oldest_house.good_night.laugh": "A man laughs",
+  "subtitles.the_oldest_house.good_night.change": "A man groans, and it becomes a growl",
+  "subtitles.the_oldest_house.good_night.breath": "Something breathes heavily",
+  "subtitles.the_oldest_house.good_night.snarl": "Something snarls",
+  "subtitles.the_oldest_house.good_night.roar": "Something roars",
+  "subtitles.the_oldest_house.good_night.whimper": "Something whimpers",
+  "subtitles.the_oldest_house.good_night.smash": "Furniture smashes",
+  "subtitles.the_oldest_house.good_night.speaker": "A speaker squeals and dies",
+  "subtitles.the_oldest_house.good_night.woods": "Branches break in the woods, going away",
+  "subtitles.the_oldest_house.good_night.till": "Coins are counted",
+  "subtitles.the_oldest_house.bleed.good_night_out": "Dance music, muffled, behind a door",
+  "advancements.the_oldest_house.account.good_night_out.title": "A good night out",
+  "advancements.the_oldest_house.account.good_night_out.description": "I was in a social club at closing time.",
+  "entity.the_oldest_house.daniel": "Daniel"
 }

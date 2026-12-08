@@ -849,6 +849,7 @@ public final class PellTexts {
         // 0.4.778: Until Evening becomes a Witness story.
         case "until_evening"->"I held the staff door for Rudd when he came for the boy.";
         // 0.4.807: the repair visit becomes a Witness story.
+        case "good_night_out"->"I danced with somebody's wife at closing time, and he laughed at me.";
         case "night_collection"->"I brought the bins in for somebody who was up at five.";
         case "other_platform"->"I went through the door it held, and did not look at its face.";
         case "repair_visit"->"I went down the coal hole before anyone asked me to.";
