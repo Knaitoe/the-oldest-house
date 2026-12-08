@@ -31,7 +31,8 @@ No straight line along the corridor is all joist.
 
 **A fall.**
 - A fall drops the reader four blocks into a crawlway under the corridor: two high, with a chain run along the wall and one caged lamp.
-  It costs half a heart at most, and never the last.
+  It costs half a heart at most, and never the last. The cap is the hall's own (`SoftLanding.fall`, on every fall that ends under the
+  corridor), so a run, a jump or a long drop costs no more than a step.
 - The crawlway runs north to a ladder up through an open hatch beside the far door. It is longer and darker than the joists, and it
   never sends the reader back.
 
@@ -46,8 +47,8 @@ No straight line along the corridor is all joist.
 
 ## Calls made without the owner
 
-- The design asked for two marks, *crossed* and *fell through*. There is one mark, as for every other trial. Which route a reader took
-  is not recorded.
+- The design asked for two marks, *crossed* and *fell through*. There is one mark, as for every other trial. Each reader's own route is
+  kept beside it (`SoftLanding.route`, "crossed" or "fell", and how often each), and the mark is the same either way.
 
 ## Tests
 

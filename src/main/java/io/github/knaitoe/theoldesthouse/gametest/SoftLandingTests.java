@@ -157,4 +157,59 @@ public final class SoftLandingTests {
         }).thenSucceed();
     }
     @AfterBatch(batch="soft_held_down") public static void heldDone(ServerLevel l){close();}
+    /** "Half a heart at most, and never the last", however a reader comes to fall: walking, running or jumping in, from any height, at
+     * any health. Through the carpet a fall is capped; on the boards above, a fall is left as it is. */
+    @GameTest(template="empty",batch="soft_capped",timeoutTicks=600)
+    public static void everyFallThroughIsCapped(GameTestHelper h){
+        var f=new Fixture(h);var p=new ServerPlayer[2];
+        f.ready().thenExecute(()->{
+            p[0]=f.reader("soft_capped",1.5,SoftLanding.CRAWL_FEET,-12.5);
+            for(float health:new float[]{20F,6F,2F,1.5F,1F})for(float d=3.5F;d<=40F;d+=1.5F)for(float m:new float[]{1F,1.5F,3F}){
+                p[0].setHealth(health);var e=new net.neoforged.neoforge.event.entity.living.LivingFallEvent(p[0],d,m);SoftLanding.fall(e);
+                int hurt=e.isCanceled()?0:net.minecraft.util.Mth.ceil((e.getDistance()-3F)*e.getDamageMultiplier());
+                h.assertTrue(hurt<=1,"half a heart at most: "+health+" "+d+" "+m+" -> "+hurt);
+                h.assertTrue(health-Math.max(0,hurt)>=.5F&&(health>1.5F||hurt<=0),"never the last: "+health+" "+d+" -> "+hurt);
+            }
+            f.put(p[0],1.5,0,-4.5);p[0].setHealth(20F);
+            var above=new net.neoforged.neoforge.event.entity.living.LivingFallEvent(p[0],9F,1F);SoftLanding.fall(above);
+            h.assertTrue(above.getDistance()==9F&&above.getDamageMultiplier()==1F,"a fall on the boards above is not this hall's to soften");
+            // A real one: a reader who jumped in from high up, landing in the crawlway with a long fall counted.
+            p[1]=f.reader("soft_jumper",1.5,-2,-10.5);p[1].setHealth(20F);
+            try{var fl=ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");fl.setAccessible(true);fl.setInt(p[1],0);}catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+            f.level.setBlock(f.at(1,-1,-11),Blocks.AIR.defaultBlockState(),3);
+            p[1].setOnGround(false);p[1].fallDistance=14F;p[1].setDeltaMovement(0,-.8,0);
+        }).thenExecuteFor(30,()->{if(p[1]!=null)p[1].doTick();})
+          .thenExecute(()->{
+            h.assertTrue(p[1].onGround()&&p[1].getY()<f.base.getY()-1,"they landed in the crawlway: "+(p[1].getY()-f.base.getY()));
+            h.assertTrue(p[1].getHealth()>=19F,"half a heart at most from a long fall: "+p[1].getHealth());
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="soft_capped") public static void cappedDone(ServerLevel l){close();}
+
+    /** The design's two routes, crossed and fell through: one mark for either, and each reader's own route kept. */
+    @GameTest(template="empty",batch="soft_routes",timeoutTicks=600)
+    public static void eachReaderKeepsTheirOwnRoute(GameTestHelper h){
+        var f=new Fixture(h);var p=new ServerPlayer[2];
+        f.ready().thenExecute(()->{
+            p[0]=f.reader("soft_crosser",0.5,0,-4.5);p[1]=f.reader("soft_dropper",0.5,0,-5.5);
+            for(var q:p)q.setNoGravity(true);
+            SoftLanding.tick(f.level,f.base,new CompoundTag(),List.of(p[0],p[1]));
+            var room=new CompoundTag();
+            SoftLanding.tick(f.level,f.base,room,List.of(p[0],p[1]));
+            f.put(p[1],SoftLanding.EAST+.5,SoftLanding.CRAWL_FEET,-14.5);
+            SoftLanding.tick(f.level,f.base,room,List.of(p[0],p[1]));
+            f.put(p[0],0.5,0,-27.5);f.put(p[1],0.5,0,-28.5);
+            SoftLanding.tick(f.level,f.base,room,List.of(p[0],p[1]));
+            var d=LabyrinthData.get(f.level.getServer());
+            h.assertTrue("crossed".equals(SoftLanding.route(d,p[0].getUUID())),"the one on the joists crossed: "+SoftLanding.route(d,p[0].getUUID()));
+            h.assertTrue("fell".equals(SoftLanding.route(d,p[1].getUUID())),"the one in the crawlway fell through: "+SoftLanding.route(d,p[1].getUUID()));
+            h.assertTrue(TrialMarks.mark(d,p[0].getUUID(),P)&&TrialMarks.mark(d,p[1].getUUID(),P),"each still has the one mark to earn");
+            h.assertTrue(TrialMarks.marks(d,p[0].getUUID()).equals(TrialMarks.marks(d,p[1].getUUID())),"the same mark, by either route");
+            // The next time through, on the joists, the dropper's record says so.
+            f.put(p[1],0.5,0,-4.5);SoftLanding.tick(f.level,f.base,room,List.of(p[1]));
+            f.put(p[1],0.5,0,-27.5);SoftLanding.tick(f.level,f.base,room,List.of(p[1]));
+            h.assertTrue("crossed".equals(SoftLanding.route(d,p[1].getUUID())),"a later crossing is recorded as one: "+SoftLanding.route(d,p[1].getUUID()));
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="soft_routes") public static void routesDone(ServerLevel l){close();}
 }

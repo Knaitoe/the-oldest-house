@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
 import net.minecraft.core.BlockPos;
@@ -16,7 +17,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import javax.annotation.Nullable;
 
 /**
  * 0.4.802, the Soft Landing (docs/superpowers/specs/2026-12-07-new-halls-and-hazards-design.md, the owner: "A corridor carpeted over
@@ -34,6 +42,7 @@ import net.minecraft.world.phys.AABB;
  * <p>A reader who goes through drops four blocks into the crawlway under the corridor (half a heart, never the last): two high, lit by
  * one caged lamp. It runs on north to a ladder up through a hatch beside the far door. Torn carpet stays torn until the hall is rebuilt.
  */
+@EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
 public final class SoftLanding {
     private SoftLanding(){}
     public static final LabyrinthPlace PLACE=LabyrinthPlace.SOFT_LANDING;
@@ -81,6 +90,7 @@ public final class SoftLanding {
     /** Every tick with somebody in the hall: carpet sags and gives under readers over nothing, and dimples under things dropped there. */
     public static void tick(ServerLevel l,BlockPos b,CompoundTag room,List<ServerPlayer> readers){
         for(var p:readers){
+            routes(l,b,room,p);
             // A fall costs half a heart at most, and never the last.
             if(p.getY()<b.getY()-.5&&p.getHealth()<=1.5F)p.fallDistance=0;
             if(!p.onGround()||p.getAbilities().flying)continue;
@@ -138,5 +148,38 @@ public final class SoftLanding {
                 if(nx<WEST||nx>EAST||nz>BAND_NEAR+1||!held(nx,nz)||!seen.add(key(nx,nz)))continue;todo.add(new int[]{nx,nz});}
         }
         return false;
+    }
+    /** A fall that ends under the corridor, however it began (a step, a run, a jump, from any height): half a heart at most, and with
+     * a heart or less left, nothing. Last, so nothing after it makes the fall cost more. */
+    @SubscribeEvent(priority=EventPriority.LOWEST)
+    public static void fall(LivingFallEvent e){
+        if(!(e.getEntity() instanceof ServerPlayer p)||!p.level().dimension().equals(NovelRooms.dimension(PLACE)))return;
+        var origin=HouseSavedData.get(p.server).houseOrigin();if(origin==null)return;
+        var b=LabyrinthPlaces.base(origin,PLACE);if(b==null||!under(b,p))return;
+        if(p.getHealth()<=1.5F){e.setDistance(0F);e.setDamageMultiplier(0F);return;}
+        if(Mth.ceil((e.getDistance()-3F)*e.getDamageMultiplier())>1){e.setDistance(4F);e.setDamageMultiplier(1F);}
+    }
+    /** Whether a reader is under the corridor's floor, in the crawlway or falling into it. */
+    static boolean under(BlockPos b,Entity p){
+        int x=p.getBlockX()-b.getX(),z=p.getBlockZ()-b.getZ();
+        return p.getY()<b.getY()-.5&&p.getY()>b.getY()+CRAWL_FEET-1.5&&x>=WEST&&x<=EAST&&z<=NEAR&&z>=FAR;
+    }
+
+    public static final String ROUTES="soft_landing_routes";
+    /** How this reader last came through: "crossed" on the joists, "fell" through to the crawlway, or null if they never have. One mark
+     * either way (TrialMarks); this is their own record of the route. */
+    public static @Nullable String route(LabyrinthData d,UUID reader){var own=d.stateEntry(ROUTES,reader.toString());return own.contains("Route")?own.getString("Route"):null;}
+    /** Each reader's way through: set going in at the near end, marked by the crawlway, written down at the far end. */
+    static void routes(ServerLevel l,BlockPos b,CompoundTag room,ServerPlayer p){
+        var id=p.getUUID().toString();int x=p.getBlockX()-b.getX(),z=p.getBlockZ()-b.getZ();
+        if(x<WEST||x>EAST)return;
+        if(under(b,p)){room.putBoolean("Fell"+id,true);return;}
+        if(p.getY()<b.getY()-.5)return;
+        if(z>BAND_NEAR){room.putBoolean("In"+id,true);room.remove("Fell"+id);return;}
+        if(z<BAND_FAR&&room.getBoolean("In"+id)){
+            var d=LabyrinthData.get(l.getServer());var own=d.stateEntry(ROUTES,id);var how=room.getBoolean("Fell"+id)?"fell":"crossed";
+            own.putString("Route",how);own.putInt(how.equals("fell")?"Fell":"Crossed",own.getInt(how.equals("fell")?"Fell":"Crossed")+1);
+            d.setStateEntry(ROUTES,id,own);room.remove("In"+id);room.remove("Fell"+id);
+        }
     }
 }
