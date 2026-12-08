@@ -1,0 +1,210 @@
+package io.github.knaitoe.theoldesthouse.gametest;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.*;
+
+/**
+ * 0.4.812, Starward (docs/STARWARD_0_4_812.md): the course dealt after Tether, built whole, every jump on it within the suit's reach, a
+ * run timed from the ledge to the far deck, the clips and the line back, the drifting wreckage, the board, more than one reader on the
+ * same course, and the shooting stars.
+ */
+@GameTestHolder(TheOldestHouse.MOD_ID+"_starward") @PrefixGameTestTemplate(false)
+public final class StarwardTests {
+    private StarwardTests(){}
+    private static final LabyrinthPlace P=LabyrinthPlace.STARWARD;
+    private static LiteraryTests.Fixture active;
+    private static LiteraryTests.Fixture fixture(GameTestHelper h){if(active!=null)active.close();active=new LiteraryTests.Fixture(h);return active;}
+    private static void close(){SceneInstances.fixtureCap(null);if(active!=null){active.close();active=null;}}
+    private static AABB box(LiteraryTests.Fixture f){var b=f.base(P);return new AABB(b.getX()+StarwardCourse.WEST,b.getY()+StarwardCourse.BOTTOM,b.getZ()+StarwardCourse.NORTH,b.getX()+StarwardCourse.EAST+1,b.getY()+StarwardCourse.TOP+1,b.getZ()+StarwardCourse.SOUTH+1);}
+    private static void built(GameTestHelper h,LiteraryTests.Fixture f,java.util.function.UnaryOperator<GameTestSequence> then){
+        var l=f.level(P);
+        then.apply(h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the course is resident"))
+            .thenExecute(()->{f.build(P);OnwardDoors.install(l,f.base(P),P);})).thenSucceed();
+    }
+    private static Vec3 rel(ServerPlayer p){return p.position().subtract(Vec3.atLowerCornerOf(LiteraryVignettes.base(p,P)));}
+    private static void put(ServerPlayer p,Vec3 r){var b=LiteraryVignettes.base(p,P);p.teleportTo(p.serverLevel(),b.getX()+r.x,b.getY()+r.y,b.getZ()+r.z,180,0);p.setDeltaMovement(Vec3.ZERO);}
+    private static CompoundTagView own(ServerPlayer p){return new CompoundTagView(LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),P));}
+    private record CompoundTagView(net.minecraft.nbt.CompoundTag t){}
+    private static boolean suited(ServerPlayer p){
+        var g=p.getAttribute(Attributes.GRAVITY).getModifier(Starward.GRAVITY_ID);var j=p.getAttribute(Attributes.JUMP_STRENGTH).getModifier(Starward.JUMP_ID);
+        return g!=null&&Math.abs(g.amount()-Starward.GRAVITY)<1e-6&&j!=null&&Math.abs(j.amount()-Starward.JUMP)<1e-6;
+    }
+    private static boolean use(ServerPlayer p,BlockPos rel){var at=LiteraryVignettes.base(p,P).offset(rel);return Starward.use(p,at,p.serverLevel().getBlockState(at));}
+
+    @AfterBatch(batch="starward_wired_and_dealt_after_tether") public static void done0(ServerLevel l){close();}
+    @AfterBatch(batch="starward_every_jump_is_within_reach") public static void done1(ServerLevel l){close();}
+    @AfterBatch(batch="starward_built_whole") public static void done2(ServerLevel l){close();}
+    @AfterBatch(batch="starward_a_run_from_ledge_to_deck") public static void done3(ServerLevel l){close();}
+    @AfterBatch(batch="starward_the_wreckage_drifts") public static void done4(ServerLevel l){close();}
+    @AfterBatch(batch="starward_two_readers_one_course") public static void done5(ServerLevel l){close();}
+    @AfterBatch(batch="starward_shooting_stars") public static void done6(ServerLevel l){close();}
+
+    /** The place: a course that keeps being dealt, outside, shared; its card and its end; dealt only once Tether is finished. */
+    @GameTest(template="empty",batch="starward_wired_and_dealt_after_tether",timeoutTicks=2000)
+    public static void wiredAndDealtAfterTether(GameTestHelper h){
+        fixture(h);
+        h.assertTrue(LabyrinthPlace.byId("starward")==P&&P.slot()==274,"the id names the place, slot 274");
+        h.assertTrue(LiteraryRooms.isLiterary(P)&&LiteraryRooms.outside(P)&&P.kind()==LabyrinthPlace.Kind.RECURRING,"a course outside that keeps being dealt");
+        h.assertTrue(!SceneInstances.copyable(P),"one course, shared by everyone who comes through its door");
+        h.assertTrue(LiteraryRooms.source(P).equals(StarwardCourse.CARD)&&LiteraryRooms.ending(P).equals(StarwardCourse.AGAIN_CLIP),"its card and its end");
+        var text=String.join(" ",LiteraryTexts.source(P).get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(pg->pg.raw().getString()).toList());
+        h.assertTrue(text.contains("clock starts")&&text.contains("Clip on"),"the card's rules: "+text);
+        h.assertTrue(LiteraryTexts.hint(P)!=null,"a hint on the door");
+        var d=new LabyrinthData();var id=UUID.randomUUID();
+        h.assertTrue(!Starward.dealable(d,id),"not dealt before Tether is finished");
+        var tether=LiteraryVignettes.personal(d,id,LabyrinthPlace.TETHER);tether.putBoolean("Completed",true);LiteraryVignettes.save(d,id,LabyrinthPlace.TETHER,tether);
+        h.assertTrue(Starward.dealable(d,id),"dealt once it is");
+        h.succeed();
+    }
+
+    /**
+     * Every jump on the course is one the suit can make: each gap from one pad to the next within a running jump's reach with room
+     * to spare, no step up higher than a jump lifts, and every gap before the long leaps within a standing jump's reach too. The
+     * drifting pads are checked wherever they are.
+     */
+    @GameTest(template="empty",batch="starward_every_jump_is_within_reach",timeoutTicks=200)
+    public static void everyJumpIsWithinReach(GameTestHelper h){
+        double peak=StarwardCourse.peak();
+        h.assertTrue(peak>1.1&&peak<1.5,"a jump lifts a little over a block: "+peak);
+        for(long t=0;t<StarwardCourse.DRIFT_TICKS*2L*StarwardCourse.DRIFT_SPAN;t+=StarwardCourse.DRIFT_TICKS){
+            var pads=StarwardCourse.pads(t);int leaps=pads.size()-5;
+            for(int i=0;i+1<pads.size();i++){
+                var a=pads.get(i);var c=pads.get(i+1);double dh=c.y()-a.y(),gap=StarwardCourse.gap(a,c);
+                h.assertTrue(dh<=1&&dh<peak-.15,"no step up higher than a jump lifts: "+a+" to "+c);
+                h.assertTrue(gap>=2||gap<1e-9&&dh==1,"each gap is a jump, or the girder's bend a block up: "+gap+" from "+a+" to "+c);
+                h.assertTrue(gap-.6<=StarwardCourse.reach(dh,true)*.85,"a running jump makes "+gap+" up "+dh+" from "+a+" to "+c+" (reach "+StarwardCourse.reach(dh,true)+")");
+                if(i<leaps&&!drifting(a)&&!drifting(c))h.assertTrue(gap-.6<=StarwardCourse.reach(dh,false)*.95,"a standing jump makes "+gap+" up "+dh+" from "+a+" to "+c);
+            }
+            var last=pads.get(pads.size()-2);
+            for(int i=0;i+1<pads.size();i++){var a=pads.get(i);var c=pads.get(i+1);if(!drifting(a)&&!drifting(c))continue;
+                boolean standing=false;for(long u=0;u<StarwardCourse.DRIFT_TICKS*2L*StarwardCourse.DRIFT_SPAN;u+=StarwardCourse.DRIFT_TICKS){
+                    var q=StarwardCourse.pads(u);if(StarwardCourse.gap(q.get(i),q.get(i+1))-.6<=StarwardCourse.reach(q.get(i+1).y()-q.get(i).y(),false)*.95)standing=true;}
+                h.assertTrue(standing,"the wreckage comes near enough for a standing jump at some time: "+i);}
+            h.assertTrue(StarwardCourse.gap(last,StarwardCourse.FINISH)-.6>StarwardCourse.reach(0,false),"the last leap needs a run");
+        }
+        h.succeed();
+    }
+
+    private static boolean drifting(StarwardCourse.Pad p){return p.y()==StarwardCourse.DRIFTING_Y&&Arrays.stream(StarwardCourse.DRIFTING_Z).anyMatch(z->z==p.zS())&&p.x1()-p.x0()==1;}
+
+    /** The dock with the House's door and the card, its hatch open; every pad's plates; a clip on every checkpoint and on the deck;
+     * the onward door in the bulkhead; nothing under the course. */
+    @GameTest(template="empty",batch="starward_built_whole",timeoutTicks=4000)
+    public static void builtWhole(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            var l=f.level(P);var b=f.base(P);
+            h.assertTrue(l.getBlockState(b.offset(0,0,1)).getBlock() instanceof DoorBlock,"the House's door in the dock's south wall");
+            h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(StarwardCourse.CARD)),TetherBlock.Kind.CHECKLIST),"the card on the dock's wall");
+            h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(StarwardCourse.HATCH)),TetherBlock.Kind.HATCH_OPEN),"the dock's hatch stands open");
+            for(var pad:StarwardCourse.pads(l.getGameTime())){
+                boolean drifting=Arrays.stream(StarwardCourse.DRIFTING_Z).anyMatch(z->z==pad.zS())&&pad.y()==StarwardCourse.DRIFTING_Y;if(drifting)continue;
+                for(int x=pad.x0();x<=pad.x1();x++)for(int z=pad.zN();z<=pad.zS();z++){var st=l.getBlockState(b.offset(x,pad.y(),z));
+                    h.assertTrue(TetherBlock.is(st,TetherBlock.Kind.PLATE)||st.is(Blocks.SEA_LANTERN),"a plate at "+x+","+pad.y()+","+z+": "+st);}
+                for(int y=pad.y()-12;y<pad.y();y++)h.assertTrue(l.getBlockState(b.offset(pad.x0(),y,pad.zN())).isAir(),"nothing under the pad at "+pad);
+            }
+            for(int i=0;i<StarwardCourse.CHECKPOINTS.size();i++)h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(StarwardCourse.clip(i))),TetherBlock.Kind.CLIP),"a clip on checkpoint "+(i+1));
+            h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(StarwardCourse.AGAIN_CLIP)),TetherBlock.Kind.CLIP),"the clip on the finish deck");
+            h.assertTrue(l.getBlockState(b.offset(StarwardCourse.ONWARD)).getBlock() instanceof DoorBlock,"the onward door in the bulkhead");
+        }));
+    }
+
+    /**
+     * A run: in the suit in the dock; the clock starts off the ledge; a clip on at the second checkpoint; a fall puts the reader back
+     * there with the clock still going; the far deck stops it, sets their best and puts them on the board; a slower run leaves their
+     * best where it was; the deck's clip takes them back to the ledge with no run going; nothing hurts them.
+     */
+    @GameTest(template="empty",batch="starward_a_run_from_ledge_to_deck",timeoutTicks=4000)
+    public static void aRunFromLedgeToDeck(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};long[] started={0};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("star_runner",P);p[0].setNoGravity(true);
+                var r=rel(p[0]);h.assertTrue(r.x>-3&&r.x<3&&r.z>-5&&r.z<1,"in the dock: "+r);
+                h.assertTrue(!own(p[0]).t().contains("StartAt"),"no run before the ledge");})
+            .thenIdle(2).thenExecute(()->{h.assertTrue(suited(p[0]),"the suit's weight is on them");put(p[0],StarwardCourse.spawn(0));})
+            .thenIdle(2).thenExecute(()->{h.assertTrue(!own(p[0]).t().contains("StartAt"),"standing on the ledge does not start the clock");put(p[0],new Vec3(-.5,0,-14.5));})
+            .thenIdle(2).thenExecute(()->{h.assertTrue(own(p[0]).t().contains("StartAt"),"off the ledge, the clock runs");started[0]=own(p[0]).t().getLong("StartAt");
+                h.assertTrue(!p[0].hurt(p[0].damageSources().fall(),4)||p[0].getHealth()==p[0].getMaxHealth(),"nothing hurts on the course");
+                put(p[0],StarwardCourse.spawn(2));h.assertTrue(use(p[0],StarwardCourse.clip(1)),"the second checkpoint's clip answers");
+                h.assertTrue(own(p[0]).t().getInt("Checkpoint")==2,"clipped on at checkpoint 2");
+                h.assertTrue(!use(p[0],StarwardCourse.clip(0))||own(p[0]).t().getInt("Checkpoint")==2,"an earlier clip does not take them back a checkpoint");
+                put(p[0],new Vec3(0,-14,-80));})
+            .thenIdle(2).thenExecute(()->{var back=StarwardCourse.spawn(2);var r=rel(p[0]);
+                h.assertTrue(r.distanceTo(back)<.6,"a fall puts them back at their last clip: "+r+" not "+back);
+                h.assertTrue(own(p[0]).t().getLong("StartAt")==started[0],"and the clock keeps running");
+                put(p[0],StarwardCourse.FINISH.middle());})
+            .thenIdle(2).thenExecute(()->{var o=own(p[0]).t();
+                h.assertTrue(!o.contains("StartAt")&&o.getInt("Runs")==1&&o.getInt("Best")>0,"the deck stops the clock: "+o);
+                var board=Starward.board(LabyrinthData.get(p[0].server));
+                h.assertTrue(board.size()==1&&board.get(0).name().equals("star_runner")&&board.get(0).ticks()==o.getInt("Best"),"and puts them on the board: "+board);
+                h.assertTrue(use(p[0],StarwardCourse.AGAIN_CLIP),"the deck's clip answers");
+                h.assertTrue(rel(p[0]).distanceTo(StarwardCourse.spawn(0))<.6&&own(p[0]).t().getInt("Checkpoint")==0,"back on the ledge, from the start");
+                put(p[0],new Vec3(-.5,0,-14.5));})
+            .thenIdle(60).thenExecute(()->put(p[0],StarwardCourse.FINISH.middle()))
+            .thenIdle(2).thenExecute(()->{var o=own(p[0]).t();var board=Starward.board(LabyrinthData.get(p[0].server));
+                h.assertTrue(o.getInt("Runs")==2&&board.size()==1&&board.get(0).ticks()==o.getInt("Best")&&o.getInt("Best")<60,"a slower run leaves the best and the board as they were: "+o+" "+board);}));
+    }
+
+    /** The wreckage drifts with the clock, the same on the course for everyone; its lane is clear where it is not. */
+    @GameTest(template="empty",batch="starward_the_wreckage_drifts",timeoutTicks=4000)
+    public static void theWreckageDrifts(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var seen=new HashSet<Integer>();
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("star_drift",P);p[0].setNoGravity(true);put(p[0],StarwardCourse.spawn(2));})
+            .thenIdle(3).thenExecute(()->check(h,f,seen))
+            .thenIdle(StarwardCourse.DRIFT_TICKS*3).thenExecute(()->{check(h,f,seen);h.assertTrue(seen.size()>=2,"the wreckage moved: "+seen);}));
+    }
+    private static void check(GameTestHelper h,LiteraryTests.Fixture f,Set<Integer> seen){
+        var l=f.level(P);var b=f.base(P);long now=l.getGameTime();
+        for(int i=0;i<StarwardCourse.DRIFTING_Z.length;i++){
+            int x0=StarwardCourse.driftX(i,now);if(i==0)seen.add(x0);
+            for(int x=StarwardCourse.DRIFT_WEST;x<=StarwardCourse.DRIFT_WEST+StarwardCourse.DRIFT_SPAN+1;x++){
+                boolean on=x>=x0&&x<=x0+1;var st=l.getBlockState(b.offset(x,StarwardCourse.DRIFTING_Y,StarwardCourse.DRIFTING_Z[i]));
+                h.assertTrue(on==TetherBlock.is(st,TetherBlock.Kind.PLATE),"pad "+i+" at x "+x0+": cell "+x+" is "+st);
+            }
+        }
+    }
+
+    /** Two readers come through the same door onto the same course; each has their own run, and each finish is on the one board. */
+    @GameTest(template="empty",batch="starward_two_readers_one_course",timeoutTicks=4000)
+    public static void twoReadersOneCourse(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("star_one",P);p[1]=f.player("star_two",P);for(var q:p)q.setNoGravity(true);
+                h.assertTrue(LiteraryVignettes.base(p[0],P).equals(LiteraryVignettes.base(p[1],P)),"the same course");
+                put(p[0],new Vec3(-.5,0,-14.5));})
+            .thenIdle(2).thenExecute(()->{h.assertTrue(own(p[0]).t().contains("StartAt")&&!own(p[1]).t().contains("StartAt"),"one has started, the other has not");
+                put(p[1],new Vec3(-.5,0,-14.5));})
+            .thenIdle(20).thenExecute(()->put(p[0],StarwardCourse.FINISH.middle()))
+            .thenIdle(10).thenExecute(()->put(p[1],StarwardCourse.FINISH.middle()))
+            .thenIdle(2).thenExecute(()->{var board=Starward.board(LabyrinthData.get(p[0].server));
+                h.assertTrue(board.size()==2&&board.get(0).name().equals("star_one")&&board.get(1).name().equals("star_two"),"both on the board, fastest first: "+board);}));
+    }
+
+    /** Shooting stars: some windows have one, most of a few hundred do not all; each is high in the sky, crosses part of it, and is the
+     * same every time it is asked for, so every reader sees the same one. */
+    @GameTest(template="empty",batch="starward_shooting_stars",timeoutTicks=200)
+    public static void shootingStars(GameTestHelper h){
+        int stars=0;
+        for(long w=0;w<400;w++){
+            var s=StarwardSky.star(w);if(s==null)continue;stars++;
+            h.assertTrue(s.equals(StarwardSky.star(w)),"the same star every time for window "+w);
+            h.assertTrue(s.start()>=w*StarwardSky.WINDOW&&s.start()+s.ticks()<=(w+1)*StarwardSky.WINDOW,"inside its window");
+            h.assertTrue(s.ticks()>=14&&s.ticks()<30,"a second or so long: "+s.ticks());
+            h.assertTrue(s.at(0).y>.3&&s.at(1).y>0,"high in the sky, and above the horizon as it ends: "+s);
+            h.assertTrue(s.at(0).distanceTo(s.at(1))>.2,"it crosses some of the sky");
+            h.assertTrue(s.equals(StarwardSky.crossing(s.start()+s.ticks()/2.0)),"and it is the one crossing in the middle of its time");
+        }
+        h.assertTrue(stars>160&&stars<320,"about three windows in five have a star: "+stars+" of 400");
+        h.succeed();
+    }
+}

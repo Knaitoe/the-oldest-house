@@ -272,6 +272,7 @@ public final class StaircaseProse {
     static { PLACES.put("cold_room","the cold room"); }
     static { PLACES.put("until_evening","the night coach to Lowry"); }
     static { PLACES.put("tether","the station above the Earth"); }
+    static { PLACES.put("starward","the course among the stars"); }
     static { PLACES.put("last_seen","the park by the archive"); }
     static { PLACES.put("fallow","the station in the wheat"); }
     static { PLACES.put("the_list","Lamesa at night"); }

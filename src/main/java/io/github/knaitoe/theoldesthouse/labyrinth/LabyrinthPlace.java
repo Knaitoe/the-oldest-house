@@ -805,7 +805,10 @@ public enum LabyrinthPlace {
     NIGHT_COLLECTION("night_collection",Kind.ONE_SHOT,272,new BoundingBox(CollectionSite.WEST,CollectionSite.BOTTOM,CollectionSite.NORTH,CollectionSite.EAST,CollectionSite.TOP,CollectionSite.SOUTH),literaryEntry()),
     /** 0.4.810, A Good Night Out (GoodNightOut, docs/GOOD_NIGHT_OUT_0_4_810.md): a social club late on a dance night, its hall and bar and
      * kitchen, the back lot behind it and the woods past the fence (ClubSite). Dealt from depth 5. */
-    GOOD_NIGHT_OUT("good_night_out",Kind.ONE_SHOT,273,new BoundingBox(ClubSite.WEST,ClubSite.BOTTOM,ClubSite.NORTH,ClubSite.EAST,ClubSite.TOP,ClubSite.SOUTH),literaryEntry());
+    GOOD_NIGHT_OUT("good_night_out",Kind.ONE_SHOT,273,new BoundingBox(ClubSite.WEST,ClubSite.BOTTOM,ClubSite.NORTH,ClubSite.EAST,ClubSite.TOP,ClubSite.SOUTH),literaryEntry()),
+    /** 0.4.812, Starward (Starward, docs/STARWARD_0_4_812.md): a course through the void in the suit's weight, against the clock;
+     * dealt once a reader has finished Tether, and again after. One course, shared by everyone who comes through its door. */
+    STARWARD("starward",Kind.RECURRING,274,new BoundingBox(StarwardCourse.WEST,StarwardCourse.BOTTOM,StarwardCourse.NORTH,StarwardCourse.EAST,StarwardCourse.TOP,StarwardCourse.SOUTH),literaryEntry());
 
     /** What a place is to the dealer. */
     public enum Kind {

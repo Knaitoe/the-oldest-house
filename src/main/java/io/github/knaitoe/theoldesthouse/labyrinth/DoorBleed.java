@@ -128,6 +128,8 @@ public enum DoorBleed {
     OTHER_PLATFORM(new Spec().light(0xDDE8E2,Rhythm.TUBE).glow(.25F).sound("bleed.other_platform")),
     NIGHT_COLLECTION(new Spec().light(0xE8A848,Rhythm.STEADY).glow(.2F).sound("bleed.night_collection")),
     GOOD_NIGHT_OUT(new Spec().light(0xD86A9A,Rhythm.STEADY).glow(.22F).sound("bleed.good_night_out")),
+    // 0.4.812: the same hiss of air, and a light that comes and goes like stars going past.
+    STARWARD(new Spec().light(0xC8D8FF,Rhythm.STEADY).glow(.3F).sound("bleed.tether")),
     TETHER(new Spec().light(0xDCE8FF,Rhythm.STEADY).glow(.25F).sound("bleed.tether")),
     NOT_YET(new Spec().light(0xD8E2DC,Rhythm.STEADY).glow(.4F).sound("bleed.not_yet")),
     // 0.4.667: morning daylight under the door, and the avenue beyond it.

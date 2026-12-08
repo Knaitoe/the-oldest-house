@@ -66,6 +66,7 @@ final class OnwardPlacements {
         r.put(NIGHT_COLLECTION,CollectionSite.ONWARD.getX(),CollectionSite.ONWARD.getY(),CollectionSite.ONWARD.getZ(),SOUTH,OnwardRegistry.WEATHERED); // 0.4.809: the end of the alley past number 7
         r.put(OTHER_PLATFORM,PlatformSite.ONWARD.getX(),PlatformSite.ONWARD.getY(),PlatformSite.ONWARD.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.808: the top of the exit stairs
         r.put(REPAIR_VISIT,RepairSite.ONWARD.getX(),0,RepairSite.ONWARD.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.807: the yard's back gate
+        r.put(STARWARD,StarwardCourse.ONWARD.getX(),StarwardCourse.ONWARD.getY(),StarwardCourse.ONWARD.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.812: in the bulkhead over the finish deck
         r.put(TETHER,TetherSite.FAR_HATCH.getX(),0,TetherSite.FAR_HATCH.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.779: the far hatch at the hull's end, shut while the reader is out on the line
         r.put(UNTIL_EVENING,LowrySite.ONWARD.getX(),0,LowrySite.ONWARD.getZ(),EAST,OnwardRegistry.SERVICE); // 0.4.770: the service door in the station office's west wall
         r.put(COLD_ROOM,ColdSite.ONWARD.getX(),0,ColdSite.ONWARD.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.754: the kitchen's back door

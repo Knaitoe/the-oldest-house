@@ -208,6 +208,7 @@ public final class MiniatureNotes {
         Map.entry(LabyrinthPlace.NIGHT_COLLECTION, "A street of seven house fronts no taller than a thumb, a bin by every porch, and a refuse truck the size of a matchbox stopped at one gate, its two side panels shut."),
         Map.entry(LabyrinthPlace.OTHER_PLATFORM, "Two platforms the length of a finger with the line between, a train of five carriages no bigger than matchboxes, and under a broken bead of light a figure that might be anyone."),
         Map.entry(LabyrinthPlace.REPAIR_VISIT, "A row house the size of a matchbox with its front taken off, a bead of water on the kitchen ceiling, and two plates the size of lentils on a bed upstairs."),
+        Map.entry(LabyrinthPlace.STARWARD, "A row of buttons glued on black felt, each a little higher than the last, and a star of tinfoil at the far end."),
         Map.entry(LabyrinthPlace.TETHER, "A tin can the size of a thimble on black felt, one pinprick window, and a white thread running off the edge of the table."),
         Map.entry(LabyrinthPlace.UNTIL_EVENING, "A bus station the size of a shoebox on a sheet of white felt, four garage doors no wider than a fingernail, a coach of folded card drawn up at the first, and one lit window."),
         Map.entry(LabyrinthPlace.NOT_YET, "A row of cots no longer than a matchstick under lamps bent close as if to look, a window painted with a field, and at the end of the room a table under a ring of arms as fine as hairs."),

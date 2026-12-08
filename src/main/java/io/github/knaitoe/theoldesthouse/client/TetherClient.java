@@ -398,7 +398,7 @@ public final class TetherClient {
         HouseOutsideEffects.drawAsh(view,Vec3.ZERO);
         RenderSystem.depthMask(false);RenderSystem.disableCull();RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();RenderSystem.setShaderColor(1,1,1,1);
         try{
-            if(stars==null)stars=buildStars();
+            if(stars==null)stars=buildStars(true);
             stars.bind();stars.drawWithShader(view,projection,GameRenderer.getPositionColorShader());VertexBuffer.unbind();
             var b=base();float along=b==null?0:TetherSky.along(b,camera);
             float distance=60,half=distance*(float)Math.tan(Math.toRadians(TetherSky.earthDegrees(along))/2);
@@ -411,17 +411,17 @@ public final class TetherClient {
         }finally{RenderSystem.disableBlend();RenderSystem.enableCull();RenderSystem.depthMask(true);RenderSystem.setShaderColor(1,1,1,1);}
     }
     /** The yard's stars and Tether's own (labyrinth.TetherSky.field), but those in the gap, built once: they never move. */
-    private static VertexBuffer buildStars(){
+    static VertexBuffer buildStars(boolean gap){
         var builder=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
         var q=YardSky.quads();float light=.85F;
         for(int i=0;i+12<=q.length;i+=12){
             float cx=(q[i]+q[i+3]+q[i+6]+q[i+9])/4,cy=(q[i+1]+q[i+4]+q[i+7]+q[i+10])/4,cz=(q[i+2]+q[i+5]+q[i+8]+q[i+11])/4;
-            if(TetherSky.inGap(cx,cy,cz))continue;
+            if(gap&&TetherSky.inGap(cx,cy,cz))continue;
             for(int c=0;c<4;c++)builder.addVertex(q[i+c*3],q[i+c*3+1],q[i+c*3+2]).setColor(light,light,light,1);
         }
         var f=TetherSky.field();float scale=YardSky.RADIUS/100F;
         for(int i=0;i+TetherSky.STRIDE<=f.length;i+=TetherSky.STRIDE){
-            if(TetherSky.inGap(f[i],f[i+1],f[i+2]))continue;
+            if(gap&&TetherSky.inGap(f[i],f[i+1],f[i+2]))continue;
             var d=new Vec3(f[i],f[i+1],f[i+2]);var u=(Math.abs(d.y)>.95?d.cross(new Vec3(1,0,0)):d.cross(new Vec3(0,1,0))).normalize();var v=d.cross(u);
             var middle=d.scale(YardSky.RADIUS);float size=f[i+3]*scale,shine=f[i+4];
             for(float[] k:new float[][]{{1,1},{1,-1},{-1,-1},{-1,1}}){var at=middle.add(u.scale(k[0]*size)).add(v.scale(k[1]*size));builder.addVertex((float)at.x,(float)at.y,(float)at.z).setColor(shine,shine,shine,1);}

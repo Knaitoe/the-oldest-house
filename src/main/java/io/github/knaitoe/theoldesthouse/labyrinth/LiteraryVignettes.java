@@ -146,6 +146,8 @@ public final class LiteraryVignettes {
         // 0.4.779: Tether is not dealt until its story can be finished. 0.4.780: from depth 8 once the growl has been heard, or to a
         // committed reader coming back to their beat (Tether.dealable).
         if(place==LabyrinthPlace.TETHER&&!Tether.dealable(d,p))return false;
+        // 0.4.812: Starward once Tether is finished.
+        if(place==LabyrinthPlace.STARWARD&&!Starward.dealable(d,p))return false;
         // 0.4.807: the Repair Visit from depth 4.
         if(place==LabyrinthPlace.REPAIR_VISIT&&!RepairVisit.dealable(d,p))return false;
         if(place==LabyrinthPlace.OTHER_PLATFORM&&!OtherPlatform.dealable(d,p))return false;
@@ -214,6 +216,7 @@ public final class LiteraryVignettes {
         if(place==LabyrinthPlace.COLD_ROOM){ColdRoom.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.UNTIL_EVENING){UntilEvening.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.TETHER){Tether.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
+        if(place==LabyrinthPlace.STARWARD){Starward.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.REPAIR_VISIT){RepairVisit.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.OTHER_PLATFORM){OtherPlatform.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.NIGHT_COLLECTION){NightCollection.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}

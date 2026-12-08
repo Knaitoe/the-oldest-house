@@ -82,7 +82,7 @@ public final class TetherBlock extends HorizontalDirectionalBlock {
     @Override protected VoxelShape getOcclusionShape(BlockState s,BlockGetter l,BlockPos p){return s.getValue(KIND).solid?Shapes.block():Shapes.empty();}
     @Override protected InteractionResult useWithoutItem(BlockState s,Level level,BlockPos pos,Player player,BlockHitResult hit){
         if(level.isClientSide||!(player instanceof ServerPlayer p))return InteractionResult.SUCCESS;
-        return Tether.use(p,pos,s)?InteractionResult.CONSUME:InteractionResult.PASS;
+        return Tether.use(p,pos,s)||Starward.use(p,pos,s)?InteractionResult.CONSUME:InteractionResult.PASS;
     }
     @Override protected BlockState rotate(BlockState s,Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected BlockState mirror(BlockState s,Mirror m){return s.rotate(m.getRotation(s.getValue(FACING)));}
