@@ -35,8 +35,9 @@ pool 101, quota 33, three endings.
 - What answers each house: a cough; a dog scratching to be let in, behind the second panel; "Is my porch light still on?"; a kettle
   clicking off; a child asking "Is it morning?"; a cat crying at a door; "Thank you." Anyone within eight blocks hears it, from the
   hopper or whichever panel is nearer.
-- A reader standing in a walking collector's way is told "Mind your back," once. After that he only waits for them to move, and the whole
-  stop waits with him.
+- A reader standing in a walking collector's way is told "Mind your back," once. After that he waits for them to move, and the whole
+  stop waits with him, for ten seconds at most (`NightCollection.PATIENCE`). Then he goes round them, a step to the side, and the stop
+  goes on to its end; nobody is pushed.
 - Past number 7 the truck drives under the arch into the dark and the collectors go with it.
 
 ## Number 4
@@ -85,8 +86,9 @@ Each reader's ending is set when they walk into the alley.
 - Number 4 asks only the first reader along its pavement.
 - Each reader hears the answers within eight blocks of them, and their record keeps what they heard, opened, pulled and carried.
 - Anyone pulling something out stops the truck for everyone. Each reader's ending is still their own.
-- The collector who comes back to an open panel looks at whoever opened it, if they are still on the street, and otherwise at the
-  nearest reader. A reader looked at who never opened it has an account that says somebody else left it open.
+- Each panel keeps who opened it. The collector who comes back to an open panel looks at whoever opened the panel on his side (or the
+  other one, if his side is shut), if they are still on the street, and otherwise at the nearest reader. With both panels open by two
+  readers, only the one he looks at has it in their account; the other's says they opened a panel. A reader looked at who never opened it has an account that says somebody else left it open.
 - Two readers can reach into the same open panel. Only the first to pull brings anything out; the other is told nothing comes to their
   hand.
 - A bin a reader is wheeling goes back to its kerb if the reader leaves the street.

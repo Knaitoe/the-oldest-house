@@ -79,6 +79,8 @@ public final class NightCollectionTests {
     @AfterBatch(batch="collection_bound") public static void done10(ServerLevel l){close();}
     @AfterBatch(batch="collection_parked") public static void done11(ServerLevel l){close();}
     @AfterBatch(batch="collection_pending") public static void done12(ServerLevel l){close();}
+    @AfterBatch(batch="collection_two_openers") public static void done13(ServerLevel l){close();}
+    @AfterBatch(batch="collection_patience") public static void done14(ServerLevel l){close();}
 
     /** The place, its notice and its account, its door, and the depth and the yard it is dealt from. */
     @GameTest(template="empty",batch="collection_wired",timeoutTicks=400)
@@ -314,5 +316,33 @@ public final class NightCollectionTests {
             var w=world(f);
             h.assertTrue(!SceneReset.pending(w)&&w.getInt("Stop")==0&&!w.getBoolean("Gone")&&w.getDouble("Nose")==CollectionSite.START_NOSE&&w.getLong("Base")==f.base(P).asLong(),
                 "put back, and the reader on a fresh evening: "+w);}));
+    }
+    /** Two readers open the two panels: the collector who comes back looks at whoever opened the panel on his side, and only their
+     *  account says he looked at them; each says they opened a panel. */
+    @GameTest(template="empty",batch="collection_two_openers",timeoutTicks=4000)
+    public static void eachPanelKeepsWhoOpenedIt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};double up=NightCollection.bothUp(0);
+        built(h,f,s->{var q=toStop(h,f,s.thenExecute(()->{p[0]=f.player("collection_left",P);p[1]=f.player("collection_right",P);watch(p[0],0);watch(p[1],0);}),0);
+            q=clock(f,q,up+1).thenIdle(1).thenExecute(()->{
+                for(int w=0;w<2;w++){stand(p[w],CollectionSite.panel(0,w).getX()+.5,0,-7.5);
+                    h.assertTrue(hand(p[w],CollectionSite.panel(0,w))&&CollectionBlock.stage(at(f,CollectionSite.panel(0,w)))==1,"reader "+w+" opens panel "+w);}
+                watch(p[0],0);watch(p[1],0);stand(p[1],CollectionSite.path(0)+7.5,0,-8.5);});
+            return q.thenWaitUntil(()->h.assertTrue(world(f).getInt("Stare")>0,"a collector comes back"))
+                .thenExecute(()->{var t=world(f);int who=t.getInt("StareBy");var opener=p[who];var other=p[1-who];
+                    h.assertTrue(t.getString("StareAt").equals(opener.getStringUUID()),"collector "+who+" looks at who opened the panel on his side");
+                    h.assertTrue(f.own(opener,P).getBoolean("Seen")&&!f.own(other,P).getBoolean("Seen"),"only they were seen");
+                    var mine=text(CollectionTexts.account(opener.getGameProfile().getName(),f.own(opener,P)));var theirs=text(CollectionTexts.account(other.getGameProfile().getName(),f.own(other,P)));
+                    h.assertTrue(mine.contains("shut the panel I had left open"),"the one looked at: "+mine);
+                    h.assertTrue(theirs.contains("I opened a panel")&&!theirs.contains("looked at me"),"the other opener: "+theirs);});});
+    }
+
+    /** A reader who stays in a collector's way is not waited on for ever: after a while he goes round them, and the stop goes on to its end. */
+    @GameTest(template="empty",batch="collection_patience",timeoutTicks=4000)
+    public static void aReaderInTheWayCannotHoldTheEveningUp(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->toStop(h,f,s.thenExecute(()->{p[0]=f.player("collection_stands",P);stand(p[0],CollectionSite.path(0)+.5,0,-8.5);p[0].setNoGravity(true);}),0)
+            .thenIdle(20).thenExecute(()->h.assertTrue(world(f).getBoolean("Waiting"),"he waits at first"))
+            .thenIdle(NightCollection.PATIENCE+40).thenExecute(()->{var t=world(f);h.assertTrue(t.getDouble("Clock")>10,"and then goes round them: "+t.getDouble("Clock"));})
+            .thenWaitUntil(()->h.assertTrue(world(f).getInt("Stop")==1,"the stop goes on to its end")));
     }
 }

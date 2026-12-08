@@ -83,6 +83,8 @@ public final class NightCollection {
     /** How near the truck a reader hears what answers; how near a collector before he waits; how long he looks. */
     public static final double HEAR=8,MIND=2,REACH=4.5;
     public static final int STARE=20;
+    /** How long a collector waits on a reader who stays in his way before going round them, in ticks. */
+    public static final int PATIENCE=200;
     /** The two exchanges: number 4's window, and a hand in the dark behind a panel. */
     public static final String WINDOW_TALK="collection_window",PANEL_TALK="collection_panel";
     public static final String FAVOR=CollectionTexts.FAVOR,LET_OUT=CollectionTexts.LET_OUT,WALKED=CollectionTexts.WALKED;
@@ -313,9 +315,11 @@ public final class NightCollection {
         if(t.getInt("Stare")>0){t.putInt("Stare",t.getInt("Stare")-1);collectors(l,b,t,group);return;}
         var pos=where(t);
         if(t.getInt("Panels")!=0&&(!upThePath(pos[0])||!upThePath(pos[1]))){
-            int who=!upThePath(pos[0])?0:1;shutPanels(l,b,t,k);t.putInt("Stare",STARE);t.putInt("StareBy",who);t.putBoolean("SlowNext",true);
-            // He looks at whoever opened it, if they are still on the street; otherwise at the nearest reader.
-            ServerPlayer near=null;double best=1e9;for(var q:group){if(q.getStringUUID().equals(t.getString("OpenedBy"))){near=q;break;}double d=q.position().distanceTo(at(b,pos[who]));if(d<best){best=d;near=q;}}
+            int who=!upThePath(pos[0])?0:1;int panels=t.getInt("Panels");String opener=t.getString("Opener"+((panels&bit(who))!=0?who:1-who));
+            shutPanels(l,b,t,k);t.putInt("Stare",STARE);t.putInt("StareBy",who);t.putBoolean("SlowNext",true);
+            // He looks at whoever opened the panel on his side, or the other if his side is shut, if they are still on the street;
+            // otherwise at the nearest reader.
+            ServerPlayer near=null;double best=1e9;for(var q:group){if(q.getStringUUID().equals(opener)){near=q;break;}double d=q.position().distanceTo(at(b,pos[who]));if(d<best){best=d;near=q;}}
             if(near!=null){t.putString("StareAt",near.getStringUUID());var own=own(near);own.putBoolean("Seen",true);save(near,own);}
             collectors(l,b,t,group);return;
         }
@@ -323,6 +327,9 @@ public final class NightCollection {
         double c=t.getDouble("Clock");boolean waits=false;
         for(int i=0;i<2;i++){if(!walking(i==0?script.first():script.second(),c))continue;
             for(var q:group){var r=rel(q,b);if(Math.hypot(r.x-pos[i].x,r.z-pos[i].z)<MIND){waits=true;mind(t,q,group,b,pos[i]);}}}
+        // He waits, but not for ever: past his patience he goes round them (collectors() steps him aside) and the round goes on.
+        int waited=waits?t.getInt("Waited")+1:0;t.putInt("Waited",waits?waited:0);
+        if(waits&&waited>PATIENCE)waits=false;
         t.putBoolean("Waiting",waits);
         if(!waits){c+=t.getBoolean("Slow")?.5:1;t.putDouble("Clock",c);}
         int fired=t.getInt("Fired");
@@ -349,6 +356,8 @@ public final class NightCollection {
             float yaw;int gesture;
             if(t.getBoolean("AtStop")&&!t.getBoolean("Halted")){var s=SCRIPTS[t.getInt("Stop")];var p=pose(i==0?s.first():s.second(),t.getDouble("Clock"));yaw=p.yaw();gesture=p.gesture();}
             else{yaw=WEST;gesture=0;}
+            // Going round anybody where he would stand: a step to the side of them.
+            for(var q:group){var d=rel(q,b);if(Math.hypot(d.x-r.x,d.z-r.z)<.9){r=new Vec3(r.x+(r.x>=d.x?1:-1),r.y,r.z);break;}}
             if(t.getInt("Stare")>0&&t.getInt("StareBy")==i){var who=t.getString("StareAt");for(var q:group)if(q.getStringUUID().equals(who)){var d=rel(q,b);yaw=yaw(r,new Vec3(d.x,0,d.z));}gesture=0;}
             place(a,b,r,yaw,gesture);
         }
@@ -409,7 +418,7 @@ public final class NightCollection {
     // ------------------------------------------------------------------------------------------------ the panels
     public static void shutPanels(ServerLevel l,BlockPos b,CompoundTag t,int k){
         for(int w=0;w<2;w++){var at=b.offset(CollectionSite.panel(k,w));if(CollectionBlock.is(l.getBlockState(at),CollectionBlock.Kind.PANEL))l.setBlock(at,CollectionBlock.of(CollectionBlock.Kind.PANEL,net.minecraft.core.Direction.NORTH,0),Block.UPDATE_CLIENTS);}
-        t.putInt("Panels",0);t.putInt("PanelEpoch",t.getInt("PanelEpoch")+1);
+        t.putInt("Panels",0);t.putInt("PanelEpoch",t.getInt("PanelEpoch")+1);t.remove("Opener0");t.remove("Opener1");
         for(var q:l.players())if(q.position().distanceTo(at(b,CollectionSite.hopper(k)))<16)heard((ServerPlayer)q,at(b,Vec3.atCenterOf(CollectionSite.panel(k,0))),SoundEvents.IRON_TRAPDOOR_CLOSE,.8F,.8F);
     }
     /** A hand on a panel: shut, it opens while both collectors are up the path; open, the reader reaches in. */
@@ -419,7 +428,7 @@ public final class NightCollection {
             var pos=where(t);if(t.getBoolean("Halted")||!upThePath(pos[0])||!upThePath(pos[1])){cue(p,CollectionTexts.LATCH);return true;}
             t.putInt("Panels",t.getInt("Panels")|bit(which));t.putInt("PanelEpoch",t.getInt("PanelEpoch")+1);l.setBlock(at,CollectionBlock.of(CollectionBlock.Kind.PANEL,net.minecraft.core.Direction.NORTH,1),Block.UPDATE_CLIENTS);
             heard(p,Vec3.atCenterOf(at),SoundEvents.IRON_TRAPDOOR_OPEN,.7F,.8F);
-            own.putInt("Opened",own.getInt("Opened")+1);t.putString("OpenedBy",p.getStringUUID());
+            own.putInt("Opened",own.getInt("Opened")+1);t.putString("Opener"+which,p.getStringUUID());
             cue(p,CollectionTexts.DARK);say(p,CollectionTexts.ANSWERS[k]);return true;
         }
         if((t.getInt("Released")&bit(which))!=0){cue(p,CollectionTexts.ONCE);return true;}
