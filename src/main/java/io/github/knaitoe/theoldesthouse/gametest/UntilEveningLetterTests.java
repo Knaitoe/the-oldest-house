@@ -101,8 +101,9 @@ public final class UntilEveningLetterTests {
             .thenExecute(()->{
                 var p=c[0];var q=c[1];var b=f.base(P);
                 UntilEveningStaffTests.at(f,p,-10.5,-168.5);
-                if(q.isSleeping())q.stopSleeping();
-                h.assertTrue(UntilEvening.use(q,UntilEvening.ownChair(b,q.getUUID()),f.level(P).getBlockState(UntilEvening.ownChair(b,q.getUUID())))&&q.isSleeping(),"the other lying down");
+                // 0.4.813: lying down now would bring the leave on with them up for it (LowryDay), so the other is still asleep from the night.
+                if(!q.isSleeping())q.startSleeping(UntilEvening.ownChair(b,q.getUUID()));
+                h.assertTrue(q.isSleeping(),"the other lying down");
                 h.assertTrue(f.own(p,P).getInt("HeardLeave")==0,"not yet");})
             .thenWaitUntil(()->h.assertTrue(f.own(c[0],P).getInt("HeardLeave")==1,"heard"))
             .thenExecute(()->{

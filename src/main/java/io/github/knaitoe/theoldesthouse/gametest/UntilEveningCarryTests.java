@@ -261,7 +261,8 @@ public final class UntilEveningCarryTests {
             .thenExecute(()->{var b=f.base(P);allStrong(b);LowryDeaths.fall(b,LowryPeople.ODILE,LowryDeaths.HUNGER);
                 UntilEveningSceneTests.watching(f,c[0]);UntilEvening.skip(l,b,LowryCarry.CARRY_AT);})
             .thenWaitUntil(()->h.assertTrue(LowryScenes.started(f.base(P))==1,"begun"))
-            .thenExecute(()->{var b=f.base(P);var own=UntilEvening.ownChair(b,c[0].getUUID());UntilEvening.use(c[0],own,l.getBlockState(own));
+            // 0.4.813: late in the day, with nothing left to come but the carry already under way, so lying down sleeps (LowryDay).
+            .thenExecute(()->{var b=f.base(P);UntilEveningTests.late(l,b);var own=UntilEvening.ownChair(b,c[0].getUUID());UntilEvening.use(c[0],own,l.getBlockState(own));
                 h.assertTrue(c[0].isSleeping(),"the reader lies down");})
             .thenExecuteFor(UntilEvening.SETTLE+60,()->{var b=f.base(P);if(LowryScenes.scenes(b)>0)h.assertFalse(UntilEvening.night(b),"no night while she is carried");})
             .thenExecute(()->h.assertTrue(LowryScenes.scenes(f.base(P))>0&&!UntilEvening.night(f.base(P)),"still carried, still day"))

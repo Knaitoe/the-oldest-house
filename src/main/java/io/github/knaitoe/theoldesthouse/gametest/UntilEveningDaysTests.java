@@ -52,7 +52,7 @@ public final class UntilEveningDaysTests {
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
         UntilEveningPeopleTests.inside(h,f,c,"lie")
             .thenExecute(()->{
-                use(f,c[0],-14,-169);
+                UntilEveningTests.late(f.level(P),f.base(P));use(f,c[0],-14,-169);
                 h.assertTrue(c[0].isSleeping(),"asleep on the chairs");
                 h.assertTrue(c[0].getSleepingPos().orElseThrow().equals(chair(f,-14,-169)),"where the hand was: "+c[0].getSleepingPos());
                 var d=c[0].getBedOrientation();h.assertTrue(d!=null&&d.getAxis()==Direction.Axis.Z,"along the row: "+d);
@@ -95,9 +95,9 @@ public final class UntilEveningDaysTests {
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
         UntilEveningPeopleTests.inside(h,f,c,"notyours")
             .thenExecute(()->{
-                use(f,c[0],11,-164);h.assertTrue(c[0].isSleeping(),"on day 1 the east wall's chairs are anyone's");
+                UntilEveningTests.late(f.level(P),f.base(P));use(f,c[0],11,-164);h.assertTrue(c[0].isSleeping(),"on day 1 the east wall's chairs are anyone's");
                 c[0].stopSleepInBed(true,true);h.assertFalse(c[0].isSleeping(),"up again");
-                UntilEvening.toDay(l,f.base(P),1);
+                UntilEvening.toDay(l,f.base(P),1);UntilEveningTests.late(f.level(P),f.base(P));
                 use(f,c[0],11,-164);h.assertFalse(c[0].isSleeping(),"on day 2 they are Corliss's");
             })
             .thenSucceed();
@@ -123,7 +123,7 @@ public final class UntilEveningDaysTests {
     public static void theDayEndsWhenEveryoneLiesDown(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var l=f.level(P);
         UntilEveningPeopleTests.insideAll(h,f,c,"night")
-            .thenExecute(()->{use(f,c[0],-14,-169);h.assertTrue(c[0].isSleeping(),"the first lies down");})
+            .thenExecute(()->{UntilEveningTests.late(f.level(P),f.base(P));use(f,c[0],-14,-169);h.assertTrue(c[0].isSleeping(),"the first lies down");})
             .thenIdle(100)
             .thenExecute(()->{h.assertTrue(UntilEvening.day(f.base(P))==0,"one asleep is not the day's end");use(f,c[1],-14,-167);h.assertTrue(c[1].isSleeping(),"the second lies down");})
             .thenWaitUntil(()->h.assertTrue(UntilEvening.day(f.base(P))==1,"day 2"))
@@ -152,7 +152,7 @@ public final class UntilEveningDaysTests {
     public static void aWokenReaderMustLieDownAgain(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
         UntilEveningPeopleTests.inside(h,f,c,"again")
-            .thenExecute(()->use(f,c[0],-14,-169))
+            .thenExecute(()->{UntilEveningTests.late(f.level(P),f.base(P));use(f,c[0],-14,-169);})
             .thenWaitUntil(()->h.assertTrue(UntilEvening.day(f.base(P))==1&&onOwnChair(f,c[0]),"day 2, on their own chair"))
             .thenIdle(200)
             .thenExecute(()->h.assertTrue(UntilEvening.day(f.base(P))==1&&!UntilEvening.night(f.base(P)),"the board waits for them to lie down again"))
@@ -280,7 +280,7 @@ public final class UntilEveningDaysTests {
     public static void aReaderWhoComesBackWakesOnTheirOwnChair(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var name=new String[1];var id=new java.util.UUID[1];
         UntilEveningPeopleTests.insideAll(h,f,c,"back")
-            .thenExecute(()->{name[0]=c[0].getGameProfile().getName();id[0]=c[0].getUUID();f.players.remove(c[0]);NativeTestPlayers.remove(c[0]);use(f,c[1],-14,-169);})
+            .thenExecute(()->{name[0]=c[0].getGameProfile().getName();id[0]=c[0].getUUID();f.players.remove(c[0]);NativeTestPlayers.remove(c[0]);UntilEveningTests.late(f.level(P),f.base(P));use(f,c[1],-14,-169);})
             .thenWaitUntil(()->h.assertTrue(UntilEvening.day(f.base(P))==1,"the camp sleeps on without them"))
             .thenExecute(()->{var again=NativeTestPlayers.survival(h,name[0],id[0]);f.players.add(again);f.arrive(again,P);c[0]=again;})
             .thenWaitUntil(()->h.assertTrue(onOwnChair(f,c[0])&&UntilEvening.day(f.base(P))==1,"on their own chair, on day 2"))
