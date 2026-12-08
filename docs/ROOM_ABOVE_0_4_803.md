@@ -12,7 +12,7 @@ dog-legs twice over about thirty-five blocks. Its ceiling is old lath and plaste
 of reach.
 
 **The steps.** Each reader has someone overhead. It is never a body, only a place on the corridor's line.
-- It keeps three cells ahead of the reader. Each cell it crosses is a footstep, with a little dust through the lath.
+- It keeps about three cells ahead of the reader. Each cell it crosses is a footstep, with a little dust through the lath.
 - When it stops, a chair scrapes. Where it stands, plaster dust falls now and then.
 - If it stands in one place long enough, the ceiling under it cracks and stays cracked.
 

@@ -101,8 +101,13 @@ public final class SoftLanding {
             if(p.isSprinting()){l.setBlock(at,Blocks.AIR.defaultBlockState(),3);l.playSound(null,at,SoundEvents.WOOL_BREAK,SoundSource.BLOCKS,1F,.5F);continue;}
             if(lay==SoftCarpetBlock.Lay.FLAT||lay==SoftCarpetBlock.Lay.DIMPLED){
                 l.setBlock(at,s.setValue(SoftCarpetBlock.LAY,SoftCarpetBlock.Lay.SAG),3);l.scheduleTick(at,s.getBlock(),GIVE);
-                l.playSound(null,at,SoundEvents.WOOL_STEP,SoundSource.BLOCKS,.9F,.5F);
-                l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.BROWN_WOOL.defaultBlockState()),at.getX()+.5,at.getY()+1.02,at.getZ()+.5,6,.3,0,.3,.01);
+                // Readable in the dark at the reader's own feet, and not from across the hall: a soft give, a creak of the boards' ends,
+                // dust through the weave, and the feet slowed a moment as they sink.
+                l.playSound(null,at,SoundEvents.WOOL_STEP,SoundSource.BLOCKS,1F,.45F);
+                l.playSound(null,at,SoundEvents.WOOD_STEP,SoundSource.BLOCKS,.35F,.5F);
+                l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.BROWN_WOOL.defaultBlockState()),at.getX()+.5,at.getY()+1.02,at.getZ()+.5,12,.3,0,.3,.01);
+                l.sendParticles(ParticleTypes.WHITE_ASH,at.getX()+.5,at.getY()+.9,at.getZ()+.5,6,.25,.05,.25,0);
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,GIVE,1,false,false,false));
             }
         }
         var box=new AABB(b.getX()+WEST,b.getY()-1,b.getZ()+BAND_FAR,b.getX()+EAST+1,b.getY()+2,b.getZ()+BAND_NEAR+1);

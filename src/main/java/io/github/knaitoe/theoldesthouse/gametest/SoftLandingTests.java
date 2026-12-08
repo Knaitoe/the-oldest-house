@@ -69,6 +69,7 @@ public final class SoftLandingTests {
             SoftLanding.tick(f.level,f.base,new CompoundTag(),List.of(p[0],p[1]));
             h.assertTrue(f.lay(1,-10)==SoftCarpetBlock.Lay.SAG,"over nothing it sinks: "+f.lay(1,-10));
             h.assertTrue(f.lay(0,-10)==SoftCarpetBlock.Lay.FLAT,"on a joist it holds");
+            h.assertTrue(p[0].hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN)&&!p[1].hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN),"the feet feel it go: slowed on the sag, not on the joist");
             p[2]=f.reader("soft_runner",-.5,0,-19.5);p[2].setNoGravity(true);p[2].setSprinting(true);
             h.assertTrue(!SoftLanding.held(-1,-20),"(-1,-20) is over nothing");
             SoftLanding.tick(f.level,f.base,new CompoundTag(),List.of(p[2]));

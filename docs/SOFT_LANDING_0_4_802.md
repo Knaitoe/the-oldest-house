@@ -19,7 +19,8 @@ No straight line along the corridor is all joist.
 
 **The carpet.**
 - Over a joist, it holds.
-- Over nothing, it sinks under a reader with a soft sound, and half a second later it tears.
+- Over nothing, it sinks under a reader with a soft sound and a creak, dust comes up through the weave, and their feet slow as it
+  gives; half a second later it tears. None of it carries far, so the carpet has to be read where a reader stands.
 - A reader who runs onto it goes through at once.
 - Torn carpet stays torn until the hall is rebuilt, so the next reader sees where someone went through.
 
