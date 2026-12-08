@@ -28,6 +28,9 @@ current. At each turn of the current one more free piece makes for the doorway a
 doorway is shut.
 - *Tying.* Take a rope from a hook and right-click a piece while holding it. The piece is tied to the nearest free ring on the wall.
   It stays there and never lodges.
+- *The hall's ropes.* A reader with no hand free leaves the rope on its hook ("Your hands are full."). The ropes are the hall's: going
+  out of the hall, the ones a reader still has are hung back on the bare hooks, and a reader's own leads go with them. A rope dropped in
+  the room is gathered up when the room is put right, so the hooks never come back with more than three and the hall gives no leads.
 - *Pushing.* Right-click a free piece to push it a block and a half the way you face. It costs breath.
 - *Pulling.* Right-click a lodged piece to pull it. Each pull costs breath, and two pulls bring it clear of the doorway.
 

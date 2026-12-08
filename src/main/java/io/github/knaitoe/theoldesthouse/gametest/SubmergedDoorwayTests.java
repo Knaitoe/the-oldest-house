@@ -183,4 +183,31 @@ public final class SubmergedDoorwayTests {
             for(var e:f.shown())e.discard();f.close();
         }).thenSucceed();
     }
+    /** The hall's ropes are the hall's: full hands leave a rope on its hook; going out of the hall hangs the ones taken back up, and a
+     * reader's own lead goes with them; a rope dropped in the room is gathered when it is put right, so nothing is had twice. */
+    @GameTest(template="empty",batch="sunk_ropes",timeoutTicks=600)
+    public static void theHallsRopesStayInTheHall(GameTestHelper h){
+        var f=new Fixture(h,164000);var p=new ServerPlayer[1];
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"resident")).thenExecute(()->{
+            HallwayVariants.build(f.level,f.base,P);var l=f.level;var b=f.base;int z=SubmergedDoorway.HOOKS[0];
+            p[0]=f.reader("sunk_ropes",-3.5,1,-2.5);var inv=p[0].getInventory();
+            for(int i=0;i<inv.items.size();i++)inv.items.set(i,new ItemStack(Items.COBBLESTONE,64));
+            h.assertTrue(!SubmergedDoorway.takeRope(l,b,f.room,z,p[0]),"hands full, the rope stays");
+            h.assertTrue(l.getBlockState(b.offset(-5,1,z)).getValue(net.minecraft.world.level.block.TripWireHookBlock.ATTACHED),"still on its hook");
+            inv.items.set(0,ItemStack.EMPTY);inv.items.set(1,new ItemStack(Items.LEAD));
+            h.assertTrue(SubmergedDoorway.takeRope(l,b,f.room,z,p[0]),"a free hand takes it");
+            SubmergedDoorway.tick(l,b,f.room,1,List.of(p[0]));
+            SubmergedDoorway.tick(l,b,f.room,2,List.of());
+            int ropes=0,leads=0;for(var it:inv.items){if(SubmergedDoorway.hallRope(it))ropes+=it.getCount();else if(it.is(Items.LEAD))leads+=it.getCount();}
+            h.assertTrue(ropes==0&&leads==1,"out of the hall, the rope is hung back up and their own lead kept: "+ropes+" "+leads);
+            h.assertTrue(l.getBlockState(b.offset(-5,1,z)).getValue(net.minecraft.world.level.block.TripWireHookBlock.ATTACHED),"back on its hook");
+            h.assertTrue(SubmergedDoorway.takeRope(l,b,f.room,z,p[0]),"taken again");
+            ItemStack taken=ItemStack.EMPTY;for(int i=0;i<inv.items.size();i++)if(SubmergedDoorway.hallRope(inv.items.get(i))){taken=inv.removeItem(i,1);break;}
+            var dropped=new net.minecraft.world.entity.item.ItemEntity(l,b.getX()-2.5,b.getY()-2,b.getZ()-6.5,taken);
+            h.assertTrue(SubmergedDoorway.hallRope(dropped.getItem())&&l.addFreshEntity(dropped),"a rope dropped in the room");
+            SubmergedDoorway.reset(l,b,f.room);
+            h.assertTrue(dropped.isRemoved(),"gathered up when the room is put right");
+            for(var e:f.shown())e.discard();f.close();
+        }).thenSucceed();
+    }
 }

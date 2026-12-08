@@ -12,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
@@ -200,9 +201,26 @@ public final class SubmergedDoorway {
         e.setCanceled(true);e.setCancellationResult(InteractionResult.CONSUME);
     }
     /** A length of rope from a hook on the ledge, once a hook until the room is put back. */
+    /** One of the hall's ropes: a lead like any other to tie with, marked as the hall's so it stays in the hall. */
+    public static ItemStack rope(){
+        var s=new ItemStack(Items.LEAD);net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,s,t->t.putBoolean(ROPE_TAG,true));return s;
+    }
+    public static final String ROPE_TAG="SunkRope";
+    public static boolean hallRope(ItemStack s){var c=s.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);return s.is(Items.LEAD)&&c!=null&&c.copyTag().getBoolean(ROPE_TAG);}
+    /** A rope off its hook into a free hand; with no hand free it stays on the hook. */
     public static boolean rope(CompoundTag room,int z,ServerPlayer p){
-        if(room.getBoolean("Hook"+z))return false;room.putBoolean("Hook"+z,true);
-        var rope=new ItemStack(Items.LEAD);if(!p.getInventory().add(rope))p.drop(rope,false);return true;
+        if(room.getBoolean("Hook"+z))return false;
+        if(!p.getInventory().add(rope())){p.displayClientMessage(net.minecraft.network.chat.Component.literal("Your hands are full.").withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC),true);return false;}
+        room.putBoolean("Hook"+z,true);return true;
+    }
+    /** A reader gone out of the hall: the hall's ropes they had are hung back on the bare hooks. Their own leads go with them. */
+    static void hangBack(ServerLevel l,BlockPos b,CompoundTag room,ServerPlayer p){
+        int back=0;var inv=p.getInventory();
+        for(int k=0;k<inv.getContainerSize();k++){var st=inv.getItem(k);if(!hallRope(st))continue;back+=st.getCount();inv.setItem(k,ItemStack.EMPTY);}
+        if(back==0)return;
+        for(int z:HOOKS)if(back>0&&room.getBoolean("Hook"+z)){room.putBoolean("Hook"+z,false);back--;}
+        hooks(l,b,room);
+        p.displayClientMessage(net.minecraft.network.chat.Component.literal("You hang the rope you took back on its hook.").withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC),true);
     }
 
     // ---- each tick ----
@@ -216,6 +234,11 @@ public final class SubmergedDoorway {
         drift(l,b,room);
         signs(l,b,room,clock);
         for(var p:readers)swimmer(l,b,room,p);
+        // Who was in the hall last tick and is not now has gone out: the hall's ropes stay behind.
+        var now2=new ListTag();for(var p:readers)now2.add(StringTag.valueOf(p.getStringUUID()));
+        for(var t:room.getList("In",8)){var id=t.getAsString();boolean still=false;for(var p:readers)if(p.getStringUUID().equals(id))still=true;
+            if(still)continue;try{var p=l.getServer().getPlayerList().getPlayer(UUID.fromString(id));if(p!=null)hangBack(l,b,room,p);}catch(IllegalArgumentException ignored){}}
+        room.put("In",now2);
         show(l,b,room);
     }
     /** The current turns, and one more free piece starts for the doorway, if there is a cell of it left. */
@@ -330,6 +353,9 @@ public final class SubmergedDoorway {
         for(int s=0;s<DOORWAY.length;s++)unblock(l,b,s);
         for(var k:new ArrayList<>(room.getAllKeys()))if(!k.equals("Clock"))room.remove(k);
         hooks(l,b,room);
+        // A rope left lying in the room is gathered up with the rest: the hooks have them all again.
+        var r=PLACE.room();var box=new net.minecraft.world.phys.AABB(b.getX()+r.minX(),b.getY()+r.minY(),b.getZ()+r.minZ(),b.getX()+r.maxX()+1,b.getY()+r.maxY()+1,b.getZ()+r.maxZ()+1);
+        for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,box,e->hallRope(e.getItem())))e.discard();
     }
 
     private static boolean has(CompoundTag room,String key,UUID id){for(var t:room.getList(key,8))if(t.getAsString().equals(id.toString()))return true;return false;}
