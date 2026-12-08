@@ -103,6 +103,14 @@ public final class DeliveryPassageTests {
                 if(s.getBlock() instanceof HouseReadPropBlock&&s.getValue(HouseReadPropBlock.PART)==HouseReadPropBlock.Part.WALL_CLOCK)found.add("clock");
             }
             for(var picture:DeliveryCageBlock.Picture.values())h.assertTrue(found.contains(picture.getSerializedName()),"the room has the "+picture.getSerializedName()+" pictured on a box: "+found);
+            // DP-04: already lived in. A book left face down on the armchair's seat and a throw over its back, under the lamp; built
+            // twice, still one of each; nothing in the way of the route.
+            HallwayVariants.build(f.level,f.base,P);
+            var chair=f.at(-3,0,-31);var near=new AABB(chair).inflate(1.2);
+            var lived=f.level.getEntities((net.minecraft.world.entity.Entity)null,near,e->e.getTags().contains(DeliveryPassage.LIVED_TAG));
+            h.assertTrue(lived.size()==2,"a book on the seat and a throw over the back, once: "+lived.size());
+            h.assertTrue(lived.stream().allMatch(e->e instanceof net.minecraft.world.entity.Display),"seen, not stood on");
+            h.assertTrue(f.level.getBlockState(f.at(-4,1,-33)).getBlock() instanceof VacantBlock,"the lamp beside it");
             for(var door:P.doors())if(!door.name().equals("entry"))h.assertTrue(f.level.getBlockState(f.base.offset(door.rel())).getBlock() instanceof DoorBlock,"a door stands at "+door.name());
         });
     }

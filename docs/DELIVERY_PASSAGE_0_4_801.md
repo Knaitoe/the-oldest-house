@@ -27,6 +27,9 @@ on interactivity. The design is `docs/superpowers/specs/2026-12-07-new-halls-and
     cage is moved again. Every way out can be reached from the start, and any arrangement can be undone by pulling.
 - **The room** is laid out with what the boxes say, as if somebody lives there: an armchair on a rug, a lamp lit on a side table, a
   standard lamp, a kettle on a table, a clock on the wall. Nobody is there, and there is no note.
+  It is already lived in: a book lies face down on the armchair's seat, a throw hangs over its back, both in the light of the lamp
+  beside it, and the clock is going, a quiet tick each second heard only in the room. The book and throw are only seen, not stood on
+  or picked up, so the room's floor and the route through it are unchanged.
 - **Shared.** The cages are blocks, so every reader sees and moves the same ones. They go back where they started when the hall is
   rebuilt, and once nobody has been in the hall for a minute.
 
@@ -42,7 +45,7 @@ on interactivity. The design is `docs/superpowers/specs/2026-12-07-new-halls-and
 
 - `everyWayOutCanBeReached`: searches every arrangement of the cages.
 - `cagesArePushedAndPulled`
-- `theRoomHasWhatTheBoxesSay`
+- `theRoomHasWhatTheBoxesSay`: also the book and the throw on the armchair, once each after a rebuild
 - `anEmptyHallPutsItsCagesBack`
 - `aCageIsSeenToRollIntoPlace`: the cage stands in its new cell at once and is drawn rolling there; a second push before it arrives
   is not doubled; once there, nothing is left of the roll.

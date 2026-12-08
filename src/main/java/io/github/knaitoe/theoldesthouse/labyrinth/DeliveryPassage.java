@@ -49,7 +49,7 @@ public final class DeliveryPassage {
     public static final Cell WEST_WAY=new Cell(-2-PASSAGE_LEN,WEST_Z),EAST_WAY=new Cell(2+PASSAGE_LEN,EAST_Z),ROOM_WAY=new Cell(-1,ROOM_NEAR-1);
     public static final Cell START=new Cell(0,0);
     /** DP-03: how long, in ticks, a moved cage is seen rolling from the cell it left, and the tag on what is seen. */
-    public static final int ROLL=5;public static final String ROLL_TAG="the_oldest_house.cage_roll";
+    public static final int ROLL=5;public static final String LIVED_TAG="the_oldest_house.delivery_lived";public static final String ROLL_TAG="the_oldest_house.cage_roll";
 
     public record Cell(int x,int z){
         public Cell step(Direction d){return new Cell(x+d.getStepX(),z+d.getStepZ());}
@@ -112,7 +112,32 @@ public final class DeliveryPassage {
         HallwayVariants.set(l,b,3,1,-29,PlaceForYouBlock.of(PlaceForYouBlock.Kind.KETTLE,Direction.WEST));
         HallwayVariants.set(l,b,-2,1,ROOM_FAR,HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,HouseReadPropBlock.Part.WALL_CLOCK)
                 .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,Direction.SOUTH));
+        lived(l,b);
         reset(l,b);
+    }
+    /**
+     * DP-04: the room is already lived in. A book left face down on the armchair's seat and a throw over its back, in the light of the
+     * lamp beside it. They are seen, not stood on or picked up, so the room's floor and the route through it are as they were; made
+     * again when the hall is rebuilt, never doubled.
+     */
+    static void lived(ServerLevel l,BlockPos b){
+        var chair=b.offset(-3,0,-31);
+        for(var e:l.getEntities((Entity)null,new AABB(chair).inflate(2),e->e.getTags().contains(LIVED_TAG)))e.discard();
+        var book=new CompoundTag();book.putString("id","minecraft:item_display");
+        var item=new CompoundTag();item.putString("id","minecraft:book");item.putInt("count",1);book.put("item",item);
+        book.put("transformation",SubmergedDoorway.encode(new com.mojang.math.Transformation(new org.joml.Vector3f(),
+            new org.joml.Quaternionf().rotateY(.5F).rotateX((float)(Math.PI/2)),new org.joml.Vector3f(.42F,.42F,.42F),new org.joml.Quaternionf())));
+        spawn(l,book,chair.getX()+.55,chair.getY()+.52,chair.getZ()+.45);
+        var thrown=new CompoundTag();thrown.putString("id","minecraft:block_display");
+        thrown.put("block_state",net.minecraft.nbt.NbtUtils.writeBlockState(Blocks.BROWN_CARPET.defaultBlockState()));
+        // Over the back, which is to the west: folded down behind it, a little off square.
+        thrown.put("transformation",SubmergedDoorway.encode(new com.mojang.math.Transformation(new org.joml.Vector3f(-.04F,0,-.4F),
+            new org.joml.Quaternionf().rotateZ((float)(Math.PI/2-.12)),new org.joml.Vector3f(.55F,1F,.8F),new org.joml.Quaternionf())));
+        spawn(l,thrown,chair.getX()+.2,chair.getY()+.45,chair.getZ()+.5);
+    }
+    private static void spawn(ServerLevel l,CompoundTag tag,double x,double y,double z){
+        var e=EntityType.loadEntityRecursive(tag,l,c->{c.moveTo(x,y,z,0,0);return c;});
+        if(e!=null){e.addTag(LIVED_TAG);l.addFreshEntity(e);}
     }
     /**
      * Whether the cages can be put back now: each starting place holds its own cage already, or is empty, with nothing in it: no
@@ -233,6 +258,10 @@ public final class DeliveryPassage {
         var b=LabyrinthPlaces.base(origin,PLACE);var l=server.getLevel(NovelRooms.dimension(PLACE));if(b==null||l==null||!l.isLoaded(b))return;
         var room=PLACE.room();var box=new AABB(b.getX()+room.minX(),b.getY()+room.minY(),b.getZ()+room.minZ(),b.getX()+room.maxX()+1,b.getY()+room.maxY()+1,b.getZ()+room.maxZ()+2);
         settle(l,b);
+        // The clock on the wall is going: a tick each second, quiet, heard only in the room.
+        var clock=b.offset(-2,1,ROOM_FAR);
+        for(var p:server.getPlayerList().getPlayers())if(p.level()==l&&!p.isSpectator()&&p.getZ()-b.getZ()<=ROOM_NEAR+.5&&p.getZ()-b.getZ()>=ROOM_FAR-.5&&Math.abs(p.getX()-b.getX())<=5)
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.Holder.direct(SoundEvents.WOODEN_BUTTON_CLICK_OFF),SoundSource.BLOCKS,clock.getX()+.5,clock.getY()+.5,clock.getZ()+.5,.12F,1.9F,l.random.nextLong()));
         var t=data.stateEntry(STATE,Long.toString(b.asLong()));
         boolean someone=server.getPlayerList().getPlayers().stream().anyMatch(p->p.level()==l&&!p.isSpectator()&&box.contains(p.position()));
         int away=someone?0:t.getInt("Away")+20;
