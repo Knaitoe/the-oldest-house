@@ -90,7 +90,8 @@ public final class ClubSite {
         for(int z:new int[]{-21,-20,-19,-15,-14,-13})add(Kind.PARTITION,Direction.EAST,new BlockPos(7,0,z),new BlockPos(7,1,z),new BlockPos(7,2,z));
         for(int z=-10;z<=-4;z++)if(z!=-6)add(Kind.PARTITION,Direction.EAST,new BlockPos(5,0,z),new BlockPos(5,1,z),new BlockPos(5,2,z));
         for(int x=6;x<=12;x++)add(Kind.PARTITION,Direction.SOUTH,new BlockPos(x,0,-11),new BlockPos(x,1,-11),new BlockPos(x,2,-11));
-        for(var c:CRATES)CRATE_GROUPS.add(add(Kind.CRATE,Direction.NORTH,c));
+        // The crate against the service door has a second one stacked on it: two high, it is a wall of crates, not a step to climb.
+        for(int i=0;i<CRATES.length;i++)CRATE_GROUPS.add(i==0?add(Kind.CRATE,Direction.NORTH,CRATES[i],CRATES[i].above()):add(Kind.CRATE,Direction.NORTH,CRATES[i]));
         STAGE_GROUP=add(Kind.STAGE,Direction.SOUTH,new BlockPos(-1,0,-23),new BlockPos(0,0,-23),new BlockPos(1,0,-23));
         for(var p:PANS)add(Kind.PANS,Direction.SOUTH,p);
         var breach=new ArrayList<BlockPos>();for(int x=13;x<=14;x++)for(int z=BREACH_Z0;z<=BREACH_Z1;z++)for(int y=0;y<BREACH_HIGH;y++)breach.add(new BlockPos(x,y,z));
@@ -142,6 +143,8 @@ public final class ClubSite {
         set(l,b,SERVICE_DOOR.east(),AIR);set(l,b,SERVICE_DOOR.east().above(),AIR);
         // The lobby and the hall's double doorway.
         box(l,b,-3,-1,-3,3,4,0,PLASTER);box(l,b,-2,0,-2,2,3,-1,AIR);box(l,b,-2,-1,-2,2,-1,-1,FLOOR);
+        // The cell the House's door opens into.
+        box(l,b,0,0,0,0,1,0,AIR);set(l,b,0,-1,0,FLOOR);
         box(l,b,-1,0,-3,1,2,-3,AIR);
         set(l,b,SOURCE,VignetteDetailBlock.state(VignetteDetailBlock.Kind.NOTICE_BOARD,Direction.EAST));
         // The back lot: tarmac along the east wall, its south wall with the onward door and the account by it, the broken fence.

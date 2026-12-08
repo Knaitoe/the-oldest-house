@@ -374,8 +374,8 @@ public final class GoodNightOut {
     public static boolean click(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own){
         var t=world(p.server);var l=p.serverLevel();var s=l.getBlockState(b.offset(rel));int phase=t.getInt("Phase");
         // The crates in front of the service door: dragged aside, loudly.
-        for(int i=0;i<ClubSite.CRATES.length;i++)if(rel.equals(ClubSite.CRATES[i])&&ClubBlock.is(s,ClubBlock.Kind.CRATE)&&ClubBlock.stage(s)==0){
-            l.setBlock(b.offset(rel),Blocks.AIR.defaultBlockState(),3);int g=ClubSite.CRATE_GROUPS.get(i);groupStage(t,g,2);
+        for(int i=0;i<ClubSite.CRATES.length;i++)if(ClubSite.GROUPS.get(ClubSite.CRATE_GROUPS.get(i)).cells().contains(rel)&&ClubBlock.is(s,ClubBlock.Kind.CRATE)&&ClubBlock.stage(s)==0){
+            int g=ClubSite.CRATE_GROUPS.get(i);for(var cell:ClubSite.GROUPS.get(g).cells())l.setBlock(b.offset(cell),Blocks.AIR.defaultBlockState(),3);groupStage(t,g,2);
             for(var a:ClubSite.ASIDE)if(l.getBlockState(b.offset(a)).isAir()){l.setBlock(b.offset(a),ClubBlock.of(ClubBlock.Kind.CRATE,Direction.NORTH),3);break;}
             heard(p,p.position(),SoundEvents.WOOD_BREAK,SoundSource.BLOCKS,.9F,.7F);for(var q:group(p.server,b))if(q!=p)heard(q,Vec3.atCenterOf(b.offset(rel)),SoundEvents.WOOD_BREAK,SoundSource.BLOCKS,.9F,.7F);
             noise(l,b,t,Vec3.atCenterOf(rel),14);cue(p,serviceClear(l,b)?GoodNightTexts.CRATES_CLEAR:GoodNightTexts.CRATE);world(p.server,t);return true;}
