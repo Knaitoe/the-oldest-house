@@ -74,7 +74,7 @@ M.RAMPS.update({
 })
 M.HOW.update({'skin': (2.8, .9, .4, 0), 'hair': (2.4, .6, .9, .2), 'shirt': (2.8, .8, .4, 0), 'trousers': (2.5, .8, .5, 0),
               'jacket': (2.5, .8, .5, 0), 'belt': (2.5, .5, .4, 0), 'buckle': (3.2, 1.0, .3, 0), 'shoe': (2.4, 1.0, .3, 0),
-              'fur': (2.5, .9, 1.1, .34), 'mane': (2.2, .9, 1.2, .38), 'ear_in': (2.6, .7, .5, 0), 'rag': (2.6, .9, .7, .1), 'fur_pale': (2.6, .8, 1.0, .3), 'skin_dark': (2.5, .9, .5, 0)})
+              'fur': (2.5, 1.1, .55, .22), 'mane': (2.2, 1.0, .7, .3), 'ear_in': (2.6, .7, .5, 0), 'rag': (2.6, .9, .7, .1), 'fur_pale': (2.6, .8, 1.0, .3), 'skin_dark': (2.5, .9, .5, 0)})
 Box, Part, CLEAR, SIDES = M.Box, M.Part, M.CLEAR, M.SIDES
 
 
@@ -84,7 +84,7 @@ def strands(t):
     """Fur that lies one way: down, in streaks, a dark line between locks now and then."""
     if t.face in SIDES:
         lock = M.chance(t.seed, t.x, 11)
-        lv = t.level() + (lock - .5) * 1.2 - (.9 if M.chance(t.seed, t.x, t.y // 3, 5) < .12 else 0)
+        lv = t.level() + (lock - .5) * .7 - (.7 if M.chance(t.seed, t.x, t.y // 3, 5) < .1 else 0)
         return t.tone(lv)
 
 
@@ -280,6 +280,16 @@ def joint(parent, name, man_at, beast_at, beast_rot=(0, 0, 0), man_rot=(0, 0, 0)
     return p
 
 
+def rounded(part, name, x, y, z, mat, hook=None, inset=1):
+    """A mass with its edges and corners taken off: three boxes in a cross, each the full size one way and inset the other two,
+    so from any side its outline steps in at the corners instead of meeting square."""
+    (x0, x1), (y0, y1), (z0, z1) = x, y, z
+    i = inset
+    part.box(f'{name}_x', (x0, x1), (y0 + i, y1 - i), (z0 + i, z1 - i), mat, hook=hook)
+    part.box(f'{name}_y', (x0 + i, x1 - i), (y0, y1), (z0 + i, z1 - i), mat, hook=hook)
+    part.box(f'{name}_z', (x0 + i, x1 - i), (y0 + i, y1 - i), (z0, z1), mat, hook=hook)
+
+
 def tuft(parent, name, at, rot, w=3, length=6):
     """One lock of the mane, standing out from where it grows: a broad root, a narrower middle, a point."""
     p = parent.part(name, at, rot)
@@ -366,10 +376,10 @@ def build():
     root = Part('root')
     hips = joint(root, 'hips', (0, 12, 0), (0, 17, 1))
     bh = hips.part('beast_hips', (0, 0, 0))
-    bh.box('seat', (-5, 5), (-3, 1), (-3.5, 3.5), 'trousers', hook=seam)
+    rounded(bh, 'seat', (-5, 5), (-3, 1), (-3.5, 3.5), 'trousers', hook=seam)
     bh.box('belt', (-5.5, 5.5), (1, 2), (-4, 4), 'belt')
     bh.box('buckle', (-1, 1), (.5, 2.5), (-4.6, -3.6), 'buckle', hook=buckle)
-    bh.box('waist', (-4.5, 4.5), (2, 4), (-3, 3), 'fur', hook=strands)
+    bh.box('waist', (-4, 4), (2, 4), (-2.5, 2.5), 'fur', hook=strands)
 
     body = joint(hips, 'body', (0, 2, 0), (0, 3, 0), (.6, 0, 0))
     painted(body.part('man_jacket', (0, 0, 0)), 'torso', (-4, 4), (-2, 10), (-2, 2), 'jacket', TORSO, grow=.25)
@@ -379,11 +389,11 @@ def build():
         'right': ([1, 3], [0, 5, 12]), 'left': ([1, 3], [0, 6, 12]), 'top': ([1, 4, 7], [1, 3])})
     sinews(body.part('man_sinew', (0, 0, -1.5)), 'strand', (0, 3, 5, 8))
     bb = body.part('beast_body', (0, 0, 0))
-    bb.box('belly', (-4.5, 4.5), (0, 7), (-3.5, 3.5), 'fur', hook=abs_)
-    bb.box('ribs', (-6, 6), (5, 9), (-4, 4), 'fur', hook=strands)
-    bb.box('chest', (-7.5, 7.5), (9, 14), (-5, 4), 'fur', hook=pecs)
-    bb.box('shoulders', (-8.5, 8.5), (13, 16), (-4, 5), 'fur', hook=strands)
-    bb.box('hump', (-5, 5), (14, 17), (-2, 6), 'mane', hook=strands)
+    rounded(bb, 'belly', (-4.5, 4.5), (0, 7), (-3.5, 3.5), 'fur', hook=abs_)
+    rounded(bb, 'ribs', (-6, 6), (5, 10), (-4, 4), 'fur', hook=strands)
+    rounded(bb, 'chest', (-7.5, 7.5), (9, 14), (-5, 4), 'fur', hook=pecs)
+    rounded(bb, 'shoulders', (-8.5, 8.5), (12, 16), (-4, 5), 'fur', hook=strands)
+    rounded(bb, 'hump', (-5, 5), (14, 17.5 + .5), (-2, 6), 'mane', hook=strands)
     bb.box('drape', (-8, -5), (9, 15), (-5.6, -4.6), 'rag', sym=True, hook=ragged)
     bb.box('drape_back', (-8, -5), (10, 16), (4.6, 5.6), 'rag', sym=True, hook=ragged)
     # The locks lie back along the spine and off the shoulders, pointing down the back: the body leans forward 0.6, so a lock
@@ -395,7 +405,7 @@ def build():
 
     neck = joint(body, 'neck', (0, 9, 0), (0, 15, -3), (-.85, 0, 0))
     bn = neck.part('beast_neck', (0, 0, 0))
-    bn.box('neck', (-3, 3), (-2, 4), (-3, 3), 'fur', hook=strands)
+    rounded(bn, 'neck', (-3, 3), (-2, 4), (-3, 3), 'fur', hook=strands)
     tufts(bn, 'beast_ruff', ((0, 3, 2.5, -1.45, 0, 4, 7), (2.5, 2.5, 2, -1.3, .5, 3, 6), (3, .5, 0, -.6, 1.2, 2, 4)))
     head = joint(neck, 'head', (0, 1, 0), (0, 3, -2), (.3, 0, 0))
     mhd = head.part('man_head', (0, 0, 0))
@@ -406,7 +416,7 @@ def build():
     if sheet('shirt').crop(box_px(HAT)).getbbox():
         painted(mhd, 'hat', (-4, 4), (0, 8), (-4, 4), 'shirt', HAT, grow=.5)
     bhd = head.part('beast_head', (0, 0, 0))
-    bhd.box('skull', (-3, 3), (-1, 5), (-5, 2), 'fur', hook=skull)
+    rounded(bhd, 'skull', (-3, 3), (-1, 5), (-5, 2), 'fur', hook=skull)
     bhd.box('brow', (-3.5, 3.5), (3, 5), (-5.5, -4.5), 'fur', hook=brow)
     bhd.box('cheek', (-4, -3), (-1, 3), (-4, 1), 'fur', sym=True, hook=strands)
     bhd.box('muzzle', (-2.5, 2.5), (-1, 3), (-8, -5), 'fur', hook=snout)
@@ -437,15 +447,18 @@ def build():
         'top': ([1, 3], [1, 3])})
     painted(arm.part('man_right_jacket', (0, 0, 0)), 'sleeve', (-3, 1), (-3, 2), (-2, 2), 'jacket', ARM, (0, 5), grow=.25)
     ba = arm.part('beast_right_arm', (0, 0, 0))
-    ba.box('deltoid', (-3.5, 1.5), (-3, 2), (-2.5, 2.5), 'fur', hook=strands)
-    ba.box('upper', (-2.5, .5), (-10, -2), (-1.5, 1.5), 'fur', hook=strands)
+    rounded(ba, 'deltoid', (-3.5, 1.5), (-4, 2), (-2.5, 2.5), 'fur', hook=strands)
+    ba.box('biceps', (-3, 1), (-7, -3), (-2, 2), 'fur', hook=strands)
+    ba.box('upper', (-2.5, .5), (-10, -6), (-1.5, 1.5), 'fur', hook=strands)
     ba.box('sleeve', (-3.5, 1.5), (-1, 2), (-2.5, 2.5), 'rag', hook=ragged)
     fore = joint(arm, 'right_forearm', (0, -3, 0), (-1, -10, 0), (-.3, 0, 0))
     shell(fore, 'right_forearm', ((-3, 1), (-5, 0), (-2, 2)), 'shirt', ARM, (5, 10), {
         'front': ([0, 2, 4], [0, 2, 5]), 'back': ([0, 2, 4], [0, 3, 5]), 'right': ([1, 3], [0, 3, 5]), 'left': ([1, 3], [0, 2, 5])})
     painted(fore.part('man_right_jacket_cuff', (0, 0, 0)), 'sleeve', (-3, 1), (-5, 0), (-2, 2), 'jacket', ARM, (5, 10), grow=.25)
     bf = fore.part('beast_right_forearm', (0, 0, 0))
-    bf.box('forearm', (-1.5, 1.5), (-12, 0), (-1.5, 1.5), 'fur', hook=strands)
+    bf.box('elbow', (-1.5, 1.5), (-1, 1), (-1, 2), 'fur', hook=strands)
+    bf.box('forearm', (-2, 2), (-6, 0), (-1.5, 1.5), 'fur', hook=strands)
+    bf.box('wrist', (-1.5, 1.5), (-12, -5), (-1, 1), 'fur', hook=strands)
     bf.box('tuft', (-2, -1), (-6, -1), (-.5, 1.5), 'mane', hook=lock_tip)
     hand = joint(fore, 'right_hand', (0, -5, 0), (0, -12, 0))
     painted(hand.part('man_right_hand', (0, 0, 0)), 'hand', (-3, 1), (-2, 0), (-2, 2), 'shirt', ARM, (10, 12))
@@ -470,14 +483,15 @@ def build():
     leg = joint(hips, 'right_leg', (-2, 0, 0), (-3.5, 0, 0), (-.45, 0, .05))
     painted(leg.part('man_right_leg', (0, 0, 0)), 'thigh', (-2, 2), (-6, 0), (-2, 2), 'shirt', LEG, (0, 6))
     bl = leg.part('beast_right_leg', (0, 0, 0))
-    bl.box('thigh', (-3, 3), (-7, 1), (-3, 3), 'trousers', hook=seam)
+    rounded(bl, 'thigh', (-3, 3), (-7, 1), (-3, 3), 'trousers', hook=seam)
     bl.box('torn', (-3, 3), (-10, -7), (-3, 3), 'trousers', hook=ragged)
     bl.box('knee', (-2.5, 2.5), (-10, -6), (-2.5, 2.5), 'fur', hook=strands)
     shin = joint(leg, 'right_shin', (0, -6, 0), (0, -9, 0), (1.05, 0, 0))
     shell(shin, 'right_shin', ((-2, 2), (-6, 0), (-2, 2)), 'shirt', LEG, (6, 12), {
         'front': ([0, 2, 4], [0, 3, 6]), 'back': ([0, 4], [0, 6]), 'right': ([1, 3], [0, 6]), 'left': ([1, 3], [0, 4, 6])})
     bs = shin.part('beast_right_shin', (0, 0, 0))
-    bs.box('shin', (-2, 2), (-8, 0), (-2, 2), 'fur', hook=strands)
+    bs.box('shin', (-2, 2), (-4, 0), (-2, 2), 'fur', hook=strands)
+    bs.box('ankle', (-1.5, 1.5), (-8, -3), (-1.5, 1.5), 'fur', hook=strands)
     bs.box('rag', (-2.5, 2.5), (-3, 0), (-2.5, 2.5), 'trousers', hook=ragged)
     bs.box('calf', (-1.5, 1.5), (-5, -1), (2, 3), 'fur', hook=lock_tip)
     foot = joint(shin, 'right_foot', (0, -6, 0), (0, -8, 0), (-.6, 0, 0))
