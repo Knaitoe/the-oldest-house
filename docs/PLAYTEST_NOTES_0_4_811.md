@@ -39,8 +39,14 @@ The owner's third list of notes, with what was done about each.
   knife, afraid; Len is smug, sour, afraid). The masked figure and the one in the coverall show no face.
 - "Try to animate actual short flicks there, similar to how the jaws parody worked?" The television plays each film as a short
   looping clip on a tape: Casey's wedding film (the groom trips into the cake, the bride doubles up laughing, confetti) and the
-  rented slasher (a girl on the shore at night, the masked figure behind her, the knife, the scream, black). It is an animated
-  texture, so everyone in the cabin sees the same clip.
+  rented slasher (a girl on the shore at night, the masked figure behind her, the knife, the scream, black). It is a
+  clip of 48 frames drawn over the screen from the world's clock, a frame every four ticks, so every reader at the set sees the same
+  frame. Each film has sound cues on its beats, through a small speaker: an organ, the trip, the cake, the laugh; crickets, a
+  drone as the figure comes, the knife, the scream. Each cue has an "On the television:" subtitle. The proof
+  (`-PpinehookSmoke`) shows the four faces in each look, speaking and blinking, and frames of both films with the cue frames
+  marked.
+- The boat's model parts were being raised twice where the bow and stern share them, which put them outside the allowed bounds,
+  and the boat failed to load. Each part is now raised once, and the draw tool checks that every part is in bounds.
 
 ## Tether
 
