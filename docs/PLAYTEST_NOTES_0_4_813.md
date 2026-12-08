@@ -45,3 +45,11 @@ The owner's notes after A Good Night Out and Tether, with what was done about ea
   or by anyone else, it still runs from the ring.
 - "it also shouldnt hop from railing to railing based on the player's proximity". Every line is clipped to the west rail and
   stays there, its clip sliding along with its reader, whichever side of the walkway they cross to. The east rail is for hands.
+
+## Until Evening (Lowry)
+
+- "maybe have whatever the day's event is trigger when a player tries to sleep? then if all events are ran for the 'day,' then
+  they can sleep?" Lying down across the chairs with one of the waking day's events still to come (the loudspeaker, the midday
+  meal, the carrying, the count, the day's beating or theft, day 17's leaves and cutting) no longer sleeps through it. The day goes
+  on to that event's hour at once, for everyone in the copy, and the reader stays up for it. Once nothing is left to come that
+  day, lying down sleeps as before (`LowryDay`). Test: `lyingDownBringsOnTheDaysNextEvent`.
