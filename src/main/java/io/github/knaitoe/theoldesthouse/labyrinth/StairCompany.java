@@ -419,8 +419,11 @@ public final class StairCompany {
             else if(a!=null)continue;
             // Nobody is standing for it, and it has not come away from its fire: it is stood at the fire, where the reader is not looking.
             else if(m.step>=steps[m.camp]){
-                var at=spot(level,origin,m.camp,m.spot);
-                if(clear(places,i,at)&&!sees(p,at,height)){a=spawn(level,p,m.figure,at,yaw(at,hearth(origin,m.camp)));m.actor=a;if(a!=null)places.set(i,at);}
+                // Its own place at the fire, or, if somebody is standing too near it, the next free one round the same fire.
+                for(int k=0;k<SPOTS.length;k++){var at=spot(level,origin,m.camp,m.spot+k);
+                    if(!clear(places,i,at))continue;
+                    if(!sees(p,at,height)){a=spawn(level,p,m.figure,at,yaw(at,hearth(origin,m.camp)));m.actor=a;if(a!=null)places.set(i,at);}
+                    break;}
                 continue;
             }else step=want;
             // It never stands where another of them is standing, or where the reader is looking: it tries the step behind, and one
