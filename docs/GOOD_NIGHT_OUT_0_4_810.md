@@ -44,18 +44,31 @@ the wall, and after.
 - **The change.** He staggers to the stage and braces on it. Partway through, the stage's front tears loose. He laughs through it.
   Nothing can hurt him or stop it. Ruth says his name; the bartender says to call an ambulance; the guests run. At its end the hall music
   stops.
-- **The first rush.** It looks round the room, roars once, and dances a step. Then it charges the furniture. Anyone in the way is knocked
-  aside, not hurt.
+- **The first rush.** About twenty-five seconds, his own before the hunt. He is rid of the man's face. He takes his first breath in this
+  body, dragged in and fought for, then easier, then for the pleasure of it. He holds his hands up and turns them over, and the fingers
+  curl in one after the other. He roars once and dances the man's dance: the same sway, the same arms on the same count. If Ruth is near
+  him and has not left him, he comes to her slowly and puts his hand out, and she lets him. The claws come too close; she pulls back,
+  unhurt, and he looks at his hand, and whimpers. Then he charges the furniture. The first thing he breaks stops him for a moment, as
+  if surprised that he could. Anyone in the way is knocked aside, not hurt.
 - **The hunt.** The bartender tries to calm it and is thrown across the bar. Ruth calls to it and hides.
   - It hunts the readers in the hall that it sees or hears. It stalks, winds up and charges in a straight line, lunges when close, and
     tears at what it cannot reach. Its charge hits for nine and its lunge for seven.
-  - A reader who sprints is heard. Knocking the pans over in the kitchen is heard from across the room and draws it there.
-  - The speakers keep playing until it smashes each one; the music goes one speaker at a time.
+  - It sees ahead of it: a reader in front of it within its sight, at the edge of its eye only when close or sprinting, and nobody
+    behind it. Crouching shortens how far it sees.
+  - A reader who sprints is heard across the hall. Footsteps are heard closer: farther on the bare boards than on the carpet. Something
+    thrown or dropped is heard where it lands. Knocking the pans over in the kitchen is heard from across the room and draws it there.
+  - Where it heard something and finds nobody, it stops, listens with its head up, then looks behind the nearest tables and partitions,
+    its head low.
+  - A bleeding reader leaves a trail. It follows the marks where they were, not where they are now, and the marks fade.
+  - When it cannot get through to what it wants, it tears at what is in its way.
+  - The speakers keep playing until it smashes each one. Each speaker plays its own copy of the music in step, so a smashed one goes
+    quiet by itself and the rest go on where they were.
+  - Its breathing is the same each time, two short pulls and a long breath out, and carries through the walls.
   - Now it can be hurt, and killed.
-- **Stopping.** It stops for Ruth when she is near, for someone holding his jacket, or for a reader it knew who has not hurt it. It looks
-  at them as if it knew them, makes a small noise, and goes on.
+- **Stopping.** It stops for Ruth when she is near, for someone holding his jacket, or for a reader it knew who has not hurt it. Its jaw
+  closes, its ears and shoulders come down, and it looks at them as if it knew them. It whimpers, curling in, and goes on.
 - **The wall.** After long enough (sooner when nobody is left in the hall, or it is badly hurt) it goes through the east wall. It stops
-  at the trees, looks back, and runs into them.
+  at the trees, looks back, and bounds off into them, panting, as if for the joy of it.
 - **After.** If it was killed, it lies where it fell and Ruth kneels by it. If it went into the woods, Ruth walks to the hole it left.
   "Danny?" If his jacket is still in the club, she says "Your coat's still here."
 
@@ -105,6 +118,11 @@ someone as if it knew them; the receipt, if they read it; and their ending, with
 - Blood: a spray at each bone that breaks, a steady drip through the change, a pool where he stands, a trail behind the flung face and a
   splash where it lands, and blood in the fur of his mouth, chest, hands and claws. The face and the pool are cleared when the club is
   put back.
+- His performances: the first breath, his hands, his dance beside the man's, his surprise, his reach for Ruth and the look at his hand
+  after, knowing someone, the whimper, and the run into the woods. `gradle runClient -PdanielSmoke` draws each of them, with the man
+  and the change, into `build/daniel-smoke`.
+- What he is doing and how long he has been at it are kept on the entity and survive a save, so a reader sees each movement at the
+  same point as everyone else.
 - `tools/draw_daniel.py` writes the rig and its skin, and checks them with `--check`.
 - Ruth, the bartender and the three guests are the House's people, with skins painted by `tools/paint_character_skins.py`.
 
@@ -112,14 +130,20 @@ someone as if it knew them; the receipt, if they read it; and their ending, with
 
 `tools/generate_good_night_out_audio.py` writes the hall music, the pressure music after the change, his laugh, the change, his
 breathing, snarl, roar and whimper, things smashing, a speaker going, the woods, and the till, and checks them with `--check`. Music is
-sent to each reader from each speaker still standing.
+sent to each reader from each speaker still standing, each speaker as its own sound so it can be stopped alone.
 
 ## More than one reader
 
 - The club, the evening and Daniel are shared. Each reader's record, and their ending, is their own.
 - It hunts only readers in the hall, never one in creative mode, and never a companion.
-- Ruth dances with one reader at a time. Each reader who danced with her or had a drink is someone it knew.
-- Only one reader can have an arm round Ruth or the bartender at a time; the second is told someone already has.
+- Ruth dances with one reader at a time. A second reader who asks is told to wait, and has their dance when the first is over. Each
+  reader who danced with her or had a drink is someone it knew.
+- Only one reader can have an arm round Ruth or the bartender at a time; the second is told someone already has. A reader killed while
+  helping lets go at once.
+- A reader's account holds only what they could see: the change, the hunt, the wall and his death count when they were within sight
+  of him.
+- With nobody in the club the evening waits. A reader who loses their connection, even during the change, comes back to it at the
+  same moment.
 - The jacket is in one reader's hands at a time. Ruth's line about the coat is heard by each reader near her.
 - Each reader's ending depends on what they did: of two readers on the back lot after it was killed, only one who hurt it killed it.
 - A companion is fond of Daniel at first, uneasy as he turns, and after that stays behind its reader, away from him, warning. It is never
@@ -141,7 +165,14 @@ A folding chair is only sat in while it is bare. A chair with his jacket over it
 begun with everyone there and Daniel unhurt by a blow; a drink and a dance with Ruth; the jacket over his chair and the receipt in it;
 the change, which nothing can interrupt, tearing the stage; the hunt going after a reader it sees and hurting them, and hearing the
 pans; its stopping for Ruth; killing it; the wall and the woods, and Ruth's line about the coat; getting Ruth out; leaving early by the
-crates; two readers and a dog; the club put back; and the face flung, lying still where it landed, or swallowed. Each was seen to fail with its behavior switched off. The tests caught three faults
+crates; two readers and a dog; the club put back; and the face flung, lying still where it landed, or swallowed. After the
+December 8 review: it winds up and charges on its own; a reset keeps what readers dropped; a full pocket does not lose the jacket and
+an old one is not his; armor and a moment's invulnerability count before a blow kills it; an account holds only what its reader
+could see; his movements keep their time through a save; it does not see someone behind it; it follows the trail, not the reader;
+it hears what lands and footsteps on the boards; it stops to listen and searches the cover, and tears at what is in its way; his
+first breath, his hands and the man's dance; his reach for Ruth; his surprise at the first thing he breaks; a smashed speaker going
+quiet alone and his breathing pattern; a second reader waiting their turn with Ruth; a reader killed letting go of the bartender;
+and the evening waiting for a reader who reconnects during the change. Each was seen to fail with its behavior switched off. The tests caught three faults
 before release: a chair with the jacket over it sat the reader down instead of giving them the jacket; Ruth stayed hidden after
 everything was over instead of going to him or to the wall; and dancing with a reader who faced a wall walked her into it. The group,
 cast and together sweeps have a Good Night Out case.

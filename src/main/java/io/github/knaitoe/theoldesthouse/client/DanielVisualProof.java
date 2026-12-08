@@ -21,12 +21,12 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
  * 0.4.810, A Good Night Out: Daniel as the game draws him (DanielModel, its skin and its poses), on the production renderer. The man,
  * the change at six points as his skin tears away in strips and the beast comes out of it, the beast wearing the man's face, flinging it
  * and swallowing it, and rid of it, and the face where it landed, each from the front and three-quarter and from the side; and close:
- * the strips tearing, the face riding out onto the muzzle, the beast wearing it and swallowing it. Run with {@code gradle runClient -PdanielSmoke}; the pictures are written to build/daniel-smoke.
+ * the strips tearing, the face riding out onto the muzzle, the beast wearing it and swallowing it; and what he does after (ACTS). Run with {@code gradle runClient -PdanielSmoke}; the pictures are written to build/daniel-smoke.
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,value=Dist.CLIENT)
 public final class DanielVisualProof extends Screen {
     private static boolean launched;
-    private DanielModel model;private int frames;private boolean side,close;
+    private DanielModel model;private int frames;private boolean side,close,acts;
     public DanielVisualProof(){super(Component.literal("A Good Night Out: Daniel"));}
     private record Shot(String title,int form,int act,float change,boolean jacket,float walk,boolean masked,float t){}
     private static final Shot[] SHOTS={
@@ -42,15 +42,31 @@ public final class DanielVisualProof extends Screen {
         new Shot("Swallowing it",DanielEntity.BEAST,DanielEntity.UNMASK_SWALLOW,1,false,0,true,12),
         new Shot("The beast, rid of it",DanielEntity.BEAST,DanielEntity.STAND,1,false,0,false,12),
         new Shot("Where the face landed",-1,0,0,false,0,false,0)};
+    /** After the change and through the hunt: his first breath hard and then easy, his hands, the man's dance and his, his surprise at
+     *  what he broke, his hand out to Ruth and looked at after, knowing someone, the whimper, and the run into the woods. */
+    private static final Shot[] ACTS={
+        new Shot("First breath: dragged in",DanielEntity.BEAST,DanielEntity.BREATHE,1,false,0,false,9),
+        new Shot("First breath: for the pleasure",DanielEntity.BEAST,DanielEntity.BREATHE,1,false,0,false,48),
+        new Shot("His hands, fingers curling",DanielEntity.BEAST,DanielEntity.EXAMINE,1,false,0,false,20),
+        new Shot("The man's dance",DanielEntity.HUMAN,DanielEntity.DANCE,0,true,0,true,10),
+        new Shot("His dance, on the same count",DanielEntity.BEAST,DanielEntity.DANCE_STEP,1,false,0,false,10),
+        new Shot("Surprised at his strength",DanielEntity.BEAST,DanielEntity.STRENGTH,1,false,0,false,14),
+        new Shot("His hand out to Ruth",DanielEntity.BEAST,DanielEntity.REACH,1,false,0,false,36),
+        new Shot("Looking at his hand",DanielEntity.BEAST,DanielEntity.DISTRESS,1,false,0,false,20),
+        new Shot("Knowing someone",DanielEntity.BEAST,DanielEntity.RECOGNIZE,1,false,0,false,30),
+        new Shot("The whimper",DanielEntity.BEAST,DanielEntity.WHIMPER,1,false,0,false,20),
+        new Shot("Into the woods",DanielEntity.BEAST,DanielEntity.RUN,1,false,0,false,6),
+        new Shot("Charging",DanielEntity.BEAST,DanielEntity.CHARGE_RUN,1,false,0,false,6)};
     @Override public void renderBackground(GuiGraphics g,int x,int y,float delta){}
     @Override public void render(GuiGraphics g,int x,int y,float delta){
         var mc=Minecraft.getInstance();if(model==null)model=new DanielModel(mc.getEntityModels().bakeLayer(DanielModel.LAYER));
         g.fill(0,0,width,height,0xFF1A1918);
         if(close){close(g,mc);return;}
-        g.drawString(font,"Daniel | "+(side?"from the side":"from the front, three-quarter"),10,8,0xFFE6DFCF,false);
+        var shots=acts?ACTS:SHOTS;
+        g.drawString(font,"Daniel | "+(acts?"what he does":side?"from the side":"from the front, three-quarter"),10,8,0xFFE6DFCF,false);
         int cols=4,rows=3,cw=(width-20)/cols,ch=(height-30)/rows;
-        for(int i=0;i<SHOTS.length;i++){
-            var s=SHOTS[i];int left=10+(i%cols)*cw,top=24+(i/cols)*ch;
+        for(int i=0;i<shots.length;i++){
+            var s=shots[i];int left=10+(i%cols)*cw,top=24+(i/cols)*ch;
             g.fill(left,top,left+cw-6,top+ch-6,0xFF2C2926);g.drawString(font,s.title(),left+5,top+5,0xFFE6DFCF,false);g.flush();
             float scale=Math.min((ch-16)/3.6F,cw/2.4F);float feet=top+ch-14;
             var pose=g.pose();pose.pushPose();
@@ -104,9 +120,10 @@ public final class DanielVisualProof extends Screen {
     @SubscribeEvent public static void frame(RenderFrameEvent.Post e)throws Exception{
         var mc=Minecraft.getInstance();if(!(mc.screen instanceof DanielVisualProof proof)||++proof.frames<12)return;
         var dir=Path.of("../build/daniel-smoke");Files.createDirectories(dir);
-        try(var image=Screenshot.takeScreenshot(mc.getMainRenderTarget())){image.writeToFile(dir.resolve(proof.close?"daniel-close.png":proof.side?"daniel-side.png":"daniel-front.png"));}
+        try(var image=Screenshot.takeScreenshot(mc.getMainRenderTarget())){image.writeToFile(dir.resolve(proof.acts?"daniel-acts.png":proof.close?"daniel-close.png":proof.side?"daniel-side.png":"daniel-front.png"));}
         if(!proof.side){proof.side=true;proof.frames=0;return;}
-        if(!proof.close){proof.close=true;proof.frames=0;return;}
+        if(!proof.close&&!proof.acts){proof.close=true;proof.frames=0;return;}
+        if(!proof.acts){proof.close=false;proof.acts=true;proof.frames=0;return;}
         TheOldestHouse.LOGGER.info("DANIEL VIEWS WRITTEN");mc.stop();
     }
 }
