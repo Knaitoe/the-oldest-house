@@ -7,12 +7,16 @@ import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -44,6 +48,8 @@ public final class DeliveryPassage {
     /** Where a reader stands to be through each way out: in the west passage, in the east passage, in the room. */
     public static final Cell WEST_WAY=new Cell(-2-PASSAGE_LEN,WEST_Z),EAST_WAY=new Cell(2+PASSAGE_LEN,EAST_Z),ROOM_WAY=new Cell(-1,ROOM_NEAR-1);
     public static final Cell START=new Cell(0,0);
+    /** DP-03: how long, in ticks, a moved cage is seen rolling from the cell it left, and the tag on what is seen. */
+    public static final int ROLL=5;public static final String ROLL_TAG="the_oldest_house.cage_roll";
 
     public record Cell(int x,int z){
         public Cell step(Direction d){return new Cell(x+d.getStepX(),z+d.getStepZ());}
@@ -116,11 +122,13 @@ public final class DeliveryPassage {
         for(var cage:START_CAGES){var c=cage.cell();
             if(DeliveryCageBlock.is(l.getBlockState(c.at(b,0))))continue;
             for(int y=0;y<=1;y++)if(!l.getBlockState(c.at(b,y)).isAir())return false;
-            var at=c.at(b,0);if(!l.getEntities((net.minecraft.world.entity.Entity)null,new AABB(at.getX(),at.getY(),at.getZ(),at.getX()+1,at.getY()+2,at.getZ()+1),e->!e.isSpectator()).isEmpty())return false;}
+            var at=c.at(b,0);if(!l.getEntities((net.minecraft.world.entity.Entity)null,new AABB(at.getX(),at.getY(),at.getZ(),at.getX()+1,at.getY()+2,at.getZ()+1),e->!e.isSpectator()&&!e.getTags().contains(ROLL_TAG)).isEmpty())return false;}
         return true;
     }
     /** The cages back where they started, and none anywhere else on their track. */
     public static void reset(ServerLevel l,BlockPos b){
+        for(var it=ROLLS.values().iterator();it.hasNext();){var r=it.next();if(r.level()==l){r.seen().forEach(Entity::discard);it.remove();}}
+        for(var e:l.getEntities((Entity)null,new AABB(b).inflate(48),e->e.getTags().contains(ROLL_TAG)))e.discard();
         for(var c:trackCells())for(int y=0;y<=1;y++)if(DeliveryCageBlock.is(l.getBlockState(c.at(b,y))))HallwayVariants.set(l,b,c.x(),y,c.z(),HallwayVariants.air());
         for(var cage:START_CAGES)place(l,b,cage.cell(),cage.picture());
     }
@@ -156,8 +164,11 @@ public final class DeliveryPassage {
         if(!free(l,b,target)){p.displayClientMessage(Component.literal(pull&&occupied(l,b,target)?"Step back to pull it.":"It won't go."),true);
             l.playSound(null,lower,SoundEvents.CHAIN_HIT,SoundSource.BLOCKS,.6F,.6F);return;}
         var picture=s.getValue(DeliveryCageBlock.PICTURE);
+        // Pushed again before it has arrived: the roll in hand ends here, and the next one starts from this cell.
+        var rolling=ROLLS.remove(lower);if(rolling!=null)rolling.seen().forEach(Entity::discard);
         for(int y=0;y<=1;y++)HallwayVariants.set(l,b,cell.x(),y,cell.z(),HallwayVariants.air());
         place(l,b,target,picture);
+        startRoll(l,lower,target.at(b,0),picture);
         l.playSound(null,target.at(b,0),SoundEvents.CHAIN_PLACE,SoundSource.BLOCKS,.8F,.55F+l.random.nextFloat()*.1F);
         l.playSound(null,target.at(b,0),SoundEvents.MINECART_RIDING,SoundSource.BLOCKS,.25F,1.4F);
     }
@@ -172,10 +183,47 @@ public final class DeliveryPassage {
         return !l.getEntitiesOfClass(LivingEntity.class,box,e->!e.isSpectator()).isEmpty();
     }
 
+    /** A cage seen rolling: what is seen, where it is going, and how long it has been going. */
+    private record Roll(ServerLevel level,BlockPos to,List<Display.BlockDisplay> seen,int[] age){}
+    private static final Map<BlockPos,Roll> ROLLS=new HashMap<>();
+    /**
+     * DP-03: the cage already stands in its new cell, collision and all, so every reader walks into it in the same place; it is not
+     * drawn there yet. What is drawn is the same cage, top and bottom, in the cell it left, which slides over into the new one.
+     */
+    private static void startRoll(ServerLevel l,BlockPos from,BlockPos to,DeliveryCageBlock.Picture picture){
+        for(int y=0;y<=1;y++){var at=to.above(y);var st=l.getBlockState(at);if(DeliveryCageBlock.is(st))l.setBlock(at,st.setValue(DeliveryCageBlock.ROLLING,true),2);}
+        var seen=new ArrayList<Display.BlockDisplay>();
+        for(int y=0;y<=1;y++){var tag=new CompoundTag();tag.putString("id","minecraft:block_display");
+            tag.put("block_state",NbtUtils.writeBlockState(DeliveryCageBlock.of(picture,y==0?DoubleBlockHalf.LOWER:DoubleBlockHalf.UPPER)));
+            tag.putInt("teleport_duration",ROLL);var at=from.above(y);
+            var e=EntityType.loadEntityRecursive(tag,l,c->{c.moveTo(at.getX(),at.getY(),at.getZ(),0,0);return c;});
+            if(e instanceof Display.BlockDisplay d){d.addTag(ROLL_TAG);if(l.addFreshEntity(d))seen.add(d);}}
+        ROLLS.put(to.immutable(),new Roll(l,to.immutable(),seen,new int[]{0}));
+    }
+    /** Every tick: what is seen of each rolling cage slides over, the wheels rattle, and once it is there the cage is drawn again. */
+    public static void roll(MinecraftServer server){
+        for(var it=ROLLS.values().iterator();it.hasNext();){var r=it.next();int age=++r.age()[0];var l=r.level();
+            if(age==1)for(int y=0;y<r.seen().size();y++){var at=r.to().above(y);r.seen().get(y).moveTo(at.getX(),at.getY(),at.getZ());}
+            if(age<=ROLL&&age%2==1)l.playSound(null,r.to(),SoundEvents.CHAIN_STEP,SoundSource.BLOCKS,.35F,.7F+.05F*age);
+            if(age<ROLL+2)continue;
+            arrive(l,r);it.remove();
+        }
+    }
+    private static void arrive(ServerLevel l,Roll r){
+        r.seen().forEach(Entity::discard);
+        for(int y=0;y<=1;y++){var at=r.to().above(y);var st=l.getBlockState(at);if(DeliveryCageBlock.is(st)&&st.getValue(DeliveryCageBlock.ROLLING))l.setBlock(at,st.setValue(DeliveryCageBlock.ROLLING,false),2);}
+    }
+    /** A cage left undrawn with nothing rolling to it (the server stopped mid-roll) is drawn again; and stray rolls are cleared. */
+    static void settle(ServerLevel l,BlockPos b){
+        for(var c:trackCells())for(int y=0;y<=1;y++){var at=c.at(b,y);var st=l.getBlockState(at);
+            if(DeliveryCageBlock.is(st)&&st.getValue(DeliveryCageBlock.ROLLING)&&!ROLLS.containsKey(c.at(b,0)))l.setBlock(at,st.setValue(DeliveryCageBlock.ROLLING,false),2);}
+    }
+
     // ---- nobody here for a minute ----
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){tick(e.getServer());}
     public static void tick(MinecraftServer server){
+        if(!ROLLS.isEmpty())roll(server);
         if(server.getTickCount()%20==0)idle(server);
     }
     /** Every second: counts how long the hall has stood empty, and puts the cages back after {@link #AWAY} ticks of it. */
@@ -184,6 +232,7 @@ public final class DeliveryPassage {
         var data=LabyrinthData.get(server);if(!LabyrinthBuilder.isPlaceReady(data,PLACE))return;
         var b=LabyrinthPlaces.base(origin,PLACE);var l=server.getLevel(NovelRooms.dimension(PLACE));if(b==null||l==null||!l.isLoaded(b))return;
         var room=PLACE.room();var box=new AABB(b.getX()+room.minX(),b.getY()+room.minY(),b.getZ()+room.minZ(),b.getX()+room.maxX()+1,b.getY()+room.maxY()+1,b.getZ()+room.maxZ()+2);
+        settle(l,b);
         var t=data.stateEntry(STATE,Long.toString(b.asLong()));
         boolean someone=server.getPlayerList().getPlayers().stream().anyMatch(p->p.level()==l&&!p.isSpectator()&&box.contains(p.position()));
         int away=someone?0:t.getInt("Away")+20;

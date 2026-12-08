@@ -108,6 +108,31 @@ public final class DeliveryPassageTests {
     }
     @AfterBatch(batch="delivery_room") public static void roomDone(ServerLevel l){close();}
 
+    /** DP-03, "give cages physical weight": a moved cage stands in its new cell at once, so its collision is the same for everyone, and
+     * is seen rolling there from the old one over a quarter of a second; pushed again before it arrives, it is not doubled, and once
+     * it has arrived it is the cage again and nothing is left behind. */
+    @GameTest(template="empty",batch="delivery_roll",timeoutTicks=600)
+    public static void aCageIsSeenToRollIntoPlace(GameTestHelper h){
+        var f=new Fixture(h);
+        f.ready(()->{
+            f.build();var server=f.level.getServer();int before=DeliveryPassage.cages(f.level,f.base).size();
+            var p=f.reader("cage_roller",-.5,-3.5);DeliveryPassage.handle(f.level,f.at(-1,0,-5),p);
+            h.assertTrue(cage(f,-1,-6)&&!cage(f,-1,-5),"it stands in its new cell at once");
+            h.assertTrue(f.level.getBlockState(f.at(-1,0,-6)).getValue(DeliveryCageBlock.ROLLING)&&f.level.getBlockState(f.at(-1,1,-6)).getValue(DeliveryCageBlock.ROLLING),"while it is seen to roll there");
+            var area=new AABB(f.at(-3,-1,-10)).inflate(6);
+            java.util.function.Supplier<Integer> rolls=()->f.level.getEntities((net.minecraft.world.entity.Entity)null,area,e->e.getTags().contains(DeliveryPassage.ROLL_TAG)).size();
+            h.assertTrue(rolls.get()==2,"the cage, top and bottom, seen in the old cell: "+rolls.get());
+            p.teleportTo(f.level,f.base.getX()-.5,f.base.getY(),f.base.getZ()-4.5,180,0);
+            DeliveryPassage.handle(f.level,f.at(-1,0,-6),p);
+            h.assertTrue(cage(f,-1,-7)&&!cage(f,-1,-6)&&DeliveryPassage.cages(f.level,f.base).size()==before,"pushed again at once, it moves on and is not doubled");
+            h.assertTrue(rolls.get()==2,"and only one cage is seen rolling: "+rolls.get());
+            for(int i=0;i<DeliveryPassage.ROLL+3;i++)DeliveryPassage.roll(server);
+            h.assertTrue(!f.level.getBlockState(f.at(-1,0,-7)).getValue(DeliveryCageBlock.ROLLING)&&!f.level.getBlockState(f.at(-1,1,-7)).getValue(DeliveryCageBlock.ROLLING),"arrived, it is the cage again");
+            h.assertTrue(rolls.get()==0,"and nothing is left of the roll: "+rolls.get());
+        });
+    }
+    @AfterBatch(batch="delivery_roll") public static void rollDone(ServerLevel l){close();}
+
     /** The cages go back where they started once nobody has been in the hall for a minute, and not while somebody is. */
     @GameTest(template="empty",batch="delivery_reset",timeoutTicks=600)
     public static void anEmptyHallPutsItsCagesBack(GameTestHelper h){

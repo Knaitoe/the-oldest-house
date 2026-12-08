@@ -36,20 +36,25 @@ public final class DeliveryCageBlock extends HorizontalDirectionalBlock {
     }
     public static final EnumProperty<Picture> PICTURE = EnumProperty.create("picture", Picture.class);
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
+    /** DP-03: the cage stands here, collision and all, but is not drawn while it is seen rolling in from the cell it left. */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty ROLLING = net.minecraft.world.level.block.state.properties.BooleanProperty.create("rolling");
     private static final VoxelShape LOWER = Shapes.or(box(1, 0, 1, 15, 16, 15)), UPPER = box(1, 0, 1, 15, 14, 15);
 
     public DeliveryCageBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.SOUTH).setValue(HALF, DoubleBlockHalf.LOWER).setValue(PICTURE, Picture.LAMP));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.SOUTH).setValue(HALF, DoubleBlockHalf.LOWER).setValue(PICTURE, Picture.LAMP).setValue(ROLLING, false));
     }
     @Override protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING, HALF, PICTURE); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING, HALF, PICTURE, ROLLING); }
     public static BlockState of(Picture picture, DoubleBlockHalf half) {
         return OrdinaryHallRegistry.CAGE.get().defaultBlockState().setValue(PICTURE, picture).setValue(HALF, half);
     }
     public static boolean is(BlockState state) { return state.getBlock() instanceof DeliveryCageBlock; }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos at, CollisionContext context) {
         return state.getValue(HALF) == DoubleBlockHalf.LOWER ? LOWER : UPPER;
+    }
+    @Override protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
+        return state.getValue(ROLLING) ? net.minecraft.world.level.block.RenderShape.INVISIBLE : net.minecraft.world.level.block.RenderShape.MODEL;
     }
     @Override protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos at) { return Shapes.empty(); }
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos at, Player player, BlockHitResult hit) {

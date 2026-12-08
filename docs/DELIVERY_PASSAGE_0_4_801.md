@@ -17,6 +17,9 @@ on interactivity. The design is `docs/superpowers/specs/2026-12-07-new-halls-and
   - A cage moves only along the corridor, into the side passages, or into the room's first row. It never moves into another cage, a
     wall or a person. If it won't go, the reader is told "It won't go." If they stand where it would come, they are told "Step back to
     pull it."
+  - A moved cage stands in its new cell at once, so everyone bumps into it in the same place. It is seen rolling there from the
+    cell it left over a quarter of a second, its wheels rattling. Pushed again before it arrives, it moves on from where it stands
+    and is never doubled. If the server stops mid-roll, the cage is drawn again within a second.
 - **The ways out.**
   - A side passage to the west door, and one to the east door.
   - At the end, past the last row, a small sitting room with the far door in its back wall.
@@ -41,5 +44,7 @@ on interactivity. The design is `docs/superpowers/specs/2026-12-07-new-halls-and
 - `cagesArePushedAndPulled`
 - `theRoomHasWhatTheBoxesSay`
 - `anEmptyHallPutsItsCagesBack`
+- `aCageIsSeenToRollIntoPlace`: the cage stands in its new cell at once and is drawn rolling there; a second push before it arrives
+  is not doubled; once there, nothing is left of the roll.
 
 All four were seen to fail with the behavior switched off.
