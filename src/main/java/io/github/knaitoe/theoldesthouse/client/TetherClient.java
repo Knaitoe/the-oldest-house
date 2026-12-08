@@ -299,11 +299,11 @@ public final class TetherClient {
         for(var other:mc.level.players()){
             if(other==p||other.isSpectator())continue;var w=harness(other,partial);double rz=w.z-b.getZ(),rx=w.x-b.getX();
             if(rz>=TetherSite.OUTER_HATCH.getZ()+.5||rz<TetherSite.HULL_NORTH-1||Math.abs(rx)>4||Math.abs(w.y-b.getY()-1)>3)continue;
-            cord(out,at,cam,sagging(w,new Vec3(b.getX()+(rx>0?TetherSite.RAIL_EAST_X:TetherSite.RAIL_X)+.5,b.getY()+.55,w.z),.3),cord,false);
+            cord(out,at,cam,sagging(w,onRail(b,w.z),.3),cord,false);
         }
         boolean clipped=state.committed()&&state.clipped()&&state.beat()>=2;boolean inLock=p.getZ()-b.getZ()>=TetherSite.OUTER_HATCH.getZ()+.5;
         if(clipped||t>=0){
-            var waist=harness(p,partial);
+            var waist=own(mc,e.getCamera(),p,partial);
             if(inLock&&t<0){cord(out,at,cam,sagging(waist,Vec3.atLowerCornerOf(b.offset(TetherSite.AIRLOCK_CLIP)).add(.5,.62,.5),.25),cord,false);pose.popPose();buffers.endBatch(type);return;}
             if(t>=TetherReel.PART){
                 // Parted: its end trails behind the reader, away from where they are carried.
@@ -311,8 +311,7 @@ public final class TetherClient {
                 for(int i=0;i<trail.length;i++){double k=i*.3;trail[i]=waist.add(TetherReel.DRIFT.scale(-k)).add(0,Math.sin(sway+i*.9)*.06*i,Math.cos(sway*.7+i)*.04*i);}
                 cord(out,at,cam,trail,cord,false);
             }else{
-                double z=Mth.clamp(waist.z,b.getZ()+TetherSite.HULL_NORTH,b.getZ()+TetherSite.HULL_SOUTH+1);
-                cord(out,at,cam,sagging(waist,new Vec3(b.getX()+(waist.x-b.getX()>0?TetherSite.RAIL_EAST_X:TetherSite.RAIL_X)+.5,b.getY()+.55,z),.3),cord,false);
+                cord(out,at,cam,sagging(waist,onRail(b,harness(p,partial).z),.3),cord,false);
             }
         }
         pose.popPose();buffers.endBatch(type);
@@ -322,9 +321,28 @@ public final class TetherClient {
         var mc=Minecraft.getInstance();var p=mc.player;if(pulledLine==null||pulled<0||pulled>=TetherClip.TAUT||p==null||mc.level==null)return;
         float partial=e.getPartialTick().getGameTimeDeltaPartialTick(false);
         var buffers=mc.renderBuffers().bufferSource();var type=RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS);
-        var pose=e.getPoseStack();pose.pushPose();var waist=harness(p,partial);
+        var pose=e.getPoseStack();pose.pushPose();var waist=own(mc,e.getCamera(),p,partial);
         cord(buffers.getBuffer(type),pose.last(),e.getCamera().getPosition(),sagging(waist,waist.add(pulledLine),0),cordSprite(mc),false);
         pose.popPose();buffers.endBatch(type);
+    }
+    /**
+     * 0.4.813 (the owner: "it also shouldnt hop from railing to railing based on the player's proximity"): where a line's clip runs on
+     * the rail. Every line is clipped to the west rail in the airlock's way out and stays on it, sliding along it with its reader, whichever
+     * side of the walkway they cross to; the east rail is for hands.
+     */
+    static Vec3 onRail(net.minecraft.core.BlockPos b,double z){
+        return new Vec3(b.getX()+TetherSite.RAIL_X+.5,b.getY()+.55,Mth.clamp(z,b.getZ()+TetherSite.HULL_NORTH,b.getZ()+TetherSite.HULL_SOUTH+1));
+    }
+    /**
+     * 0.4.813 (the owner: "the tethers still not connected to the player"): where the reader's own line leaves them. Seen from behind or
+     * by anyone else, the harness ring at their waist. In their own eyes there is no body drawn to hold it, so a line ending at the waist
+     * stopped in the air in front of them; there it comes up from below the bottom of the view instead, from just under them, the way a
+     * held lead does, and so runs on out of sight into them wherever they look.
+     */
+    static Vec3 own(Minecraft mc,net.minecraft.client.Camera camera,net.minecraft.world.entity.player.Player p,float partial){
+        if(!mc.options.getCameraType().isFirstPerson()||camera.getEntity()!=p)return harness(p,partial);
+        Vec3 look=new Vec3(camera.getLookVector()),up=new Vec3(camera.getUpVector()),side=new Vec3(camera.getLeftVector());
+        return camera.getPosition().add(look.scale(.22)).add(up.scale(-.62)).add(side.scale(-.08));
     }
     /** The ring on the front of the reader's harness, at their waist, a hand's width ahead of them: where their line is fast. */
     static Vec3 harness(net.minecraft.world.entity.player.Player p,float partial){

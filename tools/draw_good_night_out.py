@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]; A = ROOT / 'src/main/resources/asset
 T = 'block/good_night_out/'
 KINDS = ['table', 'chair', 'speaker', 'panel', 'partition', 'crate', 'wall', 'stage_edge', 'bar', 'coat', 'pans', 'hooks', 'glasses', 'poster', 'card',
          'screen', 'floor', 'ceiling', 'sconce', 'shelf', 'counter', 'stove', 'menu', 'host']
-STAGES = {'table': 3, 'chair': 4, 'speaker': 2, 'panel': 2, 'partition': 2, 'crate': 2, 'wall': 2, 'stage_edge': 2, 'bar': 1, 'coat': 1,
+STAGES = {'table': 3, 'chair': 4, 'speaker': 2, 'panel': 2, 'partition': 2, 'crate': 2, 'wall': 2, 'stage_edge': 2, 'bar': 2, 'coat': 1,
           'pans': 2, 'hooks': 2, 'glasses': 1, 'poster': 1, 'card': 1, 'screen': 2, 'floor': 1, 'ceiling': 1, 'sconce': 1, 'shelf': 1,
           'counter': 1, 'stove': 1, 'menu': 1, 'host': 1}
 
@@ -996,10 +996,19 @@ def restaurant_models(out, M):
         elx((11, 13, 11), (12, 16, 12), every('b')), elx((9.5, 15.5, 9.5), (13.5, 17, 13.5), every('s'))])
     put('bar_0', tex(front='bar_panel', top='bar_top', b='brass'), [el((0, 0, 1), (16, 15, 16), {'north': 'front', 'south': 'top', 'east': 'front', 'west': 'front', 'up': 'top', 'down': 'top'}),
         el((0, 15, 0), (16, 16, 16), every('top')), elx((0, 1.5, -1.5), (16, 2.5, -.5), every('b'))])
+    # The bar torn up (the owner, December 8: "Daniel should be able to break the bar itself too"): its padded front stove in and
+    # down, the top's slab broken off and tipped across it, the brass rail wrenched loose, splinters and glass under it all.
+    for v in range(4):
+        a = ANGLES[(v + 1) % 4]
+        put('bar_1_v%d' % v, tex(front='bar_panel', top='bar_top', b='brass', bits='splinters_%d' % v), [el((0, 0, 0), (16, .5, 16), {'up': 'bits', 'down': 'bits'}),
+            elx((0, 0, 9 + v), (16, 4 - v // 2, 16), {'north': 'front', 'south': 'top', 'east': 'front', 'west': 'front', 'up': 'top', 'down': 'top'}),
+            elx((1 + v, 0, 2), (15, 1.5, 9 - v // 2), {'up': 'front', 'down': 'front', 'north': 'top', 'south': 'top', 'east': 'top', 'west': 'top'}, ry((8, 0, 6), a)),
+            elx((2, 1, 5 + v), (14 - v, 2, 12), every('top'), {'origin': [8, 1, 8], 'axis': 'x', 'angle': 22.5 if v % 2 else -22.5}),
+            elx((0, .5, 1 + v), (13 - v, 1.3, 1.8 + v), every('b'), ry((6, 0, 2), ANGLES[(v + 3) % 4]))])
 
 
 BY_VAR = {('crate', 0): None, ('speaker', 0): lambda v: min(v, 1), ('table', 0): None, ('table', 2): None, ('chair', 3): None, ('speaker', 1): None, ('panel', 0): None, ('panel', 1): None,
-          ('partition', 0): None, ('partition', 1): None, ('crate', 1): None, ('wall', 0): None, ('wall', 1): None, ('stage_edge', 1): None,
+          ('partition', 0): None, ('partition', 1): None, ('crate', 1): None, ('wall', 0): None, ('wall', 1): None, ('stage_edge', 1): None, ('bar', 1): None,
           ('screen', 0): lambda v: min(v, 1), ('screen', 1): None, ('floor', 0): None, ('ceiling', 0): lambda v: min(v, 2),
           ('shelf', 0): None, ('menu', 0): None}
 

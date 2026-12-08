@@ -26,7 +26,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,value=Dist.CLIENT)
 public final class DanielVisualProof extends Screen {
     private static boolean launched;
-    private DanielModel model;private int frames;private boolean side,close,acts;
+    private DanielModel model;private int frames;private boolean side,close,acts,shirt,moving;
     public DanielVisualProof(){super(Component.literal("A Good Night Out: Daniel"));}
     private record Shot(String title,int form,int act,float change,boolean jacket,float walk,boolean masked,float t){}
     private static final Shot[] SHOTS={
@@ -57,13 +57,44 @@ public final class DanielVisualProof extends Screen {
         new Shot("The whimper",DanielEntity.BEAST,DanielEntity.WHIMPER,1,false,0,false,20),
         new Shot("Into the woods",DanielEntity.BEAST,DanielEntity.RUN,1,false,0,false,6),
         new Shot("Charging",DanielEntity.BEAST,DanielEntity.CHARGE_RUN,1,false,0,false,6)};
+    /** The beast on the move (the owner: "he should be fast, agile. he should stalk and pounce, jump around"): walking and loping, the
+     *  stalk, gathered to pounce, in the air going up and coming down, the hop aside, the lunge, set to charge. Off the floor where
+     *  {@link #AIR} says, rising or falling by {@link #RISE}. */
+    private static final Shot[] MOVING={
+        new Shot("Walking",DanielEntity.BEAST,DanielEntity.PROWL,1,false,.45F,false,20),
+        new Shot("Running",DanielEntity.BEAST,DanielEntity.PROWL,1,false,1,false,20),
+        new Shot("The stalk",DanielEntity.BEAST,DanielEntity.STALK,1,false,.5F,false,20),
+        new Shot("Loping, on all fours",DanielEntity.BEAST,DanielEntity.LOPE,1,false,1,false,20),
+        new Shot("Gathered to pounce",DanielEntity.BEAST,DanielEntity.POUNCE,1,false,0,false,5),
+        new Shot("The pounce: going up",DanielEntity.BEAST,DanielEntity.POUNCE,1,false,0,false,9),
+        new Shot("The pounce: coming down",DanielEntity.BEAST,DanielEntity.POUNCE,1,false,0,false,14),
+        new Shot("A hop aside",DanielEntity.BEAST,DanielEntity.HOP,1,false,0,false,3),
+        new Shot("The lunge",DanielEntity.BEAST,DanielEntity.LUNGE,1,false,0,false,4),
+        new Shot("Set to charge",DanielEntity.BEAST,DanielEntity.WINDUP,1,false,0,false,10),
+        new Shot("Charging",DanielEntity.BEAST,DanielEntity.CHARGE_RUN,1,false,1,false,6),
+        new Shot("Standing",DanielEntity.BEAST,DanielEntity.STAND,1,false,0,false,30)};
+    private static final float[] AIR={0,0,0,0,0,1,1,1,0,0,0,0},RISE={0,0,0,0,0,.35F,-.4F,.1F,0,0,0,0};
+    /** The man with his jacket off over his chair, through the turn: still, hot, catching the glass, his back, the twitches, walking, the first of the change. */
+    private static final Shot[] SHIRT={
+        new Shot("In his shirt",DanielEntity.HUMAN,DanielEntity.IDLE,0,false,0,true,12),
+        new Shot("Hot, at his chair",DanielEntity.HUMAN,DanielEntity.SWEAT,0,false,0,true,12),
+        new Shot("The glass caught",DanielEntity.HUMAN,DanielEntity.CATCH,0,false,0,true,8),
+        new Shot("Twitching",DanielEntity.HUMAN,DanielEntity.IDLE,.08F,false,0,true,30),
+        new Shot("His back",DanielEntity.HUMAN,DanielEntity.BACK,.08F,false,0,true,20),
+        new Shot("Walking, twitching",DanielEntity.HUMAN,DanielEntity.IDLE,.08F,false,.8F,true,20),
+        new Shot("Dancing in his shirt",DanielEntity.HUMAN,DanielEntity.DANCE,0,false,0,true,10),
+        new Shot("With Ruth",DanielEntity.HUMAN,DanielEntity.PARTNER,0,false,0,true,10),
+        new Shot("The change begins, .08",DanielEntity.CHANGING,DanielEntity.CHANGE,.08F,false,.6F,true,12),
+        new Shot("The change, .14",DanielEntity.CHANGING,DanielEntity.CHANGE,.14F,false,0,true,12),
+        new Shot("The change, .24",DanielEntity.CHANGING,DanielEntity.CHANGE,.24F,false,0,true,12),
+        new Shot("Braced",DanielEntity.HUMAN,DanielEntity.BRACE,.08F,false,0,true,12)};
     @Override public void renderBackground(GuiGraphics g,int x,int y,float delta){}
     @Override public void render(GuiGraphics g,int x,int y,float delta){
         var mc=Minecraft.getInstance();if(model==null)model=new DanielModel(mc.getEntityModels().bakeLayer(DanielModel.LAYER));
         g.fill(0,0,width,height,0xFF1A1918);
         if(close){close(g,mc);return;}
-        var shots=acts?ACTS:SHOTS;
-        g.drawString(font,"Daniel | "+(acts?"what he does":side?"from the side":"from the front, three-quarter"),10,8,0xFFE6DFCF,false);
+        var shots=moving?MOVING:shirt?SHIRT:acts?ACTS:SHOTS;
+        g.drawString(font,"Daniel | "+(moving?"on the move":shirt?"in his shirt":acts?"what he does":side?"from the side":"from the front, three-quarter"),10,8,0xFFE6DFCF,false);
         int cols=4,rows=3,cw=(width-20)/cols,ch=(height-30)/rows;
         for(int i=0;i<shots.length;i++){
             var s=shots[i];int left=10+(i%cols)*cw,top=24+(i/cols)*ch;
@@ -77,8 +108,8 @@ public final class DanielVisualProof extends Screen {
                 GoodNightClientEvents.FaceRenderer.draw(pose,buffers,model,LightTexture.FULL_BRIGHT,io.github.knaitoe.theoldesthouse.labyrinth.DanielFace.FACE,true,3);
             }else{
                 pose.translate(left+cw/2F-3,feet-1.501F*scale,150);pose.scale(scale,scale,scale);
-                pose.mulPose(Axis.YP.rotationDegrees(side?270:205));
-                float age=40;model.pose(s.form(),s.act(),s.t(),s.change(),s.jacket(),false,s.masked(),age*.9F,s.walk(),age,0,0);
+                pose.mulPose(Axis.YP.rotationDegrees(side&&!shirt?(moving?255:270):205));
+                float age=40;model.airborne(moving?AIR[i]:0,moving?RISE[i]:0);model.pose(s.form(),s.act(),s.t(),s.change(),s.jacket(),false,s.masked(),age*.9F,s.walk(),age,0,0);
                 model.renderToBuffer(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(DanielModel.SKIN)),LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,0xFFFFFFFF);
             }
             buffers.endBatch();Lighting.setupFor3DItems();pose.popPose();
@@ -96,7 +127,7 @@ public final class DanielVisualProof extends Screen {
             int left=10+(i%cols)*cw,top=24+(i/cols)*ch;
             g.fill(left,top,left+cw-6,top+ch-6,0xFF2C2926);g.drawString(font,names[i],left+5,top+5,0xFFE6DFCF,false);g.flush();
             g.enableScissor(left,top,left+cw-6,top+ch-6);
-            model.pose(forms[i],acts[i],ts[i],change[i],false,false,true,0,0,40,0,0);var at=model.headAt();
+            model.airborne(0,0);model.pose(forms[i],acts[i],ts[i],change[i],false,false,true,0,0,40,0,0);var at=model.headAt();
             float scale=Math.min(cw,ch)*.75F;var pose=g.pose();pose.pushPose();pose.translate(left+cw/2F-3,top+ch*.55F,150);pose.scale(scale,scale,scale);
             pose.mulPose(Axis.YP.rotationDegrees(turns[i]));pose.translate(-at.x,-at.y,-at.z);
             Lighting.setupForEntityInInventory();
@@ -120,10 +151,12 @@ public final class DanielVisualProof extends Screen {
     @SubscribeEvent public static void frame(RenderFrameEvent.Post e)throws Exception{
         var mc=Minecraft.getInstance();if(!(mc.screen instanceof DanielVisualProof proof)||++proof.frames<12)return;
         var dir=Path.of("../build/daniel-smoke");Files.createDirectories(dir);
-        try(var image=Screenshot.takeScreenshot(mc.getMainRenderTarget())){image.writeToFile(dir.resolve(proof.acts?"daniel-acts.png":proof.close?"daniel-close.png":proof.side?"daniel-side.png":"daniel-front.png"));}
+        try(var image=Screenshot.takeScreenshot(mc.getMainRenderTarget())){image.writeToFile(dir.resolve(proof.moving?"daniel-moving.png":proof.shirt?"daniel-shirt.png":proof.acts?"daniel-acts.png":proof.close?"daniel-close.png":proof.side?"daniel-side.png":"daniel-front.png"));}
         if(!proof.side){proof.side=true;proof.frames=0;return;}
         if(!proof.close&&!proof.acts){proof.close=true;proof.frames=0;return;}
         if(!proof.acts){proof.close=false;proof.acts=true;proof.frames=0;return;}
+        if(!proof.shirt){proof.shirt=true;proof.frames=0;return;}
+        if(!proof.moving){proof.shirt=false;proof.moving=true;proof.frames=0;return;}
         TheOldestHouse.LOGGER.info("DANIEL VIEWS WRITTEN");mc.stop();
     }
 }

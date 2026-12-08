@@ -642,9 +642,14 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
     private static float smooth(float a,float b,float v){float k=Mth.clamp((v-a)/(b-a),0,1);return k*k*(3-2*k);}
 
     @Override public void setupAnim(DanielEntity e,float swing,float amount,float age,float yaw,float pitch){
+        airborne(e.onGround()?0:1,(float)(e.getY()-e.yo));
         pose(e.form(),e.act(),e.actAge()+(age-(int)age),e.change(),e.jacket(),e.holding(),e.masked(),swing,amount,age,yaw,pitch);
     }
     private float twitchAt;private boolean holdingNow;
+    /** Off the floor (1) or on it (0), and how fast he is going up (or, below zero, down), in blocks a tick: from the entity, which every
+     *  client is sent, so every reader sees the same leap. */
+    private float air,rise;
+    public void airborne(float air,float rise){this.air=air;this.rise=rise;}
     /** The whole pose from plain values, so it can be drawn without an entity (DanielVisualProof). */
     public void pose(int form,int act,float t,float change,boolean jacketOn,boolean holding,boolean masked,float swing,float amount,float age,float yaw,float pitch){
         root.getAllParts().forEach(ModelPart::resetPose);twitchAt=change;holdingNow=holding;
@@ -682,9 +687,17 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
             case DanielEntity.LAUGH->{sit();float s=t*.9F;head.xRot=-.45F+Mth.sin(s)*.08F;body.xRot=-.12F+Mth.sin(s)*.05F;rightArm.xRot=-.7F;leftArm.xRot=-.4F;leftForearm.xRot=-.8F;}
             case DanielEntity.DRINK->{sit();float lift=Mth.clamp(t/10F,0,1);rightArm.xRot=-.6F-lift*.9F;rightArm.yRot=.35F*lift;rightForearm.xRot=-1.4F*lift-.3F;head.xRot=-.25F*lift;leftArm.xRot=-.55F;leftForearm.xRot=-.5F;}
             case DanielEntity.SWEAT->{sit();float s=t*.1F;rightArm.xRot=-2.3F;rightArm.yRot=.5F;rightForearm.xRot=-.9F+Mth.sin(s)*.15F;head.xRot=.15F;body.xRot=.08F;}
-            case DanielEntity.CATCH->{float snap=Mth.clamp(t/2F,0,1);rightArm.xRot=-1.35F*snap;rightArm.yRot=-.35F*snap;rightForearm.xRot=-.2F;head.xRot=.35F;body.xRot=.1F;if(t>14)sit();}
-            case DanielEntity.BACK->{float s=t*.6F;body.xRot=.35F+Mth.sin(s)*.04F;leftArm.xRot=.6F;leftArm.zRot=.4F;leftForearm.xRot=-1.6F;rightArm.xRot=-.9F+Mth.sin(s*1.7F)*.1F;rightArm.zRot=-.3F;
-                head.xRot=-.2F;neck.xRot=Mth.sin(s*2.3F)*.05F;rightShin.xRot=.2F;leftShin.xRot=.2F;}
+            case DanielEntity.CATCH->{
+                // His hand is out and has the glass before it is halfway down; then he brings it in and looks at it, and sits.
+                float snap=Mth.clamp(t/2F,0,1),back=smooth(6,14,t);rightArm.xRot=-1.35F*snap+.75F*back;rightArm.yRot=-.35F*snap+.25F*back;rightForearm.xRot=-.2F-1.1F*back;
+                head.xRot=.35F-.1F*back;body.xRot=.1F*(1-back);if(t>14)sit();}
+            case DanielEntity.BACK->{
+                // His back has gone: bent a little at the hips with the knees soft, one hand pressed flat to the small of it, the other on
+                // his thigh, the head down, breathing through it.
+                float s=t*.6F,ache=Mth.sin(s)*.04F;body.xRot=.32F+ache;hips.y+=.8F;rightLeg.xRot=-.22F;leftLeg.xRot=-.18F;rightShin.xRot=.38F;leftShin.xRot=.32F;
+                leftArm.xRot=.75F;leftArm.zRot=.25F;leftArm.yRot=.35F;leftForearm.xRot=-1.5F;
+                rightArm.xRot=-.42F+ache;rightArm.zRot=-.05F;rightForearm.xRot=-.35F;
+                head.xRot=.05F;neck.xRot=Mth.sin(s*2.3F)*.04F;}
             case DanielEntity.BRACE->{body.xRot=.4F;rightArm.xRot=-1.2F;leftArm.xRot=-1.2F;}
             default->{float breath=Mth.sin(t*.06F)*.02F;body.xRot+=breath;}
         }
@@ -837,14 +850,54 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
     private void beast(int act,float t,float w,float a,boolean walking,float yaw,float pitch){
         head.yRot=Mth.clamp(yaw,-60,60)*Mth.DEG_TO_RAD*.7F;neck.yRot=Mth.clamp(yaw,-60,60)*Mth.DEG_TO_RAD*.3F;head.xRot+=pitch*Mth.DEG_TO_RAD*.5F;
         float breath=Mth.sin(t*.12F);body.xRot+=breath*.03F;jaw.xRot+=.08F+breath*.04F;
-        // An uneven walk, upright and heavy.
-        rightLeg.xRot+=Mth.cos(w)*.7F*a;leftLeg.xRot+=Mth.cos(w+Mth.PI)*.7F*a;rightShin.xRot+=Math.max(0,Mth.sin(w))*.5F*a;leftShin.xRot+=Math.max(0,-Mth.sin(w))*.5F*a;
-        rightArm.xRot+=Mth.cos(w+Mth.PI)*.5F*a;leftArm.xRot+=Mth.cos(w)*.45F*a;
+        // Never upright and plodding: low, the back bent and the weight forward, the shoulders rolling against the hips, the hands hanging
+        // ready. The faster he goes the lower and longer the stride; the head stays level and steady while the body moves under it.
+        float run=Mth.clamp((a-.25F)/.55F,0,1),roll=Mth.sin(w)*a;
+        body.xRot+=.2F*a+.25F*run;body.yRot+=roll*.14F;body.zRot+=Mth.cos(w)*.06F*a;
+        float stride=.75F+.4F*run;
+        rightLeg.xRot+=Mth.cos(w)*stride*a-.2F*run;leftLeg.xRot+=Mth.cos(w+Mth.PI)*stride*a-.2F*run;
+        rightShin.xRot+=(.15F+Math.max(0,Mth.sin(w))*.85F)*a;leftShin.xRot+=(.15F+Math.max(0,-Mth.sin(w))*.85F)*a;
+        rightArm.xRot+=Mth.cos(w+Mth.PI)*(.55F+.45F*run)*a-.25F*a;leftArm.xRot+=Mth.cos(w)*(.55F+.45F*run)*a-.25F*a;
+        rightArm.zRot-=.1F*a;leftArm.zRot+=.1F*a;rightForearm.xRot-=(.2F+Math.max(0,Mth.sin(w))*.35F)*a;leftForearm.xRot-=(.2F+Math.max(0,-Mth.sin(w))*.35F)*a;
+        head.xRot-=(.2F*a+.25F*run);head.yRot-=roll*.12F;
+        rightEar.xRot+=Mth.sin(w*2)*.1F*a;leftEar.xRot+=Mth.sin(w*2+.7F)*.1F*a;
+        // Never quite still: the fingers work, the shoulders rise and fall with the breath, the head ticks round at small sounds.
+        float idle=1-Math.min(1,a*3);rightFingers.xRot+=(.25F+Mth.sin(t*.21F)*.2F)*idle;leftFingers.xRot+=(.25F+Mth.sin(t*.17F+1)*.2F)*idle;
+        rightArm.zRot+=breath*.03F*idle;leftArm.zRot-=breath*.03F*idle;head.yRot+=tick(t)*.35F*idle;rightEar.yRot+=tick(t+40)*.3F*idle;leftEar.yRot-=tick(t+70)*.3F*idle;
         switch(act){
-            case DanielEntity.STALK->{body.xRot+=.25F;hips.y-=2;rightLeg.xRot-=.3F;leftLeg.xRot-=.3F;rightShin.xRot+=.4F;leftShin.xRot+=.4F;head.xRot-=.2F;rightArm.xRot-=.25F;leftArm.xRot-=.25F;
-                rightEar.xRot-=.3F;leftEar.xRot-=.3F;jaw.xRot+=.1F;}
-            case DanielEntity.WINDUP->{float p=Mth.clamp(t/12F,0,1);body.xRot+=.35F*p;hips.y-=3*p;rightLeg.xRot-=.6F*p;leftLeg.xRot-=.4F*p;rightShin.xRot+=.9F*p;leftShin.xRot+=.7F*p;
-                rightArm.xRot+=.7F*p;leftArm.xRot+=.7F*p;rightArm.zRot-=.3F*p;leftArm.zRot+=.3F*p;head.xRot-=.35F*p;jaw.xRot+=.4F*p;rightEar.xRot-=.6F*p;leftEar.xRot-=.6F*p;}
+            case DanielEntity.STALK->{
+                // Low and slow and deliberate, the belly near the floor: each hand set down before the foot behind it moves, the head
+                // level and dead still on the neck while the shoulders roll under it, the ears forward, the jaw shut.
+                float s=w;body.xRot+=.6F;body.zRot+=Mth.sin(s)*.05F;
+                rightLeg.xRot=-1.05F+Mth.cos(s)*.45F*a;leftLeg.xRot=-1.05F+Mth.cos(s+Mth.PI)*.45F*a;rightShin.xRot=1.75F+Math.max(0,Mth.sin(s))*.4F*a;leftShin.xRot=1.75F+Math.max(0,-Mth.sin(s))*.4F*a;
+                rightArm.xRot=-1.05F+Mth.cos(s+Mth.PI*.7F)*.45F*a;leftArm.xRot=-1.05F+Mth.cos(s-Mth.PI*.3F)*.45F*a;rightArm.zRot=-.12F;leftArm.zRot=.12F;
+                rightForearm.xRot=-.35F-Math.max(0,Mth.sin(s+Mth.PI*.7F))*.5F*a;leftForearm.xRot=-.35F-Math.max(0,Mth.sin(s-Mth.PI*.3F))*.5F*a;
+                rightFingers.xRot=.15F;leftFingers.xRot=.15F;head.xRot=-.75F;head.yRot=yaw*Mth.DEG_TO_RAD*.5F;neck.xRot-=.1F;
+                rightEar.xRot-=.45F;leftEar.xRot-=.45F;rightEar.yRot+=.2F;leftEar.yRot-=.2F;jaw.xRot=.04F;}
+            case DanielEntity.LOPE->{
+                // Running with the scent: on all fours, the back long and flat, the hands reaching out ahead and pulling the ground
+                // under him, the legs gathering and driving together, the head low and level between the shoulders, the mouth open.
+                float s=w*.85F+t*.25F,gather=Mth.sin(s);body.xRot+=.8F+gather*.1F;body.yRot*=.5F;
+                rightLeg.xRot=-.7F+Mth.cos(s)*1.05F;leftLeg.xRot=-.7F+Mth.cos(s+.5F)*1.05F;rightShin.xRot=1.25F+Math.max(0,Mth.sin(s))*.7F;leftShin.xRot=1.25F+Math.max(0,Mth.sin(s+.5F))*.7F;
+                rightArm.xRot=-1.35F+Mth.cos(s+Mth.PI)*1.0F;leftArm.xRot=-1.35F+Mth.cos(s+Mth.PI+.45F)*1.0F;rightArm.zRot=-.1F;leftArm.zRot=.1F;
+                rightForearm.xRot=-.2F-Math.max(0,Mth.sin(s+Mth.PI))*.7F;leftForearm.xRot=-.2F-Math.max(0,Mth.sin(s+Mth.PI+.45F))*.7F;
+                rightClaws.xRot+=.35F;leftClaws.xRot+=.35F;head.xRot=-.95F-gather*.08F;jaw.xRot+=.3F+Math.abs(gather)*.15F;
+                rightEar.xRot+=.55F;leftEar.xRot+=.55F;rightEar.zRot-=.15F;leftEar.zRot+=.15F;}
+            case DanielEntity.POUNCE->{
+                int g=io.github.knaitoe.theoldesthouse.labyrinth.GoodNightBeast.GATHER;
+                if(air<.5F&&t<g+2){
+                    // Gathered to spring: right down on his haunches, the hindquarters working side to side as he sets his feet, the
+                    // hands down in front, the head up and dead still on whoever it is, the lips back.
+                    float p=smooth(0,4,t),wag=Mth.sin(t*2.6F)*(1-smooth(4,g,t));hips.x+=wag*.7F*p;body.yRot+=wag*.08F;
+                    body.xRot+=.75F*p;rightLeg.xRot=-1.25F*p-.45F*(1-p);leftLeg.xRot=-1.2F*p-.45F*(1-p);rightShin.xRot=2.0F*p+1.05F*(1-p);leftShin.xRot=1.95F*p+1.05F*(1-p);
+                    rightArm.xRot=-1.15F*p;leftArm.xRot=-1.1F*p;rightForearm.xRot=-.25F*p;leftForearm.xRot=-.25F*p;rightClaws.xRot+=.4F*p;leftClaws.xRot+=.4F*p;
+                    head.xRot=-1.0F*p;jaw.xRot+=.3F*p;rightEar.xRot+=.65F*p;leftEar.xRot+=.65F*p;}
+                else leap(1,t);}
+            case DanielEntity.HOP->{if(air>.5F)hopping(t);else{float p=1-smooth(0,5,t);body.xRot+=.35F*p;rightLeg.xRot-=.5F*p;leftLeg.xRot-=.5F*p;rightShin.xRot+=.9F*p;leftShin.xRot+=.9F*p;}}
+            case DanielEntity.WINDUP->{
+                // Set to charge: down low, a hind foot pawing back, the shoulders bunched, the head lowered and the jaws open.
+                float p=Mth.clamp(t/8F,0,1),paw=Math.max(0,Mth.sin(t*.9F))*p;body.xRot+=.55F*p;rightLeg.xRot-=.7F*p-paw*.6F;leftLeg.xRot-=.55F*p;rightShin.xRot+=1.1F*p+paw*.3F;leftShin.xRot+=.95F*p;
+                rightArm.xRot-=.9F*p;leftArm.xRot-=.9F*p;rightArm.zRot-=.3F*p;leftArm.zRot+=.3F*p;head.xRot-=.55F*p;jaw.xRot+=.45F*p;rightEar.xRot+=.6F*p;leftEar.xRot+=.6F*p;}
             case DanielEntity.RUN->{
                 // Away into the woods for the joy of it: bounding, the head up, the ears loose and flopping, the mouth open, the arms
                 // flung wide and easy.
@@ -854,8 +907,12 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
                 jaw.xRot+=.35F+Mth.sin(s*2)*.12F;rightEar.xRot+=.3F+Mth.sin(s*2+.5F)*.35F;leftEar.xRot+=.3F+Mth.sin(s*2+1.1F)*.35F;rightEar.zRot-=.2F;leftEar.zRot+=.2F;}
             case DanielEntity.CHARGE_RUN->{float s=t*.9F;body.xRot+=.6F;hips.y-=2.5F;rightArm.xRot=-.9F+Mth.cos(s)*1.1F;leftArm.xRot=-.9F+Mth.cos(s+Mth.PI*.85F)*1.1F;
                 rightLeg.xRot=Mth.cos(s+Mth.PI)*1.1F-.5F;leftLeg.xRot=Mth.cos(s+Mth.PI*.15F)*1.1F-.5F;rightShin.xRot+=.5F+Mth.sin(s)*.4F;leftShin.xRot+=.5F-Mth.sin(s)*.4F;head.xRot-=.55F;jaw.xRot+=.25F;}
-            case DanielEntity.LUNGE->{float p=Mth.clamp(t/5F,0,1);body.xRot+=.4F*p;rightArm.xRot-=1.9F*p;leftArm.xRot-=1.7F*p;rightArm.zRot+=.25F*p;leftArm.zRot-=.25F*p;rightForearm.xRot+=.3F*p;leftForearm.xRot+=.3F*p;
-                jaw.xRot+=.7F*p;head.xRot-=.3F*p;rightClaws.xRot+=.5F*p;leftClaws.xRot+=.5F*p;}
+            case DanielEntity.LUNGE->{
+                // A snap forward off the back foot, both hands raking down, then back on his haunches.
+                float p=smooth(0,3,t),back=smooth(6,12,t),o=p*(1-back);body.xRot+=.55F*o+.25F*back;
+                rightLeg.xRot+=.55F*o-.5F*back;leftLeg.xRot-=.8F*o+.4F*back;leftShin.xRot+=.9F*o+.7F*back;rightShin.xRot+=.2F*o+.7F*back;
+                float rake=smooth(2,7,t);rightArm.xRot-=2.2F*o-1.2F*rake*o;leftArm.xRot-=2.0F*o-1.1F*rake*o;rightArm.zRot+=.25F*o;leftArm.zRot-=.25F*o;
+                rightForearm.xRot+=.3F*o;leftForearm.xRot+=.3F*o;jaw.xRot+=.75F*o;head.xRot-=.35F*o;rightClaws.xRot+=.6F*o;leftClaws.xRot+=.6F*o;}
             case DanielEntity.SWEEP->{float p=Mth.clamp(t/6F,0,1);rightArm.xRot-=1.4F;rightArm.yRot+=-.9F+1.8F*p;rightArm.zRot-=.4F;body.yRot=-.3F+.6F*p;jaw.xRot+=.5F;}
             case DanielEntity.TEAR->{float s=t*.7F;body.xRot+=.4F;rightArm.xRot=-1.7F+Mth.sin(s)*1.1F;leftArm.xRot=-1.7F+Mth.sin(s+Mth.PI)*1.1F;rightClaws.xRot+=.6F;leftClaws.xRot+=.6F;jaw.xRot+=.55F;head.xRot-=.2F;}
             case DanielEntity.RECOGNIZE,DanielEntity.WHIMPER->{
@@ -939,7 +996,51 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
             default->{}
         }
         if(holdingNow){leftArm.xRot-=.6F;leftForearm.xRot-=.4F;leftFingers.xRot+=.8F;}
+        // Off the floor for any other reason (a step down, a hop over something): the legs tuck under him.
+        if(air>.5F&&act!=DanielEntity.POUNCE&&act!=DanielEntity.HOP){rightLeg.xRot=Math.min(rightLeg.xRot,-.9F);leftLeg.xRot=Math.min(leftLeg.xRot,-.75F);rightShin.xRot=Math.max(rightShin.xRot,1.6F);leftShin.xRot=Math.max(leftShin.xRot,1.5F);}
+        ground();
+        plant(rightArm,rightForearm,rightHand,rightFingers,rightClaws);plant(leftArm,leftForearm,leftHand,leftFingers,leftClaws);
     }
+    /** How far the claws reach past their joint, and where the floor is, in the model's own sixteenths below its origin. */
+    private static final float CLAW_TIP=6,FLOOR=24;
+    /**
+     * A hand that would go through the floor is set down on it instead: the elbow bends, a little at a time, until the claws' tips are at
+     * the floor, the way a hand takes weight when he goes down low or runs on all fours. Worked through the joints as they are drawn.
+     */
+    private void plant(ModelPart arm,ModelPart forearm,ModelPart hand,ModelPart fingers,ModelPart claws){
+        for(int i=0;i<10&&tipY(arm,forearm,hand,fingers,claws)>FLOOR;i++){forearm.xRot-=.14F;fingers.xRot-=.06F;}
+    }
+    private final org.joml.Vector3f tip=new org.joml.Vector3f();
+    private float tipY(ModelPart... chain){
+        var ps=new com.mojang.blaze3d.vertex.PoseStack();root.translateAndRotate(ps);hips.translateAndRotate(ps);body.translateAndRotate(ps);
+        for(var part:chain)part.translateAndRotate(ps);
+        ps.last().pose().transformPosition(0,CLAW_TIP/16F,0,tip);return tip.y*16;
+    }
+    /** The hips set where the longer leg puts its foot on the floor, and the feet flat: however his knees bend, he stands on the floor,
+     *  neither in it nor over it. In the air, he is where the world has him and the legs hang from the hips. */
+    private void ground(){
+        float r=reach(rightLeg.xRot,rightShin.xRot),l=reach(leftLeg.xRot,leftShin.xRot);
+        if(air<.5F)hips.y=BEAST[0][1]+(REST-Math.max(r,l));
+        rightFoot.xRot=-(rightLeg.xRot+rightShin.xRot);leftFoot.xRot=-(leftLeg.xRot+leftShin.xRot);
+    }
+    private static final float THIGH=BEAST[18][1],SHIN=BEAST[19][1];
+    private static float reach(float leg,float shin){return THIGH*Mth.cos(leg)+SHIN*Mth.cos(leg+shin);}
+    private static final float REST=reach(BEAST[17][3],BEAST[18][3]);
+    /** A small sharp turn of the head now and then, held, and back: listening. */
+    private static float tick(float t){float c=t%90;return c<20?0:c<24?smooth(20,24,c)*(((int)(t/90))%2==0?1:-1):c<50?(((int)(t/90))%2==0?1:-1):c<54?(1-smooth(50,54,c))*(((int)(t/90))%2==0?1:-1):0;}
+    /** In the air at someone: stretched out long, the arms flung forward with the claws spread, the jaws wide, the legs trailing; then,
+     *  coming down, the legs swing under him to land. */
+    private void leap(float k,float t){
+        float down=Mth.clamp(-rise*5,0,1);
+        body.xRot+=(.95F-.35F*down)*k;head.xRot=-1.05F+.35F*down;
+        rightArm.xRot=-2.55F+.6F*down;leftArm.xRot=-2.45F+.6F*down;rightArm.zRot=-.38F;leftArm.zRot=.38F;rightForearm.xRot=-.1F;leftForearm.xRot=-.1F;
+        rightFingers.xRot=-.3F;leftFingers.xRot=-.3F;rightClaws.xRot+=.7F;leftClaws.xRot+=.7F;jaw.xRot+=1.0F;
+        rightLeg.xRot=.75F-1.6F*down;leftLeg.xRot=.55F-1.5F*down;rightShin.xRot=.35F+1.1F*down;leftShin.xRot=.5F+1.0F*down;
+        rightEar.xRot+=.8F;leftEar.xRot+=.8F;}
+    /** A hop to the side: the knees up under him, the arms out for balance, the head held level and still on whoever it is. */
+    private void hopping(float t){
+        body.xRot+=.4F;rightLeg.xRot=-1.15F;leftLeg.xRot=-1.0F;rightShin.xRot=1.9F;leftShin.xRot=1.8F;rightArm.xRot=-.6F;leftArm.xRot=-.6F;rightArm.zRot=-.75F;leftArm.zRot=.75F;
+        rightForearm.xRot=-.6F;leftForearm.xRot=-.6F;head.xRot=-.6F;rightEar.xRot+=.4F;leftEar.xRot+=.4F;jaw.xRot+=.2F;}
     /** Where he fell: on his side, the arms out, still. */
     private void lie(){root.zRot=Mth.HALF_PI;root.y=24-6;root.x=-14;body.xRot=.2F;head.xRot=.2F;jaw.xRot=.3F;rightArm.xRot=-1.2F;leftArm.xRot=-.4F;rightLeg.xRot=-.4F;leftLeg.xRot=.2F;rightShin.xRot=.6F;leftShin.xRot=.3F;
         rightFingers.xRot=.6F;leftFingers.xRot=.6F;rightEar.zRot=-.4F;leftEar.zRot=.4F;}

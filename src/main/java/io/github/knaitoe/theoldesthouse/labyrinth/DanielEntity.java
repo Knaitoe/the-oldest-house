@@ -49,7 +49,10 @@ public final class DanielEntity extends PathfinderMob {
     /** Stopped to listen, its head turning; its head low, looking behind something. */
         LISTEN=38,SNIFF=39,
     /** His first breath, hard and then easy; surprised at what he broke; reaching for Ruth; looking at his hand after. */
-        BREATHE=40,STRENGTH=41,REACH=42,DISTRESS=43;
+        BREATHE=40,STRENGTH=41,REACH=42,DISTRESS=43,
+    /** 0.4.813 (owner: "he should be fast, agile. he should stalk and pounce, jump around"): gathered to spring and in the air; a hop
+     *  aside, out of the line someone is looking along; the fast low run on all fours when he has the scent. */
+        POUNCE=44,HOP=45,LOPE=46;
     /** The ticks into each unmasking at which the face leaves him: the server lets it go then, and the model stops drawing it then. */
     public static final int SLING_AT=10,SWALLOW_AT=16;
     public static final float HEALTH=120;
@@ -74,7 +77,7 @@ public final class DanielEntity extends PathfinderMob {
 
     public DanielEntity(EntityType<? extends DanielEntity> type,Level level){super(type,level);setPersistenceRequired();setCanPickUpLoot(false);}
     public static AttributeSupplier.Builder attributes(){return createMobAttributes().add(Attributes.MAX_HEALTH,HEALTH).add(Attributes.ARMOR,4)
-        .add(Attributes.MOVEMENT_SPEED,.25).add(Attributes.FOLLOW_RANGE,32).add(Attributes.KNOCKBACK_RESISTANCE,.6).add(Attributes.STEP_HEIGHT,.6);}
+        .add(Attributes.MOVEMENT_SPEED,.3).add(Attributes.FOLLOW_RANGE,32).add(Attributes.KNOCKBACK_RESISTANCE,.6).add(Attributes.STEP_HEIGHT,1.1);}
     @Override protected void registerGoals(){}
     @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(FORM,HUMAN);b.define(PROGRESS,0);b.define(ACT,IDLE);b.define(ACT_AGE,0);b.define(JACKET,true);b.define(HOLDING,false);b.define(MASK,false);}
     public int form(){return entityData.get(FORM);}

@@ -61,7 +61,7 @@ public final class ClubBlock extends HorizontalDirectionalBlock {
     public static boolean is(BlockState s,Kind kind){return is(s)&&s.getValue(KIND)==kind;}
     public static int stage(BlockState s){return is(s)?s.getValue(STAGE):-1;}
     /** The stage at which each kind is broken; 0 for what cannot be. */
-    public static int broken(Kind k){return switch(k){case TABLE->2;case CHAIR->3;case SPEAKER,PANEL,PARTITION,CRATE,WALL,STAGE_EDGE,PANS,HOOKS,SCREEN->1;default->0;};}
+    public static int broken(Kind k){return switch(k){case TABLE->2;case CHAIR->3;case SPEAKER,PANEL,PARTITION,CRATE,WALL,STAGE_EDGE,PANS,HOOKS,SCREEN,BAR->1;default->0;};}
     public static boolean isBroken(BlockState s){return is(s)&&broken(s.getValue(KIND))>0&&s.getValue(STAGE)>=broken(s.getValue(KIND));}
     /** Lying on the floor: the broken things, the jacket, the glasses and the hooks on the wall stop nobody. */
     public static boolean low(BlockState s){

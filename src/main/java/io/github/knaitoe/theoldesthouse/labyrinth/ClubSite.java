@@ -65,7 +65,7 @@ public final class ClubSite {
     public static boolean inWoods(Vec3 r){return r.x>=FENCE_X;}
 
     // ------------------------------------------------------------------------------------------------ the groups
-    public enum Kind{TABLE,CHAIR,SPEAKER,PARTITION,CRATE,STAGE,BREACH,PANS,DOOR}
+    public enum Kind{TABLE,CHAIR,SPEAKER,PARTITION,CRATE,STAGE,BREACH,PANS,DOOR,BAR}
     /** A destructible group: what it is and its cells; its first cell is where it stands on the floor. */
     public record Group(Kind kind,List<BlockPos> cells,Direction facing){public BlockPos at(){return cells.get(0);}
         public Vec3 centre(){double x=0,z=0;for(var c:cells){x+=c.getX()+.5;z+=c.getZ()+.5;}return new Vec3(x/cells.size(),0,z/cells.size());}}
@@ -73,6 +73,11 @@ public final class ClubSite {
     /** The speakers' groups, in order: stage left, stage right, east wall, by the alcove. */
     public static final int[] SPEAKERS=new int[4];
     public static int TABLE_GROUP,HIS_CHAIR_GROUP,BREACH_GROUP,STAGE_GROUP,DOOR_GROUP;
+    /** The bar, in four runs along the west side, each with the glasses standing on it (the owner, December 8: "Daniel should be able
+     *  to break the bar itself too"). */
+    public static final List<Integer> BAR_GROUPS=new ArrayList<>();
+    static final int[][] BAR_RUNS={{-21,-19},{-18,-16},{-15,-13},{-12,-11}};
+    static final BlockPos[] BAR_GLASSES={new BlockPos(-9,1,-18),new BlockPos(-9,1,-13)};
     /** The kitchen's door, in its wall of partitions. */
     public static final BlockPos KITCHEN_DOOR_CELL=new BlockPos(5,0,-6);
     public static final List<Integer> CRATE_GROUPS=new ArrayList<>();
@@ -98,6 +103,9 @@ public final class ClubSite {
         var breach=new ArrayList<BlockPos>();for(int x=13;x<=14;x++)for(int z=BREACH_Z0;z<=BREACH_Z1;z++)for(int y=0;y<BREACH_HIGH;y++)breach.add(new BlockPos(x,y,z));
         DOOR_GROUP=add(Kind.DOOR,Direction.EAST,KITCHEN_DOOR_CELL,KITCHEN_DOOR_CELL.above(),KITCHEN_DOOR_CELL.above(2));
         BREACH_GROUP=add(Kind.BREACH,Direction.WEST,breach.toArray(BlockPos[]::new));
+        // Last, so a room saved before the bar could break keeps its other groups' places.
+        for(int[] run:BAR_RUNS){var cells=new ArrayList<BlockPos>();for(int z=run[1];z>=run[0];z--)cells.add(new BlockPos(-9,0,z));
+            for(var gl:BAR_GLASSES)if(gl.getZ()>=run[0]&&gl.getZ()<=run[1])cells.add(gl);BAR_GROUPS.add(add(Kind.BAR,Direction.EAST,cells.toArray(BlockPos[]::new)));}
     }
     /** The group a cell belongs to, or -1. */
     public static int group(BlockPos rel){for(int g=0;g<GROUPS.size();g++)if(GROUPS.get(g).cells().contains(rel))return g;return -1;}
@@ -232,6 +240,7 @@ public final class ClubSite {
             case CRATE->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.CRATE,gr.facing(),0,var(c)));}
             case STAGE->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.STAGE_EDGE,gr.facing()));}
             case PANS->set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.PANS,gr.facing()));
+            case BAR->{for(var c:gr.cells())set(l,b,c,c.getY()==0?ClubBlock.of(ClubBlock.Kind.BAR,gr.facing()):ClubBlock.of(ClubBlock.Kind.GLASSES,gr.facing()));}
             case BREACH->{for(var c:gr.cells())set(l,b,c,c.getX()==13?ClubBlock.of(ClubBlock.Kind.WALL,Direction.WEST,0,course(c.getY())):BRICK);}
             case DOOR->{var d=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,Direction.EAST);set(l,b,gr.at(),d.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,gr.at().above(),d.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));set(l,b,gr.at().above(2),ClubBlock.of(ClubBlock.Kind.PARTITION,Direction.EAST,0,course(2)));}
         }
@@ -248,6 +257,7 @@ public final class ClubSite {
             case CRATE->{set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.CRATE,gr.facing(),1,v));for(var c:gr.cells())if(!c.equals(bottom))set(l,b,c,AIR);}
             case STAGE->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.STAGE_EDGE,gr.facing(),1,var(c)));}
             case PANS->set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.PANS,gr.facing(),1));
+            case BAR->{for(var c:gr.cells())set(l,b,c,c.getY()==0?ClubBlock.of(ClubBlock.Kind.BAR,gr.facing(),1,var(c)):AIR);}
             case BREACH->{for(var c:gr.cells())set(l,b,c,c.getY()==0?ClubBlock.of(ClubBlock.Kind.WALL,Direction.WEST,1,var(c)):AIR);}
             case DOOR->{set(l,b,gr.at().above(),AIR);set(l,b,gr.at().above(2),AIR);set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.PARTITION,Direction.EAST,1,v));}
         }

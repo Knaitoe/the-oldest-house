@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 public final class GoodNightBeast {
     private GoodNightBeast(){}
     /** What it is doing. */
-    public static final int PROWL=0,STALK=1,WINDUP=2,CHARGE=3,LUNGE=4,RECOVER=5,TEAR=6,RECOGNIZE=7,HANDLE=8,STAGGER=9,LISTEN=10,SEARCH=11;
+    public static final int PROWL=0,STALK=1,WINDUP=2,CHARGE=3,LUNGE=4,RECOVER=5,TEAR=6,RECOGNIZE=7,HANDLE=8,STAGGER=9,LISTEN=10,SEARCH=11,POUNCE=12,HOP=13;
     public static final int LISTEN_LEN=40,LOOK_LEN=18;
     /** How far it hears feet: running; walking on the boards; walking on something soft. Crouched, nobody is heard. And something
      *  thrown, landing. */
@@ -40,9 +40,11 @@ public final class GoodNightBeast {
     public static final double SCENT=24;public static final int SCENT_EVERY=10,SCENT_LASTS=600;
     /** A mark of blood left where someone bleeding was. */
     public record Scent(Vec3 at,long time,UUID who){}
-    public static final int WINDUP_LEN=18,CHARGE_LEN=22,LUNGE_LEN=12,RECOVER_LEN=26,STAGGER_LEN=44,TEAR_LEN=26,RECOGNIZE_LEN=70,HANDLE_LEN=36,COOLDOWN=500;
+    public static final int WINDUP_LEN=18,CHARGE_LEN=22,LUNGE_LEN=12,RECOVER_LEN=14,STAGGER_LEN=44,TEAR_LEN=26,RECOGNIZE_LEN=70,HANDLE_LEN=36,COOLDOWN=500;
     public static final double CHARGE_SPEED=.62,SIGHT=20,QUIET_SIGHT=9,HEARING=14;
-    public static final float CHARGE_HIT=9,LUNGE_HIT=7;
+    public static final float CHARGE_HIT=9,LUNGE_HIT=7,POUNCE_HIT=8;
+    /** The pounce: how long he gathers, how far it reaches, and how long he may be in the air before he lands anyway. */
+    public static final int GATHER=7,FLIGHT=16,HOP_LEN=9;public static final double POUNCE_NEAR=3.2,POUNCE_FAR=8.5,SPRING=.95,SPRING_UP=.48;
 
     // ------------------------------------------------------------------------------------------------ things broken
     /** A group of the club's things broken, with the noise and the splinters, for everyone near. A smashed speaker plays nothing more;
@@ -59,6 +61,9 @@ public final class GoodNightBeast {
             var drop=ClubSite.HIS_CHAIR.west();if(l.getBlockState(b.offset(drop)).isAir())l.setBlock(b.offset(drop),ClubBlock.of(ClubBlock.Kind.COAT,Direction.NORTH),3);
             t.putString("Coat","floor");t.putLong("CoatAt",drop.asLong());}
         if(gr.kind()==ClubSite.Kind.DOOR)GoodNightOut.sound(group,at,SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR,1F,.8F);
+        // The bar: the glasses standing on it go with it.
+        if(gr.kind()==ClubSite.Kind.BAR){GoodNightOut.sound(group,at,SoundEvents.GLASS_BREAK,1.1F,.8F+l.random.nextFloat()*.3F);
+            l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.GLASS.defaultBlockState()),at.x,at.y+.4,at.z,18,.6,.4,1.2,.15);}
         return true;
     }
     /** The nearest group still whole within reach of a point, of the kinds that can be broken by hand, or -1. */
@@ -244,6 +249,8 @@ public final class GoodNightBeast {
             case LUNGE->{var p=find(all,d.target);d.act(DanielEntity.LUNGE);d.getNavigation().stop();if(p!=null)face(d,p.entity().position());
                 if(d.mindTicks==6&&p!=null&&d.distanceTo(p.entity())<3.2&&d.hasLineOfSight(p.entity()))hit(l,b,t,group,d,p,LUNGE_HIT);
                 if(d.mindTicks>=LUNGE_LEN)mind(d,RECOVER);return;}
+            case POUNCE->{if(pounce(l,b,t,group,d,find(all,d.target)))return;mind(d,RECOVER);return;}
+            case HOP->{d.act(DanielEntity.HOP);var p=find(all,d.target);if(p!=null)face(d,p.entity().position());if(d.mindTicks>=HOP_LEN&&d.onGround())mind(d,STALK);return;}
             case RECOVER->{d.act(DanielEntity.STAND);d.getNavigation().stop();if(d.mindTicks>=RECOVER_LEN)mind(d,STALK);return;}
             case STAGGER->{d.act(DanielEntity.STAGGER);d.getNavigation().stop();if(d.mindTicks>=STAGGER_LEN)mind(d,STALK);return;}
             case TEAR->{d.act(DanielEntity.TEAR);d.getNavigation().stop();int g=t.getInt("Tearing");if(g>=0&&g<ClubSite.GROUPS.size())face(d,new Vec3(b.getX()+ClubSite.GROUPS.get(g).centre().x,d.getY(),b.getZ()+ClubSite.GROUPS.get(g).centre().z));
@@ -270,9 +277,18 @@ public final class GoodNightBeast {
             if(ClubSite.inKitchen(er)&&!ClubSite.inKitchen(r)&&!GoodNightOut.broken(t,ClubSite.DOOR_GROUP)){
                 if(GoodNightOut.near(d,b,ClubSite.KITCHEN_DOOR,1.6)){mind(d,HANDLE);return;}
                 d.act(DanielEntity.PROWL);GoodNightOut.moveDaniel(d,b,ClubSite.KITCHEN_DOOR,1.15);frustrated(l,b,t,d,r,ClubSite.KITCHEN_DOOR);return;}
+            // Behind the bar: it does not go round to the gap, it comes over the bar and tears it up to get at them.
+            if(behindBar(er)&&!behindBar(r)){int run=barRun(t,er);if(run>=0){var at=ClubSite.GROUPS.get(run).centre();
+                if(Math.hypot(at.x+1-r.x,at.z-r.z)<2.4){t.putInt("Tearing",run);mind(d,TEAR);return;}
+                d.act(DanielEntity.LOPE);GoodNightOut.moveDaniel(d,b,new Vec3(at.x+1.2,0,at.z),1.4);return;}}
             if(seen&&near<2.6){mind(d,LUNGE);return;}
-            if(seen&&near>=4.5&&near<14&&d.mindTicks>20&&l.random.nextInt(4)==0){mind(d,WINDUP);return;}
-            d.act(DanielEntity.STALK);d.getNavigation().moveTo(e,seen?1.25:1.05);frustrated(l,b,t,d,r,er);return;
+            // In the open and near: it springs at them. Further, it may gather itself and charge.
+            if(seen&&near>=POUNCE_NEAR&&near<POUNCE_FAR&&d.mindTicks>10&&d.onGround()&&l.random.nextInt(3)==0){mind(d,POUNCE);d.getNavigation().stop();return;}
+            if(seen&&near>=POUNCE_FAR&&near<14&&d.mindTicks>20&&l.random.nextInt(4)==0){mind(d,WINDUP);return;}
+            // Watched as it comes: it will not come straight down the line someone is looking along, but hops aside and comes on.
+            if(seen&&near>=4&&near<12&&d.mindTicks>8&&d.onGround()&&l.random.nextInt(18)==0){hop(l,d,e,group);return;}
+            // Seen, it comes on low and deliberate; with only the scent or a glimpse of them, it runs, low and fast.
+            d.act(seen&&near<POUNCE_FAR+3?DanielEntity.STALK:DanielEntity.LOPE);d.getNavigation().moveTo(e,seen&&near<POUNCE_FAR+3?1.15:1.6);frustrated(l,b,t,d,r,er);return;
         }
         d.target=null;
         // Something heard: it goes to see; there, it stops and listens, then looks behind what is near.
@@ -365,6 +381,36 @@ public final class GoodNightBeast {
         if(x!=r.x||z!=r.z){d.setPos(b.getX()+x,d.getY(),b.getZ()+z);d.getNavigation().stop();}
     }
 
+    /** Behind the bar: between it and the back bar's shelves. */
+    static boolean behindBar(Vec3 r){return r.x<-9&&r.x>=ClubSite.X0&&r.z>=-21.5&&r.z<-10.5;}
+    /** The run of the bar still whole that is nearest someone behind it, or -1. */
+    static int barRun(CompoundTag t,Vec3 r){int best=-1;double far=99;for(int g:ClubSite.BAR_GROUPS){if(GoodNightOut.broken(t,g))continue;double dz=Math.abs(ClubSite.GROUPS.get(g).centre().z-r.z);if(dz<far){far=dz;best=g;}}return best;}
+
+    // ------------------------------------------------------------------------------------------------ the pounce
+    /** One tick of a pounce: crouched and still, the eyes on them; then off the floor at them, the arms out; struck if it comes down on
+     *  them. False when it is over. The world's own physics carries him: every reader sees the one leap. */
+    static boolean pounce(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,DanielEntity d,@Nullable Prey p){
+        d.act(DanielEntity.POUNCE);d.getNavigation().stop();
+        if(d.mindTicks<GATHER){if(p==null)return false;face(d,p.entity().position());d.setDeltaMovement(0,d.getDeltaMovement().y,0);return true;}
+        if(d.mindTicks==GATHER){if(p==null)return false;var to=p.entity().position().subtract(d.position()).multiply(1,0,1);double far=to.length();if(far<1e-3)return false;
+            // Aimed a little short of where they stand, so it lands on them and not beyond.
+            double reach=Math.min(SPRING,.2+far*.11);var dir=to.normalize();d.charge=dir;d.strike++;d.struck.clear();
+            d.setDeltaMovement(dir.x*reach,SPRING_UP,dir.z*reach);d.hasImpulse=true;face(d,d.position().add(dir));
+            GoodNightOut.sound(group,d.position().add(0,1.8,0),GoodNightRegistry.SNARL.get(),1.2F,1.15F);return true;}
+        // In the air: whoever it passes through is struck once.
+        var dir=d.charge;if(!d.onGround()&&d.mindTicks<GATHER+FLIGHT){var v=d.getDeltaMovement();double hv=Math.hypot(v.x,v.z);
+            if(hv<.3)d.setDeltaMovement(dir.x*.3,v.y,dir.z*.3);}
+        for(var q:prey(l,b,t,group)){var e=q.entity();if(d.struck.contains(q.id())||e.distanceTo(d)>1.9)continue;d.struck.add(q.id());hit(l,b,t,group,d,q,POUNCE_HIT);}
+        keepInside(d,b);
+        return !(d.mindTicks>GATHER+2&&d.onGround())&&d.mindTicks<GATHER+FLIGHT;
+    }
+    /** A hop to one side, across the line from the one it is after. */
+    static void hop(ServerLevel l,DanielEntity d,Entity e,List<ServerPlayer> group){
+        var to=e.position().subtract(d.position()).multiply(1,0,1);if(to.lengthSqr()<1e-4)return;to=to.normalize();
+        var side=new Vec3(-to.z,0,to.x).scale(l.random.nextBoolean()?1:-1);var v=side.scale(.55).add(to.scale(.18));
+        mind(d,HOP);d.getNavigation().stop();d.setDeltaMovement(v.x,.36,v.z);d.hasImpulse=true;face(d,e.position());
+    }
+
     // ------------------------------------------------------------------------------------------------ the charge
     static void start(DanielEntity d,Vec3 toward){
         var dir=toward.lengthSqr()<1e-4?Vec3.directionFromRotation(0,d.getYRot()):toward.normalize();d.charge=dir;d.strike++;d.struck.clear();mind(d,CHARGE);d.act(DanielEntity.CHARGE_RUN);d.getNavigation().stop();
@@ -408,7 +454,7 @@ public final class GoodNightBeast {
     static boolean breachDue(CompoundTag t,DanielEntity d,int c){
         if(t.getBoolean("Killed"))return false;
         if(c>=GoodNightOut.RAMPAGE_MAX)return true;
-        if(c>=GoodNightOut.RAMPAGE_MIN&&d.mind!=CHARGE&&d.mind!=LUNGE)return true;
+        if(c>=GoodNightOut.RAMPAGE_MIN&&d.mind!=CHARGE&&d.mind!=LUNGE&&d.mind!=POUNCE&&d.mind!=HOP)return true;
         if(c>=600&&t.getInt("Prey")==0&&d.mind==PROWL)return true;
         return c>=1200&&d.getHealth()<d.getMaxHealth()*.3F&&d.mind!=CHARGE;
     }

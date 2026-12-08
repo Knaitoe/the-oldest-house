@@ -465,6 +465,44 @@ public final class GoodNightOutTests {
                 h.assertTrue(charged[0],"it winds up to charge, unprompted: mind "+d.mind+" for "+d.mindTicks+" sees "+d.hasLineOfSight(p[0])+" at "+d.distanceTo(p[0])+" prey "+world(f).getInt("Prey")+" target "+d.target+" p "+p[0].position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" creative "+p[0].isCreative()+" d "+d.position().subtract(Vec3.atLowerCornerOf(f.base(P))));}));
     }
 
+    // ------------------------------------------------------------------------------------------------ 0.4.813, fast and agile
+    /** The owner: "he should be fast, agile. he should stalk and pounce, jump around". Near a reader it can see, it gathers itself and
+     *  springs: off the floor at them, and the reader is struck. */
+    @GameTest(template="empty",batch="good_night_pounce",timeoutTicks=3000)
+    public static void itPouncesOnAReaderNearby(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};boolean[] sprang={false};float[] health={0};
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_pounce",P)).thenIdle(10))
+            .thenExecute(()->{var d=dan(f);put(f,d,.5,-19);d.setYRot(0);stand(p[0],.5,-13);health[0]=p[0].getHealth();})
+            .thenWaitUntil(()->{var d=dan(f);if(d.mind==GoodNightBeast.POUNCE&&!d.onGround())sprang[0]=true;
+                if(d.distanceTo(p[0])<GoodNightBeast.POUNCE_NEAR-.5&&!sprang[0]){put(f,d,.5,-19);stand(p[0],.5,-13);}
+                h.assertTrue(sprang[0],"it springs at them: mind "+d.mind+" act "+d.act()+" at "+d.distanceTo(p[0]));})
+            .thenWaitUntil(()->h.assertTrue(p[0].getHealth()<health[0],"and they are struck")));
+    }
+
+    /** The owner: "Daniel should be able to break the bar itself too". Someone behind the bar is not safe there: it comes at the bar and
+     *  tears it up, the glasses on it with it; what is left lies low, and the bar is put back whole with the room. */
+    @GameTest(template="empty",batch="good_night_bar",timeoutTicks=3000)
+    public static void itTearsUpTheBarToGetAtSomeoneBehindIt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_bar",P)).thenIdle(10))
+            .thenExecute(()->{var d=dan(f);put(f,d,2.5,-16);d.setYRot(90);stand(p[0],-10.5,-16);p[0].setInvulnerable(true);
+                h.assertTrue(ClubBlock.is(at(f,new BlockPos(-9,1,-18)),ClubBlock.Kind.GLASSES),"glasses on the bar");})
+            .thenWaitUntil(()->{boolean any=false;for(int g:ClubSite.BAR_GROUPS)any|=GoodNightOut.broken(world(f),g);stand(p[0],-10.5,-16);
+                h.assertTrue(any,"the bar torn up: mind "+dan(f).mind+" at "+dan(f).position().subtract(Vec3.atLowerCornerOf(f.base(P))));})
+            .thenExecute(()->{int g=-1;for(int k:ClubSite.BAR_GROUPS)if(GoodNightOut.broken(world(f),k))g=k;var at=ClubSite.GROUPS.get(g).at();
+                h.assertTrue(ClubBlock.isBroken(at(f,at))&&ClubBlock.low(at(f,at)),"what is left of it lies low: "+at(f,at));
+                var lv=h.getLevel();ClubSite.put(lv,f.base(P));h.assertTrue(ClubBlock.stage(at(f,at))==0,"put back whole");
+                h.assertTrue(ClubBlock.is(at(f,new BlockPos(-9,1,-18)),ClubBlock.Kind.GLASSES),"and its glasses with it");}));
+    }
+
+    /** The owner: "ensure vanilla minecraft music can't play during the vignette". Every story keeps the game's music out. */
+    @GameTest(template="empty",batch="good_night_quiet")
+    public static void theGamesMusicIsKeptOutOfEveryStory(GameTestHelper h){
+        for(var place:LabyrinthPlace.values())if(LiteraryRooms.isLiterary(place)||LiteraryRooms.outside(place))h.assertTrue(LiteraryRooms.quietsMusic(place),"no game music in "+place);
+        h.assertTrue(LiteraryRooms.quietsMusic(LabyrinthPlace.GOOD_NIGHT_OUT)&&LiteraryRooms.quietsMusic(LabyrinthPlace.TETHER)&&LiteraryRooms.quietsMusic(LabyrinthPlace.STARWARD),"the club, the station, the course");
+        h.assertFalse(LiteraryRooms.quietsMusic(null),"nowhere in particular: the game's own");h.succeed();
+    }
+
     /** The club put back takes its own things (his jacket, the receipt, the drinks) and nothing a reader dropped there. */
     @GameTest(template="empty",batch="good_night_keep",timeoutTicks=2000)
     public static void aResetKeepsWhatReadersDropped(GameTestHelper h){
