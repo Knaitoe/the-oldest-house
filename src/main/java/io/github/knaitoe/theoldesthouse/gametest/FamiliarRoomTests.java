@@ -27,6 +27,7 @@ public final class FamiliarRoomTests {
     @AfterBatch(batch="familiar_wedge") public static void doneWedge(ServerLevel l){close();}
     @AfterBatch(batch="familiar_use") public static void doneUse(ServerLevel l){close();KitchenFittings.clearAll();}
     @AfterBatch(batch="familiar_table") public static void doneTable(ServerLevel l){close();KitchenFittings.clearAll();}
+    @AfterBatch(batch="familiar_drip") public static void doneDrip(ServerLevel l){close();}
     private static void hold(LiteraryTests.Fixture f,LabyrinthPlace place){var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));}
 
     @GameTest(template="empty",batch="familiar_kitchen",timeoutTicks=600)
@@ -318,6 +319,32 @@ public final class FamiliarRoomTests {
                 h.assertTrue(BlockPos.containing(KitchenVisitors.stepOut(l,b,seat)).equals(seat.relative(facing)),"stepping into it from in front, not through the wall behind it");
                 p.stopRiding();asBuilt.run();
             })
+            .thenSucceed();
+    }
+
+    /** The owner, December 8: "needs actual particle of water dripping in the kitchen safe space". The drip heard is a drop seen. */
+    @GameTest(template="empty",batch="familiar_drip",timeoutTicks=600)
+    public static void theTapIsSeenToDrip(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=LabyrinthPlace.FAMILIAR_KITCHEN;var b=f.base(place);var l=f.in;hold(f,place);
+        var p=NativeTestPlayers.survival(h,"drip_reader");f.players.add(p);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the kitchen is resident"))
+            .thenExecute(()->{
+                FamiliarRoom.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);
+                var sink=b.offset(FamiliarRoom.SINK);var tip=FamiliarRoom.spout(l,b);
+                h.assertTrue(tip!=null,"the sink has a spout");
+                double x=tip.x-sink.getX(),y=tip.y-sink.getY(),z=tip.z-sink.getZ();
+                // Facing east, the tap stands at the west of the counter and its spout reaches out over the basin.
+                h.assertTrue(x>2/16.&&x<14/16.&&z>3/16.&&z<13/16.,"the drop hangs over the basin, not the counter: "+x+" "+z);
+                h.assertTrue(Math.abs(x-5.5/16)<.02&&Math.abs(z-.5)<.02,"from the end of the spout: "+x+" "+z);
+                h.assertTrue(y>15/16.&&y<19.5/16,"under the spout and above the basin: "+y);
+                FamiliarRoom.DROPS.set(0);
+                p.teleportTo(l,sink.getX()+2.5,sink.getY(),sink.getZ()+.5,90,0);
+            })
+            .thenIdle(150)
+            .thenExecute(()->h.assertTrue(FamiliarRoom.DROPS.get()>=2,"with someone in the kitchen, the tap drips where it can be seen: "+FamiliarRoom.DROPS.get()))
+            .thenExecute(()->{FamiliarRoom.DROPS.set(0);p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()+60.5,0,0);})
+            .thenIdle(150)
+            .thenExecute(()->h.assertTrue(FamiliarRoom.DROPS.get()==0,"with nobody there, nothing is sent: "+FamiliarRoom.DROPS.get()))
             .thenSucceed();
     }
 }

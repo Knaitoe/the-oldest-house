@@ -243,8 +243,25 @@ public final class FamiliarRoom {
         if(IN.isEmpty()||!l.isLoaded(b))return;
         // Its own sounds: the clock every second, the tap now and then, the fridge's hum.
         if(now%20==0)l.playSound(null,b.offset(CLOCK),StaircaseLeakRegistry.CLOCK.get(),SoundSource.BLOCKS,.35F,1F);
+        if(now%70==10)drip(l,b);
         if(now%70==13)l.playSound(null,b.offset(SINK),StaircaseLeakRegistry.DRIP.get(),SoundSource.BLOCKS,.4F,1F);
         if(now%120==40)l.playSound(null,b.offset(FRIDGE),NovelRegistry.WARD_HUM.get(),SoundSource.BLOCKS,.18F,.7F);
+    }
+    /**
+     * The owner, 8 December: "needs actual particle of water dripping in the kitchen safe space". The drip that is heard is a drop
+     * that is seen: it leaves the end of the spout a little before the sound and lands in the basin with it. The drop is sent to
+     * everyone near, as the sound is, and only while somebody is in the kitchen. Counted for tests.
+     */
+    public static final java.util.concurrent.atomic.AtomicInteger DROPS=new java.util.concurrent.atomic.AtomicInteger();
+    /** The end of the counter sink's spout (tools/draw_tract_house.py: 8, 19.5, 10.5 on a sink facing north), or null with no sink there. */
+    public static @Nullable net.minecraft.world.phys.Vec3 spout(ServerLevel l,BlockPos b){
+        var at=b.offset(SINK);var s=l.getBlockState(at);if(!TractHouseBlock.is(s,TractHouseBlock.Kind.COUNTER_SINK))return null;
+        var facing=s.getValue(TractHouseBlock.FACING);double back=2.5/16;
+        return new net.minecraft.world.phys.Vec3(at.getX()+.5-facing.getStepX()*back,at.getY()+19.3/16,at.getZ()+.5-facing.getStepZ()*back);
+    }
+    static void drip(ServerLevel l,BlockPos b){
+        var tip=spout(l,b);if(tip==null)return;
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.FALLING_WATER,tip.x,tip.y,tip.z,1,0,0,0,0);DROPS.incrementAndGet();
     }
     public static void forget(UUID reader){PENDING.remove(reader);SHOWN.remove(reader);IN.remove(reader);}
 
