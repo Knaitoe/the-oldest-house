@@ -28,7 +28,8 @@ pool 101, quota 33, three endings.
 - Two collectors work it, in hi-vis jackets. At every stop:
   - the first opens the gate, wheels the bin down the path, and hooks it on the lift; the lift whines and tips it;
   - the second goes up the path for the thing put out, carries it down, and throws it in;
-  - the hopper shuts, and something inside the truck answers the house; the porch light goes out;
+  - the hopper shuts, and something inside the truck answers the house; the porch light goes out with the answer. At number 1 the
+    answer comes at once. After that each stop keeps its own pause, from a tenth of a second to a second and a half;
   - at numbers 1 to 4 the first wheels the empty bin back up the path to the porch. At 5, 6 and 7 he leaves it at the kerb;
   - the second goes back up the path and looks at the porch for a moment;
   - when both are out, the first shuts the gate carefully with both hands and tries the latch. Every time.
@@ -51,7 +52,9 @@ pool 101, quota 33, three endings.
 ## The panels
 
 - A panel is latched while either collector is on the pavement. While both are up a path, it opens on the dark, and the house's answer
-  comes from inside.
+  comes from inside. At number 1 it comes at once; at later stops the dark comes first, and the answer follows after a pause of its
+  own, with a soft knock from inside that is different at each stop. It is told only to the reader who opened that panel, and only
+  if the panel is still open. Nothing of what is inside is shown.
 - Reaching in, there is something there: a hand, or a collar, or a sleeve. The reader can pull or let go.
 - Pulling: something goes out past them into the dark of the street, the house's porch light comes back on, and the reader is left
   holding something small (a slipper, a dog's lead, a mug, a child's mitten). Each panel gives once at each stop.
@@ -111,6 +114,6 @@ putting the bin back and shutting the gate, with the porch light going out when 
 4's window asking only the first reader; the three bins brought back and the alley giving done the favor; "Mind your back" holding the
 round; a panel opened while both collectors are up the path, the pull, the stare, and the truck stopped for good; and walking away
 being each reader's own; and with two readers at one panel, the collector looking at the one who opened it and only the first pull bringing
-anything out. Each was seen to fail with its behavior switched off. The tests caught two faults before release: the window's
+anything out; and each stop keeping its own time, for the hopper's answer and for a panel's. Each was seen to fail with its behavior switched off. The tests caught two faults before release: the window's
 question and the panel's choice never opened a conversation, so no choices appeared, and the panel count was overwritten by the record
 the hand's handler saved after it. The group, cast and together sweeps have a Night Collection case.

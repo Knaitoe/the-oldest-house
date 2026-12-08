@@ -85,6 +85,9 @@ public final class NightCollection {
     public static final int STARE=20;
     /** How long a collector waits on a reader who stays in his way before going round them, in ticks. */
     public static final int PATIENCE=200;
+    /** NC-05: by stop, the pause in ticks between the hopper shutting and what answers, and between a panel opening on the dark and
+     * what answers behind it. The first stop answers at once, so the street is learned; after that no two keep quite the same time. */
+    public static final int[] ANSWER_AFTER={0,12,4,28,8,20,2},PANEL_AFTER={0,20,6,14,30,10,24};
     /** The two exchanges: number 4's window, and a hand in the dark behind a panel. */
     public static final String WINDOW_TALK="collection_window",PANEL_TALK="collection_panel";
     public static final String FAVOR=CollectionTexts.FAVOR,LET_OUT=CollectionTexts.LET_OUT,WALKED=CollectionTexts.WALKED;
@@ -311,6 +314,7 @@ public final class NightCollection {
             return;
         }
         var script=SCRIPTS[k];
+        voices(l,b,t,group,k);
         // A collector who comes back to an open panel shuts it, and looks at the reader for a full second.
         if(t.getInt("Stare")>0){t.putInt("Stare",t.getInt("Stare")-1);collectors(l,b,t,group);return;}
         var pos=where(t);
@@ -338,6 +342,7 @@ public final class NightCollection {
         collectors(l,b,t,group);
         if(c>=script.end()){
             if(t.getBoolean("Halt")){t.putBoolean("Halted",true);for(var q:group)if(q.position().distanceTo(at(b,CollectionSite.hopper(k)))<24)cue(q,CollectionTexts.STOPPED);return;}
+            if(t.getInt("AnswerIn")>0){t.remove("AnswerIn");answer(l,b,t,group,k);}
             unpark(l,b,t,k);t.putBoolean("AtStop",false);t.putInt("Stop",k+1);t.putBoolean("Slow",t.getBoolean("SlowNext"));t.putBoolean("SlowNext",false);
         }
     }
@@ -364,6 +369,19 @@ public final class NightCollection {
         carriedByCollectors(l,b,t,pos);
     }
 
+    /** NC-05: what answers, when its pause is over: the house's answer from the hopper, and behind an open panel the answer to the
+     * reader who opened it, with a soft knock from inside that is never the same at two stops. Nothing is shown of what is inside. */
+    static void voices(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,int k){
+        int in=t.getInt("AnswerIn");if(in>0){if(in==1){t.remove("AnswerIn");answer(l,b,t,group,k);}else t.putInt("AnswerIn",in-1);}
+        for(int w=0;w<2;w++){int say=t.getInt("PanelSay"+w);if(say<=0)continue;
+            if(say>1){t.putInt("PanelSay"+w,say-1);continue;}
+            t.remove("PanelSay"+w);if((t.getInt("Panels")&bit(w))==0)continue;
+            var at=at(b,Vec3.atCenterOf(CollectionSite.panel(k,w)));
+            for(var q:group)if(q.getStringUUID().equals(t.getString("Opener"+w))&&q.position().distanceTo(at)<=HEAR){
+                heard(q,at,SoundEvents.WOOD_HIT,.3F,.5F+.08F*k);say(q,CollectionTexts.ANSWERS[k]);
+                var own=own(q);own.putInt("PanelAnswers",own.getInt("PanelAnswers")+1);save(q,own);}}
+    }
+
     // ------------------------------------------------------------------------------------------------ what happens at a stop
     static void fire(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,int k,int kind){
         var hop=at(b,CollectionSite.hopper(k));
@@ -371,7 +389,8 @@ public final class NightCollection {
             case OPEN->{CollectionSite.gate(l,b,k,true);sound(group,at(b,Vec3.atCenterOf(CollectionSite.gate(k))),SoundEvents.FENCE_GATE_OPEN,.7F,1F);}
             case TAKE_BIN->{l.setBlock(b.offset(CollectionSite.binHome(k)),Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);held(l,b,t,"Bin",CollectionBlock.of(CollectionBlock.Kind.BIN,net.minecraft.core.Direction.SOUTH));}
             case TIP->{sound(group,hop,SoundEvents.PISTON_EXTEND,.8F,.5F);t.putBoolean("Tipped",true);}
-            case HOPPER->{t.putBoolean("Tipped",false);sound(group,hop,SoundEvents.IRON_DOOR_CLOSE,.9F,.6F);answer(l,b,t,group,k);}
+            case HOPPER->{t.putBoolean("Tipped",false);sound(group,hop,SoundEvents.IRON_DOOR_CLOSE,.9F,.6F);
+                if(ANSWER_AFTER[k]<=0)answer(l,b,t,group,k);else t.putInt("AnswerIn",ANSWER_AFTER[k]);}
             case SET_BIN->{place(l,b,CollectionSite.binHome(k));drop(l,t,"Bin");}
             case SET_KERB->{place(l,b,CollectionSite.kerbSpot(k));drop(l,t,"Bin");t.putInt("Kerb",t.getInt("Kerb")|bit(k));}
             case CLOSE->{CollectionSite.gate(l,b,k,false);sound(group,at(b,Vec3.atCenterOf(CollectionSite.gate(k))),SoundEvents.FENCE_GATE_CLOSE,.6F,1F);}
@@ -418,7 +437,7 @@ public final class NightCollection {
     // ------------------------------------------------------------------------------------------------ the panels
     public static void shutPanels(ServerLevel l,BlockPos b,CompoundTag t,int k){
         for(int w=0;w<2;w++){var at=b.offset(CollectionSite.panel(k,w));if(CollectionBlock.is(l.getBlockState(at),CollectionBlock.Kind.PANEL))l.setBlock(at,CollectionBlock.of(CollectionBlock.Kind.PANEL,net.minecraft.core.Direction.NORTH,0),Block.UPDATE_CLIENTS);}
-        t.putInt("Panels",0);t.putInt("PanelEpoch",t.getInt("PanelEpoch")+1);t.remove("Opener0");t.remove("Opener1");
+        t.putInt("Panels",0);t.putInt("PanelEpoch",t.getInt("PanelEpoch")+1);t.remove("Opener0");t.remove("Opener1");t.remove("PanelSay0");t.remove("PanelSay1");
         for(var q:l.players())if(q.position().distanceTo(at(b,CollectionSite.hopper(k)))<16)heard((ServerPlayer)q,at(b,Vec3.atCenterOf(CollectionSite.panel(k,0))),SoundEvents.IRON_TRAPDOOR_CLOSE,.8F,.8F);
     }
     /** A hand on a panel: shut, it opens while both collectors are up the path; open, the reader reaches in. */
@@ -429,7 +448,9 @@ public final class NightCollection {
             t.putInt("Panels",t.getInt("Panels")|bit(which));t.putInt("PanelEpoch",t.getInt("PanelEpoch")+1);l.setBlock(at,CollectionBlock.of(CollectionBlock.Kind.PANEL,net.minecraft.core.Direction.NORTH,1),Block.UPDATE_CLIENTS);
             heard(p,Vec3.atCenterOf(at),SoundEvents.IRON_TRAPDOOR_OPEN,.7F,.8F);
             own.putInt("Opened",own.getInt("Opened")+1);t.putString("Opener"+which,p.getStringUUID());
-            cue(p,CollectionTexts.DARK);say(p,CollectionTexts.ANSWERS[k]);return true;
+            cue(p,CollectionTexts.DARK);
+            if(PANEL_AFTER[k]<=0){say(p,CollectionTexts.ANSWERS[k]);own.putInt("PanelAnswers",own.getInt("PanelAnswers")+1);}else t.putInt("PanelSay"+which,PANEL_AFTER[k]);
+            return true;
         }
         if((t.getInt("Released")&bit(which))!=0){cue(p,CollectionTexts.ONCE);return true;}
         Talk.begin(p,PANEL_TALK,"");Talk.line(p,"",CollectionTexts.REACH);

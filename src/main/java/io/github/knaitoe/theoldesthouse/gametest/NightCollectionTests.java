@@ -345,4 +345,36 @@ public final class NightCollectionTests {
             .thenIdle(NightCollection.PATIENCE+40).thenExecute(()->{var t=world(f);h.assertTrue(t.getDouble("Clock")>10,"and then goes round them: "+t.getDouble("Clock"));})
             .thenWaitUntil(()->h.assertTrue(world(f).getInt("Stop")==1,"the stop goes on to its end")));
     }
+
+    /** NC-05, "vary timing of voices and panel responses": the first stop answers at once, so the street is learned; after that, each
+     * stop keeps its own pause between the hopper shutting and what answers, and the porch light goes off with the answer, not before. */
+    @GameTest(template="empty",batch="collection_rhythm",timeoutTicks=4000)
+    public static void eachStopAnswersInItsOwnTime(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};int k=3;
+        h.assertTrue(NightCollection.ANSWER_AFTER[0]==0&&NightCollection.PANEL_AFTER[0]==0,"the first stop answers at once");
+        h.assertTrue(java.util.Arrays.stream(NightCollection.ANSWER_AFTER).distinct().count()>=5&&java.util.Arrays.stream(NightCollection.PANEL_AFTER).distinct().count()>=5,"and the stops are not all alike");
+        built(h,f,s->{var q=toStop(h,f,s.thenExecute(()->{p[0]=f.player("collection_rhythm",P);watch(p[0],k);}),k);
+            q=clock(f,q,NightCollection.when(k,NightCollection.HOPPER)+1).thenIdle(3).thenExecute(()->{
+                h.assertTrue(light(f,k)!=0&&!f.own(p[0],P).getBoolean("Heard"),"the hopper shut, and nothing yet");});
+            q=q.thenIdle(NightCollection.ANSWER_AFTER[k]+2).thenExecute(()->{
+                h.assertTrue(light(f,k)==0&&f.own(p[0],P).getBoolean("Heard"),"then it answers, and the light goes off");});
+            return finish(h,f,q,k);});
+    }
+
+    /** NC-05: behind a panel at a later stop the dark comes first, and what answers comes after its own pause, to the reader who opened
+     * it; a panel shut before then says nothing more. */
+    @GameTest(template="empty",batch="collection_panel_rhythm",timeoutTicks=4000)
+    public static void aPanelAnswersInItsOwnTime(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};int k=3;double up=NightCollection.bothUp(k);
+        h.assertTrue(up>0&&NightCollection.bothUpFor(k)>NightCollection.PANEL_AFTER[k]+10,"time to hear it before they come back");
+        built(h,f,s->{var q=toStop(h,f,s.thenExecute(()->{p[0]=f.player("collection_panel_rhythm",P);watch(p[0],k);}),k)
+                .thenExecute(()->stand(p[0],CollectionSite.panel(k,0).getX()+.5,0,-7.5));
+            q=clock(f,q,up+1).thenIdle(1).thenExecute(()->{
+                h.assertTrue(hand(p[0],CollectionSite.panel(k,0))&&CollectionBlock.stage(at(f,CollectionSite.panel(k,0)))==1,"open on the dark");
+                h.assertTrue(f.own(p[0],P).getInt("PanelAnswers")==0,"and nothing yet");});
+            q=q.thenIdle(NightCollection.PANEL_AFTER[k]+3).thenExecute(()->h.assertTrue(f.own(p[0],P).getInt("PanelAnswers")==1,"then it answers the one who opened it"));
+            return finish(h,f,q,k);});
+    }
+    @AfterBatch(batch="collection_rhythm") public static void rhythmDone(ServerLevel l){close();}
+    @AfterBatch(batch="collection_panel_rhythm") public static void panelRhythmDone(ServerLevel l){close();}
 }
