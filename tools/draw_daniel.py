@@ -302,6 +302,57 @@ def tufts(parent, prefix, rows):
             tuft(parent, f'{prefix}{k}l', (x, y, z), (rx, 0, rz), w, length)
 
 
+def torn(b, *faces):
+    """The faces of a piece that were inside him until it tore: raw flesh."""
+    b.flesh = faces
+    return b
+
+
+def sinews(part, name, rows, length=2):
+    """Strands of him still holding across a tear: they stretch as it opens and then go."""
+    for k, y in enumerate(rows):
+        b = part.box(f'{name}{k}', (-length / 2, length / 2), (y, y + 1), (-.5, .5), 'skin', share=f'sinew{length}')
+        b.flesh = ('top', 'bottom', 'right', 'front', 'left', 'back')
+
+
+def shell(joint_part, name, box, look, region, rows, splits):
+    """The man's skin over one piece of him, as a hollow shell of tiles a pixel thick: on each face of the box, the face cut by
+    splits[face] = (cols, rows) into uneven tiles. Each tile is its own part, its pivot at the top of its outer face, so it can crack,
+    curl away from that edge and slough off on its own. The outside of a tile is the cast painter's; its underside and edges are
+    the raw flesh that was under him. Tiles are named man_<name>_<face letter><n>; DanielModel reads the face from the letter."""
+    (x0, x1), (y0, y1), (z0, z1) = box
+    r0 = rows[0]
+    n = 0
+    for face, (cs, rs) in splits.items():
+        for a, b in zip(cs, cs[1:]):
+            for p_, q in zip(rs, rs[1:]):
+                if face == 'front':
+                    at = (x0 + (a + b) / 2, y1 - p_, z0)
+                    bx = ((x0 + a, x0 + b), (y1 - q, y1 - p_), (z0, z0 + 1))
+                    crop = (a, b, r0 + p_, r0 + q)
+                elif face == 'back':
+                    at = (x1 - (a + b) / 2, y1 - p_, z1)
+                    bx = ((x1 - b, x1 - a), (y1 - q, y1 - p_), (z1 - 1, z1))
+                    crop = (a, b, r0 + p_, r0 + q)
+                elif face == 'right':
+                    at = (x0, y1 - p_, z1 - (a + b) / 2)
+                    bx = ((x0, x0 + 1), (y1 - q, y1 - p_), (z1 - b, z1 - a))
+                    crop = (a, b, r0 + p_, r0 + q)
+                elif face == 'left':
+                    at = (x1, y1 - p_, z0 + (a + b) / 2)
+                    bx = ((x1 - 1, x1), (y1 - q, y1 - p_), (z0 + a, z0 + b))
+                    crop = (a, b, r0 + p_, r0 + q)
+                else:  # top
+                    at = (x0 + (a + b) / 2, y1, z1 - (p_ + q) / 2)
+                    bx = ((x0 + a, x0 + b), (y1 - 1, y1), (z1 - q, z1 - p_))
+                    crop = (a, b, p_, q)
+                t = joint_part.part(f'man_{name}_{face[0]}{n}', at)
+                rel = tuple((lo - c, hi - c) for (lo, hi), c in zip(bx, at))
+                b_ = t.box('skin', *rel, 'skin', share=f'{name}.{face}{n}')
+                b_.tile = (look, region, face, crop, box, r0, bx)
+                n += 1
+
+
 def painted(part, name, x, y, z, look, region, rows=None, grow=0, cols=None):
     """A box of the man's whose faces are cut from the cast painter's sheet: region is the piece of the player's skin it wears,
     rows the band of that piece's sides it takes (an arm in three lengths takes its upper, middle and lower rows), cols the band
@@ -321,11 +372,12 @@ def build():
     bh.box('waist', (-4.5, 4.5), (2, 4), (-3, 3), 'fur', hook=strands)
 
     body = joint(hips, 'body', (0, 2, 0), (0, 3, 0), (.6, 0, 0))
-    # The shirt in two halves down the placket: as the chest comes through they tear apart and hang off the shoulders. Each
-    # half's pivot is the top of its outer edge at the back, so it swings open and sags from there.
-    painted(body.part('man_body_r', (-4, 10, 2)), 'torso', (0, 4), (-12, 0), (-4, 0), 'shirt', TORSO, cols=(0, 4))
-    painted(body.part('man_body_l', (4, 10, 2)), 'torso', (-4, 0), (-12, 0), (-4, 0), 'shirt', TORSO, cols=(4, 8))
     painted(body.part('man_jacket', (0, 0, 0)), 'torso', (-4, 4), (-2, 10), (-2, 2), 'jacket', TORSO, grow=.25)
+    # His chest and back: shirt and skin together, sloughing off in sheets as the beast's chest swells out of him.
+    shell(body, 'body', ((-4, 4), (-2, 10), (-2, 2)), 'shirt', TORSO, (0, 12), {
+        'front': ([0, 3, 5, 8], [0, 4, 7, 12]), 'back': ([0, 4, 8], [0, 3, 8, 12]),
+        'right': ([1, 3], [0, 5, 12]), 'left': ([1, 3], [0, 6, 12]), 'top': ([1, 4, 7], [1, 3])})
+    sinews(body.part('man_sinew', (0, 0, -1.5)), 'strand', (0, 3, 5, 8))
     bb = body.part('beast_body', (0, 0, 0))
     bb.box('belly', (-4.5, 4.5), (0, 7), (-3.5, 3.5), 'fur', hook=abs_)
     bb.box('ribs', (-6, 6), (5, 9), (-4, 4), 'fur', hook=strands)
@@ -347,7 +399,10 @@ def build():
     tufts(bn, 'beast_ruff', ((0, 3, 2.5, -1.45, 0, 4, 7), (2.5, 2.5, 2, -1.3, .5, 3, 6), (3, .5, 0, -.6, 1.2, 2, 4)))
     head = joint(neck, 'head', (0, 1, 0), (0, 3, -2), (.3, 0, 0))
     mhd = head.part('man_head', (0, 0, 0))
-    painted(mhd, 'head', (-4, 4), (3, 8), (-4, 4), 'shirt', HEAD, (0, 5))
+    # His face and skull above the mouth: the skin sloughs off the bone as the muzzle and the brow come through it.
+    shell(mhd, 'head', ((-4, 4), (3, 8), (-4, 4)), 'shirt', HEAD, (0, 5), {
+        'front': ([0, 3, 5, 8], [0, 2, 5]), 'back': ([0, 4, 8], [0, 5]), 'right': ([1, 4, 7], [0, 5]), 'left': ([1, 3, 7], [0, 5]),
+        'top': ([1, 4, 7], [1, 4, 7])})
     if sheet('shirt').crop(box_px(HAT)).getbbox():
         painted(mhd, 'hat', (-4, 4), (0, 8), (-4, 4), 'shirt', HAT, grow=.5)
     bhd = head.part('beast_head', (0, 0, 0))
@@ -364,7 +419,7 @@ def build():
     tufts(bhd, 'beast_crest', ((0, 4.5, 1, -1.7, 0, 3, 5), (3.5, 0, 0, -1.2, 1.3, 2, 4)))
     jaw = joint(head, 'jaw', (0, 0, -2), (0, -1, -4))
     # The man's mouth and chin hang from the jaw too: when the jaw goes, his goes with it, pulled down and open.
-    painted(jaw.part('man_jaw', (0, 0, 0)), 'face', (-4, 4), (0, 3), (-2, 6), 'shirt', HEAD, (5, 8))
+    torn(painted(jaw.part('man_jaw', (0, 0, 0)), 'face', (-4, 4), (0, 3), (-2, 6), 'shirt', HEAD, (5, 8)), 'top')
     bj = jaw.part('beast_jaw', (0, 0, 0))
     bj.box('jaw', (-1.5, 1.5), (-2, 0), (-8, 0), 'fur', hook=jaw_bone)
     bj.box('teeth', (-1.5, 1.5), (0, 1), (-7.5, -1.5), 'teeth', hook=teeth)
@@ -376,14 +431,18 @@ def build():
     be.box('tip', (-.5, .5), (5, 7), (-.5, .5), 'fur', hook=lock_tip)
 
     arm = joint(body, 'right_arm', (-5, 8, 0), (-8, 13.5, -1), (-.75, 0, .05))
-    painted(arm.part('man_right_arm', (0, 0, 0)), 'sleeve', (-3, 1), (-3, 2), (-2, 2), 'shirt', ARM, (0, 5))
+    # His arms: the skin and the sleeve over them slough off as the beast's arms swell inside.
+    shell(arm, 'right_arm', ((-3, 1), (-3, 2), (-2, 2)), 'shirt', ARM, (0, 5), {
+        'front': ([0, 2, 4], [0, 3, 5]), 'back': ([0, 2, 4], [0, 2, 5]), 'right': ([1, 3], [0, 5]), 'left': ([1, 3], [0, 5]),
+        'top': ([1, 3], [1, 3])})
     painted(arm.part('man_right_jacket', (0, 0, 0)), 'sleeve', (-3, 1), (-3, 2), (-2, 2), 'jacket', ARM, (0, 5), grow=.25)
     ba = arm.part('beast_right_arm', (0, 0, 0))
     ba.box('deltoid', (-3.5, 1.5), (-3, 2), (-2.5, 2.5), 'fur', hook=strands)
     ba.box('upper', (-2.5, .5), (-10, -2), (-1.5, 1.5), 'fur', hook=strands)
     ba.box('sleeve', (-3.5, 1.5), (-1, 2), (-2.5, 2.5), 'rag', hook=ragged)
     fore = joint(arm, 'right_forearm', (0, -3, 0), (-1, -10, 0), (-.3, 0, 0))
-    painted(fore.part('man_right_forearm', (0, 0, 0)), 'forearm', (-3, 1), (-5, 0), (-2, 2), 'shirt', ARM, (5, 10))
+    shell(fore, 'right_forearm', ((-3, 1), (-5, 0), (-2, 2)), 'shirt', ARM, (5, 10), {
+        'front': ([0, 2, 4], [0, 2, 5]), 'back': ([0, 2, 4], [0, 3, 5]), 'right': ([1, 3], [0, 3, 5]), 'left': ([1, 3], [0, 2, 5])})
     painted(fore.part('man_right_jacket_cuff', (0, 0, 0)), 'sleeve', (-3, 1), (-5, 0), (-2, 2), 'jacket', ARM, (5, 10), grow=.25)
     bf = fore.part('beast_right_forearm', (0, 0, 0))
     bf.box('forearm', (-1.5, 1.5), (-12, 0), (-1.5, 1.5), 'fur', hook=strands)
@@ -415,7 +474,8 @@ def build():
     bl.box('torn', (-3, 3), (-10, -7), (-3, 3), 'trousers', hook=ragged)
     bl.box('knee', (-2.5, 2.5), (-10, -6), (-2.5, 2.5), 'fur', hook=strands)
     shin = joint(leg, 'right_shin', (0, -6, 0), (0, -9, 0), (1.05, 0, 0))
-    painted(shin.part('man_right_shin', (0, 0, 0)), 'shin', (-2, 2), (-6, 0), (-2, 2), 'shirt', LEG, (6, 12))
+    shell(shin, 'right_shin', ((-2, 2), (-6, 0), (-2, 2)), 'shirt', LEG, (6, 12), {
+        'front': ([0, 2, 4], [0, 3, 6]), 'back': ([0, 4], [0, 6]), 'right': ([1, 3], [0, 6]), 'left': ([1, 3], [0, 4, 6])})
     bs = shin.part('beast_right_shin', (0, 0, 0))
     bs.box('shin', (-2, 2), (-8, 0), (-2, 2), 'fur', hook=strands)
     bs.box('rag', (-2.5, 2.5), (-3, 0), (-2.5, 2.5), 'trousers', hook=ragged)
@@ -490,19 +550,86 @@ def box_px(region, look='shirt'):
     return (u * k, v * k, (u + 2 * (w + d)) * k, (v + d + h) * k)
 
 
+def flesh(w, h, seed):
+    """Raw flesh, at the skin's density: a dark wet red, the tone moving slowly across it in soft patches, a few thin pale strands
+    of sinew along its length, and a wet light where it catches. One mark to a model pixel, so it sits with the cast's painting."""
+    import random
+    rnd = random.Random(seed)
+    art = Image.new('RGBA', (w * DENSITY, h * DENSITY))
+    ramp = ((54, 10, 14), (70, 14, 18), (86, 18, 22), (102, 24, 26), (118, 32, 32), (140, 44, 42))
+    lv = [[2 + rnd.random() * 1.6 for _ in range(w)] for _ in range(h)]
+    for _ in range(2):  # soften: each mark leans toward its neighbours
+        lv = [[(lv[y][x] * 2 + sum(lv[yy][xx] for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))
+                                    if 0 <= yy < h and 0 <= xx < w)) / (2 + sum(1 for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))
+                                                                                if 0 <= yy < h and 0 <= xx < w)) for x in range(w)] for y in range(h)]
+    strand = rnd.randrange(w) if w > 1 and rnd.random() < .6 else -1
+    for y in range(h):
+        for x in range(w):
+            c = ramp[max(0, min(5, round(lv[y][x] - (.8 if y == h - 1 else 0))))]
+            if x == strand and rnd.random() < .75:
+                c = (150, 96, 86)
+            if rnd.random() < .06:
+                c = (178, 82, 78)  # wet
+            for dy in range(DENSITY):
+                for dx in range(DENSITY):
+                    art.putpixel((x * DENSITY + dx, y * DENSITY + dy), c + (255,))
+    return art
+
+
+def outside(face, tb, shellbox, r0):
+    """Where a tile's face sits on the face of the skin it was cut from, as (col0, col1, row0, row1) in that face's texels, if it is
+    on his outside at all; None if it faces in, or is a cut edge between tiles."""
+    (x0, x1), (y0, y1), (z0, z1) = shellbox
+    (a0, a1), (b0, b1), (c0, c1) = tb
+    rows = (y1 - b1 + r0, y1 - b0 + r0)
+    if face == 'front' and c0 == z0:
+        return (a0 - x0, a1 - x0) + rows
+    if face == 'back' and c1 == z1:
+        return (x1 - a1, x1 - a0) + rows
+    if face == 'right' and a0 == x0:
+        return (z1 - c1, z1 - c0) + rows
+    if face == 'left' and a1 == x1:
+        return (c0 - z0, c1 - z0) + rows
+    if face == 'top' and b1 == y1 and r0 == 0:
+        return (a0 - x0, a1 - x0, z1 - c1, z1 - c0)
+    return None
+
+
 def paint_man(root, im):
     """daniel.png at the cast's density: the beast's texels set down DENSITY by DENSITY, then each of the man's faces cut from
     the painter's sheet and laid over its place."""
     big = im.resize((im.width * DENSITY, im.height * DENSITY), Image.Resampling.NEAREST)
     for part in root.walk():
         for b in part.boxes:
-            if b.of is not None or not hasattr(b, 'paint'):
+            if b.of is not None or not (hasattr(b, 'paint') or hasattr(b, 'flesh') or hasattr(b, 'tile')):
+                continue
+            if hasattr(b, 'tile'):  # a tile of his skin: the painter's art on every face that is on his outside, flesh on the rest
+                look, region, outer, _, shellbox, r0, tb = b.tile
+                src = sheet(look)
+                k = src.width // LOOKS[look].logical
+                net = P.net(*region)
+                for face, (x0, y0, w, h) in M.faces(b).items():
+                    crop = outside(face, tb, shellbox, r0)
+                    if crop is not None:
+                        pa, pc = net[face][:2]
+                        a, e, c, f = crop
+                        cut = src.crop((round((pa + a) * k), round((pc + c) * k), round((pa + e) * k), round((pc + f) * k)))
+                        big.paste(cut.resize((w * DENSITY, h * DENSITY), Image.Resampling.NEAREST), (x0 * DENSITY, y0 * DENSITY))
+                    else:
+                        big.paste(flesh(w, h, f'{b.key}{face}'), (x0 * DENSITY, y0 * DENSITY))
+                continue
+            if not hasattr(b, 'paint'):  # a sinew: flesh all over
+                for n, (face, (x0, y0, w, h)) in enumerate(M.faces(b).items()):
+                    big.paste(flesh(w, h, f'{b.key}{face}'), (x0 * DENSITY, y0 * DENSITY))
                 continue
             look, region, (r0, r1), (c0, c1) = b.paint
             src = sheet(look)
             k = src.width // LOOKS[look].logical
             piece = P.net(*region)
             for face, (x0, y0, w, h) in M.faces(b).items():
+                if face in getattr(b, 'flesh', ()):
+                    big.paste(flesh(w, h, f'{b.key}{face}'), (x0 * DENSITY, y0 * DENSITY))
+                    continue
                 a, c, e, f = piece[face]
                 if face not in ('top', 'bottom'):
                     c, f = c + r0, c + r1
