@@ -209,8 +209,9 @@ public final class PinehookSite {
             if(xw>=xe)break;
             for(int x=xw+1;x<xe;x++){set(l,b,x,y,CAB_S,wall);set(l,b,x,y,CAB_N,wall);}
         }
-        // Inside walls: the living room's back wall with its doorways, the hall, the bathroom and the bedroom.
-        for(int y=0;y<=3;y++){for(int x=CAB_W;x<=CAB_E;x++)set(l,b,x,y,MID,inner);for(int z=MID;z>=CAB_N;z--){set(l,b,-2,y,z,inner);set(l,b,2,y,z,inner);}for(int x=-2;x<=2;x++)set(l,b,x,y,-31,inner);}
+        // Inside walls: the living room's back wall with its doorways, the hall, the bathroom and the bedroom. They stop at the outside walls
+        // and do not run into them (the owner: "Randomly discolored wall?": a birch stripe down the spruce outside).
+        for(int y=0;y<=3;y++){for(int x=CAB_W+1;x<CAB_E;x++)set(l,b,x,y,MID,inner);for(int z=MID;z>CAB_N;z--){set(l,b,-2,y,z,inner);set(l,b,2,y,z,inner);}for(int x=-2;x<=2;x++)set(l,b,x,y,-31,inner);}
         for(int y=0;y<=1;y++){set(l,b,0,y,MID,s(Blocks.AIR));for(int x=3;x<=5;x++)set(l,b,x,y,MID,s(Blocks.AIR));}
         for(int x=3;x<=5;x++)set(l,b,x,2,MID,top(Blocks.BIRCH_SLAB));
         NovelRooms.door(l,b.offset(FRONT_DOOR),Direction.NORTH,Blocks.SPRUCE_DOOR,false);

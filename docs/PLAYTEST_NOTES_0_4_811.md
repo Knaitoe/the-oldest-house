@@ -12,3 +12,15 @@ The owner's third list of notes, with what was done about each.
 - "Informational plaques need to face player/guests in waxworks vignette". The plate leaned the wrong way, its engraving tilted
   toward the floor, and it stood a hand high. Each plaque is now a reading stand at the height of a visitor's hand, its plate tilted
   back so the engraving looks up at whoever stands in front of it.
+
+## Pinehook
+
+- "Not able to use oars with oarboat?" A fitting's own right click ran before the thing in the hand and answered every click. The
+  rowboat said "No oars in it." and the oars were never offered, and the same went for the key or the boat hook on the safe and the
+  paddle in the boat. The tests called the oars' use directly and missed it. A thing in the hand is now offered to the fitting
+  first. The tests now click the way a player does (`theBoathouseAndTheBoat`, `theNightTurnsCasey`).
+- "water sucking the boat in lol". The rowboat's cells were dry holes in the lake, the water drawn round them like a glass box, and
+  the hull sat below the waterline. The boat's cells now hold the lake's water, and the hull floats with its gunwales above the
+  surface. Water still never flows into or out of a fitting.
+- "Randomly discolored wall?" The inside walls ran into the outside ones, leaving a birch stripe down the spruce at each end of the
+  living room's back wall and in the back wall. They stop at the outside walls now. Test: `theWeekendOpensAndThePrankGoesWrong`.

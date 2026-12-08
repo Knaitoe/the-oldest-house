@@ -37,6 +37,11 @@ public final class PinehookTests {
     private static AABB box(LiteraryTests.Fixture f){var b=f.base(P);return new AABB(b.getX()-37,b.getY()-5,b.getZ()-97,b.getX()+37,b.getY()+18,b.getZ()+3);}
     private static boolean use(LiteraryTests.Fixture f,ServerPlayer p,BlockPos rel){var at=f.base(P).offset(rel);return Pinehook.use(p,at,f.level(P).getBlockState(at));}
     private static int stage(ServerLevel l,BlockPos b,BlockPos rel){return PinehookBlock.stage(l.getBlockState(b.offset(rel)));}
+    /** A real right click on a block with a thing in the hand, the way a player does it: the block's own use and the item's both in
+     *  play, in the order the game runs them. */
+    private static net.minecraft.world.InteractionResult click(ServerPlayer p,ServerLevel l,BlockPos at,ItemStack s){
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,s.copy());s.setCount(0);
+        return p.gameMode.useItemOn(p,l,p.getMainHandItem(),net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at),net.minecraft.core.Direction.UP,at,false));}
     private static ItemStack thing(ServerPlayer p,String what){for(var st:p.getInventory().items){var c=st.get(DataComponents.CUSTOM_DATA);if(c!=null&&c.copyTag().getString("Pinehook").equals(what))return st;}return ItemStack.EMPTY;}
     private static LiteraryActor cast(LiteraryTests.Fixture f,String who){return (LiteraryActor)Pinehook.actor(f.level(P),f.base(P),who);}
     private static void close(){if(active!=null){active.close();active=null;}Pinehook.clearAll();}
@@ -95,6 +100,9 @@ public final class PinehookTests {
             .thenIdle(20)
             .thenExecute(()->{
                 h.assertTrue(LiteraryRooms.isLiterary(P)&&LiteraryRooms.outside(P)&&P.isOneShot()&&P.authored()&&SceneClock.at(f.origin,b.offset(0,0,-30),io.github.knaitoe.theoldesthouse.house.HouseDimensions.OUTSIDE)==3,"a literary cabin outside, one visit, built whole, at dusk");
+                // The owner: "Randomly discolored wall?" The inside walls were run into the outside ones.
+                for(int y=0;y<=3;y++)for(var at:new BlockPos[]{new BlockPos(PinehookSite.CAB_W,y,PinehookSite.MID),new BlockPos(PinehookSite.CAB_E,y,PinehookSite.MID),new BlockPos(-2,y,PinehookSite.CAB_N),new BlockPos(2,y,PinehookSite.CAB_N)})
+                    h.assertFalse(l.getBlockState(b.offset(at)).is(Blocks.BIRCH_PLANKS),"the outside wall all of a piece at "+at);
                 h.assertTrue(WitnessAccount.Story.of(P.id())==WitnessAccount.Story.PINEHOOK&&WitnessAccount.Story.PINEHOOK.kind.equals("understanding")&&Pinehook.dealable(f.data(),UUID.randomUUID()),"an understanding Witness source, dealt to a reader on their own as to readers standing together (0.4.598)");
                 h.assertTrue(l.getBlockState(b.offset(0,-1,-8)).is(Blocks.GRAVEL)&&l.getBlockState(b.offset(0,-1,-24)).is(Blocks.SPRUCE_PLANKS)&&l.getBlockState(b.offset(0,-2,-70)).is(Blocks.WATER)&&l.getBlockState(b.offset(6,-1,-60)).is(Blocks.SPRUCE_PLANKS),"the drive, the cabin's floor, the lake and the dock");
                 h.assertTrue(l.getBlockState(b.offset(PinehookSite.BOATHOUSE_DOOR)).is(Blocks.IRON_DOOR)&&l.getBlockState(b.offset(PinehookSite.HEARTH)).is(Blocks.CAMPFIRE),"Len's boathouse shut, the fire lit");
@@ -278,7 +286,7 @@ public final class PinehookTests {
                 f.at(c[1],P,15.5,0,-52.5);
                 Pinehook.talk(c[1],cast(f,"len"));h.assertTrue(Talk.choose(c[1],"Whatever's in that safe")&&f.own(c[1],P).getBoolean("KnowsSafeKey"),"Len: the key's under the bench");Talk.close(c[1]);
                 h.assertTrue(Pinehook.benchKey(c[1])&&!thing(c[1],"key").isEmpty(),"under the bench, the key");
-                h.assertTrue(Pinehook.useThingOn(c[1],thing(c[1],"key"),b.offset(PinehookSite.SAFE))&&stage(l,b,PinehookSite.SAFE)==1,"the safe open");
+                h.assertTrue(click(c[1],l,b.offset(PinehookSite.SAFE),thing(c[1],"key")).consumesAction()&&stage(l,b,PinehookSite.SAFE)==1,"the safe opened with the key in the hand");
                 h.assertTrue(use(f,c[1],PinehookSite.SAFE)&&!thing(c[1],"envelope").isEmpty()&&Pinehook.flag(b,"envelope"),"the envelope");
                 h.assertTrue(Pinehook.useThing(c[1],thing(c[1],"envelope"),null)&&f.own(c[1],P).getBoolean("ReadEnvelope"),"a year of payments marked N");Talk.close(c[1]);
                 var nina=cast(f,"nina");f.at(c[1],P,nina.getX()-b.getX()+1,0,nina.getZ()-b.getZ());
@@ -362,7 +370,9 @@ public final class PinehookTests {
                 h.assertTrue(use(f,c[0],PinehookSite.SAFE)&&!thing(c[0],"envelope").isEmpty()&&stage(l,b,PinehookSite.SAFE)==2,"the envelope out");
                 h.assertTrue(Pinehook.useThing(c[0],thing(c[0],"envelope"),null)&&f.own(c[0],P).getBoolean("ReadEnvelope"),"read");Talk.close(c[0]);
                 f.at(c[0],P,8.5,0,-62.5);
-                boolean used=Pinehook.useThingOn(c[0],thing(c[0],"oars"),b.offset(PinehookSite.STERN_EAST));
+                // The owner: "Not able to use oars with oarboat?" The boat's own click used to answer first and swallow it.
+                h.assertTrue(l.getFluidState(b.offset(PinehookSite.STERN_EAST)).is(net.minecraft.tags.FluidTags.WATER)&&l.getFluidState(b.offset(PinehookSite.BOW_EAST)).is(net.minecraft.tags.FluidTags.WATER),"the boat afloat in the lake's water, not in a dry hole in it");
+                boolean used=click(c[0],l,b.offset(PinehookSite.STERN_EAST),thing(c[0],"oars")).consumesAction();
                 h.assertTrue(used&&Pinehook.boatReady(b)==1&&stage(l,b,PinehookSite.BOW_EAST)==1&&thing(c[0],"oars").isEmpty(),"the oars in the rowboat: ready ("+used+", ready "+Pinehook.boatReady(b)+", stern "+l.getBlockState(b.offset(PinehookSite.STERN_EAST))+", bow "+l.getBlockState(b.offset(PinehookSite.BOW_EAST))+", phase "+Pinehook.phase(b)+", oars "+!thing(c[0],"oars").isEmpty()+")");
                 f.at(c[0],P,1.5,0,-1.5);
                 h.assertTrue(use(f,c[0],PinehookSite.PADDLE)&&!thing(c[0],"paddle").isEmpty()&&l.getBlockState(b.offset(PinehookSite.PADDLE)).isAir(),"the paddle from the woodshed");

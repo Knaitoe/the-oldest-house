@@ -617,6 +617,13 @@ def fitting_models():
     m['safe_2'] = model([element([1, 0, 1], [15, 16, 15], front('f', 'd'))], {'f': 'safe_2', 'd': 'black'}, 'black')
     m['boat_bow_1'] = model(bow + [element([3, 10, 4], [4, 11, 16], {'all': 't'}), element([12, 10, 4], [13, 11, 16], {'all': 't'})], {'h': 'hull', 't': 'timber'}, 'hull')
     m['boat_bow_2'] = model(bow + [element([5, 7, 4], [11, 7.5, 15], {'all': 'h', 'up': 'p'})], {'h': 'hull', 'p': 'paddle'}, 'hull')
+    # The owner: "water sucking the boat in lol". The hull sat below the lake's surface in a dry cell. It now floats: its bottom just under
+    # the waterline and its gunwales standing clear, in a cell that holds the lake's water round it.
+    for k, v in m.items():
+        if k.startswith('boat_'):
+            for e in v['elements']:
+                e['from'][1] += 6
+                e['to'][1] += 6
     m['brace_0'] = model([element([7, 0, 12], [9, 16, 14], {'all': 't'})], {'t': 'timber'}, 'timber')
     m['brace_1'] = model([element([0, 6, 0], [16, 10, 3], {'all': 't'}), element([-6, 6, 0], [0, 10, 3], {'all': 't'}), element([16, 6, 0], [22, 10, 3], {'all': 't'})], {'t': 'timber'}, 'timber')
     m['gate_0'] = model([element([0, 0, 6], [16, 16, 10], {'all': 'g'})], {'g': 'gate'}, 'gate')
