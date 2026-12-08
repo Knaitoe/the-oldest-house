@@ -46,7 +46,7 @@ public final class DanielVisualProof extends Screen {
         for(int i=0;i<SHOTS.length;i++){
             var s=SHOTS[i];int left=10+(i%cols)*cw,top=24+(i/cols)*ch;
             g.fill(left,top,left+cw-6,top+ch-6,0xFF2C2926);g.drawString(font,s.title(),left+5,top+5,0xFFE6DFCF,false);g.flush();
-            float scale=Math.min(ch/3.1F,cw/2.2F);float feet=top+ch-14;
+            float scale=Math.min((ch-16)/3.6F,cw/2.4F);float feet=top+ch-14;
             var pose=g.pose();pose.pushPose();pose.translate(left+cw/2F-3,feet-1.501F*scale,150);pose.scale(scale,scale,scale);
             pose.mulPose(Axis.YP.rotationDegrees(side?270:205));
             // The act's age: far enough in that a windup is drawn back and a charge is mid-stride.

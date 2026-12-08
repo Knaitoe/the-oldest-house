@@ -90,6 +90,7 @@ def other_side(part):
     for b in part.boxes:
         copy = Box(made, b.name, (-(b.x + b.w), -b.x), (-(b.y + b.h), -b.y), (b.z, b.z + b.d), b.mat, b.hook, b.share,
                    mirror=not b.mirror, of=b.of or b)
+        copy.grow = getattr(b, 'grow', 0)
         made.boxes.append(copy)
     made.kids = [other_side(kid) for kid in part.kids]
     return made
@@ -632,7 +633,9 @@ def java(root):
                 cubes += '.mirror()' if mirrored else '.mirror(false)'
             if k and k % 3 == 0:
                 cubes += '\n                '
-            cubes += f'.texOffs({b.u},{b.v}).addBox({num(b.x)},{num(b.y)},{num(b.z)},{b.w},{b.h},{b.d})'
+            grow = getattr(b, 'grow', 0)  # a box drawn larger than its piece of the skin, as a player's outer layer is
+            cubes += f'.texOffs({b.u},{b.v}).addBox({num(b.x)},{num(b.y)},{num(b.z)},{b.w},{b.h},{b.d}' + (
+                f',new CubeDeformation({num(grow) if grow != int(grow) else str(grow) + "F"}))' if grow else ')')
         x, y, z = part.at[0], -part.at[1], part.at[2]
         if part.name == 'root':
             y = 24
