@@ -123,9 +123,13 @@ public final class GoodNightOut {
         var t=world(s);if(!t.contains("Base"))return;var b=BlockPos.of(t.getLong("Base"));
         var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null)return;var group=group(s,b);
         if(group.isEmpty()){int empty=t.getInt("Empty")+1;t.putInt("Empty",empty);
-            if(empty>=RESET){if(l.isLoaded(b))reset(l,b,t);world(s,new CompoundTag());return;}
+            if(empty>=RESET){world(s,SceneReset.due(l,area(b),t,()->reset(l,b,t))?new CompoundTag():t);return;}
             var d=daniel(l,b,t,false);if(d!=null){d.getNavigation().stop();d.setDeltaMovement(Vec3.ZERO);}
             world(s,t);return;}
+        if(SceneReset.pending(t)){
+            // Put back before anyone plays on; until the whole site is loaded, the scene waits.
+            if(SceneReset.ready(l,area(b))){reset(l,b,t);world(s,new CompoundTag());for(var q:group){var own=own(q);arrive(q,b,own);save(q,own);}}
+            return;}
         t.putInt("Empty",0);
         int phase=t.getInt("Phase"),c=t.getInt("Clock")+1;t.putInt("Clock",c);t.putInt("Total",t.getInt("Total")+1);
         var d=daniel(l,b,t,true);

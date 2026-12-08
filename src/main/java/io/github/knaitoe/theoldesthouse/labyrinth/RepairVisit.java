@@ -321,9 +321,13 @@ public final class RepairVisit {
         var group=group(s,b);
         if(group.isEmpty()){
             int empty=t.getInt("Empty")+1;t.putInt("Empty",empty);
-            if(empty>=RESET){if(l.isLoaded(b))reset(l,b);world(s,new CompoundTag());return;}
+            if(empty>=RESET){world(s,SceneReset.due(l,house(b),t,()->reset(l,b))?new CompoundTag():t);return;}
             world(s,t);return;
         }
+        if(SceneReset.pending(t)){
+            // Put back before anyone plays on; until the whole site is loaded, the scene waits.
+            if(SceneReset.ready(l,house(b))){reset(l,b);world(s,new CompoundTag());for(var q:group){var own=own(q);arrive(q,b,own);save(q,own);}}
+            return;}
         t.putInt("Empty",0);
         if(t.getInt("Carry")>0)carry(l,b,t,group);
         if(!off(t)){int c=t.getInt("Clock")+1;t.putInt("Clock",c);if(c>=SPREAD){t.putInt("Clock",0);spread(l,b,t);}}

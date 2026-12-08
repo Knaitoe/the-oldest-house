@@ -78,6 +78,7 @@ public final class NightCollectionTests {
     @AfterBatch(batch="collection_two_panel") public static void done9(ServerLevel l){close();}
     @AfterBatch(batch="collection_bound") public static void done10(ServerLevel l){close();}
     @AfterBatch(batch="collection_parked") public static void done11(ServerLevel l){close();}
+    @AfterBatch(batch="collection_pending") public static void done12(ServerLevel l){close();}
 
     /** The place, its notice and its account, its door, and the depth and the yard it is dealt from. */
     @GameTest(template="empty",batch="collection_wired",timeoutTicks=400)
@@ -294,5 +295,24 @@ public final class NightCollectionTests {
                 stand(p[0],CollectionSite.path(0)+5.5,0,-8.5);})
             .thenWaitUntil(()->h.assertTrue(world(f).getBoolean("AtStop")&&world(f).getInt("Stop")==0,"it parks once they are out of the way: stop "+world(f).getInt("Stop")))
             .thenExecute(()->{for(var c:CollectionSite.footprint(0))h.assertTrue(at(f,c).is(net.minecraft.world.level.block.Blocks.BARRIER)||CollectionBlock.is(at(f,c),CollectionBlock.Kind.PANEL),"the whole truck is solid: "+c);}));
+    }
+
+    /**
+     * An evening left long enough is put back whole or not at all: with the street not loaded, its record is kept and marked rather than
+     * wiped over things still standing; with a reader back and the street loaded, it is put back first and they arrive on a fresh one.
+     */
+    @GameTest(template="empty",batch="collection_pending",timeoutTicks=2000)
+    public static void anEveningThatCannotBePutBackYetWaitsToBe(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{
+            var far=new AABB(29_000_000,0,29_000_000,29_000_040,10,29_000_040);var t=new net.minecraft.nbt.CompoundTag();t.putInt("Stop",3);boolean[] ran={false};
+            h.assertTrue(!SceneReset.ready(f.level(P),far)&&!SceneReset.due(f.level(P),far,t,()->ran[0]=true)&&!ran[0]&&SceneReset.pending(t)&&t.getInt("Stop")==3,"not loaded: kept, and marked");
+            h.assertTrue(SceneReset.ready(f.level(P),box(f)),"the street is loaded");
+            p[0]=f.player("collection_back",P);watch(p[0],0);
+            NightCollection.edit(f.in.getServer(),w->{w.putInt("Stop",3);w.putDouble("Nose",-40);w.putBoolean("Gone",true);w.putBoolean(SceneReset.PENDING,true);});
+            NightCollection.step(f.in.getServer(),1);
+            var w=world(f);
+            h.assertTrue(!SceneReset.pending(w)&&w.getInt("Stop")==0&&!w.getBoolean("Gone")&&w.getDouble("Nose")==CollectionSite.START_NOSE&&w.getLong("Base")==f.base(P).asLong(),
+                "put back, and the reader on a fresh evening: "+w);}));
     }
 }
