@@ -192,7 +192,7 @@ public final class GoodNightBeast {
             if(Math.hypot(at.getX()+.5-r.x,at.getZ()+.5-r.z)<1.8&&ClubBlock.is(l.getBlockState(b.offset(at)),ClubBlock.Kind.COAT)){l.setBlock(b.offset(at),Blocks.AIR.defaultBlockState(),3);d.holding(true);t.putString("Coat","his");
                 d.recognizeCooldown=0;mind(d,RECOGNIZE);return;}}
         var p=choose(d,t,all);
-        if(p!=null){d.target=p.id();var e=p.entity();var er=e.position().subtract(b.getX(),b.getY(),b.getZ());double near=d.distanceTo(e);boolean seen=sees(d,e);mind(d,d.mind==STALK?STALK:STALK);d.mindTicks=Math.max(d.mindTicks,1);
+        if(p!=null){d.target=p.id();var e=p.entity();var er=e.position().subtract(b.getX(),b.getY(),b.getZ());double near=d.distanceTo(e);boolean seen=sees(d,e);if(d.mind!=STALK)mind(d,STALK);
             d.heard=new Vec3(er.x,0,er.z);d.heardTicks=Math.max(d.heardTicks,40);
             // Behind the kitchen door: it tries the handle, then tears it out.
             if(ClubSite.inKitchen(er)&&!ClubSite.inKitchen(r)&&!GoodNightOut.broken(t,ClubSite.DOOR_GROUP)){

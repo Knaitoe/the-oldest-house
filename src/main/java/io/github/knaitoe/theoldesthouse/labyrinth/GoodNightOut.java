@@ -76,7 +76,7 @@ public final class GoodNightOut {
     public static final int PHRASE=160;
     public static final String TALK_DANIEL="good_night_daniel",TALK_RUTH="good_night_ruth",TALK_BAR="good_night_bar";
     public static final String HELPED=GoodNightTexts.HELPED,KILLED=GoodNightTexts.KILLED,SAW=GoodNightTexts.SAW,GOT_OUT=GoodNightTexts.GOT_OUT,EARLY=GoodNightTexts.EARLY;
-    public static final String COAT_TAG="GoodNightCoat";
+    public static final String COAT_TAG="GoodNightCoat",ROUND_TAG="GoodNightRound",CLUB_TAG="GoodNightClub";
 
     public static boolean dealable(LabyrinthData d,UUID p){return d.returnDepth(p)>=DEPTH;}
 
@@ -140,7 +140,7 @@ public final class GoodNightOut {
             default->{}
         }
         music(l,b,t,group);
-        for(var q:group)reader(l,b,t,q);
+        for(var q:group)reader(l,b,t,q,d!=null&&d.isRemoved()?null:d);
         world(s,t);
     }
     static void next(CompoundTag t,int phase){t.putInt("Phase",phase);t.putInt("Clock",0);t.putInt("Done",0);}
@@ -425,16 +425,25 @@ public final class GoodNightOut {
     /** The jacket taken: a dark wool jacket to wear or hold, the receipt from its inside pocket. */
     static void takeCoat(ServerPlayer p,CompoundTag t,CompoundTag own,String cue){
         t.putString("Coat","taken");t.putString("CoatBy",p.getStringUUID());
-        p.getInventory().add(coat());var receipt=GoodNightTexts.receipt();if(!p.getInventory().add(receipt))p.drop(receipt,false);
+        var coat=coat(t);if(!p.getInventory().add(coat))p.drop(coat,false);var receipt=club(GoodNightTexts.receipt(),t);if(!p.getInventory().add(receipt))p.drop(receipt,false);
         own.putBoolean("Read",true);cue(p,cue);heard(p,p.position(),SoundEvents.ARMOR_EQUIP_LEATHER.value(),SoundSource.PLAYERS,.7F,.9F);
     }
     public static ItemStack coat(){
         var s=new ItemStack(Items.LEATHER_CHESTPLATE);s.set(DataComponents.CUSTOM_NAME,Component.literal(GoodNightTexts.COAT_NAME).withStyle(x->x.withItalic(false)));
         s.set(DataComponents.DYED_COLOR,new DyedItemColor(0x3c3d40,false));var tag=new CompoundTag();tag.putBoolean(COAT_TAG,true);s.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));return s;
     }
+    /** Tonight's jacket. */
+    public static ItemStack coat(CompoundTag t){return club(coat(),t);}
+    /** One of the club's own things (the jacket, the receipt, a drink), marked with the evening it came from: the club put back takes
+     *  these and nothing else, and a jacket from another evening is only a jacket. */
+    public static ItemStack club(ItemStack s,CompoundTag t){var d=s.get(DataComponents.CUSTOM_DATA);var tag=d==null?new CompoundTag():d.copyTag();
+        tag.putBoolean(CLUB_TAG,true);tag.putInt(ROUND_TAG,t.getInt("Round"));s.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));return s;}
+    public static boolean isClub(ItemStack s){var d=s.get(DataComponents.CUSTOM_DATA);return d!=null&&(d.copyTag().getBoolean(CLUB_TAG)||d.copyTag().getBoolean(COAT_TAG));}
+    /** His jacket from this evening. */
+    public static boolean tonight(ItemStack s,CompoundTag t){var d=s.get(DataComponents.CUSTOM_DATA);return isCoat(s)&&d.copyTag().getInt(ROUND_TAG)==t.getInt("Round")&&t.getInt("Round")>0;}
     public static boolean isCoat(ItemStack s){var d=s.get(DataComponents.CUSTOM_DATA);return d!=null&&d.copyTag().getBoolean(COAT_TAG);}
     /** Holding the jacket out, or wearing it. */
-    public static boolean withCoat(ServerPlayer p){return isCoat(p.getMainHandItem())||isCoat(p.getOffhandItem())||isCoat(p.getItemBySlot(EquipmentSlot.CHEST));}
+    public static boolean withCoat(ServerPlayer p){var t=world(p.server);return tonight(p.getMainHandItem(),t)||tonight(p.getOffhandItem(),t)||tonight(p.getItemBySlot(EquipmentSlot.CHEST),t);}
 
     /** Someone talked to. */
     public static void talk(ServerPlayer p,LiteraryActor a,CompoundTag own){
@@ -448,8 +457,8 @@ public final class GoodNightOut {
                 return;
             }
             if(phase==AFTER&&withCoat(p)&&!t.getBoolean("Killed")){
-                for(int i=0;i<p.getInventory().getContainerSize();i++)if(isCoat(p.getInventory().getItem(i))){p.getInventory().setItem(i,ItemStack.EMPTY);break;}
-                if(isCoat(p.getItemBySlot(EquipmentSlot.CHEST)))p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+                boolean given=false;for(int i=0;i<p.getInventory().getContainerSize();i++)if(tonight(p.getInventory().getItem(i),t)){p.getInventory().setItem(i,ItemStack.EMPTY);given=true;break;}
+                if(!given&&tonight(p.getItemBySlot(EquipmentSlot.CHEST),t))p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
                 t.putString("Coat","ruth");cue(p,GoodNightTexts.HANDED);a.say(GoodNightTexts.RUTH,GoodNightTexts.COAT_LINE);say(p,GoodNightTexts.RUTH,GoodNightTexts.COAT_LINE);own.putBoolean("RuthCoat",true);world(p.server,t);return;}
             if(phase==AFTER&&t.getBoolean("Killed")){say(p,GoodNightTexts.RUTH,GoodNightTexts.LEAVE_HIM);return;}
             if(phase>=TRANSFORM&&GoodNightPeople.help(p,b,t,GoodNightPeople.RUTH,a)){world(p.server,t);return;}
@@ -468,7 +477,7 @@ public final class GoodNightOut {
         say(p,GoodNightTexts.GUEST,"Lovely evening. Goodnight, love.");
     }
     static void drink(ServerPlayer p,String what){
-        var s=new ItemStack(Items.POTION);s.set(DataComponents.CUSTOM_NAME,Component.literal(what).withStyle(x->x.withItalic(false)));
+        var s=club(new ItemStack(Items.POTION),world(p.server));s.set(DataComponents.CUSTOM_NAME,Component.literal(what).withStyle(x->x.withItalic(false)));
         if(!p.getInventory().add(s))p.drop(s,false);var own=own(p);own.putBoolean("Drank",true);save(p,own);edit(p.server,t->{t.putBoolean("Engaged",true);familiar(t,p);});
     }
     static void familiar(CompoundTag t,ServerPlayer p){var list=t.getList("Familiar",Tag.TAG_STRING);for(int i=0;i<list.size();i++)if(list.getString(i).equals(p.getStringUUID()))return;list.add(StringTag.valueOf(p.getStringUUID()));t.put("Familiar",list);}
@@ -490,18 +499,20 @@ public final class GoodNightOut {
     static void saved(ServerPlayer p,int phase){var own=own(p);own.putBoolean(phase==GoodNightPeople.RUTH?"SavedRuth":"SavedBar",true);save(p,own);}
 
     // ------------------------------------------------------------------------------------------------ each reader
-    static void reader(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q){
+    static void reader(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q,@Nullable DanielEntity d){
         var own=own(q);if(own.getBoolean("Ready"))return;var r=rel(q,b);int phase=t.getInt("Phase");boolean changed=false;
-        if(ClubSite.inHall(r)){
+        // Only what they could see: him, from where they are, with nothing solid between.
+        boolean sight=d!=null&&q.distanceTo(d)<32&&q.hasLineOfSight(d);
+        if(ClubSite.inHall(r)&&sight){
             String key=switch(phase){case TRANSFORM->"SawChange";case EUPHORIA,RAMPAGE->"SawRampage";case BREACH->"SawBreach";default->"";};
             if(!key.isEmpty()&&!own.getBoolean(key)){own.putBoolean(key,true);changed=true;}
             if(t.getBoolean("Killed")&&!own.getBoolean("SawDeath")){own.putBoolean("SawDeath",true);changed=true;}
         }
-        if(phase==BREACH&&ClubSite.outside(r)&&!own.getBoolean("SawBreach")){own.putBoolean("SawBreach",true);changed=true;}
+        if(phase==BREACH&&ClubSite.outside(r)&&sight&&!own.getBoolean("SawBreach")){own.putBoolean("SawBreach",true);changed=true;}
         if(!ClubSite.outside(r)){if(changed)save(q,own);return;}
         // Out on the back lot: their ending.
         var id=t.getString("Daniel");boolean hurt=false;
-        if(!id.isEmpty()&&l.getEntity(UUID.fromString(id)) instanceof DanielEntity d)hurt=d.hurtBy.contains(q.getUUID());
+        if(!id.isEmpty()&&l.getEntity(UUID.fromString(id)) instanceof DanielEntity dd)hurt=dd.hurtBy.contains(q.getUUID());
         String outcome=own.getBoolean("SavedRuth")||own.getBoolean("SavedBar")?HELPED:t.getBoolean("Killed")&&hurt?KILLED:own.getBoolean("SawBreach")&&t.getBoolean("Breached")?SAW:phase<TRANSFORM?EARLY:GOT_OUT;
         LiteraryVignettes.ready(q,PLACE,own,outcome);save(q,own);
     }
@@ -526,7 +537,7 @@ public final class GoodNightOut {
     public static void reset(ServerLevel l,BlockPos b,CompoundTag t){
         for(var d:l.getEntitiesOfClass(DanielEntity.class,area(b)))d.discard();
         for(var a:l.getEntitiesOfClass(LiteraryActor.class,area(b),GoodNightPeople::is))a.discard();
-        for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,area(b)))e.discard();
+        for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,area(b),e->isClub(e.getItem())))e.discard();
         for(var f:l.getEntitiesOfClass(DanielFace.class,area(b)))f.discard();
         GoodNightPeople.clearAll();ClubSite.put(l,b);
     }

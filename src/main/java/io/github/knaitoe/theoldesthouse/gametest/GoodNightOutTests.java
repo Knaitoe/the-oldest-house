@@ -74,6 +74,11 @@ public final class GoodNightOutTests {
     @AfterBatch(batch="good_night_early") public static void done10(ServerLevel l){close();}
     @AfterBatch(batch="good_night_two") public static void done11(ServerLevel l){close();}
     @AfterBatch(batch="good_night_reset") public static void done12(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_charge") public static void done15(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_keep") public static void done16(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_coat_full") public static void done17(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_armor") public static void done18(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_unseen") public static void done19(ServerLevel l){close();}
 
     /** The place, its card and its account, its door, the depth it is dealt from, and a hint that gives nothing away. */
     @GameTest(template="empty",batch="good_night_wired",timeoutTicks=400)
@@ -304,5 +309,89 @@ public final class GoodNightOutTests {
             .thenIdle(4).thenExecute(()->{h.assertFalse(world(f).contains("Base"),"the record cleared");h.assertTrue(daniel(f)==null,"nobody there");
                 for(int phase:GoodNightPeople.ALL)h.assertTrue(person(f,phase)==null,"person "+phase+" gone");
                 h.assertTrue(ClubBlock.stage(at(f,ClubSite.TABLE))==0,"the table whole");}));
+    }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.811, the review's findings
+    /** Left to itself, stalking a reader it can see across the room, it winds up and charges: nothing sets its mind for it. */
+    @GameTest(template="empty",batch="good_night_charge",timeoutTicks=3000)
+    public static void itWindsUpAndChargesOnItsOwn(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};boolean[] charged={false};String[] why={""};
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_charge",P)).thenIdle(10))
+            .thenExecute(()->{var d=daniel(f);put(f,d,.5,-21);d.setYRot(0);stand(p[0],.5,-7.5);p[0].setInvulnerable(true);})
+            .thenWaitUntil(()->{var d=daniel(f);if(d!=null&&world(f).getInt("Clock")>300&&why[0].isEmpty())why[0]=("mind "+d.mind+" for "+d.mindTicks+" sees "+d.hasLineOfSight(p[0])+" at "+d.distanceTo(p[0])+" prey "+world(f).getInt("Prey")+" target "+d.target+" p "+p[0].position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" d "+d.position().subtract(Vec3.atLowerCornerOf(f.base(P))));if(d==null){var all=f.level(P).getEntitiesOfClass(DanielEntity.class,box(f).inflate(60));var t=world(f);h.assertTrue(false,"he is there: "+all.stream().map(e->e.position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" "+e.form()).toList()+" phase "+t.getInt("Phase")+" D="+t.getString("Daniel")+" killed "+t.getBoolean("Killed")+" gone "+t.getBoolean("Gone")+" at 300: "+why[0]);}if(d.mind==GoodNightBeast.WINDUP||d.mind==GoodNightBeast.CHARGE)charged[0]=true;
+                h.assertTrue(charged[0],"it winds up to charge, unprompted: mind "+d.mind+" for "+d.mindTicks+" sees "+d.hasLineOfSight(p[0])+" at "+d.distanceTo(p[0])+" prey "+world(f).getInt("Prey")+" target "+d.target+" p "+p[0].position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" creative "+p[0].isCreative()+" d "+d.position().subtract(Vec3.atLowerCornerOf(f.base(P))));}));
+    }
+
+    /** The club put back takes its own things (his jacket, the receipt, the drinks) and nothing a reader dropped there. */
+    @GameTest(template="empty",batch="good_night_keep",timeoutTicks=2000)
+    public static void aResetKeepsWhatReadersDropped(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_keep",P)).thenIdle(10)
+            .thenExecute(()->{var l=f.level(P);var b=f.base(P);
+                var sword=new net.minecraft.world.entity.item.ItemEntity(l,b.getX()+.5,b.getY()+.2,b.getZ()-12,new ItemStack(Items.DIAMOND_SWORD));sword.setNoGravity(true);l.addFreshEntity(sword);
+                var coat=new net.minecraft.world.entity.item.ItemEntity(l,b.getX()+1.5,b.getY()+.2,b.getZ()-12,GoodNightOut.coat(world(f)));coat.setNoGravity(true);l.addFreshEntity(coat);
+                var receipt=new net.minecraft.world.entity.item.ItemEntity(l,b.getX()+2.5,b.getY()+.2,b.getZ()-12,GoodNightOut.club(GoodNightTexts.receipt(),world(f)));receipt.setNoGravity(true);l.addFreshEntity(receipt);})
+            .thenIdle(2).thenExecute(()->{var l=f.level(P);GoodNightOut.reset(l,f.base(P),world(f));
+                var left=l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,box(f));
+                h.assertTrue(left.stream().anyMatch(e->e.getItem().is(Items.DIAMOND_SWORD)),"the reader's sword is still there: "+left);
+                h.assertFalse(left.stream().anyMatch(e->GoodNightOut.isCoat(e.getItem())||e.getItem().is(Items.WRITTEN_BOOK)),"the club's own things gone: "+left);
+                for(var e:left)e.discard();}));
+    }
+
+    /** With no room for it, the jacket goes on the floor at their feet, not nowhere; a jacket from an evening before this one is only
+     *  a jacket, and nothing in this evening knows it. */
+    @GameTest(template="empty",batch="good_night_coat_full",timeoutTicks=2000)
+    public static void aFullPocketDoesNotLoseTheJacketAndAnOldOneIsNotHis(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_coat_full",P);}).thenIdle(10)
+            .thenExecute(()->{GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.PRODROME);GoodNightOut.edit(f.in.getServer(),t->t.putInt("Clock",30));put(f,daniel(f),1.5,-9.5);})
+            .thenIdle(14).thenExecute(()->{h.assertTrue(world(f).getString("Coat").equals("chair"),"the jacket over his chair");
+                var inv=p[0].getInventory();for(int i=0;i<inv.items.size();i++)inv.items.set(i,new ItemStack(Items.COBBLESTONE,64));
+                stand(p[0],1.5,-8);h.assertTrue(hand(p[0],ClubSite.HIS_CHAIR),"a hand on it");})
+            .thenIdle(2).thenExecute(()->{var dropped=f.level(P).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,p[0].getBoundingBox().inflate(3),e->GoodNightOut.isCoat(e.getItem()));
+                h.assertTrue(holds(p[0],GoodNightOut::isCoat)||!dropped.isEmpty(),"the jacket is somewhere: at their feet");
+                for(var e:dropped)e.discard();p[0].getInventory().clearContent();
+                var old=GoodNightOut.coat(world(f));var tag=old.get(DataComponents.CUSTOM_DATA).copyTag();tag.putInt(GoodNightOut.ROUND_TAG,world(f).getInt("Round")-1);
+                old.set(DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.of(tag));p[0].setItemInHand(InteractionHand.MAIN_HAND,old);
+                h.assertFalse(GoodNightOut.withCoat(p[0]),"last evening's jacket is not his tonight");
+                p[0].setItemInHand(InteractionHand.MAIN_HAND,GoodNightOut.coat(world(f)));h.assertTrue(GoodNightOut.withCoat(p[0]),"tonight's is");
+                p[0].setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);}));
+    }
+
+    /** What kills it is what gets through its hide: a blow that would have been enough without its armor is not, and a second blow
+     *  inside the first one's moment only counts for what it adds. */
+    @GameTest(template="empty",batch="good_night_armor",timeoutTicks=3000)
+    public static void aKillingBlowIsWhatGetsThroughItsHide(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_armor",P)).thenIdle(10))
+            .thenExecute(()->{var d=daniel(f);put(f,d,.5,-18);stand(p[0],.5,-16);d.invulnerableTime=0;d.setHealth(10);
+                d.hurt(f.level(P).damageSources().playerAttack(p[0]),10.2F);
+                h.assertFalse(d.dead(),"10.2 against 10 health, less its armor, does not kill it: "+d.getHealth());
+                h.assertTrue(d.getHealth()>0&&d.getHealth()<10,"but it is hurt: "+d.getHealth());
+                d.setHealth(6);d.hurt(f.level(P).damageSources().playerAttack(p[0]),12F);
+                h.assertFalse(d.dead(),"a second blow at once counts only for what it adds: "+d.getHealth());
+                d.invulnerableTime=0;d.hurt(f.level(P).damageSources().playerAttack(p[0]),40F);h.assertTrue(d.dead()&&d.isAlive(),"and a real killing blow lays it down");}));
+    }
+
+    /** An account holds what its reader could see: in the kitchen behind its door, they did not see him change; come out, they do. */
+    @GameTest(template="empty",batch="good_night_unseen",timeoutTicks=2000)
+    public static void anAccountOnlyHoldsWhatTheyCouldSee(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_unseen",P)).thenIdle(10)
+            .thenExecute(()->{stand(p[0],10.5,-6.5);GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.TRANSFORM);GoodNightOut.edit(f.in.getServer(),t->t.putInt("Clock",100));})
+            .thenIdle(20).thenExecute(()->{h.assertTrue(ClubSite.inKitchen(p[0].position().subtract(Vec3.atLowerCornerOf(f.base(P)))),"in the kitchen");
+                h.assertFalse(f.own(p[0],P).getBoolean("SawChange"),"behind the kitchen door, they did not see it");stand(p[0],-6,-12);})
+            .thenIdle(5).thenExecute(()->h.assertTrue(f.own(p[0],P).getBoolean("SawChange"),"out in the hall, they did")));
+    }
+
+    /** His movements keep their own time: how long he has been at what he is doing is the world's clock, not the age of whichever copy
+     *  of him is looking, and it comes through a save. */
+    @GameTest(template="empty",batch="good_night_clock",timeoutTicks=200)
+    public static void hisMovementsKeepTheirTimeThroughASave(GameTestHelper h){
+        var l=h.getLevel();var d=GoodNightRegistry.DANIEL.get().create(l);d.act(DanielEntity.UNMASK_SLING);
+        h.startSequence().thenIdle(12).thenExecute(()->{int age=d.actAge();h.assertTrue(age>=10&&age<=14,"twelve ticks into it: "+age);
+            var saved=new CompoundTag();d.saveWithoutId(saved);var back=GoodNightRegistry.DANIEL.get().create(l);back.load(saved);
+            h.assertTrue(back.act()==DanielEntity.UNMASK_SLING&&Math.abs(back.actAge()-age)<=1,"the same act, as far in, after a save: "+back.actAge());
+            back.tickCount+=500;h.assertTrue(Math.abs(back.actAge()-age)<=1,"whatever this copy's own age: "+back.actAge());}).thenSucceed();
     }
 }

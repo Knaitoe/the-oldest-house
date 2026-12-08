@@ -77,9 +77,9 @@ public final class DanielEntity extends PathfinderMob {
     private static int stage(int progress){return progress<450?0:progress<800?1:2;}
     public int act(){return entityData.get(ACT);}
     /** A new act starts its clock again; the same act carries on. */
-    public void act(int a){if(act()!=a){entityData.set(ACT,a);entityData.set(ACT_AGE,tickCount);}}
-    /** How long he has been at his act, in ticks (the client's clock for its movements). */
-    public int actAge(){return tickCount-entityData.get(ACT_AGE);}
+    public void act(int a){if(act()!=a){entityData.set(ACT,a);entityData.set(ACT_AGE,(int)level().getGameTime());}}
+    /** How long he has been at his act, in ticks, by the world's clock: the same on the server and every client, whenever they joined. */
+    public int actAge(){return Math.max(0,(int)level().getGameTime()-entityData.get(ACT_AGE));}
     public boolean jacket(){return entityData.get(JACKET);}public void jacket(boolean on){entityData.set(JACKET,on);}
     /** Carrying his jacket in one hand, as the beast, having picked it up. */
     public boolean holding(){return entityData.get(HOLDING);}public void holding(boolean on){entityData.set(HOLDING,on);}
@@ -106,9 +106,9 @@ public final class DanielEntity extends PathfinderMob {
         if(level().isClientSide)return false;
         if(dead()||!beast()){if(source.getEntity() instanceof ServerPlayer p&&form()==HUMAN)GoodNightOut.shoved(p,this);return false;}
         if(source.getEntity() instanceof ServerPlayer p)hurtBy.add(p.getUUID());
-        if(amount>=getHealth()&&!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)){
-            super.hurt(source,Math.max(0,getHealth()-1));setHealth(1);GoodNightBeast.killed(this,source);return true;}
-        boolean hit=super.hurt(source,amount);if(hit)GoodNightBeast.hurt(this,source,amount);return hit;
+        // The blow lands as any blow does, through his armor and the moment after the last one; if what gets through is enough, die()
+        // lays him down where he is (GoodNightBeast.killed) instead of taking him away.
+        boolean hit=super.hurt(source,amount);if(hit&&!dead())GoodNightBeast.hurt(this,source,amount);return hit;
     }
     @Override public void die(DamageSource source){if(!level().isClientSide&&!dead()){setHealth(1);GoodNightBeast.killed(this,source);}}
     @Override protected boolean shouldDropLoot(){return false;}
@@ -122,7 +122,7 @@ public final class DanielEntity extends PathfinderMob {
         if(!level().isClientSide)GoodNightOut.daniel(this);
     }
     @Override public void addAdditionalSaveData(CompoundTag t){
-        super.addAdditionalSaveData(t);t.putInt("Form",form());t.putInt("Progress",entityData.get(PROGRESS));t.putInt("Act",act());t.putBoolean("Jacket",jacket());t.putBoolean("Holding",holding());t.putBoolean("Mask",masked());
+        super.addAdditionalSaveData(t);t.putInt("Form",form());t.putInt("Progress",entityData.get(PROGRESS));t.putInt("Act",act());t.putInt("ActAge",actAge());t.putBoolean("Jacket",jacket());t.putBoolean("Holding",holding());t.putBoolean("Mask",masked());
         t.putInt("Mind",mind);t.putInt("MindTicks",mindTicks);t.putInt("Frustration",frustration);t.putInt("RecognizeCooldown",recognizeCooldown);t.putInt("Aggression",aggression);
         if(target!=null)t.putUUID("Target",target);t.putDouble("HeardX",heard.x);t.putDouble("HeardZ",heard.z);t.putInt("HeardTicks",heardTicks);
         t.putDouble("ChargeX",charge.x);t.putDouble("ChargeZ",charge.z);t.putInt("Strike",strike);
@@ -130,7 +130,7 @@ public final class DanielEntity extends PathfinderMob {
         var by=new ListTag();for(var u:hurtBy)by.add(NbtUtils.createUUID(u));t.put("HurtBy",by);
     }
     @Override public void readAdditionalSaveData(CompoundTag t){
-        super.readAdditionalSaveData(t);entityData.set(FORM,t.getInt("Form"));entityData.set(PROGRESS,t.getInt("Progress"));entityData.set(ACT,t.getInt("Act"));
+        super.readAdditionalSaveData(t);entityData.set(FORM,t.getInt("Form"));entityData.set(PROGRESS,t.getInt("Progress"));entityData.set(ACT,t.getInt("Act"));entityData.set(ACT_AGE,(int)level().getGameTime()-t.getInt("ActAge"));
         entityData.set(JACKET,!t.contains("Jacket")||t.getBoolean("Jacket"));entityData.set(HOLDING,t.getBoolean("Holding"));entityData.set(MASK,t.getBoolean("Mask"));
         mind=t.getInt("Mind");mindTicks=t.getInt("MindTicks");frustration=t.getInt("Frustration");recognizeCooldown=t.getInt("RecognizeCooldown");aggression=t.getInt("Aggression");
         target=t.hasUUID("Target")?t.getUUID("Target"):null;heard=new Vec3(t.getDouble("HeardX"),0,t.getDouble("HeardZ"));heardTicks=t.getInt("HeardTicks");
