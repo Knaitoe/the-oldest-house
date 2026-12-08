@@ -293,9 +293,18 @@ public final class TetherClient {
             double sag=t<TetherReel.REEL?SLACK_SAG:t>=TetherReel.STILL?TAUT_SAG:Mth.lerp((t-TetherReel.REEL)/(double)(TetherReel.STILL-TetherReel.REEL),SLACK_SAG,TAUT_SAG);
             cord(out,at,cam,sagging(clip,suit,sag),cord,true);
         }
-        boolean outside=state.committed()&&state.beat()>=2&&p.getZ()-b.getZ()<TetherSite.OUTER_HATCH.getZ()+.5;
-        if(outside||t>=0){
-            var waist=p.getPosition(partial).add(0,.85,0);
+        // 0.4.811 (the owner: "ensure it's actually connected to the player"): the reader's own line is drawn from the moment they clip
+        // it on in the airlock, from a harness ring at the front of their waist, where they can see it when they look down.
+        // Everyone else out on the hull is clipped on too (the outer hatch opens for no one who isn't): their lines run to the nearer rail.
+        for(var other:mc.level.players()){
+            if(other==p||other.isSpectator())continue;var w=harness(other,partial);double rz=w.z-b.getZ(),rx=w.x-b.getX();
+            if(rz>=TetherSite.OUTER_HATCH.getZ()+.5||rz<TetherSite.HULL_NORTH-1||Math.abs(rx)>4||Math.abs(w.y-b.getY()-1)>3)continue;
+            cord(out,at,cam,sagging(w,new Vec3(b.getX()+(rx>0?TetherSite.RAIL_EAST_X:TetherSite.RAIL_X)+.5,b.getY()+.55,w.z),.3),cord,false);
+        }
+        boolean clipped=state.committed()&&state.clipped()&&state.beat()>=2;boolean inLock=p.getZ()-b.getZ()>=TetherSite.OUTER_HATCH.getZ()+.5;
+        if(clipped||t>=0){
+            var waist=harness(p,partial);
+            if(inLock&&t<0){cord(out,at,cam,sagging(waist,Vec3.atLowerCornerOf(b.offset(TetherSite.AIRLOCK_CLIP)).add(.5,.62,.5),.25),cord,false);pose.popPose();buffers.endBatch(type);return;}
             if(t>=TetherReel.PART){
                 // Parted: its end trails behind the reader, away from where they are carried.
                 var trail=new Vec3[8];double sway=(mc.level.getGameTime()+partial)*.08;
@@ -303,7 +312,7 @@ public final class TetherClient {
                 cord(out,at,cam,trail,cord,false);
             }else{
                 double z=Mth.clamp(waist.z,b.getZ()+TetherSite.HULL_NORTH,b.getZ()+TetherSite.HULL_SOUTH+1);
-                cord(out,at,cam,sagging(waist,new Vec3(b.getX()+TetherSite.RAIL_X+.5,b.getY()+.55,z),.1),cord,false);
+                cord(out,at,cam,sagging(waist,new Vec3(b.getX()+(waist.x-b.getX()>0?TetherSite.RAIL_EAST_X:TetherSite.RAIL_X)+.5,b.getY()+.55,z),.3),cord,false);
             }
         }
         pose.popPose();buffers.endBatch(type);
@@ -313,11 +322,16 @@ public final class TetherClient {
         var mc=Minecraft.getInstance();var p=mc.player;if(pulledLine==null||pulled<0||pulled>=TetherClip.TAUT||p==null||mc.level==null)return;
         float partial=e.getPartialTick().getGameTimeDeltaPartialTick(false);
         var buffers=mc.renderBuffers().bufferSource();var type=RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS);
-        var pose=e.getPoseStack();pose.pushPose();var waist=p.getPosition(partial).add(0,.85,0);
+        var pose=e.getPoseStack();pose.pushPose();var waist=harness(p,partial);
         cord(buffers.getBuffer(type),pose.last(),e.getCamera().getPosition(),sagging(waist,waist.add(pulledLine),0),cordSprite(mc),false);
         pose.popPose();buffers.endBatch(type);
     }
-    private static TextureAtlasSprite cordSprite(Minecraft mc){return mc.getBlockRenderer().getBlockModelShaper().getBlockModel(Blocks.WHITE_WOOL.defaultBlockState()).getParticleIcon();}
+    /** The ring on the front of the reader's harness, at their waist, a hand's width ahead of them: where their line is fast. */
+    static Vec3 harness(net.minecraft.world.entity.player.Player p,float partial){
+        float yaw=Mth.lerp(partial,p.yBodyRotO,p.yBodyRot)*Mth.DEG_TO_RAD;
+        return p.getPosition(partial).add(-Mth.sin(yaw)*.22,.9,Mth.cos(yaw)*.22);
+    }
+    static TextureAtlasSprite cordSprite(Minecraft mc){return mc.getBlockRenderer().getBlockModelShaper().getBlockModel(Blocks.WHITE_WOOL.defaultBlockState()).getParticleIcon();}
     /** The suit's waist, as it is drawn now; null until the client has it. */
     private static @Nullable Vec3 suitWaist(Minecraft mc,float partial){
         if(mc.level==null||mc.player==null)return null;
@@ -326,26 +340,43 @@ public final class TetherClient {
         return null;
     }
     /** A cord from one end to the other, hanging {@code sag} below the straight line at its middle. */
-    private static Vec3[] sagging(Vec3 from,Vec3 to,double sag){
-        var points=new Vec3[17];for(int i=0;i<points.length;i++){double u=i/16.0;points[i]=from.lerp(to,u).add(0,-sag*4*u*(1-u),0);}
+    static Vec3[] sagging(Vec3 from,Vec3 to,double sag){
+        int n=Math.max(12,Math.min(160,(int)Math.ceil(from.distanceTo(to)*8)));
+        var points=new Vec3[n+1];for(int i=0;i<=n;i++){double u=i/(double)n;points[i]=from.lerp(to,u).add(0,-sag*4*u*(1-u),0);}
         return points;
     }
-    /** A thin cord along the points, turned to face the camera; worked out from the camera, as the world is far from its origin. The
-     * second line ({@code dark}) goes into the black with distance from the camera (TetherReel.lit). */
-    private static void cord(VertexConsumer out,PoseStack.Pose pose,Vec3 cam,Vec3[] points,TextureAtlasSprite s,boolean dark){
-        double half=.018;
+    /** How thick the line is, and its webbing's pattern: a pale braided strap with a safety-orange tracer woven in every half block. */
+    static final double RADIUS=.032,STRIPE_EVERY=.5;static final int SIDES=6;
+    /** The light the line is shaded by: the station's sun, high and a little to one side. */
+    private static final Vec3 SUN=new Vec3(.35,.85,.4).normalize();
+    /**
+     * 0.4.811 (the owner: "The tether itself does not look good during the vignette"): a round line, not a flat ribbon. A six-sided tube
+     * along the points, each side shaded by how it faces the sun, its webbing pale with an orange tracer every half block along its run;
+     * worked out from the camera, as the world is far from its origin. The second line ({@code dark}) goes into the black with distance
+     * from the camera (TetherReel.lit).
+     */
+    static void cord(VertexConsumer out,PoseStack.Pose pose,Vec3 cam,Vec3[] points,TextureAtlasSprite s,boolean dark){
+        double run=0;
         for(int i=0;i+1<points.length;i++){
-            var a=points[i].subtract(cam);var c=points[i+1].subtract(cam);var along=c.subtract(a);
-            var sa=across(along,a,half);var sc=across(along,c,half);
-            float v0=s.getV0()+(s.getV1()-s.getV0())*(i%2==0?0:.5F),v1=v0+(s.getV1()-s.getV0())*.5F;
+            var a=points[i].subtract(cam);var c=points[i+1].subtract(cam);var along=c.subtract(a);double len=along.length();if(len<1e-6)continue;
+            var dir=along.scale(1/len);var ref=Math.abs(dir.y)>.95?new Vec3(1,0,0):new Vec3(0,1,0);
+            var n1=dir.cross(ref).normalize();var n2=dir.cross(n1).normalize();
             float la=dark?TetherReel.lit(a.length()):1,lc=dark?TetherReel.lit(c.length()):1;
-            corner(out,pose,a.subtract(sa),s.getU0(),v0,la);corner(out,pose,a.add(sa),s.getU1(),v0,la);
-            corner(out,pose,c.add(sc),s.getU1(),v1,lc);corner(out,pose,c.subtract(sc),s.getU0(),v1,lc);
+            boolean stripe=len<STRIPE_EVERY&&Math.floor(run/STRIPE_EVERY)!=Math.floor((run+len)/STRIPE_EVERY);run+=len;
+            int r0=stripe?232:236,g0=stripe?118:230,b0=stripe?38:214;
+            for(int k=0;k<SIDES;k++){
+                double t0=k*Math.PI*2/SIDES,t1=(k+1)*Math.PI*2/SIDES,tm=(t0+t1)/2;
+                var o0=n1.scale(Math.cos(t0)*RADIUS).add(n2.scale(Math.sin(t0)*RADIUS));var o1=n1.scale(Math.cos(t1)*RADIUS).add(n2.scale(Math.sin(t1)*RADIUS));
+                var face=n1.scale(Math.cos(tm)).add(n2.scale(Math.sin(tm)));float shade=(float)(.5+.5*Math.max(0,face.dot(SUN)));
+                float u0=s.getU0()+(s.getU1()-s.getU0())*k/SIDES,u1=s.getU0()+(s.getU1()-s.getU0())*(k+1)/SIDES;
+                float v0=s.getV0()+(s.getV1()-s.getV0())*(i%2==0?0:.5F),v1=v0+(s.getV1()-s.getV0())*.5F;
+                corner(out,pose,a.add(o0),u0,v0,la*shade,r0,g0,b0,face);corner(out,pose,a.add(o1),u1,v0,la*shade,r0,g0,b0,face);
+                corner(out,pose,c.add(o1),u1,v1,lc*shade,r0,g0,b0,face);corner(out,pose,c.add(o0),u0,v1,lc*shade,r0,g0,b0,face);
+            }
         }
     }
-    private static Vec3 across(Vec3 along,Vec3 view,double half){var c=along.cross(view);double l=c.length();return l<1e-6?new Vec3(0,half,0):c.scale(half/l);}
-    private static void corner(VertexConsumer out,PoseStack.Pose pose,Vec3 at,float u,float v,float lit){
-        out.addVertex(pose,(float)at.x,(float)at.y,(float)at.z).setColor((int)(232*lit),(int)(224*lit),(int)(206*lit),255).setUv(u,v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose,0,1,0);
+    private static void corner(VertexConsumer out,PoseStack.Pose pose,Vec3 at,float u,float v,float lit,int r,int g,int b,Vec3 n){
+        out.addVertex(pose,(float)at.x,(float)at.y,(float)at.z).setColor((int)(r*lit),(int)(g*lit),(int)(b*lit),255).setUv(u,v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose,(float)n.x,(float)n.y,(float)n.z);
     }
 
     /** Once the line has parted, the view turns slowly over as the reader is carried: a roll and a little pitch, as comfort allows. */

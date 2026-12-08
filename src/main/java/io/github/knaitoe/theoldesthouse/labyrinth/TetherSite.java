@@ -28,6 +28,9 @@ public final class TetherSite {
     /** The airlock: its inner hatch in the module's north wall, its chamber, and its outer hatch. */
     public static final BlockPos INNER_HATCH=new BlockPos(0,0,-9),OUTER_HATCH=new BlockPos(0,0,-13);
     public static final int CHAMBER_NORTH=-12,CHAMBER_SOUTH=-10;
+    /** 0.4.811: the ring on its post by the airlock's west wall that a reader clips their own line to before the outer hatch will open (the owner:
+     *  "ensure the player can actually manually connect it at the start"). */
+    public static final BlockPos AIRLOCK_CLIP=new BlockPos(-1,0,-11);
     /** The hull plates (y -1, x -2..2) and the handrail along their west edge (x -2, y 0), from the outer hatch to the far hatch.
      * 0.4.787 (the owner: "there's also not a railing to the right?"): a handrail along their east edge too (x 2, y 0). */
     public static final int HULL_SOUTH=-14,HULL_NORTH=-134,HULL_WEST=-2,HULL_EAST=2,RAIL_X=-2,RAIL_EAST_X=2;
@@ -63,11 +66,12 @@ public final class TetherSite {
         set(l,b,2,2,-1,of(Kind.HANDHOLD,Direction.WEST));
         set(l,b,0,3,-2,of(Kind.LAMP,Direction.NORTH));set(l,b,0,3,-6,of(Kind.LAMP,Direction.NORTH));set(l,b,0,2,-11,of(Kind.LAMP,Direction.NORTH));
         hatch(l,b.offset(INNER_HATCH),false);hatch(l,b.offset(OUTER_HATCH),false);
+        set(l,b,AIRLOCK_CLIP,of(Kind.CLIP,Direction.EAST));
         // The hull's plates, seen from above with north at the top: two by two from the west edge and the far end.
         for(int z=HULL_SOUTH;z>=HULL_NORTH;z--){
             for(int x=HULL_WEST;x<=HULL_EAST;x++)set(l,b,x,-1,z,TetherBlock.of(Kind.PLATE,Direction.NORTH,piece(x-HULL_WEST,z-HULL_NORTH)));
             set(l,b,RAIL_X,0,z,of(z==SECOND_CLIP.getZ()?Kind.CLIP:Kind.RAIL,Direction.EAST));
-            set(l,b,RAIL_EAST_X,0,z,of(Kind.RAIL,Direction.WEST));
+            set(l,b,RAIL_EAST_X,0,z,of(z==SECOND_CLIP.getZ()?Kind.CLIP:Kind.RAIL,Direction.WEST));
         }
         // The bulkhead, seen from the hull: a plate two wide either side of the hatch and a column of single plates over it, the
         // stripes only along the foot of the row at the hull's height.

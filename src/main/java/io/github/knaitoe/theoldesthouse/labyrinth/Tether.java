@@ -116,11 +116,21 @@ public final class Tether {
     private static void intoAirlock(ServerPlayer p,ServerLevel l,BlockPos b,CompoundTag own){
         p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()+TetherSite.CHAMBER_SOUTH-.5,180,0);p.setDeltaMovement(Vec3.ZERO);
         TetherSite.hatch(l,b.offset(TetherSite.INNER_HATCH),false);
-        own.putLong("OpenAt",l.getGameTime()+OUTER_OPENS);
+        // 0.4.811: the outer hatch opens only once the reader has clipped their own line on (the owner: "ensure the player can actually
+        // manually connect it at the start").
+        boolean clipped=own.getBoolean("Clipped");own.putLong("OpenAt",clipped?l.getGameTime()+OUTER_OPENS:Long.MAX_VALUE);
+        if(!clipped)p.displayClientMessage(net.minecraft.network.chat.Component.literal(TetherTexts.CLIP_ON),true);
+    }
+    /** A hand on the airlock's ring, committed and not yet clipped on: the line is fast and the outer hatch cycles. */
+    static boolean clipOn(ServerPlayer p){
+        var own=own(p);if(!own.getBoolean("Committed")||own.getBoolean("Completed")||own.getBoolean("Clipped")||own.getInt("Beat")!=2)return false;
+        var l=p.serverLevel();own.putBoolean("Clipped",true);own.putLong("OpenAt",l.getGameTime()+OUTER_OPENS);save(p,own);
+        l.playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.CHAIN_PLACE,net.minecraft.sounds.SoundSource.PLAYERS,.8F,1.4F);
+        p.displayClientMessage(net.minecraft.network.chat.Component.literal(TetherTexts.CLIPPED),true);return true;
     }
 
     /** A hand on one of the station's fittings (TetherBlock); true when it is answered. */
-    public static boolean use(ServerPlayer p,BlockPos pos,BlockState s){return TetherBlock.is(s,TetherBlock.Kind.CLIP)?useLine(p,pos):useHatch(p,pos);}
+    public static boolean use(ServerPlayer p,BlockPos pos,BlockState s){return TetherBlock.is(s,TetherBlock.Kind.CLIP)?useLine(p,pos):useHatch(p,pos)||farHatch(p,pos);}
     /**
      * A hand on the airlock's inner hatch, before the reader has gone through: they are in the airlock, facing the outer hatch, with the
      * inner hatch shut behind them; they are committed, on beat two, and the outer hatch opens {@link #OUTER_OPENS} ticks later.
@@ -140,7 +150,19 @@ public final class Tether {
      * the suit at the end of it (TetherSuit), and the reel begins. Once only.
      */
     public static boolean useLine(ServerPlayer p,BlockPos pos){
-        if(!inside(p))return false;var b=LiteraryVignettes.base(p,PLACE);if(b==null||!pos.subtract(b).equals(TetherSite.SECOND_CLIP))return false;
+        if(!inside(p))return false;var b=LiteraryVignettes.base(p,PLACE);if(b==null)return false;var rel=pos.subtract(b);
+        if(rel.equals(TetherSite.AIRLOCK_CLIP))return clipOn(p);
+        // 0.4.811: the clip on either rail (the owner: "Tether doesn't seem to complete properly"; there was one, on the west rail).
+        if(rel.getZ()!=TetherSite.SECOND_CLIP.getZ()||rel.getY()!=0||rel.getX()!=TetherSite.RAIL_X&&rel.getX()!=TetherSite.RAIL_EAST_X)return false;
+        return takeLine(p,b);
+    }
+    /** 0.4.811: a hand on the far hatch at the end of the walk finds the second line beside it, rather than a door that will not open. */
+    public static boolean farHatch(ServerPlayer p,BlockPos pos){
+        if(!inside(p))return false;var b=LiteraryVignettes.base(p,PLACE);if(b==null)return false;var rel=pos.subtract(b);
+        if(rel.getX()!=TetherSite.FAR_HATCH.getX()||rel.getZ()!=TetherSite.FAR_HATCH.getZ()||rel.getY()<0||rel.getY()>1)return false;
+        return takeLine(p,b);
+    }
+    private static boolean takeLine(ServerPlayer p,BlockPos b){
         var own=own(p);if(!own.getBoolean("Committed")||own.getBoolean("Completed")||own.getInt("Beat")!=3)return false;
         own.putInt("Beat",4);own.putString("Suit",TetherSuit.pick(p.server,p,p.getRandom()).encode());
         reel(p,b,own);return true;
@@ -215,10 +237,10 @@ public final class Tether {
     static void tell(ServerPlayer p){
         if(!inside(p)){if(SENT.remove(p.getUUID())!=null)HousePackets.send(p,TetherPayload.NONE);return;}
         var own=own(p);Long start=REELS.get(p.getUUID());String suit=reeling(own)?own.getString("Suit"):"";
-        String key=own.getInt("Beat")+"|"+own.getBoolean("Committed")+"|"+start+"|"+suit.hashCode()+"|"+suit.length();
+        String key=own.getInt("Beat")+"|"+own.getBoolean("Committed")+"|"+own.getBoolean("Clipped")+"|"+start+"|"+suit.hashCode()+"|"+suit.length();
         if(key.equals(SENT.put(p.getUUID(),key)))return;
         int t=start==null?-1:(int)(p.serverLevel().getGameTime()-start);
-        HousePackets.send(p,new TetherPayload(own.getInt("Beat"),own.getBoolean("Committed"),t,suit));
+        HousePackets.send(p,new TetherPayload(own.getInt("Beat"),own.getBoolean("Committed"),own.getBoolean("Clipped"),t,suit));
     }
 
     /** Every reader each server tick, as the other stories that move people do: a player's own tick is not run for every player. */
@@ -232,7 +254,8 @@ public final class Tether {
         var l=p.serverLevel();var outer=b.offset(TetherSite.OUTER_HATCH);
         if(l.getGameTime()>=own.getLong("OpenAt")&&TetherBlock.is(l.getBlockState(outer),TetherBlock.Kind.HATCH))TetherSite.hatch(l,outer,true);
         // The walk ends at the far hatch: the second tether's beat.
-        if(own.getInt("Beat")==2&&p.getZ()-b.getZ()<=TetherSite.WALK_ENDS_Z){own.putInt("Beat",3);save(p,own);}
+        if(own.getInt("Beat")==2&&p.getZ()-b.getZ()<=TetherSite.WALK_ENDS_Z){own.putInt("Beat",3);own.putBoolean("ToldLine",true);save(p,own);
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal(TetherTexts.FAR_HATCH),true);}
         if(reeling){reelTick(p,b,own);return;}
         hold(p,b);
     }
@@ -281,7 +304,7 @@ public final class Tether {
      * Tether finished, for them and for the House, and never dealt again; the suit gone. Once only: a second waking gives nothing. */
     public static void wake(ServerPlayer p){
         stop(p);var own=own(p);if(own.getBoolean("Completed"))return;
-        own.putBoolean("Completed",true);for(var key:new String[]{"Committed","OpenAt","ReelAt","Parted"})own.remove(key);save(p,own);
+        own.putBoolean("Completed",true);for(var key:new String[]{"Committed","Clipped","OpenAt","ReelAt","Parted"})own.remove(key);save(p,own);
         LabyrinthData.get(p.server).setCompleted(PLACE.id(),true);weigh(p,0);
         var clip=LiteraryVignettes.mark(p,PLACE,"Clip",new ItemStack(TetherRegistry.CLIP.get()));var inv=p.getInventory();
         if(inv.getSelected().isEmpty())inv.setItem(inv.selected,clip);else LiteraryVignettes.give(p,clip);

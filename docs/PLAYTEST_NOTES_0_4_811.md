@@ -33,3 +33,18 @@ The owner's third list of notes, with what was done about each.
   reflector and a steel housing in place of the flat black box. The lawn's square patches of dirt, one cell in seven, are down to a
   worn patch here and there, and the open grass has tufts and ferns. Evidence, the tape player and the torchlight still go down
   where a tuft is (a tuft gives way).
+
+## Tether
+
+- "Tether doesn't seem to complete properly." The walk had no clear end: at the far hatch nothing said what to do, and the second
+  line could only be taken from one rail. The far hatch now says it is sealed and that the second line is clipped to the rail beside
+  it; there is a clip on both rails there, and using the far hatch itself takes the line too. The checklist on the airlock wall says
+  the same in its last two lines.
+  Tests: `theEndOfTheWalkIsFound`, `theReaderClipsOnByHand`.
+- "ensure it's actually connected to the player. ensure the player can actually manually connect it at the start". The reader now
+  clips on by hand: a ring on the post beside the airlock's outer hatch, and the hatch will not cycle until their line is fast. From
+  then on their line is drawn from a ring at the front of their waist: to the post in the airlock, then to the nearer rail on the
+  hull. Other readers out on the hull have their lines drawn too.
+- "The tether itself does not look good during the vignette." The line was a flat, two-sided ribbon. It is now a round strap,
+  shaded by the station's sun, pale webbing with a safety-orange tracer every half block, and it hangs in a smooth curve.
+  The proof (`gradle runClient -PtetherSmoke`) has a panel for it.

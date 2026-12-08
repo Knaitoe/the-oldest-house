@@ -135,6 +135,7 @@ public final class LabyrinthDoors {
         // A finished story's door is only a way between halls now (owner, October 28).
         if(VignetteGate.dormant(data,player.getUUID(),door)){var asleep=LabyrinthPlace.byId(VignetteGate.dormantPlace(data,player.getUUID(),door));if(asleep!=null&&LabyrinthDealer.finishedFor(data,player.getUUID(),asleep)&&passage(player,door))return;}
         if(VignetteGate.dormant(data,player.getUUID(),door)){if(reroute(player,door))return;setDoorOpen(player.serverLevel(),door.lower,false,player);quiet(player,VignetteGate.dormantPlace(data,player.getUUID(),door),door.lower);return;}
+        if (OnwardDoors.isOnward(door) && Tether.farHatch(player, door.lower)) { setDoorOpen(player.serverLevel(), door.lower, false, player); return; }
         if (OnwardDoors.isOnward(door) && OnwardDoors.locked(player, door)) {
             setDoorOpen(player.serverLevel(), door.lower, false, player);
             if(!DareInTheDark.refused(player,door))player.displayClientMessage(Component.literal("The door won't open yet."), true);

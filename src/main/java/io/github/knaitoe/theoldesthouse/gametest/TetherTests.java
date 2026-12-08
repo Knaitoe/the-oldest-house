@@ -53,7 +53,8 @@ public final class TetherTests {
         return g!=null&&Math.abs(g.amount()-Tether.GRAVITY)<1e-6&&j!=null&&Math.abs(j.amount()-Tether.JUMP)<1e-6;
     }
     private static boolean unsuited(ServerPlayer p){return p.getAttribute(Attributes.GRAVITY).getModifier(Tether.GRAVITY_ID)==null&&p.getAttribute(Attributes.JUMP_STRENGTH).getModifier(Tether.JUMP_ID)==null;}
-    private static void commit(LiteraryTests.Fixture f,ServerPlayer p){f.h.assertTrue(Tether.useHatch(p,LiteraryVignettes.base(p,P).offset(TetherSite.INNER_HATCH)),"the inner hatch takes the reader");}
+    private static void commit(LiteraryTests.Fixture f,ServerPlayer p){f.h.assertTrue(Tether.useHatch(p,LiteraryVignettes.base(p,P).offset(TetherSite.INNER_HATCH)),"the inner hatch takes the reader");
+        var ring=LiteraryVignettes.base(p,P).offset(TetherSite.AIRLOCK_CLIP);f.h.assertTrue(Tether.use(p,ring,f.level(P).getBlockState(ring)),"and they clip their line on");}
     // Each case its own batch: a fixture swaps the House's saved data and closes the one before it, so cases run one at a time.
     @AfterBatch(batch="tether_place_is_wired_and_dealt_after_the_growl") public static void done0(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_station_is_built_whole") public static void done1(ServerLevel l){close();}
@@ -82,6 +83,8 @@ public final class TetherTests {
     @AfterBatch(batch="tether_the_clip_is_their_own_and_shows_when_spent") public static void done24(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_reel_runs_about_twenty_five_seconds") public static void done25(ServerLevel l){close();}
     @AfterBatch(batch="tether_a_hand_on_the_line_starts_the_reel") public static void done26(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_end_of_the_walk_is_found") public static void doneEnd(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_reader_clips_on_by_hand") public static void doneClipOn(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_suit_comes_in_on_the_line") public static void done27(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_suit_wears_one_who_died_here") public static void done28(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_line_parts_and_they_wake") public static void done29(ServerLevel l){close();}
@@ -227,7 +230,7 @@ public final class TetherTests {
             // 0.4.787: the stripes once, along the foot of the bulkhead's row at the hull's height.
             for(int x=-2;x<=2;x++)for(int y=-1;y<=3;y++)if(!(x==0&&(y==0||y==1)))h.assertTrue(kind(f,x,y,TetherSite.FAR_HATCH.getZ(),y==0?TetherBlock.Kind.BULKHEAD_FOOT:TetherBlock.Kind.BULKHEAD),"the bulkhead at "+x+","+y);
             // 0.4.787 (owner: "there's also not a railing to the right?"): a handrail along the east edge as well.
-            for(int z:new int[]{TetherSite.HULL_SOUTH,-74,TetherSite.HULL_NORTH})h.assertTrue(kind(f,TetherSite.RAIL_EAST_X,0,z,TetherBlock.Kind.RAIL),"the east rail at z "+z);
+            for(int z:new int[]{TetherSite.HULL_SOUTH,-74,TetherSite.HULL_NORTH+1})h.assertTrue(kind(f,TetherSite.RAIL_EAST_X,0,z,TetherBlock.Kind.RAIL),"the east rail at z "+z);
             // 0.4.787 (owner: "the repeated textures for the walls in tether also look poor"): plates two blocks by two, each block its piece.
             java.util.function.BiFunction<BlockPos,TetherBlock.Piece,Boolean> piece=(rel,want)->l.getBlockState(b.offset(rel)).getValue(TetherBlock.PIECE)==want;
             int north=TetherSite.HULL_NORTH;
@@ -290,6 +293,20 @@ public final class TetherTests {
                 p[0].hurt(p[0].damageSources().fall(),40);p[0].hurt(p[0].damageSources().fellOutOfWorld(),8);
                 h.assertTrue(p[0].getHealth()==was&&p[0].isAlive(),"nothing hurts inside");f.leave(p[0]);})
             .thenIdle(2).thenExecute(()->{float was=p[0].getHealth();p[0].hurt(p[0].damageSources().fall(),4);h.assertTrue(p[0].getHealth()<was,"a fall hurts in the halls");p[0].setHealth(p[0].getMaxHealth());}));
+    }
+
+    /** The owner: "ensure the player can actually manually connect it at the start". In the airlock the reader is told to clip on, and
+     *  the outer hatch stays shut until they put their own hand to the ring and clip their line to it. */
+    @GameTest(template="empty",batch="tether_the_reader_clips_on_by_hand",timeoutTicks=4000)
+    public static void theReaderClipsOnByHand(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("tether_clip_on",P);h.assertTrue(Tether.useHatch(p[0],f.base(P).offset(TetherSite.INNER_HATCH)),"into the airlock");
+                h.assertTrue(TetherBlock.is(f.level(P).getBlockState(f.base(P).offset(TetherSite.AIRLOCK_CLIP)),TetherBlock.Kind.CLIP),"a ring for the line in the airlock");})
+            .thenIdle(Tether.OUTER_OPENS+20)
+            .thenExecute(()->{h.assertTrue(kind(f,TetherSite.OUTER_HATCH,TetherBlock.Kind.HATCH)&&!f.own(p[0],P).getBoolean("Clipped"),"not clipped on, the outer hatch stays shut");
+                var ring=f.base(P).offset(TetherSite.AIRLOCK_CLIP);h.assertTrue(Tether.use(p[0],ring,f.level(P).getBlockState(ring))&&f.own(p[0],P).getBoolean("Clipped"),"a hand on the ring: clipped on");
+                h.assertFalse(Tether.use(p[0],ring,f.level(P).getBlockState(ring)),"clipping on again does nothing");})
+            .thenIdle(Tether.OUTER_OPENS+2).thenExecute(()->h.assertTrue(kind(f,TetherSite.OUTER_HATCH,TetherBlock.Kind.HATCH_OPEN),"clipped on, the outer hatch opens")));
     }
 
     /** A hand on the inner hatch: the reader is in the airlock, the inner hatch shut behind them, committed and held; a little later the
@@ -602,6 +619,28 @@ public final class TetherTests {
                 h.assertFalse(useClip(f,p[0]),"a second hand does nothing");h.assertTrue(f.own(p[0],P).getLong("ReelAt")==at[0],"the reel is not begun again");}));
     }
 
+    /** The owner: "Tether doesn't seem to complete properly." The second line was one block on the west rail that nothing pointed to,
+     *  and the only thing at the end of the walk to put a hand on was the far hatch, which said it would not open. Now the checklist
+     *  says to take the second line, the reader is told where it is when they come to the far hatch, there is a clip on each rail, and a
+     *  hand on the far hatch itself finds the line. */
+    @GameTest(template="empty",batch="tether_the_end_of_the_walk_is_found",timeoutTicks=4000)
+    public static void theEndOfTheWalkIsFound(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{
+                var text=TetherTexts.source().toString()+java.util.Objects.toString(TetherTexts.source().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT));
+                h.assertTrue(text.contains("second line"),"the checklist says to take the second line at the far hatch");
+                p[0]=f.player("tether_end_a",P);commit(f,p[0]);}).thenIdle(Tether.OUTER_OPENS+2)
+            .thenExecute(()->{f.at(p[0],P,1.5,0,-132.5);}).thenIdle(2)
+            .thenExecute(()->{h.assertTrue(Tether.beat(p[0])==3,"by the far hatch");h.assertTrue(f.own(p[0],P).getBoolean("ToldLine"),"told where the second line is");
+                var b=LiteraryVignettes.base(p[0],P);var east=b.offset(TetherSite.RAIL_EAST_X,0,TetherSite.SECOND_CLIP.getZ());
+                h.assertTrue(TetherBlock.is(f.level(P).getBlockState(east),TetherBlock.Kind.CLIP),"a clip on the east rail too");
+                h.assertTrue(Tether.use(p[0],east,f.level(P).getBlockState(east))&&Tether.beat(p[0])==4,"a hand on the east clip takes the line");})
+            .thenExecute(()->{p[1]=f.player("tether_end_b",P);commit(f,p[1]);}).thenIdle(Tether.OUTER_OPENS+2)
+            .thenExecute(()->{f.at(p[1],P,.5,0,-133.5);}).thenIdle(2)
+            .thenExecute(()->{var b=LiteraryVignettes.base(p[1],P);
+                h.assertTrue(Tether.farHatch(p[1],b.offset(TetherSite.FAR_HATCH))&&Tether.beat(p[1])==4,"a hand on the far hatch finds the line");}));
+    }
+
     /** The suit far out on the line at first, then at arm's length on it, facing the reader: theirs, seen by them alone; and its way in
      * is clear of the station. */
     @GameTest(template="empty",batch="tether_the_suit_comes_in_on_the_line",timeoutTicks=4000)
@@ -685,8 +724,8 @@ public final class TetherTests {
     /** What the reader's own client is told about their Tether crosses whole, with a reel running and with none. */
     @GameTest(template="empty",batch="tether_the_state_payload_round_trips",timeoutTicks=200)
     public static void theStatePayloadRoundTrips(GameTestHelper h){
-        var reeling=new io.github.knaitoe.theoldesthouse.network.TetherPayload(4,true,123,new PortraitProfile(UUID.randomUUID(),"someone","texture","signature").encode());
-        var none=new io.github.knaitoe.theoldesthouse.network.TetherPayload(0,false,-1,"");
+        var reeling=new io.github.knaitoe.theoldesthouse.network.TetherPayload(4,true,true,123,new PortraitProfile(UUID.randomUUID(),"someone","texture","signature").encode());
+        var none=new io.github.knaitoe.theoldesthouse.network.TetherPayload(0,false,false,-1,"");
         var buf=io.netty.buffer.Unpooled.buffer();
         try{for(var x:List.of(reeling,none)){io.github.knaitoe.theoldesthouse.network.TetherPayload.STREAM_CODEC.encode(buf,x);
             h.assertTrue(io.github.knaitoe.theoldesthouse.network.TetherPayload.STREAM_CODEC.decode(buf).equals(x),"the reader's state crosses whole: "+x);}}

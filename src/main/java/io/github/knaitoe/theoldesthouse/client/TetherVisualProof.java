@@ -31,11 +31,18 @@ public final class TetherVisualProof extends Screen {
     @Override public void render(GuiGraphics g,int x,int y,float delta){
         var mc=Minecraft.getInstance();g.fill(0,0,width,height,0xFF101216);
         g.drawString(font,"The suit on the second line | the running player as its wearer",10,10,0xFFE6DFCF,false);
-        String[] titles={"Coming in: clear glass","At arm's length","From the side","From behind","The visor, close"};
+        String[] titles={"Coming in: clear glass","At arm's length","From the side","From behind","The visor, close","The line"};
         int cells=titles.length,cw=(width-20)/cells;
         for(int i=0;i<cells;i++){
             int left=10+i*cw;g.fill(left,26,left+cw-8,height-14,0xFF1C2028);g.drawString(font,titles[i],left+5,32,0xFFE6DFCF,false);
             g.flush();var pose=g.pose();pose.pushPose();
+            if(i==5){
+                // The reader's line as it is drawn on the hull: from the harness ring, sagging, to the rail.
+                pose.translate(left+cw/2F-4,height/2F,120);float k=cw*.4F;pose.scale(k,-k,k);pose.mulPose(Axis.YP.rotationDegrees(25));
+                var buffers=mc.renderBuffers().bufferSource();var type=net.minecraft.client.renderer.RenderType.entityCutoutNoCull(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS);
+                TetherClient.cord(buffers.getBuffer(type),pose.last(),net.minecraft.world.phys.Vec3.ZERO,TetherClient.sagging(new net.minecraft.world.phys.Vec3(-1,.6,0),new net.minecraft.world.phys.Vec3(1,-.2,0),.45),TetherClient.cordSprite(mc),false);
+                buffers.endBatch(type);pose.popPose();continue;
+            }
             boolean close=i==4;float scale=close?cw*1.9F:cw*.55F;
             pose.translate(left+cw/2F-4,close?height*1.62F:height-34,120);pose.scale(scale,scale,-scale);pose.mulPose(Axis.ZP.rotationDegrees(180));
             pose.mulPose(Axis.YP.rotationDegrees(i==2?90:i==3?180:i==4?0:20));
