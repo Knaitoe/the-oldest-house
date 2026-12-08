@@ -34,7 +34,7 @@ public final class CollectionTexts {
         LATCH="The panel has a latch.",NOT_NOW="Somebody is coming back down the path.",DARK="Behind the panel it is dark. A light in there shows nothing.",
         REACH="You reach in. There is something in there: a hand, or a collar, or a sleeve. You cannot properly see it.",
         PULL="Pull.",LET_GO="Let go.",OUT="Something comes out past you, into the dark of the street.",STAYS="You let go. It stays where it is.",
-        ONCE="Nothing in there comes to your hand now.",STOPPED="The truck does not move on. The collectors stand by the cab. The engine runs.",
+        ONCE="Nothing in there comes to your hand now.",GONE="The panel is not where your hand was. Nothing comes.",SHUT_ALREADY="The window is shut. Nobody is there to answer.",STOPPED="The truck does not move on. The collectors stand by the cab. The engine runs.",
         NOTICE="WASTE COLLECTION. Collections on this street now take place at night.";
     /** What answers each house from inside the truck when the hopper closes, number 1 to number 7. */
     public static final String[] ANSWERS={

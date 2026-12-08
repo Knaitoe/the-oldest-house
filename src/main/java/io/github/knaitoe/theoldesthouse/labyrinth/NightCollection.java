@@ -81,7 +81,7 @@ public final class NightCollection {
     /** How long the street waits empty before it is put back. */
     public static final int RESET=2400;
     /** How near the truck a reader hears what answers; how near a collector before he waits; how long he looks. */
-    public static final double HEAR=8,MIND=2;
+    public static final double HEAR=8,MIND=2,REACH=4.5;
     public static final int STARE=20;
     /** The two exchanges: number 4's window, and a hand in the dark behind a panel. */
     public static final String WINDOW_TALK="collection_window",PANEL_TALK="collection_panel";
@@ -233,7 +233,7 @@ public final class NightCollection {
     /** The truck standing at a stop: its cells filled, its panels blocks a hand can find, their pictures put away. */
     static void park(ServerLevel l,BlockPos b,CompoundTag t,int k){
         var panels=List.of(CollectionSite.panel(k,0),CollectionSite.panel(k,1));
-        for(var c:CollectionSite.footprint(k)){var at=b.offset(c);if(!l.getEntitiesOfClass(ServerPlayer.class,new AABB(at)).isEmpty())continue;
+        for(var c:CollectionSite.footprint(k)){var at=b.offset(c);if(Occupancy.anyone(l,at))continue;
             var s=l.getBlockState(at);if(!s.isAir()&&!s.is(Blocks.BARRIER)&&!CollectionBlock.is(s,CollectionBlock.Kind.PANEL))continue;
             l.setBlock(at,panels.contains(c)?CollectionBlock.of(CollectionBlock.Kind.PANEL,net.minecraft.core.Direction.NORTH,0):Blocks.BARRIER.defaultBlockState(),Block.UPDATE_CLIENTS);}
         var parts=truck(l,t);if(parts.size()==PARTS.size()){restate(parts.get(PANEL0),Blocks.AIR.defaultBlockState());restate(parts.get(PANEL1),Blocks.AIR.defaultBlockState());}
@@ -298,6 +298,9 @@ public final class NightCollection {
             nose=Math.max(target,nose-DRIVE);t.putDouble("Nose",nose);moveTruck(l,b,t);collectors(l,b,t,group);
             if(nose<=target){
                 if(k>=CollectionSite.HOUSES){clearTruck(l,t);t.putBoolean("Gone",true);for(int p:new int[]{FIRST,SECOND}){var a=collector(l,b,p);if(a!=null)a.discard();}return;}
+                // Nobody is parked on: with anyone where it stands, it waits short of the stop, its engine running, until they step out.
+                var cells=new ArrayList<BlockPos>();for(var c:CollectionSite.footprint(k))cells.add(b.offset(c));
+                if(Occupancy.anyone(l,cells)){if(tick%40==0)for(var q:group){var at=origin(b,nose);if(q.position().distanceTo(at)<24)heard(q,at.add(0,1,0),SoundEvents.MINECART_INSIDE,.5F,.5F);}return;}
                 t.putBoolean("AtStop",true);t.putDouble("Clock",0);t.putInt("Fired",0);t.putInt("Panels",0);t.putInt("Released",0);park(l,b,t,k);}
             return;
         }
@@ -400,9 +403,9 @@ public final class NightCollection {
     static @Nullable SoundEvent answerSound(int k){return switch(k){case 0->SoundEvents.PANDA_SNEEZE;case 1->SoundEvents.WOLF_WHINE;case 3->SoundEvents.LEVER_CLICK;case 5->SoundEvents.CAT_STRAY_AMBIENT;default->null;};}
 
     // ------------------------------------------------------------------------------------------------ the panels
-    static void shutPanels(ServerLevel l,BlockPos b,CompoundTag t,int k){
+    public static void shutPanels(ServerLevel l,BlockPos b,CompoundTag t,int k){
         for(int w=0;w<2;w++){var at=b.offset(CollectionSite.panel(k,w));if(CollectionBlock.is(l.getBlockState(at),CollectionBlock.Kind.PANEL))l.setBlock(at,CollectionBlock.of(CollectionBlock.Kind.PANEL,net.minecraft.core.Direction.NORTH,0),Block.UPDATE_CLIENTS);}
-        t.putInt("Panels",0);
+        t.putInt("Panels",0);t.putInt("PanelEpoch",t.getInt("PanelEpoch")+1);
         for(var q:l.players())if(q.position().distanceTo(at(b,CollectionSite.hopper(k)))<16)heard((ServerPlayer)q,at(b,Vec3.atCenterOf(CollectionSite.panel(k,0))),SoundEvents.IRON_TRAPDOOR_CLOSE,.8F,.8F);
     }
     /** A hand on a panel: shut, it opens while both collectors are up the path; open, the reader reaches in. */
@@ -410,19 +413,28 @@ public final class NightCollection {
         int k=t.getInt("Stop");var at=b.offset(CollectionSite.panel(k,which));var l=p.serverLevel();
         if((t.getInt("Panels")&bit(which))==0){
             var pos=where(t);if(t.getBoolean("Halted")||!upThePath(pos[0])||!upThePath(pos[1])){cue(p,CollectionTexts.LATCH);return true;}
-            t.putInt("Panels",t.getInt("Panels")|bit(which));l.setBlock(at,CollectionBlock.of(CollectionBlock.Kind.PANEL,net.minecraft.core.Direction.NORTH,1),Block.UPDATE_CLIENTS);
+            t.putInt("Panels",t.getInt("Panels")|bit(which));t.putInt("PanelEpoch",t.getInt("PanelEpoch")+1);l.setBlock(at,CollectionBlock.of(CollectionBlock.Kind.PANEL,net.minecraft.core.Direction.NORTH,1),Block.UPDATE_CLIENTS);
             heard(p,Vec3.atCenterOf(at),SoundEvents.IRON_TRAPDOOR_OPEN,.7F,.8F);
             own.putInt("Opened",own.getInt("Opened")+1);t.putString("OpenedBy",p.getStringUUID());
             cue(p,CollectionTexts.DARK);say(p,CollectionTexts.ANSWERS[k]);return true;
         }
         if((t.getInt("Released")&bit(which))!=0){cue(p,CollectionTexts.ONCE);return true;}
         Talk.begin(p,PANEL_TALK,"");Talk.line(p,"",CollectionTexts.REACH);
-        Talk.ask(p,Talk.act(CollectionTexts.PULL,q->{Talk.close(q);pull(q,which);}),Talk.act(CollectionTexts.LET_GO,q->{Talk.close(q);cue(q,CollectionTexts.STAYS);}));
+        // The reply is bound to this evening, this stop and this opening of the panel; a late one after any of them has passed brings nothing.
+        String run=run(t);int epoch=t.getInt("PanelEpoch");
+        Talk.ask(p,Talk.act(CollectionTexts.PULL,q->{Talk.close(q);pull(q,which,run,k,epoch);}),Talk.act(CollectionTexts.LET_GO,q->{Talk.close(q);cue(q,CollectionTexts.STAYS);}));
         return true;
     }
     /** Something pulled out: it goes past into the dark, a porch light comes on, the reader keeps a thing from it, and the truck will stop for good. */
-    public static void pull(ServerPlayer q,int which){
-        var b=base(q);if(b==null)return;var t=world(q.server);if(!t.getBoolean("AtStop")||(t.getInt("Panels")&bit(which))==0)return;
+    public static void pull(ServerPlayer q,int which){var t=world(q.server);pull(q,which,run(t),t.getInt("Stop"),t.getInt("PanelEpoch"));}
+    /** Whether a reply made at a panel still holds: the same evening and stop, the panel not shut since, the reader alive and at it. */
+    static boolean still(ServerPlayer q,BlockPos b,CompoundTag t,int which,String run,int stop,int epoch){
+        if(!q.isAlive()||!run.equals(t.getString("Run"))||t.getInt("Stop")!=stop||t.getInt("PanelEpoch")!=epoch||t.getBoolean("Halted"))return false;
+        return q.position().distanceTo(Vec3.atCenterOf(b.offset(CollectionSite.panel(stop,which))))<=REACH;
+    }
+    static String run(CompoundTag t){if(!t.contains("Run"))t.putString("Run",UUID.randomUUID().toString());return t.getString("Run");}
+    static void pull(ServerPlayer q,int which,String run,int stop,int epoch){
+        var b=base(q);if(b==null)return;var t=world(q.server);if(!t.getBoolean("AtStop")||(t.getInt("Panels")&bit(which))==0||!still(q,b,t,which,run,stop,epoch)){cue(q,CollectionTexts.GONE);return;}
         // Somebody else pulled first: nothing comes to this hand.
         if((t.getInt("Released")&bit(which))!=0){cue(q,CollectionTexts.ONCE);return;}
         int k=t.getInt("Stop");var l=q.serverLevel();
@@ -451,11 +463,14 @@ public final class NightCollection {
         heard(q,Vec3.atCenterOf(b.offset(CollectionSite.WINDOW)),SoundEvents.WOODEN_TRAPDOOR_OPEN,.7F,.8F);
         var own=own(q);own.putBoolean("Asked",true);save(q,own);
         Talk.begin(q,WINDOW_TALK,CollectionTexts.UPSTAIRS);Talk.line(q,CollectionTexts.UPSTAIRS,CollectionTexts.VOICE);
-        Talk.ask(q,Talk.reply(CollectionTexts.ALL_RIGHT,p->answered(p,"yes",CollectionTexts.THANKS)),Talk.reply(CollectionTexts.WHICH,p->answered(p,"which",CollectionTexts.WHICH_ONES)),
-            Talk.act(CollectionTexts.WALK_ON,p->answered(p,"no",null)));
+        String run=run(t);
+        Talk.ask(q,Talk.reply(CollectionTexts.ALL_RIGHT,p->answered(p,run,"yes",CollectionTexts.THANKS)),Talk.reply(CollectionTexts.WHICH,p->answered(p,run,"which",CollectionTexts.WHICH_ONES)),
+            Talk.act(CollectionTexts.WALK_ON,p->answered(p,run,"no",null)));
     }
-    static void answered(ServerPlayer p,String how,@Nullable String reply){
-        Talk.close(p);var own=own(p);own.putString("Answered",how);save(p,own);if(reply!=null)say(p,reply);cue(p,CollectionTexts.SHUTS);
+    static void answered(ServerPlayer p,String run,String how,@Nullable String reply){
+        Talk.close(p);
+        // An answer to a window already shut, or asked on an earlier evening, goes to nobody.
+        var now=world(p.server);if(!run.equals(now.getString("Run"))||now.getInt("Shut")<=0||!p.getStringUUID().equals(now.getString("AskedBy"))){cue(p,CollectionTexts.SHUT_ALREADY);return;}var own=own(p);own.putString("Answered",how);save(p,own);if(reply!=null)say(p,reply);cue(p,CollectionTexts.SHUTS);
         var b=base(p);if(b!=null){CollectionSite.window(p.serverLevel(),b,0);edit(p.server,t->t.putInt("Shut",0));}
     }
     /** Bins being wheeled: each follows its reader; one whose reader has gone goes back where it was taken from. */

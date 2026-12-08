@@ -76,6 +76,8 @@ public final class NightCollectionTests {
     @AfterBatch(batch="collection_panel") public static void done7(ServerLevel l){close();}
     @AfterBatch(batch="collection_walked") public static void done8(ServerLevel l){close();}
     @AfterBatch(batch="collection_two_panel") public static void done9(ServerLevel l){close();}
+    @AfterBatch(batch="collection_bound") public static void done10(ServerLevel l){close();}
+    @AfterBatch(batch="collection_parked") public static void done11(ServerLevel l){close();}
 
     /** The place, its notice and its account, its door, and the depth and the yard it is dealt from. */
     @GameTest(template="empty",batch="collection_wired",timeoutTicks=400)
@@ -255,5 +257,42 @@ public final class NightCollectionTests {
                     h.assertTrue(f.own(p[0],P).getBoolean("Seen")&&!f.own(p[1],P).getBoolean("Seen"),"only they were seen");
                     var own=f.own(p[1],P);own.putBoolean("Seen",true);
                     h.assertTrue(text(CollectionTexts.account("collection_bystander",own)).contains("a panel somebody had left open"),"a reader who never opened it is not said to have");});});
+    }
+
+    /**
+     * A reply belongs to the panel it was offered at: walked away from, or shut and opened again by someone else meanwhile, a late
+     * "Pull" brings nothing out and does not stop the truck.
+     */
+    @GameTest(template="empty",batch="collection_bound",timeoutTicks=4000)
+    public static void aLatePullAtAPanelNoLongerInReachBringsNothing(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};double up=NightCollection.bothUp(0);
+        built(h,f,s->{var q=toStop(h,f,s.thenExecute(()->{p[0]=f.player("collection_late",P);p[1]=f.player("collection_other",P);watch(p[0],0);watch(p[1],0);}),0)
+                .thenExecute(()->stand(p[0],CollectionSite.panel(0,0).getX()+.5,0,-7.5));
+            return clock(f,q,up+1).thenIdle(1).thenExecute(()->{
+                h.assertTrue(hand(p[0],CollectionSite.panel(0,0))&&hand(p[0],CollectionSite.panel(0,0))&&Talk.waiting(p[0],NightCollection.PANEL_TALK),"open, and a hand in");
+                stand(p[0],CollectionSite.path(0)+14,0,-8.5);Talk.choose(p[0],CollectionTexts.PULL);
+                h.assertTrue(f.own(p[0],P).getInt("Pulled")==0&&!world(f).getBoolean("Halt"),"pulled from up the street: nothing");
+                stand(p[0],CollectionSite.panel(0,0).getX()+.5,0,-7.5);
+                h.assertTrue(hand(p[0],CollectionSite.panel(0,0))&&Talk.waiting(p[0],NightCollection.PANEL_TALK),"back, and a hand in again");
+                NightCollection.edit(f.in.getServer(),t->NightCollection.shutPanels(f.level(P),f.base(P),t,0));
+                stand(p[1],CollectionSite.panel(0,0).getX()+.5,0,-7.5);
+                h.assertTrue(hand(p[1],CollectionSite.panel(0,0))&&CollectionBlock.stage(at(f,CollectionSite.panel(0,0)))==1,"shut, and opened again by the other");
+                Talk.choose(p[0],CollectionTexts.PULL);
+                h.assertTrue(f.own(p[0],P).getInt("Pulled")==0&&!world(f).getBoolean("Halt"),"the first reader's old reply brings nothing");});});
+    }
+
+    /** The truck does not park on anyone: with a reader where it stands at a stop, it waits by the kerb until they step out. */
+    @GameTest(template="empty",batch="collection_parked",timeoutTicks=3000)
+    public static void theTruckDoesNotParkOnAnyone(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};BlockPos[] cell={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("collection_road",P);
+                for(var c:CollectionSite.footprint(0))if(!CollectionSite.panel(0,0).equals(c)&&!CollectionSite.panel(0,1).equals(c)&&(cell[0]==null||c.getY()<cell[0].getY()))cell[0]=c;
+                stand(p[0],cell[0].getX()+.5,cell[0].getY(),cell[0].getZ()+.5);p[0].setNoGravity(true);
+                NightCollection.edit(f.in.getServer(),t->{t.putInt("Stop",0);t.putBoolean("AtStop",false);t.putBoolean("Going",true);t.putDouble("Nose",CollectionSite.stopNose(0)+NightCollection.DRIVE/2);});})
+            .thenIdle(60)
+            .thenExecute(()->{h.assertTrue(!world(f).getBoolean("AtStop")&&!at(f,cell[0]).is(net.minecraft.world.level.block.Blocks.BARRIER),"it does not park on them: stop "+world(f).getInt("Stop")+" at "+world(f).getBoolean("AtStop")+" nose "+world(f).getDouble("Nose"));
+                stand(p[0],CollectionSite.path(0)+5.5,0,-8.5);})
+            .thenWaitUntil(()->h.assertTrue(world(f).getBoolean("AtStop")&&world(f).getInt("Stop")==0,"it parks once they are out of the way: stop "+world(f).getInt("Stop")))
+            .thenExecute(()->{for(var c:CollectionSite.footprint(0))h.assertTrue(at(f,c).is(net.minecraft.world.level.block.Blocks.BARRIER)||CollectionBlock.is(at(f,c),CollectionBlock.Kind.PANEL),"the whole truck is solid: "+c);}));
     }
 }
