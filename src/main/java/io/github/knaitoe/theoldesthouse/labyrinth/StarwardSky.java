@@ -42,7 +42,7 @@ public final class StarwardSky {
     }
 
     /** Where the record holder's name is written: ahead of a reader going along the course (north), well up the sky. */
-    public static final Vec3 WRITTEN=new Vec3(0,.62,-1).normalize();
+    public static final Vec3 WRITTEN=new Vec3(0,.85,-1).normalize();
     /** The widest the name runs across the sky, and the most a star of it is apart from the next, in degrees. */
     public static final float WRITTEN_WIDE=64,WRITTEN_CELL=1.6F;
     /**

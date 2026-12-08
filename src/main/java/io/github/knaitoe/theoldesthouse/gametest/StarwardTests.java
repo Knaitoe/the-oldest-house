@@ -74,9 +74,10 @@ public final class StarwardTests {
         double firstX=0;int n=0;for(int i=0;i<both.length;i+=4)if(both[i+3]==1&&i/4<countLit('L')){firstX+=both[i];n++;}
         double restX=0;int m=0;for(int i=0;i<both.length;i+=4)if(both[i+3]==1&&i/4>=countLit('L')&&i/4<countLit('L')+countLit('I')){restX+=both[i];m++;}
         h.assertTrue(firstX/n<restX/m,"the first letter is to the left: "+firstX/n+" "+restX/m+" ("+first.length+")");
-        var wide=StarwardSky.writing("ABCDEFGHIJKLMNOP",0);double l=1e9,r=-1e9;
-        for(int i=0;i<wide.length;i+=4)if(wide[i+3]==1){double a=Math.toDegrees(Math.atan2(wide[i],-wide[i+2]));l=Math.min(l,a);r=Math.max(r,a);}
-        h.assertTrue(r-l<=StarwardSky.WRITTEN_WIDE+2,"a long name still fits across the sky: "+(r-l));
+        var wide=StarwardSky.writing("ABCDEFGHIJKLMNOP",0);int west=-1,east=-1;
+        for(int i=0;i<wide.length;i+=4)if(wide[i+3]==1){if(west<0||wide[i]<wide[west])west=i;if(east<0||wide[i]>wide[east])east=i;}
+        double across=Math.toDegrees(Math.acos(new Vec3(wide[west],wide[west+1],wide[west+2]).dot(new Vec3(wide[east],wide[east+1],wide[east+2]))));
+        h.assertTrue(across<=StarwardSky.WRITTEN_WIDE+2,"a long name still fits across the sky: "+across+" degrees");
         var d=new LabyrinthData();
         h.assertTrue(Starward.record(d).name().isEmpty(),"no record before a run");
         var p=new io.github.knaitoe.theoldesthouse.network.StarwardPayload("Ab_9",1286);var buf=io.netty.buffer.Unpooled.buffer();
