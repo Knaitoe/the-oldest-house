@@ -72,6 +72,12 @@ It is dealt from return depth 16. It is a Witness source of the survival kind: p
   it. A shut door has no handle on that side, and a locked end door stays locked.
   Going through a door a friend holds is let it hold the door, with the friend named. The holder's ending, held it for someone, is set
   at the same moment.
+- One figure, not one each (repair plan OP-06, optional, decided against). There is a single figure, standing in one place that every
+  reader sees, each in their own skin. It holds one door at a time, for the first reader it offers itself to, and once a reader has
+  gone through that door it is gone for everyone. A second reader in another carriage sees it holding a door that is not theirs, and
+  is never offered one. Giving each reader a double of their own would mean figures hidden from some readers and shown to others, and
+  doors that are open for one reader and shut for another. The shared figure keeps the doors, the timetable and the endings the same
+  for every reader, which the plan's acceptance asks for.
 
 ## Wiring
 
