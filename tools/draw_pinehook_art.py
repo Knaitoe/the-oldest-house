@@ -61,22 +61,21 @@ def stereo(on):
     return im
 
 
-FLICK = 24  # frames in each film's loop, three ticks a frame
-SCALE = 4   # the playing set is drawn at four times the cabin's resolution, so the films have room
+FLICK = 48  # frames in each film, four ticks a frame: about ten seconds, then it plays again
+SCREEN = (40, 28)  # the picture, at four times the cabin's resolution over the set's screen (3..13 by 3..10)
 
 
 def flick(state):
-    """0.4.811 (the owner: "Try to animate actual short flicks there, similar to how the jaws parody worked?"): a film playing, a
-    looping clip of FLICK frames, stacked for the game's texture animation. Casey's film: a wedding, the groom carrying the cake trips,
-    goes face first into it, the bride doubled up laughing, confetti. The rented film: a girl on a lake shore at night, a masked figure
-    coming up behind her, the knife, her scream (the screen goes white), black. Each frame through an old tape: a rolling bar, snow."""
+    """0.4.811 (the owner: "Try to animate actual short flicks there, similar to how the jaws parody worked?"): a film's picture, FLICK
+    frames stacked top to bottom, drawn over the set's screen by client.PinehookFilm on the level's clock, so everyone in the cabin sees
+    the same frame and hears its cues (tools/generate_pinehook_audio.py) together. Casey's film: a wedding, the groom crossing with
+    the cake trips, goes face first into it, the bride doubled up laughing, confetti. The rented film: a girl on a lake shore at night,
+    a masked figure coming up behind her, the knife, her scream (the screen goes white and red), black. Each frame through an old tape:
+    a pale bar rolling down, and snow. client.PinehookFilm's cue frames follow these."""
     from PIL import ImageDraw
-    base = tv(0).resize((16 * SCALE, 16 * SCALE), Image.NEAREST)
-    strip = Image.new('RGBA', (16 * SCALE, 16 * SCALE * FLICK))
-    x0, y0, x1, y1 = 3 * SCALE, 3 * SCALE, 13 * SCALE, 10 * SCALE  # the screen, exclusive
-    W, H = x1 - x0, y1 - y0
+    W, H = SCREEN
+    strip = Image.new('RGBA', (W, H * FLICK))
     for f in range(FLICK):
-        im = base.copy()
         scr = Image.new('RGBA', (W, H))
         d = ImageDraw.Draw(scr)
 
@@ -91,48 +90,50 @@ def flick(state):
             for k in range(0, W, 8):
                 d.line((k, 0, k, H - 9), fill='#dccab0')
             d.rectangle((24, H - 14, 36, H - 8), fill='#f4f0e8')     # the table
-            cake = f < 12
-            if cake:
+            if f < 24:
                 d.rectangle((28, H - 20, 33, H - 15), fill='#f8f4ec'); d.rectangle((29, H - 23, 32, H - 21), fill='#f8f4ec')
+                d.point((30, H - 24), fill='#e85a7a')
             else:
                 d.ellipse((24, H - 18, 38, H - 13), fill='#f8f4ec')       # flattened
-                for k in range(6):
+                for k in range(8):
                     d.point(((f * 7 + k * 11) % W, (f * 5 + k * 9) % (H - 10)), fill=['#e85a7a', '#5aa8e8', '#f0d040'][k % 3])
-            bride_lean = 0 if f < 13 else (2 if f % 2 else 1)
-            person(40, H - 8, '#fafafa', legs='#fafafa', lean=-bride_lean)
-            if f >= 13:
-                d.rectangle((38 - bride_lean, H - 21, 39 - bride_lean, H - 20), fill='#5a3a3a')  # laughing
-            gx = min(6 + f * 2, 26)
-            if f < 9:
-                person(gx, H - 8, '#2a2a34')
-            elif f < 12:
-                person(gx + (f - 9) * 2, H - 8 + (f - 9), '#2a2a34', lean=3 * (f - 8))
+            lean = 0 if f < 26 else (2 if (f // 2) % 2 else 1)
+            person(40, H - 8, '#ffffff', head='#f0d0b0', legs='#ffffff', lean=-lean)
+            d.line((38 - lean, H - 20, 38 - lean, H - 13), fill='#d8d0e8')  # the veil
+            if f >= 26:
+                d.rectangle((39 - lean, H - 18, 40 - lean, H - 18), fill='#5a3a3a')  # laughing
+            gx = min(4 + f, 26)
+            if f < 18:
+                person(gx, H - 8, '#2a2a34', legs='#2a2a34' if f % 4 < 2 else '#3a3a44')
+            elif f < 24:
+                person(gx + (f - 18), H - 8 + (f - 18) // 2, '#2a2a34', lean=f - 17)
             else:
                 d.rectangle((22, H - 12, 34, H - 9), fill='#2a2a34'); d.rectangle((33, H - 13, 36, H - 10), fill='#f8f4ec')
         else:
-            if 18 <= f < 21:
+            if 36 <= f < 42:
                 d.rectangle((0, 0, W, H), fill='#f4f4f0' if f % 2 == 0 else '#c83a2a')
-            elif f >= 21:
+            elif f >= 42:
                 d.rectangle((0, 0, W, H), fill='#060608')
-                if f == 22:
+                if f in (44, 45):
                     d.line((W // 2 - 6, H // 2, W // 2 + 6, H // 2), fill='#b81e1e')
             else:
                 d.rectangle((0, 0, W, H), fill='#141c2c')
                 d.ellipse((W - 9, 2, W - 4, 7), fill='#d8dce0')      # the moon
                 d.rectangle((0, H - 9, W, H), fill='#0c1420')        # the lake
-                d.line((W - 9, H - 7, W - 4, H - 7), fill='#5a6a80')
+                d.line((W - 9, H - 7 + (f // 6) % 2, W - 4, H - 7 + (f // 6) % 2), fill='#5a6a80')
                 d.polygon([(2, H - 9), (8, H - 16), (14, H - 9)], fill='#08080c')  # the cabin
-                gx = 18 + min(f, 12)
+                gx = 18 + min(f // 2, 12)
                 person(gx, H - 9, '#c8a0b0', head='#f0d0b0')
-                if f >= 6:
-                    mx = 2 + (f - 6) * 2 if f < 14 else gx - 5
+                if f >= 12:
+                    mx = 2 + (f - 12) if f < 28 else gx - 5
                     person(mx, H - 9, '#3a3c34', head='#d8d2c0')
-                    if f >= 14:
+                    if f >= 28:
                         d.line((mx + 2, H - 22, mx + 2, H - 17), fill='#e8e8f0')  # the knife, raised
-                        d.rectangle((gx - 1, H - 18, gx, H - 17), fill='#1a0a0a')  # her mouth
+                    if f >= 30:
+                        d.rectangle((gx - 1, H - 18, gx, H - 17), fill='#1a0a0a')  # she turns, her mouth open
         # The tape: a pale bar rolling down, and snow.
         rnd = random.Random(6410 + state * 100 + f)
-        bar = (f * 3) % (H + 6) - 3
+        bar = (f * 2) % (H + 6) - 3
         for y in range(H):
             for x in range(W):
                 c = scr.getpixel((x, y))
@@ -141,12 +142,7 @@ def flick(state):
                 if rnd.random() < .03:
                     g = rnd.randint(150, 235); c = (g, g, g, 255)
                 scr.putpixel((x, y), c)
-        im.paste(scr, (x0, y0))
-        dot_lit = (12 * SCALE, 13 * SCALE)
-        for dx in range(SCALE):
-            for dy in range(SCALE):
-                im.putpixel((dot_lit[0] + dx, dot_lit[1] + dy), (0xa8, 0x30, 0x20, 255))
-        strip.paste(im, (0, f * 16 * SCALE))
+        strip.paste(scr, (0, f * H))
     return strip
 
 
@@ -662,7 +658,7 @@ ITEMS = {'pinehook_cooler': (item_cooler, 'Cooler'), 'pinehook_camera': (item_ca
 def textures():
     t = {'oak': oak(), 'steel': steel(), 'canvas': canvas(), 'white': white(), 'black': black(), 'cooler': cooler(), 'tapes': tapes()}
     t.update({f'stereo_{n}': stereo(n == 1) for n in range(2)})
-    t.update({f'tv_{n}': tv(n) if n == 0 else flick(n) for n in range(3)})
+    t.update({f'tv_{n}': tv(n) for n in range(3)})
     t.update({f'breaker_{n}': breaker(n == 1) for n in range(2)})
     t.update({f'lamp_{n}': lamp(n) for n in range(2)})
     t.update({f'stove_{n}': stove(n) for n in range(3)})
@@ -727,11 +723,19 @@ def fitting_models():
     m['boat_bow_2'] = model(bow + [element([5, 7, 4], [11, 7.5, 15], {'all': 'h', 'up': 'p'})], {'h': 'hull', 'p': 'paddle'}, 'hull')
     # The owner: "water sucking the boat in lol". The hull sat below the lake's surface in a dry cell. It now floats: its bottom just under
     # the waterline and its gunwales standing clear, in a cell that holds the lake's water round it.
+    # The hull's elements are shared between the boat's models: each is lifted once (0.4.811: lifted once per model, the stern rose
+    # 24 and past the top of what a model may hold, and the game drew the boat as missing).
+    lifted = set()
     for k, v in m.items():
         if k.startswith('boat_'):
             for e in v['elements']:
-                e['from'][1] += 6
-                e['to'][1] += 6
+                if id(e) not in lifted:
+                    lifted.add(id(e))
+                    e['from'][1] += 6
+                    e['to'][1] += 6
+    for k, v in m.items():
+        for e in v['elements']:
+            assert all(-16 <= c <= 32 for c in e['from'] + e['to']), (k, e)
     m['brace_0'] = model([element([7, 0, 12], [9, 16, 14], {'all': 't'})], {'t': 'timber'}, 'timber')
     m['brace_1'] = model([element([0, 6, 0], [16, 10, 3], {'all': 't'}), element([-6, 6, 0], [0, 10, 3], {'all': 't'}), element([16, 6, 0], [22, 10, 3], {'all': 't'})], {'t': 'timber'}, 'timber')
     m['gate_0'] = model([element([0, 0, 6], [16, 16, 10], {'all': 'g'})], {'g': 'gate'}, 'gate')
@@ -765,9 +769,6 @@ FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 def files():
     out = {f'models/block/pinehook/{k}.json': v for k, v in fitting_models().items()}
-    # The films play, three ticks a frame.
-    for n in (1, 2):
-        out[f'textures/block/pinehook/tv_{n}.png.mcmeta'] = {'animation': {'frametime': 3, 'interpolate': False}}
     variants = {}
     for kind in KINDS:
         for facing, y in FACING_Y.items():
@@ -797,13 +798,21 @@ def main():
         for tex in obj['textures'].values():
             assert f'block/pinehook/{tex.split("pinehook/")[1]}.png' in images, (key, tex)
     for rel, im in images.items():
-        assert im.size == (16, 16) or rel.split('/')[-1] in ('tv_1.png', 'tv_2.png') and im.size == (16 * SCALE, 16 * SCALE * FLICK), rel
+        assert im.size == (16, 16), rel
         path = A / 'textures' / rel
         if check:
             with Image.open(path) as actual:
                 assert actual.convert('RGBA').tobytes() == im.tobytes(), rel
         else:
             path.parent.mkdir(parents=True, exist_ok=True); im.save(path, optimize=True)
+    for n in (1, 2):
+        strip = flick(n); path = A / f'textures/movie/pinehook_film_{n}.png'
+        assert strip.size == (SCREEN[0], SCREEN[1] * FLICK)
+        if check:
+            with Image.open(path) as actual:
+                assert actual.convert('RGBA').tobytes() == strip.tobytes(), path
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True); strip.save(path, optimize=True)
     for rel, obj in data.items():
         path = A / rel
         if check:

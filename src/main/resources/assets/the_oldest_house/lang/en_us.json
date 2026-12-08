@@ -2376,5 +2376,13 @@
   "advancements.the_oldest_house.account.good_night_out.description": "I was in a social club at closing time.",
   "entity.the_oldest_house.daniel": "Daniel",
   "entity.the_oldest_house.daniel_face": "A face",
-  "block.the_oldest_house.delivery_rug": "Rug"
+  "block.the_oldest_house.delivery_rug": "Rug",
+  "subtitles.the_oldest_house.pinehook.film_organ": "On the television: a wedding organ",
+  "subtitles.the_oldest_house.pinehook.film_trip": "On the television: a slide whistle",
+  "subtitles.the_oldest_house.pinehook.film_splat": "On the television: a cake goes over",
+  "subtitles.the_oldest_house.pinehook.film_laugh": "On the television: a laugh track",
+  "subtitles.the_oldest_house.pinehook.film_crickets": "On the television: crickets by a lake",
+  "subtitles.the_oldest_house.pinehook.film_drone": "On the television: an ominous drone",
+  "subtitles.the_oldest_house.pinehook.film_stab": "On the television: stabbing strings",
+  "subtitles.the_oldest_house.pinehook.film_scream": "On the television: a scream"
 }

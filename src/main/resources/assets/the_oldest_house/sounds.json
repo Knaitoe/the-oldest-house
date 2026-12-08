@@ -7967,5 +7967,77 @@
       }
     ],
     "subtitle": "subtitles.the_oldest_house.good_night.pressure"
+  },
+  "pinehook.film_organ": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:pinehook/film_organ",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.pinehook.film_organ"
+  },
+  "pinehook.film_trip": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:pinehook/film_trip",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.pinehook.film_trip"
+  },
+  "pinehook.film_splat": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:pinehook/film_splat",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.pinehook.film_splat"
+  },
+  "pinehook.film_laugh": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:pinehook/film_laugh",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.pinehook.film_laugh"
+  },
+  "pinehook.film_crickets": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:pinehook/film_crickets",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.pinehook.film_crickets"
+  },
+  "pinehook.film_drone": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:pinehook/film_drone",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.pinehook.film_drone"
+  },
+  "pinehook.film_stab": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:pinehook/film_stab",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.pinehook.film_stab"
+  },
+  "pinehook.film_scream": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:pinehook/film_scream",
+        "attenuation_distance": 14
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.pinehook.film_scream"
   }
 }

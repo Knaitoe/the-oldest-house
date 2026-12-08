@@ -47,6 +47,10 @@ public final class PinehookRegistry {
      * going into the deck. */
     public static final DeferredHolder<SoundEvent,SoundEvent> KNOCK=sound("pinehook.knock"),BREAKER=sound("pinehook.breaker"),CRASH=sound("pinehook.crash"),FLASH=sound("pinehook.flash"),
         TAPE_IN=sound("pinehook.tape");
+    /** 0.4.811: the films' soundtracks through the television (tools/generate_pinehook_audio.py), cued by client.PinehookFilm. */
+    public static final DeferredHolder<SoundEvent,SoundEvent> FILM_ORGAN=sound("pinehook.film_organ"),FILM_TRIP=sound("pinehook.film_trip"),
+        FILM_SPLAT=sound("pinehook.film_splat"),FILM_LAUGH=sound("pinehook.film_laugh"),FILM_CRICKETS=sound("pinehook.film_crickets"),
+        FILM_DRONE=sound("pinehook.film_drone"),FILM_STAB=sound("pinehook.film_stab"),FILM_SCREAM=sound("pinehook.film_scream");
     private PinehookRegistry(){}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);SOUNDS.register(bus);}
 

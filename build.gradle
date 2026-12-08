@@ -68,6 +68,9 @@ neoForge {
                 systemProperty 'the_oldest_house.danielSmoke', 'true'
                 programArguments.addAll '--width', '1200', '--height', '800'
             }
+            if (providers.gradleProperty('pinehookSmoke').isPresent()) {
+                systemProperty 'the_oldest_house.pinehookSmoke', 'true'
+            }
             if (providers.gradleProperty('tetherSmoke').isPresent()) {
                 systemProperty 'the_oldest_house.tetherSmoke', 'true'
                 programArguments.addAll '--width', '1200', '--height', '800'

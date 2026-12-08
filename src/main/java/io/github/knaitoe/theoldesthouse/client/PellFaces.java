@@ -56,7 +56,7 @@ final class PellFaces {
         {"easy","wary","hurt"},
         {"quiet","set","afraid"},
         {"smug","sour","afraid"}};
-    private static final String[] NAMES={"june","tilly","callum","gail","nessa","old_woman_fair","old_woman_dark","casey","jude","nina","len"};
+    static final String[] NAMES={"june","tilly","callum","gail","nessa","old_woman_fair","old_woman_dark","casey","jude","nina","len"};
     /** 0.4.811: the four at Pinehook who show their faces. */
     static final int CASEY=7,JUDE=8,NINA=9,LEN=10;
     /** 0.4.783: the old woman in the knock hall, in either skin (HouseReadHall.WOMAN_FAIR and WOMAN_DARK). */
@@ -124,6 +124,8 @@ final class PellFaces {
         if(speaking){float beat=beat(age,id);mouth=beat<.2F?0:beat<.62F?1:2;}
         m.face(who,2*look+(down||clock(age,id)?1:0),3*look+mouth);
     }
+    /** A Pinehook person's look, for the native proof: eyes open or shut, the mouth 0 shut, 1 a little open, 2 wide. */
+    static void pinehookPreview(LiteraryRenderers.CastModel m,int who,int look,boolean shut,int mouth){m.face(who,2*look+(shut?1:0),3*look+mouth);}
     /** Whether a line of theirs has just gone up over them and is still being said. */
     private static boolean speaking(LiteraryActor a,float age){
         var s=SEEN.computeIfAbsent(a,k->new Seen());
