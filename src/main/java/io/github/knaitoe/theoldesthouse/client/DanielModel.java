@@ -883,7 +883,7 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
                 // His hands, held up in front of him and turned over, palm and back; the fingers curl in slowly, one hand and then the
                 // other, the claws coming with them, and open again; his head follows whichever hand is moving.
                 float s=t*.05F,curlR=.5F-.5F*Mth.cos(t*.16F),curlL=.5F-.5F*Mth.cos(t*.16F-1.6F);
-                body.xRot-=.3F;rightArm.xRot-=1.5F;leftArm.xRot-=1.3F;rightArm.yRot+=.4F;leftArm.yRot-=.4F;rightForearm.xRot-=.6F;leftForearm.xRot-=.6F;
+                body.xRot-=.15F;rightArm.xRot-=.75F;leftArm.xRot-=.65F;rightArm.yRot+=.4F;leftArm.yRot-=.4F;rightForearm.xRot-=1.35F;leftForearm.xRot-=1.35F;
                 rightHand.yRot=Mth.sin(s)*.9F;leftHand.yRot=-Mth.sin(s+1)*.9F;rightFingers.xRot=-.25F+1.25F*curlR;leftFingers.xRot=-.25F+1.25F*curlL;
                 rightClaws.xRot+=.5F*curlR;leftClaws.xRot+=.5F*curlL;head.xRot+=.45F;head.yRot=(curlR-curlL)*.35F;jaw.xRot+=.1F;rightEar.xRot+=.15F;leftEar.xRot+=.15F;}
             case DanielEntity.BREATHE->{
@@ -912,7 +912,7 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
                 // She pulled away from it. He brings the hand back to his face and looks at it, the claws on it; the head down over
                 // it, the ears flat, the shoulders up, a tremor in the hand, the other arm pulled in against him.
                 float p=smooth(0,8,t),tremor=Mth.sin(t*1.9F)*.04F;body.xRot+=.25F*p;head.xRot+=.55F*p;head.zRot-=.15F*p;neck.xRot+=.15F*p;
-                rightArm.xRot=-1.55F*p+tremor;rightArm.yRot-=.35F*p;rightForearm.xRot=-.95F*p;rightHand.yRot=(.8F+tremor*2)*p;rightFingers.xRot=-.2F*p+Mth.sin(t*.2F)*.15F*p;
+                rightArm.xRot=-.85F*p+tremor;rightArm.yRot-=.35F*p;rightForearm.xRot=-2F*p;rightHand.yRot=(.8F+tremor*2)*p;rightFingers.xRot=-.2F*p+Mth.sin(t*.2F)*.15F*p;
                 leftArm.xRot-=.5F*p;leftArm.zRot+=.35F*p;leftForearm.xRot-=1.1F*p;rightArm.y-=.6F*p;leftArm.y-=.6F*p;
                 rightEar.zRot-=.7F*p;leftEar.zRot+=.7F*p;rightEar.xRot+=.6F*p;leftEar.xRot+=.6F*p;jaw.xRot-=(.08F+breath*.04F)*p;jaw.xRot+=Math.max(0F,Mth.sin(t*.35F))*.1F*p;}
             case DanielEntity.STAND->{jaw.xRot+=.2F;}
