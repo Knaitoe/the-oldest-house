@@ -137,13 +137,22 @@ public final class PinehookSite {
         lights(l,b,true);
         set(l,b,JUNCTION,fit(Kind.JUNCTION,Direction.EAST,0));
         floods(l,b,true,true);
+        undergrowth(l,b);
     }
     /** The ground: grass on dirt on stone, everywhere south of the beach. */
     static void ground(ServerLevel l,BlockPos b){
         box(l,b,WEST,LOW,NORTH,EAST,LOW,1,s(Blocks.STONE));
         box(l,b,WEST,LOW+1,BEACH_S+1,EAST,-2,1,s(Blocks.DIRT));box(l,b,WEST,-1,BEACH_S+1,EAST,-1,1,s(Blocks.GRASS_BLOCK));
         var rnd=new Random(3640);
-        for(int x=WEST+1;x<EAST;x++)for(int z=0;z>BEACH_S;z--){int r=rnd.nextInt(14);if(r==0)set(l,b,x,-1,z,s(Blocks.PODZOL));else if(r==1)set(l,b,x,-1,z,s(Blocks.COARSE_DIRT));}
+        // A worn patch here and there, few and far between (the owner, of the square patches of dirt all over the grass: "Poor textures").
+        for(int x=WEST+1;x<EAST;x++)for(int z=0;z>BEACH_S;z--)if(rnd.nextInt(60)==0)set(l,b,x,-1,z,s(Blocks.COARSE_DIRT));
+    }
+    /** The grass grown over at the last: tufts and ferns on the open lawn, wherever nothing was built, the paths and the drive kept clear. */
+    static void undergrowth(ServerLevel l,BlockPos b){
+        var rnd=new Random(3641);
+        for(int x=WEST+1;x<EAST;x++)for(int z=0;z>BEACH_S;z--){int r=rnd.nextInt(9);if(r>1)continue;
+            var at=b.offset(x,0,z);if(!l.getBlockState(at.below()).is(Blocks.GRASS_BLOCK)||!l.getBlockState(at).isAir()||!l.getBlockState(at.above()).isAir())continue;
+            l.setBlock(at,(r==0?Blocks.SHORT_GRASS:Blocks.FERN).defaultBlockState(),2);}
     }
     /** The beach and the lake to the north edge, with banks along both sides. */
     static void lake(ServerLevel l,BlockPos b){

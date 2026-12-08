@@ -312,15 +312,33 @@ def junction(state):
 
 
 def flood(lit):
-    im = noisy(['#3a3c3e', '#363a3c', '#3e4042'], 6441)
-    frame(im, 0, 0, 16, 16, '#22262a')
-    fill(im, 2, 2, 14, 14, '#f8f0c8' if lit else '#4a4c4e')
-    if lit:
-        fill(im, 5, 5, 11, 11, '#fffbe8')
-    else:
-        for x in range(3, 13, 3):
-            for y in range(3, 13):
-                dot(im, x, y, '#3a3c3e')
+    # A floodlight's face (the owner: "Poor textures from pinehook"): a painted steel rim, a ribbed reflector round the bulb, the glass
+    # catching a little light when it is dark and blazing when it is on.
+    im = noisy(['#4a4e50', '#464a4c', '#505456'], 6441)
+    frame(im, 0, 0, 16, 16, '#2a2e30')
+    fill(im, 1, 1, 15, 2, '#6a6e70')
+    fill(im, 2, 2, 14, 14, '#d8d0a8' if lit else '#2c3032')
+    ring = ['#f4ecc4', '#fff6d8', '#fffcee'] if lit else ['#3a3e40', '#44484a', '#4e5254']
+    for i, c in enumerate(ring):
+        fill(im, 3 + i, 3 + i, 13 - i, 13 - i, c)
+    fill(im, 6, 6, 10, 10, '#ffffff' if lit else '#5a5e5c')
+    for x in range(3, 13, 2):
+        dot(im, x, 3, '#c8c0a0' if lit else '#34383a')
+        dot(im, x, 12, '#c8c0a0' if lit else '#34383a')
+    if not lit:
+        dot(im, 4, 4, '#7a7e80')
+        dot(im, 5, 4, '#6a6e70')
+    return im
+
+
+def flood_body():
+    im = noisy(['#3c4042', '#383c3e', '#42464a'], 6442)
+    for x in range(16):
+        dot(im, x, 0, '#5a5e60')
+        dot(im, x, 15, '#26292b')
+    for y in range(2, 14, 3):
+        for x in range(1, 15):
+            dot(im, x, y, '#303436')
     return im
 
 
@@ -569,6 +587,7 @@ def textures():
     t.update({f'recorder_{n}': recorder(n == 1) for n in range(2)})
     t.update({f'junction_{n}': junction(n) for n in range(4)})
     t.update({f'flood_{n}': flood(n == 1) for n in range(2)})
+    t['flood_body'] = flood_body()
     t.update({'safe_2': safe_empty(), 'timber': timber(), 'gate': gate(), 'rope': rope()})
     t.update({f'rack_{n}': rack(n) for n in range(4)})
     t.update({'paddle': block_paddle(), 'oars_top': item_oars()})
@@ -638,7 +657,11 @@ def fitting_models():
     for n in range(4):
         m[f'junction_{n}'] = model([element([3, 2, 12], [13, 14, 16], front('f', 's'))], {'f': f'junction_{n}', 's': 'steel'}, 'steel')
     for n in range(2):
-        m[f'flood_{n}'] = model([element([4, 4, 8], [12, 12, 14], front('f', 'b')), element([7, 7, 14], [9, 9, 16], {'all': 'b'})], {'f': f'flood_{n}', 'b': 'black'}, 'black')
+        # The lamp on a stem and a yoke down to the post or the bracket it stands on, not floating over it.
+        m[f'flood_{n}'] = model([element([4, 5, 7], [12, 13, 13], front('f', 'b')), element([5, 6, 13], [11, 12, 15], {'all': 'b'}),
+                                 element([3, 7, 9], [4, 11, 11], {'all': 'b'}), element([12, 7, 9], [13, 11, 11], {'all': 'b'}),
+                                 element([3, 3, 9], [13, 4, 11], {'all': 'b'}), element([3, 4, 9], [4, 7, 11], {'all': 'b'}), element([12, 4, 9], [13, 7, 11], {'all': 'b'}),
+                                 element([7, 0, 9], [9, 3, 11], {'all': 'b'})], {'f': f'flood_{n}', 'b': 'flood_body'}, 'flood_body')
     m['cooler_0'] = model([element([1, 0, 3], [15, 11, 13], {'all': 'c'})], {'c': 'cooler'}, 'cooler')
     m['tapes_0'] = model([element([0, 0, 9], [16, 16, 16], front('f', 'o'))], {'f': 'tapes', 'o': 'oak'}, 'oak')
     return m

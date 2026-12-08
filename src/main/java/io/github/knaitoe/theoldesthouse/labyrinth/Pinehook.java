@@ -734,7 +734,9 @@ public final class Pinehook {
         for(var rel:PinehookSite.WET_PRINTS)decal(l,r,rel,Kind.PRINTS,Direction.SOUTH);
         r.evidence=true;
     }
-    static void decal(ServerLevel l,Run r,BlockPos rel,Kind kind,Direction f){if(at(l,r,rel).isAir())set(l,r.base,rel,PinehookBlock.of(kind,f,0));}
+    /** Nothing in the way: air, or a tuft of grass or a fern, which gives way. */
+    static boolean open(net.minecraft.world.level.block.state.BlockState st){return st.isAir()||st.is(net.minecraft.tags.BlockTags.REPLACEABLE);}
+    static void decal(ServerLevel l,Run r,BlockPos rel,Kind kind,Direction f){if(open(at(l,r,rel)))set(l,r.base,rel,PinehookBlock.of(kind,f,0));}
 
     // ------------------------------------------------------------------------------------------------ 0.4.367, the crisis
     /** Where the crisis happens: beside the slip's cleat on the dock; just inside the slip; at the safe; beside where Len stands; the
@@ -1109,7 +1111,7 @@ public final class Pinehook {
             Long old=r.torches.get(p.getUUID());
             if(old!=null&&old==cell.asLong())continue;
             if(old!=null){var o=BlockPos.of(old);if(l.getBlockState(o).is(Blocks.LIGHT))l.setBlock(o,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);r.torches.remove(p.getUUID());}
-            if(l.getBlockState(cell).isAir()){l.setBlock(cell,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12),Block.UPDATE_CLIENTS);r.torches.put(p.getUUID(),cell.asLong());}
+            if(open(l.getBlockState(cell))){l.setBlock(cell,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12),Block.UPDATE_CLIENTS);r.torches.put(p.getUUID(),cell.asLong());}
         }
         for(var id:List.copyOf(r.torches.keySet()))if(!keep.contains(id)){var o=BlockPos.of(r.torches.remove(id));if(l.getBlockState(o).is(Blocks.LIGHT))l.setBlock(o,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
     }
@@ -1563,7 +1565,7 @@ public final class Pinehook {
         if(what(s).equals("cooler")){
             var spot=PinehookSite.COOLER_SPOT;boolean kitchen=relPos.getX()>=3&&relPos.getX()<=7&&relPos.getZ()<=-29&&relPos.getZ()>=-33;
             if(!kitchen){cue(p,"Not here. It goes in the kitchen.");return true;}
-            if(!at(l,r,spot).isAir()){cue(p,"There's no room for it.");return true;}
+            if(!open(at(l,r,spot))){cue(p,"There's no room for it.");return true;}
             take(p,"cooler");set(l,r.base,spot,PinehookBlock.of(Kind.COOLER,Direction.WEST,0));r.cooler="kitchen";r.coolerBy=null;mark(p,"SetCooler");
             sound(l,r.base.offset(spot),SoundEvents.WOOD_PLACE,1F,.6F);cue(p,"You set the cooler down by the counter. Your arms ache.");
             var casey=actor(l,r.casey);
@@ -1572,7 +1574,7 @@ public final class Pinehook {
         }
         if(what(s).equals("player")){
             var at=pos.above();
-            if(!l.getBlockState(at).isAir()){cue(p,"There's no room to set it down there.");return true;}
+            if(!open(l.getBlockState(at))){cue(p,"There's no room to set it down there.");return true;}
             take(p,"player");l.setBlock(at,PinehookBlock.of(Kind.RECORDER,p.getDirection().getOpposite(),1),Block.UPDATE_CLIENTS);
             r.recorders.put(at.subtract(r.base).asLong(),new Rec(p.getUUID(),r.tick));mark(p,"SetPlayer");sound(l,at,SoundEvents.LEVER_CLICK,.5F,1.4F);
             cue(p,"You set the player down and press record. The little light comes on.");return true;

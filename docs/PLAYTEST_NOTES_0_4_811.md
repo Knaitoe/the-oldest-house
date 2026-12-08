@@ -29,3 +29,7 @@ The owner's third list of notes, with what was done about each.
   `PinehookTimePayload`): late afternoon as they arrive, dusk through the evening, full dark from the moment the lights go out for
   Casey's scare through the night and its crisis, and first light at dawn. The sky draws in over about a minute rather than cutting.
   Test: `theWeekendOpensAndThePrankGoesWrong`.
+- "Poor textures from pinehook". The floodlights floated over their posts. They now stand on a stem and yoke, with a ribbed
+  reflector and a steel housing in place of the flat black box. The lawn's square patches of dirt, one cell in seven, are down to a
+  worn patch here and there, and the open grass has tufts and ferns. Evidence, the tape player and the torchlight still go down
+  where a tuft is (a tuft gives way).
