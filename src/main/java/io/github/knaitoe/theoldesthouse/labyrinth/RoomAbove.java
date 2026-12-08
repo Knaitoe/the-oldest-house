@@ -73,10 +73,14 @@ public final class RoomAbove {
     // ---- the occupant ----
 
     public enum Event { NONE, STEP, SCRAPE, STAND }
+    /** How rarely a step ahead becomes a pause. */
+    public static final int PAUSE_ONE_IN=40;
     /** One reader's occupant overhead: where it is on the line, and what it is doing. */
     public static final class Occupant {
-        public int at,wait,knock=-1,stood,wanderTo,wanderFor;public boolean summoned,moving,arrived;
+        public int at,wait,knock=-1,stood,wanderTo,wanderFor,lead=LEAD;public boolean summoned,moving,arrived,wavers;
         public Occupant(int at){this.at=at;}
+        /** One with its own way of keeping ahead: a step nearer or further than {@link #LEAD}, and now and then a pause. */
+        public static Occupant of(int at,RandomSource random){var o=new Occupant(at);o.lead=LEAD-1+random.nextInt(3);o.wavers=true;return o;}
     }
     /**
      * One tick of an occupant, for a reader at step {@code reader}: stopped for a while after a knock, then coming to stand over them; over
@@ -91,8 +95,10 @@ public final class RoomAbove {
         else if(crouching){
             if(--o.wanderFor<=0||Math.abs(o.wanderTo-reader)<=LEAD){o.wanderTo=wander(reader,random);o.wanderFor=WANDER;}
             target=o.wanderTo;
-        }else target=Math.min(PATH.size()-1,reader+LEAD);
+        }else target=Math.min(PATH.size()-1,reader+o.lead);
         if(o.wait>0){o.wait--;return Event.NONE;}
+        // Now and then, keeping ahead, it stops a moment, as somebody does who has forgotten what they came for.
+        if(o.wavers&&!o.summoned&&!crouching&&o.at!=target&&random.nextInt(PAUSE_ONE_IN)==0){o.wait=WALK*3;return Event.NONE;}
         if(o.at==target){
             if(o.summoned)o.arrived=true;
             o.stood++;
@@ -129,7 +135,7 @@ public final class RoomAbove {
             int x=p.getBlockX()-b.getX(),z=p.getBlockZ()-b.getZ(),i=step(x,z);
             if(i<0||Math.abs(p.getY()-b.getY())>1.5)continue;
             here.add(p.getUUID());
-            var o=OCCUPANTS.computeIfAbsent(p.getUUID(),u->new Occupant(Math.min(PATH.size()-1,i+LEAD)));
+            var o=OCCUPANTS.computeIfAbsent(p.getUUID(),u->Occupant.of(Math.min(PATH.size()-1,i+LEAD),l.random));
             var last=LAST.put(p.getUUID(),p.position());
             int still=last!=null&&last.distanceToSqr(p.position())<.0025?STILL_FOR.merge(p.getUUID(),1,Integer::sum):0;
             if(still==0)STILL_FOR.put(p.getUUID(),0);
@@ -148,8 +154,20 @@ public final class RoomAbove {
         return true;
     }
     /** What an occupant's tick sounds and looks like from below. */
-    public static void act(ServerLevel l,BlockPos b,Occupant o,ServerPlayer reader,Event e){
+    /** The most steps or scrapes heard overhead in one tick, however many readers are below; steps together in one place are one. */
+    public static final int LOUDEST=2;
+    private static final List<double[]> HEARD_NOW=new ArrayList<>();private static long heardTick=Long.MIN_VALUE;
+    /** Whether a sound overhead here can be heard this tick: not when one already sounds within two blocks, nor past {@link #LOUDEST}. */
+    static boolean room(ServerLevel l,double x,double z){
+        long now=l.getGameTime();if(now!=heardTick){heardTick=now;HEARD_NOW.clear();}
+        if(HEARD_NOW.size()>=LOUDEST)return false;
+        for(var h:HEARD_NOW)if(Math.hypot(h[0]-x,h[1]-z)<2)return false;
+        HEARD_NOW.add(new double[]{x,z});return true;
+    }
+    /** Returns whether it was heard. */
+    public static boolean act(ServerLevel l,BlockPos b,Occupant o,ServerPlayer reader,Event e){
         var c=PATH.get(o.at);double x=b.getX()+c[0]+.5,y=b.getY()+CEILING+.9,z=b.getZ()+c[1]+.5;var dust=new BlockParticleOption(ParticleTypes.FALLING_DUST,HallwayVariants.plaster());
+        if((e==Event.STEP||e==Event.SCRAPE)&&!room(l,x,z)){if(e==Event.SCRAPE&&o.summoned)l.sendParticles(dust,reader.getX(),reader.getY()+2,reader.getZ(),24,.4,.05,.4,0);return false;}
         switch(e){
             case STEP->{l.playSound(null,x,y,z,SoundEvents.WOOD_STEP,SoundSource.BLOCKS,o.summoned?1F:.8F,.6F+l.random.nextFloat()*.1F);l.sendParticles(dust,x,y-1,z,2,.3,0,.3,0);}
             case SCRAPE->{l.playSound(null,x,y,z,SoundEvents.GRINDSTONE_USE,SoundSource.BLOCKS,.35F,1.7F);l.playSound(null,x,y,z,SoundEvents.WOOD_HIT,SoundSource.BLOCKS,.6F,.5F);
@@ -160,6 +178,7 @@ public final class RoomAbove {
             }
             default->{}
         }
+        return e==Event.STEP||e==Event.SCRAPE;
     }
     static void crack(ServerLevel l,BlockPos b,int x,int z){
         var at=b.offset(x,CEILING,z);var s=l.getBlockState(at);

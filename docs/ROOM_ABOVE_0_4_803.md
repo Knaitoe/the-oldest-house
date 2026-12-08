@@ -33,7 +33,11 @@ table still steams.
 
 ## More than one reader
 
-Each reader has their own occupant, which follows only them. Two readers hear two sets of steps.
+Each reader has their own occupant, which follows only them. Two readers hear two sets of steps. Steps together in one place in the same moment are heard as one, and no more than two steps or scrapes sound overhead at once
+however many readers are below (`RoomAbove.LOUDEST`).
+
+Each occupant keeps its own distance ahead, a step nearer or further than three, and now and then stops a moment before going on.
+The knock, standing still and crouching work the same for all of them.
 
 ## Code
 

@@ -114,4 +114,40 @@ public final class RoomAboveTests {
         h.assertTrue(o.at==10,"a knock still brings them: "+o.at);
         h.succeed();
     }
+    /** Four readers in the corridor, four sets of steps overhead: steps together in one place are heard as one, and never more than
+     *  {@link RoomAbove#LOUDEST} sounds at once, wherever they are; each occupant still keeps to its own reader. */
+    @GameTest(template="empty",batch="above_sounds",timeoutTicks=600)
+    public static void manyStepsOverheadStayBounded(GameTestHelper h){
+        var server=h.getLevel().getServer();var level=HouseTestLevel.get(server,NovelRooms.dimension(P));
+        var origin=new BlockPos(141000,80,141000);var b=LabyrinthPlaces.base(origin,P);var r=P.room();var chunks=new NativeTestChunks();var readers=new ArrayList<ServerPlayer>();
+        chunks.hold(level,new AABB(b.getX()+r.minX()-2,b.getY()+r.minY()-2,b.getZ()+r.minZ()-2,b.getX()+r.maxX()+3,b.getY()+r.maxY()+3,b.getZ()+18));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(chunks.ready(),"resident")).thenExecute(()->{
+            try{
+                HallwayVariants.build(level,b,P);RoomAbove.forget();
+                for(int i=0;i<4;i++){var p=NativeTestPlayers.survival(h,"above_four_"+i);readers.add(p);p.teleportTo(level,b.getX()+.5,b.getY(),b.getZ()-3.5,180,0);p.setNoGravity(true);}
+                int sounded=0;for(var p:readers){var o=new RoomAbove.Occupant(5);if(RoomAbove.act(level,b,o,p,RoomAbove.Event.STEP))sounded++;}
+                h.assertTrue(sounded==1,"four steps in one place at once are heard as one: "+sounded);
+            }finally{for(var p:readers)NativeTestPlayers.remove(p);readers.clear();}
+        }).thenIdle(1).thenExecute(()->{
+            try{
+                for(int i=0;i<4;i++){var p=NativeTestPlayers.survival(h,"above_spread_"+i);readers.add(p);p.teleportTo(level,b.getX()+.5,b.getY(),b.getZ()-3.5,180,0);p.setNoGravity(true);}
+                int sounded=0;for(int i=0;i<readers.size();i++){var o=new RoomAbove.Occupant(Math.min(RoomAbove.PATH.size()-1,i*6));if(RoomAbove.act(level,b,o,readers.get(i),RoomAbove.Event.STEP))sounded++;}
+                h.assertTrue(sounded>=2&&sounded<=RoomAbove.LOUDEST,"apart, more than one, but bounded: "+sounded);
+            }finally{for(var p:readers)NativeTestPlayers.remove(p);chunks.close();RoomAbove.forget();}
+        }).thenSucceed();
+    }
+    /** "Without predicting every step": each occupant keeps its own distance ahead and now and then stops a moment, but always comes to
+     *  keep ahead of its reader; a knock still brings it over them. */
+    @GameTest(template="empty",batch="above_rules")
+    public static void eachOccupantKeepsAheadInItsOwnWay(GameTestHelper h){
+        var leads=new HashSet<Integer>();
+        for(int seed=0;seed<40;seed++){var r=RandomSource.create(seed);var o=RoomAbove.Occupant.of(20,r);leads.add(o.lead);
+            h.assertTrue(Math.abs(o.lead-RoomAbove.LEAD)<=1,"a step nearer or further at most: "+o.lead);
+            for(int i=0;i<600;i++)RoomAbove.step(o,10,false,false,r);
+            h.assertTrue(o.at==10+o.lead,"it comes to keep ahead of them: "+o.at+" lead "+o.lead);
+            o.knock=RoomAbove.PAUSE;for(int i=0;i<600;i++)RoomAbove.step(o,10,false,false,r);
+            h.assertTrue(o.at==10,"a knock brings it over them");}
+        h.assertTrue(leads.size()>1,"not every occupant the same: "+leads);
+        h.succeed();
+    }
 }
