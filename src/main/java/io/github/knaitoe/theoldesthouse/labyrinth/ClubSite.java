@@ -1,6 +1,5 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
-import io.github.knaitoe.theoldesthouse.house.VignetteDetailBlock;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -146,10 +145,12 @@ public final class ClubSite {
         // The cell the House's door opens into.
         box(l,b,0,0,0,0,1,0,AIR);set(l,b,0,-1,0,FLOOR);
         box(l,b,-1,0,-3,1,2,-3,AIR);
-        set(l,b,SOURCE,VignetteDetailBlock.state(VignetteDetailBlock.Kind.NOTICE_BOARD,Direction.EAST));
+        set(l,b,SOURCE,ClubBlock.of(ClubBlock.Kind.CARD,Direction.EAST));
         // The back lot: tarmac along the east wall, its south wall with the onward door and the account by it, the broken fence.
         box(l,b,LOT_X0,-1,NORTH,LOT_X1,-1,SOUTH-1,TARMAC);box(l,b,LOT_X0-1,0,1,LOT_X1+1,4,1,BRICK);box(l,b,LOT_X0-1,0,NORTH,LOT_X1+1,4,NORTH,BRICK);
-        set(l,b,ENDING,VignetteDetailBlock.state(VignetteDetailBlock.Kind.NOTICE_BOARD,Direction.NORTH));
+        // The club's own paper on its own walls (the owner, 8 December, of a notice board on a post that stood off the bricks: "not an
+        // appropriate item for this vignette"): the bar's price card on the lobby wall, and the dance-night poster pasted to the lot's wall.
+        set(l,b,ENDING,ClubBlock.of(ClubBlock.Kind.POSTER,Direction.NORTH));
         for(int z=NORTH+1;z<=0;z++)if(z<BREACH_Z0-1||z>BREACH_Z1+1)set(l,b,FENCE_X,0,z,Blocks.IRON_BARS.defaultBlockState());
         set(l,b,LOT_X0,3,-7,Blocks.OCHRE_FROGLIGHT.defaultBlockState());
         woods(l,b);

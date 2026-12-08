@@ -28,14 +28,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <li>WALL: the breach wall's studwork and plaster (0), the rubble it leaves when it is gone through (1).</li>
  * <li>STAGE_EDGE: the stage's front (0), torn loose (1).</li>
  * <li>BAR, the bar's padded front; COAT, Daniel's jacket on the floor; PANS, on the kitchen counter (0) and knocked down (1); HOOKS with
- * coats on them (0) and bare (1); GLASSES.</li>
+ * coats on them (0) and bare (1); GLASSES; POSTER, the dance-night poster pasted to the back lot's wall; CARD, the bar's price
+ * card on the lobby wall. Both lie flat on the wall behind them, the way they face.</li>
  * </ul>
  * Everything broken lies low and stops nobody: whatever is broken, the ways out stay open.
  */
 public final class ClubBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<ClubBlock> CODEC=simpleCodec(ClubBlock::new);
     public enum Kind implements StringRepresentable {
-        TABLE,CHAIR,SPEAKER,PANEL,PARTITION,CRATE,WALL,STAGE_EDGE,BAR,COAT,PANS,HOOKS,GLASSES;
+        TABLE,CHAIR,SPEAKER,PANEL,PARTITION,CRATE,WALL,STAGE_EDGE,BAR,COAT,PANS,HOOKS,GLASSES,POSTER,CARD;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -52,7 +53,7 @@ public final class ClubBlock extends HorizontalDirectionalBlock {
     /** Lying on the floor: the broken things, the jacket, the glasses and the hooks on the wall stop nobody. */
     public static boolean low(BlockState s){
         if(!is(s))return false;var k=s.getValue(KIND);int st=s.getValue(STAGE);
-        return isBroken(s)&&k!=Kind.SPEAKER&&k!=Kind.PANEL&&k!=Kind.PANS||k==Kind.COAT||k==Kind.GLASSES||k==Kind.HOOKS||k==Kind.CHAIR&&st==2;
+        return isBroken(s)&&k!=Kind.SPEAKER&&k!=Kind.PANEL&&k!=Kind.PANS||k==Kind.COAT||k==Kind.GLASSES||k==Kind.HOOKS||k==Kind.POSTER||k==Kind.CARD||k==Kind.CHAIR&&st==2;
     }
     /** A chair to sit on: not one with his jacket over it, which a hand takes the jacket from, and not one knocked over or broken. */
     public static boolean seat(BlockState s){return is(s,Kind.CHAIR)&&s.getValue(STAGE)==0;}
@@ -70,6 +71,8 @@ public final class ClubBlock extends HorizontalDirectionalBlock {
             case CRATE->Block.box(1,0,1,15,16,15);
             case COAT,GLASSES->Block.box(2,0,2,14,5,14);
             case HOOKS->t(f,0,2,13,16,14,16);
+            case POSTER->t(f,2,0,15.6,14,16,16);
+            case CARD->t(f,2,1,15.6,14,15,16);
             default->Shapes.block();
         };
     }

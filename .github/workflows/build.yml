@@ -183,6 +183,7 @@ jobs:
           python3 tools/generate_lowry_audio.py --check
           python3 tools/draw_tether_art.py --check
           python3 tools/draw_december_halls.py --check
+          python3 tools/draw_good_night_out.py --check
           python3 tools/generate_tether_audio.py --check
           python3 tools/draw_yard_fittings.py --check
           python3 tools/generate_yard_audio.py --check

@@ -4,7 +4,8 @@ A folding table (standing, turned over on its side for cover, and broken); a fol
 knocked over, and broken); a speaker cabinet (whole and smashed in); the wood panelling on the walls (whole and splintered); a folding
 partition (standing and broken down); a stack of delivery crates (stacked and burst); the breach wall (plaster and studwork, and the
 rubble when it has been gone through); the stage's front edge (whole and torn loose); the bar's padded front; a man's jacket on the
-floor; pans on the kitchen's counter (stacked and knocked down); the coat hooks (coats on them, and bare); and glasses.
+floor; pans on the kitchen's counter (stacked and knocked down); the coat hooks (coats on them, and bare); glasses; and the club's
+paper, flat on its walls: the dance-night poster on the back lot's bricks and the bar's price card in the lobby.
 
 The broken states lie low and nothing stands in the way of feet in them (ClubBlock), so no combination of damage closes an exit.
 --check verifies everything."""
@@ -15,9 +16,9 @@ import flicker
 
 ROOT = Path(__file__).resolve().parents[1]; A = ROOT / 'src/main/resources/assets/the_oldest_house'; NS = 'the_oldest_house:'
 T = 'block/good_night_out/'
-KINDS = ['table', 'chair', 'speaker', 'panel', 'partition', 'crate', 'wall', 'stage_edge', 'bar', 'coat', 'pans', 'hooks', 'glasses']
+KINDS = ['table', 'chair', 'speaker', 'panel', 'partition', 'crate', 'wall', 'stage_edge', 'bar', 'coat', 'pans', 'hooks', 'glasses', 'poster', 'card']
 STAGES = {'table': 3, 'chair': 4, 'speaker': 2, 'panel': 2, 'partition': 2, 'crate': 2, 'wall': 2, 'stage_edge': 2, 'bar': 1, 'coat': 1,
-          'pans': 2, 'hooks': 2, 'glasses': 1}
+          'pans': 2, 'hooks': 2, 'glasses': 1, 'poster': 1, 'card': 1}
 
 
 def rng(name):
@@ -140,13 +141,86 @@ def glass():
     return im
 
 
+# A small capital font, three pixels by five, for the club's printed paper.
+GLYPHS = {
+    'A': '010101111101101', 'B': '110101110101110', 'C': '011100100100011', 'D': '110101101101110', 'E': '111100110100111',
+    'F': '111100110100100', 'G': '011100101101011', 'H': '101101111101101', 'I': '111010010010111', 'K': '101101110101101',
+    'L': '100100100100111', 'M': '101111111101101', 'N': '110101101101101', 'O': '010101101101010', 'P': '110101110100100',
+    'R': '110101110101101', 'S': '011100010001110', 'T': '111010010010010', 'U': '101101101101111', 'V': '101101101101010',
+    'W': '101101111111101', 'Y': '101101010010010', '0': '111101101101111', '1': '010110010010111', '2': '110001010100111',
+    '3': '110001010001110', '4': '101101111001001', '5': '111100110001110', '6': '011100111101111', '7': '111001010010010',
+    '8': '111101111101111', '9': '111101111001110', '.': '000000000000010', ':': '000010000010000', '-': '000000111000000',
+    '&': '010101010101011', ' ': '000000000000000'}
+
+
+def write(d, x, y, text, ink, scale=1):
+    """Prints text in the small font from its top left; returns the x after it."""
+    for ch in text:
+        g = GLYPHS[ch]
+        for i, bit in enumerate(g):
+            if bit == '1':
+                cx, cy = x + (i % 3) * scale, y + (i // 3) * scale
+                d.rectangle((cx, cy, cx + scale - 1, cy + scale - 1), fill=ink)
+        x += 4 * scale
+    return x
+
+
+def centred(d, y, text, ink, x0, x1, scale=1):
+    width = len(text) * 4 * scale - scale
+    return write(d, x0 + (x1 - x0 + 1 - width) // 2, y, text, ink, scale)
+
+
+def poster():
+    """The club's dance-night poster, pasted to the back lot's brick wall and left there through a winter: printed in red and black on
+    cream, gone soft and grey at the edges, a corner torn away and the paste showing in a stain. The face is the middle 48 pixels
+    across (12 of the block's 16) by the whole 64 down."""
+    im = Image.new('RGBA', (64, 64), (0, 0, 0, 0)); d = ImageDraw.Draw(im); rng = random.Random(810)
+    x0, x1 = 8, 55
+    d.rectangle((x0, 0, x1, 63), fill='#ddd2b8')
+    for _ in range(140):
+        x, y = rng.randint(x0, x1), rng.randint(0, 63); im.putpixel((x, y), (200 + rng.randint(-14, 6), 190 + rng.randint(-14, 6), 166 + rng.randint(-14, 6), 255))
+    d.rectangle((x0, 2, x1, 15), fill='#a8231e')
+    centred(d, 4, 'FRIDAY', '#f1e6cc', x0, x1, 2)
+    centred(d, 19, 'DANCE', '#1e1a18', x0, x1, 2)
+    centred(d, 31, 'NIGHT', '#1e1a18', x0, x1, 2)
+    d.line((x0 + 6, 43, x1 - 6, 43), fill='#a8231e')
+    centred(d, 46, '8 TILL LATE', '#1e1a18', x0, x1)
+    centred(d, 52, 'BAR TILL 11', '#1e1a18', x0, x1)
+    centred(d, 58, 'ALL WELCOME', '#7a1a16', x0, x1)
+    # A season on the wall: damp at the foot, the edges greyed, a corner gone and the brick's paste showing where it was.
+    for y in range(64):
+        for x in range(x0, x1 + 1):
+            r_, g_, b_, a_ = im.getpixel((x, y))
+            edge = min(x - x0, x1 - x, y, 63 - y)
+            k = max(0, 4 - edge) * 9 + (max(0, y - 52) * 3 if rng.random() < .7 else 0)
+            if k: im.putpixel((x, y), (max(0, r_ - k), max(0, g_ - k), max(0, b_ - k + 4), a_))
+    d.polygon([(x1 - 4, 63), (x1, 63), (x1, 59)], fill=(0, 0, 0, 0))
+    d.line((x1 - 4, 63, x1, 59), fill='#b9ae94')
+    return im
+
+
+def card():
+    """The bar's price card on the lobby wall, typed and pinned: the evening's prices. The face is 48 pixels across (12 of 16) by 56
+    down (14 of 16), from the fourth row."""
+    im = Image.new('RGBA', (64, 64), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    x0, x1, y0, y1 = 8, 55, 4, 59
+    d.rectangle((x0, y0, x1, y1), fill='#eee7d6', outline='#b8ae98')
+    centred(d, y0 + 3, 'BAR', '#7a1a16', x0, x1, 2)
+    rows = [('BITTER', '1.20'), ('LAGER', '1.30'), ('CIDER', '1.25'), ('WINE', '1.10'), ('SPIRIT', '1.10'), ('SOFT', '.60')]
+    for i, (name, price) in enumerate(rows):
+        y = y0 + 18 + i * 6; write(d, x0 + 2, y, name, '#26221e'); write(d, x1 - 15, y, price, '#26221e')
+    d.rectangle((x0 + 22, y0, x0 + 25, y0 + 1), fill='#8a8e92')
+    return im
+
+
 def textures():
     out = {'panel': panel_whole(), 'panel_splintered': panel_splintered(), 'speaker': speaker(False), 'speaker_broken': speaker(True),
            'speaker_side': grain('#5a4632', '#463624', '#6a5440', 'cabinet'), 'formica': formica(), 'leg': steel(),
            'seat': vinyl('#6a2a24', '#541e1a'), 'crate': crate(), 'plaster': plaster(), 'stud': grain('#b08a5a', '#8e6a40', '#c49c6a', 'stud'),
            'rubble': rubble(), 'splinters': splinters(), 'trim': trim(), 'bar_front': vinyl('#5a1e1e', '#3e1212'), 'bar_top': grain('#3a2414', '#2a180a', '#4a3020', 'bartop', False),
            'coat': wool('coat'), 'lining': lining(), 'pan': plain('#3a3a3e', '#26262a'), 'hook': steel(), 'coat_blue': plain('#2a3448', '#1e2636'),
-           'coat_camel': plain('#a07a4a', '#86623a'), 'glass': glass(), 'stage_floor': grain('#2a1a10', '#1e1208', '#38241a', 'stage', False)}
+           'coat_camel': plain('#a07a4a', '#86623a'), 'glass': glass(), 'stage_floor': grain('#2a1a10', '#1e1208', '#38241a', 'stage', False),
+           'poster': poster(), 'card': card()}
     return {T + k + '.png': v for k, v in out.items()}
 
 
@@ -225,6 +299,16 @@ def models():
         el((2, 2, 13), (7, 13, 15.5), every('blue')), el((9, 3, 13), (14, 13, 15.5), every('camel'))])
     out[M + 'hooks_1.json'] = model(tex(hook='hook'), [el((0, 13, 15), (16, 14, 16), every('hook')), el((4, 11, 13), (5, 13, 15), every('hook')), el((11, 11, 13), (12, 13, 15), every('hook'))])
     out[M + 'glasses_0.json'] = model(tex(g='glass'), [el((3, 0, 3), (6, 5, 6), every('g')), el((9, 0, 8), (12, 6, 11), every('g')), el((5, 0, 10), (8, 4, 13), every('g'))])
+    # The club's paper, flat on the wall behind it (the wall is to the south of a fitting that faces north): a sheet a third of a
+    # pixel thick, printed on its face, its edges the paper's own.
+    def sheet(name, x0, y0, x1, y1):
+        u0, v0, u1, v1 = x0, 16 - y1, x1, 16 - y0
+        face = {'texture': '#p', 'uv': [u0, v0, u1, v1]}
+        edge = {'texture': '#p', 'uv': [u0, v0, u0 + .3, v1]}
+        return model(tex(p=name), [{'from': [x0, y0, 15.6], 'to': [x1, y1, 16], 'faces': {'north': face, 'south': face, 'east': edge, 'west': edge,
+            'up': {'texture': '#p', 'uv': [u0, v0, u1, v0 + .3]}, 'down': {'texture': '#p', 'uv': [u0, v1 - .3, u1, v1]}}}])
+    out[M + 'poster_0.json'] = sheet('poster', 2, 0, 14, 16)
+    out[M + 'card_0.json'] = sheet('card', 2, 1, 14, 15)
     return out
 
 
