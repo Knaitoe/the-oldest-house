@@ -2,9 +2,9 @@
 "a single recognizable human-to-animal vocal arc, breath, shoe tear, bone/fabric pressure, mouth distortion, impact, whimper, distant
 woodland retreat. No stock howl as sole transformation."
 
-- the dance hall's music: an eight-second phrase that loops (each speaker plays its own copy, all in step, so a smashed one goes
-  quiet by itself), a bright organ and a
-  walking bass over brushed drums at a hundred and twenty beats to the minute;
+- the dining room's music: a thirty-two-second party tune that loops (each speaker plays its own copy, all in step, so a smashed one
+  goes quiet by itself), at a hundred and twenty beats to the minute, a kick on every beat, a jumping bass, an electric piano, horns
+  and a tune over them;
 - its heavier turn, after the change: the same tempo, a distorted bass pounding sixteenths, a low organ in a minor key, the kick on
   every beat;
 - Daniel's laugh, a man's, loud and happy; the change, one arc from a man's groan through a crack and a tearing of cloth to a growl;
@@ -110,25 +110,110 @@ def pluck_bass(freq, length):
     return x * envelope(n, .005, .25) * np.minimum(1, (length - t) / .03)
 
 
+HALL_PHRASE = 32.0
+CHORDS = {'Fmaj7': ('F3', 'A3', 'C4', 'E4'), 'Dm7': ('D3', 'F3', 'A3', 'C4'), 'Gm7': ('G3', 'A#3', 'D4', 'F4'), 'C7': ('C3', 'E3', 'G3', 'A#3'),
+          'A#maj7': ('A#2', 'D3', 'F3', 'A3'), 'Am7': ('A2', 'C3', 'E3', 'G3'), 'C7sus': ('C3', 'F3', 'G3', 'A#3'), 'D7': ('D3', 'F#3', 'A3', 'C4')}
+# Sixteen bars: the verse twice (F, D minor, G minor, C), a lift (B flat, A minor, G minor, C), the verse's turn with a drum fill back
+# to the top.
+SONG = ['Fmaj7', 'Dm7', 'Gm7', 'C7'] * 2 + ['A#maj7', 'Am7', 'Gm7', 'C7sus'] + ['Fmaj7', 'D7', 'Gm7', 'C7']
+HOOK = [('C5', 0, .5), ('D5', .5, .5), ('F5', 1, 1), ('E5', 2, .5), ('D5', 2.5, .5), ('C5', 3, 1), ('A4', 4, .5), ('C5', 4.5, .5), ('D5', 5, 1.5),
+        ('C5', 6.5, .5), ('A4', 7, 1), ('A#4', 8, .5), ('D5', 8.5, .5), ('G5', 9, 1), ('F5', 10, .5), ('E5', 10.5, .5), ('D5', 11, .5),
+        ('C5', 11.5, .5), ('E5', 12, 1), ('G5', 13, 1), ('A#5', 14, 1), ('A5', 15, 1)]
+LIFT = [('D5', 0, 2), ('F5', 2, 2), ('E5', 4, 2), ('C5', 6, 2), ('D5', 8, 1), ('F5', 9, 1), ('A5', 10, 2), ('G5', 12, 3), ('E5', 15, 1)]
+TURN = HOOK[:11] + [('A#4', 8, .5), ('D5', 8.5, .5), ('G5', 9, 1), ('F5', 10, .5), ('E5', 10.5, .5), ('C5', 11, 1), ('F5', 12, 2.5)]
+
+
+def epiano(freqs, length):
+    """An electric piano: a bell struck over a sine, the bell dying fast."""
+    n = seconds(length); t = times(n); x = np.zeros(n)
+    for f in freqs:
+        x += np.sin(2 * np.pi * f * t + 1.6 * np.exp(-t / .12) * np.sin(2 * np.pi * f * 2 * t))
+    return x * envelope(n, .003, .45) * np.minimum(1, (length - t) / .03) / len(freqs)
+
+
+def brass(freqs, length):
+    """A horn section's stab: bright saws, a little apart, the brightness opening and closing."""
+    n = seconds(length); t = times(n); x = np.zeros(n)
+    for f in freqs:
+        for d in (.997, 1.003):
+            x += 2 * ((f * d * t) % 1) - 1
+    x = band(x / (2 * len(freqs)), None, 2600)
+    return x * np.minimum(1, t / .015) * np.minimum(1, (length - t) / .04) * (.75 + .25 * np.exp(-t / .08))
+
+
+def strings(freqs, length):
+    n = seconds(length); t = times(n); x = np.zeros(n)
+    for f in freqs:
+        for d in (.994, 1.0, 1.006):
+            x += 2 * ((f * 2 * d * t + d) % 1) - 1
+    return band(x / (3 * len(freqs)), 200, 3000) * np.minimum(1, t / .35) * np.minimum(1, (length - t) / .3)
+
+
+def lead(freq, length):
+    """The tune: a reedy square with a singer's vibrato coming in late."""
+    n = seconds(length); t = times(n)
+    vib = 1 + .006 * np.sin(2 * np.pi * 5.5 * t) * np.minimum(1, t / .25)
+    phase = np.cumsum(freq * vib) / RATE
+    x = np.sign(np.sin(2 * np.pi * phase)) * .6 + np.sin(4 * np.pi * phase) * .3
+    return band(x, None, 3800) * np.minimum(1, t / .01) * np.minimum(1, (length - t) / .04) * (.8 + .2 * np.exp(-t / .1))
+
+
+def disco_bass(freq, length):
+    n = seconds(length); t = times(n)
+    x = 2 * ((freq * t) % 1) - 1
+    return band(x, None, 900) * envelope(n, .004, .18) * np.minimum(1, (length - t) / .02)
+
+
+def hat(length=.05, open_=False):
+    n = seconds(length)
+    return band(noise(n), 7000, None) * envelope(n, .001, .1 if open_ else .012)
+
+
+def clap():
+    n = seconds(.2); x = np.zeros(n); t = times(n)
+    for k, at in enumerate((0, .011, .022)):
+        m = seconds(.15); b = band(noise(m), 900, 6000) * envelope(m, .001, .03 if k < 2 else .07); s0 = seconds(at)
+        x[s0:s0 + m] += b[:n - s0]
+    return x
+
+
 def hall():
-    n = seconds(PHRASE); out = np.zeros(n)
-    # Four bars: C, A minor, F, G, a step on each beat in the bass and the organ on the off-beats.
-    bars = [(('C3', 'E3', 'G3', 'A3'), ('C4', 'E4', 'G4')), (('A2', 'C3', 'E3', 'G3'), ('A3', 'C4', 'E4')),
-            (('F2', 'A2', 'C3', 'D3'), ('F3', 'A3', 'C4')), (('G2', 'B2', 'D3', 'F3'), ('G3', 'B3', 'D4'))]
-    for bar, (walk, chord) in enumerate(bars):
+    """The dining room's dance music before the change (the owner, December 8: "something that's a little more exciting than what's
+    currently there", "nothing as severe as what comes after the transformation"): a Friday-night party tune at the same hundred and
+    twenty, thirty-two seconds before it comes round. A four-on-the-floor kick, claps on two and four, the hats ticking and opening;
+    a bass jumping its octaves; an electric piano pushing the off-beats; horns stabbing into each bar; a tune on top that comes in on
+    the verse's second time, strings under the lift, and a drum fill that throws it back to the top. Major, bright, and danceable."""
+    n = seconds(HALL_PHRASE); out = np.zeros(n)
+    for bar, name in enumerate(SONG):
+        chord = [note(c) for c in CHORDS[name]]; root = chord[0]; at0 = bar * 4 * BEAT
+        lift = 8 <= bar < 12
+        for e in range(8):
+            at = at0 + e * BEAT / 2
+            f = root / 2 * (2 if e % 2 else 1)
+            if e == 7 and bar % 4 == 3: f = root / 2 * 1.5
+            wrap_place(out, disco_bass(f, BEAT * .45) * .55, at)
+            wrap_place(out, hat(.05, open_=e % 2 == 1) * (.22 if e % 2 else .12), at)
+            wrap_place(out, hat(.03) * .07, at + BEAT / 4)
         for beat in range(4):
-            at = (bar * 4 + beat) * BEAT
-            wrap_place(out, pluck_bass(note(walk[beat]), BEAT * .9) * .5, at)
-            wrap_place(out, organ([note(c) for c in chord], BEAT * .42) * .32, at + BEAT * .5)
-            wrap_place(out, kick() * (.7 if beat % 2 == 0 else 0), at)
-            wrap_place(out, snare() * (.42 if beat % 2 == 1 else 0), at)
-            for half in (0, .5):
-                wrap_place(out, brush() * (.5 if half else .3), at + half * BEAT)
-    # A melody over the last two bars, the organ up an octave.
-    for k, (name, at, length) in enumerate((('E5', 8, .5), ('G5', 8.5, .5), ('A5', 9, 1), ('G5', 10, .5), ('E5', 10.5, .5), ('D5', 11, 1),
-                                            ('B4', 12, .5), ('D5', 12.5, .5), ('G5', 13, 1.5), ('F5', 14.5, 1.5))):
-        wrap_place(out, organ([note(name)], length * BEAT * .95, .6) * .22, at * BEAT)
-    return band(out, 50, 9000)
+            at = at0 + beat * BEAT
+            fill = bar == 15 and beat >= 2
+            wrap_place(out, kick(.3, 50) * .9, at)
+            if beat % 2 == 1 and not fill: wrap_place(out, clap() * .5, at)
+            if fill:
+                for s in range(4): wrap_place(out, snare(.12) * (.25 + .08 * s + (beat - 2) * .15), at + s * BEAT / 4)
+        for off in (0, 1.5, 2.5, 3.5):
+            wrap_place(out, epiano([c * 2 for c in chord], BEAT * (.9 if off == 0 else .4)) * .2, at0 + off * BEAT)
+        if not lift:
+            wrap_place(out, brass([c * 2 for c in chord[1:]], BEAT * .22) * .16, at0 - BEAT * .5)
+            wrap_place(out, brass([c * 2 for c in chord[1:]], BEAT * .3) * .2, at0)
+        else:
+            wrap_place(out, strings(chord[1:], 4 * BEAT) * .14, at0)
+    # The crash at the top, out of the fill.
+    m = seconds(1.6); wrap_place(out, band(noise(m), 4000, None) * envelope(m, .002, .5) * .2, 0)
+    for start, tune in ((4, HOOK), (8, LIFT), (12, TURN)):
+        for name, beat, length in tune:
+            wrap_place(out, lead(note(name), length * BEAT * .92) * (.17 if tune is LIFT else .15), (start * 4 + beat) * BEAT)
+    return band(out, 40, 12000)
 
 
 def drive(x, amount):

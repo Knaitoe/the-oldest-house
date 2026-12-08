@@ -75,6 +75,8 @@ public final class GoodNightOut {
     public static final int RESET=2400;
     /** The music's phrase, in ticks: every speaker still whole starts it again at each one. */
     public static final int PHRASE=160;
+    /** The evening's tune before the change (tools/generate_good_night_out_audio.py): thirty-two seconds. */
+    public static final int HALL_PHRASE=640;
     public static final String TALK_DANIEL="good_night_daniel",TALK_RUTH="good_night_ruth",TALK_BAR="good_night_bar";
     public static final String HELPED=GoodNightTexts.HELPED,KILLED=GoodNightTexts.KILLED,SAW=GoodNightTexts.SAW,GOT_OUT=GoodNightTexts.GOT_OUT,EARLY=GoodNightTexts.EARLY;
     public static final String COAT_TAG="GoodNightCoat",ROUND_TAG="GoodNightRound",CLUB_TAG="GoodNightClub";
@@ -396,14 +398,26 @@ public final class GoodNightOut {
     /** Every speaker still whole plays the phrase again at each phrase's start: the dance hall's music before the change, its heavier turn
      *  after it, nothing once the breach is made. A smashed speaker plays nothing, for everyone, from the moment it is smashed. */
     static void music(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
-        int phase=t.getInt("Phase");if(phase>=BREACH)return;
-        boolean hall=phase<=TRANSFORM,heavy=phase==RAMPAGE||phase==EUPHORIA&&t.getInt("Clock")>=GoodNightBeast.ROAR_AT;if(!hall&&!heavy)return;
-        if(t.getInt("Total")%PHRASE!=0&&!t.getBoolean("Restart"))return;t.remove("Restart");
+        int phase=t.getInt("Phase");
+        boolean hall=phase<=TRANSFORM,heavy=phase==RAMPAGE||phase==EUPHORIA&&t.getInt("Clock")>=GoodNightBeast.ROAR_AT;
+        if(phase>=BREACH||!hall&&!heavy){t.remove("Music");return;}
+        // Each reader's own loop, from when they came in (or the music turned): the tune is long, and nobody should stand in a silent
+        // room waiting for somebody else's loop to come round. It plays to each of them alone, so their loops need not agree.
+        int total=t.getInt("Total"),len=hall?HALL_PHRASE:PHRASE;var m=t.getCompound("Music");
+        for(var id:new ArrayList<>(m.getAllKeys()))if(group.stream().noneMatch(q->q.getStringUUID().equals(id)))m.remove(id);
         float volume=phase==PRODROME&&t.getInt("Clock")>=420||phase==TRANSFORM?1.5F:1.1F;
-        // Each speaker plays its own copy of the phrase, so that one smashed can be stopped without stopping the rest.
-        for(int k=0;k<ClubSite.SPEAKERS.length;k++){int g=ClubSite.SPEAKERS[k];if(broken(t,g))continue;var at=Vec3.atCenterOf(b.offset(ClubSite.GROUPS.get(g).at()).above());
-            var s=GoodNightRegistry.music(k,hall);for(var q:group)if(q.position().distanceTo(at)<48)heard(q,at,s,SoundSource.RECORDS,volume,1F);}
+        for(var q:group){var c=m.getCompound(q.getStringUUID());
+            boolean fresh=!m.contains(q.getStringUUID())||c.getBoolean("Hall")!=hall||total<c.getInt("Start");
+            if(!fresh&&(total-c.getInt("Start"))%len!=0)continue;
+            if(fresh){c=new CompoundTag();c.putBoolean("Hall",hall);c.putInt("Start",total);}
+            c.putInt("Plays",c.getInt("Plays")+1);m.put(q.getStringUUID(),c);
+            // Each speaker plays its own copy of the phrase, so that one smashed can be stopped without stopping the rest.
+            for(int k=0;k<ClubSite.SPEAKERS.length;k++){int g=ClubSite.SPEAKERS[k];if(broken(t,g))continue;var at=Vec3.atCenterOf(b.offset(ClubSite.GROUPS.get(g).at()).above());
+                if(q.position().distanceTo(at)<48)heard(q,at,GoodNightRegistry.music(k,hall),SoundSource.RECORDS,volume,1F);}}
+        t.put("Music",m);
     }
+    /** How many times the music has begun for a reader since it last began fresh for them. */
+    public static int plays(CompoundTag t,ServerPlayer q){return t.getCompound("Music").getCompound(q.getStringUUID()).getInt("Plays");}
     /** All the music, from every speaker: the hall's or its heavier turn. */
     static void stopMusic(List<ServerPlayer> group,boolean hall){for(int k=0;k<ClubSite.SPEAKERS.length;k++)stop(group,GoodNightRegistry.music(k,hall));}
     static void stop(List<ServerPlayer> group,SoundEvent s){for(var q:group)q.connection.send(new ClientboundStopSoundPacket(s.getLocation(),SoundSource.RECORDS));}

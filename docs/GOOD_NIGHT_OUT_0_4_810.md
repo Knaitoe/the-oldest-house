@@ -207,3 +207,8 @@ cast and together sweeps have a Good Night Out case.
 - The east tables are screened by planters of ivy under a trellis, two high, not by flat slabs.
 - Broken things are not all broken the same way. Each table, chair, crate, screen, speaker, stage edge and piece of wall falls in one of four ways, with its own debris: a cloth stained with wine, gravy or wax, or clean; crockery or glass; potatoes, greens, onions or bottles out of a burst crate; spilled soil. Which way a piece breaks is fixed by where it stands, so a room put back breaks the same way again. Exits still never close.
 - All of this is block state, so every reader sees the same room. Test: `theRestaurantIsDressedAndNoTwoWrecksAlike`. A view proof (`-PclubViewSmoke`, from a dump written by `-Dthe_oldest_house.clubDump=true`) renders the room whole and broken from six places.
+- The evening has its own tune, livelier than the old eight-second organ loop and nothing like the pounding minor loop after the change. It is a thirty-two-second Friday-night party piece at the same tempo:
+  - a kick on every beat, claps on two and four, and ticking and opening hats;
+  - a bass jumping its octaves, an electric piano on the off-beats, and horn stabs into each bar;
+  - a tune that comes in on the verse's second time, strings under a lift in the middle, and a drum fill back to the top.
+- Each reader's loop starts as soon as they are in the room and repeats every thirty-two seconds from their own start. Nobody waits in silence for another reader's loop to come round. The loop starts fresh when the music turns heavy, and stops at the breach as before. Test: `theEveningsTuneStartsForAReaderAndRunsItsLength`.

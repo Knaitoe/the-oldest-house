@@ -81,6 +81,7 @@ public final class GoodNightOutTests {
     @AfterBatch(batch="good_night_strength") public static void doneStrength(ServerLevel l){close();}
     @AfterBatch(batch="good_night_speakers") public static void doneSpeakers(ServerLevel l){close();}
     @AfterBatch(batch="good_night_turns") public static void doneTurns(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_music") public static void musicDone(ServerLevel l){close();}
     @AfterBatch(batch="good_night_room") public static void roomDone(ServerLevel l){close();}
     @AfterBatch(batch="good_night_full") public static void fullDone(ServerLevel l){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="good_night_dead") public static void deadDone(ServerLevel l){if(active!=null){active.close();active=null;}}
@@ -175,6 +176,22 @@ public final class GoodNightOutTests {
                 h.assertTrue(seen.size()>=3,"the wreck of each "+k+" not all alike: "+seen);}
             for(var g:ClubSite.GROUPS)if(g.kind()!=ClubSite.Kind.SPEAKER&&g.kind()!=ClubSite.Kind.PANS)h.assertTrue(ClubBlock.low(at(f,g.at()))||!ClubBlock.is(at(f,g.at())),"nothing broken stands in the way at "+g.at()+": "+at(f,g.at()));
             ClubSite.put(lv,b);h.assertTrue(ClubBlock.stage(at(f,ClubSite.TABLE))==0,"put back whole");}));
+    }
+
+    /** The owner, December 8: "design a custom soundtrack for the opening. nothing as severe as what comes after the transformation, but
+     *  something that's a little more exciting than what's currently there". The evening's tune is thirty-two seconds long: a reader
+     *  hears it from the moment they are in the room, not at the next turn of somebody else's loop, and it runs its whole length
+     *  before it starts again. */
+    @GameTest(template="empty",batch="good_night_music",timeoutTicks=2400)
+    public static void theEveningsTuneStartsForAReaderAndRunsItsLength(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};int[] joined={0};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_music",P);joined[0]=world(f).getInt("Total");}).thenIdle(5)
+            .thenExecute(()->{h.assertTrue(GoodNightOut.SOCIAL==world(f).getInt("Phase"),"the evening");
+                h.assertTrue(GoodNightOut.plays(world(f),p[0])==1,"the tune begun for them at once: "+GoodNightOut.plays(world(f),p[0]));})
+            .thenIdle(GoodNightOut.HALL_PHRASE-20)
+            .thenExecute(()->h.assertTrue(GoodNightOut.plays(world(f),p[0])==1,"not begun again before its end: "+GoodNightOut.plays(world(f),p[0])))
+            .thenIdle(30)
+            .thenExecute(()->h.assertTrue(world(f).getInt("Phase")>GoodNightOut.TRANSFORM||GoodNightOut.plays(world(f),p[0])==2,"and again once it has run: "+GoodNightOut.plays(world(f),p[0]))));
     }
 
     /** The owner, December 8: "i would add more npcs to the scene too, to increase immersion". The club is a Friday night's worth full:
