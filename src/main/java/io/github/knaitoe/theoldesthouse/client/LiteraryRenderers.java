@@ -711,7 +711,7 @@ for(var part:new ModelPart[]{head,body,leftLeg,rightLeg,leftArm,rightArm})part.g
             if(a.role()==LiteraryActor.SILHOUETTE&&io.github.knaitoe.theoldesthouse.labyrinth.HouseReadPorch.cast(a.phase()))porch(a.phase(),a.gesture(),age);
             if(a.role()==LiteraryActor.SILHOUETTE&&io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.woman(a.phase())){hallWoman(a.gesture(),age);PellFaces.hall(this,a,age);}
             if(a.role()==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.Truant.phase(a.phase()))truant(a.gesture(),age);
-            if(a.role()==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.cast(a.phase()))pinehook(a.gesture(),age);
+            if(a.role()==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.cast(a.phase())){pinehook(a.gesture(),age);PellFaces.pinehook(this,a,age);}
             if(a.role()==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.Drawing.cast(a.phase()))drawing(a.gesture(),age);
             if(a.role()==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.Corner.cast(a.phase()))corner(a.gesture(),age);
             if(a.role()==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.LastSeen.cast(a.phase()))lastSeen(a.gesture(),age);

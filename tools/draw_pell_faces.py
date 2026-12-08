@@ -33,10 +33,14 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 A = ROOT / 'src/main/resources/assets/the_oldest_house/textures/entity'
 JAVA = ROOT / 'src/main/java/io/github/knaitoe/theoldesthouse/client/PellFaces.java'
-PEOPLE = ['june', 'tilly', 'callum', 'gail', 'nessa', 'old_woman_fair', 'old_woman_dark']
+PEOPLE = ['june', 'tilly', 'callum', 'gail', 'nessa', 'old_woman_fair', 'old_woman_dark', 'casey', 'jude', 'nina', 'len']
 # 0.4.783: whose skin each face is painted from. The Pell house's own are literary_pell_<name>.png; the knock hall's old woman is painted
 # by tools/paint_house_read_cast.py, in either of her two skins.
-SKINS = {'old_woman_fair': 'literary_read_old_woman_fair.png', 'old_woman_dark': 'literary_read_old_woman_dark.png'}
+SKINS = {'old_woman_fair': 'literary_read_old_woman_fair.png', 'old_woman_dark': 'literary_read_old_woman_dark.png',
+         # 0.4.811 (the owner: "Pinehook npcs should use facial/speaking animation system that's already wired elsewhere"): the four at
+         # the cabin who show their faces, painted from their own skins by tools/paint_character_skins.py.
+         'casey': 'literary_pinehook_casey.png', 'jude': 'literary_pinehook_jude.png', 'nina': 'literary_pinehook_nina.png',
+         'len': 'literary_pinehook_len.png'}
 CHILD = {'tilly', 'callum', 'nessa'}
 CELL = 32
 
@@ -100,6 +104,29 @@ ART = {
     'old_woman_dark': {
         'hopeful': dict(brows=(UP, UP), eyes='wide', mouth='soft_smile', speech='up'),
         'scowl': dict(brows=(A2, A2), eyes='narrow', mouth='pressed', speech='down'),
+    },
+    # 0.4.811, Pinehook. Casey is all grin, cagey now and then over what he has planned, and frightened when it goes wrong. Jude is easy
+    # going, wary in the mask's aftermath, and in pain when he comes back cut. Nina is quiet, set when she has the knife, afraid when
+    # she is caught. Len rests in a smug half smile that turns sour, and is afraid in the end.
+    'casey': {
+        'grin': dict(brows=(N, N), eyes='open', mouth='broad_smile', speech='up'),
+        'cagey': dict(brows=(W1, W1), eyes='half', mouth='tight_smile', speech='up'),
+        'afraid': dict(brows=(UP, UP), eyes='wide', mouth='slack', speech='flat'),
+    },
+    'jude': {
+        'easy': dict(brows=(N, N), eyes='open', mouth='soft_smile', speech='up'),
+        'wary': dict(brows=(W1, W1), eyes='narrow', mouth='pressed', speech='flat'),
+        'hurt': dict(brows=(A2, A1), eyes=('squeeze', 'narrow'), mouth='clench', speech='flat'),
+    },
+    'nina': {
+        'quiet': dict(brows=(N, N), eyes='half', mouth='flat', speech='flat'),
+        'set': dict(brows=(A1, A1), eyes='narrow', mouth='pressed', speech='flat'),
+        'afraid': dict(brows=(UP, UP), eyes='wide', mouth='slack', speech='flat'),
+    },
+    'len': {
+        'smug': dict(brows=(N, N), eyes='half', mouth='harsh_smile', speech='flat'),
+        'sour': dict(brows=(A1, A1), eyes='narrow', mouth='grimace', speech='down'),
+        'afraid': dict(brows=(UP, UP), eyes='wide', mouth='o', speech='flat'),
     },
 }
 
@@ -365,6 +392,32 @@ def painted(base, name, spec, shut=False, speak=0):
     return f.im
 
 
+# 0.4.811: Pinehook's skins draw their eyes their own way (a lid row over a single row of eye, irises to one side), so before their
+# looks are painted their eyes are set on the grid every other face here uses: brows on row 6, whites on rows 7 and 8, the iris in the
+# column nearer the nose on the picture's left and the outer one on its right, the pupil below it. Their brows keep their own colour.
+IRIS = {'casey': (0x4e, 0x5a, 0x62), 'jude': (0x3a, 0x30, 0x29), 'nina': (0x4a, 0x5a, 0x52), 'len': (0x5a, 0x5c, 0x58)}
+WHITE, PUPIL = (0xe9, 0xe2, 0xce), (0x34, 0x33, 0x31)
+
+
+def level(base, iris):
+    im = base.copy()
+    brow = im.getpixel((2 * 4, 2 * 6))[:3]
+
+    def put(c, r, col):
+        for dx in (0, 1):
+            for dy in (0, 1):
+                im.putpixel((2 * c + dx, 2 * r + dy), tuple(col) + (255,))
+    for x in (3, 10):
+        for c in range(x, x + 3):
+            put(c, 6, brow)
+            put(c, 7, WHITE)
+            put(c, 8, WHITE)
+        i = x + 1 if x == 3 else x
+        put(i, 7, iris)
+        put(i, 8, PUPIL)
+    return im
+
+
 def sheets():
     names = java()
     assert len(names) == len(PEOPLE), names
@@ -373,6 +426,8 @@ def sheets():
         assert list(ART[who]) == looks, (who, list(ART[who]), looks)
         with Image.open(A / SKINS.get(who, f'literary_pell_{who}.png')) as skin:
             base = skin.convert('RGBA').crop((32, 32, 64, 64))
+        if who in IRIS:
+            base = level(base, IRIS[who])
         # Every cell of the face is one colour, so the copy repaints whole cells.
         for c in range(16):
             for r in range(16):

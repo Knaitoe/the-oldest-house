@@ -51,8 +51,14 @@ final class PellFaces {
         {"pleasant","concern","earnest"},
         {"slack"},
         {"hopeful","scowl"},
-        {"hopeful","scowl"}};
-    private static final String[] NAMES={"june","tilly","callum","gail","nessa","old_woman_fair","old_woman_dark"};
+        {"hopeful","scowl"},
+        {"grin","cagey","afraid"},
+        {"easy","wary","hurt"},
+        {"quiet","set","afraid"},
+        {"smug","sour","afraid"}};
+    private static final String[] NAMES={"june","tilly","callum","gail","nessa","old_woman_fair","old_woman_dark","casey","jude","nina","len"};
+    /** 0.4.811: the four at Pinehook who show their faces. */
+    static final int CASEY=7,JUDE=8,NINA=9,LEN=10;
     /** 0.4.783: the old woman in the knock hall, in either skin (HouseReadHall.WOMAN_FAIR and WOMAN_DARK). */
     static final int HALL_FAIR=5,HALL_DARK=6;
     private static final ResourceLocation[] SHEETS=new ResourceLocation[NAMES.length];
@@ -93,6 +99,39 @@ final class PellFaces {
         int look=index(who,hope?"hopeful":"scowl"),mouth=0;
         if(gesture==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.SPEAKING||gesture==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.SCOWL_SPEAKING){float beat=beat(age,id);mouth=beat<.2F?0:beat<.62F?1:2;}
         m.face(who,2*look+(clock(age,id)?1:0),3*look+mouth);
+    }
+
+    /**
+     * 0.4.811 (the owner: "Pinehook npcs should use facial/speaking animation system that's already wired elsewhere"): Casey, Jude, Nina
+     * and Len at the cabin. Each rests in their own look with a passing one now and then; their mouths go while a line of theirs is up;
+     * they blink on their own clocks. Cut, Jude is in pain; held, anyone is afraid; with the knife Nina is set. Down, the eyes are shut.
+     * The masked figure and the one in the coverall have no face to show.
+     */
+    static void pinehook(LiteraryRenderers.CastModel m,LiteraryActor a,float age){
+        int who=switch(a.phase()){
+            case io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.CASEY->CASEY;case io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.JUDE->JUDE;
+            case io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.NINA->NINA;case io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.LEN->LEN;default->-1;};
+        if(who<0)return;
+        int gesture=a.gesture(),id=a.getId();boolean down=gesture==io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.DOWN;
+        boolean speaking=!down&&speaking(a,age);
+        String name=switch(gesture){
+            case io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.HURT->who==JUDE?"hurt":"afraid";
+            case io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.HELD->"afraid";
+            case io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.KNIFE->who==NINA?"set":LOOKS[who][1];
+            default->down?LOOKS[who][0]:passing(age+id*43,520,70)?LOOKS[who][1]:LOOKS[who][0];
+        };
+        int look=index(who,name),mouth=0;
+        if(speaking){float beat=beat(age,id);mouth=beat<.2F?0:beat<.62F?1:2;}
+        m.face(who,2*look+(down||clock(age,id)?1:0),3*look+mouth);
+    }
+    /** Whether a line of theirs has just gone up over them and is still being said. */
+    private static boolean speaking(LiteraryActor a,float age){
+        var s=SEEN.computeIfAbsent(a,k->new Seen());
+        String line=a.hasCustomName()&&a.isCustomNameVisible()?a.getCustomName().getString():null;
+        if(line==null)s.line=null;
+        else if(!line.equals(s.line)){s.line=line;if(s.met){s.lineAt=age;s.said=Math.min(90,12+line.length()*1.6F);}}
+        s.met=true;
+        return a.speaking()>0||age-s.lineAt>=0&&age-s.lineAt<s.said;
     }
 
     /** Her face in a gesture, the eyes open and the mouth at {@code mouth} (0 shut, 1 a little open, 2 wide), for native proofs. */
