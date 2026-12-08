@@ -178,9 +178,13 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
     private static float smooth(float a,float b,float v){float k=Mth.clamp((v-a)/(b-a),0,1);return k*k*(3-2*k);}
 
     @Override public void setupAnim(DanielEntity e,float swing,float amount,float age,float yaw,float pitch){
-        root.getAllParts().forEach(ModelPart::resetPose);
-        int form=e.form(),act=e.act();float t=e.actAge()+(age-(int)age);
-        float c=form==DanielEntity.HUMAN?0:form==DanielEntity.BEAST||form==DanielEntity.DEAD?1:e.change();
+        pose(e.form(),e.act(),e.actAge()+(age-(int)age),e.change(),e.jacket(),e.holding(),swing,amount,age,yaw,pitch);
+    }
+    private float twitchAt;private boolean holdingNow;
+    /** The whole pose from plain values, so it can be drawn without an entity (DanielVisualProof). */
+    public void pose(int form,int act,float t,float change,boolean jacketOn,boolean holding,float swing,float amount,float age,float yaw,float pitch){
+        root.getAllParts().forEach(ModelPart::resetPose);twitchAt=change;holdingNow=holding;
+        float c=form==DanielEntity.HUMAN?0:form==DanielEntity.BEAST||form==DanielEntity.DEAD?1:change;
         // Where the joints are: the man's places, the beast's, or between.
         float k=smooth(.12F,.9F,c);
         for(int i=0;i<joints.length;i++){var j=joints[i];if(j==null)continue;float[] a=MAN[i],b=BEAST[i];
@@ -188,18 +192,18 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
         // Whose boxes are drawn, and how big.
         float stretch=1+.14F*smooth(.25F,.75F,c);boolean manShown=c<.82F;
         for(var p:man){p.visible=manShown;p.xScale=p.zScale=stretch;p.yScale=1+.06F*smooth(.25F,.75F,c);}
-        for(var p:jacket){p.visible=e.jacket()&&c<.04F;}
+        for(var p:jacket){p.visible=jacketOn&&c<.04F;}
         for(var p:beast){float start=rightBeast.contains(p)?.06F:headBeast.contains(p)?.3F:.14F;float g=smooth(start,.95F,c);p.visible=c>start;float s=.5F+.5F*g;p.xScale=p.yScale=p.zScale=s;}
-        if(held!=null)held.visible=e.holding()&&form==DanielEntity.BEAST;
+        if(held!=null)held.visible=holding&&form==DanielEntity.BEAST;
         boolean walking=amount>.05F;float w=swing*.6662F;float a=Math.min(1,amount);
-        if(form==DanielEntity.HUMAN)man(e,act,t,w,a,yaw,pitch);
+        if(form==DanielEntity.HUMAN)man(act,t,w,a,yaw,pitch);
         else if(form==DanielEntity.CHANGING)changing(c,t,age,w,a);
         else if(form==DanielEntity.DEAD)lie();
-        else beast(e,act,t,w,a,walking,yaw,pitch);
+        else beast(act,t,w,a,walking,yaw,pitch);
     }
 
     // ------------------------------------------------------------------------------------------------ the man
-    private void man(DanielEntity e,int act,float t,float w,float a,float yaw,float pitch){
+    private void man(int act,float t,float w,float a,float yaw,float pitch){
         head.yRot=yaw*Mth.DEG_TO_RAD;head.xRot=pitch*Mth.DEG_TO_RAD;
         rightLeg.xRot=Mth.cos(w)*1.2F*a;leftLeg.xRot=Mth.cos(w+Mth.PI)*1.2F*a;rightShin.xRot=Math.max(0,-Mth.sin(w))*.6F*a;leftShin.xRot=Math.max(0,Mth.sin(w))*.6F*a;
         rightArm.xRot=Mth.cos(w+Mth.PI)*.8F*a;leftArm.xRot=Mth.cos(w)*.8F*a;rightForearm.xRot=-.15F;leftForearm.xRot=-.15F;
@@ -219,7 +223,7 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
             default->{float breath=Mth.sin(t*.06F)*.02F;body.xRot+=breath;}
         }
         // From the turn on, he cannot keep still: a shoulder, the fingers, the jaw go on their own.
-        float twitch=e.change();
+        float twitch=twitchAt;
         if(twitch>0){float n=t*1.7F;rightArm.zRot+=Mth.sin(n*1.3F)*Mth.sin(n*.31F)*.18F*twitch*12;rightFingers.xRot+=Math.abs(Mth.sin(n*2.1F))*.6F*twitch*12;
             leftFingers.xRot+=Math.abs(Mth.sin(n*1.7F+1))*.5F*twitch*12;head.zRot+=Mth.sin(n*.9F)*Mth.sin(n*.23F)*.1F*twitch*12;}
     }
@@ -241,7 +245,7 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
     }
 
     // ------------------------------------------------------------------------------------------------ the beast
-    private void beast(DanielEntity e,int act,float t,float w,float a,boolean walking,float yaw,float pitch){
+    private void beast(int act,float t,float w,float a,boolean walking,float yaw,float pitch){
         head.yRot=Mth.clamp(yaw,-60,60)*Mth.DEG_TO_RAD*.7F;neck.yRot=Mth.clamp(yaw,-60,60)*Mth.DEG_TO_RAD*.3F;head.xRot+=pitch*Mth.DEG_TO_RAD*.5F;
         float breath=Mth.sin(t*.12F);body.xRot+=breath*.03F;jaw.xRot+=.08F+breath*.04F;
         // An uneven walk, upright and heavy.
@@ -274,7 +278,7 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
             case DanielEntity.STAND->{jaw.xRot+=.2F;}
             default->{}
         }
-        if(e.holding()){leftArm.xRot-=.6F;leftForearm.xRot-=.4F;leftFingers.xRot+=.8F;}
+        if(holdingNow){leftArm.xRot-=.6F;leftForearm.xRot-=.4F;leftFingers.xRot+=.8F;}
     }
     /** Where he fell: on his side, the arms out, still. */
     private void lie(){root.zRot=Mth.HALF_PI;root.y=24-6;root.x=-14;body.xRot=.2F;head.xRot=.2F;jaw.xRot=.3F;rightArm.xRot=-1.2F;leftArm.xRot=-.4F;rightLeg.xRot=-.4F;leftLeg.xRot=.2F;rightShin.xRot=.6F;leftShin.xRot=.3F;

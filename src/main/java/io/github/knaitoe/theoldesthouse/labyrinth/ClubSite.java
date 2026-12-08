@@ -181,7 +181,7 @@ public final class ClubSite {
             case CHAIR->set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.CHAIR,gr.facing()));
             case SPEAKER->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.SPEAKER,gr.facing()));}
             case PARTITION->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.PARTITION,gr.facing()));}
-            case CRATE->set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.CRATE,gr.facing()));
+            case CRATE->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.CRATE,gr.facing()));}
             case STAGE->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.STAGE_EDGE,gr.facing()));}
             case PANS->set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.PANS,gr.facing()));
             case BREACH->{for(var c:gr.cells())set(l,b,c,c.getX()==13?ClubBlock.of(ClubBlock.Kind.WALL,Direction.WEST):BRICK);}
