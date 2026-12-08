@@ -212,3 +212,11 @@ cast and together sweeps have a Good Night Out case.
   - a bass jumping its octaves, an electric piano on the off-beats, and horn stabs into each bar;
   - a tune that comes in on the verse's second time, strings under a lift in the middle, and a drum fill back to the top.
 - Each reader's loop starts as soon as they are in the room and repeats every thirty-two seconds from their own start. Nobody waits in silence for another reader's loop to come round. The loop starts fresh when the music turns heavy, and stops at the breach as before. Test: `theEveningsTuneStartsForAReaderAndRunsItsLength`.
+- Behind the bar (the owner: "Can you make more distinct liquor bottles for behind the bar?"), twelve kinds of bottle stand in two rows on the shelves: whisky, gin, vodka, claret, champagne, cognac, rum, liqueur, absinthe, tequila, vermouth and bitters. Each has its own shape, glass, fill level, label and cap. The shelves draw six different sets, front and back rows, so no two neighbors match. The catalog is `BOTTLES` in `tools/draw_good_night_out.py`.
+- A drink on Daniel's tab (the owner: "Allow the player to order a drink - one on the house, paid for by the beast before he transforms, make at least one wolf-themed cocktail"). The bartender offers a half of bitter, a glass of red, a gin and tonic, a lemonade, or the Grey Wolf. Daniel invented the Grey Wolf: gin, blackberry, lemon and egg white, shaken until it turns grey. Daniel has a tab behind the bar, one drink per reader, so each reader's first drink is his. Ask again and the bartender says you've had yours. The tab is kept for each reader separately (own `OnDaniel`, `Wolf`), so readers in multiplayer don't use up each other's drinks.
+  - Each drink has its own color in the glass, and a line under its name saying what it is.
+  - The Grey Wolf gives a minute of night vision.
+  - Ask Daniel to have a drink with you and he buys you a Grey Wolf.
+  - The account remembers it.
+  - The price card in the lobby lists the WOLF in place of cider.
+  - Test: `aDrinkOnDanielsTabAndTheGreyWolf`.

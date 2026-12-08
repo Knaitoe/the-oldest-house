@@ -82,6 +82,7 @@ public final class GoodNightOutTests {
     @AfterBatch(batch="good_night_speakers") public static void doneSpeakers(ServerLevel l){close();}
     @AfterBatch(batch="good_night_turns") public static void doneTurns(ServerLevel l){close();}
     @AfterBatch(batch="good_night_music") public static void musicDone(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_order") public static void orderDone(ServerLevel l){close();}
     @AfterBatch(batch="good_night_room") public static void roomDone(ServerLevel l){close();}
     @AfterBatch(batch="good_night_full") public static void fullDone(ServerLevel l){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="good_night_dead") public static void deadDone(ServerLevel l){if(active!=null){active.close();active=null;}}
@@ -228,6 +229,29 @@ public final class GoodNightOutTests {
                 h.assertTrue(f.own(p[0],P).getBoolean("Danced")&&f.own(p[0],P).getBoolean("Talked"),"remembered");
                 h.assertTrue(GoodNightOut.familiar(t,p[0].getUUID())&&t.getBoolean("Engaged"),"he knows them now, and the evening can go on");
                 h.assertTrue(text(GoodNightTexts.account("good_night_bar",f.own(p[0],P))).contains("I danced with Ruth"),"the account");}));
+    }
+
+    /** The owner, December 8: "Allow the player to order a drink - one on the house, paid for by the beast before he transforms, make
+     *  at least one wolf-themed cocktail". The bartender has a list: bitter, red wine, a gin and tonic, the house's Grey Wolf (Daniel's
+     *  own idea), a lemonade. The first one is on Daniel's tab; the tab runs to one each. The Grey Wolf is gin, blackberry, lemon and egg
+     *  white, grey as a wolf, and for a minute everything in the dark is a little clearer. */
+    @GameTest(template="empty",batch="good_night_order",timeoutTicks=2000)
+    public static void aDrinkOnDanielsTabAndTheGreyWolf(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_order",P);p[1]=f.player("good_night_order_two",P);}).thenIdle(10)
+            .thenExecute(()->{var bar=person(f,GoodNightPeople.BARMAN);put(f,bar,-10.5,-14);stand(p[0],-8,-14);LiteraryVignettes.talk(p[0],bar);
+                h.assertTrue(Talk.waiting(p[0],GoodNightOut.TALK_BAR),"the bartender asks");
+                for(var c:List.of(GoodNightTexts.B_BITTER,GoodNightTexts.B_RED,GoodNightTexts.B_GIN,GoodNightTexts.B_WOLF,GoodNightTexts.B_LEMONADE))h.assertTrue(Talk.replies(p[0]).contains(c),"on the list: "+c);
+                Talk.choose(p[0],GoodNightTexts.B_WOLF);
+                h.assertTrue(holds(p[0],st->st.is(Items.POTION)&&st.getHoverName().getString().equals(GoodNightTexts.GREY_WOLF)),"a Grey Wolf");
+                h.assertTrue(f.own(p[0],P).getBoolean("Wolf")&&f.own(p[0],P).getBoolean("OnDaniel"),"on Daniel's tab");
+                LiteraryVignettes.talk(p[0],bar);h.assertFalse(Talk.replies(p[0]).contains(GoodNightTexts.B_BITTER),"the tab runs to one each");
+                stand(p[1],-8,-13);LiteraryVignettes.talk(p[1],bar);Talk.choose(p[1],GoodNightTexts.B_RED);
+                h.assertTrue(holds(p[1],st->st.is(Items.POTION)&&st.getHoverName().getString().equals(GoodNightTexts.RED)),"another reader's glass of red, on him too");
+                var glass=new ItemStack(Items.POTION);for(int i=0;i<p[0].getInventory().getContainerSize();i++)if(p[0].getInventory().getItem(i).getHoverName().getString().equals(GoodNightTexts.GREY_WOLF))glass=p[0].getInventory().getItem(i);
+                p[0].setItemInHand(InteractionHand.MAIN_HAND,glass.copy());glass.finishUsingItem(f.level(P),p[0]);
+                h.assertTrue(p[0].hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION),"the dark a little clearer");
+                h.assertTrue(text(GoodNightTexts.account("good_night_order",f.own(p[0],P))).contains("Grey Wolf"),"the account remembers it");}));
     }
 
     /** The turn: hot, he takes his jacket off and it goes over his chair; the jacket taken, the receipt in its pocket. */

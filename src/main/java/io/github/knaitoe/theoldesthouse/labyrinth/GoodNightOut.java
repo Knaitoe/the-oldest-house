@@ -527,8 +527,13 @@ public final class GoodNightOut {
             if(phase<=PRODROME&&GoodNightPeople.state(t,GoodNightPeople.BARMAN)==GoodNightPeople.EVENING){
                 Talk.begin(p,TALK_BAR,GoodNightTexts.BAR);Talk.line(p,GoodNightTexts.BAR,phase==PRODROME?GoodNightTexts.B_BACK:GoodNightTexts.B_HELLO);
                 if(phase==PRODROME){Talk.end(p);return;}
+                // Daniel's tab: one each, the reader's first, whoever they are; after that, last orders have gone.
+                if(own(p).getBoolean("OnDaniel")){Talk.line(p,GoodNightTexts.BAR,GoodNightTexts.B_HAD);Talk.end(p);return;}
                 int round=t.getInt("Round");
-                Talk.ask(p,Talk.reply(GoodNightTexts.B_BITTER,q->{Talk.close(q);if(still(q,round,a))drink(q,GoodNightTexts.BITTER);}),Talk.reply(GoodNightTexts.B_LEMONADE,q->{Talk.close(q);if(still(q,round,a))drink(q,GoodNightTexts.LEMONADE);}),Talk.act(GoodNightTexts.B_NOTHING,Talk::close));
+                Talk.ask(p,order(round,a,GoodNightTexts.B_BITTER,GoodNightTexts.BITTER),order(round,a,GoodNightTexts.B_RED,GoodNightTexts.RED),
+                    order(round,a,GoodNightTexts.B_GIN,GoodNightTexts.GIN),
+                    order(round,a,GoodNightTexts.B_WOLF,GoodNightTexts.GREY_WOLF),
+                    order(round,a,GoodNightTexts.B_LEMONADE,GoodNightTexts.LEMONADE),Talk.act(GoodNightTexts.B_NOTHING,Talk::close));
                 return;
             }
             if(phase>=RAMPAGE&&GoodNightPeople.help(p,b,t,GoodNightPeople.BARMAN,a)){world(p.server,t);return;}
@@ -542,9 +547,24 @@ public final class GoodNightOut {
         boolean ok=q.isAlive()&&base(q)!=null&&t.getInt("Round")==round&&t.getInt("Phase")<PRODROME&&who.isAlive()&&who.level()==q.level()&&who.distanceTo(q)<=TALK_REACH;
         if(!ok)cue(q,GoodNightTexts.TOO_LATE);return ok;
     }
+    /** A drink ordered at the bar: poured, and put on Daniel's tab. */
+    static Talk.Reply order(int round,net.minecraft.world.entity.Entity bar,String asked,String what){
+        return Talk.reply(asked,q->{if(!still(q,round,bar)){Talk.close(q);return;}if(own(q).getBoolean("OnDaniel")){Talk.close(q);return;}
+            if(what.equals(GoodNightTexts.GREY_WOLF)){Talk.line(q,GoodNightTexts.BAR,GoodNightTexts.B_WOLF_IS);Talk.line(q,"",GoodNightTexts.B_SHAKE);}
+            Talk.line(q,GoodNightTexts.BAR,GoodNightTexts.B_TAB);Talk.end(q);drink(q,what);});
+    }
+    /** A drink's color in the glass. */
+    static int colour(String what){return switch(what){case GoodNightTexts.BITTER->0x8A5A1E;case GoodNightTexts.RED->0x5A0A1A;case GoodNightTexts.GIN->0xD8ECF0;
+        case GoodNightTexts.GREY_WOLF->0x9A9490;default->0xF0F0C8;};}
+    /** A drink, in the reader's hand: what it is, under its name; the Grey Wolf makes the dark a little clearer for a minute. On Daniel's
+     *  tab, every one: the reader's first is his. */
     static void drink(ServerPlayer p,String what){
         var s=club(new ItemStack(Items.POTION),world(p.server));s.set(DataComponents.CUSTOM_NAME,Component.literal(what).withStyle(x->x.withItalic(false)));
-        if(!p.getInventory().add(s))p.drop(s,false);var own=own(p);own.putBoolean("Drank",true);save(p,own);edit(p.server,t->{t.putBoolean("Engaged",true);familiar(t,p);});
+        var effects=what.equals(GoodNightTexts.GREY_WOLF)?List.of(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION,1200,0,false,false,true)):List.<net.minecraft.world.effect.MobEffectInstance>of();
+        s.set(DataComponents.POTION_CONTENTS,new net.minecraft.world.item.alchemy.PotionContents(java.util.Optional.empty(),java.util.Optional.of(colour(what)),effects));
+        s.set(DataComponents.LORE,new net.minecraft.world.item.component.ItemLore(GoodNightTexts.about(what).stream().map(x->(Component)Component.literal(x).withStyle(net.minecraft.ChatFormatting.GRAY)).toList()));
+        if(!p.getInventory().add(s))p.drop(s,false);var own=own(p);own.putBoolean("Drank",true);own.putBoolean("OnDaniel",true);if(what.equals(GoodNightTexts.GREY_WOLF))own.putBoolean("Wolf",true);
+        save(p,own);edit(p.server,t->{t.putBoolean("Engaged",true);familiar(t,p);});
     }
     static void familiar(CompoundTag t,ServerPlayer p){var list=t.getList("Familiar",Tag.TAG_STRING);for(int i=0;i<list.size();i++)if(list.getString(i).equals(p.getStringUUID()))return;list.add(StringTag.valueOf(p.getStringUUID()));t.put("Familiar",list);}
     public static boolean familiar(CompoundTag t,UUID p){var list=t.getList("Familiar",Tag.TAG_STRING);for(int i=0;i<list.size();i++)if(list.getString(i).equals(p.toString()))return true;return false;}
@@ -557,7 +577,7 @@ public final class GoodNightOut {
         var own=own(p);own.putBoolean("Talked",true);save(p,own);edit(p.server,w->{w.putBoolean("Engaged",true);familiar(w,p);});
         int round=t.getInt("Round");
         Talk.ask(p,Talk.reply(GoodNightTexts.D_WHAT,q->{Talk.close(q);if(still(q,round,d))say(q,GoodNightTexts.DANIEL,GoodNightTexts.D_NOTHING);}),
-            Talk.reply(GoodNightTexts.D_DRINK,q->{Talk.close(q);if(!still(q,round,d))return;say(q,GoodNightTexts.DANIEL,GoodNightTexts.D_BOUGHT);drink(q,GoodNightTexts.BITTER);}),
+            Talk.reply(GoodNightTexts.D_DRINK,q->{Talk.close(q);if(!still(q,round,d))return;say(q,GoodNightTexts.DANIEL,GoodNightTexts.D_BOUGHT);if(own(q).getBoolean("OnDaniel")){say(q,GoodNightTexts.BAR,GoodNightTexts.B_HAD);return;}drink(q,GoodNightTexts.GREY_WOLF);}),
             Talk.reply(GoodNightTexts.D_DANCE,q->{Talk.close(q);if(still(q,round,d))say(q,GoodNightTexts.DANIEL,GoodNightTexts.D_FEET);}),Talk.act(GoodNightTexts.D_LEAVE,Talk::close));
     }
     /** Hit while he is still a man. */

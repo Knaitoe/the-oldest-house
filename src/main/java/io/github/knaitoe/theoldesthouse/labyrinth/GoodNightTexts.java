@@ -42,15 +42,29 @@ public final class GoodNightTexts {
 
     /** Daniel, before. */
     public static final String D_HELLO="Come and sit down, come on. We're celebrating.",D_WHAT="What are you celebrating?",D_NOTHING="Nothing. That's the best kind.",
-        D_DRINK="Have a drink with us.",D_BOUGHT="Get them whatever they're having. On me.",D_DANCE="Dance?",D_FEET="Not with me, I've got two left feet. Ask Ruth, she's the dancer.",
+        D_DRINK="Have a drink with us.",D_BOUGHT="Get them a Grey Wolf. My idea, that one. On me.",D_DANCE="Dance?",D_FEET="Not with me, I've got two left feet. Ask Ruth, she's the dancer.",
         D_LEAVE="Leave them to it.",D_SHOVED="Steady on.",D_HOT="Not now, sorry. I'm... it's warm, isn't it.";
     /** Ruth, before. */
     public static final String R_HELLO="Don't mind him. He's had a good week.",R_DANCE="Dance with me?",R_YES="Go on, then. Mind my feet.",R_TURN="After this one, love. Don't go anywhere.",TOO_LATE="Nobody is there to hear it now.",R_LONG="How long have you been married?",
         R_YEARS="Thirty-one years in May. He still can't dance.",R_NIGHT="Goodnight.",R_WATCH="Mind her feet! She bites.",R_WORRY="I don't know what's got into him tonight.";
     /** The bartender. */
     public static final String B_HELLO="Last orders were twenty minutes ago. Go on, then. What'll it be?",B_BITTER="A half of bitter.",B_LEMONADE="A lemonade.",B_NOTHING="Nothing, thanks.",
-        B_BACK="Back door's blocked, the delivery's in front of it. Front door's open, love.";
-    public static final String BITTER="A half of bitter",LEMONADE="A lemonade";
+        B_BACK="Back door's blocked, the delivery's in front of it. Front door's open, love.",
+        B_RED="A glass of red.",B_GIN="A gin and tonic.",B_WOLF="A Grey Wolf? What's that?",
+        // The owner, December 8: "one on the house, paid for by the beast before he transforms, make at least one wolf-themed cocktail".
+        B_WOLF_IS="Daniel's idea. Gin, blackberry, lemon, an egg white shaken through so it comes out grey. He named it. Says it's for a good night.",
+        B_TAB="Put your money away. Daniel's got a tab behind the bar for the whole room tonight. One each, he said.",
+        B_HAD="You've had yours, love. Daniel's tab runs to one each, and last orders went twenty minutes ago.",
+        B_SHAKE="He shakes it hard, longer than you'd think, and strains it into a coupe. It comes out the grey of a wet dog.";
+    public static final String BITTER="A half of bitter",LEMONADE="A lemonade",RED="A glass of red",GIN="A gin and tonic",GREY_WOLF="A Grey Wolf";
+    /** What each drink is, written under its name. */
+    public static java.util.List<String> about(String drink){return switch(drink){
+        case BITTER->java.util.List.of("Flat and brown and cold enough.");
+        case LEMONADE->java.util.List.of("Sweet, from the gun, too much ice.");
+        case RED->java.util.List.of("The house red. It has been open since Wednesday.");
+        case GIN->java.util.List.of("A slice of lemon going soft in it.");
+        case GREY_WOLF->java.util.List.of("Gin, blackberry, lemon, egg white.","The house's own: Daniel named it.","On Daniel's tab.");
+        default->java.util.List.of();};}
 
     // ------------------------------------------------------------------------------------------------ hands
     public static final String CRATE="You drag the crates aside. It is loud.",CRATES_CLEAR="The service door is clear.",PANS="The pans go over with a crash.",
@@ -64,7 +78,9 @@ public final class GoodNightTexts {
     public static ItemStack account(String name,CompoundTag own){
         var out=new ArrayList<String>();
         out.add("It was a social club, late. The bar was closing. A man called Daniel was laughing too loudly and dancing badly with his wife.");
-        if(own.getBoolean("Drank"))out.add("I had a drink there.");
+        if(own.getBoolean("Wolf"))out.add("Daniel bought me a drink. A Grey Wolf, he called it; he had named it himself, and he was proud of it.");
+        else if(own.getBoolean("OnDaniel"))out.add("I had a drink there. Daniel paid for it.");
+        else if(own.getBoolean("Drank"))out.add("I had a drink there.");
         if(own.getBoolean("Danced"))out.add("I danced with Ruth. He watched us and laughed.");
         else if(own.getBoolean("Talked"))out.add("I talked to them. They had been married thirty-one years.");
         if(own.getBoolean("SawChange")){
