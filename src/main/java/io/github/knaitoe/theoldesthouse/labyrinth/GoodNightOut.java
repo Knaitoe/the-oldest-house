@@ -193,7 +193,7 @@ public final class GoodNightOut {
         int phase=t.getInt("Phase");
         var ruth=GoodNightPeople.ensure(l,b,t,GoodNightPeople.RUTH,ClubSite.FLOOR_MID.add(.8,0,0));
         var bar=GoodNightPeople.ensure(l,b,t,GoodNightPeople.BARMAN,ClubSite.BEHIND_BAR);
-        boolean dancing=phase==SOCIAL&&c<600||phase==PRODROME&&c>=420&&c<900;
+        boolean dancing=dancing(phase,c);
         // Ruth dancing with a reader who asked her.
         boolean withReader=!t.getString("DancingWith").isEmpty()&&t.getInt("DanceUntil")>t.getInt("Total");ServerPlayer partner=null;
         if(withReader)for(var q:group)if(q.getStringUUID().equals(t.getString("DancingWith")))partner=q;
@@ -224,16 +224,32 @@ public final class GoodNightOut {
         }
         guests(l,b,t,group);
     }
-    /** The guests: two at a table, one at the end of the bar; when they go, they take their coats from the alcove and go out the front. */
-    static final Vec3[] GUEST_SEATS={new Vec3(-3.5,0,-9.5),new Vec3(-1.5,0,-9.5),new Vec3(-8.2,0,-9.6)};
+    /** The guests: two at a table, one at the end of the bar; when they go, they take their coats from the alcove and go out the front.
+     *  December 8 (the owner: more people, for the feel of the place): a couple at the next table who get up and dance on the floor's west
+     *  side whenever the music is on, a regular at the bar by the other drinker, and a man alone at a table. They are still there when
+     *  it starts, and run with the rest. */
+    static final Vec3[] GUEST_SEATS={new Vec3(-3.5,0,-9.5),new Vec3(-1.5,0,-9.5),new Vec3(-8.2,0,-9.6),new Vec3(-3.5,0,-6.5),new Vec3(-1.5,0,-6.5),new Vec3(-8.2,0,-12.4),new Vec3(1.5,0,-6.5)};
+    static final int GUESTS=GUEST_SEATS.length;
+    /** Where each, at their place, looks. */
+    static final Vec3[] GUEST_LOOKS={GUEST_SEATS[1],GUEST_SEATS[0],new Vec3(-9,0,-14),GUEST_SEATS[4],GUEST_SEATS[3],new Vec3(-10.5,0,-12.4),new Vec3(2.5,0,-6.5)};
+    /** Whether a guest sits at their place (in a chair) or stands at it. */
+    static boolean seated(int k){return k!=2&&k!=5;}
+    /** The couple who dance. */
+    static boolean dancer(int k){return k==3||k==4;}
+    /** The music is on and people are dancing: through the first of the evening, and again before the turn. */
+    static boolean dancing(int phase,int c){return phase==SOCIAL&&c<600||phase==PRODROME&&c>=420&&c<900;}
+    /** Where one of the couple dances: turning slowly about each other on the west of the floor. */
+    static Vec3 coupleSpot(CompoundTag t,int k){double a=t.getInt("Total")*.008+(k==3?0:Math.PI);return ClubSite.FLOOR_W.add(Math.cos(a)*.45,0,Math.sin(a)*.45);}
     static void guests(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
-        for(int k=0;k<3;k++){int phase=GoodNightPeople.GUEST0+k;int s=GoodNightPeople.state(t,phase);if(s==GoodNightPeople.GONE)continue;
+        boolean music=dancing(t.getInt("Phase"),t.getInt("Clock"));
+        for(int k=0;k<GUESTS;k++){int phase=GoodNightPeople.GUEST0+k;int s=GoodNightPeople.state(t,phase);if(s==GoodNightPeople.GONE)continue;
             var a=GoodNightPeople.ensure(l,b,t,phase,GUEST_SEATS[k]);if(a==null)continue;var r=GoodNightPeople.rec(t,phase);
             if(r.getBoolean("Leaving")){
                 if(!r.getBoolean("Coat")){if(GoodNightPeople.walk(l,b,a,ClubSite.ALCOVE,GoodNightPeople.WALK,GoodNightPeople.STAND)){r.putBoolean("Coat",true);GoodNightPeople.rec(t,phase,r);
                     if(k<2&&GoodNightPeople.rec(t,GoodNightPeople.GUEST0+1-k).getBoolean("Coat"))l.setBlock(b.offset(ClubSite.HOOKS),ClubBlock.of(ClubBlock.Kind.HOOKS,Direction.NORTH,1),3);}}
                 else if(GoodNightPeople.walk(l,b,a,new Vec3(.5,0,-.6),r.getBoolean("Fleeing")?GoodNightPeople.HURRY:GoodNightPeople.WALK,GoodNightPeople.STAND)){a.discard();GoodNightPeople.state(t,phase,GoodNightPeople.GONE);continue;}
-            } else {var seat=GUEST_SEATS[k];if(GoodNightPeople.walk(l,b,a,seat,GoodNightPeople.WALK,k<2?GoodNightPeople.SIT:GoodNightPeople.STAND))GoodNightPeople.face(a,b,k==0?GUEST_SEATS[1]:k==1?GUEST_SEATS[0]:new Vec3(-9,0,-14));}
+            } else if(dancer(k)&&music){var spot=coupleSpot(t,k);if(GoodNightPeople.walk(l,b,a,spot,GoodNightPeople.WALK,GoodNightPeople.PARTNER))GoodNightPeople.face(a,b,coupleSpot(t,7-k));}
+            else {var seat=GUEST_SEATS[k];if(GoodNightPeople.walk(l,b,a,seat,GoodNightPeople.WALK,seated(k)?GoodNightPeople.SIT:GoodNightPeople.STAND))GoodNightPeople.face(a,b,GUEST_LOOKS[k]);}
             GoodNightPeople.remember(t,phase,a,b);
         }
     }
@@ -300,7 +316,7 @@ public final class GoodNightOut {
             if(c==280){bar.say(GoodNightTexts.BAR,GoodNightTexts.AMBULANCE);line(group,b,GoodNightPeople.rel(bar,b),GoodNightTexts.BAR,GoodNightTexts.AMBULANCE);}
             GoodNightPeople.remember(t,GoodNightPeople.BARMAN,bar,b);
         }
-        if(c==300)for(int k=0;k<3;k++){int ph=GoodNightPeople.GUEST0+k;if(GoodNightPeople.state(t,ph)!=GoodNightPeople.GONE){var r=GoodNightPeople.rec(t,ph);r.putBoolean("Leaving",true);r.putBoolean("Coat",true);r.putBoolean("Fleeing",true);GoodNightPeople.rec(t,ph,r);}}
+        if(c==300)for(int k=0;k<GUESTS;k++){int ph=GoodNightPeople.GUEST0+k;if(GoodNightPeople.state(t,ph)!=GoodNightPeople.GONE){var r=GoodNightPeople.rec(t,ph);r.putBoolean("Leaving",true);r.putBoolean("Coat",true);r.putBoolean("Fleeing",true);GoodNightPeople.rec(t,ph,r);}}
         if(c>=TRANSFORM_LEN){d.form(DanielEntity.BEAST);d.change(1);d.setHealth(d.getMaxHealth());stopMusic(group,true);
             // The man's face came through it whole and sits on his muzzle. He will fling it off or swallow it: the server's choice, kept, so
             // every reader sees the one he made (GoodNightBeast.unmask).

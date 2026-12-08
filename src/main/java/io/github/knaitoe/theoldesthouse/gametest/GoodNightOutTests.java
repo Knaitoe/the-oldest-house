@@ -81,6 +81,7 @@ public final class GoodNightOutTests {
     @AfterBatch(batch="good_night_strength") public static void doneStrength(ServerLevel l){close();}
     @AfterBatch(batch="good_night_speakers") public static void doneSpeakers(ServerLevel l){close();}
     @AfterBatch(batch="good_night_turns") public static void doneTurns(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_full") public static void fullDone(ServerLevel l){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="good_night_dead") public static void deadDone(ServerLevel l){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="good_night_escort") public static void doneEscort(ServerLevel l){close();}
     @AfterBatch(batch="good_night_return") public static void doneReturn(ServerLevel l){close();}
@@ -146,6 +147,26 @@ public final class GoodNightOutTests {
                 var d=daniel(f);h.assertTrue(d!=null&&d.form()==DanielEntity.HUMAN&&d.jacket()&&d.change()==0,"Daniel, a man in his jacket");
                 for(int phase:GoodNightPeople.ALL)h.assertTrue(person(f,phase)!=null,"person "+phase+" there");
                 float before=d.getHealth();h.assertFalse(d.hurt(f.level(P).damageSources().playerAttack(p[0]),6),"a man cannot be hurt here");h.assertTrue(d.getHealth()==before,"unhurt");}));
+    }
+
+    /** The owner, December 8: "i would add more npcs to the scene too, to increase immersion". The club is a Friday night's worth full:
+     *  a couple dancing on the floor while the music is on, a regular at the bar by the other drinker, a man alone at a table in his
+     *  chair; and when it starts, everyone who is still there runs. */
+    @GameTest(template="empty",batch="good_night_full",timeoutTicks=2000)
+    public static void theClubIsFullOfPeople(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->f.player("good_night_full",P)).thenIdle(200)
+            .thenExecute(()->{h.assertTrue(world(f).getInt("Phase")==GoodNightOut.SOCIAL,"still the evening");
+                h.assertTrue(GoodNightPeople.ALL.length>=9,"seven people out for the night besides Ruth and the bartender");
+                for(int phase:GoodNightPeople.ALL)h.assertTrue(person(f,phase)!=null,"person "+phase+" there");
+                for(int phase:new int[]{GoodNightPeople.GUEST3,GoodNightPeople.GUEST4}){var a=person(f,phase);var r=a.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(f.base(P)));
+                    h.assertTrue(Math.hypot(r.x-ClubSite.FLOOR_W.x,r.z-ClubSite.FLOOR_W.z)<2.5&&a.gesture()==GoodNightPeople.PARTNER,"a couple dancing on the floor: "+phase+" "+r+" "+a.gesture());}
+                var regular=person(f,GoodNightPeople.GUEST5);var rr=regular.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(f.base(P)));
+                h.assertTrue(rr.x>-9&&rr.x<-7.5&&rr.z<-10.5&&rr.z>-14,"a regular at the bar: "+rr);
+                var alone=person(f,GoodNightPeople.GUEST6);h.assertTrue(io.github.knaitoe.theoldesthouse.labyrinth.ActorSeat.of(alone)!=null,"a man in a chair at a table");})
+            .thenExecute(()->GoodNightOut.edit(f.in.getServer(),t->{t.putInt("Phase",GoodNightOut.TRANSFORM);t.putInt("Clock",298);}))
+            .thenIdle(4).thenExecute(()->{var t=world(f);for(int phase:GoodNightPeople.ALL){if(phase==GoodNightPeople.RUTH||phase==GoodNightPeople.BARMAN)continue;
+                var r=GoodNightPeople.rec(t,phase);h.assertTrue(GoodNightPeople.state(t,phase)==GoodNightPeople.GONE||r.getBoolean("Fleeing"),"everyone left runs: "+phase);}}));
     }
 
     /** A half of bitter from the bartender; a dance with Ruth; both remembered, and Daniel knows them after it. */

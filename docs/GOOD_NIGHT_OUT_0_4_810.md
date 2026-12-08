@@ -189,3 +189,9 @@ cast and together sweeps have a Good Night Out case.
   - The bartender lies face down, his back clawed open. His right arm is torn off and lies beside him.
   - Each lies in a pool of blood (`GoodNightDead`). The gesture is synced, so every reader sees the same.
 - Proof pictures: `gradle runClient -PgoodNightSmoke` writes them to `build/good-night-smoke`.
+- More people in the club (the owner: "i would add more npcs to the scene too, to increase immersion"). Four guests join the three already there, on phases 369 to 372 (`GoodNightPeople.GUEST3` to `GUEST6`), with their own skins (`literary_goodnight_guest_d` to `_g`, from `tools/paint_character_skins.py`):
+  - a couple at the next table, who get up to dance on the west of the floor whenever the music is on;
+  - a regular standing at the bar by the other drinker;
+  - a man alone at a table.
+- None of the four leaves early. They are still in the club when Daniel turns, and they run with everyone else.
+- Like everyone in the club, they are moved by the server, so every reader sees them in the same places. Test: `theClubIsFullOfPeople`.

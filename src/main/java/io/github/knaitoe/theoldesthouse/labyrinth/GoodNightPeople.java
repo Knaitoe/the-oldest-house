@@ -32,12 +32,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class GoodNightPeople {
     private GoodNightPeople(){}
-    public static final int RUTH=364,BARMAN=365,GUEST0=366,GUEST1=367,GUEST2=368;
-    public static final int[] ALL={RUTH,BARMAN,GUEST0,GUEST1,GUEST2};
-    public static boolean cast(int phase){return phase>=RUTH&&phase<=GUEST2;}
-    private static final String[] SKINS={"ruth","barman","guest_a","guest_b","guest_c"};
+    public static final int RUTH=364,BARMAN=365,GUEST0=366,GUEST1=367,GUEST2=368,
+        /** December 8: a couple who dance, a regular at the bar, a man alone at a table. */ GUEST3=369,GUEST4=370,GUEST5=371,GUEST6=372;
+    public static final int[] ALL={RUTH,BARMAN,GUEST0,GUEST1,GUEST2,GUEST3,GUEST4,GUEST5,GUEST6};
+    public static boolean cast(int phase){return phase>=RUTH&&phase<=GUEST6;}
+    private static final String[] SKINS={"ruth","barman","guest_a","guest_b","guest_c","guest_d","guest_e","guest_f","guest_g"};
     /** Their skins (tools/paint_character_skins.py). */
-    public static String skin(int phase){return "goodnight_"+SKINS[Math.max(0,Math.min(4,phase-RUTH))];}
+    public static String skin(int phase){return "goodnight_"+SKINS[Math.max(0,Math.min(SKINS.length-1,phase-RUTH))];}
     public static boolean is(LiteraryActor a){return a.role()==LiteraryActor.STRANGER&&cast(a.phase());}
     /** Their gestures: standing, dancing alone, dancing with a partner, sitting, wiping the bar, counting the till, reaching out, calling,
      *  cowering, slumped against something, crawling, leaning on a helper, kneeling, holding the jacket. */

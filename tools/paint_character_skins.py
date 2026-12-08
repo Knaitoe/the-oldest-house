@@ -431,6 +431,11 @@ LOOKS = {
     'literary_goodnight_guest_a': Look('#b07a5a','#2a1e18','short','#6a4a3a','#2e2e34','jacket','#8a7a6a',eyes='#3a2e26',age=1,jaw='square'),
     'literary_goodnight_guest_b': Look('#e0c0a8','#c8a060','long','#8a3a4a','#2a2a30','cardigan','#d8c8b0',eyes='#4a5a62',age=1,nose='button'),
     'literary_goodnight_guest_c': Look('#8a5a3e','#1a1614','close','#3a4a5a','#26282e','shirt','#c9bc9f',eyes='#2a2018',age=2,glasses=True),
+    # December 8: the couple who dance, the regular at the bar, the man alone at a table.
+    'literary_goodnight_guest_d': Look('#d8b090','#5a3a22','long','#2e4a7a','#2e4a7a','dress','#c8b070',eyes='#4a3a2a',age=1,mouth='full',shoes='#3a2a22'),
+    'literary_goodnight_guest_e': Look('#c08a68','#3a2a1e','short','#e2ddd0','#2a2c34','shirt','#7a2a2a',eyes='#3a3026',age=1),
+    'literary_goodnight_guest_f': Look('#c49a82','#8a8478','receding','#5a4a36','#34302a','cardigan','#8a7a5a',eyes='#4a4a3a',age=2,beard='shadow'),
+    'literary_goodnight_guest_g': Look('#9a6a4c','#22201c','close','#4a4e44','#2a2a2a','jacket','#9a9a8a',eyes='#2e2a22',age=1,jaw='square'),
     'literary_repair_resident': Look('#e0bfa4','#8e8a84','tied','#7a4e3a','#4a4440','cardigan','#e6e0cf',eyes='#5a5040',age=2),
     'literary_cold_mother': Look('#d8b89c','#5a3a26','tied','#6a625a','#3a3836','cardigan','#d8d0bc',eyes='#4a5a4a',age=1),
     'literary_cold_girl': Look('#d8ccc0','#6a4a2a','long','#d8d4c8','#c8c4b8','dress','#d8d4c8',eyes='#3a3a3a',face_style='child',mark='possessed'),

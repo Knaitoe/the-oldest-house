@@ -2192,6 +2192,38 @@
     "phase": 368
   },
   {
+    "name": "literary_goodnight_guest_d",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 369
+  },
+  {
+    "name": "literary_goodnight_guest_e",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 370
+  },
+  {
+    "name": "literary_goodnight_guest_f",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 371
+  },
+  {
+    "name": "literary_goodnight_guest_g",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 372
+  },
+  {
     "name": "literary_notyet_ines",
     "logical": 128,
     "model": "literary",

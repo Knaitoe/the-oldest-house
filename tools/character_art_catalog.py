@@ -145,8 +145,8 @@ def entries():
     rows.append({'name':'literary_repair_resident','logical':128,'model':'literary','role':'STRANGER','number':0,'phase':360})
     rows.append({'name':'literary_collection_first','logical':128,'model':'literary','role':'STRANGER','number':0,'phase':362})
     rows.append({'name':'literary_collection_second','logical':128,'model':'literary','role':'STRANGER','number':0,'phase':363})
-    # 0.4.810, A Good Night Out: Ruth, the bartender and the three guests, on three hundred and sixty-four to sixty-eight.
-    for i,name in enumerate(['ruth','barman','guest_a','guest_b','guest_c']):
+    # 0.4.810, A Good Night Out: Ruth, the bartender and the guests, on three hundred and sixty-four to seventy-two (December 8: four more).
+    for i,name in enumerate(['ruth','barman','guest_a','guest_b','guest_c','guest_d','guest_e','guest_f','guest_g']):
         rows.append({'name':'literary_goodnight_'+name,'logical':128,'model':'literary','role':'STRANGER','number':0,'phase':364+i})
     # 0.4.663, Not Yet: the three the machine has mended too often, lying in its long room, on two hundred and forty to forty-two.
     for name,phase in (('ines',240),('bram',241),('odile',242)):
