@@ -18,6 +18,7 @@ import net.neoforged.neoforge.gametest.*;
 public final class UntilEveningDaysTests {
     private UntilEveningDaysTests(){}
     private static final LabyrinthPlace P=LabyrinthPlace.UNTIL_EVENING;
+    @AfterBatch(batch="until_evening_days_brings_on") public static void bringsOn(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_days_lie") public static void lie(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_days_not_yours") public static void notYours(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_days_taken") public static void taken(ServerLevel l){UntilEveningTests.close();}
@@ -60,6 +61,30 @@ public final class UntilEveningDaysTests {
             .thenExecute(()->{
                 h.assertTrue(c[0].isSleeping(),"still asleep");
                 h.assertFalse(c[0].isSleepingLongEnough(),"never asleep long enough to pass the dimension's night");
+            })
+            .thenSucceed();
+    }
+
+    /** 0.4.813: lying down with the day's next event still to come brings it on at once and leaves the reader up for it; once the
+     * waking day has nothing left to come, lying down sleeps. The loudspeaker is heard on the way, never slept through. */
+    @GameTest(template="empty",batch="until_evening_days_brings_on",timeoutTicks=6000)
+    public static void lyingDownBringsOnTheDaysNextEvent(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);var tries=new int[1];
+        UntilEveningPeopleTests.inside(h,f,c,"brings")
+            .thenExecute(()->{
+                int before=UntilEvening.dayTime(f.base(P));
+                h.assertTrue(use(f,c[0],-14,-169),"the chairs answer the hand");
+                h.assertFalse(c[0].isSleeping(),"up for what comes, not asleep");
+                h.assertTrue(UntilEvening.dayTime(f.base(P))>before,"the day went on to the next event: "+before+" to "+UntilEvening.dayTime(f.base(P)));
+            })
+            .thenWaitUntil(()->{
+                if(!c[0].isSleeping()&&h.getTick()%30==0){tries[0]++;use(f,c[0],-14,-169);}
+                h.assertTrue(c[0].isSleeping(),"asleep at last, after "+tries[0]+" tries, at "+UntilEvening.dayTime(f.base(P)));
+            })
+            .thenExecute(()->{
+                h.assertTrue(tries[0]>=1,"it took more than the one try");
+                h.assertTrue(kept(c[0],"Lowry Transfer, day 1",LowryTexts.SPEAKER_WHO,LowryTexts.speaker(0))==1,"the loudspeaker was heard, not slept through");
+                h.assertTrue(UntilEvening.dayTime(f.base(P))<UntilEvening.DAY_LENGTH,"asleep before the evening");
             })
             .thenSucceed();
     }

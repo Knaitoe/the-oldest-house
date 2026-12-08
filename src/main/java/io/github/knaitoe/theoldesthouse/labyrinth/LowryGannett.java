@@ -74,7 +74,7 @@ public final class LowryGannett {
         return -1;
     }
     /** Whether Ada is owed her cutting: day 17, dead and lying in her corner, not yet cut. */
-    private static boolean owed(UntilEvening.Run r){
+    static boolean owed(UntilEvening.Run r){
         int w=LowryPeople.ADA;
         return r.day==LowryLetter.ON&&LowryDeaths.gone(r,w)&&LowryScenes.moved(r,w)&&!LowryScenes.queued(r,w)&&!cut(r);
     }

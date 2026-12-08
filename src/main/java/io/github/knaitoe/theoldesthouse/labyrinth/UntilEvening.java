@@ -411,6 +411,8 @@ public final class UntilEvening {
         if(!l.getEntities(p,room,e->e instanceof net.minecraft.world.entity.LivingEntity&&e.isAlive()&&!e.isSpectator()).isEmpty()){
             p.displayClientMessage(net.minecraft.network.chat.Component.literal(LowryTexts.TAKEN),true);return true;
         }
+        // 0.4.813: lying down with the day's next event still to come brings it on now, and the reader is up for it (LowryDay).
+        if(LowryDay.bringOn(l,r))return true;
         if(!lay(p,at))return false;
         r.laid.put(p.getUUID(),r.now);
         HousePackets.send(p,new HouseFadePayload(FADE_IN,FADE_HOLD,FADE_OUT));

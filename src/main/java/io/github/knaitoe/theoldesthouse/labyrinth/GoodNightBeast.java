@@ -282,13 +282,13 @@ public final class GoodNightBeast {
                 if(Math.hypot(at.x+1-r.x,at.z-r.z)<2.4){t.putInt("Tearing",run);mind(d,TEAR);return;}
                 d.act(DanielEntity.LOPE);GoodNightOut.moveDaniel(d,b,new Vec3(at.x+1.2,0,at.z),1.4);return;}}
             if(seen&&near<2.6){mind(d,LUNGE);return;}
-            // In the open and near: it springs at them. Further, it may gather itself and charge.
+            // In the open: across the room it may gather itself and charge; nearer, it is likelier to spring at them.
+            if(seen&&near>=5&&near<14&&d.mindTicks>8&&l.random.nextInt(near>=POUNCE_FAR?4:7)==0){mind(d,WINDUP);return;}
             if(seen&&near>=POUNCE_NEAR&&near<POUNCE_FAR&&d.mindTicks>10&&d.onGround()&&l.random.nextInt(3)==0){mind(d,POUNCE);d.getNavigation().stop();return;}
-            if(seen&&near>=POUNCE_FAR&&near<14&&d.mindTicks>20&&l.random.nextInt(4)==0){mind(d,WINDUP);return;}
             // Watched as it comes: it will not come straight down the line someone is looking along, but hops aside and comes on.
             if(seen&&near>=4&&near<12&&d.mindTicks>8&&d.onGround()&&l.random.nextInt(18)==0){hop(l,d,e,group);return;}
-            // Seen, it comes on low and deliberate; with only the scent or a glimpse of them, it runs, low and fast.
-            d.act(seen&&near<POUNCE_FAR+3?DanielEntity.STALK:DanielEntity.LOPE);d.getNavigation().moveTo(e,seen&&near<POUNCE_FAR+3?1.15:1.6);frustrated(l,b,t,d,r,er);return;
+            // In sight of them, it comes on low and deliberate, to spring or to charge; out of sight, it runs to them on all fours.
+            d.act(seen?DanielEntity.STALK:DanielEntity.LOPE);d.getNavigation().moveTo(e,seen?1.15:1.6);frustrated(l,b,t,d,r,er);return;
         }
         d.target=null;
         // Something heard: it goes to see; there, it stops and listens, then looks behind what is near.

@@ -15,8 +15,8 @@ The owner's notes after A Good Night Out and Tether, with what was done about ea
     floor, its elbow bends until the claws rest on it.
   - **Walking.** He walks low, with the weight forward, the shoulders rolling against the hips and the head level. Standing, he
     is never quite still: the fingers work and the head ticks round at small sounds.
-  - **Stalking.** Seen and closing, he creeps low with his head dead still. With only the scent or a glimpse, he lopes on all
-    fours (a new act, LOPE) and runs faster.
+  - **Stalking.** While he can see someone, he creeps toward them low with his head dead still, to spring or to charge. When he
+    can't see them, he lopes to them on all fours (a new act, LOPE), faster.
   - **The pounce.** Between three and eight and a half blocks from someone he can see, he gathers himself on his haunches and
     springs (a new mind and act, POUNCE). The world's own physics carries the leap, so every reader sees the same one, and
     whoever he passes through is struck.
