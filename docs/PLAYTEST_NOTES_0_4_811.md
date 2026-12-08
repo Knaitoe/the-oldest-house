@@ -24,3 +24,8 @@ The owner's third list of notes, with what was done about each.
   surface. Water still never flows into or out of a fitting.
 - "Randomly discolored wall?" The inside walls ran into the outside ones, leaving a birch stripe down the spruce at each end of the
   living room's back wall and in the back wall. They stop at the outside walls now. Test: `theWeekendOpensAndThePrankGoesWrong`.
+- "Make sure scene is actually set to night when casey's plan goes into action." The lake's sky was fixed at dusk for the whole
+  weekend, through midnight and first light. Pinehook now keeps its own hour (scene clock 23, sent to each reader as
+  `PinehookTimePayload`): late afternoon as they arrive, dusk through the evening, full dark from the moment the lights go out for
+  Casey's scare through the night and its crisis, and first light at dawn. The sky draws in over about a minute rather than cutting.
+  Test: `theWeekendOpensAndThePrankGoesWrong`.

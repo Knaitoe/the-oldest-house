@@ -54,6 +54,7 @@ public final class HouseNetwork {
                 .playToClient(NotYetStatePayload.TYPE,NotYetStatePayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.NotYetClient.state(payload)))
                 .playToClient(FaceLossPayload.TYPE,FaceLossPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.labyrinth.FaceLoss.clientSet(payload.player(),payload.gone())))
                 .playToClient(CityPayload.TYPE,CityPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.CityClient.accept(payload)))
+                .playToClient(PinehookTimePayload.TYPE,PinehookTimePayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.PinehookClient.accept(payload)))
                 .playToClient(CornerPayload.TYPE,CornerPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.CornerClient.accept(payload)))
                 .playToClient(PellPayload.TYPE,PellPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.PellClient.accept(payload)))
                 .playToClient(PellCutPayload.TYPE,PellCutPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.PellCutClient.accept(payload)))

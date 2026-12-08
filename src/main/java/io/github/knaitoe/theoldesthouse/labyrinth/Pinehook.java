@@ -312,6 +312,13 @@ public final class Pinehook {
     }
 
     // ------------------------------------------------------------------------------------------------ the clock
+    /** 0.4.811 (the owner: "Make sure scene is actually set to night when casey's plan goes into action"): the hour over the lake, which
+     *  used to stay at dusk all weekend. Late afternoon as they arrive, dusk through the evening, full dark from the moment the lights go
+     *  out for Casey's scare through the night and its crisis, and first light at dawn. */
+    public static long hour(int phase){return switch(phase){case ARRIVAL->11000;case EVENING->12600;case DAWN->23300;default->18000;};}
+    private static final Map<UUID,Long> HOURS=new HashMap<>();
+    static void hours(Run r,List<ServerPlayer> here){long hour=hour(r.phase);
+        for(var p:here){var sent=HOURS.get(p.getUUID());if(sent==null||sent!=hour||r.tick%100==0){HOURS.put(p.getUUID(),hour);io.github.knaitoe.theoldesthouse.network.HousePackets.send(p,new io.github.knaitoe.theoldesthouse.network.PinehookTimePayload(hour));}}}
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         if(RUNS.isEmpty())return;var server=e.getServer();var l=server.getLevel(NovelRooms.dimension(PLACE));if(l==null)return;
         for(var r:List.copyOf(RUNS.values())){
@@ -325,6 +332,7 @@ public final class Pinehook {
             if(r.tick%10==0)leavers(l,r,here);
             if(r.ninaInAt>=0&&r.tick>=r.ninaInAt){r.ninaInAt=-1;log(r,PinehookSite.BACK_DOOR,"nina_in");}
             for(var id:Arrays.asList(r.casey,r.jude,r.nina,r.len))walk(l,r,id);
+            hours(r,here);
             switch(r.phase){
                 case ARRIVAL->arrival(l,r,here);
                 case EVENING->evening(l,r,here);

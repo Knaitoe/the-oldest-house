@@ -99,7 +99,12 @@ public final class PinehookTests {
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the cabin is resident"))
             .thenIdle(20)
             .thenExecute(()->{
-                h.assertTrue(LiteraryRooms.isLiterary(P)&&LiteraryRooms.outside(P)&&P.isOneShot()&&P.authored()&&SceneClock.at(f.origin,b.offset(0,0,-30),io.github.knaitoe.theoldesthouse.house.HouseDimensions.OUTSIDE)==3,"a literary cabin outside, one visit, built whole, at dusk");
+                h.assertTrue(LiteraryRooms.isLiterary(P)&&LiteraryRooms.outside(P)&&P.isOneShot()&&P.authored()&&SceneClock.at(f.origin,b.offset(0,0,-30),io.github.knaitoe.theoldesthouse.house.HouseDimensions.OUTSIDE)==23,"a literary cabin outside, one visit, built whole, at dusk");
+                // The owner: "Make sure scene is actually set to night when casey's plan goes into action." Dusk for the evening, dark from
+                // the scare to the crisis, first light at dawn.
+                h.assertTrue(Pinehook.hour(Pinehook.EVENING)>12000&&Pinehook.hour(Pinehook.EVENING)<13500,"dusk through the evening");
+                for(int phase:new int[]{Pinehook.SCARE,Pinehook.SHED,Pinehook.TURN,Pinehook.HOLD,Pinehook.NIGHT,Pinehook.CRISIS})h.assertTrue(Pinehook.hour(phase)>=17000&&Pinehook.hour(phase)<=19000,"midnight dark at "+phase);
+                h.assertTrue(Pinehook.hour(Pinehook.DAWN)>22800,"first light");
                 // The owner: "Randomly discolored wall?" The inside walls were run into the outside ones.
                 for(int y=0;y<=3;y++)for(var at:new BlockPos[]{new BlockPos(PinehookSite.CAB_W,y,PinehookSite.MID),new BlockPos(PinehookSite.CAB_E,y,PinehookSite.MID),new BlockPos(-2,y,PinehookSite.CAB_N),new BlockPos(2,y,PinehookSite.CAB_N)})
                     h.assertFalse(l.getBlockState(b.offset(at)).is(Blocks.BIRCH_PLANKS),"the outside wall all of a piece at "+at);
