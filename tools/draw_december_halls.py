@@ -214,7 +214,7 @@ def files():
             for p in PICTURES:
                 v = {'model': NS + ('block/delivery/cage_lower' if half == 'lower' else f'block/delivery/cage_upper_{p}')}
                 if y: v['y'] = y
-                variants[f'facing={facing},half={half},picture={p}'] = v
+                for rolling in ('false', 'true'): variants[f'facing={facing},half={half},picture={p},rolling={rolling}'] = v
     out['blockstates/delivery_cage.json'] = {'variants': variants}
     carpet_variants = {}
     roll_y = {'west': 0, 'north': 90, 'east': 180, 'south': 270}
