@@ -37,7 +37,8 @@ public final class FireDoorsTests {
         void place(ServerPlayer p,double x,double z){p.teleportTo(level,base.getX()+x,base.getY(),base.getZ()+z,180,0);}
         boolean open(int i){var s=level.getBlockState(base.offset(0,0,FireDoors.DOORS[i]));return FireDoorBlock.is(s)&&s.getValue(FireDoorBlock.OPEN);}
         void doors(int ticks,List<ServerPlayer> by){for(int t=0;t<ticks;t++)FireDoors.doors(level,base,room,by);}
-        void run(Runnable r){h.startSequence().thenWaitUntil(()->h.assertTrue(chunks.ready(),"resident")).thenExecute(()->{try{HallwayVariants.build(level,base,P);r.run();}finally{close();}}).thenSucceed();}
+        void run(Runnable r){run(r,new BlockPos[0]);}
+        void run(Runnable r,BlockPos... ticking){h.startSequence().thenWaitUntil(()->h.assertTrue(chunks.entityTicking(level,ticking),"resident")).thenExecute(()->{try{HallwayVariants.build(level,base,P);r.run();}finally{close();}}).thenSucceed();}
         @Override public void close(){for(var p:readers)NativeTestPlayers.remove(p);chunks.close();var store=level.getServer().overworld().getDataStorage();store.set("the_oldest_house",oldHouse);store.set("the_oldest_house_labyrinth",oldData);}
     }
 
@@ -122,6 +123,35 @@ public final class FireDoorsTests {
             p.setHealth(2F);Fixture.ready(p);f.place(p,.5,-36.5);f.room.putInt("FZ",-35);
             h.assertTrue(FireDoors.thrown(f.level,f.base,f.room,p)&&p.getHealth()==1F&&p.isAlive(),"never the last heart");
             f.place(p,.5,-50.5);h.assertTrue(!FireDoors.thrown(f.level,f.base,f.room,p),"past the last door it cannot throw them on");
+        });
+    }
+
+    /** No door shuts on anyone in its doorway, whoever that is (here a player the doors are not counting among their readers):
+     * not by its closer, not kicked loose, not when what comes from behind throws a reader on and the doors behind them bang.
+     * Each shuts once its doorway is clear. */
+    @GameTest(template="empty",batch="fire_doors_occupied",timeoutTicks=800)
+    public static void noDoorShutsOnAnyoneInIt(GameTestHelper h){
+        var f=new Fixture(h,153000);
+        f.run(()->{
+            var p=f.reader("fire_g",.5,-4.5);int d0=FireDoors.DOORS[0];var other=f.reader("fire_i",.5,d0+.5);
+            FireDoors.act(f.level,f.base,f.room,0,p,ItemStack.EMPTY);f.doors(FireDoors.SWING,List.of());
+            f.place(p,.5,2.5);f.doors(FireDoors.CLOSE+40,List.of(p));
+            h.assertTrue(f.open(0),"the closer does not shut it on someone in the doorway");
+            f.place(other,.5,d0+3.5);f.doors(2,List.of(p));
+            h.assertTrue(!f.open(0),"and shuts once the doorway is clear");
+            FireDoors.act(f.level,f.base,f.room,0,p,ItemStack.EMPTY);f.doors(FireDoors.SWING,List.of());
+            FireDoors.act(f.level,f.base,f.room,0,p,new ItemStack(TraceRegistry.WEDGE.get()));
+            f.place(other,.5,d0+.5);
+            FireDoors.act(f.level,f.base,f.room,0,p,ItemStack.EMPTY);
+            h.assertTrue(f.open(0)&&FireDoors.wedge(f.room,0)==FireDoorBlock.Wedge.NONE,"kicked loose with someone in the doorway: the wedge goes, the door waits");
+            f.place(other,.5,d0+3.5);f.doors(2,List.of(p));
+            h.assertTrue(!f.open(0),"then bangs once it is clear");
+            FireDoors.act(f.level,f.base,f.room,0,p,ItemStack.EMPTY);FireDoors.act(f.level,f.base,f.room,1,p,ItemStack.EMPTY);f.doors(FireDoors.SWING,List.of());
+            f.place(other,.5,d0+.5);f.place(p,.5,-18.5);f.room.putInt("FZ",-17);
+            h.assertTrue(FireDoors.thrown(f.level,f.base,f.room,p),"thrown on");
+            h.assertTrue(f.open(0)&&!f.open(1),"the door behind with someone in it stays open; the clear one bangs");
+            f.place(other,.5,2.5);f.doors(2,List.of(p));
+            h.assertTrue(!f.open(0),"and it shuts once they are out of it");
         });
     }
 }

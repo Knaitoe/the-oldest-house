@@ -111,7 +111,7 @@ public final class FireDoors {
         }
         if(w!=FireDoorBlock.Wedge.NONE){
             var c=at(b,i);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,new ItemStack(item(w))));
-            room.putInt("W"+i,0);bang(l,b,room,i,true);return true;
+            room.putInt("W"+i,0);shutWhenClear(l,b,room,i,true);return true;
         }
         p.displayClientMessage(Component.literal("The closer pulls the door out of your hand."),true);return true;
     }
@@ -167,9 +167,17 @@ public final class FireDoors {
     private static boolean by(BlockPos b,int i,List<ServerPlayer> readers){
         double plane=b.getZ()+DOORS[i]+.5;for(var p:readers)if(Math.abs(p.getZ()-plane)<=BY+.5)return true;return false;
     }
-    private static boolean inDoorway(BlockPos b,int i,List<ServerPlayer> readers){
-        var box=new AABB(b.getX()-1,b.getY(),b.getZ()+DOORS[i]+7/16.,b.getX()+2,b.getY()+2,b.getZ()+DOORS[i]+9/16.);
-        for(var p:readers)if(p.getBoundingBox().intersects(box))return true;return false;
+    /** Whether anything alive stands where the shut door's leaves would be: a reader, another player, a pet, anyone. */
+    static boolean blocked(ServerLevel l,BlockPos b,int i){
+        for(var c:FireDoorBlock.Column.values())for(var h:DoubleBlockHalf.values())
+            if(Occupancy.traps(l,b.offset(c.ordinal()-1,h==DoubleBlockHalf.LOWER?0:1,DOORS[i]),FireDoorBlock.of(c,h,false,FireDoorBlock.Wedge.NONE)))return true;
+        return false;
+    }
+    /** Bangs a door now if its doorway is clear; otherwise leaves it open, unheld and closing, to bang the moment it is. */
+    static void shutWhenClear(ServerLevel l,BlockPos b,CompoundTag room,int i,boolean chain){
+        if(!blocked(l,b,i)){bang(l,b,room,i,chain);return;}
+        set(l,b,i,true,FireDoorBlock.Wedge.NONE);
+        room.putInt("S"+i,OPEN);room.putInt("T"+i,1);room.putBoolean("C"+i,true);
     }
     public static void doors(ServerLevel l,BlockPos b,CompoundTag room,List<ServerPlayer> readers){
         for(int i=0;i<DOORS.length;i++){
@@ -178,7 +186,7 @@ public final class FireDoors {
             if(s!=OPEN||wedge(room,i)!=FireDoorBlock.Wedge.NONE)continue;
             if(!forced(room,i)&&by(b,i,readers)){room.putInt("T"+i,CLOSE);continue;}
             if(t==CLOSE)l.playSound(null,at(b,i),SoundEvents.FIRE_EXTINGUISH,SoundSource.BLOCKS,.3F,.5F);
-            if(--t<=0){if(inDoorway(b,i,readers))t=1;else{bang(l,b,room,i,true);continue;}}
+            if(--t<=0){if(blocked(l,b,i))t=1;else{bang(l,b,room,i,true);continue;}}
             room.putInt("T"+i,t);
         }
     }
@@ -212,7 +220,7 @@ public final class FireDoors {
         for(int j=0;j<k;j++){
             var w=wedge(room,j);
             if(w!=FireDoorBlock.Wedge.NONE){var c=at(b,j);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,new ItemStack(item(w))));room.putInt("W"+j,0);}
-            if(state(room,j)!=SHUT||w!=FireDoorBlock.Wedge.NONE)bang(l,b,room,j,false);
+            if(state(room,j)!=SHUT||w!=FireDoorBlock.Wedge.NONE)shutWhenClear(l,b,room,j,false);
         }
         room.putInt("FZ",0);room.putInt("FH",0);room.putInt("FT",0);
         p.displayClientMessage(Component.literal("You are thrown through the door."),true);
