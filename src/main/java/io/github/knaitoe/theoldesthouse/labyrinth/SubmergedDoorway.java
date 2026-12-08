@@ -71,6 +71,8 @@ public final class SubmergedDoorway {
     public static final int[][] RINGS={{-6,-9},{6,-9},{-6,-15},{6,-15}};
     /** The ropes' hooks on the ledge's west wall, by z. */
     public static final int[] HOOKS={-2,-3,-4};
+    /** Ticks before the same hands can handle a piece again; how far a reader can reach one. */
+    public static final int HANDS=10;public static final double ARM=4.5;
     /** Ticks between turns of the current; its push on a swimmer; a free piece's drift; a heading piece's pace; air a push or pull takes; the wash's blow. */
     public static final int TURN=400,PULLS=2,COST=60,BLOW=4,AWAY=200;
     public static final double CARRY=.02,DRIFT=.025,PACE=.06;
@@ -113,7 +115,7 @@ public final class SubmergedDoorway {
         HallwayVariants.box(l,b,-5,0,POOL_NEAR,5,3,-1,HallwayVariants.air());HallwayVariants.box(l,b,-5,-1,LEDGE,5,-1,-1,flags);
         HallwayVariants.box(l,b,-1,0,-1,1,2,0,HallwayVariants.air());
         HallwayVariants.set(l,b,4,3,-2,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
-        for(int z:HOOKS)HallwayVariants.set(l,b,-5,1,z,Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING,Direction.EAST));
+        for(int z:HOOKS)HallwayVariants.set(l,b,-5,1,z,hook(true));
         // The flooded room, to its ceiling.
         HallwayVariants.box(l,b,-SIDE,FLOOR_Y,POOL_FAR,SIDE,-1,POOL_NEAR,water);
         for(var ring:RINGS)HallwayVariants.set(l,b,ring[0],-1,ring[1],Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS,Direction.Axis.Y).setValue(BlockStateProperties.WATERLOGGED,true));
@@ -126,6 +128,20 @@ public final class SubmergedDoorway {
         HallwayVariants.box(l,b,-3,-2,-26,3,1,LANDING,HallwayVariants.air());HallwayVariants.box(l,b,-3,-3,-26,3,-3,LANDING-1,flags);
         HallwayVariants.set(l,b,0,1,-24,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         HallwayVariants.set(l,b,-2,-2,-25,Blocks.LANTERN.defaultBlockState());
+    }
+    /** A hook on the ledge: with its rope hanging from it, or bare once the rope is taken. */
+    static net.minecraft.world.level.block.state.BlockState hook(boolean rope){return Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING,Direction.EAST).setValue(TripWireHookBlock.ATTACHED,rope);}
+    static void hooks(ServerLevel l,BlockPos b,CompoundTag room){for(int z:HOOKS)l.setBlock(b.offset(-5,1,z),hook(!room.getBoolean("Hook"+z)),3);}
+    /** A rope taken from a hook, and the hook left bare. */
+    public static boolean takeRope(ServerLevel l,BlockPos b,CompoundTag room,int z,ServerPlayer p){boolean got=rope(room,z,p);if(got)hooks(l,b,room);return got;}
+    /**
+     * A reader's hands on a piece: only within reach of it, and not again by the same hands for {@link #HANDS} ticks, so a held
+     * button does not push a piece across the room or pull it free at once.
+     */
+    public static boolean touch(ServerLevel l,BlockPos b,CompoundTag room,int i,ServerPlayer p,ItemStack held){
+        var at=where(room,i);if(p.position().distanceTo(new Vec3(b.getX()+at.x,b.getY()+at.y,b.getZ()+at.z))>ARM)return false;
+        long now=l.getGameTime();String key="Hands"+p.getUUID();if(room.contains(key)&&now<room.getLong(key))return false;
+        boolean done=use(l,b,room,i,p,held);if(done)room.putLong(key,now+HANDS);return done;
     }
     static void save(ServerLevel l,BlockPos b,CompoundTag room){LabyrinthData.get(l.getServer()).setStateEntry(HallwayHazards.STATE,Long.toString(b.asLong()),room);}
 
@@ -170,7 +186,7 @@ public final class SubmergedDoorway {
         if(!(e.getEntity() instanceof ServerPlayer p)||!(p.level() instanceof ServerLevel l)||!(e.getTarget() instanceof Interaction box))return;
         int i=index(box);if(i<0)return;
         var origin=HouseSavedData.get(l.getServer()).houseOrigin();if(origin==null)return;var b=LabyrinthPlaces.base(origin,PLACE);if(b==null)return;
-        var room=HallwayHazards.state(l,b);use(l,b,room,i,p,p.getItemInHand(e.getHand()));save(l,b,room);
+        var room=HallwayHazards.state(l,b);touch(l,b,room,i,p,p.getItemInHand(e.getHand()));save(l,b,room);
         e.setCanceled(true);e.setCancellationResult(InteractionResult.CONSUME);
     }
     @SubscribeEvent public static void hook(PlayerInteractEvent.RightClickBlock e){
@@ -179,7 +195,7 @@ public final class SubmergedDoorway {
         var origin=HouseSavedData.get(l.getServer()).houseOrigin();if(origin==null||!l.dimension().equals(NovelRooms.dimension(PLACE)))return;
         var b=LabyrinthPlaces.base(origin,PLACE);if(b==null)return;
         var rel=e.getPos().subtract(b);if(rel.getX()!=-5||rel.getY()!=1)return;
-        var room=HallwayHazards.state(l,b);boolean got=rope(room,rel.getZ(),p);save(l,b,room);
+        var room=HallwayHazards.state(l,b);boolean got=takeRope(l,b,room,rel.getZ(),p);save(l,b,room);
         if(got)l.playSound(null,e.getPos(),SoundEvents.LEASH_KNOT_BREAK,SoundSource.BLOCKS,.7F,1F);
         e.setCanceled(true);e.setCancellationResult(InteractionResult.CONSUME);
     }
@@ -313,6 +329,7 @@ public final class SubmergedDoorway {
     public static void reset(ServerLevel l,BlockPos b,CompoundTag room){
         for(int s=0;s<DOORWAY.length;s++)unblock(l,b,s);
         for(var k:new ArrayList<>(room.getAllKeys()))if(!k.equals("Clock"))room.remove(k);
+        hooks(l,b,room);
     }
 
     private static boolean has(CompoundTag room,String key,UUID id){for(var t:room.getList(key,8))if(t.getAsString().equals(id.toString()))return true;return false;}

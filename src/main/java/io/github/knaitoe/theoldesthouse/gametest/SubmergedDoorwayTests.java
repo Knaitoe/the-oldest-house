@@ -157,4 +157,30 @@ public final class SubmergedDoorwayTests {
         });
     }
     private static final double LEDGE_Z=-2.5;
+
+    /** A hook shows whether its rope is still on it, and has it back when the room is put right. A piece is handled only by somebody
+     * within reach of it, and not again by the same hands in the same breath. */
+    @GameTest(template="empty",batch="sunk_hooks",timeoutTicks=600)
+    public static void hooksShowTheirRopeAndHandsMustReach(GameTestHelper h){
+        var f=new Fixture(h,163000);var p=new ServerPlayer[1];
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"resident")).thenExecute(()->{
+            HallwayVariants.build(f.level,f.base,P);var l=f.level;var b=f.base;
+            var hook=b.offset(-5,1,SubmergedDoorway.HOOKS[0]);
+            h.assertTrue(l.getBlockState(hook).getValue(net.minecraft.world.level.block.TripWireHookBlock.ATTACHED),"a rope hangs on each hook");
+            p[0]=f.reader("sunk_hook",-3.5,1,-2.5);
+            h.assertTrue(SubmergedDoorway.takeRope(l,b,f.room,SubmergedDoorway.HOOKS[0],p[0])&&!l.getBlockState(hook).getValue(net.minecraft.world.level.block.TripWireHookBlock.ATTACHED),"taken, the hook is bare");
+            var at=SubmergedDoorway.where(f.room,1);
+            p[0].teleportTo(l,b.getX()+at.x,b.getY()-3,b.getZ()+at.z+12,180,0);
+            h.assertTrue(!SubmergedDoorway.touch(l,b,f.room,1,p[0],ItemStack.EMPTY),"out of reach, nothing");
+            p[0].teleportTo(l,b.getX()+at.x,b.getY()-3,b.getZ()+at.z+1.5,180,0);
+            h.assertTrue(SubmergedDoorway.touch(l,b,f.room,1,p[0],ItemStack.EMPTY),"within reach, a push");
+            h.assertTrue(!SubmergedDoorway.touch(l,b,f.room,1,p[0],ItemStack.EMPTY),"not again in the same breath");
+        }).thenIdle(SubmergedDoorway.HANDS+1).thenExecute(()->{
+            var at=SubmergedDoorway.where(f.room,1);p[0].teleportTo(f.level,f.base.getX()+at.x,f.base.getY()-3,f.base.getZ()+at.z+1.5,180,0);
+            h.assertTrue(SubmergedDoorway.touch(f.level,f.base,f.room,1,p[0],ItemStack.EMPTY),"then again");
+            SubmergedDoorway.reset(f.level,f.base,f.room);
+            h.assertTrue(f.level.getBlockState(f.base.offset(-5,1,SubmergedDoorway.HOOKS[0])).getValue(net.minecraft.world.level.block.TripWireHookBlock.ATTACHED),"put right, the rope is back on its hook");
+            for(var e:f.shown())e.discard();f.close();
+        }).thenSucceed();
+    }
 }
