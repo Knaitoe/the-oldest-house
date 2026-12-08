@@ -891,6 +891,10 @@ jobs:
 
       - name: Native authored room composition
         timeout-minutes: 13
+        # Run on 7fed97e0e: the game server ran out of its default heap partway through and was killed; the run before passed
+        # the same cases. It gets room like the structure suites.
+        env:
+          JAVA_TOOL_OPTIONS: -Xmx4g
         run: |
           set -o pipefail
           timeout --signal=QUIT --kill-after=20s 12m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_architecture --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/architecture-native.log

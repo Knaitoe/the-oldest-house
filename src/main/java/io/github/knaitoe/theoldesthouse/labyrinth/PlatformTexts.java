@@ -16,7 +16,8 @@ public final class PlatformTexts {
     /** The first paper: a notice on a stand on the near platform, in the line's own lettering. */
     public static ItemStack source(){
         return HouseWriting.book("A notice","The line",List.of(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,
-            "NOTICE TO PASSENGERS\n\nThere is no way across at this station except through the train.\n\nThe exit is on the far platform.\n\nKeep back from the edge.\nDo not walk on the line.\nStand clear of the doors.")));
+            "NOTICE TO PASSENGERS\n\nThere is no way across at this station except through the train.\n\nThe exit is on the far platform."),
+            HouseWriting.page(HouseWriting.WritingStyle.PLAIN,"Keep back from the edge.\n\nDo not walk on the line.\n\nStand clear of the doors.")));
     }
 
     // ------------------------------------------------------------------------------------------------ the station

@@ -16,7 +16,8 @@ public final class CollectionTexts {
     /** The first paper: the council's notice, cable-tied to the first lamp post. */
     public static ItemStack source(){
         return HouseWriting.book("A notice","The council",List.of(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,
-            "WASTE COLLECTION\n\nCollections on this street now take place at night.\n\nPlease leave your bin by your porch. Bulky items may be left beside it.\n\nDo not approach the vehicle while it is working.")));
+            "WASTE COLLECTION\n\nCollections on this street now take place at night.\n\nPlease leave your bin by your porch."),
+            HouseWriting.page(HouseWriting.WritingStyle.PLAIN,"Bulky items may be left beside it.\n\nDo not approach the vehicle while it is working.")));
     }
 
     // ------------------------------------------------------------------------------------------------ number 4
