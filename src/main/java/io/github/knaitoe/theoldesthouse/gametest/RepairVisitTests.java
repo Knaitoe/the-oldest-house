@@ -276,11 +276,13 @@ public final class RepairVisitTests {
                 stand(p[0],-.5,4,-9.5);hand(p[0],RepairSite.TAP);dinnerArrives(f);
                 stand(p[0],-1.5,4,-6.5);hand(p[0],RepairSite.SKIRTING);
                 hand(p[0],RepairSite.SKIRTING);h.assertTrue(world(f).water()==1,"nothing to wrap it in");
-                var own=f.own(p[0],P);RepairVisit.talk(p[0],RepairVisit.find(f.level(P),f.base(P)),own);
+                var own=f.own(p[0],P);RepairVisit.talk(p[0],RepairVisit.find(f.level(P),f.base(P)),own);LiteraryVignettes.save(f.data(),p[0].getUUID(),P,own);
                 h.assertTrue(holds(p[0],"A tea towel"),"the resident has another");
-                var again=f.own(p[0],P);RepairVisit.talk(p[0],RepairVisit.find(f.level(P),f.base(P)),again);
+                var again=f.own(p[0],P);RepairVisit.talk(p[0],RepairVisit.find(f.level(P),f.base(P)),again);LiteraryVignettes.save(f.data(),p[0].getUUID(),P,again);
                 int n=0;for(int i=0;i<p[0].getInventory().getContainerSize();i++){var it=p[0].getInventory().getItem(i);if(it.getHoverName().getString().equals("A tea towel"))n+=it.getCount();}
                 h.assertTrue(n==1,"one at a time, while one is held: "+n);
+                int given=1;for(int i=0;i<6;i++){p[0].getInventory().clearContent();var o=f.own(p[0],P);RepairVisit.talk(p[0],null,o);LiteraryVignettes.save(f.data(),p[0].getUUID(),P,o);if(holds(p[0],"A tea towel"))given++;}
+                h.assertTrue(given==RepairVisit.SPARES,"the drawer is not bottomless: "+given);
                 p[0].getInventory().clearContent();p[0].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.GREEN_CARPET));
                 hand(p[0],RepairSite.SKIRTING);
                 h.assertTrue(world(f).water()==2&&stage(f,RepairSite.SKIRTING)==2,"a bit of carpet wraps the split as well");}));

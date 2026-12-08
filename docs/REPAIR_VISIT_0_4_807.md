@@ -40,8 +40,8 @@ The water is a chain of leaks. It spreads a step every ten seconds where it is.
 - From the stairs on, the doors have swollen. The first try at a shut door only moves it in its frame ("The door sticks in its
   frame."); a second try soon after opens it. Once the water is off at the main they open first time again. Nothing starts a leak
   again once it is off, a server restart included.
-- A reader with no towel while the split still wants one can ask the tenant, who finds another ("Here. There's plenty."), one at a
-  time. Any wool or carpet wraps the split as well. The stopcock never needs a towel.
+- A reader with no towel while the split still wants one can ask the tenant, who finds another ("Here. There's another."), one at a
+  time, three at most for each reader. Any wool or carpet wraps the split as well. The stopcock never needs a towel.
 - From the front room ceiling on, the landing's plaster has come down low enough to crouch under.
 - The valve is hit (left click), not turned.
 

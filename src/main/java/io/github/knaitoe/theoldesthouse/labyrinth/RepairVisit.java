@@ -86,6 +86,8 @@ public final class RepairVisit {
     public static final int LOOSE=100;
     /** The resident's walking pace with dinner, blocks a tick. */
     public static final double PACE=.1;
+    /** How many spare towels the resident finds for one reader. */
+    public static final int SPARES=3;
     public static final String TURNED="turned_it_off_at_the_main",KEPT="kept_mending";
     private static final Map<String,Long> STUCK=new HashMap<>();
 
@@ -178,7 +180,9 @@ public final class RepairVisit {
         var t=world(p.server);
         if(t.getInt("Carry")>0){say(p,RepairTexts.SORRY);return;}
         // A reader with no towel while the split still wants one: another from the resident, one at a time.
-        if(!off(t)&&water(t)<=1&&!carries(p,"towel")){LiteraryVignettes.give(p,towel());cue(p,RepairTexts.ANOTHER_TOWEL);say(p,RepairTexts.HERE_TOWEL);return;}
+        if(!off(t)&&water(t)<=1&&!carries(p,"towel")){
+            if(own.getInt("Spares")>=SPARES){say(p,RepairTexts.NO_MORE_TOWELS);return;}
+            own.putInt("Spares",own.getInt("Spares")+1);LiteraryVignettes.give(p,towel());cue(p,RepairTexts.ANOTHER_TOWEL);say(p,RepairTexts.HERE_TOWEL);return;}
         int n=own.getInt("Talked");own.putInt("Talked",n+1);say(p,RepairTexts.talk(n));
     }
     /** Dinner taken up from where it is and carried on to its next place; the resident walks it there. */
