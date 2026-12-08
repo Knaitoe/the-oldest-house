@@ -46,7 +46,11 @@ final class LowryDay {
     /** A reader lying down: the day's next event, if one is still to come, brought on now. True when it was. */
     static boolean bringOn(ServerLevel l,UntilEvening.Run r){
         int hour=next(r);if(hour<0)return false;
+        // Something already under way (a meal, a carrying, a beating, a cutting) plays out first: the reader is up for it, and the day
+        // goes on to the next event only once it is over, so nothing that waits on it (the settling waits on the meal) slips by.
+        if(underWay(r))return true;
         if(hour>r.dayT()){r.dayStart=r.now-hour;UntilEvening.save(l,r);UntilEvening.send(l,r);}
         return true;
     }
+    static boolean underWay(UntilEvening.Run r){return LowryMeal.underWay(r)||LowryScenes.underWay(r)||LowryBeat.underWay(r)||LowryGannett.underWay(r.base);}
 }
