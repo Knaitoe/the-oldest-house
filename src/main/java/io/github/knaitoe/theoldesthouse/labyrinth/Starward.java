@@ -122,12 +122,27 @@ public final class Starward {
 
     /** In memory: where each course's drifting pads were last set, by base. */
     static final Map<BlockPos,int[]> DRIFT=new HashMap<>();
-    @SubscribeEvent public static void stopped(ServerStoppedEvent e){DRIFT.clear();}
+    @SubscribeEvent public static void stopped(ServerStoppedEvent e){DRIFT.clear();SENT.clear();}
+    @SubscribeEvent public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){SENT.remove(e.getEntity().getUUID());}
+
+    /** What each reader's client was last told of the record, in memory. */
+    static final Map<UUID,io.github.knaitoe.theoldesthouse.network.StarwardPayload> SENT=new HashMap<>();
+    /** The record holder to a reader on the course when it changes or they come onto it; none once as they leave. */
+    static void tell(ServerPlayer p){
+        if(!inside(p)){if(SENT.remove(p.getUUID())!=null)io.github.knaitoe.theoldesthouse.network.HousePackets.send(p,io.github.knaitoe.theoldesthouse.network.StarwardPayload.NONE);return;}
+        var now=record(LabyrinthData.get(p.server));
+        if(!now.equals(SENT.put(p.getUUID(),now)))io.github.knaitoe.theoldesthouse.network.HousePackets.send(p,now);
+    }
+    /** The record: the board's first name and time, or none. */
+    public static io.github.knaitoe.theoldesthouse.network.StarwardPayload record(LabyrinthData d){
+        var board=board(d);return board.isEmpty()?io.github.knaitoe.theoldesthouse.network.StarwardPayload.NONE:new io.github.knaitoe.theoldesthouse.network.StarwardPayload(board.get(0).name(),board.get(0).ticks());
+    }
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var moved=new java.util.HashSet<BlockPos>();
         for(var p:List.copyOf(e.getServer().getPlayerList().getPlayers()))tick(p,moved);
     }
     static void tick(ServerPlayer p,java.util.Set<BlockPos> moved){
+        tell(p);
         if(!inside(p)){weigh(p,0);return;}
         weigh(p,GRAVITY);
         var b=LiteraryVignettes.base(p,PLACE);if(b==null)return;var l=p.serverLevel();

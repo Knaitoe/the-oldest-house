@@ -34,6 +34,12 @@ playful reward", and added: "shooting stars should trigger in the sky sometimes 
   clip on the deck takes the reader back to the ledge for another run. The onward door is in the bulkhead.
 - **The course card** on the dock's wall gives the rules, the reader's best time and number of runs, and the board: the five best
   times anyone has set, one per reader.
+- **The record in the stars.** The owner asked: "maybe have the highest score player name written in the stars? so players can share
+  that competition". The record holder's name is written in stars high in the sky ahead of the course, with their time in smaller
+  stars under it, so everyone running can see who to beat. Each letter is five stars wide and seven high (`StarFont`), and each star
+  twinkles on its own. A long name is spaced closer so it still fits across the sky (`StarwardSky.writing`). The server tells each
+  reader on the course who holds the record when it changes and when they arrive (`network.StarwardPayload`, `Starward.tell`).
+  The network protocol is now 232.
 - **The sky.** Black, with the station's stars. Earth is large off the course's east side. Shooting stars cross it: each two-second
   window has one about three times in five (`StarwardSky`).
 
@@ -53,7 +59,7 @@ in the same place. The shooting stars come from the world clock alone, so every 
 
 ## Tests
 
-`StarwardTests` (namespace `the_oldest_house_starward`), seven cases:
+`StarwardTests` (namespace `the_oldest_house_starward`), eight cases:
 
 - the place is wired and dealt only after Tether;
 - every jump is within reach;
@@ -61,4 +67,5 @@ in the same place. The shooting stars come from the world clock alone, so every 
 - a run from the ledge to the deck: the clock, a clip, a fall, the finish, the board, and another run;
 - the wreckage drifts;
 - two readers run one course;
-- the shooting stars.
+- the shooting stars;
+- the record in the stars.

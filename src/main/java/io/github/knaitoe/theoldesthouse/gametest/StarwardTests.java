@@ -50,6 +50,40 @@ public final class StarwardTests {
     @AfterBatch(batch="starward_the_wreckage_drifts") public static void done4(ServerLevel l){close();}
     @AfterBatch(batch="starward_two_readers_one_course") public static void done5(ServerLevel l){close();}
     @AfterBatch(batch="starward_shooting_stars") public static void done6(ServerLevel l){close();}
+    @AfterBatch(batch="starward_the_record_in_the_stars") public static void done7(ServerLevel l){close();}
+
+    /**
+     * The record holder's name, written in stars ahead of the course with their time under it (the owner: "maybe have the highest
+     * score player name written in the stars? so players can share that competition"): one star for every lit point of each letter,
+     * high in the sky to the north, reading left to right as a reader faces it; none before there is a record. The server tells each
+     * reader on the course who holds it, and the message crosses whole.
+     */
+    @GameTest(template="empty",batch="starward_the_record_in_the_stars",timeoutTicks=200)
+    public static void theRecordInTheStars(GameTestHelper h){
+        h.assertTrue(StarwardSky.writing("",0).length==0,"no record, nothing written");
+        String name="Ab_9";int lit=0;for(char c:name.toCharArray())for(int x=0;x<StarFont.WIDE;x++)for(int y=0;y<StarFont.HIGH;y++)if(StarFont.lit(c,x,y))lit++;
+        int time=0;for(char c:StarwardTexts.time(1286).toCharArray())for(int x=0;x<StarFont.WIDE;x++)for(int y=0;y<StarFont.HIGH;y++)if(StarFont.lit(c,x,y))time++;
+        var w=StarwardSky.writing(name,1286);
+        h.assertTrue(w.length==4*(lit+time),"a star for every lit point of the name and the time: "+w.length/4+" not "+(lit+time));
+        for(char c:"ABCXYZ0189_:.".toCharArray())h.assertTrue(StarFont.known(c),"the font has "+c);
+        double nameLeft=1e9,nameRight=-1e9;
+        for(int i=0;i<w.length;i+=4){h.assertTrue(w[i+1]>.3&&w[i+2]<-.5,"high in the sky, to the north: "+w[i]+","+w[i+1]+","+w[i+2]);
+            if(w[i+3]==1){nameLeft=Math.min(nameLeft,w[i]);nameRight=Math.max(nameRight,w[i]);}}
+        // The first letter's stars are west of the last letter's: it reads left to right facing north.
+        var first=StarwardSky.writing("L",0);var both=StarwardSky.writing("LI",0);
+        double firstX=0;int n=0;for(int i=0;i<both.length;i+=4)if(both[i+3]==1&&i/4<countLit('L')){firstX+=both[i];n++;}
+        double restX=0;int m=0;for(int i=0;i<both.length;i+=4)if(both[i+3]==1&&i/4>=countLit('L')&&i/4<countLit('L')+countLit('I')){restX+=both[i];m++;}
+        h.assertTrue(firstX/n<restX/m,"the first letter is to the left: "+firstX/n+" "+restX/m+" ("+first.length+")");
+        var wide=StarwardSky.writing("ABCDEFGHIJKLMNOP",0);double l=1e9,r=-1e9;
+        for(int i=0;i<wide.length;i+=4)if(wide[i+3]==1){double a=Math.toDegrees(Math.atan2(wide[i],-wide[i+2]));l=Math.min(l,a);r=Math.max(r,a);}
+        h.assertTrue(r-l<=StarwardSky.WRITTEN_WIDE+2,"a long name still fits across the sky: "+(r-l));
+        var d=new LabyrinthData();
+        h.assertTrue(Starward.record(d).name().isEmpty(),"no record before a run");
+        var p=new io.github.knaitoe.theoldesthouse.network.StarwardPayload("Ab_9",1286);var buf=io.netty.buffer.Unpooled.buffer();
+        try{io.github.knaitoe.theoldesthouse.network.StarwardPayload.STREAM_CODEC.encode(buf,p);h.assertTrue(io.github.knaitoe.theoldesthouse.network.StarwardPayload.STREAM_CODEC.decode(buf).equals(p),"the record crosses whole");}finally{buf.release();}
+        h.succeed();
+    }
+    private static int countLit(char c){int n=0;for(int x=0;x<StarFont.WIDE;x++)for(int y=0;y<StarFont.HIGH;y++)if(StarFont.lit(c,x,y))n++;return n;}
 
     /** The place: a course that keeps being dealt, outside, shared; its card and its end; dealt only once Tether is finished. */
     @GameTest(template="empty",batch="starward_wired_and_dealt_after_tether",timeoutTicks=2000)
@@ -148,6 +182,7 @@ public final class StarwardTests {
                 h.assertTrue(!o.contains("StartAt")&&o.getInt("Runs")==1&&o.getInt("Best")>0,"the deck stops the clock: "+o);
                 var board=Starward.board(LabyrinthData.get(p[0].server));
                 h.assertTrue(board.size()==1&&board.get(0).name().equals("star_runner")&&board.get(0).ticks()==o.getInt("Best"),"and puts them on the board: "+board);
+                h.assertTrue(Starward.record(LabyrinthData.get(p[0].server)).name().equals("star_runner"),"and their name is the one written in the stars");
                 h.assertTrue(use(p[0],StarwardCourse.AGAIN_CLIP),"the deck's clip answers");
                 h.assertTrue(rel(p[0]).distanceTo(StarwardCourse.spawn(0))<.6&&own(p[0]).t().getInt("Checkpoint")==0,"back on the ledge, from the start");
                 put(p[0],new Vec3(-.5,0,-14.5));})

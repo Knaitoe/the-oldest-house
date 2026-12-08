@@ -40,4 +40,35 @@ public final class StarwardSky {
         long window=(long)Math.floor(time/WINDOW);var s=star(window);
         if(s==null)return null;float u=s.along(time);return u>=0&&u<=1.35F?s:null;
     }
+
+    /** Where the record holder's name is written: ahead of a reader going along the course (north), well up the sky. */
+    public static final Vec3 WRITTEN=new Vec3(0,.62,-1).normalize();
+    /** The widest the name runs across the sky, and the most a star of it is apart from the next, in degrees. */
+    public static final float WRITTEN_WIDE=64,WRITTEN_CELL=1.6F;
+    /**
+     * The record holder's name in stars (StarFont), and their time in smaller ones under it, as directions from the reader: the name
+     * centred on {@link #WRITTEN}, as wide as it may be up to {@link #WRITTEN_WIDE}. Each star is four floats: x, y, z and its size
+     * (1 for the name, .7 for the time). None for no name.
+     */
+    public static float[] writing(String name,int ticks){
+        if(name==null||name.isBlank())return new float[0];
+        var out=new java.util.ArrayList<Float>();
+        float cell=Math.min(WRITTEN_CELL,WRITTEN_WIDE/(name.length()*(StarFont.WIDE+1)));
+        line(out,name,cell,0,1);
+        var time=StarwardTexts.time(ticks);line(out,time,cell*.6F,-(StarFont.HIGH+3)*cell,.7F);
+        var a=new float[out.size()];for(int i=0;i<a.length;i++)a[i]=out.get(i);return a;
+    }
+    /** Facing the writing (north), right is east and up is up. */
+    private static final Vec3 RIGHT=WRITTEN.cross(new Vec3(0,1,0)).normalize(),UP=RIGHT.cross(WRITTEN).normalize();
+    private static void line(java.util.List<Float> out,String text,float cell,float down,float size){
+        float wide=text.length()*(StarFont.WIDE+1)*cell-cell;
+        for(int i=0;i<text.length();i++){char c=text.charAt(i);
+            for(int x=0;x<StarFont.WIDE;x++)for(int y=0;y<StarFont.HIGH;y++){
+                if(!StarFont.lit(c,x,y))continue;
+                double across=-wide/2+(i*(StarFont.WIDE+1)+x)*cell,up=down+(StarFont.HIGH/2F-y)*cell;
+                var d=WRITTEN.add(RIGHT.scale(Math.tan(Math.toRadians(across)))).add(UP.scale(Math.tan(Math.toRadians(up)))).normalize();
+                out.add((float)d.x);out.add((float)d.y);out.add((float)d.z);out.add(size);
+            }
+        }
+    }
 }

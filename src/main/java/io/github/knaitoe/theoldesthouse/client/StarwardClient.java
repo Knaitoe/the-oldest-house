@@ -12,6 +12,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.labyrinth.StarwardCourse;
 import io.github.knaitoe.theoldesthouse.labyrinth.StarwardSky;
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherSky;
+import io.github.knaitoe.theoldesthouse.network.StarwardPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
@@ -51,8 +52,25 @@ public final class StarwardClient {
             float[][] corners={{-1,-1,0,1},{1,-1,1,1},{1,1,1,0},{-1,1,0,0}};
             for(var c:corners){var at=middle.add(right.scale(c[0]*half)).add(up.scale(c[1]*half));earth.addVertex(view,(float)at.x,(float)at.y,(float)at.z).setUv(c[2],c[3]);}
             BufferUploader.drawWithShader(earth.buildOrThrow());
-            var level=Minecraft.getInstance().level;if(level!=null)shootingStar(view,level.getGameTime()+partial);
+            var level=Minecraft.getInstance().level;if(level!=null){written(view,level.getGameTime()+partial);shootingStar(view,level.getGameTime()+partial);}
         }finally{RenderSystem.disableBlend();RenderSystem.enableCull();RenderSystem.depthMask(true);RenderSystem.setShaderColor(1,1,1,1);RenderSystem.defaultBlendFunc();}
+    }
+    private static StarwardPayload record=StarwardPayload.NONE;private static float[] writing=new float[0];
+    /** The record holder, from the server: written in the sky from now on. */
+    public static void record(StarwardPayload p){record=p;writing=StarwardSky.writing(p.name(),p.ticks());}
+    @SubscribeEvent public static void out(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e){record(StarwardPayload.NONE);}
+    /** The record holder's name and time in stars ahead of the course, each twinkling on its own. */
+    static void written(Matrix4f view,double time){
+        if(writing.length==0)return;
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,GlStateManager.DestFactor.ONE);
+        var q=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
+        for(int i=0;i+4<=writing.length;i+=4){
+            var d=new Vec3(writing[i],writing[i+1],writing[i+2]);var p=d.scale(RADIUS);float size=.32F*writing[i+3];
+            var u=d.cross(new Vec3(0,1,0)).normalize().scale(size);var v=u.cross(d).normalize().scale(size);
+            float a=(.7F+.3F*(float)Math.sin(time*.11+i*1.7))*(writing[i+3]<1?.75F:1);
+            for(float[] c:new float[][]{{1,1},{1,-1},{-1,-1},{-1,1}}){var at=p.add(u.scale(c[0])).add(v.scale(c[1]));q.addVertex(view,(float)at.x,(float)at.y,(float)at.z).setColor(1F,.95F,.8F,a);}
+        }
+        BufferUploader.drawWithShader(q.buildOrThrow());RenderSystem.defaultBlendFunc();
     }
     static final int SEGMENTS=12;static final float TAIL=.3F,WIDTH=.45F,RADIUS=70;
     /** The shooting star crossing now, if one is: a bright head and a tail that thins and fades behind it, gone as it ends. */

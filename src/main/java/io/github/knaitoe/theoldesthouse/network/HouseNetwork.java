@@ -13,7 +13,9 @@ public final class HouseNetwork {
     }
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("231")
+        event.registrar("232")
+                // 0.4.812: Starward's record holder, written in the sky (StarwardClient).
+                .playToClient(StarwardPayload.TYPE,StarwardPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.StarwardClient.record(payload)))
                 // 0.4.797: cards, a table's view to each seat and what they did back (CardTables).
                 .playToClient(CardTablePayload.TYPE,CardTablePayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.CardTableScreen.accept(payload)))
                 .playToServer(CardActionPayload.TYPE,CardActionPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->{if(context.player() instanceof net.minecraft.server.level.ServerPlayer p)io.github.knaitoe.theoldesthouse.labyrinth.CardTables.act(p,payload);}))
