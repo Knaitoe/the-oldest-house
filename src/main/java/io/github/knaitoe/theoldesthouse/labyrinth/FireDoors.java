@@ -56,6 +56,22 @@ public final class FireDoors {
     /** Where what comes is, as the hall's z. */
     public static int behind(CompoundTag room){return room.getInt("FZ");}
     public static boolean held(CompoundTag room,UUID reader){return has(room,"Held",reader);}
+    /** Whether a reader's own wedge is in a door now. */
+    public static boolean holding(CompoundTag room,UUID reader){for(int i=0;i<DOORS.length;i++)if(wedge(room,i)!=FireDoorBlock.Wedge.NONE&&room.getString("O"+i).equals(reader.toString()))return true;return false;}
+    /** What the bays hold belongs to the hall: marked, and left in the hall by whoever carries it out. */
+    public static final String HALL_TAG="FireDoorsHall";
+    static ItemStack hallItem(Item item){var s=new ItemStack(item);var tag=new CompoundTag();tag.putBoolean(HALL_TAG,true);s.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.of(tag));return s;}
+    public static boolean hallItem(ItemStack s){var d=s.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);return d!=null&&d.copyTag().getBoolean(HALL_TAG);}
+    /** A reader leaving the hall at either end leaves what is the hall's in the bay by that end's door, so the bays never fill twice. */
+    static void leaveBehind(ServerLevel l,BlockPos b,ServerPlayer p,int door){
+        int left=0;var inv=p.getInventory();
+        for(int k=0;k<inv.getContainerSize();k++){var st=inv.getItem(k);if(st.isEmpty()||!hallItem(st))continue;
+            var kind=st.is(OrdinaryHallRegistry.CHAIR.get())?WedgeStoreBlock.Kind.CHAIR:st.is(OrdinaryHallRegistry.EXTINGUISHER.get())?WedgeStoreBlock.Kind.EXTINGUISHER:WedgeStoreBlock.Kind.BOX;
+            var at=b.offset(BAY_X,0,DOORS[door]+(kind==WedgeStoreBlock.Kind.BOX?5:kind==WedgeStoreBlock.Kind.EXTINGUISHER?4:3));var bs=l.getBlockState(at);
+            if(WedgeStoreBlock.is(bs)){int full=WedgeStoreBlock.full(kind).getValue(WedgeStoreBlock.LEFT);l.setBlock(at,bs.setValue(WedgeStoreBlock.LEFT,Math.min(full,bs.getValue(WedgeStoreBlock.LEFT)+st.getCount())),3);}
+            left+=st.getCount();inv.setItem(k,ItemStack.EMPTY);}
+        if(left>0)p.displayClientMessage(Component.literal("You leave what you took from the hall by the door.").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);
+    }
 
     // ---- the hall ----
 
@@ -105,13 +121,13 @@ public final class FireDoors {
         if(s==OPENING)return true;
         var w=wedge(room,i);var kind=kind(stack);
         if(w==FireDoorBlock.Wedge.NONE&&kind!=FireDoorBlock.Wedge.NONE){
-            room.putInt("W"+i,kind.ordinal());room.putBoolean("C"+i,false);if(!p.getAbilities().instabuild)stack.shrink(1);set(l,b,i,true,kind);
+            room.putInt("W"+i,kind.ordinal());room.putString("O"+i,p.getStringUUID());room.putBoolean("H"+i,hallItem(stack));room.putBoolean("C"+i,false);if(!p.getAbilities().instabuild)stack.shrink(1);set(l,b,i,true,kind);
             l.playSound(null,at(b,i),kind==FireDoorBlock.Wedge.WEDGE?SoundEvents.WOOD_PLACE:SoundEvents.METAL_PLACE,SoundSource.BLOCKS,1F,.8F);
             add(room,"Held",p.getUUID());return true;
         }
         if(w!=FireDoorBlock.Wedge.NONE){
-            var c=at(b,i);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,new ItemStack(item(w))));
-            room.putInt("W"+i,0);shutWhenClear(l,b,room,i,true);return true;
+            var c=at(b,i);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,loose(room,i,w)));
+            room.putInt("W"+i,0);room.remove("O"+i);shutWhenClear(l,b,room,i,true);return true;
         }
         p.displayClientMessage(Component.literal("The closer pulls the door out of your hand."),true);return true;
     }
@@ -133,6 +149,8 @@ public final class FireDoors {
         if(stack.is(OrdinaryHallRegistry.CHAIR.get()))return FireDoorBlock.Wedge.CHAIR;
         return FireDoorBlock.Wedge.NONE;
     }
+    /** What comes out of a door kicked loose: the hall's again if it was the hall's, the reader's own if it was theirs. */
+    static ItemStack loose(CompoundTag room,int i,FireDoorBlock.Wedge w){return room.getBoolean("H"+i)?hallItem(item(w)):new ItemStack(item(w));}
     static Item item(FireDoorBlock.Wedge w){
         return switch(w){case EXTINGUISHER->OrdinaryHallRegistry.EXTINGUISHER.get();case CHAIR->OrdinaryHallRegistry.CHAIR.get();default->TraceRegistry.WEDGE.get();};
     }
@@ -141,7 +159,7 @@ public final class FireDoors {
         var s=l.getBlockState(at);if(!WedgeStoreBlock.is(s))return false;
         int left=s.getValue(WedgeStoreBlock.LEFT);if(left<=0)return true;
         var kind=s.getValue(WedgeStoreBlock.KIND);
-        var stack=new ItemStack(kind==WedgeStoreBlock.Kind.BOX?TraceRegistry.WEDGE.get():kind==WedgeStoreBlock.Kind.CHAIR?OrdinaryHallRegistry.CHAIR.get():OrdinaryHallRegistry.EXTINGUISHER.get());
+        var stack=hallItem(kind==WedgeStoreBlock.Kind.BOX?TraceRegistry.WEDGE.get():kind==WedgeStoreBlock.Kind.CHAIR?OrdinaryHallRegistry.CHAIR.get():OrdinaryHallRegistry.EXTINGUISHER.get());
         if(!p.getInventory().add(stack))p.drop(stack,false);
         l.setBlock(at,s.setValue(WedgeStoreBlock.LEFT,left-1),3);l.playSound(null,at,kind==WedgeStoreBlock.Kind.BOX?SoundEvents.WOOD_HIT:SoundEvents.METAL_HIT,SoundSource.BLOCKS,.7F,1F);
         return true;
@@ -157,9 +175,10 @@ public final class FireDoors {
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,10,2,false,false,false));
         doors(l,b,room,readers);
         follow(l,b,room,readers);
+        for(var p:readers){int rz=z(b,p);if(rz<=FAR)leaveBehind(l,b,p,DOORS.length-1);else if(rz>=1)leaveBehind(l,b,p,0);}
         for(var p:readers)if(z(b,p)<=FAR&&!has(room,"Told",p.getUUID())){
             add(room,"Told",p.getUUID());
-            p.displayClientMessage(Component.literal(held(room,p.getUUID())?"Behind you, a door you held still stands open.":"Behind you the doors are banging shut, one after another.")
+            p.displayClientMessage(Component.literal(holding(room,p.getUUID())?"Behind you, a door you held still stands open.":"Behind you the doors are banging shut, one after another.")
                 .withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);
         }
     }
@@ -219,7 +238,7 @@ public final class FireDoors {
         p.setDeltaMovement(0,.2,-.6);p.hurtMarked=true;
         for(int j=0;j<k;j++){
             var w=wedge(room,j);
-            if(w!=FireDoorBlock.Wedge.NONE){var c=at(b,j);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,new ItemStack(item(w))));room.putInt("W"+j,0);}
+            if(w!=FireDoorBlock.Wedge.NONE){var c=at(b,j);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,loose(room,j,w)));room.putInt("W"+j,0);room.remove("O"+j);}
             if(state(room,j)!=SHUT||w!=FireDoorBlock.Wedge.NONE)shutWhenClear(l,b,room,j,false);
         }
         room.putInt("FZ",0);room.putInt("FH",0);room.putInt("FT",0);

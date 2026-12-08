@@ -154,4 +154,28 @@ public final class FireDoorsTests {
             h.assertTrue(!f.open(0),"and it shuts once they are out of it");
         });
     }
+
+    /** A door is held by whoever wedged it, only while their wedge is in it: knocked loose by someone else, it is not theirs at the end.
+     * What comes from the bays belongs to the hall: carried out at the far end, it is left by the last door, so the bays never fill twice. */
+    @GameTest(template="empty",batch="fire_doors_kept",timeoutTicks=600)
+    public static void aHeldDoorIsTheirsOnlyWhileItIsHeld(GameTestHelper h){
+        var f=new Fixture(h,154000);
+        f.run(()->{
+            var p=f.reader("fire_j",.5,-4.5);var q=f.reader("fire_k",.5,-6.5);int d=FireDoors.DOORS[0];
+            FireDoors.take(f.level,f.base.offset(FireDoors.BAY_X,0,d+5),p);
+            FireDoors.act(f.level,f.base,f.room,0,p,ItemStack.EMPTY);f.doors(FireDoors.SWING,List.of());
+            FireDoors.act(f.level,f.base,f.room,0,p,p.getInventory().items.stream().filter(x->x.is(TraceRegistry.WEDGE.get())).findFirst().orElseThrow());
+            h.assertTrue(FireDoors.holding(f.room,p.getUUID())&&FireDoors.held(f.room,p.getUUID()),"held by them");
+            FireDoors.act(f.level,f.base,f.room,0,q,ItemStack.EMPTY);
+            h.assertTrue(!FireDoors.holding(f.room,p.getUUID()),"knocked loose by someone else, it is no longer held by them");
+            var last=f.base.offset(FireDoors.BAY_X,0,FireDoors.DOORS[FireDoors.DOORS.length-1]+5);f.level.setBlock(last,f.level.getBlockState(last).setValue(WedgeStoreBlock.LEFT,0),3);int before=0;
+            FireDoors.take(f.level,f.base.offset(FireDoors.BAY_X,0,d+5),q);
+            h.assertTrue(q.getInventory().countItem(TraceRegistry.WEDGE.get())==1,"a wedge from the bay");
+            f.place(q,.5,FireDoors.FAR-.5);FireDoors.tick(f.level,f.base,f.room,List.of(q));
+            h.assertTrue(q.getInventory().countItem(TraceRegistry.WEDGE.get())==0,"left in the hall at the far end");
+            h.assertTrue(f.level.getBlockState(f.base.offset(FireDoors.BAY_X,0,FireDoors.DOORS[FireDoors.DOORS.length-1]+5)).getValue(WedgeStoreBlock.LEFT)==Math.min(2,before+1),"by the last door");
+            var own=new ItemStack(TraceRegistry.WEDGE.get());p.getInventory().add(own);f.place(p,.5,FireDoors.FAR-.5);FireDoors.tick(f.level,f.base,f.room,List.of(p));
+            h.assertTrue(p.getInventory().countItem(TraceRegistry.WEDGE.get())>=1,"a reader's own wedge from elsewhere is theirs to keep");
+        });
+    }
 }
