@@ -117,14 +117,15 @@ public final class GoodNightPeople {
         for(int i=end;i>=0;i=prev[i])out.addFirst(nodes.get(i));
         out.add(goal);return out;
     }
-    /** A step toward a place at a pace; true when there. A door on the way is opened. */
+    /** A step toward a place at a pace; true when there. A door on the way is opened. Someone going to sit walks there on their feet and
+     *  sits only once they are at the chair. */
     static boolean walk(ServerLevel l,BlockPos b,LiteraryActor a,Vec3 goal,double pace,int gesture){
         var here=rel(a,b);var to=next(l,b,a,goal);var d=new Vec3(to.x-here.x,0,to.z-here.z);double len=d.length();
         if(Math.hypot(goal.x-here.x,goal.z-here.z)<.2){a.gesture(gesture);return true;}
         var step=len<pace?d:d.scale(pace/len);var at=here.add(step);
         var cell=b.offset((int)Math.floor(at.x),0,(int)Math.floor(at.z));var s=l.getBlockState(cell);
         if(s.getBlock() instanceof DoorBlock&&!s.getValue(DoorBlock.OPEN))((DoorBlock)s.getBlock()).setOpen(null,l,s,cell,true);
-        float y=yaw(here,to);a.moveTo(b.getX()+at.x,b.getY(),b.getZ()+at.z,y,0);a.setYBodyRot(y);a.setYHeadRot(y);a.gesture(gesture);a.setInvisible(false);
+        float y=yaw(here,to);a.moveTo(b.getX()+at.x,b.getY(),b.getZ()+at.z,y,0);a.setYBodyRot(y);a.setYHeadRot(y);a.gesture(gesture==SIT?STAND:gesture);a.setInvisible(false);
         return false;
     }
 

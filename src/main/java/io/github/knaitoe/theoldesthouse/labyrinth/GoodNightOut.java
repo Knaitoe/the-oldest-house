@@ -181,6 +181,15 @@ public final class GoodNightOut {
     // ------------------------------------------------------------------------------------------------ the social
     static Vec3 floorSpot(CompoundTag t,int who){double a=t.getInt("Total")*.006+(who==0?0:Math.PI);return ClubSite.FLOOR_MID.add(Math.cos(a)*.7,0,Math.sin(a)*.7);}
     static void moveDaniel(DanielEntity d,BlockPos b,Vec3 to,double speed){var here=rel(d,b);if(Math.hypot(here.x-to.x,here.z-to.z)<.35){d.getNavigation().stop();return;}d.getNavigation().moveTo(b.getX()+to.x,b.getY(),b.getZ()+to.z,speed);}
+    /** Daniel to his chair: walked to beside it, then the last step taken into it by hand, since his pathfinding will not end a walk
+     *  inside a chair (the owner: "daniel gets stuck at his seat and refuses to sit, continues to dance"). True once he is in it. */
+    static boolean seatDaniel(DanielEntity d,BlockPos b,Vec3 seat){
+        var here=rel(d,b);double far=Math.hypot(here.x-seat.x,here.z-seat.z);
+        if(far>1.6){moveDaniel(d,b,seat,.6);return false;}
+        d.getNavigation().stop();if(far<.08)return true;
+        double k=Math.min(1,.09/far);d.setPos(d.getX()+(seat.x-here.x)*k,d.getY(),d.getZ()+(seat.z-here.z)*k);d.setDeltaMovement(Vec3.ZERO);
+        return far<.6;
+    }
     static boolean near(DanielEntity d,BlockPos b,Vec3 to,double r){var here=rel(d,b);return Math.hypot(here.x-to.x,here.z-to.z)<r;}
     static void faceDaniel(DanielEntity d,BlockPos b,Vec3 to){var here=rel(d,b);float y=(float)(Math.atan2(to.z-here.z,to.x-here.x)*180/Math.PI)-90;d.setYRot(y);d.setYBodyRot(y);d.setYHeadRot(y);}
     static Vec3 chairSeat(BlockPos c){return new Vec3(c.getX()+.5,0,c.getZ()+.5);}
@@ -203,8 +212,8 @@ public final class GoodNightOut {
         if(d!=null&&phase<=PRODROME){
             if(dancing&&!withReader){var spot=floorSpot(t,0);moveDaniel(d,b,spot,.7);if(near(d,b,spot,.8)){d.act(phase==PRODROME?DanielEntity.PARTNER:c%400<200?DanielEntity.DANCE:DanielEntity.PARTNER);if(ruth!=null)faceDaniel(d,b,GoodNightPeople.rel(ruth,b));}}
             else if(!(phase==PRODROME&&c<300&&!near(d,b,chairSeat(ClubSite.HIS_CHAIR),1.2)&&c>5)){
-                var seat=chairSeat(ClubSite.HIS_CHAIR);moveDaniel(d,b,seat,.6);
-                if(near(d,b,seat,.6)){faceDaniel(d,b,chairSeat(ClubSite.HER_CHAIR));int beat=t.getInt("Total")%260;
+                var seat=chairSeat(ClubSite.HIS_CHAIR);
+                if(seatDaniel(d,b,seat)){faceDaniel(d,b,chairSeat(ClubSite.HER_CHAIR));int beat=t.getInt("Total")%260;
                     if(phase==SOCIAL){d.act(beat<50?DanielEntity.LAUGH:beat>200&&beat<240?DanielEntity.DRINK:DanielEntity.SIT);
                         if(beat==1&&l.random.nextInt(2)==0)sound(group,d.position().add(0,1.6,0),GoodNightRegistry.LAUGH.get(),.9F,1F);
                         if(withReader&&beat==100)line(group,b,rel(d,b),GoodNightTexts.DANIEL,GoodNightTexts.R_WATCH);}}
@@ -230,7 +239,7 @@ public final class GoodNightOut {
      *  December 8 (the owner: more people, for the feel of the place): a couple at the next table who get up and dance on the floor's west
      *  side whenever the music is on, a regular at the bar by the other drinker, and a man alone at a table. They are still there when
      *  it starts, and run with the rest. */
-    static final Vec3[] GUEST_SEATS={new Vec3(-3.5,0,-9.5),new Vec3(-1.5,0,-9.5),new Vec3(-8.2,0,-9.6),new Vec3(-3.5,0,-6.5),new Vec3(-1.5,0,-6.5),new Vec3(-8.2,0,-12.4),new Vec3(1.5,0,-6.5)};
+    static final Vec3[] GUEST_SEATS={new Vec3(-3.5,0,-9.5),new Vec3(-1.5,0,-9.5),new Vec3(-8.2,0,-9.6),new Vec3(-3.5,0,-6.5),new Vec3(-1.5,0,-6.5),new Vec3(-7.6,0,-12.4),new Vec3(1.5,0,-6.5)};
     static final int GUESTS=GUEST_SEATS.length;
     /** Where each, at their place, looks. */
     static final Vec3[] GUEST_LOOKS={GUEST_SEATS[1],GUEST_SEATS[0],new Vec3(-9,0,-14),GUEST_SEATS[4],GUEST_SEATS[3],new Vec3(-10.5,0,-12.4),new Vec3(2.5,0,-6.5)};

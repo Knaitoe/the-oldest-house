@@ -195,6 +195,31 @@ public final class GoodNightOutTests {
             .thenExecute(()->h.assertTrue(world(f).getInt("Phase")>GoodNightOut.TRANSFORM||GoodNightOut.plays(world(f),p[0])==2,"and again once it has run: "+GoodNightOut.plays(world(f),p[0]))));
     }
 
+    /** The owner: "are you sure the npcs in a good night out walk to their seats? Or do they still seat themselves first then slide to
+     *  their seats??" A guest walks to their chair on their feet, and sits only once they are at it. */
+    @GameTest(template="empty",batch="good_night_walk_to_seat",timeoutTicks=1200)
+    public static void guestsWalkToTheirChairsAndOnlyThenSit(GameTestHelper h){
+        var f=fixture(h);boolean[] slid={false};String[] how={""};
+        built(h,f,s->s.thenExecute(()->f.player("good_night_walk_to_seat",P)).thenIdle(40)
+            .thenExecute(()->put(f,person(f,GoodNightPeople.GUEST6),.5,-1.5)).thenIdle(1)
+            .thenWaitUntil(()->{var a=person(f,GoodNightPeople.GUEST6);var r=a.position().subtract(Vec3.atLowerCornerOf(f.base(P)));
+                double far=Math.hypot(r.x-1.5,r.z+6.5);if(far>.5&&a.gesture()==GoodNightPeople.SIT&&!slid[0]){slid[0]=true;how[0]=r+" "+far;}
+                h.assertFalse(slid[0],"sat down on the way to the chair: "+how[0]);
+                h.assertTrue(far<.3&&a.gesture()==GoodNightPeople.SIT,"walks there and sits: "+r+" "+a.gesture());}));
+    }
+
+    /** The owner: "daniel gets stuck at his seat and refuses to sit, continues to dance". When the music stops he goes to his chair
+     *  and sits in it. */
+    @GameTest(template="empty",batch="good_night_daniel_sits",timeoutTicks=1200)
+    public static void danielSitsInHisChairWhenTheMusicStops(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->f.player("good_night_daniel_sits",P)).thenIdle(20)
+            .thenExecute(()->{GoodNightOut.edit(f.in.getServer(),t->t.putInt("Clock",640));put(f,daniel(f),ClubSite.FLOOR_MID.x,ClubSite.FLOOR_MID.z);})
+            .thenWaitUntil(()->{var d=daniel(f);var r=d.position().subtract(Vec3.atLowerCornerOf(f.base(P)));var c=ClubSite.HIS_CHAIR;
+                double far=Math.hypot(r.x-c.getX()-.5,r.z-c.getZ()-.5);int a=d.act();
+                h.assertTrue(far<.6&&(a==DanielEntity.SIT||a==DanielEntity.LAUGH||a==DanielEntity.DRINK),"in his chair, sitting: "+r+" "+far+" act "+a);}));
+    }
+
     /** The owner, December 8: "i would add more npcs to the scene too, to increase immersion". The club is a Friday night's worth full:
      *  a couple dancing on the floor while the music is on, a regular at the bar by the other drinker, a man alone at a table in his
      *  chair; and when it starts, everyone who is still there runs. */
@@ -208,7 +233,7 @@ public final class GoodNightOutTests {
                 for(int phase:new int[]{GoodNightPeople.GUEST3,GoodNightPeople.GUEST4}){var a=person(f,phase);var r=a.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(f.base(P)));
                     h.assertTrue(Math.hypot(r.x-ClubSite.FLOOR_W.x,r.z-ClubSite.FLOOR_W.z)<2.5&&a.gesture()==GoodNightPeople.PARTNER,"a couple dancing on the floor: "+phase+" "+r+" "+a.gesture());}
                 var regular=person(f,GoodNightPeople.GUEST5);var rr=regular.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(f.base(P)));
-                h.assertTrue(rr.x>-9&&rr.x<-7.5&&rr.z<-10.5&&rr.z>-14,"a regular at the bar: "+rr);
+                h.assertTrue(rr.x>=-7.75&&rr.x<-7&&rr.z<-10.5&&rr.z>-14,"a regular at the bar, on the customers' side of it and not standing in the counter: "+rr);
                 var alone=person(f,GoodNightPeople.GUEST6);h.assertTrue(io.github.knaitoe.theoldesthouse.labyrinth.ActorSeat.of(alone)!=null,"a man in a chair at a table");})
             .thenExecute(()->GoodNightOut.edit(f.in.getServer(),t->{t.putInt("Phase",GoodNightOut.TRANSFORM);t.putInt("Clock",298);}))
             .thenIdle(4).thenExecute(()->{var t=world(f);for(int phase:GoodNightPeople.ALL){if(phase==GoodNightPeople.RUTH||phase==GoodNightPeople.BARMAN)continue;
