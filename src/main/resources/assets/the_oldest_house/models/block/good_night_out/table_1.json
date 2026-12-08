@@ -2,9 +2,9 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
-    "top": "the_oldest_house:block/good_night_out/formica",
-    "leg": "the_oldest_house:block/good_night_out/leg",
-    "particle": "the_oldest_house:block/good_night_out/formica"
+    "cloth": "the_oldest_house:block/good_night_out/linen",
+    "wood": "the_oldest_house:block/good_night_out/mahogany",
+    "particle": "the_oldest_house:block/good_night_out/linen"
   },
   "elements": [
     {
@@ -20,7 +20,7 @@
       ],
       "faces": {
         "north": {
-          "texture": "#top",
+          "texture": "#cloth",
           "uv": [
             0,
             0,
@@ -29,7 +29,7 @@
           ]
         },
         "south": {
-          "texture": "#top",
+          "texture": "#cloth",
           "uv": [
             0,
             0,
@@ -38,7 +38,7 @@
           ]
         },
         "east": {
-          "texture": "#top",
+          "texture": "#cloth",
           "uv": [
             0,
             0,
@@ -47,7 +47,7 @@
           ]
         },
         "west": {
-          "texture": "#top",
+          "texture": "#cloth",
           "uv": [
             0,
             0,
@@ -56,7 +56,7 @@
           ]
         },
         "up": {
-          "texture": "#top",
+          "texture": "#cloth",
           "uv": [
             0,
             0,
@@ -65,7 +65,7 @@
           ]
         },
         "down": {
-          "texture": "#top",
+          "texture": "#cloth",
           "uv": [
             0,
             0,
@@ -77,273 +77,85 @@
     },
     {
       "from": [
-        1,
-        1,
+        7,
+        7,
         4
       ],
       "to": [
-        2,
-        2,
-        15
+        9,
+        9,
+        12
       ],
       "faces": {
         "north": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "south": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "east": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "west": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "up": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "down": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         }
       }
     },
     {
       "from": [
-        14,
-        1,
-        4
+        4,
+        4,
+        12
       ],
       "to": [
-        15,
-        2,
-        15
-      ],
-      "faces": {
-        "north": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        1,
         12,
-        4
-      ],
-      "to": [
-        2,
-        13,
-        15
+        12,
+        13
       ],
       "faces": {
         "north": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "south": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "east": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "west": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "up": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "down": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         }
       }
     },
     {
       "from": [
-        14,
-        12,
+        0,
+        0,
         4
       ],
       "to": [
-        15,
-        13,
-        15
+        16,
+        0.4,
+        12
       ],
       "faces": {
-        "north": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
         "up": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#cloth"
         },
         "down": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#cloth"
         }
       }
     }

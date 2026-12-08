@@ -28,7 +28,7 @@ public final class GoodNightRegistry {
     private static final DeferredRegister<SoundEvent> SOUNDS=DeferredRegister.create(Registries.SOUND_EVENT,TheOldestHouse.MOD_ID);
     private static BlockBehaviour.Properties fixed(Block like){return BlockBehaviour.Properties.ofFullCopy(like).strength(-1,3600000).noLootTable();}
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<ClubBlock>> FITTING_TYPE=CODECS.register("club_fitting",()->ClubBlock.CODEC);
-    public static final DeferredBlock<ClubBlock> FITTING=BLOCKS.registerBlock("club_fitting",ClubBlock::new,fixed(Blocks.DARK_OAK_PLANKS).noOcclusion());
+    public static final DeferredBlock<ClubBlock> FITTING=BLOCKS.registerBlock("club_fitting",ClubBlock::new,fixed(Blocks.DARK_OAK_PLANKS).noOcclusion().lightLevel(ClubBlock::light));
     public static final DeferredHolder<EntityType<?>,EntityType<DanielEntity>> DANIEL=TYPES.register("daniel",()->EntityType.Builder.<DanielEntity>of(DanielEntity::new,MobCategory.MISC)
         .sized(.6F,1.85F).clientTrackingRange(10).updateInterval(1).build("daniel"));
     /** The man's face, flung off by the beast, and the blood where he changed (DanielFace). */

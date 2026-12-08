@@ -17,10 +17,12 @@ import net.minecraft.world.phys.Vec3;
  * behind it.
  * <p>
  * The reader comes up the House's corridor into a little lobby and through double doors into the hall: twenty-five blocks across and
- * twenty-three deep, seven high, panelled in wood to shoulder height. The stage is at the far (north) end with a speaker at each side of
- * it, the polished dance floor in front of it, the bar down the west side, folding tables and chairs to the south and east, two folding
- * partitions screening the east tables, a coat alcove in the south-west corner, and the kitchen in the south-east corner behind a wall of
- * folding partitions. The kitchen's service door, in the east wall, has the evening's delivery crates stacked in front of it.
+ * twenty-three deep, seven high: a dining room, a painted wainscot and its rail under a papered wall and a cornice, a pressed-tin ceiling
+ * crossed by dark beams, parquet underfoot, pendants over the tables and lamps and pictures on the walls, a stand with the bookings on it
+ * inside the doors and the chalked menu beside them. The stage is at the far (north) end with a speaker at each side of it, the polished
+ * dance floor in front of it, the bar down the west side with its bottles behind it, the tables laid with cloths and their chairs to the
+ * south and east, planters and trellis screening the east tables, a coat alcove in the south-west corner, and the kitchen in the
+ * south-east corner behind its own wall: quarry tile, a counter, a sink and a range. The kitchen's service door, in the east wall, has the evening's delivery crates stacked in front of it.
  * <p>
  * Outside the east wall is the back lot, where the onward door is, and past the back lot's broken fence, where a car park would be, the
  * woods: tall, dark and close, going back further than can be seen. The section of the east wall behind the east tables is the breach
@@ -104,46 +106,80 @@ public final class ClubSite {
 
     // ------------------------------------------------------------------------------------------------ building
     private static final int F=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
-    private static final BlockState AIR=Blocks.AIR.defaultBlockState(),FLOOR=Blocks.SPRUCE_PLANKS.defaultBlockState(),PLASTER=Blocks.WHITE_TERRACOTTA.defaultBlockState(),
-        CEILING=Blocks.SMOOTH_QUARTZ.defaultBlockState(),LAMP=Blocks.SHROOMLIGHT.defaultBlockState(),BRICK=Blocks.BRICKS.defaultBlockState(),
-        TARMAC=Blocks.POLISHED_BLACKSTONE.defaultBlockState(),SOIL=Blocks.DIRT.defaultBlockState(),DARK=Blocks.BLACK_CONCRETE.defaultBlockState(),
-        TILE=Blocks.WHITE_GLAZED_TERRACOTTA.defaultBlockState(),SHELF=Blocks.DARK_OAK_PLANKS.defaultBlockState();
+    private static final BlockState AIR=Blocks.AIR.defaultBlockState(),PLASTER=Blocks.WHITE_TERRACOTTA.defaultBlockState(),
+        BRICK=Blocks.BRICKS.defaultBlockState(),
+        TARMAC=Blocks.POLISHED_BLACKSTONE.defaultBlockState(),SOIL=Blocks.DIRT.defaultBlockState(),DARK=Blocks.BLACK_CONCRETE.defaultBlockState();
+    /** The floors: parquet in the dining room, quarry tile in the kitchen. */
+    private static BlockState floor(){return ClubBlock.of(ClubBlock.Kind.FLOOR,Direction.NORTH,0,1);}
+    private static BlockState tile(){return ClubBlock.of(ClubBlock.Kind.FLOOR,Direction.NORTH,0,0);}
     private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.set(l,b.offset(x,y,z),s,F);}
     private static void set(ServerLevel l,BlockPos b,BlockPos at,BlockState s){BuildBlocks.set(l,b.offset(at),s,F);}
     private static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){NovelRooms.box(l,b,x0,y0,z0,x1,y1,z1,s);}
-    private static BlockState panel(Direction f){return ClubBlock.of(ClubBlock.Kind.PANEL,f);}
+    /** The wall's course at a height: the wainscot, its rail, the paper, the paper under the cornice. */
+    static int course(int y){return y<=0?0:y==1?1:y>=HIGH-1?3:2;}
+    private static BlockState panel(Direction f,int y){return ClubBlock.of(ClubBlock.Kind.PANEL,f,0,course(y));}
+    private static BlockState fit(ClubBlock.Kind k,Direction f,int var){return ClubBlock.of(k,f,0,var);}
+    /** Which way a thing at a cell is dressed or broke: fixed by where it stands, so a room put back and broken again is the same room,
+     *  and the pieces near each other differ. */
+    public static int var(BlockPos c){return Math.floorMod(c.getX()*5+c.getZ()*3+c.getY()*7+(c.getX()*c.getZ()&2),4);}
+    /** The east tables' screens are planters and trellis; the kitchen's partitions are its wall. */
+    static boolean screen(Group gr){return gr.kind()==Kind.PARTITION&&gr.at().getX()==7;}
 
     public static void build(ServerLevel l,BlockPos b){
         box(l,b,WEST,BOTTOM,NORTH,EAST,TOP,SOUTH,AIR);
         box(l,b,WEST,BOTTOM,NORTH,EAST,-1,SOUTH,SOIL);
-        // The shell: panelled walls to shoulder height, plaster above, the ceiling with its lamps.
-        box(l,b,X0-1,-1,Z0-1,X1+2,HIGH,Z1+1,PLASTER);box(l,b,X0,0,Z0,X1,HIGH-1,Z1,AIR);
-        box(l,b,X0,-1,Z0,X1,-1,Z1,FLOOR);box(l,b,X0,HIGH,Z0,X1,HIGH,Z1,CEILING);
-        for(int x=X0+2;x<=X1-2;x+=5)for(int z=Z0+2;z<=Z1-2;z+=5)set(l,b,x,HIGH,z,LAMP);
-        for(int y=0;y<=3;y++){
-            for(int x=X0;x<=X1;x++){set(l,b,x,y,Z0-1,panel(Direction.SOUTH));set(l,b,x,y,Z1+1,panel(Direction.NORTH));}
-            for(int z=Z0;z<=Z1;z++){set(l,b,X0-1,y,z,panel(Direction.EAST));set(l,b,X1+1,y,z,panel(Direction.WEST));}
+        // The shell, a dining room's (the owner, December 8: "make the restaurant look overall more like a restaurant"): a painted
+        // wainscot with its rail, papered above, a cornice under a pressed-tin ceiling crossed by dark beams; parquet underfoot; lit by
+        // pendants over the tables and the floor and by lamps on the walls. A plain shell outside it keeps the weather's light out.
+        box(l,b,X0-2,-1,Z0-2,X1+2,HIGH+1,Z1+1,PLASTER);box(l,b,X0,0,Z0,X1,HIGH-1,Z1,AIR);
+        box(l,b,X0,-1,Z0,X1,-1,Z1,floor());
+        for(int x=X0;x<=X1;x++)for(int z=Z0;z<=Z1;z++)set(l,b,x,HIGH,z,fit(ClubBlock.Kind.CEILING,Direction.NORTH,Math.floorMod(z,4)==0?1:0));
+        for(int y=0;y<HIGH;y++){
+            for(int x=X0;x<=X1;x++){set(l,b,x,y,Z0-1,panel(Direction.SOUTH,y));set(l,b,x,y,Z1+1,panel(Direction.NORTH,y));}
+            for(int z=Z0;z<=Z1;z++){set(l,b,X0-1,y,z,panel(Direction.EAST,y));set(l,b,X1+1,y,z,panel(Direction.WEST,y));}
         }
         box(l,b,X1+2,0,Z0-1,X1+2,HIGH,Z1+1,BRICK);
-        // The dance floor, polished, in a checker of two woods.
-        for(int x=-6;x<=6;x++)for(int z=-22;z<=-14;z++)set(l,b,x,-1,z,((x+z)&1)==0?Blocks.STRIPPED_BIRCH_WOOD.defaultBlockState():Blocks.STRIPPED_OAK_WOOD.defaultBlockState());
+        // The pendants: over every table, and in two rows over the dance floor and the bar.
+        for(int[] t:TABLES)set(l,b,t[0],HIGH,t[1],fit(ClubBlock.Kind.CEILING,Direction.NORTH,2));
+        for(int x:new int[]{-4,4})for(int z:new int[]{-21,-15})set(l,b,x,HIGH,z,fit(ClubBlock.Kind.CEILING,Direction.NORTH,2));
+        for(int z:new int[]{-19,-13})set(l,b,-10,HIGH,z,fit(ClubBlock.Kind.CEILING,Direction.NORTH,2));
+        set(l,b,9,HIGH,-7,fit(ClubBlock.Kind.CEILING,Direction.NORTH,2));
+        // The lamps on the walls, and the pictures between them; the chalked menu by the doors.
+        for(int x:new int[]{-5,5})set(l,b,x,3,Z0,fit(ClubBlock.Kind.SCONCE,Direction.SOUTH,0));
+        for(int z:new int[]{-24,-6})set(l,b,X0,2,z,fit(ClubBlock.Kind.SCONCE,Direction.EAST,0));
+        for(int z:new int[]{-24,-14})set(l,b,X1,2,z,fit(ClubBlock.Kind.SCONCE,Direction.WEST,0));
+        for(int x:new int[]{-8,3})set(l,b,x,2,Z1,fit(ClubBlock.Kind.SCONCE,Direction.NORTH,0));
+        set(l,b,X0,2,-9,fit(ClubBlock.Kind.MENU,Direction.EAST,1));set(l,b,X1,2,-12,fit(ClubBlock.Kind.MENU,Direction.WEST,2));
+        set(l,b,-5,2,Z1,fit(ClubBlock.Kind.MENU,Direction.NORTH,3));set(l,b,-3,2,Z1,fit(ClubBlock.Kind.MENU,Direction.NORTH,0));
+        // The stand by the doors with the bookings on it.
+        set(l,b,2,0,Z1,fit(ClubBlock.Kind.HOST,Direction.SOUTH,0));
+        // The dance floor, polished boards.
+        box(l,b,-6,-1,-22,6,-1,-14,fit(ClubBlock.Kind.FLOOR,Direction.NORTH,2));
         // The stage, a step up at the north end.
         box(l,b,-8,0,Z0,8,0,-23,ClubBlock.of(ClubBlock.Kind.STAGE_EDGE,Direction.SOUTH));
         // The bar down the west side, the shelves behind it.
         for(int z=-21;z<=-11;z++)set(l,b,-9,0,z,ClubBlock.of(ClubBlock.Kind.BAR,Direction.EAST));
-        box(l,b,X0,0,-21,X0,2,-11,SHELF);for(int z=-21;z<=-11;z+=3)set(l,b,X0,3,z,ClubBlock.of(ClubBlock.Kind.GLASSES,Direction.EAST));
+        for(int z=-21;z<=-11;z++)for(int y=0;y<=2;y++)set(l,b,X0,y,z,fit(ClubBlock.Kind.SHELF,Direction.EAST,y==0?0:1+Math.floorMod(z+y,2)));for(int z=-21;z<=-11;z+=3)set(l,b,X0,3,z,ClubBlock.of(ClubBlock.Kind.GLASSES,Direction.EAST));
         set(l,b,-9,1,-18,ClubBlock.of(ClubBlock.Kind.GLASSES,Direction.EAST));set(l,b,-9,1,-13,ClubBlock.of(ClubBlock.Kind.GLASSES,Direction.EAST));
         // The coat alcove's hooks.
         set(l,b,HOOKS,ClubBlock.of(ClubBlock.Kind.HOOKS,Direction.NORTH));set(l,b,HOOKS.east(),ClubBlock.of(ClubBlock.Kind.HOOKS,Direction.NORTH,1));
         // The kitchen: tiled, a sink and the counter with the pans on it, the service door behind its crates.
-        box(l,b,6,-1,-10,X1,-1,Z1,TILE);box(l,b,6,0,-10,X1,0,-10,Blocks.SMOOTH_STONE.defaultBlockState());set(l,b,7,0,-10,Blocks.CAULDRON.defaultBlockState());
+        box(l,b,6,-1,-10,X1,-1,Z1,tile());box(l,b,6,0,-10,X1,0,-10,fit(ClubBlock.Kind.COUNTER,Direction.SOUTH,0));set(l,b,7,0,-10,Blocks.CAULDRON.defaultBlockState());
+        set(l,b,12,0,-10,fit(ClubBlock.Kind.STOVE,Direction.SOUTH,0));
+        // The kitchen's wall above its partitions, to the ceiling, and the corner where its two runs meet.
+        for(int y=0;y<HIGH;y++){if(y>=3){for(int z=-10;z<=-4;z++)set(l,b,5,y,z,fit(ClubBlock.Kind.PARTITION,Direction.EAST,course(y)));
+            for(int x=6;x<=X1;x++)set(l,b,x,y,-11,fit(ClubBlock.Kind.PARTITION,Direction.SOUTH,course(y)));}
+            set(l,b,5,y,-11,fit(ClubBlock.Kind.PARTITION,Direction.EAST,course(y)));}
+        // The kitchen's own outside walls, tiled on its side.
+        for(int y=0;y<HIGH;y++){for(int z=-10;z<=Z1;z++)set(l,b,X1+1,y,z,fit(ClubBlock.Kind.PARTITION,Direction.WEST,course(y)));
+            for(int x=6;x<=X1;x++)set(l,b,x,y,Z1+1,fit(ClubBlock.Kind.PARTITION,Direction.NORTH,course(y)));}
         var door=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,Direction.WEST);
         set(l,b,SERVICE_DOOR,door.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,SERVICE_DOOR.above(),door.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
         set(l,b,SERVICE_DOOR.east(),AIR);set(l,b,SERVICE_DOOR.east().above(),AIR);
         // The lobby and the hall's double doorway.
-        box(l,b,-3,-1,-3,3,4,0,PLASTER);box(l,b,-2,0,-2,2,3,-1,AIR);box(l,b,-2,-1,-2,2,-1,-1,FLOOR);
+        box(l,b,-3,-1,-3,3,4,0,PLASTER);box(l,b,-2,0,-2,2,3,-1,AIR);box(l,b,-2,-1,-2,2,-1,-1,fit(ClubBlock.Kind.FLOOR,Direction.NORTH,3));
         // The cell the House's door opens into.
-        box(l,b,0,0,0,0,1,0,AIR);set(l,b,0,-1,0,FLOOR);
+        box(l,b,0,0,0,0,1,0,AIR);set(l,b,0,-1,0,floor());
         box(l,b,-1,0,-3,1,2,-3,AIR);
         set(l,b,SOURCE,ClubBlock.of(ClubBlock.Kind.CARD,Direction.EAST));
         // The back lot: tarmac along the east wall, its south wall with the onward door and the account by it, the broken fence.
@@ -178,35 +214,36 @@ public final class ClubSite {
     public static void restore(ServerLevel l,BlockPos b,int g){
         var gr=GROUPS.get(g);
         switch(gr.kind()){
-            case TABLE->set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.TABLE,gr.facing()));
+            case TABLE->set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.TABLE,gr.facing(),0,var(gr.at())));
             case CHAIR->set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.CHAIR,gr.facing()));
             case SPEAKER->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.SPEAKER,gr.facing()));}
-            case PARTITION->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.PARTITION,gr.facing()));}
+            case PARTITION->{for(var c:gr.cells()){int y=c.getY()-gr.at().getY();
+                set(l,b,c,screen(gr)?y<2?ClubBlock.of(ClubBlock.Kind.SCREEN,gr.facing(),0,y):AIR:ClubBlock.of(ClubBlock.Kind.PARTITION,gr.facing(),0,course(c.getY())));}}
             case CRATE->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.CRATE,gr.facing()));}
             case STAGE->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.STAGE_EDGE,gr.facing()));}
             case PANS->set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.PANS,gr.facing()));
-            case BREACH->{for(var c:gr.cells())set(l,b,c,c.getX()==13?ClubBlock.of(ClubBlock.Kind.WALL,Direction.WEST):BRICK);}
-            case DOOR->{var d=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,Direction.EAST);set(l,b,gr.at(),d.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,gr.at().above(),d.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));set(l,b,gr.at().above(2),ClubBlock.of(ClubBlock.Kind.PARTITION,Direction.EAST));}
+            case BREACH->{for(var c:gr.cells())set(l,b,c,c.getX()==13?ClubBlock.of(ClubBlock.Kind.WALL,Direction.WEST,0,course(c.getY())):BRICK);}
+            case DOOR->{var d=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,Direction.EAST);set(l,b,gr.at(),d.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,gr.at().above(),d.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));set(l,b,gr.at().above(2),ClubBlock.of(ClubBlock.Kind.PARTITION,Direction.EAST,0,course(2)));}
         }
         if(gr.kind()==Kind.CRATE)for(var a:ASIDE)set(l,b,a,AIR);
     }
     /** A group broken: what is left of it lies low, and nothing of it stands in anyone's way (the speakers stand, smashed in). */
     public static void breakGroup(ServerLevel l,BlockPos b,int g){
-        var gr=GROUPS.get(g);var bottom=gr.at();
+        var gr=GROUPS.get(g);var bottom=gr.at();int v=var(bottom);
         switch(gr.kind()){
-            case TABLE->set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.TABLE,gr.facing(),2));
-            case CHAIR->set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.CHAIR,gr.facing(),3));
-            case SPEAKER->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.SPEAKER,gr.facing(),1));}
-            case PARTITION->{set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.PARTITION,gr.facing(),1));for(var c:gr.cells())if(!c.equals(bottom))set(l,b,c,AIR);}
-            case CRATE->set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.CRATE,gr.facing(),1));
-            case STAGE->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.STAGE_EDGE,gr.facing(),1));}
+            case TABLE->set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.TABLE,gr.facing(),2,v));
+            case CHAIR->set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.CHAIR,gr.facing(),3,v));
+            case SPEAKER->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.SPEAKER,gr.facing(),1,var(c)));}
+            case PARTITION->{set(l,b,bottom,ClubBlock.of(screen(gr)?ClubBlock.Kind.SCREEN:ClubBlock.Kind.PARTITION,gr.facing(),1,v));for(var c:gr.cells())if(!c.equals(bottom))set(l,b,c,AIR);}
+            case CRATE->{set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.CRATE,gr.facing(),1,v));for(var c:gr.cells())if(!c.equals(bottom))set(l,b,c,AIR);}
+            case STAGE->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.STAGE_EDGE,gr.facing(),1,var(c)));}
             case PANS->set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.PANS,gr.facing(),1));
-            case BREACH->{for(var c:gr.cells())set(l,b,c,c.getY()==0?ClubBlock.of(ClubBlock.Kind.WALL,Direction.WEST,1):AIR);}
-            case DOOR->{set(l,b,gr.at().above(),AIR);set(l,b,gr.at().above(2),AIR);set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.PARTITION,Direction.EAST,1));}
+            case BREACH->{for(var c:gr.cells())set(l,b,c,c.getY()==0?ClubBlock.of(ClubBlock.Kind.WALL,Direction.WEST,1,var(c)):AIR);}
+            case DOOR->{set(l,b,gr.at().above(),AIR);set(l,b,gr.at().above(2),AIR);set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.PARTITION,Direction.EAST,1,v));}
         }
     }
     /** A table turned over on its side as cover, its top toward the given side. */
-    public static void overturn(ServerLevel l,BlockPos b,int g,Direction toward){set(l,b,GROUPS.get(g).at(),ClubBlock.of(ClubBlock.Kind.TABLE,toward,1));}
+    public static void overturn(ServerLevel l,BlockPos b,int g,Direction toward){set(l,b,GROUPS.get(g).at(),ClubBlock.of(ClubBlock.Kind.TABLE,toward,1,var(GROUPS.get(g).at())));}
 
     // ------------------------------------------------------------------------------------------------ the ways across the room
     /** The points people walk between: the open floor, the bar's gap, the doors, the kitchen, the back lot. */

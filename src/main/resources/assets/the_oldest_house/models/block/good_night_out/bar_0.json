@@ -2,9 +2,10 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
-    "front": "the_oldest_house:block/good_night_out/bar_front",
+    "front": "the_oldest_house:block/good_night_out/bar_panel",
     "top": "the_oldest_house:block/good_night_out/bar_top",
-    "particle": "the_oldest_house:block/good_night_out/bar_front"
+    "b": "the_oldest_house:block/good_night_out/brass",
+    "particle": "the_oldest_house:block/good_night_out/bar_panel"
   },
   "elements": [
     {
@@ -139,6 +140,62 @@
             0,
             16,
             16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        1.5,
+        -1.5
+      ],
+      "to": [
+        16,
+        2.5,
+        -0.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#b"
+        },
+        "south": {
+          "texture": "#b"
+        },
+        "east": {
+          "texture": "#b",
+          "uv": [
+            0.5,
+            13.5,
+            1.5,
+            14.5
+          ]
+        },
+        "west": {
+          "texture": "#b",
+          "uv": [
+            14.5,
+            13.5,
+            15.5,
+            14.5
+          ]
+        },
+        "up": {
+          "texture": "#b",
+          "uv": [
+            0,
+            14.5,
+            16,
+            15.5
+          ]
+        },
+        "down": {
+          "texture": "#b",
+          "uv": [
+            0,
+            0.5,
+            16,
+            1.5
           ]
         }
       }

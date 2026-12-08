@@ -2,9 +2,9 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
-    "seat": "the_oldest_house:block/good_night_out/seat",
-    "leg": "the_oldest_house:block/good_night_out/leg",
-    "particle": "the_oldest_house:block/good_night_out/seat"
+    "seat": "the_oldest_house:block/good_night_out/velvet",
+    "wood": "the_oldest_house:block/good_night_out/bentwood",
+    "particle": "the_oldest_house:block/good_night_out/velvet"
   },
   "elements": [
     {
@@ -15,131 +15,59 @@
       ],
       "to": [
         13,
-        1,
+        1.5,
         13
       ],
       "faces": {
-        "north": {
-          "texture": "#seat",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#seat",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#seat",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#seat",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
         "up": {
-          "texture": "#seat",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#seat"
         },
         "down": {
-          "texture": "#seat",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
+        },
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
         }
       }
     },
     {
       "from": [
-        3,
+        3.5,
         0,
         13
       ],
       "to": [
-        13,
-        10,
+        12.5,
+        9,
         14
       ],
       "faces": {
         "north": {
-          "texture": "#seat",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "south": {
-          "texture": "#seat",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "east": {
-          "texture": "#seat",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "west": {
-          "texture": "#seat",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "up": {
-          "texture": "#seat",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "down": {
-          "texture": "#seat",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         }
       },
       "rotation": {
@@ -154,323 +82,65 @@
     },
     {
       "from": [
-        3,
-        1,
+        3.5,
+        1.5,
         3
       ],
       "to": [
-        4,
-        2,
+        4.5,
+        2.5,
         9
       ],
       "faces": {
         "north": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "south": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "east": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "west": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "up": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "down": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         }
       }
     },
     {
       "from": [
-        12,
-        1,
+        11.5,
+        1.5,
         3
       ],
       "to": [
-        13,
-        2,
+        12.5,
+        2.5,
         9
       ],
       "faces": {
         "north": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "south": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "east": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "west": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "up": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
+          "texture": "#wood"
         },
         "down": {
-          "texture": "#leg",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        13,
-        0,
-        13
-      ],
-      "to": [
-        13.02,
-        10,
-        14
-      ],
-      "rotation": {
-        "origin": [
-          8,
-          0,
-          13
-        ],
-        "axis": "x",
-        "angle": -45
-      },
-      "faces": {
-        "east": {
-          "texture": "#seat",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#seat",
-          "uv": [
-            16,
-            0,
-            15.968,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#seat",
-          "uv": [
-            16,
-            0,
-            15.968,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#seat",
-          "uv": [
-            16,
-            0,
-            15.968,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        2.98,
-        0,
-        13
-      ],
-      "to": [
-        3,
-        10,
-        14
-      ],
-      "rotation": {
-        "origin": [
-          8,
-          0,
-          13
-        ],
-        "axis": "x",
-        "angle": -45
-      },
-      "faces": {
-        "west": {
-          "texture": "#seat",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#seat",
-          "uv": [
-            0.032,
-            0,
-            0,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#seat",
-          "uv": [
-            0.032,
-            0,
-            0,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#seat",
-          "uv": [
-            0.032,
-            0,
-            0,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        13,
-        1.46421,
-        13
-      ],
-      "to": [
-        13.02,
-        10,
-        13
-      ],
-      "rotation": {
-        "origin": [
-          8,
-          0,
-          13
-        ],
-        "axis": "x",
-        "angle": -45
-      },
-      "faces": {
-        "north": {
-          "texture": "#seat",
-          "uv": [
-            0.032,
-            0,
-            0,
-            13.65726
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        2.98,
-        1.46421,
-        13
-      ],
-      "to": [
-        3,
-        10,
-        13
-      ],
-      "rotation": {
-        "origin": [
-          8,
-          0,
-          13
-        ],
-        "axis": "x",
-        "angle": -45
-      },
-      "faces": {
-        "north": {
-          "texture": "#seat",
-          "uv": [
-            16,
-            0,
-            15.968,
-            13.65726
-          ]
+          "texture": "#wood"
         }
       }
     }

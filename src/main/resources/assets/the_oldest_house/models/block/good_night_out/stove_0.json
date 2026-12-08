@@ -1,0 +1,137 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "f": "the_oldest_house:block/good_night_out/range",
+    "t": "the_oldest_house:block/good_night_out/hob",
+    "s": "the_oldest_house:block/good_night_out/range_side",
+    "p": "the_oldest_house:block/good_night_out/pan",
+    "particle": "the_oldest_house:block/good_night_out/range"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#f",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        16,
+        9
+      ],
+      "to": [
+        8,
+        20,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p",
+          "uv": [
+            8,
+            12,
+            14,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#p",
+          "uv": [
+            2,
+            12,
+            8,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#p",
+          "uv": [
+            1,
+            12,
+            7,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#p",
+          "uv": [
+            9,
+            12,
+            15,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#p"
+        },
+        "down": {
+          "texture": "#p"
+        }
+      }
+    }
+  ]
+}

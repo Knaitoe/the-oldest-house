@@ -1,0 +1,267 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "t": "the_oldest_house:block/good_night_out/trim",
+    "bits": "the_oldest_house:block/good_night_out/splinters_0",
+    "s": "the_oldest_house:block/good_night_out/stud",
+    "particle": "the_oldest_house:block/good_night_out/trim"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        0.5,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#bits",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#bits",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        9
+      ],
+      "to": [
+        16,
+        9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#s"
+        },
+        "south": {
+          "texture": "#s"
+        },
+        "east": {
+          "texture": "#s"
+        },
+        "west": {
+          "texture": "#s"
+        },
+        "up": {
+          "texture": "#s"
+        },
+        "down": {
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        1.5,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#t"
+        },
+        "south": {
+          "texture": "#t"
+        },
+        "east": {
+          "texture": "#t"
+        },
+        "west": {
+          "texture": "#t"
+        },
+        "up": {
+          "texture": "#t"
+        },
+        "down": {
+          "texture": "#t"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          4
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        0,
+        -0.02,
+        9
+      ],
+      "to": [
+        16,
+        0,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#s",
+          "uv": [
+            0,
+            16,
+            7,
+            15.98
+          ]
+        },
+        "west": {
+          "texture": "#s",
+          "uv": [
+            9,
+            16,
+            16,
+            15.98
+          ]
+        },
+        "south": {
+          "texture": "#s",
+          "uv": [
+            0,
+            16,
+            16,
+            15.98
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        2,
+        -0.02,
+        2
+      ],
+      "to": [
+        14,
+        0,
+        6
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          4
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "down": {
+          "texture": "#t",
+          "uv": [
+            2,
+            10,
+            14,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        14,
+        -0.02,
+        2
+      ],
+      "to": [
+        14,
+        0,
+        2.15571
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          4
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "east": {
+          "texture": "#t",
+          "uv": [
+            13.84429,
+            16,
+            14,
+            15.98
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        13.62408,
+        -0.02,
+        2
+      ],
+      "to": [
+        14,
+        0,
+        2
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          4
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "texture": "#t",
+          "uv": [
+            2,
+            16,
+            2.37592,
+            15.98
+          ]
+        }
+      }
+    }
+  ]
+}

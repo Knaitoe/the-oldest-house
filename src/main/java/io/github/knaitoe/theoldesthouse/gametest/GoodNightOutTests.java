@@ -81,6 +81,7 @@ public final class GoodNightOutTests {
     @AfterBatch(batch="good_night_strength") public static void doneStrength(ServerLevel l){close();}
     @AfterBatch(batch="good_night_speakers") public static void doneSpeakers(ServerLevel l){close();}
     @AfterBatch(batch="good_night_turns") public static void doneTurns(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_room") public static void roomDone(ServerLevel l){close();}
     @AfterBatch(batch="good_night_full") public static void fullDone(ServerLevel l){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="good_night_dead") public static void deadDone(ServerLevel l){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="good_night_escort") public static void doneEscort(ServerLevel l){close();}
@@ -146,7 +147,34 @@ public final class GoodNightOutTests {
             .thenExecute(()->{var t=world(f);h.assertTrue(t.getInt("Phase")==GoodNightOut.SOCIAL,"the evening begun");
                 var d=daniel(f);h.assertTrue(d!=null&&d.form()==DanielEntity.HUMAN&&d.jacket()&&d.change()==0,"Daniel, a man in his jacket");
                 for(int phase:GoodNightPeople.ALL)h.assertTrue(person(f,phase)!=null,"person "+phase+" there");
-                float before=d.getHealth();h.assertFalse(d.hurt(f.level(P).damageSources().playerAttack(p[0]),6),"a man cannot be hurt here");h.assertTrue(d.getHealth()==before,"unhurt");}));
+                float before=d.getHealth();h.assertFalse(d.hurt(f.level(P).damageSources().playerAttack(p[0]),6),"a man cannot be hurt here");h.assertTrue(d.getHealth()==before,"unhurt");})
+            .thenExecute(()->{ClubDump.dump(f.level(P),f.base(P),"whole");ClubDump.breakAll(f.level(P),f.base(P));ClubDump.dump(f.level(P),f.base(P),"broken");}));
+    }
+
+    /** The owner, December 8: "improve the architecture of the restaurant? give the collapsed/broken objects slightly different
+     *  textures so it's not just a pile of replicas. make the divides a little less obvious. make the restaurant look overall more like a
+     *  restaurant." The kitchen's wall is a wall to the ceiling, papered on the room's side and tiled on the kitchen's; the east tables
+     *  are screened by planters and trellis; the kitchen has a quarry-tiled floor, a counter and a range; the room is lit by pendants
+     *  and wall lamps; and what is broken is not all broken the same way. */
+    @GameTest(template="empty",batch="good_night_room",timeoutTicks=2000)
+    public static void theRestaurantIsDressedAndNoTwoWrecksAlike(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            var lv=f.level(P);var b=f.base(P);
+            h.assertTrue(ClubBlock.is(at(f,new BlockPos(5,0,-8)),ClubBlock.Kind.PARTITION)&&at(f,new BlockPos(5,0,-8)).getShape(lv,b.offset(5,0,-8)).bounds().getXsize()>.99,"the kitchen's wall a wall's thickness");
+            for(int y=3;y<ClubSite.HIGH;y++)h.assertFalse(at(f,new BlockPos(5,y,-8)).isAir(),"the kitchen's wall up to the ceiling at "+y);
+            h.assertTrue(ClubBlock.is(at(f,new BlockPos(7,0,-20)),ClubBlock.Kind.SCREEN),"a planter screening the east tables");
+            h.assertTrue(ClubBlock.is(at(f,new BlockPos(9,-1,-7)),ClubBlock.Kind.FLOOR),"the kitchen's quarry tiles");
+            h.assertTrue(ClubBlock.is(at(f,new BlockPos(12,0,-10)),ClubBlock.Kind.STOVE),"the kitchen's range");
+            int lit=0;for(int x=ClubSite.X0-1;x<=ClubSite.X1+1;x++)for(int z=ClubSite.Z0-1;z<=ClubSite.Z1+1;z++)for(int y=0;y<=ClubSite.HIGH;y++){var st=at(f,new BlockPos(x,y,z));
+                h.assertFalse(st.is(Blocks.SHROOMLIGHT),"no shroomlights in a restaurant");if(ClubBlock.is(st)&&st.getLightEmission(lv,b.offset(x,y,z))>0)lit++;}
+            h.assertTrue(lit>=12,"pendants and wall lamps: "+lit);
+            for(int g=0;g<ClubSite.GROUPS.size();g++)ClubSite.breakGroup(lv,b,g);
+            for(var k:List.of(ClubSite.Kind.TABLE,ClubSite.Kind.CHAIR,ClubSite.Kind.PARTITION,ClubSite.Kind.CRATE)){var seen=new HashSet<Integer>();
+                for(var g:ClubSite.GROUPS)if(g.kind()==k){var st=at(f,g.at());h.assertTrue(ClubBlock.isBroken(st),"broken: "+g.at());seen.add(st.getValue(ClubBlock.VAR));}
+                h.assertTrue(seen.size()>=3,"the wreck of each "+k+" not all alike: "+seen);}
+            for(var g:ClubSite.GROUPS)if(g.kind()!=ClubSite.Kind.SPEAKER&&g.kind()!=ClubSite.Kind.PANS)h.assertTrue(ClubBlock.low(at(f,g.at()))||!ClubBlock.is(at(f,g.at())),"nothing broken stands in the way at "+g.at()+": "+at(f,g.at()));
+            ClubSite.put(lv,b);h.assertTrue(ClubBlock.stage(at(f,ClubSite.TABLE))==0,"put back whole");}));
     }
 
     /** The owner, December 8: "i would add more npcs to the scene too, to increase immersion". The club is a Friday night's worth full:

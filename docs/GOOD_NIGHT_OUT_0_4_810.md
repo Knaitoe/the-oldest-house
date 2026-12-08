@@ -195,3 +195,15 @@ cast and together sweeps have a Good Night Out case.
   - a man alone at a table.
 - None of the four leaves early. They are still in the club when Daniel turns, and they run with everyone else.
 - Like everyone in the club, they are moved by the server, so every reader sees them in the same places. Test: `theClubIsFullOfPeople`.
+- The room is a restaurant now, not a hall:
+  - a bottle-green wainscot with a rail, oxblood paper above it, and a cornice;
+  - a pressed-tin ceiling crossed by dark beams;
+  - parquet underfoot, polished boards on the dance floor, and a black-and-white tiled lobby;
+  - green pendants over every table, the floor and the bar, and brass wall lamps (the shroomlights are gone);
+  - pictures on the walls, a chalked menu and a stand with the bookings by the doors;
+  - tables laid with cloths and two places, each with a candle, flowers, wine or bread; bentwood chairs with velvet seats;
+  - the bar's back shelves full of bottles in front of a mirror, over cupboards.
+- The kitchen has its own wall, papered on the room's side and tiled on its own, from floor to ceiling. Inside are quarry tiles, a counter, the sink and a range. The delivery crates are wooden.
+- The east tables are screened by planters of ivy under a trellis, two high, not by flat slabs.
+- Broken things are not all broken the same way. Each table, chair, crate, screen, speaker, stage edge and piece of wall falls in one of four ways, with its own debris: a cloth stained with wine, gravy or wax, or clean; crockery or glass; potatoes, greens, onions or bottles out of a burst crate; spilled soil. Which way a piece breaks is fixed by where it stands, so a room put back breaks the same way again. Exits still never close.
+- All of this is block state, so every reader sees the same room. Test: `theRestaurantIsDressedAndNoTwoWrecksAlike`. A view proof (`-PclubViewSmoke`, from a dump written by `-Dthe_oldest_house.clubDump=true`) renders the room whole and broken from six places.

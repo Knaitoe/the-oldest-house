@@ -2,8 +2,8 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
-    "c": "the_oldest_house:block/good_night_out/crate",
-    "particle": "the_oldest_house:block/good_night_out/crate"
+    "c": "the_oldest_house:block/good_night_out/crate_1",
+    "particle": "the_oldest_house:block/good_night_out/crate_1"
   },
   "elements": [
     {

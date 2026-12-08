@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "p": "the_oldest_house:block/good_night_out/menu_0",
+    "particle": "the_oldest_house:block/good_night_out/menu_0"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        1.5,
+        15.6
+      ],
+      "to": [
+        14.5,
+        14.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#p",
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            14.5
+          ]
+        },
+        "south": {
+          "texture": "#p",
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            14.5
+          ]
+        },
+        "east": {
+          "texture": "#p",
+          "uv": [
+            1.5,
+            1.5,
+            1.8,
+            14.5
+          ]
+        },
+        "west": {
+          "texture": "#p",
+          "uv": [
+            1.5,
+            1.5,
+            1.8,
+            14.5
+          ]
+        },
+        "up": {
+          "texture": "#p",
+          "uv": [
+            1.5,
+            1.5,
+            14.5,
+            1.8
+          ]
+        },
+        "down": {
+          "texture": "#p",
+          "uv": [
+            1.5,
+            14.2,
+            14.5,
+            14.5
+          ]
+        }
+      }
+    }
+  ]
+}
