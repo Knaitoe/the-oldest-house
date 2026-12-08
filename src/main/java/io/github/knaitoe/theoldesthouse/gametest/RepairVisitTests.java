@@ -287,4 +287,24 @@ public final class RepairVisitTests {
                 hand(p[0],RepairSite.SKIRTING);
                 h.assertTrue(world(f).water()==2&&stage(f,RepairSite.SKIRTING)==2,"a bit of carpet wraps the split as well");}));
     }
+
+    /** RV-05, "ordinary irritation about wallpaper, dinner or wet napkins; a small act of straightening the table": every so often,
+     * while nothing is being carried, the resident says something about their own house to whoever is near and straightens the table;
+     * what they say follows how the evening is going, and it never holds up a repair or touches one. */
+    @GameTest(template="empty",batch="repair_visit_beats",timeoutTicks=3000)
+    public static void theResidentKeepsHouseBetweenTheRepairs(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};int[] before={0};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_near",P);p[1]=f.player("repair_far",P);
+                var r=RepairSite.RESIDENT[0];stand(p[0],r.getX()+1.5,r.getY(),r.getZ()+2.5);stand(p[1],.5,4,-12.5);
+                for(var q:p)q.setNoGravity(true);
+                h.assertTrue(!RepairTexts.beat(0,0,false,0).isEmpty()&&RepairTexts.BEATS_WET.stream().noneMatch(RepairTexts.beat(0,0,false,0)::equals)
+                    &&RepairTexts.BEATS_WET.contains(RepairTexts.beat(0,2,false,0)),"the napkins only once there is water");
+                h.assertTrue(RepairTexts.BEATS_DINNER.contains(RepairTexts.beat(1,0,false,2)),"and dinner going cold once it has been moved");
+                before[0]=RepairVisit.repairs(RepairVisit.world(f.in.getServer())).size();})
+            .thenIdle(RepairVisit.BEAT+5)
+            .thenExecute(()->{var t=RepairVisit.world(f.in.getServer());
+                h.assertTrue(t.getInt("Beats")>=1,"a beat at home: "+t.getInt("Beats"));
+                h.assertTrue(f.own(p[0],P).getInt("Beats")>=1&&f.own(p[1],P).getInt("Beats")==0,"heard by the reader near them, not upstairs");
+                h.assertTrue(RepairVisit.repairs(t).size()==before[0]&&t.getInt("Carry")==0,"nothing done to the repairs");}));
+    }
 }

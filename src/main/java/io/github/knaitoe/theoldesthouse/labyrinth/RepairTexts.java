@@ -36,6 +36,29 @@ public final class RepairTexts {
         "They've had the road up again at the top. Gas, they said.",
         "I like it when it's dark early. I don't know why.");
     public static String talk(int n){return TALK.get(Math.floorMod(n,TALK.size()));}
+    /** RV-05: what they say to themselves about their own house, now and then, while they straighten the table. Ordinary irritation,
+     * never the water's cause and never the House. */
+    public static final List<String> BEATS_HOUSE=List.of(
+        "That paper's lifting by the door again. I only did it in the spring.",
+        "I keep meaning to get that wallpaper seen to.",
+        "Who leaves a fork like that. Me, I suppose."),
+      BEATS_WET=List.of(
+        "These napkins are wet through. I only put them out.",
+        "Look at that. The good tablecloth.",
+        "I'll have to put the napkins on the radiator."),
+      BEATS_DINNER=List.of(
+        "It'll be stone cold before I sit down to it.",
+        "I'd only just got the plates warm.",
+        "It was nicer where it was. Never mind.");
+    public static final String STRAIGHTEN="They straighten the cloth and set the knife and fork square.";
+    /** The n-th beat for how the evening is going: the napkins once there is water and it is still coming, dinner once it has been
+     * moved, and every third one the house itself. */
+    public static String beat(int n,int water,boolean off,int dinner){
+        boolean wet=water>=1&&!off,moved=dinner>=1;int k=Math.floorMod(n,3),i=Math.floorMod(n/3,3);
+        if(k==2||(!wet&&!moved))return BEATS_HOUSE.get(Math.floorMod(n,BEATS_HOUSE.size()));
+        if(wet&&moved)return (k==0?BEATS_WET:BEATS_DINNER).get(i);
+        return (wet?BEATS_WET:BEATS_DINNER).get(i);
+    }
 
     // ------------------------------------------------------------------------------------------------ the house
     public static final String TAP_OFF="You turn the tap off. The basin stops filling.",TAP_IS_OFF="The tap is off. The basin is full to the brim and still.",

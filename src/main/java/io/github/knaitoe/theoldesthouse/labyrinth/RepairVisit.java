@@ -90,6 +90,8 @@ public final class RepairVisit {
     public static final int SPARES=3;
     public static final String TURNED="turned_it_off_at_the_main",KEPT="kept_mending";
     private static final Map<String,Long> STUCK=new HashMap<>();
+    /** RV-05: how often, in ticks, the resident has a moment with their own house, and how near a reader must be to hear it. */
+    public static final int BEAT=600;public static final double BEAT_NEAR=7;
 
     public static boolean dealable(LabyrinthData d,UUID reader){return d.returnDepth(reader)>=DEPTH;}
     static CompoundTag own(ServerPlayer p){return LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),PLACE);}
@@ -366,13 +368,28 @@ public final class RepairVisit {
             if(SceneReset.ready(l,house(b))){reset(l,b);world(s,new CompoundTag());for(var q:group){var own=own(q);arrive(q,b,own);save(q,own);}}
             return;}
         t.putInt("Empty",0);
-        if(t.getInt("Carry")>0)carry(l,b,t,group);
+        if(t.getInt("Carry")>0)carry(l,b,t,group);else beat(l,b,t,group);
         if(!off(t)){int c=t.getInt("Clock")+1;t.putInt("Clock",c);if(c>=SPREAD){t.putInt("Clock",0);spread(l,b,t);}}
         if(t.getInt("Wring")>0)wring(l,b,t,group);
         for(var q:group)reader(l,b,t,q,tick);
         if(tick%40==0)ensure(l,b,t);
         if(tick%20==0)dry(l,b,t);
         world(s,t);
+    }
+    /** RV-05: now and then, while nothing is being carried, the resident has a moment with their own house: a word about the napkins,
+     * dinner or the wallpaper, said to whoever is near enough to hear, and the table straightened. It changes nothing in the repairs,
+     * and a reader elsewhere in the house neither hears it nor waits on it. */
+    static void beat(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
+        int c=t.getInt("BeatClock")+1;if(c<BEAT){t.putInt("BeatClock",c);return;}
+        t.putInt("BeatClock",0);
+        var a=find(l,b);if(a==null)return;
+        var near=new ArrayList<ServerPlayer>();for(var q:group)if(!q.isSpectator()&&Math.abs(q.getY()-a.getY())<2&&q.distanceTo(a)<=BEAT_NEAR)near.add(q);
+        if(near.isEmpty())return;
+        int n=t.getInt("Beats");t.putInt("Beats",n+1);
+        var line=RepairTexts.beat(n,water(t),off(t),dinner(t));var table=Vec3.atCenterOf(b.offset(dinnerAt(dinner(t))));
+        for(var q:near){say(q,line);cue(q,RepairTexts.STRAIGHTEN);
+            heard(q,table,net.minecraft.sounds.SoundEvents.WOOL_PLACE,.5F,1.2F);heard(q,table,net.minecraft.sounds.SoundEvents.CHAIN_STEP,.25F,1.8F);
+            var own=own(q);own.putInt("Beats",own.getInt("Beats")+1);save(q,own);}
     }
     /** What the house does to one reader this tick: the water seen and heard, the wet stairs, the flood, and the front door. */
     static void reader(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q,long tick){

@@ -53,6 +53,11 @@ The water is a chain of leaks. It spreads a step every ten seconds where it is.
 - The tenant walks it there each time, and says "Sorry about all this." to everyone near. A shut door on the way is opened. Anyone in
   the way stops them ("Sorry, can I just get past?"); if the way is still blocked after ten seconds, they go round by the yard and
   dinner is set out all the same, once. They do not stand in a reader's place; they wait beside it until it is clear.
+- Every thirty seconds or so, while nothing is being carried, the tenant has a moment with their own house. They say something
+  ordinary about it to whoever is on their floor within seven blocks, and straighten the cloth and the knife and fork. The napkins
+  being wet come up only once there is water still coming. Dinner going cold comes up only once it has been moved. Every third
+  moment is about the house itself, such as the wallpaper lifting by the door. None of it explains the water or the House, and none
+  of it waits on or changes a repair.
 
 ## The endings
 
@@ -75,6 +80,8 @@ The water is a chain of leaks. It spreads a step every ten seconds where it is.
 
 - The house, the water, the tenant and dinner are shared. Any reader's repair moves the water on for everyone.
 - The stopcock ends it for everyone inside, and each account names who turned it.
+- The tenant's moments with the house are heard by the readers near them, each counted in that reader's own record; a reader
+  upstairs does not hear one said in the kitchen.
 - A reader's own record holds whether they were the helper, their towel, and what their account tells.
 
 ## Wiring
@@ -86,5 +93,5 @@ the onward door in the yard.
 ## Tests
 
 `RepairVisitTests`: the wiring and depth, the house built whole, the repair person and the helper, every repair moving the water on with
-dinner ahead of it and the house put back, the swollen doors, the stopcock ending it for two readers with the towel wrung, and kept
-mending. Each was seen to fail with its behavior switched off. The group, cast and together sweeps have a Repair Visit case.
+dinner ahead of it and the house put back, the swollen doors, the stopcock ending it for two readers with the towel wrung, kept
+mending, and the tenant's moments with the house heard on their floor and holding up nothing. Each was seen to fail with its behavior switched off. The group, cast and together sweeps have a Repair Visit case.
