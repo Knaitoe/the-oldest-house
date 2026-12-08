@@ -46,7 +46,7 @@ public final class DeliveryPassage {
     public static final Cell START=new Cell(0,0);
 
     public record Cell(int x,int z){
-        Cell step(Direction d){return new Cell(x+d.getStepX(),z+d.getStepZ());}
+        public Cell step(Direction d){return new Cell(x+d.getStepX(),z+d.getStepZ());}
         BlockPos at(BlockPos base,int y){return base.offset(x,y,z);}
     }
     public record Cage(Cell cell,DeliveryCageBlock.Picture picture){}
@@ -107,6 +107,17 @@ public final class DeliveryPassage {
         HallwayVariants.set(l,b,-2,1,ROOM_FAR,HouseReadRegistry.FITTING.get().defaultBlockState().setValue(HouseReadPropBlock.PART,HouseReadPropBlock.Part.WALL_CLOCK)
                 .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,Direction.SOUTH));
         reset(l,b);
+    }
+    /**
+     * Whether the cages can be put back now: each starting place holds its own cage already, or is empty, with nothing in it: no
+     * pet, no cart or boat, nothing dropped. Nothing left in the hall is shut in or written over by the reset; it waits and tries again.
+     */
+    public static boolean canReset(ServerLevel l,BlockPos b){
+        for(var cage:START_CAGES){var c=cage.cell();
+            if(DeliveryCageBlock.is(l.getBlockState(c.at(b,0))))continue;
+            for(int y=0;y<=1;y++)if(!l.getBlockState(c.at(b,y)).isAir())return false;
+            var at=c.at(b,0);if(!l.getEntities((net.minecraft.world.entity.Entity)null,new AABB(at.getX(),at.getY(),at.getZ(),at.getX()+1,at.getY()+2,at.getZ()+1),e->!e.isSpectator()).isEmpty())return false;}
+        return true;
     }
     /** The cages back where they started, and none anywhere else on their track. */
     public static void reset(ServerLevel l,BlockPos b){
@@ -176,7 +187,7 @@ public final class DeliveryPassage {
         var t=data.stateEntry(STATE,Long.toString(b.asLong()));
         boolean someone=server.getPlayerList().getPlayers().stream().anyMatch(p->p.level()==l&&!p.isSpectator()&&box.contains(p.position()));
         int away=someone?0:t.getInt("Away")+20;
-        if(away>=AWAY&&!cages(l,b).equals(startCells())){reset(l,b);away=0;}
+        if(away>=AWAY&&!cages(l,b).equals(startCells())&&canReset(l,b)){reset(l,b);away=0;}
         if(away!=t.getInt("Away")){t.putInt("Away",away);data.setStateEntry(STATE,Long.toString(b.asLong()),t);}
     }
     static Set<Cell> startCells(){var out=new HashSet<Cell>();for(var c:START_CAGES)out.add(c.cell());return out;}
@@ -193,10 +204,23 @@ public final class DeliveryPassage {
      * Whether a reader coming in can, by pushing and pulling, stand at {@code goal}. A push needs the reader beside the cage on the far
      * side from where it goes; a pull needs them two cells off in the way it comes, with the cell between empty.
      */
-    public static boolean solvable(Set<Cell> start,Cell goal,int limit){
+    public static boolean solvable(Set<Cell> start,Cell goal,int limit){return solvable(start,START,goal,limit);}
+    /** Whether one reader at {@code from} can get to {@code goal} in at most {@code moves} pushes and pulls of their own: a short way out. */
+    public static boolean within(Set<Cell> cages,Cell from,Cell goal,int moves){
+        var reach=reach(cages,from);if(reach.contains(goal))return true;if(moves<=0)return false;
+        for(var c:cages)for(var d:Direction.Plane.HORIZONTAL){
+            var to=c.step(d);if(!track(to)||cages.contains(to))continue;
+            var stand=reach.contains(c.step(d.getOpposite()))?c.step(d.getOpposite()):reach.contains(to.step(d))?to.step(d):null;if(stand==null)continue;
+            var next=new HashSet<>(cages);next.remove(c);next.add(to);
+            if(within(next,stand,goal,moves-1))return true;
+        }
+        return false;
+    }
+    /** The same, for one reader standing at {@code from}: whether by their own pushing and pulling they can stand at {@code goal}. */
+    public static boolean solvable(Set<Cell> start,Cell from,Cell goal,int limit){
         var seen=new HashSet<Set<Cell>>();var todo=new ArrayDeque<Set<Cell>>();seen.add(start);todo.add(start);
         while(!todo.isEmpty()&&seen.size()<limit){
-            var cages=todo.poll();var reach=reach(cages,START);if(reach.contains(goal))return true;
+            var cages=todo.poll();var reach=reach(cages,from);if(reach.contains(goal))return true;
             for(var c:cages)for(var d:Direction.Plane.HORIZONTAL){
                 var to=c.step(d);if(!track(to)||cages.contains(to))continue;
                 boolean push=reach.contains(c.step(d.getOpposite())),pull=reach.contains(to.step(d));

@@ -126,4 +126,56 @@ public final class DeliveryPassageTests {
         });
     }
     @AfterBatch(batch="delivery_reset") public static void resetDone(ServerLevel l){close();}
+
+    /** The reset never writes over what was left in the hall: with something dropped where a cage starts, it waits, and the thing is
+     * still there; picked up, the cages go back. */
+    @GameTest(template="empty",batch="delivery_kept",timeoutTicks=600)
+    public static void theResetWaitsForWhatIsLeftInTheWay(GameTestHelper h){
+        var f=new Fixture(h);
+        f.ready(()->{
+            f.build();var server=f.level.getServer();
+            var p=f.reader("cage_leaver",-.5,-3.5);DeliveryPassage.handle(f.level,f.at(-1,0,-5),p);
+            h.assertTrue(cage(f,-1,-6),"moved");
+            var at=f.at(-1,0,-5);var thing=new net.minecraft.world.entity.item.ItemEntity(f.level,at.getX()+.5,at.getY()+.1,at.getZ()+.5,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COMPASS));
+            thing.setNoGravity(true);thing.setDeltaMovement(0,0,0);thing.setPickUpDelay(32767);
+            h.assertTrue(f.level.addFreshEntity(thing),"something dropped where the cage started");
+            p.teleportTo(f.level,f.base.getX()+.5,f.base.getY(),f.base.getZ()+30,0,0);
+            for(int i=0;i<DeliveryPassage.AWAY/20+4;i++)DeliveryPassage.idle(server);
+            h.assertTrue(cage(f,-1,-6)&&!cage(f,-1,-5)&&thing.isAlive(),"the cages wait, and it is still there");
+            thing.discard();
+            for(int i=0;i<2;i++)DeliveryPassage.idle(server);
+            h.assertTrue(cage(f,-1,-5)&&!cage(f,-1,-6),"picked up, the cages go back");
+        });
+    }
+    @AfterBatch(batch="delivery_kept") public static void keptDone(ServerLevel l){close();}
+
+    /**
+     * Nobody is shut in by somebody else: with readers coming from any door at once (the way in, either side passage, the room), after
+     * any push or pull any of them can make, everywhere somebody could have been standing still leads to a door, at once or in a few
+     * pushes and pulls of their own.
+     */
+    @GameTest(template="empty",batch="delivery_rules",timeoutTicks=2000)
+    public static void everyArrangementTwoReadersCanMakeLeavesAWayOut(GameTestHelper h){
+        var doors=List.of(DeliveryPassage.START,DeliveryPassage.WEST_WAY,DeliveryPassage.EAST_WAY,DeliveryPassage.ROOM_WAY);
+        var start=new HashSet<DeliveryPassage.Cell>();for(var c:DeliveryPassage.START_CAGES)start.add(c.cell());
+        var seen=new HashSet<Set<DeliveryPassage.Cell>>();var todo=new ArrayDeque<Set<DeliveryPassage.Cell>>();seen.add(start);todo.add(start);
+        int stuck=0,moves=0;String example=null;
+        while(!todo.isEmpty()&&seen.size()<20000){
+            var cages=todo.poll();
+            var stood=new HashSet<DeliveryPassage.Cell>();for(var d:doors)stood.addAll(DeliveryPassage.reach(cages,d));
+            for(var c:cages)for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL){
+                var to=c.step(d);if(!DeliveryPassage.track(to)||cages.contains(to))continue;
+                if(!stood.contains(c.step(d.getOpposite()))&&!stood.contains(to.step(d)))continue;
+                var next=new HashSet<>(cages);next.remove(c);next.add(to);moves++;
+                var checked=new HashSet<DeliveryPassage.Cell>();
+                for(var x:stood){if(next.contains(x)||checked.contains(x))continue;var pocket=DeliveryPassage.reach(next,x);checked.addAll(pocket);
+                    boolean out=false;for(var door:doors)if(pocket.contains(door)){out=true;break;}
+                    for(var door:doors)if(!out&&DeliveryPassage.within(next,x,door,3))out=true;
+                    if(!out){stuck++;if(example==null)example="moving "+c+" to "+to+" from "+cages+" shuts in "+x;}}
+                if(seen.add(next))todo.add(next);
+            }
+        }
+        h.assertTrue(stuck==0,stuck+" moves of "+moves+" shut somebody in, e.g. "+example);
+        h.succeed();
+    }
 }
