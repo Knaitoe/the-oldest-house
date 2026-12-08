@@ -399,6 +399,15 @@ public final class GoodNightOut {
         if(d!=null&&d.beast()&&rel(d,b).distanceTo(new Vec3(r.x,0,r.z))<=reach){d.heard=new Vec3(r.x,0,r.z);d.heardTicks=120;}
     }
 
+    /** A reader killed in the club: whoever they had an arm round is let go at once, and Ruth's dance with them is over, even with
+     *  nobody else left to keep the evening going. */
+    @SubscribeEvent public static void died(net.neoforged.neoforge.event.entity.living.LivingDeathEvent e){
+        if(!(e.getEntity() instanceof ServerPlayer p)||p.level().dimension()!=NovelRooms.dimension(PLACE))return;
+        var t=world(p.server);if(!t.contains("Base"))return;boolean changed=false;
+        for(int who:new int[]{GoodNightPeople.RUTH,GoodNightPeople.BARMAN})if(p.getUUID().equals(GoodNightPeople.helper(t,who))){var r=GoodNightPeople.rec(t,who);r.remove("Helper");GoodNightPeople.rec(t,who,r);changed=true;}
+        if(t.getString("DancingWith").equals(p.getStringUUID())){t.remove("DancingWith");changed=true;}
+        if(changed)world(p.server,t);
+    }
     /** Something thrown in the club: it is heard where it hits. */
     @SubscribeEvent public static void thrown(net.neoforged.neoforge.event.entity.ProjectileImpactEvent e){
         if(!(e.getProjectile().level() instanceof ServerLevel l)||l.dimension()!=NovelRooms.dimension(PLACE))return;
@@ -463,7 +472,10 @@ public final class GoodNightOut {
             if(phase<=PRODROME&&GoodNightPeople.state(t,GoodNightPeople.RUTH)==GoodNightPeople.EVENING){
                 if(phase==PRODROME){say(p,GoodNightTexts.RUTH,GoodNightTexts.R_WORRY);return;}
                 Talk.begin(p,TALK_RUTH,GoodNightTexts.RUTH);Talk.line(p,GoodNightTexts.RUTH,GoodNightTexts.R_HELLO);own.putBoolean("Talked",true);familiar(t,p);t.putBoolean("Engaged",true);world(p.server,t);
-                Talk.ask(p,Talk.reply(GoodNightTexts.R_DANCE,q->{Talk.close(q);say(q,GoodNightTexts.RUTH,GoodNightTexts.R_YES);edit(q.server,w->{w.putString("DancingWith",q.getStringUUID());w.putInt("DanceUntil",w.getInt("Total")+300);});var o=own(q);o.putBoolean("Danced",true);save(q,o);}),
+                Talk.ask(p,Talk.reply(GoodNightTexts.R_DANCE,q->{Talk.close(q);
+                    // Already dancing with someone else: they wait their turn.
+                    var w0=world(q.server);if(!w0.getString("DancingWith").isEmpty()&&!w0.getString("DancingWith").equals(q.getStringUUID())&&w0.getInt("DanceUntil")>w0.getInt("Total")){say(q,GoodNightTexts.RUTH,GoodNightTexts.R_TURN);return;}
+                    say(q,GoodNightTexts.RUTH,GoodNightTexts.R_YES);edit(q.server,w->{w.putString("DancingWith",q.getStringUUID());w.putInt("DanceUntil",w.getInt("Total")+300);});var o=own(q);o.putBoolean("Danced",true);save(q,o);}),
                     Talk.reply(GoodNightTexts.R_LONG,q->{Talk.close(q);say(q,GoodNightTexts.RUTH,GoodNightTexts.R_YEARS);}),Talk.act(GoodNightTexts.R_NIGHT,Talk::close));
                 return;
             }

@@ -80,6 +80,9 @@ public final class GoodNightOutTests {
     @AfterBatch(batch="good_night_reach") public static void doneReach(ServerLevel l){close();}
     @AfterBatch(batch="good_night_strength") public static void doneStrength(ServerLevel l){close();}
     @AfterBatch(batch="good_night_speakers") public static void doneSpeakers(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_turns") public static void doneTurns(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_escort") public static void doneEscort(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_return") public static void doneReturn(ServerLevel l){close();}
     @AfterBatch(batch="good_night_breach") public static void done8(ServerLevel l){close();}
     @AfterBatch(batch="good_night_helped") public static void done9(ServerLevel l){close();}
     @AfterBatch(batch="good_night_early") public static void done10(ServerLevel l){close();}
@@ -520,5 +523,49 @@ public final class GoodNightOutTests {
                 var t=world(f);h.assertTrue(GoodNightOut.speakers(t)==3,"one gone");h.assertFalse(t.getBoolean("Restart"),"the others not started over");
                 int n=0;for(int c=0;c<GoodNightBeast.BREATH_CYCLE;c++){if(GoodNightBeast.breath(c)>0)n++;h.assertTrue(GoodNightBeast.breath(c)==GoodNightBeast.breath(c+GoodNightBeast.BREATH_CYCLE),"the same each time");}
                 h.assertTrue(n==3,"two short, one long: "+n);}));
+    }
+
+    /** Two readers and one Ruth: while she is dancing with one, the other is asked to wait; when that dance is over, it is their turn. */
+    @GameTest(template="empty",batch="good_night_turns",timeoutTicks=1500)
+    public static void aSecondReaderWaitsTheirTurnWithRuth(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_first",P);p[1]=f.player("good_night_second",P);}).thenIdle(10)
+            .thenExecute(()->{var ruth=person(f,GoodNightPeople.RUTH);put(f,ruth,.5,-16);stand(p[0],.5,-14);LiteraryVignettes.talk(p[0],ruth);Talk.choose(p[0],GoodNightTexts.R_DANCE);
+                stand(p[1],1.5,-14.5);LiteraryVignettes.talk(p[1],ruth);Talk.choose(p[1],GoodNightTexts.R_DANCE);
+                h.assertTrue(world(f).getString("DancingWith").equals(p[0].getStringUUID()),"she is still dancing with the first");
+                h.assertFalse(f.own(p[1],P).getBoolean("Danced"),"the second has not danced");
+                GoodNightOut.edit(f.in.getServer(),t->t.putInt("DanceUntil",t.getInt("Total")));})
+            .thenIdle(2).thenExecute(()->{var ruth=person(f,GoodNightPeople.RUTH);stand(p[1],.5,-14);LiteraryVignettes.talk(p[1],ruth);Talk.choose(p[1],GoodNightTexts.R_DANCE);
+                h.assertTrue(world(f).getString("DancingWith").equals(p[1].getStringUUID()),"then it is their turn");h.assertTrue(f.own(p[1],P).getBoolean("Danced"),"and they danced");}));
+    }
+
+    /** A reader with an arm round the bartender is killed: he is let go, and goes on by himself as he can. */
+    @GameTest(template="empty",batch="good_night_escort",timeoutTicks=2000)
+    public static void whoeverHasTheBartenderDiesAndHeIsLetGo(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_escort",P)).thenIdle(10)
+            .thenExecute(()->{GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.RAMPAGE);GoodNightOut.edit(f.in.getServer(),t->{t.putBoolean("Knocked",true);t.putInt("CallAt",-1);t.putBoolean("Gone",true);});
+                var d=daniel(f);if(d!=null)d.discard();})
+            .thenIdle(3).thenExecute(()->{var bar=person(f,GoodNightPeople.BARMAN);put(f,bar,-8,-14);stand(p[0],-7,-14);LiteraryVignettes.talk(p[0],bar);
+                h.assertTrue(p[0].getUUID().equals(GoodNightPeople.helper(world(f),GoodNightPeople.BARMAN)),"an arm round him");
+                p[0].hurt(f.level(P).damageSources().genericKill(),1000);h.assertFalse(p[0].isAlive(),"they are dead");})
+            .thenIdle(3).thenExecute(()->{h.assertTrue(GoodNightPeople.helper(world(f),GoodNightPeople.BARMAN)==null,"he is let go");
+                int st=GoodNightPeople.state(world(f),GoodNightPeople.BARMAN);h.assertTrue(st!=GoodNightPeople.OUT&&st!=GoodNightPeople.DEAD,"and is neither out nor dead: "+st);}));
+    }
+
+    /** A reader who loses their connection partway through the change: the evening waits for them, and goes on where it was when
+     *  they are back, with what they saw still theirs. */
+    @GameTest(template="empty",batch="good_night_return",timeoutTicks=2000)
+    public static void theChangeWaitsForAReaderWhoReconnects(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};int[] at={0};float[] was={0};UUID[] id={null};var server=f.in.getServer();
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_return",P)).thenIdle(10)
+            .thenExecute(()->{stand(p[0],-6,-12);GoodNightOut.skipTo(server,GoodNightOut.TRANSFORM);GoodNightOut.edit(server,t->t.putInt("Clock",150));}).thenIdle(5)
+            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getBoolean("SawChange"),"they saw it begin");at[0]=world(f).getInt("Clock");was[0]=dan(f).change();id[0]=p[0].getUUID();
+                server.getPlayerList().remove(p[0]);f.players.remove(p[0]);})
+            .thenIdle(40).thenExecute(()->{h.assertTrue(world(f).getInt("Clock")==at[0],"the evening waits: "+world(f).getInt("Clock")+" "+at[0]);
+                var d=dan(f);h.assertTrue(d.form()==DanielEntity.CHANGING&&d.change()==was[0],"he is where he was in it");
+                p[0]=NativeTestPlayers.survival(h,"good_night_return",id[0]);f.players.add(p[0]);})
+            .thenIdle(5).thenExecute(()->{h.assertTrue(world(f).getInt("Clock")>at[0],"and goes on with them back");
+                h.assertTrue(f.own(p[0],P).getBoolean("SawChange"),"what they saw is still theirs");h.assertTrue(dan(f).change()>was[0],"the change going on");}));
     }
 }
