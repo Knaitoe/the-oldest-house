@@ -137,4 +137,24 @@ public final class SubmergedDoorwayTests {
             SubmergedDoorway.swimmer(l,b,f.room,p);h.assertTrue(p.getHealth()==1F&&p.isAlive(),"never the last heart");
         });
     }
+
+    /** A swimmer in the doorway as a piece comes to lodge there: it does not lodge round them, and nothing solid appears where they
+     *  are; once they are through it lodges, and can be pulled free as before. */
+    @GameTest(template="empty",batch="sunk_occupied",timeoutTicks=600)
+    public static void furnitureDoesNotLodgeRoundASwimmer(GameTestHelper h){
+        var f=new Fixture(h,162000);
+        f.run(()->{
+            var l=f.level;var b=f.base;SubmergedDoorway.turn(l,b,f.room);int heading=-1;
+            for(int i=0;i<SubmergedDoorway.PIECES.length;i++)if(SubmergedDoorway.mode(f.room,i)==SubmergedDoorway.HEADING)heading=i;
+            h.assertTrue(heading>=0,"a piece heading for the doorway");int slot=SubmergedDoorway.slot(f.room,heading);var cell=b.offset(SubmergedDoorway.DOORWAY[slot],SubmergedDoorway.DOOR_Y,SubmergedDoorway.WALL);
+            var p=f.reader("sunk_in_doorway",SubmergedDoorway.DOORWAY[slot]+.5,SubmergedDoorway.DOOR_Y,SubmergedDoorway.WALL+.5);
+            for(int t=0;t<600;t++)SubmergedDoorway.drift(l,b,f.room);
+            h.assertTrue(SubmergedDoorway.mode(f.room,heading)!=SubmergedDoorway.LODGED,"not lodged round them");
+            h.assertFalse(l.getBlockState(cell).is(Blocks.BARRIER),"nothing solid where they are");
+            p.teleportTo(l,b.getX()+.5,b.getY()-1,b.getZ()+LEDGE_Z,180,0);
+            for(int t=0;t<40;t++)SubmergedDoorway.drift(l,b,f.room);
+            h.assertTrue(SubmergedDoorway.mode(f.room,heading)==SubmergedDoorway.LODGED&&l.getBlockState(cell).is(Blocks.BARRIER),"once they are through, it lodges");
+        });
+    }
+    private static final double LEDGE_Z=-2.5;
 }

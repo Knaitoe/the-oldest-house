@@ -222,13 +222,14 @@ public final class SubmergedDoorway {
             if(m==FREE)put(room,i,new Vec3(Math.max(-SIDE+.6,Math.min(SIDE+.4,at.x+dir*DRIFT)),FLOAT_Y,at.z));
             else if(m==HEADING){
                 var to=new Vec3(DOORWAY[slot(room,i)]+.5,DOOR_Y+.5,WALL+.5);var d=to.subtract(at);
-                if(d.length()<=PACE){put(room,i,to);room.putInt("M"+i,LODGED);room.putInt("U"+i,0);block(l,b,slot(room,i));
+                if(d.length()<=PACE){if(!block(l,b,slot(room,i))){put(room,i,at);continue;}put(room,i,to);room.putInt("M"+i,LODGED);room.putInt("U"+i,0);
                     l.playSound(null,b.offset(DOORWAY[slot(room,i)],DOOR_Y,WALL),SoundEvents.WOOD_HIT,SoundSource.BLOCKS,1.2F,.4F);}
                 else put(room,i,at.add(d.normalize().scale(PACE)));
             }
         }
     }
-    static void block(ServerLevel l,BlockPos b,int s){l.setBlock(b.offset(DOORWAY[s],DOOR_Y,WALL),Blocks.BARRIER.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED,true),3);}
+    /** Lodges a piece in its cell of the doorway, unless someone is in that cell: it never closes round a swimmer. */
+    static boolean block(ServerLevel l,BlockPos b,int s){return Occupancy.set(l,b.offset(DOORWAY[s],DOOR_Y,WALL),Blocks.BARRIER.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED,true),3);}
     static void unblock(ServerLevel l,BlockPos b,int s){l.setBlock(b.offset(DOORWAY[s],DOOR_Y,WALL),Blocks.WATER.defaultBlockState(),3);}
     /** The current's signs: bubbles and silt streaming its way, the weed streaming from its chain, the lamp swinging. */
     static void signs(ServerLevel l,BlockPos b,CompoundTag room,long clock){
