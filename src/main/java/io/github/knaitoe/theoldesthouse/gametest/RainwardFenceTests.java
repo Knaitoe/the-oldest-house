@@ -143,4 +143,31 @@ public final class RainwardFenceTests {
             h.assertTrue(after[1]>-35,"and it turns toward the reader: "+after[0]+","+after[1]);
         });
     }
+
+    /** It finds its way round boards in its way rather than stopping at them; grass it goes back over this gust stays down; a reader it
+     * has knocked down is not knocked down again in the same gust, and a lee they no longer have sends them to the gate. */
+    @GameTest(template="empty",batch="rainward_round",timeoutTicks=600)
+    public static void itGoesRoundTheBoardsAndKnocksDownOnce(GameTestHelper h){
+        var f=new Fixture(h,159000);
+        f.run(()->{
+            var p=f.reader("rain_round",-2.5,-24.5);p.setHealth(20F);f.gust();
+            f.room.putInt("TX",-3);f.room.putInt("TZ",-21);
+            for(int s=0;s<20;s++)RainwardFence.move(f.level,f.base,f.room,List.of(p));
+            var at=RainwardFence.thing(f.room);
+            h.assertTrue(Math.abs(at[0]+3)+Math.abs(at[1]+25)<=1,"round the windbreak to the reader behind it: "+at[0]+","+at[1]);
+            // Back over the last gust's track: that grass stays down.
+            var x=f.base.offset(0,0,-13);f.level.setBlock(x,YardBlock.of(YardBlock.Kind.TRAMPLED,net.minecraft.core.Direction.NORTH,0),3);
+            var old=new net.minecraft.nbt.ListTag();old.add(net.minecraft.nbt.LongTag.valueOf(new BlockPos(0,0,-13).asLong()));f.room.put("Old",old);f.room.remove("Trail");
+            f.room.putInt("TX",0);f.room.putInt("TZ",-12);f.place(p,.5,-14.5);
+            for(int s=0;s<2;s++)RainwardFence.move(f.level,f.base,f.room,List.of(p));
+            f.room.putLong("Until",0);RainwardFence.weather(f.level,f.base,f.room,1,List.of(p));
+            h.assertTrue(RainwardFence.phase(f.room)==RainwardFence.CALM&&YardBlock.is(f.level.getBlockState(x),YardBlock.Kind.TRAMPLED),"gone back over, it stays flat");
+            // Down once a gust.
+            f.gust();f.place(p,.5,-19.5);f.room.putInt("TX",0);f.room.putInt("TZ",-20);f.room.putInt("Lee"+p.getUUID(),99);
+            RainwardFence.reach(f.level,f.base,f.room,List.of(p));
+            h.assertTrue(p.getHealth()==20F-RainwardFence.BLOW&&Math.abs(p.getZ()-f.base.getZ()+1.5)<.01,"down, and with no windbreak of theirs, back at the gate: "+(p.getZ()-f.base.getZ()));
+            f.place(p,.5,-19.5);p.invulnerableTime=0;RainwardFence.reach(f.level,f.base,f.room,List.of(p));
+            h.assertTrue(p.getHealth()==20F-RainwardFence.BLOW,"not knocked down again in the same gust");
+        });
+    }
 }

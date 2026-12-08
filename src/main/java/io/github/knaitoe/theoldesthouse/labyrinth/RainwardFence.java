@@ -163,10 +163,11 @@ public final class RainwardFence {
         switch(phase){
             case CALM->{room.putInt("Phase",WARNING);room.putLong("Until",clock+WARN);
                 for(var p:readers)l.playSound(null,p.getX(),p.getY()+2,p.getZ()-8,PuzzleRegistry.YARD_WIND.get(),SoundSource.WEATHER,1F,.6F);}
-            case WARNING->{room.putInt("Phase",GUSTING);room.putLong("Until",clock+GUST);}
+            case WARNING->{room.putInt("Phase",GUSTING);room.putLong("Until",clock+GUST);room.putInt("Gusts",room.getInt("Gusts")+1);}
             default->{room.putInt("Phase",CALM);room.putLong("Until",clock+CALM_MIN+l.random.nextInt(CALM_MAX-CALM_MIN+1));
                 // The grass from the gust before last stands up again; the one just gone stays down.
-                stand(l,b,room.getList("Old",Tag.TAG_LONG));room.put("Old",room.getList("Trail",Tag.TAG_LONG));room.remove("Trail");}
+                var old=room.getList("Old",Tag.TAG_LONG).copy();old.removeAll(room.getList("Trail",Tag.TAG_LONG));
+                stand(l,b,old);room.put("Old",room.getList("Trail",Tag.TAG_LONG));room.remove("Trail");}
         }
     }
     private static void stand(ServerLevel l,BlockPos b,net.minecraft.nbt.ListTag cells){
@@ -180,6 +181,19 @@ public final class RainwardFence {
         for(var p:readers)if(open(b,p)){double d=Math.pow(p.getX()-b.getX()-at[0]-.5,2)+Math.pow(p.getZ()-b.getZ()-at[1]-.5,2);if(d<best){best=d;near=p;}}
         return near==null?null:new int[]{near.getBlockX()-b.getX(),near.getBlockZ()-b.getZ()};
     }
+    /** The first cell of the shortest way through the field from {@code at} to {@code to}, round the boards; null if there is none. */
+    static int[] round(int[] at,int[] to){
+        int w=EAST-WEST+1,h=NEAR-SHELTER;var from=new int[w*h];java.util.Arrays.fill(from,-1);var todo=new ArrayDeque<Integer>();
+        java.util.function.IntBinaryOperator id=(x,z)->(x-WEST)*h+(NEAR-z);int start=id.applyAsInt(at[0],at[1]);if(start<0||start>=from.length)return null;
+        from[start]=start;todo.add(start);int goal=-1;
+        while(!todo.isEmpty()){int c=todo.poll(),cx=c/h+WEST,cz=NEAR-c%h;
+            if(Math.abs(cx-to[0])+Math.abs(cz-to[1])<=1){goal=c;break;}
+            for(int[] d:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}){int nx=cx+d[0],nz=cz+d[1];
+                if(nx<WEST||nx>EAST||nz>NEAR||nz<=SHELTER||windbreak(nx,nz))continue;int n=id.applyAsInt(nx,nz);if(from[n]>=0)continue;from[n]=c;todo.add(n);}}
+        if(goal<0||goal==start)return null;
+        int c=goal;while(from[c]!=start)c=from[c];
+        return new int[]{c/h+WEST,NEAR-c%h};
+    }
     /** A cell toward its target, the long way first and every third step the short way, so its track curves; never through boards. */
     public static void move(ServerLevel l,BlockPos b,CompoundTag room,List<ServerPlayer> readers){
         var to=target(b,room,readers);if(to==null)return;
@@ -187,12 +201,16 @@ public final class RainwardFence {
         int n=room.getInt("Steps")+1;room.putInt("Steps",n);
         boolean alongX=Math.abs(to[0]-at[0])>Math.abs(to[1]-at[1]);if(n%3==0&&dx!=0&&dz!=0)alongX=!alongX;
         int nx=at[0]+(alongX?dx:0),nz=at[1]+(alongX?0:dz);
-        if(windbreak(nx,nz)||nx<WEST||nx>EAST){nx=at[0]+(alongX?0:dx);nz=at[1]+(alongX?dz:0);if(nx==at[0]&&nz==at[1]||windbreak(nx,nz))return;}
+        // Boards in its way: it finds a way round through the field rather than stopping at them, or turning back and forth before them.
+        if(windbreak(nx,nz)){var step=round(at,to);if(step==null)return;nx=step[0];nz=step[1];}
+        else if(nx<WEST||nx>EAST){nx=at[0]+(alongX?0:dx);nz=at[1]+(alongX?dz:0);if(nx==at[0]&&nz==at[1]||windbreak(nx,nz))return;}
         if(nz>NEAR||nz<=SHELTER)return;
         room.putInt("TX",nx);room.putInt("TZ",nz);
         var cell=b.offset(nx,0,nz);
-        if(YardBlock.is(l.getBlockState(cell),YardBlock.Kind.GRASS)){
-            l.setBlock(cell,flat(),Block.UPDATE_CLIENTS);var trail=room.getList("Trail",Tag.TAG_LONG);trail.add(LongTag.valueOf(new BlockPos(nx,0,nz).asLong()));room.put("Trail",trail);
+        var bs=l.getBlockState(cell);
+        if(YardBlock.is(bs,YardBlock.Kind.GRASS)||YardBlock.is(bs,YardBlock.Kind.TRAMPLED)){
+            if(YardBlock.is(bs,YardBlock.Kind.GRASS))l.setBlock(cell,flat(),Block.UPDATE_CLIENTS);
+            var trail=room.getList("Trail",Tag.TAG_LONG);var tag=LongTag.valueOf(new BlockPos(nx,0,nz).asLong());if(!trail.contains(tag))trail.add(tag);room.put("Trail",trail);
         }
         l.playSound(null,cell,SoundEvents.GRASS_BREAK,SoundSource.HOSTILE,1F,.45F);
         if(n%4==0)l.playSound(null,cell,PuzzleRegistry.YARD_FOLLOW.get(),SoundSource.HOSTILE,.9F,.6F);
@@ -202,15 +220,20 @@ public final class RainwardFence {
     public static void reach(ServerLevel l,BlockPos b,CompoundTag room,List<ServerPlayer> readers){
         int[] at=thing(room);
         for(var p:readers){
-            if(!open(b,p))continue;
+            // Down once a gust: whoever it has knocked down it leaves until the next.
+            if(!open(b,p)||room.getInt("Down"+p.getUUID())==room.getInt("Gusts")+1)continue;
             double dx=p.getX()-b.getX()-at[0]-.5,dz=p.getZ()-b.getZ()-at[1]-.5;if(dx*dx+dz*dz>REACH*REACH)continue;
             knocked(l,b,room,p);
         }
     }
     public static void knocked(ServerLevel l,BlockPos b,CompoundTag room,ServerPlayer p){
         if(p.getHealth()>1F)p.hurt(l.damageSources().generic(),Math.min(BLOW,p.getHealth()-1F));
-        String key="Lee"+p.getUUID();double x=.5,z=-1.5;
-        if(room.contains(key)){var w=WINDBREAKS[room.getInt(key)];x=w[1]+1.5;z=LINES[w[0]]+1.6;}
+        room.putInt("Down"+p.getUUID(),room.getInt("Gusts")+1);
+        // Back behind the windbreak they last stood behind, if that is a windbreak of this field and there is room there; else to the gate.
+        String key="Lee"+p.getUUID();double x=.5,z=-1.5;int k=room.contains(key)?room.getInt(key):-1;
+        if(k>=0&&k<WINDBREAKS.length){var w=WINDBREAKS[k];double wx=w[1]+1.5,wz=LINES[w[0]]+1.6;
+            var box=p.getBoundingBox().move(b.getX()+wx-p.getX(),b.getY()-p.getY(),b.getZ()+wz-p.getZ());
+            if(l.noCollision(p,box)){x=wx;z=wz;}}
         p.teleportTo(l,b.getX()+x,b.getY(),b.getZ()+z,p.getYRot(),p.getXRot());p.setDeltaMovement(0,0,0);p.hurtMarked=true;
         p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,40,3,false,false,false));
         l.playSound(null,p.getX(),p.getY(),p.getZ(),SoundEvents.PLAYER_ATTACK_KNOCKBACK,SoundSource.HOSTILE,1F,.5F);
