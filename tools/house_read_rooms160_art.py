@@ -110,7 +110,7 @@ def models(model,cube,faced):
  C=cube;M=model
  M('table_end',[C([0,14,0],[16,16,16],'tabletop'),C([1,0,1],[3,14,3],'oak'),C([13,0,1],[15,14,3],'oak'),C([1,12,3],[3,14,15],'oak'),C([13,12,3],[15,14,15],'oak')])
  M('table_mid',[C([0,14,0],[16,16,16],'tabletop'),C([0,12,1],[16,14,3],'oak'),C([0,12,13],[16,14,15],'oak')])
- M('sign',[C([3,0,6],[13,1,10],'oak'),C([2,1,7.5],[14,11,8.5],'placard'),C([7,1,8.5],[9,6,10],'oak')])
+ M('sign',[C([3,0,6],[13,1,10],'oak'),faced([2,1,7.5],[14,11,8.5],'cream',north='placard'),C([7,1,8.5],[9,6,10],'oak')])
  M('wall_clock',[faced([2,2,0],[14,14,1.5],'metal',south='wallclock')])
  M('outlet',[faced([6,3,0],[10,9,.4],'cream',south='outlet'),C([7,4,.4],[9,6,1.6],'rubber'),C([7.6,0,1],[8.4,4,1.6],'rubber')])
  M('ceiling_panel',[faced([0,0,0],[16,16,16],'cream',down='panel_light')])

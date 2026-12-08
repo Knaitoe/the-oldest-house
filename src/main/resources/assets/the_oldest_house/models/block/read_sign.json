@@ -241,7 +241,7 @@
       ],
       "faces": {
         "up": {
-          "texture": "#placard",
+          "texture": "#cream",
           "uv": [
             0,
             0,
@@ -250,7 +250,7 @@
           ]
         },
         "down": {
-          "texture": "#placard",
+          "texture": "#cream",
           "uv": [
             0,
             0,
@@ -268,7 +268,7 @@
           ]
         },
         "south": {
-          "texture": "#placard",
+          "texture": "#cream",
           "uv": [
             0,
             0,
@@ -277,7 +277,7 @@
           ]
         },
         "east": {
-          "texture": "#placard",
+          "texture": "#cream",
           "uv": [
             0,
             0,
@@ -286,7 +286,7 @@
           ]
         },
         "west": {
-          "texture": "#placard",
+          "texture": "#cream",
           "uv": [
             0,
             0,
