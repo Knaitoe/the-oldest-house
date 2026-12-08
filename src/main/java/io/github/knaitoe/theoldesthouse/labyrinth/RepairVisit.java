@@ -125,6 +125,9 @@ public final class RepairVisit {
         var s=new ItemStack(Items.STICK);s.set(DataComponents.CUSTOM_NAME,Component.literal("A broom").withStyle(x->x.withItalic(false)));
         CustomData.update(DataComponents.CUSTOM_DATA,s,t->t.putString("Repair807","broom"));return s;
     }
+    /** What a split pipe can be wrapped in: the towel, or any wool or carpet a reader has. */
+    public static boolean wraps(ItemStack s){return is(s,"towel")||s.is(net.minecraft.tags.ItemTags.WOOL)||s.is(net.minecraft.tags.ItemTags.WOOL_CARPETS);}
+    static boolean carries(Player p,String what){var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(is(inv.getItem(i),what))return true;return is(p.containerMenu.getCarried(),what);}
     static boolean is(ItemStack s,String what){var c=s.get(DataComponents.CUSTOM_DATA);return c!=null&&c.copyTag().getString("Repair807").equals(what);}
     /** Anything long enough to reach a ceiling with. */
     public static boolean longThing(ItemStack s){
@@ -163,7 +166,9 @@ public final class RepairVisit {
     }
     /** Where they keep with dinner in each of its places, facing it. */
     static void keep(LiteraryActor a,BlockPos b,int dinner){
-        var at=b.offset(RepairSite.RESIDENT[dinner]);var to=Vec3.atCenterOf(b.offset(dinnerAt(dinner)));
+        var at=b.offset(RepairSite.RESIDENT[dinner]);
+        // Somebody standing in their place: they stay where they are until it is clear (ensure tries again).
+        if(a.level() instanceof ServerLevel l&&inTheWay(l,a,a.getDimensions(a.getPose()).makeBoundingBox(Vec3.atBottomCenterOf(at))))return;var to=Vec3.atCenterOf(b.offset(dinnerAt(dinner)));
         float yaw=(float)(Math.atan2(to.z-(at.getZ()+.5),to.x-(at.getX()+.5))*180/Math.PI)-90;
         a.setNoGravity(false);a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.setDeltaMovement(Vec3.ZERO);a.gesture(0);
     }
@@ -172,6 +177,8 @@ public final class RepairVisit {
     public static void talk(ServerPlayer p,LiteraryActor a,CompoundTag own){
         var t=world(p.server);
         if(t.getInt("Carry")>0){say(p,RepairTexts.SORRY);return;}
+        // A reader with no towel while the split still wants one: another from the resident, one at a time.
+        if(!off(t)&&water(t)<=1&&!carries(p,"towel")){LiteraryVignettes.give(p,towel());cue(p,RepairTexts.ANOTHER_TOWEL);say(p,RepairTexts.HERE_TOWEL);return;}
         int n=own.getInt("Talked");own.putInt("Talked",n+1);say(p,RepairTexts.talk(n));
     }
     /** Dinner taken up from where it is and carried on to its next place; the resident walks it there. */
@@ -193,16 +200,42 @@ public final class RepairVisit {
             default->put(l,b,RepairSite.BED_TRAY,laid?RepairBlock.of(Kind.TRAY,Direction.EAST,1):Blocks.AIR.defaultBlockState());
         }
     }
-    /** One tick of the walk with dinner; on arriving it is set out, a place laid, and the resident says sorry. */
+    /** How long the resident waits for a way that stays blocked before going round by the yard instead. */
+    public static final int WAIT=200;
+    /**
+     * One tick of the walk with dinner; on arriving it is set out, a place laid, and the resident says sorry. A shut door in the way is
+     * opened; with anyone in the way the resident stops and asks to get past, and if the way stays blocked for {@link #WAIT} ticks goes
+     * round another way. Dinner is only ever in one place: the walk keeps where it had got to while it waits.
+     */
     static void carry(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
-        int from=dinner(t);var path=RepairSite.CARRY[from];int tick=t.getInt("CarryTick")+1;t.putInt("CarryTick",tick);
+        int from=dinner(t);var path=RepairSite.CARRY[from];int tick=t.getInt("CarryTick")+1;
         double total=0;for(int i=1;i<path.length;i++)total+=path[i].distanceTo(path[i-1]);
         double gone=Math.min(total,tick*PACE);var a=find(l,b);
         if(a!=null){double left=gone;Vec3 here=path[path.length-1],next=here;
             for(int i=1;i<path.length;i++){double d=path[i].distanceTo(path[i-1]);if(left<=d){here=path[i-1].lerp(path[i],d<1e-6?1:left/d);next=path[i];break;}left-=d;}
+            var to=new Vec3(b.getX()+here.x,b.getY()+here.y,b.getZ()+here.z);var box=a.getDimensions(a.getPose()).makeBoundingBox(to);
+            openDoors(l,box);
+            if(inTheWay(l,a,box)){
+                int w=t.getInt("Waited")+1;t.putInt("Waited",w);
+                if(w==1)for(var q:group)if(q.distanceTo(a)<8)say(q,RepairTexts.PAST);
+                if(w>=WAIT){t.putInt("Waited",0);arrived(l,b,t,group);}
+                return;
+            }
+            t.putInt("Waited",0);
             float yaw=(float)(Math.atan2(next.z-here.z,next.x-here.x)*180/Math.PI)-90;
-            a.moveTo(b.getX()+here.x,b.getY()+here.y,b.getZ()+here.z,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.setDeltaMovement(Vec3.ZERO);}
+            a.moveTo(to.x,to.y,to.z,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.setDeltaMovement(Vec3.ZERO);}
+        t.putInt("CarryTick",tick);
         if(gone>=total)arrived(l,b,t,group);
+    }
+    /** Anyone but the resident in this space. */
+    static boolean inTheWay(ServerLevel l,LiteraryActor a,AABB box){
+        return !l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,box,e->e!=a&&e.isAlive()&&!e.isSpectator()&&!(e instanceof net.minecraft.world.entity.decoration.ArmorStand)).isEmpty();
+    }
+    /** Shut doors in this space, opened as a hand would. */
+    static void openDoors(ServerLevel l,AABB box){
+        for(var c:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ))){
+            var s=l.getBlockState(c);if(s.getBlock() instanceof DoorBlock door&&!s.getValue(DoorBlock.OPEN))door.setOpen(null,l,s,c.immutable(),true);
+        }
     }
     /** Test hook: the walk with dinner finished at once. */
     public static void arrive(ServerLevel l,BlockPos b,MinecraftServer s){var t=world(s);while(t.getInt("Carry")>0)arrived(l,b,t,group(s,b));world(s,t);}
@@ -256,7 +289,7 @@ public final class RepairVisit {
             case SKIRTING->{int st=s.getValue(RepairBlock.STAGE);
                 if(st==0&&water(t)==1&&!off(t)){stage(l,b,rel,1);cue(p,RepairTexts.SKIRTING_OFF);}
                 else if(st==1&&!off(t)&&water(t)==1){var hand=p.getMainHandItem();
-                    if(is(hand,"towel")){hand.shrink(1);stage(l,b,rel,2);cue(p,RepairTexts.WRAPPED);moveOn(l,b,t,p,"pipe");}else cue(p,RepairTexts.SPLIT);}
+                    if(wraps(hand)){boolean towel=is(hand,"towel");hand.shrink(1);stage(l,b,rel,2);cue(p,towel?RepairTexts.WRAPPED:RepairTexts.WRAPPED_CLOTH);moveOn(l,b,t,p,"pipe");}else cue(p,RepairTexts.SPLIT);}
                 else cue(p,st==2?RepairTexts.WRAPPED_DONE:RepairTexts.SKIRTING);
             }
             case BOARD->{int st=s.getValue(RepairBlock.STAGE);
@@ -407,11 +440,12 @@ public final class RepairVisit {
     }
 
     // ------------------------------------------------------------------------------------------------ events
-    /** From the second leak the doors have swollen and stick: the first try only moves them in their frames. */
+    /** From the second leak until the water is off at the main the doors have swollen and stick: the first try only moves them in their
+     * frames. With the water off they open first time again. */
     @SubscribeEvent(priority=EventPriority.HIGH) public static void doors(PlayerInteractEvent.RightClickBlock e){
         if(e.getLevel().isClientSide()||!(e.getEntity() instanceof ServerPlayer p)||!inside(p))return;
         var s=e.getLevel().getBlockState(e.getPos());if(!(s.getBlock() instanceof DoorBlock)||s.getValue(DoorBlock.OPEN))return;
-        var b=base(p);if(b==null||water(world(p.server))<2)return;
+        var b=base(p);var t=world(p.server);if(b==null||water(t)<2||off(t))return;
         if(stuck(p,e.getPos().subtract(b),p.server.getTickCount())){e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.CONSUME);}
     }
     /** Whether this try at a swollen door only moves it in its frame; the next try soon after opens it. Public for the tests. */

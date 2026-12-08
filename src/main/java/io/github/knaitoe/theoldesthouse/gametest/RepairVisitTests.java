@@ -65,6 +65,10 @@ public final class RepairVisitTests {
     @AfterBatch(batch="repair_visit_doors_stick") public static void done4(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_stopcock") public static void done5(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_kept_mending") public static void done6(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_after_off") public static void done7(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_heard") public static void done8(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_carry") public static void done9(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_towels") public static void done10(ServerLevel l){close();}
 
     /** The place, its paper and its end, its door, and the depth it is dealt from. */
     @GameTest(template="empty",batch="repair_visit_wired",timeoutTicks=400)
@@ -205,5 +209,80 @@ public final class RepairVisitTests {
                 h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(RepairVisit.KEPT),"out of the front door with the water running");
                 var account=text(RepairTexts.account("repair_leaver",own));
                 h.assertTrue(account.contains("I turned off the tap")&&account.contains("I left by the front door with the water still running"),"the account: "+account);}));
+    }
+    /** With the water off at the main the doors go back to opening first time, and nothing starts the leaks again, a reload included. */
+    @GameTest(template="empty",batch="repair_visit_after_off",timeoutTicks=2000)
+    public static void afterTheMainTheHouseSettles(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_settled",P);stand(p[0],-.5,0,-6.5);
+                RepairVisit.edit(f.in.getServer(),t->{t.putInt("Water",2);t.putBoolean("Off",true);});
+                h.assertFalse(hand(p[0],RepairSite.KITCHEN_DOOR),"the water off, the door opens at the first try");
+                var before=RepairVisit.world(f.in.getServer()).copy();
+                RepairVisit.clearAll();
+                for(int i=0;i<RepairVisit.SPREAD+5;i++)RepairVisit.step(f.in.getServer(),i);
+                var after=RepairVisit.world(f.in.getServer());
+                h.assertTrue(RepairVisit.water(after)==RepairVisit.water(before)&&after.getInt("Spread")==before.getInt("Spread"),"no leak starts again after a reload");}));
+    }
+
+    /** The ending comes with the last turn; the towel wrung overhead is in the account only as far as a reader stayed to hear it. */
+    @GameTest(template="empty",batch="repair_visit_heard",timeoutTicks=3000)
+    public static void theAccountHoldsOnlyWhatWasHeard(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_stayer",P);p[1]=f.player("repair_goer",P);
+                stand(p[1],-2.5,0,-11.5);stand(p[0],.5,-3,-2.5);
+                for(int i=0;i<RepairVisit.TURNS;i++)hand(p[0],RepairSite.STOPCOCK);
+                h.assertTrue(world(f).off(),"off at the main");
+                f.leave(p[1]);})
+            .thenIdle(RepairVisit.WRING[0]+3)
+            .thenExecute(()->{var mid=text(RepairTexts.account("repair_stayer",f.own(p[0],P)));
+                h.assertTrue(mid.contains("someone wrung out a towel")&&!mid.contains("twice"),"read after the first, the account holds the first: "+mid);})
+            .thenIdle(RepairVisit.WRING[RepairVisit.WRING.length-1]+5)
+            .thenExecute(()->{
+                var stayer=f.own(p[0],P);var goer=f.own(p[1],P);
+                h.assertTrue(stayer.getBoolean("Ready")&&goer.getBoolean("Ready")&&goer.getString("Outcome").equals(RepairVisit.TURNED),"both have their ending");
+                h.assertTrue(stayer.getInt("Wrung")==3&&goer.getInt("Wrung")==0,"heard by the one who stayed only: "+stayer.getInt("Wrung")+" "+goer.getInt("Wrung"));
+                var mine=text(RepairTexts.account("repair_stayer",stayer));var theirs=text(RepairTexts.account("repair_goer",goer));
+                h.assertTrue(mine.contains("twice, and then once more"),"the stayer's account: "+mine);
+                h.assertTrue(theirs.contains("The water stopped everywhere at once")&&!theirs.contains("wrung"),"the goer's account: "+theirs);}));
+    }
+
+    /** Carrying dinner the resident goes round nobody and through no shut door: they wait for a reader in the way, open a door, and
+     * if the way stays blocked they go round another way; dinner is set out once, where it goes. */
+    @GameTest(template="empty",batch="repair_visit_carry",timeoutTicks=3000)
+    public static void dinnerIsCarriedRoundPeopleAndThroughDoors(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_tapper",P);p[1]=f.player("repair_in_the_way",P);
+                stand(p[1],-.5,0,-6.5);p[1].setNoGravity(true);
+                stand(p[0],-.5,4,-9.5);hand(p[0],RepairSite.TAP);
+                h.assertTrue(RepairVisit.world(f.in.getServer()).getInt("Carry")>0,"dinner taken up");})
+            .thenExecuteFor(150,()->{var a=RepairVisit.find(f.level(P),f.base(P));if(a==null)return;
+                h.assertTrue(!a.getBoundingBox().intersects(p[1].getBoundingBox()),"never walked into the reader in the way");
+                var feet=f.level(P).getBlockState(a.blockPosition());
+                h.assertTrue(!(feet.getBlock() instanceof DoorBlock)||feet.getValue(DoorBlock.OPEN),"never through a shut door");})
+            .thenExecute(()->h.assertTrue(world(f).dinner()==0,"still waiting for the way to clear"))
+            .thenWaitUntil(()->h.assertTrue(world(f).dinner()==1,"gone round, dinner reaches the front room"))
+            .thenExecute(()->{
+                h.assertTrue(stage(f,RepairSite.LOW_TABLE)==1&&RepairVisit.world(f.in.getServer()).getInt("Carry")==0,"set out once, on the low table");
+                var a=RepairVisit.find(f.level(P),f.base(P));h.assertTrue(a!=null&&!a.getBoundingBox().intersects(p[1].getBoundingBox()),"standing clear of the reader");}));
+    }
+
+    /** The towels can all go and the house can still be mended: the resident has another, and a bit of carpet does as well; the
+     * stopcock never needs one. */
+    @GameTest(template="empty",batch="repair_visit_towels",timeoutTicks=2000)
+    public static void aLostTowelIsNotTheEnd(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_towelless",P);
+                p[0].getInventory().clearContent();h.assertFalse(holds(p[0],"A tea towel"),"every towel gone");
+                stand(p[0],-.5,4,-9.5);hand(p[0],RepairSite.TAP);dinnerArrives(f);
+                stand(p[0],-1.5,4,-6.5);hand(p[0],RepairSite.SKIRTING);
+                hand(p[0],RepairSite.SKIRTING);h.assertTrue(world(f).water()==1,"nothing to wrap it in");
+                var own=f.own(p[0],P);RepairVisit.talk(p[0],RepairVisit.find(f.level(P),f.base(P)),own);
+                h.assertTrue(holds(p[0],"A tea towel"),"the resident has another");
+                var again=f.own(p[0],P);RepairVisit.talk(p[0],RepairVisit.find(f.level(P),f.base(P)),again);
+                int n=0;for(int i=0;i<p[0].getInventory().getContainerSize();i++){var it=p[0].getInventory().getItem(i);if(it.getHoverName().getString().equals("A tea towel"))n+=it.getCount();}
+                h.assertTrue(n==1,"one at a time, while one is held: "+n);
+                p[0].getInventory().clearContent();p[0].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.GREEN_CARPET));
+                hand(p[0],RepairSite.SKIRTING);
+                h.assertTrue(world(f).water()==2&&stage(f,RepairSite.SKIRTING)==2,"a bit of carpet wraps the split as well");}));
     }
 }

@@ -38,7 +38,10 @@ The water is a chain of leaks. It spreads a step every ten seconds where it is.
 | Landing ceiling | Water across the landing | Nothing in the house | |
 
 - From the stairs on, the doors have swollen. The first try at a shut door only moves it in its frame ("The door sticks in its
-  frame."); a second try soon after opens it.
+  frame."); a second try soon after opens it. Once the water is off at the main they open first time again. Nothing starts a leak
+  again once it is off, a server restart included.
+- A reader with no towel while the split still wants one can ask the tenant, who finds another ("Here. There's plenty."), one at a
+  time. Any wool or carpet wraps the split as well. The stopcock never needs a towel.
 - From the front room ceiling on, the landing's plaster has come down low enough to crouch under.
 - The valve is hit (left click), not turned.
 
@@ -47,7 +50,9 @@ The water is a chain of leaks. It spreads a step every ten seconds where it is.
 - Dinner starts on the kitchen table. Once the kitchen puddle covers six cells, or after the first repair, the tenant carries it to the
   low table in the front room. When the water reaches the front room ceiling, it goes on a tray on the landing. When the front room
   floods, it goes on the bed in the front bedroom.
-- The tenant walks it there each time, and says "Sorry about all this." to everyone near.
+- The tenant walks it there each time, and says "Sorry about all this." to everyone near. A shut door on the way is opened. Anyone in
+  the way stops them ("Sorry, can I just get past?"); if the way is still blocked after ten seconds, they go round by the yard and
+  dinner is set out all the same, once. They do not stand in a reader's place; they wait beside it until it is clear.
 
 ## The endings
 
@@ -61,8 +66,9 @@ The water is a chain of leaks. It spreads a step every ten seconds where it is.
 
 - Whether the tenant took the reader for the repair person or the helper.
 - Each repair in its order, with who made it and where the water went next.
-- Who went down the coal hole and turned it off, and the towel wrung overhead; or "I left by the front door with the water still
-  running."
+- Who went down the coal hole and turned it off, and the towel wrung overhead as far as the reader stayed in the house to hear it
+  (once, twice, or twice and once more; a reader who left at once hears none of it); or "I left by the front door with the water
+  still running." The ending comes with the last turn, so leaving straight away is as good an ending as staying.
 - Where dinner was last served, and that a place was laid for the reader.
 
 ## More than one reader

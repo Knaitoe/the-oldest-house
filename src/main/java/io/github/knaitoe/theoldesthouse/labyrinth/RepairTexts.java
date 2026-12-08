@@ -42,6 +42,8 @@ public final class RepairTexts {
         TAP_DRY="The tap is off. Nothing comes when you try it.",
         SKIRTING="A skirting board, painted over many times.",SKIRTING_OFF="You pull the skirting board away. Behind it, a pipe with a split in it, spitting water.",
         SPLIT="The split spits water at your hand. You'd need something to wrap it in.",WRAPPED="You wrap the towel round the split, tight, and tuck the end under. The pipe stops spitting.",
+        WRAPPED_CLOTH="You wrap it round the split, tight, and tuck the end under. The pipe stops spitting.",
+        ANOTHER_TOWEL="They find you another towel from the drawer.",HERE_TOWEL="Here. There's plenty.",PAST="Sorry, can I just get past?",
         WRAPPED_DONE="The towel round the pipe is soaked through. It holds.",
         RUNNER="The runner at the top of the stairs.",LIFTED="You lift the runner and the board under it. A pipe runs under the landing, with a stop valve on it.",
         SEIZED="The valve won't turn. It's seized.",FREED="You hit the valve with the heel of your hand. It gives, and turns.",VALVE_DONE="The valve is turned.",
@@ -74,6 +76,15 @@ public final class RepairTexts {
             default->"Dinner was last served in the kitchen.";
         }+" A place was laid for me.";
     }
+    /** The towel wrung overhead, as far as this reader stayed in the house to hear it. */
+    static String wrung(int heard){
+        return switch(heard){
+            case 0->"";
+            case 1->" Then, overhead, through the floor, someone wrung out a towel.";
+            case 2->" Then, overhead, through the floor, someone wrung out a towel, twice.";
+            default->" Then, overhead, through the floor, someone wrung out a towel, twice, and then once more.";
+        };
+    }
     public static ItemStack account(String name,CompoundTag own){
         var out=new ArrayList<String>();
         out.add(own.getBoolean("Helper")?"I went to a row house about water through a kitchen ceiling. The tenant had the repair person already, and took me for the helper."
@@ -86,7 +97,7 @@ public final class RepairTexts {
             out.add(sb.toString());}
         if(own.getString("Outcome").equals("turned_it_off_at_the_main")){
             String turner=own.getString("Turner");
-            out.add((turner.equals(name)?"I":turner)+" went down the coal hole and along under the floor to the stopcock under the front step, and turned it off. The water stopped everywhere at once. Then, overhead, through the floor, someone wrung out a towel, twice, and then once more.");
+            out.add((turner.equals(name)?"I":turner)+" went down the coal hole and along under the floor to the stopcock under the front step, and turned it off. The water stopped everywhere at once."+wrung(own.getInt("Wrung")));
         }else out.add("I left by the front door with the water still running.");
         out.add(dinner(own.getInt("Dinner")));
         return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.REPAIR_VISIT),name,pages(out));
