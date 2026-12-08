@@ -35,7 +35,8 @@ public final class GoodNightCastProof extends Screen {
         new Shot("Bartender wiping",GoodNightPeople.BARMAN,GoodNightPeople.WIPE,0,10),
         new Shot("Bartender counting",GoodNightPeople.BARMAN,GoodNightPeople.COUNT,0,10),
         new Shot("Ruth cowering",GoodNightPeople.RUTH,GoodNightPeople.COWER,0,10),
-        new Shot("Guest cowering",GoodNightPeople.GUEST1,GoodNightPeople.COWER,0,10),
+        new Shot("Guest cowering, watching",GoodNightPeople.GUEST1,GoodNightPeople.COWER,0,10),
+        new Shot("Bartender cowering, back to the bar",GoodNightPeople.BARMAN,GoodNightPeople.COWER,0,10),new Shot("Guest cowering, folded",GoodNightPeople.GUEST0,GoodNightPeople.COWER,0,10),
         new Shot("Bartender knocked down",GoodNightPeople.BARMAN,GoodNightPeople.SLUMP,0,10),
         new Shot("Bartender crawling",GoodNightPeople.BARMAN,GoodNightPeople.CRAWL,0,10),
         new Shot("Ruth kneeling",GoodNightPeople.RUTH,GoodNightPeople.KNEEL,0,10),
@@ -47,7 +48,7 @@ public final class GoodNightCastProof extends Screen {
         var mc=Minecraft.getInstance();if(model==null)model=new LiteraryRenderers.CastModel(mc.getEntityModels().bakeLayer(LiteraryRenderers.CAST));
         g.fill(0,0,width,height,0xFF1A1918);
         g.drawString(font,"A Good Night Out | "+(side?"from the side":"from the front, three-quarter"),10,8,0xFFE6DFCF,false);
-        int cols=4,rows=3,cw=(width-20)/cols,ch=(height-30)/rows;
+        int cols=4,rows=4,cw=(width-20)/cols,ch=(height-30)/rows;
         for(int i=0;i<SHOTS.length;i++){
             var s=SHOTS[i];int left=10+(i%cols)*cw,top=24+(i/cols)*ch;
             g.fill(left,top,left+cw-6,top+ch-6,0xFF2C2926);g.drawString(font,s.title(),left+5,top+5,0xFFE6DFCF,false);

@@ -47,7 +47,23 @@ public final class LiteraryRenderers {
     public static final class CastModel extends HumanoidModel<LiteraryActor>{private final ModelPart ears,coat,gown,mask,bandage,hood,lakeHair,eyelids,leftOwn,porchHeld;private int shelterGesture;
         /** 0.4.228: how solid the actor is drawn (1 solid); set by the renderer for a faded actor and put back after. */
         float alpha=1;
-        @Override public void renderToBuffer(PoseStack p,VertexConsumer b,int light,int overlay,int color){super.renderToBuffer(p,b,light,overlay,alpha<1?net.minecraft.util.FastColor.ARGB32.color(Math.max(0,Math.min(255,(int)(alpha*255))),color):color);}
+        @Override public void renderToBuffer(PoseStack p,VertexConsumer b,int light,int overlay,int color){
+            int c=alpha<1?net.minecraft.util.FastColor.ARGB32.color(Math.max(0,Math.min(255,(int)(alpha*255))),color):color;
+            if(!jointed){thighRight.visible=thighLeft.visible=false;super.renderToBuffer(p,b,light,overlay,c);return;}
+            // Jointed legs: the thighs and shins drawn where the legs are, at the hips and knees asked for, the straight legs put away.
+            boolean r=rightLeg.visible,l=leftLeg.visible;joint(thighRight,shinRight,rightLeg,hipRight,kneeRight);joint(thighLeft,shinLeft,leftLeg,hipLeft,kneeLeft);
+            thighRight.visible=r;thighLeft.visible=l;rightLeg.visible=leftLeg.visible=false;
+            super.renderToBuffer(p,b,light,overlay,c);rightLeg.visible=r;leftLeg.visible=l;thighRight.visible=thighLeft.visible=false;
+        }
+        private static void joint(ModelPart thigh,ModelPart shin,ModelPart leg,float hip,float knee){thigh.x=leg.x;thigh.y=leg.y;thigh.z=leg.z;thigh.yRot=leg.yRot;thigh.zRot=leg.zRot;thigh.xRot=hip;shin.xRot=knee;}
+        /**
+         * December 8 (the owner: "can you give the npcs jointed legs so their feet actually touch the ground?"): each leg in two at the
+         * knee, thigh and shin on the leg's own skin, so a sitter's shins come down to the floor and a crouch folds. The hip turns the
+         * thigh (as a leg's xRot), the knee turns the shin against it. Set for one frame; the next setup clears it.
+         */
+        public void knees(float hipR,float kneeR,float hipL,float kneeL){jointed=true;hipRight=hipR;kneeRight=kneeR;hipLeft=hipL;kneeLeft=kneeL;}
+        private boolean jointed;private float hipRight,kneeRight,hipLeft,kneeLeft;
+        private ModelPart thighRight,shinRight,thighLeft,shinLeft;
         /** 0.4.569: a Pell person's face this frame (PellFaces): whose it is, and the upper and lower halves drawn over it from their sheet
          *  (PellFaces.Layer). The painted face shuts its own eyes, so the cast's lids are put away. -1 for anyone else. */
         private int faceWho=-1,faceUpper,faceLower;
@@ -67,14 +83,15 @@ public final class LiteraryRenderers {
             lakeHair=head.getChild("lake_hair");lakeHairMotion=new LakeHouseHair(lakeHair);killerHood=head.getChild("killer_hood");killerMask=head.getChild("killer_mask");hardHat=head.getChild("hard_hat");killerCoat=body.getChild("killer_coat");killerBelt=body.getChild("killer_belt");
             sleeveRight=rightArm.getChild("killer_sleeve");sleeveLeft=leftArm.getChild("killer_sleeve");axe=rightArm.getChild("killer_axe");porchHeld=rightArm.getChild("porch_held");
             tailRight=rightLeg.getChild("killer_tail");tailLeft=leftLeg.getChild("killer_tail");bootRight=rightLeg.getChild("killer_boot");bootLeft=leftLeg.getChild("killer_boot");toeRight=rightLeg.getChild("killer_toe");toeLeft=leftLeg.getChild("killer_toe");
-            bentArm=r.getChild("bent_arm");forearm=bentArm.getChild("forearm");bentArm.visible=false;bentArmLeft=r.getChild("bent_arm_left");forearmLeft=bentArmLeft.getChild("forearm");bentArmLeft.visible=false;bentArmLeft.getChild("own").visible=false;forearmLeft.getChild("own").visible=false;leftOwn=leftArm.getChild("own");leftOwn.visible=false;}
+            bentArm=r.getChild("bent_arm");forearm=bentArm.getChild("forearm");bentArm.visible=false;bentArmLeft=r.getChild("bent_arm_left");forearmLeft=bentArmLeft.getChild("forearm");bentArmLeft.visible=false;bentArmLeft.getChild("own").visible=false;forearmLeft.getChild("own").visible=false;leftOwn=leftArm.getChild("own");leftOwn.visible=false;
+            thighRight=r.getChild("thigh_right");shinRight=thighRight.getChild("shin");thighLeft=r.getChild("thigh_left");shinLeft=thighLeft.getChild("shin");thighRight.visible=thighLeft.visible=false;}
         /**
          * 0.4.566 (owner, of June after the laundry door: "you've bandaged both of her hands. i'm assuming this is a mirroring issue"):
          * the classic body draws its left arm from the right arm's pixels, mirrored, so a tea towel round one hand was round both. A
          * skin with arms of its own (the painter paints both: tools/paint_character_skins.py) has its left arm drawn from its own.
          */
         public void ownLeftArm(boolean own){leftArm.skipDraw=own;leftOwn.visible=own;bentArmLeft.skipDraw=own;forearmLeft.skipDraw=own;bentArmLeft.getChild("own").visible=own;forearmLeft.getChild("own").visible=own;}
-        @Override protected Iterable<ModelPart> bodyParts(){return com.google.common.collect.Iterables.concat(super.bodyParts(),java.util.List.of(bentArm,bentArmLeft));}
+        @Override protected Iterable<ModelPart> bodyParts(){return com.google.common.collect.Iterables.concat(super.bodyParts(),java.util.List.of(bentArm,bentArmLeft,thighRight,thighLeft));}
         /** 0.4.532: whether the right arm is drawn bent (June on the telephone). */
         public boolean onPhone(){return bentArm.visible;}
 
@@ -115,6 +132,11 @@ public final class LiteraryRenderers {
             // 0.4.607: and on the left arm's own pixels, for those whose left arm is painted for itself (a wound on one hand only).
             bentLeft.addOrReplaceChild("own",CubeListBuilder.create().texOffs(32,48).addBox(-1,-2,-2,4,6,4,top).texOffs(28,56).addBox(-1,4,-2,4,0,4,java.util.Set.of(Direction.UP)),PartPose.ZERO);
             foreLeft.addOrReplaceChild("own",CubeListBuilder.create().texOffs(32,54).addBox(-1,0,-2,4,6,4,sides).texOffs(32,56).addBox(-1,0,-2,4,0,4,java.util.Set.of(Direction.DOWN)).texOffs(32,48).addBox(-1,6,-2,4,0,4,java.util.Set.of(Direction.UP)),PartPose.ZERO);
+            // December 8: each leg in two at the knee, on the leg's pixels: the thigh the top half, the shin the bottom half and two
+            // pixels up into the thigh, so a bent knee is closed. The left from the right's pixels mirrored, as the whole left leg is.
+            for(boolean left:new boolean[]{false,true}){
+                var thigh=r.addOrReplaceChild(left?"thigh_left":"thigh_right",CubeListBuilder.create().texOffs(0,16).mirror(left).addBox(-2,0,-2,4,6,4),PartPose.offset(left?1.9F:-1.9F,12,0));
+                thigh.addOrReplaceChild("shin",CubeListBuilder.create().texOffs(0,20).mirror(left).addBox(-2,-2,-2,4,8,4,new CubeDeformation(-.01F)),PartPose.offset(0,6,0));}
             return LayerDefinition.create(m,128,64);}
         private void dress(int role,int phase){leftLeg.visible=rightLeg.visible=true;body.visible=true;ears.visible=false;leftArm.visible=!(role==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.Corner.oneArm(phase));bentArm.visible=false;bentArmLeft.visible=false;rightArm.visible=true;boolean bar=role==LiteraryActor.STRANGER&&phase>=4&&phase<4+BAR.length;int cottage=role==LiteraryActor.STRANGER&&phase>=9&&phase<9+COTTAGE.length?phase-9:-1;int movie=role==LiteraryActor.STRANGER&&phase>=14&&phase<14+MOVIE.length?phase-14:-1;int costume=role==LiteraryActor.STRANGER&&phase>=21&&phase<21+COSTUME.length?phase-21:-1;int winter=role==LiteraryActor.STRANGER&&phase>=34&&phase<34+WINTER.length?phase-34:-1;boolean closing=role==LiteraryActor.STRANGER&&phase>=39&&phase<39+CLOSING.length;coat.visible=role==LiteraryActor.FATHER||role==LiteraryActor.FAMILY_FATHER||role==LiteraryActor.OLD_MAN||role==LiteraryActor.VISITOR||role==LiteraryActor.STRANGER&&cottage<0&&movie<0&&costume<0&&winter<0&&!closing&&!(io.github.knaitoe.theoldesthouse.labyrinth.LodgingPeople.cast(phase)&&io.github.knaitoe.theoldesthouse.labyrinth.LodgingPeople.gown(phase))&&(!bar||phase==4)||cottage==0||cottage==3||cottage==4;gown.visible=role==LiteraryActor.LADY||role==LiteraryActor.READ_WOMAN||role==LiteraryActor.SILHOUETTE&&io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.woman(phase)||role==LiteraryActor.COFFIN_WOMAN||role==LiteraryActor.FAMILY_MOTHER||cottage==1||movie==3||costume==1||costume==6||costume==10||costume==12||role==LiteraryActor.LAKE_WAX||role==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.CalderPeople.cast(phase)&&io.github.knaitoe.theoldesthouse.labyrinth.CalderPeople.gown(phase)&&!BikeNightMistClient.morning()||role==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.LodgingPeople.cast(phase)&&io.github.knaitoe.theoldesthouse.labyrinth.LodgingPeople.gown(phase);mask.visible=role==LiteraryActor.DANCER||role==LiteraryActor.RED_FIGURE;hood.visible=false;porchHeld.visible=false;bandage.visible=role==LiteraryActor.FATHER&&phase>=2;
             boolean killer=role==LiteraryActor.KILLER;for(var part:new ModelPart[]{killerHood,killerMask,killerCoat,killerBelt,sleeveRight,sleeveLeft,tailRight,tailLeft,bootRight,bootLeft,toeRight,toeLeft,axe})part.visible=killer;hardHat.visible=role==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.PittGame.bradPhase(phase);lakeHair.visible=role==LiteraryActor.LAKE_TESS;hat.visible=!killer&&role!=LiteraryActor.LAKE_TESS;}
@@ -669,7 +691,7 @@ public final class LiteraryRenderers {
         public void goodNightFrame(int phase,int gesture,float age,int seat){
             // A model is born young: drawn outside an entity renderer, it is made grown-up here, or the proofs draw a child's big head
             // on a half-sized body, sunk into the chair.
-            young=false;crouching=false;riding=false;
+            young=false;crouching=false;riding=false;jointed=false;
 for(var part:new ModelPart[]{head,body,leftLeg,rightLeg,leftArm,rightArm})part.getAllParts().forEach(ModelPart::resetPose);
             dress(LiteraryActor.STRANGER,phase);ownLeftArm(false);
             goodNightPose(phase,gesture,age,0,seat>0);
@@ -678,7 +700,7 @@ for(var part:new ModelPart[]{head,body,leftLeg,rightLeg,leftArm,rightArm})part.g
         }
         /** Down from the hips: the head, torso and arms together, the feet where they are. */
         private void lower(float by){head.y+=by;body.y+=by;leftArm.y+=by;rightArm.y+=by;}
-        @Override public void setupAnim(LiteraryActor a,float walk,float amount,float age,float yaw,float pitch){head.getAllParts().forEach(ModelPart::resetPose);body.getAllParts().forEach(ModelPart::resetPose);leftLeg.getAllParts().forEach(ModelPart::resetPose);rightLeg.getAllParts().forEach(ModelPart::resetPose);leftArm.getAllParts().forEach(ModelPart::resetPose);rightArm.getAllParts().forEach(ModelPart::resetPose);this.walk=walk;this.amount=amount;crouching=a.getPose()==net.minecraft.world.entity.Pose.CROUCHING||(a.role()==LiteraryActor.KILLER&&crouches(a.phase()));super.setupAnim(a,walk,amount,age,yaw,pitch);shelterGesture=HouseReadShelter.role(a.role())?a.gesture():HouseReadShelter.LEAN;pose(a.role(),a.phase(),age);
+        @Override public void setupAnim(LiteraryActor a,float walk,float amount,float age,float yaw,float pitch){head.getAllParts().forEach(ModelPart::resetPose);body.getAllParts().forEach(ModelPart::resetPose);leftLeg.getAllParts().forEach(ModelPart::resetPose);rightLeg.getAllParts().forEach(ModelPart::resetPose);leftArm.getAllParts().forEach(ModelPart::resetPose);rightArm.getAllParts().forEach(ModelPart::resetPose);jointed=false;this.walk=walk;this.amount=amount;crouching=a.getPose()==net.minecraft.world.entity.Pose.CROUCHING||(a.role()==LiteraryActor.KILLER&&crouches(a.phase()));super.setupAnim(a,walk,amount,age,yaw,pitch);shelterGesture=HouseReadShelter.role(a.role())?a.gesture():HouseReadShelter.LEAN;pose(a.role(),a.phase(),age);
             if(a.role()==LiteraryActor.FATHER){switch(a.gesture()){
                 case 1->{rightArm.xRot=-1.45F;rightArm.yRot=-.45F;rightArm.zRot=.18F;head.yRot-=.25F;}
                 case 2->{leftArm.xRot=rightArm.xRot=-1.2F;leftArm.yRot=.3F;rightArm.yRot=-.3F;body.xRot+=.12F;head.xRot+=.2F;}
@@ -1281,15 +1303,37 @@ for(var part:new ModelPart[]{head,body,leftLeg,rightLeg,leftArm,rightArm})part.g
                 case io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.PARTNER->{float w=age*.14F;rightArm.xRot=-1.3F;rightArm.yRot=.25F;rightArm.zRot=0;leftArm.xRot=-.7F;leftArm.zRot=-.5F;leftArm.yRot=0;body.zRot=net.minecraft.util.Mth.sin(w)*.06F;
                     rightLeg.xRot=net.minecraft.util.Mth.sin(w)*.25F;leftLeg.xRot=-net.minecraft.util.Mth.sin(w)*.25F;}
                 // In a chair, the chair seats them (sit); only on the floor with nothing under them do they go down themselves.
-                case io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.SIT->{if(!seated){sink(10);rightLeg.xRot=leftLeg.xRot=-1.45F;rightLeg.yRot=-.1F;leftLeg.yRot=.1F;}rightLeg.zRot=leftLeg.zRot=0;
+                case io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.SIT->{if(!seated){sink(10);rightLeg.xRot=leftLeg.xRot=-1.45F;rightLeg.yRot=-.1F;leftLeg.yRot=.1F;}
+                    // In a chair the thighs lie along the seat and the shins come straight down, the feet on the floor, one a little forward.
+                    else knees(-1.45F,1.4F,-1.4F,1.15F);rightLeg.zRot=leftLeg.zRot=0;
                     rightArm.xRot=leftArm.xRot=-.55F;rightArm.zRot=leftArm.zRot=0;rightArm.yRot=-.15F;leftArm.yRot=.15F;}
                 case io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.WIPE->{rightArm.xRot=-.75F;rightArm.yRot=net.minecraft.util.Mth.sin(age*.3F)*.45F;rightArm.zRot=0;leftArm.xRot=-.4F;leftArm.yRot=0;leftArm.zRot=0;head.xRot=.2F;bend(.15F);}
                 case io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.COUNT->{rightArm.xRot=leftArm.xRot=-.75F;rightArm.yRot=-.2F;leftArm.yRot=.2F;rightArm.zRot=leftArm.zRot=0;rightArm.xRot+=net.minecraft.util.Mth.sin(age*.9F)*.08F;head.xRot=.45F;bend(.1F);}
                 case io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.REACH->{rightArm.xRot=-1.3F;rightArm.yRot=-.1F;rightArm.zRot=0;leftArm.xRot=-.95F;leftArm.yRot=0;leftArm.zRot=0;bend(.08F);}
                 case io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.CALL->{rightArm.xRot=-.4F;leftArm.xRot=-.4F;rightArm.yRot=leftArm.yRot=0;rightArm.zRot=.2F;leftArm.zRot=-.2F;head.xRot=-.2F;}
-                // Down behind something on the heels, the knees up, curled over them, the arms wrapped over the head.
-                case io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.COWER->{float shake=net.minecraft.util.Mth.sin(age*1.7F)*.03F;sink(7);rightLeg.xRot=leftLeg.xRot=-1.15F;rightLeg.yRot=.2F;leftLeg.yRot=-.2F;rightLeg.zRot=leftLeg.zRot=0;
-                    rightArm.xRot=leftArm.xRot=-2.75F+shake;rightArm.yRot=leftArm.yRot=0;rightArm.zRot=.45F;leftArm.zRot=-.45F;head.xRot=.35F;head.yRot=0;bend(.6F);}
+                // Cowering (the owner: "improve their cowering render", then "give the npcs different cowers"): each person their own,
+                // all shaking. coward(phase) picks which.
+                case io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.COWER->{float shake=net.minecraft.util.Mth.sin(age*1.7F)*.035F,rock=net.minecraft.util.Mth.sin(age*.21F+id)*.05F;
+                    switch(coward(phase)){
+                        // Squatted on the heels, knees to the chest, curled over them, the forearms crossed over the back of the head.
+                        case 0->{sink(8);knees(-2.05F,2.4F,-1.95F,2.3F);rightLeg.yRot=.12F;leftLeg.yRot=-.12F;
+                            rightArm.xRot=leftArm.xRot=-2.55F+shake;rightArm.yRot=-.45F;leftArm.yRot=.45F;rightArm.zRot=.75F;leftArm.zRot=-.75F;
+                            head.xRot=.8F;head.zRot=shake;bend(.42F+rock);}
+                        // Sat on the floor with the back to whatever is there, the knees drawn up, the arms locked round the shins and the
+                        // face pressed into the knees, rocking.
+                        case 1->{sink(10);knees(-2.2F,2.65F,-2.15F,2.6F);rightLeg.yRot=.08F;leftLeg.yRot=-.08F;
+                            rightArm.xRot=leftArm.xRot=-.95F+shake;rightArm.yRot=.55F;leftArm.yRot=-.55F;rightArm.zRot=-.1F;leftArm.zRot=.1F;
+                            head.xRot=.75F;head.zRot=shake;bend(.18F+rock*2);}
+                        // Down on both knees, folded forward with the forehead near the floor, the hands clasped over the back of the head.
+                        case 2->{sink(9);knees(-1.5F,2.95F,-1.45F,2.95F);
+                            rightArm.xRot=leftArm.xRot=-2.85F+shake;rightArm.yRot=-.2F;leftArm.yRot=.2F;rightArm.zRot=.42F;leftArm.zRot=-.42F;
+                            head.xRot=.3F;head.zRot=shake;bend(1.2F+rock*.6F);}
+                        // Half down on one knee, the other foot planted to run, one arm up across the face and the other hand on the floor,
+                        // the head turned to watch for him over the arm.
+                        default->{sink(6);knees(-1.55F,1.6F,.12F,1.45F);rightLeg.yRot=-.15F;
+                            leftArm.xRot=-1.95F+shake;leftArm.yRot=.65F;leftArm.zRot=0;rightArm.xRot=-.45F;rightArm.yRot=0;rightArm.zRot=.25F;
+                            head.xRot=-.05F;head.yRot=-.55F+rock*3;head.zRot=shake;bend(.28F);}
+                    }}
                 // Knocked down: sat on the floor against the bar, the legs out, leant back on it, the head lolled, the arms limp.
                 case io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.SLUMP->{sink(10);rightLeg.xRot=leftLeg.xRot=-1.45F;rightLeg.yRot=.3F;leftLeg.yRot=-.2F;rightLeg.zRot=leftLeg.zRot=0;
                     rightArm.xRot=-.1F;leftArm.xRot=.05F;rightArm.yRot=leftArm.yRot=0;rightArm.zRot=.3F;leftArm.zRot=-.25F;head.xRot=.6F;head.yRot=0;head.zRot=.3F;bend(-.22F);}
@@ -1299,7 +1343,7 @@ for(var part:new ModelPart[]{head,body,leftLeg,rightLeg,leftArm,rightArm})part.g
                     head.xRot=-.95F;head.yRot=0;head.zRot=0;body.xRot=0;}
                 case io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.LEAN->{rightArm.xRot=-.3F;rightArm.zRot=-1.1F;leftArm.xRot=-.2F;leftArm.zRot=.15F;body.zRot=-.12F;head.zRot=-.1F;head.xRot=.25F;}
                 // On one knee by him: the right foot planted forward, the left knee on the floor, leant over him, the hands down to him.
-                case io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.KNEEL->{sink(6);rightLeg.xRot=-1.2F;leftLeg.xRot=1.0F;rightLeg.yRot=leftLeg.yRot=0;rightLeg.zRot=leftLeg.zRot=0;
+                case io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.KNEEL->{sink(5);knees(-1.45F,1.45F,.25F,1.35F);rightLeg.yRot=leftLeg.yRot=0;rightLeg.zRot=leftLeg.zRot=0;
                     rightArm.xRot=leftArm.xRot=-.85F;rightArm.yRot=-.2F;leftArm.yRot=.2F;rightArm.zRot=leftArm.zRot=0;head.xRot=.35F;bend(.3F);}
                 case io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.COAT->{rightArm.xRot=leftArm.xRot=-.95F;rightArm.yRot=-.55F;leftArm.yRot=.55F;rightArm.zRot=leftArm.zRot=0;head.xRot=.3F;}
                 // Dead where they were killed, laid on the floor (GoodNightDead.lay). Ruth on her back, the head turned hard aside, one arm
@@ -1316,6 +1360,8 @@ for(var part:new ModelPart[]{head,body,leftLeg,rightLeg,leftArm,rightArm})part.g
         }
         /** The head, the body and the arms turned together about the hips by this much (forward is positive), the legs left where they are:
          *  each pivot is carried round the hip point and each part turned with it, so the shoulders stay on the body and the head on the neck. */
+        /** Which way this person cowers: each of the club's people their own (0 to 3), in the order the cast is listed. */
+        static int coward(int phase){var all=io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.ALL;for(int i=0;i<all.length;i++)if(all[i]==phase)return i%4;return 0;}
         void bend(float by){
             float hx=body.y+12*net.minecraft.util.Mth.cos(body.xRot),hz=body.z+12*net.minecraft.util.Mth.sin(body.xRot);
             float c=net.minecraft.util.Mth.cos(by),n=net.minecraft.util.Mth.sin(by);
