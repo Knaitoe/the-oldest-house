@@ -57,7 +57,7 @@ public final class GoodNightOutTests {
     private static List<DanielFace> faces(LiteraryTests.Fixture f,int kind){return f.level(P).getEntitiesOfClass(DanielFace.class,box(f).inflate(2),e->e.kind()==kind);}
     private static LiteraryActor person(LiteraryTests.Fixture f,int phase){return GoodNightPeople.find(f.level(P),f.base(P),phase);}
     private static void stand(ServerPlayer p,double x,double z){var b=LiteraryVignettes.base(p,P);p.teleportTo(p.serverLevel(),b.getX()+x,b.getY(),b.getZ()+z,180,0);p.setDeltaMovement(Vec3.ZERO);}
-    private static void put(LiteraryTests.Fixture f,net.minecraft.world.entity.Entity e,double x,double z){var b=f.base(P);e.teleportTo(b.getX()+x,b.getY(),b.getZ()+z);e.setDeltaMovement(Vec3.ZERO);}
+    private static void put(LiteraryTests.Fixture f,net.minecraft.world.entity.Entity e,double x,double z){if(e==null)throw new net.minecraft.gametest.framework.GameTestAssertException("nobody to put there");var b=f.base(P);e.teleportTo(b.getX()+x,b.getY(),b.getZ()+z);e.setDeltaMovement(Vec3.ZERO);}
     private static boolean hand(ServerPlayer p,BlockPos rel){var at=LiteraryVignettes.base(p,P).offset(rel);var e=new PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,at,new BlockHitResult(at.getCenter(),Direction.UP,at,false));NeoForge.EVENT_BUS.post(e);return e.isCanceled();}
     private static String text(ItemStack book){return String.join(" ",book.get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(pg->pg.raw().getString()).toList());}
     private static boolean holds(ServerPlayer p,java.util.function.Predicate<ItemStack> what){for(int i=0;i<p.getInventory().getContainerSize();i++)if(what.test(p.getInventory().getItem(i)))return true;return false;}
@@ -245,6 +245,7 @@ public final class GoodNightOutTests {
     public static void aDrinkAndADanceWithRuth(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_bar",P)).thenIdle(10)
+            .thenWaitUntil(()->h.assertTrue(person(f,GoodNightPeople.BARMAN)!=null&&person(f,GoodNightPeople.RUTH)!=null,"the bartender and Ruth are in"))
             .thenExecute(()->{var bar=person(f,GoodNightPeople.BARMAN);put(f,bar,-10.5,-14);stand(p[0],-8,-14);LiteraryVignettes.talk(p[0],bar);
                 h.assertTrue(Talk.waiting(p[0],GoodNightOut.TALK_BAR),"the bartender asks");Talk.choose(p[0],GoodNightTexts.B_BITTER);
                 h.assertTrue(f.own(p[0],P).getBoolean("Drank")&&holds(p[0],st->st.is(Items.POTION)&&st.getHoverName().getString().equals(GoodNightTexts.BITTER)),"a half of bitter");
