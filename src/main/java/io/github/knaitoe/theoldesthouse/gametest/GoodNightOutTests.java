@@ -81,6 +81,7 @@ public final class GoodNightOutTests {
     @AfterBatch(batch="good_night_strength") public static void doneStrength(ServerLevel l){close();}
     @AfterBatch(batch="good_night_speakers") public static void doneSpeakers(ServerLevel l){close();}
     @AfterBatch(batch="good_night_turns") public static void doneTurns(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_dead") public static void deadDone(ServerLevel l){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="good_night_escort") public static void doneEscort(ServerLevel l){close();}
     @AfterBatch(batch="good_night_return") public static void doneReturn(ServerLevel l){close();}
     @AfterBatch(batch="good_night_breach") public static void done8(ServerLevel l){close();}
@@ -546,6 +547,24 @@ public final class GoodNightOutTests {
                 GoodNightOut.edit(f.in.getServer(),t->t.putInt("DanceUntil",t.getInt("Total")));})
             .thenIdle(2).thenExecute(()->{var ruth=person(f,GoodNightPeople.RUTH);stand(p[1],.5,-14);LiteraryVignettes.talk(p[1],ruth);Talk.choose(p[1],GoodNightTexts.R_DANCE);
                 h.assertTrue(world(f).getString("DancingWith").equals(p[1].getStringUUID()),"then it is their turn");h.assertTrue(f.own(p[1],P).getBoolean("Danced"),"and they danced");}));
+    }
+
+    /** The owner, December 8: "the individual npcs should have appropriately grotesque death renderings too". Ruth and the bartender,
+     *  struck the second time, lie dead where they were killed (laid on the floor and drawn in their wounds, client side), and stay so:
+     *  nothing poses them again. */
+    @GameTest(template="empty",batch="good_night_dead",timeoutTicks=2000)
+    public static void theDeadLieAsTheyWereKilled(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_dead",P)).thenIdle(10)
+            .thenExecute(()->{GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.RAMPAGE);GoodNightOut.edit(f.in.getServer(),t->{t.putBoolean("Knocked",true);t.putInt("CallAt",-1);t.putBoolean("Gone",true);});
+                var d=daniel(f);if(d!=null)d.discard();})
+            .thenIdle(3).thenExecute(()->{
+                for(int phase:new int[]{GoodNightPeople.RUTH,GoodNightPeople.BARMAN}){var a=person(f,phase);h.assertTrue(a!=null,"there: "+phase);
+                    GoodNightOut.edit(f.in.getServer(),t->{GoodNightPeople.struck(f.level(P),f.base(P),t,phase,a,java.util.List.of(p[0]));GoodNightPeople.struck(f.level(P),f.base(P),t,phase,a,java.util.List.of(p[0]));});
+                    h.assertTrue(GoodNightPeople.state(world(f),phase)==GoodNightPeople.DEAD,"killed: "+phase);
+                    h.assertTrue(a.gesture()==GoodNightPeople.FALLEN,"and lies as they were killed, not sat up against something: "+phase+" "+a.gesture());}})
+            .thenIdle(40).thenExecute(()->{for(int phase:new int[]{GoodNightPeople.RUTH,GoodNightPeople.BARMAN}){var a=person(f,phase);
+                h.assertTrue(a!=null&&a.gesture()==GoodNightPeople.FALLEN,"and still lies so: "+phase+" "+(a==null?"gone":a.gesture()));}}));
     }
 
     /** A reader with an arm round the bartender is killed: he is let go, and goes on by himself as he can. */

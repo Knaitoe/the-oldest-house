@@ -176,3 +176,16 @@ and the evening waiting for a reader who reconnects during the change. Each was 
 before release: a chair with the jacket over it sat the reader down instead of giving them the jacket; Ruth stayed hidden after
 everything was over instead of going to him or to the wall; and dancing with a reader who faced a wall walked her into it. The group,
 cast and together sweeps have a Good Night Out case.
+
+## December 8 fixes
+
+- The back lot: a club poster for the Friday dance hangs flat on the wall by the back door. The bar's price card is pinned by the source. These replace the notice board on a post.
+- People at the tables sit on their chairs. The chair seats them, so the pose no longer sinks them a second time onto the floor.
+- Leaning, crouching and slumping turn the head, body and arms together about the hips (`CastModel.bend`). Arms and heads stay attached.
+- Cowering is now a crouch on the heels with the arms wrapped over the head. Knocked down is sitting on the floor against the bar. Kneeling puts one knee on the floor.
+- The bartender crawls face down on the floor (`GoodNightDead.lay`).
+- The dead get a gesture of their own (`GoodNightPeople.FALLEN`, test `theDeadLieAsTheyWereKilled`):
+  - Ruth lies on her back, opened from the collarbone down, with the throat torn.
+  - The bartender lies face down, his back clawed open. His right arm is torn off and lies beside him.
+  - Each lies in a pool of blood (`GoodNightDead`). The gesture is synced, so every reader sees the same.
+- Proof pictures: `gradle runClient -PgoodNightSmoke` writes them to `build/good-night-smoke`.

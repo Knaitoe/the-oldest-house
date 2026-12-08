@@ -41,7 +41,8 @@ public final class GoodNightPeople {
     public static boolean is(LiteraryActor a){return a.role()==LiteraryActor.STRANGER&&cast(a.phase());}
     /** Their gestures: standing, dancing alone, dancing with a partner, sitting, wiping the bar, counting the till, reaching out, calling,
      *  cowering, slumped against something, crawling, leaning on a helper, kneeling, holding the jacket. */
-    public static final int STAND=0,DANCE=1,PARTNER=2,SIT=3,WIPE=4,COUNT=5,REACH=6,CALL=7,COWER=8,SLUMP=9,CRAWL=10,LEAN=11,KNEEL=12,COAT=13;
+    public static final int STAND=0,DANCE=1,PARTNER=2,SIT=3,WIPE=4,COUNT=5,REACH=6,CALL=7,COWER=8,SLUMP=9,CRAWL=10,LEAN=11,KNEEL=12,COAT=13,
+        /** Dead, laid on the floor as they were killed (Ruth on her back, the bartender face down), drawn in their wounds. */ FALLEN=14;
     /** Their states in the club's record. */
     public static final int EVENING=0,HIDING=1,HELPED=2,HURT=3,OUT=4,DEAD=5,GONE=6;
     /** Paces, blocks a tick: walking, hurrying, limping, leaning on someone, crawling. */
@@ -176,9 +177,9 @@ public final class GoodNightPeople {
         GoodNightOut.say(p,phase==RUTH?"":"",phase==RUTH?GoodNightTexts.R_COME:GoodNightTexts.B_COME);GoodNightOut.cue(p,GoodNightTexts.HELP);return true;
     }
     /** Struck by him: Ruth is hurt the first time and killed the second; the bartender, already down, is killed. */
-    static void struck(ServerLevel l,BlockPos b,CompoundTag world,int phase,LiteraryActor a,List<ServerPlayer> group){
+    public static void struck(ServerLevel l,BlockPos b,CompoundTag world,int phase,LiteraryActor a,List<ServerPlayer> group){
         var r=rec(world,phase);
-        if(r.getBoolean("Hurt")){r.putInt("State",DEAD);r.remove("Helper");rec(world,phase,r);a.gesture(SLUMP);
+        if(r.getBoolean("Hurt")){r.putInt("State",DEAD);r.remove("Helper");rec(world,phase,r);a.gesture(FALLEN);
             l.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState()),a.getX(),a.getY()+.6,a.getZ(),18,.3,.3,.3,.1);
             for(var q:group){var own=GoodNightOut.own(q);own.putBoolean(phase==RUTH?"SawRuthDie":"SawBarDie",true);GoodNightOut.save(q,own);}
             return;}

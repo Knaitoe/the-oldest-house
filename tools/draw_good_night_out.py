@@ -213,6 +213,96 @@ def card():
     return im
 
 
+# ---- the dead (the owner, December 8: "the individual npcs should have appropriately grotesque death renderings too") ----
+# Overlays drawn over the cast's own skin, in its layout (the classic humanoid's, in 128 by 64 texels, painted at four times that),
+# where he left each of them. Ruth, killed the second time he reached her: laid on her back, her throat torn out under the jaw and
+# her chest opened from the collar to the belly, the ribs showing; her forearms cut where she put them up. The bartender, killed
+# where he crawled: face down, his right arm torn off at the shoulder (the stump raw, the arm itself apart on the floor, its torn
+# end showing the bone), and his back clawed open in four furrows through the waistcoat, the white hair matted dark.
+GORE_X = 4
+BLOOD, DARK, FLESH, RAW, BONE, CLOT = (122, 14, 14, 255), (58, 6, 6, 255), (156, 52, 44, 255), (190, 84, 74, 255), (226, 214, 192, 255), (34, 4, 4, 255)
+
+
+def _gore_canvas():
+    im = Image.new('RGBA', (128 * GORE_X, 64 * GORE_X), (0, 0, 0, 0)); return im, ImageDraw.Draw(im)
+
+
+def _ragged(d, rng, x0, y0, x1, y1, fill, edge, jag=3):
+    """A torn hole from (x0, y0) to (x1, y1) in texels (times GORE_X): ragged at its edge, the edge drawn in another color."""
+    X = GORE_X
+    for y in range(y0 * X, y1 * X):
+        a = x0 * X + rng.randint(0, jag); b = x1 * X - 1 - rng.randint(0, jag)
+        if a < b: d.line((a - 1, y, b + 1, y), fill=edge); d.line((a, y, b, y), fill=fill)
+
+
+def _soak(im, rng, x0, y0, x1, y1, amount, colour=BLOOD):
+    """Blood soaked into cloth and skin: most of the area, unevenly, thicker where amount is higher."""
+    X = GORE_X; d = ImageDraw.Draw(im); w, h = (x1 - x0) * X, (y1 - y0) * X
+    for _ in range(int(w * h * amount / 14)):
+        cx, cy, r_ = x0 * X + rng.randrange(w), y0 * X + rng.randrange(h), rng.choice((1, 1, 2, 2, 3))
+        tone = (max(0, colour[0] + rng.randint(-18, 8)), colour[1], colour[2], 255)
+        d.ellipse((max(x0 * X, cx - r_), max(y0 * X, cy - r_), min(x1 * X - 1, cx + r_), min(y1 * X - 1, cy + r_)), fill=tone)
+
+
+def _drip(d, rng, x, y0, y1, colour=BLOOD):
+    X = GORE_X; x = x * X + rng.randint(0, X - 1); y = y0 * X
+    while y < y1 * X:
+        d.line((x, y, x, y + 2), fill=colour); y += 2
+        if rng.random() < .25: x += rng.choice((-1, 1))
+    d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=colour)
+
+
+def _claw(d, a, b, width=2):
+    """A furrow torn by a claw: dark at its middle, raw flesh either side."""
+    d.line((a[0] * GORE_X, a[1] * GORE_X, b[0] * GORE_X, b[1] * GORE_X), fill=FLESH, width=width + 4)
+    d.line((a[0] * GORE_X, a[1] * GORE_X, b[0] * GORE_X, b[1] * GORE_X), fill=DARK, width=width)
+
+
+def dead_ruth():
+    im, d = _gore_canvas(); rng = random.Random(364)
+    # The throat, seen under the jaw with the head thrown back: torn out.
+    _ragged(d, rng, 16, 0, 24, 8, DARK, FLESH, 6); _ragged(d, rng, 18, 2, 22, 6, CLOT, RAW, 3)
+    d.rectangle((19 * GORE_X, 3 * GORE_X, 21 * GORE_X - 1, 4 * GORE_X), fill=BONE)
+    # The jaw and mouth: blood out of the mouth and down both cheeks; the face's lower edge torn.
+    _ragged(d, rng, 9, 14, 15, 16, DARK, FLESH, 5); _soak(im, rng, 8, 13, 16, 16, .45)
+    for x in (9, 14): _drip(d, rng, x, 12, 16)
+    _soak(im, rng, 0, 13, 8, 16, .35); _soak(im, rng, 16, 13, 24, 16, .35)
+    # Lying in it: the back of the head matted.
+    _soak(im, rng, 24, 8, 32, 16, .55, DARK)
+    # The neck's stump of the body, and the chest torn open from the collar to the belly, the ribs in it.
+    _soak(im, rng, 20, 16, 28, 20, .9, FLESH)
+    _ragged(d, rng, 21, 20, 27, 29, CLOT, FLESH, 6)
+    for y in (22, 24, 26):
+        d.line((22 * GORE_X + 2, y * GORE_X, 26 * GORE_X - 2, y * GORE_X + 1), fill=BONE, width=2)
+    _soak(im, rng, 20, 20, 28, 32, .4); _soak(im, rng, 16, 24, 20, 32, .55); _soak(im, rng, 28, 24, 32, 32, .55)
+    _soak(im, rng, 32, 20, 40, 32, .85, DARK)
+    # Her forearms, put up between them: cut across, the hands red (the left arm is drawn from the right's pixels).
+    for k in range(3): _claw(d, (44, 24 + k * 2.5), (48, 26 + k * 2.5), 1)
+    _soak(im, rng, 40, 28, 56, 32, .7)
+    # Her legs: blood run down them from where she lay.
+    _soak(im, rng, 0, 20, 16, 24, .3); _drip(d, rng, 5, 20, 31); _drip(d, rng, 13, 20, 29)
+    return im
+
+
+def dead_barman():
+    im, d = _gore_canvas(); rng = random.Random(365)
+    # His back, clawed open through the waistcoat: four furrows from the left shoulder down to the right hip, the spine in the third.
+    for k in range(4): _claw(d, (32.5 + k * 1.6, 20.5), (35.5 + k * 1.4, 31.5), 3)
+    d.line((37 * GORE_X, 23 * GORE_X, 37 * GORE_X, 29 * GORE_X), fill=BONE, width=2)
+    _soak(im, rng, 32, 20, 40, 32, .3)
+    # The shoulder where the arm was: raw, the socket white, the body's top there red.
+    _ragged(d, rng, 16, 20, 20, 25, FLESH, DARK, 4); d.ellipse((17 * GORE_X, 21 * GORE_X, 19 * GORE_X, 23 * GORE_X), fill=BONE, outline=DARK)
+    _soak(im, rng, 20, 16, 24, 20, .95, FLESH); _soak(im, rng, 16, 25, 20, 32, .6)
+    # The arm's torn end (its top face, the shoulder end), bone in the middle of it; blood run down it.
+    _ragged(d, rng, 44, 16, 48, 20, FLESH, DARK, 3); d.ellipse((45 * GORE_X + 2, 17 * GORE_X + 2, 47 * GORE_X - 2, 19 * GORE_X - 2), fill=BONE, outline=DARK)
+    for x in (44, 46, 49, 53): _drip(d, rng, x, 20, 27)
+    # Face down in it: the front soaked, the white hair matted dark at the back and the crown.
+    _soak(im, rng, 20, 20, 28, 32, .8, DARK); _soak(im, rng, 8, 12, 16, 16, .6); _soak(im, rng, 24, 8, 32, 14, .5); _soak(im, rng, 8, 0, 16, 8, .35)
+    # The legs smeared from the crawl.
+    _soak(im, rng, 4, 20, 8, 32, .5); _soak(im, rng, 12, 22, 16, 32, .25)
+    return im
+
+
 def textures():
     out = {'panel': panel_whole(), 'panel_splintered': panel_splintered(), 'speaker': speaker(False), 'speaker_broken': speaker(True),
            'speaker_side': grain('#5a4632', '#463624', '#6a5440', 'cabinet'), 'formica': formica(), 'leg': steel(),
@@ -221,7 +311,9 @@ def textures():
            'coat': wool('coat'), 'lining': lining(), 'pan': plain('#3a3a3e', '#26262a'), 'hook': steel(), 'coat_blue': plain('#2a3448', '#1e2636'),
            'coat_camel': plain('#a07a4a', '#86623a'), 'glass': glass(), 'stage_floor': grain('#2a1a10', '#1e1208', '#38241a', 'stage', False),
            'poster': poster(), 'card': card()}
-    return {T + k + '.png': v for k, v in out.items()}
+    out = {T + k + '.png': v for k, v in out.items()}
+    out['entity/literary_goodnight_dead_ruth.png'] = dead_ruth(); out['entity/literary_goodnight_dead_barman.png'] = dead_barman()
+    return out
 
 
 def el(a, b, faces, rot=None):
