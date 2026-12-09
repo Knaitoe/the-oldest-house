@@ -30,3 +30,5 @@ Do not mark visual or live-play acceptance as passed from static inspection or s
 - Cages refuse to move into boats or minecarts as well as living bodies; parked trucks check their display assembly each tick.
 
 - Added a native crate-destination occupancy case, a blocked moving-pad case, and a three-player leaderboard regression. Starward reads actual saved platforms rather than a stale cache, and skips unloaded lanes. Existing rapid cage-push behavior is preserved for compatibility.
+
+- Daniel's prodrome now explicitly releases him from the chair and walks him to the dance floor following the seated heightened-senses/glass-catching sequence, before resuming the partner dance. Added a regression requiring observed upright aisle movement, floor arrival before dialogue, and the coat left on the chair.

@@ -819,4 +819,21 @@ public final class GoodNightOutTests {
                 stand(p[1],.5,-1.5);GoodNightOut.click(p[0],b,c,f.own(p[0],P));
                 h.assertTrue(at(f,c).isAir()&&ClubBlock.is(at(f,cells[0]),ClubBlock.Kind.CRATE),"the crate can now be moved");ClubSite.put(l,b);}));
     }
+
+    @AfterBatch(batch="good_night_return_to_floor") public static void returnToFloorDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_return_to_floor",timeoutTicks=2200)
+    public static void danielLeavesHisCoatAndWalksBackToTheFloor(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};boolean[] stood={false};var chair=ClubSite.HIS_CHAIR;
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_return_to_floor",P);stand(p[0],.5,-1.5);}).thenIdle(10)
+            .thenExecute(()->{GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.PRODROME);
+                GoodNightOut.edit(f.in.getServer(),t->t.putInt("Clock",30));put(f,dan(f),chair.getX()+.5,chair.getZ()+.5);dan(f).act(DanielEntity.SIT);})
+            .thenWaitUntil(()->h.assertTrue(!dan(f).jacket()&&"chair".equals(world(f).getString("Coat")),"he takes off his coat"))
+            .thenWaitUntil(()->{var d=dan(f);var r=d.position().subtract(Vec3.atLowerCornerOf(f.base(P)));var floor=ClubSite.FLOOR_MID;
+                if(r.z<chair.getZ()-.5&&r.z>floor.z+1.5&&d.act()==DanielEntity.IDLE)stood[0]=true;
+                h.assertTrue(Math.hypot(r.x-floor.x,r.z-floor.z)<1.35,"he walks to the floor: "+r+" act "+d.act()+" clock "+world(f).getInt("Clock"));})
+            .thenExecute(()->{h.assertTrue(stood[0],"he was upright and walking through the aisle, not teleported");
+                h.assertTrue(world(f).getInt("Phase")==GoodNightOut.PRODROME&&world(f).getInt("Clock")<520,"back before his dance dialogue");
+                h.assertTrue(!dan(f).jacket()&&ClubBlock.stage(at(f,chair))==1,"his coat remains on the chair");})
+            .thenWaitUntil(()->h.assertTrue(dan(f).act()==DanielEntity.PARTNER,"he resumes dancing once there")));
+    }
 }
