@@ -29,7 +29,7 @@ playful reward", and added: "shooting stars should trigger in the sky sometimes 
   the checkpoint they are on. It stops on the finish deck.
 - **Checkpoints.** Each lit checkpoint has a clip. Clip on (right click) to keep your place. A reader who falls off the course is
   reeled back to their last clip, and their clock keeps running. Running past a checkpoint without clipping on is allowed: it is
-  faster, but a fall costs more.
+  faster, but a fall costs more. A ranked run must visit all four checkpoint decks in order; flight, elytra, riding and spectator runs are practice only. The clock measures world ticks, intentionally matching the course's moving pads.
 - **The finish.** The finish deck gives the time, the reader's best, and their place on the board, with a burst of sparks. The
   clip on the deck takes the reader back to the ledge for another run. The onward door is in the bulkhead.
 - **The course card** on the dock's wall gives the rules, the reader's best time and number of runs, and the board: the five best
@@ -40,8 +40,8 @@ playful reward", and added: "shooting stars should trigger in the sky sometimes 
   twinkles on its own. A long name is spaced closer so it still fits across the sky (`StarwardSky.writing`). The server tells each
   reader on the course who holds the record when it changes and when they arrive (`network.StarwardPayload`, `Starward.tell`).
   The network protocol is now 232.
-- **The sky.** Black, with the station's stars. Earth is large off the course's east side. Shooting stars cross it: each two-second
-  window has one about three times in five (`StarwardSky`).
+- **The sky.** Black, with the station's stars. Earth is large off the course's east side. Shooting stars cross it: each six-second
+  window has one about one time in four (`StarwardSky`).
 
 ## More than one reader
 

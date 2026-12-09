@@ -306,19 +306,22 @@ public final class DeliveryPassage {
     }
     /** The same, for one reader standing at {@code from}: whether by their own pushing and pulling they can stand at {@code goal}. */
     public static boolean solvable(Set<Cell> start,Cell from,Cell goal,int limit){
-        record State(Set<Cell> cages,Set<Cell> region){}
+        record State(Set<Cell> cages,Cell region){}
+        var order=Comparator.comparingInt(Cell::x).thenComparingInt(Cell::z);
         var seen=new HashSet<State>();var todo=new ArrayDeque<State>();
-        var initial=new State(Set.copyOf(start),Set.copyOf(reach(start,from)));
+        var first=reach(start,from);if(first.isEmpty())return false;
+        var initial=new State(Set.copyOf(start),first.stream().min(order).orElseThrow());
         seen.add(initial);todo.add(initial);
         while(!todo.isEmpty()){
-            var state=todo.poll();if(state.region().contains(goal))return true;
+            var state=todo.poll();var region=reach(state.cages(),state.region());if(region.contains(goal))return true;
             for(var c:state.cages())for(var d:Direction.Plane.HORIZONTAL){
                 var to=c.step(d);if(!track(to)||state.cages().contains(to))continue;
                 var next=new HashSet<>(state.cages());next.remove(c);next.add(to);
                 // Push and pull can start in different regions after a cage divides a passage.
                 for(var stand:List.of(c.step(d.getOpposite()),to.step(d))){
-                    if(!state.region().contains(stand))continue;
-                    var n=new State(Set.copyOf(next),Set.copyOf(reach(next,stand)));
+                    if(!region.contains(stand))continue;
+                    var component=reach(next,stand);if(component.isEmpty())continue;
+                    var n=new State(Set.copyOf(next),component.stream().min(order).orElseThrow());
                     if(seen.size()>=limit&&!seen.contains(n))continue;
                     if(seen.add(n))todo.add(n);
                 }

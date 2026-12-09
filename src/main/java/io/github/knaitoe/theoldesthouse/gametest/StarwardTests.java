@@ -171,14 +171,18 @@ public final class StarwardTests {
             .thenIdle(2).thenExecute(()->{h.assertTrue(!own(p[0]).t().contains("StartAt"),"standing on the ledge does not start the clock");put(p[0],new Vec3(-.5,0,-14.5));})
             .thenIdle(2).thenExecute(()->{h.assertTrue(own(p[0]).t().contains("StartAt"),"off the ledge, the clock runs");started[0]=own(p[0]).t().getLong("StartAt");
                 h.assertTrue(!p[0].hurt(p[0].damageSources().fall(),4)||p[0].getHealth()==p[0].getMaxHealth(),"nothing hurts on the course");
-                put(p[0],StarwardCourse.spawn(2));h.assertTrue(use(p[0],StarwardCourse.clip(1)),"the second checkpoint's clip answers");
+                put(p[0],StarwardCourse.spawn(1));})
+            .thenIdle(2).thenExecute(()->put(p[0],StarwardCourse.spawn(2)))
+            .thenIdle(2).thenExecute(()->{h.assertTrue(use(p[0],StarwardCourse.clip(1)),"the second checkpoint's clip answers");
                 h.assertTrue(own(p[0]).t().getInt("Checkpoint")==2,"clipped on at checkpoint 2");
                 h.assertTrue(!use(p[0],StarwardCourse.clip(0))||own(p[0]).t().getInt("Checkpoint")==2,"an earlier clip does not take them back a checkpoint");
                 put(p[0],new Vec3(0,-14,-80));})
             .thenIdle(2).thenExecute(()->{var back=StarwardCourse.spawn(2);var r=rel(p[0]);
                 h.assertTrue(r.distanceTo(back)<.6,"a fall puts them back at their last clip: "+r+" not "+back);
                 h.assertTrue(own(p[0]).t().getLong("StartAt")==started[0],"and the clock keeps running");
-                put(p[0],StarwardCourse.FINISH.middle());})
+                put(p[0],StarwardCourse.spawn(3));})
+            .thenIdle(2).thenExecute(()->put(p[0],StarwardCourse.spawn(4)))
+            .thenIdle(2).thenExecute(()->put(p[0],StarwardCourse.FINISH.middle()))
             .thenIdle(2).thenExecute(()->{var o=own(p[0]).t();
                 h.assertTrue(!o.contains("StartAt")&&o.getInt("Runs")==1&&o.getInt("Best")>0,"the deck stops the clock: "+o);
                 var board=Starward.board(LabyrinthData.get(p[0].server));
@@ -189,7 +193,7 @@ public final class StarwardTests {
                 put(p[0],new Vec3(-.5,0,-14.5));})
             .thenIdle(60).thenExecute(()->put(p[0],StarwardCourse.FINISH.middle()))
             .thenIdle(2).thenExecute(()->{var o=own(p[0]).t();var board=Starward.board(LabyrinthData.get(p[0].server));
-                h.assertTrue(o.getInt("Runs")==2&&board.size()==1&&board.get(0).ticks()==o.getInt("Best")&&o.getInt("Best")<60,"a slower run leaves the best and the board as they were: "+o+" "+board);}));
+                h.assertTrue(o.getInt("Runs")==2&&board.size()==1&&board.get(0).ticks()==o.getInt("Best")&&o.getInt("Best")<60,"a skipped-section practice run leaves the best and the board as they were: "+o+" "+board);}));
     }
 
     /** The wreckage drifts with the clock, the same on the course for everyone; its lane is clear where it is not. */
@@ -220,6 +224,10 @@ public final class StarwardTests {
                 put(p[0],new Vec3(-.5,0,-14.5));})
             .thenIdle(2).thenExecute(()->{h.assertTrue(own(p[0]).t().contains("StartAt")&&!own(p[1]).t().contains("StartAt"),"one has started, the other has not");
                 put(p[1],new Vec3(-.5,0,-14.5));})
+            .thenIdle(2).thenExecute(()->{for(var q:p)put(q,StarwardCourse.spawn(1));})
+            .thenIdle(2).thenExecute(()->{for(var q:p)put(q,StarwardCourse.spawn(2));})
+            .thenIdle(2).thenExecute(()->{for(var q:p)put(q,StarwardCourse.spawn(3));})
+            .thenIdle(2).thenExecute(()->{for(var q:p)put(q,StarwardCourse.spawn(4));})
             .thenIdle(20).thenExecute(()->put(p[0],StarwardCourse.FINISH.middle()))
             .thenIdle(10).thenExecute(()->put(p[1],StarwardCourse.FINISH.middle()))
             .thenIdle(2).thenExecute(()->{var board=Starward.board(LabyrinthData.get(p[0].server));
@@ -240,7 +248,7 @@ public final class StarwardTests {
             h.assertTrue(s.at(0).distanceTo(s.at(1))>.2,"it crosses some of the sky");
             h.assertTrue(s.equals(StarwardSky.crossing(s.start()+s.ticks()/2.0)),"and it is the one crossing in the middle of its time");
         }
-        h.assertTrue(stars>160&&stars<320,"about three windows in five have a star: "+stars+" of 400");
+        h.assertTrue(stars>60&&stars<140,"about one window in four has a star: "+stars+" of 400");
         h.succeed();
     }
 }

@@ -17,7 +17,7 @@ public final class StarwardSky {
     public static final float EARTH_DEGREES=22;
     public static final int WINDOW=120;
     /** The share of windows with a star in them. */
-    public static final float CHANCE=.6F;
+    public static final float CHANCE=.25F;
     /** A shooting star: from {@code start} (a game time) for {@code ticks}, from one point of the sky to another (yaw and height in
      * degrees), its brightness 0 to 1. */
     public record Star(long start,int ticks,float yaw0,float pitch0,float yaw1,float pitch1,float bright){

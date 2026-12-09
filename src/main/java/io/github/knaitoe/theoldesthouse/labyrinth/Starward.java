@@ -62,7 +62,7 @@ public final class Starward {
 
     /** Through the door: in the dock, with no run started and the start as their checkpoint; told what the course is the first time. */
     public static void arrive(ServerPlayer p,@Nullable BlockPos b,CompoundTag own){
-        own.remove("StartAt");own.putInt("Checkpoint",0);
+        own.remove("StartAt");own.remove("RankProgress");own.remove("Unranked");own.putInt("Checkpoint",0);
         if(!own.getBoolean("Told")){own.putBoolean("Told",true);p.displayClientMessage(Component.literal(StarwardTexts.WELCOME),false);}
         weigh(p,GRAVITY);
     }
@@ -86,7 +86,7 @@ public final class Starward {
     }
     /** Back to the ledge for another run, from the clip on the finish deck. */
     static void again(ServerPlayer p,BlockPos b){
-        var own=own(p);own.remove("StartAt");own.putInt("Checkpoint",0);save(p,own);
+        var own=own(p);own.remove("StartAt");own.remove("RankProgress");own.remove("Unranked");own.putInt("Checkpoint",0);save(p,own);
         setDown(p,b,StarwardCourse.spawn(0),180);
         p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.CHAIN_PLACE,SoundSource.PLAYERS,.8F,1.2F);
         p.displayClientMessage(Component.literal(StarwardTexts.AGAIN),true);
@@ -152,11 +152,19 @@ public final class Starward {
         boolean running=own.contains("StartAt");
         // The clock starts as a reader goes off the ledge's far edge, and only there: never on the far deck after a finish.
         if(!running&&r.z<StarwardCourse.START.zN()-.3&&r.z>StarwardCourse.START.zN()-StarwardCourse.START_BAND&&r.y>StarwardCourse.START.y()-2){
-            own.putLong("StartAt",now);save(p,own);running=true;
+            own.putLong("StartAt",now);own.putInt("RankProgress",0);own.putBoolean("Unranked",false);save(p,own);running=true;
             l.playSound(null,p.blockPosition(),SoundEvents.NOTE_BLOCK_BELL.value(),SoundSource.PLAYERS,.6F,1.2F);
         }
         if(!running)return;
         int ticks=(int)(now-own.getLong("StartAt"));
+        // Clipping is optional; visiting each section in order is not optional for a ranked time.
+        if(p.isSpectator()||p.getAbilities().flying||p.isFallFlying()||p.isPassenger()){
+            if(!own.getBoolean("Unranked")){own.putBoolean("Unranked",true);save(p,own);}
+        }
+        int progress=own.getInt("RankProgress");
+        if(progress<StarwardCourse.CHECKPOINTS.size()&&StarwardCourse.CHECKPOINTS.get(progress).holds(r)){
+            own.putInt("RankProgress",progress+1);save(p,own);
+        }
         if(StarwardCourse.FINISH.holds(r)){finish(p,own,ticks);return;}
         if(now%2==0){
             int at=own.getInt("Checkpoint"),next=at;
@@ -176,7 +184,9 @@ public final class Starward {
     }
     /** Over the line on the finish deck: the time, the reader's best, the board, and everyone on the course told. */
     static void finish(ServerPlayer p,CompoundTag own,int ticks){
-        own.remove("StartAt");own.putInt("Runs",own.getInt("Runs")+1);
+        boolean ranked=ticks>0&&!own.getBoolean("Unranked")&&own.getInt("RankProgress")==StarwardCourse.CHECKPOINTS.size();
+        own.remove("StartAt");own.remove("RankProgress");own.remove("Unranked");own.putInt("Runs",own.getInt("Runs")+1);
+        if(!ranked){save(p,own);p.displayClientMessage(Component.literal("Finished in "+StarwardTexts.time(Math.max(0,ticks))+". Practice run; no time on the board."),false);return;}
         boolean best=!own.contains("Best")||ticks<own.getInt("Best");if(best)own.putInt("Best",ticks);
         save(p,own);var d=LabyrinthData.get(p.server);
         int place=post(d,p.getGameProfile().getName(),p.getUUID(),ticks);
@@ -190,12 +200,32 @@ public final class Starward {
     /** The drifting pads moved to where the clock puts them, and anyone standing on one carried with it. */
     static void drift(ServerLevel l,BlockPos b){
         int n=StarwardCourse.DRIFTING_Z.length;var last=DRIFT.get(b);long now=l.getGameTime();
-        if(last==null){last=new int[n];for(int i=0;i<n;i++){StarwardCourse.clearLane(l,b,i);var pad=StarwardCourse.drifting(i,now);StarwardCourse.placeDrifting(l,b,pad);last[i]=pad.x0();}DRIFT.put(b,last);return;}
+        if(last==null){
+            last=new int[n];
+            for(int i=0;i<n;i++){
+                // Adopt the pad already in the saved world before moving it; do not erase a platform under its riders.
+                int x=StarwardCourse.DRIFT_WEST;
+                int end=StarwardCourse.DRIFT_WEST+StarwardCourse.DRIFT_SPAN+1;
+                while(x<=end&&!TetherBlock.is(l.getBlockState(b.offset(x,StarwardCourse.DRIFTING_Y,StarwardCourse.DRIFTING_Z[i])),TetherBlock.Kind.PLATE))x++;
+                if(x<=end)last[i]=x;
+                else last[i]=Integer.MIN_VALUE;
+            }
+            DRIFT.put(b,last);
+        }
         for(int i=0;i<n;i++){
             int x=StarwardCourse.driftX(i,now);if(x==last[i])continue;
-            var was=StarwardCourse.drifting(i,now).withX(last[i]);var pad=StarwardCourse.drifting(i,now);int dx=x-last[i];
+            var pad=StarwardCourse.drifting(i,now);
+            // New solid cells must be empty; a blocked pad waits rather than forming around anyone.
+            boolean blocked=false;
+            for(int px=pad.x0();px<=pad.x1();px++)for(int z=pad.zN();z<=pad.zS();z++)
+                if(Occupancy.anyone(l,b.offset(px,pad.y(),z)))blocked=true;
+            if(blocked)continue;
+            if(last[i]==Integer.MIN_VALUE){StarwardCourse.placeDrifting(l,b,pad);last[i]=x;continue;}
+            var was=pad.withX(last[i]);int dx=x-last[i];
             var riders=new ArrayList<ServerPlayer>();
-            for(var q:l.players()){var r=q.position().subtract(Vec3.atLowerCornerOf(b));if(was.holds(r)&&r.y<=was.y()+1.3)riders.add(q);}
+            for(var q:l.players()){var r=q.position().subtract(Vec3.atLowerCornerOf(b));if(was.holds(r)&&r.y<=was.y()+1.3&&r.y>=was.y()+.9&&q.getDeltaMovement().y<=.05&&!q.isSpectator())riders.add(q);}
+            for(var q:riders)if(!l.noCollision(q,q.getBoundingBox().move(dx,0,0))){blocked=true;break;}
+            if(blocked)continue;
             for(int px=was.x0();px<=was.x1();px++)for(int z=was.zN();z<=was.zS();z++)l.setBlock(b.offset(px,was.y(),z),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);
             StarwardCourse.placeDrifting(l,b,pad);last[i]=x;
             for(var q:riders)q.teleportTo(l,q.getX()+dx,q.getY(),q.getZ(),q.getYRot(),q.getXRot());
