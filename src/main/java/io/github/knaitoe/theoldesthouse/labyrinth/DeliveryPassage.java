@@ -197,7 +197,7 @@ public final class DeliveryPassage {
             l.playSound(null,lower,SoundEvents.CHAIN_HIT,SoundSource.BLOCKS,.6F,.6F);return;}
         var picture=s.getValue(DeliveryCageBlock.PICTURE);
         // Pushed again before it has arrived: the roll in hand ends here, and the next one starts from this cell.
-        var rolling=ROLLS.get(lower);if(rolling!=null){p.displayClientMessage(Component.literal("Wait for the cage to stop."),true);return;}
+        var rolling=ROLLS.remove(lower);if(rolling!=null)rolling.seen().forEach(Entity::discard);
         for(int y=0;y<=1;y++)HallwayVariants.set(l,b,cell.x(),y,cell.z(),HallwayVariants.air());
         place(l,b,target,picture,true);
         startRoll(l,lower,target.at(b,0),picture);

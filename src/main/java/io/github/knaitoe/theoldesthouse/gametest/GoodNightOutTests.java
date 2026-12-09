@@ -804,4 +804,19 @@ public final class GoodNightOutTests {
             .thenExecute(()->{for(int phase=GoodNightOut.SOCIAL;phase<=GoodNightOut.AFTER;phase++)h.assertTrue(phases.contains(phase),"observed natural phase "+phase);
                 h.assertTrue(world(f).getBoolean("Breached")&&world(f).getBoolean("Gone"),"the beast leaves through the wall");}));
     }
+
+    @AfterBatch(batch="good_night_crate_destinations") public static void crateDestinationsDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_crate_destinations",timeoutTicks=2000)
+    public static void aCrateCannotBeDraggedOntoAnotherReader(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_crate_mover",P);p[1]=f.player("good_night_crate_blocker",P);}).thenIdle(10)
+            .thenExecute(()->{var l=f.level(P);var b=f.base(P);var cells=ClubSite.ASIDE;
+                for(int i=0;i<cells.length;i++)l.setBlock(b.offset(cells[i]),i==0?Blocks.AIR.defaultBlockState():Blocks.STONE.defaultBlockState(),3);
+                stand(p[1],cells[0].getX()+.5,cells[0].getZ()+.5);
+                var c=ClubSite.CRATES[0];stand(p[0],c.getX()-.5,c.getZ()+.5);
+                GoodNightOut.click(p[0],b,c,f.own(p[0],P));
+                h.assertTrue(ClubBlock.is(at(f,c),ClubBlock.Kind.CRATE)&&at(f,cells[0]).isAir(),"the crate waits when the only free destination is occupied");
+                stand(p[1],.5,-1.5);GoodNightOut.click(p[0],b,c,f.own(p[0],P));
+                h.assertTrue(at(f,c).isAir()&&ClubBlock.is(at(f,cells[0]),ClubBlock.Kind.CRATE),"the crate can now be moved");ClubSite.put(l,b);}));
+    }
 }

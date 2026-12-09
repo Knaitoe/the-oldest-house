@@ -121,8 +121,7 @@ public final class Starward {
     }
 
     /** In memory: where each course's drifting pads were last set, by base. */
-    static final Map<BlockPos,int[]> DRIFT=new HashMap<>();
-    @SubscribeEvent public static void stopped(ServerStoppedEvent e){DRIFT.clear();SENT.clear();}
+    @SubscribeEvent public static void stopped(ServerStoppedEvent e){SENT.clear();}
     @SubscribeEvent public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){SENT.remove(e.getEntity().getUUID());}
 
     /** What each reader's client was last told of the record, in memory. */
@@ -199,35 +198,29 @@ public final class Starward {
 
     /** The drifting pads moved to where the clock puts them, and anyone standing on one carried with it. */
     static void drift(ServerLevel l,BlockPos b){
-        int n=StarwardCourse.DRIFTING_Z.length;var last=DRIFT.get(b);long now=l.getGameTime();
-        if(last==null){
-            last=new int[n];
-            for(int i=0;i<n;i++){
-                // Adopt the pad already in the saved world before moving it; do not erase a platform under its riders.
-                int x=StarwardCourse.DRIFT_WEST;
-                int end=StarwardCourse.DRIFT_WEST+StarwardCourse.DRIFT_SPAN+1;
-                while(x<=end&&!TetherBlock.is(l.getBlockState(b.offset(x,StarwardCourse.DRIFTING_Y,StarwardCourse.DRIFTING_Z[i])),TetherBlock.Kind.PLATE))x++;
-                if(x<=end)last[i]=x;
-                else last[i]=Integer.MIN_VALUE;
-            }
-            DRIFT.put(b,last);
-        }
+        int n=StarwardCourse.DRIFTING_Z.length;long now=l.getGameTime();
         for(int i=0;i<n;i++){
-            int x=StarwardCourse.driftX(i,now);if(x==last[i])continue;
+            // Read the actual saved blocks rather than a process-local cache, which may outlive a rebuilt course.
+            int west=StarwardCourse.DRIFT_WEST,end=west+StarwardCourse.DRIFT_SPAN+1,z0=StarwardCourse.DRIFTING_Z[i],old=Integer.MIN_VALUE;
+            boolean loaded=true;
+            for(int px=west;px<=end;px++)for(int z=z0-1;z<=z0;z++)if(!l.isLoaded(b.offset(px,StarwardCourse.DRIFTING_Y,z)))loaded=false;
+            if(!loaded)continue;
+            for(int px=west;px<=end;px++)if(TetherBlock.is(l.getBlockState(b.offset(px,StarwardCourse.DRIFTING_Y,z0)),TetherBlock.Kind.PLATE)){old=px;break;}
+            int x=StarwardCourse.driftX(i,now);if(x==old)continue;
             var pad=StarwardCourse.drifting(i,now);
             // New solid cells must be empty; a blocked pad waits rather than forming around anyone.
             boolean blocked=false;
             for(int px=pad.x0();px<=pad.x1();px++)for(int z=pad.zN();z<=pad.zS();z++)
                 if(Occupancy.anyone(l,b.offset(px,pad.y(),z)))blocked=true;
             if(blocked)continue;
-            if(last[i]==Integer.MIN_VALUE){StarwardCourse.placeDrifting(l,b,pad);last[i]=x;continue;}
-            var was=pad.withX(last[i]);int dx=x-last[i];
+            if(old==Integer.MIN_VALUE){StarwardCourse.placeDrifting(l,b,pad);continue;}
+            var was=pad.withX(old);int dx=x-old;
             var riders=new ArrayList<ServerPlayer>();
             for(var q:l.players()){var r=q.position().subtract(Vec3.atLowerCornerOf(b));if(was.holds(r)&&r.y<=was.y()+1.3&&r.y>=was.y()+.9&&q.getDeltaMovement().y<=.05&&!q.isSpectator())riders.add(q);}
             for(var q:riders)if(!l.noCollision(q,q.getBoundingBox().move(dx,0,0))){blocked=true;break;}
             if(blocked)continue;
             for(int px=was.x0();px<=was.x1();px++)for(int z=was.zN();z<=was.zS();z++)l.setBlock(b.offset(px,was.y(),z),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);
-            StarwardCourse.placeDrifting(l,b,pad);last[i]=x;
+            StarwardCourse.placeDrifting(l,b,pad);
             for(var q:riders)q.teleportTo(l,q.getX()+dx,q.getY(),q.getZ(),q.getYRot(),q.getXRot());
         }
     }

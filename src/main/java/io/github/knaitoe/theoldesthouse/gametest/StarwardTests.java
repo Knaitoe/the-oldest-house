@@ -215,23 +215,24 @@ public final class StarwardTests {
         }
     }
 
-    /** Two readers come through the same door onto the same course; each has their own run, and each finish is on the one board. */
+    /** Three readers come through the same door onto the same course; each has their own run, and each finish is on the one board. */
     @GameTest(template="empty",batch="starward_two_readers_one_course",timeoutTicks=4000)
     public static void twoReadersOneCourse(GameTestHelper h){
-        var f=fixture(h);ServerPlayer[] p={null,null};
-        built(h,f,s->s.thenExecute(()->{p[0]=f.player("star_one",P);p[1]=f.player("star_two",P);for(var q:p)q.setNoGravity(true);
+        var f=fixture(h);ServerPlayer[] p={null,null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("star_one",P);p[1]=f.player("star_two",P);p[2]=f.player("star_three",P);for(var q:p)q.setNoGravity(true);
                 h.assertTrue(LiteraryVignettes.base(p[0],P).equals(LiteraryVignettes.base(p[1],P)),"the same course");
                 put(p[0],new Vec3(-.5,0,-14.5));})
             .thenIdle(2).thenExecute(()->{h.assertTrue(own(p[0]).t().contains("StartAt")&&!own(p[1]).t().contains("StartAt"),"one has started, the other has not");
-                put(p[1],new Vec3(-.5,0,-14.5));})
+                put(p[1],new Vec3(-.5,0,-14.5));put(p[2],new Vec3(.5,0,-14.5));})
             .thenIdle(2).thenExecute(()->{for(var q:p)put(q,StarwardCourse.spawn(1));})
             .thenIdle(2).thenExecute(()->{for(var q:p)put(q,StarwardCourse.spawn(2));})
             .thenIdle(2).thenExecute(()->{for(var q:p)put(q,StarwardCourse.spawn(3));})
             .thenIdle(2).thenExecute(()->{for(var q:p)put(q,StarwardCourse.spawn(4));})
             .thenIdle(20).thenExecute(()->put(p[0],StarwardCourse.FINISH.middle()))
             .thenIdle(10).thenExecute(()->put(p[1],StarwardCourse.FINISH.middle()))
+            .thenIdle(10).thenExecute(()->put(p[2],StarwardCourse.FINISH.middle()))
             .thenIdle(2).thenExecute(()->{var board=Starward.board(LabyrinthData.get(p[0].server));
-                h.assertTrue(board.size()==2&&board.get(0).name().equals("star_one")&&board.get(1).name().equals("star_two"),"both on the board, fastest first: "+board);}));
+                h.assertTrue(board.size()==3&&board.get(0).name().equals("star_one")&&board.get(1).name().equals("star_two")&&board.get(2).name().equals("star_three"),"all three on the board, fastest first: "+board);}));
     }
 
     /** Shooting stars: some windows have one, most of a few hundred do not all; each is high in the sky, crosses part of it, and is the
@@ -250,5 +251,22 @@ public final class StarwardTests {
         }
         h.assertTrue(stars>60&&stars<140,"about one window in four has a star: "+stars+" of 400");
         h.succeed();
+    }
+
+    @AfterBatch(batch="starward_occupied_wreckage") public static void occupiedWreckageDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="starward_occupied_wreckage",timeoutTicks=4000)
+    public static void aDriftingPadWaitsForAnOccupiedDestination(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};int[] old={0},next={0},cell={0};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("star_pad_blocker",P);p[0].setNoGravity(true);put(p[0],StarwardCourse.spawn(2));})
+            .thenWaitUntil(()->h.assertTrue(f.level(P).getGameTime()%StarwardCourse.DRIFT_TICKS==2,"early in a drift interval"))
+            .thenExecute(()->{long now=f.level(P).getGameTime();old[0]=StarwardCourse.driftX(0,now);next[0]=StarwardCourse.driftX(0,now+StarwardCourse.DRIFT_TICKS);
+                cell[0]=next[0]>old[0]?next[0]+1:next[0];put(p[0],new Vec3(cell[0]+.5,StarwardCourse.DRIFTING_Y+.2,StarwardCourse.DRIFTING_Z[0]+.5));})
+            .thenIdle(StarwardCourse.DRIFT_TICKS)
+            .thenExecute(()->{var l=f.level(P);var b=f.base(P);int z=StarwardCourse.DRIFTING_Z[0],y=StarwardCourse.DRIFTING_Y;
+                h.assertTrue(!TetherBlock.is(l.getBlockState(b.offset(cell[0],y,z)),TetherBlock.Kind.PLATE),"no new plate formed around the reader");
+                h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(old[0],y,z)),TetherBlock.Kind.PLATE),"the old pad is retained");
+                put(p[0],StarwardCourse.spawn(2));})
+            .thenWaitUntil(()->{var l=f.level(P);var b=f.base(P);int x=StarwardCourse.driftX(0,l.getGameTime());
+                h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(x,StarwardCourse.DRIFTING_Y,StarwardCourse.DRIFTING_Z[0])),TetherBlock.Kind.PLATE),"pad resumes when clear");}));
     }
 }

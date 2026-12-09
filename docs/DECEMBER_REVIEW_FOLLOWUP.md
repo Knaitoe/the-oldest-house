@@ -5,7 +5,7 @@ Base: a0581f425d534c93223f02e8ca235db7b28deb92. Code changes require a green CI 
 ## Implemented
 - Good Night Out: UUID per evening (legacy jackets no longer qualify), safe crate/table placement, line-of-sight at charge and pounce contact.
 - Fire Doors: use the same safe closure for reset as for ordinary play.
-- Delivery Passage: search by cage arrangement and reachable component, settle orphaned display copies, don't move a cage mid-roll.
+- Delivery Passage: search by cage arrangement and reachable component, settle orphaned display copies; preserve rapid pushes by replacing the prior rolling display, never duplicating it.
 - Night Collection: collect surviving display parts before rebuilding the truck.
 - Moving Day: discard stale breadcrumbs rather than teleport a stuck piece through the flat.
 - Shared resets: short-lived chunk tickets on active return while pending; no permanent force-loaded chunks.
@@ -28,3 +28,5 @@ Do not mark visual or live-play acceptance as passed from static inspection or s
 - Added an unaccelerated Good Night Out phase-sequence GameTest, real reset-and-return jacket test, native line-of-sight contact regression, parked truck display recovery regression, and a missing-chunk ticket integration test. These are automated tests, not human visual judgments; CI must verify them.
 - Daniel now maintains his whimper for its intended duration, hops aside only in response to an actual look, and records visible recognition rather than merely nearby recognition. Club music stops for a departing reader.
 - Cages refuse to move into boats or minecarts as well as living bodies; parked trucks check their display assembly each tick.
+
+- Added a native crate-destination occupancy case, a blocked moving-pad case, and a three-player leaderboard regression. Starward reads actual saved platforms rather than a stale cache, and skips unloaded lanes. Existing rapid cage-push behavior is preserved for compatibility.
