@@ -643,7 +643,11 @@ public final class UntilEvening {
         LowryLetter.tick(l,r,in);
         // The evening: the readers' hum drops (LowryRideClient) and the room dozes (LowryPeople.spot); two minutes on, the day ends anyway.
         boolean evening=evening(r);if(evening!=r.toldEvening){r.toldEvening=evening;send(l,r);}
-        if(r.dayT()>=DAY_LENGTH+EVENING){night(l,r,in);return;}
+        if(r.dayT()>=DAY_LENGTH+EVENING){
+            // Honor an explicitly advanced event even at the end of the day. Do not hold an idle camp forever.
+            if(r.pickNow&&LowryPick.due(r)||r.readerAsk||r.mealNow&&LowryMeal.due(r)||LowryDay.underWay(r))return;
+            night(l,r,in);return;
+        }
         if(r.spoke<r.day&&r.day<SPEAK_AT.length&&r.dayT()>=SPEAK_AT[r.day]&&LowryTexts.speaker(r.day)!=null)speak(l,r,in);
         int asleep=0,awake=0;
         for(var p:in){

@@ -10,7 +10,7 @@ public final class StarwardTexts {
     /** The door's line in the House. */
     public static final String HINT="Same suit, no line to hold you. Run it as fast as you like.";
     public static final String WELCOME="The suit again, and no line to haul on this time. Out through the hatch, along the course to the deck at the far end. The clock starts when you leave the ledge.";
-    public static final String RULES="STARWARD\n1. The clock starts when you step off the ledge.\n2. Visit each lit pad in order for a ranked run. Clipping on is optional. If you fall, the line brings you back to your last clip, and the clock keeps running.\n3. The wreckage drifts. Time your jump.\n4. Run to jump farther.\n5. The clock stops on the far deck. The clip there brings you back to the start.";
+    public static final String RULES="STARWARD\n1. The clock starts when you step off the ledge.\n2. Visit every lit pad in order to rank. Clip on to save your place. A fall costs time.\n3. The wreckage drifts. Time your jump.\n4. Run to jump farther.\n5. Finish on the far deck. Its clip returns you to the start.";
     public static final String FELL="The line snaps tight and reels you back.";
     public static final String ALREADY="You're already clipped on here.";
     public static final String AGAIN="Back on the ledge. The clock starts when you step off.";

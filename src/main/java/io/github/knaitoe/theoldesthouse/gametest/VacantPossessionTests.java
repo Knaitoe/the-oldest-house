@@ -213,7 +213,7 @@ public final class VacantPossessionTests {
      * using it; used anywhere but the van or where it stood, it stays in the carrier's hands; dragged to the van and used there, it is
      * set down in the van and is gone from the street. Nothing is drawn in the hand.
      */
-    @GameTest(template="empty",batch="vacant_drag",timeoutTicks=1200)
+    @GameTest(template="empty",batch="vacant_drag",timeoutTicks=3000)
     public static void aPieceIsDraggedThroughTheFlatAndHelped(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.level(P);
         var p=f.player("vacant_dragger",P);var q=f.player("vacant_other_end",P);
@@ -229,14 +229,32 @@ public final class VacantPossessionTests {
                 h.assertTrue(piece[0]!=null&&p.getUUID().equals(piece[0].carrier())&&piece[0].kind()==VacantBlock.Kind.TABLE,"the table is out in the world, held by the one who lifted it");
                 h.assertTrue(!VacantBlock.is(l.getBlockState(b.offset(table.at())),VacantBlock.Kind.TABLE),"and not where it stood");})
             .thenWaitUntil(()->h.assertTrue(piece[0].position().distanceTo(p.position())<2.2&&piece[0].position().distanceTo(p.position())>.8,"pulled up ahead of the one who has hold of it: "+piece[0].position().subtract(p.position())))
-            .thenExecute(()->{was[0]=piece[0].position();at(f,p,3.5,0,-13.5,180);})
+            .thenExecute(()->{was[0]=piece[0].position();at(f,p,-.5,0,-10.5,90);})
+            .thenWaitUntil(()->h.assertTrue(piece[0].position().distanceTo(p.position())<2.2,"table brought to the bedroom doorway"))
+            .thenExecute(()->at(f,p,-.5,0,-13.5,180))
+            .thenWaitUntil(()->h.assertTrue(piece[0].position().distanceTo(p.position())<2.2&&piece[0].getZ()<b.getZ()-12,"through the actual bedroom doorway"))
+            .thenExecute(()->at(f,p,3.5,0,-13.5,-90))
             .thenWaitUntil(()->h.assertTrue(piece[0].position().distanceTo(p.position())<2.2&&piece[0].position().distanceTo(was[0])>3,"dragged along through the flat: "+piece[0].position().subtract(p.position())))
             .thenExecute(()->{
-                at(f,q,3.5,0,-11.5,180);
+                at(f,q,3.5,0,-14.5,180);
                 h.assertTrue(piece[0].interact(q,net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction()&&VacantPossession.helpers(b,p.getUUID()).equals(java.util.List.of(q.getUUID())),"a second reader takes hold of it by using it");
                 h.assertTrue(piece[0].interact(p,net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction()&&carrying(f,p)&&!piece[0].isRemoved(),"used in the middle of the flat, it stays in the carrier's hands");
                 h.assertTrue(piece[0].interact(q,net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction()&&VacantPossession.helpers(b,p.getUUID()).isEmpty(),"and the second reader lets go again");
-                at(f,p,9.6,VacantSite.GROUND,-7.5,-90);})
+                at(f,p,-.5,0,-14.5,90);})
+            .thenWaitUntil(()->h.assertTrue(piece[0].position().distanceTo(p.position())<2.2,"back at the bedroom doorway"))
+            .thenExecute(()->at(f,p,-.5,0,-10.5,0))
+            .thenWaitUntil(()->h.assertTrue(piece[0].getZ()>b.getZ()-11.5,"through the bedroom doorway on the way out"))
+            .thenExecute(()->at(f,p,.5,0,-7.5,0))
+            .thenWaitUntil(()->h.assertTrue(piece[0].position().distanceTo(p.position())<2.2,"across the living room"))
+            .thenExecute(()->at(f,p,.5,0,-2.5,0))
+            .thenWaitUntil(()->h.assertTrue(piece[0].getZ()>b.getZ()-4,"out the flat's door"))
+            .thenExecute(()->at(f,p,-4.5,0,-1.5,90))
+            .thenWaitUntil(()->h.assertTrue(piece[0].getX()<b.getX()-3.6,"at the stairs"))
+            .thenExecute(()->at(f,p,-4.5,VacantSite.GROUND,-6.5,180))
+            .thenWaitUntil(()->h.assertTrue(piece[0].getY()<b.getY()-3.8&&piece[0].getZ()<b.getZ()-5.5,"down the stairs"))
+            .thenExecute(()->at(f,p,4.5,VacantSite.GROUND,-7.5,-90))
+            .thenWaitUntil(()->h.assertTrue(piece[0].getX()>b.getX()+3,"through the downstairs hall"))
+            .thenExecute(()->at(f,p,9.6,VacantSite.GROUND,-7.5,-90))
             .thenWaitUntil(()->h.assertTrue(VacantSite.van(piece[0].cell()),"dragged into the van: "+piece[0].cell()))
             .thenExecute(()->h.assertTrue(piece[0].interact(p,net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction()&&!carrying(f,p)&&VacantPossession.inVan(b,VacantBlock.Kind.TABLE),"used in the van, it is set down there"))
             .thenWaitUntil(()->h.assertTrue(piece[0].isRemoved()&&VacantPiece.of(l,b,VacantBlock.Kind.TABLE)==null,"and is gone from the street"))

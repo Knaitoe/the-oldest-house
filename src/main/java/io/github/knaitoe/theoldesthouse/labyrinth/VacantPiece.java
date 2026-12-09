@@ -89,6 +89,8 @@ public class VacantPiece extends Entity {
             hold=new Vec3((hold.x+x/n)/2,hold.y,(hold.z+z/n)/2);
         }
         if(trail.isEmpty()||trail.peekLast().distanceToSqr(c.position())>.09){trail.addLast(c.position());if(trail.size()>STEPS)trail.removeFirst();}
+        // Forget breadcrumbs behind a piece that has already reached its carrier; otherwise an old corner can pull it backward.
+        if(stuck<4&&position().distanceToSqr(c.position())<6){while(trail.size()>1)trail.removeFirst();}
         // Caught: along the carrier's own steps, the oldest first, each dropped as it is reached.
         if(stuck>=4){
             while(!trail.isEmpty()&&horizontal(trail.peekFirst())<.36)trail.removeFirst();
@@ -103,9 +105,20 @@ public class VacantPiece extends Entity {
         double moved=Math.hypot(getX()-was.x,getZ()-was.z),wanted=Math.min(len,PULL);
         if(wanted>.1&&moved<wanted*.25)stuck++;else if(position().distanceToSqr(c.position())<6)stuck=0;
         // Never teleport across a wall. Discard stale waypoints, then let normal collision-aware movement retry.
-        if(stuck>=FREE){if(!trail.isEmpty())trail.removeFirst();stuck=4;}
+        if(stuck>=FREE){
+            // Look for an actually reachable recent point. Never teleport to it.
+            while(trail.size()>1&&!clearToward(l,trail.peekFirst()))trail.removeFirst();
+            if(!trail.isEmpty()&&horizontal(trail.peekFirst())<.16)trail.removeFirst();
+            stuck=4;
+        }
         float want=c.getYRot()+turn,yaw=getYRot();
         setYRot(yaw+Mth.clamp(Mth.wrapDegrees(want-yaw),-12,12));
+    }
+    private boolean clearToward(ServerLevel l,Vec3 at){
+        var diff=at.subtract(position()).multiply(1,0,1);double len=diff.length();
+        if(len<.01)return true;
+        for(double n=.15;n<len;n+=.15)if(!l.noCollision(this,getBoundingBox().move(diff.scale(n/len))))return false;
+        return l.noCollision(this,getBoundingBox().move(diff));
     }
     private double horizontal(Vec3 at){double dx=at.x-getX(),dz=at.z-getZ();return dx*dx+dz*dz;}
     /** The point ahead of the carrier, at their feet, where what they have hold of is pulled towards. */

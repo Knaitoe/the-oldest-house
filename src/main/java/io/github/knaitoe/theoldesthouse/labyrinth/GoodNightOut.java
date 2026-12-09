@@ -210,7 +210,23 @@ public final class GoodNightOut {
     static void returnToFloor(ServerLevel l,BlockPos b,CompoundTag t,DanielEntity d,@Nullable LiteraryActor ruth,boolean dancing,boolean withReader,int c){
         if(!leaveChair(l,b,d))return;
         boolean arrived=near(d,b,ClubSite.FLOOR_MID,1.35);
-        if(!arrived){d.act(DanielEntity.IDLE);moveDaniel(d,b,ClubSite.FLOOR_MID,.85);return;}
+        if(!arrived){
+            d.act(DanielEntity.IDLE);
+            var here=rel(d,b);
+            // First clear the table row into the central aisle, then walk north along it.
+            var goal=here.z>-12.5&&Math.abs(here.x-ClubSite.AISLE.x)>.15
+                ?new Vec3(ClubSite.AISLE.x,0,here.z):ClubSite.FLOOR_MID;
+            var delta=goal.subtract(here).multiply(1,0,1);double length=delta.length();
+            if(length>.01){
+                var step=delta.scale(Math.min(.11,length)/length);
+                if(l.noCollision(d,d.getBoundingBox().move(step))){
+                    d.getNavigation().stop();faceDaniel(d,b,goal);
+                    d.move(net.minecraft.world.entity.MoverType.SELF,step);return;
+                }
+            }
+            // A blocked aisle is not permission to walk through furniture.
+            moveDaniel(d,b,goal,1.0);return;
+        }
         if(c>=760){d.getNavigation().stop();d.act(DanielEntity.BACK);return;}
         if(!dancing){d.getNavigation().stop();d.act(DanielEntity.IDLE);return;}
         var spot=floorSpot(t,0);
@@ -319,6 +335,11 @@ public final class GoodNightOut {
         if(c==300){leave(t,GoodNightPeople.GUEST0);leave(t,GoodNightPeople.GUEST1);}
         // His shoulders, fingers and jaw begin to move on their own: the change's first twitches.
         if(c>=350)d.change(Math.min(.08F,(c-350)/5000F));
+        // Don't begin the dance dialogue while he is still making his way back.
+        // A brief obstruction delays the script, not the physical walk.
+        if(c==519&&!near(d,b,ClubSite.FLOOR_MID,1.35)&&t.getInt("FloorWait")<400){
+            t.putInt("FloorWait",t.getInt("FloorWait")+1);t.putInt("Clock",518);return;
+        }
         if(c>=520&&c<=700&&(c-520)%60==0){var w=GoodNightTexts.GOOD[(c-520)/60];line(group,b,dr,w[0],w[1]);if(w[0].equals(GoodNightTexts.RUTH)&&ruth!=null)ruth.say(w[0],w[1]);}
         if(c>=760&&near(d,b,ClubSite.FLOOR_MID,2)){d.getNavigation().stop();d.act(DanielEntity.BACK);if(ruth!=null){ruth.gesture(GoodNightPeople.REACH);}}
         if(c==820)line(group,b,dr,GoodNightTexts.DANIEL,GoodNightTexts.BACK);

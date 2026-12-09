@@ -45,10 +45,14 @@ final class LowryDay {
 
     /** A reader lying down: the day's next event, if one is still to come, brought on now. True when it was. */
     static boolean bringOn(ServerLevel l,UntilEvening.Run r){
-        int hour=next(r);if(hour<0)return false;
-        // Something already under way (a meal, a carrying, a beating, a cutting) plays out first: the reader is up for it, and the day
-        // goes on to the next event only once it is over, so nothing that waits on it (the settling waits on the meal) slips by.
-        if(underWay(r))return true;
+        if(!r.bayDown||r.nightAt>=0||r.day>=UntilEvening.LAST)return false;
+        int hour=next(r);
+        // A due meal or choice cannot disappear from the schedule merely because its nominal hour was missed.
+        boolean meal=LowryMeal.due(r),pick=LowryPick.due(r);
+        if(underWay(r)||r.readerAsk)return true;
+        if(meal&&(hour<0||hour>=LowryMeal.CUT_AT)){r.mealNow=true;UntilEvening.save(l,r);return true;}
+        if(pick&&(hour<0||hour>=LowryPick.PICK_AT)){r.pickNow=true;UntilEvening.save(l,r);return true;}
+        if(hour<0)return false;
         if(hour>r.dayT()){r.dayStart=r.now-hour;UntilEvening.save(l,r);UntilEvening.send(l,r);}
         return true;
     }

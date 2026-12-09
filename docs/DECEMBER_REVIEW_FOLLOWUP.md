@@ -32,3 +32,6 @@ Do not mark visual or live-play acceptance as passed from static inspection or s
 - Added a native crate-destination occupancy case, a blocked moving-pad case, and a three-player leaderboard regression. Starward reads actual saved platforms rather than a stale cache, and skips unloaded lanes. Existing rapid cage-push behavior is preserved for compatibility.
 
 - Daniel's prodrome now explicitly releases him from the chair and walks him to the dance floor following the seated heightened-senses/glass-catching sequence, before resuming the partner dance. Added a regression requiring observed upright aisle movement, floor arrival before dialogue, and the coat left on the chair.
+
+## CI repair after 7fa391c
+The two runs compiled but reported late floor arrival, a furniture fixture that teleported through a partition, a rules-card text mismatch and native font overflow, and a skipped Lowry killing. The personal-client job separately failed to download Gson (Maven HTTP 429). The follow-up gives Daniel a collision-checked central aisle route and holds dance dialogue briefly for arrival; shortens the rules card without removing ranked traversal; runs the furniture test along actual door/stair geometry and improves breadcrumb recovery; and prioritizes owed Lowry events rather than losing them to an expired nominal hour. All corrections require new CI verification.

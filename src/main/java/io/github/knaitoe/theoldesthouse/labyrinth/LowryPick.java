@@ -87,7 +87,7 @@ public final class LowryPick {
      * no meal under way, the day's choice. */
     static void tick(ServerLevel l,UntilEvening.Run r){
         due(l,r);
-        if(!r.bayDown||r.nightAt>=0||r.dayT()>=UntilEvening.DAY_LENGTH){if(r.readerAsk)unanswered(l,r);return;}
+        if(!r.bayDown||r.nightAt>=0||r.dayT()>=UntilEvening.DAY_LENGTH&&!r.pickNow&&!r.readerAsk){if(r.readerAsk)unanswered(l,r);return;}
         if(r.readerAsk){waiting(l,r);return;}
         if(r.pickDay>=r.day||r.day>=UntilEvening.LAST){r.pickNow=false;return;}
         if(r.stage<FROM_STAGE||!r.pickNow&&r.dayT()<PICK_AT||LowryMeal.underWay(r))return;
