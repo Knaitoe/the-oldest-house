@@ -175,6 +175,8 @@ public final class LowryTheft {
     /** Who beat the last thief seen, strongest first. */
     public static int[] lastBy(BlockPos b){var r=UntilEvening.run(b);return r==null?new int[0]:r.lastBy.clone();}
     /** The day index of the last day's theft, done or passed over; -1 before any. */
+    /** The day's theft taken as already done, for a test that steps the day past its hour. */
+    public static void doneToday(BlockPos b){var r=UntilEvening.run(b);if(r!=null)r.stole=r.day;}
     public static int stoleOn(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.stole;}
     /** The box emptied. */
     public static void empty(BlockPos b){var r=UntilEvening.run(b);if(r!=null&&r.box!=null)r.box.clearContent();}

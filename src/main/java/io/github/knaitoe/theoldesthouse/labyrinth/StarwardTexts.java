@@ -10,14 +10,17 @@ public final class StarwardTexts {
     /** The door's line in the House. */
     public static final String HINT="Same suit, no line to hold you. Run it as fast as you like.";
     public static final String WELCOME="The suit again, and no line to haul on this time. Out through the hatch, along the course to the deck at the far end. The clock starts when you leave the ledge.";
-    public static final String RULES="STARWARD\n1. The clock starts when you step off the ledge.\n2. Clip on at each lit pad. If you fall, the line brings you back to your last clip, and the clock keeps running.\n3. The wreckage drifts. Time your jump.\n4. Run to jump farther.\n5. The clock stops on the far deck. The clip there brings you back to the start.";
+    /** The card's rules over two pages, each short enough for a page of the book; {@link #RULES} is both, for the chat. */
+    public static final String RULES_1="STARWARD\n1. The clock starts when you step off the ledge.\n2. Clip on at each lit pad. If you fall, the line brings you back to your last clip, and the clock keeps running.";
+    public static final String RULES_2="3. The wreckage drifts. Time your jump.\n4. Run to jump farther.\n5. The clock stops on the far deck. The clip there brings you back to the start.";
+    public static final String RULES=RULES_1+"\n"+RULES_2;
     public static final String FELL="The line snaps tight and reels you back.";
     public static final String ALREADY="You're already clipped on here.";
     public static final String AGAIN="Back on the ledge. The clock starts when you step off.";
 
     /** The card on the dock's wall, as a paper to carry: the rules. */
     public static ItemStack source(){
-        return HouseWriting.book("The course card","Starward",List.of(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,RULES)));
+        return HouseWriting.book("The course card","Starward",List.of(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,RULES_1),HouseWriting.page(HouseWriting.WritingStyle.PLAIN,RULES_2)));
     }
     /** A time in ticks as minutes, seconds and tenths: 1:04.3. */
     public static String time(int ticks){int tenths=ticks/2;return (tenths/600)+":"+String.format(java.util.Locale.ROOT,"%02d",(tenths/10)%60)+"."+(tenths%10);}
