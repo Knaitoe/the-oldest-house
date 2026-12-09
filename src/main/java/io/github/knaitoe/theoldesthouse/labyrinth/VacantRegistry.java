@@ -30,8 +30,10 @@ public final class VacantRegistry {
     public static final DeferredItem<Item> PIECE=ITEMS.registerSimpleItem("vacant_piece",new Item.Properties().stacksTo(1));
     private static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> TYPES=DeferredRegister.create(Registries.ENTITY_TYPE,TheOldestHouse.MOD_ID);
     /** 0.4.811: the piece out in the world, full size, while someone has hold of it (VacantPiece). */
+    // The carried piece uses a player-width collision core so it can clear an open vanilla door.
+    // The renderer still draws the full furniture model; solid walls remain collidable.
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>,net.minecraft.world.entity.EntityType<VacantPiece>> PIECE_ENTITY=TYPES.register("vacant_piece",
-        ()->net.minecraft.world.entity.EntityType.Builder.<VacantPiece>of(VacantPiece::new,net.minecraft.world.entity.MobCategory.MISC).sized(.8F,.8F).clientTrackingRange(10).updateInterval(1).noSave().build("vacant_piece"));
+        ()->net.minecraft.world.entity.EntityType.Builder.<VacantPiece>of(VacantPiece::new,net.minecraft.world.entity.MobCategory.MISC).sized(.6F,.8F).clientTrackingRange(10).updateInterval(1).noSave().build("vacant_piece"));
     private VacantRegistry(){}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);TYPES.register(bus);}
 }

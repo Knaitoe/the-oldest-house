@@ -10,14 +10,16 @@ public final class StarwardTexts {
     /** The door's line in the House. */
     public static final String HINT="Same suit, no line to hold you. Run it as fast as you like.";
     public static final String WELCOME="The suit again, and no line to haul on this time. Out through the hatch, along the course to the deck at the far end. The clock starts when you leave the ledge.";
-    public static final String RULES="STARWARD\n1. The clock starts when you step off the ledge.\n2. Visit every lit pad in order to rank. Clip on to save your place. A fall costs time.\n3. The wreckage drifts. Time your jump.\n4. Run to jump farther.\n5. Finish on the far deck. Its clip returns you to the start.";
+    public static final String RULES_1="STARWARD\n1. The clock starts when you step off the ledge.\n2. Visit every lit pad in order to rank. Clip on to save your place (optional). A fall costs time."; 
+    public static final String RULES_2="3. The wreckage drifts. Time your jump.\n4. Run to jump farther.\n5. Finish on the far deck. Its clip returns you to the start."; 
+    public static final String RULES=RULES_1+"\n"+RULES_2;
     public static final String FELL="The line snaps tight and reels you back.";
     public static final String ALREADY="You're already clipped on here.";
     public static final String AGAIN="Back on the ledge. The clock starts when you step off.";
 
     /** The card on the dock's wall, as a paper to carry: the rules. */
     public static ItemStack source(){
-        return HouseWriting.book("The course card","Starward",List.of(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,RULES)));
+        return HouseWriting.book("The course card","Starward",List.of(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,RULES_1),HouseWriting.page(HouseWriting.WritingStyle.PLAIN,RULES_2)));
     }
     /** A time in ticks as minutes, seconds and tenths: 1:04.3. */
     public static String time(int ticks){int tenths=ticks/2;return (tenths/600)+":"+String.format(java.util.Locale.ROOT,"%02d",(tenths/10)%60)+"."+(tenths%10);}

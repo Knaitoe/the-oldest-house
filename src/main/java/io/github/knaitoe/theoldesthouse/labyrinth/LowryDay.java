@@ -49,7 +49,10 @@ final class LowryDay {
         int hour=next(r);
         // A due meal or choice cannot disappear from the schedule merely because its nominal hour was missed.
         boolean meal=LowryMeal.due(r),pick=LowryPick.due(r);
-        if(underWay(r)||r.readerAsk)return true;
+        // An active carry alone does not keep the reader awake. Only another event still owed does.
+        if(r.readerAsk)return true;
+        if(hour<0&&!meal&&!pick)return false;
+        if(underWay(r))return true;
         if(meal&&(hour<0||hour>=LowryMeal.CUT_AT)){r.mealNow=true;UntilEvening.save(l,r);return true;}
         if(pick&&(hour<0||hour>=LowryPick.PICK_AT)){r.pickNow=true;UntilEvening.save(l,r);return true;}
         if(hour<0)return false;

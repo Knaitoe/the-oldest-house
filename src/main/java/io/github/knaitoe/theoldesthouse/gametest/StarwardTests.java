@@ -94,8 +94,10 @@ public final class StarwardTests {
         h.assertTrue(LiteraryRooms.isLiterary(P)&&LiteraryRooms.outside(P)&&P.kind()==LabyrinthPlace.Kind.RECURRING,"a course outside that keeps being dealt");
         h.assertTrue(!SceneInstances.copyable(P),"one course, shared by everyone who comes through its door");
         h.assertTrue(LiteraryRooms.source(P).equals(StarwardCourse.CARD)&&LiteraryRooms.ending(P).equals(StarwardCourse.AGAIN_CLIP),"its card and its end");
-        var text=String.join(" ",LiteraryTexts.source(P).get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(pg->pg.raw().getString()).toList());
-        h.assertTrue(text.contains("clock starts")&&text.contains("Clip on"),"the card's rules: "+text);
+        var pages=LiteraryTexts.source(P).get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT).pages();
+        h.assertTrue(pages.size()==2,"the course card is split over two pages");
+        var text=String.join(" ",pages.stream().map(pg->pg.raw().getString()).toList());
+        h.assertTrue(text.contains("clock starts")&&text.contains("Clip on")&&text.contains("optional")&&text.contains("in order to rank"),"the card's rules: "+text);
         h.assertTrue(LiteraryTexts.hint(P)!=null,"a hint on the door");
         var d=new LabyrinthData();var id=UUID.randomUUID();
         h.assertTrue(!Starward.dealable(d,id),"not dealt before Tether is finished");
