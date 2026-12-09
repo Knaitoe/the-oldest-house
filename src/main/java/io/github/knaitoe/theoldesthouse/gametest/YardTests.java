@@ -32,7 +32,7 @@ public final class YardTests {
         var f=new LiteraryTests.Fixture(h);active=f;var place=YardRooms.TURNAROUND;var b=f.base(place);var l=f.out;
         var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(l,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));
         var p=NativeTestPlayers.survival(h,"yard_reader");f.players.add(p);
-        int[] seen={-1000};
+        int[] seen={-1000};boolean[] traffic={false};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the yard is resident"))
             .thenExecute(()->{
                 h.assertTrue(place.isGray()&&NovelRooms.outside(place)&&!place.isVignette(),"an outdoor connector, not a story");
@@ -63,7 +63,9 @@ public final class YardTests {
             .thenWaitUntil(()->h.assertTrue(l.getBrightness(LightLayer.BLOCK,b.offset(YardRooms.BULB_AT).below())>=12,"the bulb is lit"))
             .thenWaitUntil(()->h.assertTrue(l.getBrightness(LightLayer.BLOCK,b.offset(-6,2,-25))>=8&&l.getBrightness(LightLayer.BLOCK,b.offset(-6,2,-28))<l.getBrightness(LightLayer.BLOCK,b.offset(-6,2,-24)),
                 "the woods ahead are lit, the light thinning with distance: "+l.getBrightness(LightLayer.BLOCK,b.offset(-6,2,-24))+" "+l.getBrightness(LightLayer.BLOCK,b.offset(-6,2,-25))+" "+l.getBrightness(LightLayer.BLOCK,b.offset(-6,2,-28))))
-            .thenWaitUntil(()->h.assertTrue(NativeTestPlayers.sounds(p).stream().anyMatch(s->s.getSound().value()==PuzzleRegistry.YARD_IDLE.get()),"the engine idles, heard on the apron"))
+            // A car can pass while the idle is listened for; what is drained here is kept, so its sound is not lost to the check below.
+            .thenWaitUntil(()->{var heard=NativeTestPlayers.sounds(p);if(heard.stream().anyMatch(s->s.getSound().value()==PuzzleRegistry.YARD_TRAFFIC.get()))traffic[0]=true;
+                h.assertTrue(heard.stream().anyMatch(s->s.getSound().value()==PuzzleRegistry.YARD_IDLE.get()),"the engine idles, heard on the apron");})
             .thenExecute(()->YardRooms.nextCar=l.getGameTime())
             .thenWaitUntil(()->{
                 h.assertTrue(YardRooms.sweep!=-1000&&YardRooms.sweep>0&&l.getBlockState(b.offset(YardRooms.sweep,YardRooms.SWEEP_Y,YardRooms.SWEEP_Z)).is(Blocks.LIGHT),"a car passes beyond the trees, its light on the crowns");
@@ -71,7 +73,7 @@ public final class YardTests {
             .thenWaitUntil(()->h.assertTrue(YardRooms.sweep==-1000,"and passes"))
             .thenExecute(()->{
                 for(int x=-20;x<=48;x++)h.assertTrue(!l.getBlockState(b.offset(x,YardRooms.SWEEP_Y,YardRooms.SWEEP_Z)).is(Blocks.LIGHT),"its light leaves nothing behind at x "+x);
-                h.assertTrue(NativeTestPlayers.sounds(p).stream().anyMatch(s->s.getSound().value()==PuzzleRegistry.YARD_TRAFFIC.get()),"heard going by");})
+                h.assertTrue(traffic[0]||NativeTestPlayers.sounds(p).stream().anyMatch(s->s.getSound().value()==PuzzleRegistry.YARD_TRAFFIC.get()),"heard going by");})
             .thenSucceed();
     }
 }
