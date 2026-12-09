@@ -103,6 +103,8 @@ public final class GoodNightOutTests {
     @AfterBatch(batch="good_night_thrown") public static void done22(ServerLevel l){close();}
     @AfterBatch(batch="good_night_search") public static void done23(ServerLevel l){close();}
     @AfterBatch(batch="good_night_late") public static void done24(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_pounce") public static void done25(ServerLevel l){close();}
+    @AfterBatch(batch="good_night_torn") public static void done26(ServerLevel l){close();}
 
     /** The place, its card and its account, its door, the depth it is dealt from, and a hint that gives nothing away. */
     @GameTest(template="empty",batch="good_night_wired",timeoutTicks=400)
@@ -461,7 +463,8 @@ public final class GoodNightOutTests {
     public static void itWindsUpAndChargesOnItsOwn(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};boolean[] charged={false};String[] why={""};
         built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_charge",P)).thenIdle(10))
-            .thenExecute(()->{var d=daniel(f);put(f,d,.5,-21);d.setYRot(0);stand(p[0],.5,-7.5);p[0].setInvulnerable(true);})
+            // 0.4.813: the reader its only prey, so it does not go after Ruth or the bartender and spring on them instead.
+            .thenExecute(()->{alone(f);var d=daniel(f);put(f,d,.5,-21);d.setYRot(0);stand(p[0],.5,-7.5);p[0].setInvulnerable(true);})
             .thenWaitUntil(()->{var d=daniel(f);if(d!=null&&world(f).getInt("Clock")>300&&why[0].isEmpty())why[0]=("mind "+d.mind+" for "+d.mindTicks+" sees "+d.hasLineOfSight(p[0])+" at "+d.distanceTo(p[0])+" prey "+world(f).getInt("Prey")+" target "+d.target+" p "+p[0].position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" d "+d.position().subtract(Vec3.atLowerCornerOf(f.base(P))));if(d==null){var all=f.level(P).getEntitiesOfClass(DanielEntity.class,box(f).inflate(60));var t=world(f);h.assertTrue(false,"he is there: "+all.stream().map(e->e.position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" "+e.form()).toList()+" phase "+t.getInt("Phase")+" D="+t.getString("Daniel")+" killed "+t.getBoolean("Killed")+" gone "+t.getBoolean("Gone")+" at 300: "+why[0]);}if(d.mind==GoodNightBeast.WINDUP||d.mind==GoodNightBeast.CHARGE)charged[0]=true;
                 h.assertTrue(charged[0],"it winds up to charge, unprompted: mind "+d.mind+" for "+d.mindTicks+" sees "+d.hasLineOfSight(p[0])+" at "+d.distanceTo(p[0])+" prey "+world(f).getInt("Prey")+" target "+d.target+" p "+p[0].position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" creative "+p[0].isCreative()+" d "+d.position().subtract(Vec3.atLowerCornerOf(f.base(P))));}));
     }
@@ -482,10 +485,10 @@ public final class GoodNightOutTests {
 
     /** The owner: "Daniel should be able to break the bar itself too". Someone behind the bar is not safe there: it comes at the bar and
      *  tears it up, the glasses on it with it; what is left lies low, and the bar is put back whole with the room. */
-    @GameTest(template="empty",batch="good_night_bar",timeoutTicks=3000)
+    @GameTest(template="empty",batch="good_night_torn",timeoutTicks=3000)
     public static void itTearsUpTheBarToGetAtSomeoneBehindIt(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
-        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_bar",P)).thenIdle(10))
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_torn",P)).thenIdle(10))
             .thenExecute(()->{var d=dan(f);put(f,d,2.5,-16);d.setYRot(90);stand(p[0],-10.5,-16);p[0].setInvulnerable(true);
                 h.assertTrue(ClubBlock.is(at(f,new BlockPos(-9,1,-18)),ClubBlock.Kind.GLASSES),"glasses on the bar");})
             .thenWaitUntil(()->{boolean any=false;for(int g:ClubSite.BAR_GROUPS)any|=GoodNightOut.broken(world(f),g);stand(p[0],-10.5,-16);

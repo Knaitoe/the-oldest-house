@@ -170,7 +170,8 @@ public final class UntilEveningEatenTests {
             .thenExecute(()->{c[0].stopSleepInBed(true,true);h.assertTrue(UntilEveningDaysTests.use(f,c[0],-14,-169)&&!c[0].isSleeping(),"lying down brings it on");
                 // The hours gone by in a moment wear on everyone as hours do; the camp as it was set, for the settling.
                 var b=f.base(P);UntilEveningCarryTests.allStrong(b);UntilEveningCarryTests.strong(b,LowryPeople.RO,2);LowryHours.stage(b,4);})
-            .thenWaitUntil(()->{if(!c[0].isSleeping()&&LowryPick.picked(f.base(P))<0&&h.getTick()%30==0)UntilEveningDaysTests.use(f,c[0],-14,-169);
+            .thenWaitUntil(()->{if(!c[0].isSleeping()&&LowryPick.picked(f.base(P))<0&&h.getTick()%30==0){UntilEveningDaysTests.use(f,c[0],-14,-169);
+                    var b=f.base(P);UntilEveningCarryTests.allStrong(b);UntilEveningCarryTests.strong(b,LowryPeople.RO,2);LowryHours.stage(b,4);}
                 h.assertTrue(LowryPick.picked(f.base(P))==LowryPeople.RO||UntilEvening.day(f.base(P))!=5,"settled on, or the night");})
             .thenExecute(()->h.assertTrue(UntilEvening.day(f.base(P))==5&&LowryPick.picked(f.base(P))==LowryPeople.RO,"Ro settled on before the night: day "+UntilEvening.day(f.base(P))))
             .thenSucceed();
