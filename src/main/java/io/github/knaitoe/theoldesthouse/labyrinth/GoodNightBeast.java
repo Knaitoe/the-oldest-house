@@ -400,7 +400,7 @@ public final class GoodNightBeast {
         // In the air: whoever it passes through is struck once.
         var dir=d.charge;if(!d.onGround()&&d.mindTicks<GATHER+FLIGHT){var v=d.getDeltaMovement();double hv=Math.hypot(v.x,v.z);
             if(hv<.3)d.setDeltaMovement(dir.x*.3,v.y,dir.z*.3);}
-        for(var q:prey(l,b,t,group)){var e=q.entity();if(d.struck.contains(q.id())||e.distanceTo(d)>1.9)continue;d.struck.add(q.id());hit(l,b,t,group,d,q,POUNCE_HIT);}
+        for(var q:prey(l,b,t,group)){var e=q.entity();if(d.struck.contains(q.id())||e.distanceTo(d)>1.9||!d.hasLineOfSight(e))continue;d.struck.add(q.id());hit(l,b,t,group,d,q,POUNCE_HIT);}
         keepInside(d,b);
         return !(d.mindTicks>GATHER+2&&d.onGround())&&d.mindTicks<GATHER+FLIGHT;
     }
@@ -431,7 +431,7 @@ public final class GoodNightBeast {
         d.setDeltaMovement(dir.x*CHARGE_SPEED,d.getDeltaMovement().y,dir.z*CHARGE_SPEED);d.move(net.minecraft.world.entity.MoverType.SELF,d.getDeltaMovement());
         keepInside(d,b);
         // People in its way.
-        for(var p:prey(l,b,t,group)){var e=p.entity();if(d.struck.contains(p.id())||e.distanceTo(d)>1.6)continue;d.struck.add(p.id());
+        for(var p:prey(l,b,t,group)){var e=p.entity();if(d.struck.contains(p.id())||e.distanceTo(d)>1.6||!d.hasLineOfSight(e))continue;d.struck.add(p.id());
             if(hunting)hit(l,b,t,group,d,p,CHARGE_HIT);else knock(e,d,.8);}
         if(d.position().distanceTo(before)<.15&&!broke&&d.mindTicks>2){
             GoodNightOut.sound(group,d.position().add(0,1,0),SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,1F,.6F);d.setDeltaMovement(Vec3.ZERO);

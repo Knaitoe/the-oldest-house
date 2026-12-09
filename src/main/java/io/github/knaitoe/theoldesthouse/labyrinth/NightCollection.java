@@ -218,15 +218,15 @@ public final class NightCollection {
     }
     static List<Display.BlockDisplay> truck(ServerLevel l,CompoundTag t){
         var out=new ArrayList<Display.BlockDisplay>();var list=t.getList("Truck",Tag.TAG_STRING);
-        for(int i=0;i<list.size();i++){var e=l.getEntity(UUID.fromString(list.getString(i)));if(e instanceof Display.BlockDisplay d)out.add(d);else return List.of();}
+        for(int i=0;i<list.size();i++){var e=l.getEntity(UUID.fromString(list.getString(i)));if(e instanceof Display.BlockDisplay d)out.add(d);}
         return out;
     }
     /** The truck's pictures made where it stands, if they are not there; nothing is made where the street's entities are not loaded. */
     static List<Display.BlockDisplay> ensureTruck(ServerLevel l,BlockPos b,CompoundTag t){
         var have=truck(l,t);if(have.size()==PARTS.size())return have;
-        for(var d:have)d.discard();
         double nose=t.getDouble("Nose");var at=origin(b,nose);var pos=BlockPos.containing(at);
         if(!l.isLoaded(pos)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos)))return List.of();
+        for(var d:have)d.discard();
         var ids=new ListTag();var out=new ArrayList<Display.BlockDisplay>();
         for(int i=0;i<PARTS.size();i++){var p=PARTS.get(i);var state=(i==PANEL0||i==PANEL1)&&t.getBoolean("AtStop")?Blocks.AIR.defaultBlockState():p.state();
             var d=display(l,state,at,new Vector3f((float)(p.x0()-5),(float)p.y0(),(float)(p.z0()+4.5)),new Quaternionf(),new Vector3f((float)(p.x1()-p.x0()),(float)(p.y1()-p.y0()),(float)(p.z1()-p.z0())),12F,4F);
@@ -288,7 +288,7 @@ public final class NightCollection {
             if(empty>=RESET){world(s,SceneReset.due(l,street(b),t,()->reset(l,b,t))?new CompoundTag():t);return;}world(s,t);return;}
         if(SceneReset.pending(t)){
             // Put back before anyone plays on; until the whole site is loaded, the scene waits.
-            if(SceneReset.ready(l,street(b))){reset(l,b,t);world(s,new CompoundTag());for(var q:group){var own=own(q);arrive(q,b,own);save(q,own);}}
+            if(SceneReset.readyForReaders(l,street(b))){reset(l,b,t);world(s,new CompoundTag());for(var q:group){var own=own(q);arrive(q,b,own);save(q,own);}}
             return;}
         t.putInt("Empty",0);
         if(!t.getBoolean("Gone"))truckStep(l,b,t,group,tick);

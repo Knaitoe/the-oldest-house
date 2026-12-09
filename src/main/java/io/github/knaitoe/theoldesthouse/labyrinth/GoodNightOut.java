@@ -114,8 +114,8 @@ public final class GoodNightOut {
         if(b==null)return;var t=world(p.server);
         if(!t.contains("Base")||t.getInt("Phase")==0){var l=p.serverLevel();for(var d:l.getEntitiesOfClass(DanielEntity.class,area(b)))d.discard();for(var a:l.getEntitiesOfClass(LiteraryActor.class,area(b),GoodNightPeople::is))a.discard();GoodNightPeople.clearAll();
             for(var f:l.getEntitiesOfClass(DanielFace.class,area(b)))f.discard();
-            t.putInt("Phase",SOCIAL);t.putInt("Clock",0);t.putInt("Round",t.getInt("Round")+1);t.putString("Coat","worn");}
-        t.putLong("Base",b.asLong());t.putInt("Empty",0);own.putBoolean("Met",true);own.putInt("MetPhase",t.getInt("Phase"));
+            t.putInt("Phase",SOCIAL);t.putInt("Clock",0);beginRound(t);t.putString("Coat","worn");}
+        run(t);t.putLong("Base",b.asLong());t.putInt("Empty",0);own.putBoolean("Met",true);own.putInt("MetPhase",t.getInt("Phase"));
         world(p.server,t);
     }
     public static BlockPos account(){return ClubSite.ENDING;}
@@ -131,9 +131,9 @@ public final class GoodNightOut {
             world(s,t);return;}
         if(SceneReset.pending(t)){
             // Put back before anyone plays on; until the whole site is loaded, the scene waits.
-            if(SceneReset.ready(l,area(b))){reset(l,b,t);world(s,new CompoundTag());for(var q:group){var own=own(q);arrive(q,b,own);save(q,own);}}
+            if(SceneReset.readyForReaders(l,area(b))){reset(l,b,t);world(s,new CompoundTag());for(var q:group){var own=own(q);arrive(q,b,own);save(q,own);}}
             return;}
-        t.putInt("Empty",0);
+        run(t);t.putInt("Empty",0);
         int phase=t.getInt("Phase"),c=t.getInt("Clock")+1;t.putInt("Clock",c);t.putInt("Total",t.getInt("Total")+1);
         var d=daniel(l,b,t,true);
         switch(phase){
@@ -465,8 +465,11 @@ public final class GoodNightOut {
         var t=world(p.server);var l=p.serverLevel();var s=l.getBlockState(b.offset(rel));int phase=t.getInt("Phase");
         // The crates in front of the service door: dragged aside, loudly.
         for(int i=0;i<ClubSite.CRATES.length;i++)if(ClubSite.GROUPS.get(ClubSite.CRATE_GROUPS.get(i)).cells().contains(rel)&&ClubBlock.is(s,ClubBlock.Kind.CRATE)&&ClubBlock.stage(s)==0){
+            var crate=ClubBlock.of(ClubBlock.Kind.CRATE,Direction.NORTH);BlockPos dest=null;
+            for(var a:ClubSite.ASIDE){var at=b.offset(a);if(l.getBlockState(at).isAir()&&!Occupancy.traps(l,at,crate)){dest=at;break;}}
+            if(dest==null){cue(p,"There is no room to move it.");return true;}
             int g=ClubSite.CRATE_GROUPS.get(i);for(var cell:ClubSite.GROUPS.get(g).cells())l.setBlock(b.offset(cell),Blocks.AIR.defaultBlockState(),3);groupStage(t,g,2);
-            for(var a:ClubSite.ASIDE)if(l.getBlockState(b.offset(a)).isAir()){l.setBlock(b.offset(a),ClubBlock.of(ClubBlock.Kind.CRATE,Direction.NORTH),3);break;}
+            l.setBlock(dest,crate,3);
             heard(p,p.position(),SoundEvents.WOOD_BREAK,SoundSource.BLOCKS,.9F,.7F);for(var q:group(p.server,b))if(q!=p)heard(q,Vec3.atCenterOf(b.offset(rel)),SoundEvents.WOOD_BREAK,SoundSource.BLOCKS,.9F,.7F);
             noise(l,b,t,Vec3.atCenterOf(rel),14);cue(p,serviceClear(l,b)?GoodNightTexts.CRATES_CLEAR:GoodNightTexts.CRATE);world(p.server,t);return true;}
         // The pans: a noise to draw him.
@@ -478,7 +481,7 @@ public final class GoodNightOut {
             l.setBlock(b.offset(rel),ClubBlock.of(ClubBlock.Kind.CHAIR,Direction.EAST),3);takeCoat(p,t,own,GoodNightTexts.JACKET);world(p.server,t);return true;}
         if(ClubBlock.is(s,ClubBlock.Kind.COAT)){l.setBlock(b.offset(rel),Blocks.AIR.defaultBlockState(),3);takeCoat(p,t,own,GoodNightTexts.JACKET_FLOOR);world(p.server,t);return true;}
         // A table turned over for cover, once things have started.
-        if(ClubBlock.is(s,ClubBlock.Kind.TABLE)&&ClubBlock.stage(s)==0&&phase>=TRANSFORM){int g=ClubSite.at(rel);if(g>=0){ClubSite.overturn(l,b,g,p.getDirection());groupStage(t,g,1);
+        if(ClubBlock.is(s,ClubBlock.Kind.TABLE)&&ClubBlock.stage(s)==0&&phase>=TRANSFORM){int g=ClubSite.at(rel);if(g>=0){var at=b.offset(ClubSite.GROUPS.get(g).at());var turned=ClubBlock.of(ClubBlock.Kind.TABLE,p.getDirection(),1);if(Occupancy.traps(l,at,turned)){cue(p,"Someone is in the way.");return true;}ClubSite.overturn(l,b,g,p.getDirection());groupStage(t,g,1);
             heard(p,p.position(),SoundEvents.WOOD_FALL,SoundSource.BLOCKS,.8F,.8F);noise(l,b,t,Vec3.atCenterOf(rel),8);cue(p,GoodNightTexts.TURN_TABLE);world(p.server,t);return true;}}
         return false;
     }
@@ -498,13 +501,16 @@ public final class GoodNightOut {
     }
     /** Tonight's jacket. */
     public static ItemStack coat(CompoundTag t){return club(coat(),t);}
+    /** Unique even when the entire shared record is cleared. Legacy items are not accepted as tonight\'s. */
+    public static void beginRound(CompoundTag t){t.putString("Run",UUID.randomUUID().toString());}
+    static String run(CompoundTag t){if(t.getString("Run").isEmpty())beginRound(t);return t.getString("Run");}
     /** One of the club's own things (the jacket, the receipt, a drink), marked with the evening it came from: the club put back takes
      *  these and nothing else, and a jacket from another evening is only a jacket. */
     public static ItemStack club(ItemStack s,CompoundTag t){var d=s.get(DataComponents.CUSTOM_DATA);var tag=d==null?new CompoundTag():d.copyTag();
-        tag.putBoolean(CLUB_TAG,true);tag.putInt(ROUND_TAG,t.getInt("Round"));s.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));return s;}
+        tag.putBoolean(CLUB_TAG,true);tag.putString(ROUND_TAG,run(t));s.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));return s;}
     public static boolean isClub(ItemStack s){var d=s.get(DataComponents.CUSTOM_DATA);return d!=null&&(d.copyTag().getBoolean(CLUB_TAG)||d.copyTag().getBoolean(COAT_TAG));}
     /** His jacket from this evening. */
-    public static boolean tonight(ItemStack s,CompoundTag t){var d=s.get(DataComponents.CUSTOM_DATA);return isCoat(s)&&d.copyTag().getInt(ROUND_TAG)==t.getInt("Round")&&t.getInt("Round")>0;}
+    public static boolean tonight(ItemStack s,CompoundTag t){var d=s.get(DataComponents.CUSTOM_DATA);return isCoat(s)&&!t.getString("Run").isEmpty()&&t.getString("Run").equals(d.copyTag().getString(ROUND_TAG));}
     public static boolean isCoat(ItemStack s){var d=s.get(DataComponents.CUSTOM_DATA);return d!=null&&d.copyTag().getBoolean(COAT_TAG);}
     /** Holding the jacket out, or wearing it. */
     public static boolean withCoat(ServerPlayer p){var t=world(p.server);return tonight(p.getMainHandItem(),t)||tonight(p.getOffhandItem(),t)||tonight(p.getItemBySlot(EquipmentSlot.CHEST),t);}
@@ -516,7 +522,7 @@ public final class GoodNightOut {
             if(phase<=PRODROME&&GoodNightPeople.state(t,GoodNightPeople.RUTH)==GoodNightPeople.EVENING){
                 if(phase==PRODROME){say(p,GoodNightTexts.RUTH,GoodNightTexts.R_WORRY);return;}
                 Talk.begin(p,TALK_RUTH,GoodNightTexts.RUTH);Talk.line(p,GoodNightTexts.RUTH,GoodNightTexts.R_HELLO);own.putBoolean("Talked",true);familiar(t,p);t.putBoolean("Engaged",true);world(p.server,t);
-                int round=t.getInt("Round");
+                String round=run(t);
                 Talk.ask(p,Talk.reply(GoodNightTexts.R_DANCE,q->{Talk.close(q);if(!still(q,round,a))return;
                     // Already dancing with someone else: they wait their turn.
                     var w0=world(q.server);if(!w0.getString("DancingWith").isEmpty()&&!w0.getString("DancingWith").equals(q.getStringUUID())&&w0.getInt("DanceUntil")>w0.getInt("Total")){say(q,GoodNightTexts.RUTH,GoodNightTexts.R_TURN);return;}
@@ -538,7 +544,7 @@ public final class GoodNightOut {
                 if(phase==PRODROME){Talk.end(p);return;}
                 // Daniel's tab: one each, the reader's first, whoever they are; after that, last orders have gone.
                 if(own(p).getBoolean("OnDaniel")){Talk.line(p,GoodNightTexts.BAR,GoodNightTexts.B_HAD);Talk.end(p);return;}
-                int round=t.getInt("Round");
+                String round=run(t);
                 Talk.ask(p,order(round,a,GoodNightTexts.B_BITTER,GoodNightTexts.BITTER),order(round,a,GoodNightTexts.B_RED,GoodNightTexts.RED),
                     order(round,a,GoodNightTexts.B_GIN,GoodNightTexts.GIN),
                     order(round,a,GoodNightTexts.B_WOLF,GoodNightTexts.GREY_WOLF),
@@ -551,13 +557,13 @@ public final class GoodNightOut {
         say(p,GoodNightTexts.GUEST,"Lovely evening. Goodnight, love.");
     }
     /** Whether a reply made in conversation still holds: the same evening, not yet turned, the one spoken to alive and in reach. */
-    static boolean still(ServerPlayer q,int round,net.minecraft.world.entity.Entity who){
+    static boolean still(ServerPlayer q,String round,net.minecraft.world.entity.Entity who){
         var t=world(q.server);
-        boolean ok=q.isAlive()&&base(q)!=null&&t.getInt("Round")==round&&t.getInt("Phase")<PRODROME&&who.isAlive()&&who.level()==q.level()&&who.distanceTo(q)<=TALK_REACH;
+        boolean ok=q.isAlive()&&base(q)!=null&&round.equals(t.getString("Run"))&&!round.isEmpty()&&t.getInt("Phase")<PRODROME&&who.isAlive()&&who.level()==q.level()&&who.distanceTo(q)<=TALK_REACH;
         if(!ok)cue(q,GoodNightTexts.TOO_LATE);return ok;
     }
     /** A drink ordered at the bar: poured, and put on Daniel's tab. */
-    static Talk.Reply order(int round,net.minecraft.world.entity.Entity bar,String asked,String what){
+    static Talk.Reply order(String round,net.minecraft.world.entity.Entity bar,String asked,String what){
         return Talk.reply(asked,q->{if(!still(q,round,bar)){Talk.close(q);return;}if(own(q).getBoolean("OnDaniel")){Talk.close(q);return;}
             if(what.equals(GoodNightTexts.GREY_WOLF)){Talk.line(q,GoodNightTexts.BAR,GoodNightTexts.B_WOLF_IS);Talk.line(q,"",GoodNightTexts.B_SHAKE);}
             Talk.line(q,GoodNightTexts.BAR,GoodNightTexts.B_TAB);Talk.end(q);drink(q,what);});
@@ -584,7 +590,7 @@ public final class GoodNightOut {
         if(phase==PRODROME){say(p,GoodNightTexts.DANIEL,GoodNightTexts.D_HOT);return;}
         Talk.begin(p,TALK_DANIEL,GoodNightTexts.DANIEL);Talk.line(p,GoodNightTexts.DANIEL,GoodNightTexts.D_HELLO);
         var own=own(p);own.putBoolean("Talked",true);save(p,own);edit(p.server,w->{w.putBoolean("Engaged",true);familiar(w,p);});
-        int round=t.getInt("Round");
+        String round=run(t);
         Talk.ask(p,Talk.reply(GoodNightTexts.D_WHAT,q->{Talk.close(q);if(still(q,round,d))say(q,GoodNightTexts.DANIEL,GoodNightTexts.D_NOTHING);}),
             Talk.reply(GoodNightTexts.D_DRINK,q->{Talk.close(q);if(!still(q,round,d))return;say(q,GoodNightTexts.DANIEL,GoodNightTexts.D_BOUGHT);if(own(q).getBoolean("OnDaniel")){say(q,GoodNightTexts.BAR,GoodNightTexts.B_HAD);return;}drink(q,GoodNightTexts.GREY_WOLF);}),
             Talk.reply(GoodNightTexts.D_DANCE,q->{Talk.close(q);if(still(q,round,d))say(q,GoodNightTexts.DANIEL,GoodNightTexts.D_FEET);}),Talk.act(GoodNightTexts.D_LEAVE,Talk::close));

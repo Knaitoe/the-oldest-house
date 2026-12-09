@@ -161,6 +161,10 @@ public final class FireDoorsTests {
             h.assertTrue(f.open(0)&&!f.open(1),"the door behind with someone in it stays open; the clear one bangs");
             f.place(other,.5,2.5);f.doors(2,List.of(p));
             h.assertTrue(!f.open(0),"and it shuts once they are out of it");
+            FireDoors.act(f.level,f.base,f.room,0,p,ItemStack.EMPTY);f.doors(FireDoors.SWING,List.of());
+            f.place(other,.5,d0+.5);FireDoors.reset(f.level,f.base,f.room);
+            h.assertTrue(f.open(0),"reset waits for someone in the doorway");
+            f.place(other,.5,2.5);f.doors(2,List.of());h.assertTrue(!f.open(0),"reset door shuts when clear");
         });
     }
 

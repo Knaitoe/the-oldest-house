@@ -102,8 +102,8 @@ public class VacantPiece extends Entity {
         setDeltaMovement(getX()-was.x,onGround()?0:fall,getZ()-was.z);
         double moved=Math.hypot(getX()-was.x,getZ()-was.z),wanted=Math.min(len,PULL);
         if(wanted>.1&&moved<wanted*.25)stuck++;else if(position().distanceToSqr(c.position())<6)stuck=0;
-        // Caught on something its carrier has gone on past, or for too long: it comes free and is ahead of them again.
-        if(position().distanceToSqr(c.position())>SNAG*SNAG||stuck>=FREE){var at=hold(c,kind());setPos(at.x,Math.max(at.y,c.getY()),at.z);stuck=0;trail.clear();}
+        // Never teleport across a wall. Discard stale waypoints, then let normal collision-aware movement retry.
+        if(stuck>=FREE){if(!trail.isEmpty())trail.removeFirst();stuck=4;}
         float want=c.getYRot()+turn,yaw=getYRot();
         setYRot(yaw+Mth.clamp(Mth.wrapDegrees(want-yaw),-12,12));
     }

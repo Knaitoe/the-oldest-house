@@ -26,5 +26,15 @@ public final class SceneReset {
         if(ready(l,site)){reset.run();return true;}
         t.putBoolean(PENDING,true);return false;
     }
+    /** A returning reader may not load the whole site at low view distance. Refresh short-lived tickets only while a reset is needed. */
+    public static boolean readyForReaders(ServerLevel l,AABB site){
+        if(ready(l,site))return true;
+        int x0=SectionPos.blockToSectionCoord(site.minX),x1=SectionPos.blockToSectionCoord(site.maxX),z0=SectionPos.blockToSectionCoord(site.minZ),z1=SectionPos.blockToSectionCoord(site.maxZ);
+        for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
+            var chunk=new ChunkPos(x,z);
+            if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))l.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.POST_TELEPORT,chunk,2,0);
+        }
+        return false;
+    }
     public static boolean pending(CompoundTag t){return t.getBoolean(PENDING);}
 }

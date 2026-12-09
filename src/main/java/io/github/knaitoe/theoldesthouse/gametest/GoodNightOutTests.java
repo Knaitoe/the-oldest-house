@@ -536,8 +536,11 @@ public final class GoodNightOutTests {
             .thenIdle(2).thenExecute(()->{var dropped=f.level(P).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,p[0].getBoundingBox().inflate(3),e->GoodNightOut.isCoat(e.getItem()));
                 h.assertTrue(holds(p[0],GoodNightOut::isCoat)||!dropped.isEmpty(),"the jacket is somewhere: at their feet");
                 for(var e:dropped)e.discard();p[0].getInventory().clearContent();
-                var old=GoodNightOut.coat(world(f));var tag=old.get(DataComponents.CUSTOM_DATA).copyTag();tag.putInt(GoodNightOut.ROUND_TAG,world(f).getInt("Round")-1);
-                old.set(DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.of(tag));p[0].setItemInHand(InteractionHand.MAIN_HAND,old);
+                var first=world(f);var old=GoodNightOut.coat(first);
+                var next=new CompoundTag();GoodNightOut.beginRound(next);
+                h.assertFalse(GoodNightOut.tonight(old,next),"a new record cannot repeat the old evening");
+                GoodNightOut.edit(f.in.getServer(),GoodNightOut::beginRound);
+                p[0].setItemInHand(InteractionHand.MAIN_HAND,old);
                 h.assertFalse(GoodNightOut.withCoat(p[0]),"last evening's jacket is not his tonight");
                 p[0].setItemInHand(InteractionHand.MAIN_HAND,GoodNightOut.coat(world(f)));h.assertTrue(GoodNightOut.withCoat(p[0]),"tonight's is");
                 p[0].setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);}));

@@ -207,7 +207,7 @@ public final class OtherPlatform {
             if(empty>=RESET){world(s,SceneReset.due(l,station(b),t,()->reset(l,b))?new CompoundTag():t);return;}world(s,t);return;}
         if(SceneReset.pending(t)){
             // Put back before anyone plays on; until the whole site is loaded, the scene waits.
-            if(SceneReset.ready(l,station(b))){reset(l,b);world(s,new CompoundTag());for(var q:group){var own=own(q);arrive(q,b,own);save(q,own);}}
+            if(SceneReset.readyForReaders(l,station(b))){reset(l,b);world(s,new CompoundTag());for(var q:group){var own=own(q);arrive(q,b,own);save(q,own);}}
             return;}
         t.putInt("Empty",0);
         stale(s,t,group);

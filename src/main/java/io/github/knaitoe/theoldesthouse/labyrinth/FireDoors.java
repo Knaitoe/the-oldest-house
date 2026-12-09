@@ -92,7 +92,7 @@ public final class FireDoors {
     public static void reset(ServerLevel l,BlockPos b,CompoundTag room){
         for(var k:new ArrayList<>(room.getAllKeys()))room.remove(k);
         for(int i=0;i<DOORS.length;i++){
-            set(l,b,i,false,FireDoorBlock.Wedge.NONE);int d=DOORS[i];
+            shutWhenClear(l,b,room,i,false);int d=DOORS[i];
             HallwayVariants.set(l,b,BAY_X,0,d+5,WedgeStoreBlock.full(WedgeStoreBlock.Kind.BOX));
             HallwayVariants.set(l,b,BAY_X,0,d+4,WedgeStoreBlock.full(WedgeStoreBlock.Kind.EXTINGUISHER));
             HallwayVariants.set(l,b,BAY_X,0,d+3,WedgeStoreBlock.full(WedgeStoreBlock.Kind.CHAIR));

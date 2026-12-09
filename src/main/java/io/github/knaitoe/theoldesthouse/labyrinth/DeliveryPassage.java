@@ -197,7 +197,7 @@ public final class DeliveryPassage {
             l.playSound(null,lower,SoundEvents.CHAIN_HIT,SoundSource.BLOCKS,.6F,.6F);return;}
         var picture=s.getValue(DeliveryCageBlock.PICTURE);
         // Pushed again before it has arrived: the roll in hand ends here, and the next one starts from this cell.
-        var rolling=ROLLS.remove(lower);if(rolling!=null)rolling.seen().forEach(Entity::discard);
+        var rolling=ROLLS.get(lower);if(rolling!=null){p.displayClientMessage(Component.literal("Wait for the cage to stop."),true);return;}
         for(int y=0;y<=1;y++)HallwayVariants.set(l,b,cell.x(),y,cell.z(),HallwayVariants.air());
         place(l,b,target,picture,true);
         startRoll(l,lower,target.at(b,0),picture);
@@ -249,6 +249,8 @@ public final class DeliveryPassage {
     }
     /** A cage left undrawn with nothing rolling to it (the server stopped mid-roll) is drawn again; and stray rolls are cleared. */
     static void settle(ServerLevel l,BlockPos b){
+        var active=new HashSet<Entity>();for(var r:ROLLS.values())if(r.level()==l)active.addAll(r.seen());
+        for(var e:l.getEntities((Entity)null,new AABB(b).inflate(48),e->e.getTags().contains(ROLL_TAG)))if(!active.contains(e))e.discard();
         for(var c:trackCells())for(int y=0;y<=1;y++){var at=c.at(b,y);var st=l.getBlockState(at);
             if(DeliveryCageBlock.is(st)&&st.getValue(DeliveryCageBlock.ROLLING)&&!ROLLS.containsKey(c.at(b,0)))l.setBlock(at,st.setValue(DeliveryCageBlock.ROLLING,false),2);}
     }
@@ -283,7 +285,7 @@ public final class DeliveryPassage {
 
     /** The cells a reader can walk to from {@code from} with the cages where they are. */
     public static Set<Cell> reach(Set<Cell> cages,Cell from){
-        var seen=new HashSet<Cell>();var todo=new ArrayDeque<Cell>();seen.add(from);todo.add(from);
+        var seen=new HashSet<Cell>();if(!floor(from)||cages.contains(from))return seen;var todo=new ArrayDeque<Cell>();seen.add(from);todo.add(from);
         while(!todo.isEmpty()){var c=todo.poll();for(var d:Direction.Plane.HORIZONTAL){var n=c.step(d);if(floor(n)&&!cages.contains(n)&&seen.add(n))todo.add(n);}}
         return seen;
     }
@@ -297,23 +299,29 @@ public final class DeliveryPassage {
         var reach=reach(cages,from);if(reach.contains(goal))return true;if(moves<=0)return false;
         for(var c:cages)for(var d:Direction.Plane.HORIZONTAL){
             var to=c.step(d);if(!track(to)||cages.contains(to))continue;
-            var stand=reach.contains(c.step(d.getOpposite()))?c.step(d.getOpposite()):reach.contains(to.step(d))?to.step(d):null;if(stand==null)continue;
             var next=new HashSet<>(cages);next.remove(c);next.add(to);
-            if(within(next,stand,goal,moves-1))return true;
+            for(var stand:List.of(c.step(d.getOpposite()),to.step(d)))if(reach.contains(stand)&&within(next,stand,goal,moves-1))return true;
         }
         return false;
     }
     /** The same, for one reader standing at {@code from}: whether by their own pushing and pulling they can stand at {@code goal}. */
     public static boolean solvable(Set<Cell> start,Cell from,Cell goal,int limit){
-        var seen=new HashSet<Set<Cell>>();var todo=new ArrayDeque<Set<Cell>>();seen.add(start);todo.add(start);
-        while(!todo.isEmpty()&&seen.size()<limit){
-            var cages=todo.poll();var reach=reach(cages,from);if(reach.contains(goal))return true;
-            for(var c:cages)for(var d:Direction.Plane.HORIZONTAL){
-                var to=c.step(d);if(!track(to)||cages.contains(to))continue;
-                boolean push=reach.contains(c.step(d.getOpposite())),pull=reach.contains(to.step(d));
-                if(!push&&!pull)continue;
-                var next=new HashSet<>(cages);next.remove(c);next.add(to);
-                if(seen.add(next))todo.add(next);
+        record State(Set<Cell> cages,Set<Cell> region){}
+        var seen=new HashSet<State>();var todo=new ArrayDeque<State>();
+        var initial=new State(Set.copyOf(start),Set.copyOf(reach(start,from)));
+        seen.add(initial);todo.add(initial);
+        while(!todo.isEmpty()){
+            var state=todo.poll();if(state.region().contains(goal))return true;
+            for(var c:state.cages())for(var d:Direction.Plane.HORIZONTAL){
+                var to=c.step(d);if(!track(to)||state.cages().contains(to))continue;
+                var next=new HashSet<>(state.cages());next.remove(c);next.add(to);
+                // Push and pull can start in different regions after a cage divides a passage.
+                for(var stand:List.of(c.step(d.getOpposite()),to.step(d))){
+                    if(!state.region().contains(stand))continue;
+                    var n=new State(Set.copyOf(next),Set.copyOf(reach(next,stand)));
+                    if(seen.size()>=limit&&!seen.contains(n))continue;
+                    if(seen.add(n))todo.add(n);
+                }
             }
         }
         return false;
