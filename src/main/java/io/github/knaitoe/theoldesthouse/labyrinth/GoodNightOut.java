@@ -125,7 +125,7 @@ public final class GoodNightOut {
     public static void step(MinecraftServer s){
         var t=world(s);if(!t.contains("Base"))return;var b=BlockPos.of(t.getLong("Base"));
         var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null)return;var group=group(s,b);
-        if(group.isEmpty()){int empty=t.getInt("Empty")+1;t.putInt("Empty",empty);
+        if(group.isEmpty()){stopDepartedMusic(s,t,group);int empty=t.getInt("Empty")+1;t.putInt("Empty",empty);
             if(empty>=RESET){world(s,SceneReset.due(l,area(b),t,()->reset(l,b,t))?new CompoundTag():t);return;}
             var d=daniel(l,b,t,false);if(d!=null){d.getNavigation().stop();d.setDeltaMovement(Vec3.ZERO);}
             world(s,t);return;}
@@ -409,7 +409,8 @@ public final class GoodNightOut {
     static void music(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
         int phase=t.getInt("Phase");
         boolean hall=phase<=TRANSFORM,heavy=phase==RAMPAGE||phase==EUPHORIA&&t.getInt("Clock")>=GoodNightBeast.ROAR_AT;
-        if(phase>=BREACH||!hall&&!heavy){t.remove("Music");return;}
+        stopDepartedMusic(l.getServer(),t,group);
+        if(phase>=BREACH||!hall&&!heavy){if(t.contains("Music")){stopMusic(group,true);stopMusic(group,false);}t.remove("Music");return;}
         // Each reader's own loop, from when they came in (or the music turned): the tune is long, and nobody should stand in a silent
         // room waiting for somebody else's loop to come round. It plays to each of them alone, so their loops need not agree.
         int total=t.getInt("Total"),len=hall?HALL_PHRASE:PHRASE;var m=t.getCompound("Music");
@@ -424,6 +425,14 @@ public final class GoodNightOut {
             for(int k=0;k<ClubSite.SPEAKERS.length;k++){int g=ClubSite.SPEAKERS[k];if(broken(t,g))continue;var at=Vec3.atCenterOf(b.offset(ClubSite.GROUPS.get(g).at()).above());
                 if(q.position().distanceTo(at)<48)heard(q,at,GoodNightRegistry.music(k,hall),SoundSource.RECORDS,volume,1F);}}
         t.put("Music",m);
+    }
+    /** A reader who leaves should not carry a record of the club music into the next room. */
+    static void stopDepartedMusic(MinecraftServer s,CompoundTag t,List<ServerPlayer> group){
+        var m=t.getCompound("Music");
+        for(var id:new ArrayList<>(m.getAllKeys()))if(group.stream().noneMatch(q->q.getStringUUID().equals(id))){
+            var q=s.getPlayerList().getPlayer(UUID.fromString(id));if(q!=null){stopMusic(List.of(q),true);stopMusic(List.of(q),false);}m.remove(id);
+        }
+        if(t.contains("Music"))t.put("Music",m);
     }
     /** How many times the music has begun for a reader since it last began fresh for them. */
     public static int plays(CompoundTag t,ServerPlayer q){return t.getCompound("Music").getCompound(q.getStringUUID()).getInt("Plays");}
@@ -643,7 +652,7 @@ public final class GoodNightOut {
         for(var f:l.getEntitiesOfClass(DanielFace.class,area(b)))f.discard();
         GoodNightPeople.clearAll();ClubSite.put(l,b);
     }
-    public static void clearAll(){GoodNightPeople.clearAll();}
+    public static void clearAll(){GoodNightPeople.clearAll();GoodNightBeast.FEET.clear();}
     /** Test hook: the evening moved on to a phase at once. */
     public static void skipTo(MinecraftServer s,int phase){edit(s,t->{next(t,phase);if(phase>=PRODROME)t.putBoolean("Engaged",true);});}
 }

@@ -377,4 +377,29 @@ public final class NightCollectionTests {
     }
     @AfterBatch(batch="collection_rhythm") public static void rhythmDone(ServerLevel l){close();}
     @AfterBatch(batch="collection_panel_rhythm") public static void panelRhythmDone(ServerLevel l){close();}
+
+    @AfterBatch(batch="collection_truck_recovery") public static void truckRecoveryDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="collection_truck_recovery",timeoutTicks=3000)
+    public static void aParkedTruckRecoversWithoutDuplicateDisplays(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};int[] expected={0};
+        built(h,f,s->toStop(h,f,s.thenExecute(()->{p[0]=f.player("collection_truck_recovery",P);watch(p[0],0);}),0)
+            .thenWaitUntil(()->h.assertTrue(world(f).getList("Truck",Tag.TAG_STRING).size()>2,"truck exists"))
+            .thenExecute(()->{var l=f.level(P);var ids=world(f).getList("Truck",Tag.TAG_STRING);expected[0]=ids.size();
+                var part=l.getEntity(UUID.fromString(ids.getString(0)));h.assertTrue(part!=null,"first part exists");part.discard();})
+            .thenWaitUntil(()->{var l=f.level(P);var ids=world(f).getList("Truck",Tag.TAG_STRING);
+                h.assertTrue(ids.size()==expected[0],"complete display list");
+                for(int i=0;i<ids.size();i++)h.assertTrue(l.getEntity(UUID.fromString(ids.getString(i)))!=null,"display "+i+" present");
+                var all=l.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,box(f),e->e.getTags().contains("night_collection"));
+                h.assertTrue(all.size()==expected[0],"no surviving duplicate parts: "+all.size()+" expected "+expected[0]);}));
+    }
+    @AfterBatch(batch="collection_reset_ticket") public static void ticketDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="collection_reset_ticket",timeoutTicks=3000)
+    public static void aPendingResetCanLoadItsMissingChunk(GameTestHelper h){
+        var f=fixture(h);var l=f.level(P);var far=new AABB(28_999_984,80,28_999_984,28_999_985,81,28_999_985);
+        var t=new net.minecraft.nbt.CompoundTag();boolean[] ran={false};
+        h.startSequence().thenExecute(()->{t.putInt("Stop",4);h.assertTrue(!SceneReset.due(l,far,t,()->ran[0]=true)&&SceneReset.pending(t)&&!ran[0],"unloaded chunk defers reset");})
+            .thenWaitUntil(()->h.assertTrue(SceneReset.readyForReaders(l,far),"return tickets make the missing chunk resident"))
+            .thenExecute(()->h.assertTrue(SceneReset.due(l,far,t,()->ran[0]=true)&&ran[0]&&t.getInt("Stop")==4,"reset can now run against its preserved record"))
+            .thenSucceed();
+    }
 }

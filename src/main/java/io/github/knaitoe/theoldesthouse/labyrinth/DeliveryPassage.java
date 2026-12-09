@@ -212,7 +212,7 @@ public final class DeliveryPassage {
     }
     private static boolean occupied(ServerLevel l,BlockPos b,Cell c){
         var at=c.at(b,0);var box=new AABB(at.getX(),at.getY(),at.getZ(),at.getX()+1,at.getY()+2,at.getZ()+1);
-        return !l.getEntitiesOfClass(LivingEntity.class,box,e->!e.isSpectator()).isEmpty();
+        return !l.getEntities((Entity)null,box,e->!e.isSpectator()&&!e.getTags().contains(ROLL_TAG)&&(e instanceof LivingEntity||e instanceof net.minecraft.world.entity.vehicle.Boat||e instanceof net.minecraft.world.entity.vehicle.AbstractMinecart)).isEmpty();
     }
 
     /** A cage seen rolling: what is seen, where it is going, and how long it has been going. */

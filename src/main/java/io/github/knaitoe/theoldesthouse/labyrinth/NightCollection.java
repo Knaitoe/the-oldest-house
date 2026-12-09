@@ -313,6 +313,8 @@ public final class NightCollection {
                 t.putBoolean("AtStop",true);t.putDouble("Clock",0);t.putInt("Fired",0);t.putInt("Panels",0);t.putInt("Released",0);park(l,b,t,k);}
             return;
         }
+        // A parked truck can also lose an entity on reload; restore its visual assembly before the stop continues.
+        if(ensureTruck(l,b,t).size()!=PARTS.size())return;
         var script=SCRIPTS[k];
         voices(l,b,t,group,k);
         // A collector who comes back to an open panel shuts it, and looks at the reader for a full second.

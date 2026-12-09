@@ -23,3 +23,8 @@ Base: a0581f425d534c93223f02e8ca235db7b28deb92. Code changes require a green CI 
 - Pinehook: television footage, sound cue sync, faces and boat. Tether: tether connection at extreme look angles and in third person. Until Evening: group sleep and daily event order.
 
 Do not mark visual or live-play acceptance as passed from static inspection or successful compilation alone.
+
+## Additional follow-up
+- Added an unaccelerated Good Night Out phase-sequence GameTest, real reset-and-return jacket test, native line-of-sight contact regression, parked truck display recovery regression, and a missing-chunk ticket integration test. These are automated tests, not human visual judgments; CI must verify them.
+- Daniel now maintains his whimper for its intended duration, hops aside only in response to an actual look, and records visible recognition rather than merely nearby recognition. Club music stops for a departing reader.
+- Cages refuse to move into boats or minecarts as well as living bodies; parked trucks check their display assembly each tick.

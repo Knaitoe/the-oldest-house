@@ -447,14 +447,15 @@ public final class GoodNightOutTests {
     /** Nobody left in the club for two minutes: it is put back, with nobody in it and everything whole. */
     @GameTest(template="empty",batch="good_night_reset",timeoutTicks=3000)
     public static void theClubIsPutBackWhenEveryoneHasGone(GameTestHelper h){
-        var f=fixture(h);ServerPlayer[] p={null};
+        var f=fixture(h);ServerPlayer[] p={null};ItemStack[] jacket={null};
         built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_reset",P)).thenIdle(10))
             .thenExecute(()->{GoodNightOut.edit(f.in.getServer(),w->GoodNightBeast.smash(f.level(P),f.base(P),w,List.of(),ClubSite.TABLE_GROUP));f.level(P).setBlock(f.base(P).offset(ClubSite.TABLE),ClubBlock.of(ClubBlock.Kind.TABLE,Direction.NORTH,2),3);
-                f.leave(p[0]);})
+                jacket[0]=GoodNightOut.coat(world(f));f.leave(p[0]);})
             .thenIdle(2).thenExecute(()->GoodNightOut.edit(f.in.getServer(),t->t.putInt("Empty",GoodNightOut.RESET-2)))
             .thenIdle(4).thenExecute(()->{h.assertFalse(world(f).contains("Base"),"the record cleared");h.assertTrue(daniel(f)==null,"nobody there");
                 for(int phase:GoodNightPeople.ALL)h.assertTrue(person(f,phase)==null,"person "+phase+" gone");
-                h.assertTrue(ClubBlock.stage(at(f,ClubSite.TABLE))==0,"the table whole");}));
+                h.assertTrue(ClubBlock.stage(at(f,ClubSite.TABLE))==0,"the table whole");f.arrive(p[0],P);})
+            .thenIdle(3).thenExecute(()->{h.assertFalse(GoodNightOut.tonight(jacket[0],world(f)),"an actual reset and return cannot revive the previous jacket");h.assertTrue(GoodNightOut.tonight(GoodNightOut.coat(world(f)),world(f)),"the new jacket belongs to this evening");}));
     }
 
     // ------------------------------------------------------------------------------------------------ 0.4.811, the review's findings
@@ -776,5 +777,31 @@ public final class GoodNightOutTests {
                 h.assertTrue(Talk.waiting(p[0],GoodNightOut.TALK_BAR),"the bartender asks");
                 GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.TRANSFORM);Talk.choose(p[0],GoodNightTexts.B_BITTER);
                 h.assertTrue(!f.own(p[0],P).getBoolean("Drank"),"and nothing poured after");}));
+    }
+
+    @AfterBatch(batch="good_night_cover_contact") public static void coverDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_cover_contact",timeoutTicks=2000)
+    public static void aSolidWallProtectsFromContact(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_cover_contact",P)).thenIdle(10)
+            .thenExecute(()->{var d=dan(f);var l=f.level(P);var b=f.base(P);
+                // Clear a little strip of hall and put a full-height test partition between two nearby bodies.
+                for(int x=-2;x<=2;x++)for(int y=0;y<4;y++)l.setBlock(b.offset(x,y,-15),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);
+                put(f,d,-.25,-14.5);stand(p[0],1.25,-14.5);
+                h.assertTrue(GoodNightBeast.canStrike(d,p[0],1.9),"in pounce range with no cover");
+                for(int y=0;y<4;y++)l.setBlock(b.offset(0,y,-15),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);
+                h.assertFalse(GoodNightBeast.canStrike(d,p[0],1.9),"a pounce cannot reach through a solid partition");
+                h.assertFalse(GoodNightBeast.canStrike(d,p[0],1.6),"a charge cannot reach through a solid partition");
+                ClubSite.put(l,b);}));
+    }
+    @AfterBatch(batch="good_night_natural_evening") public static void naturalDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_natural_evening",timeoutTicks=12500)
+    public static void aWholeEveningWithoutSkippingPhases(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var phases=new java.util.HashSet<Integer>();
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_natural",P);stand(p[0],.5,-1.5);p[0].setInvulnerable(true);})
+            .thenWaitUntil(()->{var t=world(f);int phase=t.getInt("Phase");phases.add(phase);
+                h.assertTrue(phase==GoodNightOut.AFTER,"the unaccelerated evening reaches its aftermath: "+phase+" clock "+t.getInt("Clock"));})
+            .thenExecute(()->{for(int phase=GoodNightOut.SOCIAL;phase<=GoodNightOut.AFTER;phase++)h.assertTrue(phases.contains(phase),"observed natural phase "+phase);
+                h.assertTrue(world(f).getBoolean("Breached")&&world(f).getBoolean("Gone"),"the beast leaves through the wall");}));
     }
 }

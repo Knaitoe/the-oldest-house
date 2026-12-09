@@ -258,9 +258,9 @@ public final class GoodNightBeast {
             case HANDLE->{d.act(DanielEntity.HANDLE);d.getNavigation().stop();face(d,new Vec3(b.getX()+ClubSite.KITCHEN_DOOR_CELL.getX()+.5,d.getY(),b.getZ()+ClubSite.KITCHEN_DOOR_CELL.getZ()+.5));
                 if(d.mindTicks%12==1)GoodNightOut.sound(group,Vec3.atCenterOf(b.offset(ClubSite.KITCHEN_DOOR_CELL)),SoundEvents.WOODEN_DOOR_CLOSE,.8F,.7F);
                 if(d.mindTicks>=HANDLE_LEN){smash(l,b,t,group,ClubSite.DOOR_GROUP);mind(d,STALK);}return;}
-            case RECOGNIZE->{d.act(DanielEntity.RECOGNIZE);d.getNavigation().stop();var who=known(l,b,t,d,group);if(who!=null)face(d,who.position());
+            case RECOGNIZE->{d.act(d.mindTicks>=RECOGNIZE_LEN/2?DanielEntity.WHIMPER:DanielEntity.RECOGNIZE);d.getNavigation().stop();var who=known(l,b,t,d,group);if(who!=null)face(d,who.position());
                 if(d.mindTicks==RECOGNIZE_LEN/2){GoodNightOut.sound(group,d.position().add(0,1.8,0),GoodNightRegistry.WHIMPER.get(),1F,1F);d.act(DanielEntity.WHIMPER);
-                    for(var q:group)if(q.distanceTo(d)<16){var own=GoodNightOut.own(q);if(!own.getBoolean("Recognized")){own.putBoolean("Recognized",true);GoodNightOut.save(q,own);}}}
+                    for(var q:group)if(q.distanceTo(d)<16&&q.hasLineOfSight(d)){var own=GoodNightOut.own(q);if(!own.getBoolean("Recognized")){own.putBoolean("Recognized",true);GoodNightOut.save(q,own);}}}
                 if(d.mindTicks>=RECOGNIZE_LEN){d.recognizeCooldown=COOLDOWN;d.target=null;mind(d,PROWL);}return;}
             default->{}
         }
@@ -286,7 +286,7 @@ public final class GoodNightBeast {
             if(seen&&near>=5&&near<14&&d.mindTicks>8&&l.random.nextInt(near>=POUNCE_FAR?4:7)==0){mind(d,WINDUP);return;}
             if(seen&&near>=POUNCE_NEAR&&near<POUNCE_FAR&&d.mindTicks>10&&d.onGround()&&l.random.nextInt(3)==0){mind(d,POUNCE);d.getNavigation().stop();return;}
             // Watched as it comes: it will not come straight down the line someone is looking along, but hops aside and comes on.
-            if(seen&&near>=4&&near<12&&d.mindTicks>8&&d.onGround()&&l.random.nextInt(18)==0){hop(l,d,e,group);return;}
+            if(seen&&near>=4&&near<12&&d.mindTicks>8&&d.onGround()&&watching(e,d)&&l.random.nextInt(18)==0){hop(l,d,e,group);return;}
             // In sight of them, it comes on low and deliberate, to spring or to charge; out of sight, it runs to them on all fours.
             d.act(seen?DanielEntity.STALK:DanielEntity.LOPE);d.getNavigation().moveTo(e,seen?1.15:1.6);frustrated(l,b,t,d,r,er);return;
         }
@@ -332,6 +332,7 @@ public final class GoodNightBeast {
      *  stone than on anything soft; crouched, nothing. Something thrown is heard where it comes down. */
     static final java.util.Map<UUID,Vec3> FEET=new java.util.HashMap<>();
     static void listen(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,DanielEntity d){
+        FEET.keySet().removeIf(id->group.stream().noneMatch(q->q.getUUID().equals(id)));
         for(var q:group){var at=q.position();var was=FEET.put(q.getUUID(),at);var qr=GoodNightOut.rel(q,b);if(!ClubSite.inHall(qr)||ClubSite.inLobby(qr)||q.isCreative())continue;
             double moved=was==null||was.distanceToSqr(at)>4?0:Math.hypot(at.x-was.x,at.z-was.z),near=d.distanceTo(q);double reach=0;
             if(q.isSprinting())reach=HEARING;else if(moved>.08&&!q.isCrouching()&&q.onGround()){var under=l.getBlockState(q.getOnPos());var st=under.getSoundType(l,q.getOnPos(),q);
@@ -400,11 +401,13 @@ public final class GoodNightBeast {
         // In the air: whoever it passes through is struck once.
         var dir=d.charge;if(!d.onGround()&&d.mindTicks<GATHER+FLIGHT){var v=d.getDeltaMovement();double hv=Math.hypot(v.x,v.z);
             if(hv<.3)d.setDeltaMovement(dir.x*.3,v.y,dir.z*.3);}
-        for(var q:prey(l,b,t,group)){var e=q.entity();if(d.struck.contains(q.id())||e.distanceTo(d)>1.9||!d.hasLineOfSight(e))continue;d.struck.add(q.id());hit(l,b,t,group,d,q,POUNCE_HIT);}
+        for(var q:prey(l,b,t,group)){var e=q.entity();if(d.struck.contains(q.id())||!canStrike(d,e,1.9))continue;d.struck.add(q.id());hit(l,b,t,group,d,q,POUNCE_HIT);}
         keepInside(d,b);
         return !(d.mindTicks>GATHER+2&&d.onGround())&&d.mindTicks<GATHER+FLIGHT;
     }
     /** A hop to one side, across the line from the one it is after. */
+    /** A dodge answers an actual look, not merely being close to someone. */
+    static boolean watching(Entity e,DanielEntity d){var to=d.getEyePosition().subtract(e.getEyePosition());return to.lengthSqr()>1e-4&&e.getLookAngle().dot(to.normalize())>.85&&(!(e instanceof net.minecraft.world.entity.LivingEntity living)||living.hasLineOfSight(d));}
     static void hop(ServerLevel l,DanielEntity d,Entity e,List<ServerPlayer> group){
         var to=e.position().subtract(d.position()).multiply(1,0,1);if(to.lengthSqr()<1e-4)return;to=to.normalize();
         var side=new Vec3(-to.z,0,to.x).scale(l.random.nextBoolean()?1:-1);var v=side.scale(.55).add(to.scale(.18));
@@ -431,13 +434,15 @@ public final class GoodNightBeast {
         d.setDeltaMovement(dir.x*CHARGE_SPEED,d.getDeltaMovement().y,dir.z*CHARGE_SPEED);d.move(net.minecraft.world.entity.MoverType.SELF,d.getDeltaMovement());
         keepInside(d,b);
         // People in its way.
-        for(var p:prey(l,b,t,group)){var e=p.entity();if(d.struck.contains(p.id())||e.distanceTo(d)>1.6||!d.hasLineOfSight(e))continue;d.struck.add(p.id());
+        for(var p:prey(l,b,t,group)){var e=p.entity();if(d.struck.contains(p.id())||!canStrike(d,e,1.6))continue;d.struck.add(p.id());
             if(hunting)hit(l,b,t,group,d,p,CHARGE_HIT);else knock(e,d,.8);}
         if(d.position().distanceTo(before)<.15&&!broke&&d.mindTicks>2){
             GoodNightOut.sound(group,d.position().add(0,1,0),SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,1F,.6F);d.setDeltaMovement(Vec3.ZERO);
             if(hunting)mind(d,STAGGER);return false;}
         return true;
     }
+    /** Contact range alone is not enough: an intact wall protects the person beyond it. */
+    public static boolean canStrike(DanielEntity d,Entity e,double reach){return e.isAlive()&&e.level()==d.level()&&e.distanceTo(d)<=reach&&d.hasLineOfSight(e);}
     static void knock(Entity e,DanielEntity d,double strength){
         var away=e.position().subtract(d.position()).multiply(1,0,1);if(away.lengthSqr()<1e-4)away=d.charge;away=away.normalize();
         if(e instanceof ServerPlayer p){p.knockback(strength,-away.x,-away.z);p.hurtMarked=true;}
