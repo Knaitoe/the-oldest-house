@@ -495,7 +495,7 @@ public final class GoodNightOutTests {
                 h.assertTrue(any,"the bar torn up: mind "+dan(f).mind+" at "+dan(f).position().subtract(Vec3.atLowerCornerOf(f.base(P))));})
             .thenExecute(()->{int g=-1;for(int k:ClubSite.BAR_GROUPS)if(GoodNightOut.broken(world(f),k))g=k;var at=ClubSite.GROUPS.get(g).at();
                 h.assertTrue(ClubBlock.isBroken(at(f,at))&&ClubBlock.low(at(f,at)),"what is left of it lies low: "+at(f,at));
-                var lv=h.getLevel();ClubSite.put(lv,f.base(P));h.assertTrue(ClubBlock.stage(at(f,at))==0,"put back whole");
+                ClubSite.put(f.level(P),f.base(P));h.assertTrue(ClubBlock.stage(at(f,at))==0,"put back whole");
                 h.assertTrue(ClubBlock.is(at(f,new BlockPos(-9,1,-18)),ClubBlock.Kind.GLASSES),"and its glasses with it");}));
     }
 
