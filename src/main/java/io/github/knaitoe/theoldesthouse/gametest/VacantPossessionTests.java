@@ -248,8 +248,9 @@ public final class VacantPossessionTests {
             .thenWaitUntil(()->h.assertTrue(piece[0].position().distanceTo(p.position())<2.2&&Math.abs(piece[0].getX()-(b.getX()+.5))<.05,"across the living room and aligned with the open door"))
             .thenExecute(()->at(f,p,.5,0,-2.5,0))
             .thenWaitUntil(()->h.assertTrue(piece[0].getZ()>b.getZ()-4,"out the flat's door: "+piece[0].cell()+" / "+piece[0].position().subtract(Vec3.atLowerCornerOf(b))))
-            .thenExecute(()->at(f,p,-4.5,0,-1.5,90))
-            .thenWaitUntil(()->h.assertTrue(piece[0].getX()<b.getX()-3.6,"at the stairs"))
+            // Along the landing between the rail over the well and the front wall: the rail's end post stands in the way at z -1.5.
+            .thenExecute(()->at(f,p,-4.5,0,-.5,90))
+            .thenWaitUntil(()->h.assertTrue(piece[0].getX()<b.getX()-3.6,"at the stairs: "+piece[0].position().subtract(Vec3.atLowerCornerOf(b))+" reader "+p.position().subtract(Vec3.atLowerCornerOf(b))))
             .thenExecute(()->at(f,p,-4.5,VacantSite.GROUND,-6.5,180))
             .thenWaitUntil(()->h.assertTrue(piece[0].getY()<b.getY()-3.8&&piece[0].getZ()<b.getZ()-5.5,"down the stairs"))
             .thenExecute(()->at(f,p,4.5,VacantSite.GROUND,-6.5,-90))
