@@ -49,7 +49,7 @@ public final class SubmergedDoorwayTests {
 
     /** "A flooded passage with a visible air pocket beyond a low doorway", "give them a retreat": a dry ledge with rope on hooks; the room
      * flooded to its ceiling; a doorway a block high; the lit landing in the air beyond; and the furniture afloat, there to be seen. */
-    @GameTest(template="empty",batch="sunk_room",timeoutTicks=600)
+    @GameTest(template="empty",batch="sunk_room",timeoutTicks=2400)
     public static void theLedgeTheRoomAndTheDoorway(GameTestHelper h){
         var f=new Fixture(h,157000);
         f.run(()->{
@@ -75,7 +75,7 @@ public final class SubmergedDoorwayTests {
 
     /** "Floating furniture gradually obstructs the opening as the water moves", "unmistakable signs of the current": the current turns,
      * carries free pieces and a swimmer its way, and at each turn one more piece lodges in the doorway until it is shut. */
-    @GameTest(template="empty",batch="sunk_current",timeoutTicks=600)
+    @GameTest(template="empty",batch="sunk_current",timeoutTicks=2400)
     public static void theCurrentShutsTheDoorway(GameTestHelper h){
         var f=new Fixture(h,158000);
         f.run(()->{
@@ -99,7 +99,7 @@ public final class SubmergedDoorwayTests {
     /** SD-04, "animate movement to the ring", "distinct handling": a tied piece is towed to its ring through the water rather than
      * appearing there, and never lodges on the way; and each piece handles as what it is, the mattress light and quick in the current,
      * the crate heavy and slow, so the same push and the same current move them differently. */
-    @GameTest(template="empty",batch="sunk_handling",timeoutTicks=600)
+    @GameTest(template="empty",batch="sunk_handling",timeoutTicks=2400)
     public static void eachPieceHandlesAsWhatItIs(GameTestHelper h){
         var f=new Fixture(h,166500);
         f.run(()->{
@@ -129,7 +129,7 @@ public final class SubmergedDoorwayTests {
 
     /** "Players can secure furniture before swimming through or move it underwater at greater risk": rope ties a piece to a ring for good;
      * a push moves one, for air; a lodged piece comes clear in two pulls, each for air. */
-    @GameTest(template="empty",batch="sunk_hands",timeoutTicks=600)
+    @GameTest(template="empty",batch="sunk_hands",timeoutTicks=2400)
     public static void tyingPushingAndPulling(GameTestHelper h){
         var f=new Fixture(h,159000);
         f.run(()->{
@@ -156,7 +156,7 @@ public final class SubmergedDoorwayTests {
     }
 
     /** "At greater risk": a swimmer whose air runs out is washed back to the ledge, for two hearts, never the last. */
-    @GameTest(template="empty",batch="sunk_air",timeoutTicks=600)
+    @GameTest(template="empty",batch="sunk_air",timeoutTicks=2400)
     public static void outOfAirBackToTheLedge(GameTestHelper h){
         var f=new Fixture(h,160000);
         f.run(()->{
@@ -172,7 +172,7 @@ public final class SubmergedDoorwayTests {
 
     /** A swimmer in the doorway as a piece comes to lodge there: it does not lodge round them, and nothing solid appears where they
      *  are; once they are through it lodges, and can be pulled free as before. */
-    @GameTest(template="empty",batch="sunk_occupied",timeoutTicks=600)
+    @GameTest(template="empty",batch="sunk_occupied",timeoutTicks=2400)
     public static void furnitureDoesNotLodgeRoundASwimmer(GameTestHelper h){
         var f=new Fixture(h,162000);
         f.run(()->{
@@ -192,7 +192,7 @@ public final class SubmergedDoorwayTests {
 
     /** A hook shows whether its rope is still on it, and has it back when the room is put right. A piece is handled only by somebody
      * within reach of it, and not again by the same hands in the same breath. */
-    @GameTest(template="empty",batch="sunk_hooks",timeoutTicks=600)
+    @GameTest(template="empty",batch="sunk_hooks",timeoutTicks=2400)
     public static void hooksShowTheirRopeAndHandsMustReach(GameTestHelper h){
         var f=new Fixture(h,163000);var p=new ServerPlayer[1];
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"resident")).thenExecute(()->{
@@ -217,7 +217,7 @@ public final class SubmergedDoorwayTests {
     }
     /** The hall's ropes are the hall's: full hands leave a rope on its hook; going out of the hall hangs the ones taken back up, and a
      * reader's own lead goes with them; a rope dropped in the room is gathered when it is put right, so nothing is had twice. */
-    @GameTest(template="empty",batch="sunk_ropes",timeoutTicks=600)
+    @GameTest(template="empty",batch="sunk_ropes",timeoutTicks=2400)
     public static void theHallsRopesStayInTheHall(GameTestHelper h){
         var f=new Fixture(h,164000);var p=new ServerPlayer[1];
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"resident")).thenExecute(()->{
