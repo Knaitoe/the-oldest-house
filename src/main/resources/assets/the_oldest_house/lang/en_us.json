@@ -540,11 +540,11 @@
   "advancements.the_oldest_house.house.five_fires.description": "The book is ash, and the stairs are lit.",
   "advancements.the_oldest_house.house.cell.title": "The cell",
   "advancements.the_oldest_house.house.cell.description": "At the bottom, a door with bars.",
-  "advancements.the_oldest_house.house.ending_witness.title": "The Witness",
+  "advancements.the_oldest_house.house.ending_witness.title": "Seen",
   "advancements.the_oldest_house.house.ending_witness.description": "You opened the door with both hands empty.",
-  "advancements.the_oldest_house.house.ending_wound.title": "The wound",
+  "advancements.the_oldest_house.house.ending_wound.title": "Surrender",
   "advancements.the_oldest_house.house.ending_wound.description": "The House came down, and you got out.",
-  "advancements.the_oldest_house.house.ending_locked.title": "Locked out",
+  "advancements.the_oldest_house.house.ending_locked.title": "Severance",
   "advancements.the_oldest_house.house.ending_locked.description": "The House closed its door on you.",
   "advancements.the_oldest_house.house.stray.title": "A stray",
   "advancements.the_oldest_house.house.stray.description": "Something that lives in the House let you feed it.",
@@ -2388,5 +2388,9 @@
   "block.the_oldest_house.off_season_fitting": "Guesthouse Fitting",
   "item.the_oldest_house.off_season_whistle": "Bronze Whistle",
   "advancements.the_oldest_house.account.off_season.title": "Off season",
-  "advancements.the_oldest_house.account.off_season.description": "I stayed at a guesthouse by the sea out of season."
+  "advancements.the_oldest_house.account.off_season.description": "I stayed at a guesthouse by the sea out of season.",
+  "item.the_oldest_house.breaker_plug": "Burnt Fuse",
+  "block.the_oldest_house.breaker_plug": "Burnt Fuse",
+  "item.the_oldest_house.red_spool": "Spool of Floorboard Twine",
+  "item.the_oldest_house.pocket_silver": "Lead-Lined Mirror Fragment"
 }

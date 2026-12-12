@@ -13,7 +13,7 @@ public final class HouseNetwork {
     }
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("232")
+        event.registrar("233")
                 // 0.4.812: Starward's record holder, written in the sky (StarwardClient).
                 .playToClient(StarwardPayload.TYPE,StarwardPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.StarwardClient.record(payload)))
                 // 0.4.797: cards, a table's view to each seat and what they did back (CardTables).
@@ -39,6 +39,8 @@ public final class HouseNetwork {
                 .playToClient(DartsStatePayload.TYPE,DartsStatePayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.DartsClient.state(payload)))
                 .playToServer(PoolShootPayload.TYPE,PoolShootPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->{if(context.player() instanceof net.minecraft.server.level.ServerPlayer p)io.github.knaitoe.theoldesthouse.labyrinth.PoolTables.shoot(p,payload.table(),payload.angle(),payload.power(),payload.placeX(),payload.placeY());}))
                 .playToClient(PrizeWearPayload.TYPE,PrizeWearPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.labyrinth.PrizeWear.clientSet(payload.player(),payload.worn())))
+                // 0.4.816: the finale's keepsakes, to their keeper's own screen (EndingKeepsakeClient).
+                .playToClient(EndingKeepsakePayload.TYPE,EndingKeepsakePayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.EndingKeepsakeClient.accept(payload)))
                 .playToClient(HeldViewPayload.TYPE,HeldViewPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->io.github.knaitoe.theoldesthouse.client.HeldViewClient.accept(payload)))
                 .playToServer(GoodNightLetGoPayload.TYPE,GoodNightLetGoPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->{if(context.player() instanceof net.minecraft.server.level.ServerPlayer p)io.github.knaitoe.theoldesthouse.labyrinth.GoodNightPeople.letGo(p);}))
                 .playToServer(PrizeTakeOffPayload.TYPE,PrizeTakeOffPayload.STREAM_CODEC,(payload,context)->context.enqueueWork(()->{if(context.player() instanceof net.minecraft.server.level.ServerPlayer p)io.github.knaitoe.theoldesthouse.labyrinth.PrizeWear.takeOff(p);}))

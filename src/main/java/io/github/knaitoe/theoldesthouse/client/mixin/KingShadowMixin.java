@@ -16,6 +16,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class KingShadowMixin {
     @Inject(method="renderShadow",at=@At("HEAD"),cancellable=true)
     private static void theOldestHouse$noShadow(PoseStack pose,MultiBufferSource buffer,Entity entity,float weight,float partial,LevelReader level,float size,CallbackInfo ci){
-        if(KingClient.shadowless(entity))ci.cancel();
+        if(KingClient.shadowless(entity)||io.github.knaitoe.theoldesthouse.client.EndingKeepsakeClient.shadowless(entity))ci.cancel();
     }
 }
