@@ -1,0 +1,48 @@
+[
+  {"id":"blue_dish","label":"The blue dish","kind":"lunch","stock":"#eee9d8","wear":"#d3ccb6","writing":[
+    {"at":[30,29],"width":196,"hand":"reply1","ink":"#40536c","text":"Dad,\n\nThere's some in the blue dish. It needs longer than you think in the microwave because the middle stays cold.\n\nPlease eat before you start fixing anything.\n\nYour glasses are beside the bread."}
+  ]},
+  {"id":"return_visit","label":"The return visit","kind":"invoice","stock":"#e8e7dc","wear":"#c7c9bc","writing":[
+    {"at":[31,30],"hand":"print","text":"PLUMBING / SERVICE RECORD"},
+    {"at":[30,51],"hand":"print","ink":"#737c7c","text":"JOB 0428        CUSTOMER COPY"},
+    {"at":[30,72],"width":196,"hand":"clerk","text":"Attended Tuesday, 9:15.\n\nReplaced washer in upstairs basin. Tested both taps. Ceiling dry when leaving.\n\nCustomer called at 11:40. Advised separate leak would require another visit.\n\nCustomer called at 12:10."},
+    {"at":[30,184],"width":196,"hand":"reply3","ink":"#645345","leading":11,"text":"No charge for return visit. Please remove my number from the window."}
+  ]},
+  {"id":"four_buckets","label":"Four full buckets","kind":"shopping","stock":"#e9e4ca","wear":"#c9c19f","paper":[20,15,236,239],"writing":[
+    {"at":[36,37],"hand":"reply1","text":"milk\nwashing powder\nsomething for lunches"},
+    {"at":[36,85],"hand":"reply1","text":"bucket","strike":true},
+    {"at":[57,116],"hand":"reply3","ink":"#765d43","text":"We have four."},
+    {"at":[35,155],"width":192,"hand":"reply1","ink":"#334c6a","text":"We have four FULL ones, Paul."}
+  ]},
+  {"id":"green_chair","label":"The green chair","kind":"collection","stock":"#e9e1cc","wear":"#c6b99b","writing":[
+    {"at":[30,28],"hand":"print","text":"COLLECTION CREW"},
+    {"at":[30,49],"width":196,"hand":"reply2","text":"The brown chair is going. The green chair is staying.\n\nMy husband will tell you both are going. He doesn't use the green one and therefore believes nobody does.\n\nPlease knock if there's a problem. The bell wakes the baby.\n\nThank you,\nMrs. Bell, number 8"}
+  ]},
+  {"id":"undelivered_table","label":"Delivery exception","kind":"delivery","stock":"#e5dfcb","wear":"#c4baa1","writing":[
+    {"at":[29,31],"hand":"print","text":"DELIVERY NOT COMPLETED"},
+    {"at":[39,58],"hand":"print","ink":"#717368","text":"ACCESS / RECIPIENT"},
+    {"at":[30,78],"width":196,"hand":"clerk","leading":11,"text":"Recipient answered through door but would not open.\n\nAsked driver to put parcel through bathroom window. Window too small.\n\nRecipient suggested removing contents from packaging.\n\nContents: one assembled dining table.\n\nReturned to depot."}
+  ]},
+  {"id":"good_timber","label":"Good timber","kind":"joists","stock":"#e7dfc8","wear":"#c5b89b","writing":[
+    {"at":[30,27],"width":196,"hand":"reply3","ink":"#58584d","text":"Len,\n\nLeave the carpet up until I've done the boards. I don't care what she says about visitors.\n\nThere's good timber along the left wall as far as the radiator. After that, use the crosspieces.\n\nI've taken the short ladder home. You lent mine to your brother."}
+  ]},
+  {"id":"dear_mum","label":"Dear Mum","kind":"letter","stock":"#eee7d7","wear":"#d3c8b0","writing":[
+    {"at":[30,28],"width":196,"hand":"reply4","ink":"#655446","text":"Dear Mum,\n\nThank you for the socks. They fit.\n\nI'm sorry I was short with you on Sunday. You called while I was trying to get the washing in and I thought you were going to ask about work again.\n\nYou can ask about work.\n\nI've been trying to write the next bit since breakfast."}
+  ]},
+  {"id":"grandads_glove","label":"Grandad's glove","kind":"child","stock":"#ece7d7","wear":"#cfc8b7","writing":[
+    {"at":[39,28],"hand":"child","ink":"#415d89","text":"GRANDAD"},
+    {"at":[39,52],"width":184,"hand":"child","ink":"#415d89","leading":12,"text":"Get off where the tiles are yellow.\n\nI will be at the TOP of the stairs because Mum says I'm not allowed down on my own.\n\nIf you get there first STAY THERE.\n\nI have your other glove."}
+  ]},
+  {"id":"holding_the_door","label":"Holding the door","kind":"argument","stock":"#dcd9ca","wear":"#b9b5a2","writing":[
+    {"at":[30,28],"width":196,"hand":"reply5","ink":"#3b3b37","leading":12,"text":"You keep saying we should have stayed together.\n\nI was holding the door. You went through. I asked if there was room and you said yes.\n\nThen you asked me to let it close.\n\nI have written that down because when you come back you're going to say something else."}
+  ]},
+  {"id":"left_here","label":"Left here","kind":"communal","stock":"#e8e1cd","wear":"#c7bca3","writing":[
+    {"at":[39,28],"hand":"print","text":"LEFT HERE"},
+    {"at":[39,46],"width":184,"hand":"reply1","text":"Two blankets\nTin opener\nHalf bag of oats\nMatches in jar"},
+    {"at":[39,100],"width":184,"hand":"reply2","ink":"#73513d","text":"Took one blanket. Left peaches. - J."},
+    {"at":[39,130],"width":184,"hand":"reply3","ink":"#565b51","text":"There isn't a tin opener."},
+    {"at":[48,154],"width":175,"hand":"reply1","ink":"#40536c","text":"It's under the oats."},
+    {"at":[39,178],"width":184,"hand":"reply3","ink":"#565b51","text":"Found it. Sorry."},
+    {"at":[39,202],"width":184,"hand":"reply4","ink":"#694a43","leading":11,"text":"Please stop leaving the peaches. Nobody has opened any."}
+  ]}
+]
