@@ -862,6 +862,8 @@ public final class GoodNightOutTests {
                 var at=d.position().add(Vec3.directionFromRotation(0,d.getYHeadRot()+180).scale(4)).subtract(Vec3.atLowerCornerOf(f.base(P)));
                 stand(p[0],at.x,at.z);p[0].setSprinting(true);})
             .thenIdle(40).thenExecute(()->{var d=dan(f);h.assertTrue(d.mind==GoodNightBeast.FEED,"a reader close by does not bring it up: mind "+d.mind);
+                var a0=person(f,G);h.assertTrue(d.act()==DanielEntity.FEED&&a0!=null&&d.distanceTo(a0)<1.6,"down over the body, eating: act "+d.act()+" at "+(a0==null?-1:d.distanceTo(a0)));
+                h.assertTrue(!faces(f,DanielFace.POOL).isEmpty(),"blood pooling under it");
                 h.assertTrue(p[0].getHealth()==p[0].getMaxHealth(),"and is not touched");
                 var a=person(f,G);h.assertTrue(a!=null&&a.gesture()==GoodNightPeople.FALLEN,"he lies where he fell");stand(p[0],.5,-1.5);})
             .thenWaitUntil(()->h.assertTrue(dan(f).mind!=GoodNightBeast.FEED,"in time, it hunts again"))

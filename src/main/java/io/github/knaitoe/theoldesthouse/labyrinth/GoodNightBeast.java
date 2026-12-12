@@ -255,8 +255,15 @@ public final class GoodNightBeast {
                 if(d.mindTicks==6&&p!=null&&d.distanceTo(p.entity())<3.2&&d.hasLineOfSight(p.entity()))hit(l,b,t,group,d,p,LUNGE_HIT);
                 if(d.mindTicks>=LUNGE_LEN)mind(d,RECOVER);return;}
             case POUNCE->{if(pounce(l,b,t,group,d,find(all,d.target)))return;if(d.mind==POUNCE)mind(d,RECOVER);return;}
-            case FEED->{d.act(DanielEntity.TEAR);d.getNavigation().stop();face(d,new Vec3(b.getX()+t.getDouble("FedX"),d.getY(),b.getZ()+t.getDouble("FedZ")));
-                if(d.mindTicks%20==5)GoodNightOut.sound(group,d.position().add(0,1,0),SoundEvents.GENERIC_EAT,1F,.6F);
+            case FEED->{var body=new Vec3(t.getDouble("FedX"),0,t.getDouble("FedZ"));var at=new Vec3(b.getX()+body.x,d.getY(),b.getZ()+body.z);
+                // To the body if the blow left it out of reach, then down over it.
+                if(!GoodNightOut.near(d,b,body,1.3)&&d.mindTicks<40){d.act(DanielEntity.LOPE);GoodNightOut.moveDaniel(d,b,body,1.1);return;}
+                d.act(DanielEntity.FEED);d.getNavigation().stop();d.setDeltaMovement(Vec3.ZERO);face(d,at);
+                if(!t.getBoolean("FedPool")){t.putBoolean("FedPool",true);GoodNightOut.blood(l,at,DanielFace.POOL);}
+                int bite=d.mindTicks%44;
+                if(bite==27){GoodNightOut.sound(group,at.add(0,.5,0),SoundEvents.GENERIC_EAT,1.2F,.55F);var mouth=d.getEyePosition().add(d.getLookAngle().scale(.5));
+                    l.sendParticles(DanielFace.DROPS,mouth.x,mouth.y-.3,mouth.z,8,.12,.1,.12,.06);l.sendParticles(DanielFace.MIST,at.x,at.y+.4,at.z,6,.2,.15,.2,.03);}
+                if(bite>=31&&bite%4==0)GoodNightOut.sound(group,d.getEyePosition(),SoundEvents.GENERIC_EAT,.7F,.5F+l.random.nextFloat()*.1F);
                 // Noise does not bring it up from them; only being hurt does.
                 if(d.mindTicks>=FEED_LEN||d.getLastHurtByMob()!=null&&d.tickCount-d.getLastHurtByMobTimestamp()<3){d.heardTicks=0;d.target=null;mind(d,PROWL);}return;}
             case HOP->{d.act(DanielEntity.HOP);var p=find(all,d.target);if(p!=null)face(d,p.entity().position());if(d.mindTicks>=HOP_LEN&&d.onGround())mind(d,STALK);return;}
@@ -462,7 +469,8 @@ public final class GoodNightBeast {
         if(p.reader()!=null){p.reader().hurt(l.damageSources().mobAttack(d),damage);knock(p.reader(),d,1.3);return;}
         if(p.actor()!=null){GoodNightPeople.struck(l,b,t,p.phase(),p.actor(),group);
             // A guest it has killed holds it there a while: the time a reader has to get away.
-            if(GoodNightPeople.guest(p.phase())){var at=GoodNightPeople.rel(p.actor(),b);t.putDouble("FedX",at.x);t.putDouble("FedZ",at.z);d.setDeltaMovement(Vec3.ZERO);mind(d,FEED);}}
+            // December 12: Ruth or the bartender, when it is the blow that kills them, the same.
+            if(GoodNightPeople.state(t,p.phase())==GoodNightPeople.DEAD){var at=GoodNightPeople.rel(p.actor(),b);t.putDouble("FedX",at.x);t.putDouble("FedZ",at.z);t.remove("FedPool");d.setDeltaMovement(Vec3.ZERO);mind(d,FEED);}}
     }
     /** How long it stays over a guest it has killed, in ticks. */
     public static final int FEED_LEN=140;

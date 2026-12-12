@@ -914,6 +914,16 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
                 float rake=smooth(2,7,t);rightArm.xRot-=2.2F*o-1.2F*rake*o;leftArm.xRot-=2.0F*o-1.1F*rake*o;rightArm.zRot+=.25F*o;leftArm.zRot-=.25F*o;
                 rightForearm.xRot+=.3F*o;leftForearm.xRot+=.3F*o;jaw.xRot+=.75F*o;head.xRot-=.35F*o;rightClaws.xRot+=.6F*o;leftClaws.xRot+=.6F*o;}
             case DanielEntity.SWEEP->{float p=Mth.clamp(t/6F,0,1);rightArm.xRot-=1.4F;rightArm.yRot+=-.9F+1.8F*p;rightArm.zRot-=.4F;body.yRot=-.3F+.6F*p;jaw.xRot+=.5F;}
+            case DanielEntity.FEED->{
+                // Over a body: right down on his haunches, both hands planted on it. Each mouthful, the head goes down into them, worries
+                // side to side, wrenches back and up with the neck stretched, and the jaws work at it before the head goes down again.
+                float c=t%44F,in=smooth(0,6,t),dip=smooth(0,8,c)*(1-smooth(26,31,c)),worry=smooth(10,13,c)*(1-smooth(23,26,c)),rip=smooth(26,30,c)*(1-smooth(34,44,c)),chew=smooth(30,33,c);
+                body.xRot+=.95F*in+.15F*dip;hips.y-=2.5F*in;rightLeg.xRot=-1.35F*in;leftLeg.xRot=-1.25F*in;rightShin.xRot=2.05F*in;leftShin.xRot=2.0F*in;
+                rightArm.xRot=-.95F*in+rip*.15F;leftArm.xRot=-.9F*in+rip*.15F;rightArm.zRot=-.18F*in;leftArm.zRot=.18F*in;rightForearm.xRot=-.15F*in;leftForearm.xRot=-.15F*in;
+                rightClaws.xRot+=.7F*in;leftClaws.xRot+=.7F*in;rightFingers.xRot+=.5F*in;leftFingers.xRot+=.5F*in;
+                head.xRot=.35F*dip-.75F*rip;neck.xRot+=.3F*dip-.35F*rip;head.yRot=Mth.sin(t*1.4F)*.32F*worry;head.zRot=Mth.sin(t*1.4F+.6F)*.12F*worry;body.yRot+=Mth.sin(t*1.4F)*.05F*worry;
+                jaw.xRot+=.45F*dip+.25F*rip+Math.max(0F,Mth.sin(t*.95F))*.3F*chew*(1-dip);
+                rightEar.xRot+=.6F*in;leftEar.xRot+=.6F*in;rightEar.zRot-=.2F*in;leftEar.zRot+=.2F*in;}
             case DanielEntity.TEAR->{float s=t*.7F;body.xRot+=.4F;rightArm.xRot=-1.7F+Mth.sin(s)*1.1F;leftArm.xRot=-1.7F+Mth.sin(s+Mth.PI)*1.1F;rightClaws.xRot+=.6F;leftClaws.xRot+=.6F;jaw.xRot+=.55F;head.xRot-=.2F;}
             case DanielEntity.RECOGNIZE,DanielEntity.WHIMPER->{
                 // He softens: the jaw that hung open closes, the ears go down and back, the shoulders drop and the arms hang; he stands

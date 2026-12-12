@@ -52,7 +52,10 @@ public final class DanielEntity extends PathfinderMob {
         BREATHE=40,STRENGTH=41,REACH=42,DISTRESS=43,
     /** 0.4.813 (owner: "he should be fast, agile. he should stalk and pounce, jump around"): gathered to spring and in the air; a hop
      *  aside, out of the line someone is looking along; the fast low run on all fours when he has the scent. */
-        POUNCE=44,HOP=45,LOPE=46;
+        POUNCE=44,HOP=45,LOPE=46,
+    /** December 12 (the owner: "Daniel should temporarily idle at a corpse, consuming it"): down on his haunches over someone he has
+     *  killed, the hands pinning them, the head going down into them, worrying, wrenching back with a mouthful, and chewing. */
+        FEED=47;
     /** The ticks into each unmasking at which the face leaves him: the server lets it go then, and the model stops drawing it then. */
     public static final int SLING_AT=10,SWALLOW_AT=16;
     public static final float HEALTH=120;
