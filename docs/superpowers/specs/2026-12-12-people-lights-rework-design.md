@@ -88,8 +88,14 @@ The 0.4.253 build, with these changes:
 - **Finished state** is the current build, plus the two wheelchairs (one at the foot of the stair, one at the top), the braces at the
   bottom and top of the banister, a phone on the kitchen wall at sitting height (it exists: `PHONE_AT`), the bedroom door (exists),
   and the loft's ladder in the storeroom (exists).
-- The deer stands across the road by Stan's truck on the first morning in the finished house (a vanilla deer is not available; the
-  mod's actor in a deer skin, or an existing deer-like entity if the mod has one, builder's call).
+- The lot is not enlarged: the slot's bounds stay as they are, and there is no road. Stan's truck stands on the drive at the apron
+  (`APRON`) whenever Stan is here (the prologue's morning, the first finished morning, the `sold` morning). The deer stands at the
+  lot's edge by the truck, among the spruce, on the first finished morning, and the car that hits it is sound only, from beyond the
+  trees to the south (a vanilla deer is not available; the mod's actor in a deer skin, or an existing deer-like entity if the mod has
+  one, builder's call).
+- The prologue's loft has no rail, and the edge is really open. A reader who goes over lands in the sawdust without harm (fall damage
+  cancelled inside the house), the narration says "But that's not how any of it went," Kelly calls down "Railing first," and the
+  reader walks back up by the stair and the storeroom ladder. Counted: `WentOverTheEdge`.
 
 ## The people
 
@@ -109,6 +115,22 @@ The 0.4.253 build, with these changes:
 
 The evening belongs to the house (its base). Readers who come in together share it; a reader alone has a copy. Stages, in order,
 with what the reader can do and what is counted. Every counted thing is a flag in the reader's own record.
+
+**Nothing waits forever.** Only two things gate the story: the walk in through the front door, and the bucket. Every other beat
+times out, between ninety seconds and three minutes (builder's exact numbers), and Kelly or the narration moves Mark on: she calls
+him to bed, lunch goes cold, the night falls on him at the desk, bedtime comes to the couch. A beat the reader never took is counted
+as not taken, and the account says "never" where the story needs the difference ("I never sat in her chair"), "didn't" where it
+doesn't.
+
+**The room's source.** Every literary room leaves its source where the reader can pick it up. This room's stays at the kitchen
+table (`OFFER_AT`): Stan's check, written on the porch on the first finished morning and left on the table under the coffee pot,
+as the written book the framework expects. It appears after the porch conversation (stage 5) and is there in both endings.
+
+**Companions share the house's clock.** The three timed sleeps and their darks take every reader inside: each is put to sleep and
+set down at the matching place (the loft's floor in the prologue, the bedroom in the finished house), and the finished house is
+rebuilt around them all in the same dark. At bedtime on the last night every reader inside is put in the bedroom, and the door is
+shut and locked on all of them. In the final morning only Mark's legs go and only Mark leaves by the window; companions keep their
+legs and take the stairs to the garage.
 
 ### 0. The walk in
 
@@ -167,6 +189,10 @@ The house is unfinished.
   stays, the hall is the silent stretch of every round after this.
 - **Lunch.** Kelly wheels to the spot she fell and calls up that it is getting cold, twice. Coming down ends the day; so does waiting
   three minutes. Counted: `CameWhenCalled` (first call or second).
+- **The phone works from this morning on.** Right-click the kitchen phone at any time from stage 3 until Mark lies down on the last
+  night: Mark calls Stan and sells. See Endings. Selling before Stan has made his offer is still selling ("Stan. Buy it back. Fair
+  price."); the account for a reader who sold before hearing the first pull says so: "I sold before I'd heard anything. I don't know
+  what I was afraid of."
 
 ### 4. The first night
 
@@ -200,8 +226,7 @@ The house is unfinished.
   `LiedAtBreakfast`) or "He wants to buy the house." (the truth; Kelly: "But this is our house. Our home." and later "Happy
   birthday," just that). The tile floor is clean. No blood. The gauze is on Mark's hand if he was bitten, and Kelly's eyes stay on
   it.
-- **The phone works from here.** Right-click the kitchen phone: Mark calls Stan. See Endings. If the reader calls now, the day ends
-  with Stan's truck.
+- **Stan's check** is on the kitchen table from here (the room's source).
 
 ### 6. The second day (the trade)
 
@@ -254,7 +279,7 @@ The house is unfinished.
 
 ## Endings
 
-- **`sold`.** The phone, any time from the first finished morning (stage 5) until the reader lies down on the last night (stage 8).
+- **`sold`.** The phone, any time from the first finished morning (stage 3) until the reader lies down on the last night (stage 8).
   Mark rings Stan ("Stan. Fair price. Tomorrow."). Kelly, from wherever she is: "I don't want to sell." Mark: "I know." Then the
   dark, and the morning: Stan's truck on the drive, Kelly at the side door in her chair, and the three leave by the garage ramp
   (the `TO_GARAGE` route for Kelly; Stan ahead). Narration: "We aren't country people." The last line, over the drive: "Her foot never
@@ -295,8 +320,9 @@ husband does. I still don't have a lighter in my car."
 ## Content note
 
 The vignette includes a woman with a spinal injury crawling in her sleep, a bite, blood on a floor, a deer struck by a car (sound
-only), vomiting, and a man's legs failing. It omits the story's sexual content beyond narration. The existing content-note mechanism
-for vignettes applies; the note text is the builder's to write from this paragraph.
+only), vomiting, and a man's legs failing. It omits the story's sexual content beyond narration. The note is shown, not gated: it is
+the entry hint for this place (`LiteraryTexts` hint), given on the walk in before the front door, in one line written from this
+paragraph. No lectern, no per-reader gate; the content is milder than the rooms that gate.
 
 ## Code and assets (decided)
 
@@ -315,6 +341,19 @@ for vignettes applies; the note text is the builder's to write from this paragra
   evening resets empty.
 - Docs: `docs/PEOPLE_LIGHTS_0_4_817.md` (full write-up in the mod's docs voice), the 0.4.253 doc kept as history with a line at its
   top, `DESIGN_DOCUMENT.md` and the vignette release checklist lines, `AFTER_THE_PEOPLE_LIGHTS_PROPOSAL.md` untouched.
+
+## Calls made after the builder check
+
+Seven questions came back from the builder's read. None changed what the owner asked for; all are settled above and listed here so
+they can be checked while reading:
+
+1. Beats time out; only the walk in and the bucket gate. The account distinguishes "never" from "didn't" where it matters.
+2. The room's source is kept: Stan's check on the kitchen table from the first finished morning.
+3. No road and no bigger lot. The truck on the drive, the deer at the lot's edge, the crash as sound from beyond the trees.
+4. Companions share the house's clock and its darks; only Mark loses his legs and leaves by the window.
+5. The content note is the entry hint, shown and not gated.
+6. The phone sells from stage 3, before the offer, with its own account line.
+7. Going over the prologue's open ledge lands in the sawdust unharmed, is narrated, and is counted.
 
 ## Left to the builder
 
