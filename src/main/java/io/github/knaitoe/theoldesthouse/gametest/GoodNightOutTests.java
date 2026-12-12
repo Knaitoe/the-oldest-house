@@ -239,7 +239,10 @@ public final class GoodNightOutTests {
                 var alone=person(f,GoodNightPeople.GUEST6);h.assertTrue(io.github.knaitoe.theoldesthouse.labyrinth.ActorSeat.of(alone)!=null,"a man in a chair at a table");})
             .thenExecute(()->GoodNightOut.edit(f.in.getServer(),t->{t.putInt("Phase",GoodNightOut.TRANSFORM);t.putInt("Clock",298);}))
             .thenIdle(4).thenExecute(()->{var t=world(f);for(int phase:GoodNightPeople.ALL){if(phase==GoodNightPeople.RUTH||phase==GoodNightPeople.BARMAN)continue;
-                var r=GoodNightPeople.rec(t,phase);h.assertTrue(GoodNightPeople.state(t,phase)==GoodNightPeople.GONE||r.getBoolean("Fleeing"),"everyone left runs: "+phase);}}));
+                var r=GoodNightPeople.rec(t,phase);
+                // December 12: the couple and the man alone stay, and hide; everyone else still there runs.
+                if(GoodNightPeople.staying(phase))h.assertTrue(GoodNightPeople.stayed(t,phase)&&!r.getBoolean("Fleeing"),"stays and hides: "+phase);
+                else h.assertTrue(GoodNightPeople.state(t,phase)==GoodNightPeople.GONE||r.getBoolean("Fleeing"),"everyone left runs: "+phase);}}));
     }
 
     /** A half of bitter from the bartender; a dance with Ruth; both remembered, and Daniel knows them after it. */
@@ -835,5 +838,74 @@ public final class GoodNightOutTests {
                 h.assertTrue(world(f).getInt("Phase")==GoodNightOut.PRODROME&&world(f).getInt("Clock")<520,"back before his dance dialogue");
                 h.assertTrue(!dan(f).jacket()&&ClubBlock.stage(at(f,chair))==1,"his coat remains on the chair");})
             .thenWaitUntil(()->h.assertTrue(dan(f).act()==DanielEntity.PARTNER,"he resumes dancing once there")));
+    }
+
+    // ------------------------------------------------------------------------------------------------ December 12, the owner's notes
+    /** "keep some of the other bar attendees present ... as sort of fodder for Daniel so he doesn't hone in on the player while they're
+     *  trying to escape": a guest who stayed is someone it goes after; one blow kills them, and it stays over them a while, a reader close
+     *  by and unhurt, before it hunts again. They are left lying where they fell. */
+    @AfterBatch(batch="good_night_fodder") public static void fodderDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_fodder",timeoutTicks=3000)
+    public static void aGuestWhoStayedDrawsHimAndHoldsHimThere(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};int G=GoodNightPeople.GUEST6;
+        built(h,f,s->rampage(h,f,s.thenExecute(()->{p[0]=f.player("good_night_fodder",P);stand(p[0],.5,-1.5);}).thenIdle(10).thenExecute(()->alone(f)))
+            .thenExecute(()->{GoodNightOut.edit(f.in.getServer(),t->{for(int ph:GoodNightPeople.STAYING){var r=GoodNightPeople.rec(t,ph);
+                    if(ph==G){r.putBoolean("Stay",true);r.putInt("State",GoodNightPeople.HIDING);r.remove("Leaving");}else r.putInt("State",GoodNightPeople.GONE);
+                    t.getCompound("People").put(Integer.toString(ph),r);}});
+                for(int ph:GoodNightPeople.STAYING)if(ph!=G&&person(f,ph)!=null)person(f,ph).discard();
+                h.assertTrue(GoodNightPeople.stayed(world(f),G),"the man alone stayed");})
+            // Kept in front of it until it strikes: the reader is in the lobby, out of its reach, so he is the one there is.
+            .thenWaitUntil(()->{var d=dan(f);var a=person(f,G);
+                if(a!=null&&GoodNightPeople.state(world(f),G)!=GoodNightPeople.DEAD){var ahead=d.position().add(Vec3.directionFromRotation(0,d.getYHeadRot()).scale(1.8));a.moveTo(ahead.x,d.getY(),ahead.z,0,0);}
+                h.assertTrue(GoodNightPeople.state(world(f),G)==GoodNightPeople.DEAD,"it gets to him: "+seenLast);})
+            .thenExecute(()->{var d=dan(f);h.assertTrue(d.mind==GoodNightBeast.FEED,"and stays over him: mind "+d.mind);
+                var at=d.position().add(Vec3.directionFromRotation(0,d.getYHeadRot()+180).scale(4)).subtract(Vec3.atLowerCornerOf(f.base(P)));
+                stand(p[0],at.x,at.z);p[0].setSprinting(true);})
+            .thenIdle(40).thenExecute(()->{var d=dan(f);h.assertTrue(d.mind==GoodNightBeast.FEED,"a reader close by does not bring it up: mind "+d.mind);
+                h.assertTrue(p[0].getHealth()==p[0].getMaxHealth(),"and is not touched");
+                var a=person(f,G);h.assertTrue(a!=null&&a.gesture()==GoodNightPeople.FALLEN,"he lies where he fell");stand(p[0],.5,-1.5);})
+            .thenWaitUntil(()->h.assertTrue(dan(f).mind!=GoodNightBeast.FEED,"in time, it hunts again"))
+            .thenExecute(()->{var a=person(f,G);h.assertTrue(a!=null&&a.gesture()==GoodNightPeople.FALLEN&&GoodNightPeople.state(world(f),G)==GoodNightPeople.DEAD,"still lying there");
+                h.assertFalse(GoodNightPeople.stayed(world(f),G),"and no longer someone to go after");}));
+    }
+    /** Those who hid and lived come out once it has gone, and leave by the front. */
+    @AfterBatch(batch="good_night_stayers_leave") public static void stayersLeaveDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_stayers_leave",timeoutTicks=2000)
+    public static void theGuestsWhoHidGoOnceItIsOver(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_stayers_leave",P);stand(p[0],.5,-1.5);}).thenIdle(10)
+            .thenExecute(()->GoodNightOut.edit(f.in.getServer(),t->{t.putInt("Phase",GoodNightOut.TRANSFORM);t.putInt("Clock",298);}))
+            .thenIdle(4).thenExecute(()->{for(int ph:GoodNightPeople.STAYING)h.assertTrue(GoodNightPeople.stayed(world(f),ph),"hiding: "+ph);
+                GoodNightOut.edit(f.in.getServer(),t->{t.putInt("Phase",GoodNightOut.AFTER);t.putInt("Clock",0);t.putBoolean("Gone",true);});var d=daniel(f);if(d!=null)d.discard();})
+            .thenIdle(2).thenExecute(()->{for(int ph:GoodNightPeople.STAYING){var r=GoodNightPeople.rec(world(f),ph);h.assertTrue(!GoodNightPeople.stayed(world(f),ph)&&r.getBoolean("Fleeing"),"out of hiding and going: "+ph);}})
+            .thenWaitUntil(()->{for(int ph:GoodNightPeople.STAYING)h.assertTrue(GoodNightPeople.state(world(f),ph)==GoodNightPeople.GONE,"gone out the front: "+ph);}));
+    }
+    /** "slow the player's speed while they're helping Daniel's wife or the barkeep so you can't accidentally run away from them. They
+     *  should be able to disengage by right clicking": the reader goes at the pace of the one they hold, all but stopped when they get
+     *  ahead, and using anything lets go; a second reader who is helping nobody is not slowed. */
+    @AfterBatch(batch="good_night_helping_pace") public static void helpingPaceDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_helping_pace",timeoutTicks=2000)
+    public static void helpingSomeoneSetsTheReadersPaceAndAnyUseLetsGo(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};int R=GoodNightPeople.RUTH;
+        java.util.function.Function<ServerPlayer,Double> pace=q->{var m=q.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getModifier(GoodNightPeople.HELPING);return m==null?0:m.amount();};
+        Runnable arm=()->{var ruth=person(f,R);put(f,ruth,.5,-10);stand(p[0],.5,-8.9);LiteraryVignettes.talk(p[0],ruth);
+            h.assertTrue(p[0].getUUID().equals(GoodNightPeople.helper(world(f),R)),"an arm round her");};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_helper",P);p[1]=f.player("good_night_bystander",P);}).thenIdle(10)
+            .thenExecute(()->{GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.RAMPAGE);GoodNightOut.edit(f.in.getServer(),t->{t.putBoolean("Knocked",true);t.putInt("CallAt",-1);t.putBoolean("Gone",true);});
+                var d=daniel(f);if(d!=null)d.discard();stand(p[1],3.5,-8.9);})
+            .thenIdle(3).thenExecute(arm)
+            .thenIdle(2).thenExecute(()->{double a=pace.apply(p[0]);h.assertTrue(a<0&&a>-.2,"at her hurrying pace, a little under their own: "+a);
+                h.assertTrue(pace.apply(p[1])==0,"a reader helping nobody goes at their own pace");
+                GoodNightOut.edit(f.in.getServer(),t->{var r=GoodNightPeople.rec(t,R);r.putBoolean("Hurt",true);t.getCompound("People").put(Integer.toString(R),r);});})
+            .thenIdle(2).thenExecute(()->{double a=pace.apply(p[0]);h.assertTrue(a<-.5&&a>-.7,"hurt and leaning on them, she is slow, and so are they: "+a);
+                stand(p[0],.5,-5);})
+            .thenIdle(1).thenExecute(()->{h.assertTrue(pace.apply(p[0])<=-.89,"got ahead of her, they are all but held until she catches up: "+pace.apply(p[0]));
+                stand(p[0],.5,-8.9);put(f,person(f,R),.5,-10);
+                p[0].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.STICK));var e=new PlayerInteractEvent.RightClickItem(p[0],InteractionHand.MAIN_HAND);NeoForge.EVENT_BUS.post(e);
+                h.assertTrue(e.isCanceled()&&GoodNightPeople.helper(world(f),R)==null,"using what is in their hand lets go");})
+            .thenIdle(1).thenExecute(()->{h.assertTrue(pace.apply(p[0])==0,"and their own pace is back");p[0].setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);arm.run();})
+            .thenIdle(1).thenExecute(()->{h.assertTrue(hand(p[0],new BlockPos(1,0,-12))&&GoodNightPeople.helper(world(f),R)==null,"so does using a block");arm.run();})
+            .thenIdle(1).thenExecute(()->{h.assertTrue(GoodNightPeople.letGo(p[0])&&GoodNightPeople.helper(world(f),R)==null&&pace.apply(p[0])==0,"and an empty hand on nothing (sent from the client)");
+                arm.run();LiteraryVignettes.talk(p[0],person(f,R));h.assertTrue(GoodNightPeople.helper(world(f),R)==null,"and using her again");}));
     }
 }

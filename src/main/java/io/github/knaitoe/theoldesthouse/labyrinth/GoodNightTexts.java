@@ -13,6 +13,8 @@ public final class GoodNightTexts {
     /** The door's line in the House: nothing in it says what happens. */
     public static final String HINT="Somebody is having the best night of his life.";
     public static final String DANIEL="Daniel",RUTH="Ruth",BAR="The bartender",GUEST="A guest";
+    /** December 12: what the guests who stayed cry out when he comes near them. */
+    public static final String[] GUEST_CRIES={"Oh God. Oh God.","Somebody help us!","Get away from me!","Please. Please, no."};
 
     /** The first paper: the club's card in its frame on the lobby wall. */
     public static ItemStack source(){

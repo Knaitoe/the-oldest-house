@@ -31,7 +31,8 @@ import net.minecraft.world.phys.Vec3;
 public final class GoodNightBeast {
     private GoodNightBeast(){}
     /** What it is doing. */
-    public static final int PROWL=0,STALK=1,WINDUP=2,CHARGE=3,LUNGE=4,RECOVER=5,TEAR=6,RECOGNIZE=7,HANDLE=8,STAGGER=9,LISTEN=10,SEARCH=11,POUNCE=12,HOP=13;
+    public static final int PROWL=0,STALK=1,WINDUP=2,CHARGE=3,LUNGE=4,RECOVER=5,TEAR=6,RECOGNIZE=7,HANDLE=8,STAGGER=9,LISTEN=10,SEARCH=11,POUNCE=12,HOP=13,
+        /** December 12: over someone it has killed, for a while, before it hunts again. */ FEED=14;
     public static final int LISTEN_LEN=40,LOOK_LEN=18;
     /** How far it hears feet: running; walking on the boards; walking on something soft. Crouched, nobody is heard. And something
      *  thrown, landing. */
@@ -193,6 +194,9 @@ public final class GoodNightBeast {
         for(var q:group){if(q.isCreative()||!q.isAlive())continue;var r=GoodNightOut.rel(q,b);if(ClubSite.inHall(r)&&!ClubSite.inLobby(r))out.add(new Prey(q,null,0));}
         for(int phase:new int[]{GoodNightPeople.RUTH,GoodNightPeople.BARMAN}){int s=GoodNightPeople.state(t,phase);if(s==GoodNightPeople.DEAD||s==GoodNightPeople.GONE||s==GoodNightPeople.OUT)continue;
             var a=GoodNightPeople.find(l,b,phase);if(a!=null&&ClubSite.inHall(GoodNightPeople.rel(a,b)))out.add(new Prey(null,a,phase));}
+        // The guests who stayed, while they are in the room and alive.
+        for(int phase:GoodNightPeople.STAYING){if(!GoodNightPeople.stayed(t,phase))continue;
+            var a=GoodNightPeople.find(l,b,phase);if(a!=null){var ar=GoodNightPeople.rel(a,b);if(ClubSite.inHall(ar)&&!ClubSite.inLobby(ar))out.add(new Prey(null,a,phase));}}
         return out;
     }
     /** Where it can see: ahead of it, out to SIGHT (QUIET_SIGHT for someone crouched); at the edges of its eye, only near, or someone
@@ -214,7 +218,8 @@ public final class GoodNightBeast {
     static @Nullable Prey choose(DanielEntity d,CompoundTag t,List<Prey> all){
         Prey best=null;double score=1e9;
         for(var p:all){var e=p.entity();if(!sees(d,e))continue;
-            double s=d.distanceTo(e)+(p.actor()!=null?6:0)-(p.id().equals(d.target)?4:0);
+            // Ruth and the bartender come after a reader; a guest who stayed is as likely as anyone, and a cornered one likelier.
+            double s=d.distanceTo(e)+(p.actor()!=null?(GoodNightPeople.guest(p.phase())?-1:6):0)-(p.id().equals(d.target)?4:0);
             if(p.actor()!=null&&p.phase()==GoodNightPeople.RUTH&&d.recognizeCooldown==0)continue;
             if(s<score){score=s;best=p;}}
         return best;
@@ -249,7 +254,11 @@ public final class GoodNightBeast {
             case LUNGE->{var p=find(all,d.target);d.act(DanielEntity.LUNGE);d.getNavigation().stop();if(p!=null)face(d,p.entity().position());
                 if(d.mindTicks==6&&p!=null&&d.distanceTo(p.entity())<3.2&&d.hasLineOfSight(p.entity()))hit(l,b,t,group,d,p,LUNGE_HIT);
                 if(d.mindTicks>=LUNGE_LEN)mind(d,RECOVER);return;}
-            case POUNCE->{if(pounce(l,b,t,group,d,find(all,d.target)))return;mind(d,RECOVER);return;}
+            case POUNCE->{if(pounce(l,b,t,group,d,find(all,d.target)))return;if(d.mind==POUNCE)mind(d,RECOVER);return;}
+            case FEED->{d.act(DanielEntity.TEAR);d.getNavigation().stop();face(d,new Vec3(b.getX()+t.getDouble("FedX"),d.getY(),b.getZ()+t.getDouble("FedZ")));
+                if(d.mindTicks%20==5)GoodNightOut.sound(group,d.position().add(0,1,0),SoundEvents.GENERIC_EAT,1F,.6F);
+                // Noise does not bring it up from them; only being hurt does.
+                if(d.mindTicks>=FEED_LEN||d.getLastHurtByMob()!=null&&d.tickCount-d.getLastHurtByMobTimestamp()<3){d.heardTicks=0;d.target=null;mind(d,PROWL);}return;}
             case HOP->{d.act(DanielEntity.HOP);var p=find(all,d.target);if(p!=null)face(d,p.entity().position());if(d.mindTicks>=HOP_LEN&&d.onGround())mind(d,STALK);return;}
             case RECOVER->{d.act(DanielEntity.STAND);d.getNavigation().stop();if(d.mindTicks>=RECOVER_LEN)mind(d,STALK);return;}
             case STAGGER->{d.act(DanielEntity.STAGGER);d.getNavigation().stop();if(d.mindTicks>=STAGGER_LEN)mind(d,STALK);return;}
@@ -451,8 +460,12 @@ public final class GoodNightBeast {
     static void hit(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,DanielEntity d,Prey p,float damage){
         GoodNightOut.sound(group,d.position().add(0,1.5,0),GoodNightRegistry.SNARL.get(),1.2F,1.1F);
         if(p.reader()!=null){p.reader().hurt(l.damageSources().mobAttack(d),damage);knock(p.reader(),d,1.3);return;}
-        if(p.actor()!=null)GoodNightPeople.struck(l,b,t,p.phase(),p.actor(),group);
+        if(p.actor()!=null){GoodNightPeople.struck(l,b,t,p.phase(),p.actor(),group);
+            // A guest it has killed holds it there a while: the time a reader has to get away.
+            if(GoodNightPeople.guest(p.phase())){var at=GoodNightPeople.rel(p.actor(),b);t.putDouble("FedX",at.x);t.putDouble("FedZ",at.z);d.setDeltaMovement(Vec3.ZERO);mind(d,FEED);}}
     }
+    /** How long it stays over a guest it has killed, in ticks. */
+    public static final int FEED_LEN=140;
 
     // ------------------------------------------------------------------------------------------------ the wall
     /** Long enough: two to three minutes; sooner when there is nobody left in the room for it, or when it is badly hurt. */

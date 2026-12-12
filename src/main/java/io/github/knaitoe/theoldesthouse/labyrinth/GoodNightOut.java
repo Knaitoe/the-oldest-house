@@ -122,8 +122,18 @@ public final class GoodNightOut {
 
     // ------------------------------------------------------------------------------------------------ the evening going on
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){step(e.getServer());}
+    /** December 12: a reader with an arm round someone lets go by using anything: a block, what is in their hand, or anyone but the
+     *  one they hold (using them is the same thing, through talk). An empty hand on nothing comes from the client (GoodNightLetGoClient). */
+    @SubscribeEvent(priority=net.neoforged.bus.api.EventPriority.HIGH) public static void useBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e){
+        if(e.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&e.getEntity() instanceof ServerPlayer p&&GoodNightPeople.letGo(p)){e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);}}
+    @SubscribeEvent(priority=net.neoforged.bus.api.EventPriority.HIGH) public static void useItem(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem e){
+        if(e.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&e.getEntity() instanceof ServerPlayer p&&GoodNightPeople.letGo(p)){e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);}}
+    @SubscribeEvent(priority=net.neoforged.bus.api.EventPriority.HIGH) public static void useEntity(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract e){
+        if(e.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND||!(e.getEntity() instanceof ServerPlayer p))return;var t=world(p.server);int held=GoodNightPeople.helping(t,p);if(held<0)return;
+        if(e.getTarget() instanceof LiteraryActor a&&GoodNightPeople.is(a)&&a.phase()==held)return;
+        if(GoodNightPeople.letGo(p)){e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);}}
     public static void step(MinecraftServer s){
-        var t=world(s);if(!t.contains("Base"))return;var b=BlockPos.of(t.getLong("Base"));
+        var t=world(s);GoodNightPeople.weigh(s,t);if(!t.contains("Base"))return;var b=BlockPos.of(t.getLong("Base"));
         var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null)return;var group=group(s,b);
         if(group.isEmpty()){stopDepartedMusic(s,t,group);int empty=t.getInt("Empty")+1;t.putInt("Empty",empty);
             if(empty>=RESET){world(s,SceneReset.due(l,area(b),t,()->reset(l,b,t))?new CompoundTag():t);return;}
@@ -142,7 +152,7 @@ public final class GoodNightOut {
             case TRANSFORM->transform(l,b,t,group,d,c);
             case EUPHORIA->{GoodNightBeast.euphoria(l,b,t,group,d,c);evening(l,b,t,group,d,c);if(c>=EUPHORIA_LEN&&!GoodNightBeast.reaching(t))next(t,RAMPAGE);}
             case RAMPAGE->rampage(l,b,t,group,d,c);
-            case BREACH->{GoodNightBeast.breach(l,b,t,group,d,c);GoodNightPeople.rampage(l,b,t,d==null?null:rel(d,b),group);}
+            case BREACH->{GoodNightBeast.breach(l,b,t,group,d,c);GoodNightPeople.rampage(l,b,t,d==null?null:rel(d,b),group);guests(l,b,t,group);}
             case AFTER->after(l,b,t,group,d,c);
             default->{}
         }
@@ -299,8 +309,13 @@ public final class GoodNightOut {
     static Vec3 coupleSpot(CompoundTag t,int k){double a=t.getInt("Total")*.008+(k==3?0:Math.PI);return ClubSite.FLOOR_W.add(Math.cos(a)*.45,0,Math.sin(a)*.45);}
     static void guests(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
         boolean music=dancing(t.getInt("Phase"),t.getInt("Clock"));
+        var dn=daniel(l,b,t,false);Vec3 him=dn==null?null:rel(dn,b);
         for(int k=0;k<GUESTS;k++){int phase=GoodNightPeople.GUEST0+k;int s=GoodNightPeople.state(t,phase);if(s==GoodNightPeople.GONE)continue;
             var a=GoodNightPeople.ensure(l,b,t,phase,GUEST_SEATS[k]);if(a==null)continue;var r=GoodNightPeople.rec(t,phase);
+            // Killed: left lying where they fell.
+            if(s==GoodNightPeople.DEAD){a.gesture(GoodNightPeople.FALLEN);continue;}
+            // Stayed: hiding from him until he is gone.
+            if(r.getBoolean("Stay")){GoodNightPeople.hiding(l,b,t,phase,a,him);continue;}
             if(r.getBoolean("Leaving")){
                 if(!r.getBoolean("Coat")){if(GoodNightPeople.walk(l,b,a,ClubSite.ALCOVE,GoodNightPeople.WALK,GoodNightPeople.STAND)){r.putBoolean("Coat",true);GoodNightPeople.rec(t,phase,r);
                     if(k<2&&GoodNightPeople.rec(t,GoodNightPeople.GUEST0+1-k).getBoolean("Coat"))l.setBlock(b.offset(ClubSite.HOOKS),ClubBlock.of(ClubBlock.Kind.HOOKS,Direction.NORTH,1),3);}}
@@ -378,7 +393,10 @@ public final class GoodNightOut {
             if(c==280){bar.say(GoodNightTexts.BAR,GoodNightTexts.AMBULANCE);line(group,b,GoodNightPeople.rel(bar,b),GoodNightTexts.BAR,GoodNightTexts.AMBULANCE);}
             GoodNightPeople.remember(t,GoodNightPeople.BARMAN,bar,b);
         }
-        if(c==300)for(int k=0;k<GUESTS;k++){int ph=GoodNightPeople.GUEST0+k;if(GoodNightPeople.state(t,ph)!=GoodNightPeople.GONE){var r=GoodNightPeople.rec(t,ph);r.putBoolean("Leaving",true);r.putBoolean("Coat",true);r.putBoolean("Fleeing",true);GoodNightPeople.rec(t,ph,r);}}
+        // Everyone runs, but for the ones who freeze where they are and stay (GoodNightPeople.STAYING): something else in the room for him.
+        if(c==300)for(int k=0;k<GUESTS;k++){int ph=GoodNightPeople.GUEST0+k;if(GoodNightPeople.state(t,ph)!=GoodNightPeople.GONE){var r=GoodNightPeople.rec(t,ph);
+            if(GoodNightPeople.staying(ph)&&!r.getBoolean("Leaving")){r.putBoolean("Stay",true);r.putInt("State",GoodNightPeople.HIDING);}
+            else{r.putBoolean("Leaving",true);r.putBoolean("Coat",true);r.putBoolean("Fleeing",true);}GoodNightPeople.rec(t,ph,r);}}
         if(c>=TRANSFORM_LEN){d.form(DanielEntity.BEAST);d.change(1);d.setHealth(d.getMaxHealth());stopMusic(group,true);
             // The man's face came through it whole and sits on his muzzle. He will fling it off or swallow it: the server's choice, kept, so
             // every reader sees the one he made (GoodNightBeast.unmask).
@@ -432,6 +450,9 @@ public final class GoodNightOut {
     // ------------------------------------------------------------------------------------------------ after
     static void after(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,@Nullable DanielEntity d,int c){
         GoodNightPeople.rampage(l,b,t,null,group);
+        // Those who hid and lived come out once it is quiet, and go, quickly, by the front.
+        for(int ph:GoodNightPeople.STAYING)if(GoodNightPeople.stayed(t,ph)){var r=GoodNightPeople.rec(t,ph);r.remove("Stay");r.putInt("State",GoodNightPeople.EVENING);r.putBoolean("Leaving",true);r.putBoolean("Coat",true);r.putBoolean("Fleeing",true);GoodNightPeople.rec(t,ph,r);}
+        guests(l,b,t,group);
         var ruth=GoodNightPeople.find(l,b,GoodNightPeople.RUTH);if(ruth==null||!GoodNightPeople.alive(t,GoodNightPeople.RUTH))return;
         var r=GoodNightPeople.rec(t,GoodNightPeople.RUTH);if(r.hasUUID("Helper"))return;
         boolean killed=t.getBoolean("Killed");

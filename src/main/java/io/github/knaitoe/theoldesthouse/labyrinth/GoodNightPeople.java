@@ -36,6 +36,13 @@ public final class GoodNightPeople {
         /** December 8: a couple who dance, a regular at the bar, a man alone at a table. */ GUEST3=369,GUEST4=370,GUEST5=371,GUEST6=372;
     public static final int[] ALL={RUTH,BARMAN,GUEST0,GUEST1,GUEST2,GUEST3,GUEST4,GUEST5,GUEST6};
     public static boolean cast(int phase){return phase>=RUTH&&phase<=GUEST6;}
+    public static boolean guest(int phase){return phase>=GUEST0&&phase<=GUEST6;}
+    /** December 12, the owner: some of the guests are still in the room when it starts, so a reader getting away is not the only one
+     *  it has to go after. The couple on the floor and the man alone at his table freeze when everyone else runs, then hide. */
+    public static final int[] STAYING={GUEST3,GUEST4,GUEST6};
+    public static boolean staying(int phase){for(int s:STAYING)if(s==phase)return true;return false;}
+    /** A guest who stayed and is still in the room, alive: something he can go after. */
+    public static boolean stayed(CompoundTag world,int phase){return guest(phase)&&rec(world,phase).getBoolean("Stay")&&state(world,phase)==HIDING;}
     private static final String[] SKINS={"ruth","barman","guest_a","guest_b","guest_c","guest_d","guest_e","guest_f","guest_g"};
     /** Their skins (tools/paint_character_skins.py). */
     public static String skin(int phase){return "goodnight_"+SKINS[Math.max(0,Math.min(SKINS.length-1,phase-RUTH))];}
@@ -132,6 +139,19 @@ public final class GoodNightPeople {
     // ------------------------------------------------------------------------------------------------ through the worst of it
     /** Where to hide, away from him: the place among the hiding places furthest from him that is not too near him. */
     static final Vec3[] HIDES={ClubSite.BEHIND_BAR,ClubSite.ALCOVE,ClubSite.KITCHEN,new Vec3(-10.5,0,-20.5),ClubSite.BAR_END};
+    /** The hiding places ranked by how far each is from him, the furthest first. */
+    static Vec3 hide(Vec3 from,int rank){var all=new ArrayList<>(List.of(HIDES));all.sort(java.util.Comparator.comparingDouble(h->-Math.hypot(h.x-from.x,h.z-from.z)));return all.get(Math.min(rank,all.size()-1));}
+    /** A guest who stayed, through the worst of it: to a hiding place away from him (each to their own, so they do not stand in each
+     *  other), on to another when he comes close, crying out when he is near, which carries to him like any other noise. */
+    static void hiding(ServerLevel l,BlockPos b,CompoundTag world,int phase,LiteraryActor a,@Nullable Vec3 him){
+        var r=rec(world,phase);var here=rel(a,b);int rank=1;for(int k=0;k<STAYING.length;k++)if(STAYING[k]==phase)rank=1+k;
+        Vec3 spot=r.contains("HideX")?new Vec3(r.getDouble("HideX"),0,r.getDouble("HideZ")):null;
+        if(spot==null||him!=null&&Math.hypot(him.x-spot.x,him.z-spot.z)<6){spot=hide(him==null?here:him,rank);r.putDouble("HideX",spot.x);r.putDouble("HideZ",spot.z);rec(world,phase,r);}
+        if(walk(l,b,a,spot,HURRY,COWER)){a.gesture(COWER);if(him!=null)face(a,b,him);}
+        if(him!=null&&Math.hypot(him.x-here.x,him.z-here.z)<8&&(l.getGameTime()+phase*13)%80==0&&l.random.nextInt(2)==0){
+            a.say(GoodNightTexts.GUEST,GoodNightTexts.GUEST_CRIES[l.random.nextInt(GoodNightTexts.GUEST_CRIES.length)]);GoodNightOut.noise(l,b,world,rel(a,b),12);}
+        remember(world,phase,a,b);
+    }
     static Vec3 hide(Vec3 from){Vec3 best=HIDES[0];double far=-1;for(var h:HIDES){double d=Math.hypot(h.x-from.x,h.z-from.z);if(d>far){far=d;best=h;}}return best;}
     /** Out: the lobby, or the back lot. */
     public static boolean out(Vec3 r){return ClubSite.inLobby(r)||ClubSite.outside(r);}
@@ -153,7 +173,6 @@ public final class GoodNightPeople {
             if(helper!=null){
                 var hr=helper.position().subtract(b.getX(),b.getY(),b.getZ());var behind=hr.add(helper.getLookAngle().multiply(1,0,1).normalize().scale(-1.1));
                 if(Math.hypot(hr.x-here.x,hr.z-here.z)>1.3)walk(l,b,a,new Vec3(behind.x,0,behind.z),hurt?LEANING:HURRY,LEAN);else a.gesture(LEAN);
-                if(phase==BARMAN&&l.getGameTime()%20==0)helper.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,30,0,false,false));
                 if(out(rel(a,b))){var r=rec(world,phase);r.putInt("State",OUT);r.putBoolean("Lot",ClubSite.outside(rel(a,b)));r.remove("Helper");rec(world,phase,r);GoodNightOut.saved(helper,phase);}
             } else if(phase==BARMAN&&hurt){
                 // Knocked across the bar, he can only crawl, slowly, toward the end of it.
@@ -168,6 +187,38 @@ public final class GoodNightPeople {
             remember(world,phase,a,b);
         }
     }
+    // ------------------------------------------------------------------------------------------------ an arm round someone
+    /** December 12, the owner: a reader helping Ruth or the bartender goes at their pace, so as not to leave them behind by accident;
+     *  using anything lets go. The pace is a modifier on the reader's speed, kept while they help and taken off the moment they stop. */
+    public static final net.minecraft.resources.ResourceLocation HELPING=net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(io.github.knaitoe.theoldesthouse.TheOldestHouse.MOD_ID,"good_night_helping");
+    /** A reader's own walking pace, blocks a tick, before anything changes it. */
+    static final double READER_WALK=.2158;
+    /** Further than this from the one they help, and the reader is all but held where they are until they catch up. */
+    public static final double DRAG=2.6;
+    /** The one a reader has an arm round, if anyone: Ruth or the bartender's phase, or -1. */
+    public static int helping(CompoundTag world,ServerPlayer p){for(int phase:new int[]{RUTH,BARMAN})if(p.getUUID().equals(helper(world,phase)))return phase;return -1;}
+    /** Each reader's pace: the slower of what they are helping, or their own; none for a reader helping nobody, wherever they are. */
+    public static void weigh(net.minecraft.server.MinecraftServer s,CompoundTag world){
+        BlockPos b=world.contains("Base")?BlockPos.of(world.getLong("Base")):null;var l=s.getLevel(NovelRooms.dimension(GoodNightOut.PLACE));
+        for(var p:s.getPlayerList().getPlayers()){double amount=0;
+            if(b!=null&&p.level()==l)for(int phase:new int[]{RUTH,BARMAN}){if(!p.getUUID().equals(helper(world,phase)))continue;var a=find(l,b,phase);if(a==null)continue;
+                double pace=rec(world,phase).getBoolean("Hurt")?LEANING:HURRY;
+                amount=Math.min(amount,p.distanceTo(a)>DRAG?-.9:Math.min(0,pace/READER_WALK-1));}
+            pace(p,amount);}
+    }
+    static void pace(ServerPlayer p,double amount){
+        var speed=p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);if(speed==null)return;var m=speed.getModifier(HELPING);
+        if(amount>=0){if(m!=null)speed.removeModifier(HELPING);return;}
+        if(m!=null&&Math.abs(m.amount()-amount)<1e-3)return;if(m!=null)speed.removeModifier(HELPING);
+        speed.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(HELPING,amount,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+    /** Let go of whoever a reader has an arm round; true if they had anyone. */
+    public static boolean letGo(ServerPlayer p){
+        var world=GoodNightOut.world(p.server);boolean any=false;
+        for(int phase:new int[]{RUTH,BARMAN})if(p.getUUID().equals(helper(world,phase))){var r=rec(world,phase);r.remove("Helper");rec(world,phase,r);any=true;}
+        if(any){GoodNightOut.world(p.server,world);pace(p,0);GoodNightOut.cue(p,GoodNightTexts.LET_GO);}
+        return any;
+    }
     /** An arm round someone, or let go: Ruth or the bartender, within three blocks, while there is something to get them away from. */
     static boolean help(ServerPlayer p,BlockPos b,CompoundTag world,int phase,LiteraryActor a){
         int s=state(world,phase);if(s==DEAD||s==OUT||s==GONE)return false;
@@ -181,6 +232,10 @@ public final class GoodNightPeople {
     /** Struck by him: Ruth is hurt the first time and killed the second; the bartender, already down, is killed. */
     public static void struck(ServerLevel l,BlockPos b,CompoundTag world,int phase,LiteraryActor a,List<ServerPlayer> group){
         var r=rec(world,phase);
+        // A guest is not hurt and left: one blow, and they are down where they were.
+        if(guest(phase)){r.putInt("State",DEAD);r.remove("Stay");rec(world,phase,r);a.gesture(FALLEN);
+            l.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState()),a.getX(),a.getY()+.6,a.getZ(),18,.3,.3,.3,.1);
+            return;}
         if(r.getBoolean("Hurt")){r.putInt("State",DEAD);r.remove("Helper");rec(world,phase,r);a.gesture(FALLEN);
             l.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState()),a.getX(),a.getY()+.6,a.getZ(),18,.3,.3,.3,.1);
             for(var q:group){var own=GoodNightOut.own(q);own.putBoolean(phase==RUTH?"SawRuthDie":"SawBarDie",true);GoodNightOut.save(q,own);}
