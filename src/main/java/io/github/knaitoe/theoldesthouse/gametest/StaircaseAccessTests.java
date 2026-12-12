@@ -502,7 +502,7 @@ public final class StaircaseAccessTests {
             FinaleProgress.phase(server,peer.getUUID(),FinaleProgress.Phase.HOMEWARD);
             h.assertTrue(StairCompany.people(peer).size()==StairCompany.FIGURES.size(),"a reader who has heard every story has everyone");
             // The reader climbs on: those whose place in the column is still below their own fire wait at it, and fall in as it passes.
-            for(int past:new int[]{12,20,34,60}){
+            for(int past:new int[]{12,20,34,60,80}){
                 int at=steps[0]-past;stand(f,peer,on.apply(at),on.apply(at-8).add(0,1.6,0));for(int i=0;i<160;i++)StairCompany.home(peer,f.origin);
                 var crowd=StairCompany.bodies(peer);
                 h.assertTrue(crowd.size()==StairCompany.FIGURES.size()&&StairCompany.following(peer)==crowd.size(),past+" steps past the first camp, everyone has come after them: "+crowd.size()+" standing, "+StairCompany.following(peer)+" following");
@@ -515,7 +515,7 @@ public final class StaircaseAccessTests {
                     }
                 }
             }
-            h.assertTrue(StairCompany.bodies(peer).stream().allMatch(a->StairCompany.stepAt(f.origin,a.position())<steps[0]),"sixty steps on, none of them is still at the fire");
+            h.assertTrue(StairCompany.bodies(peer).stream().allMatch(a->StairCompany.stepAt(f.origin,a.position())<steps[0]),"eighty steps on, with every story's people behind them, none of them is still at the fire: "+StairCompany.bodies(peer).stream().map(a->StairCompany.stepAt(f.origin,a.position())+"/"+steps[0]).toList()+" of "+StairCompany.bodies(peer).size());
             // The camps hold the shorter climb for a reader going home, and nobody else.
             int y=camps.get(3).getY();
             h.assertTrue(StairCompany.holds(p,f.origin,y,lift)&&StairCompany.holds(p,f.origin,y-lift,lift)&&!StairCompany.holds(p,f.origin,y+1,lift)&&!StairCompany.holds(p,f.origin,y-lift-1,lift),"a camp's own landing and the two turns below it are walked");
