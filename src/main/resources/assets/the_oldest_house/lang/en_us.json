@@ -2386,5 +2386,7 @@
   "subtitles.the_oldest_house.pinehook.film_stab": "On the television: stabbing strings",
   "subtitles.the_oldest_house.pinehook.film_scream": "On the television: a scream",
   "block.the_oldest_house.off_season_fitting": "Guesthouse Fitting",
-  "item.the_oldest_house.off_season_whistle": "Bronze Whistle"
+  "item.the_oldest_house.off_season_whistle": "Bronze Whistle",
+  "advancements.the_oldest_house.account.off_season.title": "Off season",
+  "advancements.the_oldest_house.account.off_season.description": "I stayed at a guesthouse by the sea out of season."
 }
