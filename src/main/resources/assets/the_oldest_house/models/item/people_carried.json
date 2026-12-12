@@ -12,6 +12,12 @@
         "custom_model_data": 2
       },
       "model": "the_oldest_house:item/people_carried_chair"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "the_oldest_house:item/people_carried_runner"
     }
   ]
 }

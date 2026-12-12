@@ -6,8 +6,10 @@ shingles, the garage's concrete and the driveway), and every fitting of the peop
 by its facing: the wheelchair (facing the way its sitter would, footrests to the front, the seat's top at eight pixels); the newel
 post; the bathroom mirror hung where Stan put it and lowered where she can see herself; Mark's work case; the photograph in the
 foyer; the loft's rail; the old air mattress; Stan's folded offer; the wall phone; the cards, squared and dealt; the grab rail; and
-the hall runner laid and rolled up. Writes the models and block states, the carried things' item models (the case and the folded
-spare chair), and the blocks' names. --check verifies everything.
+the hall runner laid and rolled up. 0.4.817 (the reader is Mark) adds the unfinished house's plywood and sawdust, the chicken bucket
+standing, standing at the edge and on its side, the drinks with straws, the streaks on the night's tile, the newel without its finial,
+and the rolled runner carried on a shoulder. Writes the models and block states, the carried things' item models (the case, the
+folded spare chair, the runner), and the blocks' names. --check verifies everything.
 """
 from pathlib import Path
 import argparse
@@ -76,9 +78,8 @@ def tiles(size, base, grout, seed, spread=3):
     return im
 
 
-def boards():
-    base = '#b88a54'
-    im = new(base=base, seed=2530, spread=4); rnd = random.Random(2531)
+def boards(base='#b88a54', seed=2530):
+    im = new(base=base, seed=seed, spread=4); rnd = random.Random(seed + 1)
     for y in (3, 7, 11, 15):
         for x in range(16):
             dot(im, x, y, shade(base, -38)[:3])
@@ -139,6 +140,15 @@ def concrete(base, seed, cracks):
     return im
 
 
+def sawdust():
+    # Sawdust over concrete: a pale yellow with no seams, speckled with darker curls and the odd pale chip.
+    base = '#d8c68e'
+    im = new(base=base, seed=2572, spread=6); rnd = random.Random(2573)
+    for _ in range(40):
+        dot(im, rnd.randrange(16), rnd.randrange(16), shade(base, rnd.choice([-26, -18, 16]))[:3])
+    return im
+
+
 def materials():
     m = {}
     m['tile_large'] = tiles(8, '#c9a882', '#8a7a68', 2536)
@@ -154,6 +164,8 @@ def materials():
     m['shingle'] = shingle()
     m['concrete'] = concrete('#8e8c88', 2540, False)
     m['drive'] = concrete('#5c5a58', 2542, True)
+    m['plywood'] = boards('#d9c08a', 2570)
+    m['sawdust'] = sawdust()
     return m
 
 
@@ -299,6 +311,63 @@ def runner_end():
     return im
 
 
+def bucket_side():
+    # A fried chicken bucket: red and white stripes, a grease stain low down.
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for x in range(16):
+        fill(im, x, 0, x + 1, 16, '#c8242a' if (x // 2) % 2 == 0 else '#f0ece0')
+    for y in (0, 15):
+        for x in range(16):
+            dot(im, x, y, '#a81c22')
+    for x, y in ((3, 12), (4, 12), (4, 13), (5, 13), (10, 11), (11, 12)):
+        dot(im, x, y, '#b8a070')
+    return im
+
+
+def bucket_inside():
+    # Looking in: greasy paper, chicken bones, and the car's lighter.
+    im = new(base='#9a8458', seed=2574, spread=5); rnd = random.Random(2575)
+    for _ in range(14):
+        dot(im, rnd.randrange(16), rnd.randrange(16), shade('#9a8458', rnd.choice([-20, 14]))[:3])
+    fill(im, 6, 5, 10, 8, '#f0e8d8'); fill(im, 7, 6, 9, 7, '#e0d0b8')
+    fill(im, 4, 9, 7, 13, '#1e1e24'); fill(im, 5, 9, 6, 10, '#b4b6ba')
+    return im
+
+
+def cup():
+    # A clear plastic drink, half full of something dark, the lid's rim at the top.
+    im = new(base='#c4d4d8', seed=2576, spread=3)
+    fill(im, 0, 7, 16, 16, '#6a3a22')
+    for x in range(16):
+        dot(im, x, 0, '#e8f0f2'); dot(im, x, 7, '#8a5a3a')
+    for y in range(1, 15):
+        dot(im, 2, y, '#eef4f6')
+    return im
+
+
+def straw():
+    im = new(base='#d83a3a', seed=2577, spread=2)
+    for y in range(0, 16, 4):
+        for x in range(16):
+            dot(im, x, y, '#f4f0ec'); dot(im, x, y + 1, '#f4f0ec')
+    return im
+
+
+def streak(rubbed):
+    # Blood on tile: dark red where her thighs dragged, thinner and browner where a hand rubbed it larger.
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); rnd = random.Random(2578 + rubbed)
+    for y in range(16):
+        for x in range(16):
+            core = 4 <= x < 12 if not rubbed else 1 <= x < 15
+            edge = 2 <= x < 14 if not rubbed else True
+            if core or (edge and rnd.random() < .5):
+                im.putpixel((x, y), shade('#5a1414' if core else '#7a2a1e', rnd.randint(-10, 10)))
+    if rubbed:
+        for _ in range(26):
+            dot(im, rnd.randrange(16), rnd.randrange(16), '#8a4a3a')
+    return im
+
+
 def textures():
     out = {f'block/people_{k}.png': v for k, v in materials().items()}
     t = {
@@ -310,6 +379,7 @@ def textures():
         'offer': offer(), 'cards_0': cards(False), 'cards_1': cards(True), 'phone': phone_body(),
         'cord': new(base='#c4b898', seed=2566, spread=3), 'steel': new(base='#c4c8cc', seed=2567, spread=3),
         'runner': runner(False), 'runner_roll': runner(True), 'runner_end': runner_end(),
+        'bucket': bucket_side(), 'bucket_in': bucket_inside(), 'cup': cup(), 'straw': straw(), 'streak_0': streak(False), 'streak_1': streak(True),
     }
     out.update({f'block/people/{k}.png': v for k, v in t.items()})
     return out
@@ -390,14 +460,30 @@ def fitting_models():
     m['runner_0'] = model([element([0, 0, 0], [16, 0.5, 16], {'up': 'r', 'down': 'r'})], {'r': 'runner'}, 'runner')
     m['runner_1'] = model([element([1, 0, 10], [15, 5, 15], {'north': 'r', 'south': 'r', 'up': 'r', 'down': 'r', 'east': 'n', 'west': 'n'}, uv={'east': [0, 0, 16, 16], 'west': [0, 0, 16, 16]})],
                           {'r': 'runner_roll', 'n': 'runner_end'}, 'runner_roll')
+    # 0.4.817: the runner rolled and carried upright on a shoulder.
+    m['runner_carry'] = model([element([6, 1, 6], [10, 15, 10], {'north': 'r', 'south': 'r', 'east': 'r', 'west': 'r', 'up': 'n', 'down': 'n'})],
+                              {'r': 'runner_roll', 'n': 'runner_end'}, 'runner_roll')
+    # 0.4.817: the newel before Stan turned its finial, the prologue's post.
+    m['newel_1'] = model([element([5, 0, 5], [11, 14, 11], {'all': 'g'})], {'g': 'gloss'}, 'gloss')
+    # The chicken bucket: on the loft's floor (0), standing at the edge as the railing (1), on its side in the morning (2).
+    for stage in range(2):
+        m[f'bucket_{stage}'] = model([element([4, 0, 4], [12, 9, 12], {'north': 'b', 'south': 'b', 'east': 'b', 'west': 'b', 'down': 'b', 'up': 'i'}, uv={'up': [0, 0, 16, 16]})],
+                                     {'b': 'bucket', 'i': 'bucket_in'}, 'bucket')
+    m['bucket_2'] = model([element([4, 0, 3.5], [12, 8, 12.5], {'north': 'i', 'south': 'b', 'east': 'b', 'west': 'b', 'up': 'b', 'down': 'b'}, rotation={'east': 90, 'west': 90})],
+                          {'b': 'bucket', 'i': 'bucket_in'}, 'bucket')
+    m['cup_0'] = model([element([5, 0, 5], [11, 7, 11], {'all': 'c'}, uv={'north': [0, 0, 16, 16], 'south': [0, 0, 16, 16], 'east': [0, 0, 16, 16], 'west': [0, 0, 16, 16]}),
+                        element([8.5, 1, 7.5], [9.5, 11, 8.5], {'all': 's'})], {'c': 'cup', 's': 'straw'}, 'cup')
+    m['streak_0'] = model([element([1, 0, 1], [15, 0.25, 15], {'up': 't'}, uv={'up': [1, 1, 15, 15]})], {'t': 'streak_0'}, 'streak_0')
+    m['streak_1'] = model([element([0, 0, 0], [16, 0.25, 16], {'up': 't'}), element([2, 0.25, 4], [14, 0.5, 12], {'up': 't'}, uv={'up': [2, 4, 14, 12]})], {'t': 'streak_1'}, 'streak_1')
     return m
 
 
-KINDS = ['chair', 'newel', 'mirror', 'case', 'photo', 'railing', 'mattress', 'offer', 'phone', 'cards', 'grab_rail', 'runner']
-STAGES = {'mirror': 2, 'cards': 2, 'runner': 2}
+KINDS = ['chair', 'newel', 'mirror', 'case', 'photo', 'railing', 'mattress', 'offer', 'phone', 'cards', 'grab_rail', 'runner', 'bucket', 'cup', 'streak']
+STAGES = {'mirror': 2, 'cards': 2, 'runner': 2, 'bucket': 3, 'streak': 2, 'newel': 2}
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
-MAX_STAGE = 2
-CARRIED = ['case', 'chair']
+MAX_STAGE = 3
+# What a visitor carries, by custom model data from 1: the work case, the folded spare chair, the rolled runner.
+CARRIED = {'case': 'case_0', 'chair': 'chair_0', 'runner': 'runner_carry'}
 DISPLAY = {
     'gui': {'rotation': [30, 225, 0], 'translation': [0, 0, 0], 'scale': [0.625, 0.625, 0.625]},
     'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [0.25, 0.25, 0.25]},
@@ -409,7 +495,8 @@ DISPLAY = {
 }
 NAMES = {'people_fitting': 'Household Fitting', 'people_tile_large': 'Foyer Tile', 'people_tile_small': 'Kitchen Tile', 'people_boards': 'Oak Boards',
          'people_carpet': 'Carpet', 'people_plaster': 'Painted Plaster', 'people_trim': 'Gloss Trim', 'people_siding': 'Lap Siding',
-         'people_shingle': 'Asphalt Shingle', 'people_concrete': 'Garage Concrete', 'people_drive': 'Driveway'}
+         'people_shingle': 'Asphalt Shingle', 'people_concrete': 'Garage Concrete', 'people_drive': 'Driveway', 'people_plywood': 'Plywood',
+         'people_sawdust': 'Sawdust'}
 ITEM_NAMES = {'item.the_oldest_house.people_carried': 'Something to Carry'}
 
 
@@ -430,8 +517,8 @@ def files():
                     v['y'] = y
                 variants[f'facing={facing},kind={kind},stage={stage}'] = v
     out['blockstates/people_fitting.json'] = {'variants': variants}
-    for kind in CARRIED:
-        out[f'models/item/people_carried_{kind}.json'] = {'parent': NS + f'block/people/{kind}_0', 'display': DISPLAY}
+    for kind, drawn in CARRIED.items():
+        out[f'models/item/people_carried_{kind}.json'] = {'parent': NS + f'block/people/{drawn}', 'display': DISPLAY}
     out['models/item/people_carried.json'] = {'parent': NS + 'item/people_carried_case',
                                               'overrides': [{'predicate': {'custom_model_data': i + 1}, 'model': NS + f'item/people_carried_{kind}'} for i, kind in enumerate(CARRIED)]}
     return out

@@ -8039,5 +8039,86 @@
       }
     ],
     "subtitle": "subtitles.the_oldest_house.pinehook.film_scream"
+  },
+  "people.straw_drop": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:people/straw_drop",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.people.straw_drop"
+  },
+  "people.splash": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:people/splash",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.people.splash"
+  },
+  "people.squirrel": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:people/squirrel",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.people.squirrel"
+  },
+  "people.bucket": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:people/bucket",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.people.bucket"
+  },
+  "people.drops": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:people/drops",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.people.drops"
+  },
+  "people.giggle": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:people/giggle",
+        "attenuation_distance": 10
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.people.giggle"
+  },
+  "people.latch": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:people/latch",
+        "attenuation_distance": 6
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.people.latch"
+  },
+  "people.crash": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:people/crash",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.people.crash"
+  },
+  "people.deer": {
+    "sounds": [
+      {
+        "name": "the_oldest_house:people/deer",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.the_oldest_house.people.deer"
   }
 }

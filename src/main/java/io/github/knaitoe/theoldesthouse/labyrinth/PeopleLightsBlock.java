@@ -14,16 +14,18 @@ import net.minecraft.world.phys.shapes.*;
  * 0.4.253, After the People Lights Have Gone Off (docs/PEOPLE_LIGHTS_0_4_253.md): the house's own fittings, drawn by
  * tools/draw_people_lights_art.py. Models face north as drawn and turn with {@link #FACING}; a fitting against a wall has its back to
  * it. The wheelchair faces the way its sitter would. Stages: the bathroom mirror hung where Stan put it (0) or lowered where Kelly can
- * see herself (1); the hall runner laid (0) or rolled up at the wall (1); the cards on the table put away (0) or dealt (1).
+ * see herself (1); the hall runner laid (0) or rolled up at the wall (1); the cards on the table put away (0) or dealt (1). 0.4.817
+ * (the reader is Mark): the chicken bucket on the loft's floor (0), standing at the edge as the railing (1) or on its side (2); a
+ * drink with a straw; a streak of blood on the night's tile (0) or rubbed larger (1); and the newel before its finial (1).
  */
 public final class PeopleLightsBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<PeopleLightsBlock> CODEC=simpleCodec(PeopleLightsBlock::new);
     public enum Kind implements StringRepresentable {
-        CHAIR,NEWEL,MIRROR,CASE,PHOTO,RAILING,MATTRESS,OFFER,PHONE,CARDS,GRAB_RAIL,RUNNER;
+        CHAIR,NEWEL,MIRROR,CASE,PHOTO,RAILING,MATTRESS,OFFER,PHONE,CARDS,GRAB_RAIL,RUNNER,BUCKET,CUP,STREAK;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
-    public static final IntegerProperty STAGE=IntegerProperty.create("stage",0,1);
+    public static final IntegerProperty STAGE=IntegerProperty.create("stage",0,2);
     public PeopleLightsBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(KIND,Kind.CHAIR).setValue(STAGE,0));}
     public static BlockState of(Kind kind,Direction facing){return of(kind,facing,0);}
     public static BlockState of(Kind kind,Direction facing,int stage){return PeopleLightsRegistry.FITTING.get().defaultBlockState().setValue(KIND,kind).setValue(FACING,facing).setValue(STAGE,stage);}
@@ -50,11 +52,14 @@ public final class PeopleLightsBlock extends HorizontalDirectionalBlock {
             case PHONE->box(f,5,2,13,11,13,16);
             case GRAB_RAIL->box(f,1,5,13,15,9,16);
             case RUNNER->s.getValue(STAGE)==0?Block.box(0,0,0,16,1,16):box(f,1,0,10,15,5,15);
+            case BUCKET->Block.box(4,0,4,12,9,12);
+            case CUP->Block.box(5,0,5,11,7,11);
+            case STREAK->Block.box(1,0,1,15,.25,15);
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         return switch(s.getValue(KIND)){
-            case MIRROR,PHOTO,OFFER,CARDS,PHONE,GRAB_RAIL,RUNNER,MATTRESS->Shapes.empty();
+            case MIRROR,PHOTO,OFFER,CARDS,PHONE,GRAB_RAIL,RUNNER,MATTRESS,CUP,STREAK->Shapes.empty();
             // The loft's rail stands a block and a half to the hand, so nobody climbs over it.
             case RAILING->box(s.getValue(FACING),0,0,12,16,24,16);
             default->getShape(s,l,p,c);

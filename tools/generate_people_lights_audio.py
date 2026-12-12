@@ -1,6 +1,8 @@
 """Original sounds for After the People Lights Have Gone Off (0.4.253): Kelly's chair rolling on each of the ground floor's surfaces (the
 foyer's large tiles, the living room's boards, the kitchen's small tiles, the hall runner), and the quieter sound of someone pulling
-themselves along a floor in the dark, breathing.
+themselves along a floor in the dark, breathing. 0.4.817 (the reader is Mark) adds the prologue's and the nights' cues: a drop falling
+three storeys and its splash in sawdust, the squirrel's chatter, the lighter rattling in the bucket, drops into sawdust and a giggle
+from above, the bedroom door's brass tongue, the car hitting the deer beyond the trees, and the deer.
 
 Synthesized from oscillators and noise with Movie Night's building blocks; no recordings. Run from the repository root. Existing files
 are kept, so the committed sounds only change when they are deleted first.
@@ -16,6 +18,15 @@ ROWS = {
     'wheels_kitchen': ('Wheels roll on kitchen tile', 14),
     'wheels_runner': ('Wheels roll on a runner, softly', 8),
     'pulling': ('Someone pulls along the floor, breathing', 6),
+    'straw_drop': ('A drop falls a long way', 10),
+    'splash': ('Something small splashes into sawdust', 10),
+    'squirrel': ('A squirrel chatters', 12),
+    'bucket': ('A lighter rattles in a bucket', 8),
+    'drops': ('Drops land in sawdust, one, then another', 10),
+    'giggle': ('Someone giggles, up high', 10),
+    'latch': ('A brass tongue snicks home', 6),
+    'crash': ('Tires, metal, a long scrape, far off', 24),
+    'deer': ('A deer screams', 24),
 }
 ASSET_ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house'
 
@@ -102,7 +113,115 @@ def pulling():
     return out
 
 
-MAKERS = {'wheels_tile': wheels_tile, 'wheels_wood': wheels_wood, 'wheels_kitchen': wheels_kitchen, 'wheels_runner': wheels_runner, 'pulling': pulling}
+def tick(k, low, high, gain, decay=.012):
+    return band(rng.standard_normal(seconds(k)), low, high) * envelope(seconds(k), .001, decay) * gain
+
+
+def straw_drop():
+    # One drop let go from a straw at the loft's edge: the straw's wet release, then nothing, then a faint tick far below.
+    out = np.zeros(seconds(1.1))
+    place(out, tick(.08, 1800, 6000, .5, .02), .02)
+    n = seconds(.3)
+    t = times(n)
+    place(out, np.sin(2 * np.pi * (2400 - 1800 * t / .3) * t) * envelope(n, .005, .06) * .12, .08)
+    place(out, tick(.05, 2500, 7000, .22, .01), .95)
+    return out
+
+
+def splash():
+    # A drop into sawdust three storeys down: a soft slap, a short scatter of grains.
+    out = np.zeros(seconds(.6))
+    place(out, tick(.06, 400, 2400, .6, .02), .02)
+    place(out, band(rng.standard_normal(seconds(.3)), 2000, 8000) * envelope(seconds(.3), .005, .07) * .3, .05)
+    return out
+
+
+def squirrel():
+    # A squirrel's chatter: a fast run of harsh chips, each a short burst with a falling pitch, then a slower pair.
+    out = np.zeros(seconds(1.6))
+    at = .05
+    for i in range(11):
+        k = seconds(.05)
+        tk = times(k)
+        f = 2600 + 400 * np.sin(i) - 9000 * tk
+        chip = np.sin(2 * np.pi * f * tk) * envelope(k, .002, .02) * .55
+        chip += band(rng.standard_normal(k), 2000, 7000) * envelope(k, .001, .015) * .3
+        place(out, chip, at)
+        at += .07 if i < 8 else .22
+    return out
+
+
+def bucket():
+    # The car's lighter against the inside of a cardboard bucket, once, when it is set down: a tap, a roll, a second tap.
+    out = np.zeros(seconds(.8))
+    place(out, tick(.06, 900, 3600, .55, .02), .02)
+    k = seconds(.25)
+    tk = times(k)
+    place(out, band(rng.standard_normal(k), 600, 2600) * adsr(k, .03, .1) * (.6 + .4 * np.sin(2 * np.pi * 14 * tk)) * .3, .1)
+    place(out, tick(.05, 1000, 3800, .4, .015), .4)
+    place(out, band(rng.standard_normal(seconds(.2)), 150, 500) * envelope(seconds(.2), .003, .06) * .35, .02)
+    return out
+
+
+def drops():
+    # Into sawdust in the dark foyer, one, then another: two soft slaps with a scatter of grains, the second a little later and lower.
+    out = np.zeros(seconds(1.4))
+    for at, low in ((.05, 500), (.85, 380)):
+        place(out, tick(.06, low, low * 6, .55, .02), at)
+        place(out, band(rng.standard_normal(seconds(.25)), 1800, 7000) * envelope(seconds(.25), .005, .06) * .25, at + .03)
+    return out
+
+
+def giggle():
+    # Up high, a young woman's giggle: five short voiced puffs stepping up and back, breathy, with a sung tone under each.
+    out = np.zeros(seconds(1.3))
+    for i, (at, f) in enumerate(((.05, 520), (.2, 580), (.35, 640), (.52, 600), (.72, 540))):
+        k = seconds(.13)
+        tk = times(k)
+        voiced = (np.sin(2 * np.pi * f * tk) + .5 * np.sin(2 * np.pi * 2 * f * tk) + .25 * np.sin(2 * np.pi * 3 * f * tk)) * envelope(k, .01, .05) * .22
+        breath = band(rng.standard_normal(k), 1200, 4500) * envelope(k, .005, .05) * .22
+        place(out, voiced + breath, at)
+    return out
+
+
+def latch():
+    # The bedroom door's brass tongue going home: a short metal click, a hollow knock through the door, a faint ring.
+    out = np.zeros(seconds(.5))
+    place(out, tick(.04, 2500, 9000, .6, .01), .02)
+    place(out, tick(.08, 150, 700, .5, .03), .03)
+    k = seconds(.3)
+    place(out, np.sin(2 * np.pi * 3100 * times(k)) * envelope(k, .001, .05) * .1, .03)
+    return out
+
+
+def crash():
+    # From beyond the trees to the south: tires locking, the metal of a hood taking a deer, and a long scrape to a stop.
+    out = np.zeros(seconds(2.8))
+    k = seconds(.5)
+    tk = times(k)
+    place(out, band(rng.standard_normal(k), 800, 3200) * adsr(k, .05, .15) * (.7 + .3 * np.sin(2 * np.pi * 30 * tk)) * .35, 0)
+    place(out, tick(.3, 100, 1800, .9, .08), .5)
+    place(out, band(rng.standard_normal(seconds(.25)), 2000, 6000) * envelope(seconds(.25), .002, .06) * .4, .52)
+    k = seconds(1.6)
+    tk = times(k)
+    place(out, band(rng.standard_normal(k), 300, 2400) * adsr(k, .05, .6) * (.6 + .4 * np.sin(2 * np.pi * 7 * tk)) * .3, .75)
+    return band(out, 60, 2800)
+
+
+def deer():
+    # The deer: a hoarse scream, high and wavering, falling off at the end, far off.
+    n = seconds(1.5)
+    t = times(n)
+    f = 1150 + 60 * np.sin(2 * np.pi * 9 * t) - 350 * np.maximum(0, t - .9)
+    phase = 2 * np.pi * np.cumsum(f) / RATE
+    out = (np.sin(phase) + .6 * np.sin(2 * phase) + .35 * np.sin(3 * phase)) * adsr(n, .08, .35) * .3
+    out += band(rng.standard_normal(n), 900, 4000) * adsr(n, .08, .35) * .22
+    return out
+
+
+MAKERS = {'wheels_tile': wheels_tile, 'wheels_wood': wheels_wood, 'wheels_kitchen': wheels_kitchen, 'wheels_runner': wheels_runner, 'pulling': pulling,
+          'straw_drop': straw_drop, 'splash': splash, 'squirrel': squirrel, 'bucket': bucket, 'drops': drops, 'giggle': giggle, 'latch': latch,
+          'crash': crash, 'deer': deer}
 
 
 def main():
