@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,8 +19,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -35,18 +32,18 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /**
  * 0.4.814, Off Season (docs/OFF_SEASON_0_4_814.md, from docs/superpowers/specs/2026-12-12-off-season-design.md; after Maupassant's
  * "The Horla" and the spare bed of M. R. James's "Oh, Whistle, and I'll Come to You, My Lad"): a room at a guesthouse by the sea out of
- * season, with two beds in it, for a few nights. Something feeds on the reader while they sleep.
+ * season, with two beds in it, for one night. Something feeds on the reader while they sleep.
  * <p>
- * <b>A night.</b> Lying down in the reader's own bed takes them into a night behind the dark. A few seconds in it is decided, in order:
- * if the whistle from the drawer has been blown since the last night, it feeds; else if the whistle is in the sea, or the spare bed is
- * stripped, it does not; else if a glass of milk stands on the nightstand, it drinks that instead; else it feeds. The first time it
- * feeds the reader wakes heavy, two hearts short until they leave. The second time, the dark lifts onto the view from above: the
- * reader's own body asleep in the bed and the thing sitting on it, for five seconds; then they are put out of the story (VignetteGate).
+ * <b>The evening.</b> While the reader is up, someone else is in the room with them, always just behind: footsteps, the door swinging
+ * to, the spare bed taking a weight, somebody sitting on its edge who is gone when looked at (haunt).
  * <p>
- * <b>The end.</b> The first morning after a quiet night with the whistle in the sea, or the third morning whatever happened: the bill is
- * on the hall table, and it is the account.
+ * <b>The night.</b> Lying down in the reader's own bed takes them into the dark. A few seconds in it is decided, in order: if the whistle
+ * from the drawer has been blown, it feeds; else if the whistle is in the sea, or the spare bed is stripped, it does not; else if the
+ * glass of milk is still on the nightstand, it drinks that instead; else it feeds. If it feeds, the dark lifts onto the view from above:
+ * the reader's own body asleep in the bed and the thing on its chest, for five seconds; then they are put out of the story
+ * (VignetteGate). A quiet night ends it: the bill is on the hall table in the morning, and it is the account.
  * <p>
- * <b>More than one.</b> Two readers to a house, a room each, each with their own nights, glass, spare bed and whistle. A hand on a
+ * <b>More than one.</b> Two readers to a house, a room each, each with their own evening, glass, spare bed and whistle. A hand on a
  * sleeping reader wakes them: before their night is decided it is a quiet one; in the view from above it spares them.
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
@@ -63,12 +60,16 @@ public final class OffSeason {
     public static final int FADE_IN=20,HOLD=70,FADE_OUT=20,DECIDE=60,WAKE=FADE_IN+HOLD;
     /** The view from above lasts five seconds. */
     public static final int WATCH=100;
-    /** How long a reader is up before they can sleep again; how long before the spare bed is made again behind them. */
-    public static final int AWAKE=100,REMAKE=100;
-    /** Three nights; the second feeding is the view from above. */
-    public static final int NIGHTS=3,FAILS_AT=2;
-    /** Two hearts, while it has fed. */
-    public static final ResourceLocation FED_ID=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"off_season_fed");
+    /** How long a reader is in the house before they can sleep. */
+    public static final int AWAKE=100;
+    /**
+     * The other one in the room, while the reader is up: the first sign three seconds after they come into their room or the corridor,
+     * then one every seven seconds, each only once its source is behind them. In this order, round again.
+     */
+    public static final int FIRST_SIGN=60,SIGN_GAP=140,STEPS=0,DOOR=1,CREAK=2,GLIMPSE=3;
+    public static final int[] SIGNS={STEPS,DOOR,CREAK,STEPS,GLIMPSE,DOOR,CREAK,GLIMPSE};
+    /** Three footfalls, eight ticks apart; a glimpse lasts five seconds at most, or until it is looked at. */
+    public static final int STEP_TICKS=24,GLIMPSE_TICKS=100;
     /** How the glass on the nightstand stands: none, full, empty. */
     public static final int NO_GLASS=0,FULL=1,EMPTY=2;
     /** How a night went. */
@@ -108,13 +109,13 @@ public final class OffSeason {
         }
         if(!own.getBoolean("Met")){own.putBoolean("Met",true);own.putInt("Milk",FULL);own.putInt("Awake",AWAKE);cue(p,own.getInt("Room")==0?OffSeasonTexts.ROOM_A:OffSeasonTexts.ROOM_B);}
         var room=room(own);
-        GuestSite.furnish(l,b,room,!own.getBoolean("Stripped"),own.getBoolean("Took"),own.getInt("Milk"));
+        GuestSite.furnish(l,b,room,!own.getBoolean("Stripped"),own.getBoolean("Took"),own.getInt("Milk"));GuestSite.door(l,b,room,true);
         GuestSite.bill(l,b,anyReady(p.server,b)||own.getBoolean("Ready"));
         landlady(l,b);
     }
     /** The stay as if it had not begun: kept are only the reader's room and their having met the house. */
     static void forget(CompoundTag own){
-        for(String k:new String[]{"Night","Fed","Milk","Stripped","Took","Called","CalledSeen","Thrown","Lying","Watch","Talks","MilkSaved","StrippedNight","Blew","WokenBy","Woke","Remake","RemadeCue","Outcome","Spared"})own.remove(k);
+        for(String k:new String[]{"Night","Fed","Milk","Stripped","Took","Called","CalledSeen","Thrown","Lying","Watch","Talks","MilkSaved","StrippedNight","Blew","WokenBy","Woke","Outcome","Spared","Signs","SignClock","Steps","StepsRoom","Glimpse","Looking","Shut"})own.remove(k);
         own.putInt("Milk",FULL);own.putInt("Awake",AWAKE);
     }
     static boolean anyReady(MinecraftServer s,BlockPos b){for(var q:group(s,b))if(own(q).getBoolean("Ready"))return true;return false;}
@@ -154,7 +155,7 @@ public final class OffSeason {
         if(a.phase()!=LANDLADY)return;
         if(own.getBoolean("Ready")){say(p,OffSeasonTexts.DONE);return;}
         int talks=own.getInt("Talks");own.putInt("Talks",talks+1);
-        if(talks==0){say(p,OffSeasonTexts.EVENING[Math.min(nights(own),OffSeasonTexts.EVENING.length-1)]);return;}
+        if(talks==0){say(p,OffSeasonTexts.EVENING);return;}
         if(own.getInt("Milk")!=FULL){var b=base(p);var room=room(own);
             if(b!=null&&room!=null){own.putInt("Milk",FULL);GuestSite.glass(p.serverLevel(),b,room,FULL);say(p,OffSeasonTexts.MILK);return;}}
         else if(talks==1){say(p,OffSeasonTexts.MILK_THERE);return;}
@@ -189,7 +190,7 @@ public final class OffSeason {
     /** The spare bed stripped to the ticking: tonight it has nowhere to lie. */
     public static void strip(ServerPlayer p,BlockPos b,GuestSite.Room room,CompoundTag own){
         // Already bare: leaving it so keeps it bare tonight, and it is not made up again in the dark.
-        if(own.getBoolean("Stripped")){own.remove("Remake");own.remove("RemadeCue");cue(p,OffSeasonTexts.BARE);return;}
+        if(own.getBoolean("Stripped")){cue(p,OffSeasonTexts.BARE);return;}
         own.putBoolean("Stripped",true);GuestSite.spare(p.serverLevel(),b,room,false);
         p.serverLevel().playSound(null,b.offset(room.spare()),SoundEvents.WOOL_BREAK,SoundSource.BLOCKS,.8F,.9F);cue(p,OffSeasonTexts.STRIP);
     }
@@ -246,9 +247,8 @@ public final class OffSeason {
             reader(p,b,room,own);save(p,own);
         }
     }
-    /** A reader no longer in the house: the weight off them, and any night they were in dropped. */
+    /** A reader no longer in the house: any night they were in dropped. */
     static void outside(ServerPlayer p){
-        var hp=p.getAttribute(Attributes.MAX_HEALTH);if(hp!=null&&hp.hasModifier(FED_ID)){hp.removeModifier(FED_ID);}
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);
         if(own.getInt("Lying")>0||own.getInt("Watch")>0){
             own.remove("Lying");own.remove("Watch");LiteraryVignettes.save(d,p.getUUID(),PLACE,own);
@@ -261,9 +261,7 @@ public final class OffSeason {
         if(lying<=0){
             own.putInt("Awake",own.getInt("Awake")+1);
             boolean inRoom=GuestSite.roomAt(rel(p,b))==room.n();
-            if(own.getBoolean("Remake")&&!inRoom&&own.getInt("Awake")>=REMAKE){
-                remake(l,b,room,own);own.putBoolean("RemadeCue",true);}
-            if(inRoom&&own.getBoolean("RemadeCue")){own.remove("RemadeCue");cue(p,OffSeasonTexts.REMADE);}
+            haunt(p,b,room,own,inRoom);
             called(p,b,room,own,inRoom);
             return;
         }
@@ -287,34 +285,24 @@ public final class OffSeason {
         }
         if(lying>=WAKE)wake(p,b,room,own);
     }
-    /** The night decided: a quiet one, or it feeds; the second feeding is the view from above. */
+    /** The night decided: a quiet one, or it feeds, and the reader is up by the ceiling looking down. */
     static void decide(ServerPlayer p,BlockPos b,GuestSite.Room room,CompoundTag own){
-        // Made up again in the dark if nobody has made it since the morning.
-        if(own.getBoolean("Remake")){remake(p.serverLevel(),b,room,own);own.remove("RemadeCue");}
         int how=night(own);own.putInt("How",how);
-        if(how==FEEDS){own.putInt("Fed",fed(own)+1);if(fed(own)>=FAILS_AT){own.putInt("Watch",1);cue(p,OffSeasonTexts.WATCH);}}
+        if(how==FEEDS){own.putInt("Fed",fed(own)+1);own.putInt("Watch",1);cue(p,OffSeasonTexts.WATCH);}
     }
-    /** Morning: the night's marks in the room, the weight if it fed, and the end if it has come. */
+    /** Morning, after a quiet night (or one somebody woke them from): the night's marks in the room, and the bill. */
     static void wake(ServerPlayer p,BlockPos b,GuestSite.Room room,CompoundTag own){
         var l=p.serverLevel();int how=own.contains("How")?own.getInt("How"):QUIET;
         if(own.getInt("Lying")<DECIDE)how=QUIET;
-        own.remove("Lying");own.remove("How");own.putInt("Awake",0);own.putInt("Night",nights(own)+1);own.putInt("Talks",0);own.remove("Called");own.remove("CalledSeen");
+        own.remove("Lying");own.remove("How");own.putInt("Awake",0);own.putInt("Night",nights(own)+1);own.remove("Called");own.remove("CalledSeen");own.remove("Glimpse");own.remove("Steps");
         if(p.isSleeping())p.stopSleeping();
         gone(l,b,room);
         switch(how){
-            case FEEDS->{GuestSite.spare(l,b,room,false);GuestSite.sheet(l,b,room,true);own.putBoolean("Stripped",true);own.putBoolean("Remake",true);weigh(p);cue(p,OffSeasonTexts.FED);}
-            case STRIPPED->{own.putBoolean("StrippedNight",true);own.putBoolean("Remake",true);cue(p,OffSeasonTexts.STRIPPED_QUIET);}
+            case STRIPPED->{own.putBoolean("StrippedNight",true);cue(p,OffSeasonTexts.STRIPPED_QUIET);}
             case MILKED->{own.putInt("Milk",EMPTY);own.putBoolean("MilkSaved",true);GuestSite.glass(l,b,room,EMPTY);cue(p,OffSeasonTexts.MILK_GONE);}
-            default->cue(p,OffSeasonTexts.QUIET);
+            default->{if(own.getString("WokenBy").isEmpty())cue(p,OffSeasonTexts.QUIET);else{GuestSite.spare(l,b,room,false);GuestSite.sheet(l,b,room,true);}}
         }
-        if(own.getBoolean("Thrown")&&how!=FEEDS)finish(p,b,own,OffSeasonTexts.THREW);
-        else if(nights(own)>=NIGHTS)finish(p,b,own,fed(own)==0?OffSeasonTexts.NEVER:OffSeasonTexts.SAW_OUT);
-    }
-    static void remake(ServerLevel l,BlockPos b,GuestSite.Room room,CompoundTag own){own.remove("Remake");own.remove("Stripped");GuestSite.spare(l,b,room,true);GuestSite.sheet(l,b,room,false);}
-    static void weigh(ServerPlayer p){
-        var hp=p.getAttribute(Attributes.MAX_HEALTH);if(hp==null||hp.hasModifier(FED_ID))return;
-        hp.addTransientModifier(new AttributeModifier(FED_ID,-4,AttributeModifier.Operation.ADD_VALUE));
-        if(p.getHealth()>p.getMaxHealth())p.setHealth(p.getMaxHealth());
+        finish(p,b,own,own.getBoolean("Thrown")?OffSeasonTexts.THREW:own.getString("WokenBy").isEmpty()?OffSeasonTexts.NEVER:OffSeasonTexts.WOKEN);
     }
     static void finish(ServerPlayer p,BlockPos b,CompoundTag own,String outcome){
         LiteraryVignettes.ready(p,PLACE,own,outcome);GuestSite.bill(p.serverLevel(),b,true);cue(p,OffSeasonTexts.BILL);
@@ -324,15 +312,15 @@ public final class OffSeason {
         var l=p.serverLevel();gone(l,b,room);
         forget(own);own.putBoolean("Saw",true);
         for(int i=0;i<p.getInventory().getContainerSize();i++)if(p.getInventory().getItem(i).is(OffSeasonRegistry.WHISTLE.get()))p.getInventory().setItem(i,ItemStack.EMPTY);
-        GuestSite.furnish(l,b,room,true,false,FULL);
+        GuestSite.furnish(l,b,room,true,false,FULL);GuestSite.door(l,b,room,true);
         if(p.isSleeping())p.stopSleeping();
-        var hp=p.getAttribute(Attributes.MAX_HEALTH);if(hp!=null)hp.removeModifier(FED_ID);
         HousePackets.send(p,new OffSeasonWatchPayload(0,0,0,0,0));
         VignetteGate.failed(p);cue(p,OffSeasonTexts.WENT_OUT);LabyrinthDoors.sendBack(p,20,40,30);
     }
     /** Called and awake in their room: the thing on the edge of the spare bed, until they look straight at it. */
     static void called(ServerPlayer p,BlockPos b,GuestSite.Room room,CompoundTag own,boolean inRoom){
         var l=p.serverLevel();
+        if(own.getInt("Glimpse")>0)return;
         if(!own.getBoolean("Called")||own.getBoolean("CalledSeen")||!inRoom){if(!anyoneWatching(p.server,b,room))gone(l,b,room);return;}
         var a=place(l,b,room,perch(b,room),room.n()==0?90F:-90F,PERCH);if(a==null)return;
         var to=a.position().add(0,1,0).subtract(p.getEyePosition());
@@ -343,6 +331,56 @@ public final class OffSeason {
     }
     static boolean anyoneWatching(MinecraftServer s,BlockPos b,GuestSite.Room room){
         for(var q:group(s,b)){var o=own(q);var r=room(o);if(r!=null&&r.n()==room.n()&&o.getInt("Watch")>0)return true;}return false;
+    }
+
+    // ------------------------------------------------------------------------------------------------ the other one in the room
+    /**
+     * While the reader is up, in their room or the corridor, someone else is with them, always just behind: footsteps crossing from the
+     * door to the spare bed (or out into the corridor after them), their room's door swinging to or open, the spare bed taking a weight,
+     * and once in a while somebody sitting on its edge who is not there when looked at. Only the reader whose room it is hears it.
+     */
+    static void haunt(ServerPlayer p,BlockPos b,GuestSite.Room room,CompoundTag own,boolean inRoom){
+        if(own.getBoolean("Ready"))return;
+        var l=p.serverLevel();
+        // Footfalls under way: three, from the doorway in.
+        int steps=own.getInt("Steps");
+        if(steps>0){
+            if(steps%8==0){double t=1-steps/(double)STEP_TICKS;var from=Vec3.atBottomCenterOf(b.offset(room.doorway()));
+                var to=own.getBoolean("StepsRoom")?Vec3.atBottomCenterOf(b.offset(room.spareFoot())):new Vec3(p.getX(),b.getY(),from.z+1.5);
+                hear(p,SoundEvents.WOOD_STEP,from.lerp(to,t),.55F,.75F);}
+            own.putInt("Steps",steps-1);
+        }
+        // Somebody on the edge of the spare bed, until looked at or a few seconds are up.
+        int glimpse=own.getInt("Glimpse");
+        if(glimpse>0){
+            var a=figure(l,b,room);boolean seen=a!=null&&p.hasLineOfSight(a)&&looking(p,a.position().add(0,1,0),.9);
+            if(a==null||seen||glimpse==1){own.remove("Glimpse");if(!own.getBoolean("Called"))gone(l,b,room);}
+            else own.putInt("Glimpse",glimpse-1);
+        }
+        boolean corridor=GuestSite.CORRIDOR.contains(rel(p,b));
+        if(!inRoom&&!corridor)return;
+        int signs=own.getInt("Signs"),clock=own.getInt("SignClock")+1;own.putInt("SignClock",clock);
+        if(clock<(signs==0?FIRST_SIGN:SIGN_GAP)||steps>0||glimpse>0)return;
+        int kind=SIGNS[signs%SIGNS.length];
+        // Out in the corridor only footsteps follow them out; the rest is the room's.
+        if(!inRoom&&kind!=STEPS)kind=STEPS;
+        Vec3 from=switch(kind){case CREAK,GLIMPSE->Vec3.atBottomCenterOf(b.offset(room.spare())).add(0,.5,.5);default->Vec3.atBottomCenterOf(b.offset(room.doorway())).add(0,1,0);};
+        if(looking(p,from,-.15))return;
+        switch(kind){
+            case STEPS->{own.putInt("Steps",STEP_TICKS);own.putBoolean("StepsRoom",inRoom);}
+            case DOOR->{boolean shut=GuestSite.open(l,b,room);GuestSite.door(l,b,room,!shut);
+                hear(p,shut?SoundEvents.WOODEN_DOOR_CLOSE:SoundEvents.WOODEN_DOOR_OPEN,from,.6F,.7F);}
+            case CREAK->{hear(p,SoundEvents.WOOD_STEP,from,.7F,.5F);hear(p,SoundEvents.WOOL_STEP,from,.6F,.6F);}
+            case GLIMPSE->{if(own.getBoolean("Called")||place(l,b,room,perch(b,room),room.n()==0?90F:-90F,PERCH)==null)break;own.putInt("Glimpse",GLIMPSE_TICKS);}
+            default->{}
+        }
+        own.putInt("Signs",signs+1);own.putInt("SignClock",0);
+    }
+    /** Whether the reader is looking at a point, to within this much (1 is dead ahead, 0 square to the side, below it behind them). */
+    static boolean looking(ServerPlayer p,Vec3 at,double within){var to=at.subtract(p.getEyePosition());return to.lengthSqr()>1e-4&&p.getLookAngle().dot(to.normalize())>within;}
+    /** A sound at a point for this reader alone. */
+    static void hear(ServerPlayer p,net.minecraft.sounds.SoundEvent sound,Vec3 at,float volume,float pitch){
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),SoundSource.AMBIENT,at.x,at.y,at.z,volume,pitch,p.getRandom().nextLong()));
     }
 
     // ------------------------------------------------------------------------------------------------ waking someone

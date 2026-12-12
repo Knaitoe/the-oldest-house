@@ -149,3 +149,15 @@ quiet; during the view from above, it spares them. The account notes who woke wh
 - Name: "Off Season", id `off_season`, slot 275, ONE_SHOT, dealt from return depth 6.
 - Three nights; failure on the second feeding.
 - Party of two; one room each.
+
+## Amendment, December 12
+
+The owner, after the first build: "I'd shorten off season to a single night. Make the second presence obvious as the user explores the
+room. Doors creaking behind them, footsteps, subtle things." And: "I'd keep the milk still."
+
+- One night. There is no first feeding with two hearts lost: if it feeds, it is the view from above at once.
+- The milk stays on the nightstand by default, and Mrs. Penrose brings another on request.
+- While the reader is up, the other one in the room shows itself, always behind them: footsteps, the room's own door swinging to or
+  open, the spare bed creaking, a glimpse of somebody sitting on it.
+- The spare bed is no longer remade; it stays as the reader leaves it.
+- Outcomes: `threw_the_whistle_into_the_sea`, `woken_in_time`, `never_let_it_feed`.

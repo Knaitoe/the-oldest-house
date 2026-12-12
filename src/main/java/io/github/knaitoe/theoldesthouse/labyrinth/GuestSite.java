@@ -83,6 +83,7 @@ public final class GuestSite {
         for(var room:ROOMS){
             air(l,b,room.area());
             var d=room.doorway();box(l,b,d.getX(),0,d.getZ(),d.getX(),1,d.getZ(),AIR);
+            door(l,b,room,true);
             for(var w:room.window())set(l,b,w,PANE);
             furnish(l,b,room,true,false,0);
         }
@@ -108,5 +109,13 @@ public final class GuestSite {
     public static void glass(ServerLevel l,BlockPos b,Room room,int glass){set(l,b,room.nightstand(),fit(OffSeasonBlock.Kind.NIGHTSTAND,Direction.SOUTH,glass));}
     public static void drawer(ServerLevel l,BlockPos b,Room room,boolean out){set(l,b,room.dresser(),fit(OffSeasonBlock.Kind.DRESSER,Direction.NORTH,out?1:0));}
     public static void sheet(ServerLevel l,BlockPos b,Room room,boolean down){set(l,b,room.sheet(),down?fit(OffSeasonBlock.Kind.SHEET,Direction.SOUTH,0):AIR);}
+    /** The room's door, open or shut: a plain wooden door hung in the doorway, opening into the room. */
+    public static void door(ServerLevel l,BlockPos b,Room room,boolean open){
+        var d=Blocks.SPRUCE_DOOR.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING,Direction.SOUTH).setValue(net.minecraft.world.level.block.DoorBlock.OPEN,open)
+            .setValue(net.minecraft.world.level.block.DoorBlock.HINGE,room.n()==0?net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT:net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT);
+        set(l,b,room.doorway(),d.setValue(net.minecraft.world.level.block.DoorBlock.HALF,net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER));
+        set(l,b,room.doorway().above(),d.setValue(net.minecraft.world.level.block.DoorBlock.HALF,net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+    }
+    public static boolean open(ServerLevel l,BlockPos b,Room room){var s=l.getBlockState(b.offset(room.doorway()));return !(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)||s.getValue(net.minecraft.world.level.block.DoorBlock.OPEN);}
     public static void bill(ServerLevel l,BlockPos b,boolean left){set(l,b,ENDING,fit(OffSeasonBlock.Kind.HALL_TABLE,Direction.WEST,left?2:0));}
 }

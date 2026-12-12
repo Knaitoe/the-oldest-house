@@ -43,12 +43,10 @@ public final class OffSeasonTexts {
         WASHSTAND="The water in the jug is very cold.",
         BLOWN="You blow it. A long, thin note, further off than it ought to be. The wind comes in at the window all at once.",
         BLOWN_AWAY="You blow it. A long, thin note. Nothing answers here.",
-        CALLED_SEEN="When you look straight at the spare bed, there is nobody on it.",
-        REMADE="Mrs. Penrose has been up. The spare bed is made again.";
+        CALLED_SEEN="When you look straight at the spare bed, there is nobody on it.";
     public static final String QUIET="You sleep, and wake in the morning, rested. The sea is quiet.",
         STRIPPED_QUIET="You wake in the morning, rested. The spare bed is still bare.",
         MILK_GONE="You wake in the morning, rested. The glass of milk by the bed is empty. You did not drink it.",
-        FED="You wake in the morning so heavy you can hardly sit up, as if someone had sat on your chest all night. The spare bed's sheet is on the floor.",
         WATCH="You are up by the ceiling, looking down.",
         SPARED="Someone is shaking you awake.",
         WOKE_THEM="You shake them awake.",
@@ -57,11 +55,8 @@ public final class OffSeasonTexts {
         BILL="Mrs. Penrose has left your bill on the hall table.";
 
     // ------------------------------------------------------------------------------------------------ Mrs. Penrose
-    /** Her first word on each evening, by how many nights the reader has had. */
-    public static final String[] EVENING={
-        "There you are. You'll have the sea all to yourself this time of year. I've put a glass of milk by your bed; I do that for every guest their first night.",
-        "Did you sleep? You look done in. It's the sea air. Takes people that way.",
-        "Your last night, then. The season's over. I'll have your bill on the hall table in the morning."};
+    /** Her first word of the evening. */
+    public static final String EVENING="There you are. You'll have the sea all to yourself this time of year. I've put a glass of milk by your bed; I do that for every guest. Your bill will be on the hall table in the morning.";
     public static final String MILK="I'll take a glass of milk up for you. Some people like one by the bed.",
         MILK_THERE="There's a glass by your bed already, dear.",
         LAST_GUEST="The gentleman before you? Mr. Hollis. He left in a hurry, and left his things. I keep meaning to send them on.",
@@ -69,21 +64,20 @@ public final class OffSeasonTexts {
         DONE="Mind how you go. We open again in the spring.";
 
     // ------------------------------------------------------------------------------------------------ the account
-    public static final String THREW="threw_the_whistle_into_the_sea",NEVER="never_let_it_feed",SAW_OUT="saw_the_season_out";
+    public static final String THREW="threw_the_whistle_into_the_sea",NEVER="never_let_it_feed",WOKEN="woken_in_time";
     public static ItemStack account(String name,CompoundTag own){
         var out=new ArrayList<String>();
         out.add("I took a room at Gull House out of season, the only guest. There were two beds in it, and the sea was under the window.");
-        int fed=own.getInt("Fed");
-        if(fed==1)out.add("One night something sat on me while I slept. In the morning the sheet of the spare bed was on the floor.");
-        if(own.getBoolean("MilkSaved"))out.add("A glass of milk I left by the bed was empty in the morning. I had not drunk it.");
+        if(own.getInt("Signs")>=3)out.add("All evening there was somebody else in the room. I heard the door go behind me, and steps, and the other bed take a weight, and whenever I turned round there was nobody.");
+        if(own.getBoolean("MilkSaved"))out.add("The glass of milk I left by the bed was empty in the morning. I had not drunk it.");
         if(own.getBoolean("StrippedNight"))out.add("I pulled the spare bed bare so that nothing could lie in it.");
         if(own.getBoolean("Blew"))out.add("I found a whistle in the drawer and blew it, and that night it came whatever I did.");
         if(!own.getString("WokenBy").isEmpty())out.add(own.getString("WokenBy")+" shook me awake when I was somewhere up by the ceiling, looking down at myself.");
         if(!own.getString("Woke").isEmpty())out.add("I shook "+own.getString("Woke")+" awake when something was sitting on them.");
         switch(own.getString("Outcome")){
             case THREW->out.add("I threw the whistle out of the window into the sea, and after that I slept, and nothing came.");
-            case NEVER->out.add("Three nights, and it never fed on me. I paid my bill and left.");
-            default->out.add("I saw the season out. I paid my bill and left, and I was tired for a long time after.");
+            case NEVER->out.add("It came in the night and found nothing it wanted. In the morning I paid my bill and left.");
+            default->out.add("In the morning the sheet of the spare bed was on the floor. I paid my bill and left, and I did not sleep again until I was home.");
         }
         return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.OFF_SEASON),name,pages(out));
     }

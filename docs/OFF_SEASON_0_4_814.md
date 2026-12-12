@@ -19,36 +19,52 @@ docs/superpowers/specs/2026-12-12-off-season-design.md.
 - **When it is dealt.** From return depth 6 (`OffSeason.dealable`). It is a one-shot story.
 - **More than one.** Two readers to a house, with a room each. Each reader has their own nights, glass, spare bed and whistle.
 
-## A night
+## The evening
 
-A reader who has been up for five seconds can lie down in their own bed. The dark comes in, and three seconds in, the night is
-decided (`OffSeason.night`), in this order:
+The owner, on a first build that ran three nights: "I'd shorten off season to a single night. Make the second presence obvious as the
+user explores the room. Doors creaking behind them, footsteps, subtle things." And: "I'd keep the milk still."
 
-1. If the whistle has been blown in the house since the last night, it feeds.
+While the reader is up in their room or the corridor, someone else is with them, always just behind (`OffSeason.haunt`). The first sign
+comes three seconds after they come in, then one every seven seconds. Each waits until its source is behind the reader, so nothing ever
+happens where they are looking. In this order, and round again:
+
+1. Footsteps: three slow footfalls from the doorway towards the spare bed, or out into the corridor after them.
+2. The room's door swings shut behind them, or open again. It is a real door.
+3. The spare bed creaks, as if someone had sat down on it.
+4. Footsteps again.
+5. Somebody is sitting on the edge of the spare bed. Turn round and nobody is there. It stays for five seconds at most.
+
+Only the reader whose room it is hears it. The door is that room's own.
+
+## The night
+
+There is one night. A reader who has been in the house for five seconds can lie down in their own bed. The dark comes in, and three
+seconds in, the night is decided (`OffSeason.night`), in this order:
+
+1. If the whistle from the drawer has been blown in the house, it feeds.
 2. Else, if the whistle is in the sea, it is a quiet night.
 3. Else, if the spare bed is stripped, it is a quiet night: it has nowhere to lie.
-4. Else, if a full glass of milk is on the nightstand, it drinks the milk instead. The reader wakes to an empty glass they did not
-   drink.
+4. Else, if the glass of milk is still full on the nightstand, it drinks the milk instead. The reader wakes to an empty glass they did
+   not drink.
 5. Else it feeds.
 
-- **The first feeding.** The reader wakes heavy: two hearts short until they leave the house. The spare bed's sheet is on the floor.
-- **The second feeding.** The view from above. For five seconds the reader looks straight down from the ceiling at their own body
-  asleep in the bed, with the thing in the crumpled linen kneeling on their chest. No interface is drawn. Then they are put out of the
-  story (`VignetteGate.failed`) and carried back to the House. Their stay starts again from the beginning next time.
-- **Called.** Blowing the whistle in the house calls it. While the reader is awake in their room, it sits on the edge of the spare
-  bed. When they look straight at it for a moment, nobody is there.
-- **The milk.** There is a glass on the first night. On later evenings, ask Mrs. Penrose (talk to her twice).
-- **The spare bed.** Stripping it is one right click. It is made up again each morning: while the reader is out of the room, or, if
-  they never leave, in the dark before the night is decided. A reader who strips an already-bare bed keeps it bare.
-- **Waking someone.** A hand (right click) on a sleeping reader wakes them. Before their night is decided, it becomes a quiet night.
-  In the view from above, it spares them: they wake in their bed, and that feeding is not counted.
+- **The milk.** Mrs. Penrose puts a glass by every guest's bed. A reader who drinks it themselves can ask her for another (talk to her
+  twice).
+- **If it feeds.** The view from above. For five seconds the reader looks straight down from the ceiling at their own body asleep in
+  the bed, with the thing in the crumpled linen kneeling on its chest. No interface is drawn. Then they are put out of the story
+  (`VignetteGate.failed`) and carried back to the House. Their stay starts again from the beginning next time.
+- **Called.** Blowing the whistle in the house calls it. While the reader is awake in their room, it sits on the edge of the spare bed.
+  When they look straight at it for a moment, nobody is there. That night it feeds, whatever is on the nightstand.
+- **Waking someone.** A hand (right click) on a sleeping reader wakes them. Before their night is decided, it becomes a quiet night. In
+  the view from above, it spares them: they wake in their bed with the spare bed's sheet on the floor.
 
 ## The end
 
-The bill is left on the hall table, and it is the account:
+A quiet night ends it. In the morning the bill is on the hall table, and it is the account:
 
-- on the first morning after a quiet night with the whistle in the sea (`threw_the_whistle_into_the_sea`);
-- otherwise on the third morning: `never_let_it_feed` if it never fed, or `saw_the_season_out`.
+- `threw_the_whistle_into_the_sea` if the whistle is in the sea;
+- `woken_in_time` if another reader shook them out of the view from above;
+- `never_let_it_feed` otherwise.
 
 ## Multiplayer
 
@@ -60,7 +76,7 @@ The bill is left on the hall table, and it is the account:
 
 ## Tests
 
-`OffSeasonTests`: the wiring and the night's order; the house built and a room to each reader; the milk; the first feeding and the view
-from above; the whistle into the sea; the whistle blown; the spare bed stripped and remade; one reader waking the other; the third
-morning. Also the shared sweeps (`GroupSweepTests`, `CastConductTests`, `TogetherConductTests`). The group sweep's party check now
+`OffSeasonTests`: the wiring and the night's order; the house built, with a door and a room to each reader; someone else in the room,
+always behind; the milk; the view from above; the whistle into the sea; the whistle blown; the spare bed stripped; one reader waking
+the other. Also the shared sweeps (`GroupSweepTests`, `CastConductTests`, `TogetherConductTests`). The group sweep's party check now
 counts only readers who fit in the first copy, since this is the first house for two.
