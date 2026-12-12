@@ -66,12 +66,13 @@ public final class OffSeason {
      * The other one in the room, while the reader is up: the first sign three seconds after they come into their room or the corridor,
      * then one every seven seconds, each only once its source is behind them. In this order, round again.
      */
-    public static final int FIRST_SIGN=60,SIGN_GAP=140,STEPS=0,DOOR=1,CREAK=2,GLIMPSE=3;
-    public static final int[] SIGNS={STEPS,DOOR,CREAK,STEPS,GLIMPSE,DOOR,CREAK,GLIMPSE};
+    public static final int FIRST_SIGN=60,SIGN_GAP=140,STEPS=0,DOOR=1,CREAK=2,GLIMPSE=3,SPILL=4;
+    /** The second sign knocks the glass of milk over, once; a reader who gets into bed before it has, hears it go in the dark. */
+    public static final int[] SIGNS={STEPS,SPILL,DOOR,CREAK,GLIMPSE,STEPS,DOOR,CREAK};
     /** Three footfalls, eight ticks apart; a glimpse lasts five seconds at most, or until it is looked at. */
     public static final int STEP_TICKS=24,GLIMPSE_TICKS=100;
-    /** How the glass on the nightstand stands: none, full, empty. */
-    public static final int NO_GLASS=0,FULL=1,EMPTY=2;
+    /** How the glass on the nightstand stands: none, full, empty, knocked over. */
+    public static final int NO_GLASS=0,FULL=1,EMPTY=2,SPILT=3;
     /** How a night went. */
     public static final int QUIET=0,STRIPPED=1,MILKED=2,FEEDS=3;
 
@@ -115,7 +116,7 @@ public final class OffSeason {
     }
     /** The stay as if it had not begun: kept are only the reader's room and their having met the house. */
     static void forget(CompoundTag own){
-        for(String k:new String[]{"Night","Fed","Milk","Stripped","Took","Called","CalledSeen","Thrown","Lying","Watch","Talks","MilkSaved","StrippedNight","Blew","WokenBy","Woke","Outcome","Spared","Signs","SignClock","Steps","StepsRoom","Glimpse","Looking","Shut"})own.remove(k);
+        for(String k:new String[]{"Night","Fed","Milk","Stripped","Took","Called","CalledSeen","Thrown","Lying","Watch","Talks","MilkSaved","StrippedNight","Blew","WokenBy","Woke","Outcome","Spared","Signs","SignClock","Steps","StepsRoom","Glimpse","Looking","Spilt"})own.remove(k);
         own.putInt("Milk",FULL);own.putInt("Awake",AWAKE);
     }
     static boolean anyReady(MinecraftServer s,BlockPos b){for(var q:group(s,b))if(own(q).getBoolean("Ready"))return true;return false;}
@@ -157,7 +158,7 @@ public final class OffSeason {
         int talks=own.getInt("Talks");own.putInt("Talks",talks+1);
         if(talks==0){say(p,OffSeasonTexts.EVENING);return;}
         if(own.getInt("Milk")!=FULL){var b=base(p);var room=room(own);
-            if(b!=null&&room!=null){own.putInt("Milk",FULL);GuestSite.glass(p.serverLevel(),b,room,FULL);say(p,OffSeasonTexts.MILK);return;}}
+            if(b!=null&&room!=null){boolean spilt=own.getInt("Milk")==SPILT;own.putInt("Milk",FULL);GuestSite.glass(p.serverLevel(),b,room,FULL);say(p,spilt?OffSeasonTexts.MILK_AGAIN:OffSeasonTexts.MILK);return;}}
         else if(talks==1){say(p,OffSeasonTexts.MILK_THERE);return;}
         say(p,talks%2==0?OffSeasonTexts.LAST_GUEST:OffSeasonTexts.BED_MADE);
     }
@@ -178,7 +179,7 @@ public final class OffSeason {
             case BED->{if(rel.equals(room.bed())||rel.equals(room.bedFoot()))lieDown(p,b,room,own);else strip(p,b,room,own);}
             case NIGHTSTAND->{int g=own.getInt("Milk");
                 if(g==FULL){own.putInt("Milk",EMPTY);GuestSite.glass(l,b,room,EMPTY);p.removeAllEffects();l.playSound(null,p.blockPosition(),SoundEvents.GENERIC_DRINK,SoundSource.PLAYERS,.6F,1F);cue(p,OffSeasonTexts.DRINK);}
-                else cue(p,g==EMPTY?OffSeasonTexts.EMPTY_GLASS:OffSeasonTexts.LAMP);}
+                else cue(p,g==EMPTY?OffSeasonTexts.EMPTY_GLASS:g==SPILT?OffSeasonTexts.SPILT:OffSeasonTexts.LAMP);}
             case DRESSER->{if(own.getBoolean("Took")){cue(p,OffSeasonTexts.EMPTY_DRAWER);break;}
                 own.putBoolean("Took",true);GuestSite.drawer(l,b,room,true);l.playSound(null,b.offset(room.dresser()),SoundEvents.CHISELED_BOOKSHELF_PICKUP,SoundSource.BLOCKS,.7F,.8F);
                 var w=new ItemStack(OffSeasonRegistry.WHISTLE.get());if(!p.getInventory().add(w))p.drop(w,false);cue(p,OffSeasonTexts.DRAWER);}
@@ -227,6 +228,8 @@ public final class OffSeason {
         if(own.getInt("Awake")<AWAKE){cue(p,OffSeasonTexts.TOO_SOON);return false;}
         p.startSleeping(b.offset(room.bed()));if(!p.isSleeping())return false;
         own.putInt("Lying",1);
+        // Not knocked over yet: it goes now, as the dark comes in.
+        if(!own.getBoolean("Spilt")&&own.getInt("Milk")==FULL)spill(p,b,room,own);
         HousePackets.send(p,new HouseFadePayload(FADE_IN,HOLD,FADE_OUT));cue(p,OffSeasonTexts.BED);
         return true;
     }
@@ -362,19 +365,28 @@ public final class OffSeason {
         int signs=own.getInt("Signs"),clock=own.getInt("SignClock")+1;own.putInt("SignClock",clock);
         if(clock<(signs==0?FIRST_SIGN:SIGN_GAP)||steps>0||glimpse>0)return;
         int kind=SIGNS[signs%SIGNS.length];
+        // The glass goes over only once, and only while it stands full; otherwise straight on to the next sign.
+        if(kind==SPILL&&(own.getBoolean("Spilt")||own.getInt("Milk")!=FULL||!inRoom)){own.putInt("Signs",signs+1);return;}
         // Out in the corridor only footsteps follow them out; the rest is the room's.
         if(!inRoom&&kind!=STEPS)kind=STEPS;
-        Vec3 from=switch(kind){case CREAK,GLIMPSE->Vec3.atBottomCenterOf(b.offset(room.spare())).add(0,.5,.5);default->Vec3.atBottomCenterOf(b.offset(room.doorway())).add(0,1,0);};
+        Vec3 from=switch(kind){case SPILL->Vec3.atBottomCenterOf(b.offset(room.nightstand())).add(0,.7,0);case CREAK,GLIMPSE->Vec3.atBottomCenterOf(b.offset(room.spare())).add(0,.5,.5);default->Vec3.atBottomCenterOf(b.offset(room.doorway())).add(0,1,0);};
         if(looking(p,from,-.15))return;
         switch(kind){
             case STEPS->{own.putInt("Steps",STEP_TICKS);own.putBoolean("StepsRoom",inRoom);}
             case DOOR->{boolean shut=GuestSite.open(l,b,room);GuestSite.door(l,b,room,!shut);
                 hear(p,shut?SoundEvents.WOODEN_DOOR_CLOSE:SoundEvents.WOODEN_DOOR_OPEN,from,.6F,.7F);}
+            case SPILL->spill(p,b,room,own);
             case CREAK->{hear(p,SoundEvents.WOOD_STEP,from,.7F,.5F);hear(p,SoundEvents.WOOL_STEP,from,.6F,.6F);}
             case GLIMPSE->{if(own.getBoolean("Called")||place(l,b,room,perch(b,room),room.n()==0?90F:-90F,PERCH)==null)break;own.putInt("Glimpse",GLIMPSE_TICKS);}
             default->{}
         }
         own.putInt("Signs",signs+1);own.putInt("SignClock",0);
+    }
+    /** The glass of milk knocked over on the nightstand: a knock, and the milk running off the edge. */
+    static void spill(ServerPlayer p,BlockPos b,GuestSite.Room room,CompoundTag own){
+        own.putBoolean("Spilt",true);own.putInt("Milk",SPILT);GuestSite.glass(p.serverLevel(),b,room,SPILT);
+        var at=Vec3.atBottomCenterOf(b.offset(room.nightstand())).add(0,.7,0);
+        hear(p,SoundEvents.GLASS_HIT,at,.7F,1.3F);hear(p,SoundEvents.POINTED_DRIPSTONE_DRIP_WATER,at.add(0,-.5,0),.8F,.9F);
     }
     /** Whether the reader is looking at a point, to within this much (1 is dead ahead, 0 square to the side, below it behind them). */
     static boolean looking(ServerPlayer p,Vec3 at,double within){var to=at.subtract(p.getEyePosition());return to.lengthSqr()>1e-4&&p.getLookAngle().dot(to.normalize())>within;}

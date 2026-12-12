@@ -60,6 +60,7 @@ public final class OffSeasonTests {
     @AfterBatch(batch="off_season_bare") public static void done6(ServerLevel l){close();}
     @AfterBatch(batch="off_season_two") public static void done7(ServerLevel l){close();}
     @AfterBatch(batch="off_season_presence") public static void done8(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_nothing") public static void done9(ServerLevel l){close();}
 
     /** The place, its diary and its bill, its door, its party and the depth it is dealt from; the night's order. */
     @GameTest(template="empty",batch="off_season_wired",timeoutTicks=400)
@@ -106,16 +107,33 @@ public final class OffSeasonTests {
         }));
     }
 
-    /** The milk on the nightstand is drunk instead; the reader wakes rested to an empty glass, and the bill is on the hall table. */
+    /**
+     * The glass is knocked over behind the reader's back; asked, Mrs. Penrose brings another, and that one is drunk in the night instead
+     * of the reader. They wake rested to an empty glass, and the bill is on the hall table.
+     */
     @GameTest(template="empty",batch="off_season_milk",timeoutTicks=2000)
-    public static void theMilkSavesTheNight(GameTestHelper h){
+    public static void theMilkSavesTheNightIfItIsReplaced(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
-        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_milk",P);toBed(h,f,p[0]);}).thenIdle(NIGHT)
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_milk",P);stand(f,p[0],false);nextSign(p[0],1);}).thenIdle(3)
+            .thenExecute(()->{var own=f.own(p[0],P);var r=room(f,p[0]);
+                h.assertTrue(own.getBoolean("Spilt")&&own.getInt("Milk")==OffSeason.SPILT&&stage(f,r.nightstand())==OffSeason.SPILT,"knocked over behind them");
+                var a=OffSeason.landlady(f.level(P),f.base(P));OffSeason.edit(p[0],o->{OffSeason.talk(p[0],a,o);OffSeason.talk(p[0],a,o);});
+                h.assertTrue(f.own(p[0],P).getInt("Milk")==OffSeason.FULL&&stage(f,r.nightstand())==OffSeason.FULL,"Mrs. Penrose brings another");
+                toBed(h,f,p[0]);h.assertTrue(f.own(p[0],P).getInt("Milk")==OffSeason.FULL,"the second glass is not knocked over");}).thenIdle(NIGHT)
             .thenExecute(()->{var own=f.own(p[0],P);
                 h.assertTrue(!p[0].isSleeping()&&own.getInt("Fed")==0&&own.getBoolean("MilkSaved"),"a quiet night, the milk drunk");
                 h.assertTrue(own.getInt("Milk")==OffSeason.EMPTY&&stage(f,room(f,p[0]).nightstand())==OffSeason.EMPTY,"an empty glass");
                 h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(OffSeasonTexts.NEVER)&&stage(f,GuestSite.ENDING)==2,"the bill on the hall table");
                 h.assertFalse(OffSeason.lieDown(p[0],f.base(P),room(f,p[0]),own),"no more nights");}));
+    }
+
+    /** A reader who goes straight to bed hears the glass go over in the dark, and it feeds. */
+    @GameTest(template="empty",batch="off_season_nothing",timeoutTicks=2000)
+    public static void aReaderWhoDoesNothingIsFedOn(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_nothing",P);toBed(h,f,p[0]);
+                h.assertTrue(f.own(p[0],P).getInt("Milk")==OffSeason.SPILT&&stage(f,room(f,p[0]).nightstand())==OffSeason.SPILT,"over it goes, as the dark comes in");}).thenIdle(OffSeason.DECIDE+10)
+            .thenExecute(()->h.assertTrue(OffSeason.watching(f.own(p[0],P)),"and it feeds: up by the ceiling, looking down")));
     }
 
     /** With nothing in its way it feeds: the reader is up by the ceiling looking down at themselves, then out of the story. */
@@ -196,20 +214,24 @@ public final class OffSeasonTests {
     }
 
     /**
-     * Someone else in the room all evening, and only ever behind the reader: footsteps from the door, the door swinging to, the spare bed
-     * creaking, somebody sitting on it who is gone when looked at. Nothing happens where the reader is looking.
+     * Someone else in the room all evening, and only ever behind the reader: footsteps from the door, the glass knocked over, the door
+     * swinging to, the spare bed creaking, somebody sitting on it who is gone when looked at. Nothing happens where the reader is looking.
      */
     @GameTest(template="empty",batch="off_season_presence",timeoutTicks=2000)
     public static void someoneElseIsInTheRoomAlwaysBehind(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_presence",P);stand(f,p[0],true);nextSign(p[0],0);}).thenIdle(3)
             .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getInt("Signs")==1&&own.getInt("Steps")>0,"footsteps from the door behind them");}).thenIdle(OffSeason.STEP_TICKS+2)
-            .thenExecute(()->{stand(f,p[0],false);nextSign(p[0],1);}).thenIdle(5)
-            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getInt("Signs")==1&&GuestSite.open(f.level(P),f.base(P),room(f,p[0])),"nothing at the door while they watch it");
+            .thenExecute(()->{stand(f,p[0],true);nextSign(p[0],1);}).thenIdle(5)
+            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getInt("Signs")==1&&f.own(p[0],P).getInt("Milk")==OffSeason.FULL,"nothing at the nightstand while they face it");
+                stand(f,p[0],false);}).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getInt("Signs")==2&&f.own(p[0],P).getInt("Milk")==OffSeason.SPILT,"the glass knocked over behind them");
+                OffSeason.edit(p[0],o->o.putInt("SignClock",OffSeason.SIGN_GAP-1));}).thenIdle(5)
+            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getInt("Signs")==2&&GuestSite.open(f.level(P),f.base(P),room(f,p[0])),"nothing at the door while they watch it");
                 stand(f,p[0],true);}).thenIdle(3)
-            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getInt("Signs")==2&&!GuestSite.open(f.level(P),f.base(P),room(f,p[0])),"the door swings to behind them");
-                stand(f,p[0],false);nextSign(p[0],2);}).thenIdle(3)
-            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getInt("Signs")==3,"the spare bed creaks behind them");nextSign(p[0],4);}).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getInt("Signs")==3&&!GuestSite.open(f.level(P),f.base(P),room(f,p[0])),"the door swings to behind them");
+                stand(f,p[0],false);nextSign(p[0],3);}).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getInt("Signs")==4,"the spare bed creaks behind them");nextSign(p[0],4);}).thenIdle(3)
             .thenExecute(()->{var a=OffSeason.figure(f.level(P),f.base(P),room(f,p[0]));
                 h.assertTrue(a!=null&&a.gesture()==OffSeason.PERCH&&f.own(p[0],P).getInt("Glimpse")>0,"somebody on the edge of the spare bed behind them");
                 f.look(p[0],a.blockPosition().above());}).thenIdle(3)

@@ -2,7 +2,8 @@
 
 - BED: a painted iron bed, its head with the pillow and its foot, made up under a white counterpane with a blue band (0 head, 1 foot),
   and stripped to the ticking (2 head, 3 foot). The head's facing points to the foot.
-- NIGHTSTAND: the bedside table with its lamp (0), a glass of milk beside the lamp (1), the glass empty and filmed (2).
+- NIGHTSTAND: the bedside table with its lamp (0), a glass of milk beside the lamp (1), the glass empty and filmed (2),
+  the glass knocked over on its side, the milk run across the top and over the edge (3).
 - DRESSER: a painted chest of drawers, shut (0) and its top drawer out (1).
 - WASHSTAND: the marble-topped stand with the jug in the basin.
 - SHEET: a sheet heaped on the floor, pulled off the spare bed in the night.
@@ -230,8 +231,12 @@ def nightstand_model(stage):
     e = [element([2, 9, 2], [14, 10, 14], {'all': 'w'}), element([2.5, 0, 2.5], [13.5, 9, 13.5], {'all': 'w'}),
          element([7, 10, 8], [11, 11, 12], {'all': 'b'}), element([8.5, 11, 9.5], [9.5, 15, 10.5], {'all': 'b'}),
          element([6, 15, 7], [12, 20, 13], {'north': 's', 'south': 's', 'east': 's', 'west': 's', 'up': 's'})]
-    if stage >= 1:
+    if stage in (1, 2):
         e.append(element([3.5, 10, 3.5], [6, 14, 6], {'all': 'm' if stage == 1 else 'g'}))
+    if stage == 3:
+        # On its side by the edge, the milk out across the top, down the front and onto the floor.
+        e += [element([3, 10, 2.5], [7, 12.5, 5], {'all': 'g'}), element([4, 10, 2], [12, 10.1, 8], {'up': 'm', 'north': 'm'}),
+              element([7, 3, 1.9], [8.2, 10, 2], {'north': 'm', 'south': 'm'}), element([5, 0, 0.5], [10, 0.1, 2], {'up': 'm'})]
     return model(e, t, 'table_paint')
 
 
@@ -275,14 +280,16 @@ def models():
     for s in range(4):
         m[f'bed_{s}'] = bed_model(s)
     for s in range(3):
-        m[f'nightstand_{s}'] = nightstand_model(s); m[f'hall_table_{s}'] = hall_table_model(s)
+        m[f'hall_table_{s}'] = hall_table_model(s)
+    for s in range(4):
+        m[f'nightstand_{s}'] = nightstand_model(s)
     for s in range(2):
         m[f'dresser_{s}'] = dresser_model(s)
     return m
 
 
 KINDS = ['bed', 'nightstand', 'dresser', 'washstand', 'sheet', 'hall_table']
-STAGES = {'bed': 4, 'nightstand': 3, 'dresser': 2, 'hall_table': 3}
+STAGES = {'bed': 4, 'nightstand': 4, 'dresser': 2, 'hall_table': 3}
 STAGE_MAX = 4
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 NAMES = {'block.the_oldest_house.off_season_fitting': 'Guesthouse Fitting', 'item.the_oldest_house.off_season_whistle': 'Bronze Whistle'}
@@ -315,7 +322,7 @@ def main():
             elif tex.startswith(C):
                 assert (A / 'textures/block/cold_room' / (tex[len(C):] + '.png')).exists(), (key, tex)
     # Made is not stripped; the milk is not the empty glass; the shut chest is not the open one.
-    assert ms['bed_0'] != ms['bed_2'] and ms['nightstand_1'] != ms['nightstand_2'] and ms['dresser_0'] != ms['dresser_1']
+    assert ms['bed_0'] != ms['bed_2'] and ms['nightstand_1'] != ms['nightstand_2'] != ms['nightstand_3'] and ms['dresser_0'] != ms['dresser_1']
     for rel, im in images.items():
         path = A / 'textures' / rel
         if check:

@@ -34,6 +34,7 @@ public final class OffSeasonTexts {
         STRIP="You pull the sheets and the counterpane off the spare bed, and the pillowslip. It is bare ticking now.",
         BARE="The spare bed is stripped to the ticking.",
         DRINK="You drink the milk. It is cold.",
+        SPILT="The glass is on its side. The milk has run across the top and over the edge, onto the floor.",
         EMPTY_GLASS="The glass is empty. There is a film of milk dried down its sides.",
         LAMP="A bedside lamp.",
         DRAWER="In the top drawer, under the paper lining, a little bronze whistle, green at the joins. Letters are cut along it.",
@@ -58,6 +59,7 @@ public final class OffSeasonTexts {
     /** Her first word of the evening. */
     public static final String EVENING="There you are. You'll have the sea all to yourself this time of year. I've put a glass of milk by your bed; I do that for every guest. Your bill will be on the hall table in the morning.";
     public static final String MILK="I'll take a glass of milk up for you. Some people like one by the bed.",
+        MILK_AGAIN="Knocked it over? Never mind, dear, it happens in that room. I'll take you up another.",
         MILK_THERE="There's a glass by your bed already, dear.",
         LAST_GUEST="The gentleman before you? Mr. Hollis. He left in a hurry, and left his things. I keep meaning to send them on.",
         BED_MADE="I make both beds every morning. People like a choice.",
@@ -69,6 +71,7 @@ public final class OffSeasonTexts {
         var out=new ArrayList<String>();
         out.add("I took a room at Gull House out of season, the only guest. There were two beds in it, and the sea was under the window.");
         if(own.getInt("Signs")>=3)out.add("All evening there was somebody else in the room. I heard the door go behind me, and steps, and the other bed take a weight, and whenever I turned round there was nobody.");
+        if(own.getBoolean("Spilt"))out.add(own.getBoolean("MilkSaved")?"Something knocked the glass of milk over while my back was turned. I asked Mrs. Penrose for another.":"Something knocked the glass of milk over by my bed.");
         if(own.getBoolean("MilkSaved"))out.add("The glass of milk I left by the bed was empty in the morning. I had not drunk it.");
         if(own.getBoolean("StrippedNight"))out.add("I pulled the spare bed bare so that nothing could lie in it.");
         if(own.getBoolean("Blew"))out.add("I found a whistle in the drawer and blew it, and that night it came whatever I did.");

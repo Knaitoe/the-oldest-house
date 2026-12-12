@@ -161,3 +161,5 @@ room. Doors creaking behind them, footsteps, subtle things." And: "I'd keep the 
   open, the spare bed creaking, a glimpse of somebody sitting on it.
 - The spare bed is no longer remade; it stays as the reader leaves it.
 - Outcomes: `threw_the_whistle_into_the_sea`, `woken_in_time`, `never_let_it_feed`.
+- Then the owner: "have something knock the glass over". The glass is knocked over once, as the second sign of the evening or, at the
+  latest, as the reader lies down. Only a second glass from Mrs. Penrose keeps it off, so a reader who does nothing is fed on.

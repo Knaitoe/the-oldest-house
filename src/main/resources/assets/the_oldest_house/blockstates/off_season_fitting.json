@@ -70,7 +70,7 @@
       "model": "the_oldest_house:block/off_season/nightstand_2"
     },
     "facing=north,kind=nightstand,stage=3": {
-      "model": "the_oldest_house:block/off_season/nightstand_0"
+      "model": "the_oldest_house:block/off_season/nightstand_3"
     },
     "facing=east,kind=nightstand,stage=0": {
       "model": "the_oldest_house:block/off_season/nightstand_0",
@@ -85,7 +85,7 @@
       "y": 90
     },
     "facing=east,kind=nightstand,stage=3": {
-      "model": "the_oldest_house:block/off_season/nightstand_0",
+      "model": "the_oldest_house:block/off_season/nightstand_3",
       "y": 90
     },
     "facing=south,kind=nightstand,stage=0": {
@@ -101,7 +101,7 @@
       "y": 180
     },
     "facing=south,kind=nightstand,stage=3": {
-      "model": "the_oldest_house:block/off_season/nightstand_0",
+      "model": "the_oldest_house:block/off_season/nightstand_3",
       "y": 180
     },
     "facing=west,kind=nightstand,stage=0": {
@@ -117,7 +117,7 @@
       "y": 270
     },
     "facing=west,kind=nightstand,stage=3": {
-      "model": "the_oldest_house:block/off_season/nightstand_0",
+      "model": "the_oldest_house:block/off_season/nightstand_3",
       "y": 270
     },
     "facing=north,kind=dresser,stage=0": {

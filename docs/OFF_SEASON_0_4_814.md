@@ -29,10 +29,11 @@ comes three seconds after they come in, then one every seven seconds. Each waits
 happens where they are looking. In this order, and round again:
 
 1. Footsteps: three slow footfalls from the doorway towards the spare bed, or out into the corridor after them.
-2. The room's door swings shut behind them, or open again. It is a real door.
-3. The spare bed creaks, as if someone had sat down on it.
-4. Footsteps again.
+2. The glass of milk on the nightstand is knocked over: a knock, and the milk dripping off the edge onto the floor. This happens once.
+3. The room's door swings shut behind them, or open again. It is a real door.
+4. The spare bed creaks, as if someone had sat down on it.
 5. Somebody is sitting on the edge of the spare bed. Turn round and nobody is there. It stays for five seconds at most.
+6. Then footsteps, the door and the creak again, and round.
 
 Only the reader whose room it is hears it. The door is that room's own.
 
@@ -48,8 +49,10 @@ seconds in, the night is decided (`OffSeason.night`), in this order:
    not drink.
 5. Else it feeds.
 
-- **The milk.** Mrs. Penrose puts a glass by every guest's bed. A reader who drinks it themselves can ask her for another (talk to her
-  twice).
+- **The milk.** Mrs. Penrose puts a glass by every guest's bed, and something knocks it over: during the evening behind the reader's back,
+  or, if they get into bed before that, in the dark as they lie down. The owner: "have something knock the glass over", so that a reader
+  who does nothing watches themselves sleep. The milk only keeps it off if the reader notices and asks her for another (talk to her
+  twice): "Knocked it over? Never mind, dear, it happens in that room." The second glass is not knocked over.
 - **If it feeds.** The view from above. For five seconds the reader looks straight down from the ceiling at their own body asleep in
   the bed, with the thing in the crumpled linen kneeling on its chest. No interface is drawn. Then they are put out of the story
   (`VignetteGate.failed`) and carried back to the House. Their stay starts again from the beginning next time.
