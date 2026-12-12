@@ -73,7 +73,7 @@ A quiet night ends it. In the morning the bill is on the hall table, and it is t
 
 - The house is copied for every party of two (`SceneInstances` COPYABLE and PARTIES).
 - Each reader has their own room and own record. The bill is shared once anyone in the house is finished.
-- The view from above is sent only to the reader who is watching (`OffSeasonWatchPayload`). The other reader sees the sleeper and the
+- The view from above is sent only to the reader who is watching (`HeldViewPayload`, shared with The Other Platform since 0.4.815). The other reader sees the sleeper and the
   thing on them, and can wake them.
 - The guest beds never count towards passing a level's night (`NotYetSleepMixin`), so another sleeper cannot cut a night short.
 

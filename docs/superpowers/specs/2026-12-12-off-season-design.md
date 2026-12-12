@@ -134,7 +134,7 @@ quiet; during the view from above, it spares them. The account notes who woke wh
   WASHSTAND, SHEET (a sheet heaped on the floor), HALL_TABLE (with the diary, with the account). Walls, floors and ceilings reuse
   the cold room's materials.
 - The whistle: an item, `off_season_whistle`.
-- The view from above: a client camera mixin (`OffSeasonCameraMixin`, after `Camera.setup`), started by a server payload with the
+- The view from above: a client camera mixin (`OffSeasonCameraMixin`, since 0.4.815 `HeldViewCameraMixin`, after `Camera.setup`), started by a server payload with the
   bed's position and a length in ticks, which also hides the HUD and the sleep darkening for its length.
 
 ## Calls left to the builder

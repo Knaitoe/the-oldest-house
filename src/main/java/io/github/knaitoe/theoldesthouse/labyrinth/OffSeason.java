@@ -3,7 +3,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
-import io.github.knaitoe.theoldesthouse.network.OffSeasonWatchPayload;
+import io.github.knaitoe.theoldesthouse.network.HeldViewPayload;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -255,7 +255,7 @@ public final class OffSeason {
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);
         if(own.getInt("Lying")>0||own.getInt("Watch")>0){
             own.remove("Lying");own.remove("Watch");LiteraryVignettes.save(d,p.getUUID(),PLACE,own);
-            HousePackets.send(p,new OffSeasonWatchPayload(0,0,0,0,0));
+            HousePackets.send(p,new HeldViewPayload(0,0,0,0,0,0));
         }
     }
     static void reader(ServerPlayer p,BlockPos b,GuestSite.Room room,CompoundTag own){
@@ -279,7 +279,7 @@ public final class OffSeason {
         if(watch>0){
             // In the view from above the body stays in the bed, and the thing on it.
             if(!p.isSleeping())p.startSleeping(b.offset(room.bed()));
-            if(watch==1)HousePackets.send(p,new OffSeasonWatchPayload(b.getX()+room.bed().getX()+.5,b.getY()+2.75,b.getZ()+room.bed().getZ()+1,180F,WATCH+FADE_OUT));
+            if(watch==1)HousePackets.send(p,new HeldViewPayload(b.getX()+room.bed().getX()+.5,b.getY()+2.75,b.getZ()+room.bed().getZ()+1,180F,90F,WATCH+FADE_OUT));
             place(l,b,room,chest(b,room),180F,ASTRIDE);
             if(watch%30==1)l.playSound(null,b.offset(room.bed()),SoundEvents.WOOL_STEP,SoundSource.HOSTILE,.4F,.5F);
             own.putInt("Watch",watch+1);
@@ -317,7 +317,7 @@ public final class OffSeason {
         for(int i=0;i<p.getInventory().getContainerSize();i++)if(p.getInventory().getItem(i).is(OffSeasonRegistry.WHISTLE.get()))p.getInventory().setItem(i,ItemStack.EMPTY);
         GuestSite.furnish(l,b,room,true,false,FULL);GuestSite.door(l,b,room,true);
         if(p.isSleeping())p.stopSleeping();
-        HousePackets.send(p,new OffSeasonWatchPayload(0,0,0,0,0));
+        HousePackets.send(p,new HeldViewPayload(0,0,0,0,0,0));
         VignetteGate.failed(p);cue(p,OffSeasonTexts.WENT_OUT);LabyrinthDoors.sendBack(p,20,40,30);
     }
     /** Called and awake in their room: the thing on the edge of the spare bed, until they look straight at it. */
@@ -410,7 +410,7 @@ public final class OffSeason {
         String name=p.getGameProfile().getName();
         if(theirs.getInt("Watch")>0){
             theirs.putInt("Fed",Math.max(0,fed(theirs)-1));theirs.remove("Watch");theirs.putInt("How",QUIET);theirs.putString("WokenBy",name);theirs.putBoolean("Spared",true);
-            HousePackets.send(them,new OffSeasonWatchPayload(0,0,0,0,0));
+            HousePackets.send(them,new HeldViewPayload(0,0,0,0,0,0));
         }else if(lying<DECIDE){theirs.putInt("Lying",DECIDE);theirs.putInt("How",QUIET);theirs.putString("WokenBy",name);}
         else{cue(p,OffSeasonTexts.CANT_WAKE);return true;}
         wake(them,b,room,theirs);save(them,theirs);

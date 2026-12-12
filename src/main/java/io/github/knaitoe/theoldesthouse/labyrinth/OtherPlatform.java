@@ -1,6 +1,8 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.network.HeldViewPayload;
+import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -33,14 +35,14 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * 0.4.808, The Other Platform (docs/OTHER_PLATFORM_0_4_808.md, from docs/superpowers/specs/2026-12-07-three-vignettes-design.md): an
  * empty underground platform; across the line, under a broken light, somebody in the reader's own body, moving about on their own.
  * <p>
- * Twenty seconds after a reader first stands on a platform, a train comes in slowly from the tunnel and stops between the platforms. The
+ * Eight seconds (0.4.815; it was twenty) after a reader first stands on a platform, a train comes in slowly from the tunnel and stops between the platforms. The
  * only way across is through it. Every eight seconds the lights of one more carriage go out and the doors change; the timetable runs
  * round in forty seconds, so a reader who watches can learn it. In each turn one far door opens onto the far platform (its light comes
  * through) and another onto the track beyond the platform's end (only dark comes through, and water). A reader who steps out onto the
  * track loses two hearts, never the last, and walks round in the dark to the ladder at the near platform's end.
  * <p>
  * Through the windows the figure is seen boarding, walking a carriage or sitting, always a carriage or two away and gone when the reader
- * gets there. Once a reader has been on the train twenty seconds, or after their first fall, it is found holding open the door they need
+ * gets there. Once a reader has been on the train ten seconds (0.4.815), or after their first fall, it is found holding open the door they need
  * in the carriage they are in, half in the doorway, facing the platform. Going through past it is {@code let_it_hold_the_door}: the
  * reader is at the foot of the exit stairs and it is gone. Going any other way is {@code went_the_long_way}; once the reader is out of its
  * carriage it lets the door close.
@@ -49,6 +51,11 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * anybody stands on the far platform no figure is made, so the near reader sees their friend there and cannot tell. Each crosses towards
  * the other's platform. A reader can hold an open door of the train for another with the same right click; the one who goes through it
  * has let it hold the door, and the one who held it has {@code held_it_for_someone}. The station, the train and the figure are shared.
+ * <p>
+ * 0.4.815 (docs/OTHER_PLATFORM_0_4_808.md, its 0.4.815 section): before the train it stands across the line where the nearest reader
+ * stands, and creeps toward the edge while unseen; each carriage that goes dark is nearer the reader's, and it stands in it; at its door,
+ * it turns round to a reader who waits; through its door the reader looks back at themselves from the carriage; gone the long way, it
+ * stands where they came down.
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
 public final class OtherPlatform {
@@ -56,20 +63,33 @@ public final class OtherPlatform {
     public static final LabyrinthPlace PLACE=LabyrinthPlace.OTHER_PLATFORM;
     /** Never dealt before return depth 16. */
     public static final int DEPTH=16;
-    /** How long a reader stands on a platform before the train comes; how long between carriages as it comes in. */
-    public static final int WAIT=400,PULL=8;
+    /** How long a reader stands on a platform before the train comes (0.4.815: eight seconds, not twenty); how long between carriages as
+     *  it comes in. */
+    public static final int WAIT=160,PULL=8;
     /** Every eight seconds a carriage goes dark; the timetable runs round in five turns. */
     public static final int STEP=160,TURNS=5;
-    /** How long a reader is on the train before the figure holds a door for them. */
-    public static final int OFFER=400;
+    /** How long a reader is on the train before the figure holds a door for them (0.4.815: ten seconds, not twenty). */
+    public static final int OFFER=200;
+    /** 0.4.815. Before the train: how far the figure has come toward the far platform's edge, at most, and how much nearer it comes in a tick
+     *  that nobody is looking at it. */
+    public static final double CREEP=3,CREEP_STEP=.04;
+    /** 0.4.815. Holding the door: how long the reader it holds it for stands still near it before it turns round to them, how near, and
+     *  how far it turns in a tick. */
+    public static final int HESITATE=30;public static final double HESITATE_NEAR=5;public static final float TURN=6F;
+    /** 0.4.815. Gone through its door: how long the reader looks back out of the carriage, and how long the door stays open for it. */
+    public static final int LOOK_BACK=30;
+    /** 0.4.815. Gone the long way after it offered: how long it stands where the reader came down, watching them go. */
+    public static final int BEHIND=600;
     /** Two hearts. */
     public static final float FALL=4F;
     /** How long the station waits empty before it is put back. */
     public static final int RESET=2400;
     /** How near a door a reader must stand to hold it, and stay to keep holding it. */
     public static final double REACH=2.5;
-    /** The carriages going dark in each turn, in order. */
+    /** The carriages going dark in each turn, in order, when no reader is on the train or near it to go dark nearer to. */
     public static final int[] DARK={2,0,3,1,4};
+    /** 0.4.815. How many carriages from the reader the carriage going dark in a turn is: three, two, then one and one again. */
+    public static int darkGap(int turn){return Math.max(1,4-turn);}
     /**
      * The timetable's turns: in each, the carriages whose near doors are open, the far door onto the platform (carriage, side), the far
      * door onto the track, and the end door that is locked. Every other far door and near door is shut; every other end door is open.
@@ -115,6 +135,8 @@ public final class OtherPlatform {
         if(!own.getBoolean("Met")){own.putBoolean("Met",true);int n=t.getInt("Arrivals");t.putInt("Arrivals",n+1);if(n%2==1)own.putBoolean("Far",true);}
         if(own.getBoolean("Far")&&!own.getBoolean("Ready")){var a=PlatformSite.FAR_ARRIVAL;p.teleportTo(p.serverLevel(),b.getX()+a.getX()+.5,b.getY(),b.getZ()+a.getZ()+.5,0,0);p.setDeltaMovement(Vec3.ZERO);}
         own.putInt("Side",PlatformSite.side(rel(p,b)));
+        // 0.4.815: where they came down, for the figure to stand at if they go the long way.
+        if(!own.contains("StartX")){var r=rel(p,b);own.putDouble("StartX",r.x);own.putDouble("StartZ",r.z);}
         world(p.server,t);
     }
 
@@ -135,6 +157,27 @@ public final class OtherPlatform {
     }
     /** On the far platform with no train in: under the broken light, at the timetable, on the bench, at the edge; walking between. */
     private static final double[][] ROUND={{-2.5,-12.5,0,0},{-3.5,-14.2,180,0},{-5.5,-14.6,0,4},{2.5,-11.6,0,0},{6.5,-13.5,90,0}};
+    /**
+     * 0.4.815. On the far platform before the train, with a reader on the near one: it stands across the line from the nearest of them,
+     * where they stand, and moves when they move. While nobody is looking at it, it comes a little nearer the edge.
+     */
+    static boolean mirror(LiteraryActor a,BlockPos b,CompoundTag t,List<ServerPlayer> group){
+        ServerPlayer near=null;double best=1e9;
+        for(var q:group){var r=rel(q,b);if(PlatformSite.side(r)!=PlatformSite.NEAR||own(q).getBoolean("Far"))continue;double d=Math.abs(r.x);if(near==null||d<best){near=q;best=d;}}
+        if(near==null)return false;
+        boolean seen=false;for(var q:group)if(looking(q,a))seen=true;
+        double creep=t.getDouble("Creep");if(!seen&&creep<CREEP){creep=Math.min(CREEP,creep+CREEP_STEP);t.putDouble("Creep",creep);}
+        double x=Math.max(-PlatformSite.FAR_X,Math.min(PlatformSite.FAR_X,rel(near,b).x)),z=PlatformSite.FAR_Z0+1.5+creep;
+        boolean walks=Math.abs(a.getX()-b.getX()-x)>.03;
+        put(a,b,x,0,z,0,walks?2:0);
+        for(var q:group)if(looking(q,a)){var own=own(q);if(!own.getBoolean("Mirrored")){own.putBoolean("Mirrored",true);save(q,own);cue(q,PlatformTexts.MIRROR);}}
+        return true;
+    }
+    /** Whether a reader is looking at the figure: it is near the middle of what they see. */
+    static boolean looking(ServerPlayer q,LiteraryActor a){
+        if(a.isInvisible())return false;var to=a.position().add(0,1.4,0).subtract(q.getEyePosition());double d=to.length();
+        return d>.1&&d<40&&q.getLookAngle().dot(to.scale(1/d))>.94;
+    }
     static void platformRound(LiteraryActor a,BlockPos b,long tick){
         int leg=(int)(tick/140%ROUND.length);int into=(int)(tick%140);var from=ROUND[leg];var to=ROUND[(leg+1)%ROUND.length];
         if(into<80){put(a,b,from[0],0,from[1],(float)from[2],(int)from[3]);return;}
@@ -142,27 +185,70 @@ public final class OtherPlatform {
         float yaw=(float)(Math.atan2(to[1]-from[1],to[0]-from[0])*180/Math.PI)-90;put(a,b,x,0,z,yaw,2);
     }
     /** On the train: a carriage or two from the reader it is nearest, walking the aisle or sitting; gone when anybody comes close. */
-    static void onTrain(LiteraryActor a,BlockPos b,List<ServerPlayer> group,long tick){
-        ServerPlayer near=null;double best=1e9;for(var q:group){var r=rel(q,b);int s=PlatformSite.side(r);if(s==PlatformSite.FAR)continue;double d=Math.abs(r.x);if(near==null||d<best){near=q;best=d;}}
+    static void onTrain(LiteraryActor a,BlockPos b,CompoundTag t,List<ServerPlayer> group,long tick){
+        var near=nearest(b,group);
         int rc=near==null?2:Math.max(0,Math.min(PlatformSite.CARS-1,carNear(rel(near,b).x)));
-        int car=rc+2<PlatformSite.CARS?rc+2:rc-2;if(car<0)car=rc+1<PlatformSite.CARS?rc+1:rc-1;
-        int x0=PlatformSite.x0(car),x1=PlatformSite.x1(car);
-        boolean sits=tick/200%2==1;
-        if(sits)put(a,b,x1+.5,0,PlatformSite.TRAIN_FAR+1.5,90,4);
-        else{double k=(tick%200)/200.0;double x=x0+1.5+(x1-x0-2)*(k<.5?k*2:2-k*2);put(a,b,x,0,PlatformSite.AISLE+.5,k<.5?-90:90,2);}
+        int car;
+        if(t.contains("FigCar")){
+            // 0.4.815: standing in the aisle of the carriage that went dark last, turned to the reader.
+            car=t.getInt("FigCar");double x=PlatformSite.x0(car)+3.5;float yaw=near==null?90:near.getX()-b.getX()>x?-90:90;
+            put(a,b,x,0,PlatformSite.AISLE+.5,yaw,0);
+        }else{
+            car=rc+2<PlatformSite.CARS?rc+2:rc-2;if(car<0)car=rc+1<PlatformSite.CARS?rc+1:rc-1;
+            int x0=PlatformSite.x0(car),x1=PlatformSite.x1(car);
+            boolean sits=tick/200%2==1;
+            if(sits)put(a,b,x1+.5,0,PlatformSite.TRAIN_FAR+1.5,90,4);
+            else{double k=(tick%200)/200.0;double x=x0+1.5+(x1-x0-2)*(k<.5?k*2:2-k*2);put(a,b,x,0,PlatformSite.AISLE+.5,k<.5?-90:90,2);}
+        }
         for(var q:group)if(q.distanceTo(a)<4||PlatformSite.side(rel(q,b))==PlatformSite.ON_TRAIN&&PlatformSite.car(rel(q,b).x)==car){a.setInvisible(true);break;}
+    }
+    /** The reader nearest the middle of the line who is not on the far platform; null when there is none. */
+    static @Nullable ServerPlayer nearest(BlockPos b,List<ServerPlayer> group){
+        ServerPlayer near=null;double best=1e9;for(var q:group){var r=rel(q,b);int s=PlatformSite.side(r);if(s==PlatformSite.FAR||s==PlatformSite.ELSEWHERE)continue;double d=Math.abs(r.x);if(near==null||d<best){near=q;best=d;}}
+        if(near==null)for(var q:group){var r=rel(q,b);if(PlatformSite.side(r)==PlatformSite.ELSEWHERE)continue;double d=Math.abs(r.x);if(near==null||d<best){near=q;best=d;}}
+        return near;
+    }
+    /**
+     * 0.4.815. The carriage that goes dark in a turn: {@link #darkGap} carriages from the one the nearest reader is in (or nearest to), on
+     * the side it went dark last time if there is room, never theirs. With nobody to go dark nearer to, the old order.
+     */
+    static int nextDark(BlockPos b,CompoundTag t,List<ServerPlayer> group,int turn){
+        var near=nearest(b,group);if(near==null)return DARK[Math.floorMod(turn-1,DARK.length)];
+        int rc=Math.max(0,Math.min(PlatformSite.CARS-1,carNear(rel(near,b).x)));
+        int side=t.contains("FigCar")&&t.getInt("FigCar")<rc?-1:1;
+        for(int gap=darkGap(turn);gap>=1;gap--)for(int s:new int[]{side,-side}){int c=rc+s*gap;if(c>=0&&c<PlatformSite.CARS)return c;}
+        return rc==0?1:rc-1;
     }
     static int carNear(double x){int c=PlatformSite.car(x);if(c>=0)return c;int best=0;for(int i=1;i<PlatformSite.CARS;i++)if(Math.abs(x-(PlatformSite.x0(i)+3.5))<Math.abs(x-(PlatformSite.x0(best)+3.5)))best=i;return best;}
     /** Holding the door: half in the doorway beside the gap, one arm on the door, facing out. */
-    static void holding(LiteraryActor a,BlockPos b,BlockPos door){
+    static void holding(LiteraryActor a,BlockPos b,CompoundTag t,BlockPos door){
         boolean far=door.getZ()==PlatformSite.TRAIN_FAR;
-        put(a,b,door.getX()+1.25,0,far?door.getZ()+.75:door.getZ()+.25,far?180:0,3);
+        float out=far?180:0;float yaw=t.contains("Turned")?t.getFloat("Turned"):out;
+        put(a,b,door.getX()+1.25,0,far?door.getZ()+.75:door.getZ()+.25,yaw,3);
+    }
+    /**
+     * 0.4.815. The reader it holds the door for stands still near it: after a moment it turns round, slowly, to look at them, and stays
+     * turned to them while it holds the door.
+     */
+    static void hesitate(LiteraryActor a,BlockPos b,CompoundTag t,List<ServerPlayer> group){
+        ServerPlayer q=null;for(var g:group)if(g.getStringUUID().equals(t.getString("HeldFor")))q=g;if(q==null)return;
+        var r=rel(q,b);var last=t.contains("SX")?new Vec3(t.getDouble("SX"),0,t.getDouble("SZ")):new Vec3(r.x,0,r.z);
+        boolean still=new Vec3(r.x,0,r.z).distanceTo(last)<.06&&q.distanceTo(a)<HESITATE_NEAR;
+        t.putDouble("SX",r.x);t.putDouble("SZ",r.z);int n=still?t.getInt("Still")+1:t.contains("Turned")?t.getInt("Still"):0;t.putInt("Still",n);
+        if(n<HESITATE&&!t.contains("Turned"))return;
+        float now=t.contains("Turned")?t.getFloat("Turned"):a.getYRot();
+        var d=q.position().subtract(a.position());float want=(float)(Math.atan2(d.z,d.x)*180/Math.PI)-90F;
+        t.putFloat("Turned",net.minecraft.util.Mth.approachDegrees(now,want,TURN));
+        var own=own(q);if(!own.getBoolean("Looked")&&Math.abs(net.minecraft.util.Mth.wrapDegrees(want-t.getFloat("Turned")))<TURN){own.putBoolean("Looked",true);save(q,own);cue(q,PlatformTexts.LOOKS);}
     }
 
     // ------------------------------------------------------------------------------------------------ the train
-    static void lamps(ServerLevel l,BlockPos b,int turn){
-        for(int i=0;i<PlatformSite.CARS;i++){boolean dark=false;for(int k=0;k<turn;k++)if(DARK[k]==i)dark=true;for(var at:PlatformSite.lamps(i))PlatformSite.lamp(l,b,at,!dark);}
+    static void lamps(ServerLevel l,BlockPos b,CompoundTag t){
+        var dark=t.getIntArray("Dark");
+        for(int i=0;i<PlatformSite.CARS;i++){boolean off=false;for(int c:dark)if(c==i)off=true;for(var at:PlatformSite.lamps(i))PlatformSite.lamp(l,b,at,!off);}
     }
+    /** The carriages dark now. */
+    public static int[] dark(CompoundTag t){return t.getIntArray("Dark");}
     /** Which doors the timetable has open in a turn. */
     public static List<BlockPos> open(int turn){
         var s=TIMETABLE[Math.floorMod(turn,TURNS)];var out=new ArrayList<BlockPos>();
@@ -183,6 +269,8 @@ public final class OtherPlatform {
     /** The doors being held: the figure's, and every reader's. */
     static List<BlockPos> held(CompoundTag t){
         var out=new ArrayList<BlockPos>();if(!t.getString("HeldFor").isEmpty())out.add(BlockPos.of(t.getLong("HeldDoor")));
+        // 0.4.815: the door it held, open a moment longer while the reader who went through it looks back.
+        if(t.getInt("KeepFor")>0)out.add(BlockPos.of(t.getLong("KeepDoor")));
         var list=t.getList("Holds",Tag.TAG_COMPOUND);for(int i=0;i<list.size();i++)out.add(BlockPos.of(list.getCompound(i).getLong("Door")));return out;
     }
     /** The door of the train, its lower half, that a block of it is part of; null when it is no door of the train. */
@@ -214,7 +302,12 @@ public final class OtherPlatform {
         if(l.random.nextFloat()<.18F)PlatformSite.brokenLight(l,b,l.random.nextFloat()<.35F);
         if(!in(t))coming(l,b,t,group);
         else{int c=t.getInt("Clock")+1;t.putInt("Clock",c);int turn=c/STEP%TURNS;
-            if(turn!=turn(t)){t.putInt("Turn",turn);lamps(l,b,turn);for(var q:group)if(PlatformSite.side(rel(q,b))==PlatformSite.ON_TRAIN)cue(q,turn==0?PlatformTexts.LIGHTS_BACK:PlatformTexts.GOES_DARK);}
+            if(t.getInt("KeepFor")>0)t.putInt("KeepFor",t.getInt("KeepFor")-1);
+            if(turn!=turn(t)){t.putInt("Turn",turn);
+                // 0.4.815: each carriage that goes dark is nearer the reader, and it is standing in it.
+                if(turn==0){t.putIntArray("Dark",new int[0]);t.remove("FigCar");}
+                else{int dc=nextDark(b,t,group,turn);var was=t.getIntArray("Dark");var now=java.util.Arrays.copyOf(was,was.length+1);now[was.length]=dc;t.putIntArray("Dark",now);t.putInt("FigCar",dc);}
+                lamps(l,b,t);for(var q:group)if(PlatformSite.side(rel(q,b))==PlatformSite.ON_TRAIN)cue(q,turn==0?PlatformTexts.LIGHTS_BACK:PlatformTexts.GOES_DARK);}
             keepHolds(b,t,group);
             if(tick%5==0)doors(l,b,t);
             if(tick%40==0)water(b,t,group);}
@@ -229,7 +322,7 @@ public final class OtherPlatform {
             // A carriage is not built round anybody who got down onto the line after it started coming: it waits for them.
             if(Occupancy.anyone(l,PlatformSite.footprint(b,building))){t.putInt("Pull",PULL-1);if(l.getGameTime()%100==0)for(var q:group)cue(q,PlatformTexts.WAITS);return;}
             if(building<PlatformSite.CARS){PlatformSite.car(l,b,building);t.putInt("Building",building+1);return;}
-            PlatformSite.train(l,b);t.remove("Building");t.putBoolean("In",true);t.putInt("Clock",0);t.putInt("Turn",0);lamps(l,b,0);doors(l,b,t);
+            PlatformSite.train(l,b);t.remove("Building");t.putBoolean("In",true);t.putInt("Clock",0);t.putInt("Turn",0);t.putIntArray("Dark",new int[0]);lamps(l,b,t);doors(l,b,t);
             for(var q:group){cue(q,PlatformTexts.IN);heard(q,at(b,0,1,PlatformSite.AISLE),SoundEvents.PISTON_CONTRACT,.6F,.5F);}return;}
         boolean standing=false,onLine=false;for(var q:group){int s=PlatformSite.side(rel(q,b));if(s==PlatformSite.NEAR||s==PlatformSite.FAR)standing=true;if(s==PlatformSite.ON_TRACK&&Math.abs(rel(q,b).x)<=PlatformSite.TRAIN_X+1)onLine=true;}
         if(!standing&&t.getInt("Wait")==0)return;
@@ -276,7 +369,8 @@ public final class OtherPlatform {
             own.putInt("TrainTicks",own.getInt("TrainTicks")+1);
             if(!own.getBoolean("Offered")&&t.getString("HeldFor").isEmpty()&&(own.getInt("TrainTicks")>=OFFER||own.getInt("Falls")>0)&&!farOccupied(q.server,b)){
                 int car=PlatformSite.car(r.x);if(car>=0){var door=needed(own,car);
-                    t.putString("HeldFor",q.getStringUUID());t.putLong("HeldDoor",door.asLong());t.putInt("HeldCar",PlatformSite.car(door.getX()+.5));own.putBoolean("Offered",true);cue(q,PlatformTexts.HOLDING);}}
+                    t.putString("HeldFor",q.getStringUUID());t.putLong("HeldDoor",door.asLong());t.putInt("HeldCar",PlatformSite.car(door.getX()+.5));t.remove("Turned");t.putInt("Still",0);t.remove("SX");
+                    own.putBoolean("Offered",true);cue(q,PlatformTexts.HOLDING);}}
         }
         own.putInt("Side",now);own.putDouble("PX",r.x);own.putDouble("PY",r.y);own.putDouble("PZ",r.z);save(q,own);
     }
@@ -302,20 +396,26 @@ public final class OtherPlatform {
             if(!own.getBoolean("Ready")){own.putBoolean("Offered",false);own.putInt("TrainTicks",0);own.putInt("Falls",0);LiteraryVignettes.save(d,who,PLACE,own);}}
         catch(IllegalArgumentException ignored){}
     }
-    static void letGo(CompoundTag t,ServerPlayer q){t.putString("HeldFor","");cue(q,PlatformTexts.LET_GO);}
+    static void letGo(CompoundTag t,ServerPlayer q){t.putString("HeldFor","");t.remove("Turned");cue(q,PlatformTexts.LET_GO);}
     /** Whether anybody stands on the far platform: then no figure is made. */
     static boolean farOccupied(MinecraftServer s,BlockPos b){for(var q:group(s,b))if(PlatformSite.side(rel(q,b))==PlatformSite.FAR)return true;return false;}
     /** A reader out on the platform they were crossing to: which door they came through says which ending. */
     static void crossed(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q,CompoundTag own,@Nullable BlockPos door){
         if(door!=null&&q.getStringUUID().equals(t.getString("HeldFor"))&&door.equals(BlockPos.of(t.getLong("HeldDoor")))){
-            t.putString("HeldFor","");t.putBoolean("Gone",true);var a=figure(l,b);if(a!=null)a.setInvisible(true);
-            var foot=own.getBoolean("Far")?new BlockPos(-2,0,-3):PlatformSite.EXIT_FOOT;q.teleportTo(l,b.getX()+foot.getX()+.5,b.getY(),b.getZ()+foot.getZ()+.5,180,0);
+            t.putString("HeldFor","");t.putBoolean("Gone",true);var a=figure(l,b);if(a!=null)a.discard();
+            var foot=own.getBoolean("Far")?new BlockPos(-2,0,-3):PlatformSite.EXIT_FOOT;q.teleportTo(l,b.getX()+foot.getX()+.5,b.getY(),b.getZ()+foot.getZ()+.5,own.getBoolean("Far")?0:180,0);
+            // 0.4.815: for a moment they are back in the carriage, looking out through the door it held at themselves, and then it shuts.
+            var held=BlockPos.of(t.getLong("HeldDoor"));boolean far=held.getZ()==PlatformSite.TRAIN_FAR;
+            t.putLong("KeepDoor",held.asLong());t.putInt("KeepFor",LOOK_BACK-8);own.putBoolean("LookedBack",true);
+            HousePackets.send(q,new HeldViewPayload(b.getX()+held.getX()+.5,b.getY()+1.6,b.getZ()+PlatformSite.AISLE+.5,far?180F:0F,4F,LOOK_BACK));
             cue(q,PlatformTexts.THROUGH);mark(q,own,LET);return;
         }
         var by=door==null?null:holder(q.server,t,door);
         if(by!=null&&by!=q){own.putString("Helper",by.getGameProfile().getName());mark(q,own,LET);
             var theirs=own(by);if(!theirs.getBoolean("Ready")){theirs.putString("HeldFor",q.getGameProfile().getName());mark(by,theirs,HELD);save(by,theirs);}
             cue(by,PlatformTexts.HELD_FOR_YOU);return;}
+        // 0.4.815: it offered and they went another way: it is standing where they came down, watching them go.
+        if(own.getBoolean("Offered")&&own.contains("StartX")){t.putString("Behind",q.getStringUUID());t.putDouble("BehindX",own.getDouble("StartX"));t.putDouble("BehindZ",own.getDouble("StartZ"));t.putInt("BehindFor",BEHIND);}
         mark(q,own,LONG);
     }
     static void mark(ServerPlayer q,CompoundTag own,String outcome){LiteraryVignettes.ready(q,PLACE,own,outcome);}
@@ -324,11 +424,28 @@ public final class OtherPlatform {
      * on the far platform before the train; on it after; at the held door. It goes from sight, never from in front of anyone.
      */
     static void figure(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,long tick){
+        if(behind(l,b,t,group))return;
         if(t.getBoolean("Gone")||farOccupied(l.getServer(),b)&&t.getString("HeldFor").isEmpty()){var a=figure(l,b);if(a!=null)a.setInvisible(true);return;}
         var a=ensure(l,b);if(a==null)return;
-        if(!t.getString("HeldFor").isEmpty())holding(a,b,BlockPos.of(t.getLong("HeldDoor")));
-        else if(in(t))onTrain(a,b,group,tick);
-        else platformRound(a,b,tick);
+        if(!t.getString("HeldFor").isEmpty()){hesitate(a,b,t,group);holding(a,b,t,BlockPos.of(t.getLong("HeldDoor")));}
+        else if(in(t))onTrain(a,b,t,group,tick);
+        else if(!mirror(a,b,t,group))platformRound(a,b,tick);
+    }
+    /**
+     * 0.4.815. After a reader it offered the door to went the long way: it stands where they came down, turned to them, for a while,
+     * while they are in the station. Only once nobody else is still crossing, so it is never out of its place for anyone.
+     */
+    static boolean behind(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
+        var id=t.getString("Behind");if(id.isEmpty())return false;
+        int left=t.getInt("BehindFor")-1;t.putInt("BehindFor",left);
+        ServerPlayer q=null;for(var g:group)if(g.getStringUUID().equals(id))q=g;
+        boolean others=false;for(var g:group)if(!g.getStringUUID().equals(id)&&!own(g).getBoolean("Ready"))others=true;
+        if(q==null||others||left<=0){t.remove("Behind");return false;}
+        var a=ensure(l,b);if(a==null)return true;
+        double x=t.getDouble("BehindX"),z=t.getDouble("BehindZ");var d=rel(q,b).subtract(x,0,z);
+        put(a,b,x,0,z,(float)(Math.atan2(d.z,d.x)*180/Math.PI)-90F,0);
+        if(looking(q,a)){var own=own(q);if(!own.getBoolean("SawBehind")){own.putBoolean("SawBehind",true);save(q,own);cue(q,PlatformTexts.BEHIND);}}
+        return true;
     }
 
     // ------------------------------------------------------------------------------------------------ hands

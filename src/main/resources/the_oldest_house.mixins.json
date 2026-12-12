@@ -6,7 +6,7 @@
   "client": [
     "BackseatCameraMixin",
     "GoatmanBedCameraMixin",
-    "OffSeasonCameraMixin",
+    "HeldViewCameraMixin",
     "StairLeanCameraMixin",
     "GoatmanBedWakeMixin",
     "HouseFontMixin",

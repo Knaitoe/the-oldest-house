@@ -20,7 +20,7 @@ It is dealt from return depth 16. It is a Witness source of the survival kind: p
 
 ## The train (`OtherPlatform`)
 
-- Twenty seconds after a reader stands on a platform, air pushes out of the tunnel and the train comes in, built a carriage at a time from
+- Eight seconds (0.4.815; it was twenty) after a reader stands on a platform, air pushes out of the tunnel and the train comes in, built a carriage at a time from
   the west end. It does not come while anybody is on the line.
 - Five carriages, each with a door on the near side, two on the far side and a door at each end into the next carriage.
 - Every eight seconds the lights in one more carriage go out, and the doors change by a timetable of five turns. After the fifth, every
@@ -33,7 +33,7 @@ It is dealt from return depth 16. It is a Witness source of the survival kind: p
 - Before the train comes, it moves about the far platform on its own: under the broken light, at the timetable, on the bench, at the edge.
 - Once the train is in, it is a carriage or two along from the reader, walking the aisle or sitting. It is never in the reader's own
   carriage, and anyone who comes within four blocks finds nobody there.
-- After twenty seconds on the train, or after a fall, it is holding a door open in the reader's carriage: the far door that opens onto the
+- After ten seconds (0.4.815; it was twenty) on the train, or after a fall, it is holding a door open in the reader's carriage: the far door that opens onto the
   platform, held open whatever the timetable says. It stands half in the doorway with one arm on the door, facing the platform, not the
   reader.
 - It is the reader's own shape. Each reader sees it in their own skin.
@@ -92,3 +92,32 @@ line, the lights failing a carriage at a time and coming round, a fall costing t
 and the reader letting it, the long way, and two readers split across the platforms with one holding the door for the other. Each was
 seen to fail with its behavior switched off. The group, cast and together sweeps have an Other Platform case. The cast sweep first
 caught the figure being removed in front of a reader. It now goes from sight instead.
+
+## 0.4.815: tighter, and the figure is plainly you
+
+The owner's notes of December 12 asked for the station to be punchier. Six changes:
+
+- **Less waiting.** The train comes eight seconds after a reader stands on a platform, not twenty. The figure holds a door after ten
+  seconds on the train, not twenty.
+- **It stands where you stand.** Before the train, with a reader on the near platform, the figure stands across the line from the
+  nearest of them, where they stand, and moves when they move. While nobody is looking at it, it comes a little nearer the far platform's
+  edge, up to three blocks, and never while it is looked at. The first time a reader looks at it doing this, they are told.
+- **Each carriage that goes dark is nearer.** The carriage going dark in a turn is three carriages from the nearest reader's, then two,
+  then one, then one again, never theirs, and the figure stands in its aisle, turned to them. When the lights come back on it walks a
+  carriage or two away again. With no reader on the train or the platforms, the old order (2, 0, 3, 1, 4) is kept.
+- **It turns round if you wait.** While it holds the door, if the reader it holds it for stands still within five blocks for a second
+  and a half, it turns round, slowly, to look at them, and stays turned while it holds the door.
+- **The look back.** Going through the door it held, the reader is at the foot of the exit stairs, and for a second and a half their
+  view is back in the carriage, looking out through that door at themselves, before the door shuts. It is the same held view as Off
+  Season's view from above (network.HeldViewPayload, client.HeldViewClient), sent to that reader only. The figure is gone.
+- **The long way leaves a mark.** A reader it offered the door to who crosses by another door finds it standing where they came down,
+  turned to them, for thirty seconds while they are in the station, and the account says so. It stands there only once nobody else is
+  still crossing, so no other reader loses it from where they need it.
+
+More than one reader is as before: one shared figure, no figure while anyone stands on the far platform (except the parting figure
+above, once everyone is across), and readers holding doors for each other. Each reader still sees it in their own skin. The mirror
+follows the nearest near-platform reader; the turn and the look back are for the reader it holds the door for.
+
+Tests: OtherPlatformTests adds acrossTheLineItStandsWhereTheReaderStands, eachCarriageThatGoesDarkIsNearer and
+goneTheLongWayItWatchesThemGoFromWhereTheyCameDown, and theFigureHoldsTheDoorAndTheReaderLetsIt now checks the turn, the look back
+and the door shutting after. Each was seen to fail with its behavior switched off.
