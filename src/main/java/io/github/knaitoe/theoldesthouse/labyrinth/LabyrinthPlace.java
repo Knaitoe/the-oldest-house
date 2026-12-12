@@ -808,7 +808,10 @@ public enum LabyrinthPlace {
     GOOD_NIGHT_OUT("good_night_out",Kind.ONE_SHOT,273,new BoundingBox(ClubSite.WEST,ClubSite.BOTTOM,ClubSite.NORTH,ClubSite.EAST,ClubSite.TOP,ClubSite.SOUTH),literaryEntry()),
     /** 0.4.812, Starward (Starward, docs/STARWARD_0_4_812.md): a course through the void in the suit's weight, against the clock;
      * dealt once a reader has finished Tether, and again after. One course, shared by everyone who comes through its door. */
-    STARWARD("starward",Kind.RECURRING,274,new BoundingBox(StarwardCourse.WEST,StarwardCourse.BOTTOM,StarwardCourse.NORTH,StarwardCourse.EAST,StarwardCourse.TOP,StarwardCourse.SOUTH),literaryEntry());
+    STARWARD("starward",Kind.RECURRING,274,new BoundingBox(StarwardCourse.WEST,StarwardCourse.BOTTOM,StarwardCourse.NORTH,StarwardCourse.EAST,StarwardCourse.TOP,StarwardCourse.SOUTH),literaryEntry()),
+    /** 0.4.814, Off Season (OffSeason, docs/OFF_SEASON_0_4_814.md): a guesthouse by the sea out of season, its hall and corridor and two
+     * rooms with two beds each (GuestSite). Dealt from return depth 6; two readers to a house. */
+    OFF_SEASON("off_season",Kind.ONE_SHOT,275,new BoundingBox(GuestSite.WEST,GuestSite.BOTTOM,GuestSite.NORTH,GuestSite.EAST,GuestSite.TOP,GuestSite.SOUTH),literaryEntry());
 
     /** What a place is to the dealer. */
     public enum Kind {

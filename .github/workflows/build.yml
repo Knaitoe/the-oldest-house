@@ -102,6 +102,7 @@ jobs:
           python3 tools/draw_waxworks_art.py --check
           python3 tools/generate_waxworks_audio.py --check
           python3 tools/draw_cold_room_art.py --check
+          python3 tools/draw_off_season.py --check
           python3 tools/generate_cold_room_audio.py --check
           python3 tools/write_story_piece_models.py --check
           python3 tools/draw_fallow_art.py --check

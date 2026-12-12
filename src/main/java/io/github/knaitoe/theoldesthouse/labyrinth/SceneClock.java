@@ -52,6 +52,7 @@ public final class SceneClock {
             case TALL_GRASS->16; // 0.4.349: late afternoon on the county road, the sun low over the grass
             case GROWING_THINGS->16; // 0.4.350: a Saturday afternoon at the Barretts', going on to supper
             case PINEHOOK->23; // 0.4.364: dusk over the lake at Pinehook; 0.4.811: the weekend's own hour, dusk to dark to first light (PinehookClient)
+            case OFF_SEASON->9; // 0.4.814: night at the guesthouse
             case STARWARD->18; // 0.4.812: as on the station
             case TETHER->18; // 0.4.779: the sun full on the station, and it never moves
             case UNTIL_EVENING->9; // 0.4.770: midnight on the highway, the night coach to Lowry

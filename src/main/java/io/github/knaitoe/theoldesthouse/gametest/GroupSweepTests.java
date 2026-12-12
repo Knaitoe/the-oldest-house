@@ -127,7 +127,7 @@ public final class GroupSweepTests {
                     arrive(p,b,door[0]);
                     if(kind==Kind.PARTY){
                         int in=i+1;
-                        if(in==2||in==3||in==SceneInstances.party(place)){
+                        if(in<=SceneInstances.party(place)&&(in==2||in==3||in==SceneInstances.party(place))){
                             int held=SceneInstances.held(f.in.getServer(),place,0,new UUID(0,0));
                             h.assertTrue(held==in,tag()+": with "+in+" readers in, the first copy holds "+in+", not "+held);
                         }
@@ -493,6 +493,7 @@ public final class GroupSweepTests {
     @AfterBatch(batch="group_other_platform") public static void otherPlatformDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="group_night_collection",timeoutTicks=TIMEOUT) public static void nightCollection(GameTestHelper h){sweep(h,LabyrinthPlace.NIGHT_COLLECTION);}
     @GameTest(template="empty",batch="group_good_night_out",timeoutTicks=TIMEOUT) public static void goodNightOut(GameTestHelper h){sweep(h,LabyrinthPlace.GOOD_NIGHT_OUT);}
+    @GameTest(template="empty",batch="group_off_season",timeoutTicks=TIMEOUT) public static void offSeason(GameTestHelper h){sweep(h,LabyrinthPlace.OFF_SEASON);}
     @AfterBatch(batch="group_night_collection") public static void nightCollectionDone(ServerLevel l){close();}
     @AfterBatch(batch="group_pinehook") public static void pinehookDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="group_last_crossing",timeoutTicks=TIMEOUT) public static void lastCrossing(GameTestHelper h){sweep(h,LabyrinthPlace.LAST_CROSSING);}

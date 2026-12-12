@@ -142,6 +142,8 @@ public final class StairCompany {
             figure("Walt, off the Ashby coach",S,LowryPeople.FIRST+LowryPeople.WALT,Story.UNTIL_EVENING),
             // 0.4.807: the tenant of 31 Weir Terrace, who kept moving dinner.
             figure("the tenant from Weir Terrace",S,RepairVisit.RESIDENT,Story.REPAIR_VISIT),
+            // 0.4.814: Mrs. Penrose, from the guesthouse by the sea.
+            figure("the landlady of a guesthouse by the sea",S,OffSeason.LANDLADY,Story.OFF_SEASON),
             // 0.4.810: Ruth in her green dress, from the social club.
             figure("a woman in a green dress from the social club",S,GoodNightPeople.RUTH,Story.GOOD_NIGHT_OUT),
             // 0.4.809: a collector in his high-visibility jacket, from the street at night.

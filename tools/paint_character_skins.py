@@ -436,6 +436,8 @@ LOOKS = {
     'literary_goodnight_guest_e': Look('#c08a68','#3a2a1e','short','#e2ddd0','#2a2c34','shirt','#7a2a2a',eyes='#3a3026',age=1),
     'literary_goodnight_guest_f': Look('#c49a82','#8a8478','receding','#5a4a36','#34302a','cardigan','#8a7a5a',eyes='#4a4a3a',age=2,beard='shadow'),
     'literary_goodnight_guest_g': Look('#9a6a4c','#22201c','close','#4a4e44','#2a2a2a','jacket','#9a9a8a',eyes='#2e2a22',age=1,jaw='square'),
+    # 0.4.814, Off Season: Mrs. Penrose, who keeps Gull House, in her gray cardigan with her hair pinned up.
+    'literary_offseason_landlady': Look('#e4c4aa','#a8a49c','bun','#7a7a78','#3e3c3a','cardigan','#d8d2c4',eyes='#5a6a72',age=2,mouth='thin'),
     'literary_repair_resident': Look('#e0bfa4','#8e8a84','tied','#7a4e3a','#4a4440','cardigan','#e6e0cf',eyes='#5a5040',age=2),
     'literary_cold_mother': Look('#d8b89c','#5a3a26','tied','#6a625a','#3a3836','cardigan','#d8d0bc',eyes='#4a5a4a',age=1),
     'literary_cold_girl': Look('#d8ccc0','#6a4a2a','long','#d8d4c8','#c8c4b8','dress','#d8d4c8',eyes='#3a3a3a',face_style='child',mark='possessed'),
@@ -3178,6 +3180,36 @@ def cut_sheet(thin,name):
     return im
 
 
+def linen_figure(base):
+    """0.4.814, Off Season: the thing in the spare bed, wrapped head to foot in crumpled, yellowed linen, and its face a face of
+    crumpled linen: no eyes, only the hollows where the cloth is pulled in. Every base face is the linen; every outer layer is bare."""
+    import random
+    im=Image.new('RGBA',base.size,(0,0,0,0));px=im.load();k=im.size[0]//128;rnd=random.Random(81420)
+    linen,fold,deep=(0xd8,0xd0,0xb8),(0xb4,0xaa,0x90),(0x7a,0x70,0x5e)
+    def faces(u,v,w,h,d):
+        return {'top':(u+d,v,w,d),'bottom':(u+d+w,v,w,d),'right':(u,v+d,d,h),'front':(u+d,v+d,w,h),'left':(u+d+w,v+d,d,h),'back':(u+2*d+w,v+d,w,h)}
+    boxes=[faces(0,0,8,8,8),faces(16,16,8,12,4),faces(40,16,4,12,4),faces(32,48,4,12,4),faces(0,16,4,12,4),faces(16,48,4,12,4),faces(64,28,9,17,5)]
+    for box in boxes:
+        for side,(u,v,w,h) in box.items():
+            x0,y0,x1,y1=u*k,v*k,(u+w)*k,(v+h)*k
+            # The wraps run round the limbs and body in slanting bands; between them the linen is pulled into folds.
+            off=rnd.randrange(6)
+            for x in range(x0,x1):
+                for y in range(y0,y1):
+                    band=(y-y0+(x-x0)//2+off)%7
+                    c=fold if band==0 else linen
+                    if band==1 and rnd.random()<.4:c=fold
+                    n=rnd.randint(-6,6);px[x,y]=(c[0]+n,c[1]+n,c[2]+n,255)
+    # The face: the linen pulled into two hollows where eyes would be and a long one where a mouth would be, creased round them.
+    u,v=8*k,8*k
+    for cx,cy,rx,ry in ((2.5,3.5,1.6,1.1),(5.5,3.5,1.6,1.1),(4,6.2,2.2,.8)):
+        for x in range(u,u+8*k):
+            for y in range(v,v+8*k):
+                fx,fy=(x-u)/k,(y-v)/k;d=((fx-cx)/rx)**2+((fy-cy)/ry)**2
+                if d<1:c=deep if d<.45 else fold;n=rnd.randint(-4,4);px[x,y]=(c[0]+n,c[1]+n,c[2]+n,255)
+    return im
+
+
 def builds_json():
     """cast_builds.json: each painted sheet whose person is not of the common build, by its texture's name."""
     rows={name:dict(zip(('height','shoulders','depth','limbs'),BUILDS[look.build])) for name,look in sorted(LOOKS.items()) if look.build}
@@ -3189,6 +3221,7 @@ def main():
     paintings={name:paint(look) for name,look in LOOKS.items()}
     # 0.4.789, Until Evening, the camp, part 2: the six, cut, from their thin sheets.
     for who in ('walt','odile','benny','ro','tran','daniel'):paintings[f'literary_lowry_{who}_cut']=cut_sheet(paintings[f'literary_lowry_{who}_thin'],who)
+    paintings['literary_offseason_linen']=linen_figure(paintings['literary_offseason_landlady'])
     from draw_backseat_stowaway import paint as stowaway
     paintings['backseat_stowaway']=stowaway()
     # 0.4.171: the tunnel's stooping giant has her own painter (wet hair, butcher paper, no wound); her neck keeps its opaque net.

@@ -2224,6 +2224,22 @@
     "phase": 372
   },
   {
+    "name": "literary_offseason_landlady",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 373
+  },
+  {
+    "name": "literary_offseason_linen",
+    "logical": 128,
+    "model": "literary",
+    "role": "STRANGER",
+    "number": 0,
+    "phase": 374
+  },
+  {
     "name": "literary_notyet_ines",
     "logical": 128,
     "model": "literary",

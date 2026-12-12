@@ -1,0 +1,106 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "w": "the_oldest_house:block/off_season/dresser_paint",
+    "f": "the_oldest_house:block/off_season/dresser_front",
+    "d": "the_oldest_house:block/cold_room/drawer_side",
+    "particle": "the_oldest_house:block/off_season/dresser_paint"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        3
+      ],
+      "to": [
+        15,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#f"
+        },
+        "south": {
+          "texture": "#w"
+        },
+        "east": {
+          "texture": "#w"
+        },
+        "west": {
+          "texture": "#w"
+        },
+        "up": {
+          "texture": "#w"
+        },
+        "down": {
+          "texture": "#w"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        11,
+        -4
+      ],
+      "to": [
+        14,
+        15,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#f",
+          "uv": [
+            1,
+            1,
+            15,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#d"
+        },
+        "east": {
+          "texture": "#d",
+          "uv": [
+            0,
+            1,
+            7,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#d",
+          "uv": [
+            9,
+            1,
+            16,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#d",
+          "uv": [
+            2,
+            9,
+            14,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#d",
+          "uv": [
+            2,
+            0,
+            14,
+            7
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}
