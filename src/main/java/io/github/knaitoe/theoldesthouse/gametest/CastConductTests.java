@@ -225,7 +225,11 @@ public final class CastConductTests {
     @AfterBatch(batch="cast_kept") public static void keptDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="cast_drawing",timeoutTicks=TIMEOUT) public static void theDrawing(GameTestHelper h){sweep(h,LabyrinthPlace.THE_DRAWING,c->{});}
     @AfterBatch(batch="cast_drawing") public static void drawingDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="cast_people_lights",timeoutTicks=TIMEOUT) public static void peopleLights(GameTestHelper h){sweep(h,LabyrinthPlace.PEOPLE_LIGHTS,c->{});}
+    /** 0.4.817: the house is empty until Mark walks in through the front door; the reader arrives on the drive and steps into the foyer. */
+    @GameTest(template="empty",batch="cast_people_lights",timeoutTicks=TIMEOUT) public static void peopleLights(GameTestHelper h){
+        var place=LabyrinthPlace.PEOPLE_LIGHTS;
+        sweep(h,place,(f,p)->{f.built.remove(place);f.arrive(p,place);ready=()->f.at(p,place,.5,0,-6.5);},c->{});
+    }
     @AfterBatch(batch="cast_people_lights") public static void peopleLightsDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="cast_bike_night",timeoutTicks=TIMEOUT) public static void bikeNight(GameTestHelper h){sweep(h,LabyrinthPlace.BIKE_NIGHT,c->{});}
     @AfterBatch(batch="cast_bike_night") public static void bikeNightDone(ServerLevel l){close();}

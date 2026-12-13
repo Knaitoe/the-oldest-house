@@ -173,7 +173,11 @@ public final class TogetherConductTests {
     @AfterBatch(batch="together_last_seen") public static void lastSeenDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="together_fallow",timeoutTicks=TIMEOUT) public static void fallow(GameTestHelper h){together(h,LabyrinthPlace.FALLOW);}
     @AfterBatch(batch="together_fallow") public static void fallowDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="together_people_lights",timeoutTicks=TIMEOUT) public static void peopleLights(GameTestHelper h){together(h,LabyrinthPlace.PEOPLE_LIGHTS);}
+    /** 0.4.817: the house is empty until Mark walks in through the front door; each reader arrives on the drive and steps into the foyer. */
+    @GameTest(template="empty",batch="together_people_lights",timeoutTicks=TIMEOUT) public static void peopleLights(GameTestHelper h){
+        var place=LabyrinthPlace.PEOPLE_LIGHTS;var walk=literary(place);
+        together(h,place,(f,p,b)->{walk.at(f,p,b);p.moveTo(b.getX()+.5,b.getY(),b.getZ()-6.5);p.setDeltaMovement(Vec3.ZERO);},null,c->{});
+    }
     @AfterBatch(batch="together_people_lights") public static void peopleLightsDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="together_bike_night",timeoutTicks=TIMEOUT) public static void bikeNight(GameTestHelper h){together(h,LabyrinthPlace.BIKE_NIGHT);}
     @AfterBatch(batch="together_bike_night") public static void bikeNightDone(ServerLevel l){close();}
