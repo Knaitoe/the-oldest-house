@@ -28,6 +28,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
+          # The quick job writes the branch's Gradle cache (the action's default writes it on main only). The matrix jobs restore it
+          # and resolve nothing from Maven Central; a branch whose main-branch cache has lapsed otherwise has every job download
+          # the same artifacts at once, and Maven Central answers the burst with 429s.
+          cache-read-only: false
 
       - name: Compile and package
         run: gradle jar --no-daemon
