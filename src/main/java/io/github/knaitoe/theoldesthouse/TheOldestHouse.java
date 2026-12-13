@@ -62,6 +62,7 @@ public final class TheOldestHouse {
         io.github.knaitoe.theoldesthouse.house.Neighbours.register(modEventBus);
         HouseBlocks.register(modEventBus);
         HouseBlockEntities.register(modEventBus);
+        io.github.knaitoe.theoldesthouse.house.FoodGoesOff.register(modEventBus);
         LabyrinthRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.HazardRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.HallChangeRegistry.register(modEventBus);

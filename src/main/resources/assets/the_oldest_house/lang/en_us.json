@@ -2403,5 +2403,7 @@
   "subtitles.the_oldest_house.people.giggle": "Someone giggles, up high",
   "subtitles.the_oldest_house.people.latch": "A brass tongue snicks home",
   "subtitles.the_oldest_house.people.crash": "Tires, metal, a long scrape, far off",
-  "subtitles.the_oldest_house.people.deer": "A deer screams"
+  "subtitles.the_oldest_house.people.deer": "A deer screams",
+  "item.the_oldest_house.spoiled_food": "Spoiled Food",
+  "item.the_oldest_house.spoiled_food.of": "Spoiled %s"
 }

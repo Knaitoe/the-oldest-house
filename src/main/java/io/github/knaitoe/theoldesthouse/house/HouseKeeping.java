@@ -49,7 +49,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * candle), so nothing brought from outside can be built with or used to get round its rooms. It keeps them for the reader in a chest
  * of drawers in the Navidsons' front hall, just inside the front door.
  * <p>
- * The House never marks or changes an item. It keeps three lists for each reader:
+ * The House never marks or changes an item, but for the clock it keeps on food carried in (FoodGoesOff). It keeps three lists for
+ * each reader:
  * <ul>
  * <li><b>The drawer.</b> What it took, exactly as it was.</li>
  * <li><b>Loose.</b> The reader's own things taken back out of the drawer and still inside the manor, in hand or put down. Carried past
@@ -128,10 +129,10 @@ public final class HouseKeeping extends SavedData {
     // ------------------------------------------------------------------ what the House allows
     /**
      * The House's own stamps, which it writes on outside things as well as its own: a weapon's identity and the mark of a House copy
-     * ({@link WeaponHistory}), and the Mother's marks of who has carried a thing and since when ({@link MotherCollection}). Alone they
-     * do not make a thing House-made.
+     * ({@link WeaponHistory}), the Mother's marks of who has carried a thing and since when ({@link MotherCollection}), and the clock
+     * on food carried in from outside ({@link FoodGoesOff}). Alone they do not make a thing House-made.
      */
-    static final Set<String> STAMPS=Set.of(WeaponHistory.ORIGINAL,WeaponHistory.COPY,MotherCollection.CARRIER,MotherCollection.CARRIED);
+    static final Set<String> STAMPS=Set.of(WeaponHistory.ORIGINAL,WeaponHistory.COPY,MotherCollection.CARRIER,MotherCollection.CARRIED,FoodGoesOff.AT,FoodGoesOff.KEEPS);
     /**
      * The House's own things: its own items, and anything carrying custom data with something in it besides the House's stamps. What the
      * House tells a neighbour as {@code house_made} (docs/NEIGHBOURS.md, R7).
