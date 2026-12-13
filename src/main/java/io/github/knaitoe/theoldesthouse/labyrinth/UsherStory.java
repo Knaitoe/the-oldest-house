@@ -269,8 +269,9 @@ public final class UsherStory {
 
     /** What the tarn is keeping of a reader the house closed over: one stack from their hands. */
     public static final String KEPT = "TarnKept0507";
-    /** Only an ordinary thing: never anything of the House's, an original, or anything bound to a reader. */
+    /** Only an ordinary thing: never anything of the House's, an original, or anything bound to a reader. Food's clock in the House does not count. */
     public static boolean tarnTakes(net.minecraft.world.item.ItemStack s) {
+        s = io.github.knaitoe.theoldesthouse.house.FoodGoesOff.withoutClock(s);
         return !s.isEmpty() && !s.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && !net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals(io.github.knaitoe.theoldesthouse.TheOldestHouse.MOD_ID);
     }
     /** On the night they get out in time, what the tarn kept lies on the bank by the causeway. */

@@ -124,8 +124,8 @@ public final class Storeroom {
         var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(everyday(inv.getItem(i)))return inv.getItem(i);
         return new ItemStack(Items.TRIPWIRE_HOOK).copy();
     }
-    /** An ordinary thing of the reader's: nothing of the House's, no book, no journal. */
-    static boolean plain(ItemStack s){return !s.isEmpty()&&!s.has(DataComponents.CUSTOM_DATA)&&!s.has(DataComponents.WRITTEN_BOOK_CONTENT)&&!s.has(DataComponents.WRITABLE_BOOK_CONTENT)&&!(s.getItem() instanceof io.github.knaitoe.theoldesthouse.journal.JournalItem);}
+    /** An ordinary thing of the reader's: nothing of the House's, no book, no journal. Food's clock in the House does not count. */
+    static boolean plain(ItemStack s){s=io.github.knaitoe.theoldesthouse.house.FoodGoesOff.withoutClock(s);return !s.isEmpty()&&!s.has(DataComponents.CUSTOM_DATA)&&!s.has(DataComponents.WRITTEN_BOOK_CONTENT)&&!s.has(DataComponents.WRITABLE_BOOK_CONTENT)&&!(s.getItem() instanceof io.github.knaitoe.theoldesthouse.journal.JournalItem);}
     /**
      * What the end shelf may copy: a plain, everyday thing. Nothing that holds other things (a copied box would copy its contents),
      * nothing enchanted or rare, no precious metal or gem: the copy is a likeness with a tag on it, never a windfall.

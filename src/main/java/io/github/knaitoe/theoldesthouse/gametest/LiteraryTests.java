@@ -461,6 +461,7 @@ public final class LiteraryTests {
     public static void stayingInsideAsTheHouseFallsFailsAndTheTarnKeepsWhatWasInHandUntilALaterNightIsSurvived(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.USHER;var p=f.player("usher_buried",place);f.source(p,place);var books=new BlockPos(1,0,-26);UsherStory.FLIGHT=40;
         h.assertTrue(UsherStory.tarnTakes(new ItemStack(Items.LANTERN))&&!UsherStory.tarnTakes(new ItemStack(LiteraryRegistry.USHER_STONE.get()))&&!UsherStory.tarnTakes(ItemStack.EMPTY),"the tarn keeps only an ordinary thing, never anything of the House's");
+        var clocked=new ItemStack(Items.BREAD);io.github.knaitoe.theoldesthouse.house.FoodGoesOff.setAt(clocked,24000);h.assertTrue(UsherStory.tarnTakes(clocked),"bread going off in the House is still an ordinary thing");
         var marked=new ItemStack(Items.COMPASS);net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,marked,t->t.putBoolean("Original",true));h.assertTrue(!UsherStory.tarnTakes(marked),"never an original or anything bound to a reader");
         h.startSequence()
             .thenWaitUntil(()->h.assertTrue(usherActor(f,"Roderick")!=null,"he is in his chair"))

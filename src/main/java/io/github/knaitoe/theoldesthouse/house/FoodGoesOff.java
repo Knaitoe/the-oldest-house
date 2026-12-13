@@ -64,6 +64,11 @@ public final class FoodGoesOff {
     public static void setAt(ItemStack s,long tick){CustomData.update(DataComponents.CUSTOM_DATA,s,t->{t.remove(KEEPS);t.putLong(AT,tick);});}
     static void setKeeps(ItemStack s,long ticks){CustomData.update(DataComponents.CUSTOM_DATA,s,t->{t.remove(AT);t.putLong(KEEPS,ticks);});}
 
+    /** A copy without the clock: the same food, however far gone it is. */
+    public static ItemStack withoutClock(ItemStack s){
+        var out=s.copy();var d=out.get(DataComponents.CUSTOM_DATA);if(d==null||!d.contains(AT)&&!d.contains(KEEPS))return out;
+        var t=d.copyTag();t.remove(AT);t.remove(KEEPS);if(t.isEmpty())out.remove(DataComponents.CUSTOM_DATA);else out.set(DataComponents.CUSTOM_DATA,CustomData.of(t));return out;
+    }
     /** Food this keeps a clock on: edible, and not the House's own. */
     public static boolean goes(ItemStack s){return !s.isEmpty()&&s.has(DataComponents.FOOD)&&!TheOldestHouse.MOD_ID.equals(BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace());}
     static long down(long t){return Math.floorDiv(t,BUCKET)*BUCKET;}
