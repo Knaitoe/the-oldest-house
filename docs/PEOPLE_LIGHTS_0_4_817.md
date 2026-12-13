@@ -92,7 +92,8 @@ in through the front door. Stages, in order, with what is counted. Every counted
    At the open bedroom door: drops into sawdust from the foyer, one, then another, and giggles from the loft. Right-click toward the
    foyer to catch one and lick it from his palm; the narration refuses to say what it tastes like (`LickedTheDrop`). Right-click the
    door and Mark shuts and locks it, the brass tongue snicks, and he walks backward to the bed with his eyes on the thin lit strip
-   under it. Left open, the door swings shut on its own weight. The line wavers, a shadow at its base, the squirrel's chatter from
+   under it: through the doorway, a step in past the door, and across to the foot of the bed, never through the wall, the bedside
+   chair or the bed itself. Left open, the door swings shut on its own weight. The line wavers, a shadow at its base, the squirrel's chatter from
    outside, and then the dark and the dream.
 10. **The morning in the bed.** Mark comes to slowly. The door is shut, the line unbroken, Kelly asleep with her mouth at his hip. His
    legs go, a crawl that lasts the rest of the stay. The closing lines, two seconds apart: "Of course." "My wife says she woke falling."
@@ -138,6 +139,8 @@ know what I was afraid of."
   legs go and only Mark leaves by the window; companions take the stairs to the garage.
 - If Mark leaves the house or the server for five seconds, the next reader inside becomes Mark; the record of what the first Mark did
   stays with them. The evening resets when nobody has been inside for five seconds.
+- A reader who has finished the house and comes back alone finds it quiet and finished: no evening starts for them, the sawdust
+  does not come back, and they are never made Mark. In company they are a guest in someone else's evening, as before.
 
 ## Code
 
@@ -154,5 +157,6 @@ know what I was afraid of."
   rider walks and never off the study; the prologue counts the seconds to the stair; the first pull is heard at the desk and the record
   says whether Mark went down; the night round bites and the blood is gone by morning; the lip hauls back and never lets a reader over;
   stayed ends in a crawl and the window opens; the phone sells from the first morning and not after lying down; two readers, the second
-  sees the other and is not addressed; Mark passes to the next reader and the evening resets empty. Also the shared sweeps
+  sees the other and is not addressed; Mark passes to the next reader and the evening resets empty; a reader who has finished walks
+  into a quiet house. Also the shared sweeps
   (`CastConductTests`, `TogetherConductTests`, `GroupSweepTests`, `ArchitectureTests`).

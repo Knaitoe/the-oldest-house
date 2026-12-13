@@ -84,6 +84,8 @@ public final class PeopleLights {
     static final List<Vec3> LUNCH=List.of(v(4.5,0,-8.5),v(.5,0,-7.5),at(PeopleLightsSite.FELL));
     public static final List<Vec3> TO_GARAGE=List.of(v(5.5,0,-16.5),at(PeopleLightsSite.SIDE_DOOR),v(8.5,0,-15.5),at(PeopleLightsSite.RAMP_FOOT),at(PeopleLightsSite.GARAGE_OUT),at(PeopleLightsSite.APRON));
     static final Vec3 BEDROOM=v(-4.5,0,-21.5);
+    /** The backward walk's waypoints: the doorway, a step in past the door, and the foot of the bed, east of it, where nothing stands in the way. */
+    static final Vec3 DOORWAY=v(-.5,0,-19.5),DOOR_INSIDE=v(-.5,0,-20.5),BED_FOOT=v(-2.5,0,-21.5);
     static final Vec3 COUCH=v(5.5,0,-8.5),BEDSIDE=v(-4.5,0,-21.5),ISLAND=v(1.5,0,-16.5);
     static final BlockPos LADDER_TOP=new BlockPos(6,PeopleLightsSite.LOFT,-20);
     static final ResourceLocation HELD=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"people_held");
@@ -357,9 +359,12 @@ public final class PeopleLights {
             var belly=BELLY.get(p.getUUID());if(belly!=null&&now>=belly){BELLY.remove(p.getUUID());if(p.getForcedPose()==Pose.SWIMMING){p.setForcedPose(null);p.refreshDimensions();}}
             boolean here=p.isAlive()&&!p.isSpectator()&&LiteraryVignettes.current(p)==PLACE;var b=here?LiteraryVignettes.base(p,PLACE):null;
             if(b==null||!PeopleLightsSite.inside(rel(p.position(),b))){if(CRAWLERS.containsKey(p.getUUID()))uncrawl(p);continue;}
-            var e=HOUSES.computeIfAbsent(b.asLong(),k->new Evening(b));if(!e.order.contains(p.getUUID())){e.order.add(p.getUUID());fresh(p);}
+            // A reader who has finished the house walks into a quiet one: they start no evening, and join none as a reader.
+            var own=own(p);boolean done=own.getBoolean("Completed");var e=HOUSES.get(b.asLong());
+            if(e==null){if(done)continue;e=new Evening(b);HOUSES.put(b.asLong(),e);}
+            if(!done&&!e.order.contains(p.getUUID())){e.order.add(p.getUUID());fresh(p);}
             if(seen.add(b.asLong()))step(p.serverLevel(),e);
-            reader(p,b,own(p),e);
+            reader(p,b,own,e);
         }
         // Mark gone from the house for five seconds: the next reader in is Mark from here. The house does not announce it.
         for(var e:HOUSES.values()){if(e.mark==null||!seen.contains(e.base.asLong()))continue;var l=server.getLevel(NovelRooms.dimension(PLACE));if(l==null)continue;
@@ -656,7 +661,7 @@ public final class PeopleLights {
         }
         else if(e.beat==1){
             if(m!=null&&e.backFrom!=null){
-                double t=Math.min(1,(double)(e.tick-e.backAt)/BACKWARD_WALK);var to=e.backFrom.lerp(BEDROOM.add(b.getX(),b.getY(),b.getZ()),t);
+                var to=along(backPath(b,e.backFrom),Math.min(1,(double)(e.tick-e.backAt)/BACKWARD_WALK));
                 m.teleportTo(l,to.x,to.y,to.z,m.getYRot(),m.getXRot());m.setDeltaMovement(Vec3.ZERO);
                 m.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,Vec3.atCenterOf(b.offset(PeopleLightsSite.BEDROOM_DOOR)).add(0,.5,0));
             }
@@ -665,6 +670,19 @@ public final class PeopleLights {
                 e.beat=2;sleepAll(l,e,BEDROOM,DARK*2,()->note(l,e,PeopleLightsTexts.N_DREAM));e.afterWake=()->next(l,e,LAST_MORNING);
             }
         }
+    }
+    /** The backward walk's path: from where he stood through the doorway and in past the door to the foot of the bed, so the walk never cuts through the wall, the chair or the bed; straight there when he was already inside. */
+    static List<Vec3> backPath(BlockPos b,Vec3 from){
+        var o=new Vec3(b.getX(),b.getY(),b.getZ());var path=new ArrayList<Vec3>();path.add(from);
+        if(from.z-b.getZ()>=-20){path.add(DOORWAY.add(o));path.add(DOOR_INSIDE.add(o));}
+        path.add(BED_FOOT.add(o));return path;
+    }
+    /** The point a fraction t of the way along the path, measured by length. */
+    static Vec3 along(List<Vec3> path,double t){
+        double total=0;for(int i=1;i<path.size();i++)total+=path.get(i).distanceTo(path.get(i-1));
+        var last=path.get(path.size()-1);if(total<=0)return last;double want=Math.max(0,t)*total;
+        for(int i=1;i<path.size();i++){var a=path.get(i-1);var c=path.get(i);double d=a.distanceTo(c);if(want<=d)return d<=0?c:a.lerp(c,want/d);want-=d;}
+        return last;
     }
     /** The bedroom door shut and locked, by a reader or by its own weight; Mark is walked backward to the bed. */
     static void shutDoor(ServerLevel l,Evening e,@Nullable ServerPlayer by){

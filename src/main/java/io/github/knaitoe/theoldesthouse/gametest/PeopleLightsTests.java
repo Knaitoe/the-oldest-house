@@ -238,7 +238,7 @@ public final class PeopleLightsTests {
 
     @GameTest(template="empty",batch="people_stayed",timeoutTicks=6000)
     public static void stayedEndsInACrawlAndTheWindowOpens(GameTestHelper h){
-        var f=fixture(h);var p=f.player("people_stayed",P);var b=f.base(P);var l=f.level(P);
+        var f=fixture(h);var p=f.player("people_stayed",P);var b=f.base(P);var l=f.level(P);var wall=new BlockPos[1];
         walkIn(h,f,p)
             .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.LAST_NIGHT))
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.LAST_NIGHT&&p.position().subtract(b.getX(),b.getY(),b.getZ()).z<-20,"lain down in the bedroom"))
@@ -247,7 +247,10 @@ public final class PeopleLightsTests {
             .thenIdle(70)
             .thenExecute(()->{h.assertTrue(click(f,p,new BlockPos(-1,0,-18))&&f.own(p,P).getBoolean("LickedTheDrop"),"a drop caught and licked");
                 h.assertTrue(click(f,p,PeopleLightsSite.BEDROOM_DOOR)&&!l.getBlockState(b.offset(PeopleLightsSite.BEDROOM_DOOR)).getValue(DoorBlock.OPEN),"the door shut and locked");})
-            .thenWaitUntil(()->h.assertTrue(PeopleLights.asleep(p),"walked backward to the bed, and the dream"))
+            .thenWaitUntil(()->{if(!PeopleLights.asleep(p)){var feet=p.blockPosition();var door=b.offset(PeopleLightsSite.BEDROOM_DOOR);
+                    for(var c:new BlockPos[]{feet,feet.above()})if(!c.equals(door)&&!c.equals(door.above())&&!l.getBlockState(c).getCollisionShape(l,c).isEmpty())wall[0]=c.subtract(b);}
+                h.assertTrue(PeopleLights.asleep(p),"walked backward to the bed, and the dream");})
+            .thenExecute(()->h.assertTrue(wall[0]==null,"the backward walk kept to the doorway and never crossed the wall: "+wall[0]))
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.LAST_MORNING&&PeopleLights.crawling(p)&&p.getForcedPose()==Pose.SWIMMING,"the morning in the bed: his legs are gone"))
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Completed")&&"stayed".equals(f.own(p,P).getString("Outcome"))&&PeopleLightsSite.windowOpen(l,b),"of course; the window opened onto the yard"))
             .thenExecute(()->{h.assertTrue(PeopleLights.crawling(p)&&f.data().isCompleted(P.id()),"still on his hands inside the house");
@@ -257,6 +260,21 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_stayed") public static void stayedDone(ServerLevel l){close();}
+
+    @GameTest(template="empty",batch="people_done",timeoutTicks=1200)
+    public static void aReaderWhoHasFinishedWalksIntoAQuietHouse(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_done",P);var b=f.base(P);var l=f.level(P);
+        h.startSequence().thenExecute(()->{f.chunks.hold(l,lot(b));var own=f.own(p,P);own.putBoolean("Completed",true);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.chunks.entityTicking(l,b,b.offset(0,0,-20)),"the house is resident"))
+            .thenExecute(()->at(f,p,.5,0,-1.5,180,0))
+            .thenIdle(40)
+            .thenExecute(()->{h.assertTrue(PeopleLights.stage(b)==-1&&PeopleLights.mark(b)==null,"a reader who has finished starts no evening: stage "+PeopleLights.stage(b));
+                h.assertTrue(l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("tile_large")),"the house stays finished for them");at(f,p,.5,0,-6.5,180,0);})
+            .thenIdle(40)
+            .thenExecute(()->{h.assertTrue(PeopleLights.stage(b)==-1&&l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("tile_large")),"in through the door: still a quiet, finished house");f.leave(p);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_done") public static void doneDone(ServerLevel l){close();}
 
     @GameTest(template="empty",batch="people_sold",timeoutTicks=6000)
     public static void thePhoneSellsFromTheFirstMorningAndNotAfterLyingDown(GameTestHelper h){
