@@ -26,6 +26,14 @@ import static io.github.knaitoe.theoldesthouse.labyrinth.PeopleLightsBlock.Kind.
  * loft stands at 10 under the roof, its ledge at z -12 over the foyer now behind a rail Stan built, a ladder up from the study's
  * storeroom. The garage (x 9 to 14, z -10 to -20) stands a step lower, at -1, its ramp up to the side door; its door opens south
  * onto the driveway (x 9 to 14, z -1 to -9), where Stan parks.
+ * <p>
+ * 0.4.817 (docs/PEOPLE_LIGHTS_0_4_817.md, the reader is Mark): the same footprint has an unfinished state for the prologue
+ * ({@link #unfinish}): plywood where every plaster wall will be, no interior doors, sawdust on the foyer's concrete, Kelly's toilet
+ * without its wall, the loft's edge open with no rail, the newel without its finial, the air mattress, the drinks with straws and the
+ * chicken bucket on the loft, the car on the drive with its headlights on. {@link #finish} puts the finished house back around the
+ * readers, with the two wheelchairs. The finished house also has the bedroom window ({@link #WINDOW}), shut until the last morning
+ * opens it onto the yard for a Mark who cannot stand; Stan's truck on the drive when he is here; the blood streaks on the night's
+ * tile; and Stan's check on the kitchen table, the room's source, from the first finished morning.
  */
 public final class PeopleLightsSite {
     private PeopleLightsSite(){}
@@ -60,6 +68,14 @@ public final class PeopleLightsSite {
     public static final BlockPos SIDE_DOOR=new BlockPos(7,0,-16),RAMP_FOOT=new BlockPos(10,YARD,-16),GARAGE_OUT=new BlockPos(11,YARD,-8),APRON=new BlockPos(11,YARD,-4);
     /** The front door. */
     public static final BlockPos FRONT_DOOR=new BlockPos(0,0,-4);
+    /** 0.4.817, the prologue's loft: the air mattress, where the chicken bucket stands first and where it stands as the railing, the drinks with straws. */
+    public static final BlockPos MATTRESS=new BlockPos(0,LOFT,-14),BUCKET_AT=new BlockPos(-1,LOFT,-16),BUCKET_EDGE=new BlockPos(0,LOFT,-12);
+    public static final List<BlockPos> CUPS=List.of(new BlockPos(2,LOFT,-14),new BlockPos(2,LOFT,-15),new BlockPos(-2,LOFT,-15));
+    /** The bedroom window in the west wall (its opening is x -7 and -8, y 0 to 2, z -22), the porch before the front door, the deer at the lot's edge, the car and the truck on the drive. */
+    public static final BlockPos WINDOW=new BlockPos(-7,0,-22),PORCH=new BlockPos(1,0,-2),DEER_AT=new BlockPos(15,YARD,-3),CAR_AT=new BlockPos(11,YARD,-6);
+    /** Where her thighs leave streaks on the foyer's tile in the night, and the three bits of maintenance: the hinge screws on the kitchen doorway, the sump float in the garage's corner, the flange behind her toilet. */
+    public static final List<BlockPos> STREAKS=List.of(new BlockPos(-1,0,-9),new BlockPos(0,0,-7),new BlockPos(-1,0,-11));
+    public static final List<BlockPos> MAINTENANCE=List.of(new BlockPos(1,0,-12),new BlockPos(14,YARD,-19),new BlockPos(2,0,-24));
     /** The way on into the halls: a door in the garage's back wall. */
     public static final int WAY_X=12,WAY_Z=-21;
     /** The hall runner's cells, down x -1. */
@@ -93,6 +109,12 @@ public final class PeopleLightsSite {
     public static boolean onApron(Vec3 r){return r.x>=8.5&&r.x<15&&r.z>=-9&&r.z<0&&r.y<GROUND;}
     /** Somewhere on the ground floor that looks up the well at the loft rail. */
     public static boolean underWell(Vec3 r){return groundFloor(r)&&r.x>=-2.5&&r.x<7&&r.z>=-11.5&&r.z<-4.5;}
+    /** 0.4.817: the loft, the study, the stair, the lip of the stair at the study's edge, the porch. */
+    public static boolean onLoft(Vec3 r){return inHouse(r)&&r.y>=LOFT-1.5;}
+    public static boolean onStudy(Vec3 r){return inHouse(r)&&r.y>=STUDY-1&&r.y<LOFT-1.5;}
+    public static boolean onStair(Vec3 r){return r.x>=-4.5&&r.x<-2.5&&r.z<=-5.5&&r.z>-11&&r.y>=0&&r.y<STUDY;}
+    public static boolean atLip(Vec3 r){return onStudy(r)&&r.x>=-4.5&&r.x<-2.5&&r.z>-11.6&&r.z<=-10.5;}
+    public static boolean onPorch(Vec3 r){return r.x>=-2.5&&r.x<3&&r.z>-3.5&&r.z<-.5&&r.y>=-.5&&r.y<2;}
 
     static BlockState mat(String name){return PeopleLightsRegistry.material(name).defaultBlockState();}
     private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.set(l,b.offset(x,y,z),s,F);}
@@ -162,7 +184,7 @@ public final class PeopleLightsSite {
         // The loft: boards, the ledge at z -12 behind Stan's rail, the boxes, the old air mattress where it was left.
         box(l,b,-6,LOFT-1,-25,6,LOFT-1,-12,mat("boards"));set(l,b,6,LOFT-1,-21,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.WEST));
         for(int x=-6;x<=6;x++)set(l,b,x,LOFT,-12,PeopleLightsBlock.of(RAILING,Direction.NORTH));
-        set(l,b,0,LOFT,-14,PeopleLightsBlock.of(MATTRESS,Direction.SOUTH));set(l,b,1,LOFT,-14,PeopleLightsBlock.of(MATTRESS,Direction.NORTH));
+        set(l,b,MATTRESS,PeopleLightsBlock.of(PeopleLightsBlock.Kind.MATTRESS,Direction.SOUTH));set(l,b,MATTRESS.east(),PeopleLightsBlock.of(PeopleLightsBlock.Kind.MATTRESS,Direction.NORTH));
         for(var at:new int[][]{{-5,-24},{-4,-24},{-5,-23},{3,-24},{4,-24},{4,-20},{-5,-17}})set(l,b,at[0],LOFT,at[1],barrett(BarrettHomeBlock.Kind.BOXES,Direction.SOUTH,false));
         // The foyer: coats and shoes by the door, the photograph on the wall, a light.
         set(l,b,-2,1,-5,barrett(BarrettHomeBlock.Kind.COAT_HOOKS,Direction.EAST,false));set(l,b,-2,0,-5,barrett(BarrettHomeBlock.Kind.SHOE_RACK,Direction.EAST,false));
@@ -197,19 +219,93 @@ public final class PeopleLightsSite {
         box(l,b,10,-1,-9,13,2,-9,air);set(l,b,12,2,-13,barrett(BarrettHomeBlock.Kind.CEILING_LIGHT,Direction.NORTH,true));
         set(l,b,14,-1,-12,barrett(BarrettHomeBlock.Kind.SHELVES,Direction.WEST,false));set(l,b,14,-1,-14,barrett(BarrettHomeBlock.Kind.BOXES,Direction.WEST,false));
         box(l,b,WAY_X-1,-1,WAY_Z,WAY_X+1,2,WAY_Z,siding);
+        // 0.4.817: the bedroom window in the west wall, shut.
+        window(l,b,false);
         // 0.4.263: every pane joined to its neighbours, as if put there by hand (set plain, they stood as bare posts).
         RoomActors.settlePanes(l,b,LabyrinthPlace.PEOPLE_LIGHTS);
     }
 
-    /** Puts the house back as it was before the evening: the mirror up, the runner down, the case on the desk, the spare chair upstairs, no offer, no cards. */
-    public static void reset(ServerLevel l,BlockPos b){
-        set(l,b,MIRROR,PeopleLightsBlock.of(PeopleLightsBlock.Kind.MIRROR,Direction.SOUTH,0));
-        for(var at:RUNNER_CELLS)set(l,b,at,PeopleLightsBlock.of(RUNNER,Direction.NORTH));
-        caseUpstairs(l,b,true);set(l,b,SPARE_CHAIR,PeopleLightsBlock.of(CHAIR,Direction.SOUTH));
-        set(l,b,OFFER_AT,Blocks.AIR.defaultBlockState());set(l,b,TABLE.above(),Blocks.AIR.defaultBlockState());
-        for(var at:List.of(CHAIR_BY_SOFA,BED_CHAIR,new BlockPos(9,-1,-13)))if(PeopleLightsBlock.is(l.getBlockState(b.offset(at)),CHAIR))set(l,b,at,Blocks.AIR.defaultBlockState());
-        lights(l,b,true);
+    // ------------------------------------------------------------------------------------------ 0.4.817: unfinished and finished
+    /** Every block of one kind inside the house's shell becomes another: plaster to plywood for the prologue, and back. */
+    private static void swap(ServerLevel l,BlockPos b,BlockState from,BlockState to){
+        for(int x=-7;x<=7;x++)for(int y=-1;y<=13;y++)for(int z=-26;z<=-4;z++)if(l.getBlockState(b.offset(x,y,z)).is(from.getBlock()))set(l,b,x,y,z,to);
     }
+    private static void interiorDoors(ServerLevel l,BlockPos b,boolean there){
+        var air=Blocks.AIR.defaultBlockState();
+        int[][] doors={{-1,0,-20,0},{3,0,-19,0},{7,0,-16,1},{-2,STUDY,-18,0},{4,STUDY,-18,0}};
+        for(var d:doors){if(there)door(l,b,d[0],d[1],d[2],Blocks.OAK_DOOR,d[3]==1?Direction.EAST:Direction.NORTH,true);else{set(l,b,d[0],d[1],d[2],air);set(l,b,d[0],d[1]+1,d[2],air);}}
+    }
+    /**
+     * The prologue's house: plywood where the walls will be, no interior doors, sawdust on the foyer's concrete, Kelly's toilet without
+     * its wall, the loft's edge open, the newel without its finial, none of the finished house's small things, the mattress, the drinks
+     * and the bucket on the loft, the car on the drive.
+     */
+    public static void unfinish(ServerLevel l,BlockPos b){
+        var air=Blocks.AIR.defaultBlockState();
+        swap(l,b,mat("plaster"),mat("plywood"));interiorDoors(l,b,false);
+        box(l,b,-2,-1,-11,1,-1,-5,mat("sawdust"));box(l,b,1,0,-25,1,3,-20,air);
+        for(int x=-6;x<=6;x++)set(l,b,x,LOFT,-12,air);
+        set(l,b,NEWEL,PeopleLightsBlock.of(PeopleLightsBlock.Kind.NEWEL,Direction.SOUTH,1));
+        for(var at:RUNNER_CELLS)set(l,b,at,air);
+        for(var at:List.of(SPARE_CHAIR,CASE_AT,PHONE_AT,OFFER_AT,ENDING.below(),CHAIR_BY_SOFA))set(l,b,at,air);
+        for(int y=0;y<=2;y++){set(l,b,-7,y,-22,air);set(l,b,-8,y,-22,air);}
+                cups(l,b,CUPS.size());bucket(l,b,0);car(l,b,true);
+    }
+    /** The finished house back around the readers: everything {@link #unfinish} changed put back, the loft's things gone, the car gone, the two wheelchairs where they wait. */
+    public static void finish(ServerLevel l,BlockPos b){
+        swap(l,b,mat("plywood"),mat("plaster"));interiorDoors(l,b,true);cups(l,b,0);bucket(l,b,-1);
+        box(l,b,-2,-1,-11,1,-1,-5,mat("tile_large"));box(l,b,1,0,-25,1,3,-20,mat("plaster"));
+        for(int x=-6;x<=6;x++)set(l,b,x,LOFT,-12,PeopleLightsBlock.of(RAILING,Direction.NORTH));
+        set(l,b,NEWEL,PeopleLightsBlock.of(PeopleLightsBlock.Kind.NEWEL,Direction.SOUTH,0));
+        runner(l,b,true);set(l,b,SPARE_CHAIR,PeopleLightsBlock.of(CHAIR,Direction.SOUTH));set(l,b,CASE_AT,PeopleLightsBlock.of(CASE,Direction.NORTH));
+        set(l,b,PHONE_AT,PeopleLightsBlock.of(PHONE,Direction.WEST));set(l,b,ENDING.below(),furniture(HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.EAST));
+        window(l,b,false);car(l,b,false);chair(l,b,CHAIR_BY_SOFA,Direction.WEST,true);
+    }
+    /** Puts the house back as it stands before any evening: finished, no streaks, no check, a bare drive, the window shut, the lights on, the runner down, the bedroom door open. */
+    public static void reset(ServerLevel l,BlockPos b){
+        finish(l,b);clearStreaks(l,b);check(l,b,false);truck(l,b,false);window(l,b,false);lights(l,b,true);runner(l,b,true);
+        door(l,b,BEDROOM_DOOR.getX(),BEDROOM_DOOR.getY(),BEDROOM_DOOR.getZ(),Blocks.OAK_DOOR,Direction.NORTH,true);
+    }
+    private static void vehicle(ServerLevel l,BlockPos b,boolean there,boolean truck){
+        var air=Blocks.AIR.defaultBlockState();
+        box(l,b,10,YARD,-7,12,YARD+1,-4,air);
+        if(!there)return;
+        var body=(truck?Blocks.BROWN_CONCRETE:Blocks.BLACK_CONCRETE).defaultBlockState();var glass=Blocks.GLASS.defaultBlockState();
+        box(l,b,10,YARD,-7,12,YARD,-4,body);
+        if(truck){box(l,b,10,YARD+1,-7,12,YARD+1,-6,glass);set(l,b,10,YARD+1,-5,body);set(l,b,12,YARD+1,-5,body);set(l,b,10,YARD+1,-4,body);set(l,b,12,YARD+1,-4,body);}
+        else{box(l,b,10,YARD+1,-6,12,YARD+1,-5,glass);set(l,b,10,YARD,-4,Blocks.SEA_LANTERN.defaultBlockState());set(l,b,12,YARD,-4,Blocks.SEA_LANTERN.defaultBlockState());}
+    }
+    /** Mark and Kelly's car on the drive with its headlights on, or gone. */
+    public static void car(ServerLevel l,BlockPos b,boolean there){vehicle(l,b,there,false);}
+    /** Stan's truck on the drive, or gone. */
+    public static void truck(ServerLevel l,BlockPos b,boolean there){vehicle(l,b,there,true);}
+    /** The bedroom window: shut (panes in the wall, joined like the house's other windows) or opened onto the yard. */
+    public static void window(ServerLevel l,BlockPos b,boolean open){
+        for(int y=0;y<=2;y++)for(int x:new int[]{-7,-8})set(l,b,x,y,-22,open?Blocks.AIR.defaultBlockState():pane());
+        if(!open)RoomActors.settlePanes(l,b.offset(-8,0,-22),b.offset(-7,2,-22));
+    }
+    public static boolean windowOpen(ServerLevel l,BlockPos b){return l.getBlockState(b.offset(WINDOW)).isAir();}
+    /** The chicken bucket: on the loft's floor (0), standing at the edge as the railing (1), on its side at the edge (2); any other stage, no bucket. */
+    public static void bucket(ServerLevel l,BlockPos b,int stage){
+        // The edge cell is the rail's cell in the finished house: a cell is only cleared of a bucket, never of what else stands there.
+        if(stage==0)set(l,b,BUCKET_AT,PeopleLightsBlock.of(BUCKET,Direction.SOUTH,0));else if(PeopleLightsBlock.is(l.getBlockState(b.offset(BUCKET_AT)),BUCKET))set(l,b,BUCKET_AT,Blocks.AIR.defaultBlockState());
+        if(stage==1||stage==2)set(l,b,BUCKET_EDGE,PeopleLightsBlock.of(BUCKET,Direction.SOUTH,stage));else if(PeopleLightsBlock.is(l.getBlockState(b.offset(BUCKET_EDGE)),BUCKET))set(l,b,BUCKET_EDGE,Blocks.AIR.defaultBlockState());
+    }
+    public static int bucketStage(ServerLevel l,BlockPos b){
+        for(var at:List.of(BUCKET_EDGE,BUCKET_AT)){var s=l.getBlockState(b.offset(at));if(PeopleLightsBlock.is(s,BUCKET))return s.getValue(PeopleLightsBlock.STAGE);}
+        return -1;
+    }
+    /** The first count of the drinks with straws stand on the loft; the rest are gone. */
+    public static void cups(ServerLevel l,BlockPos b,int count){for(int i=0;i<CUPS.size();i++)set(l,b,CUPS.get(i),i<count?PeopleLightsBlock.of(CUP,Direction.SOUTH):Blocks.AIR.defaultBlockState());}
+    /** A streak of blood on the tile (0), or rubbed larger (1). */
+    public static void streak(ServerLevel l,BlockPos b,BlockPos at,int stage){set(l,b,at,PeopleLightsBlock.of(STREAK,Direction.NORTH,stage));}
+    public static int streakStage(ServerLevel l,BlockPos b,BlockPos at){var s=l.getBlockState(b.offset(at));return PeopleLightsBlock.is(s,STREAK)?s.getValue(PeopleLightsBlock.STAGE):-1;}
+    /** Clean tile in the morning. */
+    public static void clearStreaks(ServerLevel l,BlockPos b){for(var at:STREAKS)if(PeopleLightsBlock.is(l.getBlockState(b.offset(at)),STREAK))set(l,b,at,Blocks.AIR.defaultBlockState());}
+    /** Stan's check under the coffee pot on the kitchen table, the room's source, or not yet. */
+    public static void check(ServerLevel l,BlockPos b,boolean there){set(l,b,OFFER_AT,there?PeopleLightsBlock.of(OFFER,Direction.NORTH):Blocks.AIR.defaultBlockState());}
+    public static boolean checkThere(ServerLevel l,BlockPos b){return PeopleLightsBlock.is(l.getBlockState(b.offset(OFFER_AT)),OFFER);}
+
     /** The house's lights: on through the evening, off for the night but the hall lamp (which the reader may turn on). */
     public static void lights(ServerLevel l,BlockPos b,boolean evening){
         for(var at:List.of(new BlockPos(0,3,-8),new BlockPos(3,3,-15),new BlockPos(-3,3,-22),new BlockPos(4,3,-22),new BlockPos(5,STUDY+3,-15),new BlockPos(12,2,-13))){
@@ -227,14 +323,10 @@ public final class PeopleLightsSite {
         for(int i=0;i<RUNNER_CELLS.size();i++){var at=RUNNER_CELLS.get(i);set(l,b,at,laid?PeopleLightsBlock.of(RUNNER,Direction.NORTH):i==RUNNER_CELLS.size()-1?PeopleLightsBlock.of(RUNNER,Direction.EAST,1):Blocks.AIR.defaultBlockState());}
     }
     public static boolean runnerLaid(ServerLevel l,BlockPos b){var s=l.getBlockState(b.offset(RUNNER_CELLS.get(0)));return PeopleLightsBlock.is(s,RUNNER)&&s.getValue(PeopleLightsBlock.STAGE)==0;}
-    public static void offer(ServerLevel l,BlockPos b,boolean there){set(l,b,OFFER_AT,there?PeopleLightsBlock.of(OFFER,Direction.NORTH):Blocks.AIR.defaultBlockState());}
-    public static void cards(ServerLevel l,BlockPos b,boolean dealt){set(l,b,TABLE.above(),dealt?PeopleLightsBlock.of(CARDS,Direction.NORTH,1):Blocks.AIR.defaultBlockState());}
     /** The case on Mark's desk upstairs, or on the kitchen table where he can work. */
     public static void caseUpstairs(ServerLevel l,BlockPos b,boolean upstairs){
         set(l,b,CASE_AT,upstairs?PeopleLightsBlock.of(CASE,Direction.NORTH):Blocks.AIR.defaultBlockState());
         set(l,b,CASE_DOWN,upstairs?Blocks.AIR.defaultBlockState():PeopleLightsBlock.of(CASE,Direction.WEST));
     }
-    /** Mark takes the case with him when they leave: off the desk and off the table both. */
-    public static void caseCarriedOut(ServerLevel l,BlockPos b){set(l,b,CASE_AT,Blocks.AIR.defaultBlockState());set(l,b,CASE_DOWN,Blocks.AIR.defaultBlockState());}
     public static boolean caseDownstairs(ServerLevel l,BlockPos b){return PeopleLightsBlock.is(l.getBlockState(b.offset(CASE_DOWN)),CASE);}
 }
