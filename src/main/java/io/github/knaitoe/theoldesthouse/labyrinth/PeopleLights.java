@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.network.EndingKeepsakePayload;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import java.util.*;
@@ -81,6 +82,8 @@ public final class PeopleLights {
     static final List<Vec3> HOUSEHOLD=List.of(v(4.5,0,-8.5),v(4.5,0,-12.5),v(1.5,0,-16.5),v(.5,0,-11.5),v(.5,0,-8.5),v(4.5,0,-8.5),v(.5,0,-10.5),v(-.5,0,-12.5),v(-.5,0,-17.5),v(3.5,0,-17.5),at(PeopleLightsSite.BATH_DOOR),v(3.5,0,-20.5),v(3.5,0,-22.5));
     static final List<Vec3> FIRST_PULL=List.of(v(-.5,0,-12.5),v(-.5,0,-17.5),v(3.5,0,-17.5),at(PeopleLightsSite.BATH_DOOR));
     static final List<Vec3> LUNCH=List.of(v(4.5,0,-8.5),v(.5,0,-7.5),at(PeopleLightsSite.FELL));
+    static final List<Vec3> TO_GARAGE=List.of(v(5.5,0,-16.5),at(PeopleLightsSite.SIDE_DOOR),v(8.5,0,-16.5),at(PeopleLightsSite.RAMP_FOOT),at(PeopleLightsSite.GARAGE_OUT),at(PeopleLightsSite.APRON));
+    static final Vec3 BEDROOM=v(-4.5,0,-21.5);
     static final Vec3 COUCH=v(5.5,0,-8.5),BEDSIDE=v(-4.5,0,-21.5),ISLAND=v(1.5,0,-16.5);
     static final BlockPos LADDER_TOP=new BlockPos(6,PeopleLightsSite.LOFT,-20);
     static final ResourceLocation HELD=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"people_held");
@@ -96,6 +99,8 @@ public final class PeopleLights {
         final List<Vec3> path=new ArrayList<>();int pathAt,stuck;@Nullable UUID walker;
         // Stan's morning, the second day and the last evening.
         int porchTurn,stillFor,trip;long breakfastAt,birthdayAt,kissAt,hauledAt,ladderAt,lookedUpAt,bedtimeAt,tripAt;boolean lookedUp,couchNoted,bedtimeDone;@Nullable Vec3 markLast;
+        // The last night and the mornings after it.
+        boolean doorCued,dropsOn,teaSaid,licked,closingDone;long backAt,closingAt;int closingAt_i;@Nullable Vec3 backFrom;
         Evening(BlockPos b){base=b;}
     }
     private static final Map<Long,Evening> HOUSES=new HashMap<>();
@@ -299,6 +304,29 @@ public final class PeopleLights {
                 each(l,e,r->cue(r,PeopleLightsTexts.C_MAINTENANCE));
                 e.lookedUp=false;e.lookedUpAt=0;e.couchNoted=false;e.bedtimeDone=false;e.bedtimeAt=0;e.trip=0;e.tripAt=0;
             }
+            case LAST_NIGHT->{
+                PeopleLightsSite.lights(l,b,false);PeopleLightsSite.tv(l,b,false);PeopleLightsSite.door(l,b,-1,0,-20,Blocks.OAK_DOOR,Direction.NORTH,true);
+                if(k==null){k=spawn(l,b,KELLY_BED,at(PeopleLightsSite.BED),0);if(k!=null)e.kelly=k.getUUID();}else{k.appearance(LiteraryActor.STRANGER,KELLY_BED);place(k,b,at(PeopleLightsSite.BED),0);}
+                int i=0;for(var r:readers(l,b)){if(r.getVehicle() instanceof PeopleLightsChair c)c.stand(r);var spot=BEDROOM.add(0,0,.3*i++);r.teleportTo(l,b.getX()+spot.x,b.getY()+spot.y,b.getZ()+spot.z,180,0);r.setDeltaMovement(Vec3.ZERO);}
+                e.lainDown=true;e.doorShut=false;e.doorCued=false;e.dropsOn=false;e.teaSaid=false;e.licked=false;e.backFrom=null;
+            }
+            case LAST_MORNING->{
+                var m=mark(l,e);
+                if(m!=null){if(k!=null)m.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,k.getEyePosition());note(m,PeopleLightsTexts.N_WOKE_SLOW);crawl(m);note(m,PeopleLightsTexts.N_LEGS);}
+                for(var r:readers(l,b))if(!isMark(r,e))note(r,PeopleLightsTexts.N_WOKE_SLOW);
+                e.closingAt=e.tick+CLOSING_GAP;e.closingAt_i=0;e.closingDone=false;
+            }
+            case SOLD_MORNING->{
+                wakeAll(l,e);e.afterWake=null;e.whenDark=null;
+                var old=actor(l,e.stan);if(old!=null)old.discard();e.stan=null;deer(l,e,false);
+                for(var r:readers(l,b))if(holding(r)!=0)release(r);
+                sleepAll(l,e,BEDROOM,DARK,()->{PeopleLightsSite.lights(l,b,true);PeopleLightsSite.clearStreaks(l,b);PeopleLightsSite.truck(l,b,true);PeopleLightsSite.window(l,b,false);});
+                e.afterWake=()->{
+                    var kk=actor(l,e.kelly);if(kk==null){kk=spawn(l,b,KELLY_CHAIR,at(PeopleLightsSite.SIDE_DOOR),Direction.EAST.toYRot());if(kk!=null)e.kelly=kk.getUUID();}else{kk.appearance(LiteraryActor.STRANGER,KELLY_CHAIR);place(kk,b,v(5.5,0,-16.5),Direction.EAST.toYRot());}
+                    var st=spawn(l,b,STAN,at(PeopleLightsSite.APRON).add(1,0,0),180);if(st!=null)e.stan=st.getUUID();
+                    note(l,e,PeopleLightsTexts.N_NOT_COUNTRY);stopWalking(e);
+                };
+            }
             default->{}
         }
     }
@@ -308,8 +336,8 @@ public final class PeopleLights {
         for(var p:server.getPlayerList().getPlayers()){
             var until=SLEEPERS.get(p.getUUID());if(until!=null&&now>=until)wake(p);
             var belly=BELLY.get(p.getUUID());if(belly!=null&&now>=belly){BELLY.remove(p.getUUID());if(p.getForcedPose()==Pose.SWIMMING){p.setForcedPose(null);p.refreshDimensions();}}
-            if(p.isSpectator()||!p.isAlive()||LiteraryVignettes.current(p)!=PLACE)continue;
-            var b=LiteraryVignettes.base(p,PLACE);if(b==null||!PeopleLightsSite.inside(rel(p.position(),b)))continue;
+            boolean here=p.isAlive()&&!p.isSpectator()&&LiteraryVignettes.current(p)==PLACE;var b=here?LiteraryVignettes.base(p,PLACE):null;
+            if(b==null||!PeopleLightsSite.inside(rel(p.position(),b))){if(CRAWLERS.containsKey(p.getUUID()))uncrawl(p);continue;}
             var e=HOUSES.computeIfAbsent(b.asLong(),k->new Evening(b));
             if(seen.add(b.asLong()))step(p.serverLevel(),e);
             reader(p,b,own(p),e);
@@ -348,6 +376,9 @@ public final class PeopleLights {
             case STAN_MORNING->stanMorning(l,e,k);
             case SECOND_DAY->secondDay(l,e,k);
             case LAST_EVENING->lastEvening(l,e,k);
+            case LAST_NIGHT->lastNight(l,e,k);
+            case LAST_MORNING->lastMorning(l,e);
+            case SOLD_MORNING->soldMorning(l,e,k);
             default->{}
         }
         // The ladder in the storeroom, creaking with a body coming up it.
@@ -579,6 +610,67 @@ public final class PeopleLights {
         next(l,e,LAST_NIGHT);
     }
 
+    // ------------------------------------------------------------------------------------------------ the last night
+    /** The change of mind, the drops into the sawdust, the door, the walk backward to the bed, the dream. */
+    static void lastNight(ServerLevel l,Evening e,@Nullable LiteraryActor k){
+        var b=e.base;var m=mark(l,e);if(e.wakeAt>0)return;
+        if(e.beat==0){
+            if(!e.doorCued&&e.since>=DOOR_CUE_AFTER){e.doorCued=true;if(m!=null){note(m,PeopleLightsTexts.N_CHARADE);cue(m,PeopleLightsTexts.C_THE_DOOR);}}
+            boolean near=false;for(var r:readers(l,b))if(rel(r.position(),b).distanceTo(at(PeopleLightsSite.BEDROOM_DOOR))<2){near=true;break;}
+            if(near&&e.doorCued){
+                if(!e.dropsOn){e.dropsOn=true;e.beat=0;}
+                if(e.since%60==0)sound(l,b,v(.5,0,-7.5),PeopleLightsRegistry.DROPS.get(),.8F);
+                if(e.since%90==0)sound(l,b,at(PeopleLightsSite.LIKENESS_AT),PeopleLightsRegistry.GIGGLE.get(),.6F);
+                if(!e.teaSaid){e.teaSaid=true;note(l,e,PeopleLightsTexts.N_TEA);if(m!=null)cue(m,PeopleLightsTexts.C_CATCH_ONE);}
+            }
+            // Left open, the door shuts itself.
+            if(e.since>=BEAT)shutDoor(l,e,null);
+        }
+        else if(e.beat==1){
+            if(m!=null&&e.backFrom!=null){
+                double t=Math.min(1,(double)(e.tick-e.backAt)/BACKWARD_WALK);var to=e.backFrom.lerp(BEDROOM.add(b.getX(),b.getY(),b.getZ()),t);
+                m.teleportTo(l,to.x,to.y,to.z,m.getYRot(),m.getXRot());m.setDeltaMovement(Vec3.ZERO);
+                m.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,Vec3.atCenterOf(b.offset(PeopleLightsSite.BEDROOM_DOOR)).add(0,.5,0));
+            }
+            if(e.tick>=e.backAt+BACKWARD_WALK){
+                note(l,e,PeopleLightsTexts.N_SHADOW);sound(l,b,v(.5,0,-18.5),PeopleLightsRegistry.SQUIRREL.get(),.6F);
+                e.beat=2;sleepAll(l,e,BEDROOM,DARK*2,()->note(l,e,PeopleLightsTexts.N_DREAM));e.afterWake=()->next(l,e,LAST_MORNING);
+            }
+        }
+    }
+    /** The bedroom door shut and locked, by a reader or by its own weight; Mark is walked backward to the bed. */
+    static void shutDoor(ServerLevel l,Evening e,@Nullable ServerPlayer by){
+        var b=e.base;if(e.doorShut)return;e.doorShut=true;
+        PeopleLightsSite.door(l,b,-1,0,-20,Blocks.OAK_DOOR,Direction.NORTH,false);sound(l,b,at(PeopleLightsSite.BEDROOM_DOOR),PeopleLightsRegistry.LATCH.get(),.8F);
+        if(by==null)note(l,e,PeopleLightsTexts.N_SWUNG);note(l,e,PeopleLightsTexts.N_LINE);
+        var m=mark(l,e);e.backFrom=m==null?BEDROOM.add(b.getX(),b.getY(),b.getZ()):m.position();e.backAt=e.tick;e.beat=1;e.since=0;
+    }
+    /** The morning in the bed: his legs, the closing lines, the window. */
+    static void lastMorning(ServerLevel l,Evening e){
+        var b=e.base;if(e.closingDone)return;
+        if(e.tick>=e.closingAt){
+            if(e.closingAt_i<PeopleLightsTexts.N_CLOSING.size()){note(l,e,PeopleLightsTexts.N_CLOSING.get(e.closingAt_i++));e.closingAt=e.tick+CLOSING_GAP;}
+            else{e.closingDone=true;PeopleLightsSite.window(l,b,true);var m=mark(l,e);if(m!=null)cue(m,PeopleLightsTexts.C_WINDOW);readyAll(l,e,"stayed");next(l,e,OVER);}
+        }
+    }
+    /** Sold: the three leave by the garage, Kelly wheeling, Stan by his truck. */
+    static void soldMorning(ServerLevel l,Evening e,@Nullable LiteraryActor k){
+        var b=e.base;if(e.wakeAt>0||k==null)return;
+        var before=k.position();
+        if(follow(l,e,k,TO_GARAGE,.11)){note(l,e,PeopleLightsTexts.N_SOLD_LAST);readyAll(l,e,"sold");next(l,e,OVER);return;}
+        wheelSound(l,e,k,before);
+    }
+    /** His legs are gone: the reader is on their hands from here until they leave the house. */
+    static void crawl(ServerPlayer p){
+        p.setForcedPose(Pose.SWIMMING);p.setPose(Pose.SWIMMING);p.refreshDimensions();CRAWLERS.put(p.getUUID(),0L);
+        HousePackets.send(p,new EndingKeepsakePayload(EndingKeepsakePayload.CRAWL,1_000_000));
+    }
+    static void uncrawl(ServerPlayer p){
+        if(CRAWLERS.remove(p.getUUID())==null)return;
+        if(p.getForcedPose()==Pose.SWIMMING)p.setForcedPose(null);p.refreshDimensions();
+        HousePackets.send(p,new EndingKeepsakePayload(EndingKeepsakePayload.CRAWL,1));
+    }
+
     static void bite(ServerPlayer p,Evening e,LiteraryActor k){
         if(!e.bitten.add(p.getUUID()))return;
         float dmg=Math.min(2F,Math.max(0F,p.getHealth()-1F));
@@ -671,6 +763,12 @@ public final class PeopleLights {
         var s=l.getBlockState(b.offset(rel));var kind=PeopleLightsBlock.kind(s);
         var r=rel(p.position(),b);var edge=at(PeopleLightsSite.BUCKET_EDGE);
         if(p.getVehicle() instanceof PeopleLightsChair)return false;
+        // The last night: a drop caught from the doorway, and the door shut.
+        if(e.stage==LAST_NIGHT&&e.beat==0){
+            boolean doorway=r.distanceTo(at(PeopleLightsSite.BEDROOM_DOOR))<2;
+            if(rel.getX()==PeopleLightsSite.BEDROOM_DOOR.getX()&&rel.getZ()==PeopleLightsSite.BEDROOM_DOOR.getZ()&&rel.getY()<=1&&s.is(Blocks.OAK_DOOR)){shutDoor(l,e,p);return true;}
+            if(isMark(p,e)&&doorway&&e.dropsOn&&rel.getZ()>PeopleLightsSite.BEDROOM_DOOR.getZ()){if(!e.licked){e.licked=true;note(p,PeopleLightsTexts.N_TASTE);flag(p,"LickedTheDrop");}return true;}
+        }
         // The last evening's maintenance, and the couch.
         if(e.stage==LAST_EVENING){
             int job=PeopleLightsSite.MAINTENANCE.indexOf(rel);
@@ -678,6 +776,8 @@ public final class PeopleLights {
             if((rel.equals(PeopleLightsSite.SOFA)||rel.equals(PeopleLightsSite.SOFA_B))&&e.beat==0&&isMark(p,e)){cue(p,PeopleLightsTexts.C_SIT_BY_HER);e.beat=1;e.since=0;e.tripAt=e.tick;e.trip=0;return true;}
         }
         if(kind==null){
+            // The phone's place on the kitchen wall, before the phone hangs there.
+            if(rel.equals(PeopleLightsSite.PHONE_AT))return phone(p,b,own,e);
             // The banister on the way up to work, and his chair at the desk.
             if(s.is(Blocks.DARK_OAK_FENCE)&&rel.getX()==-2&&rel.getZ()<=-5&&rel.getZ()>=-11&&rel.getY()<PeopleLightsSite.STUDY){
                 if(e.stage==FIRST_DAY&&e.beat==0&&isMark(p,e)){say(l,e,"Mark",PeopleLightsTexts.M_NEED_ANYTHING);say(l,e,"Kelly",PeopleLightsTexts.K_TREE);e.beat=1;}
@@ -762,13 +862,12 @@ public final class PeopleLights {
 
     // ------------------------------------------------------------------------------------------------ the ending
     static void readyAll(ServerLevel l,Evening e,String outcome){
-        for(var r:readers(l,e.base)){var own=own(r);if(own.getBoolean("Completed"))continue;own.putBoolean("Ready",true);own.putString("Outcome",outcome);own.putInt("Beat",own.getInt("Visit"));complete(r,own);save(r,own);}
+        for(var r:readers(l,e.base)){var own=own(r);if(own.getBoolean("Completed"))continue;if(!own.contains("Role"))own.putString("Role","companion");own.putBoolean("Ready",true);own.putString("Outcome",outcome);own.putInt("Beat",own.getInt("Visit"));complete(r,own);save(r,own);}
     }
     /** The ending: the account in the reader's hand, and their Witness line; nothing forced on them stays. */
     public static void complete(ServerPlayer p,CompoundTag own){
         if(own.getBoolean("Completed")||!own.getBoolean("Ready"))return;
         if(p.getVehicle() instanceof PeopleLightsChair c)c.stand(p);
-        if(CRAWLERS.remove(p.getUUID())!=null&&p.getForcedPose()==Pose.SWIMMING){p.setForcedPose(null);p.refreshDimensions();}
         var book=LiteraryTexts.ending(p.getGameProfile().getName(),PLACE,own);if(!p.getInventory().add(book))p.drop(book,false);
         var story=WitnessAccount.Story.of(PLACE.id());if(story!=null)WitnessAccount.resolve(p,story,own.getString("Outcome"));
         own.putBoolean("Completed",true);LabyrinthData.get(p.server).setCompleted(PLACE.id(),true);

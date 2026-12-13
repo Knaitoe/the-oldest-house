@@ -11,7 +11,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
@@ -199,4 +201,42 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_lip") public static void lipDone(ServerLevel l){close();}
+
+    @GameTest(template="empty",batch="people_stayed",timeoutTicks=6000)
+    public static void stayedEndsInACrawlAndTheWindowOpens(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_stayed",P);var b=f.base(P);var l=f.level(P);
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.LAST_NIGHT))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.LAST_NIGHT&&p.position().subtract(b.getX(),b.getY(),b.getZ()).z<-20,"lain down in the bedroom"))
+            .thenExecute(()->{h.assertTrue(click(f,p,PeopleLightsSite.PHONE_AT)&&PeopleLights.stage(b)==PeopleLights.LAST_NIGHT,"the phone is dead once he has lain down");
+                PeopleLights.skip(b,PeopleLights.DOOR_CUE_AFTER);at(f,p,-.5,0,-19.5,180,0);})
+            .thenIdle(70)
+            .thenExecute(()->{h.assertTrue(click(f,p,new BlockPos(-1,0,-18))&&f.own(p,P).getBoolean("LickedTheDrop"),"a drop caught and licked");
+                h.assertTrue(click(f,p,PeopleLightsSite.BEDROOM_DOOR)&&!l.getBlockState(b.offset(PeopleLightsSite.BEDROOM_DOOR)).getValue(DoorBlock.OPEN),"the door shut and locked");})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.asleep(p),"walked backward to the bed, and the dream"))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.LAST_MORNING&&PeopleLights.crawling(p)&&p.getForcedPose()==Pose.SWIMMING,"the morning in the bed: his legs are gone"))
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Completed")&&"stayed".equals(f.own(p,P).getString("Outcome"))&&PeopleLightsSite.windowOpen(l,b),"of course; the window opened onto the yard"))
+            .thenExecute(()->{h.assertTrue(PeopleLights.crawling(p)&&f.data().isCompleted(P.id()),"still on his hands inside the house");f.leave(p);})
+            .thenIdle(5)
+            .thenExecute(()->h.assertTrue(!PeopleLights.crawling(p)&&p.getForcedPose()==null,"out of the house, on his feet again"))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_stayed") public static void stayedDone(ServerLevel l){close();}
+
+    @GameTest(template="empty",batch="people_sold",timeoutTicks=6000)
+    public static void thePhoneSellsFromTheFirstMorningAndNotAfterLyingDown(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_sold",P);var q=f.player("people_sold_friend",P);var b=f.base(P);var l=f.level(P);
+        walkIn(h,f,p,q)
+            .thenExecute(()->{PeopleLights.advance(l,b,PeopleLights.MORNING_AFTER);at(f,p,3.5,0,-14.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.PHONE_AT)&&PeopleLights.stage(b)==PeopleLights.MORNING_AFTER,"no phone before the finished house");
+                PeopleLights.advance(l,b,PeopleLights.FIRST_DAY);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&!PeopleLights.asleep(p),"the first finished morning"))
+            .thenExecute(()->{at(f,q,3.5,0,-13.5,0,0);h.assertTrue(click(f,q,PeopleLightsSite.PHONE_AT)&&PeopleLights.stage(b)==PeopleLights.FIRST_DAY,"a companion cannot sell");
+                at(f,p,3.5,0,-14.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.PHONE_AT)&&PeopleLights.stage(b)==PeopleLights.SOLD_MORNING&&f.own(p,P).getBoolean("SoldBeforeTheOffer")&&f.own(p,P).getBoolean("SoldBeforeThePull"),"Mark rings Stan before the offer, before the pull");})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Completed")&&f.own(q,P).getBoolean("Completed")&&"sold".equals(f.own(p,P).getString("Outcome"))&&"sold".equals(f.own(q,P).getString("Outcome")),"the three leave by the garage; both readers resolved"))
+            .thenExecute(()->{h.assertTrue(!PeopleLights.crawling(p)&&p.getForcedPose()==null,"legs intact");
+                var mine=book(p,"I sold before I'd heard anything");h.assertTrue(mine.contains("I don't know what I was afraid of")&&mine.contains("Her foot never curled"),"Mark's account of selling early: "+mine);
+                var theirs=book(q,"I was in the house with him");h.assertTrue(!theirs.isEmpty()&&!theirs.contains("I sold"),"the companion's account is the companion's: "+theirs);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_sold") public static void soldDone(ServerLevel l){close();}
 }

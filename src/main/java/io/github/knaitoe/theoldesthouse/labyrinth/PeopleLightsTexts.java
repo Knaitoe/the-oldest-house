@@ -70,6 +70,7 @@ public final class PeopleLightsTexts {
     public static final String N_LEGS="My legs won't take me. It's like "+N_DRAWN+" Beside me her left foot curls against the pillow.";
     public static final List<String> N_CLOSING=List.of("Of course.","My wife says she woke falling.","What she doesn't know, though, it's that I was already down here, waiting for her.",
         "That I was going to catch her all along.","That one of these nights we're going to walk upstairs together, hand in hand.","That, in some houses, love really can last forever.");
+    public static final String N_SWUNG="The door swung shut on its own weight.";
     public static final String N_NOT_COUNTRY="We aren't country people.";
     public static final String N_SOLD_LAST="Her foot never curled against the pillow. I never found out what the drop tastes like.";
     public static final String N_FAULT="It's my fault, what happened to Kelly.";
