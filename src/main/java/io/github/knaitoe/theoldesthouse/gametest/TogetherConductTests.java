@@ -168,6 +168,7 @@ public final class TogetherConductTests {
     @GameTest(template="empty",batch="together_night_collection",timeoutTicks=TIMEOUT) public static void nightCollection(GameTestHelper h){together(h,LabyrinthPlace.NIGHT_COLLECTION);}
     @GameTest(template="empty",batch="together_good_night_out",timeoutTicks=TIMEOUT) public static void goodNightOut(GameTestHelper h){together(h,LabyrinthPlace.GOOD_NIGHT_OUT);}
     @GameTest(template="empty",batch="together_off_season",timeoutTicks=TIMEOUT) public static void offSeason(GameTestHelper h){together(h,LabyrinthPlace.OFF_SEASON);}
+    @GameTest(template="empty",batch="together_he_did_it",timeoutTicks=TIMEOUT) public static void heDidIt(GameTestHelper h){together(h,LabyrinthPlace.HE_DID_IT);}
     @AfterBatch(batch="together_night_collection") public static void nightCollectionDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="together_last_seen",timeoutTicks=TIMEOUT) public static void lastSeen(GameTestHelper h){together(h,LabyrinthPlace.LAST_SEEN);}
     @AfterBatch(batch="together_last_seen") public static void lastSeenDone(ServerLevel l){close();}

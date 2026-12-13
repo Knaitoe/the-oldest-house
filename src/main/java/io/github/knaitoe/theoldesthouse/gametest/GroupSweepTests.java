@@ -494,6 +494,7 @@ public final class GroupSweepTests {
     @GameTest(template="empty",batch="group_night_collection",timeoutTicks=TIMEOUT) public static void nightCollection(GameTestHelper h){sweep(h,LabyrinthPlace.NIGHT_COLLECTION);}
     @GameTest(template="empty",batch="group_good_night_out",timeoutTicks=TIMEOUT) public static void goodNightOut(GameTestHelper h){sweep(h,LabyrinthPlace.GOOD_NIGHT_OUT);}
     @GameTest(template="empty",batch="group_off_season",timeoutTicks=TIMEOUT) public static void offSeason(GameTestHelper h){sweep(h,LabyrinthPlace.OFF_SEASON);}
+    @GameTest(template="empty",batch="group_he_did_it",timeoutTicks=TIMEOUT) public static void heDidIt(GameTestHelper h){sweep(h,LabyrinthPlace.HE_DID_IT);}
     @AfterBatch(batch="group_night_collection") public static void nightCollectionDone(ServerLevel l){close();}
     @AfterBatch(batch="group_pinehook") public static void pinehookDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="group_last_crossing",timeoutTicks=TIMEOUT) public static void lastCrossing(GameTestHelper h){sweep(h,LabyrinthPlace.LAST_CROSSING);}

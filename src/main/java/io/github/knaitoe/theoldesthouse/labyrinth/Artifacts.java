@@ -129,7 +129,7 @@ public final class Artifacts {
      * experiences only when it was lived through; these choose: the séance's record only for driving the family out, the hotel's
      * tag only for settling or signing, the family's photograph only for leaving when they asked, and none for a failed uncanny room.
      */
-    static boolean earned(Kind k,ServerPlayer p,String outcome){
+    public static boolean earned(Kind k,ServerPlayer p,String outcome){
         return switch(k){
             case RECORD->"drove_the_family_out".equals(outcome);
             case KEY_TAG->HotelVignette.SETTLED.equals(outcome)||HotelVignette.SIGNED.equals(outcome);

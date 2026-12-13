@@ -129,6 +129,7 @@ STORY_ICONS = {
     'night_collection': 'minecraft:composter',
     'good_night_out': 'minecraft:jukebox',
     'off_season': 'minecraft:milk_bucket',
+    'he_did_it': 'minecraft:light_blue_dye',
 }
 BACKGROUNDS = {'house': NS + ':textures/block/manor/damask.png', 'account': NS + ':textures/block/detail_paper.png'}
 

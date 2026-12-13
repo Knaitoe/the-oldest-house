@@ -204,6 +204,7 @@ public final class CastConductTests {
     @GameTest(template="empty",batch="cast_night_collection",timeoutTicks=TIMEOUT) public static void nightCollection(GameTestHelper h){sweep(h,LabyrinthPlace.NIGHT_COLLECTION,c->{});}
     @GameTest(template="empty",batch="cast_good_night_out",timeoutTicks=TIMEOUT) public static void goodNightOut(GameTestHelper h){sweep(h,LabyrinthPlace.GOOD_NIGHT_OUT,c->{});}
     @GameTest(template="empty",batch="cast_off_season",timeoutTicks=TIMEOUT) public static void offSeason(GameTestHelper h){sweep(h,LabyrinthPlace.OFF_SEASON,c->{});}
+    @GameTest(template="empty",batch="cast_he_did_it",timeoutTicks=TIMEOUT) public static void heDidIt(GameTestHelper h){sweep(h,LabyrinthPlace.HE_DID_IT,c->{});}
     @AfterBatch(batch="cast_night_collection") public static void nightCollectionDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="cast_last_seen",timeoutTicks=TIMEOUT) public static void lastSeen(GameTestHelper h){sweep(h,LabyrinthPlace.LAST_SEEN,c->{});}
     @AfterBatch(batch="cast_last_seen") public static void lastSeenDone(ServerLevel l){close();}

@@ -463,8 +463,10 @@ public final class HeDidIt {
             if(o.getBoolean("LeftLook")&&o.getInt("Sight")==0||clock>2400&&roomOf(q,b)==SitterSite.Room.HALL)finish(q,b,o);
         }
     }
+    /** More yeses than noes: she had her way. A tie, or silence, keeps to the note. */
+    public static String outcome(CompoundTag own){return own.getInt("Yes")>own.getInt("No")?GAVE_IN:HELD;}
     static void finish(ServerPlayer p,BlockPos b,CompoundTag own){
-        LiteraryVignettes.ready(p,PLACE,own,own.getInt("Yes")>own.getInt("No")?GAVE_IN:HELD);
+        LiteraryVignettes.ready(p,PLACE,own,outcome(own));
         SitterSite.stage(p.serverLevel(),b,SitterSite.ENDING,2);
         cue(p,"There is a page from her drawing pad on the hall table now.");
     }
