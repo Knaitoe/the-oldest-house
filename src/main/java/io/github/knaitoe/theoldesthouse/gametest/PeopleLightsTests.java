@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.gametest;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
@@ -55,4 +56,28 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_site") public static void siteDone(ServerLevel l){close();}
+
+    @GameTest(template="empty",batch="people_chair",timeoutTicks=1200)
+    public static void theSpareChairRollsWhereItsRiderWalksAndNeverOffTheStudy(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_rider",P);var b=f.base(P);var l=f.level(P);
+        h.startSequence().thenExecute(()->f.chunks.hold(l,lot(b)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.chunks.entityTicking(l,b,b.offset(0,0,-13)),"the lot is resident"))
+            .thenExecute(()->{at(f,p,-3.5,PeopleLightsSite.STUDY,-13.5,0,0);
+                var chair=PeopleLightsChair.sit(p,b,PeopleLightsSite.SPARE_CHAIR,Direction.SOUTH);
+                h.assertTrue(chair!=null&&p.getVehicle()==chair&&l.getBlockState(b.offset(PeopleLightsSite.SPARE_CHAIR)).isAir(),"the reader sits in the spare chair and the block is gone");
+                p.zza=1F;p.setYRot(0);})
+            .thenIdle(30)
+            .thenExecute(()->{var chair=(PeopleLightsChair)p.getVehicle();var r=chair.position().subtract(b.getX(),b.getY(),b.getZ());
+                h.assertTrue(r.z>-13.4&&r.z<=-11.6+1e-6&&r.y>=PeopleLightsSite.STUDY-.01,"rolled south toward the stair by walking, and stopped short of the lip: "+r);
+                for(int i=0;i<3;i++)chair.push(.3);var lip=chair.position().subtract(b.getX(),b.getY(),b.getZ());
+                h.assertTrue(chair.pushes()==3&&lip.z>-11.6&&lip.z<=-10.9+1e-6&&lip.y>=PeopleLightsSite.STUDY-.01,"three pushes bring it to the lip and no further: "+lip);
+                chair.haulBack();var back=chair.position().subtract(b.getX(),b.getY(),b.getZ());h.assertTrue(chair.pushes()==0&&back.z<lip.z-.9,"hauled back a block");
+                p.zza=0F;p.xxa=1F;p.setYRot(180);})
+            .thenIdle(40)
+            .thenExecute(()->{var chair=(PeopleLightsChair)p.getVehicle();var r=chair.position().subtract(b.getX(),b.getY(),b.getZ());
+                h.assertTrue(PeopleLightsSite.onStudy(r),"strafing toward the rail's end never leaves the study floor: "+r);
+                chair.stand(p);h.assertTrue(p.getVehicle()==null&&!chair.isAlive()&&PeopleLightsBlock.is(l.getBlockState(b.offset(BlockPos.containing(r.x,PeopleLightsSite.STUDY,r.z))),PeopleLightsBlock.Kind.CHAIR),"standing up leaves the chair where it stood");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_chair") public static void chairDone(ServerLevel l){close();}
 }

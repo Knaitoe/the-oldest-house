@@ -15,5 +15,6 @@ public final class ClapGhostClientEvents {
     }
     @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ClapGhostRegistry.GIRL.get(), ClapGhostRenderer::new);
+        event.registerEntityRenderer(io.github.knaitoe.theoldesthouse.labyrinth.PeopleLightsRegistry.CHAIR.get(), PeopleLightsChairRenderer::new); // 0.4.817: the ridden wheelchair
     }
 }

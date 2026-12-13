@@ -6,6 +6,8 @@ import java.util.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -27,6 +29,7 @@ public final class PeopleLightsRegistry {
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(TheOldestHouse.MOD_ID);
     private static final DeferredRegister<MapCodec<? extends Block>> CODECS=DeferredRegister.create(Registries.BLOCK_TYPE,TheOldestHouse.MOD_ID);
     private static final DeferredRegister<SoundEvent> SOUNDS=DeferredRegister.create(Registries.SOUND_EVENT,TheOldestHouse.MOD_ID);
+    private static final DeferredRegister<EntityType<?>> ENTITIES=DeferredRegister.create(Registries.ENTITY_TYPE,TheOldestHouse.MOD_ID);
     private static BlockBehaviour.Properties fixed(Block like){return BlockBehaviour.Properties.ofFullCopy(like).strength(-1,3600000).noLootTable();}
     private static final Map<String,DeferredBlock<Block>> MATERIALS=new LinkedHashMap<>();
     public static final List<String> MATERIAL_NAMES=List.of("tile_large","tile_small","boards","carpet","plaster","trim","siding","shingle","concrete","drive","plywood","sawdust");
@@ -45,6 +48,8 @@ public final class PeopleLightsRegistry {
     /** 0.4.817: the prologue's and the nights' cues, in the order the story meets them. */
     public static final DeferredHolder<SoundEvent,SoundEvent> STRAW_DROP=sound("people.straw_drop"),SPLASH=sound("people.splash"),SQUIRREL=sound("people.squirrel"),
         BUCKET=sound("people.bucket"),DROPS=sound("people.drops"),GIGGLE=sound("people.giggle"),LATCH=sound("people.latch"),CRASH=sound("people.crash"),DEER=sound("people.deer");
+    /** 0.4.817: the spare wheelchair while a reader rides it, steered by walking. */
+    public static final DeferredHolder<EntityType<?>,EntityType<PeopleLightsChair>> CHAIR=ENTITIES.register("people_chair",()->EntityType.Builder.<PeopleLightsChair>of(PeopleLightsChair::new,MobCategory.MISC).sized(.9F,1F).clientTrackingRange(10).updateInterval(1).build("people_chair"));
     private PeopleLightsRegistry(){}
-    public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);SOUNDS.register(bus);}
+    public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);SOUNDS.register(bus);ENTITIES.register(bus);}
 }
