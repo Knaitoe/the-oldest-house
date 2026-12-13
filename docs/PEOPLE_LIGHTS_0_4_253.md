@@ -1,5 +1,7 @@
 # After the People Lights Have Gone Off (0.4.253)
 
+Superseded in 0.4.817 by the rework in docs/PEOPLE_LIGHTS_0_4_817.md, where the reader is Mark. Kept as the record of the first build.
+
 The owner's story proposal of 2 November (docs/AFTER_THE_PEOPLE_LIGHTS_PROPOSAL.md), after the title story of Stephen Graham Jones's
 collection. None of the story's text is quoted; every line in the room is new.
 

@@ -61,11 +61,13 @@ public final class PeopleLightsTests {
     }
     @AfterBatch(batch="people_site") public static void siteDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="people_chair",timeoutTicks=1200)
+    @GameTest(template="empty",batch="people_chair",timeoutTicks=2400)
     public static void theSpareChairRollsWhereItsRiderWalksAndNeverOffTheStudy(GameTestHelper h){
         var f=fixture(h);var p=f.player("people_rider",P);var b=f.base(P);var l=f.level(P);
-        h.startSequence().thenExecute(()->f.chunks.hold(l,lot(b)))
-            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.chunks.entityTicking(l,b,b.offset(0,0,-13)),"the lot is resident"))
+        // The chair is hers to sit in from the second day; before an evening begins, its first tick clears the lot.
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.SECOND_DAY))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SECOND_DAY&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.SPARE_CHAIR)),PeopleLightsBlock.Kind.CHAIR),"the second day, her chair in the study"))
             .thenExecute(()->{at(f,p,-3.5,PeopleLightsSite.STUDY,-13.5,0,0);
                 var chair=PeopleLightsChair.sit(p,b,PeopleLightsSite.SPARE_CHAIR,Direction.SOUTH);
                 h.assertTrue(chair!=null&&p.getVehicle()==chair&&l.getBlockState(b.offset(PeopleLightsSite.SPARE_CHAIR)).isAir(),"the reader sits in the spare chair and the block is gone");
