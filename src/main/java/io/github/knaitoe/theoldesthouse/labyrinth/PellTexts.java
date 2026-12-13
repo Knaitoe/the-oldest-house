@@ -850,6 +850,7 @@ public final class PellTexts {
         case "until_evening"->"I held the staff door for Rudd when he came for the boy.";
         // 0.4.807: the repair visit becomes a Witness story.
         case "good_night_out"->"I danced with somebody's wife at closing time, and he laughed at me.";
+        case "he_did_it"->"I minded somebody's little girl, and only ever saw the two of us.";
         case "off_season"->"I slept in the spare bed by the sea, and nobody sat on the end of it.";
         case "night_collection"->"I brought the bins in for somebody who was up at five.";
         case "other_platform"->"I went through the door it held, and did not look at its face.";
