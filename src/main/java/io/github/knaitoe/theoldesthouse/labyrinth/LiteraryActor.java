@@ -435,6 +435,8 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
         if(getPersistentData().contains(VignetteThreads.ACTOR_TAG)&&!VignetteThreads.sees(p,scene,getPersistentData().getString(VignetteThreads.ACTOR_TAG)))return false;
         // 0.4.183: Usher's Roderick is not there for a reader who has seen the house fall, and Madeline at the doors is that night's alone.
         if(scene.equals(LabyrinthPlace.USHER.id())&&!UsherStory.sees(p,this))return false;
+        // 0.4.817: the other in the People Lights house is never sent to its Mark, except for the second he looks up from the couch.
+        if(scene.equals(LabyrinthPlace.PEOPLE_LIGHTS.id())&&role()==STRANGER&&phase()==PeopleLights.LIKENESS&&!PeopleLights.sees(p,this))return false;
         // 0.4.407: once a reader's day in the square is cut, the square is empty for them.
         if(scene.equals(LabyrinthPlace.THE_DRAWING.id())&&Drawing.cutOut(p.getUUID()))return false;
         if(scene.equals(ElkLot.PLACE.id())&&role()==STRANGER&&phase()>=5&&phase()<=8){var own=LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),ElkLot.PLACE);if(own.getBoolean("Ready")||own.getBoolean("Completed"))return false;}

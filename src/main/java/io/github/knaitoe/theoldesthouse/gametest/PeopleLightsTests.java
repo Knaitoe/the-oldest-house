@@ -240,4 +240,32 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_sold") public static void soldDone(ServerLevel l){close();}
+
+    @GameTest(template="empty",batch="people_two",timeoutTicks=6000)
+    public static void twoReadersTheSecondSeesTheOtherAndIsNotAddressed(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_two_mark",P);var q=f.player("people_two_friend",P);var b=f.base(P);var l=f.level(P);
+        walkIn(h,f,p,q)
+            .thenExecute(()->{h.assertTrue("companion".equals(f.own(q,P).getString("Role")),"the second one in is a companion");PeopleLights.advance(l,b,PeopleLights.SECOND_DAY);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SECOND_DAY&&!PeopleLights.asleep(p)&&!PeopleLights.asleep(q),"the second day, both awake"))
+            .thenExecute(()->{at(f,q,2.5,PeopleLightsSite.STUDY,-15.5,0,0);at(f,p,-3.5,PeopleLightsSite.STUDY,-13.5,180,0);h.assertTrue(click(f,p,PeopleLightsSite.SPARE_CHAIR),"Mark in the chair");var chair=(PeopleLightsChair)p.getVehicle();PeopleLights.rock(p,chair);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.likenessActor(l,b)!=null&&PeopleLights.seesTheOther(q)&&!PeopleLights.seesTheOther(p)&&f.own(q,P).getBoolean("SawTheOther"),"the other behind his chair: plain to the companion, not to Mark"))
+            .thenExecute(()->{at(f,q,3.5,0,-14.5,0,0);h.assertTrue(click(f,q,PeopleLightsSite.PHONE_AT)&&PeopleLights.stage(b)==PeopleLights.SECOND_DAY,"the phone is his");
+                var k=PeopleLights.kellyActor(l,b);h.assertTrue(PeopleLights.talk(q,k)&&!(q.containerMenu instanceof LiteraryChoiceMenu),"Kelly's menus are Mark's");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_two") public static void twoDone(ServerLevel l){close();}
+
+    @GameTest(template="empty",batch="people_pass",timeoutTicks=4000)
+    public static void markPassesToTheNextReaderAndTheEveningResetsEmpty(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_pass_mark",P);var q=f.player("people_pass_next",P);var b=f.base(P);var l=f.level(P);
+        walkIn(h,f,p,q)
+            .thenExecute(()->{PeopleLights.advance(l,b,PeopleLights.FIRST_DAY);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&!PeopleLights.asleep(q),"the first day"))
+            .thenExecute(()->f.leave(p))
+            .thenWaitUntil(()->h.assertTrue(q.getUUID().equals(PeopleLights.mark(b))&&"mark".equals(f.own(q,P).getString("Role"))&&"mark".equals(f.own(p,P).getString("Role")),"Mark left; the next reader is Mark; the first keeps their record"))
+            .thenExecute(()->f.leave(q))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==-1&&PeopleLights.kellyActor(l,b)==null&&l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("tile_large"))&&PeopleLightsSite.runnerLaid(l,b),"empty five seconds: the evening is gone and the house stands finished and whole"))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_pass") public static void passDone(ServerLevel l){close();}
 }

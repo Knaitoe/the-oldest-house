@@ -101,6 +101,8 @@ public final class PeopleLights {
         int porchTurn,stillFor,trip;long breakfastAt,birthdayAt,kissAt,hauledAt,ladderAt,lookedUpAt,bedtimeAt,tripAt;boolean lookedUp,couchNoted,bedtimeDone;@Nullable Vec3 markLast;
         // The last night and the mornings after it.
         boolean doorCued,dropsOn,teaSaid,licked,closingDone;long backAt,closingAt;int closingAt_i;@Nullable Vec3 backFrom;
+        // Readers together: the order they came in, and how long Mark has been gone.
+        final List<UUID> order=new ArrayList<>();int markGone;
         Evening(BlockPos b){base=b;}
     }
     private static final Map<Long,Evening> HOUSES=new HashMap<>();
@@ -122,6 +124,17 @@ public final class PeopleLights {
     /** For tests: the story's clock run on, so timeouts fire. */
     public static void skip(BlockPos b,int ticks){var e=evening(b);if(e==null)return;e.since+=ticks;e.tick+=ticks;}
     public static boolean asleep(ServerPlayer p){return SLEEPERS.containsKey(p.getUUID());}
+    /** Whether the other, standing in this reader's house, is sent to them: a companion always, Mark only for the second he looks up from the couch. */
+    public static boolean seesTheOther(ServerPlayer p){
+        var b=LiteraryVignettes.current(p)==PLACE?LiteraryVignettes.base(p,PLACE):null;if(b==null)return false;var e=evening(b);if(e==null)return false;
+        var like=actor(p.serverLevel(),e.likeness);return like!=null&&sees(p,like);
+    }
+    /** The tracker's rule for the other (LiteraryActor.broadcastToPlayer): hidden from the house's Mark, except while she is shown. */
+    public static boolean sees(ServerPlayer p,LiteraryActor other){
+        for(var e:HOUSES.values()){if(!other.getUUID().equals(e.likeness))continue;
+            return !isMark(p,e)||e.stage==LAST_EVENING&&e.lookedUp&&e.tick<e.lookedUpAt+LOOKED_UP_SHOWN;}
+        return true;
+    }
     /** For tests: where the story stands, in one line. */
     public static String debug(BlockPos b){var e=evening(b);return e==null?"no evening":"stage="+e.stage+" beat="+e.beat+" since="+e.since+" tick="+e.tick+" laps="+e.laps+" pathAt="+e.pathAt+" stuck="+e.stuck+" wakeAt="+e.wakeAt+" walker="+(e.walker!=null);}
     public static boolean crawling(ServerPlayer p){return CRAWLERS.containsKey(p.getUUID());}
@@ -155,7 +168,7 @@ public final class PeopleLights {
         return l.addFreshEntity(a)?a:null;
     }
     static AABB lot(BlockPos b){return new AABB(b.offset(-16,-3,-31)).minmax(new AABB(b.offset(18,16,1)));}
-    static void clearActors(ServerLevel l,BlockPos b){for(var a:l.getEntitiesOfClass(LiteraryActor.class,lot(b),a->a.role()==LiteraryActor.STRANGER&&cast(a.phase())))a.discard();for(var g:l.getEntitiesOfClass(Goat.class,lot(b),g->g.getTags().contains(TAG)))g.discard();}
+    static void clearActors(ServerLevel l,BlockPos b){for(var a:l.getEntitiesOfClass(LiteraryActor.class,lot(b),a->a.role()==LiteraryActor.STRANGER&&cast(a.phase())))a.discard();for(var g:l.getEntitiesOfClass(Goat.class,lot(b),g->g.getTags().contains(TAG)))g.discard();for(var c:l.getEntitiesOfClass(PeopleLightsChair.class,lot(b)))c.discard();}
     /** The deer across the road, by Stan's truck: a goat standing still, or gone. */
     static void deer(ServerLevel l,Evening e,boolean there){
         var old=e.deer==null?null:l.getEntity(e.deer);if(old!=null)old.discard();e.deer=null;
@@ -338,9 +351,16 @@ public final class PeopleLights {
             var belly=BELLY.get(p.getUUID());if(belly!=null&&now>=belly){BELLY.remove(p.getUUID());if(p.getForcedPose()==Pose.SWIMMING){p.setForcedPose(null);p.refreshDimensions();}}
             boolean here=p.isAlive()&&!p.isSpectator()&&LiteraryVignettes.current(p)==PLACE;var b=here?LiteraryVignettes.base(p,PLACE):null;
             if(b==null||!PeopleLightsSite.inside(rel(p.position(),b))){if(CRAWLERS.containsKey(p.getUUID()))uncrawl(p);continue;}
-            var e=HOUSES.computeIfAbsent(b.asLong(),k->new Evening(b));
+            var e=HOUSES.computeIfAbsent(b.asLong(),k->new Evening(b));if(!e.order.contains(p.getUUID()))e.order.add(p.getUUID());
             if(seen.add(b.asLong()))step(p.serverLevel(),e);
             reader(p,b,own(p),e);
+        }
+        // Mark gone from the house for five seconds: the next reader in is Mark from here. The house does not announce it.
+        for(var e:HOUSES.values()){if(e.mark==null||!seen.contains(e.base.asLong()))continue;var l=server.getLevel(NovelRooms.dimension(PLACE));if(l==null)continue;
+            var here=readers(l,e.base);if(here.stream().anyMatch(r->r.getUUID().equals(e.mark))){e.markGone=0;continue;}
+            if(++e.markGone<100)continue;e.markGone=0;
+            for(var id:e.order){var r=here.stream().filter(x->x.getUUID().equals(id)).findFirst().orElse(null);if(r==null)continue;
+                e.mark=id;var own=own(r);own.putString("Role","mark");save(r,own);break;}
         }
         for(var it=HOUSES.values().iterator();it.hasNext();){var e=it.next();if(seen.contains(e.base.asLong())){e.empty=0;continue;}
             if(++e.empty>=EMPTY_RESET){var l=server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&l.isLoaded(e.base)){clearActors(l,e.base);PeopleLightsSite.reset(l,e.base);}it.remove();}}
@@ -381,6 +401,9 @@ public final class PeopleLights {
             case SOLD_MORNING->soldMorning(l,e,k);
             default->{}
         }
+        // A companion who sees the other standing is counted, once.
+        var other=actor(l,e.likeness);
+        if(other!=null)for(var r:readers(l,b))if(!isMark(r,e)&&r.distanceTo(other)<24&&r.hasLineOfSight(other)&&!own(r).getBoolean("SawTheOther"))flag(r,"SawTheOther");
         // The ladder in the storeroom, creaking with a body coming up it.
         if(e.ladderAt>0){long d=e.tick-e.ladderAt;if(d==0||d==10||d==20)sound(l,b,v(6.5,PeopleLightsSite.STUDY,-20.5),SoundEvents.LADDER_STEP,.9F);if(d>=20)e.ladderAt=0;}
     }
@@ -531,7 +554,7 @@ public final class PeopleLights {
     static void secondDay(ServerLevel l,Evening e,@Nullable LiteraryActor k){
         var b=e.base;var m=mark(l,e);
         if(m!=null){var at=m.position();if(e.markLast!=null&&at.distanceToSqr(e.markLast)<1e-4){if(++e.stillFor>=40&&(e.stillFor-40)%30==0)cue(m,PeopleLightsTexts.C_HEARTBEAT);}else e.stillFor=0;e.markLast=at;}
-        ServerPlayer rider=null;for(var r:readers(l,b))if(r.getVehicle() instanceof PeopleLightsChair c&&PeopleLightsSite.atLip(rel(c.position(),b))){rider=r;break;}
+        ServerPlayer rider=null;for(var r:readers(l,b))if(r.getVehicle() instanceof PeopleLightsChair c&&c.pushes()>=1){rider=r;break;}
         var like=actor(l,e.likeness);
         if(rider!=null){var behind=rel(rider.getVehicle().position(),b).add(0,0,-1);
             if(like==null){like=spawn(l,b,LIKENESS,behind,0);if(like!=null)e.likeness=like.getUUID();}else place(like,b,behind,0);}
