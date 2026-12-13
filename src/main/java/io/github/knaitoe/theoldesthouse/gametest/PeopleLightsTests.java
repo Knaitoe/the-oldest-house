@@ -38,6 +38,7 @@ public final class PeopleLightsTests {
     @GameTest(template="empty",batch="people_site",timeoutTicks=1200)
     public static void theHouseStandsFinishedAndCanBeUnfinishedAndFinishedAgain(GameTestHelper h){
         var f=fixture(h);var p=f.player("people_site",P);var b=f.base(P);var l=f.level(P);
+        at(f,p,.5,0,2.5,180,0); // off the lot before the story's first tick, which would unfinish the house as built
         h.startSequence().thenExecute(()->f.chunks.hold(l,lot(b)))
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the lot is resident"))
             .thenExecute(()->{
@@ -103,7 +104,7 @@ public final class PeopleLightsTests {
                 h.assertTrue(click(f,p,PeopleLightsSite.CUPS.get(0))&&f.own(p,P).getBoolean("DroppedStraws")&&l.getBlockState(b.offset(PeopleLightsSite.CUPS.get(0))).isAir(),"a drop down three storeys");
                 h.assertTrue(click(f,p,PeopleLightsSite.BUCKET_AT)&&PeopleLightsSite.bucketStage(l,b)==1&&f.own(p,P).getBoolean("SetTheBucket"),"the bucket at the edge");
                 // Over the open edge: unharmed, counted once. A server-side reader has no client to move them, so the test drives the fall.
-                at(f,p,.5,PeopleLightsSite.LOFT,-11.5,180,0);p.setNoGravity(false);p.setDeltaMovement(0,-.5,-.2);falling[0]=true;})
+                at(f,p,.5,PeopleLightsSite.LOFT,-11.5,180,0);p.setNoGravity(false);p.setDeltaMovement(0,-.5,.2);falling[0]=true;})
             .thenWaitUntil(()->h.assertTrue(p.onGround()&&p.position().subtract(b.getX(),b.getY(),b.getZ()).y<1,"landed in the sawdust"))
             .thenIdle(5)
             .thenExecute(()->{falling[0]=false;h.assertTrue(p.getHealth()>=20F-1e-3&&f.own(p,P).getBoolean("WentOverTheEdge"),"no harm, and counted");p.setNoGravity(true);
