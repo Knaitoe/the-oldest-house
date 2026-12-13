@@ -8,6 +8,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -168,4 +169,34 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_night") public static void nightDone(ServerLevel l){close();}
+
+    @GameTest(template="empty",batch="people_lip",timeoutTicks=6000)
+    public static void theLipHaulsBackAndNeverLetsAReaderOver(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_lip",P);var b=f.base(P);var l=f.level(P);
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.STAN_MORNING))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stanActor(l,b)!=null&&l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)).is(Blocks.BROWN_CONCRETE),"Stan on the porch, his truck on the drive"))
+            .thenExecute(()->{at(f,p,.5,0,-1.5,0,0);h.assertTrue(PeopleLights.talk(p,PeopleLights.stanActor(l,b)),"the porch");choose(h,p,6,"Sleepwalking");h.assertTrue(f.own(p,P).getBoolean("SaidSleepwalking"),"he can say the word");
+                choose(h,p,4,"buy her back");h.assertTrue("buy_her_back".equals(f.own(p,P).getString("OfferReply")),"his reply to the offer is recorded");})
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_CHAIR&&k.position().subtract(b.getX(),b.getY(),b.getZ()).z>-6.5,"Kelly at the open door");})
+            .thenExecute(()->{var k=PeopleLights.kellyActor(l,b);at(f,p,k.getX()-b.getX(),0,k.getZ()-b.getZ()+1,0,0);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stanActor(l,b)==null&&!PeopleLightsSite.checkThere(l,b),"the deer is hit; Stan waves him in and goes"))
+            .thenExecute(()->{at(f,p,3.5,0,-14.5,0,0);PeopleLights.talk(p,PeopleLights.kellyActor(l,b));choose(h,p,2,"the lie");h.assertTrue(f.own(p,P).getBoolean("LiedAtBreakfast")&&PeopleLightsSite.checkThere(l,b),"the lie, and Stan's check on the table");})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SECOND_DAY,"the second day"))
+            .thenExecute(()->{at(f,p,-3.5,PeopleLightsSite.STUDY,-13.5,180,0);h.assertTrue(click(f,p,PeopleLightsSite.SPARE_CHAIR)&&p.getVehicle() instanceof PeopleLightsChair&&f.own(p,P).getBoolean("SatInHerChair"),"in her chair");
+                var chair=(PeopleLightsChair)p.getVehicle();for(int i=0;i<2;i++)PeopleLights.rock(p,chair);h.assertTrue(f.own(p,P).getBoolean("RockedAtTheLip")&&!f.own(p,P).getBoolean("PushedPast"),"rocking is counted; not yet over");
+                float y=(float)chair.getY();for(int i=0;i<3;i++)PeopleLights.rock(p,chair);
+                h.assertTrue(f.own(p,P).getBoolean("PushedPast")&&chair.pushes()==0&&chair.getY()>=y-.01&&chair.position().subtract(b.getX(),b.getY(),b.getZ()).z<-11.6&&p.hasEffect(MobEffects.CONFUSION),"the push that would go over is hauled back; he throws up");
+                PeopleLights.skip(b,PeopleLights.BEAT*2);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.LAST_EVENING&&p.getVehicle()==null,"late lunch: just one more night; out of the chair"))
+            .thenExecute(()->{h.assertTrue(click(f,p,PeopleLightsSite.MAINTENANCE.get(0))&&f.own(p,P).getBoolean("DidTheMaintenance"),"the hinge screws");at(f,p,5.5,0,-8.5,0,0);click(f,p,PeopleLightsSite.SOFA);
+                p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,Vec3.atBottomCenterOf(b.offset(PeopleLightsSite.LIKENESS_AT)).add(0,1.6,0));})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("LookedUp"),"up at the loft rail: the other, for one second"))
+            .thenExecute(()->PeopleLights.skip(b,PeopleLights.BEAT*2))
+            .thenWaitUntil(()->h.assertTrue(p.containerMenu instanceof LiteraryChoiceMenu||PeopleLights.stage(b)==PeopleLights.LAST_NIGHT,"bedtime"))
+            .thenExecute(()->{if(p.containerMenu instanceof LiteraryChoiceMenu)choose(h,p,2,"You.");})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.LAST_NIGHT,"the last night"))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_lip") public static void lipDone(ServerLevel l){close();}
 }

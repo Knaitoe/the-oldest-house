@@ -125,6 +125,13 @@ public final class PeopleLightsTexts {
     public static final String C_TALKING_TO_MARK="He's talking to Mark.";
     public static final String C_NOBODY="Nobody is there.";
     public static final String C_RIGHT_THERE="She is standing right there.";
+    public static final String C_HEARTBEAT="... thump. ... thump.";
+    public static final String C_SIT_BY_HER="You sit by her. The show is on.";
+    public static final String C_MAINTENANCE="The hinge screws on the kitchen door. The sump float. The flange behind her toilet.";
+    public static final String C_HINGE="The hinge screws, tightened.";
+    public static final String C_SUMP="The sump float, freed.";
+    public static final String C_FLANGE="The flange behind her toilet, seated.";
+    public static final String C_HERS_TO_ANSWER="She's talking to Mark.";
     public static final String C_PHONE_IDLE="The kitchen phone, on the wall at a height someone sitting can reach.";
 
     /** Stan's check, written on the porch and left on the kitchen table under the coffee pot: the room's source. */

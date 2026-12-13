@@ -16,7 +16,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.item.Items;
+import net.minecraft.sounds.SoundEvents;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
@@ -64,7 +71,7 @@ public final class PeopleLights {
     public static final int WALK_IN=0,PROLOGUE=1,MORNING_AFTER=2,FIRST_DAY=3,FIRST_NIGHT=4,STAN_MORNING=5,SECOND_DAY=6,LAST_EVENING=7,LAST_NIGHT=8,LAST_MORNING=9,SOLD_MORNING=10,OVER=11;
     public static final int EMPTY_RESET=100;
     /** Ticks: each timed sleep; Stan after the waking; a beat's default timeout; lunch; the first pull; the night round; the lip; the sick spell; the likeness; the door cue; the closing lines; the backward walk. */
-    public static final int DARK=200,STAN_COMES=1800,BEAT=2400,LUNCH_WAIT=3600,FIRST_PULL_AFTER=600,ROUND_LENGTH=3400,LIP_PUSHES=3,NAUSEA=100,LOOKED_UP_SHOWN=20,DOOR_CUE_AFTER=400,CLOSING_GAP=40,BACKWARD_WALK=60;
+    public static final int DARK=200,STAN_COMES=1800,BEAT=2400,LUNCH_WAIT=3600,FIRST_PULL_AFTER=600,ROUND_LENGTH=3400,LIP_PUSHES=4,NAUSEA=100,LOOKED_UP_SHOWN=20,DOOR_CUE_AFTER=400,CLOSING_GAP=40,BACKWARD_WALK=60;
     /** The straw's fall from the loft to the splash; how long a reader lies on their belly after it; how far back the loft counts as "within reach of the edge". */
     static final int STRAW_FALL=20,BELLY_DOWN=40;static final double EDGE_REACH=3.5;
     static Vec3 v(double x,double y,double z){return new Vec3(x,y,z);}
@@ -87,6 +94,8 @@ public final class PeopleLights {
         @Nullable Runnable whenDark,afterWake;@Nullable Vec3 markWoke;
         final Set<UUID> knelt=new HashSet<>(),bitten=new HashSet<>();final Map<UUID,Integer> followed=new HashMap<>();
         final List<Vec3> path=new ArrayList<>();int pathAt,stuck;@Nullable UUID walker;
+        // Stan's morning, the second day and the last evening.
+        int porchTurn,stillFor,trip;long breakfastAt,birthdayAt,kissAt,hauledAt,ladderAt,lookedUpAt,bedtimeAt,tripAt;boolean lookedUp,couchNoted,bedtimeDone;@Nullable Vec3 markLast;
         Evening(BlockPos b){base=b;}
     }
     private static final Map<Long,Evening> HOUSES=new HashMap<>();
@@ -102,7 +111,9 @@ public final class PeopleLights {
     @Nullable public static LiteraryActor stanActor(ServerLevel l,BlockPos b){var e=evening(b);return e==null?null:actor(l,e.stan);}
     @Nullable public static LiteraryActor likenessActor(ServerLevel l,BlockPos b){var e=evening(b);return e==null?null:actor(l,e.likeness);}
     /** For tests: moves the story on to a stage as if its conditions had been met, waking anyone asleep first. */
-    public static void advance(ServerLevel l,BlockPos b,int to){var e=evening(b);if(e==null)return;wakeAll(l,e);e.afterWake=null;e.whenDark=null;while(e.stage<to)next(l,e,e.stage+1);}
+    public static void advance(ServerLevel l,BlockPos b,int to){var e=evening(b);if(e==null)return;wakeAll(l,e);e.afterWake=null;e.whenDark=null;
+        // A stage passed through on the way may have put the readers to sleep; the stage asked for is entered awake, its own sleep kept.
+        while(e.stage<to){if(e.wakeAt>0){wakeAll(l,e);e.afterWake=null;e.whenDark=null;}next(l,e,e.stage+1);}}
     /** For tests: the story's clock run on, so timeouts fire. */
     public static void skip(BlockPos b,int ticks){var e=evening(b);if(e==null)return;e.since+=ticks;e.tick+=ticks;}
     public static boolean asleep(ServerPlayer p){return SLEEPERS.containsKey(p.getUUID());}
@@ -139,7 +150,14 @@ public final class PeopleLights {
         return l.addFreshEntity(a)?a:null;
     }
     static AABB lot(BlockPos b){return new AABB(b.offset(-16,-3,-31)).minmax(new AABB(b.offset(18,16,1)));}
-    static void clearActors(ServerLevel l,BlockPos b){for(var a:l.getEntitiesOfClass(LiteraryActor.class,lot(b),a->a.role()==LiteraryActor.STRANGER&&cast(a.phase())))a.discard();}
+    static void clearActors(ServerLevel l,BlockPos b){for(var a:l.getEntitiesOfClass(LiteraryActor.class,lot(b),a->a.role()==LiteraryActor.STRANGER&&cast(a.phase())))a.discard();for(var g:l.getEntitiesOfClass(Goat.class,lot(b),g->g.getTags().contains(TAG)))g.discard();}
+    /** The deer across the road, by Stan's truck: a goat standing still, or gone. */
+    static void deer(ServerLevel l,Evening e,boolean there){
+        var old=e.deer==null?null:l.getEntity(e.deer);if(old!=null)old.discard();e.deer=null;
+        if(!there)return;var g=EntityType.GOAT.create(l);if(g==null)return;var at=at(PeopleLightsSite.DEER_AT);
+        g.moveTo(e.base.getX()+at.x,e.base.getY()+at.y,e.base.getZ()+at.z,Direction.WEST.toYRot(),0);g.setNoAi(true);g.setSilent(true);g.setPersistenceRequired();g.addTag(TAG);
+        if(l.addFreshEntity(g))e.deer=g.getUUID();
+    }
     static void place(LiteraryActor a,BlockPos b,Vec3 rel,float yaw){a.moveTo(b.getX()+rel.x,b.getY()+rel.y,b.getZ()+rel.z,yaw,0);a.setYHeadRot(yaw);a.setYBodyRot(yaw);a.setDeltaMovement(Vec3.ZERO);}
     static void seat(LiteraryActor a,BlockPos b,BlockPos at,Direction facing){place(a,b,at(at),facing.toYRot());}
     static List<ServerPlayer> readers(ServerLevel l,BlockPos b){
@@ -262,7 +280,25 @@ public final class PeopleLights {
                 each(l,e,r->{if(holding(r)!=0)release(r);});
                 sleepAll(l,e,BEDSIDE,DARK,()->{});e.afterWake=()->startRound(l,e);
             }
-            case STAN_MORNING->{PeopleLightsSite.clearStreaks(l,b);PeopleLightsSite.lights(l,b,true);}
+            case STAN_MORNING->{
+                PeopleLightsSite.clearStreaks(l,b);PeopleLightsSite.lights(l,b,true);PeopleLightsSite.check(l,b,false);
+                if(k==null){k=spawn(l,b,KELLY_BED,at(PeopleLightsSite.BED),0);if(k!=null)e.kelly=k.getUUID();}else{k.appearance(LiteraryActor.STRANGER,KELLY_BED);place(k,b,at(PeopleLightsSite.BED),0);}
+                var old=actor(l,e.stan);if(old!=null)old.discard();
+                var s=spawn(l,b,STAN,at(PeopleLightsSite.PORCH),180);e.stan=s==null?null:s.getUUID();e.stanThere=false;e.stanAt=e.tick;
+                PeopleLightsSite.truck(l,b,true);deer(l,e,true);e.porchTurn=0;e.breakfastAt=0;e.birthdayAt=0;e.kissAt=0;
+            }
+            case SECOND_DAY->{
+                var old=actor(l,e.stan);if(old!=null)old.discard();e.stan=null;PeopleLightsSite.truck(l,b,false);deer(l,e,false);PeopleLightsSite.check(l,b,true);
+                if(k==null){k=spawn(l,b,KELLY_CHAIR,at(PeopleLightsSite.KELLY_PLACE),Direction.WEST.toYRot());if(k!=null)e.kelly=k.getUUID();}else{k.appearance(LiteraryActor.STRANGER,KELLY_CHAIR);seat(k,b,PeopleLightsSite.KELLY_PLACE,Direction.WEST);}
+                note(l,e,PeopleLightsTexts.N_HIP);e.hauledAt=0;e.ladderAt=0;e.stillFor=0;e.markLast=null;
+            }
+            case LAST_EVENING->{
+                PeopleLightsSite.lights(l,b,true);PeopleLightsSite.tv(l,b,true);
+                if(k==null){k=spawn(l,b,KELLY_CHAIR,COUCH,Direction.WEST.toYRot());if(k!=null)e.kelly=k.getUUID();}else{k.appearance(LiteraryActor.STRANGER,KELLY_CHAIR);place(k,b,COUCH,Direction.WEST.toYRot());}
+                PeopleLightsSite.chair(l,b,PeopleLightsSite.CHAIR_BY_SOFA,Direction.WEST,true);
+                each(l,e,r->cue(r,PeopleLightsTexts.C_MAINTENANCE));
+                e.lookedUp=false;e.lookedUpAt=0;e.couchNoted=false;e.bedtimeDone=false;e.bedtimeAt=0;e.trip=0;e.tripAt=0;
+            }
             default->{}
         }
     }
@@ -309,8 +345,13 @@ public final class PeopleLights {
             case MORNING_AFTER->morningAfter(l,e,k);
             case FIRST_DAY->firstDay(l,e,k);
             case FIRST_NIGHT->firstNight(l,e,k);
+            case STAN_MORNING->stanMorning(l,e,k);
+            case SECOND_DAY->secondDay(l,e,k);
+            case LAST_EVENING->lastEvening(l,e,k);
             default->{}
         }
+        // The ladder in the storeroom, creaking with a body coming up it.
+        if(e.ladderAt>0){long d=e.tick-e.ladderAt;if(d==0||d==10||d==20)sound(l,b,v(6.5,PeopleLightsSite.STUDY,-20.5),SoundEvents.LADDER_STEP,.9F);if(d>=20)e.ladderAt=0;}
     }
 
     /** The first day in the finished house: the commute past her, the desk and her wheels on the four surfaces, the first pull, the rug, lunch. */
@@ -384,6 +425,160 @@ public final class PeopleLights {
         }
     }
     /** Touched during the round, she bites: one heart, never the last one; then she turns her head to the kitchen. */
+    // ------------------------------------------------------------------------------------------------ Stan's morning
+    /** Stan on the porch, his truck on the drive, the deer across the road; the kiss at the door; breakfast. */
+    static void stanMorning(ServerLevel l,Evening e,@Nullable LiteraryActor k){
+        var b=e.base;var s=actor(l,e.stan);var m=mark(l,e);
+        switch(e.beat){
+            case 0->{
+                // Turn three comes on its own, two seconds after the second; left standing, Stan says his side of all three.
+                if(e.porchTurn==2&&e.tick>=e.stanAt+40)porchEnd(l,e,k);
+                else if(e.porchTurn<2&&e.since>=BEAT){if(e.porchTurn==0)say(l,e,"Stan",PeopleLightsTexts.S_OFFER);porchEnd(l,e,k);}
+            }
+            case 1->{
+                boolean kiss=m!=null&&k!=null&&m.position().distanceTo(k.position())<1.5;
+                if(kiss||e.since>=BEAT){
+                    sound(l,b,v(14,PeopleLightsSite.YARD,0),PeopleLightsRegistry.CRASH.get(),1.2F);sound(l,b,v(14,PeopleLightsSite.YARD,0),PeopleLightsRegistry.DEER.get(),1.2F);
+                    deer(l,e,false);if(kiss)note(m,PeopleLightsTexts.N_KISS);
+                    if(k!=null)place(k,b,v(.5,0,-7.5),0);
+                    e.kissAt=e.tick;e.beat=2;e.since=0;stopWalking(e);
+                }
+            }
+            case 2->{
+                // Stan waves him in and goes to his truck; then breakfast, Kelly pouring coffee.
+                if(s!=null){boolean there=follow(l,e,s,List.of(v(4.5,0,-1.5),v(9.5,PeopleLightsSite.YARD,-3.5)),.12);if(there||e.since>200){s.discard();e.stan=null;stopWalking(e);}else return;}
+                PeopleLightsSite.truck(l,b,false);PeopleLightsSite.door(l,b,0,0,-4,Blocks.SPRUCE_DOOR,Direction.SOUTH,false);
+                if(k!=null){k.appearance(LiteraryActor.STRANGER,KELLY_CHAIR);seat(k,b,PeopleLightsSite.KELLY_PLACE,Direction.WEST);}
+                say(l,e,"Kelly",PeopleLightsTexts.K_FATHER);
+                if(m!=null&&own(m).getBoolean("WasBitten"))note(m,PeopleLightsTexts.N_GAUZE);
+                e.beat=3;e.since=0;
+            }
+            case 3->{
+                if(e.birthdayAt>0&&e.tick>=e.birthdayAt){e.birthdayAt=0;say(l,e,"Kelly",PeopleLightsTexts.K_HAPPY_BIRTHDAY);}
+                if(e.breakfastAt>0?e.tick>=e.breakfastAt+300:e.since>=BEAT)next(l,e,SECOND_DAY);
+            }
+            default->{}
+        }
+    }
+    /** Stan's third turn, said to the road; the door opens on Kelly in her chair. */
+    static void porchEnd(ServerLevel l,Evening e,@Nullable LiteraryActor k){
+        var b=e.base;say(l,e,"Stan",PeopleLightsTexts.S_WHY_CALL);say(l,e,"Stan",PeopleLightsTexts.S_PANTYHOSE);
+        PeopleLightsSite.door(l,b,0,0,-4,Blocks.SPRUCE_DOOR,Direction.SOUTH,true);
+        if(k!=null){k.appearance(LiteraryActor.STRANGER,KELLY_CHAIR);place(k,b,v(.5,0,-5.5),0);}
+        e.porchTurn=3;e.beat=1;e.since=0;
+    }
+    /** The porch, turn one: whether Mark can say the word. */
+    static void porchTurn1(ServerPlayer p,Evening e){
+        var l=p.serverLevel();
+        LiteraryChoiceMenu.open(p,"Stan",Map.of(2,icon(Items.WHITE_BED,PeopleLightsTexts.M_NOT_AWAKE),6,icon(Items.LEATHER_BOOTS,PeopleLightsTexts.M_SLEEPWALKING)),()->e.stage==STAN_MORNING&&e.beat==0&&e.porchTurn==0,slot->{
+            if(slot!=2&&slot!=6)return false;if(e.porchTurn!=0)return true;
+            say(l,e,"Mark",slot==2?PeopleLightsTexts.M_NOT_AWAKE:PeopleLightsTexts.M_SLEEPWALKING);if(slot==6)flag(p,"SaidSleepwalking");
+            say(l,e,"Stan",PeopleLightsTexts.S_OFFER);e.porchTurn=1;porchTurn2(p,e);return true;});
+    }
+    /** The porch, turn two: what Mark says to the offer. */
+    static void porchTurn2(ServerPlayer p,Evening e){
+        var l=p.serverLevel();
+        LiteraryChoiceMenu.open(p,"Stan",Map.of(1,icon(Items.PAPER,PeopleLightsTexts.M_GENEROUS),4,icon(Items.GOLD_NUGGET,PeopleLightsTexts.M_BUY_BACK),7,icon(Items.BREAD,PeopleLightsTexts.M_TAKE_CARE)),()->e.stage==STAN_MORNING&&e.beat==0&&e.porchTurn==1,slot->{
+            if(slot!=1&&slot!=4&&slot!=7)return false;if(e.porchTurn!=1)return true;
+            String reply=slot==1?"generous":slot==4?"buy_her_back":"take_care";var own=own(p);own.putString("OfferReply",reply);save(p,own);
+            say(l,e,"Mark",slot==1?PeopleLightsTexts.M_GENEROUS:slot==4?PeopleLightsTexts.M_BUY_BACK:PeopleLightsTexts.M_TAKE_CARE);
+            say(l,e,"Stan",slot==1?PeopleLightsTexts.S_REPLY_GENEROUS:slot==4?PeopleLightsTexts.S_REPLY_BUY_BACK:PeopleLightsTexts.S_REPLY_TAKE_CARE);
+            e.porchTurn=2;e.stanAt=e.tick;return true;});
+    }
+    /** Breakfast: what her father was doing here. */
+    static void breakfastMenu(ServerPlayer p,BlockPos b,Evening e){
+        var l=p.serverLevel();
+        LiteraryChoiceMenu.open(p,PeopleLightsTexts.K_FATHER,Map.of(2,icon(Items.CAKE,PeopleLightsTexts.M_LIE),6,icon(Items.PAPER,PeopleLightsTexts.M_TRUTH)),()->e.stage==STAN_MORNING&&e.beat>=2&&e.breakfastAt==0,slot->{
+            if(slot!=2&&slot!=6)return false;if(e.breakfastAt>0)return true;
+            if(slot==2){say(l,e,"Mark",PeopleLightsTexts.M_LIE);flag(p,"LiedAtBreakfast");}
+            else{say(l,e,"Mark",PeopleLightsTexts.M_TRUTH);say(l,e,"Kelly",PeopleLightsTexts.K_OUR_HOUSE);e.birthdayAt=e.tick+200;}
+            PeopleLightsSite.check(l,b,true);e.breakfastAt=e.tick;return true;});
+    }
+
+    // ------------------------------------------------------------------------------------------------ the second day
+    /** The heartbeat when he stands still; the other behind the chair at the lip; late lunch. */
+    static void secondDay(ServerLevel l,Evening e,@Nullable LiteraryActor k){
+        var b=e.base;var m=mark(l,e);
+        if(m!=null){var at=m.position();if(e.markLast!=null&&at.distanceToSqr(e.markLast)<1e-4){if(++e.stillFor>=40&&(e.stillFor-40)%30==0)cue(m,PeopleLightsTexts.C_HEARTBEAT);}else e.stillFor=0;e.markLast=at;}
+        ServerPlayer rider=null;for(var r:readers(l,b))if(r.getVehicle() instanceof PeopleLightsChair c&&PeopleLightsSite.atLip(rel(c.position(),b))){rider=r;break;}
+        var like=actor(l,e.likeness);
+        if(rider!=null){var behind=rel(rider.getVehicle().position(),b).add(0,0,-1);
+            if(like==null){like=spawn(l,b,LIKENESS,behind,0);if(like!=null)e.likeness=like.getUUID();}else place(like,b,behind,0);}
+        else if(like!=null){like.discard();e.likeness=null;}
+        if(e.since>=BEAT*2||e.hauledAt>0&&e.tick>=e.hauledAt+200)lateLunch(l,e);
+    }
+    /** Just one more night. */
+    static void lateLunch(ServerLevel l,Evening e){
+        for(var r:readers(l,e.base))if(r.getVehicle() instanceof PeopleLightsChair c)c.stand(r);
+        say(l,e,"Kelly",PeopleLightsTexts.K_ONE_MORE);say(l,e,"Mark",PeopleLightsTexts.M_LOVE);say(l,e,"Kelly",PeopleLightsTexts.K_ATHLETIC);
+        next(l,e,LAST_EVENING);
+    }
+    /** A rider's push toward the stair: the chair rocks forward a little each time; the push that would go over is hauled back. */
+    public static void rock(ServerPlayer p,PeopleLightsChair chair){
+        var b=chair.base();var e=evening(b);if(e==null||p.getVehicle()!=chair||e.stage!=SECOND_DAY&&e.stage!=LAST_EVENING)return;var l=p.serverLevel();
+        if(!PeopleLightsSite.onStudy(rel(chair.position(),b))||Math.abs(net.minecraft.util.Mth.wrapDegrees(chair.getYRot()-Direction.SOUTH.toYRot()))>45)return;
+        boolean mark=isMark(p,e);chair.push(.3);
+        if(mark&&chair.pushes()==1)note(p,PeopleLightsTexts.N_DEAL);
+        if(mark&&chair.pushes()>=1&&!own(p).getBoolean("RockedAtTheLip"))flag(p,"RockedAtTheLip");
+        if(chair.pushes()>LIP_PUSHES){
+            chair.haulBack();e.hauledAt=e.tick;e.ladderAt=e.tick;
+            p.addEffect(new MobEffectInstance(MobEffects.CONFUSION,NAUSEA,0,false,false));
+            if(mark){flag(p,"PushedPast");note(p,PeopleLightsTexts.N_HAULED);}
+            var like=actor(l,e.likeness);if(like!=null){like.discard();e.likeness=null;}
+        }
+    }
+    /** Any right-click while riding the chair is a push: the chair itself cannot be aimed at from inside it. */
+    @SubscribeEvent public static void rockBlock(PlayerInteractEvent.RightClickBlock event){if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&event.getEntity() instanceof ServerPlayer p&&p.getVehicle() instanceof PeopleLightsChair c){rock(p,c);event.setCanceled(true);}}
+    @SubscribeEvent public static void rockItem(PlayerInteractEvent.RightClickItem event){if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&event.getEntity() instanceof ServerPlayer p&&p.getVehicle() instanceof PeopleLightsChair c){rock(p,c);event.setCanceled(true);}}
+    @SubscribeEvent public static void rockChair(PlayerInteractEvent.EntityInteract event){if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&event.getEntity() instanceof ServerPlayer p&&event.getTarget() instanceof PeopleLightsChair c&&p.getVehicle()==c){rock(p,c);event.setCanceled(true);}}
+
+    // ------------------------------------------------------------------------------------------------ the last evening
+    /** The couch and the show; the other at the loft rail; bedtime. */
+    static void lastEvening(ServerLevel l,Evening e,@Nullable LiteraryActor k){
+        var b=e.base;var m=mark(l,e);if(k==null)return;
+        if(e.beat==1){
+            // Every so often she wheels off to the kitchen and the show pauses itself until she is back.
+            var before=k.position();
+            switch(e.trip){
+                case 0->{if(e.tick>=e.tripAt+400){e.trip=1;PeopleLightsSite.tv(l,b,false);stopWalking(e);}}
+                case 1->{if(follow(l,e,k,List.of(v(3.5,0,-10.5),v(2.5,0,-13.5)),.11)){e.trip=2;e.tripAt=e.tick;stopWalking(e);}wheelSound(l,e,k,before);}
+                case 2->{if(e.tick>=e.tripAt+80){e.trip=3;stopWalking(e);}}
+                default->{if(follow(l,e,k,List.of(v(3.5,0,-10.5),COUCH),.11)){e.trip=0;e.tripAt=e.tick;stopWalking(e);PeopleLightsSite.tv(l,b,true);SceneFootpaths.face(k,k.position().add(-1,0,0),180);
+                        if(m!=null&&!e.couchNoted){e.couchNoted=true;note(m,PeopleLightsTexts.N_COUCH);}}wheelSound(l,e,k,before);}
+            }
+            // Up at the loft rail, the other, for one second, if he looks up from the couch.
+            if(!e.lookedUp&&m!=null&&rel(m.position(),b).distanceTo(at(PeopleLightsSite.SOFA))<1.5){
+                var eye=m.position().add(0,m.getEyeHeight(),0);var target=Vec3.atBottomCenterOf(b.offset(PeopleLightsSite.LIKENESS_AT)).add(0,1.6,0);
+                if(look(m).dot(target.subtract(eye).normalize())>.9){e.lookedUp=true;e.lookedUpAt=e.tick;flag(m,"LookedUp");
+                    if(actor(l,e.likeness)==null){var like=spawn(l,b,LIKENESS,at(PeopleLightsSite.LIKENESS_AT),0);if(like!=null)e.likeness=like.getUUID();}}
+            }
+            if(e.lookedUp&&e.tick>=e.lookedUpAt+LOOKED_UP_SHOWN){var like=actor(l,e.likeness);if(like!=null){like.discard();e.likeness=null;}}
+            if(e.since>=BEAT*2||e.lookedUp&&e.tick>=e.lookedUpAt+400)bedtime(l,e);
+        }
+        else if(e.beat==0&&e.since>=BEAT*2)bedtime(l,e);
+        else if(e.beat==2&&!e.bedtimeDone&&e.tick>=e.bedtimeAt+BEAT)bedtimeEnd(l,e);
+    }
+    /** What's with you tonight? */
+    static void bedtime(ServerLevel l,Evening e){
+        say(l,e,"Kelly",PeopleLightsTexts.K_WHATS_WITH_YOU);e.beat=2;e.since=0;e.bedtimeAt=e.tick;e.bedtimeDone=false;stopWalking(e);
+        var k=actor(l,e.kelly);if(k!=null&&k.phase()==KELLY_CHAIR){place(k,e.base,COUCH,Direction.WEST.toYRot());PeopleLightsSite.tv(l,b(e),true);}
+        var m=mark(l,e);if(m!=null)bedtimeMenu(m,e);
+    }
+    static BlockPos b(Evening e){return e.base;}
+    static void bedtimeMenu(ServerPlayer p,Evening e){
+        var l=p.serverLevel();
+        LiteraryChoiceMenu.open(p,PeopleLightsTexts.K_WHATS_WITH_YOU,Map.of(2,icon(Items.RED_DYE,PeopleLightsTexts.M_YOU),6,icon(Items.OAK_STAIRS,PeopleLightsTexts.M_UPSTAIRS)),()->e.stage==LAST_EVENING&&e.beat==2&&!e.bedtimeDone,slot->{
+            if(slot!=2&&slot!=6)return false;if(e.bedtimeDone)return true;
+            say(l,e,"Mark",slot==2?PeopleLightsTexts.M_YOU:PeopleLightsTexts.M_UPSTAIRS);if(slot==6)say(l,e,"Kelly",PeopleLightsTexts.K_DIFFERENT);
+            bedtimeEnd(l,e);return true;});
+    }
+    /** The call and response, and up to bed. */
+    static void bedtimeEnd(ServerLevel l,Evening e){
+        if(e.bedtimeDone)return;e.bedtimeDone=true;
+        say(l,e,"Kelly",PeopleLightsTexts.K_DONT_SELL);say(l,e,"Mark",PeopleLightsTexts.M_I_KNOW);say(l,e,"Kelly",PeopleLightsTexts.K_SCARED);
+        next(l,e,LAST_NIGHT);
+    }
+
     static void bite(ServerPlayer p,Evening e,LiteraryActor k){
         if(!e.bitten.add(p.getUUID()))return;
         float dmg=Math.min(2F,Math.max(0F,p.getHealth()-1F));
@@ -475,6 +670,13 @@ public final class PeopleLights {
         var l=p.serverLevel();var e=evening(b);if(e==null||own.getBoolean("Completed"))return false;
         var s=l.getBlockState(b.offset(rel));var kind=PeopleLightsBlock.kind(s);
         var r=rel(p.position(),b);var edge=at(PeopleLightsSite.BUCKET_EDGE);
+        if(p.getVehicle() instanceof PeopleLightsChair)return false;
+        // The last evening's maintenance, and the couch.
+        if(e.stage==LAST_EVENING){
+            int job=PeopleLightsSite.MAINTENANCE.indexOf(rel);
+            if(job>=0){witnessed(l,e,"DidTheMaintenance");cue(p,job==0?PeopleLightsTexts.C_HINGE:job==1?PeopleLightsTexts.C_SUMP:PeopleLightsTexts.C_FLANGE);sound(l,b,at(rel),SoundEvents.IRON_TRAPDOOR_CLOSE,.4F);return true;}
+            if((rel.equals(PeopleLightsSite.SOFA)||rel.equals(PeopleLightsSite.SOFA_B))&&e.beat==0&&isMark(p,e)){cue(p,PeopleLightsTexts.C_SIT_BY_HER);e.beat=1;e.since=0;e.tripAt=e.tick;e.trip=0;return true;}
+        }
         if(kind==null){
             // The banister on the way up to work, and his chair at the desk.
             if(s.is(Blocks.DARK_OAK_FENCE)&&rel.getX()==-2&&rel.getZ()<=-5&&rel.getZ()>=-11&&rel.getY()<PeopleLightsSite.STUDY){
@@ -491,6 +693,12 @@ public final class PeopleLights {
                 return true;
             }
             case PHONE->{return phone(p,b,own,e);}
+            case CHAIR->{
+                if(!rel.equals(PeopleLightsSite.SPARE_CHAIR)||e.stage!=SECOND_DAY&&e.stage!=LAST_EVENING)return false;
+                var chair=PeopleLightsChair.sit(p,b,PeopleLightsSite.SPARE_CHAIR,Direction.SOUTH);if(chair==null)return false;
+                if(isMark(p,e)){flag(p,"SatInHerChair");note(p,PeopleLightsTexts.N_TRASHCAN);}
+                cue(p,PeopleLightsTexts.C_FORWARD_BACK);return true;
+            }
             case CUP->{
                 if(e.stage!=PROLOGUE)return false;
                 if(!PeopleLightsSite.onLoft(r)||r.distanceTo(edge)>EDGE_REACH){cue(p,PeopleLightsTexts.C_CLOSER);return true;}
@@ -526,10 +734,19 @@ public final class PeopleLights {
         return true;
     }
     static ItemStack icon(net.minecraft.world.item.Item item,String label){return LiteraryChoiceMenu.icon(item,label);}
-    /** What can be said to Kelly, by stage: filled in with the days. */
-    static void kellyMenu(ServerPlayer p,BlockPos b,CompoundTag own,Evening e,LiteraryActor k){}
-    /** What can be said to Stan: filled in with his morning. */
-    static void stanMenu(ServerPlayer p,BlockPos b,CompoundTag own,Evening e){}
+    /** What can be said to Kelly: at breakfast, and at bedtime on the last evening; Mark's to answer. */
+    static void kellyMenu(ServerPlayer p,BlockPos b,CompoundTag own,Evening e,LiteraryActor k){
+        boolean asked=e.stage==STAN_MORNING&&e.beat>=2&&e.breakfastAt==0||e.stage==LAST_EVENING&&e.beat==2&&!e.bedtimeDone;
+        if(!asked)return;
+        if(!isMark(p,e)){cue(p,PeopleLightsTexts.C_HERS_TO_ANSWER);return;}
+        if(e.stage==STAN_MORNING)breakfastMenu(p,b,e);else bedtimeMenu(p,e);
+    }
+    /** What can be said to Stan, on the porch: Mark's turns. */
+    static void stanMenu(ServerPlayer p,BlockPos b,CompoundTag own,Evening e){
+        if(e.stage!=STAN_MORNING||e.beat!=0||e.porchTurn>=2)return;
+        if(!isMark(p,e)){cue(p,PeopleLightsTexts.C_TALKING_TO_MARK);return;}
+        if(e.porchTurn==0)porchTurn1(p,e);else porchTurn2(p,e);
+    }
 
     /** The kitchen phone: Mark's to pick up, from the first finished day to the last evening; Stan, the fair price. */
     static boolean phone(ServerPlayer p,BlockPos b,CompoundTag own,Evening e){

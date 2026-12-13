@@ -313,6 +313,8 @@ public final class PeopleLightsSite {
         var lamp=l.getBlockState(b.offset(LAMP));if(lamp.is(LiteraryRegistry.BARRETT_HOME.get()))set(l,b,LAMP,lamp.setValue(BarrettHomeBlock.LIT,evening));
         var tv=l.getBlockState(b.offset(2,0,-8));if(tv.is(LiteraryRegistry.BARRETT_HOME.get()))set(l,b,new BlockPos(2,0,-8),tv.setValue(BarrettHomeBlock.LIT,evening));
     }
+    /** The living room's television, on or paused dark. */
+    public static void tv(ServerLevel l,BlockPos b,boolean on){var tv=l.getBlockState(b.offset(2,0,-8));if(tv.is(LiteraryRegistry.BARRETT_HOME.get()))set(l,b,new BlockPos(2,0,-8),tv.setValue(BarrettHomeBlock.LIT,on));}
     public static boolean lampOn(ServerLevel l,BlockPos b){var s=l.getBlockState(b.offset(LAMP));return s.is(LiteraryRegistry.BARRETT_HOME.get())&&s.getValue(BarrettHomeBlock.LIT);}
     public static void lamp(ServerLevel l,BlockPos b,boolean on){var s=l.getBlockState(b.offset(LAMP));if(s.is(LiteraryRegistry.BARRETT_HOME.get()))set(l,b,LAMP,s.setValue(BarrettHomeBlock.LIT,on));}
     /** An empty wheelchair standing at a spot, facing a way; or the spot cleared. */
