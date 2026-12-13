@@ -106,6 +106,8 @@ public final class PeopleLights {
     /** For tests: the story's clock run on, so timeouts fire. */
     public static void skip(BlockPos b,int ticks){var e=evening(b);if(e==null)return;e.since+=ticks;e.tick+=ticks;}
     public static boolean asleep(ServerPlayer p){return SLEEPERS.containsKey(p.getUUID());}
+    /** For tests: where the story stands, in one line. */
+    public static String debug(BlockPos b){var e=evening(b);return e==null?"no evening":"stage="+e.stage+" beat="+e.beat+" since="+e.since+" tick="+e.tick+" laps="+e.laps+" pathAt="+e.pathAt+" stuck="+e.stuck+" wakeAt="+e.wakeAt+" walker="+(e.walker!=null);}
     public static boolean crawling(ServerPlayer p){return CRAWLERS.containsKey(p.getUUID());}
 
     // ------------------------------------------------------------------------------------------------ speech
@@ -146,6 +148,8 @@ public final class PeopleLights {
         return out;
     }
     @Nullable static ServerPlayer closest(ServerLevel l,BlockPos b,Vec3 from){ServerPlayer best=null;double d=Double.MAX_VALUE;for(var r:readers(l,b)){double dd=r.position().distanceToSqr(from);if(dd<d){d=dd;best=r;}}return best;}
+    /** Where a reader looks, from the body's yaw and pitch: a server-side reader's head rotation is not kept up, the body's is. */
+    static Vec3 look(ServerPlayer p){double yaw=Math.toRadians(p.getYRot()),pitch=Math.toRadians(p.getXRot());return new Vec3(-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));}
     static boolean watched(ServerLevel l,BlockPos b,LiteraryActor a){for(var r:readers(l,b))if(r.hasLineOfSight(a))return true;return false;}
     /** One step of an actor along a list of positions (relative to the base); true when the last is reached. Unwatched, a stuck walker is set on at the next position. */
     static boolean follow(ServerLevel l,Evening e,LiteraryActor a,List<Vec3> route,double speed){
@@ -442,7 +446,7 @@ public final class PeopleLights {
             }
             case FIRST_DAY->{
                 if(!own.contains("Role")){own.putString("Role","companion");own.putInt("GotUpAfter",-1);save(p,own);}
-                var look=p.getViewVector(1F);
+                var look=look(p);
                 // On the stair, looking over its rail and down the well.
                 if(!own.getBoolean("LookedOverTheRail")&&PeopleLightsSite.onStair(r)&&r.y<PeopleLightsSite.STUDY-1){
                     var toWell=v(1,0,-8).subtract(r.add(0,p.getEyeHeight(),0)).normalize();

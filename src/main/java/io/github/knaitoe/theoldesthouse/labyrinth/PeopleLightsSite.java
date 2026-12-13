@@ -85,8 +85,8 @@ public final class PeopleLightsSite {
      * Kelly's round in her sleep: from the bedroom door down the hall, into the foyer to the newel post, round it and back the other
      * side of the hall, and again.
      */
-    public static final List<Vec3> ROUND=List.of(new Vec3(-.5,0,-19.5),new Vec3(-.5,0,-12.5),new Vec3(-.8,0,-8.2),new Vec3(-1.4,0,-6.6),
-        new Vec3(.2,0,-6.8),new Vec3(.5,0,-10.5),new Vec3(-.2,0,-12.5),new Vec3(-.2,0,-19.2));
+    public static final List<Vec3> ROUND=List.of(new Vec3(-.5,0,-18.5),new Vec3(-.5,0,-12.5),new Vec3(-.8,0,-8.2),new Vec3(-1.4,0,-6.6),
+        new Vec3(.2,0,-6.8),new Vec3(.5,0,-10.5),new Vec3(-.2,0,-12.5),new Vec3(-.5,0,-18.5));
     private static final int F=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
 
     /** The floor under a ground-floor position, by what it is made of: the foyer's tile, the living room's boards, the kitchen's tile, the runner. */

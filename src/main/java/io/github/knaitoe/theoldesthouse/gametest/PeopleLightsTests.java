@@ -129,8 +129,8 @@ public final class PeopleLightsTests {
             .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.FIRST_DAY))
             .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&k!=null&&k.phase()==PeopleLights.KELLY_CHAIR&&PeopleLightsSite.runnerLaid(l,b),"the first finished day: Kelly on the couch, the runner down");})
             // On the stair, looking east over its rail and down into the well (yaw 270 faces east; a positive pitch looks down).
-            .thenExecute(()->{at(f,p,-3.5,2,-7.5,270,25);})
-            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("LookedOverTheRail"),"looking down the well on the way up is counted"))
+            .thenExecute(()->{at(f,p,-3.5,3,-7.5,270,25);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("LookedOverTheRail"),"looking down the well on the way up is counted: r="+p.position().subtract(b.getX(),b.getY(),b.getZ())+" yaw="+p.getYRot()+" pitch="+p.getXRot()+" head="+p.getYHeadRot()+" look="+p.getViewVector(1F)+" alive="+p.isAlive()+" "+PeopleLights.debug(b)))
             .thenExecute(()->{at(f,p,2.5,PeopleLightsSite.STUDY,-14.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.DESK_CHAIR),"Mark sits down to work");})
             .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_DRAG,"her wheels stop; the pull starts");})
             .thenExecute(()->{at(f,p,-.5,0,-10.5,0,0);})
@@ -149,14 +149,15 @@ public final class PeopleLightsTests {
     public static void theNightRoundBitesAndTheBloodIsGoneByMorning(GameTestHelper h){
         var f=fixture(h);var p=f.player("people_night",P);var b=f.base(P);var l=f.level(P);
         // A server-side reader cannot walk after her, so while this is set the test keeps them at her side each tick.
-        boolean[] following={false};h.onEachTick(()->{var k=PeopleLights.kellyActor(l,b);if(following[0]&&k!=null)at(f,p,k.getX()-b.getX()+.8,0,k.getZ()-b.getZ(),0,0);});
+        boolean[] following={false};var trace=new StringBuilder();int[] n={0};
+        h.onEachTick(()->{var k=PeopleLights.kellyActor(l,b);if(following[0]&&k!=null){at(f,p,k.getX()-b.getX()+.8,0,k.getZ()-b.getZ(),0,0);if(n[0]++%100==0)trace.append(String.format(java.util.Locale.ROOT," %d:(%.1f,%.1f,%.1f)y%.0f",n[0]-1,k.getX()-b.getX(),k.getY()-b.getY(),k.getZ()-b.getZ(),k.getYRot()));}});
         walkIn(h,f,p)
             .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.FIRST_NIGHT))
             .thenWaitUntil(()->h.assertTrue(PeopleLights.asleep(p),"wine; bed; dark"))
             .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(!PeopleLights.asleep(p)&&k!=null&&k.phase()==PeopleLights.KELLY_DRAG,"woken to her side empty and the pull from the kitchen");})
             .thenExecute(()->{var k=PeopleLights.kellyActor(l,b);at(f,p,k.getX()-b.getX()+.8,0,k.getZ()-b.getZ(),0,0);following[0]=true;})
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("FollowedHer"),"following her is counted"))
-            .thenWaitUntil(()->h.assertTrue(PeopleLightsSite.streakStage(l,b,PeopleLightsSite.STREAKS.get(0))>=0,"on the second pass her thighs leave streaks"))
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(PeopleLightsSite.streakStage(l,b,PeopleLightsSite.STREAKS.get(0))>=0,"on the second pass her thighs leave streaks: kelly="+(k==null?"gone":k.position().subtract(b.getX(),b.getY(),b.getZ())+" phase "+k.phase()+" yaw "+k.getYRot())+" "+PeopleLights.debug(b)+" trace:"+trace);})
             .thenExecute(()->{following[0]=false;var s=PeopleLightsSite.STREAKS.get(0);at(f,p,s.getX()+.5,0,s.getZ()+.5,0,0);p.setShiftKeyDown(true);})
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("RubbedTheBlood")&&PeopleLightsSite.streakStage(l,b,PeopleLightsSite.STREAKS.get(0))==1,"sat by a streak: rubbed larger"))
             .thenExecute(()->{p.setShiftKeyDown(false);p.setHealth(1.5F);var k=PeopleLights.kellyActor(l,b);at(f,p,k.getX()-b.getX(),0,k.getZ()-b.getZ()+1,0,0);
