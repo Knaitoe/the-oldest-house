@@ -130,6 +130,7 @@ public enum DoorBleed {
     GOOD_NIGHT_OUT(new Spec().light(0xD86A9A,Rhythm.STEADY).glow(.22F).sound("bleed.good_night_out")),
     // 0.4.812: the same hiss of air, and a light that comes and goes like stars going past.
     OFF_SEASON(new Spec().light(0xE8DCC0,Rhythm.STEADY).glow(.18F).sound("minecraft:ambient.underwater.loop")),
+    HE_DID_IT(new Spec().light(0xF2D49A,Rhythm.STEADY).glow(.16F)),
     STARWARD(new Spec().light(0xC8D8FF,Rhythm.STEADY).glow(.3F).sound("minecraft:block.amethyst_block.chime")),
     TETHER(new Spec().light(0xDCE8FF,Rhythm.STEADY).glow(.25F).sound("bleed.tether")),
     NOT_YET(new Spec().light(0xD8E2DC,Rhythm.STEADY).glow(.4F).sound("bleed.not_yet")),

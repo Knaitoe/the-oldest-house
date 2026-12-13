@@ -559,7 +559,8 @@ public final class LabyrinthDoors {
             if (into >= SHUT_BEHIND && !entry.lower.equals(SHUT_FOR.get(id))
                     && !othersAtDoor(player.serverLevel(), entry.lower, player) && !Wedges.at(player.serverLevel(), entry.lower)) {
                 SHUT_FOR.put(id, entry.lower);
-                setDoorOpen(player.serverLevel(), entry.lower, false, player);
+                // 0.4.819: now and then, for a reader whose drawing from He Did It hangs at home, it is held open instead.
+                if (!TheDrawing.holdsOpen(player, entry.lower)) setDoorOpen(player.serverLevel(), entry.lower, false, player);
             }
             if (LabyrinthLoops.isLoop(place)) {
                 BlockPos base = LabyrinthPlaces.base(origin, place);

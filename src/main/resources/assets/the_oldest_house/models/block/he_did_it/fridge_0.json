@@ -1,0 +1,55 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "f": "the_oldest_house:block/he_did_it/fridge",
+    "l": "the_oldest_house:block/he_did_it/fridge_low",
+    "u": "the_oldest_house:block/he_did_it/fridge_top",
+    "h": "the_oldest_house:block/he_did_it/chrome",
+    "d": "the_oldest_house:block/he_did_it/fridge_drawing",
+    "r": "the_oldest_house:block/he_did_it/magnet_red",
+    "y": "the_oldest_house:block/he_did_it/magnet_yellow",
+    "g": "the_oldest_house:block/he_did_it/magnet_green",
+    "particle": "the_oldest_house:block/he_did_it/fridge"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#l",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#f"
+        },
+        "east": {
+          "texture": "#f"
+        },
+        "west": {
+          "texture": "#f"
+        },
+        "up": {
+          "texture": "#f"
+        },
+        "down": {
+          "texture": "#f"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

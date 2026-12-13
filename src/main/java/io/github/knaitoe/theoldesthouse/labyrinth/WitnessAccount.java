@@ -165,6 +165,9 @@ public final class WitnessAccount {
         // out of the club: having got someone out, having killed him, having seen him go into the trees, or simply having got out.
         // 0.4.814 (docs/OFF_SEASON_0_4_814.md): resolved by the bill on the hall table, after a quiet night with the whistle in the sea, or
         // on the third morning however the nights went.
+        // 0.4.819 (docs/HE_DID_IT_0_4_819.md, after Shirley Jackson's "Charles"): resolved by the page from Bea's drawing pad on the hall
+        // table, once the sitter has gone down the hall past the kitchen doorway on the way out.
+        HE_DID_IT("he_did_it","He did it","survival","I minded a little girl for an evening. Whatever went wrong, she said her friend did it. Nobody else was there."),
         OFF_SEASON("off_season","Off season","survival","I stayed at a guesthouse by the sea out of season. There were two beds in my room, and something used the other one."),
         GOOD_NIGHT_OUT("good_night_out","A good night out","survival","I was in a social club at closing time. A man danced with his wife and said he felt better than he had in years."),
         NIGHT_COLLECTION("night_collection","The night collection","understanding","I walked down a dark street while a refuse truck worked its way along it. Something inside the truck answered every house."),

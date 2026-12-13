@@ -26,6 +26,7 @@ public final class ArtifactRegistry {
                 case CANDLE->ITEMS.register(kind.id,()->new Artifacts.Used(props.durability(Artifacts.CANDLE_SECONDS),kind));
                 case VIAL->ITEMS.register(kind.id,()->new Artifacts.Used(props.durability(Artifacts.VIAL_USES),kind));
                 case WHISTLE,RECORD->ITEMS.register(kind.id,()->new Artifacts.Used(props,kind));
+                case DRAWING->ITEMS.register(kind.id,()->new TheDrawing.Rolled(props));
                 default->ITEMS.registerSimpleItem(kind.id,props);
             });
         }

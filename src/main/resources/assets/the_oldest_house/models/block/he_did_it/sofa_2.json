@@ -1,0 +1,319 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "s": "the_oldest_house:block/he_did_it/sofa",
+    "c": "the_oldest_house:block/he_did_it/sofa_cushion",
+    "b": "the_oldest_house:block/he_did_it/storybook",
+    "particle": "the_oldest_house:block/he_did_it/sofa"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "to": [
+        16,
+        5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#s"
+        },
+        "south": {
+          "texture": "#s"
+        },
+        "east": {
+          "texture": "#s"
+        },
+        "west": {
+          "texture": "#s"
+        },
+        "up": {
+          "texture": "#s"
+        },
+        "down": {
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5,
+        11
+      ],
+      "to": [
+        16,
+        14,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#s"
+        },
+        "south": {
+          "texture": "#s"
+        },
+        "east": {
+          "texture": "#s"
+        },
+        "west": {
+          "texture": "#s"
+        },
+        "up": {
+          "texture": "#s"
+        },
+        "down": {
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        5,
+        1
+      ],
+      "to": [
+        16,
+        11,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#s"
+        },
+        "south": {
+          "texture": "#s"
+        },
+        "east": {
+          "texture": "#s"
+        },
+        "west": {
+          "texture": "#s"
+        },
+        "up": {
+          "texture": "#s"
+        },
+        "down": {
+          "texture": "#s"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5,
+        1.5
+      ],
+      "to": [
+        13,
+        7.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#c"
+        },
+        "south": {
+          "texture": "#c"
+        },
+        "east": {
+          "texture": "#c"
+        },
+        "west": {
+          "texture": "#c"
+        },
+        "up": {
+          "texture": "#c"
+        },
+        "down": {
+          "texture": "#c"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        5,
+        -0.5
+      ],
+      "to": [
+        10,
+        5.75,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#b",
+          "uv": [
+            0,
+            0,
+            4.5,
+            0.75
+          ]
+        },
+        "south": {
+          "texture": "#b"
+        },
+        "east": {
+          "texture": "#b",
+          "uv": [
+            11.5,
+            10.25,
+            16,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#b",
+          "uv": [
+            0,
+            10.25,
+            4.5,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#b",
+          "uv": [
+            0,
+            0,
+            4.5,
+            4.5
+          ]
+        },
+        "down": {
+          "texture": "#b",
+          "uv": [
+            5.5,
+            11.5,
+            10,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          5,
+          2
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        5.5,
+        4.98,
+        -0.5
+      ],
+      "to": [
+        10,
+        5,
+        4
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          5,
+          2
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "down": {
+          "texture": "#b",
+          "uv": [
+            5.5,
+            11.5,
+            10,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#b",
+          "uv": [
+            0,
+            0.75,
+            4.5,
+            0.73
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        10,
+        4.98,
+        -0.5
+      ],
+      "to": [
+        10,
+        5,
+        2.28723
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          5,
+          2
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "east": {
+          "texture": "#b",
+          "uv": [
+            13.21277,
+            11,
+            16,
+            10.98
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        5.5,
+        4.98,
+        -0.5
+      ],
+      "to": [
+        5.5,
+        5,
+        0.40256
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          5,
+          2
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "west": {
+          "texture": "#b",
+          "uv": [
+            0,
+            11,
+            0.90256,
+            10.98
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

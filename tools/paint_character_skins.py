@@ -438,6 +438,12 @@ LOOKS = {
     'literary_goodnight_guest_g': Look('#9a6a4c','#22201c','close','#4a4e44','#2a2a2a','jacket','#9a9a8a',eyes='#2e2a22',age=1,jaw='square'),
     # 0.4.814, Off Season: Mrs. Penrose, who keeps Gull House, in her gray cardigan with her hair pinned up.
     'literary_offseason_landlady': Look('#e4c4aa','#a8a49c','bun','#7a7a78','#3e3c3a','cardigan','#d8d2c4',eyes='#5a6a72',age=2,mouth='thin'),
+    # He Did It (docs/superpowers/specs/2026-12-13-he-did-it-design.md): Bea, about six, the child the readers are minding: short brown
+    # hair with a red clip, a yellow cardigan over a blue dress to the knee, white socks and brown shoes. Her face plain, scowling (brows
+    # down, mouth turned down) and smiling wide; the three are one girl, and her mark picks the sheet.
+    'literary_hedidit_bea': Look('#e6c0a2','#6a4428','short','#e2b83a','#3e5a9a','cardigan','#3e5a9a',eyes='#4a5a6a',sleeve=10,face_style='child',mark='hedidit_bea',shoes='#6a4226'),
+    'literary_hedidit_bea_scowl': Look('#e6c0a2','#6a4428','short','#e2b83a','#3e5a9a','cardigan','#3e5a9a',eyes='#4a5a6a',sleeve=10,face_style='child',mark='hedidit_bea_scowl',shoes='#6a4226'),
+    'literary_hedidit_bea_smile': Look('#e6c0a2','#6a4428','short','#e2b83a','#3e5a9a','cardigan','#3e5a9a',eyes='#4a5a6a',sleeve=10,face_style='child',mark='hedidit_bea_smile',shoes='#6a4226'),
     'literary_repair_resident': Look('#e0bfa4','#8e8a84','tied','#7a4e3a','#4a4440','cardigan','#e6e0cf',eyes='#5a5040',age=2),
     'literary_cold_mother': Look('#d8b89c','#5a3a26','tied','#6a625a','#3a3836','cardigan','#d8d0bc',eyes='#4a5a4a',age=1),
     'literary_cold_girl': Look('#d8ccc0','#6a4a2a','long','#d8d4c8','#c8c4b8','dress','#d8d4c8',eyes='#3a3a3a',face_style='child',mark='possessed'),
@@ -1577,6 +1583,20 @@ def face(look):
         else:
             d.point((side,11),fill='#7a6246');d.point((side+1,12),fill='#86704f');d.point((side,12),fill='#6c5640')
     if plain_face(look):features(d,look)
+    if look.mark in ('hedidit_bea_scowl','hedidit_bea_smile'):
+        if look.mark.endswith('_scowl'):
+            # Cross: both brows drawn down hard toward the nose, and the mouth turned down at its corners.
+            d.rectangle((2,4,13,6),fill=skin);brow=shade(hair,-22)
+            d.point((3,5),fill=brow);d.line((4,6,5,6),fill=brow);d.point((5,7),fill=brow)
+            d.point((12,5),fill=brow);d.line((10,6,11,6),fill=brow);d.point((10,7),fill=brow)
+            d.rectangle((4,12,11,14),fill=skin);d.line((6,12,9,12),fill=shade(skin,-60));d.point((5,13),fill=shade(skin,-60));d.point((10,13),fill=shade(skin,-60))
+            d.point((5,14),fill=shade(skin,-30));d.point((10,14),fill=shade(skin,-30));d.line((6,13,9,13),fill=shade(skin,-14))
+        else:
+            # A wide smile, open: its corners up into the cheeks, a dark line of mouth and the lip under it; the cheeks a little pink.
+            d.rectangle((3,11,12,14),fill=skin)
+            d.point((4,12),fill=shade(skin,-40));d.point((11,12),fill=shade(skin,-40))
+            d.line((5,13,10,13),fill='#7a3832');d.line((6,14,9,14),fill='#c0706a');d.line((6,13,9,13),fill='#5a2622')
+            d.point((3,11),fill=mix(look.skin,'#e08a80',.35));d.point((12,11),fill=mix(look.skin,'#e08a80',.35))
     if look.age:
         d.line((5,3,10,3),fill=cheek)
         for x in (2,13):d.point((x,9),fill=dark)
@@ -2615,6 +2635,12 @@ def paint(look):
                     d.line((0,hem+1,w-1,hem+1),fill=shade(look.skin,-22))
                     d.rectangle((0,h-7,w-1,h-6),fill='#f2efe6');d.line((0,h-7,w-1,h-7),fill='#d9d4c6')
                     d.rectangle((0,h-5,w-1,h-1),fill=rgb(look.shoes));d.line((1,h-4,w-2,h-4),fill=shade(look.shoes,-38));d.line((0,h-1,w-1,h-1),fill=shade(look.shoes,-60))
+                elif look.mark.startswith('hedidit_bea'):
+                    # Her blue dress to the knee with a paler hem, bare knees, white socks to just under them, and brown shoes.
+                    hem=h//2-2;d.rectangle((0,hem+1,w-1,h-1),fill=rgb(look.skin));d.line((0,hem,w-1,hem),fill=shade(look.pants,22))
+                    d.line((0,hem+1,w-1,hem+1),fill=shade(look.skin,-20))
+                    d.rectangle((0,hem+4,w-1,h-6),fill='#f2f0ea');d.line((0,hem+4,w-1,hem+4),fill='#dcd8ce')
+                    d.rectangle((0,h-5,w-1,h-1),fill=rgb(look.shoes));d.line((1,h-4,w-2,h-4),fill=shade(look.shoes,24));d.line((0,h-1,w-1,h-1),fill=shade(look.shoes,-40))
                 elif look.mark=='possessed':
                     # Barefoot under the hem: a pale shin and a dirty sole line, no shoes.
                     d.rectangle((0,h-9,w-1,h-1),fill=rgb(look.skin));d.line((0,h-9,w-1,h-9),fill=shade(look.pants,-24));d.line((0,h-1,w-1,h-1),fill=shade(look.skin,-40))
@@ -2923,6 +2949,13 @@ def paint(look):
             x0,y0,x1,y1=[round(v*S) for v in box]
             d.rectangle((x0,y1-9,x1-1,y1-7),fill='#b39b6e');d.line((x0,y1-10,x1-1,y1-10),fill=shade(look.skin,-34))
             for x in range(x0,x1,2):d.point((x,y1-9),fill='#8a744c');d.point((x+1,y1-8),fill='#8a744c');d.point((x,y1-7),fill='#8a744c')
+    if look.mark.startswith('hedidit_bea'):
+        # Her red hair clip, on the hat layer over the left of her fringe (the picture's right) and round the side of her head.
+        d=ImageDraw.Draw(im);hat=net(32,0,8,8,8)
+        x0,y0=[round(v*S) for v in hat['front'][:2]]
+        d.rectangle((x0+10,y0+2,x0+13,y0+3),fill='#c8302a');d.line((x0+10,y0+2,x0+13,y0+2),fill='#e4584a');d.point((x0+13,y0+3),fill='#8a1c18')
+        x0,y0=[round(v*S) for v in hat['left'][:2]]
+        d.rectangle((x0,y0+2,x0+1,y0+3),fill='#c8302a');d.point((x0,y0+2),fill='#e4584a')
     # Native 256-square / 512x256 archive dimensions; art itself remains the exact two-pixel grid.
     return im.resize((look.logical*4,256),Image.Resampling.NEAREST)
 
@@ -3079,7 +3112,7 @@ LATER={'literary_lowry_lonnie'}
 
 # The words a person's other sheets are named by: the same person changed, hurt, dressed for another day, or seen another way.
 VARIANTS={'aside','bandaged','bare','cap','changed','coat','cut','day','dead','despair','dinner','exhausted','grown','hand','leer','mangled',
-          'memory','prick','robe','scream','shoes','split','swim','unsure'}
+          'memory','prick','robe','scowl','scream','shoes','smile','split','swim','unsure'}
 
 
 def scene_of(name):
@@ -3210,6 +3243,85 @@ def linen_figure(base):
     return im
 
 
+def crayon_figure(base):
+    """He Did It: Bea's drawing of her friend, brought to life. Flat dark-blue crayon over paper: the wax laid on in slanting strokes
+    with the paper's white showing through in specks, the outline scribbled round every face in a darker blue and on past it on the
+    outer layer. The face is only two black dots for eyes and a wide red crayon smile: no nose, no ears. The hands are five long
+    crayon lines down from each wrist."""
+    import random
+    im=Image.new('RGBA',base.size,(0,0,0,0));px=im.load();k=im.size[0]//128;rnd=random.Random(12131)
+    blue,wax,line,paper=(0x2c,0x3e,0x8e),(0x3a,0x52,0xa8),(0x16,0x1c,0x4e),(0xee,0xea,0xdc)
+    def faces(u,v,w,h,d):
+        return {'top':(u+d,v,w,d),'bottom':(u+d+w,v,w,d),'right':(u,v+d,d,h),'front':(u+d,v+d,w,h),'left':(u+d+w,v+d,d,h),'back':(u+2*d+w,v+d,w,h)}
+    def put(x,y,c,n=5):
+        n=rnd.randint(-n,n);px[x,y]=(max(0,min(255,c[0]+n)),max(0,min(255,c[1]+n)),max(0,min(255,c[2]+n)),255)
+    arms=[faces(40,16,4,12,4),faces(32,48,4,12,4)]
+    boxes=[faces(0,0,8,8,8),faces(16,16,8,12,4),faces(0,16,4,12,4),faces(16,48,4,12,4),faces(64,28,9,17,5)]+arms
+    for box in boxes:
+        for side,(u,v,w,h) in box.items():
+            x0,y0,x1,y1=u*k,v*k,(u+w)*k,(v+h)*k
+            # The wax goes on in slanting strokes, one way: each stroke a little heavier or lighter, the paper left in specks between.
+            off=rnd.randrange(5)
+            for x in range(x0,x1):
+                for y in range(y0,y1):
+                    band=(x-x0+(y-y0)+off)%5
+                    c=wax if band==0 else blue
+                    if rnd.random()<(.12 if band==4 else .03):c=paper
+                    put(x,y,c)
+            # The outline, gone round each face in the darker blue: two pixels deep, wavering, and here and there a stroke run on in.
+            for x in range(x0,x1):
+                for y in range(y0,y1):
+                    edge=min(x-x0,x1-1-x,y-y0,y1-1-y)
+                    if edge==0 or (edge==1 and rnd.random()<.55):put(x,y,line,4)
+            for _ in range(max(1,(w+h)//4)):
+                if (u,v)==(8,8):break  # the face keeps clear of stray strokes, so nothing reads as a nose
+                x=rnd.randrange(x0,x1);y=rnd.randrange(y0,y1);dx,dy=rnd.choice(((1,1),(1,-1),(1,0),(0,1)))
+                for i in range(rnd.randint(3,6)):
+                    if x0<=x+i*dx<x1 and y0<=y+i*dy<y1:put(x+i*dx,y+i*dy,line,4)
+    # The hands: from the wrist down, five long crayon lines on the paper, front and back; the sides carry the outer fingers on.
+    for box in arms:
+        for side in ('front','back','left','right','bottom'):
+            u,v,w,h=box[side];x0,y0,x1,y1=u*k,v*k,(u+w)*k,(v+h)*k
+            top=y0 if side=='bottom' else y1-4*k
+            for x in range(x0,x1):
+                for y in range(top,y1):put(x,y,paper,3)
+            if side=='bottom':
+                for x,y in ((x0+2,y0+2),(x0+5,y0+5),(x0+8,y0+8),(x0+11,y0+11),(x0+13,y0+13)):
+                    if x<x1 and y<y1:put(x,y,line,3);put(min(x+1,x1-1),y,line,3)
+                continue
+            for x in range(x0,x1):put(x,top,line,3);put(x,top+1,line if rnd.random()<.6 else blue,3)
+            cols=(1,4,7,10,13) if side in ('front','back') else (7,)
+            for i,c in enumerate(cols):
+                if c>=x1-x0:continue
+                length=4*k-2-(i%2)-rnd.randrange(2)
+                for y in range(top+2,top+2+length):
+                    put(x0+c,y,line,3)
+                    if c+1<x1-x0:put(x0+c+1,y,line if rnd.random()<.6 else blue,4)
+    # The face: two round black dots for eyes, and a wide red crayon smile curving up nearly to the sides of the head.
+    u,v=8*k,8*k
+    for cx,cy in ((2.4,3.2),(5.6,3.2)):
+        for x in range(u,u+8*k):
+            for y in range(v,v+8*k):
+                fx,fy=(x-u+.5)/k,(y-v+.5)/k
+                if (fx-cx)**2+(fy-cy)**2<.36:put(x,y,(0x14,0x12,0x16),3)
+    red,deep=(0xd0,0x2c,0x2a),(0xa0,0x1c,0x1e)
+    for i in range(0,60):
+        fx=1.0+6.0*i/59;fy=5.2+1.3*(1-((fx-4)/3)**2)
+        for t in range(-1,2):
+            x=u+round(fx*k);y=v+round(fy*k)+t
+            if rnd.random()<.9:put(x,y,deep if t==1 else red,6)
+    # The outer layer: the outline scribbled on past the edges, a stroke here and there standing proud of each face's border.
+    for box in (faces(32,0,8,8,8),faces(16,32,8,12,4),faces(40,32,4,12,4),faces(48,48,4,12,4),faces(0,32,4,12,4),faces(0,48,4,12,4)):
+        for side,(u,v,w,h) in box.items():
+            if side in ('top','bottom'):continue
+            x0,y0,x1,y1=u*k,v*k,(u+w)*k,(v+h)*k
+            for x in range(x0,x1):
+                for y in range(y0,y1):
+                    edge=min(x-x0,x1-1-x)
+                    if edge==0 and rnd.random()<.45:put(x,y,line,4)
+    return im
+
+
 def builds_json():
     """cast_builds.json: each painted sheet whose person is not of the common build, by its texture's name."""
     rows={name:dict(zip(('height','shoulders','depth','limbs'),BUILDS[look.build])) for name,look in sorted(LOOKS.items()) if look.build}
@@ -3222,6 +3334,7 @@ def main():
     # 0.4.789, Until Evening, the camp, part 2: the six, cut, from their thin sheets.
     for who in ('walt','odile','benny','ro','tran','daniel'):paintings[f'literary_lowry_{who}_cut']=cut_sheet(paintings[f'literary_lowry_{who}_thin'],who)
     paintings['literary_offseason_linen']=linen_figure(paintings['literary_offseason_landlady'])
+    paintings['literary_hedidit_friend']=crayon_figure(paintings['literary_hedidit_bea'])
     from draw_backseat_stowaway import paint as stowaway
     paintings['backseat_stowaway']=stowaway()
     # 0.4.171: the tunnel's stooping giant has her own painter (wet hair, butcher paper, no wound); her neck keeps its opaque net.

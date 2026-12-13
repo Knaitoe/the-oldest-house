@@ -2405,5 +2405,9 @@
   "subtitles.the_oldest_house.people.crash": "Tires, metal, a long scrape, far off",
   "subtitles.the_oldest_house.people.deer": "A deer screams",
   "item.the_oldest_house.spoiled_food": "Spoiled Food",
-  "item.the_oldest_house.spoiled_food.of": "Spoiled %s"
+  "item.the_oldest_house.spoiled_food.of": "Spoiled %s",
+  "block.the_oldest_house.he_did_it_fitting": "Family House Fitting",
+  "block.the_oldest_house.he_did_it_drawing": "The Drawing",
+  "item.the_oldest_house.the_drawing": "The Drawing",
+  "item.the_oldest_house.bed_by_eight": "Bed by Eight"
 }

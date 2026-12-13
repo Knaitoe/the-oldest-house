@@ -17,6 +17,8 @@ public record ActorSeat(int seatHeight,@Nullable Direction facing){
         if(LowryBlock.is(state,LowryBlock.Kind.CHAIR_ROW))return LowryPeople.is(a)&&(LowryPeople.offSeat(a.gesture())||a.gesture()==LowryPeople.STAND)?null:new ActorSeat(6,state.getValue(LowryBlock.FACING));
         // 0.4.810, A Good Night Out: the club's folding chairs, seven pixels up, for whoever is sitting in one; standing up, they are out of it.
         if(ClubBlock.is(state,ClubBlock.Kind.CHAIR)&&ClubBlock.stage(state)<2)return GoodNightPeople.is(a)&&a.gesture()!=GoodNightPeople.SIT?null:new ActorSeat(7,state.getValue(ClubBlock.FACING));
+        // 0.4.819, He Did It: the kitchen chairs, eight pixels up, for Bea or him sitting in one.
+        if(HeDidItBlock.is(state,HeDidItBlock.Kind.CHAIR))return HeDidIt.is(a)&&a.gesture()==HeDidIt.SIT?new ActorSeat(8,state.getValue(HeDidItBlock.FACING)):null;
         if(LowryBlock.is(state,LowryBlock.Kind.SEAT)||LowryBlock.is(state,LowryBlock.Kind.SEAT_DRIVER))return new ActorSeat(7,state.getValue(LowryBlock.FACING));
         if(state.is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.HOUSEHOLD_FURNITURE.get())){var kind=state.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.KIND);return kind.seat?new ActorSeat(kind.seatHeight,state.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.FACING)):null;}
         if(state.is(LiteraryRegistry.ROADHOUSE.get())){var kind=state.getValue(RoadhouseBlock.KIND);return kind.seat()?new ActorSeat(kind.seatHeight,state.getValue(RoadhouseBlock.FACING)):null;}

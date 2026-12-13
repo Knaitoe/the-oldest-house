@@ -154,6 +154,7 @@ public final class LiteraryVignettes {
         if(place==LabyrinthPlace.NIGHT_COLLECTION&&!NightCollection.dealable(d,p))return false;
         if(place==LabyrinthPlace.GOOD_NIGHT_OUT&&!GoodNightOut.dealable(d,p))return false;
         if(place==LabyrinthPlace.OFF_SEASON&&!OffSeason.dealable(d,p))return false;
+        if(place==LabyrinthPlace.HE_DID_IT&&!HeDidIt.dealable(d,p))return false;
         // 0.4.672: Fallow is not dealt until part 2.
         if(place==LabyrinthPlace.FALLOW&&!Fallow.dealable(d,p))return false;
         // 0.4.707: The list is dealt from ten crossings down, to a reader who has not had night one.
@@ -223,6 +224,7 @@ public final class LiteraryVignettes {
         if(place==LabyrinthPlace.NIGHT_COLLECTION){NightCollection.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.GOOD_NIGHT_OUT){GoodNightOut.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.OFF_SEASON){OffSeason.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
+        if(place==LabyrinthPlace.HE_DID_IT){HeDidIt.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.FALLOW){Fallow.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.THE_LIST){TheList.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.LAST_ORDERS){LastOrders.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
@@ -296,6 +298,8 @@ public final class LiteraryVignettes {
         else if(place==LabyrinthPlace.STOREROOM&&rel.equals(StoreroomSite.LIST)){open(p,place,own,"Source",Storeroom.list(p,own),e.getPos());handled=true;}
         else if(place==LabyrinthPlace.CLOSING_HALL&&rel.equals(ClosingHallSite.DRAWING)){open(p,place,own,"Source",ClosingHallTexts.source(),e.getPos());ClosingHall.drawing(p,b);handled=true;}
         // 0.4.218: the newest poster on the pole is in the reader's own hand, for their own companion.
+        // 0.4.819: the parents' note says "you" to a sitter on their own.
+        else if(place==LabyrinthPlace.HE_DID_IT&&rel.equals(SitterSite.SOURCE)){open(p,place,own,"Source",HeDidItTexts.source(HeDidIt.group(p.server,b).size()<=1),e.getPos());handled=true;}
         else if(place==LabyrinthPlace.REPLACEMENT&&rel.equals(ReplacementSite.POSTER)){open(p,place,own,"Source",ReplacementTexts.source(p.getGameProfile().getName(),own),e.getPos());handled=true;}
         // 0.4.274: the book on the shelf; its opening is the first paper, and after that it opens at its latest page.
         else if(place==LabyrinthPlace.SECOND_PERSON&&rel.equals(SecondPersonSite.BOOK)&&SecondPersonBlock.is(p.serverLevel().getBlockState(e.getPos()),SecondPersonBlock.Kind.BOOK)){if(own.getBoolean("Read_Source"))handled=SecondPerson.book(p,b,own);else{open(p,place,own,"Source",SecondPersonTexts.source(),e.getPos());handled=true;}}
@@ -355,6 +359,7 @@ public final class LiteraryVignettes {
             case NIGHT_COLLECTION->handled=NightCollection.click(p,b,rel,own);
             case GOOD_NIGHT_OUT->handled=GoodNightOut.click(p,b,rel,own);
             case OFF_SEASON->handled=OffSeason.click(p,b,rel,own);
+            case HE_DID_IT->handled=HeDidIt.click(p,b,rel,own);
             case FALLOW->handled=Fallow.click(p,b,rel,own);
             case THE_LIST->handled=TheList.click(p,b,rel,own);
             case LAST_ORDERS->handled=LastOrders.click(p,b,rel,own);
@@ -450,6 +455,7 @@ public final class LiteraryVignettes {
         else if(place==LabyrinthPlace.REPAIR_VISIT){if(RepairVisit.resident(actor))RepairVisit.talk(p,actor,own);}
         else if(place==LabyrinthPlace.GOOD_NIGHT_OUT){if(GoodNightPeople.is(actor))GoodNightOut.talk(p,actor,own);}
         else if(place==LabyrinthPlace.OFF_SEASON){if(OffSeason.is(actor))OffSeason.talk(p,actor,own);}
+        else if(place==LabyrinthPlace.HE_DID_IT){if(HeDidIt.is(actor))HeDidIt.talk(p,actor,own);}
         else if(place==LabyrinthPlace.UNTIL_EVENING){if(LowryPeople.is(actor))LowryPeople.talk(p,actor,own);}
         else if(place==LabyrinthPlace.LAST_SEEN){if(LastSeen.is(actor))LastSeen.talk(p,actor,own);else if(LastSeen.corner(actor))LastSeen.cornerHand(p,actor,own);}
         else if(place==LabyrinthPlace.FALLOW){if(Fallow.is(actor))Fallow.talk(p,actor,own);}
@@ -585,7 +591,7 @@ public final class LiteraryVignettes {
         Sphinx.clearAll();SphinxField.clearAll();SphinxShelf.clearAll();SphinxStair.clearAll();HeaderTanks.clearAll();FuseRooms.clearAll();TraceRooms.clearAll();
         TallyCounterItem.clearAll();LookoutNight.clearAll();WayOut.clearAll();CostumeNight.clearAll();MovieNightCast.clearAll();
     }
-    public static void clearAll(){RepairVisit.clearAll();OtherPlatform.clearAll();NightCollection.clearAll();GoodNightOut.clearAll();OffSeason.clearAll();for(var c:CRAWLS.values())restore(c);CRAWLS.clear();RETURNED.clear();LiteraryMotion.clearAll();HolyRabbit.clearAll();ElkLotEnding.clearAll();ElkDrag.clearAll();MovieNight.clearAll();MarshSupper.clearAll();Drawing.clearAll();Corner.clearAll();BlackCity.clearAll();Kept.clearAll();NotYetMending.clearAll();NotYetTrial.clearAll();LastSeen.clearAll();Fallow.clearAll();TheList.clearAll();LastOrders.clearAll();BikeNight.clearAll();PellHouse.clearAll();LodgingHouse.clearAll();LongerRowan.clearAll();TallGrass.clearAll();GrowingThings.clearAll();LastCrossing.clearAll();Pinehook.clearAll();NurseryToys.clearAll();GhostsSet.clearAll();ClosingHall.clearAll();Storeroom.clearAll();Stillness.clearAll();Line.clearAll();OwnLight.clearAll();Polybius.clearAll();Replacement.clearAll();LastSwimmer.clearAll();PeopleLights.clearAll();PlaceForYou.clearAll();SecondPerson.clearAll();DeerRoad.clearAll();StateRoute.clearAll();Talk.clearAll();SourceMark.clearAll();VacantPossession.clearAll();UntilEvening.clearAll();}
+    public static void clearAll(){RepairVisit.clearAll();OtherPlatform.clearAll();NightCollection.clearAll();GoodNightOut.clearAll();OffSeason.clearAll();HeDidIt.clearAll();for(var c:CRAWLS.values())restore(c);CRAWLS.clear();RETURNED.clear();LiteraryMotion.clearAll();HolyRabbit.clearAll();ElkLotEnding.clearAll();ElkDrag.clearAll();MovieNight.clearAll();MarshSupper.clearAll();Drawing.clearAll();Corner.clearAll();BlackCity.clearAll();Kept.clearAll();NotYetMending.clearAll();NotYetTrial.clearAll();LastSeen.clearAll();Fallow.clearAll();TheList.clearAll();LastOrders.clearAll();BikeNight.clearAll();PellHouse.clearAll();LodgingHouse.clearAll();LongerRowan.clearAll();TallGrass.clearAll();GrowingThings.clearAll();LastCrossing.clearAll();Pinehook.clearAll();NurseryToys.clearAll();GhostsSet.clearAll();ClosingHall.clearAll();Storeroom.clearAll();Stillness.clearAll();Line.clearAll();OwnLight.clearAll();Polybius.clearAll();Replacement.clearAll();LastSwimmer.clearAll();PeopleLights.clearAll();PlaceForYou.clearAll();SecondPerson.clearAll();DeerRoad.clearAll();StateRoute.clearAll();Talk.clearAll();SourceMark.clearAll();VacantPossession.clearAll();UntilEvening.clearAll();}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){crawl(p,false);scale(p,false);HolyRabbit.release(p);RETURNED.remove(p.getUUID());}}
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p)RETURNED.put(p.getUUID(),0);}
     /**
@@ -621,7 +627,9 @@ public final class LiteraryVignettes {
     @SubscribeEvent public static void pearl(EntityJoinLevelEvent e){if(e.getEntity() instanceof ThrownEnderpearl pearl&&pearl.getOwner() instanceof ServerPlayer p&&retreatLocked(p)){e.setCanceled(true);pearl.discard();}}
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void chat(ServerChatEvent e){var p=e.getPlayer();var place=current(p);if(place==LabyrinthPlace.GHOSTS_SET&&p.distanceToSqr(base(p,place).offset(LiteraryRooms.BOOTH).getCenter())<36){var d=LabyrinthData.get(p.server);var own=personal(d,p.getUUID(),place);if(own.getBoolean("Booth")&&!own.contains("Confession")){own.putString("Confession",e.getRawText().substring(0,Math.min(512,e.getRawText().length())));save(d,p.getUUID(),place,own);}}else if(place==LabyrinthPlace.OLD_CABIN)LiteraryCopies.nameSpoken(p,e.getRawText());
         // 0.4.121: what a reader says to the listener is said to him alone, never to the server's chat.
-        else if(place==LabyrinthPlace.CONFESSION){var d=LabyrinthData.get(p.server);var own=personal(d,p.getUUID(),place);if(ConfessionAnswers.heard(p,own,e.getRawText())){e.setCanceled(true);save(d,p.getUUID(),place,own);}}}
+        else if(place==LabyrinthPlace.CONFESSION){var d=LabyrinthData.get(p.server);var own=personal(d,p.getUUID(),place);if(ConfessionAnswers.heard(p,own,e.getRawText())){e.setCanceled(true);save(d,p.getUUID(),place,own);}}
+        // 0.4.819: a yes or a no to Bea is said to her alone.
+        else if(place==LabyrinthPlace.HE_DID_IT){var d=LabyrinthData.get(p.server);var own=personal(d,p.getUUID(),place);if(HeDidIt.heard(p,own,e.getRawText())){e.setCanceled(true);save(d,p.getUUID(),place,own);}}}
     @SubscribeEvent public static void travel(net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre e){if(e.getEntity() instanceof ServerPlayer p&&retreatLocked(p)){p.stopFallFlying();p.stopRiding();}}
     @SubscribeEvent public static void tick(ServerTickEvent.Post event){var server=event.getServer();LiteraryCopies.tick(server);LiteraryCabinChoices.reconcileClosure(server);ElkLotNight.tick(server);if(server.getTickCount()%5!=0)return;GhostsCrew.refresh(server);UsherStory.left(server);
         for(var p:server.getPlayerList().getPlayers()){var place=current(p);if(place!=LabyrinthPlace.HOLY_RABBIT)HolyRabbit.release(p);if(place!=LabyrinthPlace.SLEEPING_KING)KingBreath.leave(p);if(place==null){crawl(p,false);scale(p,false);RETURNED.remove(p.getUUID());continue;}var d=LabyrinthData.get(server);if(RETURNED.containsKey(p.getUUID()))returned(p,place,d);var own=personal(d,p.getUUID(),place);if(!own.getBoolean("Here"))continue;var b=base(p,place);IndianLakeRooms.keepLoaded(p.serverLevel(),b,place);own.putInt("Present",Math.min(72000,own.getInt("Present")+5));own.putInt("ThisVisitTicks",Math.min(72000,own.getInt("ThisVisitTicks")+5));

@@ -109,7 +109,11 @@ public final class Artifacts {
         CANDLE("dare_candle",WitnessAccount.Story.DARE_IN_THE_DARK,"Candle","The dare done. Lit, it shows what hides by not being seen. Twenty minutes of wick."),
         VIAL("dust_vial",WitnessAccount.Story.SILO,"DustVial","The roof, opened. Broken open, it slows and weakens what is near you. Three times."),
         /** The other ending of the family copy (0.4.199): the reader would not leave the house they remembered. */
-        DOOR_KEY("front_door_key",WitnessAccount.Story.FAMILY_COPY,"FrontDoorKey","You would not leave the house they remembered. Carried, any bed in your own world is home: nothing nearby keeps you from sleeping, and you wake mended.");
+        DOOR_KEY("front_door_key",WitnessAccount.Story.FAMILY_COPY,"FrontDoorKey","You would not leave the house they remembered. Carried, any bed in your own world is home: nothing nearby keeps you from sleeping, and you wake mended."),
+        /** He Did It (0.4.819, TheDrawing): the sitter who mostly let Bea have her way keeps her friend. Hung on a wall at home. */
+        DRAWING("the_drawing",WitnessAccount.Story.HE_DID_IT,"TheDrawing","You are in it now, holding his hand. Hung on a wall at home, when your pack is full he carries one more thing for you."),
+        /** He Did It (0.4.819): the sitter who held the line keeps the parents' rules. */
+        BED_BY_EIGHT("bed_by_eight",WitnessAccount.Story.HE_DID_IT,"BedByEight","Her parents' note. Carried, a bed in your own world is not refused you for what is nearby, and in the House the lamps do not go out on you.");
         public final String id,key,line;public final WitnessAccount.Story story;
         Kind(String id,WitnessAccount.Story story,String key,String line){this.id=id;this.story=story;this.key=key;this.line=line;}
         public LabyrinthPlace place(){return LabyrinthPlace.byId(story.id);}
@@ -131,6 +135,8 @@ public final class Artifacts {
             case KEY_TAG->HotelVignette.SETTLED.equals(outcome)||HotelVignette.SIGNED.equals(outcome);
             case PHOTO->"left_when_the_family_asked".equals(outcome);
             case DOOR_KEY->REFUSED.equals(outcome);
+            case DRAWING->HeDidIt.GAVE_IN.equals(outcome);
+            case BED_BY_EIGHT->HeDidIt.HELD.equals(outcome);
             case SCRAWL,BLADE,RECEIPT->!UncannyStories.failed(LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),k.place()));
             default->true;
         };
@@ -331,7 +337,7 @@ public final class Artifacts {
     }
     /** The key: in their own world a bed is not refused them for monsters nearby. */
     @SubscribeEvent(priority=net.neoforged.bus.api.EventPriority.HIGHEST) public static void bed(net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent e){
-        var p=e.getEntity();if(e.getProblem()==Player.BedSleepingProblem.NOT_SAFE&&ownWorld(p)&&carries(p,Kind.DOOR_KEY))e.setProblem(null);
+        var p=e.getEntity();if(e.getProblem()==Player.BedSleepingProblem.NOT_SAFE&&ownWorld(p)&&(carries(p,Kind.DOOR_KEY)||carries(p,Kind.BED_BY_EIGHT)))e.setProblem(null);
     }
     @SubscribeEvent public static void stopping(net.neoforged.neoforge.event.server.ServerStoppingEvent e){STAIRS.clear();}
 

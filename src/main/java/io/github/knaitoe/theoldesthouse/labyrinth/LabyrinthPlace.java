@@ -811,7 +811,10 @@ public enum LabyrinthPlace {
     STARWARD("starward",Kind.RECURRING,274,new BoundingBox(StarwardCourse.WEST,StarwardCourse.BOTTOM,StarwardCourse.NORTH,StarwardCourse.EAST,StarwardCourse.TOP,StarwardCourse.SOUTH),literaryEntry()),
     /** 0.4.814, Off Season (OffSeason, docs/OFF_SEASON_0_4_814.md): a guesthouse by the sea out of season, its hall and corridor and two
      * rooms with two beds each (GuestSite). Dealt from return depth 6; two readers to a house. */
-    OFF_SEASON("off_season",Kind.ONE_SHOT,275,new BoundingBox(GuestSite.WEST,GuestSite.BOTTOM,GuestSite.NORTH,GuestSite.EAST,GuestSite.TOP,GuestSite.SOUTH),literaryEntry());
+    OFF_SEASON("off_season",Kind.ONE_SHOT,275,new BoundingBox(GuestSite.WEST,GuestSite.BOTTOM,GuestSite.NORTH,GuestSite.EAST,GuestSite.TOP,GuestSite.SOUTH),literaryEntry()),
+    /** 0.4.819, He Did It (HeDidIt, docs/HE_DID_IT_0_4_819.md): a family's house on three floors, for an evening minding their
+     * daughter (SitterSite). Dealt from return depth 5; four sitters to a house. */
+    HE_DID_IT("he_did_it",Kind.ONE_SHOT,276,new BoundingBox(SitterSite.WEST,SitterSite.BOTTOM,SitterSite.NORTH,SitterSite.EAST,SitterSite.TOP,SitterSite.SOUTH),literaryEntry());
 
     /** What a place is to the dealer. */
     public enum Kind {

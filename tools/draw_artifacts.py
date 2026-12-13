@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The artifacts of the audit's build 7 (labyrinth/Artifacts.java, docs/ARTIFACTS_0_4_199.md), 16x16, in vanilla's item style: the
-twenty, and the family copy's front-door key for the reader who would not leave.
+twenty, the family copy's front-door key for the reader who would not leave, and He Did It's two (The Drawing, Bed by Eight).
 
 Each icon is drawn pixel by pixel from a grid below, one character a pixel, with its own small palette; '.' is clear.
 Run with python3 from the repository root (--check compares instead of writing). Writes
@@ -400,6 +400,42 @@ ART = {
         '......obBoBbo...',
         '......obbooo....',
         '.......oo.......']),
+    # The Drawing (He Did It, let her have her way): a child's drawing rolled up and tied with a bit of red wool, the crayon showing at the edge.
+    'the_drawing': ({'o': '#4a4236', 'p': '#f2ecdc', 'P': '#d4c9ae', 's': '#b8ab8c', 'r': '#c0392e', 'R': '#8a2420', 'b': '#3a52a8', 'y': '#e2b630'}, [
+        '................',
+        '................',
+        '..........ooo...',
+        '.........opsPo..',
+        '........opsosPo.',
+        '.......opPssPo..',
+        '......opppPPo...',
+        '.....orppPPo....',
+        '....orrrPPo.....',
+        '...opprRRo......',
+        '..opbpPRoR......',
+        '.oppyPPo.rR.....',
+        '.opbPPo...r.....',
+        '.opPPo..........',
+        '.oooo...........',
+        '................']),
+    # Bed by Eight (He Did It, kept to the note): the parents' note, folded once, "Bed by 8" in an adult's hand.
+    'bed_by_eight': ({'o': '#5a5246', 'p': '#f4f0e4', 'P': '#d8d0bc', 'k': '#34364e', 'f': '#cdc4ac'}, [
+        '................',
+        '................',
+        '..oooooooooooo..',
+        '..opppppppppPo..',
+        '..opkppppkppPo..',
+        '..opkkpkkkppPo..',
+        '..opkkkpkkppPo..',
+        '..offffffffffo..',
+        '..opkpppppkpPo..',
+        '..opkppppkpkPo..',
+        '..opkkkpppkpPo..',
+        '..opkkpkpkpkPo..',
+        '..opppkpppkpPo..',
+        '..opppppppppPo..',
+        '..oooooooooooo..',
+        '................']),
 }
 HELD = {'broken_blade'}
 

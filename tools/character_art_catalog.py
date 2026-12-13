@@ -63,7 +63,7 @@ def entry(name,logical):
 
 
 def entries():
-    rows=[entry('backseat_stowaway',64)]+[entry(name,look.logical) for name,look in sorted(LOOKS.items()) if not name.startswith(('literary_cold_','literary_lowry_','literary_paw_','literary_longer_','literary_movie_','literary_costume_','literary_hollow_','literary_winter_','literary_usher_','literary_closing_','literary_polybius_','literary_replacement','literary_swimmer_','literary_vacant_','literary_pitt_','literary_window_','literary_night_','literary_people_','literary_place_','literary_truant','literary_flat_','literary_supper_','literary_kitchen_','literary_marsh_','literary_grass_','literary_crossing_','literary_pinehook_','literary_drawing_','literary_corner_','literary_kept_','literary_orders_','literary_drisking_','literary_bike_','literary_calder_','literary_pell_','literary_lodging_','literary_king','literary_notyet_','literary_wax_','literary_lastseen_','literary_fallow_','literary_list_','literary_repair_','literary_collection_','literary_goodnight_','literary_offseason_'))]
+    rows=[entry('backseat_stowaway',64)]+[entry(name,look.logical) for name,look in sorted(LOOKS.items()) if not name.startswith(('literary_cold_','literary_lowry_','literary_paw_','literary_longer_','literary_movie_','literary_costume_','literary_hollow_','literary_winter_','literary_usher_','literary_closing_','literary_polybius_','literary_replacement','literary_swimmer_','literary_vacant_','literary_pitt_','literary_window_','literary_night_','literary_people_','literary_place_','literary_truant','literary_flat_','literary_supper_','literary_kitchen_','literary_marsh_','literary_grass_','literary_crossing_','literary_pinehook_','literary_drawing_','literary_corner_','literary_kept_','literary_orders_','literary_drisking_','literary_bike_','literary_calder_','literary_pell_','literary_lodging_','literary_king','literary_notyet_','literary_wax_','literary_lastseen_','literary_fallow_','literary_list_','literary_repair_','literary_collection_','literary_goodnight_','literary_offseason_','literary_hedidit_'))]
     for i,name in enumerate(['walter','ruth','will','sergeant','messenger']):
         rows.append({'name':'literary_paw_'+name,'logical':128,'model':'literary','role':'STRANGER','number':0,'phase':9+i})
     # Movie Night (0.4.102): the lake's audience on stranger phases fourteen to twenty.
@@ -151,6 +151,11 @@ def entries():
     # 0.4.814, Off Season: Mrs. Penrose and the thing in the spare bed, on three hundred and seventy-three and seventy-four.
     rows.append({'name':'literary_offseason_landlady','logical':128,'model':'literary','role':'STRANGER','number':0,'phase':373})
     rows.append({'name':'literary_offseason_linen','logical':128,'model':'literary','role':'STRANGER','number':0,'phase':374})
+    # He Did It: Bea, plain, scowling and smiling, on three hundred and seventy-five (her mark picks the sheet), and her friend, the drawing
+    # brought to life, on seventy-six.
+    for name in ('bea','bea_scowl','bea_smile'):
+        rows.append({'name':'literary_hedidit_'+name,'logical':128,'model':'literary','role':'STRANGER','number':0,'phase':375})
+    rows.append({'name':'literary_hedidit_friend','logical':128,'model':'literary','role':'STRANGER','number':0,'phase':376})
     # 0.4.663, Not Yet: the three the machine has mended too often, lying in its long room, on two hundred and forty to forty-two.
     for name,phase in (('ines',240),('bram',241),('odile',242)):
         rows.append({'name':'literary_notyet_'+name,'logical':128,'model':'literary','role':'STRANGER','number':0,'phase':phase})

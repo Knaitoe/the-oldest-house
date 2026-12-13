@@ -761,6 +761,24 @@
   "limbs": 1,
   "shoulders": 1
  },
+ "literary_hedidit_bea": {
+  "depth": 1.16,
+  "height": 0.95,
+  "limbs": 1.1,
+  "shoulders": 1.1
+ },
+ "literary_hedidit_bea_scowl": {
+  "depth": 1.16,
+  "height": 0.95,
+  "limbs": 1.1,
+  "shoulders": 1.1
+ },
+ "literary_hedidit_bea_smile": {
+  "depth": 1.16,
+  "height": 0.95,
+  "limbs": 1.1,
+  "shoulders": 1.1
+ },
  "literary_hollow_ghost_b": {
   "depth": 1,
   "height": 0.94,

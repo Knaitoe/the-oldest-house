@@ -144,6 +144,7 @@ public final class StairCompany {
             figure("the tenant from Weir Terrace",S,RepairVisit.RESIDENT,Story.REPAIR_VISIT),
             // 0.4.814: Mrs. Penrose, from the guesthouse by the sea.
             figure("the landlady of a guesthouse by the sea",S,OffSeason.LANDLADY,Story.OFF_SEASON),
+            figure("a little girl who says her friend did it",S,HeDidIt.BEA,Story.HE_DID_IT),
             // 0.4.810: Ruth in her green dress, from the social club.
             figure("a woman in a green dress from the social club",S,GoodNightPeople.RUTH,Story.GOOD_NIGHT_OUT),
             // 0.4.809: a collector in his high-visibility jacket, from the street at night.

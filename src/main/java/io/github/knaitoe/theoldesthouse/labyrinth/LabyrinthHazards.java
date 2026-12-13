@@ -329,7 +329,8 @@ public final class LabyrinthHazards {
                 }
                 BlockPos pos = cursor.immutable();
                 long born = SINK_LIGHTS.computeIfAbsent(pos, p -> now);
-                if (now - born >= 240L) {
+                // 0.4.819: lamps do not go out on a reader carrying Bed by Eight from He Did It.
+                if (now - born >= 240L && !bedByEightNear(level, pos)) {
                     level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
                     SINK_LIGHTS.remove(pos);
                     level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 0.7F);
@@ -355,6 +356,12 @@ public final class LabyrinthHazards {
                 player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 35, 0, true, false, false));
             }
         }
+    }
+
+    /** A reader carrying their own Bed by Eight within five blocks of a light: it stays lit for them. */
+    static boolean bedByEightNear(ServerLevel level, BlockPos light) {
+        for (ServerPlayer p : level.players()) if (p.isAlive() && light.distToCenterSqr(p.position()) <= 25.0D && Artifacts.carries(p, Artifacts.Kind.BED_BY_EIGHT)) return true;
+        return false;
     }
 
     private static void tickMovingThreshold(ServerLevel level, BlockPos origin, long now) {
