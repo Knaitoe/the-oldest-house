@@ -121,4 +121,50 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_prologue") public static void prologueDone(ServerLevel l){close();}
+
+    @GameTest(template="empty",batch="people_day",timeoutTicks=6000)
+    public static void theFirstPullIsHeardAtTheDeskAndTheRecordSaysWhetherMarkWentDown(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_desk",P);var b=f.base(P);var l=f.level(P);
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.FIRST_DAY))
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&k!=null&&k.phase()==PeopleLights.KELLY_CHAIR&&PeopleLightsSite.runnerLaid(l,b),"the first finished day: Kelly on the couch, the runner down");})
+            // On the stair, looking east over its rail and down into the well (yaw 270 faces east; a positive pitch looks down).
+            .thenExecute(()->{at(f,p,-3.5,2,-7.5,270,25);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("LookedOverTheRail"),"looking down the well on the way up is counted"))
+            .thenExecute(()->{at(f,p,2.5,PeopleLightsSite.STUDY,-14.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.DESK_CHAIR),"Mark sits down to work");})
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_DRAG,"her wheels stop; the pull starts");})
+            .thenExecute(()->{at(f,p,-.5,0,-10.5,0,0);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("WentDownForTheFirstPull"),"down for the first pull: I didn't want to wake you"))
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_CHAIR,"back on the couch");})
+            .thenExecute(()->{h.assertTrue(click(f,p,PeopleLightsSite.RUNNER_CELLS.get(3))&&!PeopleLightsSite.runnerLaid(l,b)&&p.getMainHandItem().is(PeopleLightsRegistry.CARRIED.get())&&f.own(p,P).getBoolean("RolledTheRunner"),"the runner rolled and on his shoulder");
+                at(f,p,11.5,PeopleLightsSite.YARD,-15.5,0,0);})
+            .thenWaitUntil(()->h.assertTrue(!p.getMainHandItem().is(PeopleLightsRegistry.CARRIED.get()),"set down in the garage"))
+            .thenExecute(()->{PeopleLights.skip(b,PeopleLights.BEAT);at(f,p,.5,0,-8.5,0,0);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_NIGHT&&f.own(p,P).getBoolean("CameWhenCalled"),"lunch, when called"))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_day") public static void dayDone(ServerLevel l){close();}
+
+    @GameTest(template="empty",batch="people_night",timeoutTicks=6000)
+    public static void theNightRoundBitesAndTheBloodIsGoneByMorning(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_night",P);var b=f.base(P);var l=f.level(P);
+        // A server-side reader cannot walk after her, so while this is set the test keeps them at her side each tick.
+        boolean[] following={false};h.onEachTick(()->{var k=PeopleLights.kellyActor(l,b);if(following[0]&&k!=null)at(f,p,k.getX()-b.getX()+.8,0,k.getZ()-b.getZ(),0,0);});
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.FIRST_NIGHT))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.asleep(p),"wine; bed; dark"))
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(!PeopleLights.asleep(p)&&k!=null&&k.phase()==PeopleLights.KELLY_DRAG,"woken to her side empty and the pull from the kitchen");})
+            .thenExecute(()->{var k=PeopleLights.kellyActor(l,b);at(f,p,k.getX()-b.getX()+.8,0,k.getZ()-b.getZ(),0,0);following[0]=true;})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("FollowedHer"),"following her is counted"))
+            .thenWaitUntil(()->h.assertTrue(PeopleLightsSite.streakStage(l,b,PeopleLightsSite.STREAKS.get(0))>=0,"on the second pass her thighs leave streaks"))
+            .thenExecute(()->{following[0]=false;var s=PeopleLightsSite.STREAKS.get(0);at(f,p,s.getX()+.5,0,s.getZ()+.5,0,0);p.setShiftKeyDown(true);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("RubbedTheBlood")&&PeopleLightsSite.streakStage(l,b,PeopleLightsSite.STREAKS.get(0))==1,"sat by a streak: rubbed larger"))
+            .thenExecute(()->{p.setShiftKeyDown(false);p.setHealth(1.5F);var k=PeopleLights.kellyActor(l,b);at(f,p,k.getX()-b.getX(),0,k.getZ()-b.getZ()+1,0,0);
+                h.assertTrue(PeopleLights.talk(p,k)&&f.own(p,P).getBoolean("WasBitten")&&p.getHealth()>=1F&&p.isAlive(),"touched, she bites: one heart, never the last one");
+                PeopleLights.skip(b,PeopleLights.ROUND_LENGTH);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.STAN_MORNING,"she pulls herself back into bed; morning"))
+            .thenExecute(()->h.assertTrue(PeopleLightsSite.streakStage(l,b,PeopleLightsSite.STREAKS.get(0))==-1&&!f.own(p,P).getBoolean("LayThere"),"the tile is clean; he did not lie there"))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_night") public static void nightDone(ServerLevel l){close();}
 }

@@ -33,16 +33,17 @@ public final class PeopleLightsTexts {
     public static final String N_WHERE_I_WAS="I was up in the loft, listening to a squirrel chatter.";
     public static final String N_WHY_UP_THERE="\"Why way the hell up there?\" he said to me, in the hallway, and I shrugged.";
     public static final String N_FINISHED="But the house, our house. It's finished, now. It's ours.";
-    public static final String N_DIVIDED="The house was divided now, her floor and mine, and a house divided against itself, I was finding out, was fine. Can stand forever.";
+    public static final String N_DIVIDED="The house was divided now, her floor and mine, and a house divided against itself, I was finding out, was fine.";
     public static final String N_CAN_STAND="Can stand forever.";
     public static final String N_FEAR="for fear that she'd look over at me";
     public static final String N_STEELED="On the stairs I steeled myself not to look to either side, "+N_FEAR+".";
     public static final String N_SURFACES="I could hear which room she was in: the big tiles of the foyer, the boards of the living room, the little tiles of the kitchen, and the runner in the hall, which was almost nothing.";
     public static final String N_WHEELS_STOP="Her wheels stopped. Something else started: pull, pull, breathe.";
     public static final String N_LEG="A side view of a leg on the foyer floor.";
-    public static final String N_BACK_UP="She pulled herself back up onto the couch, hauled each leg up after her, and unpaused her show, "+"and probably not for the first time.";
+    public static final String N_BACK_UP="She pulled herself back up onto the couch, hauled each leg up after her, and unpaused her show,";
     public static final String N_NOT_FIRST="and probably not for the first time.";
     public static final String N_RUNNER="I carried it out over my shoulder like a body, and put it in the garage.";
+    public static final String N_WINE="Two glasses of wine at the table, hers left half full, and up to bed in the finished house.";
     public static final String N_LEFT_SIDE="my left side of the bed, it's not jinxed now.";
     public static final String N_LEFT_SIDE_FULL="I lay down on the left, "+N_LEFT_SIDE;
     public static final String N_STREAKS="On the second pass her thighs left streaks on the tile.";
@@ -124,6 +125,7 @@ public final class PeopleLightsTexts {
     public static final String C_TALKING_TO_MARK="He's talking to Mark.";
     public static final String C_NOBODY="Nobody is there.";
     public static final String C_RIGHT_THERE="She is standing right there.";
+    public static final String C_PHONE_IDLE="The kitchen phone, on the wall at a height someone sitting can reach.";
 
     /** Stan's check, written on the porch and left on the kitchen table under the coffee pot: the room's source. */
     public static ItemStack source(){
