@@ -17,7 +17,7 @@ history.
   shuts and locks.
 - **The people.** Kelly (an actor in her chair, on the floor, in the bed), Stan (tool belt on, at the foyer and on the porch), the deer
   by his truck at the lot's edge (a goat standing still), and the other: a standing Kelly, dark, who is never where Mark is looking.
-- **Three kinds of line, all in chat.** Narration, dark grey italic, is Mark's confession in the story's register ("It's my fault, what
+- **Three kinds of line, all in chat.** Narration, dark gray italic, is Mark's confession in the story's register ("It's my fault, what
   happened to Kelly."). Speech is "Kelly: ..." and "Stan: ...", and "Mark: ..." once the reader has chosen it from a menu. Cues on the
   action bar say what the reader can do here ("The bucket. Set it at the edge."). The reader keeps their own skin and name; Kelly and
   Stan call them Mark.
@@ -43,7 +43,8 @@ in through the front door. Stages, in order, with what is counted. Every counted
    with straws. Right-click a drink at the edge: Mark lies bellydown and the drop falls three storeys to the sawdust (`DroppedStraws`).
    Set the bucket at the edge for a railing, the car's lighter rattling in it once (`SetTheBucket`; Kelly says "Railing first" until it
    is). A reader who goes over the open edge lands in the sawdust unharmed, hears "But that's not how any of it went," and walks back
-   up (`WentOverTheEdge`). Right-click the mattress: Mark lies on the left, and the night passes in ten seconds of dark.
+   up (`WentOverTheEdge`). Right-click the mattress: Mark lies on the left, and the night passes in ten seconds of dark. With the
+   bucket set and the mattress left alone for two minutes, he lies down anyway.
 3. **The morning after (the wound).** Sun in his eyes, the bucket on its side, Kelly's half of the mattress empty, and a squirrel's
    chatter from the foot of the stair. The house counts the seconds from waking to the first step onto the stair (`GotUpAfter`): "I'm
    thinking it took her between three and four seconds to reach the concrete." At the foyer, Kelly face down in the sawdust, the
@@ -77,7 +78,8 @@ in through the front door. Stages, in order, with what is counted. Every counted
    gauze is on Mark's hand if he was bitten. Stan's check is on the kitchen table from here: the room's source, there in both endings.
 7. **The second day (the trade).** The spot on the right hip, coarse, hairless, is narration; a slow heartbeat on the action bar when
    Mark stands still. Right-click the spare wheelchair at the top of the stair and Mark sits in it, steered by walking
-   (`SatInHerChair`). Roll it to the lip. Each right-click while riding is a push toward the edge; the chair rocks and the narration
+   (`SatInHerChair`; it stands wherever it was last got out of, and is sat in there). Roll it to the lip. At the lip, and only there,
+   each right-click while riding is a push toward the edge; the chair rocks and the narration
    makes the deal: "all it had to do was let me misjudge once" (`RockedAtTheLip`). On the push that would go over, something hauls the
    chair back a block, the ladder in the storeroom creaks with a body climbing it, and Mark throws up (`PushedPast`). Any reader can
    sit and is hauled back the same way; only Mark's rocking is the trade. Late lunch: "Just one more night. We'll call him in the
@@ -127,7 +129,10 @@ know what I was afraid of."
   the maintenance, the chair at the lip.
 - Companions see the other plainly whenever she is out: behind Mark's chair while he rocks it, at the loft rail all the last evening.
   Mark never sees her except the second he looks up from the couch (`LiteraryActor.broadcastToPlayer`, the mod's per-scene visibility
-  rule). They can tell him; the house does not.
+  rule; she is spawned afresh at the look-up and at its end, since what each reader is sent is decided when she appears). They can
+  tell him; the house does not. A companion's account says which they saw: behind his chair (`SawBehindTheChair`) or at the rail.
+- A reader who joins an evening without having finished one starts with a clean record: nothing from an earlier, abandoned evening
+  is told as this one's. A reader of the first build keeps a guest's Witness line for their old outcome.
 - The three darks take every reader inside: each is put to sleep and set down at the matching place, and the house is rebuilt around
   them all. On the last night everyone inside is put in the bedroom and the door shuts on all of them. In the final morning only Mark's
   legs go and only Mark leaves by the window; companions take the stairs to the garage.

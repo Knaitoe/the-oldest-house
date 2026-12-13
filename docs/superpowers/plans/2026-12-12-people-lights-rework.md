@@ -13,14 +13,14 @@
 ## Global Constraints
 
 - Same slot (160), same place id, same Witness story key `people_lights` in pool `understanding`, same bounds `(-16,-3,-31,17,15,0)`. No new advancements; the existing one reworded through `tools/generate_advancements.py`.
-- Speech in chat as `who: said` (grey name, white words); narration dark grey italic in chat; cues grey italic on the action bar. First person, past tense for narration. Every quoted line in the spec is used exactly once.
+- Speech in chat as `who: said` (gray name, white words); narration dark gray italic in chat; cues gray italic on the action bar. First person, past tense for narration. Every quoted line in the spec is used exactly once.
 - American spelling, plain words, they/them. No mention of models or assistants anywhere, including commit messages and file names.
 - The reader keeps their own skin and name; Kelly and Stan call them Mark.
 - Nothing lethal: the bite does `2.0F` damage (one heart). Fall damage inside the house is cancelled.
 - Only the walk in and the bucket gate the story. Every other beat times out between 1800 and 3600 ticks (90 s to 3 min).
 - Copyable per reader (already in `SceneInstances.COPYABLE`); readers together share one Evening; reset after `EMPTY_RESET=100` ticks (5 s) empty.
-- One gradle run at a time. Test command pattern: `rm -rf run/world; timeout 1500 gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_selected -PgameTestMethods=PeopleLightsTests#<name> -PgameTestHeap=3500m --no-daemon --console=plain -Dorg.gradle.jvmargs=-Xmx1g > /tmp/claude-0/-home-user/22b1ef0a-4cc7-5154-910c-d303b14400a6/scratchpad/pl.log; grep -E "passed|failed|FAILED|required tests" /tmp/claude-0/-home-user/22b1ef0a-4cc7-5154-910c-d303b14400a6/scratchpad/pl.log | tail -5`. Compile check: `gradle compileJava --no-daemon --console=plain -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | grep -E "error|BUILD"`.
-- Commits: `git -c user.name=Knaitoe -c user.email=91229993+Knaitoe@users.noreply.github.com commit`, no trailers of any kind. Push to `claude/awesome-euler-cbl1r2`. Never a PR, never a force-push.
+- One gradle run at a time. Test command pattern: `rm -rf run/world; timeout 1500 gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_selected -PgameTestMethods=PeopleLightsTests#<name> -PgameTestHeap=3500m --no-daemon --console=plain -Dorg.gradle.jvmargs=-Xmx1g > $S/pl.log grep -E "passed|failed|FAILED|required tests" $S/pl.log | tail -5`. Compile check: `gradle compileJava --no-daemon --console=plain -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | grep -E "error|BUILD"`.
+- Commits: `git -c user.name=Knaitoe -c user.email=91229993+Knaitoe@users.noreply.github.com commit`, no trailers of any kind. Push to the candidate branch. Never a PR, never a force-push.
 - Tools must keep passing: `python3 tools/draw_people_lights_art.py --check`, `python3 tools/generate_people_lights_audio.py --check`, `python3 tools/generate_advancements.py --check`.
 - `ArchitectureTests` line 509 still holds on a fresh build: boards at `(4,-1,-8)`, large tile at `(0,-1,-8)`, NEWEL at `NEWEL`, RAILING at `(0,LOFT,-12)`, runner laid, mirror high, CASE at `CASE_AT`. So `LiteraryRooms.build` builds the **finished** house; the Evening unfinishes it at its first tick and finishes it again at stage 3 and on reset.
 - The existing test helper `LiteraryTests.Fixture` (in `gametest/LiteraryTests.java`) is used as the old `PeopleLightsTests` used it: `fixture(h)`, `f.player(name,P)`, `f.base(P)`, `f.level(P)`, `f.own(p,P)`, `f.data()`, `f.chunks.hold`, `at(f,p,x,y,z,yaw,pitch)`, `click(f,p,rel)`, `choose(h,p,slot,what)`, `book(p,needle)`, `lot(b)`.
@@ -655,7 +655,7 @@ Expected: all pass.
 ```bash
 git add docs/PEOPLE_LIGHTS_0_4_817.md docs/PEOPLE_LIGHTS_0_4_253.md docs/DESIGN_DOCUMENT.md docs/VIGNETTE_RELEASE_CHECKLIST.md
 git -c user.name=Knaitoe -c user.email=91229993+Knaitoe@users.noreply.github.com commit -m "After the People Lights Have Gone Off (0.4.817): the reader is Mark"
-git push -u origin claude/awesome-euler-cbl1r2
+git push -u origin <the candidate branch>
 ```
 
 Then watch CI on the pushed head (`gh api "repos/Knaitoe/the-oldest-house/commits/<sha>/check-runs?per_page=100"`), rerunning failed jobs once if a job fails on a registry rate limit, and fixing code failures by TDD.

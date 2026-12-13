@@ -143,21 +143,29 @@ public final class PeopleLightsTexts {
         return HouseWriting.book("Stan's check","Stan",pages);
     }
 
-    /** The Witness pool line for an outcome. */
+    /** The Witness pool line for an outcome; a reader of the first build of this house, a guest in it, keeps a guest's line. */
     public static String witness(String outcome){
-        return "sold".equals(outcome)?"I was Mark. I slept through it. The second time I heard her I got up, and in the morning I picked up the phone."
-            :"I was Mark. I slept through it. Then I was awake for it and still did nothing. The house offered me a trade and I called it love.";
+        return switch(outcome){
+            case "sold"->"I was Mark. I slept through it. The second time I heard her I got up, and in the morning I picked up the phone.";
+            case "left_together"->"I was a guest in the house. They called Stan together, and went out to him through the garage.";
+            case "shared_the_downstairs"->"I was a guest in the house. They stayed, but not the way they had been. Mark brought his work down.";
+            case "gave_them_the_night"->"I was a guest in the house. They wanted one more night, and I gave it to them and left.";
+            case "one_more_night"->"I was a guest in the house. They wanted one more night. I stayed, and in the morning his legs were numb.";
+            default->"I was Mark. I slept through it. Then I was awake for it and still did nothing. The house offered me a trade and I called it love.";
+        };
     }
+    static boolean guest(String outcome){return switch(outcome){case "left_together","shared_the_downstairs","gave_them_the_night","one_more_night"->true;default->false;};}
     /** What the reader sees in the corner of their screen when it is over. */
     public static String ended(String outcome){
         return "sold".equals(outcome)?"Stan's truck, and the house behind you with the lights on and nobody in it.":"The garage's back door. You get there on your hands.";
     }
     /** The account, in Mark's words, from what the reader did and did not do; a companion's, in theirs. */
     public static String afterwards(String reader,CompoundTag own){
-        boolean sold="sold".equals(own.getString("Outcome"));
+        var outcome=own.getString("Outcome");boolean sold="sold".equals(outcome);
+        if(guest(outcome))return "I was a guest in the house, before it was Mark's to answer for. "+witness(outcome).substring("I was a guest in the house. ".length());
         if("companion".equals(own.getString("Role"))){
             var c=new StringBuilder("I was in the house with him. ");
-            c.append(own.getBoolean("SawTheOther")?"She stood behind his chair the whole time he rocked it. I said so. He didn't turn round. ":"I never saw what he was listening to. ");
+            c.append(own.getBoolean("SawBehindTheChair")?"She stood behind his chair the whole time he rocked it. I said so. He didn't turn round. ":own.getBoolean("SawTheOther")?"I saw her standing at the loft rail. I said so. He never looked. ":"I never saw what he was listening to. ");
             c.append(sold?"He sold.":"He stayed. His legs went in the night, and I took the stairs.");
             return c.toString();
         }
@@ -170,8 +178,8 @@ public final class PeopleLightsTexts {
         if(own.getBoolean("WentOverTheEdge"))t.append("I went over the edge myself, to see. ");
         if(own.getBoolean("LookedOverTheRail"))t.append("On the stair I looked down the well. ");
         if(own.getBoolean("SawFromTheRail"))t.append("From the rail I watched her pull herself across the tile. ");
-        t.append(own.getBoolean("WentDownForTheFirstPull")?"The first time I heard her I went down. ":"I stayed at the desk. ");
-        t.append(own.getBoolean("RolledTheRunner")?"I rolled the runner up and carried it out to the garage. ":"I left the runner down. ");
+        if(own.getBoolean("WentDownForTheFirstPull"))t.append("The first time I heard her I went down. ");else if(!own.getBoolean("SoldBeforeThePull"))t.append("I stayed at the desk. ");
+        if(own.getBoolean("RolledTheRunner"))t.append("I rolled the runner up and carried it out to the garage. ");else if(!own.getBoolean("SoldBeforeThePull"))t.append("I left the runner down. ");
         if(own.getBoolean("CameWhenCalled"))t.append("When she called me to lunch I came. ");
         if(own.getBoolean("LayThere"))t.append("The second night I lay there and listened. ");
         if(own.getBoolean("FollowedHer"))t.append("I followed her round the ground floor in the dark. ");
@@ -184,10 +192,8 @@ public final class PeopleLightsTexts {
             case "take_care"->t.append("To his offer I said, \"").append(M_TAKE_CARE).append("\" ");
             default->{}
         }
-        if(!own.getBoolean("SoldBeforeTheOffer")){
-            t.append(own.getBoolean("LiedAtBreakfast")?"At breakfast I lied to her about her father. ":"I told her the truth, and she said happy birthday. ");
-            t.append(own.getBoolean("SatInHerChair")?"I sat in her chair. ":"I never sat in her chair. ");
-        }
+        if(!own.getBoolean("SoldBeforeTheOffer"))t.append(own.getBoolean("LiedAtBreakfast")?"At breakfast I lied to her about her father. ":own.getBoolean("TruthAtBreakfast")?"I told her the truth, and she said happy birthday. ":"She asked what her father was doing here, and I never answered. ");
+        if(own.getBoolean("SecondDay"))t.append(own.getBoolean("SatInHerChair")?"I sat in her chair. ":"I never sat in her chair. ");
         if(own.getBoolean("RockedAtTheLip"))t.append("At the lip of the stair I rocked it. ");
         if(own.getBoolean("PushedPast"))t.append("I took the push that would have gone over. ");
         if(own.getBoolean("DidTheMaintenance"))t.append("I did the maintenance. ");
@@ -196,7 +202,7 @@ public final class PeopleLightsTexts {
         if(sold){
             t.append(own.getBoolean("SoldBeforeThePull")?"I sold before I'd heard anything. I don't know what I was afraid of. ":"The second time I heard her I got up, and in the morning I picked up the phone. ");
             t.append(N_NOT_COUNTRY).append(' ').append(N_SOLD_LAST);
-            if(own.getBoolean("WentDownForTheFirstPull")&&own.getBoolean("FollowedHer")&&!own.getBoolean("LiedAtBreakfast"))t.append(" I did everything a husband does. I still don't have a lighter in my car.");
+            if(own.getBoolean("WentDownForTheFirstPull")&&own.getBoolean("FollowedHer")&&own.getBoolean("TruthAtBreakfast"))t.append(" I did everything a husband does. I still don't have a lighter in my car.");
         }
         else t.append(String.join(" ",N_CLOSING));
         return t.toString();

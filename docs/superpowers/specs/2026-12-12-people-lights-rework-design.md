@@ -45,7 +45,7 @@ whole time.
   stranger phases, `SceneInstances` copies, `WitnessAccount` stories and pools, `SceneFootpaths.walk`.
 - American spelling, plain words, they/them. No mention of models or assistants anywhere.
 - One gradle run at a time. Tests under `the_oldest_house_selected`, named `PeopleLightsTests#...`.
-- Speech stays in chat as "who: said" (the owner's rule for this story). Narration is dark grey italic stage lines.
+- Speech stays in chat as "who: said" (the owner's rule for this story). Narration is dark gray italic stage lines.
 - The advancement generator and the art tools' `--check` modes must still pass; lang and advancements go through
   `tools/generate_advancements.py`.
 
@@ -68,11 +68,11 @@ Open decision, settled by the owner's delegation: selling is a real way out (see
 
 Three kinds of line, all in chat:
 
-- **Narration**, dark grey italic, first person, past tense, Mark's confession: "It's my fault, what happened to Kelly." These lines
+- **Narration**, dark gray italic, first person, past tense, Mark's confession: "It's my fault, what happened to Kelly." These lines
   are written in the story's register and never explain the game.
 - **Speech**, "Kelly: ..." and "Stan: ...". The reader's own speech appears as "Mark: ..." once they have chosen it from a menu
   (the existing menu mechanism, right-click on the person or the thing).
-- **Cues**, grey italic on the action bar, for what the reader can do here: "The bucket. Set it at the edge."
+- **Cues**, gray italic on the action bar, for what the reader can do here: "The bucket. Set it at the edge."
 
 The reader keeps their own skin and name. Kelly and Stan call them Mark. The account is written as Mark's.
 

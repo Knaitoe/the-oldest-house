@@ -32,7 +32,17 @@ public final class PeopleLightsChair extends Entity {
     public BlockPos base(){return entityData.get(BASE);}
     public int pushes(){return pushes;}
     private Vec3 rel(Vec3 at){var b=base();return at.subtract(b.getX(),b.getY(),b.getZ());}
-    private static boolean inLipColumn(Vec3 r){return r.x>=-4.6&&r.x<-2.4;}
+    private static boolean inLipColumn(Vec3 r){return r.x>=-4.6&&r.x<-1.4;}
+    /** At the lip of the stair: in its column, at the edge the walk stops at. Only here does a push rock the chair. */
+    public boolean atLip(){var r=rel(position());return inLipColumn(r)&&r.z>=LIP_Z-.05;}
+    /** Floor under all four corners of the seat: the chair never hangs over the well, the stair or the rail's end. */
+    private boolean grounded(Vec3 target){for(double dx:new double[]{-.3,.3})for(double dz:new double[]{-.3,.3}){var at=BlockPos.containing(target.x+dx,target.y-.5,target.z+dz);if(level().getBlockState(at).getCollisionShape(level(),at).isEmpty())return false;}return true;}
+    /** The chair block goes down where the chair stopped, facing the way it faced, if that cell is free with a floor under it; otherwise back at its spot by the stair head. */
+    private void putDown(){
+        if(!(level() instanceof ServerLevel l))return;var at=blockPosition();var below=at.below();
+        if((l.getBlockState(at).isAir()||l.getBlockState(at).canBeReplaced())&&!l.getBlockState(below).getCollisionShape(l,below).isEmpty()){l.setBlock(at,PeopleLightsBlock.of(PeopleLightsBlock.Kind.CHAIR,Direction.fromYRot(getYRot())),3);return;}
+        var spare=base().offset(PeopleLightsSite.SPARE_CHAIR);if(l.getBlockState(spare).isAir())l.setBlock(spare,PeopleLightsBlock.of(PeopleLightsBlock.Kind.CHAIR,Direction.SOUTH),3);
+    }
 
     /** A reader sits in the chair block at a spot: the block goes, the chair stands in its place facing a way, and the reader rides it. Null, and nothing changes, if no chair stands there. */
     @Nullable public static PeopleLightsChair sit(ServerPlayer p,BlockPos b,BlockPos at,Direction facing){
@@ -46,24 +56,23 @@ public final class PeopleLightsChair extends Entity {
     }
     /** The rider gets up: the chair block stands where the chair stopped, facing the way it faced. */
     public void stand(ServerPlayer p){
-        if(p.getVehicle()==this)p.stopRiding();ejectPassengers();
-        if(level() instanceof ServerLevel l){var at=blockPosition();if(l.getBlockState(at).isAir()||l.getBlockState(at).canBeReplaced())l.setBlock(at,PeopleLightsBlock.of(PeopleLightsBlock.Kind.CHAIR,Direction.fromYRot(getYRot())),3);}
-        discard();
+        if(p.getVehicle()==this)p.stopRiding();ejectPassengers();putDown();discard();
     }
-    /** A push toward the stair: so far along the way the chair faces, never past the lip's limit. */
+    /** A push toward the stair, from the lip's column only: so far along the way the chair faces, never past the lip's limit, never off the floor. */
     public void push(double blocks){
+        if(!inLipColumn(rel(position())))return;
         var yaw=Math.toRadians(getYRot());var along=new Vec3(-Math.sin(yaw),0,Math.cos(yaw)).scale(blocks);
-        var target=position().add(along);var r=rel(target);
-        if(inLipColumn(r)&&r.z>PUSHED_Z)target=new Vec3(target.x,target.y,base().getZ()+PUSHED_Z);
-        if(PeopleLightsSite.onStudy(rel(target))){setPos(target);pushes++;}
+        var target=position().add(along);var r=rel(target);if(!inLipColumn(r))return;
+        if(r.z>PUSHED_Z)target=new Vec3(target.x,target.y,base().getZ()+PUSHED_Z);
+        if(PeopleLightsSite.onStudy(rel(target))&&grounded(target)&&level().noCollision(this,getBoundingBox().move(target.subtract(position())))){setPos(target);pushes++;}
     }
     /** Something hauls the chair a block back, north, away from the edge. */
-    public void haulBack(){var target=position().add(0,0,-1);if(PeopleLightsSite.onStudy(rel(target)))setPos(target);pushes=0;}
+    public void haulBack(){var target=position().add(0,0,-1);if(PeopleLightsSite.onStudy(rel(target))&&grounded(target))setPos(target);pushes=0;}
 
     @Override public void tick(){
         super.tick();
         if(level().isClientSide)return;
-        if(!(getFirstPassenger() instanceof ServerPlayer rider)){if(tickCount>40&&getPassengers().isEmpty()&&level() instanceof ServerLevel l){l.setBlock(blockPosition(),PeopleLightsBlock.of(PeopleLightsBlock.Kind.CHAIR,Direction.fromYRot(getYRot())),3);discard();}return;}
+        if(!(getFirstPassenger() instanceof ServerPlayer rider)){if(tickCount>40&&getPassengers().isEmpty()){putDown();discard();}return;}
         setYRot(rider.getYRot());
         float forward=rider.zza,strafe=rider.xxa;
         if(Math.abs(forward)<.01F&&Math.abs(strafe)<.01F)return;
@@ -81,7 +90,7 @@ public final class PeopleLightsChair extends Entity {
         var target=position().add(delta);var now=rel(position());var r=rel(target);
         if(PeopleLightsSite.onStudy(now)&&!PeopleLightsSite.onStudy(r))return false;
         if(inLipColumn(r)&&r.z>LIP_Z){if(!inLipColumn(now)||now.z>LIP_Z||delta.z<=0)return false;target=new Vec3(target.x,target.y,base().getZ()+LIP_Z);}
-        if(!level().noCollision(this,getBoundingBox().move(target.subtract(position()))))return false;
+        if(!grounded(target)||!level().noCollision(this,getBoundingBox().move(target.subtract(position()))))return false;
         setPos(target);return true;
     }
     @Override protected boolean canAddPassenger(Entity e){return getPassengers().isEmpty();}

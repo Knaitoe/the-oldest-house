@@ -261,10 +261,13 @@ public final class PeopleLightsSite {
         set(l,b,PHONE_AT,PeopleLightsBlock.of(PHONE,Direction.WEST));set(l,b,ENDING.below(),furniture(HouseholdFurnitureBlock.Kind.BEDSIDE_TABLE,Direction.EAST));
         window(l,b,false);car(l,b,false);chair(l,b,CHAIR_BY_SOFA,Direction.WEST,true);
     }
-    /** Puts the house back as it stands before any evening: finished, no streaks, no check, a bare drive, the window shut, the lights on, the runner down, the bedroom door open. */
+    /** Puts the house back as it stands before any evening: finished, no streaks, no check, a bare drive, the window shut, the lights on, the runner down, the bedroom door open, the front door shut, every chair the evening set out put away and the spare chair at its spot. */
     public static void reset(ServerLevel l,BlockPos b){
+        var air=Blocks.AIR.defaultBlockState();
+        for(int x=-6;x<=6;x++)for(int z=-25;z<=-5;z++){var at=new BlockPos(x,STUDY,z);if(!at.equals(SPARE_CHAIR)&&PeopleLightsBlock.is(l.getBlockState(b.offset(at)),CHAIR))set(l,b,at,air);}
+        if(PeopleLightsBlock.is(l.getBlockState(b.offset(BED_CHAIR)),CHAIR))set(l,b,BED_CHAIR,air);
         finish(l,b);clearStreaks(l,b);check(l,b,false);truck(l,b,false);window(l,b,false);lights(l,b,true);runner(l,b,true);
-        door(l,b,BEDROOM_DOOR.getX(),BEDROOM_DOOR.getY(),BEDROOM_DOOR.getZ(),Blocks.OAK_DOOR,Direction.NORTH,true);
+        door(l,b,BEDROOM_DOOR.getX(),BEDROOM_DOOR.getY(),BEDROOM_DOOR.getZ(),Blocks.OAK_DOOR,Direction.NORTH,true);door(l,b,0,0,-4,Blocks.SPRUCE_DOOR,Direction.SOUTH,false);
     }
     private static void vehicle(ServerLevel l,BlockPos b,boolean there,boolean truck){
         var air=Blocks.AIR.defaultBlockState();
