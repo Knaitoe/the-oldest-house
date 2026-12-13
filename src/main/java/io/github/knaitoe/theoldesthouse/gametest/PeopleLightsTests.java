@@ -80,4 +80,44 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_chair") public static void chairDone(ServerLevel l){close();}
+
+    /** The lot resident, every reader on the walk, then in through the front door; the first one in is Mark. */
+    private static GameTestSequence walkIn(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer... readers){
+        var b=f.base(P);var l=f.level(P);
+        return h.startSequence().thenExecute(()->f.chunks.hold(l,lot(b)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.chunks.entityTicking(l,b,b.offset(0,0,-20)),"the house is resident"))
+            .thenExecute(()->{for(var r:readers)at(f,r,.5,0,-1.5,180,0);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.WALK_IN&&l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("sawdust")),"the walk in, the house unfinished"))
+            .thenExecute(()->{for(var r:readers)at(f,r,.5,0,-6.5,180,0);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.PROLOGUE&&readers[0].getUUID().equals(PeopleLights.mark(b)),"in through the door: the prologue, and the first one in is Mark"));
+    }
+
+    @GameTest(template="empty",batch="people_prologue",timeoutTicks=4000)
+    public static void thePrologueCountsTheSecondsToTheStair(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_mark",P);var b=f.base(P);var l=f.level(P);
+        boolean[] falling={false};h.onEachTick(()->{if(falling[0])p.travel(Vec3.ZERO);});
+        walkIn(h,f,p)
+            .thenExecute(()->{h.assertTrue("mark".equals(f.own(p,P).getString("Role")),"his record says so");
+                at(f,p,.5,PeopleLightsSite.LOFT,-14.5,180,0);
+                h.assertTrue(click(f,p,PeopleLightsSite.MATTRESS)&&PeopleLights.stage(b)==PeopleLights.PROLOGUE&&!PeopleLights.asleep(p),"no bed before the bucket: Railing first");
+                h.assertTrue(click(f,p,PeopleLightsSite.CUPS.get(0))&&f.own(p,P).getBoolean("DroppedStraws")&&l.getBlockState(b.offset(PeopleLightsSite.CUPS.get(0))).isAir(),"a drop down three storeys");
+                h.assertTrue(click(f,p,PeopleLightsSite.BUCKET_AT)&&PeopleLightsSite.bucketStage(l,b)==1&&f.own(p,P).getBoolean("SetTheBucket"),"the bucket at the edge");
+                // Over the open edge: unharmed, counted once. A server-side reader has no client to move them, so the test drives the fall.
+                at(f,p,.5,PeopleLightsSite.LOFT,-11.5,180,0);p.setNoGravity(false);p.setDeltaMovement(0,-.5,-.2);falling[0]=true;})
+            .thenWaitUntil(()->h.assertTrue(p.onGround()&&p.position().subtract(b.getX(),b.getY(),b.getZ()).y<1,"landed in the sawdust"))
+            .thenIdle(5)
+            .thenExecute(()->{falling[0]=false;h.assertTrue(p.getHealth()>=20F-1e-3&&f.own(p,P).getBoolean("WentOverTheEdge"),"no harm, and counted");p.setNoGravity(true);
+                at(f,p,.5,PeopleLightsSite.LOFT,-14.5,180,0);h.assertTrue(click(f,p,PeopleLightsSite.MATTRESS)&&PeopleLights.asleep(p),"bed, on the left, asleep");})
+            .thenWaitUntil(()->h.assertTrue(!PeopleLights.asleep(p)&&PeopleLights.stage(b)==PeopleLights.MORNING_AFTER,"the morning after"))
+            .thenExecute(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_FLOOR&&PeopleLightsSite.bucketStage(l,b)==2&&f.own(p,P).getInt("GotUpAfter")==-1,"Kelly face down in the sawdust, the bucket on its side, the seconds not yet counted");})
+            .thenIdle(60)
+            .thenExecute(()->at(f,p,-3.5,3,-7.5,0,0))
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getInt("GotUpAfter")>=3,"the first step onto the stair counts the seconds: "+f.own(p,P).getInt("GotUpAfter")))
+            .thenExecute(()->PeopleLights.skip(b,PeopleLights.STAN_COMES))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stanActor(l,b)!=null,"Stan comes through the front door"))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.asleep(p),"the hospital is a dark"))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&!PeopleLights.asleep(p)&&l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("tile_large"))&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.SPARE_CHAIR)),PeopleLightsBlock.Kind.CHAIR),"the house finished around them in the dark"))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_prologue") public static void prologueDone(ServerLevel l){close();}
 }
