@@ -208,12 +208,15 @@ public final class StarwardTests {
     }
     private static void check(GameTestHelper h,LiteraryTests.Fixture f,Set<Integer> seen){
         var l=f.level(P);var b=f.base(P);long now=l.getGameTime();
+        // The pads move after the tick's game tests run, so on a step boundary they may still stand where the last tick put them.
         for(int i=0;i<StarwardCourse.DRIFTING_Z.length;i++){
-            int x0=StarwardCourse.driftX(i,now);if(i==0)seen.add(x0);
+            int x0=StarwardCourse.driftX(i,now),x1=StarwardCourse.driftX(i,now-1);String row="";boolean atNow=true,atLast=true;
             for(int x=StarwardCourse.DRIFT_WEST;x<=StarwardCourse.DRIFT_WEST+StarwardCourse.DRIFT_SPAN+1;x++){
-                boolean on=x>=x0&&x<=x0+1;var st=l.getBlockState(b.offset(x,StarwardCourse.DRIFTING_Y,StarwardCourse.DRIFTING_Z[i]));
-                h.assertTrue(on==TetherBlock.is(st,TetherBlock.Kind.PLATE),"pad "+i+" at x "+x0+": cell "+x+" is "+st);
+                var st=l.getBlockState(b.offset(x,StarwardCourse.DRIFTING_Y,StarwardCourse.DRIFTING_Z[i]));boolean plate=TetherBlock.is(st,TetherBlock.Kind.PLATE);
+                atNow&=plate==(x>=x0&&x<=x0+1);atLast&=plate==(x>=x1&&x<=x1+1);row+=plate?"#":".";
             }
+            h.assertTrue(atNow||atLast,"pad "+i+" at x "+x0+" (or "+x1+" a tick ago): row is "+row);
+            if(i==0)seen.add(atNow?x0:x1);
         }
     }
 
