@@ -113,7 +113,7 @@ final class CoopAccounts {
         // 0.4.213: each reader's double is theirs alone; a peer sees an empty branch.
         // 0.4.218: each reader's replacement is their own; a peer sees nobody at their heels.
         // 0.4.228: readers who came in together empty the same flat, and take the other ends of the heavy things.
-        together(PEOPLE_LIGHTS,with("%s {was} a guest there too. Neither of us said much at supper; we both listened to the floor.")); // 0.4.253
+        together(PEOPLE_LIGHTS,with("%s {was} in the house with me those nights. They saw her standing behind the chair. I didn't turn round.")); // 0.4.817
         together(SECOND_PERSON,with("%s {was} in a flat of their own above the same shut launderette, as unseen there as I was. When we compared what we had moved, none of it was the same.")); // 0.4.274
         // 0.4.310: one wreck for the party; each says what they saw from where they stood.
         // 0.4.333: one road for the party; whoever crossed and whoever watched from the fence.

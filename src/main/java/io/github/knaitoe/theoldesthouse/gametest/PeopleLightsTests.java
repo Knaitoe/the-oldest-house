@@ -216,7 +216,8 @@ public final class PeopleLightsTests {
             .thenWaitUntil(()->h.assertTrue(PeopleLights.asleep(p),"walked backward to the bed, and the dream"))
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.LAST_MORNING&&PeopleLights.crawling(p)&&p.getForcedPose()==Pose.SWIMMING,"the morning in the bed: his legs are gone"))
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Completed")&&"stayed".equals(f.own(p,P).getString("Outcome"))&&PeopleLightsSite.windowOpen(l,b),"of course; the window opened onto the yard"))
-            .thenExecute(()->{h.assertTrue(PeopleLights.crawling(p)&&f.data().isCompleted(P.id()),"still on his hands inside the house");f.leave(p);})
+            .thenExecute(()->{h.assertTrue(PeopleLights.crawling(p)&&f.data().isCompleted(P.id()),"still on his hands inside the house");
+                var text=book(p,"It's my fault");h.assertTrue(text.contains("I never sat in her chair")&&text.contains("love really can last forever")&&!text.contains("I sold"),"the confession, from the flags: "+text);f.leave(p);})
             .thenIdle(5)
             .thenExecute(()->h.assertTrue(!PeopleLights.crawling(p)&&p.getForcedPose()==null,"out of the house, on his feet again"))
             .thenSucceed();
