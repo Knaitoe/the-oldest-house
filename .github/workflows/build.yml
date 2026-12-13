@@ -35,7 +35,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
 
       - name: Compile and package
         run: gradle jar --no-daemon
@@ -295,7 +298,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
 
       - name: Build
         id: build_mod
@@ -1273,7 +1279,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Structure game tests, the long vignettes
         # The limit is for a hang, not a slow machine: these cases took about 50 minutes inside run 1575's complete suite.
         timeout-minutes: 95
@@ -1375,7 +1384,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Multiplayer sweep, every story
         # The limit is for a hang, not a slow machine: these cases took about 50 minutes inside run 1575's complete suite.
         timeout-minutes: 95
@@ -1475,7 +1487,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Focused native hotel gameplay
         timeout-minutes: 13
         env:
@@ -1515,7 +1530,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native six uncanny rooms and artifacts
         timeout-minutes: 8
         run: |
@@ -1607,7 +1625,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Focused native literary neighbours
         # 0.4.485: thirty minutes, where it was twenty. Run 1537 was stopped at twenty with every case so far passed and the
         # Borrasca ones still running; the run before took seventeen and a half. The limit is for a hang, not for a slow machine.
@@ -1678,7 +1699,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Focused native hallway carve
         timeout-minutes: 15
         env:
@@ -1741,7 +1765,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Focused native exit and door copy
         timeout-minutes: 8
         env:
@@ -1872,7 +1899,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Focused native staircase entrance and upgrades
         timeout-minutes: 9
         env:
@@ -1912,7 +1942,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native multiplayer and personal staircase story
         timeout-minutes: 15
         env:
@@ -1954,7 +1987,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native exploration, shared routes and old-save append
         timeout-minutes: 16
         env:
@@ -1995,7 +2031,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Six uncanny rooms and actual four-channel CCTV on both clients
         timeout-minutes: 13
         run: |
@@ -2064,7 +2103,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Two actual clients in the production pool and flat (0.4.240 scene review)
         timeout-minutes: 20
         run: |
@@ -2100,7 +2142,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Decode the original wind, buzzer and unseen courtyard cues
         run: |
           sudo apt-get update -qq
@@ -2157,7 +2202,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Install native material review dependencies
         run: |
           sudo apt-get update -qq
@@ -2222,7 +2270,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Install native preview display
         run: |
           sudo apt-get update -qq
@@ -2551,7 +2602,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native trailer, funeral and hospital gameplay
         timeout-minutes: 12
         env:
@@ -2659,7 +2713,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native Bike night, every bike and what each does, the park and the playground
         timeout-minutes: 19
         env:
@@ -2699,7 +2756,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native Pell house, the street, the lot and every door
         timeout-minutes: 13
         env:
@@ -2739,7 +2799,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native lodging house (The Ones Already Inside), its floors, stairs, doors, hatches and frames
         timeout-minutes: 13
         env:
@@ -2779,7 +2842,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native radio shop (A Little Longer), its rooms, stairs, doors and fittings
         timeout-minutes: 13
         env:
@@ -2819,7 +2885,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: 'Native ruled country (A sort of thing): the drawing-room, the glass and the board'
         timeout-minutes: 13
         env:
@@ -2859,7 +2928,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: 'Native machine ward (Not Yet): the passage, the ward, the mending room and the long room'
         timeout-minutes: 13
         env:
@@ -2899,7 +2971,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: 'Native park and archive (Last Seen): the office, the archive, the park and the avenue'
         timeout-minutes: 27
         env:
@@ -2939,7 +3014,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: 'Native wax museum (the waxworks): the staff corridor, the office, the ring and the galleries'
         timeout-minutes: 13
         env:
@@ -2979,7 +3057,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: 'Native cold room: the hall, the kitchen, the stair, the back bedroom and the steps'
         timeout-minutes: 13
         env:
@@ -3037,7 +3118,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: 'Native station in the wheat (Fallow): the store, the garage, the yard, the cellar, the road, the field and the afternoon'
         timeout-minutes: 31
         env:
@@ -3077,7 +3161,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: 'Native Lamesa at night (The list): the house, the streets, Main Street, the gin, the tower, the field, Amber''s house, the pasture, the town''s people, a hand on the town, its night, the slasher''s body, night one''s seed house, night one home, the hunt, the catch, the dead found, the boards'
         timeout-minutes: 31
         env:
@@ -3117,7 +3204,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native weekend at Pinehook, every evening, night and ending
         timeout-minutes: 19
         env:
@@ -3156,7 +3246,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native night coach to Lowry Transfer, the ride in, the kiosk and the bay
         timeout-minutes: 19
         env:
@@ -3197,7 +3290,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native flat above the launderette, every season and both winters
         timeout-minutes: 19
         env:
@@ -3237,7 +3333,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native cave mining, torches and personal escape
         timeout-minutes: 9
         env:
@@ -3278,7 +3377,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Install native renderer dependencies
         run: sudo apt-get update -qq && sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0
       - name: Check authored interior assets and shared collision
@@ -3410,7 +3512,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native junction chain, scene ways on, retired hallway doors, boundary safety, saved originals, six personal scene touches, going in together and Further Down's knock hall
         shell: bash
         run: |
@@ -3512,7 +3617,10 @@ jobs:
       - name: Warm the Gradle cache
         # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
         # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        run: for i in 1 2 3 4 5 6; do gradle help --no-daemon -q && exit 0; echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); done; exit 1
+        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
+        run: |
+          gradle help --no-daemon -q && exit 0
+          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native graphics dependencies
         run: |
           sudo apt-get update
