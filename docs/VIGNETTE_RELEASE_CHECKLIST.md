@@ -841,3 +841,5 @@ Version 0.4.58's forty-six novel-source poem and letter finds, including the fin
 The blind stretch and hotel grounds are navigation/scenery; they are excluded as separate Witness sources. Only the personally completed and read hotel account supplies the hotel resolution.
 
 Version 0.4.59 repairs the existing Stacy/slasher hunts and physical foliage only. It adds no playable story or Witness source; the separate evidence-expedition prototype remains excluded.
+
+Temporary (December 14): the house config option `preloadVignettes` (labyrinth/VignettePreload) builds every place when the world loads, for testing. It is on by default for now. Remove it, or turn it off by default, before any release.

@@ -32,6 +32,8 @@ public final class HouseConfig {
     public static final ModConfigSpec.IntValue PRESET_VERSION;
     /** Playtesting: a local, opt-in event log of the journey (PlaytestLog). Off by default. */
     public static final ModConfigSpec.BooleanValue PLAYTEST_LOG, PLAYTEST_LOG_HASH_IDS;
+    /** TEMPORARY, for testing: build every vignette and hall when the world loads, not as explorers go deeper (VignettePreload). */
+    public static final ModConfigSpec.BooleanValue PRELOAD_VIGNETTES;
     /** 0.4.159: whether the quiet rooms' habits become categories at all, and whether who a reader is drawn to is read. */
     public static final ModConfigSpec.BooleanValue READ_READERS, READ_DRAWN_TO, HOUSE_BODIES;
     /** 0.4.473: how long words stay up, as a percentage of the usual time (labyrinth.Dialogue). */
@@ -118,6 +120,10 @@ public final class HouseConfig {
                 .define("playtestLog", false);
         PLAYTEST_LOG_HASH_IDS = builder.comment("Replace player UUIDs in the playtest log with short one-way hashes, so a log can be shared.")
                 .define("playtestLogHashIds", true);
+        PRELOAD_VIGNETTES = builder.comment("TEMPORARY testing aid: build every vignette and hall as soon as the world loads (once the House",
+                        "exists), instead of a few at a time as explorers go deeper. Progress shows in chat; when it is done, every vignette is",
+                        "listed and clicking one puts a test door to it in front of you. Slower first load; turn off for ordinary play.")
+                .define("preloadVignettes", true);
         builder.pop();
         SPEC = builder.build();
     }

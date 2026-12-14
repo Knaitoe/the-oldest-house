@@ -262,6 +262,11 @@ public final class LabyrinthBuilder {
         return pending.size() + " pending, next " + pending.peek() + (geometry != null ? " (recorded)" : "") + (active ? "" : " (waiting)");
     }
 
+    /** How many places are still queued for construction (0 when nothing is pending). */
+    public static int pendingCount() {
+        return pending == null ? 0 : pending.size();
+    }
+
     /** True while construction is actually working, not while it waits for explorers to go deeper. */
     public static boolean isCarving() {
         return pending != null && active;
