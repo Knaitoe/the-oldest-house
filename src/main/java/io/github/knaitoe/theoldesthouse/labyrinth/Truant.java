@@ -485,6 +485,8 @@ public final class Truant {
     /** Right-clicking him. */
     public static void talk(ServerPlayer p,LiteraryActor a){
         if(!reader(p)||!a.isAlive()||p.level()!=a.level()||p.distanceToSqr(a)>25)return;
+        // 0.4.820: in a corridor (HallWalkers) he is with nobody in a place of his, so no place's meeting is going on.
+        if(HallWalkers.is(a)){if(withSomeone())return;scene=null;}
         if(withdrawn(p)||scene!=null&&a.level().getGameTime()<scene.flinchUntil)return;
         if(scene!=null&&TruantHospitality.interrupt(p,a,scene))return;
         // 0.4.282: waiting at the crossing to come up behind someone, he will not be drawn into talk.
@@ -523,7 +525,8 @@ public final class Truant {
         if(!first&&collecting(own,deepest(server,id))){var worn=TruantTexts.worn(own,worn(own));if(worn!=null)line(p,a,who,worn);}
         // A kept promise is thanked for once.
         if(own.getBoolean("Kept")&&!own.getBoolean("Thanked")){own=record(server,id);own.putBoolean("Thanked",true);record(server,id,own);}
-        if(place==TruantPlaces.LAMP&&scene!=null&&scene.turn==Turn.HELP&&scene.lamp>=3&&p.getFoodData().getFoodLevel()<=16){
+        // 0.4.820: and in a corridor, to anyone hungry, whatever turn he is at there.
+        if((place==TruantPlaces.LAMP&&scene!=null&&scene.turn==Turn.HELP&&scene.lamp>=3||HallWalkers.is(a))&&p.getFoodData().getFoodLevel()<=16){
             line(p,a,who,TruantTexts.REFRESHMENT);
             Talk.ask(p,
                     Talk.act("Take some bread.",q->refreshment(q,a,"bread")),
@@ -602,7 +605,9 @@ public final class Truant {
         if(!reader(p))return;
         WITHDRAWN.add(p.getUUID());ASKED.remove(p.getUUID());Talk.close(p);
         var own=record(p.server,p.getUUID());own.putInt("Struck",own.getInt("Struck")+1);record(p.server,p.getUUID(),own);
-        if(scene!=null){scene.flinchUntil=a.level().getGameTime()+WITHDRAW;if(p.getUUID().equals(scene.steadied)){scene.steadied=null;scene.crossing=3;scene.leg=1;}
+        // 0.4.820: struck in a corridor (HallWalkers), it is that meeting he gives up, not whatever is set in a place of his.
+        if(HallWalkers.is(a))HallWalkers.struck(a);
+        else if(scene!=null){scene.flinchUntil=a.level().getGameTime()+WITHDRAW;if(p.getUUID().equals(scene.steadied)){scene.steadied=null;scene.crossing=3;scene.leg=1;}
             // 0.4.282: struck, he gives up whatever he was doing to them: steps out of the doorway, lets go of the wrist, stops coming.
             var sc=scene;
             TruantHospitality.struck(a,sc);

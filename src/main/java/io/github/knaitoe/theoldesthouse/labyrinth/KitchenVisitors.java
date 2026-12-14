@@ -387,8 +387,9 @@ public final class KitchenVisitors {
      * long as a reader is in one. Holloway keeps his camp while a reader is at it.
      */
     static boolean elsewhere(MinecraftServer s,int phase){
-        if(phase==JOHNNY)return Truant.withSomeone();
+        if(phase==JOHNNY)return Truant.withSomeone()||HallWalkers.walking(HallWalkers.Who.TRUANT);
         if(phase!=HOLLOWAY)return false;
+        if(HallWalkers.walking(HallWalkers.Who.HOLLOWAY))return true;
         var origin=HouseSavedData.get(s).houseOrigin();if(origin==null)return false;
         for(var p:s.getPlayerList().getPlayers())if(p.isAlive()&&!p.isSpectator()&&LabyrinthDoors.placeOf(p,origin)==LabyrinthPlace.HOLLOWAY_CAMP)return true;
         return false;

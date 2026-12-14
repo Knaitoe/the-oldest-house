@@ -42,6 +42,14 @@ public final class LabyrinthEncounters {
                 ||place==LabyrinthPlace.FOLDED_MAZE||place==LabyrinthPlace.DEEP_MAZE||place==LabyrinthPlace.ABYSS_MAZE;
     }
     public static int motherDenominator(LabyrinthPlace place){return LabyrinthPacing.quiet(place)?100:300;}
+    /**
+     * 0.4.820 (the owner: the Mother "in later segments" of the corridors; HallWalkers): from the dark halls on, a plain corridor is
+     * where she is likeliest to be met, and she may be met there again sooner. She is otherwise as she was: put where nobody sees,
+     * standing, and taken home unseen.
+     */
+    public static final int MOTHER_DEEP=30,MOTHER_GAP=24000,MOTHER_DEEP_GAP=6000;
+    public static int motherDenominator(LabyrinthPlace place,int depth){return depth>=LabyrinthPacing.ABYSS_DEPTH&&LabyrinthPacing.ordinary(place)?MOTHER_DEEP:motherDenominator(place);}
+    public static int motherGap(LabyrinthPlace place,int depth){return depth>=LabyrinthPacing.ABYSS_DEPTH&&LabyrinthPacing.ordinary(place)?MOTHER_DEEP_GAP:MOTHER_GAP;}
     public static int strayDenominator(LabyrinthPlace place){return LabyrinthPacing.quiet(place)?120:240;}
     public static boolean ambient(MotherEntity mother){return mother.getPersistentData().contains(AMBIENT_UNTIL);}
     public static void onArrive(ServerPlayer player,LabyrinthPlace place) {
@@ -66,8 +74,8 @@ public final class LabyrinthEncounters {
         MotherCollection collection=MotherCollection.get(player.server);
         if(depth<LabyrinthPacing.STRANGE_DEPTH||collection.banished()||collection.salved()||collection.dogThreatOwner()!=null
                 ||collection.anyDebt()
-                ||(state.contains("LastMother")&&now-state.getLong("LastMother")<24000)
-                ||player.getRandom().nextInt(motherDenominator(place))!=0)return;
+                ||(state.contains("LastMother")&&now-state.getLong("LastMother")<motherGap(place,depth))
+                ||player.getRandom().nextInt(motherDenominator(place,depth))!=0)return;
         if(player.serverLevel().players().stream().anyMatch(p->LabyrinthPlaces.placeAt(origin,p.blockPosition())==LabyrinthPlace.MOTHER_DEN))return;
         MotherEntity keeper=null;
         for(Entity entity:player.serverLevel().getAllEntities())if(entity instanceof MotherEntity mother) {

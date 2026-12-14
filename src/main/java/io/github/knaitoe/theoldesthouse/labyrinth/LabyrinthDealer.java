@@ -339,7 +339,7 @@ public final class LabyrinthDealer {
         return Scent.SEEKING;
     }
 
-    private static List<LabyrinthData.Door> dealtDoors(LabyrinthData data, LabyrinthPlace place) {
+    static List<LabyrinthData.Door> dealtDoors(LabyrinthData data, LabyrinthPlace place) {
         List<LabyrinthData.Door> doors = new ArrayList<>();
         for (LabyrinthPlace.DoorSpec spec : place.doors()) {
             LabyrinthData.Door door = data.door(place.doorId(spec));

@@ -67,6 +67,8 @@ public final class TruantPlaces {
         // 0.4.800 (the owner's playtest notes: "Seems to be a truant map, but truant isn't present?"): while he is with somebody else,
         // none of his places is dealt to anyone, since he would not be in it.
         if(Truant.withSomeoneBut(player))return 0;
+        // 0.4.820: nor while he is out walking a corridor (HallWalkers).
+        if(HallWalkers.walking(HallWalkers.Who.TRUANT))return 0;
         for(var place:PLACES){int age=data.recentVisit(player,place);if(age>=0&&age<REPEAT)return 0;}
         int gap=data.truantHallGap(player);
         return gap<5?WEIGHT:WEIGHT+3+(gap-5);

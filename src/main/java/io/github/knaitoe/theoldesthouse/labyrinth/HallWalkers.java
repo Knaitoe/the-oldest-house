@@ -1,0 +1,353 @@
+package io.github.knaitoe.theoldesthouse.labyrinth;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
+import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
+import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
+import java.util.*;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * 0.4.820 (the owner: "have the house's original NPCs - Truant, Holloway, The Mother of Strays - roam certain corridors. Truant
+ * should appear in earlier segments and then throughout, Holloway should start to appear in middle segments, and the Mother in
+ * later segments"; and, on the plan: "Their behavior should be a continued extension of their characters. Truant helping or
+ * harassing the player, asking for more. Holloway, sharp and paranoid", "Holloway should also be able to warn the player of nearby
+ * dangers/hazard rooms").
+ * <p>
+ * Now and then a plain gray corridor has one of them in it. What a corridor is "in" is the reader's own depth when they come in:
+ * Truant from the third hall on, Holloway from the deep halls ({@link LabyrinthPacing#DEEP_DEPTH}). The Mother's later visits are
+ * her own ambient ones, made likelier in the dark halls ({@link LabyrinthEncounters}); she is not changed.
+ * <p>
+ * Each is one person. Johnny is not in a corridor while he is with somebody in a place of his own or at the kitchen table, and goes
+ * when somebody comes into one of his places; Holloway is not while somebody is at his camp or at the table, nor ever once he is
+ * dead. Everyone in the corridor sees the same man. Nobody is put in or taken out where anybody can see.
+ * <ul>
+ * <li><b>Johnny</b> is himself, on his own record ({@link Truant}): every corridor meeting is a meeting, his talk is his talk, and
+ * what he does is one of his turns. He lights a reader to their way on and stands by the door for them (a help, counted); or, to a
+ * reader past twenty passes with nobody newer in the corridor, he stands in that doorway ("Not yet."), covers their light and holds
+ * their wrist, or keeps behind them until they look round ("You skipped something.").</li>
+ * <li><b>Holloway</b> checks the corridor's doors one by one, counting, and never has his back to a reader once he has seen one. He
+ * wants hands where he can see them: a reader who shows him empty hands is told, quietly, which of their own doors here not to
+ * take, and what follows them. A thief from his camp gets a crossbow and nothing else; one who ran from him, a bolt into the wall.
+ * He leaves backing out.</li>
+ * </ul>
+ * No Witness, no account, no ending.
+ */
+@EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
+public final class HallWalkers {
+    private HallWalkers(){}
+    public enum Who{TRUANT,HOLLOWAY}
+    public enum Mode{HELP,DOORWAY,COVER,FOLLOW,PATROL}
+    /** Holloway's corridor body: a stranger phase in his kitchen clothes (the same man as at his camp), crossbow in hand. */
+    public static final int HOLLOWAY=377;
+    public static final String TAG="HallWalker0820",SINCE="HallWalkerSince0820";
+    /** Who may be met from which depth: Johnny early and on, Holloway from the middle. */
+    public static final int TRUANT_FROM=3,HOLLOWAY_FROM=LabyrinthPacing.DEEP_DEPTH;
+    /** About one corridor in five, never two running for one reader, and nobody stays longer than two minutes. */
+    public static final int CHANCE=5,GAP=1,LIFE=2400;
+    static final double WALK=.09,BACK=.07,NEAR=3,SPAWN_FAR=8;
+    /** Holloway's hands check: how long empty hands must be shown, how near a full one may come before he backs off. */
+    public static final int HANDS=40;
+    static final double HOLLOWAY_SEES=12,TOO_CLOSE=4;
+    /** Tests: the next arrival rolls, for this one if it is free. */
+    public static boolean force;public static @Nullable Who forceWho;public static @Nullable Mode forceMode;
+    static final Map<LabyrinthPlace,Walk> WALKS=new EnumMap<>(LabyrinthPlace.class);
+
+    static final class Walk{
+        final Who who;final LabyrinthPlace place;final UUID body,lead;Mode mode;final long born;
+        @Nullable LabyrinthData.Door door;@Nullable Vec3 stand,exit;
+        int stage;long stageAt,leavingAt=-1;boolean leaving,aside,said;int patrol,checking;
+        final Map<UUID,Integer> pushes=new HashMap<>(),hands=new HashMap<>();final Set<UUID> seen=new HashSet<>(),warned=new HashSet<>(),greeted=new HashSet<>();
+        int answers;
+        Walk(Who who,LabyrinthPlace place,UUID body,UUID lead,Mode mode,long born){this.who=who;this.place=place;this.body=body;this.lead=lead;this.mode=mode;this.born=born;}
+    }
+
+    // ------------------------------------------------------------------ who, where
+    /** Who may be met at this depth, before anyone's whereabouts are asked. */
+    public static EnumSet<Who> who(int depth){var out=EnumSet.noneOf(Who.class);if(depth>=TRUANT_FROM)out.add(Who.TRUANT);if(depth>=HOLLOWAY_FROM)out.add(Who.HOLLOWAY);return out;}
+    public static boolean is(LiteraryActor a){return a.getPersistentData().getBoolean(TAG);}
+    public static boolean walking(Who who){for(var w:WALKS.values())if(w.who==who)return true;return false;}
+    /** Whether the one man is free to be in a corridor: not walking another, not with somebody where he lives, not at the table. */
+    public static boolean free(MinecraftServer s,Who who){
+        if(walking(who))return false;
+        var data=LabyrinthData.get(s);
+        if(who==Who.TRUANT)return !Truant.withSomeone()&&!atTable(s,KitchenVisitors.JOHNNY);
+        if(data.state(HollowayVignette.ID).getBoolean("ActorDead")||atTable(s,KitchenVisitors.HOLLOWAY))return false;
+        for(var p:s.getPlayerList().getPlayers())if(HollowayVignette.inside(p))return false;
+        return true;
+    }
+    private static boolean atTable(MinecraftServer s,int phase){
+        var l=s.getLevel(HouseDimensions.INTERIOR);if(l==null)return false;
+        for(var e:l.getAllEntities())if(e instanceof LiteraryActor a&&a.isAlive()&&a.role()==LiteraryActor.STRANGER&&a.phase()==phase&&!is(a))return true;
+        return false;
+    }
+    /** For tests and the other halves: the man walking this corridor now, if any. */
+    public static @Nullable LiteraryActor walker(ServerLevel l,LabyrinthPlace place){var w=WALKS.get(place);return w==null||!(l.getEntity(w.body) instanceof LiteraryActor a)||!a.isAlive()?null:a;}
+    public static @Nullable Vec3 stand(LabyrinthPlace place){var w=WALKS.get(place);return w==null?null:w.stand;}
+    public static @Nullable LabyrinthData.Door door(LabyrinthPlace place){var w=WALKS.get(place);return w==null?null:w.door;}
+    public static boolean aside(LabyrinthPlace place){var w=WALKS.get(place);return w!=null&&w.aside;}
+    public static boolean leaving(LabyrinthPlace place){var w=WALKS.get(place);return w!=null&&w.leaving;}
+    public static @Nullable Mode mode(LabyrinthPlace place){var w=WALKS.get(place);return w==null?null:w.mode;}
+    static @Nullable Walk walkOf(LiteraryActor a){for(var w:WALKS.values())if(w.body.equals(a.getUUID()))return w;return null;}
+
+    // ------------------------------------------------------------------ coming in
+    /** A reader into a plain corridor: if nobody is walking it, perhaps somebody is. */
+    public static void onArrive(ServerPlayer p,LabyrinthPlace place){
+        if(p.isSpectator()||!p.isAlive()||!LabyrinthPacing.ordinary(place)||!p.serverLevel().dimension().equals(HouseDimensions.INTERIOR))return;
+        var tag=p.getPersistentData();int since=tag.getInt(SINCE)+1;
+        if(WALKS.containsKey(place)){tag.putInt(SINCE,0);return;}
+        var data=LabyrinthData.get(p.server);int depth=data.returnDepth(p.getUUID());
+        if(!force&&(since<=GAP||p.getRandom().nextInt(CHANCE)!=0)){tag.putInt(SINCE,since);return;}
+        var can=new ArrayList<Who>();for(var w:who(depth))if(free(p.server,w)&&(forceWho==null||forceWho==w))can.add(w);
+        if(can.isEmpty()){tag.putInt(SINCE,since);return;}
+        var who=can.get(p.getRandom().nextInt(can.size()));
+        if(come(p,place,who)!=null){tag.putInt(SINCE,0);force=false;forceWho=null;}else tag.putInt(SINCE,since);
+    }
+    /** Somebody put into the corridor where no one can see, across it from the reader. */
+    static @Nullable LiteraryActor come(ServerPlayer p,LabyrinthPlace place,Who who){
+        var l=p.serverLevel();var origin=HouseSavedData.get(p.server).houseOrigin();if(origin==null)return null;
+        var b=LabyrinthPlaces.base(origin,place);if(b==null)return null;
+        var spot=hidden(l,place,b,p);if(spot==null)return null;
+        var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
+        a.bind(place,null);a.appearance(LiteraryActor.STRANGER,who==Who.TRUANT?Truant.FACE:HOLLOWAY);a.setNoGravity(true);a.setInvulnerable(true);
+        a.getPersistentData().putBoolean(TAG,true);
+        if(who==Who.HOLLOWAY)a.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.CROSSBOW));
+        var d=p.position().subtract(spot);float yaw=(float)Math.toDegrees(Math.atan2(-d.x,d.z));
+        a.moveTo(spot.x,spot.y,spot.z,yaw,0);a.setYHeadRot(yaw);a.setYBodyRot(yaw);
+        if(!l.addFreshEntity(a))return null;
+        var data=LabyrinthData.get(p.server);
+        Mode mode=who==Who.HOLLOWAY?Mode.PATROL:truantTurn(p,place);
+        var w=new Walk(who,place,a.getUUID(),p.getUUID(),mode,l.getGameTime());
+        if(who==Who.TRUANT){
+            w.door=wayOn(data,p.getUUID(),place);
+            if(w.door==null&&(mode==Mode.HELP||mode==Mode.DOORWAY))w.mode=mode=Mode.FOLLOW;
+            if(w.door!=null)w.stand=mode==Mode.DOORWAY?front(l,w.door):beside(l,w.door);
+            if(w.stand==null&&(mode==Mode.HELP||mode==Mode.DOORWAY))w.mode=Mode.FOLLOW;
+            if(mode==Mode.HELP||mode==Mode.COVER)Truant.gesture(a,Truant.LAMP);
+            w.answers=answers(p);
+        }
+        WALKS.put(place,w);
+        return a;
+    }
+    /** Johnny's turn for this meeting, by his own rules: nothing hostile until twenty passes, nor with anyone newer here. */
+    static Mode truantTurn(ServerPlayer p,LabyrinthPlace place){
+        if(forceMode!=null){var m=forceMode;forceMode=null;return m;}
+        var own=Truant.record(p.server,p.getUUID());
+        if(!Truant.collecting(own,Truant.deepest(p.server,p.getUUID()))||Truant.gated(readers(p.server,place)))return Mode.HELP;
+        int r=p.getRandom().nextInt(10);
+        if(Truant.harmed(own))return r<7?Mode.HELP:Mode.FOLLOW;
+        return r<4?Mode.HELP:r<7?Mode.FOLLOW:p.getRandom().nextBoolean()?Mode.DOORWAY:Mode.COVER;
+    }
+    /** The reader's own way on from this corridor, as their doors here are dealt. */
+    static @Nullable LabyrinthData.Door wayOn(LabyrinthData data,UUID id,LabyrinthPlace place){
+        LabyrinthData.Door any=null;
+        for(var door:LabyrinthDealer.dealtDoors(data,place)){if(data.deal(id,door)==null)continue;if(LabyrinthDealer.wayOn(data,id,door)&&danger(dealt(data,id,door))==null)return door;if(any==null)any=door;}
+        return any;
+    }
+    static @Nullable LabyrinthPlace dealt(LabyrinthData data,UUID id,LabyrinthData.Door door){var d=data.deal(id,door);return d==null?null:LabyrinthPlace.byId(d.place());}
+    /** The cell in front of a door, on the corridor side; and one beside that, where a man holding it stands. */
+    static @Nullable Vec3 front(ServerLevel l,LabyrinthData.Door door){
+        for(var dir:new Direction[]{door.facing,door.facing.getOpposite()}){var c=door.lower.relative(dir);if(clear(l,c))return Vec3.atBottomCenterOf(c);}
+        return null;
+    }
+    static @Nullable Vec3 beside(ServerLevel l,LabyrinthData.Door door){
+        var f=front(l,door);if(f==null)return null;var c=BlockPos.containing(f);
+        for(var dir:new Direction[]{door.facing.getClockWise(),door.facing.getCounterClockWise()}){var s=c.relative(dir);if(clear(l,s))return Vec3.atBottomCenterOf(s);}
+        return f;
+    }
+    static boolean clear(ServerLevel l,BlockPos feet){
+        if(!l.getBlockState(feet.below()).isCollisionShapeFullBlock(l,feet.below()))return false;
+        for(int y=0;y<2;y++)if(!l.getBlockState(feet.above(y)).getCollisionShape(l,feet.above(y)).isEmpty())return false;
+        return true;
+    }
+    /** A clear standing place nobody can see, as far from the reader as the corridor allows and never nearer than eight blocks. */
+    static @Nullable Vec3 hidden(ServerLevel l,LabyrinthPlace place,BlockPos b,ServerPlayer p){
+        var box=place.room();Vec3 best=null;double far=-1;
+        for(int x=box.minX()+1;x<box.maxX();x++)for(int z=box.minZ()+1;z<box.maxZ();z++){
+            var feet=b.offset(x,0,z);if(!clear(l,feet))continue;var at=Vec3.atBottomCenterOf(feet);double d=p.distanceToSqr(at);
+            if(d<SPAWN_FAR*SPAWN_FAR||watched(l,at))continue;
+            if(d>far){far=d;best=at;}
+        }
+        return best;
+    }
+    static boolean watched(ServerLevel l,Vec3 feet){return HouseWatchers.isWatched(l,feet.add(0,1.6,0))||HouseWatchers.isWatched(l,feet.add(0,.8,0));}
+    static List<ServerPlayer> readers(MinecraftServer s,LabyrinthPlace place){
+        var origin=HouseSavedData.get(s).houseOrigin();var out=new ArrayList<ServerPlayer>();if(origin==null)return out;
+        for(var p:s.getPlayerList().getPlayers())if(p.isAlive()&&!p.isSpectator()&&p.level().dimension().equals(HouseDimensions.INTERIOR)&&LabyrinthPlaces.placeAt(origin,p.blockPosition())==place)out.add(p);
+        return out;
+    }
+    static int answers(ServerPlayer p){return Truant.record(p.server,p.getUUID()).getCompound("Answers").size();}
+
+    // ------------------------------------------------------------------ the clock
+    @SubscribeEvent public static void tick(ServerTickEvent.Post e){tickAll(e.getServer());}
+    /** One tick of every corridor walk. Public for tests, whose players are not ticked by the server. */
+    public static void tickAll(MinecraftServer s){
+        if(WALKS.isEmpty())return;var l=s.getLevel(HouseDimensions.INTERIOR);if(l==null){WALKS.clear();return;}
+        for(var w:new ArrayList<>(WALKS.values())){
+            if(!(l.getEntity(w.body) instanceof LiteraryActor a)||!a.isAlive()){WALKS.remove(w.place);continue;}
+            step(l,a,w,readers(s,w.place));
+        }
+    }
+    static void step(ServerLevel l,LiteraryActor a,Walk w,List<ServerPlayer> readers){
+        long now=l.getGameTime();
+        if(!w.leaving&&(now-w.born>LIFE||w.who==Who.TRUANT&&Truant.withSomeone()||w.who==Who.HOLLOWAY&&!stillFree(l.getServer())))leave(l,a,w,readers);
+        if(readers.isEmpty()){if(!watched(l,a.position()))gone(a,w);return;}
+        if(w.leaving){
+            if(w.exit!=null){if(w.who==Who.HOLLOWAY){backTo(a,w.exit,BACK);faceNearest(a,readers);}else{Truant.walkClear(a,w.exit,WALK);Truant.face(a,w.exit);}}
+            if(now-w.leavingAt>20&&!watched(l,a.position()))gone(a,w);
+            return;
+        }
+        if(w.who==Who.TRUANT){
+            if(a.gesture()==Truant.FLINCH)return;
+            for(var p:readers)if(p.hasLineOfSight(a)&&p.distanceToSqr(a)<=144){Truant.met(p,a,now);if(w.seen.add(p.getUUID()))LabyrinthData.get(p.server).sawTruant(p.getUUID());}
+            var lead=lead(w,readers);
+            switch(w.mode){
+                case HELP->help(l,a,w,lead,readers);
+                case DOORWAY->doorway(l,a,w,lead,readers);
+                case COVER->cover(l,a,w,lead);
+                case FOLLOW->follow(l,a,w,lead);
+                default->{}
+            }
+        }else HollowayHalls.step(l,a,w,readers);
+    }
+    static boolean stillFree(MinecraftServer s){
+        if(LabyrinthData.get(s).state(HollowayVignette.ID).getBoolean("ActorDead"))return false;
+        for(var p:s.getPlayerList().getPlayers())if(HollowayVignette.inside(p))return false;
+        return true;
+    }
+    static ServerPlayer lead(Walk w,List<ServerPlayer> readers){for(var p:readers)if(p.getUUID().equals(w.lead))return p;return readers.get(0);}
+    static ServerPlayer nearest(LiteraryActor a,List<ServerPlayer> readers){ServerPlayer best=readers.get(0);for(var p:readers)if(p.distanceToSqr(a)<best.distanceToSqr(a))best=p;return best;}
+    static void faceNearest(LiteraryActor a,List<ServerPlayer> readers){if(!readers.isEmpty())Truant.face(a,nearest(a,readers).getEyePosition());}
+    /** Moving without turning round: the step is taken, the face stays where it was. */
+    static void backTo(LiteraryActor a,Vec3 to,double speed){float yaw=a.getYRot();Truant.walkClear(a,to,speed);a.setYRot(yaw);a.setYBodyRot(yaw);a.setYHeadRot(yaw);}
+    /** Going: to the far end of the corridor from whoever is in it, and gone from there once nobody is looking. */
+    static void leave(ServerLevel l,LiteraryActor a,Walk w,List<ServerPlayer> readers){
+        if(w.leaving)return;w.leaving=true;w.leavingAt=l.getGameTime();
+        var origin=HouseSavedData.get(l.getServer()).houseOrigin();var b=origin==null?null:LabyrinthPlaces.base(origin,w.place);
+        if(b!=null&&!readers.isEmpty()){var box=w.place.room();double far=-1;
+            for(int x=box.minX()+1;x<box.maxX();x++)for(int z=box.minZ()+1;z<box.maxZ();z++){var feet=b.offset(x,0,z);if(!clear(l,feet))continue;var at=Vec3.atBottomCenterOf(feet);
+                double d=Double.MAX_VALUE;for(var p:readers)d=Math.min(d,p.distanceToSqr(at));if(d>far){far=d;w.exit=at;}}}
+        if(w.who==Who.TRUANT&&a.gesture()!=Truant.FLINCH)Truant.gesture(a,0);
+    }
+    static void gone(LiteraryActor a,Walk w){a.discard();WALKS.remove(w.place);}
+
+    // ------------------------------------------------------------------ Johnny's turns
+    /** He walks ahead to the reader's way on with his lamp up, and stands holding by it until they have gone through. */
+    static void help(ServerLevel l,LiteraryActor a,Walk w,ServerPlayer lead,List<ServerPlayer> readers){
+        if(w.stand==null){leave(l,a,w,readers);return;}
+        if(w.stage==0){
+            // Walked to his place by the door; one he cannot reach in thirty seconds he holds from where he is.
+            if(a.position().distanceToSqr(w.stand)>.04&&l.getGameTime()-w.born<600){Truant.walkClear(a,w.stand,WALK);Truant.face(a,w.stand);return;}
+            w.stage=1;
+        }
+        if(w.stage==1){Truant.gesture(a,Truant.HOLD);Truant.face(a,lead.getEyePosition());
+            if(lead.distanceToSqr(w.stand)<=NEAR*NEAR){w.stage=2;Truant.say(a,TruantTexts.HOLDING);Truant.helped(lead,Truant.HELP_DOOR);}
+        }else if(w.stage==2)Truant.face(a,lead.getEyePosition());
+    }
+    /** In the doorway of the reader's way on, a hand on the frame: "Not yet." Told something, he stands aside; pushed twice, he gives way. */
+    static void doorway(ServerLevel l,LiteraryActor a,Walk w,ServerPlayer lead,List<ServerPlayer> readers){
+        if(w.stand==null){leave(l,a,w,readers);return;}
+        if(w.aside){Truant.face(a,lead.getEyePosition());if(lead.distanceToSqr(a)>36||!readers.contains(lead))leave(l,a,w,readers);return;}
+        if(a.position().distanceToSqr(w.stand)>.04){Truant.gesture(a,0);Truant.walkClear(a,w.stand,WALK);Truant.face(a,w.stand);return;}
+        Truant.gesture(a,Truant.FRAME);Truant.face(a,lead.getEyePosition());
+        if(!w.said&&lead.distanceToSqr(a)<=16){w.said=true;Truant.say(a,TruantTexts.NOT_YET);}
+        if(answers(lead)>w.answers)standAside(l,a,w,TruantTexts.STEP_ASIDE);
+    }
+    static void standAside(ServerLevel l,LiteraryActor a,Walk w,String line){
+        w.aside=true;Truant.gesture(a,0);Truant.say(a,line);
+        if(w.door!=null){var side=beside(l,w.door);if(side!=null)a.moveTo(side.x,side.y,side.z,a.getYRot(),0);}
+    }
+    /**
+     * The reader tries the door he is standing in: the first time they are pushed back the way they came ("Not yet."), and the
+     * second time he lets them by. Anyone else trying it is held the same.
+     */
+    public static boolean blocks(ServerPlayer p,LabyrinthData.Door door){
+        for(var w:WALKS.values()){
+            if(w.who!=Who.TRUANT||w.mode!=Mode.DOORWAY||w.aside||w.leaving||w.door==null||!w.door.id.equals(door.id))continue;
+            if(!(p.serverLevel().getEntity(w.body) instanceof LiteraryActor a)||w.stand==null||a.position().distanceToSqr(w.stand)>.25)continue;
+            int n=w.pushes.merge(p.getUUID(),1,Integer::sum);
+            if(n>=2){standAside(p.serverLevel(),a,w,TruantTexts.GIVE_WAY);return false;}
+            Truant.gesture(a,Truant.PUSH);Truant.say(a,TruantTexts.NOT_YET);Truant.harm(p,"doorway","Struggled");
+            var away=p.position().subtract(a.position()).multiply(1,0,1);if(away.lengthSqr()<1e-4)away=new Vec3(door.facing.getStepX(),0,door.facing.getStepZ());
+            away=away.normalize().scale(.7);p.setDeltaMovement(away.x,.25,away.z);p.hurtMarked=true;
+            p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.PLAYER_ATTACK_WEAK,SoundSource.NEUTRAL,.5F,.8F);
+            return true;
+        }
+        return false;
+    }
+    /** He comes up to the reader with his lamp, closes his hand over theirs, and holds their wrist a moment: "You first. Then tell me." */
+    static void cover(ServerLevel l,LiteraryActor a,Walk w,ServerPlayer lead){
+        long now=l.getGameTime();
+        if(w.stage==0){Truant.walkClear(a,lead.position(),WALK*1.2);Truant.face(a,lead.getEyePosition());
+            if(lead.distanceToSqr(a)<=2.2*2.2){w.stage=1;w.stageAt=now;Truant.gesture(a,Truant.REACH);Truant.say(a,TruantTexts.WRIST);
+                lead.addEffect(new MobEffectInstance(MobEffects.BLINDNESS,Truant.COVER_DARK,0,false,false));
+                lead.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,Truant.WRIST_HOLD,3,false,false));
+                Truant.harm(lead,"cover","Covered");}
+            else if(now-w.born>900)leave(l,a,w,List.of(lead));
+            return;
+        }
+        Truant.face(a,lead.getEyePosition());
+        if(w.stage==1&&now-w.stageAt>=Truant.WRIST_HOLD){w.stage=2;Truant.gesture(a,Truant.LAMP);Truant.say(a,TruantTexts.FOR_NOW);leave(l,a,w,List.of(lead));}
+    }
+    /** He keeps behind the reader, never close, and stops the moment they look round; looked at long enough, he says what he wants. */
+    static void follow(ServerLevel l,LiteraryActor a,Walk w,ServerPlayer lead){
+        long now=l.getGameTime();boolean looked=HouseWatchers.sees(lead,a.getEyePosition());
+        if(looked){Truant.gesture(a,Truant.PEEK);Truant.face(a,lead.getEyePosition());w.stage++;
+            if(w.stage>=30&&!w.said){w.said=true;Truant.say(a,TruantTexts.LEAN);}
+            if(w.stage>=90)leave(l,a,w,List.of(lead));
+            return;
+        }
+        Truant.gesture(a,0);
+        if(lead.distanceToSqr(a)>7*7){Truant.walkClear(a,lead.position(),WALK*1.1);Truant.face(a,lead.position());}
+        if(now-w.born>1800)leave(l,a,w,List.of(lead));
+    }
+    /** Struck in a corridor, he withdraws as he does anywhere (Truant.struck), and goes. */
+    static void struck(LiteraryActor a){var w=walkOf(a);if(w==null||!(a.level() instanceof ServerLevel l))return;leave(l,a,w,readers(l.getServer(),w.place));}
+
+    // ------------------------------------------------------------------ the doors and what is behind them
+    public enum Danger{WATER,FLOOR,CEILING,STEAM,DARK,FIRE,LINE,WEATHER,COUNT}
+    /** What is behind a door that Holloway would warn of: a trial of the body, or a hall without light. Null for anything else. */
+    public static @Nullable Danger danger(@Nullable LabyrinthPlace place){
+        if(place==null)return null;
+        if(DarkHalls.isDark(place))return Danger.DARK;
+        if(!LabyrinthPacing.physicalTrial(place))return null;
+        var o=HazardVariety.original(place);
+        return switch(o){
+            case FLOODED_PASSAGE,SUBMERGED_DOORWAY,YARD_FLOOD,YARD_DITCH_FLOOD->Danger.WATER;
+            case FRACTURED_WALKWAY,SOFT_LANDING,OPENING_SEAMS->Danger.FLOOR;
+            case FALLING_PLASTER->Danger.CEILING;
+            case STEAM_WALK->Danger.STEAM;
+            case LIGHT_SINK->Danger.DARK;
+            case FIRE_DOORS->Danger.FIRE;
+            case DOWNED_LINE->Danger.LINE;
+            case RAINWARD_FENCE,YARD_STORM_FIELD,YARD_WINDBREAK->Danger.WEATHER;
+            default->Danger.COUNT;
+        };
+    }
+
+    // ------------------------------------------------------------------ keeping house
+    /** A corridor walker left behind by a restart, or by a walk already over, goes. */
+    public static void actorTick(LiteraryActor a){
+        if(a.tickCount%20!=0||!is(a))return;
+        var w=walkOf(a);if(w==null)a.discard();
+    }
+    public static void clearAll(){WALKS.clear();force=false;forceWho=null;forceMode=null;}
+    @SubscribeEvent public static void stopped(ServerStoppedEvent e){clearAll();}
+}

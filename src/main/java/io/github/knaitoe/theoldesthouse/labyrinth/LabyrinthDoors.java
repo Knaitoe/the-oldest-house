@@ -126,6 +126,8 @@ public final class LabyrinthDoors {
         // 0.4.229: whoever last used a door is who its shutting is heard for, on their far side.
         DoorSounds.used(player,door);
         if(HouseReadSites.door(player,door))return;
+        // 0.4.820: Johnny standing in the doorway of a corridor's way on (HallWalkers).
+        if(HallWalkers.blocks(player,door))return;
         if(!YardReturns.mayReturn(player,door)){setDoorOpen(player.serverLevel(),door.lower,false,player);return;}
         if(HazardVariety.blocksDoor(player,door))return;
         if(PuzzleRooms.holds(player,door))return;
@@ -416,6 +418,7 @@ public final class LabyrinthDoors {
         PellPages.arrived(p, place);
         WitnessAccount.onArrive(p, place);
         LabyrinthEncounters.onArrive(p, place);
+        HallWalkers.onArrive(p, place);
         LabyrinthHazards.onArrive(p, place);
         HazardVariety.onArrive(p,place);
         LabyrinthLighting.onArrive(p, place);
