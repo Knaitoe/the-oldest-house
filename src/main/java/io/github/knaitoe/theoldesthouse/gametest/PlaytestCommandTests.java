@@ -93,6 +93,17 @@ public final class PlaytestCommandTests {
     }
     private static MinotaurEntity prisoner(StaircaseAccessTests.Fixture f) { return FinaleController.ensureCaged(f.level,f.origin); }
 
+    /** The testing panel names every vignette after its source, never a blank or a made-up title. */
+    @GameTest(template="empty",batch="vignette_panel_sources",timeoutTicks=20)
+    public static void theTestingPanelNamesEveryVignetteAfterItsSource(GameTestHelper h){
+        var missing=new ArrayList<String>();
+        for(var p:LabyrinthPlace.values())if(p.slot()>=0&&p.isVignette()){var s=VignetteSources.of(p.id());if(s==null||s.title().isBlank()||s.by().isBlank())missing.add(p.id());}
+        h.assertTrue(missing.isEmpty(),"every vignette has a source title and origin: missing "+missing);
+        h.assertTrue("The Tell-Tale Heart".equals(VignetteSources.of("floorboards").title()),"the floorboards are The Tell-Tale Heart");
+        h.assertTrue(VignetteSources.of("junction")==null,"halls are not vignettes and have no source");
+        h.succeed();
+    }
+
     @GameTest(template="empty",batch="test_command_doors",timeoutTicks=1200)
     public static void everySceneHasATabCompletableDoorAndTheAliasUsesTheRealDoor(GameTestHelper h){run(h,540000,(f,t)->{
         var d=commands(); var p=source(h,f,"test_door_owner");var peer=source(h,f,"test_door_peer");
