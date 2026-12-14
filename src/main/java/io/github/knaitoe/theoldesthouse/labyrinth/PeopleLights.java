@@ -68,13 +68,17 @@ public final class PeopleLights {
     public static boolean dragging(int phase){return phase==KELLY_DRAG;}
     public static boolean inBed(int phase){return phase==KELLY_BED;}
     public static boolean cast(int phase){return phase>=KELLY&&phase<=KELLY_BED;}
+    /** 0.4.822: Kelly as a man (the actor's marks bit 1) wears his own skin. */
+    @Nullable public static String dressed(int phase,int marks){return kelly(phase)&&(marks&1)!=0?"people_kelly_m":null;}
     /** The story's stages. */
     public static final int WALK_IN=0,PROLOGUE=1,MORNING_AFTER=2,FIRST_DAY=3,FIRST_NIGHT=4,STAN_MORNING=5,SECOND_DAY=6,LAST_EVENING=7,LAST_NIGHT=8,LAST_MORNING=9,SOLD_MORNING=10,OVER=11;
     public static final int EMPTY_RESET=100;
     /** Ticks: each timed sleep; Stan after the waking; a beat's default timeout; the long waits of the second day and the last evening; lunch; the first pull; the night round; the lip; the sick spell; the likeness; the door cue; the closing lines; the backward walk. */
     public static final int DARK=200,STAN_COMES=1800,BEAT=2400,LONG_WAIT=3600,LUNCH_WAIT=3600,FIRST_PULL_AFTER=600,ROUND_LENGTH=3400,LIP_PUSHES=4,NAUSEA=100,LOOKED_UP_SHOWN=20,DOOR_CUE_AFTER=400,CLOSING_GAP=40,BACKWARD_WALK=60;
     /** The straw's fall from the loft to the splash; how long a reader lies on their belly after it; how far back the loft counts as "within reach of the edge". */
-    static final int STRAW_FALL=20,BELLY_DOWN=40;static final double EDGE_REACH=3.5;
+    static final int STRAW_FALL=20,BELLY_DOWN=40;
+    /** 0.4.822: the dark between the gate and the loft. */
+    static final int OPENING=80;static final double EDGE_REACH=3.5;
     static Vec3 v(double x,double y,double z){return new Vec3(x,y,z);}
     static Vec3 at(BlockPos p){return Vec3.atBottomCenterOf(p);}
     static final String TAG="People";
@@ -83,10 +87,11 @@ public final class PeopleLights {
     static final List<Vec3> FIRST_PULL=List.of(v(-.5,0,-12.5),v(-.5,0,-17.5),v(3.5,0,-17.5),at(PeopleLightsSite.BATH_DOOR));
     static final List<Vec3> LUNCH=List.of(v(4.5,0,-8.5),v(.5,0,-7.5),at(PeopleLightsSite.FELL));
     public static final List<Vec3> TO_GARAGE=List.of(v(5.5,0,-16.5),at(PeopleLightsSite.SIDE_DOOR),v(8.5,0,-15.5),at(PeopleLightsSite.RAMP_FOOT),at(PeopleLightsSite.GARAGE_OUT),at(PeopleLightsSite.APRON));
-    static final Vec3 BEDROOM=v(-4.5,0,-21.5);
+    /** 0.4.822: Mark's side of the bed, on top of it (the bed is two cells wide against the north wall; Kelly's side is the west). */
+    static final Vec3 BEDROOM=v(-2.5,.65,-24.5);
     /** The backward walk's waypoints: the doorway, a step in past the door, and the foot of the bed, east of it, where nothing stands in the way. */
-    static final Vec3 DOORWAY=v(-.5,0,-19.5),DOOR_INSIDE=v(-.5,0,-20.5),BED_FOOT=v(-2.5,0,-21.5);
-    static final Vec3 COUCH=v(5.5,0,-8.5),BEDSIDE=v(-4.5,0,-21.5),ISLAND=v(1.5,0,-16.5);
+    static final Vec3 DOORWAY=v(-.5,0,-19.5),DOOR_INSIDE=v(-.5,0,-20.5),BED_FOOT=v(-2.5,0,-22.5);
+    static final Vec3 COUCH=v(5.5,0,-8.5),BEDSIDE=BEDROOM,ISLAND=v(1.5,0,-16.5);
     static final BlockPos LADDER_TOP=new BlockPos(6,PeopleLightsSite.LOFT,-20);
     static final ResourceLocation HELD=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"people_held");
 
@@ -105,6 +110,8 @@ public final class PeopleLights {
         boolean doorCued,dropsOn,teaSaid,licked,closingDone;long backAt,closingAt;int closingAt_i;@Nullable Vec3 backFrom;
         // Readers together: the order they came in, and how long Mark has been gone.
         final List<UUID> order=new ArrayList<>();int markGone;
+        // 0.4.822: who Kelly is this evening (PeopleLightsTexts.PARTNER), settled by Mark's read when the evening starts; the loft's moment between them.
+        String partner="woman";boolean loftDone;long loftAt;
         Evening(BlockPos b){base=b;}
     }
     private static final Map<Long,Evening> HOUSES=new HashMap<>();
@@ -145,13 +152,15 @@ public final class PeopleLights {
     static CompoundTag own(ServerPlayer p){return LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),PLACE);}
     static void save(ServerPlayer p,CompoundTag own){LiteraryVignettes.save(LabyrinthData.get(p.server),p.getUUID(),PLACE,own);}
     static Vec3 rel(Vec3 at,BlockPos b){return at.subtract(b.getX(),b.getY(),b.getZ());}
-    static void cue(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
+    /** 0.4.822: a line told for this reader's Kelly (a man or a woman, PeopleLightsTexts.as). */
+    static String told(ServerPlayer p,String s){return s.indexOf('{')<0?s:PeopleLightsTexts.as(s,own(p).getString(PeopleLightsTexts.PARTNER));}
+    static void cue(ServerPlayer p,String line){line=told(p,line);p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
     /** Speech stays in chat: who said it, then what they said. */
     static Component line(String who,String said){return Component.literal(who+": ").withStyle(ChatFormatting.GRAY).append(Component.literal(said).withStyle(ChatFormatting.WHITE));}
     static Component narration(String what){return Component.literal(what).withStyle(ChatFormatting.DARK_GRAY,ChatFormatting.ITALIC);}
-    static void say(ServerLevel l,Evening e,String who,String said){for(var r:readers(l,e.base))r.sendSystemMessage(line(who,said));}
-    static void note(ServerLevel l,Evening e,String what){for(var r:readers(l,e.base))r.sendSystemMessage(narration(what));}
-    static void note(ServerPlayer p,String what){p.sendSystemMessage(narration(what));}
+    static void say(ServerLevel l,Evening e,String who,String said){for(var r:readers(l,e.base))r.sendSystemMessage(line(who,told(r,said)));}
+    static void note(ServerLevel l,Evening e,String what){for(var r:readers(l,e.base))r.sendSystemMessage(narration(told(r,what)));}
+    static void note(ServerPlayer p,String what){p.sendSystemMessage(narration(told(p,what)));}
     static void each(ServerLevel l,Evening e,java.util.function.Consumer<ServerPlayer> act){for(var r:readers(l,e.base))act.accept(r);}
     /** Sets a fact in the reader's record. */
     static void flag(ServerPlayer p,String key){var own=own(p);if(own.getBoolean("Completed"))return;own.putBoolean(key,true);save(p,own);}
@@ -169,7 +178,8 @@ public final class PeopleLights {
     @Nullable static LiteraryActor actor(ServerLevel l,@Nullable UUID id){if(id==null)return null;var e=l.getEntity(id);return e instanceof LiteraryActor a&&a.isAlive()?a:null;}
     @Nullable static LiteraryActor spawn(ServerLevel l,BlockPos b,int phase,Vec3 at,float yaw){
         var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
-        a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,phase);a.moveTo(b.getX()+at.x,b.getY()+at.y,b.getZ()+at.z,yaw,0);a.setYHeadRot(yaw);a.setYBodyRot(yaw);
+        a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,phase);
+        var e=evening(b);if(e!=null&&kelly(phase)&&PeopleLightsTexts.man(e.partner))a.marks(1);a.moveTo(b.getX()+at.x,b.getY()+at.y,b.getZ()+at.z,yaw,0);a.setYHeadRot(yaw);a.setYBodyRot(yaw);
         return l.addFreshEntity(a)?a:null;
     }
     static AABB lot(BlockPos b){return new AABB(b.offset(-16,-3,-31)).minmax(new AABB(b.offset(18,16,1)));}
@@ -271,7 +281,7 @@ public final class PeopleLights {
         var last=LAST_LOFT.get(p.getUUID());if(last==null)return;
         if(now-last>60){LAST_LOFT.remove(p.getUUID());return;}
         if(r.y<1&&PeopleLightsSite.underWell(r)&&p.onGround()){LAST_LOFT.remove(p.getUUID());
-            if(e.stage==PROLOGUE){note(p,PeopleLightsTexts.N_NOT_HOW);say(l,e,"Kelly",PeopleLightsTexts.K_RAILING_FIRST);flag(p,"WentOverTheEdge");}}
+            if(e.stage==PROLOGUE){note(p,PeopleLightsTexts.N_NOT_HOW);flag(p,"WentOverTheEdge");}}
     }
 
     // ------------------------------------------------------------------------------------------------ arrival
@@ -286,8 +296,12 @@ public final class PeopleLights {
         if(to>=FIRST_DAY&&l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("sawdust"))){clearActors(l,b);e.kelly=null;e.stan=null;PeopleLightsSite.finish(l,b);PeopleLightsSite.lights(l,b,true);}
         var k=actor(l,e.kelly);
         switch(to){
-            case PROLOGUE->{if(k==null){k=spawn(l,b,KELLY_BED,v(1.5,PeopleLightsSite.LOFT,-13.5),90);if(k!=null)e.kelly=k.getUUID();}}
+            case PROLOGUE->{if(k==null){k=spawn(l,b,KELLY_BED,v(1.5,PeopleLightsSite.LOFT,-13.5),90);if(k!=null)e.kelly=k.getUUID();}
+                // 0.4.822: it begins with the two of them up in the rafters; the walk in is only the dark coming down.
+                sleepAll(l,e,v(.5,PeopleLightsSite.LOFT,-14.5),OPENING,()->{});
+                e.afterWake=()->{note(l,e,PeopleLightsTexts.N_WOKE_FALLING);note(l,e,PeopleLightsTexts.N_LOFT);var m=mark(l,e);if(m!=null)cue(m,PeopleLightsTexts.C_LIE_DOWN);};}
             case MORNING_AFTER->{e.wokeAt=e.tick;PeopleLightsSite.bucket(l,b,2);PeopleLightsSite.lights(l,b,true);
+                sound(l,b,at(PeopleLightsSite.BUCKET_EDGE),PeopleLightsRegistry.BUCKET.get(),1F);sound(l,b,at(PeopleLightsSite.FELL),PeopleLightsRegistry.SQUIRREL.get(),.7F);note(l,e,PeopleLightsTexts.N_WOKE_NOISE);
                 if(k!=null){k.appearance(LiteraryActor.STRANGER,KELLY_FLOOR);place(k,b,at(PeopleLightsSite.FELL),0);}}
             case FIRST_DAY->{
                 e.routeDone=false;e.surfacesSaid=false;
@@ -725,12 +739,25 @@ public final class PeopleLights {
         e.faceUntil=e.tick+20;e.faceWho=p.getUUID();note(p,PeopleLightsTexts.N_AWAIT);flag(p,"WasBitten");
     }
 
-    /** The first night: Kelly in the bed, giggling at the ants; the bucket to set; the mattress once it is. */
+    /** 0.4.822: the loft's moment, Mark's: a kiss (or, for a reader drawn to no one, {@code her} head on his shoulder), and "our house". */
+    static void loft(ServerPlayer p,Evening e,LiteraryActor k){
+        var l=p.serverLevel();
+        if(!isMark(p,e)){cue(p,PeopleLightsTexts.C_THEIRS);return;}
+        if(e.loftDone||e.wakeAt>0)return;
+        e.loftDone=true;e.loftAt=e.tick;SceneFootpaths.face(k,p.position(),180);
+        boolean kiss=!"friend".equals(e.partner);
+        note(l,e,kiss?PeopleLightsTexts.N_KISS_LOFT:PeopleLightsTexts.N_CLOSE_LOFT);flag(p,kiss?"KissedOnTheLoft":"HeldOnTheLoft");
+        say(l,e,"Kelly",PeopleLightsTexts.K_OUR_HOUSE_LOFT);say(l,e,"Mark",PeopleLightsTexts.M_OUR_HOUSE_LOFT);
+        cue(p,PeopleLightsTexts.C_SLEEP);
+    }
+    /** The first night: up in the rafters, the two of them, the bucket standing at the edge for a railing; then the mattress. */
     static void prologue(ServerLevel l,Evening e,@Nullable LiteraryActor k){
         if(e.wakeAt>0)return;
-        if(k!=null&&e.since%200==100)l.playSound(null,k.getX(),k.getY(),k.getZ(),PeopleLightsRegistry.GIGGLE.get(),SoundSource.NEUTRAL,.6F,1F);
-        if(!e.bucketSet&&e.since%600==599)each(l,e,r->cue(r,PeopleLightsTexts.C_BUCKET));
-        if(e.bucketSet&&e.tick>=e.bucketAt+BEAT)bed(l,e);
+        var m=mark(l,e);
+        if(!e.loftDone&&e.since%600==599&&m!=null)cue(m,PeopleLightsTexts.C_LIE_DOWN);
+        if(e.loftDone&&(e.tick-e.loftAt)%600==300&&m!=null)cue(m,PeopleLightsTexts.C_SLEEP);
+        // Nobody keeps the house waiting all night: the evening goes to bed on its own in the end.
+        if(e.loftDone&&e.tick>=e.loftAt+BEAT||e.since>=2*BEAT)bed(l,e);
     }
     /** To bed on the mattress, the left side: the night, and the morning after it. */
     static void bed(ServerLevel l,Evening e){
@@ -771,11 +798,14 @@ public final class PeopleLights {
     static void reader(ServerPlayer p,BlockPos b,CompoundTag own,Evening e){
         var r=rel(p.position(),b);var l=p.serverLevel();
         if(own.getBoolean("Completed"))return;
+        // Every reader in the evening is told the same Kelly as Mark.
+        if(e.stage>WALK_IN&&!e.partner.equals(own.getString(PeopleLightsTexts.PARTNER))){own.putString(PeopleLightsTexts.PARTNER,e.partner);save(p,own);}
         overTheEdge(p,r,e);
         switch(e.stage){
             case WALK_IN->{
-                if(!e.wokeFalling&&r.z<-.5&&r.z>-3.5){e.wokeFalling=true;note(l,e,PeopleLightsTexts.N_WOKE_FALLING);each(l,e,x->cue(x,PeopleLightsTexts.C_GO_IN));}
-                if(PeopleLightsSite.inHouse(r)){
+                // 0.4.822: a step in through the gate, and the dark comes down; it opens on the loft.
+                if(r.z<-1.5){
+                    e.partner=PeopleLightsTexts.partner(HouseRead.drawnTo(p));own.putString(PeopleLightsTexts.PARTNER,e.partner);
                     if(e.mark==null){e.mark=p.getUUID();own.putString("Role","mark");}else if(!isMark(p,e)&&!own.contains("Role"))own.putString("Role","companion");
                     if(!own.contains("GotUpAfter"))own.putInt("GotUpAfter",-1);save(p,own);
                     next(l,e,PROLOGUE);
@@ -836,14 +866,16 @@ public final class PeopleLights {
             // The phone's place on the kitchen wall, before the phone hangs there.
             if(rel.equals(PeopleLightsSite.PHONE_AT))return phone(p,b,own,e);
             // The banister on the way up to work, and his chair at the desk.
-            if(s.is(Blocks.DARK_OAK_FENCE)&&rel.getX()==-2&&rel.getZ()<=-5&&rel.getZ()>=-11&&rel.getY()<PeopleLightsSite.STUDY){
-                if(e.stage==FIRST_DAY&&e.beat==0&&isMark(p,e)){say(l,e,"Mark",PeopleLightsTexts.M_NEED_ANYTHING);say(l,e,"Kelly",PeopleLightsTexts.K_TREE);e.beat=1;}
-                return e.stage==FIRST_DAY;}
             if(rel.equals(PeopleLightsSite.DESK_CHAIR)&&e.stage==FIRST_DAY&&e.beat<=1&&isMark(p,e)&&PeopleLightsSite.onStudy(r)){
-                var seat=at(PeopleLightsSite.DESK_CHAIR);p.teleportTo(l,b.getX()+seat.x,b.getY()+seat.y,b.getZ()+seat.z,0,0);p.setDeltaMovement(Vec3.ZERO);e.beat=2;e.since=0;return true;}
+                var seat=at(PeopleLightsSite.DESK_CHAIR);p.teleportTo(l,b.getX()+seat.x,b.getY()+seat.y,b.getZ()+seat.z,180,0);p.setDeltaMovement(Vec3.ZERO);e.beat=2;e.since=0;return true;}
             return false;
         }
         switch(kind){
+            // The banister on the way up to work.
+            case BANISTER->{
+                if(e.stage==FIRST_DAY&&e.beat==0&&isMark(p,e)){say(l,e,"Mark",PeopleLightsTexts.M_NEED_ANYTHING);say(l,e,"Kelly",PeopleLightsTexts.K_TREE);e.beat=1;}
+                return e.stage==FIRST_DAY;
+            }
             case RUNNER->{
                 if(e.stage!=FIRST_DAY||!PeopleLightsSite.runnerLaid(l,b)||holding(p)!=0)return false;
                 PeopleLightsSite.runner(l,b,false);take(p,3,"The rug");say(l,e,"Kelly",PeopleLightsTexts.K_WHAT_DOING);e.runnerRolled=true;e.rolledAt=e.tick;flag(p,"RolledTheRunner");
@@ -873,7 +905,8 @@ public final class PeopleLights {
             }
             case MATTRESS->{
                 if(e.stage!=PROLOGUE||e.wakeAt>0)return false;
-                if(!e.bucketSet){say(l,e,"Kelly",PeopleLightsTexts.K_RAILING_FIRST);return true;}
+                if(!e.loftDone){cue(p,isMark(p,e)?PeopleLightsTexts.C_LIE_DOWN:PeopleLightsTexts.C_THEIRS);return true;}
+                if(!isMark(p,e)){cue(p,PeopleLightsTexts.C_THEIRS);return true;}
                 bed(l,e);return true;
             }
             default->{return false;}
@@ -882,6 +915,7 @@ public final class PeopleLights {
     /** A right-click on one of the household (the actor). */
     public static boolean talk(ServerPlayer p,LiteraryActor a){
         var b=LiteraryVignettes.base(p,PLACE);if(b==null)return false;var e=evening(b);if(e==null)return false;var own=own(p);if(own.getBoolean("Completed"))return false;
+        if(a.getUUID().equals(e.kelly)&&e.stage==PROLOGUE){loft(p,e,a);return true;}
         if(a.getUUID().equals(e.kelly)){if(e.stage==FIRST_NIGHT&&a.phase()==KELLY_DRAG)bite(p,e,a);else kellyMenu(p,b,own,e,a);}
         else if(a.getUUID().equals(e.stan))stanMenu(p,b,own,e);
         else if(a.getUUID().equals(e.likeness)){if(isMark(p,e))cue(p,PeopleLightsTexts.C_NOBODY);else{flag(p,"SawTheOther");cue(p,PeopleLightsTexts.C_RIGHT_THERE);}}

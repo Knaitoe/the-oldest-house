@@ -49,7 +49,7 @@ public final class PeopleLightsTests {
             .thenExecute(()->{
                 h.assertTrue(l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("tile_large"))&&PeopleLightsBlock.is(l.getBlockState(b.offset(0,PeopleLightsSite.LOFT,-12)),PeopleLightsBlock.Kind.RAILING)&&l.getBlockState(b.offset(PeopleLightsSite.NEWEL)).getValue(PeopleLightsBlock.STAGE)==0&&!PeopleLightsSite.windowOpen(l,b)&&!PeopleLightsSite.checkThere(l,b),"built finished: tile, rail, finial, window shut, no check");
                 PeopleLightsSite.unfinish(l,b);
-                h.assertTrue(l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("sawdust"))&&l.getBlockState(b.offset(0,PeopleLightsSite.LOFT,-12)).isAir()&&l.getBlockState(b.offset(-3,1,-15)).is(PeopleLightsRegistry.material("plywood"))&&l.getBlockState(b.offset(PeopleLightsSite.BEDROOM_DOOR)).isAir()&&l.getBlockState(b.offset(1,1,-22)).isAir()&&l.getBlockState(b.offset(PeopleLightsSite.NEWEL)).getValue(PeopleLightsBlock.STAGE)==1&&PeopleLightsSite.bucketStage(l,b)==0&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.CUPS.get(0))),PeopleLightsBlock.Kind.CUP)&&l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)).is(Blocks.BLACK_CONCRETE),"unfinished: sawdust, no rail, plywood, no doors, walless toilet, no finial, the bucket and cups, the car");
+                h.assertTrue(l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("sawdust"))&&l.getBlockState(b.offset(0,PeopleLightsSite.LOFT,-12)).isAir()&&l.getBlockState(b.offset(-3,1,-15)).is(PeopleLightsRegistry.material("plywood"))&&l.getBlockState(b.offset(PeopleLightsSite.BEDROOM_DOOR)).isAir()&&l.getBlockState(b.offset(1,1,-22)).isAir()&&l.getBlockState(b.offset(PeopleLightsSite.NEWEL)).getValue(PeopleLightsBlock.STAGE)==1&&PeopleLightsSite.bucketStage(l,b)==1&&l.getBlockState(b.offset(PeopleLightsSite.CUPS.get(0))).isAir()&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)),PeopleLightsBlock.Kind.CAR_FRONT)&&l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)).getValue(PeopleLightsBlock.STAGE)==1,"unfinished: sawdust, no rail, plywood, no doors, walless toilet, no finial, the bucket standing at the edge for a railing, the car with its lights on");
                 PeopleLightsSite.bucket(l,b,1);h.assertTrue(PeopleLightsSite.bucketStage(l,b)==1&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.BUCKET_EDGE)),PeopleLightsBlock.Kind.BUCKET)&&l.getBlockState(b.offset(PeopleLightsSite.BUCKET_AT)).isAir(),"the bucket at the edge");
                 PeopleLightsSite.finish(l,b);
                 h.assertTrue(l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("tile_large"))&&PeopleLightsBlock.is(l.getBlockState(b.offset(0,PeopleLightsSite.LOFT,-12)),PeopleLightsBlock.Kind.RAILING)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.CHAIR_BY_SOFA)),PeopleLightsBlock.Kind.CHAIR)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.SPARE_CHAIR)),PeopleLightsBlock.Kind.CHAIR)&&PeopleLightsSite.bucketStage(l,b)==-1&&!l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)).is(Blocks.BLACK_CONCRETE)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.PHONE_AT)),PeopleLightsBlock.Kind.PHONE),"finished again: two wheelchairs, no bucket, no car, the phone");
@@ -57,7 +57,7 @@ public final class PeopleLightsTests {
                 PeopleLightsSite.streak(l,b,PeopleLightsSite.STREAKS.get(0),0);PeopleLightsSite.streak(l,b,PeopleLightsSite.STREAKS.get(0),1);h.assertTrue(PeopleLightsSite.streakStage(l,b,PeopleLightsSite.STREAKS.get(0))==1,"a streak, rubbed larger");
                 PeopleLightsSite.clearStreaks(l,b);h.assertTrue(PeopleLightsSite.streakStage(l,b,PeopleLightsSite.STREAKS.get(0))==-1,"gone by morning");
                 PeopleLightsSite.window(l,b,true);h.assertTrue(PeopleLightsSite.windowOpen(l,b)&&l.getBlockState(b.offset(-8,0,-22)).isAir(),"the window opened onto the yard");
-                PeopleLightsSite.truck(l,b,true);PeopleLightsSite.check(l,b,true);h.assertTrue(PeopleLightsSite.checkThere(l,b)&&l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)).is(Blocks.BROWN_CONCRETE),"Stan's truck and his check");
+                PeopleLightsSite.truck(l,b,true);PeopleLightsSite.check(l,b,true);h.assertTrue(PeopleLightsSite.checkThere(l,b)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)),PeopleLightsBlock.Kind.TRUCK_FRONT),"Stan's truck and his check");
                 PeopleLightsSite.reset(l,b);h.assertTrue(!PeopleLightsSite.checkThere(l,b)&&!PeopleLightsSite.windowOpen(l,b)&&l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)).isAir(),"reset: finished, bare drive, no check");
                 // The review of 0.4.817: the way out to the garage is open at every point; a reset puts away every chair the evening set out and shuts the front door.
                 for(var w:PeopleLights.TO_GARAGE){var c=b.offset(BlockPos.containing(w));var s=l.getBlockState(c);var shape=s.getCollisionShape(l,c);h.assertTrue(shape.isEmpty()||s.getBlock() instanceof DoorBlock&&s.getValue(DoorBlock.OPEN)||shape.max(Direction.Axis.Y)<=.5,"the way to the garage is open at "+w+" (air, an open door or a step): "+s);}
@@ -125,7 +125,8 @@ public final class PeopleLightsTests {
             .thenExecute(()->{for(var r:readers)at(f,r,.5,0,-1.5,180,0);})
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.WALK_IN&&l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("sawdust")),"the walk in, the house unfinished"))
             .thenExecute(()->{for(var r:readers)at(f,r,.5,0,-6.5,180,0);})
-            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.PROLOGUE&&readers[0].getUUID().equals(PeopleLights.mark(b)),"in through the door: the prologue, and the first one in is Mark"));
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.PROLOGUE&&readers[0].getUUID().equals(PeopleLights.mark(b)),"a step in through the gate: the prologue, and the first one in is Mark"))
+            .thenWaitUntil(()->h.assertTrue(!PeopleLights.asleep(readers[0])&&PeopleLightsSite.onLoft(readers[0].position().subtract(b.getX(),b.getY(),b.getZ())),"the dark lifts on the loft, the two of them up in the rafters"));
     }
 
     @GameTest(template="empty",batch="people_prologue",timeoutTicks=4000)
@@ -135,10 +136,11 @@ public final class PeopleLightsTests {
         walkIn(h,f,p)
             .thenExecute(()->{h.assertTrue("mark".equals(f.own(p,P).getString("Role")),"his record says so");
                 at(f,p,.5,PeopleLightsSite.LOFT,-14.5,180,0);
-                h.assertTrue(click(f,p,PeopleLightsSite.MATTRESS)&&PeopleLights.stage(b)==PeopleLights.PROLOGUE&&!PeopleLights.asleep(p),"no bed before the bucket: Railing first");
-                h.assertTrue(click(f,p,PeopleLightsSite.CUPS.get(0))&&f.own(p,P).getBoolean("DroppedStraws")&&l.getBlockState(b.offset(PeopleLightsSite.CUPS.get(0))).isAir(),"a drop down three storeys");
-                h.assertTrue(p.getForcedPose()==Pose.SWIMMING,"bellydown for the drop");PeopleLights.logout(new PlayerEvent.PlayerLoggedOutEvent(p));h.assertTrue(p.getForcedPose()==null,"a reader who logs out is left with nothing forced on them");
-                h.assertTrue(click(f,p,PeopleLightsSite.BUCKET_AT)&&PeopleLightsSite.bucketStage(l,b)==1&&f.own(p,P).getBoolean("SetTheBucket"),"the bucket at the edge");
+                var k=PeopleLights.kellyActor(l,b);
+                h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_BED&&k.marks()==0&&"woman".equals(f.own(p,P).getString(PeopleLightsTexts.PARTNER)),"an unread reader's Kelly is a woman, in bed on the mattress beside them");
+                h.assertTrue(click(f,p,PeopleLightsSite.MATTRESS)&&PeopleLights.stage(b)==PeopleLights.PROLOGUE&&!PeopleLights.asleep(p),"no sleep before the moment between them");
+                h.assertTrue(PeopleLightsSite.bucketStage(l,b)==1,"the bucket already stands at the edge for a railing");
+                h.assertTrue(PeopleLights.talk(p,k)&&f.own(p,P).getBoolean("KissedOnTheLoft")&&!PeopleLights.asleep(p),"a kiss, and our house");
                 // Over the open edge: unharmed, counted once. A server-side reader has no client to move them, so the test drives the fall.
                 at(f,p,.5,PeopleLightsSite.LOFT,-10.5,180,0);p.setNoGravity(false);p.setDeltaMovement(0,-.5,.2);falling[0]=true;})
             .thenWaitUntil(()->h.assertTrue(p.onGround()&&p.position().subtract(b.getX(),b.getY(),b.getZ()).y<1,"landed in the sawdust"))
@@ -157,6 +159,39 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_prologue") public static void prologueDone(ServerLevel l){close();}
+
+    /** 0.4.822: Kelly follows Mark's settled read: a man for a reader drawn to men, and for a reader drawn to no one the same night without the kiss. */
+    private static void drawn(LiteraryTests.Fixture f,ServerPlayer p,String value){
+        var read=new CompoundTag();var trait=new CompoundTag();trait.putString("Value",value);trait.putString("Strength","SETTLED");read.put("DRAWN_TO",trait);
+        LabyrinthData.get(f.level(P).getServer()).setStateEntry(HouseRead.STATE,p.getUUID().toString(),read);
+    }
+    @GameTest(template="empty",batch="people_partner",timeoutTicks=3000)
+    public static void kellyFollowsMarksReadAndTheCompanionHearsTheSameKelly(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_partner_mark",P);var q=f.player("people_partner_friend",P);var b=f.base(P);var l=f.level(P);
+        drawn(f,p,"MEN");drawn(f,q,"WOMEN");
+        walkIn(h,f,p,q)
+            .thenExecute(()->{var k=PeopleLights.kellyActor(l,b);
+                h.assertTrue("man".equals(f.own(p,P).getString(PeopleLightsTexts.PARTNER))&&"man".equals(f.own(q,P).getString(PeopleLightsTexts.PARTNER)),"Mark's read decides Kelly for the whole house: "+f.own(q,P).getString(PeopleLightsTexts.PARTNER));
+                h.assertTrue(k!=null&&k.marks()==1&&"people_kelly_m".equals(PeopleLights.dressed(k.phase(),k.marks())),"Kelly is a man, in his own skin");
+                h.assertTrue(PeopleLightsTexts.as(PeopleLightsTexts.N_WOKE_FALLING,"man").equals("My husband says he woke falling.")&&PeopleLightsTexts.as(PeopleLightsTexts.N_KNELT,"woman").startsWith("Her teeth had gone through her lip"),"the lines are told for him, and for her");
+                h.assertTrue(PeopleLights.talk(p,k)&&f.own(p,P).getBoolean("KissedOnTheLoft"),"a kiss");
+                var told=new CompoundTag();told.putString("Role","mark");told.putString("Outcome","stayed");told.putString(PeopleLightsTexts.PARTNER,"man");told.putBoolean("KissedOnTheLoft",true);
+                var t=PeopleLightsTexts.afterwards("m",told);h.assertTrue(t.contains("I kissed him")&&!t.contains("{")&&!t.contains(" her "),"his account is about him: "+t);
+                PeopleLights.clearAll();})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_partner") public static void partnerDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="people_noone",timeoutTicks=3000)
+    public static void aReaderDrawnToNoOneHasTheNightWithoutTheKiss(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_noone",P);var b=f.base(P);var l=f.level(P);
+        drawn(f,p,"NO_ONE");
+        walkIn(h,f,p)
+            .thenExecute(()->{var k=PeopleLights.kellyActor(l,b);
+                h.assertTrue("friend".equals(f.own(p,P).getString(PeopleLightsTexts.PARTNER))&&k!=null&&k.marks()==0,"Kelly is a woman");
+                h.assertTrue(PeopleLights.talk(p,k)&&f.own(p,P).getBoolean("HeldOnTheLoft")&&!f.own(p,P).getBoolean("KissedOnTheLoft"),"her head on his shoulder, no kiss");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_noone") public static void nooneDone(ServerLevel l){close();}
 
     @GameTest(template="empty",batch="people_day",timeoutTicks=6000)
     public static void theFirstPullIsHeardAtTheDeskAndTheRecordSaysWhetherMarkWentDown(GameTestHelper h){
@@ -210,7 +245,7 @@ public final class PeopleLightsTests {
         var f=fixture(h);var p=f.player("people_lip",P);var b=f.base(P);var l=f.level(P);
         walkIn(h,f,p)
             .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.STAN_MORNING))
-            .thenWaitUntil(()->h.assertTrue(PeopleLights.stanActor(l,b)!=null&&l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)).is(Blocks.BROWN_CONCRETE),"Stan on the porch, his truck on the drive"))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stanActor(l,b)!=null&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)),PeopleLightsBlock.Kind.TRUCK_FRONT),"Stan on the porch, his truck on the drive"))
             .thenExecute(()->{at(f,p,.5,0,-1.5,0,0);h.assertTrue(PeopleLights.talk(p,PeopleLights.stanActor(l,b)),"the porch");choose(h,p,6,"Sleepwalking");h.assertTrue(f.own(p,P).getBoolean("SaidSleepwalking"),"he can say the word");
                 choose(h,p,4,"buy her back");h.assertTrue("buy_her_back".equals(f.own(p,P).getString("OfferReply")),"his reply to the offer is recorded");})
             .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_CHAIR&&k.position().subtract(b.getX(),b.getY(),b.getZ()).z>-6.5,"Kelly at the open door");})
@@ -280,8 +315,9 @@ public final class PeopleLightsTests {
     public static void thePhoneSellsFromTheFirstMorningAndNotAfterLyingDown(GameTestHelper h){
         var f=fixture(h);var p=f.player("people_sold",P);var q=f.player("people_sold_friend",P);var b=f.base(P);var l=f.level(P);
         walkIn(h,f,p,q)
-            .thenExecute(()->{at(f,q,.5,PeopleLightsSite.LOFT,-14.5,180,0);h.assertTrue(click(f,q,PeopleLightsSite.BUCKET_AT)&&PeopleLightsSite.bucketStage(l,b)==1,"anyone sets the bucket");PeopleLights.skip(b,PeopleLights.BEAT);})
-            .thenWaitUntil(()->h.assertTrue(PeopleLights.asleep(p)&&PeopleLights.asleep(q),"with the bucket set, the night comes on its own"))
+            .thenExecute(()->{at(f,q,.5,PeopleLightsSite.LOFT,-14.5,180,0);h.assertTrue(PeopleLights.talk(q,PeopleLights.kellyActor(l,b))&&!f.own(q,P).getBoolean("KissedOnTheLoft")&&!f.own(p,P).getBoolean("KissedOnTheLoft"),"the moment on the loft is not a companion's");
+                h.assertTrue("woman".equals(f.own(q,P).getString(PeopleLightsTexts.PARTNER)),"the companion is told the same Kelly");PeopleLights.skip(b,2*PeopleLights.BEAT);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.asleep(p)&&PeopleLights.asleep(q),"the night comes on its own"))
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.MORNING_AFTER&&!PeopleLights.asleep(p),"the morning after"))
             .thenExecute(()->{at(f,p,3.5,0,-14.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.PHONE_AT)&&PeopleLights.stage(b)==PeopleLights.MORNING_AFTER,"no phone before the finished house");})
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getInt("GotUpAfter")>=0,"coming down any way counts the seconds: "+f.own(p,P).getInt("GotUpAfter")))

@@ -36,7 +36,7 @@ public final class PeopleLightsRegistry {
     static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("people_"+name,fixed(name.equals("boards")||name.equals("siding")||name.equals("plywood")?Blocks.OAK_PLANKS:name.equals("carpet")?Blocks.WHITE_WOOL:name.equals("sawdust")?Blocks.SAND:Blocks.STONE)));}
     public static Block material(String name){var block=MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<PeopleLightsBlock>> FITTING_TYPE=CODECS.register("people_fitting",()->PeopleLightsBlock.CODEC);
-    public static final DeferredBlock<PeopleLightsBlock> FITTING=BLOCKS.registerBlock("people_fitting",PeopleLightsBlock::new,fixed(Blocks.OAK_PLANKS).noOcclusion());
+    public static final DeferredBlock<PeopleLightsBlock> FITTING=BLOCKS.registerBlock("people_fitting",PeopleLightsBlock::new,fixed(Blocks.OAK_PLANKS).noOcclusion().lightLevel(PeopleLightsBlock::light));
     /** What a visitor carries for the household: Mark's work case (custom model data 1), the spare chair (2) or the rolled runner (3). */
     public static final DeferredItem<Item> CARRIED=ITEMS.registerSimpleItem("people_carried",new Item.Properties().stacksTo(1));
     private static DeferredHolder<SoundEvent,SoundEvent> sound(String id){return SOUNDS.register(id,()->SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,id)));}
