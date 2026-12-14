@@ -262,6 +262,11 @@ public final class LabyrinthBuilder {
         return pending.size() + " pending, next " + pending.peek() + (geometry != null ? " (recorded)" : "") + (active ? "" : " (waiting)");
     }
 
+    /** Whether a place is still waiting in the construction queue. */
+    public static boolean isQueued(LabyrinthPlace place) {
+        return pending != null && pending.contains(place);
+    }
+
     /** How many places are still queued for construction (0 when nothing is pending). */
     public static int pendingCount() {
         return pending == null ? 0 : pending.size();

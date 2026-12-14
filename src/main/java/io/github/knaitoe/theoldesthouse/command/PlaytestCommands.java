@@ -32,6 +32,21 @@ public final class PlaytestCommands {
     private static long nextTicket;
     private PlaytestCommands() {}
 
+    /** TEMPORARY testing aid: sends the operator the vignette panel, a button for every vignette (client.VignettePanelScreen). */
+    private static int panel(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var player = source.getPlayerOrException();
+        var ids = new java.util.ArrayList<String>(); var kinds = new java.util.ArrayList<String>(); var ready = new java.util.ArrayList<Boolean>();
+        var server = source.getServer();
+        var built = io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthBuilder.isBuilt(server);
+        for (var place : LabyrinthPlace.values()) if (place.slot() >= 0 && place.isVignette()) {
+            ids.add(place.id());
+            kinds.add(place.kind().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '));
+            ready.add(built || io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthBuilder.isPlaceReady(server, place) && !io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthBuilder.isQueued(place));
+        }
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new io.github.knaitoe.theoldesthouse.network.VignettePanelPayload(ids, kinds, ready));
+        return ids.size();
+    }
+
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         var vignettes = Commands.literal("vignette").executes(c -> help(c.getSource()));
         for (var place : LabyrinthPlace.values()) if (place.slot() >= 0)
@@ -39,6 +54,7 @@ public final class PlaytestCommands {
         vignettes.then(Commands.literal("remove").executes(c -> LabyrinthCommands.removeDoor(c.getSource())));
         return Commands.literal("test").requires(s -> s.hasPermission(2)).executes(c -> help(c.getSource()))
                 .then(vignettes)
+                .then(Commands.literal("panel").executes(c -> panel(c.getSource())))
                 .then(HomeTestCommands.build())
                 .then(io.github.knaitoe.theoldesthouse.labyrinth.GoatmanCommands.build())
                 .then(io.github.knaitoe.theoldesthouse.labyrinth.TheListCommands.build())

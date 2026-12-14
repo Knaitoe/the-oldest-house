@@ -9,7 +9,6 @@ import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,8 +21,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /**
  * TEMPORARY testing aid (house config {@code preloadVignettes}): when the world loads and the House exists, every place is
  * built at once instead of a few at a time ahead of the deepest explorer, so any vignette can be reached without waiting to
- * see which one is ready. Progress goes to operators on the action bar; when it is done, every vignette is listed in chat
- * and clicking one runs the existing test door command for it. Remove before release.
+ * see which one is ready. Progress goes to operators on the action bar; when it is done, operators are pointed to the
+ * testing panel (client.VignettePanelScreen). Remove before release.
  */
 @EventBusSubscriber(modid = TheOldestHouse.MOD_ID)
 public final class VignettePreload {
@@ -73,17 +72,11 @@ public final class VignettePreload {
     }
 
     private static void list(ServerPlayer player) {
-        var places = Arrays.stream(LabyrinthPlace.values()).filter(p -> p.slot() >= 0 && p.isVignette()).toList();
-        player.sendSystemMessage(Component.literal("Every vignette is built (" + places.size() + "). Click one for a door to it:").withStyle(ChatFormatting.GOLD));
-        MutableComponent line = Component.empty();
-        for (int i = 0; i < places.size(); i++) {
-            var id = places.get(i).id();
-            String command = "/ghosthouse test vignette " + id;
-            line.append(Component.literal(id).withStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withUnderlined(true)
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(command)))));
-            if (i < places.size() - 1) line.append(Component.literal("  "));
-        }
-        player.sendSystemMessage(line);
+        long count = Arrays.stream(LabyrinthPlace.values()).filter(p -> p.slot() >= 0 && p.isVignette()).count();
+        player.sendSystemMessage(Component.literal("Every vignette is built (" + count + "). Press F6, or ").withStyle(ChatFormatting.GOLD)
+                .append(Component.literal("click here").withStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withUnderlined(true)
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/ghosthouse test panel"))
+                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("/ghosthouse test panel")))))
+                .append(Component.literal(", for the testing panel: a button for every vignette.").withStyle(ChatFormatting.GOLD)));
     }
 }
