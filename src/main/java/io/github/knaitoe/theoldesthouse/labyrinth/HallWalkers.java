@@ -70,12 +70,14 @@ public final class HallWalkers {
     public static boolean force;public static @Nullable Who forceWho;public static @Nullable Mode forceMode;
     static final Map<LabyrinthPlace,Walk> WALKS=new EnumMap<>(LabyrinthPlace.class);
 
-    static final class Walk{
+    public static final class Walk{
         final Who who;final LabyrinthPlace place;final UUID body,lead;Mode mode;final long born;
         @Nullable LabyrinthData.Door door;@Nullable Vec3 stand,exit;
         int stage;long stageAt,leavingAt=-1;boolean leaving,aside,said;int patrol,checking;
         final Map<UUID,Integer> pushes=new HashMap<>(),hands=new HashMap<>();final Set<UUID> seen=new HashSet<>(),warned=new HashSet<>(),greeted=new HashSet<>();
         int answers;
+        /** 0.4.821: the corner he peeks round (a hidden cell, and the way he leans out of it), how often he has, and the doors he has opened. */
+        @Nullable Vec3 corner,lean;boolean lurked;int peeks,looked,opened,emptyAt=-1;
         Walk(Who who,LabyrinthPlace place,UUID body,UUID lead,Mode mode,long born){this.who=who;this.place=place;this.body=body;this.lead=lead;this.mode=mode;this.born=born;}
     }
 
@@ -105,6 +107,8 @@ public final class HallWalkers {
     public static boolean aside(LabyrinthPlace place){var w=WALKS.get(place);return w!=null&&w.aside;}
     public static boolean leaving(LabyrinthPlace place){var w=WALKS.get(place);return w!=null&&w.leaving;}
     public static @Nullable Mode mode(LabyrinthPlace place){var w=WALKS.get(place);return w==null?null:w.mode;}
+    public static @Nullable Vec3 corner(LabyrinthPlace place){var w=WALKS.get(place);return w==null?null:w.corner;}
+    public static int opened(LabyrinthPlace place){var w=WALKS.get(place);return w==null?0:w.opened;}
     static @Nullable Walk walkOf(LiteraryActor a){for(var w:WALKS.values())if(w.body.equals(a.getUUID()))return w;return null;}
 
     // ------------------------------------------------------------------ coming in
@@ -260,11 +264,40 @@ public final class HallWalkers {
         if(w.stage==1){Truant.gesture(a,Truant.HOLD);Truant.face(a,lead.getEyePosition());
             if(lead.distanceToSqr(w.stand)<=NEAR*NEAR){w.stage=2;Truant.say(a,TruantTexts.HOLDING);Truant.helped(lead,Truant.HELP_DOOR);}
         }else if(w.stage==2)Truant.face(a,lead.getEyePosition());
+        if(w.stage>=1)opens(l,a,w,readers);
+    }
+    /**
+     * 0.4.821 (owner: "opening doors for players"): whoever comes right up to the door he is by, facing it, he opens it for: his hand
+     * goes to it, it swings, and they are through, as if they had opened it themselves. Everyone in the corridor alike, each to their
+     * own door beyond it. Once he has opened it and nobody is by it any more, he lets it go and is gone.
+     */
+    static void opens(ServerLevel l,LiteraryActor a,Walk w,List<ServerPlayer> readers){
+        if(w.door==null)return;
+        for(var p:readers){
+            if(LabyrinthDoors.isBusy(p)||!atDoor(p,w.door))continue;
+            Truant.gesture(a,Truant.HOLD);Truant.face(a,Vec3.atCenterOf(w.door.lower));
+            if(w.opened==0)Truant.say(a,TruantTexts.AFTER_YOU);
+            w.opened++;w.emptyAt=-1;
+            l.playSound(null,w.door.lower,SoundEvents.WOODEN_DOOR_OPEN,SoundSource.BLOCKS,1F,.95F);
+            LabyrinthDoors.use(p,w.door);
+        }
+        if(w.opened==0)return;
+        boolean by=false;for(var p:readers)if(p.distanceToSqr(Vec3.atBottomCenterOf(w.door.lower))<4*4)by=true;
+        if(by){w.emptyAt=-1;return;}
+        if(w.emptyAt<0)w.emptyAt=(int)(l.getGameTime()&0x3fffffff);
+        else if((l.getGameTime()&0x3fffffff)-w.emptyAt>=20){l.playSound(null,w.door.lower,SoundEvents.WOODEN_DOOR_CLOSE,SoundSource.BLOCKS,1F,.95F);leave(l,a,w,readers);}
+    }
+    /** Right up at the door, on its corridor side, and facing it. */
+    static boolean atDoor(ServerPlayer p,LabyrinthData.Door door){
+        var front=Vec3.atBottomCenterOf(door.lower.relative(door.facing));var at=p.position();
+        if(new Vec3(at.x-front.x,0,at.z-front.z).lengthSqr()>.9*.9||Math.abs(at.y-front.y)>1)return false;
+        var to=Vec3.atCenterOf(door.lower).add(0,.5,0).subtract(p.getEyePosition()).normalize();
+        return p.getViewVector(1F).dot(to)>.75;
     }
     /** In the doorway of the reader's way on, a hand on the frame: "Not yet." Told something, he stands aside; pushed twice, he gives way. */
     static void doorway(ServerLevel l,LiteraryActor a,Walk w,ServerPlayer lead,List<ServerPlayer> readers){
         if(w.stand==null){leave(l,a,w,readers);return;}
-        if(w.aside){Truant.face(a,lead.getEyePosition());if(lead.distanceToSqr(a)>36||!readers.contains(lead))leave(l,a,w,readers);return;}
+        if(w.aside){Truant.face(a,lead.getEyePosition());opens(l,a,w,readers);if(!w.leaving&&w.opened==0&&(lead.distanceToSqr(a)>36||!readers.contains(lead)))leave(l,a,w,readers);return;}
         if(a.position().distanceToSqr(w.stand)>.04){Truant.gesture(a,0);Truant.walkClear(a,w.stand,WALK);Truant.face(a,w.stand);return;}
         Truant.gesture(a,Truant.FRAME);Truant.face(a,lead.getEyePosition());
         if(!w.said&&lead.distanceToSqr(a)<=16){w.said=true;Truant.say(a,TruantTexts.NOT_YET);}
@@ -308,7 +341,10 @@ public final class HallWalkers {
     }
     /** He keeps behind the reader, never close, and stops the moment they look round; looked at long enough, he says what he wants. */
     static void follow(ServerLevel l,LiteraryActor a,Walk w,ServerPlayer lead){
-        long now=l.getGameTime();boolean looked=HouseWatchers.sees(lead,a.getEyePosition());
+        long now=l.getGameTime();
+        // 0.4.821 (owner: "peeking or leering behind corners"): where the corridor has a corner to keep behind, he keeps behind it.
+        if(!w.lurked){w.lurked=true;var c=corner(l,w.place,lead,null);if(c!=null){w.corner=c[0];w.lean=c[1];}}
+        if(w.corner!=null){lurk(l,a,w,lead);return;}boolean looked=HouseWatchers.sees(lead,a.getEyePosition());
         if(looked){Truant.gesture(a,Truant.PEEK);Truant.face(a,lead.getEyePosition());w.stage++;
             if(w.stage>=30&&!w.said){w.said=true;Truant.say(a,TruantTexts.LEAN);}
             if(w.stage>=90)leave(l,a,w,List.of(lead));
@@ -317,6 +353,61 @@ public final class HallWalkers {
         Truant.gesture(a,0);
         if(lead.distanceToSqr(a)>7*7){Truant.walkClear(a,lead.position(),WALK*1.1);Truant.face(a,lead.position());}
         if(now-w.born>1800)leave(l,a,w,List.of(lead));
+    }
+    /**
+     * 0.4.821: round a corner from the reader, he leans out to look at them, leering. Looked at long enough, or come up on, he ducks
+     * back and is next seen round another corner further on; after three, or with no corner left, he goes.
+     */
+    static void lurk(ServerLevel l,LiteraryActor a,Walk w,ServerPlayer lead){
+        long now=l.getGameTime();var spot=w.corner.add(w.lean.scale(.15));
+        if(a.position().distanceToSqr(spot)>.01){
+            // Where nobody can see him go or come, he is simply there; otherwise he walks it.
+            if(!watched(l,a.position())&&!watched(l,spot)){a.moveTo(spot.x,spot.y,spot.z,a.getYRot(),0);}
+            else{Truant.gesture(a,0);Truant.walkClear(a,spot,WALK*1.3);Truant.face(a,spot);if(now-w.born>1800)leave(l,a,w,List.of(lead));return;}
+        }
+        if(a.phase()!=Truant.LEER)a.appearance(LiteraryActor.STRANGER,Truant.LEER);
+        Truant.gesture(a,Truant.PEEK);Truant.face(a,lead.getEyePosition());
+        // Looked at: his head, where it is, leaned out past the edge.
+        if(HouseWatchers.sees(lead,poke(w))){w.looked++;
+            if(w.looked==30){if(!w.said){w.said=true;Truant.say(a,TruantTexts.LEAN);}else Truant.say(a,TruantTexts.STILL_HERE);}}
+        boolean caught=lead.distanceToSqr(w.corner)<3*3||sight(l,lead.getEyePosition(),w.corner.add(0,.9,0));
+        if(w.looked>=60||caught){
+            if(caught&&lead.distanceToSqr(w.corner)<3*3)Truant.say(a,TruantTexts.DONT_MIND_ME);
+            w.peeks++;w.looked=0;Truant.gesture(a,0);a.moveTo(w.corner.x,w.corner.y,w.corner.z,a.getYRot(),0);
+            var next=w.peeks>=3?null:corner(l,w.place,lead,w.corner);
+            if(next==null){leave(l,a,w,List.of(lead));return;}
+            w.corner=next[0];w.lean=next[1];
+        }
+        if(now-w.born>1800)leave(l,a,w,List.of(lead));
+    }
+    /**
+     * A corner to keep behind: a clear cell five to sixteen blocks from the reader that they cannot see any of him in, with the
+     * corridor open on his left as he faces them, so leaning out he looks round the edge at them. The nearest, ahead of where they
+     * look before behind; never within two blocks of {@code not}. Null where the corridor has none. Returns the cell and the lean.
+     */
+    static @Nullable Vec3[] corner(ServerLevel l,LabyrinthPlace place,ServerPlayer p,@Nullable Vec3 not){
+        var origin=HouseSavedData.get(l.getServer()).houseOrigin();if(origin==null)return null;var b=LabyrinthPlaces.base(origin,place);if(b==null)return null;
+        var box=place.room();var eye=p.getEyePosition();var look=p.getViewVector(1F).multiply(1,0,1);
+        Vec3[] best=null;double score=Double.MAX_VALUE;
+        for(int x=box.minX()+1;x<box.maxX();x++)for(int z=box.minZ()+1;z<box.maxZ();z++){
+            var feet=b.offset(x,0,z);if(!clear(l,feet))continue;var at=Vec3.atBottomCenterOf(feet);
+            double d=new Vec3(at.x-eye.x,0,at.z-eye.z).lengthSqr();if(d<5*5||d>16*16)continue;
+            if(not!=null&&at.distanceToSqr(not)<2*2)continue;
+            if(sight(l,eye,at.add(0,1.6,0))||sight(l,eye,at.add(0,.9,0)))continue;
+            var f=new Vec3(eye.x-at.x,0,eye.z-at.z).normalize();var left=new Vec3(f.z,0,-f.x);
+            var head=at.add(0,1.6,0);var out=head.add(left.scale(.6));
+            if(!sight(l,head,out)||!sight(l,eye,out))continue;
+            var dir=new Vec3(at.x-eye.x,0,at.z-eye.z);double s=d*(look.lengthSqr()>1e-4&&dir.dot(look)<0?3:1);
+            if(s<score){score=s;best=new Vec3[]{at,left};}
+        }
+        return best;
+    }
+    /** Where his head is, leaned out round his corner. */
+    public static Vec3 poke(Walk w){return w.corner.add(w.lean.scale(.6)).add(0,1.6,0);}
+    public static @Nullable Vec3 poke(LabyrinthPlace place){var w=WALKS.get(place);return w==null||w.corner==null?null:poke(w);}
+    /** Nothing solid between the two points. */
+    public static boolean sight(ServerLevel l,Vec3 from,Vec3 to){
+        return l.clip(new net.minecraft.world.level.ClipContext(from,to,net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,net.minecraft.world.phys.shapes.CollisionContext.empty())).getType()==net.minecraft.world.phys.HitResult.Type.MISS;
     }
     /** Struck in a corridor, he withdraws as he does anywhere (Truant.struck), and goes. */
     static void struck(LiteraryActor a){var w=walkOf(a);if(w==null||!(a.level() instanceof ServerLevel l))return;leave(l,a,w,readers(l.getServer(),w.place));}

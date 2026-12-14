@@ -159,6 +159,8 @@ public final class TruantTexts {
     public static final String HANDS_OFF="I won't touch you. I'm right here if you slip.";
     public static final String WRIST="You first. Then tell me.";
     public static final String LEAN="You skipped something.";
+    /** 0.4.821, the corridors: a door he opens for a reader, and a corner he is caught round. */
+    public static final String AFTER_YOU="After you. Tell me what's in there, after.",STILL_HERE="Still here.",DONT_MIND_ME="Don't mind me. Keep going.";
     public static final String STILL_MINE="You still have something of mine.";
     public static final String WATCHING="Like that. Just like that.";
     public static final String WELL="Well? What's on the other side?";

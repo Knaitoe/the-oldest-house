@@ -39,6 +39,8 @@ public final class HallWalkerTests {
     @AfterBatch(batch="hall_walkers_help") public static void done1(ServerLevel l){close();}
     @AfterBatch(batch="hall_walkers_doorway") public static void done2(ServerLevel l){close();}
     @AfterBatch(batch="hall_walkers_holloway") public static void done3(ServerLevel l){close();}
+    @AfterBatch(batch="hall_walkers_opens") public static void done4(ServerLevel l){close();}
+    @AfterBatch(batch="hall_walkers_corner") public static void done5(ServerLevel l){close();}
 
     private static void deep(LiteraryTests.Fixture f,ServerPlayer p,int depth){for(int i=0;i<depth;i++)f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));}
     private static List<LabyrinthData.Door> doors(LiteraryTests.Fixture f){
@@ -154,6 +156,44 @@ public final class HallWalkerTests {
             HallWalkers.clearAll();a.discard();
             camp=f.data().state(HollowayVignette.ID);camp.putBoolean("ActorDead",true);f.data().setState(HollowayVignette.ID,camp);
             h.assertFalse(HallWalkers.free(f.in.getServer(),Who.HOLLOWAY),"and never once he is dead");
+        }));
+    }
+
+    /** 0.4.821: Johnny by the way on opens it for whoever comes right up to it facing it, everyone alike, and lets it go after. */
+    @GameTest(template="empty",batch="hall_walkers_opens",timeoutTicks=1200)
+    public static void johnnyOpensTheDoorForWhoeverComesUpToIt(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            var p=reader(h,f,"hall_opens");var peer=reader(h,f,"hall_opens_peer");
+            deep(f,p,5);deep(f,peer,5);deal(f,p,LabyrinthPlace.GRAY_CORRIDOR.id());deal(f,peer,LabyrinthPlace.GRAY_CORRIDOR.id());
+            HallWalkers.force=true;HallWalkers.forceWho=Who.TRUANT;HallWalkers.forceMode=HallWalkers.Mode.HELP;HallWalkers.onArrive(p,HALL);
+            var a=HallWalkers.walker(f.in,HALL);h.assertTrue(a!=null,"Johnny is in the corridor");
+            ticks(700);var door=HallWalkers.door(HALL);
+            h.assertTrue(HallWalkers.opened(HALL)==0,"nobody at the door, nothing opened");
+            var front=Vec3.atBottomCenterOf(door.lower.relative(door.facing));float yaw=door.facing.getOpposite().toYRot();
+            for(var r:List.of(p,peer)){r.teleportTo(f.in,front.x,front.y,front.z,yaw,0);r.setYHeadRot(yaw);r.setXRot(0);}
+            ticks(1);
+            h.assertTrue(HallWalkers.opened(HALL)==2||!a.isAlive(),"both come up to it are let through, each to their own door: "+HallWalkers.opened(HALL));
+            h.assertTrue(a.gesture()==Truant.HOLD,"his hand on the door");
+        }));
+    }
+
+    /** 0.4.821: Johnny round a corner from the reader, leaning out, leering; looked at long enough, he ducks back and is gone. */
+    @GameTest(template="empty",batch="hall_walkers_corner",timeoutTicks=1200)
+    public static void johnnyPeeksRoundACornerAndDucksBackWhenLookedAt(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            var b=f.base(HALL);for(int y=0;y<2;y++)f.in.setBlock(b.offset(0,y,-9),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);
+            var p=reader(h,f,"hall_corner");deep(f,p,22);deal(f,p,LabyrinthPlace.GRAY_CORRIDOR.id());
+            HallWalkers.force=true;HallWalkers.forceWho=Who.TRUANT;HallWalkers.forceMode=HallWalkers.Mode.FOLLOW;HallWalkers.onArrive(p,HALL);
+            var a=HallWalkers.walker(f.in,HALL);h.assertTrue(a!=null,"Johnny is in the corridor");
+            ticks(5);var corner=HallWalkers.corner(HALL);
+            h.assertTrue(corner!=null,"the pillar makes a corner to keep behind");
+            h.assertFalse(HallWalkers.sight(f.in,p.getEyePosition(),corner.add(0,.9,0))||HallWalkers.sight(f.in,p.getEyePosition(),corner.add(0,1.6,0)),"none of him can be seen there");
+            h.assertTrue(HallWalkers.sight(f.in,p.getEyePosition(),HallWalkers.poke(HALL)),"but leaning out, his head is round the edge");
+            h.assertTrue(a.position().distanceTo(corner)<.5&&a.gesture()==Truant.PEEK&&a.phase()==Truant.LEER,"leaning out, leering: "+a.position()+" "+corner);
+            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,HallWalkers.poke(HALL));ticks(62);
+            h.assertTrue(HallWalkers.leaving(HALL)||!corner.equals(HallWalkers.corner(HALL))||HallWalkers.walker(f.in,HALL)==null,"looked at long enough, he ducks back and is gone round another corner, or gone");
         }));
     }
 }
