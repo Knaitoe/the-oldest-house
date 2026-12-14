@@ -184,6 +184,7 @@ LOOKS = {
     'literary_night_operator_bare': Look('#c69c7e','#6a5a4c','bun','#5a4e5e','#33303a','cardigan','#d8ccb6',eyes='#4e5a58',age=2,glasses=True),
     # After the People Lights (0.4.253): Kelly in her sweater and jeans, Mark in his work flannel, her father Stan in his jacket.
     'literary_people_kelly': Look('#d4ae94','#5a3a26','long','#7a6a88','#38404e','knit','#d8d0c4',eyes='#4a5a62'),
+    'literary_people_kelly_m': Look('#d4ae94','#5a3a26','short','#7a6a88','#38404e','knit','#d8d0c4',eyes='#4a5a62',beard='stubble'),
     'literary_people_mark': Look('#c09878','#2e241c','short','#5a4a3a','#2e3640','flannel','#8a3a30',eyes='#4a4a40',beard='patchy'),
     'literary_people_stan': Look('#c8a088','#c2bcb2','receding','#5a5e48','#3a3a36','jacket','#a89a7a',eyes='#5a5c58',age=2),
     # A Place for You (0.4.257): Mara in her cardigan over a work dress, her hair pinned up; Kit in a jacket for going.

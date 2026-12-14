@@ -1,0 +1,1144 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "bedliner": "the_oldest_house:block/people/bedliner",
+    "black": "the_oldest_house:block/people/black",
+    "chrome": "the_oldest_house:block/people/chrome",
+    "diamond": "the_oldest_house:block/people/diamond",
+    "plate": "the_oldest_house:block/people/plate",
+    "tailgate": "the_oldest_house:block/people/tailgate",
+    "taillight": "the_oldest_house:block/people/taillight",
+    "truck_paint": "the_oldest_house:block/people/truck_paint",
+    "truck_side_2": "the_oldest_house:block/people/truck_side_2",
+    "truck_side_3": "the_oldest_house:block/people/truck_side_3",
+    "truck_wheel": "the_oldest_house:block/people/truck_wheel",
+    "tyre": "the_oldest_house:block/people/tyre",
+    "particle": "the_oldest_house:block/people/truck_paint"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        4,
+        -16
+      ],
+      "to": [
+        3,
+        16,
+        0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#bedliner",
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#truck_side_2",
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#truck_paint",
+          "uv": [
+            1.5,
+            0,
+            3,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#truck_paint",
+          "uv": [
+            1.5,
+            0,
+            3,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        4,
+        0
+      ],
+      "to": [
+        3,
+        16,
+        14.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#truck_paint"
+        },
+        "east": {
+          "texture": "#bedliner"
+        },
+        "west": {
+          "texture": "#truck_side_3",
+          "uv": [
+            0,
+            0,
+            14.5,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#truck_paint"
+        },
+        "down": {
+          "texture": "#truck_paint"
+        }
+      }
+    },
+    {
+      "from": [
+        29,
+        4,
+        -16
+      ],
+      "to": [
+        30.5,
+        16,
+        0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#truck_side_2",
+          "uv": [
+            16,
+            0,
+            0,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#bedliner",
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#truck_paint",
+          "uv": [
+            13,
+            0,
+            14.5,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#truck_paint",
+          "uv": [
+            13,
+            0,
+            14.5,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        29,
+        4,
+        0
+      ],
+      "to": [
+        30.5,
+        16,
+        14.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#truck_paint",
+          "uv": [
+            13,
+            0,
+            14.5,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#truck_side_3",
+          "uv": [
+            14.5,
+            0,
+            0,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#bedliner"
+        },
+        "up": {
+          "texture": "#truck_paint",
+          "uv": [
+            13,
+            0,
+            14.5,
+            14.5
+          ]
+        },
+        "down": {
+          "texture": "#truck_paint",
+          "uv": [
+            13,
+            1.5,
+            14.5,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        6,
+        -16
+      ],
+      "to": [
+        16,
+        7,
+        0
+      ],
+      "faces": {
+        "west": {
+          "texture": "#bedliner",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#bedliner",
+          "uv": [
+            3,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#bedliner",
+          "uv": [
+            3,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        6,
+        0
+      ],
+      "to": [
+        16,
+        7,
+        14.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#bedliner"
+        },
+        "west": {
+          "texture": "#bedliner"
+        },
+        "up": {
+          "texture": "#bedliner"
+        },
+        "down": {
+          "texture": "#bedliner"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        6,
+        -16
+      ],
+      "to": [
+        29,
+        7,
+        0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#bedliner",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#bedliner",
+          "uv": [
+            0,
+            0,
+            13,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#bedliner",
+          "uv": [
+            0,
+            0,
+            13,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        6,
+        0
+      ],
+      "to": [
+        29,
+        7,
+        14.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#bedliner",
+          "uv": [
+            0,
+            9,
+            13,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#bedliner"
+        },
+        "up": {
+          "texture": "#bedliner",
+          "uv": [
+            0,
+            0,
+            13,
+            14.5
+          ]
+        },
+        "down": {
+          "texture": "#bedliner",
+          "uv": [
+            0,
+            1.5,
+            13,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        3,
+        -16
+      ],
+      "to": [
+        16,
+        6,
+        0
+      ],
+      "faces": {
+        "west": {
+          "texture": "#black",
+          "uv": [
+            0,
+            10,
+            16,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#black",
+          "uv": [
+            1,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        6,
+        14.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#black"
+        },
+        "west": {
+          "texture": "#black"
+        },
+        "down": {
+          "texture": "#black"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        3,
+        -16
+      ],
+      "to": [
+        31,
+        6,
+        0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#black",
+          "uv": [
+            0,
+            10,
+            16,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#black",
+          "uv": [
+            0,
+            0,
+            15,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        3,
+        0
+      ],
+      "to": [
+        31,
+        6,
+        14.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#black",
+          "uv": [
+            0,
+            10,
+            15,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#black"
+        },
+        "down": {
+          "texture": "#black",
+          "uv": [
+            0,
+            1.5,
+            15,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        4,
+        14.5
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bedliner"
+        },
+        "south": {
+          "texture": "#tailgate",
+          "uv": [
+            0,
+            0,
+            8,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#truck_paint"
+        },
+        "up": {
+          "texture": "#truck_paint"
+        },
+        "down": {
+          "texture": "#truck_paint"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        4,
+        14.5
+      ],
+      "to": [
+        30.5,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bedliner",
+          "uv": [
+            1.5,
+            0,
+            16,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#tailgate",
+          "uv": [
+            8,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#truck_paint"
+        },
+        "up": {
+          "texture": "#truck_paint",
+          "uv": [
+            0,
+            14.5,
+            14.5,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#truck_paint",
+          "uv": [
+            0,
+            0,
+            14.5,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1.25,
+        8.5,
+        15
+      ],
+      "to": [
+        3.25,
+        14,
+        16.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#taillight"
+        },
+        "south": {
+          "texture": "#taillight"
+        },
+        "east": {
+          "texture": "#taillight",
+          "uv": [
+            0,
+            2,
+            1.25,
+            7.5
+          ]
+        },
+        "west": {
+          "texture": "#taillight",
+          "uv": [
+            14.75,
+            2,
+            16,
+            7.5
+          ]
+        },
+        "up": {
+          "texture": "#taillight",
+          "uv": [
+            1.25,
+            14.75,
+            3.25,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#taillight",
+          "uv": [
+            1.25,
+            0,
+            3.25,
+            1.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        28.75,
+        8.5,
+        15
+      ],
+      "to": [
+        30.75,
+        14,
+        16.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#taillight",
+          "uv": [
+            1.25,
+            2,
+            3.25,
+            7.5
+          ]
+        },
+        "south": {
+          "texture": "#taillight",
+          "uv": [
+            12.75,
+            2,
+            14.75,
+            7.5
+          ]
+        },
+        "east": {
+          "texture": "#taillight",
+          "uv": [
+            0,
+            2,
+            1.25,
+            7.5
+          ]
+        },
+        "west": {
+          "texture": "#taillight",
+          "uv": [
+            14.75,
+            2,
+            16,
+            7.5
+          ]
+        },
+        "up": {
+          "texture": "#taillight",
+          "uv": [
+            12.75,
+            14.75,
+            14.75,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#taillight",
+          "uv": [
+            12.75,
+            0,
+            14.75,
+            1.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        2.5,
+        16
+      ],
+      "to": [
+        16,
+        5.5,
+        17
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chrome"
+        },
+        "south": {
+          "texture": "#chrome"
+        },
+        "west": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            10.5,
+            1,
+            13.5
+          ]
+        },
+        "up": {
+          "texture": "#chrome",
+          "uv": [
+            0.5,
+            0,
+            16,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#chrome",
+          "uv": [
+            0.5,
+            15,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        2.5,
+        16
+      ],
+      "to": [
+        31.5,
+        5.5,
+        17
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chrome",
+          "uv": [
+            0.5,
+            10.5,
+            16,
+            13.5
+          ]
+        },
+        "south": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            10.5,
+            15.5,
+            13.5
+          ]
+        },
+        "east": {
+          "texture": "#chrome",
+          "uv": [
+            15,
+            10.5,
+            16,
+            13.5
+          ]
+        },
+        "up": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            0,
+            15.5,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            15,
+            15.5,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        2.75,
+        17
+      ],
+      "to": [
+        20,
+        5.25,
+        17.25
+      ],
+      "faces": {
+        "south": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        16,
+        -16
+      ],
+      "to": [
+        16,
+        20,
+        -11.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#diamond",
+          "uv": [
+            1,
+            12,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#diamond",
+          "uv": [
+            0,
+            12,
+            4.5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#diamond",
+          "uv": [
+            1,
+            0,
+            16,
+            4.5
+          ]
+        },
+        "down": {
+          "texture": "#diamond",
+          "uv": [
+            1,
+            11.5,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        16,
+        -16
+      ],
+      "to": [
+        31,
+        20,
+        -11.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#diamond",
+          "uv": [
+            0,
+            12,
+            15,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#diamond",
+          "uv": [
+            11.5,
+            12,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#diamond",
+          "uv": [
+            0,
+            0,
+            15,
+            4.5
+          ]
+        },
+        "down": {
+          "texture": "#diamond",
+          "uv": [
+            0,
+            11.5,
+            15,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        0,
+        -1
+      ],
+      "to": [
+        2.25,
+        10,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tyre"
+        },
+        "south": {
+          "texture": "#tyre"
+        },
+        "east": {
+          "texture": "#truck_wheel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#truck_wheel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#tyre",
+          "uv": [
+            0.5,
+            0,
+            2.25,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#tyre",
+          "uv": [
+            0.5,
+            6,
+            2.25,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        29.75,
+        0,
+        -1
+      ],
+      "to": [
+        31.5,
+        10,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tyre",
+          "uv": [
+            0.5,
+            6,
+            2.25,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#tyre",
+          "uv": [
+            13.75,
+            6,
+            15.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#truck_wheel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#truck_wheel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#tyre",
+          "uv": [
+            13.75,
+            0,
+            15.5,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#tyre",
+          "uv": [
+            13.75,
+            6,
+            15.5,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        1.5,
+        4,
+        14.5
+      ],
+      "to": [
+        3,
+        16,
+        14.52
+      ],
+      "faces": {
+        "south": {
+          "texture": "#truck_paint",
+          "uv": [
+            1.5,
+            0,
+            3,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        29,
+        4,
+        14.5
+      ],
+      "to": [
+        30.5,
+        16,
+        14.52
+      ],
+      "faces": {
+        "south": {
+          "texture": "#truck_paint",
+          "uv": [
+            13,
+            0,
+            14.5,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        3,
+        7,
+        14.5
+      ],
+      "to": [
+        3,
+        16,
+        14.52
+      ],
+      "faces": {
+        "east": {
+          "texture": "#bedliner",
+          "uv": [
+            1.52,
+            0,
+            1.5,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        29,
+        7,
+        14.5
+      ],
+      "to": [
+        29,
+        16,
+        14.52
+      ],
+      "faces": {
+        "west": {
+          "texture": "#bedliner",
+          "uv": [
+            14.5,
+            0,
+            14.48,
+            9
+          ]
+        }
+      }
+    }
+  ]
+}

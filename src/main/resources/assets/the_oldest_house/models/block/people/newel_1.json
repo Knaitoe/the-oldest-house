@@ -2,7 +2,7 @@
   "ambientocclusion": false,
   "render_type": "minecraft:cutout",
   "textures": {
-    "g": "the_oldest_house:block/people/gloss",
+    "gloss": "the_oldest_house:block/people/gloss",
     "particle": "the_oldest_house:block/people/gloss"
   },
   "elements": [
@@ -14,27 +14,77 @@
       ],
       "to": [
         11,
-        14,
+        16,
         11
       ],
       "faces": {
         "north": {
-          "texture": "#g"
+          "texture": "#gloss"
         },
         "south": {
-          "texture": "#g"
+          "texture": "#gloss"
         },
         "east": {
-          "texture": "#g"
+          "texture": "#gloss"
         },
         "west": {
-          "texture": "#g"
-        },
-        "up": {
-          "texture": "#g"
+          "texture": "#gloss"
         },
         "down": {
-          "texture": "#g"
+          "texture": "#gloss"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        16,
+        5
+      ],
+      "to": [
+        11,
+        28,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gloss",
+          "uv": [
+            5,
+            4,
+            11,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#gloss",
+          "uv": [
+            5,
+            4,
+            11,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#gloss",
+          "uv": [
+            5,
+            4,
+            11,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#gloss",
+          "uv": [
+            5,
+            4,
+            11,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#gloss"
         }
       }
     }

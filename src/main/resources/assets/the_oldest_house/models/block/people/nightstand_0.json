@@ -1,0 +1,82 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "oak": "the_oldest_house:block/people/oak",
+    "stain": "the_oldest_house:block/people/stain",
+    "stand_front": "the_oldest_house:block/people/stand_front",
+    "particle": "the_oldest_house:block/people/oak"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        14,
+        12,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stand_front",
+          "uv": [
+            2,
+            4,
+            14,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#oak"
+        },
+        "east": {
+          "texture": "#oak"
+        },
+        "west": {
+          "texture": "#oak"
+        },
+        "up": {
+          "texture": "#oak"
+        },
+        "down": {
+          "texture": "#oak"
+        }
+      }
+    },
+    {
+      "from": [
+        1.75,
+        12,
+        2.75
+      ],
+      "to": [
+        14.25,
+        12.75,
+        15.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stain"
+        },
+        "south": {
+          "texture": "#stain"
+        },
+        "east": {
+          "texture": "#stain"
+        },
+        "west": {
+          "texture": "#stain"
+        },
+        "up": {
+          "texture": "#stain"
+        },
+        "down": {
+          "texture": "#stain"
+        }
+      }
+    }
+  ]
+}

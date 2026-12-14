@@ -1,0 +1,1204 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "brass": "the_oldest_house:block/people/brass",
+    "card": "the_oldest_house:block/people/card",
+    "card_cut": "the_oldest_house:block/people/card_cut",
+    "card_in": "the_oldest_house:block/people/card_in",
+    "card_kitchen": "the_oldest_house:block/people/card_kitchen",
+    "card_side": "the_oldest_house:block/people/card_side",
+    "ceramic": "the_oldest_house:block/people/ceramic",
+    "newsprint": "the_oldest_house:block/people/newsprint",
+    "poster": "the_oldest_house:block/people/poster",
+    "particle": "the_oldest_house:block/people/card"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        9,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#card_kitchen",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#card_in"
+        },
+        "east": {
+          "texture": "#card_in"
+        },
+        "west": {
+          "texture": "#card_in"
+        },
+        "up": {
+          "texture": "#card_cut"
+        },
+        "down": {
+          "texture": "#card"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        13.5
+      ],
+      "to": [
+        14,
+        9,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#card_in"
+        },
+        "south": {
+          "texture": "#card_side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#card_in"
+        },
+        "west": {
+          "texture": "#card_in"
+        },
+        "up": {
+          "texture": "#card_cut"
+        },
+        "down": {
+          "texture": "#card"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        2.5
+      ],
+      "to": [
+        2.5,
+        9,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#card_in"
+        },
+        "south": {
+          "texture": "#card_in"
+        },
+        "east": {
+          "texture": "#card_in"
+        },
+        "west": {
+          "texture": "#card_side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#card_cut"
+        },
+        "down": {
+          "texture": "#card"
+        }
+      }
+    },
+    {
+      "from": [
+        13.5,
+        0,
+        2.5
+      ],
+      "to": [
+        14,
+        9,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#card_in"
+        },
+        "south": {
+          "texture": "#card_in"
+        },
+        "east": {
+          "texture": "#card_side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#card_in"
+        },
+        "up": {
+          "texture": "#card_cut"
+        },
+        "down": {
+          "texture": "#card"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        0,
+        2.5
+      ],
+      "to": [
+        13.5,
+        0.5,
+        13.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#card_in"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        9,
+        2
+      ],
+      "to": [
+        14,
+        14,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#card"
+        },
+        "south": {
+          "texture": "#card_in"
+        },
+        "east": {
+          "texture": "#card"
+        },
+        "west": {
+          "texture": "#card_in"
+        },
+        "up": {
+          "texture": "#card_cut"
+        },
+        "down": {
+          "texture": "#card_cut"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          2.5
+        ],
+        "axis": "x",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        2,
+        9,
+        13.5
+      ],
+      "to": [
+        14,
+        14,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#card_in"
+        },
+        "south": {
+          "texture": "#card"
+        },
+        "east": {
+          "texture": "#card"
+        },
+        "west": {
+          "texture": "#card_in"
+        },
+        "up": {
+          "texture": "#card_cut"
+        },
+        "down": {
+          "texture": "#card_cut"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          13.5
+        ],
+        "axis": "x",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        13.5,
+        9,
+        2.5
+      ],
+      "to": [
+        14,
+        13,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#card"
+        },
+        "south": {
+          "texture": "#card_in"
+        },
+        "east": {
+          "texture": "#card"
+        },
+        "west": {
+          "texture": "#card_in"
+        },
+        "up": {
+          "texture": "#card_cut"
+        },
+        "down": {
+          "texture": "#card_cut"
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.5,
+          9,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        2,
+        9,
+        2.5
+      ],
+      "to": [
+        2.5,
+        13,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#card"
+        },
+        "south": {
+          "texture": "#card_in"
+        },
+        "east": {
+          "texture": "#card_in"
+        },
+        "west": {
+          "texture": "#card"
+        },
+        "up": {
+          "texture": "#card_cut"
+        },
+        "down": {
+          "texture": "#card_cut"
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.5,
+          9,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        2.5,
+        6.5,
+        2.5
+      ],
+      "to": [
+        13.5,
+        7.5,
+        13.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#newsprint"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0.5,
+        5
+      ],
+      "to": [
+        8,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ceramic"
+        },
+        "south": {
+          "texture": "#ceramic"
+        },
+        "east": {
+          "texture": "#ceramic"
+        },
+        "west": {
+          "texture": "#ceramic"
+        },
+        "up": {
+          "texture": "#ceramic"
+        },
+        "down": {
+          "texture": "#ceramic"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        12,
+        6.5
+      ],
+      "to": [
+        6.5,
+        15,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        9.5,
+        0.5,
+        9
+      ],
+      "to": [
+        11.5,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#poster"
+        },
+        "south": {
+          "texture": "#poster"
+        },
+        "east": {
+          "texture": "#poster"
+        },
+        "west": {
+          "texture": "#poster"
+        },
+        "down": {
+          "texture": "#poster"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          0.5,
+          10
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        9.5,
+        16,
+        9
+      ],
+      "to": [
+        11.5,
+        18,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#poster",
+          "uv": [
+            4.5,
+            14,
+            6.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#poster",
+          "uv": [
+            9.5,
+            14,
+            11.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#poster",
+          "uv": [
+            5,
+            14,
+            7,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#poster",
+          "uv": [
+            9,
+            14,
+            11,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#poster"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          0.5,
+          10
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        14,
+        9,
+        2
+      ],
+      "to": [
+        14.02,
+        14,
+        2.5
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          2.5
+        ],
+        "axis": "x",
+        "angle": -45
+      },
+      "faces": {
+        "east": {
+          "texture": "#card",
+          "uv": [
+            13.5,
+            2,
+            14,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#card_cut",
+          "uv": [
+            14,
+            2,
+            13.98,
+            2.5
+          ]
+        },
+        "south": {
+          "texture": "#card_in",
+          "uv": [
+            14,
+            2,
+            13.98,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        1.98,
+        9,
+        2
+      ],
+      "to": [
+        2,
+        14,
+        2.5
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          2.5
+        ],
+        "axis": "x",
+        "angle": -45
+      },
+      "faces": {
+        "west": {
+          "texture": "#card_in",
+          "uv": [
+            2,
+            2,
+            2.5,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#card_cut",
+          "uv": [
+            2.02,
+            2,
+            2,
+            2.5
+          ]
+        },
+        "south": {
+          "texture": "#card_in",
+          "uv": [
+            2.02,
+            2,
+            2,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        14,
+        9,
+        13.5
+      ],
+      "to": [
+        14.02,
+        14,
+        14
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          13.5
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "east": {
+          "texture": "#card",
+          "uv": [
+            2,
+            2,
+            2.5,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#card_cut",
+          "uv": [
+            14,
+            13.5,
+            13.98,
+            14
+          ]
+        },
+        "north": {
+          "texture": "#card_in",
+          "uv": [
+            2.02,
+            2,
+            2,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        1.98,
+        9,
+        13.5
+      ],
+      "to": [
+        2,
+        14,
+        14
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          13.5
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "west": {
+          "texture": "#card_in",
+          "uv": [
+            13.5,
+            2,
+            14,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#card_cut",
+          "uv": [
+            2.02,
+            13.5,
+            2,
+            14
+          ]
+        },
+        "north": {
+          "texture": "#card_in",
+          "uv": [
+            14,
+            2,
+            13.98,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        13.5,
+        9,
+        2.48
+      ],
+      "to": [
+        14,
+        13,
+        2.5
+      ],
+      "rotation": {
+        "origin": [
+          13.5,
+          9,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "faces": {
+        "north": {
+          "texture": "#card",
+          "uv": [
+            2,
+            3,
+            2.5,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#card_in",
+          "uv": [
+            2.52,
+            3,
+            2.5,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#card_cut",
+          "uv": [
+            13.5,
+            2.52,
+            14,
+            2.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        13.5,
+        9,
+        13.5
+      ],
+      "to": [
+        14,
+        13,
+        13.52
+      ],
+      "rotation": {
+        "origin": [
+          13.5,
+          9,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "faces": {
+        "south": {
+          "texture": "#card_in",
+          "uv": [
+            13.5,
+            3,
+            14,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#card_in",
+          "uv": [
+            13.5,
+            3,
+            13.48,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#card_cut",
+          "uv": [
+            13.5,
+            13.5,
+            14,
+            13.48
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        2,
+        9,
+        2.48
+      ],
+      "to": [
+        2.5,
+        13,
+        2.5
+      ],
+      "rotation": {
+        "origin": [
+          2.5,
+          9,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "texture": "#card",
+          "uv": [
+            13.5,
+            3,
+            14,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#card_in",
+          "uv": [
+            13.5,
+            3,
+            13.48,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#card_cut",
+          "uv": [
+            2,
+            2.52,
+            2.5,
+            2.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        2,
+        9,
+        13.5
+      ],
+      "to": [
+        2.5,
+        13,
+        13.52
+      ],
+      "rotation": {
+        "origin": [
+          2.5,
+          9,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "faces": {
+        "south": {
+          "texture": "#card_in",
+          "uv": [
+            2,
+            3,
+            2.5,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#card_in",
+          "uv": [
+            2.52,
+            3,
+            2.5,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#card_cut",
+          "uv": [
+            2,
+            13.5,
+            2.5,
+            13.48
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        14,
+        9.20711,
+        2
+      ],
+      "to": [
+        14.02,
+        14,
+        2
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          2.5
+        ],
+        "axis": "x",
+        "angle": -45
+      },
+      "faces": {
+        "north": {
+          "texture": "#card",
+          "uv": [
+            2.02,
+            2,
+            2,
+            6.79289
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        1.98,
+        9.20711,
+        2
+      ],
+      "to": [
+        2,
+        14,
+        2
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          2.5
+        ],
+        "axis": "x",
+        "angle": -45
+      },
+      "faces": {
+        "north": {
+          "texture": "#card",
+          "uv": [
+            14,
+            2,
+            13.98,
+            6.79289
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        14,
+        9.20711,
+        14
+      ],
+      "to": [
+        14.02,
+        14,
+        14
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          13.5
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "south": {
+          "texture": "#card",
+          "uv": [
+            14,
+            2,
+            13.98,
+            6.79289
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        1.98,
+        9.20711,
+        14
+      ],
+      "to": [
+        2,
+        14,
+        14
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          9,
+          13.5
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "south": {
+          "texture": "#card",
+          "uv": [
+            2.02,
+            2,
+            2,
+            6.79289
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        14,
+        9.20711,
+        2.48
+      ],
+      "to": [
+        14,
+        13,
+        2.5
+      ],
+      "rotation": {
+        "origin": [
+          13.5,
+          9,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "faces": {
+        "east": {
+          "texture": "#card",
+          "uv": [
+            13.5,
+            3,
+            13.48,
+            6.79289
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        14,
+        9.20711,
+        13.5
+      ],
+      "to": [
+        14,
+        13,
+        13.52
+      ],
+      "rotation": {
+        "origin": [
+          13.5,
+          9,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "faces": {
+        "east": {
+          "texture": "#card",
+          "uv": [
+            2.52,
+            3,
+            2.5,
+            6.79289
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        2,
+        9.20711,
+        2.48
+      ],
+      "to": [
+        2,
+        13,
+        2.5
+      ],
+      "rotation": {
+        "origin": [
+          2.5,
+          9,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "faces": {
+        "west": {
+          "texture": "#card",
+          "uv": [
+            2.52,
+            3,
+            2.5,
+            6.79289
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        2,
+        9.20711,
+        13.5
+      ],
+      "to": [
+        2,
+        13,
+        13.52
+      ],
+      "rotation": {
+        "origin": [
+          2.5,
+          9,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "faces": {
+        "west": {
+          "texture": "#card",
+          "uv": [
+            13.5,
+            3,
+            13.48,
+            6.79289
+          ]
+        }
+      }
+    }
+  ]
+}

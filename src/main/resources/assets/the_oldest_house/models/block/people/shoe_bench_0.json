@@ -1,0 +1,333 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "boot": "the_oldest_house:block/people/boot",
+    "flat": "the_oldest_house:block/people/flat",
+    "oak": "the_oldest_house:block/people/oak",
+    "sneaker": "the_oldest_house:block/people/sneaker",
+    "particle": "the_oldest_house:block/people/oak"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        7,
+        6
+      ],
+      "to": [
+        15,
+        9,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#oak"
+        },
+        "south": {
+          "texture": "#oak"
+        },
+        "east": {
+          "texture": "#oak"
+        },
+        "west": {
+          "texture": "#oak"
+        },
+        "up": {
+          "texture": "#oak"
+        },
+        "down": {
+          "texture": "#oak"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        6
+      ],
+      "to": [
+        2.5,
+        7,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#oak"
+        },
+        "south": {
+          "texture": "#oak"
+        },
+        "east": {
+          "texture": "#oak"
+        },
+        "west": {
+          "texture": "#oak"
+        },
+        "up": {
+          "texture": "#oak"
+        },
+        "down": {
+          "texture": "#oak"
+        }
+      }
+    },
+    {
+      "from": [
+        13.5,
+        0,
+        6
+      ],
+      "to": [
+        15,
+        7,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#oak"
+        },
+        "south": {
+          "texture": "#oak"
+        },
+        "east": {
+          "texture": "#oak"
+        },
+        "west": {
+          "texture": "#oak"
+        },
+        "up": {
+          "texture": "#oak"
+        },
+        "down": {
+          "texture": "#oak"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        1.5,
+        6.5
+      ],
+      "to": [
+        13.5,
+        2.5,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#oak"
+        },
+        "south": {
+          "texture": "#oak"
+        },
+        "east": {
+          "texture": "#oak"
+        },
+        "west": {
+          "texture": "#oak"
+        },
+        "up": {
+          "texture": "#oak"
+        },
+        "down": {
+          "texture": "#oak"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2.5,
+        8
+      ],
+      "to": [
+        4.25,
+        4.25,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sneaker"
+        },
+        "south": {
+          "texture": "#sneaker"
+        },
+        "east": {
+          "texture": "#sneaker"
+        },
+        "west": {
+          "texture": "#sneaker"
+        },
+        "up": {
+          "texture": "#sneaker"
+        },
+        "down": {
+          "texture": "#sneaker"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        2.5,
+        8.5
+      ],
+      "to": [
+        5.75,
+        4.25,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sneaker"
+        },
+        "south": {
+          "texture": "#sneaker"
+        },
+        "east": {
+          "texture": "#sneaker"
+        },
+        "west": {
+          "texture": "#sneaker"
+        },
+        "up": {
+          "texture": "#sneaker"
+        },
+        "down": {
+          "texture": "#sneaker"
+        }
+      }
+    },
+    {
+      "from": [
+        6.75,
+        2.5,
+        8
+      ],
+      "to": [
+        8.0,
+        6.0,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#boot"
+        },
+        "south": {
+          "texture": "#boot"
+        },
+        "east": {
+          "texture": "#boot"
+        },
+        "west": {
+          "texture": "#boot"
+        },
+        "up": {
+          "texture": "#boot"
+        },
+        "down": {
+          "texture": "#boot"
+        }
+      }
+    },
+    {
+      "from": [
+        8.25,
+        2.5,
+        8.5
+      ],
+      "to": [
+        9.5,
+        6.0,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#boot"
+        },
+        "south": {
+          "texture": "#boot"
+        },
+        "east": {
+          "texture": "#boot"
+        },
+        "west": {
+          "texture": "#boot"
+        },
+        "up": {
+          "texture": "#boot"
+        },
+        "down": {
+          "texture": "#boot"
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        2.5,
+        8
+      ],
+      "to": [
+        11.75,
+        3.75,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#flat"
+        },
+        "south": {
+          "texture": "#flat"
+        },
+        "east": {
+          "texture": "#flat"
+        },
+        "west": {
+          "texture": "#flat"
+        },
+        "up": {
+          "texture": "#flat"
+        },
+        "down": {
+          "texture": "#flat"
+        }
+      }
+    },
+    {
+      "from": [
+        12.0,
+        2.5,
+        8.5
+      ],
+      "to": [
+        13.25,
+        3.75,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#flat"
+        },
+        "south": {
+          "texture": "#flat"
+        },
+        "east": {
+          "texture": "#flat"
+        },
+        "west": {
+          "texture": "#flat"
+        },
+        "up": {
+          "texture": "#flat"
+        },
+        "down": {
+          "texture": "#flat"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "enamel": "the_oldest_house:block/people/enamel",
+    "porcelain": "the_oldest_house:block/people/porcelain",
+    "tub_in": "the_oldest_house:block/people/tub_in",
+    "particle": "the_oldest_house:block/people/enamel"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        2,
+        9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#enamel"
+        },
+        "south": {
+          "texture": "#enamel"
+        },
+        "east": {
+          "texture": "#tub_in"
+        },
+        "west": {
+          "texture": "#enamel"
+        },
+        "up": {
+          "texture": "#porcelain"
+        },
+        "down": {
+          "texture": "#enamel"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#enamel"
+        },
+        "south": {
+          "texture": "#enamel"
+        },
+        "east": {
+          "texture": "#enamel"
+        },
+        "west": {
+          "texture": "#tub_in"
+        },
+        "up": {
+          "texture": "#porcelain"
+        },
+        "down": {
+          "texture": "#enamel"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        0
+      ],
+      "to": [
+        14,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#enamel"
+        },
+        "south": {
+          "texture": "#enamel"
+        },
+        "east": {
+          "texture": "#enamel"
+        },
+        "west": {
+          "texture": "#enamel"
+        },
+        "up": {
+          "texture": "#tub_in"
+        },
+        "down": {
+          "texture": "#enamel"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        14
+      ],
+      "to": [
+        14,
+        9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tub_in"
+        },
+        "south": {
+          "texture": "#enamel"
+        },
+        "east": {
+          "texture": "#enamel"
+        },
+        "west": {
+          "texture": "#enamel"
+        },
+        "up": {
+          "texture": "#porcelain"
+        },
+        "down": {
+          "texture": "#enamel"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        8
+      ],
+      "to": [
+        14,
+        2.5,
+        17.19238815542512
+      ],
+      "faces": {
+        "up": {
+          "texture": "#tub_in",
+          "uv": [
+            2,
+            6.80761,
+            14,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#tub_in",
+          "uv": [
+            2,
+            0,
+            14,
+            9.19239
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          2,
+          8
+        ],
+        "axis": "x",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        11.5
+      ],
+      "to": [
+        3.5,
+        9,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tub_in"
+        },
+        "south": {
+          "texture": "#tub_in"
+        },
+        "east": {
+          "texture": "#tub_in"
+        },
+        "west": {
+          "texture": "#tub_in"
+        },
+        "up": {
+          "texture": "#porcelain"
+        },
+        "down": {
+          "texture": "#tub_in"
+        }
+      }
+    },
+    {
+      "from": [
+        12.5,
+        2,
+        11.5
+      ],
+      "to": [
+        14,
+        9,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tub_in"
+        },
+        "south": {
+          "texture": "#tub_in"
+        },
+        "east": {
+          "texture": "#tub_in"
+        },
+        "west": {
+          "texture": "#tub_in"
+        },
+        "up": {
+          "texture": "#porcelain"
+        },
+        "down": {
+          "texture": "#tub_in"
+        }
+      }
+    }
+  ]
+}

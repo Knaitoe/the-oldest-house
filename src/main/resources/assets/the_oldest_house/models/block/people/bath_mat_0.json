@@ -1,0 +1,48 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "bath_mat": "the_oldest_house:block/people/bath_mat",
+    "particle": "the_oldest_house:block/people/bath_mat"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        14,
+        0.5,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bath_mat"
+        },
+        "south": {
+          "texture": "#bath_mat"
+        },
+        "east": {
+          "texture": "#bath_mat"
+        },
+        "west": {
+          "texture": "#bath_mat"
+        },
+        "up": {
+          "texture": "#bath_mat",
+          "uv": [
+            2,
+            3,
+            14,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#bath_mat"
+        }
+      }
+    }
+  ]
+}

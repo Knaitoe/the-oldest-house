@@ -1,0 +1,147 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "card": "the_oldest_house:block/people/card",
+    "card_bath": "the_oldest_house:block/people/card_bath",
+    "card_books": "the_oldest_house:block/people/card_books",
+    "card_side": "the_oldest_house:block/people/card_side",
+    "card_top": "the_oldest_house:block/people/card_top",
+    "particle": "the_oldest_house:block/people/card"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        8.5,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#card_books",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#card",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#card_side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#card_side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#card_top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#card"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        8.5,
+        3.5
+      ],
+      "to": [
+        12.5,
+        15,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#card_bath",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#card",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#card_side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#card_side",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#card_top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#card"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.5,
+          8.5,
+          7.75
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    }
+  ]
+}

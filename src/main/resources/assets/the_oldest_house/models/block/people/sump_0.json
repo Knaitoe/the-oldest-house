@@ -1,0 +1,182 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "pvc": "the_oldest_house:block/people/pvc",
+    "sump_lid": "the_oldest_house:block/people/sump_lid",
+    "particle": "the_oldest_house:block/people/pvc"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        0.25,
+        13
+      ],
+      "faces": {
+        "up": {
+          "texture": "#sump_lid",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#sump_lid"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        11.5
+      ],
+      "to": [
+        9,
+        6,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pvc"
+        },
+        "south": {
+          "texture": "#pvc"
+        },
+        "east": {
+          "texture": "#pvc"
+        },
+        "west": {
+          "texture": "#pvc"
+        },
+        "up": {
+          "texture": "#pvc"
+        },
+        "down": {
+          "texture": "#pvc"
+        }
+      }
+    },
+    {
+      "from": [
+        6.75,
+        3,
+        11.25
+      ],
+      "to": [
+        9.25,
+        4,
+        13.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pvc"
+        },
+        "south": {
+          "texture": "#pvc"
+        },
+        "east": {
+          "texture": "#pvc"
+        },
+        "west": {
+          "texture": "#pvc"
+        },
+        "up": {
+          "texture": "#pvc"
+        },
+        "down": {
+          "texture": "#pvc"
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        7,
+        -0.02,
+        11.5
+      ],
+      "to": [
+        9,
+        0,
+        13.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#pvc",
+          "uv": [
+            7,
+            2.5,
+            9,
+            4.5
+          ]
+        },
+        "south": {
+          "texture": "#pvc",
+          "uv": [
+            7,
+            16,
+            9,
+            15.98
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        9,
+        -0.02,
+        13
+      ],
+      "to": [
+        9,
+        0,
+        13.5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#pvc",
+          "uv": [
+            2.5,
+            16,
+            3,
+            15.98
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        7,
+        -0.02,
+        13
+      ],
+      "to": [
+        7,
+        0,
+        13.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#pvc",
+          "uv": [
+            13,
+            16,
+            13.5,
+            15.98
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "brass": "the_oldest_house:block/people/brass",
+    "shade_off": "the_oldest_house:block/people/shade_off",
+    "particle": "the_oldest_house:block/people/brass"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0,
+        6
+      ],
+      "to": [
+        11,
+        1,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        0,
+        5
+      ],
+      "to": [
+        10,
+        1,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        1,
+        7.5
+      ],
+      "to": [
+        8.5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        16,
+        7.5
+      ],
+      "to": [
+        8.5,
+        25,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            7,
+            8.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            7,
+            8.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            7,
+            8.5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            7,
+            8.5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        24,
+        4
+      ],
+      "to": [
+        12,
+        31,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shade_off",
+          "uv": [
+            4,
+            1,
+            12,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#shade_off",
+          "uv": [
+            4,
+            1,
+            12,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#shade_off",
+          "uv": [
+            4,
+            1,
+            12,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#shade_off",
+          "uv": [
+            4,
+            1,
+            12,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        30.5,
+        4.5
+      ],
+      "to": [
+        11.5,
+        30.75,
+        11.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#shade_off"
+        },
+        "down": {
+          "texture": "#shade_off"
+        }
+      }
+    }
+  ]
+}
