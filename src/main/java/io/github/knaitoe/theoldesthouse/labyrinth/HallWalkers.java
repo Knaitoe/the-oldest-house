@@ -361,8 +361,8 @@ public final class HallWalkers {
     static void lurk(ServerLevel l,LiteraryActor a,Walk w,ServerPlayer lead){
         long now=l.getGameTime();var spot=w.corner.add(w.lean.scale(.15));
         if(a.position().distanceToSqr(spot)>.01){
-            // Where nobody can see him go or come, he is simply there; otherwise he walks it.
-            if(!watched(l,a.position())&&!watched(l,spot)){a.moveTo(spot.x,spot.y,spot.z,a.getYRot(),0);}
+            // Where nobody can see him go or come, he is simply there; otherwise he walks it, and steps the last of it into place.
+            if(a.position().distanceToSqr(spot)<.6*.6||!watched(l,a.position())&&!watched(l,spot)){a.moveTo(spot.x,spot.y,spot.z,a.getYRot(),0);}
             else{Truant.gesture(a,0);Truant.walkClear(a,spot,WALK*1.3);Truant.face(a,spot);if(now-w.born>1800)leave(l,a,w,List.of(lead));return;}
         }
         if(a.phase()!=Truant.LEER)a.appearance(LiteraryActor.STRANGER,Truant.LEER);
