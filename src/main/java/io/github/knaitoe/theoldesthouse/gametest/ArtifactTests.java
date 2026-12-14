@@ -55,7 +55,11 @@ public final class ArtifactTests {
             h.assertTrue(held(p,Kind.BLADE).isEmpty(),"a failed uncanny room gives nothing");
             failed.remove("UncannyFailed");LiteraryVignettes.save(data,p.getUUID(),Kind.BLADE.place(),failed);
             Artifacts.ended(p,WitnessAccount.Story.SEANCE,"drove_the_family_out");Artifacts.ended(p,WitnessAccount.Story.HOTEL,HotelVignette.SIGNED);Artifacts.ended(p,WitnessAccount.Story.FAMILY_COPY,"left_when_the_family_asked");
-            for(var k:Kind.values())if(k!=Kind.RECORD&&k!=Kind.KEY_TAG&&k!=Kind.PHOTO&&k!=Kind.VIAL&&k!=Kind.DOOR_KEY)Artifacts.ended(p,k.story,"came_through");
+            // He Did It gives one of two: the drawing for going along with him, the parents' note for holding out.
+            Artifacts.ended(p,WitnessAccount.Story.HE_DID_IT,HeDidIt.GAVE_IN);
+            h.assertTrue(held(p,Kind.DRAWING).size()==1&&held(p,Kind.BED_BY_EIGHT).isEmpty(),"going along with him gives the drawing and not the note");
+            Artifacts.ended(p,WitnessAccount.Story.HE_DID_IT,HeDidIt.HELD);
+            for(var k:Kind.values())if(k!=Kind.RECORD&&k!=Kind.KEY_TAG&&k!=Kind.PHOTO&&k!=Kind.VIAL&&k!=Kind.DOOR_KEY&&k!=Kind.DRAWING&&k!=Kind.BED_BY_EIGHT)Artifacts.ended(p,k.story,"came_through");
             h.assertTrue(held(p,Kind.DOOR_KEY).size()==1,"leaving the family copy when asked gives the photograph, and no second key");
             // The silo's comes through the account itself, as every room's does.
             WitnessAccount.resolve(p,WitnessAccount.Story.SILO,"opened_the_roof_and_returned_to_the_grain");
@@ -64,7 +68,7 @@ public final class ArtifactTests {
                 h.assertTrue(got.size()==1,k.id+" is given once: "+got.size());var s=got.get(0);
                 h.assertTrue(Artifacts.mine(s,p,k)&&k.place().id().equals(VignetteYields.of(s)),k.id+" is the reader's own and offerable to the Mother");
                 var lore=s.get(DataComponents.LORE);h.assertTrue(lore!=null&&lore.lines().stream().anyMatch(l->l.getString().equals(k.line)),k.id+" says what it does: "+lore);
-                h.assertTrue(!k.line.matches("(?i).*\\b(red|yellow|white|black|blue|green|gold|grey|gray|orange|purple|pink|brown|silver|he|she|him|her|his|hers|boy|girl|man|woman|old|young)\\b.*")||k==Kind.DOLL,k.id+"'s line names no colour, age or gender of the reader: "+k.line);
+                h.assertTrue(!k.line.matches("(?i).*\\b(red|yellow|white|black|blue|green|gold|grey|gray|orange|purple|pink|brown|silver|he|she|him|her|his|hers|boy|girl|man|woman|old|young)\\b.*")||k==Kind.DOLL||k==Kind.DRAWING||k==Kind.BED_BY_EIGHT,k.id+"'s line names no colour, age or gender of the reader: "+k.line);
             }
             Artifacts.ended(p,WitnessAccount.Story.SEANCE,"drove_the_family_out");Artifacts.ended(p,WitnessAccount.Story.BLY_ROUTE,"waited_in_a_shut_closet_until_the_lake");
             h.assertTrue(held(p,Kind.RECORD).size()==1&&held(p,Kind.DOLL).size()==1,"an ending recorded twice gives no second artifact");
