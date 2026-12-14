@@ -862,12 +862,12 @@ public final class PeopleLights {
             if(job>=0){flag(p,"DidTheMaintenance");cue(p,job==0?PeopleLightsTexts.C_HINGE:job==1?PeopleLightsTexts.C_SUMP:PeopleLightsTexts.C_FLANGE);sound(l,b,at(rel),SoundEvents.IRON_TRAPDOOR_CLOSE,.4F);return true;}
             if((rel.equals(PeopleLightsSite.SOFA)||rel.equals(PeopleLightsSite.SOFA_B))&&e.beat==0&&isMark(p,e)){cue(p,PeopleLightsTexts.C_SIT_BY_HER);e.beat=1;e.since=0;e.tripAt=e.tick;e.trip=0;return true;}
         }
+        // His chair at the desk.
+        if(rel.equals(PeopleLightsSite.DESK_CHAIR)&&e.stage==FIRST_DAY&&e.beat<=1&&isMark(p,e)&&PeopleLightsSite.onStudy(r)){
+            var seat=at(PeopleLightsSite.DESK_CHAIR);p.teleportTo(l,b.getX()+seat.x,b.getY()+seat.y,b.getZ()+seat.z,180,0);p.setDeltaMovement(Vec3.ZERO);e.beat=2;e.since=0;return true;}
         if(kind==null){
             // The phone's place on the kitchen wall, before the phone hangs there.
             if(rel.equals(PeopleLightsSite.PHONE_AT))return phone(p,b,own,e);
-            // The banister on the way up to work, and his chair at the desk.
-            if(rel.equals(PeopleLightsSite.DESK_CHAIR)&&e.stage==FIRST_DAY&&e.beat<=1&&isMark(p,e)&&PeopleLightsSite.onStudy(r)){
-                var seat=at(PeopleLightsSite.DESK_CHAIR);p.teleportTo(l,b.getX()+seat.x,b.getY()+seat.y,b.getZ()+seat.z,180,0);p.setDeltaMovement(Vec3.ZERO);e.beat=2;e.since=0;return true;}
             return false;
         }
         switch(kind){

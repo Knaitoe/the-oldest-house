@@ -49,7 +49,16 @@ public final class PeopleLightsTests {
             .thenExecute(()->{
                 h.assertTrue(l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("tile_large"))&&PeopleLightsBlock.is(l.getBlockState(b.offset(0,PeopleLightsSite.LOFT,-12)),PeopleLightsBlock.Kind.RAILING)&&l.getBlockState(b.offset(PeopleLightsSite.NEWEL)).getValue(PeopleLightsBlock.STAGE)==0&&!PeopleLightsSite.windowOpen(l,b)&&!PeopleLightsSite.checkThere(l,b),"built finished: tile, rail, finial, window shut, no check");
                 PeopleLightsSite.unfinish(l,b);
-                h.assertTrue(l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("sawdust"))&&l.getBlockState(b.offset(0,PeopleLightsSite.LOFT,-12)).isAir()&&l.getBlockState(b.offset(-3,1,-15)).is(PeopleLightsRegistry.material("plywood"))&&l.getBlockState(b.offset(PeopleLightsSite.BEDROOM_DOOR)).isAir()&&l.getBlockState(b.offset(1,1,-22)).isAir()&&l.getBlockState(b.offset(PeopleLightsSite.NEWEL)).getValue(PeopleLightsBlock.STAGE)==1&&PeopleLightsSite.bucketStage(l,b)==1&&l.getBlockState(b.offset(PeopleLightsSite.CUPS.get(0))).isAir()&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)),PeopleLightsBlock.Kind.CAR_FRONT)&&l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)).getValue(PeopleLightsBlock.STAGE)==1,"unfinished: sawdust, no rail, plywood, no doors, walless toilet, no finial, the bucket standing at the edge for a railing, the car with its lights on");
+                h.assertTrue(l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("sawdust")),"unfinished: sawdust");
+                h.assertTrue(l.getBlockState(b.offset(3,PeopleLightsSite.LOFT,-12)).isAir(),"unfinished: no rail");
+                h.assertTrue(l.getBlockState(b.offset(-3,1,-15)).is(PeopleLightsRegistry.material("plywood")),"unfinished: plywood");
+                h.assertTrue(l.getBlockState(b.offset(PeopleLightsSite.BEDROOM_DOOR)).isAir(),"unfinished: no bedroom door");
+                h.assertTrue(l.getBlockState(b.offset(1,1,-22)).isAir(),"unfinished: walless toilet");
+                h.assertTrue(l.getBlockState(b.offset(PeopleLightsSite.NEWEL)).getValue(PeopleLightsBlock.STAGE)==1,"unfinished: the finial");
+                h.assertTrue(PeopleLightsSite.bucketStage(l,b)==1,"unfinished: the bucket at the edge");
+                h.assertTrue(l.getBlockState(b.offset(PeopleLightsSite.CUPS.get(0))).isAir(),"unfinished: the cups gone");
+                h.assertTrue(PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)),PeopleLightsBlock.Kind.CAR_FRONT),"unfinished: the car");
+                h.assertTrue(l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)).getValue(PeopleLightsBlock.STAGE)==1,"unfinished: its lights on");
                 PeopleLightsSite.bucket(l,b,1);h.assertTrue(PeopleLightsSite.bucketStage(l,b)==1&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.BUCKET_EDGE)),PeopleLightsBlock.Kind.BUCKET)&&l.getBlockState(b.offset(PeopleLightsSite.BUCKET_AT)).isAir(),"the bucket at the edge");
                 PeopleLightsSite.finish(l,b);
                 h.assertTrue(l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("tile_large"))&&PeopleLightsBlock.is(l.getBlockState(b.offset(0,PeopleLightsSite.LOFT,-12)),PeopleLightsBlock.Kind.RAILING)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.CHAIR_BY_SOFA)),PeopleLightsBlock.Kind.CHAIR)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.SPARE_CHAIR)),PeopleLightsBlock.Kind.CHAIR)&&PeopleLightsSite.bucketStage(l,b)==-1&&!l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)).is(Blocks.BLACK_CONCRETE)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.PHONE_AT)),PeopleLightsBlock.Kind.PHONE),"finished again: two wheelchairs, no bucket, no car, the phone");
@@ -120,10 +129,11 @@ public final class PeopleLightsTests {
     private static boolean floored(ServerLevel l,PeopleLightsChair c){for(double dx:new double[]{-.3,.3})for(double dz:new double[]{-.3,.3}){var at=BlockPos.containing(c.getX()+dx,c.getY()-.5,c.getZ()+dz);if(l.getBlockState(at).getCollisionShape(l,at).isEmpty())return false;}return true;}
     private static GameTestSequence walkIn(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer... readers){
         var b=f.base(P);var l=f.level(P);
+        for(var r:readers)at(f,r,.5,0,2.5,180,0); // off the lot before the story's first tick: a reader joins wherever the fixture spawns them
         return h.startSequence().thenExecute(()->f.chunks.hold(l,lot(b)))
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.chunks.entityTicking(l,b,b.offset(0,0,-20)),"the house is resident"))
-            .thenExecute(()->{for(var r:readers)at(f,r,.5,0,-1.5,180,0);})
-            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.WALK_IN&&l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("sawdust")),"the walk in, the house unfinished"))
+            .thenExecute(()->{for(int i=0;i<readers.length;i++)at(f,readers[i],.5,0,-1.2+.8*i,180,0);}) // apart in the gate, so one is not pushed over the threshold by the other
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.WALK_IN&&l.getBlockState(b.offset(0,-1,-8)).is(PeopleLightsRegistry.material("sawdust")),"the walk in, the house unfinished: "+PeopleLights.debug(b)+" floor="+l.getBlockState(b.offset(0,-1,-8))))
             .thenExecute(()->{for(var r:readers)at(f,r,.5,0,-6.5,180,0);})
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.PROLOGUE&&readers[0].getUUID().equals(PeopleLights.mark(b)),"a step in through the gate: the prologue, and the first one in is Mark"))
             .thenWaitUntil(()->h.assertTrue(!PeopleLights.asleep(readers[0])&&PeopleLightsSite.onLoft(readers[0].position().subtract(b.getX(),b.getY(),b.getZ())),"the dark lifts on the loft, the two of them up in the rafters"));
@@ -202,7 +212,7 @@ public final class PeopleLightsTests {
             // On the stair, looking east over its rail and down into the well (yaw 270 faces east; a positive pitch looks down).
             .thenExecute(()->{at(f,p,-3.5,3,-7.5,270,25);})
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("LookedOverTheRail"),"looking down the well on the way up is counted: r="+p.position().subtract(b.getX(),b.getY(),b.getZ())+" yaw="+p.getYRot()+" pitch="+p.getXRot()+" head="+p.getYHeadRot()+" look="+p.getViewVector(1F)+" alive="+p.isAlive()+" "+PeopleLights.debug(b)))
-            .thenExecute(()->{at(f,p,2.5,PeopleLightsSite.STUDY,-14.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.DESK_CHAIR),"Mark sits down to work");})
+            .thenExecute(()->{at(f,p,2.5,PeopleLightsSite.STUDY,-14.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.DESK_CHAIR),"Mark sits down to work: "+PeopleLights.debug(b)+" study="+PeopleLightsSite.onStudy(p.position().subtract(b.getX(),b.getY(),b.getZ())));})
             .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_DRAG,"her wheels stop; the pull starts");})
             .thenExecute(()->{at(f,p,-.5,0,-10.5,0,0);})
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("WentDownForTheFirstPull"),"down for the first pull: I didn't want to wake you"))
