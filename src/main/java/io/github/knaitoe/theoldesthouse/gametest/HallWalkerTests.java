@@ -187,8 +187,10 @@ public final class HallWalkerTests {
             var p=reader(h,f,"hall_corner");deep(f,p,22);deal(f,p,LabyrinthPlace.GRAY_CORRIDOR.id());
             HallWalkers.force=true;HallWalkers.forceWho=Who.TRUANT;HallWalkers.forceMode=HallWalkers.Mode.FOLLOW;HallWalkers.onArrive(p,HALL);
             var a=HallWalkers.walker(f.in,HALL);h.assertTrue(a!=null,"Johnny is in the corridor");
-            ticks(5);var corner=HallWalkers.corner(HALL);
+            ticks(1);var corner=HallWalkers.corner(HALL);
             h.assertTrue(corner!=null,"the pillar makes a corner to keep behind");
+            // Unseen he is simply there; seen (another test's players may be about), he walks it.
+            for(int i=0;i<600&&a.position().distanceTo(corner)>=.5;i++)ticks(1);
             h.assertFalse(HallWalkers.sight(f.in,p.getEyePosition(),corner.add(0,.9,0))||HallWalkers.sight(f.in,p.getEyePosition(),corner.add(0,1.6,0)),"none of him can be seen there");
             h.assertTrue(HallWalkers.sight(f.in,p.getEyePosition(),HallWalkers.poke(HALL)),"but leaning out, his head is round the edge");
             h.assertTrue(a.position().distanceTo(corner)<.5&&a.gesture()==Truant.PEEK&&a.phase()==Truant.LEER,"leaning out, leering: "+a.position()+" "+corner);
