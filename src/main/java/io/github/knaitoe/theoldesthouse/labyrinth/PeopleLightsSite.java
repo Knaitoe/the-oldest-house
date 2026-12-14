@@ -150,7 +150,8 @@ public final class PeopleLightsSite {
         box(l,b,-1,2,0,1,2,0,Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));
         for(int x:new int[]{-2,2})box(l,b,x,0,-1,x,2,-1,Blocks.SPRUCE_FENCE.defaultBlockState());
         box(l,b,-2,3,-1,2,3,0,Blocks.SPRUCE_SLAB.defaultBlockState());
-        set(l,b,0,1,-1,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));set(l,b,0,2,-1,Blocks.SPRUCE_FENCE.defaultBlockState());
+        // The lantern hangs from the arbor above head height, clear of anyone walking under it.
+        set(l,b,0,2,-1,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         // The front walk from the gate to the porch, a step up from the yard.
         box(l,b,-1,-2,-3,1,-1,-1,mat("drive"));box(l,b,-1,-1,0,1,-1,0,mat("drive"));
         for(int x:new int[]{-2,2})for(int z=-3;z<=-2;z++)set(l,b,x,-1,z,Blocks.SPRUCE_SLAB.defaultBlockState());
