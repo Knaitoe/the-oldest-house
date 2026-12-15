@@ -15,6 +15,18 @@ public final class GoodNightTexts {
     public static final String DANIEL="Daniel",RUTH="Ruth",BAR="The bartender",GUEST="A guest";
     /** December 12: what the guests who stayed cry out when he comes near them. */
     public static final String[] GUEST_CRIES={"Oh God. Oh God.","Somebody help us!","Get away from me!","Please. Please, no."};
+    /** What each of the seven guests says before the turn, a line at a time: the two at the next table, the one at the end of the bar,
+     *  the couple who dance, the regular, and the man alone. */
+    public static final String[][] GUEST_LINES={
+        {"We're off in a minute. Lovely evening.","Have you met Danny? Everyone's met Danny tonight."},
+        {"Don't let him buy you a Grey Wolf. Actually, do.","He's been like this all night. Good for him."},
+        {"Just the one, then home.","Goodnight, love."},
+        {"Look at Danny go. He dances like a shopping cart with a bad wheel.","Don't tell him I said so. We're not much better."},
+        {"That's the happiest I've seen him in months.","Come on, the song's nearly over."},
+        {"Danny's been off work all week. Doesn't look ill to me.","Same again, if he's still buying."},
+        {"I'm waiting for someone. They said eight.","No, sit wherever you like. They're not coming."}};
+    /** Someone dead: nothing more from them. */
+    public static final String NOTHING_TO_SAY="There is nothing to say to them now.";
 
     /** The first paper: the club's card in its frame on the lobby wall. */
     public static ItemStack source(){
@@ -26,7 +38,7 @@ public final class GoodNightTexts {
     public static ItemStack receipt(){
         return HouseWriting.book(RECEIPT_TITLE,DANIEL,List.of(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,
             "Ruth,\n\nBooked us a table for Saturday. Told Martin I wasn't coming in. He can figure it out himself for once."),
-            HouseWriting.page(HouseWriting.WritingStyle.PLAIN,"Wear that green dress if you still have it.\n\nI know we haven't been much fun lately. I've been thinking about that.\n\nLove you.\n\nD.")));
+            HouseWriting.page(HouseWriting.WritingStyle.PLAIN,"Wear that dress, the one from our anniversary, if you still have it.\n\nI know we haven't been much fun lately. I've been thinking about that.\n\nLove you.\n\nD.")));
     }
     public static final String COAT_NAME="Daniel's jacket";
 
@@ -41,6 +53,12 @@ public final class GoodNightTexts {
         CAUGHT="Good catch.",BACK="Don't touch my back. Ruth, please. Something's wrong with my back.",FINE="Ruth. Ruth, I'm fine, I'm...",LOOK="Danny? Danny, look at me.",
         AMBULANCE="Somebody ring an ambulance.",CALM="Easy, Danny. Easy now, son.",CALLS="Danny!",COAT_LINE="Your coat's still here.",DANNY="Danny?",LEAVE_HIM="Leave him be a minute.";
     public static final String WARNING="Something in the room has stopped being a man.";
+    /** December 15: the middle of the evening. The bell behind the bar, and Daniel's toast. */
+    public static final String B_BELL="Drink up, everybody! Bar's closing!",D_TOAST="To Ruth! Thirty-one years, and she still puts up with me. And to all of you!";
+    /** December 15: a dance with Ruth, as it goes. */
+    public static final String DANCE_STEPS="Step, and back, and round. She leads.",R_MID="You're better at this than he is. Don't tell him.",DANCE_TURN="She turns under your arm and laughs.";
+    /** December 15: while he changes, and just after, Ruth will not be led away from him. */
+    public static final String R_STAYS="She won't leave him.";
 
     /** Daniel, before. */
     public static final String D_HELLO="Come and sit down, come on. We're celebrating.",D_WHAT="What are you celebrating?",D_NOTHING="Nothing. That's the best kind.",
@@ -54,14 +72,14 @@ public final class GoodNightTexts {
         B_BACK="Back door's blocked, the delivery's in front of it. Front door's open, love.",
         B_RED="A glass of red.",B_GIN="A gin and tonic.",B_WOLF="A Grey Wolf? What's that?",
         // The owner, December 8: "one on the house, paid for by the beast before he transforms, make at least one wolf-themed cocktail".
-        B_WOLF_IS="Daniel's idea. Gin, blackberry, lemon, an egg white shaken through so it comes out grey. He named it. Says it's for a good night.",
+        B_WOLF_IS="Daniel's idea. Gin, blackberry, lemon, an egg white shaken through till it froths. He named it. Says it's for a good night.",
         B_TAB="Put your money away. Daniel's got a tab behind the bar for the whole room tonight. One each, he said.",
         B_HAD="You've had yours, love. Daniel's tab runs to one each, and last orders went twenty minutes ago.",
-        B_SHAKE="He shakes it hard, longer than you'd think, and strains it into a coupe. It comes out the grey of a wet dog.";
+        B_SHAKE="He shakes it hard, longer than you'd think, and strains it into a coupe. It comes out cloudy and dull, like dishwater. Like an old dog.";
     public static final String BITTER="A half of bitter",LEMONADE="A lemonade",RED="A glass of red",GIN="A gin and tonic",GREY_WOLF="A Grey Wolf";
     /** What each drink is, written under its name. */
     public static java.util.List<String> about(String drink){return switch(drink){
-        case BITTER->java.util.List.of("Flat and brown and cold enough.");
+        case BITTER->java.util.List.of("Flat and cold enough.");
         case LEMONADE->java.util.List.of("Sweet, from the gun, too much ice.");
         case RED->java.util.List.of("The house red. It has been open since Wednesday.");
         case GIN->java.util.List.of("A slice of lemon going soft in it.");
@@ -73,6 +91,15 @@ public final class GoodNightTexts {
         JACKET="You take the jacket off the back of the chair. There is something in the inside pocket.",JACKET_FLOOR="You pick the jacket up off the floor. There is something in the inside pocket.",
         TURN_TABLE="You turn the table over on its side.",HELP="You get an arm round them.",LET_GO="You let go.",HANDED="Ruth takes the coat. She holds it against her.",
         SEAT="You sit down.",BUSY="Not now.";
+    /** December 15: his jacket laid over him, by Ruth or by the reader, and what she says. */
+    public static final String HANDED_OVER="Ruth takes the coat. She lays it over him.",LAID="You lay his jacket over him.",R_OVER="He always felt the cold.",BODY="It does not move.";
+    /** December 15: what a reader can look at. The bookings by the doors, the chalked menu, the hooks in the alcove, the glasses. */
+    public static final String BOOKINGS="The bookings book, open at this week. Friday: the darts club, a table for eight. Saturday, pressed hard in pen: Daniel + Ruth, 8:00, the table by the window.",
+        MENU="Chalked on the board: soup of the day, scampi and fries, chicken in a basket. Under it, in capitals: KITCHEN CLOSED.",
+        HOOK_COAT="Somebody else's coat. A bus ticket in the pocket. You hang it back up.",HOOK_BARE="Empty hooks. Most people have gone home.",
+        GLASSES="Clean glasses, upside down, still warm from the washer.";
+    /** December 15: a reader out of its reach, in the lobby or on the lot, cannot hurt it while it hunts. */
+    public static final String OUT_OF_REACH="It is out of reach.";
     public static final String R_COME="Ruth. Come with me.",B_COME="Can you stand? Lean on me.";
 
     // ------------------------------------------------------------------------------------------------ the account
@@ -91,15 +118,28 @@ public final class GoodNightTexts {
         }
         if(own.getBoolean("SawRampage"))out.add("After that it was not a man in the room. It broke the tables and the speakers, and the music stopped one speaker at a time.");
         if(own.getBoolean("Recognized"))out.add("Once it stopped and looked at someone as if it knew them.");
+        if(own.getBoolean("SawReach"))out.add("He came to Ruth slowly and put his hand out to her, and she let him, and then she didn't.");
+        if(own.getBoolean("SawGuestDie"))out.add("It killed one of the guests who had hidden. Then it stayed down over them, eating.");
+        if(own.getBoolean("SawBarDie"))out.add("It killed the bartender. I saw it.");
+        if(own.getBoolean("SawRuthDie"))out.add("It killed Ruth. I saw it.");
         if(own.getBoolean("Read"))out.add("There was a receipt in his jacket. He had booked them a table for Saturday.");
         switch(own.getString("Outcome")){
             case HELPED->out.add(own.getBoolean("SavedRuth")&&own.getBoolean("SavedBar")?"I got Ruth out, and the bartender.":own.getBoolean("SavedRuth")?"I got Ruth out.":"I got the bartender out. He could hardly stand.");
-            case KILLED->out.add("We killed it. It lay on the dance floor. Ruth sat down on the floor next to it.");
+            case KILLED->out.add(killed(own));
             case SAW->out.add(own.getBoolean("RuthCoat")?"It went through the wall into the woods, and it ran like he had danced. Ruth stood in the hole it left. \"Danny?\" she said. \"Your coat's still here.\"":"It went through the wall into the woods, and it ran like he had danced. I heard the branches breaking for a long time.");
             case EARLY->out.add("I left before the evening was over.");
             default->out.add("I got out.");
         }
         return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.GOOD_NIGHT_OUT),name,pages(out));
+    }
+    /** December 15: who killed it, where it lay, and Ruth beside it only if she lived. */
+    static String killed(CompoundTag own){
+        String fell=own.getString("FellIn");
+        String where=switch(fell){case "floor"->" It lay on the dance floor.";case "bar"->" It lay against the bar.";case "kitchen"->" It lay on the kitchen floor.";
+            case "lot"->" It lay outside, by the hole in the wall.";case "room"->" It lay among the tables.";default->" It lay where it fell.";};
+        String ruth=!own.getBoolean("RuthLived")?"":fell.equals("lot")?" Ruth sat down on the ground next to it.":" Ruth sat down on the floor next to it.";
+        String coat=own.getBoolean("CoatOver")?" His jacket was over him.":"";
+        return (own.getBoolean("Together")?"We killed it.":"I killed it.")+where+ruth+coat;
     }
     private static List<Component> pages(List<String> texts){var out=new ArrayList<Component>();for(String text:texts)for(String p:LookoutTexts.pages(text,150))out.add(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,p));return out;}
 }

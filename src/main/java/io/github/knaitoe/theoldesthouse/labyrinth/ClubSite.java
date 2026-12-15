@@ -55,6 +55,8 @@ public final class ClubSite {
     public static final BlockPos[] ASIDE={new BlockPos(7,0,-5),new BlockPos(8,0,-5),new BlockPos(9,0,-5),new BlockPos(10,0,-5)};
     /** The coat hooks in the alcove. */
     public static final BlockPos HOOKS=new BlockPos(-11,1,-4);
+    /** Where his jacket can be left on the floor: by his chair when it is broken under it, and where he went through the wall. */
+    public static final BlockPos COAT_DROP=new BlockPos(0,0,-10),BREACH_DROP=new BlockPos(12,0,-20);
 
     /** In the hall (or its lobby, or the kitchen): the room the evening happens in. */
     public static boolean inHall(Vec3 r){return r.x>=X0&&r.x<X1+1&&r.z>=Z0&&r.z<Z1+1&&r.y>-1&&r.y<HIGH;}
@@ -202,6 +204,9 @@ public final class ClubSite {
         set(l,b,SOURCE,ClubBlock.of(ClubBlock.Kind.CARD,Direction.EAST));
         // The back lot: tarmac along the east wall, its south wall with the onward door and the account by it, the broken fence.
         box(l,b,LOT_X0,-1,NORTH,LOT_X1,-1,SOUTH-1,TARMAC);box(l,b,LOT_X0-1,0,1,LOT_X1+1,4,1,BRICK);box(l,b,LOT_X0-1,0,NORTH,LOT_X1+1,4,NORTH,BRICK);
+        // December 15: the lot's west side closed where the club's brick face stops short of the lot's walls, so nothing opens onto the
+        // bare ground north of the hall or the yard behind the kitchen.
+        box(l,b,X1+2,0,NORTH,X1+2,HIGH,Z0-3,BRICK);box(l,b,X1+2,0,Z1+2,X1+2,HIGH,SOUTH-1,BRICK);
         // The club's own paper on its own walls (the owner, 8 December, of a notice board on a post that stood off the bricks: "not an
         // appropriate item for this vignette"): the bar's price card on the lobby wall, and the dance-night poster pasted to the lot's wall.
         set(l,b,ENDING,ClubBlock.of(ClubBlock.Kind.POSTER,Direction.NORTH));
@@ -227,7 +232,10 @@ public final class ClubSite {
         box(l,b,FENCE_X,0,NORTH,EAST,TOP,NORTH,DARK);box(l,b,FENCE_X,0,SOUTH-1,EAST,TOP,SOUTH-1,DARK);
     }
     /** Everything in its place for the evening: every group whole, the chairs empty, the crates stacked, the breach wall standing. */
-    public static void put(ServerLevel l,BlockPos b){for(int g=0;g<GROUPS.size();g++)restore(l,b,g);}
+    public static void put(ServerLevel l,BlockPos b){for(int g=0;g<GROUPS.size();g++)restore(l,b,g);
+        // December 15: the coats back on the hook the guests emptied, and no jacket left on the floor from an evening before.
+        set(l,b,HOOKS,ClubBlock.of(ClubBlock.Kind.HOOKS,Direction.NORTH));
+        for(int x=X0;x<=LOT_X1;x++)for(int z=Z0;z<=Z1;z++)if(ClubBlock.is(l.getBlockState(b.offset(x,0,z)),ClubBlock.Kind.COAT))set(l,b,x,0,z,AIR);}
     /** A group put back whole. */
     public static void restore(ServerLevel l,BlockPos b,int g){
         var gr=GROUPS.get(g);
