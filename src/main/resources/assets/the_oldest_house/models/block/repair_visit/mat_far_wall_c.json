@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "the_oldest_house:block/repair_visit/far_wall_c",
+    "south": "the_oldest_house:block/repair_visit/far_wall_c",
+    "east": "the_oldest_house:block/repair_visit/far_wall_c",
+    "west": "the_oldest_house:block/repair_visit/far_wall_c",
+    "up": "the_oldest_house:block/repair_visit/far_wall_c",
+    "down": "the_oldest_house:block/repair_visit/far_wall_c",
+    "particle": "the_oldest_house:block/repair_visit/far_wall_c"
+  }
+}

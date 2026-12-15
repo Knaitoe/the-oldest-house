@@ -1,0 +1,206 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "iron_plain": "the_oldest_house:block/repair_visit/iron_plain",
+    "yard_light": "the_oldest_house:block/repair_visit/yard_light",
+    "particle": "the_oldest_house:block/repair_visit/yard_light"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        5,
+        15
+      ],
+      "to": [
+        11,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron_plain",
+          "uv": [
+            5,
+            4,
+            11,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#iron_plain",
+          "uv": [
+            5,
+            4,
+            11,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#iron_plain",
+          "uv": [
+            0,
+            4,
+            1,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#iron_plain",
+          "uv": [
+            15,
+            4,
+            16,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#iron_plain",
+          "uv": [
+            5,
+            15,
+            11,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#iron_plain",
+          "uv": [
+            5,
+            0,
+            11,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        6,
+        12
+      ],
+      "to": [
+        10.5,
+        11,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#yard_light",
+          "uv": [
+            5.5,
+            5,
+            10.5,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#yard_light",
+          "uv": [
+            1,
+            5,
+            4,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#yard_light",
+          "uv": [
+            12,
+            5,
+            15,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#yard_light",
+          "uv": [
+            5.5,
+            12,
+            10.5,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#yard_light",
+          "uv": [
+            5.5,
+            1,
+            10.5,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        11,
+        13
+      ],
+      "to": [
+        9,
+        12,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron_plain",
+          "uv": [
+            7,
+            4,
+            9,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#iron_plain",
+          "uv": [
+            7,
+            4,
+            9,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#iron_plain",
+          "uv": [
+            1,
+            4,
+            3,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#iron_plain",
+          "uv": [
+            13,
+            4,
+            15,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#iron_plain",
+          "uv": [
+            7,
+            13,
+            9,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#iron_plain",
+          "uv": [
+            7,
+            1,
+            9,
+            3
+          ]
+        }
+      }
+    }
+  ]
+}

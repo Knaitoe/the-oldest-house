@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bath_tile_a",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bath_tile_b"
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bath_tile_c",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bath_tile_d"
+      }
+    ]
+  }
+}

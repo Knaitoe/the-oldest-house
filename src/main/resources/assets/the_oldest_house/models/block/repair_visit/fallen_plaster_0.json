@@ -1,0 +1,283 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "plaster_chunk": "the_oldest_house:block/repair_visit/plaster_chunk",
+    "lath": "the_oldest_house:block/repair_visit/lath",
+    "particle": "the_oldest_house:block/repair_visit/plaster_chunk"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        6,
+        1.5,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            10,
+            14.5,
+            14,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            2,
+            14.5,
+            6,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            10,
+            14.5,
+            13,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            3,
+            14.5,
+            6,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            2,
+            3,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            2,
+            10,
+            6,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        0,
+        8
+      ],
+      "to": [
+        13,
+        1,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            3,
+            15,
+            7,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            9,
+            15,
+            13,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            4,
+            15,
+            8,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            8,
+            15,
+            12,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            9,
+            8,
+            13,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            9,
+            4,
+            13,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        10
+      ],
+      "to": [
+        7,
+        1,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            9,
+            15,
+            11,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            5,
+            15,
+            7,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            3,
+            15,
+            6,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            10,
+            15,
+            13,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            5,
+            10,
+            7,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#plaster_chunk",
+          "uv": [
+            5,
+            3,
+            7,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        1.5,
+        4
+      ],
+      "to": [
+        8,
+        2,
+        4.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lath",
+          "uv": [
+            8,
+            14,
+            13,
+            14.5
+          ]
+        },
+        "south": {
+          "texture": "#lath",
+          "uv": [
+            3,
+            14,
+            8,
+            14.5
+          ]
+        },
+        "east": {
+          "texture": "#lath",
+          "uv": [
+            11.5,
+            14,
+            12,
+            14.5
+          ]
+        },
+        "west": {
+          "texture": "#lath",
+          "uv": [
+            4,
+            14,
+            4.5,
+            14.5
+          ]
+        },
+        "up": {
+          "texture": "#lath",
+          "uv": [
+            3,
+            4,
+            8,
+            4.5
+          ]
+        },
+        "down": {
+          "texture": "#lath",
+          "uv": [
+            3,
+            11.5,
+            8,
+            12
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1050 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "sash": "the_oldest_house:block/repair_visit/sash",
+    "stone_sill": "the_oldest_house:block/repair_visit/stone_sill",
+    "glass_night": "the_oldest_house:block/repair_visit/glass_night",
+    "glass_lit": "the_oldest_house:block/repair_visit/glass_lit",
+    "curtain": "the_oldest_house:block/repair_visit/curtain",
+    "particle": "the_oldest_house:block/repair_visit/sash"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        1,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sash",
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#sash",
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#sash",
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#sash",
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        15,
+        0
+      ],
+      "to": [
+        15,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sash",
+          "uv": [
+            1,
+            0,
+            15,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#sash",
+          "uv": [
+            1,
+            0,
+            15,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#sash",
+          "uv": [
+            1,
+            0,
+            15,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#sash",
+          "uv": [
+            1,
+            0,
+            15,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        15,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sash",
+          "uv": [
+            1,
+            14,
+            15,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#sash",
+          "uv": [
+            1,
+            14,
+            15,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#sash",
+          "uv": [
+            1,
+            0,
+            15,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#sash",
+          "uv": [
+            1,
+            0,
+            15,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        2,
+        0
+      ],
+      "to": [
+        15,
+        2.5,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sash",
+          "uv": [
+            1,
+            13.5,
+            15,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#sash",
+          "uv": [
+            1,
+            13.5,
+            15,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#sash",
+          "uv": [
+            11,
+            13.5,
+            16,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            13.5,
+            5,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#sash",
+          "uv": [
+            1,
+            0,
+            15,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#sash",
+          "uv": [
+            1,
+            11,
+            15,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        16,
+        1.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone_sill",
+          "uv": [
+            0,
+            14.5,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#stone_sill",
+          "uv": [
+            0,
+            14.5,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#stone_sill",
+          "uv": [
+            0,
+            14.5,
+            2,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#stone_sill",
+          "uv": [
+            14,
+            14.5,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#stone_sill",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#stone_sill",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        2,
+        7.5
+      ],
+      "to": [
+        15,
+        15,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass_night",
+          "uv": [
+            1,
+            1,
+            15,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#glass_lit",
+          "uv": [
+            1,
+            1,
+            15,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        2.5,
+        5.5
+      ],
+      "to": [
+        15,
+        15,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#curtain",
+          "uv": [
+            1,
+            1,
+            15,
+            13.5
+          ]
+        },
+        "south": {
+          "texture": "#curtain",
+          "uv": [
+            1,
+            1,
+            15,
+            13.5
+          ]
+        },
+        "east": {
+          "texture": "#curtain",
+          "uv": [
+            9.5,
+            1,
+            10.5,
+            13.5
+          ]
+        },
+        "west": {
+          "texture": "#curtain",
+          "uv": [
+            5.5,
+            1,
+            6.5,
+            13.5
+          ]
+        },
+        "up": {
+          "texture": "#curtain",
+          "uv": [
+            1,
+            5.5,
+            15,
+            6.5
+          ]
+        },
+        "down": {
+          "texture": "#curtain",
+          "uv": [
+            1,
+            9.5,
+            15,
+            10.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        0,
+        0,
+        16
+      ],
+      "to": [
+        1,
+        16,
+        16.04
+      ],
+      "faces": {
+        "south": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            16,
+            1,
+            15.96
+          ]
+        },
+        "down": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            0.04,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        0,
+        -0.04,
+        0
+      ],
+      "to": [
+        1,
+        0,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            16,
+            1,
+            15.96
+          ]
+        },
+        "north": {
+          "texture": "#sash",
+          "uv": [
+            15,
+            16,
+            16,
+            15.96
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        15,
+        0,
+        16
+      ],
+      "to": [
+        16,
+        16,
+        16.04
+      ],
+      "faces": {
+        "south": {
+          "texture": "#sash",
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#sash",
+          "uv": [
+            15,
+            16,
+            16,
+            15.96
+          ]
+        },
+        "down": {
+          "texture": "#sash",
+          "uv": [
+            15,
+            0.04,
+            16,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        15,
+        -0.04,
+        0
+      ],
+      "to": [
+        16,
+        0,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#sash",
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#sash",
+          "uv": [
+            15,
+            16,
+            16,
+            15.96
+          ]
+        },
+        "north": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            16,
+            1,
+            15.96
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        0,
+        0,
+        16
+      ],
+      "to": [
+        16,
+        1.5,
+        16.02
+      ],
+      "faces": {
+        "south": {
+          "texture": "#stone_sill",
+          "uv": [
+            0,
+            14.5,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#stone_sill",
+          "uv": [
+            0.02,
+            14.5,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#stone_sill",
+          "uv": [
+            16,
+            14.5,
+            15.98,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        16,
+        0,
+        14
+      ],
+      "to": [
+        16.02,
+        1.5,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#stone_sill",
+          "uv": [
+            0,
+            14.5,
+            2,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#stone_sill",
+          "uv": [
+            16,
+            0,
+            15.98,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#stone_sill",
+          "uv": [
+            16,
+            14.5,
+            15.98,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        -0.02,
+        0,
+        14
+      ],
+      "to": [
+        0,
+        1.5,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#stone_sill",
+          "uv": [
+            14,
+            14.5,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#stone_sill",
+          "uv": [
+            0.02,
+            0,
+            0,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#stone_sill",
+          "uv": [
+            0.02,
+            14.5,
+            0,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        0,
+        -0.02,
+        14
+      ],
+      "to": [
+        16,
+        0,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#stone_sill",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#stone_sill",
+          "uv": [
+            0,
+            16,
+            2,
+            15.98
+          ]
+        },
+        "west": {
+          "texture": "#stone_sill",
+          "uv": [
+            14,
+            16,
+            16,
+            15.98
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        1,
+        2,
+        16
+      ],
+      "to": [
+        1,
+        15,
+        16.04
+      ],
+      "faces": {
+        "east": {
+          "texture": "#sash",
+          "uv": [
+            0.04,
+            1,
+            0,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        15,
+        2,
+        16
+      ],
+      "to": [
+        15,
+        15,
+        16.04
+      ],
+      "faces": {
+        "west": {
+          "texture": "#sash",
+          "uv": [
+            16,
+            1,
+            15.96,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        0,
+        1.5,
+        16
+      ],
+      "to": [
+        0,
+        16,
+        16.04
+      ],
+      "faces": {
+        "west": {
+          "texture": "#sash",
+          "uv": [
+            16,
+            0,
+            15.96,
+            14.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        0,
+        -0.04,
+        0
+      ],
+      "to": [
+        0,
+        0,
+        14
+      ],
+      "faces": {
+        "west": {
+          "texture": "#sash",
+          "uv": [
+            0,
+            16,
+            14,
+            15.96
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        16,
+        1.5,
+        16
+      ],
+      "to": [
+        16,
+        16,
+        16.04
+      ],
+      "faces": {
+        "east": {
+          "texture": "#sash",
+          "uv": [
+            0.04,
+            0,
+            0,
+            14.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        16,
+        -0.04,
+        0
+      ],
+      "to": [
+        16,
+        0,
+        14
+      ],
+      "faces": {
+        "east": {
+          "texture": "#sash",
+          "uv": [
+            2,
+            16,
+            16,
+            15.96
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        1,
+        0,
+        16
+      ],
+      "to": [
+        15,
+        0,
+        16.02
+      ],
+      "faces": {
+        "down": {
+          "texture": "#stone_sill",
+          "uv": [
+            1,
+            0.02,
+            15,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        1,
+        -0.02,
+        16
+      ],
+      "to": [
+        15,
+        0,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#stone_sill",
+          "uv": [
+            1,
+            16,
+            15,
+            15.98
+          ]
+        }
+      }
+    }
+  ]
+}

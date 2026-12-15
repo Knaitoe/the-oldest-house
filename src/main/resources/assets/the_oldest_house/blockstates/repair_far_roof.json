@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_far_roof_a"
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_far_roof_b"
+      }
+    ]
+  }
+}

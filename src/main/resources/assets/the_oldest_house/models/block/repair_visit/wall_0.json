@@ -2,8 +2,8 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "paper": "the_oldest_house:block/repair_visit/paper_dry",
-    "particle": "the_oldest_house:block/repair_visit/paper_dry"
+    "wall_wet_0": "the_oldest_house:block/repair_visit/wall_wet_0",
+    "particle": "the_oldest_house:block/repair_visit/wall_wet_0"
   },
   "elements": [
     {
@@ -19,7 +19,7 @@
       ],
       "faces": {
         "north": {
-          "texture": "#paper",
+          "texture": "#wall_wet_0",
           "uv": [
             0,
             0,
@@ -28,7 +28,7 @@
           ]
         },
         "south": {
-          "texture": "#paper",
+          "texture": "#wall_wet_0",
           "uv": [
             0,
             0,
@@ -37,7 +37,7 @@
           ]
         },
         "east": {
-          "texture": "#paper",
+          "texture": "#wall_wet_0",
           "uv": [
             0,
             0,
@@ -46,7 +46,7 @@
           ]
         },
         "west": {
-          "texture": "#paper",
+          "texture": "#wall_wet_0",
           "uv": [
             0,
             0,
@@ -55,7 +55,7 @@
           ]
         },
         "up": {
-          "texture": "#paper",
+          "texture": "#wall_wet_0",
           "uv": [
             0,
             0,
@@ -64,7 +64,7 @@
           ]
         },
         "down": {
-          "texture": "#paper",
+          "texture": "#wall_wet_0",
           "uv": [
             0,
             0,

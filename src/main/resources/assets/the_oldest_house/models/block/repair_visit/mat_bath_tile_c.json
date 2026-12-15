@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "the_oldest_house:block/repair_visit/bath_tile_c",
+    "south": "the_oldest_house:block/repair_visit/bath_tile_c",
+    "east": "the_oldest_house:block/repair_visit/bath_tile_c",
+    "west": "the_oldest_house:block/repair_visit/bath_tile_c",
+    "up": "the_oldest_house:block/repair_visit/bath_tile_c",
+    "down": "the_oldest_house:block/repair_visit/bath_tile_c",
+    "particle": "the_oldest_house:block/repair_visit/bath_tile_c"
+  }
+}

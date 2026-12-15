@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bath_floor_a",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bath_floor_b"
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bath_floor_c"
+      }
+    ]
+  }
+}

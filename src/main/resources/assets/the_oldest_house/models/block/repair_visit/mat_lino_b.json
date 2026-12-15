@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "the_oldest_house:block/repair_visit/lino_b",
+    "down": "the_oldest_house:block/repair_visit/boards_under_b",
+    "north": "the_oldest_house:block/repair_visit/boards_a",
+    "south": "the_oldest_house:block/repair_visit/boards_a",
+    "east": "the_oldest_house:block/repair_visit/boards_a",
+    "west": "the_oldest_house:block/repair_visit/boards_a",
+    "particle": "the_oldest_house:block/repair_visit/boards_a"
+  }
+}
