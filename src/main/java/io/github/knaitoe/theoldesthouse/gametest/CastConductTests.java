@@ -354,7 +354,7 @@ public final class CastConductTests {
             f.built.remove(place);
             FamiliarRoom.build(f.in,b);LabyrinthBuilder.registerDoors(f.data(),place,b);
             var data=f.data();var hollo=data.state(HollowayVignette.ID);hollo.putBoolean("ActorDead",false);data.setState(HollowayVignette.ID,hollo);
-            boolean[] over={false};int[] came={0},went={0},opened={0},stage={0},seated={-1};boolean[] wasOpen={false};
+            boolean[] over={false};int[] came={0},went={0},opened={0},stage={0},seated={-1};boolean[] wasOpen={false};var doorLog=new java.util.ArrayList<String>();
             var stand=new Vec3(b.getX()+KITCHEN_STAND.x,b.getY()+KITCHEN_STAND.y,b.getZ()+KITCHEN_STAND.z);
             var door=new Vec3(b.getX()+KITCHEN_DOOR.x,b.getY()+KITCHEN_DOOR.y,b.getZ()+KITCHEN_DOOR.z);
             java.util.function.Consumer<net.neoforged.neoforge.event.tick.ServerTickEvent.Post> watch=e->{
@@ -363,7 +363,7 @@ public final class CastConductTests {
                 if(now==2&&stage[0]==1)came[0]++;
                 if(now==0&&stage[0]==3)went[0]++;
                 stage[0]=now;
-                boolean open=KitchenVisitors.doorOpen(f.in,b);if(open&&!wasOpen[0])opened[0]++;wasOpen[0]=open;
+                boolean open=KitchenVisitors.doorOpen(f.in,b);if(open!=wasOpen[0]&&doorLog.size()<12)doorLog.add((open?"opened":"shut")+" t"+f.in.getGameTime()+" stage "+now+" flag "+f.data().stateEntry(KitchenVisitors.STATE,KitchenVisitors.SHARED).getBoolean("Opened")+" visitor "+(a==null?"none":a.position().subtract(Vec3.atLowerCornerOf(b)))+" reader "+p.position().subtract(Vec3.atLowerCornerOf(b)));if(open&&!wasOpen[0])opened[0]++;wasOpen[0]=open;
                 if(a==null){
                     if(p.position().distanceToSqr(stand)>.01){p.moveTo(stand.x,stand.y,stand.z,0,0);p.setDeltaMovement(Vec3.ZERO);}
                     p.lookAt(EntityAnchorArgument.Anchor.EYES,door);
@@ -378,7 +378,7 @@ public final class CastConductTests {
             };
             verdict=()->{
                 h.assertTrue(came[0]>=1&&went[0]>=1,"somebody came in and sat down, and somebody finished and went, in "+TICKS+" ticks: came "+came[0]+", went "+went[0]);
-                h.assertTrue(opened[0]>=2,"the kitchen's door opened for them coming and going: "+opened[0]+" times (came "+came[0]+", went "+went[0]+", door "+f.in.getBlockState(b.offset(0,0,1))+", open now "+KitchenVisitors.doorOpen(f.in,b)+", in the doorway "+f.in.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class,new net.minecraft.world.phys.AABB(b).inflate(3)).stream().map(q->q.getGameProfile().getName()+"@"+q.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(b))).toList()+")");
+                h.assertTrue(opened[0]>=2,"the kitchen's door opened for them coming and going: "+opened[0]+" times (came "+came[0]+", went "+went[0]+", door "+f.in.getBlockState(b.offset(0,0,1))+", open now "+KitchenVisitors.doorOpen(f.in,b)+", in the doorway "+f.in.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class,new net.minecraft.world.phys.AABB(b).inflate(3)).stream().map(q->q.getGameProfile().getName()+"@"+q.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(b))).toList()+", every player "+f.in.getServer().getPlayerList().getPlayers().stream().map(q->q.getGameProfile().getName()+"@"+q.level().dimension().location().getPath()+q.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(b))+(q.isSpectator()?"/spec":"")).toList()+", door log "+doorLog+")");
                 h.assertTrue(went[0]<came[0]||!KitchenVisitors.doorOpen(f.in,b)||KitchenVisitors.current(f.in)!=null,"and is shut behind whoever has gone");
             };
             throughTheDoor(f,p,b);
