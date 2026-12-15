@@ -200,6 +200,16 @@ public final class NotOwnWorldTests {
         return level.getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(3));
     }
 
+    private static BlockPos openField(GameTestHelper h, ServerLevel level) {
+        BlockPos origin = h.absolutePos(new BlockPos(1, 2, 1));
+        for (BlockPos column : BlockPos.betweenClosed(origin.offset(-2, 0, -2), origin.offset(2, 0, 2))) {
+            int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, column.getX(), column.getZ());
+            BlockPos feet = new BlockPos(column.getX(), y, column.getZ());
+            if (y > level.getMinBuildHeight() && y + 1 < level.getMaxBuildHeight() && level.canSeeSky(feet.above())) return feet;
+        }
+        throw new IllegalStateException("No sky-lit field near " + origin);
+    }
+
     // ------------------------------------------------------------------------------------------------ the elk
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1200, skyAccess = true)
     public static void theElkLeavesTheGamesAloneAndHerFieldStaysInItsWorld(GameTestHelper h) {
@@ -269,7 +279,9 @@ public final class NotOwnWorldTests {
                 own = LiteraryVignettes.personal(d, p.getUUID(), LabyrinthPlace.ELK_LOT);
                 own.putLong(ElkFollows.CALF_UNTIL, night + 24000L);
                 LiteraryVignettes.save(d, p.getUUID(), LabyrinthPlace.ELK_LOT, own);
-                BlockPos field = h.absolutePos(new BlockPos(1, 2, 1));
+                // A fixed template offset can still be under a roof left by an earlier batch.
+                // Use the actual surface of a lit column. Leave the open-sky assertion in place.
+                BlockPos field = openField(h, overworld);
                 into(p, overworld, field);
                 h.assertTrue(ElkFollows.restless(p) && overworld.isNight() && overworld.canSeeSky(p.blockPosition().above()),
                         "a restless reader out under the night sky: restless=" + ElkFollows.restless(p) + " night=" + overworld.isNight()
