@@ -75,3 +75,16 @@ artifact.
 
 `gametest/HeDidItTests` (namespace `the_oldest_house_he_did_it`): wiring, the built house, supper, a refusal earning a nuisance,
 hide and seek, and the bolted door. The cast, group, together and architecture sweeps carry He Did It batches.
+
+## Review fixes (December 15)
+
+- Each copy of the house keeps its own record (`LiteraryVignettes` per-copy places). A party arriving at a house whose evening is
+  over, or that nobody is still playing, finds it put back: refurnished, doors shut, no leftover figures.
+- Requests reach latecomers; bedtime starts after two minutes with whoever is upstairs; a party leaving together is let go after
+  forty seconds in the hall, after "It's eight. Her parents will be back soon."
+- A chore done by somebody else counts for its owner. With two sitters, the blanket errand is seeing it is in the chest.
+- A yes or no in chat counts only near Bea (eight blocks, or twenty-four in sight of her).
+- Bea's mischief is done from the doorway of the sitter's room; she is never left in a dark room. At hide and seek she stops
+  covering her eyes once she has counted (he hides, not she). Alone, the cellar door stays open until he is seen going down.
+- Bea's door is at the head of the stairs, and the landing is railed along the stairwell.
+- American wording: "Mom and Dad", dessert, dishes, living room, babysat.
