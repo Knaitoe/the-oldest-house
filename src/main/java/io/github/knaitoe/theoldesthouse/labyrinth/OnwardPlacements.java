@@ -67,7 +67,7 @@ final class OnwardPlacements {
         r.put(OTHER_PLATFORM,PlatformSite.ONWARD.getX(),PlatformSite.ONWARD.getY(),PlatformSite.ONWARD.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.808: the top of the exit stairs
         r.put(REPAIR_VISIT,RepairSite.ONWARD.getX(),0,RepairSite.ONWARD.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.807: the yard's back gate
         r.put(HE_DID_IT,SitterSite.ONWARD.getX(),SitterSite.ONWARD.getY(),SitterSite.ONWARD.getZ(),NORTH,()->net.minecraft.world.level.block.Blocks.SPRUCE_DOOR); // 0.4.819: beside the front door
-        r.put(OFF_SEASON,GuestSite.ONWARD.getX(),GuestSite.ONWARD.getY(),GuestSite.ONWARD.getZ(),WEST,OnwardRegistry.SERVICE); // 0.4.814: the east end of the corridor
+        r.put(OFF_SEASON,GuestSite.ONWARD.getX(),GuestSite.ONWARD.getY(),GuestSite.ONWARD.getZ(),WEST,OffSeasonRegistry.BACK_DOOR); // 0.4.814: the back door at the east end of the corridor
         r.put(STARWARD,StarwardCourse.ONWARD.getX(),StarwardCourse.ONWARD.getY(),StarwardCourse.ONWARD.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.812: in the bulkhead over the finish deck
         r.put(TETHER,TetherSite.FAR_HATCH.getX(),0,TetherSite.FAR_HATCH.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.779: the far hatch at the hull's end, shut while the reader is out on the line
         r.put(UNTIL_EVENING,LowrySite.ONWARD.getX(),0,LowrySite.ONWARD.getZ(),EAST,OnwardRegistry.SERVICE); // 0.4.770: the service door in the station office's west wall

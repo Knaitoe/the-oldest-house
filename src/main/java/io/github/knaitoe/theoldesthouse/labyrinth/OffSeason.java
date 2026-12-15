@@ -119,7 +119,7 @@ public final class OffSeason {
         if(first||had!=n)cue(p,n==0?OffSeasonTexts.ROOM_A:OffSeasonTexts.ROOM_B);
         var room=room(own);
         GuestSite.furnish(l,b,room,!own.getBoolean("Stripped")||own.getBoolean("StrippedNight"),own.getBoolean("Took"),own.getInt("Milk"));GuestSite.door(l,b,room,true);
-        GuestSite.morning(l,b,room,own.getBoolean("Ready"));
+        GuestSite.morning(l,b,room,own.getBoolean("Ready"));GuestSite.sash(l,b,room,own.getBoolean("Thrown"));GuestSite.wet(l,b,room,own.getBoolean("Ready")&&own.getBoolean("Thrown"));
         GuestSite.bill(l,b,anyReady(p.server,b)||own.getBoolean("Ready"));
         landlady(l,b);
     }
@@ -216,7 +216,7 @@ public final class OffSeason {
     public static void throwOut(ServerPlayer p,BlockPos b,GuestSite.Room room,CompoundTag own){
         var hand=p.getMainHandItem();if(!hand.is(OffSeasonRegistry.WHISTLE.get()))return;
         hand.shrink(1);own.putBoolean("Thrown",true);
-        var w=room.window().get(1);var l=p.serverLevel();
+        var w=room.window().get(1);var l=p.serverLevel();GuestSite.sash(l,b,room,true);
         l.sendParticles(ParticleTypes.SPLASH,b.getX()+w.getX()+.5,b.getY()-3,b.getZ()+w.getZ()-9.5,12,.4,.1,.4,.1);
         cue(p,OffSeasonTexts.THROWN);
     }
@@ -341,7 +341,7 @@ public final class OffSeason {
             case MILKED->{own.putInt("Milk",EMPTY);own.putBoolean("MilkSaved",true);GuestSite.glass(l,b,room,EMPTY);cue(p,OffSeasonTexts.MILK_GONE);}
             default->{if(own.getString("WokenBy").isEmpty())cue(p,OffSeasonTexts.QUIET);else{GuestSite.spare(l,b,room,false);GuestSite.sheet(l,b,room,true);}}
         }
-        GuestSite.morning(l,b,room,true);
+        GuestSite.morning(l,b,room,true);if(own.getBoolean("Thrown"))GuestSite.wet(l,b,room,true);
         finish(p,b,own,!own.getString("WokenBy").isEmpty()?OffSeasonTexts.WOKEN:own.getBoolean("Thrown")?OffSeasonTexts.THREW:OffSeasonTexts.NEVER);
     }
     static void finish(ServerPlayer p,BlockPos b,CompoundTag own,String outcome){
