@@ -68,13 +68,22 @@ public final class GoatmanClient {
         if(demand>=101)return GoatmanVignette.MIMIC_LINES[Math.min(GoatmanVignette.MIMIC_LINES.length-1,demand-101)];
         return GoatmanVignette.LEGACY_MIMIC_LINES[Math.min(GoatmanVignette.LEGACY_MIMIC_LINES.length,demand)-1];
     }
-    /** Shared by the actual GUI layer and native GPU proof. The outside voice owns the center. */
+    // Leave the middle third for the window. Reserve the bottom for the hotbar, subtitles and recent chat.
+    // Use line metrics alone so the caption stays put when the player turns or the voice shakes.
+    private static int captionTop(int height,int boxHeight){
+        int below=height-96-boxHeight;
+        return below>=height*2/3?below:6;
+    }
+    /** Shared by the actual GUI layer and native GPU proof. The outside voice has priority. */
     public static void renderDialogue(net.minecraft.client.gui.GuiGraphics g,net.minecraft.client.gui.Font font,int phase,int demand,int remaining,int child,int childRemaining,int tick){
         boolean voice=remaining>0&&demand!=0&&(demand>0?phase==GoatmanVignette.VIGIL:phase==GoatmanVignette.GATHERING);
         if(voice){
             var rows=font.split(net.minecraft.network.chat.Component.literal("“"+line(demand)+"”"),Math.max(80,Math.min(420,g.guiWidth()-48)));
-            int center=g.guiWidth()/2,y=g.guiHeight()/2-25,span=rows.size()*13+25;
-            g.fill(16,y-7,g.guiWidth()-16,y+span,0x66000000);
+            int center=g.guiWidth()/2,span=rows.size()*13+27,top=captionTop(g.guiHeight(),span),y=top+6;
+            int width=font.width("At the door");
+            for(var row:rows)width=Math.max(width,font.width(row));
+            int half=(width+1)/2+10;
+            g.fill(center-half,top,center+half,top+span,0x99000000);
             g.drawCenteredString(font,"At the door",center,y,0xFFB1AAA1);
             int shake=demand>=104&&tick%7==0&&Comfort.effects()>0?(tick/7%2==0?1:-1):0;
             for(int i=0;i<rows.size();i++){
@@ -85,9 +94,12 @@ public final class GoatmanClient {
         }
         if(phase!=GoatmanVignette.VIGIL&&phase!=GoatmanVignette.GATHERING||childRemaining<=0||child<=0)return;
         var rows=font.split(net.minecraft.network.chat.Component.literal(GoatmanFear.line(child)),Math.max(80,Math.min(440,g.guiWidth()-40)));
-        // Keep the reaction below the central voice and clear of lingering camp chat.
-        int y=Math.min(g.guiHeight()/2+40,g.guiHeight()-40-rows.size()*11);g.fill(16,y-4,g.guiWidth()-16,y+rows.size()*11+3,0xEE000000);
-        for(int i=0;i<rows.size();i++)g.drawCenteredString(font,rows.get(i),g.guiWidth()/2,y+i*11,0xFFC6BFB4);
+        int center=g.guiWidth()/2,span=rows.size()*11+7,top=captionTop(g.guiHeight(),span);
+        int width=0;
+        for(var row:rows)width=Math.max(width,font.width(row));
+        int half=(width+1)/2+8;
+        g.fill(center-half,top,center+half,top+span,0xEE000000);
+        for(int i=0;i<rows.size();i++)g.drawCenteredString(font,rows.get(i),center,top+4+i*11,0xFFC6BFB4);
     }
     public static boolean night(){return phase==GoatmanVignette.VIGIL;}
     @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
