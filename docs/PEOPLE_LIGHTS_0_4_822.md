@@ -54,3 +54,11 @@ Every piece is the house's own (PeopleLightsBlock, drawn by tools/draw_people_li
 PeopleLightsTests: the prologue (the loft, the moment, the bucket already at the edge, sleep, the morning after), Kelly by the read
 (drawn to men: a man, his own skin, the lines told for him, the account about him; drawn to no one: no kiss), the companion is not
 the one in the moment and is told the same Kelly, and the site checks (the car and the truck as drawn vehicles).
+
+## 2026-12-15: house and finish fixes (0.4.823)
+
+The house now has a pitched shingle roof and walls up to it, trim at the corners, and plaster ceilings (ground floor at y 3, study at
+y 8). Mark's closet is a wall with a door, the desk chair faces the desk, the kitchen window into the garage is gone (upper cabinets
+there now), the side trees stand, and the prologue house is bare. The night ends in the dark, Kelly has one chair at a time, the
+bedroom door stays locked the last night, the sold morning ends when someone walks out, and the mirror, the lamp and the upstairs
+shower answer a click.

@@ -88,6 +88,40 @@ public final class PeopleLightsTests {
     }
     @AfterBatch(batch="people_site") public static void siteDone(ServerLevel l){close();}
 
+    /**
+     * 0.4.823, the owner's notes on the build: a pitched roof under the night, spruce down both sides of the lot, drywall ceilings, the
+     * desk turned to its chair, no kitchen window into the garage, closets that are rooms with doors, every maintenance job on something
+     * that is there, a sill under the bedroom window; and the prologue's house bare of the finished one's things, furnished again after.
+     */
+    @GameTest(template="empty",batch="people_build",timeoutTicks=1200)
+    public static void theHouseIsBuiltWholeAndThePrologueHouseIsBare(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_build",P);var b=f.base(P);var l=f.level(P);
+        at(f,p,.5,0,2.5,180,0); // off the lot before the story's first tick, which would unfinish the house as built
+        h.startSequence().thenExecute(()->f.chunks.hold(l,lot(b)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the lot is resident"))
+            .thenExecute(()->{
+                for(int z=-4;z>=-27;z-=3)for(int x:new int[]{-15,16})h.assertTrue(l.getBlockState(b.offset(x,-1,z)).is(Blocks.SPRUCE_LEAVES),"spruce down the side of the lot at "+x+","+z);
+                var shingle=PeopleLightsRegistry.material("shingle");var plaster=PeopleLightsRegistry.material("plaster");
+                h.assertTrue(l.getBlockState(b.offset(0,14,-15)).is(shingle)&&l.getBlockState(b.offset(8,11,-15)).is(shingle)&&l.getBlockState(b.offset(9,11,-15)).is(shingle)&&l.getBlockState(b.offset(0,15,-15)).is(Blocks.BLACK_CONCRETE),"a pitched roof: the eaves low at the sides, the ridge under the night, no flat lid set into it");
+                h.assertTrue(l.getBlockState(b.offset(0,3,-15)).is(plaster)&&l.getBlockState(b.offset(0,4,-15)).is(PeopleLightsRegistry.material("carpet"))&&l.getBlockState(b.offset(0,PeopleLightsSite.STUDY+3,-15)).is(plaster)&&l.getBlockState(b.offset(0,PeopleLightsSite.LOFT-1,-15)).is(PeopleLightsRegistry.material("boards")),"drywall ceilings under the study's carpet and the loft's boards");
+                h.assertTrue(l.getBlockState(b.offset(PeopleLightsSite.DESK)).getValue(PeopleLightsBlock.FACING)==Direction.NORTH&&l.getBlockState(b.offset(PeopleLightsSite.DESK_CHAIR)).getValue(PeopleLightsBlock.FACING)==Direction.SOUTH,"the desk's drawers toward its chair, the chair facing the desk and the rail");
+                h.assertTrue(!l.getBlockState(b.offset(7,1,-14)).is(Blocks.GLASS_PANE)&&!l.getBlockState(b.offset(8,1,-15)).is(Blocks.GLASS_PANE),"no kitchen window into the garage");
+                h.assertTrue(l.getBlockState(b.offset(-4,PeopleLightsSite.STUDY,-24)).isAir()&&l.getBlockState(b.offset(-4,PeopleLightsSite.STUDY,-23)).getBlock() instanceof DoorBlock&&l.getBlockState(b.offset(-3,0,-16)).getBlock() instanceof DoorBlock,"the closets are rooms with doors, not blocks of wall");
+                for(var job:PeopleLightsSite.MAINTENANCE)h.assertTrue(!l.getBlockState(b.offset(job)).isAir(),"the maintenance at "+job+" is on something there");
+                h.assertTrue(l.getBlockState(b.offset(PeopleLightsSite.WINDOW)).is(PeopleLightsRegistry.material("trim"))&&l.getBlockState(b.offset(PeopleLightsSite.WINDOW.above())).is(Blocks.GLASS_PANE),"the bedroom window has a sill, and reads as a window");
+                PeopleLightsSite.unfinish(l,b);
+                h.assertTrue(PeopleLightsBlock.kind(l.getBlockState(b.offset(PeopleLightsSite.SOFA)))==null&&PeopleLightsBlock.kind(l.getBlockState(b.offset(PeopleLightsSite.BED)))==null&&PeopleLightsBlock.kind(l.getBlockState(b.offset(PeopleLightsSite.DESK)))==null&&PeopleLightsBlock.kind(l.getBlockState(b.offset(6,0,-18)))==null,"the prologue's house has no sofa, bed, desk or fridge");
+                h.assertTrue(PeopleLightsBlock.is(l.getBlockState(b.offset(2,0,-24)),PeopleLightsBlock.Kind.TOILET)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.MATTRESS)),PeopleLightsBlock.Kind.MATTRESS)&&l.getBlockState(b.offset(0,4,-15)).is(PeopleLightsRegistry.material("plywood")),"only Kelly's toilet, the mattress, and a plywood subfloor");
+                PeopleLightsSite.lights(l,b,false);
+                h.assertTrue(PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.LOFT_LAMP)),PeopleLightsBlock.Kind.FLOOR_LAMP)&&l.getBlockState(b.offset(PeopleLightsSite.LOFT_LAMP)).getValue(PeopleLightsBlock.STAGE)==1,"one window lit, high up under the roof, with every other light out");
+                PeopleLightsSite.finish(l,b);
+                h.assertTrue(PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.SOFA)),PeopleLightsBlock.Kind.SOFA)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.BED)),PeopleLightsBlock.Kind.BED)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.DESK)),PeopleLightsBlock.Kind.DESK)&&l.getBlockState(b.offset(0,4,-15)).is(PeopleLightsRegistry.material("carpet"))&&l.getBlockState(b.offset(0,3,-15)).is(plaster)&&l.getBlockState(b.offset(PeopleLightsSite.LOFT_LAMP)).isAir(),"finished again: every room furnished, the floors laid, the loft's lamp gone");
+                h.assertTrue(PeopleLightsTexts.ended("stayed",true).contains("hands")&&!PeopleLightsTexts.ended("stayed",false).contains("hands"),"only Mark gets out on his hands");
+            })
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_build") public static void buildDone(ServerLevel l){close();}
+
     @GameTest(template="empty",batch="people_chair",timeoutTicks=2400)
     public static void theSpareChairRollsWhereItsRiderWalksAndNeverOffTheStudy(GameTestHelper h){
         var f=fixture(h);var p=f.player("people_rider",P);var b=f.base(P);var l=f.level(P);
@@ -208,18 +242,19 @@ public final class PeopleLightsTests {
         var f=fixture(h);var p=f.player("people_desk",P);var b=f.base(P);var l=f.level(P);
         walkIn(h,f,p)
             .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.FIRST_DAY))
-            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&k!=null&&k.phase()==PeopleLights.KELLY_CHAIR&&PeopleLightsSite.runnerLaid(l,b),"the first finished day: Kelly on the couch, the runner down");})
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&k!=null&&k.phase()==PeopleLights.KELLY_CHAIR&&PeopleLightsSite.runnerLaid(l,b)&&!PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.CHAIR_BY_SOFA)),PeopleLightsBlock.Kind.CHAIR),"the first finished day: Kelly on the couch, the runner down, and her one chair under her, not a second beside her");})
             // On the stair, looking east over its rail and down into the well (yaw 270 faces east; a positive pitch looks down).
             .thenExecute(()->{at(f,p,-3.5,3,-7.5,270,25);})
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("LookedOverTheRail"),"looking down the well on the way up is counted: r="+p.position().subtract(b.getX(),b.getY(),b.getZ())+" yaw="+p.getYRot()+" pitch="+p.getXRot()+" head="+p.getYHeadRot()+" look="+p.getViewVector(1F)+" alive="+p.isAlive()+" "+PeopleLights.debug(b)))
-            .thenExecute(()->{at(f,p,2.5,PeopleLightsSite.STUDY,-14.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.DESK_CHAIR),"Mark sits down to work: "+PeopleLights.debug(b)+" study="+PeopleLightsSite.onStudy(p.position().subtract(b.getX(),b.getY(),b.getZ())));})
-            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_DRAG,"her wheels stop; the pull starts");})
+            .thenExecute(()->{at(f,p,2.5,PeopleLightsSite.STUDY,-14.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.DESK_CHAIR),"Mark sits down to work: "+PeopleLights.debug(b)+" study="+PeopleLightsSite.onStudy(p.position().subtract(b.getX(),b.getY(),b.getZ())));
+                h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(p.getYRot()-Direction.SOUTH.toYRot()))<1,"he works facing the desk and the rail past it, not his back to them: yaw "+p.getYRot());})
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_DRAG&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.CHAIR_BY_SOFA)),PeopleLightsBlock.Kind.CHAIR),"her wheels stop; the pull starts; her chair left by the couch");})
             .thenExecute(()->{at(f,p,-.5,0,-10.5,0,0);})
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("WentDownForTheFirstPull"),"down for the first pull: I didn't want to wake you"))
             .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_CHAIR,"back on the couch");})
             .thenExecute(()->{h.assertTrue(click(f,p,PeopleLightsSite.RUNNER_CELLS.get(3))&&!PeopleLightsSite.runnerLaid(l,b)&&p.getMainHandItem().is(PeopleLightsRegistry.CARRIED.get())&&f.own(p,P).getBoolean("RolledTheRunner"),"the runner rolled and on his shoulder");
                 at(f,p,11.5,PeopleLightsSite.YARD,-15.5,0,0);})
-            .thenWaitUntil(()->h.assertTrue(!p.getMainHandItem().is(PeopleLightsRegistry.CARRIED.get()),"set down in the garage"))
+            .thenWaitUntil(()->h.assertTrue(!p.getMainHandItem().is(PeopleLightsRegistry.CARRIED.get())&&PeopleLightsSite.runnerStoredThere(l,b),"set down in the garage, and it lies there"))
             .thenExecute(()->{PeopleLights.skip(b,PeopleLights.BEAT);at(f,p,.5,0,-8.5,0,0);})
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_NIGHT&&f.own(p,P).getBoolean("CameWhenCalled"),"lunch, when called"))
             .thenSucceed();
@@ -244,6 +279,7 @@ public final class PeopleLightsTests {
             .thenExecute(()->{p.setShiftKeyDown(false);p.setHealth(1.5F);var k=PeopleLights.kellyActor(l,b);at(f,p,k.getX()-b.getX(),0,k.getZ()-b.getZ()+1,0,0);
                 h.assertTrue(PeopleLights.talk(p,k)&&f.own(p,P).getBoolean("WasBitten")&&p.getHealth()>=1F&&p.isAlive(),"touched, she bites: one heart, never the last one");
                 PeopleLights.skip(b,PeopleLights.ROUND_LENGTH);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_NIGHT&&PeopleLights.asleep(p),"the round over, the night ends in the dark, not cut to morning in front of them"))
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.STAN_MORNING,"she pulls herself back into bed; morning"))
             .thenExecute(()->h.assertTrue(PeopleLightsSite.streakStage(l,b,PeopleLightsSite.STREAKS.get(0))==-1&&!f.own(p,P).getBoolean("LayThere"),"the tile is clean; he did not lie there"))
             .thenSucceed();
@@ -270,7 +306,8 @@ public final class PeopleLightsTests {
                 h.assertTrue(f.own(p,P).getBoolean("PushedPast")&&chair.pushes()==0&&chair.getY()>=y-.01&&chair.position().subtract(b.getX(),b.getY(),b.getZ()).z<-11.6&&p.hasEffect(MobEffects.CONFUSION),"the push that would go over is hauled back; he throws up");
                 PeopleLights.skip(b,PeopleLights.BEAT*2);})
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.LAST_EVENING&&p.getVehicle()==null,"late lunch: just one more night; out of the chair"))
-            .thenExecute(()->{h.assertTrue(click(f,p,PeopleLightsSite.MAINTENANCE.get(0))&&f.own(p,P).getBoolean("DidTheMaintenance"),"the hinge screws");at(f,p,5.5,0,-8.5,0,0);click(f,p,PeopleLightsSite.SOFA);
+            .thenExecute(()->{h.assertTrue(l.getBlockState(b.offset(PeopleLightsSite.MAINTENANCE.get(0))).is(Blocks.OAK_DOOR)&&click(f,p,PeopleLightsSite.MAINTENANCE.get(0))&&f.own(p,P).getBoolean("DidTheMaintenance"),"the hinge screws, on a door that is there");
+                h.assertTrue(click(f,p,PeopleLightsSite.MIRROR)&&PeopleLightsSite.mirrorLowered(l,b)&&f.own(p,P).getBoolean("LoweredTheMirror"),"her mirror, lowered where she can see herself");at(f,p,5.5,0,-8.5,0,0);click(f,p,PeopleLightsSite.SOFA);
                 p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,Vec3.atBottomCenterOf(b.offset(PeopleLightsSite.LIKENESS_AT)).add(0,1.6,0));})
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("LookedUp"),"up at the loft rail: the other, for one second"))
             .thenExecute(()->PeopleLights.skip(b,PeopleLights.BEAT*2))
@@ -291,7 +328,8 @@ public final class PeopleLightsTests {
                 PeopleLights.skip(b,PeopleLights.DOOR_CUE_AFTER);at(f,p,-.5,0,-19.5,180,0);})
             .thenIdle(70)
             .thenExecute(()->{h.assertTrue(click(f,p,new BlockPos(-1,0,-18))&&f.own(p,P).getBoolean("LickedTheDrop"),"a drop caught and licked");
-                h.assertTrue(click(f,p,PeopleLightsSite.BEDROOM_DOOR)&&!l.getBlockState(b.offset(PeopleLightsSite.BEDROOM_DOOR)).getValue(DoorBlock.OPEN),"the door shut and locked");})
+                h.assertTrue(click(f,p,PeopleLightsSite.BEDROOM_DOOR)&&!l.getBlockState(b.offset(PeopleLightsSite.BEDROOM_DOOR)).getValue(DoorBlock.OPEN),"the door shut and locked");
+                h.assertTrue(click(f,p,PeopleLightsSite.BEDROOM_DOOR)&&!l.getBlockState(b.offset(PeopleLightsSite.BEDROOM_DOOR)).getValue(DoorBlock.OPEN),"locked: a hand on it does not open it");})
             .thenWaitUntil(()->{if(!PeopleLights.asleep(p)){var feet=p.blockPosition();var door=b.offset(PeopleLightsSite.BEDROOM_DOOR);
                     for(var c:new BlockPos[]{feet,feet.above()})if(!c.equals(door)&&!c.equals(door.above())&&!l.getBlockState(c).getCollisionShape(l,c).isEmpty())wall[0]=c.subtract(b);}
                 h.assertTrue(PeopleLights.asleep(p),"walked backward to the bed, and the dream");})
@@ -335,7 +373,13 @@ public final class PeopleLightsTests {
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&!PeopleLights.asleep(p),"the first finished morning"))
             .thenExecute(()->{at(f,q,3.5,0,-13.5,0,0);h.assertTrue(click(f,q,PeopleLightsSite.PHONE_AT)&&PeopleLights.stage(b)==PeopleLights.FIRST_DAY,"a companion cannot sell");
                 at(f,p,3.5,0,-14.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.PHONE_AT)&&PeopleLights.stage(b)==PeopleLights.SOLD_MORNING&&f.own(p,P).getBoolean("SoldBeforeTheOffer")&&f.own(p,P).getBoolean("SoldBeforeThePull"),"Mark rings Stan before the offer, before the pull");})
-            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Completed")&&f.own(q,P).getBoolean("Completed")&&"sold".equals(f.own(p,P).getString("Outcome"))&&"sold".equals(f.own(q,P).getString("Outcome")),"the three leave by the garage; both readers resolved"))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SOLD_MORNING&&!PeopleLights.asleep(p)&&!PeopleLights.asleep(q),"the morning Stan's truck comes"))
+            .thenIdle(300)
+            .thenExecute(()->{var r=p.position().subtract(b.getX(),b.getY(),b.getZ());
+                h.assertTrue(PeopleLights.stage(b)==PeopleLights.SOLD_MORNING&&!f.own(p,P).getBoolean("Completed"),"nothing is over while they are still in the house: "+PeopleLights.debug(b));
+                h.assertTrue(r.x>1&&r.x<7&&r.z<-12&&r.z>-19&&r.y<1,"woken in the kitchen by the side door, not the bedroom: "+r);
+                at(f,p,10.5,PeopleLightsSite.YARD,-2.5,180,0);at(f,q,11.5,PeopleLightsSite.YARD,-2.5,180,0);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Completed")&&f.own(q,P).getBoolean("Completed")&&"sold".equals(f.own(p,P).getString("Outcome"))&&"sold".equals(f.own(q,P).getString("Outcome")),"out past the truck: the three leave by the garage; both readers resolved"))
             .thenExecute(()->{h.assertTrue(!PeopleLights.crawling(p)&&p.getForcedPose()==null,"legs intact");h.assertTrue(PeopleLightsSite.checkThere(l,b),"Stan's check on the table in both endings");
                 var mine=book(p,"I sold before I'd heard anything");h.assertTrue(mine.contains("I don't know what I was afraid of")&&mine.contains("Her foot never curled"),"Mark's account of selling early: "+mine);
                 var theirs=book(q,"I was in the house with him");h.assertTrue(!theirs.isEmpty()&&!theirs.contains("I sold"),"the companion's account is the companion's: "+theirs);})

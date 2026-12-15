@@ -33,7 +33,8 @@ public final class PeopleLightsTexts {
         return text.replace("{she}",m?"he":"she").replace("{She}",m?"He":"She").replace("{her}",m?"his":"her").replace("{Her}",m?"His":"Her")
             .replace("{him}",m?"him":"her").replace("{hers}",m?"his":"hers").replace("{herself}",m?"himself":"herself").replace("{wife}",m?"husband":"wife");
     }
-    public static final String AFTER="The porch light is on. You know this house too well to knock.";
+    /** 0.4.823: there is no porch light yet; the house's own lights are on for a reader who has been here before. */
+    public static final String AFTER="The lights are on downstairs. You know this house too well to knock.";
 
     // ------------------------------------------------------------------------------------------------ narration
     public static final String N_WOKE_FALLING="My {wife} says {she} woke falling.";
@@ -98,6 +99,8 @@ public final class PeopleLightsTexts {
     public static final String N_NOT_COUNTRY="We aren't country people.";
     public static final String N_SOLD_LAST="{Her} foot never curled against the pillow. I never found out what the drop tastes like.";
     public static final String N_FAULT="It's my fault, what happened to Kelly.";
+    /** 0.4.823: Kelly's mirror, lowered. */
+    public static final String N_MIRROR="I moved the mirror down to where {she} could see {herself} from {her} chair.";
 
     // ------------------------------------------------------------------------------------------------ speech
     public static final String K_RAILING_FIRST="Railing first.";
@@ -131,7 +134,7 @@ public final class PeopleLightsTexts {
     public static final String M_TAKE_CARE="I can take care of {him}.";
     public static final String S_OFFER="I'll buy it back off you. What you paid, and what you've put in, and the fair price on top of that.";
     public static final String S_REPLY_GENEROUS="It's not an offer. It's a check.";
-    public static final String S_REPLY_BUY_BACK="{She} was never for sale, son. The house was.";
+    public static final String S_REPLY_BUY_BACK="{She} was never for sale, Mark. The house was.";
     public static final String S_REPLY_TAKE_CARE="You were asleep.";
     public static final String S_WHY_CALL="Then why'd you call me?";
     public static final String S_PANTYHOSE="{She} used to put pantyhose over {her} head and run through the sprinkler. I was supposed to chase {him}. I never caught {him} once.";
@@ -146,7 +149,7 @@ public final class PeopleLightsTexts {
     public static final String C_THE_DOOR="The door.";
     public static final String C_CATCH_ONE="Catch one.";
     public static final String C_WINDOW="The window.";
-    public static final String C_HIS_PHONE="It's his to pick up.";
+    public static final String C_HIS_PHONE="It's Mark's to pick up.";
     public static final String C_TALKING_TO_MARK="He's talking to Mark.";
     public static final String C_NOBODY="Nobody is there.";
     public static final String C_RIGHT_THERE="{She} is standing right there.";
@@ -157,6 +160,11 @@ public final class PeopleLightsTexts {
     public static final String C_SUMP="The sump float, freed.";
     public static final String C_FLANGE="The flange behind {her} toilet, seated.";
     public static final String C_HERS_TO_ANSWER="{She}'s talking to Mark.";
+    /** 0.4.823: the second day's shower, her spare chair, the last evening's couch, the bedroom door once it is locked. */
+    public static final String C_SHOWER="The shower, upstairs.";
+    public static final String C_SPARE_CHAIR="{Her} spare chair, at the top of the stairs.";
+    public static final String C_COUCH="The couch. Sit with {him}.";
+    public static final String C_LOCKED="Locked.";
     public static final String C_PHONE_IDLE="The kitchen phone, on the wall at a height someone sitting can reach.";
 
     /** Stan's check, written on the porch and left on the kitchen table under the coffee pot: the room's source. */
@@ -179,9 +187,10 @@ public final class PeopleLightsTexts {
         };
     }
     static boolean guest(String outcome){return switch(outcome){case "left_together","shared_the_downstairs","gave_them_the_night","one_more_night"->true;default->false;};}
-    /** What the reader sees in the corner of their screen when it is over. */
-    public static String ended(String outcome){
-        return "sold".equals(outcome)?"Stan's truck, and the house behind you with the lights on and nobody in it.":"The garage's back door. You get there on your hands.";
+    /** What the reader sees in the corner of their screen when it is over; 0.4.823: only Mark crawls, a companion walks out. */
+    public static String ended(String outcome,boolean mark){
+        if("sold".equals(outcome))return "Stan's truck, and the house behind you with the lights on and nobody in it.";
+        return mark?"The garage's back door. You get there on your hands.":"The garage's back door. You can still walk there.";
     }
     /** The account, in Mark's words, from what the reader did and did not do; a companion's, in theirs. */
     public static String afterwards(String reader,CompoundTag own){
@@ -192,8 +201,8 @@ public final class PeopleLightsTexts {
         if(guest(outcome))return "I was a guest in the house, before it was Mark's to answer for. "+witness(outcome).substring("I was a guest in the house. ".length());
         if("companion".equals(own.getString("Role"))){
             var c=new StringBuilder("I was in the house with him. ");
-            c.append(own.getBoolean("SawBehindTheChair")?"{She} stood behind his chair the whole time he rocked it. I said so. He didn't turn round. ":own.getBoolean("SawTheOther")?"I saw {him} standing at the loft rail. I said so. He never looked. ":"I never saw what he was listening to. ");
-            c.append(sold?"He sold.":"He stayed. His legs went in the night, and I took the stairs.");
+            c.append(own.getBoolean("SawBehindTheChair")?"{She} stood behind his chair the whole time he rocked it. I said so. He didn't turn round. ":own.getBoolean("SawTheOther")?"I saw {him} standing at the loft rail. I said so. Mark never looked. ":"I never saw what Mark was listening to. ");
+            c.append(sold?"Mark sold.":"Mark stayed. Mark's legs went in the night, and I took the stairs.");
             return c.toString();
         }
         var t=new StringBuilder(N_FAULT).append(' ');
@@ -211,7 +220,7 @@ public final class PeopleLightsTexts {
         if(own.getBoolean("RolledTheRunner"))t.append("I rolled the runner up and carried it out to the garage. ");else if(!own.getBoolean("SoldBeforeThePull"))t.append("I left the runner down. ");
         if(own.getBoolean("CameWhenCalled"))t.append("When {she} called me to lunch I came. ");
         if(own.getBoolean("LayThere"))t.append("The second night I lay there and listened. ");
-        if(own.getBoolean("FollowedHer"))t.append("I followed {him} round the ground floor in the dark. ");
+        if(own.getBoolean("FollowedHer"))t.append("I followed {him} around the ground floor in the dark. ");
         if(own.getBoolean("RubbedTheBlood"))t.append("I knelt and rubbed at the blood on the tile. ");
         if(own.getBoolean("WasBitten"))t.append("{She} bit me. ");
         if(own.getBoolean("SaidSleepwalking"))t.append("I could say the word. Sleepwalking. ");else if(!own.getBoolean("SoldBeforeTheOffer"))t.append("I couldn't say the word. ");
@@ -226,6 +235,7 @@ public final class PeopleLightsTexts {
         if(own.getBoolean("RockedAtTheLip"))t.append("At the lip of the stair I rocked it. ");
         if(own.getBoolean("PushedPast"))t.append("I took the push that would have gone over. ");
         if(own.getBoolean("DidTheMaintenance"))t.append("I did the maintenance. ");
+        if(own.getBoolean("LoweredTheMirror"))t.append("I moved {her} mirror down where {she} could see {herself}. ");
         if(own.getBoolean("LookedUp"))t.append("From the couch I looked up, and {she} was at the rail. ");
         if(own.getBoolean("LickedTheDrop"))t.append("I caught a drop and licked it off my palm. ");
         if(sold){
