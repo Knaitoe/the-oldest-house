@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "the_oldest_house:block/people_shingle_slab"
+      },
+      {
+        "model": "the_oldest_house:block/people_shingle_slab_b"
+      },
+      {
+        "model": "the_oldest_house:block/people_shingle_slab_c"
+      },
+      {
+        "model": "the_oldest_house:block/people_shingle_slab_d"
+      }
+    ],
+    "type=top": [
+      {
+        "model": "the_oldest_house:block/people_shingle_slab_top"
+      },
+      {
+        "model": "the_oldest_house:block/people_shingle_slab_top_b"
+      },
+      {
+        "model": "the_oldest_house:block/people_shingle_slab_top_c"
+      },
+      {
+        "model": "the_oldest_house:block/people_shingle_slab_top_d"
+      }
+    ],
+    "type=double": [
+      {
+        "model": "the_oldest_house:block/people_shingle"
+      },
+      {
+        "model": "the_oldest_house:block/people_shingle_b"
+      },
+      {
+        "model": "the_oldest_house:block/people_shingle_c"
+      },
+      {
+        "model": "the_oldest_house:block/people_shingle_d"
+      }
+    ]
+  }
+}

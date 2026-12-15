@@ -1,0 +1,353 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "bulb_off": "the_oldest_house:block/people/bulb_off",
+    "flex": "the_oldest_house:block/people/flex",
+    "galvanized": "the_oldest_house:block/people/galvanized",
+    "socket": "the_oldest_house:block/people/socket",
+    "particle": "the_oldest_house:block/people/bulb_off"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        15,
+        6.5
+      ],
+      "to": [
+        9.5,
+        16,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#galvanized",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#galvanized",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#galvanized",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#galvanized",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#galvanized",
+          "uv": [
+            6.5,
+            6.5,
+            9.5,
+            9.5
+          ]
+        },
+        "down": {
+          "texture": "#galvanized",
+          "uv": [
+            6.5,
+            6.5,
+            9.5,
+            9.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.75,
+        9,
+        7.75
+      ],
+      "to": [
+        8.25,
+        15,
+        8.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#flex",
+          "uv": [
+            7.75,
+            1,
+            8.25,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#flex",
+          "uv": [
+            7.75,
+            1,
+            8.25,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#flex",
+          "uv": [
+            7.75,
+            1,
+            8.25,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#flex",
+          "uv": [
+            7.75,
+            1,
+            8.25,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#flex",
+          "uv": [
+            7.75,
+            7.75,
+            8.25,
+            8.25
+          ]
+        },
+        "down": {
+          "texture": "#flex",
+          "uv": [
+            7.75,
+            7.75,
+            8.25,
+            8.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.75,
+        6.5,
+        6.75
+      ],
+      "to": [
+        9.25,
+        9,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#socket",
+          "uv": [
+            6.75,
+            7,
+            9.25,
+            9.5
+          ]
+        },
+        "south": {
+          "texture": "#socket",
+          "uv": [
+            6.75,
+            7,
+            9.25,
+            9.5
+          ]
+        },
+        "east": {
+          "texture": "#socket",
+          "uv": [
+            6.75,
+            7,
+            9.25,
+            9.5
+          ]
+        },
+        "west": {
+          "texture": "#socket",
+          "uv": [
+            6.75,
+            7,
+            9.25,
+            9.5
+          ]
+        },
+        "up": {
+          "texture": "#socket",
+          "uv": [
+            6.75,
+            6.75,
+            9.25,
+            9.25
+          ]
+        },
+        "down": {
+          "texture": "#socket",
+          "uv": [
+            6.75,
+            6.75,
+            9.25,
+            9.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        4,
+        7
+      ],
+      "to": [
+        9,
+        6.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bulb_off",
+          "uv": [
+            7,
+            9.5,
+            9,
+            12.0
+          ]
+        },
+        "south": {
+          "texture": "#bulb_off",
+          "uv": [
+            7,
+            9.5,
+            9,
+            12.0
+          ]
+        },
+        "east": {
+          "texture": "#bulb_off",
+          "uv": [
+            7,
+            9.5,
+            9,
+            12.0
+          ]
+        },
+        "west": {
+          "texture": "#bulb_off",
+          "uv": [
+            7,
+            9.5,
+            9,
+            12.0
+          ]
+        },
+        "up": {
+          "texture": "#bulb_off",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#bulb_off",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        3.25,
+        7.5
+      ],
+      "to": [
+        8.5,
+        4,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bulb_off",
+          "uv": [
+            7.5,
+            12,
+            8.5,
+            12.75
+          ]
+        },
+        "south": {
+          "texture": "#bulb_off",
+          "uv": [
+            7.5,
+            12,
+            8.5,
+            12.75
+          ]
+        },
+        "east": {
+          "texture": "#bulb_off",
+          "uv": [
+            7.5,
+            12,
+            8.5,
+            12.75
+          ]
+        },
+        "west": {
+          "texture": "#bulb_off",
+          "uv": [
+            7.5,
+            12,
+            8.5,
+            12.75
+          ]
+        },
+        "up": {
+          "texture": "#bulb_off",
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ]
+        },
+        "down": {
+          "texture": "#bulb_off",
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ]
+        }
+      }
+    }
+  ]
+}

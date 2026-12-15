@@ -25,7 +25,17 @@ public final class PeopleLightsBlock extends HorizontalDirectionalBlock {
         // 0.4.822: the house's own furnishings, drawn for it (no piece borrowed from another house).
         BANISTER,BALUSTRADE,COUNTER,SINK,RANGE,FRIDGE,UPPER,HOOD,TABLE,KITCHEN_CHAIR,BOXES,TOILET,VANITY,TUB,TOWEL_BAR,
         BATH_MAT,BED,NIGHTSTAND,DRESSER,SOFA,COFFEE_TABLE,TV,FLOOR_LAMP,PENDANT,CEILING_LIGHT,COAT_HOOKS,SHOE_BENCH,DESK,
-        DESK_CHAIR,BOOKCASE,WORKBENCH,SHELF,WATER_HEATER,SUMP,CAR_FRONT,CAR_REAR,TRUCK_FRONT,TRUCK_REAR,SOLID;
+        DESK_CHAIR,BOOKCASE,WORKBENCH,SHELF,WATER_HEATER,SUMP,CAR_FRONT,CAR_REAR,TRUCK_FRONT,TRUCK_REAR,SOLID,
+        // The review's art pass (tools/draw_people_lights_art.py): the outside (a double-hung window in the wall's outer block, lower 0,
+        // upper 1, one block high 2; its inner reveal and casing; the same window with shutters; the gutter, its outlet, the
+        // downspout; the porch lantern out or lit; the garage door's panel, bottom panel, or up), the garage (the poured ramp's upper
+        // and lower half, with or without its rail; the bulb on its cord), a closet door (lower, upper), Mark's bath (almond toilet,
+        // tub and shower, vanity, medicine cabinet, his towel or his robe, the plain shower curtain shut, pushed back or the rod only),
+        // Kelly's bath (her curtain, the transfer bench on the tub's foot, the paper holder, a wastebasket or the study's, the things
+        // on a vanity, hers or his), and the bedroom (his nightstand with the clock, hers with her water and pills, each bare, lamp
+        // out or lit; the braided rug; the curtains shut low, shut high, or open; the laundry basket).
+        WINDOW,WINDOW_INNER,SHUTTERS,GUTTER,PORCH_LIGHT,GARAGE_DOOR,RAMP,RAMP_RAIL,SHOP_LIGHT,CLOSET_DOOR,TOILET_B,TUB_SHOWER,VANITY_B,
+        MED_CABINET,TOWEL_BAR_B,SHOWER_CURTAIN,BATH_CURTAIN,TUB_BENCH,TP_HOLDER,WASTEBASKET,TOILETRIES,NIGHTSTAND_B,NIGHTSTAND_C,RUG,CURTAINS,LAUNDRY;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public static final EnumProperty<Kind> KIND=EnumProperty.create("kind",Kind.class);
@@ -38,7 +48,8 @@ public final class PeopleLightsBlock extends HorizontalDirectionalBlock {
         return switch(s.getValue(KIND)){
             case PENDANT,CEILING_LIGHT,FLOOR_LAMP->s.getValue(STAGE)==1?13:0;
             case TV->s.getValue(STAGE)==1?7:0;
-            case NIGHTSTAND->s.getValue(STAGE)==2?11:0;
+            case NIGHTSTAND,NIGHTSTAND_B,NIGHTSTAND_C->s.getValue(STAGE)==2?11:0;
+            case PORCH_LIGHT,SHOP_LIGHT->s.getValue(STAGE)==1?12:0;
             case CAR_FRONT->s.getValue(STAGE)==1?12:0;
             default->0;
         };
@@ -92,11 +103,32 @@ public final class PeopleLightsBlock extends HorizontalDirectionalBlock {
             case CEILING_LIGHT->Block.box(4,13,4,12,16,12);
             case SHOE_BENCH->box(f,1,0,6,15,9,15);
             case CAR_FRONT,CAR_REAR,TRUCK_FRONT,TRUCK_REAR,SOLID->Block.box(0,0,0,16,s.getValue(STAGE)==2&&s.getValue(KIND)==Kind.SOLID?10:16,16);
+            case WINDOW,WINDOW_INNER,SHUTTERS,CLOSET_DOOR->Block.box(0,0,0,16,16,16);
+            case GUTTER->s.getValue(STAGE)==2?box(f,6,0,12,10,16,16):box(f,0,9,7,16,16,16);
+            case PORCH_LIGHT->box(f,4,3,5,12,15,16);
+            case GARAGE_DOOR->s.getValue(STAGE)==2?Block.box(0,13,0,16,16,16):box(f,0,0,5,16,16,8);
+            // The ramp climbs in quarter-block steps, the lower half to half a block, the upper to a whole.
+            case RAMP,RAMP_RAIL->s.getValue(STAGE)==0?Shapes.or(box(f,0,0,0,16,12,16),box(f,0,0,0,16,16,8)):Shapes.or(box(f,0,0,0,16,4,16),box(f,0,0,0,16,8,8));
+            case SHOP_LIGHT->Block.box(6,3,6,10,16,10);
+            case TOILET_B->box(f,3,0,2,13,15,16);
+            case TUB_SHOWER,TUB_BENCH->Block.box(0,0,0,16,9,16);
+            case VANITY_B->box(f,0,0,1,16,15,16);
+            case MED_CABINET->box(f,2,2,12,14,16,16);
+            case TOWEL_BAR_B->box(f,2,0,11,14,14,16);
+            case SHOWER_CURTAIN,BATH_CURTAIN->box(f,0,0,13,16,16,16);
+            case TP_HOLDER->box(f,3,6,10,13,11,16);
+            case WASTEBASKET->Block.box(5,0,5,11,7,11);
+            case TOILETRIES->Block.box(2,0,3,14,6,14);
+            case NIGHTSTAND_B,NIGHTSTAND_C->box(f,2,0,3,14,12,15);
+            case RUG->Block.box(0,0,0,16,.5,16);
+            case CURTAINS->box(f,0,0,12,16,16,16);
+            case LAUNDRY->Block.box(3,0,4,13,9,12);
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         return switch(s.getValue(KIND)){
-            case MIRROR,PHOTO,OFFER,CARDS,PHONE,GRAB_RAIL,RUNNER,MATTRESS,CUP,STREAK,BATH_MAT,SUMP,PENDANT,CEILING_LIGHT,TOWEL_BAR,COAT_HOOKS,UPPER,HOOD->Shapes.empty();
+            case MIRROR,PHOTO,OFFER,CARDS,PHONE,GRAB_RAIL,RUNNER,MATTRESS,CUP,STREAK,BATH_MAT,SUMP,PENDANT,CEILING_LIGHT,TOWEL_BAR,COAT_HOOKS,UPPER,HOOD,
+                 GUTTER,PORCH_LIGHT,SHOP_LIGHT,MED_CABINET,TOWEL_BAR_B,SHOWER_CURTAIN,BATH_CURTAIN,TP_HOLDER,TOILETRIES,RUG,CURTAINS->Shapes.empty();
             // A banister and a rail hold a body back as the loft's does.
             case BANISTER->box(s.getValue(FACING),5,0,0,11,24,16);
             case BALUSTRADE->s.getValue(STAGE)==1?Block.box(5,0,5,11,24,11):box(s.getValue(FACING),0,0,6,16,24,10);

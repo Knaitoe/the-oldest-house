@@ -1,0 +1,79 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "garage_back": "the_oldest_house:block/people/garage_back",
+    "garage_panel": "the_oldest_house:block/people/garage_panel",
+    "particle": "the_oldest_house:block/people/garage_back"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        13.5,
+        0
+      ],
+      "to": [
+        16,
+        15.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#garage_back",
+          "uv": [
+            0,
+            0.5,
+            16,
+            2.5
+          ]
+        },
+        "south": {
+          "texture": "#garage_back",
+          "uv": [
+            0,
+            0.5,
+            16,
+            2.5
+          ]
+        },
+        "east": {
+          "texture": "#garage_back",
+          "uv": [
+            0,
+            0.5,
+            16,
+            2.5
+          ]
+        },
+        "west": {
+          "texture": "#garage_back",
+          "uv": [
+            0,
+            0.5,
+            16,
+            2.5
+          ]
+        },
+        "up": {
+          "texture": "#garage_panel",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#garage_back",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

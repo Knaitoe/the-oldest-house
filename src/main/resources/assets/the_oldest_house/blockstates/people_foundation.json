@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/people_foundation"
+      },
+      {
+        "model": "the_oldest_house:block/people_foundation_b"
+      },
+      {
+        "model": "the_oldest_house:block/people_foundation_c"
+      },
+      {
+        "model": "the_oldest_house:block/people_foundation_d"
+      }
+    ]
+  }
+}

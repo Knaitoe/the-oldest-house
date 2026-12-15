@@ -1,0 +1,361 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "brass": "the_oldest_house:block/people/brass",
+    "ceramic": "the_oldest_house:block/people/ceramic",
+    "clock_case": "the_oldest_house:block/people/clock_case",
+    "clock_face": "the_oldest_house:block/people/clock_face",
+    "oak": "the_oldest_house:block/people/oak",
+    "shade_on": "the_oldest_house:block/people/shade_on",
+    "stain": "the_oldest_house:block/people/stain",
+    "stand_front": "the_oldest_house:block/people/stand_front",
+    "particle": "the_oldest_house:block/people/clock_face"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        14,
+        12,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stand_front",
+          "uv": [
+            2,
+            4,
+            14,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#oak"
+        },
+        "east": {
+          "texture": "#oak"
+        },
+        "west": {
+          "texture": "#oak"
+        },
+        "up": {
+          "texture": "#oak"
+        },
+        "down": {
+          "texture": "#oak"
+        }
+      }
+    },
+    {
+      "from": [
+        1.75,
+        12,
+        2.75
+      ],
+      "to": [
+        14.25,
+        12.75,
+        15.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stain"
+        },
+        "south": {
+          "texture": "#stain"
+        },
+        "east": {
+          "texture": "#stain"
+        },
+        "west": {
+          "texture": "#stain"
+        },
+        "up": {
+          "texture": "#stain"
+        },
+        "down": {
+          "texture": "#stain"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        12.75,
+        7
+      ],
+      "to": [
+        10,
+        18,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ceramic",
+          "uv": [
+            6,
+            0,
+            10,
+            5.25
+          ]
+        },
+        "south": {
+          "texture": "#ceramic",
+          "uv": [
+            6,
+            0,
+            10,
+            5.25
+          ]
+        },
+        "east": {
+          "texture": "#ceramic",
+          "uv": [
+            5,
+            0,
+            9,
+            5.25
+          ]
+        },
+        "west": {
+          "texture": "#ceramic",
+          "uv": [
+            7,
+            0,
+            11,
+            5.25
+          ]
+        },
+        "up": {
+          "texture": "#ceramic"
+        },
+        "down": {
+          "texture": "#ceramic"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        18,
+        8.5
+      ],
+      "to": [
+        8.5,
+        20.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            11.5,
+            8.5,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            11.5,
+            8.5,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            6.5,
+            11.5,
+            7.5,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            8.5,
+            11.5,
+            9.5,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        20,
+        5
+      ],
+      "to": [
+        12,
+        27,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shade_on",
+          "uv": [
+            4,
+            5,
+            12,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#shade_on",
+          "uv": [
+            4,
+            5,
+            12,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#shade_on",
+          "uv": [
+            3,
+            5,
+            11,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#shade_on",
+          "uv": [
+            5,
+            5,
+            13,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#shade_on"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        4.5,
+        26.5,
+        5.5
+      ],
+      "to": [
+        11.5,
+        26.75,
+        12.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#shade_on"
+        },
+        "down": {
+          "texture": "#shade_on"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        5,
+        20,
+        6
+      ],
+      "to": [
+        11,
+        20.25,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#shade_on"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        2.25,
+        12.75,
+        3.25
+      ],
+      "to": [
+        6.25,
+        15.25,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#clock_face",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#clock_case",
+          "uv": [
+            2.25,
+            0.75,
+            6.25,
+            3.25
+          ]
+        },
+        "east": {
+          "texture": "#clock_case",
+          "uv": [
+            10,
+            0.75,
+            12.75,
+            3.25
+          ]
+        },
+        "west": {
+          "texture": "#clock_case",
+          "uv": [
+            3.25,
+            0.75,
+            6.0,
+            3.25
+          ]
+        },
+        "up": {
+          "texture": "#clock_case",
+          "uv": [
+            2.25,
+            3.25,
+            6.25,
+            6.0
+          ]
+        },
+        "down": {
+          "texture": "#clock_case",
+          "uv": [
+            2.25,
+            10,
+            6.25,
+            12.75
+          ]
+        }
+      },
+      "shade": false
+    }
+  ]
+}

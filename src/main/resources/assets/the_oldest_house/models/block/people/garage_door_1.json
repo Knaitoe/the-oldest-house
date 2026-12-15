@@ -1,0 +1,148 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "galvanized": "the_oldest_house:block/people/galvanized",
+    "garage_back": "the_oldest_house:block/people/garage_back",
+    "garage_bottom": "the_oldest_house:block/people/garage_bottom",
+    "particle": "the_oldest_house:block/people/garage_bottom"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        6
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#garage_bottom",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#garage_back",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#garage_back",
+          "uv": [
+            8,
+            0,
+            10,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#garage_back",
+          "uv": [
+            6,
+            0,
+            8,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#garage_back",
+          "uv": [
+            0,
+            6,
+            16,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#garage_back",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        4.5,
+        5
+      ],
+      "to": [
+        9.5,
+        5.5,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#galvanized",
+          "uv": [
+            6.5,
+            10.5,
+            9.5,
+            11.5
+          ]
+        },
+        "south": {
+          "texture": "#galvanized",
+          "uv": [
+            6.5,
+            10.5,
+            9.5,
+            11.5
+          ]
+        },
+        "east": {
+          "texture": "#galvanized",
+          "uv": [
+            10,
+            10.5,
+            11,
+            11.5
+          ]
+        },
+        "west": {
+          "texture": "#galvanized",
+          "uv": [
+            5,
+            10.5,
+            6,
+            11.5
+          ]
+        },
+        "up": {
+          "texture": "#galvanized",
+          "uv": [
+            6.5,
+            5,
+            9.5,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#galvanized",
+          "uv": [
+            6.5,
+            10,
+            9.5,
+            11
+          ]
+        }
+      }
+    }
+  ]
+}
