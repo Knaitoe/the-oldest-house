@@ -228,7 +228,7 @@ public final class Starward {
             boolean loaded=true;
             for(int px=west;px<=end;px++)for(int z=z0-1;z<=z0;z++)if(!l.isLoaded(b.offset(px,StarwardCourse.DRIFTING_Y,z)))loaded=false;
             if(!loaded)continue;
-            for(int px=west;px<=end;px++)if(TetherBlock.is(l.getBlockState(b.offset(px,StarwardCourse.DRIFTING_Y,z0)),TetherBlock.Kind.PLATE)){old=px;break;}
+            for(int px=west;px<=end;px++)if(l.getBlockState(b.offset(px,StarwardCourse.DRIFTING_Y,z0)).is(StarwardCourse.wreckage(i))){old=px;break;}
             int x=StarwardCourse.driftX(i,now);if(x==old)continue;
             var pad=StarwardCourse.drifting(i,now);
             // New solid cells must be empty; a blocked pad waits rather than forming around anyone.

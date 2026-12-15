@@ -804,15 +804,21 @@ public final class LabyrinthBuilder {
     }
 
     static void doors(ServerLevel level, BlockPos base, LabyrinthPlace place) {
+        Block block = place == LabyrinthPlace.TETHER ? TetherRegistry.ENTRY_HATCH.get() : Blocks.SPRUCE_DOOR; // 0.4.813: the station's own hatch
         for (LabyrinthPlace.DoorSpec spec : place.doors()) {
             if (OnwardDoors.isOnward(spec)) continue;
-            placeDoor(level, base.offset(spec.rel()), spec.facing());
+            placeDoor(level, base.offset(spec.rel()), spec.facing(), block);
         }
     }
 
     /** An ordinary spruce door, shut, set into a wall, facing the side it is approached from. */
     public static void placeDoor(ServerLevel level, BlockPos lower, Direction facing) {
-        BlockState door = Blocks.SPRUCE_DOOR.defaultBlockState()
+        placeDoor(level, lower, facing, Blocks.SPRUCE_DOOR);
+    }
+
+    /** The same with a door of a scene's own. */
+    public static void placeDoor(ServerLevel level, BlockPos lower, Direction facing, Block block) {
+        BlockState door = block.defaultBlockState()
                 .setValue(DoorBlock.FACING, facing)
                 .setValue(DoorBlock.HINGE, DoorHingeSide.LEFT)
                 .setValue(DoorBlock.OPEN, false);

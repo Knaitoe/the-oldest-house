@@ -1,7 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.labyrinth.TetherBlock.Kind;
-import io.github.knaitoe.theoldesthouse.labyrinth.TetherBlock.Piece;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -15,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 0.4.812, Starward (Starward, docs/STARWARD_0_4_812.md): the course. A small dock with the House's door in its south wall at (0, 0, +1)
  * and an open hatch in its north wall; outside, a run of plates, beams and panels north through the void to a finish deck, built from
- * the station's own parts (TetherBlock). Four checkpoints with a clip on each; three pads of wreckage that drift side to side.
+ * the station's own parts (TetherBlock); 0.4.813, in the course's own surfaces ({@link #surface}) and dock. Four checkpoints with a clip on each; three pads of wreckage that drift side to side.
  * The gaps are set by the suit's weight (Starward.GRAVITY, Starward.JUMP): {@link #reach} says how far a jump carries.
  */
 public final class StarwardCourse {
@@ -107,39 +106,68 @@ public final class StarwardCourse {
     private static final int FLAGS=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
     private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.set(l,b.offset(x,y,z),s,FLAGS);}
     private static BlockState of(Kind k,Direction f){return TetherBlock.of(k,f);}
-    private static BlockState plate(int x,int z){return TetherBlock.of(Kind.PLATE,Direction.NORTH,TetherSite.piece(x,z));}
+    private static BlockState mat(String name){return TetherRegistry.starward(name).defaultBlockState();}
+    /** 0.4.813: the bent girder's two beams, and the run of solar panels, by the z they span. */
+    public static final int GIRDER_NORTH=-60,GIRDER_SOUTH=-46,PANELS_NORTH=-129,PANELS_SOUTH=-104;
+    /** Drifting pad i's own wreckage. */
+    public static Block wreckage(int i){return TetherRegistry.starward("wreckage_"+(i+1));}
+    /** The light at a checkpoint's and the finish deck's corners. */
+    public static Block beacon(){return TetherRegistry.starward("beacon");}
+    /**
+     * 0.4.813 (tools/draw_starward_art.py): what a pad's block at (x, z) is made of: launch plates from the ledge to the first
+     * checkpoint, the girder, each drifting pad its own wreckage, the solar panels two by two, the checkpoints' grating with its number
+     * in the middle, the finish deck's grating with the finish line along its south edge, and grating on the long leaps. The plates
+     * and the grating vary by a hash of where they are.
+     */
+    public static BlockState surface(Pad p,int x,int z){
+        int v=1+(int)Math.floorMod(net.minecraft.util.Mth.getSeed(x,p.y(),z),3);
+        if(isDrifting(p))for(int i=0;i<DRIFTING_Z.length;i++)if(p.zS()==DRIFTING_Z[i])return wreckage(i).defaultBlockState();
+        int c=CHECKPOINTS.indexOf(p);
+        if(c>=0&&x==(p.x0()+p.x1())/2&&z==(p.zN()+p.zS())/2)return mat("checkpoint_"+(c+1));
+        if(p.equals(FINISH)&&z==FINISH.zS())return mat("finish_band");
+        if(c<0&&!p.equals(FINISH)&&p.zN()>=GIRDER_NORTH&&p.zS()<=GIRDER_SOUTH)return mat("girder");
+        if(p.zN()>=PANELS_NORTH&&p.zS()<=PANELS_SOUTH)return mat("solar_"+TetherSite.piece(x-p.x0(),z-p.zN()).getSerializedName());
+        if(p.zN()>CHECKPOINTS.get(0).zN())return mat("launch_"+v);
+        return mat("grate_"+v);
+    }
 
     /** The course, whole, in the void. The House's door and the onward door are set into it afterward. */
     public static void build(ServerLevel l,BlockPos b){
         NovelRooms.box(l,b,WEST,BOTTOM,NORTH,EAST,TOP,SOUTH,Blocks.AIR.defaultBlockState());
-        // The dock: a room five by five, its walls and ceiling of the station's panels, its hatch north standing open.
+        // The dock: a room five by five, its hatch north standing open. 0.4.813: its own panels, the course map stenciled on the east
+        // wall, a mat floor with the start line before the hatch, a suit locker; outside, its own hull plates two by two.
         for(int x=-3;x<=3;x++)for(int y=-1;y<=4;y++)for(int z=-5;z<=1;z++){
             boolean wx=x==-3||x==3,wy=y==-1||y==4,wz=z==-5||z==1;if(!wx&&!wy&&!wz)continue;
-            set(l,b,x,y,z,wy?of(y==-1?Kind.DECK:Kind.CEILING,Direction.NORTH):(wx&&wz)?of(Kind.PLATE,Direction.NORTH)
-                :x==-3?of(Kind.PANEL,Direction.EAST):x==3?of(Kind.PANEL,Direction.WEST):z==1?of(Kind.PANEL,Direction.NORTH):of(Kind.PANEL,Direction.SOUTH));
+            var piece=TetherSite.shellPiece(x,y,z,-3,3,-1,4,-5,1);
+            if(!wy&&wx&&wz){set(l,b,x,y,z,mat("dock_hull_"+piece.getSerializedName()));continue;}
+            boolean map=x==3&&(y==1||y==2)&&(z==-1||z==-2),locker=x==-3&&(y==0||y==1)&&z==-4;
+            set(l,b,x,y,z,TetherBlock.of(wy?(y==-1?(z==-4?Kind.DOCK_START:Kind.DOCK_FLOOR):Kind.DOCK_CEILING):map?Kind.DOCK_MAP:locker?Kind.SUIT_LOCKER:Kind.DOCK_WALL,
+                wy?Direction.NORTH:x==-3?Direction.EAST:x==3?Direction.WEST:z==1?Direction.NORTH:Direction.SOUTH,piece));
         }
         TetherSite.hatch(l,b.offset(HATCH),true);
-        set(l,b,CARD.getX(),CARD.getY(),CARD.getZ(),of(Kind.CHECKLIST,Direction.EAST));
+        set(l,b,CARD.getX(),CARD.getY(),CARD.getZ(),of(Kind.COURSE_CARD,Direction.EAST));
         set(l,b,0,3,-2,of(Kind.LAMP,Direction.NORTH));
+        set(l,b,0,2,-4,of(Kind.DOCK_SIGN,Direction.SOUTH));set(l,b,0,3,-4,of(Kind.START_LIGHT,Direction.SOUTH));
+        for(int y=5;y<=6;y++)set(l,b,0,y,-2,of(Kind.DOCK_MAST,Direction.NORTH));
         for(var at:HANDHOLDS)set(l,b,at.getX(),at.getY(),at.getZ(),of(Kind.HANDHOLD,Direction.WEST));
         for(var p:pads(l.getGameTime()))if(!isDrifting(p))pad(l,b,p);
         for(int i=0;i<DRIFTING_Z.length;i++)pad(l,b,drifting(i,l.getGameTime()));
         // A clip on each checkpoint, a light at its corners to find it by, and the clip on the finish deck for another run.
         for(int i=0;i<CHECKPOINTS.size();i++){
             var c=CHECKPOINTS.get(i);var at=clip(i);set(l,b,at.getX(),at.getY(),at.getZ(),of(Kind.CLIP,Direction.WEST));
-            set(l,b,c.x0(),c.y(),c.zN(),Blocks.SEA_LANTERN.defaultBlockState());set(l,b,c.x1(),c.y(),c.zS(),Blocks.SEA_LANTERN.defaultBlockState());
+            for(int x:new int[]{c.x0(),c.x1()})for(int z:new int[]{c.zN(),c.zS()})set(l,b,x,c.y(),z,beacon().defaultBlockState());
         }
         set(l,b,AGAIN_CLIP.getX(),AGAIN_CLIP.getY(),AGAIN_CLIP.getZ(),of(Kind.CLIP,Direction.EAST));
         set(l,b,RESTART_CLIP.getX(),RESTART_CLIP.getY(),RESTART_CLIP.getZ(),of(Kind.CLIP,Direction.EAST));
-        for(int x:new int[]{FINISH.x0(),FINISH.x1()})for(int z:new int[]{FINISH.zN(),FINISH.zS()})set(l,b,x,FINISH.y(),z,Blocks.SEA_LANTERN.defaultBlockState());
+        for(int x:new int[]{FINISH.x0(),FINISH.x1()})for(int z:new int[]{FINISH.zN(),FINISH.zS()})set(l,b,x,FINISH.y(),z,beacon().defaultBlockState());
         // The bulkhead over the finish deck, the onward door in its middle.
         for(int x=-3;x<=3;x++)for(int y=FINISH.y();y<=FINISH.y()+4;y++){
             if(x==ONWARD.getX()&&(y==ONWARD.getY()||y==ONWARD.getY()+1))continue;
-            set(l,b,x,y,BULKHEAD_Z,TetherBlock.of(y==FINISH.y()+1?Kind.BULKHEAD_FOOT:Kind.BULKHEAD,Direction.SOUTH,x==0?Piece.WHOLE:TetherSite.piece(x<0?x+3:x-1,FINISH.y()+4-y)));
+            set(l,b,x,y,BULKHEAD_Z,mat("bulkhead_"+TetherSite.piece(x+3,FINISH.y()+4-y).getSerializedName()));
         }
     }
     private static boolean isDrifting(Pad p){for(int z:DRIFTING_Z)if(p.zS()==z&&p.y()==DRIFTING_Y&&p.zN()==z-1&&p.x1()-p.x0()==1)return true;return false;}
-    static void pad(ServerLevel l,BlockPos b,Pad p){for(int x=p.x0();x<=p.x1();x++)for(int z=p.zN();z<=p.zS();z++)set(l,b,x,p.y(),z,plate(x-p.x0(),z-p.zN()));}
+    static void pad(ServerLevel l,BlockPos b,Pad p){for(int x=p.x0();x<=p.x1();x++)for(int z=p.zN();z<=p.zS();z++)set(l,b,x,p.y(),z,surface(p,x,z));}
     /** The lane a drifting pad runs in, cleared. */
     static void clearLane(ServerLevel l,BlockPos b,int i){
         for(int x=DRIFT_WEST;x<=DRIFT_WEST+DRIFT_SPAN+1;x++)for(int z=DRIFTING_Z[i]-1;z<=DRIFTING_Z[i];z++)
@@ -147,7 +175,7 @@ public final class StarwardCourse {
     }
     /** A drifting pad set where it is, at run time (not through BuildBlocks: the course is already built). */
     static void placeDrifting(ServerLevel l,BlockPos b,Pad p){
-        for(int x=p.x0();x<=p.x1();x++)for(int z=p.zN();z<=p.zS();z++)l.setBlock(b.offset(x,p.y(),z),plate(x-p.x0(),z-p.zN()),FLAGS);
+        for(int x=p.x0();x<=p.x1();x++)for(int z=p.zN();z<=p.zS();z++)l.setBlock(b.offset(x,p.y(),z),surface(p,x,z),FLAGS);
     }
 
     /** The base of the course the camera stands in, worked out from the House's origin as the client has it; null anywhere else. */
