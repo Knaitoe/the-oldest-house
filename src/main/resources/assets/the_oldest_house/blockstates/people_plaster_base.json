@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/people_plaster_base",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/people_plaster_base_b"
+      },
+      {
+        "model": "the_oldest_house:block/people_plaster_base_c"
+      }
+    ]
+  }
+}

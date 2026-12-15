@@ -101,26 +101,76 @@ public final class PeopleLightsTests {
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the lot is resident"))
             .thenExecute(()->{
                 for(int z=-4;z>=-27;z-=3)for(int x:new int[]{-15,16})h.assertTrue(l.getBlockState(b.offset(x,-1,z)).is(Blocks.SPRUCE_LEAVES),"spruce down the side of the lot at "+x+","+z);
-                var shingle=PeopleLightsRegistry.material("shingle");var plaster=PeopleLightsRegistry.material("plaster");
-                h.assertTrue(l.getBlockState(b.offset(0,14,-15)).is(shingle)&&l.getBlockState(b.offset(8,11,-15)).is(shingle)&&l.getBlockState(b.offset(9,11,-15)).is(shingle)&&l.getBlockState(b.offset(0,15,-15)).is(Blocks.BLACK_CONCRETE),"a pitched roof: the eaves low at the sides, the ridge under the night, no flat lid set into it");
-                h.assertTrue(l.getBlockState(b.offset(0,3,-15)).is(plaster)&&l.getBlockState(b.offset(0,4,-15)).is(PeopleLightsRegistry.material("carpet"))&&l.getBlockState(b.offset(0,PeopleLightsSite.STUDY+3,-15)).is(plaster)&&l.getBlockState(b.offset(0,PeopleLightsSite.LOFT-1,-15)).is(PeopleLightsRegistry.material("boards")),"drywall ceilings under the study's carpet and the loft's boards");
+                var shingle=PeopleLightsRegistry.material("shingle");var ceiling=PeopleLightsRegistry.material("ceiling");
+                h.assertTrue(l.getBlockState(b.offset(0,14,-15)).is(shingle)&&l.getBlockState(b.offset(8,11,-15)).is(PeopleLightsRegistry.SHINGLE_STAIRS.get())&&l.getBlockState(b.offset(9,11,-15)).is(PeopleLightsRegistry.SHINGLE_SLAB.get())&&l.getBlockState(b.offset(0,15,-15)).is(Blocks.BLACK_CONCRETE),"a pitched roof: the eaves low at the sides, the ridge under the night, no flat lid set into it");
+                h.assertTrue(l.getBlockState(b.offset(0,3,-15)).is(ceiling)&&l.getBlockState(b.offset(0,4,-15)).is(PeopleLightsRegistry.material("floor_carpet"))&&l.getBlockState(b.offset(0,PeopleLightsSite.STUDY+3,-15)).is(ceiling)&&l.getBlockState(b.offset(0,PeopleLightsSite.LOFT-1,-15)).is(PeopleLightsRegistry.material("floor_boards")),"drywall ceilings under the study's carpet and the loft's boards");
                 h.assertTrue(l.getBlockState(b.offset(PeopleLightsSite.DESK)).getValue(PeopleLightsBlock.FACING)==Direction.NORTH&&l.getBlockState(b.offset(PeopleLightsSite.DESK_CHAIR)).getValue(PeopleLightsBlock.FACING)==Direction.SOUTH,"the desk's drawers toward its chair, the chair facing the desk and the rail");
                 h.assertTrue(!l.getBlockState(b.offset(7,1,-14)).is(Blocks.GLASS_PANE)&&!l.getBlockState(b.offset(8,1,-15)).is(Blocks.GLASS_PANE),"no kitchen window into the garage");
-                h.assertTrue(l.getBlockState(b.offset(-4,PeopleLightsSite.STUDY,-24)).isAir()&&l.getBlockState(b.offset(-4,PeopleLightsSite.STUDY,-23)).getBlock() instanceof DoorBlock&&l.getBlockState(b.offset(-3,0,-16)).getBlock() instanceof DoorBlock,"the closets are rooms with doors, not blocks of wall");
+                h.assertTrue(l.getBlockState(b.offset(-4,PeopleLightsSite.STUDY,-24)).isAir()&&PeopleLightsBlock.is(l.getBlockState(b.offset(-4,PeopleLightsSite.STUDY,-23)),PeopleLightsBlock.Kind.CLOSET_DOOR)&&l.getBlockState(b.offset(-3,0,-16)).getBlock() instanceof DoorBlock,"the closets are rooms with doors, not blocks of wall");
                 for(var job:PeopleLightsSite.MAINTENANCE)h.assertTrue(!l.getBlockState(b.offset(job)).isAir(),"the maintenance at "+job+" is on something there");
-                h.assertTrue(l.getBlockState(b.offset(PeopleLightsSite.WINDOW)).is(PeopleLightsRegistry.material("trim"))&&l.getBlockState(b.offset(PeopleLightsSite.WINDOW.above())).is(Blocks.GLASS_PANE),"the bedroom window has a sill, and reads as a window");
+                h.assertTrue(l.getBlockState(b.offset(PeopleLightsSite.WINDOW)).is(PeopleLightsRegistry.material("trim"))&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.WINDOW.above())),PeopleLightsBlock.Kind.WINDOW_INNER),"the bedroom window has a sill, and reads as a window");
                 PeopleLightsSite.unfinish(l,b);
                 h.assertTrue(PeopleLightsBlock.kind(l.getBlockState(b.offset(PeopleLightsSite.SOFA)))==null&&PeopleLightsBlock.kind(l.getBlockState(b.offset(PeopleLightsSite.BED)))==null&&PeopleLightsBlock.kind(l.getBlockState(b.offset(PeopleLightsSite.DESK)))==null&&PeopleLightsBlock.kind(l.getBlockState(b.offset(6,0,-18)))==null,"the prologue's house has no sofa, bed, desk or fridge");
                 h.assertTrue(PeopleLightsBlock.is(l.getBlockState(b.offset(2,0,-24)),PeopleLightsBlock.Kind.TOILET)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.MATTRESS)),PeopleLightsBlock.Kind.MATTRESS)&&l.getBlockState(b.offset(0,4,-15)).is(PeopleLightsRegistry.material("plywood")),"only Kelly's toilet, the mattress, and a plywood subfloor");
                 PeopleLightsSite.lights(l,b,false);
                 h.assertTrue(PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.LOFT_LAMP)),PeopleLightsBlock.Kind.FLOOR_LAMP)&&l.getBlockState(b.offset(PeopleLightsSite.LOFT_LAMP)).getValue(PeopleLightsBlock.STAGE)==1,"one window lit, high up under the roof, with every other light out");
                 PeopleLightsSite.finish(l,b);
-                h.assertTrue(PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.SOFA)),PeopleLightsBlock.Kind.SOFA)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.BED)),PeopleLightsBlock.Kind.BED)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.DESK)),PeopleLightsBlock.Kind.DESK)&&l.getBlockState(b.offset(0,4,-15)).is(PeopleLightsRegistry.material("carpet"))&&l.getBlockState(b.offset(0,3,-15)).is(plaster)&&l.getBlockState(b.offset(PeopleLightsSite.LOFT_LAMP)).isAir(),"finished again: every room furnished, the floors laid, the loft's lamp gone");
+                h.assertTrue(PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.SOFA)),PeopleLightsBlock.Kind.SOFA)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.BED)),PeopleLightsBlock.Kind.BED)&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.DESK)),PeopleLightsBlock.Kind.DESK)&&l.getBlockState(b.offset(0,4,-15)).is(PeopleLightsRegistry.material("floor_carpet"))&&l.getBlockState(b.offset(0,3,-15)).is(ceiling)&&l.getBlockState(b.offset(PeopleLightsSite.LOFT_LAMP)).isAir(),"finished again: every room furnished, the floors laid, the loft's lamp gone");
                 h.assertTrue(PeopleLightsTexts.ended("stayed",true).contains("hands")&&!PeopleLightsTexts.ended("stayed",false).contains("hands"),"only Mark gets out on his hands");
             })
             .thenSucceed();
     }
     @AfterBatch(batch="people_build") public static void buildDone(ServerLevel l){close();}
+
+    /**
+     * The review's art pass, placed: the house in its own drawn materials where it had borrowed ones (the shell's foundation, corners,
+     * fascia and gutters, real sashes for every pane, the porch lantern; ceilings, baseboards, both baths' own floors, tile and
+     * fixtures; the bedroom's things; the garage's drywall, joists, poured ramp, bulb and door), the prologue taking them away and the
+     * finished house laying them again, and the other and the deer in their own skins.
+     */
+    @GameTest(template="empty",batch="people_dressed",timeoutTicks=1200)
+    public static void theHouseIsDressedInItsOwnMaterialsAndNothingBorrowedRemains(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_dressed",P);var b=f.base(P);var l=f.level(P);
+        at(f,p,.5,0,2.5,180,0); // off the lot before the story's first tick, which would unfinish the house as built
+        h.startSequence().thenExecute(()->f.chunks.hold(l,lot(b)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the lot is resident"))
+            .thenExecute(()->{
+                java.util.function.BiPredicate<BlockPos,String> made=(at,name)->l.getBlockState(b.offset(at)).is(PeopleLightsRegistry.material(name));
+                java.util.function.BiPredicate<BlockPos,PeopleLightsBlock.Kind> fitted=(at,kind)->PeopleLightsBlock.is(l.getBlockState(b.offset(at)),kind);
+                // Outside: foundation, corner boards, fascia, the gutter and its downspout, the lantern lit by the door.
+                h.assertTrue(made.test(new BlockPos(0,-1,-27),"foundation")&&made.test(new BlockPos(-8,-1,-15),"foundation")&&made.test(new BlockPos(8,5,-3),"corner")&&made.test(new BlockPos(-8,10,-15),"fascia"),"the shell stands on its foundation, with corner boards and fascia");
+                h.assertTrue(fitted.test(new BlockPos(9,10,-15),PeopleLightsBlock.Kind.GUTTER)&&fitted.test(new BlockPos(-9,3,-27),PeopleLightsBlock.Kind.GUTTER)&&fitted.test(new BlockPos(2,1,-2),PeopleLightsBlock.Kind.PORCH_LIGHT)&&l.getBlockState(b.offset(2,1,-2)).getValue(PeopleLightsBlock.STAGE)==1,"gutters, a downspout, the porch lantern lit");
+                // Every window a sash and its casing, the study's front ones shuttered; no bare pane left anywhere in the walls.
+                h.assertTrue(fitted.test(new BlockPos(4,1,-3),PeopleLightsBlock.Kind.WINDOW)&&fitted.test(new BlockPos(4,1,-4),PeopleLightsBlock.Kind.WINDOW_INNER)&&fitted.test(new BlockPos(-4,6,-3),PeopleLightsBlock.Kind.SHUTTERS)&&fitted.test(new BlockPos(8,1,-23),PeopleLightsBlock.Kind.WINDOW),"sashes, casings and shutters");
+                for(int x=-8;x<=8;x++)for(int y=0;y<=12;y++)for(int z=-27;z<=-3;z++)h.assertTrue(!l.getBlockState(b.offset(x,y,z)).is(Blocks.GLASS_PANE),"no bare pane at "+x+","+y+","+z);
+                // Inside: the loft's ceiling, a baseboard along the hall, Mark's bath his own, Kelly's bath hers.
+                h.assertTrue(made.test(new BlockPos(0,13,-15),"ceiling")&&made.test(new BlockPos(-3,0,-15),"plaster_base")&&made.test(new BlockPos(7,PeopleLightsSite.LOFT,-15),"plaster_base"),"the loft's ceiling and the baseboards");
+                h.assertTrue(fitted.test(PeopleLightsSite.MARK_TUB,PeopleLightsBlock.Kind.TUB_SHOWER)&&fitted.test(new BlockPos(-2,PeopleLightsSite.STUDY,-22),PeopleLightsBlock.Kind.TOILET_B)&&fitted.test(new BlockPos(-2,PeopleLightsSite.STUDY+1,-20),PeopleLightsBlock.Kind.MED_CABINET)&&fitted.test(new BlockPos(-6,PeopleLightsSite.STUDY,-21),PeopleLightsBlock.Kind.SHOWER_CURTAIN),"Mark's bath has his own tub, toilet, cabinet and curtain");
+                h.assertTrue(made.test(new BlockPos(-4,4,-20),"bath_floor")&&made.test(new BlockPos(-7,PeopleLightsSite.STUDY,-22),"wall_tile")&&made.test(new BlockPos(-7,PeopleLightsSite.STUDY+2,-22),"wall_tile_cap"),"his hex floor and the tile round his tub");
+                h.assertTrue(fitted.test(new BlockPos(6,0,-24),PeopleLightsBlock.Kind.TUB_BENCH)&&fitted.test(new BlockPos(2,0,-23),PeopleLightsBlock.Kind.TP_HOLDER)&&made.test(new BlockPos(4,-1,-22),"bath_tile_b")&&made.test(new BlockPos(7,0,-24),"wall_tile")&&PeopleLightsSite.floor(l,b,new Vec3(4.5,0,-21.5))==PeopleLightsSite.Floor.KITCHEN,"Kelly's bench, her paper, her own floor (still a hard floor under her wheels) and her tile");
+                h.assertTrue(fitted.test(new BlockPos(-2,0,-25),PeopleLightsBlock.Kind.NIGHTSTAND_B)&&fitted.test(new BlockPos(-5,0,-25),PeopleLightsBlock.Kind.NIGHTSTAND_C)&&l.getBlockState(b.offset(-4,2,-25)).getValue(PeopleLightsBlock.STAGE)==1&&fitted.test(new BlockPos(-4,0,-23),PeopleLightsBlock.Kind.RUG)&&fitted.test(new BlockPos(-6,2,-22),PeopleLightsBlock.Kind.CURTAINS),"the bedroom: his clock, her pills, the wedding, the rug, the curtains");
+                // The garage: no stone slabs left for a ramp, no siding inside, no dining pendant for its light.
+                for(var at:new BlockPos[]{new BlockPos(9,-1,-16),new BlockPos(9,-1,-17),new BlockPos(10,-1,-16),new BlockPos(10,-1,-17)}){var kind=PeopleLightsBlock.kind(l.getBlockState(b.offset(at)));h.assertTrue(!l.getBlockState(b.offset(at)).is(Blocks.SMOOTH_STONE_SLAB)&&(kind==PeopleLightsBlock.Kind.RAMP||kind==PeopleLightsBlock.Kind.RAMP_RAIL),"Stan's poured ramp at "+at);}
+                h.assertTrue(fitted.test(new BlockPos(9,-1,-17),PeopleLightsBlock.Kind.RAMP_RAIL)&&made.test(new BlockPos(8,1,-12),"drywall_raw")&&made.test(new BlockPos(11,4,-15),"joists")&&fitted.test(new BlockPos(12,3,-14),PeopleLightsBlock.Kind.SHOP_LIGHT)&&fitted.test(new BlockPos(11,3,-11),PeopleLightsBlock.Kind.GARAGE_DOOR)&&l.getBlockState(b.offset(10,0,-9)).isAir(),"the garage's drywall, joists, bulb, and its door rolled up out of the way");
+                PeopleLightsSite.lights(l,b,false);
+                h.assertTrue(l.getBlockState(b.offset(-2,0,-25)).getValue(PeopleLightsBlock.STAGE)==1&&l.getBlockState(b.offset(12,3,-14)).getValue(PeopleLightsBlock.STAGE)==0,"the night puts out his lamp and the garage's bulb");
+                PeopleLightsSite.lights(l,b,true);
+                PeopleLightsSite.window(l,b,true);h.assertTrue(PeopleLightsSite.windowOpen(l,b)&&l.getBlockState(b.offset(-6,1,-22)).isAir()&&l.getBlockState(b.offset(-6,2,-22)).getValue(PeopleLightsBlock.STAGE)==2,"the last morning: the window open, her curtains pulled back clear of the sill");
+                PeopleLightsSite.window(l,b,false);
+                // The prologue strips the finishes to plywood and keeps the sashes; the finished house lays every one again.
+                PeopleLightsSite.unfinish(l,b);
+                h.assertTrue(made.test(new BlockPos(-3,0,-15),"plywood")&&made.test(new BlockPos(0,3,-15),"plywood")&&made.test(new BlockPos(-7,PeopleLightsSite.STUDY,-22),"plywood")&&fitted.test(new BlockPos(4,1,-4),PeopleLightsBlock.Kind.WINDOW_INNER)&&PeopleLightsBlock.kind(l.getBlockState(b.offset(-2,0,-25)))==null,"unfinished: plywood for every finish, the sashes in, no nightstands");
+                PeopleLightsSite.finish(l,b);
+                h.assertTrue(made.test(new BlockPos(-3,0,-15),"plaster_base")&&made.test(new BlockPos(0,3,-15),"ceiling")&&made.test(new BlockPos(0,13,-15),"ceiling")&&made.test(new BlockPos(-7,PeopleLightsSite.STUDY,-22),"wall_tile")&&fitted.test(new BlockPos(-2,0,-25),PeopleLightsBlock.Kind.NIGHTSTAND_B)&&fitted.test(new BlockPos(-4,PeopleLightsSite.STUDY,-23),PeopleLightsBlock.Kind.CLOSET_DOOR)&&!l.getBlockState(b.offset(0,3,-15)).is(PeopleLightsRegistry.material("plaster")),"finished again: baseboards, ceilings, tile and the bedroom's things back");
+                // The other in its own skin, not Kelly's; the deer the House's elk body in a mule deer's coat, not a goat.
+                h.assertTrue("people_likeness".equals(PeopleLights.dressed(PeopleLights.LIKENESS,0))&&"people_likeness_m".equals(PeopleLights.dressed(PeopleLights.LIKENESS,1))&&PeopleLights.dressed(PeopleLights.KELLY,0)==null,"the other is dressed as itself");
+                var deer=LiteraryRegistry.ELK.get().create(l);var elk=LiteraryRegistry.ELK.get().create(l);
+                h.assertTrue(deer!=null&&elk!=null,"elk bodies");deer.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE).setBaseValue(PeopleLights.DEER_SCALE);
+                h.assertTrue(PeopleLights.deer(deer)&&!PeopleLights.deer(elk),"the deer is drawn as the deer, the elk as the elk");
+            })
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_dressed") public static void dressedDone(ServerLevel l){close();}
 
     @GameTest(template="empty",batch="people_chair",timeoutTicks=2400)
     public static void theSpareChairRollsWhereItsRiderWalksAndNeverOffTheStudy(GameTestHelper h){

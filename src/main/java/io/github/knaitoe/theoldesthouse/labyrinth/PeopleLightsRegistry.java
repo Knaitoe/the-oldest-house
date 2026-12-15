@@ -32,9 +32,17 @@ public final class PeopleLightsRegistry {
     private static final DeferredRegister<EntityType<?>> ENTITIES=DeferredRegister.create(Registries.ENTITY_TYPE,TheOldestHouse.MOD_ID);
     private static BlockBehaviour.Properties fixed(Block like){return BlockBehaviour.Properties.ofFullCopy(like).strength(-1,3600000).noLootTable();}
     private static final Map<String,DeferredBlock<Block>> MATERIALS=new LinkedHashMap<>();
-    public static final List<String> MATERIAL_NAMES=List.of("tile_large","tile_small","boards","carpet","plaster","trim","siding","shingle","concrete","drive","plywood","sawdust");
-    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("people_"+name,fixed(name.equals("boards")||name.equals("siding")||name.equals("plywood")?Blocks.OAK_PLANKS:name.equals("carpet")?Blocks.WHITE_WOOL:name.equals("sawdust")?Blocks.SAND:Blocks.STONE)));}
+    /** The review's art pass adds the poured foundation, the corner boards, the fascia and the soffit, the ceilings, the two-faced floors
+     *  between storeys (carpet or boards over a ceiling), Mark's hex mosaic and Kelly's octagon-and-dot floors, the wall tile and its
+     *  bullnose course, the plaster with its baseboard, the garage's raw drywall and its open joists. Each draws several variants that
+     *  the block state picks among by position (tools/draw_people_lights_art.py). */
+    public static final List<String> MATERIAL_NAMES=List.of("tile_large","tile_small","boards","carpet","plaster","trim","siding","shingle","concrete","drive","plywood","sawdust",
+        "foundation","corner","fascia","soffit","ceiling","floor_carpet","floor_boards","bath_floor","bath_tile_b","wall_tile","wall_tile_cap","plaster_base","drywall_raw","joists");
+    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("people_"+name,fixed(name.equals("boards")||name.equals("siding")||name.equals("plywood")||name.equals("floor_boards")||name.equals("corner")||name.equals("fascia")||name.equals("joists")?Blocks.OAK_PLANKS:name.equals("carpet")||name.equals("floor_carpet")?Blocks.WHITE_WOOL:name.equals("sawdust")?Blocks.SAND:Blocks.STONE)));}
     public static Block material(String name){var block=MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
+    /** The review's art pass: the shingle roof's stairs and slab, so the roof can be pitched; their pictures are the shingle's variants. */
+    public static final DeferredBlock<StairBlock> SHINGLE_STAIRS=BLOCKS.register("people_shingle_stairs",()->new StairBlock(MATERIALS.get("shingle").get().defaultBlockState(),fixed(Blocks.SPRUCE_STAIRS)));
+    public static final DeferredBlock<SlabBlock> SHINGLE_SLAB=BLOCKS.registerBlock("people_shingle_slab",SlabBlock::new,fixed(Blocks.SPRUCE_SLAB));
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<PeopleLightsBlock>> FITTING_TYPE=CODECS.register("people_fitting",()->PeopleLightsBlock.CODEC);
     public static final DeferredBlock<PeopleLightsBlock> FITTING=BLOCKS.registerBlock("people_fitting",PeopleLightsBlock::new,fixed(Blocks.OAK_PLANKS).noOcclusion().lightLevel(PeopleLightsBlock::light));
     /** What a visitor carries for the household: Mark's work case (custom model data 1), the spare chair (2) or the rolled runner (3). */

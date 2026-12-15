@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/people_joists"
+      },
+      {
+        "model": "the_oldest_house:block/people_joists_b"
+      },
+      {
+        "model": "the_oldest_house:block/people_joists_c"
+      }
+    ]
+  }
+}

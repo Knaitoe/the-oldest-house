@@ -1,0 +1,54 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/people_floor_boards_aa"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_ab"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_ac"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_ad"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_ba"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_bb"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_bc"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_bd"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_ca"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_cb"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_cc"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_cd"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_da"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_db"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_dc"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_boards_dd"
+      }
+    ]
+  }
+}

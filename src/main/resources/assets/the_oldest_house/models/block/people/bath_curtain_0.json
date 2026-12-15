@@ -1,0 +1,147 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "chrome": "the_oldest_house:block/people/chrome",
+    "curtain_kelly": "the_oldest_house:block/people/curtain_kelly",
+    "particle": "the_oldest_house:block/people/curtain_kelly"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        29,
+        14.5
+      ],
+      "to": [
+        16,
+        30,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#chrome",
+          "uv": [
+            0.5,
+            2,
+            1.5,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#chrome",
+          "uv": [
+            14.5,
+            2,
+            15.5,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            14.5,
+            16,
+            15.5
+          ]
+        },
+        "down": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            0.5,
+            16,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5,
+        14.75
+      ],
+      "to": [
+        16,
+        29,
+        15.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#curtain_kelly",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#curtain_kelly",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#curtain_kelly",
+          "uv": [
+            0.75,
+            0,
+            1.25,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#curtain_kelly",
+          "uv": [
+            14.75,
+            0,
+            15.25,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#curtain_kelly",
+          "uv": [
+            0,
+            14.75,
+            16,
+            15.25
+          ]
+        },
+        "down": {
+          "texture": "#curtain_kelly",
+          "uv": [
+            0,
+            0.75,
+            16,
+            1.25
+          ]
+        }
+      }
+    }
+  ]
+}

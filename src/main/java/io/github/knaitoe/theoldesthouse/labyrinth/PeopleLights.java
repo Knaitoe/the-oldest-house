@@ -19,9 +19,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.item.Items;
 import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -68,8 +66,11 @@ public final class PeopleLights {
     public static boolean dragging(int phase){return phase==KELLY_DRAG;}
     public static boolean inBed(int phase){return phase==KELLY_BED;}
     public static boolean cast(int phase){return phase>=KELLY&&phase<=KELLY_BED;}
-    /** 0.4.822: Kelly as a man (the actor's marks bit 1) wears his own skin. */
-    @Nullable public static String dressed(int phase,int marks){return kelly(phase)&&(marks&1)!=0?"people_kelly_m":null;}
+    /** 0.4.822: Kelly as a man (the actor's marks bit 1) wears his own skin; the review's art pass: the other wears its own, dark, with the deer's eyes and bare feet. */
+    @Nullable public static String dressed(int phase,int marks){return phase==LIKENESS?(marks&1)!=0?"people_likeness_m":"people_likeness":kelly(phase)&&(marks&1)!=0?"people_kelly_m":null;}
+    /** The review's art pass: the deer by Stan's truck is the House's elk body drawn smaller in a mule deer's winter coat; its scale, which every client is sent, is how the renderer knows it. */
+    public static final double DEER_SCALE=.75;
+    public static boolean deer(LiteraryElk a){return a.getScale()<.9F;}
     /** The story's stages. */
     public static final int WALK_IN=0,PROLOGUE=1,MORNING_AFTER=2,FIRST_DAY=3,FIRST_NIGHT=4,STAN_MORNING=5,SECOND_DAY=6,LAST_EVENING=7,LAST_NIGHT=8,LAST_MORNING=9,SOLD_MORNING=10,OVER=11;
     public static final int EMPTY_RESET=100;
@@ -191,11 +192,12 @@ public final class PeopleLights {
         return l.addFreshEntity(a)?a:null;
     }
     static AABB lot(BlockPos b){return new AABB(b.offset(-16,-3,-31)).minmax(new AABB(b.offset(18,16,1)));}
-    static void clearActors(ServerLevel l,BlockPos b){for(var a:l.getEntitiesOfClass(LiteraryActor.class,lot(b),a->a.role()==LiteraryActor.STRANGER&&cast(a.phase())))a.discard();for(var g:l.getEntitiesOfClass(Goat.class,lot(b),g->g.getTags().contains(TAG)))g.discard();for(var c:l.getEntitiesOfClass(PeopleLightsChair.class,lot(b)))c.discard();}
-    /** The deer across the road, by Stan's truck: a goat standing still, or gone. */
+    static void clearActors(ServerLevel l,BlockPos b){for(var a:l.getEntitiesOfClass(LiteraryActor.class,lot(b),a->a.role()==LiteraryActor.STRANGER&&cast(a.phase())))a.discard();for(var g:l.getEntitiesOfClass(LiteraryElk.class,lot(b),g->g.getTags().contains(TAG)))g.discard();for(var c:l.getEntitiesOfClass(PeopleLightsChair.class,lot(b)))c.discard();}
+    /** The deer across the road, by Stan's truck: a mule deer standing still, or gone. */
     static void deer(ServerLevel l,Evening e,boolean there){
         var old=e.deer==null?null:l.getEntity(e.deer);if(old!=null)old.discard();e.deer=null;
-        if(!there)return;var g=EntityType.GOAT.create(l);if(g==null)return;var at=at(PeopleLightsSite.DEER_AT);
+        if(!there)return;var g=LiteraryRegistry.ELK.get().create(l);if(g==null)return;var at=at(PeopleLightsSite.DEER_AT);
+        var scale=g.getAttribute(Attributes.SCALE);if(scale!=null)scale.setBaseValue(DEER_SCALE);
         g.moveTo(e.base.getX()+at.x,e.base.getY()+at.y,e.base.getZ()+at.z,Direction.WEST.toYRot(),0);g.setNoAi(true);g.setSilent(true);g.setPersistenceRequired();g.addTag(TAG);
         if(l.addFreshEntity(g))e.deer=g.getUUID();
     }
@@ -913,7 +915,7 @@ public final class PeopleLights {
             }
             case PHONE->{return phone(p,b,own,e);}
             // 0.4.823: the shower upstairs, on the second day; Kelly's mirror, lowered to where she can see herself; the lamp by the couch.
-            case TUB->{
+            case TUB,TUB_SHOWER,SHOWER_CURTAIN->{
                 if(e.stage!=SECOND_DAY||rel.getY()!=PeopleLightsSite.STUDY)return false;
                 sound(l,b,at(rel),SoundEvents.WATER_AMBIENT,.8F);
                 if(isMark(p,e)&&!e.hipSaid){e.hipSaid=true;note(l,e,PeopleLightsTexts.N_HIP);}
