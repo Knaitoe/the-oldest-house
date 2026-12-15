@@ -13,7 +13,7 @@ It is dealt from return depth 16. It is a Witness source of the survival kind: p
   platform is broken and flickers.
 - The notice on the near platform is the source: there is no way across except through the train, and the exit is on the far platform.
 - The exit is a gate at the back of the far platform, up a stair to the onward door. A second stair beside it is barred.
-- The track bed is a block and a half below the platforms. Its rails are dead. A ladder at each end of the near platform is the only way
+- The track bed is two blocks below the platforms. Its rails are dead. A ladder at each end of the near platform is the only way
   up. The far platform's edge is too high to climb.
 - The account is on a stand by the exit gate. A reader who started on the far platform has theirs on the near platform.
 - The station is one shared copy. After two minutes with nobody in it, the train is taken away and it starts again.
@@ -121,3 +121,17 @@ follows the nearest near-platform reader; the turn and the look back are for the
 Tests: OtherPlatformTests adds acrossTheLineItStandsWhereTheReaderStands, eachCarriageThatGoesDarkIsNearer and
 goneTheLongWayItWatchesThemGoFromWhereTheyCameDown, and theFigureHoldsTheDoorAndTheReaderLetsIt now checks the turn, the look back
 and the door shutting after. Each was seen to fail with its behavior switched off.
+
+## Review fixes (2026-12-15)
+
+- The track doors of turns 0 and 3 opened into the far platform's end wall. They are now car 1's west door and car 5's west door.
+- Once a reader goes through the door it held, it offers no door to anyone again, and does not come back to watch anyone go.
+- A reader who is across no longer counts as "on the far platform", so they do not hide the figure from someone still crossing.
+- A reader coming up to a door a friend holds is told it is held; the friend is told when they go through. Holding a door no longer
+  ends the holder's crossing: their ending, held it for someone, comes once they are across themselves.
+- The figure holds the door from inside the doorway, beside the open leaf, not from inside the train's wall.
+- The timetable opens as a book: each turn's door to the exit, each turn's door onto the track, and a pencil correction that is wrong.
+- The two account boards answer before their reader is across, and the other reader's says so.
+- The barred stair climbs on out of sight behind its bars. The figure no longer walks through the account's stand or the timetable.
+- A stale offer keeps the reader's falls in their account.
+- Player text uses car, around and "Watch the gap."
