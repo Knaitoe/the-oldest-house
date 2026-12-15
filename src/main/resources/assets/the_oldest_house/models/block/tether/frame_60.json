@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "the_oldest_house:block/tether/frame_60",
+    "down": "the_oldest_house:block/tether/plate",
+    "north": "the_oldest_house:block/tether/plate",
+    "south": "the_oldest_house:block/tether/plate",
+    "east": "the_oldest_house:block/tether/plate",
+    "west": "the_oldest_house:block/tether/plate",
+    "particle": "the_oldest_house:block/tether/frame_60"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "the_oldest_house:block/starward/wreckage_2",
+    "down": "the_oldest_house:block/starward/wreckage_under",
+    "north": "the_oldest_house:block/starward/wreckage_side_2",
+    "south": "the_oldest_house:block/starward/wreckage_side_2",
+    "east": "the_oldest_house:block/starward/wreckage_side_2",
+    "west": "the_oldest_house:block/starward/wreckage_side_2",
+    "particle": "the_oldest_house:block/starward/wreckage_2"
+  }
+}
