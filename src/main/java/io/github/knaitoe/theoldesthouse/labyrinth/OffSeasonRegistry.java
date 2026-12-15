@@ -27,8 +27,8 @@ public final class OffSeasonRegistry {
      */
     public static final java.util.List<String> MATERIAL_NAMES=java.util.List.of("paper","hall_paper","dado","boards","lino","ceiling","runner",
         "render","slate","sea_wall","shingle","sand","night_sky","horizon","far_sea","surf");
-    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("off_season_"+name,material(name)));}
-    private static BlockBehaviour.Properties material(String name){
+    static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("off_season_"+name,properties(name)));}
+    private static BlockBehaviour.Properties properties(String name){
         var p=fixed(switch(name){case "boards","dado"->Blocks.SPRUCE_PLANKS;case "runner"->Blocks.RED_WOOL;case "render","slate","sea_wall"->Blocks.STONE;case "shingle"->Blocks.GRAVEL;case "sand"->Blocks.SAND;default->Blocks.WHITE_CONCRETE;});
         // The surf and the paler band over the sea line give a little light, so the view from the window is not black.
         return switch(name){case "surf"->p.lightLevel(s->5);case "horizon"->p.lightLevel(s->3);default->p;};
