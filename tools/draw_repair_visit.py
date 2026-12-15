@@ -1842,10 +1842,40 @@ def files():
     for name in ('tea_towel', 'broom'):
         out[f'models/item/repair_visit/{name}.json'] = {'parent': 'minecraft:item/' + ('handheld' if name == 'broom' else 'generated'),
                                                          'textures': {'layer0': NS + f'item/repair_visit/{name}'}}
+        out[f'models/item/repair_{name}.json'] = {'parent': NS + f'item/repair_visit/{name}'}   # the registered item's own model
     return out
 
 
-NAMES = {'block.the_oldest_house.repair_fitting': 'Row House Fitting'}
+NAMES = {'block.the_oldest_house.repair_fitting': 'Row House Fitting',
+         'block.the_oldest_house.repair_paper': 'Trellis Wallpaper',
+         'block.the_oldest_house.repair_bedroom_paper': 'Sprig Wallpaper',
+         'block.the_oldest_house.repair_kitchen_paper': 'Kitchen Wallpaper',
+         'block.the_oldest_house.repair_bath_tile': 'Bathroom Tiles',
+         'block.the_oldest_house.repair_plaster': 'Ceiling Plaster',
+         'block.the_oldest_house.repair_boards': 'Varnished Floorboards',
+         'block.the_oldest_house.repair_lino': 'Tile-Effect Linoleum',
+         'block.the_oldest_house.repair_bedroom_floor': 'Bedroom Carpet',
+         'block.the_oldest_house.repair_bath_floor': 'Bathroom Linoleum',
+         'block.the_oldest_house.repair_landing_floor': 'Stair Carpet',
+         'block.the_oldest_house.repair_brick': 'Sooty Red Brick',
+         'block.the_oldest_house.repair_flags': 'Yard Flagstones',
+         'block.the_oldest_house.repair_crawl_earth': 'Damp Clay',
+         'block.the_oldest_house.repair_far_wall': "Neighbors' Back Wall",
+         'block.the_oldest_house.repair_far_window': 'Lit Window Across the Yards',
+         'block.the_oldest_house.repair_far_roof': 'Slate Roof at Night',
+         'block.the_oldest_house.repair_night': 'Night Sky',
+         'block.the_oldest_house.repair_treads': 'Carpeted Stairs',
+         'block.the_oldest_house.repair_treads_wet': 'Wet Carpeted Stairs',
+         'block.the_oldest_house.repair_door': 'Four-Panel Door',
+         'block.the_oldest_house.repair_back_door': 'Back Door',
+         'block.the_oldest_house.repair_gate': 'Yard Gate',
+         'block.the_oldest_house.repair_privy_door': 'Outhouse Door',
+         'block.the_oldest_house.repair_coal_plate': 'Coal Hole Plate',
+         'block.the_oldest_house.repair_lamp': 'Pendant Lamp',
+         'block.the_oldest_house.repair_yard_light': 'Bulkhead Light',
+         'block.the_oldest_house.repair_grating': 'Step Grating',
+         'item.the_oldest_house.repair_tea_towel': 'A tea towel',
+         'item.the_oldest_house.repair_broom': 'A broom'}
 
 
 def stale(images, data):

@@ -157,6 +157,9 @@ public final class OrdinaryHallRegistry {
     public static final DeferredItem<net.minecraft.world.item.Item> MUG=ITEMS.registerSimpleItem("collection_mug",new net.minecraft.world.item.Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.Item> MITTEN=ITEMS.registerSimpleItem("collection_mitten",new net.minecraft.world.item.Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.Item> COLLAR=ITEMS.registerSimpleItem("collection_collar",new net.minecraft.world.item.Item.Properties().stacksTo(1));
+    /** 0.4.807: the Repair Visit's tea towel and broom (RepairVisit.towel, RepairVisit.broom), which stay in the house. */
+    public static final DeferredItem<net.minecraft.world.item.Item> TEA_TOWEL=ITEMS.registerSimpleItem("repair_tea_towel",new net.minecraft.world.item.Item.Properties().stacksTo(1));
+    public static final DeferredItem<net.minecraft.world.item.Item> BROOM=ITEMS.registerSimpleItem("repair_broom",new net.minecraft.world.item.Item.Properties().stacksTo(1));
     private OrdinaryHallRegistry(){}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);}
 }

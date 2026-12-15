@@ -75,6 +75,7 @@ public final class RepairVisitTests {
     @AfterBatch(batch="repair_visit_nothing_leaves") public static void done14(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_ways") public static void done15(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_front_room") public static void done16(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_own_house") public static void done17(ServerLevel l){close();}
 
     /** The place, its paper and its end, its door, and the depth it is dealt from. */
     @GameTest(template="empty",batch="repair_visit_wired",timeoutTicks=400)
@@ -102,12 +103,12 @@ public final class RepairVisitTests {
         built(h,f,s->s.thenExecute(()->{
             h.assertTrue(kind(f,RepairSite.DOORMAT,Kind.DOORMAT)&&kind(f,RepairSite.HALL_STAND,Kind.HALL_STAND),"the mat and the hall stand");
             h.assertTrue(kind(f,RepairSite.TAP,Kind.TAP)&&stage(f,RepairSite.TAP)==0,"the bathroom tap running");
-            h.assertTrue(kind(f,RepairSite.SKIRTING,Kind.SKIRTING)&&stage(f,RepairSite.SKIRTING)==0,"the skirting board on");
+            h.assertTrue(kind(f,RepairSite.SKIRTING,Kind.STAIN_D1)&&stage(f,RepairSite.SKIRTING)==0,"the skirting board on, its cell the wall's");
             h.assertTrue(kind(f,RepairSite.BOARD,Kind.BOARD)&&stage(f,RepairSite.BOARD)==0,"the runner down at the stair head");
             h.assertTrue(kind(f,RepairSite.STOPCOCK,Kind.STOPCOCK)&&stage(f,RepairSite.STOPCOCK)==0,"the stopcock open under the front step");
             h.assertTrue(kind(f,RepairSite.TABLE,Kind.TABLE)&&stage(f,RepairSite.TABLE)==3,"dinner and the pan on the kitchen table");
             h.assertTrue(kind(f,RepairSite.BROOM,Kind.BROOM)&&stage(f,RepairSite.BROOM)==0,"the broom against the kitchen wall");
-            for(var c:RepairSite.SAG)h.assertTrue(kind(f,c,Kind.SAG)&&stage(f,c)==0,"the front room ceiling flat at "+c);
+            for(int i=0;i<RepairSite.SAG.size();i++)h.assertTrue(kind(f,RepairSite.SAG.get(i),RepairSite.SAG_KINDS.get(i))&&stage(f,RepairSite.SAG.get(i))==0,"the front room ceiling flat at "+RepairSite.SAG.get(i));
             for(var c:RepairSite.DOORS)h.assertTrue(at(f,c).getBlock() instanceof DoorBlock&&!at(f,c).getValue(DoorBlock.OPEN),"a shut door at "+c);
             h.assertTrue(at(f,RepairSite.HATCH).getBlock() instanceof TrapDoorBlock,"the coal hole's hatch in the yard");
             for(int n=1;n<=RepairSite.CRAWL.x1()-RepairSite.CRAWL.x0();n++)h.assertTrue(at(f,new BlockPos(RepairSite.CRAWL.x0()+n,-3,-2)).isAir(),"the crawl space open under the front room");
@@ -122,7 +123,7 @@ public final class RepairVisitTests {
                 h.assertFalse(f.own(p[0],P).getBoolean("Helper"),"the first in is the repair person");
                 h.assertTrue(f.own(p[1],P).getBoolean("Helper"),"the next is the helper");
                 h.assertTrue(holds(p[0],"A tea towel")&&holds(p[1],"A tea towel"),"each has a towel in their hands");
-                h.assertTrue(at(f,RepairSite.CHAIR).isAir()&&at(f,RepairSite.CHAIR_MOVED).getBlock() instanceof ColdBlock,"the chair moved out of the way");})
+                h.assertTrue(at(f,RepairSite.CHAIR).isAir()&&kind(f,RepairSite.CHAIR_MOVED,Kind.KITCHEN_CHAIR),"the chair moved out of the way");})
             .thenWaitUntil(()->h.assertTrue(RepairVisit.find(f.level(P),f.base(P))!=null,"the resident is in the house")));
     }
 
@@ -147,26 +148,27 @@ public final class RepairVisitTests {
                 p[0].setItemInHand(InteractionHand.MAIN_HAND,towel);
                 hand(p[0],RepairSite.SKIRTING);
                 h.assertTrue(stage(f,RepairSite.SKIRTING)==2&&world(f).water()==2&&p[0].getMainHandItem().isEmpty(),"the split wrapped in the towel, the water on the stairs");
+                h.assertTrue(at(f,new BlockPos(2,1,-3)).is(OrdinaryHallRegistry.REPAIR_TREADS_WET.get()),"the stair carpet soaked");
                 stand(p[0],2.5,4,-7.5);hit(p[0],RepairSite.BOARD);h.assertTrue(world(f).water()==2,"the valve is under the runner");
                 hand(p[0],RepairSite.BOARD);h.assertTrue(stage(f,RepairSite.BOARD)==1,"the runner lifted over the valve");
                 hand(p[0],RepairSite.BOARD);h.assertTrue(world(f).water()==2,"the valve does not turn by hand");
                 h.assertTrue(hit(p[0],RepairSite.BOARD),"the valve hit");
                 h.assertTrue(stage(f,RepairSite.BOARD)==2&&world(f).water()==3,"the valve turned, the water in the front room ceiling");
-                h.assertTrue(at(f,RepairSite.LOW_CEILING.get(0)).is(net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ_SLAB),"the landing's plaster down low");
+                h.assertTrue(kind(f,RepairSite.LOW_CEILING.get(0),Kind.LOW_PLASTER)&&at(f,new BlockPos(2,1,-3)).is(OrdinaryHallRegistry.REPAIR_TREADS.get()),"the landing's plaster down low, and the stair dry again");
                 dinnerArrives(f);
                 h.assertTrue(world(f).dinner()==2&&kind(f,RepairSite.LANDING_TRAY,Kind.TRAY),"dinner on a tray on the landing");
                 stand(p[0],-1.5,0,-3.5);p[0].setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);hand(p[0],RepairSite.SAG.get(0));
                 h.assertTrue(world(f).water()==3&&stage(f,RepairSite.SAG.get(0))<3,"a hand cannot reach the ceiling");
                 p[0].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.STICK));hand(p[0],RepairSite.SAG.get(0));
                 h.assertTrue(world(f).water()==4&&stage(f,RepairSite.SAG.get(0))==3,"something long bursts it, and the water comes through the landing ceiling");
-                var furniture=Set.of(RepairSite.CHAIR_MOVED,RepairSite.LOW_TABLE,RepairSite.HALL_STAND);
-                for(var c:RepairSite.frontFloor())h.assertTrue(furniture.contains(c)||kind(f,c,Kind.PUDDLE)&&stage(f,c)==2,"the front room ankle deep round the furniture, at "+c);
+                for(var c:RepairSite.frontFloor())h.assertTrue(kind(f,c,Kind.PUDDLE)?stage(f,c)==2:!at(f,c).isAir(),"the front room ankle deep round the furniture, at "+c);
+                h.assertTrue(kind(f,new BlockPos(-2,0,-4),Kind.FALLEN_PLASTER)&&stage(f,new BlockPos(-2,0,-4))==2,"the plaster down in a heap under the burst");
                 dinnerArrives(f);
                 h.assertTrue(world(f).dinner()==3&&kind(f,RepairSite.BED_TRAY,Kind.TRAY)&&stage(f,RepairSite.BED_TRAY)==1,"dinner on the bed in the front bedroom");
                 h.assertTrue(world(f).repairs().equals(List.of("tap","pipe","valve","ceiling")),"the repairs in their order");
                 h.assertFalse(f.own(p[0],P).getBoolean("Ready"),"none of it is the end");
                 RepairVisit.reset(f.level(P),f.base(P));
-                h.assertTrue(stage(f,RepairSite.TAP)==0&&stage(f,RepairSite.SKIRTING)==0&&stage(f,RepairSite.BOARD)==0&&stage(f,RepairSite.SAG.get(0))==0&&!kind(f,RepairSite.frontFloor().get(0),Kind.PUDDLE),"the house put back as it was");}));
+                h.assertTrue(stage(f,RepairSite.TAP)==0&&kind(f,RepairSite.SKIRTING,Kind.STAIN_D1)&&stage(f,RepairSite.SKIRTING)==0&&stage(f,RepairSite.BOARD)==0&&stage(f,RepairSite.SAG.get(0))==0&&!kind(f,RepairSite.frontFloor().get(0),Kind.PUDDLE)&&at(f,RepairSite.FALLEN.get(2)).isAir(),"the house put back as it was");}));
     }
 
     /** From the second leak the doors have swollen: the first try only moves one in its frame, the next opens it. */
@@ -399,6 +401,32 @@ public final class RepairVisitTests {
                     for(int i=1;i<path.length;i++)for(int n=0;n<=20;n++){var feet=path[i-1].lerp(path[i],n/20.0);
                         for(double up:new double[]{.1,1}){var at=new Vec3(b.getX()+feet.x,b.getY()+feet.y+up,b.getZ()+feet.z);
                             h.assertTrue(clear(l,at),"way "+k+" goes through something solid at "+feet+" +"+up+": "+l.getBlockState(BlockPos.containing(at)));}}}}));
+    }
+    /** The row house is its own: its paper, tiles, boards, linoleum, carpets, plaster, brick and flags, its doors, plate, lamps and stair, its
+     * furniture, the one stain and the one bulge, and the backs across the yards; nothing of the cold room's or a stand-in left anywhere in it. */
+    @GameTest(template="empty",batch="repair_visit_own_house",timeoutTicks=2000)
+    public static void theHouseIsItsOwn(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            java.util.function.BiPredicate<BlockPos,String> mat=(c,n)->at(f,c).is(OrdinaryHallRegistry.repairMaterial(n));
+            h.assertTrue(mat.test(new BlockPos(-6,1,-4),"paper")&&mat.test(new BlockPos(-6,1,-12),"kitchen_paper")&&mat.test(new BlockPos(-6,5,-3),"bedroom_paper")&&mat.test(new BlockPos(-3,5,-10),"bath_tile"),"each room hung with its own paper, the bathroom tiled");
+            h.assertTrue(mat.test(new BlockPos(-1,-1,-3),"boards")&&mat.test(new BlockPos(-2,-1,-11),"lino")&&mat.test(new BlockPos(-1,3,-3),"bedroom_floor")&&mat.test(new BlockPos(-1,3,-10),"bath_floor")&&mat.test(new BlockPos(2,3,-10),"landing_floor")&&mat.test(new BlockPos(-1,7,-3),"plaster"),"its floors, and its ceilings");
+            h.assertTrue(at(f,new BlockPos(-1,4,-3)).isAir(),"the bedroom's carpet is its floor, not laid on it");
+            h.assertTrue(mat.test(new BlockPos(1,1,-16),"brick")&&mat.test(new BlockPos(0,-1,-20),"flags")&&mat.test(new BlockPos(0,-4,-5),"crawl_earth")&&mat.test(new BlockPos(-6,5,-20),"far_wall")&&mat.test(new BlockPos(-6,8,-20),"far_roof")&&mat.test(new BlockPos(0,9,-5),"night"),"its brick, its yard, its clay and the backs across the yards");
+            h.assertTrue(at(f,RepairSite.KITCHEN_DOOR).is(OrdinaryHallRegistry.REPAIR_DOOR.get())&&at(f,RepairSite.BACK_DOOR).is(OrdinaryHallRegistry.REPAIR_BACK_DOOR.get())&&at(f,RepairSite.PRIVY).is(OrdinaryHallRegistry.REPAIR_PRIVY_DOOR.get())
+                &&at(f,RepairSite.HATCH).is(OrdinaryHallRegistry.REPAIR_COAL_PLATE.get())&&at(f,new BlockPos(2,0,-2)).is(OrdinaryHallRegistry.REPAIR_TREADS.get()),"its doors, the coal hole's plate and the carpeted stair");
+            h.assertTrue(at(f,new BlockPos(-4,2,-2)).is(OrdinaryHallRegistry.REPAIR_LAMP.get())&&at(f,new BlockPos(-4,2,-17)).is(OrdinaryHallRegistry.REPAIR_YARD_LIGHT.get())&&at(f,RepairSite.GRATING).is(OrdinaryHallRegistry.REPAIR_GRATING.get())&&at(f,new BlockPos(1,-3,-1)).isAir(),"its lamps, the yard's light and the step's grating, which lights the stopcock");
+            h.assertTrue(kind(f,RepairSite.STOVE,Kind.COOKER)&&kind(f,RepairSite.SINK,Kind.SINK)&&kind(f,RepairSite.CHAIR,Kind.KITCHEN_CHAIR)&&kind(f,RepairSite.BED_HEAD,Kind.BED)&&kind(f,RepairSite.DRESSER,Kind.DRAWERS)
+                &&kind(f,RepairSite.HOOKS,Kind.COAT_STAND)&&kind(f,RepairSite.BIN,Kind.DUSTBIN)&&kind(f,new BlockPos(0,-2,-4),Kind.JOIST)&&kind(f,new BlockPos(-5,-3,-9),Kind.PIPE)&&kind(f,RepairSite.LOW_TABLE,Kind.LOW_TABLE),"its own furniture");
+            h.assertTrue(kind(f,new BlockPos(-5,4,-8),Kind.STAIN_A1)&&kind(f,new BlockPos(0,6,-8),Kind.STAIN_F3)&&at(f,new BlockPos(0,6,-8)).getValue(RepairBlock.FACING)==Direction.SOUTH,"the wall one stain, cell by cell, facing into the bedroom");
+            var b=f.base(P);var l=f.level(P);var cold=new ArrayList<net.minecraft.world.level.block.Block>();for(var n:ColdRegistry.MATERIAL_NAMES)cold.add(ColdRegistry.material(n));
+            cold.addAll(List.of(ColdRegistry.TREADS.get(),net.minecraft.world.level.block.Blocks.OAK_DOOR,net.minecraft.world.level.block.Blocks.BROWN_CARPET,net.minecraft.world.level.block.Blocks.LIGHT_GRAY_CARPET,
+                net.minecraft.world.level.block.Blocks.SPRUCE_TRAPDOOR,net.minecraft.world.level.block.Blocks.SPRUCE_SLAB,net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ_SLAB,net.minecraft.world.level.block.Blocks.COARSE_DIRT,
+                net.minecraft.world.level.block.Blocks.CHAIN,net.minecraft.world.level.block.Blocks.LANTERN,net.minecraft.world.level.block.Blocks.COMPOSTER,net.minecraft.world.level.block.Blocks.BLACK_CONCRETE));
+            for(int x=RepairSite.WEST;x<=RepairSite.EAST;x++)for(int y=RepairSite.BOTTOM;y<=RepairSite.TOP;y++)for(int z=RepairSite.NORTH;z<=RepairSite.SOUTH;z++){
+                var st=l.getBlockState(b.offset(x,y,z));
+                h.assertTrue(!(st.getBlock() instanceof ColdBlock)&&!cold.contains(st.getBlock()),"nothing borrowed left at "+x+","+y+","+z+": "+st);}
+        }));
     }
     private static boolean clear(ServerLevel l,Vec3 at){
         var pos=BlockPos.containing(at);
