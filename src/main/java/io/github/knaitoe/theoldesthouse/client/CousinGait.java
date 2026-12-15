@@ -37,19 +37,19 @@ final class CousinGait {
     private CousinGait(){}
 
     /** Apply before the torso connects its shoulders and neck. A copied face copies that cousin's gait, too. */
-    static void apply(HumanoidModel<?> m,int skin,float phase,float amount,boolean running){
+    static void apply(HumanoidModel<?> m,int skin,float phase,float amount,float run){
         var s=STYLES[Math.floorMod(skin,STYLES.length)];float a=Mth.clamp(amount,0,1);
         // A run is already near full reach; the long-legged walkers only stretch it a little further (under 1.2 radians).
-        float stride=running?Math.min(s.stride,1.04F):s.stride;
+        float stride=Mth.lerp(run,s.stride,Math.min(s.stride,1.04F));
         m.leftLeg.xRot*=stride;m.rightLeg.xRot*=stride;
         // Arms: scaled, delayed behind the legs for the loose walkers, or pinned for hands in pockets.
-        float swing=-Mth.cos(phase-s.lag)*(running?1F:.55F)*a*s.arms;
+        float swing=-Mth.cos(phase-s.lag)*Mth.lerp(run,.55F,1F)*a*s.arms;
         m.rightArm.xRot=swing*(1-s.pockets)+.18F*s.pockets*a;m.leftArm.xRot=-swing*(1-s.pockets)+.18F*s.pockets*a;
-        m.rightArm.zRot=.06F+s.spread;m.leftArm.zRot=-.06F-s.spread;
+        m.rightArm.zRot=(.06F+s.spread)*a;m.leftArm.zRot=-m.rightArm.zRot;
         m.body.zRot*=s.sway;m.body.yRot+=Mth.sin(phase)*s.roll*a;
         m.body.xRot+=s.lean*a;m.head.xRot+=s.nod*a;
         m.leftLeg.yRot-=s.toes*a;m.rightLeg.yRot+=s.toes*a;
-        float bob=-Mth.abs(Mth.sin(phase))*(running?.55F:.2F)*a*(s.bounce-1);
+        float bob=-Mth.abs(Mth.sin(phase))*Mth.lerp(run,.2F,.55F)*a*(s.bounce-1);
         // All upper pivots inherit this hip height in HumanoidMotion.connect.
         m.leftLeg.y+=bob;m.rightLeg.y+=bob;
     }

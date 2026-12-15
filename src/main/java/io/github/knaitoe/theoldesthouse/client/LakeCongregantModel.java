@@ -19,7 +19,7 @@ public final class LakeCongregantModel extends HumanoidModel<LakeCongregantEntit
         leftLeg.y=rightLeg.y=12+6*seat;
         leftLeg.xRot=rightLeg.xRot=-1.45F*seat;leftLeg.yRot=.15F*seat;rightLeg.yRot=-.15F*seat;
         body.xRot=.1F*seat;head.xRot=.12F*seat;
-        if(entity.memoryBoy()){var motion=HumanoidMotion.sample(entity,age-entity.tickCount);if(seat<.1F)HumanoidMotion.gait(this,motion.phase(),motion.amount(),motion.running());body.yRot=.02F*(float)Math.sin(age*.035F+entity.getId());
+        if(entity.memoryBoy()){var motion=HumanoidMotion.sample(entity,age-entity.tickCount);if(seat<.1F)HumanoidMotion.gait(this,motion);body.yRot=.02F*(float)Math.sin(age*.035F+entity.getId());
             shallows(entity,age);HumanoidMotion.connect(this);}
     }
     /**

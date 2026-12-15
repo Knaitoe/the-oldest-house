@@ -40,8 +40,21 @@ public final class SeanceRenderers {
             // Standing at the table, the medium leans in with both hands flat on the wood; the others rest theirs on it.
             if(role==0&&!scared){head.xRot=.22F;leftArm.xRot=rightArm.xRot=-.95F;leftArm.yRot=.3F;rightArm.yRot=-.3F;}
         }
-        @Override public void setupAnim(SeanceActor actor,float walk,float amount,float time,float yaw,float pitch){HumanoidMotion.reset(this);super.setupAnim(actor,walk,amount,time,yaw,pitch);pose(actor.role(),actor.seated(),actor.afraid(),time);
-            if(actor.role()==3){var motion=HumanoidMotion.sample(actor,time-actor.tickCount);if(!actor.seated())HumanoidMotion.gait(this,motion.phase(),motion.amount(),motion.running());body.yRot+=.025F*(float)Math.sin(time*.04F+actor.getId());HumanoidMotion.connect(this);}}
+        @Override public void setupAnim(SeanceActor actor,float walk,float amount,float time,float yaw,float pitch){
+            HumanoidMotion.reset(this);super.setupAnim(actor,walk,amount,time,yaw,pitch);
+            if(actor.role()!=3){pose(actor.role(),actor.seated(),actor.afraid(),time);return;}
+            var motion=HumanoidMotion.sample(actor,time-actor.tickCount);
+            if(!actor.seated())HumanoidMotion.gait(this,motion);
+            // Her feet can keep moving while she shields herself. Let the arms settle on the table at rest.
+            float swing=leftArm.xRot;
+            pose(3,actor.seated(),actor.afraid(),time);
+            if(!actor.seated()&&!actor.afraid()){
+                float rest=1-motion.amount();
+                leftArm.xRot=swing+leftArm.xRot*rest;
+                rightArm.xRot=-swing+rightArm.xRot*rest;
+            }
+            body.yRot+=.025F*(float)Math.sin(time*.04F+actor.getId());HumanoidMotion.connect(this);
+        }
     }
     private static final class FamilyRenderer extends MobRenderer<SeanceActor,FamilyModel> {
         FamilyRenderer(EntityRendererProvider.Context context){super(context,new FamilyModel(context.bakeLayer(LAYER)),.2F);}

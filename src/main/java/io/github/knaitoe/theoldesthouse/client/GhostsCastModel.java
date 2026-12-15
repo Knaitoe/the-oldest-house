@@ -75,7 +75,7 @@ public final class GhostsCastModel extends HumanoidModel<LiteraryActor> {
         var tw=transitions.get(a);
         // Getting up or sitting down carries the body a step between floor and seat: that is not a walk, so no stride plays over it.
         boolean seatMove=tw!=null&&(tw.phase!=a.phase()?seatChange(a.role(),tw.phase,a.phase())!=0:tw.seat!=0&&tw.from!=null);
-        if(a.phase()==GhostsSet.STAND&&!seatMove){HumanoidMotion.gait(this,motion.phase(),motion.amount(),motion.running());walkLike(a.role(),motion.amount());}
+        if(a.phase()==GhostsSet.STAND&&!seatMove){HumanoidMotion.gait(this,motion);walkLike(a.role(),motion.amount());}
         since=tw==null||tw.phase!=a.phase()?0:age-tw.started;
         // A new line over someone's head starts them talking, for about as long as the line takes to say.
         // While their words are on screen (the server's speaking timer), or a new line goes up over them, they are talking.

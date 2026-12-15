@@ -59,9 +59,9 @@ public final class GoatmanChildModel extends HumanoidModel<GoatmanChild> {
             leftLeg.xRot=rightLeg.xRot=-1.45F;leftLeg.yRot=.12F;rightLeg.yRot=-.12F;leftArm.xRot=-.6F;rightArm.xRot=-.5F;
         }else{head.y=hat.y=body.y=0;leftArm.y=rightArm.y=2;leftLeg.y=rightLeg.y=12;}
         if(!seated&&speed>.002F){
-            float amount=Math.min(1,speed/.11F);boolean running=speed>.12F;
-            HumanoidMotion.gait(this,phase,amount,running);
-            if(!cower&&!still)CousinGait.apply(this,skin,phase,amount,running);
+            float amount=Math.min(1,speed/.11F),run=HumanoidMotion.runWeight(speed);
+            HumanoidMotion.gait(this,new HumanoidMotion.Motion(phase,amount,run));
+            if(!cower&&!still)CousinGait.apply(this,skin,phase,amount,run);
         }
         if(cower){body.xRot=.45F;head.xRot=.4F;leftArm.xRot=rightArm.xRot=-2.3F;leftArm.zRot=-.25F;rightArm.zRot=.25F;leftLeg.xRot=rightLeg.xRot=-.55F;}
         if(heave){
@@ -100,7 +100,7 @@ public final class GoatmanChildModel extends HumanoidModel<GoatmanChild> {
     }
     public void cowerPose(){pose(0,0,0,false,true,false);}
     public static float ease(float from,float to,float progress){float t=Mth.clamp((progress-from)/(to-from),0,1);return t*t*(3-2*t);}
-    /** Stay low after the sill: the pull leads into a floor crawl rather than standing up. */
+    /** Stay low through the sash, then plant both feet in the bathroom before standing. */
     public static float windowFold(float progress){return ease(.22F,.48F,progress);}
     public void windowPose(float progress){
         HumanoidMotion.reset(this);young=false;float fold=windowFold(progress),lean=1.43F*fold;
@@ -115,10 +115,20 @@ public final class GoatmanChildModel extends HumanoidModel<GoatmanChild> {
         rightArm.xRot=-lean+Mth.lerp(fold,reach,-1.25F+.65F*rightPull);leftArm.xRot=-lean+Mth.lerp(fold,reach,-1.35F+.65F*leftPull);
         rightArm.zRot=.12F*fold;leftArm.zRot=-.12F*fold;
         rightElbow.xRot=(-.1F-1.15F*rightPull)*fold;leftElbow.xRot=(-.1F-1.15F*leftPull)*fold;
+        // The root is still dropping to the bathroom floor on the last leg. Hold the tuck until
+        // the knees have cleared the sill, then set the feet under the hips before straightening.
         if(progress>.78F){
             var joints=joints();var sill=new PartPose[joints.length];for(int i=0;i<joints.length;i++)sill[i]=joints[i].storePose();
-            HumanoidMotion.reset(this);animatePose(0,0,0,0,false,false,false,false);float blend=ease(.78F,1,progress);
-            for(int i=0;i<joints.length;i++){var p=joints[i];var from=sill[i];p.setPos(Mth.lerp(blend,from.x,p.x),Mth.lerp(blend,from.y,p.y),Mth.lerp(blend,from.z,p.z));p.xRot=Mth.lerp(blend,from.xRot,p.xRot);p.yRot=Mth.lerp(blend,from.yRot,p.yRot);p.zRot=Mth.lerp(blend,from.zRot,p.zRot);}
+            HumanoidMotion.reset(this);animatePose(0,0,0,0,false,false,false,false);float blend=ease(.85F,1,progress),plant=ease(.78F,.96F,progress);
+            for(int i=0;i<joints.length;i++){
+                var p=joints[i];var from=sill[i];
+                float t=p==leftLeg||p==rightLeg||p==leftKnee||p==rightKnee?plant:blend;
+                p.setPos(Mth.lerp(t,from.x,p.x),Mth.lerp(t,from.y,p.y),Mth.lerp(t,from.z,p.z));
+                p.xRot=Mth.lerp(t,from.xRot,p.xRot);p.yRot=Mth.lerp(t,from.yRot,p.yRot);p.zRot=Mth.lerp(t,from.zRot,p.zRot);
+            }
+            // With the two angles changing, a linear interpolation of hip height would bury the shoes.
+            leftLeg.y=24-6*Mth.cos(leftLeg.xRot)-6*Mth.cos(leftLeg.xRot+leftKnee.xRot);
+            rightLeg.y=24-6*Mth.cos(rightLeg.xRot)-6*Mth.cos(rightLeg.xRot+rightKnee.xRot);
         }
         HumanoidMotion.connect(this);
     }

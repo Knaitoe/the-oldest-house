@@ -57,7 +57,7 @@ public final class LakeWitchModel extends PlayerModel<LakeWitchEntity> {
                 case Shallows.BROKEN->brokenPose(age,seed);
                 case Shallows.RISING->risingPose(t,age,seed);
                 case Shallows.SCURRY,Shallows.GONE->scurryPose(walk,speed,age,seed);
-                default->{var motion=HumanoidMotion.sample(e,partial);memoryPose(motion.phase(),motion.amount(),motion.running(),age,seed);head.yRot=yaw*net.minecraft.util.Mth.DEG_TO_RAD;hat.copyFrom(head);}
+                default->{var motion=HumanoidMotion.sample(e,partial);memoryPose(motion,age,seed);head.yRot=yaw*net.minecraft.util.Mth.DEG_TO_RAD;hat.copyFrom(head);}
             }
             return;
         }
@@ -68,8 +68,11 @@ public final class LakeWitchModel extends PlayerModel<LakeWitchEntity> {
         copyClothes();
     }
     public void memoryPose(float walk,float amount,boolean running,float age,int seed){
+        memoryPose(new HumanoidMotion.Motion(walk,amount,running),age,seed);
+    }
+    private void memoryPose(HumanoidMotion.Motion motion,float age,int seed){
         resetBody();young=false;crouching=false;riding=false;leftArm.xRot=-.2F;rightArm.xRot=-.25F;head.xRot=.25F;
-        HumanoidMotion.gait(this,walk,amount,running);body.yRot=.02F*(float)Math.sin(age*.04F+seed);HumanoidMotion.connect(this);copyClothes();
+        HumanoidMotion.gait(this,motion);body.yRot=.02F*(float)Math.sin(age*.04F+seed);HumanoidMotion.connect(this);copyClothes();
     }
     // ---------------------------------------------------------------------------------- the Shallows (0.4.101)
     // These poses are in the ordinary standing frame; LakeWitchRenderer lays the body down, swings or spins it.
