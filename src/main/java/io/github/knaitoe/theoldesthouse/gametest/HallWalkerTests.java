@@ -113,7 +113,7 @@ public final class HallWalkerTests {
             HallWalkers.force=true;HallWalkers.forceWho=Who.TRUANT;HallWalkers.forceMode=HallWalkers.Mode.DOORWAY;HallWalkers.onArrive(p,HALL);
             var a=HallWalkers.walker(f.in,HALL);h.assertTrue(a!=null&&HallWalkers.mode(HALL)==HallWalkers.Mode.DOORWAY,"he is in the corridor for the doorway");
             ticks(700);var stand=HallWalkers.stand(HALL);var door=HallWalkers.door(HALL);
-            h.assertTrue(a.position().distanceTo(stand)<.4&&a.gesture()==Truant.FRAME,"in the doorway, a hand on the frame");
+            h.assertTrue(a.position().distanceTo(stand)<.4&&a.gesture()==Truant.FRAME,"in the doorway, a hand on the frame: at "+a.position()+" for "+stand+", gesture "+a.gesture()+", mode "+HallWalkers.mode(HALL)+", alive "+a.isAlive()+", loaded "+f.in.isLoaded(net.minecraft.core.BlockPos.containing(stand)));
             p.teleportTo(f.in,stand.x,stand.y,stand.z+2.5,180,0);ticks(1);
             h.assertTrue(HallWalkers.blocks(p,door),"the first try at the door is pushed back");
             h.assertTrue(Truant.record(p.server,p.getUUID()).getInt("Struggled")==1&&p.getDeltaMovement().lengthSqr()>.1,"pushed, and it is on his record");
