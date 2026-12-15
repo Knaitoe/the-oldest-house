@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -59,6 +58,7 @@ public final class StarwardTests {
     @AfterBatch(batch="starward_after_the_finish_a_fall_is_back_on_the_deck") public static void done13(ServerLevel l){close();}
     @AfterBatch(batch="starward_time_away_is_not_counted") public static void done14(ServerLevel l){close();}
     @AfterBatch(batch="starward_the_course_says_reel_and_ledge") public static void done15(ServerLevel l){close();}
+    @AfterBatch(batch="starward_the_course_is_its_own") public static void done16(ServerLevel l){close();}
 
     /**
      * The record holder's name, written in stars ahead of the course with their time under it (the owner: "maybe have the highest
@@ -152,12 +152,12 @@ public final class StarwardTests {
         built(h,f,s->s.thenExecute(()->{
             var l=f.level(P);var b=f.base(P);
             h.assertTrue(l.getBlockState(b.offset(0,0,1)).getBlock() instanceof DoorBlock,"the House's door in the dock's south wall");
-            h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(StarwardCourse.CARD)),TetherBlock.Kind.CHECKLIST),"the card on the dock's wall");
+            h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(StarwardCourse.CARD)),TetherBlock.Kind.COURSE_CARD),"the card on the dock's wall");
             h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(StarwardCourse.HATCH)),TetherBlock.Kind.HATCH_OPEN),"the dock's hatch stands open");
             for(var pad:StarwardCourse.pads(l.getGameTime())){
                 boolean drifting=Arrays.stream(StarwardCourse.DRIFTING_Z).anyMatch(z->z==pad.zS())&&pad.y()==StarwardCourse.DRIFTING_Y;if(drifting)continue;
                 for(int x=pad.x0();x<=pad.x1();x++)for(int z=pad.zN();z<=pad.zS();z++){var st=l.getBlockState(b.offset(x,pad.y(),z));
-                    h.assertTrue(TetherBlock.is(st,TetherBlock.Kind.PLATE)||st.is(Blocks.SEA_LANTERN),"a plate at "+x+","+pad.y()+","+z+": "+st);}
+                    h.assertTrue(st.equals(StarwardCourse.surface(pad,x,z))||st.is(StarwardCourse.beacon()),"a plate at "+x+","+pad.y()+","+z+": "+st);}
                 for(int y=pad.y()-12;y<pad.y();y++)h.assertTrue(l.getBlockState(b.offset(pad.x0(),y,pad.zN())).isAir(),"nothing under the pad at "+pad);
             }
             for(int i=0;i<StarwardCourse.CHECKPOINTS.size();i++)h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(StarwardCourse.clip(i))),TetherBlock.Kind.CLIP),"a clip on checkpoint "+(i+1));
@@ -220,7 +220,7 @@ public final class StarwardTests {
         for(int i=0;i<StarwardCourse.DRIFTING_Z.length;i++){
             int x0=StarwardCourse.driftX(i,now),x1=StarwardCourse.driftX(i,now-1);String row="";boolean atNow=true,atLast=true;
             for(int x=StarwardCourse.DRIFT_WEST;x<=StarwardCourse.DRIFT_WEST+StarwardCourse.DRIFT_SPAN+1;x++){
-                var st=l.getBlockState(b.offset(x,StarwardCourse.DRIFTING_Y,StarwardCourse.DRIFTING_Z[i]));boolean plate=TetherBlock.is(st,TetherBlock.Kind.PLATE);
+                var st=l.getBlockState(b.offset(x,StarwardCourse.DRIFTING_Y,StarwardCourse.DRIFTING_Z[i]));boolean plate=st.is(StarwardCourse.wreckage(i));
                 atNow&=plate==(x>=x0&&x<=x0+1);atLast&=plate==(x>=x1&&x<=x1+1);row+=plate?"#":".";
             }
             h.assertTrue(atNow||atLast,"pad "+i+" at x "+x0+" (or "+x1+" a tick ago): row is "+row);
@@ -276,11 +276,11 @@ public final class StarwardTests {
                 cell[0]=next[0]>old[0]?next[0]+1:next[0];put(p[0],new Vec3(cell[0]+.5,StarwardCourse.DRIFTING_Y+.2,StarwardCourse.DRIFTING_Z[0]+.5));})
             .thenIdle(StarwardCourse.DRIFT_TICKS)
             .thenExecute(()->{var l=f.level(P);var b=f.base(P);int z=StarwardCourse.DRIFTING_Z[0],y=StarwardCourse.DRIFTING_Y;
-                h.assertTrue(!TetherBlock.is(l.getBlockState(b.offset(cell[0],y,z)),TetherBlock.Kind.PLATE),"no new plate formed around the reader");
-                h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(old[0],y,z)),TetherBlock.Kind.PLATE),"the old pad is retained");
+                h.assertTrue(!l.getBlockState(b.offset(cell[0],y,z)).is(StarwardCourse.wreckage(0)),"no new plate formed around the reader");
+                h.assertTrue(l.getBlockState(b.offset(old[0],y,z)).is(StarwardCourse.wreckage(0)),"the old pad is retained");
                 put(p[0],StarwardCourse.spawn(2));})
             .thenWaitUntil(()->{var l=f.level(P);var b=f.base(P);int x=StarwardCourse.driftX(0,l.getGameTime());
-                h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(x,StarwardCourse.DRIFTING_Y,StarwardCourse.DRIFTING_Z[0])),TetherBlock.Kind.PLATE),"pad resumes when clear");}));
+                h.assertTrue(l.getBlockState(b.offset(x,StarwardCourse.DRIFTING_Y,StarwardCourse.DRIFTING_Z[0])).is(StarwardCourse.wreckage(0)),"pad resumes when clear");}));
     }
 
     private static final java.util.regex.Pattern CLOCK=java.util.regex.Pattern.compile("^\\d+:\\d\\d\\.\\d   .*");
@@ -312,7 +312,7 @@ public final class StarwardTests {
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{var l=f.level(P);var b=f.base(P);var station=TetherRegistry.STATION.get();
             for(int x:new int[]{-3,3})for(int y=0;y<=3;y++)for(int z=-4;z<=0;z++)h.assertTrue(l.getBlockState(b.offset(x,y,z)).is(station),"the dock's wall is whole at "+x+","+y+","+z);
-            h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(StarwardCourse.CARD)),TetherBlock.Kind.CHECKLIST)&&StarwardCourse.CARD.getX()==-2,"the card a block in from the west wall");
+            h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(StarwardCourse.CARD)),TetherBlock.Kind.COURSE_CARD)&&StarwardCourse.CARD.getX()==-2,"the card a block in from the west wall");
             for(var at:StarwardCourse.HANDHOLDS)h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(at)),TetherBlock.Kind.HANDHOLD)&&at.getX()==2,"a handhold a block in from the east wall at "+at.toShortString());
             h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(StarwardCourse.RESTART_CLIP)),TetherBlock.Kind.CLIP),"a clip on the ledge to start over");}));
     }
@@ -382,5 +382,41 @@ public final class StarwardTests {
         var bar=StarwardTexts.running(24,0,4,false);h.assertTrue(bar.contains("from the ledge")&&!bar.contains("checkpoint 0"),"from the ledge: "+bar);
         h.assertTrue(StarwardTexts.running(24,2,4,false).contains("checkpoint 2 of 4"),"then the checkpoint");
         h.succeed();
+    }
+
+    /** 0.4.813: the course in its own surfaces, not the station's: the dock's own panels, map, mat, start line, locker, sign, light and
+     * mast round the course card; launch plates, the girder, each drifting pad's wreckage, the solar panels, numbered checkpoint decks,
+     * the finish line and the bulkhead; beacons where the sea lanterns were. */
+    @GameTest(template="empty",batch="starward_the_course_is_its_own",timeoutTicks=4000)
+    public static void theCourseIsItsOwn(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            var l=f.level(P);var b=f.base(P);
+            java.util.function.BiPredicate<BlockPos,TetherBlock.Kind> is=(rel,k)->TetherBlock.is(l.getBlockState(b.offset(rel)),k);
+            java.util.function.BiPredicate<BlockPos,String> mat=(rel,name)->l.getBlockState(b.offset(rel)).is(TetherRegistry.starward(name));
+            h.assertTrue(is.test(StarwardCourse.CARD,TetherBlock.Kind.COURSE_CARD)&&!is.test(StarwardCourse.CARD,TetherBlock.Kind.CHECKLIST),"the course card, not the station's checklist");
+            h.assertTrue(is.test(new BlockPos(-3,2,-1),TetherBlock.Kind.DOCK_WALL)&&is.test(new BlockPos(3,1,-1),TetherBlock.Kind.DOCK_MAP)&&is.test(new BlockPos(-3,0,-4),TetherBlock.Kind.SUIT_LOCKER),"the dock's own walls, its map and its locker");
+            h.assertTrue(is.test(new BlockPos(0,-1,-2),TetherBlock.Kind.DOCK_FLOOR)&&is.test(new BlockPos(0,-1,-4),TetherBlock.Kind.DOCK_START)&&is.test(new BlockPos(0,4,-2),TetherBlock.Kind.DOCK_CEILING),"its mat, its start line, its ceiling");
+            h.assertTrue(is.test(new BlockPos(0,2,-4),TetherBlock.Kind.DOCK_SIGN)&&is.test(new BlockPos(0,3,-4),TetherBlock.Kind.START_LIGHT)&&is.test(new BlockPos(0,5,-2),TetherBlock.Kind.DOCK_MAST),"its name, the start light and the mast");
+            h.assertTrue(mat.test(new BlockPos(3,0,1),"dock_hull_upper_left"),"its hull outside");
+            for(int x=-3;x<=3;x++)for(int y=-1;y<=4;y++)for(int z=-5;z<=1;z++)for(var k:List.of(TetherBlock.Kind.PANEL,TetherBlock.Kind.DECK,TetherBlock.Kind.CEILING,TetherBlock.Kind.PLATE))
+                h.assertFalse(is.test(new BlockPos(x,y,z),k),"none of the station's "+k+" left in the dock at "+x+","+y+","+z);
+            h.assertTrue(mat.test(new BlockPos(0,-1,-8),"launch_1")||mat.test(new BlockPos(0,-1,-8),"launch_2")||mat.test(new BlockPos(0,-1,-8),"launch_3"),"launch plates on the ledge");
+            h.assertTrue(mat.test(new BlockPos(0,1,-50),"girder")&&mat.test(new BlockPos(1,2,-57),"girder"),"the bent girder");
+            h.assertTrue(mat.test(new BlockPos(-1,3,-105),"solar_upper_left")&&mat.test(new BlockPos(0,3,-104),"solar_lower_right")&&mat.test(new BlockPos(1,3,-105),"solar_upper_left"),"the solar panels, two by two");
+            for(int i=0;i<StarwardCourse.CHECKPOINTS.size();i++){var c=StarwardCourse.CHECKPOINTS.get(i);
+                h.assertTrue(mat.test(new BlockPos((c.x0()+c.x1())/2,c.y(),(c.zN()+c.zS())/2),"checkpoint_"+(i+1)),"checkpoint "+(i+1)+"'s number");
+                for(int x:new int[]{c.x0(),c.x1()})for(int z:new int[]{c.zN(),c.zS()}){var st=l.getBlockState(b.offset(x,c.y(),z));
+                    h.assertTrue(st.is(StarwardCourse.beacon())&&!st.is(net.minecraft.world.level.block.Blocks.SEA_LANTERN),"a beacon at checkpoint "+(i+1)+"'s corner "+x+","+z);}}
+            var fin=StarwardCourse.FINISH;
+            h.assertTrue(mat.test(new BlockPos(0,fin.y(),fin.zS()),"finish_band")&&l.getBlockState(b.offset(fin.x0(),fin.y(),fin.zN())).is(StarwardCourse.beacon()),"the finish line and the deck's beacons");
+            h.assertTrue(mat.test(new BlockPos(-3,fin.y()+4,StarwardCourse.BULKHEAD_Z),"bulkhead_upper_left"),"the course's own bulkhead");
+            for(var pad:StarwardCourse.pads(l.getGameTime()))if(!drifting(pad))for(int x=pad.x0();x<=pad.x1();x++)for(int z=pad.zN();z<=pad.zS();z++)
+                h.assertFalse(l.getBlockState(b.offset(x,pad.y(),z)).getBlock() instanceof TetherBlock,"no station plate on the course at "+x+","+pad.y()+","+z);
+            for(int i=0;i<StarwardCourse.DRIFTING_Z.length;i++){int n=0;
+                for(int x=StarwardCourse.DRIFT_WEST;x<=StarwardCourse.DRIFT_WEST+StarwardCourse.DRIFT_SPAN+1;x++){var st=l.getBlockState(b.offset(x,StarwardCourse.DRIFTING_Y,StarwardCourse.DRIFTING_Z[i]));
+                    if(st.is(StarwardCourse.wreckage(i)))n++;h.assertFalse(st.getBlock() instanceof TetherBlock,"no station plate in drifting lane "+i);}
+                h.assertTrue(n==2,"drifting pad "+i+" is its own wreckage, two wide: "+n);}
+        }));
     }
 }

@@ -69,7 +69,7 @@ final class OnwardPlacements {
         r.put(HE_DID_IT,SitterSite.ONWARD.getX(),SitterSite.ONWARD.getY(),SitterSite.ONWARD.getZ(),NORTH,HeDidItRegistry.DOOR); // 0.4.819: beside the front door
         r.put(OFF_SEASON,GuestSite.ONWARD.getX(),GuestSite.ONWARD.getY(),GuestSite.ONWARD.getZ(),WEST,OffSeasonRegistry.BACK_DOOR); // 0.4.814: the back door at the east end of the corridor
         r.put(STARWARD,StarwardCourse.ONWARD.getX(),StarwardCourse.ONWARD.getY(),StarwardCourse.ONWARD.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.812: in the bulkhead over the finish deck
-        r.put(TETHER,TetherSite.FAR_HATCH.getX(),0,TetherSite.FAR_HATCH.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.779: the far hatch at the hull's end, shut while the reader is out on the line
+        r.put(TETHER,TetherSite.FAR_HATCH.getX(),0,TetherSite.FAR_HATCH.getZ(),SOUTH,TetherRegistry.FAR_HATCH); // 0.4.779: the far hatch at the hull's end, shut while the reader is out on the line (0.4.813: the station's own)
         r.put(UNTIL_EVENING,LowrySite.ONWARD.getX(),0,LowrySite.ONWARD.getZ(),EAST,OnwardRegistry.SERVICE); // 0.4.770: the service door in the station office's west wall
         r.put(COLD_ROOM,ColdSite.ONWARD.getX(),0,ColdSite.ONWARD.getZ(),SOUTH,OnwardRegistry.SERVICE); // 0.4.754: the kitchen's back door
         r.put(WAXWORKS,WaxSite.ONWARD.getX(),0,WaxSite.ONWARD.getZ(),EAST,OnwardRegistry.SERVICE); // 0.4.749: the staff's way out of the office

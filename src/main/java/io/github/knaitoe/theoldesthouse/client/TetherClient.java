@@ -37,7 +37,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
@@ -349,7 +348,9 @@ public final class TetherClient {
         float yaw=Mth.lerp(partial,p.yBodyRotO,p.yBodyRot)*Mth.DEG_TO_RAD;
         return p.getPosition(partial).add(-Mth.sin(yaw)*.22,.9,Mth.cos(yaw)*.22);
     }
-    static TextureAtlasSprite cordSprite(Minecraft mc){return mc.getBlockRenderer().getBlockModelShaper().getBlockModel(Blocks.WHITE_WOOL.defaultBlockState()).getParticleIcon();}
+    /** 0.4.813: the station's own woven strap (block/tether/line), from the block atlas. */
+    static final ResourceLocation LINE=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"block/tether/line");
+    static TextureAtlasSprite cordSprite(Minecraft mc){return mc.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(LINE);}
     /** The suit's waist, as it is drawn now; null until the client has it. */
     private static @Nullable Vec3 suitWaist(Minecraft mc,float partial){
         if(mc.level==null||mc.player==null)return null;

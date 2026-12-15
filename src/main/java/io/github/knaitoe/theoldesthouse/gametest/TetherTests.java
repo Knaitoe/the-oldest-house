@@ -128,6 +128,7 @@ public final class TetherTests {
     @AfterBatch(batch="tether_the_checklist_is_done_by_hand") public static void done67(ServerLevel l){close();}
     @AfterBatch(batch="tether_something_comes_loose_half_way") public static void done68(ServerLevel l){close();}
     @AfterBatch(batch="tether_the_growl_follows_the_breath") public static void done69(ServerLevel l){close();}
+    @AfterBatch(batch="tether_the_station_is_its_own") public static void done70(ServerLevel l){close();}
 
     /** The place is in the House's lists: a one-shot story outside, each reader in a copy of their own, its paper and end, its door,
      * miniature and name on the stair; dealt from depth 8 to a reader who has heard the growl, and never again once finished. */
@@ -231,7 +232,7 @@ public final class TetherTests {
                 boolean front=x==-2||x==2||y==-1||y==3;if(front)h.assertTrue(l.getBlockState(b.offset(x,y,-13)).is(station),"the airlock is closed at "+x+","+y+",-13");
             }
             for(int z:new int[]{TetherSite.HULL_SOUTH,-74,TetherSite.HULL_NORTH})for(int x=TetherSite.HULL_WEST;x<=TetherSite.HULL_EAST;x++)
-                h.assertTrue(kind(f,x,-1,z,TetherBlock.Kind.PLATE),"a hull plate at "+x+",-1,"+z);
+                h.assertTrue(l.getBlockState(b.offset(x,-1,z)).equals(TetherSite.hull(x,z)),"a hull plate at "+x+",-1,"+z);
             for(int z:new int[]{TetherSite.HULL_SOUTH,-74,TetherSite.HULL_NORTH+1})h.assertTrue(kind(f,TetherSite.RAIL_X,0,z,TetherBlock.Kind.RAIL),"the rail at z "+z);
             h.assertTrue(kind(f,TetherSite.SECOND_CLIP,TetherBlock.Kind.CLIP),"the other clip on the rail by the far hatch");
             // 0.4.787: the stripes once, along the foot of the bulkhead's row at the hull's height.
@@ -243,7 +244,7 @@ public final class TetherTests {
             int north=TetherSite.HULL_NORTH;
             h.assertTrue(piece.apply(new BlockPos(-2,-1,north),TetherBlock.Piece.UPPER_LEFT)&&piece.apply(new BlockPos(-1,-1,north),TetherBlock.Piece.UPPER_RIGHT)
                 &&piece.apply(new BlockPos(-2,-1,north+1),TetherBlock.Piece.LOWER_LEFT)&&piece.apply(new BlockPos(-1,-1,north+1),TetherBlock.Piece.LOWER_RIGHT)
-                &&piece.apply(new BlockPos(0,-1,north),TetherBlock.Piece.WHOLE)&&piece.apply(new BlockPos(1,-1,north+2),TetherBlock.Piece.UPPER_LEFT)&&piece.apply(new BlockPos(2,-1,north+2),TetherBlock.Piece.UPPER_RIGHT),"the hull is laid in plates two by two from its far end, either side of a middle row of single plates");
+                &&piece.apply(new BlockPos(0,-1,north+1),TetherBlock.Piece.WHOLE)&&piece.apply(new BlockPos(1,-1,north+2),TetherBlock.Piece.UPPER_LEFT)&&piece.apply(new BlockPos(2,-1,north+2),TetherBlock.Piece.UPPER_RIGHT),"the hull is laid in plates two by two from its far end, either side of a middle row of single plates");
             int bz=TetherSite.FAR_HATCH.getZ();
             h.assertTrue(piece.apply(new BlockPos(-2,3,bz),TetherBlock.Piece.UPPER_LEFT)&&piece.apply(new BlockPos(-1,2,bz),TetherBlock.Piece.LOWER_RIGHT)
                 &&piece.apply(new BlockPos(1,1,bz),TetherBlock.Piece.UPPER_LEFT)&&piece.apply(new BlockPos(2,0,bz),TetherBlock.Piece.LOWER_RIGHT)
@@ -257,14 +258,15 @@ public final class TetherTests {
         });
     }
 
-    /** Nothing under the station or round it: below the hull and beside it there is only the void, the whole way along. */
+    /** Nothing under the station or round it: below the hull's truss (0.4.813) and beside the hull there is only the void, the whole way along. */
     @GameTest(template="empty",batch="tether_the_station_stands_in_the_void",timeoutTicks=4000)
     public static void theStationStandsInTheVoid(GameTestHelper h){
         var f=fixture(h);
         built(h,f,()->{
             var l=f.level(P);var b=f.base(P);
             for(int z=TetherSite.HULL_SOUTH;z>=TetherSite.HULL_NORTH;z-=8){
-                for(int y=-2;y>=TetherSite.BOTTOM;y--)for(int x=-3;x<=3;x++)h.assertTrue(l.getBlockState(b.offset(x,y,z)).isAir(),"the void under the hull at "+x+","+y+","+z);
+                for(int x=-3;x<=3;x++)h.assertTrue(Math.abs(x)<=2?kind(f,x,-2,z,TetherBlock.Kind.TRUSS):l.getBlockState(b.offset(x,-2,z)).isAir(),"0.4.813: the truss under the hull, and nothing beside it, at "+x+",-2,"+z);
+                for(int y=-3;y>=TetherSite.BOTTOM;y--)for(int x=-3;x<=3;x++)h.assertTrue(l.getBlockState(b.offset(x,y,z)).isAir(),"the void under the hull at "+x+","+y+","+z);
                 for(int y=-1;y<=TetherSite.TOP;y++)for(int x:new int[]{-4,4,TetherSite.WEST,TetherSite.EAST})h.assertTrue(l.getBlockState(b.offset(x,y,z)).isAir(),"the void beside the hull at "+x+","+y+","+z);
                 for(int y=1;y<=TetherSite.TOP;y++)h.assertTrue(l.getBlockState(b.offset(0,y,z)).isAir(),"nothing over the hull at 0,"+y+","+z);
             }
@@ -1245,7 +1247,7 @@ public final class TetherTests {
                 h.assertTrue(shell?st.is(station):st.isAir(),"the node behind the bulkhead at "+x+","+y+","+z+": "+st);}
             h.assertTrue(l.getBlockState(b.offset(0,0,bz)).getBlock() instanceof DoorBlock,"the far hatch still in the bulkhead");
             for(int z:new int[]{TetherSite.HULL_SOUTH,-75,TetherSite.HULL_NORTH}){
-                h.assertTrue(l.getBlockState(b.offset(0,-1,z)).getValue(TetherBlock.PIECE)==TetherBlock.Piece.WHOLE,"single plates down the middle at z "+z);
+                h.assertTrue(TetherSite.frame(z)>0?l.getBlockState(b.offset(0,-1,z)).is(TetherRegistry.material("frame_"+TetherSite.frame(z))):l.getBlockState(b.offset(0,-1,z)).getValue(TetherBlock.PIECE)==TetherBlock.Piece.WHOLE,"single plates down the middle at z "+z);
                 for(int x:new int[]{-2,1}){var piece=l.getBlockState(b.offset(x,-1,z)).getValue(TetherBlock.PIECE);h.assertTrue(piece==TetherBlock.Piece.UPPER_LEFT||piece==TetherBlock.Piece.LOWER_LEFT,"a left-hand piece at "+x+","+z+": "+piece);}
                 for(int x:new int[]{-1,2}){var piece=l.getBlockState(b.offset(x,-1,z)).getValue(TetherBlock.PIECE);h.assertTrue(piece==TetherBlock.Piece.UPPER_RIGHT||piece==TetherBlock.Piece.LOWER_RIGHT,"a right-hand piece, so the edge is framed, at "+x+","+z+": "+piece);}
             }
@@ -1304,5 +1306,29 @@ public final class TetherTests {
     public static void theGrowlFollowsTheBreathsSlider(GameTestHelper h){
         h.assertTrue(TetherSound.SOURCE==net.minecraft.sounds.SoundSource.PLAYERS,"the growl and the breathing on the players' slider: "+TetherSound.SOURCE);
         h.succeed();
+    }
+
+    /** 0.4.813: the station in its own parts: its own hatches at both ends, the hull worn, varied and numbered by frame, the module lived
+     * in, the airlock kitted, and the outside a station's (truss, radiator, mast, node, solar wings), with no borrowed door left. */
+    @GameTest(template="empty",batch="tether_the_station_is_its_own",timeoutTicks=4000)
+    public static void theStationIsItsOwn(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,()->{
+            var l=f.level(P);var b=f.base(P);
+            var in=l.getBlockState(b.offset(0,0,1));var far=l.getBlockState(b.offset(TetherSite.FAR_HATCH));
+            h.assertTrue(in.is(TetherRegistry.ENTRY_HATCH.get())&&!in.is(Blocks.SPRUCE_DOOR),"the House's door comes in through the station's own hatch: "+in);
+            h.assertTrue(far.is(TetherRegistry.FAR_HATCH.get())&&!far.is(OnwardRegistry.SERVICE.get()),"the far hatch is the station's own, not the service door: "+far);
+            h.assertTrue(l.getBlockState(b.offset(0,-1,-24)).is(TetherRegistry.material("frame_10"))&&l.getBlockState(b.offset(0,-1,TetherSite.HULL_NORTH)).is(TetherRegistry.material("frame_120")),"F 10 ten blocks out, F 120 at the far end");
+            h.assertTrue(kind(f,0,-1,-25,TetherBlock.Kind.PLATE_TREAD)&&!kind(f,0,-1,-25,TetherBlock.Kind.PLATE),"the middle row worn by boots");
+            var kinds=EnumSet.noneOf(TetherBlock.Kind.class);
+            for(int z=TetherSite.HULL_SOUTH;z>=TetherSite.HULL_NORTH;z--)for(int x:new int[]{-2,1}){var st=l.getBlockState(b.offset(x,-1,z));h.assertTrue(st.equals(TetherSite.hull(x,z)),"the hull as laid at "+x+","+z);kinds.add(st.getValue(TetherBlock.KIND));}
+            h.assertTrue(kinds.size()>=3&&kinds.contains(TetherBlock.Kind.PLATE_NO_STEP),"the hull's plates vary, with a stencil now and then: "+kinds);
+            h.assertTrue(kind(f,3,0,-6,TetherBlock.Kind.RACK)&&kind(f,3,1,-6,TetherBlock.Kind.RACK_PATCH)&&kind(f,3,2,-6,TetherBlock.Kind.RACK_SCREEN),"the rack by rows");
+            h.assertTrue(kind(f,-3,0,-5,TetherBlock.Kind.LOCKER)&&kind(f,3,1,-4,TetherBlock.Kind.GALLEY)&&kind(f,-1,0,1,TetherBlock.Kind.COLLAR_SIDE)&&kind(f,0,2,1,TetherBlock.Kind.COLLAR_TOP),"a locker, the galley and the door's collar");
+            h.assertTrue(kind(f,-2,0,-1,TetherBlock.Kind.SLEEP_BAG)&&kind(f,-2,2,-1,TetherBlock.Kind.SLEEP_BAG_TOP)&&kind(f,2,1,-4,TetherBlock.Kind.LAPTOP)&&kind(f,1,-1,-6,TetherBlock.Kind.DECK_BAR),"someone lives here");
+            h.assertTrue(kind(f,1,1,-12,TetherBlock.Kind.SUIT_HOOK)&&kind(f,-1,1,-10,TetherBlock.Kind.GAUGE),"the airlock's hooks and gauge");
+            h.assertTrue(kind(f,0,-2,-74,TetherBlock.Kind.TRUSS)&&kind(f,-4,1,-4,TetherBlock.Kind.RADIATOR)&&kind(f,0,7,-5,TetherBlock.Kind.ANTENNA_TOP)&&kind(f,3,5,1,TetherBlock.Kind.NAV_LIGHT),"a station's outside");
+            h.assertTrue(kind(f,-2,0,-138,TetherBlock.Kind.NODE)&&kind(f,0,3,TetherSite.NODE_NORTH,TetherBlock.Kind.NODE)&&kind(f,5,0,-138,TetherBlock.Kind.SOLAR)&&kind(f,-5,0,-138,TetherBlock.Kind.SOLAR),"the node in its blanket, its solar wings");
+        });
     }
 }
