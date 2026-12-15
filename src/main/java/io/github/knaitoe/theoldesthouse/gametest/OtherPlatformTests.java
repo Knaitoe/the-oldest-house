@@ -2,7 +2,6 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
-import io.github.knaitoe.theoldesthouse.house.VignetteDetailBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.*;
 import net.minecraft.core.BlockPos;
@@ -14,7 +13,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -39,7 +37,9 @@ public final class OtherPlatformTests {
     private static void close(){if(active!=null){active.close();active=null;}}
     private static AABB box(LiteraryTests.Fixture f){var b=f.base(P);return new AABB(b.getX()+PlatformSite.WEST,b.getY()+PlatformSite.BOTTOM,b.getZ()+PlatformSite.NORTH,b.getX()+PlatformSite.EAST+1,b.getY()+PlatformSite.TOP+1,b.getZ()+PlatformSite.SOUTH+1);}
     private static net.minecraft.world.level.block.state.BlockState at(LiteraryTests.Fixture f,BlockPos rel){return f.level(P).getBlockState(f.base(P).offset(rel));}
-    private static boolean open(LiteraryTests.Fixture f,BlockPos door){var s=at(f,door);return s.getBlock() instanceof DoorBlock&&s.getValue(DoorBlock.OPEN);}
+    private static boolean open(LiteraryTests.Fixture f,BlockPos door){return PlatformSite.isOpen(at(f,door));}
+    private static boolean fitting(LiteraryTests.Fixture f,BlockPos rel,PlatformBlock.Kind kind){return PlatformBlock.is(at(f,rel),kind);}
+    private static boolean mat(LiteraryTests.Fixture f,BlockPos rel,String name){return at(f,rel).is(PlatformRegistry.material(name));}
     private static void built(GameTestHelper h,LiteraryTests.Fixture f,java.util.function.UnaryOperator<GameTestSequence> then){
         var l=f.level(P);
         then.apply(h.startSequence().thenExecute(()->f.chunks.hold(l,box(f))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the station is resident"))
@@ -77,6 +77,7 @@ public final class OtherPlatformTests {
     @AfterBatch(batch="platform_gone") public static void done17(ServerLevel l){close();}
     @AfterBatch(batch="platform_across") public static void done18(ServerLevel l){close();}
     @AfterBatch(batch="platform_boards") public static void done19(ServerLevel l){close();}
+    @AfterBatch(batch="platform_materials") public static void done20(ServerLevel l){close();}
 
     /** The place, its notice and its account, its door, and the depth it is dealt from. */
     @GameTest(template="empty",batch="platform_wired",timeoutTicks=400)
@@ -104,17 +105,17 @@ public final class OtherPlatformTests {
     public static void theStationIsBuiltWholeAndEmpty(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
-            for(var n:List.of(PlatformSite.SOURCE,PlatformSite.ENDING,PlatformSite.NEAR_ENDING))h.assertTrue(at(f,n).is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.VIGNETTE_DETAIL.get())&&at(f,n).getValue(VignetteDetailBlock.KIND)==VignetteDetailBlock.Kind.NOTICE_BOARD,"a notice at "+n);
-            h.assertTrue(at(f,new BlockPos(0,-1,-3)).is(Blocks.POLISHED_ANDESITE)&&at(f,new BlockPos(0,-1,-13)).is(Blocks.POLISHED_ANDESITE),"both platforms underfoot");
+            for(var n:List.of(PlatformSite.SOURCE,PlatformSite.ENDING,PlatformSite.NEAR_ENDING))h.assertTrue(fitting(f,n,PlatformBlock.Kind.NOTICE),"a notice at "+n);
+            h.assertTrue(mat(f,new BlockPos(0,-1,-3),"floor")&&mat(f,new BlockPos(0,-1,-13),"floor"),"both platforms underfoot");
             for(int x=-20;x<=20;x++)for(int z=PlatformSite.TRAIN_FAR;z<=PlatformSite.TRAIN_NEAR;z++)h.assertTrue(at(f,new BlockPos(x,0,z)).isAir()&&at(f,new BlockPos(x,-1,z)).isAir(),"no train yet at "+x+","+z);
-            h.assertTrue(at(f,new BlockPos(0,PlatformSite.TRACK-1,-8)).is(Blocks.GRAVEL)&&at(f,new BlockPos(0,PlatformSite.TRACK,-7)).is(Blocks.RAIL),"the track bed and its dead rails");
-            for(var l:PlatformSite.LADDERS)h.assertTrue(at(f,l).is(Blocks.LADDER)&&at(f,l.above()).is(Blocks.LADDER),"a ladder up at "+l);
-            h.assertTrue(at(f,PlatformSite.GATE).is(Blocks.OAK_FENCE_GATE),"the gate to the exit stairs");
+            h.assertTrue(mat(f,new BlockPos(0,PlatformSite.TRACK-1,-8),"ballast_ties")&&fitting(f,new BlockPos(0,PlatformSite.TRACK,-7),PlatformBlock.Kind.RAIL),"the track bed and its dead rails");
+            for(var l:PlatformSite.LADDERS)h.assertTrue(fitting(f,l,PlatformBlock.Kind.LADDER)&&fitting(f,l.above(),PlatformBlock.Kind.LADDER),"a ladder up at "+l);
+            h.assertTrue(PlatformSite.gate(at(f,PlatformSite.GATE))&&!PlatformSite.gateOpen(at(f,PlatformSite.GATE)),"the gate to the exit stairs, shut");
             h.assertTrue(at(f,new BlockPos(12,PlatformSite.TRACK,PlatformSite.STRIP_Z1)).isAir()&&!at(f,new BlockPos(12,-1,PlatformSite.STRIP_Z1)).isSolid(),"beyond the far platform's end, only the track bed");
-            h.assertTrue(at(f,new BlockPos(0,0,PlatformSite.FAR_Z1)).isAir()&&at(f,new BlockPos(0,-1,PlatformSite.FAR_Z1)).is(Blocks.YELLOW_CONCRETE),"the far platform's edge, too high to climb from the track bed");
+            h.assertTrue(at(f,new BlockPos(0,0,PlatformSite.FAR_Z1)).isAir()&&at(f,new BlockPos(0,-1,PlatformSite.FAR_Z1)).is(PlatformRegistry.material("edge")),"the far platform's edge, too high to climb from the track bed");
             int top=PlatformSite.BARRED_STEPS-1;
-            h.assertTrue(at(f,new BlockPos(-8,top,-17-top)).is(Blocks.STONE_BRICK_STAIRS)&&at(f,new BlockPos(-8,top+1,-17-top)).isAir()&&at(f,new BlockPos(-7,top+2,-17-top)).isAir(),"the barred stair climbs on out of sight");
-            h.assertTrue(at(f,new BlockPos(-8,2,-18)).is(Blocks.IRON_BARS)&&at(f,new BlockPos(-7,4,-18)).is(Blocks.IRON_BARS),"and is barred");
+            h.assertTrue(at(f,new BlockPos(-8,top,-17-top)).is(PlatformRegistry.STAIR_TREAD.get())&&at(f,new BlockPos(-8,top+1,-17-top)).isAir()&&at(f,new BlockPos(-7,top+2,-17-top)).isAir(),"the barred stair climbs on out of sight");
+            h.assertTrue(fitting(f,new BlockPos(-8,2,-18),PlatformBlock.Kind.GRILLE)&&at(f,new BlockPos(-8,2,-18)).getValue(PlatformBlock.STAGE)==2&&fitting(f,new BlockPos(-7,4,-18),PlatformBlock.Kind.GRILLE),"and is barred, chained");
         }));
     }
 
@@ -126,8 +127,8 @@ public final class OtherPlatformTests {
                 OtherPlatform.edit(f.in.getServer(),t->t.putInt("Wait",OtherPlatform.WAIT+5));})
             .thenIdle(40).thenExecute(()->{var t=OtherPlatform.world(f.in.getServer());h.assertFalse(OtherPlatform.in(t)||t.contains("Building"),"nothing comes while somebody is on the line");stand(p[0],.5,0,-3);}))
             .thenExecute(()->{
-                for(int i=0;i<PlatformSite.CARS;i++){h.assertTrue(at(f,PlatformSite.lamps(i).get(0)).is(Blocks.SEA_LANTERN),"carriage "+i+" lit");
-                    h.assertTrue(at(f,new BlockPos(PlatformSite.x0(i)+3,-1,PlatformSite.AISLE)).is(Blocks.SMOOTH_STONE),"carriage "+i+" floor");}
+                for(int i=0;i<PlatformSite.CARS;i++){h.assertTrue(PlatformSite.lit(at(f,PlatformSite.lamps(i).get(0))),"carriage "+i+" lit");
+                    h.assertTrue(at(f,new BlockPos(PlatformSite.x0(i)+3,-1,PlatformSite.AISLE)).is(PlatformRegistry.material("car_floor")),"carriage "+i+" floor");}
                 var want=OtherPlatform.open(0);for(var d:PlatformSite.doors())h.assertTrue(open(f,d)==want.contains(d),"door "+d+" as the first turn has it");}));
     }
 
@@ -139,13 +140,13 @@ public final class OtherPlatformTests {
             .thenExecute(()->OtherPlatform.edit(f.in.getServer(),t->t.putInt("Clock",OtherPlatform.STEP-1))).thenIdle(8)
             .thenExecute(()->{h.assertTrue(OtherPlatform.turn(OtherPlatform.world(f.in.getServer()))==1,"the second turn");
                 var dark=OtherPlatform.dark(OtherPlatform.world(f.in.getServer()));h.assertTrue(dark.length==1,"one carriage dark: "+dark.length);
-                for(int i=0;i<PlatformSite.CARS;i++)h.assertTrue(at(f,PlatformSite.lamps(i).get(0)).is(Blocks.SEA_LANTERN)==(i!=dark[0]),"only carriage "+dark[0]+" dark, at "+i);
+                for(int i=0;i<PlatformSite.CARS;i++)h.assertTrue(PlatformSite.lit(at(f,PlatformSite.lamps(i).get(0)))==(i!=dark[0]),"only carriage "+dark[0]+" dark, at "+i);
                 var want=OtherPlatform.open(1);for(var d:PlatformSite.doors())h.assertTrue(open(f,d)==want.contains(d),"door "+d+" as the second turn has it");
                 int platform=0,track=0;for(var d:want)if(d.getZ()==PlatformSite.TRAIN_FAR){if(PlatformSite.ontoPlatform(d))platform++;else track++;}
                 h.assertTrue(platform==1&&track==1,"one far door onto the platform, one onto the track");
                 OtherPlatform.edit(f.in.getServer(),t->t.putInt("Clock",OtherPlatform.STEP*OtherPlatform.TURNS-1));}).thenIdle(8)
             .thenExecute(()->{h.assertTrue(OtherPlatform.turn(OtherPlatform.world(f.in.getServer()))==0,"round to the first turn again");
-                for(int i=0;i<PlatformSite.CARS;i++)h.assertTrue(at(f,PlatformSite.lamps(i).get(0)).is(Blocks.SEA_LANTERN),"every carriage lit again, "+i);}));
+                for(int i=0;i<PlatformSite.CARS;i++)h.assertTrue(PlatformSite.lit(at(f,PlatformSite.lamps(i).get(0))),"every carriage lit again, "+i);}));
         for(int turn=0;turn<OtherPlatform.TURNS;turn++){int platform=0,track=0;for(var d:OtherPlatform.open(turn))if(d.getZ()==PlatformSite.TRAIN_FAR){if(PlatformSite.ontoPlatform(d))platform++;else track++;}
             h.assertTrue(platform==1&&track==1,"turn "+turn+": one far door onto the platform and one onto the track");}
     }
@@ -250,7 +251,7 @@ public final class OtherPlatformTests {
                 var at=p[0].blockPosition();for(int y=0;y<2;y++)h.assertTrue(f.level(P).getBlockState(at.above(y)).getCollisionShape(f.level(P),at.above(y)).isEmpty(),"nothing built round them");
                 stand(p[0],.5,0,-3);})
             .thenWaitUntil(()->h.assertTrue(OtherPlatform.in(OtherPlatform.world(f.in.getServer())),"and then it comes in"))
-            .thenExecute(()->h.assertTrue(at(f,new BlockPos(PlatformSite.x0(3)+3,-1,PlatformSite.AISLE)).is(Blocks.SMOOTH_STONE),"the carriage it waited on, whole")));
+            .thenExecute(()->h.assertTrue(at(f,new BlockPos(PlatformSite.x0(3)+3,-1,PlatformSite.AISLE)).is(PlatformRegistry.material("car_floor")),"the carriage it waited on, whole")));
     }
 
     /** A door the timetable shuts does not shut on somebody standing in it: it waits until they are through, then shuts. */
@@ -368,7 +369,7 @@ public final class OtherPlatformTests {
             return s.thenExecute(()->OtherPlatform.edit(f.in.getServer(),t->t.putInt("Clock",k*OtherPlatform.STEP-1))).thenIdle(6)
                 .thenExecute(()->{var t=OtherPlatform.world(f.in.getServer());var dark=OtherPlatform.dark(t);
                     h.assertTrue(dark.length==count&&dark[count-1]==car,"turn "+k+": carriage "+car+" goes dark: "+java.util.Arrays.toString(dark));
-                    h.assertFalse(at(f,PlatformSite.lamps(car).get(0)).is(Blocks.SEA_LANTERN),"its lamps out");
+                    h.assertFalse(PlatformSite.lit(at(f,PlatformSite.lamps(car).get(0))),"its lamps out");
                     var a=OtherPlatform.figure(f.level(P),f.base(P));var r=a.position().subtract(Vec3.atLowerCornerOf(f.base(P)));
                     h.assertTrue(!a.isInvisible()&&PlatformSite.car(r.x)==car&&Math.abs(r.z-(PlatformSite.AISLE+.5))<.1,"and it is standing in it: "+r);});}};
         built(h,f,s->{var t=trainIn(h,f,s.thenExecute(()->p[0]=f.player("platform_darker",P))).thenExecute(()->{var a=aisle(0);stand(p[0],a.x,0,a.z);}).thenIdle(3);
@@ -451,5 +452,34 @@ public final class OtherPlatformTests {
                 p[0].lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,a.position().add(0,1.4,0));})
             .thenIdle(3).thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getBoolean("SawBehind"),"they have seen it there");
                 var account=text(PlatformTexts.account("platform_behind",own));h.assertTrue(account.contains("watching me go"),"the account: "+account);}));
+    }
+
+    /** The station and the train in their own materials, and none of the stand-ins left; the exit's grille folds back under a hand. */
+    @GameTest(template="empty",batch="platform_materials",timeoutTicks=3000)
+    public static void theStationAndTheTrainAreLaidInTheirOwnMaterials(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->trainIn(h,f,s.thenExecute(()->p[0]=f.player("platform_materials",P)))
+            .thenExecute(()->{
+                h.assertTrue(mat(f,new BlockPos(5,1,0),"wall_tile")&&mat(f,new BlockPos(5,2,0),"band_tile")&&mat(f,new BlockPos(-5,1,PlatformSite.FAR_Z0-1),"wall_tile")&&mat(f,new BlockPos(0,-2,PlatformSite.NEAR_Z0),"wall_tile"),"tile and its band on the back walls, tile down the platform's face");
+                h.assertTrue(mat(f,new BlockPos(0,-1,-2),"floor")&&mat(f,new BlockPos(0,-1,PlatformSite.NEAR_Z0),"edge")&&mat(f,new BlockPos(0,-1,PlatformSite.FAR_Z1),"edge"),"paving and the safety edge");
+                h.assertTrue(mat(f,new BlockPos(0,PlatformSite.CEILING,-3),"ceiling_conduit")&&mat(f,new BlockPos(0,PlatformSite.CEILING,-8),"ceiling"),"the ceiling and its conduit");
+                h.assertTrue(mat(f,new BlockPos(15,0,-13),"tunnel_wall")&&mat(f,new BlockPos(15,2,-13),"tunnel_cables")&&mat(f,new BlockPos(15,PlatformSite.TRACK-1,-11),"ballast")&&mat(f,new BlockPos(15,PlatformSite.TRACK-1,-8),"ballast_ties"),"the tunnel's lining and cables, its ballast and sleepers");
+                h.assertTrue(mat(f,new BlockPos(24,PlatformSite.TRACK,-8),"tunnel_mouth")&&mat(f,new BlockPos(-23,1,-10),"tunnel_portal")&&at(f,new BlockPos(-23,PlatformSite.TRACK,-8)).isAir(),"a mouth at each end of the tunnel, open to the dark");
+                h.assertTrue(fitting(f,new BlockPos(0,PlatformSite.CEILING-1,-3),PlatformBlock.Kind.TUBE_LIGHT)&&PlatformSite.lit(at(f,new BlockPos(0,PlatformSite.CEILING-1,-3)))&&fitting(f,new BlockPos(15,PlatformSite.TRACK,-9),PlatformBlock.Kind.RAIL),"a lit tube over the platform, the rails");
+                h.assertTrue(fitting(f,PlatformSite.TIMETABLE,PlatformBlock.Kind.TIMETABLE)&&fitting(f,new BlockPos(0,2,PlatformSite.NEAR_Z1),PlatformBlock.Kind.NAME_SIGN)&&fitting(f,new BlockPos(-12,0,-1),PlatformBlock.Kind.BENCH)&&fitting(f,PlatformSite.BENCH,PlatformBlock.Kind.BENCH),"the timetable, the name plate, the benches");
+                h.assertTrue(at(f,new BlockPos(0,0,-17)).is(PlatformRegistry.STAIR_TREAD.get())&&mat(f,new BlockPos(0,-1,-18),"stair_concrete")&&mat(f,new BlockPos(-2,2,-20),"wall_tile"),"the exit stairs' treads, their concrete, their tiled walls");
+                int x0=PlatformSite.x0(2);
+                h.assertTrue(mat(f,new BlockPos(x0,1,PlatformSite.TRAIN_NEAR),"car_body")&&mat(f,new BlockPos(x0,0,PlatformSite.TRAIN_FAR),"car_stripe")&&at(f,new BlockPos(x0+2,1,PlatformSite.TRAIN_NEAR)).is(PlatformRegistry.CAR_WINDOW.get()),"the train's steel, its stripe, its windows");
+                h.assertTrue(mat(f,new BlockPos(x0+3,-1,PlatformSite.AISLE),"car_floor")&&mat(f,new BlockPos(x0+3,3,PlatformSite.AISLE),"car_roof")&&fitting(f,PlatformSite.lamps(2).get(0),PlatformBlock.Kind.CAR_LAMP)&&fitting(f,new BlockPos(x0,0,PlatformSite.TRAIN_NEAR-1),PlatformBlock.Kind.SEAT),"its floor, roof, lamps and seats");
+                for(var d:PlatformSite.doors())h.assertTrue(PlatformSite.isDoor(at(f,d))&&PlatformSite.upper(at(f,d.above()))&&!PlatformSite.upper(at(f,d)),"a sliding door at "+d);
+                h.assertTrue(at(f,new BlockPos(PlatformSite.TRAIN_X,1,PlatformSite.AISLE)).is(PlatformRegistry.CAR_WINDOW.get()),"the cab's window");
+                var old=List.of(Blocks.WHITE_TERRACOTTA,Blocks.GREEN_TERRACOTTA,Blocks.POLISHED_ANDESITE,Blocks.YELLOW_CONCRETE,Blocks.GRAVEL,Blocks.DEEPSLATE,Blocks.DEEPSLATE_TILES,
+                    Blocks.SEA_LANTERN,Blocks.TINTED_GLASS,Blocks.LIGHT_GRAY_CONCRETE,Blocks.RED_CONCRETE,Blocks.GRAY_CONCRETE,Blocks.GLASS_PANE,Blocks.SMOOTH_STONE,Blocks.RAIL,
+                    Blocks.LADDER,Blocks.STONE_BRICKS,Blocks.STONE_BRICK_STAIRS,Blocks.OAK_FENCE_GATE,Blocks.IRON_BARS,Blocks.SPRUCE_STAIRS);
+                var b=f.base(P);var l=f.level(P);
+                for(var at:BlockPos.betweenClosed(b.offset(PlatformSite.WEST,PlatformSite.BOTTOM,PlatformSite.NORTH),b.offset(PlatformSite.EAST,PlatformSite.TOP,PlatformSite.SOUTH))){var st=l.getBlockState(at);
+                    for(var o:old)if(st.is(o))h.fail("a stand-in "+o+" left at "+at.subtract(b));}
+                h.assertTrue(OtherPlatform.click(p[0],b,PlatformSite.GATE,f.own(p[0],P))&&PlatformSite.gateOpen(at(f,PlatformSite.GATE))&&PlatformSite.gateOpen(at(f,PlatformSite.GATE.east())),"the grille folds back");
+                h.assertTrue(OtherPlatform.click(p[0],b,PlatformSite.GATE.east(),f.own(p[0],P))&&!PlatformSite.gateOpen(at(f,PlatformSite.GATE))&&PlatformSite.gate(at(f,PlatformSite.GATE)),"and shuts again");}));
     }
 }

@@ -32,7 +32,7 @@ P = NS + 'block/other_platform/'
 STATION = 'ASHFORD'
 # The timetable's five turns, as OtherPlatform.TIMETABLE has them: the carriages whose near doors are open, the far door onto the
 # platform (carriage, side), the far door onto the track (carriage, side), the end door that is locked.
-TURNS = [((0, 4), (2, 1), (1, 0), 1), ((1, 3), (3, 0), (0, 1), 3), ((2, 4), (1, 1), (4, 0), 2), ((0, 3), (2, 0), (3, 1), 0),
+TURNS = [((0, 4), (2, 1), (0, 0), 1), ((1, 3), (3, 0), (0, 1), 3), ((2, 4), (1, 1), (4, 0), 2), ((0, 3), (2, 0), (4, 0), 0),
          ((1, 4), (1, 1), (4, 1), 3)]
 
 
@@ -1032,9 +1032,9 @@ STAGE_MAX = 4
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 NAMES = {'platform_fitting': 'Station Fitting', 'platform_wall_tile': 'Subway Tile', 'platform_band_tile': 'Tile Band',
          'platform_floor': 'Platform Paving', 'platform_edge': 'Platform Edge', 'platform_tunnel_wall': 'Tunnel Lining',
-         'platform_tunnel_cables': 'Tunnel Cable Run', 'platform_tunnel_portal': 'Tunnel Portal', 'platform_tunnel_mouth': 'Tunnel Dark',
+         'platform_tunnel_cables': 'Tunnel Cable Run', 'platform_tunnel_portal': 'Tunnel Portal', 'platform_tunnel_mouth': 'Tunnel Mouth',
          'platform_ceiling': 'Station Ceiling', 'platform_ceiling_conduit': 'Ceiling Conduit', 'platform_ballast': 'Track Ballast',
-         'platform_ballast_ties': 'Track Sleepers', 'platform_stair_concrete': 'Stair Concrete', 'platform_stair_tread': 'Stair Treads',
+         'platform_ballast_ties': 'Track Ties', 'platform_stair_concrete': 'Stair Concrete', 'platform_stair_tread': 'Station Stair Treads',
          'platform_car_body': 'Train Body', 'platform_car_stripe': 'Train Stripe', 'platform_car_floor': 'Train Floor',
          'platform_car_roof': 'Train Roof', 'platform_car_window': 'Train Window'}
 
