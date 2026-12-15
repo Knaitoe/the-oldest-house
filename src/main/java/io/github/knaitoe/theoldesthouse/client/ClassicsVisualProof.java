@@ -27,18 +27,49 @@ public final class ClassicsVisualProof extends Screen {
     private int frames,page;
     public ClassicsVisualProof(){super(Component.literal("The sitting and the pattern"));}
     private static float lowest(ModelPart part){float[] low={-Float.MAX_VALUE};part.visit(new PoseStack(),(pose,path,index,cube)->{for(float x:new float[]{cube.minX,cube.maxX})for(float y:new float[]{cube.minY,cube.maxY})for(float z:new float[]{cube.minZ,cube.maxZ})low[0]=Math.max(low[0],pose.pose().transformPosition(new Vector3f(x/16,y/16,z/16)).y);});return low[0];}
+    /** Test the front and back edges of both shins in the actual dress coordinate system. */
+    private static void checkHem(SeanceRenderers.FamilyModel model,int role,int frame){
+        var dress=model.body.getChild("skirt");
+        if(!dress.visible)return;
+        var drape=new PoseStack();
+        model.body.translateAndRotate(drape);
+        dress.translateAndRotate(drape);
+        var toDress=new org.joml.Matrix4f(drape.last().pose()).invert();
+        for(var leg:new ModelPart[]{model.leftLeg,model.rightLeg}){
+            var shin=new PoseStack();
+            leg.translateAndRotate(shin);
+            leg.getChild("knee").translateAndRotate(shin);
+            for(float x:new float[]{-2,2})for(float z:new float[]{-2,2})for(float h:new float[]{0,2,3,4}){
+                var corner=new Vector3f(x/16F,h/16F,z/16F).mulPosition(shin.last().pose()).mulPosition(toDress).mul(16F);
+                if(corner.y<22&&Math.abs(corner.z)>3.2F)
+                    throw new IllegalStateException("A shin crossed the dress at "+role+"/"+frame);
+            }
+        }
+    }
     @Override protected void init(){
         var mc=Minecraft.getInstance();for(int role=0;role<4;role++){var model=new SeanceRenderers.FamilyModel(mc.getEntityModels().bakeLayer(SeanceRenderers.LAYER));model.young=false;model.pose(role,true,false,0);
             for(var leg:new ModelPart[]{model.leftLeg,model.rightLeg})if(lowest(leg)<1.20F||lowest(leg)>1.30F)throw new IllegalStateException("The actual seated shin must hang down from the knee, not point straight at the table: "+lowest(leg));
             model.pose(role,false,true,0);if(model.leftKnee.xRot!=0||model.rightKnee.xRot!=0||model.leftKnee.yScale!=1||model.rightKnee.yScale!=1)throw new IllegalStateException("The original fleeing family retains its seated knee transform");
+            for(int frame=0;frame<96;frame++){
+                HumanoidMotion.reset(model);
+                float phase=frame*(float)(Math.PI/24);
+                model.flight(role,true,frame,role,new HumanoidMotion.Motion(phase,frame<48?.65F:1F,frame>=48));
+                checkHem(model,role,frame);
+                float floor=Math.max(lowest(model.leftLeg),lowest(model.rightLeg));
+                if(!Float.isFinite(floor)||Math.abs(floor-1.5F)>.001F)
+                    throw new IllegalStateException("The fleeing family's planted shoe lost the floor at "+role+"/"+frame);
+                if(model.leftArm.xRot>-.76F||model.rightArm.xRot>-.56F)
+                    throw new IllegalStateException("An arm swing displaced the family's defensive pose");
+            }
         }
     }
     @Override public void renderBackground(GuiGraphics graphics,int x,int y,float delta){}
     @Override public void render(GuiGraphics g,int x,int y,float delta){
         var mc=Minecraft.getInstance();g.fill(0,0,width,height,0xFF27231E);g.drawString(font,"Native séance / "+POSES[page/4]+" / "+VIEWS[page%4]+" / veil, skirts, cuffs and lap poses",12,9,0xFFE8DDC5,false);g.flush();
         for(int i=0;i<4;i++){
-            var model=new SeanceRenderers.FamilyModel(mc.getEntityModels().bakeLayer(SeanceRenderers.LAYER));model.young=false;model.pose(i,page/4==0,page/4==1,frames);
-            if(page/4==1){model.leftLeg.xRot=(float)Math.cos(frames*.66F)*.5F;model.rightLeg.xRot=-model.leftLeg.xRot;if(i==3){HumanoidMotion.gait(model,frames*.4F,.6F,true);HumanoidMotion.connect(model);}}
+            var model=new SeanceRenderers.FamilyModel(mc.getEntityModels().bakeLayer(SeanceRenderers.LAYER));model.young=false;
+            if(page/4==1)model.flight(i,true,frames,i,new HumanoidMotion.Motion(frames*.4F,1F,true));
+            else model.pose(i,page/4==0,false,frames);
             var pose=g.pose();var buffers=mc.renderBuffers().bufferSource();float size=65*(i==3?.72F:1),cx=70+i*(width-45)/4F,floor=45+65*.52F+1.5F*65,yaw=new float[]{180,90,0,145}[page%4];int light=page%4==3?LightTexture.pack(7,0):LightTexture.FULL_BRIGHT;
             var chair=HouseBlocks.HOUSEHOLD_FURNITURE.get().defaultBlockState().setValue(HouseholdFurnitureBlock.KIND,HouseholdFurnitureBlock.Kind.CANE_CHAIR).setValue(HouseholdFurnitureBlock.FACING,Direction.NORTH);
             pose.pushPose();pose.translate(cx,floor,180);pose.scale(65,-65,65);pose.mulPose(Axis.YP.rotationDegrees(yaw));pose.translate(-.5,0,page/4==0?-.5:.4);mc.getBlockRenderer().renderSingleBlock(chair,pose,buffers,light,OverlayTexture.NO_OVERLAY);buffers.endBatch();pose.popPose();

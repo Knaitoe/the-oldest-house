@@ -42,18 +42,51 @@ public final class SeanceRenderers {
         }
         @Override public void setupAnim(SeanceActor actor,float walk,float amount,float time,float yaw,float pitch){
             HumanoidMotion.reset(this);super.setupAnim(actor,walk,amount,time,yaw,pitch);
-            if(actor.role()!=3){pose(actor.role(),actor.seated(),actor.afraid(),time);return;}
-            var motion=HumanoidMotion.sample(actor,time-actor.tickCount);
-            if(!actor.seated())HumanoidMotion.gait(this,motion);
-            // Her feet can keep moving while she shields herself. Let the arms settle on the table at rest.
+            if(actor.seated()||(actor.role()!=3&&!actor.afraid())){
+                pose(actor.role(),actor.seated(),actor.afraid(),time);
+                if(actor.role()==3){
+                    body.yRot+=.025F*(float)Math.sin(time*.04F+actor.getId());
+                    HumanoidMotion.connect(this);
+                }
+                return;
+            }
+            flight(actor.role(),actor.afraid(),time,actor.getId(),HumanoidMotion.sample(actor,time-actor.tickCount));
+        }
+        /** The same flight is sampled by the client proof, including the turn away from the table. */
+        void flight(int role,boolean afraid,float time,int seed,HumanoidMotion.Motion motion){
+            HumanoidMotion.gait(this,motion);
             float swing=leftArm.xRot;
-            pose(3,actor.seated(),actor.afraid(),time);
-            if(!actor.seated()&&!actor.afraid()){
+            pose(role,false,afraid,time);
+            if(!afraid){
                 float rest=1-motion.amount();
                 leftArm.xRot=swing+leftArm.xRot*rest;
                 rightArm.xRot=-swing+rightArm.xRot*rest;
             }
-            body.yRot+=.025F*(float)Math.sin(time*.04F+actor.getId());HumanoidMotion.connect(this);
+            if(role==3)body.yRot+=.025F*(float)Math.sin(time*.04F+seed);
+
+            // The dress hangs from the hips. A full running stride through a rigid ankle-length
+            // skirt used to put both knees outside it. Let the folds open for shorter steps.
+            float strength=motion.amount(),phase=motion.phase();
+            if(skirt.visible){
+                float pitch=body.xRot;
+                skirt.xRot=-pitch;
+                skirt.setPos(0,12*(1-(float)Math.cos(pitch)),12*(float)Math.sin(pitch));
+                skirt.zScale=1+.5F*strength;
+                skirt.yScale=1-.035F*strength;
+                leftLeg.xRot=-(float)Math.cos(phase)*strength*(.18F+.045F*motion.runWeight());
+                rightLeg.xRot=-leftLeg.xRot;
+            }else{
+                leftLeg.xRot*=.63F;
+                rightLeg.xRot*=.63F;
+            }
+            float lift=(float)Math.sin(phase)*strength*(skirt.visible?.95F:1.6F);
+            plant(leftLeg,Math.max(0,-lift));
+            plant(rightLeg,Math.max(0,lift));
+            HumanoidMotion.connect(this);
+        }
+        private static void plant(ModelPart leg,float lift){
+            // The lower edge of a tilted four-pixel shoe lands before its centre.
+            leg.y=24-12*(float)Math.cos(leg.xRot)-2*Math.abs((float)Math.sin(leg.xRot))-lift;
         }
     }
     private static final class FamilyRenderer extends MobRenderer<SeanceActor,FamilyModel> {
