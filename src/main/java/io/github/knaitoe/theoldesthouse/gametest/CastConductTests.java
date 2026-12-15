@@ -378,7 +378,7 @@ public final class CastConductTests {
             };
             verdict=()->{
                 h.assertTrue(came[0]>=1&&went[0]>=1,"somebody came in and sat down, and somebody finished and went, in "+TICKS+" ticks: came "+came[0]+", went "+went[0]);
-                h.assertTrue(opened[0]>=2,"the kitchen's door opened for them coming and going: "+opened[0]+" times (came "+came[0]+", went "+went[0]+", door "+f.in.getBlockState(b.offset(0,0,1))+", open now "+KitchenVisitors.doorOpen(f.in,b)+")");
+                h.assertTrue(opened[0]>=2,"the kitchen's door opened for them coming and going: "+opened[0]+" times (came "+came[0]+", went "+went[0]+", door "+f.in.getBlockState(b.offset(0,0,1))+", open now "+KitchenVisitors.doorOpen(f.in,b)+", in the doorway "+f.in.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class,new net.minecraft.world.phys.AABB(b).inflate(3)).stream().map(q->q.getGameProfile().getName()+"@"+q.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(b))).toList()+")");
                 h.assertTrue(went[0]<came[0]||!KitchenVisitors.doorOpen(f.in,b)||KitchenVisitors.current(f.in)!=null,"and is shut behind whoever has gone");
             };
             throughTheDoor(f,p,b);
