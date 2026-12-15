@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * sitting room to the east (the sofa, a lamp); the stairs up beyond the sitting room, the cupboard under them (its door in the sitting
  * room's north wall); the cellar door at the hall's north end.</li>
  * <li><b>Upstairs</b> (standing at y 5): the landing along the top of the stairs (the laundry basket, the landing light, a window at
- * its west end), the bathroom (the bath), Bea's room (her bed, her lamp, the wardrobe).</li>
+ * its west end), the bathroom (the bath), Bea's room (her bed, her lamp, the wardrobe), its door at the head of the stairs.</li>
  * <li><b>The cellar</b> (standing at y -5), down a narrow stair from the cellar door: the blanket chest under a bare bulb.</li>
  * </ul>
  */
@@ -72,7 +73,7 @@ public final class SitterSite {
     /** The doors, each hung in its doorway and facing the side it is come at from, opening away from it. */
     public enum Door {
         KITCHEN(new BlockPos(-2,0,-6),Direction.EAST,Room.KITCHEN),SITTING(new BlockPos(2,0,-5),Direction.WEST,Room.SITTING),CELLAR(new BlockPos(0,0,-13),Direction.SOUTH,Room.CELLAR),
-        CUPBOARD(new BlockPos(6,0,-9),Direction.SOUTH,Room.CUPBOARD),BATHROOM(new BlockPos(-6,5,-9),Direction.NORTH,Room.BATHROOM),BEDROOM(new BlockPos(4,5,-9),Direction.NORTH,Room.BEDROOM);
+        CUPBOARD(new BlockPos(6,0,-9),Direction.SOUTH,Room.CUPBOARD),BATHROOM(new BlockPos(-6,5,-9),Direction.NORTH,Room.BATHROOM),BEDROOM(new BlockPos(8,5,-9),Direction.NORTH,Room.BEDROOM);
         public final BlockPos at;public final Direction facing;public final Room room;Door(BlockPos at,Direction f,Room r){this.at=at;facing=f;room=r;}
         public static @Nullable Door of(Room r){for(var d:values())if(d.room==r)return d;return null;}
         public static @Nullable Door at(BlockPos rel){for(var d:values())if(d.at.equals(rel)||d.at.above().equals(rel))return d;return null;}
@@ -111,8 +112,9 @@ public final class SitterSite {
         }
         box(l,b,5,0,-11,7,1,-10,AIR);box(l,b,5,-1,-11,7,-1,-10,mat("boards"));box(l,b,8,0,-11,8,3,-10,mat("paper"));
         box(l,b,8,4,-11,9,4,-10,mat("runner"));
-        // A banister down the open side of the landing, where the stairs come up.
-        for(int z=-11;z<=-10;z++)set(l,b,2,5,z,RAIL);
+        // A banister down the open side of the landing, and along the stairwell where the landing looks down more than a step.
+        set(l,b,2,5,-10,RAIL.setValue(CrossCollisionBlock.NORTH,true));set(l,b,2,5,-11,RAIL.setValue(CrossCollisionBlock.SOUTH,true).setValue(CrossCollisionBlock.EAST,true));
+        for(int x=3;x<=5;x++)set(l,b,x,5,-11,RAIL.setValue(CrossCollisionBlock.WEST,true).setValue(CrossCollisionBlock.EAST,x<5));
         // The cellar stair, narrow, under the cellar door.
         for(int i=0;i<5;i++){int z=-14-i,y=-1-i;
             set(l,b,0,y,z,ColdRegistry.STEPS.get().defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH));box(l,b,0,y+1,z,0,y+3,z,AIR);}
