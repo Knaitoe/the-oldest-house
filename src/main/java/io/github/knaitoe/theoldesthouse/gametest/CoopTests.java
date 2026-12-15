@@ -35,6 +35,11 @@ public final class CoopTests {
     @AfterBatch(batch="coop_clap158") public static void clapCopiesDone(ServerLevel l){SceneInstances.fixtureCap(null);HideAndClap.clearAll();SceneInstances.clear();close();}
     @AfterBatch(batch="coop_together162") public static void togetherDone(ServerLevel l){close();}
     @AfterBatch(batch="coop_vault162") public static void vaultDone(ServerLevel l){close();}
+    // Every batch puts its readers away after it: a fixture left open keeps its players on the server, standing in the halls the
+    // later suites use (three of them at the straight hall's far door, where Johnny is to stand), and its held doors held.
+    @AfterBatch(batch="coop_halls400") public static void hallsDone(ServerLevel l){close();}
+    @AfterBatch(batch="coop_anchor402") public static void anchorDone(ServerLevel l){close();}
+    @AfterBatch(batch="coop_cover162") public static void coverDone(ServerLevel l){close();}
     private static final LabyrinthPlace SCENE=LabyrinthPlace.HILL_NURSERY;
     private static ServerPlayer player(GameTestHelper h,LiteraryTests.Fixture f,String name){var p=NativeTestPlayers.survival(h,name);f.players.add(p);return p;}
     private static void at(ServerPlayer p,ServerLevel l,BlockPos at){p.stopRiding();p.teleportTo(l,at.getX()+.5,at.getY(),at.getZ()+.5,180,0);p.setDeltaMovement(Vec3.ZERO);p.connection.resetPosition();p.hasChangedDimension();p.resetFallDistance();}

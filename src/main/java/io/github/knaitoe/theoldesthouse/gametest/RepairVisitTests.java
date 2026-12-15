@@ -65,6 +65,7 @@ public final class RepairVisitTests {
     @AfterBatch(batch="repair_visit_doors_stick") public static void done4(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_stopcock") public static void done5(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_kept_mending") public static void done6(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_beats") public static void done7(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_after_off") public static void done7(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_heard") public static void done8(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_carry") public static void done9(ServerLevel l){close();}
