@@ -33,10 +33,30 @@ public final class RhythmTests {
             h.assertTrue(ExpeditionRhythm.pending(d,id)&&!ExpeditionRhythm.pending(d,peer)&&WitnessAccount.count(d,peer)==0,"credit and the calm deal belong to the resolver only");
             LabyrinthDealer.arriveAt(d,id,LabyrinthPlace.CROSS_HALL,salt);
             var choices=map(d,id,LabyrinthPlace.CROSS_HALL);h.assertTrue(!choices.isEmpty()&&!ExpeditionRhythm.pending(d,id),"one successful fresh deal consumes the breather");
-            for(var name:choices.values()){var p=LabyrinthPlace.byId(name);h.assertTrue((LabyrinthPacing.ordinary(p)||LabyrinthPacing.quiet(p))&&!LabyrinthPacing.physicalTrial(p)&&!LabyrinthPacing.anomaly(p),"every new choice is calm: "+name);}
+            h.assertTrue(new HashSet<>(choices.values()).size()==choices.size(),"a fresh junction offers different calm destinations when there are enough");
+            for(var name:choices.values()){var p=LabyrinthPlace.byId(name);
+                h.assertFalse(YardStretch.place(p),"a recovery door indoors cannot skip the back porch");h.assertTrue((LabyrinthPacing.ordinary(p)||LabyrinthPacing.quiet(p))&&!LabyrinthPacing.physicalTrial(p)&&!LabyrinthPacing.anomaly(p),"every new choice is calm: "+name);}
             h.assertTrue(choices.values().stream().map(LabyrinthPlace::byId).anyMatch(LabyrinthPacing::quiet),"one choice is a real quiet room");
             h.assertTrue(!WitnessAccount.resolve(d,id,WitnessAccount.Story.CLAP,"again")&&!ExpeditionRhythm.pending(d,id),"replaying credit cannot bank another breather");
         }h.succeed();
+    }
+    @GameTest(template="empty")
+    public static void anIndoorScentWaitsThroughARealYardStoryDeal(GameTestHelper h){
+        var d=routes();var id=UUID.randomUUID();depth(d,id,12);
+        d.visit(id,LabyrinthPlace.YARD_TURNAROUND);
+        d.setDryDeals(id,100);
+        var target=LabyrinthPlace.FLOORBOARDS;
+        h.assertTrue(Scents.giveStory(d,id,target)==Scents.Taken.STORY,"take a named indoor scent");
+        var outside=new LabyrinthData.Door("yard_search",HouseDimensions.OUTSIDE,new BlockPos(0,80,-8),Direction.NORTH,LabyrinthData.DEALT,false);
+        LabyrinthDealer.deal(d,id,List.of(outside),LabyrinthPlace.YARD_DITCH,RandomSource.create(7291));
+        var story=d.deal(id,outside);
+        h.assertTrue(story!=null&&YardStretch.STORIES.contains(LabyrinthPlace.byId(story.place()))&&!story.bark(),"normal outdoor roll sticks to a yard story");
+        h.assertTrue(d.hillaryScent(id)&&Scents.place(d,id)==target,"the search survives the yard");
+        var inside=new LabyrinthData.Door("indoor_search",HouseDimensions.INTERIOR,new BlockPos(0,80,-12),Direction.NORTH,LabyrinthData.DEALT,false);
+        LabyrinthDealer.deal(d,id,List.of(inside),LabyrinthPlace.STONE_GALLERY,RandomSource.create(7292));
+        var found=d.deal(id,inside);
+        h.assertTrue(found!=null&&found.bark()&&found.place().equals(target.id()),"the next indoor door leads to the named story");
+        h.assertTrue(!d.hillaryScent(id)&&Scents.place(d,id)==null,"spend the scent once");h.succeed();
     }
     @GameTest(template="empty")
     public static void pendingBreatherSurvivesReloadAndNeverRedrawsKnownRoutes(GameTestHelper h){

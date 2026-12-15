@@ -32,19 +32,35 @@ public final class ExpeditionRhythm {
     public static boolean deal(LabyrinthData data,UUID player,List<LabyrinthData.Door> doors,LabyrinthPlace here,RandomSource random){
         var calm=new java.util.ArrayList<>(LabyrinthDealer.grayAvailable(data,player).stream()
                 .filter(p->p!=here&&(LabyrinthPacing.ordinary(p)||LabyrinthPacing.quiet(p)))
-                .filter(LabyrinthDealer::onward).filter(p->LabyrinthDealer.grayWeight(p,data.returnDepth(player))>0).toList());
+                .filter(LabyrinthDealer::onward).filter(p->LabyrinthDealer.grayWeight(p,data.returnDepth(player))>0).distinct().toList());
         // 0.4.800: not the halls the reader has just been through (LabyrinthDealer.unrepeated).
+        YardStretch.fit(calm,data,player,here);
         LabyrinthDealer.unrepeated(calm,data,player);
         if(calm.isEmpty())return false;
-        var quiet=calm.stream().filter(LabyrinthPacing::quiet).toList();
-        var ordinary=calm.stream().filter(LabyrinthPacing::ordinary).toList();
-        var shortHalls=ordinary.stream().filter(p->p.room().maxZ()-p.room().minZ()<=30).toList();
-        if(!shortHalls.isEmpty())ordinary=shortHalls;
+        // Spend every eligible destination once before reusing it. A small pool must still fill every exit.
+        var left=new ArrayList<>(calm);
         for(int i=0;i<doors.size();i++){
-            var pool=i==0&&!quiet.isEmpty()?quiet:ordinary.isEmpty()?calm:ordinary;
-            var next=pool.get(random.nextInt(pool.size()));data.deal(player,doors.get(i),next.id(),false,false);
+            if(left.isEmpty())left.addAll(calm);
+            var pool=recoveryChoices(left,i==0);
+            var next=pool.get(random.nextInt(pool.size()));
+            left.remove(next);
+            data.deal(player,doors.get(i),next.id(),false,false);
         }
         return true;
+    }
+    private static List<LabyrinthPlace> recoveryChoices(List<LabyrinthPlace> left,boolean first){
+        if(first){
+            var quiet=left.stream().filter(LabyrinthPacing::quiet).toList();
+            if(!quiet.isEmpty())return quiet;
+        }
+        var ordinary=left.stream().filter(LabyrinthPacing::ordinary).toList();
+        if(ordinary.isEmpty())return left;
+        var shortHalls=ordinary.stream().filter(p->p.room().maxZ()-p.room().minZ()<=30).toList();
+        if(shortHalls.isEmpty())return ordinary;
+        // A short plan can hide a long staircase. Prefer a route with at least one level way out.
+        var level=shortHalls.stream().filter(p->p.doors().stream()
+                .anyMatch(d->LabyrinthData.DEALT.equals(d.destination())&&d.rel().getY()==0)).toList();
+        return level.isEmpty()?shortHalls:level;
     }
     /** The first truthful retreat explanation is saved, and cannot appear during a commitment. */
     public static boolean offerRetreat(ServerPlayer p,LabyrinthPlace place,LabyrinthData.Door entry){
