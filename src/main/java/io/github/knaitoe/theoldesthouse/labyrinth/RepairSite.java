@@ -43,7 +43,7 @@ public final class RepairSite {
         boolean holds(int x,int y,int z){return x>=x0&&x<=x1&&y>=y0&&y<=y1&&z>=z0&&z<=z1;}
     }
     public static final Area FRONT=new Area("front room",-5,0,-7,1,2,-1),NOOK=new Area("front room",2,0,-7,3,2,-6),
-        KITCHEN=new Area("kitchen",-5,0,-14,3,2,-9),YARD=new Area("yard",-5,0,-23,3,8,-16),
+        KITCHEN=new Area("kitchen",-5,0,-14,3,2,-9),YARD=new Area("yard",-5,0,-23,3,8,-17),
         STAIR=new Area("stair",2,0,-5,3,6,-1),LANDING=new Area("landing",2,4,-14,3,6,-6),
         FRONT_BEDROOM=new Area("front bedroom",-5,4,-7,0,6,-1),BATHROOM=new Area("bathroom",-2,4,-11,0,6,-9),
         BOX_ROOM=new Area("box room",-5,4,-14,0,6,-13),CRAWL=new Area("crawl space",-5,-3,-17,3,-3,-1);
@@ -51,7 +51,10 @@ public final class RepairSite {
     /** Whether a position is in the house above ground, or in the crawl space, or anywhere of the place's at all. */
     public static boolean indoors(Vec3 r){for(var a:ROOMS)if(a.contains(r))return true;return false;}
     public static boolean under(Vec3 r){return r.x>=CRAWL.x0()&&r.x<CRAWL.x1()+1&&r.z>=CRAWL.z0()&&r.z<CRAWL.z1()+1&&r.y>=-3.01&&r.y<-1;}
-    /** The doors: the kitchen's off the front room, the back door, the front bedroom's, the bathroom's and the box room's off the landing. */
+    /**
+     * The doors: the kitchen's off the front room, the back door, the front bedroom's, the bathroom's and the box room's off the landing.
+     * The back wall is two thick, papered inside and brick to the yard; the back door stands in its inner course.
+     */
     public static final BlockPos KITCHEN_DOOR=new BlockPos(-1,0,-8),BACK_DOOR=new BlockPos(0,0,-15),BEDROOM_DOOR=new BlockPos(1,4,-6),
         BATH_DOOR=new BlockPos(1,4,-10),BOX_DOOR=new BlockPos(1,4,-13);
     public static final List<BlockPos> DOORS=List.of(KITCHEN_DOOR,BACK_DOOR,BEDROOM_DOOR,BATH_DOOR,BOX_DOOR);
@@ -77,21 +80,27 @@ public final class RepairSite {
     public static final BlockPos SKIRTING=new BlockPos(-2,4,-8),STAIN_FROM=new BlockPos(-2,5,-8);
     /** The bed in the front bedroom, its head and foot, and where dinner goes on it. */
     public static final BlockPos BED_HEAD=new BlockPos(-5,4,-3),BED_FOOT=new BlockPos(-4,4,-3),BED_TRAY=new BlockPos(-4,5,-3);
-    public static final BlockPos BOX_HEAD=new BlockPos(-5,4,-14),BOX_FOOT=new BlockPos(-4,4,-14);
+    public static final BlockPos BOX_HEAD=new BlockPos(-5,4,-14),BOX_FOOT=new BlockPos(-4,4,-14),DRESSER=new BlockPos(-5,4,-6);
     /** The landing's top board, at the stair's head, over the stop valve; where dinner goes on the landing. */
     public static final BlockPos BOARD=new BlockPos(2,3,-6),LANDING_TRAY=new BlockPos(3,4,-11);
     /** Where the landing's plaster comes down once it sags: half a block lower over these. */
     public static final List<BlockPos> LOW_CEILING=List.of(new BlockPos(2,5,-8),new BlockPos(3,5,-8),new BlockPos(2,5,-9),new BlockPos(3,5,-9),new BlockPos(2,5,-10),new BlockPos(3,5,-10));
     /** The coal hole's hatch in the yard, the ladder under it, and the stopcock under the front step. */
     public static final BlockPos HATCH=new BlockPos(2,-1,-17),STOPCOCK=new BlockPos(0,-3,-1);
+    /** A little street light let in by the front step's grating, beside the stopcock; the yard's bin. */
+    public static final BlockPos GRATING_LIGHT=new BlockPos(1,-3,-1),BIN=new BlockPos(-3,0,-17);
     /** The way on: the yard's back gate. */
     public static final BlockPos ONWARD=new BlockPos(-2,0,-24);
     /** Where the resident keeps with dinner in each of its places: the kitchen, the front room, the landing, the front bedroom. */
     public static final BlockPos[] RESIDENT={new BlockPos(-3,0,-12),new BlockPos(-4,0,-5),new BlockPos(2,4,-12),new BlockPos(-2,4,-3)};
-    /** The ways between those places, each a run of points walked straight from one to the next. */
+    /**
+     * The ways between those places, each a run of points walked straight from one to the next: round the kitchen table and its chair and
+     * the front room's low table, and up the stair tread by tread.
+     */
     public static final Vec3[][] CARRY={
-        {new Vec3(-2.5,0,-11.5),new Vec3(-.5,0,-9.5),new Vec3(-.5,0,-6.5),new Vec3(-3.5,0,-4.5)},
-        {new Vec3(-3.5,0,-4.5),new Vec3(-.5,0,-.5),new Vec3(2.5,0,-.5),new Vec3(2.5,4,-5.5),new Vec3(2.5,4,-11.5)},
+        {new Vec3(-2.5,0,-11.5),new Vec3(-2.5,0,-9.5),new Vec3(-.5,0,-9.5),new Vec3(-.5,0,-6.5),new Vec3(-3.5,0,-4.5)},
+        {new Vec3(-3.5,0,-4.5),new Vec3(-1.5,0,-4.5),new Vec3(-.5,0,-.5),new Vec3(2.5,0,-.5),new Vec3(2.5,1,-1.5),new Vec3(2.5,2,-2.5),new Vec3(2.5,3,-3.5),new Vec3(2.5,4,-4.5),
+            new Vec3(2.5,4,-5.5),new Vec3(2.5,4,-11.5)},
         {new Vec3(2.5,4,-11.5),new Vec3(2.5,4,-5.5),new Vec3(-.5,4,-5.5),new Vec3(-1.5,4,-3.5)}};
 
     /** The floor cells of the kitchen the puddle spreads over, nearest the drip first. */
@@ -145,7 +154,7 @@ public final class RepairSite {
             for(int x=a.x0()-1;x<=a.x1()+1;x++)for(int z=a.z0()-1;z<=a.z1()+1;z++)for(int y=a.y0()-1;y<=a.y1()+1;y++){
                 if(open(x,y,z))continue;
                 boolean over=x>=a.x0()&&x<=a.x1()&&z>=a.z0()&&z<=a.z1();
-                if(pass==0&&y>=a.y0()&&y<=a.y1()&&z!=-15)set(l,b,x,y,z,mat("paper"));
+                if(pass==0&&y>=a.y0()&&y<=a.y1())set(l,b,x,y,z,mat("paper"));
                 if(pass==1&&over&&y==a.y0()-1)set(l,b,x,y,z,a==KITCHEN?mat("lino"):a==LANDING?mat("runner"):mat("boards"));
                 if(pass==2&&over&&y==a.y1()+1)set(l,b,x,y,z,mat("plaster"));
             }
@@ -177,16 +186,21 @@ public final class RepairSite {
     /** The yard: flags underfoot, its walls, the coal hole's hatch, the back gate's place, a lantern either side. */
     private static void yard(ServerLevel l,BlockPos b){
         box(l,b,-6,-1,-24,4,-1,-16,mat("flags"));
-        box(l,b,-6,0,-24,-6,2,-16,mat("brick"));box(l,b,4,0,-24,4,2,-16,mat("brick"));box(l,b,-6,0,-24,4,2,-24,mat("brick"));
+        box(l,b,-6,0,-24,-6,2,-17,mat("brick"));box(l,b,4,0,-24,4,2,-17,mat("brick"));box(l,b,-6,0,-24,4,2,-24,mat("brick"));
+        set(l,b,BACK_DOOR.north(),AIR);set(l,b,BACK_DOOR.north().above(),AIR);
         set(l,b,HATCH,Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING,S).setValue(TrapDoorBlock.HALF,Half.TOP).setValue(TrapDoorBlock.OPEN,false));
         set(l,b,-4,0,-22,Blocks.LANTERN.defaultBlockState());set(l,b,3,0,-21,Blocks.LANTERN.defaultBlockState());
-        set(l,b,-3,0,-17,Blocks.COMPOSTER.defaultBlockState());
+        set(l,b,BIN,Blocks.COMPOSTER.defaultBlockState());
     }
-    /** Under the floor: earth below, the joists (half a block) overhead, the shaft down from the coal hole with its ladder, the main. */
+    /**
+     * Under the floor: earth below, the joists (half a block) overhead every other row with the boards showing between them, the shaft
+     * down from the coal hole with its ladder, the main, and a little light from the front step's grating.
+     */
     private static void crawl(ServerLevel l,BlockPos b){
         air(l,b,CRAWL);
         var joist=Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP);
-        for(int x=CRAWL.x0();x<=CRAWL.x1();x++)for(int z=CRAWL.z0();z<=CRAWL.z1();z++)set(l,b,x,-2,z,joist);
+        for(int x=CRAWL.x0();x<=CRAWL.x1();x++)for(int z=CRAWL.z0();z<=CRAWL.z1();z++)set(l,b,x,-2,z,(z&1)==0||z==CRAWL.z0()?joist:AIR);
+        set(l,b,GRATING_LIGHT,Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL,5));
         for(int y=-3;y<=-2;y++)set(l,b,HATCH.getX(),y,HATCH.getZ(),Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,S));
         set(l,b,HATCH.getX(),-2,HATCH.getZ()+1,joist);
         for(int z=-2;z>=-16;z--)set(l,b,-5,-3,z,Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS,Direction.Axis.Z));
@@ -211,7 +225,7 @@ public final class RepairSite {
         set(l,b,TAP,fit(Kind.TAP,S,0));
         set(l,b,BED_HEAD,ColdBlock.of(ColdBlock.Kind.BED,E,0));set(l,b,BED_FOOT,ColdBlock.of(ColdBlock.Kind.BED,E,1));
         set(l,b,BOX_HEAD,ColdBlock.of(ColdBlock.Kind.BED,E,0));set(l,b,BOX_FOOT,ColdBlock.of(ColdBlock.Kind.BED,E,1));
-        set(l,b,-5,4,-6,cold(ColdBlock.Kind.DRESSER,E));
+        set(l,b,DRESSER,cold(ColdBlock.Kind.DRESSER,E));
         set(l,b,-2,6,-4,cold(ColdBlock.Kind.BULB,N));set(l,b,3,6,-10,cold(ColdBlock.Kind.BULB,N));set(l,b,-1,6,-10,cold(ColdBlock.Kind.BULB,N));set(l,b,-3,6,-13,cold(ColdBlock.Kind.BULB,N));
     }
     /** Every fitting put back as it was built, the doors shut, the chair back in the way and the landing's plaster up. */

@@ -95,3 +95,20 @@ the onward door in the yard.
 `RepairVisitTests`: the wiring and depth, the house built whole, the repair person and the helper, every repair moving the water on with
 dinner ahead of it and the house put back, the swollen doors, the stopcock ending it for two readers with the towel wrung, kept
 mending, and the tenant's moments with the house heard on their floor and holding up nothing. Each was seen to fail with its behavior switched off. The group, cast and together sweeps have a Repair Visit case.
+
+## Changes, December 15
+
+- Kept mending now comes only in the front doorway itself. Coming down the stair and crossing the hall is not leaving. "Further in"
+  means the kitchen, upstairs, the yard or the crawl space; the front room no longer counts.
+- A reader who comes in on their own after the main was turned finds the house put back, with the water running, and is the repair
+  person, not a helper. One who comes in while others are still inside has their ending at the stopcock.
+- The job sheet no longer names the stopcock. The tenant says the last one they sent "went straight out the back".
+- The tenant holds dinner while carrying it and stoops under the landing's low plaster. Their ways go round the kitchen table, its
+  chair and the low table, and up the stair tread by tread. A way blocked for ten seconds sets dinner out all the same; there is no
+  way round by the yard.
+- Once the water is off, the tenant waits downstairs in the front room. A hand on dinner where it was laid last sits the reader down
+  to it ("There. Eat it while it's warm."), and the account says so.
+- The sink, stove, dresser, beds, hooks and bin answer a hand. The hooks hold a spare towel, from the same three as the tenant's.
+- Nothing tagged as the house's (the towel, the broom) leaves with a reader.
+- The crawl space has joists every other row, faint drips, and a little light by the stopcock. The back wall is two thick, so the
+  kitchen and box room are papered and the yard side is brick.

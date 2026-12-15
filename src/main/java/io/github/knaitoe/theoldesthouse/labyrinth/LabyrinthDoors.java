@@ -617,6 +617,7 @@ public final class LabyrinthDoors {
         if (place == LabyrinthPlace.HARRIGAN) HarriganVignette.onDepart(player);
         if (place == LabyrinthPlace.HIDE_AND_CLAP) HideAndClap.departBeforeStarting(player);
         if (place == LabyrinthPlace.SHALLOWS) Shallows.onDepart(player);
+        if (place == LabyrinthPlace.REPAIR_VISIT) RepairVisit.depart(player);
         if (place == LabyrinthPlace.PHONE_CANOE) PhoneCanoe.interrupt(player);
         if (place == LabyrinthPlace.GOATMAN) GoatmanVignette.depart(player);
         if (place == LabyrinthPlace.TED_CAVER) CaverVignette.depart(player);
