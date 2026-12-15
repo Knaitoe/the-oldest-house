@@ -54,14 +54,18 @@ public final class NightclubRenderers {
         public void preview(int slot,float time){preview(slot,time,0);}
         public void preview(int slot,float time,float despair){for(var part:new ModelPart[]{head,hat,body,leftArm,rightArm,leftLeg,rightLeg})part.getAllParts().forEach(ModelPart::resetPose);young=false;crouching=false;riding=false;pose(slot,time,1-Math.min(1,despair*1.4F));morph(despair,time);}
         private void morph(float despair,float time){
-            if(despair<=0)return;
-            float lean=.5F*despair;body.xRot=lean;body.y+=12*(1-(float)Math.cos(lean));body.z-=12*(float)Math.sin(lean);
+            if(despair<=0&&body.xRot==0)return;
+            // Keep the remaining dance bob in all three pivots as the music fades.
+            float lean=net.minecraft.util.Mth.lerp(despair,body.xRot,.5F);
+            body.xRot=lean;body.y+=12*(1-(float)Math.cos(lean));body.z-=12*(float)Math.sin(lean);
             head.y=body.y;head.z=body.z;head.yScale=1+.10F*despair;head.xScale=1-.035F*despair;
-            head.xRot=.58F*despair;head.zRot=(float)Math.sin(time*.09F)*.1F*despair;
+            head.xRot=net.minecraft.util.Mth.lerp(despair,head.xRot,.58F);
+            head.zRot=net.minecraft.util.Mth.lerp(despair,head.zRot,(float)Math.sin(time*.09F)*.1F);
             for(var arm:new ModelPart[]{leftArm,rightArm}){arm.y=body.y+2*(float)Math.cos(lean);arm.z=body.z+2*(float)Math.sin(lean);arm.xRot=net.minecraft.util.Mth.lerp(despair,arm.xRot,.08F);}
             leftArm.zRot=net.minecraft.util.Mth.lerp(despair,leftArm.zRot,-.04F);rightArm.zRot=net.minecraft.util.Mth.lerp(despair,rightArm.zRot,.04F);
             leftElbow.xRot=net.minecraft.util.Mth.lerp(despair,leftElbow.xRot,-.08F);rightElbow.xRot=net.minecraft.util.Mth.lerp(despair,rightElbow.xRot,-.08F);
-            leftWrist.xRot=despair*.23F;rightWrist.xRot=despair*.23F;hat.copyFrom(head);
+            leftWrist.xRot=net.minecraft.util.Mth.lerp(despair,leftWrist.xRot,.23F);
+            rightWrist.xRot=net.minecraft.util.Mth.lerp(despair,rightWrist.xRot,.23F);hat.copyFrom(head);
         }
         /** The dance; {@code amp} is how much of it is left (0.4.240: it runs down as the dancer loses the music). */
         private void pose(int slot,float time,float amp){
@@ -71,7 +75,7 @@ public final class NightclubRenderers {
             head.xRot+=beat*.075F;
             if(slot==Nightclub.DANCERS){
                 body.xRot=.13F;head.xRot+=.14F;leftArm.xRot=-.75F;rightArm.xRot=-.88F;leftElbow.xRot=-.55F;rightElbow.xRot=-.65F;
-                leftWrist.xRot=(float)Math.sin(time*.18F)*.17F;rightWrist.yRot=(float)Math.sin(time*.14F)*.22F;
+                leftWrist.xRot=(float)Math.sin(time*.18F)*.17F*amp;rightWrist.yRot=(float)Math.sin(time*.14F)*.22F*amp;
             }else{
                 body.yRot=sway*.08F;body.zRot=sway*.075F;leftLeg.xRot=beat*.18F;rightLeg.xRot=-beat*.18F;
                 leftKnee.xRot=Math.max(0,-beat)*.4F;rightKnee.xRot=Math.max(0,beat)*.4F;leftLeg.zRot=sway*.035F;rightLeg.zRot=sway*.035F;

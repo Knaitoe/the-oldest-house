@@ -56,7 +56,12 @@ public final class LiteraryMotion {
             lady(actor, level); return;
         }
         if (actor.role() == LiteraryActor.DANCER && actor.scene().equals(LabyrinthPlace.MASQUE.id())) {
-            if(actor.phase()==1){float yaw=(float)(level.getGameTime()%360);actor.setYRot(yaw);actor.setYBodyRot(yaw);actor.setYHeadRot(yaw);}return;
+            // At a chime the dancer holds that facing for sixty ticks. Resume from it, even after a reload.
+            if(actor.phase()==1){
+                float yaw=Mth.wrapDegrees(actor.getYRot()+1F);
+                actor.setYRot(yaw);actor.setYBodyRot(yaw);actor.setYHeadRot(yaw);
+            }
+            return;
         }
         var goal = goals.get(actor);
         if (goal == null) return;

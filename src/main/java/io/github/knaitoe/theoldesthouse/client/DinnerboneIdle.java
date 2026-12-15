@@ -7,6 +7,10 @@ import net.minecraft.util.Mth;
 public final class DinnerboneIdle {
     private DinnerboneIdle(){}
     private static float ramp(float t,float from,float to){float v=Mth.clamp((t-from)/(to-from),0,1);return v*v*(3-2*v);}
+    public static void pose(HumanoidModel<?> model,long tick,float partial,int seed){
+        // Wrap the integral clock before adding fractions, even in worlds played for months.
+        pose(model,Math.floorMod(tick,1530+Math.floorMod(seed,211))+partial,seed);
+    }
     public static void pose(HumanoidModel<?> model,float clock,int seed){
         HumanoidMotion.reset(model);model.young=false;model.crouching=false;model.riding=false;model.attackTime=0;
         int period=1530+Math.floorMod(seed,211);float t=(clock+Math.floorMod(seed,997))%period;

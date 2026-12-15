@@ -11,7 +11,10 @@ public final class RecentActorMotion {
     private static final WeakHashMap<LiteraryActor,WeakHashMap<Object,Sample>> SAMPLES=new WeakHashMap<>();
     private static final class Sample {float time;int role;float[] values;}
     private RecentActorMotion(){}
-    private static boolean recent(LiteraryActor a){return a.role()>=LiteraryActor.BORRASCA_KYLE&&a.role()<=LiteraryActor.UNCANNY_VISITOR||a.role()>=LiteraryActor.FAMILY_FATHER&&a.role()<=LiteraryActor.FAMILY_CHILD||a.role()==LiteraryActor.SILHOUETTE&&a.scene().equals(LabyrinthPlace.CHILD_ROOM.id());}
+    static boolean ceilingChild(LiteraryActor a){
+        return a.role()==LiteraryActor.SILHOUETTE&&a.hasCustomName()&&"Dinnerbone".equals(a.getCustomName().getString());
+    }
+    private static boolean recent(LiteraryActor a){return a.role()>=LiteraryActor.BORRASCA_KYLE&&a.role()<=LiteraryActor.UNCANNY_VISITOR||a.role()>=LiteraryActor.FAMILY_FATHER&&a.role()<=LiteraryActor.FAMILY_CHILD||ceilingChild(a);}
     public static void blend(LiteraryActor a,float time,HumanoidModel<?> model,ModelPart... extra){
         if(!recent(a))return;var roots=new ArrayList<ModelPart>(List.of(model.head,model.hat,model.body,model.leftArm,model.rightArm,model.leftLeg,model.rightLeg));Collections.addAll(roots,extra);
         var parts=roots.stream().filter(Objects::nonNull).flatMap(ModelPart::getAllParts).distinct().toList();var sample=SAMPLES.computeIfAbsent(a,k->new WeakHashMap<>()).computeIfAbsent(model,k->new Sample());
