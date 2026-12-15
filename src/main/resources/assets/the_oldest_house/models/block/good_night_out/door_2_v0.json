@@ -1,0 +1,251 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "i": "the_oldest_house:block/good_night_out/swing_door_lo",
+    "o": "the_oldest_house:block/good_night_out/swing_door_lo",
+    "fr": "the_oldest_house:block/good_night_out/door_frame",
+    "bits": "the_oldest_house:block/good_night_out/splinters_0",
+    "particle": "the_oldest_house:block/good_night_out/swing_door_lo"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        0.5,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#bits",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#bits",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        1
+      ],
+      "to": [
+        14,
+        1.5,
+        13
+      ],
+      "faces": {
+        "up": {
+          "texture": "#i"
+        },
+        "down": {
+          "texture": "#o"
+        },
+        "north": {
+          "texture": "#fr"
+        },
+        "south": {
+          "texture": "#fr"
+        },
+        "east": {
+          "texture": "#fr"
+        },
+        "west": {
+          "texture": "#fr"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        2,
+        -0.02,
+        1
+      ],
+      "to": [
+        14,
+        0,
+        13
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "down": {
+          "texture": "#o",
+          "uv": [
+            2,
+            3,
+            14,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        14,
+        -0.02,
+        1
+      ],
+      "to": [
+        14,
+        0,
+        1.82614
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "east": {
+          "texture": "#fr",
+          "uv": [
+            14.17386,
+            16,
+            15,
+            15.98
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        2,
+        -0.02,
+        1
+      ],
+      "to": [
+        2,
+        0,
+        1.58027
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "west": {
+          "texture": "#fr",
+          "uv": [
+            1,
+            16,
+            1.58027,
+            15.98
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        2,
+        -0.02,
+        1
+      ],
+      "to": [
+        2.24036,
+        0,
+        1
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "texture": "#fr",
+          "uv": [
+            13.75964,
+            16,
+            14,
+            15.98
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        12.00551,
+        -0.02,
+        1
+      ],
+      "to": [
+        14,
+        0,
+        1
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "texture": "#fr",
+          "uv": [
+            2,
+            16,
+            3.99449,
+            15.98
+          ]
+        }
+      }
+    }
+  ]
+}

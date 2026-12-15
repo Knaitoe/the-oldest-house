@@ -1,0 +1,147 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "i": "the_oldest_house:block/good_night_out/swing_door_lo",
+    "o": "the_oldest_house:block/good_night_out/swing_door_lo",
+    "fr": "the_oldest_house:block/good_night_out/door_frame",
+    "c": "the_oldest_house:block/good_night_out/chrome",
+    "si": "the_oldest_house:block/good_night_out/fire_sign_in",
+    "so": "the_oldest_house:block/good_night_out/fire_sign_out",
+    "particle": "the_oldest_house:block/good_night_out/swing_door_lo"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        6
+      ],
+      "to": [
+        1,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fr"
+        },
+        "south": {
+          "texture": "#fr"
+        },
+        "east": {
+          "texture": "#fr"
+        },
+        "west": {
+          "texture": "#fr"
+        },
+        "up": {
+          "texture": "#fr"
+        },
+        "down": {
+          "texture": "#fr"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        0,
+        6
+      ],
+      "to": [
+        16,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fr"
+        },
+        "south": {
+          "texture": "#fr"
+        },
+        "east": {
+          "texture": "#fr"
+        },
+        "west": {
+          "texture": "#fr"
+        },
+        "up": {
+          "texture": "#fr"
+        },
+        "down": {
+          "texture": "#fr"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        7
+      ],
+      "to": [
+        15,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#i",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#o",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#fr",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#fr",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#fr",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#fr",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

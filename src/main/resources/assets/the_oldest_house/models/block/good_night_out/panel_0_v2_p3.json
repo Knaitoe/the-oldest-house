@@ -2,10 +2,9 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
-    "t": "the_oldest_house:block/good_night_out/trim",
-    "k": "the_oldest_house:block/good_night_out/skirt",
-    "top": "the_oldest_house:block/good_night_out/stage_floor",
-    "particle": "the_oldest_house:block/good_night_out/trim"
+    "face": "the_oldest_house:block/good_night_out/course_2_p3",
+    "back": "the_oldest_house:block/good_night_out/plaster",
+    "particle": "the_oldest_house:block/good_night_out/course_2_p3"
   },
   "elements": [
     {
@@ -21,7 +20,7 @@
       ],
       "faces": {
         "north": {
-          "texture": "#k",
+          "texture": "#face",
           "uv": [
             0,
             0,
@@ -30,7 +29,7 @@
           ]
         },
         "south": {
-          "texture": "#t",
+          "texture": "#back",
           "uv": [
             0,
             0,
@@ -39,7 +38,7 @@
           ]
         },
         "east": {
-          "texture": "#t",
+          "texture": "#face",
           "uv": [
             0,
             0,
@@ -48,7 +47,7 @@
           ]
         },
         "west": {
-          "texture": "#t",
+          "texture": "#face",
           "uv": [
             0,
             0,
@@ -57,7 +56,7 @@
           ]
         },
         "up": {
-          "texture": "#top",
+          "texture": "#back",
           "uv": [
             0,
             0,
@@ -66,7 +65,7 @@
           ]
         },
         "down": {
-          "texture": "#t",
+          "texture": "#back",
           "uv": [
             0,
             0,

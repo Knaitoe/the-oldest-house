@@ -7,6 +7,14 @@ rubble when it has been gone through); the stage's front edge (whole and torn lo
 floor; pans on the kitchen's counter (stacked and knocked down); the coat hooks (coats on them, and bare); glasses; and the club's
 paper, flat on its walls: the dance-night poster on the back lot's bricks and the bar's price card in the lobby.
 
+For the review of December 15: the club's outside (BRICK: its own brick four ways, the damp course, the parapet's coping, a drainpipe,
+the toilet's window, the kitchen's extractor, the sign over the back door, the lintel; OUTWALL, the kitchen's outer wall, tiled in and
+brick out), the back lot (YARD: tarmac four ways, the lot's own wall, the bulkhead lamp, two bins, crates of empties, the dark where the
+woods close up; FENCE, posts and chain-link two high), the kitchen (KITCHEN: the sink, shelving, the hood, the prep table, the pass),
+the doors (DOOR: the kitchen's swing door and the fire door, whole, open and broken), the stage (BAND: a tinsel backdrop, a mic stand, an
+amp, a drum kit; its top in boards), a mirror ball, the club's card, three more papers for the long walls, and the drinks and the jacket
+as things of their own (item textures and models, and the jacket's worn layer).
+
 The broken states lie low and nothing stands in the way of feet in them (ClubBlock), so no combination of damage closes an exit.
 --check verifies everything."""
 from pathlib import Path
@@ -17,10 +25,12 @@ import flicker
 ROOT = Path(__file__).resolve().parents[1]; A = ROOT / 'src/main/resources/assets/the_oldest_house'; NS = 'the_oldest_house:'
 T = 'block/good_night_out/'
 KINDS = ['table', 'chair', 'speaker', 'panel', 'partition', 'crate', 'wall', 'stage_edge', 'bar', 'coat', 'pans', 'hooks', 'glasses', 'poster', 'card',
-         'screen', 'floor', 'ceiling', 'sconce', 'shelf', 'counter', 'stove', 'menu', 'host']
+         'screen', 'floor', 'ceiling', 'sconce', 'shelf', 'counter', 'stove', 'menu', 'host', 'brick', 'outwall', 'yard', 'fence', 'kitchen', 'door', 'band']
 STAGES = {'table': 3, 'chair': 4, 'speaker': 2, 'panel': 2, 'partition': 2, 'crate': 2, 'wall': 2, 'stage_edge': 2, 'bar': 2, 'coat': 1,
           'pans': 2, 'hooks': 2, 'glasses': 1, 'poster': 1, 'card': 1, 'screen': 2, 'floor': 1, 'ceiling': 1, 'sconce': 1, 'shelf': 1,
-          'counter': 1, 'stove': 1, 'menu': 1, 'host': 1}
+          'counter': 1, 'stove': 1, 'menu': 1, 'host': 1, 'brick': 1, 'outwall': 1, 'yard': 1, 'fence': 1, 'kitchen': 1, 'door': 3, 'band': 1}
+# The kinds whose VAR is the thing itself, all sixteen of it (or as many as there are): no wall course, no break.
+FULL_VAR = {'brick': 16, 'outwall': 16, 'yard': 16, 'fence': 7, 'kitchen': 6, 'band': 8}
 
 
 def rng(name):
@@ -152,7 +162,7 @@ GLYPHS = {
     'W': '101101111111101', 'Y': '101101010010010', '0': '111101101101111', '1': '010110010010111', '2': '110001010100111',
     '3': '110001010001110', '4': '101101111001001', '5': '111100110001110', '6': '011100111101111', '7': '111001010010010',
     '8': '111101111101111', '9': '111101111001110', '.': '000000000000010', ':': '000010000010000', '-': '000000111000000',
-    '&': '010101010101011', ' ': '000000000000000'}
+    '&': '010101010101011', ' ': '000000000000000', 'X': '101101010101101'}
 
 
 def write(d, x, y, text, ink, scale=1):
@@ -1007,14 +1017,918 @@ def restaurant_models(out, M):
             elx((0, .5, 1 + v), (13 - v, 1.3, 1.8 + v), every('b'), ry((6, 0, 2), ANGLES[(v + 3) % 4]))])
 
 
+# ---- outside, the kitchen, the doors, the stage, the paper, the drinks and the jacket (the review of December 15: the outside of the
+# building, the back lot, the kitchen's sink and its fittings, the doors and the stage leant on vanilla blocks or were bare; the long
+# walls repeated one paper tile; the drinks and the jacket were vanilla items). Every one drawn here for this club and nowhere else. ----
+def bond(pal, mortar, name, rows=4, length=8, jitter=8):
+    """Brick in stretcher bond: each course `rows` pixels (the brick and its mortar bed), each brick `length` long with its joint, every
+    other course moved half a brick; each brick its own shade, its top edge catching the light and its foot in shadow. Returns the picture
+    and the bricks, (x0, y0, x1, y1) each, for the variants to work on."""
+    im = plain(mortar); d = ImageDraw.Draw(im); r = rng(name); cells = []
+    for row, y in enumerate(range(0, 16, rows)):
+        off = length // 2 if row % 2 else 0
+        for x in range(-off, 16, length):
+            c = shade(r.choice(pal), r.randint(-jitter, jitter)); x0, x1 = max(0, x), min(15, x + length - 2)
+            d.rectangle((x0, y, x1, y + rows - 2), fill=c); d.line((x0, y, x1, y), fill=shade(c, 10)); d.line((x0, y + rows - 2, x1, y + rows - 2), fill=shade(c, -10))
+            cells.append((x0, y, x1, y + rows - 2))
+    return speckle(im, name, .1, 6), cells
+
+
+CLUB_BRICK = ('#8e4a34', '#7e4030', '#9a5638', '#844634', '#8a4e3a')
+YARD_BRICK = ('#9a8a5e', '#8a7a50', '#a89464', '#7e6e48', '#6e6040')
+
+
+def club_brick(v):
+    """The club's own back wall: a soft red brick in a pale lime mortar. Four ways, so a long wall does not repeat: plain; a brick
+    replaced in a newer, brighter one and soot down from the flue; three bricks spalled by frost and a patch of fresh pointing; salt
+    bloomed out of the lower courses and a crack stepping down the joints."""
+    im, cells = bond(CLUB_BRICK, '#a49c8a', 'club_brick%d' % v); d = ImageDraw.Draw(im); r = random.Random(1500 + v); px = im.load()
+    if v == 1:
+        x0, y0, x1, y1 = cells[r.randrange(len(cells))]; d.rectangle((x0, y0, x1, y1), fill='#a8644a'); d.line((x0, y0, x1, y0), fill='#bc7458')
+        for y in range(16):
+            for x in range(16):
+                k = max(0, 4 - abs(x - 4 - y // 4)) * 3
+                if k: px[x, y] = shade(px[x, y], -k)
+    elif v == 2:
+        for x0, y0, x1, y1 in r.sample(cells, 3):
+            for _ in range(5): px[r.randint(x0, x1), r.randint(y0, y1)] = hexa('#4e2418')
+            d.point((x0 + 1, y0 + 1), fill='#c87a5a')
+        for y in range(3, 16, 4):
+            for x in range(8, 16): px[x, y] = hexa('#c4bcac')
+    elif v == 3:
+        for y in range(9, 16):
+            for x in range(16):
+                if r.random() < .06 + (y - 9) * .03: px[x, y] = hexa('#d8d2c4')
+        d.line((9, 4, 9, 7), fill='#5a3a2a'); d.line((9, 7, 12, 7), fill='#5a3a2a'); d.line((12, 8, 12, 10), fill='#5a3a2a')
+    return im
+
+
+def club_brick_top():
+    """The top of a course of the club's brick where it shows (a corner, a sill): headers and their joints."""
+    im = plain('#a49c8a'); d = ImageDraw.Draw(im); r = rng('brick_top')
+    for y in range(0, 16, 8):
+        for x in range(0 if y else 2, 16, 4): d.rectangle((x, y, x + 2, y + 6), fill=shade(r.choice(CLUB_BRICK), r.randint(-8, 8)))
+    return speckle(im, 'brick_top', .1, 5)
+
+
+def damp_course(v):
+    """The foot of the wall: two courses of hard engineering brick, nearly black, under the slate line of the damp course, the club's
+    red over it; splashed and stained up from the tarmac."""
+    im = club_brick(v); d = ImageDraw.Draw(im); r = random.Random(1600 + v)
+    for row, y in enumerate((8, 12)):
+        off = 4 if row % 2 else 0
+        for x in range(-off, 16, 8):
+            c = shade('#3a3a46', r.randint(-8, 8)); d.rectangle((max(0, x), y, min(15, x + 6), y + 2), fill=c); d.line((max(0, x), y, min(15, x + 6), y), fill=shade(c, 14))
+        d.line((0, y + 3, 15, y + 3), fill='#7a766c')
+    d.line((0, 7, 15, 7), fill='#22242a')
+    for _ in range(12 + v * 6): d.point((r.randrange(16), r.randint(11, 15)), fill='#5a5248')
+    return im
+
+
+def coping(v, top=False):
+    """The parapet along the flat roof's edge: a cast stone coping over the last course, its drip throwing a shadow; weathered (0) or
+    gone green with lichen on its top (1). With top, the coping seen from above."""
+    if top:
+        im = plain('#aaa69a'); d = ImageDraw.Draw(im); r = random.Random(1700 + v)
+        for x in (7, 15): d.line((x, 0, x, 15), fill='#7e7a70')
+        d.line((0, 8, 15, 8), fill='#c4c0b4')
+        for _ in range(30): d.point((r.randrange(16), r.randrange(16)), fill=r.choice(('#9a968a', '#b8b4a8', '#5a6a3a' if v else '#8a867c')))
+        return im
+    im = club_brick(v * 2); d = ImageDraw.Draw(im); r = random.Random(1710 + v)
+    d.rectangle((0, 0, 15, 4), fill='#aaa69a'); d.line((0, 0, 15, 0), fill='#c8c4b8'); d.line((0, 4, 15, 4), fill='#6a665c'); d.line((0, 5, 15, 5), fill='#3a2a22')
+    for x in (7, 15): d.line((x, 0, x, 4), fill='#7e7a70')
+    for _ in range(10): d.point((r.randrange(16), r.randrange(1, 4)), fill=r.choice(('#9a968a', '#5a6a3a' if v else '#8a867c')))
+    for x in range(16):
+        if r.random() < .35: d.line((x, 6, x, 6 + r.randint(1, 4)), fill=shade(im.getpixel((x, 7)), -18))
+    return im
+
+
+def iron(name):
+    """Cast iron painted black, its paint gone in places to rust: the drainpipe and its brackets."""
+    im = plain('#24262a'); d = ImageDraw.Draw(im); r = rng(name)
+    d.line((5, 0, 5, 15), fill='#4a4e54'); d.line((6, 0, 6, 15), fill='#363a3e'); d.line((12, 0, 12, 15), fill='#141618')
+    for _ in range(7): x, y = r.randrange(16), r.randrange(16); d.point((x, y), fill=r.choice(('#6a3a1e', '#8a4a22')))
+    return im
+
+
+def window_frosted():
+    """The toilet's window in the back wall: a sill of stone, a painted frame of four small panes of reeded glass, lit warm from inside."""
+    im = club_brick(2); d = ImageDraw.Draw(im)
+    d.rectangle((2, 1, 13, 12), fill='#e8e4d8'); d.rectangle((3, 2, 12, 11), fill='#f2d894')
+    for x in range(3, 13):
+        for y in range(2, 12): d.point((x, y), fill=('#f6e2a8', '#e8c878', '#f2d894')[(x + (y // 3)) % 3])
+    d.line((7, 2, 8, 2), fill='#e8e4d8'); d.line((7, 2, 7, 11), fill='#e8e4d8'); d.line((8, 2, 8, 11), fill='#d4d0c4'); d.line((3, 6, 12, 6), fill='#e8e4d8')
+    d.rectangle((1, 13, 14, 14), fill='#aaa69a'); d.line((1, 13, 14, 13), fill='#c8c4b8'); d.line((1, 15, 14, 15), fill='#3a2a22')
+    return im
+
+
+def extractor():
+    """The kitchen's extractor in the back wall: a square of louvres in a steel frame, greasy, its blades open, dark behind, the brick
+    under it stained where the grease ran."""
+    im = club_brick(1); d = ImageDraw.Draw(im)
+    d.rectangle((2, 2, 13, 13), fill='#8a8e92'); d.rectangle((3, 3, 12, 12), fill='#1a1a1c')
+    for y in range(3, 13, 2): d.line((3, y, 12, y), fill='#9a9ea2'); d.line((3, y + 1, 12, y + 1), fill='#2a2a2c')
+    for x, y in ((3, 14), (6, 14), (11, 14), (6, 15)): d.point((x, y), fill='#4a3a1e')
+    return im
+
+
+def louvre():
+    im = plain('#7a7e82'); d = ImageDraw.Draw(im)
+    for y in range(0, 16, 3): d.line((0, y, 15, y), fill='#a8acb0'); d.line((0, y + 1, 15, y + 1), fill='#4a4e52')
+    d.rectangle((0, 0, 15, 15), outline='#5a5e62')
+    for x, y in ((4, 5), (10, 11), (12, 2)): d.point((x, y), fill='#6a5428')
+    return im
+
+
+def lintel():
+    """The concrete lintel over the back door and the brick over it."""
+    im = club_brick(0); d = ImageDraw.Draw(im); r = rng('lintel')
+    d.rectangle((0, 10, 15, 15), fill='#a8a498'); d.line((0, 10, 15, 10), fill='#c4c0b4'); d.line((0, 15, 15, 15), fill='#5a564c')
+    for _ in range(14): d.point((r.randrange(16), r.randint(11, 14)), fill=r.choice(('#8e8a7e', '#bcb8ac')))
+    for x in range(16):
+        if r.random() < .3: d.line((x, 14, x, 15), fill='#6a6458')
+    return im
+
+
+WIDE = {'M': ('10001', '11011', '10101', '10001', '10001'), 'W': ('10001', '10001', '10101', '11011', '10001')}
+
+
+def sign_write(d, y, text, ink, x0, x1, scale):
+    """The small font, centred, with an M and a W five wide so they read as themselves on a sign."""
+    width = sum((6 if ch in WIDE else 4) * scale for ch in text) - scale; x = x0 + (x1 - x0 + 1 - width) // 2
+    for ch in text:
+        if ch in WIDE:
+            for j, row in enumerate(WIDE[ch]):
+                for i, bit in enumerate(row):
+                    if bit == '1': d.rectangle((x + i * scale, y + j * scale, x + (i + 1) * scale - 1, y + (j + 1) * scale - 1), fill=ink)
+            x += 6 * scale
+        else: x = write(d, x, y, ch, ink, scale)
+
+
+def club_sign():
+    """The club's sign over the back door, a painted board screwed to the brick: SOCIAL CLUB, MEMBERS ONLY. Two cells across, 64 to the
+    block; the board is the middle twelve rows, the left half as read first."""
+    im = Image.new('RGBA', (128, 64), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = random.Random(1800)
+    d.rectangle((0, 8, 127, 55), fill='#22324a'); d.rectangle((3, 11, 124, 52), outline='#d8ccaa')
+    centred(d, 17, 'SOCIAL CLUB', '#ece2c4', 0, 127, 2)
+    sign_write(d, 35, 'MEMBERS ONLY', '#ece2c4', 0, 127, 2)
+    for x, y in ((6, 14), (121, 14), (6, 49), (121, 49)): d.rectangle((x, y, x + 1, y + 1), fill='#8a8e92')
+    for _ in range(260):
+        x, y = r.randrange(128), r.randint(8, 55); im.putpixel((x, y), shade(im.getpixel((x, y)), r.randint(-14, 8)))
+    for x in range(128):
+        if r.random() < .25: d.line((x, 52, x, 55 - r.randint(0, 1)), fill='#4a3a2e')
+    return im.crop((0, 0, 64, 64)), im.crop((64, 0, 128, 64))
+
+
+def board_edge():
+    return grain('#22324a', '#1a2638', '#2e405a', 'board_edge', False)
+
+
+def tarmac(v):
+    """The back lot's tarmac: black stone chippings in their binder, worn grey. Four, so the lot does not tile: plain; cracked across,
+    a weed in the crack; the painted line of a bay along its edge, worn to the stone; an oil stain where a car stood. The line (2) goes where a bay is marked, the other three anywhere."""
+    im = plain('#3c3c40'); px = im.load(); r = random.Random(1900 + v)
+    for y in range(16):
+        for x in range(16):
+            px[x, y] = shade('#3c3c40', r.randint(-9, 9))
+            if r.random() < .08: px[x, y] = hexa(r.choice(('#6a6a6c', '#56565a', '#7a766e')))
+    d = ImageDraw.Draw(im)
+    if v == 1:
+        pts = [(0, r.randint(4, 7))]
+        for x in range(3, 17, 3): pts.append((x, max(1, min(14, pts[-1][1] + r.randint(-2, 2)))))
+        d.line(pts, fill='#141416'); d.point((pts[2][0], pts[2][1] - 1), fill='#4a7a2e'); d.point((pts[2][0] + 1, pts[2][1] - 2), fill='#5a8a34')
+        d.point((pts[2][0] - 1, pts[2][1] - 1), fill='#3a6a24')
+    elif v == 2:
+        for y in range(16):
+            for x in (1, 2):
+                if r.random() < .78: px[x, y] = shade('#d4cebc', r.randint(-14, 6))
+    elif v == 3:
+        for _ in range(40):
+            x, y = int(r.gauss(5, 2.2)), int(r.gauss(11, 1.8))
+            if 0 <= x < 16 and 0 <= y < 16: px[x, y] = shade(px[x, y], -16)
+        d.point((4, 11), fill='#4a4458'); d.point((6, 12), fill='#44504a')
+    return im
+
+
+def yard_brick(v):
+    """The back lot's own walls: an older yellow stock brick in a sooty mortar, not the club's. Plain and sooted; moss in the low joints;
+    a patch rebuilt in odd red bricks."""
+    im, cells = bond(YARD_BRICK, '#5e5a50', 'yard_brick%d' % v, jitter=10); px = im.load(); r = random.Random(2000 + v); d = ImageDraw.Draw(im)
+    if v == 0:
+        for y in range(16):
+            for x in range(16):
+                if r.random() < .12 + (15 - y) * .01: px[x, y] = shade(px[x, y], -14)
+    elif v == 1:
+        for y in range(7, 16, 4):
+            for x in range(16):
+                if r.random() < .5: px[x, y] = hexa(r.choice(('#3a5a24', '#4a6a2a', '#2e4a1e')))
+        for _ in range(6): d.point((r.randrange(16), r.randint(10, 15)), fill='#5a7a34')
+    else:
+        for x0, y0, x1, y1 in cells:
+            if 4 <= y0 <= 8 and x0 >= 4: d.rectangle((x0, y0, x1, y1), fill=shade('#8a4434', r.randint(-10, 8)))
+    return im
+
+
+def yard_coping(top=False):
+    """The lot wall's top: bricks laid on edge, standing in a row."""
+    if top:
+        im = plain('#5e5a50'); d = ImageDraw.Draw(im); r = rng('yard_cope_top')
+        for x in range(0, 16, 3): d.rectangle((x, 2, x + 1, 13), fill=shade(r.choice(YARD_BRICK), r.randint(-10, 6)))
+        return im
+    im = yard_brick(0); d = ImageDraw.Draw(im); r = rng('yard_cope')
+    d.rectangle((0, 0, 15, 6), fill='#5e5a50')
+    for x in range(0, 16, 3): c = shade(r.choice(YARD_BRICK), r.randint(-10, 6)); d.rectangle((x, 0, x + 1, 5), fill=c); d.point((x, 0), fill=shade(c, 16))
+    return im
+
+
+def woods_dark(v):
+    """Where the woods close up: trunks behind trunks going back into the dark, nearly black, the nearest with a little bark and moss
+    to them, the gaps between them blacker still. Four, each with its own trunks, so a long wall of it is never the same tree twice."""
+    im = plain('#060706'); d = ImageDraw.Draw(im); r = random.Random(2100 + v); px = im.load()
+    for depth, (c, cmax) in enumerate((('#0e100d', 3), ('#161511', 2), ('#1e1c17', 2))):
+        for _ in range(cmax):
+            x = r.randrange(16); w = r.randint(1, 2 + depth)
+            for y in range(16):
+                xx = x + (1 if r.random() < .08 else 0)
+                for k in range(w): px[(xx + k) % 16, y] = shade(c, r.randint(-3, 3))
+            if depth == 2:
+                for y in range(0, 16, r.randint(2, 4)): px[(x + r.randint(0, w - 1)) % 16, y] = hexa('#2a2620')
+                if r.random() < .7:
+                    for y in range(r.randint(8, 12), 16): px[x % 16, y] = hexa(r.choice(('#16200f', '#1a2612')))
+    return im
+
+
+def bulkhead():
+    """The caged bulkhead lamp over the back door: a frosted dome, lit, in a wire cage on a cast base."""
+    im = plain('#2a2a2c'); d = ImageDraw.Draw(im)
+    d.ellipse((1, 1, 14, 14), fill='#f4ecc8'); d.ellipse((4, 4, 11, 11), fill='#fffbe8'); d.ellipse((6, 6, 9, 9), fill='#ffffff')
+    for k in (5, 10): d.line((k, 1, k, 14), fill='#3a3a3c'); d.line((1, k, 14, k), fill='#3a3a3c')
+    d.ellipse((1, 1, 14, 14), outline='#3a3a3c')
+    return im
+
+
+def bulk_glass():
+    im = plain('#e8e0bc'); d = ImageDraw.Draw(im)
+    for x in range(0, 16, 3): d.line((x, 0, x, 15), fill='#f6f0d6')
+    return im
+
+
+def cast():
+    im = plain('#2e2e30'); d = ImageDraw.Draw(im); r = rng('cast')
+    for _ in range(30): d.point((r.randrange(16), r.randrange(16)), fill=r.choice(('#3a3a3e', '#242426', '#4a3a2a')))
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)): d.point((x, y), fill='#8a8a8e')
+    return im
+
+
+def bin_side(v):
+    """A wheelie bin's side: moulded plastic in ribs, scuffed, a fly-tipped sticker on one; the second bin older and dirtier."""
+    base = ('#2e3e34', '#2a342e')[v]; im = plain(base); d = ImageDraw.Draw(im); r = random.Random(2200 + v)
+    for y in (3, 9): d.line((0, y, 15, y), fill=shade(base, 14)); d.line((0, y + 1, 15, y + 1), fill=shade(base, -12))
+    for _ in range(20 + v * 20): d.point((r.randrange(16), r.randrange(16)), fill=shade(base, r.choice((-16, 12))))
+    if v:
+        for _ in range(16): d.point((r.randrange(16), r.randint(11, 15)), fill='#4a3e2a')
+    d.line((0, 15, 15, 15), fill=shade(base, -20))
+    return im
+
+
+def bin_front(v):
+    im = bin_side(v); d = ImageDraw.Draw(im)
+    d.rectangle((3, 5, 12, 11), fill=shade(('#2e3e34', '#2a342e')[v], -8))
+    write(d, 1, 6, 'CLUB', '#d8d4c4') if v == 0 else write(d, 7, 6, '2', '#d8d4c4')
+    return im
+
+
+def bin_lid(v):
+    base = ('#2e3e34', '#2a342e')[v]; im = plain(base); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 15, 2), fill=shade(base, -14)); d.line((0, 3, 15, 3), fill=shade(base, 14))
+    for y in (7, 11): d.line((2, y, 13, y), fill=shade(base, 10))
+    return speckle(im, 'bin_lid%d' % v, .2, 8)
+
+
+def binbag():
+    im = plain('#141416'); d = ImageDraw.Draw(im); r = rng('binbag')
+    for _ in range(9): x, y = r.randrange(16), r.randrange(16); d.line((x, y, x + r.randint(1, 4), y + r.randint(-1, 2)), fill='#3a3a40')
+    d.point((5, 3), fill='#6a6a72'); d.point((11, 8), fill='#6a6a72')
+    return im
+
+
+def wheel():
+    im = plain('#1a1a1a'); d = ImageDraw.Draw(im); d.ellipse((3, 3, 12, 12), fill='#3a3a3c'); d.ellipse((6, 6, 9, 9), fill='#7a7a7e'); return im
+
+
+def empties(top):
+    """A plastic crate of empties out for the brewery: its side with a hand hole and the maker's mark; from above, sixteen bottle
+    necks standing in their grid, a cap left on one."""
+    base = '#a8282a'; im = plain(base); d = ImageDraw.Draw(im); r = rng('empties%d' % top)
+    if top:
+        d.rectangle((0, 0, 15, 15), outline=shade(base, -30))
+        for x in range(0, 16, 4):
+            for y in range(0, 16, 4):
+                d.rectangle((x + 1, y + 1, x + 3, y + 3), fill='#1e1612'); g = r.choice(('#5a3a14', '#2e4a22', '#6a4a1a'))
+                d.ellipse((x + 1, y + 1, x + 3, y + 3), fill=g); d.point((x + 2, y + 2), fill='#100c08')
+        d.point((10, 6), fill='#d4b058')
+        return im
+    for y in range(0, 16, 4): d.line((0, y, 15, y), fill=shade(base, -22))
+    d.rectangle((5, 2, 10, 4), fill='#2a0e0e'); d.rectangle((3, 8, 12, 12), outline=shade(base, 20))
+    for x in range(4, 12, 2): d.point((x, 10), fill=shade(base, 30))
+    return speckle(im, 'empties_side', .1, 8)
+
+
+def chainlink(top=False):
+    """Chain-link, galvanized and rusting, on its own (clear between the wires). At the top of a fence, the mesh sags off its wire."""
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); px = im.load(); r = rng('chainlink%d' % top)
+    for y in range(16):
+        for x in range(16):
+            sag = 3 + int(round(2.2 * (1 - ((x - 7.5) / 8) ** 2))) if top else -1
+            if y < sag: continue
+            if (x + y) % 4 == 0 or (x - y) % 4 == 0: px[x, y] = hexa(r.choice(('#a8aeac', '#8e9492', '#9aa09e', '#7a5a3a' if r.random() < .3 else '#a0a6a4')))
+    d = ImageDraw.Draw(im)
+    if top: d.line((0, 1, 15, 1), fill='#b8bcba')
+    else: d.line((0, 14, 15, 14), fill='#8e9492')
+    return im
+
+
+def fence_post():
+    im = plain('#a29e92'); d = ImageDraw.Draw(im); r = rng('post')
+    for _ in range(40): d.point((r.randrange(16), r.randrange(16)), fill=r.choice(('#8e8a7e', '#b4b0a4', '#7a766c')))
+    d.line((0, 0, 0, 15), fill='#c0bcb0'); d.line((15, 0, 15, 15), fill='#6a665c')
+    for y in (4, 11): d.point((7, y), fill='#3a3a3a'); d.point((8, y), fill='#3a3a3a')
+    return im
+
+
+# The kitchen.
+def sink_top():
+    """The kitchen's sink seen from above: a steel double bowl, each with its plug, the drainer ribbed down the right, the tap holes along
+    the back, a cloth over the edge."""
+    im = plain('#b4b8bc'); d = ImageDraw.Draw(im)
+    for x0 in (1, 6):
+        d.rectangle((x0, 4, x0 + 4, 14), fill='#7e8286', outline='#d0d4d8'); d.line((x0 + 4, 5, x0 + 4, 14), fill='#e0e4e8')
+        d.line((x0 + 1, 14, x0 + 4, 14), fill='#e0e4e8'); d.point((x0 + 2, 11), fill='#2a2a2c')
+    for y in range(5, 15, 2): d.line((12, y, 15, y), fill='#8a8e92')
+    d.rectangle((0, 0, 15, 2), fill='#c4c8cc'); d.point((3, 1), fill='#4a4e52'); d.point((8, 1), fill='#4a4e52')
+    d.rectangle((11, 3, 13, 9), fill='#c8d4dc'); d.line((11, 3, 11, 9), fill='#9aa8b0')
+    d.rectangle((0, 0, 15, 15), outline='#8a8e92')
+    return im
+
+
+def chrome():
+    im = plain('#b8bcc2'); d = ImageDraw.Draw(im); d.line((0, 3, 15, 3), fill='#f0f2f4'); d.line((0, 4, 15, 4), fill='#dadde0'); d.line((0, 12, 15, 12), fill='#7a7e84'); return im
+
+
+def wire_shelf():
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for x in range(0, 16, 2): d.line((x, 0, x, 15), fill='#a4a8ac')
+    for y in (0, 7, 15): d.line((0, y, 15, y), fill='#c4c8cc')
+    return im
+
+
+def post_steel():
+    im = plain('#9a9ea2'); d = ImageDraw.Draw(im); d.line((4, 0, 4, 15), fill='#d0d4d8'); d.line((11, 0, 11, 15), fill='#6a6e72')
+    for y in range(1, 16, 3): d.point((8, y), fill='#4a4e52')
+    return im
+
+
+def stockpot():
+    im = plain('#a6aaae'); d = ImageDraw.Draw(im); d.rectangle((0, 0, 15, 1), fill='#d4d8dc'); d.line((3, 2, 3, 14), fill='#dfe2e6'); d.line((12, 2, 12, 14), fill='#7a7e82')
+    d.rectangle((0, 4, 1, 5), fill='#3a3a3e'); d.rectangle((14, 4, 15, 5), fill='#3a3a3e'); d.line((0, 15, 15, 15), fill='#6a6e72')
+    for x, y in ((6, 13), (9, 12)): d.point((x, y), fill='#5a4a2a')
+    return im
+
+
+def plate_stack():
+    im = plain('#f0eee6'); d = ImageDraw.Draw(im)
+    for y in range(1, 16, 2): d.line((0, y, 15, y), fill='#cac6bc')
+    d.line((0, 0, 15, 0), fill='#2e5a46'); d.line((0, 8, 15, 8), fill='#2e5a46')
+    return im
+
+
+def hood():
+    """The extractor hood over the range: brushed steel in sheets, riveted at its seams, a grease line at its lip."""
+    im = plain('#a8acb0'); d = ImageDraw.Draw(im); r = rng('hood')
+    for y in range(16):
+        for x in range(16):
+            if r.random() < .3: d.point((x, y), fill=r.choice(('#b8bcc0', '#9a9ea2')))
+    d.line((0, 7, 15, 7), fill='#7a7e82')
+    for x in range(1, 16, 4): d.point((x, 6), fill='#5a5e62'); d.point((x, 8), fill='#5a5e62')
+    d.line((0, 15, 15, 15), fill='#6a5a3a')
+    return im
+
+
+def hood_filter():
+    im = plain('#6a6a6a'); d = ImageDraw.Draw(im)
+    for x in range(0, 16, 2): d.line((x, 0, x, 15), fill='#8a8478'); d.line((x + 1, 0, x + 1, 15), fill='#3a3630')
+    for x, y in ((3, 4), (9, 10), (12, 3)): d.point((x, y), fill='#a8843a')
+    d.rectangle((0, 0, 15, 15), outline='#9a9ea2')
+    return im
+
+
+def chopping_board():
+    im = grain('#d8bc8a', '#c4a472', '#e8d0a0', 'board', False); d = ImageDraw.Draw(im)
+    for k in range(4): d.line((3 + k * 3, 4, 6 + k * 3, 11), fill='#b8986a')
+    d.rectangle((0, 0, 15, 15), outline='#a8885a')
+    return im
+
+
+def knife():
+    im = plain('#d8dce0'); d = ImageDraw.Draw(im); d.rectangle((0, 0, 5, 15), fill='#1e1e20'); d.point((2, 4), fill='#b8bcc0'); d.point((2, 11), fill='#b8bcc0')
+    d.line((6, 0, 15, 0), fill='#f4f6f8'); return im
+
+
+def onion():
+    im = plain('#c8884a'); d = ImageDraw.Draw(im); d.ellipse((2, 2, 13, 13), fill='#ece0c8', outline='#b07040'); d.ellipse((5, 5, 10, 10), outline='#d8c8a8'); return im
+
+
+def tickets():
+    """The order tickets clipped to the pass: slips of paper in a row, each with the table's number at its head and the order scrawled under
+    it, one spiked and torn."""
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = rng('tickets')
+    for i, x in enumerate((0, 4, 8, 12)):
+        h = r.randint(9, 13); d.rectangle((x, 2, x + 3, 2 + h), fill='#f0ecdc' if i != 2 else '#ece4cc')
+        d.line((x, 3, x + 2, 3), fill='#2a2a3a')
+        for y in range(5, 2 + h, 2): d.line((x + r.randint(0, 1), y, x + r.randint(1, 2), y), fill='#5a5a6a')
+    d.line((0, 0, 15, 1), fill='#9a9ea2'); d.line((0, 1, 15, 1), fill='#9a9ea2')
+    return im
+
+
+def heat_lamp():
+    im = plain('#3a3a3e'); d = ImageDraw.Draw(im)
+    for x in (2, 7, 12): d.ellipse((x - 1, 9, x + 2, 14), fill='#e8784a'); d.point((x, 11), fill='#ffd0a0')
+    d.line((0, 0, 15, 0), fill='#6a6a6e')
+    return im
+
+
+# The doors.
+def veneer(name):
+    return speckle(grain('#8a6a44', '#7a5c3a', '#9a7a52', name), name, .05, 4)
+
+
+def swing_door(upper):
+    """The kitchen's swing door from the dining room: a veneered leaf, a steel kick plate and push plate scuffed by every tray through it;
+    up top, a round porthole of wired glass to see who is coming."""
+    im = veneer('swing%d' % upper); d = ImageDraw.Draw(im)
+    if upper:
+        d.ellipse((2, 1, 13, 12), fill='#9aa4a8', outline='#c8ccd0'); d.ellipse((3, 2, 12, 11), fill=(176, 198, 206, 140))
+        for k in (5, 8, 11): d.line((3, k, 12, k), fill=(120, 128, 132, 150))
+        d.arc((4, 3, 11, 10), 200, 250, fill='#f0f4f6')
+    else:
+        d.rectangle((0, 10, 15, 15), fill='#a8acb0'); d.line((0, 10, 15, 10), fill='#d0d4d8')
+        r = rng('kick')
+        for _ in range(8): x, y = r.randrange(16), r.randint(11, 15); d.line((x, y, x + r.randint(1, 3), y), fill='#7a7e82')
+        d.rectangle((10, 1, 13, 7), fill='#b8bcc0', outline='#7a7e82'); d.point((11, 3), fill='#e8ecf0')
+    return im
+
+
+def fire_door(upper, inside):
+    """The service door, a steel fire door painted in a hard gloss: inside, its push bar and the scuffs of the crates; outside, plain and
+    rusting at its foot, nothing to take hold of."""
+    base = '#5e6c64'; im = plain(base); d = ImageDraw.Draw(im); r = rng('fire%d%d' % (upper, inside))
+    for _ in range(18): d.point((r.randrange(16), r.randrange(16)), fill=shade(base, r.choice((-10, 8))))
+    d.line((0, 0, 0, 15), fill=shade(base, 14)); d.line((15, 0, 15, 15), fill=shade(base, -16))
+    if not upper:
+        if inside:
+            for _ in range(10): x, y = r.randrange(16), r.randint(9, 15); d.line((x, y, x + r.randint(1, 4), y), fill='#3a4038')
+        else:
+            for y in range(11, 16):
+                for x in range(16):
+                    if r.random() < .15 + (y - 11) * .12: d.point((x, y), fill=r.choice(('#6a3a1e', '#8a4a22', '#4a3020')))
+            d.rectangle((12, 1, 13, 3), fill='#8a8e92'); d.point((12, 2), fill='#1a1a1a')
+    return im
+
+
+def fire_sign(inside):
+    """The sign on the fire door, 64 to the block: FIRE EXIT and an arrow on the inside; FIRE EXIT, KEEP CLEAR on the outside, where the
+    crates and the bins get left."""
+    im = Image.new('RGBA', (64, 64), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rectangle((8, 16, 55, 43), fill='#f2f0e8', outline='#1e6a3a'); d.rectangle((9, 17, 54, 42), outline='#1e6a3a')
+    if inside:
+        centred(d, 21, 'FIRE EXIT', '#1e6a3a', 8, 55)
+        d.line((20, 33, 42, 33), fill='#1e6a3a', width=3); d.polygon([(42, 28), (48, 33), (42, 38)], fill='#1e6a3a')
+    else:
+        centred(d, 22, 'FIRE EXIT', '#1e6a3a', 8, 55); centred(d, 32, 'KEEP CLEAR', '#1a1a1a', 8, 55)
+    return im
+
+
+def door_frame():
+    im = plain('#e2ded2'); d = ImageDraw.Draw(im); d.line((0, 0, 0, 15), fill='#f4f2ea'); d.line((15, 0, 15, 15), fill='#a8a498')
+    for y in (4, 12): d.point((8, y), fill='#c4c0b4')
+    return im
+
+
+# The stage.
+def stage_boards(v):
+    """The stage's top: stained boards worn pale where the band stands, nail heads in rows; one with the gaffer tape marks of where the
+    mic stands go, one scuffed by the drum kit's spurs."""
+    im = grain('#4e3420', '#3e2816', '#5e4028', 'stage_boards%d' % v, vertical=False); d = ImageDraw.Draw(im); r = random.Random(2300 + v)
+    for y in (3, 7, 11, 15): d.line((0, y, 15, y), fill='#22160c')
+    for y in (1, 5, 9, 13):
+        j = r.randint(2, 13); d.line((j, y - 1, j, y + 2), fill='#22160c'); d.point(((j + 4) % 16, y), fill='#8a8a8e')
+    if v == 1:
+        for _ in range(30): x, y = int(r.gauss(8, 3)), int(r.gauss(8, 3)); d.point((max(0, min(15, x)), max(0, min(15, y))), fill='#6e5236')
+    elif v == 2:
+        d.line((5, 5, 10, 10), fill='#d8d0b8', width=2); d.line((10, 5, 5, 10), fill='#d8d0b8', width=2)
+    elif v == 3:
+        for _ in range(6): x, y = r.randrange(14), r.randrange(16); d.line((x, y, x + r.randint(2, 4), y), fill='#2a1c10')
+    return im
+
+
+def tinsel(v):
+    """The backdrop behind the band: a curtain of tinsel strips, silver and gold catching the lights, the dark showing between them; each
+    of the four hung differently so a long run of it is not one strip repeated."""
+    im = plain('#120e14'); px = im.load(); r = random.Random(2400 + v)
+    for x in range(16):
+        if r.random() < .18: continue
+        tone = r.choice(('#b8b4c4', '#a8a4b4', '#c8a858', '#d8c88a', '#9a96a8'))
+        wobble = r.randint(0, 15)
+        for y in range(16):
+            c = shade(tone, r.randint(-22, 12))
+            if (y + wobble) % 7 == 0: c = hexa('#ffffff') if r.random() < .5 else shade(tone, 40)
+            px[x, y] = c
+    return im
+
+
+def mic():
+    im = plain('#4a4a4e'); d = ImageDraw.Draw(im)
+    for k in range(0, 16, 2): d.line((k, 0, k, 15), fill='#6a6a70'); d.line((0, k, 15, k), fill='#2a2a2e')
+    return im
+
+
+def amp_front():
+    """A combo amplifier: its control panel along the top, knobs and the jewel of its pilot light; under it the grille cloth, woven, and
+    the maker's plate."""
+    im = plain('#d8ccb0'); d = ImageDraw.Draw(im)
+    d.rectangle((1, 1, 14, 3), fill='#24242a');
+    for x in (3, 5, 7, 9, 11): d.point((x, 2), fill='#e8e8ec')
+    d.point((13, 2), fill='#e84a2a')
+    for y in range(4, 15):
+        for x in range(1, 15): d.point((x, y), fill=('#6a5a44', '#5a4c38')[(x + y) % 2])
+    d.rectangle((5, 12, 10, 13), fill='#c8c0a8'); d.rectangle((0, 0, 15, 15), outline='#b4a888')
+    return im
+
+
+def amp_side():
+    im = plain('#d8ccb0'); d = ImageDraw.Draw(im); r = rng('amp_side')
+    for _ in range(40): d.point((r.randrange(16), r.randrange(16)), fill=r.choice(('#c8bca0', '#e4d8bc')))
+    d.rectangle((0, 0, 15, 15), outline='#9a8e72')
+    return im
+
+
+def drum_shell():
+    """The kit's shells: a sparkle wrap, a band of chrome lugs round each."""
+    im = plain('#3a1e4a'); px = im.load(); r = rng('shell')
+    for y in range(16):
+        for x in range(16): px[x, y] = shade('#3a1e4a', r.randint(-12, 12)) if r.random() > .1 else hexa(r.choice(('#c8a8e0', '#8a6aa8')))
+    d = ImageDraw.Draw(im); d.line((0, 0, 15, 0), fill='#c8ccd0'); d.line((0, 15, 15, 15), fill='#c8ccd0')
+    for x in range(1, 16, 4): d.rectangle((x, 6, x + 1, 9), fill='#d8dce0')
+    return im
+
+
+def drum_head():
+    im = plain('#ece8de'); d = ImageDraw.Draw(im); d.ellipse((5, 5, 10, 10), fill='#d8d2c4'); d.rectangle((0, 0, 15, 15), outline='#b8bcc0')
+    for x, y in ((7, 7), (8, 8), (6, 8)): d.point((x, y), fill='#c4bcaa')
+    return im
+
+
+def bass_head():
+    """The bass drum's front head, as the room sees it: its hoop and a circle painted on it, and a port cut low to one side."""
+    im = plain('#e8e2d2'); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 15, 15), outline='#3a1e4a'); d.ellipse((3, 3, 12, 12), outline='#3a1e4a'); d.ellipse((5, 5, 10, 10), outline='#c8a858')
+    d.ellipse((10, 11, 13, 14), fill='#1a1a1a')
+    return im
+
+
+def cymbal():
+    im = plain('#c8a24a'); d = ImageDraw.Draw(im)
+    for k in range(0, 8, 2): d.ellipse((k, k, 15 - k, 15 - k), outline='#a8822e')
+    d.ellipse((6, 6, 9, 9), fill='#d8b860'); d.line((2, 4, 6, 2), fill='#f0d890')
+    return im
+
+
+def stool_top():
+    im = plain('#1e1e20'); d = ImageDraw.Draw(im); d.ellipse((1, 1, 14, 14), fill='#2a2a2e', outline='#4a4a50'); d.point((5, 5), fill='#6a6a70'); return im
+
+
+def mirrorball():
+    """The mirror ball over the dance floor: a sphere of little square mirrors, each a different grey, one or two throwing the light."""
+    im = plain('#5a5e66'); d = ImageDraw.Draw(im); r = rng('mirrorball')
+    for y in range(0, 16, 2):
+        for x in range(0, 16, 2):
+            c = shade('#8a8e98', r.randint(-40, 30)); d.rectangle((x, y, x, y), fill=c); d.point((x + 1, y), fill=shade(c, -20))
+            d.point((x, y + 1), fill=shade(c, -30)); d.point((x + 1, y + 1), fill='#30343a')
+    for x, y in ((4, 4), (10, 2), (6, 10)): d.point((x, y), fill='#ffffff'); d.point((x + 1, y), fill='#e8f0ff')
+    return im
+
+
+def chain():
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for y in range(0, 16, 4): d.rectangle((6, y, 9, y + 2), outline='#8a8e92')
+    return im
+
+
+def club_card():
+    """The club's own card on the lobby wall, where the price card hung before: SOCIAL CLUB, the dance on Fridays, the bar's hours, the
+    coats in the alcove. The face as the price card's, 48 by 56 from the fourth row."""
+    im = Image.new('RGBA', (64, 64), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    x0, x1, y0, y1 = 8, 55, 4, 59
+    d.rectangle((x0, y0, x1, y1), fill='#f0e8d4', outline='#b8ae98')
+    d.rectangle((x0, y0 + 3, x1, y0 + 11), fill='#7a1a16'); centred(d, y0 + 5, 'SOCIAL CLUB', '#f0e8d4', x0, x1)
+    for y, row in ((y0 + 15, 'DANCE NIGHT'), (y0 + 21, 'EVERY FRIDAY'), (y0 + 30, 'BAR TILL 11'), (y0 + 39, 'COATS IN'), (y0 + 45, 'THE ALCOVE')):
+        centred(d, y, row, '#26221e', x0, x1)
+    d.line((x0 + 14, y0 + 27, x1 - 14, y0 + 27), fill='#b8ae98'); d.line((x0 + 14, y0 + 36, x1 - 14, y0 + 36), fill='#b8ae98')
+    d.rectangle((x0 + 22, y0, x0 + 25, y0 + 1), fill='#8a8e92')
+    return im
+
+
+# The paper above the wainscot, by the wall's length (the review: "Break up the paper with 2-4 variants of course_2").
+def paper_v(cornice, pv):
+    """The oxblood damask again, and three ways it has aged on a long wall: (1) a paler square where a picture hung for years, its nail
+    still there; (2) a seam between two drops, the pattern a pixel out across it and its edge lifting; (3) a tide-line where water came
+    through once, brown and dry."""
+    im = paper(cornice).copy(); d = ImageDraw.Draw(im); px = im.load(); top = 6 if cornice else 0
+    if pv == 1:
+        for y in range(max(top, 4) + 1, 13):
+            for x in range(5, 12): px[x, y] = shade(px[x, y], 7)
+        d.point((8, max(top, 4) - 1), fill='#2a2a2a')
+    elif pv == 2:
+        src = im.copy()
+        for y in range(top, 16):
+            for x in range(10, 16): px[x, y] = src.getpixel((x, top + (y - top + 1) % (16 - top)))
+        d.line((10, top, 10, 15), fill='#4a1418'); d.line((11, top, 11, top + 3), fill='#7a3a36')
+    else:
+        for y in range(top, 16):
+            for x in range(16):
+                if y < top + 5 + (x * 7 % 5) // 2: px[x, y] = shade(px[x, y], -8 + (y - top) * 2)
+        for x in range(16): d.point((x, top + 5 + (x * 7 % 5) // 2), fill='#6a4a2a')
+    return im
+
+
+# The drinks and the jacket, as things in the hand (the review: every drink showed as a potion flask, the jacket as a leather tunic).
+def _icon():
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); return im, ImageDraw.Draw(im)
+
+
+GLASS_EDGE, GLASS_LIGHT = (200, 214, 222, 230), (244, 250, 252, 255)
+
+
+def drink(kind):
+    """A drink as it is handed over the bar, 16 by 16: a half of bitter in a dimpled mug; a lemonade in a tumbler with a straw; a gin and
+    tonic in a highball with ice and a slice; a glass of red; the Wolf in a coupe, frothed on top; and a half glass emptied, the foam left
+    in rings down it."""
+    im, d = _icon()
+    if kind in ('bitter', 'empty'):
+        d.rectangle((3, 3, 12, 14), fill=(210, 224, 230, 90), outline=GLASS_EDGE); d.rectangle((12, 6, 14, 11), outline=GLASS_EDGE)
+        if kind == 'bitter':
+            d.rectangle((4, 6, 11, 13), fill=(176, 104, 36, 235)); d.rectangle((4, 4, 11, 5), fill='#efe6cc'); d.point((6, 4), fill='#ffffff')
+            for x, y in ((6, 9), (9, 11), (7, 12)): d.point((x, y), fill=(220, 150, 70, 255))
+        else:
+            for y in (6, 9, 12): d.line((4, y, 11, y), fill=(236, 228, 206, 200))
+            d.rectangle((4, 13, 11, 13), fill=(176, 104, 36, 200))
+        for y in range(5, 14, 3):
+            for x in range(5, 11, 3): d.point((x, y), fill=GLASS_LIGHT)
+        d.line((3, 14, 12, 14), fill=(150, 164, 172, 255))
+    elif kind == 'lemonade':
+        d.polygon([(3, 5), (12, 5), (11, 14), (4, 14)], fill=(236, 240, 214, 200), outline=GLASS_EDGE); d.line((4, 6, 11, 6), fill='#ffffff')
+        for x, y in ((6, 9), (9, 8), (7, 12), (10, 11)): d.point((x, y), fill='#ffffff')
+        d.line((9, 1, 8, 10), fill='#d83a3a'); d.line((10, 1, 9, 10), fill='#f2e8e0'); d.line((4, 7, 4, 13), fill=GLASS_LIGHT)
+    elif kind == 'gin':
+        d.rectangle((4, 1, 11, 14), fill=(222, 236, 242, 130), outline=GLASS_EDGE)
+        for x, y in ((5, 5), (8, 8), (5, 10)): d.rectangle((x, y, x + 2, y + 2), fill=(240, 248, 252, 230), outline=(180, 200, 210, 255))
+        d.ellipse((7, 1, 13, 6), fill='#f0e070', outline='#c8b030'); d.point((10, 3), fill='#fff8c0')
+        for x, y in ((9, 12), (6, 13), (10, 7)): d.point((x, y), fill='#ffffff')
+        d.line((5, 2, 5, 13), fill=GLASS_LIGHT)
+    elif kind == 'wine':
+        d.polygon([(4, 1), (11, 1), (11, 5), (9, 8), (6, 8), (4, 5)], fill=(210, 224, 230, 90), outline=GLASS_EDGE)
+        d.polygon([(4, 4), (11, 4), (11, 5), (9, 7), (6, 7), (4, 5)], fill=(110, 16, 34, 240)); d.line((5, 4, 10, 4), fill=(150, 40, 60, 255))
+        d.line((7, 8, 8, 8), fill=GLASS_EDGE); d.rectangle((7, 9, 8, 13), fill=GLASS_EDGE); d.rectangle((4, 14, 11, 14), fill=GLASS_EDGE)
+        d.point((5, 2), fill=GLASS_LIGHT)
+    elif kind == 'wolf':
+        d.polygon([(2, 3), (13, 3), (11, 7), (4, 7)], fill=(186, 186, 176, 235), outline=GLASS_EDGE); d.line((3, 3, 12, 3), fill='#f0ece2')
+        d.line((4, 4, 11, 4), fill='#e0dcd0'); d.point((6, 5), fill='#9a9a90'); d.point((9, 6), fill='#9a9a90')
+        d.rectangle((7, 8, 8, 13), fill=GLASS_EDGE); d.rectangle((4, 14, 11, 14), fill=GLASS_EDGE); d.point((3, 3), fill=GLASS_LIGHT)
+    return im
+
+
+JACKET = ('................', '...DWWWKKWWWD...', '..DWWLLSSLLWWD..', '.DWWWLLSSLLWWWD.', '.DWWWWLSSLWWWWD.', '.DWDWWWLLWWWDWD.',
+          '.DWDWWWWDBWWDWD.', '.DWDWWWWDWWWDWD.', '.DWDWWWWDBWWDWD.', '.DWDDDWWDWDDDWD.', '.DWDWWWWDWWWDWD.', '.DWDWWWWDWWWDWD.',
+          '.CCDWWWWDWWWDCC.', '...DWWWWDWWWD...', '...DDDDDDDDDD...', '................')
+
+
+def jacket_icon():
+    """Daniel's jacket as it is carried: a dark wool sport coat seen from the front, the lining at the collar, the notched lapels down
+    to the buttons, the shirt in the opening, the pocket flaps, the sleeves hanging with their cuffs."""
+    im, d = _icon(); r = rng('jacket_icon')
+    ink = {'W': '#3a3c44', 'D': '#202226', 'L': '#4e5058', 'S': '#e8e4da', 'K': '#6a2a2a', 'B': '#0e0c0a', 'C': '#2a2c32'}
+    for y, row in enumerate(JACKET):
+        for x, ch in enumerate(row):
+            if ch == '.': continue
+            c = hexa(ink[ch])
+            if ch == 'W' and r.random() < .25: c = shade(c, r.choice((-6, 6)))
+            im.putpixel((x, y), c)
+    return im
+
+
+def jacket_layer():
+    """The jacket worn (the armor layer, 64 by 32 in the game's layout): over the body, lapels and buttons on the front, a vent at the
+    back, the collar's top; the sleeves on both arms, a cuff at each wrist. The head's part is left clear."""
+    im = Image.new('RGBA', (64, 32), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = rng('jacket_layer')
+    wool_c, dark, light = '#3a3c44', '#202226', '#52545c'
+    def wool(box):
+        d.rectangle(box, fill=wool_c)
+        for _ in range((box[2] - box[0] + 1) * (box[3] - box[1] + 1) // 12): d.point((r.randint(box[0], box[2]), r.randint(box[1], box[3])), fill=r.choice((dark, light)))
+    for box in ((20, 16, 27, 19), (28, 16, 35, 19), (16, 20, 19, 31), (20, 20, 27, 31), (28, 20, 31, 31), (32, 20, 39, 31)): wool(box)
+    for box in ((44, 16, 47, 19), (48, 16, 51, 19), (40, 20, 43, 31), (44, 20, 47, 31), (48, 20, 51, 31), (52, 20, 55, 31)): wool(box)
+    # The front: the lapels down to the buttons, the shirt in the opening, the pockets.
+    d.polygon([(21, 20), (23, 20), (23, 25), (22, 23)], fill=light); d.polygon([(26, 20), (24, 20), (24, 25), (25, 23)], fill=light)
+    d.rectangle((23, 20, 24, 24), fill='#e8e4da'); d.line((23, 20, 24, 20), fill='#6a2a2a')
+    d.line((23, 25, 23, 31), fill=dark); d.point((24, 26), fill='#1a140e'); d.point((24, 28), fill='#1a140e')
+    d.line((20, 28, 22, 28), fill=dark); d.line((25, 28, 27, 28), fill=dark); d.line((25, 22, 26, 22), fill=dark)
+    # The back: a centre seam and the vent at the hem.
+    d.line((35, 20, 35, 31), fill=dark); d.line((36, 28, 36, 31), fill=light)
+    for x0 in (40, 44, 48, 52): d.line((x0, 30, x0 + 3, 30), fill=dark); d.line((x0, 31, x0 + 3, 31), fill='#1e2024')
+    return im
+
+
+def new_textures():
+    """Everything drawn for the review of December 15, by its path under textures/."""
+    out = {}
+    for v in range(4):
+        out['club_brick_%d' % v] = club_brick(v); out['tarmac_%d' % v] = tarmac(v); out['woods_dark_%d' % v] = woods_dark(v)
+        out['stage_boards_%d' % v] = stage_boards(v); out['tinsel_%d' % v] = tinsel(v)
+    for v in range(2): out['damp_course_%d' % v] = damp_course(v); out['coping_%d' % v] = coping(v); out['coping_top_%d' % v] = coping(v, True)
+    for v in range(3): out['yard_brick_%d' % v] = yard_brick(v)
+    for v in range(2): out['bin_side_%d' % v] = bin_side(v); out['bin_front_%d' % v] = bin_front(v); out['bin_lid_%d' % v] = bin_lid(v)
+    sl, sr = club_sign()
+    out.update({'brick_top': club_brick_top(), 'pipe': iron('pipe'), 'frosted_window': window_frosted(), 'extractor': extractor(), 'louvre': louvre(),
+                'lintel': lintel(), 'club_sign_l': sl, 'club_sign_r': sr, 'board_edge': board_edge(), 'yard_coping': yard_coping(), 'yard_coping_top': yard_coping(True),
+                'bulkhead': bulkhead(), 'bulk_glass': bulk_glass(), 'cast': cast(), 'binbag': binbag(), 'wheel': wheel(),
+                'empties_side': empties(False), 'empties_top': empties(True), 'chainlink': chainlink(), 'chainlink_top': chainlink(True), 'fence_post': fence_post(),
+                'sink_top': sink_top(), 'chrome': chrome(), 'wire_shelf': wire_shelf(), 'post_steel': post_steel(), 'stockpot': stockpot(),
+                'plate_stack': plate_stack(), 'hood': hood(), 'hood_filter': hood_filter(), 'chopping_board': chopping_board(), 'knife': knife(), 'onion': onion(),
+                'tickets': tickets(), 'heat_lamp': heat_lamp(), 'swing_door_lo': swing_door(0), 'swing_door_hi': swing_door(1),
+                'fire_door_lo_in': fire_door(0, 1), 'fire_door_hi_in': fire_door(1, 1), 'fire_door_lo_out': fire_door(0, 0), 'fire_door_hi_out': fire_door(1, 0),
+                'fire_sign_in': fire_sign(1), 'fire_sign_out': fire_sign(0), 'door_frame': door_frame(), 'mic': mic(), 'amp_front': amp_front(), 'amp_side': amp_side(),
+                'drum_shell': drum_shell(), 'drum_head': drum_head(), 'bass_head': bass_head(), 'cymbal': cymbal(), 'stool_top': stool_top(),
+                'mirrorball': mirrorball(), 'chain': chain(), 'club_card': club_card()})
+    for c in (2, 3):
+        for pv in (1, 2, 3):
+            face = paper_v(c == 3, pv); out['course_%d_p%d' % (c, pv)] = face; out['course_%d_p%d_split' % (c, pv)] = crack(face, 40 + c * 4 + pv)
+    out = {T + k + '.png': v for k, v in out.items()}
+    for k in DRINKS: out['item/good_night_out/club_drink_%s.png' % k] = drink(k)
+    out['item/good_night_out/club_glass_empty.png'] = drink('empty'); out['item/good_night_out/daniels_jacket.png'] = jacket_icon()
+    out['models/armor/daniels_jacket_layer_1.png'] = jacket_layer()
+    return out
+
+
+DRINKS = ('bitter', 'lemonade', 'gin', 'wine', 'wolf')
+ITEMS = ['club_drink_%s' % k for k in DRINKS] + ['club_glass_empty', 'daniels_jacket']
+
+
+def new_models(out, M):
+    def put(name, textures_, elements): out[M + name + '.json'] = model(textures_, elements)
+    def box(front, rest, up=None): return {'north': front, 'south': rest, 'east': rest, 'west': rest, 'up': up or rest, 'down': rest}
+    # BRICK, the club's outside: the face is north, the wall itself the block.
+    def brick(name, face, extra=(), up='top', side=None, **kw):
+        put(name, tex(f=face, s=side or 'club_brick_%d' % (len(name) % 4), top='brick_top', **kw), [el((0, 0, 0), (16, 16, 16), box('f', 's', up))] + list(extra))
+    for v in range(4): brick('brick_0_v%d' % v, 'club_brick_%d' % v)
+    for v in range(2): brick('brick_0_v%d' % (4 + v), 'damp_course_%d' % v)
+    for v in range(2):
+        brick('brick_0_v%d' % (6 + v), 'coping_%d' % v, [el((-.5, 16, -1.5), (16.5, 17, 16), {'north': 'ct', 'east': 'ct', 'west': 'ct', 'up': 'ct', 'down': 'ct'})],
+              up='ct', side='coping_%d' % v, ct='coping_top_%d' % v)
+    pipe = lambda y0, y1: el((6.5, y0, -3), (9.5, y1, 0), every('p'))
+    bracket = lambda y: el((5.5, y, -3.5), (10.5, y + 1, 0), every('p'))
+    brick('brick_0_v8', 'club_brick_1', [pipe(0, 16), bracket(10)], p='pipe')
+    brick('brick_0_v9', 'club_brick_3', [pipe(0, 10), el((4.5, 10, -5), (11.5, 15, 0), every('p')), el((4, 14.5, -5.5), (12, 15.5, -4.5), every('p')), bracket(4)], p='pipe')
+    brick('brick_0_v10', 'damp_course_1', [pipe(3, 16), el((6.5, 0, -6), (9.5, 3, -2), every('p'), {'origin': [8, 3, -3], 'axis': 'x', 'angle': 22.5}), bracket(12)], p='pipe')
+    brick('brick_0_v11', 'frosted_window', [el((1, 2, -1), (15, 3, 0), {'north': 'sill', 'up': 'sill', 'down': 'sill', 'east': 'sill', 'west': 'sill'})], sill='coping_top_0')
+    brick('brick_0_v12', 'extractor', [el((2.5, 2.5, -1.5), (13.5, 13.5, 0), {'north': 'l', 'east': 'l', 'west': 'l', 'up': 'l', 'down': 'l'})], l='louvre')
+    for v, half in ((13, 'club_sign_l'), (14, 'club_sign_r')):
+        face = {'texture': '#sg', 'uv': [0, 2, 16, 14]}
+        brick('brick_0_v%d' % v, 'club_brick_%d' % (v - 13), [{'from': [0, 2, -1], 'to': [16, 14, 0], 'faces': {'north': face, 'up': {'texture': '#be', 'uv': [0, 0, 16, 1]},
+              'down': {'texture': '#be', 'uv': [0, 0, 16, 1]}, 'east': {'texture': '#be', 'uv': [0, 0, 1, 12]}, 'west': {'texture': '#be', 'uv': [0, 0, 1, 12]}}}], sg=half, be='board_edge')
+    brick('brick_0_v15', 'lintel')
+    # OUTWALL: the kitchen's outer wall, tiled on its own side (north, by course) and the club's brick outside (south).
+    for v in range(16):
+        put('outwall_0_v%d' % v, tex(t='ktile_%d' % (v % 4), b='club_brick_%d' % (v // 4), top='brick_top'),
+            [el((0, 0, 0), (16, 16, 16), {'north': 't', 'south': 'b', 'east': 'b', 'west': 'b', 'up': 'top', 'down': 'top'})])
+    # YARD: the back lot.
+    for v in range(4): put('yard_0_v%d' % v, tex(t='tarmac_%d' % v), [el((0, 0, 0), (16, 16, 16), every('t'))])
+    for v in range(3): put('yard_0_v%d' % (4 + v), tex(b='yard_brick_%d' % v, top='yard_coping_top'), [el((0, 0, 0), (16, 16, 16), box('b', 'b', 'top'))])
+    put('yard_0_v7', tex(b='yard_coping', s='yard_brick_0', top='yard_coping_top'), [el((0, 0, 0), (16, 16, 16), {'north': 'b', 'south': 'b', 'east': 'b', 'west': 'b', 'up': 'top', 'down': 's'})])
+    put('yard_0_v8', tex(c='cast', d='bulkhead', g='bulk_glass'), [elx((3, 3, 14), (13, 13, 16), every('c')), el((4.5, 4.5, 10.5), (11.5, 11.5, 14), box('d', 'g')),
+        elx((4, 7.5, 10), (12, 8.5, 10.5), every('c')), elx((7.5, 4, 10), (8.5, 12, 10.5), every('c')), elx((7.5, 13, 14.5), (8.5, 16, 15.5), every('c'))])
+    for v in range(2):
+        body = [el((2, 1, 2), (14, 15, 13), {'north': 'f', 'south': 's', 'east': 's', 'west': 's', 'up': 'l', 'down': 's'}),
+                elx((3, 0, 11.5), (5, 2, 13.5), every('w')), elx((11, 0, 11.5), (13, 2, 13.5), every('w')), elx((3, 13, 13), (13, 14, 14.5), every('l'))]
+        lid = [el((1.5, 15, 1.5), (14.5, 16, 14), every('l'))] if v == 0 else [
+            el((1.5, 15, 1.5), (14.5, 16, 14), every('l'), {'origin': [8, 15, 14], 'axis': 'x', 'angle': 22.5}), elx((3, 13, 3), (13, 17, 12), every('bag'))]
+        put('yard_0_v%d' % (9 + v), tex(f='bin_front_%d' % v, s='bin_side_%d' % v, l='bin_lid_%d' % v, w='wheel', bag='binbag'), body + lid)
+    put('yard_0_v11', tex(s='empties_side', t='empties_top'), [el((1, 0, 1), (15, 7, 15), box('s', 's', 't')),
+        el((1.5, 7, 1.5), (14.5, 14, 14.5), box('s', 's', 't'), {'origin': [8, 8, 8], 'axis': 'y', 'angle': 22.5})])
+    for v in range(4): put('yard_0_v%d' % (12 + v), tex(t='woods_dark_%d' % v), [el((0, 0, 0), (16, 16, 16), every('t'))])
+    # FENCE: concrete posts and chain-link, two cells high, standing (0, 1), leaning (2, 3), flattened (4), a post alone (5, 6).
+    post = lambda h: elx((0, 0, 6.5), (2.5, h, 9.5), every('p'))
+    mesh = lambda t, y1: el((0, 0, 7.9), (16, y1, 8.1), {'north': t, 'south': t})
+    lean = {'origin': [8, 0, 8], 'axis': 'x', 'angle': -22.5}; lean_hi = {'origin': [8, -16, 8], 'axis': 'x', 'angle': -22.5}
+    put('fence_0_v0', tex(p='fence_post', m='chainlink'), [post(16), mesh('m', 16)])
+    put('fence_0_v1', tex(p='fence_post', m='chainlink_top'), [post(14), elx((0, 14, 6.5), (2.5, 15, 8), every('p')), mesh('m', 16)])
+    put('fence_0_v2', tex(p='fence_post', m='chainlink'), [post(16), el((2.5, 0, 7.9), (16, 16, 8.1), {'north': 'm', 'south': 'm'}, lean)])
+    put('fence_0_v3', tex(p='fence_post', m='chainlink_top'), [post(14), el((2.5, 0, 7.9), (16, 16, 8.1), {'north': 'm', 'south': 'm'}, lean_hi)])
+    put('fence_0_v4', tex(p='fence_post', m='chainlink', t='chainlink_top'), [el((0, .2, 0), (16, .4, 16), {'up': 'm', 'down': 'm'}),
+        el((0, .5, 1), (16, .7, 15), {'up': 't', 'down': 't'}, ry((8, 0, 8), 22.5)), elx((1, 0, 2), (3.5, 2.5, 15), every('p'), ry((2, 0, 8), -22.5))])
+    put('fence_0_v5', tex(p='fence_post'), [post(16)])
+    put('fence_0_v6', tex(p='fence_post'), [post(14), elx((0, 14, 6.5), (2.5, 15, 8), every('p'))])
+    # KITCHEN: the sink (0), the shelving two high (1, 2), the hood over the range (3), the prep table (4), the pass (5).
+    put('kitchen_0_v0', tex(f='cabinet', t='sink_top', c='chrome'), [el((0, 0, 0), (16, 16, 16), box('f', 'f', 't')),
+        el((2.5, 16, 13), (3.5, 19, 14), every('c')), el((2.5, 18, 10.5), (3.5, 19, 13), every('c')), el((7.5, 16, 13), (8.5, 19, 14), every('c')),
+        el((7.5, 18, 10.5), (8.5, 19, 13), every('c'))])
+    posts = [elx((x, 0, z), (x + 1, 16, z + 1), every('p')) for x, z in ((0, 3), (15, 3), (0, 15), (15, 15))]
+    shelf = lambda y: el((0, y, 3), (16, y + .5, 16), {'up': 'w', 'down': 'w'})
+    put('kitchen_0_v1', tex(p='post_steel', w='wire_shelf', s='stockpot'), posts + [shelf(1), shelf(8), shelf(15),
+        elx((1.5, 1.5, 5), (8.5, 8, 14), every('s')), elx((9.5, 1.5, 6), (14.5, 6, 13), every('s')), elx((2, 8.5, 6), (7, 12, 13), every('s')), elx((9, 8.5, 5), (14, 14, 14), every('s'))])
+    put('kitchen_0_v2', tex(p='post_steel', w='wire_shelf', pl='plate_stack', s='stockpot'), posts + [shelf(6), shelf(13),
+        elx((1.5, 6.5, 5), (6.5, 11, 13), every('pl')), elx((7, 6.5, 5), (11, 9.5, 13), every('pl')), elx((11.5, 6.5, 6), (14.5, 12, 13), every('s')),
+        elx((2, 13.5, 6), (9, 15.5, 13), every('pl'))])
+    put('kitchen_0_v3', tex(h='hood', f='hood_filter'), [el((0, 0, 0), (16, 6, 16), {'north': 'h', 'south': 'h', 'east': 'h', 'west': 'h', 'up': 'h', 'down': 'f'}),
+        el((3, 6, 4), (13, 16, 16), every('h'))])
+    put('kitchen_0_v4', tex(t='steel_top', p='post_steel', w='wire_shelf', b='chopping_board', k='knife', o='onion'), [
+        el((0, 13, 1), (16, 14, 15), every('t')), shelf(3), *[elx((x, 0, z), (x + 1, 13, z + 1), every('p')) for x, z in ((0, 1), (15, 1), (0, 14), (15, 14))],
+        elx((3, 14, 4), (11, 15, 10), every('b')), elx((6, 15, 7), (13, 15.3, 8), every('k'), ry((8, 15, 7), -22.5)), elx((11.5, 14, 10), (14, 15.5, 12.5), every('o'))])
+    put('kitchen_0_v5', tex(t='steel_top', k='tickets', h='heat_lamp', p='post_steel'), [el((0, 6, 10), (16, 7, 16), every('t')),
+        el((0, 12, 12), (16, 13.5, 16), box('h', 'p', 'p')), el((0, 2, 15.6), (16, 12, 15.8), {'north': 'k', 'south': 'k'}), elx((0, 11.5, 15), (16, 12, 15.6), every('p'))])
+    # DOOR: whole (stage 0), open (1), broken (2). The swing door is 0 and 1 (its foot and its head), the fire door 2 and 3.
+    for v in range(4):
+        fire, hi = v >= 2, v % 2
+        inside = ('fire_door_%s_in' if fire else 'swing_door_%s') % ('hi' if hi else 'lo'); outside = ('fire_door_%s_out' % ('hi' if hi else 'lo')) if fire else inside
+        t = tex(i=inside, o=outside, fr='door_frame', c='chrome', si='fire_sign_in', so='fire_sign_out')
+        frame = [elx((0, 0, 6), (1, 16, 10), every('fr')), elx((15, 0, 6), (16, 16, 10), every('fr'))] + ([elx((0, 14, 6), (16, 16, 10), every('fr'))] if hi else [])
+        top = 14 if hi else 16
+        leaf = el((1, 0, 7), (15, top, 9), {'north': 'i', 'south': 'o', 'east': 'fr', 'west': 'fr', 'up': 'fr', 'down': 'fr'})
+        bits = []
+        if fire and hi: bits = [{'from': [3, 4, 6.9], 'to': [13, 11, 7], 'faces': {'north': {'texture': '#si', 'uv': [2, 4, 14, 12]}}},
+                                {'from': [3, 4, 9], 'to': [13, 11, 9.1], 'faces': {'south': {'texture': '#so', 'uv': [2, 4, 14, 12]}}}]
+        if fire and not hi: bits = [elx((2.5, 13, 5.5), (13.5, 14.5, 6.5), every('c')), elx((2.5, 12.5, 6.5), (3.5, 15, 7), every('c')), elx((12.5, 12.5, 6.5), (13.5, 15, 7), every('c'))]
+        put('door_0_v%d' % v, t, frame + [leaf] + bits)
+        # Open: the leaf swung back square to the wall on its hinge side, out of the way.
+        put('door_1_v%d' % v, t, frame + [el((1, 0, -5), (3, top, 9), {'east': 'i', 'west': 'o', 'north': 'fr', 'south': 'fr', 'up': 'fr', 'down': 'fr'})])
+        wreck = [el((0, 0, 0), (16, .5, 16), {'up': 'bits', 'down': 'bits'}), elx((2, 0, 1 + v), (14, 1.5, 13), {'up': 'i', 'down': 'o', 'north': 'fr', 'south': 'fr', 'east': 'fr', 'west': 'fr'},
+                 ry((8, 0, 8), ANGLES[v]))] if not hi else [elx((0, 14, 6), (16, 16, 10), every('fr')), elx((0, 6, 6), (1, 16, 10), every('fr'))]
+        put('door_2_v%d' % v, tex(i=inside, o=outside, fr='door_frame', bits='splinters_%d' % v), wreck)
+    # BAND: the stage's things. The tinsel backdrop (0 to 3), the mic stand (4), the amp (5), the drum kit's two cells (6, 7).
+    for v in range(4): put('band_0_v%d' % v, tex(t='tinsel_%d' % v, r='chrome'), [el((0, 0, 13), (16, 16, 15), {'north': 't', 'south': 't'}),
+        *([elx((0, 15, 12.5), (16, 16, 15.5), every('r'))] if v % 2 == 0 else [])])
+    put('band_0_v4', tex(c='chrome', m='mic', k='stool_top'), [elx((5, 0, 5), (11, 1, 11), every('k')), elx((7.5, 1, 7.5), (8.5, 13, 8.5), every('c')),
+        elx((7.5, 12, 2), (8.5, 13, 9), every('c'), {'origin': [8, 12.5, 8], 'axis': 'x', 'angle': -22.5}), el((7, 12.5, 0.5), (9, 14.5, 3), every('m'), {'origin': [8, 12.5, 8], 'axis': 'x', 'angle': -22.5})])
+    put('band_0_v5', tex(f='amp_front', s='amp_side', h='cast'), [el((2, 0, 5), (14, 12, 13), box('f', 's')), elx((5, 12, 8.5), (11, 12.8, 9.5), every('h'))])
+    head = lambda u0, u1: {'texture': '#bh', 'uv': [u0, 0, u1, 16]}
+    shell = {'east': {'texture': '#sh'}, 'west': {'texture': '#sh'}, 'up': {'texture': '#sh'}, 'down': {'texture': '#sh'}, 'south': {'texture': '#dh'}}
+    def bass(x0, x1, u0, u1):
+        e = {'from': [x0, 0, 4], 'to': [x1, 10, 12], 'faces': dict(shell, north=head(u0, u1))}
+        for f in ('east', 'west', 'up', 'down'): e['faces'][f] = {'texture': '#sh'}
+        return e
+    cym = lambda x, z, y, w: el((x - w, y, z - w), (x + w, y + .5, z + w), {'up': 'cy', 'down': 'cy', 'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c'})
+    drum = lambda a, b: el(a, b, {'up': 'dh', 'down': 'dh', 'north': 'sh', 'south': 'sh', 'east': 'sh', 'west': 'sh'})
+    stand = lambda x, z, h: elx((x - .5, 0, z - .5), (x + .5, h, z + .5), every('c'))
+    kit = tex(bh='bass_head', sh='drum_shell', dh='drum_head', cy='cymbal', c='chrome', st='stool_top')
+    # As seen from the front (north), the left cell (6) is the east one in the model's own frame, so the bass drum's two halves meet at x 0
+    # of the left cell and x 16 of the right.
+    put('band_0_v6', kit, [bass(0, 5, 0, 8), drum((0, 10, 5), (4, 14, 10)), drum((8, 0, 8), (14, 8, 14)), stand(4, 4, 13), cym(4, 4, 13, 4.5)])
+    put('band_0_v7', kit, [bass(11, 16, 8, 16), drum((12, 10, 5), (16, 14, 10)), stand(5, 10, 9), drum((2, 9, 7.5), (8, 12, 13.5)), stand(13, 14, 11),
+        cym(13, 14, 11, 3.5), cym(13, 14, 11.8, 3.5), el((9, 0, 15), (14, 7, 20), {'up': 'st', 'down': 'c', 'north': 'c', 'south': 'c', 'east': 'c', 'west': 'c'})])
+    # The stage's top in boards, four ways (STAGE_EDGE by VAR).
+    for v in range(4):
+        put('stage_edge_0_v%d' % v, tex(t='trim', k='skirt', top='stage_boards_%d' % v), [el((0, 0, 0), (16, 16, 16), {'north': 'k', 'south': 't', 'east': 't', 'west': 't', 'up': 'top', 'down': 't'})])
+    # The mirror ball (CEILING 3), on its chain under the tin.
+    put('ceiling_0_v3', tex(t='tin', c='chain', m='mirrorball'), [el((0, 0, 0), (16, 16, 16), every('t')), el((7.5, -6, 7.9), (8.5, 0, 8.1), {'north': 'c', 'south': 'c'}),
+        el((7.9, -6, 7.5), (8.1, 0, 8.5), {'east': 'c', 'west': 'c'}), el((5, -12, 5), (11, -6, 11), every('m'))])
+    # The club's own card (CARD 1).
+    # The paper's variants on the long walls (PANEL, WALL and PARTITION, VAR = course + 4 x variant, for the paper's two courses).
+    side = {'north': 'face', 'south': 'back', 'east': 'face', 'west': 'face', 'up': 'back', 'down': 'back'}
+    for c in (2, 3):
+        for pv in (1, 2, 3):
+            n = 'course_%d_p%d' % (c, pv)
+            put('panel_0_v%d_p%d' % (c, pv), tex(face=n, back='plaster'), [el((0, 0, 0), (16, 16, 16), side)])
+            put('panel_1_v%d_p%d' % (c, pv), tex(face=n + '_split', back='plaster'), [el((0, 0, 0), (16, 16, 16), side)])
+            put('wall_0_v%d_p%d' % (c, pv), tex(face=n, back='plaster', stud='stud'), [el((0, 0, 0), (16, 16, 16), {'north': 'face', 'south': 'back', 'east': 'stud', 'west': 'stud', 'up': 'stud', 'down': 'stud'})])
+            put('partition_0_v%d_p%d' % (c, pv), tex(tile='ktile_%d' % c, face=n, back='plaster'),
+                [el((0, 0, 0), (16, 16, 16), {'north': 'tile', 'south': 'face', 'east': 'face', 'west': 'face', 'up': 'back', 'down': 'back'})])
+
+
+def item_models():
+    return {'models/item/%s.json' % n: {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/good_night_out/' + n}} for n in ITEMS}
+
+
+PAPERED = {('panel', 0), ('panel', 1), ('wall', 0), ('partition', 0)}
+
+
 BY_VAR = {('crate', 0): None, ('speaker', 0): lambda v: min(v, 1), ('table', 0): None, ('table', 2): None, ('chair', 3): None, ('speaker', 1): None, ('panel', 0): None, ('panel', 1): None,
           ('partition', 0): None, ('partition', 1): None, ('crate', 1): None, ('wall', 0): None, ('wall', 1): None, ('stage_edge', 1): None, ('bar', 1): None,
-          ('screen', 0): lambda v: min(v, 1), ('screen', 1): None, ('floor', 0): None, ('ceiling', 0): lambda v: min(v, 2),
-          ('shelf', 0): None, ('menu', 0): None}
+          ('screen', 0): lambda v: min(v, 1), ('screen', 1): None, ('floor', 0): None, ('ceiling', 0): lambda v: min(v, 3),
+          ('shelf', 0): None, ('menu', 0): None, ('stage_edge', 0): None, ('card', 0): lambda v: min(v, 1), ('door', 0): None, ('door', 1): None, ('door', 2): None}
 
 
 def mname(kind, stage, var):
     st = min(stage, STAGES[kind] - 1); name = f'{kind}_{st}'
+    if kind in FULL_VAR: return name + '_v%d' % min(var, FULL_VAR[kind] - 1)
+    if (kind, st) in PAPERED and var % 4 >= 2 and var // 4: return name + '_v%d_p%d' % (var % 4, var // 4)
     if (kind, st) in BY_VAR:
         pick = BY_VAR[(kind, st)]; name += '_v%d' % (pick(var % 4) if pick else min(var, SHELF_BARE) if kind == 'shelf' else var % 4)
     return name
@@ -1026,10 +1940,11 @@ def textures():
            'seat': vinyl('#6a2a24', '#541e1a'), 'crate': crate(), 'plaster': plaster(), 'stud': grain('#b08a5a', '#8e6a40', '#c49c6a', 'stud'),
            'rubble': rubble(), 'splinters': splinters(), 'trim': trim(), 'bar_front': vinyl('#5a1e1e', '#3e1212'), 'bar_top': grain('#3a2414', '#2a180a', '#4a3020', 'bartop', False),
            'coat': wool('coat'), 'lining': lining(), 'pan': plain('#3a3a3e', '#26262a'), 'hook': steel(), 'coat_blue': plain('#2a3448', '#1e2636'),
-           'coat_camel': plain('#a07a4a', '#86623a'), 'glass': glass(), 'stage_floor': grain('#2a1a10', '#1e1208', '#38241a', 'stage', False),
+           'coat_camel': plain('#a07a4a', '#86623a'), 'glass': glass(),
            'poster': poster(), 'card': card()}
     out.update(restaurant_textures())
     out = {T + k + '.png': v for k, v in out.items()}
+    out.update(new_textures())
     out['entity/literary_goodnight_dead_ruth.png'] = dead_ruth(); out['entity/literary_goodnight_dead_barman.png'] = dead_barman()
     return out
 
@@ -1101,7 +2016,6 @@ def models():
     out[M + 'wall_0.json'] = model(tex(face='panel', back='plaster', stud='stud'), [el((0, 0, 0), (16, 16, 16), {'north': 'face', 'south': 'back', 'east': 'stud', 'west': 'stud', 'up': 'stud', 'down': 'stud'})])
     out[M + 'wall_1.json'] = model(tex(r='rubble', p='plaster', s='stud'), [flat('r'), el((2, 0, 4), (7, 2, 8), every('p'), {'origin': [4, 0, 6], 'axis': 'y', 'angle': 22.5}),
         el((9, 0, 9), (15, 1, 10), every('s'))])
-    out[M + 'stage_edge_0.json'] = model(tex(t='trim', k='skirt', top='stage_floor'), [el((0, 0, 0), (16, 16, 16), {'north': 'k', 'south': 't', 'east': 't', 'west': 't', 'up': 'top', 'down': 't'})])
     out[M + 'stage_edge_1.json'] = model(tex(t='trim', bits='splinters', s='stud'), [flat('bits'), el((0, 0, 9), (16, 9, 16), every('s')),
         el((2, 0, 2), (14, 1.5, 6), every('t'), {'origin': [8, 0, 4], 'axis': 'y', 'angle': 22.5})])
     out[M + 'bar_0.json'] = model(tex(front='bar_front', top='bar_top'), [el((0, 0, 1), (16, 15, 16), {'north': 'front', 'south': 'top', 'east': 'front', 'west': 'front', 'up': 'top', 'down': 'top'}),
@@ -1110,14 +2024,15 @@ def models():
         el((0, 0, 9), (5, 1, 12), every('coat'), {'origin': [3, 0, 10], 'axis': 'y', 'angle': -22.5}), el((11, 0, 4), (16, 1, 7), every('coat'))])
     # The counter under the pans: a cupboard front and a steel top; on it a copper pot with its handle, a saucepan, and a frying pan on
     # the pot. Knocked down, the copper pot is gone off the counter and the saucepan lies on its side.
-    unit = el((0, 0, 0), (16, 9, 16), {'north': 'f', 'south': 'f', 'east': 'f', 'west': 'f', 'up': 'top', 'down': 'f'})
+    # The counter as high as the counter beside it (counter_0), the pans on its top (the review of December 15: the worktop stepped down).
+    unit = el((0, 0, 0), (16, 16, 16), {'north': 'f', 'south': 'f', 'east': 'f', 'west': 'f', 'up': 'top', 'down': 'f'})
     out[M + 'pans_0.json'] = model(tex(f='cabinet', top='steel_top', cu='copper', sp='saucepan', pan='pan'), [unit,
-        el((2, 9, 3), (8, 13, 9), every('cu')), el((8, 12, 5.5), (11, 12.6, 6.5), every('sp')),
-        el((9.5, 9, 7), (14, 12.5, 11.5), every('sp')), el((11.2, 12, 11.5), (12.2, 12.6, 15), every('sp')),
-        el((2.5, 13, 3.5), (7.5, 13.6, 8.5), every('pan')), el((4.5, 13, 8.5), (5.5, 13.5, 12.5), every('pan'))])
+        el((2, 16, 3), (8, 20, 9), every('cu')), el((8, 19, 5.5), (11, 19.6, 6.5), every('sp')),
+        el((9.5, 16, 7), (14, 19.5, 11.5), every('sp')), el((11.2, 19, 11.5), (12.2, 19.6, 15), every('sp')),
+        el((2.5, 20, 3.5), (7.5, 20.6, 8.5), every('pan')), el((4.5, 20, 8.5), (5.5, 20.5, 12.5), every('pan'))])
     out[M + 'pans_1.json'] = model(tex(f='cabinet', top='steel_top', sp='saucepan', pan='pan'), [unit,
-        el((8, 9, 7), (13, 13.5, 11.5), every('sp'), {'origin': [10, 9, 9], 'axis': 'z', 'angle': -45}),
-        el((2.5, 9, 3.5), (7.5, 9.6, 8.5), every('pan'))])
+        el((8, 16, 7), (13, 20.5, 11.5), every('sp'), {'origin': [10, 16, 9], 'axis': 'z', 'angle': -45}),
+        el((2.5, 16, 3.5), (7.5, 16.6, 8.5), every('pan'))])
     out[M + 'hooks_0.json'] = model(tex(hook='brass', blue='coat_navy', camel='coat_mac'), [el((0, 13, 15), (16, 14, 16), every('hook')),
         el((2, 2, 13), (7, 13, 15.5), every('blue')), el((9, 3, 13), (14, 13, 15.5), every('camel'))])
     out[M + 'hooks_1.json'] = model(tex(hook='brass'), [el((0, 13, 15), (16, 14, 16), every('hook')), el((4, 11, 13), (5, 13, 15), every('hook')), el((11, 11, 13), (12, 13, 15), every('hook'))])
@@ -1131,11 +2046,11 @@ def models():
         return model(tex(p=name), [{'from': [x0, y0, 15.6], 'to': [x1, y1, 16], 'faces': {'north': face, 'south': face, 'east': edge, 'west': edge,
             'up': {'texture': '#p', 'uv': [u0, v0, u1, v0 + .3]}, 'down': {'texture': '#p', 'uv': [u0, v1 - .3, u1, v1]}}}])
     out[M + 'poster_0.json'] = sheet('poster', 2, 0, 14, 16)
-    out[M + 'card_0.json'] = sheet('card', 2, 1, 14, 15)
+    out[M + 'card_0_v0.json'] = sheet('card', 2, 1, 14, 15); out[M + 'card_0_v1.json'] = sheet('club_card', 2, 1, 14, 15)
     out[M + 'menu_0_v0.json'] = sheet('menu_0', 1.5, 1.5, 14.5, 14.5)
     for v in (1, 2, 3): out[M + 'menu_0_v%d.json' % v] = sheet('menu_%d' % v, 2, 3, 14, 13)
     # The dining room's things, and the broken ones each their own way (restaurant_models); what they replace goes.
-    restaurant_models(out, M)
+    restaurant_models(out, M); new_models(out, M)
     for old in ('table_0', 'table_2', 'chair_3', 'speaker_1', 'panel_0', 'panel_1', 'partition_0', 'partition_1', 'crate_1', 'wall_0', 'wall_1', 'stage_edge_1'):
         out.pop(M + old + '.json', None)
     return out
@@ -1145,7 +2060,7 @@ FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 
 def files():
-    out = dict(models()); variants = {}
+    out = dict(models()); out.update(item_models()); variants = {}
     for facing, y in FACING_Y.items():
         for kind in KINDS:
             for stage in range(4):
@@ -1156,7 +2071,7 @@ def files():
     for k, m in out.items():
         for e in m.get('elements', ()):
             assert e.get('rotation', {}).get('angle', 0) in (-45, -22.5, 0, 22.5, 45), k
-    missing = {v['model'] for v in variants.values()} - {NS + 'block/' + k[len('models/block/'):-len('.json')] for k in out}
+    missing = {v['model'] for v in variants.values()} - {NS + 'block/' + k[len('models/block/'):-len('.json')] for k in out if k.startswith('models/block/')}
     assert not missing, sorted(missing)
     out['blockstates/club_fitting.json'] = {'variants': variants}
     return out
