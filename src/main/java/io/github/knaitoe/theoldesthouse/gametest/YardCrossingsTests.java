@@ -36,6 +36,15 @@ public final class YardCrossingsTests {
     private static LiteraryTests.Fixture fixture(GameTestHelper h,LabyrinthPlace place){active=new LiteraryTests.Fixture(h);var a=LabyrinthPlaces.slotBounds(active.origin,place);active.chunks.hold(active.out,new AABB(a.minX(),a.minY(),a.minZ(),a.maxX()+1,a.maxY()+1,a.maxZ()+1));return active;}
     private static ServerPlayer player(GameTestHelper h,LiteraryTests.Fixture f,String name){var p=NativeTestPlayers.survival(h,name);f.players.add(p);return p;}
     private static void at(ServerPlayer p,ServerLevel l,BlockPos b,double x,double y,double z){p.teleportTo(l,b.getX()+x,b.getY()+y,b.getZ()+z,180,0);p.setDeltaMovement(Vec3.ZERO);p.hasChangedDimension();}
+    private static void checkTreads(GameTestHelper h,ServerLevel l,BlockPos porch){
+        for(int x=-1;x<=1;x++){
+            var step=l.getBlockState(porch.offset(x,-1,-3));
+            h.assertTrue(step.is(x==1?Blocks.OAK_STAIRS:Blocks.SPRUCE_STAIRS)
+                    &&step.getValue(StairBlock.FACING)==Direction.SOUTH
+                    &&step.getValue(StairBlock.HALF)==net.minecraft.world.level.block.state.properties.Half.TOP,
+                    "same level porch with the repaired step under the bulb at "+x);
+        }
+    }
     private static boolean fits(ServerLevel l,BlockPos b,double x,double z){var at=Vec3.atLowerCornerOf(b).add(x,0,z);return l.noCollision(null,new AABB(at.x-.3,at.y+.01,at.z-.3,at.x+.3,at.y+1.8,at.z+.3));}
     private static boolean sees(ServerLevel l,ServerPlayer p,Vec3 eye,BlockPos target){
         var hit=l.clip(new ClipContext(eye,Vec3.atCenterOf(target),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
@@ -67,6 +76,7 @@ public final class YardCrossingsTests {
             .thenExecute(()->{
                 h.assertTrue(place.isGray()&&!place.isVignette()&&NovelRooms.outside(place)&&NovelRooms.dimension(place).equals(HouseDimensions.OUTSIDE),"an outdoor connector, not a story");
                 YardCrossings.build(l,b,place);LabyrinthBuilder.registerDoors(f.data(),place,b);
+                checkTreads(h,l,b);
                 // The turn-around the reader learned: the porch bulb, the wagon by the garage, the squeeze; but no creek and no gate.
                 h.assertTrue(YardBlock.is(l.getBlockState(b.offset(YardRooms.BULB_AT)),YardBlock.Kind.BULB)&&YardBlock.is(l.getBlockState(b.offset(YardRooms.NOSE_AT)),YardBlock.Kind.NOSE),"the same porch bulb and the same wagon");
                 h.assertTrue(!l.getBlockState(b.offset(43,-1,YardRooms.ROAD_Z)).is(Blocks.WATER),"no swollen creek at the road's end");
@@ -114,6 +124,7 @@ public final class YardCrossingsTests {
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the yard is resident"))
             .thenExecute(()->{
                 YardCrossings.build(l,b,place);LabyrinthBuilder.registerDoors(f.data(),place,b);
+                checkTreads(h,l,b);checkTreads(h,l,b.offset(YardCrossings.PORCH_B_X,0,0));
                 var bulbA=b.offset(1,2,0);var bulbB=b.offset(YardCrossings.PORCH_B_X+1,2,0);
                 h.assertTrue(YardBlock.is(l.getBlockState(bulbA),YardBlock.Kind.BULB)&&YardBlock.is(l.getBlockState(bulbB),YardBlock.Kind.BULB),"two porches, each with its bulb");
                 h.assertTrue(l.getBlockState(b.offset(YardCrossings.PORCH_B_X,0,1)).getBlock() instanceof DoorBlock&&l.getBlockState(b.offset(0,0,1)).getBlock() instanceof DoorBlock,"each with its back door");

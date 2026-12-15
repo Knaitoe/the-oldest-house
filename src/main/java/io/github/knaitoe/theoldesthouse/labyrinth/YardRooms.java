@@ -56,6 +56,22 @@ public final class YardRooms {
     static BlockState mat(String n){return PuzzleRegistry.yardMaterial(n).defaultBlockState();}
 
     // ------------------------------------------------------------------ building
+    static void porch(ServerLevel l,BlockPos b){
+        // The porch and the House's back wall: clapboard, two dark windows, the eaves; the bulb by the door.
+        clear(l,b,-9,-6,9,0,6);
+        box(l,b,-9,0,1,9,8,2,mat("clapboard"));
+        for(int x:new int[]{-5,5})box(l,b,x-1,1,1,x,2,1,Blocks.BLACK_STAINED_GLASS.defaultBlockState());
+        for(int x=-10;x<=10;x++)set(l,b,x,9,1,Blocks.DARK_OAK_SLAB.defaultBlockState());
+        box(l,b,-3,-1,-2,3,-1,0,Blocks.SPRUCE_PLANKS.defaultBlockState());
+        for(int x:new int[]{-3,3})box(l,b,x,0,-2,x,2,-2,Blocks.SPRUCE_FENCE.defaultBlockState());
+        box(l,b,-3,3,-2,3,3,0,Blocks.SPRUCE_SLAB.defaultBlockState());
+        // One repaired tread at the bulb end, in exactly the same place on each porch.
+        for(int x=-1;x<=1;x++){
+            var stair=x==1?Blocks.OAK_STAIRS:Blocks.SPRUCE_STAIRS;
+            set(l,b,x,-1,-3,stair.defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH).setValue(StairBlock.HALF,Half.TOP));
+        }
+        set(l,b,BULB_AT,YardBlock.of(BULB,Direction.NORTH,0));
+    }
     public static void build(ServerLevel l,BlockPos b){
         build(l,b,TURNAROUND);
     }
@@ -65,16 +81,7 @@ public final class YardRooms {
         box(l,b,-20,-3,-40,48,-2,4,Blocks.DIRT.defaultBlockState());box(l,b,-20,-1,-40,48,-1,4,Blocks.GRASS_BLOCK.defaultBlockState());
         box(l,b,-20,0,-40,48,14,4,air());
         cedars(l,b,rnd,-20,-40,48,4);
-        // The porch and the House's back wall: clapboard, two dark windows, the eaves; the bulb by the door.
-        clear(l,b,-9,-6,9,0,6);
-        box(l,b,-9,0,1,9,8,2,mat("clapboard"));
-        for(int x:new int[]{-5,5})box(l,b,x-1,1,1,x,2,1,Blocks.BLACK_STAINED_GLASS.defaultBlockState());
-        for(int x=-10;x<=10;x++)set(l,b,x,9,1,Blocks.DARK_OAK_SLAB.defaultBlockState());
-        box(l,b,-3,-1,-2,3,-1,0,Blocks.SPRUCE_PLANKS.defaultBlockState());
-        for(int x:new int[]{-3,3})box(l,b,x,0,-2,x,2,-2,Blocks.SPRUCE_FENCE.defaultBlockState());
-        box(l,b,-3,3,-2,3,3,0,Blocks.SPRUCE_SLAB.defaultBlockState());
-        for(int x=-1;x<=1;x++)set(l,b,x,-1,-3,Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH).setValue(StairBlock.HALF,Half.TOP));
-        set(l,b,BULB_AT,YardBlock.of(BULB,Direction.NORTH,0));
+        porch(l,b);
         // The drive down from the step, and the apron: wet gravel worn into ruts, grass between.
         clear(l,b,-2,-7,2,-3,4);
         for(int z=-4;z>=-7;z--)for(int x=-1;x<=1;x++)set(l,b,x,-1,z,x==0?Blocks.GRASS_BLOCK.defaultBlockState():mat("wet_gravel"));
@@ -82,6 +89,9 @@ public final class YardRooms {
             double d=Math.hypot(x,z-APRON.getZ());if(d>APRON_R+.5)continue;
             box(l,b,x,0,z,x,SKY_CLEAR,z,air());set(l,b,x,-1,z,d>APRON_R-1.5||rnd.nextInt(5)==0?Blocks.GRAVEL.defaultBlockState():mat("wet_gravel"));
         }
+        // Two worn patches at the mouth of the gap. The wet track continues between the car and garage.
+        set(l,b,-6,-1,-13,Blocks.GRAVEL.defaultBlockState());
+        set(l,b,SQUEEZE_X,-1,-14,Blocks.GRAVEL.defaultBlockState());
         // The garage on the west side: dark boards, a shallow roof, its door facing the apron.
         clear(l,b,-14,-22,-8,-15,6);
         box(l,b,-14,0,-22,-8,4,-15,Blocks.DARK_OAK_PLANKS.defaultBlockState());box(l,b,-13,0,-21,-9,3,-16,air());

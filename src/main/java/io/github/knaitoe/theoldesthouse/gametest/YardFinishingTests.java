@@ -59,6 +59,8 @@ public final class YardFinishingTests {
             .thenExecute(()->{
                 h.assertTrue(place.isGray()&&NovelRooms.dimension(place).equals(HouseDimensions.OUTSIDE)&&PuzzleRooms.Puzzle.YARD_SURVEY_DEEP.family==PuzzleRooms.Family.SURVEY&&PuzzleRooms.Puzzle.YARD_SURVEY_DEEP.deep,"an outdoor survey room, deep");
                 YardFields.build(l,b,place);LabyrinthBuilder.registerDoors(f.data(),place,b);
+                for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)
+                    h.assertTrue(l.getBlockState(b.offset(YardFields.DEEP_PAD).offset(x,1,z)).isAir(),"clear ground around the survey pad");
                 h.assertTrue(f.data().door(place.id()+"/far").dimension.equals(HouseDimensions.OUTSIDE),"its doors open outside");
                 at(p,l,b,.5,0,-6.5);p.setOnGround(true);
                 // From straight on, every board of the fence is shut: the gap and the decoy too, their boarding behind them.

@@ -268,6 +268,9 @@ public final class HallwayVariants {
         }
         box(l,b,-3,4,-19,3,4,-12,Blocks.DARK_OAK_SLAB.defaultBlockState());
         box(l,b,-1,4,-17,1,4,-15,air());
+        // Exposed gravel under the hole in the roof. Break the corners so it doesn't read as a pressure plate.
+        for(int z=-17;z<=-15;z++)for(int x=-1;x<=1;x++)
+            if(Math.abs(x+z+16)<2)set(l,b,x,-1,z,Blocks.GRAVEL.defaultBlockState());
         path(l,b,-13,-9,-29,-27);path(l,b,-1,1,-39,-37);
         bulb(l,b,-7,3,-29);bulb(l,b,2,3,-37);
     }
@@ -278,6 +281,12 @@ public final class HallwayVariants {
         for(int x:new int[]{-12,-6,6,12})for(int z:new int[]{-8,-16,-24,-32}) {
             box(l,b,x,0,z,x,3,z,Blocks.OAK_LOG.defaultBlockState());
             box(l,b,x-2,2,z-2,x+2,3,z+2,leaves);box(l,b,x-1,4,z-1,x+1,4,z+1,leaves);
+        }
+        // The inner edges of the first two crowns lift equally above the fork.
+        for(int side:new int[]{-1,1}){
+            int x=4*side;
+            box(l,b,x,2,-10,x,2,-6,air());
+            box(l,b,x,4,-10,x,4,-6,leaves);
         }
         path(l,b,3,16,-23,-21);
         // A small open equipment shelter beside the gate, with storage that can be opened.

@@ -127,7 +127,7 @@ public final class YardStock {
             switch(c){
                 case '#'->{box(l,b,x,0,z,x,2,z,Blocks.SPRUCE_PLANKS.defaultBlockState());}
                 case 'P'->put(l,b,x,-1,z,Blocks.MUD.defaultBlockState());
-                case 'n'->{put(l,b,x,-1,z,Blocks.COARSE_DIRT.defaultBlockState());put(l,b,x,0,z,Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM));}
+                case 'n'->{put(l,b,x,-1,z,Blocks.COARSE_DIRT.defaultBlockState());put(l,b,x,0,z,Blocks.OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM));}
                 default->put(l,b,x,-1,z,Blocks.COARSE_DIRT.defaultBlockState());
             }
         }

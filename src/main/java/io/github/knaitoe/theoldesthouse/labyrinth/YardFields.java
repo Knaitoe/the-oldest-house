@@ -70,7 +70,9 @@ public final class YardFields {
             if(z==FENCE_Z||z==BACK_Z&&x>=DECOY_X0-1&&x<=BACK_X1+1)continue;
             int r=rnd.nextInt(16);if(r<2)put(l,b,x,0,z,Blocks.SHORT_GRASS.defaultBlockState());else if(r==2)put(l,b,x,-1,z,Blocks.COARSE_DIRT.defaultBlockState());
         }
-        put(l,b,DEEP_PAD,Blocks.SMOOTH_STONE.defaultBlockState());put(l,b,DEEP_PAD.offset(0,1,0),air);
+        // A mown square around the survey pad. Do this after scattering grass to keep the field seed stable.
+        for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)put(l,b,DEEP_PAD.offset(dx,1,dz),air);
+        put(l,b,DEEP_PAD,Blocks.SMOOTH_STONE.defaultBlockState());
         for(var stake:List.of(DEEP_NEAR,DEEP_FAR)){put(l,b,stake.below(),Blocks.STRIPPED_OAK_LOG.defaultBlockState());put(l,b,stake,YardBlock.of(YardBlock.Kind.SURVEY_SLOT,Direction.NORTH,0));put(l,b,stake.above(),air);}
         // The fence, wall to wall: boards two high on stripped posts every fourth board, with a capping rail.
         for(int x=-DEEP_HALF;x<=DEEP_HALF;x++){if(gap(x))continue;boards(l,b,x,FENCE_Z);}
@@ -154,6 +156,8 @@ public final class YardFields {
             if(z==-31||z==-33)box(l,b,-5,y,z,-3,y,z,Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM));
         }
         box(l,b,-4,0,-4,-1,3,-4,air);box(l,b,-4,-1,-4,-1,-1,-4,Blocks.COARSE_DIRT.defaultBlockState());
+        // The bank's coarse soil turns the corner where the approach splits from the channel.
+        for(int x=-4;x<=-1;x++)put(l,b,x,-1,-4,Blocks.COARSE_DIRT.defaultBlockState());
         put(l,b,2,2,-35,YardBlock.of(YardBlock.Kind.BULB,Direction.NORTH,0));
         LabyrinthBuilder.entrance(l,b,Blocks.STONE.defaultBlockState(),Blocks.GRASS_BLOCK.defaultBlockState(),Blocks.SPRUCE_SLAB.defaultBlockState());
         LabyrinthBuilder.doors(l,b,LabyrinthPlace.YARD_FLOOD);
