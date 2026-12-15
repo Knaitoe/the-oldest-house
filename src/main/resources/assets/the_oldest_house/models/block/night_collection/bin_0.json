@@ -6,6 +6,7 @@
     "front": "the_oldest_house:block/night_collection/bin_front",
     "lid": "the_oldest_house:block/night_collection/bin_lid",
     "wheel": "the_oldest_house:block/night_collection/wheel",
+    "tread": "the_oldest_house:block/night_collection/bin_tread",
     "particle": "the_oldest_house:block/night_collection/bin_side"
   },
   "elements": [
@@ -138,34 +139,16 @@
     },
     {
       "from": [
-        3,
+        2,
         0,
         12
       ],
       "to": [
-        5,
-        2,
-        14
+        3,
+        2.5,
+        14.5
       ],
       "faces": {
-        "north": {
-          "texture": "#wheel",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#wheel",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
         "east": {
           "texture": "#wheel",
           "uv": [
@@ -184,8 +167,26 @@
             16
           ]
         },
+        "north": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
         "up": {
-          "texture": "#wheel",
+          "texture": "#tread",
           "uv": [
             0,
             0,
@@ -194,7 +195,7 @@
           ]
         },
         "down": {
-          "texture": "#wheel",
+          "texture": "#tread",
           "uv": [
             0,
             0,
@@ -206,34 +207,16 @@
     },
     {
       "from": [
-        11,
+        13,
         0,
         12
       ],
       "to": [
-        13,
-        2,
-        14
+        14,
+        2.5,
+        14.5
       ],
       "faces": {
-        "north": {
-          "texture": "#wheel",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#wheel",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
         "east": {
           "texture": "#wheel",
           "uv": [
@@ -252,8 +235,26 @@
             16
           ]
         },
+        "north": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
         "up": {
-          "texture": "#wheel",
+          "texture": "#tread",
           "uv": [
             0,
             0,
@@ -262,7 +263,75 @@
           ]
         },
         "down": {
-          "texture": "#wheel",
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        1,
+        13
+      ],
+      "to": [
+        13,
+        2,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#tread",
           "uv": [
             0,
             0,
@@ -343,51 +412,9 @@
     {
       "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
       "from": [
-        2.98,
-        0,
-        12
-      ],
-      "to": [
-        3,
-        2,
-        14
-      ],
-      "faces": {
-        "west": {
-          "texture": "#wheel",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#wheel",
-          "uv": [
-            0.16,
-            0,
-            0,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#wheel",
-          "uv": [
-            0.16,
-            0,
-            0,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
         13,
-        0,
-        12
+        1,
+        13
       ],
       "to": [
         13.02,
@@ -396,7 +423,7 @@
       ],
       "faces": {
         "east": {
-          "texture": "#wheel",
+          "texture": "#tread",
           "uv": [
             0,
             0,
@@ -405,20 +432,20 @@
           ]
         },
         "down": {
-          "texture": "#wheel",
+          "texture": "#tread",
           "uv": [
             16,
             0,
-            15.84,
+            15.968,
             16
           ]
         },
         "south": {
-          "texture": "#wheel",
+          "texture": "#tread",
           "uv": [
             16,
             0,
-            15.84,
+            15.968,
             16
           ]
         }
@@ -428,8 +455,8 @@
       "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
       "from": [
         2.98,
-        2,
-        13.5
+        1,
+        13
       ],
       "to": [
         3,
@@ -437,11 +464,29 @@
         14
       ],
       "faces": {
-        "up": {
-          "texture": "#wheel",
+        "west": {
+          "texture": "#tread",
           "uv": [
-            0.16,
-            12,
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#tread",
+          "uv": [
+            0.032,
+            0,
+            0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#tread",
+          "uv": [
+            0.032,
+            0,
             0,
             16
           ]
@@ -451,22 +496,73 @@
     {
       "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
       "from": [
-        2.98,
-        0,
-        12
+        3,
+        0.98,
+        13
       ],
       "to": [
-        3,
+        13,
         1,
-        12
+        14
       ],
       "faces": {
-        "north": {
-          "texture": "#wheel",
+        "down": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            16,
+            16,
+            15.68
+          ]
+        },
+        "west": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            16,
+            16,
+            15.68
+          ]
+        },
+        "south": {
+          "texture": "#tread",
+          "uv": [
+            0,
+            16,
+            16,
+            15.68
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        13,
+        2,
+        13.5
+      ],
+      "to": [
+        13.02,
+        2,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#tread",
           "uv": [
             16,
             8,
-            15.84,
+            15.968,
             16
           ]
         }
@@ -475,44 +571,20 @@
     {
       "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
       "from": [
-        13,
+        2.98,
         2,
         13.5
       ],
       "to": [
-        13.02,
+        3,
         2,
         14
       ],
       "faces": {
         "up": {
-          "texture": "#wheel",
+          "texture": "#tread",
           "uv": [
-            16,
-            12,
-            15.84,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
-      "from": [
-        13,
-        0,
-        12
-      ],
-      "to": [
-        13.02,
-        1,
-        12
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wheel",
-          "uv": [
-            0.16,
+            0.032,
             8,
             0,
             16

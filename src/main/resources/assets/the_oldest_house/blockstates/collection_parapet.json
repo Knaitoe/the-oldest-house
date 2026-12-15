@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/night_collection/parapet_0"
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/parapet_1"
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/parapet_2"
+      }
+    ]
+  }
+}

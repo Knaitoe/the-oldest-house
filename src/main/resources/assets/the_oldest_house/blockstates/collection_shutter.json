@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/night_collection/shutter_0"
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/shutter_1"
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/shutter_2"
+      }
+    ]
+  }
+}
