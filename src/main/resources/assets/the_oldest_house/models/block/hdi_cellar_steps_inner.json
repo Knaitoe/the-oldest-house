@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "top": "the_oldest_house:block/he_did_it/cellar_step",
+    "side": "the_oldest_house:block/he_did_it/cellar_step",
+    "bottom": "the_oldest_house:block/he_did_it/cellar_floor_0"
+  }
+}

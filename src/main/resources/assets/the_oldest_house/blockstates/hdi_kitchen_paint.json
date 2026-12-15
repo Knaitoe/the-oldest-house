@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/hdi_kitchen_paint_0"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_kitchen_paint_1"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_kitchen_paint_2"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_kitchen_paint_3"
+      }
+    ]
+  }
+}

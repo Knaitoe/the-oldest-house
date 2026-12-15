@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/hdi_bedroom_skirting_0"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_bedroom_skirting_1"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_bedroom_skirting_2"
+      }
+    ]
+  }
+}

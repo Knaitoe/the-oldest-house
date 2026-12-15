@@ -1,7 +1,7 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "f": "the_oldest_house:block/cold_room/flex",
+    "f": "the_oldest_house:block/he_did_it/flex",
     "s": "the_oldest_house:block/he_did_it/socket",
     "g": "the_oldest_house:block/he_did_it/bulb_lit",
     "particle": "the_oldest_house:block/he_did_it/bulb_lit"
