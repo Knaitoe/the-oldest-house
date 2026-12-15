@@ -688,7 +688,8 @@ def build():
     be = ear_j.part('beast_right_ear', (0, 0, 0))
     be.box('ear', (-1.5, 1.5), (0, 3), (-.5, .5), 'fur', hook=ear)
     be.box('upper', (-1, 1), (3, 5), (-.5, .5), 'fur', hook=ear)
-    be.box('tip', (-.5, .5), (5, 7), (-.5, .5), 'fur', hook=lock_tip)
+    # The bottom of an ear tip meets the upper ear. The fringe cutout would leave a gap.
+    be.box('tip', (-.5, .5), (5, 7), (-.5, .5), 'fur', hook=ear)
 
     arm = joint(body, 'right_arm', (-5, 8, 0), (-8, 13.5, -1), (-.75, 0, .05))
     # His arms: the skin and the sleeve over them slough off as the beast's arms swell inside.

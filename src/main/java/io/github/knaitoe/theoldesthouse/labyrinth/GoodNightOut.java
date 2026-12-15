@@ -164,7 +164,10 @@ public final class GoodNightOut {
         for(var q:group)reader(l,b,t,q,d!=null&&d.isRemoved()?null:d);
         world(s,t);
     }
-    static void next(CompoundTag t,int phase){t.putInt("Phase",phase);t.putInt("Clock",0);t.putInt("Done",0);}
+    static void next(CompoundTag t,int phase){
+        if(phase!=SOCIAL)t.remove("DanceNext");
+        t.putInt("Phase",phase);t.putInt("Clock",0);t.putInt("Done",0);
+    }
     /** Something in a phase that happens once: true the first time it is asked for. */
     static boolean once(CompoundTag t,int bit){int done=t.getInt("Done");if((done&(1<<bit))!=0)return false;t.putInt("Done",done|1<<bit);return true;}
 
@@ -210,8 +213,13 @@ public final class GoodNightOut {
         var seat=chairSeat(ClubSite.HIS_CHAIR);var here=rel(d,b);
         if(Math.abs(here.x-seat.x)>.65||here.z<seat.z-1.05||here.z>seat.z+.65)return true;
         var exit=seat.add(0,0,-1.15);
-        d.act(DanielEntity.IDLE);d.getNavigation().stop();
+        d.getNavigation().stop();
         if(!roomFor(l,b,exit))return false;
+        if(d.act()==DanielEntity.SIT||d.act()==DanielEntity.LAUGH||d.act()==DanielEntity.DRINK
+                ||d.act()==DanielEntity.CATCH||d.act()==DanielEntity.COAT_OFF||d.act()==DanielEntity.SWEAT)
+            d.act(DanielEntity.RISE);
+        if(d.act()==DanielEntity.RISE&&d.actAge()<DanielEntity.RISE_TICKS)return false;
+        d.act(DanielEntity.IDLE);
         faceDaniel(d,b,exit);
         var step=exit.subtract(here).multiply(1,0,1);double len=step.length();
         if(len<.06)return true;
@@ -267,16 +275,26 @@ public final class GoodNightOut {
         var ruth=GoodNightPeople.ensure(l,b,t,GoodNightPeople.RUTH,ClubSite.FLOOR_MID.add(.8,0,0));
         var bar=GoodNightPeople.ensure(l,b,t,GoodNightPeople.BARMAN,ClubSite.BEHIND_BAR);
         boolean dancing=dancing(phase,c);
-        // December 15: whoever was told to wait has their dance when the one before is over, if they are still near.
-        if(phase==SOCIAL&&!t.getString("DanceNext").isEmpty()&&t.getInt("DanceUntil")<=t.getInt("Total")&&ruth!=null&&GoodNightPeople.state(t,GoodNightPeople.RUTH)==GoodNightPeople.EVENING){
-            ServerPlayer up=null;for(var q:group)if(q.getStringUUID().equals(t.getString("DanceNext")))up=q;t.remove("DanceNext");
-            if(up!=null&&up.isAlive()&&up.distanceTo(ruth)<=TALK_REACH*2){t.putString("DancingWith",up.getStringUUID());t.putInt("DanceUntil",t.getInt("Total")+DANCE_LEN);
-                ruth.say(GoodNightTexts.RUTH,GoodNightTexts.R_YES);say(up,GoodNightTexts.RUTH,GoodNightTexts.R_YES);var o=own(up);o.putBoolean("Danced",true);save(up,o);}}
-        // Ruth dancing with a reader who asked her.
-        boolean withReader=!t.getString("DancingWith").isEmpty()&&t.getInt("DanceUntil")>t.getInt("Total");ServerPlayer partner=null;
-        if(withReader)for(var q:group)if(q.getStringUUID().equals(t.getString("DancingWith")))partner=q;
-        if(withReader&&partner==null){t.remove("DancingWith");withReader=false;}
-        // December 15: the dance as it goes, for the one dancing: the steps, a word from her partway, a turn near the end.
+        // Release a departed partner before checking the next turn, even if the first song had time left.
+        ServerPlayer partner=null;
+        if(t.getInt("DanceUntil")>t.getInt("Total")){
+            for(var q:group)if(q.getStringUUID().equals(t.getString("DancingWith"))){partner=q;break;}
+        }
+        if(partner==null)t.remove("DancingWith");
+        if(phase==SOCIAL&&!t.getString("DanceNext").isEmpty()){
+            ServerPlayer waiting=null;
+            for(var q:group)if(q.getStringUUID().equals(t.getString("DanceNext"))){waiting=q;break;}
+            if(waiting==null||!waiting.isAlive())t.remove("DanceNext");
+            else if(partner==null&&ruth!=null&&GoodNightPeople.state(t,GoodNightPeople.RUTH)==GoodNightPeople.EVENING){
+                t.remove("DanceNext");
+                if(waiting.distanceTo(ruth)<=TALK_REACH*2){
+                    partner=waiting;
+                    ruth.say(GoodNightTexts.RUTH,GoodNightTexts.R_YES);
+                    danceWith(t,waiting);
+                }
+            }
+        }
+        boolean withReader=partner!=null;
         if(withReader&&ruth!=null&&phase<=PRODROME){int left=t.getInt("DanceUntil")-t.getInt("Total");
             if(left==DANCE_LEN-40)cue(partner,GoodNightTexts.DANCE_STEPS);
             if(left==DANCE_LEN/2){ruth.say(GoodNightTexts.RUTH,GoodNightTexts.R_MID);say(partner,GoodNightTexts.RUTH,GoodNightTexts.R_MID);}
@@ -350,19 +368,23 @@ public final class GoodNightOut {
         evening(l,b,t,group,d,c);var ruth=GoodNightPeople.find(l,b,GoodNightPeople.RUTH);var bar=GoodNightPeople.find(l,b,GoodNightPeople.BARMAN);
         if(d==null)return;var dr=rel(d,b);
         if(c>5&&near(d,b,chairSeat(ClubSite.HIS_CHAIR),1.2)&&(c<300||"worn".equals(t.getString("Coat")))){
-            if(c<40)d.act(DanielEntity.SWEAT);
-            if(c==2)line(group,b,dr,GoodNightTexts.DANIEL,GoodNightTexts.HOT);
-            // The jacket comes off and goes over the back of his chair.
-            if(c>=40&&"worn".equals(t.getString("Coat"))&&once(t,0)){d.jacket(false);t.putString("Coat","chair");groupStage(t,ClubSite.HIS_CHAIR_GROUP,0);
+            // His hands change tasks at the table. He stays seated until the walk back.
+            if(c<30){
+                d.act(DanielEntity.SWEAT);
+                if(once(t,1))line(group,b,dr,GoodNightTexts.DANIEL,GoodNightTexts.HOT);
+            }else if("worn".equals(t.getString("Coat"))||c<50)d.act(DanielEntity.COAT_OFF);
+            else if(c<264)d.act(DanielEntity.SIT);
+            // On a late arrival let him reach back before the coat moves to the chair.
+            if(c>=40&&"worn".equals(t.getString("Coat"))&&d.actAge()>=9&&once(t,0)){d.jacket(false);t.putString("Coat","chair");groupStage(t,ClubSite.HIS_CHAIR_GROUP,0);
                 l.setBlock(b.offset(ClubSite.HIS_CHAIR),ClubBlock.of(ClubBlock.Kind.CHAIR,Direction.EAST,1),3);sound(group,d.position(),SoundEvents.ARMOR_EQUIP_LEATHER.value(),.6F,.9F);}
             if(c==100&&bar!=null)sound(group,bar.position().add(0,1,0),GoodNightRegistry.TILL.get(),.8F,1F);
-            if(c>=120&&c<200){faceDaniel(d,b,new Vec3(-10.5,0,-12));d.act(DanielEntity.IDLE);}
+            if(c>=120&&c<200)faceDaniel(d,b,new Vec3(-10.5,0,-12));
             if(c==130)line(group,b,dr,GoodNightTexts.DANIEL,GoodNightTexts.COUNTING);
             if(c==160)line(group,b,dr,GoodNightTexts.DANIEL,GoodNightTexts.SHORT);
             if(c==190&&bar!=null){bar.say(GoodNightTexts.BAR,GoodNightTexts.HOW);line(group,b,GoodNightPeople.rel(bar,b),GoodNightTexts.BAR,GoodNightTexts.HOW);}
             // A glass goes off the edge of the table, and he has it before it is halfway down.
             if(c==262){var at=at(b,new Vec3(2.9,.9,-10.4));l.sendParticles(ParticleTypes.SPLASH,at.x,at.y,at.z,4,.05,.05,.05,.01);sound(group,at,SoundEvents.GLASS_HIT,.5F,1.6F);}
-            if(c>=264&&c<290)d.act(DanielEntity.CATCH);
+            if(c>=264&&c<300&&!"worn".equals(t.getString("Coat")))d.act(DanielEntity.CATCH);
             if(c==292&&ruth!=null){ruth.say(GoodNightTexts.RUTH,GoodNightTexts.CAUGHT);line(group,b,GoodNightPeople.rel(ruth,b),GoodNightTexts.RUTH,GoodNightTexts.CAUGHT);}
         }
         if(c==300){leave(t,GoodNightPeople.GUEST0);leave(t,GoodNightPeople.GUEST1);}
@@ -632,6 +654,34 @@ public final class GoodNightOut {
     public static boolean withCoat(ServerPlayer p){var t=world(p.server);return tonight(p.getMainHandItem(),t)||tonight(p.getOffhandItem(),t)||tonight(p.getItemBySlot(EquipmentSlot.CHEST),t);}
 
     /** Someone talked to. */
+    private static void danceWith(CompoundTag t,ServerPlayer p){
+        t.putString("DancingWith",p.getStringUUID());
+        t.putInt("DanceUntil",t.getInt("Total")+DANCE_LEN);
+        var o=own(p);o.putBoolean("Danced",true);save(p,o);
+        say(p,GoodNightTexts.RUTH,GoodNightTexts.R_YES);
+    }
+
+    /** Decide at reply time. The handoff in evening() runs before the phase change, so an exact tie fits. */
+    private static void requestDance(ServerPlayer p){
+        var t=world(p.server);
+        if(t.getInt("Phase")!=SOCIAL||GoodNightPeople.state(t,GoodNightPeople.RUTH)!=GoodNightPeople.EVENING){
+            cue(p,GoodNightTexts.TOO_LATE);return;
+        }
+        String id=p.getStringUUID(),current=t.getString("DancingWith"),next=t.getString("DanceNext");
+        int left=t.getInt("DanceUntil")-t.getInt("Total");
+        if(id.equals(current)&&left>0){say(p,GoodNightTexts.RUTH,GoodNightTexts.R_STILL);return;}
+        if(!next.isEmpty()){
+            say(p,GoodNightTexts.RUTH,id.equals(next)?GoodNightTexts.R_TURN:GoodNightTexts.R_BOOKED);return;
+        }
+        if(!current.isEmpty()&&left>0){
+            if(left>SOCIAL_ENGAGED-t.getInt("Clock")){
+                say(p,GoodNightTexts.RUTH,GoodNightTexts.R_LATE);return;
+            }
+            t.putString("DanceNext",id);say(p,GoodNightTexts.RUTH,GoodNightTexts.R_TURN);
+        }else danceWith(t,p);
+        world(p.server,t);
+    }
+
     public static void talk(ServerPlayer p,LiteraryActor a,CompoundTag own){
         var b=base(p);if(b==null)return;var t=world(p.server);int phase=t.getInt("Phase");
         // December 15: the dead say nothing.
@@ -642,12 +692,7 @@ public final class GoodNightOut {
                 if(phase==PRODROME){say(p,GoodNightTexts.RUTH,GoodNightTexts.R_WORRY);return;}
                 Talk.begin(p,TALK_RUTH,GoodNightTexts.RUTH);Talk.line(p,GoodNightTexts.RUTH,GoodNightTexts.R_HELLO);own.putBoolean("Talked",true);familiar(t,p);t.putBoolean("Engaged",true);world(p.server,t);
                 String round=run(t);
-                Talk.ask(p,Talk.reply(GoodNightTexts.R_DANCE,q->{Talk.close(q);if(!still(q,round,a))return;
-                    // Already dancing with someone else: they wait their turn.
-                    var w0=world(q.server);if(!w0.getString("DancingWith").isEmpty()&&!w0.getString("DancingWith").equals(q.getStringUUID())&&w0.getInt("DanceUntil")>w0.getInt("Total")){say(q,GoodNightTexts.RUTH,GoodNightTexts.R_TURN);
-                        // December 15: and she means it: theirs is the next dance (GoodNightOut.evening).
-                        if(w0.getString("DanceNext").isEmpty())edit(q.server,w->w.putString("DanceNext",q.getStringUUID()));return;}
-                    say(q,GoodNightTexts.RUTH,GoodNightTexts.R_YES);edit(q.server,w->{w.putString("DancingWith",q.getStringUUID());w.putInt("DanceUntil",w.getInt("Total")+DANCE_LEN);if(w.getString("DanceNext").equals(q.getStringUUID()))w.remove("DanceNext");});var o=own(q);o.putBoolean("Danced",true);save(q,o);}),
+                Talk.ask(p,Talk.reply(GoodNightTexts.R_DANCE,q->{Talk.close(q);if(still(q,round,a))requestDance(q);}),
                     Talk.reply(GoodNightTexts.R_LONG,q->{Talk.close(q);if(still(q,round,a))say(q,GoodNightTexts.RUTH,GoodNightTexts.R_YEARS);}),Talk.act(GoodNightTexts.R_NIGHT,Talk::close));
                 return;
             }

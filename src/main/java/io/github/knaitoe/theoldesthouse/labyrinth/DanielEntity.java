@@ -40,6 +40,7 @@ public final class DanielEntity extends PathfinderMob {
     public static final int IDLE=0,LAUGH=1,DRINK=2,DANCE=3,PARTNER=4,SWEAT=5,CATCH=6,BRACE=7,BACK=8,SIT=9;
     /** changing: */
     public static final int CHANGE=10;
+    public static final int COAT_OFF=11,RISE=12,RISE_TICKS=8;
     /** and as the beast. */
     public static final int STAND=20,PROWL=21,STALK=22,WINDUP=23,CHARGE_RUN=24,LUNGE=25,SWEEP=26,TEAR=27,RECOGNIZE=28,WHIMPER=29,STAGGER=30,
         DANCE_STEP=31,RUN=32,HANDLE=33,LIE=34,EXAMINE=35,
