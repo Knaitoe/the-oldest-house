@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "the_oldest_house:block/starward/girder_top",
+    "down": "the_oldest_house:block/starward/girder_top",
+    "north": "the_oldest_house:block/starward/girder_end",
+    "south": "the_oldest_house:block/starward/girder_end",
+    "east": "the_oldest_house:block/starward/girder_side",
+    "west": "the_oldest_house:block/starward/girder_side",
+    "particle": "the_oldest_house:block/starward/girder_top"
+  }
+}

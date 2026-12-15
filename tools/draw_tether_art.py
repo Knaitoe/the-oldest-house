@@ -64,40 +64,12 @@ def wall():
     return im
 
 
-def deck():
-    im = noisy(DECK, 9103)
-    for y in range(1, 16, 4):                              # a gripping deck, raised bars in rows
-        for x in range(1 + (y // 4) % 2 * 2, 16, 4):
-            line(im, x, y, x + 1, y, '#7a7e82')
-    frame(im, 0, 0, 16, 16, '#3e4246')
-    return im
 
 
-def ceiling():
-    im = noisy(WALL, 9104)
-    frame(im, 0, 0, 16, 16, '#aaa596')
-    for x in range(2, 16, 4):                              # vents
-        line(im, x, 6, x, 9, '#8a867a')
-    return im
 
 
-def rack():
-    im = noisy(DARK, 9105)
-    frame(im, 0, 0, 16, 16, '#45484c')
-    for y in (3, 8, 13):                                   # three units, each with its switches and lamps
-        line(im, 1, y - 2, 14, y - 2, '#3a3d42')
-        for x in (3, 5, 7):
-            dot(im, x, y, '#a8acb0')
-        dot(im, 11, y, '#5ae070' if y != 8 else '#e0a030')
-        dot(im, 13, y, '#3a3d42')
-    return im
 
 
-def handhold():
-    im = noisy(YELLOW, 9106)
-    line(im, 0, 7, 15, 7, '#f0cc4a')                       # light along the bar
-    line(im, 0, 9, 15, 9, '#a8861c')
-    return im
 
 
 def viewport_frame():
@@ -166,8 +138,6 @@ def rail():
     return im
 
 
-def stanchion():
-    return noisy(STEEL, 9111)
 
 
 # 0.4.787 (the owner: "the repeated textures for the walls in tether also look poor"): the hull and the module's inside walls are laid
@@ -249,11 +219,6 @@ def clip():
     return im
 
 
-def line_tex():
-    im = noisy(['#f0f0ec', '#e8e8e4', '#f4f4f0'], 9114)    # the tether's white line
-    for y in range(0, 16, 3):
-        dot(im, 7, y, '#c8c8c0')
-    return im
 
 
 def lamp():
@@ -415,11 +380,702 @@ def earth():
     return im
 
 
+# ------------------------------------------------------------------------------------------------ 0.4.813: the lived-in station
+# The review (tether.md, findings 1, 2, 3, 6, 7, 8 and 12): the hull's plates in variants and with frame numbers, so 600 blocks do
+# not read as one plate; the deck and the ceiling laid two by two; the rack in three faces; the module's kit (a sleeping bag, a
+# galley, lockers, screens, stowage and its nets, a photo); the airlock's suit hooks and gauge; the outside (antennas, radiators,
+# solar wings, a truss under the hull, the node module's blanket); the far hatch and the way in as hatches of the station's own;
+# and the line as a woven strap. Every picture here is drawn for the station alone.
+
+GLYPHS = {
+    '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '2': ['111', '001', '111', '100', '111'],
+    '3': ['111', '001', '011', '001', '111'], '4': ['101', '101', '111', '001', '001'], '5': ['111', '100', '111', '001', '111'],
+    '6': ['111', '100', '111', '101', '111'], '7': ['111', '001', '010', '010', '010'], '8': ['111', '101', '111', '101', '111'],
+    '9': ['111', '101', '111', '001', '111'], 'A': ['010', '101', '111', '101', '101'], 'D': ['110', '101', '101', '101', '110'],
+    'E': ['111', '100', '110', '100', '111'], 'F': ['111', '100', '110', '100', '100'], 'H': ['101', '101', '111', '101', '101'],
+    'I': ['1', '1', '1', '1', '1'], 'N': ['101', '111', '111', '101', '101'], 'O': ['111', '101', '101', '101', '111'],
+    'P': ['110', '101', '110', '100', '100'], 'R': ['110', '101', '110', '101', '101'], 'S': ['011', '100', '010', '001', '110'],
+    'T': ['111', '010', '010', '010', '010'], 'W': ['10001', '10001', '10101', '10101', '01010'], ' ': ['0', '0', '0', '0', '0'],
+}
+
+
+def text_width(s):
+    return sum(len(GLYPHS[c][0]) + 1 for c in s) - 1
+
+
+def stencil(im, x, y, s, colour, worn=None, seed=0, glyphs=None):
+    """Letters three pixels by five (W five wide), a pixel apart. worn: the share of pixels the paint has lost; glyphs: letters drawn
+    otherwise than GLYPHS has them."""
+    rnd = random.Random(seed)
+    for c in s:
+        rows = (glyphs or {}).get(c) or GLYPHS[c]
+        for j, row in enumerate(rows):
+            for i, bit in enumerate(row):
+                if bit == '1' and not (worn and rnd.random() < worn):
+                    put_px(im, x + i, y + j, colour)
+        x += len(rows[0]) + 1
+
+
+def canvas(w, h, palette, seed):
+    im = Image.new('RGBA', (w, h)); rnd = random.Random(seed)
+    for y in range(h):
+        for x in range(w):
+            im.putpixel((x, y), shade(rnd.choice(palette), 0))
+    return im
+
+
+def rect(im, x0, y0, x1, y1, colour, a=255):
+    for y in range(max(0, y0), min(im.height, y1)):
+        for x in range(max(0, x0), min(im.width, x1)):
+            im.putpixel((x, y), shade(colour, 0, a))
+
+
+def box(im, x0, y0, x1, y1, colour):
+    for x in range(x0, x1):
+        put_px(im, x, y0, colour); put_px(im, x, y1 - 1, colour)
+    for y in range(y0, y1):
+        put_px(im, x0, y, colour); put_px(im, x1 - 1, y, colour)
+
+
+def seg(im, x0, y0, x1, y1, colour):
+    n = max(abs(x1 - x0), abs(y1 - y0), 1)
+    for i in range(n + 1):
+        put_px(im, round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n), colour)
+
+
+def tint(im, x, y, k):
+    """Lightens (k > 0) or darkens what is already at a pixel, keeping its own grain."""
+    if 0 <= x < im.width and 0 <= y < im.height:
+        r, g, b, a = im.getpixel((x, y))
+        im.putpixel((x, y), (max(0, min(255, r + k)), max(0, min(255, g + k)), max(0, min(255, b + k)), a))
+
+
+def pieces(whole):
+    return {piece: piece_of(whole, piece) for piece in PIECES}
+
+
+def hull_base(seed):
+    """A plate two by two with its seams, lit and shaded edges and rivets, on its own grain."""
+    im = big(HULL, seed)
+    for i in range(32):
+        for x, y in ((i, 0), (i, 31), (0, i), (31, i)):
+            put_px(im, x, y, SEAM)
+        put_px(im, i, 1, '#e8eaec'); put_px(im, 1, i, '#e8eaec')
+        put_px(im, i, 30, '#c4c7ca'); put_px(im, 30, i, '#c4c7ca')
+    for k in (3, 10, 21, 28):
+        for x, y in ((k, 3), (k, 28), (3, k), (28, k)):
+            put_px(im, x, y, RIVET); put_px(im, x + 1, y + 1, '#a6aaae')
+    return im
+
+
+def plate_scuffed():
+    """Scuffed by boots and kit dragged along it: short streaks running with the walk, and a smudge of grime by a rivet row."""
+    im = hull_base(9140); rnd = random.Random(9141)
+    for _ in range(14):
+        x, y, n = rnd.randint(4, 27), rnd.randint(4, 24), rnd.randint(2, 6)
+        k = rnd.choice((-22, -16, -12, 10))
+        for j in range(n):
+            tint(im, x + (j // 3) * rnd.choice((0, 1)), y + j, k)
+    for x in range(5, 12):
+        for y in range(25, 28):
+            if rnd.random() < .6:
+                tint(im, x, y, -14)
+    return im
+
+
+def plate_pitted():
+    """Pitted by micrometeoroids: small craters, each dark with a bright rim on its sunward side, and one chipped rivet."""
+    im = hull_base(9142); rnd = random.Random(9143)
+    for _ in range(11):
+        x, y = rnd.randint(5, 26), rnd.randint(5, 26)
+        put_px(im, x, y, '#6a6e72'); put_px(im, x - 1, y - 1, '#f2f4f6')
+        if rnd.random() < .4:
+            put_px(im, x + 1, y, '#8a8e92'); put_px(im, x, y - 1, '#f2f4f6')
+    put_px(im, 21, 3, '#7a7e82'); put_px(im, 22, 4, '#7a7e82')
+    for x, y in ((14, 17), (15, 17), (14, 18), (16, 16)):  # one wider strike with a ring of spall round it
+        put_px(im, x, y, '#5a5e62')
+    for x, y in ((13, 16), (13, 18), (17, 17), (15, 19), (16, 15)):
+        tint(im, x, y, -18)
+    return im
+
+
+def plate_no_step():
+    """A plate with a stencil boxed on it, half worn off, and a fainter scuff."""
+    im = hull_base(9144)
+    w = text_width('NO STEP')
+    box(im, (32 - w) // 2 - 2, 10, (32 - w) // 2 + w + 2, 21, '#c8541a')
+    stencil(im, (32 - w) // 2, 13, 'NO STEP', '#c8541a')
+    rnd = random.Random(9146)
+    for _ in range(6):
+        tint(im, rnd.randint(5, 26), rnd.randint(22, 27), -12)
+    return im
+
+
+def tread_base(seed):
+    """A one-block plate down the hull's middle, where boots go: framed all round, a darker band worn down its middle with the walk,
+    the paint polished thin in it."""
+    im = noisy(HULL, seed); rnd = random.Random(seed + 1)
+    frame(im, 0, 0, 16, 16, SEAM)
+    for y in range(1, 15):
+        for x in range(4, 12):
+            tint(im, x, y, -26 if 5 <= x <= 10 else -12)
+            if rnd.random() < .12:
+                tint(im, x, y, 14)                         # where the metal shows bright through the paint
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        dot(im, x, y, RIVET)
+    return im
+
+
+def plate_tread():
+    return tread_base(9147)
+
+
+def plate_edge():
+    """The hull's edge plate: a raised lip along its right side, lit on top and shaded on its outer face, riveted down."""
+    im = noisy(HULL, 9148)
+    frame(im, 0, 0, 16, 16, SEAM)
+    for y in range(16):
+        dot(im, 12, y, '#eef0f2'); dot(im, 13, y, '#cfd2d5'); dot(im, 14, y, '#b2b6ba'); dot(im, 15, y, '#8e9296')
+    for y in (2, 7, 12):
+        dot(im, 13, y, RIVET); dot(im, 14, y + 1, '#9a9ea2')
+    for x, y in ((2, 2), (2, 13)):
+        dot(im, x, y, RIVET)
+    return im
+
+
+def frame_mark(n):
+    """The plate stamped with its frame number, every ten blocks down the hull: the tread's plate with a stenciled box."""
+    im = tread_base(9150 + n)
+    rect(im, 2, 2, 14, 14, '#eceef0')                    # the stencil's painted ground
+    stencil(im, 7, 3, 'F', '#2e3034')
+    s = str(n)
+    stencil(im, 8 - (text_width(s) + 1) // 2, 8, s, '#2e3034')
+    return im
+
+
+def deck_grating(bar):
+    """The module's deck, two blocks by two: an open grating of square cells on its frame, and across it a foot-restraint bar,
+    a loop of yellow tube on two feet, that a reader hooks a toe under."""
+    im = canvas(32, 32, DECK, 9160 if bar else 9161)
+    for y in range(32):
+        for x in range(32):
+            if x % 4 in (1, 2) and y % 4 in (1, 2):
+                put_px(im, x, y, '#1e2024' if (x + y) % 3 else '#24272b')   # the cells, dark beneath
+            elif x % 4 == 0 and y % 4 == 0:
+                put_px(im, x, y, '#72767a')                # the bars' crossings, catching the light
+    box(im, 0, 0, 32, 32, '#3e4246')
+    if bar:
+        for x in range(6, 26):
+            put_px(im, x, 14, '#f0cc4a'); put_px(im, x, 15, '#d8b02a'); put_px(im, x, 16, '#a8861c')
+        for x0 in (4, 26):
+            rect(im, x0, 13, x0 + 2, 18, '#7e8286'); put_px(im, x0, 13, '#a8acb0')
+    return im
+
+
+def deck_whole():
+    im = noisy(DECK, 9162)
+    for y in range(16):
+        for x in range(16):
+            if x % 4 in (1, 2) and y % 4 in (1, 2):
+                dot(im, x, y, '#1e2024')
+    frame(im, 0, 0, 16, 16, '#3e4246')
+    return im
+
+
+CEIL = ['#dadad4', '#d4d4ce', '#dedfd8']
+
+
+def ceiling_panel():
+    """The ceiling, two blocks by two: panels with fasteners, a light trough down the middle (a recessed channel with its diffuser),
+    and a grille for the air in one corner."""
+    im = canvas(32, 32, CEIL, 9163)
+    box(im, 0, 0, 32, 32, '#a6a69e')
+    for y in range(32):
+        put_px(im, 13, y, '#8a8a82'); put_px(im, 18, y, '#8a8a82')
+        for x in (14, 15, 16, 17):
+            put_px(im, x, y, '#eef2f6' if x in (15, 16) else '#dfe4ea')
+    for y in (0, 31):
+        for x in range(13, 19):
+            put_px(im, x, y, '#8a8a82')
+    for x, y in ((3, 3), (10, 3), (3, 28), (10, 28), (21, 3), (28, 3), (21, 28), (28, 28)):
+        put_px(im, x, y, '#9c9c94')
+    for y in range(22, 28, 2):                            # the grille
+        for x in range(22, 29):
+            put_px(im, x, y, '#7a7a72')
+    return im
+
+
+def ceiling_whole():
+    im = noisy(CEIL, 9164)
+    frame(im, 0, 0, 16, 16, '#a6a69e')
+    for y in range(16):
+        dot(im, 7, y, '#eef2f6'); dot(im, 8, y, '#eef2f6'); dot(im, 6, y, '#8a8a82'); dot(im, 9, y, '#8a8a82')
+    return im
+
+
+def rack_drawers():
+    """The rack's lowest row: three drawers, each with a handle and a label card."""
+    im = noisy(DARK, 9165)
+    frame(im, 0, 0, 16, 16, '#45484c')
+    for y0 in (1, 6, 11):
+        box(im, 1, y0, 15, y0 + 4, '#3a3d42')
+        rect(im, 3, y0 + 1, 8, y0 + 3, '#e8e4d8'); seg(im, 4, y0 + 2, 6, y0 + 2, '#6a665c')
+        rect(im, 10, y0 + 2, 14, y0 + 3, '#a8acb0')
+    return im
+
+
+def rack_patch():
+    """The rack's middle row: a patch panel, two rows of ports and the short leads looped between them."""
+    im = noisy(DARK, 9166)
+    frame(im, 0, 0, 16, 16, '#45484c')
+    for y in (3, 9):
+        for x in range(2, 15, 2):
+            dot(im, x, y, '#101214'); dot(im, x, y + 1, '#5a5e62')
+    for x0, x1, colour in ((2, 8, '#3a7ad0'), (4, 12, '#e0a030'), (6, 14, '#d84a3a'), (10, 2, '#6ac070')):
+        seg(im, x0, 5, (x0 + x1) // 2, 7, colour); seg(im, (x0 + x1) // 2, 7, x1, 8, colour)
+    for x in range(2, 15, 3):
+        dot(im, x, 13, '#5ae070' if x % 2 else '#3a3d42')
+    return im
+
+
+def rack_screen():
+    """The rack's top row: a small screen in its bezel, its lines of figures and a plot."""
+    im = noisy(DARK, 9167)
+    frame(im, 0, 0, 16, 16, '#45484c')
+    rect(im, 2, 2, 14, 11, '#0c1a14')
+    for y in (3, 5):
+        seg(im, 3, y, 9 if y == 3 else 11, y, '#5ad08a')
+    for x in range(3, 13):
+        dot(im, x, 9 - (x * 7 % 5) // 2, '#9ae0b0')
+    for x in (4, 8, 12):
+        dot(im, x, 13, '#a8acb0')
+    return im
+
+
+def locker():
+    """A crew locker set in the wall: its door with slots for air at the top, a name card, two velcro patches and a latch."""
+    im = noisy(['#b8beba', '#b2b8b4', '#bec4c0'], 9168)
+    frame(im, 0, 0, 16, 16, '#7a807c')
+    for y in (2, 4):
+        seg(im, 4, y, 11, y, '#5a605c')
+    rect(im, 4, 6, 12, 9, '#f2f0e8'); seg(im, 5, 7, 10, 7, '#4a4a50')
+    rect(im, 2, 11, 5, 13, '#3a3a3a'); rect(im, 11, 11, 14, 13, '#3a3a3a')
+    rect(im, 7, 12, 9, 15, '#d8b02a')
+    return im
+
+
+def galley():
+    """The galley: a food warmer's small door with its window, a strip of food pouches held by elastic, and the water spigot."""
+    im = noisy(['#c4c6c2', '#bec0bc', '#cacbc8'], 9169)
+    frame(im, 0, 0, 16, 16, '#868884')
+    box(im, 1, 1, 9, 7, '#5a5c58'); rect(im, 2, 2, 8, 6, '#2a2c2a'); dot(im, 3, 3, '#6a6c6a')
+    dot(im, 7, 5, '#e0a030')
+    for i, colour in enumerate(('#e8d8a8', '#c87a3a', '#e8d8a8', '#6a9a50', '#d0c090')):
+        rect(im, 1 + i * 3, 9, 3 + i * 3, 14, colour); dot(im, 1 + i * 3, 9, '#ffffff')
+    seg(im, 0, 10, 15, 10, '#2e3034')
+    rect(im, 11, 2, 14, 6, '#7e8286'); rect(im, 12, 6, 13, 8, '#a8acb0')
+    return im
+
+
+def collar(top):
+    """The collar the House's door is bolted into: a band of steel ring with bolts along both its edges and a hose clamp across it."""
+    im = noisy(STEEL, 9170 + top)
+    frame(im, 0, 0, 16, 16, '#4a4e52')
+    for i in range(1, 15, 3):
+        if top:
+            dot(im, i, 2, RIVET); dot(im, i, 13, RIVET); dot(im, i + 1, 3, '#5a5e62'); dot(im, i + 1, 14, '#5a5e62')
+        else:
+            dot(im, 2, i, RIVET); dot(im, 13, i, RIVET); dot(im, 3, i + 1, '#5a5e62'); dot(im, 14, i + 1, '#5a5e62')
+    for k in range(16):
+        if top:
+            dot(im, 7, k, '#c8ccd0'); dot(im, 8, k, '#9a9ea2')
+        else:
+            dot(im, k, 7, '#c8ccd0'); dot(im, k, 8, '#9a9ea2')
+    if top:
+        fill(im, 6, 5, 10, 11, '#6a6e72'); dot(im, 8, 6, '#d0d4d8')
+    else:
+        fill(im, 5, 6, 11, 10, '#6a6e72'); dot(im, 6, 8, '#d0d4d8')
+    return im
+
+
+BLANKET = ['#ece6d2', '#e6e0cc', '#f0ead8']
+
+
+def node_blanket():
+    """The node module's skin: insulation blanket quilted in diamonds over the hull, its stitching, a seam laced across, and a
+    handrail's foot."""
+    im = canvas(32, 32, BLANKET, 9172)
+    for y in range(32):
+        for x in range(32):
+            if (x + y) % 8 == 0 or (x - y) % 8 == 0:
+                put_px(im, x, y, '#c8c0a8')
+            elif (x + y) % 8 == 1:
+                tint(im, x, y, -6)
+    for x in range(32):
+        put_px(im, x, 15, '#b4ac94'); put_px(im, x, 16, '#f6f2e6')
+    for x in range(2, 32, 4):
+        put_px(im, x, 14, '#8a8470'); put_px(im, x + 1, 17, '#8a8470')
+    rect(im, 24, 4, 28, 8, '#d8b02a'); box(im, 24, 4, 28, 8, '#a8861c')
+    return im
+
+
+def sleep_bag(top):
+    """The sleeping bag tethered upright to the wall, zipped, with its straps; at the top the hood, a small pillow strapped in and
+    an eye mask clipped to it."""
+    im = clear()
+    body = noisy(['#5a6a8a', '#566684', '#5e6e8e'], 9174 + top)
+    for y in range(16):
+        for x in range(2, 14):
+            im.putpixel((x, y), body.getpixel((x, y)))
+    for y in range(16):
+        dot(im, 2, y, '#3e4a62'); dot(im, 13, y, '#3e4a62')
+        if y % 4 == 2:
+            seg(im, 3, y, 12, y, '#4c5a76')
+    if top:
+        rect(im, 4, 3, 12, 8, '#e4e0d4'); rect(im, 5, 2, 11, 3, '#e4e0d4'); rect(im, 5, 8, 11, 9, '#d4d0c4')   # a soft pillow
+        seg(im, 4, 5, 11, 5, '#3a3a3a')                    # strapped in
+        rect(im, 5, 9, 11, 11, '#2a2c34'); dot(im, 5, 10, '#6a6c74')
+        rect(im, 6, 0, 10, 2, '#7e8286')                  # the strap's buckle to the wall
+    else:
+        for y in range(16):
+            dot(im, 10, y, '#9aa0a8')                      # the zip
+        rect(im, 2, 5, 14, 7, '#3a3a3a'); rect(im, 2, 12, 14, 14, '#3a3a3a')    # the straps round it
+    return im
+
+
+def stowage():
+    """A cloth stowage bag: a soft box with velcro straps over its flap, a label pocket, and a pull loop."""
+    im = clear()
+    cloth = noisy(['#d4c8a8', '#cec2a2', '#dacfb0'], 9176)
+    for y in range(2, 13):
+        for x in range(2, 14):
+            im.putpixel((x, y), cloth.getpixel((x, y)))
+    box(im, 2, 2, 14, 13, '#a49878')
+    seg(im, 3, 5, 12, 5, '#b4a888')
+    rect(im, 4, 2, 6, 9, '#3a3a3a'); rect(im, 10, 2, 12, 9, '#3a3a3a')
+    rect(im, 6, 8, 10, 11, '#f2f0e8'); box(im, 6, 8, 10, 11, '#a8a498')
+    rect(im, 7, 13, 9, 14, '#d86a1e')
+    return im
+
+
+def stow_net():
+    """The net over a shelf of loose kit: cord knotted in diamonds, see-through between."""
+    im = clear()
+    for y in range(16):
+        for x in range(16):
+            if (x + y) % 5 == 0 or (x - y) % 5 == 0:
+                im.putpixel((x, y), shade('#2e3034' if (x * y) % 3 else '#3e4044', 0))
+    frame(im, 0, 0, 16, 16, '#5a5e62')
+    return im
+
+
+def stow_kit():
+    """What the net holds: a food pouch, a rolled towel, a paperback and a tube of something, packed in."""
+    im = clear()
+    rect(im, 1, 3, 5, 12, '#c87a3a'); rect(im, 1, 3, 5, 4, '#e8e4d8')
+    rect(im, 5, 6, 11, 12, '#7a9ab8'); seg(im, 5, 8, 10, 8, '#5a7a98'); seg(im, 5, 10, 10, 10, '#5a7a98')
+    rect(im, 11, 2, 14, 12, '#b0463a'); seg(im, 13, 2, 13, 11, '#e8e4d8')
+    rect(im, 3, 12, 13, 14, '#a8acb0')
+    return im
+
+
+def wall_screen():
+    """A screen on the wall: the station's status, a ground track of the orbit, and the clock."""
+    im = noisy(DARK, 9178)
+    frame(im, 0, 0, 16, 16, '#45484c')
+    rect(im, 1, 2, 15, 13, '#0a1220')
+    for x in range(2, 14):
+        dot(im, x, 7 + round(2 * math.sin(x / 2.0)), '#4a9ad8')
+    dot(im, 9, 7 + round(2 * math.sin(4.5)), '#f0f0f0')
+    for x in range(2, 7):
+        dot(im, x, 3, '#9ab0c8')
+    for x in range(9, 14, 2):
+        dot(im, x, 11, '#5ad08a')
+    rect(im, 6, 13, 10, 16, '#7e8286')
+    return im
+
+
+def laptop(part):
+    """A laptop strapped to a wall arm: its open screen (an email half written) and its keys."""
+    im = noisy(['#3a3c40', '#36383c', '#3e4044'], 9179 + part)
+    frame(im, 0, 0, 16, 16, '#26282c')
+    if part == 0:
+        rect(im, 1, 1, 15, 15, '#e8ecf0')
+        for y in range(3, 13, 2):
+            seg(im, 2, y, 2 + (11 if y < 11 else 5), y, '#5a6068')
+        dot(im, 8, 11, '#2a2c30')
+    else:
+        for y in range(2, 10, 2):
+            for x in range(1 + y % 4 // 2, 15, 2):
+                dot(im, x, y, '#8a8e92')
+        rect(im, 5, 11, 11, 14, '#4a4c50')
+        rect(im, 1, 14, 3, 16, '#3a3a3a')
+    return im
+
+
+def cable():
+    """A bundle of cables run along the ceiling's edge: strands with their stripes, and a tie every few pixels."""
+    im = clear()
+    strands = ['#5a5e62', '#3a7ad0', '#7e8286', '#e0a030', '#4a4e52', '#8a8e92']
+    for y in range(16):
+        for x in range(16):
+            im.putpixel((x, y), shade(strands[y % 6], (x * 5 + y * 3) % 7 - 3))
+    for x in range(1, 16, 5):
+        for y in range(16):
+            dot(im, x, y, '#e8e8e4')
+    return im
+
+
+def suit_hook():
+    """The board the suits hang from, by the outer hatch: two hooks, numbered; on one the comms cap still hangs, the other is empty."""
+    im = clear()
+    board = noisy(STEEL, 9181)
+    for y in range(1, 15):
+        for x in range(1, 15):
+            im.putpixel((x, y), board.getpixel((x, y)))
+    box(im, 1, 1, 15, 15, '#4a4e52')
+    stencil(im, 3, 2, '1', '#2a2c30'); stencil(im, 10, 2, '2', '#2a2c30')
+    for x in (4, 11):
+        rect(im, x, 8, x + 1, 11, '#d8dce0'); dot(im, x - 1, 11, '#d8dce0')
+    rect(im, 2, 10, 6, 14, '#e8e4d8'); box(im, 2, 10, 6, 14, '#5a5c60'); dot(im, 3, 12, '#2a2c30')
+    return im
+
+
+def gauge():
+    """The airlock's pressure gauge: a round dial, its ticks, the needle in the green, and a bezel bolted to the wall."""
+    im = noisy(STEEL, 9182)
+    frame(im, 0, 0, 16, 16, '#4a4e52')
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d < 5.5:
+                im.putpixel((x, y), shade('#f2f0e8', 0))
+            elif d < 6.6:
+                im.putpixel((x, y), shade('#2e3034', 0))
+    for a in range(0, 271, 45):
+        t = math.radians(225 - a)
+        dot(im, round(7.5 + 4.4 * math.cos(t)), round(7.5 - 4.4 * math.sin(t)), '#2a2c30')
+    for a, colour in ((200, '#5ac070'), (220, '#5ac070'), (30, '#d84a3a')):
+        t = math.radians(225 - a)
+        dot(im, round(7.5 + 4.4 * math.cos(t)), round(7.5 - 4.4 * math.sin(t)), colour)
+    seg(im, 8, 8, 11, 5, '#c02020'); dot(im, 8, 8, '#2a2c30')
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        dot(im, x, y, RIVET)
+    return im
+
+
+def photo():
+    """A photo stuck to the wall with a tab of velcro: a house at the end of a path, its door open, trees behind."""
+    im = clear()
+    rect(im, 0, 0, 16, 16, '#f6f4ee'); box(im, 0, 0, 16, 16, '#d8d4c8')
+    rect(im, 1, 1, 15, 12, '#9ab8d0')
+    rect(im, 1, 8, 15, 12, '#6a8a4a')
+    for x in (2, 3, 12, 13):
+        rect(im, x, 4, x + 1, 9, '#3e5a32')
+    rect(im, 5, 5, 11, 10, '#e8dcc0'); seg(im, 4, 5, 8, 2, '#8a4a3a'); seg(im, 8, 2, 12, 5, '#8a4a3a')
+    rect(im, 7, 7, 9, 10, '#2a2420')
+    seg(im, 8, 10, 7, 11, '#c8b890')
+    rect(im, 6, 0, 10, 1, '#3a3a3a')
+    return im
+
+
+def antenna(top):
+    """The antenna mast on the module's roof: a lattice tube banded for the cameras; at its top, a small dish."""
+    im = noisy(['#e4e6e8', '#dee0e2', '#e8eaec'], 9184 + top)
+    for y in range(16):
+        dot(im, 0, y, '#9ea2a6'); dot(im, 15, y, '#9ea2a6')
+        if y % 4 == 0:
+            seg(im, 0, y, 15, y, '#9ea2a6')
+        dot(im, (y * 4) % 16, y, '#b4b8bc')
+    if top:
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 7.5, y - 7.5)
+                if d < 7.5:
+                    im.putpixel((x, y), shade('#f0f0ea' if d > 2 else '#7e8286', -int(d * 2)))
+        dot(im, 7, 7, '#2a2c30')
+    else:
+        for y in (5, 6, 13, 14):
+            seg(im, 0, y, 15, y, '#c8541a')
+    return im
+
+
+def radiator_panel():
+    """A radiator wing, two blocks by two: a pale fin panel with its coolant tubes running the length of it, and the manifold."""
+    im = canvas(32, 32, ['#f0f2f4', '#eceef0', '#f4f6f8'], 9186)
+    box(im, 0, 0, 32, 32, '#9ea2a6')
+    for x in range(3, 32, 5):
+        for y in range(2, 30):
+            put_px(im, x, y, '#c8ccd0'); put_px(im, x + 1, y, '#dcdfe2')
+    for x in range(1, 31):
+        put_px(im, x, 1, '#7e8286'); put_px(im, x, 2, '#a8acb0'); put_px(im, x, 30, '#7e8286')
+    return im
+
+
+def solar_wing():
+    """A solar array wing, two blocks by two: dark cells in rows on a gold frame of film, the fine wires across each cell."""
+    im = canvas(32, 32, ['#c8a040', '#c09838', '#d0a848'], 9188)
+    rnd = random.Random(9189)
+    for cy in range(2, 30, 7):
+        for cx in range(2, 30, 7):
+            k = rnd.randint(-6, 6)
+            for y in range(cy, cy + 6):
+                for x in range(cx, cx + 6):
+                    lit = 10 if x == cx or y == cy else 0
+                    put_px(im, x, y, '#%02x%02x%02x' % shade('#1e2440', k + lit)[:3])
+                put_px(im, cx + 2, y, '#3a4466')
+            for x in range(cx, cx + 6):
+                put_px(im, x, cy + 3, '#3a4466')
+    box(im, 0, 0, 32, 32, '#8a6a20')
+    return im
+
+
+def solar_back():
+    im = noisy(['#d8d2c0', '#d2ccba', '#ded8c6'], 9190)
+    for k in (0, 7, 8, 15):
+        seg(im, k, 0, k, 15, '#9ea2a6'); seg(im, 0, k, 15, k, '#9ea2a6')
+    return im
+
+
+def truss():
+    """A truss under the hull and along the wings: square tube frame with a cross brace, open between (cut out)."""
+    im = clear()
+    for k in range(16):
+        for x, y in ((k, 0), (k, 15), (0, k), (15, k), (k, k), (15 - k, k)):
+            dot(im, x, y, '#a8acb0')
+        dot(im, k, 1, '#7e8286'); dot(im, 1, k, '#7e8286')
+    for x, y in ((0, 0), (15, 0), (0, 15), (15, 15), (7, 7), (8, 8), (7, 8), (8, 7)):
+        dot(im, x, y, '#d0d4d8')
+    return im
+
+
+def nav_light():
+    im = noisy(STEEL, 9192)
+    frame(im, 0, 0, 16, 16, '#4a4e52')
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d < 5:
+                im.putpixel((x, y), shade('#ffe8b0' if d < 2.5 else '#f0b040', 0))
+    return im
+
+
+def far_hatch(upper):
+    """The far hatch, a hatch of the station's own: lower, a recessed wheel lock with its spokes and the orange latch bar; upper, a
+    round port dark inside, and the hatch's number stenciled over it."""
+    im = noisy(['#8a9096', '#848a90', '#90969c'], 9194 + upper)
+    frame(im, 0, 0, 16, 16, '#3e4448')
+    if upper:
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 8, y - 9)
+                if d < 3.6:
+                    im.putpixel((x, y), shade('#06080c', 0))
+                elif d < 4.8:
+                    im.putpixel((x, y), shade('#3e4448', 0))
+        dot(im, 7, 7, '#2a3a4a')
+        stencil(im, 2, 1, '2', '#1e2226')
+        for x, y in ((13, 2), (2, 13), (13, 13)):
+            dot(im, x, y, RIVET)
+    else:
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 7.5, y - 6.5)
+                if 4.2 < d < 5.4:
+                    im.putpixel((x, y), shade('#2a2e32', 0))
+                elif d < 4.2:
+                    im.putpixel((x, y), shade('#5a6066', 0))
+        for a in range(0, 360, 60):
+            t = math.radians(a)
+            seg(im, 8, 7, round(7.5 + 3.8 * math.cos(t)), round(6.5 + 3.8 * math.sin(t)), '#b4b8bc')
+        dot(im, 7, 6, '#d0d4d8'); dot(im, 8, 6, '#d0d4d8')
+        rect(im, 2, 12, 14, 14, ORANGE); seg(im, 2, 12, 13, 12, '#f08a3e')
+        rect(im, 1, 14, 15, 16, '#5a6066')
+    return im
+
+
+def entry_hatch(upper):
+    """The way in: a hatch that takes the House's own door through into the module. Lower, a kick plate and its lever; upper, a
+    round port with the warm light of the hallway in it, and the hatch's number."""
+    im = noisy(['#9a9e98', '#949892', '#a0a49e'], 9196 + upper)
+    frame(im, 0, 0, 16, 16, '#4a4e4a')
+    if upper:
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 8, y - 9)
+                if d < 3.6:
+                    im.putpixel((x, y), shade('#e8b870' if d < 2.2 else '#c88a48', 0))
+                elif d < 4.8:
+                    im.putpixel((x, y), shade('#4a4e4a', 0))
+        stencil(im, 2, 1, '1', '#24282a')
+    else:
+        rect(im, 10, 4, 13, 6, '#d8dce0'); rect(im, 12, 6, 13, 9, '#a8acb0')
+        rect(im, 1, 11, 15, 15, '#6a6e68'); seg(im, 1, 11, 14, 11, '#868a84')
+        for x in (3, 7, 11):
+            dot(im, x, 13, RIVET)
+    return im
+
+
+def line_strap():
+    """The tether line as a flat woven strap: a tight diagonal twill, its edges bound, and an orange tracer woven across one end."""
+    im = clear()
+    for y in range(16):
+        for x in range(16):
+            twill = (x + y) % 4
+            im.putpixel((x, y), shade(['#f2f2ec', '#e2e2da', '#d2d2ca', '#e8e8e2'][twill], 0))
+        dot(im, 0, y, '#b8b8b0'); dot(im, 15, y, '#b8b8b0')
+    for y in (13, 14):
+        for x in range(1, 15):
+            dot(im, x, y, '#e07020' if (x + y) % 4 < 2 else '#c85a14')
+    return im
+
+
+def handhold_bar():
+    """A handhold: the yellow bar wrapped in two grip bands, so it reads apart from the rail."""
+    im = noisy(YELLOW, 9198)
+    line(im, 0, 7, 15, 7, '#f0cc4a'); line(im, 0, 9, 15, 9, '#a8861c')
+    for x0 in (2, 11):
+        fill(im, x0, 0, x0 + 3, 16, '#3a3a3a')
+        for y in range(0, 16, 2):
+            dot(im, x0 + 1, y, '#5a5a5a')
+    return im
+
+
+def stanchion_post():
+    im = noisy(['#8a8e92', '#84888c', '#8e9296'], 9199)
+    for y in range(0, 16, 5):
+        line(im, 0, y, 15, y, '#6a6e72')
+    return im
+
+
+def lived_in():
+    t = {'deck': deck_whole(), 'ceiling': ceiling_whole(), 'rack': rack_drawers(), 'rack_patch': rack_patch(), 'rack_screen': rack_screen(),
+         'line': line_strap(), 'handhold': handhold_bar(), 'stanchion': stanchion_post(),
+         'plate_tread': plate_tread(), 'plate_edge': plate_edge(), 'locker': locker(), 'galley': galley(),
+         'collar_side': collar(0), 'collar_top': collar(1), 'sleep_bag': sleep_bag(0), 'sleep_bag_top': sleep_bag(1),
+         'stowage': stowage(), 'stow_net': stow_net(), 'stow_kit': stow_kit(), 'screen': wall_screen(),
+         'laptop_screen': laptop(0), 'laptop_keys': laptop(1), 'cable': cable(), 'suit_hook': suit_hook(), 'gauge': gauge(),
+         'photo': photo(), 'antenna': antenna(0), 'antenna_top': antenna(1), 'solar_back': solar_back(), 'truss': truss(),
+         'nav_light': nav_light(), 'far_hatch_lower': far_hatch(0), 'far_hatch_upper': far_hatch(1),
+         'entry_hatch_lower': entry_hatch(0), 'entry_hatch_upper': entry_hatch(1)}
+    for name, whole in (('plate_scuffed', plate_scuffed()), ('plate_pitted', plate_pitted()), ('plate_no_step', plate_no_step()),
+                        ('deck', deck_grating(False)), ('deck_bar', deck_grating(True)), ('ceiling', ceiling_panel()),
+                        ('node', node_blanket()), ('radiator', radiator_panel()), ('solar', solar_wing())):
+        for piece, im in pieces(whole).items():
+            t[f'{name}_{piece}'] = im
+    for n in FRAMES:
+        t[f'frame_{n}'] = frame_mark(n)
+    return t
+
+
+FRAMES = list(range(10, 121, 10))
+
+
 def textures():
-    t = {'plate': plate(), 'wall': wall(), 'deck': deck(), 'ceiling': ceiling(), 'rack': rack(), 'handhold': handhold(),
-         'viewport_frame': viewport_frame(), 'viewport_glass': viewport_glass(), 'checklist': checklist(),
-         'hatch': hatch(0), 'hatch_top': hatch(1), 'hatch_open': hatch_open(), 'rail': rail(), 'stanchion': stanchion(),
-         'bulkhead': bulkhead(), 'clip': clip(), 'line': line_tex(), 'lamp': lamp(), 'steel': noisy(STEEL, 9115)}
+    t = {'plate': plate(), 'wall': wall(), 'viewport_frame': viewport_frame(), 'viewport_glass': viewport_glass(), 'checklist': checklist(),
+         'hatch': hatch(0), 'hatch_top': hatch(1), 'hatch_open': hatch_open(), 'rail': rail(),
+         'bulkhead': bulkhead(), 'clip': clip(), 'lamp': lamp(), 'steel': noisy(STEEL, 9115)}
+    t.update(lived_in())
     hull, panel = big_plate(), big_wall()
     for piece in PIECES:
         t['plate_' + piece] = piece_of(hull, piece)
@@ -461,9 +1117,24 @@ def fitting_models():
         w = piece_name('wall', MIRROR.get(piece, piece))
         m[piece_name('plate', piece)] = model([cube({'all': 'p'})], {'p': p}, p, 'solid')
         m[piece_name('panel', piece)] = model([cube({'all': 'p', 'north': 'w'})], {'p': p, 'w': w}, w, 'solid')
-        m[piece_name('deck', piece)] = model([cube({'all': 'p', 'up': 'd'})], {'p': p, 'd': 'deck'}, 'deck', 'solid')
-        m[piece_name('ceiling', piece)] = model([cube({'all': 'p', 'down': 'c'})], {'p': p, 'c': 'ceiling'}, 'ceiling', 'solid')
+        # 0.4.813: the deck and the ceiling laid two by two as the hull is (the ceiling seen from below, so its pieces upside down).
+        d, c = piece_name('deck', piece), piece_name('ceiling', VFLIP.get(piece, piece))
+        m[piece_name('deck', piece)] = model([cube({'all': 'p', 'up': 'd'})], {'p': p, 'd': d}, d, 'solid')
+        m[piece_name('deck_bar', piece)] = model([cube({'all': 'p', 'up': 'd'})], {'p': p, 'd': piece_name('deck_bar', 'upper_left' if piece == 'whole' else piece)}, d, 'solid')
+        m[piece_name('ceiling', piece)] = model([cube({'all': 'p', 'down': 'c'})], {'p': p, 'c': c}, c, 'solid')
         m[piece_name('rack', piece)] = model([cube({'all': 'p', 'north': 'r'})], {'p': p, 'r': 'rack'}, 'rack', 'solid')
+        # 0.4.813: the hull's plates in their variants, the node's blanket, and the module's fittings set in its walls.
+        for variant in ('plate_scuffed', 'plate_pitted', 'plate_no_step', 'node'):
+            v = piece_name(variant, 'upper_left' if piece == 'whole' else piece)
+            m[piece_name(variant, piece)] = model([cube({'all': 'v'})], {'v': v}, v, 'solid')
+        for kind, face in (('rack_patch', 'rack_patch'), ('rack_screen', 'rack_screen'), ('locker', 'locker'), ('galley', 'galley'),
+                           ('collar_side', 'collar_side'), ('collar_top', 'collar_top')):
+            m[piece_name(kind, piece)] = model([cube({'all': 'p', 'north': 'f'})], {'p': p, 'f': face}, face, 'solid')
+        r, sw = piece_name('radiator', 'upper_left' if piece == 'whole' else piece), piece_name('solar', 'upper_left' if piece == 'whole' else piece)
+        m[piece_name('radiator', piece)] = model([el([0, 0, 7], [16, 16, 9], {'all': 's', 'north': 'r', 'south': 'r'}, ('north', 'south'))],
+                                                 {'s': 'steel', 'r': r}, r)
+        m[piece_name('solar', piece)] = model([el([0, 7, 0], [16, 9, 16], {'all': 's', 'up': 'c', 'down': 'b'}, ('up', 'down'))],
+                                              {'s': 'steel', 'c': sw, 'b': 'solar_back'}, sw)
         m[piece_name('bulkhead', piece)] = model([cube({'all': 'p'})], {'p': p}, p, 'solid')
         f = piece_name('bulkhead', piece)
         m[piece_name('bulkhead_foot', piece)] = model([cube({'all': 'p', 'north': 'b'})], {'p': p, 'b': f}, f, 'solid')
@@ -483,12 +1154,48 @@ def fitting_models():
     m['clip'] = model([bar, post, el([5, 6, 6], [10, 12, 10], {'all': 'c'}), el([7.5, 9.5, 0], [8.5, 10.5, 6], {'all': 'l'})],
                       {'r': 'rail', 's': 'stanchion', 'c': 'clip', 'l': 'line'}, 'clip')
     m['lamp'] = model([el([3, 15, 3], [13, 16, 13], {'all': 's', 'down': 'l'}, ('down',))], {'s': 'steel', 'l': 'lamp'}, 'lamp')
+    # 0.4.813: the hull's middle row, worn by boots, and its edge with a lip.
+    m['plate_tread'] = model([cube({'all': 'p', 'up': 't'})], {'p': 'plate', 't': 'plate_tread'}, 'plate_tread', 'solid')
+    m['plate_edge'] = model([cube({'all': 'p', 'up': 'e'})], {'p': 'plate', 'e': 'plate_edge'}, 'plate_edge', 'solid')
+    # The module's kit: what someone living here has strapped to its walls.
+    m['sleep_bag'] = model([el([2, 0, 12], [14, 16, 16], {'all': 'b'})], {'b': 'sleep_bag'}, 'sleep_bag')
+    m['sleep_bag_top'] = model([el([2, 0, 12], [14, 14, 16], {'all': 'b'})], {'b': 'sleep_bag_top'}, 'sleep_bag_top')
+    m['stowage'] = model([el([2, 2, 11], [14, 14, 16], {'all': 'b'})], {'b': 'stowage'}, 'stowage')
+    m['stow_net'] = model([el([1, 2, 15], [15, 14, 16], {'north': 'k'}), el([0, 0, 13.5], [16, 16, 13.5], {'north': 'n', 'south': 'n'}, ('north', 'south'))],
+                          {'k': 'stow_kit', 'n': 'stow_net'}, 'stow_net')
+    m['screen'] = model([el([1, 1, 14], [15, 15, 16], {'all': 's', 'north': 'd'}, ('north',))], {'s': 'steel', 'd': 'screen'}, 'screen')
+    m['laptop'] = model([el([7, 4, 12], [9, 6, 16], {'all': 's'}), el([3, 6, 6], [13, 7, 14], {'all': 's', 'up': 'k'}, ('up',)),
+                         el([3, 7, 12], [13, 15, 13], {'all': 's', 'north': 'd'}, ('north',))],
+                         {'s': 'steel', 'k': 'laptop_keys', 'd': 'laptop_screen'}, 'laptop_screen')
+    m['cable'] = model([el([0, 13, 13], [16, 15, 16], {'all': 'c'}), el([0, 15, 10], [16, 16, 13], {'all': 'c'})], {'c': 'cable'}, 'cable')
+    m['suit_hook'] = model([el([1, 1, 15], [15, 15, 16], {'all': 's', 'north': 'h'}, ('north',)), el([11, 9, 12], [12, 11, 15], {'all': 's'})],
+                           {'s': 'steel', 'h': 'suit_hook'}, 'suit_hook')
+    m['gauge'] = model([el([3, 3, 14], [13, 13, 16], {'all': 's', 'north': 'g'}, ('north',))], {'s': 'steel', 'g': 'gauge'}, 'gauge')
+    m['photo'] = model([el([5, 5, 15.5], [11, 11, 16], {'all': 'p', 'north': 'p'}, ('north',))], {'p': 'photo'}, 'photo')
+    # Outside: the antenna, its top, the truss under the hull and the lights on its corners.
+    m['antenna'] = model([el([6, 0, 6], [10, 16, 10], {'all': 'a'})], {'a': 'antenna'}, 'antenna')
+    m['antenna_top'] = model([el([7, 0, 7], [9, 9, 9], {'all': 'a'}), el([2, 9, 2], [14, 10, 14], {'all': 's', 'up': 'd', 'down': 'd'}, ('up', 'down')),
+                              el([7.5, 10, 7.5], [8.5, 14, 8.5], {'all': 's'})], {'a': 'antenna', 's': 'steel', 'd': 'antenna_top'}, 'antenna_top')
+    m['truss'] = model([el([0, 0, 0], [16, 16, 16], {'all': 't'}, ('north', 'south', 'east', 'west', 'up', 'down'))], {'t': 'truss'}, 'truss')
+    m['nav_light'] = model([el([5, 0, 5], [11, 3, 11], {'all': 's', 'up': 'l'}, ('up',))], {'s': 'steel', 'l': 'nav_light'}, 'nav_light')
     return m
 
 
-SOLID = ['plate', 'panel', 'deck', 'ceiling', 'rack', 'bulkhead', 'hatch', 'hatch_top', 'bulkhead_foot']
-PIECED = ['plate', 'panel', 'deck', 'ceiling', 'rack', 'bulkhead', 'bulkhead_foot']
-FITTING = ['viewport', 'checklist', 'handhold', 'hatch_open', 'rail', 'clip', 'lamp']
+VFLIP = {'lower_left': 'upper_left', 'upper_left': 'lower_left', 'lower_right': 'upper_right', 'upper_right': 'lower_right'}
+# In TetherBlock.Kind's order. 0.4.813 adds the hull's variants, the module's kit, the outside's parts and Starward's own (whose models
+# tools/draw_starward_art.py draws, under block/starward/).
+SOLID = ['plate', 'panel', 'deck', 'ceiling', 'rack', 'bulkhead', 'hatch', 'hatch_top', 'bulkhead_foot',
+         'plate_scuffed', 'plate_pitted', 'plate_no_step', 'plate_tread', 'plate_edge', 'deck_bar', 'rack_patch', 'rack_screen',
+         'locker', 'galley', 'collar_side', 'collar_top', 'node', 'suit_locker', 'dock_wall', 'dock_map', 'dock_floor', 'dock_start',
+         'dock_ceiling']
+PIECED = ['plate', 'panel', 'deck', 'ceiling', 'rack', 'bulkhead', 'bulkhead_foot', 'plate_scuffed', 'plate_pitted', 'plate_no_step',
+          'deck_bar', 'rack_patch', 'rack_screen', 'locker', 'galley', 'collar_side', 'collar_top', 'node', 'radiator', 'solar',
+          'dock_wall', 'dock_map', 'dock_floor', 'dock_start', 'dock_ceiling']
+FITTING = ['viewport', 'checklist', 'handhold', 'hatch_open', 'rail', 'clip', 'lamp',
+           'sleep_bag', 'sleep_bag_top', 'stowage', 'stow_net', 'screen', 'laptop', 'cable', 'suit_hook', 'gauge', 'photo',
+           'antenna', 'antenna_top', 'radiator', 'solar', 'truss', 'nav_light', 'course_card', 'start_light', 'dock_mast', 'dock_sign']
+STARWARD_KINDS = ['suit_locker', 'dock_wall', 'dock_map', 'dock_floor', 'dock_start', 'dock_ceiling', 'course_card', 'start_light', 'dock_mast',
+                  'dock_sign']
 KINDS = SOLID + FITTING
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
@@ -500,11 +1207,34 @@ def files():
         for kind in KINDS:
             for facing, y in FACING_Y.items():
                 for piece in ['whole'] + PIECES:
-                    v = {'model': NS + 'block/tether/' + (piece_name(kind, piece) if kind in PIECED else kind)}
+                    folder = 'block/starward/' if kind in STARWARD_KINDS else 'block/tether/'
+                    v = {'model': NS + folder + (piece_name(kind, piece) if kind in PIECED else kind)}
                     if y:
                         v['y'] = y
                     variants[f'facing={facing},kind={kind},piece={piece}'] = v
         out[f'blockstates/{block}.json'] = {'variants': variants}
+    # 0.4.813: the hull's frame numbers, each a simple block of its own (TetherRegistry.MATERIAL_NAMES), the number on its top, read
+    # walking north; and the far hatch and the way in, doors of the station's own (TetherRegistry.FAR_HATCH, ENTRY_HATCH).
+    for n in FRAMES:
+        out[f'models/block/tether/frame_{n}.json'] = {'parent': 'minecraft:block/cube', 'textures': {'up': P + f'frame_{n}', 'down': P + 'plate',
+            'north': P + 'plate', 'south': P + 'plate', 'east': P + 'plate', 'west': P + 'plate', 'particle': P + f'frame_{n}'}}
+        out[f'blockstates/tether_frame_{n}.json'] = {'variants': {'': {'model': NS + f'block/tether/frame_{n}'}}}
+    for name in ('far_hatch', 'entry_hatch'):
+        door_variants = {}
+        for half, vanilla in (('lower', 'bottom'), ('upper', 'top')):
+            for hinge in ('left', 'right'):
+                for opened in ('', '_open'):
+                    out[f'models/block/tether/{name}_{half}_{hinge}{opened}.json'] = {'parent': f'minecraft:block/door_{vanilla}_{hinge}{opened}', 'render_type': 'minecraft:cutout',
+                                                                                      'textures': {'top': P + f'{name}_upper', 'bottom': P + f'{name}_lower'}}
+        for facing, y in (('east', 0), ('south', 90), ('west', 180), ('north', 270)):
+            for half in ('lower', 'upper'):
+                for hinge in ('left', 'right'):
+                    for opened in (False, True):
+                        turn = y + (90 if hinge == 'left' else -90) if opened else y
+                        for powered in ('false', 'true'):
+                            door_variants[f'facing={facing},half={half},hinge={hinge},open={str(opened).lower()},powered={powered}'] = {
+                                'model': NS + f'block/tether/{name}_{half}_{hinge}{"_open" if opened else ""}', 'y': turn % 360}
+        out[f'blockstates/tether_{name}.json'] = {'variants': door_variants}
     # The clip in the hand: wound, and spent once it has caught a fall (client.TetherClient gives the model its 'spent').
     out['models/item/tether_clip.json'] = {'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/tether_clip'},
                                            'overrides': [{'predicate': {NS + 'spent': 1}, 'model': NS + 'item/tether_clip_spent'}]}
@@ -521,7 +1251,7 @@ def main():
     images, data = textures(), files()
     models = fitting_models()
     for kind in KINDS:
-        assert kind in models, kind
+        assert kind in models or kind in STARWARD_KINDS, kind
     for key, obj in models.items():
         for tex in obj.get('textures', {}).values():
             assert f'block/tether/{tex.split("tether/")[1]}.png' in images, (key, tex)
@@ -545,6 +1275,8 @@ def main():
     else:
         lang.update(NAMES); lang_path.write_text(flicker.dumps(lang, indent=2, ensure_ascii=False) + '\n')
     print(('Verified' if check else 'Drew') + f' the station: {len(images)} textures, {len(data)} models and states.')
+    import draw_starward_art                               # 0.4.813: Starward's own, whose dock kinds the station's states name
+    draw_starward_art.run(check)
 
 
 if __name__ == '__main__':

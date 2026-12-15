@@ -3,8 +3,8 @@
   "render_type": "minecraft:solid",
   "textures": {
     "p": "the_oldest_house:block/tether/plate_lower_left",
-    "d": "the_oldest_house:block/tether/deck",
-    "particle": "the_oldest_house:block/tether/deck"
+    "d": "the_oldest_house:block/tether/deck_lower_left",
+    "particle": "the_oldest_house:block/tether/deck_lower_left"
   },
   "elements": [
     {
