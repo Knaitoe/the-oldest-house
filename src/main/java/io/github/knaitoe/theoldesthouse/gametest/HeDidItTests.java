@@ -212,6 +212,39 @@ public final class HeDidItTests {
                 h.assertTrue(f.own(p[1],P).getInt("TaskStep")==1&&stage(f,SitterSite.CHEST)==0,"the blanket seen to and the lid shut: the errand done");}));
     }
 
+    @AfterBatch(batch="he_did_it_bed_walk") public static void closeBedWalk(ServerLevel l){close();}
+    @GameTest(template="empty",batch="he_did_it_bed_walk",timeoutTicks=2000)
+    public static void beaWalksTheStairsWaitsForTheDoorAndSettlesBeforeTheQuestion(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);
+        ServerPlayer[] p={null};LiteraryActor[] child={null};Vec3[] last={null};
+        boolean[] stairs={false},rail={false},settling={false};
+        h.onEachTick(()->{
+            if(last[0]==null)return;
+            var a=child[0];var pos=a.position();
+            h.assertTrue(a.isAlive()&&pos.distanceTo(last[0])<.14,"the same child walks without a cut from "+last[0]+" to "+pos);
+            var r=pos.subtract(Vec3.atLowerCornerOf(b));last[0]=pos;
+            if(r.y>1&&r.y<4&&r.x>3&&r.x<8)stairs[0]=true;
+            if(r.y>=5&&r.z<-9&&r.x>8)rail[0]=true;
+            if(HeDidIt.lying(a.gesture(),0)>0&&a.gesture()!=HeDidIt.ABED)settling[0]=true;
+            if(a.gesture()!=HeDidIt.ABED)h.assertFalse(HeDidIt.house(p[0]).contains("StoryAt"),"wait for the landing and bed");
+        });
+        built(h,f,s->s.thenExecute(()->{
+            p[0]=f.player("bea_walk",P);f.at(p[0],P,8.5,5,-7.5);
+            child[0]=HeDidIt.bea(l,b);var a=child[0];
+            a.moveTo(b.getX()+.5,b.getY(),b.getZ()-7.5,180,0);a.gesture(HeDidIt.STAND);
+            last[0]=a.position();
+            HeDidIt.house(p[0],w->{w.putInt("Beat",HeDidIt.BEDTIME);w.putInt("Clock",0);w.remove("Gathered");w.remove("StoryAt");});
+        }).thenWaitUntil(()->h.assertTrue(rail[0]&&SitterSite.open(l,b,SitterSite.Door.BEDROOM),"she reaches the landing and opens the door"))
+            .thenIdle(50).thenExecute(()->{
+                h.assertTrue(child[0].getZ()<b.getZ()-7.9&&stairs[0],"a sitter in the opening stops her on the approach");
+                f.at(p[0],P,3.5,5,-5.5);
+            }).thenWaitUntil(()->h.assertTrue(child[0].gesture()==HeDidIt.ABED,"she reaches the bed once the way clears"))
+            .thenExecute(()->{
+                h.assertTrue(settling[0]&&child[0].position().distanceTo(Vec3.atLowerCornerOf(b).add(8,5.45,-2.5))<.03,"she settles onto the mattress");
+                h.assertTrue(f.own(p[0],P).getInt("Req")==0,"no question during the climb");
+            }).thenWaitUntil(()->h.assertTrue(f.own(p[0],P).getInt("Req")==HeDidIt.STORY+1,"the question follows the walk")));
+    }
+
     /** A sitter who comes in late is asked anyway, and bedtime goes on after two minutes without everyone. */
     @GameTest(template="empty",batch="he_did_it_late",timeoutTicks=2000)
     public static void aLatecomerIsAskedAndBedtimeDoesNotWaitForever(GameTestHelper h){

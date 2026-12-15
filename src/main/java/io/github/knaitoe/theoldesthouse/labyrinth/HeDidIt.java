@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
+import net.minecraft.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -231,7 +232,7 @@ public final class HeDidIt {
         if(beat==CHORES||beat==ALIBI)own.putInt("Owed",own.getInt("Owed")+1);
         own.putInt("AtBeat",beat);
     }
-    static void next(CompoundTag w,int beat){w.putInt("Beat",beat);w.putInt("Clock",0);for(String k:new String[]{"Stage","Laid","Spilt","Unseen","Gathered","Remark","Counted","Hint","HoldCellar"})w.remove(k);}
+    static void next(CompoundTag w,int beat){w.putInt("Beat",beat);w.putInt("Clock",0);for(String k:new String[]{"Stage","Laid","Spilt","Unseen","Gathered","StoryAt","Remark","Counted","Hint","HoldCellar"})w.remove(k);}
 
     // ------------------------------------------------------------------------------------------------ requests
     static void ask(ServerPlayer p,CompoundTag own,int request){
@@ -466,14 +467,94 @@ public final class HeDidIt {
     }
 
     static Vec3 inBed(BlockPos b){return abs(b,8.0,5.45,-2.5);}
+    // One continuous walk from the counting spot. The middle segment rises with the five east-facing stairs.
+    // On a watched change of beat she can still be in the bathroom. Take the clear strip north of the rail.
+    private static final Vec3[] FROM_HALL={
+        new Vec3(.5,0,-10.5),new Vec3(2.65,0,-10.5),new Vec3(7.65,5,-10.5),new Vec3(8.5,5,-10.5)};
+    private static final Vec3[] FROM_BATH={
+        new Vec3(-5.5,5,-3.5),new Vec3(-5.5,5,-11.5),new Vec3(8.5,5,-11.5)};
+    private static final Vec3[] FROM_CHAIR={
+        new Vec3(-5.5,0,-3.5),new Vec3(-3.5,0,-3.5),new Vec3(-3.5,0,-5.5),new Vec3(.5,0,-5.5)};
+    // Go round the bedside lamp, then climb onto the mattress from the side.
+    private static final Vec3[] TO_BED={
+        new Vec3(8.5,5,-7.5),new Vec3(6.5,5,-7.5),new Vec3(6.5,5,-3.5),new Vec3(7.7,5,-3.5),new Vec3(8,5.45,-2.5)};
+    private static final int LIE_DOWN=8,SETTLE_TICKS=12;
+    public static float lying(int gesture,float partial){
+        if(gesture==ABED)return 1;
+        if(gesture<LIE_DOWN||gesture>=LIE_DOWN+SETTLE_TICKS)return 0;
+        float t=Mth.clamp((gesture-LIE_DOWN+partial)/SETTLE_TICKS,0,1);
+        return t*t*(3-2*t);
+    }
+    private static boolean turnBea(LiteraryActor bea,float target){
+        float yaw=Mth.approachDegrees(bea.getYRot(),target,15);
+        bea.setYRot(yaw);bea.setYBodyRot(yaw);bea.setYHeadRot(yaw);
+        return Math.abs(Mth.wrapDegrees(yaw-target))<1;
+    }
+    private static boolean walkToBed(ServerLevel l,BlockPos b,List<ServerPlayer> group,CompoundTag w,LiteraryActor bea){
+        var here=rel(bea.position(),b);
+        var state=bea.getPersistentData();
+        if(bea.gesture()==ABED&&beaAt(bea,inBed(b)))return true;
+        if(!state.contains("BedLeg")){
+            // A save from an earlier build may already have her on the mattress.
+            if(beaAt(bea,inBed(b))){bea.gesture(ABED);return true;}
+            state.putBoolean("FromBath",here.y>4&&here.x<0);
+            state.putBoolean("FromChair",here.y<1&&here.x<-2);
+            state.putInt("BedLeg",0);
+        }
+        int leg=state.getInt("BedLeg");
+        boolean bath=state.getBoolean("FromBath"),chair=state.getBoolean("FromChair");
+        int lead=chair?FROM_CHAIR.length:0;
+        Vec3[] approach=bath?FROM_BATH:FROM_HALL;
+        int bedroom=lead+approach.length;
+        if(leg>=bedroom+TO_BED.length){
+            if(!turnBea(bea,90))return false;
+            int n=state.getInt("BedSettle");
+            if(n<SETTLE_TICKS){
+                bea.gesture(LIE_DOWN+n);state.putInt("BedSettle",n+1);return false;
+            }
+            bea.gesture(ABED);
+            state.remove("BedLeg");state.remove("FromBath");state.remove("FromChair");state.remove("BedSettle");
+            return true;
+        }
+        Vec3 goal=leg<lead?FROM_CHAIR[leg]:leg<bedroom?approach[leg-lead]:TO_BED[leg-bedroom];
+        var delta=goal.subtract(here);
+        bea.gesture(STAND);
+        if(delta.lengthSqr()<.0001){state.putInt("BedLeg",leg+1);return false;}
+        if(!turnBea(bea,yawTo(here,goal)))return false;
+        var door=leg==bedroom?SitterSite.Door.BEDROOM:bath&&leg==1?SitterSite.Door.BATHROOM:
+            chair&&leg==3?SitterSite.Door.KITCHEN:null;
+        if(door!=null&&bea.position().distanceToSqr(Vec3.atBottomCenterOf(b.offset(door.at)))<2.25){
+            if(w.getInt("Bolt")==door.ordinal()+1)return false;
+            SitterSite.door(l,b,door,true,true);
+        }
+        boolean stairs=!bath&&leg==lead+2;
+        var step=delta.scale(Math.min(1,(stairs?.088:.102)/delta.length()));
+        var next=bea.position().add(step);
+        // The actor is normally non-physical. Check the swept space explicitly, allowing the tread under her foot.
+        var body=new AABB(next.x-.21,next.y+.03,next.z-.21,next.x+.21,next.y+1.25,next.z+.21);
+        for(var q:group)if(q.getBoundingBox().intersects(body))return false;
+        double lift=stairs?.65:leg==bedroom+TO_BED.length-1?.55:0;
+        if(leg==0&&(bath||chair))lift=chair?.94:.55;
+        if(l.getBlockCollisions(bea,body.contract(0,-lift,0)).iterator().hasNext())return false;
+        bea.setPos(next.x,next.y,next.z);bea.setDeltaMovement(Vec3.ZERO);
+        bea.walkAnimation.update((float)step.length()*4,.4F);
+        if(delta.lengthSqr()<=step.lengthSqr()+1e-8)state.putInt("BedLeg",leg+1);
+        return false;
+    }
     /** Bedtime waits two minutes for everyone to come up; then it goes on with whoever is there. */
     public static final int GATHER=2400;
     static void bedtime(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
-        beaTo(bea,g,w,inBed(b),90,ABED);SitterSite.lit(l,b,SitterSite.BED_LAMP,true);
+        boolean settled=walkToBed(l,b,g,w,bea);SitterSite.lit(l,b,SitterSite.BED_LAMP,true);
         boolean together=true;for(var q:g)if(roomOf(q,b)!=SitterSite.Room.BEDROOM)together=false;
         int gathered=w.getInt("Gathered");
         if(gathered==0){if(together||clock>=GATHER)w.putInt("Gathered",clock);else if(clock%400==200)sayAll(g,HeDidItTexts.EVERYONE);return;}
-        int since=clock-gathered;
+        // The original party timeout still applies. A blocked path must never force a visible teleport.
+        // Once the conversation starts, reaching the bed later does not restart it.
+        if(!w.contains("StoryAt")){
+            if(!settled&&clock-gathered<600)return;
+            w.putInt("StoryAt",clock);
+        }
+        int since=clock-w.getInt("StoryAt");
         for(int i=0;i<g.size();i++)if(since>=40+60*i)ask(g.get(i),owns.get(i),STORY);
         boolean asked=true;for(var o:owns)if(!asked(o,STORY))asked=false;
         if(!asked||anyPending(owns))return;
@@ -494,7 +575,7 @@ public final class HeDidIt {
     }
 
     static void leaving(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
-        beaTo(bea,g,w,inBed(b),90,ABED);SitterSite.lit(l,b,SitterSite.BED_LAMP,true);
+        walkToBed(l,b,g,w,bea);SitterSite.lit(l,b,SitterSite.BED_LAMP,true);
         SitterSite.door(l,b,SitterSite.Door.KITCHEN,true,true);
         for(int i=0;i<g.size();i++){var q=g.get(i);var o=owns.get(i);if(o.getBoolean("Ready"))continue;
             var r=rel(q.position(),b);
