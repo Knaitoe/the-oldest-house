@@ -1,0 +1,351 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "galvanized": "the_oldest_house:block/repair_visit/galvanized",
+    "dustbin_lid": "the_oldest_house:block/repair_visit/dustbin_lid",
+    "particle": "the_oldest_house:block/repair_visit/galvanized"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        12,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#galvanized",
+          "uv": [
+            3,
+            4,
+            13,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#galvanized",
+          "uv": [
+            3,
+            4,
+            13,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#galvanized",
+          "uv": [
+            3,
+            4,
+            13,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#galvanized",
+          "uv": [
+            3,
+            4,
+            13,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#dustbin_lid",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#galvanized",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        12,
+        2.5
+      ],
+      "to": [
+        13.5,
+        13.5,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dustbin_lid",
+          "uv": [
+            2.5,
+            2.5,
+            13.5,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#dustbin_lid",
+          "uv": [
+            2.5,
+            2.5,
+            13.5,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#dustbin_lid",
+          "uv": [
+            2.5,
+            2.5,
+            13.5,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#dustbin_lid",
+          "uv": [
+            2.5,
+            2.5,
+            13.5,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#dustbin_lid",
+          "uv": [
+            2.5,
+            2.5,
+            13.5,
+            13.5
+          ]
+        },
+        "down": {
+          "texture": "#dustbin_lid",
+          "uv": [
+            2.5,
+            2.5,
+            13.5,
+            13.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        13.5,
+        7.5
+      ],
+      "to": [
+        10,
+        14.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#galvanized",
+          "uv": [
+            6,
+            1.5,
+            10,
+            2.5
+          ]
+        },
+        "south": {
+          "texture": "#galvanized",
+          "uv": [
+            6,
+            1.5,
+            10,
+            2.5
+          ]
+        },
+        "east": {
+          "texture": "#galvanized",
+          "uv": [
+            7.5,
+            1.5,
+            8.5,
+            2.5
+          ]
+        },
+        "west": {
+          "texture": "#galvanized",
+          "uv": [
+            7.5,
+            1.5,
+            8.5,
+            2.5
+          ]
+        },
+        "up": {
+          "texture": "#galvanized",
+          "uv": [
+            6,
+            7.5,
+            10,
+            8.5
+          ]
+        },
+        "down": {
+          "texture": "#galvanized",
+          "uv": [
+            6,
+            7.5,
+            10,
+            8.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        9,
+        7
+      ],
+      "to": [
+        3,
+        10,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#galvanized",
+          "uv": [
+            13,
+            6,
+            14,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#galvanized",
+          "uv": [
+            2,
+            6,
+            3,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#galvanized",
+          "uv": [
+            7,
+            6,
+            9,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#galvanized",
+          "uv": [
+            7,
+            6,
+            9,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#galvanized",
+          "uv": [
+            2,
+            7,
+            3,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#galvanized",
+          "uv": [
+            2,
+            7,
+            3,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        9,
+        7
+      ],
+      "to": [
+        14,
+        10,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#galvanized",
+          "uv": [
+            2,
+            6,
+            3,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#galvanized",
+          "uv": [
+            13,
+            6,
+            14,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#galvanized",
+          "uv": [
+            7,
+            6,
+            9,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#galvanized",
+          "uv": [
+            7,
+            6,
+            9,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#galvanized",
+          "uv": [
+            13,
+            7,
+            14,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#galvanized",
+          "uv": [
+            13,
+            7,
+            14,
+            9
+          ]
+        }
+      }
+    }
+  ]
+}

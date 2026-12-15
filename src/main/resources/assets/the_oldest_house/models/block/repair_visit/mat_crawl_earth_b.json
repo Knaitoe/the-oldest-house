@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "the_oldest_house:block/repair_visit/crawl_earth_b",
+    "south": "the_oldest_house:block/repair_visit/crawl_earth_b",
+    "east": "the_oldest_house:block/repair_visit/crawl_earth_b",
+    "west": "the_oldest_house:block/repair_visit/crawl_earth_b",
+    "up": "the_oldest_house:block/repair_visit/crawl_earth_b",
+    "down": "the_oldest_house:block/repair_visit/crawl_earth_b",
+    "particle": "the_oldest_house:block/repair_visit/crawl_earth_b"
+  }
+}

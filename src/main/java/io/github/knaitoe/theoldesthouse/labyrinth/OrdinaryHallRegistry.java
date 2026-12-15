@@ -75,6 +75,42 @@ public final class OrdinaryHallRegistry {
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<RepairBlock>> REPAIR_TYPE=CODECS.register("repair_fitting",()->RepairBlock.CODEC);
     /** 0.4.807: the Repair Visit's row house fittings (RepairBlock): the basin, the wallpaper, the ceiling, the water, the valve and the main. */
     public static final DeferredBlock<RepairBlock> REPAIR=BLOCKS.registerBlock("repair_fitting",RepairBlock::new,fixed(Blocks.SPRUCE_PLANKS).noOcclusion());
+    /**
+     * 0.4.807: the row house's own materials (repair_&lt;name&gt;, drawn by tools/draw_repair_visit.py, each in several variants): the front
+     * room's trellis paper, the bedrooms' sprig paper, the kitchen's paper, the bathroom's tiles, the plaster ceilings, the boards and the
+     * kitchen's linoleum (their undersides seen from the crawl space), the bedrooms', bathroom's and landing's floors (each its carpet or
+     * linoleum on top and the ceiling below underneath), the brick, the yard's flags, the crawl space's clay, and across the yards the
+     * neighbors' walls, their lit windows, their roofs and the night.
+     */
+    public static final List<String> REPAIR_MATERIAL_NAMES=List.of("paper","bedroom_paper","kitchen_paper","bath_tile","plaster","boards","lino",
+        "bedroom_floor","bath_floor","landing_floor","brick","flags","crawl_earth","far_wall","far_window","far_roof","night");
+    private static final Map<String,DeferredBlock<Block>> REPAIR_MATERIALS=new LinkedHashMap<>();
+    private static Block repairLike(String name){
+        return switch(name){
+            case "boards","lino","bath_floor"->Blocks.SPRUCE_PLANKS;
+            case "bedroom_floor","landing_floor"->Blocks.WHITE_WOOL;
+            case "brick","far_wall","far_window"->Blocks.BRICKS;
+            case "flags","far_roof","night"->Blocks.STONE;
+            case "crawl_earth"->Blocks.PACKED_MUD;
+            default->Blocks.WHITE_CONCRETE;
+        };
+    }
+    static{for(String name:REPAIR_MATERIAL_NAMES)REPAIR_MATERIALS.put(name,BLOCKS.registerSimpleBlock("repair_"+name,fixed(repairLike(name))));}
+    public static Block repairMaterial(String name){var block=REPAIR_MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
+    /** The row house's stair, carpeted with brass rods, dry and wet. */
+    public static final DeferredBlock<StairBlock> REPAIR_TREADS=BLOCKS.registerBlock("repair_treads",p->new StairBlock(Blocks.SPRUCE_PLANKS.defaultBlockState(),p),fixed(Blocks.SPRUCE_STAIRS));
+    public static final DeferredBlock<StairBlock> REPAIR_TREADS_WET=BLOCKS.registerBlock("repair_treads_wet",p->new StairBlock(Blocks.SPRUCE_PLANKS.defaultBlockState(),p),fixed(Blocks.SPRUCE_STAIRS));
+    /** The row house's doors: painted four-panel doors inside, the back door, the yard gate and the outside toilet's door. */
+    public static final DeferredBlock<DoorBlock> REPAIR_DOOR=BLOCKS.registerBlock("repair_door",p->new DoorBlock(net.minecraft.world.level.block.state.properties.BlockSetType.OAK,p),fixed(Blocks.OAK_DOOR));
+    public static final DeferredBlock<DoorBlock> REPAIR_BACK_DOOR=BLOCKS.registerBlock("repair_back_door",p->new DoorBlock(net.minecraft.world.level.block.state.properties.BlockSetType.OAK,p),fixed(Blocks.OAK_DOOR));
+    public static final DeferredBlock<DoorBlock> REPAIR_GATE=BLOCKS.registerBlock("repair_gate",p->new DoorBlock(net.minecraft.world.level.block.state.properties.BlockSetType.SPRUCE,p),fixed(Blocks.SPRUCE_DOOR));
+    public static final DeferredBlock<DoorBlock> REPAIR_PRIVY_DOOR=BLOCKS.registerBlock("repair_privy_door",p->new DoorBlock(net.minecraft.world.level.block.state.properties.BlockSetType.SPRUCE,p),fixed(Blocks.SPRUCE_DOOR));
+    /** The coal hole's round iron plate in the yard, lifted like a hatch. */
+    public static final DeferredBlock<TrapDoorBlock> REPAIR_COAL_PLATE=BLOCKS.registerBlock("repair_coal_plate",p->new TrapDoorBlock(net.minecraft.world.level.block.state.properties.BlockSetType.COPPER,p),fixed(Blocks.IRON_TRAPDOOR));
+    /** The lights: a pendant shade under a ceiling, a bulkhead on the yard side of the back wall, the front step's grating seen from under the house. */
+    public static final DeferredBlock<Block> REPAIR_LAMP=BLOCKS.registerSimpleBlock("repair_lamp",fixed(Blocks.GLASS).noCollission().noOcclusion().lightLevel(s->10));
+    public static final DeferredBlock<Block> REPAIR_YARD_LIGHT=BLOCKS.registerSimpleBlock("repair_yard_light",fixed(Blocks.GLASS).noCollission().noOcclusion().lightLevel(s->12));
+    public static final DeferredBlock<Block> REPAIR_GRATING=BLOCKS.registerSimpleBlock("repair_grating",fixed(Blocks.IRON_BLOCK).lightLevel(s->6));
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<CollectionBlock>> COLLECTION_TYPE=CODECS.register("collection_fitting",()->CollectionBlock.CODEC);
     /** 0.4.809: the Night Collection's street things (CollectionBlock): the bins, what is put out by the porches, the porch lights, the windows, the truck's panels. */
     public static final DeferredBlock<CollectionBlock> COLLECTION=BLOCKS.registerBlock("collection_fitting",CollectionBlock::new,fixed(Blocks.SMOOTH_STONE).noOcclusion().lightLevel(CollectionBlock::light));
@@ -121,6 +157,9 @@ public final class OrdinaryHallRegistry {
     public static final DeferredItem<net.minecraft.world.item.Item> MUG=ITEMS.registerSimpleItem("collection_mug",new net.minecraft.world.item.Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.Item> MITTEN=ITEMS.registerSimpleItem("collection_mitten",new net.minecraft.world.item.Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.Item> COLLAR=ITEMS.registerSimpleItem("collection_collar",new net.minecraft.world.item.Item.Properties().stacksTo(1));
+    /** 0.4.807: the Repair Visit's tea towel and broom (RepairVisit.towel, RepairVisit.broom), which stay in the house. */
+    public static final DeferredItem<net.minecraft.world.item.Item> TEA_TOWEL=ITEMS.registerSimpleItem("repair_tea_towel",new net.minecraft.world.item.Item.Properties().stacksTo(1));
+    public static final DeferredItem<net.minecraft.world.item.Item> BROOM=ITEMS.registerSimpleItem("repair_broom",new net.minecraft.world.item.Item.Properties().stacksTo(1));
     private OrdinaryHallRegistry(){}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);}
 }

@@ -1,0 +1,217 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "sag_e_3": "the_oldest_house:block/repair_visit/sag_e_3",
+    "bedroom_carpet_a": "the_oldest_house:block/repair_visit/bedroom_carpet_a",
+    "plaster_a": "the_oldest_house:block/repair_visit/plaster_a",
+    "low_plaster": "the_oldest_house:block/repair_visit/low_plaster",
+    "particle": "the_oldest_house:block/repair_visit/sag_e_3"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#sag_e_3",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#bedroom_carpet_a",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#plaster_a",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#plaster_a",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#plaster_a",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#plaster_a",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        -3,
+        13
+      ],
+      "to": [
+        6,
+        0,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#low_plaster",
+          "uv": [
+            10,
+            0,
+            14,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#low_plaster",
+          "uv": [
+            2,
+            0,
+            6,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#low_plaster",
+          "uv": [
+            2,
+            0,
+            3,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#low_plaster",
+          "uv": [
+            13,
+            0,
+            14,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#low_plaster",
+          "uv": [
+            2,
+            13,
+            6,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#low_plaster",
+          "uv": [
+            2,
+            2,
+            6,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        -5,
+        3
+      ],
+      "to": [
+        3,
+        0,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#low_plaster",
+          "uv": [
+            13,
+            0,
+            14,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#low_plaster",
+          "uv": [
+            2,
+            0,
+            3,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#low_plaster",
+          "uv": [
+            9,
+            0,
+            13,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#low_plaster",
+          "uv": [
+            3,
+            0,
+            7,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#low_plaster",
+          "uv": [
+            2,
+            3,
+            3,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#low_plaster",
+          "uv": [
+            2,
+            9,
+            3,
+            13
+          ]
+        }
+      }
+    }
+  ]
+}

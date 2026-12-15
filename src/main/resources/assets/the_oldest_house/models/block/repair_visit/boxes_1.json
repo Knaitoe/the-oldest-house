@@ -1,0 +1,147 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cardboard": "the_oldest_house:block/repair_visit/cardboard",
+    "linen_a": "the_oldest_house:block/repair_visit/linen_a",
+    "particle": "the_oldest_house:block/repair_visit/cardboard"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        1
+      ],
+      "to": [
+        14,
+        10,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cardboard",
+          "uv": [
+            2,
+            6,
+            14,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#cardboard",
+          "uv": [
+            2,
+            6,
+            14,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#cardboard",
+          "uv": [
+            3,
+            6,
+            15,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#cardboard",
+          "uv": [
+            1,
+            6,
+            13,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#cardboard",
+          "uv": [
+            2,
+            1,
+            14,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#cardboard",
+          "uv": [
+            2,
+            3,
+            14,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        10,
+        3
+      ],
+      "to": [
+        9,
+        11,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#linen_a",
+          "uv": [
+            7,
+            5,
+            12,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#linen_a",
+          "uv": [
+            4,
+            5,
+            9,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#linen_a",
+          "uv": [
+            8,
+            5,
+            13,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#linen_a",
+          "uv": [
+            3,
+            5,
+            8,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#linen_a",
+          "uv": [
+            4,
+            3,
+            9,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#linen_a",
+          "uv": [
+            4,
+            8,
+            9,
+            13
+          ]
+        }
+      }
+    }
+  ]
+}

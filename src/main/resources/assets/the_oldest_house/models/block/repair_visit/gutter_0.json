@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "iron_plain": "the_oldest_house:block/repair_visit/iron_plain",
+    "plastic_black": "the_oldest_house:block/repair_visit/plastic_black",
+    "particle": "the_oldest_house:block/repair_visit/iron_plain"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        12,
+        10
+      ],
+      "to": [
+        16,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron_plain",
+          "uv": [
+            0,
+            1,
+            16,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#iron_plain",
+          "uv": [
+            0,
+            1,
+            16,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#iron_plain",
+          "uv": [
+            0,
+            1,
+            6,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#iron_plain",
+          "uv": [
+            10,
+            1,
+            16,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#plastic_black",
+          "uv": [
+            0,
+            10,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#iron_plain",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        }
+      }
+    }
+  ]
+}

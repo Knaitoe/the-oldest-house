@@ -1,0 +1,214 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "iron_plain": "the_oldest_house:block/repair_visit/iron_plain",
+    "particle": "the_oldest_house:block/repair_visit/iron_plain"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        0,
+        12
+      ],
+      "to": [
+        9.5,
+        10,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron_plain",
+          "uv": [
+            6.5,
+            6,
+            9.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#iron_plain",
+          "uv": [
+            6.5,
+            6,
+            9.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#iron_plain",
+          "uv": [
+            1,
+            6,
+            4,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#iron_plain",
+          "uv": [
+            12,
+            6,
+            15,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#iron_plain",
+          "uv": [
+            6.5,
+            12,
+            9.5,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#iron_plain",
+          "uv": [
+            6.5,
+            1,
+            9.5,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        10,
+        10
+      ],
+      "to": [
+        11,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron_plain",
+          "uv": [
+            5,
+            0,
+            11,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#iron_plain",
+          "uv": [
+            5,
+            0,
+            11,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#iron_plain",
+          "uv": [
+            0,
+            0,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#iron_plain",
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#iron_plain",
+          "uv": [
+            5,
+            10,
+            11,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#iron_plain",
+          "uv": [
+            5,
+            0,
+            11,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        15
+      ],
+      "to": [
+        10,
+        7,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron_plain",
+          "uv": [
+            6,
+            9,
+            10,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#iron_plain",
+          "uv": [
+            6,
+            9,
+            10,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#iron_plain",
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#iron_plain",
+          "uv": [
+            15,
+            9,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#iron_plain",
+          "uv": [
+            6,
+            15,
+            10,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#iron_plain",
+          "uv": [
+            6,
+            0,
+            10,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

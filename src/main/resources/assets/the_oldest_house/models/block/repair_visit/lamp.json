@@ -1,0 +1,241 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "flex": "the_oldest_house:block/repair_visit/flex",
+    "lampshade": "the_oldest_house:block/repair_visit/lampshade",
+    "shade_under": "the_oldest_house:block/repair_visit/shade_under",
+    "brass": "the_oldest_house:block/repair_visit/brass",
+    "particle": "the_oldest_house:block/repair_visit/lampshade"
+  },
+  "elements": [
+    {
+      "from": [
+        7.75,
+        10,
+        7.75
+      ],
+      "to": [
+        8.25,
+        16,
+        8.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#flex",
+          "uv": [
+            7.75,
+            0,
+            8.25,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#flex",
+          "uv": [
+            7.75,
+            0,
+            8.25,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#flex",
+          "uv": [
+            7.75,
+            0,
+            8.25,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#flex",
+          "uv": [
+            7.75,
+            0,
+            8.25,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#flex",
+          "uv": [
+            7.75,
+            7.75,
+            8.25,
+            8.25
+          ]
+        },
+        "down": {
+          "texture": "#flex",
+          "uv": [
+            7.75,
+            7.75,
+            8.25,
+            8.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        5,
+        4
+      ],
+      "to": [
+        12,
+        10,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lampshade",
+          "uv": [
+            4,
+            6,
+            12,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#lampshade",
+          "uv": [
+            4,
+            6,
+            12,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#lampshade",
+          "uv": [
+            4,
+            6,
+            12,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#lampshade",
+          "uv": [
+            4,
+            6,
+            12,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#lampshade",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#shade_under",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        10,
+        7
+      ],
+      "to": [
+        9,
+        11,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            7,
+            5,
+            9,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            7,
+            5,
+            9,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            7,
+            5,
+            9,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            7,
+            5,
+            9,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        7.75,
+        9.98,
+        7.75
+      ],
+      "to": [
+        8.25,
+        10,
+        8.25
+      ],
+      "faces": {
+        "down": {
+          "texture": "#flex",
+          "uv": [
+            7.75,
+            7.75,
+            8.25,
+            8.25
+          ]
+        }
+      }
+    }
+  ]
+}

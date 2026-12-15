@@ -125,11 +125,11 @@ public final class RepairVisit {
     // ------------------------------------------------------------------------------------------------ things
     /** The tea towel the resident puts in a reader's hands at the door. */
     public static ItemStack towel(){
-        var s=new ItemStack(Items.WHITE_CARPET);s.set(DataComponents.CUSTOM_NAME,Component.literal("A tea towel").withStyle(x->x.withItalic(false)));
+        var s=new ItemStack(OrdinaryHallRegistry.TEA_TOWEL.get());s.set(DataComponents.CUSTOM_NAME,Component.literal("A tea towel").withStyle(x->x.withItalic(false)));
         CustomData.update(DataComponents.CUSTOM_DATA,s,t->t.putString("Repair807","towel"));return s;
     }
     public static ItemStack broom(){
-        var s=new ItemStack(Items.STICK);s.set(DataComponents.CUSTOM_NAME,Component.literal("A broom").withStyle(x->x.withItalic(false)));
+        var s=new ItemStack(OrdinaryHallRegistry.BROOM.get());s.set(DataComponents.CUSTOM_NAME,Component.literal("A broom").withStyle(x->x.withItalic(false)));
         CustomData.update(DataComponents.CUSTOM_DATA,s,t->t.putString("Repair807","broom"));return s;
     }
     /** What a split pipe can be wrapped in: the towel, or any wool or carpet a reader has. */
@@ -158,7 +158,7 @@ public final class RepairVisit {
             // A helper only to somebody already inside; a reader on their own is the repair person.
             if(alone||t.getString("Repairer").isEmpty())t.putString("Repairer",p.getStringUUID());else own.putBoolean("Helper",!t.getString("Repairer").equals(p.getStringUUID()));
             say(p,own.getBoolean("Helper")?RepairTexts.HELPER:RepairTexts.WELCOME);
-            if(!t.getBoolean("ChairMoved")){t.putBoolean("ChairMoved",true);put(l,b,RepairSite.CHAIR,Blocks.AIR.defaultBlockState());put(l,b,RepairSite.CHAIR_MOVED,ColdBlock.of(ColdBlock.Kind.CHAIR,Direction.EAST));}
+            if(!t.getBoolean("ChairMoved")){t.putBoolean("ChairMoved",true);put(l,b,RepairSite.CHAIR,Blocks.AIR.defaultBlockState());put(l,b,RepairSite.CHAIR_MOVED,RepairBlock.of(Kind.KITCHEN_CHAIR,Direction.EAST,0));}
             if(!own.getBoolean("Towel")){own.putBoolean("Towel",true);LiteraryVignettes.give(p,towel());}
             cue(p,RepairTexts.THE_CHAIR);say(p,RepairTexts.MESS);
         }
@@ -278,7 +278,9 @@ public final class RepairVisit {
             case 0->{var floor=RepairSite.kitchenFloor();
                 for(int i=0;i<Math.min(n,floor.size());i++)wet(l,b,floor.get(i),i==n-1?0:1);
                 if(n>=KITCHEN_WET)moveDinner(l,b,t,1);}
-            case 1->{var wall=RepairSite.stainWall();for(int i=0;i<wall.size();i++)stage(l,b,wall.get(i),Math.min(3,n-i/2));}
+            case 1->{var wall=RepairSite.stainWall();for(int i=0;i<wall.size();i++)stage(l,b,wall.get(i),Math.min(3,n-i/2));
+                // The board over the split is the wettest of the wall until it is pulled.
+                if(RepairBlock.is(state(l,b,RepairSite.SKIRTING),Kind.STAIN_D1))stage(l,b,RepairSite.SKIRTING,Math.min(3,n));}
             case 3->{for(int i=0;i<RepairSite.SAG.size();i++)stage(l,b,RepairSite.SAG.get(i),Math.min(2,(i<2?n:n-1)));}
             case 4->{int k=0;for(int z=RepairSite.LANDING.z1();z>=RepairSite.LANDING.z0();z--)for(int x=RepairSite.LANDING.x0();x<=RepairSite.LANDING.x1();x++){var c=new BlockPos(x,4,z);if(c.equals(RepairSite.LANDING_TRAY))continue;if(k++<n)wet(l,b,c,1);}}
             default->{}
@@ -295,7 +297,8 @@ public final class RepairVisit {
         int w=water(t)+1;t.putInt("Water",w);t.putInt("Spread",0);t.putInt("Clock",0);
         var list=t.getList("Repairs",Tag.TAG_STRING);list.add(StringTag.valueOf(repair+"|"+by.getGameProfile().getName()));t.put("Repairs",list);
         if(w>=1)moveDinner(l,b,t,1);
-        if(w==3){RepairSite.lowCeiling(l,b,true);moveDinner(l,b,t,2);}
+        if(w==2)RepairSite.treads(l,b,true);
+        if(w==3){RepairSite.treads(l,b,false);RepairSite.lowCeiling(l,b,true);moveDinner(l,b,t,2);}
         if(w==4){for(var c:RepairSite.frontFloor())wet(l,b,c,2);moveDinner(l,b,t,3);}
         spread(l,b,t);
     }
@@ -311,6 +314,11 @@ public final class RepairVisit {
                 else if(water(t)==0){stage(l,b,rel,1);cue(p,RepairTexts.TAP_OFF);moveOn(l,b,t,p,"tap");}
                 else cue(p,RepairTexts.TAP_IS_OFF);
             }
+            case STAIN_D1->{
+                if(!rel.equals(RepairSite.SKIRTING))done=false;
+                else if(water(t)==1&&!off(t)){put(l,b,rel,RepairBlock.of(Kind.SKIRTING,Direction.SOUTH,1));cue(p,RepairTexts.SKIRTING_OFF);}
+                else cue(p,RepairTexts.SKIRTING);
+            }
             case SKIRTING->{int st=s.getValue(RepairBlock.STAGE);
                 if(st==0&&water(t)==1&&!off(t)){stage(l,b,rel,1);cue(p,RepairTexts.SKIRTING_OFF);}
                 else if(st==1&&!off(t)&&water(t)==1){var hand=p.getMainHandItem();
@@ -321,7 +329,7 @@ public final class RepairVisit {
                 if(st==0&&water(t)==2&&!off(t)){stage(l,b,rel,1);cue(p,RepairTexts.LIFTED);}
                 else cue(p,st==1?RepairTexts.SEIZED:st==2?RepairTexts.VALVE_DONE:RepairTexts.RUNNER);
             }
-            case SAG->{int st=s.getValue(RepairBlock.STAGE);
+            case SAG,SAG_NW,SAG_NE,SAG_W,SAG_E,SAG_SW,SAG_SE->{int st=s.getValue(RepairBlock.STAGE);
                 if(water(t)==3&&!off(t)&&longThing(p.getMainHandItem())){burst(l,b);cue(p,RepairTexts.BURST);moveOn(l,b,t,p,"ceiling");}
                 else cue(p,st==3?RepairTexts.BURST_DONE:water(t)==3&&!off(t)?RepairTexts.BULGE:RepairTexts.CEILING);
             }
@@ -341,7 +349,7 @@ public final class RepairVisit {
         if(own.getBoolean("Ate")){cue(p,RepairTexts.ATE);return true;}
         own.putBoolean("Ate",true);cue(p,RepairTexts.SAT);say(p,RepairTexts.EAT);return true;
     }
-    /** The cold room's things in the house, each with a word: the sink's pressure going with the repairs, a towel on the hooks. */
+    /** The house's furniture, each with a word: the sink's pressure going with the repairs, a towel on the hooks. */
     static boolean fixture(ServerPlayer p,BlockPos rel,CompoundTag t,CompoundTag own){
         if(rel.equals(RepairSite.SINK))cue(p,off(t)?RepairTexts.SINK_OFF:water(t)==0?RepairTexts.SINK:RepairTexts.SINK_THIN);
         else if(rel.equals(RepairSite.STOVE))cue(p,RepairTexts.STOVE);
@@ -354,7 +362,11 @@ public final class RepairVisit {
         else return false;
         return true;
     }
-    static void burst(ServerLevel l,BlockPos b){for(var c:RepairSite.SAG)stage(l,b,c,3);}
+    /** The ceiling burst, and its plaster down on the front room's floor, the heap under the middle. */
+    static void burst(ServerLevel l,BlockPos b){
+        for(var c:RepairSite.SAG)stage(l,b,c,3);
+        for(var c:RepairSite.FALLEN)if(state(l,b,c).isAir())put(l,b,c,RepairBlock.of(Kind.FALLEN_PLASTER,Direction.NORTH,c.getZ()==-4?2:c.getZ()==-5?1:0));
+    }
     /**
      * The stop valve under the landing, hit: seized until it is hit, then it gives and turns, and the stairs dry. True when it was the
      * valve.
@@ -377,6 +389,8 @@ public final class RepairVisit {
         cue(p,RepairTexts.STOPCOCK_OFF);
         t.putBoolean("Off",true);t.putInt("Wring",1);t.putString("Turner",p.getGameProfile().getName());
         var tap=state(l,b,RepairSite.TAP);if(RepairBlock.is(tap,Kind.TAP)&&tap.getValue(RepairBlock.STAGE)==0)stage(l,b,RepairSite.TAP,1);
+        // The stairs and the landing's plaster stop running.
+        RepairSite.treads(l,b,false);for(var c:RepairSite.LOW_CEILING)stage(l,b,c,0);
         // The resident is downstairs, by the front room's low table, when the towel is wrung overhead.
         var a=find(l,b);if(a!=null&&t.getInt("Carry")<=0)keep(a,b,1);
         // The turner's own record is the caller's, saved after the hand is answered; everyone else's is saved here.
@@ -485,7 +499,8 @@ public final class RepairVisit {
                 heard(q,over,SoundEvents.BUCKET_EMPTY,.35F,1.3F);
                 if(i==0)cue(q,RepairTexts.WRING);
                 var own=own(q);own.putInt("Wrung",own.getInt("Wrung")+1);save(q,own);}
-            if(i==WRING.length-1)t.putInt("Wring",0);
+            // After the last, the wrung towel is left over the basin and the bucket by it has the water in it.
+            if(i==WRING.length-1){t.putInt("Wring",0);stage(l,b,RepairSite.TAP,3);if(RepairBlock.is(state(l,b,RepairSite.BUCKET),Kind.BUCKET))stage(l,b,RepairSite.BUCKET,1);}
         }
     }
     /**

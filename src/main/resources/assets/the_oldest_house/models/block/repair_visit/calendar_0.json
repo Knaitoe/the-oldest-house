@@ -1,0 +1,69 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "calendar": "the_oldest_house:block/repair_visit/calendar",
+    "particle": "the_oldest_house:block/repair_visit/calendar"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        2,
+        15.5
+      ],
+      "to": [
+        12,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#calendar",
+          "uv": [
+            4,
+            3,
+            12,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#calendar",
+          "uv": [
+            0,
+            3,
+            0.5,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#calendar",
+          "uv": [
+            15.5,
+            3,
+            16,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#calendar",
+          "uv": [
+            4,
+            15.5,
+            12,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#calendar",
+          "uv": [
+            4,
+            0,
+            12,
+            0.5
+          ]
+        }
+      }
+    }
+  ]
+}

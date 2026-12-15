@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bedroom_paper_a",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bedroom_paper_b",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bedroom_paper_c",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_bedroom_paper_d",
+        "weight": 2
+      }
+    ]
+  }
+}

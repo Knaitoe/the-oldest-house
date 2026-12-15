@@ -2,7 +2,9 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "paper": "the_oldest_house:block/repair_visit/skirting_on",
+    "skirting_on": "the_oldest_house:block/repair_visit/skirting_on",
+    "bath_tile_a": "the_oldest_house:block/repair_visit/bath_tile_a",
+    "bedroom_paper_a": "the_oldest_house:block/repair_visit/bedroom_paper_a",
     "particle": "the_oldest_house:block/repair_visit/skirting_on"
   },
   "elements": [
@@ -19,7 +21,7 @@
       ],
       "faces": {
         "north": {
-          "texture": "#paper",
+          "texture": "#skirting_on",
           "uv": [
             0,
             0,
@@ -28,7 +30,7 @@
           ]
         },
         "south": {
-          "texture": "#paper",
+          "texture": "#bath_tile_a",
           "uv": [
             0,
             0,
@@ -37,7 +39,7 @@
           ]
         },
         "east": {
-          "texture": "#paper",
+          "texture": "#bedroom_paper_a",
           "uv": [
             0,
             0,
@@ -46,7 +48,7 @@
           ]
         },
         "west": {
-          "texture": "#paper",
+          "texture": "#bedroom_paper_a",
           "uv": [
             0,
             0,
@@ -55,7 +57,7 @@
           ]
         },
         "up": {
-          "texture": "#paper",
+          "texture": "#bedroom_paper_a",
           "uv": [
             0,
             0,
@@ -64,7 +66,7 @@
           ]
         },
         "down": {
-          "texture": "#paper",
+          "texture": "#bedroom_paper_a",
           "uv": [
             0,
             0,
