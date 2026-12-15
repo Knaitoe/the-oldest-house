@@ -1,0 +1,119 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "i": "the_oldest_house:block/good_night_out/fire_door_lo_in",
+    "o": "the_oldest_house:block/good_night_out/fire_door_lo_out",
+    "fr": "the_oldest_house:block/good_night_out/door_frame",
+    "bits": "the_oldest_house:block/good_night_out/splinters_2",
+    "particle": "the_oldest_house:block/good_night_out/fire_door_lo_in"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        0.5,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#bits",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#bits",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        14,
+        1.5,
+        13
+      ],
+      "faces": {
+        "up": {
+          "texture": "#i"
+        },
+        "down": {
+          "texture": "#o"
+        },
+        "north": {
+          "texture": "#fr"
+        },
+        "south": {
+          "texture": "#fr"
+        },
+        "east": {
+          "texture": "#fr"
+        },
+        "west": {
+          "texture": "#fr"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        2,
+        -0.02,
+        3
+      ],
+      "to": [
+        14,
+        0,
+        13
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "faces": {
+        "down": {
+          "texture": "#o",
+          "uv": [
+            2,
+            3,
+            14,
+            13
+          ]
+        }
+      }
+    }
+  ]
+}

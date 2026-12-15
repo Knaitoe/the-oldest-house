@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "i": "the_oldest_house:block/good_night_out/fire_door_hi_in",
+    "o": "the_oldest_house:block/good_night_out/fire_door_hi_out",
+    "fr": "the_oldest_house:block/good_night_out/door_frame",
+    "bits": "the_oldest_house:block/good_night_out/splinters_3",
+    "particle": "the_oldest_house:block/good_night_out/fire_door_hi_in"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        6
+      ],
+      "to": [
+        16,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fr"
+        },
+        "south": {
+          "texture": "#fr"
+        },
+        "east": {
+          "texture": "#fr"
+        },
+        "west": {
+          "texture": "#fr"
+        },
+        "up": {
+          "texture": "#fr"
+        },
+        "down": {
+          "texture": "#fr"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        6,
+        6
+      ],
+      "to": [
+        1,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fr"
+        },
+        "south": {
+          "texture": "#fr"
+        },
+        "east": {
+          "texture": "#fr"
+        },
+        "west": {
+          "texture": "#fr"
+        },
+        "up": {
+          "texture": "#fr"
+        },
+        "down": {
+          "texture": "#fr"
+        }
+      }
+    }
+  ]
+}
