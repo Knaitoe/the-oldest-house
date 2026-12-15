@@ -386,7 +386,9 @@ public final class GoodNightOutTests {
             .thenIdle(5).thenExecute(()->{var t=world(f);h.assertTrue(t.getBoolean("Killed")&&t.getInt("Phase")==GoodNightOut.AFTER,"over");
                 h.assertTrue(daniel(f)!=null&&daniel(f).dead(),"still there");stand(p[0],16.5,-3);})
             .thenIdle(3).thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(GoodNightOut.KILLED),"killed it: "+own.getString("Outcome"));
-                h.assertTrue(text(GoodNightTexts.account("good_night_killed",own)).contains("We killed it"),"the account");}));
+                // December 15: one reader killed it alone, on the dance floor, with Ruth alive to sit by it.
+                var said=text(GoodNightTexts.account("good_night_killed",own));
+                h.assertTrue(said.contains("I killed it. It lay on the dance floor.")&&!said.contains("We killed it")&&said.contains("Ruth sat down"),"the account: "+said);}));
     }
 
     /** Long enough: it goes through the east wall, stops at the trees and looks, and runs into them; whoever followed it out saw it go;
@@ -709,8 +711,9 @@ public final class GoodNightOutTests {
                 h.assertTrue(world(f).getString("DancingWith").equals(p[0].getStringUUID()),"she is still dancing with the first");
                 h.assertFalse(f.own(p[1],P).getBoolean("Danced"),"the second has not danced");
                 GoodNightOut.edit(f.in.getServer(),t->t.putInt("DanceUntil",t.getInt("Total")));})
-            .thenIdle(2).thenExecute(()->{var ruth=person(f,GoodNightPeople.RUTH);stand(p[1],.5,-14);LiteraryVignettes.talk(p[1],ruth);Talk.choose(p[1],GoodNightTexts.R_DANCE);
-                h.assertTrue(world(f).getString("DancingWith").equals(p[1].getStringUUID()),"then it is their turn");h.assertTrue(f.own(p[1],P).getBoolean("Danced"),"and they danced");}));
+            // December 15: their turn comes to them; they need not ask again.
+            .thenIdle(2).thenExecute(()->{h.assertTrue(world(f).getString("DancingWith").equals(p[1].getStringUUID()),"then it is their turn, without asking again");
+                h.assertTrue(f.own(p[1],P).getBoolean("Danced")&&world(f).getString("DanceNext").isEmpty(),"and they danced");}));
     }
 
     /** The owner, December 8: "the individual npcs should have appropriately grotesque death renderings too". Ruth and the bartender,
@@ -909,5 +912,137 @@ public final class GoodNightOutTests {
             .thenIdle(1).thenExecute(()->{h.assertTrue(hand(p[0],new BlockPos(1,0,-12))&&GoodNightPeople.helper(world(f),R)==null,"so does using a block");arm.run();})
             .thenIdle(1).thenExecute(()->{h.assertTrue(GoodNightPeople.letGo(p[0])&&GoodNightPeople.helper(world(f),R)==null&&pace.apply(p[0])==0,"and an empty hand on nothing (sent from the client)");
                 arm.run();LiteraryVignettes.talk(p[0],person(f,R));h.assertTrue(GoodNightPeople.helper(world(f),R)==null,"and using her again");}));
+    }
+
+    // ------------------------------------------------------------------------------------------------ December 15, the review's findings
+    /** What a test player has been shown since the last look (chat, the action bar, captions in hearing), as one string. */
+    private static String said(ServerPlayer p){p.connection.resumeFlushing();return String.join("\n",NativeTestPlayers.messages(p));}
+
+    /** The back lot is closed along the club's east face: no way from it onto the bare ground north of the hall or into the yard
+     *  behind the kitchen, both open to the void past the site. */
+    @AfterBatch(batch="good_night_closed") public static void closedDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_closed",timeoutTicks=2000)
+    public static void theBackLotIsClosedAlongTheClubsEastFace(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            for(int z:new int[]{-29,-2,-1,0})for(int y=0;y<=2;y++){var st=at(f,new BlockPos(ClubSite.X1+2,y,z));
+                h.assertFalse(st.getCollisionShape(f.level(P),f.base(P).offset(ClubSite.X1+2,y,z)).isEmpty(),"the lot's west side closed at z "+z+" y "+y+": "+st);}}));
+    }
+
+    /** A reader standing in the lobby doorway, where it cannot reach them, cannot wear it down from there; in the hall, they can. */
+    @AfterBatch(batch="good_night_lobby") public static void lobbyDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_lobby",timeoutTicks=3000)
+    public static void aReaderInTheLobbyCannotHurtItFromThere(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_lobby",P)).thenIdle(10))
+            .thenExecute(()->{alone(f);var d=dan(f);put(f,d,.5,-4.2);stand(p[0],.5,-2.6);p[0].setInvulnerable(true);d.invulnerableTime=0;float before=d.getHealth();
+                h.assertTrue(ClubSite.inLobby(p[0].position().subtract(Vec3.atLowerCornerOf(f.base(P)))),"in the lobby");
+                h.assertFalse(d.hurt(f.level(P).damageSources().playerAttack(p[0]),10),"a blow from the lobby does nothing");
+                h.assertTrue(d.getHealth()==before&&!d.hurtBy.contains(p[0].getUUID()),"unhurt, and not hurt by them: "+d.getHealth());
+                stand(p[0],.5,-6.5);d.invulnerableTime=0;
+                h.assertTrue(d.hurt(f.level(P).damageSources().playerAttack(p[0]),10)&&d.getHealth()<before,"from the hall it can be hurt: "+d.getHealth());}));
+    }
+
+    /** A death goes into the account of a reader who saw it and not of one who could not (in the kitchen behind its wall); and the
+     *  account of killing it says who, where, and Ruth beside it only if she lived. */
+    @AfterBatch(batch="good_night_witness") public static void witnessDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_witness",timeoutTicks=2000)
+    public static void aDeathIsInTheAccountsOfThoseWhoSawIt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_saw",P);p[1]=f.player("good_night_kitchen",P);}).thenIdle(10)
+            .thenExecute(()->{GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.RAMPAGE);GoodNightOut.edit(f.in.getServer(),t->{t.putBoolean("Knocked",true);t.putInt("CallAt",-1);t.putBoolean("Gone",true);});
+                var d=daniel(f);if(d!=null)d.discard();})
+            .thenIdle(3).thenExecute(()->{stand(p[0],-6,-12);stand(p[1],10.5,-6.5);var ruth=person(f,GoodNightPeople.RUTH);h.assertTrue(ruth!=null,"Ruth there");put(f,ruth,-5,-18);
+                GoodNightOut.edit(f.in.getServer(),t->{GoodNightPeople.struck(f.level(P),f.base(P),t,GoodNightPeople.RUTH,ruth,List.of(p[0],p[1]));GoodNightPeople.struck(f.level(P),f.base(P),t,GoodNightPeople.RUTH,ruth,List.of(p[0],p[1]));});
+                h.assertTrue(GoodNightPeople.state(world(f),GoodNightPeople.RUTH)==GoodNightPeople.DEAD,"killed");
+                h.assertTrue(f.own(p[0],P).getBoolean("SawRuthDie"),"the one in the hall saw it");
+                h.assertFalse(f.own(p[1],P).getBoolean("SawRuthDie"),"the one in the kitchen did not");
+                h.assertTrue(text(GoodNightTexts.account("good_night_saw",f.own(p[0],P))).contains("It killed Ruth"),"and it is in their account");
+                h.assertFalse(text(GoodNightTexts.account("good_night_kitchen",f.own(p[1],P))).contains("It killed Ruth"),"and not in the other's");
+                var own=new CompoundTag();own.putString("Outcome",GoodNightOut.KILLED);own.putBoolean("Together",true);own.putString("FellIn","kitchen");own.putBoolean("RuthLived",false);
+                var killed=text(GoodNightTexts.account("good_night_saw",own));
+                h.assertTrue(killed.contains("We killed it. It lay on the kitchen floor.")&&!killed.contains("Ruth sat"),"together, in the kitchen, and no Ruth beside it: "+killed);
+                own.putBoolean("Together",false);own.putString("FellIn","floor");own.putBoolean("RuthLived",true);killed=text(GoodNightTexts.account("good_night_saw",own));
+                h.assertTrue(killed.contains("I killed it. It lay on the dance floor. Ruth sat down on the floor next to it."),"alone, on the floor, Ruth by it: "+killed);}));
+    }
+
+    /** Through the change Ruth will not be led away from him: no arm round her until he is hunting, so she is never left standing still
+     *  with a reader held beside her. */
+    @AfterBatch(batch="good_night_change_arm") public static void changeArmDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_change_arm",timeoutTicks=2000)
+    public static void ruthCannotBeLedAwayWhileHeChanges(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_change_arm",P)).thenIdle(10)
+            .thenExecute(()->{GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.TRANSFORM);GoodNightOut.edit(f.in.getServer(),t->t.putInt("Clock",100));})
+            .thenIdle(2).thenExecute(()->{var ruth=person(f,GoodNightPeople.RUTH);stand(p[0],-6,-12);put(f,ruth,-6,-13.5);said(p[0]);LiteraryVignettes.talk(p[0],ruth);
+                h.assertTrue(GoodNightPeople.helper(world(f),GoodNightPeople.RUTH)==null,"no arm round her through the change");
+                h.assertTrue(GoodNightPeople.state(world(f),GoodNightPeople.RUTH)==GoodNightPeople.EVENING,"she stays as she was");
+                h.assertTrue(said(p[0]).contains(GoodNightTexts.R_STAYS),"and the reader is told why");}));
+    }
+
+    /** The dead say nothing; a guest has their own lines before the turn; Ruth dead is not given his jacket. */
+    @AfterBatch(batch="good_night_dead_talk") public static void deadTalkDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_dead_talk",timeoutTicks=2000)
+    public static void theDeadSayNothingAndTheGuestsHaveTheirOwnLines(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_dead_talk",P)).thenIdle(10)
+            .thenExecute(()->{GoodNightOut.edit(f.in.getServer(),t->GoodNightPeople.state(t,GoodNightPeople.GUEST0,GoodNightPeople.DEAD));
+                stand(p[0],-1,-8);var dead=person(f,GoodNightPeople.GUEST0);put(f,dead,-2,-8.5);said(p[0]);LiteraryVignettes.talk(p[0],dead);
+                var heard=said(p[0]);h.assertTrue(heard.contains(GoodNightTexts.NOTHING_TO_SAY)&&!heard.contains("Lovely evening"),"nothing from the dead: "+heard);
+                var alone=person(f,GoodNightPeople.GUEST6);put(f,alone,0,-8.5);LiteraryVignettes.talk(p[0],alone);
+                heard=said(p[0]);h.assertTrue(heard.contains(GoodNightTexts.GUEST_LINES[6][0]),"the man alone, his own line: "+heard);})
+            .thenExecute(()->{GoodNightOut.edit(f.in.getServer(),t->{t.putInt("Phase",GoodNightOut.AFTER);t.putInt("Clock",0);t.putBoolean("Gone",true);GoodNightPeople.state(t,GoodNightPeople.RUTH,GoodNightPeople.DEAD);});
+                var d=daniel(f);if(d!=null)d.discard();})
+            .thenIdle(2).thenExecute(()->{var ruth=person(f,GoodNightPeople.RUTH);h.assertTrue(ruth!=null,"she lies there");stand(p[0],-1,-8);put(f,ruth,-1,-9.5);
+                p[0].setItemInHand(InteractionHand.MAIN_HAND,GoodNightOut.coat(world(f)));LiteraryVignettes.talk(p[0],ruth);
+                h.assertTrue(GoodNightOut.withCoat(p[0])&&!world(f).getString("Coat").equals("ruth"),"the jacket is not given to the dead");
+                p[0].setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);}));
+    }
+
+    /** The club put back has its coats on the hook again and no jacket on the floor; and the jacket it carried when it was killed is
+     *  left where it lies, for a reader to lay over it. */
+    @AfterBatch(batch="good_night_leftovers") public static void leftoversDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_leftovers",timeoutTicks=3000)
+    public static void theClubPutBackLeavesNothingOfTheEveningBefore(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->rampage(h,f,s.thenExecute(()->{var l=f.level(P);var b=f.base(P);
+                l.setBlock(b.offset(ClubSite.HOOKS),ClubBlock.of(ClubBlock.Kind.HOOKS,Direction.NORTH,1),3);
+                for(var c:List.of(ClubSite.COAT_DROP,ClubSite.BREACH_DROP))l.setBlock(b.offset(c),ClubBlock.of(ClubBlock.Kind.COAT,Direction.NORTH),3);
+                ClubSite.put(l,b);
+                h.assertTrue(ClubBlock.is(at(f,ClubSite.HOOKS),ClubBlock.Kind.HOOKS)&&ClubBlock.stage(at(f,ClubSite.HOOKS))==0,"the coats back on the hook");
+                for(var c:List.of(ClubSite.COAT_DROP,ClubSite.BREACH_DROP))h.assertTrue(at(f,c).isAir(),"no jacket left on the floor at "+c);
+                p[0]=f.player("good_night_leftovers",P);}).thenIdle(10))
+            .thenExecute(()->{alone(f);var d=dan(f);put(f,d,.5,-18);stand(p[0],.5,-16);p[0].setInvulnerable(true);d.holding(true);
+                d.hurt(f.level(P).damageSources().playerAttack(p[0]),500);h.assertTrue(d.dead(),"killed");})
+            .thenIdle(2).thenExecute(()->{var t=world(f);h.assertTrue(t.getString("Coat").equals("floor")&&t.contains("CoatAt"),"the jacket it carried is on the floor: "+t.getString("Coat"));
+                var cell=BlockPos.of(t.getLong("CoatAt"));h.assertTrue(ClubBlock.is(at(f,cell),ClubBlock.Kind.COAT),"where it lies: "+cell);
+                stand(p[0],cell.getX()+.5,cell.getZ()+1.8);h.assertTrue(hand(p[0],cell),"picked up");h.assertTrue(holds(p[0],GoodNightOut::isCoat),"the jacket taken");
+                var inv=p[0].getInventory();for(int i=0;i<inv.items.size();i++)if(GoodNightOut.isCoat(inv.items.get(i))){var c=inv.items.get(i);inv.items.set(i,inv.items.get(0));inv.items.set(0,c);break;}inv.selected=0;
+                h.assertTrue(GoodNightOut.withCoat(p[0]),"held out");GoodNightOut.touchDaniel(p[0],dan(f));
+                h.assertTrue(world(f).getString("Coat").equals("over")&&!holds(p[0],GoodNightOut::isCoat)&&f.own(p[0],P).getBoolean("CoatOver"),"laid over him");}));
+    }
+
+    /** Once a reader has joined in, the evening does not sag: the bell behind the bar, his toast, and the turn by forty seconds. */
+    @AfterBatch(batch="good_night_pacing") public static void pacingDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_pacing",timeoutTicks=2000)
+    public static void onceJoinedInTheEveningTurnsSooner(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};String[] heard={""};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_pacing",P)).thenIdle(10)
+            .thenExecute(()->{stand(p[0],-6,-14);p[0].setInvulnerable(true);said(p[0]);GoodNightOut.edit(f.in.getServer(),t->{t.putBoolean("Engaged",true);t.putInt("Clock",690);});})
+            .thenIdle(20).thenExecute(()->{heard[0]=said(p[0]);h.assertTrue(heard[0].contains(GoodNightTexts.B_BELL),"the bell and last call: "+heard[0]);})
+            .thenIdle(GoodNightOut.SOCIAL_ENGAGED-690)
+            .thenExecute(()->h.assertTrue(world(f).getInt("Phase")==GoodNightOut.PRODROME,"the turn begun at "+GoodNightOut.SOCIAL_ENGAGED+": phase "+world(f).getInt("Phase")+" clock "+world(f).getInt("Clock"))));
+    }
+
+    /** The bookings by the doors can be read, and the coats in the alcove looked at. */
+    @AfterBatch(batch="good_night_look") public static void lookDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_look",timeoutTicks=2000)
+    public static void theBookingsAndTheCoatsCanBeLookedAt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_look",P)).thenIdle(10)
+            .thenExecute(()->{stand(p[0],1.5,-5.5);said(p[0]);h.assertTrue(hand(p[0],new BlockPos(2,0,ClubSite.Z1)),"a hand on the bookings");
+                var heard=said(p[0]);h.assertTrue(heard.contains("Daniel + Ruth"),"their booking: "+heard);
+                stand(p[0],-10.5,-5.5);h.assertTrue(hand(p[0],ClubSite.HOOKS),"a hand on the coats");
+                heard=said(p[0]);h.assertTrue(heard.contains("bus ticket"),"somebody else's coat: "+heard);}));
     }
 }

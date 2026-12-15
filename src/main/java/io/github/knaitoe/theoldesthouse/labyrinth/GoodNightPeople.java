@@ -233,15 +233,19 @@ public final class GoodNightPeople {
     public static void struck(ServerLevel l,BlockPos b,CompoundTag world,int phase,LiteraryActor a,List<ServerPlayer> group){
         var r=rec(world,phase);
         // A guest is not hurt and left: one blow, and they are down where they were.
-        if(guest(phase)){r.putInt("State",DEAD);r.remove("Stay");rec(world,phase,r);a.gesture(FALLEN);
+        if(guest(phase)){r.putInt("State",DEAD);r.remove("Stay");rec(world,phase,r);a.gesture(FALLEN);witnessed(group,a,"SawGuestDie");
             l.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState()),a.getX(),a.getY()+.6,a.getZ(),18,.3,.3,.3,.1);
             return;}
         if(r.getBoolean("Hurt")){r.putInt("State",DEAD);r.remove("Helper");rec(world,phase,r);a.gesture(FALLEN);
             l.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState()),a.getX(),a.getY()+.6,a.getZ(),18,.3,.3,.3,.1);
-            for(var q:group){var own=GoodNightOut.own(q);own.putBoolean(phase==RUTH?"SawRuthDie":"SawBarDie",true);GoodNightOut.save(q,own);}
+            witnessed(group,a,phase==RUTH?"SawRuthDie":"SawBarDie");
             return;}
         r.putBoolean("Hurt",true);r.putInt("State",phase==BARMAN?HURT:HIDING);rec(world,phase,r);
         l.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState()),a.getX(),a.getY()+1,a.getZ(),10,.25,.3,.25,.1);
+    }
+    /** December 15: a death goes into the accounts of those who could see it happen, and nobody else's. */
+    static void witnessed(List<ServerPlayer> group,LiteraryActor a,String key){
+        for(var q:group)if(q.isAlive()&&q.level()==a.level()&&q.distanceTo(a)<32&&q.hasLineOfSight(a)){var own=GoodNightOut.own(q);if(!own.getBoolean(key)){own.putBoolean(key,true);GoodNightOut.save(q,own);}}
     }
     /** Where someone hurt has been: a trail he can follow for a while. */
     static Vec3 trail(CompoundTag world,int phase){var r=rec(world,phase);return new Vec3(r.getDouble("X"),0,r.getDouble("Z"));}

@@ -119,7 +119,7 @@ public final class DanielEntity extends PathfinderMob {
     @Override public boolean hurt(DamageSource source,float amount){
         if(level().isClientSide)return false;
         if(dead()||!beast()){if(source.getEntity() instanceof ServerPlayer p&&form()==HUMAN)GoodNightOut.shoved(p,this);return false;}
-        if(source.getEntity() instanceof ServerPlayer p)hurtBy.add(p.getUUID());
+        if(source.getEntity() instanceof ServerPlayer p){if(GoodNightBeast.outOfReach(this,p))return false;hurtBy.add(p.getUUID());}
         // The blow lands as any blow does, through his armor and the moment after the last one; if what gets through is enough, die()
         // lays him down where he is (GoodNightBeast.killed) instead of taking him away.
         boolean hit=super.hurt(source,amount);if(hit&&!dead())GoodNightBeast.hurt(this,source,amount);return hit;
