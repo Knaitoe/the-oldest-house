@@ -353,6 +353,8 @@ public final class CastConductTests {
             // the fixture's to clear away (the kitchen's own cases leave them too).
             f.built.remove(place);
             FamiliarRoom.build(f.in,b);LabyrinthBuilder.registerDoors(f.data(),place,b);
+            // A door some earlier suite left open stays open for a visitor (it is not theirs to shut): the round starts with it shut.
+            shutKitchenDoor(f,b);
             var data=f.data();var hollo=data.state(HollowayVignette.ID);hollo.putBoolean("ActorDead",false);data.setState(HollowayVignette.ID,hollo);
             boolean[] over={false};int[] came={0},went={0},opened={0},stage={0},seated={-1};boolean[] wasOpen={false};var doorLog=new java.util.ArrayList<String>();
             var stand=new Vec3(b.getX()+KITCHEN_STAND.x,b.getY()+KITCHEN_STAND.y,b.getZ()+KITCHEN_STAND.z);
@@ -374,7 +376,7 @@ public final class CastConductTests {
             after=()->{
                 over[0]=true;net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(watch);Talk.clearAll();var a=KitchenVisitors.current(f.in);if(a!=null)a.discard();KitchenFittings.clearAll();
                 // Whoever was at the door when the round ended has left it open: shut, as the next case will expect to find it.
-                for(var half:new BlockPos[]{b.offset(0,0,1),b.offset(0,1,1)}){var state=f.in.getBlockState(half);if(state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock&&state.getValue(net.minecraft.world.level.block.DoorBlock.OPEN))f.in.setBlock(half,state.setValue(net.minecraft.world.level.block.DoorBlock.OPEN,false),3);}
+                shutKitchenDoor(f,b);
             };
             verdict=()->{
                 h.assertTrue(came[0]>=1&&went[0]>=1,"somebody came in and sat down, and somebody finished and went, in "+TICKS+" ticks: came "+came[0]+", went "+went[0]);
@@ -390,6 +392,9 @@ public final class CastConductTests {
      * Once a second: nobody at the table means the next visitor is due now; somebody sat there {@link #KITCHEN_STAY} seconds has
      * finished, by the case's own count of their sitting (a reader's "Stay as long as you like." puts the kitchen's count back).
      */
+    private static void shutKitchenDoor(LiteraryTests.Fixture f,BlockPos b){
+        for(var half:new BlockPos[]{b.offset(0,0,1),b.offset(0,1,1)}){var state=f.in.getBlockState(half);if(state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock&&state.getValue(net.minecraft.world.level.block.DoorBlock.OPEN))f.in.setBlock(half,state.setValue(net.minecraft.world.level.block.DoorBlock.OPEN,false),3);}
+    }
     private static void hurryTheKitchen(GameTestHelper h,LiteraryTests.Fixture f,boolean[] over,int[] seated){
         if(over[0])return;
         var data=f.data();var t=data.stateEntry(KitchenVisitors.STATE,KitchenVisitors.SHARED);int occ=t.getInt("Occ");
