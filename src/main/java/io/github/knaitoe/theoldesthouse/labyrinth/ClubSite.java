@@ -138,7 +138,8 @@ public final class ClubSite {
     private static BlockState fit(ClubBlock.Kind k,Direction f,int var){return ClubBlock.of(k,f,0,var);}
     /** Which way a thing at a cell is dressed or broke: fixed by where it stands, so a room put back and broken again is the same room,
      *  and the pieces near each other differ. */
-    public static int var(BlockPos c){return Math.floorMod(c.getX()*5+c.getZ()*3+c.getY()*7+(c.getX()*c.getZ()&2),4);}
+    /** Which of a surface's four drawings a cell takes: a mixed hash of the cell, so no row or column settles into two of them. */
+    public static int var(BlockPos c){int h=c.getX()*73856093^c.getY()*19349663^c.getZ()*83492791;h^=h>>>13;h*=0x5bd1e995;h^=h>>>15;return Math.floorMod(h,4);}
     /** The east tables' screens are planters and trellis; the kitchen's partitions are its wall. */
     static boolean screen(Group gr){return gr.kind()==Kind.PARTITION&&gr.at().getX()==7;}
 
