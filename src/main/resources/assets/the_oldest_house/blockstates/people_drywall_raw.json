@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/people_drywall_raw"
+      },
+      {
+        "model": "the_oldest_house:block/people_drywall_raw_b"
+      },
+      {
+        "model": "the_oldest_house:block/people_drywall_raw_c"
+      },
+      {
+        "model": "the_oldest_house:block/people_drywall_raw_d"
+      }
+    ]
+  }
+}

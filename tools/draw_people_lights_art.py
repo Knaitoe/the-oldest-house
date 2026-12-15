@@ -16,7 +16,11 @@ coffee table, television and floor lamp; the hanging lights; the foyer's coat ho
 bookcase; the garage's workbench, shelving, water heater and sump; his sedan and Stan's pickup, each in a front and a rear half;
 and the invisible filler for the cells they and the bed cover. The plaster is plain painted drywall and the plywood real sheathing.
 Writes the models and block states, the carried things' item models (the case, the folded spare chair, the runner), and the
-blocks' names. --check verifies everything.
+blocks' names. The review's art pass adds the house from outside (siding, shingle and board variants picked by position, the
+poured foundation, corner boards, fascia, soffit, the shingle roof's stairs and slab, double-hung windows with their reveals and
+shutters, the gutter and downspout, the porch lantern, the garage door), the ceilings and the two-faced floors, both baths' own
+floors, wall tile and fixtures, the bedroom's furnishings, the garage's raw drywall, joists, poured ramp and bulb, and the skins of
+the other and of the deer. --check verifies everything.
 """
 from pathlib import Path
 import argparse
@@ -1457,7 +1461,10 @@ def textures():
         'bucket': bucket_side(), 'bucket_in': bucket_inside(), 'cup': cup(), 'straw': straw(), 'streak_0': streak(False), 'streak_1': streak(True),
     }
     t.update(house_textures())
+    t.update(review_textures())
+    out.update({f'block/people_{k}.png': v for k, v in review_materials().items()})
     out.update({f'block/people/{k}.png': v for k, v in t.items()})
+    out.update(skins())
     return out
 
 
@@ -1551,6 +1558,7 @@ def fitting_models():
                         element([8.5, 1, 7.5], [9.5, 11, 8.5], {'all': 's'})], {'c': 'cup', 's': 'straw'}, 'cup')
     m['streak_0'] = model([element([1, 0, 1], [15, 0.25, 15], {'up': 't'}, uv={'up': [1, 1, 15, 15]})], {'t': 'streak_0'}, 'streak_0')
     m.update(house_models())
+    m.update(review_models())
     m['streak_1'] = model([element([0, 0, 0], [16, 0.25, 16], {'up': 't'}), element([2, 0.25, 4], [14, 0.5, 12], {'up': 't'}, uv={'up': [2, 4, 14, 12]})], {'t': 'streak_1'}, 'streak_1')
     return m
 
@@ -2181,6 +2189,1722 @@ def solid_model():
     return {'textures': {'particle': P + 'car_paint'}, 'elements': []}
 
 
+# ============================================================================ the review's art pass: the house from outside, both baths,
+# the bedroom, the garage, the other and the deer
+# The house Stan built is a tall, narrow, three-storey frame house of the early nineties: gray lap siding over a poured foundation,
+# white corner boards, casings and fascia, a pitched roof of dark three-tab shingle with a K-style gutter, double-hung windows with
+# louvered shutters on the front, a coach lantern by the door, a steel sectional garage door. Mark's bath upstairs is the older-looking
+# one, its fixtures almond, a hex mosaic floor and white wall tile round a tub with a shower; Kelly's below has the fittings she needs.
+# Every large surface comes in several drawn variants, which the block states pick among by position.
+
+def wobble(im, seed, n, k):
+    rnd = random.Random(seed)
+    for _ in range(n):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        dot(im, x, y, shade(im.getpixel((x, y)), rnd.choice(k))[:3])
+    return im
+
+
+def siding_var(seed, joints, nails=(), drip=None, knot=None):
+    # The same four lap courses as people_siding, lit along each top edge and shadowed under the next, so any two blocks of either meet
+    # course to course; each variant has its own butt joints (a dark seam with its caulk bead), nail heads, and here a rust drip.
+    base = '#9aa2a6'
+    im = new(base=base, seed=seed, spread=2)
+    for course in range(4):
+        y0 = course * 4
+        for x in range(16):
+            dot(im, x, y0, shade(base, 10)[:3]); dot(im, x, y0 + 3, shade(base, -30)[:3]); dot(im, x, y0 + 2, shade(base, -10)[:3])
+    for x, course in joints:
+        for dy in range(3):
+            dot(im, x, course * 4 + dy, shade(base, -20)[:3])
+        dot(im, (x + 1) % 16, course * 4 + 1, shade(base, 6)[:3])
+    for x, course in nails:
+        dot(im, x, course * 4 + 1, shade(base, -24)[:3])
+    if drip:
+        x, y0 = drip
+        for y in range(y0, 16):
+            if y % 4 != 3:
+                dot(im, x, y, shade(im.getpixel((x, y)), -6 if y - y0 < 6 else -3)[:3])
+    if knot:
+        x, course = knot
+        dot(im, x, course * 4 + 1, shade(base, -14)[:3]); dot(im, x + 1, course * 4 + 1, shade(base, -8)[:3]); dot(im, x, course * 4 + 2, shade(base, -16)[:3])
+    return im
+
+
+def shingle_var(seed, offsets, worn=(), dark=()):
+    # Three-tab asphalt shingle in the four courses of people_shingle: each course's slots set at its own offset, each tab its own shade
+    # of the dark granules, a worn tab paler where the granules have washed off, a newer tab darker where one was replaced.
+    base = '#3e3a3a'
+    im = new(base=base, seed=seed, spread=6); rnd = random.Random(seed + 1)
+    for row in range(4):
+        off = offsets[row]
+        tone = {t: rnd.randint(-5, 5) for t in range(-1, 3)}
+        for t in range(-1, 3):
+            k = tone[t] + (12 if (row, t) in worn else 0) - (9 if (row, t) in dark else 0)
+            for y in range(row * 4, row * 4 + 3):
+                for x in range(off + t * 8, off + t * 8 + 8):
+                    if 0 <= x < 16:
+                        dot(im, x, y, shade(im.getpixel((x, y)), k)[:3])
+        for x in range(16):
+            dot(im, x, row * 4 + 3, '#242122')
+        for x in range(off % 8, 16, 8):
+            for dy in range(3):
+                dot(im, x, row * 4 + dy, '#2a2627')
+    for _ in range(14):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        if y % 4 != 3:
+            dot(im, x, y, shade(im.getpixel((x, y)), rnd.choice([-10, 9]))[:3])
+    return im
+
+
+def foundation(seed, splash=False, crack=False, patch=False, bloom=False):
+    # Poured concrete, a shade warmer than the garage's: the form-tie holes in their grid every half block (a dimple, its shadow at the
+    # top left, its lit lip at the bottom right), the faint lip where two form panels met, the sill's shadow along the top.
+    base = '#9e978b'
+    im = new(base=base, seed=seed, spread=4); rnd = random.Random(seed + 1)
+    wobble(im, seed + 2, 22, [-12, -8, 9])
+    for x in range(16):
+        if rnd.random() < .85:
+            dot(im, x, 9, shade(base, -10)[:3]); dot(im, x, 8, shade(base, 6)[:3])
+        dot(im, x, 0, shade(base, -30)[:3]); dot(im, x, 1, shade(base, -12)[:3])
+    for x, y in ((3, 4), (11, 4), (7, 13), (15, 13)):
+        dot(im, x, y, shade(base, -38)[:3]); dot(im, x - 1, y - 1, shade(base, -16)[:3]); dot(im, x + 1, y + 1, shade(base, 12)[:3])
+    if splash:
+        for y in (14, 15):
+            for x in range(16):
+                dot(im, x, y, shade(im.getpixel((x, y)), -9 - 3 * (y - 14) + rnd.randint(-2, 2))[:3])
+    if crack:
+        x, y = 12, 2
+        while y < 16:
+            dot(im, x, y, shade(base, -30)[:3]); y += 1; x += rnd.choice([-1, 0, 0, 1])
+    if patch:
+        for x, y in ((4, 10), (5, 10), (5, 11), (6, 11), (4, 11), (6, 12), (5, 12)):
+            dot(im, x, y, shade(base, rnd.choice([-20, -14, -6]))[:3])
+    if bloom:
+        for x in range(1, 9):
+            for y in range(11, 16):
+                if rnd.random() < .35 - (y - 11) * .03:
+                    dot(im, x, y, shade(im.getpixel((x, y)), 16)[:3])
+    return im
+
+
+def corner_board(seed, nails, knot=None, check=None):
+    # The corner boards: two painted one-by boards meeting on the corner, seen face on, the seam between them, the grain faint under
+    # the paint, a pair of nail heads where they were set.
+    base = '#eeebe3'
+    im = new(base=base, seed=seed, spread=1); rnd = random.Random(seed + 1)
+    for _ in range(5):
+        x = rnd.randrange(16)
+        for y in range(16):
+            if rnd.random() < .6:
+                dot(im, x, y, shade(base, -5)[:3])
+    for y in range(16):
+        dot(im, 0, y, '#fbfaf6'); dot(im, 7, y, '#c8c4ba'); dot(im, 8, y, '#faf8f2'); dot(im, 15, y, '#c4c0b6')
+    for x, y in nails:
+        dot(im, x, y, '#aaa69c')
+    if knot:
+        x, y = knot
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (0, -1)):
+            dot(im, x + dx, y + dy, '#e0d6c2')
+        dot(im, x, y, '#d4c8b0')
+    if check:
+        x, y = check
+        for i in range(4):
+            dot(im, x, y + i, '#d6d2c8')
+    return im
+
+
+def fascia(seed, joint=None, nails=()):
+    # The fascia: the metal drip edge along the top (lit on its lip, its shadow under it), then the painted one-by-eight with its grain
+    # running along it, the shadow where it meets the soffit.
+    base = '#efede6'
+    im = new(base=base, seed=seed, spread=1); rnd = random.Random(seed + 1)
+    for x in range(16):
+        dot(im, x, 0, '#f8f8f6'); dot(im, x, 1, '#e2e2de'); dot(im, x, 2, '#cacac6'); dot(im, x, 3, '#aeaca6')
+        dot(im, x, 15, '#c6c2b8'); dot(im, x, 14, '#e2dfd6')
+    for _ in range(4):
+        y = rnd.randrange(5, 13)
+        for x in range(16):
+            if rnd.random() < .55:
+                dot(im, x, y, shade(base, -5)[:3])
+    if joint is not None:
+        for y in range(4, 15):
+            dot(im, joint, y, '#c2beb4')
+        dot(im, joint + 1, 4, '#faf9f4')
+    for x, y in nails:
+        dot(im, x, y, '#b0aca2')
+    return im
+
+
+def soffit(seed, vented, seam=None):
+    # Aluminium soffit under the eaves: its long V-grooves, and on the vented panels the rows of small perforations.
+    base = '#e4e2dc'
+    im = new(base=base, seed=seed, spread=1)
+    for y in range(16):
+        for x in range(16):
+            if x % 4 == 0:
+                dot(im, x, y, '#c8c6c0')
+            elif x % 4 == 1:
+                dot(im, x, y, '#f2f1ec')
+            elif vented and 4 <= y <= 11 and y % 2 == 0 and x % 4 == 2:
+                dot(im, x, y, '#8c8a84')
+    if seam is not None:
+        for x in range(16):
+            dot(im, x, seam, '#b8b6b0'); dot(im, x, seam + 1, '#f4f3ee')
+    return im
+
+
+def ceiling(seed, seam=None, pops=()):
+    # The ceilings: painted drywall, whiter than the walls, with the light knockdown stipple Stan's drywall man rolled on; here the
+    # smoother band of a taped seam, there a nail pop.
+    base = '#efebe3'
+    im = new(base=base, seed=seed, spread=1); rnd = random.Random(seed + 1)
+    smooth = set()
+    if seam == 'v':
+        smooth = {(x, y) for x in (14, 15, 0, 1) for y in range(16)}
+    elif seam == 'h':
+        smooth = {(x, y) for x in range(16) for y in (7, 8, 9)}
+    for _ in range(46):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        if (x, y) in smooth:
+            continue
+        dot(im, x, y, shade(base, 6)[:3]); dot(im, (x + 1) % 16, (y + 1) % 16, shade(base, -6)[:3])
+    for x, y in smooth:
+        dot(im, x, y, shade(base, 2)[:3])
+    for x, y in pops:
+        dot(im, x, y, shade(base, -10)[:3]); dot(im, x + 1, y, shade(base, -4)[:3]); dot(im, x, y + 1, shade(base, 4)[:3])
+    return im
+
+
+def boards_var(seed, joints, knot=None):
+    # The oak boards again, with their end joints in other places, so the floor stops repeating block by block.
+    base = '#b88a54'
+    im = new(base=base, seed=seed, spread=4); rnd = random.Random(seed + 1)
+    for y in (3, 7, 11, 15):
+        for x in range(16):
+            dot(im, x, y, shade(base, -38)[:3])
+    for row, x in enumerate(joints):
+        for dy in range(3):
+            dot(im, x, row * 4 + dy, shade(base, -30)[:3])
+    for _ in range(10):
+        y = rnd.randrange(16)
+        if y % 4 != 3:
+            x = rnd.randrange(14)
+            dot(im, x, y, shade(base, -14)[:3]); dot(im, x + 1, y, shade(base, -14)[:3])
+    if knot:
+        x, y = knot
+        dot(im, x, y, shade(base, -36)[:3]); dot(im, x + 1, y, shade(base, -22)[:3]); dot(im, x - 1, y, shade(base, -16)[:3])
+    return im
+
+
+def hex_mosaic(seed, accents=(), chip=None):
+    # Mark's bath floor: one-inch hexagons of white porcelain set in gray grout, each a shade of its own.
+    tile, grout = '#efede6', '#a6a49e'
+    centers = [(2 + 4 * i + 2 * (j % 2), 2 + 4 * j) for i in range(4) for j in range(4)]
+    rnd = random.Random(seed)
+    tone = {c: rnd.randint(-4, 3) for c in centers}
+    im = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            ds = []
+            for c in centers:
+                dx = (x + .5 - c[0] - .5 + 8) % 16 - 8
+                dy = (y + .5 - c[1] - .5 + 8) % 16 - 8
+                ds.append((math.hypot(dx * 1.15, dy), c))
+            ds.sort()
+            (d1, c1), (d2, _) = ds[0], ds[1]
+            if d2 - d1 < .55:
+                im.putpixel((x, y), shade(grout, rnd.randint(-2, 2)))
+            else:
+                k = tone[c1] + rnd.randint(-1, 1) - (18 if c1 in accents else 0)
+                if (x, y) == (c1[0] - 1, c1[1] - 1):
+                    k += 6
+                im.putpixel((x, y), shade(tile, k))
+    if chip:
+        dot(im, chip[0], chip[1], '#c8c6be')
+    return im
+
+
+def octagon_dot(seed, crack=False, odd=None):
+    # Kelly's bath floor: two-inch white octagons with a small slate square set where four of them meet.
+    tile, grout, dot_ = '#ebe9e2', '#b0aea8', '#5e6a74'
+    rnd = random.Random(seed)
+    tone = {(i, j): rnd.randint(-4, 4) for i in range(2) for j in range(2)}
+    im = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            u, v = x % 8, y % 8
+            near = min(u, 8 - u) + min(v, 8 - v)
+            if near <= 2:
+                im.putpixel((x, y), shade(dot_, rnd.randint(-3, 3) + (6 if (u, v) == (1, 1) else 0)))
+            elif u == 0 or v == 0:
+                im.putpixel((x, y), shade(grout, rnd.randint(-2, 2)))
+            else:
+                k = tone[(x // 8, y // 8)] + rnd.randint(-1, 1) + (5 if (u, v) in ((2, 1), (1, 2)) else 0)
+                if odd == (x // 8, y // 8):
+                    k -= 8
+                im.putpixel((x, y), shade(tile, k))
+    if crack:
+        x = 9
+        for y in range(9, 15):
+            dot(im, x, y, '#b8b4ac'); x += rnd.choice([0, 1])
+    return im
+
+
+def glossy_tile(seed, scum=False, odd=None):
+    # The wall tile: four-inch glossy white squares, the light caught at each one's top left, grout a warm gray.
+    tile, grout = '#f3f1ec', '#c8c5bd'
+    rnd = random.Random(seed)
+    tone = {(i, j): rnd.randint(-3, 3) for i in range(4) for j in range(4)}
+    im = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            u, v = x % 4, y % 4
+            if u == 3 or v == 3:
+                im.putpixel((x, y), shade(grout, rnd.randint(-2, 2)))
+            else:
+                k = tone[(x // 4, y // 4)] + (10 if (u, v) == (0, 0) else 4 if (u, v) in ((1, 0), (0, 1)) else -3 if (u, v) == (2, 2) else 0)
+                if odd == (x // 4, y // 4):
+                    k -= 6
+                im.putpixel((x, y), shade(tile, k))
+    if scum:
+        for x in range(16):
+            for y in (14, 15):
+                if rnd.random() < .5:
+                    dot(im, x, y, shade(im.getpixel((x, y)), -7)[:3])
+    return im
+
+
+def tile_cap(seed):
+    # The top course: the painted wall above, the bullnose tile rounding over (lit on its crown), then two rows of the field tile.
+    im = glossy_tile(seed)
+    wall = plaster_wall()
+    for y in range(4):
+        for x in range(16):
+            im.putpixel((x, y), wall.getpixel((x, y)))
+    for x in range(16):
+        dot(im, x, 3, shade(wall.getpixel((x, 3)), -10)[:3])
+        dot(im, x, 4, '#ffffff' if x % 4 != 3 else '#d8d6d0'); dot(im, x, 5, '#f6f4f0' if x % 4 != 3 else '#c8c5bd')
+    return im
+
+
+def plaster_base(kind=None):
+    # The painted wall at a room's floor: the gloss baseboard with its rounded top and the quarter-round's shadow at the floor; on one
+    # a duplex outlet, on another the louvered register of the forced-air heat.
+    im = plaster_wall()
+    for x in range(16):
+        dot(im, x, 11, shade(im.getpixel((x, 11)), -9)[:3])
+        dot(im, x, 12, '#fdfcf8'); dot(im, x, 13, '#f2f0ea'); dot(im, x, 14, '#e8e5dd'); dot(im, x, 15, '#c4c0b6')
+    if kind == 'outlet':
+        fill(im, 6, 4, 10, 10, '#f4f1e8'); frame(im, 6, 4, 10, 10, '#d4d0c6')
+        for y in (5, 7):
+            dot(im, 7, y, '#6a665e'); dot(im, 8, y, '#6a665e'); dot(im, 7, y + 1, '#8a867c')
+        dot(im, 8, 9, '#b4b0a6')
+    elif kind == 'register':
+        fill(im, 4, 9, 12, 12, '#e6e2d8'); frame(im, 4, 9, 12, 12, '#c8c4ba')
+        for x in range(5, 11, 2):
+            dot(im, x, 10, '#5a5650')
+    return im
+
+
+def drywall_raw(seed, seam=None, pencil=False):
+    # The garage's walls: drywall hung and taped but never painted. The paper's gray-white, the mud in pale bands over the seams,
+    # feathered at their edges, and a spot of mud over every screw in the lines of the studs.
+    base = '#d4d2ca'
+    im = new(base=base, seed=seed, spread=2); rnd = random.Random(seed + 1)
+    mud = '#e6e3da'
+    if seam == 'v':
+        for y in range(16):
+            for x, a in ((14, .5), (15, 1), (0, 1), (1, 1), (2, .5)):
+                if rnd.random() < a:
+                    dot(im, x, y, shade(mud, rnd.randint(-2, 2))[:3])
+    elif seam == 'h':
+        for x in range(16):
+            for y, a in ((6, .5), (7, 1), (8, 1), (9, .5)):
+                if rnd.random() < a:
+                    dot(im, x, y, shade(mud, rnd.randint(-2, 2))[:3])
+    elif seam == 'mid':
+        for y in range(16):
+            for x, a in ((6, .45), (7, 1), (8, 1), (9, .45)):
+                if rnd.random() < a:
+                    dot(im, x, y, shade(mud, rnd.randint(-2, 2))[:3])
+    for x in (4, 12):
+        for y in (2, 7, 12):
+            dot(im, x, y, mud); dot(im, x + 1, y, shade(mud, -4)[:3]); dot(im, x, y + 1, shade(mud, -6)[:3])
+    if pencil:
+        line(im, 9, 3, 11, 3, '#8a8884'); line(im, 10, 2, 10, 5, '#8a8884')
+    return im
+
+
+def joists(seed, stamp=False, cable=False, knot=None):
+    # The garage's ceiling, open to the floor above: two-by-eight joists at sixteen inches, their undersides lit, their sides in
+    # shadow, and the dark of the subfloor between them.
+    wood, gap = '#c6a672', '#3a332c'
+    im = Image.new('RGBA', (16, 16)); rnd = random.Random(seed)
+    for y in range(16):
+        for x in range(16):
+            u = x % 8
+            if u in (0, 1, 2):
+                k = {0: 6, 1: 0, 2: -12}[u] + rnd.randint(-3, 3)
+                im.putpixel((x, y), shade(wood, k))
+            elif u == 3:
+                im.putpixel((x, y), shade(wood, -48 + rnd.randint(-3, 3)))
+            else:
+                im.putpixel((x, y), shade(gap, rnd.randint(-4, 4) + (8 if rnd.random() < .08 else 0)))
+    for x in (1, 9):
+        for _ in range(3):
+            y = rnd.randrange(16)
+            dot(im, x, y, shade(wood, -16)[:3])
+    if stamp:
+        for y in (5, 6, 8):
+            dot(im, 9, y, '#5a4a6a')
+        dot(im, 10, 7, '#5a4a6a')
+    if cable:
+        for x in range(3, 8):
+            dot(im, x, 11, '#e4e0d4'); dot(im, x, 12, '#b8b4a8')
+        for x in range(11, 16):
+            dot(im, x, 11, '#e4e0d4'); dot(im, x, 12, '#b8b4a8')
+    if knot:
+        x, y = knot
+        dot(im, x, y, shade(wood, -40)[:3]); dot(im, x, y + 1, shade(wood, -24)[:3])
+    return im
+
+
+def review_materials():
+    """The new blocks' pictures and the variants of the old ones, by the file name after people_ (block/people_<name>.png)."""
+    m = {}
+    m['siding_b'] = siding_var(4101, ((9, 0), (2, 1), (14, 2), (6, 3)), nails=((3, 0), (12, 2), (7, 1)))
+    m['siding_c'] = siding_var(4102, ((12, 0), (6, 1), (1, 2), (10, 3)), nails=((5, 3),), drip=(4, 2), knot=(8, 2))
+    m['siding_d'] = siding_var(4103, ((7, 0), (15, 1), (4, 2), (12, 3)), nails=((1, 1), (10, 0), (13, 3)))
+    m['shingle_b'] = shingle_var(4111, (2, 6, 1, 5), worn=((1, 0),))
+    m['shingle_c'] = shingle_var(4112, (5, 1, 7, 3), dark=((2, 1),))
+    m['shingle_d'] = shingle_var(4113, (3, 7, 3, 7), worn=((0, 1), (3, 0)))
+    m['foundation'] = foundation(4121)
+    m['foundation_b'] = foundation(4122, splash=True)
+    m['foundation_c'] = foundation(4123, crack=True, bloom=True)
+    m['foundation_d'] = foundation(4124, patch=True, splash=True)
+    m['corner'] = corner_board(4131, ((3, 3), (11, 4)))
+    m['corner_b'] = corner_board(4132, ((4, 11), (11, 12)), knot=(10, 6))
+    m['corner_c'] = corner_board(4133, ((3, 8), (12, 7)), check=(3, 1))
+    m['fascia'] = fascia(4141, nails=((4, 9), (4, 10)))
+    m['fascia_b'] = fascia(4142, joint=10, nails=((8, 9), (12, 9)))
+    m['fascia_c'] = fascia(4143, nails=((1, 9), (14, 10)))
+    m['soffit'] = soffit(4151, True)
+    m['soffit_b'] = soffit(4152, False)
+    m['soffit_c'] = soffit(4153, True, seam=13)
+    m['ceiling'] = ceiling(4161)
+    m['ceiling_b'] = ceiling(4162, seam='v')
+    m['ceiling_c'] = ceiling(4163, seam='h', pops=((4, 3),))
+    m['ceiling_d'] = ceiling(4164, pops=((11, 12), (3, 6)))
+    m['boards_b'] = boards_var(4171, (9, 2, 13, 6))
+    m['boards_c'] = boards_var(4172, (1, 11, 7, 14), knot=(5, 9))
+    m['boards_d'] = boards_var(4173, (14, 6, 3, 10))
+    m['bath_floor'] = hex_mosaic(4181)
+    m['bath_floor_b'] = hex_mosaic(4182, chip=(9, 6))
+    m['bath_floor_c'] = hex_mosaic(4183)
+    m['bath_tile_b'] = octagon_dot(4191)
+    m['bath_tile_b2'] = octagon_dot(4192, odd=(1, 0))
+    m['bath_tile_b3'] = octagon_dot(4193, crack=True)
+    m['wall_tile'] = glossy_tile(4201)
+    m['wall_tile_b'] = glossy_tile(4202, odd=(2, 1))
+    m['wall_tile_c'] = glossy_tile(4203, scum=True)
+    m['wall_tile_cap'] = tile_cap(4204)
+    m['wall_tile_cap_b'] = tile_cap(4205)
+    m['plaster_base'] = plaster_base()
+    m['plaster_base_b'] = plaster_base('outlet')
+    m['plaster_base_c'] = plaster_base('register')
+    m['drywall_raw'] = drywall_raw(4211)
+    m['drywall_raw_b'] = drywall_raw(4212, seam='v')
+    m['drywall_raw_c'] = drywall_raw(4213, seam='h', pencil=True)
+    m['drywall_raw_d'] = drywall_raw(4214, seam='mid')
+    m['joists'] = joists(4221)
+    m['joists_b'] = joists(4222, stamp=True)
+    m['joists_c'] = joists(4223, cable=True, knot=(1, 4))
+    return m
+
+
+# Which pictures each block wears, picked by position (the block state lists them; the game chooses one per block by a hash of its
+# place). The first is the block's own picture, which its item and particles use.
+VARIANTS = {
+    'siding': ['siding', 'siding_b', 'siding_c', 'siding_d'],
+    'shingle': ['shingle', 'shingle_b', 'shingle_c', 'shingle_d'],
+    'boards': ['boards', 'boards_b', 'boards_c', 'boards_d'],
+    'foundation': ['foundation', 'foundation_b', 'foundation_c', 'foundation_d'],
+    'corner': ['corner', 'corner_b', 'corner_c'],
+    'fascia': ['fascia', 'fascia_b', 'fascia_c'],
+    'soffit': ['soffit', 'soffit_b', 'soffit_c'],
+    'ceiling': ['ceiling', 'ceiling_b', 'ceiling_c', 'ceiling_d'],
+    'bath_floor': ['bath_floor', 'bath_floor_b', 'bath_floor_c'],
+    'bath_tile_b': ['bath_tile_b', 'bath_tile_b2', 'bath_tile_b3'],
+    'wall_tile': ['wall_tile', 'wall_tile_b', 'wall_tile_c'],
+    'wall_tile_cap': ['wall_tile_cap', 'wall_tile_cap_b'],
+    'plaster_base': ['plaster_base', 'plaster_base', 'plaster_base_b', 'plaster_base_c'],
+    'drywall_raw': ['drywall_raw', 'drywall_raw_b', 'drywall_raw_c', 'drywall_raw_d'],
+    'joists': ['joists', 'joists_b', 'joists_c'],
+}
+# The floors between storeys, a floor above and a ceiling below: the up face the floor's own picture, the down face the ceiling's.
+TWO_FACED = {'floor_carpet': 'carpet', 'floor_boards': 'boards'}
+# The new simple blocks, in the order PeopleLightsRegistry.MATERIAL_NAMES lists them after the first twelve.
+NEW_MATERIALS = ['foundation', 'corner', 'fascia', 'soffit', 'ceiling', 'floor_carpet', 'floor_boards', 'bath_floor', 'bath_tile_b',
+                 'wall_tile', 'wall_tile_cap', 'plaster_base', 'drywall_raw', 'joists']
+
+
+# ---------------------------------------------------------------------------- the review's fittings: pictures
+ALMOND, SHUTTER, VINYL, LINEN = '#e6d9c0', '#3f4d47', '#b9c0bc', '#ddd5c4'
+
+
+def sash():
+    # The window's painted wood: white, its edge lit, a fine groove along it.
+    im = new(base='#f1efe8', seed=4301, spread=1)
+    for y in range(16):
+        dot(im, 0, y, '#fbfaf6'); dot(im, 15, y, '#cfcbc2'); dot(im, 8, y, '#e2dfd6')
+    return im
+
+
+def window_glass():
+    # Clear glass, drawn only where it catches something: two short slanting glints, and the faint wave of old float glass.
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for i in range(5):
+        dot(im, 3 + i, 9 - i, '#dce8ec'); dot(im, 4 + i, 9 - i, '#eef4f6')
+    for i in range(3):
+        dot(im, 10 + i, 14 - i, '#dce8ec')
+    dot(im, 12, 3, '#c8d8de'); dot(im, 13, 3, '#c8d8de')
+    return im
+
+
+def window_sill():
+    # The sill: painted trim, lit along its nose, the drip groove under it in shadow, weathered where the rain sits.
+    im = new(base='#ece9e0', seed=4304, spread=1); rnd = random.Random(4305)
+    for x in range(16):
+        dot(im, x, 0, '#fbfaf6'); dot(im, x, 14, '#c2beb4'); dot(im, x, 15, '#a8a49a')
+        if rnd.random() < .3:
+            dot(im, x, rnd.randrange(3, 12), '#dcd8ce')
+    return im
+
+
+def shutter():
+    # Louvered shutters in a dark slate green: the stiles at either edge, the slats between, each lit on its top edge and shadowed
+    # under. The left four columns are the lower half of a tall pair (its bottom rail), the middle the upper half (its top rail),
+    # the right a shutter one block high.
+    im = Image.new('RGBA', (16, 16)); rnd = random.Random(4306)
+    for y in range(16):
+        for x in range(16):
+            c = shade(SHUTTER, rnd.randint(-2, 2))
+            im.putpixel((x, y), c)
+    for x0, top, bottom in ((0, False, True), (6, True, False), (11, True, True)):
+        for y in range(16):
+            dot(im, x0, y, shade(SHUTTER, 10)[:3]); dot(im, x0 + 4, y, shade(SHUTTER, -14)[:3])
+        for y in range(1, 15):
+            for x in range(x0 + 1, x0 + 4):
+                if y % 2 == 0:
+                    dot(im, x, y, shade(SHUTTER, 9)[:3])
+                else:
+                    dot(im, x, y, shade(SHUTTER, -16)[:3])
+        if top:
+            for x in range(x0, x0 + 5):
+                dot(im, x, 0, shade(SHUTTER, 12)[:3]); dot(im, x, 1, shade(SHUTTER, 2)[:3]); dot(im, x, 2, shade(SHUTTER, -10)[:3])
+        if bottom:
+            for x in range(x0, x0 + 5):
+                dot(im, x, 13, shade(SHUTTER, 6)[:3]); dot(im, x, 14, shade(SHUTTER, 0)[:3]); dot(im, x, 15, shade(SHUTTER, -18)[:3])
+    for x in (5, 10):
+        for y in range(16):
+            dot(im, x, y, shade(SHUTTER, -6)[:3])
+    return im
+
+
+def gutter_face():
+    # The K-style gutter's face: white aluminium, its ogee profile in three bands, the lip rolled over at the top, a seam.
+    im = new(base='#eeeeea', seed=4307, spread=1)
+    for x in range(16):
+        dot(im, x, 0, '#ffffff'); dot(im, x, 1, '#d4d4d0'); dot(im, x, 5, '#f8f8f6'); dot(im, x, 6, '#cfcfca'); dot(im, x, 10, '#c4c4c0')
+        dot(im, x, 15, '#b4b4b0')
+    for y in range(16):
+        dot(im, 11, y, '#d8d8d4')
+    return im
+
+
+def gutter_inside():
+    # Looking into the gutter: its dark wet trough, a few leaves and spruce needles in it.
+    im = new(base='#4a4c48', seed=4308, spread=4); rnd = random.Random(4309)
+    for _ in range(9):
+        x, y = rnd.randrange(15), rnd.randrange(16)
+        dot(im, x, y, rnd.choice(['#6a5a3a', '#5a4a30', '#7a6a44'])); dot(im, x + 1, y, '#4e4430')
+    return im
+
+
+def downspout():
+    # The downspout: the same white aluminium, its corner crimps as two lines down it, a strap across.
+    im = new(base='#ecece8', seed=4310, spread=1)
+    for y in range(16):
+        dot(im, 1, y, '#ffffff'); dot(im, 4, y, '#d0d0cc'); dot(im, 11, y, '#d0d0cc'); dot(im, 14, y, '#c0c0bc')
+    for x in range(16):
+        dot(im, x, 6, '#c8c8c4'); dot(im, x, 7, '#bcbcb8'); dot(im, x, 8, '#f6f6f2')
+    dot(im, 8, 7, '#8a8a86')
+    return im
+
+
+def lantern(lit):
+    # The coach lantern's four panes: frosted glass in a dark bronze frame, its two glazing bars, lit (the bulb's glow round the
+    # middle) or out.
+    base = '#f2dfa8' if lit else '#9c9a90'
+    im = Image.new('RGBA', (16, 16)); rnd = random.Random(4311 + lit)
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x - 7.5, y - 8.5)
+            k = int(24 - r * 3) if lit else rnd.randint(-4, 4) - int(r)
+            im.putpixel((x, y), shade(base, k + rnd.randint(-2, 2)))
+    for i in range(16):
+        dot(im, i, 0, '#3a2e22'); dot(im, i, 15, '#3a2e22'); dot(im, 0, i, '#3a2e22'); dot(im, 15, i, '#3a2e22')
+        dot(im, 7, i, '#4a3a2a'); dot(im, 8, i, '#3a2e22')
+    for x in range(16):
+        dot(im, x, 5, '#4a3a2a')
+    return im
+
+
+def bronze():
+    im = new(base='#40342a', seed=4313, spread=3)
+    for y in range(16):
+        dot(im, 2, y, '#5a4a38')
+    return im
+
+
+def garage_panel(bottom=False):
+    # The steel sectional door: two sections to a block, each with its stamped short raised panels (lit on their top and left, in
+    # shadow on their bottom and right), the section joint dark between. The bottom section carries the rubber seal.
+    base = '#e8e6e0'
+    im = new(base=base, seed=4314 + bottom, spread=2)
+    for y0 in (0, 8):
+        for x in range(16):
+            dot(im, x, y0, '#f8f7f2'); dot(im, x, y0 + 7, '#9e9c96')
+        for x0 in (1, 9):
+            bevel(im, x0, y0 + 2, x0 + 6, y0 + 6, '#fbfaf6', '#bebcb6')
+            fill(im, x0 + 1, y0 + 3, x0 + 5, y0 + 5, shade(base, 3)[:3])
+    if bottom:
+        for x in range(16):
+            dot(im, x, 14, '#5a5a58'); dot(im, x, 15, '#2a2a2a')
+        fill(im, 6, 10, 10, 12, '#6a6a68'); fill(im, 7, 10, 9, 11, '#8a8a88')
+    return im
+
+
+def garage_back():
+    # The door from inside: bare galvanized steel, the struts' shadows, the hinges at the section joints.
+    im = new(base='#b8bab8', seed=4316, spread=3)
+    for x in range(16):
+        dot(im, x, 7, '#7e807e'); dot(im, x, 15, '#7e807e'); dot(im, x, 3, '#a8aaa8')
+    for x0 in (2, 12):
+        fill(im, x0, 6, x0 + 2, 9, '#8e908e')
+    return im
+
+
+def ramp_top():
+    # The poured ramp's face: new concrete with a broom finish drawn across it (fine lines across the slope for grip), the edges
+    # tooled smooth.
+    base = '#aaa59b'
+    im = new(base=base, seed=4317, spread=3); rnd = random.Random(4318)
+    for y in range(16):
+        for x in range(2, 14):
+            if rnd.random() < (.55 if y % 2 == 0 else .12):
+                dot(im, x, y, shade(base, -10)[:3])
+    for y in range(16):
+        for x in (0, 1, 14, 15):
+            dot(im, x, y, shade(base, 8 if x in (1, 14) else 3)[:3])
+        dot(im, 2, y, shade(base, -14)[:3]); dot(im, 13, y, shade(base, -14)[:3])
+    return im
+
+
+def ramp_side():
+    # Its sides: smooth formed concrete, the boards of the form printed in it as faint level lines, a bug hole or two.
+    base = '#a29d93'
+    im = new(base=base, seed=4319, spread=3); rnd = random.Random(4320)
+    for y in (3, 7, 11, 15):
+        for x in range(16):
+            if rnd.random() < .7:
+                dot(im, x, y, shade(base, -8)[:3])
+    for _ in range(4):
+        dot(im, rnd.randrange(16), rnd.randrange(16), shade(base, -26)[:3])
+    return im
+
+
+def galvanized():
+    im = new(base='#a8aca8', seed=4321, spread=4); rnd = random.Random(4322)
+    for _ in range(14):
+        dot(im, rnd.randrange(16), rnd.randrange(16), rnd.choice(['#c4c8c4', '#8e928e', '#b8bcb6']))
+    return im
+
+
+def bulb(lit):
+    im = new(base='#fff2c8' if lit else '#d8d6cc', seed=4323 + lit, spread=2)
+    for y in range(16):
+        dot(im, 4, y, '#ffffff' if lit else '#eceae2')
+    return im
+
+
+def socket():
+    # The keyless porcelain socket: glazed white, its ribbed shoulder.
+    im = new(base='#ece8de', seed=4325, spread=1)
+    for x in range(16):
+        dot(im, x, 4, '#c8c4ba'); dot(im, x, 9, '#c8c4ba')
+    return im
+
+
+def door_leaf():
+    """The painted six-panel door, two blocks tall, as one 16 by 32 picture: the stiles, the rails, the center stile, and six raised
+    panels (two short at the top, four tall), each lit on its top and left bevel and shadowed on its bottom and right; split into
+    the upper and the lower block."""
+    base = '#efece3'
+    im = Image.new('RGBA', (16, 32)); rnd = random.Random(4326)
+    for y in range(32):
+        for x in range(16):
+            im.putpixel((x, y), shade(base, rnd.randint(-1, 1)))
+    for y in range(32):
+        im.putpixel((0, y), shade(base, 10)); im.putpixel((15, y), shade(base, -22))
+    for x0, x1 in ((2, 7), (9, 14)):
+        for y0, y1 in ((2, 8), (10, 19), (21, 30)):
+            for x in range(x0, x1):
+                im.putpixel((x, y0), shade(base, 12)); im.putpixel((x, y1 - 1), shade(base, -20))
+            for y in range(y0, y1):
+                im.putpixel((x0, y), shade(base, 10)); im.putpixel((x1 - 1, y), shade(base, -18))
+            for x in range(x0 + 1, x1 - 1):
+                for y in range(y0 + 1, y1 - 1):
+                    if x in (x0 + 1, x1 - 2) or y in (y0 + 1, y1 - 2):
+                        im.putpixel((x, y), shade(base, -6))
+    up, low = Image.new('RGBA', (16, 16)), Image.new('RGBA', (16, 16))
+    up.paste(im.crop((0, 0, 16, 16))); low.paste(im.crop((0, 16, 16, 32)))
+    return up, low
+
+
+def door_back():
+    # The closet side of the door: a plain flush skin, a little grubby round where a hand pushes it.
+    im = new(base='#e8e4da', seed=4327, spread=1)
+    for y in range(16):
+        dot(im, 0, y, '#f4f2ea'); dot(im, 15, y, '#cec9be')
+    return im
+
+
+def almond(seed=4328):
+    return new(base=ALMOND, seed=seed, spread=1)
+
+
+def almond_in():
+    im = new(base=shade(ALMOND, -8)[:3], seed=4329, spread=1)
+    for x in range(16):
+        dot(im, x, 0, '#f4ead6')
+    return im
+
+
+def oak_seat():
+    # Looking down on Mark's toilet: the oak seat's ring, its grain going round, the almond bowl's water inside, clear outside.
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot((x + .5 - 8) / 4.5, (y + .5 - 6.75) / 4.75)
+            if r <= 1.0:
+                if r > .62:
+                    k = 8 if (y < 6) else -4
+                    if int(r * 20) % 3 == 0:
+                        k -= 10
+                    dot(im, x, y, shade('#b07a44', k)[:3])
+                elif r > .5:
+                    dot(im, x, y, shade(ALMOND, -20)[:3])
+                else:
+                    dot(im, x, y, '#a2b4b4' if r < .32 else '#cfd6d0')
+    return im
+
+
+def painted_doors():
+    # Mark's vanity: a painted white base, two flat-panel doors with their reveal and two small brass knobs.
+    base = '#eceae2'
+    im = new(base=base, seed=4330, spread=1)
+    bevel(im, 1, 1, 8, 15, '#faf9f4', '#c8c4ba'); bevel(im, 8, 1, 15, 15, '#faf9f4', '#c8c4ba')
+    for x in range(16):
+        dot(im, x, 0, '#d4d0c6')
+    dot(im, 6, 4, '#c09a4e'); dot(im, 9, 4, '#c09a4e')
+    return im
+
+
+def laminate_almond():
+    # His vanity's top: almond laminate with its fine speckle, the round drop-in basin, its chrome ring and drain.
+    base = '#e2d6bc'
+    im = new(base=base, seed=4331, spread=2); rnd = random.Random(4332)
+    for _ in range(30):
+        dot(im, rnd.randrange(16), rnd.randrange(16), rnd.choice(['#c8baa0', '#ece2cc', '#b8aa90']))
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x + .5 - 8, y + .5 - 8.5)
+            if r <= 5.2:
+                dot(im, x, y, '#c4c8cc' if r > 4.4 else shade(ALMOND, -int(22 * (1 - r / 4.4)) - 4)[:3])
+    dot(im, 7, 8, '#5a5650'); dot(im, 8, 8, '#5a5650')
+    return im
+
+
+def med_mirror():
+    # The medicine cabinet's door: a plain mirror with a polished edge, a slant of light across it, the chrome frame.
+    im = new(base='#8e9ca4', seed=4333, spread=2)
+    line(im, 3, 14, 13, 4, '#c4d0d6'); line(im, 4, 14, 14, 4, '#d8e2e6'); line(im, 9, 14, 14, 9, '#b0bec4')
+    frame(im, 0, 0, 16, 16, '#d2d6da'); frame(im, 1, 1, 15, 15, '#a8b2b8')
+    return im
+
+
+def stripe_towel():
+    # His towel: a sage terry with two cream stripes, the loops in it, the woven band.
+    base = '#8a9a7e'
+    im = new(base=base, seed=4334, spread=4)
+    for y in (4, 5, 10):
+        for x in range(16):
+            dot(im, x, y, '#e2dcc8' if y != 5 else '#cfc8b2')
+    for x in range(0, 16, 2):
+        dot(im, x, 13, '#76866a')
+    return im
+
+
+def robe():
+    # His robe: a heathered charcoal terry, the shawl collar's edge lighter, the belt across.
+    base = '#55585c'
+    im = new(base=base, seed=4335, spread=5)
+    for y in range(16):
+        dot(im, 7, y, '#3e4044'); dot(im, 8, y, '#6c7074')
+    for x in range(16):
+        dot(im, x, 9, '#46484c'); dot(im, x, 10, '#64686c')
+    return im
+
+
+def shower_curtain(kelly):
+    # The shower curtains. His (upstairs): plain vinyl in a muted gray-green with its hem and grommets. Hers: a cotton liner-backed
+    # curtain in the soft blue of her things, a small sprig printed on it.
+    base = '#86a2bc' if kelly else VINYL
+    im = new(base=base, seed=4336 + kelly, spread=2); rnd = random.Random(4338 + kelly)
+    for x in range(16):
+        k = (-10 if x % 4 == 0 else 6 if x % 4 == 2 else 0)
+        for y in range(16):
+            dot(im, x, y, shade(im.getpixel((x, y)), k)[:3])
+        dot(im, x, 0, shade(base, 14)[:3]); dot(im, x, 1, shade(base, -6)[:3]); dot(im, x, 14, shade(base, 10)[:3]); dot(im, x, 15, shade(base, -12)[:3])
+    for x in (2, 6, 10, 14):
+        dot(im, x, 0, '#c8ccd0')
+    if kelly:
+        for x0, y0 in ((2, 4), (9, 7), (4, 10), (12, 2), (13, 11)):
+            dot(im, x0, y0, '#e8eef2'); dot(im, x0 + 1, y0 - 1, '#e8eef2'); dot(im, x0, y0 + 1, '#5e7a92')
+    return im
+
+
+def molded_seat():
+    # The transfer bench's seat: molded white plastic, the drain holes in rows, a lip round it.
+    im = new(base='#f0eee8', seed=4339, spread=1)
+    frame(im, 0, 0, 16, 16, '#d6d2c8')
+    for y in range(3, 14, 3):
+        for x in range(3, 14, 3):
+            dot(im, x, y, '#8a8880')
+    return im
+
+
+def aluminum():
+    im = new(base='#c6cacc', seed=4340, spread=3)
+    for y in range(16):
+        dot(im, 1, y, '#e2e6e8')
+    return im
+
+
+def tp_roll():
+    # The paper roll: white, the faint perforations round it.
+    im = new(base='#f4f2ee', seed=4341, spread=1)
+    for x in (4, 9, 14):
+        for y in range(16):
+            if y % 2 == 0:
+                dot(im, x, y, '#dcd8d0')
+    return im
+
+
+def tp_end():
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x - 7.5, y - 7.5)
+            if r <= 7.6:
+                im.putpixel((x, y), shade('#f4f2ee' if r > 3.2 else '#a8946e', -int(r) % 3 * 3))
+    return im
+
+
+def wastebasket(wire):
+    # The wastebaskets: hers a woven plastic basket in a soft sage; the study's a black wire mesh one.
+    if wire:
+        im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+        for y in range(16):
+            for x in range(16):
+                if (x + y) % 4 == 0 or (x - y) % 4 == 0 or y in (0, 15):
+                    im.putpixel((x, y), shade('#2a2a2c', 0))
+        return im
+    base = '#9aa88e'
+    im = new(base=base, seed=4342, spread=3)
+    for y in range(16):
+        for x in range(16):
+            if (x // 2 + y // 2) % 2 == 0:
+                dot(im, x, y, shade(base, -10)[:3])
+    for x in range(16):
+        dot(im, x, 0, shade(base, 12)[:3]); dot(im, x, 1, shade(base, 4)[:3])
+    return im
+
+
+def waste_inside(wire):
+    # Looking in: tissues in hers; in the study's, crumpled paper and the fortune's slip, white with its small print in a line.
+    base = '#e8e6e0' if not wire else '#d8d2c4'
+    im = new(base=base, seed=4343 + wire, spread=6); rnd = random.Random(4345 + wire)
+    for _ in range(16):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        dot(im, x, y, shade(base, rnd.choice([-22, -12, 10]))[:3])
+    if wire:
+        fill(im, 3, 7, 13, 9, '#faf8f2')
+        for x in range(4, 12):
+            if x % 3 != 0:
+                dot(im, x, 8, '#8a4a40' if x < 6 else '#6a6a6e')
+    return im
+
+
+def toiletry(kind):
+    """Small solid pictures for the things on the vanities: her lotion's pump bottle (muted teal), the toothbrush cup (frosted),
+    the brushes, her hairbrush; his shaving mug (stoneware), the brush, the razor and the aftershave."""
+    colors = {'lotion': '#7fa2a0', 'cup': '#d8e0e2', 'bristle': '#eef2f2', 'handle': '#c87a8a', 'handle_b': '#6a8aa8',
+              'mug': '#8a7a6a', 'lather': '#f4f2ec', 'razor': '#3a3c40', 'aftershave': '#a87a3a', 'pump': '#f0eee8', 'hairbrush': '#5a4a3a'}
+    im = new(base=colors[kind], seed=4350 + len(kind), spread=2)
+    if kind in ('lotion', 'aftershave'):
+        fill(im, 3, 6, 13, 11, '#f2efe6')
+        for x in range(4, 12, 2):
+            dot(im, x, 8, '#8a8680')
+    if kind == 'mug':
+        for x in range(16):
+            dot(im, x, 1, '#c8b49a'); dot(im, x, 2, '#6a5a4a')
+    return im
+
+
+def clock_face():
+    # Mark's side: the clock radio's face. A dark smoked lens, the hour and minutes in glowing red segments (two forty-seven, the
+    # middle of the night), the colon between, a small dot for the alarm set.
+    im = new(base='#1c1a1c', seed=4360, spread=2)
+    seg = '#ff4a3a'
+    digits = {2: ['111', '001', '111', '100', '111'], 4: ['101', '101', '111', '001', '001'], 7: ['111', '001', '001', '001', '001']}
+    for d, x0 in ((2, 2), (4, 8), (7, 12)):
+        for y, row in enumerate(digits[d]):
+            for x, ch in enumerate(row):
+                if ch == '1':
+                    dot(im, x0 + x, 5 + y, seg)
+    dot(im, 6, 6, seg); dot(im, 6, 8, seg)
+    dot(im, 1, 11, '#ff8a6a')
+    for x in range(16):
+        dot(im, x, 0, '#3a383a'); dot(im, x, 15, '#0e0c0e')
+    return im
+
+
+def clock_case():
+    im = new(base='#2a2826', seed=4361, spread=2)
+    for x in range(0, 16, 2):
+        for y in (3, 5, 7):
+            dot(im, x, y, '#1a1816')
+    return im
+
+
+def water_glass():
+    im = new(base='#ccdadc', seed=4362, spread=2)
+    for y in range(6, 16):
+        for x in range(16):
+            dot(im, x, y, shade('#b4c8cc', (x % 5) - 2)[:3])
+    for y in range(16):
+        dot(im, 3, y, '#eef4f6')
+    for x in range(16):
+        dot(im, x, 6, '#e2eef0')
+    return im
+
+
+def pill_bottle():
+    # Her pills: an amber vial with the pharmacy's white label round it (lines of print, no words) under a white cap.
+    im = new(base='#b8742a', seed=4363, spread=4)
+    fill(im, 0, 5, 16, 12, '#f2efe6')
+    for x in range(1, 15):
+        if x % 3:
+            dot(im, x, 7, '#6a6a70')
+        if x % 4:
+            dot(im, x, 9, '#8a8a90')
+    for x in range(16):
+        dot(im, x, 0, '#f6f4ee'); dot(im, x, 1, '#f6f4ee'); dot(im, x, 2, '#d8d6d0')
+    return im
+
+
+def remote():
+    im = new(base='#2c2c30', seed=4364, spread=2)
+    for y in range(3, 14, 2):
+        for x in (4, 8, 12):
+            dot(im, x, y, '#8a8a90')
+    dot(im, 8, 1, '#b84a3a')
+    return im
+
+
+def braided_rug():
+    """The braided oval rug at the bed's foot, as one 32 by 16 picture split across its two cells: rings of braid going round,
+    each ring a different one of her muted colors, the braid's slant drawn in it, clear outside the oval."""
+    ring_colors = ['#6a5a4a', '#8a7a62', '#5c7290', '#a89878', '#7f9a7a', '#8a6a5a', '#c8b898']
+    im = Image.new('RGBA', (32, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(32):
+            fx, fy = (x + .5 - 16) / 15.5, (y + .5 - 8) / 7.5
+            r = math.hypot(fx, fy)
+            if r > 1:
+                continue
+            # The distance in from the edge, in braid widths, measured on the long oval.
+            band = int((1 - r) * 7.4)
+            c = ring_colors[min(band, len(ring_colors) - 1)]
+            k = 8 if (x + y + band) % 3 == 0 else (-10 if (x + y + band) % 3 == 1 else 0)
+            im.putpixel((x, y), shade(c, k))
+    left, right = Image.new('RGBA', (16, 16)), Image.new('RGBA', (16, 16))
+    left.paste(im.crop((0, 0, 16, 16))); right.paste(im.crop((16, 0, 32, 16)))
+    return left, right
+
+
+def linen_curtain():
+    # The bedroom's curtains: plain unbleached linen, the pleats as soft light and shadow down it, the slub of the weave, a hem.
+    im = new(base=LINEN, seed=4365, spread=3); rnd = random.Random(4366)
+    for x in range(16):
+        k = int(9 * math.sin(x * math.pi / 4))
+        for y in range(16):
+            dot(im, x, y, shade(im.getpixel((x, y)), k)[:3])
+    for _ in range(10):
+        x, y = rnd.randrange(15), rnd.randrange(16)
+        dot(im, x, y, shade(LINEN, -12)[:3]); dot(im, x + 1, y, shade(LINEN, -8)[:3])
+    for x in range(16):
+        dot(im, x, 14, shade(LINEN, 8)[:3]); dot(im, x, 15, shade(LINEN, -14)[:3])
+    return im
+
+
+def wicker():
+    # The laundry basket: woven wicker, the weavers going over and under the stakes.
+    base = '#b89a68'
+    im = new(base=base, seed=4367, spread=4)
+    for y in range(16):
+        for x in range(16):
+            if x % 3 == 0:
+                dot(im, x, y, shade(base, -20)[:3])
+            elif (y + (x // 3)) % 2 == 0:
+                dot(im, x, y, shade(base, 10)[:3])
+    for x in range(16):
+        dot(im, x, 0, shade(base, -8)[:3]); dot(im, x, 1, shade(base, 14)[:3])
+    return im
+
+
+def laundry_top():
+    # In the basket: his flannel, a towel, her sweater, all in a heap.
+    im = new(base='#8a3a30', seed=4368, spread=4); rnd = random.Random(4369)
+    for y in range(16):
+        for x in range(16):
+            if (x + y) % 5 == 0:
+                dot(im, x, y, '#5a2a24')
+    fill(im, 6, 2, 15, 9, '#86a2bc'); fill(im, 0, 9, 8, 16, '#7a6a88')
+    for _ in range(18):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        dot(im, x, y, shade(im.getpixel((x, y)), rnd.choice([-14, 10]))[:3])
+    return im
+
+
+def wedding_photo():
+    # Over the bed: a larger frame, the two of them at the altar rail, her veil long and pale, him in a dark suit, the church window
+    # behind them; a cream mat round the print. Shapes, not faces.
+    im = new(base='#e8e0cc', seed=4370, spread=1)
+    fill(im, 2, 2, 14, 14, '#8a7c6c')
+    fill(im, 2, 2, 14, 7, '#b0a48c')
+    fill(im, 6, 2, 10, 6, '#c8bc9a'); fill(im, 7, 2, 9, 5, '#d8cca8')
+    fill(im, 2, 11, 14, 14, '#6a5a48')
+    fill(im, 4, 6, 7, 14, '#f2efe6'); fill(im, 3, 7, 4, 13, '#e6e2d8'); dot(im, 5, 5, '#d2a888'); dot(im, 5, 4, '#5a3a26'); dot(im, 4, 5, '#f2efe6')
+    fill(im, 9, 6, 12, 14, '#26262c'); dot(im, 10, 5, '#c89878'); dot(im, 10, 4, '#2e241c'); dot(im, 10, 6, '#f2efe6')
+    dot(im, 7, 9, '#c8a8b8'); dot(im, 8, 9, '#a8c098')
+    return im
+
+
+def review_textures():
+    t = {'sash': sash(), 'pane': window_glass(), 'sill': window_sill(), 'shutter': shutter(),
+         'gutter': gutter_face(), 'gutter_in': gutter_inside(), 'downspout': downspout(),
+         'lantern_off': lantern(False), 'lantern_on': lantern(True), 'bronze': bronze(),
+         'garage_panel': garage_panel(), 'garage_bottom': garage_panel(True), 'garage_back': garage_back(),
+         'ramp_top': ramp_top(), 'ramp_side': ramp_side(), 'galvanized': galvanized(),
+         'bulb_off': bulb(False), 'bulb_on': bulb(True), 'socket': socket(),
+         'door_back': door_back(), 'almond': almond(), 'almond_in': almond_in(), 'oak_seat': oak_seat(),
+         'painted_doors': painted_doors(), 'laminate_almond': laminate_almond(), 'med_mirror': med_mirror(),
+         'towel_stripe': stripe_towel(), 'robe': robe(), 'curtain_vinyl': shower_curtain(False), 'curtain_kelly': shower_curtain(True),
+         'bench_seat': molded_seat(), 'aluminum': aluminum(), 'tp_roll': tp_roll(), 'tp_end': tp_end(),
+         'waste_bath': wastebasket(False), 'waste_wire': wastebasket(True), 'waste_bath_in': waste_inside(False), 'waste_study_in': waste_inside(True),
+         'clock_face': clock_face(), 'clock_case': clock_case(), 'water_glass': water_glass(), 'pill_bottle': pill_bottle(), 'remote': remote(),
+         'curtain_linen': linen_curtain(), 'wicker': wicker(), 'laundry': laundry_top(), 'photo_wedding': wedding_photo()}
+    t['door_upper'], t['door_lower'] = door_leaf()
+    t['rug_west'], t['rug_east'] = braided_rug()
+    for kind in ('lotion', 'cup', 'bristle', 'handle', 'handle_b', 'mug', 'lather', 'razor', 'aftershave', 'pump', 'hairbrush'):
+        t['kit_' + kind] = toiletry(kind)
+    return t
+
+
+# ---------------------------------------------------------------------------- the review's fittings: models
+def kept_on(r):
+    """A face's uv moved whole onto its picture: a piece that reaches into the next cell (a casing over the siding, a sill's nose)
+    takes the same stretch of its picture it would in its own cell; one longer than its picture takes all of it."""
+    r = list(r)
+    for a, b in ((0, 2), (1, 3)):
+        lo, hi = min(r[a], r[b]), max(r[a], r[b]); w = hi - lo
+        if w > 16:
+            lo, w = 0, 16
+        else:
+            lo = lo % 16
+            if lo + w > 16:
+                lo = 16 - w
+        flip = r[a] > r[b]
+        r[a], r[b] = (lo + w, lo) if flip else (lo, lo + w)
+    return [round(v, 4) for v in r]
+
+
+def pc(lo, hi, tex, uv=None, rot=None, glow=False):
+    """A piece whose every face takes the picture from where it lies (as the game would), kept on the picture."""
+    u = {f: kept_on(lies(f, lo, hi)) for f in SIDES}
+    u.update(uv or {})
+    return piece(lo, hi, tex, uv=u, rot=rot, glow=glow)
+
+
+def window(stage, shutters=False):
+    # A double-hung window set in the wall's cell, its outside to the north: the painted jambs lining the opening, the sashes with
+    # their six-over-six muntins and the glass between, the outside casing over the siding and the inside casing over the plaster.
+    # Stage 0 is the lower block of a window two blocks tall (the sill out, the stool in), 1 the upper (the head casings), 2 a window
+    # one block tall. With shutters, a louvered pair stands beside the outside casing.
+    s, g, gl = {'all': 'sash'}, {'all': 'gloss'}, {'all': 'pane'}
+    low, high = stage in (0, 2), stage in (1, 2)
+    e = [pc([0, 0, 0], [1, 16, 16], s), pc([15, 0, 0], [16, 16, 16], s)]
+    if low:
+        e.append(pc([1, 0, 0], [15, 1, 16], {'all': 'sash', 'up': 'sill'}))
+    if high:
+        e.append(pc([1, 15, 0], [15, 16, 16], s))
+    y0, y1 = (1 if low else 0), (15 if high else 16)
+    sash_ = {'all': 'sash'}
+    e += [pc([1, y0, 7], [2.5, y1, 9], sash_), pc([13.5, y0, 7], [15, y1, 9], sash_)]
+    if stage == 0:
+        rails, panes = [(1, 3), (14.5, 16)], [(3, 14.5)]
+    elif stage == 1:
+        rails, panes = [(0, 1.5), (13, 15)], [(1.5, 13)]
+    else:
+        rails, panes = [(1, 2.5), (7.25, 8.75), (13.5, 15)], [(2.5, 7.25), (8.75, 13.5)]
+    for a, b in rails:
+        e.append(pc([2.5, a, 7], [13.5, b, 9], sash_))
+    for a, b in panes:
+        e.append(pc([2.5, a, 7.9], [13.5, b, 8.1], {'north': 'pane', 'south': 'pane'}))
+        e.append(pc([7.5, a, 7.5], [8.5, b, 8.5], sash_))
+        mid = (a + b) / 2
+        e.append(pc([2.5, mid - .5, 7.5], [7.5, mid + .5, 8.5], sash_)); e.append(pc([8.5, mid - .5, 7.5], [13.5, mid + .5, 8.5], sash_))
+    # The casings, outside (z below 0) and in (z past 16), over the wall to either side.
+    cy0, cy1 = (0 if low else 0), 16
+    e += [pc([-2.5, cy0, -1], [1, cy1, 0], s), pc([15, cy0, -1], [18.5, cy1, 0], s)]
+    if low:
+        e.append(pc([-3, -0.5, -2.5], [19, 1, 1], {'all': 'sill'}))
+    if high:
+        e.append(pc([-3, 15, -1.5], [19, 17.5, 0], s))
+    if shutters:
+        u = {0: [0, 0, 5, 16], 1: [6, 0, 11, 16], 2: [11, 0, 16, 16]}[stage]
+        sy0, sy1 = (1 if low else 0), (15 if high else 16)
+        sh = {'all': 'shutter'}
+        e += [pc([-7.5, sy0, -1.75], [-2.75, sy1, -0.75], sh, uv={'north': u, 'south': u}),
+              pc([18.75, sy0, -1.75], [23.5, sy1, -0.75], sh, uv={'north': [u[2], u[1], u[0], u[3]], 'south': [u[2], u[1], u[0], u[3]]})]
+    return house_model(e, 'sash')
+
+
+def window_inner(stage):
+    # The house's walls are two blocks thick (the siding's, then the plaster's): the inner block of a window's opening, behind the
+    # window, is this reveal, its painted jambs, and on the room's side (south as drawn) the inside casing, the stool under the
+    # sash with its apron (0 and 2) and the head casing (1 and 2).
+    s, g = {'all': 'sash'}, {'all': 'gloss'}
+    low, high = stage in (0, 2), stage in (1, 2)
+    e = [pc([0, 0, 0], [1, 16, 16], s), pc([15, 0, 0], [16, 16, 16], s),
+         pc([-2.5, 0, 16], [1, 16, 17], s), pc([15, 0, 16], [18.5, 16, 17], s)]
+    if low:
+        e += [pc([1, 0, 0], [15, 1, 16], {'all': 'sash', 'up': 'sill'}), pc([-1.5, 0.5, 15], [17.5, 1.5, 17.75], g),
+              pc([-1, -1.5, 16], [17, 0.5, 16.75], s)]
+    if high:
+        e += [pc([1, 15, 0], [15, 16, 16], s), pc([-3, 15, 16], [19, 17.5, 17.5], s)]
+    return house_model(e, 'sash')
+
+
+def gutter(stage):
+    # Hung on the fascia under the eave, in the cell outside the wall's top (its back to the wall): the K-style gutter, its hangers,
+    # leaves in it; with its outlet and the elbow back to the wall (1); or a length of the downspout strapped to the wall (2).
+    d = {'all': 'downspout'}
+    if stage == 2:
+        return house_model([pc([6.5, 0, 13], [9.5, 16, 16], d), pc([6, 10, 12.5], [10, 11, 16], {'all': 'galvanized'})], 'downspout')
+    k = {'all': 'gutter'}
+    e = [pc([0, 9, 14], [16, 16, 16], {'all': 'gloss'}),
+         pc([0, 10, 7], [16, 16, 8], k), pc([0, 10, 8], [16, 11, 14], {'all': 'gutter', 'up': 'gutter_in'}),
+         pc([0, 10.5, 13], [16, 15.5, 14], k),
+         pc([3.5, 15.5, 8], [4.5, 16, 13], {'all': 'galvanized'}), pc([11.5, 15.5, 8], [12.5, 16, 13], {'all': 'galvanized'})]
+    if stage == 1:
+        e += [pc([6.5, 4, 9.5], [9.5, 10, 12.5], d), pc([6.5, 0, 12.5], [9.5, 5, 16], d)]
+    return house_model(e, 'gutter')
+
+
+def porch_light(lit):
+    # The coach lantern beside the front door: a bronze backplate and arm, the four frosted panes in their frame, the pan under it,
+    # the roof and its finial; out, or lit and glowing.
+    b, l = {'all': 'bronze'}, 'lantern_on' if lit else 'lantern_off'
+    return house_model([pc([6, 5, 15], [10, 12.5, 16], b), pc([7.5, 8, 12], [8.5, 9, 15], b),
+                        pc([5, 4, 6], [11, 12, 12], {'all': l, 'up': None, 'down': None}, glow=lit),
+                        pc([4.5, 3, 5.5], [11.5, 4, 12.5], b), pc([4, 12, 5], [12, 13, 13], b), pc([5, 13, 6], [11, 14, 12], b),
+                        pc([7.5, 14, 8.5], [8.5, 15.5, 9.5], b)], l)
+
+
+def garage_door(stage):
+    # The steel sectional door in its opening, its outside to the north: a panel (0), the bottom panel with its seal and lift handle
+    # (1), or the door rolled up and lying under the garage's ceiling, seen from below (2).
+    if stage == 2:
+        return house_model([pc([0, 13.5, 0], [16, 15.5, 16], {'all': 'garage_back', 'up': 'garage_panel'})], 'garage_back')
+    face = 'garage_bottom' if stage == 1 else 'garage_panel'
+    e = [pc([0, 0, 6], [16, 16, 8], {'all': 'garage_back', 'north': face})]
+    if stage == 1:
+        e.append(pc([6.5, 4.5, 5], [9.5, 5.5, 6], {'all': 'galvanized'}))
+    return house_model(e, face)
+
+
+def ramp(stage, rail=False):
+    # Stan's ramp for her chair from the garage floor to the side door, poured in concrete: it rises a block over two, to the north
+    # as drawn, the upper half (0) and the lower (1). Its face is grooved across in eight shallow steps a cell for grip, broomed
+    # between, its sides formed. With rail: a galvanized pipe handrail on its right-hand side going up, on two posts.
+    base = 8 if stage == 0 else 0
+    e = []
+    for i in range(8):
+        z0, z1, h = 16 - 2 * (i + 1), 16 - 2 * i, base + i + 1
+        tex = {'all': 'ramp_side', 'up': 'ramp_top', 'north': 'ramp_top', 'down': None, 'south': 'ramp_side' if i == 0 else None}
+        e.append(pc([0, 0, z0], [16, h, z1], tex))
+    if rail:
+        gv = {'all': 'galvanized'}
+        c = base + 18
+        t = math.tan(math.radians(22.5))
+        e += [pc([13.75, base + 2, 13], [15.25, c - (13.75 - 8) * t + .75, 14.5], gv),
+              pc([13.75, base + 7, 2.5], [15.25, c + (8 - 3.25) * t + .75, 4], gv),
+              pc([13.75, c - .75, -1], [15.25, c + .75, 17], gv, rot=('x', 22.5, [14.5, c, 8]))]
+    return house_model(e, 'ramp_top')
+
+
+def shop_light(lit):
+    # The garage's light on its cord: a junction box on the joists, the cord, a keyless porcelain socket and a bare bulb.
+    b = 'bulb_on' if lit else 'bulb_off'
+    return house_model([pc([6.5, 15, 6.5], [9.5, 16, 9.5], {'all': 'galvanized'}), pc([7.75, 9, 7.75], [8.25, 15, 8.25], {'all': 'flex'}),
+                        pc([6.75, 6.5, 6.75], [9.25, 9, 9.25], {'all': 'socket'}), pc([7, 4, 7], [9, 6.5, 9], {'all': b}, glow=lit),
+                        pc([7.5, 3.25, 7.5], [8.5, 4, 8.5], {'all': b}, glow=lit)], b)
+
+
+def closet_door(stage):
+    # A closet's door in a wall's cell, the room to the north: the six-panel door shut in its jambs, the casing over the plaster,
+    # its brass knob on the lower block (0); the upper (1) with the head jamb and head casing.
+    s = {'all': 'sash'}
+    face = 'door_lower' if stage == 0 else 'door_upper'
+    e = [pc([0.5, 0, 2], [15.5, 16 if stage == 0 else 15.5, 3.5], {'all': 'door_back', 'north': face}, uv={'north': FULL, 'south': FULL}),
+         pc([0, 0, 0], [0.5, 16, 16], s), pc([15.5, 0, 0], [16, 16, 16], s),
+         pc([-2.5, 0, -1], [0.5, 16, 0], s), pc([15.5, 0, -1], [18.5, 16, 0], s)]
+    if stage == 0:
+        b = {'all': 'brass'}
+        e += [pc([11.75, 13.25, 1.5], [13.75, 15.25, 2], b), pc([12.25, 13.75, 0], [13.25, 14.75, 1.5], b),
+              pc([12.25, 13.75, 3.5], [13.25, 14.75, 5], b)]
+    else:
+        e += [pc([0.5, 15.5, 0], [15.5, 16, 16], s), pc([-2.5, 16, -1], [18.5, 18.5, 0], s)]
+    return house_model(e, face)
+
+
+def toilet_b():
+    # Mark's toilet upstairs, in almond: the tank against the wall, the round bowl on its pedestal, the oak seat down and its oak lid
+    # raised against the tank, a chrome lever.
+    a = {'all': 'almond'}
+    return house_model([pc([5, 0, 4], [11, 4, 13], a), pc([3.5, 4, 2.5], [12.5, 7, 12.5], a),
+                        pc([3.5, 7, 2.5], [12.5, 8, 11.5], {'all': 'oak', 'up': 'oak_seat'}, uv={'up': lies('up', [3.5, 7, 2.5], [12.5, 8, 11.5])}),
+                        pc([3.5, 8, 11.5], [12.5, 17, 12.25], {'all': 'oak'}),
+                        pc([3, 7, 12.5], [13, 15, 16], a), pc([2.5, 15, 12], [13.5, 16, 16], a),
+                        pc([3, 12.5, 11.5], [5.5, 13.25, 12.5], {'all': 'chrome'})], 'almond')
+
+
+def tub_shower(stage):
+    # Mark's tub, two blocks long, in almond, with the shower over it: the faucet end (0) with the spout, the single valve handle, the
+    # riser up the wall to the shower head; the foot (1) with its sloped back.
+    o = {'all': 'almond'}
+    e = [pc([0, 0, 0], [2, 9, 16], {**o, 'east': 'almond_in'}), pc([14, 0, 0], [16, 9, 16], {**o, 'west': 'almond_in'}),
+         pc([2, 0, 0], [14, 2, 16], {'all': 'almond', 'up': 'almond_in'})]
+    c = {'all': 'chrome'}
+    if stage == 0:
+        e += [pc([2, 0, 0], [14, 9, 2], {**o, 'south': 'almond_in'}),
+              pc([7, 10.5, 0], [9, 11.5, 3], c), pc([7, 13, 0], [9, 15, 1.25], c), pc([7.5, 13.5, 1.25], [8.5, 14.5, 3], c),
+              pc([7.5, 16, 0], [8.5, 27, 0.75], c), pc([7.5, 26, 0.75], [8.5, 27, 3], c), pc([6.5, 24.5, 2.5], [9.5, 26.5, 4.5], c)]
+    else:
+        e += [pc([2, 0, 14], [14, 9, 16], {**o, 'north': 'almond_in'}),
+              pc([2, 2, 8], [14, 2.5, 8 + 6.5 * math.sqrt(2)], {'up': 'almond_in', 'down': 'almond_in'}, rot=('x', -45, [8, 2, 8])),
+              pc([2, 2, 11.5], [3.5, 9, 14], {'all': 'almond_in'}), pc([12.5, 2, 11.5], [14, 9, 14], {'all': 'almond_in'})]
+    return house_model(e, 'almond')
+
+
+def vanity_b():
+    # Mark's vanity: a painted base with two doors, the kick, an almond laminate top with its round basin and backsplash, and an old
+    # two-handle chrome faucet.
+    c = {'all': 'chrome'}
+    return house_model([pc([0.5, 1.5, 2], [15.5, 14, 16], {'all': 'sash', 'north': 'painted_doors'}, uv={'north': [0.5, 2, 15.5, 14.5]}),
+                        pc([0.5, 0, 3.5], [15.5, 1.5, 16], {'all': 'kick', 'down': None}),
+                        pc([0, 14, 1], [16, 15, 16], {'all': 'lam_edge', 'up': 'laminate_almond'}),
+                        pc([0, 15, 15], [16, 18, 16], {'all': 'lam_edge'}),
+                        pc([7.25, 15, 12], [8.75, 16.5, 13.5], c), pc([7.25, 16, 10], [8.75, 16.75, 12], c),
+                        pc([4.5, 15, 12.5], [6, 16, 14], c), pc([10, 15, 12.5], [11.5, 16, 14], c)], 'laminate_almond')
+
+
+def med_cabinet():
+    # Over his vanity: the medicine cabinet, a painted steel box on the wall with a mirror for a door, the light bar over it.
+    return house_model([pc([2.5, 2, 12.5], [13.5, 14.5, 16], {'all': 'enamel', 'north': 'med_mirror'}, uv={'north': FULL}),
+                        pc([3, 14.5, 13.5], [13, 16, 16], {'all': 'chrome'}),
+                        pc([4, 14.75, 13.25], [12, 15.75, 13.5], {'all': 'bulb_on'})], 'med_mirror')
+
+
+def towel_bar_b(stage):
+    # His side of the upstairs bath: an oak dowel on two oak brackets with his sage towel over it (0); or a brass hook with his robe
+    # hanging from it, down past the cell into the one below (1).
+    if stage == 0:
+        o, t = {'all': 'oak'}, {'all': 'towel_stripe'}
+        return house_model([pc([2, 8.5, 12.5], [3.5, 10.5, 16], o), pc([12.5, 8.5, 12.5], [14, 10.5, 16], o),
+                            pc([3.5, 9, 12.75], [12.5, 10, 13.75], o),
+                            pc([4, 2, 12], [12, 10.25, 12.75], t, uv={'north': FULL, 'south': FULL}),
+                            pc([4, 4, 13.75], [12, 10.25, 14.5], t, uv={'north': FULL, 'south': FULL}),
+                            pc([4, 10.25, 12], [12, 10.75, 14.5], t)], 'towel_stripe')
+    b, r = {'all': 'brass'}, {'all': 'robe'}
+    return house_model([pc([7, 12, 14.5], [9, 13, 16], b), pc([7, 13, 14], [9, 14, 15], b),
+                        pc([3.5, -6, 11.5], [12.5, 12, 14.5], r, uv={'north': FULL, 'south': FULL}),
+                        pc([5.5, 11.5, 11], [10.5, 13.5, 14.5], r),
+                        pc([2, -1, 12], [3.5, 11, 14], r), pc([12.5, -1, 12], [14, 11, 14], r),
+                        pc([6, -3, 11], [7, 3, 11.5], r), pc([9, -2, 11], [10, 3, 11.5], r)], 'robe')
+
+
+def curtain_on_rod(stage, tex):
+    # A shower curtain hung at the open side of a tub, in the cell beside it with its back to the tub's edge: the rod at head height
+    # and over, the curtain drawn across (0), pushed back to one end (1), or only the rod (2).
+    c = {'all': 'chrome'}
+    e = [pc([0, 29, 14.5], [16, 30, 15.5], c)]
+    if stage == 0:
+        e.append(pc([0, 5, 14.75], [16, 29, 15.25], {'all': tex}, uv={'north': FULL, 'south': FULL}))
+    elif stage == 1:
+        e.append(pc([0, 5, 13.5], [4, 29, 16], {'all': tex}, uv={'north': FULL, 'south': FULL, 'east': FULL, 'west': FULL}))
+    return house_model(e, tex if stage < 2 else 'chrome')
+
+
+def tub_bench():
+    # Kelly's tub foot with the transfer bench across its wall: the white molded seat and its back over the tub, two aluminium legs
+    # standing in the tub and two on the bathroom floor outside it, to the west as drawn, where she comes alongside in her chair.
+    e = tub(1)['elements']
+    seat, al = {'all': 'bench_seat'}, {'all': 'aluminum'}
+    e = e + [pc([-9, 9.5, 3], [12, 11, 13], seat), pc([10.5, 11, 3], [12, 17, 13], seat),
+             pc([9.5, 2, 3.5], [10.5, 9.5, 4.5], al), pc([9.5, 2, 11.5], [10.5, 9.5, 12.5], al),
+             pc([-8, 0, 3.5], [-7, 9.5, 4.5], al), pc([-8, 0, 11.5], [-7, 9.5, 12.5], al)]
+    return house_model(e, 'bench_seat')
+
+
+def tp_holder():
+    # By her toilet: the chrome holder on the wall and its roll.
+    c = {'all': 'chrome'}
+    return house_model([pc([3, 8, 13.5], [4, 10, 16], c), pc([12, 8, 13.5], [13, 10, 16], c),
+                        pc([4, 6.5, 10], [12, 11, 14], {'all': 'tp_roll', 'east': 'tp_end', 'west': 'tp_end'}, uv={'east': FULL, 'west': FULL})], 'tp_roll')
+
+
+def wastebasket_model(study):
+    # A small wastebasket: hers in the bath, woven, tissues in it (0); the study's wire one, crumpled paper and the fortune's slip (1).
+    w = 'waste_wire' if study else 'waste_bath'
+    inside = 'waste_study_in' if study else 'waste_bath_in'
+    return house_model([pc([5, 0, 5], [11, 7, 5.5], {'all': w}), pc([5, 0, 10.5], [11, 7, 11], {'all': w}),
+                        pc([5, 0, 5.5], [5.5, 7, 10.5], {'all': w}), pc([10.5, 0, 5.5], [11, 7, 10.5], {'all': w}),
+                        pc([5.5, 0, 5.5], [10.5, 4.5 if study else 5, 10.5], {'up': inside})], w)
+
+
+def toiletries(stage):
+    # On a vanity's top, a pixel below the cell: hers (0), the pump bottle of lotion, the toothbrush cup with two brushes, her
+    # hairbrush laid down; his (1), the shaving mug and brush, the razor, the aftershave.
+    k = lambda n: {'all': 'kit_' + n}
+    if stage == 0:
+        e = [pc([3, -1, 10], [5.5, 5, 12.5], k('lotion'), uv={'north': FULL}), pc([3.75, 5, 10.75], [4.75, 6, 11.75], k('pump')),
+             pc([4, 5.25, 9.5], [4.5, 5.75, 10.75], k('pump')),
+             pc([11, -1, 11], [13.5, 3, 13.5], k('cup')), pc([11.75, 3, 12], [12.25, 7, 12.5], k('handle')),
+             pc([12.5, 3, 11.75], [13, 6.5, 12.25], k('handle_b')), pc([11.5, 6, 11.75], [12.25, 7, 12.5], k('bristle')),
+             pc([5, -1, 3], [9, 0, 5], k('hairbrush')), pc([9, -1, 3.5], [12.5, -0.25, 4.5], k('hairbrush'))]
+        return house_model(e, 'kit_lotion')
+    e = [pc([10.5, -1, 10.5], [13.5, 3, 13.5], {'all': 'kit_mug', 'up': 'kit_lather'}), pc([11.25, 3, 11.25], [12.75, 5, 12.75], k('lather')),
+         pc([11.5, 5, 11.5], [12.5, 7, 12.5], k('hairbrush')),
+         pc([3, -1, 5], [4, -0.5, 10], k('razor')), pc([2.5, -1, 4], [4.5, -0.25, 5], k('razor')),
+         pc([4, -1, 11], [6.5, 4, 13], k('aftershave'), uv={'north': FULL}), pc([4.5, 4, 11.5], [6, 5, 12.5], k('razor'))]
+    return house_model(e, 'kit_mug')
+
+
+def nightstand_with(stage, kelly):
+    # The two sides of the bed. Mark's nightstand with his clock radio at the front, its numbers glowing; Kelly's with her water glass,
+    # her pill bottle and the television's remote. Each bare of a lamp (0), the lamp out (1), or the lamp lit (2).
+    e = nightstand(stage)['elements']
+    if kelly:
+        e = e + [pc([10.5, 12.75, 3.5], [12.5, 16, 5.5], {'all': 'water_glass'}, uv={'north': FULL, 'south': FULL, 'east': FULL, 'west': FULL}),
+                 pc([3, 12.75, 3.5], [4.75, 15, 5.25], {'all': 'pill_bottle', 'up': 'kit_pump'}, uv={'north': FULL, 'south': FULL, 'east': FULL, 'west': FULL}),
+                 pc([2.5, 12.75, 8], [4, 13.25, 12.5], {'all': 'remote'})]
+        return house_model(e, 'pill_bottle')
+    e = e + [pc([2.25, 12.75, 3.25], [6.25, 15.25, 6], {'all': 'clock_case', 'north': 'clock_face'}, uv={'north': FULL}, glow=True)]
+    return house_model(e, 'clock_face')
+
+
+def rug():
+    # The braided oval rug at the bed's foot, two cells wide (into the cell to the east, as the bed is).
+    return house_model([pc([0, 0, 0], [16, 0.5, 16], {'up': 'rug_west', 'down': 'rug_west'}, uv={'up': FULL, 'down': FULL}),
+                        pc([16, 0, 0], [32, 0.5, 16], {'up': 'rug_east', 'down': 'rug_east'}, uv={'up': FULL, 'down': FULL})], 'rug_west')
+
+
+def curtains(stage):
+    # Linen curtains at the bedroom window, in the room's cell before it, the window to the south as drawn: drawn shut, the lower
+    # block (0) and the upper with the oak rod and its finials (1); or open, from the upper block, the two panels gathered at the
+    # sides down past the lower (2).
+    l = {'all': 'curtain_linen'}
+    o = {'all': 'oak'}
+    rod = [pc([-2, 14, 12.5], [18, 15, 13.5], o), pc([-3, 13.5, 12], [-2, 15.5, 14], o), pc([18, 13.5, 12], [19, 15.5, 14], o),
+           pc([-1, 14, 13.5], [0, 15, 16], o), pc([16, 14, 13.5], [17, 15, 16], o)]
+    if stage == 2:
+        return house_model(rod + [pc([-2.5, -15.5, 13.5], [1.5, 14, 15], l, uv={'north': FULL, 'south': FULL}),
+                                  pc([14.5, -15.5, 13.5], [18.5, 14, 15], l, uv={'north': FULL, 'south': FULL})], 'curtain_linen')
+    top = 14 if stage == 1 else 16
+    bottom = 0 if stage == 1 else 0.5
+    e = [pc([-1, bottom, 13.75], [8.25, top, 14.5], l, uv={'north': FULL, 'south': FULL}),
+         pc([7.75, bottom, 13.5], [17, top, 14.25], l, uv={'north': FULL, 'south': FULL})]
+    return house_model(e + (rod if stage == 1 else []), 'curtain_linen')
+
+
+def laundry():
+    # The laundry basket by the closet: woven wicker, heaped with the week's wash, a sleeve over its edge.
+    w = {'all': 'wicker'}
+    return house_model([pc([3, 0, 4], [13, 9, 4.75], w), pc([3, 0, 11.25], [13, 9, 12], w), pc([3, 0, 4.75], [3.75, 9, 11.25], w),
+                        pc([12.25, 0, 4.75], [13, 9, 11.25], w), pc([3.75, 0, 4.75], [12.25, 8.5, 11.25], {'up': 'laundry'}),
+                        pc([9, 4, 3.5], [11, 9, 4], {'all': 'laundry'})], 'wicker')
+
+
+def wedding_frame():
+    # Over the bed: the larger frame, the two of them at the altar.
+    f = 'frame'
+    return house_model([pc([1, 1, 15], [15, 15, 16], {'all': f, 'north': 'photo_wedding'}, uv={'north': FULL})], 'photo_wedding')
+
+
+REVIEW_KINDS = ['window', 'window_inner', 'shutters', 'gutter', 'porch_light', 'garage_door', 'ramp', 'ramp_rail', 'shop_light', 'closet_door',
+                'toilet_b', 'tub_shower', 'vanity_b', 'med_cabinet', 'towel_bar_b', 'shower_curtain', 'bath_curtain', 'tub_bench',
+                'tp_holder', 'wastebasket', 'toiletries', 'nightstand_b', 'nightstand_c', 'rug', 'curtains', 'laundry']
+REVIEW_STAGES = {'window': 3, 'window_inner': 3, 'shutters': 3, 'gutter': 3, 'porch_light': 2, 'garage_door': 3, 'ramp': 2, 'ramp_rail': 2, 'shop_light': 2,
+                 'closet_door': 2, 'tub_shower': 2, 'towel_bar_b': 2, 'shower_curtain': 3, 'bath_curtain': 3, 'wastebasket': 2,
+                 'toiletries': 2, 'nightstand_b': 3, 'nightstand_c': 3, 'curtains': 3, 'photo': 2}
+
+
+def review_models():
+    m = {'toilet_b_0': toilet_b(), 'vanity_b_0': vanity_b(), 'med_cabinet_0': med_cabinet(), 'tub_bench_0': tub_bench(),
+         'tp_holder_0': tp_holder(), 'rug_0': rug(), 'laundry_0': laundry(), 'photo_1': wedding_frame()}
+    for s in range(3):
+        m[f'window_{s}'] = window(s); m[f'window_inner_{s}'] = window_inner(s); m[f'shutters_{s}'] = window(s, True); m[f'gutter_{s}'] = gutter(s); m[f'garage_door_{s}'] = garage_door(s)
+        m[f'shower_curtain_{s}'] = curtain_on_rod(s, 'curtain_vinyl'); m[f'bath_curtain_{s}'] = curtain_on_rod(s, 'curtain_kelly')
+        m[f'nightstand_b_{s}'] = nightstand_with(s, False); m[f'nightstand_c_{s}'] = nightstand_with(s, True); m[f'curtains_{s}'] = curtains(s)
+    for s in range(2):
+        m[f'porch_light_{s}'] = porch_light(s == 1); m[f'ramp_{s}'] = ramp(s); m[f'ramp_rail_{s}'] = ramp(s, True)
+        m[f'shop_light_{s}'] = shop_light(s == 1); m[f'closet_door_{s}'] = closet_door(s); m[f'tub_shower_{s}'] = tub_shower(s)
+        m[f'towel_bar_b_{s}'] = towel_bar_b(s); m[f'wastebasket_{s}'] = wastebasket_model(s == 1); m[f'toiletries_{s}'] = toiletries(s)
+    return m
+
+
+# ---------------------------------------------------------------------------- the other, and the deer
+ENTITY = A / 'textures/entity'
+
+
+def faces_of(u, v, w, h, d):
+    return {'top': (u + d, v, w, d), 'bottom': (u + d + w, v, w, d), 'right': (u, v + d, d, h), 'front': (u + d, v + d, w, h),
+            'left': (u + d + w, v + d, d, h), 'back': (u + 2 * d + w, v + d, w, h)}
+
+
+def likeness(source):
+    """The other: Kelly's own sheet (literary_people_kelly, or the man Kelly's) gone to shadow. Every pixel kept but dropped to a
+    near-black of its own lightness, so the clothes' folds and the hair still read in the dark; the eyes made a deer's, large and
+    wet-dark with one point of light and no whites; the feet bare; and at the right hip the mouth, a dark lipped slit."""
+    with Image.open(ENTITY / f'{source}.png') as kept:
+        base = kept.convert('RGBA')
+    im = base.copy(); px = im.load(); k = im.size[0] // 128; rnd = random.Random(4401 + len(source))
+    for y in range(im.size[1]):
+        for x in range(im.size[0]):
+            r, g, b, a = px[x, y]
+            if a:
+                v = 12 + int((.3 * r + .59 * g + .11 * b) * .2)
+                px[x, y] = (v + 2, v, v + 3, a)
+
+    def put(x, y, c, n=0):
+        n = rnd.randint(-n, n) if n else 0
+        px[x, y] = (max(0, min(255, c[0] + n)), max(0, min(255, c[1] + n)), max(0, min(255, c[2] + n)), 255)
+
+    # The eyes: on the head's front (8,8)+8 and on its outer layer's front (40,8)+8 left clear, two ellipses where hers were.
+    u, v = 8 * k, 8 * k
+    for cx in (2.4, 5.6):
+        for y in range(v, v + 8 * k):
+            for x in range(u, u + 8 * k):
+                fx, fy = (x - u + .5) / k, (y - v + .5) / k
+                d = ((fx - cx) / 1.45) ** 2 + ((fy - 4.1) / 1.05) ** 2
+                if d < 1:
+                    put(x, y, (10, 6, 6) if d < .55 else (26, 16, 12), 2)
+        hx, hy = u + round((cx - .55) * k), v + round(3.6 * k)
+        for dx in range(max(1, k // 2)):
+            for dy in range(max(1, k // 2)):
+                put(hx + dx, hy + dy, (214, 210, 200))
+    # The feet: the lowest two pixels of each leg's four sides her shadowed skin, the toes parted on the fronts; the soles dark.
+    skin = rgb('#d4ae94'); sv = 12 + int((.3 * skin[0] + .59 * skin[1] + .11 * skin[2]) * .2) + 10
+    foot, sole, gap = (sv + 6, sv, sv - 2), (22, 18, 16), (sv - 18, sv - 21, sv - 20)
+    for lu, lv in ((0, 16), (16, 48)):
+        f = faces_of(lu, lv, 4, 12, 4)
+        for side in ('front', 'back', 'left', 'right'):
+            fu, fv, fw, fh = f[side]
+            for y in range((fv + fh - 2) * k, (fv + fh) * k):
+                for x in range(fu * k, (fu + fw) * k):
+                    put(x, y, foot, 3)
+            if side == 'front':
+                for t in range(1, 4):
+                    for y in range((fv + fh - 1) * k, (fv + fh) * k):
+                        put((fu + t) * k, y, gap)
+        fu, fv, fw, fh = f['bottom']
+        for y in range(fv * k, (fv + fh) * k):
+            for x in range(fu * k, (fu + fw) * k):
+                put(x, y, sole, 4)
+    for ou, ov in ((0, 32), (0, 48)):
+        f = faces_of(ou, ov, 4, 12, 4)
+        for side in ('front', 'back', 'left', 'right', 'bottom'):
+            fu, fv, fw, fh = f[side]
+            top = fv if side == 'bottom' else fv + fh - 2
+            for y in range(top * k, (fv + fh) * k):
+                for x in range(fu * k, (fu + fw) * k):
+                    px[x, y] = (0, 0, 0, 0)
+    # The mouth at the right hip: on the body's front, low on the wearer's right, a lens-shaped slit with its lips and one wet glint.
+    bu, bv = 20 * k, 20 * k
+    cx, cy = 1.9, 10.6
+    for y in range(bv + 9 * k, bv + 12 * k):
+        for x in range(bu, bu + 4 * k):
+            fx, fy = (x - bu + .5) / k, (y - bv + .5) / k
+            d = ((fx - cx) / 1.6) ** 2 + ((fy - cy) / .62) ** 2
+            if d < 1:
+                put(x, y, (8, 4, 5) if d < .35 else (58, 30, 32), 2)
+    put(bu + round(1.4 * k), bv + round(10.4 * k), (150, 120, 118))
+    return im
+
+
+def fur(im, box, color, k, seed, belly=None, back=None):
+    """Paints one face of the deer: its coat in short strokes of a darker and a lighter tone along the lie of the hair, a pale band
+    toward one edge (belly) or a darker one (back) if asked."""
+    px = im.load(); rnd = random.Random(seed)
+    u, v, w, h = box
+    c = rgb(color)
+    for y in range(v * k, (v + h) * k):
+        for x in range(u * k, (u + w) * k):
+            t = (y - v * k) / max(1, h * k - 1)
+            col = c
+            if belly and t > belly[0]:
+                col = rgb(belly[1])
+            if back and t < back[0]:
+                col = rgb(back[1])
+            n = rnd.randint(-5, 5)
+            px[x, y] = (max(0, min(255, col[0] + n)), max(0, min(255, col[1] + n)), max(0, min(255, col[2] + n)), 255)
+    for _ in range(w * h * k // 3):
+        x, y = rnd.randrange(u * k, (u + w) * k), rnd.randrange(v * k, (v + h) * k)
+        r, g, b, a = px[x, y]
+        dk = rnd.choice([-14, -9, 8])
+        for dy in range(rnd.randint(1, 3)):
+            if y + dy < (v + h) * k:
+                px[x, y + dy] = (max(0, r + dk), max(0, g + dk), max(0, b + dk), 255)
+
+
+def deer():
+    """The deer on the lawn by Stan's truck: a mule deer in its winter coat, for the house's own deer at the elk's geometry
+    (LiteraryRenderers.ElkModel, 128 by 64, drawn here at four pixels to the unit): the coat a dun gray-brown, darker along the back,
+    the belly pale; the white rump and the white tail with its black tip; the large ears, gray outside, pale within and rimmed dark;
+    the dark forehead, the pale muzzle and the black nose; the white throat patch; the eyes dark, ringed pale."""
+    k = 4
+    im = Image.new('RGBA', (128 * k, 64 * k), (0, 0, 0, 0)); px = im.load()
+    coat, dorsal, belly, rump, leg, hoof = '#8a7d6c', '#6c604f', '#d8ccb2', '#ece6d8', '#94795a', '#26201c'
+    body = faces_of(0, 0, 10, 12, 23)
+    fur(im, body['top'], dorsal, k, 4501)
+    fur(im, body['bottom'], belly, k, 4502)
+    for i, side in enumerate(('right', 'left')):
+        fur(im, body[side], coat, k, 4503 + i, belly=(.78, belly), back=(.2, dorsal))
+    fur(im, body['front'], coat, k, 4505, back=(.15, dorsal))
+    fur(im, body['back'], rump, k, 4506, back=(.12, dorsal))
+    # The rump patch's dark edge, round the white.
+    u, v, w, h = body['back']
+    for y in range(v * k, (v + h) * k):
+        for x in (u * k, u * k + 1, (u + w) * k - 2, (u + w) * k - 1):
+            px[x, y] = rgb(coat) + (255,)
+    # On the flanks, the white of the rump showing round toward the back edge (the right face's left, the left face's right).
+    for side in ('right', 'left'):
+        u, v, w, h = body[side]
+        for y in range((v + 2) * k, (v + 8) * k):
+            for dx in range(k + 2):
+                x = u * k + dx if side == 'right' else (u + w) * k - 1 - dx
+                px[x, y] = rgb(rump) + (255,)
+    neck = faces_of(0, 36, 7, 15, 8)
+    for i, (side, c) in enumerate((('top', coat), ('bottom', coat), ('right', coat), ('left', coat), ('front', coat), ('back', dorsal))):
+        fur(im, neck[side], c, k, 4510 + i)
+    # The throat patch, white, high on the neck's front under the jaw.
+    u, v, w, h = neck['front']
+    for y in range((v + 1) * k, (v + 5) * k):
+        for x in range((u + 1) * k, (u + w - 1) * k):
+            px[x, y] = rgb(rump) + (255,)
+    head = faces_of(68, 0, 8, 7, 10)
+    for i, (side, c) in enumerate((('top', '#5e5246'), ('bottom', belly), ('right', coat), ('left', coat), ('front', '#5e5246'), ('back', coat))):
+        fur(im, head[side], c, k, 4520 + i)
+    for side in ('left', 'right'):
+        u, v, w, h = head[side]
+        ex = u + 2 if side == 'left' else u + w - 3.5
+        x0, y0 = round(ex * k), round((v + 2.5) * k)
+        for y in range(y0 - 2, y0 + k + 2):
+            for x in range(x0 - 2, x0 + round(1.5 * k) + 2):
+                px[x, y] = (226, 220, 206, 255)
+        for y in range(y0, y0 + k):
+            for x in range(x0, x0 + round(1.5 * k)):
+                px[x, y] = (24, 18, 16, 255)
+        px[x0 + 1, y0] = (196, 190, 176, 255)
+    muzzle = faces_of(68, 20, 6, 4, 5)
+    for i, side in enumerate(('top', 'bottom', 'right', 'left', 'back')):
+        fur(im, muzzle[side], '#cfc6b4' if side != 'top' else '#7a6c5a', k, 4530 + i)
+    u, v, w, h = muzzle['front']
+    for y in range(v * k, (v + h) * k):
+        for x in range(u * k, (u + w) * k):
+            px[x, y] = (26, 22, 20, 255) if y < (v + 2) * k else (222, 216, 202, 255)
+    for side in ('right', 'left'):
+        u, v, w, h = muzzle[side]
+        for x in range(u * k, (u + w) * k):
+            px[x, (v + 3) * k] = (40, 32, 28, 255)
+    ears = faces_of(100, 20, 6, 3, 2)
+    for i, side in enumerate(('top', 'bottom', 'back', 'right', 'left')):
+        fur(im, ears[side], '#3a322c' if side in ('top', 'bottom') else coat, k, 4540 + i)
+    u, v, w, h = ears['front']
+    for y in range(v * k, (v + h) * k):
+        for x in range(u * k, (u + w) * k):
+            edge = y < v * k + 2 or y >= (v + h) * k - 2 or x >= (u + w) * k - 3
+            px[x, y] = (40, 34, 30, 255) if edge else (214, 200, 186, 255)
+    legs = faces_of(32, 38, 3, 13, 3)
+    for i, side in enumerate(legs):
+        fur(im, legs[side], leg if side != 'front' else '#7a6248', k, 4550 + i)
+    for side in ('front', 'back', 'left', 'right'):
+        u, v, w, h = legs[side]
+        for y in range((v + h - 4) * k, (v + h - 3) * k):
+            for x in range(u * k, (u + w) * k):
+                px[x, y] = (54, 46, 40, 255)
+    hooves = faces_of(48, 38, 4, 2, 4)
+    for i, side in enumerate(hooves):
+        fur(im, hooves[side], hoof, k, 4560 + i)
+    tail = faces_of(68, 38, 2, 2, 5)
+    for i, side in enumerate(tail):
+        fur(im, tail[side], rump, k, 4570 + i)
+    for side in ('right', 'left', 'top', 'back'):
+        u, v, w, h = tail[side]
+        for y in range(v * k, (v + h) * k):
+            for x in range(u * k, (u + w) * k):
+                tip = side == 'back' or (side == 'right' and x < (u + 2) * k) or (side == 'left' and x >= (u + w - 2) * k) or (side == 'top' and y < (v + 2) * k)
+                if tip:
+                    px[x, y] = (24, 20, 18, 255)
+    return im
+
+
+def skins():
+    return {'entity/literary_people_likeness.png': likeness('literary_people_kelly'),
+            'entity/literary_people_likeness_m.png': likeness('literary_people_kelly_m'),
+            'entity/literary_people_deer.png': deer()}
+
+
+# ---------------------------------------------------------------------------- the review's blocks: models and states
+def weighted(names, model_of, extra=None):
+    """A block state's list of models, one per distinct picture, weighted by how often the picture is listed."""
+    out = []
+    for name in dict.fromkeys(names):
+        v = {'model': model_of(name)}
+        if names.count(name) > 1:
+            v['weight'] = names.count(name)
+        v.update(extra or {})
+        out.append(v)
+    return out if len(out) > 1 else out[0]
+
+
+def roof_stairs(tex):
+    # A roof's stair, its high side to the east as the game's own stairs are: the shingle's courses running along the eave (the top
+    # faces' pictures turned a quarter), the soffit under it, and at the two ends, where a gable's rake shows them, the fascia.
+    t = NS + f'block/people_{tex}'
+    return {'parent': 'minecraft:block/block', 'textures': {'particle': t, 'roof': t, 'under': NS + 'block/people_soffit', 'end': NS + 'block/people_fascia'},
+            'elements': [
+                {'from': [0, 0, 0], 'to': [16, 8, 16], 'faces': {
+                    'down': {'uv': [0, 0, 16, 16], 'texture': '#under', 'cullface': 'down'},
+                    'up': {'uv': [0, 0, 16, 16], 'texture': '#roof', 'rotation': 90},
+                    'north': {'uv': [0, 8, 16, 16], 'texture': '#end', 'cullface': 'north'},
+                    'south': {'uv': [0, 8, 16, 16], 'texture': '#end', 'cullface': 'south'},
+                    'west': {'uv': [0, 8, 16, 16], 'texture': '#roof', 'cullface': 'west'},
+                    'east': {'uv': [0, 8, 16, 16], 'texture': '#roof', 'cullface': 'east'}}},
+                {'from': [8, 8, 0], 'to': [16, 16, 16], 'faces': {
+                    'up': {'uv': [0, 0, 16, 8], 'texture': '#roof', 'rotation': 90, 'cullface': 'up'},
+                    'north': {'uv': [0, 0, 8, 8], 'texture': '#end', 'cullface': 'north'},
+                    'south': {'uv': [8, 0, 16, 8], 'texture': '#end', 'cullface': 'south'},
+                    'west': {'uv': [0, 0, 16, 8], 'texture': '#roof'},
+                    'east': {'uv': [0, 0, 16, 8], 'texture': '#roof', 'cullface': 'east'}}}]}
+
+
+def roof_slab(tex, top):
+    t = NS + f'block/people_{tex}'
+    y0, y1 = (8, 16) if top else (0, 8)
+    side = [0, 16 - y1, 16, 16 - y0]
+    return {'parent': 'minecraft:block/block', 'textures': {'particle': t, 'roof': t, 'under': NS + 'block/people_soffit', 'end': NS + 'block/people_fascia'},
+            'elements': [{'from': [0, y0, 0], 'to': [16, y1, 16], 'faces': {
+                'down': {'uv': [0, 0, 16, 16], 'texture': '#under', **({'cullface': 'down'} if not top else {})},
+                'up': {'uv': [0, 0, 16, 16], 'texture': '#roof', 'rotation': 90, **({'cullface': 'up'} if top else {})},
+                'north': {'uv': side, 'texture': '#end', 'cullface': 'north'}, 'south': {'uv': side, 'texture': '#end', 'cullface': 'south'},
+                'west': {'uv': side, 'texture': '#roof', 'cullface': 'west'}, 'east': {'uv': side, 'texture': '#roof', 'cullface': 'east'}}}]}
+
+
+def review_files():
+    """The models and block states of the review's blocks: the variant pictures of the old materials and the new ones, the two
+    faced floors, and the shingle's stairs and slab."""
+    out = {}
+    pics = VARIANTS
+    for block, names in pics.items():
+        for name in dict.fromkeys(names):
+            out[f'models/block/people_{name}.json'] = {'parent': 'minecraft:block/cube_all', 'textures': {'all': NS + f'block/people_{name}'}}
+        out[f'blockstates/people_{block}.json'] = {'variants': {'': weighted(names, lambda n: NS + f'block/people_{n}')}}
+    ceilings = VARIANTS['ceiling']
+    for block, floor in TWO_FACED.items():
+        floors = VARIANTS.get(floor, [floor])
+        names = []
+        for fi, f in enumerate(dict.fromkeys(floors)):
+            for ci, c in enumerate(dict.fromkeys(ceilings)):
+                name = f'{block}_{"abcd"[fi]}{"abcd"[ci]}'
+                names.append(name)
+                out[f'models/block/people_{name}.json'] = {'parent': 'minecraft:block/cube_bottom_top',
+                                                           'textures': {'top': NS + f'block/people_{f}', 'bottom': NS + f'block/people_{c}', 'side': NS + 'block/people_plaster'}}
+        out[f'blockstates/people_{block}.json'] = {'variants': {'': weighted(names, lambda n: NS + f'block/people_{n}')}}
+    roofs = VARIANTS['shingle']
+    for tex in roofs:
+        sfx = '' if tex == 'shingle' else '_' + tex.split('_')[-1]
+        out[f'models/block/people_shingle_stairs{sfx}.json'] = roof_stairs(tex)
+        for shape in ('inner', 'outer'):
+            out[f'models/block/people_shingle_stairs_{shape}{sfx}.json'] = {'parent': f'minecraft:block/{shape}_stairs', 'textures': {
+                'bottom': NS + 'block/people_soffit', 'top': NS + f'block/people_{tex}', 'side': NS + f'block/people_{tex}'}}
+        out[f'models/block/people_shingle_slab{sfx}.json'] = roof_slab(tex, False)
+        out[f'models/block/people_shingle_slab_top{sfx}.json'] = roof_slab(tex, True)
+    sfxs = ['' if t == 'shingle' else '_' + t.split('_')[-1] for t in roofs]
+    stairs = {}
+    turn = {'east': 0, 'south': 90, 'west': 180, 'north': 270}
+    for facing, y in turn.items():
+        for half in ('bottom', 'top'):
+            for shape in ('straight', 'inner_left', 'inner_right', 'outer_left', 'outer_right'):
+                kind = '' if shape == 'straight' else '_' + shape.split('_')[0]
+                if shape == 'straight':
+                    yy, lock = y, False
+                elif half == 'bottom':
+                    yy, lock = (y - 90) % 360 if shape.endswith('left') else y, True
+                else:
+                    yy, lock = y if shape.endswith('left') else (y + 90) % 360, True
+                extra = {}
+                if half == 'top':
+                    extra['x'] = 180
+                if yy:
+                    extra['y'] = yy
+                if lock:
+                    extra['uvlock'] = True
+                stairs[f'facing={facing},half={half},shape={shape}'] = [dict({'model': NS + f'block/people_shingle_stairs{kind}{s}'}, **extra) for s in sfxs]
+    out['blockstates/people_shingle_stairs.json'] = {'variants': stairs}
+    out['blockstates/people_shingle_slab.json'] = {'variants': {
+        'type=bottom': [{'model': NS + f'block/people_shingle_slab{s}'} for s in sfxs],
+        'type=top': [{'model': NS + f'block/people_shingle_slab_top{s}'} for s in sfxs],
+        'type=double': [{'model': NS + f'block/people_{t}'} for t in roofs]}}
+    return out
+
+
 HOUSE_KINDS = ['banister', 'balustrade', 'counter', 'sink', 'range', 'fridge', 'upper', 'hood', 'table', 'kitchen_chair', 'boxes',
                'toilet', 'vanity', 'tub', 'towel_bar', 'bath_mat', 'bed', 'nightstand', 'dresser', 'sofa', 'coffee_table', 'tv',
                'floor_lamp', 'pendant', 'ceiling_light', 'coat_hooks', 'shoe_bench', 'desk', 'desk_chair', 'bookcase', 'workbench',
@@ -2210,6 +3934,8 @@ KINDS = ['chair', 'newel', 'mirror', 'case', 'photo', 'railing', 'mattress', 'of
 STAGES = {'mirror': 2, 'cards': 2, 'runner': 2, 'bucket': 3, 'streak': 2, 'newel': 2}
 KINDS += HOUSE_KINDS
 STAGES.update(HOUSE_STAGES)
+KINDS += REVIEW_KINDS
+STAGES.update(REVIEW_STAGES)
 FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 MAX_STAGE = 3
 # What a visitor carries, by custom model data from 1: the work case, the folded spare chair, the rolled runner.
@@ -2251,6 +3977,7 @@ def files():
         out[f'models/item/people_carried_{kind}.json'] = {'parent': NS + f'block/people/{drawn}', 'display': DISPLAY}
     out['models/item/people_carried.json'] = {'parent': NS + 'item/people_carried_case',
                                               'overrides': [{'predicate': {'custom_model_data': i + 1}, 'model': NS + f'item/people_carried_{kind}'} for i, kind in enumerate(CARRIED)]}
+    out.update(review_files())
     return out
 
 

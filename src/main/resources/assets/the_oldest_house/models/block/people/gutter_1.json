@@ -1,0 +1,558 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "downspout": "the_oldest_house:block/people/downspout",
+    "galvanized": "the_oldest_house:block/people/galvanized",
+    "gloss": "the_oldest_house:block/people/gloss",
+    "gutter": "the_oldest_house:block/people/gutter",
+    "gutter_in": "the_oldest_house:block/people/gutter_in",
+    "particle": "the_oldest_house:block/people/gutter"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        9,
+        14
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gloss",
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#gloss",
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#gloss",
+          "uv": [
+            0,
+            0,
+            2,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#gloss",
+          "uv": [
+            14,
+            0,
+            16,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#gloss",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#gloss",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        10,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gutter",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#gutter",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#gutter",
+          "uv": [
+            8,
+            0,
+            9,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#gutter",
+          "uv": [
+            7,
+            0,
+            8,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#gutter",
+          "uv": [
+            0,
+            7,
+            16,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#gutter",
+          "uv": [
+            0,
+            8,
+            16,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        10,
+        8
+      ],
+      "to": [
+        16,
+        11,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gutter",
+          "uv": [
+            0,
+            5,
+            16,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#gutter",
+          "uv": [
+            0,
+            5,
+            16,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#gutter",
+          "uv": [
+            2,
+            5,
+            8,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#gutter",
+          "uv": [
+            8,
+            5,
+            14,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#gutter_in",
+          "uv": [
+            0,
+            8,
+            16,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#gutter",
+          "uv": [
+            0,
+            2,
+            16,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        10.5,
+        13
+      ],
+      "to": [
+        16,
+        15.5,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gutter",
+          "uv": [
+            0,
+            0.5,
+            16,
+            5.5
+          ]
+        },
+        "south": {
+          "texture": "#gutter",
+          "uv": [
+            0,
+            0.5,
+            16,
+            5.5
+          ]
+        },
+        "east": {
+          "texture": "#gutter",
+          "uv": [
+            2,
+            0.5,
+            3,
+            5.5
+          ]
+        },
+        "west": {
+          "texture": "#gutter",
+          "uv": [
+            13,
+            0.5,
+            14,
+            5.5
+          ]
+        },
+        "up": {
+          "texture": "#gutter",
+          "uv": [
+            0,
+            13,
+            16,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#gutter",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        15.5,
+        8
+      ],
+      "to": [
+        4.5,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#galvanized",
+          "uv": [
+            11.5,
+            0,
+            12.5,
+            0.5
+          ]
+        },
+        "south": {
+          "texture": "#galvanized",
+          "uv": [
+            3.5,
+            0,
+            4.5,
+            0.5
+          ]
+        },
+        "east": {
+          "texture": "#galvanized",
+          "uv": [
+            3,
+            0,
+            8,
+            0.5
+          ]
+        },
+        "west": {
+          "texture": "#galvanized",
+          "uv": [
+            8,
+            0,
+            13,
+            0.5
+          ]
+        },
+        "up": {
+          "texture": "#galvanized",
+          "uv": [
+            3.5,
+            8,
+            4.5,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#galvanized",
+          "uv": [
+            3.5,
+            3,
+            4.5,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        15.5,
+        8
+      ],
+      "to": [
+        12.5,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#galvanized",
+          "uv": [
+            3.5,
+            0,
+            4.5,
+            0.5
+          ]
+        },
+        "south": {
+          "texture": "#galvanized",
+          "uv": [
+            11.5,
+            0,
+            12.5,
+            0.5
+          ]
+        },
+        "east": {
+          "texture": "#galvanized",
+          "uv": [
+            3,
+            0,
+            8,
+            0.5
+          ]
+        },
+        "west": {
+          "texture": "#galvanized",
+          "uv": [
+            8,
+            0,
+            13,
+            0.5
+          ]
+        },
+        "up": {
+          "texture": "#galvanized",
+          "uv": [
+            11.5,
+            8,
+            12.5,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#galvanized",
+          "uv": [
+            11.5,
+            3,
+            12.5,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        4,
+        9.5
+      ],
+      "to": [
+        9.5,
+        10,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#downspout",
+          "uv": [
+            6.5,
+            6,
+            9.5,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#downspout",
+          "uv": [
+            6.5,
+            6,
+            9.5,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#downspout",
+          "uv": [
+            3.5,
+            6,
+            6.5,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#downspout",
+          "uv": [
+            9.5,
+            6,
+            12.5,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#downspout",
+          "uv": [
+            6.5,
+            9.5,
+            9.5,
+            12.5
+          ]
+        },
+        "down": {
+          "texture": "#downspout",
+          "uv": [
+            6.5,
+            3.5,
+            9.5,
+            6.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        0,
+        12.5
+      ],
+      "to": [
+        9.5,
+        5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#downspout",
+          "uv": [
+            6.5,
+            11,
+            9.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#downspout",
+          "uv": [
+            6.5,
+            11,
+            9.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#downspout",
+          "uv": [
+            0,
+            11,
+            3.5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#downspout",
+          "uv": [
+            12.5,
+            11,
+            16.0,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#downspout",
+          "uv": [
+            6.5,
+            12.5,
+            9.5,
+            16.0
+          ]
+        },
+        "down": {
+          "texture": "#downspout",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            3.5
+          ]
+        }
+      }
+    }
+  ]
+}

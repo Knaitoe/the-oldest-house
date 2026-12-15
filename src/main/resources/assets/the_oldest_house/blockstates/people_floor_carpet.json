@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_aa"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_ab"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_ac"
+      },
+      {
+        "model": "the_oldest_house:block/people_floor_carpet_ad"
+      }
+    ]
+  }
+}

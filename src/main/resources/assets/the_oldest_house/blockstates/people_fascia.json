@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/people_fascia"
+      },
+      {
+        "model": "the_oldest_house:block/people_fascia_b"
+      },
+      {
+        "model": "the_oldest_house:block/people_fascia_c"
+      }
+    ]
+  }
+}

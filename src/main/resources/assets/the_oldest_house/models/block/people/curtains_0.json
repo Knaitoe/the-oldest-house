@@ -1,0 +1,326 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "curtain_linen": "the_oldest_house:block/people/curtain_linen",
+    "particle": "the_oldest_house:block/people/curtain_linen"
+  },
+  "elements": [
+    {
+      "from": [
+        -1,
+        0.5,
+        13.75
+      ],
+      "to": [
+        8.25,
+        16,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#curtain_linen",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#curtain_linen",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#curtain_linen",
+          "uv": [
+            1.5,
+            0,
+            2.25,
+            15.5
+          ]
+        },
+        "west": {
+          "texture": "#curtain_linen",
+          "uv": [
+            13.75,
+            0,
+            14.5,
+            15.5
+          ]
+        },
+        "up": {
+          "texture": "#curtain_linen",
+          "uv": [
+            6.75,
+            13.75,
+            16.0,
+            14.5
+          ]
+        },
+        "down": {
+          "texture": "#curtain_linen",
+          "uv": [
+            6.75,
+            1.5,
+            16.0,
+            2.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.75,
+        0.5,
+        13.5
+      ],
+      "to": [
+        17,
+        16,
+        14.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#curtain_linen",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#curtain_linen",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#curtain_linen",
+          "uv": [
+            1.75,
+            0,
+            2.5,
+            15.5
+          ]
+        },
+        "west": {
+          "texture": "#curtain_linen",
+          "uv": [
+            13.5,
+            0,
+            14.25,
+            15.5
+          ]
+        },
+        "up": {
+          "texture": "#curtain_linen",
+          "uv": [
+            6.75,
+            13.5,
+            16.0,
+            14.25
+          ]
+        },
+        "down": {
+          "texture": "#curtain_linen",
+          "uv": [
+            6.75,
+            1.75,
+            16.0,
+            2.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        7.75,
+        16,
+        13.5
+      ],
+      "to": [
+        17,
+        16.02,
+        14.25
+      ],
+      "faces": {
+        "up": {
+          "texture": "#curtain_linen",
+          "uv": [
+            6.75,
+            13.5,
+            16.0,
+            14.25
+          ]
+        },
+        "east": {
+          "texture": "#curtain_linen",
+          "uv": [
+            1.75,
+            0.02,
+            2.5,
+            0
+          ]
+        },
+        "north": {
+          "texture": "#curtain_linen",
+          "uv": [
+            0,
+            0.02065,
+            16,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        7.75,
+        0.48,
+        13.5
+      ],
+      "to": [
+        17,
+        0.5,
+        14.25
+      ],
+      "faces": {
+        "down": {
+          "texture": "#curtain_linen",
+          "uv": [
+            6.75,
+            1.75,
+            16.0,
+            2.5
+          ]
+        },
+        "east": {
+          "texture": "#curtain_linen",
+          "uv": [
+            1.75,
+            15.5,
+            2.5,
+            15.48
+          ]
+        },
+        "north": {
+          "texture": "#curtain_linen",
+          "uv": [
+            0,
+            16,
+            16,
+            15.97935
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        7.75,
+        16,
+        13.5
+      ],
+      "to": [
+        7.75,
+        16.02,
+        13.75
+      ],
+      "faces": {
+        "west": {
+          "texture": "#curtain_linen",
+          "uv": [
+            13.5,
+            0.02,
+            13.75,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        8.25,
+        16,
+        14.25
+      ],
+      "to": [
+        17,
+        16.02,
+        14.25
+      ],
+      "faces": {
+        "south": {
+          "texture": "#curtain_linen",
+          "uv": [
+            0.86486,
+            0.02065,
+            16,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        7.75,
+        0.48,
+        13.5
+      ],
+      "to": [
+        7.75,
+        0.5,
+        13.75
+      ],
+      "faces": {
+        "west": {
+          "texture": "#curtain_linen",
+          "uv": [
+            13.5,
+            15.5,
+            13.75,
+            15.48
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        8.25,
+        0.48,
+        14.25
+      ],
+      "to": [
+        17,
+        0.5,
+        14.25
+      ],
+      "faces": {
+        "south": {
+          "texture": "#curtain_linen",
+          "uv": [
+            0.86486,
+            16,
+            16,
+            15.97935
+          ]
+        }
+      }
+    }
+  ]
+}

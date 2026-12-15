@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/people_wall_tile"
+      },
+      {
+        "model": "the_oldest_house:block/people_wall_tile_b"
+      },
+      {
+        "model": "the_oldest_house:block/people_wall_tile_c"
+      }
+    ]
+  }
+}

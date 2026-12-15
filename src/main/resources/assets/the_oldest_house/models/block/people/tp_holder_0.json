@@ -1,0 +1,216 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "chrome": "the_oldest_house:block/people/chrome",
+    "tp_end": "the_oldest_house:block/people/tp_end",
+    "tp_roll": "the_oldest_house:block/people/tp_roll",
+    "particle": "the_oldest_house:block/people/tp_roll"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        8,
+        13.5
+      ],
+      "to": [
+        4,
+        10,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chrome",
+          "uv": [
+            12,
+            6,
+            13,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#chrome",
+          "uv": [
+            3,
+            6,
+            4,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            6,
+            2.5,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#chrome",
+          "uv": [
+            13.5,
+            6,
+            16.0,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#chrome",
+          "uv": [
+            3,
+            13.5,
+            4,
+            16.0
+          ]
+        },
+        "down": {
+          "texture": "#chrome",
+          "uv": [
+            3,
+            0,
+            4,
+            2.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        8,
+        13.5
+      ],
+      "to": [
+        13,
+        10,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chrome",
+          "uv": [
+            3,
+            6,
+            4,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#chrome",
+          "uv": [
+            12,
+            6,
+            13,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            6,
+            2.5,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#chrome",
+          "uv": [
+            13.5,
+            6,
+            16.0,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#chrome",
+          "uv": [
+            12,
+            13.5,
+            13,
+            16.0
+          ]
+        },
+        "down": {
+          "texture": "#chrome",
+          "uv": [
+            12,
+            0,
+            13,
+            2.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        6.5,
+        10
+      ],
+      "to": [
+        12,
+        11,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tp_roll",
+          "uv": [
+            4,
+            5,
+            12,
+            9.5
+          ]
+        },
+        "south": {
+          "texture": "#tp_roll",
+          "uv": [
+            4,
+            5,
+            12,
+            9.5
+          ]
+        },
+        "east": {
+          "texture": "#tp_end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#tp_end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#tp_roll",
+          "uv": [
+            4,
+            10,
+            12,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#tp_roll",
+          "uv": [
+            4,
+            2,
+            12,
+            6
+          ]
+        }
+      }
+    }
+  ]
+}
