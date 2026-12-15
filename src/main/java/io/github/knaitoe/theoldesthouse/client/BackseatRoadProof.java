@@ -6,6 +6,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.DeerRoadRegistry;
+import io.github.knaitoe.theoldesthouse.labyrinth.DeerRoadScene;
+import io.github.knaitoe.theoldesthouse.labyrinth.StateRouteRegistry;
+import io.github.knaitoe.theoldesthouse.labyrinth.StateRouteScene;
+import net.minecraft.core.BlockPos;
 import java.nio.file.*;
 import java.util.*;
 import net.minecraft.client.*;
@@ -40,6 +45,28 @@ public final class BackseatRoadProof extends Screen {
     }
     @SubscribeEvent public static void start(ClientTickEvent.Post ignored)throws Exception{
         var mc=Minecraft.getInstance();if(Boolean.getBoolean("the_oldest_house.backseatRoadSmoke")&&!launched&&mc.screen!=null&&mc.getOverlay()==null){launched=true;mc.options.guiScale().set(2);mc.resizeDisplay();mc.setScreen(new BackseatRoadProof());}
+    }
+    @Override protected void init(){
+        var road=new DeerRoadScene(BlockPos.ZERO,DeerRoadRegistry.ANCHOR.get().defaultBlockState());
+        var route=new StateRouteScene(BlockPos.ZERO,StateRouteRegistry.ANCHOR.get().defaultBlockState());
+        var truck=new StateRouteScene.Vehicle(1,StateRouteScene.SEMI,0,-12,1.5,0);
+        road.doors=1;
+        for(long base:new long[]{0L,1L<<26}){
+            route.syncedAt=road.doorAt[0]=base;
+            float last=0;
+            for(int i=0;i<=14*8;i++){
+                double t=i/8.0;
+                double x=StateRouteRenderer.x(route,truck,base+t);
+                if(Math.abs(x-(-12+truck.dir()*1.5*Math.min(12,t)))>1e-6)
+                    throw new IllegalStateException("Traffic lost a partial tick at "+t);
+                if(Math.abs(DeerRoadRenderer.swing(road,0,base+t)-Math.min(1,t/6))>1e-6)
+                    throw new IllegalStateException("Car door stalled at "+t);
+                float roll=DeerRoadRenderer.rollWeight(i/8,(i%8)/8F);
+                if(roll<last||roll-last>.015F||i==0&&roll!=0||i==112&&roll!=1)
+                    throw new IllegalStateException("Doe failed to settle at "+t);
+                last=roll;
+            }
+        }
     }
     @Override public void renderBackground(GuiGraphics g,int x,int y,float partial){}
     @Override public void render(GuiGraphics g,int x,int y,float partial){

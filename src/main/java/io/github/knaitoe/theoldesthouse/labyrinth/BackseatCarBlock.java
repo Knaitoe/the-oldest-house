@@ -68,8 +68,11 @@ public final class BackseatCarBlock extends BaseEntityBlock {
         public boolean moving(){return sequenceEnabled&&phase>=REVEAL;}
         /** Shared native movement sample for the rendered body and its actual client-side riding anchor. */
         public static double speed(double tick){double q=Mth.clamp(tick/ACCELERATION_TICKS,0,1);return SPEED*(.02+.98*q*q*q);}
-        public float acceleration(float partial){double age=level==null?syncedAt:level.getGameTime()+partial;return Mth.clamp((clock+(float)Math.min(1,Math.max(0,age-syncedAt)))/ACCELERATION_TICKS,0,1);}
-        public double visualTravel(float partial){double age=level==null?syncedAt:level.getGameTime()+partial;return travel+(sequenceEnabled&&phase==REVEAL?speed(clock)*Math.min(1,Math.max(0,age-syncedAt)):0);}
+        // Subtract the whole ticks first. A float world clock loses every partial tick on older saves.
+        private float sinceSync(float partial){return level==null?0:Math.max(0,(level.getGameTime()-syncedAt)+partial);}
+        public float phaseTime(float partial){return clock+sinceSync(partial);}
+        public float acceleration(float partial){return Mth.clamp((clock+Math.min(1,sinceSync(partial)))/ACCELERATION_TICKS,0,1);}
+        public double visualTravel(float partial){return travel+(sequenceEnabled&&phase==REVEAL?speed(clock)*Math.min(1,sinceSync(partial)):0);}
         /** A scene may arm the crash only with this actual driver's saved House return. */
         public boolean arm(ServerPlayer p){if(!mine(p)||phase>PARKED)return false;var back=LabyrinthData.get(p.server).peekReturn(p.getUUID());if(back==null||p.server.getLevel(back.dimension())==null)return false;sequenceEnabled=true;sync();return true;}
         public boolean board(ServerPlayer p){

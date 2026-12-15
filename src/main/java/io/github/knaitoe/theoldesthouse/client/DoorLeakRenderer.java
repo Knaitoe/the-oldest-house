@@ -80,7 +80,7 @@ public final class DoorLeakRenderer {
         VertexConsumer out = buffers.getBuffer(type);
         pose.pushPose(); pose.translate(-camera.x, -camera.y, -camera.z);
         Matrix4f matrix = pose.last().pose();
-        double time = mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false);
+        double time = (double)mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false);
         float effects = Comfort.effects();
         for (DoorLeaksPayload.Leak leak : DoorLeakClientState.leaks()) {
             BlockState door = mc.level.getBlockState(leak.door());

@@ -23,13 +23,13 @@ public final class TreeTendrilRenderer implements BlockEntityRenderer<TreeTendri
         tip.addOrReplaceChild("right",CubeListBuilder.create().texOffs(0,0).addBox(-.6F,-.6F,0,1.2F,1.2F,5),PartPose.offsetAndRotation(.8F,0,5,.2F,.5F,-.1F));
         return LayerDefinition.create(mesh,32,32);
     }
-    public void renderAt(float age,int seed,net.minecraft.core.Direction facing,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
-        root.getAllParts().forEach(ModelPart::resetPose);float pulse=(float)Math.sin(age*.045F+seed*.71F);
-        tip.xRot=pulse*.045F;tip.yRot=(float)Math.sin(age*.026F+seed)*.06F;left.yRot-=pulse*.08F;right.xRot+=pulse*.06F;
+    public void renderAt(double age,int seed,net.minecraft.core.Direction facing,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
+        root.getAllParts().forEach(ModelPart::resetPose);float pulse=(float)Math.sin(age*.045+seed*.71);
+        tip.xRot=pulse*.045F;tip.yRot=(float)Math.sin(age*.026+seed)*.06F;left.yRot-=pulse*.08F;right.xRot+=pulse*.06F;
         pose.pushPose();pose.translate(.5,.5,.5);pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
         root.render(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(BARK)),light,overlay);pose.popPose();
     }
     @Override public void render(TreeTendrilBlockEntity e,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
-        float age=e.getLevel()==null?partial:e.getLevel().getGameTime()+partial;renderAt(age,e.getBlockPos().hashCode(),e.getBlockState().getValue(TreeTendrilBlock.FACING),pose,buffers,light,overlay);
+        double age=e.getLevel()==null?partial:(double)e.getLevel().getGameTime()+partial;renderAt(age,e.getBlockPos().hashCode(),e.getBlockState().getValue(TreeTendrilBlock.FACING),pose,buffers,light,overlay);
     }
 }

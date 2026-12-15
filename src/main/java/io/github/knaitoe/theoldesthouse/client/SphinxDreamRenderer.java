@@ -407,7 +407,7 @@ public final class SphinxDreamRenderer extends EntityRenderer<SphinxDreamEntity>
     /** Picture pixels to head pixels: the picture's left is her right (+x), seen from in front. */
     static float px(float p){return (.5F-p/288F)*FACE_W;}
     static float py(float p){return FACE_Y+(.5F-p/240F)*FACE_H;}
-    static float clientTime(){var mc=Minecraft.getInstance();return mc.level==null?0:mc.level.getGameTime()+mc.getTimer().getGameTimeDeltaPartialTick(false);}
+    static double clientTime(){var mc=Minecraft.getInstance();return mc.level==null?0:(double)mc.level.getGameTime()+mc.getTimer().getGameTimeDeltaPartialTick(false);}
     static float blink(float now){float phase=now%151;return phase<8?Mth.sin((float)Math.PI*phase/8):0;}
     /** The camera, in the pose's current frame; null if the frame cannot be inverted. */
     static Vector3f camera(PoseStack pose){var inv=new Matrix4f(pose.last().pose());if(Math.abs(inv.determinant())<1e-12)return null;inv.invert();return inv.transformPosition(new Vector3f());}

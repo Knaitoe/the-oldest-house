@@ -24,6 +24,19 @@ public final class NightclubVisualProof extends Screen {
     public NightclubVisualProof(){super(Component.literal("Nightclub — native materials, cast and motion"));}
     @Override protected void init(){
         var mc=Minecraft.getInstance();
+        var actor=new NightclubRenderers.CastModel(mc.getEntityModels().bakeLayer(NightclubRenderers.CAST));
+        var wrist=actor.rightArm.getChild("elbow").getChild("wrist");
+        for(int slot=0;slot<=Nightclub.DANCERS;slot++)for(int i=0;i<40;i++){
+            float time=i*.5F;
+            actor.preview(slot,time,0);
+            float neck=actor.head.y,arm=actor.leftArm.xRot;
+            actor.preview(slot,time,.00001F);
+            if(Math.abs(neck-actor.head.y)>.001F||Math.abs(arm-actor.leftArm.xRot)>.001F)
+                throw new IllegalStateException("The dance snaps when the music starts to fade for "+slot);
+            actor.preview(slot,time,1);
+            if(Math.abs(wrist.yRot)>.0001F||Math.abs(wrist.xRot-.23F)>.0001F||Math.abs(actor.head.z-actor.body.z)>.0001F)
+                throw new IllegalStateException("The wrist or neck kept the beat in silence for "+slot);
+        }
         for(int style=0;style<NightclubRenderers.LOOKS;style++)for(int face=0;face<3;face++)try(var stream=mc.getResourceManager().getResource(NightclubRenderers.skin(style,face)).orElseThrow().open();var image=NativeImage.read(stream)){
             if(image.getWidth()!=image.getHeight()*2)throw new IllegalStateException("Unfitted club atlas "+style);
         }catch(java.io.IOException ex){throw new java.io.UncheckedIOException(ex);}

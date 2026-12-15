@@ -44,6 +44,6 @@ public final class SphinxFaceBlock extends Block implements EntityBlock {
     public static final class Face extends BlockEntity {
         public Face(BlockPos pos,BlockState s){super(PuzzleRegistry.SPHINX_FACE_BE.get(),pos,s);}
         // Client-side only: the rise, and each eye's gaze across and up the face.
-        public boolean seen,lastShown;public float changedAt;public final float[] gaze=new float[4];public float gazeAt=-1;
+        public boolean seen,lastShown;public double changedAt;public final float[] gaze=new float[4];public double gazeAt=-1;
     }
 }

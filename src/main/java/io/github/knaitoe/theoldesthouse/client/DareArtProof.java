@@ -42,6 +42,22 @@ public final class DareArtProof extends Screen {
     @SubscribeEvent public static void start(ClientTickEvent.Post ignored){
         var mc=Minecraft.getInstance();if(Boolean.getBoolean("the_oldest_house.dareSmoke")&&!launched&&mc.screen!=null&&mc.getOverlay()==null){launched=true;mc.options.guiScale().set(2);mc.resizeDisplay();mc.setScreen(new DareArtProof());}
     }
+    @Override protected void init(){
+        // Play the same syllables in a new world and one in which a float clock skips eight ticks.
+        int[] frames=new int[241];
+        try{
+            for(long base:new long[]{0L,1L<<26}){
+                SphinxMouth.speak(base,60);
+                for(int i=0;i<frames.length;i++){
+                    int jaw=SphinxMouth.frame(base+i*.25);
+                    if(base==0)frames[i]=jaw;
+                    if(jaw!=frames[i])throw new IllegalStateException("Sphinx speech lost its rhythm at sample "+i);
+                }
+            }
+            if(frames[0]!=0||frames[240]!=0||Arrays.stream(frames).max().orElseThrow()<2)
+                throw new IllegalStateException("The Sphinx must open her jaw and settle after the line");
+        }finally{SphinxMouth.clear();}
+    }
     @Override public void renderBackground(GuiGraphics g,int x,int y,float partial){}
     private static int[][] steve()throws Exception{
         try(var in=Minecraft.getInstance().getResourceManager().open(DefaultPlayerSkin.getDefaultTexture());var image=NativeImage.read(in)){

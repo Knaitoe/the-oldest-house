@@ -19,7 +19,7 @@ public final class ServiceFittingRenderer implements BlockEntityRenderer<Service
  public static final ResourceLocation ATLAS=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/block/details/atlas.png");
  public ServiceFittingRenderer(BlockEntityRendererProvider.Context c){}
  @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers e){e.registerBlockEntityRenderer(LiteraryRegistry.DETAIL_ENTITY.get(),ServiceFittingRenderer::new);}
- @Override public void render(ServiceFittingEntity be,float partial,PoseStack p,MultiBufferSource buffers,int light,int overlay){draw(be.getBlockState(),be.getLevel()==null?0:be.getLevel().getGameTime()+partial,p,buffers,light,overlay);}
+ @Override public void render(ServiceFittingEntity be,float partial,PoseStack p,MultiBufferSource buffers,int light,int overlay){draw(be.getBlockState(),be.getLevel()==null?0:(double)be.getLevel().getGameTime()+partial,p,buffers,light,overlay);}
  public static void draw(BlockState s,double clock,PoseStack p,MultiBufferSource buffers,int light,int overlay){
   p.pushPose();p.translate(.5,0,.5);p.mulPose(Axis.YP.rotationDegrees(-90*VignetteHandlingBlock.turns(s.getValue(ServiceFittingBlock.FACING))));p.translate(-.5,0,-.5);
   if(s.getValue(ServiceFittingBlock.KIND)==ServiceFittingBlock.Kind.ROACH){double t=clock*.018;p.translate(.18*Math.sin(t),0,.22*Math.sin(t*2));p.translate(.5,0,.5);p.mulPose(Axis.YP.rotation((float)Math.atan2(-.18*Math.cos(t),-.44*Math.cos(t*2))));p.translate(-.5,0,-.5);}

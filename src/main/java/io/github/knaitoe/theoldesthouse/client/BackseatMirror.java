@@ -31,8 +31,7 @@ public final class BackseatMirror {
     static BackseatStowawayModel body(){if(body==null)body=new BackseatStowawayModel(Minecraft.getInstance().getEntityModels().bakeLayer(BackseatStowawayModel.LAYER));return body;}
     public static float rise(BackseatCarBlock.Car car,float partial){
         if(car.phase<BackseatCarBlock.Car.REVEAL)return 0;if(car.phase>BackseatCarBlock.Car.REVEAL)return 1;
-        float age=car.getLevel()==null?0:car.getLevel().getGameTime()+partial;
-        return Math.min(1,(car.clock+Math.max(0,age-car.syncedAt))/4F);
+        return Math.min(1,car.phaseTime(partial)/4F);
     }
     @SubscribeEvent public static void frame(RenderLevelStageEvent event){
         if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_LEVEL)return;

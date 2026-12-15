@@ -32,9 +32,11 @@ public final class DeerRoadClient {
     @SubscribeEvent public static void frame(RenderFrameEvent.Pre ignored){
         var mc=Minecraft.getInstance();if(mc.player==null||!(mc.player.getVehicle() instanceof DeerRoadSeat seat))return;
         var s=seat.scene();if(s==null||s.car!=DeerRoadScene.DRIVE&&s.car!=DeerRoadScene.SKID)return;
-        float partial=mc.getTimer().getGameTimeDeltaPartialTick(false);float f=net.minecraft.util.Mth.clamp(mc.level.getGameTime()+partial-s.syncedAt,0,1);
+        float partial=mc.getTimer().getGameTimeDeltaPartialTick(false);float f=s.frameFraction(partial);
         var b=s.base();double x=b.getX()+net.minecraft.util.Mth.lerp(f,s.pCarX,s.carX),z=b.getZ()+net.minecraft.util.Mth.lerp(f,s.pCarZ,s.carZ),y=b.getY();
         seat.setPos(x,y,z);seat.xo=x;seat.yo=y;seat.zo=z;
-        var at=new net.minecraft.world.phys.Vec3(x,y,z).add(seat.offset());mc.player.setPos(at);mc.player.xo=at.x;mc.player.yo=at.y;mc.player.zo=at.z;
+        float yaw=net.minecraft.util.Mth.lerp(f,s.pCarYaw,s.carYaw);
+        var at=new net.minecraft.world.phys.Vec3(x,y,z).add(seat.offset().yRot(-yaw*net.minecraft.util.Mth.DEG_TO_RAD));
+        mc.player.setPos(at);mc.player.xo=at.x;mc.player.yo=at.y;mc.player.zo=at.z;
     }
 }

@@ -38,6 +38,12 @@ public final class DeerRoadScene extends BlockEntity {
     public int emptyTicks;
     /** Client only: where the moving things were at the previous update, for smooth drawing between updates. */
     public double pCarX,pCarZ,pDoeX,pDoeZ,pDoeY,pVanX,pVanZ;public float pCarYaw,pDoeYaw;public long syncedAt;
+    private boolean receivedFrame;
+    /** Both the riding camera and the drawn car use the same fraction of the last update. */
+    public float frameFraction(float partial){
+        if(level==null||!receivedFrame)return 1;
+        return net.minecraft.util.Mth.clamp((level.getGameTime()-syncedAt)+partial,0,1);
+    }
     public DeerRoadScene(BlockPos at,BlockState state){super(DeerRoadRegistry.SCENE.get(),at,state);}
     public BlockPos base(){return worldPosition.subtract(DeerRoadSite.ANCHOR);}
     /** The stopped car's root cell, relative to the base. */
@@ -69,6 +75,7 @@ public final class DeerRoadScene extends BlockEntity {
     }
     @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider r){
         super.loadAdditional(t,r);
+        int oldDoe=doe,oldVan=van;
         if(level!=null&&level.isClientSide){pCarX=carX;pCarZ=carZ;pCarYaw=carYaw;pDoeX=doeX;pDoeZ=doeZ;pDoeY=doeY;pDoeYaw=doeYaw;pVanX=vanX;pVanZ=vanZ;syncedAt=level.getGameTime();}
         car=t.getInt("Car");story=t.getInt("Story");clock=t.getInt("Clock");carClock=t.getInt("CarClock");response=t.getInt("Response");shift=t.getInt("Shift");finalZ=t.getInt("FinalZ");
         if(t.contains("CarX")){carX=t.getDouble("CarX");carZ=t.getDouble("CarZ");}speed=t.getDouble("Speed");carYaw=t.getFloat("CarYaw");
@@ -79,7 +86,13 @@ public final class DeerRoadScene extends BlockEntity {
         first=uuid(t,"First");second=uuid(t,"Second");driverSeat=uuid(t,"DriverSeat");passengerSeat=uuid(t,"PassengerSeat");
         party.clear();partySeen.clear();for(var e:t.getList("Party",Tag.TAG_COMPOUND)){var c=(CompoundTag)e;if(c.hasUUID("Id")){party.add(c.getUUID("Id"));partySeen.put(c.getUUID("Id"),c.getLong("Seen"));}}
         emptyTicks=t.getInt("Empty");
-        if(level!=null&&level.isClientSide&&car!=DRIVE&&car!=SKID){pCarX=carX;pCarZ=carZ;pCarYaw=carYaw;}
+        if(level!=null&&level.isClientSide){
+            // Never interpolate a first sighting from the origin or from a previous pass down the road.
+            if(!receivedFrame||car!=DRIVE&&car!=SKID){pCarX=carX;pCarZ=carZ;pCarYaw=carYaw;}
+            if(!receivedFrame||oldDoe==DOE_HIDDEN){pDoeX=doeX;pDoeZ=doeZ;pDoeY=doeY;pDoeYaw=doeYaw;}
+            if(!receivedFrame||oldVan==VAN_NONE){pVanX=vanX;pVanZ=vanZ;}
+            receivedFrame=true;
+        }
     }
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider r){var t=new CompoundTag();saveAdditional(t,r);t.remove("Party");return t;}
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return ClientboundBlockEntityDataPacket.create(this);}

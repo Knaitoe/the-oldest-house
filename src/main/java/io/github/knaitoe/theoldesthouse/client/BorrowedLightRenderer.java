@@ -28,7 +28,7 @@ public final class BorrowedLightRenderer implements BlockEntityRenderer<Borrowed
     @Override public void render(BorrowedLightBlock.Beam beam,float partial,PoseStack pose,MultiBufferSource out,int light,int overlay){
         var points=beam.points();if(points.size()<2)return;
         var origin=Vec3.atLowerCornerOf(beam.getBlockPos());var path=new java.util.ArrayList<Vec3>();for(var at:points)path.add(Vec3.atCenterOf(at).subtract(origin));
-        draw(pose,out,path,beam.getLevel()==null?0:(beam.getLevel().getGameTime()+partial)*.02F);
+        draw(pose,out,path,beam.getLevel()==null?0:(Math.floorMod(beam.getLevel().getGameTime(),50)+partial)*.02F);
     }
     /** The beam along block centres, relative to the pose: from the lamp, through each turn, to what stopped it. */
     static void draw(PoseStack pose,MultiBufferSource out,java.util.List<Vec3> points,float time){

@@ -39,7 +39,7 @@ public final class StateRouteClient {
     /** How hard the wind off passing trailers is shaking this reader now: 0 to 1. */
     static float shudder(float partial){
         var mc=Minecraft.getInstance();var s=scene();if(s==null||mc.player==null||s.mode!=StateRouteScene.FAST)return 0;
-        var r=mc.player.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(s.base()));float now=mc.level.getGameTime()+partial;float amount=0;
+        var r=mc.player.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(s.base()));double now=(double)mc.level.getGameTime()+partial;float amount=0;
         for(var v:s.traffic){if(v.kind!=StateRouteScene.SEMI&&v.kind!=StateRouteScene.CAR)continue;double x=StateRouteRenderer.x(s,v,now);
             double dx=Math.abs(r.x-x)-v.length()/2,dz=Math.abs(r.z-StateRouteSite.LANE_Z[v.lane])-1.2;if(dx>2||dz>3)continue;
             float near=(float)(1-Math.max(0,dz)/3)*(float)(1-Math.max(0,dx)/2);amount=Math.max(amount,near*(v.kind==StateRouteScene.SEMI?1:.35F));}

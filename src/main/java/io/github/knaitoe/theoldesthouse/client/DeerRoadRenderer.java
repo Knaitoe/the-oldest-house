@@ -35,7 +35,9 @@ public final class DeerRoadRenderer implements BlockEntityRenderer<DeerRoadScene
     @Override public boolean shouldRenderOffScreen(DeerRoadScene s){return true;}
     @Override public AABB getRenderBoundingBox(DeerRoadScene s){var b=s.base();return new AABB(b.getX()+DeerRoadSite.WEST,b.getY()-3,b.getZ()+DeerRoadSite.FAR,b.getX()+DeerRoadSite.EAST,b.getY()+8,b.getZ()+4);}
     @Override public void render(DeerRoadScene s,float partial,PoseStack p,MultiBufferSource out,int light,int overlay){
-        if(s.getLevel()==null)return;float now=s.getLevel().getGameTime()+partial;float f=Mth.clamp(now-s.syncedAt,0,1);
+        if(s.getLevel()==null)return;
+        double now=(double)s.getLevel().getGameTime()+partial;
+        float f=s.frameFraction(partial);
         var a=DeerRoadSite.ANCHOR;
         // The car.
         double cx=Mth.lerp(f,s.pCarX,s.carX),cz=Mth.lerp(f,s.pCarZ,s.carZ);float yaw=Mth.lerp(f,s.pCarYaw,s.carYaw);
@@ -43,9 +45,9 @@ public final class DeerRoadRenderer implements BlockEntityRenderer<DeerRoadScene
         p.pushPose();p.translate(cx-a.getX(),-a.getY(),cz-a.getZ());p.mulPose(Axis.YP.rotationDegrees(-yaw));car(s,p,out,at,overlay,now);p.popPose();
         // The doe.
         if(s.doe!=DeerRoadScene.DOE_HIDDEN){
-            double dx=Mth.lerp(f,s.pDoeX,s.doeX),dz=Mth.lerp(f,s.pDoeZ,s.doeZ),dy=Mth.lerp(f,s.pDoeY,s.doeY);float dyaw=s.doe==DeerRoadScene.DOE_THROWN?s.doeYaw+31*f:s.doeYaw;
+            double dx=Mth.lerp(f,s.pDoeX,s.doeX),dz=Mth.lerp(f,s.pDoeZ,s.doeZ),dy=Mth.lerp(f,s.pDoeY,s.doeY);float dyaw=Mth.rotLerp(f,s.pDoeYaw,s.doeYaw);
             int dl=net.minecraft.client.renderer.LevelRenderer.getLightColor(s.getLevel(),s.base().offset((int)Math.floor(dx),1,(int)Math.floor(dz)));
-            p.pushPose();p.translate(dx-a.getX(),dy-a.getY(),dz-a.getZ());p.mulPose(Axis.YP.rotationDegrees(-dyaw));doe(s,p,out,dl,overlay,now);p.popPose();
+            p.pushPose();p.translate(dx-a.getX(),dy-a.getY(),dz-a.getZ());p.mulPose(Axis.YP.rotationDegrees(-dyaw));doe(s,p,out,dl,overlay,now,f);p.popPose();
         }
         // The next vehicle.
         if(s.van!=DeerRoadScene.VAN_NONE){
@@ -54,8 +56,8 @@ public final class DeerRoadRenderer implements BlockEntityRenderer<DeerRoadScene
             p.pushPose();p.translate(vx-a.getX(),-a.getY(),vz-a.getZ());van(p,out,vl,overlay);p.popPose();
         }
     }
-    static float swing(DeerRoadScene s,int door,float now){float t=Mth.clamp((now-s.doorAt[door])/6F,0,1);return s.open(door)?t:1-t;}
-    private static void car(DeerRoadScene s,PoseStack p,MultiBufferSource out,int light,int overlay,float now){
+    static float swing(DeerRoadScene s,int door,double now){float t=Mth.clamp((float)(now-s.doorAt[door])/6F,0,1);return s.open(door)?t:1-t;}
+    private static void car(DeerRoadScene s,PoseStack p,MultiBufferSource out,int light,int overlay,double now){
         for(var b:DeerCarMesh.SHELL)box(p,out,b,light,overlay);
         for(var b:s.bench==0?DeerCarMesh.BENCH_WHOLE:s.bench==1?DeerCarMesh.BENCH_PUSHED:DeerCarMesh.BENCH_SPLIT)box(p,out,b,light,overlay);
         for(var b:DeerCarMesh.WHEEL)box(p,out,b,light,overlay);
@@ -64,7 +66,7 @@ public final class DeerRoadRenderer implements BlockEntityRenderer<DeerRoadScene
             p.pushPose();p.translate(d.hingeX()/16,0,d.hingeZ()/16);p.mulPose(Axis.YP.rotationDegrees(d.out()*90*open));p.translate(-d.hingeX()/16,0,-d.hingeZ()/16);
             for(var b:d.boxes())box(p,out,b,light,overlay);p.popPose();
         }
-        float boot=Mth.clamp((now-s.bootAt)/8F,0,1);boot=s.boot?boot:1-boot;
+        float boot=Mth.clamp((float)(now-s.bootAt)/8F,0,1);boot=s.boot?boot:1-boot;
         p.pushPose();p.translate(0,20/16F,30/16F);p.mulPose(Axis.XP.rotationDegrees(boot*70));p.translate(0,-20/16F,-30/16F);for(var b:DeerCarMesh.BOOT_LID)box(p,out,b,light,overlay);p.popPose();
         if(s.boot&&!s.triangleTaken){box(p,out,new DeerCarMesh.Box(-6,11,31,6,14,36,"triangle_case"),light,overlay);}
         // The rear belt: hanging loose over the empty seat, then drawn across it, a tooth at a time.
@@ -77,12 +79,22 @@ public final class DeerRoadRenderer implements BlockEntityRenderer<DeerRoadScene
         for(var b:DeerCarMesh.HAZARDS)box(p,out,b,blink?bright:light,overlay);
         if(s.doors!=0)box(p,out,DeerCarMesh.DOME,bright,overlay);
     }
-    private static void doe(DeerRoadScene s,PoseStack p,MultiBufferSource out,int light,int overlay,float now){
+    // The skid clock starts at impact. Roll onto the flank once, finishing at the road pose.
+    static float rollWeight(int skidTick,float fraction){
+        float t=Mth.clamp((skidTick+fraction)/14F,0,1);
+        return t*t*(3-2*t);
+    }
+    private static void doe(DeerRoadScene s,PoseStack p,MultiBufferSource out,int light,int overlay,double now,float fraction){
         boolean lying=s.doe>=DeerRoadScene.DOE_LYING;
-        if(lying||s.doe==DeerRoadScene.DOE_THROWN){p.translate(0,5/16F,0);p.mulPose(Axis.ZP.rotationDegrees(lying?90:Mth.sin(now*.7F)*80));p.translate(0,-11/16F,0);}
-        float step=s.doe==DeerRoadScene.DOE_STEP?Mth.sin(now*.6F)*25:0;
+        float roll=lying?1:s.doe==DeerRoadScene.DOE_THROWN?rollWeight(s.carClock,fraction):0;
+        if(roll>0){
+            p.translate(0,(11-6*roll)/16F,0);
+            p.mulPose(Axis.ZP.rotationDegrees(90*roll));
+            p.translate(0,-11/16F,0);
+        }
+        float step=s.doe==DeerRoadScene.DOE_STEP?(float)Math.sin(now*.6)*25:0;
         // The belly moves in little starts before she comes out, then lies open.
-        float twitch=s.story<=DeerRoadScene.BIRTH1&&s.stopped()&&((int)now%17<3)?1.2F:0;
+        float twitch=s.story<=DeerRoadScene.BIRTH1&&s.stopped()&&((long)now%17<3)?1.2F:0;
         box(p,out,new DeerCarMesh.Box(-5,14,-9,5,23,9,"fur"),light,overlay);
         box(p,out,new DeerCarMesh.Box(-6-twitch*.4F,11-twitch,-6,6+twitch*.4F,16,6,"fur_belly"),light,overlay);
         if(s.doe==DeerRoadScene.DOE_OPEN||s.stopped()&&s.story>DeerRoadScene.BIRTH1)box(p,out,new DeerCarMesh.Box(-4,10.9F,-4,4,11.4F,4,"wound"),light,overlay);
@@ -91,7 +103,7 @@ public final class DeerRoadRenderer implements BlockEntityRenderer<DeerRoadScene
         box(p,out,new DeerCarMesh.Box(-3.5F,29,-15,-1.5F,33,-14,"fur"),light,overlay);box(p,out,new DeerCarMesh.Box(1.5F,29,-15,3.5F,33,-14,"fur"),light,overlay);
         box(p,out,new DeerCarMesh.Box(-1.5F,18,9,1.5F,23,11,"fur_belly"),light,overlay);
         for(int i=0;i<4;i++){float x=i%2==0?-4:2,z=i<2?-7:5,rot=(i==0||i==3?step:-step);
-            p.pushPose();p.translate((x+1)/16F,14/16F,(z+1)/16F);p.mulPose(Axis.XP.rotationDegrees(lying?(i<2?-25:25):rot));p.translate(-(x+1)/16F,-14/16F,-(z+1)/16F);
+            p.pushPose();p.translate((x+1)/16F,14/16F,(z+1)/16F);p.mulPose(Axis.XP.rotationDegrees(Mth.lerp(roll,rot,i<2?-25F:25F)));p.translate(-(x+1)/16F,-14/16F,-(z+1)/16F);
             box(p,out,new DeerCarMesh.Box(x,0,z,x+2,14,z+2,"fur"),light,overlay);p.popPose();}
         if(!lying)box(p,out,new DeerCarMesh.Box(-2,28,-20.1F,2,29,-20,"eyeshine"),LightTexture.FULL_BRIGHT,overlay);
     }

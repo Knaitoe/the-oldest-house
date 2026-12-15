@@ -55,7 +55,7 @@ public final class SphinxFaceRenderer implements BlockEntityRenderer<SphinxFaceB
     @Override public void render(SphinxFaceBlock.Face face,float partial,PoseStack pose,MultiBufferSource out,int light,int overlay){
         var level=face.getLevel();if(level==null)return;
         boolean shown=face.getBlockState().getValue(SphinxFaceBlock.SHOWN);
-        float now=level.getGameTime()+partial;
+        double now=(double)level.getGameTime()+partial;
         float a=risen(face,shown,now);if(a<=.002F)return;
         // Positions are worked out relative to the room's base, then moved into this block's frame.
         var base=Vec3.atLowerCornerOf(face.getBlockPos().subtract(Sphinx.FACE));var corner=Vec3.atLowerCornerOf(face.getBlockPos());
@@ -103,12 +103,12 @@ public final class SphinxFaceRenderer implements BlockEntityRenderer<SphinxFaceB
         }
     }
     /** How far her face has risen, 0 to 1, easing from wherever it was when she started or stopped looking. */
-    static float risen(SphinxFaceBlock.Face face,boolean shown,float now){
+    static float risen(SphinxFaceBlock.Face face,boolean shown,double now){
         if(!face.seen){face.seen=true;face.lastShown=shown;face.changedAt=now-RISE;}
         if(shown!=face.lastShown){float cur=at(face.lastShown,face.changedAt,now);face.lastShown=shown;face.changedAt=shown?now-cur*RISE:now-(1-cur)*RISE;}
         float t=at(shown,face.changedAt,now);return t*t*(3-2*t);
     }
-    private static float at(boolean shown,float since,float now){float t=Mth.clamp((now-since)/RISE,0,1);return shown?t:1-t;}
+    private static float at(boolean shown,double since,double now){float t=Mth.clamp((float)(now-since)/RISE,0,1);return shown?t:1-t;}
     /** The reader she looks at: whoever is nearest the middle of the hall below her, as the server reckons it. */
     static Player nearest(net.minecraft.world.level.Level level,Vec3 base){
         double cx=base.x+.5,cz=base.z+Sphinx.DOOR_Z+1+2.5;Player best=null;double d=Double.MAX_VALUE;
@@ -120,14 +120,14 @@ public final class SphinxFaceRenderer implements BlockEntityRenderer<SphinxFaceB
         return best;
     }
     /** Turns eye k toward the reader (relative to the eye), smoothly; with nobody there she looks down the middle of the hall. */
-    static void gaze(SphinxFaceBlock.Face face,int k,Vec3 d,Vec3 right,Vec3 up,Vec3 n,float now){
+    static void gaze(SphinxFaceBlock.Face face,int k,Vec3 d,Vec3 right,Vec3 up,Vec3 n,double now){
         double gx=0,gy=-TURN_Y*.8;
         if(d!=null&&d.lengthSqr()>1e-4){double len=d.length();gx=Mth.clamp(d.dot(right)/len*1.6,-TURN_X,TURN_X);gy=Mth.clamp(d.dot(up)/len*1.3,-TURN_Y,TURN_Y);}
-        float dt=face.gazeAt<0?100:Math.max(0,now-face.gazeAt);float f=(float)(1-Math.exp(-dt*.3));
+        double dt=face.gazeAt<0?100:Math.max(0,now-face.gazeAt);float f=(float)(1-Math.exp(-dt*.3));
         face.gaze[k*2]+=(float)((gx-face.gaze[k*2])*f);face.gaze[k*2+1]+=(float)((gy-face.gaze[k*2+1])*f);
     }
     /** Every seven or so seconds she blinks, both eyes together, quickly. */
-    static float blink(SphinxFaceBlock.Face face,float now){
+    static float blink(SphinxFaceBlock.Face face,double now){
         long seed=face.getBlockPos().asLong();float phase=(float)((now+Math.floorMod(seed,97))%143);
         return phase<8?Mth.sin((float)Math.PI*phase/8):0;
     }

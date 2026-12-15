@@ -106,7 +106,7 @@ public final class GoatmanChildModel extends HumanoidModel<GoatmanChild> {
         HumanoidMotion.reset(this);young=false;float fold=windowFold(progress),lean=1.43F*fold;
         float pull=ease(.38F,.61F,progress)*(1-ease(.61F,.85F,progress));
         float leg=-1.3F*fold,knee=2.8F*fold;
-        leftLeg.y=rightLeg.y=24-6*Mth.cos(leg)-6*Mth.cos(leg+knee);leftLeg.z=rightLeg.z=10*fold;
+        leftLeg.z=rightLeg.z=10*fold;
         leftLeg.xRot=leg+.12F*pull;rightLeg.xRot=leg-.12F*pull;leftKnee.xRot=knee-.12F*pull;rightKnee.xRot=knee+.12F*pull;
         body.xRot=lean;body.zRot=.035F*Mth.sin(progress*Mth.PI)*fold;
         head.xRot=-lean-.55F*fold;head.yRot=.08F*Mth.sin(progress*Mth.PI*2)*fold;
@@ -126,10 +126,11 @@ public final class GoatmanChildModel extends HumanoidModel<GoatmanChild> {
                 p.setPos(Mth.lerp(t,from.x,p.x),Mth.lerp(t,from.y,p.y),Mth.lerp(t,from.z,p.z));
                 p.xRot=Mth.lerp(t,from.xRot,p.xRot);p.yRot=Mth.lerp(t,from.yRot,p.yRot);p.zRot=Mth.lerp(t,from.zRot,p.zRot);
             }
-            // With the two angles changing, a linear interpolation of hip height would bury the shoes.
-            leftLeg.y=24-6*Mth.cos(leftLeg.xRot)-6*Mth.cos(leftLeg.xRot+leftKnee.xRot);
-            rightLeg.y=24-6*Mth.cos(rightLeg.xRot)-6*Mth.cos(rightLeg.xRot+rightKnee.xRot);
         }
+        // The pull offsets the knees on opposite beats. Solve each hip from its own angles
+        // on both sides of the landing blend so the shoes never jump at the handoff.
+        leftLeg.y=24-6*Mth.cos(leftLeg.xRot)-6*Mth.cos(leftLeg.xRot+leftKnee.xRot);
+        rightLeg.y=24-6*Mth.cos(rightLeg.xRot)-6*Mth.cos(rightLeg.xRot+rightKnee.xRot);
         HumanoidMotion.connect(this);
     }
     private ModelPart[] joints(){return new ModelPart[]{head,body,leftArm,rightArm,leftLeg,rightLeg,leftElbow,rightElbow,leftKnee,rightKnee};}

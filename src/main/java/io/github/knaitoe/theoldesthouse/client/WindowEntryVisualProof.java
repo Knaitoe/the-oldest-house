@@ -34,6 +34,10 @@ public final class WindowEntryVisualProof extends Screen {
         var mc=Minecraft.getInstance();var model=new GoatmanChildModel(mc.getEntityModels().bakeLayer(GoatmanChildModel.LAYER));
         for(int i=0;i<=100;i++){
             model.windowPose(i/100F);
+            for(boolean left:new boolean[]{false,true}){
+                var foot=tip(left?model.leftLeg:model.rightLeg,left?model.leftKnee:model.rightKnee);
+                if(Math.abs(foot.y-1.5F)>.0002F)throw new IllegalStateException("Window shoe left the root at "+i+": "+foot);
+            }
             for(var part:new net.minecraft.client.model.geom.ModelPart[]{model.head,model.body,model.rightArm,model.leftArm,model.rightLeg,model.leftLeg,model.rightElbow,model.leftElbow,model.rightKnee,model.leftKnee})
                 if(!Float.isFinite(part.xRot+part.yRot+part.zRot+part.x+part.y+part.z))throw new IllegalStateException("Non-finite window joint at "+i);
         }

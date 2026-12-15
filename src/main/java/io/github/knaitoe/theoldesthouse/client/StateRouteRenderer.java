@@ -43,12 +43,12 @@ public final class StateRouteRenderer implements BlockEntityRenderer<StateRouteS
     @Override public boolean shouldRenderOffScreen(StateRouteScene s){return true;}
     @Override public AABB getRenderBoundingBox(StateRouteScene s){var b=s.base();return new AABB(b.getX()+StateRouteSite.WEST-14,b.getY()-3,b.getZ()+StateRouteSite.FAR,b.getX()+StateRouteSite.EAST+14,b.getY()+8,b.getZ()+2);}
     /** Where a vehicle is now: its last synced place carried on at its speed (never more than a short way past the update). */
-    static double x(StateRouteScene s,StateRouteScene.Vehicle v,float now){
+    static double x(StateRouteScene s,StateRouteScene.Vehicle v,double now){
         if(s.mode==StateRouteScene.DARK)return v.x;
         return v.x+v.dir()*v.speed*Mth.clamp(now-s.syncedAt,0,12);
     }
     @Override public void render(StateRouteScene s,float partial,PoseStack p,MultiBufferSource out,int light,int overlay){
-        if(s.getLevel()==null)return;float now=s.getLevel().getGameTime()+partial;var a=StateRouteSite.ANCHOR;boolean lit=s.mode!=StateRouteScene.DARK;
+        if(s.getLevel()==null)return;double now=(double)s.getLevel().getGameTime()+partial;var a=StateRouteSite.ANCHOR;boolean lit=s.mode!=StateRouteScene.DARK;
         var mc=Minecraft.getInstance();var me=mc.player;
         for(var v:s.traffic){
             double vx=x(s,v,now),vz=StateRouteSite.LANE_Z[v.lane];
@@ -62,10 +62,10 @@ public final class StateRouteRenderer implements BlockEntityRenderer<StateRouteS
             }
             p.popPose();
         }
-        for(var w:s.wrecks)wreck(s,w,p,out,overlay,now);
+        for(var w:s.wrecks)wreck(s,w,p,out,overlay);
         // The shine of a semi still behind the hedge, sliding down the wet tar of its lane ahead of it.
         if(lit)for(var c:s.coming){
-            float left=c.arrives()-now;if(left>StateRoute.WARN||left<0)continue;int dir=StateRouteSite.dir(c.lane());
+            float left=(float)(c.arrives()-now);if(left>StateRoute.WARN||left<0)continue;int dir=StateRouteSite.dir(c.lane());
             double head=-dir*StateRoute.SEMI_SPEED*left;double tail=head-dir*(18+20*(1-left/StateRoute.WARN));
             double from=Mth.clamp(Math.min(head,tail),-StateRouteSite.HEDGE-3,StateRouteSite.HEDGE+3),to=Mth.clamp(Math.max(head,tail),-StateRouteSite.HEDGE-3,StateRouteSite.HEDGE+3);
             if(to-from<.5)continue;float strength=Mth.clamp(1-left/StateRoute.WARN,0,1)*.8F+.2F;
@@ -87,7 +87,7 @@ public final class StateRouteRenderer implements BlockEntityRenderer<StateRouteS
      * leg folded back at the hip; torn and bloodied over the skin; a smear back up the lane to where it was struck, a shoe left there and a
      * scatter of glass.
      */
-    private void wreck(StateRouteScene s,StateRouteScene.Wreck w,PoseStack p,MultiBufferSource out,int overlay,float now){
+    private void wreck(StateRouteScene s,StateRouteScene.Wreck w,PoseStack p,MultiBufferSource out,int overlay){
         if(s.getLevel()==null)return;var a=StateRouteSite.ANCHOR;var base=s.base();
         int light=net.minecraft.client.renderer.LevelRenderer.getLightColor(s.getLevel(),base.offset((int)Math.floor(w.x()),0,(int)Math.floor(w.z())));
         int dir=w.yaw()<0?1:-1;double carry=w.kind()==StateRouteScene.SEMI?7:3.5;

@@ -20,10 +20,10 @@ public final class BackseatCarRenderer implements BlockEntityRenderer<BackseatCa
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers e){e.registerBlockEntityRenderer(BackseatRegistry.CAR_ENTITY.get(),BackseatCarRenderer::new);e.registerEntityRenderer(BackseatRegistry.SEAT.get(),NoopRenderer::new);}
     @Override public void render(BackseatCarBlock.Car car,float partial,PoseStack p,MultiBufferSource out,int light,int overlay){
         var mc=Minecraft.getInstance();if(car.owner!=null&&mc.player!=null&&!car.owner.equals(mc.player.getUUID()))return;
-        float age=car.getLevel()==null?0:car.getLevel().getGameTime()+partial;
-        float elapsed=car.clock+Math.max(0,age-car.syncedAt);
+        double age=car.getLevel()==null?0:(double)car.getLevel().getGameTime()+partial;
+        float elapsed=car.phaseTime(partial);
         float door=car.phase<BackseatCarBlock.Car.CLOSING?1:car.phase>BackseatCarBlock.Car.CLOSING?0:Math.max(0,1-elapsed/6F);
-        float wiper=car.phase<BackseatCarBlock.Car.LOCKED?12+66*(.5F+.5F*(float)Math.sin(age*.13F)):12;
+        float wiper=car.phase<BackseatCarBlock.Car.LOCKED?12+66*(.5F+.5F*(float)Math.sin(age*.13)):12;
         double travel=car.visualTravel(partial);
         float shatter=car.phase>=BackseatCarBlock.Car.IMPACT?Math.min(1,elapsed/4): -1;
         p.pushPose();p.translate(.5,0,.5-travel);BackseatArt.draw(p,out,light,overlay,door,wiper,true,shatter);if(!car.notebook.isEmpty())BackseatArt.notebook(p,out,light,overlay);BackseatMirror.body().draw(p,out,BackseatMirror.cabinLight(light),overlay,BackseatMirror.rise(car,partial));BackseatMirror.draw(p,out,light,overlay);p.popPose();
