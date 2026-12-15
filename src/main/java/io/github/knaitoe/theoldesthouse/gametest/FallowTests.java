@@ -678,12 +678,16 @@ public final class FallowTests {
             h.assertTrue(FallowBuried.down(b,Fallow.DRIVER)&&FallowBuried.down(b,Fallow.GIRL)&&!FallowBuried.down(b,Fallow.KEEPER),"Otis and Opal are below, and nobody else of theirs");
         })
         .thenWaitUntil(()->h.assertTrue(FallowBuried.day(b)==0,"the ground is still: "+FallowStrike.since(b)))
-        .thenWaitUntil(()->h.assertTrue(l.getBrightness(LightLayer.SKY,b.offset(-13,-3,-11))==0,"no daylight comes past the fall over the doors: "+l.getBrightness(LightLayer.SKY,b.offset(-13,-3,-11))))
+        // Check the handoff on day zero. Waiting for skylight here can run the clock through
+        // nightfall and grow the bean before its first stage has been seen.
         .thenExecute(()->{
             for(var x:new ServerPlayer[]{q,r})h.assertTrue(FallowSite.inCellar(x.position().subtract(Vec3.atLowerCornerOf(b)))&&x.level()==l,"the readers below stay below");
             h.assertTrue(told(q).contains(FallowTexts.STILL),"they are told the ground is still");
             var bean=l.getBlockState(b.offset(FallowBuried.BEAN_BELOW));
-            h.assertTrue(FallowBlock.is(bean,FallowBlock.Kind.BEAN)&&bean.getValue(FallowBlock.STAGE)==0&&Fallow.find(l,b,Fallow.GIRL).getMainHandItem().isEmpty(),"Opal sets her bean down by the cot");
+            var opal=Fallow.find(l,b,Fallow.GIRL);
+            h.assertTrue(FallowBlock.is(bean,FallowBlock.Kind.BEAN)&&bean.getValue(FallowBlock.STAGE)==0,
+                    "Opal sets the young bean down by the cot: "+bean+" on day "+FallowBuried.day(b));
+            h.assertTrue(opal!=null&&opal.getMainHandItem().isEmpty(),"Opal lets go of the cup when she sets it down");
             h.assertTrue(stage(l,b,FallowSite.LANTERN)==FallowBlock.LANTERN_LIT&&FallowBuried.oil(b)>0,"the lantern burns");
             use(q,b,new BlockPos(-12,-1,-14),room);
             h.assertTrue(told(q).contains(FallowTexts.CEILING[0]),"the roof is hot the first day");
@@ -720,8 +724,10 @@ public final class FallowTests {
             var second=Talk.waiting(q,"fallow_home")?q:r;h.assertTrue(Talk.choose(second,second==q?"Tell him":"Say nothing"),"an answer");
             h.assertTrue(Talk.lines(q).contains("Otis: "+FallowTexts.homeAnswer("HAVEN"))&&f.own(q,P).getBoolean("ToldHome")&&"HAVEN".equals(f.own(q,P).getString("HomeRead")),"what he says follows the read: "+Talk.lines(q));
             h.assertTrue(Talk.lines(r).contains("Otis: "+FallowTexts.HOME_QUIET)&&f.own(r,P).getBoolean("QuietHome")&&!f.own(r,P).getBoolean("ToldHome"),"to silence, that it is all right: "+Talk.lines(r));
-            FallowBuried.skip(b,FallowBuried.DAY*FallowBuried.COOL_DAY+20);
         })
+        // The rubble still seals the doors. Wait for the lighting engine before any digging.
+        .thenWaitUntil(()->h.assertTrue(l.getBrightness(LightLayer.SKY,b.offset(-13,-3,-11))==0,"no daylight comes past the fall over the doors: "+l.getBrightness(LightLayer.SKY,b.offset(-13,-3,-11))))
+        .thenExecute(()->FallowBuried.skip(b,FallowBuried.DAY*FallowBuried.COOL_DAY+20))
         .thenWaitUntil(()->h.assertTrue(FallowBuried.day(b)==FallowBuried.COOL_DAY,"the third day"))
         .thenWaitUntil(()->h.assertTrue(f.own(q,P).getInt("Days")==3&&f.own(r,P).getInt("Days")==3,"each keeps the days below: "+f.own(q,P).getInt("Days")))
         .thenExecute(()->{
