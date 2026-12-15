@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/platform_wall_tile_0",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/platform_wall_tile_1",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/platform_wall_tile_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/platform_wall_tile_3",
+        "weight": 2
+      }
+    ]
+  }
+}

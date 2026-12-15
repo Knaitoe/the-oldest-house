@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/platform_ballast_ties_0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/platform_ballast_ties_1",
+        "weight": 1
+      }
+    ]
+  }
+}

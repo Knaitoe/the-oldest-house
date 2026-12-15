@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/platform_floor_0",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_0",
+        "weight": 4,
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_0",
+        "weight": 4,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_0",
+        "weight": 4,
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_1",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_1",
+        "weight": 4,
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_1",
+        "weight": 4,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_1",
+        "weight": 4,
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_2",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_2",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_2",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_2",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_3",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_3",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_3",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/platform_floor_3",
+        "weight": 2,
+        "y": 270
+      }
+    ]
+  }
+}

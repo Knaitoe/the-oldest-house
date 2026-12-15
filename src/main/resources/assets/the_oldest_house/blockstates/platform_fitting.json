@@ -1,0 +1,664 @@
+{
+  "variants": {
+    "facing=north,kind=tube_light,stage=0": {
+      "model": "the_oldest_house:block/other_platform/tube_light_0"
+    },
+    "facing=north,kind=tube_light,stage=1": {
+      "model": "the_oldest_house:block/other_platform/tube_light_1"
+    },
+    "facing=north,kind=tube_light,stage=2": {
+      "model": "the_oldest_house:block/other_platform/tube_light_0"
+    },
+    "facing=north,kind=tube_light,stage=3": {
+      "model": "the_oldest_house:block/other_platform/tube_light_0"
+    },
+    "facing=east,kind=tube_light,stage=0": {
+      "model": "the_oldest_house:block/other_platform/tube_light_0",
+      "y": 90
+    },
+    "facing=east,kind=tube_light,stage=1": {
+      "model": "the_oldest_house:block/other_platform/tube_light_1",
+      "y": 90
+    },
+    "facing=east,kind=tube_light,stage=2": {
+      "model": "the_oldest_house:block/other_platform/tube_light_0",
+      "y": 90
+    },
+    "facing=east,kind=tube_light,stage=3": {
+      "model": "the_oldest_house:block/other_platform/tube_light_0",
+      "y": 90
+    },
+    "facing=south,kind=tube_light,stage=0": {
+      "model": "the_oldest_house:block/other_platform/tube_light_0",
+      "y": 180
+    },
+    "facing=south,kind=tube_light,stage=1": {
+      "model": "the_oldest_house:block/other_platform/tube_light_1",
+      "y": 180
+    },
+    "facing=south,kind=tube_light,stage=2": {
+      "model": "the_oldest_house:block/other_platform/tube_light_0",
+      "y": 180
+    },
+    "facing=south,kind=tube_light,stage=3": {
+      "model": "the_oldest_house:block/other_platform/tube_light_0",
+      "y": 180
+    },
+    "facing=west,kind=tube_light,stage=0": {
+      "model": "the_oldest_house:block/other_platform/tube_light_0",
+      "y": 270
+    },
+    "facing=west,kind=tube_light,stage=1": {
+      "model": "the_oldest_house:block/other_platform/tube_light_1",
+      "y": 270
+    },
+    "facing=west,kind=tube_light,stage=2": {
+      "model": "the_oldest_house:block/other_platform/tube_light_0",
+      "y": 270
+    },
+    "facing=west,kind=tube_light,stage=3": {
+      "model": "the_oldest_house:block/other_platform/tube_light_0",
+      "y": 270
+    },
+    "facing=north,kind=car_lamp,stage=0": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_0"
+    },
+    "facing=north,kind=car_lamp,stage=1": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_1"
+    },
+    "facing=north,kind=car_lamp,stage=2": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_0"
+    },
+    "facing=north,kind=car_lamp,stage=3": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_0"
+    },
+    "facing=east,kind=car_lamp,stage=0": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_0",
+      "y": 90
+    },
+    "facing=east,kind=car_lamp,stage=1": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_1",
+      "y": 90
+    },
+    "facing=east,kind=car_lamp,stage=2": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_0",
+      "y": 90
+    },
+    "facing=east,kind=car_lamp,stage=3": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_0",
+      "y": 90
+    },
+    "facing=south,kind=car_lamp,stage=0": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_0",
+      "y": 180
+    },
+    "facing=south,kind=car_lamp,stage=1": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_1",
+      "y": 180
+    },
+    "facing=south,kind=car_lamp,stage=2": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_0",
+      "y": 180
+    },
+    "facing=south,kind=car_lamp,stage=3": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_0",
+      "y": 180
+    },
+    "facing=west,kind=car_lamp,stage=0": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_0",
+      "y": 270
+    },
+    "facing=west,kind=car_lamp,stage=1": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_1",
+      "y": 270
+    },
+    "facing=west,kind=car_lamp,stage=2": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_0",
+      "y": 270
+    },
+    "facing=west,kind=car_lamp,stage=3": {
+      "model": "the_oldest_house:block/other_platform/car_lamp_0",
+      "y": 270
+    },
+    "facing=north,kind=rail,stage=0": {
+      "model": "the_oldest_house:block/other_platform/rail_0"
+    },
+    "facing=north,kind=rail,stage=1": {
+      "model": "the_oldest_house:block/other_platform/rail_1"
+    },
+    "facing=north,kind=rail,stage=2": {
+      "model": "the_oldest_house:block/other_platform/rail_0"
+    },
+    "facing=north,kind=rail,stage=3": {
+      "model": "the_oldest_house:block/other_platform/rail_0"
+    },
+    "facing=east,kind=rail,stage=0": {
+      "model": "the_oldest_house:block/other_platform/rail_0",
+      "y": 90
+    },
+    "facing=east,kind=rail,stage=1": {
+      "model": "the_oldest_house:block/other_platform/rail_1",
+      "y": 90
+    },
+    "facing=east,kind=rail,stage=2": {
+      "model": "the_oldest_house:block/other_platform/rail_0",
+      "y": 90
+    },
+    "facing=east,kind=rail,stage=3": {
+      "model": "the_oldest_house:block/other_platform/rail_0",
+      "y": 90
+    },
+    "facing=south,kind=rail,stage=0": {
+      "model": "the_oldest_house:block/other_platform/rail_0",
+      "y": 180
+    },
+    "facing=south,kind=rail,stage=1": {
+      "model": "the_oldest_house:block/other_platform/rail_1",
+      "y": 180
+    },
+    "facing=south,kind=rail,stage=2": {
+      "model": "the_oldest_house:block/other_platform/rail_0",
+      "y": 180
+    },
+    "facing=south,kind=rail,stage=3": {
+      "model": "the_oldest_house:block/other_platform/rail_0",
+      "y": 180
+    },
+    "facing=west,kind=rail,stage=0": {
+      "model": "the_oldest_house:block/other_platform/rail_0",
+      "y": 270
+    },
+    "facing=west,kind=rail,stage=1": {
+      "model": "the_oldest_house:block/other_platform/rail_1",
+      "y": 270
+    },
+    "facing=west,kind=rail,stage=2": {
+      "model": "the_oldest_house:block/other_platform/rail_0",
+      "y": 270
+    },
+    "facing=west,kind=rail,stage=3": {
+      "model": "the_oldest_house:block/other_platform/rail_0",
+      "y": 270
+    },
+    "facing=north,kind=bench,stage=0": {
+      "model": "the_oldest_house:block/other_platform/bench_0"
+    },
+    "facing=north,kind=bench,stage=1": {
+      "model": "the_oldest_house:block/other_platform/bench_0"
+    },
+    "facing=north,kind=bench,stage=2": {
+      "model": "the_oldest_house:block/other_platform/bench_0"
+    },
+    "facing=north,kind=bench,stage=3": {
+      "model": "the_oldest_house:block/other_platform/bench_0"
+    },
+    "facing=east,kind=bench,stage=0": {
+      "model": "the_oldest_house:block/other_platform/bench_0",
+      "y": 90
+    },
+    "facing=east,kind=bench,stage=1": {
+      "model": "the_oldest_house:block/other_platform/bench_0",
+      "y": 90
+    },
+    "facing=east,kind=bench,stage=2": {
+      "model": "the_oldest_house:block/other_platform/bench_0",
+      "y": 90
+    },
+    "facing=east,kind=bench,stage=3": {
+      "model": "the_oldest_house:block/other_platform/bench_0",
+      "y": 90
+    },
+    "facing=south,kind=bench,stage=0": {
+      "model": "the_oldest_house:block/other_platform/bench_0",
+      "y": 180
+    },
+    "facing=south,kind=bench,stage=1": {
+      "model": "the_oldest_house:block/other_platform/bench_0",
+      "y": 180
+    },
+    "facing=south,kind=bench,stage=2": {
+      "model": "the_oldest_house:block/other_platform/bench_0",
+      "y": 180
+    },
+    "facing=south,kind=bench,stage=3": {
+      "model": "the_oldest_house:block/other_platform/bench_0",
+      "y": 180
+    },
+    "facing=west,kind=bench,stage=0": {
+      "model": "the_oldest_house:block/other_platform/bench_0",
+      "y": 270
+    },
+    "facing=west,kind=bench,stage=1": {
+      "model": "the_oldest_house:block/other_platform/bench_0",
+      "y": 270
+    },
+    "facing=west,kind=bench,stage=2": {
+      "model": "the_oldest_house:block/other_platform/bench_0",
+      "y": 270
+    },
+    "facing=west,kind=bench,stage=3": {
+      "model": "the_oldest_house:block/other_platform/bench_0",
+      "y": 270
+    },
+    "facing=north,kind=seat,stage=0": {
+      "model": "the_oldest_house:block/other_platform/seat_0"
+    },
+    "facing=north,kind=seat,stage=1": {
+      "model": "the_oldest_house:block/other_platform/seat_0"
+    },
+    "facing=north,kind=seat,stage=2": {
+      "model": "the_oldest_house:block/other_platform/seat_0"
+    },
+    "facing=north,kind=seat,stage=3": {
+      "model": "the_oldest_house:block/other_platform/seat_0"
+    },
+    "facing=east,kind=seat,stage=0": {
+      "model": "the_oldest_house:block/other_platform/seat_0",
+      "y": 90
+    },
+    "facing=east,kind=seat,stage=1": {
+      "model": "the_oldest_house:block/other_platform/seat_0",
+      "y": 90
+    },
+    "facing=east,kind=seat,stage=2": {
+      "model": "the_oldest_house:block/other_platform/seat_0",
+      "y": 90
+    },
+    "facing=east,kind=seat,stage=3": {
+      "model": "the_oldest_house:block/other_platform/seat_0",
+      "y": 90
+    },
+    "facing=south,kind=seat,stage=0": {
+      "model": "the_oldest_house:block/other_platform/seat_0",
+      "y": 180
+    },
+    "facing=south,kind=seat,stage=1": {
+      "model": "the_oldest_house:block/other_platform/seat_0",
+      "y": 180
+    },
+    "facing=south,kind=seat,stage=2": {
+      "model": "the_oldest_house:block/other_platform/seat_0",
+      "y": 180
+    },
+    "facing=south,kind=seat,stage=3": {
+      "model": "the_oldest_house:block/other_platform/seat_0",
+      "y": 180
+    },
+    "facing=west,kind=seat,stage=0": {
+      "model": "the_oldest_house:block/other_platform/seat_0",
+      "y": 270
+    },
+    "facing=west,kind=seat,stage=1": {
+      "model": "the_oldest_house:block/other_platform/seat_0",
+      "y": 270
+    },
+    "facing=west,kind=seat,stage=2": {
+      "model": "the_oldest_house:block/other_platform/seat_0",
+      "y": 270
+    },
+    "facing=west,kind=seat,stage=3": {
+      "model": "the_oldest_house:block/other_platform/seat_0",
+      "y": 270
+    },
+    "facing=north,kind=notice,stage=0": {
+      "model": "the_oldest_house:block/other_platform/notice_0"
+    },
+    "facing=north,kind=notice,stage=1": {
+      "model": "the_oldest_house:block/other_platform/notice_1"
+    },
+    "facing=north,kind=notice,stage=2": {
+      "model": "the_oldest_house:block/other_platform/notice_0"
+    },
+    "facing=north,kind=notice,stage=3": {
+      "model": "the_oldest_house:block/other_platform/notice_0"
+    },
+    "facing=east,kind=notice,stage=0": {
+      "model": "the_oldest_house:block/other_platform/notice_0",
+      "y": 90
+    },
+    "facing=east,kind=notice,stage=1": {
+      "model": "the_oldest_house:block/other_platform/notice_1",
+      "y": 90
+    },
+    "facing=east,kind=notice,stage=2": {
+      "model": "the_oldest_house:block/other_platform/notice_0",
+      "y": 90
+    },
+    "facing=east,kind=notice,stage=3": {
+      "model": "the_oldest_house:block/other_platform/notice_0",
+      "y": 90
+    },
+    "facing=south,kind=notice,stage=0": {
+      "model": "the_oldest_house:block/other_platform/notice_0",
+      "y": 180
+    },
+    "facing=south,kind=notice,stage=1": {
+      "model": "the_oldest_house:block/other_platform/notice_1",
+      "y": 180
+    },
+    "facing=south,kind=notice,stage=2": {
+      "model": "the_oldest_house:block/other_platform/notice_0",
+      "y": 180
+    },
+    "facing=south,kind=notice,stage=3": {
+      "model": "the_oldest_house:block/other_platform/notice_0",
+      "y": 180
+    },
+    "facing=west,kind=notice,stage=0": {
+      "model": "the_oldest_house:block/other_platform/notice_0",
+      "y": 270
+    },
+    "facing=west,kind=notice,stage=1": {
+      "model": "the_oldest_house:block/other_platform/notice_1",
+      "y": 270
+    },
+    "facing=west,kind=notice,stage=2": {
+      "model": "the_oldest_house:block/other_platform/notice_0",
+      "y": 270
+    },
+    "facing=west,kind=notice,stage=3": {
+      "model": "the_oldest_house:block/other_platform/notice_0",
+      "y": 270
+    },
+    "facing=north,kind=timetable,stage=0": {
+      "model": "the_oldest_house:block/other_platform/timetable_0"
+    },
+    "facing=north,kind=timetable,stage=1": {
+      "model": "the_oldest_house:block/other_platform/timetable_0"
+    },
+    "facing=north,kind=timetable,stage=2": {
+      "model": "the_oldest_house:block/other_platform/timetable_0"
+    },
+    "facing=north,kind=timetable,stage=3": {
+      "model": "the_oldest_house:block/other_platform/timetable_0"
+    },
+    "facing=east,kind=timetable,stage=0": {
+      "model": "the_oldest_house:block/other_platform/timetable_0",
+      "y": 90
+    },
+    "facing=east,kind=timetable,stage=1": {
+      "model": "the_oldest_house:block/other_platform/timetable_0",
+      "y": 90
+    },
+    "facing=east,kind=timetable,stage=2": {
+      "model": "the_oldest_house:block/other_platform/timetable_0",
+      "y": 90
+    },
+    "facing=east,kind=timetable,stage=3": {
+      "model": "the_oldest_house:block/other_platform/timetable_0",
+      "y": 90
+    },
+    "facing=south,kind=timetable,stage=0": {
+      "model": "the_oldest_house:block/other_platform/timetable_0",
+      "y": 180
+    },
+    "facing=south,kind=timetable,stage=1": {
+      "model": "the_oldest_house:block/other_platform/timetable_0",
+      "y": 180
+    },
+    "facing=south,kind=timetable,stage=2": {
+      "model": "the_oldest_house:block/other_platform/timetable_0",
+      "y": 180
+    },
+    "facing=south,kind=timetable,stage=3": {
+      "model": "the_oldest_house:block/other_platform/timetable_0",
+      "y": 180
+    },
+    "facing=west,kind=timetable,stage=0": {
+      "model": "the_oldest_house:block/other_platform/timetable_0",
+      "y": 270
+    },
+    "facing=west,kind=timetable,stage=1": {
+      "model": "the_oldest_house:block/other_platform/timetable_0",
+      "y": 270
+    },
+    "facing=west,kind=timetable,stage=2": {
+      "model": "the_oldest_house:block/other_platform/timetable_0",
+      "y": 270
+    },
+    "facing=west,kind=timetable,stage=3": {
+      "model": "the_oldest_house:block/other_platform/timetable_0",
+      "y": 270
+    },
+    "facing=north,kind=name_sign,stage=0": {
+      "model": "the_oldest_house:block/other_platform/name_sign_0"
+    },
+    "facing=north,kind=name_sign,stage=1": {
+      "model": "the_oldest_house:block/other_platform/name_sign_1"
+    },
+    "facing=north,kind=name_sign,stage=2": {
+      "model": "the_oldest_house:block/other_platform/name_sign_2"
+    },
+    "facing=north,kind=name_sign,stage=3": {
+      "model": "the_oldest_house:block/other_platform/name_sign_0"
+    },
+    "facing=east,kind=name_sign,stage=0": {
+      "model": "the_oldest_house:block/other_platform/name_sign_0",
+      "y": 90
+    },
+    "facing=east,kind=name_sign,stage=1": {
+      "model": "the_oldest_house:block/other_platform/name_sign_1",
+      "y": 90
+    },
+    "facing=east,kind=name_sign,stage=2": {
+      "model": "the_oldest_house:block/other_platform/name_sign_2",
+      "y": 90
+    },
+    "facing=east,kind=name_sign,stage=3": {
+      "model": "the_oldest_house:block/other_platform/name_sign_0",
+      "y": 90
+    },
+    "facing=south,kind=name_sign,stage=0": {
+      "model": "the_oldest_house:block/other_platform/name_sign_0",
+      "y": 180
+    },
+    "facing=south,kind=name_sign,stage=1": {
+      "model": "the_oldest_house:block/other_platform/name_sign_1",
+      "y": 180
+    },
+    "facing=south,kind=name_sign,stage=2": {
+      "model": "the_oldest_house:block/other_platform/name_sign_2",
+      "y": 180
+    },
+    "facing=south,kind=name_sign,stage=3": {
+      "model": "the_oldest_house:block/other_platform/name_sign_0",
+      "y": 180
+    },
+    "facing=west,kind=name_sign,stage=0": {
+      "model": "the_oldest_house:block/other_platform/name_sign_0",
+      "y": 270
+    },
+    "facing=west,kind=name_sign,stage=1": {
+      "model": "the_oldest_house:block/other_platform/name_sign_1",
+      "y": 270
+    },
+    "facing=west,kind=name_sign,stage=2": {
+      "model": "the_oldest_house:block/other_platform/name_sign_2",
+      "y": 270
+    },
+    "facing=west,kind=name_sign,stage=3": {
+      "model": "the_oldest_house:block/other_platform/name_sign_0",
+      "y": 270
+    },
+    "facing=north,kind=ladder,stage=0": {
+      "model": "the_oldest_house:block/other_platform/ladder_0"
+    },
+    "facing=north,kind=ladder,stage=1": {
+      "model": "the_oldest_house:block/other_platform/ladder_0"
+    },
+    "facing=north,kind=ladder,stage=2": {
+      "model": "the_oldest_house:block/other_platform/ladder_0"
+    },
+    "facing=north,kind=ladder,stage=3": {
+      "model": "the_oldest_house:block/other_platform/ladder_0"
+    },
+    "facing=east,kind=ladder,stage=0": {
+      "model": "the_oldest_house:block/other_platform/ladder_0",
+      "y": 90
+    },
+    "facing=east,kind=ladder,stage=1": {
+      "model": "the_oldest_house:block/other_platform/ladder_0",
+      "y": 90
+    },
+    "facing=east,kind=ladder,stage=2": {
+      "model": "the_oldest_house:block/other_platform/ladder_0",
+      "y": 90
+    },
+    "facing=east,kind=ladder,stage=3": {
+      "model": "the_oldest_house:block/other_platform/ladder_0",
+      "y": 90
+    },
+    "facing=south,kind=ladder,stage=0": {
+      "model": "the_oldest_house:block/other_platform/ladder_0",
+      "y": 180
+    },
+    "facing=south,kind=ladder,stage=1": {
+      "model": "the_oldest_house:block/other_platform/ladder_0",
+      "y": 180
+    },
+    "facing=south,kind=ladder,stage=2": {
+      "model": "the_oldest_house:block/other_platform/ladder_0",
+      "y": 180
+    },
+    "facing=south,kind=ladder,stage=3": {
+      "model": "the_oldest_house:block/other_platform/ladder_0",
+      "y": 180
+    },
+    "facing=west,kind=ladder,stage=0": {
+      "model": "the_oldest_house:block/other_platform/ladder_0",
+      "y": 270
+    },
+    "facing=west,kind=ladder,stage=1": {
+      "model": "the_oldest_house:block/other_platform/ladder_0",
+      "y": 270
+    },
+    "facing=west,kind=ladder,stage=2": {
+      "model": "the_oldest_house:block/other_platform/ladder_0",
+      "y": 270
+    },
+    "facing=west,kind=ladder,stage=3": {
+      "model": "the_oldest_house:block/other_platform/ladder_0",
+      "y": 270
+    },
+    "facing=north,kind=grille,stage=0": {
+      "model": "the_oldest_house:block/other_platform/grille_0"
+    },
+    "facing=north,kind=grille,stage=1": {
+      "model": "the_oldest_house:block/other_platform/grille_1"
+    },
+    "facing=north,kind=grille,stage=2": {
+      "model": "the_oldest_house:block/other_platform/grille_2"
+    },
+    "facing=north,kind=grille,stage=3": {
+      "model": "the_oldest_house:block/other_platform/grille_0"
+    },
+    "facing=east,kind=grille,stage=0": {
+      "model": "the_oldest_house:block/other_platform/grille_0",
+      "y": 90
+    },
+    "facing=east,kind=grille,stage=1": {
+      "model": "the_oldest_house:block/other_platform/grille_1",
+      "y": 90
+    },
+    "facing=east,kind=grille,stage=2": {
+      "model": "the_oldest_house:block/other_platform/grille_2",
+      "y": 90
+    },
+    "facing=east,kind=grille,stage=3": {
+      "model": "the_oldest_house:block/other_platform/grille_0",
+      "y": 90
+    },
+    "facing=south,kind=grille,stage=0": {
+      "model": "the_oldest_house:block/other_platform/grille_0",
+      "y": 180
+    },
+    "facing=south,kind=grille,stage=1": {
+      "model": "the_oldest_house:block/other_platform/grille_1",
+      "y": 180
+    },
+    "facing=south,kind=grille,stage=2": {
+      "model": "the_oldest_house:block/other_platform/grille_2",
+      "y": 180
+    },
+    "facing=south,kind=grille,stage=3": {
+      "model": "the_oldest_house:block/other_platform/grille_0",
+      "y": 180
+    },
+    "facing=west,kind=grille,stage=0": {
+      "model": "the_oldest_house:block/other_platform/grille_0",
+      "y": 270
+    },
+    "facing=west,kind=grille,stage=1": {
+      "model": "the_oldest_house:block/other_platform/grille_1",
+      "y": 270
+    },
+    "facing=west,kind=grille,stage=2": {
+      "model": "the_oldest_house:block/other_platform/grille_2",
+      "y": 270
+    },
+    "facing=west,kind=grille,stage=3": {
+      "model": "the_oldest_house:block/other_platform/grille_0",
+      "y": 270
+    },
+    "facing=north,kind=door,stage=0": {
+      "model": "the_oldest_house:block/other_platform/door_0"
+    },
+    "facing=north,kind=door,stage=1": {
+      "model": "the_oldest_house:block/other_platform/door_1"
+    },
+    "facing=north,kind=door,stage=2": {
+      "model": "the_oldest_house:block/other_platform/door_2"
+    },
+    "facing=north,kind=door,stage=3": {
+      "model": "the_oldest_house:block/other_platform/door_3"
+    },
+    "facing=east,kind=door,stage=0": {
+      "model": "the_oldest_house:block/other_platform/door_0",
+      "y": 90
+    },
+    "facing=east,kind=door,stage=1": {
+      "model": "the_oldest_house:block/other_platform/door_1",
+      "y": 90
+    },
+    "facing=east,kind=door,stage=2": {
+      "model": "the_oldest_house:block/other_platform/door_2",
+      "y": 90
+    },
+    "facing=east,kind=door,stage=3": {
+      "model": "the_oldest_house:block/other_platform/door_3",
+      "y": 90
+    },
+    "facing=south,kind=door,stage=0": {
+      "model": "the_oldest_house:block/other_platform/door_0",
+      "y": 180
+    },
+    "facing=south,kind=door,stage=1": {
+      "model": "the_oldest_house:block/other_platform/door_1",
+      "y": 180
+    },
+    "facing=south,kind=door,stage=2": {
+      "model": "the_oldest_house:block/other_platform/door_2",
+      "y": 180
+    },
+    "facing=south,kind=door,stage=3": {
+      "model": "the_oldest_house:block/other_platform/door_3",
+      "y": 180
+    },
+    "facing=west,kind=door,stage=0": {
+      "model": "the_oldest_house:block/other_platform/door_0",
+      "y": 270
+    },
+    "facing=west,kind=door,stage=1": {
+      "model": "the_oldest_house:block/other_platform/door_1",
+      "y": 270
+    },
+    "facing=west,kind=door,stage=2": {
+      "model": "the_oldest_house:block/other_platform/door_2",
+      "y": 270
+    },
+    "facing=west,kind=door,stage=3": {
+      "model": "the_oldest_house:block/other_platform/door_3",
+      "y": 270
+    }
+  }
+}

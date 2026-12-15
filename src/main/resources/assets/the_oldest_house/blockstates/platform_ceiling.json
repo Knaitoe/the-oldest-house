@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/platform_ceiling_0",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/platform_ceiling_1",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/platform_ceiling_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/platform_ceiling_3",
+        "weight": 1
+      }
+    ]
+  }
+}

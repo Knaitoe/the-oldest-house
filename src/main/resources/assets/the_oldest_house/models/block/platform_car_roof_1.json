@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "the_oldest_house:block/other_platform/car_roof_top_1",
+    "side": "the_oldest_house:block/other_platform/car_body_0",
+    "bottom": "the_oldest_house:block/other_platform/car_ceiling_1"
+  }
+}

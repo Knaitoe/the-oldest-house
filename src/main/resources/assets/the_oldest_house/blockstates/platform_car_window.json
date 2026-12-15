@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/platform_car_window_0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/platform_car_window_1",
+        "weight": 1
+      }
+    ]
+  }
+}
