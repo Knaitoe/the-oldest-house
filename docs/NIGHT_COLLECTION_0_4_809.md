@@ -117,3 +117,22 @@ being each reader's own; and with two readers at one panel, the collector lookin
 anything out; and each stop keeping its own time, for the hopper's answer and for a panel's. Each was seen to fail with its behavior switched off. The tests caught two faults before release: the window's
 question and the panel's choice never opened a conversation, so no choices appeared, and the panel count was overwritten by the record
 the hand's handler saved after it. The group, cast and together sweeps have a Night Collection case.
+
+## 2026-12-15: review fixes
+
+- The street is always midnight (`SceneClock`, mode 9), whatever the world's hour.
+- The corner past number 1 is a garage court behind a brick wall along the pavement, grassed over; the site's north, west and east
+  edges are shut with barriers, and the east end wall is brick, not black.
+- A look down the alley no longer settles the ending: until the account has been opened, stepping back into the alley gives the
+  ending of what the reader has done since. A reader who walks away hears one gate click shut behind them.
+- Something let out before the hopper shuts keeps its porch light on, and nothing inside answers for that house.
+- The answer behind a panel is told as what is heard, not in quotation marks, and the hopper does not tell it to that reader again.
+- The truck waits short of anyone on the road ahead of it or where it will stand, for the collectors' patience, then goes on and parks
+  round them. The drives on to numbers 3 and 4 go at twice the pace. The latch check grows a beat longer at each house; at number 6
+  he tries it twice. A truck stopped for good lights every porch on the street after fifteen seconds, and the collectors turn to the
+  nearest reader together.
+- A collector going round a reader steps only where there is room.
+- Number 6's keepsake is a cat's collar. A full bin, each thing put out, and the front doors answer a hand; a shut panel while a
+  collector is coming back down the path says so.
+- The account tells the round only as far as the reader saw it end, with the bins left at the curb from number 5; a reader asked at
+  number 4 who never answered says so, and other readers say somebody had asked.

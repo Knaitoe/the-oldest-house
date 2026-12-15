@@ -62,6 +62,8 @@ public final class NightCollectionTests {
     private static void stand(ServerPlayer p,double x,double y,double z){var b=LiteraryVignettes.base(p,P);p.teleportTo(p.serverLevel(),b.getX()+x,b.getY()+y,b.getZ()+z,180,0);p.setDeltaMovement(Vec3.ZERO);}
     private static boolean hand(ServerPlayer p,BlockPos rel){var at=LiteraryVignettes.base(p,P).offset(rel);var e=new PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,at,new BlockHitResult(at.getCenter(),Direction.UP,at,false));NeoForge.EVENT_BUS.post(e);return e.isCanceled();}
     private static String text(ItemStack book){return String.join(" ",book.get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(pg->pg.raw().getString()).toList());}
+    /** What a reader has been shown since the last look, chat and action bar; the held-back packets let out first. */
+    private static List<String> shown(ServerPlayer p){p.connection.resumeFlushing();return NativeTestPlayers.messages(p);}
     /** On the pavement a few steps east of a house's path: near enough to hear the hopper, out of the collectors' way. */
     private static void watch(ServerPlayer p,int k){stand(p,CollectionSite.path(k)+5.5,0,-8.5);}
     private static void alley(ServerPlayer p){stand(p,CollectionSite.ALLEY_X0+1.5,0,-20.5);}
@@ -81,6 +83,14 @@ public final class NightCollectionTests {
     @AfterBatch(batch="collection_pending") public static void done12(ServerLevel l){close();}
     @AfterBatch(batch="collection_two_openers") public static void done13(ServerLevel l){close();}
     @AfterBatch(batch="collection_patience") public static void done14(ServerLevel l){close();}
+    @AfterBatch(batch="collection_clock") public static void done15(ServerLevel l){close();}
+    @AfterBatch(batch="collection_enclosed") public static void done16(ServerLevel l){close();}
+    @AfterBatch(batch="collection_alley_glance") public static void done17(ServerLevel l){close();}
+    @AfterBatch(batch="collection_early_pull") public static void done18(ServerLevel l){close();}
+    @AfterBatch(batch="collection_ahead") public static void done19(ServerLevel l){close();}
+    @AfterBatch(batch="collection_step_aside") public static void done20(ServerLevel l){close();}
+    @AfterBatch(batch="collection_hands") public static void done21(ServerLevel l){close();}
+    @AfterBatch(batch="collection_halted") public static void done22(ServerLevel l){close();}
 
     /** The place, its notice and its account, its door, and the depth and the yard it is dealt from. */
     @GameTest(template="empty",batch="collection_wired",timeoutTicks=400)
@@ -136,6 +146,7 @@ public final class NightCollectionTests {
                 h.assertTrue(light(f,0)==0,"the porch light gone out");h.assertTrue(f.own(p[0],P).getBoolean("Heard"),"they heard it answer");
                 h.assertTrue(at(f,CollectionSite.itemHome(0)).isAir(),"the bag thrown in");});
             return finish(h,f,q,0).thenExecute(()->{h.assertTrue(bin(f,CollectionSite.binHome(0))&&at(f,CollectionSite.kerbSpot(0)).isAir(),"the bin back by the porch");
+                h.assertTrue((f.own(p[0],P).getInt("Rounds")&1)!=0,"they saw the stop end");
                 h.assertFalse(gateOpen(f,0),"the gate shut after them");
                 for(var c:CollectionSite.footprint(0))h.assertFalse(at(f,c).is(Blocks.BARRIER),"the truck's stand cleared at "+c);});});
     }
@@ -162,7 +173,10 @@ public final class NightCollectionTests {
                 h.assertTrue(f.own(p[0],P).getString("Answered").equals("which")&&CollectionBlock.stage(at(f,CollectionSite.WINDOW))==0,"asked which ones, and the window shut");
                 watch(p[0],0);stand(p[1],CollectionSite.path(3)+2.5,0,-8.5);}).thenIdle(3)
             .thenExecute(()->{h.assertFalse(f.own(p[1],P).getBoolean("Asked")||Talk.waiting(p[1],NightCollection.WINDOW_TALK),"nobody asks the second reader");
-                var account=text(CollectionTexts.account("collection_asked",f.own(p[0],P)));h.assertTrue(account.contains("Five, six and seven"),"the account: "+account);}));
+                var account=text(CollectionTexts.account("collection_asked",f.own(p[0],P)));h.assertTrue(account.contains("Five, six and seven"),"the account: "+account);
+                alley(p[1]);}).thenIdle(3)
+            .thenExecute(()->{var own=f.own(p[1],P);h.assertTrue(own.getBoolean("StreetAsked"),"the second reader knows somebody was asked");
+                var account=text(CollectionTexts.account("collection_after",own));h.assertTrue(account.contains("Somebody at number 4 had asked"),"the second reader's account: "+account);}));
     }
 
     /** Numbers 5, 6 and 7's bins wheeled back up their paths: number 4's light goes on and off, and the alley is done_the_favor. */
@@ -232,6 +246,7 @@ public final class NightCollectionTests {
             .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(NightCollection.WALKED),"walked away");
                 h.assertFalse(f.own(p[1],P).getBoolean("Ready"),"the other is still on the street");
                 h.assertTrue(text(CollectionTexts.account("collection_walk",own)).contains("while the truck was still working"),"the account");
+                f.click(p[0],P,CollectionSite.ENDING);h.assertTrue(f.own(p[0],P).contains("Original_Ending"),"and they read it");
                 NightCollection.edit(f.in.getServer(),t->t.putBoolean("Favor",true));alley(p[1]);}).thenIdle(3)
             .thenExecute(()->{h.assertTrue(f.own(p[1],P).getString("Outcome").equals(NightCollection.FAVOR),"the other has the favor");
                 h.assertTrue(f.own(p[0],P).getString("Outcome").equals(NightCollection.WALKED),"and the first still walked away");}));
@@ -401,5 +416,146 @@ public final class NightCollectionTests {
             .thenWaitUntil(()->h.assertTrue(SceneReset.readyForReaders(l,far),"return tickets make the missing chunk resident"))
             .thenExecute(()->h.assertTrue(SceneReset.due(l,far,t,()->ran[0]=true)&&ran[0]&&t.getInt("Stop")==4,"reset can now run against its preserved record"))
             .thenSucceed();
+    }
+
+    /** The street is night whatever the world's own hour: sodium lamps, porch lights and lit windows are never seen in daylight. */
+    @GameTest(template="empty",batch="collection_clock",timeoutTicks=2000)
+    public static void theStreetIsAlwaysAtNight(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{var b=f.base(P);
+            h.assertTrue(SceneClock.at(f.origin,b.offset(-40,0,-8),NovelRooms.dimension(P))==9,"midnight on the street: "+SceneClock.at(f.origin,b.offset(-40,0,-8),NovelRooms.dimension(P)));
+            h.assertTrue(SceneClock.time(9,0,6000)==18000,"and midnight is midnight");}));
+    }
+
+    /** The corner past number 1 is a wall and a grassed court, not a pit; the site's edges are shut, so nobody walks off into nothing. */
+    @GameTest(template="empty",batch="collection_enclosed",timeoutTicks=2000)
+    public static void theCornerIsWalledAndTheEdgesAreShut(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            for(int x=CollectionSite.LOT_X0;x<=3;x++)for(int y=0;y<=1;y++){var c=new BlockPos(x,y,CollectionSite.FRONT_WALL);
+                h.assertFalse(at(f,c).getCollisionShape(f.level(P),f.base(P).offset(c)).isEmpty(),"a wall along the pavement at "+c);}
+            h.assertFalse(at(f,new BlockPos(0,-1,-20)).isAir(),"ground in the court past number 1");
+            h.assertTrue(at(f,new BlockPos(-50,0,CollectionSite.NORTH)).is(Blocks.BARRIER)&&at(f,new BlockPos(CollectionSite.WEST,0,-20)).is(Blocks.BARRIER)
+                &&at(f,new BlockPos(CollectionSite.EAST,8,-20)).is(Blocks.BARRIER),"the site's edges shut");
+            h.assertFalse(at(f,new BlockPos(CollectionSite.EAST,3,-20)).is(Blocks.BLACK_CONCRETE),"no flat black wall at the turning head");}));
+    }
+
+    /**
+     * A look down the alley settles nothing: a reader who steps in early and comes back out still has the ending of what they do after,
+     * until they have read the account; from then on it is kept as they read it.
+     */
+    @GameTest(template="empty",batch="collection_alley_glance",timeoutTicks=2000)
+    public static void aLookDownTheAlleyDoesNotSettleTheEnding(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("collection_glance",P);NightCollection.edit(f.in.getServer(),t->t.putBoolean("Going",false));alley(p[0]);}).thenIdle(3)
+            .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(NightCollection.WALKED),"a look down the alley");
+                watch(p[0],6);NightCollection.edit(f.in.getServer(),t->t.putBoolean("Favor",true));}).thenIdle(3)
+            .thenExecute(()->alley(p[0])).thenIdle(3)
+            .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getString("Outcome").equals(NightCollection.FAVOR),"back in the alley with the bins back: "+own.getString("Outcome"));
+                h.assertTrue(text(CollectionTexts.account("collection_glance",own)).contains("The three bins were back"),"the account tells it");
+                f.click(p[0],P,CollectionSite.ENDING);h.assertTrue(f.own(p[0],P).contains("Original_Ending"),"the account read");
+                var after=f.own(p[0],P);after.putInt("Pulled",1);LiteraryVignettes.save(f.data(),p[0].getUUID(),P,after);alley(p[0]);}).thenIdle(3)
+            .thenExecute(()->h.assertTrue(f.own(p[0],P).getString("Outcome").equals(NightCollection.FAVOR),"and kept as it was read")));
+    }
+
+    /**
+     * Something let out before the hopper shuts: the house's porch light stays on and nothing inside answers for it. Behind the panel
+     * the answer is told as what is heard, not in quotation marks, and the hopper does not tell it again.
+     */
+    @GameTest(template="empty",batch="collection_early_pull",timeoutTicks=4000)
+    public static void somethingLetOutBeforeTheHopperLeavesTheLightOn(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};double up=NightCollection.bothUp(0);
+        built(h,f,s->{var q=toStop(h,f,s.thenExecute(()->{p[0]=f.player("collection_early",P);watch(p[0],0);}),0).thenExecute(()->stand(p[0],CollectionSite.panel(0,0).getX()+.5,0,-7.5));
+            q=clock(f,q,up+1).thenIdle(1).thenExecute(()->{shown(p[0]);
+                h.assertTrue(hand(p[0],CollectionSite.panel(0,0))&&CollectionBlock.stage(at(f,CollectionSite.panel(0,0)))==1,"open on the dark");
+                var heard=shown(p[0]);
+                h.assertTrue(heard.contains(CollectionTexts.ANSWERS[0])&&heard.stream().noneMatch(m->m.startsWith("\"")&&m.contains(CollectionTexts.ANSWERS[0])),"heard, not said: "+heard);
+                h.assertTrue(hand(p[0],CollectionSite.panel(0,0))&&Talk.waiting(p[0],NightCollection.PANEL_TALK),"a hand in");
+                Talk.choose(p[0],CollectionTexts.PULL);h.assertTrue(f.own(p[0],P).getInt("Pulled")==1&&light(f,0)==1,"let out, the light on");
+                h.assertTrue(world(f).getDouble("Clock")<NightCollection.when(0,NightCollection.HOPPER),"before the hopper has shut");
+                watch(p[0],0);});
+            q=clock(f,q,NightCollection.when(0,NightCollection.HOPPER)+1).thenIdle(NightCollection.STARE+8);
+            return q.thenExecute(()->{h.assertTrue(world(f).getInt("Fired")>0&&world(f).getDouble("Clock")>NightCollection.when(0,NightCollection.HOPPER),"the hopper has shut");
+                h.assertTrue(light(f,0)==1,"the porch light stays on");h.assertTrue((world(f).getInt("Answered")&1)==0,"nothing answered for the house");
+                var heard=shown(p[0]);h.assertTrue(heard.contains(CollectionTexts.NO_ANSWER)&&!heard.contains(CollectionTexts.ANSWERS[0]),"nothing inside answers: "+heard);});});
+    }
+
+    /** The truck does not drive into a reader on the road: it waits short of them, and past the collectors' patience goes on round them. */
+    @GameTest(template="empty",batch="collection_ahead",timeoutTicks=3000)
+    public static void theTruckWaitsShortOfAReaderOnTheRoad(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};double x=CollectionSite.stopNose(0)+3.5;
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("collection_in_road",P);stand(p[0],x,0,-4.5);p[0].setNoGravity(true);
+                NightCollection.edit(f.in.getServer(),t->{t.putInt("Stop",0);t.putBoolean("AtStop",false);t.putBoolean("Going",true);t.putDouble("Nose",CollectionSite.stopNose(0)+6);});})
+            .thenIdle(80)
+            .thenExecute(()->{var t=world(f);h.assertTrue(!t.getBoolean("AtStop")&&t.getDouble("Nose")>x+.3,"it waits short of them: nose "+t.getDouble("Nose"));})
+            .thenWaitUntil(()->h.assertTrue(world(f).getBoolean("AtStop"),"past its patience it goes on to the stop"))
+            .thenExecute(()->{var c=BlockPos.containing(x,0,-4.5);h.assertFalse(at(f,c).is(Blocks.BARRIER),"and nobody is shut in where they stand");}));
+    }
+
+    /** A collector going round a reader in the gateway steps where there is room, never into the garden wall beside it. */
+    @GameTest(template="empty",batch="collection_step_aside",timeoutTicks=3000)
+    public static void aCollectorGoingRoundAReaderNeverStepsIntoAWall(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};double[] c={-1};
+        for(double t=NightCollection.when(0,NightCollection.OPEN);t<NightCollection.when(0,NightCollection.TAKE_BIN)&&c[0]<0;t+=1){var r=NightCollection.collectorsAt(0,t)[0];if(r.z<-9.2&&r.z>-9.7)c[0]=t;}
+        h.assertTrue(c[0]>0,"a time he is in the gateway");
+        built(h,f,s->{var q=toStop(h,f,s.thenExecute(()->{p[0]=f.player("collection_gateway",P);watch(p[0],0);}),0);
+            // The reader steps into the gateway beside him, a little to the east: the old step aside was always west, into the wall.
+            q=clock(f,q,c[0]).thenExecute(()->{var r=NightCollection.collectorsAt(0,world(f).getDouble("Clock"))[0];stand(p[0],r.x+.3,0,r.z);p[0].setNoGravity(true);}).thenIdle(5);
+            return q.thenExecute(()->{var b=f.base(P);var l=f.level(P);
+                var first=l.getEntitiesOfClass(LiteraryActor.class,box(f),a->a.phase()==NightCollection.FIRST);h.assertTrue(first.size()==1,"the first collector");
+                var at=BlockPos.containing(first.get(0).position());
+                h.assertTrue(l.getBlockState(at).getCollisionShape(l,at).isEmpty()&&l.getBlockState(at.above()).getCollisionShape(l,at.above()).isEmpty(),
+                    "he stands where there is room: "+at.subtract(b)+" "+l.getBlockState(at));});});
+    }
+
+    /** Things a reader will try: a full bin by its porch, each thing put out, a front door, a panel while a collector is coming back. */
+    @GameTest(template="empty",batch="collection_hands",timeoutTicks=3000)
+    public static void theStreetAnswersAHand(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};double[] back={-1};
+        for(double t=NightCollection.bothUp(0);t<NightCollection.end(0)&&back[0]<0;t+=1){var r=NightCollection.collectorsAt(0,t);
+            if(NightCollection.comingBack(0,t)&&(r[0].z>=CollectionSite.FRONT_WALL||r[1].z>=CollectionSite.FRONT_WALL))back[0]=t;}
+        h.assertTrue(back[0]>0,"a time one of them is coming back down a path");
+        built(h,f,s->{var q=s.thenExecute(()->{p[0]=f.player("collection_hands",P);NightCollection.edit(f.in.getServer(),t->t.putBoolean("Going",false));
+                stand(p[0],CollectionSite.path(3)+.5,0,-12.5);shown(p[0]);
+                h.assertTrue(hand(p[0],CollectionSite.binHome(3))&&shown(p[0]).contains(CollectionTexts.BIN_STAYS),"a full bin, the truck not been");
+                stand(p[0],CollectionSite.path(1)+.5,0,-12.5);shown(p[0]);
+                h.assertTrue(hand(p[0],CollectionSite.itemHome(1))&&shown(p[0]).contains(CollectionTexts.LOOKS[1]),"a look at the microwave");
+                stand(p[0],CollectionSite.path(2)+.5,0,-14.5);shown(p[0]);
+                h.assertTrue(hand(p[0],CollectionSite.door(2))&&shown(p[0]).contains(CollectionTexts.KNOCK),"a knock at number 3");});
+            q=toStop(h,f,q.thenExecute(()->{watch(p[0],0);NightCollection.edit(f.in.getServer(),t->t.putBoolean("Going",true));}),0);
+            return q.thenExecute(()->{NightCollection.edit(f.in.getServer(),t->t.putDouble("Clock",back[0]));stand(p[0],CollectionSite.panel(0,0).getX()+.5,0,-7.5);shown(p[0]);
+                h.assertTrue(hand(p[0],CollectionSite.panel(0,0))&&(world(f).getInt("Panels")&1)==0,"the panel stays shut");
+                var heard=shown(p[0]);h.assertTrue(heard.contains(CollectionTexts.NOT_NOW),"somebody coming back: "+heard);});});
+    }
+
+    /** A truck stopped for good: after a while every porch light on the street comes on at once. */
+    @GameTest(template="empty",batch="collection_halted",timeoutTicks=2000)
+    public static void aStoppedTruckLightsEveryPorch(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("collection_halted",P);watch(p[0],2);
+                for(int k=0;k<3;k++)CollectionSite.porchLight(f.level(P),f.base(P),k,false);
+                NightCollection.edit(f.in.getServer(),t->{t.putInt("Stop",2);t.putBoolean("AtStop",true);t.putBoolean("Halted",true);t.putDouble("Nose",CollectionSite.stopNose(2));t.putInt("HaltedFor",NightCollection.ALL_LIGHTS-3);});})
+            .thenIdle(6)
+            .thenExecute(()->{for(int k=0;k<CollectionSite.HOUSES;k++)h.assertTrue(light(f,k)==1,"number "+(k+1)+"'s porch light on");}));
+    }
+
+    /** The account tells only what the reader saw: the round as far as they watched it, and number 4's question as it came to them. */
+    @GameTest(template="empty",batch="collection_account",timeoutTicks=100)
+    public static void theAccountTellsWhatTheReaderSaw(GameTestHelper h){
+        var none=new net.minecraft.nbt.CompoundTag();none.putString("Outcome",NightCollection.WALKED);
+        var nothing=text(CollectionTexts.account("collection_none",none));
+        h.assertFalse(nothing.contains("put each empty bin back"),"no round they never saw: "+nothing);
+        var early=none.copy();early.putInt("Rounds",1);
+        h.assertTrue(text(CollectionTexts.account("collection_early",early)).contains("Every time"),"the round, at the first stop");
+        var late=none.copy();late.putInt("Rounds",1|(1<<4));var lateText=text(CollectionTexts.account("collection_late",late));
+        h.assertTrue(lateText.contains("left them at the curb")&&!lateText.contains("Every time"),"the bins left out from number 5: "+lateText);
+        var silent=none.copy();silent.putBoolean("Asked",true);
+        h.assertTrue(text(CollectionTexts.account("collection_silent",silent)).contains("I didn't answer before it shut"),"asked, and never answered");
+        var other=none.copy();other.putBoolean("StreetAsked",true);
+        h.assertTrue(text(CollectionTexts.account("collection_other",other)).contains("Somebody at number 4 had asked"),"somebody else was asked");
+        h.assertFalse(nothing.contains("number 4"),"nobody asked, nothing said");
+        h.assertTrue(CollectionTexts.KEPT[5].contains("cat")&&CollectionTexts.ANSWERS[5].contains("cat"),"number 6's keepsake matches its answer");
+        h.assertFalse(CollectionTexts.BIN_STAYS.contains("kerb"),"American spelling");
+        h.succeed();
     }
 }
