@@ -445,7 +445,11 @@ public final class MarshSupper {
     /** Who each reader last began talking with at the farm. */
     static final Map<UUID,String> WITH=new HashMap<>();
     static String talkingTo(ServerPlayer r){return WITH.getOrDefault(r.getUUID(),"");}
-    static void begin(ServerPlayer p,String who){WITH.put(p.getUUID(),who);Talk.begin(p,TALK,who);}
+    static void begin(ServerPlayer p,String who){
+        WITH.put(p.getUUID(),who);Talk.begin(p,TALK,who);
+        var b=LiteraryVignettes.base(p,PLACE);var s=b==null?null:supper(b);
+        if(s!=null)for(int i=0;i<NAMES.length;i++)Talk.cast(p,NAMES[i],s.cast[i]);
+    }
 
     // ------------------------------------------------------------------------------------------------ the things in the house
     static boolean holdsKeys(ServerPlayer p){return p.getMainHandItem().is(MarshRegistry.KEYS.get());}

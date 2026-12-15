@@ -1022,6 +1022,7 @@ public final class GoodNightOutTests {
                 stand(p[0],-1,-8);var dead=person(f,GoodNightPeople.GUEST0);put(f,dead,-2,-8.5);said(p[0]);LiteraryVignettes.talk(p[0],dead);
                 var heard=said(p[0]);h.assertTrue(heard.contains(GoodNightTexts.NOTHING_TO_SAY)&&!heard.contains("Lovely evening"),"nothing from the dead: "+heard);
                 var alone=person(f,GoodNightPeople.GUEST6);put(f,alone,0,-8.5);LiteraryVignettes.talk(p[0],alone);
+                h.assertTrue(alone.speaking()>0&&dead.speaking()==0,"only the living guest answers");
                 heard=said(p[0]);h.assertTrue(heard.contains(GoodNightTexts.GUEST_LINES[6][0]),"the man alone, his own line: "+heard);})
             .thenExecute(()->{GoodNightOut.edit(f.in.getServer(),t->{t.putInt("Phase",GoodNightOut.AFTER);t.putInt("Clock",0);t.putBoolean("Gone",true);GoodNightPeople.state(t,GoodNightPeople.RUTH,GoodNightPeople.DEAD);});
                 var d=daniel(f);if(d!=null)d.discard();})

@@ -60,6 +60,8 @@ public final class DanielEntity extends PathfinderMob {
     /** The ticks into each unmasking at which the face leaves him: the server lets it go then, and the model stops drawing it then. */
     public static final int SLING_AT=10,SWALLOW_AT=16;
     public static final float HEALTH=120;
+    private static final EntityDataAccessor<Long> VOICE=SynchedEntityData.defineId(DanielEntity.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> VOICE_AT=SynchedEntityData.defineId(DanielEntity.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FORM=SynchedEntityData.defineId(DanielEntity.class,EntityDataSerializers.INT),
         PROGRESS=SynchedEntityData.defineId(DanielEntity.class,EntityDataSerializers.INT),ACT=SynchedEntityData.defineId(DanielEntity.class,EntityDataSerializers.INT),
         ACT_AGE=SynchedEntityData.defineId(DanielEntity.class,EntityDataSerializers.INT);
@@ -83,9 +85,21 @@ public final class DanielEntity extends PathfinderMob {
     public static AttributeSupplier.Builder attributes(){return createMobAttributes().add(Attributes.MAX_HEALTH,HEALTH).add(Attributes.ARMOR,4)
         .add(Attributes.MOVEMENT_SPEED,.3).add(Attributes.FOLLOW_RANGE,32).add(Attributes.KNOCKBACK_RESISTANCE,.6).add(Attributes.STEP_HEIGHT,1.1);}
     @Override protected void registerGoals(){}
-    @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(FORM,HUMAN);b.define(PROGRESS,0);b.define(ACT,IDLE);b.define(ACT_AGE,0);b.define(JACKET,true);b.define(HOLDING,false);b.define(MASK,false);}
+    @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(FORM,HUMAN);b.define(PROGRESS,0);b.define(ACT,IDLE);b.define(ACT_AGE,0);b.define(JACKET,true);b.define(HOLDING,false);b.define(MASK,false);b.define(VOICE,0L);b.define(VOICE_AT,0);}
+    /** Daniel has his own moving jaw. Give it the same rhythm as the people he answers. */
+    public void speaks(String line,int turn){
+        if(form()!=HUMAN)return;
+        entityData.set(VOICE,SpeechRhythm.cue(line,turn));
+        entityData.set(VOICE_AT,(int)level().getGameTime());
+    }
+    public float speech(float partial){
+        if(form()!=HUMAN||!isAlive())return 0;
+        long cue=entityData.get(VOICE);
+        int age=(int)level().getGameTime()-entityData.get(VOICE_AT);
+        return SpeechRhythm.opening(cue,SpeechRhythm.duration(cue)-age,partial,getId());
+    }
     public int form(){return entityData.get(FORM);}
-    public void form(int f){if(form()!=f){entityData.set(FORM,f);refreshDimensions();}}
+    public void form(int f){if(form()!=f){entityData.set(VOICE,0L);entityData.set(FORM,f);refreshDimensions();}}
     /** How far the change has gone, 0 (a man) to 1 (the beast). */
     public float change(){return entityData.get(PROGRESS)/1000F;}
     public void change(float c){int v=Math.round(Math.max(0,Math.min(1,c))*1000);if(v!=entityData.get(PROGRESS)){int before=stage(entityData.get(PROGRESS));entityData.set(PROGRESS,v);if(stage(v)!=before)refreshDimensions();}}

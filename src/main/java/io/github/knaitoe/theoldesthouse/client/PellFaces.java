@@ -75,7 +75,8 @@ final class PellFaces {
         if(!speaking&&gesture==PellPeople.EATING&&Mth.sin(age*.9F+id)>.2F)mouth=1;
         m.face(who,2*look+(blink(who,gesture,age,id)?1:0),3*look+mouth);
         // 0.4.570: and the living layer over their pose: breath, their weight, the head drifting, a hand while talking.
-        m.pellLiving(who,gesture,age,id,speaking,LiteraryRenderers.seat(a)!=null);
+        float emphasis=speaking?SpeechRhythm.emphasis(a.rhythm(),a.speaking(),age-a.tickCount,id):0;
+        m.pellLiving(who,gesture,age,id,emphasis,LiteraryRenderers.seat(a)!=null);
     }
 
     /**

@@ -124,6 +124,7 @@ public final class PinehookTests {
             .thenExecute(()->{
                 h.assertTrue(Talk.replies(c[0]).size()==7,"six parts and none: "+Talk.replies(c[0]));
                 h.assertTrue(Talk.choose(c[0],"The Skeptic")&&!thing(c[0],"camera").isEmpty()&&!thing(c[0],"torch").isEmpty(),"the skeptic handed a camera and a torch");
+                h.assertTrue(cast(f,"casey").speaking()>0,"Casey answers through the conversation panel");
                 h.assertTrue(Pinehook.phase(b)==Pinehook.ARRIVAL,"the evening waits for the other");
                 h.assertTrue(Talk.choose(c[1],"The Athlete")&&f.own(c[1],P).getString("Part").equals("ATHLETE"),"the athlete on the cooler");})
             .thenWaitUntil(()->h.assertTrue(Pinehook.phase(b)==Pinehook.EVENING,"the evening"))

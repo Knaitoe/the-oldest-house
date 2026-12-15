@@ -1105,6 +1105,9 @@ for(var part:new ModelPart[]{head,body,leftLeg,rightLeg,leftArm,rightArm})part.g
          * her folder. Not asleep, not lying still, and not Nessa.
          */
         public void pellLiving(int who,int gesture,float age,int id,boolean speaking,boolean seated){
+            pellLiving(who,gesture,age,id,speaking?1F:0F,seated);
+        }
+        void pellLiving(int who,int gesture,float age,int id,float speaking,boolean seated){
             if(who==PellPeople.NESSA||gesture==PellPeople.ASLEEP||gesture==PellPeople.STILL)return;
             float rate=who==PellPeople.JUNE?.07F:who==PellPeople.TILLY?.1F:who==PellPeople.CALLUM?.09F:.075F;
             float breath=net.minecraft.util.Mth.sin(age*rate+id*1.7F);
@@ -1115,9 +1118,9 @@ for(var part:new ModelPart[]{head,body,leftLeg,rightLeg,leftArm,rightArm})part.g
                 body.zRot+=w*.03F;head.zRot-=w*.015F;(w>0?leftLeg:rightLeg).xRot-=Math.abs(w)*.05F;
             }
             if(who!=PellPeople.CALLUM&&!walking){head.yRot+=net.minecraft.util.Mth.sin(age*.013F+id*2.3F)*.05F;head.xRot+=net.minecraft.util.Mth.sin(age*.019F+id)*.025F;}
-            if(speaking){
-                head.xRot+=net.minecraft.util.Mth.sin(age*.42F)*.04F;
-                if(who==PellPeople.JUNE&&gesture==0&&!walking){float g=.5F+.5F*net.minecraft.util.Mth.sin(age*.14F+id);rightArm.xRot-=.3F*g;rightArm.yRot-=.12F*g;}
+            if(speaking>0){
+                head.xRot+=net.minecraft.util.Mth.sin(age*.42F)*.04F*speaking;
+                if(who==PellPeople.JUNE&&gesture==0&&!walking){float g=speaking*(.5F+.5F*net.minecraft.util.Mth.sin(age*.14F+id));rightArm.xRot-=.3F*g;rightArm.yRot-=.12F*g;}
             }
             hat.copyFrom(head);
         }

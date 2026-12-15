@@ -644,6 +644,7 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
     @Override public void setupAnim(DanielEntity e,float swing,float amount,float age,float yaw,float pitch){
         airborne(e.onGround()?0:1,(float)(e.getY()-e.yo));
         pose(e.form(),e.act(),e.actAge()+(age-(int)age),e.change(),e.jacket(),e.holding(),e.masked(),swing,amount,age,yaw,pitch);
+        if(e.form()==DanielEntity.HUMAN)jaw.xRot+=.28F*e.speech(age-e.tickCount);
     }
     private float twitchAt;private boolean holdingNow;
     /** Off the floor (1) or on it (0), and how fast he is going up (or, below zero, down), in blocks a tick: from the entity, which every

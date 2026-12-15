@@ -40,6 +40,9 @@ public final class Talk {
         Predicate<ServerPlayer> available;
         // Only explicitly cast lines move a mouth. The last person clicked might be a different actor entirely.
         final Map<String,UUID> cast=new HashMap<>();
+        // A panel can put up two people's lines in a single frame. Keep the first face for a beat.
+        UUID lastVoice;String lastText;long lastAt=-1;
+        Answer next;
         long disconnectedAt=-1;
         final List<String[]> lines=new ArrayList<>();List<Reply> replies=List.of();
         /** 0.4.266: the exchange as kept for the reader's journal (TalkHistory): its number, where and when, and every line, past the panel's 48. */
@@ -47,6 +50,7 @@ public final class Talk {
         Exchange(String key,String who){this.key=key;this.who=who;}
         Exchange(ServerPlayer p,String key,String who){this(key,who);number=TalkHistory.next(p);where=TalkHistory.where(p);day=TalkHistory.day(p);}
     }
+    private record Answer(UUID actor,long cue,long at){}
     private static final Map<UUID,Exchange> OPEN=new HashMap<>();
     private static int tokens=1;
     public static void clearAll(){OPEN.clear();}
@@ -75,13 +79,27 @@ public final class Talk {
         var e=OPEN.computeIfAbsent(p.getUUID(),k->new Exchange(p,speaker,speaker));e.lines.add(new String[]{speaker,text});e.all.add(new String[]{speaker,text});
         var id=e.cast.get(speaker);
         if(id!=null){
-            if(p.serverLevel().getEntity(id) instanceof LiteraryActor a&&a.isAlive()&&!a.isInvisible()
-                    &&a.broadcastToPlayer(p)&&a.distanceToSqr(p)<=24*24){
-                a.speaks(text);
-                if(a.distanceToSqr(p)<=64)a.panelAddress(p);
+            long now=p.serverLevel().getGameTime();
+            if(e.lastAt==now&&e.lastVoice!=null&&!id.equals(e.lastVoice)
+                    &&p.serverLevel().getEntity(e.lastVoice) instanceof LiteraryActor first&&first.speaking()>0){
+                // Casey answers over Jude. Leave the transcript immediate and stagger only the performances.
+                int beat=Math.min(34,first.speaking());
+                first.speaks(e.lastText,beat);
+                e.next=new Answer(id,SpeechRhythm.cue(text,SpeechRhythm.MAX),now+beat);
+            }else{
+                e.next=null;
+                voice(p,id,SpeechRhythm.cue(text,SpeechRhythm.MAX));
             }
+            e.lastAt=now;e.lastVoice=id;e.lastText=text;
         }else if(!speaker.isEmpty())LiteraryActor.panelLine(p);
         while(e.lines.size()>MAX_LINES)e.lines.removeFirst();while(e.all.size()>TalkHistory.LINES)e.all.removeFirst();
+    }
+    private static void voice(ServerPlayer p,UUID id,long cue){
+        if(p.serverLevel().getEntity(id) instanceof LiteraryActor a&&a.isAlive()&&!a.isInvisible()
+                &&a.broadcastToPlayer(p)&&a.distanceToSqr(p)<=24*24){
+            a.perform(cue);
+            if(a.distanceToSqr(p)<=64)a.spokenTo(p);
+        }
     }
     /** Offers replies and opens the panel (or brings an open one up to date). */
     public static void ask(ServerPlayer p,List<Reply> replies){
@@ -129,6 +147,7 @@ public final class Talk {
         // A reader who has died, or is only watching, answers nothing; the panel is gone from their screen already.
         if(!p.isAlive()||p.isSpectator())return;
         if(e.available!=null&&!e.available.test(p)){close(p);return;}
+        e.next=null;e.lastVoice=null;
         var chosen=e.replies.get(index);e.replies=List.of();e.token=tokens++;
         // 0.4.354: what's said comes out as the reader's voice makes it, and the panel shows the reader the same words everyone heard.
         String said=chosen.spoken()?Spoken.voice(p,chosen.label()):chosen.label();
@@ -168,6 +187,13 @@ public final class Talk {
 
     @SubscribeEvent public static void expire(ServerTickEvent.Post event){
         long now=event.getServer().overworld().getGameTime();
+        for(var entry:OPEN.entrySet()){
+            var e=entry.getValue();var next=e.next;
+            if(next==null||next.at()>now)continue;
+            e.next=null;
+            var p=event.getServer().getPlayerList().getPlayer(entry.getKey());
+            if(p!=null&&p.isAlive()&&!p.isSpectator()&&e.disconnectedAt<0)voice(p,next.actor(),next.cue());
+        }
         if(now%20==0)OPEN.values().removeIf(e->e.disconnectedAt>=0&&now-e.disconnectedAt>Truant.APART);
     }
 

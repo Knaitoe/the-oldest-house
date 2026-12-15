@@ -228,7 +228,8 @@ public final class GoodNightPeople {
         if(r.hasUUID("Helper")){GoodNightOut.cue(p,"Someone already has an arm round them.");return true;}
         if(p.distanceTo(a)>3){return false;}
         r.putUUID("Helper",p.getUUID());r.putInt("State",phase==BARMAN&&r.getBoolean("Hurt")?HURT:HELPED);rec(world,phase,r);
-        GoodNightOut.say(p,phase==RUTH?"":"",phase==RUTH?GoodNightTexts.R_COME:GoodNightTexts.B_COME);GoodNightOut.cue(p,GoodNightTexts.HELP);return true;
+        var answer=phase==RUTH?GoodNightTexts.R_COME:GoodNightTexts.B_COME;
+        a.speaks(answer);GoodNightOut.say(p,"",answer);GoodNightOut.cue(p,GoodNightTexts.HELP);return true;
     }
     /** Struck by him: Ruth is hurt the first time and killed the second; the bartender, already down, is killed. */
     public static void struck(ServerLevel l,BlockPos b,CompoundTag world,int phase,LiteraryActor a,List<ServerPlayer> group){

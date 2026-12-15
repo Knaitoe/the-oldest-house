@@ -6,6 +6,7 @@ row the five looks have three columns each. Above the join those columns are eye
 cell is empty so the base skin and any seams, freckles or other marks show through.
 """
 import argparse
+from types import SimpleNamespace
 from pathlib import Path
 import re
 from PIL import Image, ImageDraw
@@ -36,7 +37,7 @@ def features(name, look, mood, step):
     for side, x in enumerate(eyes):
         outer, inner = (x, x+2) if not side else (x+2, x)
         # Keep the sheriff's native moving brows and the seams on the mended faces.
-        if mood and not name.startswith(('borrasca_', 'literary_notyet_')):
+        if mood and not name.startswith(('borrasca_', 'literary_notyet_', 'literary_read_')):
             if look.glasses:
                 if mood in (WORRIED, ATTENTIVE):
                     d.line((x+1, 5, inner, 5), fill=brow)
@@ -87,8 +88,16 @@ def build():
     for i, name in enumerate(names()):
         assert (ART / (name + '.png')).is_file(), name
         key = name.removesuffix('_cut') + '_thin' if name.startswith('literary_lowry_') and name.endswith('_cut') else name
+        if name.startswith('literary_read_'):
+            # Alex and Ren share the shelter painter's grid, with their own skin tones.
+            with Image.open(ART / (name + '.png')) as original:
+                face = original.convert('RGB').crop((32, 32, 64, 64)).resize((16, 16), Image.Resampling.NEAREST)
+            look = SimpleNamespace(skin=face.getpixel((7, 5)), hair=face.getpixel((4, 6)),
+                                   eyeset='', mouth='', face_style='', glasses=False, beard=False)
+        else:
+            look = LOOKS[key]
         for mood in range(5):
-            cells = [features(name, LOOKS[key], mood, step) for step in range(3)]
+            cells = [features(name, look, mood, step) for step in range(3)]
             if not mood:
                 assert not cells[0].getbbox()
             assert len({c.crop((0, 10, 16, 16)).tobytes() for c in cells}) == 3, name

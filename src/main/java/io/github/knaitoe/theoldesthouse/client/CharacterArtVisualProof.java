@@ -44,6 +44,7 @@ public final class CharacterArtVisualProof extends Screen {
         }
         verifyHarrigan();
         verifyPellFaces();
+        verifyEnsembleFaces();
         verifyBuilds();
     }
     /**
@@ -200,8 +201,79 @@ public final class CharacterArtVisualProof extends Screen {
             default->{var m=new PlayerModel<>(mc.getEntityModels().bakeLayer(ModelLayers.PLAYER),false);m.young=false;yield m;}
         };
     }
+    /** Confirm the live skin lookup, neutral transparency, mouth coverage and blink timing in the native client. */
+    private static void verifyEnsembleFaces(){
+        var mc=Minecraft.getInstance();
+        try(var stream=mc.getResourceManager().open(texture("ensemble_faces"));var sheet=NativeImage.read(stream)){
+            if(sheet.getWidth()!=1024||sheet.getHeight()!=1024)throw new IllegalStateException("Ensemble face grid size");
+            for(int who=0;who<LowryPeople.CAST;who++){
+                int phase=LowryPeople.FIRST+who;
+                for(int variant=0;variant<(LowryPeople.ashby(who)?4:1);variant++){
+                    var skin=lowrySkin(phase,variant);
+                    int id=EnsembleFaces.portrait(skin),x=(id%4)*256,y=(id/4)*16;
+                    if(id<0||(sheet.getPixelRGBA(x+7,y+13)>>>24)!=0
+                            ||sheet.getPixelRGBA(x+16+7,y+13)==0||sheet.getPixelRGBA(x+32+7,y+14)==0)
+                        throw new IllegalStateException("No speech cells on "+skin);
+                }
+            }
+        }catch(java.io.IOException e){throw new java.io.UncheckedIOException(e);}
+        for(int id=0;id<LowryPeople.CAST;id++){
+            int last=EnsembleFaces.lids(0,id),shut=0;
+            for(int t=1;t<320;t++){
+                int lid=EnsembleFaces.lids(t,id);
+                if(Math.abs(lid-last)>1)throw new IllegalStateException("A blink skipped its half-lid");
+                if(lid==2)shut++;
+                last=lid;
+            }
+            if(shut==0||shut>10)throw new IllegalStateException("Check blink duration on "+id);
+        }
+    }
+    private static ResourceLocation lowrySkin(int phase,int variant){
+        String worn=LowryPeople.dressed(phase,variant==3?LowryPeople.CUT:LowryPeople.SIT,variant);
+        return worn==null?LiteraryRenderers.skin(LiteraryActor.STRANGER,phase):LiteraryRenderers.texture(worn);
+    }
+
+    private static final int FACE_ROWS=7,CAST_PAGES=(LowryPeople.CAST+FACE_ROWS-1)/FACE_ROWS;
+    /** One row per actual portrait. The last page checks that hunger and the closed eyes keep the right skin. */
+    private void faces(GuiGraphics g,int sheet){
+        boolean hunger=sheet==CAST_PAGES;
+        var mc=Minecraft.getInstance();var out=mc.renderBuffers().bufferSource();var pose=g.pose();
+        g.fill(0,0,width,height,0xff20262a);
+        g.drawString(font,"Until Evening   /   "+(hunger?"Ashby through the wait":"Lowry Transfer   "+(sheet+1)+" / "+CAST_PAGES),
+            10,8,0xfff8d8ac,false);
+        String[] labels=hunger?new String[]{"Arrival","Hungry","Weak","Asleep","Still"}:
+            new String[]{"At rest","Speaking","Stress","Half-lid","Blink"};
+        int rows=hunger?6:FACE_ROWS,first=hunger?0:sheet*FACE_ROWS;
+        float cell=(width-94)/5F,row=(height-38F)/rows,zoom=Math.min(cell,row)*1.53F;
+        for(int c=0;c<5;c++)g.drawCenteredString(font,labels[c],(int)(88+(c+.5F)*cell),23,0xffbfcec9);
+        var m=new LiteraryRenderers.CastModel(mc.getEntityModels().bakeLayer(LiteraryRenderers.CAST));
+        for(int i=0;i<rows&&i+first<LowryPeople.CAST;i++){
+            int who=first+i,phase=LowryPeople.FIRST+who;
+            float cy=36+(i+.5F)*row;
+            String name=LowryPeople.skin(phase).substring(6).replace('_',' ');
+            g.drawString(font,name,9,(int)cy-4,0xffe9dfcd,false);g.flush();
+            for(int c=0;c<5;c++){
+                int variant=hunger?(c==4?3:Math.min(2,c)):0;
+                int gesture=hunger&&c>=3?(c==4?LowryPeople.CUT:LowryPeople.BUNK):LowryPeople.SIT;
+                int look=EnsembleFaces.lowryLook(who,gesture,variant,!hunger&&(c==1||c==2));
+                var skin=lowrySkin(phase,variant);
+                m.lowryFrame(phase,LowryPeople.SIT,0,6);
+                pose.pushPose();pose.translate(88+(c+.5F)*cell,cy+zoom*(4-m.head.y)/16F,180);
+                pose.scale(zoom,zoom,zoom);pose.mulPose(Axis.YP.rotationDegrees(c==2?160:180));
+                var vertices=out.getBuffer(RenderType.entityCutoutNoCull(skin));
+                m.head.render(pose,vertices,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
+                m.hat.render(pose,vertices,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
+                int eyes=c<3?0:hunger?2:c-2,mouth=hunger||c>2?0:c;
+                EnsembleFaces.paint(m.head,EnsembleFaces.portrait(skin),look,eyes,mouth,pose,out,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
+                out.endBatch();pose.popPose();
+            }
+        }
+    }
+
     @Override public void renderBackground(GuiGraphics g,int x,int y,float partial){}
     @Override public void render(GuiGraphics g,int x,int y,float partial){
+        int firstFace=7+(cast.size()+7)/8;
+        if(page>=firstFace){faces(g,page-firstFace);return;}
         g.fill(0,0,width,height,0xff2b3033);g.drawString(font,"Native character review / "+(page<4?"Harrigan / "+new String[]{"coffin, overhead","coffin, side","face and folded hands","seated original"}[page]:page==4?"funeral plaque and three mourners":"front and back / sheet "+(page-4)),10,9,0xffe9dfcd,false);g.flush();
         var mc=Minecraft.getInstance();var out=mc.renderBuffers().bufferSource();var p=g.pose();
         if(page>=5+(cast.size()+7)/8){creatures(g,page-(5+(cast.size()+7)/8));return;}
@@ -274,7 +346,7 @@ public final class CharacterArtVisualProof extends Screen {
         var mc=Minecraft.getInstance();if(!(mc.screen instanceof CharacterArtVisualProof proof)||++proof.frames<8)return;
         var dir=Path.of("../build/font-smoke");Files.createDirectories(dir);
         try(var image=Screenshot.takeScreenshot(mc.getMainRenderTarget())){image.writeToFile(dir.resolve(String.format(java.util.Locale.ROOT,"native-character-art-%02d.png",proof.page)));}
-        if(++proof.page<7+(proof.cast.size()+7)/8){proof.frames=0;return;}
+        if(++proof.page<7+(proof.cast.size()+7)/8+CAST_PAGES+1){proof.frames=0;return;}
         Files.writeString(dir.resolve("character-art-passed.txt"),proof.cast.size()+" human skins on production layers, front and back; native coffin/pillow and three close views, seated original, bounded corpse vertices, joint and renderer-reuse reset checks. Existing character-phase views cover all sixteen Mother stages, witch attacks, cloth girl and earlier creature views. Drisking is included on its production humanoid layer. These are staged mesh/UV views, not uninterrupted ordinary playthroughs.\n");
         TheOldestHouse.LOGGER.info("CHARACTER ART CHECK PASSED: {} human sheets and native coffin bounds",proof.cast.size());
         if(Boolean.getBoolean("the_oldest_house.characterArtSmoke"))mc.stop();else mc.setScreen(new ShallowsVisualProof());

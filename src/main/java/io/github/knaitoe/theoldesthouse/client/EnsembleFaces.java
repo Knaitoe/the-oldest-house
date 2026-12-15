@@ -83,12 +83,20 @@ final class EnsembleFaces {
         literary_winter_clay literary_winter_hank literary_winter_lonnie borrasca_kyle
         borrasca_kimber borrasca_kelly_grown borrasca_eli borrasca_wren
         borrasca_sheriff borrasca_prescott borrasca_worker borrasca_worker_two
+        literary_read_man literary_read_woman
         """;
     private static final ResourceLocation ATLAS=texture("ensemble_faces");
     private static final Map<ResourceLocation,Integer> PORTRAITS=new HashMap<>();
     static {
         for(String name:SKINS.strip().split("\\s+"))PORTRAITS.put(texture(name),PORTRAITS.size());
+        // Alex and Ren age. Only their lids and lips change, leaving the original grey brows in place.
+        for(String name:new String[]{"literary_read_man","literary_read_woman"}){
+            int id=PORTRAITS.get(texture(name));
+            PORTRAITS.put(texture(name+"_40"),id);
+            PORTRAITS.put(texture(name+"_old"),id);
+        }
     }
+    static int portrait(ResourceLocation skin){return PORTRAITS.getOrDefault(skin,-1);}
     private static ResourceLocation texture(String name){
         return ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/entity/"+name+".png");
     }

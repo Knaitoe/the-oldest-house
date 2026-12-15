@@ -82,7 +82,9 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
     public void speaks(String line){speaks(line,SpeechRhythm.MAX);}
     /** Limit the performance to this person's turn, independently of how long the caption stays up. */
     public void speaks(String line,int turn){
-        long rhythm=SpeechRhythm.cue(line,turn);
+        perform(SpeechRhythm.cue(line,turn));
+    }
+    void perform(long rhythm){
         entityData.set(RHYTHM,rhythm);
         entityData.set(SPEECH,SpeechRhythm.duration(rhythm));
     }
@@ -212,7 +214,7 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
      */
     public boolean addresses(){return isAlive()&&!isInvisible()&&!isSleeping()&&!waitingUnseen()&&!pellStandIn()&&!company()&&role()!=SP_RESIDENT&&role()!=LODGING_DOUBLE&&!(role()==LOOKOUT_DOUBLE&&LabyrinthPlace.OTHER_PLATFORM.id().equals(scene))&&!(role()==STRANGER&&NightCollection.collector(phase()))&&!(role()==STRANGER&&GoodNightPeople.cast(phase()))&&!(role()==STRANGER&&Waxworks.cast(phase()))&&!(role()==HARRIGAN&&phase()!=HarriganVignette.ALIVE_PHASE);}
     /** A reader has just spoken to this person: what they say back is said to that reader. */
-    private void spokenTo(ServerPlayer reader){
+    void spokenTo(ServerPlayer reader){
         if(reader.isSpectator()||!addresses())return;
         LAST_SPOKEN_TO.put(reader.getUUID(),new java.lang.ref.WeakReference<>(this));
         interrupted(reader);addressee=reader.getUUID();spokenToAt=tickCount;addressFor=Math.max(addressFor,60);ADDRESSING.add(this);
@@ -233,8 +235,6 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
         if(a==null||a.isRemoved()||a.level()!=reader.level()||a.distanceToSqr(reader)>64||!a.addresses())return;
         a.interrupted(reader);a.addressee=reader.getUUID();a.spokenToAt=a.tickCount;a.addressFor=Math.max(a.addressFor,80);ADDRESSING.add(a);
     }
-    /** A panel with an explicit speaker need not guess from the last interaction. */
-    void panelAddress(ServerPlayer reader){spokenTo(reader);}
     /** The reader this person is turned to, while they go on looking at them; null when nobody. */
     public @javax.annotation.Nullable UUID addressee(){return addressFor>0?addressee:null;}
     /** What the turning to a reader is doing, for a failed check to say. */
