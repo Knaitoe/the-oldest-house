@@ -1381,9 +1381,12 @@ def cut_hat(look,side):
     back=(6,15) if side=='left' else (0,9)
     behind=6 if side=='left' else 7
     if c=='bob':
-        if side=='back':return hair_patch(look,'back',(0,2,15,12),(0,1),31)
-        if side in ('left','right'):return hair_patch(look,side,(0,2,15,12),(0,1),32)
+        # The outer layer stands half a model unit off the head. Join the crown on all four
+        # sides so that a nod never shows daylight between the hair and the scalp.
+        if side=='back':return hair_patch(look,'back',(0,0,15,12),(0,1),31)
+        if side in ('left','right'):return hair_patch(look,side,(0,0,15,12),(0,1),32)
         if side=='top':return hair_patch(look,'top',(0,0,15,15),(0,0),33)
+        if side=='front':return hair_patch(look,'front',(0,0,15,2),(0,1),33)
         return None
     elif c=='fringe':
         if side=='back':return hair_patch(look,'back',(0,2,15,14),(0,2),34)
@@ -2698,9 +2701,15 @@ def paint(look):
                 for x in range(1,15,3):d.line((x,0,x,15),fill=shade(cap,-14))
                 d.rectangle((6,6,9,9),fill=shade(cap,42));d.point((7,7),fill=shade(cap,60))
             elif side!='bottom':
-                d.rectangle((0,0,15,7),fill=rgb(cap))
-                for x in range(1,15,3):d.line((x,0,x,4),fill=shade(cap,-14))
-                d.rectangle((0,5,15,7),fill=shade(cap,-22));d.line((0,6,15,6),fill=shade(cap,-8))
+                # Clear the animated brows on rows 5 and 6, including when a child looks
+                # down. The band still dips over the ears and covers the nape.
+                for x in range(16):
+                    edge=4 if side=='front' else 7
+                    if side in ('left','right'):
+                        edge=min(7,4+(x if side=='left' else 15-x)//2)
+                    d.line((x,0,x,edge-3),fill=shade(cap,-14) if x in range(1,15,3) else rgb(cap))
+                    d.line((x,edge-2,x,edge),fill=shade(cap,-22))
+                    d.point((x,edge-1),fill=shade(cap,-8))
             put(box,art)
         # A scarf wound at the neck, one end hanging down the front.
         for side,box in net(16,16,8,12,4).items():

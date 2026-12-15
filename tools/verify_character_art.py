@@ -211,9 +211,19 @@ def main():
         ink={(x,y) for y in range(half.height) for x in range(half.width) if half.getpixel((x,y))==rgb(TRUANT_INK)}
         assert ink and all(any((x+dx,y+dy) in ink for dx,dy in ((1,0),(-1,0),(0,1),(0,-1))) for x,y in ink),('A speck of ink on the Truant',path)
         assert not any(colour==(0x2c,0x38,0x58) for _,colour in half.getcolors(half.width*half.height)),('The old bright ink is on the Truant',path)
+    # Check the exact cell order the renderer reads, both in resources and in the packaged mod.
+    from draw_ensemble_faces import build as paint_faces
+    expected=paint_faces()
+    with Image.open(BytesIO(read('src/main/resources/assets/the_oldest_house/textures/entity/ensemble_faces.png'))) as atlas:
+        assert atlas.size==expected.size and atlas.convert('RGBA').tobytes()==expected.tobytes(),'Stale speech and blink atlas'
     for name,look in LOOKS.items():
         path='src/main/resources/assets/the_oldest_house/textures/entity/'+name+'.png'
         im=Image.open(BytesIO(read(path))).convert('RGBA')
+        if look.cut=='bob' or look.mark=='winter':
+            # The second layer must meet the crown on all sides and leave the brows and lids clear.
+            alpha=im.getchannel('A')
+            assert alpha.crop((128,32,256,34)).getextrema()==(255,255),('Detached hair or cap',name)
+            assert alpha.crop((160,42,192,52)).getextrema()==(0,0),('Hidden expression',name)
         # Every authored pixel exports as an exact 2x2 square. No antialiased portrait detail survives.
         half=im.resize((im.width//2,im.height//2),Image.Resampling.NEAREST)
         assert half.resize(im.size,Image.Resampling.NEAREST).tobytes()==im.tobytes(),('Off-grid art',name)
