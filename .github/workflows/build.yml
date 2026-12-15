@@ -113,6 +113,7 @@ jobs:
           python3 tools/draw_waxworks_art.py --check
           python3 tools/generate_waxworks_audio.py --check
           python3 tools/draw_cold_room_art.py --check
+          python3 tools/draw_other_platform.py --check
           python3 tools/draw_off_season.py --check
           python3 tools/draw_he_did_it.py --check
           python3 tools/draw_ending_keepsakes.py --check

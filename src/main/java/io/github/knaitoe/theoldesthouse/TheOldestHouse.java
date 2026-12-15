@@ -118,6 +118,7 @@ public final class TheOldestHouse {
         io.github.knaitoe.theoldesthouse.labyrinth.NotYetRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.WaxRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.ColdRegistry.register(modEventBus);
+        io.github.knaitoe.theoldesthouse.labyrinth.PlatformRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.OffSeasonRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.HeDidItRegistry.register(modEventBus);
         io.github.knaitoe.theoldesthouse.labyrinth.EndingKeepsakeRegistry.register(modEventBus);

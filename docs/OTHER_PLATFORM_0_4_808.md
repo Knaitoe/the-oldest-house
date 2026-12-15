@@ -135,3 +135,8 @@ and the door shutting after. Each was seen to fail with its behavior switched of
 - The barred stair climbs on out of sight behind its bars. The figure no longer walks through the account's stand or the timetable.
 - A stale offer keeps the reader's falls in their account.
 - Player text uses car, around and "Watch the gap."
+- The station and the train are laid in their own materials (PlatformRegistry, tools/draw_other_platform.py): subway tile with its band,
+  terrazzo paving and the safety edge, the tunnel's lining with its cables and a mouth at each end, tube lights, ballast with sleepers and
+  rails, concrete stairs with treads, the train's fluted steel, stripe, windows, rubber floor and roof lamps. The train's doors slide
+  (PlatformBlock DOOR, stage 2/3 open). The exit's grille folds back under a hand; the barred stair is chained. The notices hang flush on
+  the back walls, so the source and the near account moved to z -1 and the far account to z -15. The station's name plate says ASHFORD.

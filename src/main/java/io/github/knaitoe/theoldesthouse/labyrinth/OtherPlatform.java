@@ -21,8 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -226,8 +224,8 @@ public final class OtherPlatform {
     static void holding(LiteraryActor a,BlockPos b,CompoundTag t,BlockPos door){
         boolean far=door.getZ()==PlatformSite.TRAIN_FAR;
         float out=far?180:0;float yaw=t.contains("Turned")?t.getFloat("Turned"):out;
-        // The far doors' leaves open to the east, the near doors' to the west.
-        put(a,b,door.getX()+(far?.3:.7),0,far?door.getZ()+.7:door.getZ()+.3,yaw,3);
+        // Between the jambs the leaves slid back into.
+        put(a,b,door.getX()+.5,0,far?door.getZ()+.7:door.getZ()+.3,yaw,3);
     }
     /**
      * 0.4.815. The reader it holds the door for stands still near it: after a moment it turns round, slowly, to look at them, and stays
@@ -264,7 +262,7 @@ public final class OtherPlatform {
     static void doors(ServerLevel l,BlockPos b,CompoundTag t){
         var open=open(turn(t));var held=held(t);
         for(var d:PlatformSite.doors()){boolean want=open.contains(d)||held.contains(d);var s=l.getBlockState(b.offset(d));
-            if(s.getBlock() instanceof DoorBlock&&s.getValue(DoorBlock.OPEN)==want)continue;
+            if(PlatformSite.isDoor(s)&&PlatformSite.isOpen(s)==want)continue;
             // A door the turn shuts waits while anybody stands in it, and shuts once they are through.
             if(!want&&Occupancy.anyone(l,new net.minecraft.world.phys.AABB(b.offset(d)).expandTowards(0,1,0)))continue;
             PlatformSite.door(l,b,d,PlatformSite.facing(d),want);}
@@ -278,8 +276,8 @@ public final class OtherPlatform {
     }
     /** The door of the train, its lower half, that a block of it is part of; null when it is no door of the train. */
     static @Nullable BlockPos door(ServerLevel l,BlockPos b,BlockPos pos){
-        var s=l.getBlockState(pos);if(!(s.getBlock() instanceof DoorBlock))return null;
-        var lower=(s.getValue(DoorBlock.HALF)==DoubleBlockHalf.UPPER?pos.below():pos).subtract(b);return PlatformSite.doors().contains(lower)?lower:null;
+        var s=l.getBlockState(pos);if(!PlatformSite.isDoor(s))return null;
+        var lower=(PlatformSite.upper(s)?pos.below():pos).subtract(b);return PlatformSite.doors().contains(lower)?lower:null;
     }
     /** The door a reader needs in the carriage they are in: towards the platform they are crossing to. */
     static BlockPos needed(CompoundTag own,int car){
@@ -468,6 +466,10 @@ public final class OtherPlatform {
     // ------------------------------------------------------------------------------------------------ hands
     /** A hand on something of the station's; true when it was the station's to answer. */
     public static boolean click(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own){
+        // The grille across the exit stairs folds back and shuts again under anybody's hand.
+        if(rel.equals(PlatformSite.GATE)||rel.equals(PlatformSite.GATE.east())){var l=p.serverLevel();var s=l.getBlockState(b.offset(rel));if(!PlatformSite.gate(s))return false;
+            boolean open=!PlatformSite.gateOpen(s);PlatformSite.gate(l,b,open);
+            l.playSound(null,b.offset(rel),open?net.minecraft.sounds.SoundEvents.IRON_DOOR_OPEN:net.minecraft.sounds.SoundEvents.IRON_DOOR_CLOSE,net.minecraft.sounds.SoundSource.BLOCKS,.8F,1.1F);return true;}
         if(rel.equals(PlatformSite.TIMETABLE)){LiteraryVignettes.open(p,PLACE,own,"Timetable",PlatformTexts.timetable(),b.offset(rel));return true;}
         // The two account boards, before the reader's own is ready or when it is the other one (a ready reader's own opens before this).
         if(rel.equals(PlatformSite.ENDING)||rel.equals(PlatformSite.NEAR_ENDING)){cue(p,rel.equals(account(own))?PlatformTexts.NOT_YET:PlatformTexts.NOT_YOURS);return true;}
@@ -485,13 +487,13 @@ public final class OtherPlatform {
     /** A reader's hand on a door of the train; true when they now hold it. Public for the tests. */
     public static boolean hold(ServerPlayer p,BlockPos b,CompoundTag t,BlockPos door){
         var s=p.serverLevel().getBlockState(b.offset(door));
-        if(!s.getValue(DoorBlock.OPEN)){cue(p,door.getZ()==PlatformSite.AISLE?PlatformTexts.LOCKED:PlatformTexts.SHUT);return false;}
+        if(!PlatformSite.isOpen(s)){cue(p,door.getZ()==PlatformSite.AISLE?PlatformTexts.LOCKED:PlatformTexts.SHUT);return false;}
         if(p.position().distanceTo(Vec3.atBottomCenterOf(b.offset(door)))>REACH)return false;
         var list=t.getList("Holds",Tag.TAG_COMPOUND);for(int i=0;i<list.size();i++)if(list.getCompound(i).getUUID("Holder").equals(p.getUUID()))list.remove(i--);
         var h=new CompoundTag();h.putLong("Door",door.asLong());h.putUUID("Holder",p.getUUID());list.add(h);t.put("Holds",list);cue(p,PlatformTexts.YOU_HOLD);return true;
     }
 
     /** The station put back: no train, no figure. */
-    public static void reset(ServerLevel l,BlockPos b){var a=figure(l,b);if(a!=null)a.discard();PlatformSite.clearTrain(l,b);PlatformSite.brokenLight(l,b,false);}
+    public static void reset(ServerLevel l,BlockPos b){var a=figure(l,b);if(a!=null)a.discard();PlatformSite.clearTrain(l,b);PlatformSite.brokenLight(l,b,false);PlatformSite.gate(l,b,false);}
     public static void clearAll(){}
 }
