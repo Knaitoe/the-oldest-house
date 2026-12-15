@@ -1,0 +1,62 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "d": "the_oldest_house:block/other_platform/diffuser_lit",
+    "r": "the_oldest_house:block/other_platform/car_roof_top_0",
+    "s": "the_oldest_house:block/other_platform/car_body_0",
+    "particle": "the_oldest_house:block/other_platform/diffuser_dark"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0.01,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#s"
+        },
+        "south": {
+          "texture": "#s"
+        },
+        "east": {
+          "texture": "#s"
+        },
+        "west": {
+          "texture": "#s"
+        },
+        "up": {
+          "texture": "#r"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        0.01,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#d"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    }
+  ]
+}

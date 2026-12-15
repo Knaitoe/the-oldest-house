@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/platform_tunnel_wall_0",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/platform_tunnel_wall_1",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/platform_tunnel_wall_2",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/platform_tunnel_wall_3",
+        "weight": 2
+      }
+    ]
+  }
+}

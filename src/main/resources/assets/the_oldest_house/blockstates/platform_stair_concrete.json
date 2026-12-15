@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/platform_stair_concrete_0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/platform_stair_concrete_1",
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "d": "the_oldest_house:block/other_platform/door",
+    "r": "the_oldest_house:block/other_platform/rubber",
+    "particle": "the_oldest_house:block/other_platform/rubber"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#d",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#d",
+          "uv": [
+            16,
+            0,
+            0,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#r"
+        },
+        "west": {
+          "texture": "#r"
+        },
+        "up": {
+          "texture": "#r"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}

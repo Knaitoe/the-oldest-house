@@ -1,0 +1,44 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/platform_tunnel_mouth_0",
+        "weight": 5
+      },
+      {
+        "model": "the_oldest_house:block/platform_tunnel_mouth_0",
+        "weight": 5,
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/platform_tunnel_mouth_0",
+        "weight": 5,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/platform_tunnel_mouth_0",
+        "weight": 5,
+        "y": 270
+      },
+      {
+        "model": "the_oldest_house:block/platform_tunnel_mouth_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/platform_tunnel_mouth_1",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "the_oldest_house:block/platform_tunnel_mouth_1",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "the_oldest_house:block/platform_tunnel_mouth_1",
+        "weight": 1,
+        "y": 270
+      }
+    ]
+  }
+}
