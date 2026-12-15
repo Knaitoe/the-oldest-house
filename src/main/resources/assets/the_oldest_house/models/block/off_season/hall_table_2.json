@@ -4,6 +4,9 @@
     "w": "the_oldest_house:block/off_season/table_paint",
     "d": "the_oldest_house:block/off_season/diary",
     "e": "the_oldest_house:block/off_season/envelope",
+    "r": "the_oldest_house:block/off_season/register",
+    "k": "the_oldest_house:block/off_season/register_cover",
+    "b": "the_oldest_house:block/off_season/brass",
     "particle": "the_oldest_house:block/off_season/table_paint"
   },
   "elements": [

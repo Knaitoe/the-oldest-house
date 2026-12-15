@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/off_season_boards_0",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/off_season_boards_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/off_season_boards_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/off_season_boards_3",
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "g": "the_oldest_house:block/off_season/gilt",
+    "m": "the_oldest_house:block/off_season/mirror_glass",
+    "particle": "the_oldest_house:block/off_season/gilt"
+  },
+  "elements": [
+    {
+      "from": [
+        2.5,
+        1.5,
+        15.25
+      ],
+      "to": [
+        13.5,
+        14.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#g"
+        },
+        "south": {
+          "texture": "#g"
+        },
+        "east": {
+          "texture": "#g"
+        },
+        "west": {
+          "texture": "#g"
+        },
+        "up": {
+          "texture": "#g"
+        },
+        "down": {
+          "texture": "#g"
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        2.5,
+        15
+      ],
+      "to": [
+        12.5,
+        13.5,
+        15.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#m"
+        },
+        "east": {
+          "texture": "#g"
+        },
+        "west": {
+          "texture": "#g"
+        },
+        "up": {
+          "texture": "#g"
+        },
+        "down": {
+          "texture": "#g"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}
