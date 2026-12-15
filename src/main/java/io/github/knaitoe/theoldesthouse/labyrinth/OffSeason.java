@@ -19,6 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -26,6 +27,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -44,7 +46,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * (VignetteGate). A quiet night ends it: the bill is on the hall table in the morning, and it is the account.
  * <p>
  * <b>More than one.</b> Two readers to a house, a room each, each with their own evening, glass, spare bed and whistle. A hand on a
- * sleeping reader wakes them: before their night is decided it is a quiet one; in the view from above it spares them.
+ * sleeping reader (or on the bed they lie in, or the thing on them) wakes them: before their night is decided it only drops the night;
+ * in the view from above it spares them.
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
 public final class OffSeason {
@@ -60,8 +63,8 @@ public final class OffSeason {
     public static final int FADE_IN=20,HOLD=70,FADE_OUT=20,DECIDE=60,WAKE=FADE_IN+HOLD;
     /** The view from above lasts five seconds. */
     public static final int WATCH=100;
-    /** How long a reader is in the house before they can sleep. */
-    public static final int AWAKE=100;
+    /** How long a reader is up in their own room before they can sleep: long enough for the evening to begin. */
+    public static final int AWAKE=400;
     /**
      * The other one in the room, while the reader is up: the first sign three seconds after they come into their room or the corridor,
      * then one every seven seconds, each only once its source is behind them. In this order, round again.
@@ -87,7 +90,8 @@ public final class OffSeason {
     public static void edit(ServerPlayer p,java.util.function.Consumer<CompoundTag> change){var own=own(p);change.accept(own);save(p,own);}
     static boolean inside(ServerPlayer p){return LiteraryVignettes.inside(p,PLACE);}
     @Nullable static BlockPos base(ServerPlayer p){return LiteraryVignettes.base(p,PLACE);}
-    static Vec3 rel(ServerPlayer p,BlockPos b){return p.position().subtract(b.getX(),b.getY(),b.getZ());}
+    static Vec3 rel(ServerPlayer p,BlockPos b){return rel(p.position(),b);}
+    static Vec3 rel(Vec3 at,BlockPos b){return at.subtract(b.getX(),b.getY(),b.getZ());}
     static void cue(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
     static void say(ServerPlayer p,String line){p.displayClientMessage(Component.literal("Mrs. Penrose: "+line),false);}
     public static @Nullable GuestSite.Room room(CompoundTag own){return own.contains("Room")?GuestSite.ROOMS.get(Math.floorMod(own.getInt("Room"),2)):null;}
@@ -104,20 +108,25 @@ public final class OffSeason {
         if(b==null)return;var l=p.serverLevel();
         // A reader put out of the story starts their stay again from the beginning.
         if(own.getBoolean("Saw")&&!own.getBoolean("Ready")){forget(own);own.remove("Saw");}
-        if(!own.contains("Room")){
-            boolean aTaken=false;for(var q:group(p.server,b))if(q!=p&&own(q).contains("Room")&&own(q).getInt("Room")==0)aTaken=true;
-            own.putInt("Room",aTaken?1:0);
-        }
-        if(!own.getBoolean("Met")){own.putBoolean("Met",true);own.putInt("Milk",FULL);own.putInt("Awake",AWAKE);cue(p,own.getInt("Room")==0?OffSeasonTexts.ROOM_A:OffSeasonTexts.ROOM_B);}
+        // A night in progress when they went (or logged off) is dropped.
+        if(own.getInt("Lying")>0||own.getInt("Watch")>0)drop(p,own);
+        // The room is chosen on every arrival: a room kept from an earlier stay goes to whoever is in it now.
+        int had=own.contains("Room")?Math.floorMod(own.getInt("Room"),2):-1,n=Math.max(0,had);
+        for(var q:group(p.server,b))if(q!=p){var o=own(q);if(o.contains("Room")&&Math.floorMod(o.getInt("Room"),2)==n)n=1-n;}
+        own.putInt("Room",n);
+        boolean first=!own.getBoolean("Met");
+        if(first){own.putBoolean("Met",true);own.putInt("Milk",FULL);own.putInt("Awake",0);}
+        if(first||had!=n)cue(p,n==0?OffSeasonTexts.ROOM_A:OffSeasonTexts.ROOM_B);
         var room=room(own);
-        GuestSite.furnish(l,b,room,!own.getBoolean("Stripped"),own.getBoolean("Took"),own.getInt("Milk"));GuestSite.door(l,b,room,true);
+        GuestSite.furnish(l,b,room,!own.getBoolean("Stripped")||own.getBoolean("StrippedNight"),own.getBoolean("Took"),own.getInt("Milk"));GuestSite.door(l,b,room,true);
+        GuestSite.morning(l,b,room,own.getBoolean("Ready"));
         GuestSite.bill(l,b,anyReady(p.server,b)||own.getBoolean("Ready"));
         landlady(l,b);
     }
     /** The stay as if it had not begun: kept are only the reader's room and their having met the house. */
     static void forget(CompoundTag own){
         for(String k:new String[]{"Night","Fed","Milk","Stripped","Took","Called","CalledSeen","Thrown","Lying","Watch","Talks","MilkSaved","StrippedNight","Blew","WokenBy","Woke","Outcome","Spared","Signs","SignClock","Steps","StepsRoom","Glimpse","Looking","Spilt"})own.remove(k);
-        own.putInt("Milk",FULL);own.putInt("Awake",AWAKE);
+        own.putInt("Milk",FULL);own.putInt("Awake",0);
     }
     static boolean anyReady(MinecraftServer s,BlockPos b){for(var q:group(s,b))if(own(q).getBoolean("Ready"))return true;return false;}
 
@@ -166,10 +175,17 @@ public final class OffSeason {
     // ------------------------------------------------------------------------------------------------ hands
     /** A hand on something of the house's; true when it was the house's to answer. */
     public static boolean click(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own){
-        var room=GuestSite.roomOf(rel);if(room==null)return false;var mine=room(own);var l=p.serverLevel();
-        var s=l.getBlockState(b.offset(rel));
+        var l=p.serverLevel();var s=l.getBlockState(b.offset(rel));
+        // The bill the other reader's morning left: not this reader's yet.
+        if(rel.equals(GuestSite.ENDING)){if(OffSeasonBlock.is(s,OffSeasonBlock.Kind.HALL_TABLE)&&s.getValue(OffSeasonBlock.STAGE)==2&&!own.getBoolean("Ready")){cue(p,OffSeasonTexts.NOT_YOUR_BILL);return true;}return false;}
+        var room=GuestSite.roomOf(rel);if(room==null)return false;var mine=room(own);
         boolean window=room.window().contains(rel);
         if(!window&&!OffSeasonBlock.is(s))return false;
+        // A hand on the bed somebody is asleep in shakes them.
+        if(!window&&OffSeasonBlock.is(s,OffSeasonBlock.Kind.BED)&&(rel.equals(room.bed())||rel.equals(room.bedFoot()))){
+            var them=sleeper(p.server,b,room.n());
+            // shake writes this reader's own record; the copy in hand here is saved after it, so carry its mark over.
+            if(them!=null&&them!=p){shake(p,them);var woke=own(p).getString("Woke");if(!woke.isEmpty())own.putString("Woke",woke);return true;}}
         if(mine==null||mine.n()!=room.n()){cue(p,OffSeasonTexts.NOT_YOURS);return true;}
         if(window){
             if(p.getMainHandItem().is(OffSeasonRegistry.WHISTLE.get())){throwOut(p,b,room,own);return true;}
@@ -184,6 +200,7 @@ public final class OffSeason {
                 own.putBoolean("Took",true);GuestSite.drawer(l,b,room,true);l.playSound(null,b.offset(room.dresser()),SoundEvents.CHISELED_BOOKSHELF_PICKUP,SoundSource.BLOCKS,.7F,.8F);
                 var w=new ItemStack(OffSeasonRegistry.WHISTLE.get());if(!p.getInventory().add(w))p.drop(w,false);cue(p,OffSeasonTexts.DRAWER);}
             case WASHSTAND->cue(p,OffSeasonTexts.WASHSTAND);
+            case SHEET->cue(p,OffSeasonTexts.SHEET);
             default->{return false;}
         }
         return true;
@@ -203,9 +220,21 @@ public final class OffSeason {
         l.sendParticles(ParticleTypes.SPLASH,b.getX()+w.getX()+.5,b.getY()-3,b.getZ()+w.getZ()-9.5,12,.4,.1,.4,.1);
         cue(p,OffSeasonTexts.THROWN);
     }
+    /** The server tick on which each reader last put a hand on one of the house's things (a fitting or a window). */
+    private static final java.util.Map<java.util.UUID,Integer> TOUCHED=new java.util.HashMap<>();
+    /**
+     * A hand on a fitting or a window: the game sends the held item's use after a block that does not answer on the reader's side, so
+     * that same click is not also a blow of the whistle.
+     */
+    @SubscribeEvent(priority=EventPriority.HIGHEST) public static void touched(PlayerInteractEvent.RightClickBlock e){
+        if(e.getLevel().isClientSide()||!(e.getEntity() instanceof ServerPlayer p)||LiteraryVignettes.current(p)!=PLACE)return;
+        var b=base(p);if(b==null)return;var rel=e.getPos().subtract(b);var room=GuestSite.roomOf(rel);
+        if(OffSeasonBlock.is(p.serverLevel().getBlockState(e.getPos()))||room!=null&&room.window().contains(rel))TOUCHED.put(p.getUUID(),p.server.getTickCount());
+    }
     /** The whistle blown: anywhere in the house, it is called; anywhere else, nothing answers. */
     @SubscribeEvent public static void blow(PlayerInteractEvent.RightClickItem e){
         if(e.getLevel().isClientSide()||!(e.getEntity() instanceof ServerPlayer p)||!e.getItemStack().is(OffSeasonRegistry.WHISTLE.get()))return;
+        var at=TOUCHED.get(p.getUUID());if(at!=null&&p.server.getTickCount()-at<=1)return;
         e.setCanceled(true);e.setCancellationResult(InteractionResult.SUCCESS);
         blow(p);
     }
@@ -224,7 +253,8 @@ public final class OffSeason {
     // ------------------------------------------------------------------------------------------------ the night
     /** Into the reader's own bed: the dark comes in, and the night begins. True when they lay down. */
     public static boolean lieDown(ServerPlayer p,BlockPos b,GuestSite.Room room,CompoundTag own){
-        if(own.getBoolean("Ready")||p.isSleeping()||own.getInt("Lying")>0)return false;
+        if(own.getBoolean("Ready")){cue(p,OffSeasonTexts.SLEPT);return false;}
+        if(p.isSleeping()||own.getInt("Lying")>0)return false;
         if(own.getInt("Awake")<AWAKE){cue(p,OffSeasonTexts.TOO_SOON);return false;}
         p.startSleeping(b.offset(room.bed()));if(!p.isSleeping())return false;
         own.putInt("Lying",1);
@@ -262,8 +292,8 @@ public final class OffSeason {
         var l=p.serverLevel();
         int lying=own.getInt("Lying");
         if(lying<=0){
-            own.putInt("Awake",own.getInt("Awake")+1);
             boolean inRoom=GuestSite.roomAt(rel(p,b))==room.n();
+            if(inRoom&&own.getInt("Awake")<AWAKE)own.putInt("Awake",own.getInt("Awake")+1);
             haunt(p,b,room,own,inRoom);
             called(p,b,room,own,inRoom);
             return;
@@ -281,7 +311,7 @@ public final class OffSeason {
             if(!p.isSleeping())p.startSleeping(b.offset(room.bed()));
             if(watch==1)HousePackets.send(p,new HeldViewPayload(b.getX()+room.bed().getX()+.5,b.getY()+2.75,b.getZ()+room.bed().getZ()+1,180F,90F,WATCH+FADE_OUT));
             place(l,b,room,chest(b,room),180F,ASTRIDE);
-            if(watch%30==1)l.playSound(null,b.offset(room.bed()),SoundEvents.WOOL_STEP,SoundSource.HOSTILE,.4F,.5F);
+            if(watch%30==1){l.playSound(null,b.offset(room.bed()),SoundEvents.WOOL_STEP,SoundSource.HOSTILE,.4F,.5F);creak(p,b,room);}
             own.putInt("Watch",watch+1);
             if(watch>=WATCH+FADE_OUT)putOut(p,b,room,own);
             return;
@@ -291,7 +321,13 @@ public final class OffSeason {
     /** The night decided: a quiet one, or it feeds, and the reader is up by the ceiling looking down. */
     static void decide(ServerPlayer p,BlockPos b,GuestSite.Room room,CompoundTag own){
         int how=night(own);own.putInt("How",how);
-        if(how==FEEDS){own.putInt("Fed",fed(own)+1);own.putInt("Watch",1);cue(p,OffSeasonTexts.WATCH);}
+        if(how==FEEDS){own.putInt("Fed",fed(own)+1);own.putInt("Watch",1);cue(p,OffSeasonTexts.WATCH);
+            for(var q:group(p.server,b))if(q!=p)cue(q,OffSeasonTexts.WATCH_HEARD);}
+    }
+    /** The other readers in the house hear the sleeper's bed take the thing's weight. */
+    static void creak(ServerPlayer p,BlockPos b,GuestSite.Room room){
+        var at=Vec3.atBottomCenterOf(b.offset(room.bed())).add(0,.5,.5);
+        for(var q:group(p.server,b))if(q!=p){hear(q,SoundEvents.WOOD_STEP,at,1F,.5F);hear(q,SoundEvents.WOOL_STEP,at,.9F,.6F);}
     }
     /** Morning, after a quiet night (or one somebody woke them from): the night's marks in the room, and the bill. */
     static void wake(ServerPlayer p,BlockPos b,GuestSite.Room room,CompoundTag own){
@@ -301,11 +337,12 @@ public final class OffSeason {
         if(p.isSleeping())p.stopSleeping();
         gone(l,b,room);
         switch(how){
-            case STRIPPED->{own.putBoolean("StrippedNight",true);cue(p,OffSeasonTexts.STRIPPED_QUIET);}
+            case STRIPPED->{own.putBoolean("StrippedNight",true);GuestSite.spare(l,b,room,true);cue(p,OffSeasonTexts.STRIPPED_QUIET);}
             case MILKED->{own.putInt("Milk",EMPTY);own.putBoolean("MilkSaved",true);GuestSite.glass(l,b,room,EMPTY);cue(p,OffSeasonTexts.MILK_GONE);}
             default->{if(own.getString("WokenBy").isEmpty())cue(p,OffSeasonTexts.QUIET);else{GuestSite.spare(l,b,room,false);GuestSite.sheet(l,b,room,true);}}
         }
-        finish(p,b,own,own.getBoolean("Thrown")?OffSeasonTexts.THREW:own.getString("WokenBy").isEmpty()?OffSeasonTexts.NEVER:OffSeasonTexts.WOKEN);
+        GuestSite.morning(l,b,room,true);
+        finish(p,b,own,!own.getString("WokenBy").isEmpty()?OffSeasonTexts.WOKEN:own.getBoolean("Thrown")?OffSeasonTexts.THREW:OffSeasonTexts.NEVER);
     }
     static void finish(ServerPlayer p,BlockPos b,CompoundTag own,String outcome){
         LiteraryVignettes.ready(p,PLACE,own,outcome);GuestSite.bill(p.serverLevel(),b,true);cue(p,OffSeasonTexts.BILL);
@@ -315,6 +352,7 @@ public final class OffSeason {
         var l=p.serverLevel();gone(l,b,room);
         forget(own);own.putBoolean("Saw",true);
         for(int i=0;i<p.getInventory().getContainerSize();i++)if(p.getInventory().getItem(i).is(OffSeasonRegistry.WHISTLE.get()))p.getInventory().setItem(i,ItemStack.EMPTY);
+        for(var it:l.getEntitiesOfClass(ItemEntity.class,house(b),x->x.getItem().is(OffSeasonRegistry.WHISTLE.get())))it.discard();
         GuestSite.furnish(l,b,room,true,false,FULL);GuestSite.door(l,b,room,true);
         if(p.isSleeping())p.stopSleeping();
         HousePackets.send(p,new HeldViewPayload(0,0,0,0,0,0));
@@ -396,12 +434,18 @@ public final class OffSeason {
     }
 
     // ------------------------------------------------------------------------------------------------ waking someone
-    /** A hand on a sleeping reader in the house wakes them. */
+    /** A hand on a sleeping reader in the house wakes them; so does a hand on the thing astride them. */
     @SubscribeEvent(priority=EventPriority.HIGH) public static void shake(PlayerInteractEvent.EntityInteract e){
-        if(e.getLevel().isClientSide()||e.getHand()!=InteractionHand.MAIN_HAND||!(e.getEntity() instanceof ServerPlayer p)||!(e.getTarget() instanceof ServerPlayer them))return;
-        if(LiteraryVignettes.current(p)!=PLACE||LiteraryVignettes.current(them)!=PLACE)return;
-        var b=base(p);if(b==null||!b.equals(base(them)))return;
+        if(e.getLevel().isClientSide()||e.getHand()!=InteractionHand.MAIN_HAND||!(e.getEntity() instanceof ServerPlayer p))return;
+        if(LiteraryVignettes.current(p)!=PLACE)return;var b=base(p);if(b==null)return;
+        ServerPlayer them=e.getTarget() instanceof ServerPlayer q?q
+            :e.getTarget() instanceof LiteraryActor a&&is(a)&&a.phase()==LINEN&&a.gesture()==ASTRIDE?sleeper(p.server,b,GuestSite.roomAt(rel(a.position(),b))):null;
+        if(them==null||them==p||LiteraryVignettes.current(them)!=PLACE||!b.equals(base(them)))return;
         if(shake(p,them)){e.setCanceled(true);e.setCancellationResult(InteractionResult.SUCCESS);}
+    }
+    /** The reader asleep in a room's bed here, if any. */
+    static @Nullable ServerPlayer sleeper(MinecraftServer s,BlockPos b,int room){
+        for(var q:group(s,b)){var o=own(q);var r=room(o);if(r!=null&&r.n()==room&&o.getInt("Lying")>0)return q;}return null;
     }
     /** One reader shaking another; true when the other was asleep here. Public for the tests. */
     public static boolean shake(ServerPlayer p,ServerPlayer them){
@@ -410,8 +454,11 @@ public final class OffSeason {
         String name=p.getGameProfile().getName();
         if(theirs.getInt("Watch")>0){
             theirs.putInt("Fed",Math.max(0,fed(theirs)-1));theirs.remove("Watch");theirs.putInt("How",QUIET);theirs.putString("WokenBy",name);theirs.putBoolean("Spared",true);
-            HousePackets.send(them,new HeldViewPayload(0,0,0,0,0,0));
-        }else if(lying<DECIDE){theirs.putInt("Lying",DECIDE);theirs.putInt("How",QUIET);theirs.putString("WokenBy",name);}
+            HousePackets.send(them,new HeldViewPayload(0,0,0,0,0,0));HousePackets.send(them,new HouseFadePayload(1,0,FADE_OUT));
+        }else if(lying<DECIDE){
+            // Shaken before the night is decided: no night at all yet, only a reader awake again in the dark room.
+            drop(them,theirs);save(them,theirs);cue(them,OffSeasonTexts.SHAKEN);cue(p,OffSeasonTexts.WOKE_THEM);return true;
+        }
         else{cue(p,OffSeasonTexts.CANT_WAKE);return true;}
         wake(them,b,room,theirs);save(them,theirs);
         var mine=own(p);mine.putString("Woke",them.getGameProfile().getName());save(p,mine);
@@ -428,5 +475,20 @@ public final class OffSeason {
         var at=p.getSleepingPos().orElse(null);return at!=null&&OffSeasonBlock.is(p.level().getBlockState(at),OffSeasonBlock.Kind.BED);
     }
 
-    public static void clearAll(){}
+    /** A night in progress dropped: out of bed, the dark and the view from above lifted, as if they had not lain down. */
+    static void drop(ServerPlayer p,CompoundTag own){
+        if(own.getInt("Watch")>0)own.putInt("Fed",Math.max(0,fed(own)-1));
+        own.remove("Lying");own.remove("Watch");own.remove("How");
+        if(p.isSleeping())p.stopSleeping();
+        HousePackets.send(p,new HeldViewPayload(0,0,0,0,0,0));HousePackets.send(p,new HouseFadePayload(1,0,FADE_OUT));
+    }
+    /** A reader who logged off in the night comes back with that night dropped. */
+    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e){
+        if(!(e.getEntity() instanceof ServerPlayer p))return;
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);
+        if(own.getInt("Lying")>0||own.getInt("Watch")>0){drop(p,own);LiteraryVignettes.save(d,p.getUUID(),PLACE,own);}
+    }
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){TOUCHED.remove(e.getEntity().getUUID());}
+
+    public static void clearAll(){TOUCHED.clear();}
 }

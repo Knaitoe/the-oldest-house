@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -61,7 +62,8 @@ public final class GuestSite {
     static BlockState mat(String name){return ColdSite.mat(name);}
     static BlockState fit(OffSeasonBlock.Kind kind,Direction facing,int stage){return OffSeasonBlock.of(kind,facing,stage);}
     private static final BlockState AIR=Blocks.AIR.defaultBlockState(),NIGHT=Blocks.BLACK_CONCRETE.defaultBlockState(),SAND=Blocks.SAND.defaultBlockState(),
-        WATER=Blocks.WATER.defaultBlockState(),FOOTING=Blocks.STONE_BRICKS.defaultBlockState(),PANE=Blocks.GLASS_PANE.defaultBlockState();
+        WATER=Blocks.WATER.defaultBlockState(),FOOTING=Blocks.STONE_BRICKS.defaultBlockState(),PANE=Blocks.GLASS_PANE.defaultBlockState(),
+        SHORE=Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,5),DAY=Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,15);
     private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.set(l,b.offset(x,y,z),s,F);}
     static void set(ServerLevel l,BlockPos b,BlockPos at,BlockState s){BuildBlocks.set(l,b.offset(at),s,F);}
     private static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){NovelRooms.box(l,b,x0,y0,z0,x1,y1,z1,s);}
@@ -75,10 +77,13 @@ public final class GuestSite {
         box(l,b,WEST+1,BOTTOM,-24,EAST-1,-4,-18,SAND);
         box(l,b,WEST+1,BOTTOM,NORTH+1,EAST-1,BOTTOM,-25,SAND);
         box(l,b,WEST+1,-4,NORTH+1,EAST-1,-4,-25,WATER);
-        // The house: its footing, then the paper walls, the boards and the plaster, and every room carved out of it.
-        box(l,b,-10,BOTTOM,-17,10,-2,-1,FOOTING);
-        box(l,b,-10,-1,-17,10,3,-1,mat("paper"));
-        box(l,b,-10,-1,-17,10,-1,-1,mat("boards"));box(l,b,-10,3,-17,10,3,-1,mat("plaster"));
+        // A little light along the water's edge, so the sea can be made out from the windows.
+        for(int x=WEST+2;x<=EAST-2;x+=5)set(l,b,x,-3,-25,SHORE);
+        // The house: its footing, then the paper walls, the boards and the plaster, and every room carved out of it. The front wall
+        // (z 0) is the house's own, with the House's door in it.
+        box(l,b,-10,BOTTOM,-17,10,-2,SOUTH,FOOTING);
+        box(l,b,-10,-1,-17,10,3,SOUTH,mat("paper"));
+        box(l,b,-10,-1,-17,10,-1,SOUTH,mat("boards"));box(l,b,-10,3,-17,10,3,SOUTH,mat("plaster"));
         air(l,b,HALL);air(l,b,CORRIDOR);floor(l,b,CORRIDOR,mat("runner"));
         for(var room:ROOMS){
             air(l,b,room.area());
@@ -117,5 +122,7 @@ public final class GuestSite {
         set(l,b,room.doorway().above(),d.setValue(net.minecraft.world.level.block.DoorBlock.HALF,net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
     }
     public static boolean open(ServerLevel l,BlockPos b,Room room){var s=l.getBlockState(b.offset(room.doorway()));return !(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)||s.getValue(net.minecraft.world.level.block.DoorBlock.OPEN);}
+    /** Morning outside a room's window after its reader's quiet night, or the night again. */
+    public static void morning(ServerLevel l,BlockPos b,Room room,boolean on){for(var w:room.window())set(l,b,w.getX(),w.getY(),w.getZ()-1,on?DAY:AIR);}
     public static void bill(ServerLevel l,BlockPos b,boolean left){set(l,b,ENDING,fit(OffSeasonBlock.Kind.HALL_TABLE,Direction.WEST,left?2:0));}
 }

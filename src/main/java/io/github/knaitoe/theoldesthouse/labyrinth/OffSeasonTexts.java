@@ -26,30 +26,35 @@ public final class OffSeasonTexts {
     }
 
     // ------------------------------------------------------------------------------------------------ the house
-    public static final String ROOM_A="Mrs. Penrose has put you in the room on the left at the end of the corridor.",
-        ROOM_B="Mrs. Penrose has put you in the room on the right at the end of the corridor.",
+    public static final String ROOM_A="Mrs. Penrose has put you in the room on the left, off the corridor.",
+        ROOM_B="Mrs. Penrose has put you in the room on the right, off the corridor.",
         NOT_YOURS="This is not your room.",
         BED="You get into bed. The sea goes on under the window.",
-        TOO_SOON="You are not tired yet.",
-        STRIP="You pull the sheets and the counterpane off the spare bed, and the pillowslip. It is bare ticking now.",
-        BARE="The spare bed is stripped to the ticking.",
+        TOO_SOON="You are not tired yet. Somebody is still moving about the house.",
+        SLEPT="You have slept enough here.",
+        STRIP="You pull the sheets and the bedspread off the spare bed, and the pillowcase. It is down to the bare mattress now.",
+        BARE="The spare bed is down to the bare mattress.",
         DRINK="You drink the milk. It is cold.",
         SPILT="The glass is on its side. The milk has run across the top and over the edge, onto the floor.",
         EMPTY_GLASS="The glass is empty. There is a film of milk dried down its sides.",
         LAMP="A bedside lamp.",
-        DRAWER="In the top drawer, under the paper lining, a little bronze whistle, green at the joins. Letters are cut along it.",
+        DRAWER="In the top drawer, under the paper lining, a little bronze whistle, crusted at the joins. Letters are cut along it.",
         EMPTY_DRAWER="The drawer is empty, but for its paper lining.",
-        WINDOW="The beach, and the sea coming in white in the dark. Nobody on the sand.",
+        WINDOW="The beach, and the sea breaking in the dark. Nobody on the sand.",
         THROWN="You throw the whistle out of the window as hard as you can. You do not hear it land.",
         WASHSTAND="The water in the jug is very cold.",
+        SHEET="The spare bed's sheet, in a heap on the floor.",
+        NOT_YOUR_BILL="Somebody else's bill. Yours will be here in the morning.",
         BLOWN="You blow it. A long, thin note, further off than it ought to be. The wind comes in at the window all at once.",
         BLOWN_AWAY="You blow it. A long, thin note. Nothing answers here.",
         CALLED_SEEN="When you look straight at the spare bed, there is nobody on it.";
     public static final String QUIET="You sleep, and wake in the morning, rested. The sea is quiet.",
-        STRIPPED_QUIET="You wake in the morning, rested. The spare bed is still bare.",
+        STRIPPED_QUIET="You wake in the morning, rested. The spare bed is made up again. Nobody came in.",
         MILK_GONE="You wake in the morning, rested. The glass of milk by the bed is empty. You did not drink it.",
         WATCH="You are up by the ceiling, looking down.",
+        WATCH_HEARD="In the other room, a bed creaks, as if someone heavy has sat on it.",
         SPARED="Someone is shaking you awake.",
+        SHAKEN="Someone shakes you. You are awake in the dark room.",
         WOKE_THEM="You shake them awake.",
         CANT_WAKE="They are deep asleep. You cannot wake them yet.",
         WENT_OUT="You come to in the House, very cold.",
@@ -63,7 +68,7 @@ public final class OffSeasonTexts {
         MILK_THERE="There's a glass by your bed already, dear.",
         LAST_GUEST="The gentleman before you? Mr. Hollis. He left in a hurry, and left his things. I keep meaning to send them on.",
         BED_MADE="I make both beds every morning. People like a choice.",
-        DONE="Mind how you go. We open again in the spring.";
+        DONE="Take care now. We open again in the spring.";
 
     // ------------------------------------------------------------------------------------------------ the account
     public static final String THREW="threw_the_whistle_into_the_sea",NEVER="never_let_it_feed",WOKEN="woken_in_time";
@@ -80,7 +85,8 @@ public final class OffSeasonTexts {
         switch(own.getString("Outcome")){
             case THREW->out.add("I threw the whistle out of the window into the sea, and after that I slept, and nothing came.");
             case NEVER->out.add("It came in the night and found nothing it wanted. In the morning I paid my bill and left.");
-            default->out.add("In the morning the sheet of the spare bed was on the floor. I paid my bill and left, and I did not sleep again until I was home.");
+            case WOKEN->out.add("In the morning the sheet of the spare bed was on the floor. I paid my bill and left, and I did not sleep again until I was home.");
+            default->out.add("In the morning I paid my bill and left.");
         }
         return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.OFF_SEASON),name,pages(out));
     }

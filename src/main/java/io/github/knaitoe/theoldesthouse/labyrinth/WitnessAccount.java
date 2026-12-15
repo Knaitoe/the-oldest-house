@@ -163,8 +163,8 @@ public final class WitnessAccount {
         // number 7: with the bins back, with something let out of the truck, or walking away while it still worked.
         // 0.4.810 (docs/GOOD_NIGHT_OUT_0_4_810.md): resolved by the account by the onward door on the back lot, once the reader has stepped
         // out of the club: having got someone out, having killed him, having seen him go into the trees, or simply having got out.
-        // 0.4.814 (docs/OFF_SEASON_0_4_814.md): resolved by the bill on the hall table, after a quiet night with the whistle in the sea, or
-        // on the third morning however the nights went.
+        // 0.4.814 (docs/OFF_SEASON_0_4_814.md): resolved by the bill on the hall table, after the one quiet night: the whistle in the sea,
+        // nothing let it feed, or another reader woke them in time.
         // 0.4.819 (docs/HE_DID_IT_0_4_819.md, after Shirley Jackson's "Charles"): resolved by the page from Bea's drawing pad on the hall
         // table, once the sitter has gone down the hall past the kitchen doorway on the way out.
         HE_DID_IT("he_did_it","He did it","survival","I minded a little girl for an evening. Whatever went wrong, she said her friend did it. Nobody else was there."),
