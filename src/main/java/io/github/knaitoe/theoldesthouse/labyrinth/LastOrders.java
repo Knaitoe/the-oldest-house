@@ -566,7 +566,7 @@ public final class LastOrders {
                 case IDLE->{
                     var own=own(p);boolean again=own.getInt("Visits")>1||own.getInt("Frames")>0;
                     String line=again?LastOrdersTexts.OFFER_AGAIN:LastOrdersTexts.OFFER;
-                    Talk.begin(p,TALK,name);Talk.line(p,name,line);actor.say(line);actor.speaks(line);d.said.put(actor.getUUID(),d.tick);
+                    Talk.begin(p,TALK,name,actor);Talk.line(p,name,line);actor.say(line);actor.speaks(line);d.said.put(actor.getUUID(),d.tick);
                     Talk.ask(p,Talk.reply("Pool.",q->ask(q,d,Game.POOL)),Talk.reply("Darts.",q->ask(q,d,Game.DARTS)),Talk.reply("Not tonight.",q->{Talk.line(q,name,LastOrdersTexts.NOT_TONIGHT);Talk.end(q);}));
                 }
                 case PLAYING,BETWEEN->{
@@ -575,11 +575,11 @@ public final class LastOrders {
                     if(d.game==Game.POOL){var t=PoolTables.at(l,tableAt(d));his=t!=null&&PoolTables.REGULAR.equals(t.shooter());}
                     else{var bd=DartBoards.at(l,boardAt(d));his=bd!=null&&bd.shooter()!=null&&DartBoards.regular(bd.shooter());}
                     String line=!playing?LastOrdersTexts.WATCH:his?LastOrdersTexts.BUSY_MINE:LastOrdersTexts.BUSY_YOURS;
-                    Talk.begin(p,TALK,name);Talk.line(p,name,line);Talk.ask(p,Talk.act("Leave it there.",Talk::close));
+                    Talk.begin(p,TALK,name,actor);Talk.line(p,name,line);Talk.ask(p,Talk.act("Leave it there.",Talk::close));
                 }
-                case WON->{String line=d.winners.contains(p.getUUID())?LastOrdersTexts.YOURS:LastOrdersTexts.NOT_YOURS;Talk.begin(p,TALK,name);Talk.line(p,name,line);Talk.ask(p,Talk.act("Leave it there.",Talk::close));}
+                case WON->{String line=d.winners.contains(p.getUUID())?LastOrdersTexts.YOURS:LastOrdersTexts.NOT_YOURS;Talk.begin(p,TALK,name,actor);Talk.line(p,name,line);Talk.ask(p,Talk.act("Leave it there.",Talk::close));}
                 case STARING->cue(p,LastOrdersTexts.STARING);
-                case WAITING->{String line=p.getUUID().equals(d.challenger)?(d.game==Game.POOL?LastOrdersTexts.POOL_ASK:LastOrdersTexts.DARTS_ASK):LastOrdersTexts.WATCH;Talk.begin(p,TALK,name);Talk.line(p,name,line);Talk.ask(p,Talk.act("Leave it there.",Talk::close));}
+                case WAITING->{String line=p.getUUID().equals(d.challenger)?(d.game==Game.POOL?LastOrdersTexts.POOL_ASK:LastOrdersTexts.DARTS_ASK):LastOrdersTexts.WATCH;Talk.begin(p,TALK,name,actor);Talk.line(p,name,line);Talk.ask(p,Talk.act("Leave it there.",Talk::close));}
                 default->cue(p,"He doesn't answer.");
             }
             return;
@@ -587,7 +587,7 @@ public final class LastOrders {
         if(who>=3&&who<=5){cue(p,LastOrdersTexts.regular(who));return;}
         boolean told=d.talk>=d.booth.size()-1&&d.talk>0;
         String line=who==6?LastOrdersTexts.benny(told):LastOrdersTexts.nextBoothTalk(who,told);
-        Talk.begin(p,TALK,name);Talk.line(p,name,line);actor.say(line);actor.speaks(line);d.said.put(actor.getUUID(),d.tick);
+        Talk.begin(p,TALK,name,actor);Talk.line(p,name,line);actor.say(line);actor.speaks(line);d.said.put(actor.getUUID(),d.tick);
         Talk.ask(p,Talk.act("Leave it there.",Talk::close));
     }
 

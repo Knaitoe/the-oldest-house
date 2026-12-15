@@ -426,7 +426,7 @@ public final class Kept {
         int who=actor.phase()-SILAS;var own=own(p);var name=KeptTexts.NAMES[who];
         boolean before=(own.getInt("ReleasedBefore")&1<<who)!=0;
         String line=KeptTexts.talk(who,d.stage,before,before);
-        Talk.begin(p,TALK,name);Talk.line(p,name,line);actor.say(line);actor.speaks(line);d.said.put(actor.getUUID(),d.tick);
+        Talk.begin(p,TALK,name,actor);Talk.line(p,name,line);actor.say(line);actor.speaks(line);d.said.put(actor.getUUID(),d.tick);
         Talk.ask(p,Talk.act("Leave it there.",Talk::close));
     }
 

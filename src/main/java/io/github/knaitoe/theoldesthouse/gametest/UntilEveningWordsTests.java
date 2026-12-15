@@ -27,6 +27,26 @@ public final class UntilEveningWordsTests {
     @AfterBatch(batch="until_evening_words_beat_played") public static void playedAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_words_beat_unseen") public static void unseenAfter(ServerLevel l){UntilEveningTests.close();}
 
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void speechStaysInsideItsTurn(GameTestHelper h){
+        h.assertTrue(SpeechRhythm.cue("…",110)==0,"a pause cannot start speech");
+        for(boolean out:new boolean[]{false,true})for(var exchange:LowryWords.exchanges(out))for(var line:exchange){
+            long cue=SpeechRhythm.cue(LowryWords.text(line.text()),LowryBusTalk.LINE_EVERY-2);
+            int ticks=SpeechRhythm.duration(cue);
+            h.assertTrue(ticks<LowryBusTalk.LINE_EVERY,"leave the next speaker room");
+            if(ticks==0)continue;
+            boolean opens=false;
+            for(int t=ticks;t>0;t--)if(SpeechRhythm.mouth(cue,t,0,line.who())>0)opens=true;
+            h.assertTrue(opens&&SpeechRhythm.mouth(cue,ticks,0,0)==0&&SpeechRhythm.mouth(cue,0,0,0)==0,
+                "a closed mouth before and after "+line.text());
+        }
+        for(int g:new int[]{LowryPeople.DOZE,LowryPeople.BUNK,LowryPeople.SLEEP,LowryPeople.DEAD,
+                LowryPeople.BORNE,LowryPeople.DRAGGED,LowryPeople.FLOOR,LowryPeople.CUT})
+            h.assertTrue(LowryPeople.still(g),"quiet gesture "+g);
+        h.assertTrue(!LowryPeople.still(LowryPeople.PINNED)&&!LowryPeople.still(LowryPeople.DOWN),"still able to call out");
+        h.succeed();
+    }
+
     static final Predicate<String> ALL_LIVE=n->true;
     /** The {@code n}th line of a pool whose tags hold with everyone living, without its tags. */
     static String nth(String[] pool,int n){int k=0;for(var line:pool)if(LowryWords.holds(line,ALL_LIVE)&&k++==n)return LowryWords.text(line);return "";}
@@ -340,9 +360,16 @@ public final class UntilEveningWordsTests {
     public static void theSixTalkOnTheBus(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();var lines=new java.util.HashSet<String>();long[] from={0};
         for(var ex:LowryWords.exchanges(false))for(var x:ex)lines.add(LowryWords.text(x.text()));
+        var speakers=new ArrayList<LiteraryActor>();
         UntilEveningTests.riding(h,f,c,"wordsbus")
-            .thenExecute(()->{from[0]=f.level(P).getGameTime();listen((a,t)->{if(lines.contains(t)&&c[0]!=null&&c[0].distanceTo(a)<=24)heard.add(t);});})
+            .thenExecute(()->{from[0]=f.level(P).getGameTime();listen((a,t)->{if(lines.contains(t)&&c[0]!=null&&c[0].distanceTo(a)<=24){heard.add(t);speakers.add(a);}});})
             .thenWaitUntil(()->h.assertTrue(heard.size()>=2,"an exchange heard: "+heard))
+            .thenExecute(()->{
+                var actor=speakers.getLast();
+                h.assertTrue(actor.speaking()>0&&SpeechRhythm.duration(actor.rhythm())<LowryBusTalk.LINE_EVERY,"the current passenger owns the cue");
+                actor.hush();
+                h.assertTrue(actor.speaking()==0&&!actor.saying(),"interrupt the line and its mouth together");
+            })
             .thenExecute(()->h.assertTrue(f.level(P).getGameTime()-from[0]<=900+LowryBusTalk.LINE_EVERY*3,"within 900 ticks: "+(f.level(P).getGameTime()-from[0])))
             .thenSucceed();
     }

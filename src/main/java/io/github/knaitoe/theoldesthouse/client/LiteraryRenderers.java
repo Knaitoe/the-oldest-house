@@ -753,7 +753,10 @@ for(var part:new ModelPart[]{head,body,leftLeg,rightLeg,leftArm,rightArm})part.g
             // so a child's hips are lowered by the seat's height over that scale; a full-sized drop sank them into the seat.
             var chair=seat(a);if(chair!=null){sit(chair.seatHeight(),a.getScale());if(chair.facing()!=null){float front=chair.facing().toYRot();head.yRot=net.minecraft.util.Mth.wrapDegrees(front+net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(a.yBodyRot+yaw-front),-LiteraryActor.HEAD_TURN,LiteraryActor.HEAD_TURN)-a.yBodyRot)*net.minecraft.util.Mth.DEG_TO_RAD;}hat.copyFrom(head);}
             // 0.4.771: Lowry Transfer's people, sat in coats on the bolted chairs, dozing, at a pad, or with their hands in their laps.
-            if(a.role()==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.cast(a.phase()))lowry(a.gesture(),age,chair!=null,a.getId());
+            if(io.github.knaitoe.theoldesthouse.labyrinth.LowryPeople.is(a)){
+                lowry(a.gesture(),age,chair!=null,a.getId());
+                EnsembleFaces.lowryHead(this,a.gesture(),a.rhythm(),a.speaking(),age-a.tickCount,a.getId());
+            }
             // 0.4.681: sat on the cellar's floor in Fallow's buried days; after the seat has lowered them and put the legs out.
             if(a.role()==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.Fallow.cast(a.phase()))fallowSat(a.gesture(),age,a.getId());
             if(a.role()==LiteraryActor.STRANGER&&io.github.knaitoe.theoldesthouse.labyrinth.LodgingPeople.cast(a.phase()))lodging(a.gesture(),age,a.speaking()>0);

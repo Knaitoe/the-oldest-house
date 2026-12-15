@@ -690,7 +690,7 @@ public final class GoodNightOut {
         if(a.phase()==GoodNightPeople.RUTH){
             if(phase<=PRODROME&&GoodNightPeople.state(t,GoodNightPeople.RUTH)==GoodNightPeople.EVENING){
                 if(phase==PRODROME){say(p,GoodNightTexts.RUTH,GoodNightTexts.R_WORRY);return;}
-                Talk.begin(p,TALK_RUTH,GoodNightTexts.RUTH);Talk.line(p,GoodNightTexts.RUTH,GoodNightTexts.R_HELLO);own.putBoolean("Talked",true);familiar(t,p);t.putBoolean("Engaged",true);world(p.server,t);
+                Talk.begin(p,TALK_RUTH,GoodNightTexts.RUTH,a);Talk.line(p,GoodNightTexts.RUTH,GoodNightTexts.R_HELLO);own.putBoolean("Talked",true);familiar(t,p);t.putBoolean("Engaged",true);world(p.server,t);
                 String round=run(t);
                 Talk.ask(p,Talk.reply(GoodNightTexts.R_DANCE,q->{Talk.close(q);if(still(q,round,a))requestDance(q);}),
                     Talk.reply(GoodNightTexts.R_LONG,q->{Talk.close(q);if(still(q,round,a))say(q,GoodNightTexts.RUTH,GoodNightTexts.R_YEARS);}),Talk.act(GoodNightTexts.R_NIGHT,Talk::close));
@@ -710,7 +710,7 @@ public final class GoodNightOut {
         }
         if(a.phase()==GoodNightPeople.BARMAN){
             if(phase<=PRODROME&&GoodNightPeople.state(t,GoodNightPeople.BARMAN)==GoodNightPeople.EVENING){
-                Talk.begin(p,TALK_BAR,GoodNightTexts.BAR);Talk.line(p,GoodNightTexts.BAR,phase==PRODROME?GoodNightTexts.B_BACK:GoodNightTexts.B_HELLO);
+                Talk.begin(p,TALK_BAR,GoodNightTexts.BAR,a);Talk.line(p,GoodNightTexts.BAR,phase==PRODROME?GoodNightTexts.B_BACK:GoodNightTexts.B_HELLO);
                 if(phase==PRODROME){Talk.end(p);return;}
                 // Daniel's tab: one each, the reader's first, whoever they are; after that, last orders have gone.
                 if(own(p).getBoolean("OnDaniel")){Talk.line(p,GoodNightTexts.BAR,GoodNightTexts.B_HAD);Talk.end(p);return;}

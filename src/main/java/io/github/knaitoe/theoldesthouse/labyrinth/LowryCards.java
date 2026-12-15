@@ -80,6 +80,7 @@ public final class LowryCards {
         int who=LowryPeople.who(a);if(!deals(r,who,a)||refused(r,own,who))return false;
         var name=LowryTexts.NAMES[who];
         Talk.begin(p,KEY,name);if(!said.isEmpty())Talk.line(p,name,said);Talk.line(p,name,INVITE[slot(who)]);
+        a.speaks(said.isEmpty()?INVITE[slot(who)]:said+" "+INVITE[slot(who)]);
         Talk.ask(p,Talk.act(DEAL_ME_IN,q->sit(q,a,r)),Talk.act(LowryTexts.NOT_NOW,q->{}));
         return true;
     }

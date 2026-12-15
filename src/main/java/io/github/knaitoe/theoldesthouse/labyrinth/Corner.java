@@ -341,7 +341,7 @@ public final class Corner {
             else if(told.size()<CornerTexts.STORIES.length){line=CornerTexts.STORIES[told.size()];told.add(IntTag.valueOf(told.size()));own.put("Stories",told);}
             else line="I've told you all of them. You pick one.";
             save(p,own);
-            Talk.begin(p,TALK,name);Talk.line(p,name,line);actor.say(line);actor.speaks(line);d.said.put(actor.getUUID(),d.tick);
+            Talk.begin(p,TALK,name,actor);Talk.line(p,name,line);actor.say(line);actor.speaks(line);d.said.put(actor.getUUID(),d.tick);
             Talk.ask(p,Talk.reply("Ask what really happened to it.",q->{Talk.line(q,name,"That's what really happened.");Talk.end(q);}),Talk.act("Leave it there.",Talk::close));
             return;
         }
@@ -357,7 +357,7 @@ public final class Corner {
             };
         };
         if(actor.phase()==NACHO_GROWN){own.putBoolean("AfterTalked",true);save(p,own);}
-        Talk.begin(p,TALK,name);Talk.line(p,name,line);actor.say(line);actor.speaks(line);d.said.put(actor.getUUID(),d.tick);
+        Talk.begin(p,TALK,name,actor);Talk.line(p,name,line);actor.say(line);actor.speaks(line);d.said.put(actor.getUUID(),d.tick);
         Talk.ask(p,Talk.act("Leave it there.",Talk::close));
     }
 

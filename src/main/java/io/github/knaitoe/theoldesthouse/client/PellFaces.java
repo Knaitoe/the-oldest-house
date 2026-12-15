@@ -5,8 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor;
 import io.github.knaitoe.theoldesthouse.labyrinth.PellPeople;
-import java.util.Map;
-import java.util.WeakHashMap;
+import io.github.knaitoe.theoldesthouse.labyrinth.SpeechRhythm;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -63,26 +62,17 @@ final class PellFaces {
     static final int HALL_FAIR=5,HALL_DARK=6;
     private static final ResourceLocation[] SHEETS=new ResourceLocation[NAMES.length];
     static{for(int i=0;i<NAMES.length;i++)SHEETS[i]=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/entity/pell_faces_"+NAMES[i]+".png");}
-    private static final class Seen{String line;float lineAt=-1e6F,said;boolean met;}
-    private static final Map<LiteraryActor,Seen> SEEN=new WeakHashMap<>();
-
     /** Chooses the face of a Pell person about to be drawn, onto the model that draws them. */
     static void apply(LiteraryRenderers.CastModel m,LiteraryActor a,float age){
         int who=PellPeople.who(a);if(who<0||who>=LOOKS.length)return;
-        var s=SEEN.computeIfAbsent(a,k->new Seen());int id=a.getId(),gesture=a.gesture();
-        // A line goes up over them as it is said, and is put away when it has been read; one already up when they are first seen was
-        // said before they were, and is not said again.
-        String line=a.hasCustomName()&&a.isCustomNameVisible()?a.getCustomName().getString():null;
-        if(line==null)s.line=null;
-        else if(!line.equals(s.line)){s.line=line;if(s.met){s.lineAt=age;s.said=Math.min(90,12+line.length()*1.6F);}}
-        s.met=true;
-        boolean speaking=who!=PellPeople.NESSA&&(a.speaking()>0||age-s.lineAt>=0&&age-s.lineAt<s.said);
+        int id=a.getId(),gesture=a.gesture();
+        boolean speaking=who!=PellPeople.NESSA&&gesture!=PellPeople.ASLEEP&&gesture!=PellPeople.STILL&&a.speaking()>0;
         int look=look(who,gesture,age,id,(a.marks()&PellPeople.WRAPPED)!=0);
         // 0.4.570: Callum looking up at the school photographs in the hall (PellIdle).
         if(who==PellPeople.CALLUM&&gesture==0&&a.getXRot()<-15)look=index(who,"up");
         int mouth=0;
-        if(speaking){float beat=beat(age,id);mouth=beat<.2F?0:beat<.62F?1:2;}
-        if(gesture==PellPeople.EATING&&Mth.sin(age*.9F+id)>.2F)mouth=1;
+        if(speaking)mouth=SpeechRhythm.mouth(a.rhythm(),a.speaking(),age-a.tickCount,id);
+        if(!speaking&&gesture==PellPeople.EATING&&Mth.sin(age*.9F+id)>.2F)mouth=1;
         m.face(who,2*look+(blink(who,gesture,age,id)?1:0),3*look+mouth);
         // 0.4.570: and the living layer over their pose: breath, their weight, the head drifting, a hand while talking.
         m.pellLiving(who,gesture,age,id,speaking,LiteraryRenderers.seat(a)!=null);
@@ -113,7 +103,7 @@ final class PellFaces {
             case io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.NINA->NINA;case io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.LEN->LEN;default->-1;};
         if(who<0)return;
         int gesture=a.gesture(),id=a.getId();boolean down=gesture==io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.DOWN;
-        boolean speaking=!down&&speaking(a,age);
+        boolean speaking=!down&&a.speaking()>0;
         String name=switch(gesture){
             case io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.HURT->who==JUDE?"hurt":"afraid";
             case io.github.knaitoe.theoldesthouse.labyrinth.Pinehook.HELD->"afraid";
@@ -121,21 +111,11 @@ final class PellFaces {
             default->down?LOOKS[who][0]:passing(age+id*43,520,70)?LOOKS[who][1]:LOOKS[who][0];
         };
         int look=index(who,name),mouth=0;
-        if(speaking){float beat=beat(age,id);mouth=beat<.2F?0:beat<.62F?1:2;}
+        if(speaking)mouth=SpeechRhythm.mouth(a.rhythm(),a.speaking(),age-a.tickCount,id);
         m.face(who,2*look+(down||clock(age,id)?1:0),3*look+mouth);
     }
     /** A Pinehook person's look, for the native proof: eyes open or shut, the mouth 0 shut, 1 a little open, 2 wide. */
     static void pinehookPreview(LiteraryRenderers.CastModel m,int who,int look,boolean shut,int mouth){m.face(who,2*look+(shut?1:0),3*look+mouth);}
-    /** Whether a line of theirs has just gone up over them and is still being said. */
-    private static boolean speaking(LiteraryActor a,float age){
-        var s=SEEN.computeIfAbsent(a,k->new Seen());
-        String line=a.hasCustomName()&&a.isCustomNameVisible()?a.getCustomName().getString():null;
-        if(line==null)s.line=null;
-        else if(!line.equals(s.line)){s.line=line;if(s.met){s.lineAt=age;s.said=Math.min(90,12+line.length()*1.6F);}}
-        s.met=true;
-        return a.speaking()>0||age-s.lineAt>=0&&age-s.lineAt<s.said;
-    }
-
     /** Her face in a gesture, the eyes open and the mouth at {@code mouth} (0 shut, 1 a little open, 2 wide), for native proofs. */
     static void hallPreview(LiteraryRenderers.CastModel m,int phase,int gesture,int mouth){
         int who=phase==io.github.knaitoe.theoldesthouse.labyrinth.HouseReadHall.WOMAN_FAIR?HALL_FAIR:HALL_DARK;
@@ -186,7 +166,7 @@ final class PellFaces {
         if(who==PellPeople.NESSA||gesture==PellPeople.ASLEEP||gesture==PellPeople.STILL)return true;
         return clock(age,id);
     }
-    private static boolean clock(float age,int id){float period=80+Math.floorMod(id*53,80);return (age+id*37)%period<3;}
+    private static boolean clock(float age,int id){return EnsembleFaces.lids(age,id)==2;}
     /** As the Ghosts set's jaw: how far the mouth is open, 0 to 1, on each syllable, with pauses between the phrases. */
     static float beat(float age,int id){
         float phrase=Mth.sin(age*.19F+id)>-.45F?1:.15F;
@@ -203,7 +183,7 @@ final class PellFaces {
         half(p,v,light,overlay,-3,0,m.faceLower()*32/width,52/64F,(m.faceLower()+1)*32/width,1);
         p.popPose();
     }
-    private static void half(PoseStack p,VertexConsumer v,int light,int overlay,float top,float bottom,float u0,float v0,float u1,float v1){
+    static void half(PoseStack p,VertexConsumer v,int light,int overlay,float top,float bottom,float u0,float v0,float u1,float v1){
         var pose=p.last();float z=-4.01F/16,x0=-4/16F,x1=4/16F;
         v.addVertex(pose,x0,bottom/16,z).setColor(-1).setUv(u0,v1).setOverlay(overlay).setLight(light).setNormal(pose,0,0,-1);
         v.addVertex(pose,x1,bottom/16,z).setColor(-1).setUv(u1,v1).setOverlay(overlay).setLight(light).setNormal(pose,0,0,-1);
@@ -216,7 +196,11 @@ final class PellFaces {
         Layer(RenderLayerParent<LiteraryActor,LiteraryRenderers.CastModel> parent){super(parent);}
         @Override public void render(PoseStack p,MultiBufferSource out,int light,LiteraryActor a,float limb,float amount,float partial,float age,float yaw,float pitch){
             if(a.isInvisible())return;
-            draw(getParentModel(),p,out,light,LivingEntityRenderer.getOverlayCoords(a,0));
+            var model=getParentModel();
+            int overlay=LivingEntityRenderer.getOverlayCoords(a,0);
+            if(model.faceWho()>=0)draw(model,p,out,light,overlay);
+            else if(a.role()==LiteraryActor.STRANGER||LiteraryActor.lakePartner(a.role()))
+                EnsembleFaces.draw(model.head,getTextureLocation(a),a,age,partial,p,out,light,overlay);
         }
     }
 }

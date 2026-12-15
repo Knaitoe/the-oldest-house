@@ -84,7 +84,10 @@ public final class LowryLonnie {
         if(r.leg==LowryRide.Leg.AT_KIOSK&&stage(r.lonnie)<BOY){r.lonnie=r.lonnie&~15|BOY;r.lonnieAt=r.now;r.lonnieStep=0;}
     }
 
-    private static void say(LiteraryActor a,int who,String line){if(a!=null&&a.isAlive()){a.say(LowryTexts.NAMES[who],line);a.speaks(line);}}
+    private static void say(LiteraryActor a,int who,String line){say(a,who,line,SpeechRhythm.MAX);}
+    private static void say(LiteraryActor a,int who,String line,int ticks){
+        if(a!=null&&a.isAlive()){a.say(LowryTexts.NAMES[who],line);a.speaks(line,ticks);}
+    }
     private static boolean walk(LiteraryActor a,BlockPos coach,Vec3 local){a.setNoGravity(false);LowryPeople.hold(a,LowryPeople.STAND);return SceneFootpaths.walk(a,at(coach,local),LowryPeople.PACE);}
     private static void set(ServerLevel l,UntilEvening.Run r,int who,Vec3 at,float yaw,int gesture){LowryPeople.pose(l,r.base,who,at,yaw,gesture);}
     /** Whether anyone (one of Lowry's, or a reader) sits in a coach seat. */
@@ -134,7 +137,7 @@ public final class LowryLonnie {
                 stage(r,BOY);stage=BOY;
                 set(l,r,LowryPeople.LONNIE,at(coach,OVER),Direction.EAST.toYRot(),LowryPeople.REACH);
                 set(l,r,LowryPeople.BENNY,at(coach,BENNY_UP),Direction.SOUTH.toYRot(),LowryPeople.STAND);
-                say(LowryPeople.find(l,b,LowryPeople.LONNIE),LowryPeople.LONNIE,LowryTexts.LONNIE_BOY[0]);
+                say(LowryPeople.find(l,b,LowryPeople.LONNIE),LowryPeople.LONNIE,LowryTexts.LONNIE_BOY[0],38);
                 UntilEvening.save(l,r);
             }
             if(stage==BOY)over(l,r,b);
@@ -157,9 +160,9 @@ public final class LowryLonnie {
             if(r.lonnieStep<DRIVER_IN.length){if(walk(driver,coach,DRIVER_IN[r.lonnieStep]))r.lonnieStep++;if(r.lonnieStep<DRIVER_IN.length)return;r.lonnieAt=r.now;
                 set(l,r,LowryPeople.DRIVER,at(coach,DRIVER_STOP),Direction.SOUTH.toYRot(),LowryPeople.STAND);
                 set(l,r,LowryPeople.LONNIE,at(coach,OVER),Direction.NORTH.toYRot(),LowryPeople.STAND);
-                say(driver,LowryPeople.DRIVER,LowryTexts.DRIVER_OFF);return;}
+                say(driver,LowryPeople.DRIVER,LowryTexts.DRIVER_OFF,38);return;}
             long since=r.now-r.lonnieAt;
-            if(since==40)say(lon,LowryPeople.LONNIE,LowryTexts.LONNIE_ARGUE);
+            if(since==40)say(lon,LowryPeople.LONNIE,LowryTexts.LONNIE_ARGUE,38);
             if(since==80)say(driver,LowryPeople.DRIVER,LowryTexts.DRIVER_GO);
             if(since>=100){stage(r,OUT);UntilEvening.save(l,r);}
             return;
@@ -180,8 +183,8 @@ public final class LowryLonnie {
     /** Over the boy: Mrs. Tran tells him no, he answers her, and Benny tells him to sit down. */
     private static void over(ServerLevel l,UntilEvening.Run r,BlockPos b){
         long since=r.now-r.lonnieAt;
-        if(since==40)say(LowryPeople.find(l,b,LowryPeople.TRAN),LowryPeople.TRAN,LowryTexts.TRAN_LONNIE);
-        if(since==90)say(LowryPeople.find(l,b,LowryPeople.LONNIE),LowryPeople.LONNIE,LowryTexts.LONNIE_BOY[1]);
+        if(since==40)say(LowryPeople.find(l,b,LowryPeople.TRAN),LowryPeople.TRAN,LowryTexts.TRAN_LONNIE,48);
+        if(since==90)say(LowryPeople.find(l,b,LowryPeople.LONNIE),LowryPeople.LONNIE,LowryTexts.LONNIE_BOY[1],48);
         if(since==140)say(LowryPeople.find(l,b,LowryPeople.BENNY),LowryPeople.BENNY,LowryTexts.BENNY_LONNIE);
     }
     /** Off: he on the lot, the driver back at his wheel. */

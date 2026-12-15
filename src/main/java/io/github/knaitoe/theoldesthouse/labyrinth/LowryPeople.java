@@ -65,6 +65,10 @@ public final class LowryPeople {
     /** 0.4.792, the first night (LowryBedtime): asleep on the floor in front of their row, on the side, the knees drawn up and an arm under
      * the head; and asleep across their own chair's two seats, as the weak lie by day, the head down on an arm. */
     public static final int SLEEP=26,BUNK=27;
+    /** These bodies cannot watch or speak. DOWN and PINNED are living people who may still plead. */
+    public static boolean still(int gesture){
+        return asleep(gesture)||gesture==DEAD||gesture==FLOOR||gesture==BORNE||gesture==DRAGGED||gesture==CUT;
+    }
     /** Whether one in this gesture is asleep: in their chair, on the floor, or across their chairs. */
     public static boolean asleep(int gesture){return gesture==DOZE||gesture==SLEEP||gesture==BUNK;}
     /** How high a child is held in the arms, and how far out in front of the one holding it. */
@@ -99,7 +103,7 @@ public final class LowryPeople {
     }
     /** One of them held in a gesture, with what that gesture holds in hand. */
     static void hold(LiteraryActor a,int gesture){
-        if(a.gesture()!=gesture)a.gesture(gesture);
+        if(a.gesture()!=gesture){a.gesture(gesture);if(still(gesture))a.silent();}
         // 0.4.794: eating the afternoon's meat, the meat in hand (LowryMeal).
         var s=gesture==EAT&&a.getTags().contains(LowryMeal.TAG)?new ItemStack(LowryRegistry.COOKED_MEAT.get()):held(who(a),gesture);
         if(!ItemStack.matches(a.getMainHandItem(),s))a.setItemInHand(InteractionHand.MAIN_HAND,s);

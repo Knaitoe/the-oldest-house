@@ -583,7 +583,7 @@ public final class Fallow {
     }
     static void askTime(ServerPlayer p,Site s,LiteraryActor a,CompoundTag own){
         own.putBoolean("Asked",true);
-        Talk.begin(p,TIME_TALK,FallowTexts.STRANGER_LABEL);Talk.line(p,FallowTexts.STRANGER_LABEL,FallowTexts.ASKS_TIME);
+        Talk.begin(p,TIME_TALK,FallowTexts.STRANGER_LABEL,a);Talk.line(p,FallowTexts.STRANGER_LABEL,FallowTexts.ASKS_TIME);
         Talk.ask(p,Talk.reply(FallowTexts.TIME_ANSWER,q->answered(q,s,a)),Talk.act(FallowTexts.SAY_NOTHING,q->{var o=own(q);o.putBoolean("Silent",true);save(q,o);Talk.close(q);}));
     }
     /** A reader tells him the time: he thanks nobody, says what he says, and goes. */

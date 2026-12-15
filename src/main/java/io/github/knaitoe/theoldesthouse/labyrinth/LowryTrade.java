@@ -79,6 +79,7 @@ public final class LowryTrade {
         own.putBoolean(today,true);
         var name=LowryTexts.NAMES[LowryPeople.RO];
         Talk.begin(p,CARDS_KEY,name);if(!said.isEmpty())Talk.line(p,name,said);Talk.line(p,name,LowryTexts.CARDS);
+        a.speaks(said.isEmpty()?LowryTexts.CARDS:said+" "+LowryTexts.CARDS);
         // 0.4.797: the game itself beside the cut (LowryCards).
         if(LowryCards.deals(r,LowryPeople.RO,a))Talk.ask(p,Talk.act(LowryTexts.CUT,q->cut(q,a,r)),Talk.act(LowryCards.DEAL_ME_IN,q->LowryCards.sit(q,a,r)),Talk.act(LowryTexts.NOT_NOW,q->{}));
         else Talk.ask(p,Talk.act(LowryTexts.CUT,q->cut(q,a,r)),Talk.act(LowryTexts.NOT_NOW,q->{}));

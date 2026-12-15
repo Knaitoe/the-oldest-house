@@ -82,6 +82,14 @@ public final class BorrascaNativeArt {
 
         public CastRenderer(EntityRendererProvider.Context c){
             super(c,new CastModel(c.bakeLayer(CAST)),.25F);
+            // Keep the cast's own brow and mouth-corner motion. Only lids and lips are overlaid.
+            addLayer(new net.minecraft.client.renderer.entity.layers.RenderLayer<LiteraryActor,CastModel>(this){
+                @Override public void render(PoseStack pose,MultiBufferSource out,int light,LiteraryActor a,
+                        float walk,float amount,float partial,float age,float yaw,float pitch){
+                    EnsembleFaces.draw(getParentModel().head,getTextureLocation(a),a,age,partial,
+                        pose,out,light,LivingEntityRenderer.getOverlayCoords(a,0));
+                }
+            });
             addLayer(new ItemInHandLayer<LiteraryActor,CastModel>(this,c.getItemInHandRenderer()){
                 @Override public void render(PoseStack pose,MultiBufferSource buffers,int light,LiteraryActor a,
                                              float walk,float amount,float partial,float age,float yaw,float pitch){

@@ -447,8 +447,15 @@ public final class Pinehook {
             offerParts(p,r.phase>=EVENING?PinehookTexts.GREET_LATE:PinehookTexts.GREET);
         }
     }
+    /** In a single exchange Casey can interrupt Jude. Objects, letters and tape playback never use this binding. */
+    private static void conversation(ServerPlayer p,String who){
+        Talk.begin(p,TALK,who);
+        var r=runOf(p);if(r==null)return;
+        Talk.cast(p,"Casey",r.casey);Talk.cast(p,"Jude",r.jude);
+        Talk.cast(p,"Nina",r.nina);Talk.cast(p,"Len",r.len);
+    }
     static void offerParts(ServerPlayer p,String opening){
-        Talk.begin(p,TALK,"Casey");Talk.line(p,"Casey",opening);
+        conversation(p,"Casey");Talk.line(p,"Casey",opening);
         var replies=new ArrayList<Talk.Reply>();
         for(var part:Part.values())replies.add(Talk.reply(part.reply,q->takePart(q,part)));
         replies.add(Talk.reply(PinehookTexts.NO_PART,q->{note(q,"Part","NONE");Talk.line(q,"Casey",PinehookTexts.NO_PART_ANSWER);Talk.end(q);started(q);}));
@@ -1141,7 +1148,7 @@ public final class Pinehook {
         if(r.phase==NIGHT||r.phase==CRISIS){caseyNight(p,r);return;}
         if(r.phase==DAWN){caseyDawn(p,r);return;}
         if(!own(p).contains("Part")&&r.phase<SCARE){offerParts(p,r.phase>=EVENING?PinehookTexts.GREET_LATE:PinehookTexts.GREET);return;}
-        Talk.begin(p,TALK,"Casey");Talk.line(p,"Casey",PinehookTexts.CASEY_TALK);
+        conversation(p,"Casey");Talk.line(p,"Casey",PinehookTexts.CASEY_TALK);
         var replies=new ArrayList<Talk.Reply>();
         if(r.phase<SCARE&&!own(p).getBoolean("PredictedPower"))replies.add(Talk.reply(PinehookTexts.POWER_ASK,q->{mark(q,"PredictedPower");Talk.line(q,"Casey",PinehookTexts.POWER_ANSWER);Talk.end(q);}));
         if(r.unmasked&&r.phase<=SHED){
@@ -1154,14 +1161,14 @@ public final class Pinehook {
     static void jude(ServerPlayer p,Run r,LiteraryActor a){
         if(r.judeDead){cue(p,PinehookTexts.JUDE_DEAD_LOOK);return;}
         if(r.phase==NIGHT||r.phase==CRISIS){judeNight(p,r);return;}
-        if(r.phase==DAWN){Talk.begin(p,TALK,"Jude");Talk.line(p,"Jude",PinehookTexts.JUDE_DAWN_TALK);Talk.end(p);return;}
+        if(r.phase==DAWN){conversation(p,"Jude");Talk.line(p,"Jude",PinehookTexts.JUDE_DAWN_TALK);Talk.end(p);return;}
         if(r.phase==SCARE&&!r.unmasked&&!a.isInvisible()){
             if(p.distanceTo(a)>3.5){cue(p,"Too far to reach.");return;}
             Talk.begin(p,TALK,"The figure");Talk.line(p,"","A rubber face a hand's width from yours. It doesn't move.");
             Talk.ask(p,Talk.act("Pull the mask off.",q->{Talk.close(q);var rr=runOf(q);if(rr!=null)unmask(q,rr);}),Talk.act("Back away.",Talk::close));return;}
         if(r.phase>=TURN&&r.outcome==WOUNDED){
-            Talk.begin(p,TALK,"Jude");Talk.line(p,"Jude",r.bandaged?PinehookTexts.JUDE_BANDAGED:PinehookTexts.JUDE_HURT);Talk.end(p);mark(p,"HeardJudeHurt");return;}
-        Talk.begin(p,TALK,"Jude");Talk.line(p,"Jude",PinehookTexts.JUDE_TALK);
+            conversation(p,"Jude");Talk.line(p,"Jude",r.bandaged?PinehookTexts.JUDE_BANDAGED:PinehookTexts.JUDE_HURT);Talk.end(p);mark(p,"HeardJudeHurt");return;}
+        conversation(p,"Jude");Talk.line(p,"Jude",PinehookTexts.JUDE_TALK);
         var replies=new ArrayList<Talk.Reply>();
         if(!own(p).getBoolean("AskedJude")&&!own(p).getBoolean("MockedJude")){
             replies.add(Talk.reply(PinehookTexts.JUDE_ASK,q->{mark(q,"AskedJude");Talk.line(q,"Jude",PinehookTexts.JUDE_ASK_ANSWER);Talk.end(q);}));
@@ -1175,7 +1182,7 @@ public final class Pinehook {
         if(r.phase==NIGHT){ninaNight(p,r);return;}
         if(r.phase==CRISIS){ninaCrisisTalk(p,r);return;}
         if(r.phase==DAWN){ninaDawn(p,r);return;}
-        Talk.begin(p,TALK,"Nina");Talk.line(p,"Nina",r.ninaQuiet&&r.phase==EVENING?"…":PinehookTexts.NINA_TALK);
+        conversation(p,"Nina");Talk.line(p,"Nina",r.ninaQuiet&&r.phase==EVENING?"…":PinehookTexts.NINA_TALK);
         var replies=new ArrayList<Talk.Reply>();
         if(r.phase==EVENING&&!own(p).getBoolean("SatWithNina"))replies.add(Talk.act(PinehookTexts.NINA_SIT,q->{mark(q,"SatWithNina");Talk.line(q,"Nina",PinehookTexts.NINA_SIT_ANSWER);Talk.end(q);}));
         if(!r.lenHere&&!own(p).getBoolean("AskedNinaBefore"))replies.add(Talk.reply(PinehookTexts.NINA_HOW,q->{mark(q,"AskedNinaBefore");Talk.line(q,"Nina",PinehookTexts.NINA_HOW_ANSWER);Talk.end(q);}));
@@ -1187,7 +1194,7 @@ public final class Pinehook {
         if(r.lenInside&&PinehookSite.inBoathouse(rel(p.position(),r.base))){lenInsideTalk(p,r);return;}
         if(r.lenInside){lenDoor(p,r);return;}
         if(r.phase>=CRISIS){lenAfter(p,r);return;}
-        Talk.begin(p,TALK,"Len");Talk.line(p,"Len",PinehookTexts.LEN_TALK);
+        conversation(p,"Len");Talk.line(p,"Len",PinehookTexts.LEN_TALK);
         var replies=new ArrayList<Talk.Reply>();
         if(!own(p).getBoolean("TookLenSeriously")&&!own(p).getBoolean("DismissedLen")){
             replies.add(Talk.reply(PinehookTexts.LEN_SERIOUS,q->{mark(q,"TookLenSeriously");Talk.line(q,"Len",PinehookTexts.LEN_SERIOUS_ANSWER);Talk.end(q);}));
@@ -1202,11 +1209,11 @@ public final class Pinehook {
         var l=p.serverLevel();var jude=actor(l,r.jude);var casey=actor(l,r.casey);
         boolean caseyNear=jude!=null&&casey!=null&&casey.distanceTo(jude)<8;
         if(r.outcome!=PREVENTED&&caseyNear&&!r.hushed){
-            Talk.begin(p,TALK,"Jude");Talk.line(p,"Jude",PinehookTexts.JUDE_CUT);Talk.line(p,"Casey",PinehookTexts.CASEY_OVER);
+            conversation(p,"Jude");Talk.line(p,"Jude",PinehookTexts.JUDE_CUT);Talk.line(p,"Casey",PinehookTexts.CASEY_OVER);
             Talk.ask(p,Talk.reply(PinehookTexts.HUSH,q->{var rr=runOf(q);if(rr!=null)rr.hushed=true;mark(q,"CaseyHushed");Talk.line(q,"Casey",PinehookTexts.HUSH_ANSWER);Talk.end(q);}),Talk.act("Leave him be.",Talk::close));
             return;
         }
-        Talk.begin(p,TALK,"Jude");
+        conversation(p,"Jude");
         Talk.line(p,"Jude",switch(r.outcome){case WITNESSED->PinehookTexts.JUDE_NIGHT_WITNESSED;case PREVENTED->PinehookTexts.JUDE_NIGHT_PREVENTED;default->r.bandaged?PinehookTexts.JUDE_BANDAGED:PinehookTexts.JUDE_NIGHT_WOUNDED;});
         var replies=new ArrayList<Talk.Reply>();
         if(!has(p,"HeardJudeAccount"))replies.add(Talk.reply(r.outcome==PREVENTED?PinehookTexts.JUDE_Q_WHO_PREVENTED:PinehookTexts.JUDE_Q_WHO,q->{mark(q,"HeardJudeAccount");var rr=runOf(q);
@@ -1234,13 +1241,13 @@ public final class Pinehook {
     };}
     static void caseyNight(ServerPlayer p,Run r){
         if(carries(p,"plan")&&!r.caseyTurned&&!has(p,"CaseyAskedPlan")){
-            mark(p,"CaseyAskedPlan");Talk.begin(p,TALK,"Casey");Talk.line(p,"Casey",PinehookTexts.CASEY_WANTS_PLAN);
+            mark(p,"CaseyAskedPlan");conversation(p,"Casey");Talk.line(p,"Casey",PinehookTexts.CASEY_WANTS_PLAN);
             Talk.ask(p,Talk.reply(PinehookTexts.GIVE_PLAN,q->{var rr=runOf(q);if(rr==null)return;take(q,"plan");rr.planTaken=false;rr.caseyHasPlan=true;mark(q,"GavePlanBack");Talk.line(q,"Casey",PinehookTexts.CASEY_GOT_PLAN);Talk.end(q);
                     rr.burnStep=2;route(rr,rr.casey,.11,KITCHEN_TO_HEARTH);}),
                 Talk.reply(PinehookTexts.KEEP_PLAN,q->{Talk.line(q,"Casey","Please.");Talk.end(q);}));
             return;
         }
-        Talk.begin(p,TALK,"Casey");
+        conversation(p,"Casey");
         Talk.line(p,"Casey",r.caseyTurned?PinehookTexts.CASEY_NIGHT_TURNED:switch(r.outcome){case WITNESSED->PinehookTexts.CASEY_NIGHT_WITNESSED;case PREVENTED->PinehookTexts.CASEY_NIGHT_PREVENTED;default->PinehookTexts.CASEY_NIGHT_WOUNDED;});
         var replies=new ArrayList<Talk.Reply>();
         if(!has(p,"AskedCaseyWho"))replies.add(Talk.reply(PinehookTexts.CASEY_Q_WHO,q->{mark(q,"AskedCaseyWho");mark(q,"HeardCaseyToldNina");Talk.line(q,"Casey",PinehookTexts.CASEY_WHO);Talk.end(q);}));
@@ -1263,7 +1270,7 @@ public final class Pinehook {
         if(r.burnStep==1){var w=r.walkers.get(r.casey);if(w!=null)w.route.clear();r.burnStep=4;}
     }
     static void ninaNight(ServerPlayer p,Run r){
-        Talk.begin(p,TALK,"Nina");Talk.line(p,"Nina",r.outcome==PREVENTED?PinehookTexts.NINA_NIGHT_PREVENTED:PinehookTexts.NINA_NIGHT_WOUNDED);
+        conversation(p,"Nina");Talk.line(p,"Nina",r.outcome==PREVENTED?PinehookTexts.NINA_NIGHT_PREVENTED:PinehookTexts.NINA_NIGHT_WOUNDED);
         var replies=new ArrayList<Talk.Reply>();
         if(!has(p,"NinaDenied"))replies.add(Talk.reply(PinehookTexts.NINA_Q_OUT,q->{mark(q,"NinaDenied");Talk.line(q,"Nina",PinehookTexts.NINA_OUT);Talk.end(q);}));
         if(!has(p,"ConfrontedNina")&&(has(p,"SawWetPrints")||has(p,"TapeNina")))replies.add(Talk.reply(PinehookTexts.NINA_Q_WET,q->{mark(q,"ConfrontedNina");Talk.line(q,"Nina",PinehookTexts.NINA_WET);Talk.end(q);}));
@@ -1285,12 +1292,12 @@ public final class Pinehook {
         var l=p.serverLevel();var nina=actor(l,r.nina);if(nina==null)return;
         boolean active=r.ninaCrisis>=N_GOING&&r.ninaCrisis<=N_HUNT&&r.ninaCrisis!=N_SWIM&&!(r.ninaCrisis==N_INSIDE&&r.attack<0);
         var replies=new ArrayList<Talk.Reply>();
-        if(!active){Talk.begin(p,TALK,"Nina");Talk.line(p,"Nina",r.ninaHeld?PinehookTexts.NINA_HELD_TALK:r.ninaDisarmed||r.ninaHasEnvelope?PinehookTexts.NINA_DISARMED_TALK:r.ninaGaveUp?PinehookTexts.NINA_GAVE_UP_TALK:PinehookTexts.NINA_NIGHT_WOUNDED);
+        if(!active){conversation(p,"Nina");Talk.line(p,"Nina",r.ninaHeld?PinehookTexts.NINA_HELD_TALK:r.ninaDisarmed||r.ninaHasEnvelope?PinehookTexts.NINA_DISARMED_TALK:r.ninaGaveUp?PinehookTexts.NINA_GAVE_UP_TALK:PinehookTexts.NINA_NIGHT_WOUNDED);
             if(!has(p,"AskedNinaWhy"))replies.add(Talk.reply(PinehookTexts.Q_WHY,q->{mark(q,"AskedNinaWhy");Talk.line(q,"Nina",PinehookTexts.WHY);Talk.end(q);}));
             if(canSendNina(l,r))replies.add(Talk.reply(PinehookTexts.Q_BOAT_NINA,q->{var rr=runOf(q);if(rr!=null)sendNina(q,rr);}));
             replies.add(Talk.act("Leave her be.",Talk::close));Talk.ask(p,replies);return;}
         if(p.distanceTo(nina)>REACH+2){cue(p,"Too far to reach.");return;}
-        Talk.begin(p,TALK,"Nina");
+        conversation(p,"Nina");
         Talk.line(p,"Nina",switch(r.ninaCrisis){case N_CLEAT->PinehookTexts.NINA_CLEAT;case N_HUNT->PinehookTexts.NINA_WHERE;case N_STANDOFF,N_INSIDE,N_SAFE->PinehookTexts.NINA_STANDOFF;default->PinehookTexts.NINA_GOING;});
         mark(p,"FacedNina");
         ninaDeal(p,r,replies);
@@ -1302,7 +1309,7 @@ public final class Pinehook {
     }
     /** 0.4.367: Nina at first light. */
     static void ninaDawn(ServerPlayer p,Run r){
-        Talk.begin(p,TALK,"Nina");boolean story=r.family.equals(PERFORMANCE);
+        conversation(p,"Nina");boolean story=r.family.equals(PERFORMANCE);
         Talk.line(p,"Nina",story?PinehookTexts.NINA_STORY:r.ninaHeld?PinehookTexts.NINA_HELD_TALK:PinehookTexts.NINA_DAWN_TALK);
         var replies=new ArrayList<Talk.Reply>();if(story)storyReplies(p,r,replies,"Nina");
         if(!has(p,"AskedNinaWhy"))replies.add(Talk.reply(PinehookTexts.Q_WHY,q->{mark(q,"AskedNinaWhy");Talk.line(q,"Nina",PinehookTexts.WHY);Talk.end(q);}));
@@ -1318,7 +1325,7 @@ public final class Pinehook {
     }
     /** 0.4.367: Casey at first light. */
     static void caseyDawn(ServerPlayer p,Run r){
-        Talk.begin(p,TALK,"Casey");
+        conversation(p,"Casey");
         Talk.line(p,"Casey",switch(r.family){case EXPOSED->PinehookTexts.CASEY_DAWN;case PERFORMANCE->PinehookTexts.CASEY_DAWN_PERFORMANCE;case PROTECTED->PinehookTexts.CASEY_DAWN_PROTECTED;default->r.lenDead&&r.helped?PinehookTexts.CASEY_WHO_OPENED:PinehookTexts.CASEY_DAWN_NINA;});
         var replies=new ArrayList<Talk.Reply>();
         if(r.family.equals(NINA_FINISHED)&&r.lenDead&&has(p,"HelpedNina")&&!has(p,"Admitted"))replies.add(Talk.reply(PinehookTexts.Q_ADMIT,q->{mark(q,"Admitted");Talk.line(q,"Casey",PinehookTexts.ADMIT_ANSWER);Talk.end(q);}));
@@ -1328,7 +1335,7 @@ public final class Pinehook {
     /** 0.4.367: Len, out of his boathouse: wanting his envelope; at first light, telling it his way. */
     static void lenAfter(ServerPlayer p,Run r){
         boolean env=carries(p,"envelope")&&!r.envelopeBack;
-        Talk.begin(p,TALK,"Len");
+        conversation(p,"Len");
         Talk.line(p,"Len",env?PinehookTexts.LEN_WANTS:r.phase==DAWN?switch(r.family){case PERFORMANCE->PinehookTexts.LEN_STORY;case PROTECTED->PinehookTexts.LEN_DAWN;case EXPOSED->PinehookTexts.LEN_DAWN_EXPOSED;default->PinehookTexts.LEN_DAWN_NINA;}:PinehookTexts.LEN_AFTER);
         var replies=new ArrayList<Talk.Reply>();
         if(env){replies.add(Talk.reply(PinehookTexts.Q_GIVE_LEN,q->{var rr=runOf(q);if(rr==null||!carries(q,"envelope"))return;take(q,"envelope");rr.envelopeBack=true;mark(q,"GaveLenEnvelope");Talk.line(q,"Len",PinehookTexts.GIVE_LEN_ANSWER);Talk.end(q);}));
@@ -1356,7 +1363,7 @@ public final class Pinehook {
     }
     /** Len, with a reader inside the boathouse with him. */
     static void lenInsideTalk(ServerPlayer p,Run r){
-        Talk.begin(p,TALK,"Len");Talk.line(p,"Len",PinehookTexts.LEN_INSIDE);
+        conversation(p,"Len");Talk.line(p,"Len",PinehookTexts.LEN_INSIDE);
         var replies=new ArrayList<Talk.Reply>();
         if(!has(p,"AskedLenHelp"))replies.add(Talk.reply(PinehookTexts.LEN_Q_HELP,q->{mark(q,"AskedLenHelp");Talk.line(q,"Len",PinehookTexts.LEN_HELP);Talk.end(q);}));
         if(!has(p,"AskedLenSafe"))replies.add(Talk.reply(PinehookTexts.LEN_Q_SAFE,q->{mark(q,"AskedLenSafe");Talk.line(q,"Len",PinehookTexts.LEN_SAFE);Talk.end(q);}));
@@ -1612,7 +1619,7 @@ public final class Pinehook {
     }
     /** Casey's secret, told quietly to whoever carried the cooler in. */
     static void secret(ServerPlayer p){
-        Talk.begin(p,TALK,"Casey");Talk.line(p,"Casey",PinehookTexts.SECRET);
+        conversation(p,"Casey");Talk.line(p,"Casey",PinehookTexts.SECRET);
         Talk.ask(p,Talk.reply(PinehookTexts.SECRET_KEEP,q->{mark(q,"KeptSecret");Talk.line(q,"Casey",PinehookTexts.SECRET_KEEP_ANSWER);Talk.end(q);}),
             Talk.reply(PinehookTexts.SECRET_OBJECT,q->{mark(q,"Objected");Talk.line(q,"Casey",PinehookTexts.SECRET_OBJECT_ANSWER);Talk.end(q);}),
             Talk.reply(PinehookTexts.SECRET_WHO,q->{mark(q,"AskedJudeWho");mark(q,"KeptSecret");Talk.line(q,"Casey",PinehookTexts.SECRET_WHO_ANSWER);Talk.end(q);}));

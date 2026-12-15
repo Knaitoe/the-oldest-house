@@ -482,7 +482,7 @@ public final class Drawing {
             case DUNN->"We had an inch on Tuesday. Feed's gone up again. My son's got a new tractor, a red one, he won't stop about it.";
             default->"These are the good ones. The smooth ones.";
         };
-        var name=SAYS[who];Talk.begin(p,TALK,name);Talk.line(p,name,line);actor.say(line);actor.speaks(line);d.said.put(actor.getUUID(),d.tick);
+        var name=SAYS[who];Talk.begin(p,TALK,name,actor);Talk.line(p,name,line);actor.say(line);actor.speaks(line);d.said.put(actor.getUUID(),d.tick);
         Talk.ask(p,Talk.reply("Ask what the drawing is for.",q->{Talk.line(q,name,switch(actor.phase()){case PIKE->"For? It's the drawing.";case DUNN->"Oh, you know. Same as every year.";case RICKY,BESS->"You draw. Then you see.";case ALBRIGHT->"It's on the notice, if you want to read it.";default->"It's the drawing. You'll see.";});Talk.end(q);}),
             Talk.act("Leave it there.",Talk::close));
     }

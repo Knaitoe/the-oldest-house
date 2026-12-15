@@ -107,6 +107,7 @@ public final class LowryPoseProof extends Screen {
                 String worn=LowryPeople.dressed(phase,b.gesture(),0);
                 var skin=worn!=null?LiteraryRenderers.texture(worn):LiteraryRenderers.skin(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor.STRANGER,phase);
                 model.renderToBuffer(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(skin)),light,OverlayTexture.NO_OVERLAY,0xffffffff);
+                EnsembleFaces.preview(model.head,skin,b.who(),b.gesture(),frames*.5F+n*7,pose,buffers,light,OverlayTexture.NO_OVERLAY);
                 var held=LowryPeople.held(b.who(),b.gesture());
                 if(!held.isEmpty()){pose.pushPose();model.translateToHand(HumanoidArm.RIGHT,pose);pose.mulPose(Axis.XP.rotationDegrees(-90));pose.mulPose(Axis.YP.rotationDegrees(180));pose.translate(1/16F,.125F,-.625F);
                     mc.getItemRenderer().renderStatic(held,ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,light,OverlayTexture.NO_OVERLAY,pose,buffers,null,0);pose.popPose();}

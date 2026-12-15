@@ -22,7 +22,7 @@ public final class GhostsCastModel extends HumanoidModel<LiteraryActor> {
     private final float[] face=new float[3];
     private final java.util.List<ModelPart> joints;
     private final java.util.WeakHashMap<LiteraryActor,Tween> transitions=new java.util.WeakHashMap<>();
-    private static final class Tween {int phase,seat;float started,seed;float[] from,last,faceFrom,faceLast;String line="";float lineAt=-1000;Tween(int phase){this.phase=phase;}}
+    private static final class Tween {int phase,seat;float started,seed;float[] from,last,faceFrom,faceLast;Tween(int phase){this.phase=phase;}}
     /**
      * 0.4.324 (owner: "a better sitting/standing animation for npcs, particularly in the ghost set"): sitting down and standing up.
      * Which poses stand, which sit at a table, and whether a change of pose is someone sitting down (1), getting up (-1) or neither (0).
@@ -42,7 +42,7 @@ public final class GhostsCastModel extends HumanoidModel<LiteraryActor> {
      * 0.4.309, the living layer (docs/GHOSTS_ANIMATION_0_4_309.md): how long the person has held this pose (for a fall's flailing and an
      * impact's settling), how far through speaking a line they are (0 silent), and the per-pose blend length.
      */
-    private float since=1000,speech;
+    private float since=1000,speech,syllable;
     public GhostsCastModel(ModelPart root){super(root);rightElbow=rightArm.getChild("elbow");leftElbow=leftArm.getChild("elbow");rightKnee=rightLeg.getChild("knee");leftKnee=leftLeg.getChild("knee");jaw=head.getChild("jaw");lids=head.getChild("lids");hair=head.getChild("long_hair");hairEnds=hair.getChild("ends");hairLeft=hair.getChild("left_lock");hairRight=hair.getChild("right_lock");ponytail=head.getChild("ponytail");ponyEnds=ponytail.getChild("tail");joints=root.getAllParts().toList();}
     public static LayerDefinition layer(){
         var mesh=HumanoidModel.createMesh(CubeDeformation.NONE,0);var r=mesh.getRoot();
@@ -77,10 +77,10 @@ public final class GhostsCastModel extends HumanoidModel<LiteraryActor> {
         boolean seatMove=tw!=null&&(tw.phase!=a.phase()?seatChange(a.role(),tw.phase,a.phase())!=0:tw.seat!=0&&tw.from!=null);
         if(a.phase()==GhostsSet.STAND&&!seatMove){HumanoidMotion.gait(this,motion);walkLike(a.role(),motion.amount());}
         since=tw==null||tw.phase!=a.phase()?0:age-tw.started;
-        // A new line over someone's head starts them talking, for about as long as the line takes to say.
-        // While their words are on screen (the server's speaking timer), or a new line goes up over them, they are talking.
-        speech=a.speaking()>0?1:0;if(speech==0&&tw!=null&&a.hasCustomName()&&a.isCustomNameVisible()){String line=a.getCustomName().getString();if(!line.equals(tw.line)){tw.line=line;tw.lineAt=age;}
-            float length=Math.min(90,12+line.length()*1.6F),t=(age-tw.lineAt)/length;speech=t<0||t>1?0:1;}
+        // Written cards and recorded voices never start an actor's performance.
+        boolean free=a.phase()!=GhostsSet.DEAD&&a.phase()!=GhostsSet.VOMIT&&a.phase()!=GhostsSet.CHOKING;
+        speech=free?SpeechRhythm.emphasis(a.rhythm(),a.speaking(),partial,a.getId()):0;
+        syllable=free?SpeechRhythm.opening(a.rhythm(),a.speaking(),partial,a.getId()):0;
         moving=motion.amount()>.15F&&!seatMove;hairMotion=net.minecraft.util.Mth.clamp(motion.amount(),0,1);
         pose(a.phase(),a.getScale(),step,age);
         blend(a,age);
@@ -208,7 +208,7 @@ public final class GhostsCastModel extends HumanoidModel<LiteraryActor> {
     public void previewSeat(int role,int from,int to,float t,float age,float seed){
         preview(role,from,age);var start=snapshot();preview(role,to,age);lerpFrom(start,t,seatChange(role,from,to),seed);
     }
-    public void preview(int role,int phase,float age){since=age;speech=previewSpeaking?1:0;moving=false;hairMotion=phase<0?1:0;for(var part:new ModelPart[]{head,hat,body,rightArm,leftArm,rightLeg,leftLeg})part.getAllParts().forEach(ModelPart::resetPose);currentRole=role;young=false;crouching=false;riding=false;hat.visible=false;jaw.visible=true;if(phase<0){moving=true;phase=GhostsSet.STAND;HumanoidMotion.gait(this,age*.55F,1,false);walkLike(role,1);}pose(phase,role==LiteraryActor.GHOST_MERRY?.58F:role==LiteraryActor.GHOST_MARJORIE?.86F:1,(float)Math.sin(age*.08F),age);}
+    public void preview(int role,int phase,float age){since=age;speech=previewSpeaking?1:0;syllable=speech;moving=false;hairMotion=phase<0?1:0;for(var part:new ModelPart[]{head,hat,body,rightArm,leftArm,rightLeg,leftLeg})part.getAllParts().forEach(ModelPart::resetPose);currentRole=role;young=false;crouching=false;riding=false;hat.visible=false;jaw.visible=true;if(phase<0){moving=true;phase=GhostsSet.STAND;HumanoidMotion.gait(this,age*.55F,1,false);walkLike(role,1);}pose(phase,role==LiteraryActor.GHOST_MERRY?.58F:role==LiteraryActor.GHOST_MARJORIE?.86F:1,(float)Math.sin(age*.08F),age);}
     @Override public void renderToBuffer(PoseStack p,VertexConsumer out,int light,int overlay,int colour){
         var fitted=GhostsSkinMesh.fit(out,currentRole,currentPhase);
         super.renderToBuffer(p,fitted,light,overlay,colour);
@@ -340,12 +340,10 @@ public final class GhostsCastModel extends HumanoidModel<LiteraryActor> {
         // Speaking: the jaw in syllables, a small nod, and an adult's hand.
         if(speech>0){
             // Big enough to see across a table which of them is talking: the jaw drops on each syllable, with pauses between phrases.
-            float phrase=(float)Math.sin(age*.19F+r)>-.45F?1:.15F;
-            float syllable=Math.max(0,(float)Math.sin(age*1.05F))*(.55F+.45F*(float)Math.sin(age*.31F+r))*phrase;
-            jaw.xRot=Math.max(jaw.xRot,.08F+syllable*.42F);
-            head.xRot+=(float)Math.sin(age*.42F)*.05F;head.yRot+=(float)Math.sin(age*.27F+r)*.04F;
+            jaw.xRot=Math.max(jaw.xRot,syllable*.47F);
+            head.xRot+=(float)Math.sin(age*.42F)*.05F*speech;head.yRot+=(float)Math.sin(age*.27F+r)*.04F*speech;
             boolean adult=r==LiteraryActor.GHOST_JOHN||r==LiteraryActor.GHOST_SARAH||r==LiteraryActor.GHOST_PRODUCER||r==LiteraryActor.GHOST_PRIEST;
-            if(adult&&(phase==GhostsSet.STAND||phase==GhostsSet.SIT)&&!moving){float g=.5F+.5F*(float)Math.sin(age*.14F+r);rightArm.xRot-=.35F*g;rightElbow.xRot-=.5F*g;rightArm.yRot-=.15F*g;}
+            if(adult&&(phase==GhostsSet.STAND||phase==GhostsSet.SIT)&&!moving){float g=speech*(.5F+.5F*(float)Math.sin(age*.14F+r));rightArm.xRot-=.35F*g;rightElbow.xRot-=.5F*g;rightArm.yRot-=.15F*g;}
         }
         switch(phase){
             case GhostsSet.FALL->{float f=age*.85F;leftArm.zRot+=(float)Math.sin(f)*.45F;rightArm.zRot+=(float)Math.sin(f+1.9F)*.45F;leftArm.xRot+=(float)Math.sin(f*.7F)*.4F;rightArm.xRot+=(float)Math.sin(f*.7F+2)*.4F;leftLeg.xRot+=(float)Math.sin(f*.9F)*.25F;rightLeg.xRot+=(float)Math.sin(f*.9F+1.5F)*.25F;}

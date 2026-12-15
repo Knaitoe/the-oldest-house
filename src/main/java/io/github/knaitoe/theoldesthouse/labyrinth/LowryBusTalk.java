@@ -120,7 +120,7 @@ public final class LowryBusTalk {
         var ex=LowryWords.exchanges(out).get(r.talkEx);
         var x=r.talkLine<ex.length?ex[r.talkLine]:null;var a=x==null?null:aboard(by,r,x.who());
         if(x==null||a==null){r.talkLine=-1;r.talkAt=r.now+EXCHANGE_EVERY;return;}
-        var t=LowryWords.text(x.text());a.say(LowryTexts.NAMES[x.who()],t);a.speaks(t);
+        var t=LowryWords.text(x.text());a.say(LowryTexts.NAMES[x.who()],t);a.speaks(t,LINE_EVERY-2);
         r.talkLine++;
         if(r.talkLine>=ex.length){r.talkLine=-1;r.talkAt=r.now+EXCHANGE_EVERY;}else r.talkAt=r.now+LINE_EVERY;
     }

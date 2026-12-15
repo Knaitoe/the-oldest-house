@@ -130,6 +130,9 @@ public final class UntilEveningBusTests {
                     h.assertTrue(Talk.replies(c[0]).stream().anyMatch(s->s.startsWith(start)),"offered: "+start+" in "+Talk.replies(c[0]));
                 h.assertTrue(Talk.choose(c[0],"What's at Lowry")&&heard(c[0],LowryTexts.CLERK_LOWRY),"Lowry: "+Talk.lines(c[0]));
                 h.assertTrue(Talk.choose(c[0],"Will the road")&&heard(c[0],LowryTexts.CLERK_ROAD),"the road");
+                var clerk=LowryPeople.find(l,f.base(P),LowryPeople.CLERK);
+                h.assertTrue(clerk!=null&&clerk.speaking()>0&&clerk.rhythm()==SpeechRhythm.cue(LowryTexts.CLERK_ROAD,SpeechRhythm.MAX),
+                    "the clerk answers the follow-up with the new line");
                 h.assertTrue(Talk.choose(c[0],"Many buses")&&heard(c[0],LowryTexts.CLERK_BUSES),"the buses");
                 h.assertTrue(Talk.choose(c[0],"Coffee"),"coffee asked for");
                 h.assertTrue(count(c[0],LowryRegistry.COFFEE.get())==1&&count(c[0],LowryRegistry.QUARTER.get())==6&&count(c[0],LowryRegistry.RECEIPT.get())==1,"a coffee, six quarters and the receipt");

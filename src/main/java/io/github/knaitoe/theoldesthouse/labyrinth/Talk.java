@@ -38,6 +38,8 @@ public final class Talk {
     static final class Exchange {
         final String key,who;int token;boolean ended;
         Predicate<ServerPlayer> available;
+        // Only explicitly cast lines move a mouth. The last person clicked might be a different actor entirely.
+        final Map<String,UUID> cast=new HashMap<>();
         long disconnectedAt=-1;
         final List<String[]> lines=new ArrayList<>();List<Reply> replies=List.of();
         /** 0.4.266: the exchange as kept for the reader's journal (TalkHistory): its number, where and when, and every line, past the panel's 48. */
@@ -52,6 +54,15 @@ public final class Talk {
     // ------------------------------------------------------------------------------------------------ for scenes
     /** Starts a new exchange with someone, setting aside any other the reader had open. */
     public static void begin(ServerPlayer p,String key,String who){OPEN.put(p.getUUID(),new Exchange(p,key,who));}
+    /** Give the speaking part in a panel to the actor in this specific copy of the scene. */
+    static void begin(ServerPlayer p,String key,String who,LiteraryActor actor){
+        begin(p,key,who);
+        cast(p,who,actor.getUUID());
+    }
+    static void cast(ServerPlayer p,String who,UUID id){
+        var e=OPEN.get(p.getUUID());
+        if(e!=null&&id!=null&&!who.isEmpty())e.cast.put(who,id);
+    }
     /** An encounter may keep its exchange across a disconnect while the same offer is still available. */
     static void beginResumable(ServerPlayer p,String key,String who,Predicate<ServerPlayer> available){
         begin(p,key,who);
@@ -61,8 +72,15 @@ public final class Talk {
     public static String key(ServerPlayer p){var e=OPEN.get(p.getUUID());return e==null?"":e.key;}
     /** A line said in the reader's open exchange (a new one is begun with the speaker if none is). The panel is not sent until {@link #ask} or {@link #end}. */
     public static void line(ServerPlayer p,String speaker,String text){
-        if(!speaker.isEmpty())LiteraryActor.panelLine(p);
         var e=OPEN.computeIfAbsent(p.getUUID(),k->new Exchange(p,speaker,speaker));e.lines.add(new String[]{speaker,text});e.all.add(new String[]{speaker,text});
+        var id=e.cast.get(speaker);
+        if(id!=null){
+            if(p.serverLevel().getEntity(id) instanceof LiteraryActor a&&a.isAlive()&&!a.isInvisible()
+                    &&a.broadcastToPlayer(p)&&a.distanceToSqr(p)<=24*24){
+                a.speaks(text);
+                if(a.distanceToSqr(p)<=64)a.panelAddress(p);
+            }
+        }else if(!speaker.isEmpty())LiteraryActor.panelLine(p);
         while(e.lines.size()>MAX_LINES)e.lines.removeFirst();while(e.all.size()>TalkHistory.LINES)e.all.removeFirst();
     }
     /** Offers replies and opens the panel (or brings an open one up to date). */

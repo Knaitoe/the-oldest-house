@@ -68,16 +68,24 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
      * dim figure (client.StairShapes). It is sent, so the reader's own game also knows the body is not to be bumped into.
      */
     private static final EntityDataAccessor<Byte> STAIR=SynchedEntityData.defineId(LiteraryActor.class,EntityDataSerializers.BYTE);
+    // A compact pattern of stresses, sent once per utterance. No conversation text is added to tracking.
+    private static final EntityDataAccessor<Long> RHYTHM=SynchedEntityData.defineId(LiteraryActor.class,EntityDataSerializers.LONG);
     private String scene="";private boolean small;
     private final CarcassHunt carcassHunt=new CarcassHunt();
     private final KillerNavigation privateHunt=new KillerNavigation();
     public LiteraryActor(EntityType<? extends LiteraryActor> type,Level l){super(type,l);setPersistenceRequired();setNoAi(true);setCanPickUpLoot(false);}
     public static AttributeSupplier.Builder attributes(){return createMobAttributes().add(Attributes.MAX_HEALTH,40).add(Attributes.MOVEMENT_SPEED,.24).add(Attributes.SCALE,1);}
-    @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(ROLE,0);b.define(PHASE,0);b.define(GESTURE,0);b.define(SPEECH,0);b.define(OWNER,Optional.empty());b.define(FADE,0);b.define(SPEAKER,"");b.define(TORN,0);b.define(MARKS,0);b.define(HOLDER,Optional.empty());b.define(STAIR,(byte)0);}
+    @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(ROLE,0);b.define(PHASE,0);b.define(GESTURE,0);b.define(SPEECH,0);b.define(OWNER,Optional.empty());b.define(FADE,0);b.define(SPEAKER,"");b.define(TORN,0);b.define(MARKS,0);b.define(HOLDER,Optional.empty());b.define(STAIR,(byte)0);b.define(RHYTHM,0L);}
     public int speaking(){return entityData.get(SPEECH);}
-    /** Sets them talking for about as long as the line takes to say. */
+    public long rhythm(){return entityData.get(RHYTHM);}
     public void silent(){entityData.set(SPEECH,0);}
-    public void speaks(String line){entityData.set(SPEECH,Math.min(110,14+line.length()*2));}
+    public void speaks(String line){speaks(line,SpeechRhythm.MAX);}
+    /** Limit the performance to this person's turn, independently of how long the caption stays up. */
+    public void speaks(String line,int turn){
+        long rhythm=SpeechRhythm.cue(line,turn);
+        entityData.set(RHYTHM,rhythm);
+        entityData.set(SPEECH,SpeechRhythm.duration(rhythm));
+    }
     public int torn(){return entityData.get(TORN);}public void torn(int value){entityData.set(TORN,Math.max(0,Math.min(4000,value)));}
     public int marks(){return entityData.get(MARKS);}public void marks(int value){entityData.set(MARKS,value);}
     public Optional<UUID> holder(){return entityData.get(HOLDER);}public void holder(@javax.annotation.Nullable UUID who){entityData.set(HOLDER,Optional.ofNullable(who));}
@@ -156,7 +164,10 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
         boolean again=spokenFor>0&&getCustomName()!=null&&getCustomName().getString().equals(text)&&entityData.get(SPEAKER).equals(speaker==null?"":speaker);
         setCustomName(Component.literal(text));setCustomNameVisible(true);spokenFor=Dialogue.ticks(text);
         entityData.set(SPEAKER,speaker==null?"":speaker);
-        if(!again&&!level().isClientSide){address();TalkHistory.overheard(this,speaker,text);for(var heard:SAID)heard.accept(this,text);}
+        if(!again&&!level().isClientSide){
+            // Some scenes only say a line. Repainting the same caption every tick mustn't restart it.
+            if(role()==STRANGER||lakePartner(role())||role()>=GHOST_MARJORIE&&role()<=GHOST_PRIEST||role()>=BORRASCA_KYLE&&role()<=BORRASCA_PRESCOTT)speaks(text);
+            address();TalkHistory.overheard(this,speaker,text);for(var heard:SAID)heard.accept(this,text);}
         if(!level().isClientSide){lastSaid.put(text,level().getGameTime());lastLine=text;}
     }
     private String lastLine="";
@@ -222,6 +233,8 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
         if(a==null||a.isRemoved()||a.level()!=reader.level()||a.distanceToSqr(reader)>64||!a.addresses())return;
         a.interrupted(reader);a.addressee=reader.getUUID();a.spokenToAt=a.tickCount;a.addressFor=Math.max(a.addressFor,80);ADDRESSING.add(a);
     }
+    /** A panel with an explicit speaker need not guess from the last interaction. */
+    void panelAddress(ServerPlayer reader){spokenTo(reader);}
     /** The reader this person is turned to, while they go on looking at them; null when nobody. */
     public @javax.annotation.Nullable UUID addressee(){return addressFor>0?addressee:null;}
     /** What the turning to a reader is doing, for a failed check to say. */
@@ -323,7 +336,7 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
     /** Whether the line this person last said is still up to be read (the server's to know). */
     public boolean saying(){return spokenFor>0;}
     /** Takes the line down now, read or not: for a person who is cut off, put away, or dead. */
-    public void hush(){spokenFor=0;setCustomNameVisible(false);}
+    public void hush(){silent();spokenFor=0;setCustomNameVisible(false);}
     @Override public void tick(){
         boolean privateKiller=!level().isClientSide&&role()==KILLER&&scene.equals(LabyrinthPlace.ELK_CARCASSES.id())&&owner().isPresent();
         if(!level().isClientSide&&entityData.get(SPEECH)>0)entityData.set(SPEECH,entityData.get(SPEECH)-1);
