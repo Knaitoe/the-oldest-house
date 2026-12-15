@@ -145,7 +145,7 @@ public final class GoodNightOutTests {
             for(int g:ClubSite.SPEAKERS)h.assertTrue(ClubBlock.is(at(f,ClubSite.GROUPS.get(g).at()),ClubBlock.Kind.SPEAKER)&&ClubBlock.stage(at(f,ClubSite.GROUPS.get(g).at()))==0,"a speaker whole");
             h.assertTrue(ClubBlock.is(at(f,ClubSite.TABLE),ClubBlock.Kind.TABLE)&&ClubBlock.seat(at(f,ClubSite.HIS_CHAIR))&&ClubBlock.seat(at(f,ClubSite.HER_CHAIR)),"his table and their two chairs");
             for(var c:ClubSite.CRATES)h.assertTrue(ClubBlock.is(at(f,c),ClubBlock.Kind.CRATE),"a crate in front of the service door at "+c);
-            h.assertTrue(ClubBlock.is(at(f,new BlockPos(13,1,-20)),ClubBlock.Kind.WALL)&&at(f,new BlockPos(14,1,-20)).is(Blocks.BRICKS),"the east wall standing");
+            h.assertTrue(ClubBlock.is(at(f,new BlockPos(13,1,-20)),ClubBlock.Kind.WALL)&&ClubBlock.is(at(f,new BlockPos(14,1,-20)),ClubBlock.Kind.BRICK),"the east wall standing");
             h.assertTrue(at(f,new BlockPos(ClubSite.WOODS_END,1,-20)).is(Blocks.BARRIER),"nobody goes further into the woods than the dark");
             p[0]=f.player("good_night_built",P);}).thenIdle(10)
             .thenExecute(()->{var t=world(f);h.assertTrue(t.getInt("Phase")==GoodNightOut.SOCIAL,"the evening begun");
@@ -253,7 +253,7 @@ public final class GoodNightOutTests {
             .thenWaitUntil(()->h.assertTrue(person(f,GoodNightPeople.BARMAN)!=null&&person(f,GoodNightPeople.RUTH)!=null,"the bartender and Ruth are in"))
             .thenExecute(()->{var bar=person(f,GoodNightPeople.BARMAN);put(f,bar,-10.5,-14);stand(p[0],-8,-14);LiteraryVignettes.talk(p[0],bar);
                 h.assertTrue(Talk.waiting(p[0],GoodNightOut.TALK_BAR),"the bartender asks");Talk.choose(p[0],GoodNightTexts.B_BITTER);
-                h.assertTrue(f.own(p[0],P).getBoolean("Drank")&&holds(p[0],st->st.is(Items.POTION)&&st.getHoverName().getString().equals(GoodNightTexts.BITTER)),"a half of bitter");
+                h.assertTrue(f.own(p[0],P).getBoolean("Drank")&&holds(p[0],st->st.is(GoodNightRegistry.BITTER.get())&&st.getHoverName().getString().equals(GoodNightTexts.BITTER)),"a half of bitter");
                 var ruth=person(f,GoodNightPeople.RUTH);put(f,ruth,.5,-16);stand(p[0],.5,-14);LiteraryVignettes.talk(p[0],ruth);
                 h.assertTrue(Talk.waiting(p[0],GoodNightOut.TALK_RUTH),"Ruth talks");Talk.choose(p[0],GoodNightTexts.R_DANCE);})
             .thenIdle(5).thenExecute(()->{var t=world(f);h.assertTrue(t.getString("DancingWith").equals(p[0].getStringUUID()),"dancing with Ruth");
@@ -274,14 +274,15 @@ public final class GoodNightOutTests {
                 h.assertTrue(Talk.waiting(p[0],GoodNightOut.TALK_BAR),"the bartender asks");
                 for(var c:List.of(GoodNightTexts.B_BITTER,GoodNightTexts.B_RED,GoodNightTexts.B_GIN,GoodNightTexts.B_WOLF,GoodNightTexts.B_LEMONADE))h.assertTrue(Talk.replies(p[0]).contains(c),"on the list: "+c);
                 Talk.choose(p[0],GoodNightTexts.B_WOLF);
-                h.assertTrue(holds(p[0],st->st.is(Items.POTION)&&st.getHoverName().getString().equals(GoodNightTexts.GREY_WOLF)),"a Grey Wolf");
+                h.assertTrue(holds(p[0],st->st.is(GoodNightRegistry.WOLF.get())&&st.getHoverName().getString().equals(GoodNightTexts.GREY_WOLF)),"a Grey Wolf");
                 h.assertTrue(f.own(p[0],P).getBoolean("Wolf")&&f.own(p[0],P).getBoolean("OnDaniel"),"on Daniel's tab");
                 LiteraryVignettes.talk(p[0],bar);h.assertFalse(Talk.replies(p[0]).contains(GoodNightTexts.B_BITTER),"the tab runs to one each");
                 stand(p[1],-8,-13);LiteraryVignettes.talk(p[1],bar);Talk.choose(p[1],GoodNightTexts.B_RED);
-                h.assertTrue(holds(p[1],st->st.is(Items.POTION)&&st.getHoverName().getString().equals(GoodNightTexts.RED)),"another reader's glass of red, on him too");
-                var glass=new ItemStack(Items.POTION);for(int i=0;i<p[0].getInventory().getContainerSize();i++)if(p[0].getInventory().getItem(i).getHoverName().getString().equals(GoodNightTexts.GREY_WOLF))glass=p[0].getInventory().getItem(i);
+                h.assertTrue(holds(p[1],st->st.is(GoodNightRegistry.WINE.get())&&st.getHoverName().getString().equals(GoodNightTexts.RED)),"another reader's glass of red, on him too");
+                var glass=new ItemStack(GoodNightRegistry.WOLF.get());for(int i=0;i<p[0].getInventory().getContainerSize();i++)if(p[0].getInventory().getItem(i).getHoverName().getString().equals(GoodNightTexts.GREY_WOLF))glass=p[0].getInventory().getItem(i);
                 p[0].setItemInHand(InteractionHand.MAIN_HAND,glass.copy());glass.finishUsingItem(f.level(P),p[0]);
                 h.assertTrue(p[0].hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION),"the dark a little clearer");
+                h.assertTrue(holds(p[0],st->st.is(GoodNightRegistry.GLASS.get())&&GoodNightOut.isClub(st)),"the club's empty glass left, to go back with the club");
                 h.assertTrue(text(GoodNightTexts.account("good_night_order",f.own(p[0],P))).contains("Grey Wolf"),"the account remembers it");}));
     }
 
@@ -294,7 +295,7 @@ public final class GoodNightOutTests {
             .thenIdle(14).thenExecute(()->{h.assertTrue(world(f).getString("Coat").equals("chair")&&!daniel(f).jacket(),"the jacket off");
                 h.assertTrue(ClubBlock.is(at(f,ClubSite.HIS_CHAIR),ClubBlock.Kind.CHAIR)&&ClubBlock.stage(at(f,ClubSite.HIS_CHAIR))==1,"over the back of his chair");
                 stand(p[0],1.5,-8);h.assertTrue(hand(p[0],ClubSite.HIS_CHAIR),"a hand on it");
-                h.assertTrue(holds(p[0],GoodNightOut::isCoat),"the jacket: "+world(f).getString("Coat")+" "+p[0].getInventory().items);h.assertTrue(holds(p[0],st->st.is(Items.WRITTEN_BOOK)&&text(st).contains("Booked us a table for Saturday")),"the receipt");
+                h.assertTrue(holds(p[0],GoodNightOut::isCoat),"the jacket: "+world(f).getString("Coat")+" "+p[0].getInventory().items);h.assertTrue(holds(p[0],st->GoodNightOut.isCoat(st)&&st.is(GoodNightRegistry.JACKET.get())),"his own jacket, not a leather tunic");h.assertTrue(holds(p[0],st->st.is(Items.WRITTEN_BOOK)&&text(st).contains("Booked us a table for Saturday")),"the receipt");
                 h.assertTrue(f.own(p[0],P).getBoolean("Read")&&world(f).getString("Coat").equals("taken"),"read, and taken");
                 h.assertTrue(ClubBlock.stage(at(f,ClubSite.HIS_CHAIR))==0,"the chair bare");}));
     }
@@ -1044,5 +1045,43 @@ public final class GoodNightOutTests {
                 var heard=said(p[0]);h.assertTrue(heard.contains("Daniel + Ruth"),"their booking: "+heard);
                 stand(p[0],-10.5,-5.5);h.assertTrue(hand(p[0],ClubSite.HOOKS),"a hand on the coats");
                 heard=said(p[0]);h.assertTrue(heard.contains("bus ticket"),"somebody else's coat: "+heard);}));
+    }
+
+    /** The review of December 15, findings 1, 7, 8, 9, 10, 14: the club in its own things. Its own brick outside with a coping on top, the
+     *  back lot in tarmac behind its own lamp, walls, bins and chain-link fence, the woods closing into their own dark, the kitchen's sink,
+     *  hood and shelving, its own doors, a stage with a band's things on it and boards underfoot, the paper aged in places, the club's card
+     *  in the lobby; and none of what stood in for them. The fire door opens and shuts as the club's own. */
+    @AfterBatch(batch="good_night_own") public static void ownDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_own",timeoutTicks=2000)
+    public static void theClubIsBuiltOfItsOwnThings(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{
+            var lv=f.level(P);var b=f.base(P);
+            java.util.function.BiPredicate<BlockPos,ClubBlock.Kind> is=(c,k)->ClubBlock.is(at(f,c),k);
+            for(int z:new int[]{-29,-20,-3,0})h.assertTrue(is.test(new BlockPos(14,1,z),ClubBlock.Kind.BRICK),"the club's brick on its east face at z "+z);
+            h.assertTrue(is.test(new BlockPos(14,0,-15),ClubBlock.Kind.BRICK)&&at(f,new BlockPos(14,0,-15)).getValue(ClubBlock.VAR)>=4,"the damp course at the foot");
+            h.assertTrue(is.test(new BlockPos(14,ClubSite.HIGH+1,-15),ClubBlock.Kind.BRICK)&&at(f,new BlockPos(14,ClubSite.HIGH+1,-15)).getValue(ClubBlock.VAR)>=6,"the coping on top");
+            h.assertTrue(at(f,new BlockPos(14,2,-27)).getLightEmission(lv,b.offset(14,2,-27))>0,"the toilets' window lit");
+            h.assertTrue(is.test(new BlockPos(8,3,-3),ClubBlock.Kind.OUTWALL),"the kitchen's outer wall brick outside");
+            h.assertTrue(is.test(new BlockPos(16,-1,-12),ClubBlock.Kind.YARD)&&is.test(new BlockPos(16,1,ClubSite.NORTH),ClubBlock.Kind.YARD)&&is.test(new BlockPos(18,1,ClubSite.SOUTH-1),ClubBlock.Kind.YARD),"tarmac and the lot's own walls");
+            h.assertTrue(is.test(new BlockPos(ClubSite.LOT_X0,3,-6),ClubBlock.Kind.YARD)&&at(f,new BlockPos(ClubSite.LOT_X0,3,-6)).getLightEmission(lv,b.offset(ClubSite.LOT_X0,3,-6))>0,"the caged lamp over the back door");
+            h.assertTrue(is.test(new BlockPos(ClubSite.FENCE_X,1,-10),ClubBlock.Kind.FENCE)&&!at(f,new BlockPos(ClubSite.FENCE_X,1,-10)).getCollisionShape(lv,b.offset(ClubSite.FENCE_X,1,-10)).isEmpty(),"the fence two high and it holds");
+            for(int z=ClubSite.BREACH_Z0;z<=ClubSite.BREACH_Z1;z++)for(int y=0;y<=1;y++)h.assertTrue(at(f,new BlockPos(ClubSite.FENCE_X,y,z)).getCollisionShape(lv,b.offset(ClubSite.FENCE_X,y,z)).isEmpty(),"the breach in the fence open at z "+z);
+            h.assertTrue(is.test(new BlockPos(ClubSite.WOODS_END+1,3,-15),ClubBlock.Kind.YARD)&&is.test(new BlockPos(25,3,ClubSite.NORTH),ClubBlock.Kind.YARD),"the woods close into their own dark");
+            h.assertTrue(is.test(new BlockPos(7,0,-10),ClubBlock.Kind.KITCHEN)&&is.test(new BlockPos(12,2,-10),ClubBlock.Kind.KITCHEN)&&is.test(new BlockPos(12,1,-9),ClubBlock.Kind.KITCHEN),"the sink, the hood, the shelving");
+            h.assertTrue(is.test(ClubSite.KITCHEN_DOOR_CELL,ClubBlock.Kind.DOOR)&&is.test(ClubSite.SERVICE_DOOR,ClubBlock.Kind.DOOR)&&is.test(ClubSite.SERVICE_DOOR.above(),ClubBlock.Kind.DOOR),"the club's own doors");
+            h.assertTrue(is.test(new BlockPos(2,1,-25),ClubBlock.Kind.BAND)&&is.test(new BlockPos(0,2,ClubSite.Z0),ClubBlock.Kind.BAND),"the drum kit and the tinsel");
+            var boards=new HashSet<Integer>();for(int x=-8;x<=8;x++)boards.add(at(f,new BlockPos(x,0,-25)).getValue(ClubBlock.VAR));h.assertTrue(boards.size()>=3,"the stage's boards not one tile: "+boards);
+            var paper=new HashSet<Integer>();for(int x=ClubSite.X0;x<=ClubSite.X1;x++)paper.add(at(f,new BlockPos(x,3,ClubSite.Z1+1)).getValue(ClubBlock.VAR));h.assertTrue(paper.size()>=3,"the paper aged in places: "+paper);
+            h.assertTrue(is.test(ClubSite.SOURCE,ClubBlock.Kind.CARD)&&at(f,ClubSite.SOURCE).getValue(ClubBlock.VAR)==1&&is.test(ClubSite.SOURCE.south(),ClubBlock.Kind.CARD),"the club's card and the price card in the lobby");
+            for(int x=ClubSite.X0-2;x<=ClubSite.EAST;x++)for(int y=-1;y<=ClubSite.TOP;y++)for(int z=ClubSite.NORTH;z<=0;z++){var st=at(f,new BlockPos(x,y,z));
+                for(var gone:List.of(Blocks.BRICKS,Blocks.POLISHED_BLACKSTONE,Blocks.OCHRE_FROGLIGHT,Blocks.BLACK_CONCRETE,Blocks.IRON_BARS,Blocks.CAULDRON,Blocks.OAK_DOOR))h.assertFalse(st.is(gone),"no "+gone+" left at "+x+" "+y+" "+z);}
+            for(int z=ClubSite.NORTH;z<ClubSite.SOUTH;z++)for(int y=0;y<=ClubSite.HIGH+1;y++)h.assertFalse(at(f,new BlockPos(14,y,z)).is(Blocks.WHITE_TERRACOTTA),"no plaster on the face the lot sees at "+y+" "+z);
+            p[0]=f.player("good_night_own",P);})
+            .thenExecute(()->{stand(p[0],9.5,-6.5);h.assertTrue(hand(p[0],ClubSite.SERVICE_DOOR),"a hand on the fire door");
+                h.assertTrue(ClubBlock.stage(at(f,ClubSite.SERVICE_DOOR))==1&&ClubBlock.stage(at(f,ClubSite.SERVICE_DOOR.above()))==1&&at(f,ClubSite.SERVICE_DOOR).getCollisionShape(f.level(P),f.base(P).offset(ClubSite.SERVICE_DOOR)).isEmpty(),"pushed open");
+                h.assertTrue(hand(p[0],ClubSite.SERVICE_DOOR.above()),"and pulled shut");h.assertTrue(ClubBlock.stage(at(f,ClubSite.SERVICE_DOOR))==0&&ClubBlock.stage(at(f,ClubSite.SERVICE_DOOR.above()))==0,"shut");
+                h.assertTrue(GoodNightPeople.clear(f.level(P),f.base(P),new Vec3(13.1,0,-6.5),ClubSite.SERVICE_OUT),"the way out through it, shut, for those who walk it");
+                hand(p[0],ClubSite.SERVICE_DOOR);ClubSite.put(f.level(P),f.base(P));h.assertTrue(ClubBlock.stage(at(f,ClubSite.SERVICE_DOOR))==0,"the club put back shuts it");}));
     }
 }

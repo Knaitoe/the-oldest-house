@@ -7,9 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -116,9 +114,8 @@ public final class ClubSite {
 
     // ------------------------------------------------------------------------------------------------ building
     private static final int F=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
-    private static final BlockState AIR=Blocks.AIR.defaultBlockState(),PLASTER=Blocks.WHITE_TERRACOTTA.defaultBlockState(),
-        BRICK=Blocks.BRICKS.defaultBlockState(),
-        TARMAC=Blocks.POLISHED_BLACKSTONE.defaultBlockState(),SOIL=Blocks.DIRT.defaultBlockState(),DARK=Blocks.BLACK_CONCRETE.defaultBlockState();
+    /** The shell's fill, unseen: every face of it that shows is the club's brick or its own panelling. */
+    private static final BlockState AIR=Blocks.AIR.defaultBlockState(),PLASTER=Blocks.WHITE_TERRACOTTA.defaultBlockState(),SOIL=Blocks.DIRT.defaultBlockState();
     /** The floors: parquet in the dining room, quarry tile in the kitchen. */
     private static BlockState floor(){return ClubBlock.of(ClubBlock.Kind.FLOOR,Direction.NORTH,0,1);}
     private static BlockState tile(){return ClubBlock.of(ClubBlock.Kind.FLOOR,Direction.NORTH,0,0);}
@@ -127,7 +124,14 @@ public final class ClubSite {
     private static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){NovelRooms.box(l,b,x0,y0,z0,x1,y1,z1,s);}
     /** The wall's course at a height: the wainscot, its rail, the paper, the paper under the cornice. */
     static int course(int y){return y<=0?0:y==1?1:y>=HIGH-1?3:2;}
-    private static BlockState panel(Direction f,int y){return ClubBlock.of(ClubBlock.Kind.PANEL,f,0,course(y));}
+    /** The wall's course at a cell, its paper aged one of four ways by where it is (a picture's ghost, a seam, a tide-line). */
+    static int paper(int course,BlockPos c){return course>=2?course+4*var(c):course;}
+    static int paper(BlockPos c){return paper(course(c.getY()),c);}
+    private static BlockState panel(Direction f,int x,int y,int z){return ClubBlock.of(ClubBlock.Kind.PANEL,f,0,paper(new BlockPos(x,y,z)));}
+    /** The club's brick outside, facing out: its damp course at the foot, the coping along the top (y {@link #HIGH}+1). */
+    static BlockState brick(BlockPos c,Direction f){int y=c.getY(),v=var(c);return ClubBlock.of(ClubBlock.Kind.BRICK,f,0,y<=0?4+v%2:y>HIGH?6+v%2:v);}
+    private static BlockState brick(int x,int y,int z,Direction f){return brick(new BlockPos(x,y,z),f);}
+    private static BlockState yard(Direction f,int var){return ClubBlock.of(ClubBlock.Kind.YARD,f,0,var);}
     /** The back bar's shelves (the owner, December 8: "please don't loop the liquor cabinet"): the cupboards along the floor, twelve
      *  shelves of bottles in the middle, every one its own (eight on the lower shelf, four over them), and the rest bare. */
     static int shelf(int z,int y){if(y==0)return 0;if(y==1&&z>=-20&&z<=-13)return z+21;if(y==2&&z>=-19&&z<=-16)return z+28;return 13;}
@@ -148,15 +152,27 @@ public final class ClubSite {
         box(l,b,X0,-1,Z0,X1,-1,Z1,floor());
         for(int x=X0;x<=X1;x++)for(int z=Z0;z<=Z1;z++)set(l,b,x,HIGH,z,fit(ClubBlock.Kind.CEILING,Direction.NORTH,Math.floorMod(z,4)==0?1:0));
         for(int y=0;y<HIGH;y++){
-            for(int x=X0;x<=X1;x++){set(l,b,x,y,Z0-1,panel(Direction.SOUTH,y));set(l,b,x,y,Z1+1,panel(Direction.NORTH,y));}
-            for(int z=Z0;z<=Z1;z++){set(l,b,X0-1,y,z,panel(Direction.EAST,y));set(l,b,X1+1,y,z,panel(Direction.WEST,y));}
+            for(int x=X0;x<=X1;x++){set(l,b,x,y,Z0-1,panel(Direction.SOUTH,x,y,Z0-1));set(l,b,x,y,Z1+1,panel(Direction.NORTH,x,y,Z1+1));}
+            for(int z=Z0;z<=Z1;z++){set(l,b,X0-1,y,z,panel(Direction.EAST,X0-1,y,z));set(l,b,X1+1,y,z,panel(Direction.WEST,X1+1,y,z));}
         }
-        box(l,b,X1+2,0,Z0-1,X1+2,HIGH,Z1+1,BRICK);
+        // The review of December 15: the club's own brick outside, every face of the shell, the damp course at its foot and the coping
+        // along the roof line; the east face, which the back lot sees, carried the lot's length (finding 1's gaps closed with it).
+        for(int y=0;y<=HIGH+1;y++){for(int z=Z0-2;z<=Z1+1;z++)set(l,b,X0-2,y,z,brick(X0-2,y,z,Direction.WEST));for(int x=X0-2;x<=X1+2;x++)set(l,b,x,y,Z0-2,brick(x,y,Z0-2,Direction.NORTH));
+            for(int z=NORTH;z<SOUTH;z++)set(l,b,X1+2,y,z,brick(X1+2,y,z,Direction.EAST));}
+        for(int x=X0-1;x<=X1+1;x++){set(l,b,x,HIGH+1,Z1+1,brick(x,HIGH+1,Z1+1,Direction.SOUTH));for(int z=Z0-1;z<=Z1;z++)set(l,b,x,HIGH+1,z,ClubBlock.of(ClubBlock.Kind.BRICK,Direction.NORTH,0,var(new BlockPos(x,HIGH+1,z))));}
+        // Down the east face: two drainpipes, the toilets' lit windows behind the stage end, the kitchen's extractor, the sign and the lintel
+        // over the back door.
+        for(int z:new int[]{-25,-13}){set(l,b,X1+2,0,z,fit(ClubBlock.Kind.BRICK,Direction.EAST,10));for(int y=1;y<=6;y++)set(l,b,X1+2,y,z,fit(ClubBlock.Kind.BRICK,Direction.EAST,8));set(l,b,X1+2,HIGH,z,fit(ClubBlock.Kind.BRICK,Direction.EAST,9));}
+        for(int z:new int[]{-27,-26})set(l,b,X1+2,2,z,fit(ClubBlock.Kind.BRICK,Direction.EAST,11));
+        set(l,b,X1+2,3,-9,fit(ClubBlock.Kind.BRICK,Direction.EAST,12));
+        set(l,b,X1+2,3,-7,fit(ClubBlock.Kind.BRICK,Direction.EAST,13));set(l,b,X1+2,3,-8,fit(ClubBlock.Kind.BRICK,Direction.EAST,14));set(l,b,X1+2,2,-7,fit(ClubBlock.Kind.BRICK,Direction.EAST,15));
         // The pendants: over every table, and in two rows over the dance floor and the bar.
         for(int[] t:TABLES)set(l,b,t[0],HIGH,t[1],fit(ClubBlock.Kind.CEILING,Direction.NORTH,2));
         for(int x:new int[]{-4,4})for(int z:new int[]{-21,-15})set(l,b,x,HIGH,z,fit(ClubBlock.Kind.CEILING,Direction.NORTH,2));
         for(int z:new int[]{-19,-13})set(l,b,-10,HIGH,z,fit(ClubBlock.Kind.CEILING,Direction.NORTH,2));
         set(l,b,9,HIGH,-7,fit(ClubBlock.Kind.CEILING,Direction.NORTH,2));
+        // The mirror ball over the dance floor.
+        set(l,b,0,HIGH,-18,fit(ClubBlock.Kind.CEILING,Direction.NORTH,3));
         // The lamps on the walls, and the pictures between them; the chalked menu by the doors.
         for(int x:new int[]{-5,5})set(l,b,x,3,Z0,fit(ClubBlock.Kind.SCONCE,Direction.SOUTH,0));
         for(int z:new int[]{-24,-6})set(l,b,X0,2,z,fit(ClubBlock.Kind.SCONCE,Direction.EAST,0));
@@ -169,25 +185,32 @@ public final class ClubSite {
         // The dance floor, polished boards.
         box(l,b,-6,-1,-22,6,-1,-14,fit(ClubBlock.Kind.FLOOR,Direction.NORTH,2));
         // The stage, a step up at the north end.
-        box(l,b,-8,0,Z0,8,0,-23,ClubBlock.of(ClubBlock.Kind.STAGE_EDGE,Direction.SOUTH));
+        for(int x=-8;x<=8;x++)for(int z=Z0;z<=-23;z++)set(l,b,x,0,z,fit(ClubBlock.Kind.STAGE_EDGE,Direction.SOUTH,var(new BlockPos(x,0,z))));
+        // The band's things on it: the tinsel curtain hung along the back wall (its rail at the top), the drum kit, the amp, the mic stand.
+        for(int x=-8;x<=8;x++)for(int y=1;y<=4;y++)if(!(y==3&&(x==-5||x==5)))set(l,b,x,y,Z0,fit(ClubBlock.Kind.BAND,Direction.SOUTH,(y==4?0:1)+2*(var(new BlockPos(x,y,Z0))%2)));
+        set(l,b,2,1,-25,fit(ClubBlock.Kind.BAND,Direction.SOUTH,6));set(l,b,3,1,-25,fit(ClubBlock.Kind.BAND,Direction.SOUTH,7));
+        set(l,b,-4,1,-25,fit(ClubBlock.Kind.BAND,Direction.SOUTH,5));set(l,b,0,1,-24,fit(ClubBlock.Kind.BAND,Direction.SOUTH,4));
         // The bar down the west side, the shelves behind it.
         for(int z=-21;z<=-11;z++)set(l,b,-9,0,z,ClubBlock.of(ClubBlock.Kind.BAR,Direction.EAST));
         for(int z=-21;z<=-11;z++)for(int y=0;y<=2;y++)set(l,b,X0,y,z,fit(ClubBlock.Kind.SHELF,Direction.EAST,shelf(z,y)));for(int z=-21;z<=-11;z+=3)set(l,b,X0,3,z,ClubBlock.of(ClubBlock.Kind.GLASSES,Direction.EAST));
         set(l,b,-9,1,-18,ClubBlock.of(ClubBlock.Kind.GLASSES,Direction.EAST));set(l,b,-9,1,-13,ClubBlock.of(ClubBlock.Kind.GLASSES,Direction.EAST));
         // The coat alcove's hooks.
         set(l,b,HOOKS,ClubBlock.of(ClubBlock.Kind.HOOKS,Direction.NORTH));set(l,b,HOOKS.east(),ClubBlock.of(ClubBlock.Kind.HOOKS,Direction.NORTH,1));
-        // The kitchen: tiled, a sink and the counter with the pans on it, the service door behind its crates.
-        box(l,b,6,-1,-10,X1,-1,Z1,tile());box(l,b,6,0,-10,X1,0,-10,fit(ClubBlock.Kind.COUNTER,Direction.SOUTH,0));set(l,b,7,0,-10,Blocks.CAULDRON.defaultBlockState());
-        set(l,b,12,0,-10,fit(ClubBlock.Kind.STOVE,Direction.SOUTH,0));
+        // The kitchen: tiled, a sink and the counter with the pans on it, the range under its hood, steel shelving, a prep table, the pass
+        // by the door, the service door behind its crates.
+        box(l,b,6,-1,-10,X1,-1,Z1,tile());box(l,b,6,0,-10,X1,0,-10,fit(ClubBlock.Kind.COUNTER,Direction.SOUTH,0));set(l,b,7,0,-10,fit(ClubBlock.Kind.KITCHEN,Direction.SOUTH,0));
+        set(l,b,12,0,-10,fit(ClubBlock.Kind.STOVE,Direction.SOUTH,0));set(l,b,12,2,-10,fit(ClubBlock.Kind.KITCHEN,Direction.SOUTH,3));set(l,b,12,3,-10,fit(ClubBlock.Kind.KITCHEN,Direction.SOUTH,3));
+        set(l,b,12,0,-9,fit(ClubBlock.Kind.KITCHEN,Direction.WEST,1));set(l,b,12,1,-9,fit(ClubBlock.Kind.KITCHEN,Direction.WEST,2));
+        set(l,b,8,0,-9,fit(ClubBlock.Kind.KITCHEN,Direction.NORTH,4));set(l,b,6,1,-5,fit(ClubBlock.Kind.KITCHEN,Direction.EAST,5));
         // The kitchen's wall above its partitions, to the ceiling, and the corner where its two runs meet.
-        for(int y=0;y<HIGH;y++){if(y>=3){for(int z=-10;z<=-4;z++)set(l,b,5,y,z,fit(ClubBlock.Kind.PARTITION,Direction.EAST,course(y)));
-            for(int x=6;x<=X1;x++)set(l,b,x,y,-11,fit(ClubBlock.Kind.PARTITION,Direction.SOUTH,course(y)));}
-            set(l,b,5,y,-11,fit(ClubBlock.Kind.PARTITION,Direction.EAST,course(y)));}
-        // The kitchen's own outside walls, tiled on its side.
+        for(int y=0;y<HIGH;y++){if(y>=3){for(int z=-10;z<=-4;z++)set(l,b,5,y,z,fit(ClubBlock.Kind.PARTITION,Direction.EAST,paper(new BlockPos(5,y,z))));
+            for(int x=6;x<=X1;x++)set(l,b,x,y,-11,fit(ClubBlock.Kind.PARTITION,Direction.SOUTH,paper(new BlockPos(x,y,-11))));}
+            set(l,b,5,y,-11,fit(ClubBlock.Kind.PARTITION,Direction.EAST,paper(new BlockPos(5,y,-11))));}
+        // The kitchen's own outside walls, tiled on its side; the south one is the club's brick on the outside.
         for(int y=0;y<HIGH;y++){for(int z=-10;z<=Z1;z++)set(l,b,X1+1,y,z,fit(ClubBlock.Kind.PARTITION,Direction.WEST,course(y)));
-            for(int x=6;x<=X1;x++)set(l,b,x,y,Z1+1,fit(ClubBlock.Kind.PARTITION,Direction.NORTH,course(y)));}
-        var door=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,Direction.WEST);
-        set(l,b,SERVICE_DOOR,door.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,SERVICE_DOOR.above(),door.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
+            for(int x=6;x<=X1;x++)set(l,b,x,y,Z1+1,fit(ClubBlock.Kind.OUTWALL,Direction.NORTH,course(y)+4*var(new BlockPos(x,y,Z1+1))));}
+        // The service door, the club's steel fire door, its push bar to the kitchen (GoodNightOut.swing opens and shuts it).
+        set(l,b,SERVICE_DOOR,fit(ClubBlock.Kind.DOOR,Direction.WEST,2));set(l,b,SERVICE_DOOR.above(),fit(ClubBlock.Kind.DOOR,Direction.WEST,3));
         set(l,b,SERVICE_DOOR.east(),AIR);set(l,b,SERVICE_DOOR.east().above(),AIR);
         // The lobby and the hall's double doorway.
         box(l,b,-3,-1,-3,3,4,0,PLASTER);box(l,b,-2,0,-2,2,3,-1,AIR);box(l,b,-2,-1,-2,2,-1,-1,fit(ClubBlock.Kind.FLOOR,Direction.NORTH,3));
@@ -195,26 +218,37 @@ public final class ClubSite {
         box(l,b,0,0,0,0,1,0,AIR);set(l,b,0,-1,0,floor());
         box(l,b,-1,0,-3,1,2,-3,AIR);
         // The hall's side of the doorway wall is panelled like the rest of the room, the lobby's side plaster.
-        for(int x=-3;x<=3;x++)for(int y=0;y<=4;y++)if(x<-1||x>1||y>2)set(l,b,x,y,-3,panel(Direction.NORTH,y));
+        for(int x=-3;x<=3;x++)for(int y=0;y<=4;y++)if(x<-1||x>1||y>2)set(l,b,x,y,-3,panel(Direction.NORTH,x,y,-3));
         // The lobby inside: the same panelling, a cornice under its tin ceiling, the House's door in the middle of its south wall.
         for(int y=0;y<=3;y++){int c=y==3?3:course(y);
-            for(int x=-2;x<=2;x++)if(x!=0||y>1)set(l,b,x,y,0,ClubBlock.of(ClubBlock.Kind.PANEL,Direction.NORTH,0,c));
-            for(int z=-2;z<=-1;z++){set(l,b,-3,y,z,ClubBlock.of(ClubBlock.Kind.PANEL,Direction.EAST,0,c));set(l,b,3,y,z,ClubBlock.of(ClubBlock.Kind.PANEL,Direction.WEST,0,c));}}
+            for(int x=-2;x<=2;x++)if(x!=0||y>1)set(l,b,x,y,0,ClubBlock.of(ClubBlock.Kind.PANEL,Direction.NORTH,0,paper(c,new BlockPos(x,y,0))));
+            for(int z=-2;z<=-1;z++){set(l,b,-3,y,z,ClubBlock.of(ClubBlock.Kind.PANEL,Direction.EAST,0,paper(c,new BlockPos(-3,y,z))));set(l,b,3,y,z,ClubBlock.of(ClubBlock.Kind.PANEL,Direction.WEST,0,paper(c,new BlockPos(3,y,z))));}}
         for(int x=-2;x<=2;x++)for(int z=-2;z<=-1;z++)set(l,b,x,4,z,fit(ClubBlock.Kind.CEILING,Direction.NORTH,0));
-        set(l,b,SOURCE,ClubBlock.of(ClubBlock.Kind.CARD,Direction.EAST));
-        // The back lot: tarmac along the east wall, its south wall with the onward door and the account by it, the broken fence.
-        box(l,b,LOT_X0,-1,NORTH,LOT_X1,-1,SOUTH-1,TARMAC);box(l,b,LOT_X0-1,0,1,LOT_X1+1,4,1,BRICK);box(l,b,LOT_X0-1,0,NORTH,LOT_X1+1,4,NORTH,BRICK);
-        // December 15: the lot's west side closed where the club's brick face stops short of the lot's walls, so nothing opens onto the
-        // bare ground north of the hall or the yard behind the kitchen.
-        box(l,b,X1+2,0,NORTH,X1+2,HIGH,Z0-3,BRICK);box(l,b,X1+2,0,Z1+2,X1+2,HIGH,SOUTH-1,BRICK);
+        // The club's own card (finding 14) where the reader comes in, the bar's price card beside it.
+        set(l,b,SOURCE,ClubBlock.of(ClubBlock.Kind.CARD,Direction.EAST,0,1));set(l,b,SOURCE.south(),ClubBlock.of(ClubBlock.Kind.CARD,Direction.EAST,0,0));
+        // The back lot: tarmac along the east wall, a bay line painted by the fence; its walls of older stock brick, the south one with the
+        // onward door and the account by it; the caged lamp over the back door, the bins and the empties against the fence; the broken
+        // fence. December 15: the club's brick face (above) runs the lot's length, so nothing opens onto the bare ground north of the hall
+        // or the yard behind the kitchen.
+        for(int x=LOT_X0;x<=LOT_X1;x++)for(int z=NORTH;z<SOUTH;z++)set(l,b,x,-1,z,x==LOT_X1?yard(Direction.EAST,2):yard(Direction.NORTH,new int[]{0,1,3,0}[var(new BlockPos(x,-1,z))]));
+        for(int x=LOT_X0-1;x<=LOT_X1+1;x++)for(int y=0;y<=4;y++){if(x>LOT_X0-1)set(l,b,x,y,NORTH,yard(Direction.SOUTH,y==4?7:4+var(new BlockPos(x,y,NORTH))%3));
+            set(l,b,x,y,SOUTH-1,yard(Direction.NORTH,y==4?7:4+var(new BlockPos(x,y,SOUTH-1))%3));}
+        set(l,b,LOT_X0,3,-6,yard(Direction.EAST,8));
+        set(l,b,LOT_X1,0,-5,yard(Direction.WEST,9));set(l,b,LOT_X1,0,-4,yard(Direction.WEST,10));set(l,b,LOT_X1,0,-6,yard(Direction.WEST,11));set(l,b,LOT_X1,1,-6,yard(Direction.WEST,11));
         // The club's own paper on its own walls (the owner, 8 December, of a notice board on a post that stood off the bricks: "not an
         // appropriate item for this vignette"): the bar's price card on the lobby wall, and the dance-night poster pasted to the lot's wall.
         set(l,b,ENDING,ClubBlock.of(ClubBlock.Kind.POSTER,Direction.NORTH));
-        for(int z=NORTH+1;z<=0;z++)if(z<BREACH_Z0-1||z>BREACH_Z1+1)set(l,b,FENCE_X,0,z,Blocks.IRON_BARS.defaultBlockState());
-        set(l,b,LOT_X0,3,-7,Blocks.OCHRE_FROGLIGHT.defaultBlockState());
+        // The fence, chain-link on concrete posts two high: a post alone at each end of the breach in it, the panels by it leaning out, two
+        // trodden flat in the gap.
+        for(int z=NORTH+1;z<=0;z++){int foot=fence(z);if(foot<0)continue;set(l,b,FENCE_X,0,z,ClubBlock.of(ClubBlock.Kind.FENCE,Direction.EAST,0,foot));
+            if(foot!=4)set(l,b,FENCE_X,1,z,ClubBlock.of(ClubBlock.Kind.FENCE,Direction.EAST,0,foot+1));}
         woods(l,b);
         put(l,b);
     }
+    /** The fence's foot at a place along it, or -1 where it is gone: standing, leaning by the breach (2), flat in it (4), a post alone at
+     *  each end of it (5). */
+    static int fence(int z){if(z==BREACH_Z0-2||z==BREACH_Z1+2)return 5;if(z==BREACH_Z0||z==BREACH_Z0+1)return 4;if(z>=BREACH_Z0-1&&z<=BREACH_Z1+1)return -1;
+        return z>=BREACH_Z0-4&&z<=BREACH_Z1+4?2:0;}
     /** The woods where a car park would be: tall dark trunks close together on moss and needles, going back into the dark. Nobody goes
      *  further in than {@link #WOODS_END}: the trees close up and the dark behind them is a wall. */
     static void woods(ServerLevel l,BlockPos b){
@@ -228,13 +262,15 @@ public final class ClubSite {
             box(l,b,tx-1,h-3,tz-1,tx+1,h,tz+1,Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT,true));
         }
         for(int z=NORTH;z<SOUTH;z++)for(int y=0;y<=TOP;y++)set(l,b,WOODS_END,y,z,Blocks.BARRIER.defaultBlockState());
-        box(l,b,WOODS_END+1,0,NORTH,EAST,TOP,SOUTH-1,DARK);
-        box(l,b,FENCE_X,0,NORTH,EAST,TOP,NORTH,DARK);box(l,b,FENCE_X,0,SOUTH-1,EAST,TOP,SOUTH-1,DARK);
+        box(l,b,WOODS_END+2,0,NORTH,EAST,TOP,SOUTH-1,AIR);
+        // Where the woods close up: trunks behind trunks into the dark, at the far end and along both sides.
+        for(int y=0;y<=TOP;y++){for(int z=NORTH+1;z<SOUTH-1;z++)set(l,b,WOODS_END+1,y,z,yard(Direction.WEST,12+var(new BlockPos(WOODS_END+1,y,z))));
+            for(int x=FENCE_X;x<=WOODS_END+1;x++)if(x>FENCE_X||y>4){set(l,b,x,y,NORTH,yard(Direction.SOUTH,12+var(new BlockPos(x,y,NORTH))));set(l,b,x,y,SOUTH-1,yard(Direction.NORTH,12+var(new BlockPos(x,y,SOUTH-1))));}}
     }
     /** Everything in its place for the evening: every group whole, the chairs empty, the crates stacked, the breach wall standing. */
     public static void put(ServerLevel l,BlockPos b){for(int g=0;g<GROUPS.size();g++)restore(l,b,g);
         // December 15: the coats back on the hook the guests emptied, and no jacket left on the floor from an evening before.
-        set(l,b,HOOKS,ClubBlock.of(ClubBlock.Kind.HOOKS,Direction.NORTH));
+        set(l,b,HOOKS,ClubBlock.of(ClubBlock.Kind.HOOKS,Direction.NORTH));set(l,b,SERVICE_DOOR,fit(ClubBlock.Kind.DOOR,Direction.WEST,2));set(l,b,SERVICE_DOOR.above(),fit(ClubBlock.Kind.DOOR,Direction.WEST,3));
         for(int x=X0;x<=LOT_X1;x++)for(int z=Z0;z<=Z1;z++)if(ClubBlock.is(l.getBlockState(b.offset(x,0,z)),ClubBlock.Kind.COAT))set(l,b,x,0,z,AIR);}
     /** A group put back whole. */
     public static void restore(ServerLevel l,BlockPos b,int g){
@@ -244,13 +280,13 @@ public final class ClubSite {
             case CHAIR->set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.CHAIR,gr.facing()));
             case SPEAKER->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.SPEAKER,gr.facing(),0,c.getY()>gr.at().getY()?1:0));}
             case PARTITION->{for(var c:gr.cells()){int y=c.getY()-gr.at().getY();
-                set(l,b,c,screen(gr)?y<2?ClubBlock.of(ClubBlock.Kind.SCREEN,gr.facing(),0,y):AIR:ClubBlock.of(ClubBlock.Kind.PARTITION,gr.facing(),0,course(c.getY())));}}
+                set(l,b,c,screen(gr)?y<2?ClubBlock.of(ClubBlock.Kind.SCREEN,gr.facing(),0,y):AIR:ClubBlock.of(ClubBlock.Kind.PARTITION,gr.facing(),0,paper(c)));}}
             case CRATE->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.CRATE,gr.facing(),0,var(c)));}
-            case STAGE->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.STAGE_EDGE,gr.facing()));}
+            case STAGE->{for(var c:gr.cells())set(l,b,c,ClubBlock.of(ClubBlock.Kind.STAGE_EDGE,gr.facing(),0,var(c)));}
             case PANS->set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.PANS,gr.facing()));
             case BAR->{for(var c:gr.cells())set(l,b,c,c.getY()==0?ClubBlock.of(ClubBlock.Kind.BAR,gr.facing()):ClubBlock.of(ClubBlock.Kind.GLASSES,gr.facing()));}
-            case BREACH->{for(var c:gr.cells())set(l,b,c,c.getX()==13?ClubBlock.of(ClubBlock.Kind.WALL,Direction.WEST,0,course(c.getY())):BRICK);}
-            case DOOR->{var d=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,Direction.EAST);set(l,b,gr.at(),d.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,gr.at().above(),d.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));set(l,b,gr.at().above(2),ClubBlock.of(ClubBlock.Kind.PARTITION,Direction.EAST,0,course(2)));}
+            case BREACH->{for(var c:gr.cells())set(l,b,c,c.getX()==13?ClubBlock.of(ClubBlock.Kind.WALL,Direction.WEST,0,paper(c)):brick(c,Direction.EAST));}
+            case DOOR->{set(l,b,gr.at(),fit(ClubBlock.Kind.DOOR,Direction.EAST,0));set(l,b,gr.at().above(),fit(ClubBlock.Kind.DOOR,Direction.EAST,1));set(l,b,gr.at().above(2),ClubBlock.of(ClubBlock.Kind.PARTITION,Direction.EAST,0,paper(gr.at().above(2))));}
         }
         if(gr.kind()==Kind.CRATE)for(var a:ASIDE)set(l,b,a,AIR);
     }
@@ -267,7 +303,7 @@ public final class ClubSite {
             case PANS->set(l,b,bottom,ClubBlock.of(ClubBlock.Kind.PANS,gr.facing(),1));
             case BAR->{for(var c:gr.cells())set(l,b,c,c.getY()==0?ClubBlock.of(ClubBlock.Kind.BAR,gr.facing(),1,var(c)):AIR);}
             case BREACH->{for(var c:gr.cells())set(l,b,c,c.getY()==0?ClubBlock.of(ClubBlock.Kind.WALL,Direction.WEST,1,var(c)):AIR);}
-            case DOOR->{set(l,b,gr.at().above(),AIR);set(l,b,gr.at().above(2),AIR);set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.PARTITION,Direction.EAST,1,v));}
+            case DOOR->{set(l,b,gr.at(),ClubBlock.of(ClubBlock.Kind.DOOR,Direction.EAST,2,0));set(l,b,gr.at().above(),ClubBlock.of(ClubBlock.Kind.DOOR,Direction.EAST,2,1));set(l,b,gr.at().above(2),AIR);}
         }
     }
     /** A table turned over on its side as cover, its top toward the given side. */
