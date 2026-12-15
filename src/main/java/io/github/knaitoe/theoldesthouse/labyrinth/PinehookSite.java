@@ -62,7 +62,9 @@ public final class PinehookSite {
     public static final Vec3[] TO_BATHROOM={LIVING,new Vec3(0.5,0,-29.5),BATHROOM};
     public static final Vec3[] NINA_OUT={new Vec3(0.5,0,-29.5),new Vec3(0.5,0,-26.5),new Vec3(4.5,0,-26.5),new Vec3(4.5,0,-30.5),new Vec3(5.5,0,-33.5),BACK_OUT,new Vec3(5.5,0,-39.5),new Vec3(-10.5,0,-40.5),SHED_OUT};
     public static final Vec3[] NINA_IN={new Vec3(-13.5,0,-44.5),new Vec3(-10.5,0,-40.5),new Vec3(5.5,0,-39.5),BACK_OUT,new Vec3(5.5,0,-33.5),new Vec3(4.5,0,-30.5),new Vec3(4.5,0,-26.5),new Vec3(0.5,0,-26.5),new Vec3(0.5,0,-29.5),BATHROOM};
-    public static final Vec3[] LEN_WALK={new Vec3(10.5,0,-13.5),new Vec3(1.5,0,-15.5),new Vec3(1.5,0,-18.0),LEN_PORCH};
+    // Len covers .11 blocks per tick. Split the 23-block lane so neither stretch
+    // can exhaust the 200-tick stuck-walker timeout while he is still walking.
+    public static final Vec3[] LEN_WALK={new Vec3(22,0,-13.5),new Vec3(10.5,0,-13.5),new Vec3(1.5,0,-15.5),new Vec3(1.5,0,-18.0),LEN_PORCH};
 
     // ------------------------------------------------------------------------------------------------ 0.4.365, the night
     /** Casey's bag on the bedroom floor; Len's safe in the boathouse; the rowboat moored off the T's east end, and where it is found after

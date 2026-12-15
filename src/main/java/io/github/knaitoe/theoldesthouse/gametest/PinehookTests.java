@@ -95,6 +95,8 @@ public final class PinehookTests {
     public static void theWeekendOpensAndThePrankGoesWrong(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);
         ServerPlayer[] c=new ServerPlayer[2];
+        Vec3[] lastLen={null};
+        double[] longestLaneStep={0};
         h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the cabin is resident"))
             .thenIdle(20)
@@ -142,8 +144,20 @@ public final class PinehookTests {
                 // Len comes up the lane while the skeptic is in the living room with Nina in view.
                 f.at(c[0],P,-1.5,0,-22.5);look(f,c[0],new Vec3(-4.5,1.6,-22.5));f.at(c[1],P,0.5,0,-16.5);
                 Pinehook.skip(b,Pinehook.LEN_AT);})
-            .thenWaitUntil(()->{look(f,c[0],new Vec3(-4.5,1.6,-22.5));h.assertTrue(Pinehook.flag(b,"len")&&Pinehook.flag(b,"quiet"),"Len up the lane and on the porch");})
+            .thenWaitUntil(()->{
+                look(f,c[0],new Vec3(-4.5,1.6,-22.5));
+                var len=cast(f,"len");
+                if(len!=null){
+                    var at=len.position();
+                    if(lastLen[0]!=null&&lastLen[0].x>b.getX()+10.5)
+                        longestLaneStep[0]=Math.max(longestLaneStep[0],at.subtract(lastLen[0]).horizontalDistance());
+                    lastLen[0]=at;
+                }
+                h.assertTrue(Pinehook.flag(b,"len")&&Pinehook.flag(b,"quiet"),"Len up the lane and on the porch");
+            })
             .thenExecute(()->{
+                h.assertTrue(longestLaneStep[0]>0&&longestLaneStep[0]<.25,
+                    "Len should walk the entire lane without snapping to the turn. Largest horizontal step: "+longestLaneStep[0]);
                 h.assertTrue(f.own(c[0],P).getBoolean("SawNinaQuiet"),"Nina goes quiet, and the skeptic sees it");
                 Pinehook.talk(c[0],cast(f,"nina"));h.assertTrue(Talk.choose(c[0],"What did Len")&&f.own(c[0],P).getBoolean("AskedNina"),"and asks her what he said");Talk.close(c[0]);
                 Pinehook.talk(c[1],cast(f,"len"));h.assertTrue(Talk.choose(c[1],"We'll stay")&&f.own(c[1],P).getBoolean("TookLenSeriously"),"Len taken at his word");Talk.close(c[1]);
