@@ -97,7 +97,7 @@ public final class GoodNightPeople {
         for(double t=0;t<=len;t+=.25){double k=t/len;double x=from.x+d.x*k,z=from.z+d.z*k;
             for(double side:new double[]{-1,0,1})for(int y=0;y<=1;y++){
                 var at=b.offset((int)Math.floor(x+px*side),y,(int)Math.floor(z+pz*side));var s=l.getBlockState(at);
-                if(s.getBlock() instanceof DoorBlock)continue;
+                if(s.getBlock() instanceof DoorBlock||GoodNightOut.fireDoor(s))continue;
                 if(!s.getCollisionShape(l,at).isEmpty())return false;}}
         return true;
     }
@@ -132,6 +132,7 @@ public final class GoodNightPeople {
         var step=len<pace?d:d.scale(pace/len);var at=here.add(step);
         var cell=b.offset((int)Math.floor(at.x),0,(int)Math.floor(at.z));var s=l.getBlockState(cell);
         if(s.getBlock() instanceof DoorBlock&&!s.getValue(DoorBlock.OPEN))((DoorBlock)s.getBlock()).setOpen(null,l,s,cell,true);
+        if(GoodNightOut.fireDoor(s)&&ClubBlock.stage(s)==0)GoodNightOut.swing(l,b,s.getValue(ClubBlock.VAR)%2==1?cell.below():cell,true);
         float y=yaw(here,to);a.moveTo(b.getX()+at.x,b.getY(),b.getZ()+at.z,y,0);a.setYBodyRot(y);a.setYHeadRot(y);a.gesture(gesture==SIT?STAND:gesture);a.setInvisible(false);
         return false;
     }

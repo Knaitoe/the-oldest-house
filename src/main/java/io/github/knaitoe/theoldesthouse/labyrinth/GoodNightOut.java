@@ -29,9 +29,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -578,6 +576,10 @@ public final class GoodNightOut {
         for(var pan:ClubSite.PANS)if(rel.equals(pan)&&ClubBlock.is(s,ClubBlock.Kind.PANS)&&ClubBlock.stage(s)==0){
             int g=ClubSite.at(pan);ClubSite.breakGroup(l,b,g);groupStage(t,g,1);sound(group(p.server,b),Vec3.atCenterOf(b.offset(rel)),SoundEvents.ANVIL_LAND,.7F,1.6F);
             noise(l,b,t,Vec3.atCenterOf(rel),18);cue(p,GoodNightTexts.PANS);world(p.server,t);return true;}
+        // The service door, a fire door: pushed open, pulled shut, unless it would shut on someone.
+        if(fireDoor(s)){boolean open=ClubBlock.stage(s)==0;var foot=s.getValue(ClubBlock.VAR)%2==1?b.offset(rel).below():b.offset(rel);var shut=s.setValue(ClubBlock.STAGE,0);
+            if(!open&&(Occupancy.traps(l,foot,shut)||Occupancy.traps(l,foot.above(),shut))){cue(p,"Someone is in the way.");return true;}
+            swing(l,b,foot,open);return true;}
         // His jacket: over his chair, or on the floor.
         if(rel.equals(ClubSite.HIS_CHAIR)&&ClubBlock.is(s,ClubBlock.Kind.CHAIR)&&ClubBlock.stage(s)==1){
             l.setBlock(b.offset(rel),ClubBlock.of(ClubBlock.Kind.CHAIR,Direction.EAST),3);takeCoat(p,t,own,GoodNightTexts.JACKET);world(p.server,t);return true;}
@@ -592,6 +594,13 @@ public final class GoodNightOut {
         if(ClubBlock.is(s,ClubBlock.Kind.GLASSES)){cue(p,GoodNightTexts.GLASSES);return true;}
         return false;
     }
+    /** The service door is the club's own fire door (ClubBlock DOOR 2 and 3): open is stage 1, shut stage 0, broken stage 2. */
+    public static boolean fireDoor(net.minecraft.world.level.block.state.BlockState s){return ClubBlock.is(s,ClubBlock.Kind.DOOR)&&s.getValue(ClubBlock.VAR)>=2&&!ClubBlock.isBroken(s);}
+    /** The fire door opened or shut, both its cells, from its foot. */
+    public static void swing(ServerLevel l,BlockPos b,BlockPos foot,boolean open){
+        for(var c:List.of(foot,foot.above())){var s=l.getBlockState(c);if(fireDoor(s)&&ClubBlock.stage(s)!=(open?1:0))l.setBlock(c,s.setValue(ClubBlock.STAGE,open?1:0),3);}
+        sound(group(l.getServer(),b),Vec3.atCenterOf(foot),open?SoundEvents.IRON_DOOR_OPEN:SoundEvents.IRON_DOOR_CLOSE,.8F,1F);
+    }
     static boolean serviceClear(ServerLevel l,BlockPos b){
         var at=b.offset(ClubSite.CRATES[0]);if(!l.getBlockState(at).getCollisionShape(l,at).isEmpty())return false;
         for(var c:List.of(ClubSite.CRATES[1],ClubSite.CRATES[2],ClubSite.CRATES[3])){var x=b.offset(c);if(l.getBlockState(x).getCollisionShape(l,x).isEmpty())return true;}return false;
@@ -603,8 +612,8 @@ public final class GoodNightOut {
         own.putBoolean("Read",true);cue(p,cue);heard(p,p.position(),SoundEvents.ARMOR_EQUIP_LEATHER.value(),SoundSource.PLAYERS,.7F,.9F);
     }
     public static ItemStack coat(){
-        var s=new ItemStack(Items.LEATHER_CHESTPLATE);s.set(DataComponents.CUSTOM_NAME,Component.literal(GoodNightTexts.COAT_NAME).withStyle(x->x.withItalic(false)));
-        s.set(DataComponents.DYED_COLOR,new DyedItemColor(0x3c3d40,false));var tag=new CompoundTag();tag.putBoolean(COAT_TAG,true);s.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));return s;
+        var s=new ItemStack(GoodNightRegistry.JACKET.get());s.set(DataComponents.CUSTOM_NAME,Component.literal(GoodNightTexts.COAT_NAME).withStyle(x->x.withItalic(false)));
+        var tag=new CompoundTag();tag.putBoolean(COAT_TAG,true);s.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));return s;
     }
     /** Tonight's jacket. */
     public static ItemStack coat(CompoundTag t){return club(coat(),t);}
@@ -702,7 +711,7 @@ public final class GoodNightOut {
     /** A drink, in the reader's hand: what it is, under its name; the Grey Wolf makes the dark a little clearer for a minute. On Daniel's
      *  tab, every one: the reader's first is his. */
     static void drink(ServerPlayer p,String what){
-        var s=club(new ItemStack(Items.POTION),world(p.server));s.set(DataComponents.CUSTOM_NAME,Component.literal(what).withStyle(x->x.withItalic(false)));
+        var s=club(new ItemStack(GoodNightRegistry.drink(what)),world(p.server));s.set(DataComponents.CUSTOM_NAME,Component.literal(what).withStyle(x->x.withItalic(false)));
         var effects=what.equals(GoodNightTexts.GREY_WOLF)?List.of(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION,1200,0,false,false,true)):List.<net.minecraft.world.effect.MobEffectInstance>of();
         s.set(DataComponents.POTION_CONTENTS,new net.minecraft.world.item.alchemy.PotionContents(java.util.Optional.empty(),java.util.Optional.of(colour(what)),effects));
         s.set(DataComponents.LORE,new net.minecraft.world.item.component.ItemLore(GoodNightTexts.about(what).stream().map(x->(Component)Component.literal(x).withStyle(net.minecraft.ChatFormatting.GRAY)).toList()));
