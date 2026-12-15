@@ -2,10 +2,10 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "plaster": "the_oldest_house:block/repair_visit/plaster_flat",
-    "damp": "the_oldest_house:block/repair_visit/plaster_damp",
-    "burst": "the_oldest_house:block/repair_visit/plaster_burst",
-    "particle": "the_oldest_house:block/repair_visit/plaster_flat"
+    "ceiling_wet_1": "the_oldest_house:block/repair_visit/ceiling_wet_1",
+    "bedroom_carpet_a": "the_oldest_house:block/repair_visit/bedroom_carpet_a",
+    "plaster_a": "the_oldest_house:block/repair_visit/plaster_a",
+    "particle": "the_oldest_house:block/repair_visit/ceiling_wet_1"
   },
   "elements": [
     {
@@ -20,35 +20,8 @@
         16
       ],
       "faces": {
-        "north": {
-          "texture": "#damp",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#damp",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#damp",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#damp",
+        "down": {
+          "texture": "#ceiling_wet_1",
           "uv": [
             0,
             0,
@@ -57,7 +30,7 @@
           ]
         },
         "up": {
-          "texture": "#damp",
+          "texture": "#bedroom_carpet_a",
           "uv": [
             0,
             0,
@@ -65,31 +38,8 @@
             16
           ]
         },
-        "down": {
-          "texture": "#damp",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        3,
-        -2,
-        3
-      ],
-      "to": [
-        13,
-        0,
-        13
-      ],
-      "faces": {
         "north": {
-          "texture": "#damp",
+          "texture": "#plaster_a",
           "uv": [
             0,
             0,
@@ -98,7 +48,7 @@
           ]
         },
         "south": {
-          "texture": "#damp",
+          "texture": "#plaster_a",
           "uv": [
             0,
             0,
@@ -107,7 +57,7 @@
           ]
         },
         "east": {
-          "texture": "#damp",
+          "texture": "#plaster_a",
           "uv": [
             0,
             0,
@@ -116,25 +66,7 @@
           ]
         },
         "west": {
-          "texture": "#damp",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#damp",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#damp",
+          "texture": "#plaster_a",
           "uv": [
             0,
             0,

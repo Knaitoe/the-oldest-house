@@ -1,0 +1,180 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "lead": "the_oldest_house:block/repair_visit/lead",
+    "chain": "the_oldest_house:block/repair_visit/chain",
+    "porcelain": "the_oldest_house:block/repair_visit/porcelain",
+    "particle": "the_oldest_house:block/repair_visit/lead"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        14
+      ],
+      "to": [
+        9,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lead",
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#lead",
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#lead",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#lead",
+          "uv": [
+            14,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#lead",
+          "uv": [
+            7,
+            14,
+            9,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#lead",
+          "uv": [
+            7,
+            0,
+            9,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12.5,
+        6,
+        11
+      ],
+      "to": [
+        12.5,
+        16,
+        12
+      ],
+      "faces": {
+        "east": {
+          "texture": "#chain",
+          "uv": [
+            7.5,
+            0,
+            8.5,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#chain",
+          "uv": [
+            7.5,
+            0,
+            8.5,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11.75,
+        3.5,
+        10.75
+      ],
+      "to": [
+        13.25,
+        6,
+        12.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#porcelain",
+          "uv": [
+            2.75,
+            10,
+            4.25,
+            12.5
+          ]
+        },
+        "south": {
+          "texture": "#porcelain",
+          "uv": [
+            11.75,
+            10,
+            13.25,
+            12.5
+          ]
+        },
+        "east": {
+          "texture": "#porcelain",
+          "uv": [
+            3.75,
+            10,
+            5.25,
+            12.5
+          ]
+        },
+        "west": {
+          "texture": "#porcelain",
+          "uv": [
+            10.75,
+            10,
+            12.25,
+            12.5
+          ]
+        },
+        "up": {
+          "texture": "#porcelain",
+          "uv": [
+            11.75,
+            10.75,
+            13.25,
+            12.25
+          ]
+        },
+        "down": {
+          "texture": "#porcelain",
+          "uv": [
+            11.75,
+            3.75,
+            13.25,
+            5.25
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "wood_painted": "the_oldest_house:block/repair_visit/wood_painted",
+    "meter": "the_oldest_house:block/repair_visit/meter",
+    "meter_paint": "the_oldest_house:block/repair_visit/meter_paint",
+    "lead": "the_oldest_house:block/repair_visit/lead",
+    "particle": "the_oldest_house:block/repair_visit/meter_paint"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        1,
+        15
+      ],
+      "to": [
+        14,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_painted",
+          "uv": [
+            2,
+            1,
+            14,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#wood_painted",
+          "uv": [
+            2,
+            1,
+            14,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#wood_painted",
+          "uv": [
+            0,
+            1,
+            1,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#wood_painted",
+          "uv": [
+            15,
+            1,
+            16,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#wood_painted",
+          "uv": [
+            2,
+            15,
+            14,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#wood_painted",
+          "uv": [
+            2,
+            0,
+            14,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        10
+      ],
+      "to": [
+        13,
+        12,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#meter",
+          "uv": [
+            3,
+            4,
+            13,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#meter_paint",
+          "uv": [
+            3,
+            4,
+            13,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#meter_paint",
+          "uv": [
+            1,
+            4,
+            6,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#meter_paint",
+          "uv": [
+            10,
+            4,
+            15,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#meter_paint",
+          "uv": [
+            3,
+            10,
+            13,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#meter_paint",
+          "uv": [
+            3,
+            1,
+            13,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        12,
+        11.5
+      ],
+      "to": [
+        5.5,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lead",
+          "uv": [
+            10.5,
+            0,
+            12,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#lead",
+          "uv": [
+            4,
+            0,
+            5.5,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#lead",
+          "uv": [
+            3,
+            0,
+            4.5,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#lead",
+          "uv": [
+            11.5,
+            0,
+            13,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#lead",
+          "uv": [
+            4,
+            11.5,
+            5.5,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#lead",
+          "uv": [
+            4,
+            3,
+            5.5,
+            4.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        12,
+        11.5
+      ],
+      "to": [
+        12,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lead",
+          "uv": [
+            4,
+            0,
+            5.5,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#lead",
+          "uv": [
+            10.5,
+            0,
+            12,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#lead",
+          "uv": [
+            3,
+            0,
+            4.5,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#lead",
+          "uv": [
+            11.5,
+            0,
+            13,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#lead",
+          "uv": [
+            10.5,
+            11.5,
+            12,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#lead",
+          "uv": [
+            10.5,
+            3,
+            12,
+            4.5
+          ]
+        }
+      }
+    }
+  ]
+}

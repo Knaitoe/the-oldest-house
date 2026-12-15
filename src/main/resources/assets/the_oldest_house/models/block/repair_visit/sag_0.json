@@ -2,10 +2,10 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "plaster": "the_oldest_house:block/repair_visit/plaster_flat",
-    "damp": "the_oldest_house:block/repair_visit/plaster_damp",
-    "burst": "the_oldest_house:block/repair_visit/plaster_burst",
-    "particle": "the_oldest_house:block/repair_visit/plaster_flat"
+    "ceiling_wet_0": "the_oldest_house:block/repair_visit/ceiling_wet_0",
+    "bedroom_carpet_a": "the_oldest_house:block/repair_visit/bedroom_carpet_a",
+    "plaster_a": "the_oldest_house:block/repair_visit/plaster_a",
+    "particle": "the_oldest_house:block/repair_visit/ceiling_wet_0"
   },
   "elements": [
     {
@@ -20,35 +20,8 @@
         16
       ],
       "faces": {
-        "north": {
-          "texture": "#plaster",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#plaster",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#plaster",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#plaster",
+        "down": {
+          "texture": "#ceiling_wet_0",
           "uv": [
             0,
             0,
@@ -57,7 +30,7 @@
           ]
         },
         "up": {
-          "texture": "#plaster",
+          "texture": "#bedroom_carpet_a",
           "uv": [
             0,
             0,
@@ -65,8 +38,35 @@
             16
           ]
         },
-        "down": {
-          "texture": "#plaster",
+        "north": {
+          "texture": "#plaster_a",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#plaster_a",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#plaster_a",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#plaster_a",
           "uv": [
             0,
             0,

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_flags_a",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_flags_b",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_flags_c",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_flags_d",
+        "weight": 2
+      }
+    ]
+  }
+}

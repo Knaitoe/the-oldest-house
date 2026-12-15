@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_brick_a",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_brick_b",
+        "weight": 4
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_brick_c"
+      },
+      {
+        "model": "the_oldest_house:block/repair_visit/mat_brick_d"
+      }
+    ]
+  }
+}

@@ -2,10 +2,12 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "plaster": "the_oldest_house:block/repair_visit/plaster_flat",
-    "damp": "the_oldest_house:block/repair_visit/plaster_damp",
-    "burst": "the_oldest_house:block/repair_visit/plaster_burst",
-    "particle": "the_oldest_house:block/repair_visit/plaster_flat"
+    "ceiling_wet_3": "the_oldest_house:block/repair_visit/ceiling_wet_3",
+    "bedroom_carpet_a": "the_oldest_house:block/repair_visit/bedroom_carpet_a",
+    "plaster_a": "the_oldest_house:block/repair_visit/plaster_a",
+    "low_plaster": "the_oldest_house:block/repair_visit/low_plaster",
+    "damp_side": "the_oldest_house:block/repair_visit/damp_side",
+    "particle": "the_oldest_house:block/repair_visit/ceiling_wet_3"
   },
   "elements": [
     {
@@ -20,35 +22,8 @@
         16
       ],
       "faces": {
-        "north": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#burst",
+        "down": {
+          "texture": "#ceiling_wet_3",
           "uv": [
             0,
             0,
@@ -57,7 +32,7 @@
           ]
         },
         "up": {
-          "texture": "#burst",
+          "texture": "#bedroom_carpet_a",
           "uv": [
             0,
             0,
@@ -65,8 +40,35 @@
             16
           ]
         },
-        "down": {
-          "texture": "#burst",
+        "north": {
+          "texture": "#plaster_a",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#plaster_a",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#plaster_a",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#plaster_a",
           "uv": [
             0,
             0,
@@ -79,203 +81,58 @@
     {
       "from": [
         1,
-        -4,
+        -1,
         1
-      ],
-      "to": [
-        5,
-        0,
-        2
-      ],
-      "faces": {
-        "north": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        11,
-        -3,
-        13
       ],
       "to": [
         15,
         0,
-        14
+        15
       ],
       "faces": {
-        "north": {
-          "texture": "#burst",
+        "down": {
+          "texture": "#low_plaster",
           "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#damp_side",
+          "uv": [
+            1,
             0,
-            0,
-            16,
-            16
+            15,
+            1
           ]
         },
         "south": {
-          "texture": "#burst",
+          "texture": "#damp_side",
           "uv": [
+            1,
             0,
-            0,
-            16,
-            16
+            15,
+            1
           ]
         },
         "east": {
-          "texture": "#burst",
+          "texture": "#damp_side",
           "uv": [
+            1,
             0,
-            0,
-            16,
-            16
+            15,
+            1
           ]
         },
         "west": {
-          "texture": "#burst",
+          "texture": "#damp_side",
           "uv": [
+            1,
             0,
-            0,
-            16,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        1,
-        -5,
-        9
-      ],
-      "to": [
-        2,
-        0,
-        14
-      ],
-      "faces": {
-        "north": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "south": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "west": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
-          "texture": "#burst",
-          "uv": [
-            0,
-            0,
-            16,
-            16
+            15,
+            1
           ]
         }
       }

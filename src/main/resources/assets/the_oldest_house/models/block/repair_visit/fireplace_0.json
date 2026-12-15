@@ -1,0 +1,148 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "fire_front": "the_oldest_house:block/repair_visit/fire_front",
+    "fire_tiles": "the_oldest_house:block/repair_visit/fire_tiles",
+    "hearth": "the_oldest_house:block/repair_visit/hearth",
+    "particle": "the_oldest_house:block/repair_visit/fire_tiles"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        10
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fire_front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#fire_tiles",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#fire_tiles",
+          "uv": [
+            0,
+            0,
+            6,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#fire_tiles",
+          "uv": [
+            10,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#fire_tiles",
+          "uv": [
+            0,
+            10,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#fire_tiles",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        4
+      ],
+      "to": [
+        16,
+        1,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fire_tiles",
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#fire_tiles",
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#fire_tiles",
+          "uv": [
+            6,
+            15,
+            12,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#fire_tiles",
+          "uv": [
+            4,
+            15,
+            10,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#hearth",
+          "uv": [
+            0,
+            4,
+            16,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#fire_tiles",
+          "uv": [
+            0,
+            6,
+            16,
+            12
+          ]
+        }
+      }
+    }
+  ]
+}

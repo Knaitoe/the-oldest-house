@@ -1,0 +1,216 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "drawers_front": "the_oldest_house:block/repair_visit/drawers_front",
+    "wood_oak": "the_oldest_house:block/repair_visit/wood_oak",
+    "wood_dark": "the_oldest_house:block/repair_visit/wood_dark",
+    "particle": "the_oldest_house:block/repair_visit/wood_oak"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        1,
+        5
+      ],
+      "to": [
+        15,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#drawers_front",
+          "uv": [
+            1,
+            2,
+            15,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#wood_oak",
+          "uv": [
+            1,
+            2,
+            15,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#wood_oak",
+          "uv": [
+            0,
+            2,
+            11,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#wood_oak",
+          "uv": [
+            5,
+            2,
+            16,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#wood_oak",
+          "uv": [
+            1,
+            5,
+            15,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#wood_oak",
+          "uv": [
+            1,
+            0,
+            15,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        14,
+        4.5
+      ],
+      "to": [
+        15.5,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_oak",
+          "uv": [
+            0.5,
+            1,
+            15.5,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#wood_oak",
+          "uv": [
+            0.5,
+            1,
+            15.5,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#wood_oak",
+          "uv": [
+            0,
+            1,
+            11.5,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#wood_oak",
+          "uv": [
+            4.5,
+            1,
+            16,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#wood_oak",
+          "uv": [
+            0.5,
+            4.5,
+            15.5,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#wood_oak",
+          "uv": [
+            0.5,
+            0,
+            15.5,
+            11.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        5
+      ],
+      "to": [
+        15,
+        1,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_dark",
+          "uv": [
+            1,
+            15,
+            15,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#wood_dark",
+          "uv": [
+            1,
+            15,
+            15,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#wood_dark",
+          "uv": [
+            0,
+            15,
+            11,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#wood_dark",
+          "uv": [
+            5,
+            15,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#wood_dark",
+          "uv": [
+            1,
+            5,
+            15,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#wood_dark",
+          "uv": [
+            1,
+            0,
+            15,
+            11
+          ]
+        }
+      }
+    }
+  ]
+}

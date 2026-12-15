@@ -1,0 +1,353 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "headboard": "the_oldest_house:block/repair_visit/headboard",
+    "wood_oak": "the_oldest_house:block/repair_visit/wood_oak",
+    "candlewick": "the_oldest_house:block/repair_visit/candlewick",
+    "pillow": "the_oldest_house:block/repair_visit/pillow",
+    "particle": "the_oldest_house:block/repair_visit/candlewick"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        16,
+        20,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#headboard",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#headboard",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#wood_oak",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#wood_oak",
+          "uv": [
+            14,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#wood_oak",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#wood_oak",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        2,
+        0
+      ],
+      "to": [
+        16,
+        10,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#candlewick",
+          "uv": [
+            0,
+            6,
+            16,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#candlewick",
+          "uv": [
+            0,
+            6,
+            16,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#candlewick",
+          "uv": [
+            2,
+            6,
+            16,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#candlewick",
+          "uv": [
+            0,
+            6,
+            14,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#candlewick",
+          "uv": [
+            0,
+            0,
+            16,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#candlewick",
+          "uv": [
+            0,
+            2,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        10,
+        9
+      ],
+      "to": [
+        14,
+        12,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pillow",
+          "uv": [
+            2,
+            4,
+            14,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#pillow",
+          "uv": [
+            2,
+            4,
+            14,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#pillow",
+          "uv": [
+            2.5,
+            4,
+            7,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#pillow",
+          "uv": [
+            9,
+            4,
+            13.5,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#pillow",
+          "uv": [
+            2,
+            9,
+            14,
+            13.5
+          ]
+        },
+        "down": {
+          "texture": "#pillow",
+          "uv": [
+            2,
+            2.5,
+            14,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        2.5,
+        2,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_oak",
+          "uv": [
+            13.5,
+            14,
+            15,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#wood_oak",
+          "uv": [
+            1,
+            14,
+            2.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#wood_oak",
+          "uv": [
+            14.5,
+            14,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#wood_oak",
+          "uv": [
+            0,
+            14,
+            1.5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#wood_oak",
+          "uv": [
+            1,
+            0,
+            2.5,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#wood_oak",
+          "uv": [
+            1,
+            14.5,
+            2.5,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13.5,
+        0,
+        0
+      ],
+      "to": [
+        15,
+        2,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_oak",
+          "uv": [
+            1,
+            14,
+            2.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#wood_oak",
+          "uv": [
+            13.5,
+            14,
+            15,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#wood_oak",
+          "uv": [
+            14.5,
+            14,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#wood_oak",
+          "uv": [
+            0,
+            14,
+            1.5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#wood_oak",
+          "uv": [
+            13.5,
+            0,
+            15,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#wood_oak",
+          "uv": [
+            13.5,
+            14.5,
+            15,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -2,9 +2,9 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "mat": "the_oldest_house:block/repair_visit/mat",
-    "docket": "the_oldest_house:block/repair_visit/mat_docket",
-    "boards": "the_oldest_house:block/cold_room_boards",
+    "mat_docket": "the_oldest_house:block/repair_visit/mat_docket",
+    "boards_a": "the_oldest_house:block/repair_visit/boards_a",
+    "boards_under_a": "the_oldest_house:block/repair_visit/boards_under_a",
     "particle": "the_oldest_house:block/repair_visit/mat"
   },
   "elements": [
@@ -20,8 +20,17 @@
         16
       ],
       "faces": {
+        "up": {
+          "texture": "#mat_docket",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
         "north": {
-          "texture": "#boards",
+          "texture": "#boards_a",
           "uv": [
             0,
             0,
@@ -30,7 +39,7 @@
           ]
         },
         "south": {
-          "texture": "#boards",
+          "texture": "#boards_a",
           "uv": [
             0,
             0,
@@ -39,7 +48,7 @@
           ]
         },
         "east": {
-          "texture": "#boards",
+          "texture": "#boards_a",
           "uv": [
             0,
             0,
@@ -48,7 +57,7 @@
           ]
         },
         "west": {
-          "texture": "#boards",
+          "texture": "#boards_a",
           "uv": [
             0,
             0,
@@ -57,16 +66,7 @@
           ]
         },
         "down": {
-          "texture": "#boards",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#docket",
+          "texture": "#boards_under_a",
           "uv": [
             0,
             0,

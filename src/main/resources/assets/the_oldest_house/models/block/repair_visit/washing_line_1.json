@@ -1,0 +1,248 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "rope": "the_oldest_house:block/repair_visit/rope",
+    "washing_shirt": "the_oldest_house:block/repair_visit/washing_shirt",
+    "wood_pale": "the_oldest_house:block/repair_visit/wood_pale",
+    "particle": "the_oldest_house:block/repair_visit/rope"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        12,
+        7.75
+      ],
+      "to": [
+        16,
+        12.5,
+        8.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rope",
+          "uv": [
+            0,
+            3.5,
+            16,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#rope",
+          "uv": [
+            0,
+            3.5,
+            16,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#rope",
+          "uv": [
+            7.75,
+            3.5,
+            8.25,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#rope",
+          "uv": [
+            7.75,
+            3.5,
+            8.25,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#rope",
+          "uv": [
+            0,
+            7.75,
+            16,
+            8.25
+          ]
+        },
+        "down": {
+          "texture": "#rope",
+          "uv": [
+            0,
+            7.75,
+            16,
+            8.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        4,
+        7.75
+      ],
+      "to": [
+        13,
+        12,
+        7.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#washing_shirt",
+          "uv": [
+            3,
+            4,
+            13,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#washing_shirt",
+          "uv": [
+            3,
+            4,
+            13,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        11.5,
+        7.25
+      ],
+      "to": [
+        5,
+        13,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_pale",
+          "uv": [
+            11,
+            3,
+            12,
+            4.5
+          ]
+        },
+        "south": {
+          "texture": "#wood_pale",
+          "uv": [
+            4,
+            3,
+            5,
+            4.5
+          ]
+        },
+        "east": {
+          "texture": "#wood_pale",
+          "uv": [
+            7.25,
+            3,
+            8.75,
+            4.5
+          ]
+        },
+        "west": {
+          "texture": "#wood_pale",
+          "uv": [
+            7.25,
+            3,
+            8.75,
+            4.5
+          ]
+        },
+        "up": {
+          "texture": "#wood_pale",
+          "uv": [
+            4,
+            7.25,
+            5,
+            8.75
+          ]
+        },
+        "down": {
+          "texture": "#wood_pale",
+          "uv": [
+            4,
+            7.25,
+            5,
+            8.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        11.5,
+        7.25
+      ],
+      "to": [
+        12,
+        13,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_pale",
+          "uv": [
+            4,
+            3,
+            5,
+            4.5
+          ]
+        },
+        "south": {
+          "texture": "#wood_pale",
+          "uv": [
+            11,
+            3,
+            12,
+            4.5
+          ]
+        },
+        "east": {
+          "texture": "#wood_pale",
+          "uv": [
+            7.25,
+            3,
+            8.75,
+            4.5
+          ]
+        },
+        "west": {
+          "texture": "#wood_pale",
+          "uv": [
+            7.25,
+            3,
+            8.75,
+            4.5
+          ]
+        },
+        "up": {
+          "texture": "#wood_pale",
+          "uv": [
+            11,
+            7.25,
+            12,
+            8.75
+          ]
+        },
+        "down": {
+          "texture": "#wood_pale",
+          "uv": [
+            11,
+            7.25,
+            12,
+            8.75
+          ]
+        }
+      }
+    }
+  ]
+}

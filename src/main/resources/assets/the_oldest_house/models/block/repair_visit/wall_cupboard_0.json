@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "wall_cupboard": "the_oldest_house:block/repair_visit/wall_cupboard",
+    "wood_painted": "the_oldest_house:block/repair_visit/wood_painted",
+    "particle": "the_oldest_house:block/repair_visit/wall_cupboard"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2,
+        9
+      ],
+      "to": [
+        16,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wall_cupboard",
+          "uv": [
+            0,
+            1,
+            16,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#wood_painted",
+          "uv": [
+            0,
+            1,
+            16,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#wood_painted",
+          "uv": [
+            0,
+            1,
+            7,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#wood_painted",
+          "uv": [
+            9,
+            1,
+            16,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#wood_painted",
+          "uv": [
+            0,
+            9,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#wood_painted",
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ]
+        }
+      }
+    }
+  ]
+}

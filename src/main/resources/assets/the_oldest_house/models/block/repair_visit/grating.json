@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "the_oldest_house:block/repair_visit/grating",
+    "up": "the_oldest_house:block/repair_visit/iron_plain",
+    "north": "the_oldest_house:block/repair_visit/iron_plain",
+    "south": "the_oldest_house:block/repair_visit/iron_plain",
+    "east": "the_oldest_house:block/repair_visit/iron_plain",
+    "west": "the_oldest_house:block/repair_visit/iron_plain",
+    "particle": "the_oldest_house:block/repair_visit/iron_plain"
+  }
+}

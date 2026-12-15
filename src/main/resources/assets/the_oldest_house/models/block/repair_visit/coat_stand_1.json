@@ -1,0 +1,989 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "wood_dark": "the_oldest_house:block/repair_visit/wood_dark",
+    "brass": "the_oldest_house:block/repair_visit/brass",
+    "coat": "the_oldest_house:block/repair_visit/coat",
+    "towel": "the_oldest_house:block/repair_visit/towel",
+    "particle": "the_oldest_house:block/repair_visit/wood_dark"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        1,
+        7
+      ],
+      "to": [
+        9,
+        30,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_dark",
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#wood_dark",
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#wood_dark",
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#wood_dark",
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#wood_dark",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#wood_dark",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        7.5
+      ],
+      "to": [
+        13,
+        1,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_dark",
+          "uv": [
+            3,
+            15,
+            13,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#wood_dark",
+          "uv": [
+            3,
+            15,
+            13,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#wood_dark",
+          "uv": [
+            7.5,
+            15,
+            8.5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#wood_dark",
+          "uv": [
+            7.5,
+            15,
+            8.5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#wood_dark",
+          "uv": [
+            3,
+            7.5,
+            13,
+            8.5
+          ]
+        },
+        "down": {
+          "texture": "#wood_dark",
+          "uv": [
+            3,
+            7.5,
+            13,
+            8.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        0,
+        3
+      ],
+      "to": [
+        8.5,
+        1,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_dark",
+          "uv": [
+            7.5,
+            15,
+            8.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#wood_dark",
+          "uv": [
+            7.5,
+            15,
+            8.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#wood_dark",
+          "uv": [
+            8.5,
+            15,
+            13,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#wood_dark",
+          "uv": [
+            3,
+            15,
+            7.5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#wood_dark",
+          "uv": [
+            7.5,
+            3,
+            8.5,
+            7.5
+          ]
+        },
+        "down": {
+          "texture": "#wood_dark",
+          "uv": [
+            7.5,
+            8.5,
+            8.5,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        0,
+        8.5
+      ],
+      "to": [
+        8.5,
+        1,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood_dark",
+          "uv": [
+            7.5,
+            15,
+            8.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#wood_dark",
+          "uv": [
+            7.5,
+            15,
+            8.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#wood_dark",
+          "uv": [
+            3,
+            15,
+            7.5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#wood_dark",
+          "uv": [
+            8.5,
+            15,
+            13,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#wood_dark",
+          "uv": [
+            7.5,
+            8.5,
+            8.5,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#wood_dark",
+          "uv": [
+            7.5,
+            3,
+            8.5,
+            7.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        27,
+        7.5
+      ],
+      "to": [
+        7,
+        28,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            9,
+            4,
+            11,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            4,
+            7,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            4,
+            8.5,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            4,
+            8.5,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            7.5,
+            7,
+            8.5
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            7.5,
+            7,
+            8.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        27,
+        7.5
+      ],
+      "to": [
+        11,
+        28,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            4,
+            7,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            9,
+            4,
+            11,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            4,
+            8.5,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            4,
+            8.5,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            9,
+            7.5,
+            11,
+            8.5
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            9,
+            7.5,
+            11,
+            8.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        27,
+        5
+      ],
+      "to": [
+        8.5,
+        28,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            4,
+            8.5,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            4,
+            8.5,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            9,
+            4,
+            11,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            4,
+            7,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            5,
+            8.5,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            9,
+            8.5,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        30,
+        7.5
+      ],
+      "to": [
+        8.5,
+        31,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            1,
+            8.5,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            1,
+            8.5,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            1,
+            8.5,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            1,
+            8.5,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        13,
+        4
+      ],
+      "to": [
+        11.5,
+        27,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#coat",
+          "uv": [
+            4.5,
+            2,
+            11.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#coat",
+          "uv": [
+            4.5,
+            2,
+            11.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#coat",
+          "uv": [
+            9,
+            2,
+            12,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#coat",
+          "uv": [
+            4,
+            2,
+            7,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#coat",
+          "uv": [
+            4.5,
+            4,
+            11.5,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#coat",
+          "uv": [
+            4.5,
+            9,
+            11.5,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        26,
+        5
+      ],
+      "to": [
+        10.5,
+        28,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#coat",
+          "uv": [
+            5.5,
+            4,
+            10.5,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#coat",
+          "uv": [
+            5.5,
+            4,
+            10.5,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#coat",
+          "uv": [
+            9,
+            4,
+            11,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#coat",
+          "uv": [
+            5,
+            4,
+            7,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#coat",
+          "uv": [
+            5.5,
+            5,
+            10.5,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#coat",
+          "uv": [
+            5.5,
+            9,
+            10.5,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        18,
+        6.5
+      ],
+      "to": [
+        12,
+        27.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#towel",
+          "uv": [
+            4,
+            4.5,
+            6,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#towel",
+          "uv": [
+            10,
+            4.5,
+            12,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#towel",
+          "uv": [
+            6.5,
+            4.5,
+            9.5,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#towel",
+          "uv": [
+            6.5,
+            4.5,
+            9.5,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#towel",
+          "uv": [
+            10,
+            6.5,
+            12,
+            9.5
+          ]
+        },
+        "down": {
+          "texture": "#towel",
+          "uv": [
+            10,
+            6.5,
+            12,
+            9.5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        7.5,
+        27,
+        4.98
+      ],
+      "to": [
+        8.5,
+        28,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            4,
+            8.5,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            5.02,
+            8.5,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        7.5,
+        27,
+        7
+      ],
+      "to": [
+        8.5,
+        28,
+        7.04
+      ],
+      "faces": {
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            4,
+            8.5,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            7,
+            8.5,
+            6.96
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        7.5,
+        28,
+        5
+      ],
+      "to": [
+        8.5,
+        28.02,
+        7
+      ],
+      "faces": {
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            5,
+            8.5,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            4.02,
+            8.5,
+            4
+          ]
+        },
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            7.5,
+            4.02,
+            8.5,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        5.5,
+        26,
+        7
+      ],
+      "to": [
+        10.5,
+        28,
+        7.02
+      ],
+      "faces": {
+        "south": {
+          "texture": "#coat",
+          "uv": [
+            5.5,
+            4,
+            10.5,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        10.5,
+        27,
+        7
+      ],
+      "to": [
+        10.5,
+        28,
+        7.02
+      ],
+      "faces": {
+        "east": {
+          "texture": "#coat",
+          "uv": [
+            9.02,
+            4,
+            9,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        5.5,
+        27,
+        7
+      ],
+      "to": [
+        5.5,
+        28,
+        7.02
+      ],
+      "faces": {
+        "west": {
+          "texture": "#coat",
+          "uv": [
+            7,
+            4,
+            6.98,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        5.5,
+        28,
+        7
+      ],
+      "to": [
+        7.5,
+        28,
+        7.02
+      ],
+      "faces": {
+        "up": {
+          "texture": "#coat",
+          "uv": [
+            5.5,
+            7,
+            7.5,
+            6.98
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "laid over the face behind it so the two do not flicker (tools/flicker.py)",
+      "from": [
+        8.5,
+        28,
+        7
+      ],
+      "to": [
+        10.5,
+        28,
+        7.02
+      ],
+      "faces": {
+        "up": {
+          "texture": "#coat",
+          "uv": [
+            8.5,
+            7,
+            10.5,
+            6.98
+          ]
+        }
+      }
+    }
+  ]
+}

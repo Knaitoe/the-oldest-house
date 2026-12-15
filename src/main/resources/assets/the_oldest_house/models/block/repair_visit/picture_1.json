@@ -1,0 +1,70 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "picture_b": "the_oldest_house:block/repair_visit/picture_b",
+    "gilt": "the_oldest_house:block/repair_visit/gilt",
+    "particle": "the_oldest_house:block/repair_visit/picture_b"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        4,
+        15
+      ],
+      "to": [
+        14,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#picture_b",
+          "uv": [
+            2,
+            3,
+            14,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#gilt",
+          "uv": [
+            0,
+            3,
+            1,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#gilt",
+          "uv": [
+            15,
+            3,
+            16,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#gilt",
+          "uv": [
+            2,
+            15,
+            14,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#gilt",
+          "uv": [
+            2,
+            0,
+            14,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

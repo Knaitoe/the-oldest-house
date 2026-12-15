@@ -2,9 +2,8 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
-    "water": "the_oldest_house:block/repair_visit/water",
-    "deep": "the_oldest_house:block/repair_visit/water_deep",
-    "particle": "the_oldest_house:block/repair_visit/water"
+    "water_a": "the_oldest_house:block/repair_visit/water_a",
+    "particle": "the_oldest_house:block/repair_visit/water_a"
   },
   "elements": [
     {
@@ -20,7 +19,7 @@
       ],
       "faces": {
         "up": {
-          "texture": "#water",
+          "texture": "#water_a",
           "uv": [
             0,
             0,

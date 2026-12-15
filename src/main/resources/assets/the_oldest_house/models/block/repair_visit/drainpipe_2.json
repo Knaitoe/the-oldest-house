@@ -1,0 +1,283 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "iron_plain": "the_oldest_house:block/repair_visit/iron_plain",
+    "grating": "the_oldest_house:block/repair_visit/grating",
+    "particle": "the_oldest_house:block/repair_visit/iron_plain"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        3,
+        12
+      ],
+      "to": [
+        9.5,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron_plain",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#iron_plain",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#iron_plain",
+          "uv": [
+            1,
+            0,
+            4,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#iron_plain",
+          "uv": [
+            12,
+            0,
+            15,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#iron_plain",
+          "uv": [
+            6.5,
+            12,
+            9.5,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#iron_plain",
+          "uv": [
+            6.5,
+            1,
+            9.5,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        0,
+        8
+      ],
+      "to": [
+        9.5,
+        3,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron_plain",
+          "uv": [
+            6.5,
+            13,
+            9.5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#iron_plain",
+          "uv": [
+            6.5,
+            13,
+            9.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#iron_plain",
+          "uv": [
+            1,
+            13,
+            8,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#iron_plain",
+          "uv": [
+            8,
+            13,
+            15,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#iron_plain",
+          "uv": [
+            6.5,
+            8,
+            9.5,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#iron_plain",
+          "uv": [
+            6.5,
+            1,
+            9.5,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        4
+      ],
+      "to": [
+        11,
+        0.5,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron_plain",
+          "uv": [
+            5,
+            15.5,
+            11,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#iron_plain",
+          "uv": [
+            5,
+            15.5,
+            11,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#iron_plain",
+          "uv": [
+            8,
+            15.5,
+            12,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#iron_plain",
+          "uv": [
+            4,
+            15.5,
+            8,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#grating",
+          "uv": [
+            5,
+            4,
+            11,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#iron_plain",
+          "uv": [
+            5,
+            8,
+            11,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        15
+      ],
+      "to": [
+        10,
+        7,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron_plain",
+          "uv": [
+            6,
+            9,
+            10,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#iron_plain",
+          "uv": [
+            6,
+            9,
+            10,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#iron_plain",
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#iron_plain",
+          "uv": [
+            15,
+            9,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#iron_plain",
+          "uv": [
+            6,
+            15,
+            10,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#iron_plain",
+          "uv": [
+            6,
+            0,
+            10,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}
