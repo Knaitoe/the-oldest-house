@@ -69,6 +69,12 @@ public final class RepairVisitTests {
     @AfterBatch(batch="repair_visit_heard") public static void done8(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_carry") public static void done9(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_towels") public static void done10(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_hall") public static void done11(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_late") public static void done12(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_late_company") public static void done13(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_nothing_leaves") public static void done14(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_ways") public static void done15(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_front_room") public static void done16(ServerLevel l){close();}
 
     /** The place, its paper and its end, its door, and the depth it is dealt from. */
     @GameTest(template="empty",batch="repair_visit_wired",timeoutTicks=400)
@@ -77,7 +83,7 @@ public final class RepairVisitTests {
         h.assertTrue(LabyrinthPlace.byId("repair_visit")==P&&LiteraryRooms.isLiterary(P)&&P.kind()==LabyrinthPlace.Kind.ONE_SHOT,"a one-shot story");
         h.assertTrue(LiteraryRooms.source(P).equals(RepairSite.DOORMAT)&&LiteraryRooms.ending(P).equals(RepairSite.HALL_STAND),"the job sheet on the mat, the account on the hall stand");
         var sheet=text(LiteraryTexts.source(P));
-        h.assertTrue(sheet.contains("31 Weir Terrace")&&sheet.contains("Stopcock: coal hole"),"the job sheet names the house and where the stopcock is");
+        h.assertTrue(sheet.contains("31 Weir Terrace")&&!sheet.toLowerCase(Locale.ROOT).contains("stopcock")&&!sheet.toLowerCase(Locale.ROOT).contains("coal hole"),"the job sheet names the house, and not where the real job is");
         h.assertTrue(LiteraryTexts.hint(P)!=null&&!LiteraryTexts.hint(P).toLowerCase(Locale.ROOT).contains("water"),"a hint that does not name the water");
         var d=new LabyrinthData();var id=UUID.randomUUID();
         for(int i=0;i<3;i++)d.pushReturn(id,new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));
@@ -204,7 +210,7 @@ public final class RepairVisitTests {
         var f=fixture(h);ServerPlayer[] p={null};
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_leaver",P);stand(p[0],.5,0,-.8);})
             .thenIdle(12).thenExecute(()->{h.assertFalse(f.own(p[0],P).getBoolean("Ready"),"just in at the door is not leaving");stand(p[0],-2.5,0,-11.5);})
-            .thenIdle(12).thenExecute(()->{stand(p[0],-.5,4,-9.5);hand(p[0],RepairSite.TAP);stand(p[0],.5,0,-.8);})
+            .thenIdle(12).thenExecute(()->{stand(p[0],-.5,4,-9.5);hand(p[0],RepairSite.TAP);stand(p[0],.5,0,.3);})
             .thenIdle(12).thenExecute(()->{var own=f.own(p[0],P);
                 h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(RepairVisit.KEPT),"out of the front door with the water running");
                 var account=text(RepairTexts.account("repair_leaver",own));
@@ -254,7 +260,8 @@ public final class RepairVisitTests {
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_tapper",P);p[1]=f.player("repair_in_the_way",P);
                 stand(p[1],-.5,0,-6.5);p[1].setNoGravity(true);
                 stand(p[0],-.5,4,-9.5);hand(p[0],RepairSite.TAP);
-                h.assertTrue(RepairVisit.world(f.in.getServer()).getInt("Carry")>0,"dinner taken up");})
+                h.assertTrue(RepairVisit.world(f.in.getServer()).getInt("Carry")>0,"dinner taken up");
+                var a=RepairVisit.find(f.level(P),f.base(P));h.assertTrue(a==null||!a.getMainHandItem().isEmpty(),"dinner in their hands");})
             .thenExecuteFor(150,()->{var a=RepairVisit.find(f.level(P),f.base(P));if(a==null)return;
                 h.assertTrue(!a.getBoundingBox().intersects(p[1].getBoundingBox()),"never walked into the reader in the way");
                 var feet=f.level(P).getBlockState(a.blockPosition());
@@ -263,7 +270,8 @@ public final class RepairVisitTests {
             .thenWaitUntil(()->h.assertTrue(world(f).dinner()==1,"gone round, dinner reaches the front room"))
             .thenExecute(()->{
                 h.assertTrue(stage(f,RepairSite.LOW_TABLE)==1&&RepairVisit.world(f.in.getServer()).getInt("Carry")==0,"set out once, on the low table");
-                var a=RepairVisit.find(f.level(P),f.base(P));h.assertTrue(a!=null&&!a.getBoundingBox().intersects(p[1].getBoundingBox()),"standing clear of the reader");}));
+                var a=RepairVisit.find(f.level(P),f.base(P));h.assertTrue(a!=null&&!a.getBoundingBox().intersects(p[1].getBoundingBox()),"standing clear of the reader");
+                h.assertTrue(a.getMainHandItem().isEmpty()&&!a.isNoGravity(),"set down, and on their feet");}));
     }
 
     /** The towels can all go and the house can still be mended: the resident has another, and a bit of carpet does as well; the
@@ -306,5 +314,95 @@ public final class RepairVisitTests {
                 h.assertTrue(t.getInt("Beats")>=1,"a beat at home: "+t.getInt("Beats"));
                 h.assertTrue(f.own(p[0],P).getInt("Beats")>=1&&f.own(p[1],P).getInt("Beats")==0,"heard by the reader near them, not upstairs");
                 h.assertTrue(RepairVisit.repairs(t).size()==before[0]&&t.getInt("Carry")==0,"nothing done to the repairs");}));
+    }
+
+    /** The stair comes down into the hall just inside the front door; coming down it and crossing the hall, or the front room, is not
+     * leaving. Only the doorway itself is. */
+    @GameTest(template="empty",batch="repair_visit_hall",timeoutTicks=2000)
+    public static void comingDownTheStairAndAcrossTheHallIsNotLeaving(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_crosser",P);stand(p[0],-.5,4,-9.5);hand(p[0],RepairSite.TAP);})
+            .thenIdle(12).thenExecute(()->{h.assertTrue(f.own(p[0],P).getBoolean("In")&&world(f).water()==1,"upstairs is further in, and a repair made");stand(p[0],2.5,0,-.7);})
+            .thenIdle(12).thenExecute(()->stand(p[0],.5,0,-.7))
+            .thenIdle(12).thenExecute(()->stand(p[0],-.5,0,-.7))
+            .thenIdle(12).thenExecute(()->{h.assertFalse(f.own(p[0],P).getBoolean("Ready"),"off the stair and across the hall is not out of the door");stand(p[0],-2.5,0,-5.5);})
+            .thenIdle(12).thenExecute(()->{h.assertFalse(f.own(p[0],P).getBoolean("Ready"),"nor is the front room");stand(p[0],.5,0,.3);})
+            .thenIdle(3).thenExecute(()->h.assertTrue(f.own(p[0],P).getString("Outcome").equals(RepairVisit.KEPT),"the doorway itself is leaving")));
+    }
+
+    /** A reader in the front room only, who never went further in, does not keep mending by stepping out, whoever made the repair. */
+    @GameTest(template="empty",batch="repair_visit_front_room",timeoutTicks=2000)
+    public static void theFrontRoomIsNotFurtherIn(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_front",P);stand(p[0],-2.5,0,-4.5);RepairVisit.edit(f.in.getServer(),t->{var l=new net.minecraft.nbt.ListTag();l.add(net.minecraft.nbt.StringTag.valueOf("tap|someone"));t.put("Repairs",l);t.putInt("Water",1);});})
+            .thenIdle(12).thenExecute(()->{h.assertFalse(f.own(p[0],P).getBoolean("In"),"deep in the front room is not further in");stand(p[0],.5,0,.3);})
+            .thenIdle(3).thenExecute(()->h.assertFalse(f.own(p[0],P).getBoolean("Ready"),"out of the door from the front room only")));
+    }
+
+    /** With nobody left inside a house that is off at the main, the next reader finds it put back: the water running, and them the
+     * repair person, not somebody's helper. */
+    @GameTest(template="empty",batch="repair_visit_late",timeoutTicks=3000)
+    public static void aReaderOnTheirOwnAfterTheMainFindsTheWaterRunning(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_early",P);stand(p[0],.5,-3,-2.5);
+                for(int i=0;i<RepairVisit.TURNS;i++)hand(p[0],RepairSite.STOPCOCK);
+                h.assertTrue(world(f).off()&&f.own(p[0],P).getBoolean("Ready"),"off at the main, and the first reader's ending");
+                f.leave(p[0]);p[1]=f.player("repair_late",P);})
+            .thenWaitUntil(()->h.assertTrue(!world(f).off()&&world(f).water()==0&&stage(f,RepairSite.STOPCOCK)==0,"the house put back for the reader on their own"))
+            .thenExecute(()->{var own=f.own(p[1],P);
+                h.assertTrue(own.getBoolean("Met")&&!own.getBoolean("Helper")&&!own.getBoolean("Ready"),"on their own they are the repair person, with the job to do");
+                h.assertTrue(RepairVisit.world(f.in.getServer()).getString("Repairer").equals(p[1].getStringUUID()),"the repair person now");}));
+    }
+
+    /** A reader who comes in after the main was turned, while somebody is still inside, has their ending at the stopcock; then dinner
+     * can be sat down to where it was laid, the resident is downstairs, and the account says so. */
+    @GameTest(template="empty",batch="repair_visit_late_company",timeoutTicks=3000)
+    public static void aReaderInAfterTheMainWithOthersStillThereHasTheirEnding(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_stays",P);stand(p[0],.5,-3,-2.5);
+                for(int i=0;i<RepairVisit.TURNS;i++)hand(p[0],RepairSite.STOPCOCK);
+                p[1]=f.player("repair_after",P);
+                h.assertTrue(world(f).off(),"still off, with somebody inside");
+                h.assertTrue(f.own(p[1],P).getBoolean("Helper")&&!f.own(p[1],P).getBoolean("Ready"),"the helper, come in after");
+                stand(p[1],.5,-3,-2.5);hand(p[1],RepairSite.STOPCOCK);
+                var own=f.own(p[1],P);
+                h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(RepairVisit.TURNED)&&own.getString("Turner").equals("repair_stays"),"a hand on the stopcock gives them their ending");
+                stand(p[1],-.5,0,-9.5);h.assertTrue(hand(p[1],RepairSite.TABLE),"dinner, where it was laid");
+                var account=text(RepairTexts.account("repair_after",f.own(p[1],P)));
+                h.assertTrue(f.own(p[1],P).getBoolean("Ate")&&account.contains("repair_stays went down the coal hole")&&account.contains("I sat down to it"),"the account: "+account);})
+            .thenWaitUntil(()->{var a=RepairVisit.find(f.level(P),f.base(P));h.assertTrue(a!=null&&a.blockPosition().equals(f.base(P).offset(RepairSite.RESIDENT[1])),"the resident downstairs in the front room");}));
+    }
+
+    /** The house's things answer a hand; a towel hangs on the hooks; and nothing of the house's goes out with a reader. */
+    @GameTest(template="empty",batch="repair_visit_nothing_leaves",timeoutTicks=2000)
+    public static void nothingOfTheHouseLeavesWithAReader(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_goer",P);
+                p[0].getInventory().clearContent();stand(p[0],.5,0,-2.5);
+                h.assertTrue(hand(p[0],RepairSite.HOOKS)&&holds(p[0],"A tea towel"),"a towel from among the coats");
+                stand(p[0],-2.5,0,-12.5);h.assertTrue(hand(p[0],RepairSite.SINK)&&hand(p[0],RepairSite.STOVE),"the sink and the stove answer");
+                stand(p[0],-3.5,4,-4.5);h.assertTrue(hand(p[0],RepairSite.DRESSER)&&hand(p[0],RepairSite.BED_HEAD),"the dresser and the bed answer");
+                LiteraryVignettes.give(p[0],RepairVisit.broom());h.assertTrue(holds(p[0],"A broom"),"the broom in hand");
+                RepairVisit.depart(p[0]);
+                h.assertFalse(holds(p[0],"A tea towel")||holds(p[0],"A broom"),"the towel and the broom stay in the house");}));
+    }
+
+    /** The resident's ways with dinner go through nothing solid: round the kitchen table and its chair and the low table, through the
+     * doors, and up the stair tread by tread. */
+    @GameTest(template="empty",batch="repair_visit_ways",timeoutTicks=2000)
+    public static void theWaysWithDinnerGoThroughNothing(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_watcher",P);stand(p[0],-4.5,4,-12.5);
+                var l=f.level(P);var b=f.base(P);RepairSite.lowCeiling(l,b,true);
+                for(var d:RepairSite.DOORS){var at=b.offset(d);var st=l.getBlockState(at);if(st.getBlock() instanceof DoorBlock door)door.setOpen(null,l,st,at,true);}
+                for(int k=0;k<RepairSite.CARRY.length;k++){var path=RepairSite.CARRY[k];
+                    for(int i=1;i<path.length;i++)for(int n=0;n<=20;n++){var feet=path[i-1].lerp(path[i],n/20.0);
+                        for(double up:new double[]{.1,1}){var at=new Vec3(b.getX()+feet.x,b.getY()+feet.y+up,b.getZ()+feet.z);
+                            h.assertTrue(clear(l,at),"way "+k+" goes through something solid at "+feet+" +"+up+": "+l.getBlockState(BlockPos.containing(at)));}}}}));
+    }
+    private static boolean clear(ServerLevel l,Vec3 at){
+        var pos=BlockPos.containing(at);
+        for(var box:l.getBlockState(pos).getCollisionShape(l,pos).toAabbs())if(box.move(pos.getX(),pos.getY(),pos.getZ()).contains(at))return false;
+        return true;
     }
 }

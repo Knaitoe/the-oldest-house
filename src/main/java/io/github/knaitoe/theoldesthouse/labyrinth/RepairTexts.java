@@ -17,7 +17,7 @@ public final class RepairTexts {
     /** The first paper: the job sheet on the mat inside the front door, as if it came through the letterbox ahead of the reader. */
     public static ItemStack source(){
         return HouseWriting.book("A job sheet","The office",List.of(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,
-            "JOB SHEET\n\nAddress: 31 Weir Terrace\nTenant in after five.\n\nJob: water through the kitchen ceiling.\nPriority: today.\n\nAccess: front door.\nStopcock: coal hole.")));
+            "JOB SHEET\n\nAddress: 31 Weir Terrace\nTenant in after five.\n\nJob: water through the kitchen ceiling.\nPriority: today.\n\nAccess: front door.")));
     }
 
     // ------------------------------------------------------------------------------------------------ the resident
@@ -26,6 +26,7 @@ public final class RepairTexts {
     /** Talking to them: the evening, the neighbors, the weather. Never the water. */
     public static final List<String> TALK=List.of(
         "It's turned cold, hasn't it. They said frost tonight.",
+        "The last one they sent went straight out the back. I never saw what for.",
         "Next door have had their kitchen done. Eight months of drilling.",
         "I was going to do a crumble after. I don't know now.",
         "The bins go Thursday. Or they used to.",
@@ -71,11 +72,17 @@ public final class RepairTexts {
         RUNNER="The runner at the top of the stairs.",LIFTED="You lift the runner and the board under it. A pipe runs under the landing, with a stop valve on it.",
         SEIZED="The valve won't turn. It's seized.",FREED="You hit the valve with the heel of your hand. It gives, and turns.",VALVE_DONE="The valve is turned.",
         CEILING="The ceiling.",BULGE="The ceiling bulges down, heavy and soft. You can't reach it with your hand.",BURST="You push up into the bulge. It bursts.",
-        BURST_DONE="Wet plaster hangs from the laths.",
+        BURST_DONE="Wet plaster hangs down. The wood behind it shows.",
         BROOM="You take the broom.",STOPCOCK_TURN="It moves a little, groaning.",STOPCOCK_OFF="The stopcock turns the last of the way.",STOPCOCK_IS_OFF="It is off.",
         STOPCOCK_DRY="The stopcock, stiff with old paint.",DINNER="Dinner. Two places laid.",PAN="A pan on the table, under the drip, filling.",
         STICKS="The door sticks in its frame.",SLIP="Your feet go from under you on the wet treads.",WRING="Overhead, through the floor, water patters into a bucket.",
         STAND="The hall stand.",BACK_GATE="The back gate.";
+    /** With the water off, sitting down to dinner where it was laid last. */
+    public static final String EAT="There. Eat it while it's warm.",SAT="You sit down to it. It is still warm.",ATE="You've had yours.";
+    /** The things of the house that are not the repairs. */
+    public static final String SINK="The tap runs hard.",SINK_THIN="The tap coughs, then runs thin.",SINK_OFF="Nothing comes from the tap.",
+        STOVE="The stove, still warm.",DRESSER="Folded sheets in the drawers. Everything in its place.",BED="The bed is made, tight at the corners.",
+        HOOKS="Coats on the hooks, still damp from the walk home.",HOOK_TOWEL="A towel hangs among the coats. You take it.",BIN="The bin. The lid is down tight.";
 
     public static String table(int stage){return (stage&2)!=0?PAN:(stage&1)!=0?DINNER:"The kitchen table.";}
 
@@ -91,13 +98,13 @@ public final class RepairTexts {
             default->"";
         };
     }
-    static String dinner(int at){
+    static String dinner(int at,boolean ate){
         return switch(at){
             case 1->"Dinner was last served in the front room, on the low table.";
             case 2->"Dinner was last served on the landing, on a tray.";
             case 3->"Dinner was last served in the front bedroom, on the bed.";
             default->"Dinner was last served in the kitchen.";
-        }+" A place was laid for me.";
+        }+" A place was laid for me."+(ate?" I sat down to it and ate.":"");
     }
     /** The towel wrung overhead, as far as this reader stayed in the house to hear it. */
     static String wrung(int heard){
@@ -122,7 +129,7 @@ public final class RepairTexts {
             String turner=own.getString("Turner");
             out.add((turner.equals(name)?"I":turner)+" went down the coal hole and along under the floor to the stopcock under the front step, and turned it off. The water stopped everywhere at once."+wrung(own.getInt("Wrung")));
         }else out.add("I left by the front door with the water still running.");
-        out.add(dinner(own.getInt("Dinner")));
+        out.add(dinner(own.getInt("Dinner"),own.getBoolean("Ate")));
         return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.REPAIR_VISIT),name,pages(out));
     }
     private static List<Component> pages(List<String> texts){var out=new ArrayList<Component>();for(String text:texts)for(String p:LookoutTexts.pages(text,150))out.add(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,p));return out;}

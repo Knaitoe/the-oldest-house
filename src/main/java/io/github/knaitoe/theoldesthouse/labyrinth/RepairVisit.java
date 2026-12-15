@@ -29,6 +29,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.ItemStack;
@@ -61,8 +63,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * <p>
  * The real job is under the house: down the coal hole in the yard and along the crawl space to the stopcock under the front step. Four
  * turns and the water stops everywhere at once; then, overhead, someone wrings out a towel, twice and once more. Everyone in the house
- * then has their ending, {@code turned_it_off_at_the_main}. A reader who has seen a repair made and goes out of the front door with the
- * water still running has {@code kept_mending}. The account lists the repairs in their order and where dinner was served last.
+ * then has their ending, {@code turned_it_off_at_the_main}. A reader who has been further in than the front room, with a repair made, and
+ * steps into the front doorway with the water still running has {@code kept_mending}. The account lists the repairs in their order and
+ * where dinner was served last.
  * <p>
  * The house, the water and the resident are shared by everyone in it; the first reader in is the repair person and the rest their
  * helpers. A reader's own record holds whether they were a helper, their towel, and what the account tells.
@@ -142,12 +145,18 @@ public final class RepairVisit {
     /** A reader through the front door: the resident where they keep; the first in is the repair person, every later one a helper. */
     public static void arrive(ServerPlayer p,@Nullable BlockPos b,CompoundTag own){
         if(b==null)return;var l=p.serverLevel();var t=world(p.server);
+        boolean alone=true;for(var q:group(p.server,b))if(q!=p)alone=false;
+        // Nobody left inside a house already off at the main: it is put back first, so a reader on their own finds the water running.
+        if(off(t)&&alone&&!SceneReset.pending(t)){
+            if(SceneReset.ready(l,house(b))){reset(l,b);t=new CompoundTag();}
+            else{t.putBoolean(SceneReset.PENDING,true);world(p.server,t);return;}
+        }
         t.putLong("Base",b.asLong());t.putInt("Empty",0);
         ensure(l,b,t);
         if(!own.getBoolean("Met")){
             own.putBoolean("Met",true);
-            boolean first=t.getString("Repairer").isEmpty();
-            if(first)t.putString("Repairer",p.getStringUUID());else own.putBoolean("Helper",!t.getString("Repairer").equals(p.getStringUUID()));
+            // A helper only to somebody already inside; a reader on their own is the repair person.
+            if(alone||t.getString("Repairer").isEmpty())t.putString("Repairer",p.getStringUUID());else own.putBoolean("Helper",!t.getString("Repairer").equals(p.getStringUUID()));
             say(p,own.getBoolean("Helper")?RepairTexts.HELPER:RepairTexts.WELCOME);
             if(!t.getBoolean("ChairMoved")){t.putBoolean("ChairMoved",true);put(l,b,RepairSite.CHAIR,Blocks.AIR.defaultBlockState());put(l,b,RepairSite.CHAIR_MOVED,ColdBlock.of(ColdBlock.Kind.CHAIR,Direction.EAST));}
             if(!own.getBoolean("Towel")){own.putBoolean("Towel",true);LiteraryVignettes.give(p,towel());}
@@ -162,17 +171,23 @@ public final class RepairVisit {
     public static @Nullable LiteraryActor find(ServerLevel l,BlockPos b){for(var a:l.getEntitiesOfClass(LiteraryActor.class,house(b),RepairVisit::resident))if(a.isAlive())return a;return null;}
     /** The resident made where dinner is if they are not in the house; nobody is made where the house's entities are not loaded. */
     static void ensure(ServerLevel l,BlockPos b,CompoundTag t){
-        var at=b.offset(RepairSite.RESIDENT[dinner(t)]);
+        var at=b.offset(RepairSite.RESIDENT[stays(t)]);
         if(!l.isLoaded(at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at)))return;
         var a=find(l,b);
-        if(a==null){a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return;a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,RESIDENT);keep(a,b,dinner(t));if(!l.addFreshEntity(a))return;}
-        else if(t.getInt("Carry")<=0)keep(a,b,dinner(t));
+        if(a==null){a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return;a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,RESIDENT);keep(a,b,stays(t));
+            if(t.getInt("Carry")>0)a.setItemSlot(EquipmentSlot.MAINHAND,plates());if(!l.addFreshEntity(a))return;}
+        else if(t.getInt("Carry")<=0)keep(a,b,stays(t));
     }
+    /** Where the resident keeps: by dinner, or, once the water is off at the main, downstairs in the front room. */
+    static int stays(CompoundTag t){return off(t)?1:dinner(t);}
+    /** What the resident carries dinner in. */
+    static ItemStack plates(){return new ItemStack(Items.RABBIT_STEW);}
     /** Where they keep with dinner in each of its places, facing it. */
     static void keep(LiteraryActor a,BlockPos b,int dinner){
         var at=b.offset(RepairSite.RESIDENT[dinner]);
-        // Somebody standing in their place: they stay where they are until it is clear (ensure tries again).
-        if(a.level() instanceof ServerLevel l&&inTheWay(l,a,a.getDimensions(a.getPose()).makeBoundingBox(Vec3.atBottomCenterOf(at))))return;var to=Vec3.atCenterOf(b.offset(dinnerAt(dinner)));
+        // Somebody standing in their place: they stay where they are, on their feet, until it is clear (ensure tries again).
+        a.setPose(Pose.STANDING);
+        if(a.level() instanceof ServerLevel l&&inTheWay(l,a,a.getDimensions(a.getPose()).makeBoundingBox(Vec3.atBottomCenterOf(at)))){a.setNoGravity(false);return;}var to=Vec3.atCenterOf(b.offset(dinnerAt(dinner)));
         float yaw=(float)(Math.atan2(to.z-(at.getZ()+.5),to.x-(at.getX()+.5))*180/Math.PI)-90;
         a.setNoGravity(false);a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.setDeltaMovement(Vec3.ZERO);a.gesture(0);
     }
@@ -195,7 +210,7 @@ public final class RepairVisit {
     private static void startCarry(ServerLevel l,BlockPos b,CompoundTag t){
         int from=dinner(t);if(from>=t.getInt("DinnerTo")||from>=3)return;
         lay(l,b,from,false);t.putInt("Carry",1);t.putInt("CarryTick",0);
-        var a=find(l,b);if(a!=null){a.setNoGravity(true);a.gesture(0);}
+        var a=find(l,b);if(a!=null){a.setNoGravity(true);a.gesture(0);a.setItemSlot(EquipmentSlot.MAINHAND,plates());}
     }
     /** Dinner set out in a place, or taken up from it. */
     static void lay(ServerLevel l,BlockPos b,int where,boolean laid){
@@ -206,12 +221,13 @@ public final class RepairVisit {
             default->put(l,b,RepairSite.BED_TRAY,laid?RepairBlock.of(Kind.TRAY,Direction.EAST,1):Blocks.AIR.defaultBlockState());
         }
     }
-    /** How long the resident waits for a way that stays blocked before going round by the yard instead. */
+    /** How long the resident waits for a way that stays blocked before setting dinner out where it goes all the same. */
     public static final int WAIT=200;
     /**
      * One tick of the walk with dinner; on arriving it is set out, a place laid, and the resident says sorry. A shut door in the way is
-     * opened; with anyone in the way the resident stops and asks to get past, and if the way stays blocked for {@link #WAIT} ticks goes
-     * round another way. Dinner is only ever in one place: the walk keeps where it had got to while it waits.
+     * opened; with anyone in the way the resident stops and asks to get past, and if the way stays blocked for {@link #WAIT} ticks dinner
+     * is set out where it goes all the same. Under the landing's low plaster they stoop. Dinner is only ever in one place: the walk keeps
+     * where it had got to while it waits.
      */
     static void carry(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
         int from=dinner(t);var path=RepairSite.CARRY[from];int tick=t.getInt("CarryTick")+1;
@@ -219,7 +235,9 @@ public final class RepairVisit {
         double gone=Math.min(total,tick*PACE);var a=find(l,b);
         if(a!=null){double left=gone;Vec3 here=path[path.length-1],next=here;
             for(int i=1;i<path.length;i++){double d=path[i].distanceTo(path[i-1]);if(left<=d){here=path[i-1].lerp(path[i],d<1e-6?1:left/d);next=path[i];break;}left-=d;}
-            var to=new Vec3(b.getX()+here.x,b.getY()+here.y,b.getZ()+here.z);var box=a.getDimensions(a.getPose()).makeBoundingBox(to);
+            var to=new Vec3(b.getX()+here.x,b.getY()+here.y,b.getZ()+here.z);
+            a.setPose(water(t)>=3&&RepairSite.LOW_CEILING.contains(BlockPos.containing(here.x,5,here.z))?Pose.CROUCHING:Pose.STANDING);
+            var box=a.getDimensions(a.getPose()).makeBoundingBox(to);
             openDoors(l,box);
             if(inTheWay(l,a,box)){
                 int w=t.getInt("Waited")+1;t.putInt("Waited",w);
@@ -247,7 +265,7 @@ public final class RepairVisit {
     public static void arrive(ServerLevel l,BlockPos b,MinecraftServer s){var t=world(s);while(t.getInt("Carry")>0)arrived(l,b,t,group(s,b));world(s,t);}
     private static void arrived(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
         int to=dinner(t)+1;t.putInt("Dinner",to);lay(l,b,to,true);t.putInt("Carry",0);
-        var a=find(l,b);if(a!=null)keep(a,b,to);
+        var a=find(l,b);if(a!=null){a.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);keep(a,b,off(t)?1:to);}
         for(var q:group)if(a==null||q.distanceTo(a)<16)say(q,RepairTexts.SORRY);
         if(to<t.getInt("DinnerTo"))startCarry(l,b,t);
     }
@@ -286,7 +304,8 @@ public final class RepairVisit {
     /** A hand on something of the house's; true when it was the house's to answer. */
     public static boolean click(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own){
         var l=p.serverLevel();var s=l.getBlockState(b.offset(rel));var t=world(p.server);boolean done=true;
-        if(RepairBlock.is(s))switch(s.getValue(RepairBlock.KIND)){
+        if(fixture(p,rel,t,own))done=true;
+        else if(RepairBlock.is(s))switch(s.getValue(RepairBlock.KIND)){
             case TAP->{
                 if(off(t)){if(s.getValue(RepairBlock.STAGE)==0)stage(l,b,rel,1);cue(p,s.getValue(RepairBlock.STAGE)>=1?RepairTexts.TAP_IS_OFF:RepairTexts.TAP_DRY);}
                 else if(water(t)==0){stage(l,b,rel,1);cue(p,RepairTexts.TAP_OFF);moveOn(l,b,t,p,"tap");}
@@ -308,13 +327,32 @@ public final class RepairVisit {
             }
             case BROOM->{if(s.getValue(RepairBlock.STAGE)==0){stage(l,b,rel,1);LiteraryVignettes.give(p,broom());cue(p,RepairTexts.BROOM);}else done=false;}
             case STOPCOCK->turn(p,l,b,t,own);
-            case TABLE->cue(p,RepairTexts.table(s.getValue(RepairBlock.STAGE)));
-            case LOW_TABLE,TRAY->cue(p,RepairTexts.DINNER);
+            case TABLE->{if(!eat(p,rel,t,own))cue(p,RepairTexts.table(s.getValue(RepairBlock.STAGE)));}
+            case LOW_TABLE,TRAY->{if(!eat(p,rel,t,own))cue(p,RepairTexts.DINNER);}
             case HALL_STAND->cue(p,RepairTexts.STAND);
             default->done=false;
         }
         else done=false;
         world(p.server,t);return done;
+    }
+    /** With the water off, a hand on dinner where it was laid last: the reader sits down to it. True when it was that. */
+    static boolean eat(ServerPlayer p,BlockPos rel,CompoundTag t,CompoundTag own){
+        if(!off(t)||t.getInt("Carry")>0||!rel.equals(dinnerAt(dinner(t))))return false;
+        if(own.getBoolean("Ate")){cue(p,RepairTexts.ATE);return true;}
+        own.putBoolean("Ate",true);cue(p,RepairTexts.SAT);say(p,RepairTexts.EAT);return true;
+    }
+    /** The cold room's things in the house, each with a word: the sink's pressure going with the repairs, a towel on the hooks. */
+    static boolean fixture(ServerPlayer p,BlockPos rel,CompoundTag t,CompoundTag own){
+        if(rel.equals(RepairSite.SINK))cue(p,off(t)?RepairTexts.SINK_OFF:water(t)==0?RepairTexts.SINK:RepairTexts.SINK_THIN);
+        else if(rel.equals(RepairSite.STOVE))cue(p,RepairTexts.STOVE);
+        else if(rel.equals(RepairSite.DRESSER))cue(p,RepairTexts.DRESSER);
+        else if(rel.equals(RepairSite.BIN))cue(p,RepairTexts.BIN);
+        else if(rel.equals(RepairSite.BED_HEAD)||rel.equals(RepairSite.BED_FOOT)||rel.equals(RepairSite.BOX_HEAD)||rel.equals(RepairSite.BOX_FOOT))cue(p,RepairTexts.BED);
+        else if(rel.equals(RepairSite.HOOKS)){
+            if(!off(t)&&water(t)<=1&&!carries(p,"towel")&&own.getInt("Spares")<SPARES){own.putInt("Spares",own.getInt("Spares")+1);LiteraryVignettes.give(p,towel());cue(p,RepairTexts.HOOK_TOWEL);}
+            else cue(p,RepairTexts.HOOKS);}
+        else return false;
+        return true;
     }
     static void burst(ServerLevel l,BlockPos b){for(var c:RepairSite.SAG)stage(l,b,c,3);}
     /**
@@ -330,7 +368,8 @@ public final class RepairVisit {
     }
     /** The stopcock under the front step: four stiff turns, and on the fourth the water stops everywhere at once. */
     static void turn(ServerPlayer p,ServerLevel l,BlockPos b,CompoundTag t,CompoundTag own){
-        if(off(t)){cue(p,RepairTexts.STOPCOCK_IS_OFF);return;}
+        // A reader come in after it was turned, while others were still inside, has their ending here: the account names who turned it.
+        if(off(t)){cue(p,RepairTexts.STOPCOCK_IS_OFF);mark(own,t,p,TURNED);return;}
         int n=t.getInt("Turns")+1;t.putInt("Turns",n);
         stage(l,b,RepairSite.STOPCOCK,n>=TURNS?3:Math.min(2,n));
         for(var q:group(p.server,b))heard(q,at(b,.5,-2.5,-.5),SoundEvents.IRON_DOOR_CLOSE,.8F,.45F+.05F*n);
@@ -338,6 +377,8 @@ public final class RepairVisit {
         cue(p,RepairTexts.STOPCOCK_OFF);
         t.putBoolean("Off",true);t.putInt("Wring",1);t.putString("Turner",p.getGameProfile().getName());
         var tap=state(l,b,RepairSite.TAP);if(RepairBlock.is(tap,Kind.TAP)&&tap.getValue(RepairBlock.STAGE)==0)stage(l,b,RepairSite.TAP,1);
+        // The resident is downstairs, by the front room's low table, when the towel is wrung overhead.
+        var a=find(l,b);if(a!=null&&t.getInt("Carry")<=0)keep(a,b,1);
         // The turner's own record is the caller's, saved after the hand is answered; everyone else's is saved here.
         for(var q:group(p.server,b))if(q!=p)finish(q,t,TURNED);
         mark(own,t,p,TURNED);
@@ -404,7 +445,8 @@ public final class RepairVisit {
             }
         }
         if(tick%20==0){var under=state(l,b,BlockPos.containing(r));if(RepairBlock.is(under,Kind.PUDDLE)&&under.getValue(RepairBlock.STAGE)>=2)q.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,30,1,false,false,false));}
-        if(tick%10==0)frontDoor(q,b,t);
+        if(!off(t)&&tick%25==0&&RepairSite.under(r))crawlDrip(l,b,q,r);
+        frontDoor(q,b,t,tick);
     }
     /** A reader running on the wet treads: their feet go from under them and they slide down. */
     public static void slide(ServerPlayer q){
@@ -420,6 +462,11 @@ public final class RepairVisit {
             case 3->{seen(l,q,ParticleTypes.FALLING_WATER,at(b,-2,2.6,-3.5),3,.4);heard(q,at(b,-2,2,-4),SoundEvents.POINTED_DRIPSTONE_DRIP_WATER,.6F,.9F);}
             default->{seen(l,q,ParticleTypes.FALLING_WATER,at(b,-2,2.6,-3.5),6,.6);seen(l,q,ParticleTypes.FALLING_WATER,at(b,3,6.9,-11),3,.6);heard(q,at(b,3,5,-11),SoundEvents.POINTED_DRIPSTONE_DRIP_WATER,.6F,1.1F);}
         }
+    }
+    /** Under the floor, water dripping between the joists near the reader, faint. */
+    static void crawlDrip(ServerLevel l,BlockPos b,ServerPlayer q,Vec3 r){
+        var at=at(b,Math.floor(r.x)+.5+q.getRandom().nextInt(3)-1,-1.1,Math.floor(r.z)+.5-q.getRandom().nextInt(3));
+        seen(l,q,ParticleTypes.FALLING_WATER,at,1,.2);heard(q,at,SoundEvents.POINTED_DRIPSTONE_DRIP_WATER,.25F,.8F+q.getRandom().nextFloat()*.3F);
     }
     /** After the stopcock: the standing water drying, a cell a second, deep water first going shallow. */
     static void dry(ServerLevel l,BlockPos b,CompoundTag t){
@@ -442,14 +489,29 @@ public final class RepairVisit {
         }
     }
     /**
-     * A reader at the front door on their way out, having been further in, with a repair made and the water still running: they kept
-     * mending.
+     * A reader in the front doorway on their way out, having been further in than the front room, with a repair made and the water still
+     * running: they kept mending. The hall in front of the doorway, which the stair comes down into, is not the doorway.
      */
-    static void frontDoor(ServerPlayer q,BlockPos b,CompoundTag t){
-        var r=rel(q,b);var own=own(q);
-        if(!own.getBoolean("In")&&(r.z<-4||r.y>2||r.y<-1)){own.putBoolean("In",true);save(q,own);return;}
+    static void frontDoor(ServerPlayer q,BlockPos b,CompoundTag t,long tick){
+        var r=rel(q,b);boolean door=doorway(r);
+        if(!door&&(tick%10!=0||!deep(r)))return;
+        var own=own(q);
+        if(!door){if(!own.getBoolean("In")){own.putBoolean("In",true);save(q,own);}return;}
         if(own.getBoolean("Ready")||!own.getBoolean("In")||off(t)||t.getList("Repairs",Tag.TAG_STRING).isEmpty())return;
-        if(r.z>-1.3&&Math.abs(r.x-.5)<1&&r.y>-.5&&r.y<1)finish(q,t,KEPT);
+        finish(q,t,KEPT);
+    }
+    /** In the front doorway at (0, 0, 0), or past it in the House's passage beyond. */
+    public static boolean doorway(Vec3 r){return r.z>-.1&&r.x>-2&&r.x<3&&r.y>-.5&&r.y<4;}
+    /** Further in than the front room and the hall: the kitchen, upstairs, the yard or under the floor. */
+    public static boolean deep(Vec3 r){
+        for(var a:List.of(RepairSite.KITCHEN,RepairSite.LANDING,RepairSite.FRONT_BEDROOM,RepairSite.BATHROOM,RepairSite.BOX_ROOM,RepairSite.YARD))if(a.contains(r))return true;
+        return RepairSite.under(r);
+    }
+    /** A reader gone from the place, by the front door or the yard gate: nothing of the house's goes with them. */
+    public static void depart(ServerPlayer p){
+        var inv=p.getInventory();boolean any=false;
+        for(int i=0;i<inv.getContainerSize();i++){var c=inv.getItem(i).get(DataComponents.CUSTOM_DATA);if(c!=null&&c.copyTag().contains("Repair807")){inv.setItem(i,ItemStack.EMPTY);any=true;}}
+        if(any)p.inventoryMenu.broadcastChanges();
     }
     /** The house put back as it was before anyone came, once it has stood empty a while. */
     public static void reset(ServerLevel l,BlockPos b){
