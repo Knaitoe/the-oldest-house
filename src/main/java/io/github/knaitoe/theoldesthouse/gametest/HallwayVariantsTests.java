@@ -84,6 +84,12 @@ public final class HallwayVariantsTests {
         var f=new Fixture(h,place);var reader=f.player("hall_walker");reader.setNoGravity(false);
         var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"walking chunks and entity sections are resident"));
         if(place==LabyrinthPlace.PARALLEL_PASSAGE)seq.thenExecute(()->glassWhole(f));
+        if(place==LabyrinthPlace.BEHIND_GARAGES)seq.thenExecute(()->h.assertTrue(
+                f.level.getBlockState(f.base.offset(0,4,-16)).isAir()&&f.level.getBlockState(f.base.offset(0,-1,-16)).is(Blocks.GRAVEL),"exposed gravel lies under the roof opening"));
+        if(place==LabyrinthPlace.ORCHARD_ROWS)seq.thenExecute(()->{
+            for(int x:new int[]{-4,4})h.assertTrue(f.level.getBlockState(f.base.offset(x,2,-8)).isAir()
+                    &&f.level.getBlockState(f.base.offset(x,4,-8)).is(Blocks.OAK_LEAVES),"raised crown on both approaches to the fork at "+x);
+        });
         for(var route:routes) {
             var body=new Walk(f,reader,route);
             seq.thenExecute(()->{f.at(reader,.5,0,3.5);reader.setHealth(20);})

@@ -44,6 +44,10 @@ public final class YardFlashTests {
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ditch is resident"))
             .thenExecute(()->{
                 YardConnectors.build(l,b,YardFlash.PLACE);LabyrinthBuilder.registerDoors(f.data(),YardFlash.PLACE,b);
+                for(int lip:YardFlash.LEDGES)for(int z=lip;z>=lip-1;z--){
+                    h.assertTrue(l.getBlockState(b.offset(2,-1,z)).is(Blocks.POLISHED_ANDESITE)&&l.getBlockState(b.offset(4,0,z)).is(Blocks.MOSSY_COBBLESTONE),"pale first step and dark ledge at "+z);
+                    h.assertTrue(l.getBlockState(b.offset(1,2,z)).isAir()&&l.getBlockState(b.offset(2,1,z)).isAir(),"the refuge is open to view from the channel at "+z);
+                }
                 h.assertTrue(l.getBlockState(b.offset(0,0,-14)).isAir()&&!l.getBlockState(b.offset(0,1,-14)).isAir(),"the same ditch: the culvert's crawl one block high");
                 at(climber,l,b,.5,-.5,-5.5);at(wader,l,b,.5,-.5,-7.5);at(ledge,l,b,4.5,1,-8.5);dry[0]=ledge.position();step[0]=0;
             })

@@ -40,6 +40,7 @@ public final class YardStockTests {
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the stockyard is resident"))
             .thenExecute(()->{
                 YardStock.build(l,b);LabyrinthBuilder.registerDoors(f.data(),YardStock.PLACE,b);var s=YardStock.state(l);
+                h.assertTrue(l.getBlockState(b.offset(1,0,-13)).is(net.minecraft.world.level.block.Blocks.OAK_SLAB),"the first loading step has a pale plank edge");
                 h.assertTrue(YardStock.position(s,K)==1&&YardStock.position(s,L)==1&&leaf(l,b,K.one())&&leaf(l,b,L.one()),"both near chutes stand open to the pen");
                 for(var c:herd(l,s))ids.add(c.getUUID());h.assertTrue(ids.size()==YardStock.COWS,"the four cattle are penned");
                 h.assertTrue(l.getBlockState(b.offset(0,3,-7)).is(net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS)&&l.getBlockState(b.offset(0,0,-7)).isAir()&&l.getBlockState(b.offset(0,1,-7)).isAir(),"the lane runs on under the loading platform");

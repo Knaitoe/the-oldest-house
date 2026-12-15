@@ -868,7 +868,10 @@ public final class LabyrinthDealer {
                 // The story waits out in the yard: this door is the back door onto it. A scent goes on with the reader to find it there.
                 data.deal(player, door, LabyrinthPlace.YARD_TURNAROUND.id(), false, scentOutside);
             } else if (door == lucky) {
-                data.deal(player, door, (named != null ? named : holloway ? LabyrinthPlace.HOLLOWAY_CAMP : pickVignette(data, player, vignettes, random)).id(), true, scent);
+                // A held scent belongs to a later door. Only an active search may override this pool.
+                var target = scent && named != null ? named
+                        : holloway ? LabyrinthPlace.HOLLOWAY_CAMP : pickVignette(data, player, vignettes, random);
+                data.deal(player, door, target.id(), true, scent);
                 if (voiceOwed) SpeakUp.storyDealt(data, player);
             } else if (trialOnly) {
                 // A different trial behind each door while there are trials enough.

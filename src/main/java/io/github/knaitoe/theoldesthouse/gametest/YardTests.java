@@ -39,6 +39,8 @@ public final class YardTests {
                 YardRooms.clearAll();YardRooms.build(l,b);LabyrinthBuilder.registerDoors(f.data(),place,b);
                 h.assertTrue(f.data().door(place.entryDoorId()).dimension.equals(io.github.knaitoe.theoldesthouse.house.HouseDimensions.OUTSIDE),"its doors open outside");
                 // The porch bulb, lit, and in sight from the middle of the apron.
+                h.assertTrue(l.getBlockState(b.offset(-6,-1,-13)).is(Blocks.GRAVEL)&&l.getBlockState(b.offset(-7,-1,-14)).is(Blocks.GRAVEL),"worn gravel marks the wagon gap");
+                h.assertTrue(l.getBlockState(b.offset(1,-1,-3)).is(Blocks.OAK_STAIRS)&&l.getBlockState(b.offset(-1,-1,-3)).is(Blocks.SPRUCE_STAIRS),"the one pale repair is at the bulb end");
                 var bulb=b.offset(YardRooms.BULB_AT);
                 h.assertTrue(YardBlock.is(l.getBlockState(bulb),YardBlock.Kind.BULB),"a bare bulb by the back door");
                 var eye=Vec3.atBottomCenterOf(b.offset(YardRooms.APRON)).add(0,1.62,0);

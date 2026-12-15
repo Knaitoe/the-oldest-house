@@ -38,6 +38,8 @@ public final class YardConnectorTests {
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the ditch and pipe are resident"))
             .thenExecute(()->{
                 build(f,place,b);stand(p,l,b,.5,-11.5);
+                h.assertTrue(l.getBlockState(b.offset(-2,7,-6)).is(Blocks.SPRUCE_LEAVES)
+                        &&l.getBlockState(b.offset(-2,7,-27)).is(Blocks.SPRUCE_LEAVES),"both approaches to the culvert stay enclosed");
                 h.assertTrue(NovelRooms.dimension(place).equals(HouseDimensions.OUTSIDE)&&place.isGray(),"the ditch is an outdoor passage, with no story credit");
                 h.assertTrue(l.getBlockState(b.offset(0,0,-17)).isAir()&&l.getBlockState(b.offset(0,1,-17)).is(Blocks.STONE),"the road leaves a real one-block pipe below it");
                 h.assertTrue(!l.noCollision(p,new AABB(b.getX()+.2,b.getY()+.01,b.getZ()-17.8,b.getX()+.8,b.getY()+1.8,b.getZ()-17.2)),"a standing body cannot fit the pipe");
@@ -73,6 +75,21 @@ public final class YardConnectorTests {
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the complete washing line is resident"))
             .thenExecute(()->{
                 build(f,place,b);stand(p,l,b,.5,-7.5);stand(q,l,b,-.5,-8.5);
+                for(int z:new int[]{-4,-14,-20,-31}){
+                    h.assertTrue(l.getBlockState(b.offset(-2,1,z)).is(Blocks.SPRUCE_LEAVES)&&l.getBlockState(b.offset(-2,2,z)).isAir(),"low west hedge at "+z);
+                    h.assertTrue(l.getBlockState(b.offset(-7,3,z)).is(Blocks.SPRUCE_LEAVES)&&l.getBlockState(b.offset(-7,4,z)).isAir(),"the outer screen remains at "+z);
+                    h.assertTrue(l.getBlockState(b.offset(2,7,z)).is(Blocks.SPRUCE_LEAVES),"the opposite bank stays high at "+z);
+                }
+                for(int z=-15;z>=-19;z--)h.assertTrue(l.getBlockState(b.offset(-2,7,z)).is(Blocks.SPRUCE_LEAVES),"closed around the middle sheet");
+                for(int z:YardConnectors.SHEETS)h.assertTrue(l.getBlockState(b.offset(-2,2,z)).is(Blocks.OAK_FENCE)&&l.getBlockState(b.offset(0,3,z)).is(Blocks.CHAIN),"the trim spares the washing line at "+z);
+                int sprigs=0;
+                for(var edge:YardConnectors.fringes(place)){
+                    var at=b.offset(edge.at());
+                    if(!YardBlock.is(l.getBlockState(at),YardBlock.Kind.FRINGE))continue;
+                    h.assertTrue(l.getBlockState(at.relative(edge.facing().getOpposite())).is(Blocks.SPRUCE_LEAVES),"no floating sprig at "+edge.at());
+                    sprigs++;
+                }
+                h.assertTrue(sprigs>0,"the hedge still moves along the enclosed stretches");
                 use(p,l,b.offset(0,1,YardConnectors.SHEETS[0]));
                 h.assertTrue(YardConnectors.folded(l,b,-9)&&l.getBlockState(b.offset(0,1,-9)).isAir(),"a hand gathers the actual sheet to its post");walking[0]=true;
             })

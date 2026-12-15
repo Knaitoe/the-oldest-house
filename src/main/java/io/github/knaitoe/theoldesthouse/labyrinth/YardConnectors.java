@@ -70,7 +70,17 @@ public final class YardConnectors {
         for(int z=-23;z>=-34;z--)for(int x=-1;x<=1;x++)put(l,b,x,-1,z,PuzzleRegistry.yardMaterial("wet_gravel").defaultBlockState());
         put(l,b,-1,2,-24,YardBlock.of(YardBlock.Kind.BULB,Direction.NORTH,0));
     }
+    // Low hedge either side of the enclosed middle sheet. Keep the outer rim high enough to hide the edge.
+    private static boolean openWest(int z){
+        return (z>=-14&&z<=-4)||(z>=-31&&z<=-20);
+    }
     private static void clothesline(ServerLevel l,BlockPos b){
+        // Cut before setting the fence posts. No block is taken out of the two-high boundary.
+        var air=Blocks.AIR.defaultBlockState();
+        for(int z=-4;z>=-31;z--)if(openWest(z)){
+            box(l,b,-6,2,z,-2,7,z,air);
+            box(l,b,-7,4,z,-7,7,z,air);
+        }
         for(int z=-3;z>=-34;z--)for(int x=-1;x<=1;x++)put(l,b,x,-1,z,(z%4==0?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).defaultBlockState());
         for(int z:SHEETS){
             for(int x:new int[]{-2,2})box(l,b,x,0,z,x,3,z,Blocks.OAK_FENCE.defaultBlockState());
@@ -111,6 +121,8 @@ public final class YardConnectors {
             if(p!=LabyrinthPlace.YARD_CLOTHESLINE&&z<=-12&&z>=-23)continue;
             final int zz=z;if(p==LabyrinthPlace.YARD_CLOTHESLINE&&Arrays.stream(SHEETS).anyMatch(n->Math.abs(n-zz)<=1))continue;
             for(int x:new int[]{-1,1}){
+                if(x<0&&p==LabyrinthPlace.YARD_CLOTHESLINE&&openWest(z))continue;
+                if(x>0&&p==LabyrinthPlace.YARD_DITCH_FLOOD&&YardFlash.atCut(z))continue;
                 if(Math.floorMod(z*7+x,3)!=0)continue;
                 int y=2+Math.floorMod(Math.floorDiv(z,3)+x,3);
                 if(p==LabyrinthPlace.YARD_CLOTHESLINE&&x==1&&y==2&&z==-33||p!=LabyrinthPlace.YARD_CLOTHESLINE&&x==-1&&y==2&&z==-24)continue;

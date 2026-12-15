@@ -702,19 +702,46 @@ public final class GoodNightOutTests {
                 h.assertTrue(n==3,"two short, one long: "+n);}));
     }
 
-    /** Two readers and one Ruth: while she is dancing with one, the other is asked to wait; when that dance is over, it is their turn. */
+    private static void askForDance(ServerPlayer p,LiteraryActor ruth){
+        LiteraryVignettes.talk(p,ruth);Talk.choose(p,GoodNightTexts.R_DANCE);
+    }
+    /** A turn due exactly at the bell is kept. A second person cannot claim the same reservation. */
     @GameTest(template="empty",batch="good_night_turns",timeoutTicks=1500)
     public static void aSecondReaderWaitsTheirTurnWithRuth(GameTestHelper h){
-        var f=fixture(h);ServerPlayer[] p={null,null};
-        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_first",P);p[1]=f.player("good_night_second",P);}).thenIdle(10)
-            .thenExecute(()->{var ruth=person(f,GoodNightPeople.RUTH);put(f,ruth,.5,-16);stand(p[0],.5,-14);LiteraryVignettes.talk(p[0],ruth);Talk.choose(p[0],GoodNightTexts.R_DANCE);
-                stand(p[1],1.5,-14.5);LiteraryVignettes.talk(p[1],ruth);Talk.choose(p[1],GoodNightTexts.R_DANCE);
-                h.assertTrue(world(f).getString("DancingWith").equals(p[0].getStringUUID()),"she is still dancing with the first");
+        var f=fixture(h);ServerPlayer[] p={null,null,null};int[] expires={0};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_first",P);p[1]=f.player("good_night_second",P);p[2]=f.player("third_dancer",P);}).thenIdle(10)
+            .thenExecute(()->{
+                var ruth=person(f,GoodNightPeople.RUTH);put(f,ruth,.5,-16);
+                stand(p[0],.5,-14);stand(p[1],1.5,-14.5);stand(p[2],-.5,-14.5);
+                GoodNightOut.edit(f.in.getServer(),t->t.putInt("Clock",GoodNightOut.SOCIAL_ENGAGED-GoodNightOut.DANCE_LEN));
+                askForDance(p[0],ruth);expires[0]=world(f).getInt("DanceUntil");
+                askForDance(p[1],ruth);askForDance(p[2],ruth);
+                h.assertTrue(world(f).getString("DanceNext").equals(p[1].getStringUUID())&&said(p[2]).contains(GoodNightTexts.R_BOOKED),"one waiting place, no double promise");
                 h.assertFalse(f.own(p[1],P).getBoolean("Danced"),"the second has not danced");
-                GoodNightOut.edit(f.in.getServer(),t->t.putInt("DanceUntil",t.getInt("Total")));})
-            // December 15: their turn comes to them; they need not ask again.
-            .thenIdle(2).thenExecute(()->{h.assertTrue(world(f).getString("DancingWith").equals(p[1].getStringUUID()),"then it is their turn, without asking again");
-                h.assertTrue(f.own(p[1],P).getBoolean("Danced")&&world(f).getString("DanceNext").isEmpty(),"and they danced");}));
+            }).thenIdle(3).thenExecute(()->{
+                var ruth=person(f,GoodNightPeople.RUTH);
+                askForDance(p[0],ruth);askForDance(p[1],ruth);
+                h.assertTrue(world(f).getInt("DanceUntil")==expires[0]&&world(f).getString("DanceNext").equals(p[1].getStringUUID()),"asking again cannot move the handoff");
+            }).thenWaitUntil(()->h.assertTrue(world(f).getInt("Phase")==GoodNightOut.PRODROME,"the social phase ends"))
+            .thenExecute(()->{
+                h.assertTrue(world(f).getString("DancingWith").equals(p[1].getStringUUID()),"the handoff happened on the last social tick");
+                h.assertTrue(f.own(p[1],P).getBoolean("Danced")&&!f.own(p[2],P).getBoolean("Danced")&&world(f).getString("DanceNext").isEmpty(),"only the promised partner danced");
+            }));
+    }
+
+    @AfterBatch(batch="good_night_late_dance") public static void lateDanceDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_late_dance",timeoutTicks=1500)
+    public static void ruthDeclinesADanceDueOneTickAfterTheBell(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("first_dancer",P);p[1]=f.player("late_dancer",P);}).thenIdle(10)
+            .thenExecute(()->{
+                var ruth=person(f,GoodNightPeople.RUTH);put(f,ruth,.5,-16);
+                stand(p[0],.5,-14);stand(p[1],1.5,-14.5);
+                GoodNightOut.edit(f.in.getServer(),t->t.putInt("Clock",GoodNightOut.SOCIAL_ENGAGED-GoodNightOut.DANCE_LEN+1));
+                askForDance(p[0],ruth);askForDance(p[1],ruth);
+                h.assertTrue(said(p[1]).contains(GoodNightTexts.R_LATE)&&world(f).getString("DanceNext").isEmpty(),"an honest answer when the next turn cannot start");
+                h.assertTrue(world(f).getString("DancingWith").equals(p[0].getStringUUID())&&!f.own(p[1],P).getBoolean("Danced"),"first partner keeps the dance");
+            }));
     }
 
     /** The owner, December 8: "the individual npcs should have appropriately grotesque death renderings too". Ruth and the bartender,
@@ -835,6 +862,10 @@ public final class GoodNightOutTests {
             .thenExecute(()->{GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.PRODROME);
                 GoodNightOut.edit(f.in.getServer(),t->t.putInt("Clock",30));put(f,dan(f),chair.getX()+.5,chair.getZ()+.5);dan(f).act(DanielEntity.SIT);})
             .thenWaitUntil(()->h.assertTrue(!dan(f).jacket()&&"chair".equals(world(f).getString("Coat")),"he takes off his coat"))
+            .thenWaitUntil(()->h.assertTrue(world(f).getInt("Clock")>=125,"he hears the till"))
+            .thenExecute(()->h.assertTrue(dan(f).act()==DanielEntity.SIT,"he listens from the chair"))
+            .thenWaitUntil(()->h.assertTrue(dan(f).act()==DanielEntity.CATCH,"he catches the glass"))
+            .thenWaitUntil(()->h.assertTrue(dan(f).act()==DanielEntity.RISE,"he rises before walking"))
             .thenWaitUntil(()->{var d=dan(f);var r=d.position().subtract(Vec3.atLowerCornerOf(f.base(P)));var floor=ClubSite.FLOOR_MID;
                 if(r.z<chair.getZ()-.5&&r.z>floor.z+1.5&&d.act()==DanielEntity.IDLE)stood[0]=true;
                 h.assertTrue(Math.hypot(r.x-floor.x,r.z-floor.z)<1.35,"he walks to the floor: "+r+" act "+d.act()+" clock "+world(f).getInt("Clock"));})

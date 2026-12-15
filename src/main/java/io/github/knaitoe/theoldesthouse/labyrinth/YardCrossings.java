@@ -98,19 +98,6 @@ public final class YardCrossings {
         }
         var s=new CompoundTag();s.putBoolean("Built",true);save(l,place,s);
     }
-    /** A back porch on the House's clapboard, as the turn-around has it: two dark windows, the eaves, a deck, a step and the bulb. */
-    static void porch(ServerLevel l,BlockPos b,int cx){
-        YardRooms.clear(l,b,cx-9,-6,cx+9,0,6);
-        box(l,b,cx-9,0,1,cx+9,8,2,YardRooms.mat("clapboard"));
-        for(int x:new int[]{cx-5,cx+5})box(l,b,x-1,1,1,x,2,1,block(Blocks.BLACK_STAINED_GLASS));
-        for(int x=cx-10;x<=cx+10;x++)set(l,b,x,9,1,block(Blocks.DARK_OAK_SLAB));
-        box(l,b,cx-3,-1,-2,cx+3,-1,0,block(Blocks.SPRUCE_PLANKS));
-        for(int x:new int[]{cx-3,cx+3})box(l,b,x,0,-2,x,2,-2,block(Blocks.SPRUCE_FENCE));
-        box(l,b,cx-3,3,-2,cx+3,3,0,block(Blocks.SPRUCE_SLAB));
-        for(int x=cx-1;x<=cx+1;x++)set(l,b,x,-1,-3,block(Blocks.SPRUCE_STAIRS).setValue(StairBlock.FACING,Direction.SOUTH).setValue(StairBlock.HALF,Half.TOP));
-        set(l,b,cx+1,2,0,YardBlock.of(YardBlock.Kind.BULB,Direction.NORTH,0));
-    }
-
     // ------------------------------------------------------------------ the long drive
     /** The loop's road, centre line: from the end of the path behind the garage, round the property, to where the creek was. */
     public static final int[][] LOOP={{-7,-34},{-7,-50},{0,-62},{16,-67},{36,-66},{52,-58},{59,-44},{58,-28},{50,-18},{40,-14}};
@@ -244,7 +231,8 @@ public final class YardCrossings {
         var rnd=new Random(b.asLong()^0x7E44_0322L);
         box(l,b,-12,-3,-36,36,-2,4,block(Blocks.DIRT));box(l,b,-12,-1,-36,36,-1,4,block(Blocks.GRASS_BLOCK));
         box(l,b,-12,0,-36,36,14,4,air());YardRooms.cedars(l,b,rnd,-12,-36,36,4);
-        porch(l,b,0);porch(l,b,PORCH_B_X);
+        YardRooms.porch(l,b);
+        YardRooms.porch(l,b.offset(PORCH_B_X,0,0));
         // The footpath: worn down the middle; open to the fog on the straights, the branches knit over the turn so nothing steers by the sky.
         for(int x=-12;x<=36;x++)for(int z=-36;z<=-4;z++){
             double d=pathDistance(x,z);if(d>1.6)continue;

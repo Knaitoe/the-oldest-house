@@ -77,7 +77,11 @@ public final class YardFieldsTests {
             var move=delta.normalize().scale(.11);double vy=who.onGround()?0:(who.getDeltaMovement().y-.08)*.98;who.setDeltaMovement(move.x,vy,move.z);who.move(MoverType.SELF,who.getDeltaMovement());if(who.verticalCollision)who.setDeltaMovement(move.x,0,move.z);
         }});
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the bank and recess sections are resident"))
-            .thenExecute(()->{YardFields.build(l,b,LabyrinthPlace.YARD_FLOOD);at(p,l,b,-.5,0,-3.5);at(q,l,b,.5,-.5,-17.5);step[0]=0;step[1]=0;})
+            .thenExecute(()->{
+                YardFields.build(l,b,LabyrinthPlace.YARD_FLOOD);
+                for(int x=-4;x<=-1;x++)h.assertTrue(l.getBlockState(b.offset(x,-1,-4)).is(Blocks.COARSE_DIRT),"the soil runs around the bend to the bank");
+                at(p,l,b,-.5,0,-3.5);at(q,l,b,.5,-.5,-17.5);step[0]=0;step[1]=0;
+            })
             .thenWaitUntil(()->h.assertTrue(step[0]==paths.get(0).size()&&step[1]==paths.get(1).size(),"both native shelter routes can be walked out and back"))
             .thenSucceed();
     }

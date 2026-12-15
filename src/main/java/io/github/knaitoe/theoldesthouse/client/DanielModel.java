@@ -663,6 +663,8 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
         for(var p:man){p.visible=manShown;var tile=tiles.get(p);if(tile!=null){if(tile[5]==SHRED)p.visible=false;continue;}p.xScale=p.zScale=stretch;p.yScale=1+.06F*smooth(.25F,.75F,c);}
         for(var p:jacket){p.visible=jacketOn&&c<.04F;}
         for(var p:beast){float start=talons.contains(p)?.08F:locks.contains(p)?.22F:legs.contains(p)?.4F:rightBeast.contains(p)?.06F:headBeast.contains(p)?.3F:.14F;float g=smooth(start,.95F,c);p.visible=c>start;float s=.5F+.5F*g;p.xScale=p.yScale=p.zScale=s;}
+        // A reused model also renders fully human frames, which never enter tearing().
+        if(sinew!=null)sinew.visible=c>.32F&&c<.5F;
         if(c>0&&c<1)tearing(c);
         if(held!=null)held.visible=holding&&form==DanielEntity.BEAST;
         boolean walking=amount>.05F;float w=swing*.6662F;float a=Math.min(1,amount);
@@ -686,11 +688,29 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
             case DanielEntity.SIT->{sit();float s=t*.08F;head.xRot=-.1F+Mth.sin(s)*.04F;rightArm.xRot=-.55F;leftArm.xRot=-.55F;rightForearm.xRot=-.5F;leftForearm.xRot=-.5F;}
             case DanielEntity.LAUGH->{sit();float s=t*.9F;head.xRot=-.45F+Mth.sin(s)*.08F;body.xRot=-.12F+Mth.sin(s)*.05F;rightArm.xRot=-.7F;leftArm.xRot=-.4F;leftForearm.xRot=-.8F;}
             case DanielEntity.DRINK->{sit();float lift=Mth.clamp(t/10F,0,1);rightArm.xRot=-.6F-lift*.9F;rightArm.yRot=.35F*lift;rightForearm.xRot=-1.4F*lift-.3F;head.xRot=-.25F*lift;leftArm.xRot=-.55F;leftForearm.xRot=-.5F;}
-            case DanielEntity.SWEAT->{sit();float s=t*.1F;rightArm.xRot=-2.3F;rightArm.yRot=.5F;rightForearm.xRot=-.9F+Mth.sin(s)*.15F;head.xRot=.15F;body.xRot=.08F;}
+            case DanielEntity.SWEAT->{
+                sit();float wipe=smooth(0,5,t)*(1-smooth(16,24,t));
+                rightArm.xRot=-.55F-1.75F*wipe;rightArm.yRot=.5F*wipe;
+                rightForearm.xRot=-.5F+(-.4F+Mth.sin(t*.15F)*.15F)*wipe;
+                leftArm.xRot=-.55F;leftForearm.xRot=-.5F;head.xRot=-.1F+.25F*wipe;body.xRot=.08F*wipe;}
+            case DanielEntity.COAT_OFF->{
+                sit();float reach=smooth(0,9,t)*(1-smooth(10,19,t));
+                body.yRot=-.32F*reach;body.zRot=-.11F*reach;head.xRot=-.1F+.29F*reach;
+                rightArm.xRot=-.55F+1.48F*reach;rightArm.zRot=.29F*reach;rightForearm.xRot=-.5F-.24F*reach;
+                leftArm.xRot=-.55F-.45F*reach;leftForearm.xRot=-.5F-.42F*reach;}
             case DanielEntity.CATCH->{
-                // His hand is out and has the glass before it is halfway down; then he brings it in and looks at it, and sits.
-                float snap=Mth.clamp(t/2F,0,1),back=smooth(6,14,t);rightArm.xRot=-1.35F*snap+.75F*back;rightArm.yRot=-.35F*snap+.25F*back;rightForearm.xRot=-.2F-1.1F*back;
-                head.xRot=.35F-.1F*back;body.xRot=.1F*(1-back);if(t>14)sit();}
+                // The hand snaps out, then draws the glass in. His weight never leaves the seat.
+                sit();float snap=smooth(0,2,t),back=smooth(6,14,t),hold=1-smooth(21,33,t);
+                rightArm.xRot=-.55F+(-.8F*snap+.75F*back)*hold;rightArm.yRot=(-.35F*snap+.25F*back)*hold;
+                rightForearm.xRot=-.5F+(.3F*snap-1.1F*back)*hold;
+                leftArm.xRot=-.55F;leftForearm.xRot=-.5F;head.xRot=-.1F+(.45F*snap-.1F*back)*hold;
+                body.xRot=.1F*snap*(1-back);}
+            case DanielEntity.RISE->{
+                float u=Mth.clamp(t/DanielEntity.RISE_TICKS,0,1),lean=smooth(0,.36F,u)*(1-smooth(.42F,1,u));
+                float seated=1-smooth(.2F,1,u);
+                sit(seated);body.xRot=.36F*lean;head.xRot=-.1F*seated-.16F*lean;
+                rightArm.xRot=leftArm.xRot=-.55F*seated-.16F*lean;
+                rightForearm.xRot=leftForearm.xRot=-.15F-.35F*seated;}
             case DanielEntity.BACK->{
                 // His back has gone: bent a little at the hips with the knees soft, one hand pressed flat to the small of it, the other on
                 // his thigh, the head down, breathing through it.
@@ -707,7 +727,13 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
             leftFingers.xRot+=Math.abs(Mth.sin(n*1.7F+1))*.5F*twitch*12;head.zRot+=Mth.sin(n*.9F)*Mth.sin(n*.23F)*.1F*twitch*12;}
     }
     /** Sitting on a folding chair: the hips down to its seat, the thighs out level, the shins down. */
-    private void sit(){hips.y+=7.5F;rightLeg.xRot=-1.45F;leftLeg.xRot=-1.45F;rightShin.xRot=1.45F;leftShin.xRot=1.45F;rightLeg.yRot=.1F;leftLeg.yRot=-.1F;}
+    private void sit(){sit(1);}
+    private void sit(float amount){
+        hips.y+=7.5F*amount;
+        rightLeg.xRot=leftLeg.xRot=-1.45F*amount;
+        rightShin.xRot=leftShin.xRot=1.45F*amount;
+        rightLeg.yRot=.1F*amount;leftLeg.yRot=-.1F*amount;
+    }
 
     // ------------------------------------------------------------------------------------------------ the change
     private void changing(float c,float t,float age,float w,float a){
@@ -763,7 +789,7 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
                 if(t[2]!=0){p.zScale*=len;p.xScale*=thin;p.yScale*=thin;}
                 else if(t[0]!=0){p.xScale*=len;p.yScale*=thin;p.zScale*=thin;}
                 else{p.yScale*=len;p.xScale*=thin;p.zScale*=thin;}}}
-        if(sinew!=null){float rip=smooth(.3F,.5F,c);sinew.xScale*=1+6*rip;sinew.visible&=c>.32F&&c<.5F;}
+        if(sinew!=null){float rip=smooth(.3F,.5F,c);sinew.xScale*=1+6*rip;}
         // His mouth and chin, wrenched down with the jaw and torn off as the muzzle pushes out.
         float wrench=smooth(.24F,.48F,c);
         if(manJaw!=null){manJaw.xRot+=.95F*wrench;manJaw.y+=1.8F*wrench;manJaw.zRot+=.2F*wrench;manJaw.visible&=c<.56F;}

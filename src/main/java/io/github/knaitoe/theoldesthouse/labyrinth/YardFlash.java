@@ -39,6 +39,10 @@ public final class YardFlash {
     public static final int CYCLE=640,WARNING=320,RISING=400,SURGE=460,DRAIN=540,RESET=200;
     /** Where the cuts in the east bank climb out, each two rows wide. */
     public static final int[] LEDGES={-5,-9};
+    static boolean atCut(int z){
+        for(int lip:LEDGES)if(z==lip||z==lip-1)return true;
+        return false;
+    }
 
     public static boolean is(LabyrinthPlace p){return p==PLACE;}
     public static CompoundTag state(ServerLevel l){return LabyrinthData.get(l.getServer()).stateEntry(STATE,PLACE.id());}
@@ -51,7 +55,8 @@ public final class YardFlash {
     static void dress(ServerLevel l,BlockPos b){
         var air=Blocks.AIR.defaultBlockState();
         for(int z0:LEDGES)for(int z=z0;z>=z0-1;z--){
-            put(l,b,2,-1,z,Blocks.MOSSY_COBBLESTONE.defaultBlockState());for(int y=0;y<=2;y++)put(l,b,2,y,z,air);
+            // Only the worn first step is pale. Leave the half-step and the high ledge dark.
+            put(l,b,2,-1,z,Blocks.POLISHED_ANDESITE.defaultBlockState());for(int y=0;y<=2;y++)put(l,b,2,y,z,air);
             put(l,b,3,0,z,Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM));for(int y=1;y<=2;y++)put(l,b,3,y,z,air);
             put(l,b,4,0,z,Blocks.MOSSY_COBBLESTONE.defaultBlockState());for(int y=1;y<=3;y++)put(l,b,4,y,z,air);
         }
