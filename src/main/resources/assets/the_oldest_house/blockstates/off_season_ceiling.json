@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/off_season_ceiling_0",
+        "weight": 6
+      },
+      {
+        "model": "the_oldest_house:block/off_season_ceiling_1",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/off_season_ceiling_2",
+        "weight": 1
+      }
+    ]
+  }
+}

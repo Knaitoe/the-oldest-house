@@ -2,7 +2,7 @@
   "ambientocclusion": false,
   "textures": {
     "i": "the_oldest_house:block/off_season/paint_iron",
-    "k": "the_oldest_house:block/cold_room/ticking",
+    "k": "the_oldest_house:block/off_season/ticking",
     "s": "the_oldest_house:block/off_season/counterpane",
     "p": "the_oldest_house:block/off_season/pillow",
     "particle": "the_oldest_house:block/off_season/paint_iron"

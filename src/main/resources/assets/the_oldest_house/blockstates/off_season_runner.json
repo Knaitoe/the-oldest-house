@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/off_season_runner_0",
+        "weight": 3
+      },
+      {
+        "model": "the_oldest_house:block/off_season_runner_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/off_season_runner_2",
+        "weight": 1
+      }
+    ]
+  }
+}

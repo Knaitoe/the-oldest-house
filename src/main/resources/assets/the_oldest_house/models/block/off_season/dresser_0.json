@@ -3,7 +3,7 @@
   "textures": {
     "w": "the_oldest_house:block/off_season/dresser_paint",
     "f": "the_oldest_house:block/off_season/dresser_front",
-    "d": "the_oldest_house:block/cold_room/drawer_side",
+    "d": "the_oldest_house:block/off_season/drawer_side",
     "particle": "the_oldest_house:block/off_season/dresser_paint"
   },
   "elements": [

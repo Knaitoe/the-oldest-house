@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/off_season_night_sky_0",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/off_season_night_sky_1",
+        "weight": 2
+      },
+      {
+        "model": "the_oldest_house:block/off_season_night_sky_2",
+        "weight": 1
+      },
+      {
+        "model": "the_oldest_house:block/off_season_night_sky_3",
+        "weight": 1
+      }
+    ]
+  }
+}
