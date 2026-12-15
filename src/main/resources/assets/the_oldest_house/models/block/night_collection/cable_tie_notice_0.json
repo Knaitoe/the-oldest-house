@@ -1,0 +1,275 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "column": "the_oldest_house:block/night_collection/lamp_column",
+    "notice": "the_oldest_house:block/night_collection/council_notice",
+    "tie": "the_oldest_house:block/night_collection/cable_tie",
+    "particle": "the_oldest_house:block/night_collection/lamp_column"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        0,
+        6.5
+      ],
+      "to": [
+        9.5,
+        16,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#column",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#column",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#column",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#column",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#column",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#column",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        3,
+        6
+      ],
+      "to": [
+        12,
+        15,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#notice",
+          "uv": [
+            4,
+            2,
+            12,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#notice",
+          "uv": [
+            11,
+            2,
+            11.5,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#notice",
+          "uv": [
+            4,
+            2,
+            4.5,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#notice",
+          "uv": [
+            4,
+            2,
+            12,
+            2.5
+          ]
+        },
+        "down": {
+          "texture": "#notice",
+          "uv": [
+            4,
+            13,
+            12,
+            13.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.3,
+        12.5,
+        5.8
+      ],
+      "to": [
+        9.7,
+        13,
+        9.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tie",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#tie",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#tie",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#tie",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#tie",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#tie",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.3,
+        5,
+        5.8
+      ],
+      "to": [
+        9.7,
+        5.5,
+        9.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tie",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#tie",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#tie",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#tie",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#tie",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#tie",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

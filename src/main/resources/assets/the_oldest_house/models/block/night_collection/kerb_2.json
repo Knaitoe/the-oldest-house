@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "the_oldest_house:block/night_collection/kerb_top_2",
+    "bottom": "the_oldest_house:block/night_collection/kerb_side_2",
+    "side": "the_oldest_house:block/night_collection/kerb_side_2"
+  }
+}

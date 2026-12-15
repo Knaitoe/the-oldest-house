@@ -1,0 +1,140 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "flaunch": "the_oldest_house:block/night_collection/flaunch",
+    "pot": "the_oldest_house:block/night_collection/chimney_pot",
+    "pot_top": "the_oldest_house:block/night_collection/pot_top",
+    "cowl": "the_oldest_house:block/night_collection/cowl",
+    "particle": "the_oldest_house:block/night_collection/flaunch"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        2,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#flaunch",
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#flaunch",
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#flaunch",
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#flaunch",
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#flaunch",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#flaunch",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        5
+      ],
+      "to": [
+        11,
+        13,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pot",
+          "uv": [
+            3,
+            3,
+            9,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#pot",
+          "uv": [
+            3,
+            3,
+            9,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#pot",
+          "uv": [
+            3,
+            3,
+            9,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#pot",
+          "uv": [
+            3,
+            3,
+            9,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#pot_top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

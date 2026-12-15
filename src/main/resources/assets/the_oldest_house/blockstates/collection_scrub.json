@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/night_collection/scrub_0"
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/scrub_1"
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/scrub_2"
+      }
+    ]
+  }
+}

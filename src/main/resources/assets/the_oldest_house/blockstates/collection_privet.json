@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/night_collection/privet_0"
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/privet_1"
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/privet_2"
+      }
+    ]
+  }
+}

@@ -78,10 +78,49 @@ public final class OrdinaryHallRegistry {
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<CollectionBlock>> COLLECTION_TYPE=CODECS.register("collection_fitting",()->CollectionBlock.CODEC);
     /** 0.4.809: the Night Collection's street things (CollectionBlock): the bins, what is put out by the porches, the porch lights, the windows, the truck's panels. */
     public static final DeferredBlock<CollectionBlock> COLLECTION=BLOCKS.registerBlock("collection_fitting",CollectionBlock::new,fixed(Blocks.SMOOTH_STONE).noOcclusion().lightLevel(CollectionBlock::light));
+    private static final Map<String,DeferredBlock<Block>> COLLECTION_MATERIALS=new LinkedHashMap<>();
+    /**
+     * The Night Collection's street, each drawn in variants its block state picks by position (tools/draw_night_collection.py): the
+     * fronts' red brick, yellow stock brick, painted render and pebble-dash; the sills' and lintels' stone; slate and clay-tile roofs; the
+     * road's tarmac, its no-waiting line by the curb and a gully; the pavement's flags and the granite curb; the gardens' tiled paths;
+     * the alley's setts; the railway arch's sooty brick, the dark under it and the see-through fade into that dark; the corner shop's
+     * roller shutter; the embankment's scrub and the gardens' privet; the bridge's parapet and the ballast and rails on it.
+     */
+    public static final List<String> COLLECTION_MATERIAL_NAMES=List.of("brick_red","brick_stock","render","pebbledash","stone_band","slate",
+        "roof_tile","tarmac","tarmac_line","gully","paving","kerb","path_tiles","alley_setts","arch_brick","arch_dark","arch_fade","shutter",
+        "scrub","privet","parapet","ballast");
+    private static BlockBehaviour.Properties collectionLike(String name){
+        return switch(name){
+            case "brick_red","brick_stock","arch_brick","parapet"->fixed(Blocks.BRICKS);
+            case "slate","roof_tile"->fixed(Blocks.DEEPSLATE_TILES);
+            case "path_tiles"->fixed(Blocks.TERRACOTTA);
+            case "alley_setts"->fixed(Blocks.COBBLESTONE);
+            case "ballast"->fixed(Blocks.GRAVEL);
+            case "shutter"->fixed(Blocks.IRON_BLOCK);
+            case "arch_fade"->fixed(Blocks.BLACK_STAINED_GLASS).noOcclusion();
+            case "scrub","privet"->fixed(Blocks.OAK_LEAVES).noOcclusion();
+            default->fixed(Blocks.STONE);
+        };
+    }
+    static{for(String name:COLLECTION_MATERIAL_NAMES)COLLECTION_MATERIALS.put(name,BLOCKS.registerSimpleBlock("collection_"+name,collectionLike(name)));}
+    public static Block collectionMaterial(String name){var block=COLLECTION_MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
+    /** The houses' roofs pitched to a ridge: slate and clay tile, stairs and slabs. */
+    public static final DeferredBlock<StairBlock> SLATE_STAIRS=BLOCKS.registerBlock("collection_slate_stairs",p->new StairBlock(Blocks.DEEPSLATE_TILES.defaultBlockState(),p),fixed(Blocks.DEEPSLATE_TILE_STAIRS));
+    public static final DeferredBlock<StairBlock> ROOF_TILE_STAIRS=BLOCKS.registerBlock("collection_roof_tile_stairs",p->new StairBlock(Blocks.DEEPSLATE_TILES.defaultBlockState(),p),fixed(Blocks.DEEPSLATE_TILE_STAIRS));
+    public static final DeferredBlock<SlabBlock> SLATE_SLAB=BLOCKS.register("collection_slate_slab",()->new SlabBlock(fixed(Blocks.DEEPSLATE_TILE_SLAB)));
+    public static final DeferredBlock<SlabBlock> ROOF_TILE_SLAB=BLOCKS.register("collection_roof_tile_slab",()->new SlabBlock(fixed(Blocks.DEEPSLATE_TILE_SLAB)));
+    /** A painted timber garden gate, in place of the oak gate (CollectionSite.gate takes any fence gate). */
+    public static final DeferredBlock<FenceGateBlock> GARDEN_GATE=BLOCKS.register("collection_garden_gate",()->new FenceGateBlock(net.minecraft.world.level.block.state.properties.WoodType.OAK,fixed(Blocks.OAK_FENCE_GATE).noOcclusion()));
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(TheOldestHouse.MOD_ID);
     /** 0.4.804: a fire extinguisher and a stacking chair from the bays, each able to hold a fire door open (FireDoors). */
     public static final DeferredItem<net.minecraft.world.item.Item> EXTINGUISHER=ITEMS.registerSimpleItem("fire_extinguisher",new net.minecraft.world.item.Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.Item> CHAIR=ITEMS.registerSimpleItem("stacking_chair",new net.minecraft.world.item.Item.Properties().stacksTo(1));
+    /** 0.4.809: what the reader is left holding after a pull at a panel (NightCollection.pull): things of their own that do not place, equip or leash. */
+    public static final DeferredItem<net.minecraft.world.item.Item> SLIPPER=ITEMS.registerSimpleItem("collection_slipper",new net.minecraft.world.item.Item.Properties().stacksTo(1));
+    public static final DeferredItem<net.minecraft.world.item.Item> LEAD=ITEMS.registerSimpleItem("collection_lead",new net.minecraft.world.item.Item.Properties().stacksTo(1));
+    public static final DeferredItem<net.minecraft.world.item.Item> MUG=ITEMS.registerSimpleItem("collection_mug",new net.minecraft.world.item.Item.Properties().stacksTo(1));
+    public static final DeferredItem<net.minecraft.world.item.Item> MITTEN=ITEMS.registerSimpleItem("collection_mitten",new net.minecraft.world.item.Item.Properties().stacksTo(1));
+    public static final DeferredItem<net.minecraft.world.item.Item> COLLAR=ITEMS.registerSimpleItem("collection_collar",new net.minecraft.world.item.Item.Properties().stacksTo(1));
     private OrdinaryHallRegistry(){}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);ITEMS.register(bus);}
 }

@@ -1,0 +1,69 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "notice": "the_oldest_house:block/night_collection/alley_notice",
+    "particle": "the_oldest_house:block/night_collection/alley_notice"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        2,
+        15.6
+      ],
+      "to": [
+        13,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#notice",
+          "uv": [
+            3,
+            1,
+            13,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#notice",
+          "uv": [
+            12,
+            1,
+            12.4,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#notice",
+          "uv": [
+            3,
+            1,
+            3.4,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#notice",
+          "uv": [
+            3,
+            1,
+            13,
+            1.4
+          ]
+        },
+        "down": {
+          "texture": "#notice",
+          "uv": [
+            3,
+            13,
+            13,
+            13.4
+          ]
+        }
+      }
+    }
+  ]
+}

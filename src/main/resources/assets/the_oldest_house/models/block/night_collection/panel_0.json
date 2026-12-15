@@ -3,7 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "face": "the_oldest_house:block/night_collection/panel_shut",
-    "body": "minecraft:block/green_concrete",
+    "body": "the_oldest_house:block/night_collection/panel_body",
     "particle": "the_oldest_house:block/night_collection/panel_shut"
   },
   "elements": [
