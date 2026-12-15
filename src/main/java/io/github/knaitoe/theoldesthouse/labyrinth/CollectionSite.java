@@ -1,6 +1,5 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
-import io.github.knaitoe.theoldesthouse.house.VignetteDetailBlock;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -8,12 +7,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
-import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -51,8 +47,8 @@ public final class CollectionSite {
     /** The house a point on the street is in front of (-1 for none): its frontage runs from four west of its path to five east. */
     public static int house(double x){for(int k=0;k<HOUSES;k++)if(x>=path(k)-4&&x<path(k)+6)return k;return -1;}
 
-    /** The council's notice on the first lamp post, by the turning head (the source); the account, on the alley wall (the end). */
-    public static final BlockPos SOURCE=new BlockPos(2,0,-9),ENDING=new BlockPos(-83,0,-13);
+    /** The council's notice cable-tied round the first lamp post (the source); the account, taped to the alley wall (the end). */
+    public static final BlockPos SOURCE=new BlockPos(-11,1,KERB),ENDING=new BlockPos(-83,1,-13);
     /** The alley past number 7: its cells, and the onward door at its far end. */
     public static final int ALLEY_X0=-83,ALLEY_X1=-81,ALLEY_Z1=-30;
     public static final BlockPos ONWARD=new BlockPos(-82,0,-30);
@@ -80,63 +76,96 @@ public final class CollectionSite {
 
     // ------------------------------------------------------------------------------------------------ building
     private static final int F=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
-    private static final BlockState AIR=Blocks.AIR.defaultBlockState(),ROAD=Blocks.POLISHED_BLACKSTONE.defaultBlockState(),
-        PAVE=Blocks.SMOOTH_STONE.defaultBlockState(),KERBSTONE=Blocks.POLISHED_ANDESITE.defaultBlockState(),BRICK=Blocks.BRICKS.defaultBlockState(),
-        LOW_WALL=Blocks.BRICK_WALL.defaultBlockState(),GRASS=Blocks.GRASS_BLOCK.defaultBlockState(),TILES=Blocks.TERRACOTTA.defaultBlockState(),
-        SOIL=Blocks.DIRT.defaultBlockState(),POST=Blocks.ANDESITE_WALL.defaultBlockState(),SODIUM=Blocks.OCHRE_FROGLIGHT.defaultBlockState(),
-        SLATE=Blocks.DEEPSLATE_TILES.defaultBlockState(),ARCH=Blocks.DEEPSLATE_BRICKS.defaultBlockState(),DARK=Blocks.BLACK_CONCRETE.defaultBlockState(),
-        COBBLE=Blocks.COBBLESTONE.defaultBlockState(),RAIL=Blocks.IRON_BARS.defaultBlockState(),HEDGE=Blocks.DARK_OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT,true);
+    private static final BlockState AIR=Blocks.AIR.defaultBlockState(),GRASS=Blocks.GRASS_BLOCK.defaultBlockState(),SOIL=Blocks.DIRT.defaultBlockState(),
+        RAIL=Blocks.IRON_BARS.defaultBlockState(),BARRIER=Blocks.BARRIER.defaultBlockState();
+    /** The street's own materials (OrdinaryHallRegistry.COLLECTION_MATERIAL_NAMES), each picking its variant by position. */
+    static BlockState mat(String name){return OrdinaryHallRegistry.collectionMaterial(name).defaultBlockState();}
+    private static BlockState of(CollectionBlock.Kind k,Direction f,int stage){return CollectionBlock.of(k,f,stage);}
+    private static BlockState of(CollectionBlock.Kind k,Direction f){return CollectionBlock.of(k,f);}
     private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.set(l,b.offset(x,y,z),s,F);}
     private static void set(ServerLevel l,BlockPos b,BlockPos at,BlockState s){BuildBlocks.set(l,b.offset(at),s,F);}
     private static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){NovelRooms.box(l,b,x0,y0,z0,x1,y1,z1,s);}
+    /** The fronts' four families, so no two neighbours match: red brick (1, 4, 6), stock brick (2, 5), render over a brick plinth (3), pebble-dash (7). */
+    public static final String[] FRONTS={"brick_red","brick_stock","render","pebbledash"};
+    public static final int[] FAMILY={0,1,2,0,1,0,3};
+    public static final CollectionBlock.Kind[] DOORS={CollectionBlock.Kind.DOOR_PANELLED,CollectionBlock.Kind.DOOR_SIX_PANEL,CollectionBlock.Kind.DOOR_GLAZED,
+        CollectionBlock.Kind.DOOR_PANELLED,CollectionBlock.Kind.DOOR_REPLACED,CollectionBlock.Kind.DOOR_GLAZED,CollectionBlock.Kind.DOOR_SIX_PANEL};
+    /** Clay tiles on numbers 3 and 6, slate on the rest; nets at 3 and 7; a privet hedge at 2 and 5; number 6's garden paved, with a crate. */
+    public static boolean tiled(int k){return k==2||k==5;}
+    static boolean nets(int k){return k==2||k==6;}
+    static boolean hedge(int k){return k==1||k==4;}
+    /** The eaves and the ridge of every roof. */
+    public static final int EAVES=7,RIDGE=11;
+    /** The alley's two bulkhead lights. */
+    public static final BlockPos BULKHEAD_A=new BlockPos(ALLEY_X0,3,-20),BULKHEAD_B=new BlockPos(ALLEY_X0,3,-27);
+    /** The number plaque by number {@code k+1}'s door. */
+    public static BlockPos number(int k){return new BlockPos(path(k)-1,1,-16);}
 
     /** The street as it is before the truck has been: every bin and every thing put out by its porch, every porch light on. */
     public static void build(ServerLevel l,BlockPos b){
         box(l,b,WEST,BOTTOM,NORTH,EAST,TOP,SOUTH,AIR);
         box(l,b,WEST,BOTTOM,NORTH,EAST,-2,SOUTH,SOIL);
         // The site's edges: nobody walks off the street into nothing.
-        box(l,b,WEST,0,NORTH,EAST,TOP,NORTH,Blocks.BARRIER.defaultBlockState());box(l,b,WEST,0,NORTH,WEST,TOP,SOUTH,Blocks.BARRIER.defaultBlockState());
-        box(l,b,EAST,7,NORTH,EAST,TOP,SOUTH,Blocks.BARRIER.defaultBlockState());
-        // The road, the kerb, the pavement; the railway fence and its embankment across the road.
-        box(l,b,-100,-1,ROAD_Z1,3,-1,ROAD_Z0,ROAD);box(l,b,-100,-1,ROAD_Z0+1,3,-1,SOUTH,ROAD);
-        box(l,b,-100,-1,PAVE_Z1,3,-1,KERB-1,PAVE);box(l,b,-100,-1,KERB,3,-1,KERB,KERBSTONE);
-        box(l,b,-100,0,-1,-4,0,-1,LOW_WALL);box(l,b,-100,1,-1,-4,2,-1,RAIL);box(l,b,-100,0,0,-4,3,SOUTH,HEDGE);
-        // The turning head's end wall, with the way in through it.
-        box(l,b,4,0,-10,4,4,1,BRICK);box(l,b,EAST,0,NORTH+1,EAST,6,SOUTH,BRICK);
-        // The corner past number 1: a garage court behind a wall the pavement and kerb run along, its ground grassed over.
-        box(l,b,LOT_X0,-1,NORTH+1,EAST-1,-1,FRONT_WALL-1,GRASS);box(l,b,LOT_X0,0,FRONT_WALL,3,LOT_TOP,FRONT_WALL,BRICK);
+        box(l,b,WEST,0,NORTH,EAST,TOP,NORTH,BARRIER);box(l,b,WEST,0,NORTH,WEST,TOP,SOUTH,BARRIER);box(l,b,EAST,7,NORTH,EAST,TOP,SOUTH,BARRIER);
+        // The road with its no-waiting line and gullies, the curb, the pavement, both round the turning head; the railway fence and its embankment.
+        var kerb=mat("kerb");var paving=mat("paving");var red=mat("brick_red");var stock=mat("brick_stock");
+        box(l,b,-100,-1,ROAD_Z1,3,-1,SOUTH,mat("tarmac"));box(l,b,-100,-1,ROAD_Z1,1,-1,ROAD_Z1,mat("tarmac_line"));
+        for(int x=-21;x>=-81;x-=20)set(l,b,x,-1,ROAD_Z1,mat("gully"));
+        box(l,b,-100,-1,PAVE_Z1,3,-1,KERB-1,paving);box(l,b,-100,-1,KERB,3,-1,KERB,kerb);box(l,b,2,-1,ROAD_Z1,2,-1,0,kerb);box(l,b,3,-1,ROAD_Z1,3,-1,0,paving);
+        box(l,b,-100,0,-1,-4,0,-1,of(CollectionBlock.Kind.GARDEN_WALL,Direction.SOUTH,0));box(l,b,-100,1,-1,-4,2,-1,RAIL);box(l,b,-100,0,0,-4,3,SOUTH,mat("scrub"));
+        // The turning head's end wall, with the way in through it, and the corner shop's side wall beyond.
+        box(l,b,4,0,-10,4,4,1,red);box(l,b,EAST,0,NORTH+1,EAST,6,SOUTH,stock);
+        // The corner past number 1: the shop's side wall, its roller shutter down, the pavement and curb along it; a grassed court behind.
+        box(l,b,LOT_X0,-1,NORTH+1,EAST-1,-1,FRONT_WALL-1,GRASS);box(l,b,LOT_X0,0,FRONT_WALL,3,LOT_TOP,FRONT_WALL,stock);box(l,b,-8,0,FRONT_WALL,-3,2,FRONT_WALL,mat("shutter"));
         for(int k=0;k<HOUSES;k++)house(l,b,k);
-        // Behind the gardens of the end houses: the end terrace's blank wall and the alley.
-        box(l,b,-100,0,FRONT_WALL,-84,9,BACK,BRICK);box(l,b,ALLEY_X0,-1,ALLEY_Z1,ALLEY_X1,-1,FRONT_WALL,COBBLE);
-        box(l,b,-80,0,-16,-80,2,FRONT_WALL,BRICK);box(l,b,ALLEY_X0,0,ALLEY_Z1-1,ALLEY_X1,4,ALLEY_Z1-1,BRICK);
-        box(l,b,-80,0,ALLEY_Z1,-80,7,FRONT,BRICK);box(l,b,-84,0,ALLEY_Z1-1,-84,7,BACK,BRICK);
-        set(l,b,ALLEY_X0-1,3,-20,SODIUM);set(l,b,ALLEY_X0-1,3,-27,SODIUM);
-        set(l,b,ENDING,VignetteDetailBlock.state(VignetteDetailBlock.Kind.NOTICE_BOARD,Direction.EAST));
-        // The railway over the road past the end terrace, and the dark under it.
-        box(l,b,-100,4,-9,-92,6,SOUTH,ARCH);box(l,b,-100,0,-10,-92,3,-10,ARCH);box(l,b,-101,0,-10,-101,6,SOUTH,DARK);
-        box(l,b,-100,7,-9,-92,7,SOUTH,DARK);
-        // The lamps, and the council's notice on the first.
-        for(int x:LAMPS){box(l,b,x,0,KERB,x,3,KERB,POST);set(l,b,x,4,KERB,SODIUM);}
-        set(l,b,SOURCE,VignetteDetailBlock.state(VignetteDetailBlock.Kind.NOTICE_BOARD,Direction.SOUTH));
+        // Behind the gardens of the end houses: the end terrace's blank wall and the alley, red brick inside, its setts, its two bulkheads.
+        box(l,b,-100,0,FRONT_WALL,-84,9,BACK,stock);box(l,b,-84,0,BACK,-84,9,FRONT_WALL,red);box(l,b,ALLEY_X0,-1,ALLEY_Z1,ALLEY_X1,-1,FRONT_WALL,mat("alley_setts"));
+        box(l,b,-80,0,-16,-80,2,FRONT_WALL,red);box(l,b,ALLEY_X0,0,ALLEY_Z1-1,ALLEY_X1,4,ALLEY_Z1-1,red);
+        box(l,b,-80,0,ALLEY_Z1,-80,7,BACK-1,red);box(l,b,-84,0,ALLEY_Z1-1,-84,7,BACK,red);
+        set(l,b,BULKHEAD_A,of(CollectionBlock.Kind.BULKHEAD,Direction.EAST));set(l,b,BULKHEAD_B,of(CollectionBlock.Kind.BULKHEAD,Direction.EAST));
+        set(l,b,ENDING,of(CollectionBlock.Kind.WALL_NOTICE,Direction.EAST));
+        // The railway over the road past the end terrace: a sooty brick arch, the dark at its end with the street fading into it, ballast and
+        // rails on the bridge between its parapets.
+        var arch=mat("arch_brick");box(l,b,-100,4,-9,-92,6,SOUTH,arch);box(l,b,-100,0,-10,-92,3,-10,arch);box(l,b,-101,0,-10,-101,8,SOUTH,mat("arch_dark"));
+        box(l,b,-100,0,-9,-97,3,SOUTH,mat("arch_fade"));
+        box(l,b,-100,7,-8,-92,7,SOUTH-1,mat("ballast"));box(l,b,-100,7,-9,-92,8,-9,mat("parapet"));box(l,b,-100,7,SOUTH,-92,8,SOUTH,mat("parapet"));
+        // The lamps, and the council's notice cable-tied round the first.
+        for(int x:LAMPS){set(l,b,x,0,KERB,of(CollectionBlock.Kind.LAMP_POST,Direction.NORTH,1));box(l,b,x,1,KERB,x,3,KERB,of(CollectionBlock.Kind.LAMP_POST,Direction.NORTH,0));
+            set(l,b,x,4,KERB,of(CollectionBlock.Kind.LAMP_HEAD,Direction.SOUTH));}
+        set(l,b,SOURCE,of(CollectionBlock.Kind.CABLE_TIE_NOTICE,Direction.NORTH));
         put(l,b);
     }
-    /** A house front: its garden wall and gate, its path, its porch and door, its windows, and the solid house behind. */
+    /** A house front: its garden wall and gate, its path, its porch and door, its windows, and the solid house behind under a pitched roof. */
     static void house(ServerLevel l,BlockPos b,int k){
-        int px=path(k),x0=px-4,x1=px+5;
-        box(l,b,x0,-1,FRONT+1,x1,-1,FRONT_WALL,GRASS);box(l,b,px,-1,PORCH,px,-1,FRONT_WALL,TILES);
-        box(l,b,px-2,-1,PORCH,px+2,-1,PORCH-1,TILES);
-        box(l,b,x0,0,FRONT_WALL,x1,0,FRONT_WALL,LOW_WALL);box(l,b,x1,0,FRONT+1,x1,0,FRONT_WALL,LOW_WALL);
-        set(l,b,gate(k),Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING,Direction.SOUTH).setValue(FenceGateBlock.OPEN,false));
-        // The house: brick, two floors and a slate roof, solid behind its front.
-        box(l,b,x0,0,BACK,x1,8,FRONT,BRICK);box(l,b,x0,9,BACK,x1,9,FRONT,SLATE);box(l,b,x0,10,BACK,x1,10,FRONT-3,SLATE);
+        int px=path(k),x0=px-4,x1=px+5,fam=FAMILY[k];var front=mat(FRONTS[fam]);var tiles=mat("path_tiles");
+        box(l,b,x0,-1,FRONT+1,x1,-1,FRONT_WALL,k==5?mat("paving"):GRASS);box(l,b,px,-1,PORCH,px,-1,FRONT_WALL,tiles);box(l,b,px-2,-1,PORCH,px+2,-1,PORCH-1,tiles);
+        box(l,b,x0,0,FRONT_WALL,x1,0,FRONT_WALL,of(CollectionBlock.Kind.GARDEN_WALL,Direction.SOUTH,Math.min(fam,2)));
+        box(l,b,x1,0,FRONT+1,x1,0,FRONT_WALL-1,of(CollectionBlock.Kind.GARDEN_WALL,Direction.EAST,Math.min(fam,2)));
+        set(l,b,gate(k),OrdinaryHallRegistry.GARDEN_GATE.get().defaultBlockState().setValue(FenceGateBlock.FACING,Direction.SOUTH).setValue(FenceGateBlock.OPEN,false));
+        // The house: two floors to eaves at 7, a stone string course between them, number 3's render over a brick plinth.
+        box(l,b,x0,0,BACK,x1,EAVES-1,FRONT,front);if(fam==2)box(l,b,x0,0,FRONT,x1,0,FRONT,mat("brick_red"));box(l,b,x0,4,FRONT,x1,4,FRONT,mat("stone_band"));
+        // The roof pitched from both eaves to a ridge of slabs, and a chimney stack with its pots on the party wall.
+        var stairs=(tiled(k)?OrdinaryHallRegistry.ROOF_TILE_STAIRS:OrdinaryHallRegistry.SLATE_STAIRS).get().defaultBlockState();
+        for(int i=0;i<RIDGE-EAVES;i++){if(i>0){box(l,b,x0,EAVES,FRONT-i,x1,EAVES+i-1,FRONT-i,front);box(l,b,x0,EAVES,BACK+i,x1,EAVES+i-1,BACK+i,front);}
+            box(l,b,x0,EAVES+i,FRONT-i,x1,EAVES+i,FRONT-i,stairs.setValue(StairBlock.FACING,Direction.NORTH));box(l,b,x0,EAVES+i,BACK+i,x1,EAVES+i,BACK+i,stairs.setValue(StairBlock.FACING,Direction.SOUTH));}
+        int ridge=FRONT-(RIDGE-EAVES);
+        box(l,b,x0,EAVES,ridge,x1,RIDGE-1,ridge-1,front);box(l,b,x0,RIDGE,ridge,x1,RIDGE,ridge-1,(tiled(k)?OrdinaryHallRegistry.ROOF_TILE_SLAB:OrdinaryHallRegistry.SLATE_SLAB).get().defaultBlockState());
+        box(l,b,x0,RIDGE,ridge,x0,RIDGE+1,ridge-1,fam==1?mat("brick_stock"):mat("brick_red"));
+        set(l,b,x0,RIDGE+2,ridge,of(CollectionBlock.Kind.CHIMNEY_POT,Direction.SOUTH,k%3));set(l,b,x0,RIDGE+2,ridge-1,of(CollectionBlock.Kind.CHIMNEY_POT,Direction.SOUTH,(k+1)%3));
+        // The sash windows, downstairs and up, each two blocks high; number 4's upstairs middle is the window that opens (put).
         boolean[] lit=LIT[k];int i=0;
-        for(int[] w:new int[][]{{-3,1},{3,1},{-3,5},{0,5},{3,5}}){var at=new BlockPos(px+w[0],w[1],FRONT);
-            set(l,b,at,CollectionBlock.of(CollectionBlock.Kind.WINDOW,Direction.SOUTH,lit[i++]?1:0));}
-        // The porch: a step under a little roof on two posts, the door, the light by it.
-        box(l,b,px-1,3,PORCH-1,px+1,3,PORCH,Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM));
-        for(int dx:new int[]{-1,1}){box(l,b,px+dx,0,PORCH,px+dx,2,PORCH,Blocks.SPRUCE_FENCE.defaultBlockState());}
-        var door=Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING,Direction.SOUTH);
-        set(l,b,door(k),door.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,door(k).above(),door.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
+        for(int[] w:new int[][]{{-3,1},{3,1},{-3,5},{0,5},{3,5}}){boolean on=lit[i++];if(k==3&&w[0]==0&&w[1]==5)continue;var at=new BlockPos(px+w[0],w[1],FRONT);int stage=on?((k+i)%3==0?2:1):0;
+            set(l,b,at,of(nets(k)?CollectionBlock.Kind.NET_LOWER:CollectionBlock.Kind.SASH_LOWER,Direction.SOUTH,stage));set(l,b,at.above(),of(nets(k)?CollectionBlock.Kind.NET_UPPER:CollectionBlock.Kind.SASH_UPPER,Direction.SOUTH,stage));}
+        // The porch: a canopy on its brackets over the step, the door, its number; a downpipe on the party wall.
+        box(l,b,px-1,3,PORCH-1,px+1,3,PORCH-1,of(CollectionBlock.Kind.CANOPY,Direction.SOUTH));
+        set(l,b,door(k),of(DOORS[k],Direction.SOUTH,0));set(l,b,door(k).above(),of(DOORS[k],Direction.SOUTH,1));
+        set(l,b,number(k),of(CollectionBlock.Kind.valueOf("NUMBER_"+(k+1)),Direction.SOUTH));
+        if(k<HOUSES-1){set(l,b,x0,0,FRONT+1,of(CollectionBlock.Kind.DOWNPIPE,Direction.SOUTH,2));box(l,b,x0,1,FRONT+1,x0,EAVES-2,FRONT+1,of(CollectionBlock.Kind.DOWNPIPE,Direction.SOUTH,0));
+            set(l,b,x0,EAVES-1,FRONT+1,of(CollectionBlock.Kind.DOWNPIPE,Direction.SOUTH,1));}
+        // Something in every garden: a privet hedge, number 6's crate, or a pot; number 5's dish upstairs.
+        if(hedge(k)){box(l,b,x0,0,FRONT_WALL-1,px-2,0,FRONT_WALL-1,mat("privet"));box(l,b,px+2,0,FRONT_WALL-1,x1-1,0,FRONT_WALL-1,mat("privet"));}
+        else set(l,b,px+3,0,FRONT_WALL-2,k==5?of(CollectionBlock.Kind.RECYCLING_CRATE,Direction.SOUTH):of(CollectionBlock.Kind.PLANT_POT,Direction.SOUTH,k%3));
+        if(k==4)set(l,b,px+2,EAVES-1,FRONT+1,of(CollectionBlock.Kind.SATELLITE_DISH,Direction.SOUTH));
     }
     /** Which of each house's windows are lit: downstairs left and right, upstairs left, middle and right. Number 4's upstairs middle is the one that opens. */
     static final boolean[][] LIT={{true,false,false,true,false},{false,false,true,false,false},{true,true,false,false,false},
@@ -153,7 +182,7 @@ public final class CollectionSite {
     }
     public static void porchLight(ServerLevel l,BlockPos b,int k,boolean on){set(l,b,porchLight(k),CollectionBlock.of(CollectionBlock.Kind.PORCH_LIGHT,Direction.SOUTH,on?1:0));}
     public static void gate(ServerLevel l,BlockPos b,int k,boolean open){
-        var s=l.getBlockState(b.offset(gate(k)));if(!(s.getBlock() instanceof FenceGateBlock))s=Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING,Direction.SOUTH);
+        var s=l.getBlockState(b.offset(gate(k)));if(!(s.getBlock() instanceof FenceGateBlock))s=OrdinaryHallRegistry.GARDEN_GATE.get().defaultBlockState().setValue(FenceGateBlock.FACING,Direction.SOUTH);
         set(l,b,gate(k),s.setValue(FenceGateBlock.OPEN,open));
     }
     /** Number 4's upstairs window: dark (0), lit (1), up and lit (2). */
