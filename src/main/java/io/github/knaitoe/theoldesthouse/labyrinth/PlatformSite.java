@@ -48,6 +48,8 @@ public final class PlatformSite {
     public static final BlockPos TIMETABLE=new BlockPos(-4,0,-15),BENCH=new BlockPos(-6,0,-15),BROKEN_LIGHT=new BlockPos(-3,CEILING-1,-13);
     /** The exit stairs: their gate in the far platform's back wall, their foot, and the onward door at the top. */
     public static final BlockPos GATE=new BlockPos(0,0,-16),EXIT_FOOT=new BlockPos(0,0,-15),ONWARD=new BlockPos(0,6,-25);
+    /** The steps of the barred stair, climbing north from the far platform's back wall. */
+    public static final int BARRED_STEPS=6;
     /** Where a second reader is brought down onto the far platform, under the broken light, by the other stair. */
     public static final BlockPos FAR_ARRIVAL=new BlockPos(-7,0,-14);
     /** The ladders up from the track bed at the near platform's ends. */
@@ -127,10 +129,11 @@ public final class PlatformSite {
         box(l,b,0,5,-23,1,5,-22,Blocks.STONE_BRICKS.defaultBlockState());box(l,b,-1,6,-24,2,CEILING+3,-22,AIR);box(l,b,-1,5,-24,2,5,-22,Blocks.STONE_BRICKS.defaultBlockState());
         set(l,b,0,8,-22,LAMP);
         for(int x=0;x<=1;x++)set(l,b,x,0,GATE.getZ(),Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING,Direction.SOUTH).setValue(FenceGateBlock.OPEN,false));
-        box(l,b,-8,0,-19,-7,3,-16,AIR);
-        for(int n=0;n<3;n++)for(int x=-8;x<=-7;x++)set(l,b,x,n,-17-n,Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));
-        for(int x=-8;x<=-7;x++)for(int y=3;y<=4;y++)set(l,b,x,y,-19,Blocks.IRON_BARS.defaultBlockState());
-        // The notices, the timetable, the bench, the sign over the line.
+        // It climbs on out of sight behind its bars, as far up as the exit stairs, on rock.
+        box(l,b,-8,0,-16,-7,3,-16,AIR);
+        for(int n=0;n<BARRED_STEPS;n++){box(l,b,-8,n,-17-n,-7,n+3,-17-n,AIR);for(int x=-8;x<=-7;x++)set(l,b,x,n,-17-n,Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));}
+        for(int x=-8;x<=-7;x++)for(int y=2;y<=4;y++)set(l,b,x,y,-18,Blocks.IRON_BARS.defaultBlockState().setValue(net.minecraft.world.level.block.IronBarsBlock.EAST,true).setValue(net.minecraft.world.level.block.IronBarsBlock.WEST,true));
+        // The notices, the timetable, the benches.
         set(l,b,SOURCE,VignetteDetailBlock.state(VignetteDetailBlock.Kind.NOTICE_BOARD,Direction.NORTH));
         set(l,b,NEAR_ENDING,VignetteDetailBlock.state(VignetteDetailBlock.Kind.NOTICE_BOARD,Direction.NORTH));
         set(l,b,ENDING,VignetteDetailBlock.state(VignetteDetailBlock.Kind.NOTICE_BOARD,Direction.SOUTH));

@@ -50,7 +50,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * With two or more readers, every second reader in is brought down a different stair onto the far platform, under the broken light; while
  * anybody stands on the far platform no figure is made, so the near reader sees their friend there and cannot tell. Each crosses towards
  * the other's platform. A reader can hold an open door of the train for another with the same right click; the one who goes through it
- * has let it hold the door, and the one who held it has {@code held_it_for_someone}. The station, the train and the figure are shared.
+ * has let it hold the door, and the one who held it has {@code held_it_for_someone} once they are across themselves. The station, the train and the figure are shared.
  * <p>
  * 0.4.815 (docs/OTHER_PLATFORM_0_4_808.md, its 0.4.815 section): before the train it stands across the line where the nearest reader
  * stands, and creeps toward the edge while unseen; each carriage that goes dark is nearer the reader's, and it stands in it; at its door,
@@ -96,10 +96,10 @@ public final class OtherPlatform {
      */
     public record Turn(int[] near,int platformCar,int platformSide,int trackCar,int trackSide,int locked){}
     public static final Turn[] TIMETABLE={
-        new Turn(new int[]{0,4},2,1,1,0,1),
+        new Turn(new int[]{0,4},2,1,0,0,1),
         new Turn(new int[]{1,3},3,0,0,1,3),
         new Turn(new int[]{2,4},1,1,4,0,2),
-        new Turn(new int[]{0,3},2,0,3,1,0),
+        new Turn(new int[]{0,3},2,0,4,0,0),
         new Turn(new int[]{1,4},1,1,4,1,3)};
     public static final String LET=PlatformTexts.LET,LONG=PlatformTexts.LONG,HELD=PlatformTexts.HELD;
 
@@ -156,7 +156,7 @@ public final class OtherPlatform {
         a.setInvisible(false);a.moveTo(b.getX()+x,b.getY()+y,b.getZ()+z,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.setDeltaMovement(Vec3.ZERO);a.gesture(gesture);
     }
     /** On the far platform with no train in: under the broken light, at the timetable, on the bench, at the edge; walking between. */
-    private static final double[][] ROUND={{-2.5,-12.5,0,0},{-3.5,-14.2,180,0},{-5.5,-14.6,0,4},{2.5,-11.6,0,0},{6.5,-13.5,90,0}};
+    private static final double[][] ROUND={{-2.5,-12.5,0,0},{-3.5,-13.6,180,0},{-5.5,-14.6,0,4},{2.5,-11.6,0,0},{6.5,-12.5,90,0}};
     /**
      * 0.4.815. On the far platform before the train, with a reader on the near one: it stands across the line from the nearest of them,
      * where they stand, and moves when they move. While nobody is looking at it, it comes a little nearer the edge.
@@ -168,6 +168,8 @@ public final class OtherPlatform {
         boolean seen=false;for(var q:group)if(looking(q,a))seen=true;
         double creep=t.getDouble("Creep");if(!seen&&creep<CREEP){creep=Math.min(CREEP,creep+CREEP_STEP);t.putDouble("Creep",creep);}
         double x=Math.max(-PlatformSite.FAR_X,Math.min(PlatformSite.FAR_X,rel(near,b).x)),z=PlatformSite.FAR_Z0+1.5+creep;
+        // Never inside the account's stand by the exit gate: in front of it.
+        if(Math.abs(x-(PlatformSite.ENDING.getX()+.5))<.9)z=Math.max(z,PlatformSite.ENDING.getZ()+1.5);
         boolean walks=Math.abs(a.getX()-b.getX()-x)>.03;
         put(a,b,x,0,z,0,walks?2:0);
         for(var q:group)if(looking(q,a)){var own=own(q);if(!own.getBoolean("Mirrored")){own.putBoolean("Mirrored",true);save(q,own);cue(q,PlatformTexts.MIRROR);}}
@@ -220,11 +222,12 @@ public final class OtherPlatform {
         return rc==0?1:rc-1;
     }
     static int carNear(double x){int c=PlatformSite.car(x);if(c>=0)return c;int best=0;for(int i=1;i<PlatformSite.CARS;i++)if(Math.abs(x-(PlatformSite.x0(i)+3.5))<Math.abs(x-(PlatformSite.x0(best)+3.5)))best=i;return best;}
-    /** Holding the door: half in the doorway beside the gap, one arm on the door, facing out. */
+    /** Holding the door: half in the doorway, on the side away from the open leaf, one arm on the door, facing out. */
     static void holding(LiteraryActor a,BlockPos b,CompoundTag t,BlockPos door){
         boolean far=door.getZ()==PlatformSite.TRAIN_FAR;
         float out=far?180:0;float yaw=t.contains("Turned")?t.getFloat("Turned"):out;
-        put(a,b,door.getX()+1.25,0,far?door.getZ()+.75:door.getZ()+.25,yaw,3);
+        // The far doors' leaves open to the east, the near doors' to the west.
+        put(a,b,door.getX()+(far?.3:.7),0,far?door.getZ()+.7:door.getZ()+.3,yaw,3);
     }
     /**
      * 0.4.815. The reader it holds the door for stands still near it: after a moment it turns round, slowly, to look at them, and stays
@@ -352,7 +355,7 @@ public final class OtherPlatform {
         if(now==PlatformSite.ELSEWHERE){save(q,own);return;}
         if(now!=was){
             if(now==PlatformSite.ON_TRACK){float h=q.getHealth();q.setHealth(Math.max(1F,h-FALL));heard(q,q.position(),SoundEvents.PLAYER_HURT,.8F,1F);
-                own.putInt("Falls",own.getInt("Falls")+1);cue(q,PlatformTexts.FELL);}
+                own.putInt("Falls",own.getInt("Falls")+1);own.putBoolean("FellSinceOffer",true);cue(q,PlatformTexts.FELL);}
             if(now==PlatformSite.ON_TRAIN)own.putBoolean("Boarded",true);
             var prev=own.contains("PX")?new Vec3(own.getDouble("PX"),own.getDouble("PY"),own.getDouble("PZ")):r;
             // Moved further than any step, run or stumble in a tick: carried or sent, and through no door.
@@ -367,12 +370,21 @@ public final class OtherPlatform {
         if(now==PlatformSite.ON_TRAIN&&q.getStringUUID().equals(t.getString("HeldFor"))&&PlatformSite.car(r.x)>=0&&PlatformSite.car(r.x)!=t.getInt("HeldCar"))letGo(t,q);
         if(now==PlatformSite.ON_TRAIN&&!own.getBoolean("Ready")){
             own.putInt("TrainTicks",own.getInt("TrainTicks")+1);
-            if(!own.getBoolean("Offered")&&t.getString("HeldFor").isEmpty()&&(own.getInt("TrainTicks")>=OFFER||own.getInt("Falls")>0)&&!farOccupied(q.server,b)){
+            // Once a reader has gone through the door it held, it is gone for everyone: no more offers.
+            if(!own.getBoolean("Offered")&&!t.getBoolean("Gone")&&t.getString("HeldFor").isEmpty()&&(own.getInt("TrainTicks")>=OFFER||own.getBoolean("FellSinceOffer"))&&!farOccupied(q.server,b)){
                 int car=PlatformSite.car(r.x);if(car>=0){var door=needed(own,car);
                     t.putString("HeldFor",q.getStringUUID());t.putLong("HeldDoor",door.asLong());t.putInt("HeldCar",PlatformSite.car(door.getX()+.5));t.remove("Turned");t.putInt("Still",0);t.remove("SX");
-                    own.putBoolean("Offered",true);cue(q,PlatformTexts.HOLDING);}}
+                    own.putBoolean("Offered",true);own.remove("FellSinceOffer");cue(q,PlatformTexts.HOLDING);}}
+            // By a door another reader holds: told so, once each time they come up to it.
+            if(heldNear(q,b,t)){if(!own.getBoolean("SawHeld")){own.putBoolean("SawHeld",true);cue(q,PlatformTexts.HELD_FOR_YOU);}}else own.remove("SawHeld");
         }
         own.putInt("Side",now);own.putDouble("PX",r.x);own.putDouble("PY",r.y);own.putDouble("PZ",r.z);save(q,own);
+    }
+    /** Whether a reader stands within reach of a door another reader is holding. */
+    static boolean heldNear(ServerPlayer q,BlockPos b,CompoundTag t){
+        var list=t.getList("Holds",Tag.TAG_COMPOUND);
+        for(int i=0;i<list.size();i++){var h=list.getCompound(i);if(!h.getUUID("Holder").equals(q.getUUID())&&q.position().distanceTo(Vec3.atBottomCenterOf(b.offset(BlockPos.of(h.getLong("Door")))))<=REACH)return true;}
+        return false;
     }
     /** Further than a reader goes on foot in a tick, falling and stumbling included. */
     public static final double MOVED=4;
@@ -386,19 +398,19 @@ public final class OtherPlatform {
     }
     /**
      * The figure's offer kept only while its reader is in the station, alive and still crossing. One who goes (out, dead, logged off)
-     * releases it, and the offer can come to them again once they are back on the train long enough.
+     * releases it, and the offer can come to them again once they are back on the train long enough. Their falls stay in their account.
      */
     static void stale(MinecraftServer s,CompoundTag t,List<ServerPlayer> group){
         var id=t.getString("HeldFor");if(id.isEmpty())return;
         for(var q:group)if(q.getStringUUID().equals(id)&&q.isAlive()&&!own(q).getBoolean("Ready"))return;
         t.putString("HeldFor","");
         try{var who=UUID.fromString(id);var d=LabyrinthData.get(s);var own=LiteraryVignettes.personal(d,who,PLACE);
-            if(!own.getBoolean("Ready")){own.putBoolean("Offered",false);own.putInt("TrainTicks",0);own.putInt("Falls",0);LiteraryVignettes.save(d,who,PLACE,own);}}
+            if(!own.getBoolean("Ready")){own.putBoolean("Offered",false);own.putInt("TrainTicks",0);LiteraryVignettes.save(d,who,PLACE,own);}}
         catch(IllegalArgumentException ignored){}
     }
     static void letGo(CompoundTag t,ServerPlayer q){t.putString("HeldFor","");t.remove("Turned");cue(q,PlatformTexts.LET_GO);}
-    /** Whether anybody stands on the far platform: then no figure is made. */
-    static boolean farOccupied(MinecraftServer s,BlockPos b){for(var q:group(s,b))if(PlatformSite.side(rel(q,b))==PlatformSite.FAR)return true;return false;}
+    /** Whether anybody still crossing stands on the far platform: then no figure is made. One who is across does not count. */
+    static boolean farOccupied(MinecraftServer s,BlockPos b){for(var q:group(s,b))if(PlatformSite.side(rel(q,b))==PlatformSite.FAR&&!own(q).getBoolean("Ready"))return true;return false;}
     /** A reader out on the platform they were crossing to: which door they came through says which ending. */
     static void crossed(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q,CompoundTag own,@Nullable BlockPos door){
         if(door!=null&&q.getStringUUID().equals(t.getString("HeldFor"))&&door.equals(BlockPos.of(t.getLong("HeldDoor")))){
@@ -411,9 +423,13 @@ public final class OtherPlatform {
             cue(q,PlatformTexts.THROUGH);mark(q,own,LET);return;
         }
         var by=door==null?null:holder(q.server,t,door);
-        if(by!=null&&by!=q){own.putString("Helper",by.getGameProfile().getName());mark(q,own,LET);
-            var theirs=own(by);if(!theirs.getBoolean("Ready")){theirs.putString("HeldFor",q.getGameProfile().getName());mark(by,theirs,HELD);save(by,theirs);}
-            cue(by,PlatformTexts.HELD_FOR_YOU);return;}
+        // One who held a door for someone has held it for someone, however they come across themselves.
+        boolean held=!own.getString("HeldFor").isEmpty();
+        if(by!=null&&by!=q){own.putString("Helper",by.getGameProfile().getName());mark(q,own,held?HELD:LET);
+            // The holder is told; their own ending waits until they are across too.
+            var theirs=own(by);if(!theirs.getBoolean("Ready")){theirs.putString("HeldFor",q.getGameProfile().getName());save(by,theirs);}
+            cue(by,PlatformTexts.PASSED);return;}
+        if(held){mark(q,own,HELD);return;}
         // 0.4.815: it offered and they went another way: it is standing where they came down, watching them go.
         if(own.getBoolean("Offered")&&own.contains("StartX")){t.putString("Behind",q.getStringUUID());t.putDouble("BehindX",own.getDouble("StartX"));t.putDouble("BehindZ",own.getDouble("StartZ"));t.putInt("BehindFor",BEHIND);}
         mark(q,own,LONG);
@@ -437,6 +453,7 @@ public final class OtherPlatform {
      */
     static boolean behind(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
         var id=t.getString("Behind");if(id.isEmpty())return false;
+        if(t.getBoolean("Gone")){t.remove("Behind");return false;}
         int left=t.getInt("BehindFor")-1;t.putInt("BehindFor",left);
         ServerPlayer q=null;for(var g:group)if(g.getStringUUID().equals(id))q=g;
         boolean others=false;for(var g:group)if(!g.getStringUUID().equals(id)&&!own(g).getBoolean("Ready"))others=true;
@@ -451,7 +468,9 @@ public final class OtherPlatform {
     // ------------------------------------------------------------------------------------------------ hands
     /** A hand on something of the station's; true when it was the station's to answer. */
     public static boolean click(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own){
-        if(rel.equals(PlatformSite.TIMETABLE)){cue(p,PlatformTexts.TIMETABLE);return true;}
+        if(rel.equals(PlatformSite.TIMETABLE)){LiteraryVignettes.open(p,PLACE,own,"Timetable",PlatformTexts.timetable(),b.offset(rel));return true;}
+        // The two account boards, before the reader's own is ready or when it is the other one (a ready reader's own opens before this).
+        if(rel.equals(PlatformSite.ENDING)||rel.equals(PlatformSite.NEAR_ENDING)){cue(p,rel.equals(account(own))?PlatformTexts.NOT_YET:PlatformTexts.NOT_YOURS);return true;}
         if(PlatformSite.LADDERS.contains(rel)||PlatformSite.LADDERS.contains(rel.below())){cue(p,PlatformTexts.LADDER);return false;}
         return false;
     }
