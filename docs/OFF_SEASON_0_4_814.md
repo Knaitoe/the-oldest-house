@@ -83,3 +83,16 @@ A quiet night ends it. In the morning the bill is on the hall table, and it is t
 always behind; the milk; the view from above; the whistle into the sea; the whistle blown; the spare bed stripped; one reader waking
 the other. Also the shared sweeps (`GroupSweepTests`, `CastConductTests`, `TogetherConductTests`). The group sweep's party check now
 counts only readers who fit in the first copy, since this is the first house for two.
+
+## 2026-12-15: review fixes
+
+- A hand on a fitting or window with the whistle held no longer also blows it (the client falls through to item use).
+- The room is chosen again on every arrival, so a room kept from an earlier stay never makes two readers share one.
+- A shake before the night is decided now only drops the night (the reader is awake again and can lie down later). Only a shake in the
+  view from above gives `woken_in_time`, and that outcome now ranks above the whistle in the sea.
+- A sleeper can also be woken with a hand on the bed they lie in, or on the thing astride them. The other reader gets a line and hears
+  the bed creak while the view from above lasts.
+- A reader can lie down after twenty seconds up in their own room (not five seconds anywhere in the house).
+- A night in progress is dropped when the reader comes back in or logs back on.
+- The morning lights the window; a stripped spare bed is found made up again. The hall's front wall is the house's own paper and boards.
+  A little light along the water's edge.

@@ -13,8 +13,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.*;
 
 /**
@@ -49,6 +52,8 @@ public final class OffSeasonTests {
     }
     /** Standing in the middle of room A, facing the window (north) or the door (south). */
     private static void stand(LiteraryTests.Fixture f,ServerPlayer p,boolean toWindow){f.at(p,P,-5.5,0,-13.5);p.setYRot(toWindow?180:0);p.setYHeadRot(p.getYRot());p.setXRot(0);}
+    /** The held item used, as the game sends it after a block click that did not answer on the reader's side. */
+    private static void use(ServerPlayer p){NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickItem(p,InteractionHand.MAIN_HAND));}
     private static void nextSign(ServerPlayer p,int signs){OffSeason.edit(p,o->{o.putInt("Signs",signs);o.putInt("SignClock",(signs==0?OffSeason.FIRST_SIGN:OffSeason.SIGN_GAP)-1);});}
 
     @AfterBatch(batch="off_season_wired") public static void done0(ServerLevel l){close();}
@@ -61,6 +66,13 @@ public final class OffSeasonTests {
     @AfterBatch(batch="off_season_two") public static void done7(ServerLevel l){close();}
     @AfterBatch(batch="off_season_presence") public static void done8(ServerLevel l){close();}
     @AfterBatch(batch="off_season_nothing") public static void done9(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_touch") public static void done10(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_rooms") public static void done11(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_early") public static void done12(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_astride") public static void done13(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_bedside") public static void done14(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_return") public static void done15(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_tired") public static void done16(ServerLevel l){close();}
 
     /** The place, its diary and its bill, its door, its party and the depth it is dealt from; the night's order. */
     @GameTest(template="empty",batch="off_season_wired",timeoutTicks=400)
@@ -103,6 +115,7 @@ public final class OffSeasonTests {
             h.assertTrue(OffSeasonBlock.is(at(f,GuestSite.SOURCE),OffSeasonBlock.Kind.HALL_TABLE)&&stage(f,GuestSite.ENDING)==0,"the diary out, no bill yet");
             h.assertTrue(OffSeason.landlady(f.level(P),f.base(P))!=null,"Mrs. Penrose in the hall");
             for(var r:GuestSite.ROOMS)h.assertTrue(at(f,r.doorway()).is(net.minecraft.world.level.block.Blocks.SPRUCE_DOOR)&&GuestSite.open(f.level(P),f.base(P),r),"an open door to room "+r.n());
+            for(var c:List.of(new BlockPos(-2,1,0),new BlockPos(2,1,0),new BlockPos(0,-1,0)))h.assertFalse(at(f,c).is(Blocks.BLACK_CONCRETE),"the hall's front wall and doorstep are the house's own at "+c);
             var q=f.player("off_built2",P);h.assertTrue(f.own(q,P).getInt("Room")==1,"the second reader across the corridor");
         }));
     }
@@ -124,6 +137,7 @@ public final class OffSeasonTests {
                 h.assertTrue(!p[0].isSleeping()&&own.getInt("Fed")==0&&own.getBoolean("MilkSaved"),"a quiet night, the milk drunk");
                 h.assertTrue(own.getInt("Milk")==OffSeason.EMPTY&&stage(f,room(f,p[0]).nightstand())==OffSeason.EMPTY,"an empty glass");
                 h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(OffSeasonTexts.NEVER)&&stage(f,GuestSite.ENDING)==2,"the bill on the hall table");
+                h.assertTrue(at(f,room(f,p[0]).window().get(0).north()).is(Blocks.LIGHT),"morning outside the window");
                 h.assertFalse(OffSeason.lieDown(p[0],f.base(P),room(f,p[0]),own),"no more nights");}));
     }
 
@@ -191,7 +205,8 @@ public final class OffSeasonTests {
         built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_bare",P);var r=room(f,p[0]);OffSeason.edit(p[0],o->o.putInt("Milk",OffSeason.EMPTY));
                 f.click(p[0],P,r.spare());h.assertTrue(f.own(p[0],P).getBoolean("Stripped")&&stage(f,r.spare())==2&&stage(f,r.spareFoot())==3,"bare ticking");
                 toBed(h,f,p[0]);}).thenIdle(NIGHT)
-            .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getInt("Fed")==0&&own.getBoolean("StrippedNight")&&own.getBoolean("Ready")&&own.getString("Outcome").equals(OffSeasonTexts.NEVER),"a quiet night: "+own);}));
+            .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getInt("Fed")==0&&own.getBoolean("StrippedNight")&&own.getBoolean("Ready")&&own.getString("Outcome").equals(OffSeasonTexts.NEVER),"a quiet night: "+own);
+                h.assertTrue(stage(f,room(f,p[0]).spare())==0,"in the morning the spare bed is made up again");}));
     }
 
     /** Two readers, a room each; one shakes the other out of the view from above, and the sleeper is spared. */
@@ -236,5 +251,96 @@ public final class OffSeasonTests {
                 h.assertTrue(a!=null&&a.gesture()==OffSeason.PERCH&&f.own(p[0],P).getInt("Glimpse")>0,"somebody on the edge of the spare bed behind them");
                 f.look(p[0],a.blockPosition().above());}).thenIdle(3)
             .thenExecute(()->h.assertTrue(OffSeason.figure(f.level(P),f.base(P),room(f,p[0]))==null&&f.own(p[0],P).getInt("Glimpse")==0,"turned round, nobody there")));
+    }
+
+    /** A hand on the spare bed with the whistle held strips the bed and does not also blow the whistle; blown on its own, it calls. */
+    @GameTest(template="empty",batch="off_season_touch",timeoutTicks=2000)
+    public static void aHandOnAFittingDoesNotBlowTheWhistle(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_touch",P);var r=room(f,p[0]);
+                p[0].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(OffSeasonRegistry.WHISTLE.get()));
+                f.click(p[0],P,r.spare());use(p[0]);
+                h.assertTrue(f.own(p[0],P).getBoolean("Stripped")&&!f.own(p[0],P).getBoolean("Called"),"the spare bed stripped, the whistle not blown");}).thenIdle(5)
+            .thenExecute(()->{use(p[0]);h.assertTrue(f.own(p[0],P).getBoolean("Called"),"blown on its own, it is called");}));
+    }
+
+    /** A room kept from an earlier stay goes to whoever is in it now: two readers never share a room. */
+    @GameTest(template="empty",batch="off_season_rooms",timeoutTicks=2000)
+    public static void aStaleRoomGoesToWhoeverIsInIt(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{var a=f.player("off_stale_a",P);var c=f.player("off_stale_b",P);
+            h.assertTrue(f.own(a,P).getInt("Room")==0&&f.own(c,P).getInt("Room")==1,"a room each");
+            OffSeason.edit(c,o->o.putInt("Room",0));f.arrive(c,P);
+            h.assertTrue(f.own(c,P).getInt("Room")==1,"room A is taken, so the second reader is across the corridor again");
+            OffSeason.edit(a,o->o.putInt("Room",1));OffSeason.edit(c,o->o.putInt("Room",1));f.arrive(a,P);f.arrive(c,P);
+            h.assertTrue(f.own(a,P).getInt("Room")!=f.own(c,P).getInt("Room"),"both stale on the same room, and still a room each");}));
+    }
+
+    /** Shaken before the night is decided: awake again with no night had, nothing in the room as if it had come, and bed still to go to. */
+    @GameTest(template="empty",batch="off_season_early",timeoutTicks=2000)
+    public static void aShakeBeforeTheNightIsDecidedOnlyWakesThem(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_early_sleeper",P);p[1]=f.player("off_early_friend",P);
+                OffSeason.edit(p[0],o->o.putInt("Milk",OffSeason.EMPTY));toBed(h,f,p[0]);
+                h.assertTrue(OffSeason.shake(p[1],p[0]),"shaken");
+                var own=f.own(p[0],P);var r=room(f,p[0]);
+                h.assertTrue(!own.getBoolean("Ready")&&own.getInt("Lying")==0&&own.getString("WokenBy").isEmpty()&&!p[0].isSleeping(),"awake, and no night had: "+own);
+                h.assertTrue(stage(f,r.spare())==0&&!OffSeasonBlock.is(at(f,r.sheet()),OffSeasonBlock.Kind.SHEET),"the spare bed as it was");
+                h.assertTrue(f.own(p[1],P).getString("Woke").isEmpty(),"nothing was sitting on them");}).thenIdle(OffSeason.DECIDE+10)
+            .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(!OffSeason.watching(own)&&!own.getBoolean("Ready"),"the night never came");
+                toBed(h,f,p[0]);}));
+    }
+
+    /**
+     * A hand on the thing astride a sleeper shakes the sleeper. A reader who blew the whistle and then threw it, shaken out of the view
+     * from above, was woken in time: the account does not also say that nothing came.
+     */
+    @GameTest(template="empty",batch="off_season_astride",timeoutTicks=3000)
+    public static void aHandOnTheThingWakesTheSleeperUnderIt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_astride_sleeper",P);p[1]=f.player("off_astride_friend",P);
+                OffSeason.edit(p[0],o->{o.putInt("Milk",OffSeason.EMPTY);o.putBoolean("Called",true);o.putBoolean("CalledSeen",true);o.putBoolean("Blew",true);o.putBoolean("Thrown",true);});
+                toBed(h,f,p[0]);}).thenIdle(OffSeason.DECIDE+10)
+            .thenExecute(()->{h.assertTrue(OffSeason.watching(f.own(p[0],P)),"called, so it feeds");
+                var a=OffSeason.figure(f.level(P),f.base(P),room(f,p[0]));h.assertTrue(a!=null&&a.gesture()==OffSeason.ASTRIDE,"the thing on their chest");
+                var e=new PlayerInteractEvent.EntityInteract(p[1],InteractionHand.MAIN_HAND,a);NeoForge.EVENT_BUS.post(e);
+                h.assertTrue(e.isCanceled(),"a hand on it is taken");}).thenIdle(3)
+            .thenExecute(()->{var own=f.own(p[0],P);
+                h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(OffSeasonTexts.WOKEN)&&!own.getBoolean("Saw"),"woken in time: "+own.getString("Outcome"));
+                h.assertTrue(f.own(p[1],P).getString("Woke").equals("off_astride_sleeper"),"the friend remembers it");
+                var account=text(LiteraryTexts.ending("off_astride_sleeper",P,own));h.assertFalse(account.contains("nothing came"),"the account: "+account);}));
+    }
+
+    /** A hand on the bed somebody is asleep in, from another room's reader, shakes them out of the view from above. */
+    @GameTest(template="empty",batch="off_season_bedside",timeoutTicks=3000)
+    public static void aHandOnTheSleepersBedWakesThem(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_bed_sleeper",P);p[1]=f.player("off_bed_friend",P);
+                OffSeason.edit(p[0],o->o.putInt("Milk",OffSeason.EMPTY));toBed(h,f,p[0]);}).thenIdle(OffSeason.DECIDE+10)
+            .thenExecute(()->{h.assertTrue(OffSeason.watching(f.own(p[0],P)),"watching from above");f.click(p[1],P,room(f,p[0]).bedFoot());}).thenIdle(3)
+            .thenExecute(()->{var own=f.own(p[0],P);
+                h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(OffSeasonTexts.WOKEN)&&!p[0].isSleeping(),"woken in time: "+own.getString("Outcome"));
+                h.assertTrue(f.own(p[1],P).getString("Woke").equals("off_bed_sleeper"),"the friend remembers it");}));
+    }
+
+    /** A reader who comes back into the house in the middle of the view from above has that night dropped, and is not put out. */
+    @GameTest(template="empty",batch="off_season_return",timeoutTicks=3000)
+    public static void theNightIsDroppedForAReaderWhoComesBackFromIt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_return",P);OffSeason.edit(p[0],o->o.putInt("Milk",OffSeason.EMPTY));toBed(h,f,p[0]);}).thenIdle(OffSeason.DECIDE+10)
+            .thenExecute(()->{h.assertTrue(OffSeason.watching(f.own(p[0],P)),"watching from above");f.arrive(p[0],P);
+                var own=f.own(p[0],P);h.assertTrue(!OffSeason.watching(own)&&own.getInt("Lying")==0&&own.getInt("Fed")==0&&!p[0].isSleeping(),"the night dropped: "+own);}).thenIdle(OffSeason.WATCH+OffSeason.FADE_OUT+10)
+            .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(!own.getBoolean("Saw")&&!OffSeason.watching(own),"not put out of the story");}));
+    }
+
+    /** Straight in and straight to bed: not tired yet. Time counts only in the reader's own room. */
+    @GameTest(template="empty",batch="off_season_tired",timeoutTicks=2000)
+    public static void aReaderCannotSleepTheMomentTheyArrive(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("off_tired",P)).thenIdle(10)
+            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getInt("Awake")==0,"the hall does not count");
+                f.click(p[0],P,room(f,p[0]).bed());h.assertTrue(!p[0].isSleeping()&&f.own(p[0],P).getInt("Lying")==0,"not tired yet");
+                stand(f,p[0],true);}).thenIdle(10)
+            .thenExecute(()->h.assertTrue(f.own(p[0],P).getInt("Awake")>=5,"time in their own room counts")));
     }
 }
