@@ -73,6 +73,7 @@ public final class OffSeasonTests {
     @AfterBatch(batch="off_season_bedside") public static void done14(ServerLevel l){close();}
     @AfterBatch(batch="off_season_return") public static void done15(ServerLevel l){close();}
     @AfterBatch(batch="off_season_tired") public static void done16(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_materials") public static void done17(ServerLevel l){close();}
 
     /** The place, its diary and its bill, its door, its party and the depth it is dealt from; the night's order. */
     @GameTest(template="empty",batch="off_season_wired",timeoutTicks=400)
@@ -109,12 +110,12 @@ public final class OffSeasonTests {
                 h.assertTrue(OffSeasonBlock.is(at(f,r.bed()),OffSeasonBlock.Kind.BED)&&OffSeasonBlock.is(at(f,r.spare()),OffSeasonBlock.Kind.BED),"two beds in room "+r.n());
                 h.assertTrue(stage(f,r.spare())==0&&stage(f,r.spareFoot())==1,"the spare bed made up in room "+r.n());
                 h.assertTrue(OffSeasonBlock.is(at(f,r.dresser()),OffSeasonBlock.Kind.DRESSER)&&OffSeasonBlock.is(at(f,r.washstand()),OffSeasonBlock.Kind.WASHSTAND),"dresser and washstand in room "+r.n());
-                for(var w:r.window())h.assertTrue(at(f,w).is(net.minecraft.world.level.block.Blocks.GLASS_PANE),"glass in the window at "+w);
+                for(var w:r.window())h.assertTrue(OffSeasonBlock.is(at(f,w),OffSeasonBlock.Kind.WINDOW),"a sash window at "+w);
             }
             h.assertTrue(stage(f,GuestSite.ROOMS.get(0).nightstand())==OffSeason.FULL,"the glass on the nightstand");
             h.assertTrue(OffSeasonBlock.is(at(f,GuestSite.SOURCE),OffSeasonBlock.Kind.HALL_TABLE)&&stage(f,GuestSite.ENDING)==0,"the diary out, no bill yet");
             h.assertTrue(OffSeason.landlady(f.level(P),f.base(P))!=null,"Mrs. Penrose in the hall");
-            for(var r:GuestSite.ROOMS)h.assertTrue(at(f,r.doorway()).is(net.minecraft.world.level.block.Blocks.SPRUCE_DOOR)&&GuestSite.open(f.level(P),f.base(P),r),"an open door to room "+r.n());
+            for(var r:GuestSite.ROOMS)h.assertTrue(at(f,r.doorway()).is((r.n()==0?OffSeasonRegistry.DOOR_1:OffSeasonRegistry.DOOR_2).get())&&GuestSite.open(f.level(P),f.base(P),r),"an open door to room "+r.n());
             for(var c:List.of(new BlockPos(-2,1,0),new BlockPos(2,1,0),new BlockPos(0,-1,0)))h.assertFalse(at(f,c).is(Blocks.BLACK_CONCRETE),"the hall's front wall and doorstep are the house's own at "+c);
             var q=f.player("off_built2",P);h.assertTrue(f.own(q,P).getInt("Room")==1,"the second reader across the corridor");
         }));
@@ -177,10 +178,12 @@ public final class OffSeasonTests {
                 var inv=p[0].getInventory();int slot=inv.findSlotMatchingItem(new ItemStack(OffSeasonRegistry.WHISTLE.get()));var w=inv.getItem(slot);inv.setItem(slot,ItemStack.EMPTY);p[0].setItemInHand(InteractionHand.MAIN_HAND,w);
                 f.click(p[0],P,r.window().get(1));
                 h.assertTrue(f.own(p[0],P).getBoolean("Thrown")&&p[0].getMainHandItem().isEmpty(),"out of the window");
+                h.assertTrue(stage(f,r.window().get(1))==1&&stage(f,r.window().get(4))==3&&stage(f,r.window().get(0))==0,"its lower sash pushed up");
                 OffSeason.edit(p[0],o->o.putInt("Milk",OffSeason.EMPTY));toBed(h,f,p[0]);}).thenIdle(NIGHT)
             .thenExecute(()->{var own=f.own(p[0],P);
                 h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(OffSeasonTexts.THREW)&&own.getInt("Fed")==0,"threw it into the sea: "+own.getString("Outcome"));
                 h.assertTrue(stage(f,GuestSite.ENDING)==2,"the bill on the hall table");
+                for(var c:GuestSite.WET)h.assertTrue(OffSeasonBlock.is(at(f,c),OffSeasonBlock.Kind.WET_SAND),"wet sand on the boards in the morning at "+c);
                 var account=text(LiteraryTexts.ending("off_throw",P,own));h.assertTrue(account.contains("sea"),"the account: "+account);}));
     }
 
@@ -342,5 +345,34 @@ public final class OffSeasonTests {
                 f.click(p[0],P,room(f,p[0]).bed());h.assertTrue(!p[0].isSleeping()&&f.own(p[0],P).getInt("Lying")==0,"not tired yet");
                 stand(f,p[0],true);}).thenIdle(10)
             .thenExecute(()->h.assertTrue(f.own(p[0],P).getInt("Awake")>=5,"time in their own room counts")));
+    }
+
+    /**
+     * Gull House in its own materials: paper over a dado, lino in the hall, the runner down the corridor, the ceiling; its own numbered
+     * doors, sash windows, pendants, front and back doors; the sea line, the surf and the sea wall. Nothing of the Cold Room's and none of
+     * the stand-ins are left anywhere in the house.
+     */
+    @GameTest(template="empty",batch="off_season_materials",timeoutTicks=2000)
+    public static void theHouseIsBuiltOfItsOwnMaterials(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            var l=f.level(P);var b=f.base(P);
+            java.util.function.BiPredicate<BlockPos,String> is=(c,m)->at(f,c).is(OffSeasonRegistry.material(m));
+            h.assertTrue(is.test(new BlockPos(0,-1,-3),"lino")&&is.test(new BlockPos(0,-1,-8),"runner")&&is.test(new BlockPos(0,-1,-7),"boards")&&is.test(new BlockPos(-5,-1,-13),"boards"),"lino in the hall, the runner down the corridor, boards in the rooms");
+            h.assertTrue(is.test(new BlockPos(-10,1,-13),"paper")&&is.test(new BlockPos(-4,1,-3),"hall_paper")&&is.test(new BlockPos(-2,1,0),"hall_paper")&&is.test(new BlockPos(-4,0,-3),"dado")&&is.test(new BlockPos(0,3,-3),"ceiling"),"paper over a dado, the hall's paper on the front wall, the ceiling");
+            h.assertTrue(is.test(new BlockPos(0,-1,GuestSite.NORTH),"horizon")&&is.test(new BlockPos(0,-4,-25),"surf")&&is.test(new BlockPos(0,-3,-17),"sea_wall")&&is.test(new BlockPos(0,-4,-18),"shingle"),"the sea line, the surf, the sea wall and the shingle");
+            for(var r:GuestSite.ROOMS){
+                h.assertTrue(at(f,r.doorway()).is((r.n()==0?OffSeasonRegistry.DOOR_1:OffSeasonRegistry.DOOR_2).get())&&at(f,r.doorway().above()).is((r.n()==0?OffSeasonRegistry.DOOR_1:OffSeasonRegistry.DOOR_2).get()),"room "+r.n()+"'s own numbered door");
+                for(var w:r.window())h.assertTrue(OffSeasonBlock.is(at(f,w),OffSeasonBlock.Kind.WINDOW)&&stage(f,w)==(w.getY()==1?0:2),"a sash shut at "+w);
+                h.assertTrue(OffSeasonBlock.is(at(f,r.washstand().above()),OffSeasonBlock.Kind.MIRROR),"a mirror over the washstand in room "+r.n());
+            }
+            for(var c:List.of(new BlockPos(0,2,-3),new BlockPos(-6,2,-8),new BlockPos(6,2,-8)))h.assertTrue(OffSeasonBlock.is(at(f,c),OffSeasonBlock.Kind.PENDANT)&&at(f,c).getLightEmission(l,b.offset(c))==12,"a pendant lit at "+c);
+            h.assertTrue(at(f,new BlockPos(-3,0,-5)).is(OffSeasonRegistry.TREADS.get())&&at(f,new BlockPos(0,0,1)).is(OffSeasonRegistry.FRONT_DOOR.get()),"the stair in the hall, and the front door");
+            h.assertTrue((f.data().door(OnwardDoors.id(P))!=null||OnwardDoors.install(l,b,P))&&at(f,GuestSite.ONWARD).is(OffSeasonRegistry.BACK_DOOR.get()),"the back door is the way on");
+            var borrowed=new HashSet<net.minecraft.world.level.block.Block>(List.of(Blocks.GLASS_PANE,Blocks.LANTERN,Blocks.SPRUCE_DOOR,Blocks.STONE_BRICKS,Blocks.SAND,ColdRegistry.TREADS.get(),ColdRegistry.FITTING.get()));
+            for(var m:ColdRegistry.MATERIAL_NAMES)borrowed.add(ColdRegistry.material(m));
+            for(var c:BlockPos.betweenClosed(b.offset(GuestSite.WEST,GuestSite.BOTTOM,GuestSite.NORTH),b.offset(GuestSite.EAST,GuestSite.TOP,GuestSite.SOUTH)))
+                if(borrowed.contains(l.getBlockState(c).getBlock()))h.fail("borrowed at "+c.subtract(b)+": "+l.getBlockState(c));
+        }));
     }
 }
