@@ -21,7 +21,9 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -121,16 +123,28 @@ public final class Tether {
         boolean clipped=own.getBoolean("Clipped");own.putLong("OpenAt",clipped?l.getGameTime()+OUTER_OPENS:Long.MAX_VALUE);
         if(!clipped)p.displayClientMessage(net.minecraft.network.chat.Component.literal(TetherTexts.CLIP_ON),true);
     }
-    /** A hand on the airlock's ring, committed and not yet clipped on: the line is fast and the outer hatch cycles. */
+    /** A hand on the airlock's ring, committed and not yet clipped on: the line is fast and the outer hatch cycles. Once clipped on, a
+     * hand on it tugs the line (the checklist's "Check the line"). No sound: the helmet lets nothing in but the breathing. */
     static boolean clipOn(ServerPlayer p){
-        var own=own(p);if(!own.getBoolean("Committed")||own.getBoolean("Completed")||own.getBoolean("Clipped")||own.getInt("Beat")!=2)return false;
+        var own=own(p);if(!own.getBoolean("Committed")||own.getBoolean("Completed")||own.getInt("Beat")!=2)return false;
+        if(own.getBoolean("Clipped")){p.displayClientMessage(net.minecraft.network.chat.Component.literal(TetherTexts.TUG),true);return true;}
         var l=p.serverLevel();own.putBoolean("Clipped",true);own.putLong("OpenAt",l.getGameTime()+OUTER_OPENS);save(p,own);
-        l.playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.CHAIN_PLACE,net.minecraft.sounds.SoundSource.PLAYERS,.8F,1.4F);
         p.displayClientMessage(net.minecraft.network.chat.Component.literal(TetherTexts.CLIPPED),true);return true;
     }
 
-    /** A hand on one of the station's fittings (TetherBlock); true when it is answered. */
-    public static boolean use(ServerPlayer p,BlockPos pos,BlockState s){return TetherBlock.is(s,TetherBlock.Kind.CLIP)?useLine(p,pos):useHatch(p,pos)||farHatch(p,pos);}
+    /** A hand on one of the station's fittings (TetherBlock); true when it is answered. The east rail by the far hatch takes the second
+     * line as the clip on the west rail does. */
+    public static boolean use(ServerPlayer p,BlockPos pos,BlockState s){
+        return TetherBlock.is(s,TetherBlock.Kind.CLIP)||TetherBlock.is(s,TetherBlock.Kind.RAIL)?useLine(p,pos):useHatch(p,pos)||seal(p,pos,s)||farHatch(p,pos);
+    }
+    /** The checklist's "Check the seal": a hand on either of the airlock's hatches, shut, once committed and before the walk ends. */
+    public static boolean seal(ServerPlayer p,BlockPos pos,BlockState s){
+        if(!inside(p)||!TetherBlock.is(s,TetherBlock.Kind.HATCH)&&!TetherBlock.is(s,TetherBlock.Kind.HATCH_TOP))return false;
+        var b=LiteraryVignettes.base(p,PLACE);if(b==null)return false;var rel=pos.subtract(b);
+        boolean airlock=rel.getX()==0&&(rel.getY()==0||rel.getY()==1)&&(rel.getZ()==TetherSite.INNER_HATCH.getZ()||rel.getZ()==TetherSite.OUTER_HATCH.getZ());
+        var own=own(p);if(!airlock||!own.getBoolean("Committed")||own.getBoolean("Completed")||own.getInt("Beat")!=2)return false;
+        p.displayClientMessage(net.minecraft.network.chat.Component.literal(TetherTexts.SEAL),true);return true;
+    }
     /**
      * A hand on the airlock's inner hatch, before the reader has gone through: they are in the airlock, facing the outer hatch, with the
      * inner hatch shut behind them; they are committed, on beat two, and the outer hatch opens {@link #OUTER_OPENS} ticks later.
@@ -152,7 +166,8 @@ public final class Tether {
     public static boolean useLine(ServerPlayer p,BlockPos pos){
         if(!inside(p))return false;var b=LiteraryVignettes.base(p,PLACE);if(b==null)return false;var rel=pos.subtract(b);
         if(rel.equals(TetherSite.AIRLOCK_CLIP))return clipOn(p);
-        // 0.4.811: the clip on either rail (the owner: "Tether doesn't seem to complete properly"; there was one, on the west rail).
+        // 0.4.811: the clip on either rail (the owner: "Tether doesn't seem to complete properly"; there was one, on the west rail). The east
+        // rail there is a plain rail now, so only one line is seen to run out, but a hand on it still takes the line.
         if(rel.getZ()!=TetherSite.SECOND_CLIP.getZ()||rel.getY()!=0||rel.getX()!=TetherSite.RAIL_X&&rel.getX()!=TetherSite.RAIL_EAST_X)return false;
         return takeLine(p,b);
     }
@@ -164,6 +179,8 @@ public final class Tether {
     }
     private static boolean takeLine(ServerPlayer p,BlockPos b){
         var own=own(p);if(!own.getBoolean("Committed")||own.getBoolean("Completed")||own.getInt("Beat")!=3)return false;
+        // The dread beat: the line is not taken until the reader has looked out along it to the door-shaped gap.
+        if(!own.getBoolean("SawGap")){p.displayClientMessage(net.minecraft.network.chat.Component.literal(TetherTexts.LOOK),true);return true;}
         own.putInt("Beat",4);own.putString("Suit",TetherSuit.pick(p.server,p,p.getRandom()).encode());
         reel(p,b,own);return true;
     }
@@ -226,9 +243,9 @@ public final class Tether {
         var a=suitIn(p.server,own);if(a!=null)a.discard();own.remove("SuitActor");save(p,own);
     }
     /** A reader gone from the game: their reel is forgotten, so they see it from its start when they are back. */
-    public static void forget(ServerPlayer p){stop(p);SENT.remove(p.getUUID());}
+    public static void forget(ServerPlayer p){stop(p);SENT.remove(p.getUUID());GAZE.remove(p.getUUID());}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p)forget(p);}
-    @SubscribeEvent public static void stopped(ServerStoppedEvent e){REELS.clear();SENT.clear();}
+    @SubscribeEvent public static void stopped(ServerStoppedEvent e){REELS.clear();SENT.clear();GAZE.clear();}
 
     /** What each reader's client was last told (network.TetherPayload), as beat, commitment, the reel's start and the suit; in memory. */
     static final Map<UUID,String> SENT=new HashMap<>();
@@ -256,8 +273,28 @@ public final class Tether {
         // The walk ends at the far hatch: the second tether's beat.
         if(own.getInt("Beat")==2&&p.getZ()-b.getZ()<=TetherSite.WALK_ENDS_Z){own.putInt("Beat",3);own.putBoolean("ToldLine",true);save(p,own);
             p.displayClientMessage(net.minecraft.network.chat.Component.literal(TetherTexts.FAR_HATCH),true);}
+        if(own.getInt("Beat")==2&&!own.getBoolean("Washer")&&p.getZ()-b.getZ()<=TetherSite.WASHER_Z){own.putBoolean("Washer",true);save(p,own);washer(p,b);}
+        if(own.getInt("Beat")==3&&!own.getBoolean("SawGap"))gaze(p,own);
         if(reeling){reelTick(p,b,own);return;}
         hold(p,b);
+    }
+
+    /** In memory: how many ticks running each reader on the second tether's beat has looked out toward the gap. */
+    static final Map<UUID,Integer> GAZE=new HashMap<>();
+    /** How long, in ticks, and how near the gap, as the cosine of the angle, a reader looks before the second line will take their hand. */
+    public static final int GAZE_TICKS=20;
+    public static final double GAZE_COS=Math.cos(Math.toRadians(20));
+    /** Whether the reader faces within about twenty degrees of the door-shaped gap the second line runs out to. */
+    public static boolean looksAtGap(ServerPlayer p){return Vec3.directionFromRotation(p.getXRot(),p.getYRot()).dot(TetherSky.GAP)>=GAZE_COS;}
+    private static void gaze(ServerPlayer p,CompoundTag own){
+        if(!looksAtGap(p)){GAZE.remove(p.getUUID());return;}
+        if(GAZE.merge(p.getUUID(),1,Integer::sum)<GAZE_TICKS)return;
+        GAZE.remove(p.getUUID());own.putBoolean("SawGap",true);save(p,own);
+    }
+    /** Half way along the hull something small comes loose and drifts off the side, slowly, out of reach. Once. */
+    private static void washer(ServerPlayer p,BlockPos b){
+        var l=p.serverLevel();var e=new ItemEntity(l,b.getX()+1.5,b.getY()+.1,p.getZ()-3,new ItemStack(Items.IRON_NUGGET),.08,.012,-.01);
+        e.setNoGravity(true);e.setNeverPickUp();l.addFreshEntity(e);
     }
 
     /**
