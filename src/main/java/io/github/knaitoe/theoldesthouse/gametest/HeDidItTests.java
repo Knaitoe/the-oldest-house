@@ -49,6 +49,15 @@ public final class HeDidItTests {
     @AfterBatch(batch="he_did_it_no") public static void done3(ServerLevel l){close();}
     @AfterBatch(batch="he_did_it_seek") public static void done4(ServerLevel l){close();}
     @AfterBatch(batch="he_did_it_bolt") public static void done5(ServerLevel l){close();}
+    @AfterBatch(batch="he_did_it_fresh") public static void done6(ServerLevel l){close();}
+    @AfterBatch(batch="he_did_it_chat") public static void done7(ServerLevel l){close();}
+    @AfterBatch(batch="he_did_it_chore") public static void done8(ServerLevel l){close();}
+    @AfterBatch(batch="he_did_it_late") public static void done9(ServerLevel l){close();}
+    @AfterBatch(batch="he_did_it_dark") public static void done10(ServerLevel l){close();}
+    @AfterBatch(batch="he_did_it_cellar") public static void done11(ServerLevel l){close();}
+    @AfterBatch(batch="he_did_it_leaving") public static void done12(ServerLevel l){close();}
+    @AfterBatch(batch="he_did_it_landing") public static void done13(ServerLevel l){close();}
+    @AfterBatch(batch="he_did_it_materials") public static void done14(ServerLevel l){close();}
 
     /** The place, its note and account, its door, its party and depth; the way out decided by yes and no; the bedtime remarks. */
     @GameTest(template="empty",batch="he_did_it_wired",timeoutTicks=400)
@@ -147,6 +156,149 @@ public final class HeDidItTests {
             .thenExecute(()->h.assertTrue(!SitterSite.open(f.level(P),f.base(P),SitterSite.Door.KITCHEN),"bolted from the other side")).thenIdle(70)
             .thenExecute(()->{h.assertTrue(HeDidIt.house(p[0]).getInt("Bolt")==0,"the bolt slides back");
                 f.click(p[0],P,SitterSite.Door.KITCHEN.at);}).thenIdle(2)
-            .thenExecute(()->h.assertTrue(SitterSite.open(f.level(P),f.base(P),SitterSite.Door.KITCHEN)||at(f,SitterSite.Door.KITCHEN.at).is(Blocks.SPRUCE_DOOR),"free again")));
+            .thenExecute(()->h.assertTrue(SitterSite.open(f.level(P),f.base(P),SitterSite.Door.KITCHEN)||at(f,SitterSite.Door.KITCHEN.at).is(HeDidItRegistry.DOOR.get()),"free again")));
+    }
+
+    /**
+     * Each copy keeps its own record, and a party dealt the house after another has finished finds it as the first did: the evening from
+     * the start, the page gone from the table, her drawing whole. A sitter back from the House finds their own evening as they left it.
+     */
+    @GameTest(template="empty",batch="he_did_it_fresh",timeoutTicks=2000)
+    public static void aNewPartyFindsTheHouseAsTheFirstDid(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{h.assertTrue(LiteraryVignettes.perCopy(P),"a record to each copy of the house");
+                p[0]=f.player("hdi_fresh_first",P);
+                HeDidIt.house(p[0],w->{w.putInt("Beat",HeDidIt.LEAVING);w.putInt("Clock",5000);w.putInt("Bolt",SitterSite.Door.KITCHEN.ordinal()+1);w.putInt("BoltFor",900);});
+                SitterSite.stage(f.level(P),f.base(P),SitterSite.ENDING,2);SitterSite.stage(f.level(P),f.base(P),SitterSite.FRIDGE_TOP,2);
+                f.leave(p[0]);}).thenIdle(2)
+            .thenExecute(()->{p[1]=f.player("hdi_fresh_next",P);var w=HeDidIt.house(p[1]);
+                h.assertTrue(HeDidIt.beat(w)==HeDidIt.ARRIVING&&w.getInt("Clock")<5&&w.getInt("Bolt")==0,"the next party's evening starts from the beginning");
+                h.assertTrue(stage(f,SitterSite.ENDING)==0&&stage(f,SitterSite.FRIDGE_TOP)==1,"the house put back: no page on the table, her drawing whole");
+                f.at(p[1],P,.5,0,-3.5);}).thenIdle(40)
+            .thenExecute(()->{h.assertFalse(f.own(p[1],P).getBoolean("Ready"),"nobody is sent home on arrival");
+                HeDidIt.house(p[1],w->w.putInt("Beat",HeDidIt.CHORES));f.leave(p[1]);}).thenIdle(2)
+            .thenExecute(()->{f.arrive(p[1],P);h.assertTrue(HeDidIt.beat(HeDidIt.house(p[1]))==HeDidIt.CHORES,"a sitter back from the House finds their evening as they left it");}));
+    }
+
+    /** A yes in chat reaches her only near her, and only as a yes ("go" is not one); her smile is timed in this house's own record. */
+    @GameTest(template="empty",batch="he_did_it_chat",timeoutTicks=2000)
+    public static void chatReachesHerOnlyNearAndHerFaceIsTheHouses(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("hdi_chat",P);f.at(p[0],P,3.5,-5,-20.5);
+                HeDidIt.edit(p[0],o->{o.putInt("Req",HeDidIt.PUDDING+1);o.putInt("ReqFor",300);h.assertFalse(HeDidIt.heard(p[0],o,"yes"),"from the cellar she does not hear it");});
+                f.at(p[0],P,-5.5,0,-3.5);
+                HeDidIt.edit(p[0],o->{h.assertFalse(HeDidIt.heard(p[0],o,"go check the cellar"),"words to somebody else are not an answer");
+                    h.assertTrue(HeDidIt.heard(p[0],o,"yes"),"beside her, a yes");});
+                h.assertTrue(HeDidIt.house(p[0]).getInt("FaceFor")==60,"her smile is timed in this house's record, not left for whichever house ticks next");}));
+    }
+
+    /**
+     * A chore another sitter does is done for the one it was given to: the dishes washed by somebody else. With two sitters nobody took
+     * her blanket out, and putting it back is seeing it there and shutting the lid.
+     */
+    @GameTest(template="empty",batch="he_did_it_chore",timeoutTicks=2000)
+    public static void aChoreDoneByAnotherIsDoneForItsOwner(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("hdi_chore",P);p[1]=f.player("hdi_chore_peer",P);
+                HeDidIt.house(p[0],w->{w.putInt("Beat",HeDidIt.CHORES);w.putInt("Clock",10);});
+                HeDidIt.edit(p[0],o->{o.putInt("AtBeat",HeDidIt.CHORES);o.putInt("Task",HeDidIt.BATH);});
+                HeDidIt.edit(p[1],o->{o.putInt("AtBeat",HeDidIt.CHORES);o.putInt("Task",HeDidIt.WASH);});
+                f.click(p[0],P,SitterSite.SINK);h.assertTrue(stage(f,SitterSite.SINK)==0,"the dishes washed, by the wrong sitter");}).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(f.own(p[1],P).getBoolean("TaskDone")&&f.own(p[1],P).getInt("TaskStep")==1,"done for the sitter whose job it was");
+                HeDidIt.house(p[1],w->w.putInt("Beat",HeDidIt.ALIBI));
+                HeDidIt.edit(p[1],o->{o.putInt("AtBeat",HeDidIt.ALIBI);o.putInt("Task",1);o.remove("TaskStep");o.remove("TaskDone");});
+                h.assertTrue(stage(f,SitterSite.CHEST)==0,"nobody took her blanket out");
+                f.click(p[1],P,SitterSite.CHEST);f.click(p[1],P,SitterSite.CHEST);
+                h.assertTrue(f.own(p[1],P).getInt("TaskStep")==1&&stage(f,SitterSite.CHEST)==0,"the blanket seen to and the lid shut: the errand done");}));
+    }
+
+    /** A sitter who comes in late is asked anyway, and bedtime goes on after two minutes without everyone. */
+    @GameTest(template="empty",batch="he_did_it_late",timeoutTicks=2000)
+    public static void aLatecomerIsAskedAndBedtimeDoesNotWaitForever(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("hdi_late",P);f.at(p[0],P,-4.5,0,-3.5);
+                HeDidIt.house(p[0],w->{w.putInt("Beat",HeDidIt.SUPPER);w.putInt("Clock",300);});HeDidIt.edit(p[0],o->o.putInt("AtBeat",HeDidIt.SUPPER));}).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getInt("Req")==HeDidIt.PUDDING+1,"asked for dessert, though their moment had gone by");
+                HeDidIt.edit(p[0],o->{o.remove("Req");o.remove("ReqFor");o.putInt("AtBeat",HeDidIt.BEDTIME);});
+                HeDidIt.house(p[0],w->{w.putInt("Beat",HeDidIt.BEDTIME);w.putInt("Clock",HeDidIt.GATHER-2);w.remove("Gathered");});
+                f.at(p[0],P,.5,0,-3.5);}).thenIdle(5)
+            .thenExecute(()->h.assertTrue(HeDidIt.house(p[0]).getInt("Gathered")>0,"bedtime goes on without the one downstairs")));
+    }
+
+    /** She is never left in the dark: the bathroom light put out on a sitter is back on once nobody is in there with her. */
+    @GameTest(template="empty",batch="he_did_it_dark",timeoutTicks=2000)
+    public static void sheIsNeverLeftInTheDark(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("hdi_dark",P);f.at(p[0],P,-5.5,0,-9.5);
+                HeDidIt.house(p[0],w->{w.putInt("Beat",HeDidIt.ALIBI);w.putInt("Clock",10);});HeDidIt.edit(p[0],o->{o.putInt("AtBeat",HeDidIt.ALIBI);o.putInt("Task",2);});
+                SitterSite.lit(f.level(P),f.base(P),SitterSite.BATH_BULB,false);}).thenIdle(3)
+            .thenExecute(()->h.assertTrue(stage(f,SitterSite.BATH_BULB)==0,"the bathroom light back on, nobody up there with her")));
+    }
+
+    /** Alone at hide and seek, the cellar door is held open for him, and he counts as gone down only once he is seen. */
+    @GameTest(template="empty",batch="he_did_it_cellar",timeoutTicks=2000)
+    public static void theCellarWaitsUntilHeIsSeenGoingDown(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("hdi_cellar",P);
+                HeDidIt.house(p[0],w->{w.putInt("Beat",HeDidIt.HIDE);w.putInt("Clock",255);});HeDidIt.edit(p[0],o->{o.putInt("AtBeat",HeDidIt.HIDE);o.putInt("AskedBits",31);});
+                f.at(p[0],P,.5,0,-9.5);face(p[0],0);}).thenIdle(20)
+            .thenExecute(()->{h.assertTrue(HeDidIt.friend(f.level(P),f.base(P),p[0])!=null,"him on the cellar stair");
+                h.assertFalse(f.own(p[0],P).getBoolean("WentDown"),"not counted while their back is turned");
+                h.assertTrue(SitterSite.open(f.level(P),f.base(P),SitterSite.Door.CELLAR),"the cellar door open");face(p[0],0);}).thenIdle(50)
+            .thenExecute(()->h.assertTrue(SitterSite.open(f.level(P),f.base(P),SitterSite.Door.CELLAR)&&!f.own(p[0],P).getBoolean("WentDown"),"and still open, for when they turn round")));
+    }
+
+    /** A party that comes down together is not kept waiting two minutes: forty seconds in the hall and the evening is over. */
+    @GameTest(template="empty",batch="he_did_it_leaving",timeoutTicks=2400)
+    public static void aPartyComingDownTogetherIsNotKeptWaiting(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("hdi_leave",P);p[1]=f.player("hdi_leave_peer",P);
+                HeDidIt.house(p[0],w->{w.putInt("Beat",HeDidIt.LEAVING);w.putInt("Clock",10);});
+                for(var q:p)HeDidIt.edit(q,o->o.putInt("AtBeat",HeDidIt.LEAVING));
+                f.at(p[0],P,.5,0,-2.5);f.at(p[1],P,-.5,0,-2.5);}).thenIdle(HeDidIt.HALL_WAIT+20)
+            .thenExecute(()->h.assertTrue(f.own(p[0],P).getBoolean("Ready")&&f.own(p[1],P).getBoolean("Ready"),"both on their way, well before two minutes")));
+    }
+
+    /** The landing is railed where it looks down the stairwell; Bea's door opens off the head of the stairs; his remarks say "an". */
+    @GameTest(template="empty",batch="he_did_it_landing",timeoutTicks=2000)
+    public static void theLandingIsRailedAndHerDoorIsReachable(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            for(int x=2;x<=5;x++)h.assertTrue(HeDidItBlock.is(at(f,new BlockPos(x,5,-11)),HeDidItBlock.Kind.BANISTER),"a banister along the stairwell at x "+x);
+            var door=SitterSite.Door.BEDROOM.at;
+            h.assertTrue(!f.level(P).getBlockState(f.base(P).offset(door.north().below())).isAir()&&f.level(P).getBlockState(f.base(P).offset(door.north())).isAir(),"floor to stand on in front of her door");
+            h.assertTrue(HeDidItTexts.remark("Sam",2,"enderman",false).contains("mostly to an enderman")&&HeDidItTexts.remark("Sam",2,"zombie",false).contains("mostly to a zombie"),"a and an");
+        }));
+    }
+
+    /**
+     * The house in its own materials: each room's floor and walls course by course, the plaster ceilings, the cellar's brick, joists
+     * and concrete, its own stairs, doors, banister, window, pendants and bathroom; nothing left of the Cold Room's shell, the spruce
+     * doors, the fence rail, the glass or the night where the house stood bare.
+     */
+    @GameTest(template="empty",batch="he_did_it_materials",timeoutTicks=2000)
+    public static void theHouseIsBuiltOfItsOwnMaterials(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            java.util.function.BiPredicate<BlockPos,String> m=(rel,name)->at(f,rel).is(HeDidItRegistry.material(name));
+            h.assertTrue(m.test(new BlockPos(0,-1,-3),"hall_boards")&&m.test(new BlockPos(-2,0,-3),"hall_skirting")&&m.test(new BlockPos(-2,1,-3),"hall_paper")&&m.test(new BlockPos(-2,2,-3),"hall_rail"),"the hall's boards, skirting, paper and rail");
+            h.assertTrue(m.test(new BlockPos(-5,-1,-4),"kitchen_lino")&&m.test(new BlockPos(-10,0,-5),"kitchen_tile")&&m.test(new BlockPos(-10,1,-5),"kitchen_tile_top")&&m.test(new BlockPos(-10,2,-5),"kitchen_paint"),"the kitchen's floor, tiles and paint");
+            h.assertTrue(m.test(new BlockPos(5,-1,-5),"sitting_carpet")&&m.test(new BlockPos(10,0,-4),"sitting_skirting")&&m.test(new BlockPos(10,1,-4),"sitting_paper"),"the living room's carpet and paper");
+            h.assertTrue(m.test(new BlockPos(-6,4,-5),"bathroom_vinyl")&&m.test(new BlockPos(-10,5,-5),"bath_tile")&&m.test(new BlockPos(-10,6,-5),"bath_border")&&m.test(new BlockPos(-10,7,-5),"bath_paint"),"the bathroom's vinyl, tiles and paint");
+            h.assertTrue(m.test(new BlockPos(4,4,-5),"bedroom_boards")&&m.test(new BlockPos(4,6,-1),"bedroom_paper")&&m.test(new BlockPos(-3,4,-11),"landing_carpet")&&m.test(new BlockPos(0,3,-6),"ceiling")&&m.test(new BlockPos(-6,8,-5),"ceiling"),"Bea's boards and paper, the landing's carpet, the ceilings");
+            h.assertTrue(m.test(new BlockPos(-2,-6,-20),"cellar_floor")&&m.test(new BlockPos(-5,-4,-20),"cellar_brick")&&m.test(new BlockPos(-2,-2,-20),"cellar_joists")&&m.test(new BlockPos(-1,0,-14),"cellar_brick")&&m.test(new BlockPos(1,-3,-16),"cellar_brick"),"the cellar and its stair in brick, joists and concrete");
+            h.assertTrue(at(f,new BlockPos(3,0,-11)).is(HeDidItRegistry.STAIRS.get())&&at(f,new BlockPos(0,-1,-14)).is(HeDidItRegistry.CELLAR_STEPS.get()),"its own stairs and cellar steps");
+            for(var d:SitterSite.Door.values())h.assertTrue(at(f,d.at).is(HeDidItRegistry.DOOR.get())&&at(f,d.at.above()).is(HeDidItRegistry.DOOR.get()),"the "+d+" door is the house's own");
+            h.assertTrue(HeDidItBlock.is(at(f,new BlockPos(2,5,-10)),HeDidItBlock.Kind.BANISTER)&&HeDidItBlock.is(at(f,new BlockPos(-10,5,-11)),HeDidItBlock.Kind.WINDOW)&&HeDidItBlock.is(at(f,new BlockPos(-10,6,-11)),HeDidItBlock.Kind.WINDOW),"the banister and the landing window");
+            for(var lamp:new BlockPos[]{SitterSite.HALL_BULB,SitterSite.HALL_BULB_2,SitterSite.KITCHEN_BULB,SitterSite.BATH_BULB,SitterSite.LANDING_LIGHT})h.assertTrue(HeDidItBlock.is(at(f,lamp),HeDidItBlock.Kind.PENDANT)&&stage(f,lamp)==0,"a pendant, lit, at "+lamp);
+            h.assertTrue(HeDidItBlock.is(at(f,SitterSite.CELLAR_BULB),HeDidItBlock.Kind.BULB)&&HeDidItBlock.is(at(f,SitterSite.TOILET),HeDidItBlock.Kind.TOILET)&&HeDidItBlock.is(at(f,SitterSite.BASIN),HeDidItBlock.Kind.BASIN)&&HeDidItBlock.is(at(f,SitterSite.TOWEL_RAIL),HeDidItBlock.Kind.TOWEL_RAIL),"the cellar's bare bulb; the toilet, basin and towel rail");
+            h.assertTrue(HeDidItBlock.is(at(f,SitterSite.HALL_COATS),HeDidItBlock.Kind.COATS)&&HeDidItBlock.is(at(f,SitterSite.CUPBOARD_COATS),HeDidItBlock.Kind.COATS)&&HeDidItBlock.is(at(f,SitterSite.VACUUM),HeDidItBlock.Kind.VACUUM),"the coats in the hall and the cupboard, the vacuum");
+            var old=new ArrayList<String>();
+            for(int x=SitterSite.WEST;x<=SitterSite.EAST;x++)for(int y=SitterSite.BOTTOM;y<=SitterSite.TOP;y++)for(int z=SitterSite.NORTH;z<=SitterSite.SOUTH;z++){
+                var rel=new BlockPos(x,y,z);var st=at(f,rel);
+                boolean shell=x>=-10&&x<=10&&y>=-1&&y<=8&&z>=-13||x>=-1&&x<=1&&y>=-1&&y<=3&&z>=-18&&z<=-14;
+                if(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath().startsWith("cold_room_")||st.is(Blocks.SPRUCE_DOOR)||st.is(Blocks.DARK_OAK_FENCE)||st.is(Blocks.GLASS_PANE)||st.is(Blocks.STONE_BRICKS)||shell&&st.is(Blocks.BLACK_CONCRETE))old.add(rel.toShortString()+" "+st.getBlock());}
+            h.assertTrue(old.isEmpty(),"nothing borrowed is left: "+old.subList(0,Math.min(8,old.size())));
+        }));
     }
 }

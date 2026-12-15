@@ -78,9 +78,10 @@ public final class LiteraryVignettes {
     /**
      * 0.4.562 (owner, 13 November: "All multiplayer vignettes should be hooked through that system. If full"): the lake nights, each
      * a night shared by whoever is at that lake, keep one to a copy (SceneInstances). The original's is the record it always was; a
-     * copy's is kept beside it, so a copy's canoes, cast, clock and Stacey are its own.
+     * copy's is kept beside it, so a copy's canoes, cast, clock and Stacey are its own. He Did It's house keeps one to a copy the same way:
+     * each party's evening, beat and bolts are its own.
      */
-    private static final Set<LabyrinthPlace> PER_COPY=java.util.EnumSet.of(LabyrinthPlace.MOVIE_NIGHT,LabyrinthPlace.COSTUME_NIGHT,LabyrinthPlace.WINTER_LAKE);
+    private static final Set<LabyrinthPlace> PER_COPY=java.util.EnumSet.of(LabyrinthPlace.MOVIE_NIGHT,LabyrinthPlace.COSTUME_NIGHT,LabyrinthPlace.WINTER_LAKE,LabyrinthPlace.HE_DID_IT);
     public static boolean perCopy(@Nullable LabyrinthPlace place){return place!=null&&PER_COPY.contains(place);}
     public static CompoundTag shared(LabyrinthData d,LabyrinthPlace place,int copy){return copy<=0?shared(d,place):d.stateEntry(state(place),"World@"+copy);}
     public static void shared(LabyrinthData d,LabyrinthPlace place,int copy,CompoundTag s){if(copy<=0)shared(d,place,s);else d.setStateEntry(state(place),"World@"+copy,s);}

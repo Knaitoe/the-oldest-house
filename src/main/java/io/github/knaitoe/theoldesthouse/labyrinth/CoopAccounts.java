@@ -132,7 +132,7 @@ final class CoopAccounts {
         together(GOOD_NIGHT_OUT,with("%s {was} at the club with me."));
         // 0.4.814: Off Season. The other guest, across the corridor.
         together(OFF_SEASON,with("%s had the room across the corridor."));
-        together(HE_DID_IT,with("%s {was} minding her too. We did not see the same things."));
+        together(HE_DID_IT,with("%s {was} looking after her too. We did not see the same things."));
         // 0.4.778: Until Evening. Who rode out on the coach together; a reader who walked the cut has no account to carry it.
         together(UNTIL_EVENING,with("%s rode out on the coach with me."));
         together(NOT_YET,party("%s had stayed down before me. The far door had been opened once already, and had shut again.",
