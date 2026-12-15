@@ -148,7 +148,7 @@ public final class TetherClient {
         // The growl, once, when the reel comes to it: close, and the same in both ears.
         int t=reeling()?reelTicks():-1;
         if(t>=TetherReel.GROWL&&lastReel<TetherReel.GROWL&&lastReel>=0&&t<TetherReel.GROWL+40)
-            mc.getSoundManager().play(new SimpleSoundInstance(TetherSound.GROWL,SoundSource.HOSTILE,1,1,RandomSource.create(),false,0,SoundInstance.Attenuation.NONE,0,0,0,true));
+            mc.getSoundManager().play(new SimpleSoundInstance(TetherSound.GROWL,TetherSound.SOURCE,1,1,RandomSource.create(),false,0,SoundInstance.Attenuation.NONE,0,0,0,true));
         lastReel=t;
     }
 
@@ -459,7 +459,7 @@ public final class TetherClient {
     private static final class Breath extends AbstractTickableSoundInstance {
         final ClientLevel world;final LocalPlayer reader;final TetherReel.Breath kind;
         Breath(ClientLevel w,LocalPlayer p,TetherReel.Breath kind){
-            super(kind==TetherReel.Breath.QUICK?TetherRegistry.BREATH_QUICK.get():TetherRegistry.BREATH.get(),SoundSource.PLAYERS,RandomSource.create());
+            super(kind==TetherReel.Breath.QUICK?TetherRegistry.BREATH_QUICK.get():TetherRegistry.BREATH.get(),TetherSound.SOURCE,RandomSource.create());
             world=w;reader=p;this.kind=kind;looping=true;relative=true;attenuation=Attenuation.NONE;volume=.32F;x=y=z=0;
         }
         @Override public boolean canPlaySound(){return reader.isAlive();}

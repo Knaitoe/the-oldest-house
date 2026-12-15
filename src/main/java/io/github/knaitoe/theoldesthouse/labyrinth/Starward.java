@@ -14,6 +14,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -51,6 +54,8 @@ public final class Starward {
     /** The record the course's board is kept under, beside the readers' own. */
     public static final UUID BOARD=new UUID(0L,274L);
     public static final int BOARD_SIZE=5;
+    /** How long, in ticks, the clock keeps out of the action bar after a clip, a fall or a restart, so their line is read. */
+    public static final int QUIET=40;
     private static ResourceLocation id(String path){return ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,path);}
 
     /** Dealt to a reader who has finished Tether; never before. */
@@ -71,7 +76,7 @@ public final class Starward {
     public static boolean use(ServerPlayer p,BlockPos pos,BlockState s){
         if(!inside(p))return false;var b=LiteraryVignettes.base(p,PLACE);if(b==null)return false;var rel=pos.subtract(b);
         if(rel.equals(StarwardCourse.CARD)){card(p);return true;}
-        if(rel.equals(StarwardCourse.AGAIN_CLIP)){again(p,b);return true;}
+        if(rel.equals(StarwardCourse.AGAIN_CLIP)||rel.equals(StarwardCourse.RESTART_CLIP)){again(p,b);return true;}
         for(int i=0;i<StarwardCourse.CHECKPOINTS.size();i++)if(rel.equals(StarwardCourse.clip(i))){clipOn(p,i+1);return true;}
         return false;
     }
@@ -79,21 +84,26 @@ public final class Starward {
     static void clipOn(ServerPlayer p,int n){
         var own=own(p);var l=p.serverLevel();
         l.playSound(null,p.blockPosition(),SoundEvents.CHAIN_PLACE,SoundSource.PLAYERS,.8F,1.4F);
-        if(own.getInt("Checkpoint")>=n){p.displayClientMessage(Component.literal(StarwardTexts.ALREADY),true);return;}
+        quiet(p,own);
+        if(own.getInt("Checkpoint")>=n){save(p,own);p.displayClientMessage(Component.literal(StarwardTexts.ALREADY),true);return;}
         own.putInt("Checkpoint",n);save(p,own);
         l.playSound(null,p.blockPosition(),SoundEvents.NOTE_BLOCK_CHIME.value(),SoundSource.PLAYERS,.7F,.9F+n*.15F);
         p.displayClientMessage(Component.literal(StarwardTexts.clipped(n,StarwardCourse.CHECKPOINTS.size())),true);
     }
-    /** Back to the ledge for another run, from the clip on the finish deck. */
+    /** The clock kept out of the action bar for a moment, so the line just shown there is read. */
+    private static void quiet(ServerPlayer p,CompoundTag own){own.putLong("QuietUntil",p.serverLevel().getGameTime()+QUIET);}
+    /** Back to the ledge for another run, from the clip on the finish deck or the one on the ledge. */
     static void again(ServerPlayer p,BlockPos b){
-        var own=own(p);own.remove("StartAt");own.remove("RankProgress");own.remove("Unranked");own.putInt("Checkpoint",0);save(p,own);
+        var own=own(p);own.remove("StartAt");own.remove("RankProgress");own.remove("Unranked");own.putInt("Checkpoint",0);quiet(p,own);save(p,own);
         setDown(p,b,StarwardCourse.spawn(0),180);
         p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.CHAIN_PLACE,SoundSource.PLAYERS,.8F,1.2F);
         p.displayClientMessage(Component.literal(StarwardTexts.AGAIN),true);
     }
     /** The card: the rules, the reader's own best, and the board. */
-    static void card(ServerPlayer p){
-        var own=own(p);p.displayClientMessage(Component.literal(StarwardTexts.RULES),false);
+    static void card(ServerPlayer p){p.displayClientMessage(Component.literal(StarwardTexts.RULES),false);standings(p);}
+    /** The reader's own best and the board; shown beside the card's book when the card is opened (LiteraryVignettes.click). */
+    static void standings(ServerPlayer p){
+        var own=own(p);
         if(own.contains("Best"))p.displayClientMessage(Component.literal(StarwardTexts.yourBest(own.getInt("Best"),own.getInt("Runs"))),false);
         var board=board(LabyrinthData.get(p.server));
         p.displayClientMessage(Component.literal(StarwardTexts.board(board)),false);
@@ -122,7 +132,12 @@ public final class Starward {
 
     /** In memory: where each course's drifting pads were last set, by base. */
     @SubscribeEvent public static void stopped(ServerStoppedEvent e){SENT.clear();}
-    @SubscribeEvent public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){SENT.remove(e.getEntity().getUUID());}
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p)forget(p);}
+    /** A reader gone from the game: a run they were on is dropped, so the time they were away never counts; their best is kept. */
+    public static void forget(ServerPlayer p){
+        SENT.remove(p.getUUID());var own=own(p);if(!own.contains("StartAt"))return;
+        own.remove("StartAt");own.remove("RankProgress");own.remove("Unranked");save(p,own);
+    }
 
     /** What each reader's client was last told of the record, in memory. */
     static final Map<UUID,io.github.knaitoe.theoldesthouse.network.StarwardPayload> SENT=new HashMap<>();
@@ -147,11 +162,14 @@ public final class Starward {
         var b=LiteraryVignettes.base(p,PLACE);if(b==null)return;var l=p.serverLevel();
         if(moved.add(b))drift(l,b);
         var own=own(p);var r=p.position().subtract(Vec3.atLowerCornerOf(b));long now=l.getGameTime();
-        if(r.y<StarwardCourse.FALLEN){fell(p,b,own);return;}
+        for(var pad:StarwardCourse.pads(now))if(pad.holds(r)){if(!own.contains("PadY")||own.getInt("PadY")!=pad.y()){own.putInt("PadY",pad.y());save(p,own);}break;}
+        double floor=own.contains("PadY")?Math.max(StarwardCourse.FALLEN,own.getInt("PadY")-StarwardCourse.DROP):StarwardCourse.FALLEN;
+        if(r.y<floor){fell(p,b,own);return;}
         boolean running=own.contains("StartAt");
         // The clock starts as a reader goes off the ledge's far edge, and only there: never on the far deck after a finish.
         if(!running&&r.z<StarwardCourse.START.zN()-.3&&r.z>StarwardCourse.START.zN()-StarwardCourse.START_BAND&&r.y>StarwardCourse.START.y()-2){
-            own.putLong("StartAt",now);own.putInt("RankProgress",0);own.putBoolean("Unranked",false);save(p,own);running=true;
+            own.putLong("StartAt",now);own.putInt("RankProgress",0);own.putBoolean("Unranked",false);running=true;
+            if(own.getInt("Checkpoint")>StarwardCourse.CHECKPOINTS.size())own.putInt("Checkpoint",0);save(p,own);
             l.playSound(null,p.blockPosition(),SoundEvents.NOTE_BLOCK_BELL.value(),SoundSource.PLAYERS,.6F,1.2F);
         }
         if(!running)return;
@@ -165,7 +183,7 @@ public final class Starward {
             own.putInt("RankProgress",progress+1);save(p,own);
         }
         if(StarwardCourse.FINISH.holds(r)){finish(p,own,ticks);return;}
-        if(now%2==0){
+        if(now%2==0&&now>=own.getLong("QuietUntil")){
             int at=own.getInt("Checkpoint"),next=at;
             for(int i=at;i<StarwardCourse.CHECKPOINTS.size();i++)if(StarwardCourse.CHECKPOINTS.get(i).holds(r)){next=i+1;break;}
             p.displayClientMessage(Component.literal(StarwardTexts.running(ticks,at,StarwardCourse.CHECKPOINTS.size(),next>at)),true);
@@ -173,22 +191,27 @@ public final class Starward {
     }
     /** Off the course: the line takes the reader back to the checkpoint they last clipped on at. The clock keeps running. */
     static void fell(ServerPlayer p,BlockPos b,CompoundTag own){
-        setDown(p,b,StarwardCourse.spawn(own.getInt("Checkpoint")),180);p.fallDistance=0;
+        int at=own.getInt("Checkpoint");setDown(p,b,StarwardCourse.spawn(at),180);p.fallDistance=0;
         var l=p.serverLevel();l.playSound(null,p.blockPosition(),SoundEvents.CHAIN_PLACE,SoundSource.PLAYERS,.9F,.8F);
-        own.putInt("Falls",own.getInt("Falls")+1);save(p,own);
+        own.putInt("Falls",own.getInt("Falls")+1);own.putInt("PadY",(int)Math.floor(StarwardCourse.spawn(at).y)-1);quiet(p,own);save(p,own);
         p.displayClientMessage(Component.literal(StarwardTexts.FELL),true);
+    }
+    private static void title(ServerPlayer p,int ticks,String under){
+        p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(StarwardTexts.time(ticks))));p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(under)));
     }
     private static void setDown(ServerPlayer p,BlockPos b,Vec3 at,float yaw){
         p.teleportTo(p.serverLevel(),b.getX()+at.x,b.getY()+at.y,b.getZ()+at.z,yaw,p.getXRot());p.setDeltaMovement(Vec3.ZERO);
     }
-    /** Over the line on the finish deck: the time, the reader's best, the board, and everyone on the course told. */
+    /** Over the line on the finish deck: the time, the reader's best, the board, and everyone on the course told. The time in the middle
+     * of the reader's screen. A fall from the deck afterward brings them back to it. */
     static void finish(ServerPlayer p,CompoundTag own,int ticks){
         boolean ranked=ticks>0&&!own.getBoolean("Unranked")&&own.getInt("RankProgress")==StarwardCourse.CHECKPOINTS.size();
-        own.remove("StartAt");own.remove("RankProgress");own.remove("Unranked");own.putInt("Runs",own.getInt("Runs")+1);
-        if(!ranked){save(p,own);p.displayClientMessage(Component.literal("Finished in "+StarwardTexts.time(Math.max(0,ticks))+". Practice run; no time on the board."),false);return;}
+        own.remove("StartAt");own.remove("RankProgress");own.remove("Unranked");own.putInt("Runs",own.getInt("Runs")+1);own.putInt("Checkpoint",StarwardCourse.CHECKPOINTS.size()+1);
+        if(!ranked){save(p,own);title(p,Math.max(0,ticks),StarwardTexts.subtitle(false,false,0,0));p.displayClientMessage(Component.literal("Finished in "+StarwardTexts.time(Math.max(0,ticks))+". Practice run; no time on the board."),false);return;}
         boolean best=!own.contains("Best")||ticks<own.getInt("Best");if(best)own.putInt("Best",ticks);
         save(p,own);var d=LabyrinthData.get(p.server);
         int place=post(d,p.getGameProfile().getName(),p.getUUID(),ticks);
+        title(p,ticks,StarwardTexts.subtitle(true,best,own.getInt("Best"),place));
         var l=p.serverLevel();var c=p.position();
         l.playSound(null,p.blockPosition(),SoundEvents.PLAYER_LEVELUP,SoundSource.PLAYERS,.8F,1.1F);
         l.sendParticles(ParticleTypes.FIREWORK,c.x,c.y+1.2,c.z,40,.8,.6,.8,.08);l.sendParticles(ParticleTypes.END_ROD,c.x,c.y+1.5,c.z,20,1,.8,1,.02);
@@ -221,6 +244,9 @@ public final class Starward {
             if(blocked)continue;
             for(int px=was.x0();px<=was.x1();px++)for(int z=was.zN();z<=was.zS();z++)l.setBlock(b.offset(px,was.y(),z),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);
             StarwardCourse.placeDrifting(l,b,pad);
+            // A puff off its trailing edge, as from a thruster, shows which way it is going.
+            double trail=dx>0?pad.x0()-.1:pad.x1()+1.1;
+            l.sendParticles(ParticleTypes.POOF,b.getX()+trail,b.getY()+pad.y()+.5,b.getZ()+pad.zN()+1,4,.05,.15,.4,.01);
             for(var q:riders)q.teleportTo(l,q.getX()+dx,q.getY(),q.getZ(),q.getYRot(),q.getXRot());
         }
     }

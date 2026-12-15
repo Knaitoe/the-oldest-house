@@ -39,14 +39,18 @@ public final class StarwardCourse {
     public static final Pad FINISH=new Pad(-3,3,-176,-170,6);
     public static final int BULKHEAD_Z=-177;
     public static final BlockPos ONWARD=new BlockPos(0,7,BULKHEAD_Z);
-    /** The clip on the finish deck that takes a reader back to the start for another run. */
-    public static final BlockPos AGAIN_CLIP=new BlockPos(-3,7,-173);
-    /** The course card on the dock's west wall: the rules and the board. */
-    public static final BlockPos CARD=new BlockPos(-3,1,-2);
+    /** The clip on the finish deck that takes a reader back to the start for another run, and the one on the ledge that starts a run
+     * over. */
+    public static final BlockPos AGAIN_CLIP=new BlockPos(-3,7,-173),RESTART_CLIP=new BlockPos(-2,0,-7);
+    /** The course card on the dock's west wall, one block in from it as Tether's checklist is: the rules and the board. */
+    public static final BlockPos CARD=new BlockPos(-2,1,-2);
+    /** The dock's two handholds, on its east wall. */
+    public static final List<BlockPos> HANDHOLDS=List.of(new BlockPos(2,2,-1),new BlockPos(2,2,-3));
     /** The dock: its room inside the walls, and its open hatch north onto the start ledge. */
     public static final BlockPos HATCH=new BlockPos(0,0,-5);
-    /** Below this, relative to the course, a reader has fallen off it and the line takes them back. */
-    public static final double FALLEN=-10;
+    /** Below this, relative to the course, a reader has fallen off it and the line takes them back; sooner, once they are
+     * {@link #DROP} blocks below the last pad they stood on. */
+    public static final double FALLEN=-10,DROP=5;
 
     /** The three pads of wreckage: z, 2 deep, at y 2; each drifts from x -4 to x 2 (its west edge) and back, a block every
      * {@link #DRIFT_TICKS}. */
@@ -76,8 +80,8 @@ public final class StarwardCourse {
     }
     /** The clip on checkpoint i: on its east edge, a block above its plates, halfway along. */
     public static BlockPos clip(int i){var c=CHECKPOINTS.get(i);return new BlockPos(c.x1(),c.y()+1,(c.zN()+c.zS())/2);}
-    /** Where a reader is set down at checkpoint i (0 the start, 1 to 4 the checkpoints). */
-    public static Vec3 spawn(int checkpoint){return (checkpoint<=0?START:CHECKPOINTS.get(checkpoint-1)).middle();}
+    /** Where a reader is set down at checkpoint i (0 the start, 1 to 4 the checkpoints, past them the finish deck). */
+    public static Vec3 spawn(int checkpoint){return (checkpoint<=0?START:checkpoint>CHECKPOINTS.size()?FINISH:CHECKPOINTS.get(checkpoint-1)).middle();}
 
     /**
      * How far, edge of the feet to edge of the feet, a jump in the suit carries a reader before their feet come down to {@code dh}
@@ -117,7 +121,7 @@ public final class StarwardCourse {
         TetherSite.hatch(l,b.offset(HATCH),true);
         set(l,b,CARD.getX(),CARD.getY(),CARD.getZ(),of(Kind.CHECKLIST,Direction.EAST));
         set(l,b,0,3,-2,of(Kind.LAMP,Direction.NORTH));
-        for(int z:new int[]{-1,-3})set(l,b,3,2,z,of(Kind.HANDHOLD,Direction.WEST));
+        for(var at:HANDHOLDS)set(l,b,at.getX(),at.getY(),at.getZ(),of(Kind.HANDHOLD,Direction.WEST));
         for(var p:pads(l.getGameTime()))if(!isDrifting(p))pad(l,b,p);
         for(int i=0;i<DRIFTING_Z.length;i++)pad(l,b,drifting(i,l.getGameTime()));
         // A clip on each checkpoint, a light at its corners to find it by, and the clip on the finish deck for another run.
@@ -126,6 +130,7 @@ public final class StarwardCourse {
             set(l,b,c.x0(),c.y(),c.zN(),Blocks.SEA_LANTERN.defaultBlockState());set(l,b,c.x1(),c.y(),c.zS(),Blocks.SEA_LANTERN.defaultBlockState());
         }
         set(l,b,AGAIN_CLIP.getX(),AGAIN_CLIP.getY(),AGAIN_CLIP.getZ(),of(Kind.CLIP,Direction.EAST));
+        set(l,b,RESTART_CLIP.getX(),RESTART_CLIP.getY(),RESTART_CLIP.getZ(),of(Kind.CLIP,Direction.EAST));
         for(int x:new int[]{FINISH.x0(),FINISH.x1()})for(int z:new int[]{FINISH.zN(),FINISH.zS()})set(l,b,x,FINISH.y(),z,Blocks.SEA_LANTERN.defaultBlockState());
         // The bulkhead over the finish deck, the onward door in its middle.
         for(int x=-3;x<=3;x++)for(int y=FINISH.y();y<=FINISH.y()+4;y++){

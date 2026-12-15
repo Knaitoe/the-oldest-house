@@ -167,3 +167,15 @@ Each of these was decided while building and can be changed:
 12. **Golden hearts count** with health, so the day's save is not spent on a fall they would live through.
 13. **The outside grounds:** the clip keeps out of the House's other dimensions, their ordinary halls included. Those halls are flat
     yards whose edges already catch falls. The cost: a lethal fall in an outside hall is not caught.
+
+## Review fixes (December 15)
+
+- The checklist's checks are done by hand in the airlock: a second hand on the ring tugs the line, a hand on a hatch finds the seal
+  holding. The clip-on click is gone, since the helmet lets nothing in but the breathing.
+- Half way along the hull something small comes loose and drifts off the side, once.
+- At the far hatch the reader is told of "someone else's line", not told to take it, and the line waits until they have looked out
+  along it to the door-shaped gap for a second.
+- A closed node stands behind the far bulkhead. The hull has single plates down its middle, so both its edges are framed. The east
+  rail by the far hatch is a plain rail now, and a hand on it still takes the line.
+- The growl plays on the breathing's slider (players), not on hostile creatures.
+- Tether is a door for one: friends at it are told so rather than led in.

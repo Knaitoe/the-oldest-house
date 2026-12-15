@@ -8,12 +8,12 @@ import net.minecraft.world.item.ItemStack;
 public final class StarwardTexts {
     private StarwardTexts(){}
     /** The door's line in the House. */
-    public static final String HINT="Same suit, no line to hold you. Run it as fast as you like.";
-    public static final String WELCOME="The suit again, and no line to haul on this time. Out through the hatch, along the course to the deck at the far end. The clock starts when you leave the ledge.";
+    public static final String HINT="Same suit, no line to haul on. Run it as fast as you like.";
+    public static final String WELCOME="The suit again, and no line to haul on this time, only a reel at each checkpoint. Out through the hatch, along the course to the deck at the far end. The clock starts when you leave the ledge.";
     public static final String RULES_1="STARWARD\n1. The clock starts when you step off the ledge.\n2. Visit every lit pad in order to rank. Clip on to save your place (optional). A fall costs time."; 
-    public static final String RULES_2="3. The wreckage drifts. Time your jump.\n4. Run to jump farther.\n5. Finish on the far deck. Its clip returns you to the start."; 
+    public static final String RULES_2="3. The wreckage drifts. Time your jump.\n4. Run to jump farther.\n5. Finish on the far deck. Its clip returns you to the start.\n6. The clip on the ledge starts you over."; 
     public static final String RULES=RULES_1+"\n"+RULES_2;
-    public static final String FELL="The line snaps tight and reels you back.";
+    public static final String FELL="The reel snaps tight and draws you back.";
     public static final String ALREADY="You're already clipped on here.";
     public static final String AGAIN="Back on the ledge. The clock starts when you step off.";
 
@@ -25,7 +25,11 @@ public final class StarwardTexts {
     public static String time(int ticks){int tenths=ticks/2;return (tenths/600)+":"+String.format(java.util.Locale.ROOT,"%02d",(tenths/10)%60)+"."+(tenths%10);}
     public static String clipped(int n,int of){return n==of?"Clipped on at the last checkpoint. Only the long leaps are left.":"Clipped on. Checkpoint "+n+" of "+of+".";}
     public static String running(int ticks,int checkpoint,int of,boolean unclipped){
-        return time(ticks)+"   checkpoint "+checkpoint+" of "+of+(unclipped?"   (clip on here to keep your place)":"");
+        return time(ticks)+(checkpoint<=0?"   from the ledge":"   checkpoint "+checkpoint+" of "+of)+(unclipped?"   (clip on here to keep your place)":"");
+    }
+    /** Under the time in the middle of the screen at the finish: the place on the board, the reader's best, or a practice run. */
+    public static String subtitle(boolean ranked,boolean best,int bestTicks,int place){
+        return !ranked?"Practice run":place>0?"Number "+place+" on the board":best?"Your best yet":"Your best is "+time(bestTicks);
     }
     public static String finished(int ticks,boolean best,int bestTicks,int place){
         String out="Finished in "+time(ticks)+"."+(best?" Your best yet!":" Your best is "+time(bestTicks)+".");

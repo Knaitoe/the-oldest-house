@@ -12,8 +12,8 @@ import io.github.knaitoe.theoldesthouse.labyrinth.TetherBlock.Piece;
 /**
  * 0.4.779, Tether (docs/TETHER_0_4_779.md): the station, in the void of the House's outside dimension. The House's door is in the
  * module's south wall at (0, 0, +1); the module runs north from it to the airlock, and the hull runs north from the airlock's outer
- * hatch to the far hatch, 120 blocks of it, with the handrail along its west edge (and, from 0.4.787, its east edge). Nothing is under
- * it or around it.
+ * hatch to the far hatch, 120 blocks of it, with the handrail along its west edge (and, from 0.4.787, its east edge). Behind the far
+ * hatch's bulkhead is a closed node. Nothing is under it or around it.
  */
 public final class TetherSite {
     private TetherSite(){}
@@ -43,6 +43,10 @@ public final class TetherSite {
     public static final int WALK_ENDS_Z=-132;
     /** The story's end: the far hatch, where the second tether is. */
     public static final BlockPos ENDING=FAR_HATCH;
+    /** A committed reader this far north on the walk sees something come loose from the hull (Tether's washer), half way along. */
+    public static final int WASHER_Z=-74;
+    /** The node behind the far hatch's bulkhead, so the hatch leads into something: as wide and tall as the bulkhead, to this far north. */
+    public static final int NODE_NORTH=-141;
 
     private static final int FLAGS=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
     private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.set(l,b.offset(x,y,z),s,FLAGS);}
@@ -53,6 +57,8 @@ public final class TetherSite {
      * where the plates begin and how many down from the top, both as the face is seen.
      */
     static Piece piece(int across,int down){return Piece.of(Math.floorMod(across,2)==0,Math.floorMod(down,2)==0);}
+    /** The hull's plates, two by two either side of a middle row of single plates, so both its edges are framed. */
+    static Piece hullPiece(int x,int z){return x==0?Piece.WHOLE:piece(x<0?x-HULL_WEST:x-1,z-HULL_NORTH);}
 
     /** The station, whole, in the void. The House's door and the onward door are set into it afterward, where it leaves them room. */
     public static void build(ServerLevel l,BlockPos b){
@@ -67,16 +73,19 @@ public final class TetherSite {
         set(l,b,0,3,-2,of(Kind.LAMP,Direction.NORTH));set(l,b,0,3,-6,of(Kind.LAMP,Direction.NORTH));set(l,b,0,2,-11,of(Kind.LAMP,Direction.NORTH));
         hatch(l,b.offset(INNER_HATCH),false);hatch(l,b.offset(OUTER_HATCH),false);
         set(l,b,AIRLOCK_CLIP,of(Kind.CLIP,Direction.EAST));
-        // The hull's plates, seen from above with north at the top: two by two from the west edge and the far end.
+        // The hull's plates, seen from above with north at the top: two by two from the far end, either side of a middle row of
+        // single plates. The second line's clip on the west rail; the east rail runs on plain.
         for(int z=HULL_SOUTH;z>=HULL_NORTH;z--){
-            for(int x=HULL_WEST;x<=HULL_EAST;x++)set(l,b,x,-1,z,TetherBlock.of(Kind.PLATE,Direction.NORTH,piece(x-HULL_WEST,z-HULL_NORTH)));
+            for(int x=HULL_WEST;x<=HULL_EAST;x++)set(l,b,x,-1,z,TetherBlock.of(Kind.PLATE,Direction.NORTH,hullPiece(x,z)));
             set(l,b,RAIL_X,0,z,of(z==SECOND_CLIP.getZ()?Kind.CLIP:Kind.RAIL,Direction.EAST));
-            set(l,b,RAIL_EAST_X,0,z,of(z==SECOND_CLIP.getZ()?Kind.CLIP:Kind.RAIL,Direction.WEST));
+            set(l,b,RAIL_EAST_X,0,z,of(Kind.RAIL,Direction.WEST));
         }
+        // The node behind the bulkhead, closed, so nothing seen from the drift is a wall standing alone.
+        shell(l,b,HULL_WEST,HULL_EAST,-1,3,NODE_NORTH,FAR_HATCH.getZ());
         // The bulkhead, seen from the hull: a plate two wide either side of the hatch and a column of single plates over it, the
         // stripes only along the foot of the row at the hull's height.
         for(int x=-2;x<=2;x++)for(int y=-1;y<=3;y++){
-            if(x==FAR_HATCH.getX()&&(y==0||y==1))continue;
+            if(x==FAR_HATCH.getX()&&(y==0||y==1)){set(l,b,x,y,FAR_HATCH.getZ(),Blocks.AIR.defaultBlockState());continue;}
             var piece=x==FAR_HATCH.getX()?Piece.WHOLE:piece(x<0?x+2:x-1,3-y);
             set(l,b,x,y,FAR_HATCH.getZ(),TetherBlock.of(y==0?Kind.BULKHEAD_FOOT:Kind.BULKHEAD,Direction.SOUTH,piece));
         }

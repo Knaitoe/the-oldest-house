@@ -69,3 +69,14 @@ in the same place. The shooting stars come from the world clock alone, so every 
 - two readers run one course;
 - the shooting stars;
 - the record in the stars.
+
+## Review fixes (December 15)
+
+- A click on the course card opens its book and also shows the reader's best and the board.
+- The card and the dock's handholds stand a block in from the walls, so the walls are whole.
+- A clip on the ledge starts a run over.
+- A clip's line and a fall's line stay in the action bar for two seconds before the clock comes back.
+- A fall is caught five blocks below the last pad stood on. After a finish, a fall puts the reader back on the deck.
+- The finish shows the time in the middle of the screen. A drifting pad puffs off its trailing edge, so its direction shows.
+- A reader who leaves the game mid-run loses the run, so time away never counts.
+- The course speaks of a reel at each checkpoint, and the clock reads "from the ledge" before the first.

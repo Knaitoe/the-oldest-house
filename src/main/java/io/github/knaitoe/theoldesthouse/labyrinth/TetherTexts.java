@@ -10,8 +10,12 @@ public final class TetherTexts {
     /** 0.4.811: in the airlock, before the outer hatch will open; and once they have clipped on. */
     public static final String CLIP_ON="Clip on. The ring is on the post beside you. The outer hatch won't open until your line is fast.",
         CLIPPED="Your line clicks onto the ring. The outer hatch begins to cycle.";
-    /** 0.4.811: what a reader is told as they come to the far hatch, where the walk ends and the second line is. */
-    public static final String FAR_HATCH="The far hatch is sealed. The second line is clipped to the rail beside it. Take hold of it.";
+    /** 0.4.811: what a reader is told as they come to the far hatch, where the walk ends and the second line is. It unsettles rather
+     * than instructs; and a hand on the line waits until they have looked where it goes. */
+    public static final String FAR_HATCH="The far hatch is sealed. Someone else's line is clipped to the rail beside it, running out into the dark.",
+        LOOK="The line runs taut out into the dark. Look where it goes.";
+    /** The checklist's steps, done by hand in the airlock: a tug on the line at the ring, a hand on a hatch's seal. */
+    public static final String TUG="You tug the line. It holds.",SEAL="You run a glove along the seal. It holds.";
     /** The door's line in the House: the builder's, plain, and nothing in it names where the door goes. */
     public static final String HINT="There is a checklist on the wall by the hatch. Read it before you go through.";
 

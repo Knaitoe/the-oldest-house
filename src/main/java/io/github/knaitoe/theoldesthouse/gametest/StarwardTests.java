@@ -51,6 +51,14 @@ public final class StarwardTests {
     @AfterBatch(batch="starward_two_readers_one_course") public static void done5(ServerLevel l){close();}
     @AfterBatch(batch="starward_shooting_stars") public static void done6(ServerLevel l){close();}
     @AfterBatch(batch="starward_the_record_in_the_stars") public static void done7(ServerLevel l){close();}
+    @AfterBatch(batch="starward_the_card_shows_the_board") public static void done8(ServerLevel l){close();}
+    @AfterBatch(batch="starward_the_dock_walls_are_whole") public static void done9(ServerLevel l){close();}
+    @AfterBatch(batch="starward_clip_and_fall_lines_are_read") public static void done10(ServerLevel l){close();}
+    @AfterBatch(batch="starward_a_fall_is_caught_below_the_last_pad") public static void done11(ServerLevel l){close();}
+    @AfterBatch(batch="starward_the_ledge_clip_starts_over") public static void done12(ServerLevel l){close();}
+    @AfterBatch(batch="starward_after_the_finish_a_fall_is_back_on_the_deck") public static void done13(ServerLevel l){close();}
+    @AfterBatch(batch="starward_time_away_is_not_counted") public static void done14(ServerLevel l){close();}
+    @AfterBatch(batch="starward_the_course_says_reel_and_ledge") public static void done15(ServerLevel l){close();}
 
     /**
      * The record holder's name, written in stars ahead of the course with their time under it (the owner: "maybe have the highest
@@ -273,5 +281,106 @@ public final class StarwardTests {
                 put(p[0],StarwardCourse.spawn(2));})
             .thenWaitUntil(()->{var l=f.level(P);var b=f.base(P);int x=StarwardCourse.driftX(0,l.getGameTime());
                 h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(x,StarwardCourse.DRIFTING_Y,StarwardCourse.DRIFTING_Z[0])),TetherBlock.Kind.PLATE),"pad resumes when clear");}));
+    }
+
+    private static final java.util.regex.Pattern CLOCK=java.util.regex.Pattern.compile("^\\d+:\\d\\d\\.\\d   .*");
+    private static List<String> told(ServerPlayer p){NativeTestPlayers.flush(p);return NativeTestPlayers.messages(p);}
+    private static boolean clock(List<String> lines){return lines.stream().anyMatch(m->CLOCK.matcher(m).matches());}
+    /** A run started off the ledge and taken through every checkpoint deck in order, ready for the finish. */
+    private static GameTestSequence ranked(GameTestSequence s,ServerPlayer[] p){
+        s=s.thenExecute(()->put(p[0],new Vec3(-.5,0,-14.5))).thenIdle(2);
+        for(int i=1;i<=StarwardCourse.CHECKPOINTS.size();i++){final int k=i;s=s.thenExecute(()->put(p[0],StarwardCourse.spawn(k))).thenIdle(2);}
+        return s;
+    }
+
+    /** A real click on the course card (the event, not a call) opens its book and shows the reader's best and the board beside it. */
+    @GameTest(template="empty",batch="starward_the_card_shows_the_board",timeoutTicks=4000)
+    public static void theCardShowsTheBoard(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("star_card",P);put(p[0],new Vec3(.5,0,-2.5));told(p[0]);
+            var at=LiteraryVignettes.base(p[0],P).offset(StarwardCourse.CARD);
+            var e=new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(p[0],net.minecraft.world.InteractionHand.MAIN_HAND,at,new net.minecraft.world.phys.BlockHitResult(at.getCenter(),net.minecraft.core.Direction.EAST,at,false));
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(e);
+            var lines=told(p[0]);
+            h.assertTrue(e.isCanceled(),"the click is answered");
+            h.assertTrue(lines.stream().anyMatch(m->m.startsWith("THE BOARD")),"and the board is shown: "+lines);}));
+    }
+
+    /** The dock's walls are whole: the card and the handholds stand a block in from them, as Tether's do, not in place of them. */
+    @GameTest(template="empty",batch="starward_the_dock_walls_are_whole",timeoutTicks=4000)
+    public static void theDockWallsAreWhole(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{var l=f.level(P);var b=f.base(P);var station=TetherRegistry.STATION.get();
+            for(int x:new int[]{-3,3})for(int y=0;y<=3;y++)for(int z=-4;z<=0;z++)h.assertTrue(l.getBlockState(b.offset(x,y,z)).is(station),"the dock's wall is whole at "+x+","+y+","+z);
+            h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(StarwardCourse.CARD)),TetherBlock.Kind.CHECKLIST)&&StarwardCourse.CARD.getX()==-2,"the card a block in from the west wall");
+            for(var at:StarwardCourse.HANDHOLDS)h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(at)),TetherBlock.Kind.HANDHOLD)&&at.getX()==2,"a handhold a block in from the east wall at "+at.toShortString());
+            h.assertTrue(TetherBlock.is(l.getBlockState(b.offset(StarwardCourse.RESTART_CLIP)),TetherBlock.Kind.CLIP),"a clip on the ledge to start over");}));
+    }
+
+    /** The clip's line and the fall's line stay in the action bar long enough to be read; then the clock comes back. */
+    @GameTest(template="empty",batch="starward_clip_and_fall_lines_are_read",timeoutTicks=4000)
+    public static void clipAndFallLinesAreRead(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("star_quiet",P);p[0].setNoGravity(true);put(p[0],new Vec3(-.5,0,-14.5));})
+            .thenIdle(2).thenExecute(()->put(p[0],StarwardCourse.spawn(1)))
+            .thenIdle(4).thenExecute(()->{h.assertTrue(clock(told(p[0])),"the clock runs in the action bar");h.assertTrue(use(p[0],StarwardCourse.clip(0)),"clipped on");})
+            .thenIdle(10).thenExecute(()->{var lines=told(p[0]);h.assertTrue(lines.contains(StarwardTexts.clipped(1,StarwardCourse.CHECKPOINTS.size()))&&!clock(lines),"the clip's line is left to be read: "+lines);})
+            .thenIdle(Starward.QUIET).thenExecute(()->{h.assertTrue(clock(told(p[0])),"then the clock is back");put(p[0],new Vec3(0,-14,-44));})
+            .thenIdle(10).thenExecute(()->{var lines=told(p[0]);h.assertTrue(lines.contains(StarwardTexts.FELL)&&!clock(lines),"the fall's line is left to be read: "+lines);
+                h.assertTrue(rel(p[0]).distanceTo(StarwardCourse.spawn(1))<.6,"back at the clip: "+rel(p[0]));}));
+    }
+
+    /** A reader who misses a jump high on the course is reeled back once they are a few blocks below the last pad they stood on, not
+     * only when they are far below the whole course. */
+    @GameTest(template="empty",batch="starward_a_fall_is_caught_below_the_last_pad",timeoutTicks=4000)
+    public static void aFallIsCaughtBelowTheLastPad(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("star_drop",P);p[0].setNoGravity(true);put(p[0],StarwardCourse.spawn(4));})
+            .thenIdle(2).thenExecute(()->{h.assertTrue(own(p[0]).t().getInt("PadY")==StarwardCourse.CHECKPOINTS.get(3).y(),"the last pad stood on is known: "+own(p[0]).t());
+                var low=new Vec3(0,StarwardCourse.CHECKPOINTS.get(3).y()-StarwardCourse.DROP-.5,-150);h.assertTrue(low.y>StarwardCourse.FALLEN,"well above the course's floor");put(p[0],low);})
+            .thenIdle(2).thenExecute(()->h.assertTrue(rel(p[0]).distanceTo(StarwardCourse.spawn(0))<.6&&own(p[0]).t().getInt("Falls")==1,"reeled back already: "+rel(p[0]))));
+    }
+
+    /** The clip on the ledge starts a run over: back on the ledge, with no clock and no checkpoint. */
+    @GameTest(template="empty",batch="starward_the_ledge_clip_starts_over",timeoutTicks=4000)
+    public static void theLedgeClipStartsARunOver(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("star_restart",P);p[0].setNoGravity(true);put(p[0],new Vec3(-.5,0,-14.5));})
+            .thenIdle(2).thenExecute(()->put(p[0],StarwardCourse.spawn(1)))
+            .thenIdle(2).thenExecute(()->{h.assertTrue(use(p[0],StarwardCourse.clip(0))&&own(p[0]).t().contains("StartAt"),"a run going, clipped on");
+                h.assertTrue(use(p[0],StarwardCourse.RESTART_CLIP),"the ledge's clip answers");var o=own(p[0]).t();
+                h.assertTrue(!o.contains("StartAt")&&o.getInt("Checkpoint")==0&&rel(p[0]).distanceTo(StarwardCourse.spawn(0))<.6,"back on the ledge to start over: "+o);}));
+    }
+
+    /** After a finish the time is in the middle of the screen, and a reader who steps off the deck is brought back to it. */
+    @GameTest(template="empty",batch="starward_after_the_finish_a_fall_is_back_on_the_deck",timeoutTicks=4000)
+    public static void afterTheFinishAFallIsBackOnTheDeck(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->ranked(s.thenExecute(()->{p[0]=f.player("star_deck",P);p[0].setNoGravity(true);}),p)
+            .thenExecute(()->{NativeTestPlayers.flush(p[0]);NativeTestPlayers.packets(p[0]);put(p[0],StarwardCourse.FINISH.middle());})
+            .thenIdle(2).thenExecute(()->{NativeTestPlayers.flush(p[0]);var sent=NativeTestPlayers.packets(p[0]);
+                h.assertTrue(own(p[0]).t().getInt("Runs")==1,"finished");
+                h.assertTrue(sent.stream().anyMatch(x->x instanceof net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket),"the time in the middle of the screen");
+                put(p[0],new Vec3(0,StarwardCourse.FINISH.y()-StarwardCourse.DROP-1,-174));})
+            .thenIdle(2).thenExecute(()->h.assertTrue(rel(p[0]).distanceTo(StarwardCourse.FINISH.middle())<.6,"back on the deck, not at the last checkpoint: "+rel(p[0]))));
+    }
+
+    /** A reader who leaves the game mid-run loses the run, so the time they were away is never counted; their best is kept. */
+    @GameTest(template="empty",batch="starward_time_away_is_not_counted",timeoutTicks=4000)
+    public static void timeAwayIsNotCounted(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("star_away",P);p[0].setNoGravity(true);var o=own(p[0]).t();o.putInt("Best",900);LiteraryVignettes.save(LabyrinthData.get(p[0].server),p[0].getUUID(),P,o);put(p[0],new Vec3(-.5,0,-14.5));})
+            .thenIdle(2).thenExecute(()->{h.assertTrue(own(p[0]).t().contains("StartAt"),"a run going");Starward.forget(p[0]);
+                var o=own(p[0]).t();h.assertTrue(!o.contains("StartAt")&&o.getInt("Best")==900,"the run dropped, the best kept: "+o);}));
+    }
+
+    /** What the course says agrees with itself: a reel at each checkpoint, not "no line" then "the line"; and the clock reads "from
+     * the ledge" before the first checkpoint, not "checkpoint 0". */
+    @GameTest(template="empty",batch="starward_the_course_says_reel_and_ledge",timeoutTicks=200)
+    public static void theCourseSaysReelAndLedge(GameTestHelper h){
+        h.assertTrue(StarwardTexts.FELL.contains("reel")&&!StarwardTexts.FELL.contains("line")&&StarwardTexts.WELCOME.contains("reel at each checkpoint"),"a reel: "+StarwardTexts.FELL);
+        var bar=StarwardTexts.running(24,0,4,false);h.assertTrue(bar.contains("from the ledge")&&!bar.contains("checkpoint 0"),"from the ledge: "+bar);
+        h.assertTrue(StarwardTexts.running(24,2,4,false).contains("checkpoint 2 of 4"),"then the checkpoint");
+        h.succeed();
     }
 }
