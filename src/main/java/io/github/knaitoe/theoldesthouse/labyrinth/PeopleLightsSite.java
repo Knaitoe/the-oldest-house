@@ -97,7 +97,7 @@ public final class PeopleLightsSite {
         var under=l.getBlockState(at.below());
         if(under.is(mat("tile_large").getBlock()))return Floor.TILE;
         if(under.is(mat("boards").getBlock()))return Floor.WOOD;
-        if(under.is(mat("tile_small").getBlock()))return Floor.KITCHEN;
+        if(under.is(mat("tile_small").getBlock())||under.is(mat("bath_tile_b").getBlock()))return Floor.KITCHEN;
         return Floor.OTHER;
     }
     public static boolean inside(Vec3 r){return r.x>=-16&&r.x<18&&r.z>=-31&&r.z<.5&&r.y>=-3&&r.y<16;}
@@ -124,7 +124,13 @@ public final class PeopleLightsSite {
         var s=door.defaultBlockState().setValue(DoorBlock.FACING,facing).setValue(DoorBlock.OPEN,open).setValue(DoorBlock.HINGE,DoorHingeSide.LEFT);
         set(l,b,x,y,z,s.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));set(l,b,x,y+1,z,s.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
     }
-    static BlockState pane(){return Blocks.GLASS_PANE.defaultBlockState();}
+    /**
+     * The review's art pass: a window through the two-block wall, its sash in the outer block (shutters beside it, or not) and its
+     * reveal and casing in the inner, lower and upper; inner is the room's block, out the way the window looks.
+     */
+    static void glazed(ServerLevel l,BlockPos b,int x,int y,int z,Direction out,boolean shutters){
+        for(int i=0;i<2;i++){set(l,b,x,y+i,z,fit(WINDOW_INNER,out,i));set(l,b,x+out.getStepX(),y+i,z+out.getStepZ(),fit(shutters?SHUTTERS:PeopleLightsBlock.Kind.WINDOW,out,i));}
+    }
 
     static BlockState fit(PeopleLightsBlock.Kind kind,Direction facing,int stage){return PeopleLightsBlock.of(kind,facing,stage);}
     static BlockState fit(PeopleLightsBlock.Kind kind,Direction facing){return PeopleLightsBlock.of(kind,facing,0);}
@@ -165,15 +171,27 @@ public final class PeopleLightsSite {
         for(int x:new int[]{-2,2})for(int z=-3;z<=-2;z++)set(l,b,x,-1,z,Blocks.SPRUCE_SLAB.defaultBlockState());
         // The driveway and the garage's apron, a step down, from the yard's edge to the garage door.
         box(l,b,9,-2,-9,14,-2,-1,mat("drive"));
-        // The house's shell: siding outside, painted drywall inside, up to the eaves at 10; trim boards down the four corners.
+        // The house's shell: siding outside, painted drywall inside, up to the eaves at 10; the review's art pass: a poured foundation
+        // course at -1, corner boards up the four corners, the fascia along the top course under the eaves.
         box(l,b,-8,-1,-27,8,10,-3,siding);box(l,b,-7,-1,-26,7,10,-4,plaster);box(l,b,-6,0,-25,6,10,-5,air);
-        for(int x:new int[]{-8,8})for(int z:new int[]{-27,-3})box(l,b,x,-1,z,x,10,z,trim);
+        box(l,b,-8,-1,-27,8,-1,-27,mat("foundation"));box(l,b,-8,-1,-3,8,-1,-3,mat("foundation"));for(int x:new int[]{-8,8})box(l,b,x,-1,-26,x,-1,-4,mat("foundation"));
+        for(int x:new int[]{-8,8}){for(int z:new int[]{-27,-3})box(l,b,x,0,z,x,10,z,mat("corner"));box(l,b,x,10,-26,x,10,-4,mat("fascia"));}
         // 0.4.823: the roof, pitched front to back: shingles stepping up from the eaves (11, overhanging a block all round) to the ridge
-        // (14), the gable ends in siding, the slope lined in drywall over the loft.
+        // (14), the gable ends in siding, the slope lined in drywall over the loft. The review's art pass: the slope laid in the
+        // shingle's own stairs and slabs in half steps under the night (a slab at the eave, the stairs' ends the rakes' fascia, their
+        // undersides soffit), full shingle only along the ridge; a gutter under each eave, its downspouts at the corners.
+        var stairs=PeopleLightsRegistry.SHINGLE_STAIRS.get().defaultBlockState();var slab=PeopleLightsRegistry.SHINGLE_SLAB.get().defaultBlockState();
         for(int x=-9;x<=9;x++){int ax=Math.abs(x),top=ax>=8?11:ax==7?12:ax>=5?13:14;
-            box(l,b,x,top,-28,x,top,-2,mat("shingle"));
+            box(l,b,x,top,-28,x,top,-2,ax<=2?mat("shingle"):ax==9||ax==6||ax==4?slab:stairs.setValue(StairBlock.FACING,x>0?Direction.WEST:Direction.EAST));
             if(ax<=7){box(l,b,x,11,-27,x,top-1,-27,siding);box(l,b,x,11,-3,x,top-1,-3,siding);box(l,b,x,11,-26,x,top-1,-4,plaster);}
             if(ax<=6&&top-2>=11)box(l,b,x,11,-25,x,top-2,-5,air);}
+        for(int x:new int[]{-9,9}){var out=x>0?Direction.EAST:Direction.WEST;
+            for(int z=-26;z<=-4;z++)set(l,b,x,10,z,fit(GUTTER,out,0));
+            for(int z:new int[]{-27,-3}){set(l,b,x,10,z,fit(GUTTER,out,1));box(l,b,x,-1,z,x,9,z,fit(GUTTER,out,2));}}
+        // The front door's recess opened to the walk, so the coloured glass either side of it shows from the porch; the lantern beside
+        // it, lit; a vented soffit and a shingle hood over the step.
+        box(l,b,-1,0,-3,1,2,-3,air);box(l,b,-1,-1,-3,1,-1,-3,mat("drive"));
+        set(l,b,2,1,-2,fit(PORCH_LIGHT,Direction.SOUTH,1));box(l,b,-2,3,-2,2,3,-2,mat("soffit"));box(l,b,-2,4,-2,2,4,-2,slab);
         floors(l,b);
         // Ground-floor walls: the hall's sides, the kitchen's back to the bathroom, the bedroom's front, the bathroom's side; the space
         // west of the stair closed in, so the stair runs against a wall.
@@ -188,14 +206,14 @@ public final class PeopleLightsSite {
         set(l,b,0,2,-4,Blocks.YELLOW_STAINED_GLASS_PANE.defaultBlockState());
         set(l,b,8,0,-16,air);set(l,b,8,1,-16,air);
         // Windows: the living room onto the walk, the study and the loft at the front; 0.4.823: the study and Mark's bathroom west,
-        // Kelly's bathroom east, the storeroom and the loft north. The kitchen's east wall backs onto the garage, so it has none.
-        for(int x=3;x<=5;x++)for(int y=1;y<=2;y++){set(l,b,x,y,-4,pane());set(l,b,x,y,-3,pane());}
-        for(int x:new int[]{-4,-1,2,5})for(int y=6;y<=7;y++){set(l,b,x,y,-4,pane());set(l,b,x,y,-3,pane());}
-        for(int x:new int[]{-1,0,1})for(int y=11;y<=12;y++){set(l,b,x,y,-4,pane());set(l,b,x,y,-3,pane());}
-        for(int z:new int[]{-14,-20})for(int y=6;y<=7;y++){set(l,b,-7,y,z,pane());set(l,b,-8,y,z,pane());}
-        for(int y=1;y<=2;y++){set(l,b,7,y,-23,pane());set(l,b,8,y,-23,pane());}
-        for(int y=6;y<=7;y++){set(l,b,3,y,-26,pane());set(l,b,3,y,-27,pane());}
-        for(int x=-1;x<=1;x++)for(int y=11;y<=12;y++){set(l,b,x,y,-26,pane());set(l,b,x,y,-27,pane());}
+        // Kelly's bathroom east, the storeroom and the loft north. The kitchen's east wall backs onto the garage, so it has none. The
+        // review's art pass: each a double-hung sash in the outer block and its reveal and casing in the inner, shutters on the
+        // study's front windows.
+        for(int x=3;x<=5;x++)glazed(l,b,x,1,-4,Direction.SOUTH,false);
+        for(int x:new int[]{-4,-1,2,5})glazed(l,b,x,6,-4,Direction.SOUTH,true);
+        for(int x=-1;x<=1;x++){glazed(l,b,x,11,-4,Direction.SOUTH,false);glazed(l,b,x,11,-26,Direction.NORTH,false);}
+        for(int z:new int[]{-14,-20})glazed(l,b,-7,6,z,Direction.WEST,false);
+        glazed(l,b,7,1,-23,Direction.EAST,false);glazed(l,b,3,6,-26,Direction.NORTH,false);
         // The stair up the west wall: five treads from the newel to the landing, the banister stepping up their open side on a
         // half wall, then a rail round the landing and along the study's edge over the well.
         for(int i=0;i<5;i++){int z=-6-i;for(int x=-4;x<=-3;x++){set(l,b,x,i,z,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH));for(int under=0;under<i;under++)set(l,b,x,under,z,plaster);}
@@ -207,7 +225,7 @@ public final class PeopleLightsSite {
         // Upstairs: the study's ceiling, drywall at 8 under the loft's boards at 9 (it was the boards, seen from below); Mark's bathroom
         // and the storeroom north of the study, the closet behind the bathroom (a room with a door, not a block of wall), the ladder up
         // from the storeroom to the loft.
-        box(l,b,-6,STUDY+3,-25,6,STUDY+3,-12,plaster);box(l,b,-6,LOFT-1,-25,6,LOFT-1,-12,mat("boards"));
+        box(l,b,-6,STUDY+3,-25,6,STUDY+3,-12,plaster);box(l,b,-6,LOFT-1,-25,6,LOFT-1,-12,mat("floor_boards"));
         box(l,b,-6,STUDY,-18,6,STUDY+3,-18,plaster);box(l,b,-1,STUDY,-25,-1,STUDY+3,-19,plaster);box(l,b,-6,STUDY,-23,-2,STUDY+3,-23,plaster);
         for(int y=STUDY;y<=LOFT-1;y++)set(l,b,6,y,-21,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.WEST));
         // The loft under the rafters, the ledge at z -12 behind Stan's rail.
@@ -217,13 +235,16 @@ public final class PeopleLightsSite {
         // Doors: the bedroom's, the bathroom's, the side door to the garage, the hall closet's, upstairs the bathroom's, the storeroom's
         // and the closet's.
         interiorDoors(l,b,true);
+        dress(l,b);
         furnish(l,b);
         // The garage: concrete a step down, the ramp to the side door, the open door south onto the driveway, the bench and its
         // pegboard, the shelving, the water heater and the sump in the back corner, a light on its cord, the way on in the back wall.
-        box(l,b,9,-2,-21,15,4,-9,siding);box(l,b,9,-1,-20,14,3,-10,air);box(l,b,9,-2,-20,14,-2,-10,mat("concrete"));box(l,b,9,5,-21,15,5,-9,mat("shingle"));
-        set(l,b,9,-1,-16,Blocks.SMOOTH_STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP));set(l,b,9,-1,-17,Blocks.SMOOTH_STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP));
-        set(l,b,10,-1,-16,Blocks.SMOOTH_STONE_SLAB.defaultBlockState());set(l,b,10,-1,-17,Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
-        box(l,b,10,-1,-9,13,2,-9,air);set(l,b,12,3,-14,fit(PENDANT,Direction.NORTH,1));
+        // The review's art pass: the house's wall on the garage's side taped and never painted, the joists open overhead, Stan's
+        // poured ramp with its rail on the north side, the steel door rolled up under the joists, a bare bulb on its cord.
+        box(l,b,9,-2,-21,15,4,-9,siding);box(l,b,9,-1,-20,14,3,-10,air);box(l,b,9,-2,-20,14,-2,-10,mat("concrete"));box(l,b,9,5,-21,15,5,-9,slab);
+        box(l,b,8,-1,-20,8,3,-10,mat("drywall_raw"));set(l,b,8,-1,-16,trim);set(l,b,8,0,-16,air);set(l,b,8,1,-16,air);box(l,b,9,4,-20,14,4,-10,mat("joists"));
+        for(int z:new int[]{-16,-17}){set(l,b,9,-1,z,fit(z==-17?RAMP_RAIL:RAMP,Direction.WEST,0));set(l,b,10,-1,z,fit(z==-17?RAMP_RAIL:RAMP,Direction.WEST,1));}
+        box(l,b,10,-1,-9,13,2,-9,air);box(l,b,10,3,-13,13,3,-10,fit(GARAGE_DOOR,Direction.SOUTH,2));set(l,b,12,3,-14,fit(SHOP_LIGHT,Direction.NORTH,1));
         set(l,b,14,-1,-12,fit(WORKBENCH,Direction.WEST));set(l,b,14,-1,-13,fit(WORKBENCH,Direction.WEST));
         set(l,b,14,-1,-15,fit(SHELF,Direction.WEST));set(l,b,14,-1,-16,fit(SHELF,Direction.WEST));
         set(l,b,13,-1,-20,fit(WATER_HEATER,Direction.NORTH));set(l,b,MAINTENANCE.get(1),fit(SUMP,Direction.NORTH));
@@ -235,6 +256,18 @@ public final class PeopleLightsSite {
         RoomActors.settlePanes(l,b,LabyrinthPlace.PEOPLE_LIGHTS);
     }
     /**
+     * The review's art pass: the finished house's surfaces over its plaster, laid by {@link #build} and again by {@link #finish}: the
+     * drywall ceilings (under the study, under the loft, and the loft's own under the ridge), the tile round both tubs with its
+     * bullnose course, and the baseboard along every wall at the three standing levels.
+     */
+    static void dress(ServerLevel l,BlockPos b){
+        var plaster=mat("plaster");var ceiling=mat("ceiling");var tile=mat("wall_tile");var cap=mat("wall_tile_cap");
+        for(int x=-6;x<=6;x++){int ax=Math.abs(x),loft=(ax>=5?13:14)-1;for(int z=-25;z<=-5;z++)for(int y:new int[]{3,STUDY+3,loft})if((z<=-12||y==loft)&&l.getBlockState(b.offset(x,y,z)).is(plaster.getBlock()))set(l,b,x,y,z,ceiling);}
+        for(int y=STUDY;y<=STUDY+2;y++){var s=y==STUDY+2?cap:tile;for(int z:new int[]{-22,-21})set(l,b,-7,y,z,s);for(int x:new int[]{-6,-5})set(l,b,x,y,-23,s);}
+        for(int y=0;y<=2;y++){var s=y==2?cap:tile;for(int z:new int[]{-24,-25})set(l,b,7,y,z,s);for(int x:new int[]{5,6})set(l,b,x,y,-26,s);}
+        for(int x=-7;x<=7;x++)for(int y:new int[]{GROUND,STUDY,LOFT})for(int z=-26;z<=-4;z++)if(l.getBlockState(b.offset(x,y,z)).is(plaster.getBlock()))set(l,b,x,y,z,mat("plaster_base"));
+    }
+    /**
      * 0.4.823: the finished floors: the foyer's large tiles, the boards of the living room and the hall, small tiles in the kitchen and
      * Kelly's bathroom, carpet in the bedroom; upstairs carpet in the study and the closet, small tiles in Mark's bathroom, bare boards
      * in the storeroom.
@@ -242,8 +275,8 @@ public final class PeopleLightsSite {
     static void floors(ServerLevel l,BlockPos b){
         box(l,b,-2,-1,-11,1,-1,-5,mat("tile_large"));box(l,b,2,-1,-11,6,-1,-5,mat("boards"));box(l,b,-6,-1,-11,-3,-1,-5,mat("boards"));
         box(l,b,-2,-1,-19,0,-1,-12,mat("boards"));box(l,b,1,-1,-18,6,-1,-12,mat("tile_small"));
-        box(l,b,-6,-1,-25,0,-1,-20,mat("carpet"));box(l,b,1,-1,-25,6,-1,-20,mat("tile_small"));box(l,b,-6,-1,-19,-3,-1,-12,mat("boards"));
-        box(l,b,-6,4,-25,6,4,-12,mat("carpet"));box(l,b,-6,4,-22,-2,4,-19,mat("tile_small"));box(l,b,0,4,-25,6,4,-19,mat("boards"));
+        box(l,b,-6,-1,-25,0,-1,-20,mat("carpet"));box(l,b,1,-1,-25,6,-1,-20,mat("bath_tile_b"));box(l,b,-6,-1,-19,-3,-1,-12,mat("boards"));
+        box(l,b,-6,4,-25,6,4,-12,mat("floor_carpet"));box(l,b,-6,4,-22,-2,4,-19,mat("bath_floor"));box(l,b,0,4,-25,6,4,-19,mat("floor_boards"));
     }
     /**
      * 0.4.823: everything the finished house holds and the unfinished one does not ({@link #unfinish} takes it away, {@link #finish}
@@ -258,14 +291,17 @@ public final class PeopleLightsSite {
         set(l,b,SPARE_CHAIR,PeopleLightsBlock.of(CHAIR,Direction.SOUTH));
         for(int z=-14;z>=-15;z--)set(l,b,6,STUDY,z,fit(BOOKCASE,Direction.WEST));
         set(l,b,6,STUDY,-17,fit(BOXES,Direction.WEST,0));set(l,b,5,STUDY,-17,fit(BOXES,Direction.SOUTH,2));
-        set(l,b,3,STUDY+2,-15,fit(CEILING_LIGHT,Direction.NORTH,1));
+        set(l,b,3,STUDY+2,-15,fit(CEILING_LIGHT,Direction.NORTH,1));set(l,b,1,STUDY,-14,fit(WASTEBASKET,Direction.SOUTH,1));
         // Mark's bathroom: the tub against the closet's wall, the toilet, the vanity and mirror, the towel, the mat, the light; boxes in
-        // the closet behind it.
-        set(l,b,MARK_TUB,fit(TUB,Direction.WEST,0));set(l,b,MARK_TUB.east(),fit(TUB,Direction.WEST,1));
-        set(l,b,-2,STUDY,-22,fit(TOILET,Direction.SOUTH));set(l,b,-2,STUDY,-20,fit(VANITY,Direction.WEST));
-        set(l,b,-2,STUDY+1,-20,PeopleLightsBlock.of(PeopleLightsBlock.Kind.MIRROR,Direction.WEST,0));
-        set(l,b,-6,STUDY+1,-19,fit(TOWEL_BAR,Direction.EAST));set(l,b,-5,STUDY,-21,fit(BATH_MAT,Direction.NORTH));
+        // the closet behind it. The review's art pass: his own things, not Kelly's again: the almond tub with its shower and his curtain
+        // pushed back, the almond toilet, the painted vanity under a medicine cabinet, his towel, his robe on the door's wall; the
+        // closet's six-panel door.
+        set(l,b,MARK_TUB,fit(TUB_SHOWER,Direction.WEST,0));set(l,b,MARK_TUB.east(),fit(TUB_SHOWER,Direction.WEST,1));
+        set(l,b,MARK_TUB.south(),fit(SHOWER_CURTAIN,Direction.SOUTH,1));set(l,b,MARK_TUB.south().east(),fit(SHOWER_CURTAIN,Direction.SOUTH,2));
+        set(l,b,-2,STUDY,-22,fit(TOILET_B,Direction.SOUTH));set(l,b,-2,STUDY,-20,fit(VANITY_B,Direction.WEST));set(l,b,-2,STUDY+1,-20,fit(MED_CABINET,Direction.WEST));
+        set(l,b,-6,STUDY+1,-19,fit(TOWEL_BAR_B,Direction.EAST,0));set(l,b,-3,STUDY+1,-19,fit(TOWEL_BAR_B,Direction.NORTH,1));set(l,b,-5,STUDY,-20,fit(BATH_MAT,Direction.NORTH));
         set(l,b,-4,STUDY+2,-20,fit(CEILING_LIGHT,Direction.NORTH,1));
+        set(l,b,-4,STUDY,-23,fit(CLOSET_DOOR,Direction.SOUTH,0));set(l,b,-4,STUDY+1,-23,fit(CLOSET_DOOR,Direction.SOUTH,1));
         set(l,b,-6,STUDY,-25,fit(BOXES,Direction.EAST,1));set(l,b,-2,STUDY,-25,fit(BOXES,Direction.WEST,0));
         // The storeroom's boxes.
         for(var at:new int[][]{{0,-25,0,0},{1,-25,1,0},{0,-24,2,3},{3,-25,0,0},{6,-24,1,1},{6,-25,0,1},{2,-22,1,0}})
@@ -299,16 +335,23 @@ public final class PeopleLightsSite {
         set(l,b,MARK_SEAT,fit(KITCHEN_CHAIR,Direction.EAST));set(l,b,GUEST_SEAT,fit(KITCHEN_CHAIR,Direction.WEST));set(l,b,2,0,-13,fit(KITCHEN_CHAIR,Direction.EAST));
         set(l,b,PHONE_AT,PeopleLightsBlock.of(PHONE,Direction.WEST));set(l,b,3,2,-14,fit(PENDANT,Direction.NORTH,1));
         // The bedroom: the bed against the north wall, a nightstand and its lamp either side, a photograph over the bed, the dresser, the light.
+        // The review's art pass: his nightstand with the clock, hers with her water, her pills and the remote; the wedding over the bed;
+        // the braided rug at its foot; the closet's door in the south wall and the wash heaped beside it (the curtains hang with the window).
         bed(l,b);
-        set(l,b,-5,0,-25,fit(NIGHTSTAND,Direction.SOUTH,2));set(l,b,-2,0,-25,fit(NIGHTSTAND,Direction.SOUTH,2));
-        set(l,b,-4,2,-25,PeopleLightsBlock.of(PHOTO,Direction.SOUTH));
+        set(l,b,-5,0,-25,fit(NIGHTSTAND_C,Direction.SOUTH,2));set(l,b,-2,0,-25,fit(NIGHTSTAND_B,Direction.SOUTH,2));
+        set(l,b,-4,2,-25,PeopleLightsBlock.of(PHOTO,Direction.SOUTH,1));set(l,b,-4,0,-23,fit(RUG,Direction.NORTH));
+        set(l,b,-5,0,-20,fit(CLOSET_DOOR,Direction.NORTH,0));set(l,b,-5,1,-20,fit(CLOSET_DOOR,Direction.NORTH,1));set(l,b,-4,0,-21,fit(LAUNDRY,Direction.NORTH));
         set(l,b,-6,0,-21,fit(DRESSER,Direction.EAST));set(l,b,-3,2,-22,fit(CEILING_LIGHT,Direction.NORTH,1));
         // Kelly's bathroom: her rails (by the toilet, and over the tub), the tub along the east wall, the toilet, the vanity and the mirror
         // where Stan hung it, the towel, the mat, the light.
-        set(l,b,6,0,-25,fit(TUB,Direction.NORTH,0));set(l,b,6,0,-24,fit(TUB,Direction.NORTH,1));set(l,b,2,0,-24,fit(TOILET,Direction.EAST));
+        // The review's art pass: the transfer bench across the tub's foot, her curtain pushed back off it, the paper by the toilet, her
+        // wastebasket.
+        set(l,b,6,0,-25,fit(TUB,Direction.NORTH,0));set(l,b,6,0,-24,fit(TUB_BENCH,Direction.NORTH));set(l,b,2,0,-24,fit(TOILET,Direction.EAST));
+        set(l,b,5,0,-25,fit(BATH_CURTAIN,Direction.WEST,1));set(l,b,5,0,-24,fit(BATH_CURTAIN,Direction.WEST,2));
         set(l,b,2,1,-23,PeopleLightsBlock.of(GRAB_RAIL,Direction.EAST));set(l,b,6,1,-24,PeopleLightsBlock.of(GRAB_RAIL,Direction.WEST));set(l,b,4,0,-25,fit(VANITY,Direction.SOUTH));
+        set(l,b,2,0,-23,fit(TP_HOLDER,Direction.EAST));set(l,b,2,0,-22,fit(WASTEBASKET,Direction.EAST,0));
         mirror(l,b,false);
-        set(l,b,5,1,-20,fit(TOWEL_BAR,Direction.NORTH));set(l,b,5,0,-24,fit(BATH_MAT,Direction.EAST));set(l,b,4,2,-22,fit(CEILING_LIGHT,Direction.NORTH,1));
+        set(l,b,5,1,-20,fit(TOWEL_BAR,Direction.NORTH));set(l,b,5,0,-23,fit(BATH_MAT,Direction.EAST));set(l,b,4,2,-22,fit(CEILING_LIGHT,Direction.NORTH,1));
     }
     /** The bed, two cells wide: the head against the north wall, the foot south of it, the east half of each the bed's invisible body. */
     static void bed(ServerLevel l,BlockPos b){
@@ -323,7 +366,7 @@ public final class PeopleLightsSite {
     }
     private static void interiorDoors(ServerLevel l,BlockPos b,boolean there){
         var air=Blocks.AIR.defaultBlockState();
-        int[][] doors={{-1,0,-20,0},{3,0,-19,0},{7,0,-16,1},{-3,0,-16,1},{-4,STUDY,-18,0},{4,STUDY,-18,0},{-4,STUDY,-23,0}};
+        int[][] doors={{-1,0,-20,0},{3,0,-19,0},{7,0,-16,1},{-3,0,-16,1},{-4,STUDY,-18,0},{4,STUDY,-18,0}};
         for(var d:doors){if(there)door(l,b,d[0],d[1],d[2],Blocks.OAK_DOOR,d[3]==1?Direction.EAST:Direction.NORTH,true);else{set(l,b,d[0],d[1],d[2],air);set(l,b,d[0],d[1]+1,d[2],air);}}
     }
     /**
@@ -336,8 +379,8 @@ public final class PeopleLightsSite {
         var air=Blocks.AIR.defaultBlockState();
         for(int x=-7;x<=7;x++)for(int y=-1;y<=13;y++)for(int z=-26;z<=-4;z++){var kind=PeopleLightsBlock.kind(l.getBlockState(b.offset(x,y,z)));
             if(kind==null)continue;
-            switch(kind){case BANISTER,BALUSTRADE,NEWEL,MATTRESS,BOXES->{}case TOILET->{if(y!=GROUND)set(l,b,x,y,z,air);}default->set(l,b,x,y,z,air);}}
-        swap(l,b,mat("plaster"),mat("plywood"));interiorDoors(l,b,false);
+            switch(kind){case BANISTER,BALUSTRADE,NEWEL,MATTRESS,BOXES,WINDOW,WINDOW_INNER,SHUTTERS->{}case TOILET->{if(y!=GROUND)set(l,b,x,y,z,air);}default->set(l,b,x,y,z,air);}}
+        for(var name:new String[]{"plaster","plaster_base","ceiling","wall_tile","wall_tile_cap"})swap(l,b,mat(name),mat("plywood"));interiorDoors(l,b,false);
         box(l,b,-6,-1,-25,6,-1,-5,mat("plywood"));box(l,b,-6,4,-25,6,4,-12,mat("plywood"));
         box(l,b,-2,-1,-11,1,-1,-5,mat("sawdust"));box(l,b,1,0,-25,1,2,-20,air);
         set(l,b,NEWEL,PeopleLightsBlock.of(PeopleLightsBlock.Kind.NEWEL,Direction.SOUTH,1));
@@ -348,7 +391,7 @@ public final class PeopleLightsSite {
     /** The finished house back around the readers: everything {@link #unfinish} changed put back, the floors laid, every room furnished again, the loft's things gone, the car gone, the two wheelchairs where they wait. */
     public static void finish(ServerLevel l,BlockPos b){
         swap(l,b,mat("plywood"),mat("plaster"));floors(l,b);interiorDoors(l,b,true);cups(l,b,0);bucket(l,b,-1);set(l,b,LOFT_LAMP,Blocks.AIR.defaultBlockState());
-        box(l,b,1,0,-25,1,2,-20,mat("plaster"));
+        box(l,b,1,0,-25,1,2,-20,mat("plaster"));dress(l,b);
         for(int x=-6;x<=6;x++)set(l,b,x,LOFT,-12,PeopleLightsBlock.of(RAILING,Direction.NORTH));
         set(l,b,NEWEL,PeopleLightsBlock.of(PeopleLightsBlock.Kind.NEWEL,Direction.SOUTH,0));
         furnish(l,b);
@@ -374,10 +417,12 @@ public final class PeopleLightsSite {
     public static void car(ServerLevel l,BlockPos b,boolean there){vehicle(l,b,there,false,true);}
     /** Stan's truck on the drive, or gone. */
     public static void truck(ServerLevel l,BlockPos b,boolean there){vehicle(l,b,there,true,false);}
-    /** The bedroom window: shut (a trim sill at the floor, panes over it joined like the house's other windows) or opened onto the yard, sill and all. */
+    /** The bedroom window: shut (a trim sill at the floor, the sash over it like the house's other windows, her curtains drawn) or opened onto the yard, sill and all, the curtains pulled back. */
     public static void window(ServerLevel l,BlockPos b,boolean open){
-        for(int y=0;y<=2;y++)for(int x:new int[]{-7,-8})set(l,b,x,y,-22,open?Blocks.AIR.defaultBlockState():y==0?mat("trim"):pane());
-        if(!open)RoomActors.settlePanes(l,b.offset(-8,0,-22),b.offset(-7,2,-22));
+        var air=Blocks.AIR.defaultBlockState();
+        for(int x:new int[]{-7,-8})set(l,b,x,0,-22,open?air:mat("trim"));
+        if(open)for(int y=1;y<=2;y++){set(l,b,-7,y,-22,air);set(l,b,-8,y,-22,air);}else glazed(l,b,-7,1,-22,Direction.WEST,false);
+        set(l,b,-6,1,-22,open?air:fit(CURTAINS,Direction.EAST,0));set(l,b,-6,2,-22,fit(CURTAINS,Direction.EAST,open?2:1));
     }
     public static boolean windowOpen(ServerLevel l,BlockPos b){return l.getBlockState(b.offset(WINDOW)).isAir();}
     /** The chicken bucket: on the loft's floor (0), standing at the edge as the railing (1), on its side at the edge (2); any other stage, no bucket. */
@@ -406,8 +451,8 @@ public final class PeopleLightsSite {
         for(int x=-7;x<=15;x++)for(int y=-1;y<=12;y++)for(int z=-26;z<=-4;z++){
             var at=new BlockPos(x,y,z);if(at.equals(HALL_LAMP)||at.equals(LOFT_LAMP))continue;var s=l.getBlockState(b.offset(at));var kind=PeopleLightsBlock.kind(s);if(kind==null)continue;
             switch(kind){
-                case PENDANT,CEILING_LIGHT,FLOOR_LAMP,TV->set(l,b,at,s.setValue(PeopleLightsBlock.STAGE,evening?1:0));
-                case NIGHTSTAND->{if(s.getValue(PeopleLightsBlock.STAGE)>0)set(l,b,at,s.setValue(PeopleLightsBlock.STAGE,evening?2:1));}
+                case PENDANT,CEILING_LIGHT,FLOOR_LAMP,TV,SHOP_LIGHT->set(l,b,at,s.setValue(PeopleLightsBlock.STAGE,evening?1:0));
+                case NIGHTSTAND,NIGHTSTAND_B,NIGHTSTAND_C->{if(s.getValue(PeopleLightsBlock.STAGE)>0)set(l,b,at,s.setValue(PeopleLightsBlock.STAGE,evening?2:1));}
                 default->{}
             }
         }

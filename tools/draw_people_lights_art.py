@@ -3952,7 +3952,24 @@ DISPLAY = {
 NAMES = {'people_fitting': 'Household Fitting', 'people_tile_large': 'Foyer Tile', 'people_tile_small': 'Kitchen Tile', 'people_boards': 'Oak Boards',
          'people_carpet': 'Carpet', 'people_plaster': 'Painted Plaster', 'people_trim': 'Gloss Trim', 'people_siding': 'Lap Siding',
          'people_shingle': 'Asphalt Shingle', 'people_concrete': 'Garage Concrete', 'people_drive': 'Driveway', 'people_plywood': 'Plywood',
-         'people_sawdust': 'Sawdust'}
+         'people_sawdust': 'Sawdust',
+         # The review's art pass.
+         'people_foundation': 'Poured Foundation',
+         'people_corner': 'Corner Board',
+         'people_fascia': 'Fascia Board',
+         'people_soffit': 'Vented Soffit',
+         'people_ceiling': 'Drywall Ceiling',
+         'people_floor_carpet': 'Carpeted Floor',
+         'people_floor_boards': 'Oak Board Floor',
+         'people_bath_floor': 'Hex Mosaic Tile',
+         'people_bath_tile_b': 'Octagon Floor Tile',
+         'people_wall_tile': 'Bath Wall Tile',
+         'people_wall_tile_cap': 'Bullnose Wall Tile',
+         'people_plaster_base': 'Plaster with Baseboard',
+         'people_drywall_raw': 'Taped Drywall',
+         'people_joists': 'Open Joists',
+         'people_shingle_stairs': 'Asphalt Shingle Stairs',
+         'people_shingle_slab': 'Asphalt Shingle Slab'}
 ITEM_NAMES = {'item.the_oldest_house.people_carried': 'Something to Carry'}
 
 
