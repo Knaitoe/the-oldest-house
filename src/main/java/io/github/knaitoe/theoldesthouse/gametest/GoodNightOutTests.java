@@ -56,7 +56,7 @@ public final class GoodNightOutTests {
         for(int who:new int[]{GoodNightPeople.RUTH,GoodNightPeople.BARMAN}){var a=person(f,who);if(a!=null)a.discard();}}
     private static List<DanielFace> faces(LiteraryTests.Fixture f,int kind){return f.level(P).getEntitiesOfClass(DanielFace.class,box(f).inflate(2),e->e.kind()==kind);}
     private static LiteraryActor person(LiteraryTests.Fixture f,int phase){return GoodNightPeople.find(f.level(P),f.base(P),phase);}
-    private static void stand(ServerPlayer p,double x,double z){var b=LiteraryVignettes.base(p,P);p.teleportTo(p.serverLevel(),b.getX()+x,b.getY(),b.getZ()+z,180,0);p.setDeltaMovement(Vec3.ZERO);}
+    private static void stand(ServerPlayer p,double x,double z){if(p==null)throw new net.minecraft.gametest.framework.GameTestAssertException("no reader to stand there: an earlier step failed");var b=LiteraryVignettes.base(p,P);p.teleportTo(p.serverLevel(),b.getX()+x,b.getY(),b.getZ()+z,180,0);p.setDeltaMovement(Vec3.ZERO);}
     private static void put(LiteraryTests.Fixture f,net.minecraft.world.entity.Entity e,double x,double z){if(e==null)throw new net.minecraft.gametest.framework.GameTestAssertException("nobody to put there");var b=f.base(P);e.teleportTo(b.getX()+x,b.getY(),b.getZ()+z);e.setDeltaMovement(Vec3.ZERO);}
     private static boolean hand(ServerPlayer p,BlockPos rel){var at=LiteraryVignettes.base(p,P).offset(rel);var e=new PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,at,new BlockHitResult(at.getCenter(),Direction.UP,at,false));NeoForge.EVENT_BUS.post(e);return e.isCanceled();}
     private static String text(ItemStack book){return String.join(" ",book.get(DataComponents.WRITTEN_BOOK_CONTENT).pages().stream().map(pg->pg.raw().getString()).toList());}
