@@ -718,7 +718,7 @@ public final class HeDidIt {
                 else if(beat==ALIBI&&task==1&&own.getInt("TaskStep")==0){SitterSite.stage(l,b,rel,stage==2?1:0);cue(p,stage==2?HeDidItTexts.PUT_BACK:HeDidItTexts.STILL_THERE);own.putInt("TaskStep",1);}
                 else cue(p,stage==1?HeDidItTexts.CHEST_OPEN:stage==2?HeDidItTexts.CHEST_EMPTY:HeDidItTexts.CHEST_SHUT);
             }
-            case LAMP->{if(stage==1){SitterSite.lit(l,b,rel,true);cue(p,HeDidItTexts.LAMP_ON);}else cue(p,HeDidItTexts.LAMP);}
+            case LAMP,PENDANT->{if(stage==1){SitterSite.lit(l,b,rel,true);cue(p,HeDidItTexts.LAMP_ON);}else cue(p,HeDidItTexts.LAMP);}
             case BULB->{if(stage==1){SitterSite.lit(l,b,rel,true);cue(p,HeDidItTexts.BULB_ON);}else cue(p,HeDidItTexts.BULB);}
         }
         return true;

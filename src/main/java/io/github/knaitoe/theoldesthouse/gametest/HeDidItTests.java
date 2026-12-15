@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -58,6 +57,7 @@ public final class HeDidItTests {
     @AfterBatch(batch="he_did_it_cellar") public static void done11(ServerLevel l){close();}
     @AfterBatch(batch="he_did_it_leaving") public static void done12(ServerLevel l){close();}
     @AfterBatch(batch="he_did_it_landing") public static void done13(ServerLevel l){close();}
+    @AfterBatch(batch="he_did_it_materials") public static void done14(ServerLevel l){close();}
 
     /** The place, its note and account, its door, its party and depth; the way out decided by yes and no; the bedtime remarks. */
     @GameTest(template="empty",batch="he_did_it_wired",timeoutTicks=400)
@@ -156,7 +156,7 @@ public final class HeDidItTests {
             .thenExecute(()->h.assertTrue(!SitterSite.open(f.level(P),f.base(P),SitterSite.Door.KITCHEN),"bolted from the other side")).thenIdle(70)
             .thenExecute(()->{h.assertTrue(HeDidIt.house(p[0]).getInt("Bolt")==0,"the bolt slides back");
                 f.click(p[0],P,SitterSite.Door.KITCHEN.at);}).thenIdle(2)
-            .thenExecute(()->h.assertTrue(SitterSite.open(f.level(P),f.base(P),SitterSite.Door.KITCHEN)||at(f,SitterSite.Door.KITCHEN.at).is(Blocks.SPRUCE_DOOR),"free again")));
+            .thenExecute(()->h.assertTrue(SitterSite.open(f.level(P),f.base(P),SitterSite.Door.KITCHEN)||at(f,SitterSite.Door.KITCHEN.at).is(HeDidItRegistry.DOOR.get()),"free again")));
     }
 
     /**
@@ -264,10 +264,41 @@ public final class HeDidItTests {
     public static void theLandingIsRailedAndHerDoorIsReachable(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
-            for(int x=2;x<=5;x++)h.assertTrue(at(f,new BlockPos(x,5,-11)).getBlock() instanceof FenceBlock,"a rail along the stairwell at x "+x);
+            for(int x=2;x<=5;x++)h.assertTrue(HeDidItBlock.is(at(f,new BlockPos(x,5,-11)),HeDidItBlock.Kind.BANISTER),"a banister along the stairwell at x "+x);
             var door=SitterSite.Door.BEDROOM.at;
             h.assertTrue(!f.level(P).getBlockState(f.base(P).offset(door.north().below())).isAir()&&f.level(P).getBlockState(f.base(P).offset(door.north())).isAir(),"floor to stand on in front of her door");
             h.assertTrue(HeDidItTexts.remark("Sam",2,"enderman",false).contains("mostly to an enderman")&&HeDidItTexts.remark("Sam",2,"zombie",false).contains("mostly to a zombie"),"a and an");
+        }));
+    }
+
+    /**
+     * The house in its own materials: each room's floor and walls course by course, the plaster ceilings, the cellar's brick, joists
+     * and concrete, its own stairs, doors, banister, window, pendants and bathroom; nothing left of the Cold Room's shell, the spruce
+     * doors, the fence rail, the glass or the night where the house stood bare.
+     */
+    @GameTest(template="empty",batch="he_did_it_materials",timeoutTicks=2000)
+    public static void theHouseIsBuiltOfItsOwnMaterials(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            java.util.function.BiPredicate<BlockPos,String> m=(rel,name)->at(f,rel).is(HeDidItRegistry.material(name));
+            h.assertTrue(m.test(new BlockPos(0,-1,-3),"hall_boards")&&m.test(new BlockPos(-2,0,-3),"hall_skirting")&&m.test(new BlockPos(-2,1,-3),"hall_paper")&&m.test(new BlockPos(-2,2,-3),"hall_rail"),"the hall's boards, skirting, paper and rail");
+            h.assertTrue(m.test(new BlockPos(-5,-1,-4),"kitchen_lino")&&m.test(new BlockPos(-10,0,-5),"kitchen_tile")&&m.test(new BlockPos(-10,1,-5),"kitchen_tile_top")&&m.test(new BlockPos(-10,2,-5),"kitchen_paint"),"the kitchen's floor, tiles and paint");
+            h.assertTrue(m.test(new BlockPos(5,-1,-5),"sitting_carpet")&&m.test(new BlockPos(10,0,-4),"sitting_skirting")&&m.test(new BlockPos(10,1,-4),"sitting_paper"),"the living room's carpet and paper");
+            h.assertTrue(m.test(new BlockPos(-6,4,-5),"bathroom_vinyl")&&m.test(new BlockPos(-10,5,-5),"bath_tile")&&m.test(new BlockPos(-10,6,-5),"bath_border")&&m.test(new BlockPos(-10,7,-5),"bath_paint"),"the bathroom's vinyl, tiles and paint");
+            h.assertTrue(m.test(new BlockPos(4,4,-5),"bedroom_boards")&&m.test(new BlockPos(4,6,-1),"bedroom_paper")&&m.test(new BlockPos(-3,4,-11),"landing_carpet")&&m.test(new BlockPos(0,3,-6),"ceiling")&&m.test(new BlockPos(-6,8,-5),"ceiling"),"Bea's boards and paper, the landing's carpet, the ceilings");
+            h.assertTrue(m.test(new BlockPos(-2,-6,-20),"cellar_floor")&&m.test(new BlockPos(-5,-4,-20),"cellar_brick")&&m.test(new BlockPos(-2,-2,-20),"cellar_joists")&&m.test(new BlockPos(-1,0,-14),"cellar_brick")&&m.test(new BlockPos(1,-3,-16),"cellar_brick"),"the cellar and its stair in brick, joists and concrete");
+            h.assertTrue(at(f,new BlockPos(3,0,-11)).is(HeDidItRegistry.STAIRS.get())&&at(f,new BlockPos(0,-1,-14)).is(HeDidItRegistry.CELLAR_STEPS.get()),"its own stairs and cellar steps");
+            for(var d:SitterSite.Door.values())h.assertTrue(at(f,d.at).is(HeDidItRegistry.DOOR.get())&&at(f,d.at.above()).is(HeDidItRegistry.DOOR.get()),"the "+d+" door is the house's own");
+            h.assertTrue(HeDidItBlock.is(at(f,new BlockPos(2,5,-10)),HeDidItBlock.Kind.BANISTER)&&HeDidItBlock.is(at(f,new BlockPos(-10,5,-11)),HeDidItBlock.Kind.WINDOW)&&HeDidItBlock.is(at(f,new BlockPos(-10,6,-11)),HeDidItBlock.Kind.WINDOW),"the banister and the landing window");
+            for(var lamp:new BlockPos[]{SitterSite.HALL_BULB,SitterSite.HALL_BULB_2,SitterSite.KITCHEN_BULB,SitterSite.BATH_BULB,SitterSite.LANDING_LIGHT})h.assertTrue(HeDidItBlock.is(at(f,lamp),HeDidItBlock.Kind.PENDANT)&&stage(f,lamp)==0,"a pendant, lit, at "+lamp);
+            h.assertTrue(HeDidItBlock.is(at(f,SitterSite.CELLAR_BULB),HeDidItBlock.Kind.BULB)&&HeDidItBlock.is(at(f,SitterSite.TOILET),HeDidItBlock.Kind.TOILET)&&HeDidItBlock.is(at(f,SitterSite.BASIN),HeDidItBlock.Kind.BASIN)&&HeDidItBlock.is(at(f,SitterSite.TOWEL_RAIL),HeDidItBlock.Kind.TOWEL_RAIL),"the cellar's bare bulb; the toilet, basin and towel rail");
+            h.assertTrue(HeDidItBlock.is(at(f,SitterSite.HALL_COATS),HeDidItBlock.Kind.COATS)&&HeDidItBlock.is(at(f,SitterSite.CUPBOARD_COATS),HeDidItBlock.Kind.COATS)&&HeDidItBlock.is(at(f,SitterSite.VACUUM),HeDidItBlock.Kind.VACUUM),"the coats in the hall and the cupboard, the vacuum");
+            var old=new ArrayList<String>();
+            for(int x=SitterSite.WEST;x<=SitterSite.EAST;x++)for(int y=SitterSite.BOTTOM;y<=SitterSite.TOP;y++)for(int z=SitterSite.NORTH;z<=SitterSite.SOUTH;z++){
+                var rel=new BlockPos(x,y,z);var st=at(f,rel);
+                boolean shell=x>=-10&&x<=10&&y>=-1&&y<=8&&z>=-13||x>=-1&&x<=1&&y>=-1&&y<=3&&z>=-18&&z<=-14;
+                if(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath().startsWith("cold_room_")||st.is(Blocks.SPRUCE_DOOR)||st.is(Blocks.DARK_OAK_FENCE)||st.is(Blocks.GLASS_PANE)||st.is(Blocks.STONE_BRICKS)||shell&&st.is(Blocks.BLACK_CONCRETE))old.add(rel.toShortString()+" "+st.getBlock());}
+            h.assertTrue(old.isEmpty(),"nothing borrowed is left: "+old.subList(0,Math.min(8,old.size())));
         }));
     }
 }

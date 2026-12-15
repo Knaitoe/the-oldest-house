@@ -70,7 +70,7 @@ public final class LiteraryRooms {
         if(p==LabyrinthPlace.TETHER){Tether.build(l,b);LabyrinthBuilder.doors(l,b,p);return;}
         // 0.4.812: the course, whole; the House's door is in the dock's south wall.
         // 0.4.814: the guesthouse, whole; the House's door is its front door.
-        if(p==LabyrinthPlace.HE_DID_IT){HeDidIt.build(l,b);NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,SitterSite.mat("paper"),SitterSite.mat("boards"),SitterSite.mat("plaster"));LabyrinthBuilder.doors(l,b,p);return;}
+        if(p==LabyrinthPlace.HE_DID_IT){HeDidIt.build(l,b);NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,SitterSite.mat("hall_paper"),SitterSite.mat("hall_boards"),SitterSite.mat("ceiling"));SitterSite.step(l,b);LabyrinthBuilder.doors(l,b,p);return;}
         if(p==LabyrinthPlace.OFF_SEASON){OffSeason.build(l,b);NovelRooms.safeApproach(l,b);LabyrinthBuilder.entrance(l,b,GuestSite.mat("paper"),GuestSite.mat("boards"),GuestSite.mat("plaster"));LabyrinthBuilder.doors(l,b,p);return;}
         if(p==LabyrinthPlace.STARWARD){Starward.build(l,b);LabyrinthBuilder.doors(l,b,p);return;}
         // 0.4.807: the row house, whole; the House's door is its front door.
