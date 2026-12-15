@@ -60,6 +60,8 @@ public final class CollectionSite {
     public static boolean inAlley(Vec3 r){return r.x>=ALLEY_X0&&r.x<ALLEY_X1+1&&r.z<FRONT_WALL+.5&&r.z>=ALLEY_Z1;}
     /** On the street at all (pavement, road or a front garden). */
     public static boolean onStreet(Vec3 r){return r.x>=-100&&r.x<EAST&&r.z<=SOUTH&&r.z>FRONT;}
+    /** The garage court's wall past number 1, from the garden wall to the turning head: its west end and top. */
+    public static final int LOT_X0=-10,LOT_TOP=3;
     /** The lamp posts on the kerb line. */
     public static final int[] LAMPS={-11,-31,-51,-71,-91};
 
@@ -92,12 +94,17 @@ public final class CollectionSite {
     public static void build(ServerLevel l,BlockPos b){
         box(l,b,WEST,BOTTOM,NORTH,EAST,TOP,SOUTH,AIR);
         box(l,b,WEST,BOTTOM,NORTH,EAST,-2,SOUTH,SOIL);
+        // The site's edges: nobody walks off the street into nothing.
+        box(l,b,WEST,0,NORTH,EAST,TOP,NORTH,Blocks.BARRIER.defaultBlockState());box(l,b,WEST,0,NORTH,WEST,TOP,SOUTH,Blocks.BARRIER.defaultBlockState());
+        box(l,b,EAST,7,NORTH,EAST,TOP,SOUTH,Blocks.BARRIER.defaultBlockState());
         // The road, the kerb, the pavement; the railway fence and its embankment across the road.
         box(l,b,-100,-1,ROAD_Z1,3,-1,ROAD_Z0,ROAD);box(l,b,-100,-1,ROAD_Z0+1,3,-1,SOUTH,ROAD);
         box(l,b,-100,-1,PAVE_Z1,3,-1,KERB-1,PAVE);box(l,b,-100,-1,KERB,3,-1,KERB,KERBSTONE);
         box(l,b,-100,0,-1,-4,0,-1,LOW_WALL);box(l,b,-100,1,-1,-4,2,-1,RAIL);box(l,b,-100,0,0,-4,3,SOUTH,HEDGE);
         // The turning head's end wall, with the way in through it.
-        box(l,b,4,0,-10,4,4,1,BRICK);box(l,b,EAST,0,NORTH,EAST,6,SOUTH,DARK);
+        box(l,b,4,0,-10,4,4,1,BRICK);box(l,b,EAST,0,NORTH+1,EAST,6,SOUTH,BRICK);
+        // The corner past number 1: a garage court behind a wall the pavement and kerb run along, its ground grassed over.
+        box(l,b,LOT_X0,-1,NORTH+1,EAST-1,-1,FRONT_WALL-1,GRASS);box(l,b,LOT_X0,0,FRONT_WALL,3,LOT_TOP,FRONT_WALL,BRICK);
         for(int k=0;k<HOUSES;k++)house(l,b,k);
         // Behind the gardens of the end houses: the end terrace's blank wall and the alley.
         box(l,b,-100,0,FRONT_WALL,-84,9,BACK,BRICK);box(l,b,ALLEY_X0,-1,ALLEY_Z1,ALLEY_X1,-1,FRONT_WALL,COBBLE);
@@ -110,7 +117,7 @@ public final class CollectionSite {
         box(l,b,-100,7,-9,-92,7,SOUTH,DARK);
         // The lamps, and the council's notice on the first.
         for(int x:LAMPS){box(l,b,x,0,KERB,x,3,KERB,POST);set(l,b,x,4,KERB,SODIUM);}
-        box(l,b,2,0,-10,2,0,-10,LOW_WALL);set(l,b,SOURCE,VignetteDetailBlock.state(VignetteDetailBlock.Kind.NOTICE_BOARD,Direction.SOUTH));
+        set(l,b,SOURCE,VignetteDetailBlock.state(VignetteDetailBlock.Kind.NOTICE_BOARD,Direction.SOUTH));
         put(l,b);
     }
     /** A house front: its garden wall and gate, its path, its porch and door, its windows, and the solid house behind. */

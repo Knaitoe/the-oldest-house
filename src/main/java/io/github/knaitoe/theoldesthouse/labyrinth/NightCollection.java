@@ -110,6 +110,8 @@ public final class NightCollection {
     @Nullable static BlockPos base(ServerPlayer p){return LiteraryVignettes.base(p,PLACE);}
     static Vec3 rel(ServerPlayer p,BlockPos b){return p.position().subtract(b.getX(),b.getY(),b.getZ());}
     static void cue(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
+    /** A line of what happens, in the chat, not in quotation marks. */
+    static void told(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);}
     static void say(ServerPlayer p,String line){p.displayClientMessage(Component.literal("\""+line+"\"").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);}
     static void heard(ServerPlayer p,Vec3 at,SoundEvent s,float volume,float pitch){p.connection.send(new ClientboundSoundPacket(Holder.direct(s),SoundSource.AMBIENT,at.x,at.y,at.z,volume,pitch,p.getRandom().nextLong()));}
     static Vec3 at(BlockPos b,Vec3 r){return new Vec3(b.getX()+r.x,b.getY()+r.y,b.getZ()+r.z);}
@@ -159,7 +161,8 @@ public final class NightCollection {
         else{a.walk(WHEEL,kerbAt);set=a.t+5;events.add(new Event(set,SET_KERB));a.stand(10,WEST,WHEEL);a.walk(0,go);}
         // The second back up the path to look at the porch, then out, and aside while the gate is shut.
         b.walk(0,go,gi,porch);b.until(set+15,NORTH,0);b.walk(0,gi,go,aside);double out=b.t;
-        a.until(out+5,NORTH,0);events.add(new Event(a.t+18,CLOSE));events.add(new Event(a.t+28,LATCH));a.stand(32,NORTH,GATE);
+        // He tries the latch a beat longer at each house; at number 6, twice.
+        a.until(out+5,NORTH,0);events.add(new Event(a.t+18,CLOSE));events.add(new Event(a.t+28,LATCH));if(k==5)events.add(new Event(a.t+42,LATCH));a.stand(32+3*k,NORTH,GATE);
         double latched=a.t;a.walk(0,h);b.until(latched,NORTH,0);b.walk(0,hb);
         events.sort(java.util.Comparator.comparingDouble(Event::t));
         return new Script(a.legs,b.legs,events,Math.max(a.t,b.t)+10);
@@ -300,17 +303,22 @@ public final class NightCollection {
     static void truckStep(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,long tick){
         if(tick%60==0)for(var q:group){var at=origin(b,t.getDouble("Nose"));if(q.position().distanceTo(at)<28)heard(q,at.add(0,1,0),SoundEvents.MINECART_RIDING,.35F,.45F);}
         int k=t.getInt("Stop");
-        if(t.getBoolean("Halted")){moveTruck(l,b,t);collectors(l,b,t,group);return;}
+        if(t.getBoolean("Halted")){afterHalt(l,b,t,group);moveTruck(l,b,t);collectors(l,b,t,group);return;}
         if(!t.getBoolean("AtStop")){
             if(!t.getBoolean("Going")){moveTruck(l,b,t);collectors(l,b,t,group);return;}
             double target=k<CollectionSite.HOUSES?CollectionSite.stopNose(k):CollectionSite.GONE_NOSE;double nose=t.getDouble("Nose");
-            nose=Math.max(target,nose-DRIVE);t.putDouble("Nose",nose);moveTruck(l,b,t);collectors(l,b,t,group);
+            double next=Math.max(target,nose-drive(k));
+            // Nobody is driven into or parked on: with anyone on the road just ahead of it, or where it will stand, it waits short of
+            // them, its engine running; past the collectors' patience it goes on, and parks round whoever is still there.
+            var cells=new ArrayList<BlockPos>();if(k<CollectionSite.HOUSES&&next<target+1.5)for(var c:CollectionSite.footprint(k))cells.add(b.offset(c));
+            boolean blocked=Occupancy.anyone(l,ahead(b,next))||Occupancy.anyone(l,cells);
+            int held=blocked?t.getInt("Held")+1:0;t.putInt("Held",held);
+            if(blocked&&held<=PATIENCE){moveTruck(l,b,t);collectors(l,b,t,group);
+                if(tick%40==0)for(var q:group){var at=origin(b,nose);if(q.position().distanceTo(at)<24)heard(q,at.add(0,1,0),SoundEvents.MINECART_INSIDE,.5F,.5F);}return;}
+            nose=next;t.putDouble("Nose",nose);moveTruck(l,b,t);collectors(l,b,t,group);
             if(nose<=target){
                 if(k>=CollectionSite.HOUSES){clearTruck(l,t);t.putBoolean("Gone",true);for(int p:new int[]{FIRST,SECOND}){var a=collector(l,b,p);if(a!=null)a.discard();}return;}
-                // Nobody is parked on: with anyone where it stands, it waits short of the stop, its engine running, until they step out.
-                var cells=new ArrayList<BlockPos>();for(var c:CollectionSite.footprint(k))cells.add(b.offset(c));
-                if(Occupancy.anyone(l,cells)){if(tick%40==0)for(var q:group){var at=origin(b,nose);if(q.position().distanceTo(at)<24)heard(q,at.add(0,1,0),SoundEvents.MINECART_INSIDE,.5F,.5F);}return;}
-                t.putBoolean("AtStop",true);t.putDouble("Clock",0);t.putInt("Fired",0);t.putInt("Panels",0);t.putInt("Released",0);park(l,b,t,k);}
+                t.putInt("Held",0);t.putBoolean("AtStop",true);t.putDouble("Clock",0);t.putInt("Fired",0);t.putInt("Panels",0);t.putInt("Released",0);t.remove("PanelHeard");park(l,b,t,k);}
             return;
         }
         // A parked truck can also lose an entity on reload; restore its visual assembly before the stop continues.
@@ -348,6 +356,10 @@ public final class NightCollection {
             unpark(l,b,t,k);t.putBoolean("AtStop",false);t.putInt("Stop",k+1);t.putBoolean("Slow",t.getBoolean("SlowNext"));t.putBoolean("SlowNext",false);
         }
     }
+    /** The truck's pace on to a stop: the drives on to numbers 3 and 4 are the shortest, so the middle of the street does not sag. */
+    static double drive(int k){return k==2||k==3?DRIVE*2:DRIVE;}
+    /** The road just ahead of the truck's nose as it drives west. */
+    static AABB ahead(BlockPos b,double nose){return new AABB(b.getX()+nose-1,b.getY(),b.getZ()+CollectionSite.TRUCK_N,b.getX()+nose,b.getY()+3,b.getZ()+CollectionSite.TRUCK_S);}
     static void mind(CompoundTag t,ServerPlayer q,List<ServerPlayer> group,BlockPos b,Vec3 by){
         var minded=t.getList("Minded",Tag.TAG_STRING);for(int i=0;i<minded.size();i++)if(minded.getString(i).equals(q.getStringUUID()))return;
         minded.add(StringTag.valueOf(q.getStringUUID()));t.put("Minded",minded);
@@ -363,12 +375,35 @@ public final class NightCollection {
             float yaw;int gesture;
             if(t.getBoolean("AtStop")&&!t.getBoolean("Halted")){var s=SCRIPTS[t.getInt("Stop")];var p=pose(i==0?s.first():s.second(),t.getDouble("Clock"));yaw=p.yaw();gesture=p.gesture();}
             else{yaw=WEST;gesture=0;}
-            // Going round anybody where he would stand: a step to the side of them.
-            for(var q:group){var d=rel(q,b);if(Math.hypot(d.x-r.x,d.z-r.z)<.9){r=new Vec3(r.x+(r.x>=d.x?1:-1),r.y,r.z);break;}}
+            // Going round anybody where he would stand: a step to whichever side is open, never into a wall or a post.
+            for(var q:group){var d=rel(q,b);if(Math.hypot(d.x-r.x,d.z-r.z)<.9){r=round(l,b,r,d);break;}}
+            // Stopped for good, after every porch light has come on: both turn to the nearest reader together.
+            if(t.getBoolean("Halted")&&t.getInt("HaltedFor")>=ALL_LIGHTS+TURN){ServerPlayer near=null;double best=1e9;
+                for(var q:group){double d=q.position().distanceTo(at(b,r));if(d<best){best=d;near=q;}}
+                if(near!=null){var d=rel(near,b);yaw=yaw(r,new Vec3(d.x,0,d.z));}}
             if(t.getInt("Stare")>0&&t.getInt("StareBy")==i){var who=t.getString("StareAt");for(var q:group)if(q.getStringUUID().equals(who)){var d=rel(q,b);yaw=yaw(r,new Vec3(d.x,0,d.z));}gesture=0;}
             place(a,b,r,yaw,gesture);
         }
         carriedByCollectors(l,b,t,pos);
+    }
+
+    /** A step aside from a reader at r: away from them if that cell is open, else the other way, else toward the road or the house. */
+    static Vec3 round(ServerLevel l,BlockPos b,Vec3 r,Vec3 reader){
+        double away=r.x>=reader.x?1:-1;
+        for(var s:new Vec3[]{new Vec3(r.x+away,r.y,r.z),new Vec3(r.x-away,r.y,r.z),new Vec3(r.x,r.y,r.z+1),new Vec3(r.x,r.y,r.z-1)})if(open(l,b,s))return s;
+        return r;
+    }
+    /** Room to stand: nothing solid at a collector's feet or head. */
+    static boolean open(ServerLevel l,BlockPos b,Vec3 r){
+        var at=BlockPos.containing(b.getX()+r.x,b.getY()+r.y,b.getZ()+r.z);
+        return l.getBlockState(at).getCollisionShape(l,at).isEmpty()&&l.getBlockState(at.above()).getCollisionShape(l,at.above()).isEmpty();
+    }
+    /** How long a truck stopped for good stands before every porch light on the street comes on; how long after that they turn. */
+    public static final int ALL_LIGHTS=300,TURN=20;
+    static void afterHalt(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
+        int n=t.getInt("HaltedFor")+1;t.putInt("HaltedFor",n);if(n!=ALL_LIGHTS)return;
+        for(int k=0;k<CollectionSite.HOUSES;k++)CollectionSite.porchLight(l,b,k,true);
+        for(var q:group)if(CollectionSite.onStreet(rel(q,b)))cue(q,CollectionTexts.ALL_ON);
     }
 
     /** NC-05: what answers, when its pause is over: the house's answer from the hopper, and behind an open panel the answer to the
@@ -380,8 +415,14 @@ public final class NightCollection {
             t.remove("PanelSay"+w);if((t.getInt("Panels")&bit(w))==0)continue;
             var at=at(b,Vec3.atCenterOf(CollectionSite.panel(k,w)));
             for(var q:group)if(q.getStringUUID().equals(t.getString("Opener"+w))&&q.position().distanceTo(at)<=HEAR){
-                heard(q,at,SoundEvents.WOOD_HIT,.3F,.5F+.08F*k);say(q,CollectionTexts.ANSWERS[k]);
+                heard(q,at,SoundEvents.WOOD_HIT,.3F,.5F+.08F*k);behind(t,q,k);
                 var own=own(q);own.putInt("PanelAnswers",own.getInt("PanelAnswers")+1);save(q,own);}}
+    }
+    /** The house's answer told behind a panel, as what is heard, not said; remembered so the hopper does not tell it to them again. */
+    static void behind(CompoundTag t,ServerPlayer q,int k){
+        told(q,CollectionTexts.ANSWERS[k]);var heard=t.getList("PanelHeard",Tag.TAG_STRING);heard.add(StringTag.valueOf(q.getStringUUID()));t.put("PanelHeard",heard);
+    }
+    static boolean heardBehind(CompoundTag t,ServerPlayer q){var heard=t.getList("PanelHeard",Tag.TAG_STRING);for(int i=0;i<heard.size();i++)if(heard.getString(i).equals(q.getStringUUID()))return true;return false;
     }
 
     // ------------------------------------------------------------------------------------------------ what happens at a stop
@@ -395,7 +436,9 @@ public final class NightCollection {
                 if(ANSWER_AFTER[k]<=0)answer(l,b,t,group,k);else t.putInt("AnswerIn",ANSWER_AFTER[k]);}
             case SET_BIN->{place(l,b,CollectionSite.binHome(k));drop(l,t,"Bin");}
             case SET_KERB->{place(l,b,CollectionSite.kerbSpot(k));drop(l,t,"Bin");t.putInt("Kerb",t.getInt("Kerb")|bit(k));}
-            case CLOSE->{CollectionSite.gate(l,b,k,false);sound(group,at(b,Vec3.atCenterOf(CollectionSite.gate(k))),SoundEvents.FENCE_GATE_CLOSE,.6F,1F);}
+            case CLOSE->{var gate=at(b,Vec3.atCenterOf(CollectionSite.gate(k)));CollectionSite.gate(l,b,k,false);sound(group,gate,SoundEvents.FENCE_GATE_CLOSE,.6F,1F);
+                // Who saw this stop end: their account tells the round as they saw it.
+                for(var q:group)if(q.position().distanceTo(gate)<=HEAR){var own=own(q);own.putInt("Rounds",own.getInt("Rounds")|bit(k));save(q,own);}}
             case LATCH->sound(group,at(b,Vec3.atCenterOf(CollectionSite.gate(k))),SoundEvents.LEVER_CLICK,.5F,1.6F);
             case TAKE_ITEM->{var at=b.offset(CollectionSite.itemHome(k));var st=l.getBlockState(at);l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
                 held(l,b,t,"Item",CollectionBlock.is(st)?st:CollectionBlock.of(CollectionBlock.PUT_OUT[k],net.minecraft.core.Direction.SOUTH));}
@@ -427,11 +470,14 @@ public final class NightCollection {
     }
     /** The hopper shut on a house's things: something inside answers, from the hopper or the panel nearest the reader, and that porch light goes off. */
     static void answer(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,int k){
+        var hop=at(b,CollectionSite.hopper(k));
+        // Something already let out at this stop: nothing inside answers for this house, and its porch light stays on.
+        if(t.getInt("Released")!=0){for(var q:group)if(q.position().distanceTo(hop)<=HEAR)cue(q,CollectionTexts.NO_ANSWER);return;}
         CollectionSite.porchLight(l,b,k,false);t.putInt("Answered",t.getInt("Answered")|bit(k));
-        var hop=at(b,CollectionSite.hopper(k));var p0=at(b,Vec3.atCenterOf(CollectionSite.panel(k,0)));var p1=at(b,Vec3.atCenterOf(CollectionSite.panel(k,1)));
+        var p0=at(b,Vec3.atCenterOf(CollectionSite.panel(k,0)));var p1=at(b,Vec3.atCenterOf(CollectionSite.panel(k,1)));
         for(var q:group){double d=Math.min(q.position().distanceTo(hop),Math.min(q.position().distanceTo(p0),q.position().distanceTo(p1)));if(d>HEAR)continue;
             Vec3 from=k==1?p1:q.position().distanceTo(p0)<q.position().distanceTo(hop)?(q.position().distanceTo(p1)<q.position().distanceTo(p0)?p1:p0):hop;
-            cue(q,CollectionTexts.ANSWERS[k]);var sound=answerSound(k);if(sound!=null)heard(q,from,sound,.7F,k==0?.6F:1F);
+            if(!heardBehind(t,q))cue(q,CollectionTexts.ANSWERS[k]);var sound=answerSound(k);if(sound!=null)heard(q,from,sound,.7F,k==0?.6F:1F);
             var own=own(q);own.putBoolean("Heard",true);save(q,own);}
     }
     static @Nullable SoundEvent answerSound(int k){return switch(k){case 0->SoundEvents.PANDA_SNEEZE;case 1->SoundEvents.WOLF_WHINE;case 3->SoundEvents.LEVER_CLICK;case 5->SoundEvents.CAT_STRAY_AMBIENT;default->null;};}
@@ -446,12 +492,12 @@ public final class NightCollection {
     static boolean panel(ServerPlayer p,BlockPos b,CompoundTag t,int which,CompoundTag own){
         int k=t.getInt("Stop");var at=b.offset(CollectionSite.panel(k,which));var l=p.serverLevel();
         if((t.getInt("Panels")&bit(which))==0){
-            var pos=where(t);if(t.getBoolean("Halted")||!upThePath(pos[0])||!upThePath(pos[1])){cue(p,CollectionTexts.LATCH);return true;}
+            var pos=where(t);if(t.getBoolean("Halted")||!upThePath(pos[0])||!upThePath(pos[1])){cue(p,!t.getBoolean("Halted")&&comingBack(k,t.getDouble("Clock"))?CollectionTexts.NOT_NOW:CollectionTexts.LATCH);return true;}
             t.putInt("Panels",t.getInt("Panels")|bit(which));t.putInt("PanelEpoch",t.getInt("PanelEpoch")+1);l.setBlock(at,CollectionBlock.of(CollectionBlock.Kind.PANEL,net.minecraft.core.Direction.NORTH,1),Block.UPDATE_CLIENTS);
             heard(p,Vec3.atCenterOf(at),SoundEvents.IRON_TRAPDOOR_OPEN,.7F,.8F);
             own.putInt("Opened",own.getInt("Opened")+1);t.putString("Opener"+which,p.getStringUUID());
             cue(p,CollectionTexts.DARK);
-            if(PANEL_AFTER[k]<=0){say(p,CollectionTexts.ANSWERS[k]);own.putInt("PanelAnswers",own.getInt("PanelAnswers")+1);}else t.putInt("PanelSay"+which,PANEL_AFTER[k]);
+            if(PANEL_AFTER[k]<=0){behind(t,p,k);own.putInt("PanelAnswers",own.getInt("PanelAnswers")+1);}else t.putInt("PanelSay"+which,PANEL_AFTER[k]);
             return true;
         }
         if((t.getInt("Released")&bit(which))!=0){cue(p,CollectionTexts.ONCE);return true;}
@@ -460,6 +506,12 @@ public final class NightCollection {
         String run=run(t);int epoch=t.getInt("PanelEpoch");
         Talk.ask(p,Talk.act(CollectionTexts.PULL,q->{Talk.close(q);pull(q,which,run,k,epoch);}),Talk.act(CollectionTexts.LET_GO,q->{Talk.close(q);cue(q,CollectionTexts.STAYS);}));
         return true;
+    }
+    /** Whether, at this time in a stop, a collector is on his way back down the path toward the kerb. */
+    public static boolean comingBack(int k,double c){
+        var s=SCRIPTS[k];for(var legs:List.of(s.first(),s.second())){var now=pose(legs,c).at();var next=pose(legs,c+1).at();
+            if(next.z>now.z+1e-3&&now.z>=CollectionSite.FRONT_WALL-4&&now.z<CollectionSite.KERB)return true;}
+        return false;
     }
     /** Something pulled out: it goes past into the dark, a porch light comes on, the reader keeps a thing from it, and the truck will stop for good. */
     public static void pull(ServerPlayer q,int which){var t=world(q.server);pull(q,which,run(t),t.getInt("Stop"),t.getInt("PanelEpoch"));}
@@ -481,7 +533,7 @@ public final class NightCollection {
         var from=Vec3.atCenterOf(b.offset(CollectionSite.panel(k,which)));var to=at(b,new Vec3(CollectionSite.path(k)+.5,1,-12));
         for(int i=0;i<12;i++){var p=from.lerp(to,i/11.0);l.sendParticles(ParticleTypes.LARGE_SMOKE,p.x,p.y,p.z,2,.15,.2,.15,.01);}
         heard(q,from,SoundEvents.PHANTOM_FLAP,.6F,.5F);cue(q,CollectionTexts.OUT);
-        var thing=new ItemStack(switch(CollectionTexts.KEPT[k]){case "A dog's lead"->Items.LEAD;case "A mug"->Items.FLOWER_POT;case "A child's mitten"->Items.RED_WOOL;default->Items.LEATHER_BOOTS;});
+        var thing=new ItemStack(switch(CollectionTexts.KEPT[k]){case "A dog's lead","A cat's collar"->Items.LEAD;case "A mug"->Items.FLOWER_POT;case "A child's mitten"->Items.RED_WOOL;default->Items.LEATHER_BOOTS;});
         thing.set(DataComponents.CUSTOM_NAME,Component.literal(CollectionTexts.KEPT[k]).withStyle(s->s.withItalic(false)));
         if(!q.getInventory().add(thing))q.drop(thing,false);
         save(q,own);world(q.server,t);
@@ -542,9 +594,19 @@ public final class NightCollection {
                 heard(p,p.position(),SoundEvents.ARMOR_EQUIP_LEATHER.value(),.6F,.8F);cue(p,CollectionTexts.HANDLE);world(p.server,t);return true;
             }
         }
+        var st=l.getBlockState(b.offset(rel));
+        for(int k=0;k<CollectionSite.HOUSES;k++){
+            if(rel.equals(CollectionSite.binHome(k))&&CollectionBlock.is(st,CollectionBlock.Kind.BIN)&&full(t,k)){cue(p,CollectionTexts.BIN_STAYS);return true;}
+            if(rel.equals(CollectionSite.itemHome(k))&&CollectionBlock.is(st,CollectionBlock.PUT_OUT[k])){cue(p,CollectionTexts.LOOKS[k]);return true;}
+            if(rel.equals(CollectionSite.door(k))||rel.equals(CollectionSite.door(k).above())){
+                heard(p,Vec3.atCenterOf(b.offset(rel)),SoundEvents.WOOD_HIT,.5F,.9F);
+                cue(p,k==3&&t.getBoolean("Asked")&&!t.getBoolean("Favor")?CollectionTexts.KNOCK_FOUR:CollectionTexts.KNOCK);return true;}
+        }
         if(rel.equals(new BlockPos(CollectionSite.LAMPS[0],1,CollectionSite.KERB))){cue(p,CollectionTexts.NOTICE);return true;}
         return false;
     }
+    /** Whether a house's bin is still full: the truck has not reached it, or has and not yet taken the bin. */
+    static boolean full(CompoundTag t,int k){int stop=t.getInt("Stop");return k>stop||k==stop&&(!t.getBoolean("AtStop")||t.getDouble("Clock")<when(k,TAKE_BIN));}
     /** A bin set down by its porch: once each, by anyone; with the three back, number 4's window lights and goes dark. */
     static void setDown(ServerPlayer p,BlockPos b,CompoundTag t,int k,CompoundTag own){
         var list=t.getList("Carry",Tag.TAG_COMPOUND);
@@ -559,11 +621,19 @@ public final class NightCollection {
 
     // ------------------------------------------------------------------------------------------------ each reader
     static void reader(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q){
-        var own=own(q);if(own.getBoolean("Ready"))return;
         if(!CollectionSite.inAlley(rel(q,b)))return;
-        String outcome=own.getInt("Pulled")>0?LET_OUT:t.getBoolean("Favor")?FAVOR:WALKED;
-        LiteraryVignettes.ready(q,PLACE,own,outcome);save(q,own);
+        var own=own(q);String outcome=outcome(t,own);
+        if(!own.getBoolean("Ready")){own.putBoolean("StreetAsked",t.getBoolean("Asked"));LiteraryVignettes.ready(q,PLACE,own,outcome);save(q,own);
+            // Turning into the alley with the truck still working: one gate behind them clicks shut.
+            if(outcome.equals(WALKED))heard(q,at(b,Vec3.atCenterOf(CollectionSite.gate(CollectionSite.HOUSES-1))),SoundEvents.FENCE_GATE_CLOSE,.5F,1.1F);
+            return;}
+        // A look down the alley settles nothing: until the account has been opened, it tells what the reader has done since.
+        if(own.contains(ACCOUNT_OPENED))return;
+        if(!outcome.equals(own.getString("Outcome"))||own.getBoolean("StreetAsked")!=t.getBoolean("Asked")){own.putString("Outcome",outcome);own.putBoolean("StreetAsked",t.getBoolean("Asked"));save(q,own);}
     }
+    /** The account, once opened, is kept as it was read (LiteraryVignettes.open). */
+    static final String ACCOUNT_OPENED="Original_Ending";
+    static String outcome(CompoundTag t,CompoundTag own){return own.getInt("Pulled")>0?LET_OUT:t.getBoolean("Favor")?FAVOR:WALKED;}
 
     /** The street put back: no truck, no collectors, every bin and thing in its place. */
     public static void reset(ServerLevel l,BlockPos b,CompoundTag t){
@@ -584,6 +654,8 @@ public final class NightCollection {
     /** Test hook: for how many ticks of a stop both collectors are up the path together. */
     public static int bothUpFor(int k){var s=SCRIPTS[k];int n=0;for(double c=0;c<s.end();c+=1)if(upThePath(pose(s.first(),c).at())&&upThePath(pose(s.second(),c).at()))n++;return n;}
     public static double end(int k){return SCRIPTS[k].end();}
+    /** Test hook: where the collectors' round has them at a time in a stop (first, second), before any step aside. */
+    public static Vec3[] collectorsAt(int k,double c){var s=SCRIPTS[k];return new Vec3[]{pose(s.first(),c).at(),pose(s.second(),c).at()};}
     /** Test hook: where the collectors are now, from the street's corner. */
     public static Vec3[] collectorsAt(MinecraftServer s){return where(world(s));}
     public static void clearAll(){}
