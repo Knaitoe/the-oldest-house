@@ -280,7 +280,7 @@ public final class GoodNightOutTests {
                 stand(p[1],-8,-13);LiteraryVignettes.talk(p[1],bar);Talk.choose(p[1],GoodNightTexts.B_RED);
                 h.assertTrue(holds(p[1],st->st.is(GoodNightRegistry.WINE.get())&&st.getHoverName().getString().equals(GoodNightTexts.RED)),"another reader's glass of red, on him too");
                 var glass=new ItemStack(GoodNightRegistry.WOLF.get());for(int i=0;i<p[0].getInventory().getContainerSize();i++)if(p[0].getInventory().getItem(i).getHoverName().getString().equals(GoodNightTexts.GREY_WOLF))glass=p[0].getInventory().getItem(i);
-                p[0].setItemInHand(InteractionHand.MAIN_HAND,glass.copy());glass.finishUsingItem(f.level(P),p[0]);
+                p[0].setItemInHand(InteractionHand.MAIN_HAND,glass.copy());p[0].setItemInHand(InteractionHand.MAIN_HAND,p[0].getMainHandItem().finishUsingItem(f.level(P),p[0]));
                 h.assertTrue(p[0].hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION),"the dark a little clearer");
                 h.assertTrue(holds(p[0],st->st.is(GoodNightRegistry.GLASS.get())&&GoodNightOut.isClub(st)),"the club's empty glass left, to go back with the club");
                 h.assertTrue(text(GoodNightTexts.account("good_night_order",f.own(p[0],P))).contains("Grey Wolf"),"the account remembers it");}));
