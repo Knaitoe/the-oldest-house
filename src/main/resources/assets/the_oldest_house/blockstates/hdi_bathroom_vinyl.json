@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/hdi_bathroom_vinyl_0"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_bathroom_vinyl_1"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_bathroom_vinyl_2"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_bathroom_vinyl_3"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/hdi_front_step_0"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_front_step_1"
+      }
+    ]
+  }
+}

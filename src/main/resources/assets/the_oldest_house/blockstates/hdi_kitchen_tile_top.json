@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/hdi_kitchen_tile_top_0"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_kitchen_tile_top_1"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_kitchen_tile_top_2"
+      }
+    ]
+  }
+}

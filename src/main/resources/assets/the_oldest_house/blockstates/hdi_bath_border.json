@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/hdi_bath_border_0"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_bath_border_1"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_bath_border_2"
+      }
+    ]
+  }
+}

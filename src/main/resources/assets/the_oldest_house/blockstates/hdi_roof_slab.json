@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "the_oldest_house:block/hdi_roof_slab"
+    },
+    "type=top": {
+      "model": "the_oldest_house:block/hdi_roof_slab_top"
+    },
+    "type=double": [
+      {
+        "model": "the_oldest_house:block/hdi_roof_tiles_0"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_roof_tiles_1"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_roof_tiles_2"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_roof_tiles_3"
+      }
+    ]
+  }
+}

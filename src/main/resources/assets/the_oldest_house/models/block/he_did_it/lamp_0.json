@@ -4,7 +4,7 @@
     "w": "the_oldest_house:block/he_did_it/lamp_table",
     "b": "the_oldest_house:block/he_did_it/lamp_base",
     "s": "the_oldest_house:block/he_did_it/shade_lit",
-    "m": "the_oldest_house:block/cold_room/metal",
+    "m": "the_oldest_house:block/he_did_it/metal",
     "particle": "the_oldest_house:block/he_did_it/lamp_table"
   },
   "elements": [

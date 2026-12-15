@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/hdi_hall_boards_0"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_hall_boards_1"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_hall_boards_2"
+      },
+      {
+        "model": "the_oldest_house:block/hdi_hall_boards_3"
+      }
+    ]
+  }
+}

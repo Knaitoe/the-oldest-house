@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "top": "the_oldest_house:block/he_did_it/roof_tiles_0",
+    "side": "the_oldest_house:block/he_did_it/roof_tiles_1",
+    "bottom": "the_oldest_house:block/he_did_it/roof_tiles_2"
+  }
+}
