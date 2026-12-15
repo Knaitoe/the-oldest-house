@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "the_oldest_house:block/night_collection/scrub_2"
+  },
+  "render_type": "minecraft:cutout"
+}

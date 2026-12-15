@@ -28,7 +28,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -183,25 +182,29 @@ public final class NightCollection {
     static boolean upThePath(Vec3 r){return r.z<CollectionSite.FRONT_WALL;}
 
     // ------------------------------------------------------------------------------------------------ the truck
-    /** A part of the truck as a picture of a block: from and to, x from its nose, y from the ground, z on the street. */
-    record Part(BlockState state,double x0,double y0,double z0,double x1,double y1,double z1){}
+    /** A part of the truck as a picture of a block: what it is, then from and to, x from its nose, y from the ground, z on the street. */
+    record Part(CollectionBlock.Kind kind,double x0,double y0,double z0,double x1,double y1,double z1){
+        /** Its picture: the truck's own parts face west, its nose; the panels face the kerb. Looked up when needed, not at class load. */
+        BlockState state(){return CollectionBlock.of(kind,kind==CollectionBlock.Kind.PANEL?net.minecraft.core.Direction.NORTH:net.minecraft.core.Direction.WEST);}
+    }
     static final List<Part> PARTS=new ArrayList<>();
     /** Which parts are the panels. */
     static final int PANEL0,PANEL1;
     static{
-        var white=Blocks.WHITE_CONCRETE.defaultBlockState();var black=Blocks.BLACK_CONCRETE.defaultBlockState();var glass=Blocks.BLACK_STAINED_GLASS.defaultBlockState();
-        PARTS.add(new Part(white,0,.55,-5.9,2.4,3,-3.1));
-        PARTS.add(new Part(glass,-.03,1.7,-5.7,.02,2.8,-3.3));PARTS.add(new Part(glass,.3,1.7,-5.93,1.9,2.7,-5.88));PARTS.add(new Part(glass,.3,1.7,-3.12,1.9,2.7,-3.07));
-        PARTS.add(new Part(Blocks.GREEN_CONCRETE.defaultBlockState(),2.4,.55,-5.95,8.6,3.5,-3.05));
-        PARTS.add(new Part(Blocks.YELLOW_CONCRETE.defaultBlockState(),2.4,.7,-5.97,8.6,.85,-5.94));PARTS.add(new Part(Blocks.YELLOW_CONCRETE.defaultBlockState(),2.4,.7,-3.06,8.6,.85,-3.03));
-        PARTS.add(new Part(Blocks.GRAY_CONCRETE.defaultBlockState(),8.6,.55,-5.9,10,2.8,-3.1));PARTS.add(new Part(black,9.97,.9,-5.6,10.02,2.5,-3.4));
-        PARTS.add(new Part(black,.2,.35,-5.8,9.8,.55,-3.2));
-        for(double wx:new double[]{.6,5.2,6.6}){PARTS.add(new Part(black,wx,0,-6,wx+1,.95,-5.65));PARTS.add(new Part(black,wx,0,-3.35,wx+1,.95,-3));}
-        PARTS.add(new Part(Blocks.OCHRE_FROGLIGHT.defaultBlockState(),.4,3,-5.5,.8,3.3,-5.1));PARTS.add(new Part(Blocks.OCHRE_FROGLIGHT.defaultBlockState(),.4,3,-3.9,.8,3.3,-3.5));
-        PARTS.add(new Part(Blocks.IRON_BLOCK.defaultBlockState(),8.9,.3,-6.15,9.9,1,-5.9));
-        PANEL0=PARTS.size();PARTS.add(new Part(Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(),4.05,1.05,-6.03,4.95,1.95,-5.95));
-        PANEL1=PARTS.size();PARTS.add(new Part(Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(),6.05,1.05,-6.03,6.95,1.95,-5.95));
+        // The cab with its windscreen, the body with its chevron band, the hopper with its mouth and blade at the rear, the chassis under them.
+        PARTS.add(new Part(CollectionBlock.Kind.TRUCK_CAB,0,.55,-5.9,2.4,3,-3.1));
+        PARTS.add(new Part(CollectionBlock.Kind.TRUCK_BODY,2.4,.55,-5.95,8.6,3.5,-3.05));
+        PARTS.add(new Part(CollectionBlock.Kind.TRUCK_HOPPER,8.6,.55,-5.9,10,2.8,-3.1));
+        PARTS.add(new Part(CollectionBlock.Kind.TRUCK_CHASSIS,.2,.35,-5.8,9.8,.55,-3.2));
+        // The wheels as long as they are high, so their faces read round from the side.
+        for(double wx:new double[]{.6,5.2,6.6}){PARTS.add(new Part(CollectionBlock.Kind.TRUCK_WHEEL,wx,0,-6,wx+.95,.95,-5.65));PARTS.add(new Part(CollectionBlock.Kind.TRUCK_WHEEL,wx,0,-3.35,wx+.95,.95,-3));}
+        PARTS.add(new Part(CollectionBlock.Kind.TRUCK_BEACON,.4,3,-5.5,.8,3.3,-5.1));PARTS.add(new Part(CollectionBlock.Kind.TRUCK_BEACON,.4,3,-3.9,.8,3.3,-3.5));
+        PARTS.add(new Part(CollectionBlock.Kind.TRUCK_LIFT,8.9,.3,-6.15,9.9,1,-5.9));
+        PANEL0=PARTS.size();PARTS.add(new Part(CollectionBlock.Kind.PANEL,4.05,1.05,-6.03,4.95,1.95,-5.95));
+        PANEL1=PARTS.size();PARTS.add(new Part(CollectionBlock.Kind.PANEL,6.05,1.05,-6.03,6.95,1.95,-5.95));
     }
+    /** Test hook: what the truck's pictures show. */
+    public static List<BlockState> truckLooks(){return PARTS.stream().map(Part::state).toList();}
     static final String TAG="night_collection";
     /** Where the truck's pictures stand: the middle of the truck, so its whole length is inside the box the client draws it by. */
     static Vec3 origin(BlockPos b,double nose){return new Vec3(b.getX()+nose+5,b.getY(),b.getZ()-4.5);}
@@ -533,10 +536,16 @@ public final class NightCollection {
         var from=Vec3.atCenterOf(b.offset(CollectionSite.panel(k,which)));var to=at(b,new Vec3(CollectionSite.path(k)+.5,1,-12));
         for(int i=0;i<12;i++){var p=from.lerp(to,i/11.0);l.sendParticles(ParticleTypes.LARGE_SMOKE,p.x,p.y,p.z,2,.15,.2,.15,.01);}
         heard(q,from,SoundEvents.PHANTOM_FLAP,.6F,.5F);cue(q,CollectionTexts.OUT);
-        var thing=new ItemStack(switch(CollectionTexts.KEPT[k]){case "A dog's lead","A cat's collar"->Items.LEAD;case "A mug"->Items.FLOWER_POT;case "A child's mitten"->Items.RED_WOOL;default->Items.LEATHER_BOOTS;});
-        thing.set(DataComponents.CUSTOM_NAME,Component.literal(CollectionTexts.KEPT[k]).withStyle(s->s.withItalic(false)));
+        var thing=keepsake(k);
         if(!q.getInventory().add(thing))q.drop(thing,false);
         save(q,own);world(q.server,t);
+    }
+
+    /** What a pull at house {@code k} leaves in the reader's hand: a thing of its own, named as the account names it, that does not place, equip or leash. */
+    public static ItemStack keepsake(int k){
+        var thing=new ItemStack(switch(CollectionTexts.KEPT[k]){case "A dog's lead"->OrdinaryHallRegistry.LEAD.get();case "A cat's collar"->OrdinaryHallRegistry.COLLAR.get();
+            case "A mug"->OrdinaryHallRegistry.MUG.get();case "A child's mitten"->OrdinaryHallRegistry.MITTEN.get();default->OrdinaryHallRegistry.SLIPPER.get();});
+        thing.set(DataComponents.CUSTOM_NAME,Component.literal(CollectionTexts.KEPT[k]).withStyle(s->s.withItalic(false)));return thing;
     }
 
     // ------------------------------------------------------------------------------------------------ number 4, and the favor

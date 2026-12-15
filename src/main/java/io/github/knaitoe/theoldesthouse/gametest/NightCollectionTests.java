@@ -2,7 +2,6 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
-import io.github.knaitoe.theoldesthouse.house.VignetteDetailBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.*;
 import net.minecraft.core.BlockPos;
@@ -40,6 +39,7 @@ public final class NightCollectionTests {
     private static void close(){if(active!=null){active.close();active=null;}}
     private static AABB box(LiteraryTests.Fixture f){var b=f.base(P);return new AABB(b.getX()+CollectionSite.WEST,b.getY()+CollectionSite.BOTTOM,b.getZ()+CollectionSite.NORTH,b.getX()+CollectionSite.EAST+1,b.getY()+CollectionSite.TOP+1,b.getZ()+CollectionSite.SOUTH+1);}
     private static net.minecraft.world.level.block.state.BlockState at(LiteraryTests.Fixture f,BlockPos rel){return f.level(P).getBlockState(f.base(P).offset(rel));}
+    private static net.minecraft.world.level.block.Block mat(String name){return OrdinaryHallRegistry.collectionMaterial(name);}
     private static boolean bin(LiteraryTests.Fixture f,BlockPos rel){return CollectionBlock.is(at(f,rel),CollectionBlock.Kind.BIN);}
     private static boolean gateOpen(LiteraryTests.Fixture f,int k){var s=at(f,CollectionSite.gate(k));return s.getBlock() instanceof FenceGateBlock&&s.getValue(FenceGateBlock.OPEN);}
     private static int light(LiteraryTests.Fixture f,int k){return CollectionBlock.stage(at(f,CollectionSite.porchLight(k)));}
@@ -91,6 +91,7 @@ public final class NightCollectionTests {
     @AfterBatch(batch="collection_step_aside") public static void done20(ServerLevel l){close();}
     @AfterBatch(batch="collection_hands") public static void done21(ServerLevel l){close();}
     @AfterBatch(batch="collection_halted") public static void done22(ServerLevel l){close();}
+    @AfterBatch(batch="collection_materials") public static void done23(ServerLevel l){close();}
 
     /** The place, its notice and its account, its door, and the depth and the yard it is dealt from. */
     @GameTest(template="empty",batch="collection_wired",timeoutTicks=400)
@@ -118,9 +119,9 @@ public final class NightCollectionTests {
     public static void theStreetIsBuiltWithEverythingPutOut(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
-            for(var n:List.of(CollectionSite.SOURCE,CollectionSite.ENDING))h.assertTrue(at(f,n).is(io.github.knaitoe.theoldesthouse.house.HouseBlocks.VIGNETTE_DETAIL.get())&&at(f,n).getValue(VignetteDetailBlock.KIND)==VignetteDetailBlock.Kind.NOTICE_BOARD,"a notice at "+n);
-            h.assertTrue(at(f,new BlockPos(0,-1,-4)).is(Blocks.POLISHED_BLACKSTONE)&&at(f,new BlockPos(0,-1,-6)).is(Blocks.POLISHED_BLACKSTONE),"the road, up to the kerb");
-            h.assertTrue(at(f,new BlockPos(0,-1,CollectionSite.KERB)).is(Blocks.POLISHED_ANDESITE)&&at(f,new BlockPos(0,-1,-8)).is(Blocks.SMOOTH_STONE),"the kerb and the pavement");
+            h.assertTrue(CollectionBlock.is(at(f,CollectionSite.SOURCE),CollectionBlock.Kind.CABLE_TIE_NOTICE)&&CollectionBlock.is(at(f,CollectionSite.ENDING),CollectionBlock.Kind.WALL_NOTICE),"the notice on the lamp, the account on the alley wall");
+            h.assertTrue(at(f,new BlockPos(0,-1,-4)).is(mat("tarmac"))&&at(f,new BlockPos(0,-1,-6)).is(mat("tarmac_line")),"the road, up to the curb");
+            h.assertTrue(at(f,new BlockPos(0,-1,CollectionSite.KERB)).is(mat("kerb"))&&at(f,new BlockPos(0,-1,-8)).is(mat("paving")),"the curb and the pavement");
             for(int k=0;k<CollectionSite.HOUSES;k++){
                 h.assertTrue(bin(f,CollectionSite.binHome(k))&&CollectionBlock.is(at(f,CollectionSite.itemHome(k)),CollectionBlock.PUT_OUT[k]),"number "+(k+1)+"'s bin and "+CollectionBlock.PUT_OUT[k]+" by the porch");
                 h.assertTrue(at(f,CollectionSite.gate(k)).getBlock() instanceof FenceGateBlock&&!gateOpen(f,k),"number "+(k+1)+"'s gate shut");
@@ -128,7 +129,7 @@ public final class NightCollectionTests {
                 h.assertTrue(at(f,CollectionSite.kerbSpot(k)).isAir(),"nothing at number "+(k+1)+"'s kerb");
             }
             h.assertTrue(CollectionBlock.stage(at(f,CollectionSite.WINDOW))==0,"number 4's window dark");
-            h.assertTrue(at(f,CollectionSite.ONWARD.below()).is(Blocks.COBBLESTONE)||!at(f,CollectionSite.ONWARD.below()).isAir(),"the alley underfoot");
+            h.assertTrue(at(f,CollectionSite.ONWARD.below()).is(mat("alley_setts")),"the alley underfoot");
         }));
     }
 
@@ -557,5 +558,38 @@ public final class NightCollectionTests {
         h.assertTrue(CollectionTexts.KEPT[5].contains("cat")&&CollectionTexts.ANSWERS[5].contains("cat"),"number 6's keepsake matches its answer");
         h.assertFalse(CollectionTexts.BIN_STAYS.contains("kerb"),"American spelling");
         h.succeed();
+    }
+
+    /**
+     * The street is built of its own things: four families of house front with no two neighbours alike, pitched slate and tile, its own
+     * doors, numbers, sashes, lamps, notices, curb and setts, a truck of its own parts and keepsakes of their own; and none of the vanilla
+     * stand-ins it was first built from are left anywhere on it.
+     */
+    @GameTest(template="empty",batch="collection_materials",timeoutTicks=2000)
+    public static void theStreetIsBuiltOfItsOwnMaterials(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            for(int k=0;k<CollectionSite.HOUSES;k++){int px=CollectionSite.path(k);var front=at(f,new BlockPos(px-2,3,CollectionSite.FRONT));
+                h.assertTrue(front.is(mat(CollectionSite.FRONTS[CollectionSite.FAMILY[k]])),"number "+(k+1)+"'s front: "+front);
+                if(k>0)h.assertFalse(front.getBlock()==at(f,new BlockPos(CollectionSite.path(k-1)-2,3,CollectionSite.FRONT)).getBlock(),"number "+(k+1)+" unlike its neighbour");
+                h.assertTrue(CollectionBlock.is(at(f,CollectionSite.door(k)),CollectionSite.DOORS[k])&&CollectionBlock.stage(at(f,CollectionSite.door(k).above()))==1,"number "+(k+1)+"'s own front door");
+                h.assertTrue(CollectionBlock.is(at(f,CollectionSite.number(k)),CollectionBlock.Kind.valueOf("NUMBER_"+(k+1))),"number "+(k+1)+" by its door");
+                h.assertTrue(at(f,CollectionSite.gate(k)).is(OrdinaryHallRegistry.GARDEN_GATE.get()),"number "+(k+1)+"'s own gate");
+                h.assertTrue(at(f,new BlockPos(px,CollectionSite.EAVES,CollectionSite.FRONT)).is((CollectionSite.tiled(k)?OrdinaryHallRegistry.ROOF_TILE_STAIRS:OrdinaryHallRegistry.SLATE_STAIRS).get()),"number "+(k+1)+"'s pitched roof");
+                h.assertTrue(at(f,new BlockPos(px,-1,-12)).is(mat("path_tiles")),"number "+(k+1)+"'s tiled path");}
+            h.assertTrue(CollectionBlock.is(at(f,new BlockPos(CollectionSite.path(0)-3,1,CollectionSite.FRONT)),CollectionBlock.Kind.SASH_LOWER)&&CollectionBlock.is(at(f,new BlockPos(CollectionSite.path(0)-3,2,CollectionSite.FRONT)),CollectionBlock.Kind.SASH_UPPER),"a sash window two blocks high");
+            h.assertTrue(CollectionBlock.is(at(f,new BlockPos(CollectionSite.LAMPS[1],4,CollectionSite.KERB)),CollectionBlock.Kind.LAMP_HEAD)&&CollectionBlock.is(at(f,new BlockPos(CollectionSite.LAMPS[1],2,CollectionSite.KERB)),CollectionBlock.Kind.LAMP_POST),"a sodium lamp on its column");
+            h.assertTrue(CollectionBlock.is(at(f,CollectionSite.BULKHEAD_A),CollectionBlock.Kind.BULKHEAD)&&at(f,CollectionSite.BULKHEAD_A.west()).is(mat("brick_red")),"the alley's bulkhead on its wall");
+            h.assertTrue(at(f,new BlockPos(-21,-1,CollectionSite.ROAD_Z1)).is(mat("gully"))&&at(f,new BlockPos(-96,7,-4)).is(mat("ballast"))&&at(f,new BlockPos(-98,1,-5)).is(mat("arch_fade")),"a gully, the railway on the bridge, the fade into the dark");
+            h.assertTrue(NightCollection.truckLooks().stream().allMatch(CollectionBlock::is),"the truck is its own parts");
+            for(int k=0;k<CollectionSite.HOUSES;k++){var thing=NightCollection.keepsake(k);h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(thing.getItem()).getNamespace().equals(TheOldestHouse.MOD_ID),"a keepsake of its own: "+thing);}
+            h.assertTrue(NightCollection.keepsake(5).is(OrdinaryHallRegistry.COLLAR.get()),"number 6's cat's collar");
+            var old=List.of(Blocks.BRICKS,Blocks.BRICK_WALL,Blocks.POLISHED_BLACKSTONE,Blocks.SMOOTH_STONE,Blocks.POLISHED_ANDESITE,Blocks.TERRACOTTA,Blocks.COBBLESTONE,
+                Blocks.DEEPSLATE_TILES,Blocks.DEEPSLATE_BRICKS,Blocks.BLACK_CONCRETE,Blocks.ANDESITE_WALL,Blocks.OCHRE_FROGLIGHT,Blocks.IRON_DOOR,Blocks.SPRUCE_SLAB,
+                Blocks.SPRUCE_FENCE,Blocks.OAK_FENCE_GATE,Blocks.DARK_OAK_LEAVES,io.github.knaitoe.theoldesthouse.house.HouseBlocks.VIGNETTE_DETAIL.get());
+            var b=f.base(P);var l=f.level(P);
+            for(int x=CollectionSite.WEST;x<=CollectionSite.EAST;x++)for(int y=-1;y<=CollectionSite.TOP;y++)for(int z=CollectionSite.NORTH;z<=0;z++){var st=l.getBlockState(b.offset(x,y,z));
+                h.assertFalse(old.contains(st.getBlock()),"a stand-in left at "+new BlockPos(x,y,z)+": "+st);}
+        }));
     }
 }

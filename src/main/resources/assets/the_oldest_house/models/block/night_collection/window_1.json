@@ -3,7 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "glass": "the_oldest_house:block/night_collection/window_lit",
-    "brick": "minecraft:block/bricks",
+    "brick": "the_oldest_house:block/night_collection/brick_red_0",
     "particle": "the_oldest_house:block/night_collection/window_lit"
   },
   "elements": [

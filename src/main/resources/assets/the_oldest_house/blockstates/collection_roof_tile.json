@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "the_oldest_house:block/night_collection/roof_tile_0"
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/roof_tile_1"
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/roof_tile_2"
+      },
+      {
+        "model": "the_oldest_house:block/night_collection/roof_tile_3"
+      }
+    ]
+  }
+}
