@@ -71,6 +71,13 @@ public final class DomesticLivesTests {
                 }
                 try{export(f.in,b,home);}catch(Exception e){throw new RuntimeException(e);}
             }
+            var table=f.base(LabyrinthPlace.BENT_HALL).offset(10,0,-14);
+            var reader=player(f,"table_pull");
+            reader.teleportTo(f.in,table.getX()+2.5,table.getY(),table.getZ()+.5,90,0);
+            var originalTable=f.in.getBlockState(table);
+            var hand=new BlockHitResult(Vec3.atBottomCenterOf(table).add(.49,.94,0),Direction.EAST,table,false);
+            reader.gameMode.useItemOn(reader,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,hand);
+            h.assertTrue(f.in.isEmptyBlock(table)&&f.in.getBlockState(table.east())==originalTable,"an empty students' table can be pulled from its edge");
             var kitchen=f.base(LabyrinthPlace.STRAIGHT_HALL);h.assertTrue(f.in.getBlockEntity(kitchen.offset(-6,0,-17)) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity,"the selected kitchen's original barrel is retained");
             h.assertTrue(f.in.getBlockState(kitchen.offset(7,1,-28)).is(Blocks.TINTED_GLASS)||!f.in.getBlockState(kitchen.offset(7,1,-28)).isAir(),"the unselected laundry still ends at its original wall/window");
             for(var p:f.players)h.assertTrue(WitnessAccount.count(f.data(),p.getUUID())==0,"ordinary lives and handling add no Witness");h.succeed();
@@ -102,6 +109,10 @@ public final class DomesticLivesTests {
             h.assertTrue(f.in.getBlockState(next)==turned,"a crouched hand turns the same chair");
             f.reload();DomesticLives.fresh(f.in,b,LabyrinthPlace.STRAIGHT_HALL);
             h.assertTrue(f.in.isEmptyBlock(chair)&&f.in.getBlockState(next)==turned,"the family room remembers both cells after reload and rebuild");
+            p.setShiftKeyDown(true);
+            p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atBottomCenterOf(next).add(0,.2,.35),Direction.SOUTH,next,false));
+            p.setShiftKeyDown(false);
+            h.assertTrue(f.in.isEmptyBlock(next)&&f.in.getBlockState(chair)==turned,"a low push puts the turned chair back at the table");
             for(var facing:Direction.Plane.HORIZONTAL){
                 f.in.setBlock(at,DomesticFittingBlock.of(DomesticFittingBlock.Kind.BREAKFAST,facing),3);
                 for(int i=0;i<3;i++){use(p,f.in,at,new Vec3((3.5+i*4)/16,.3,.45));h.assertTrue(stage(f.in,at)==(1<<(i+1))-1,"the actual cup touched turns independently in "+facing);}
