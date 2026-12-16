@@ -171,7 +171,7 @@ public final class KingBrothers {
     /** For tests: an armed battle starts dressing now rather than after WAIT. */
     public static void soon(BlockPos b,long now){var s=KingSleep.get(b);if(s.battle==ARMED)s.battleAt=now;}
     static void say(ServerPlayer p,BlockPos b,int phase,String line){
-        String who=name(phase);Talk.line(p,who,line);
-        var a=find(p.serverLevel(),b,phase);if(a!=null)King.aloud(a,who,line);
+        var a=find(p.serverLevel(),b,phase);
+        Talk.heardLine(p,name(phase),line,King.canSay(a,line)?a:null);
     }
 }

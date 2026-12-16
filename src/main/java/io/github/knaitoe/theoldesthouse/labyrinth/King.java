@@ -40,10 +40,12 @@ public final class King {
      * (Talk) is apart from this: a reader who asks still has the answer in their panel, and the line already over the speaker's head.
      */
     static void aloud(net.minecraft.world.entity.Entity speaker,@javax.annotation.Nullable String name,String line){
-        if(!(speaker instanceof LiteraryActor a)||a.saidWithin(line,AGAIN))return;
-        boolean heard=false;for(var p:a.level().players())if(p.isAlive()&&!p.isSpectator()&&p.distanceTo(a)<=EARSHOT){heard=true;break;}
-        if(!heard)return;
-        a.say(name,line);a.speaks(line);
+        if(speaker instanceof LiteraryActor a&&canSay(a,line)){a.say(name,line);a.speaks(line);}
+    }
+    static boolean canSay(LiteraryActor a,String line){
+        if(a==null||a.saidWithin(line,AGAIN))return false;
+        for(var p:a.level().players())if(p.isAlive()&&!p.isSpectator()&&p.distanceTo(a)<=EARSHOT)return true;
+        return false;
     }
     static void cue(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
     /**

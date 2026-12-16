@@ -271,7 +271,12 @@ public final class KingTests {
                 for(int g=KingBrothers.LINKED;g<=KingBrothers.ALONE;g++){brother.gesture(g);
                     h.assertTrue(!brother.crawling()&&!brother.reaching()&&brother.getBbHeight()>1.5F,"a brother's gesture "+g+" is his own: crawling "+brother.crawling()+", reaching "+brother.reaching()+", "+brother.getBbHeight()+" high");}
                 brother.gesture(was);}
-            KingBrothers.talk(p,dum,f.own(p,P));KingBrothers.sortOfThing(p);KingBrothers.name(p);
+            KingBrothers.talk(p,dum,f.own(p,P));
+            h.assertTrue(dum.speaking()>0&&dee.speaking()==0,"Dum starts alone");
+            Talk.reply(p,Talk.token(p),0);
+            h.assertTrue(dee.speaking()>0&&dum.speaking()==0,"Dee takes the reply, while Dum waits");
+            Talk.reply(p,Talk.token(p),0);
+            h.assertTrue(dum.speaking()>0&&dee.speaking()==0,"Dum starts the five turns about the name and rattle");
             h.assertTrue(f.own(p,P).getBoolean(KingSleep.HEARD)&&KingBrothers.battle(b)==KingBrothers.ARMED,"once they have said his name, the reader has heard them and there is to be a battle");
             h.assertFalse(f.own(q,P).getBoolean(KingSleep.HEARD),"what one reader hears is their own");
             // His stirs: two to each depth, the country drawn in at once.

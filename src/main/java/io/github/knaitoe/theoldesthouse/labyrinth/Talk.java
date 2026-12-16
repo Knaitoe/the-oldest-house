@@ -79,8 +79,17 @@ public final class Talk {
     public static String key(ServerPlayer p){var e=OPEN.get(p.getUUID());return e==null?"":e.key;}
     /** A line said in the reader's open exchange (a new one is begun with the speaker if none is). The panel is not sent until {@link #ask} or {@link #end}. */
     public static void line(ServerPlayer p,String speaker,String text){
-        var e=OPEN.computeIfAbsent(p.getUUID(),k->new Exchange(p,speaker,speaker));e.lines.add(new String[]{speaker,text});e.all.add(new String[]{speaker,text});
-        var id=e.cast.get(speaker);
+        var e=OPEN.computeIfAbsent(p.getUUID(),k->new Exchange(p,speaker,speaker));
+        append(p,e,speaker,text,e.cast.get(speaker));
+    }
+    /** A single public line. A second reader can still read an exchange the actors have just performed. */
+    static void heardLine(ServerPlayer p,String speaker,String text,@javax.annotation.Nullable LiteraryActor audible){
+        var e=OPEN.computeIfAbsent(p.getUUID(),k->new Exchange(p,speaker,speaker));
+        append(p,e,speaker,text,audible==null?null:audible.getUUID());
+        if(audible!=null)audible.panelCaption(speaker,text);
+    }
+    private static void append(ServerPlayer p,Exchange e,String speaker,String text,@javax.annotation.Nullable UUID id){
+        e.lines.add(new String[]{speaker,text});e.all.add(new String[]{speaker,text});
         if(id!=null)turn(p,e,id,text);
         else if(!speaker.isEmpty())LiteraryActor.panelLine(p);
         while(e.lines.size()>MAX_LINES)e.lines.removeFirst();while(e.all.size()>TalkHistory.LINES)e.all.removeFirst();

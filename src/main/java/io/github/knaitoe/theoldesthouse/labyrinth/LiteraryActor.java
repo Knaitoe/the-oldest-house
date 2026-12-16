@@ -165,6 +165,7 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
     public void say(@javax.annotation.Nullable String speaker,String text){caption(speaker,text,true);}
     /** Talk already schedules the mouth for this caption, including any wait for the preceding speaker. */
     void panelCaption(String text){caption(null,text,false);}
+    void panelCaption(String speaker,String text){caption(speaker,text,false);}
     private void caption(@javax.annotation.Nullable String speaker,String text,boolean animate){
         boolean again=spokenFor>0&&getCustomName()!=null&&getCustomName().getString().equals(text)&&entityData.get(SPEAKER).equals(speaker==null?"":speaker);
         setCustomName(Component.literal(text));setCustomNameVisible(true);spokenFor=Dialogue.ticks(text);
