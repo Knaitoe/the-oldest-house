@@ -57,7 +57,7 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 @EventBusSubscriber(modid = TheOldestHouse.MOD_ID, value = Dist.CLIENT)
 public final class HouseDoorSwingClient {
     /** How long a rebuilt mesh is waited for before the swing goes on without it. */
-    private static final long REBUILD_WAIT_NANOS = 250_000_000L;
+    static final long REBUILD_WAIT_NANOS = 250_000_000L;
     /** How long a swing waits for the door's chunk, when it is told before the chunk has come (a reader just arrived). */
     private static final long CHUNK_WAIT_NANOS = 2_000_000_000L;
     /** How long a finished swing waits for the real block's change to arrive before it is put back regardless. */
@@ -460,7 +460,7 @@ public final class HouseDoorSwingClient {
     }
 
     /** Whether every noted mesh has been replaced. A section that had none drew nothing, so the door may be drawn at once. */
-    private static boolean landed(Map<SectionRenderDispatcher.RenderSection, SectionRenderDispatcher.CompiledSection> meshes) {
+    static boolean landed(Map<SectionRenderDispatcher.RenderSection, SectionRenderDispatcher.CompiledSection> meshes) {
         for (var entry : meshes.entrySet()) {
             if (entry.getValue() != SectionRenderDispatcher.CompiledSection.UNCOMPILED && entry.getKey().getCompiled() == entry.getValue()) {
                 return false;

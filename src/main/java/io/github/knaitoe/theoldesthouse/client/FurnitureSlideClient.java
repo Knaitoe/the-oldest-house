@@ -7,6 +7,7 @@ import io.github.knaitoe.theoldesthouse.labyrinth.UncannyFurnitureBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +24,15 @@ final class FurnitureSlideClient {
         final BlockPos from,to;
         final BlockState before;
         BlockState result;
+        boolean showing;
+        long requested;
+        Map<SectionRenderDispatcher.RenderSection, SectionRenderDispatcher.CompiledSection> pending;
+        void rebuild(Minecraft mc,long now){
+            requested=now;
+            pending=new HashMap<>(HouseDoorSwingClient.rebuild(mc,to));
+            if(!showing&&!net.minecraft.core.SectionPos.of(from).equals(net.minecraft.core.SectionPos.of(to)))
+                pending.putAll(HouseDoorSwingClient.rebuild(mc,from));
+        }
         long start=System.nanoTime();
         Slide(BlockPos from,BlockPos to){this.from=from;this.to=to;before=level.getBlockState(to);}
     }
@@ -61,16 +71,33 @@ final class FurnitureSlideClient {
                         !(state.getBlock() instanceof UncannyFurnitureBlock&&state.getValue(UncannyFurnitureBlock.KIND)==UncannyFurnitureBlock.Kind.BOOKCASE))continue;
                     m.result=state;m.start=now;
                     HIDDEN.add(m.to);
-                    HouseDoorSwingClient.rebuild(mc,m.to);
-                    if(!net.minecraft.core.SectionPos.of(m.from).equals(net.minecraft.core.SectionPos.of(m.to)))HouseDoorSwingClient.rebuild(mc,m.from);
-                }else if(state!=m.result||now-m.start>=duration(m)){
-                    HIDDEN.remove(m.to);HouseDoorSwingClient.rebuild(mc,m.to);it.remove();
+                    m.rebuild(mc,now);
+                }else if(state!=m.result){
+                    HIDDEN.remove(m.to);HouseDoorSwingClient.dirty(mc,m.to);it.remove();
+                }else if(m.pending==null&&now-m.start>=duration(m)){
+                    HIDDEN.remove(m.to);
+                    m.showing=true;
+                    m.rebuild(mc,now);
                 }
             }
         }else if(event.getStage()==RenderLevelStageEvent.Stage.AFTER_ENTITIES){
             var camera=event.getCamera().getPosition();var buffers=mc.renderBuffers().bufferSource();
-            for(var m:moves){
+            for(var it=moves.iterator();it.hasNext();){
+                var m=it.next();
                 if(m.result==null)continue;
+                // Wait for the old mesh to disappear. Hold the last pose until its replacement is visible.
+                if(m.pending!=null){
+                    boolean ready=HouseDoorSwingClient.landed(m.pending);
+                    boolean late=now-m.requested>=HouseDoorSwingClient.REBUILD_WAIT_NANOS;
+                    if(late&&!ready){HouseDoorSwingClient.dirty(mc,m.to);HouseDoorSwingClient.dirty(mc,m.from);}
+                    if(m.showing){
+                        if(ready||late){it.remove();continue;}
+                    }else{
+                        if(!ready&&!late)continue;
+                        m.pending=null;
+                        m.start=now;
+                    }
+                }
                 double t=Math.clamp((now-m.start)/(double)duration(m),0D,1D);
                 double left=1-t*t*(3-2*t);
                 var pose=new PoseStack();
