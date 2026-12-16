@@ -225,6 +225,24 @@ def models():
     for x, z in ((2, 2), (13, 2), (2, 13), (13, 13)):
         chair.append(el([x, 0, z], [x + 1, 7, z + 1], {**{s: 'steel' for s in SIDES}, 'down': 'steel'}))
     out['models/block/fire_door/held_chair.json'] = {'textures': ft, 'elements': chair}
+    # Match the four-pixel slit in FireDoorBlock. Keep the grain aligned at the edges.
+    for half, face in [('lower', 'kick'), ('upper', 'door')]:
+        pieces = []
+        for left, right in [(0, 6), (10, 16)]:
+            part = el([left, 0, 7], [right, 16, 9], {**E, 'north': face, 'south': face, 'up': 'edge', 'down': 'edge'})
+            part['faces']['north']['uv'] = [16-right, 0, 16-left, 16]
+            part['faces']['south']['uv'] = [left, 0, right, 16]
+            pieces.append(part)
+        out[f'models/block/fire_door/ajar_{half}.json'] = {'textures': ft, 'elements': pieces}
+    # The chair rests against the north side. Leave the entry face unobstructed.
+    def solid(a, b, tex):
+        return el(a, b, {s: tex for s in (*SIDES, 'up', 'down')})
+    bar = [solid([1, 14, 5.9], [15, 15, 7], 'steel'), solid([2, 7, -5], [14, 8, 6], 'chair'),
+           solid([2, 8, 5], [14, 14, 6], 'chair')]
+    for x in (2, 13):
+        for z in (-5, 5):
+            bar.append(solid([x, 0, z], [x+1, 7, z+1], 'steel'))
+    out['models/block/fire_door/barred.json'] = {'textures': ft, 'elements': out['models/block/fire_door/shut_lower.json']['elements'] + bar}
     out['models/block/fire_door/store_chair.json'] = {'textures': ft, 'elements': chair}
     out['models/block/fire_door/store_box.json'] = {'textures': ft, 'elements': [
         el([3, 0, 3], [13, 5, 13], {**{s: 'card' for s in SIDES}, 'up': 'card', 'down': 'card'}),
@@ -289,7 +307,13 @@ def files():
                         m = 'held_' + wedge if half == 'lower' and wedge != 'none' else 'open_mid'
                     else:
                         m = f'open_{col}_{half}'
-                    doors[f'column={col},half={half},open={opened},wedge={wedge}'] = {'model': NS + 'block/fire_door/' + m}
+                    key = f'column={col},half={half},open={opened},wedge={wedge}'
+                    if opened == 'false' and col == 'mid':
+                        if half == 'lower' and wedge == 'chair':
+                            m = 'barred'
+                        doors['ajar=true,' + key] = {'model': NS + 'block/fire_door/ajar_' + half}
+                        key = 'ajar=false,' + key
+                    doors[key] = {'model': NS + 'block/fire_door/' + m}
     out['blockstates/fire_door.json'] = {'variants': doors}
     stores = {}
     for kind in ('box', 'extinguisher', 'chair'):

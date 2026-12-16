@@ -46,7 +46,9 @@ public final class FireDoors {
     public static final int SWING=20,CLOSE=60,BY=2,HOLD=80;
     /** Ticks to a step of what comes; the door a reader must be through before it starts (the third); its blow; ticks away before the hall is put back. */
     public static final int PACE=7,FIRST=2,THROW=6,AWAY=200;
-    public static final int SHUT=0,OPENING=1,OPEN=2;
+    public static final int SHUT=0,OPENING=1,OPEN=2,AJAR=3;
+    public static final int BRACE=60,CHAIR_HOLD=80;
+    public static boolean barricaded(CompoundTag room,int i){return room.getBoolean("Chair"+i);}
     public static int door(int z){for(int i=0;i<DOORS.length;i++)if(DOORS[i]==z)return i;return -1;}
     public static int state(CompoundTag room,int i){return room.getInt("S"+i);}
     public static int timer(CompoundTag room,int i){return room.getInt("T"+i);}
@@ -106,6 +108,29 @@ public final class FireDoors {
     }
     private static BlockPos at(BlockPos b,int i){return b.offset(0,0,DOORS[i]);}
 
+    // Only the two central blocks move far enough to see through before the full swing.
+    private static void crack(ServerLevel l,BlockPos b,int i){
+        for(var h:DoubleBlockHalf.values())HallwayVariants.set(l,b,0,h==DoubleBlockHalf.LOWER?0:1,DOORS[i],
+            FireDoorBlock.of(FireDoorBlock.Column.MID,h,false,FireDoorBlock.Wedge.NONE).setValue(FireDoorBlock.AJAR,true));
+    }
+    private static boolean facing(ServerPlayer p,BlockPos b,int i){
+        var c=at(b,i);
+        double dx=p.getX()-c.getX()-.5,dz=p.getZ()-c.getZ()-.5;
+        return p.isAlive()&&!p.isSpectator()&&p.isShiftKeyDown()&&p.getMainHandItem().isEmpty()
+            &&Math.abs(dx)<1.8&&Math.abs(dz)<2.1&&Math.abs(p.getY()-b.getY())<1.25
+            &&p.getLookAngle().z*Math.signum(dz)<-.5;
+    }
+    private static void unbar(ServerLevel l,BlockPos b,CompoundTag room,int i){
+        if(!barricaded(room,i))return;
+        room.remove("Chair"+i);
+        if(room.getBoolean("Paid"+i)){
+            var c=at(b,i);
+            l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.25,c.getZ()-.6,
+                room.getBoolean("Bay"+i)?hallItem(OrdinaryHallRegistry.CHAIR.get()):new ItemStack(OrdinaryHallRegistry.CHAIR.get())));
+        }
+        room.remove("Paid"+i);room.remove("Bay"+i);
+        l.playSound(null,at(b,i),SoundEvents.METAL_BREAK,SoundSource.BLOCKS,.7F,.7F);
+    }
     // ---- the doors ----
 
     /** A right-click on a door: a shut door starts to swing; an open one is held with what the reader carries, or kicked loose. */
@@ -117,7 +142,31 @@ public final class FireDoors {
     }
     public static boolean act(ServerLevel l,BlockPos b,CompoundTag room,int i,ServerPlayer p,ItemStack stack){
         int s=state(room,i);
-        if(s==SHUT){open(l,b,room,i,SWING);return true;}
+        if(s==SHUT){
+            if(barricaded(room,i)){
+                unbar(l,b,room,i);set(l,b,i,false,FireDoorBlock.Wedge.NONE);return true;
+            }
+            // The pursuit comes from the entrance. The back of the chair rests against the far face.
+            if(stack.is(OrdinaryHallRegistry.CHAIR.get())&&p.getZ()<at(b,i).getZ()+.5){
+                room.putBoolean("Chair"+i,true);room.putBoolean("Bay"+i,hallItem(stack));
+                boolean paid=!p.getAbilities().instabuild;room.putBoolean("Paid"+i,paid);
+                if(paid)stack.shrink(1);
+                set(l,b,i,false,FireDoorBlock.Wedge.CHAIR);
+                l.playSound(null,at(b,i),SoundEvents.METAL_PLACE,SoundSource.BLOCKS,.8F,.65F);
+                p.displayClientMessage(Component.literal("The chair catches under the bar."),true);return true;
+            }
+            if(stack.isEmpty()&&facing(p,b,i)){
+                room.putInt("S"+i,AJAR);room.putUUID("Peek"+i,p.getUUID());crack(l,b,i);
+                l.playSound(null,at(b,i),SoundEvents.IRON_DOOR_OPEN,SoundSource.BLOCKS,.25F,.65F);
+                return true;
+            }
+            if(!has(room,"DoorHint",p.getUUID())){
+                add(room,"DoorHint",p.getUUID());
+                p.displayClientMessage(Component.literal("Crouch close with an empty hand. Use a shut door to peek, or face a closing one to hold it."),true);
+            }
+            open(l,b,room,i,SWING);return true;
+        }
+        if(s==AJAR){open(l,b,room,i,SWING/2);return true;}
         if(s==OPENING)return true;
         var w=wedge(room,i);var kind=kind(stack);
         if(w==FireDoorBlock.Wedge.NONE&&kind!=FireDoorBlock.Wedge.NONE){
@@ -129,16 +178,23 @@ public final class FireDoors {
             var c=at(b,i);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,loose(room,i,w)));
             room.putInt("W"+i,0);room.remove("O"+i);shutWhenClear(l,b,room,i,true);return true;
         }
+        if(stack.isEmpty()&&facing(p,b,i)&&!forced(room,i)){
+            if(blocked(l,b,i))p.displayClientMessage(Component.literal("Someone is in the doorway."),true);
+            else bang(l,b,room,i,true);
+            return true;
+        }
         p.displayClientMessage(Component.literal("The closer pulls the door out of your hand."),true);return true;
     }
     /** Starts a door swinging open; with {@code swing} 0 it is open at once. */
     static void open(ServerLevel l,BlockPos b,CompoundTag room,int i,int swing){
+        unbar(l,b,room,i);room.remove("Peek"+i);room.remove("Grip"+i);
         room.putBoolean("C"+i,false);var c=at(b,i);
         if(swing<=0){room.putInt("S"+i,OPEN);room.putInt("T"+i,CLOSE);set(l,b,i,true,wedge(room,i));l.playSound(null,c,SoundEvents.IRON_DOOR_OPEN,SoundSource.BLOCKS,1.4F,.5F);return;}
         room.putInt("S"+i,OPENING);room.putInt("T"+i,swing);l.playSound(null,c,SoundEvents.IRON_DOOR_OPEN,SoundSource.BLOCKS,.8F,.45F);
     }
     /** A door bangs shut; then, with {@code chain}, the next door ahead starts closing if it is open and unheld. */
     static void bang(ServerLevel l,BlockPos b,CompoundTag room,int i,boolean chain){
+        unbar(l,b,room,i);room.remove("Peek"+i);room.remove("Grip"+i);
         room.putInt("S"+i,SHUT);room.putInt("T"+i,0);room.putBoolean("C"+i,false);set(l,b,i,false,FireDoorBlock.Wedge.NONE);
         var c=at(b,i);l.playSound(null,c,SoundEvents.IRON_DOOR_CLOSE,SoundSource.BLOCKS,1.6F,.5F);l.playSound(null,c,SoundEvents.ZOMBIE_ATTACK_IRON_DOOR,SoundSource.BLOCKS,.5F,.6F);
         int j=i+1;if(chain&&j<DOORS.length&&state(room,j)==OPEN&&wedge(room,j)==FireDoorBlock.Wedge.NONE)room.putBoolean("C"+j,true);
@@ -160,6 +216,7 @@ public final class FireDoors {
         int left=s.getValue(WedgeStoreBlock.LEFT);if(left<=0)return true;
         var kind=s.getValue(WedgeStoreBlock.KIND);
         var stack=hallItem(kind==WedgeStoreBlock.Kind.BOX?TraceRegistry.WEDGE.get():kind==WedgeStoreBlock.Kind.CHAIR?OrdinaryHallRegistry.CHAIR.get():OrdinaryHallRegistry.EXTINGUISHER.get());
+        if(kind==WedgeStoreBlock.Kind.CHAIR)p.displayClientMessage(Component.literal("A chair can prop a door open or bar it shut from the far side."),true);
         if(!p.getInventory().add(stack))p.drop(stack,false);
         l.setBlock(at,s.setValue(WedgeStoreBlock.LEFT,left-1),3);l.playSound(null,at,kind==WedgeStoreBlock.Kind.BOX?SoundEvents.WOOD_HIT:SoundEvents.METAL_HIT,SoundSource.BLOCKS,.7F,1F);
         return true;
@@ -202,9 +259,30 @@ public final class FireDoors {
     public static void doors(ServerLevel l,BlockPos b,CompoundTag room,List<ServerPlayer> readers){
         for(int i=0;i<DOORS.length;i++){
             int s=state(room,i),t=timer(room,i);
-            if(s==OPENING){if(--t<=0){room.putInt("S"+i,OPEN);room.putInt("T"+i,CLOSE);set(l,b,i,true,wedge(room,i));}else room.putInt("T"+i,t);continue;}
+            if(s==AJAR){
+                boolean held=false;
+                for(var p:readers)if(room.hasUUID("Peek"+i)&&p.getUUID().equals(room.getUUID("Peek"+i))&&facing(p,b,i)){held=true;break;}
+                if(!held){
+                    room.remove("Peek"+i);room.putInt("S"+i,SHUT);set(l,b,i,false,FireDoorBlock.Wedge.NONE);
+                    l.playSound(null,at(b,i),SoundEvents.IRON_DOOR_CLOSE,SoundSource.BLOCKS,.25F,.75F);
+                }
+                continue;
+            }
+            if(s==OPENING){if(--t==SWING/2)crack(l,b,i);
+                if(t<=0){room.putInt("S"+i,OPEN);room.putInt("T"+i,CLOSE);set(l,b,i,true,wedge(room,i));}else room.putInt("T"+i,t);continue;}
             if(s!=OPEN||wedge(room,i)!=FireDoorBlock.Wedge.NONE)continue;
             if(!forced(room,i)&&by(b,i,readers)){room.putInt("T"+i,CLOSE);continue;}
+            // One budget per closing cycle. Handing off to a second reader never resets it.
+            int grip=room.getInt("Grip"+i);
+            if(forced(room,i)&&grip<BRACE){
+                boolean braced=false;
+                for(var p:readers)if(facing(p,b,i)){
+                    if(grip==0)p.displayClientMessage(Component.literal("You catch the door."),true);
+                    if(grip==BRACE-1)p.displayClientMessage(Component.literal("The bar slips out of your hand."),true);
+                    room.putInt("Grip"+i,grip+1);braced=true;break;
+                }
+                if(braced)continue;
+            }
             if(t==CLOSE)l.playSound(null,at(b,i),SoundEvents.FIRE_EXTINGUISH,SoundSource.BLOCKS,.3F,.5F);
             if(--t<=0){if(blocked(l,b,i))t=1;else{bang(l,b,room,i,true);continue;}}
             room.putInt("T"+i,t);
@@ -223,10 +301,10 @@ public final class FireDoors {
         if(next<=DOORS[DOORS.length-1])return;
         if(k>=0&&state(room,k)!=OPEN){
             int h=room.getInt("FH")+PACE;l.playSound(null,at(b,k),SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,SoundSource.HOSTILE,.7F,.5F);
-            if(h<HOLD){room.putInt("FH",h);return;}
+            if(h<HOLD+(barricaded(room,k)?CHAIR_HOLD:0)){room.putInt("FH",h);return;}
             room.putInt("FH",0);open(l,b,room,k,0);
         }
-        room.putInt("FZ",next);l.playSound(null,b.getX()+.5,b.getY(),b.getZ()+next+.5,SoundEvents.NETHERITE_BLOCK_STEP,SoundSource.HOSTILE,1.4F,.5F);
+        room.putInt("FH",0);room.putInt("FZ",next);l.playSound(null,b.getX()+.5,b.getY(),b.getZ()+next+.5,SoundEvents.NETHERITE_BLOCK_STEP,SoundSource.HOSTILE,1.4F,.5F);
         for(var p:readers){int rz=z(b,p);if(rz<=next&&next-rz<=1)thrown(l,b,room,p);}
     }
     /** What comes has reached a reader: through the next door ahead with them, and every door behind them shut. */
@@ -238,6 +316,7 @@ public final class FireDoors {
         p.teleportTo(l,b.getX()+Math.max(-1.5,Math.min(1.5,p.getX()-b.getX()-.5))+.5,b.getY(),b.getZ()+DOORS[k]-1.5,p.getYRot(),p.getXRot());
         p.setDeltaMovement(0,.2,-.6);p.hurtMarked=true;
         for(int j=0;j<k;j++){
+            if(barricaded(room,j))continue;
             var w=wedge(room,j);
             if(w!=FireDoorBlock.Wedge.NONE){var c=at(b,j);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,loose(room,j,w)));room.putInt("W"+j,0);room.remove("O"+j);}
             if(state(room,j)!=SHUT||w!=FireDoorBlock.Wedge.NONE)shutWhenClear(l,b,room,j,false);
