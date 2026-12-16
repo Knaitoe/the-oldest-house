@@ -1200,13 +1200,23 @@ public final class GoatmanTests {
 
     @GameTest(template="empty",batch="goat_taken",timeoutTicks=2400)
     public static void openingTheDoorAtNightTakesTheOpenerAliveAndWholeAndItComesHomeWithThem(GameTestHelper h){
-        taken=new Fixture(h,28600);var f=taken;var a=f.player();var peer=f.player();GoatmanVignette.enter(a);GoatmanVignette.enter(peer);f.night(List.of(a,peer),200,true);
+        taken=new Fixture(h,28600);var f=taken;var a=f.nativePlayer("brace_opener");var peer=f.player();GoatmanVignette.enter(a);GoatmanVignette.enter(peer);f.night(List.of(a,peer),200,true);
         f.l.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY).set(false,f.server);
         var axe=new ItemStack(Items.IRON_AXE);axe.setDamageValue(37);a.getInventory().setItem(4,axe.copy());a.getInventory().setItem(5,new ItemStack(Items.BREAD,3));
         // Run 1349: a fixed four ticks could reach the door before the opener was inside the night's vigil on a slow full suite,
         // and the door simply opened. The opener now waits until they are inside, in the vigil and still keeping it.
         h.startSequence().thenWaitUntil(()->{var r=GoatmanVignette.run(LabyrinthData.get(f.server));boolean active=r.getCompound("Cohort").getCompound(a.getUUID().toString()).getBoolean("Active");
             h.assertTrue(GoatmanVignette.inside(a)&&r.getInt("Phase")==GoatmanVignette.VIGIL&&active,"the opener is inside, in the night's vigil and keeping it: inside "+GoatmanVignette.inside(a)+", phase "+r.getInt("Phase")+", active "+active);}).thenExecute(()->{
+            var frame=(TrailerDoorBlockEntity)f.l.getBlockEntity(f.b.offset(GoatmanWoods.DOOR));
+            a.moveTo(f.b.getX()+.5,f.b.getY()+1,f.b.getZ()-56,0,0);a.setShiftKeyDown(true);
+            f.click(a,GoatmanWoods.DOOR);
+            h.assertTrue(GoatmanVignette.inside(a)&&!GoatmanWoods.doorOpen(f.l,f.b),"a shoulder against the door leaves the latch shut");
+            var pressure=f.run();frame.resetStress();
+            GoatmanStalking.impact(f.l,f.b,pressure,null,GoatmanWoods.DOOR,3);
+            h.assertTrue(frame.stress()==2,"one blow softened by a reader inside");
+            a.setYRot(180);GoatmanStalking.impact(f.l,f.b,pressure,null,GoatmanWoods.DOOR,3);
+            h.assertTrue(frame.stress()==5,"turning away releases the frame");
+            a.setShiftKeyDown(false);a.setYRot(0);
             f.click(a,GoatmanWoods.DOOR);var data=LabyrinthData.get(f.server);
             h.assertTrue(a.isAlive()&&!a.isDeadOrDying()&&a.getInventory().getItem(4).is(Items.IRON_AXE)&&a.getInventory().getItem(4).getDamageValue()==37&&a.getInventory().countItem(Items.BREAD)==3,"the opener is neither killed nor stripped of anything");
             h.assertTrue(!GoatmanVignette.inside(a)&&a.position().distanceToSqr(HideAndClap.manorRespawn(f.origin))<1&&!GoatmanVignette.childScale(a),"the opener is simply gone from the trailer, at normal size");
