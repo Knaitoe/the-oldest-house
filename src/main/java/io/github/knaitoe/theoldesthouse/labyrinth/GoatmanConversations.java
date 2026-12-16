@@ -27,6 +27,7 @@ public final class GoatmanConversations {
         };
         String key="CousinTalk0492_"+index+"_"+phase;int n=own.getInt(key);String line=GoatmanVignette.forRunner(r,lines[Math.floorMod(n+index,lines.length)]);
         own.putInt(key,n+1);own.putLong("CousinTalkAt0492",now);own.putString("LastCousinReply0492",line);GoatmanVignette.savePersonal(d,p.getUUID(),own);
+        c.speaks(line,SpeechRhythm.MAX,false);
         p.displayClientMessage(Component.literal("A cousin: “"+line+"”"),false);return true;
     }
 }

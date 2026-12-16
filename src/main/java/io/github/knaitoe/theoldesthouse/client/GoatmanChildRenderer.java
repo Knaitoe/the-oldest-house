@@ -22,6 +22,8 @@ public final class GoatmanChildRenderer extends MobRenderer<GoatmanChild,Goatman
         addLayer(new net.minecraft.client.renderer.entity.layers.RenderLayer<GoatmanChild,GoatmanChildModel>(this){
             @Override public void render(com.mojang.blaze3d.vertex.PoseStack poses,net.minecraft.client.renderer.MultiBufferSource buffers,int light,GoatmanChild child,float walk,float amount,float partial,float age,float yaw,float pitch){
                 if(GoatmanChildEyes.visible(child)){GoatmanChildEyes.render(getParentModel(),poses,buffers);GoatmanWindowClient.disguiseEyesDrawn(child);}
+                else EnsembleFaces.cousin(getParentModel().head,getTextureLocation(child),child,age,partial,poses,buffers,
+                        light,LivingEntityRenderer.getOverlayCoords(child,0));
             }
         });
     }

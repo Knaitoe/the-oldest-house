@@ -162,15 +162,18 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
      * itself of obstacles": the line is shown as a caption (client.SpeechCaptions), with this name before it, not as a nameplate. And:
      * "spoken npc dialogue doesn't track to journal": each new line is kept for whoever is near enough to hear it (TalkHistory.overheard).
      */
-    public void say(@javax.annotation.Nullable String speaker,String text){
+    public void say(@javax.annotation.Nullable String speaker,String text){caption(speaker,text,true);}
+    /** Talk already schedules the mouth for this caption, including any wait for the preceding speaker. */
+    void panelCaption(String text){caption(null,text,false);}
+    private void caption(@javax.annotation.Nullable String speaker,String text,boolean animate){
         boolean again=spokenFor>0&&getCustomName()!=null&&getCustomName().getString().equals(text)&&entityData.get(SPEAKER).equals(speaker==null?"":speaker);
         setCustomName(Component.literal(text));setCustomNameVisible(true);spokenFor=Dialogue.ticks(text);
         entityData.set(SPEAKER,speaker==null?"":speaker);
         if(!again&&!level().isClientSide){
             // Some scenes only say a line. Repainting the same caption every tick mustn't restart it.
-            if(role()==STRANGER||lakePartner(role())||role()>=GHOST_MARJORIE&&role()<=GHOST_PRIEST
+            if(animate&&(role()==STRANGER||lakePartner(role())||role()>=GHOST_MARJORIE&&role()<=GHOST_PRIEST
                     ||role()>=BORRASCA_KYLE&&role()<=BORRASCA_PRESCOTT||role()==UNCANNY_FALSE_WAITRESS
-                    ||role()==MOTHER||role()==VISITOR||role()==FATHER||role()==BROTHER||role()==OLD_MAN)speaks(text);
+                    ||role()==MOTHER||role()==VISITOR||role()==FATHER||role()==BROTHER||role()==OLD_MAN))speaks(text);
             address();TalkHistory.overheard(this,speaker,text);for(var heard:SAID)heard.accept(this,text);}
         if(!level().isClientSide){lastSaid.put(text,level().getGameTime());lastLine=text;}
     }

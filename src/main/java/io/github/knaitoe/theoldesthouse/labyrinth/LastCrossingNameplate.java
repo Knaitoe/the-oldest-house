@@ -101,7 +101,8 @@ public final class LastCrossingNameplate {
         n.spareOpen=true;n.spareAt=r.tick;
         var eligible=eligible(l,r);
         for(var p:LastCrossing.readers(l,b)){if(!r.crew.containsKey(p.getUUID())||r.dead.contains(p.getUUID())||!p.isAlive()||p.isSpectator())continue;
-            Talk.begin(p,LastCrossing.TALK,"Vera");Talk.line(p,"Vera",LastCrossingTexts.SPARE_ASK);
+            Talk.begin(p,LastCrossing.TALK,"Vera");Talk.cast(p,"Vera",r.vera);
+            Talk.line(p,"Vera",LastCrossingTexts.SPARE_ASK);
             var replies=new ArrayList<Talk.Reply>();for(var e:eligible){var id=e.getUUID();String name=LastCrossing.name(e);replies.add(Talk.reply(name+".",q->nominate(q,id,name)));}
             Talk.ask(p,replies);}
         if(eligible.isEmpty())settle(l,r,n);

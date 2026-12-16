@@ -116,12 +116,13 @@ public final class GoatmanFear {
         int since=run.getInt("FearAge0472")-run.getInt("FearAtAge0472"),lease=run.contains("FearLease0472")?run.getInt("FearLease0472"):LINE_TICKS;return since>=0?Math.max(0,lease-since):0;
     }
     public static void tick(CompoundTag run,List<GoatmanChild> children,int clock){
-        if(GoatmanBedtime.quiet(run)){clearDialogue(run);return;}
+        if(GoatmanBedtime.quiet(run)){children.forEach(GoatmanChild::hushFear);clearDialogue(run);return;}
         if(stage(run)==0)return;
         int age=run.getInt("FearAge0472")+1;run.putInt("FearAge0472",age);
         // An occupied age survives the gathering-to-night clock reset and saved-state reload.
         if(GoatmanVignette.speaking(run)){
             if(remaining(run)>0){
+                children.forEach(GoatmanChild::hushFear);
                 int line=run.getInt("FearLine0472");
                 if(run.getInt("FearPending0472")==0){run.putInt("FearPending0472",line);run.putInt("FearPendingLease0472",remaining(run));}else queue(run,line);
                 run.remove("FearLine0472");
@@ -152,6 +153,15 @@ public final class GoatmanFear {
         }
         if(pending==0)return;
         pending=forRunner(pending,run);run.putInt("FearLine0472",pending);run.putInt("FearAt0472",clock);run.putInt("FearAtAge0472",age);run.putInt("FearLease0472",lease);
+        // Match the subtitle's position, including the alternate pronouns for the runner.
+        int part=pending<=21?(pending-1)/3+1:switch(pending){
+            case 22->WATCH;case 23,27,28,30->TREMBLE;case 24,29,31->STARTLE;case 25->PACE;default->COMFORT;
+        };
+        String words=line(pending);
+        for(var child:children){
+            if(role(child.getPersistentData().getInt(GoatmanVignette.INDEX),run)!=part||!child.canSpeak())continue;
+            child.speaks(words.substring(words.indexOf(':')+1).strip(),lease,true);break;
+        }
         if(!brisk||!resumed)run.putInt("FearNext0472",age+(brisk?BRISK_GAP:160));run.remove("FearPending0472");run.remove("FearPendingLease0472");
     }
 }

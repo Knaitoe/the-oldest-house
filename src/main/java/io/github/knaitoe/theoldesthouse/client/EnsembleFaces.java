@@ -90,7 +90,10 @@ final class EnsembleFaces {
         literary_truant literary_truant_leer literary_visitor literary_mother
         literary_father literary_father_bandaged literary_old_man literary_brother
         harrigan harrigan_mourner_0 harrigan_mourner_1 harrigan_mourner_2
-        uncanny_waitress uncanny_second_waitress literary_pitt_brad
+        uncanny_waitress uncanny_second_waitress literary_pitt_brad literary_stranger_1
+        trailer_child_0 trailer_child_1 trailer_child_2 trailer_child_3
+        trailer_child_4 trailer_child_5 trailer_child_6 trailer_child_7
+        trailer_child_8
         """;
     private static final ResourceLocation ATLAS=texture("ensemble_faces");
     private static final Map<ResourceLocation,Integer> PORTRAITS=new HashMap<>();
@@ -209,6 +212,17 @@ final class EnsembleFaces {
         if(!still&&a.role()==LiteraryActor.STRANGER&&(LastSeen.child(a.phase())||NotYet.cast(a.phase())))gaze=0;
         if(!speaking&&LowryPeople.is(a)&&a.gesture()==LowryPeople.EAT)mouth=chew(age,a.getId());
         paint(head,portrait,still?REST:look(a,speaking),gaze,mouth,poses,out,light,overlay);
+    }
+
+    /** The cousins have a separate model. Leave the private apparition and the window eyes alone. */
+    static void cousin(ModelPart head,ResourceLocation skin,GoatmanChild child,float age,float partial,
+                       PoseStack poses,MultiBufferSource out,int light,int overlay){
+        if(child.girl()||child.isInvisible()||child.stalkingAppearance()||child.crawling()||child.enteringWindow())return;
+        int portrait=portrait(skin);if(portrait<0)return;
+        boolean asleep=!child.showsHeldItems();
+        int id=child.getId(),left=asleep?0:child.speaking();
+        int look=asleep?REST:child.fearStage()>=GoatmanFear.FEAR?WORRIED:left>0?ATTENTIVE:REST;
+        paint(head,portrait,look,asleep?2:lids(age,id),SpeechRhythm.mouth(child.rhythm(),left,partial,id),poses,out,light,overlay);
     }
 
     static int chew(float age,int id){return (age+Math.floorMod(id,8))%8F<3F?1:0;}

@@ -273,7 +273,7 @@ public final class SpeakUp {
     /** A hand on any of them brings the question back if the panel was closed before it was answered. */
     public static void talk(ServerPlayer p,LiteraryActor a){
         var t=record(LabyrinthData.get(p.server),p.getUUID());
-        if(t.getInt("Stage")==ASKED){if(!Talk.resume(p,TALK)){Talk.begin(p,TALK,"The table");Talk.line(p,"Ruth","You can answer.");ask(p);}return;}
+        if(t.getInt("Stage")==ASKED){if(!Talk.resume(p,TALK)){Talk.begin(p,TALK,"The table");line(p.serverLevel(),p,RUTH,"You can answer.");ask(p);}return;}
         if(t.getInt("Stage")==DONE&&a.phase()!=VOICE)p.displayClientMessage(Component.literal(NAMES[a.phase()-JOAN]+" goes on eating."),true);
     }
 }

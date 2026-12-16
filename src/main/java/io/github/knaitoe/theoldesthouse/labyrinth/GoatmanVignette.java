@@ -635,7 +635,7 @@ public final class GoatmanVignette {
     private static void path(ServerPlayer p,BlockPos b,CompoundTag r,CompoundTag own){
         Vec3 relative=rel(p,b);var projected=GoatmanWoods.project(relative);double progress=own.getDouble("Progress");
         if(fresh(r)&&progress>=38&&own.getInt("CampTalk0465")<CAMP_STORY.length*60){
-            int talk=own.getInt("CampTalk0465");if(talk%60==0)p.displayClientMessage(Component.literal("By the fire: “"+CAMP_STORY[talk/60]+"”"),false);own.putInt("CampTalk0465",talk+1);
+            int talk=own.getInt("CampTalk0465");if(talk%60==0)say(List.of(p),"By the fire: “"+CAMP_STORY[talk/60]+"”");own.putInt("CampTalk0465",talk+1);
         }
         if(!own.getBoolean("Arrived")&&relative.z<-.1){
             // Dense edges cannot be flanked with jumping or a pearl. Normal walking remains free.
@@ -652,7 +652,7 @@ public final class GoatmanVignette {
         hollows(p,b,own,progress);
         if(GoatmanWoods.clearing(rel(p,b))&&progress>=GoatmanWoods.CLEARING){
             own.putBoolean("Arrived",true);own.putBoolean("GirlGone",true);GoatmanHaunt.vanish(p,"hollow");
-            if(!own.getBoolean("Greeted")){own.putBoolean("Greeted",true);p.displayClientMessage(Component.literal("A cousin: There you are. Everyone's here."),false);}
+            if(!own.getBoolean("Greeted")){own.putBoolean("Greeted",true);say(List.of(p),"A cousin: There you are. Everyone's here.");}
         }
     }
     /**
@@ -854,7 +854,10 @@ public final class GoatmanVignette {
         if(!r.getBoolean("PlayerServes0464")&&key.startsWith("seat")&&r.getInt("Phase")==GATHERING&&(r.getInt("Served")&(1<<i))==0){
             r.putInt("Served",r.getInt("Served")|(1<<i));
             if(r.getInt("Pan")>0){r.putInt("Pan",r.getInt("Pan")-1);GoatmanWoods.pan(l,b,r.getInt("Pan"));GoatmanWoods.served(l,b,i,true);}
-            else if(i==r.getInt("Runner"))say(visitors(l,b),"A cousin: Y'all ate mine?");
+            else if(i==r.getInt("Runner")){
+                c.speaks("Y'all ate mine?",SpeechRhythm.MAX,false);
+                for(var reader:visitors(l,b))reader.displayClientMessage(Component.literal("A cousin: Y'all ate mine?"),false);
+            }
         }
     }
     /** Small ordinary movements, never a drift: a turn of the head toward someone, now and then. */
@@ -973,7 +976,7 @@ public final class GoatmanVignette {
             Vec3 at=abs(GoatmanWoods.path(27),b);GoatmanChild c=GoatmanRegistry.CHILD.get().create(l);
             if(c!=null){int i=r.getInt("Runner");c.addTag(ACTOR);c.getPersistentData().putUUID(ROUND,r.getUUID("Id"));c.getPersistentData().putInt(INDEX,i);c.appearance(r.getInt("Skin"+i),0,null);
                 c.moveTo(at.x,at.y,at.z);l.addFreshEntity(c);List<Vec3> back=new ArrayList<>();for(double s:new double[]{30,33,37,41,43,48,53,58,63,66})back.add(GoatmanWoods.path(s));back.addAll(List.of(UP[0],UP[1],UP[2],UP[3]));
-                setRoute(c,back,"step");r.putInt("RunnerState",R_RETURNING);say(enrolled,"From the trail: “Wait up! Don't lock it!”");}
+                setRoute(c,back,"step");r.putInt("RunnerState",R_RETURNING);c.speaks("Wait up! Don't lock it!",SpeechRhythm.MAX,false);say(enrolled,"From the trail: “Wait up! Don't lock it!”");}
         }
         if(r.getInt("RunnerState")==R_KNOCKING&&!GoatmanWoods.doorOpen(l,b)){
             // 0.4.121: the words first, the moment he reaches the door, then two knocks, every five seconds rather than three every three.
@@ -1030,7 +1033,7 @@ public final class GoatmanVignette {
                 Vec3 at=abs(GoatmanWoods.path(BRISK_CALL),b);GoatmanChild c=GoatmanRegistry.CHILD.get().create(l);
                 if(c!=null){int i=r.getInt("Runner");c.addTag(ACTOR);c.getPersistentData().putUUID(ROUND,r.getUUID("Id"));c.getPersistentData().putInt(INDEX,i);c.appearance(r.getInt("Skin"+i),0,null);
                     c.moveTo(at.x,at.y,at.z);l.addFreshEntity(c);List<Vec3> back=new ArrayList<>();for(double s:new double[]{48,53,58,63,66})back.add(GoatmanWoods.path(s));back.addAll(List.of(UP[0],UP[1],UP[2],UP[3]));
-                    setRoute(c,back,"step");r.putInt("RunnerState",rs=R_RETURNING);say(enrolled,"From the trail: “Wait up! Don't lock it!”");}
+                    setRoute(c,back,"step");r.putInt("RunnerState",rs=R_RETURNING);c.speaks("Wait up! Don't lock it!",SpeechRhythm.MAX,false);say(enrolled,"From the trail: “Wait up! Don't lock it!”");}
             }
             // Something went wrong upstream (he never got away to come back): the dark still comes.
             if(mealRunning&&away>=TABLE_LATEST&&!r.contains("QuietAt04123"))schedule(r,clock,0);
@@ -1218,7 +1221,26 @@ public final class GoatmanVignette {
         GoatmanBedtime.wake(p);scale(p,false);HousePackets.send(p,new GoatmanScenePayload(0,0,0,0));GoatmanHaunt.home(p,"It was standing at the foot of the bed. Then you were somewhere else.");
         PlaytestLog.event(p,"goatman_carried_off");
     }
-    static void say(List<ServerPlayer> players,String line){for(var p:players)p.displayClientMessage(Component.literal(line),false);}
+    /** One performance per shared line, regardless of how many readers hear it. */
+    static void say(List<ServerPlayer> players,String line){
+        if(!players.isEmpty()&&(line.startsWith("A cousin: ")||line.startsWith("By the fire: "))){
+            var p=players.getFirst();var b=base(p);var r=run(p);
+            if(b!=null&&r.hasUUID("Id")){
+                var cast=cousinsOf(p.serverLevel(),b).stream().filter(c->c.canSpeak()
+                        &&c.getPersistentData().hasUUID(ROUND)&&c.getPersistentData().getUUID(ROUND).equals(r.getUUID("Id"))
+                        &&!c.getTags().contains("TrailerWalk")).toList();
+                // Alternate unattributed lines among the awake cousins. The runner can be down the trail.
+                var speaker=cast.stream().filter(c->c.getPersistentData().getInt(INDEX)!=r.getInt("Runner")
+                        ||r.getInt("RunnerState")==R_HOME||r.getInt("RunnerState")==R_INSIDE)
+                        .min(Comparator.comparingLong(GoatmanChild::lastSpoke).thenComparingInt(c->c.getPersistentData().getInt(INDEX)));
+                if(speaker.isPresent()){
+                    for(var other:cast)other.finishGroupLine();
+                    speaker.get().groupLine(line.substring(line.indexOf(':')+2));
+                }
+            }
+        }
+        for(var p:players)p.displayClientMessage(Component.literal(line),false);
+    }
     /** A real knock: knuckles, an ordinary rhythm. */
     private static void knock(ServerLevel l,BlockPos b,List<ServerPlayer> players){
         Vec3 at=Vec3.atCenterOf(b.offset(GoatmanWoods.DOOR));

@@ -12,6 +12,8 @@ import net.minecraft.util.Mth;
 
 /** Ordinary human bodies. The path apparition is private; every cousin is shared. */
 public final class GoatmanChild extends PathfinderMob {
+    private static final EntityDataAccessor<Long> RHYTHM=SynchedEntityData.defineId(GoatmanChild.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> SPEECH=SynchedEntityData.defineId(GoatmanChild.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> SKIN=SynchedEntityData.defineId(GoatmanChild.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TELLS=SynchedEntityData.defineId(GoatmanChild.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Optional<UUID>> VIEWER=SynchedEntityData.defineId(GoatmanChild.class,EntityDataSerializers.OPTIONAL_UUID);
@@ -39,7 +41,7 @@ public final class GoatmanChild extends PathfinderMob {
     public static final double SIZE=.7;
     public static AttributeSupplier.Builder attributes(){return createMobAttributes().add(Attributes.MAX_HEALTH,20).add(Attributes.SCALE,SIZE).add(Attributes.MOVEMENT_SPEED,0);}
     @Override protected void defineSynchedData(SynchedEntityData.Builder b){
-        super.defineSynchedData(b);b.define(SCURRY,false);b.define(SKIN,0);b.define(TELLS,0);b.define(VIEWER,Optional.empty());b.define(WALK,0F);b.define(SPEED,0F);b.define(SEATED,false);b.define(HEAVE,false);b.define(COWER,false);b.define(DISGUISE,-1);b.define(FEAR,0);b.define(FEAR_STAGE,0);b.define(WINDOW_ENTRY,-1F);b.define(CRAWLING,false);b.define(INDOORS,false);
+        super.defineSynchedData(b);b.define(RHYTHM,0L);b.define(SPEECH,0);b.define(SCURRY,false);b.define(SKIN,0);b.define(TELLS,0);b.define(VIEWER,Optional.empty());b.define(WALK,0F);b.define(SPEED,0F);b.define(SEATED,false);b.define(HEAVE,false);b.define(COWER,false);b.define(DISGUISE,-1);b.define(FEAR,0);b.define(FEAR_STAGE,0);b.define(WINDOW_ENTRY,-1F);b.define(CRAWLING,false);b.define(INDOORS,false);
     }
     public boolean scurrying(){return entityData.get(SCURRY);}
     public void scurry(boolean on){if(scurrying()!=on)entityData.set(SCURRY,on);}
@@ -50,8 +52,24 @@ public final class GoatmanChild extends PathfinderMob {
     public void setCrawling(boolean crawling){if(crawling&&!crawling()){entityData.set(WALK,0F);entityData.set(SPEED,0F);}entityData.set(CRAWLING,crawling);}
     public void setWindowEntry(float progress){entityData.set(WINDOW_ENTRY,progress<0?-1F:Mth.clamp(progress,0,1));}
     public float windowEntry(float partial){return level().isClientSide&&entryVisual>=0?Mth.lerp(partial,entryPrevious,entryVisual):entityData.get(WINDOW_ENTRY);}
+    private long lastSpoke=Long.MIN_VALUE;
+    private boolean fearLine,group;
+    public long rhythm(){return entityData.get(RHYTHM);}
+    public int speaking(){return entityData.get(SPEECH);}
+    long lastSpoke(){return lastSpoke;}
+    boolean canSpeak(){return isAlive()&&!isInvisible()&&!girl()&&showsHeldItems()&&!stalkingAppearance()&&!enteringWindow()&&!crawling();}
+    void speaks(String line,int limit,boolean fear){
+        if(!canSpeak())return;
+        long cue=SpeechRhythm.cue(line,limit);
+        entityData.set(RHYTHM,cue);entityData.set(SPEECH,SpeechRhythm.duration(cue));
+        lastSpoke=level().getGameTime();fearLine=fear;group=false;
+    }
+    void groupLine(String line){speaks(line,SpeechRhythm.MAX,false);group=true;}
+    void finishGroupLine(){if(group&&speaking()>0)entityData.set(SPEECH,0);}
+    void hushFear(){if(fearLine&&speaking()>0)entityData.set(SPEECH,0);}
     @Override public void tick(){
         super.tick();
+        if(!level().isClientSide&&speaking()>0)entityData.set(SPEECH,canSpeak()?speaking()-1:0);
         if(level().isClientSide){
             float next=entityData.get(WINDOW_ENTRY);
             if(next<0)entryPrevious=entryVisual=-1;

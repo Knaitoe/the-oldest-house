@@ -1347,12 +1347,12 @@ public final class Pinehook {
     /** Len, talking through his boathouse door. */
     static void lenDoor(ServerPlayer p,Run r){
         if(r.braced&&!has(p,"AnsweredBrace")){
-            Talk.begin(p,TALK,"Len, through the door");Talk.line(p,"Len",PinehookTexts.LEN_BRACED);
+            conversation(p,"Len, through the door");Talk.line(p,"Len",PinehookTexts.LEN_BRACED);
             Talk.ask(p,Talk.reply(PinehookTexts.BRACE_KEEP_OUT,q->{mark(q,"AnsweredBrace");mark(q,"BracedForLen");Talk.line(q,"Len",PinehookTexts.LEN_KEEP_OUT);Talk.end(q);}),
                 Talk.reply(PinehookTexts.BRACE_KEEP_IN,q->{mark(q,"AnsweredBrace");mark(q,"BracedAgainstLen");Talk.line(q,"Len",PinehookTexts.LEN_KEEP_IN);Talk.end(q);}));
             return;
         }
-        Talk.begin(p,TALK,"Len, through the door");Talk.line(p,"Len",PinehookTexts.LEN_DOOR);
+        conversation(p,"Len, through the door");Talk.line(p,"Len",PinehookTexts.LEN_DOOR);
         var replies=new ArrayList<Talk.Reply>();
         replies.add(Talk.reply(PinehookTexts.LEN_Q_IN,q->{Talk.line(q,"Len",PinehookTexts.LEN_IN);Talk.end(q);}));
         if(!has(p,"AskedLenWho"))replies.add(Talk.reply(PinehookTexts.LEN_Q_WHO,q->{mark(q,"AskedLenWho");Talk.line(q,"Len",PinehookTexts.LEN_WHO);Talk.end(q);}));

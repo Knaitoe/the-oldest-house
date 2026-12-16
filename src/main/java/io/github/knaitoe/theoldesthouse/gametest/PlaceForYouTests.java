@@ -83,7 +83,25 @@ public final class PlaceForYouTests {
             .thenExecute(()->at(f,p,6.5,0,-18.5,180,0))
             .thenWaitUntil(()->h.assertTrue(f.own(p,P).getInt("BagStage")==2&&PlaceForYouBlock.is(l.getBlockState(b.offset(PlaceForYouSite.BAG_KITCHEN)),PlaceForYouBlock.Kind.BAG),"while the reader was in the kitchen and not watching the gate, the bag came back in"))
             .thenWaitUntil(()->h.assertTrue(Talk.waiting(p,"bag"),"Mara and Kit, about the bag"))
-            .thenExecute(()->{say(h,p,"Kit, where were you planning to go?");h.assertTrue(f.own(p,P).getBoolean("KitPlan")&&Talk.waiting(p,"bag"),"Kit's plan, and the question still open");
+            .thenExecute(()->{
+                var mara=PlaceForYou.actor(l,b,"mara");var kit=PlaceForYou.actor(l,b,"kit");
+                h.assertTrue(mara.speaking()>0&&kit.speaking()==0,"Mara opens the exchange on her own");
+            })
+            .thenIdle(39)
+            .thenExecute(()->{
+                var mara=PlaceForYou.actor(l,b,"mara");var kit=PlaceForYou.actor(l,b,"kit");
+                h.assertTrue(kit.speaking()>0&&mara.speaking()==0,"Kit answers after Mara");
+            })
+            .thenIdle(34)
+            .thenExecute(()->{
+                var mara=PlaceForYou.actor(l,b,"mara");var kit=PlaceForYou.actor(l,b,"kit");
+                h.assertTrue(mara.speaking()>0&&kit.speaking()==0,"Mara takes the third turn");
+            })
+            .thenIdle(34)
+            .thenExecute(()->{
+                var mara=PlaceForYou.actor(l,b,"mara");var kit=PlaceForYou.actor(l,b,"kit");
+                h.assertTrue(kit.speaking()>0&&mara.speaking()==0,"Kit gets the last word");
+                say(h,p,"Kit, where were you planning to go?");h.assertTrue(f.own(p,P).getBoolean("KitPlan")&&Talk.waiting(p,"bag"),"Kit's plan, and the question still open");
                 say(h,p,"I shouldn't be deciding");var own=f.own(p,P);h.assertTrue(own.getBoolean("NotMine")&&own.getBoolean("Acknowledged")&&own.getBoolean("BagFree")&&!Talk.waiting(p),"not the reader's to decide; the bag free to pick up");})
             .thenWaitUntil(()->h.assertTrue(chapter(f,p)==PlaceForYou.SINK,"Mara at the sink"))
             .thenExecute(()->{

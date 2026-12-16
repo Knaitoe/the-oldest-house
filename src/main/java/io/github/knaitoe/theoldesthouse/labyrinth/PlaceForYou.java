@@ -89,7 +89,12 @@ public final class PlaceForYou {
     /** A line said above someone's head, for a while. */
     static void above(House h,@Nullable LiteraryActor a,String line){if(a==null)return;a.say(line);h.said.put(a.getUUID(),a.level().getGameTime());}
     /** A line said in the reader's open exchange, and above the speaker. */
-    static void line(ServerPlayer p,House h,String who,String text){Talk.line(p,who,text);above(h,actor(p.serverLevel(),h,who),text);}
+    static void line(ServerPlayer p,House h,String who,String text){
+        var a=actor(p.serverLevel(),h,who);
+        if(a!=null)Talk.cast(p,who,a.getUUID());
+        Talk.line(p,who,text);
+        if(a!=null){a.panelCaption(text);h.said.put(a.getUUID(),a.level().getGameTime());}
+    }
     static boolean here(ServerPlayer p){return LiteraryVignettes.current(p)==PLACE&&p.isAlive();}
 
     // ------------------------------------------------------------------------------------------------ the cast
@@ -543,11 +548,11 @@ public final class PlaceForYou {
     static void bagReplies(ServerPlayer p,House h){
         var own=own(p);var replies=new ArrayList<Talk.Reply>();
         if(!own.getBoolean("AskedPut"))replies.add(Talk.reply("Mara, put it where Kit left it.",q->{line(q,h,"Mara","It's going to get damp out there.");line(q,h,"Kit","I'll carry it.");line(q,h,"Mara","I know you can carry it.");
-            above(h,actor(q.serverLevel(),h,"Mara"),"...");edit(q,o->{o.putBoolean("AskedPut",true);o.putBoolean("BagFree",true);});bagSettled(q,h);}));
+            var mara=actor(q.serverLevel(),h,"Mara");if(mara!=null)mara.panelCaption("...");edit(q,o->{o.putBoolean("AskedPut",true);o.putBoolean("BagFree",true);});bagSettled(q,h);}));
         if(!own.getBoolean("KitPlan"))replies.add(Talk.reply("Kit, where were you planning to go?",q->{line(q,h,"Kit","There's a room above the workshop. The letter says I can have it until the course starts.");
             line(q,h,"Mara","That letter could be from any year.");line(q,h,"Kit","Then I'll get there and ask.");edit(q,o->o.putBoolean("KitPlan",true));bagReplies(q,h);}));
         replies.add(Talk.reply("Could this wait until morning?",q->{line(q,h,"Mara","Yes. That's all I'm saying.");line(q,h,"Kit","...Sure. Morning.");
-            above(h,actor(q.serverLevel(),h,"Kit"),"Sure. Morning.");edit(q,o->{o.putBoolean("AskedWait",true);o.putBoolean("Delayed",true);});bagSettled(q,h);}));
+            var kit=actor(q.serverLevel(),h,"Kit");if(kit!=null)kit.panelCaption("Sure. Morning.");edit(q,o->{o.putBoolean("AskedWait",true);o.putBoolean("Delayed",true);});bagSettled(q,h);}));
         replies.add(Talk.reply("I shouldn't be deciding whether somebody else leaves.",q->{line(q,h,"Kit","You're not. I was going to ask you to hold the door.");
             edit(q,o->{o.putBoolean("NotMine",true);o.putBoolean("BagFree",true);});bagSettled(q,h);}));
         Talk.ask(p,replies);

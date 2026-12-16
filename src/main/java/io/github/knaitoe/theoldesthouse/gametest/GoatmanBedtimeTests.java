@@ -82,7 +82,10 @@ public final class GoatmanBedtimeTests {
         var respawn=new BlockPos(73,80,32);p.setRespawnPosition(Level.OVERWORLD,respawn,16,true,false);var originals=new HashSet<UUID>();boolean[] begun={false},slept={false};int[] ticks={0};
         h.onEachTick(()->{
             if(!begun[0])return;var r=f.run();
-            if(r.getBoolean("BedtimeCalled131")&&!slept[0]){bed(f,p,8);h.assertTrue(p.isSleeping(),"the successful reader enters their actual bed");slept[0]=true;}
+            if(r.getBoolean("BedtimeCalled131")&&!slept[0]){
+                var voices=f.cousins().stream().filter(c->c.speaking()>0).toList();
+                h.assertTrue(voices.size()==1&&!voices.getFirst().stalkingAppearance(),"one awake cousin calls bedtime");
+                bed(f,p,8);h.assertTrue(p.isSleeping(),"the successful reader enters their actual bed");slept[0]=true;}
             h.assertTrue(!GoatmanHaunt.haunted(LabyrinthData.get(f.server),p.getUUID()),"a shut bathroom window keeps this reader unhaunted");
             if(r.getInt("Phase")==GoatmanVignette.VIGIL)h.assertTrue(!WitnessAccount.has(LabyrinthData.get(f.server),p.getUUID(),WitnessAccount.Story.GOATMAN),"survival is awarded only after the actual night's sleep");
             if(++ticks[0]%100==0)TheOldestHouse.LOGGER.info("GOATMAN MORNING: phase={} called={} dialogue={} sleeping={} trail={}",r.getInt("Phase"),r.getBoolean("BedtimeCalled131"),r.getInt("BedTalk131"),f.cousins().stream().filter(GoatmanChild::isSleeping).count(),f.cousins().stream().filter(c->c.getPersistentData().getBoolean("MorningTrail131")).count());
@@ -92,6 +95,7 @@ public final class GoatmanBedtimeTests {
             .thenExecute(()->{
                 var r=f.run();h.assertTrue(r.getBoolean("Right")&&r.getInt("BedTalk131")==4&&WitnessAccount.has(LabyrinthData.get(f.server),p.getUUID(),WitnessAccount.Story.GOATMAN),"the quiet interval and all four spaced settling lines precede the successful dawn");
                 h.assertTrue(f.cousins().stream().map(GoatmanChild::sleepPose).distinct().count()>=3,"the original cousins keep at least three distinct stable sleeping positions");
+                h.assertTrue(f.cousins().stream().noneMatch(c->c.speaking()>0),"no sleeping cousin keeps talking");
                 h.assertTrue(f.cousins().stream().allMatch(GoatmanChild::isSleeping)&&originals.equals(f.cousins().stream().map(Entity::getUUID).collect(java.util.stream.Collectors.toSet())),"all seven real original cousins actually slept, even though the extra child was excluded");
                 h.assertTrue(respawn.equals(p.getRespawnPosition())&&p.getRespawnAngle()==16&&!p.isSleeping(),"morning wakes the reader while keeping the prior respawn");f.at(p,51);
             }).thenWaitUntil(()->h.assertTrue(f.cousins().stream().allMatch(c->c.getPersistentData().getBoolean("MorningTrail131")),"the original cousins physically get out of bed, through the door and down the finished porch"))
