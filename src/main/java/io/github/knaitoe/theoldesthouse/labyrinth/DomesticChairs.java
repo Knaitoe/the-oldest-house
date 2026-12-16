@@ -1,0 +1,105 @@
+package io.github.knaitoe.theoldesthouse.labyrinth;
+
+import io.github.knaitoe.theoldesthouse.house.*;
+import java.util.*;
+import net.minecraft.core.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.*;
+import net.minecraft.sounds.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.*;
+
+/** Ordinary furniture inside the four unoccupied homes. Scene seats stay under their scripts. */
+public final class DomesticChairs {
+    private DomesticChairs(){}
+    private static boolean chair(BlockState s){
+        return s.getBlock() instanceof HouseholdFurnitureBlock && switch(s.getValue(HouseholdFurnitureBlock.KIND)){
+            case CANE_CHAIR,KITCHEN_STOOL,GREEN_ARMCHAIR,FLORAL_ARMCHAIR -> true;
+            default -> false;
+        };
+    }
+    private static boolean inside(DomesticLives.Home h,BlockPos r){
+        return r.getY()==0&&r.getX()>h.x0()&&r.getX()<h.x1()&&r.getZ()>h.z0()&&r.getZ()<h.z1();
+    }
+    /** Same hand positions as the trace rooms. A backless stool is pulled by its edge. */
+    public static boolean handle(ServerPlayer p,BlockHitResult hit){
+        var l=p.serverLevel();var at=hit.getBlockPos();var s=l.getBlockState(at);
+        if(!chair(s)||p.isSpectator()||p.isPassenger()||!p.isAlive()||l.dimension()!=HouseDimensions.INTERIOR
+            ||p.distanceToSqr(at.getCenter())>16||!p.getMainHandItem().isEmpty())return false;
+        boolean turn=p.isShiftKeyDown();
+        boolean stool=s.getValue(HouseholdFurnitureBlock.KIND)==HouseholdFurnitureBlock.Kind.KITCHEN_STOOL;
+        if(!turn&&(stool?hit.getDirection()==Direction.UP:TraceBlock.onSeat(at,hit)))return false;
+        var origin=HouseSavedData.get(p.server).houseOrigin();if(origin==null)return false;
+        for(var h:DomesticLives.HOMES){
+            var b=LabyrinthPlaces.base(origin,h.hall());
+            if(b==null||!inside(h,at.subtract(b)))continue;
+            var data=LabyrinthData.get(p.server);var tag=data.state(DomesticLives.STATE);var key=DomesticLives.key(b,h);
+            if(!tag.getBoolean(key)||tag.contains(key+":join"))return false;
+            if(TraceRooms.seated(l,at)||Occupancy.anyone(l,at)||!l.isEmptyBlock(at.above())){
+                PuzzleRooms.say(p,"Something's in the way.");return true;
+            }
+            double dx=p.getX()-at.getX()-.5,dz=p.getZ()-at.getZ()-.5;
+            var dir=Math.abs(dx)>=Math.abs(dz)?(dx>0?Direction.EAST:Direction.WEST):(dz>0?Direction.SOUTH:Direction.NORTH);
+            var to=turn?at:at.relative(dir);
+            if(!turn&&(!inside(h,to.subtract(b))||!clear(l,to)||TraceRooms.seated(l,to)
+                    ||Occupancy.anyone(l,to)||!route(l,b,h,at,to))){
+                PuzzleRooms.say(p,"There's no room to pull it that way.");return true;
+            }
+            var next=turn?s.setValue(HouseholdFurnitureBlock.FACING,s.getValue(HouseholdFurnitureBlock.FACING).getClockWise()):s;
+            int flags=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
+            if(!l.setBlock(to,next,flags))return true;
+            if(!turn&&!l.setBlock(at,Blocks.AIR.defaultBlockState(),flags)){
+                l.setBlock(to,Blocks.AIR.defaultBlockState(),flags);return true;
+            }
+            // Save only edited cells. A freshly rebuilt hall can replay these without replacing a note or appliance.
+            var edits=tag.getCompound(key+":chairs");
+            if(!turn)edits.putString(Long.toString(at.subtract(b).asLong()),"empty");
+            edits.putString(Long.toString(to.subtract(b).asLong()),next.getValue(HouseholdFurnitureBlock.KIND).name()+"/"+next.getValue(HouseholdFurnitureBlock.FACING).getName());
+            tag.put(key+":chairs",edits);data.setState(DomesticLives.STATE,tag);
+            l.playSound(null,at,turn?SoundEvents.WOOD_HIT:SoundEvents.WOOD_STEP,SoundSource.BLOCKS,.75F,.6F);
+            if(!turn)l.playSound(null,to,SoundEvents.WOOD_PLACE,SoundSource.BLOCKS,.5F,.65F);
+            return true;
+        }
+        return false;
+    }
+    static BlockState restored(CompoundTag edits,DomesticLives.Edit edit){
+        var original=edit.next();var at=edit.at();
+        if(at.getY()!=0||(!original.isAir()&&!chair(original))||edits.isEmpty())return original;
+        String saved=edits.getString(Long.toString(at.asLong()));
+        if(saved.equals("empty"))return Blocks.AIR.defaultBlockState();
+        int i=saved.indexOf('/');if(i<=0)return original;
+        var dir=Direction.byName(saved.substring(i+1));if(dir==null||!dir.getAxis().isHorizontal())return original;
+        for(var kind:HouseholdFurnitureBlock.Kind.values())if(kind.name().equals(saved.substring(0,i))){
+            var result=HouseholdFurnitureBlock.state(kind,dir);if(chair(result))return result;
+        }
+        return original;
+    }
+    private static boolean clear(ServerLevel l,BlockPos at){
+        return l.hasChunkAt(at)&&l.isEmptyBlock(at)&&l.isEmptyBlock(at.above())
+            &&l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP);
+    }
+    /** Removing a walkable square must leave all its neighbors connected. The old chair
+     * square becomes walkable. Stay within this home and keep its two entrance squares clear. */
+    private static boolean route(ServerLevel l,BlockPos b,DomesticLives.Home h,BlockPos from,BlockPos to){
+        var entrance=b.offset(h.opening());
+        if(to.distManhattan(entrance)<=1||to.distManhattan(entrance.relative(h.id().equals("grandmother")?Direction.WEST:Direction.NORTH))<=1)return false;
+        var exits=new HashSet<BlockPos>();
+        for(var d:Direction.Plane.HORIZONTAL){
+            var n=to.relative(d);if(!n.equals(from)&&inside(h,n.subtract(b))&&clear(l,n))exits.add(n);
+        }
+        if(exits.isEmpty())return false;
+        var seen=new HashSet<BlockPos>();var queue=new ArrayDeque<BlockPos>();
+        seen.add(to);seen.add(from);queue.add(from);
+        while(!queue.isEmpty()){
+            var at=queue.removeFirst();
+            for(var d:Direction.Plane.HORIZONTAL){
+                var n=at.relative(d);
+                if(!seen.add(n)||!inside(h,n.subtract(b))||!clear(l,n))continue;
+                if(exits.remove(n)&&exits.isEmpty())return true;
+                queue.addLast(n);
+            }
+        }
+        return false;
+    }
+}

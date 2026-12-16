@@ -85,6 +85,23 @@ public final class DomesticLivesTests {
         var f=fixture(h);var b=f.base(LabyrinthPlace.STRAIGHT_HALL);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,LabyrinthPlace.STRAIGHT_HALL));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native object-use area resident")).thenExecute(()->{
             build(f,LabyrinthPlace.STRAIGHT_HALL);var p=player(f,"domestic_hand");var peer=player(f,"domestic_peer");p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);var at=b.offset(-13,1,-25);
+            // The same chair seen by two readers, including a destination occupied by a second body.
+            var chair=b.offset(-11,0,-21);var next=chair.south();var original=f.in.getBlockState(chair);
+            p.teleportTo(f.in,chair.getX()+.5,chair.getY(),chair.getZ()+2.5,180,0);
+            peer.teleportTo(f.in,next.getX()+.5,next.getY(),next.getZ()+.5,180,0);
+            var back=new BlockHitResult(Vec3.atBottomCenterOf(chair).add(0,.8,.35),Direction.SOUTH,chair,false);
+            p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,back);
+            h.assertTrue(!p.isPassenger()&&f.in.getBlockState(chair)==original&&f.in.isEmptyBlock(next),"no pull into the other reader");
+            peer.teleportTo(f.in,chair.getX()-2.5,chair.getY(),chair.getZ()+2.5,180,0);
+            p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,back);
+            h.assertTrue(f.in.isEmptyBlock(chair)&&f.in.getBlockState(next)==original,"pull the original one square toward its reader");
+            p.setShiftKeyDown(true);
+            p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(next.getCenter(),Direction.UP,next,false));
+            p.setShiftKeyDown(false);
+            var turned=original.setValue(HouseholdFurnitureBlock.FACING,Direction.EAST);
+            h.assertTrue(f.in.getBlockState(next)==turned,"a crouched hand turns the same chair");
+            f.reload();DomesticLives.fresh(f.in,b,LabyrinthPlace.STRAIGHT_HALL);
+            h.assertTrue(f.in.isEmptyBlock(chair)&&f.in.getBlockState(next)==turned,"the family room remembers both cells after reload and rebuild");
             for(var facing:Direction.Plane.HORIZONTAL){
                 f.in.setBlock(at,DomesticFittingBlock.of(DomesticFittingBlock.Kind.BREAKFAST,facing),3);
                 for(int i=0;i<3;i++){use(p,f.in,at,new Vec3((3.5+i*4)/16,.3,.45));h.assertTrue(stage(f.in,at)==(1<<(i+1))-1,"the actual cup touched turns independently in "+facing);}
