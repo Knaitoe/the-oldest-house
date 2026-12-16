@@ -93,7 +93,7 @@ public final class SecondPersonSigned {
     }
     static void samTalks(ServerPlayer p,net.minecraft.core.BlockPos b,LiteraryActor sam){
         String g=SecondPersonStory.guest(own(p));
-        Talk.begin(p,TALK_SAM,g);
+        Talk.begin(p,TALK_SAM,g,sam);
         for(var line:SecondPersonSpringTexts.SAM_HELLO){Talk.line(p,g,line);}
         sam.say(g,SecondPersonSpringTexts.SAM_HELLO.get(0));
         Talk.ask(p,Talk.reply(SecondPersonSpringTexts.COME_IN,q->samAnswer(q,"in")),Talk.reply(SecondPersonSpringTexts.NOT_TODAY,q->samAnswer(q,"out")));

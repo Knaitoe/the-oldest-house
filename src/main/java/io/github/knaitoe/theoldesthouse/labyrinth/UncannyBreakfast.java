@@ -54,6 +54,6 @@ public final class UncannyBreakfast {
         if(own.contains("OriginalMeal")){var s=ItemStack.parseOptional(p.registryAccess(),own.getCompound("OriginalMeal"));if(!s.isEmpty()){
             s.set(DataComponents.CUSTOM_MODEL_DATA,new CustomModelData(order.ordinal()+1));s.set(DataComponents.CUSTOM_NAME,Component.literal(order.label));CustomData.update(DataComponents.CUSTOM_DATA,s,t->t.putString("Breakfast130",order.id));own.put("OriginalMeal",s.save(p.registryAccess()));
         }}
-        LiteraryVignettes.save(d,p.getUUID(),PLACE,own);p.displayClientMessage(Component.literal("“"+order.label+". I'll put that through.”"),false);return true;
+        LiteraryVignettes.save(d,p.getUUID(),PLACE,own);UncannyDiner.serve(p,LiteraryVignettes.base(p,PLACE),order.label+". I'll put that through.",false);return true;
     }
 }

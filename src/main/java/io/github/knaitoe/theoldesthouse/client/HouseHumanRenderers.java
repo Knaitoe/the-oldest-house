@@ -116,7 +116,15 @@ public final class HouseHumanRenderers {
     public static void casketPose(com.mojang.blaze3d.vertex.PoseStack p){p.translate(0,-.2125,.95);p.mulPose(Axis.YP.rotationDegrees(180));p.mulPose(Axis.XP.rotationDegrees(90));p.scale(.95F,.95F,.95F);}
     /** Draws Mr. Harrigan and his mourners for the scene actors' own renderer. */
     public static final class ActorRenderer extends LivingEntityRenderer<LiteraryActor,HarriganModel> {
-        public ActorRenderer(EntityRendererProvider.Context context){super(context,new HarriganModel(context.bakeLayer(HARRIGAN_LAYER)),.3F);}
+        public ActorRenderer(EntityRendererProvider.Context context){super(context,new HarriganModel(context.bakeLayer(HARRIGAN_LAYER)),.3F);
+            addLayer(new net.minecraft.client.renderer.entity.layers.RenderLayer<LiteraryActor,HarriganModel>(this){
+                @Override public void render(com.mojang.blaze3d.vertex.PoseStack p,net.minecraft.client.renderer.MultiBufferSource out,
+                        int light,LiteraryActor a,float walk,float amount,float partial,float age,float yaw,float pitch){
+                    if(a.role()==LiteraryActor.HARRIGAN&&a.phase()!=HarriganVignette.ALIVE_PHASE)return;
+                    EnsembleFaces.draw(getParentModel().head,getTextureLocation(a),a,age,partial,p,out,light,LivingEntityRenderer.getOverlayCoords(a,0));
+                }
+            });
+        }
         /** The horizontal casket body extends beyond its short physical hitbox. */
         public static net.minecraft.world.phys.AABB casketBounds(net.minecraft.world.phys.AABB body){return body.inflate(1.1,.5,1.1);}
         @Override public boolean shouldRender(LiteraryActor actor,net.minecraft.client.renderer.culling.Frustum frustum,double x,double y,double z){

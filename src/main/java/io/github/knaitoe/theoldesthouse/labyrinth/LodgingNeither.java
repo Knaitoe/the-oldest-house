@@ -98,7 +98,10 @@ public final class LodgingNeither {
         boolean together=other!=null&&p.hasLineOfSight(other)&&p.distanceTo(other)<=12;
         LodgingHouse.cue(p,n==1?(together?LodgingTexts.BLOW_SAME:LodgingTexts.BLOW_FIRST):LodgingTexts.BLOW_AGAIN);
         if(n==1&&dan!=null)LodgingPeople.says(p,dan,"Dan",LodgingTexts.DAN_STOP);
-        if(n==3&&daniel!=null)for(var r:LodgingHouse.readers(l,b))if(!r.isSpectator()&&r.distanceTo(daniel)<=LodgingDaniel.HEARD)Talk.line(r,"Daniel",LodgingTexts.DANIEL_WHO);
+        if(n==3&&daniel!=null){
+            daniel.speaks(LodgingTexts.DANIEL_WHO);
+            for(var r:LodgingHouse.readers(l,b))if(!r.isSpectator()&&r.distanceTo(daniel)<=LodgingDaniel.HEARD)Talk.line(r,"Daniel",LodgingTexts.DANIEL_WHO);
+        }
         if(n>=BLOWS)die(l,b,h,in,dan,daniel,clock);
         LodgingStory.save(s,b,h);
         return true;
@@ -120,7 +123,7 @@ public final class LodgingNeither {
         if(vera!=null){in.putString("VeraFrom",zone(b,vera));for(var p:LodgingHouse.readers(l,b))if(!p.isSpectator())Talk.line(p,"Vera",LodgingTexts.VERA_BACK);LodgingStory.speak(l,b,vera,"Vera",LodgingTexts.VERA_BACK);}
     }
     private static void lay(BlockPos b,CompoundTag in,String k,@Nullable LiteraryActor a,int pose){
-        if(a==null)return;var r=LodgingInjury.rel(b,a);a.gesture(pose);a.setDeltaMovement(Vec3.ZERO);
+        if(a==null)return;var r=LodgingInjury.rel(b,a);a.silent();a.gesture(pose);a.setDeltaMovement(Vec3.ZERO);
         in.putDouble(k+"X",r.x);in.putDouble(k+"Y",r.y);in.putDouble(k+"Z",r.z);in.putFloat(k+"Yaw",a.getYRot());in.putInt(k+"Pose",pose);
     }
     /** A blow on Vera while she lays the places: she stops where she is, and lays no more. */

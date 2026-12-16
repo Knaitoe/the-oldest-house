@@ -167,7 +167,12 @@ public final class PeopleLights {
     /** Speech stays in chat: who said it, then what they said. */
     static Component line(String who,String said){return Component.literal(who+": ").withStyle(ChatFormatting.GRAY).append(Component.literal(said).withStyle(ChatFormatting.WHITE));}
     static Component narration(String what){return Component.literal(what).withStyle(ChatFormatting.DARK_GRAY,ChatFormatting.ITALIC);}
-    static void say(ServerLevel l,Evening e,String who,String said){for(var r:readers(l,e.base))r.sendSystemMessage(line(who,told(r,said)));}
+    static void say(ServerLevel l,Evening e,String who,String said){
+        // Mark is the reader. Never lend his lines to Kelly or to the likeness.
+        var speaker=actor(l,switch(who){case "Kelly"->e.kelly;case "Stan"->e.stan;default->null;});
+        if(speaker!=null&&speaker.phase()!=KELLY_DRAG)speaker.speaks(PeopleLightsTexts.as(said,e.partner));
+        for(var r:readers(l,e.base))r.sendSystemMessage(line(who,told(r,said)));
+    }
     static void note(ServerLevel l,Evening e,String what){for(var r:readers(l,e.base))r.sendSystemMessage(narration(told(r,what)));}
     static void note(ServerPlayer p,String what){p.sendSystemMessage(narration(told(p,what)));}
     static void each(ServerLevel l,Evening e,java.util.function.Consumer<ServerPlayer> act){for(var r:readers(l,e.base))act.accept(r);}

@@ -132,6 +132,7 @@ public final class OffSeasonTests {
             .thenExecute(()->{var own=f.own(p[0],P);var r=room(f,p[0]);
                 h.assertTrue(own.getBoolean("Spilt")&&own.getInt("Milk")==OffSeason.SPILT&&stage(f,r.nightstand())==OffSeason.SPILT,"knocked over behind them");
                 var a=OffSeason.landlady(f.level(P),f.base(P));OffSeason.edit(p[0],o->{OffSeason.talk(p[0],a,o);OffSeason.talk(p[0],a,o);});
+                h.assertTrue(a.speaking()>0,"Mrs. Penrose answers in the hall");
                 h.assertTrue(f.own(p[0],P).getInt("Milk")==OffSeason.FULL&&stage(f,r.nightstand())==OffSeason.FULL,"Mrs. Penrose brings another");
                 toBed(h,f,p[0]);h.assertTrue(f.own(p[0],P).getInt("Milk")==OffSeason.FULL,"the second glass is not knocked over");}).thenIdle(NIGHT)
             .thenExecute(()->{var own=f.own(p[0],P);

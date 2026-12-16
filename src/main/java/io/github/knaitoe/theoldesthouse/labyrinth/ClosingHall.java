@@ -75,7 +75,15 @@ public final class ClosingHall {
     static Vec3 rel(ServerPlayer p,BlockPos b){return p.position().subtract(b.getX(),b.getY(),b.getZ());}
     static Vec3 rel(Vec3 at,BlockPos b){return at.subtract(b.getX(),b.getY(),b.getZ());}
     static void cue(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
-    static void say(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.WHITE),true);}
+    static void say(ServerPlayer p,String line){
+        // Many of the children's actions have narration but no spoken words.
+        int start=line.indexOf('"'),end=line.lastIndexOf('"');
+        if(start>=0&&end>start&&(line.startsWith("Chad")||line.startsWith("Daisy"))){
+            var child=find(p.serverLevel(),set(p.server),line.startsWith("Chad")?"Chad":"Daisy");
+            if(child!=null)child.speaks(line.substring(start+1,end));
+        }
+        p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.WHITE),true);
+    }
     static void heard(ServerPlayer p,Vec3 at,SoundEvent s,float volume,float pitch){p.connection.send(new ClientboundSoundPacket(Holder.direct(s),SoundSource.AMBIENT,at.x,at.y,at.z,volume,pitch,p.getRandom().nextLong()));}
     static List<ServerPlayer> group(MinecraftServer s,BlockPos b){var out=new ArrayList<ServerPlayer>();for(var q:s.getPlayerList().getPlayers())if(LiteraryVignettes.participant(q)&&inside(q)&&b.equals(base(q)))out.add(q);return out;}
     public static int stage(CompoundTag t){return t.getInt("Stage");}

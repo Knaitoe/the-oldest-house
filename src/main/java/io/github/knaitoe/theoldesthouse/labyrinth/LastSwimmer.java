@@ -430,11 +430,12 @@ public final class LastSwimmer {
         if(actor.phase()!=ATTENDANT)return;
         var b=LiteraryVignettes.base(p,PLACE);var pool=b==null?null:pool(b);
         if(pool==null)return;
-        if(pool.held){cue(p,SwimmerTexts.ATTENDANT_HELD);return;}
-        if(pool.closed()){cue(p,SwimmerTexts.ATTENDANT_CLOSED);return;}
-        if(pool.hauls==0){cue(p,SwimmerTexts.ATTENDANT_ASK);return;}
-        int k=own.getInt("Talk227");own.putInt("Talk227",k+1);
-        cue(p,SwimmerTexts.attendant(k));
+        if(pool.held){actor.silent();cue(p,SwimmerTexts.ATTENDANT_HELD);return;}
+        String line;
+        if(pool.closed())line=SwimmerTexts.ATTENDANT_CLOSED;
+        else if(pool.hauls==0)line=SwimmerTexts.ATTENDANT_ASK;
+        else{int k=own.getInt("Talk227");own.putInt("Talk227",k+1);line=SwimmerTexts.attendant(k);}
+        actor.speaks(line);cue(p,line);
     }
     @Nullable static ServerPlayer closest(ServerLevel l,BlockPos b,Vec3 from){ServerPlayer best=null;double d=Double.MAX_VALUE;for(var r:readers(l,b)){double dd=r.position().distanceToSqr(from);if(dd<d){d=dd;best=r;}}return best;}
 

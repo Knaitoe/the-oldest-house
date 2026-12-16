@@ -106,7 +106,14 @@ public final class HeDidIt {
     static void cue(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
     static void note(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);}
     /** Bea's line to one sitter: written, never voiced. */
-    static void say(ServerPlayer p,String line){p.displayClientMessage(Component.literal("Bea: "+line),false);}
+    static void say(ServerPlayer p,String line){
+        // Resolve the child in this house only. A line must never summon a missing actor.
+        var b=base(p);
+        if(b!=null)for(var child:p.serverLevel().getEntitiesOfClass(LiteraryActor.class,box(b),HeDidIt::bea)){
+            if(child.isAlive()){child.speaks(line);break;}
+        }
+        p.displayClientMessage(Component.literal("Bea: "+line),false);
+    }
     static void sayAll(List<ServerPlayer> g,String line){for(var q:g)say(q,line);}
     public static List<ServerPlayer> group(MinecraftServer s,BlockPos b){
         var out=new ArrayList<ServerPlayer>();

@@ -168,7 +168,9 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
         entityData.set(SPEAKER,speaker==null?"":speaker);
         if(!again&&!level().isClientSide){
             // Some scenes only say a line. Repainting the same caption every tick mustn't restart it.
-            if(role()==STRANGER||lakePartner(role())||role()>=GHOST_MARJORIE&&role()<=GHOST_PRIEST||role()>=BORRASCA_KYLE&&role()<=BORRASCA_PRESCOTT)speaks(text);
+            if(role()==STRANGER||lakePartner(role())||role()>=GHOST_MARJORIE&&role()<=GHOST_PRIEST
+                    ||role()>=BORRASCA_KYLE&&role()<=BORRASCA_PRESCOTT||role()==UNCANNY_FALSE_WAITRESS
+                    ||role()==MOTHER||role()==VISITOR||role()==FATHER||role()==BROTHER||role()==OLD_MAN)speaks(text);
             address();TalkHistory.overheard(this,speaker,text);for(var heard:SAID)heard.accept(this,text);}
         if(!level().isClientSide){lastSaid.put(text,level().getGameTime());lastLine=text;}
     }

@@ -510,6 +510,7 @@ public final class HarriganVignette {
 
     /** Seated in his chair facing away from the door, alive or dead, or laid out in the casket. */
     private static void pose(LiteraryActor actor, BlockPos base, int phase) {
+        if (phase != ALIVE_PHASE) actor.silent();
         actor.appearance(LiteraryActor.HARRIGAN, phase);
         Vec3 at = bodyPosition(base, phase);
         actor.moveTo(at.x, at.y, at.z, 180.0F, 0.0F);
@@ -565,6 +566,7 @@ public final class HarriganVignette {
             state.putInt("SmallTalk0505", said + 1);
             data.setState(room(), state);
         }
+        actor.speaks(line.substring("Mr. Harrigan: ".length()));
         player.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY), false);
     }
 
@@ -625,8 +627,7 @@ public final class HarriganVignette {
             }
         }
         NEXT_SPEECH.remove(player.getUUID());
-        player.displayClientMessage(Component.literal("Mr. Harrigan: That's enough for today. Scratch the ticket on the table; the spare phone is yours.")
-                .withStyle(ChatFormatting.GRAY), false);
+        readingReply(player, "Mr. Harrigan: That's enough for today. Scratch the ticket on the table; the spare phone is yours.");
     }
 
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
@@ -1174,6 +1175,12 @@ public final class HarriganVignette {
         return state.getBoolean("ReadingFinished") || state.getBoolean("TicketVisible") || state.getBoolean("BeatDone");
     }
 
+    private static void readingReply(ServerPlayer player, String line) {
+        var speaker = harrigan(player.serverLevel(), base(player.server), -1);
+        if (speaker != null && speaker.phase() == ALIVE_PHASE) speaker.speaks(line.substring("Mr. Harrigan: ".length()));
+        player.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY), false);
+    }
+
     private static void observeReadingPage(ServerPlayer player, LabyrinthData data, int page) {
         CompoundTag state = data.state(room());
         if (readingFinished(state)) return;
@@ -1186,8 +1193,7 @@ public final class HarriganVignette {
             if (page > 0) state.putInt("PagesTurned", state.getInt("PagesTurned") + 1);
         }
         data.setState(room(), state);
-        if (page > highest && page > 0) player.displayClientMessage(Component.literal(PAGE_LINES[page - 1])
-                .withStyle(ChatFormatting.GRAY), false);
+        if (page > highest && page > 0) readingReply(player, PAGE_LINES[page - 1]);
     }
 
     private static void explainDeath(ServerPlayer player, LabyrinthData data) {

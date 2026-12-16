@@ -200,7 +200,7 @@ final class PellFaces {
             var model=getParentModel();
             int overlay=LivingEntityRenderer.getOverlayCoords(a,0);
             if(model.faceWho()>=0)draw(model,p,out,light,overlay);
-            else if(a.role()==LiteraryActor.STRANGER||LiteraryActor.lakePartner(a.role()))
+            else
                 EnsembleFaces.draw(model.head,getTextureLocation(a),a,age,partial,p,out,light,overlay);
         }
     }

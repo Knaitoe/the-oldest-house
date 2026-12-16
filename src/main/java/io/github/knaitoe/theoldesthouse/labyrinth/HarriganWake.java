@@ -42,6 +42,6 @@ public final class HarriganWake {
     static void talk(ServerPlayer player,LiteraryActor guest){
         int role=guest.phase();if(role<0||role>=WORDS.length)return;
         long now=player.level().getGameTime();String key="WakeReply0488";
-        if(!player.getPersistentData().contains(key)||now-player.getPersistentData().getLong(key)>=60){player.getPersistentData().putLong(key,now);player.displayClientMessage(Component.literal(WORDS[role]),false);}
+        if(!player.getPersistentData().contains(key)||now-player.getPersistentData().getLong(key)>=60){player.getPersistentData().putLong(key,now);guest.speaks(WORDS[role]);player.displayClientMessage(Component.literal(WORDS[role]),false);}
     }
 }

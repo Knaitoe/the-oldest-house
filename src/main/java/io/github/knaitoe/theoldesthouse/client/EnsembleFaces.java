@@ -83,7 +83,14 @@ final class EnsembleFaces {
         literary_winter_clay literary_winter_hank literary_winter_lonnie borrasca_kyle
         borrasca_kimber borrasca_kelly_grown borrasca_eli borrasca_wren
         borrasca_sheriff borrasca_prescott borrasca_worker borrasca_worker_two
-        literary_read_man literary_read_woman
+        literary_read_man literary_read_woman literary_grass_driver literary_usher_roderick
+        literary_flat_hannah literary_flat_marcus literary_flat_agent literary_swimmer_attendant
+        literary_window_cleaner literary_night_operator literary_night_operator_bare literary_kitchen_holloway
+        literary_offseason_landlady literary_repair_resident literary_vacant_tenant literary_costume_shelly
+        literary_truant literary_truant_leer literary_visitor literary_mother
+        literary_father literary_father_bandaged literary_old_man literary_brother
+        harrigan harrigan_mourner_0 harrigan_mourner_1 harrigan_mourner_2
+        uncanny_waitress uncanny_second_waitress literary_pitt_brad
         """;
     private static final ResourceLocation ATLAS=texture("ensemble_faces");
     private static final Map<ResourceLocation,Integer> PORTRAITS=new HashMap<>();
@@ -114,6 +121,9 @@ final class EnsembleFaces {
         if(a.role()>=LiteraryActor.BORRASCA_KYLE&&a.role()<=LiteraryActor.BORRASCA_PRESCOTT)
             return g==BorrascaStory.FALLEN||g==BorrascaStory.TORN_DEAD||g==BorrascaStory.LAID_STILL;
         if(a.role()!=LiteraryActor.STRANGER)return false;
+        if(LodgingPeople.cast(phase)&&(g==LodgingNeither.DOWN||g==LodgingNeither.SLUMP))return true;
+        if(phase==PeopleLights.KELLY_DRAG)return true;
+        if(phase==PeopleLights.KELLY_BED&&a.speaking()==0)return true;
         if(LowryPeople.cast(phase))return LowryPeople.still(g);
         if(Fallow.cast(phase))return g==Fallow.DOZE;
         if(GoodNightPeople.cast(phase))return g==GoodNightPeople.FALLEN;
@@ -150,6 +160,8 @@ final class EnsembleFaces {
     private static int look(LiteraryActor a,boolean speaking){
         int phase=a.phase(),g=a.gesture();
         if(a.role()==LiteraryActor.STRANGER){
+            if(ClosingHall.child(phase)||phase==PeopleLights.KELLY_FLOOR)return WORRIED;
+            if(phase==HeDidIt.BEA&&a.marks()==HeDidIt.SCOWL)return SET;
             if(LowryPeople.cast(phase))return lowryLook(LowryPeople.who(a),g,a.marks(),speaking);
             if(Kept.cast(phase)&&(g==Kept.WEEP||g==Kept.HUNCH))return WORRIED;
             if(GoodNightPeople.cast(phase)){
@@ -206,12 +218,13 @@ final class EnsembleFaces {
         if(look==REST&&gaze==0&&mouth==0)return;
         var vertices=out.getBuffer(RenderType.entityCutoutNoCull(ATLAS));
         int column=(portrait%4)*16+3*look;
-        float v=(portrait/4)/64F;
+        // Four portraits per row, 128 rows of sixteen pixels.
+        float v=(portrait/4)/128F;
         poses.pushPose();head.translateAndRotate(poses);
         if(look!=REST||gaze!=0)PellFaces.half(poses,vertices,light,overlay,-8,-3,
-            (column+gaze)/64F,v,(column+gaze+1)/64F,v+10/1024F);
+            (column+gaze)/64F,v,(column+gaze+1)/64F,v+10/2048F);
         if(look!=REST||mouth!=0)PellFaces.half(poses,vertices,light,overlay,-3,0,
-            (column+mouth)/64F,v+10/1024F,(column+mouth+1)/64F,v+1/64F);
+            (column+mouth)/64F,v+10/2048F,(column+mouth+1)/64F,v+1/128F);
         poses.popPose();
     }
 

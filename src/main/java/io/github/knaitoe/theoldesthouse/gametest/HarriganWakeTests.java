@@ -29,7 +29,9 @@ public final class HarriganWakeTests {
                 var identity=harrigan.get().getUUID();
                 h.assertTrue(f.data().state(HarriganVignette.ID).getInt("Visit")==1&&harrigan.get().phase()==HarriganVignette.ALIVE_PHASE&&mourners.get()==0,"the first visit has him alive and nobody else");
                 // The finished reading is an explicit fixture prerequisite.
+                harrigan.get().speaks("Read on.");
                 visit.accept(true);
+                h.assertTrue(harrigan.get().speaking()==0,"the study keeps the body but not the living voice");
                 h.assertTrue(f.data().state(HarriganVignette.ID).getInt("Visit")==2&&harrigan.get().getUUID().equals(identity)&&harrigan.get().phase()==HarriganVignette.DEAD_PHASE,"a genuine departure and second arrival find the same saved body dead in his chair");
                 h.assertTrue(!f.in.getBlockState(b.offset(HarriganVignette.FUNERAL_DOOR)).isAir()&&mourners.get()==0,"the second visit is his study alone: no funeral beyond it, no mourners");
                 visit.accept(false);

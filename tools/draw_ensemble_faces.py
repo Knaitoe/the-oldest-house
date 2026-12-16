@@ -21,7 +21,7 @@ BASE, WORRIED, WORN, SET, ATTENTIVE = range(5)
 
 def names():
     listing = re.search(r'SKINS = """(.*?)"""', JAVA.read_text(), re.S).group(1).split()
-    assert len(set(listing)) == len(listing) <= 256
+    assert len(set(listing)) == len(listing) <= 512
     assert sum(s.startswith('literary_lowry_') for s in listing) == 44
     return listing
 
@@ -84,7 +84,7 @@ def features(name, look, mood, step):
 
 
 def build():
-    atlas = Image.new('RGBA', (1024, 1024))
+    atlas = Image.new('RGBA', (1024, 2048))
     for i, name in enumerate(names()):
         assert (ART / (name + '.png')).is_file(), name
         key = name.removesuffix('_cut') + '_thin' if name.startswith('literary_lowry_') and name.endswith('_cut') else name

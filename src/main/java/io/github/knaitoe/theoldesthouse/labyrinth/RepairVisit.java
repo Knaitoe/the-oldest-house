@@ -111,7 +111,10 @@ public final class RepairVisit {
     @Nullable static BlockPos base(ServerPlayer p){return LiteraryVignettes.base(p,PLACE);}
     static Vec3 rel(ServerPlayer p,BlockPos b){return p.position().subtract(b.getX(),b.getY(),b.getZ());}
     static void cue(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
-    static void say(ServerPlayer p,String line){p.displayClientMessage(Component.literal("\""+line+"\"").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);}
+    static void say(ServerPlayer p,String line){
+        var b=base(p);var resident=b==null?null:find(p.serverLevel(),b);
+        if(resident!=null)resident.speaks(line);
+        p.displayClientMessage(Component.literal("\""+line+"\"").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);}
     static void heard(ServerPlayer p,Vec3 at,SoundEvent s,float volume,float pitch){p.connection.send(new ClientboundSoundPacket(Holder.direct(s),SoundSource.AMBIENT,at.x,at.y,at.z,volume,pitch,p.getRandom().nextLong()));}
     static void seen(ServerLevel l,ServerPlayer p,ParticleOptions o,Vec3 at,int n,double spread){l.sendParticles(p,o,true,at.x,at.y,at.z,n,spread,0,spread,0);}
     static Vec3 at(BlockPos b,double x,double y,double z){return new Vec3(b.getX()+x,b.getY()+y,b.getZ()+z);}

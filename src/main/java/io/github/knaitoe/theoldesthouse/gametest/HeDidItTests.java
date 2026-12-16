@@ -96,6 +96,8 @@ public final class HeDidItTests {
             for(var r:SitterSite.Room.values())h.assertTrue(SitterSite.roomAt(new Vec3(r.area.middle().x,r.area.y0(),r.area.middle().z))!=null,"the "+r+" is somewhere");
             var bea=HeDidIt.bea(f.level(P),f.base(P));h.assertTrue(bea!=null&&bea.owner().isEmpty()&&bea.gesture()==HeDidIt.SIT,"Bea at the table, for everyone");
             h.assertTrue(HeDidIt.friend(f.level(P),f.base(P),p)==null,"and nobody else");
+            bea.silent();HeDidIt.talk(p,bea,f.own(p,P));
+            h.assertTrue(bea.speaking()>0,"Bea answers at the table");
         }));
     }
 

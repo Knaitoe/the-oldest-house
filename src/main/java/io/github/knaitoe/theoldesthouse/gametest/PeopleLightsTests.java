@@ -342,12 +342,17 @@ public final class PeopleLightsTests {
         walkIn(h,f,p)
             .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.STAN_MORNING))
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stanActor(l,b)!=null&&PeopleLightsBlock.is(l.getBlockState(b.offset(PeopleLightsSite.CAR_AT)),PeopleLightsBlock.Kind.TRUCK_FRONT),"Stan on the porch, his truck on the drive"))
-            .thenExecute(()->{at(f,p,.5,0,-1.5,0,0);h.assertTrue(PeopleLights.talk(p,PeopleLights.stanActor(l,b)),"the porch");choose(h,p,6,"Sleepwalking");h.assertTrue(f.own(p,P).getBoolean("SaidSleepwalking"),"he can say the word");
+            .thenExecute(()->{at(f,p,.5,0,-1.5,0,0);h.assertTrue(PeopleLights.talk(p,PeopleLights.stanActor(l,b)),"the porch");var stan=PeopleLights.stanActor(l,b);var kelly=PeopleLights.kellyActor(l,b);
+                stan.silent();kelly.silent();choose(h,p,6,"Sleepwalking");
+                h.assertTrue(stan.speaking()>0&&kelly.speaking()==0,"Stan makes his offer, Kelly stays quiet");
+                h.assertTrue(f.own(p,P).getBoolean("SaidSleepwalking"),"he can say the word");
                 choose(h,p,4,"buy her back");h.assertTrue("buy_her_back".equals(f.own(p,P).getString("OfferReply")),"his reply to the offer is recorded");})
             .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_CHAIR&&k.position().subtract(b.getX(),b.getY(),b.getZ()).z>-6.5,"Kelly at the open door");})
             .thenExecute(()->{var k=PeopleLights.kellyActor(l,b);at(f,p,k.getX()-b.getX(),0,k.getZ()-b.getZ()+1,0,0);})
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stanActor(l,b)==null&&!PeopleLightsSite.checkThere(l,b),"the deer is hit; Stan waves him in and goes"))
-            .thenExecute(()->{at(f,p,3.5,0,-14.5,0,0);PeopleLights.talk(p,PeopleLights.kellyActor(l,b));choose(h,p,2,"the lie");h.assertTrue(f.own(p,P).getBoolean("LiedAtBreakfast")&&PeopleLightsSite.checkThere(l,b),"the lie, and Stan's check on the table");})
+            .thenExecute(()->{at(f,p,3.5,0,-14.5,0,0);PeopleLights.talk(p,PeopleLights.kellyActor(l,b));var k=PeopleLights.kellyActor(l,b);k.silent();choose(h,p,2,"the lie");
+                h.assertTrue(k.speaking()==0,"Mark's reply does not animate Kelly");
+                h.assertTrue(f.own(p,P).getBoolean("LiedAtBreakfast")&&PeopleLightsSite.checkThere(l,b),"the lie, and Stan's check on the table");})
             .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SECOND_DAY,"the second day"))
             .thenExecute(()->{at(f,p,-3.5,PeopleLightsSite.STUDY,-13.5,180,0);h.assertTrue(click(f,p,PeopleLightsSite.SPARE_CHAIR)&&p.getVehicle() instanceof PeopleLightsChair&&f.own(p,P).getBoolean("SatInHerChair"),"in her chair");
                 var chair=(PeopleLightsChair)p.getVehicle();PeopleLights.rock(p,chair);h.assertTrue(chair.pushes()==0&&!f.own(p,P).getBoolean("RockedAtTheLip"),"no push from the chair's spot: the lip is where it rocks");

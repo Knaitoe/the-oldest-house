@@ -90,7 +90,7 @@ public final class HollowayHalls {
     static void warn(LiteraryActor a,HallWalkers.Walk w,ServerPlayer p,LabyrinthData data){
         w.warned.add(p.getUUID());w.stageAt=a.level().getGameTime();
         var lines=warnings(p,w.place,data);String who=who(data,p);
-        Talk.begin(p,KEY,who);
+        Talk.begin(p,KEY,who,a);
         for(var line:lines)Talk.line(p,who,line);
         Talk.line(p,who,HollowayHallTexts.GO_ON);
         Talk.ask(p,Talk.reply("Why tell me?",q->{Talk.line(q,who,HollowayHallTexts.WHY);Talk.end(q);}),Talk.reply("Nod.",Talk::close));

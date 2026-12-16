@@ -93,7 +93,7 @@ public final class OffSeason {
     static Vec3 rel(ServerPlayer p,BlockPos b){return rel(p.position(),b);}
     static Vec3 rel(Vec3 at,BlockPos b){return at.subtract(b.getX(),b.getY(),b.getZ());}
     static void cue(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
-    static void say(ServerPlayer p,String line){p.displayClientMessage(Component.literal("Mrs. Penrose: "+line),false);}
+    static void say(ServerPlayer p,LiteraryActor a,String line){a.speaks(line);p.displayClientMessage(Component.literal("Mrs. Penrose: "+line),false);}
     public static @Nullable GuestSite.Room room(CompoundTag own){return own.contains("Room")?GuestSite.ROOMS.get(Math.floorMod(own.getInt("Room"),2)):null;}
     static List<ServerPlayer> group(MinecraftServer s,BlockPos b){var out=new ArrayList<ServerPlayer>();for(var q:s.getPlayerList().getPlayers())if(LiteraryVignettes.participant(q)&&inside(q)&&b.equals(base(q)))out.add(q);return out;}
     public static int nights(CompoundTag own){return own.getInt("Night");}
@@ -163,13 +163,13 @@ public final class OffSeason {
     /** Mrs. Penrose's word: her evening line first, then a glass of milk if there is none, then talk of the house. */
     public static void talk(ServerPlayer p,LiteraryActor a,CompoundTag own){
         if(a.phase()!=LANDLADY)return;
-        if(own.getBoolean("Ready")){say(p,OffSeasonTexts.DONE);return;}
+        if(own.getBoolean("Ready")){say(p,a,OffSeasonTexts.DONE);return;}
         int talks=own.getInt("Talks");own.putInt("Talks",talks+1);
-        if(talks==0){say(p,OffSeasonTexts.EVENING);return;}
+        if(talks==0){say(p,a,OffSeasonTexts.EVENING);return;}
         if(own.getInt("Milk")!=FULL){var b=base(p);var room=room(own);
-            if(b!=null&&room!=null){boolean spilt=own.getInt("Milk")==SPILT;own.putInt("Milk",FULL);GuestSite.glass(p.serverLevel(),b,room,FULL);say(p,spilt?OffSeasonTexts.MILK_AGAIN:OffSeasonTexts.MILK);return;}}
-        else if(talks==1){say(p,OffSeasonTexts.MILK_THERE);return;}
-        say(p,talks%2==0?OffSeasonTexts.LAST_GUEST:OffSeasonTexts.BED_MADE);
+            if(b!=null&&room!=null){boolean spilt=own.getInt("Milk")==SPILT;own.putInt("Milk",FULL);GuestSite.glass(p.serverLevel(),b,room,FULL);say(p,a,spilt?OffSeasonTexts.MILK_AGAIN:OffSeasonTexts.MILK);return;}}
+        else if(talks==1){say(p,a,OffSeasonTexts.MILK_THERE);return;}
+        say(p,a,talks%2==0?OffSeasonTexts.LAST_GUEST:OffSeasonTexts.BED_MADE);
     }
 
     // ------------------------------------------------------------------------------------------------ hands

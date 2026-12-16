@@ -85,7 +85,12 @@ public final class VacantPossession {
     public static boolean tenant(int phase){return phase==TENANT;}
 
     static void cue(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
-    static void say(ServerPlayer p,Component line){p.displayClientMessage(line,true);}
+    static void say(ServerPlayer p,Component line){
+        var b=LiteraryVignettes.base(p,PLACE);var tenant=b==null?null:tenantActor(p.serverLevel(),b);
+        String text=line.getString();int start=text.indexOf('"'),end=text.lastIndexOf('"');
+        if(tenant!=null&&start>=0&&end>start)tenant.speaks(text.substring(start+1,end));
+        p.displayClientMessage(line,true);
+    }
     static CompoundTag own(ServerPlayer p){return LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),PLACE);}
     static void save(ServerPlayer p,CompoundTag own){LiteraryVignettes.save(LabyrinthData.get(p.server),p.getUUID(),PLACE,own);}
     static Vec3 rel(Vec3 at,BlockPos b){return at.subtract(b.getX(),b.getY(),b.getZ());}

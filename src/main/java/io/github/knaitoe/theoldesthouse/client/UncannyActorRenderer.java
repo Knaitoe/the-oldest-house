@@ -46,6 +46,12 @@ public final class UncannyActorRenderer extends MobRenderer<LiteraryActor,Uncann
     private final class Overlay extends net.minecraft.client.renderer.entity.layers.RenderLayer<LiteraryActor,Model>{
         Overlay(){super(UncannyActorRenderer.this);}
         @Override public void render(PoseStack p,MultiBufferSource buffers,int light,LiteraryActor a,float walk,float amount,float partial,float age,float yaw,float pitch){
+            // The second waitress keeps her painted split face after the reveal.
+            if(a.role()==LiteraryActor.UNCANNY_WAITRESS||a.role()==LiteraryActor.UNCANNY_FALSE_WAITRESS&&a.phase()==2){
+                EnsembleFaces.draw(getParentModel().head,getTextureLocation(a),a,age,partial,p,buffers,light,
+                        net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(a,0));
+                return;
+            }
             ResourceLocation texture=a.role()==LiteraryActor.UNCANNY_PARENT&&a.phase()==1?BLOOD:a.role()==LiteraryActor.UNCANNY_MARIONETTE&&!getParentModel().feed?FACE:null;
             if(texture==null)return;
             getParentModel().renderToBuffer(p,buffers.getBuffer(RenderType.entityTranslucent(texture)),light,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,-1);

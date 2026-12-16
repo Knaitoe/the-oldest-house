@@ -84,7 +84,18 @@ public final class PittGame {
     static boolean inside(ServerPlayer p){return LiteraryVignettes.inside(p,PLACE);}
     static Vec3 rel(ServerPlayer p,BlockPos b){return p.position().subtract(b.getX(),b.getY(),b.getZ());}
     static void cue(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
-    static void brad(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GOLD),true);}
+    static void brad(ServerPlayer p,String line){
+        var b=base(p);int start=line.indexOf('"'),end=line.lastIndexOf('"');
+        // Brad may already have handed off the line and left. Do not recreate him to talk.
+        if(b!=null&&start>=0&&end>start){
+            var seat=new net.minecraft.world.phys.AABB(b.offset(PittCave.BRAD)).inflate(2);
+            for(var a:p.serverLevel().getEntitiesOfClass(LiteraryActor.class,seat,
+                    x->PLACE.id().equals(x.scene())&&x.role()==LiteraryActor.STRANGER&&bradPhase(x.phase()))){
+                if(a.isAlive()){a.speaks(line.substring(start+1,end));break;}
+            }
+        }
+        p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GOLD),true);
+    }
     static void sound(ServerLevel l,Vec3 at,SoundEvent s,float volume,float pitch){l.playSound(null,at.x,at.y,at.z,s,SoundSource.AMBIENT,volume,pitch);}
     static void heard(ServerPlayer p,Vec3 at,SoundEvent s,float volume,float pitch){p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.Holder.direct(s),SoundSource.AMBIENT,at.x,at.y,at.z,volume,pitch,p.getRandom().nextLong()));}
     static List<ServerPlayer> group(MinecraftServer s,BlockPos b){var out=new ArrayList<ServerPlayer>();for(var q:s.getPlayerList().getPlayers())if(LiteraryVignettes.participant(q)&&inside(q)&&b.equals(base(q)))out.add(q);return out;}
