@@ -65,6 +65,7 @@ public final class DomesticChairs {
             if(!turn&&!l.setBlock(at,Blocks.AIR.defaultBlockState(),flags)){
                 l.setBlock(to,Blocks.AIR.defaultBlockState(),flags);return true;
             }
+            io.github.knaitoe.theoldesthouse.network.FurnitureSlidePayload.moved(l,at,to);
             // Save only edited cells. A freshly rebuilt hall can replay these without replacing a note or appliance.
             var edits=tag.getCompound(key+":chairs");
             if(!turn)edits.putString(Long.toString(at.subtract(b).asLong()),"empty");
@@ -95,6 +96,7 @@ public final class DomesticChairs {
     /** Removing a walkable square must leave all its neighbors connected. The old chair
      * square becomes walkable. Stay within this home and keep its two entrance squares clear. */
     private static boolean route(ServerLevel l,BlockPos b,DomesticLives.Home h,BlockPos from,BlockPos to){
+        if(DomesticSearch.reserved(h,to.subtract(b)))return false;
         var entrance=b.offset(h.opening());
         if(to.distManhattan(entrance)<=1||to.distManhattan(entrance.relative(h.id().equals("grandmother")?Direction.WEST:Direction.NORTH))<=1)return false;
         var exits=new HashSet<BlockPos>();

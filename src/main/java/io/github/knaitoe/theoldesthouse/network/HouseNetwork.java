@@ -226,6 +226,10 @@ public final class HouseNetwork {
                         })
                 )
                 .playToClient(
+                        FurnitureSlidePayload.TYPE, FurnitureSlidePayload.STREAM_CODEC,
+                        (payload, context) -> io.github.knaitoe.theoldesthouse.client.HouseDoorSwingClient.slide(payload.from(), payload.to())
+                )
+                .playToClient(
                         HouseDoorSwingPayload.TYPE,
                         HouseDoorSwingPayload.STREAM_CODEC,
                         (payload, context) -> io.github.knaitoe.theoldesthouse.client.HouseDoorSwingClient.swing(payload.door(), payload.open())

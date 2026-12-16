@@ -177,7 +177,11 @@ public final class DomesticLives {
             // A home that has already bled in (or was made before 0.4.170) is rebuilt whole.
             String key=key(base,h);var join=tag.getBoolean(key)&&!tag.contains(key+":join")?Set.<BlockPos>of():join(l,base,h);
             var chairs=tag.getCompound(key+":chairs");
-            for(var edit:plan(h))if(!join.contains(edit.at))l.setBlock(base.offset(edit.at),DomesticChairs.restored(chairs,edit),LabyrinthBuilder.flags());
+            boolean opened=h.id().equals("students")&&tag.getBoolean(key+":passage");
+            for(var edit:plan(h))if(!join.contains(edit.at)){
+                var normal=DomesticChairs.restored(chairs,edit);
+                l.setBlock(base.offset(edit.at),opened?DomesticSearch.restored(edit.at,normal):normal,LabyrinthBuilder.flags());
+            }
             if(join.isEmpty())tag.remove(key+":join");else tag.putLongArray(key+":join",join.stream().mapToLong(BlockPos::asLong).toArray());
             tag.putBoolean(key,true);tag.putBoolean(key+":chosen",true);DomesticHomeRepairs.complete(l,base,h);DomesticContinuity.complete(l,base,h);BuildBlocks.after(l,()->DomesticStories.seed(l,base,h));}
         d.setState(STATE,tag);
