@@ -1132,8 +1132,15 @@ public final class LastCrossingTests {
             .thenWaitUntil(()->h.assertTrue(LastCrossing.flag(b,"pin")&&LastCrossing.flag(b,"rehearsed")&&is(l,b,LastCrossingSite.WHEEL,Kind.WHEEL,2)&&is(l,b,LastCrossingSite.PIN,Kind.PIN,1)&&f.own(c[0],P).getBoolean("Rehearsed"),"Vera drops the pin for the one holding the wheel"))
             .thenWaitUntil(()->h.assertTrue(!LastCrossing.flag(b,"pin")&&is(l,b,LastCrossingSite.PIN,Kind.PIN,0),"the pin knocked back out for the night"))
             .thenWaitUntil(()->h.assertTrue(veraAt(f,LastCrossingSite.VERA_PORCH,2.5),"Vera back on her porch"))
-            .thenExecute(()->{f.at(c[0],P,13.5,0,-34.5);LastCrossing.talk(c[0],LastCrossing.vera(l,b));
+            .thenExecute(()->{f.at(c[0],P,13.5,0,-34.5);
+                var speaker=LastCrossing.vera(l,b);
+                h.assertTrue(speaker!=null,"Vera at the station");
+                speaker.silent();
+                LastCrossing.talk(c[0],speaker);
+                h.assertTrue(speaker.speaking()>0,"Vera voices the opening question");
+                speaker.silent();
                 h.assertTrue(Talk.choose(c[0],"What needs doing?")&&String.join(" ",Talk.lines(c[0])).contains(LastCrossingTexts.JOBS_ONE),"asked what needs doing, she says how one reader takes the intake: "+Talk.lines(c[0]));
+                h.assertTrue(speaker.speaking()>0,"Vera voices her answer after the reader chooses a reply");
                 h.succeed();});
     }
 

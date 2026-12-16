@@ -845,14 +845,17 @@ public final class LastCrossing {
         var r=runOf(p);if(r==null)return;var l=p.serverLevel();
         if(r.phase==GATHERING){speak(l,r,r.crew.containsKey(p.getUUID())?"We'll give the rest of you a minute.":"Sign the roll first. It's on the table.");return;}
         if(r.phase==ROLL){speak(l,r,"Wait for your name.");return;}
+        // Keep each follow-up on the Vera at this station. Roll call already speaks aloud.
+        begin(p,"Vera");
+        Talk.cast(p,"Vera",r.vera);
         if(r.phase>=DUSK){
-            begin(p,"Vera");Talk.line(p,"Vera",r.phase==DUSK?"What is it?":r.phase==END?"You're across.":"You made it to the light, then.");
+            Talk.line(p,"Vera",r.phase==DUSK?"What is it?":r.phase==END?"You're across.":"You made it to the light, then.");
             var replies=new ArrayList<Talk.Reply>();
             if(r.phase==DUSK)replies.add(Talk.reply("What do we do?",q->{Talk.line(q,"Vera",LastCrossingTexts.nightAnswer(r.dayNo,shortHanded(r)));Talk.end(q);}));
             if(own(p).getBoolean("Infected")&&!own(p).getBoolean("Told"))replies.add(Talk.reply("It got a claw in me.",q->{LastCrossingNight.told(q);Talk.line(q,"Vera",LastCrossingTexts.TOLD_ANSWER);Talk.end(q);}));
             replies.add(Talk.act("Leave her be.",Talk::close));Talk.ask(p,replies);return;}
         if(r.dayNo>=3){
-            begin(p,"Vera");Talk.line(p,"Vera","What is it?");
+            Talk.line(p,"Vera","What is it?");
             var replies=new ArrayList<Talk.Reply>();
             replies.add(Talk.reply("What needs doing?",q->{Talk.line(q,"Vera",LastCrossingTexts.DAY3_JOBS+(shortHanded(r)?" "+LastCrossingTexts.PIN_SHORT:""));Talk.end(q);}));
             if(own(p).getBoolean("AskedEllis"))replies.add(Talk.reply(LastCrossingTexts.CROSS_ASK,q->{mark(q,"AskedCross");cue(q,"Vera puts the clipboard down.");Talk.line(q,"Vera",LastCrossingTexts.CROSS_ANSWER);Talk.end(q);}));
@@ -860,13 +863,13 @@ public final class LastCrossing {
             if(own(p).getBoolean("Turned"))replies.add(Talk.reply(LastCrossingTexts.LAST_NIGHT_ASK,q->{explained(q);Talk.line(q,"Vera",LastCrossingTexts.LAST_NIGHT_ANSWER);Talk.end(q);}));
             replies.add(Talk.act("Leave her be.",Talk::close));Talk.ask(p,replies);return;}
         if(r.dayNo>=2){
-            begin(p,"Vera");Talk.line(p,"Vera","What is it?");
+            Talk.line(p,"Vera","What is it?");
             var replies=new ArrayList<Talk.Reply>();
             replies.add(Talk.reply("What needs doing?",q->{Talk.line(q,"Vera",LastCrossingTexts.DAY2_JOBS+(r.crew.size()==1?" "+LastCrossingTexts.DAY2_ONE:""));Talk.end(q);}));
             replies.add(Talk.reply(LastCrossingTexts.ADMIT_ASK,q->{mark(q,"VeraAdmitted");mark(q,"AskedEllis");Talk.line(q,"Vera",LastCrossingTexts.VERA_ADMITS);Talk.end(q);}));
             if(own(p).getBoolean("Infected")&&!own(p).getBoolean("Told"))replies.add(Talk.reply("It got a claw in me.",q->{LastCrossingNight.told(q);Talk.line(q,"Vera",LastCrossingTexts.TOLD_ANSWER);Talk.end(q);}));
             replies.add(Talk.act("Leave her be.",Talk::close));Talk.ask(p,replies);return;}
-        begin(p,"Vera");Talk.line(p,"Vera","What is it?");
+        Talk.line(p,"Vera","What is it?");
         var replies=new ArrayList<Talk.Reply>();
         replies.add(Talk.reply("What needs doing?",q->{Talk.line(q,"Vera",LastCrossingTexts.JOBS+(r.crew.size()==1?" "+LastCrossingTexts.JOBS_ONE:"")+(r.crew.size()>=5?" "+LastCrossingTexts.JOBS_FIVE:"")+(r.crew.size()>=6?" "+LastCrossingTexts.JOBS_SIX:""));Talk.end(q);}));
         replies.add(Talk.reply("Who's Ellis?",q->{mark(q,"AskedEllis");Talk.line(q,"Vera",LastCrossingTexts.ELLIS_ANSWER);Talk.end(q);}));
