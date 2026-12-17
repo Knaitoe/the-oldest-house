@@ -45,6 +45,7 @@ public final class DoorSoundTests {
     }
 
     private static void door(GameTestHelper h,BlockPos rel,boolean open){
+        h.setBlock(rel.below(),Blocks.STONE.defaultBlockState());
         var s=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,Direction.SOUTH).setValue(DoorBlock.OPEN,open);
         h.setBlock(rel,s.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));h.setBlock(rel.above(),s.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
     }
@@ -79,7 +80,8 @@ public final class DoorSoundTests {
         data.deal(p.getUUID(),other,LabyrinthPlace.NIGHTCLUB.id(),false);
         h.assertTrue(DoorSounds.listen(p,data,10_210)&&DoorSounds.heard().stream().anyMatch(s->s.what().equals("through_music")&&s.at().pos().equals(otherAt)&&p.getUUID().equals(s.only())),"only this listener hears the door they face");
         p.setYRot(180);
-        h.assertTrue(DoorSounds.listen(p,data,10_220),"turn around for the pool");
+        h.assertTrue(DoorSounds.listen(p,data,10_220)&&DoorSounds.heard().getLast().what().equals("through_pool")
+                &&DoorSounds.heard().getLast().at().pos().equals(hallAt),"turn around for the pool: "+p.position()+" / "+l.getBlockState(hallAt)+" / "+DoorSounds.heard());
         p.setYRot(0);
         h.assertTrue(!DoorSounds.listen(p,data,10_230)&&DoorSounds.leadsTo(data,p.getUUID(),other)==LabyrinthPlace.NIGHTCLUB,"turning back preserves both the sound delay and the learned route");
         p.setShiftKeyDown(false);

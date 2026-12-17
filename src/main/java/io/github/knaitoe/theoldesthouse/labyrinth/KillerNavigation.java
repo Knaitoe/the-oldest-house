@@ -44,8 +44,8 @@ public final class KillerNavigation {
     private static Vec3 target(CompoundTag s){return new Vec3(s.getDouble("X"),s.getDouble("Y"),s.getDouble("Z"));}
     private static AABB body(LiteraryActor a,Vec3 foot,double height){return new AABB(foot.x-a.getBbWidth()/2,foot.y,foot.z-a.getBbWidth()/2,foot.x+a.getBbWidth()/2,foot.y+height,foot.z+a.getBbWidth()/2);}
     private static ServerPlayer reader(LiteraryActor a){
-        if(!(a.level() instanceof ServerLevel l)||a.owner().isEmpty())return null;
-        var p=l.getServer().getPlayerList().getPlayer(a.owner().get());
+        if(!(a.level() instanceof ServerLevel l))return null;
+        var p=ElkHunt.focus(a,l);
         return p!=null&&p.serverLevel()==l&&LiteraryVignettes.participant(p)&&LiteraryVignettes.inside(p,LabyrinthPlace.ELK_CARCASSES)
                 &&LiteraryVignettes.personal(LabyrinthData.get(l.getServer()),p.getUUID(),LabyrinthPlace.ELK_CARCASSES).getBoolean("Here")?p:null;
     }

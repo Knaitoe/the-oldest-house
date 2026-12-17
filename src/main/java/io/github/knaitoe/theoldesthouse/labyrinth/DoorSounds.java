@@ -242,9 +242,14 @@ public final class DoorSounds {
     /** Crouch and aim at the wood to pick one door in a tight landing. The first block hit
      * must be the door itself. Never look past a wall or ask the dealer to choose a room. */
     @Nullable static LabyrinthData.Door focusedDoor(ServerPlayer p,LabyrinthData data){
-        if(!p.isShiftKeyDown()||!(p.pick(LISTEN,1F,false) instanceof BlockHitResult hit)
-                ||hit.getType()!=HitResult.Type.BLOCK)return null;
+        if(!p.isShiftKeyDown())return null;
         var l=p.serverLevel();
+        // Use the server's current aim, even on the first tick after a turn or teleport.
+        var eye=p.getEyePosition();
+        var end=eye.add(Vec3.directionFromRotation(p.getXRot(),p.getYRot()).scale(LISTEN));
+        var hit=l.clip(new net.minecraft.world.level.ClipContext(eye,end,
+                net.minecraft.world.level.ClipContext.Block.OUTLINE,net.minecraft.world.level.ClipContext.Fluid.NONE,p));
+        if(hit.getType()!=HitResult.Type.BLOCK)return null;
         var at=hit.getBlockPos();
         var state=l.getBlockState(at);
         if(!(state.getBlock() instanceof DoorBlock)||state.getValue(DoorBlock.OPEN))return null;

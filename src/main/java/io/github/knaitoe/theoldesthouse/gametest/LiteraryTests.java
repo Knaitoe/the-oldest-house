@@ -1649,7 +1649,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
     // ------------------------------------------------------------------
     // 0.4.50: the elk carcasses in two stages.
 
-    private static LiteraryActor elkKiller(Fixture f,ServerPlayer p){var id=LiteraryVignettes.shared(f.data(),LabyrinthPlace.ELK_CARCASSES).hasUUID("Killer_"+p.getUUID())?LiteraryVignettes.shared(f.data(),LabyrinthPlace.ELK_CARCASSES).getUUID("Killer_"+p.getUUID()):null;return id!=null&&f.out.getEntity(id) instanceof LiteraryActor a?a:null;}
+    private static LiteraryActor elkKiller(Fixture f,ServerPlayer p){var id=LiteraryVignettes.shared(f.data(),LabyrinthPlace.ELK_CARCASSES).hasUUID("Killer")?LiteraryVignettes.shared(f.data(),LabyrinthPlace.ELK_CARCASSES).getUUID("Killer"):null;return id!=null&&f.out.getEntity(id) instanceof LiteraryActor a?a:null;}
     private static void elkStage(Fixture f,ServerPlayer p,int stage){var own=f.own(p,LabyrinthPlace.ELK_CARCASSES);own.putInt("ElkStage",stage);LiteraryVignettes.save(f.data(),p.getUUID(),LabyrinthPlace.ELK_CARCASSES,own);}
     @GameTest(template="empty",batch="literary_elk_porthole",timeoutTicks=250)
     public static void nativePortholeBreakAdmitsARealCrawlingEscapeWithoutHullMiningOrPeerCredit(GameTestHelper h){
@@ -1670,7 +1670,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
     }
     @AfterBatch(batch="literary_elk_porthole") public static void portholeDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="literary_elk_rail",timeoutTicks=3000)
-    public static void privateKillerPhysicallyHopsYachtRailAndRejectsWallsAndMissingLandings(GameTestHelper h){
+    public static void sharedKillerPhysicallyHopsYachtRailAndRejectsWallsAndMissingLandings(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var p=f.player("rail_reader",place);var b=f.base(place);
         f.at(p,place,3.5,9,6.5);
         // The killer only moves where entities tick. Hold the deck's chunks for the fixture and wait for their entity sections
@@ -1716,8 +1716,8 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
     @GameTest(template="empty",batch="literary_elk_landing",timeoutTicks=450)
     public static void theOriginalKillerLeavesTheBoatOnlyUnseenAndLurksOnDryGroundAmongRealTrees(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var p=f.player("shore_reader",place);var b=f.base(place);
-        h.startSequence().thenWaitUntil(()->h.assertTrue(elkKiller(f,p)!=null,"the original private yacht killer loads before its observed departure is tested")).thenExecute(()->{
-            var a=elkKiller(f,p);h.assertTrue(a!=null,"the original private yacht killer exists");var id=a.getUUID();a.moveTo(b.getX()+.5,b.getY()+ElkCarcassMap.MAIN,b.getZ()-3.5);a.setNoGravity(true);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(elkKiller(f,p)!=null,"the original shared yacht killer loads before its observed departure is tested")).thenExecute(()->{
+            var a=elkKiller(f,p);h.assertTrue(a!=null,"the original shared yacht killer exists");var id=a.getUUID();a.moveTo(b.getX()+.5,b.getY()+ElkCarcassMap.MAIN,b.getZ()-3.5);a.setNoGravity(true);
             var shore=ElkCarcassMap.standAt(-32,-100);f.at(p,place,shore.getX()+.5,shore.getY(),shore.getZ()+.5);p.setOnGround(true);p.setYRot(180);
             var camera=NativeTestPlayers.survival(h,"shore_camera");f.players.add(camera);camera.teleportTo(f.out,b.getX()+.5,b.getY()+ElkCarcassMap.MAIN+1,b.getZ()-.5,180,0);camera.setNoGravity(true);camera.setGameMode(GameType.SPECTATOR);camera.lookAt(EntityAnchorArgument.Anchor.EYES,a.getEyePosition());
             var before=a.position();var own=f.own(p,place);
@@ -1750,14 +1750,14 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
     }
     @AfterBatch(batch="literary_elk_attack_delay") public static void attackDelayDone(ServerLevel l){close();}
     // Run 1378: the test server runs idle ticks far faster than twenty a second, so 2600 ticks ran out six seconds in, while the
-    // yacht's chunks and the reader's own killer were still loading off-thread. The budget is ticks; the loading is wall time.
+    // yacht's chunks and the shared killer were still loading off-thread. The budget is ticks; the loading is wall time.
     @GameTest(template="empty",batch="literary_elk_journey",timeoutTicks=12000)
     public static void elkReaderWakesAboardEscapesHidesUnderTheCarcassesAndLeavesByTheGate(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var p=f.player("elk_reader",place);var b=f.base(place);
         h.assertTrue(f.out.getBlockState(b.offset(0,-1,-3)).is(LiteraryRegistry.YACHT_CARPET.get()),"the reader comes through the door into the yacht's cabin");
         f.source(p,place);
-        // The hunt runs once the reader's own killer is loaded; on a loaded runner that can take a while, so every look waits for the one before it.
-        h.startSequence().thenWaitUntil(()->h.assertTrue(elkKiller(f,p)!=null&&f.own(p,place).getInt("ElkClock")>0,"the reader's own killer is loaded and the hunt is running: "+f.own(p,place).getInt("ElkClock")))
+        // The hunt runs once the shared killer is loaded; on a loaded runner that can take a while, so every look waits for the one before it.
+        h.startSequence().thenWaitUntil(()->h.assertTrue(elkKiller(f,p)!=null&&f.own(p,place).getInt("ElkClock")>0,"the shared killer is loaded and the hunt is running: "+f.own(p,place).getInt("ElkClock")))
         .thenExecute(()->{f.at(p,place,.5,0,-2.5);f.look(p,b.offset(ElkCarcassMap.GUESTS.get(0)));})
         .thenWaitUntil(()->h.assertTrue((f.own(p,place).getInt("ElkSeenVisit")&1)!=0,"the first of the dead is seen from the cabin"))
         // Up on the aft deck, where the party was: two more of them, in plain sight.
@@ -1766,7 +1766,7 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         .thenExecute(()->{f.at(p,place,-4.5,ElkCarcassMap.MAIN,-4.5);f.look(p,b.offset(ElkCarcassMap.GUESTS.get(5)));})
         .thenWaitUntil(()->h.assertTrue((f.own(p,place).getInt("ElkSeenVisit")&1<<5)!=0,"the third is seen on the aft deck"))
         .thenExecute(()->{var own=f.own(p,place);h.assertTrue(Integer.bitCount(own.getInt("ElkSeenVisit"))>=3&&own.getInt("ElkStage")==ElkHunt.ABOARD,"three of the dead are actually seen, and he still waits below: "+own);
-            var killer=elkKiller(f,p);h.assertTrue(killer!=null&&killer.owner().isPresent()&&killer.owner().get().equals(p.getUUID())&&!killer.isNoAi(),"the reader has their own killer, waiting below");})
+            var killer=elkKiller(f,p);h.assertTrue(killer!=null&&killer.owner().isEmpty()&&!killer.isNoAi(),"the yacht has one shared killer, waiting below");})
         .thenWaitUntil(()->h.assertTrue(f.own(p,place).getInt("ElkStage")==ElkHunt.HUNTED,"he comes for them once they have found the dead"))
         // Over the side, into the lake, away from the hull.
         .thenExecute(()->f.at(p,place,24.5,-1.6,-20.5))
@@ -1801,15 +1801,15 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         });
     }
     @AfterBatch(batch="literary_elk_journey") public static void elkJourneyDone(ServerLevel l){close();}
-    // Its first wait (both private killers loaded) shares this budget with the sixty ticks of hiding; 500 ran out on a slow runner (run 1373).
+    // Its first wait (shared killer loaded) shares this budget with the sixty ticks of hiding; 500 ran out on a slow runner (run 1373).
     @GameTest(template="empty",batch="literary_elk_betrayal",timeoutTicks=1200)
-    public static void elkKillersArePrivateAndMovingUnderThePileGivesTheReaderAway(GameTestHelper h){
+    public static void elkKillerIsSharedAndMovingUnderThePileGivesOnlyThatReaderAway(GameTestHelper h){
         var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var p=f.player("elk_hider",place);var peer=f.player("elk_peer",place);var b=f.base(place);
         // Runs 1373 and 1374: the pile is far from the scene's base, and on a loaded runner its chunks were not resident when the
         // killer was moved there, so his section was hidden, the hunt found no killer and the search never began. Hold it first.
         f.chunks.hold(f.out,new AABB(b.offset(ElkCarcassMap.CHAMBER)).inflate(16,8,16));
-        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&elkKiller(f,p)!=null&&elkKiller(f,peer)!=null,"the pile is resident and both original private killers are loaded")).thenExecute(()->{var mine=elkKiller(f,p);var theirs=elkKiller(f,peer);
-            h.assertTrue(mine!=null&&theirs!=null&&!mine.getUUID().equals(theirs.getUUID())&&mine.owner().get().equals(p.getUUID())&&theirs.owner().get().equals(peer.getUUID()),"each reader is hunted by their own killer");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&elkKiller(f,p)!=null&&elkKiller(f,peer)!=null,"the pile is resident and the shared killer is loaded")).thenExecute(()->{var mine=elkKiller(f,p);var theirs=elkKiller(f,peer);
+            h.assertTrue(mine!=null&&mine==theirs&&mine.owner().isEmpty()&&mine.broadcastToPlayer(p)&&mine.broadcastToPlayer(peer),"both players see one killer");
             // This case starts with an UNSEEN arrival under the pile. The opening yacht ticks can already
             // have recorded a sighting; carrying it across the fixture's relocation correctly betrays the reader.
             elkAshore(f,p);var own=f.own(p,place);own.remove("ElkLastSeen");own.putBoolean("ElkBetrayed",false);LiteraryVignettes.save(f.data(),p.getUUID(),place,own);KillerNavigation.stop(mine);
@@ -1819,9 +1819,9 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         .thenExecute(()->{KillerNavigation.stop(elkKiller(f,p));elkKiller(f,p).moveTo(Vec3.atBottomCenterOf(b.offset(ElkCarcassMap.PEER)));})
         .thenIdle(10).thenExecute(()->f.at(p,place,-23.4,ElkCarcassMap.CAVE_Y,-191.5))
         .thenWaitUntil(()->{var own=f.own(p,place);h.assertTrue(own.getInt("ElkStage")==ElkHunt.ASHORE&&own.getBoolean("ElkFound")&&!own.getBoolean("PassedSearch"),"moving while he is at the pile gives the reader away: "+own);})
-        .thenExecute(()->h.assertTrue(f.own(peer,place).getInt("ElkStage")==ElkHunt.ABOARD&&!f.own(peer,place).getBoolean("ElkFound"),"another reader's crossing is untouched"))
+        .thenExecute(()->h.assertTrue(!f.own(peer,place).getBoolean("BootsSeen")&&!f.own(peer,place).getBoolean("ElkFound"),"another reader's crossing is untouched"))
         .thenWaitUntil(()->h.assertTrue(p.getHealth()<p.getMaxHealth(),"found under the hides, he reaches in"))
-        .thenExecute(()->{var peerKiller=elkKiller(f,peer);h.assertTrue(peer.getHealth()==peer.getMaxHealth()&&peerKiller.position().distanceToSqr(Vec3.atBottomCenterOf(b.offset(ElkCarcassMap.KILLER_START)))<4,"the peer's killer still waits below their own yacht deck");}).thenSucceed();
+        .thenExecute(()->{var peerKiller=elkKiller(f,peer);h.assertTrue(peer.getHealth()==peer.getMaxHealth()&&peerKiller==elkKiller(f,p)&&!f.own(peer,place).getBoolean("PassedSearch"),"the peer shares the killer without sharing damage or credit");}).thenSucceed();
     }
     @AfterBatch(batch="literary_elk_betrayal") public static void elkBetrayalDone(ServerLevel l){close();}
     /** Ashore and landed, with nothing else pending: the plain woods hunt. */

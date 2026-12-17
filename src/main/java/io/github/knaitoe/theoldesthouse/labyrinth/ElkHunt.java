@@ -16,7 +16,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The elk carcasses' two stages for one reader (0.4.50), driving that reader's own killer.
+ * The elk carcasses' shared pursuit, with a separate account for each reader.
  *
  * <p>Aboard: he waits below until the reader has found enough of the dead (or long enough has
  * passed), then comes for them; the only way off is over the side. He will not swim after them:
@@ -27,9 +27,7 @@ import net.minecraft.world.phys.Vec3;
  * reader who held still and watched his boots go by, then reached the crew's gate, has the
  * account the ending ledger takes.
  *
- * <p>Every killer is private to its reader, like the other personal cast: a second reader on the
- * same yacht has their own. The killer never damages anyone but his reader, and nothing here
- * changes another reader's state or the shared scene.
+ * One body, target and attack clock. Each reader has to witness the search for themselves.
  */
 public final class ElkHunt {
     public static final int ABOARD = 0, HUNTED = 1, IN_WATER = 2, ASHORE = 3, SEARCH = 4, SPENT = 5, DRAGGED = 6;
@@ -54,6 +52,9 @@ public final class ElkHunt {
 
     /** A new crossing starts on the yacht again; facts the reader has already earned are kept. */
     public static void arrive(ServerPlayer p, CompoundTag own) {
+        own.remove("ElkWatchedPass");
+        own.putInt("ElkWindup",0);
+        own.putInt("ElkStagger",0);
         own.putInt("ElkStage", ABOARD);
         own.putInt("ElkSeenVisit", 0);
         own.putInt("ElkClock", 0);
@@ -71,27 +72,127 @@ public final class ElkHunt {
         own.putInt("ElkBurial", 0);
     }
 
-    /** The reader's own killer, adopting the scene's earlier shared one (with its identity) when there is one. */
-    public static @Nullable LiteraryActor killer(ServerPlayer p, BlockPos b) {
-        var d = LabyrinthData.get(p.server);
-        var world = LiteraryVignettes.shared(d, PLACE);
-        String id = "Killer_" + p.getUUID();
-        if (!world.hasUUID(id) && world.hasUUID("Killer")) {
-            var legacy = p.serverLevel().getEntity(world.getUUID("Killer"));
-            if (legacy instanceof LiteraryActor a && a.isAlive()) {
-                a.bind(PLACE, p.getUUID());
-                world.putUUID(id, a.getUUID());
-                world.remove("Killer");
-                LiteraryVignettes.shared(d, PLACE, world);
-            }
+    private static final String TARGET="ElkFocus";
+    static boolean aimedAt(LiteraryActor a,ServerPlayer p){
+        var t=a.getPersistentData();
+        return a.owner().map(p.getUUID()::equals).orElseGet(()->t.hasUUID(TARGET)&&p.getUUID().equals(t.getUUID(TARGET)));
+    }
+    static ServerPlayer focus(LiteraryActor a,ServerLevel l){
+        var id=a.owner().orElseGet(()->a.getPersistentData().hasUUID(TARGET)?a.getPersistentData().getUUID(TARGET):null);
+        return id==null?null:l.getServer().getPlayerList().getPlayer(id);
+    }
+    /** Keep the first live body on old saves. Unloaded legacy bodies retire on their next tick. */
+    public static @Nullable LiteraryActor killer(ServerPlayer p,BlockPos b){
+        var d=LabyrinthData.get(p.server);
+        var world=LiteraryVignettes.shared(d,PLACE);
+        boolean changed=false;
+        for(var key:List.copyOf(world.getAllKeys())){
+            if(!key.startsWith("Killer_")||!world.hasUUID(key))continue;
+            var old=p.serverLevel().getEntity(world.getUUID(key));
+            if(!(old instanceof LiteraryActor a)||a.role()!=LiteraryActor.KILLER||!PLACE.id().equals(a.scene()))continue;
+            if(!world.hasUUID("Killer")&&a.isAlive()){
+                world.putUUID("Killer",a.getUUID());a.bind(PLACE,null);
+            }else if(world.hasUUID("Killer")&&!world.getUUID("Killer").equals(a.getUUID()))a.discard();
+            world.remove(key);changed=true;
         }
-        var a = LiteraryVignettes.actor(p, PLACE, "Killer", LiteraryActor.KILLER, ElkCarcassMap.KILLER_START, true);
-        if (a != null && a.isNoAi()) {
-            a.setNoAi(false);
-            var range = a.getAttribute(Attributes.FOLLOW_RANGE);
-            if (range != null) range.setBaseValue(72);
+        if(changed)LiteraryVignettes.shared(d,PLACE,world);
+        var a=LiteraryVignettes.actor(p,PLACE,"Killer",LiteraryActor.KILLER,ElkCarcassMap.KILLER_START,false);
+        if(a!=null){
+            if(a.owner().isPresent())a.bind(PLACE,null);
+            if(a.isNoAi())a.setNoAi(false);
+            var range=a.getAttribute(Attributes.FOLLOW_RANGE);
+            if(range!=null&&range.getBaseValue()!=72)range.setBaseValue(72);
         }
         return a;
+    }
+
+    private record Reader(ServerPlayer p,CompoundTag own){
+        int stage(){return own.getInt("ElkStage");}
+    }
+    private static double priority(Reader r,BlockPos b,LiteraryActor a){
+        var p=r.p();var own=r.own();var now=p.serverLevel().getGameTime();
+        if(r.stage()==DRAGGED)return 20000;
+        boolean current=aimedAt(a,p);
+        if(current&&(own.getInt("ElkWindup")>0||own.getInt("ElkEmerge")>0||own.getInt("ElkStagger")>0))return 15000;
+        if(r.stage()==SEARCH)return 12000;
+        if(r.stage()==HUNTED&&a.distanceToSqr(p)<12&&sees(p,a,b))return 10000-a.distanceTo(p);
+        if(r.stage()==SPENT)return -100;
+        if(r.stage()==ASHORE&&own.getBoolean("ElkFound"))return 11000;
+        if(r.stage()==ASHORE&&now<own.getLong("ElkGraceUntil"))return -50;
+        double bias=(current?2:0)-Math.min(100,a.distanceTo(p));
+        if(r.stage()==ASHORE||r.stage()==HUNTED){
+            if(sees(p,a,b))return 9000+bias;
+            if(own.contains("ElkLastSeen")&&now-own.getLong("ElkLastSeen")<160)
+                return 7000-(now-own.getLong("ElkLastSeen"));
+            if(r.stage()==ASHORE&&hidden(p,b))return 6000+bias;
+            return (r.stage()==ASHORE?5000:4000)+bias;
+        }
+        if(r.stage()==IN_WATER)return 3000+bias;
+        if(!ElkCarcassMap.aboard(rel(p,b)))return 2000;
+        return Integer.bitCount(own.getInt("ElkSeenVisit"))*100+Math.min(99,own.getInt("ThisVisitTicks")/10);
+    }
+
+    /** Run one movement/attack decision after all personal clocks have advanced. */
+    static void group(List<ServerPlayer> players){
+        if(players.isEmpty())return;
+        var first=players.getFirst();
+        if(!LabyrinthBuilder.isPlaceReady(first.server,PLACE))return;
+        var b=LiteraryVignettes.base(first,PLACE);
+        if(b==null)return;
+        var a=killer(first,b);if(a==null)return;
+        var d=LabyrinthData.get(first.server);
+        var group=players.stream().map(p->new Reader(p,LiteraryVignettes.personal(d,p.getUUID(),PLACE))).toList();
+        var brain=a.getPersistentData();
+        boolean fresh=group.stream().allMatch(r->r.own().getBoolean("ElkResetPending"));
+        if(fresh){
+            brain.remove(TARGET);brain.remove("ElkOnLand");brain.remove("AxeDue");brain.remove("ElkShovedAt");
+        }
+        boolean landed=brain.getBoolean("ElkOnLand")||group.stream().anyMatch(r->r.stage()>=ASHORE&&r.own().getBoolean("ElkLanded"));
+        boolean revealed=group.stream().anyMatch(r->r.stage()!=ABOARD);
+        for(var r:group){
+            var own=r.own();var p=r.p();var pos=rel(p,b);
+            if(!fresh)own.putBoolean("ElkResetPending",false);
+            if(revealed&&r.stage()==ABOARD)setStage(own,HUNTED);
+            if(group.size()>1&&r.stage()==HUNTED&&own.getInt("ElkEmerge")==0&&!ElkCarcassMap.aboard(pos)&&(p.isInWater()||pos.y<-.5))setStage(own,IN_WATER);
+            if(group.size()>1&&r.stage()==IN_WATER&&ashore(p,pos)){
+                setStage(own,ASHORE);own.putBoolean("EscapedYacht",true);own.putInt("ElkLand",0);
+            }
+            if(landed&&r.stage()==ASHORE)own.putBoolean("ElkLanded",true);
+        }
+        var lead=group.stream().filter(r->!landed||r.stage()>=ASHORE)
+                .max(java.util.Comparator.comparingDouble(r->priority(r,b,a))).orElse(null);
+        if(lead==null){KillerNavigation.stop(a);brain.remove(TARGET);}
+        else{
+            var own=lead.own();var p=lead.p();
+            if(!aimedAt(a,p)){
+                KillerNavigation.stop(a);
+                a.setNoGravity(false);
+                own.putInt("ElkWindup",0);
+                brain.putUUID(TARGET,p.getUUID());
+            }
+            own.putLong("ElkStrikeAt",Math.max(brain.getLong("AxeDue"),own.getLong("ElkStrikeAt")));
+            int before=lead.stage();
+            tick(p,b,own,a);
+            brain.putLong("AxeDue",own.getLong("ElkStrikeAt"));
+            if(own.getBoolean("ElkLanded"))brain.putBoolean("ElkOnLand",true);
+            for(var other:group)if(other!=lead){
+                var peer=other.p();var record=other.own();
+                record.putBoolean("ElkResetPending",false);
+                noticeBodies(peer,b,record);
+                boolean moving=moved(peer,record);
+                if(other.stage()==ABOARD&&lead.stage()==HUNTED)setStage(record,HUNTED);
+                if(before==SEARCH&&other.stage()==ASHORE&&hidden(peer,b)&&!moving){
+                    if(ElkCarcassMap.inCave(a.position().subtract(b.getX(),b.getY(),b.getZ()))
+                            &&HouseWatchers.sees(peer,a.position().add(0,.2,0)))record.putBoolean("ElkWatchedPass",true);
+                    if(own.getBoolean("PassedSearch")&&lead.stage()!=SEARCH&&record.getBoolean("ElkWatchedPass")){
+                        record.putBoolean("BootsSeen",true);record.putBoolean("PassedSearch",true);setStage(record,SPENT);
+                    }
+                }else record.remove("ElkWatchedPass");
+                if(record.getBoolean("PassedSearch")&&record.getBoolean("BootsSeen")&&ElkCarcassMap.nearEnding(rel(peer,b)))
+                    LiteraryVignettes.ready(peer,PLACE,record,"held_still_beneath_the_hides_and_left_by_service_path");
+            }
+        }
+        for(var r:group)LiteraryVignettes.save(d,r.p().getUUID(),PLACE,r.own());
     }
 
     private static Vec3 rel(ServerPlayer p, BlockPos b) {
@@ -116,11 +217,7 @@ public final class ElkHunt {
         return false;
     }
 
-    public static void tick(ServerPlayer p, BlockPos b, CompoundTag own) {
-        // A saved world's earlier scene is still standing until it is empty and carved again: nothing runs in it.
-        if (!LabyrinthBuilder.isPlaceReady(p.server, PLACE)) return;
-        var killer = killer(p, b);
-        if (killer == null) return;
+    private static void tick(ServerPlayer p,BlockPos b,CompoundTag own,LiteraryActor killer){
         Vec3 r = rel(p, b);
         if(KillerNavigation.failed(killer)){
             own.remove("ElkLastSeen");own.putBoolean("ElkFound",false);own.putInt("ElkPause",20);
@@ -190,12 +287,12 @@ public final class ElkHunt {
             LiteraryVignettes.ready(p, PLACE, own, "held_still_beneath_the_hides_and_left_by_service_path");
     }
 
-    /** Loud native interactions remember their actual position for this reader's killer alone. */
+    /** Loud native interactions remember their actual position for the shared killer. */
     public static void noise(ServerPlayer p,BlockPos at){
         if(!LiteraryVignettes.participant(p)||!LiteraryVignettes.inside(p,PLACE))return;
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);
         if(!own.getBoolean("Here")||own.getInt("ElkStage")<ASHORE||own.getInt("ElkStage")==DRAGGED||p.serverLevel().getGameTime()<own.getLong("ElkGraceUntil"))return;
-        var world=LiteraryVignettes.shared(d,PLACE);String key="Killer_"+p.getUUID();
+        var world=LiteraryVignettes.shared(d,PLACE);String key="Killer";
         if(!world.hasUUID(key)||!(p.serverLevel().getEntity(world.getUUID(key)) instanceof LiteraryActor a)||a.position().distanceToSqr(at.getCenter())>=32*32)return;
         own.putLong("ElkLastSeen",p.serverLevel().getGameTime());own.putDouble("ElkSeenX",at.getX()+.5);own.putDouble("ElkSeenY",at.getY());own.putDouble("ElkSeenZ",at.getZ()+.5);
         if(own.getInt("ElkStage")==SEARCH&&a.distanceToSqr(p)<16*16)own.putBoolean("ElkBetrayed",true);
@@ -331,13 +428,17 @@ public final class ElkHunt {
         var own = LiteraryVignettes.personal(d, p.getUUID(), PLACE);
         if (own.getInt("ElkStage") == DRAGGED) return;
         long now = p.serverLevel().getGameTime();
-        boolean rock = now - own.getLong("ElkShovedAt") >= SHOVE_EVERY;
+        var brain=killer.getPersistentData();
+        boolean rock = now - brain.getLong("ElkShovedAt") >= SHOVE_EVERY;
         double force = (rock ? .85 : .3) * (p.getMainHandItem().isEmpty() ? .7 : 1);
         KillerNavigation.stop(killer);
         killer.knockback(force, p.getX() - killer.getX(), p.getZ() - killer.getZ());
         killer.hasImpulse = true;
         ElkDrag.sound(p, killer.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, .75F);
         if (rock) {
+            brain.putLong("ElkShovedAt",now);
+            brain.putUUID(TARGET,p.getUUID());
+            brain.putLong("AxeDue",now-ATTACK_DELAY+WINDUP+40);
             own.putLong("ElkShovedAt", now);
             own.putInt("ElkStagger", STAGGER_TICKS);
             own.putInt("ElkWindup", 0);
