@@ -79,6 +79,21 @@ public final class DomesticLivesTests {
             reader.gameMode.useItemOn(reader,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,hand);
             h.assertTrue(f.in.isEmptyBlock(table)&&f.in.getBlockState(table.east())==originalTable,"an empty students' table can be pulled from its edge");
             var flat=f.base(LabyrinthPlace.BENT_HALL);
+            for(var hall:List.of(LabyrinthPlace.STRAIGHT_HALL,LabyrinthPlace.BENT_HALL)){
+                boolean family=hall==LabyrinthPlace.STRAIGHT_HALL;
+                var hatch=family?f.base(hall).offset(-7,0,-24):f.base(hall).offset(-4,0,-24);
+                var out=family?Direction.EAST:Direction.SOUTH;
+                int length=family?6:4;
+                var mouth=hatch.relative(out.getOpposite());
+                reader.teleportTo(f.in,mouth.getX()+.5,mouth.getY(),mouth.getZ()+.5,out.toYRot(),0);
+                h.assertTrue(f.in.getBlockState(hatch).is(Blocks.WAXED_CHISELED_COPPER),"the inside vent is visible in "+hall);
+                reader.gameMode.useItemOn(reader,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(hatch.getCenter(),out.getOpposite(),hatch,false));
+                for(int i=0;i<length;i++){
+                    var cell=hatch.relative(out,i);
+                    h.assertTrue(f.in.isEmptyBlock(cell)&&!f.in.isEmptyBlock(cell.above()),"low passage in "+hall+" at "+i);
+                }
+                h.assertTrue(clear(f.in,hatch.relative(out,length)),"the vent comes out in the real hall");
+            }
             var shelf=flat.offset(19,0,-14);
             var shelfState=f.in.getBlockState(shelf);
             var through=shelf.west().south();

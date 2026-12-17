@@ -9,7 +9,7 @@ import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.*;
 
 /** One hop, evaluated from the listener's side. Never deal a new destination or load a remote chunk. */

@@ -84,6 +84,7 @@ public final class ServiceCut {
         var l=p.serverLevel();var at=hit.getBlockPos();
         if(l.dimension()!=HouseDimensions.INTERIOR||p.isSpectator()||!p.isAlive()||!p.getMainHandItem().isEmpty()||p.distanceToSqr(at.getCenter())>16)return false;
         var block=l.getBlockState(at);
+        if(DomesticDuct.use(p,hit))return true;
         if(!block.is(Blocks.CUT_COPPER)&&!block.is(Blocks.CHISELED_COPPER)&&!block.is(Blocks.POLISHED_ANDESITE))return false;
         var origin=HouseSavedData.get(p.server).houseOrigin();if(origin==null)return false;
         var place=LabyrinthPlaces.placeAt(origin,at);if(!LabyrinthMaze.isMaze(place))return false;

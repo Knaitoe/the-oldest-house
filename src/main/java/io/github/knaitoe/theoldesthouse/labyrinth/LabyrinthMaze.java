@@ -68,7 +68,7 @@ public final class LabyrinthMaze {
         LabyrinthBuilder.doors(level, base, place);
         refreshLights(level, base, place, Math.max(0, LabyrinthLighting.darknessBand(minimumDepth(place))), 0);
         LabyrinthDomestic.decorateMaze(level, base, place, layout);
-        ServiceCut.install(level,base,place,layout);
+        BuildBlocks.after(level,()->ServiceCut.install(level,base,place,layout));
     }
 
     public static List<BlockPos> lightPositions(LabyrinthPlace place, int band, int layout) {

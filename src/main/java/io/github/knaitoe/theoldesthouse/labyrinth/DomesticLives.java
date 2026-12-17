@@ -185,6 +185,7 @@ public final class DomesticLives {
             if(join.isEmpty())tag.remove(key+":join");else tag.putLongArray(key+":join",join.stream().mapToLong(BlockPos::asLong).toArray());
             tag.putBoolean(key,true);tag.putBoolean(key+":chosen",true);DomesticHomeRepairs.complete(l,base,h);DomesticContinuity.complete(l,base,h);BuildBlocks.after(l,()->DomesticStories.seed(l,base,h));}
         d.setState(STATE,tag);
+        for(var home:HOMES)if(home.hall()==place)BuildBlocks.after(l,()->DomesticDuct.prepare(l,base,home));
     }
     /** The plan cells a reader in the hall could see: everything outside the home's own box, and its walls where the hall's air meets them. */
     static Set<BlockPos> join(ServerLevel l,BlockPos base,Home h){
@@ -239,7 +240,7 @@ public final class DomesticLives {
             var state=LabyrinthData.get(s).state(STATE);String key=key(b,h);
             // A sealed home waits for its passes, then bleeds in at once; one change in a server tick.
             if(state.contains(key+":join")){if(due(LabyrinthData.get(s),origin,h)&&bleed(l,b,h))return;continue;}
-            if(state.getBoolean(key)){if(DomesticHomeRepairs.step(l,b,h))return;continue;}int before=state.getInt(key+":cursor");
+            if(state.getBoolean(key)){if(s.getTickCount()%100==0)DomesticDuct.prepare(l,b,h);if(DomesticHomeRepairs.step(l,b,h))return;continue;}int before=state.getInt(key+":cursor");
             step(l,b,h);
             // An unloaded earlier home must not starve a different, resident hall.
             // Only one actual slice may run in this server tick.

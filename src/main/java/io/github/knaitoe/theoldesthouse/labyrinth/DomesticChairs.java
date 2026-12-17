@@ -109,7 +109,7 @@ public final class DomesticChairs {
     /** Removing a walkable square must leave all its neighbors connected. The old chair
      * square becomes walkable. Stay within this home and keep its two entrance squares clear. */
     private static boolean route(ServerLevel l,BlockPos b,DomesticLives.Home h,BlockPos from,BlockPos to){
-        if(DomesticSearch.reserved(h,to.subtract(b)))return false;
+        if(DomesticDuct.mouth(h,to.subtract(b))||DomesticSearch.reserved(h,to.subtract(b)))return false;
         var entrance=b.offset(h.opening());
         if(to.distManhattan(entrance)<=1||to.distManhattan(entrance.relative(h.id().equals("grandmother")?Direction.WEST:Direction.NORTH))<=1)return false;
         var exits=new HashSet<BlockPos>();
