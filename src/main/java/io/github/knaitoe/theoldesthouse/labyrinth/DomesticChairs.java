@@ -46,6 +46,18 @@ public final class DomesticChairs {
             if(b==null||!inside(h,at.subtract(b)))continue;
             var data=LabyrinthData.get(p.server);var tag=data.state(DomesticLives.STATE);var key=DomesticLives.key(b,h);
             if(!tag.getBoolean(key)||tag.contains(key+":join"))return false;
+            if(table&&p.isShiftKeyDown()&&hit.getLocation().y-at.getY()<.88&&p.onGround()&&p.getForcedPose()==null){
+                // Enter from an adjacent open square. Vanilla keeps the reader low until they crawl clear.
+                var step=hit.getDirection();
+                if(!step.getAxis().isHorizontal()||!p.blockPosition().equals(at.relative(step))
+                        ||Occupancy.anyone(l,at)||!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))return true;
+                var center=Vec3.atBottomCenterOf(at);
+                var body=net.minecraft.world.entity.Pose.SWIMMING;
+                if(!l.noCollision(p,new AABB(center.x-.3,center.y,center.z-.3,center.x+.3,center.y+.6,center.z+.3)))return true;
+                p.setPose(body);
+                p.teleportTo(l,center.x,center.y,center.z,p.getYRot(),0);
+                return true;
+            }
             // Only the students' table stands alone. The family has a joined table and
             // the grandmother's table must remain under its original recipe on a rebuild.
             if(table&&(!h.id().equals("students")||joinedExcept(l,at,at)))return false;
@@ -65,6 +77,7 @@ public final class DomesticChairs {
             if(!turn&&!l.setBlock(at,Blocks.AIR.defaultBlockState(),flags)){
                 l.setBlock(to,Blocks.AIR.defaultBlockState(),flags);return true;
             }
+            if(!turn)HouseCarry.scrape(p,to,table||s.getValue(HouseholdFurnitureBlock.KIND).name().endsWith("ARMCHAIR"));
             io.github.knaitoe.theoldesthouse.network.FurnitureSlidePayload.moved(l,at,to);
             // Save only edited cells. A freshly rebuilt hall can replay these without replacing a note or appliance.
             var edits=tag.getCompound(key+":chairs");

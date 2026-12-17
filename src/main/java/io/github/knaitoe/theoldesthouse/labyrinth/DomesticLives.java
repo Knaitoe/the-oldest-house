@@ -66,10 +66,10 @@ public final class DomesticLives {
     private static void closet(Map<BlockPos,BlockState> e,int x,int z,Direction f){handled(e,x,0,z,DomesticFittingBlock.Kind.CLOSET_LOWER,f);handled(e,x,1,z,DomesticFittingBlock.Kind.CLOSET_UPPER,f);}
     private static void interior(Map<BlockPos,BlockState> e,int x,int y,int z,VignetteInteriorBlock.Kind k,Direction f){put(e,x,y,z,VignetteInteriorBlock.of(k,f));}
     private static void wallX(Map<BlockPos,BlockState> e,Home h,int x,int z0,int z1,int... gaps){
-        for(int z=z0;z<=z1;z++)for(int y=0;y<4;y++){boolean gap=false;for(int g:gaps)if(g==z)gap=true;put(e,x,y,z,gap?Blocks.AIR.defaultBlockState():DomesticRegistry.material(h.paper).defaultBlockState());}
+        for(int z=z0;z<=z1;z++)for(int y=0;y<4;y++){boolean gap=false;for(int g:gaps)if(g==z)gap=true;put(e,x,y,z,gap&&y<2?Blocks.AIR.defaultBlockState():DomesticRegistry.material(h.paper).defaultBlockState());}
     }
     private static void wallZ(Map<BlockPos,BlockState> e,Home h,int z,int x0,int x1,int... gaps){
-        for(int x=x0;x<=x1;x++)for(int y=0;y<4;y++){boolean gap=false;for(int g:gaps)if(g==x)gap=true;put(e,x,y,z,gap?Blocks.AIR.defaultBlockState():DomesticRegistry.material(h.paper).defaultBlockState());}
+        for(int x=x0;x<=x1;x++)for(int y=0;y<4;y++){boolean gap=false;for(int g:gaps)if(g==x)gap=true;put(e,x,y,z,gap&&y<2?Blocks.AIR.defaultBlockState():DomesticRegistry.material(h.paper).defaultBlockState());}
     }
     private static void bed(Map<BlockPos,BlockState> e,int x,int z,Block type){
         var s=type.defaultBlockState().setValue(BedBlock.FACING,Direction.NORTH);put(e,x,0,z,s.setValue(BedBlock.PART,BedPart.FOOT));put(e,x,0,z-1,s.setValue(BedBlock.PART,BedPart.HEAD));

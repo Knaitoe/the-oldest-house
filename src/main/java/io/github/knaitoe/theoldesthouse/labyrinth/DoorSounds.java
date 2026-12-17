@@ -159,7 +159,7 @@ public final class DoorSounds {
     public record Heard(String what,GlobalPos at,@Nullable UUID only){}
     private static final Deque<Heard> HEARD=new ArrayDeque<>();
     public static List<Heard> heard(){return List.copyOf(HEARD);}
-    public static void clearAll(){HEARD.clear();LAST_KNOCK.clear();REPLIES.clear();REPLIED.clear();LAST_USER.clear();LISTENING.clear();CHANGED.clear();NOTICED.clear();}
+    public static void clearAll(){HouseCarry.clear();HEARD.clear();LAST_KNOCK.clear();REPLIES.clear();REPLIED.clear();LAST_USER.clear();LISTENING.clear();CHANGED.clear();NOTICED.clear();}
     static void note(String what,GlobalPos at,@Nullable UUID only){HEARD.addLast(new Heard(what,at,only));while(HEARD.size()>64)HEARD.removeFirst();}
 
     // ------------------------------------------------------------------------------------------------ knocking
@@ -232,6 +232,7 @@ public final class DoorSounds {
                 var knocker=server.getPlayerList().getPlayer(r.knocker());if(knocker!=null&&knocker.position().distanceToSqr(Vec3.atCenterOf(r.at().pos()))<64)cue(knocker,"From behind the door, someone knocks back. Twice, slowly.");}}
         if(now%10!=0)return;
         var data=LabyrinthData.get(server);
+        HouseCarry.tick(server,data,now);
         for(var p:server.getPlayerList().getPlayers()){
             if(p.isSpectator()||!p.isAlive()||!HouseDimensions.isHouseDimension(p.level().dimension())||LabyrinthDoors.isBusy(p))continue;
             listen(p,data,now);

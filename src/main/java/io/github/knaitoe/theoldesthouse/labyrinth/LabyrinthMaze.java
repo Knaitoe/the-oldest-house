@@ -68,6 +68,7 @@ public final class LabyrinthMaze {
         LabyrinthBuilder.doors(level, base, place);
         refreshLights(level, base, place, Math.max(0, LabyrinthLighting.darknessBand(minimumDepth(place))), 0);
         LabyrinthDomestic.decorateMaze(level, base, place, layout);
+        ServiceCut.install(level,base,place,layout);
     }
 
     public static List<BlockPos> lightPositions(LabyrinthPlace place, int band, int layout) {
@@ -100,6 +101,8 @@ public final class LabyrinthMaze {
     static void tick(ServerPlayer player, LabyrinthPlace place, BlockPos base) {
         long now = player.serverLevel().getGameTime();
         Vec3 current = player.position().subtract(Vec3.atLowerCornerOf(base));
+        // Existing worlds receive the same joinery without rebuilding an occupied maze.
+        if(!player.isSpectator()&&now%80==0)ServiceCut.upgrade(player.serverLevel(),base,place,layout(player.server,place));
         Trace previous = TRACES.put(player.getUUID(), new Trace(place, current, now));
         if (previous == null || previous.place != place || now - previous.tick > 2 || player.isSpectator()) return;
         List<MazeLayout.Sleeve> sleeves = layout(player.server, place).sleeves();

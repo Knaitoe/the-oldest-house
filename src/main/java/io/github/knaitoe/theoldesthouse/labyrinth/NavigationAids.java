@@ -100,12 +100,33 @@ public final class NavigationAids {
         player.getPersistentData().putString(DIM,player.serverLevel().dimension().location().toString());
         player.displayClientMessage(Component.literal(active?"You knot the string.":"You wind the loose end in."),true);
     }
+    /** Crouch with a frame and a token. Use only solid, original maze walls away from the fold seams. */
+    private static boolean frame(ServerPlayer p,PlayerInteractEvent.RightClickBlock e){
+        if(!p.isShiftKeyDown()||e.getHand()!=InteractionHand.MAIN_HAND||p.getOffhandItem().isEmpty()
+                ||!e.getItemStack().is(net.minecraft.world.item.Items.ITEM_FRAME)||p.level().dimension()!=HouseDimensions.INTERIOR)return false;
+        var l=p.serverLevel();var wall=e.getPos();var face=e.getHitVec().getDirection();
+        if(!face.getAxis().isHorizontal()||!l.getBlockState(wall).is(Blocks.LIGHT_GRAY_TERRACOTTA))return false;
+        var origin=HouseSavedData.get(p.server).houseOrigin();if(origin==null)return false;
+        var place=LabyrinthPlaces.placeAt(origin,wall);if(!LabyrinthMaze.isMaze(place))return false;
+        var base=LabyrinthPlaces.base(origin,place);if(base==null)return false;
+        var at=wall.relative(face);var r=at.subtract(base);
+        var plan=LabyrinthMaze.layout(p.server,place);
+        if(r.getY()!=1||LabyrinthMaze.nearFold(plan,r)||!plan.floor().contains(r.below())||!l.isEmptyBlock(at))return false;
+        var marker=new net.minecraft.world.entity.decoration.ItemFrame(l,at,face);
+        if(!marker.survives())return false;
+        marker.setItem(p.getOffhandItem().copyWithCount(1),false);
+        if(!l.addFreshEntity(marker))return false;
+        if(!p.isCreative()){p.getOffhandItem().shrink(1);e.getItemStack().shrink(1);}
+        return true;
+    }
     public static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
         if(event.isCanceled()||!(event.getEntity() instanceof ServerPlayer player)||!allowed(player))return;
         ItemStack held=event.getItemStack();
-        if(!held.is(LabyrinthRegistry.CHALK.get())&&!held.is(LabyrinthRegistry.TRAIL_SPOOL.get()))return;
+
         double reach=player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
         if(player.getEyePosition().distanceToSqr(event.getHitVec().getLocation())>reach*reach)return;
+        if(frame(player,event)){event.setCanceled(true);event.setCancellationResult(InteractionResult.SUCCESS);return;}
+        if(!held.is(LabyrinthRegistry.CHALK.get())&&!held.is(LabyrinthRegistry.TRAIL_SPOOL.get()))return;
         // Marking a handle must not also send the player through it.
         event.setCanceled(true);event.setCancellationResult(InteractionResult.SUCCESS);
         if(held.is(LabyrinthRegistry.TRAIL_SPOOL.get())){toggle(player);return;}

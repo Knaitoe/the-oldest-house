@@ -137,7 +137,8 @@ public final class HouseSitting {
     public static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
         if (event.getLevel().isClientSide() || event.getHand() != InteractionHand.MAIN_HAND
                 || !event.getItemStack().isEmpty() || !(event.getEntity() instanceof ServerPlayer player)) return;
-        if (io.github.knaitoe.theoldesthouse.labyrinth.DomesticSearch.handle(player,event.getHitVec())
+        if (io.github.knaitoe.theoldesthouse.labyrinth.ServiceCut.handle(player,event.getHitVec())
+                || io.github.knaitoe.theoldesthouse.labyrinth.DomesticSearch.handle(player,event.getHitVec())
                 || io.github.knaitoe.theoldesthouse.labyrinth.DomesticChairs.handle(player,event.getHitVec())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);

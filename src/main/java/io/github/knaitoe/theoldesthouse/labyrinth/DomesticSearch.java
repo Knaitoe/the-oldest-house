@@ -58,7 +58,8 @@ public final class DomesticSearch {
         if(!(state.getBlock() instanceof UncannyFurnitureBlock)||p.isSpectator()||p.isPassenger()||!p.isAlive()
                 ||l.dimension()!=HouseDimensions.INTERIOR||p.distanceToSqr(at.getCenter())>16||!p.getMainHandItem().isEmpty())return false;
         var kind=state.getValue(UncannyFurnitureBlock.KIND);
-        if(kind!=UncannyFurnitureBlock.Kind.BOOKCASE&&kind!=UncannyFurnitureBlock.Kind.BEDSIDE&&kind!=UncannyFurnitureBlock.Kind.DESK)return false;
+        boolean high=kind==UncannyFurnitureBlock.Kind.WARDROBE&&hit.getLocation().y-at.getY()>=1.35;
+        if(!high&&kind!=UncannyFurnitureBlock.Kind.BOOKCASE&&kind!=UncannyFurnitureBlock.Kind.BEDSIDE&&kind!=UncannyFurnitureBlock.Kind.DESK)return false;
         var origin=HouseSavedData.get(p.server).houseOrigin();if(origin==null)return false;
         for(var home:DomesticLives.HOMES){
             var b=LabyrinthPlaces.base(origin,home.hall());if(b==null)continue;
@@ -68,15 +69,23 @@ public final class DomesticSearch {
             if(kind==UncannyFurnitureBlock.Kind.BOOKCASE){
                 if(!home.id().equals("students")||!r.equals(CASE)||tag.getBoolean(key+":passage"))return false;
                 if(!open(l,b,home,state)){PuzzleRooms.say(p,"The bookcase catches on something.");return true;}
+                HouseCarry.scrape(p,at,true);
                 tag.putBoolean(key+":passage",true);data.setState(DomesticLives.STATE,tag);return true;
             }
             if(DomesticLives.plan(home).stream().noneMatch(e->e.at().equals(r)&&e.next().is(state.getBlock())
                     &&e.next().getValue(UncannyFurnitureBlock.KIND)==kind))return false;
             boolean upper=hit.getLocation().y-at.getY()>=.5;
-            Drawer drawer=contents(r,upper);if(drawer==null)return false;
+            if(high&&(!p.onGround()||p.getY()-at.getY()<.42)){
+                PuzzleRooms.say(p,"Your fingers brush the paper on top. You need something to stand on.");return true;
+            }
+            Drawer drawer=high?new Drawer(switch(home.id()){
+                case "drinker" -> "A photograph of Kit with both hands off the handlebars.";
+                case "family" -> r.getX()==-18?"A birthday card, addressed in pencil and never signed.":"A school portrait with the proofs still attached.";
+                default -> "A brown paper pattern for a child's winter coat.";
+            },Items.PAPER,"Folded paper from the wardrobe"):contents(r,upper);if(drawer==null)return false;
             String taken=key+":drawer:"+r.asLong()+":"+upper;
             String line=drawer.text();
-            if(tag.getBoolean(taken))line="The drawer is empty.";
+            if(tag.getBoolean(taken))line=high?"Nothing left on top.":"The drawer is empty.";
             else if(drawer.item()!=null){
                 if(p.isShiftKeyDown()){
                     var item=new ItemStack(drawer.item());item.set(DataComponents.CUSTOM_NAME,Component.literal(drawer.name()));

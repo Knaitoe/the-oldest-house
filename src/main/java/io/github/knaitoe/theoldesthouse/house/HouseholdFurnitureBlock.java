@@ -55,6 +55,8 @@ public final class HouseholdFurnitureBlock extends HorizontalDirectionalBlock {
                 case PAY_PHONE -> new double[][]{{4,1,11,12,15,16}};
                 case MAILBOX -> new double[][]{{5,0,1,11,16,15}};
             };
+            // Leave just over a player's width between the inner edges of the four legs.
+            if(kind==Kind.FORMICA_TABLE)boxes=new double[][]{{0,14,0,16,16,16},{2,0,2,3,14,3},{13,0,2,14,14,3},{2,0,13,3,14,14},{13,0,13,14,14,14}};
             Map<Direction, VoxelShape> facings = new EnumMap<>(Direction.class);
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 VoxelShape shape = Shapes.empty();

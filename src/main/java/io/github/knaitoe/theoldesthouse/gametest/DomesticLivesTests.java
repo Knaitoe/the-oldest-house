@@ -248,6 +248,19 @@ public final class DomesticLivesTests {
     @AfterBatch(batch="domestic_lives_old") public static void oldDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="domestic_lives_geometry",timeoutTicks=50)
     public static void everyHouseholdStateKeepsCollisionInsideItsOwnNativeCell(GameTestHelper h){
+        for(var place:List.of(LabyrinthPlace.GRAY_CORRIDOR,LabyrinthPlace.FOLDED_MAZE,LabyrinthPlace.DEEP_MAZE,LabyrinthPlace.ABYSS_MAZE)){
+            int count=0;
+            for(int seed=0;seed<12;seed++){
+                var maze=MazeLayout.create(place,seed);
+                var cut=ServiceCut.plan(place,maze).orElse(null);if(cut==null)continue;
+                count++;
+                h.assertTrue(cut.saved()>=2&&cut.latch().distManhattan(cut.back())==1,"a service cut shortens the route");
+                h.assertTrue(!maze.floor().contains(cut.latch())&&!maze.floor().contains(cut.back()),"both faces lie inside the partition");
+                h.assertTrue(!LabyrinthMaze.nearFold(maze,cut.latch())&&!LabyrinthMaze.nearFold(maze,cut.back()),"fold seams stay untouched");
+                h.assertTrue(ServiceCut.plan(place,MazeLayout.create(place,seed)).orElseThrow().equals(cut),"a reload preserves the exact latch side");
+            }
+            h.assertTrue(count>0,"found a useful service cut in "+place);
+        }
         var l=h.getLevel();var at=h.absolutePos(BlockPos.ZERO);
         for(long seed=0;seed<1000;seed++){
             var chosen=DomesticLives.selection(seed);h.assertTrue(chosen.equals(DomesticLives.selection(seed))&&chosen.size()>=1&&chosen.size()<=2,"home rarity is stable per world and bounded");
