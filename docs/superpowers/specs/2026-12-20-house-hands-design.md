@@ -361,6 +361,59 @@ Stories 38 to 74 are read one by one in `vignettes-2.md` (no table yet). Stories
 5. **No more abilities from 6.4**: "largely unnecessary convolutions". BARN_WELL's is not built.
 6. The held door's words stand.
 
+### 7.2 Holloway's standing (built from answer 2)
+
+**The record.** `HollowayStanding`, a per-reader entry in `holloway_standing_0824`, counts what he holds against each
+reader. Each kind is written at most once per walk, so it cannot be run up tick by tick.
+
+| Kind | What happened | Weight |
+|---|---|---|
+| `Struck` | hit him | -4 |
+| `Shot` | shot at him | -5 |
+| `Close` | came within reach of him with something in hand | -1 |
+| `Behind` | was first seen within reach + 2 behind him while he was busy with a door or with another reader | -1 |
+| `Followed` | kept within 3 blocks of him, in his sight, a second or more after he began backing out | -1 |
+| `Heard` | made a noise within 8 blocks of him while he could see them | -1 |
+| `Refused` | asked again for their hands, kept them full | -1 |
+| `Company` | seen with a bad reader | -1 |
+| `Shown` | showed empty hands and was told | +1, at most +3 |
+
+His camp's record counts too: `Honest0505` +2, `Looted` -6, `Run` or `Escaped` -2. Standing is the sum, held between
+-12 and +6.
+
+**Tiers.**
+- Trusted (3 and over) is greeted as known and waited on for half the time.
+- Plain (-1 to 2) is met as before.
+- Wary (-6 to -2) is aimed at on sight and told the worst thing on their record ("I remember you. I count everything.
+  You hit me."). He waits longer for their hands.
+- Hostile (-7 and under) gets a bolt into the wall on sight and is never warned of anything.
+- A reader at -4 or under is *bad*. Their camp thief is one, at -6, as before: aimed at, never warned, no bolt unless
+  they also ran.
+
+**Deeper, warier.** With t = (doors behind the reader - 12) / 12, held between 0 and 1:
+- He sees 12 + 8t blocks, and 2 more for each tier below plain.
+- He keeps a reader 4 + 2t blocks off.
+- He wants hands shown for 40 + 60t ticks, 20 more a tier below plain, and 20 in all for the trusted.
+- He goes after 40 - 20t ticks of a full hand too close.
+- From 18 doors down he holds the crossbow up at anyone who has not yet shown their hands.
+- From 24 doors down, a hostile reader who comes too close gets a bolt that hurts ("This far down I don't wait to find
+  out."), and he goes.
+
+**Seen together.** Readers he sees within 8 blocks of one another are one group. A bad reader in it costs every other
+reader in it one `Company`, once per walk (not once per pair: two bad friends cost no more than one), and he says so
+aloud, once a walk: "You walk with that one? Then you walk with what they did." While a bad reader is in his sight, he
+warns nobody, and a bad reader who comes within his reach sends him off.
+
+**Struck while he goes.** A blow or a shot while he is already backing out is not counted again and draws no second bolt.
+A bad reader who asks him for anything is told "Not from you. Keep walking.", as the camp thief was.
+
+**Hiding.** Everything is written only against a reader he can see. A shut cupboard door, the porter's hood and the stone
+stop his sight by the game's own ray. A reader under the hall table on `HID_UNDER` is not seen at all (section 7.4). A
+reader who stays hidden while their friends are seen keeps out of his record and out of the group's.
+
+**More than one reader.** Each record is the reader's own, on the server. Only `Company` crosses between readers. What he
+says aloud everyone near hears; what he warns of stays private to each reader.
+
 ## 8. Found while reading, not changed
 
 Flows that already run into stories, against "never in": the House's chalk and trail spool; food going off by

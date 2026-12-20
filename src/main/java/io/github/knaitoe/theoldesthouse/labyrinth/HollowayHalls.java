@@ -11,6 +11,8 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
+import io.github.knaitoe.theoldesthouse.labyrinth.HollowayStanding.Kind;
+import io.github.knaitoe.theoldesthouse.labyrinth.HollowayStanding.Tier;
 
 /**
  * 0.4.820, Holloway in the corridors ({@link HallWalkers}): the surveyor who stayed to keep the camp, out checking doors.
@@ -29,34 +31,70 @@ public final class HollowayHalls {
     /** How long he looks over each door, and how often he counts aloud. */
     static final int CHECK=50,COUNT_EVERY=160;
     /** Aiming, for a reader he does not trust: the reaching arm (the stranger's held-out hand). */
-    static final int AIM=4;
+    public static final int AIM=4;
 
     static void step(ServerLevel l,LiteraryActor a,HallWalkers.Walk w,List<ServerPlayer> readers){
         long now=l.getGameTime();var data=LabyrinthData.get(l.getServer());
-        // Who he has seen: anyone close enough who can see him and whom he can see.
+        // Who he sees now, each as far off as their own standing and depth say: the deeper and the worse, the farther.
+        var inSight=new ArrayList<ServerPlayer>();
+        for(var p:readers){var u=p.getUUID();
+            if(!sees(a,w,p,data))continue;
+            inSight.add(p);
+            if(w.seen.contains(u))continue;
+            // Come up close behind him while he was busy with a door or with someone else: he turns on them.
+            boolean busy=!w.seen.isEmpty()||now-w.born>20;
+            double near=HollowayStanding.tooClose(data.returnDepth(u))+2;
+            w.seen.add(u);
+            if(busy&&behind(a,p)&&p.distanceToSqr(a)<=near*near&&HollowayStanding.note(w,data,u,Kind.BEHIND))a.say(who(data,p),HollowayHallTexts.BEHIND);
+            greet(a,w,p,data);
+        }
         ServerPlayer watching=null;
-        for(var p:readers){boolean sees=p.distanceToSqr(a)<=HallWalkers.HOLLOWAY_SEES*HallWalkers.HOLLOWAY_SEES&&p.hasLineOfSight(a);
-            if(sees&&w.seen.add(p.getUUID()))greet(a,w,p,data);
-            if(w.seen.contains(p.getUUID())&&(watching==null||p.distanceToSqr(a)<watching.distanceToSqr(a)))watching=p;}
+        for(var p:readers)if(w.seen.contains(p.getUUID())&&(watching==null||p.distanceToSqr(a)<watching.distanceToSqr(a)))watching=p;
         if(watching==null){patrol(l,a,w,now);return;}
         // Seen: he faces them from now on.
         HallWalkers.faceNearest(a,readers.stream().filter(p->w.seen.contains(p.getUUID())).toList());
-        var own=HollowayVignette.personal(data,watching.getUUID());
-        if(own.getBoolean("Looted")){a.gesture(AIM);
-            if(watching.distanceToSqr(a)<HallWalkers.TOO_CLOSE*HallWalkers.TOO_CLOSE)HallWalkers.leave(l,a,w,readers);
+        // A bad reader in his sight: the crossbow is on them, everyone seen with them is marked for it, and nobody is told anything.
+        ServerPlayer bad=null;
+        for(var p:inSight)if(HollowayStanding.bad(HollowayStanding.standing(w,data,p.getUUID()))&&(bad==null||p.distanceToSqr(a)<bad.distanceToSqr(a)))bad=p;
+        if(bad!=null){a.gesture(AIM);
+            for(var p:inSight){var u=p.getUUID();
+                for(var q:inSight)if(q!=p&&q.distanceToSqr(p)<=COMPANY*COMPANY&&HollowayStanding.bad(HollowayStanding.standing(w,data,q.getUUID()))){
+                    if(HollowayStanding.note(w,data,u,Kind.COMPANY)&&w.noted.add("said/company"))a.say(who(data,p),HollowayHallTexts.COMPANY);
+                    break;}}
+            int depth=data.returnDepth(bad.getUUID());double close=HollowayStanding.tooClose(depth);
+            if(bad.distanceToSqr(a)<close*close){
+                if(depth>=HollowayStanding.WOUND_FROM&&HollowayStanding.tier(HollowayStanding.standing(w,data,bad.getUUID()))==Tier.HOSTILE)wound(a,bad,data);
+                HallWalkers.leave(l,a,w,readers);}
             return;}
-        boolean anyFull=false;
-        for(var p:readers){if(!w.seen.contains(p.getUUID())||w.warned.contains(p.getUUID())||HollowayVignette.personal(data,p.getUUID()).getBoolean("Looted"))continue;
-            if(empty(p)){int n=w.hands.merge(p.getUUID(),1,Integer::sum);if(n>=HallWalkers.HANDS)warn(a,w,p,data);}
-            else{w.hands.remove(p.getUUID());anyFull=true;
-                if(p.distanceToSqr(a)<HallWalkers.TOO_CLOSE*HallWalkers.TOO_CLOSE){
-                    if(w.pushes.merge(p.getUUID(),1,Integer::sum)==1)a.say(who(data,p),HollowayHallTexts.KEEP_BACK);
-                    else if(w.pushes.get(p.getUUID())>40){HallWalkers.leave(l,a,w,readers);return;}
+        boolean aim=false;
+        for(var p:readers){var u=p.getUUID();
+            if(!w.seen.contains(u)||w.warned.contains(u))continue;
+            int standing=HollowayStanding.standing(w,data,u);if(HollowayStanding.bad(standing))continue;
+            var tier=HollowayStanding.tier(standing);int depth=data.returnDepth(u);
+            // Far down, or not trusted as far as plain, the crossbow stays up until he has seen their hands long enough.
+            if(tier==Tier.WARY||tier==Tier.HOSTILE||tier==Tier.PLAIN&&depth>=HollowayStanding.AIM_FROM)aim=true;
+            if(empty(p)){int n=w.hands.merge(u,1,Integer::sum);if(n>=HollowayStanding.hands(depth,tier)){warn(a,w,p,data);continue;}}
+            else{w.hands.remove(u);aim=true;double close=HollowayStanding.tooClose(depth);
+                if(inSight.contains(p)&&p.distanceToSqr(a)<close*close){
+                    if(w.pushes.merge(u,1,Integer::sum)==1){HollowayStanding.note(w,data,u,Kind.CLOSE);a.say(who(data,p),HollowayHallTexts.KEEP_BACK);}
+                    else if(w.pushes.get(u)>HollowayStanding.fuse(depth)){HallWalkers.leave(l,a,w,readers);return;}
                 }}}
-        a.gesture(anyFull?AIM:0);
-        // Everyone he has seen has been told what he had to tell, or has gone: he backs out.
-        boolean done=true;for(var p:readers)if(!w.warned.contains(p.getUUID())&&!HollowayVignette.personal(data,p.getUUID()).getBoolean("Looted"))done=false;
+        a.gesture(aim?AIM:0);
+        // Everyone he has seen has been told what he had to tell, or will not be: he backs out.
+        boolean done=true;for(var p:readers)if(!w.warned.contains(p.getUUID())&&!HollowayStanding.bad(HollowayStanding.standing(w,data,p.getUUID())))done=false;
         if(done&&now-w.stageAt>60)HallWalkers.leave(l,a,w,readers);
+    }
+    /** How near another reader has to be to a bad one to be seen with them. */
+    static final double COMPANY=8;
+    /** Whether he sees a reader now: as far off as their standing and depth say, and nothing between them. */
+    static boolean sees(LiteraryActor a,HallWalkers.Walk w,ServerPlayer p,LabyrinthData data){
+        var u=p.getUUID();double far=HollowayStanding.sight(data.returnDepth(u),HollowayStanding.tier(HollowayStanding.standing(w,data,u)));
+        return p.distanceToSqr(a)<=far*far&&p.hasLineOfSight(a);
+    }
+    /** Whether a reader is behind him: on the far side of the way he is facing. */
+    static boolean behind(LiteraryActor a,ServerPlayer p){
+        double yaw=Math.toRadians(a.getYRot());var d=p.position().subtract(a.position());
+        return -Math.sin(yaw)*d.x+Math.cos(yaw)*d.z<0;
     }
     static boolean empty(ServerPlayer p){return p.getMainHandItem().isEmpty()&&p.getOffhandItem().isEmpty();}
     static String who(LabyrinthData data,ServerPlayer p){return LabyrinthDealer.metHolloway(data,p.getUUID())?"Holloway":"The man with the crossbow";}
@@ -83,18 +121,32 @@ public final class HollowayHalls {
         return out;
     }
 
-    /** Seen for the first time: what he says depends on what he knows of them. */
+    /** Seen for the first time: what he says depends on what he holds against them, and on his camp's record of them. */
     static void greet(LiteraryActor a,HallWalkers.Walk w,ServerPlayer p,LabyrinthData data){
-        var own=HollowayVignette.personal(data,p.getUUID());String who=who(data,p);
+        var u=p.getUUID();var own=HollowayVignette.personal(data,u);String who=who(data,p);
+        var tier=HollowayStanding.tier(HollowayStanding.standing(w,data,u));
         w.stageAt=a.level().getGameTime();
         if(own.getBoolean("Looted")){a.gesture(AIM);a.say(who,HollowayHallTexts.THIEF);
-            if(own.getBoolean("Run")||own.getBoolean("Escaped"))bolt(a,p);
+            if(tier==Tier.HOSTILE)bolt(a,p);
             return;}
-        a.say(who,own.getBoolean("Honest0505")?HollowayHallTexts.HONEST:HollowayHallTexts.HANDS);
+        var grudge=grudge(data,u,own);
+        switch(tier){
+            case HOSTILE->{a.gesture(AIM);a.say(who,HollowayHallTexts.HOSTILE+(grudge==null?"":" "+grudge));bolt(a,p);}
+            case WARY->{a.gesture(AIM);a.say(who,HollowayHallTexts.WARY+(grudge==null?"":" "+grudge));}
+            case TRUSTED->a.say(who,HollowayHallTexts.TRUSTED);
+            default->a.say(who,own.getBoolean("Honest0505")?HollowayHallTexts.HONEST:HollowayHallTexts.HANDS);
+        }
+    }
+    /** The worst thing he holds against a reader, in his words: from his own count of them, else from his camp's. */
+    static @javax.annotation.Nullable String grudge(LabyrinthData data,UUID who,net.minecraft.nbt.CompoundTag camp){
+        var worst=HollowayStanding.worst(data,who);if(worst!=null)return HollowayHallTexts.worst(worst);
+        if(camp.getBoolean("Looted"))return HollowayHallTexts.TOOK;
+        if(camp.getBoolean("Run")||camp.getBoolean("Escaped"))return HollowayHallTexts.RAN;
+        return null;
     }
     /** Hands shown: their own doors here, what is behind the dangerous ones, and what is following them. For them alone. */
     static void warn(LiteraryActor a,HallWalkers.Walk w,ServerPlayer p,LabyrinthData data){
-        w.warned.add(p.getUUID());w.stageAt=a.level().getGameTime();
+        w.warned.add(p.getUUID());w.stageAt=a.level().getGameTime();HollowayStanding.note(w,data,p.getUUID(),Kind.SHOWN);
         var lines=warnings(p,w.place,data);String who=who(data,p);
         Talk.begin(p,KEY,who,a);
         for(var line:lines)Talk.line(p,who,line);
@@ -128,15 +180,40 @@ public final class HollowayHalls {
     public static void talk(ServerPlayer p,LiteraryActor a){
         var w=HallWalkers.walkOf(a);if(w==null||w.leaving||p.distanceToSqr(a)>36)return;var data=LabyrinthData.get(p.server);
         if(w.seen.add(p.getUUID())){greet(a,w,p,data);return;}
-        if(HollowayVignette.personal(data,p.getUUID()).getBoolean("Looted")){a.say(who(data,p),HollowayHallTexts.NOT_YOU);return;}
+        if(HollowayStanding.bad(HollowayStanding.standing(w,data,p.getUUID()))){a.say(who(data,p),HollowayHallTexts.NOT_YOU);return;}
         if(w.warned.contains(p.getUUID())){a.say(who(data,p),HollowayHallTexts.ALREADY);return;}
-        if(empty(p))warn(a,w,p,data);else a.say(who(data,p),HollowayHallTexts.HANDS_AGAIN);
+        if(empty(p))warn(a,w,p,data);
+        else{HollowayStanding.note(w,data,p.getUUID(),Kind.REFUSED);a.say(who(data,p),HollowayHallTexts.HANDS_AGAIN);}
     }
-    /** Struck: a bolt past the one who did it, and he is going. */
-    public static void struck(ServerPlayer p,LiteraryActor a){
-        var w=HallWalkers.walkOf(a);if(w==null||!(a.level() instanceof ServerLevel l))return;
-        a.gesture(AIM);a.say(who(LabyrinthData.get(p.server),p),HollowayHallTexts.STRUCK);bolt(a,p);HallWalkers.leave(l,a,w,HallWalkers.readers(l.getServer(),w.place));
+    /** Struck, or shot at: it goes on their record, a bolt goes past them, and he is going. Once: another while he goes changes nothing. */
+    public static void struck(ServerPlayer p,LiteraryActor a,boolean shot){
+        var w=HallWalkers.walkOf(a);if(w==null||w.leaving||!(a.level() instanceof ServerLevel l))return;var data=LabyrinthData.get(p.server);
+        HollowayStanding.note(w,data,p.getUUID(),shot?Kind.SHOT:Kind.STRUCK);
+        a.gesture(AIM);a.say(who(data,p),HollowayHallTexts.STRUCK);bolt(a,p);HallWalkers.leave(l,a,w,HallWalkers.readers(l.getServer(),w.place));
     }
+    /** A noise made in front of him by a reader he can see, close: once a walk, he tells them to keep it down. */
+    static void heardInSight(LiteraryActor a,HallWalkers.Walk w,ServerPlayer p){
+        if(!w.seen.contains(p.getUUID())||p.distanceToSqr(a)>COMPANY*COMPANY)return;var data=LabyrinthData.get(p.server);
+        if(HollowayStanding.note(w,data,p.getUUID(),Kind.HEARD))a.say(who(data,p),HollowayHallTexts.QUIET);
+    }
+    /** Backing out, and a reader he can see keeps on his heels: once a walk, he tells them to stop. */
+    static void followed(LiteraryActor a,HallWalkers.Walk w,List<ServerPlayer> readers,long now){
+        if(now-w.leavingAt<=20)return;var data=LabyrinthData.get(a.getServer());
+        for(var p:readers)if(w.seen.contains(p.getUUID())&&p.distanceToSqr(a)<=9&&p.hasLineOfSight(a)&&HollowayStanding.note(w,data,p.getUUID(),Kind.FOLLOWED))a.say(who(data,p),HollowayHallTexts.FOLLOW);
+    }
+    /** Far down, a hostile reader too close: the bolt is not wide this time. */
+    static void wound(LiteraryActor a,ServerPlayer p,LabyrinthData data){
+        if(!(a.level() instanceof ServerLevel l))return;
+        a.gesture(AIM);a.say(who(data,p),HollowayHallTexts.WOUND);
+        var from=a.getEyePosition().add(a.getLookAngle().scale(.6));var v=p.position().add(0,p.getBbHeight()*.5,0).subtract(from).normalize();
+        var arrow=new Arrow(l,from.x,from.y,from.z,new ItemStack(Items.ARROW),new ItemStack(Items.CROSSBOW));
+        arrow.setOwner(a);arrow.pickup=AbstractArrow.Pickup.DISALLOWED;arrow.setBaseDamage(0);arrow.shoot(v.x,v.y,v.z,2.4F,0);
+        // The harm is the bolt's, dealt as it leaves the crossbow at this range, so it never rests on the arrow's flight.
+        p.hurt(l.damageSources().arrow(arrow,a),WOUND);
+        l.addFreshEntity(arrow);l.playSound(null,a.blockPosition(),SoundEvents.CROSSBOW_SHOOT,SoundSource.HOSTILE,1,1);
+    }
+    /** What his bolt does, far down, to a hostile reader too close. */
+    static final float WOUND=4F;
     /** A bolt into the wall beside them: aimed a little wide, and it does no harm. */
     static void bolt(LiteraryActor a,ServerPlayer p){
         if(!(a.level() instanceof ServerLevel l))return;

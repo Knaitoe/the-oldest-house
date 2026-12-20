@@ -82,6 +82,8 @@ public final class HallWalkers {
         @Nullable Vec3 noise;long noiseAt;boolean noiseSaid;
         /** 0.4.824, slice 4: where his last stride came up through the floor. */
         @Nullable Vec3 stride;
+        /** 0.4.824, design 7.2: what Holloway has counted against whom this walk (reader/kind), and their standing as this walk knows it. */
+        final Set<String> noted=new HashSet<>();final Map<UUID,Integer> standing=new HashMap<>();
         Walk(Who who,LabyrinthPlace place,UUID body,UUID lead,Mode mode,long born){this.who=who;this.place=place;this.body=body;this.lead=lead;this.mode=mode;this.born=born;}
     }
 
@@ -129,7 +131,9 @@ public final class HallWalkers {
         boolean any=false;
         for(var w:WALKS.values()){
             if(w.leaving||!(l.getEntity(w.body) instanceof LiteraryActor a)||!a.isAlive()||!carries(l,w.place,at,a)
-                    ||a.distanceToSqr(Vec3.atBottomCenterOf(at))>reach*reach||a.hasLineOfSight(mover))continue;
+                    ||a.distanceToSqr(Vec3.atBottomCenterOf(at))>reach*reach)continue;
+            // 0.4.824, design 7.2: a noise he watched them make is not one he goes looking for; it is one he holds against them.
+            if(a.hasLineOfSight(mover)){if(w.who==Who.HOLLOWAY)HollowayHalls.heardInSight(a,w,mover);continue;}
             w.noise=Vec3.atBottomCenterOf(at);w.noiseAt=l.getGameTime();any=true;
         }
         return any;
@@ -275,7 +279,7 @@ public final class HallWalkers {
         if(!w.leaving&&(now-w.born>LIFE||w.who==Who.TRUANT&&Truant.withSomeone()||w.who==Who.HOLLOWAY&&!stillFree(l.getServer())))leave(l,a,w,readers);
         if(readers.isEmpty()){if(!watched(l,a.position()))gone(a,w);return;}
         if(w.leaving){
-            if(w.exit!=null){if(w.who==Who.HOLLOWAY){backTo(a,w.exit,BACK);faceNearest(a,readers);}else{Truant.walkClear(a,w.exit,WALK);Truant.face(a,w.exit);}}
+            if(w.exit!=null){if(w.who==Who.HOLLOWAY){backTo(a,w.exit,BACK);faceNearest(a,readers);HollowayHalls.followed(a,w,readers,now);}else{Truant.walkClear(a,w.exit,WALK);Truant.face(a,w.exit);}}
             if(now-w.leavingAt>20&&!watched(l,a.position()))gone(a,w);
             return;
         }

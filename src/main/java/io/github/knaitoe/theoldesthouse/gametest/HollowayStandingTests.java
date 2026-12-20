@@ -1,0 +1,222 @@
+package io.github.knaitoe.theoldesthouse.gametest;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
+import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import io.github.knaitoe.theoldesthouse.labyrinth.HallWalkers.Who;
+import io.github.knaitoe.theoldesthouse.labyrinth.HollowayStanding.Kind;
+import io.github.knaitoe.theoldesthouse.labyrinth.HollowayStanding.Tier;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.*;
+
+/**
+ * 0.4.824, House hands, design 7.2: Holloway's standing with each reader. What he holds against a reader adds up to a tier, once a
+ * walk for each kind; he remembers a blow on the next walk and says so; a bad reader seen with others costs them all, while a
+ * reader he cannot see is kept out of it; the deeper a reader is, the longer he wants their hands and the sooner the crossbow comes
+ * up; and a hostile reader who comes too close far down is hurt, and he goes.
+ */
+@GameTestHolder(TheOldestHouse.MOD_ID+"_hall_walkers")
+@PrefixGameTestTemplate(false)
+public final class HollowayStandingTests {
+    private HollowayStandingTests(){}
+    private static final LabyrinthPlace HALL=LabyrinthPlace.STRAIGHT_HALL;
+    private static LiteraryTests.Fixture active;
+    private static LiteraryTests.Fixture fixture(GameTestHelper h){close();active=new LiteraryTests.Fixture(h);return active;}
+    private static void close(){HallWalkers.clearAll();if(active!=null){active.close();active=null;}}
+    @AfterBatch(batch="holloway_standing_record") public static void done0(ServerLevel l){close();}
+    @AfterBatch(batch="holloway_standing_blow") public static void done1(ServerLevel l){close();}
+    @AfterBatch(batch="holloway_standing_company") public static void done2(ServerLevel l){close();}
+    @AfterBatch(batch="holloway_standing_depth") public static void done3(ServerLevel l){close();}
+    @AfterBatch(batch="holloway_standing_wound") public static void done4(ServerLevel l){close();}
+    @AfterBatch(batch="holloway_standing_slights") public static void done5(ServerLevel l){close();}
+
+    private static void deep(LiteraryTests.Fixture f,ServerPlayer p,int depth){for(int i=0;i<depth;i++)f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));}
+    private static void built(GameTestHelper h,LiteraryTests.Fixture f,Runnable then){
+        var b=f.base(HALL);var room=HALL.room();
+        h.startSequence().thenExecute(()->f.chunks.hold(f.in,new AABB(b.getX()+room.minX()-2,b.getY()+room.minY(),b.getZ()+room.minZ()-2,b.getX()+room.maxX()+3,b.getY()+room.maxY()+1,b.getZ()+room.maxZ()+3)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+            .thenExecute(()->{LabyrinthHalls.build(f.in,b,HALL);LabyrinthBuilder.registerDoors(f.data(),HALL,b);then.run();})
+            .thenSucceed();
+    }
+    /** A reader so many doors down, hands empty, standing in the hall at (x, z) from its base and facing up it. */
+    private static ServerPlayer reader(GameTestHelper h,LiteraryTests.Fixture f,String name,int depth,double x,double z){
+        var p=NativeTestPlayers.survival(h,name);f.players.add(p);deep(f,p,depth);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+        var b=f.base(HALL);p.teleportTo(f.in,b.getX()+x,b.getY(),b.getZ()+z,180,0);p.setDeltaMovement(Vec3.ZERO);p.setOnGround(true);p.setNoGravity(true);return p;
+    }
+    /** Holloway, brought in by the reader and set down at (x, z) from the hall's base, facing up the hall. */
+    private static LiteraryActor holloway(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p,double x,double z){
+        HallWalkers.force=true;HallWalkers.forceWho=Who.HOLLOWAY;HallWalkers.onArrive(p,HALL);
+        var a=HallWalkers.walker(f.in,HALL);h.assertTrue(a!=null,"Holloway is in the corridor");
+        var b=f.base(HALL);a.teleportTo(b.getX()+x,b.getY(),b.getZ()+z);a.setYRot(180);a.setYHeadRot(180);a.setDeltaMovement(Vec3.ZERO);return a;
+    }
+    private static void look(ServerPlayer p,LiteraryActor a){p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,a.getEyePosition());}
+    private static void ticks(int n){for(int i=0;i<n;i++)HallWalkers.tickAll(active.in.getServer());}
+    private static void camp(LiteraryTests.Fixture f,ServerPlayer p,String... flags){
+        var camp=f.data().state(HollowayVignette.ID);var players=camp.getCompound("Players");var own=players.getCompound(p.getUUID().toString());
+        for(var flag:flags)own.putBoolean(flag,true);players.put(p.getUUID().toString(),own);camp.put("Players",players);f.data().setState(HollowayVignette.ID,camp);
+    }
+    /** A reader just made is shielded for their first seconds, as a reader who has just come in is; this one has been here a while. */
+    private static void vulnerable(ServerPlayer p){
+        p.hasChangedDimension();p.invulnerableTime=0;
+        try{var at=ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");at.setAccessible(true);at.setInt(p,0);}catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+    }
+    private static boolean said(List<String> heard,String line){return heard.stream().anyMatch(l->l.contains(line));}
+    private static int arrows(LiteraryTests.Fixture f,LiteraryActor a){return f.in.getEntitiesOfClass(Arrow.class,new AABB(a.blockPosition()).inflate(30)).size();}
+    /** Stone round a reader's column on every side and over their head, so nobody in the corridor can see them. */
+    private static LinkedHashMap<BlockPos,BlockState> box(LiteraryTests.Fixture f,ServerPlayer p){
+        var was=new LinkedHashMap<BlockPos,BlockState>();
+        for(var d:Direction.Plane.HORIZONTAL)for(int y=0;y<2;y++){var at=p.blockPosition().relative(d).above(y);was.put(at,f.in.getBlockState(at));}
+        var lid=p.blockPosition().above(2);was.put(lid,f.in.getBlockState(lid));
+        for(var at:was.keySet())f.in.setBlock(at,Blocks.STONE.defaultBlockState(),3);
+        return was;
+    }
+
+    /** What he holds against a reader, and his camp's record of them, add up to a tier; the deeper, the warier. */
+    @GameTest(template="empty",batch="holloway_standing_record",timeoutTicks=200)
+    public static void theRecordAddsUpToATierAndDepthMakesHimWarier(GameTestHelper h){
+        var f=fixture(h);var d=f.data();
+        UUID plain=UUID.randomUUID(),hit=UUID.randomUUID(),honest=UUID.randomUUID(),thief=UUID.randomUUID(),ran=UUID.randomUUID();
+        h.assertTrue(HollowayStanding.standing(d,plain)==0&&HollowayStanding.tier(d,plain)==Tier.PLAIN,"nothing on record is plain");
+        HollowayStanding.add(d,hit,Kind.STRUCK);
+        h.assertTrue(HollowayStanding.standing(d,hit)==-4&&HollowayStanding.tier(d,hit)==Tier.WARY&&HollowayStanding.bad(d,hit),"a blow makes a reader wary and bad");
+        HollowayStanding.add(d,hit,Kind.SHOT);
+        h.assertTrue(HollowayStanding.tier(d,hit)==Tier.HOSTILE,"a blow and a shot make them hostile");
+        for(int i=0;i<5;i++)HollowayStanding.add(d,hit,Kind.STRUCK);
+        h.assertTrue(HollowayStanding.standing(d,hit)==HollowayStanding.LOWEST,"standing is held at its floor");
+        var camp=d.state(HollowayVignette.ID);var players=camp.getCompound("Players");
+        var o=new CompoundTag();o.putBoolean("Honest0505",true);players.put(honest.toString(),o);
+        var t=new CompoundTag();t.putBoolean("Looted",true);players.put(thief.toString(),t);
+        var r=new CompoundTag();r.putBoolean("Looted",true);r.putBoolean("Run",true);players.put(ran.toString(),r);
+        camp.put("Players",players);d.setState(HollowayVignette.ID,camp);
+        for(int i=0;i<5;i++)HollowayStanding.add(d,honest,Kind.SHOWN);
+        h.assertTrue(HollowayStanding.standing(d,honest)==5&&HollowayStanding.tier(d,honest)==Tier.TRUSTED,"an honest reader who has shown their hands is trusted, and showing counts three times at most");
+        h.assertTrue(HollowayStanding.tier(d,thief)==Tier.WARY&&HollowayStanding.bad(d,thief),"a thief from his camp is wary and bad");
+        h.assertTrue(HollowayStanding.tier(d,ran)==Tier.HOSTILE,"a thief who ran from him is hostile");
+        HollowayStanding.add(d,plain,Kind.CLOSE);HollowayStanding.add(d,plain,Kind.BEHIND);
+        h.assertTrue(HollowayStanding.tier(d,plain)==Tier.WARY&&!HollowayStanding.bad(d,plain),"two slights make a reader wary, not bad");
+        h.assertTrue(HollowayStanding.count(d,plain,Kind.CLOSE)==1&&HollowayStanding.worst(d,plain)!=null,"the record keeps each kind, and the worst of it can be said");
+        // Deeper, warier: his sight, the room he keeps, how long he wants hands, how soon a full hand too close sends him off.
+        h.assertTrue(HollowayStanding.sight(12,Tier.PLAIN)==12&&HollowayStanding.sight(24,Tier.PLAIN)==20&&HollowayStanding.sight(24,Tier.HOSTILE)==24&&HollowayStanding.sight(40,Tier.PLAIN)==20,"he sees farther the deeper, and farther for the worse");
+        h.assertTrue(HollowayStanding.tooClose(12)==4&&HollowayStanding.tooClose(24)==6,"he keeps a reader farther off the deeper");
+        h.assertTrue(HollowayStanding.hands(12,Tier.PLAIN)==HallWalkers.HANDS&&HollowayStanding.hands(24,Tier.PLAIN)==100&&HollowayStanding.hands(24,Tier.WARY)==120
+                &&HollowayStanding.hands(30,Tier.TRUSTED)==20,"he wants hands longer the deeper and the worse, and briefly from the trusted");
+        h.assertTrue(HollowayStanding.fuse(12)==40&&HollowayStanding.fuse(24)==20,"a full hand too close sends him off sooner the deeper");
+        h.succeed();
+    }
+
+    /** Struck, he bolts once and goes; a second blow while he goes is not another bolt or another count; next walk he says so. */
+    @GameTest(template="empty",batch="holloway_standing_blow",timeoutTicks=1200)
+    public static void heRemembersABlowAndSaysSoNextTime(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,()->{
+            var p=reader(h,f,"standing_blow",12,0.5,-4.5);
+            var a=holloway(h,f,p,0.5,-8.5);look(p,a);ticks(3);NativeTestPlayers.messages(p);
+            int before=arrows(f,a);
+            a.hurt(f.in.damageSources().playerAttack(p),1F);
+            h.assertTrue(arrows(f,a)==before+1&&HallWalkers.leaving(HALL),"struck, he puts one bolt past them and goes");
+            h.assertTrue(HollowayStanding.count(f.data(),p.getUUID(),Kind.STRUCK)==1,"the blow is on the record");
+            a.hurt(f.in.damageSources().playerAttack(p),1F);
+            h.assertTrue(arrows(f,a)==before+1&&HollowayStanding.count(f.data(),p.getUUID(),Kind.STRUCK)==1,"a second blow while he goes is not another bolt, nor counted twice in one walk");
+            HallWalkers.clearAll();a.discard();NativeTestPlayers.messages(p);
+            var again=holloway(h,f,p,0.5,-8.5);look(p,again);ticks(3);
+            var heard=NativeTestPlayers.messages(p);
+            h.assertTrue(said(heard,HollowayHallTexts.WARY)&&said(heard,HollowayHallTexts.worst(Kind.STRUCK)),"the next time, he remembers it and says so: "+heard);
+            h.assertTrue(again.gesture()==HollowayHalls.AIM,"and the crossbow is up");
+            HallWalkers.clearAll();again.discard();
+        });
+    }
+
+    /** A bad reader in his sight costs everyone seen with them, and keeps him from warning anyone; a reader he cannot see is not counted. */
+    @GameTest(template="empty",batch="holloway_standing_company",timeoutTicks=1200)
+    public static void seenWithABadReaderCostsTheGroupButNotAHiddenOne(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,()->{
+            var thief=reader(h,f,"standing_thief",12,1.5,-3.5);var friend=reader(h,f,"standing_friend",12,-0.5,-3.5);var hidden=reader(h,f,"standing_hidden",12,1.5,-1.5);
+            camp(f,thief,"Looted");
+            var walls=box(f,hidden);
+            var a=holloway(h,f,friend,0.5,-9.5);look(thief,a);look(friend,a);ticks(HallWalkers.HANDS+10);
+            var heard=NativeTestPlayers.messages(friend);
+            h.assertTrue(HollowayStanding.count(f.data(),friend.getUUID(),Kind.COMPANY)==1,"the reader seen with a thief is marked for it");
+            h.assertTrue(said(heard,HollowayHallTexts.COMPANY),"and told so: "+heard);
+            h.assertTrue(Talk.lines(friend).stream().noneMatch(l->l.contains("Not the door")||l.contains(HollowayHallTexts.GO_ON)),"while a bad reader is in his sight he warns nobody, however empty their hands");
+            h.assertTrue(HollowayStanding.count(f.data(),hidden.getUUID(),Kind.COMPANY)==0,"a reader he cannot see is not counted with them");
+            ticks(HallWalkers.HANDS+10);
+            h.assertTrue(HollowayStanding.count(f.data(),friend.getUUID(),Kind.COMPANY)==1,"once a walk, not once a tick");
+            walls.forEach((at,was)->f.in.setBlock(at,was,3));
+            HallWalkers.clearAll();a.discard();
+        });
+    }
+
+    /** Far down he wants hands far longer, and the crossbow is up at anyone who has not yet shown them. */
+    @GameTest(template="empty",batch="holloway_standing_depth",timeoutTicks=1200)
+    public static void deeperHeWaitsLongerWithTheCrossbowUp(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,()->{
+            var p=reader(h,f,"standing_deep",24,0.5,-4.5);
+            var a=holloway(h,f,p,0.5,-9.5);look(p,a);ticks(HallWalkers.HANDS+5);
+            h.assertTrue(Talk.lines(p).stream().noneMatch(l->l.contains(HollowayHallTexts.GO_ON)),"twenty-four doors down, the plain wait is not enough");
+            h.assertTrue(a.gesture()==HollowayHalls.AIM,"and the crossbow is up while he waits");
+            ticks(HollowayStanding.hands(24,Tier.PLAIN)-HallWalkers.HANDS);
+            h.assertTrue(Talk.lines(p).stream().anyMatch(l->l.contains(HollowayHallTexts.GO_ON)),"held long enough, they are told: "+Talk.lines(p));
+            h.assertTrue(HollowayStanding.count(f.data(),p.getUUID(),Kind.SHOWN)==1,"and showing their hands is on the record for them");
+            HallWalkers.clearAll();a.discard();
+        });
+    }
+
+    /** Hostile, far down: a bolt into the wall on sight; come too close and the next one hurts, and he goes. */
+    @GameTest(template="empty",batch="holloway_standing_wound",timeoutTicks=1200)
+    public static void aHostileReaderFarDownIsHurtForComingClose(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,()->{
+            var p=reader(h,f,"standing_hostile",24,0.5,-2.5);
+            HollowayStanding.add(f.data(),p.getUUID(),Kind.STRUCK);HollowayStanding.add(f.data(),p.getUUID(),Kind.SHOT);
+            vulnerable(p);float health=p.getHealth();
+            var a=holloway(h,f,p,0.5,-14.5);int before=arrows(f,a);look(p,a);ticks(3);
+            var heard=NativeTestPlayers.messages(p);
+            h.assertTrue(said(heard,HollowayHallTexts.HOSTILE)&&arrows(f,a)==before+1,"a hostile reader gets a bolt into the wall on sight: "+heard);
+            h.assertTrue(p.getHealth()==health,"and it does them no harm");
+            var b=f.base(HALL);p.teleportTo(f.in,b.getX()+.5,b.getY(),b.getZ()-11.5,180,0);look(p,a);ticks(2);
+            heard=NativeTestPlayers.messages(p);
+            h.assertTrue(said(heard,HollowayHallTexts.WOUND),"come too close, far down, he says why: "+heard);
+            h.assertTrue(p.getHealth()<health,"and the bolt hurts");
+            h.assertTrue(HallWalkers.leaving(HALL),"and he goes");
+            HallWalkers.clearAll();a.discard();
+        });
+    }
+
+    /** The slights he perceives: a full hand too close, coming up behind him, a noise in his sight, hands kept full when asked. Once a walk each. */
+    @GameTest(template="empty",batch="holloway_standing_slights",timeoutTicks=1200)
+    public static void perceivedSlightsAreCountedOnceAWalk(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,()->{
+            var p=reader(h,f,"standing_slight",12,0.5,-7.5);var behind=reader(h,f,"standing_behind",12,1.5,-15.5);
+            behind.teleportTo(f.in,behind.getX(),behind.getY()-40,behind.getZ(),0,0);
+            p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.STICK));
+            var a=holloway(h,f,p,0.5,-10.5);look(p,a);ticks(10);
+            h.assertTrue(HollowayStanding.count(f.data(),p.getUUID(),Kind.CLOSE)==1&&said(NativeTestPlayers.messages(p),HollowayHallTexts.KEEP_BACK),"a full hand too close is told to keep back, and it is counted once");
+            HollowayHalls.talk(p,a);HollowayHalls.talk(p,a);
+            h.assertTrue(HollowayStanding.count(f.data(),p.getUUID(),Kind.REFUSED)==1,"asked for their hands and keeping them full is counted, once a walk");
+            HallWalkers.heard(f.in,p,p.blockPosition(),HallWalkers.LIGHT);HallWalkers.heard(f.in,p,p.blockPosition(),HallWalkers.LIGHT);
+            h.assertTrue(HollowayStanding.count(f.data(),p.getUUID(),Kind.HEARD)==1&&said(NativeTestPlayers.messages(p),HollowayHallTexts.QUIET),"a noise made where he can see who made it is counted, once");
+            // Behind him, close, unseen until now: he turns on them.
+            var b=f.base(HALL);behind.teleportTo(f.in,b.getX()+1.5,b.getY(),b.getZ()-13.5,0,0);look(behind,a);ticks(2);
+            h.assertTrue(HollowayStanding.count(f.data(),behind.getUUID(),Kind.BEHIND)==1&&said(NativeTestPlayers.messages(behind),HollowayHallTexts.BEHIND),"coming up behind him is counted and called out");
+            h.assertTrue(HollowayStanding.count(f.data(),p.getUUID(),Kind.BEHIND)==0,"and only against the one who did it");
+            HallWalkers.clearAll();a.discard();
+        });
+    }
+}
