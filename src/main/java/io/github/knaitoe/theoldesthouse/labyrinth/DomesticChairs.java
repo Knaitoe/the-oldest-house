@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.*;
 import java.util.*;
+import java.util.function.Predicate;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.*;
@@ -32,10 +33,16 @@ public final class DomesticChairs {
         for(var d:Direction.Plane.HORIZONTAL)if(!at.relative(d).equals(except)&&table(l.getBlockState(at.relative(d))))return true;
         return false;
     }
-    /** Same hand positions as the trace rooms. A backless stool is pulled by its edge. */
+    /**
+     * Same hand positions as the trace rooms. A backless stool is pulled by its edge.
+     * <p>
+     * 0.4.824: the same hands answer in the House's plain places and in the manor ({@link HouseHands}), never in a story, a strip or
+     * a copy. There a piece is never put within two steps of a door or on the way in ({@link HouseHands#kept}), any table that stands
+     * on its own moves, and nothing is kept for a rebuild: the pieces simply stand where they were left.
+     */
     public static boolean handle(ServerPlayer p,BlockHitResult hit){
         var l=p.serverLevel();var at=hit.getBlockPos();var s=l.getBlockState(at);
-        if(!movable(s)||p.isSpectator()||p.isPassenger()||!p.isAlive()||l.dimension()!=HouseDimensions.INTERIOR
+        if(!movable(s)||p.isSpectator()||p.isPassenger()||!p.isAlive()||!HouseDimensions.isHouseDimension(l.dimension())
             ||p.distanceToSqr(at.getCenter())>16||!p.getMainHandItem().isEmpty())return false;
         // A low grip lets a reader put a chair back under the table without getting behind it.
         boolean table=table(s);
@@ -44,59 +51,89 @@ public final class DomesticChairs {
         boolean stool=s.getValue(HouseholdFurnitureBlock.KIND)==HouseholdFurnitureBlock.Kind.KITCHEN_STOOL;
         if(!turn&&!push&&!table&&(stool?hit.getDirection()==Direction.UP:TraceBlock.onSeat(at,hit)))return false;
         var origin=HouseSavedData.get(p.server).houseOrigin();if(origin==null)return false;
-        for(var h:DomesticLives.HOMES){
+        if(l.dimension()==HouseDimensions.INTERIOR)for(var h:DomesticLives.HOMES){
             var b=LabyrinthPlaces.base(origin,h.hall());
             if(b==null||!inside(h,at.subtract(b)))continue;
             var data=LabyrinthData.get(p.server);var tag=data.state(DomesticLives.STATE);var key=DomesticLives.key(b,h);
             if(!tag.getBoolean(key)||tag.contains(key+":join"))return false;
-            if(table&&p.isShiftKeyDown()&&hit.getLocation().y-at.getY()<.88&&p.onGround()&&p.getForcedPose()==null){
-                // Enter from an adjacent open square. Vanilla keeps the reader low until they crawl clear.
-                var step=hit.getDirection();
-                if(!step.getAxis().isHorizontal()||!p.blockPosition().equals(at.relative(step))
-                        ||Occupancy.anyone(l,at)||!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))return true;
-                var center=Vec3.atBottomCenterOf(at);
-                var body=net.minecraft.world.entity.Pose.SWIMMING;
-                if(!l.noCollision(p,new AABB(center.x-.3,center.y,center.z-.3,center.x+.3,center.y+.6,center.z+.3)))return true;
-                p.setPose(body);
-                p.teleportTo(l,center.x,center.y,center.z,p.getYRot(),0);
-                return true;
-            }
+            if(crawl(p,hit,at,table))return true;
             // 0.4.824: the first time a hand goes on any of it, the reader is told what a hand can do. Once each, for good.
             if(!tag.getBoolean(TOLD+p.getUUID())){
                 tag.putBoolean(TOLD+p.getUUID(),true);data.setState(DomesticLives.STATE,tag);
-                p.displayClientMessage(net.minecraft.network.chat.Component.literal(table?HINT_TABLE:HINT).withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC),false);
+                if(!HouseHands.told(data,p.getUUID(),HouseHands.FURNITURE))say(p,table);
             }
+            HouseHands.mark(p,HouseHands.FURNITURE);
             // Only the students' table stands alone. The family has a joined table and
             // the grandmother's table must remain under its original recipe on a rebuild.
             if(table&&(!h.id().equals("students")||joinedExcept(l,at,at)))return false;
-            if(TraceRooms.seated(l,at)||Occupancy.anyone(l,at)||!l.isEmptyBlock(at.above())){
-                PuzzleRooms.say(p,"Something's in the way.");return true;
-            }
-            double dx=p.getX()-at.getX()-.5,dz=p.getZ()-at.getZ()-.5;
-            var dir=Math.abs(dx)>=Math.abs(dz)?(dx>0?Direction.EAST:Direction.WEST):(dz>0?Direction.SOUTH:Direction.NORTH);
-            var to=turn?at:at.relative(push?dir.getOpposite():dir);
-            if(!turn&&(!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP)||!inside(h,to.subtract(b))||!clear(l,to)||TraceRooms.seated(l,to)
-                    ||Occupancy.anyone(l,to)||(table&&joinedExcept(l,to,at))||!route(l,b,h,at,to))){
-                PuzzleRooms.say(p,"There's no room to move it that way.");return true;
-            }
-            var next=turn?s.setValue(HouseholdFurnitureBlock.FACING,s.getValue(HouseholdFurnitureBlock.FACING).getClockWise()):s;
-            int flags=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
-            if(!l.setBlock(to,next,flags))return true;
-            if(!turn&&!l.setBlock(at,Blocks.AIR.defaultBlockState(),flags)){
-                l.setBlock(to,Blocks.AIR.defaultBlockState(),flags);return true;
-            }
-            if(!turn)HouseCarry.scrape(p,to,table||s.getValue(HouseholdFurnitureBlock.KIND).name().endsWith("ARMCHAIR"));
-            io.github.knaitoe.theoldesthouse.network.FurnitureSlidePayload.moved(l,at,to);
+            var to=new BlockPos[1];var entrance=b.offset(h.opening());
+            var next=move(p,at,s,table,push,turn,q->inside(h,q.subtract(b)),
+                q->!DomesticDuct.mouth(h,q.subtract(b))&&!DomesticSearch.reserved(h,q.subtract(b))&&q.distManhattan(entrance)>1
+                    &&q.distManhattan(entrance.relative(h.id().equals("grandmother")?Direction.WEST:Direction.NORTH))>1,to);
+            if(next==null)return true;
             // Save only edited cells. A freshly rebuilt hall can replay these without replacing a note or appliance.
             var edits=tag.getCompound(key+":chairs");
             if(!turn)edits.putString(Long.toString(at.subtract(b).asLong()),"empty");
-            edits.putString(Long.toString(to.subtract(b).asLong()),next.getValue(HouseholdFurnitureBlock.KIND).name()+"/"+next.getValue(HouseholdFurnitureBlock.FACING).getName());
+            edits.putString(Long.toString(to[0].subtract(b).asLong()),next.getValue(HouseholdFurnitureBlock.KIND).name()+"/"+next.getValue(HouseholdFurnitureBlock.FACING).getName());
             tag.put(key+":chairs",edits);data.setState(DomesticLives.STATE,tag);
-            l.playSound(null,at,turn?SoundEvents.WOOD_HIT:SoundEvents.WOOD_STEP,SoundSource.BLOCKS,table?1F:.75F,table ? .5F : .6F);
-            if(!turn)l.playSound(null,to,SoundEvents.WOOD_PLACE,SoundSource.BLOCKS,.5F,.65F);
             return true;
         }
-        return false;
+        // 0.4.824: the House's plain places and the manor.
+        if(!HouseHands.works(p,at))return false;
+        var place=HouseHands.plain(l,at);int y=at.getY();
+        Predicate<BlockPos> in=place!=null?q->q.getY()==y&&HouseHands.plain(l,q)==place:q->q.getY()==y&&HouseGround.manor(l,q);
+        if(crawl(p,hit,at,table))return true;
+        var data=LabyrinthData.get(p.server);
+        if(!HouseHands.told(data,p.getUUID(),HouseHands.FURNITURE)){
+            if(data.state(DomesticLives.STATE).getBoolean(TOLD+p.getUUID()))HouseHands.mark(p,HouseHands.FURNITURE);
+            else if(HouseHands.tell(p,HouseHands.FURNITURE,table?HINT_TABLE:HINT))HouseHands.mark(p,HouseHands.FURNITURE);
+        }
+        if(table&&joinedExcept(l,at,at))return false;
+        move(p,at,s,table,push,turn,in,q->!HouseHands.kept(l,q),new BlockPos[1]);
+        return true;
+    }
+    private static void say(ServerPlayer p,boolean table){
+        p.displayClientMessage(net.minecraft.network.chat.Component.literal(table?HINT_TABLE:HINT).withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC),false);
+    }
+    /** Crouched, a hand low on a table's edge from the square beside it: the reader is put under it, and vanilla keeps them low until they crawl clear. */
+    private static boolean crawl(ServerPlayer p,BlockHitResult hit,BlockPos at,boolean table){
+        if(!table||!p.isShiftKeyDown()||hit.getLocation().y-at.getY()>=.88||!p.onGround()||p.getForcedPose()!=null)return false;
+        var l=p.serverLevel();var step=hit.getDirection();
+        if(!step.getAxis().isHorizontal()||!p.blockPosition().equals(at.relative(step))
+                ||Occupancy.anyone(l,at)||!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))return true;
+        var center=Vec3.atBottomCenterOf(at);
+        if(!l.noCollision(p,new AABB(center.x-.3,center.y,center.z-.3,center.x+.3,center.y+.6,center.z+.3)))return true;
+        p.setPose(net.minecraft.world.entity.Pose.SWIMMING);
+        p.teleportTo(l,center.x,center.y,center.z,p.getYRot(),0);
+        return true;
+    }
+    /**
+     * Moves a piece one square, or turns it where it stands: within {@code in}, never into a square {@code allowed} refuses, never
+     * cutting a way through ({@link #route}). Returns the piece as it now stands and puts where in {@code to}; null if nothing moved.
+     */
+    private static BlockState move(ServerPlayer p,BlockPos at,BlockState s,boolean table,boolean push,boolean turn,Predicate<BlockPos> in,Predicate<BlockPos> allowed,BlockPos[] moved){
+        var l=p.serverLevel();
+        if(TraceRooms.seated(l,at)||Occupancy.anyone(l,at)||!l.isEmptyBlock(at.above())){
+            PuzzleRooms.say(p,"Something's in the way.");return null;
+        }
+        double dx=p.getX()-at.getX()-.5,dz=p.getZ()-at.getZ()-.5;
+        var dir=Math.abs(dx)>=Math.abs(dz)?(dx>0?Direction.EAST:Direction.WEST):(dz>0?Direction.SOUTH:Direction.NORTH);
+        var to=turn?at:at.relative(push?dir.getOpposite():dir);
+        if(!turn&&(!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP)||!in.test(to)||!clear(l,to)||TraceRooms.seated(l,to)
+                ||Occupancy.anyone(l,to)||(table&&joinedExcept(l,to,at))||!allowed.test(to)||!route(l,in,at,to))){
+            PuzzleRooms.say(p,"There's no room to move it that way.");return null;
+        }
+        var next=turn?s.setValue(HouseholdFurnitureBlock.FACING,s.getValue(HouseholdFurnitureBlock.FACING).getClockWise()):s;
+        int flags=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
+        if(!l.setBlock(to,next,flags))return null;
+        if(!turn&&!l.setBlock(at,Blocks.AIR.defaultBlockState(),flags)){
+            l.setBlock(to,Blocks.AIR.defaultBlockState(),flags);return null;
+        }
+        if(!turn)HouseCarry.scrape(p,to,table||s.getValue(HouseholdFurnitureBlock.KIND).name().endsWith("ARMCHAIR"));
+        io.github.knaitoe.theoldesthouse.network.FurnitureSlidePayload.moved(l,at,to);
+        l.playSound(null,at,turn?SoundEvents.WOOD_HIT:SoundEvents.WOOD_STEP,SoundSource.BLOCKS,table?1F:.75F,table ? .5F : .6F);
+        if(!turn)l.playSound(null,to,SoundEvents.WOOD_PLACE,SoundSource.BLOCKS,.5F,.65F);
+        moved[0]=to;return next;
     }
     static BlockState restored(CompoundTag edits,DomesticLives.Edit edit){
         var original=edit.next();var at=edit.at();
@@ -114,15 +151,12 @@ public final class DomesticChairs {
         return l.hasChunkAt(at)&&l.isEmptyBlock(at)&&l.isEmptyBlock(at.above())
             &&l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP);
     }
-    /** Removing a walkable square must leave all its neighbors connected. The old chair
-     * square becomes walkable. Stay within this home and keep its two entrance squares clear. */
-    private static boolean route(ServerLevel l,BlockPos b,DomesticLives.Home h,BlockPos from,BlockPos to){
-        if(DomesticDuct.mouth(h,to.subtract(b))||DomesticSearch.reserved(h,to.subtract(b)))return false;
-        var entrance=b.offset(h.opening());
-        if(to.distManhattan(entrance)<=1||to.distManhattan(entrance.relative(h.id().equals("grandmother")?Direction.WEST:Direction.NORTH))<=1)return false;
+    /** Removing a walkable square must leave all its neighbors connected. The old chair square becomes walkable. Stay within
+     * {@code in}. A square is walkable when nothing solid stands in it at the feet or the head (a rug or a little dust is no wall). */
+    private static boolean route(ServerLevel l,Predicate<BlockPos> in,BlockPos from,BlockPos to){
         var exits=new HashSet<BlockPos>();
         for(var d:Direction.Plane.HORIZONTAL){
-            var n=to.relative(d);if(!n.equals(from)&&inside(h,n.subtract(b))&&clear(l,n))exits.add(n);
+            var n=to.relative(d);if(!n.equals(from)&&in.test(n)&&walkable(l,n))exits.add(n);
         }
         if(exits.isEmpty())return false;
         var seen=new HashSet<BlockPos>();var queue=new ArrayDeque<BlockPos>();
@@ -131,11 +165,16 @@ public final class DomesticChairs {
             var at=queue.removeFirst();
             for(var d:Direction.Plane.HORIZONTAL){
                 var n=at.relative(d);
-                if(!seen.add(n)||!inside(h,n.subtract(b))||!clear(l,n))continue;
+                if(!seen.add(n)||!in.test(n)||!walkable(l,n))continue;
                 if(exits.remove(n)&&exits.isEmpty())return true;
                 queue.addLast(n);
             }
         }
         return false;
+    }
+    private static boolean walkable(ServerLevel l,BlockPos at){
+        if(!l.hasChunkAt(at)||!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))return false;
+        for(int y=0;y<2;y++){var c=at.above(y);var shape=l.getBlockState(c).getCollisionShape(l,c);if(!shape.isEmpty()&&shape.max(Direction.Axis.Y)>.1875)return false;}
+        return true;
     }
 }

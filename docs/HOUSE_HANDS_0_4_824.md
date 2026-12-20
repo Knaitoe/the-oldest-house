@@ -1,6 +1,6 @@
 # The House's hands (0.4.824, in progress)
 
-Two things, both unfinished. The full record, the findings and the design are in
+Two things, both unfinished: the House's own verbs (A), and what a story leaves in a reader's hands (B). The full record, the findings and the design are in
 `docs/superpowers/specs/2026-12-20-house-hands-design.md`.
 
 ## The House's own ground
@@ -11,6 +11,23 @@ annexes (the hotel grounds, the hotel hallway, the later attic, the speaking roo
 carved. `at` answers for a position, `vestibule` for the strip before a door, `manor` for the manor, and `stands` for a
 reader: alive, not a spectator, on own ground or in the manor, not taken by the finale. Every House-wide verb asks it
 first. Tests: `gametest/HouseGroundTests` (every place by name; positions, strips and the other dimension).
+
+## The House's own verbs, on its plain ground
+
+`labyrinth/HouseHands` names the 42 places where the House's verbs answer (`PLAIN`: the hub, the first halls, the plain,
+stone, themed and dark halls, the rest rooms and the two dust halls) and answers three questions: `plain` (the place a
+position is in, inside its room and never its strip), `works` (a reader standing on own ground puts a hand on plain
+ground or in the manor) and `kept` (two steps from a door, the way in from a place's entry, and the cells by a door's
+spec stay clear). Loops, mazes, hazard and scripted halls, puzzles, yards and every story keep their own verbs. It also
+keeps what each reader has been told, once each, for good (`tell`, `mark`).
+
+**Furniture moves everywhere it stands on that ground** (`DomesticChairs`). The homes' hands, unchanged: a plain hand
+above the seat pulls a light piece one square closer, a low crouched grip pushes it, a high crouched grip turns it, and a
+crouched hand low on a table's edge puts the reader under it. A piece never goes into somebody, never out from over
+somebody, never where it would cut a way through (walking is judged by what a body bumps into, so a rug is floor), and
+never onto kept cells. Any table standing on its own moves. A reader told in a home is not told again. Outside the homes
+nothing is saved for a rebuild: places are rebuilt only by an operator's command, and then the pieces stand where the
+builder puts them. Tests: `gametest/HouseHandsTests`.
 
 ## What a story leaves in a reader's hands
 

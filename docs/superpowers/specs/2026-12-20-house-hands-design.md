@@ -18,7 +18,11 @@ it up again without paying for the reading twice. The reading notes and the unfi
 - **Read and written down:** eleven maps of the House as the code has it (about 9,200 lines) and three design drafts,
   each stopped part way. Not done: the reading of stories 75 to 111 for B, any judging between the drafts, a second
   check of the maps.
-- **Since then:** the held fire door (6.2) is built and tested, so the owner's first example is real.
+- **Since then:** the held fire door (6.2) is built and tested, so the owner's first example is real. Slices 1 and 2 of A
+  are built and tested (`HouseHands`; furniture moved and got under on all 42 plain places and in the manor). Ruling for
+  slice 2: no saved edits or replay outside the homes, because a plain place is rebuilt only by an operator's command;
+  what the builder puts back stands. The manor's eight seats are vanilla stairs, not household furniture, so they do not
+  move yet.
 
 ## 1. What was asked, in the owner's words
 
