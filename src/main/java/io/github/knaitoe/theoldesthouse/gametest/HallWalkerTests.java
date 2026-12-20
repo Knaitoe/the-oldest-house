@@ -41,6 +41,8 @@ public final class HallWalkerTests {
     @AfterBatch(batch="hall_walkers_holloway") public static void done3(ServerLevel l){close();}
     @AfterBatch(batch="hall_walkers_opens") public static void done4(ServerLevel l){close();}
     @AfterBatch(batch="hall_walkers_corner") public static void done5(ServerLevel l){close();}
+    // A batch of its own: the cases of one batch run at once, and these all stand in the one hall with the one man.
+    @AfterBatch(batch="hall_walkers_hearing") public static void done6(ServerLevel l){close();}
 
     private static void deep(LiteraryTests.Fixture f,ServerPlayer p,int depth){for(int i=0;i<depth;i++)f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));}
     private static List<LabyrinthData.Door> doors(LiteraryTests.Fixture f){
@@ -125,7 +127,7 @@ public final class HallWalkerTests {
     }
 
     /** Furniture dragged out of his sight takes Holloway off his doors and toward the sound; dragged in front of him, it does not. */
-    @GameTest(template="empty",batch="hall_walkers_holloway",timeoutTicks=1200)
+    @GameTest(template="empty",batch="hall_walkers_hearing",timeoutTicks=1200)
     public static void hollowayLeavesHisDoorsForFurnitureDraggedOutOfSight(GameTestHelper h){
         var f=fixture(h);
         built(h,f,s->s.thenExecute(()->{
