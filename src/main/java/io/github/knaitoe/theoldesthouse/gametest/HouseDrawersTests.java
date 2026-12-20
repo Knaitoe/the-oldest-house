@@ -103,6 +103,10 @@ public final class HouseDrawersTests {
             hand(p,chest,Direction.SOUTH,.25,true);
             h.assertTrue(NativeTestPlayers.messages(p).contains("Gloves, all for the same hand.")&&count(p,thing)==1
                     &&p.getInventory().items.stream().filter(s->!s.isEmpty()).count()==1,"the lower drawer holds something else, and nothing to take");
+            // From as far off as a hand reaches, not only from beside it.
+            stand(f,q,JUNCTION,-1.5,0,-7.0);NativeTestPlayers.messages(q);
+            hand(q,chest,Direction.SOUTH,.25,false);
+            h.assertTrue(NativeTestPlayers.messages(q).contains("Gloves, all for the same hand."),"a drawer opens from as far off as a hand reaches");
             // A desk's top is for papers; its drawer opens.
             stand(f,p,JUNCTION,2.5,0,-2.5);
             h.assertTrue(!HouseDrawers.handle(p,new BlockHitResult(Vec3.atBottomCenterOf(desk).add(0,1,0),Direction.UP,desk,false)),"the top of a desk is left to its papers");

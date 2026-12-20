@@ -165,7 +165,7 @@ public final class HallWalkers {
         if(step==SoundEvents.EMPTY)step=SoundEvents.STONE_STEP;
         var sound=net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(step);
         for(var p:l.players())if(underfoot(p).contains(a))
-            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(sound,SoundSource.HOSTILE,at.x,at.y,at.z,UNDERFOOT_VOLUME,.62F,l.random.nextLong()));
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(sound,a.getSoundSource(),at.x,at.y,at.z,UNDERFOOT_VOLUME,.62F,l.random.nextLong()));
     }
     public static @Nullable Vec3 noise(LabyrinthPlace place){var w=WALKS.get(place);return w==null?null:w.noise;}
     static boolean listening(Walk w,long now){if(w.noise!=null&&now-w.noiseAt>NOISE_FOR)w.noise=null;return w.noise!=null;}

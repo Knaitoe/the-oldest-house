@@ -18,7 +18,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * 0.4.824, the House's hands, slice 3 (docs/HOUSE_HANDS_0_4_824.md; docs/superpowers/specs/2026-12-20-house-hands-design.md, 4.2):
@@ -131,7 +130,7 @@ public final class HouseDrawers {
         if(hit.getType()!=HitResult.Type.BLOCK)return false;
         var l=p.serverLevel();var at=hit.getBlockPos();var s=l.getBlockState(at);var piece=piece(s);
         if(piece==null||p.isSpectator()||p.isPassenger()||!p.isAlive()||!p.getMainHandItem().isEmpty()
-                ||p.distanceToSqr(Vec3.atCenterOf(at))>16||!HouseHands.works(p,at)||HouseHands.plain(l,at)==null)return false;
+                ||!p.canInteractWithBlock(at,1.0)||!HouseHands.works(p,at)||HouseHands.plain(l,at)==null)return false;
         var face=hit.getDirection();String slot;
         if(piece.equals("wardrobe")){
             boolean upper=s.getValue(VacantBlock.STAGE)!=0;

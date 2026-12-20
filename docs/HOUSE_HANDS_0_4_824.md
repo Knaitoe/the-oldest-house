@@ -1,7 +1,9 @@
-# The House's hands (0.4.824, in progress)
+# The House's hands (0.4.824)
 
-Two things, both unfinished: the House's own verbs (A), and what a story leaves in a reader's hands (B). The full record, the findings and the design are in
-`docs/superpowers/specs/2026-12-20-house-hands-design.md`.
+Two things: the House's own verbs (A), and what a story leaves in a reader's hands (B). A's first four slices are built
+(the ground, furniture, drawers, noise); the new pieces and cover for the bare halls (slices 5 and 6) and more abilities
+wait on the owner's calls. The full record, the findings, the design and those calls are in
+`docs/superpowers/specs/2026-12-20-house-hands-design.md` (section 7).
 
 ## The House's own ground
 
