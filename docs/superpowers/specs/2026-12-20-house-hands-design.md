@@ -18,8 +18,7 @@ it up again without paying for the reading twice. The reading notes and the unfi
 - **Read and written down:** eleven maps of the House as the code has it (about 9,200 lines) and three design drafts,
   each stopped part way. Not done: the reading of stories 75 to 111 for B, any judging between the drafts, a second
   check of the maps.
-- **Cheapest next step:** the held fire door (6.2). It is designed to the number, its test is written, and it makes
-  the owner's own example real.
+- **Since then:** the held fire door (6.2) is built and tested, so the owner's first example is real.
 
 ## 1. What was asked, in the owner's words
 
@@ -255,7 +254,7 @@ ending and looked for again at every login. Spent once, on the House's own groun
 changes, at the moment it changes it. Nothing is said when it is earned. Afterwards it is a sentence in that story's
 line of the account. Nothing here is ever asked from inside a story.
 
-### 6.2 The held door (next to build; designed to the number)
+### 6.2 The held door (built, as below)
 
 Where: the fire-door hall, the one House place where a shut door stands between a reader and something coming.
 

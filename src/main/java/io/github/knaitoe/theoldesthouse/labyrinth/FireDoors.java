@@ -48,6 +48,11 @@ public final class FireDoors {
     public static final int PACE=7,FIRST=2,THROW=6,AWAY=200;
     public static final int SHUT=0,OPENING=1,OPEN=2,AJAR=3;
     public static final int BRACE=60,CHAIR_HOLD=80;
+    /** 0.4.824: ticks a reader who held the trailer door holds a shut one here before what comes gives it up (HouseAbilities.HELD_DOOR). */
+    public static final int GIVES_UP=160;
+    /** Steps what comes takes going back after it gives a door up, before it is gone. */
+    static final int BACK=10;
+    static final String HOLD_HINT="Something is at the door you came through. You have held a door like this before: crouch against it, empty-handed, and face it.";
     public static boolean barricaded(CompoundTag room,int i){return room.getBoolean("Chair"+i);}
     public static int door(int z){for(int i=0;i<DOORS.length;i++)if(DOORS[i]==z)return i;return -1;}
     public static int state(CompoundTag room,int i){return room.getInt("S"+i);}
@@ -55,6 +60,8 @@ public final class FireDoors {
     public static FireDoorBlock.Wedge wedge(CompoundTag room,int i){return FireDoorBlock.Wedge.values()[Math.max(0,Math.min(3,room.getInt("W"+i)))];}
     public static boolean forced(CompoundTag room,int i){return room.getBoolean("C"+i);}
     public static boolean coming(CompoundTag room){return room.getBoolean("FOn");}
+    /** 0.4.824: what came gave a held door up and went back; nothing comes again until the hall is put back. */
+    public static boolean gone(CompoundTag room){return room.getBoolean("FGone");}
     /** Where what comes is, as the hall's z. */
     public static int behind(CompoundTag room){return room.getInt("FZ");}
     public static boolean held(CompoundTag room,UUID reader){return has(room,"Held",reader);}
@@ -293,19 +300,59 @@ public final class FireDoors {
 
     public static void follow(ServerLevel l,BlockPos b,CompoundTag room,List<ServerPlayer> readers){
         if(!coming(room)){
+            if(gone(room))return;
             for(var p:readers)if(z(b,p)<DOORS[FIRST]){room.putBoolean("FOn",true);room.putInt("FZ",0);room.putInt("FT",0);room.putInt("FH",0);break;}
             return;
         }
         int t=room.getInt("FT")+1;if(t<PACE){room.putInt("FT",t);return;}room.putInt("FT",0);
+        if(room.getInt("FBack")>0){back(l,b,room);return;}
         int at=behind(room),next=at-1,k=door(next);
         if(next<=DOORS[DOORS.length-1])return;
         if(k>=0&&state(room,k)!=OPEN){
+            if(shouldered(l,b,room,k,readers))return;
             int h=room.getInt("FH")+PACE;l.playSound(null,at(b,k),SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,SoundSource.HOSTILE,.7F,.5F);
             if(h<HOLD+(barricaded(room,k)?CHAIR_HOLD:0)){room.putInt("FH",h);return;}
             room.putInt("FH",0);open(l,b,room,k,0);
         }
-        room.putInt("FH",0);room.putInt("FZ",next);l.playSound(null,b.getX()+.5,b.getY(),b.getZ()+next+.5,SoundEvents.NETHERITE_BLOCK_STEP,SoundSource.HOSTILE,1.4F,.5F);
+        room.putInt("FH",0);room.remove("FHeld");room.remove("FHolder");room.putInt("FZ",next);l.playSound(null,b.getX()+.5,b.getY(),b.getZ()+next+.5,SoundEvents.NETHERITE_BLOCK_STEP,SoundSource.HOSTILE,1.4F,.5F);
         for(var p:readers){int rz=z(b,p);if(rz<=next&&next-rz<=1)thrown(l,b,room,p);}
+    }
+    /**
+     * 0.4.824, the held door (HouseAbilities.HELD_DOOR; docs/HOUSE_HANDS_0_4_824.md). A reader who held the trailer door against the
+     * Goatman holds a shut door here the same way: crouched against its far face, empty-handed, facing it ({@link #facing}). While
+     * they hold, the door's own count stands still and theirs runs; at {@link #GIVES_UP} what comes gives the door up and goes back
+     * ({@link #back}), everyone in the hall is spared, and the ability is spent. Let go, and the door's count runs on from where it was.
+     * One shoulder at a time: the same holder comes back to their count, another starts from nothing, and two never add up. A reader
+     * who never held the trailer door changes nothing here. The first time such a reader stands beyond a door being hit, they are told.
+     */
+    private static boolean shouldered(ServerLevel l,BlockPos b,CompoundTag room,int k,List<ServerPlayer> readers){
+        int s=state(room,k);if(s!=SHUT&&s!=AJAR)return false;
+        var door=at(b,k);double face=door.getZ()+.5,end=b.getZ()+(k+1<DOORS.length?DOORS[k+1]+.5:FAR);
+        UUID was=room.hasUUID("FHolder")?room.getUUID("FHolder"):null;ServerPlayer holder=null;
+        for(var p:readers){
+            if(p.getZ()>=face||p.getZ()<end||!HouseAbilities.ready(p,HouseAbilities.Ability.HELD_DOOR))continue;
+            if(facing(p,b,k)){if(holder==null||p.getUUID().equals(was))holder=p;}
+            else if(!has(room,"HoldHint",p.getUUID())){add(room,"HoldHint",p.getUUID());p.displayClientMessage(Component.literal(HOLD_HINT),true);}
+        }
+        if(holder==null)return false;
+        int held=(holder.getUUID().equals(was)?room.getInt("FHeld"):0)+PACE;
+        room.putInt("FHeld",held);room.putUUID("FHolder",holder.getUUID());add(room,"HoldHint",holder.getUUID());
+        l.playSound(null,door,SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,SoundSource.HOSTILE,.35F,.45F);
+        if(held==PACE)holder.displayClientMessage(Component.literal("You hold it the way you held the other door."),true);
+        else if(held>=GIVES_UP/2&&held-PACE<GIVES_UP/2)holder.displayClientMessage(Component.literal("It hits again. The door stays where it is."),true);
+        if(held<GIVES_UP)return true;
+        room.remove("FHeld");room.remove("FHolder");
+        if(!HouseAbilities.spend(holder,HouseAbilities.Ability.HELD_DOOR,door))return false;
+        room.putInt("FH",0);room.putInt("FBack",BACK);
+        for(var p:readers)p.displayClientMessage(Component.literal("The blows stop. Steps go back the way they came."),true);
+        return true;
+    }
+    /** What gave a held door up goes back the way it came, a step each {@link #PACE}, fainter each time, and is gone. */
+    private static void back(ServerLevel l,BlockPos b,CompoundTag room){
+        int left=room.getInt("FBack")-1,z=behind(room)+1;
+        if(left<=0||z>=0){room.remove("FBack");room.putBoolean("FOn",false);room.putBoolean("FGone",true);return;}
+        room.putInt("FBack",left);room.putInt("FZ",z);
+        l.playSound(null,b.getX()+.5,b.getY(),b.getZ()+z+.5,SoundEvents.NETHERITE_BLOCK_STEP,SoundSource.HOSTILE,.2F+.1F*left,.5F);
     }
     /** What comes has reached a reader: through the next door ahead with them, and every door behind them shut. */
     public static boolean thrown(ServerLevel l,BlockPos b,CompoundTag room,ServerPlayer p){
@@ -321,7 +368,7 @@ public final class FireDoors {
             if(w!=FireDoorBlock.Wedge.NONE){var c=at(b,j);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,loose(room,j,w)));room.putInt("W"+j,0);room.remove("O"+j);}
             if(state(room,j)!=SHUT||w!=FireDoorBlock.Wedge.NONE)shutWhenClear(l,b,room,j,false);
         }
-        room.putInt("FZ",0);room.putInt("FH",0);room.putInt("FT",0);
+        room.putInt("FZ",0);room.putInt("FH",0);room.putInt("FT",0);room.remove("FHeld");room.remove("FHolder");
         p.displayClientMessage(Component.literal("You are thrown through the door."),true);
         return true;
     }
