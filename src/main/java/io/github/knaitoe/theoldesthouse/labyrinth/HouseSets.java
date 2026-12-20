@@ -198,7 +198,7 @@ public final class HouseSets {
         if(!place.room().isInside(rel))return "outside the room";
         if(!c.floor().contains(foot))return "not on the walked floor";
         switch(piece.kind()){
-            case LOOSE_STONE->{if(!wallStone(own(c,rel)))return "not the hall's own stone";}
+            case LOOSE_STONE->{var st=own(c,rel);if(!wallStone(st)&&!HallFurnitureBlock.is(st,Kind.LOOSE_STONE)&&!HallFurnitureBlock.is(st,Kind.LOOSE_STONE_DRAWN))return "not the hall's own stone";}
             case CISTERN_CHAIN->{var over=foot.relative(face);if(c.floor().contains(over)||!own(c,over).getCollisionShape(l,base.offset(over)).isEmpty())return "not over an open edge";
                 var drop=own(c,over.below());if(!drop.getCollisionShape(l,base.offset(over.below())).isEmpty())return "nothing below the edge for the chain";}
             default->{
