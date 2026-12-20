@@ -103,10 +103,13 @@ public final class OrdinaryHalls {
         var base=LabyrinthPlaces.base(origin,LabyrinthPlace.STACKS_HALL);
         return at.getY()-base.getY()>=2&&p.onGround()&&p.getY()-base.getY()>=.42;
     }
-    /** A basket of folded washing, tried: a soft sound and a line in turn, and nothing comes away. A crouched hand goes to the bottom. */
+    /**
+     * A basket of folded washing, tried: a soft sound and a line in turn, and nothing comes away. A crouched hand goes to the bottom,
+     * on the House's own plain ground only (0.4.824); a copy of a basket in a strip answers it as a basket always has.
+     */
     public static void folded(ServerPlayer p,BlockPos at){
         var counts=TRIED.computeIfAbsent(p.getUUID(),k->new int[6]);
-        if(p.isShiftKeyDown()){
+        if(p.isShiftKeyDown()&&HouseHands.works(p,at)){
             String line=BOTTOM.get(Math.min(counts[5],BOTTOM.size()-1));counts[5]++;
             p.level().playSound(null,at,SoundEvents.WOOL_HIT,SoundSource.BLOCKS,.5F,.75F);
             p.displayClientMessage(Component.literal(line).withStyle(net.minecraft.ChatFormatting.GRAY),true);

@@ -9,6 +9,7 @@ import io.github.knaitoe.theoldesthouse.labyrinth.HallFaceBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.Kind;
 import io.github.knaitoe.theoldesthouse.labyrinth.HouseDrawers;
+import io.github.knaitoe.theoldesthouse.labyrinth.HouseHands;
 import io.github.knaitoe.theoldesthouse.labyrinth.HouseSets;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthBuilder;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
@@ -188,6 +189,53 @@ public final class HouseSetsTests {
     }
     @AfterBatch(batch="house_sets_hands") public static void handsDone(ServerLevel l){close();}
 
+    /** A part answers where it is drawn: the umbrella stand's mouth is reached by aiming at it, from the floor beside it, and the stand stays where it is. */
+    @GameTest(template="empty",batch="house_sets_drawn",timeoutTicks=6000)
+    public static void theUmbrellaStandsMouthAnswersWhereItIsDrawn(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);open=f;
+        each(h,f,List.of(LabyrinthPlace.ALCOVE_HALL),0,place->{},()->{
+            var p=NativeTestPlayers.survival(h,"hall_drawn");f.players.add(p);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            // The alcove hall's umbrella stand, its mouth twelve sixteenths up and the umbrellas standing out of it.
+            var alcove=f.base(LabyrinthPlace.ALCOVE_HALL);var l=f.level(LabyrinthPlace.ALCOVE_HALL);var stand=alcove.offset(4,0,-14);
+            h.assertTrue(HallFurnitureBlock.is(l.getBlockState(stand),Kind.UMBRELLA_STAND)&&l.getBlockState(stand).getValue(HallFurnitureBlock.FACING)==Direction.WEST,"the alcove hall's umbrella stand stands where it was planned, facing west");
+            stand(f,p,LabyrinthPlace.ALCOVE_HALL,3.5,0,-13.5);NativeTestPlayers.messages(p);
+            hand(p,stand,Direction.WEST,.85,false);
+            var said=NativeTestPlayers.messages(p);
+            h.assertTrue(said.contains(HouseDrawers.find(l,stand,"stand").line())&&HallFurnitureBlock.is(l.getBlockState(stand),Kind.UMBRELLA_STAND),"a hand aimed at the stand's mouth reaches into it: "+said);
+            hand(p,stand,Direction.WEST,.3,true);
+            h.assertTrue(NativeTestPlayers.messages(p).stream().noneMatch(m->m.equals(HouseDrawers.find(l,stand,"stand").line())),"low on its side it is only the stand");
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch="house_sets_drawn") public static void drawnDone(ServerLevel l){close();}
+
+    /** A part answers where it is drawn: the pack's pocket is drawn on its flank, low, and answers there; its flap is on its front, high. */
+    @GameTest(template="empty",batch="house_sets_pack",timeoutTicks=6000)
+    public static void thePacksPocketAnswersOnItsFlank(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);open=f;
+        each(h,f,List.of(LabyrinthPlace.STONE_GALLERY),0,place->{},()->{
+            var p=NativeTestPlayers.survival(h,"hall_pack");f.players.add(p);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            // The stone gallery's pack, facing west: its pocket on its north flank.
+            var gallery=f.base(LabyrinthPlace.STONE_GALLERY);var gl=f.level(LabyrinthPlace.STONE_GALLERY);var pack=gallery.offset(3,0,-31);
+            var ps=gl.getBlockState(pack);
+            h.assertTrue(HallFurnitureBlock.is(ps,Kind.PACK_FRAME)&&ps.getValue(HallFurnitureBlock.FACING)==Direction.WEST,"the stone gallery's pack stands where it was planned, facing west");
+            var flank=pack.north();
+            h.assertTrue(gl.getBlockState(flank).getCollisionShape(gl,flank).isEmpty()&&gl.getBlockState(flank.above()).getCollisionShape(gl,flank.above()).isEmpty(),"the floor beside its pocket is open");
+            stand(f,p,LabyrinthPlace.STONE_GALLERY,3.5,0,-31.5);NativeTestPlayers.messages(p);
+            hand(p,pack,Direction.NORTH,.3,false);
+            var said=NativeTestPlayers.messages(p);
+            h.assertTrue(said.stream().anyMatch(m->m.startsWith(HouseDrawers.find(gl,pack,"pocket").line()))&&HallFurnitureBlock.is(gl.getBlockState(pack),Kind.PACK_FRAME),"a hand on the pocket drawn on its flank opens it: "+said);
+            hand(p,pack,Direction.NORTH,.3,true);
+            h.assertTrue(count(p,"lens_cap")==1&&HallFurnitureBlock.is(gl.getBlockState(pack),Kind.PACK_FRAME),"and a crouched hand there takes what is in it, the pack staying where it is");
+            stand(f,p,LabyrinthPlace.STONE_GALLERY,1.5,0,-30.5);NativeTestPlayers.messages(p);
+            hand(p,pack,Direction.WEST,.75,false);
+            said=NativeTestPlayers.messages(p);
+            h.assertTrue(said.stream().anyMatch(m->m.startsWith(HouseDrawers.find(gl,pack,"flap").line())),"its flap answers on its front, high: "+said);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch="house_sets_pack") public static void packDone(ServerLevel l){close();}
+
     /**
      * The stone gallery's slab takes a crouched reader from its open ends: a hand on an end, at its top as well as low, or on its top
      * from the square at its end. A standing hand on its top does nothing of the kind. From under it, its underside answers.
@@ -288,6 +336,20 @@ public final class HouseSetsTests {
             h.assertTrue(NativeTestPlayers.messages(p).contains(OrdinaryHalls.BOTTOM.get(1)),"and again, shortly");
             hand(p,basket,Direction.WEST,.4,false);
             h.assertTrue(NativeTestPlayers.messages(p).contains(OrdinaryHalls.FOLDED.get(1)),"standing again, the folded sheets go on in turn");
+            // Its copy off the House's own ground (in the strip, which the House copies over on every arrival) answers a crouched
+            // hand only as a basket always has, and spends nothing a reader finds at the bottom of the real one.
+            var ll=f.level(LabyrinthPlace.LAUNDRY_HALL);var copy=f.base(LabyrinthPlace.LAUNDRY_HALL).offset(0,0,3);
+            h.assertTrue(HouseHands.plain(ll,copy)==null,"the laundry's strip is not the House's plain ground");
+            ll.setBlock(copy.below(),Blocks.STONE.defaultBlockState(),3);ll.setBlock(copy,ll.getBlockState(basket),3);
+            stand(f,q,LabyrinthPlace.LAUNDRY_HALL,1.5,0,3.5);NativeTestPlayers.messages(q);
+            h.assertTrue(io.github.knaitoe.theoldesthouse.labyrinth.HouseGround.stands(q),"a reader in the strip stands on the House's own ground");
+            hand(q,copy,Direction.EAST,.4,true);
+            var strip=NativeTestPlayers.messages(q);
+            h.assertTrue(strip.contains(OrdinaryHalls.FOLDED.get(0))&&!strip.contains(bottom),"a crouched hand on the copy finds only the folded sheets: "+strip);
+            ll.setBlock(copy,Blocks.AIR.defaultBlockState(),3);
+            stand(f,q,LabyrinthPlace.LAUNDRY_HALL,.5,0,-2.5);NativeTestPlayers.messages(q);
+            hand(q,basket,Direction.WEST,.4,true);
+            h.assertTrue(NativeTestPlayers.messages(q).contains(bottom),"and at the real basket the bottom is told in full");
             // The stacks' upper rows, from the library steps.
             var stacks=f.base(LabyrinthPlace.STACKS_HALL);var sl=f.level(LabyrinthPlace.STACKS_HALL);var steps=stacks.offset(3,0,-13);
             h.assertTrue(HallFurnitureBlock.is(sl.getBlockState(steps),Kind.LIBRARY_STEPS),"the library steps stand where they were planned");

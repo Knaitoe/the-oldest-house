@@ -174,6 +174,57 @@ public final class HouseHandsTests {
         });
     }
 
+    /**
+     * A reader pressed against a small piece stands partly in its cell, and that is no reason it cannot be pushed away or turned. A
+     * turn that would swing it into them does not happen; anybody else in its cell, and the reader standing up on it, still stop it.
+     */
+    @GameTest(template="empty",batch="house_hands_pressed",timeoutTicks=300)
+    public static void aReaderPressedAgainstAPieceStillMovesIt(GameTestHelper h){
+        var f=fixture(h);var b=f.base(HALL);
+        hold(h,f,()->{
+            ground(f,-7,-1,-15,-5,cells(-6,-2,-14,-6));
+            var stand=b.offset(-4,0,-10);var pushed=stand.south();
+            f.in.setBlock(stand,HallFurnitureBlock.state(HallFurnitureBlock.Kind.UMBRELLA_STAND,Direction.NORTH,0),3);
+            for(var q:new BlockPos[]{stand,pushed,pushed.west()})h.assertTrue(!HouseHands.kept(f.in,q),"open floor is not kept: "+q);
+            // Against its north side: the stand's body begins 9/16 into its cell, so the reader's toes are in it.
+            var p=reader(h,f,"pressed_reader",-3.5,-10+9/16.-.3);
+            h.assertTrue(p.getBoundingBox().intersects(new AABB(stand)),"the reader stands partly in the stand's cell");
+            NativeTestPlayers.messages(p);
+            hand(p,stand,Direction.NORTH,.2,true);
+            h.assertTrue(f.in.isEmptyBlock(stand)&&HallFurnitureBlock.is(f.in.getBlockState(pushed),HallFurnitureBlock.Kind.UMBRELLA_STAND),
+                    "pressed against it, a low crouched grip still pushes it away: "+NativeTestPlayers.messages(p));
+            // A turn that would swing its body into the reader does not happen.
+            stand(f,p,-3.5,-9+9/16.-.3);NativeTestPlayers.messages(p);
+            hand(p,pushed,Direction.NORTH,.55,true);
+            h.assertTrue(f.in.getBlockState(pushed).getValue(HallFurnitureBlock.FACING)==Direction.NORTH,"it is not turned into the reader pressed against it");
+            var told=NativeTestPlayers.messages(p);
+            h.assertTrue(told.contains(DomesticChairs.NO_TURN),"and they are told there is no room to turn it: "+told);
+            // Against its east side, a turn swings it clear of them.
+            stand(f,p,-4+11/16.+.3,-8.5);NativeTestPlayers.messages(p);
+            h.assertTrue(p.getBoundingBox().intersects(new AABB(pushed)),"the reader stands partly in the stand's cell");
+            hand(p,pushed,Direction.EAST,.55,true);
+            h.assertTrue(f.in.getBlockState(pushed).getValue(HallFurnitureBlock.FACING)==Direction.EAST,"pressed against it, a crouched grip on its body, above the push, still turns it: "+NativeTestPlayers.messages(p));
+            // Somebody else in its cell stops it.
+            var peer=reader(h,f,"pressed_peer",-3.75,-9+11/16.+.3);
+            h.assertTrue(peer.getBoundingBox().intersects(new AABB(pushed)),"another reader stands partly in its cell");
+            stand(f,p,-2.5,-8.5);NativeTestPlayers.messages(p);
+            hand(p,pushed,Direction.EAST,.2,true);
+            h.assertTrue(HallFurnitureBlock.is(f.in.getBlockState(pushed),HallFurnitureBlock.Kind.UMBRELLA_STAND)&&f.in.isEmptyBlock(pushed.west()),"somebody else in its cell keeps it where it is");
+            h.assertTrue(NativeTestPlayers.messages(p).contains(DomesticChairs.IN_THE_WAY),"and the reader is told something is in the way");
+            stand(f,peer,-5.5,-13.5);
+            hand(p,pushed,Direction.EAST,.2,true);
+            h.assertTrue(f.in.isEmptyBlock(pushed)&&HallFurnitureBlock.is(f.in.getBlockState(pushed.west()),HallFurnitureBlock.Kind.UMBRELLA_STAND),"with them gone, it goes");
+            // Up on a low piece, a reader does not push it out from under themselves.
+            var bench=b.offset(-5,0,-13);
+            f.in.setBlock(bench,HallFurnitureBlock.state(HallFurnitureBlock.Kind.SHOE_BENCH,Direction.NORTH,0),3);
+            stand(f,p,-4.5,-12.4);p.teleportTo(p.getX(),b.getY()+.5,p.getZ());p.setOnGround(true);NativeTestPlayers.messages(p);
+            hand(p,bench,Direction.EAST,.2,true);
+            h.assertTrue(HallFurnitureBlock.is(f.in.getBlockState(bench),HallFurnitureBlock.Kind.SHOE_BENCH),"a reader standing on the bench does not push it out from under themselves");
+            h.assertTrue(NativeTestPlayers.messages(p).contains(DomesticChairs.IN_THE_WAY),"they are told something is in the way");
+        });
+    }
+    @AfterBatch(batch="house_hands_pressed") public static void done2(ServerLevel l){close();}
+
     private static final class FurnitureCheck{
         static boolean table(BlockState s){return s.getBlock() instanceof HouseholdFurnitureBlock&&s.getValue(HouseholdFurnitureBlock.KIND)==HouseholdFurnitureBlock.Kind.FORMICA_TABLE;}
     }

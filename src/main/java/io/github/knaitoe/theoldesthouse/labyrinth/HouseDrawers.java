@@ -321,12 +321,15 @@ public final class HouseDrawers {
             case HALL_TABLE->face==front&&y>=11/16.&&y<14/16.?"drawer":face==Direction.DOWN&&HallWalkers.lying(p)?"under":null;
             case SLAB->face==Direction.DOWN&&HallWalkers.lying(p)?"under":null;
             case SHOE_BENCH->face==front?"lid":null;
-            case UMBRELLA_STAND->face==Direction.UP?"stand":null;
+            // The mouth is drawn twelve sixteenths up, under the umbrellas standing out of it: a hand aimed at it meets the outline's
+            // side there, or its top.
+            case UMBRELLA_STAND->face==Direction.UP||y>=11/16.?"stand":null;
             case COAT_HOOKS->face==front?(y>=11/16.&&HouseSets.shelf(place)?"shelf":"pocket"):null;
             case HALL_CABINET->face==front?"lower":null;
             case HALL_CABINET_TOP->face==Direction.UP?"top":face==front?"upper":null;
             case SUPPLY_CRATE->face==Direction.UP?"lid":null;
-            case PACK_FRAME->face==front?(y>=.5?"flap":"pocket"):null;
+            // The flap hangs over the front, high; the pocket is drawn on the right flank, low. The plain canvas under the flap is the pack.
+            case PACK_FRAME->face==front&&y>=7/16.?"flap":face==front.getClockWise()&&y<9/16.?"pocket":null;
             case CISTERN_CHAIN->"pull";
             case LOOSE_STONE,LOOSE_STONE_DRAWN->face==front?"behind":null;
             default->null;

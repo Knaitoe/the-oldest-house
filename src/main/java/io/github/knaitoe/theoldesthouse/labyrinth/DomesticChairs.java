@@ -7,6 +7,8 @@ import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
@@ -18,6 +20,8 @@ public final class DomesticChairs {
     public static final String HINT="It is light enough to drag. A hand on it brings it toward you. Crouched, a low grip pushes it away and a grip on the back turns it.",
         HINT_TABLE="There is room under a table for someone crouched at its edge. The furniture round it can be dragged.";
     /** 0.4.824, the halls' own pieces: told once, by what the hand found; a piece that stays put says so. */
+    /** 0.4.824: what a reader is told when a piece will not move for somebody, or will not turn without swinging into somebody. */
+    public static final String IN_THE_WAY="Something's in the way.",NO_TURN="There's no room to turn it.";
     public static final String LIGHT="It is light enough to drag.",HEAVY="It is heavy, but it moves.",
         UNDER="There is room under a table for someone crouched at its edge.",UNDER_SLAB="There is room under the slab for someone crouched at its edge.",
         STAYS="It does not move for one pair of hands.";
@@ -148,18 +152,34 @@ public final class DomesticChairs {
     private static void turnTall(ServerPlayer p,BlockPos foot){
         var l=p.serverLevel();var s=l.getBlockState(foot);var top=l.getBlockState(foot.above());
         if(!HallFurnitureBlock.is(s,HallFurnitureBlock.Kind.PORTER_CHAIR)||!HallFurnitureBlock.is(top,HallFurnitureBlock.Kind.PORTER_CHAIR_TOP))return;
-        if(TraceRooms.seated(l,foot)||Occupancy.anyone(l,foot)||Occupancy.anyone(l,foot.above())){PuzzleRooms.say(p,"Something's in the way.");return;}
+        if(TraceRooms.seated(l,foot)||inTheWay(l,foot,s,p)||inTheWay(l,foot.above(),top,p)){PuzzleRooms.say(p,IN_THE_WAY);return;}
         var facing=s.getValue(HallFurnitureBlock.FACING);
         for(int i=0;i<3;i++){
             facing=facing.getClockWise();var front=foot.relative(facing);
             if(!open(l,front)||!open(l,front.above()))continue;
+            var turned=s.setValue(HallFurnitureBlock.FACING,facing);var turnedTop=top.setValue(HallFurnitureBlock.FACING,facing);
+            // Never swung into a reader standing against it.
+            if(Occupancy.traps(l,foot,turned)||Occupancy.traps(l,foot.above(),turnedTop))continue;
             int flags=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
-            l.setBlock(foot,s.setValue(HallFurnitureBlock.FACING,facing),flags);l.setBlock(foot.above(),top.setValue(HallFurnitureBlock.FACING,facing),flags);
+            l.setBlock(foot,turned,flags);l.setBlock(foot.above(),turnedTop,flags);
+            // Turned where it stands, it is quiet, as every turn is: nobody in the halls hears it.
             l.playSound(null,foot,SoundEvents.WOOD_HIT,SoundSource.BLOCKS,.9F,.5F);
-            HouseCarry.scrape(p,foot,true);
             return;
         }
-        PuzzleRooms.say(p,"There's no room to turn it.");
+        PuzzleRooms.say(p,NO_TURN);
+    }
+    /**
+     * 0.4.824: whether a piece's cell keeps it where it is. Anybody else in the cell does, as before. The reader moving it does only
+     * from on top of it or under it: a reader pressed against a small piece stands partly in its cell, beside its body, and a piece
+     * pushed or dragged away from them cannot close on them (a turn is asked separately, against its turned body).
+     */
+    private static boolean inTheWay(ServerLevel l,BlockPos at,BlockState s,ServerPlayer p){
+        var cell=new AABB(at);
+        if(!l.getEntitiesOfClass(LivingEntity.class,cell,e->e!=p&&e.isAlive()&&!e.isSpectator()&&!(e instanceof ArmorStand)).isEmpty())return true;
+        var body=p.getBoundingBox();if(!body.intersects(cell.expandTowards(0,.01,0)))return false;
+        for(var box:s.getCollisionShape(l,at).toAabbs()){var b=box.move(at);
+            if(b.minX+1e-3<body.maxX&&b.maxX-1e-3>body.minX&&b.minZ+1e-3<body.maxZ&&b.maxZ-1e-3>body.minZ)return true;}
+        return false;
     }
     private static boolean open(ServerLevel l,BlockPos at){return l.hasChunkAt(at)&&l.getBlockState(at).getCollisionShape(l,at).isEmpty();}
     /** A cell a piece may stand under or be moved under: air, or a hall's coats on their hooks, which nothing walks into. */
@@ -195,8 +215,8 @@ public final class DomesticChairs {
      */
     private static BlockState move(ServerPlayer p,BlockPos at,BlockState s,boolean table,boolean push,boolean turn,Predicate<BlockPos> in,Predicate<BlockPos> allowed,BlockPos[] moved){
         var l=p.serverLevel();
-        if(TraceRooms.seated(l,at)||Occupancy.anyone(l,at)||!headroom(l,at.above())){
-            PuzzleRooms.say(p,"Something's in the way.");return null;
+        if(TraceRooms.seated(l,at)||inTheWay(l,at,s,p)||!headroom(l,at.above())){
+            PuzzleRooms.say(p,IN_THE_WAY);return null;
         }
         double dx=p.getX()-at.getX()-.5,dz=p.getZ()-at.getZ()-.5;
         var dir=Math.abs(dx)>=Math.abs(dz)?(dx>0?Direction.EAST:Direction.WEST):(dz>0?Direction.SOUTH:Direction.NORTH);
@@ -206,6 +226,8 @@ public final class DomesticChairs {
             PuzzleRooms.say(p,"There's no room to move it that way.");return null;
         }
         var next=turn?s.setValue(HorizontalDirectionalBlock.FACING,s.getValue(HorizontalDirectionalBlock.FACING).getClockWise()):s;
+        // A turn that would swing the piece into somebody standing against it, the reader turning it included, does not happen.
+        if(turn&&Occupancy.traps(l,at,next)){PuzzleRooms.say(p,NO_TURN);return null;}
         int flags=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
         if(!l.setBlock(to,next,flags))return null;
         if(!turn&&!l.setBlock(at,Blocks.AIR.defaultBlockState(),flags)){

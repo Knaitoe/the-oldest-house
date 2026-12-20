@@ -40,6 +40,7 @@ public final class HouseNoiseTests {
     @AfterBatch(batch="house_noise_drawer") public static void done1(ServerLevel l){close();}
     @AfterBatch(batch="house_noise_knock") public static void done2(ServerLevel l){close();}
     @AfterBatch(batch="house_noise_underfoot") public static void done3(ServerLevel l){close();}
+    @AfterBatch(batch="house_noise_turn") public static void done4(ServerLevel l){close();}
 
     private static void deep(LiteraryTests.Fixture f,ServerPlayer p){
         for(int i=0;i<12;i++)f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(io.github.knaitoe.theoldesthouse.house.HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));
@@ -103,6 +104,26 @@ public final class HouseNoiseTests {
             h.assertTrue(HallWalkers.noise(HALL)==null,"eased open, crouched, it is not heard");
             p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,hit);
             h.assertTrue(HallWalkers.noise(HALL)!=null,"yanked open, it is");
+        });
+    }
+
+    /** The porter's chair turned where it stands is quiet, as every turn is: nobody in the hall hears it. */
+    @GameTest(template="empty",batch="house_noise_turn",timeoutTicks=600)
+    public static void thePortersChairTurnsQuietly(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,false,()->{
+            var chair=f.base(HALL).offset(-6,0,-20);var front=chair.south();
+            // Room for its open front to come round to the south.
+            f.in.setBlock(front.below(),Blocks.STONE.defaultBlockState(),3);f.in.setBlock(front,Blocks.AIR.defaultBlockState(),3);f.in.setBlock(front.above(),Blocks.AIR.defaultBlockState(),3);
+            f.in.setBlock(chair,HallFurnitureBlock.state(HallFurnitureBlock.Kind.PORTER_CHAIR,Direction.EAST,0),3);
+            f.in.setBlock(chair.above(),HallFurnitureBlock.state(HallFurnitureBlock.Kind.PORTER_CHAIR_TOP,Direction.EAST,0),3);
+            var p=reader(h,f,"noise_turn",-4.5,-19.5);box(f,p,Direction.WEST);
+            var a=holloway(h,f,p,.5,-19.5);
+            h.assertTrue(!a.hasLineOfSight(p),"the reader is out of his sight");
+            var hit=new BlockHitResult(Vec3.atBottomCenterOf(chair).add(.5,.5,0),Direction.EAST,chair,false);
+            p.setShiftKeyDown(true);p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,hit);p.setShiftKeyDown(false);
+            h.assertTrue(f.in.getBlockState(chair).getValue(HallFurnitureBlock.FACING)==Direction.SOUTH,"a crouched hand turns the chair where it stands: "+NativeTestPlayers.messages(p));
+            h.assertTrue(HallWalkers.noise(HALL)==null,"and turning it is not heard");
         });
     }
 
