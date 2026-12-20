@@ -39,7 +39,7 @@ public final class HollowayHalls {
         var inSight=new ArrayList<ServerPlayer>();
         for(var p:readers){var u=p.getUUID();
             if(!sees(a,w,p,data))continue;
-            inSight.add(p);
+            inSight.add(p);w.sawAt.put(u,now);w.lastAt=p.position();
             if(w.seen.contains(u))continue;
             // Come up close behind him while he was busy with a door or with someone else: he turns on them.
             boolean busy=!w.seen.isEmpty()||now-w.born>20;
@@ -48,11 +48,16 @@ public final class HollowayHalls {
             if(busy&&behind(a,p)&&p.distanceToSqr(a)<=near*near&&HollowayStanding.note(w,data,u,Kind.BEHIND))a.say(who(data,p),HollowayHallTexts.BEHIND);
             greet(a,w,p,data);
         }
-        ServerPlayer watching=null;
-        for(var p:readers)if(w.seen.contains(p.getUUID())&&(watching==null||p.distanceToSqr(a)<watching.distanceToSqr(a)))watching=p;
-        if(watching==null){patrol(l,a,w,now);return;}
+        // 0.4.824, design 7.4: he watches only who he can see. One who has gone behind a shut door, a hood or the stone is not
+        // watched, counted or aimed at; he stands with the crossbow on where he last had them, and in the end he backs out.
+        if(inSight.isEmpty()){
+            if(w.seen.isEmpty()||w.lastAt==null){patrol(l,a,w,now);return;}
+            a.gesture(AIM);Truant.face(a,w.lastAt.add(0,1.5,0));
+            if(done(w,data,readers,now)&&now-w.stageAt>60)HallWalkers.leave(l,a,w,readers);
+            return;
+        }
         // Seen: he faces them from now on.
-        HallWalkers.faceNearest(a,readers.stream().filter(p->w.seen.contains(p.getUUID())).toList());
+        HallWalkers.faceNearest(a,inSight);
         // A bad reader in his sight: the crossbow is on them, everyone seen with them is marked for it, and nobody is told anything.
         ServerPlayer bad=null;
         for(var p:inSight)if(HollowayStanding.bad(HollowayStanding.standing(w,data,p.getUUID()))&&(bad==null||p.distanceToSqr(a)<bad.distanceToSqr(a)))bad=p;
@@ -67,8 +72,8 @@ public final class HollowayHalls {
                 HallWalkers.leave(l,a,w,readers);}
             return;}
         boolean aim=false;
-        for(var p:readers){var u=p.getUUID();
-            if(!w.seen.contains(u)||w.warned.contains(u))continue;
+        for(var p:inSight){var u=p.getUUID();
+            if(w.warned.contains(u))continue;
             int standing=HollowayStanding.standing(w,data,u);if(HollowayStanding.bad(standing))continue;
             var tier=HollowayStanding.tier(standing);int depth=data.returnDepth(u);
             // Far down, or not trusted as far as plain, the crossbow stays up until he has seen their hands long enough.
@@ -80,16 +85,31 @@ public final class HollowayHalls {
                     else if(w.pushes.get(u)>HollowayStanding.fuse(depth)){HallWalkers.leave(l,a,w,readers);return;}
                 }}}
         a.gesture(aim?AIM:0);
-        // Everyone he has seen has been told what he had to tell, or will not be: he backs out.
-        boolean done=true;for(var p:readers)if(!w.warned.contains(p.getUUID())&&!HollowayStanding.bad(HollowayStanding.standing(w,data,p.getUUID())))done=false;
-        if(done&&now-w.stageAt>60)HallWalkers.leave(l,a,w,readers);
+        // Everyone he has seen has been told what he had to tell, or will not be, or has gone from his sight: he backs out.
+        if(done(w,data,readers,now)&&now-w.stageAt>60)HallWalkers.leave(l,a,w,readers);
+    }
+    /** How long a reader he has seen must be out of his sight before he stops waiting for them. */
+    public static final int LOST=100;
+    /**
+     * Whether he is through here: every reader in the corridor has been told what he had to tell, or will not be, or he has not
+     * had them in his sight for a while (never, or not for {@link #LOST} ticks).
+     */
+    static boolean done(HallWalkers.Walk w,LabyrinthData data,List<ServerPlayer> readers,long now){
+        for(var p:readers){var u=p.getUUID();
+            if(w.warned.contains(u)||HollowayStanding.bad(HollowayStanding.standing(w,data,u)))continue;
+            var at=w.sawAt.get(u);if(at==null||now-at>LOST)continue;
+            return false;}
+        return true;
     }
     /** How near another reader has to be to a bad one to be seen with them. */
     static final double COMPANY=8;
-    /** Whether he sees a reader now: as far off as their standing and depth say, and nothing between them. */
+    /**
+     * Whether he sees a reader now: as far off as their standing and depth say, and nothing between them (a shut cupboard door, a
+     * porter's hood and the stone of a niche are something), and not lying hidden where he has not yet seen them.
+     */
     static boolean sees(LiteraryActor a,HallWalkers.Walk w,ServerPlayer p,LabyrinthData data){
         var u=p.getUUID();double far=HollowayStanding.sight(data.returnDepth(u),HollowayStanding.tier(HollowayStanding.standing(w,data,u)));
-        return p.distanceToSqr(a)<=far*far&&p.hasLineOfSight(a);
+        return p.distanceToSqr(a)<=far*far&&HallWalkers.sees(a,w,p);
     }
     /** Whether a reader is behind him: on the far side of the way he is facing. */
     static boolean behind(LiteraryActor a,ServerPlayer p){
@@ -199,7 +219,7 @@ public final class HollowayHalls {
     /** Backing out, and a reader he can see keeps on his heels: once a walk, he tells them to stop. */
     static void followed(LiteraryActor a,HallWalkers.Walk w,List<ServerPlayer> readers,long now){
         if(now-w.leavingAt<=20)return;var data=LabyrinthData.get(a.getServer());
-        for(var p:readers)if(w.seen.contains(p.getUUID())&&p.distanceToSqr(a)<=9&&p.hasLineOfSight(a)&&HollowayStanding.note(w,data,p.getUUID(),Kind.FOLLOWED))a.say(who(data,p),HollowayHallTexts.FOLLOW);
+        for(var p:readers)if(w.seen.contains(p.getUUID())&&p.distanceToSqr(a)<=9&&HallWalkers.sees(a,w,p)&&HollowayStanding.note(w,data,p.getUUID(),Kind.FOLLOWED))a.say(who(data,p),HollowayHallTexts.FOLLOW);
     }
     /** Far down, a hostile reader too close: the bolt is not wide this time. */
     static void wound(LiteraryActor a,ServerPlayer p,LabyrinthData data){

@@ -65,7 +65,7 @@ public final class HouseHands {
     /**
      * Whether a cell is kept clear of anything a hand moves: within two steps of a door (where the men in the halls stand, and where
      * a reader coming back through it is set down without looking), or on the way in from a place's entry, where arrivals are set
-     * down the same way.
+     * down the same way, or within two steps of a hall's cupboard or niche.
      */
     public static boolean kept(ServerLevel level, BlockPos pos) {
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
@@ -86,7 +86,9 @@ public final class HouseHands {
             var d = door.rel();
             if (Math.abs(d.getY() - rel.getY()) <= 1 && Math.abs(d.getX() - rel.getX()) + Math.abs(d.getZ() - rel.getZ()) <= 2) return true;
         }
-        return false;
+        // 0.4.824: a hall's cut (a cupboard or a stone niche) and the two steps in front of it, so nobody is walled into one.
+        var cut = HouseSets.recess(place);
+        return cut != null && Math.abs(cut.rel().getY() - rel.getY()) <= 1 && HouseSets.manhattan(cut.rel(), rel) <= 2;
     }
 
     // ------------------------------------------------------------------ told once

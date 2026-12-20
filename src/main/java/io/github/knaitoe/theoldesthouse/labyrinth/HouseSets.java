@@ -20,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -70,15 +71,15 @@ public final class HouseSets {
         put(LabyrinthPlace.CROSS_HALL,p(Kind.UMBRELLA_STAND,3,0,-12,W));
         // The domestic halls: what a hall of a home holds on the way in. Two pushes bring a bench under a hat shelf.
         put(LabyrinthPlace.ALCOVE_HALL,p(Kind.COAT_HOOKS,4,1,-17,W),p(Kind.SHOE_BENCH,4,0,-19,W),p(Kind.UMBRELLA_STAND,4,0,-14,W),p(Kind.HALL_TABLE,-3,0,-31,E));
-        put(LabyrinthPlace.OFFSET_HALL,p(Kind.HALL_TABLE,8,0,-25,W));
+        put(LabyrinthPlace.OFFSET_HALL,p(Kind.HALL_TABLE,8,0,-25,W),p(Kind.PORTER_CHAIR,3,0,-33,E));
         // The landing's arrivals stand along its west wall, with the cabinet, so the one bench reaches both high shelves.
         put(LabyrinthPlace.SERVICE_LANDING,p(Kind.HALL_CABINET,-8,0,-11,E),p(Kind.SHOE_BENCH,-8,0,-13,E),p(Kind.COAT_HOOKS,-8,1,-19,E),p(Kind.UMBRELLA_STAND,-8,0,-21,E));
         put(LabyrinthPlace.JOGGED_HALL,p(Kind.HALL_TABLE,3,0,-29,W));
         // The coats face a reader arriving at the fork: pockets only.
-        put(LabyrinthPlace.FORKED_HALL,p(Kind.COAT_HOOKS,0,1,-19,S));
-        put(LabyrinthPlace.PILLAR_HALL,p(Kind.HALL_TABLE,-2,0,-12,E));
+        put(LabyrinthPlace.FORKED_HALL,p(Kind.COAT_HOOKS,0,1,-19,S),p(Kind.PORTER_CHAIR,-11,0,-24,E));
+        put(LabyrinthPlace.PILLAR_HALL,p(Kind.HALL_TABLE,-2,0,-12,E),p(Kind.PORTER_CHAIR,2,0,-30,W));
         put(LabyrinthPlace.ZIGZAG_HALL,p(Kind.HALL_TABLE,9,0,-21,W));
-        put(LabyrinthPlace.VAULTED_HALL,p(Kind.COAT_HOOKS,3,1,-31,W),p(Kind.SHOE_BENCH,3,0,-33,W),p(Kind.UMBRELLA_STAND,3,0,-29,W),p(Kind.HALL_TABLE,-3,0,-34,E));
+        put(LabyrinthPlace.VAULTED_HALL,p(Kind.COAT_HOOKS,3,1,-31,W),p(Kind.SHOE_BENCH,3,0,-33,W),p(Kind.UMBRELLA_STAND,3,0,-29,W),p(Kind.HALL_TABLE,-3,0,-34,E),p(Kind.PORTER_CHAIR,-3,0,-14,E));
         // The stone halls: only what the stone has, and one cache of what somebody carried in and left.
         put(LabyrinthPlace.STONE_LANDING,p(Kind.SUPPLY_CRATE,10,0,-9,W),p(Kind.PACK_FRAME,9,0,-8,N),p(Kind.LOOSE_STONE,-11,1,-10,E),p(Kind.SLAB,-10,0,-20,E));
         put(LabyrinthPlace.STONE_ARCADE,p(Kind.SUPPLY_CRATE,4,0,-17,W),p(Kind.PACK_FRAME,-4,0,-33,E),p(Kind.LOOSE_STONE,5,1,-26,W),p(Kind.SLAB,-4,0,-10,E));
@@ -96,14 +97,51 @@ public final class HouseSets {
         put(LabyrinthPlace.BACK_STAIR,p(Kind.COAT_HOOKS,-2,1,-10,E));
         put(LabyrinthPlace.CROSSED_GALLERIES,p(Kind.LOOSE_STONE,-3,1,-21,E),p(Kind.SLAB,2,0,-24,W));
         put(LabyrinthPlace.THREE_VAULTS,p(Kind.LOOSE_STONE,-7,1,-8,E),p(Kind.SLAB,6,0,-10,W),p(Kind.SUPPLY_CRATE,6,0,-24,W));
-        put(LabyrinthPlace.DIVIDING_WALL,p(Kind.COAT_HOOKS,-10,1,-14,E),p(Kind.SHOE_BENCH,-10,0,-16,E),p(Kind.UMBRELLA_STAND,-10,0,-12,E));
+        put(LabyrinthPlace.DIVIDING_WALL,p(Kind.COAT_HOOKS,-10,1,-14,E),p(Kind.SHOE_BENCH,-10,0,-16,E),p(Kind.UMBRELLA_STAND,-10,0,-12,E),p(Kind.PORTER_CHAIR,10,0,-30,W));
         put(LabyrinthPlace.LOW_LINTELS,p(Kind.COAT_HOOKS,-7,1,-17,E));
     }
+    // ------------------------------------------------------------------ cuts in a hall's own wall (slice 6: cover for everyone)
+    /** A cut in the wall: a linen cupboard behind its own door in a domestic hall; a bare niche in a stone one (design 7.4). */
+    public enum Cut{CUPBOARD,NICHE}
+    /** A cut one cell wide and two high into a hall's own wall: its lower cell, and the way from the hall into it. */
+    public record Recess(Cut cut,BlockPos rel,Direction facing){
+        /** The hall's cell in front of it, where a reader steps in from. */
+        public BlockPos front(){return rel.relative(facing.getOpposite());}
+        @Override public String toString(){return cut.name()+" at "+rel.toShortString()+" facing "+facing.getName();}
+    }
+    private static final Map<LabyrinthPlace,Recess> RECESSES=new EnumMap<>(LabyrinthPlace.class);
+    private static void cut(LabyrinthPlace place,Cut cut,int x,int y,int z,Direction facing){RECESSES.put(place,new Recess(cut,new BlockPos(x,y,z),facing));}
+    static{
+        var N=Direction.NORTH;var E=Direction.EAST;var W=Direction.WEST;
+        // A linen cupboard in eight domestic halls, along a straight run of wall, away from the hall's own pieces: room for one
+        // reader standing, behind a door that shuts (design 7.4).
+        cut(LabyrinthPlace.STRAIGHT_HALL,Cut.CUPBOARD,-2,0,-28,W);
+        cut(LabyrinthPlace.BENT_HALL,Cut.CUPBOARD,-2,0,-12,W);
+        cut(LabyrinthPlace.CROSS_HALL,Cut.CUPBOARD,-2,0,-25,W);
+        cut(LabyrinthPlace.ALCOVE_HALL,Cut.CUPBOARD,2,0,-25,E);
+        cut(LabyrinthPlace.SERVICE_LANDING,Cut.CUPBOARD,9,0,-19,E);
+        cut(LabyrinthPlace.JOGGED_HALL,Cut.CUPBOARD,-2,0,-20,W);
+        cut(LabyrinthPlace.ZIGZAG_HALL,Cut.CUPBOARD,2,0,-36,E);
+        cut(LabyrinthPlace.PARALLEL_PASSAGE,Cut.CUPBOARD,4,0,-28,E);
+        // A niche in every stone hall: one cell deep, two high, no door. Out of every line along the hall, in plain sight of
+        // anyone who walks past it.
+        cut(LabyrinthPlace.STONE_LANDING,Cut.NICHE,11,0,-21,E);
+        cut(LabyrinthPlace.STONE_ARCADE,Cut.NICHE,-5,0,-18,W);
+        cut(LabyrinthPlace.STONE_GALLERY,Cut.NICHE,4,0,-18,E);
+        cut(LabyrinthPlace.STONE_CROSSING,Cut.NICHE,6,0,-18,N);
+        cut(LabyrinthPlace.STONE_BEND,Cut.NICHE,-3,0,-10,W);
+        cut(LabyrinthPlace.STONE_DESCENT,Cut.NICHE,3,-4,-17,E);
+        cut(LabyrinthPlace.CROSSED_GALLERIES,Cut.NICHE,3,0,-9,E);
+        cut(LabyrinthPlace.THREE_VAULTS,Cut.NICHE,-7,0,-30,W);
+    }
+    /** A place's cut, if it has one: one at most. */
+    public static @Nullable Recess recess(LabyrinthPlace place){return RECESSES.get(place);}
     /** The piece a top half belongs to. */
     public static Kind lower(Kind k){return k==Kind.HALL_CABINET_TOP?Kind.HALL_CABINET:k==Kind.PORTER_CHAIR_TOP?Kind.PORTER_CHAIR:k;}
     /** A place's pieces, in their order (the order is each piece's SET). */
     public static List<Piece> plan(LabyrinthPlace place){return PLANS.getOrDefault(place,List.of());}
-    public static Set<LabyrinthPlace> places(){return PLANS.keySet();}
+    /** Every place with pieces or a cut. */
+    public static Set<LabyrinthPlace> places(){var out=EnumSet.noneOf(LabyrinthPlace.class);out.addAll(PLANS.keySet());out.addAll(RECESSES.keySet());return out;}
     /** Whether a piece has a high shelf a reader must stand on something to reach: the cabinet's top; the coats' hat shelf, where the hall's coats have one. */
     public static boolean high(LabyrinthPlace place,Piece q){return q.kind()==Kind.HALL_CABINET||q.kind()==Kind.COAT_HOOKS&&shelf(place);}
     /**
@@ -116,8 +154,31 @@ public final class HouseSets {
     private static final int FLAGS=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
     /** As the builder finishes a place: every piece whose cells are as the plan expects. Returns how many stand. */
     public static int fresh(ServerLevel l,BlockPos base,LabyrinthPlace place){
+        var r=recess(place);if(r!=null&&fits(l,base,place,r))carve(l,base,r);
         int n=0;for(var piece:plan(place))if(fits(l,base,piece)){set(l,base,piece);n++;}
         return n;
+    }
+    /** Whether a cut's two cells are still the builder's own wall, closed round, with a floor under them and the hall open in front. */
+    public static boolean fits(ServerLevel l,BlockPos base,LabyrinthPlace place,Recess r){
+        for(var q:shell(r))if(!place.room().isInside(q)||!solid(l,base.offset(q)))return false;
+        var at=base.offset(r.rel());var front=base.offset(r.front());
+        return place.room().isInside(r.rel().above())&&solid(l,at)&&solid(l,at.above())&&free(l,front)&&free(l,front.above());
+    }
+    /** What closes a cut round: the floor under it, the cell over it, the two behind it and the two at either side. */
+    private static List<BlockPos> shell(Recess r){
+        var rel=r.rel();var f=r.facing();var cw=f.getClockWise();var ccw=f.getCounterClockWise();
+        return List.of(rel.below(),rel.above(2),rel.relative(f),rel.above().relative(f),rel.relative(cw),rel.above().relative(cw),rel.relative(ccw),rel.above().relative(ccw));
+    }
+    /** The cupboard's door, shut, its front flush with the hall wall; or the niche's two cells emptied. */
+    private static void carve(ServerLevel l,BlockPos base,Recess r){
+        var at=base.offset(r.rel());
+        if(r.cut()==Cut.CUPBOARD){LabyrinthBuilder.placeDoor(l,at,r.facing(),OrdinaryHallRegistry.CUPBOARD_DOOR.get());return;}
+        l.setBlock(at,Blocks.AIR.defaultBlockState(),FLAGS);l.setBlock(at.above(),Blocks.AIR.defaultBlockState(),FLAGS);
+    }
+    /** A whole block that hides what is behind it: not glass, a window, a door, a hatch or a piece. */
+    private static boolean solid(ServerLevel l,BlockPos at){
+        var s=l.getBlockState(at);
+        return s.isCollisionShapeFullBlock(l,at)&&s.canOcclude()&&!(s.getBlock() instanceof DoorBlock)&&!(s.getBlock() instanceof TrapDoorBlock)&&!s.hasBlockEntity()&&!HallFurnitureBlock.is(s);
     }
     /** Whether the cells a piece takes are as the builder left them for it. */
     public static boolean fits(ServerLevel l,BlockPos base,Piece piece){
@@ -146,7 +207,7 @@ public final class HouseSets {
         var origin=HouseSavedData.get(s).houseOrigin();var d=LabyrinthData.get(s);if(origin==null||!origin.equals(d.builtOrigin()))return;
         var l=s.getLevel(HouseDimensions.INTERIOR);if(l==null)return;
         var state=d.state(STATE);
-        for(var place:PLANS.keySet()){
+        for(var place:places()){
             if(state.getBoolean(place.id())||d.door(place.entryDoorId())==null||!LabyrinthBuilder.isPlaceReady(d,place))continue;
             var b=LabyrinthPlaces.base(origin,place);if(b==null||!SceneVacancy.ready(l,HallChanges.area(b,place),48))continue;
             fresh(l,b,place);
@@ -233,10 +294,25 @@ public final class HouseSets {
     /** A cell the builder left empty, or one of the plan's own pieces. */
     private static boolean clear(Survey c,BlockPos rel){var s=own(c,rel);return s.isAir()||HallFurnitureBlock.is(s);}
     /** A wall a piece stands against: a whole block that hides what is behind it, not glass, a window, a door or a hatch. */
-    private static boolean wall(Survey c,BlockPos rel){
-        var at=c.base().offset(rel);var s=c.l().getBlockState(at);
-        return s.isCollisionShapeFullBlock(c.l(),at)&&s.canOcclude()&&!(s.getBlock() instanceof DoorBlock)&&!(s.getBlock() instanceof TrapDoorBlock)&&!s.hasBlockEntity()&&!HallFurnitureBlock.is(s);
+    private static boolean wall(Survey c,BlockPos rel){return solid(c.l(),c.base().offset(rel));}
+    /**
+     * Why a cut may not be where it is, or null: two cells of the hall's own wall, closed round by it, opening off the walked floor, and
+     * kept from the doors, the way in and what other systems keep, as a piece is.
+     */
+    public static @Nullable String why(Survey c,Recess r){
+        var place=c.place();var front=r.front();
+        for(var q:shell(r))if(!place.room().isInside(q)||!wall(c,q))return "not closed round by the hall's own wall";
+        for(var q:List.of(r.rel(),r.rel().above()))if(!place.room().isInside(q)||!cutCell(c,r,q))return "not cut from the hall's own wall";
+        if(!c.floor().contains(front)||!own(c,front.above()).isAir())return "not off the walked floor";
+        for(var d:place.doors())if(manhattan(d.rel(),front)<4)return "within four of the "+d.name()+" door";
+        for(var d:c.doors())if(manhattan(d,front)<4)return "within four of the door at "+d.toShortString();
+        if(Math.abs(front.getX())<=1&&front.getZ()>=-3)return "on the entry's way in";
+        if(place==LabyrinthPlace.JUNCTION&&chebyshev(front,new BlockPos(0,0,-9))<=1)return "where a reader wakes";
+        var owned=owned(c,front);if(owned==null)owned=owned(c,r.rel());
+        return owned;
     }
+    /** A cut's cell as the builder left it, or as the cut made it. */
+    private static boolean cutCell(Survey c,Recess r,BlockPos q){var s=own(c,q);return wall(c,q)||(r.cut()==Cut.CUPBOARD?s.getBlock() instanceof CupboardDoorBlock:s.isAir());}
     public static int manhattan(BlockPos a,BlockPos b){return Math.abs(a.getX()-b.getX())+Math.abs(a.getZ()-b.getZ());}
     public static int chebyshev(BlockPos a,BlockPos b){return Math.max(Math.abs(a.getX()-b.getX()),Math.abs(a.getZ()-b.getZ()));}
 
@@ -248,6 +324,17 @@ public final class HouseSets {
             if(why(c,q)==null)out.add(q);
         }
         out.sort(java.util.Comparator.comparingInt((Piece q)->q.rel().getZ()).reversed().thenComparingInt(q->q.rel().getX()));
+        return out;
+    }
+
+    /** Everywhere a cut could be made in a finished place by the rules, clear of the plan's pieces, for authoring. */
+    public static List<Recess> candidates(Survey c,Cut cut){
+        var out=new ArrayList<Recess>();
+        for(var f:c.floor())for(var d:Direction.Plane.HORIZONTAL){
+            var r=new Recess(cut,f.relative(d),d);
+            if(why(c,r)==null&&plan(c.place()).stream().noneMatch(q->manhattan(q.foot(),r.rel())<=2))out.add(r);
+        }
+        out.sort(java.util.Comparator.comparingInt((Recess q)->q.rel().getZ()).reversed().thenComparingInt(q->q.rel().getX()));
         return out;
     }
 
@@ -270,6 +357,14 @@ public final class HouseSets {
         var after=walk(l,base,place,Set.of());var taken=new HashSet<BlockPos>();for(var q:plan)if(q.floor())taken.add(q.rel());
         for(var cell:c.floor())if(!taken.contains(cell)&&!after.contains(cell)){out.add("the pieces cut off "+cell.toShortString());break;}
         for(var d:place.doors())if(!d.name().equals("entry")&&!after.contains(d.rel().relative(d.facing())))out.add("the way on to the "+d.name()+" door is cut off");
+        // The cut: made, by the rules, and nothing of the plan within two of it, as a hand's drag is kept off (HouseHands.kept).
+        var r=recess(place);
+        if(r!=null){
+            var s=l.getBlockState(base.offset(r.rel()));
+            if(r.cut()==Cut.CUPBOARD?!(s.getBlock() instanceof CupboardDoorBlock):!s.isAir())out.add(r+" is not cut (the cell holds "+s+")");
+            var why=why(c,r);if(why!=null)out.add(r+": "+why);
+            for(var q:plan)if(manhattan(q.foot(),r.rel())<=2)out.add(q+" stands in the way of the "+r);
+        }
         return out;
     }
 }

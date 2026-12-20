@@ -18,6 +18,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * 0.4.824, the House's hands, slice 3 (docs/HOUSE_HANDS_0_4_824.md; docs/superpowers/specs/2026-12-20-house-hands-design.md, 4.2):
@@ -33,6 +37,7 @@ import net.minecraft.world.phys.HitResult;
  * has those), in the manor, in a place's strip or in a story. A desk is left to the hallway papers of a reader who keeps some in it
  * (ExpeditionInquiry), and a desk's top is always left to its papers.
  */
+@EventBusSubscriber(modid=io.github.knaitoe.theoldesthouse.TheOldestHouse.MOD_ID)
 public final class HouseDrawers {
     private HouseDrawers(){}
     public static final String TAKE=" Nobody would miss it. Crouch, and it is yours.";
@@ -138,6 +143,66 @@ public final class HouseDrawers {
     private static Map.Entry<String,Find> line(String key,String line){return Map.entry(key,new Find(line,null));}
     private static Map.Entry<String,Find> thing(String key,String line,String thing){return Map.entry(key,new Find(line,thing));}
 
+    // ------------------------------------------------------------------ the dark halls' niches (content design 3.6; 4.7, lines 61 to 66)
+    /**
+     * A place in a dark hall's wall that a hand finds by feel, at one of the hall's real dead ends: the dead end's floor cell and the
+     * way to the wall at its end. Nothing is cut, lit or changed; a hand laid on that wall from the dead end, anywhere from the floor to
+     * the height of a reader, finds what is there. Touch makes no sound.
+     */
+    public record Niche(LabyrinthPlace place,BlockPos floor,Direction wall,Find find){
+        /** Whether a hand on this face of this cell (base-relative) is a hand on the niche. */
+        public boolean at(BlockPos rel,Direction face){
+            var w=floor.relative(wall);
+            return face==wall.getOpposite()&&rel.getX()==w.getX()&&rel.getZ()==w.getZ()&&rel.getY()>=floor.getY()&&rel.getY()<=floor.getY()+2;
+        }
+    }
+    /** The fork's two dead branches; three of the maze's dead ends, deep in. One holds a thing. */
+    public static final List<Niche> NICHES=List.of(
+            new Niche(LabyrinthPlace.DARK_FORK,new BlockPos(-16,0,-44),Direction.NORTH,new Find("Your hand finds a ledge at shoulder height. On it, a cord with knots along it, one to a hand's width. Someone was counting.",
+                    "knotted_cord","The ledge is bare. You count the knots on the cord by feel. There is one more than there was.")),
+            new Niche(LabyrinthPlace.DARK_FORK,new BlockPos(0,0,-50),Direction.NORTH,new Find("A gap in the wall, low down. Inside, cloth. A sleeve. There is the weight of an arm in it until you let go, and then there is not.",null)),
+            new Niche(LabyrinthPlace.DARK_MAZE,new BlockPos(4,0,-23),Direction.WEST,new Find("A shelf cut into the wall. Matches, a full box by the rattle. Each one you try has been struck before.",null)),
+            new Niche(LabyrinthPlace.DARK_MAZE,new BlockPos(10,0,-15),Direction.NORTH,new Find("Your fingers find scratches in the wall, four and a stroke, four and a stroke. They go on farther than you can reach.",null)),
+            new Niche(LabyrinthPlace.DARK_MAZE,new BlockPos(-2,0,-19),Direction.EAST,new Find("A hollow in the wall the size of a head. The air inside it is warmer than the hall, and it moves.",null)));
+    /** Told once, the first time a reader walks into a niche's wall. */
+    public static final String GAP="Your shoulder finds a gap in the wall.";
+    /** The niche a hand on this face of this block finds, if any. */
+    public static @Nullable Niche niche(ServerLevel l,BlockPos at,Direction face){
+        var place=HouseHands.plain(l,at);var base=base(l,place);if(base==null)return null;
+        var rel=at.subtract(base);
+        for(var n:NICHES)if(n.place()==place&&n.at(rel,face))return n;
+        return null;
+    }
+    private static @Nullable BlockPos base(ServerLevel l,@Nullable LabyrinthPlace place){
+        if(place==null)return null;var origin=HouseSavedData.get(l.getServer()).houseOrigin();
+        return origin==null?null:LabyrinthPlaces.base(origin,place);
+    }
+    /** A hand on a niche: what is there, and the thing on it taken crouched, once by each reader. */
+    private static boolean touch(ServerPlayer p,Niche n){
+        var find=n.find();
+        if(find.thing()==null){say(p,find.line());return true;}
+        var data=LabyrinthData.get(p.server);var own=data.stateEntry(HouseHands.STATE,p.getStringUUID());var taken=own.getCompound(RECORD);
+        if(taken.getBoolean(find.thing())){say(p,find.after()!=null?find.after():EMPTIED);return true;}
+        if(!p.isShiftKeyDown()){say(p,find.line()+TAKE);return true;}
+        if(!stow(p,new ItemStack(DomesticRegistry.find(find.thing())))){say(p,FULL);return true;}
+        taken.putBoolean(find.thing(),true);own.put(RECORD,taken);data.setStateEntry(HouseHands.STATE,p.getStringUUID(),own);
+        say(p,TAKEN);
+        return true;
+    }
+    @SubscribeEvent public static void tick(PlayerTickEvent.Post e){if(e.getEntity() instanceof ServerPlayer p&&p.tickCount%5==0)feel(p);}
+    /** The first time a reader walks into a niche's wall in the dark, they are told there is something there for a hand. */
+    public static void feel(ServerPlayer p){
+        if(!p.horizontalCollision||p.isSpectator()||!p.isAlive())return;
+        var l=p.serverLevel();var place=HouseHands.plain(l,p.blockPosition());
+        if(!DarkHalls.isDark(place))return;
+        var base=base(l,place);if(base==null)return;
+        for(var n:NICHES){
+            if(n.place()!=place)continue;
+            var face=Vec3.atBottomCenterOf(base.offset(n.floor())).add(n.wall().getStepX()*.5,0,n.wall().getStepZ()*.5);
+            if(Math.abs(p.getY()-face.y)<=1&&Math.hypot(p.getX()-face.x,p.getZ()-face.z)<=1.1){HouseHands.tell(p,"gap",GAP);return;}
+        }
+    }
+
     /** The kind of piece a block is, if it is one with drawers. */
     public static @Nullable String piece(BlockState s){
         if(HallFurnitureBlock.is(s))return switch(s.getValue(HallFurnitureBlock.KIND)){
@@ -242,8 +307,10 @@ public final class HouseDrawers {
     public static boolean handle(ServerPlayer p,BlockHitResult hit){
         if(hit.getType()!=HitResult.Type.BLOCK)return false;
         var l=p.serverLevel();var at=hit.getBlockPos();var s=l.getBlockState(at);var piece=piece(s);
-        if(piece==null||p.isSpectator()||p.isPassenger()||!p.isAlive()||!p.getMainHandItem().isEmpty()
+        if(piece==null&&!DarkHalls.isDark(HouseHands.plain(l,at)))return false;
+        if(p.isSpectator()||p.isPassenger()||!p.isAlive()||!p.getMainHandItem().isEmpty()
                 ||!p.canInteractWithBlock(at,1.0)||!HouseHands.works(p,at)||HouseHands.plain(l,at)==null)return false;
+        if(piece==null){var n=niche(l,at,hit.getDirection());return n!=null&&touch(p,n);}
         var face=hit.getDirection();String slot;
         if(HallFurnitureBlock.is(s)){
             slot=part(p,s,HouseHands.plain(l,at),face,hit.getLocation().y-at.getY());

@@ -84,6 +84,11 @@ public final class HallWalkers {
         @Nullable Vec3 stride;
         /** 0.4.824, design 7.2: what Holloway has counted against whom this walk (reader/kind), and their standing as this walk knows it. */
         final Set<String> noted=new HashSet<>();final Map<UUID,Integer> standing=new HashMap<>();
+        /**
+         * 0.4.824, design 7.4: where he last had a reader in his sight, and when (per reader, for Holloway); for Johnny, where he
+         * last had the one he is with, and since when he has not.
+         */
+        final Map<UUID,Long> sawAt=new HashMap<>();@Nullable Vec3 lastAt,had;long lostAt=-1,lookAt=-1;float lookYaw;
         Walk(Who who,LabyrinthPlace place,UUID body,UUID lead,Mode mode,long born){this.who=who;this.place=place;this.body=body;this.lead=lead;this.mode=mode;this.born=born;}
     }
 
@@ -133,7 +138,7 @@ public final class HallWalkers {
             if(w.leaving||!(l.getEntity(w.body) instanceof LiteraryActor a)||!a.isAlive()||!carries(l,w.place,at,a)
                     ||a.distanceToSqr(Vec3.atBottomCenterOf(at))>reach*reach)continue;
             // 0.4.824, design 7.2: a noise he watched them make is not one he goes looking for; it is one he holds against them.
-            if(a.hasLineOfSight(mover)){if(w.who==Who.HOLLOWAY)HollowayHalls.heardInSight(a,w,mover);continue;}
+            if(sees(a,w,mover)){if(w.who==Who.HOLLOWAY)HollowayHalls.heardInSight(a,w,mover);continue;}
             w.noise=Vec3.atBottomCenterOf(at);w.noiseAt=l.getGameTime();any=true;
         }
         return any;
@@ -278,6 +283,8 @@ public final class HallWalkers {
         long now=l.getGameTime();
         if(!w.leaving&&(now-w.born>LIFE||w.who==Who.TRUANT&&Truant.withSomeone()||w.who==Who.HOLLOWAY&&!stillFree(l.getServer())))leave(l,a,w,readers);
         if(readers.isEmpty()){if(!watched(l,a.position()))gone(a,w);return;}
+        // A reader lying hidden under a hall table whom he passes close by and does not find: the hiding is spent there (design 6.3).
+        for(var p:readers)if(p.distanceToSqr(a)<=HouseHiding.PASS*HouseHiding.PASS&&HouseHiding.unseen(p)&&(w.who==Who.TRUANT||!w.seen.contains(p.getUUID())))HouseHiding.passed(p);
         if(w.leaving){
             if(w.exit!=null){if(w.who==Who.HOLLOWAY){backTo(a,w.exit,BACK);faceNearest(a,readers);HollowayHalls.followed(a,w,readers,now);}else{Truant.walkClear(a,w.exit,WALK);Truant.face(a,w.exit);}}
             if(now-w.leavingAt>20&&!watched(l,a.position()))gone(a,w);
@@ -303,7 +310,45 @@ public final class HallWalkers {
     }
     static ServerPlayer lead(Walk w,List<ServerPlayer> readers){for(var p:readers)if(p.getUUID().equals(w.lead))return p;return readers.get(0);}
     static ServerPlayer nearest(LiteraryActor a,List<ServerPlayer> readers){ServerPlayer best=readers.get(0);for(var p:readers)if(p.distanceToSqr(a)<best.distanceToSqr(a))best=p;return best;}
-    static void faceNearest(LiteraryActor a,List<ServerPlayer> readers){if(!readers.isEmpty())Truant.face(a,nearest(a,readers).getEyePosition());}
+    /** He faces the nearest reader he can see; one behind a shut door, a hood or the stone, or hidden under a table, he cannot. */
+    static void faceNearest(LiteraryActor a,List<ServerPlayer> readers){
+        ServerPlayer best=null;var w=walkOf(a);
+        for(var p:readers)if((best==null||p.distanceToSqr(a)<best.distanceToSqr(a))&&(w==null?a.hasLineOfSight(p):sees(a,w,p)))best=p;
+        if(best!=null)Truant.face(a,best.getEyePosition());
+    }
+    /**
+     * 0.4.824, design 7.4: whether the man walking sees a reader now. By the game's own ray, eye to eye, so a shut cupboard door, a
+     * porter's hood and the stone of a niche stop it; and not a reader lying under a hall table on what the elk carcasses taught
+     * them, unless Holloway has already seen them ({@link HouseHiding}).
+     */
+    static boolean sees(LiteraryActor a,Walk w,ServerPlayer p){
+        if(HouseHiding.unseen(p)&&(w.who==Who.TRUANT||!w.seen.contains(p.getUUID())))return false;
+        return a.hasLineOfSight(p);
+    }
+    /**
+     * He has lost the reader he was with: he goes to where he last had them, stands there looking, and goes. True once he has
+     * given them up. Seen again before then, he has them again.
+     */
+    static boolean lost(ServerLevel l,LiteraryActor a,Walk w,ServerPlayer lead){
+        long now=l.getGameTime();
+        if(w.lostAt<0){w.lostAt=now;w.lookAt=-1;}
+        if(w.had==null){leave(l,a,w,List.of(lead));return true;}
+        if(w.lookAt<0&&(a.position().distanceToSqr(w.had)<=1.2*1.2||now-w.lostAt>GO)){w.lookAt=now;w.lookYaw=a.getYRot();}
+        if(w.lookAt>=0&&now-w.lookAt>LOOK){leave(l,a,w,List.of(lead));return true;}
+        Truant.gesture(a,0);
+        if(w.lookAt<0){Truant.walkClear(a,w.had,WALK);Truant.face(a,w.had.add(0,1.5,0));return false;}
+        // There, he looks one way and the other, slowly.
+        float yaw=w.lookYaw+(float)(Math.sin((now-w.lookAt)*.07)*70);a.setYRot(yaw);a.setYBodyRot(yaw);a.setYHeadRot(yaw);
+        return false;
+    }
+    /** How long he takes at most to get to where he last had a reader he has lost, and how long he stands there looking. */
+    public static final int GO=240,LOOK=80;
+    /** Whether he has lost the reader he came for: he had them once, or has come up to where they are, and cannot see them now. */
+    static boolean losing(Walk w,LiteraryActor a,ServerPlayer lead,double near){
+        if(w.had!=null)return true;
+        if(lead.distanceToSqr(a)>near*near)return false;
+        w.had=lead.position();return true;
+    }
     /** Moving without turning round: the step is taken, the face stays where it was. */
     static void backTo(LiteraryActor a,Vec3 to,double speed){float yaw=a.getYRot();Truant.walkClear(a,to,speed);a.setYRot(yaw);a.setYBodyRot(yaw);a.setYHeadRot(yaw);}
     /** Going: to the far end of the corridor from whoever is in it, and gone from there once nobody is looking. */
@@ -365,7 +410,7 @@ public final class HallWalkers {
         if(w.aside){Truant.face(a,lead.getEyePosition());opens(l,a,w,readers);if(!w.leaving&&w.opened==0&&(lead.distanceToSqr(a)>36||!readers.contains(lead)))leave(l,a,w,readers);return;}
         if(a.position().distanceToSqr(w.stand)>.04){Truant.gesture(a,0);Truant.walkClear(a,w.stand,WALK);Truant.face(a,w.stand);return;}
         Truant.gesture(a,Truant.FRAME);Truant.face(a,lead.getEyePosition());
-        if(!w.said&&lead.distanceToSqr(a)<=16){w.said=true;Truant.say(a,TruantTexts.NOT_YET);}
+        if(!w.said&&lead.distanceToSqr(a)<=16&&sees(a,w,lead)){w.said=true;Truant.say(a,TruantTexts.NOT_YET);}
         if(answers(lead)>w.answers)standAside(l,a,w,TruantTexts.STEP_ASIDE);
     }
     static void standAside(ServerLevel l,LiteraryActor a,Walk w,String line){
@@ -393,8 +438,14 @@ public final class HallWalkers {
     /** He comes up to the reader with his lamp, closes his hand over theirs, and holds their wrist a moment: "You first. Then tell me." */
     static void cover(ServerLevel l,LiteraryActor a,Walk w,ServerPlayer lead){
         long now=l.getGameTime();
-        if(w.stage==0){Truant.walkClear(a,lead.position(),WALK*1.2);Truant.face(a,lead.getEyePosition());
-            if(lead.distanceToSqr(a)<=2.2*2.2){w.stage=1;w.stageAt=now;Truant.gesture(a,Truant.REACH);Truant.say(a,TruantTexts.WRIST);
+        if(w.stage==0){
+            // 0.4.824: he has to see them to come for them. Lost behind a shut door or a hood, or under a table, he looks and goes.
+            // Before he has had them in his sight he comes to where they are, as he always has.
+            boolean has=sees(a,w,lead);
+            if(has){w.had=lead.position();w.lostAt=-1;}
+            else if(losing(w,a,lead,3)){if(!lost(l,a,w,lead)&&now-w.born>900)leave(l,a,w,List.of(lead));return;}
+            Truant.walkClear(a,lead.position(),WALK*1.2);Truant.face(a,lead.getEyePosition());
+            if(has&&lead.distanceToSqr(a)<=2.2*2.2){w.stage=1;w.stageAt=now;Truant.gesture(a,Truant.REACH);Truant.say(a,TruantTexts.WRIST);
                 lead.addEffect(new MobEffectInstance(MobEffects.BLINDNESS,Truant.COVER_DARK,0,false,false));
                 lead.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,Truant.WRIST_HOLD,3,false,false));
                 Truant.harm(lead,"cover","Covered");}
@@ -409,7 +460,12 @@ public final class HallWalkers {
         long now=l.getGameTime();
         // 0.4.821 (owner: "peeking or leering behind corners"): where the corridor has a corner to keep behind, he keeps behind it.
         if(!w.lurked){w.lurked=true;var c=corner(l,w.place,lead,null);if(c!=null){w.corner=c[0];w.lean=c[1];}}
-        if(w.corner!=null){lurk(l,a,w,lead);return;}boolean looked=HouseWatchers.sees(lead,a.getEyePosition());
+        if(w.corner!=null){lurk(l,a,w,lead);return;}
+        // 0.4.824: he keeps behind a reader he can see. One he has lost he looks for where he had them, and then he goes.
+        boolean has=sees(a,w,lead);
+        if(has){w.had=lead.position();w.lostAt=-1;}
+        else if(!listening(w,now)&&losing(w,a,lead,7)){if(!lost(l,a,w,lead)&&now-w.born>1800)leave(l,a,w,List.of(lead));return;}
+        boolean looked=has&&HouseWatchers.sees(lead,a.getEyePosition());
         if(looked){Truant.gesture(a,Truant.PEEK);Truant.face(a,lead.getEyePosition());w.stage++;
             if(w.stage>=30&&!w.said){w.said=true;Truant.say(a,TruantTexts.LEAN);}
             if(w.stage>=90)leave(l,a,w,List.of(lead));
