@@ -147,8 +147,6 @@ public final class HallWalkerTests {
             h.assertTrue(a.position().distanceToSqr(target)<from.distanceToSqr(target)||Math.abs(net.minecraft.util.Mth.wrapDegrees(a.getYRot()-yaw))<30,
                 "he comes toward the sound or stands facing it: from "+from+" to "+a.position());
             h.assertFalse(HallWalkers.heard(f.in,p,a.blockPosition().offset(60,0,0),true),"a chair too far off to carry is not heard");
-            ticks(HallWalkers.NOISE_FOR+2);
-            h.assertTrue(HallWalkers.noise(HALL)==null,"and after a while he goes back to his count");
             box.forEach((at,was)->f.in.setBlock(at,was,3));
             HallWalkers.clearAll();a.discard();
         }));

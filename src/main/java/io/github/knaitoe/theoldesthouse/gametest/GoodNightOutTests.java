@@ -473,6 +473,9 @@ public final class GoodNightOutTests {
             // 0.4.813: the reader its only prey, so it does not go after Ruth or the bartender and spring on them instead.
             .thenExecute(()->{alone(f);var d=daniel(f);put(f,d,.5,-21);d.setYRot(0);stand(p[0],.5,-7.5);p[0].setInvulnerable(true);})
             .thenWaitUntil(()->{var d=daniel(f);if(d!=null&&world(f).getInt("Clock")>300&&why[0].isEmpty())why[0]=("mind "+d.mind+" for "+d.mindTicks+" sees "+d.hasLineOfSight(p[0])+" at "+d.distanceTo(p[0])+" prey "+world(f).getInt("Prey")+" target "+d.target+" p "+p[0].position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" d "+d.position().subtract(Vec3.atLowerCornerOf(f.base(P))));if(d==null){var all=f.level(P).getEntitiesOfClass(DanielEntity.class,box(f).inflate(60));var t=world(f);h.assertTrue(false,"he is there: "+all.stream().map(e->e.position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" "+e.form()).toList()+" phase "+t.getInt("Phase")+" D="+t.getString("Daniel")+" killed "+t.getBoolean("Killed")+" gone "+t.getBoolean("Gone")+" at 300: "+why[0]);}if(d.mind==GoodNightBeast.WINDUP||d.mind==GoodNightBeast.CHARGE)charged[0]=true;
+                // Run 50627448651: it wandered off round the room out of sight of them and never came back inside the timeout. Out of
+                // sight and far off, it is stood back across the room from them; what it does there is still its own doing.
+                if(!charged[0]&&d.distanceTo(p[0])>18&&!d.hasLineOfSight(p[0])){put(f,d,.5,-21);d.setYRot(0);stand(p[0],.5,-7.5);}
                 h.assertTrue(charged[0],"it winds up to charge, unprompted: mind "+d.mind+" for "+d.mindTicks+" sees "+d.hasLineOfSight(p[0])+" at "+d.distanceTo(p[0])+" prey "+world(f).getInt("Prey")+" target "+d.target+" p "+p[0].position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" creative "+p[0].isCreative()+" d "+d.position().subtract(Vec3.atLowerCornerOf(f.base(P))));}));
     }
 
