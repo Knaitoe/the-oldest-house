@@ -32,8 +32,11 @@ public final class AccountAfterwards {
             default -> "";
         };
         String manor = manor(d.stateEntry(HouseRemembers.STATE, id.toString()), story);
-        String all = (line + " " + manor).trim();
-        return all.isEmpty() ? "" : " " + all;
+        // 0.4.824: and what the reader's hands did there, once it has been done again in the House (HouseAbilities).
+        String again = HouseAbilities.coda(d, id, story);
+        var all = new StringBuilder();
+        for (var part : new String[]{line, manor, again}) if (!part.isBlank()) all.append(' ').append(part.trim());
+        return all.toString();
     }
 
     /** 0.4.198: how many times her name patch kept what was in the reader's hand when they fell away from the House. */
