@@ -80,6 +80,8 @@ public final class HallWalkers {
         @Nullable Vec3 corner,lean;boolean lurked;int peeks,looked,opened,emptyAt=-1;
         /** 0.4.824: furniture heard dragged somewhere out of sight; he goes to see about it. */
         @Nullable Vec3 noise;long noiseAt;boolean noiseSaid;
+        /** 0.4.824, slice 4: where his last stride came up through the floor. */
+        @Nullable Vec3 stride;
         Walk(Who who,LabyrinthPlace place,UUID body,UUID lead,Mode mode,long born){this.who=who;this.place=place;this.body=body;this.lead=lead;this.mode=mode;this.born=born;}
     }
 
@@ -117,13 +119,53 @@ public final class HallWalkers {
      * 0.4.824: furniture dragged across a floor carries into the corridor. Whoever of the House's own is walking it, and cannot see
      * who did it, turns from what they were doing and comes toward the sound. True if anyone heard.
      */
-    public static boolean heard(ServerLevel l,ServerPlayer mover,BlockPos at,boolean heavy){
-        boolean any=false;double reach=heavy?24:14;
+    public static boolean heard(ServerLevel l,ServerPlayer mover,BlockPos at,boolean heavy){return heard(l,mover,at,heavy?24:14);}
+    /** 0.4.824, slice 4: how far a light noise carries: a drawer yanked open, a knock on a door. A chair dragged carries 14, a heavy piece 24. */
+    public static final double LIGHT=10;
+    /** A floor: a noise carries no more than this many blocks up or down. */
+    public static final int FLOOR=3;
+    /** A noise of a given reach, heard by whoever walks the place it is made in, on that floor, and cannot see who made it. */
+    public static boolean heard(ServerLevel l,ServerPlayer mover,BlockPos at,double reach){
+        boolean any=false;
         for(var w:WALKS.values()){
-            if(w.leaving||!(l.getEntity(w.body) instanceof LiteraryActor a)||!a.isAlive()||a.distanceToSqr(Vec3.atBottomCenterOf(at))>reach*reach||a.hasLineOfSight(mover))continue;
+            if(w.leaving||!(l.getEntity(w.body) instanceof LiteraryActor a)||!a.isAlive()||!carries(l,w.place,at,a)
+                    ||a.distanceToSqr(Vec3.atBottomCenterOf(at))>reach*reach||a.hasLineOfSight(mover))continue;
             w.noise=Vec3.atBottomCenterOf(at);w.noiseAt=l.getGameTime();any=true;
         }
         return any;
+    }
+    /** Whether a sound made at a position carries to the one walking a place: made in that place, and on the floor he walks. */
+    public static boolean carries(ServerLevel l,LabyrinthPlace place,BlockPos at,net.minecraft.world.entity.Entity a){
+        var origin=HouseSavedData.get(l.getServer()).houseOrigin();
+        return origin!=null&&a.level()==l&&Math.abs(a.getBlockY()-at.getY())<=FLOOR&&LabyrinthPlaces.placeAt(origin,at)==place;
+    }
+
+    // ------------------------------------------------------------------ an ear to the floor
+    /** 0.4.824, slice 4: how loud a stride of his comes up through the floor to a reader lying on it (a unit of volume carries 16 blocks). */
+    public static final float UNDERFOOT_VOLUME=2F;
+    /** The men whose steps a reader lying on the floor hears through it: walking the reader's own place, on the reader's floor. */
+    public static List<LiteraryActor> underfoot(ServerPlayer p){
+        if(!lying(p)||!HouseGround.stands(p))return List.of();
+        var l=p.serverLevel();var out=new ArrayList<LiteraryActor>();double reach=16*UNDERFOOT_VOLUME;
+        for(var w:WALKS.values())
+            if(l.getEntity(w.body) instanceof LiteraryActor a&&a.isAlive()&&carries(l,w.place,p.blockPosition(),a)&&a.distanceToSqr(p)<=reach*reach)out.add(a);
+        return out;
+    }
+    /** Down on the floor: crawled under something or flat where there is no room to stand, or asleep; never swimming. */
+    static boolean lying(ServerPlayer p){
+        return !p.isInWater()&&(p.getForcedPose()==net.minecraft.world.entity.Pose.SWIMMING||p.getPose()==net.minecraft.world.entity.Pose.SWIMMING)||p.isSleeping();
+    }
+    /** Each stride he takes comes up through the floor to whoever lies on it in his place, and to nobody standing. */
+    static void strides(ServerLevel l,LiteraryActor a,Walk w){
+        var at=a.position();
+        if(w.stride!=null&&a.level()==l&&new Vec3(at.x-w.stride.x,0,at.z-w.stride.z).lengthSqr()<1.44)return;
+        boolean first=w.stride==null;w.stride=at;
+        if(first)return;
+        var on=a.getOnPos();var step=l.getBlockState(on).getSoundType(l,on,a).getStepSound();
+        if(step==SoundEvents.EMPTY)step=SoundEvents.STONE_STEP;
+        var sound=net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(step);
+        for(var p:l.players())if(underfoot(p).contains(a))
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(sound,SoundSource.HOSTILE,at.x,at.y,at.z,UNDERFOOT_VOLUME,.62F,l.random.nextLong()));
     }
     public static @Nullable Vec3 noise(LabyrinthPlace place){var w=WALKS.get(place);return w==null?null:w.noise;}
     static boolean listening(Walk w,long now){if(w.noise!=null&&now-w.noiseAt>NOISE_FOR)w.noise=null;return w.noise!=null;}
@@ -225,6 +267,7 @@ public final class HallWalkers {
         for(var w:new ArrayList<>(WALKS.values())){
             if(!(l.getEntity(w.body) instanceof LiteraryActor a)||!a.isAlive()){WALKS.remove(w.place);continue;}
             step(l,a,w,readers(s,w.place));
+            if(a.isAlive())strides(l,a,w);
         }
     }
     static void step(ServerLevel l,LiteraryActor a,Walk w,List<ServerPlayer> readers){

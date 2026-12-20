@@ -148,8 +148,13 @@ public final class HouseDrawers {
         var find=find(l,at,slot);
         if(find==null)return false;
         if(slot.equals("top")&&!(p.onGround()&&p.getY()-(at.getY()-1)>=.42)){say(p,HIGH);return true;}
-        if(!slot.equals("top"))l.playSound(null,at,slot.equals("doors")?SoundEvents.WOODEN_DOOR_OPEN:SoundEvents.WOODEN_TRAPDOOR_OPEN,SoundSource.BLOCKS,.42f,
-                slot.equals("upper")||slot.equals("drawer")||slot.equals("doors")?1.15f:.85f);
+        // Slice 4: yanked open, a drawer is heard by whoever walks the hall; eased open, crouched, it is not.
+        boolean eased=p.isShiftKeyDown();
+        if(!slot.equals("top")){
+            l.playSound(null,at,slot.equals("doors")?SoundEvents.WOODEN_DOOR_OPEN:SoundEvents.WOODEN_TRAPDOOR_OPEN,SoundSource.BLOCKS,eased?.18f:.42f,
+                    slot.equals("upper")||slot.equals("drawer")||slot.equals("doors")?1.15f:.85f);
+            if(!eased)HallWalkers.heard(l,p,at,HallWalkers.LIGHT);
+        }
         if(find.thing()==null){say(p,find.line());return true;}
         var data=LabyrinthData.get(p.server);var own=data.stateEntry(HouseHands.STATE,p.getStringUUID());var taken=own.getCompound(RECORD);
         if(taken.getBoolean(find.thing())){say(p,slot.equals("top")?TAKEN_TOP:EMPTIED);return true;}

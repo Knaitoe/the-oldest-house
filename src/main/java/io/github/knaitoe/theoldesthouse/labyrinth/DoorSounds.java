@@ -180,6 +180,8 @@ public final class DoorSounds {
         long now=p.server.getTickCount();Long last=LAST_KNOCK.get(p.getUUID());if(last!=null&&now-last<KNOCK_GAP)return false;LAST_KNOCK.put(p.getUUID(),now);
         var l=p.serverLevel();
         l.playSound(null,door.lower.above(),KNOCK.get(),SoundSource.BLOCKS,1F,.92F+l.random.nextFloat()*.16F);
+        // 0.4.824, slice 4: on the House's own ground a knock is a light noise; whoever walks the hall it is knocked in comes to see.
+        if(HouseGround.stands(p))HallWalkers.heard(l,p,p.blockPosition(),HallWalkers.LIGHT);
         note("knock",GlobalPos.of(l.dimension(),door.lower),null);
         // 0.4.782: a quiet room's own doors answer for themselves (Further Down's hall); none of them leads anywhere a knock is heard.
         if(door.id.startsWith("house_read/")){HouseReadHall.knocked(p,door);return true;}

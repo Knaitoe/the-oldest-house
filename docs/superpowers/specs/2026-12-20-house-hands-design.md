@@ -26,6 +26,10 @@ it up again without paying for the reading twice. The reading notes and the unfi
 - **Slice 3** is built and tested: the case goods on the plain ground open (`HouseDrawers`): fixed lines for the hub, the
   first halls' corners and the rest rooms, a pool of eight for the rest, and four things a reader may take once each.
   Stuck drawers and the drawer as a noise go with slice 4.
+- **Slice 4** is built and tested: a noise carries only in its own place and on its own floor; a drawer yanked open and
+  a knock on the House's own ground are light noises (10 blocks); a drawer eased open, crouched, is quiet (homes too);
+  a reader lying on the floor hears the walker's strides through it. Not built: stuck drawers, and the optional walker
+  stuck against a piece that moves it aside (5.4). Both wait for the owner's calls with slices 5 and 6.
 
 ## 1. What was asked, in the owner's words
 

@@ -97,7 +97,10 @@ public final class DomesticSearch {
                 }else line+=" Nobody would miss it. Crouch, and it is yours.";
             }
             p.displayClientMessage(Component.literal(line),false);
-            l.playSound(null,at,SoundEvents.WOODEN_TRAPDOOR_OPEN,SoundSource.BLOCKS,.42F,upper?1.15F:.85F);
+            // 0.4.824, slice 4: yanked open, a drawer is heard in the hall; eased open, crouched, it is not.
+            boolean eased=p.isShiftKeyDown();
+            l.playSound(null,at,SoundEvents.WOODEN_TRAPDOOR_OPEN,SoundSource.BLOCKS,eased?.18F:.42F,upper?1.15F:.85F);
+            if(!eased)HallWalkers.heard(l,p,at,HallWalkers.LIGHT);
             return true;
         }
         return false;

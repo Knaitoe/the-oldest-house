@@ -42,6 +42,14 @@ rest rooms' have their own lines; any other drawer on the plain ground is dealt 
 twice in one place. A home keeps its own search (`DomesticSearch`), a desk is left to the hallway papers of a reader who
 keeps some in it (`ExpeditionInquiry`), and every top is left to what lies on it. Tests: `gametest/HouseDrawersTests`.
 
+**What the halls hear** (`HallWalkers.heard`, `carries`). Whoever walks a corridor hears only what is made in that
+place and on that floor (three blocks up or down), and only when they cannot see who made it. A drawer yanked open and
+a knock on a door of the House's own carry 10 blocks; a chair dragged carries 14 and a heavy piece 24. A drawer eased
+open, crouched, is not heard, so a thing taken crouched is taken quietly; the homes' drawers keep the same rule. A
+reader lying on the floor (under a table, flat where there is no room to stand, or asleep) hears each stride of
+whoever walks their place come up through it, out to 32 blocks, sent to them alone (`underfoot`, `strides`); standing,
+they hear only what anyone hears. Tests: `gametest/HouseNoiseTests`.
+
 ## What a story leaves in a reader's hands
 
 `labyrinth/HouseAbilities` keeps, per reader and in the world's own data, what their hands did in a story and may do
