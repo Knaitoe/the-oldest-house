@@ -2631,5 +2631,7 @@
   "item.the_oldest_house.domestic_kit_photograph": "Photograph of Kit",
   "item.the_oldest_house.domestic_birthday_card": "Unsigned Birthday Card",
   "item.the_oldest_house.domestic_school_portrait": "School Portrait",
-  "item.the_oldest_house.domestic_coat_pattern": "Coat Pattern"
+  "item.the_oldest_house.domestic_coat_pattern": "Coat Pattern",
+  "block.the_oldest_house.hall_furniture": "Hall Furniture",
+  "block.the_oldest_house.cupboard_door": "Cupboard Door"
 }

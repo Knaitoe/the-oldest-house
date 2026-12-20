@@ -1,0 +1,197 @@
+{
+  "textures": {
+    "porter_leather": "the_oldest_house:block/hall_furniture/porter_leather",
+    "porter_studs": "the_oldest_house:block/hall_furniture/porter_studs",
+    "porter_wood": "the_oldest_house:block/hall_furniture/porter_wood",
+    "particle": "the_oldest_house:block/hall_furniture/porter_wood"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#porter_wood",
+          "uv": [
+            0,
+            2,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        13
+      ],
+      "to": [
+        15,
+        12,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#porter_leather",
+          "uv": [
+            1,
+            4,
+            15,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "to": [
+        1,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#porter_studs",
+          "uv": [
+            0,
+            0,
+            1,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#porter_leather",
+          "uv": [
+            0,
+            4,
+            15,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#porter_wood",
+          "uv": [
+            1,
+            4,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        0,
+        1
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#porter_studs",
+          "uv": [
+            0,
+            0,
+            1,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#porter_wood",
+          "uv": [
+            0,
+            4,
+            15,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#porter_leather",
+          "uv": [
+            1,
+            4,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12,
+        1
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#porter_studs",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#porter_wood",
+          "uv": [
+            1,
+            2,
+            16,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#porter_wood",
+          "uv": [
+            0,
+            2,
+            15,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#porter_wood",
+          "uv": [
+            0,
+            1,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#porter_leather",
+          "uv": [
+            0,
+            0,
+            16,
+            15
+          ]
+        }
+      }
+    }
+  ]
+}

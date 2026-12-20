@@ -1,0 +1,128 @@
+{
+  "textures": {
+    "cabinet_side": "the_oldest_house:block/hall_furniture/cabinet_side",
+    "cabinet_top": "the_oldest_house:block/hall_furniture/cabinet_top",
+    "cabinet_upper": "the_oldest_house:block/hall_furniture/cabinet_upper",
+    "particle": "the_oldest_house:block/hall_furniture/cabinet_side"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        6
+      ],
+      "to": [
+        16,
+        11,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cabinet_upper",
+          "uv": [
+            0,
+            5,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#cabinet_side",
+          "uv": [
+            0,
+            5,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#cabinet_side",
+          "uv": [
+            0,
+            5,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#cabinet_side",
+          "uv": [
+            0,
+            5,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        11,
+        5
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cabinet_upper",
+          "uv": [
+            0,
+            4,
+            16,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#cabinet_side",
+          "uv": [
+            0,
+            4,
+            16,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#cabinet_upper",
+          "uv": [
+            0,
+            4,
+            11,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#cabinet_upper",
+          "uv": [
+            5,
+            4,
+            16,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#cabinet_top",
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#cabinet_top",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

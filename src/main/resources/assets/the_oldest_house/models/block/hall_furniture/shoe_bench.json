@@ -1,0 +1,137 @@
+{
+  "textures": {
+    "bench_front": "the_oldest_house:block/hall_furniture/bench_front",
+    "bench_lid": "the_oldest_house:block/hall_furniture/bench_lid",
+    "bench_paint": "the_oldest_house:block/hall_furniture/bench_paint",
+    "particle": "the_oldest_house:block/hall_furniture/bench_paint"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        6
+      ],
+      "to": [
+        16,
+        7,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bench_front",
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#bench_paint",
+          "uv": [
+            0,
+            9,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#bench_paint",
+          "uv": [
+            0,
+            9,
+            10,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#bench_paint",
+          "uv": [
+            6,
+            9,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#bench_paint",
+          "uv": [
+            0,
+            0,
+            16,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7,
+        5
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bench_front",
+          "uv": [
+            0,
+            8,
+            16,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#bench_paint",
+          "uv": [
+            0,
+            8,
+            16,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#bench_front",
+          "uv": [
+            0,
+            8,
+            11,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#bench_front",
+          "uv": [
+            5,
+            8,
+            16,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#bench_lid",
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#bench_paint",
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ]
+        }
+      }
+    }
+  ]
+}

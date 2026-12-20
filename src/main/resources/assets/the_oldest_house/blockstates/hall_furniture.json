@@ -1,0 +1,229 @@
+{
+  "variants": {
+    "facing=north,kind=hall_table": {
+      "model": "the_oldest_house:block/hall_furniture/hall_table"
+    },
+    "facing=east,kind=hall_table": {
+      "model": "the_oldest_house:block/hall_furniture/hall_table",
+      "y": 90
+    },
+    "facing=south,kind=hall_table": {
+      "model": "the_oldest_house:block/hall_furniture/hall_table",
+      "y": 180
+    },
+    "facing=west,kind=hall_table": {
+      "model": "the_oldest_house:block/hall_furniture/hall_table",
+      "y": 270
+    },
+    "facing=north,kind=shoe_bench": {
+      "model": "the_oldest_house:block/hall_furniture/shoe_bench"
+    },
+    "facing=east,kind=shoe_bench": {
+      "model": "the_oldest_house:block/hall_furniture/shoe_bench",
+      "y": 90
+    },
+    "facing=south,kind=shoe_bench": {
+      "model": "the_oldest_house:block/hall_furniture/shoe_bench",
+      "y": 180
+    },
+    "facing=west,kind=shoe_bench": {
+      "model": "the_oldest_house:block/hall_furniture/shoe_bench",
+      "y": 270
+    },
+    "facing=north,kind=umbrella_stand": {
+      "model": "the_oldest_house:block/hall_furniture/umbrella_stand"
+    },
+    "facing=east,kind=umbrella_stand": {
+      "model": "the_oldest_house:block/hall_furniture/umbrella_stand",
+      "y": 90
+    },
+    "facing=south,kind=umbrella_stand": {
+      "model": "the_oldest_house:block/hall_furniture/umbrella_stand",
+      "y": 180
+    },
+    "facing=west,kind=umbrella_stand": {
+      "model": "the_oldest_house:block/hall_furniture/umbrella_stand",
+      "y": 270
+    },
+    "facing=north,kind=coat_hooks": {
+      "model": "the_oldest_house:block/hall_furniture/coat_hooks"
+    },
+    "facing=east,kind=coat_hooks": {
+      "model": "the_oldest_house:block/hall_furniture/coat_hooks",
+      "y": 90
+    },
+    "facing=south,kind=coat_hooks": {
+      "model": "the_oldest_house:block/hall_furniture/coat_hooks",
+      "y": 180
+    },
+    "facing=west,kind=coat_hooks": {
+      "model": "the_oldest_house:block/hall_furniture/coat_hooks",
+      "y": 270
+    },
+    "facing=north,kind=hall_cabinet": {
+      "model": "the_oldest_house:block/hall_furniture/hall_cabinet"
+    },
+    "facing=east,kind=hall_cabinet": {
+      "model": "the_oldest_house:block/hall_furniture/hall_cabinet",
+      "y": 90
+    },
+    "facing=south,kind=hall_cabinet": {
+      "model": "the_oldest_house:block/hall_furniture/hall_cabinet",
+      "y": 180
+    },
+    "facing=west,kind=hall_cabinet": {
+      "model": "the_oldest_house:block/hall_furniture/hall_cabinet",
+      "y": 270
+    },
+    "facing=north,kind=hall_cabinet_top": {
+      "model": "the_oldest_house:block/hall_furniture/hall_cabinet_top"
+    },
+    "facing=east,kind=hall_cabinet_top": {
+      "model": "the_oldest_house:block/hall_furniture/hall_cabinet_top",
+      "y": 90
+    },
+    "facing=south,kind=hall_cabinet_top": {
+      "model": "the_oldest_house:block/hall_furniture/hall_cabinet_top",
+      "y": 180
+    },
+    "facing=west,kind=hall_cabinet_top": {
+      "model": "the_oldest_house:block/hall_furniture/hall_cabinet_top",
+      "y": 270
+    },
+    "facing=north,kind=slab": {
+      "model": "the_oldest_house:block/hall_furniture/slab"
+    },
+    "facing=east,kind=slab": {
+      "model": "the_oldest_house:block/hall_furniture/slab",
+      "y": 90
+    },
+    "facing=south,kind=slab": {
+      "model": "the_oldest_house:block/hall_furniture/slab",
+      "y": 180
+    },
+    "facing=west,kind=slab": {
+      "model": "the_oldest_house:block/hall_furniture/slab",
+      "y": 270
+    },
+    "facing=north,kind=supply_crate": {
+      "model": "the_oldest_house:block/hall_furniture/supply_crate"
+    },
+    "facing=east,kind=supply_crate": {
+      "model": "the_oldest_house:block/hall_furniture/supply_crate",
+      "y": 90
+    },
+    "facing=south,kind=supply_crate": {
+      "model": "the_oldest_house:block/hall_furniture/supply_crate",
+      "y": 180
+    },
+    "facing=west,kind=supply_crate": {
+      "model": "the_oldest_house:block/hall_furniture/supply_crate",
+      "y": 270
+    },
+    "facing=north,kind=pack_frame": {
+      "model": "the_oldest_house:block/hall_furniture/pack_frame"
+    },
+    "facing=east,kind=pack_frame": {
+      "model": "the_oldest_house:block/hall_furniture/pack_frame",
+      "y": 90
+    },
+    "facing=south,kind=pack_frame": {
+      "model": "the_oldest_house:block/hall_furniture/pack_frame",
+      "y": 180
+    },
+    "facing=west,kind=pack_frame": {
+      "model": "the_oldest_house:block/hall_furniture/pack_frame",
+      "y": 270
+    },
+    "facing=north,kind=cistern_chain": {
+      "model": "the_oldest_house:block/hall_furniture/cistern_chain"
+    },
+    "facing=east,kind=cistern_chain": {
+      "model": "the_oldest_house:block/hall_furniture/cistern_chain",
+      "y": 90
+    },
+    "facing=south,kind=cistern_chain": {
+      "model": "the_oldest_house:block/hall_furniture/cistern_chain",
+      "y": 180
+    },
+    "facing=west,kind=cistern_chain": {
+      "model": "the_oldest_house:block/hall_furniture/cistern_chain",
+      "y": 270
+    },
+    "facing=north,kind=library_steps": {
+      "model": "the_oldest_house:block/hall_furniture/library_steps"
+    },
+    "facing=east,kind=library_steps": {
+      "model": "the_oldest_house:block/hall_furniture/library_steps",
+      "y": 90
+    },
+    "facing=south,kind=library_steps": {
+      "model": "the_oldest_house:block/hall_furniture/library_steps",
+      "y": 180
+    },
+    "facing=west,kind=library_steps": {
+      "model": "the_oldest_house:block/hall_furniture/library_steps",
+      "y": 270
+    },
+    "facing=north,kind=porter_chair": {
+      "model": "the_oldest_house:block/hall_furniture/porter_chair"
+    },
+    "facing=east,kind=porter_chair": {
+      "model": "the_oldest_house:block/hall_furniture/porter_chair",
+      "y": 90
+    },
+    "facing=south,kind=porter_chair": {
+      "model": "the_oldest_house:block/hall_furniture/porter_chair",
+      "y": 180
+    },
+    "facing=west,kind=porter_chair": {
+      "model": "the_oldest_house:block/hall_furniture/porter_chair",
+      "y": 270
+    },
+    "facing=north,kind=porter_chair_top": {
+      "model": "the_oldest_house:block/hall_furniture/porter_chair_top"
+    },
+    "facing=east,kind=porter_chair_top": {
+      "model": "the_oldest_house:block/hall_furniture/porter_chair_top",
+      "y": 90
+    },
+    "facing=south,kind=porter_chair_top": {
+      "model": "the_oldest_house:block/hall_furniture/porter_chair_top",
+      "y": 180
+    },
+    "facing=west,kind=porter_chair_top": {
+      "model": "the_oldest_house:block/hall_furniture/porter_chair_top",
+      "y": 270
+    },
+    "facing=north,kind=loose_stone": {
+      "model": "the_oldest_house:block/hall_furniture/loose_stone"
+    },
+    "facing=east,kind=loose_stone": {
+      "model": "the_oldest_house:block/hall_furniture/loose_stone",
+      "y": 90
+    },
+    "facing=south,kind=loose_stone": {
+      "model": "the_oldest_house:block/hall_furniture/loose_stone",
+      "y": 180
+    },
+    "facing=west,kind=loose_stone": {
+      "model": "the_oldest_house:block/hall_furniture/loose_stone",
+      "y": 270
+    },
+    "facing=north,kind=loose_stone_drawn": {
+      "model": "the_oldest_house:block/hall_furniture/loose_stone_drawn"
+    },
+    "facing=east,kind=loose_stone_drawn": {
+      "model": "the_oldest_house:block/hall_furniture/loose_stone_drawn",
+      "y": 90
+    },
+    "facing=south,kind=loose_stone_drawn": {
+      "model": "the_oldest_house:block/hall_furniture/loose_stone_drawn",
+      "y": 180
+    },
+    "facing=west,kind=loose_stone_drawn": {
+      "model": "the_oldest_house:block/hall_furniture/loose_stone_drawn",
+      "y": 270
+    }
+  }
+}

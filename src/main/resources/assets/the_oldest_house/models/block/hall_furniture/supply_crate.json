@@ -1,0 +1,450 @@
+{
+  "textures": {
+    "crate_lid": "the_oldest_house:block/hall_furniture/crate_lid",
+    "crate_rope": "the_oldest_house:block/hall_furniture/crate_rope",
+    "crate_side": "the_oldest_house:block/hall_furniture/crate_side",
+    "particle": "the_oldest_house:block/hall_furniture/crate_side"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        14,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crate_side",
+          "uv": [
+            1,
+            2,
+            15,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#crate_side",
+          "uv": [
+            1,
+            2,
+            15,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#crate_side",
+          "uv": [
+            1,
+            2,
+            15,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#crate_side",
+          "uv": [
+            1,
+            2,
+            15,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#crate_lid",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#crate_side",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        9,
+        5
+      ],
+      "to": [
+        1,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crate_rope",
+          "uv": [
+            15,
+            6,
+            16,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#crate_rope",
+          "uv": [
+            0,
+            6,
+            1,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#crate_rope",
+          "uv": [
+            5,
+            6,
+            11,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#crate_rope",
+          "uv": [
+            5,
+            6,
+            11,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#crate_rope",
+          "uv": [
+            0,
+            5,
+            1,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#crate_rope",
+          "uv": [
+            0,
+            5,
+            1,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        10,
+        5
+      ],
+      "to": [
+        1,
+        11,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crate_rope",
+          "uv": [
+            15,
+            5,
+            16,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#crate_rope",
+          "uv": [
+            0,
+            5,
+            1,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#crate_rope",
+          "uv": [
+            10,
+            5,
+            11,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#crate_rope",
+          "uv": [
+            5,
+            5,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#crate_rope",
+          "uv": [
+            0,
+            5,
+            1,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        10,
+        10
+      ],
+      "to": [
+        1,
+        11,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crate_rope",
+          "uv": [
+            15,
+            5,
+            16,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#crate_rope",
+          "uv": [
+            0,
+            5,
+            1,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#crate_rope",
+          "uv": [
+            5,
+            5,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#crate_rope",
+          "uv": [
+            10,
+            5,
+            11,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#crate_rope",
+          "uv": [
+            0,
+            10,
+            1,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        9,
+        5
+      ],
+      "to": [
+        16,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crate_rope",
+          "uv": [
+            0,
+            6,
+            1,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#crate_rope",
+          "uv": [
+            15,
+            6,
+            16,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#crate_rope",
+          "uv": [
+            5,
+            6,
+            11,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#crate_rope",
+          "uv": [
+            5,
+            6,
+            11,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#crate_rope",
+          "uv": [
+            15,
+            5,
+            16,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#crate_rope",
+          "uv": [
+            15,
+            5,
+            16,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        10,
+        5
+      ],
+      "to": [
+        16,
+        11,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crate_rope",
+          "uv": [
+            0,
+            5,
+            1,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#crate_rope",
+          "uv": [
+            15,
+            5,
+            16,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#crate_rope",
+          "uv": [
+            10,
+            5,
+            11,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#crate_rope",
+          "uv": [
+            5,
+            5,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#crate_rope",
+          "uv": [
+            15,
+            5,
+            16,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        10,
+        10
+      ],
+      "to": [
+        16,
+        11,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crate_rope",
+          "uv": [
+            0,
+            5,
+            1,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#crate_rope",
+          "uv": [
+            15,
+            5,
+            16,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#crate_rope",
+          "uv": [
+            5,
+            5,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#crate_rope",
+          "uv": [
+            10,
+            5,
+            11,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#crate_rope",
+          "uv": [
+            15,
+            10,
+            16,
+            11
+          ]
+        }
+      }
+    }
+  ]
+}

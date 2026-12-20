@@ -38,6 +38,11 @@ public final class OrdinaryHallRegistry {
     static{for(String name:MATERIAL_NAMES)MATERIALS.put(name,BLOCKS.registerSimpleBlock("hall_"+name,name.equals("atrium_skylight")?fixed(like(name)).lightLevel(s->14):fixed(like(name))));}
     public static Block material(String name){var block=MATERIALS.get(name);if(block==null)throw new IllegalArgumentException(name);return block.get();}
     public static boolean isMaterial(net.minecraft.world.level.block.state.BlockState state){for(var block:MATERIALS.values())if(state.is(block.get()))return true;return false;}
+    public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HallFurnitureBlock>> HALL_FURNITURE_TYPE=CODECS.register("hall_furniture",()->HallFurnitureBlock.CODEC);
+    /** 0.4.824, House hands: the halls' own pieces (HallFurnitureBlock), drawn by tools/draw_hall_furniture.py. */
+    public static final DeferredBlock<HallFurnitureBlock> HALL_FURNITURE=BLOCKS.registerBlock("hall_furniture",HallFurnitureBlock::new,fixed(Blocks.SPRUCE_PLANKS));
+    /** 0.4.824, House hands: a linen cupboard's door, cut into a hall wall (CupboardDoorBlock). */
+    public static final DeferredBlock<CupboardDoorBlock> CUPBOARD_DOOR=BLOCKS.registerBlock("cupboard_door",CupboardDoorBlock::new,fixed(Blocks.SPRUCE_DOOR).noOcclusion());
     public static final DeferredHolder<MapCodec<? extends Block>,MapCodec<HallSheetBlock>> SHEET_TYPE=CODECS.register("hall_sheet",()->HallSheetBlock.CODEC);
     /** Washing on a line (HallSheetBlock): no collision, light passes, it swings when walked through. */
     public static final DeferredBlock<HallSheetBlock> SHEET=BLOCKS.registerBlock("hall_sheet",HallSheetBlock::new,

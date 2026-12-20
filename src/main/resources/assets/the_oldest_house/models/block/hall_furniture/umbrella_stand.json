@@ -1,0 +1,507 @@
+{
+  "textures": {
+    "cane_wood": "the_oldest_house:block/hall_furniture/cane_wood",
+    "stand_glaze": "the_oldest_house:block/hall_furniture/stand_glaze",
+    "stand_mouth": "the_oldest_house:block/hall_furniture/stand_mouth",
+    "umbrella_cloth": "the_oldest_house:block/hall_furniture/umbrella_cloth",
+    "umbrella_crook": "the_oldest_house:block/hall_furniture/umbrella_crook",
+    "particle": "the_oldest_house:block/hall_furniture/stand_glaze"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0,
+        9
+      ],
+      "to": [
+        11,
+        12,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stand_glaze",
+          "uv": [
+            5,
+            4,
+            11,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#stand_glaze",
+          "uv": [
+            5,
+            4,
+            11,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#stand_glaze",
+          "uv": [
+            1,
+            4,
+            7,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#stand_glaze",
+          "uv": [
+            9,
+            4,
+            15,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#stand_mouth",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#stand_glaze",
+          "uv": [
+            0,
+            12,
+            6,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        6,
+        10.5
+      ],
+      "to": [
+        8.5,
+        19,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#umbrella_cloth",
+          "uv": [
+            7,
+            1,
+            9,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#umbrella_cloth",
+          "uv": [
+            7,
+            1,
+            9,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#umbrella_cloth",
+          "uv": [
+            7,
+            1,
+            9,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#umbrella_cloth",
+          "uv": [
+            7,
+            1,
+            9,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#umbrella_cloth",
+          "uv": [
+            7,
+            1,
+            9,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#umbrella_cloth",
+          "uv": [
+            7,
+            14,
+            9,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.5,
+          12,
+          12
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        7.25,
+        19,
+        11.25
+      ],
+      "to": [
+        7.75,
+        21,
+        11.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            3,
+            3,
+            3.5,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            3,
+            3,
+            3.5,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            3,
+            3,
+            3.5,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            3,
+            3,
+            3.5,
+            5
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.5,
+          12,
+          12
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        7,
+        21,
+        11
+      ],
+      "to": [
+        10.5,
+        22.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            4,
+            4,
+            7.5,
+            5.5
+          ]
+        },
+        "south": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            4,
+            4,
+            7.5,
+            5.5
+          ]
+        },
+        "east": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            4,
+            4,
+            7.5,
+            5.5
+          ]
+        },
+        "west": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            4,
+            4,
+            7.5,
+            5.5
+          ]
+        },
+        "up": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            4,
+            6,
+            7.5,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            4,
+            6,
+            7.5,
+            7
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.5,
+          12,
+          12
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        9.5,
+        18.5,
+        11
+      ],
+      "to": [
+        10.5,
+        21,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            9,
+            4,
+            10,
+            6.5
+          ]
+        },
+        "south": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            9,
+            4,
+            10,
+            6.5
+          ]
+        },
+        "east": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            9,
+            4,
+            10,
+            6.5
+          ]
+        },
+        "west": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            9,
+            4,
+            10,
+            6.5
+          ]
+        },
+        "down": {
+          "texture": "#umbrella_crook",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.5,
+          12,
+          12
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        9,
+        6,
+        11.5
+      ],
+      "to": [
+        10,
+        20,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cane_wood",
+          "uv": [
+            7,
+            0,
+            8,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#cane_wood",
+          "uv": [
+            7,
+            0,
+            8,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#cane_wood",
+          "uv": [
+            7,
+            0,
+            8,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#cane_wood",
+          "uv": [
+            7,
+            0,
+            8,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#cane_wood",
+          "uv": [
+            7,
+            0,
+            8,
+            1
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.5,
+          6,
+          12
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        8.5,
+        20,
+        11
+      ],
+      "to": [
+        10.5,
+        21.5,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cane_wood",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#cane_wood",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#cane_wood",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#cane_wood",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#cane_wood",
+          "uv": [
+            2,
+            2,
+            4,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#cane_wood",
+          "uv": [
+            2,
+            2,
+            4,
+            4
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.5,
+          6,
+          12
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}
