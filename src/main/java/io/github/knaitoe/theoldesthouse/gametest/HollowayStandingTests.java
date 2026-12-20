@@ -46,6 +46,8 @@ public final class HollowayStandingTests {
     @AfterBatch(batch="holloway_standing_unseen") public static void done6(ServerLevel l){close();}
     @AfterBatch(batch="holloway_standing_trusted") public static void done7(ServerLevel l){close();}
     @AfterBatch(batch="holloway_standing_group") public static void done8(ServerLevel l){close();}
+    @AfterBatch(batch="holloway_standing_arrival") public static void done9(ServerLevel l){close();}
+    @AfterBatch(batch="holloway_standing_lost") public static void done10(ServerLevel l){close();}
 
     private static void deep(LiteraryTests.Fixture f,ServerPlayer p,int depth){for(int i=0;i<depth;i++)f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));}
     private static void built(GameTestHelper h,LiteraryTests.Fixture f,Runnable then){
@@ -222,6 +224,50 @@ public final class HollowayStandingTests {
             HallWalkers.clearAll();a.discard();
         });
     }
+
+    /** Two readers in the hall as he comes in, one at his back: neither came up behind him, whatever order the House lists them in. */
+    @GameTest(template="empty",batch="holloway_standing_arrival",timeoutTicks=600)
+    public static void nobodyHasComeUpBehindHimAsHeComesIn(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,()->{
+            var ahead=reader(h,f,"arrival_ahead",12,0.5,-18.5);var back=reader(h,f,"arrival_back",12,1.5,-10.5);
+            var a=holloway(h,f,ahead,0.5,-13.5);look(ahead,a);look(back,a);
+            h.assertTrue(a.hasLineOfSight(ahead)&&a.hasLineOfSight(back),"he has both in his sight as he comes");
+            ticks(1);
+            h.assertTrue(HollowayStanding.count(f.data(),back.getUUID(),Kind.BEHIND)==0&&!said(NativeTestPlayers.messages(back),HollowayHallTexts.BEHIND),"the reader at his back as he came in did not come up behind him");
+            HallWalkers.clearAll();a.discard();
+        });
+    }
+
+    /**
+     * Two readers lost to him on the same tick, one he is through with and one he is still waiting on: the crossbow goes to where he
+     * lost the one he is waiting on.
+     */
+    @GameTest(template="empty",batch="holloway_standing_lost",timeoutTicks=1200)
+    public static void heAimsWhereHeLostTheReaderHeIsWaitingOn(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,()->{
+            // Side by side across the hall, he up the hall from them.
+            var full=reader(h,f,"lost_full",12,-0.5,-18.5);var shown=reader(h,f,"lost_shown",12,1.5,-18.5);
+            full.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.STICK));
+            var a=holloway(h,f,full,0.5,-13.5);look(full,a);look(shown,a);
+            h.assertTrue(a.hasLineOfSight(full)&&a.hasLineOfSight(shown),"he has both in his sight");
+            ticks(HollowayStanding.hands(12,HollowayStanding.tier(f.data(),shown.getUUID()))+5);
+            h.assertTrue(Talk.lines(shown).stream().anyMatch(l->l.contains(HollowayHallTexts.GO_ON)),"shown their hands, one is told to go on: "+Talk.lines(shown));
+            h.assertTrue(Talk.lines(full).stream().noneMatch(l->l.contains(HollowayHallTexts.GO_ON)),"the other, hands full, is not");
+            var fullAt=full.getEyePosition();var shownAt=shown.getEyePosition();
+            // On one tick both go from his sight: the one with full hands walled in where they stand, the other gone from the hall.
+            box(f,full);shown.teleportTo(f.in,shown.getX(),shown.getY()-40,shown.getZ(),0,0);
+            ticks(2);
+            h.assertFalse(a.hasLineOfSight(full),"walled in, they are out of his sight");
+            double toFull=yaw(a,fullAt),toShown=yaw(a,shownAt);
+            h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(toFull-toShown))>15,"the two were lost in different directions from him");
+            h.assertTrue(a.gesture()==HollowayHalls.AIM&&Math.abs(net.minecraft.util.Mth.wrapDegrees(a.getYRot()-toFull))<8,
+                    "the crossbow is on where he lost the reader he is waiting on: facing "+a.getYRot()+", them at "+toFull+", the other at "+toShown);
+            HallWalkers.clearAll();a.discard();
+        });
+    }
+    private static double yaw(LiteraryActor a,Vec3 at){var d=at.subtract(a.position());return Math.toDegrees(Math.atan2(d.z,d.x))-90;}
 
     /** Struck by a reader he cannot see, he writes nothing against them and sends no bolt their way; and he goes. */
     @GameTest(template="empty",batch="holloway_standing_unseen",timeoutTicks=1200)

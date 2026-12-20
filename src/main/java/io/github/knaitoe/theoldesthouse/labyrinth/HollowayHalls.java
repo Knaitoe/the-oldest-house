@@ -37,12 +37,13 @@ public final class HollowayHalls {
         long now=l.getGameTime();var data=LabyrinthData.get(l.getServer());
         // Who he sees now, each as far off as their own standing and depth say: the deeper and the worse, the farther.
         var inSight=new ArrayList<ServerPlayer>();
+        // Come up close behind him while he was busy with a door or with someone else: he turns on them. Whether he was busy is
+        // settled before this look, so two readers he takes in at once are taken in alike, whatever order the House lists them in.
+        boolean busy=!w.seen.isEmpty()||now-w.born>20;
         for(var p:readers){var u=p.getUUID();
             if(!sees(a,w,p,data))continue;
-            inSight.add(p);w.sawAt.put(u,now);w.lastAt=p.position();
+            inSight.add(p);w.sawAt.put(u,now);w.seenAt.put(u,p.position());w.lastAt=p.position();
             if(w.seen.contains(u))continue;
-            // Come up close behind him while he was busy with a door or with someone else: he turns on them.
-            boolean busy=!w.seen.isEmpty()||now-w.born>20;
             double near=HollowayStanding.tooClose(data.returnDepth(u))+2;
             w.seen.add(u);
             if(busy&&behind(a,p)&&p.distanceToSqr(a)<=near*near&&HollowayStanding.note(w,data,u,Kind.BEHIND))a.say(who(data,p),HollowayHallTexts.BEHIND);
@@ -52,7 +53,7 @@ public final class HollowayHalls {
         // watched, counted or aimed at; he stands with the crossbow on where he last had them, and in the end he backs out.
         if(inSight.isEmpty()){
             if(w.seen.isEmpty()||w.lastAt==null){patrol(l,a,w,now);return;}
-            a.gesture(AIM);Truant.face(a,w.lastAt.add(0,1.5,0));
+            a.gesture(AIM);Truant.face(a,lostAt(w,data,now).add(0,1.5,0));
             if(done(w,data,readers,now)&&now-w.stageAt>60)HallWalkers.leave(l,a,w,readers);
             return;
         }
@@ -88,6 +89,19 @@ public final class HollowayHalls {
         a.gesture(aim?AIM:0);
         // Everyone he has seen has been told what he had to tell, or will not be, or has gone from his sight: he backs out.
         if(done(w,data,readers,now)&&now-w.stageAt>60)HallWalkers.leave(l,a,w,readers);
+    }
+    /**
+     * 0.4.824: where the crossbow goes when he has nobody in his sight: where he lost the reader he lost last of those he is not
+     * through with (not yet told what he had to tell, and lost within {@link #LOST}), one he holds a grudge against before one he
+     * does not; failing any, where he last had anyone.
+     */
+    static Vec3 lostAt(HallWalkers.Walk w,LabyrinthData data,long now){
+        Vec3 at=null;long when=Long.MIN_VALUE;boolean worse=false;
+        for(var e:w.sawAt.entrySet()){var u=e.getKey();long t=e.getValue();var where=w.seenAt.get(u);
+            if(where==null||w.warned.contains(u)||now-t>LOST)continue;
+            boolean bad=HollowayStanding.bad(HollowayStanding.standing(w,data,u));
+            if(t>when||t==when&&bad&&!worse){at=where;when=t;worse=bad;}}
+        return at!=null?at:w.lastAt;
     }
     /** How long a reader he has seen must be out of his sight before he stops waiting for them. */
     public static final int LOST=100;

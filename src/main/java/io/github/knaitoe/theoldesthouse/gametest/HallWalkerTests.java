@@ -43,6 +43,7 @@ public final class HallWalkerTests {
     @AfterBatch(batch="hall_walkers_corner") public static void done5(ServerLevel l){close();}
     // A batch of its own: the cases of one batch run at once, and these all stand in the one hall with the one man.
     @AfterBatch(batch="hall_walkers_hearing") public static void done6(ServerLevel l){close();}
+    @AfterBatch(batch="hall_walkers_unseen") public static void done7(ServerLevel l){close();}
 
     private static void deep(LiteraryTests.Fixture f,ServerPlayer p,int depth){for(int i=0;i<depth;i++)f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));}
     private static List<LabyrinthData.Door> doors(LiteraryTests.Fixture f){
@@ -105,6 +106,27 @@ public final class HallWalkerTests {
             h.assertTrue(HallWalkers.walker(f.in,HALL)==null&&!a.isAlive()&&HallWalkers.free(f.in.getServer(),Who.TRUANT),"gone with the reader, and free again");
         }));
     }
+
+    /** 0.4.824: holding the door for a reader he cannot see (walled off from him), Johnny keeps his face to the door, not on them. */
+    @GameTest(template="empty",batch="hall_walkers_unseen",timeoutTicks=1200)
+    public static void johnnyHoldingTheDoorDoesNotWatchAReaderHeCannotSee(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            var p=reader(h,f,"hall_unseen");deep(f,p,5);deal(f,p,LabyrinthPlace.GRAY_CORRIDOR.id());
+            HallWalkers.force=true;HallWalkers.forceWho=Who.TRUANT;HallWalkers.forceMode=HallWalkers.Mode.HELP;HallWalkers.onArrive(p,HALL);
+            var a=HallWalkers.walker(f.in,HALL);h.assertTrue(a!=null,"Johnny is in the corridor");
+            ticks(700);var stand=HallWalkers.stand(HALL);var door=HallWalkers.door(HALL);
+            h.assertTrue(a.position().distanceTo(stand)<.4&&a.gesture()==Truant.HOLD,"he holds the reader's way on");
+            for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL)for(int y=0;y<2;y++)f.in.setBlock(p.blockPosition().relative(d).above(y),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);
+            f.in.setBlock(p.blockPosition().above(2),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);
+            ticks(3);
+            h.assertFalse(a.hasLineOfSight(p),"walled in, the reader is out of his sight");
+            double toReader=yaw(a,p.getEyePosition()),toDoor=yaw(a,Vec3.atCenterOf(door.lower));
+            h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(toReader-toDoor))>30,"the reader and the door are different ways from him");
+            h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(a.getYHeadRot()-toReader))>15,"his face is not on a reader he cannot see: "+a.getYHeadRot()+" against "+toReader);
+        }));
+    }
+    private static double yaw(LiteraryActor a,Vec3 at){var d=at.subtract(a.position());return Math.toDegrees(Math.atan2(d.z,d.x))-90;}
 
     /** Past twenty, the doorway: "Not yet." The first push is pushed back, the second gets by. */
     @GameTest(template="empty",batch="hall_walkers_doorway",timeoutTicks=1200)

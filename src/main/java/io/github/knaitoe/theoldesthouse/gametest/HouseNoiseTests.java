@@ -41,6 +41,7 @@ public final class HouseNoiseTests {
     @AfterBatch(batch="house_noise_knock") public static void done2(ServerLevel l){close();}
     @AfterBatch(batch="house_noise_underfoot") public static void done3(ServerLevel l){close();}
     @AfterBatch(batch="house_noise_turn") public static void done4(ServerLevel l){close();}
+    @AfterBatch(batch="house_noise_far") public static void done5(ServerLevel l){close();}
 
     private static void deep(LiteraryTests.Fixture f,ServerPlayer p){
         for(int i=0;i<12;i++)f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(io.github.knaitoe.theoldesthouse.house.HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));
@@ -124,6 +125,20 @@ public final class HouseNoiseTests {
             p.setShiftKeyDown(true);p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,hit);p.setShiftKeyDown(false);
             h.assertTrue(f.in.getBlockState(chair).getValue(HallFurnitureBlock.FACING)==Direction.SOUTH,"a crouched hand turns the chair where it stands: "+NativeTestPlayers.messages(p));
             h.assertTrue(HallWalkers.noise(HALL)==null,"and turning it is not heard");
+        });
+    }
+
+    /** A heavy piece dragged in plain view but farther off than he can make out who did it is a noise he comes to see about. */
+    @GameTest(template="empty",batch="house_noise_far",timeoutTicks=600)
+    public static void hollowayComesToANoiseMadeFartherOffThanHeSees(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,false,()->{
+            var p=reader(h,f,"noise_far",.5,-31.5);
+            var a=holloway(h,f,p,.5,-12.5);
+            h.assertTrue(a.hasLineOfSight(p),"nothing stands between them");
+            double sight=HollowayStanding.sight(f.data().returnDepth(p.getUUID()),HollowayStanding.tier(f.data(),p.getUUID()));
+            h.assertTrue(a.distanceTo(p)>sight&&a.distanceTo(p)<24,"but they are farther off than he sees a reader: "+a.distanceTo(p)+" against "+sight);
+            h.assertTrue(HallWalkers.heard(f.in,p,p.blockPosition(),true)&&HallWalkers.noise(HALL)!=null,"a heavy piece dragged there is heard, and he goes to see");
         });
     }
 

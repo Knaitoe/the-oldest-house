@@ -67,6 +67,7 @@ public final class HouseCoverTests {
     @AfterBatch(batch="house_cover_table") public static void done5(ServerLevel l){close();}
     @AfterBatch(batch="house_cover_dark") public static void done6(ServerLevel l){close();}
     @AfterBatch(batch="house_cover_copy") public static void done7(ServerLevel l){close();}
+    @AfterBatch(batch="house_cover_lurk") public static void done8(ServerLevel l){close();}
 
     /** A reader so many doors down, hands empty, standing in the middle of a cell. */
     private static ServerPlayer reader(GameTestHelper h,LiteraryTests.Fixture f,String name,int depth,BlockPos at){
@@ -254,6 +255,36 @@ public final class HouseCoverTests {
                     h.runAfterDelay(HallWalkers.GO+HallWalkers.LOOK,()->{
                         h.assertTrue(HallWalkers.leaving(place)||HallWalkers.walker(l,place)==null,"and, not finding them, he goes");
                         h.assertTrue(!p.hasEffect(MobEffects.BLINDNESS)&&Truant.record(p.server,p.getUUID()).getInt("Covered")==0,"their wrist was never taken");
+                        HallWalkers.clearAll();a.discard();h.succeed();
+                    });
+                });
+            });
+        });
+    }
+
+    /**
+     * Johnny following from a corner, leaning out round a pillar to leer at a reader. They step into the cupboard and ease it shut:
+     * he gives up his corner, goes to where he last had them, looks, and goes, as he does following in the open.
+     */
+    @GameTest(template="empty",batch="house_cover_lurk",timeoutTicks=3000)
+    public static void johnnyAtHisCornerLosesAReaderWhoHides(GameTestHelper h){
+        var f=fixture(h);var place=LabyrinthPlace.STRAIGHT_HALL;
+        HouseSetsTests.each(h,f,List.of(place),0,q->{},()->{
+            var l=f.in;var b=f.base(place);var r=HouseSets.recess(place);var foot=b.offset(r.rel());var front=b.offset(r.front());
+            // A pillar down the hall from them to keep behind.
+            for(int y=0;y<2;y++)l.setBlock(b.offset(0,y,-19),Blocks.STONE.defaultBlockState(),3);
+            // Looking at the cupboard, away from the hall, so he can be simply there.
+            var p=reader(h,f,"cover_lurk",22,front);look(p,Vec3.atCenterOf(foot));
+            HallWalkers.force=true;HallWalkers.forceWho=Who.TRUANT;HallWalkers.forceMode=HallWalkers.Mode.FOLLOW;HallWalkers.onArrive(p,place);
+            var a=HallWalkers.walker(l,place);h.assertTrue(a!=null&&HallWalkers.mode(place)==HallWalkers.Mode.FOLLOW,"Johnny is in the hall, following them");
+            GroupSweepTests.until(h,()->a.gesture()==Truant.PEEK&&HallWalkers.corner(place)!=null,600,()->"he keeps behind a corner, leaning out: corner "+HallWalkers.corner(place)+", he is at "+a.position()+", gesture "+a.gesture(),()->{
+                h.assertTrue(HallWalkers.sight(l,p.getEyePosition(),HallWalkers.poke(place)),"leaning out, he has them in his sight");
+                h.assertTrue(work(l,p,foot,true),"they ease the cupboard open");put(p,foot);
+                h.assertTrue(work(l,p,foot,true),"and shut on themselves");
+                h.runAfterDelay(20,()->{
+                    h.assertTrue(HallWalkers.corner(place)==null,"behind a shut door they are lost to him, and he gives up his corner");
+                    h.runAfterDelay(HallWalkers.GO+HallWalkers.LOOK+20,()->{
+                        h.assertTrue(HallWalkers.leaving(place)||HallWalkers.walker(l,place)==null,"and, not finding them where he had them, he goes");
                         HallWalkers.clearAll();a.discard();h.succeed();
                     });
                 });
