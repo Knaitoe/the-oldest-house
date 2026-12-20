@@ -120,7 +120,10 @@ public final class HouseCoverTests {
             h.assertTrue(onlooker.hasLineOfSight(p),"open, a reader in it is seen from across the hall");
             h.assertTrue(work(l,p,foot,true)&&shut(l,foot)&&CupboardDoorBlock.inside(p),"eased shut on themselves");
             h.assertFalse(onlooker.hasLineOfSight(p),"shut, nobody in the hall sees them");
-            h.assertTrue(work(l,p,foot,false)&&!shut(l,foot),"and it opens from inside");
+            // From inside, through the real use path (the hand asks whether it works on the House's own ground): on the door's inner face.
+            var away=r.facing().getOpposite();var inner=Vec3.atBottomCenterOf(foot).add(away.getStepX()*(.5-3/16.),.9,away.getStepZ()*(.5-3/16.));
+            p.gameMode.useItemOn(p,l,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(inner,r.facing(),foot,false));
+            h.assertFalse(shut(l,foot),"and a hand opens it from inside");
             put(q,foot);NativeTestPlayers.messages(p);
             h.assertFalse(work(l,p,foot,false),"it will not shut on two");
             h.assertTrue(!shut(l,foot)&&NativeTestPlayers.messages(p).contains(CupboardDoorBlock.IN_THE_WAY),"and says so");
