@@ -350,6 +350,17 @@ Stories 38 to 74 are read one by one in `vignettes-2.md` (no table yet). Stories
 5. **Which candidates in 6.4 to build**, and whether BARN_WELL's may touch the dark.
 6. **The words** in 6.2 are provisional.
 
+### 7.1 The answers (December 20, evening)
+
+1. **New pieces with new art**, drawn as needed and each looked at for quality before it is pushed.
+2. **Hiding buys standing with Holloway.** In the owner's words: he "should grow more paranoid the deeper the player
+   ventures", keep "a unique relationship with each player, tracking their aggressions and perceived aggressions against
+   him", and "being seen with a 'bad' player lowers the whole group's reputation". What it builds is 7.2.
+3. **No crack at dealt doors.** Scrapped.
+4. **Cover for everyone**: a shut cupboard, a hooded chair. The hall table hides only the one who earned it.
+5. **No more abilities from 6.4**: "largely unnecessary convolutions". BARN_WELL's is not built.
+6. The held door's words stand.
+
 ## 8. Found while reading, not changed
 
 Flows that already run into stories, against "never in": the House's chalk and trail spool; food going off by

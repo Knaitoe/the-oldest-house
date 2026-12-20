@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The things a reader may take out of a drawer on the House's plain ground (labyrinth/HouseDrawers.java), 16x16, in vanilla's
 item style: the hub's loose door number, the reading room's empty eyeglass case, the boot room's brush and the spare room's
-blanket pin. Each is its own picture; none is a vanilla item or another of the mod's things renamed.
+blanket pin, and from the halls' own pieces a dented thimble, a shoehorn, a lamp pull, a flattened piton, a stopped pedometer,
+a lens cap and a knotted cord. Each is its own picture; none is a vanilla item or another of the mod's things renamed.
 
 A shape is drawn from a grid, one character a pixel: '#' is the body, shaded light along its top and left edges and dark along
 its bottom and right, any other letter is a fixed color from the icon's palette, and '.' is clear. Where an icon asks for it, a
@@ -21,6 +22,13 @@ NAMES = {
     'found_eyeglass_case': 'Empty Eyeglass Case',
     'found_boot_brush': 'Boot Brush',
     'found_blanket_pin': 'Blanket Pin',
+    'found_thimble': 'Dented Thimble',
+    'found_shoehorn': 'Shoehorn',
+    'found_lamp_pull': 'Lamp Pull',
+    'found_piton': 'Flattened Piton',
+    'found_pedometer': 'Stopped Pedometer',
+    'found_lens_cap': 'Lens Cap',
+    'found_knotted_cord': 'Knotted Cord',
 }
 
 
@@ -109,6 +117,145 @@ ART = {
         '...rrrM.........',
         '................',
         '................',
+    ]),
+    # A steel thimble, knurled all over, its crown pushed in flat on one side where somebody pushed hard on something that would
+    # not give: the dent catches the light and its rim throws a shadow.
+    'found_thimble': ('#a7aeb6', '#dde2e7', '#68707a', '#262a30', {'d': '#7c838c', 'F': '#565d66', 'f': '#eef1f4', 'r': '#cfd5dc', 'R': '#5b626b'}, [
+        '................',
+        '................',
+        '................',
+        '......###.......',
+        '.....##Fff#.....',
+        '.....d#d#d#.....',
+        '....#d#d#d#d....',
+        '....d#d#d#d#....',
+        '....#d#d#d#d....',
+        '...#d#d#d#d#d...',
+        '...d#d#d#d#d#...',
+        '...#d#d#d#d#d...',
+        '..rrrrrrrrrrrr..',
+        '..RRRRRRRRRRRR..',
+        '................',
+        '................',
+    ]),
+    # A long horn shoehorn lying corner to corner: the wide curled lip at the foot, the long handle with a hole to hang it by, and
+    # the middle worn thin and pale where a thumb has always gone.
+    'found_shoehorn': ('#a8722f', '#d6a25e', '#6e4517', '#2b1a09', {'t': '#e6c48c', 'c': '#f0d29c', 'h': '#6a4216'}, [
+        '................',
+        '............##..',
+        '...........###..',
+        '...........#.#..',
+        '..........###...',
+        '.........##.....',
+        '........##......',
+        '.......#t#......',
+        '......#t#.......',
+        '.....###........',
+        '....#hh#........',
+        '...#hh##........',
+        '..#chh#.........',
+        '..cch##.........',
+        '...##...........',
+        '................',
+    ]),
+    # A lamp pull: a turned wooden drop with a groove round its waist, hung from a cap on four links of chain; the top link is cut
+    # through and its bright ends show.
+    'found_lamp_pull': ('#9a683a', '#cc955e', '#5c3a1c', None, {'C': '#c9c4b8', 'c': '#8d887d', 'x': '#f3efe4', 'w': '#b88452', 'W': '#6a4423', 'r': '#4e3017'}, [
+        '................',
+        '.......x........',
+        '......C.C.......',
+        '......C.C.......',
+        '.......c........',
+        '......C.C.......',
+        '......C.C.......',
+        '.......c........',
+        '......wWw.......',
+        '.......w........',
+        '......####......',
+        '.....######.....',
+        '.....rrrrrr.....',
+        '.....######.....',
+        '......####......',
+        '.......##.......',
+    ]),
+    # A piton: a steel peg with an eye at its head, the blade beaten flat along one side, the flat bright and pocked with hammer
+    # marks, tapering to a point.
+    'found_piton': ('#8d949d', '#c8cdd4', '#585e66', '#20242a', {'f': '#e2e6ea', 'F': '#a9afb7'}, [
+        '................',
+        '.####...........',
+        '.#..#...........',
+        '.#..##..........',
+        '.#####..........',
+        '...####.........',
+        '....#ff#........',
+        '.....#fF#.......',
+        '......#ff#......',
+        '.......#Ff#.....',
+        '........#f#.....',
+        '.........##.....',
+        '..........##....',
+        '...........#....',
+        '................',
+        '................',
+    ]),
+    # A pedometer, round, in a dark case with a pale bezel and a belt clip over the top; in its little window a row of digits fills
+    # every place.
+    'found_pedometer': ('#4b5058', '#7c838d', '#2b2f35', '#14161a', {'k': '#c3c8cf', 'K': '#7d838b', 'b': '#c8cdd4', 'w': '#a3b79c', 'n': '#28351f'}, [
+        '................',
+        '......kkkK......',
+        '.....##KK##.....',
+        '....########....',
+        '...##########...',
+        '..###bbbbbb###..',
+        '..##bwwwwwwb##..',
+        '..##bnwnnwnb##..',
+        '..##bnwnnwnb##..',
+        '..##bwwwwwwb##..',
+        '..###bbbbbb###..',
+        '...##########...',
+        '....########....',
+        '.....######.....',
+        '................',
+        '................',
+    ]),
+    # A lens cap: a black disc with its two pinch grips and a ring pressed round its middle, and a short tail of cord from the
+    # eyelet at its edge, snapped and frayed at the end.
+    'found_lens_cap': ('#3b3e44', '#8b919a', '#1c1d21', None, {'g': '#c0c6ce', 'r': '#62666e', 'e': '#a6acb4', 'c': '#8e8170', 'C': '#d2c4ad', 'H': '#a9aeb6', 'o': '#4a4e55'}, [
+        '................',
+        '.....#####......',
+        '...##HHH####....',
+        '..#HH#####r##...',
+        '..#H#rrrrr#r#...',
+        '.#H#r#####r#r#..',
+        '.#Hr##ooo##r##..',
+        'ggr##ooooo##rgg.',
+        '.#r##ooooo##r##.',
+        '.##r##ooo##r##..',
+        '..##r#####r##...',
+        '..###rrrrr##e...',
+        '...#########.c..',
+        '.....#####....c.',
+        '...............C',
+        '..............C.',
+    ]),
+    # A hank of cord coiled on itself, and its end hanging free: along the end, knots tied at even spaces, a hand's width apart.
+    'found_knotted_cord': ('#b39a6b', '#dac595', '#7a6440', '#2c2415', {'k': '#86703f', 'K': '#e8d6a6'}, [
+        '................',
+        '.....#####......',
+        '...##.....##....',
+        '..#..#####..#...',
+        '.#..#.....#..#..',
+        '.#.#.......#.#..',
+        '.#.#.......#.#..',
+        '.#..#.....#..#..',
+        '..#..#####..#...',
+        '...##.....##....',
+        '.....######.....',
+        '..........kK....',
+        '...........#....',
+        '...........kK...',
+        '............#...',
+        '............kK..',
     ]),
 }
 

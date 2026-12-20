@@ -37,7 +37,7 @@ public final class DomesticRegistry {
     /** 0.4.824: the things that may be taken from a drawer on the House's plain ground (HouseDrawers), each its own object. */
     private static final Map<String,DeferredItem<net.minecraft.world.item.Item>> FINDS=new LinkedHashMap<>();
     static {
-        for(String name:new String[]{"door_number","eyeglass_case","boot_brush","blanket_pin"})
+        for(String name:new String[]{"door_number","eyeglass_case","boot_brush","blanket_pin","thimble","shoehorn","lamp_pull","piton","pedometer","lens_cap","knotted_cord"})
             FINDS.put(name,ITEMS.registerSimpleItem("found_"+name,new net.minecraft.world.item.Item.Properties().stacksTo(1)));
     }
     public static net.minecraft.world.item.Item find(String name){var i=FINDS.get(name);if(i==null)throw new IllegalArgumentException(name);return i.get();}
