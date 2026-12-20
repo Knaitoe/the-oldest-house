@@ -173,7 +173,11 @@ public final class HallwayVariantsTests {
         route(p(.5,0,-5.5),p(.5,0,-12.5),p(.5,0,-16.5),p(.5,0,-23.5),p(.5,0,-27.5),p(.5,0,-34.5),p(.5,0,-37.5)));}
     @AfterBatch(batch="hall_seams_walk") public static void seamsWalkDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="hall_plaster_state",timeoutTicks=260) public static void plasterWarnsFallsOnceAndLeavesShelterUnhurt(GameTestHelper h){
+    // The five hazard cycles below wait for their room's chunks inside their own clock, and a test server can spend
+    // ticks far faster than the disk returns entity sections. In run 2260 the steam case's wait took more than the 133
+    // ticks its 200 left over, and it timed out before its cycle began. Each keeps its own steps; 1,000 more ticks are
+    // for the wait.
+    @GameTest(template="empty",batch="hall_plaster_state",timeoutTicks=1260) public static void plasterWarnsFallsOnceAndLeavesShelterUnhurt(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.FALLING_PLASTER);var hit=f.player("plaster_hit");var safe=f.player("plaster_shelter");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"plaster chunks ready"))
             .thenExecute(()->{f.reset();f.at(hit,.5,0,-7.5);hit.setHealth(1.5F);f.at(safe,2.5,0,-7.5);})
@@ -187,7 +191,7 @@ public final class HallwayVariantsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="hall_plaster_state") public static void plasterStateDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hall_steam_state",timeoutTicks=200) public static void steamWarnsAndSharesItsCycleWithProtectedReaders(GameTestHelper h){
+    @GameTest(template="empty",batch="hall_steam_state",timeoutTicks=1200) public static void steamWarnsAndSharesItsCycleWithProtectedReaders(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.STEAM_WALK);var hit=f.player("steam_hit");var safe=f.player("steam_shelter");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"steam chunks ready"))
             .thenExecute(()->{f.reset();f.clock(119);f.at(hit,.5,0,-8.5);f.at(safe,2.5,0,-8.5);})
@@ -202,7 +206,7 @@ public final class HallwayVariantsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="hall_steam_state") public static void steamStateDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hall_wire_state",timeoutTicks=200) public static void wireDimsBeforeArcingAndCannotReachTheBank(GameTestHelper h){
+    @GameTest(template="empty",batch="hall_wire_state",timeoutTicks=1200) public static void wireDimsBeforeArcingAndCannotReachTheBank(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.DOWNED_LINE);var hit=f.player("wire_hit");var safe=f.player("wire_bank");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"wire chunks ready"))
             .thenExecute(()->{f.reset();f.clock(119);f.at(hit,.5,0,-18.5);f.at(safe,-5.5,1,-18.5);})
@@ -215,7 +219,7 @@ public final class HallwayVariantsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="hall_wire_state") public static void wireStateDone(ServerLevel l){close();}
-    @GameTest(template="empty",batch="hall_seam_state",timeoutTicks=160) public static void openingSeamsWaitForBodiesBeforeClosing(GameTestHelper h){
+    @GameTest(template="empty",batch="hall_seam_state",timeoutTicks=1160) public static void openingSeamsWaitForBodiesBeforeClosing(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.OPENING_SEAMS);var bank=f.player("seam_bank");var body=f.player("seam_body");
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"seam chunks ready"))
             .thenExecute(()->{f.reset();f.clock(119);f.at(bank,.5,0,-5.5);f.at(body,-1.5,0,-9.5);})
@@ -245,7 +249,7 @@ public final class HallwayVariantsTests {
     }
     @AfterBatch(batch="hall_seam_recovery") public static void recoveryDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="hall_saved_cycle",timeoutTicks=200) public static void emptyRoomsPauseAndSavedCyclesResume(GameTestHelper h){
+    @GameTest(template="empty",batch="hall_saved_cycle",timeoutTicks=1200) public static void emptyRoomsPauseAndSavedCyclesResume(GameTestHelper h){
         var f=new Fixture(h,LabyrinthPlace.STEAM_WALK);var reader=f.player("saved_cycle");long[] stopped={0};
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"saved-cycle chunks ready"))
             .thenExecute(()->{f.reset();f.clock(100);f.at(reader,.5,0,-4.5);})
