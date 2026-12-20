@@ -99,6 +99,17 @@ public final class HouseCoverTests {
     }
     private static boolean work(ServerLevel l,ServerPlayer p,BlockPos foot,boolean eased){p.setShiftKeyDown(eased);boolean moved=CupboardDoorBlock.work(l,p,foot);p.setShiftKeyDown(false);return moved;}
     private static boolean shut(ServerLevel l,BlockPos foot){return !l.getBlockState(foot).getValue(DoorBlock.OPEN);}
+    /**
+     * A hand on a cupboard's door through the real use path, crouched or not, with whatever the reader holds: from inside on the
+     * door's inner face, from the hall on its outer one.
+     */
+    private static void press(ServerPlayer p,BlockPos foot,Direction facing,boolean inside,boolean crouched){
+        var away=facing.getOpposite();double out=inside?.5-3/16.:.5;
+        var at=Vec3.atBottomCenterOf(foot).add(away.getStepX()*out,.9,away.getStepZ()*out);
+        p.setShiftKeyDown(crouched);
+        p.gameMode.useItemOn(p,p.serverLevel(),p.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(at,inside?facing:away,foot,false));
+        p.setShiftKeyDown(false);
+    }
 
     /**
      * The straight hall's linen cupboard: cut as the House builds it, its door shut. Open, a reader inside is seen from across the
@@ -118,11 +129,14 @@ public final class HouseCoverTests {
             h.assertTrue(work(l,p,foot,false)&&!shut(l,foot),"a hand opens it");
             put(p,foot);var onlooker=eye(l,across);
             h.assertTrue(onlooker.hasLineOfSight(p),"open, a reader in it is seen from across the hall");
-            h.assertTrue(work(l,p,foot,true)&&shut(l,foot)&&CupboardDoorBlock.inside(p),"eased shut on themselves");
+            // Through the real use path from here on: the hand asks whether it works on the House's own ground, and a crouched hand
+            // holding anything reaches the door only because the door asks for it.
+            p.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Items.STICK));
+            press(p,foot,r.facing(),true,true);
+            h.assertTrue(shut(l,foot)&&CupboardDoorBlock.inside(p),"eased shut on themselves, something in the other hand");
+            p.setItemInHand(InteractionHand.OFF_HAND,ItemStack.EMPTY);
             h.assertFalse(onlooker.hasLineOfSight(p),"shut, nobody in the hall sees them");
-            // From inside, through the real use path (the hand asks whether it works on the House's own ground): on the door's inner face.
-            var away=r.facing().getOpposite();var inner=Vec3.atBottomCenterOf(foot).add(away.getStepX()*(.5-3/16.),.9,away.getStepZ()*(.5-3/16.));
-            p.gameMode.useItemOn(p,l,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(inner,r.facing(),foot,false));
+            press(p,foot,r.facing(),true,false);
             h.assertFalse(shut(l,foot),"and a hand opens it from inside");
             put(q,foot);NativeTestPlayers.messages(p);
             h.assertFalse(work(l,p,foot,false),"it will not shut on two");
@@ -199,8 +213,8 @@ public final class HouseCoverTests {
             a.moveTo(spot.getX()+.5,spot.getY(),spot.getZ()+.5,yaw,0);a.setYHeadRot(yaw);a.setYBodyRot(yaw);look(p,a.getEyePosition());
             h.runAfterDelay(10,()->{
                 h.assertTrue(NativeTestPlayers.messages(p).stream().anyMatch(m->m.contains(HollowayHallTexts.HANDS)),"he has seen them, and wants their hands");
-                h.assertTrue(work(l,p,foot,false),"they open the cupboard");put(p,foot);
-                h.assertTrue(work(l,p,foot,true),"and ease it shut on themselves");
+                press(p,foot,r.facing(),false,false);h.assertFalse(shut(l,foot),"they open the cupboard, the stick in their hand");put(p,foot);
+                press(p,foot,r.facing(),true,true);h.assertTrue(shut(l,foot),"and ease it shut on themselves, crouched, the stick still in their hand");
                 p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
                 h.runAfterDelay(HallWalkers.HANDS+20,()->{
                     h.assertTrue(Talk.lines(p).stream().noneMatch(m->m.contains(HollowayHallTexts.GO_ON)),"hands he cannot see are not counted, however empty");

@@ -141,6 +141,11 @@ public final class HouseSitting {
         return true;
     }
     public static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
+        // 0.4.824: a crouched hand eases a linen cupboard's door whatever the reader holds. For a crouched player holding anything
+        // the game skips a block's own use, on the client and the server alike, so the door asks for the hand on both sides.
+        if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity().isSecondaryUseActive()
+                && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof io.github.knaitoe.theoldesthouse.labyrinth.CupboardDoorBlock)
+            event.setUseBlock(net.neoforged.neoforge.common.util.TriState.TRUE);
         if (event.getLevel().isClientSide() || event.getHand() != InteractionHand.MAIN_HAND
                 || !event.getItemStack().isEmpty() || !(event.getEntity() instanceof ServerPlayer player)) return;
         if (io.github.knaitoe.theoldesthouse.labyrinth.ServiceCut.handle(player,event.getHitVec())
