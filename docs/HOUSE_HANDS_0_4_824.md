@@ -82,7 +82,7 @@ their own lines, and nothing comes away. Tests: `gametest/HouseSetsTests`.
 
 Holloway and Johnny see a reader only along the game's own ray, eye to eye, so cover is a body in the way:
 - a **linen cupboard** in eight domestic halls: one reader inside, the door shut, hidden from the hall. It will not shut
-  on two or on a reader in its doorway; eased shut, crouched, it is not heard.
+  on two or on a reader in its doorway; eased shut, crouched, it is not heard, whatever the reader holds.
 - a **stone niche** in eight stone halls: hidden from anyone two or more cells along the hall.
 - the **porter's hood** in five halls: a reader sitting in the chair is hidden from either side.
 - five **niches in the dark**, for a hand only, at real dead ends; the first holds the knotted cord. A reader who walks up

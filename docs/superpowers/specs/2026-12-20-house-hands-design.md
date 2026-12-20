@@ -75,7 +75,10 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `72b90ef75` | **The themed halls' hands** (7.3) | `labyrinth/HouseDrawers`, `OrdinaryHalls`, `gametest/HouseSetsTests` |
 | `0273c072b` | This page, the feature page, the candidate's records | `docs/` |
 | `0a6e8d9f5` | **The review's nine fixes** (section 9) | `labyrinth/HouseSets`, `HouseDrawers`, `HouseHands`, `DomesticChairs`, `CupboardDoorBlock`, `HollowayHalls`, `house/HouseSitting`, the three test classes |
-| the commit after it | This page and the feature page, for the fixes | `docs/` |
+| `81807106d` | This page and the feature page, for the fixes | `docs/` |
+| `2a34421e0` | A hand from inside a shut cupboard opens it, tried through the game's own use path | the cover tests |
+| `2040f7fcb` | **A crouched hand eases the cupboard whatever the reader holds** (the review's second pass) | `house/HouseSitting`, the cover tests |
+| the commit after it | This page, the feature page, and `docs/NEVER_IN_AUDIT.md` | `docs/` |
 
 ### 2.1 Checks, as they really stand
 
@@ -85,6 +88,12 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 - **The review's fixes** (`0a6e8d9f5`). The nine cases written for them were run before the fixes: eight failed, each on
   the fault it was written for, and the ninth (the table got under by its apron, as a hand really lands) passed, as it
   should. After the fixes all nine passed, and so did the wide list of 47 cases with the six new ones.
+- **The review's second pass** (`2040f7fcb`). It found one more fault: a crouched hand holding anything, in either hand,
+  never reached the cupboard's door, so a reader who was not empty-handed could never ease it shut. The game skips a
+  block's own use for a crouched player holding anything, on both sides. The two cupboard cases now work the door through
+  the game's own use path, a stick in one hand; both failed on exactly that before the fix and passed after it. The guard
+  that a hand from inside a shut cupboard opens it (`2a34421e0`) failed when the ground test was broken on purpose, and
+  passes.
 - **Local run at `e56393ec2`** of four test groups (hall walkers, Until Evening, The List, co-op): two failures, the
   rest passed, the five new cases of the two new classes among them.
   1. `HallWalkerTests#hollowayLeavesHisDoorsForFurnitureDraggedOutOfSight` shared a batch with another case. The cases
@@ -510,7 +519,9 @@ cord, is in the dark (7.4).
 (`HallWalkers.sees`). Cover is a body in the way, not a rule:
 - **A linen cupboard** in eight domestic halls: a cut one cell wide and two high in the hall's own wall, behind a door.
   It holds one reader standing. Shut, it hides them from anyone in the hall. It will not shut on two, or on a reader in
-  its doorway. Eased shut, crouched, it is not heard; let go, it is a light noise.
+  its doorway. Eased shut, crouched, it is not heard; let go, it is a light noise. A crouched hand eases it whatever the
+  reader holds: the game would skip a block's own use for a crouched player holding anything, so the door asks for the
+  hand, on both sides.
 - **A stone niche** in eight stone halls: one cell deep, two high, no door. It hides a reader from anyone two or more
   cells along the hall, never from anyone in front of it.
 - **The porter's hood.** A reader sitting in a porter's chair is out of sight from either side, and in plain view from
@@ -554,11 +565,15 @@ the trusted far down, and a group by chain), `gametest/HallWalkerTests`.
 
 ## 8. Found while reading, not changed
 
-Flows that already run into stories, against "never in": the House's chalk and trail spool; food going off by
-dimension; story-earned effects with no gate on other stories (the hunter's tag, the tally counter, the hide smell,
-the Goatman's haunting, the Mother's follower, the chalk stub, body and face loss); the courtyard cat fed through the
-House's stray feeding; Johnny in a doorway blocking a House door at a story; the hotel's personal record written from
-the gray hotel hallway; the child's room hiding a House door; the Red Room waking a sleeper deeper in the House.
+Flows that already run into stories, against "never in", were recorded here while reading, then traced through the
+code, with a sweep for any nobody had recorded: `docs/NEVER_IN_AUDIT.md`. Of the eight recorded, four are real: the
+House's chalk and trail spool; food going off by dimension; story-earned effects with no gate on other stories (the
+hunter's tag, the tally counter, the hide smell, the Goatman's haunting, the Mother's follower, the chalk stub, body and
+face loss); the courtyard cats fed through the House's stray feeding. Three are not crossings: Johnny bars only the
+House's own doors from the House's side; the hotel's hallway is the hotel's own annex; the child's room masks only its
+own doorway. The Red Room's bed moves its reader outward, which is allowed. The sweep confirmed 28 more (21 entries once
+merged). None was changed: all of them predate this work, and five are stories written to speak to one another, which
+needs the owner's word.
 
 Side findings: Holloway's `Run` is always false in a corridor; `GoatmanVignette.forgetRun` and
 `HouseExperience.traces` are dead code; whole-state copies on hot paths (Goatman, Holloway, Truant records); the
@@ -587,13 +602,27 @@ takes every mailbox click with no place test.
    - From 18 doors down the crossbow is up at the trusted too, until they show their hands, as 7.2 says.
    - Readers within eight blocks of one another, by any chain, are one group, as 7.2 says.
 
+   The review's second pass found one more, fixed the same way (`2040f7fcb`): a crouched hand holding anything never
+   reached the cupboard's door.
+
+   Rulings on what the checks contested, each with what it costs if wrong:
+   - Two of the nine were contested on a second look, and both fixes stand. The slab's ends: a sliver of each end could be
+     hit after all, but a crawl that works from the whole end and the top at an end is what a reader expects; if wrong, the
+     slab is a little easier to get under than intended. Groups by chain: 7.2's "within eight blocks of one another" was
+     read as pairs only; the owner's "the whole group" reads as everyone who came together, so a bad reader in the middle
+     of a line costs both ends; if wrong, Holloway is harder on spread-out groups than meant.
+   - A cupboard copied off the House's own ground stays a picture rather than a plain door. No hand works a copy, and the
+     strip's copy never writes a cell beside a reader, so a copy cannot shut on anyone; if wrong, a copy that somehow shut
+     on a reader would hold them, and the fix is to let a copy open as any door does.
+   - Left as it is: the under-table tests land the hand on the apron's face by hand rather than by a cast ray.
+
    Owed: CI green on the head; anything red is fixed first.
 3. Owed at release: the version. `mod_version` stays 0.4.810 until the owner releases; 0.4.824 is the candidate.
 4. Open, and each needs the owner or new art: stuck drawers; the lines known to one reader (content 79 on); the
    laundry's pockets and stool (53, 54) and the stacks' gap (60); the walker stuck against a piece that moves it aside
    (5.4). Reading stories 75 to 111 is needed only if more abilities are ever wanted.
-5. Section 8: the crossings into stories found while reading are reported to the owner, not changed. None was added by
-   this work.
+5. Section 8 and `docs/NEVER_IN_AUDIT.md`: the crossings into stories are reported to the owner, not changed. None was
+   added by this work.
 
 Do not read the House again. The maps are current as of `e56393ec2`; line numbers will drift, the findings will not.
 None of the three drafts was finished or checked against another, and no map was checked by a second reader: verify
