@@ -55,10 +55,12 @@ they hear only what anyone hears. Tests: `gametest/HouseNoiseTests`.
 
 ## The halls' own pieces
 
-`labyrinth/HallFurnitureBlock` and `CupboardDoorBlock`: thirteen pieces, each drawn new (`tools/draw_hall_furniture.py`,
+`labyrinth/HallFurnitureBlock` and `CupboardDoorBlock`: fourteen pieces, each drawn new (`tools/draw_hall_furniture.py`,
 every picture looked at before it was pushed). The hall table, the shoe bench, the umbrella stand, the coat hooks under a
-hat shelf, the hall cabinet, the stone slab, the supply crate, the pack frame, the cistern chain, the library steps, the
-hooded porter's chair, the loose stone (one of the hall's own stones) and the linen cupboard's door.
+hat shelf, a plain peg rail with a work coat and a scarf on it, the hall cabinet, the stone slab, the supply crate, the
+pack frame, the cistern chain, the library steps, the hooded porter's chair, the loose stone (one of the hall's own
+stones) and the linen cupboard's door. Coats hang under a hat shelf only where there is something to stand on to reach
+it; in the bent and forked halls, the back stair and the low lintels they hang from the peg rail, pockets only.
 
 **Where** (`labyrinth/HouseSets`): a written plan for 26 places, the same in a new world and an old one. The domestic
 halls hold what a home's hall holds on the way in, the stone halls what the stone has and a cache somebody left, the
@@ -69,9 +71,11 @@ place once. Either way a place gets them once, so nothing a reader moved is ever
 
 **Under a hand**, the drawers' rules: shown to the hand that opened it, a high part only from something stood on, an
 underside only lying under it, a yank heard down the hall and an eased hand not. Benches, crates, stands, packs and
-steps move as furniture does. The chain comes up a pull at a time; the loose stone stays out until a crouched hand
+steps move as furniture does, and a reader pressed up against one still moves it; a turn never swings a piece into
+anybody, and turning one is quiet. The chain comes up a pull at a time; the loose stone stays out until a crouched hand
 pushes it home. A crouched reader gets under the hall table by a hand on its apron from any side, and under the slab
-from its open ends, by a hand on an end at any height or on its top from the square at an end. None of the pieces
+from its open ends, by a hand on an end at any height or on its top from the square at an end. A part answers where it
+is drawn: the umbrella stand's mouth, high or from above, and the pack's pocket, low on its flank. None of the pieces
 answers a hand off the House's own ground: one copied into a story's strip, with the vestibule it stands in, is only a
 picture there. Six things lie in the pieces, taken crouched, once by each reader, each with its own picture: a dented
 thimble, a shoehorn, a lamp pull, a flattened piton, a stopped pedometer and a lens cap. In the themed halls the stone
@@ -89,15 +93,19 @@ Holloway and Johnny see a reader only along the game's own ray, eye to eye, so c
   against the wall there, facing it, is told once of a gap in it.
 
 **Holloway** writes only what he sees. A reader he has seen holds him until warned, bad, or out of sight for 100 ticks;
-then he backs out, aiming where they were until he goes. Struck by a reader he cannot see, he writes nothing against
-anyone and sends no bolt their way: the crossbow comes up, and he goes. **Johnny**, covering or following, walks to where he last had a
-reader he has lost, looks about, and leaves. Tests: `gametest/HouseCoverTests`.
+then he backs out. While he waits, the crossbow is on where he lost the reader he lost last of those he is not through
+with. Struck by a reader he cannot see, he writes nothing against anyone and sends no bolt their way: the crossbow comes
+up, and he goes. A noise from a reader farther off than he can make out is one he comes to see about. **Johnny**,
+covering or following, walks to where he last had a reader he has lost, looks about, and leaves; leaning out from a
+corner, he gives up a reader who hides the same way. Holding a door, he looks to the door, not to a reader he cannot
+see. Tests: `gametest/HouseCoverTests`.
 
 ## Holloway's standing
 
 `labyrinth/HollowayStanding` keeps, per reader, what Holloway holds against them: hitting or shooting him, coming close
 with full hands, being first seen behind him, following him out, making a noise in his sight, refusing to show hands,
-and being seen with a bad reader, against hands shown. His camp's record counts too. The sum is the reader's standing:
+and being seen with a bad reader, against hands shown. Readers he takes in on one look are taken in alike: one at his
+back as he comes in has not come up behind him. His camp's record counts too. The sum is the reader's standing:
 trusted, plain, wary or hostile. The deeper the reader, the farther he sees, the wider he keeps them, the longer he wants
 hands shown and the sooner he goes; from 18 doors down he holds the crossbow up at anyone who has not shown their hands,
 and from 24 a hostile reader who comes too close is shot. Readers he sees within eight blocks of one another, or of

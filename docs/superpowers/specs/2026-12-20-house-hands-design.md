@@ -78,7 +78,11 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `81807106d` | This page and the feature page, for the fixes | `docs/` |
 | `2a34421e0` | A hand from inside a shut cupboard opens it, tried through the game's own use path | the cover tests |
 | `2040f7fcb` | **A crouched hand eases the cupboard whatever the reader holds** (the review's second pass) | `house/HouseSitting`, the cover tests |
-| the commit after it | This page, the feature page, and `docs/NEVER_IN_AUDIT.md` | `docs/` |
+| `085340bd3` | This page, the feature page, and `docs/NEVER_IN_AUDIT.md` | `docs/` |
+| `634bf45bc` | **The second pass, the pieces:** a reader pressed against a piece still moves it, and a turn never swings into anybody; the porter's chair turns quietly; the umbrella stand's mouth and the pack's pocket answer where they are drawn; a basket's copy off the House's ground keeps to its old line | `labyrinth/DomesticChairs`, `HouseDrawers`, `OrdinaryHalls`, the hands, noise and sets tests |
+| `506002cc6` | **The second pass, sight:** Johnny at his corner gives up a reader who hides, and holding a door he does not watch one he cannot see; Holloway takes in alike the readers he finds as he comes, comes to see about a noise made farther off than he can make out who made it, and keeps the crossbow on where he lost the reader he is still waiting on | `labyrinth/HallWalkers`, `HollowayHalls`, the cover, standing, noise and walker tests |
+| `1bb49bc0f` | **The second pass, the coats:** in the four halls with nothing to stand on, the coats hang from a plain peg rail, drawn new, with no shelf | `tools/draw_hall_furniture.py`, `labyrinth/HallFurnitureBlock`, `HouseSets`, `HouseDrawers`, `DomesticChairs`, `gametest/HouseSetsTests` |
+| the commit after it | This page and the feature page, for the second pass | `docs/` |
 
 ### 2.1 Checks, as they really stand
 
@@ -94,6 +98,15 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
   the game's own use path, a stick in one hand; both failed on exactly that before the fix and passed after it. The guard
   that a hand from inside a shut cupboard opens it (`2a34421e0`) failed when the ground test was broken on purpose, and
   passes.
+- **The rest of the second pass** (`634bf45bc`, `506002cc6`, `1bb49bc0f`). Each of the pass's other eleven findings
+  (listed in 9) got a case written first and run before its fix, and each failed on the fault it was written for: a pressed reader's push
+  refused, the porter's chair heard, the stand's mouth and the pack's pocket not answering where drawn, the basket's
+  copy giving the real basket's line, Johnny keeping his corner on a hidden reader, a reader at his back as he came in
+  counted as coming up behind him, a far noise taken for one he watched, his face on a reader he could not see, the
+  crossbow on the wrong reader's last place, and coats drawn as high as a hat shelf where nothing stands to reach it.
+  Two cases first failed on their own setup (the reader faced the hall, not the cupboard; two readers stood inside a
+  wall) and were set right before they counted. After the fixes every case passed, and so did the wide run of every
+  class the fixes touch (see 9).
 - **Local run at `e56393ec2`** of four test groups (hall walkers, Until Evening, The List, co-op): two failures, the
   rest passed, the five new cases of the two new classes among them.
   1. `HallWalkerTests#hollowayLeavesHisDoorsForFurnitureDraggedOutOfSight` shared a batch with another case. The cases
@@ -448,9 +461,9 @@ says aloud everyone near hears; what he warns of stays private to each reader.
 
 ### 7.3 The halls' own pieces (built from answer 1)
 
-**The pieces.** Thirteen, each drawn new for this (`tools/draw_hall_furniture.py`, 42 textures, every one looked at
-before it was pushed): the hall table, the shoe bench, the umbrella stand, the coat hooks under a hat shelf, the hall
-cabinet (two cells high), the stone slab, the supply crate, the pack frame, the cistern chain, the library steps, the
+**The pieces.** Fourteen, each drawn new for this (`tools/draw_hall_furniture.py`, 46 textures, every one looked at
+before it was pushed): the hall table, the shoe bench, the umbrella stand, the coat hooks under a hat shelf, a plain peg
+rail (slate paint, maple pegs, a canvas work coat and a knitted scarf, no shelf), the hall cabinet (two cells high), the stone slab, the supply crate, the pack frame, the cistern chain, the library steps, the
 porter's chair (two cells high, hooded), the loose stone (one of the hall's own ashlar stones, drawn out a hand's width
 and pushed home), all in `HallFurnitureBlock`, and the linen cupboard's door (`CupboardDoorBlock`).
 
@@ -462,7 +475,7 @@ the cell:
 - the stone halls, a crate, a pack, a loose stone and a slab; the stone descent, two loose stones at its foot;
 - the cistern, its chain over the water; the stacks, their steps;
 - the hallway variants by their walls: the plaster ones the domestic set, the ashlar ones the stone set, the back stair
-  and the low lintels the coats alone, pockets only.
+  and the low lintels the coats alone, on the peg rail, pockets only.
 
 The crumbled hall has none. A test holds every plan to the content design's rules (`HouseSets.problems`): on the walked
 floor, against a wall, four cells from every door, off the entry's way in, clear of what other systems keep, room in
@@ -507,7 +520,9 @@ cord, is in the dark (7.4).
 - The cistern's chain is a wall piece. A hall's piece is never dragged into a home.
 - The service landing's set stands along its west wall with its cabinet, so its one bench reaches both high shelves.
   The vaulted hall has no cabinet. The crumbled hall has no plan.
-- A hat shelf stands only where something stands to reach it.
+- A hat shelf stands only where something stands to reach it. Where nothing does (the bent and forked halls, the back
+  stair, the low lintels) the coats hang from the peg rail, a piece of its own drawn without a shelf. They had been drawn
+  with a shelf and a hat that nobody could reach or search (the review's second pass).
 - A table's drawer is dealt from the pool the case goods share, after the fragments' own drawers.
 - Not built: stuck drawers; the lines known to one reader (content 79 on); the laundry's pockets and stool (53, 54),
   because what hangs there is sheets, ticking and towels, with no pocket, and pockets would need new art; the gap in
@@ -535,13 +550,19 @@ cord, is in the dark (7.4).
 
 **What hiding does.**
 - **Holloway** writes only what he sees (7.2). Every reader he has seen holds him until warned, bad, or out of his sight
-  for 100 ticks (`LOST`); then he backs out. While a reader is lost to him he stands, aims where they were, and waits. A
-  reader he never saw never holds him. Struck by a reader he cannot see, he writes nothing against anyone and sends no
+  for 100 ticks (`LOST`); then he backs out. While a reader is lost to him he stands and waits, the crossbow on where he
+  lost the reader he lost last of those he is not through with, one he holds a grudge against first (`lostAt`). A
+  reader he never saw never holds him. Readers he takes in on one look are taken in alike: whether he was busy is settled
+  before the look, so one at his back as he comes in has not come up behind him, whatever order the server lists them
+  in. A noise is one he watched made only if he sees its maker as he sees anyone, within his sight for them; from
+  farther off it is a noise he comes to see about. Struck by a reader he cannot see, he writes nothing against anyone and sends no
   bolt their way: the crossbow comes up, and he goes.
 - **Johnny**, covering or following, keeps after a reader he has had in sight. Lose him and he walks to where he last
   had them (giving up the walk after 240 ticks, `GO`), looks about for 80 ticks (`LOOK`), and leaves. Before he has had
   a reader in sight he comes toward them as before; within 3 blocks (cover) or 7 (follow) of a reader he cannot see, he
-  has lost them there.
+  has lost them there. Leaning out from a corner, he loses a reader the same way: once they are gone from his sight he
+  gives up the corner and looks for them. Holding a door (help), he looks to the door, not to a reader he cannot see,
+  and tells them he is holding it only once he sees them by it; in a doorway he keeps looking the way he was.
 
 **Under the table** (`HouseHiding`; answer 4, only for the one who earned it). A reader lying under a hall table on the
 House's own ground with `HID_UNDER` ready is not seen at all, whatever the ray: never by Johnny, and by Holloway only if he
@@ -557,11 +578,14 @@ basket and a shelf are their own and told to them alone.
 annex or a place's strip. `HouseHiding` drops its state on any change of dimension. Nothing here adds a flow into a
 story (section 8).
 
-Tests: `gametest/HouseCoverTests` (eight cases, a batch each: the cupboard, the niche, the hood, Holloway backing out,
-Johnny searching, the table with and without the deed, the dark niches, a piece off the House's own ground),
+Tests: `gametest/HouseCoverTests` (nine cases, a batch each: the cupboard, the niche, the hood, Holloway backing out,
+Johnny searching, Johnny at a corner, the table with and without the deed, the dark niches, a piece off the House's own
+ground),
 `gametest/HouseSetsTests` (every plan and cut held to the rules, the pieces under a hand, the slab, the pieces put in
-once, the themed halls), `gametest/HollowayStandingTests` (nine cases, among them a blow from a reader he cannot see,
-the trusted far down, and a group by chain), `gametest/HallWalkerTests`.
+once, the themed halls), `gametest/HollowayStandingTests` (eleven cases, among them a blow from a reader he cannot see,
+the trusted far down, a group by chain, two readers taken in on his first look, and where he aims at readers lost on one
+tick), `gametest/HouseNoiseTests` (among them a noise from farther off than he sees), `gametest/HallWalkerTests` (among
+them Johnny holding a door for a reader he cannot see).
 
 ## 8. Found while reading, not changed
 
@@ -602,8 +626,19 @@ takes every mailbox click with no place test.
    - From 18 doors down the crossbow is up at the trusted too, until they show their hands, as 7.2 says.
    - Readers within eight blocks of one another, by any chain, are one group, as 7.2 says.
 
-   The review's second pass found one more, fixed the same way (`2040f7fcb`): a crouched hand holding anything never
-   reached the cupboard's door.
+   The review's second pass found twelve more, each confirmed on a second look and fixed the same way:
+   - (`2040f7fcb`) A crouched hand holding anything never reached the cupboard's door.
+   - (`634bf45bc`) A reader pressed against a piece could not move it, the piece's own body counted as being in the
+     way; now only another body is. A turn could swing a piece into a reader; now it never does, and there is no room to
+     turn it. The porter's chair turning was heard down the hall; turning is quiet, as the noise row of 5.2 says. The
+     umbrella stand's mouth and the pack's pocket answered a hand away from where they are drawn; now the mouth answers
+     high or from above, and the pocket low on the pack's right flank. A crouched hand on a laundry basket's copy off the
+     House's own ground got the real basket's line; it gets the copy's old line.
+   - (`506002cc6`) Johnny leaning at a corner never lost a reader who hid. Holding a door, he watched a reader he could
+     not see. Holloway counted a reader at his back as coming up behind him when another reader came first in the
+     server's list. A noise from a reader he could not make out, for distance, was taken as one he watched made. With
+     two readers lost on one tick, the crossbow went to whichever the server listed last.
+   - (`1bb49bc0f`) The coats in the four halls with nothing to stand on were drawn with a hat shelf and a hat.
 
    Rulings on what the checks contested, each with what it costs if wrong:
    - Two of the nine were contested on a second look, and both fixes stand. The slab's ends: a sliver of each end could be
@@ -615,6 +650,11 @@ takes every mailbox click with no place test.
      strip's copy never writes a cell beside a reader, so a copy cannot shut on anyone; if wrong, a copy that somehow shut
      on a reader would hold them, and the fix is to let a copy open as any door does.
    - Left as it is: the under-table tests land the hand on the apron's face by hand rather than by a cast ray.
+   - The second pass's rulings: a crouched high grip turns the umbrella stand only from 7/16 to 11/16 up its side, since
+     above that is its mouth; if wrong, a reader reaching high on the stand to turn it reaches into it instead. The pack's
+     plain front canvas, under the flap, moves the pack; if wrong, a reader meaning to open the pack low drags it. With
+     nobody in sight Holloway aims first at the reader he lost last, then at one he holds a grudge against; if wrong, the
+     crossbow is on the other's place for the hundred ticks he waits.
 
    Owed: CI green on the head; anything red is fixed first.
 3. Owed at release: the version. `mod_version` stays 0.4.810 until the owner releases; 0.4.824 is the candidate.
