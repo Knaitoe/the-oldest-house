@@ -34,6 +34,13 @@ public final class DomesticRegistry {
             KEEPSAKES.put(name,ITEMS.registerSimpleItem("domestic_"+name,new net.minecraft.world.item.Item.Properties().stacksTo(1)));
     }
     public static net.minecraft.world.item.Item keepsake(String name){var i=KEEPSAKES.get(name);if(i==null)throw new IllegalArgumentException(name);return i.get();}
+    /** 0.4.824: the things that may be taken from a drawer on the House's plain ground (HouseDrawers), each its own object. */
+    private static final Map<String,DeferredItem<net.minecraft.world.item.Item>> FINDS=new LinkedHashMap<>();
+    static {
+        for(String name:new String[]{"door_number","eyeglass_case","boot_brush","blanket_pin"})
+            FINDS.put(name,ITEMS.registerSimpleItem("found_"+name,new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+    }
+    public static net.minecraft.world.item.Item find(String name){var i=FINDS.get(name);if(i==null)throw new IllegalArgumentException(name);return i.get();}
     private DomesticRegistry(){}
     public static Block material(String name){var b=MATERIALS.get(name);if(b==null)throw new IllegalArgumentException(name);return b.get();}
     public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);BES.register(bus);ITEMS.register(bus);}

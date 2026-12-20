@@ -29,6 +29,19 @@ never onto kept cells. Any table standing on its own moves. A reader told in a h
 nothing is saved for a rebuild: places are rebuilt only by an operator's command, and then the pieces stand where the
 builder puts them. Tests: `gametest/HouseHandsTests`.
 
+**What stands there holds something** (`HouseDrawers`). On the same ground the House's case goods open to a bare hand on
+a side, at the height of the part: a chest of drawers' upper and lower drawers, a bedside table's drawer and open shelf,
+a desk's drawer and kneehole, a reading desk's and a dresser's one drawer, a wardrobe's doors, and the wardrobe's top,
+which a hand reaches only from something stood on. What is inside is shown to the reader whose hand opened it and to
+nobody else; anyone near hears the drawer. Most drawers hold a line and nothing more. Four things may be taken, crouched,
+once by each reader, into the pack and not the hand: a loose door number (the hub's chest), an empty eyeglass case (the
+reading room's desk), a boot brush (the boot room's chest) and a blanket pin (the spare room's dresser), each with a
+picture of its own (`tools/draw_house_finds.py`). The room keeps its copy for every other reader; what a reader took is
+remembered in the world's record (`house_hands_0824`, `Taken`). The hub's pieces, the first halls' corner pieces and the
+rest rooms' have their own lines; any other drawer on the plain ground is dealt from a pool of eight, never the same
+twice in one place. A home keeps its own search (`DomesticSearch`), a desk is left to the hallway papers of a reader who
+keeps some in it (`ExpeditionInquiry`), and every top is left to what lies on it. Tests: `gametest/HouseDrawersTests`.
+
 ## What a story leaves in a reader's hands
 
 `labyrinth/HouseAbilities` keeps, per reader and in the world's own data, what their hands did in a story and may do

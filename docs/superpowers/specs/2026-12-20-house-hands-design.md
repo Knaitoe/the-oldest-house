@@ -23,6 +23,9 @@ it up again without paying for the reading twice. The reading notes and the unfi
   slice 2: no saved edits or replay outside the homes, because a plain place is rebuilt only by an operator's command;
   what the builder puts back stands. The manor's eight seats are vanilla stairs, not household furniture, so they do not
   move yet.
+- **Slice 3** is built and tested: the case goods on the plain ground open (`HouseDrawers`): fixed lines for the hub, the
+  first halls' corners and the rest rooms, a pool of eight for the rest, and four things a reader may take once each.
+  Stuck drawers and the drawer as a noise go with slice 4.
 
 ## 1. What was asked, in the owner's words
 

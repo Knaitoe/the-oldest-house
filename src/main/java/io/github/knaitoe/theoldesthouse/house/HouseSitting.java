@@ -139,6 +139,7 @@ public final class HouseSitting {
                 || !event.getItemStack().isEmpty() || !(event.getEntity() instanceof ServerPlayer player)) return;
         if (io.github.knaitoe.theoldesthouse.labyrinth.ServiceCut.handle(player,event.getHitVec())
                 || io.github.knaitoe.theoldesthouse.labyrinth.DomesticSearch.handle(player,event.getHitVec())
+                || io.github.knaitoe.theoldesthouse.labyrinth.HouseDrawers.handle(player,event.getHitVec())
                 || io.github.knaitoe.theoldesthouse.labyrinth.DomesticChairs.handle(player,event.getHitVec())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
