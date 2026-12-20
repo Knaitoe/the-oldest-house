@@ -5,12 +5,14 @@ import io.github.knaitoe.theoldesthouse.house.HouseSitting;
 import io.github.knaitoe.theoldesthouse.labyrinth.DomesticChairs;
 import io.github.knaitoe.theoldesthouse.labyrinth.DomesticRegistry;
 import io.github.knaitoe.theoldesthouse.labyrinth.HallChanges;
+import io.github.knaitoe.theoldesthouse.labyrinth.HallFaceBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.Kind;
 import io.github.knaitoe.theoldesthouse.labyrinth.HouseDrawers;
 import io.github.knaitoe.theoldesthouse.labyrinth.HouseSets;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthBuilder;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
+import io.github.knaitoe.theoldesthouse.labyrinth.OrdinaryHalls;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.AfterBatch;
@@ -181,4 +183,70 @@ public final class HouseSetsTests {
         });
     }
     @AfterBatch(batch="house_sets_hands") public static void handsDone(ServerLevel l){close();}
+
+    /**
+     * The themed halls' own hands (content lines 51, 52, 58 and 59), each reader in turn. The stone crossing's dry fountain answers a
+     * bare hand once in full and then shortly. A laundry basket answers a standing hand with its folded sheets, as before, and a
+     * crouched hand with what is at its bottom. In the stacks the upper rows are bound from the floor; from the library steps they
+     * give up their two lines in turn, and the rows below stay bound. A second reader is told each from the start.
+     */
+    @GameTest(template="empty",batch="house_sets_themed",timeoutTicks=6000)
+    public static void theThemedHallsAnswerAHand(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);open=f;
+        var places=List.of(LabyrinthPlace.STONE_CROSSING,LabyrinthPlace.LAUNDRY_HALL,LabyrinthPlace.STACKS_HALL);
+        each(h,f,places,0,place->{},()->{
+            var p=NativeTestPlayers.survival(h,"themed_hands");f.players.add(p);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            var q=NativeTestPlayers.survival(h,"themed_other");f.players.add(q);q.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            // The dry fountain in the stone crossing.
+            String dry="Dry. In the dust at the bottom, the marks of fingers that felt around in here before yours.";
+            var fountain=f.base(LabyrinthPlace.STONE_CROSSING).offset(0,0,-13);var cl=f.level(LabyrinthPlace.STONE_CROSSING);
+            h.assertTrue(cl.getBlockState(fountain).is(net.minecraft.world.level.block.Blocks.CAULDRON),"the crossing's dry fountain stands where it is built");
+            stand(f,p,LabyrinthPlace.STONE_CROSSING,.5,0,-9.5);NativeTestPlayers.messages(p);
+            hand(p,fountain,Direction.UP,0,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(dry),"a bare hand in the dry fountain: "+dry);
+            hand(p,fountain,Direction.UP,0,false);
+            var again=NativeTestPlayers.messages(p);
+            h.assertTrue(again.contains(HouseDrawers.DRY_AGAIN)&&!again.contains(dry),"the second time, shortly: "+again);
+            stand(f,q,LabyrinthPlace.STONE_CROSSING,1.5,0,-9.5);NativeTestPlayers.messages(q);
+            hand(q,fountain,Direction.UP,0,false);
+            h.assertTrue(NativeTestPlayers.messages(q).contains(dry),"another reader is told it in full");
+            // A basket of washing in the laundry corridor.
+            String bottom="Under the sheets, at the bottom: one sock, and inside it a second sock, and inside that something small and hard. You leave it.";
+            var basket=f.base(LabyrinthPlace.LAUNDRY_HALL).offset(OrdinaryHalls.BASKETS.get(0));
+            stand(f,p,LabyrinthPlace.LAUNDRY_HALL,.5,0,-2.5);NativeTestPlayers.messages(p);
+            hand(p,basket,Direction.WEST,.4,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(OrdinaryHalls.FOLDED.get(0)),"a standing hand finds the folded sheets");
+            hand(p,basket,Direction.WEST,.4,true);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(bottom),"a crouched hand goes to the bottom: "+bottom);
+            hand(p,basket,Direction.WEST,.4,true);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(OrdinaryHalls.BOTTOM.get(1)),"and again, shortly");
+            hand(p,basket,Direction.WEST,.4,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(OrdinaryHalls.FOLDED.get(1)),"standing again, the folded sheets go on in turn");
+            // The stacks' upper rows, from the library steps.
+            var stacks=f.base(LabyrinthPlace.STACKS_HALL);var sl=f.level(LabyrinthPlace.STACKS_HALL);var steps=stacks.offset(3,0,-13);
+            h.assertTrue(HallFurnitureBlock.is(sl.getBlockState(steps),Kind.LIBRARY_STEPS),"the library steps stand where they were planned");
+            BlockPos shelf=null;Direction face=null;
+            for(var d:Direction.Plane.HORIZONTAL){var s=sl.getBlockState(steps.relative(d).above(2));if(HallFaceBlock.is(s,HallFaceBlock.Kind.SHELF)||HallFaceBlock.is(s,HallFaceBlock.Kind.SHELF_B)){shelf=steps.relative(d).above(2);face=d.getOpposite();break;}}
+            h.assertTrue(shelf!=null,"the steps stand against a shelf");
+            stand(f,p,LabyrinthPlace.STACKS_HALL,3.5,0,-12.5);NativeTestPlayers.messages(p);
+            hand(p,shelf,face,.5,false);
+            var floor=NativeTestPlayers.messages(p);
+            h.assertTrue(floor.stream().anyMatch(OrdinaryHalls.BOUND::contains)&&floor.stream().noneMatch(OrdinaryHalls.UPPER::contains),"from the floor the upper rows are bound: "+floor);
+            stand(f,p,LabyrinthPlace.STACKS_HALL,3.5,.75,-12.5);NativeTestPlayers.messages(p);
+            String carved="Up here the books are shelved spine in. You pull one. It is carved from a single block of wood, pages and all.";
+            String dome="Behind the top row, lying flat: a dome of glass for reading small print. Under it the grain of the shelf is very large.";
+            hand(p,shelf,face,.5,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(carved),"from the steps an upper row: "+carved);
+            hand(p,shelf.above(),face,.5,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(dome),"and then: "+dome);
+            hand(p,shelf.below(),face,.5,false);
+            var low=NativeTestPlayers.messages(p);
+            h.assertTrue(low.stream().anyMatch(OrdinaryHalls.BOUND::contains),"the rows below stay bound, even from the steps: "+low);
+            stand(f,q,LabyrinthPlace.STACKS_HALL,3.5,.75,-12.5);NativeTestPlayers.messages(q);
+            hand(q,shelf,face,.5,false);
+            h.assertTrue(NativeTestPlayers.messages(q).contains(carved),"another reader on the steps is told the first line");
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch="house_sets_themed") public static void themedDone(ServerLevel l){close();}
 }

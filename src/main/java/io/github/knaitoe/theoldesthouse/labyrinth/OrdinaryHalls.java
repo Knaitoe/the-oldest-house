@@ -66,26 +66,59 @@ public final class OrdinaryHalls {
     public static final List<String> BOUND=List.of("The books will not come out.","None of them come out. They are packed in too tight, or fixed.","Not one of them moves.","They will not come out.");
     /** 0.4.397: the laundry corridor's baskets of folded washing, tried. The owner asked whether they should answer a hand; they do. */
     public static final List<String> FOLDED=List.of("Folded sheets. They are still warm.","Someone has folded these since you came in.","The top one is folded the way you fold yours.","Still warm.");
+    /**
+     * 0.4.824 (House hands, content lines 52 and 58-59): a crouched hand goes to the bottom of a basket, and the stacks' upper rows
+     * answer a reader standing on the library steps, or on anything else, and nothing comes away from either.
+     */
+    public static final List<String> BOTTOM=List.of("Under the sheets, at the bottom: one sock, and inside it a second sock, and inside that something small and hard. You leave it.",
+            "The socks are still at the bottom. So is what is in them.");
+    public static final List<String> UPPER=List.of("Up here the books are shelved spine in. You pull one. It is carved from a single block of wood, pages and all.",
+            "Behind the top row, lying flat: a dome of glass for reading small print. Under it the grain of the shelf is very large.",
+            "Spine in, every one, and carved.");
     /** 0.4.399: the one book out of the stacks, open on the reading table in the clearing. The owner found it gave nothing to a hand. */
     public static final List<String> OPEN_BOOK=List.of("The one book that came off the shelves. It is open at a plan of the stacks, with this table marked.",
             "Someone has drawn the way out in pencil. It goes the long way round.","There is a pencil mark beside the table, where you are standing.","The plan of the stacks. The way out, the long way round.");
     private static final Map<UUID,int[]> TRIED=new HashMap<>();
     /** A reader tries a painted door or a shelf: a dull knock, and the next of its lines, in grey. */
     public static void tried(ServerPlayer p,BlockPos at,HallFaceBlock.Kind kind){
-        var counts=TRIED.computeIfAbsent(p.getUUID(),k->new int[4]);int which=kind.door()?0:1;var lines=kind.door()?PAINTED:BOUND;
+        var counts=TRIED.computeIfAbsent(p.getUUID(),k->new int[6]);
+        if(!kind.door()&&upper(p,at)){
+            String line=UPPER.get(Math.min(counts[4],UPPER.size()-1));counts[4]++;
+            p.level().playSound(null,at,SoundEvents.CHISELED_BOOKSHELF_PICKUP,SoundSource.BLOCKS,.5F,.9F);
+            p.displayClientMessage(Component.literal(line).withStyle(net.minecraft.ChatFormatting.GRAY),true);
+            return;
+        }
+        int which=kind.door()?0:1;var lines=kind.door()?PAINTED:BOUND;
         String line=lines.get(Math.min(counts[which],lines.size()-1));counts[which]++;
         p.level().playSound(null,at,kind.door()?SoundEvents.STONE_HIT:SoundEvents.CHISELED_BOOKSHELF_HIT,SoundSource.BLOCKS,.6F,kind.door()?.8F:1F);
         p.displayClientMessage(Component.literal(line).withStyle(net.minecraft.ChatFormatting.GRAY),true);
     }
-    /** A basket of folded washing, tried: a soft sound and a line in turn, and nothing comes away. */
+    /**
+     * The stacks' upper rows (the third and fourth from the floor), under the hand of a reader standing on something: the library
+     * steps, or anything else half a block or more above the stacks' floor.
+     */
+    static boolean upper(ServerPlayer p,BlockPos at){
+        var origin=io.github.knaitoe.theoldesthouse.house.HouseSavedData.get(p.server).houseOrigin();if(origin==null)return false;
+        if(HouseGround.at(p.serverLevel(),at)!=LabyrinthPlace.STACKS_HALL)return false;
+        var base=LabyrinthPlaces.base(origin,LabyrinthPlace.STACKS_HALL);
+        return at.getY()-base.getY()>=2&&p.onGround()&&p.getY()-base.getY()>=.42;
+    }
+    /** A basket of folded washing, tried: a soft sound and a line in turn, and nothing comes away. A crouched hand goes to the bottom. */
     public static void folded(ServerPlayer p,BlockPos at){
-        var counts=TRIED.computeIfAbsent(p.getUUID(),k->new int[4]);String line=FOLDED.get(Math.min(counts[2],FOLDED.size()-1));counts[2]++;
+        var counts=TRIED.computeIfAbsent(p.getUUID(),k->new int[6]);
+        if(p.isShiftKeyDown()){
+            String line=BOTTOM.get(Math.min(counts[5],BOTTOM.size()-1));counts[5]++;
+            p.level().playSound(null,at,SoundEvents.WOOL_HIT,SoundSource.BLOCKS,.5F,.75F);
+            p.displayClientMessage(Component.literal(line).withStyle(net.minecraft.ChatFormatting.GRAY),true);
+            return;
+        }
+        String line=FOLDED.get(Math.min(counts[2],FOLDED.size()-1));counts[2]++;
         p.level().playSound(null,at,SoundEvents.WOOL_HIT,SoundSource.BLOCKS,.7F,.9F);
         p.displayClientMessage(Component.literal(line).withStyle(net.minecraft.ChatFormatting.GRAY),true);
     }
     /** The book on the stacks' reading table, read: a page turned and a line in turn. It cannot be lifted, and it gives no mark and no credit. */
     public static void readTable(ServerPlayer p,BlockPos at){
-        var counts=TRIED.computeIfAbsent(p.getUUID(),k->new int[4]);String line=OPEN_BOOK.get(Math.min(counts[3],OPEN_BOOK.size()-1));counts[3]++;
+        var counts=TRIED.computeIfAbsent(p.getUUID(),k->new int[6]);String line=OPEN_BOOK.get(Math.min(counts[3],OPEN_BOOK.size()-1));counts[3]++;
         p.level().playSound(null,at,SoundEvents.BOOK_PAGE_TURN,SoundSource.BLOCKS,.8F,1F);
         p.displayClientMessage(Component.literal(line).withStyle(net.minecraft.ChatFormatting.GRAY),true);
     }

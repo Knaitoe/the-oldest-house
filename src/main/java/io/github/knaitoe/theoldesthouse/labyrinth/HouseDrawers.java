@@ -164,6 +164,25 @@ public final class HouseDrawers {
             new Niche(LabyrinthPlace.DARK_MAZE,new BlockPos(4,0,-23),Direction.WEST,new Find("A shelf cut into the wall. Matches, a full box by the rattle. Each one you try has been struck before.",null)),
             new Niche(LabyrinthPlace.DARK_MAZE,new BlockPos(10,0,-15),Direction.NORTH,new Find("Your fingers find scratches in the wall, four and a stroke, four and a stroke. They go on farther than you can reach.",null)),
             new Niche(LabyrinthPlace.DARK_MAZE,new BlockPos(-2,0,-19),Direction.EAST,new Find("A hollow in the wall the size of a head. The air inside it is warmer than the hall, and it moves.",null)));
+    /** 0.4.824 (content line 51): the stone crossing's dry fountain, under a bare hand, in full once and then shortly. */
+    public static final String DRY="Dry. In the dust at the bottom, the marks of fingers that felt around in here before yours.",
+            DRY_AGAIN="Dry. Your own marks are among the others now.";
+    /** Where the stone crossing's dry fountain stands, from the crossing's base (StoneHalls.crossing). */
+    public static final BlockPos FOUNTAIN=new BlockPos(0,0,-13);
+    private static boolean fountain(ServerLevel l,BlockPos at,BlockState s){
+        if(!s.is(net.minecraft.world.level.block.Blocks.CAULDRON))return false;
+        var place=HouseHands.plain(l,at);if(place!=LabyrinthPlace.STONE_CROSSING)return false;
+        var base=base(l,place);return base!=null&&at.subtract(base).equals(FOUNTAIN);
+    }
+    /** A bare hand in the dry basin: told in full the first time, and shortly after that. Only the hand's own reader hears a word. */
+    private static boolean dry(ServerPlayer p,ServerLevel l,BlockPos at){
+        var data=LabyrinthData.get(p.server);var own=data.stateEntry(HouseHands.STATE,p.getStringUUID());
+        var turns=own.getCompound(TURNS);String key=LabyrinthPlace.STONE_CROSSING.id()+"/fountain";boolean felt=turns.getBoolean(key);
+        if(!felt){turns.putBoolean(key,true);own.put(TURNS,turns);data.setStateEntry(HouseHands.STATE,p.getStringUUID(),own);}
+        l.playSound(null,at,SoundEvents.SAND_HIT,SoundSource.BLOCKS,.3f,1.2f);
+        say(p,felt?DRY_AGAIN:DRY);
+        return true;
+    }
     /** Told once, the first time a reader walks into a niche's wall. */
     public static final String GAP="Your shoulder finds a gap in the wall.";
     /** The niche a hand on this face of this block finds, if any. */
@@ -307,9 +326,11 @@ public final class HouseDrawers {
     public static boolean handle(ServerPlayer p,BlockHitResult hit){
         if(hit.getType()!=HitResult.Type.BLOCK)return false;
         var l=p.serverLevel();var at=hit.getBlockPos();var s=l.getBlockState(at);var piece=piece(s);
-        if(piece==null&&!DarkHalls.isDark(HouseHands.plain(l,at)))return false;
+        boolean fountain=piece==null&&fountain(l,at,s);
+        if(piece==null&&!fountain&&!DarkHalls.isDark(HouseHands.plain(l,at)))return false;
         if(p.isSpectator()||p.isPassenger()||!p.isAlive()||!p.getMainHandItem().isEmpty()
                 ||!p.canInteractWithBlock(at,1.0)||!HouseHands.works(p,at)||HouseHands.plain(l,at)==null)return false;
+        if(fountain)return dry(p,l,at);
         if(piece==null){var n=niche(l,at,hit.getDirection());return n!=null&&touch(p,n);}
         var face=hit.getDirection();String slot;
         if(HallFurnitureBlock.is(s)){
