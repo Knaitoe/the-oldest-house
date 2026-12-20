@@ -14,7 +14,8 @@ owner's calls and what was built from them, and what is left. The reading notes 
   plain places (slices 1 to 4); the held door (6.2); Holloway's standing with each reader (7.2); the halls' own pieces,
   drawn new, in 26 places (7.3); cover for everyone by the game's own sight, and the hall table for the one who earned
   it (7.4). Both abilities can be spent. Not built, on the owner's word: a crack at dealt doors, and more abilities.
-  Section 8's crossings into stories are reported, not changed. The candidate is 0.4.824.
+  Section 8's crossings into stories are reported, not changed. The candidate is 0.4.824. A review of the whole
+  change found nine faults; each is fixed, with a test that failed first (section 9).
 - **At the pause, built and pushed:** the one line between the House and every story (`HouseGround`), and the record of deeds earned
   in stories and spent once in the House (`HouseAbilities`: two abilities, earned, not yet spendable anywhere). Both
   with tests.
@@ -72,13 +73,18 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `f4dfbe205`, `f2b608d8f`, `3bb465d0b`, `2c03c89f1` | **The halls' own pieces** (7.3): drawn, registered, placed by plan, under a hand | `tools/draw_hall_furniture.py`, `labyrinth/HallFurnitureBlock`, `CupboardDoorBlock`, `HouseSets`, `HouseDrawers`, `gametest/HouseSetsTests` |
 | `e0b7506a7`, `9fb7dead3` | **Cover and the hall table** (7.4) | `labyrinth/HallWalkers`, `HollowayHalls`, `HouseHiding`, `HouseSets`, `HouseDrawers`, `gametest/HouseCoverTests` |
 | `72b90ef75` | **The themed halls' hands** (7.3) | `labyrinth/HouseDrawers`, `OrdinaryHalls`, `gametest/HouseSetsTests` |
-| the commit after it | This page, the feature page, the candidate's records | `docs/` |
+| `0273c072b` | This page, the feature page, the candidate's records | `docs/` |
+| `0a6e8d9f5` | **The review's nine fixes** (section 9) | `labyrinth/HouseSets`, `HouseDrawers`, `HouseHands`, `DomesticChairs`, `CupboardDoorBlock`, `HollowayHalls`, `house/HouseSitting`, the three test classes |
+| the commit after it | This page and the feature page, for the fixes | `docs/` |
 
 ### 2.1 Checks, as they really stand
 
-- **CI has not finished green on this branch since the six fixes.** Each run was cancelled by the next push. The run
-  on `e56393ec2` had 31 jobs passed, 5 still running and none failed when this page was written. A full green run is
-  still owed, and anything red in it is to be fixed first.
+- **CI.** Every run on this branch from `e56393ec2` to `0273c072b` was cancelled by the next push, with no job failed
+  in any of them. The run that counts is the one on the last push, after everything here; anything red in it is fixed
+  first.
+- **The review's fixes** (`0a6e8d9f5`). The nine cases written for them were run before the fixes: eight failed, each on
+  the fault it was written for, and the ninth (the table got under by its apron, as a hand really lands) passed, as it
+  should. After the fixes all nine passed, and so did the wide list of 47 cases with the six new ones.
 - **Local run at `e56393ec2`** of four test groups (hall walkers, Until Evening, The List, co-op): two failures, the
   rest passed, the five new cases of the two new classes among them.
   1. `HallWalkerTests#hollowayLeavesHisDoorsForFurnitureDraggedOutOfSight` shared a batch with another case. The cases
@@ -421,6 +427,7 @@ aloud, once a walk: "You walk with that one? Then you walk with what they did." 
 warns nobody, and a bad reader who comes within his reach sends him off.
 
 **Struck while he goes.** A blow or a shot while he is already backing out is not counted again and draws no second bolt.
+A blow or a shot from a reader he cannot see is not counted at all and draws no bolt: he raises the crossbow and goes.
 A bad reader who asks him for anything is told "Not from you. Keep walking.", as the camp thief was.
 
 **Hiding.** Everything is written only against a reader he can see. A shut cupboard door, the porter's hood and the stone
@@ -451,9 +458,9 @@ the cell:
 The crumbled hall has none. A test holds every plan to the content design's rules (`HouseSets.problems`): on the walked
 floor, against a wall, four cells from every door, off the entry's way in, clear of what other systems keep, room in
 front, a high shelf only with something to stand on near it, and nothing cut off. In a new world each place gets its
-pieces as the builder finishes it (`fresh`). A world built before this gets them by one quiet pass, a place at a time,
-while nobody is near enough to see, each place tried once and marked (`settle`), so nothing a reader moved is ever put
-back.
+pieces as the builder finishes it (`fresh`), and is marked done. A world built before this gets them by one quiet pass,
+a place at a time, while nobody is near enough to see, each place tried once and marked (`settle`). The two share the
+mark, so neither runs where the other has, and nothing a reader moved is ever put back or doubled.
 
 **Their hands.** The drawers' rules:
 - What is inside is shown to the hand that opened it.
@@ -463,6 +470,11 @@ back.
   either way.
 - The light pieces (stand, pack, steps) and the heavy ones (bench, crate) move as furniture does. The table, cabinet,
   coats, slab, chain, porter's chair and loose stone stay.
+- A crouched reader gets under the hall table by a hand on its apron, from the square at any side, and under the slab
+  from its open ends: a hand on an end at any height, or on its top from the square at an end. The first time, a reader
+  is told there is room under it, on its own, whatever they were told first.
+- None of them answers a hand off the House's own ground: a piece copied into a story's strip, with the vestibule it
+  stands in, does not open, move or seat anyone there.
 - The cistern's chain comes up a pull at a time for each reader (content lines 55 to 57).
 - The loose stone stays out until a crouched hand pushes it home ("You push the stone back into its place.").
 
@@ -504,14 +516,17 @@ cord, is in the dark (7.4).
 - **The porter's hood.** A reader sitting in a porter's chair is out of sight from either side, and in plain view from
   the front.
 - **Five niches in the dark**, at real dead ends of the dark fork and the dark maze, for a hand only (content lines 61
-  to 66). A shoulder walked into the wall is told once of a gap there. A hand in it finds what is there. The first
+  to 66). A reader who walks up against the wall there, facing it, is told once of a gap. (The server never sees a
+  walker collide: the reader's own game stops them at the wall, so the sign is a body flush with it.) A hand in it finds
+  what is there. The first
   holds the knotted cord, taken crouched, once by each reader; after that its ledge is bare. The long dark, the spiral
   and the edge have no dead ends, so none are there.
 
 **What hiding does.**
 - **Holloway** writes only what he sees (7.2). Every reader he has seen holds him until warned, bad, or out of his sight
   for 100 ticks (`LOST`); then he backs out. While a reader is lost to him he stands, aims where they were, and waits. A
-  reader he never saw never holds him.
+  reader he never saw never holds him. Struck by a reader he cannot see, he writes nothing against anyone and sends no
+  bolt their way: the crossbow comes up, and he goes.
 - **Johnny**, covering or following, keeps after a reader he has had in sight. Lose him and he walks to where he last
   had them (giving up the walk after 240 ticks, `GO`), looks about for 80 ticks (`LOOK`), and leaves. Before he has had
   a reader in sight he comes toward them as before; within 3 blocks (cover) or 7 (follow) of a reader he cannot see, he
@@ -531,10 +546,11 @@ basket and a shelf are their own and told to them alone.
 annex or a place's strip. `HouseHiding` drops its state on any change of dimension. Nothing here adds a flow into a
 story (section 8).
 
-Tests: `gametest/HouseCoverTests` (seven cases, a batch each: the cupboard, the niche, the hood, Holloway backing out,
-Johnny searching, the table with and without the deed, the dark niches), `gametest/HouseSetsTests` (every plan and cut
-held to the rules, the pieces under a hand, the themed halls), `gametest/HollowayStandingTests`,
-`gametest/HallWalkerTests`.
+Tests: `gametest/HouseCoverTests` (eight cases, a batch each: the cupboard, the niche, the hood, Holloway backing out,
+Johnny searching, the table with and without the deed, the dark niches, a piece off the House's own ground),
+`gametest/HouseSetsTests` (every plan and cut held to the rules, the pieces under a hand, the slab, the pieces put in
+once, the themed halls), `gametest/HollowayStandingTests` (nine cases, among them a blow from a reader he cannot see,
+the trusted far down, and a group by chain), `gametest/HallWalkerTests`.
 
 ## 8. Found while reading, not changed
 
@@ -555,8 +571,23 @@ takes every mailbox click with no place test.
 ## 9. Picking it up again
 
 1. Done: the checks owed in 2.1, the held door, slices 1 to 4, the owner's calls and slices 5 and 6.
-2. Owed: the review of the whole change (correctness, the line at every story, multiplayer, rebuild and saved state,
-   tests), then CI green on the head; anything red is fixed first.
+2. Done: the review of the whole change (correctness, the line at every story, multiplayer, rebuild and saved state,
+   tests). Nine findings, each fixed with a test that failed first (`0a6e8d9f5`):
+   - The builder's pass now marks a place done, so the pass for older worlds never puts a piece back beside one a
+     reader moved (it did, in every new world, the first time nobody was near).
+   - The dark niches' gap is told to a reader flush against the wall, facing it. It had waited on a collision the
+     server never sees, so it was never told.
+   - The room under a table or slab has its own once-told mark; a piece's weight, told first, had kept it unsaid.
+   - The linen cupboard and the hall seats answer a hand only on the House's own ground. A cupboard copied into a story's
+     strip with its vestibule (the straight and cross halls' far doors) had opened there.
+   - The slab takes a crouched reader from its ends at any height and from its top at an end. Only a sliver of its end
+     had worked.
+   - The tests get under the table by its apron, where a crouched hand lands, not by a low hit no ray can make.
+   - Holloway writes nothing against a reader he cannot see, a blow included.
+   - From 18 doors down the crossbow is up at the trusted too, until they show their hands, as 7.2 says.
+   - Readers within eight blocks of one another, by any chain, are one group, as 7.2 says.
+
+   Owed: CI green on the head; anything red is fixed first.
 3. Owed at release: the version. `mod_version` stays 0.4.810 until the owner releases; 0.4.824 is the candidate.
 4. Open, and each needs the owner or new art: stuck drawers; the lines known to one reader (content 79 on); the
    laundry's pockets and stool (53, 54) and the stacks' gap (60); the walker stuck against a piece that moves it aside

@@ -64,13 +64,16 @@ hooded porter's chair, the loose stone (one of the hall's own stones) and the li
 halls hold what a home's hall holds on the way in, the stone halls what the stone has and a cache somebody left, the
 cistern its chain and the stacks their steps. Every plan is held by a test to the content design's rules (on the walked
 floor, against a wall, four cells from every door, off the way in, nothing cut off). A new world gets them as each place
-is built; a world from before gets them one place at a time while nobody is near, each place once, so nothing a reader
-moved is ever put back.
+is built, and the place is marked done; a world from before gets them one place at a time while nobody is near, each
+place once. Either way a place gets them once, so nothing a reader moved is ever put back or doubled.
 
 **Under a hand**, the drawers' rules: shown to the hand that opened it, a high part only from something stood on, an
 underside only lying under it, a yank heard down the hall and an eased hand not. Benches, crates, stands, packs and
 steps move as furniture does. The chain comes up a pull at a time; the loose stone stays out until a crouched hand
-pushes it home. Six things lie in the pieces, taken crouched, once by each reader, each with its own picture: a dented
+pushes it home. A crouched reader gets under the hall table by a hand on its apron from any side, and under the slab
+from its open ends, by a hand on an end at any height or on its top from the square at an end. None of the pieces
+answers a hand off the House's own ground: one copied into a story's strip, with the vestibule it stands in, is only a
+picture there. Six things lie in the pieces, taken crouched, once by each reader, each with its own picture: a dented
 thimble, a shoehorn, a lamp pull, a flattened piton, a stopped pedometer and a lens cap. In the themed halls the stone
 crossing's dry fountain, a laundry basket's bottom (crouched) and the stacks' upper rows (from the steps) each have
 their own lines, and nothing comes away. Tests: `gametest/HouseSetsTests`.
@@ -82,10 +85,12 @@ Holloway and Johnny see a reader only along the game's own ray, eye to eye, so c
   on two or on a reader in its doorway; eased shut, crouched, it is not heard.
 - a **stone niche** in eight stone halls: hidden from anyone two or more cells along the hall.
 - the **porter's hood** in five halls: a reader sitting in the chair is hidden from either side.
-- five **niches in the dark**, for a hand only, at real dead ends; the first holds the knotted cord.
+- five **niches in the dark**, for a hand only, at real dead ends; the first holds the knotted cord. A reader who walks up
+  against the wall there, facing it, is told once of a gap in it.
 
 **Holloway** writes only what he sees. A reader he has seen holds him until warned, bad, or out of sight for 100 ticks;
-then he backs out, aiming where they were until he goes. **Johnny**, covering or following, walks to where he last had a
+then he backs out, aiming where they were until he goes. Struck by a reader he cannot see, he writes nothing against
+anyone and sends no bolt their way: the crossbow comes up, and he goes. **Johnny**, covering or following, walks to where he last had a
 reader he has lost, looks about, and leaves. Tests: `gametest/HouseCoverTests`.
 
 ## Holloway's standing
@@ -95,8 +100,8 @@ with full hands, being first seen behind him, following him out, making a noise 
 and being seen with a bad reader, against hands shown. His camp's record counts too. The sum is the reader's standing:
 trusted, plain, wary or hostile. The deeper the reader, the farther he sees, the wider he keeps them, the longer he wants
 hands shown and the sooner he goes; from 18 doors down he holds the crossbow up at anyone who has not shown their hands,
-and from 24 a hostile reader who comes too close is shot. A bad reader in a group costs each other reader in it, once a
-walk. Each record is the reader's own; only that cost crosses between readers. Tests: `gametest/HollowayStandingTests`.
+and from 24 a hostile reader who comes too close is shot. Readers he sees within eight blocks of one another, or of
+anyone near them, are one group, and a bad reader in it costs each other reader in it, once a walk. Each record is the reader's own; only that cost crosses between readers. Tests: `gametest/HollowayStandingTests`.
 
 ## What a story leaves in a reader's hands
 
