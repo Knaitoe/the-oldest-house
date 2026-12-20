@@ -156,9 +156,13 @@ public final class HallWalkerTests {
             var p=reader(h,f,"hall_scrape");deep(f,p,12);
             HallWalkers.force=true;HallWalkers.forceWho=Who.HOLLOWAY;HallWalkers.onArrive(p,HALL);
             var a=HallWalkers.walker(f.in,HALL);h.assertTrue(a!=null,"Holloway is in the corridor");
-            // In plain view of him: he can see who is moving it, and keeps to his doors.
-            h.assertTrue(a.hasLineOfSight(p),"he can see the reader down the corridor: "+a.position()+" / "+p.position());
+            // In plain view of him: he can see who is moving it, and keeps to his doors. In plain view is within what he makes out
+            // at this depth, so the reader comes down the corridor to him for this, and goes back to where they stood after.
+            var stood=p.position();var b=f.base(HALL);double z=a.getZ()+(a.getZ()+6<b.getZ()-.5?6:-6);
+            p.teleportTo(f.in,b.getX()+.5,b.getY(),z,0,0);
+            h.assertTrue(a.hasLineOfSight(p)&&a.distanceTo(p)<HollowayStanding.sight(12,HollowayStanding.Tier.PLAIN),"he can see the reader down the corridor: "+a.position()+" / "+p.position());
             h.assertTrue(!HallWalkers.heard(f.in,p,a.blockPosition().south(2),true)&&HallWalkers.noise(HALL)==null,"a chair moved where he can see it is not a noise to look into");
+            p.teleportTo(f.in,stood.x,stood.y,stood.z,0,0);
             // Out of his sight, boxed in behind stone: he hears it, turns from the door and faces where it came from.
             var box=new LinkedHashMap<BlockPos,net.minecraft.world.level.block.state.BlockState>();
             for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL)for(int y=0;y<2;y++){var at=p.blockPosition().relative(d).above(y);box.put(at,f.in.getBlockState(at));}
