@@ -79,8 +79,8 @@ public final class HouseDrawers {
             line("kitchen/bedside/shelf","On the shelf, a glass of water with a saucer over it. The water is still cold."),
             line("dining/bedside/drawer","Place cards, blank, and a pen with the cap chewed."),
             line("bedroom/chest/upper","Pillowcases, ironed flat, and between two of them a pressed moth."),
-            // 0.4.824, the halls' own pieces (HallFurnitureBlock, placed by HouseSets): the hub's cabinet and bench, and the seven
-            // things that lie in exactly one of them each.
+            // 0.4.824, the halls' own pieces (HallFurnitureBlock, placed by HouseSets): the hub's cabinet and bench, and the six
+            // things that lie in exactly one of them each (a seventh, the knotted cord, lies on a ledge in the dark: NICHES).
             line("junction/cabinet/lower","Folding chairs, more than this room could seat."),
             line("junction/cabinet/upper","Blankets for guests. They have been refolded along different lines each time."),
             line("junction/cabinet/top","Up here, where nobody looks: a level, the kind with a bubble. On this shelf the bubble will not settle."),

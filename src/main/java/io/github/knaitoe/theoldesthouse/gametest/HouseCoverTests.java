@@ -71,7 +71,8 @@ public final class HouseCoverTests {
         put(p,at);return p;
     }
     private static void put(ServerPlayer p,BlockPos at){put(p,Vec3.atBottomCenterOf(at));}
-    private static void put(ServerPlayer p,Vec3 at){p.stopRiding();p.teleportTo(p.serverLevel(),at.x,at.y,at.z,p.getYRot(),0);p.setDeltaMovement(Vec3.ZERO);p.setOnGround(true);p.setNoGravity(true);}
+    /** Into the House, at a point: a test player starts in the test's own level. */
+    private static void put(ServerPlayer p,Vec3 at){p.stopRiding();p.teleportTo(open.in,at.x,at.y,at.z,p.getYRot(),0);p.setDeltaMovement(Vec3.ZERO);p.setOnGround(true);p.setNoGravity(true);}
     private static void look(ServerPlayer p,Vec3 at){p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,at);}
     /** An onlooker with the walkers' own eyes, standing in a cell; never put in the world. */
     private static LiteraryActor eye(ServerLevel l,BlockPos feet){var a=LiteraryRegistry.ACTOR.get().create(l);a.moveTo(feet.getX()+.5,feet.getY(),feet.getZ()+.5,0,0);return a;}
