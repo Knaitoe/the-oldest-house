@@ -97,6 +97,8 @@ public final class HouseHands {
     public static final String STATE = "house_hands_0824";
     /** Told what a hand does to the House's loose furniture (in a home before 0.4.824, under DomesticChairs.TOLD in the homes' record). */
     public static final String FURNITURE = "furniture";
+    /** Told that there is room under a table or a slab for someone crouched at its edge: on its own, so a piece moved first does not keep it unsaid. */
+    public static final String UNDER = "under";
 
     public static boolean told(LabyrinthData d, UUID reader, String what) { return d.stateEntry(STATE, reader.toString()).getBoolean(what); }
 

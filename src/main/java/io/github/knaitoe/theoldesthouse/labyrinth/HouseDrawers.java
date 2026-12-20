@@ -209,16 +209,27 @@ public final class HouseDrawers {
         return true;
     }
     @SubscribeEvent public static void tick(PlayerTickEvent.Post e){if(e.getEntity() instanceof ServerPlayer p&&p.tickCount%5==0)feel(p);}
-    /** The first time a reader walks into a niche's wall in the dark, they are told there is something there for a hand. */
+    /** How near a body's side must be to a wall's face to be against it: a reader's own game stops them flush with it. */
+    static final double PRESSED=.05;
+    /**
+     * The first time a reader walks into a niche's wall in the dark, they are told there is something there for a hand. The server
+     * never sees a walker collide (the reader's game stops them at the wall and sends where they stopped), so walking into it is
+     * standing flush against its face, facing it.
+     */
     public static void feel(ServerPlayer p){
-        if(!p.horizontalCollision||p.isSpectator()||!p.isAlive())return;
+        if(p.isSpectator()||!p.isAlive())return;
         var l=p.serverLevel();var place=HouseHands.plain(l,p.blockPosition());
         if(!DarkHalls.isDark(place))return;
         var base=base(l,place);if(base==null)return;
+        var box=p.getBoundingBox();var facing=Vec3.directionFromRotation(0,p.getYRot());
         for(var n:NICHES){
             if(n.place()!=place)continue;
-            var face=Vec3.atBottomCenterOf(base.offset(n.floor())).add(n.wall().getStepX()*.5,0,n.wall().getStepZ()*.5);
-            if(Math.abs(p.getY()-face.y)<=1&&Math.hypot(p.getX()-face.x,p.getZ()-face.z)<=1.1){HouseHands.tell(p,"gap",GAP);return;}
+            var cell=base.offset(n.floor());var wall=n.wall();var axis=wall.getAxis();boolean ahead=wall.getAxisDirection()==Direction.AxisDirection.POSITIVE;
+            double plane=axis.choose(cell.getX(),cell.getY(),cell.getZ())+(ahead?1:0);
+            double side=ahead?box.max(axis):box.min(axis);
+            var face=Vec3.atBottomCenterOf(cell).add(wall.getStepX()*.5,0,wall.getStepZ()*.5);
+            if(Math.abs(plane-side)<=PRESSED&&facing.x*wall.getStepX()+facing.z*wall.getStepZ()>.5
+                    &&Math.abs(p.getY()-face.y)<=1&&Math.hypot(p.getX()-face.x,p.getZ()-face.z)<=1.1){HouseHands.tell(p,"gap",GAP);return;}
         }
     }
 

@@ -28,7 +28,8 @@ public final class CupboardDoorBlock extends DoorBlock {
     public CupboardDoorBlock(Properties p){super(BlockSetType.SPRUCE,p);}
     @Override protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos at,Player player,BlockHitResult hit){
         if(l.isClientSide)return InteractionResult.SUCCESS;
-        if(player instanceof ServerPlayer p&&l instanceof ServerLevel sl)work(sl,p,at);
+        // Only on the House's own ground: a copy of one (a story's strip copies the vestibule it stands in) is only a door's picture.
+        if(player instanceof ServerPlayer p&&l instanceof ServerLevel sl&&HouseHands.works(p,at))work(sl,p,at);
         return InteractionResult.CONSUME;
     }
     /** The door at this cell opened or shut by this reader; true when it moved. */

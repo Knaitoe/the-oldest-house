@@ -62,10 +62,11 @@ public final class HollowayHalls {
         ServerPlayer bad=null;
         for(var p:inSight)if(HollowayStanding.bad(HollowayStanding.standing(w,data,p.getUUID()))&&(bad==null||p.distanceToSqr(a)<bad.distanceToSqr(a)))bad=p;
         if(bad!=null){a.gesture(AIM);
-            for(var p:inSight){var u=p.getUUID();
-                for(var q:inSight)if(q!=p&&q.distanceToSqr(p)<=COMPANY*COMPANY&&HollowayStanding.bad(HollowayStanding.standing(w,data,q.getUUID()))){
-                    if(HollowayStanding.note(w,data,u,Kind.COMPANY)&&w.noted.add("said/company"))a.say(who(data,p),HollowayHallTexts.COMPANY);
-                    break;}}
+            for(var group:groups(inSight)){
+                for(var p:group){var u=p.getUUID();
+                    for(var q:group)if(q!=p&&HollowayStanding.bad(HollowayStanding.standing(w,data,q.getUUID()))){
+                        if(HollowayStanding.note(w,data,u,Kind.COMPANY)&&w.noted.add("said/company"))a.say(who(data,p),HollowayHallTexts.COMPANY);
+                        break;}}}
             int depth=data.returnDepth(bad.getUUID());double close=HollowayStanding.tooClose(depth);
             if(bad.distanceToSqr(a)<close*close){
                 if(depth>=HollowayStanding.WOUND_FROM&&HollowayStanding.tier(HollowayStanding.standing(w,data,bad.getUUID()))==Tier.HOSTILE)wound(a,bad,data);
@@ -76,8 +77,8 @@ public final class HollowayHalls {
             if(w.warned.contains(u))continue;
             int standing=HollowayStanding.standing(w,data,u);if(HollowayStanding.bad(standing))continue;
             var tier=HollowayStanding.tier(standing);int depth=data.returnDepth(u);
-            // Far down, or not trusted as far as plain, the crossbow stays up until he has seen their hands long enough.
-            if(tier==Tier.WARY||tier==Tier.HOSTILE||tier==Tier.PLAIN&&depth>=HollowayStanding.AIM_FROM)aim=true;
+            // Wary of them, or far down whoever they are, the crossbow stays up until he has seen their hands long enough.
+            if(tier==Tier.WARY||tier==Tier.HOSTILE||depth>=HollowayStanding.AIM_FROM)aim=true;
             if(empty(p)){int n=w.hands.merge(u,1,Integer::sum);if(n>=HollowayStanding.hands(depth,tier)){warn(a,w,p,data);continue;}}
             else{w.hands.remove(u);aim=true;double close=HollowayStanding.tooClose(depth);
                 if(inSight.contains(p)&&p.distanceToSqr(a)<close*close){
@@ -101,8 +102,19 @@ public final class HollowayHalls {
             return false;}
         return true;
     }
-    /** How near another reader has to be to a bad one to be seen with them. */
+    /** How near readers have to be to one another to be seen together. */
     static final double COMPANY=8;
+    /** The readers he sees, in groups: two within {@link #COMPANY} of each other are in one, and so is anyone near either. */
+    static List<List<ServerPlayer>> groups(List<ServerPlayer> seen){
+        var out=new ArrayList<List<ServerPlayer>>();var left=new ArrayList<>(seen);
+        while(!left.isEmpty()){
+            var group=new ArrayList<ServerPlayer>();group.add(left.remove(0));
+            for(int i=0;i<group.size();i++){var p=group.get(i);
+                for(var it=left.iterator();it.hasNext();){var q=it.next();if(q.distanceToSqr(p)<=COMPANY*COMPANY){group.add(q);it.remove();}}}
+            out.add(group);
+        }
+        return out;
+    }
     /**
      * Whether he sees a reader now: as far off as their standing and depth say, and nothing between them (a shut cupboard door, a
      * porter's hood and the stone of a niche are something), and not lying hidden where he has not yet seen them.
@@ -205,9 +217,13 @@ public final class HollowayHalls {
         if(empty(p))warn(a,w,p,data);
         else{HollowayStanding.note(w,data,p.getUUID(),Kind.REFUSED);a.say(who(data,p),HollowayHallTexts.HANDS_AGAIN);}
     }
-    /** Struck, or shot at: it goes on their record, a bolt goes past them, and he is going. Once: another while he goes changes nothing. */
+    /**
+     * Struck, or shot at: it goes on their record, a bolt goes past them, and he is going. Once: another while he goes changes nothing.
+     * By someone he cannot see, nothing goes on anyone's record and no bolt goes anyone's way: the crossbow comes up, and he goes.
+     */
     public static void struck(ServerPlayer p,LiteraryActor a,boolean shot){
         var w=HallWalkers.walkOf(a);if(w==null||w.leaving||!(a.level() instanceof ServerLevel l))return;var data=LabyrinthData.get(p.server);
+        if(!sees(a,w,p,data)){a.gesture(AIM);HallWalkers.leave(l,a,w,HallWalkers.readers(l.getServer(),w.place));return;}
         HollowayStanding.note(w,data,p.getUUID(),shot?Kind.SHOT:Kind.STRUCK);
         a.gesture(AIM);a.say(who(data,p),HollowayHallTexts.STRUCK);bolt(a,p);HallWalkers.leave(l,a,w,HallWalkers.readers(l.getServer(),w.place));
     }

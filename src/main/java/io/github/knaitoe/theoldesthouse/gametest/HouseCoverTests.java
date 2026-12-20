@@ -16,6 +16,8 @@ import io.github.knaitoe.theoldesthouse.labyrinth.HouseDrawers;
 import io.github.knaitoe.theoldesthouse.labyrinth.HouseHiding;
 import io.github.knaitoe.theoldesthouse.labyrinth.HouseSets;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthData;
+import io.github.knaitoe.theoldesthouse.labyrinth.OrdinaryHallRegistry;
+import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthBuilder;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
 import io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor;
 import io.github.knaitoe.theoldesthouse.labyrinth.LiteraryRegistry;
@@ -36,6 +38,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -63,6 +66,7 @@ public final class HouseCoverTests {
     @AfterBatch(batch="house_cover_johnny") public static void done4(ServerLevel l){close();}
     @AfterBatch(batch="house_cover_table") public static void done5(ServerLevel l){close();}
     @AfterBatch(batch="house_cover_dark") public static void done6(ServerLevel l){close();}
+    @AfterBatch(batch="house_cover_copy") public static void done7(ServerLevel l){close();}
 
     /** A reader so many doors down, hands empty, standing in the middle of a cell. */
     private static ServerPlayer reader(GameTestHelper h,LiteraryTests.Fixture f,String name,int depth,BlockPos at){
@@ -250,9 +254,9 @@ public final class HouseCoverTests {
         HouseSetsTests.each(h,f,List.of(place),0,q->{},()->{
             var l=f.in;var b=f.base(place);var table=b.offset(-2,0,-12);
             h.assertTrue(HallFurnitureBlock.is(l.getBlockState(table),Kind.HALL_TABLE),"the pillar hall's table stands where it was planned");
-            var p=reader(h,f,"cover_table",HallWalkers.HOLLOWAY_FROM,b.offset(-1,0,-12));
-            hand(p,table,Direction.EAST,.3,true);
-            h.assertTrue(p.getPose()==Pose.SWIMMING&&p.blockPosition().equals(table)&&HouseHiding.underTable(p),"a crouched hand low at its side puts the reader under it");
+            var p=reader(h,f,"cover_table",HallWalkers.HOLLOWAY_FROM,b.offset(-2,0,-13));
+            hand(p,table,Direction.NORTH,.8,true);
+            h.assertTrue(p.getPose()==Pose.SWIMMING&&p.blockPosition().equals(table)&&HouseHiding.underTable(p),"a crouched hand on the apron at its side puts the reader under it");
             h.assertFalse(HouseHiding.unseen(p),"without the hides' lesson, under a table is no hiding");
             h.assertTrue(HouseAbilities.earn(l.getServer(),p.getUUID(),Ability.HID_UNDER)&&HouseHiding.unseen(p)&&!HouseHiding.spent(p),"with it, it is");
             HallWalkers.force=true;HallWalkers.forceWho=Who.HOLLOWAY;HallWalkers.onArrive(p,place);
@@ -271,9 +275,9 @@ public final class HouseCoverTests {
             h.assertTrue(HouseHiding.spent(p)&&HouseAbilities.times(f.data(),p.getUUID(),Ability.HID_UNDER)==1&&HouseAbilities.left(f.data(),p.getUUID(),Ability.HID_UNDER)==0,"passing that close, the lesson is spent, there");
             for(int i=0;i<5;i++)HallWalkers.tickAll(l.getServer());
             h.assertTrue(HouseHiding.unseen(p)&&NativeTestPlayers.messages(p).stream().noneMatch(m->m.contains(HollowayHallTexts.HANDS)),"and holds while they lie still");
-            p.setForcedPose(null);p.setPose(Pose.STANDING);put(p,b.offset(-1,0,-12));
+            p.setForcedPose(null);p.setPose(Pose.STANDING);put(p,b.offset(-2,0,-13));
             h.assertFalse(HouseHiding.unseen(p),"up, they are anyone's to see");
-            hand(p,table,Direction.EAST,.3,true);
+            hand(p,table,Direction.NORTH,.8,true);
             h.assertTrue(HouseHiding.underTable(p)&&!HouseHiding.unseen(p),"and under it again, it does not hide them twice");
             HallWalkers.clearAll();a.discard();p.setForcedPose(null);
             h.succeed();
@@ -283,7 +287,7 @@ public final class HouseCoverTests {
     /**
      * The dark fork and the dark maze: each niche is at a real dead end, the way back open behind the reader and the wall solid at
      * its end. A hand on that wall finds what is there; the knotted cord is taken crouched, once, and after that the ledge is bare.
-     * Walking into the wall there, the reader is told once there is a gap in it.
+     * Walked up against the wall there and facing it, the reader is told once there is a gap in it.
      */
     @GameTest(template="empty",batch="house_cover_dark",timeoutTicks=6000)
     public static void aHandInTheDarkFindsTheNiches(GameTestHelper h){
@@ -304,13 +308,36 @@ public final class HouseCoverTests {
                 h.assertTrue(p.getInventory().countItem(cord)==1&&NativeTestPlayers.messages(p).contains(HouseDrawers.TAKEN),"the cord is taken crouched");
                 hand(p,wall,n.wall().getOpposite(),.9,true);
                 h.assertTrue(p.getInventory().countItem(cord)==1&&NativeTestPlayers.messages(p).contains(n.find().after()),"once; after that the ledge is bare");
-                p.horizontalCollision=true;HouseDrawers.feel(p);
-                h.assertTrue(NativeTestPlayers.messages(p).contains(HouseDrawers.GAP),"walking into it, they are told there is a gap");
+                // The server never sees a walker collide: the reader's own game stops them flush with the wall, and sends that.
+                put(p,floor);look(p,Vec3.atCenterOf(wall));HouseDrawers.feel(p);
+                h.assertFalse(NativeTestPlayers.messages(p).contains(HouseDrawers.GAP),"a step off the wall, nothing");
+                put(p,Vec3.atBottomCenterOf(floor).add(n.wall().getStepX()*.2,0,n.wall().getStepZ()*.2));look(p,Vec3.atCenterOf(wall));
+                h.assertFalse(p.horizontalCollision,"nothing is colliding, as far as the server knows");
+                HouseDrawers.feel(p);
+                h.assertTrue(NativeTestPlayers.messages(p).contains(HouseDrawers.GAP),"walked up against it, facing it, they are told there is a gap");
                 HouseDrawers.feel(p);
                 h.assertFalse(NativeTestPlayers.messages(p).contains(HouseDrawers.GAP),"once");
-                p.horizontalCollision=false;
             }
             h.succeed();
         });
+    }
+
+    /**
+     * A hall's cupboard or bench off the House's own ground (as one is when a story's strip copies the vestibule it stands in) answers
+     * no hand: the cupboard does not open, and the bench is not sat on.
+     */
+    @GameTest(template="empty",batch="house_cover_copy",timeoutTicks=200)
+    public static void offTheHousesOwnGroundAHallsPiecesAnswerNoHand(GameTestHelper h){
+        var f=fixture(h);var l=h.getLevel();var door=h.absolutePos(new BlockPos(1,1,1));var bench=door.east(2);
+        for(var at:List.of(door,bench))l.setBlock(at.below(),Blocks.STONE.defaultBlockState(),3);
+        LabyrinthBuilder.placeDoor(l,door,Direction.SOUTH,OrdinaryHallRegistry.CUPBOARD_DOOR.get());
+        l.setBlock(bench,HallFurnitureBlock.state(Kind.SHOE_BENCH,Direction.SOUTH,0),3);
+        var p=NativeTestPlayers.survival(h,"cover_copy");f.players.add(p);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+        p.teleportTo(l,door.getX()+1.5,door.getY(),door.getZ()+1.5,180,0);p.setDeltaMovement(Vec3.ZERO);p.setOnGround(true);
+        h.assertTrue(l.getBlockState(door).getBlock() instanceof CupboardDoorBlock&&shut(l,door),"a hall's cupboard door, shut, off the House's own ground");
+        p.gameMode.useItemOn(p,l,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atBottomCenterOf(door).add(0,.5,.5),Direction.SOUTH,door,false));
+        h.assertTrue(shut(l,door),"does not open for a hand");
+        h.assertFalse(HouseSitting.sit(p,bench)||p.isPassenger(),"and a hall's bench there is not sat on");
+        h.succeed();
     }
 }

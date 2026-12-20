@@ -43,6 +43,9 @@ public final class HollowayStandingTests {
     @AfterBatch(batch="holloway_standing_depth") public static void done3(ServerLevel l){close();}
     @AfterBatch(batch="holloway_standing_wound") public static void done4(ServerLevel l){close();}
     @AfterBatch(batch="holloway_standing_slights") public static void done5(ServerLevel l){close();}
+    @AfterBatch(batch="holloway_standing_unseen") public static void done6(ServerLevel l){close();}
+    @AfterBatch(batch="holloway_standing_trusted") public static void done7(ServerLevel l){close();}
+    @AfterBatch(batch="holloway_standing_group") public static void done8(ServerLevel l){close();}
 
     private static void deep(LiteraryTests.Fixture f,ServerPlayer p,int depth){for(int i=0;i<depth;i++)f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));}
     private static void built(GameTestHelper h,LiteraryTests.Fixture f,Runnable then){
@@ -216,6 +219,57 @@ public final class HollowayStandingTests {
             var b=f.base(HALL);behind.teleportTo(f.in,b.getX()+1.5,b.getY(),b.getZ()-13.5,0,0);look(behind,a);ticks(2);
             h.assertTrue(HollowayStanding.count(f.data(),behind.getUUID(),Kind.BEHIND)==1&&said(NativeTestPlayers.messages(behind),HollowayHallTexts.BEHIND),"coming up behind him is counted and called out");
             h.assertTrue(HollowayStanding.count(f.data(),p.getUUID(),Kind.BEHIND)==0,"and only against the one who did it");
+            HallWalkers.clearAll();a.discard();
+        });
+    }
+
+    /** Struck by a reader he cannot see, he writes nothing against them and sends no bolt their way; and he goes. */
+    @GameTest(template="empty",batch="holloway_standing_unseen",timeoutTicks=1200)
+    public static void struckByAReaderHeCannotSeeHeWritesNothingAndGoes(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,()->{
+            var p=reader(h,f,"standing_unseen",12,0.5,-4.5);var walls=box(f,p);
+            var a=holloway(h,f,p,0.5,-8.5);ticks(3);NativeTestPlayers.messages(p);
+            h.assertFalse(a.hasLineOfSight(p),"walled in, the reader is out of his sight");
+            int before=arrows(f,a);
+            a.hurt(f.in.damageSources().playerAttack(p),1F);
+            h.assertTrue(HollowayStanding.count(f.data(),p.getUUID(),Kind.STRUCK)==0,"a blow from someone he cannot see is not on their record");
+            h.assertTrue(arrows(f,a)==before,"and no bolt goes their way");
+            h.assertTrue(HallWalkers.leaving(HALL),"but he goes");
+            walls.forEach((at,was)->f.in.setBlock(at,was,3));
+            HallWalkers.clearAll();a.discard();
+        });
+    }
+
+    /** From eighteen doors down the crossbow is up at anyone who has not yet shown him their hands, the trusted too, until they do. */
+    @GameTest(template="empty",batch="holloway_standing_trusted",timeoutTicks=1200)
+    public static void farDownEvenTheTrustedAreAimedAtUntilTheyShowTheirHands(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,()->{
+            var p=reader(h,f,"standing_trusted",24,0.5,-4.5);
+            for(int i=0;i<3;i++)HollowayStanding.add(f.data(),p.getUUID(),Kind.SHOWN);
+            h.assertTrue(HollowayStanding.tier(f.data(),p.getUUID())==Tier.TRUSTED,"they have shown him their hands before");
+            var a=holloway(h,f,p,0.5,-9.5);look(p,a);ticks(3);
+            h.assertTrue(a.gesture()==HollowayHalls.AIM,"twenty-four doors down, the crossbow is up at them until they show their hands");
+            ticks(HollowayStanding.hands(24,Tier.TRUSTED));
+            h.assertTrue(Talk.lines(p).stream().anyMatch(l->l.contains(HollowayHallTexts.GO_ON)),"shown briefly, they are told: "+Talk.lines(p));
+            h.assertTrue(a.gesture()!=HollowayHalls.AIM,"and it comes down");
+            HallWalkers.clearAll();a.discard();
+        });
+    }
+
+    /** Readers he sees within eight blocks of one another are one group: a bad reader costs all of it, not only those beside them. */
+    @GameTest(template="empty",batch="holloway_standing_group",timeoutTicks=1200)
+    public static void aBadReaderCostsTheirWholeGroupNotOnlyThoseBesideThem(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,()->{
+            var near=reader(h,f,"standing_near",12,0.5,-11.5);var middle=reader(h,f,"standing_middle",12,1.5,-15.5);var thief=reader(h,f,"standing_group_thief",12,0.5,-20.5);
+            camp(f,thief,"Looted");
+            h.assertTrue(near.distanceTo(thief)>8&&near.distanceTo(middle)<=8&&middle.distanceTo(thief)<=8,"the near reader is not beside the thief, but beside one who is");
+            var a=holloway(h,f,near,0.5,-9.5);for(var p:List.of(near,middle,thief))look(p,a);ticks(3);
+            h.assertTrue(HollowayStanding.count(f.data(),middle.getUUID(),Kind.COMPANY)==1,"the reader beside the thief is marked for it");
+            h.assertTrue(HollowayStanding.count(f.data(),near.getUUID(),Kind.COMPANY)==1,"and so is the reader beside them: they are one group");
+            h.assertTrue(HollowayStanding.count(f.data(),thief.getUUID(),Kind.COMPANY)==0,"the thief is not marked for their own company");
             HallWalkers.clearAll();a.discard();
         });
     }

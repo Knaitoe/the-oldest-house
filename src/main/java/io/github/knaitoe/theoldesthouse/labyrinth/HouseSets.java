@@ -152,10 +152,14 @@ public final class HouseSets {
 
     // ------------------------------------------------------------------ putting them in
     private static final int FLAGS=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
-    /** As the builder finishes a place: every piece whose cells are as the plan expects. Returns how many stand. */
+    /**
+     * As the builder finishes a place: every piece whose cells are as the plan expects. Returns how many stand. The place is marked
+     * done, so the pass for older worlds ({@link #settle}) never runs there and puts a piece back beside one a reader has moved.
+     */
     public static int fresh(ServerLevel l,BlockPos base,LabyrinthPlace place){
         var r=recess(place);if(r!=null&&fits(l,base,place,r))carve(l,base,r);
         int n=0;for(var piece:plan(place))if(fits(l,base,piece)){set(l,base,piece);n++;}
+        if(PLANS.containsKey(place)||RECESSES.containsKey(place))mark(l.getServer(),place);
         return n;
     }
     /** Whether a cut's two cells are still the builder's own wall, closed round, with a floor under them and the hall open in front. */
@@ -206,14 +210,20 @@ public final class HouseSets {
         if(s instanceof net.minecraft.gametest.framework.GameTestServer||LabyrinthBuilder.isCarving())return;
         var origin=HouseSavedData.get(s).houseOrigin();var d=LabyrinthData.get(s);if(origin==null||!origin.equals(d.builtOrigin()))return;
         var l=s.getLevel(HouseDimensions.INTERIOR);if(l==null)return;
-        var state=d.state(STATE);
         for(var place:places()){
-            if(state.getBoolean(place.id())||d.door(place.entryDoorId())==null||!LabyrinthBuilder.isPlaceReady(d,place))continue;
+            if(settled(s,place)||d.door(place.entryDoorId())==null||!LabyrinthBuilder.isPlaceReady(d,place))continue;
             var b=LabyrinthPlaces.base(origin,place);if(b==null||!SceneVacancy.ready(l,HallChanges.area(b,place),48))continue;
-            fresh(l,b,place);
-            state.putBoolean(place.id(),true);d.setState(STATE,state);return;
+            settleOne(l,b,place);return;
         }
     }
+    /** Whether a place has had its pieces put in, by the builder or by the pass above: once, for good. */
+    public static boolean settled(MinecraftServer s,LabyrinthPlace place){return LabyrinthData.get(s).state(STATE).getBoolean(place.id());}
+    /** The pass above for one place, with nobody near: its pieces put in, unless they have been already. Returns whether it ran. */
+    public static boolean settleOne(ServerLevel l,BlockPos base,LabyrinthPlace place){
+        if(settled(l.getServer(),place))return false;
+        fresh(l,base,place);return true;
+    }
+    private static void mark(MinecraftServer s,LabyrinthPlace place){var d=LabyrinthData.get(s);var state=d.state(STATE);state.putBoolean(place.id(),true);d.setState(STATE,state);}
 
     // ------------------------------------------------------------------ the rules a plan is held to (content design 4.4)
     /** What the rules read of a finished place: its walked floor (base-relative) and the doors in it that are not the place's own. */

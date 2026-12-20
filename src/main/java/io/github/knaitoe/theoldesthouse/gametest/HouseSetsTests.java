@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -113,9 +114,10 @@ public final class HouseSetsTests {
     /**
      * The pieces under a hand, in four halls as the House builds them. The hat shelf is out of reach from the floor and the coats'
      * pockets are not; the bench comes a cell toward a standing hand, turns under a crouched high grip, and is sat on. The hall table's
-     * drawer holds the thimble, taken crouched, once; a crouched reader at its side goes under it, and from there its underside
-     * answers; a standing hand at its end is told it does not move. The loose stone comes out a hand's width, gives up the piton, and
-     * goes home under a crouched hand. The cistern's chain comes up a pull at a time, and stops at its end.
+     * drawer holds the thimble, taken crouched, once; a standing hand at its side is told it does not move, and that there is room
+     * under it (told on its own, after the bench's weight); a crouched hand on its apron there puts the reader under it, and from
+     * there its underside answers. The loose stone comes out a hand's width, gives up the piton, and goes home under a crouched hand.
+     * The cistern's chain comes up a pull at a time, and stops at its end.
      */
     @GameTest(template="empty",batch="house_sets_hands",timeoutTicks=6000)
     public static void hallPiecesAnswerAHand(GameTestHelper h){
@@ -150,15 +152,17 @@ public final class HouseSetsTests {
             h.assertTrue(count(p,"thimble")==1&&NativeTestPlayers.messages(p).contains(HouseDrawers.TAKEN),"a crouched hand takes it");
             hand(p,table,Direction.EAST,.75,true);
             h.assertTrue(count(p,"thimble")==1&&NativeTestPlayers.messages(p).contains(HouseDrawers.EMPTIED),"once");
-            stand(f,p,LabyrinthPlace.PILLAR_HALL,-.5,0,-11.5);
-            hand(p,table,Direction.EAST,.3,true);
-            h.assertTrue(p.getPose()==Pose.SWIMMING&&p.blockPosition().equals(table),"a crouched hand low at the table's side puts the reader under it");
+            stand(f,p,LabyrinthPlace.PILLAR_HALL,-1.5,0,-12.5);NativeTestPlayers.messages(p);
+            hand(p,table,Direction.NORTH,.8,false);
+            var told=NativeTestPlayers.messages(p);
+            h.assertTrue(told.contains(DomesticChairs.STAYS)&&HallFurnitureBlock.is(pl.getBlockState(table),Kind.HALL_TABLE),"the hall table does not move for one pair of hands");
+            h.assertTrue(told.contains(DomesticChairs.UNDER),"and the room under it is told, though the bench's weight was told first: "+told);
+            // A crouched hand where a hand lands at its side: on the apron under its top, from the square beside it.
+            hand(p,table,Direction.NORTH,.8,true);
+            h.assertTrue(p.getPose()==Pose.SWIMMING&&p.blockPosition().equals(table),"a crouched hand on the apron at the table's side puts the reader under it");
             NativeTestPlayers.messages(p);
             hand(p,table,Direction.DOWN,0,false);
             h.assertTrue(NativeTestPlayers.messages(p).contains(HouseDrawers.find(pl,table,"under").line()),"from under it, its underside answers");
-            stand(f,p,LabyrinthPlace.PILLAR_HALL,-1.5,0,-12.5);NativeTestPlayers.messages(p);
-            hand(p,table,Direction.NORTH,.5,false);
-            h.assertTrue(NativeTestPlayers.messages(p).contains(DomesticChairs.STAYS)&&HallFurnitureBlock.is(pl.getBlockState(table),Kind.HALL_TABLE),"the hall table does not move for one pair of hands");
             // The first loose stone at the foot of the stone descent.
             var descent=f.base(LabyrinthPlace.STONE_DESCENT);var stone=descent.offset(3,-3,-21);var dl=f.level(LabyrinthPlace.STONE_DESCENT);
             stand(f,p,LabyrinthPlace.STONE_DESCENT,2.5,-4,-20.5);NativeTestPlayers.messages(p);
@@ -183,6 +187,68 @@ public final class HouseSetsTests {
         });
     }
     @AfterBatch(batch="house_sets_hands") public static void handsDone(ServerLevel l){close();}
+
+    /**
+     * The stone gallery's slab takes a crouched reader from its open ends: a hand on an end, at its top as well as low, or on its top
+     * from the square at its end. A standing hand on its top does nothing of the kind. From under it, its underside answers.
+     */
+    @GameTest(template="empty",batch="house_sets_slab",timeoutTicks=3000)
+    public static void theGallerySlabTakesACrouchedReaderFromItsEnds(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);open=f;var place=LabyrinthPlace.STONE_GALLERY;
+        each(h,f,List.of(place),0,q->{},()->{
+            var l=f.level(place);var slab=f.base(place).offset(-3,0,-8);
+            h.assertTrue(HallFurnitureBlock.is(l.getBlockState(slab),Kind.SLAB)&&l.getBlockState(slab).getValue(HallFurnitureBlock.FACING).getAxis()==Direction.Axis.X,"the stone gallery's slab stands where it was planned, open east and west");
+            var p=NativeTestPlayers.survival(h,"hall_slab");f.players.add(p);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            stand(f,p,place,-1.5,0,-7.5);
+            hand(p,slab,Direction.EAST,.95,true);
+            h.assertTrue(p.getPose()==Pose.SWIMMING&&p.blockPosition().equals(slab),"a crouched hand on the slab's end, at its top, puts the reader under it");
+            NativeTestPlayers.messages(p);
+            hand(p,slab,Direction.DOWN,0,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(HouseDrawers.find(l,slab,"under").line()),"from under it, its underside answers");
+            stand(f,p,place,-1.5,0,-7.5);
+            hand(p,slab,Direction.UP,0,false);
+            h.assertTrue(p.getPose()==Pose.STANDING&&!p.blockPosition().equals(slab),"a standing hand on its top does nothing of the kind");
+            hand(p,slab,Direction.UP,0,true);
+            h.assertTrue(p.getPose()==Pose.SWIMMING&&p.blockPosition().equals(slab),"crouched at its end, a hand on its top puts the reader under it");
+            stand(f,p,place,-1.5,0,-7.5);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch="house_sets_slab") public static void slabDone(ServerLevel l){close();}
+
+    /**
+     * A place's pieces go in once, for good. The alcove hall built as the House builds it, its bench dragged a cell by a reader: the
+     * pass that dresses older worlds' places does not run there, and no second bench stands where the first was planned. A place that
+     * was never dressed, as in a world built before the pieces, is dressed by that pass, once.
+     */
+    @GameTest(template="empty",batch="house_sets_settle",timeoutTicks=3000)
+    public static void aPieceMovedIsNeverPutBackBesideItself(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);open=f;var place=LabyrinthPlace.ALCOVE_HALL;
+        each(h,f,List.of(place),0,q->{},()->{
+            var l=f.level(place);var b=f.base(place);var bench=b.offset(4,0,-19);var moved=bench.south();
+            h.assertTrue(HallFurnitureBlock.is(l.getBlockState(bench),Kind.SHOE_BENCH)&&benches(l,b,place)==1,"the alcove hall's bench stands where it was planned");
+            var p=NativeTestPlayers.survival(h,"hall_settle");f.players.add(p);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            stand(f,p,place,4.5,0,-16.5);
+            hand(p,bench,Direction.NORTH,.3,false);
+            h.assertTrue(HallFurnitureBlock.is(l.getBlockState(moved),Kind.SHOE_BENCH)&&l.getBlockState(bench).isAir(),"a reader drags it a cell");
+            h.assertFalse(HouseSets.settleOne(l,b,place),"the builder put this place's pieces in, so the pass for older worlds does not run here");
+            h.assertTrue(l.getBlockState(bench).isAir()&&benches(l,b,place)==1,"and no second bench stands where the first was planned");
+            // A place never dressed: its pieces gone and its mark with them.
+            l.setBlock(moved,Blocks.AIR.defaultBlockState(),3);
+            for(var q:HouseSets.plan(place)){if(q.kind()==Kind.LOOSE_STONE)continue;var at=b.offset(q.rel());
+                l.setBlock(at,Blocks.AIR.defaultBlockState(),3);if(q.kind().tall())l.setBlock(at.above(),Blocks.AIR.defaultBlockState(),3);}
+            var d=f.data();var state=d.state(HouseSets.STATE);state.remove(place.id());d.setState(HouseSets.STATE,state);
+            h.assertTrue(HouseSets.settleOne(l,b,place)&&HallFurnitureBlock.is(l.getBlockState(bench),Kind.SHOE_BENCH)&&benches(l,b,place)==1,"a place never dressed is dressed by the pass");
+            h.assertFalse(HouseSets.settleOne(l,b,place),"once");
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch="house_sets_settle") public static void settleDone(ServerLevel l){close();}
+    private static int benches(ServerLevel l,BlockPos b,LabyrinthPlace place){
+        var r=place.room();int n=0;
+        for(var at:BlockPos.betweenClosed(b.offset(r.minX(),r.minY(),r.minZ()),b.offset(r.maxX(),r.maxY(),r.maxZ())))if(HallFurnitureBlock.is(l.getBlockState(at),Kind.SHOE_BENCH))n++;
+        return n;
+    }
 
     /**
      * The themed halls' own hands (content lines 51, 52, 58 and 59), each reader in turn. The stone crossing's dry fountain answers a

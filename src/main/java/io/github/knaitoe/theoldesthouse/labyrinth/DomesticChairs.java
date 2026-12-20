@@ -66,7 +66,7 @@ public final class DomesticChairs {
             // 0.4.824: the first time a hand goes on any of it, the reader is told what a hand can do. Once each, for good.
             if(!tag.getBoolean(TOLD+p.getUUID())){
                 tag.putBoolean(TOLD+p.getUUID(),true);data.setState(DomesticLives.STATE,tag);
-                if(!HouseHands.told(data,p.getUUID(),HouseHands.FURNITURE))say(p,table);
+                if(!HouseHands.told(data,p.getUUID(),HouseHands.FURNITURE)){say(p,table);if(table)HouseHands.mark(p,HouseHands.UNDER);}
             }
             HouseHands.mark(p,HouseHands.FURNITURE);
             // Only the students' table stands alone. The family has a joined table and
@@ -92,7 +92,7 @@ public final class DomesticChairs {
         var data=LabyrinthData.get(p.server);
         if(!HouseHands.told(data,p.getUUID(),HouseHands.FURNITURE)){
             if(data.state(DomesticLives.STATE).getBoolean(TOLD+p.getUUID()))HouseHands.mark(p,HouseHands.FURNITURE);
-            else if(HouseHands.tell(p,HouseHands.FURNITURE,table?HINT_TABLE:HINT))HouseHands.mark(p,HouseHands.FURNITURE);
+            else if(HouseHands.tell(p,HouseHands.FURNITURE,table?HINT_TABLE:HINT)&&table)HouseHands.mark(p,HouseHands.UNDER);
         }
         if(table&&joinedExcept(l,at,at))return false;
         move(p,at,s,table,push,turn,in,q->!HouseHands.kept(l,q),new BlockPos[1]);
@@ -114,9 +114,16 @@ public final class DomesticChairs {
             turnTall(p,HallFurnitureBlock.foot(s,at));return true;
         }
         if(kind.under()){
-            if(crouched&&face.getAxis().isHorizontal()&&(kind!=HallFurnitureBlock.Kind.SLAB||face.getAxis()==s.getValue(HallFurnitureBlock.FACING).getAxis())
-                &&crawl(p,hit,at,true))return true;
-            HouseHands.tell(p,HouseHands.FURNITURE,kind==HallFurnitureBlock.Kind.SLAB?UNDER_SLAB:UNDER);
+            if(crouched){
+                // A table from any side, low; the slab only from its open ends, where a hand on its end or its top lands, at any height.
+                Direction side=null;
+                if(kind!=HallFurnitureBlock.Kind.SLAB){if(face.getAxis().isHorizontal()&&hit.getLocation().y-at.getY()<.88)side=face;}
+                else{var axis=s.getValue(HallFurnitureBlock.FACING).getAxis();
+                    if(face.getAxis()==axis)side=face;
+                    else if(face==Direction.UP)for(var d:Direction.Plane.HORIZONTAL)if(d.getAxis()==axis&&p.blockPosition().equals(at.relative(d)))side=d;}
+                if(side!=null&&under(p,at,side))return true;
+            }
+            HouseHands.tell(p,HouseHands.UNDER,kind==HallFurnitureBlock.Kind.SLAB?UNDER_SLAB:UNDER);
         }
         if(kind.moves==HallFurnitureBlock.Moves.FIXED){
             if(!face.getAxis().isHorizontal())return false;
@@ -164,8 +171,16 @@ public final class DomesticChairs {
     }
     /** Crouched, a hand low on a table's edge from the square beside it: the reader is put under it, and vanilla keeps them low until they crawl clear. */
     private static boolean crawl(ServerPlayer p,BlockHitResult hit,BlockPos at,boolean table){
-        if(!table||!p.isShiftKeyDown()||hit.getLocation().y-at.getY()>=.88||!p.onGround()||p.getForcedPose()!=null)return false;
-        var l=p.serverLevel();var step=hit.getDirection();
+        if(!table||!p.isShiftKeyDown()||hit.getLocation().y-at.getY()>=.88)return false;
+        return under(p,at,hit.getDirection());
+    }
+    /**
+     * A crouched reader standing in the square on {@code side} of a table or slab is put under it, if there is room; handled either
+     * way once they are crouched, on their feet and not held in a pose.
+     */
+    private static boolean under(ServerPlayer p,BlockPos at,Direction side){
+        if(!p.isShiftKeyDown()||!p.onGround()||p.getForcedPose()!=null)return false;
+        var l=p.serverLevel();var step=side;
         if(!step.getAxis().isHorizontal()||!p.blockPosition().equals(at.relative(step))
                 ||Occupancy.anyone(l,at)||!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))return true;
         var center=Vec3.atBottomCenterOf(at);
