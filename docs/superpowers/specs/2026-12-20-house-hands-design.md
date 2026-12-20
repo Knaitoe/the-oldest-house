@@ -358,8 +358,8 @@ the gray hotel hallway; the child's room hiding a House door; the Red Room wakin
 Side findings: Holloway's `Run` is always false in a corridor; `GoatmanVignette.forgetRun` and
 `HouseExperience.traces` are dead code; whole-state copies on hot paths (Goatman, Holloway, Truant records); the
 Mother's hunger is one clock for the whole world; `TallGrass.CAPS` does not check whose cap it is; arrivals are set
-down with no collision test; leaving by a door copies chairs into the next place's strip; the hearing has no place
-test; a reader can sit in a seat a person of the House is standing in; a dead branch in `HouseCarry.scrape` (no
+down with no collision test; leaving by a door copies chairs into the next place's strip; the hearing had no place
+test (fixed in slice 4); a reader can sit in a seat a person of the House is standing in; a dead branch in `HouseCarry.scrape` (no
 vanilla monsters exist in the House); the furniture slide and its client drawing have no test; `LowryKeepsakes.use`
 takes every mailbox click with no place test.
 
