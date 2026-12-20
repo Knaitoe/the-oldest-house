@@ -63,6 +63,12 @@ public final class HollowayHalls {
 
     /** From door to door: walks to the next, looks it over, counts, and goes on. */
     static void patrol(ServerLevel l,LiteraryActor a,HallWalkers.Walk w,long now){
+        if(HallWalkers.listening(w,now)){
+            // He leaves the door he was counting and comes as near the sound as the corridor lets him, and stands facing it.
+            a.gesture(0);Truant.walkClear(a,w.noise,HallWalkers.WALK*1.2);Truant.face(a,w.noise.add(0,1,0));
+            if(!w.noiseSaid){w.noiseSaid=true;a.say(HollowayHallTexts.SCRAPE);}
+            return;
+        }
         var doors=doors(l,w);if(doors.isEmpty()){a.gesture(0);return;}
         var door=doors.get(w.patrol%doors.size());var at=HallWalkers.front(l,door);if(at==null){w.patrol++;return;}
         if(a.position().distanceToSqr(at)>.09){a.gesture(0);Truant.walkClear(a,at,HallWalkers.WALK);Truant.face(a,at);

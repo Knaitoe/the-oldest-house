@@ -2612,5 +2612,13 @@
   "block.the_oldest_house.hdi_roof_stairs": "Roof Tile Stairs",
   "block.the_oldest_house.hdi_roof_slab": "Roof Tile Slab",
   "block.the_oldest_house.hdi_front_steps": "Front Steps",
-  "block.the_oldest_house.hdi_door": "Painted Panel Door"
+  "block.the_oldest_house.hdi_door": "Painted Panel Door",
+  "item.the_oldest_house.domestic_first_tooth": "Ben’s First Tooth",
+  "item.the_oldest_house.domestic_punch_card": "Mara’s Punch Card",
+  "item.the_oldest_house.domestic_bell_clapper": "Kit’s Bell Clapper",
+  "item.the_oldest_house.domestic_blue_thread": "Ada’s Blue Thread",
+  "item.the_oldest_house.domestic_kit_photograph": "Photograph of Kit",
+  "item.the_oldest_house.domestic_birthday_card": "Unsigned Birthday Card",
+  "item.the_oldest_house.domestic_school_portrait": "School Portrait",
+  "item.the_oldest_house.domestic_coat_pattern": "Coat Pattern"
 }

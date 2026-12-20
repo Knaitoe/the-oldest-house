@@ -162,7 +162,7 @@ public final class FireDoors {
             }
             if(!has(room,"DoorHint",p.getUUID())){
                 add(room,"DoorHint",p.getUUID());
-                p.displayClientMessage(Component.literal("Crouch close with an empty hand. Use a shut door to peek, or face a closing one to hold it."),true);
+                p.displayClientMessage(Component.literal("These doors want to shut. Crouch close, empty-handed, and one will open a crack for you, or wait while you hold it."),true);
             }
             open(l,b,room,i,SWING);return true;
         }
@@ -216,7 +216,7 @@ public final class FireDoors {
         int left=s.getValue(WedgeStoreBlock.LEFT);if(left<=0)return true;
         var kind=s.getValue(WedgeStoreBlock.KIND);
         var stack=hallItem(kind==WedgeStoreBlock.Kind.BOX?TraceRegistry.WEDGE.get():kind==WedgeStoreBlock.Kind.CHAIR?OrdinaryHallRegistry.CHAIR.get():OrdinaryHallRegistry.EXTINGUISHER.get());
-        if(kind==WedgeStoreBlock.Kind.CHAIR)p.displayClientMessage(Component.literal("A chair can prop a door open or bar it shut from the far side."),true);
+        if(kind==WedgeStoreBlock.Kind.CHAIR)p.displayClientMessage(Component.literal("A chair under the bar would hold a door open. From the far side, it would hold one shut."),true);
         if(!p.getInventory().add(stack))p.drop(stack,false);
         l.setBlock(at,s.setValue(WedgeStoreBlock.LEFT,left-1),3);l.playSound(null,at,kind==WedgeStoreBlock.Kind.BOX?SoundEvents.WOOD_HIT:SoundEvents.METAL_HIT,SoundSource.BLOCKS,.7F,1F);
         return true;

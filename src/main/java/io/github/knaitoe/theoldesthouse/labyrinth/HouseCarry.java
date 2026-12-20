@@ -26,6 +26,8 @@ final class HouseCarry {
                 m->m instanceof Enemy&&m.getTarget()==mover&&!m.isNoAi()&&!m.hasLineOfSight(mover))){
             if(mob.getNavigation().isDone())mob.getNavigation().moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,.9);
         }
+        // 0.4.166: the House's own people in the corridor hear it too, and come to see.
+        HallWalkers.heard(l,mover,pos,heavy);
         l.playSound(null,pos,SoundEvents.WOODEN_TRAPDOOR_CLOSE,SoundSource.BLOCKS,heavy?.95F:.48F,heavy?.52F:.75F);
     }
     private static void send(ServerPlayer p,BlockPos at,SoundEvent sound,float volume,float pitch){

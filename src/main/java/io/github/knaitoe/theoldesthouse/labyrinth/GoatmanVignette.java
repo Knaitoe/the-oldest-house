@@ -1133,6 +1133,13 @@ public final class GoatmanVignette {
     }
     /** 0.4.150: the trailer's line in the Witness account; {@code alone} is the line for a reader who sat the night out alone. */
     public static String witness(CompoundTag personal,String alone){
+        String told=told(personal,alone);
+        // 0.4.166: a reader who put their shoulder to the door while it was struck says so.
+        if(personal.getInt(GoatmanStalking.HELD)<=0)return told;
+        return told.replace("I kept it closed until the knocking stopped.","I put my shoulder to it and felt every blow come through. I kept it closed until the knocking stopped.")
+            .replace("We kept it closed until the knocking stopped.","I put my shoulder to it and felt every blow come through. We kept it closed until the knocking stopped.");
+    }
+    private static String told(CompoundTag personal,String alone){
         var with=new ArrayList<String>();for(var t:personal.getList("With0150",Tag.TAG_STRING))with.add(t.getAsString());
         if(!personal.getBoolean("Drafted0150")||with.isEmpty())return alone;
         String names=with.size()==1?with.getFirst():String.join(", ",with.subList(0,with.size()-1))+" and "+with.getLast();
@@ -1165,6 +1172,7 @@ public final class GoatmanVignette {
             if(right&&whole){
                 if(p.isSleeping())GoatmanBedtime.wake(p);
                 CompoundTag personal=personal(d,p.getUUID());personal.putBoolean("Finished",true);
+                personal.putInt(GoatmanStalking.HELD,own.getInt(GoatmanStalking.HELD));
                 // 0.4.655: the face the one too many wore in this reader's night, for its figure on the great staircase (StairCompany).
                 personal.putInt(EXTRA_FACE,skin);
                 // 0.4.150: who else sat the night out, and whether this reader had taken a cousin's place, for the account.
@@ -1369,7 +1377,7 @@ public final class GoatmanVignette {
             // if just out of reach. A missed grip must never turn into opening the latch.
             if(p.isShiftKeyDown()&&GoatmanWoods.indoors(rel(p,b))&&!GoatmanWoods.doorOpen(p.serverLevel(),b)){
                 p.displayClientMessage(Component.literal(GoatmanStalking.bracing(p,b,r)
-                    ?"You put your shoulder against the door.":"Move close and face the door with an empty hand."),true);
+                    ?"You put your shoulder against the door.":"You are not near enough to put your weight on it. Face it, empty-handed."),true);
                 return true;
             }
             // Whatever is out there at night is not who it says it is. The one who opens to it is taken, and it with them.

@@ -1215,7 +1215,12 @@ public final class GoatmanTests {
             GoatmanStalking.impact(f.l,f.b,pressure,null,GoatmanWoods.DOOR,3);
             h.assertTrue(frame.stress()==2,"one blow softened by a reader inside");
             a.setYRot(180);GoatmanStalking.impact(f.l,f.b,pressure,null,GoatmanWoods.DOOR,3);
+            h.assertTrue(pressure.getCompound("Cohort").getCompound(a.getStringUUID()).getInt(GoatmanStalking.HELD)==1,"the blow a reader took on their shoulder is theirs to remember");
+            h.assertTrue(java.util.Arrays.stream(pressure.getIntArray("FearQueue0472")).filter(q->q==GoatmanFear.HELD).count()==1&&GoatmanFear.line(GoatmanFear.HELD).startsWith("At the latch: Somebody's got it with me."),"the cousin at the latch feels the door held");
             h.assertTrue(frame.stress()==5,"turning away releases the frame");
+            h.assertTrue(pressure.getCompound("Cohort").getCompound(a.getStringUUID()).getInt(GoatmanStalking.HELD)==1&&java.util.Arrays.stream(pressure.getIntArray("FearQueue0472")).filter(q->q==GoatmanFear.HELD).count()==1,"a blow not held is not counted, and the cousin says it once");
+            var held=new CompoundTag();held.putInt(GoatmanStalking.HELD,2);var story=WitnessAccount.Story.GOATMAN;
+            h.assertTrue(GoatmanVignette.witness(held,story.text).contains("I put my shoulder to it and felt every blow come through. I kept it closed until the knocking stopped.")&&GoatmanVignette.witness(new CompoundTag(),story.text).equals(story.text),"the account says who held the door");
             a.setShiftKeyDown(false);a.setYRot(0);
             f.click(a,GoatmanWoods.DOOR);var data=LabyrinthData.get(f.server);
             h.assertTrue(a.isAlive()&&!a.isDeadOrDying()&&a.getInventory().getItem(4).is(Items.IRON_AXE)&&a.getInventory().getItem(4).getDamageValue()==37&&a.getInventory().countItem(Items.BREAD)==3,"the opener is neither killed nor stripped of anything");

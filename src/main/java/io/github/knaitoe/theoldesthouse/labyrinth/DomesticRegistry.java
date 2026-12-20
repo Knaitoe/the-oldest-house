@@ -26,7 +26,15 @@ public final class DomesticRegistry {
         for(String name:new String[]{"family_paper","student_paper","smoked_paper","rose_paper","parquet","linoleum","parquet_worn"})
             MATERIALS.put(name,BLOCKS.registerSimpleBlock("domestic_"+name,BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(1).noLootTable()));
     }
+    /** 0.4.166: what a reader may carry out of a drawer is its own object, not a renamed household staple. */
+    private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(TheOldestHouse.MOD_ID);
+    private static final Map<String,DeferredItem<net.minecraft.world.item.Item>> KEEPSAKES=new LinkedHashMap<>();
+    static {
+        for(String name:new String[]{"first_tooth","punch_card","bell_clapper","blue_thread","kit_photograph","birthday_card","school_portrait","coat_pattern"})
+            KEEPSAKES.put(name,ITEMS.registerSimpleItem("domestic_"+name,new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+    }
+    public static net.minecraft.world.item.Item keepsake(String name){var i=KEEPSAKES.get(name);if(i==null)throw new IllegalArgumentException(name);return i.get();}
     private DomesticRegistry(){}
     public static Block material(String name){var b=MATERIALS.get(name);if(b==null)throw new IllegalArgumentException(name);return b.get();}
-    public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);BES.register(bus);}
+    public static void register(IEventBus bus){CODECS.register(bus);BLOCKS.register(bus);BES.register(bus);ITEMS.register(bus);}
 }

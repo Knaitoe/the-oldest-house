@@ -4,7 +4,6 @@ import io.github.knaitoe.theoldesthouse.house.*;
 import io.github.knaitoe.theoldesthouse.network.FurnitureSlidePayload;
 import java.util.List;
 import net.minecraft.core.*;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
@@ -28,25 +27,25 @@ public final class DomesticSearch {
         return normal;
     }
 
-    private record Drawer(String text,Item item,String name){
-        Drawer(String text){this(text,null,"");}
+    private record Drawer(String text,String keepsake){
+        Drawer(String text){this(text,null);}
     }
     private static Drawer contents(BlockPos r,boolean upper){
         return switch(r.getX()){
-            case -19 -> upper ? new Drawer("A school envelope marked BEN. Something rattles in it.",Items.BONE_MEAL,"Ben’s first tooth")
+            case -19 -> upper ? new Drawer("A school envelope marked BEN. Something rattles in it.","first_tooth")
                 : new Drawer("Leah drew everybody on the inside of the drawer. You have to pull it all the way out to see Dad.");
             case -16 -> upper ? new Drawer("Two sets of shoelaces. The ends have been stiffened with nail polish.")
                 : new Drawer("A pair of new shoes, split at both heels with a kitchen knife.");
             case 15 -> r.getZ()==-14
                 ? (upper ? new Drawer("A scrap in the runner reads, “Eli, shove the bookcase up against the red bed. I’ve locked myself out again. — M”")
                     : new Drawer("Four little brass wheels. One still has a twist of red carpet wound round it."))
-                : (upper ? new Drawer("A record shop punch card. One more stamp for a free single.",Items.PAPER,"Mara’s punch card")
+                : (upper ? new Drawer("A record shop punch card. One more stamp for a free single.","punch_card")
                     : new Drawer("Someone’s tried to cut a key out of a library card. The end snapped off."));
-            case -7 -> upper ? new Drawer("A brass clapper from a bicycle bell.",Items.GOLD_NUGGET,"Kit’s bell clapper")
+            case -7 -> upper ? new Drawer("A brass clapper from a bicycle bell.","bell_clapper")
                 : new Drawer("A roll of photographs. In every one Martin’s running alongside the bike.");
             case -5 -> upper ? new Drawer("A bus timetable folded down to the last run on Sunday.")
                 : new Drawer("A little pair of gloves. Black grease across both palms.");
-            case -17 -> upper ? new Drawer("A paper twist of blue thread.",Items.STRING,"Ada’s blue thread")
+            case -17 -> upper ? new Drawer("A paper twist of blue thread.","blue_thread")
                 : new Drawer("A tin of spare buttons. Each is sewn to a scrap of the coat it came from.");
             case -15 -> upper ? new Drawer("An old hearing aid. The battery’s in a saucer beside it.")
                 : new Drawer("Ada kept the worn cuffs. There’s enough good cloth on the inside to turn them.");
@@ -78,22 +77,24 @@ public final class DomesticSearch {
             if(high&&(!p.onGround()||p.getY()-at.getY()<.42)){
                 PuzzleRooms.say(p,"Your fingers brush the paper on top. You need something to stand on.");return true;
             }
-            Drawer drawer=high?new Drawer(switch(home.id()){
-                case "drinker" -> "A photograph of Kit with both hands off the handlebars.";
-                case "family" -> r.getX()==-18?"A birthday card, addressed in pencil and never signed.":"A school portrait with the proofs still attached.";
-                default -> "A brown paper pattern for a child's winter coat.";
-            },Items.PAPER,"Folded paper from the wardrobe"):contents(r,upper);if(drawer==null)return false;
-            String taken=key+":drawer:"+r.asLong()+":"+upper;
+            Drawer drawer=high?switch(home.id()){
+                case "drinker" -> new Drawer("A photograph of Kit with both hands off the handlebars.","kit_photograph");
+                case "family" -> r.getX()==-18?new Drawer("A birthday card, addressed in pencil and never signed.","birthday_card")
+                    :new Drawer("A school portrait with the proofs still attached.","school_portrait");
+                default -> new Drawer("A brown paper pattern for a child's winter coat.","coat_pattern");
+            }:contents(r,upper);if(drawer==null)return false;
+            // 0.4.166: a keepsake is taken by one reader, not by the world. The House keeps a copy for everyone who looks.
+            String taken=key+":drawer:"+r.asLong()+":"+upper+":"+p.getUUID();
             String line=drawer.text();
-            if(tag.getBoolean(taken))line=high?"Nothing left on top.":"The drawer is empty.";
-            else if(drawer.item()!=null){
+            if(tag.getBoolean(taken))line=high?"You have already taken what was up here.":"You have already emptied this one.";
+            else if(drawer.keepsake()!=null){
                 if(p.isShiftKeyDown()){
-                    var item=new ItemStack(drawer.item());item.set(DataComponents.CUSTOM_NAME,Component.literal(drawer.name()));
-                    if(p.getInventory().add(item)){
+                    var item=new ItemStack(DomesticRegistry.keepsake(drawer.keepsake()));
+                    if(p.getInventory().add(item.copy())){
                         tag.putBoolean(taken,true);data.setState(DomesticLives.STATE,tag);
-                        line="You take "+drawer.name()+".";
-                    }else line="You have no room for "+drawer.name()+".";
-                }else line+=" [Crouch and use to take]";
+                        line="You take it with you.";
+                    }else line="Your hands are full.";
+                }else line+=" Nobody would miss it. Crouch, and it is yours.";
             }
             p.displayClientMessage(Component.literal(line),false);
             l.playSound(null,at,SoundEvents.WOODEN_TRAPDOOR_OPEN,SoundSource.BLOCKS,.42F,upper?1.15F:.85F);

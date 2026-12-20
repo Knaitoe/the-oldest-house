@@ -116,7 +116,10 @@ public final class DomesticLivesTests {
             h.assertTrue(reader.getInventory().isEmpty(),"inspection leaves the card in place");
             reader.setShiftKeyDown(true);
             reader.gameMode.useItemOn(reader,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,drawer);
-            h.assertTrue(reader.getInventory().countItem(Items.PAPER)==1,"a reader can take the card");
+            var card=DomesticRegistry.keepsake("punch_card");
+            h.assertTrue(reader.getInventory().countItem(card)==1&&reader.getInventory().countItem(Items.PAPER)==0,"a reader takes the punch card itself, not a renamed sheet of paper");
+            reader.gameMode.useItemOn(reader,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,drawer);
+            h.assertTrue(reader.getInventory().countItem(card)==1,"the same reader cannot take it twice");
             f.reload();
             f.in.setBlock(through,Blocks.STONE.defaultBlockState(),3);
             DomesticLives.fresh(f.in,flat,LabyrinthPlace.BENT_HALL);
@@ -125,7 +128,9 @@ public final class DomesticLivesTests {
             second.teleportTo(f.in,desk.getX()+2.5,desk.getY(),desk.getZ()+.5,90,0);
             second.setShiftKeyDown(true);
             second.gameMode.useItemOn(second,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,drawer);
-            h.assertTrue(second.getInventory().isEmpty(),"another reader cannot take the same card after reload");
+            h.assertTrue(second.getInventory().countItem(card)==1,"another reader still finds their own card after reload");
+            reader.gameMode.useItemOn(reader,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,drawer);
+            h.assertTrue(reader.getInventory().countItem(card)==1,"the first reader's take is remembered across the reload");
             var kitchen=f.base(LabyrinthPlace.STRAIGHT_HALL);h.assertTrue(f.in.getBlockEntity(kitchen.offset(-6,0,-17)) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity,"the selected kitchen's original barrel is retained");
             h.assertTrue(f.in.getBlockState(kitchen.offset(7,1,-28)).is(Blocks.TINTED_GLASS)||!f.in.getBlockState(kitchen.offset(7,1,-28)).isAir(),"the unselected laundry still ends at its original wall/window");
             for(var p:f.players)h.assertTrue(WitnessAccount.count(f.data(),p.getUUID())==0,"ordinary lives and handling add no Witness");h.succeed();
@@ -150,6 +155,8 @@ public final class DomesticLivesTests {
             peer.teleportTo(f.in,chair.getX()-2.5,chair.getY(),chair.getZ()+2.5,180,0);
             p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,back);
             h.assertTrue(f.in.isEmptyBlock(chair)&&f.in.getBlockState(next)==original,"pull the original one square toward its reader");
+            var toldTo=f.data().state(DomesticLives.STATE);
+            h.assertTrue(toldTo.getBoolean("chairs_told:"+p.getUUID())&&!toldTo.getBoolean("chairs_told:"+peer.getUUID())&&DomesticChairs.HINT.contains("Crouched"),"the reader whose hand went on the chair is told once what a hand can do; the other is not");
             p.setShiftKeyDown(true);
             p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(next.getCenter(),Direction.UP,next,false));
             p.setShiftKeyDown(false);

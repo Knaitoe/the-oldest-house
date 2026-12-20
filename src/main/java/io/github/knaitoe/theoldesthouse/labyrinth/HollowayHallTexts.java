@@ -14,6 +14,7 @@ public final class HollowayHallTexts {
     public static final String WHY="Because otherwise I have to step over you on the way back. I counted the last one.";
     public static final String ALREADY="I told you once. I don't say things twice in here. The walls pick them up.";
     public static final String STRUCK="That's the only one you get.";
+    public static final String SCRAPE="Furniture. Nobody lives in there to move it.";
     public static final String NOTHING="Nothing behind these I could count. That doesn't mean nothing.";
     public static final String FOLLOWED="Something has been keeping behind you. In the dark parts. It stops when you look at it, so look at it.";
     public static final String LAMP_MAN="The one with the lamp. Whatever he does for you, he'll want it back with interest.";

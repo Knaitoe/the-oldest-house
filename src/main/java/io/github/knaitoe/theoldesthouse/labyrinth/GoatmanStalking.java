@@ -358,6 +358,8 @@ public final class GoatmanStalking {
     }
     /** At the inside face of the trailer door. Sample on each blow, so a reader who turns,
      * leaves or disconnects cannot keep holding the door, and two hands never stack. */
+    /** How many blows a reader took on their shoulder, in their cohort entry and, after the morning, in their own record. */
+    public static final String HELD="HeldDoor0166";
     static boolean bracing(ServerPlayer p,BlockPos b,CompoundTag r){
         if(r.getInt("Phase")!=GoatmanVignette.VIGIL||!p.isAlive()||p.isSpectator()||p.isSleeping()
                 ||!p.isShiftKeyDown()||!p.getMainHandItem().isEmpty())return false;
@@ -376,7 +378,13 @@ public final class GoatmanStalking {
         // Keep the knock pattern, voice timing and window route intact. Only the frame's response changes.
         boolean held=false;
         if(door&&force>1&&!GoatmanWoods.doorOpen(l,b)){
-            for(var reader:l.players())if(bracing(reader,b,r)){held=true;break;}
+            // 0.4.166: every reader with their weight on it took this blow, and it is theirs to remember; the cousin at the
+            // latch says so once, and the morning's account says who held the door.
+            var cohort=r.getCompound("Cohort");
+            for(var reader:l.players())if(bracing(reader,b,r)){
+                held=true;var own=cohort.getCompound(reader.getStringUUID());own.putInt(HELD,own.getInt(HELD)+1);cohort.put(reader.getStringUUID(),own);
+            }
+            if(held){r.put("Cohort",cohort);if(!r.getBoolean("HeldSaid0166")){r.putBoolean("HeldSaid0166",true);GoatmanFear.queue(r,GoatmanFear.HELD);}}
         }
         int shock=held?force-1:force;
         l.playSound(null,x,y,z,force==1?GoatmanRegistry.KNOCK.get():force==2?GoatmanRegistry.CLAW.get():GoatmanRegistry.HAMMER.get(),SoundSource.BLOCKS,held?1.6F:3F+force*.2F,force==1?1.08F:.9F);

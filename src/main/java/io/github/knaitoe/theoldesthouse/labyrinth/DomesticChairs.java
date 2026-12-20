@@ -13,6 +13,9 @@ import net.minecraft.world.phys.*;
 /** Ordinary furniture inside the four unoccupied homes. Scene seats stay under their scripts. */
 public final class DomesticChairs {
     private DomesticChairs(){}
+    static final String TOLD="chairs_told:";
+    public static final String HINT="It is light enough to drag. A hand on it brings it toward you. Crouched, a low grip pushes it away and a grip on the back turns it.",
+        HINT_TABLE="There is room under a table for someone crouched at its edge. The furniture round it can be dragged.";
     private static boolean movable(BlockState s){
         return s.getBlock() instanceof HouseholdFurnitureBlock && switch(s.getValue(HouseholdFurnitureBlock.KIND)){
             case CANE_CHAIR,KITCHEN_STOOL,GREEN_ARMCHAIR,FLORAL_ARMCHAIR,FORMICA_TABLE -> true;
@@ -57,6 +60,11 @@ public final class DomesticChairs {
                 p.setPose(body);
                 p.teleportTo(l,center.x,center.y,center.z,p.getYRot(),0);
                 return true;
+            }
+            // 0.4.166: the first time a hand goes on any of it, the reader is told what a hand can do. Once each, for good.
+            if(!tag.getBoolean(TOLD+p.getUUID())){
+                tag.putBoolean(TOLD+p.getUUID(),true);data.setState(DomesticLives.STATE,tag);
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal(table?HINT_TABLE:HINT).withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC),false);
             }
             // Only the students' table stands alone. The family has a joined table and
             // the grandmother's table must remain under its original recipe on a rebuild.

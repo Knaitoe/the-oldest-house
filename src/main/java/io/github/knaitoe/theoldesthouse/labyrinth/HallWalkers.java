@@ -78,6 +78,8 @@ public final class HallWalkers {
         int answers;
         /** 0.4.821: the corner he peeks round (a hidden cell, and the way he leans out of it), how often he has, and the doors he has opened. */
         @Nullable Vec3 corner,lean;boolean lurked;int peeks,looked,opened,emptyAt=-1;
+        /** 0.4.166: furniture heard dragged somewhere out of sight; he goes to see about it. */
+        @Nullable Vec3 noise;long noiseAt;boolean noiseSaid;
         Walk(Who who,LabyrinthPlace place,UUID body,UUID lead,Mode mode,long born){this.who=who;this.place=place;this.body=body;this.lead=lead;this.mode=mode;this.born=born;}
     }
 
@@ -109,6 +111,22 @@ public final class HallWalkers {
     public static @Nullable Mode mode(LabyrinthPlace place){var w=WALKS.get(place);return w==null?null:w.mode;}
     public static @Nullable Vec3 corner(LabyrinthPlace place){var w=WALKS.get(place);return w==null?null:w.corner;}
     public static int opened(LabyrinthPlace place){var w=WALKS.get(place);return w==null?0:w.opened;}
+    /** How long a dragged chair keeps his attention. */
+    public static final int NOISE_FOR=200;
+    /**
+     * 0.4.166: furniture dragged across a floor carries into the corridor. Whoever of the House's own is walking it, and cannot see
+     * who did it, turns from what they were doing and comes toward the sound. True if anyone heard.
+     */
+    public static boolean heard(ServerLevel l,ServerPlayer mover,BlockPos at,boolean heavy){
+        boolean any=false;double reach=heavy?24:14;
+        for(var w:WALKS.values()){
+            if(w.leaving||!(l.getEntity(w.body) instanceof LiteraryActor a)||!a.isAlive()||a.distanceToSqr(Vec3.atBottomCenterOf(at))>reach*reach||a.hasLineOfSight(mover))continue;
+            w.noise=Vec3.atBottomCenterOf(at);w.noiseAt=l.getGameTime();any=true;
+        }
+        return any;
+    }
+    public static @Nullable Vec3 noise(LabyrinthPlace place){var w=WALKS.get(place);return w==null?null:w.noise;}
+    static boolean listening(Walk w,long now){if(w.noise!=null&&now-w.noiseAt>NOISE_FOR)w.noise=null;return w.noise!=null;}
     static @Nullable Walk walkOf(LiteraryActor a){for(var w:WALKS.values())if(w.body.equals(a.getUUID()))return w;return null;}
 
     // ------------------------------------------------------------------ coming in
@@ -351,6 +369,7 @@ public final class HallWalkers {
             return;
         }
         Truant.gesture(a,0);
+        if(listening(w,now)){Truant.walkClear(a,w.noise,WALK*1.1);Truant.face(a,w.noise);return;}
         if(lead.distanceToSqr(a)>7*7){Truant.walkClear(a,lead.position(),WALK*1.1);Truant.face(a,lead.position());}
         if(now-w.born>1800)leave(l,a,w,List.of(lead));
     }

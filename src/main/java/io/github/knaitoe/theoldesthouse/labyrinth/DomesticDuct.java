@@ -69,12 +69,12 @@ final class DomesticDuct {
                 if(!open(l,b,home,route)){PuzzleRooms.say(p,"Something's blocking the vent.");return true;}
                 tag.putBoolean(key+":duct",true);data.setState(DomesticLives.STATE,tag);
                 l.playSound(null,at,SoundEvents.IRON_TRAPDOOR_OPEN,SoundSource.BLOCKS,.8F,.67F);
-                PuzzleRooms.say(p,"Crouch and use the copper lip to crawl through.");return true;
+                PuzzleRooms.say(p,"The copper lip is low. Crouch, and you could crawl through.");return true;
             }
             if(!tag.getBoolean(key+":duct"))continue;
             int end=at.equals(b.offset(route.at(0)).above())?0:at.equals(b.offset(route.at(route.length()-1)).above())?route.length()-1:-1;
             if(end<0)continue;
-            if(!p.isShiftKeyDown()){PuzzleRooms.say(p,"Crouch and use the copper lip to crawl through.");return true;}
+            if(!p.isShiftKeyDown()){PuzzleRooms.say(p,"The copper lip is low. Crouch, and you could crawl through.");return true;}
             var entry=at.below();
             if(!p.blockPosition().equals(b.offset(route.at(end==0?-1:route.length())))||p.getForcedPose()!=null||p.isPassenger()
                     ||!p.onGround()||!l.isEmptyBlock(entry)||Occupancy.anyone(l,entry))return true;

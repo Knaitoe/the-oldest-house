@@ -273,7 +273,7 @@ public final class DoorSounds {
         // The first time a reader hears a kind of room through a door, they are told what it is.
         if(NOTICED.add(p.getUUID()+"|"+carry.name())){
             boolean hint=NOTICED.add(p.getUUID()+"|focus")&&aimed==null;
-            cue(p,carry.line+(hint?" Crouch and face the door to listen closely.":""));
+            cue(p,carry.line+(hint?" Crouch against the wood and you would hear more.":""));
         }
         return true;
     }

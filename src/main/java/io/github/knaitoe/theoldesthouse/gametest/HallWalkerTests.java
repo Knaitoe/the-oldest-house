@@ -124,6 +124,35 @@ public final class HallWalkerTests {
         }));
     }
 
+    /** Furniture dragged out of his sight takes Holloway off his doors and toward the sound; dragged in front of him, it does not. */
+    @GameTest(template="empty",batch="hall_walkers_holloway",timeoutTicks=1200)
+    public static void hollowayLeavesHisDoorsForFurnitureDraggedOutOfSight(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            var p=reader(h,f,"hall_scrape");deep(f,p,12);
+            HallWalkers.force=true;HallWalkers.forceWho=Who.HOLLOWAY;HallWalkers.onArrive(p,HALL);
+            var a=HallWalkers.walker(f.in,HALL);h.assertTrue(a!=null,"Holloway is in the corridor");
+            // In plain view of him: he can see who is moving it, and keeps to his doors.
+            h.assertTrue(a.hasLineOfSight(p),"he can see the reader down the corridor: "+a.position()+" / "+p.position());
+            h.assertTrue(!HallWalkers.heard(f.in,p,a.blockPosition().south(2),true)&&HallWalkers.noise(HALL)==null,"a chair moved where he can see it is not a noise to look into");
+            // Out of his sight, boxed in behind stone: he hears it, turns from the door and faces where it came from.
+            var box=new LinkedHashMap<BlockPos,net.minecraft.world.level.block.state.BlockState>();
+            for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL)for(int y=0;y<2;y++){var at=p.blockPosition().relative(d).above(y);box.put(at,f.in.getBlockState(at));}
+            for(var at:box.keySet())f.in.setBlock(at,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);
+            var sound=a.blockPosition().offset(0,0,5);var from=a.position();var target=Vec3.atBottomCenterOf(sound);
+            h.assertTrue(!a.hasLineOfSight(p),"the reader is out of his sight");
+            h.assertTrue(HallWalkers.heard(f.in,p,sound,false)&&HallWalkers.noise(HALL)!=null,"he hears a chair dragged near him");
+            ticks(30);
+            var to=target.subtract(a.position());float yaw=(float)Math.toDegrees(Math.atan2(-to.x,to.z));
+            h.assertTrue(a.position().distanceToSqr(target)<from.distanceToSqr(target)||Math.abs(net.minecraft.util.Mth.wrapDegrees(a.getYRot()-yaw))<30,
+                "he comes toward the sound or stands facing it: from "+from+" to "+a.position());
+            h.assertFalse(HallWalkers.heard(f.in,p,a.blockPosition().offset(60,0,0),true),"a chair too far off to carry is not heard");
+            ticks(HallWalkers.NOISE_FOR+2);
+            h.assertTrue(HallWalkers.noise(HALL)==null,"and after a while he goes back to his count");
+            box.forEach((at,was)->f.in.setBlock(at,was,3));
+            HallWalkers.clearAll();a.discard();
+        }));
+    }
     /** Holloway wants hands; empty hands are told of their own dangerous doors alone; a thief who ran gets a bolt and nothing else. */
     @GameTest(template="empty",batch="hall_walkers_holloway",timeoutTicks=1200)
     public static void hollowayWantsHandsAndWarnsOfTheReadersOwnDangerousDoors(GameTestHelper h){
