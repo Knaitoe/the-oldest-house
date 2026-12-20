@@ -1,8 +1,8 @@
 # The House's hands: where the work stands, and the design from here
 
-December 20. **Paused part way, on the owner's word.** This page is the record: what was asked, what is built and
-pushed, what the reading found, the design that follows from it, what is still the owner's to decide, and how to pick
-it up again without paying for the reading twice. The reading notes and the unfinished design drafts are in
+December 20. **Paused part way, on the owner's word, then finished on the owner's answers (section 7).** This page is
+the record: what was asked, what is built and pushed, what the reading found, the design that follows from it, the
+owner's calls and what was built from them, and what is left. The reading notes and the unfinished design drafts are in
 `2026-12-20-house-hands-notes/` beside this page (section 10).
 
 ## 0. In short
@@ -10,10 +10,15 @@ it up again without paying for the reading twice. The reading notes and the unfi
 - **Asked for two things.** A: the House's own verbs (drag, search, crawl, peek, wedge, listen) made dense across the
   House's own halls and rooms, stopping at every story's door. B: something a reader's hands did in a story earns a
   one-off ability in the House afterwards.
-- **Built and pushed:** the one line between the House and every story (`HouseGround`), and the record of deeds earned
+- **Where it stands now.** Both are built and tested. The House's own ground; furniture, drawers and noise on all 42
+  plain places (slices 1 to 4); the held door (6.2); Holloway's standing with each reader (7.2); the halls' own pieces,
+  drawn new, in 26 places (7.3); cover for everyone by the game's own sight, and the hall table for the one who earned
+  it (7.4). Both abilities can be spent. Not built, on the owner's word: a crack at dealt doors, and more abilities.
+  Section 8's crossings into stories are reported, not changed. The candidate is 0.4.824.
+- **At the pause, built and pushed:** the one line between the House and every story (`HouseGround`), and the record of deeds earned
   in stories and spent once in the House (`HouseAbilities`: two abilities, earned, not yet spendable anywhere). Both
   with tests.
-- **Not built:** all of A's spread. The verbs still answer only in the four homes. No ability can be spent yet, so
+- **At the pause, not built:** all of A's spread. The verbs still answer only in the four homes. No ability can be spent yet, so
   nothing a player can feel has changed.
 - **Read and written down:** eleven maps of the House as the code has it (about 9,200 lines) and three design drafts,
   each stopped part way. Not done: the reading of stories 75 to 111 for B, any judging between the drafts, a second
@@ -56,7 +61,18 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `424bd8cc5`, `f55d68fb9`, `629411579`, `81b5290c1`, `fc84619de` | The six review fixes that came before this work: the homes' own keepsake items, a take for each reader, hands that matter (noise heard by the men in the halls), the shared elk killer, the Goatman's held door counted and said once | `labyrinth/DomesticChairs`, `DomesticSearch`, `HouseCarry`, `HallWalkers`, `GoatmanStalking`, and others |
 | `a73fdf0c9` | **The House's own ground.** One class answers "is this the House's own, and never a story". `own(place)`: gray, not one of four story annexes (HOTEL_GROUNDS, HOTEL_HALLWAY, FEET_UP_LATER, SPEAK_UP), not a copied scene, carved. `at(level,pos)`, `vestibule(level,place,pos)`, `manor(level,pos)`, `hall(player)`, `stands(player)` (alive, not a spectator, on own ground or in the manor, not taken by the finale) | `labyrinth/HouseGround.java`, `gametest/HouseGroundTests.java` |
 | `e56393ec2` | **What a story leaves in a reader's hands.** A world record per reader (`house_abilities_0824`). `HELD_DOOR` (Goatman: blows counted on their shoulder, a night counted right) and `HID_UNDER` (the elk carcasses: the ending only the one who lay still can have). Earned by the deed as the reader's own records hold it, at the story's ending and again at every login (so old saves and absent readers get what they earned); granted once ever; spent once, only on the House's own ground (`ready`, `spend`); a sentence added to that story's line in the account afterwards (`coda`) | `labyrinth/HouseAbilities.java`, `gametest/HouseAbilityTests.java`, hooks in `WitnessAccount.resolved` and `AccountAfterwards.coda` |
-| this commit | A test of the hearing in the halls given a batch of its own (2.1); this page and the notes | `gametest/HallWalkerTests.java`, `docs/` |
+| `740d7e232` | A test of the hearing in the halls given a batch of its own (2.1); this page and the notes | `gametest/HallWalkerTests.java`, `docs/` |
+| `4ec973351` | **The held door** (6.2) | `labyrinth/FireDoors`, `gametest/HouseAbilityTests` |
+| `2500b37c2` | **Slices 1 and 2:** the plain ground named; furniture moved and got under on all of it | `labyrinth/HouseHands`, `DomesticChairs`, `gametest/HouseHandsTests` |
+| `3e5a55eb3` | **Slice 3:** the drawers of what stands there, and four things to take | `labyrinth/HouseDrawers`, `DomesticRegistry`, `gametest/HouseDrawersTests` |
+| `95fec8017` | **Slice 4:** noise kept to its place and floor, drawers and knocks heard, an ear to the floor | `labyrinth/HallWalkers`, `DoorSounds`, `DomesticSearch`, `gametest/HouseNoiseTests` |
+| `a78c27e03`, `f36e07894`, `14676f72d`, `dd009b6aa` | The review's two fixes, the candidate recorded, the checks owed in 2.1 run | `labyrinth/HouseDrawers`, `HallWalkers`, `docs/` |
+| `93d94f9ff` | The seven hall keepsakes drawn and registered; the owner's answers recorded | `tools/draw_house_finds.py`, `labyrinth/DomesticRegistry` |
+| `30ea4cf81` | **Holloway's standing** (7.2) | `labyrinth/HollowayStanding`, `HollowayHalls`, `HollowayHallTexts`, `gametest/HollowayStandingTests` |
+| `f4dfbe205`, `f2b608d8f`, `3bb465d0b`, `2c03c89f1` | **The halls' own pieces** (7.3): drawn, registered, placed by plan, under a hand | `tools/draw_hall_furniture.py`, `labyrinth/HallFurnitureBlock`, `CupboardDoorBlock`, `HouseSets`, `HouseDrawers`, `gametest/HouseSetsTests` |
+| `e0b7506a7`, `9fb7dead3` | **Cover and the hall table** (7.4) | `labyrinth/HallWalkers`, `HollowayHalls`, `HouseHiding`, `HouseSets`, `HouseDrawers`, `gametest/HouseCoverTests` |
+| `72b90ef75` | **The themed halls' hands** (7.3) | `labyrinth/HouseDrawers`, `OrdinaryHalls`, `gametest/HouseSetsTests` |
+| the commit after it | This page, the feature page, the candidate's records | `docs/` |
 
 ### 2.1 Checks, as they really stand
 
@@ -297,9 +313,9 @@ Where: the fire-door hall, the one House place where a shut door stands between 
   bangs that door shut again; and it needs the `GIVES_UP` constant to compile, so add the constant alone first and
   watch it fail on the held door, not on the compiler.
 
-### 6.3 Under the table
+### 6.3 Under the table (built, 7.4)
 
-Facts first: nothing is "hidden" in the House today; a table does not block sight; Holloway never forgets a reader he
+Facts first, as they stood before it was built: nothing is "hidden" in the House today; a table does not block sight; Holloway never forgets a reader he
 has seen; Johnny's cover and follow read where the reader is; the Mother is not to be changed.
 
 Proposed: one small House-only state, in memory, per reader: lying under a table on the listed ground with
@@ -414,6 +430,112 @@ reader who stays hidden while their friends are seen keeps out of his record and
 **More than one reader.** Each record is the reader's own, on the server. Only `Company` crosses between readers. What he
 says aloud everyone near hears; what he warns of stays private to each reader.
 
+### 7.3 The halls' own pieces (built from answer 1)
+
+**The pieces.** Thirteen, each drawn new for this (`tools/draw_hall_furniture.py`, 42 textures, every one looked at
+before it was pushed): the hall table, the shoe bench, the umbrella stand, the coat hooks under a hat shelf, the hall
+cabinet (two cells high), the stone slab, the supply crate, the pack frame, the cistern chain, the library steps, the
+porter's chair (two cells high, hooded), the loose stone (one of the hall's own ashlar stones, drawn out a hand's width
+and pushed home), all in `HallFurnitureBlock`, and the linen cupboard's door (`CupboardDoorBlock`).
+
+**Where they stand** (`HouseSets`). A plan for 26 places, written out, not rolled, so a new world and an old one agree to
+the cell:
+- the hub and the three first halls, one or two each;
+- the domestic halls, what a home's hall holds on the way in (coats, bench, stand) and a table, five of them a porter's
+  chair;
+- the stone halls, a crate, a pack, a loose stone and a slab; the stone descent, two loose stones at its foot;
+- the cistern, its chain over the water; the stacks, their steps;
+- the hallway variants by their walls: the plaster ones the domestic set, the ashlar ones the stone set, the back stair
+  and the low lintels the coats alone, pockets only.
+
+The crumbled hall has none. A test holds every plan to the content design's rules (`HouseSets.problems`): on the walked
+floor, against a wall, four cells from every door, off the entry's way in, clear of what other systems keep, room in
+front, a high shelf only with something to stand on near it, and nothing cut off. In a new world each place gets its
+pieces as the builder finishes it (`fresh`). A world built before this gets them by one quiet pass, a place at a time,
+while nobody is near enough to see, each place tried once and marked (`settle`), so nothing a reader moved is ever put
+back.
+
+**Their hands.** The drawers' rules:
+- What is inside is shown to the hand that opened it.
+- A high part (the hat shelf, the cabinet's top) answers only a reader standing on something.
+- A part underneath (the table's and the slab's undersides) answers only a reader lying under it.
+- A yank is heard down the hall (a light noise, 10 blocks) and an eased hand, crouched, is not; a crate's lid rings
+  either way.
+- The light pieces (stand, pack, steps) and the heavy ones (bench, crate) move as furniture does. The table, cabinet,
+  coats, slab, chain, porter's chair and loose stone stay.
+- The cistern's chain comes up a pull at a time for each reader (content lines 55 to 57).
+- The loose stone stays out until a crouched hand pushes it home ("You push the stone back into its place.").
+
+**The six things**, taken crouched, once by each reader, into the pack, each with a picture of its own
+(`tools/draw_house_finds.py`): a dented thimble (the pillar hall's table drawer), a shoehorn (the service landing's bench
+lid), a lamp pull (the alcove hall's hat shelf), a flattened piton (behind the stone descent's first loose stone), a
+stopped pedometer (the stone crossing's crate) and a lens cap (the stone gallery's pack pocket). A seventh, the knotted
+cord, is in the dark (7.4).
+
+**The themed halls** (content lines 51, 52, 58 and 59; nothing comes away):
+- The stone crossing's dry fountain answers a bare hand: "Dry. In the dust at the bottom, the marks of fingers that
+  felt around in here before yours." After that: "Dry. Your own marks are among the others now."
+- A crouched hand goes to the bottom of a laundry basket: the socks, and something small and hard in them.
+- From the library steps, or anything stood on, the stacks' third and fourth rows give their two lines in turn. From
+  the floor they are bound, as before.
+
+**Rulings made in the build**, each one line of a plan or a list, so cheap to change:
+- A drag keeps two cells from a door (`HouseHands.kept`), and a cut counts as a door. Placement keeps the stricter four.
+- The crossed galleries and the three vaults get the stone set; the parallel passage and the dividing wall the
+  domestic set; the back stair and the low lintels the coats alone.
+- The cistern's chain is a wall piece. A hall's piece is never dragged into a home.
+- The service landing's set stands along its west wall with its cabinet, so its one bench reaches both high shelves.
+  The vaulted hall has no cabinet. The crumbled hall has no plan.
+- A hat shelf stands only where something stands to reach it.
+- A table's drawer is dealt from the pool the case goods share, after the fragments' own drawers.
+- Not built: stuck drawers; the lines known to one reader (content 79 on); the laundry's pockets and stool (53, 54),
+  because what hangs there is sheets, ticking and towels, with no pocket, and pockets would need new art; the gap in
+  the stacks (60), which would need new art too.
+
+### 7.4 Cover, and the hall table (built from answers 2 and 4)
+
+**Sight is the game's own ray.** Holloway and Johnny see a reader only along `hasLineOfSight`, eye to eye
+(`HallWalkers.sees`). Cover is a body in the way, not a rule:
+- **A linen cupboard** in eight domestic halls: a cut one cell wide and two high in the hall's own wall, behind a door.
+  It holds one reader standing. Shut, it hides them from anyone in the hall. It will not shut on two, or on a reader in
+  its doorway. Eased shut, crouched, it is not heard; let go, it is a light noise.
+- **A stone niche** in eight stone halls: one cell deep, two high, no door. It hides a reader from anyone two or more
+  cells along the hall, never from anyone in front of it.
+- **The porter's hood.** A reader sitting in a porter's chair is out of sight from either side, and in plain view from
+  the front.
+- **Five niches in the dark**, at real dead ends of the dark fork and the dark maze, for a hand only (content lines 61
+  to 66). A shoulder walked into the wall is told once of a gap there. A hand in it finds what is there. The first
+  holds the knotted cord, taken crouched, once by each reader; after that its ledge is bare. The long dark, the spiral
+  and the edge have no dead ends, so none are there.
+
+**What hiding does.**
+- **Holloway** writes only what he sees (7.2). Every reader he has seen holds him until warned, bad, or out of his sight
+  for 100 ticks (`LOST`); then he backs out. While a reader is lost to him he stands, aims where they were, and waits. A
+  reader he never saw never holds him.
+- **Johnny**, covering or following, keeps after a reader he has had in sight. Lose him and he walks to where he last
+  had them (giving up the walk after 240 ticks, `GO`), looks about for 80 ticks (`LOOK`), and leaves. Before he has had
+  a reader in sight he comes toward them as before; within 3 blocks (cover) or 7 (follow) of a reader he cannot see, he
+  has lost them there.
+
+**Under the table** (`HouseHiding`; answer 4, only for the one who earned it). A reader lying under a hall table on the
+House's own ground with `HID_UNDER` ready is not seen at all, whatever the ray: never by Johnny, and by Holloway only if he
+saw them before. It is spent when a walker passes within six blocks and does not find them, so it is spent where it
+mattered, never on an empty hall. Up again, they are seen; under again, it is gone. It is held in memory per reader and
+dropped on leaving the table, logging out, changing dimension, or the server stopping. Nobody else is hidden by a table.
+
+**More than one reader.** A cupboard holds one, and it is a door like any other: anyone may open it on whoever is inside.
+Sight is judged reader by reader. `HID_UNDER` is each reader's own. Each reader's turns at a niche, the fountain, a
+basket and a shelf are their own and told to them alone.
+
+**The line.** Every new hand asks `HouseHands.works` and `plain` first, so none of it answers in a story, a story's
+annex or a place's strip. `HouseHiding` drops its state on any change of dimension. Nothing here adds a flow into a
+story (section 8).
+
+Tests: `gametest/HouseCoverTests` (seven cases, a batch each: the cupboard, the niche, the hood, Holloway backing out,
+Johnny searching, the table with and without the deed, the dark niches), `gametest/HouseSetsTests` (every plan and cut
+held to the rules, the pieces under a hand, the themed halls), `gametest/HollowayStandingTests`,
+`gametest/HallWalkerTests`.
+
 ## 8. Found while reading, not changed
 
 Flows that already run into stories, against "never in": the House's chalk and trail spool; food going off by
@@ -432,14 +554,15 @@ takes every mailbox click with no place test.
 
 ## 9. Picking it up again
 
-1. Confirm CI on the head; fix anything red. Run the hall walkers group and `theClockOutside` together once (2.1):
-   done, all 23 passed.
-2. The held door (6.2): small, and the first thing a player will feel.
-3. Slices 1 to 4 of A in order (5.5). Slice 2 is the heart of "less sparse" and the largest piece of plain code.
-4. The owner's calls 1 to 4 before slices 5 and 6 and before the table.
-5. More abilities only after the owner picks from 6.4. Reading stories 75 to 111 is needed only if more are wanted.
-6. Before release: a review of the whole change against five things (correctness, the line at every story,
-   multiplayer, rebuild and saved state, tests), the feature page, the version.
+1. Done: the checks owed in 2.1, the held door, slices 1 to 4, the owner's calls and slices 5 and 6.
+2. Owed: the review of the whole change (correctness, the line at every story, multiplayer, rebuild and saved state,
+   tests), then CI green on the head; anything red is fixed first.
+3. Owed at release: the version. `mod_version` stays 0.4.810 until the owner releases; 0.4.824 is the candidate.
+4. Open, and each needs the owner or new art: stuck drawers; the lines known to one reader (content 79 on); the
+   laundry's pockets and stool (53, 54) and the stacks' gap (60); the walker stuck against a piece that moves it aside
+   (5.4). Reading stories 75 to 111 is needed only if more abilities are ever wanted.
+5. Section 8: the crossings into stories found while reading are reported to the owner, not changed. None was added by
+   this work.
 
 Do not read the House again. The maps are current as of `e56393ec2`; line numbers will drift, the findings will not.
 None of the three drafts was finished or checked against another, and no map was checked by a second reader: verify

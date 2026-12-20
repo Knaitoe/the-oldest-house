@@ -1,8 +1,9 @@
 # The House's hands (0.4.824)
 
-Two things: the House's own verbs (A), and what a story leaves in a reader's hands (B). A's first four slices are built
-(the ground, furniture, drawers, noise); the new pieces and cover for the bare halls (slices 5 and 6) and more abilities
-wait on the owner's calls. The full record, the findings, the design and those calls are in
+Two things: the House's own verbs (A), and what a story leaves in a reader's hands (B). All of it is built: the ground,
+furniture, drawers and noise (slices 1 to 4), the halls' own pieces (slice 5), cover for everyone (slice 6), Holloway's
+standing with each reader, and both abilities, each spendable once. On the owner's word there is no crack at dealt doors
+and no ability beyond the two. The full record, the findings, the design and the owner's calls are in
 `docs/superpowers/specs/2026-12-20-house-hands-design.md` (section 7).
 
 ## The House's own ground
@@ -52,6 +53,51 @@ reader lying on the floor (under a table, flat where there is no room to stand, 
 whoever walks their place come up through it, out to 32 blocks, sent to them alone (`underfoot`, `strides`); standing,
 they hear only what anyone hears. Tests: `gametest/HouseNoiseTests`.
 
+## The halls' own pieces
+
+`labyrinth/HallFurnitureBlock` and `CupboardDoorBlock`: thirteen pieces, each drawn new (`tools/draw_hall_furniture.py`,
+every picture looked at before it was pushed). The hall table, the shoe bench, the umbrella stand, the coat hooks under a
+hat shelf, the hall cabinet, the stone slab, the supply crate, the pack frame, the cistern chain, the library steps, the
+hooded porter's chair, the loose stone (one of the hall's own stones) and the linen cupboard's door.
+
+**Where** (`labyrinth/HouseSets`): a written plan for 26 places, the same in a new world and an old one. The domestic
+halls hold what a home's hall holds on the way in, the stone halls what the stone has and a cache somebody left, the
+cistern its chain and the stacks their steps. Every plan is held by a test to the content design's rules (on the walked
+floor, against a wall, four cells from every door, off the way in, nothing cut off). A new world gets them as each place
+is built; a world from before gets them one place at a time while nobody is near, each place once, so nothing a reader
+moved is ever put back.
+
+**Under a hand**, the drawers' rules: shown to the hand that opened it, a high part only from something stood on, an
+underside only lying under it, a yank heard down the hall and an eased hand not. Benches, crates, stands, packs and
+steps move as furniture does. The chain comes up a pull at a time; the loose stone stays out until a crouched hand
+pushes it home. Six things lie in the pieces, taken crouched, once by each reader, each with its own picture: a dented
+thimble, a shoehorn, a lamp pull, a flattened piton, a stopped pedometer and a lens cap. In the themed halls the stone
+crossing's dry fountain, a laundry basket's bottom (crouched) and the stacks' upper rows (from the steps) each have
+their own lines, and nothing comes away. Tests: `gametest/HouseSetsTests`.
+
+## Cover
+
+Holloway and Johnny see a reader only along the game's own ray, eye to eye, so cover is a body in the way:
+- a **linen cupboard** in eight domestic halls: one reader inside, the door shut, hidden from the hall. It will not shut
+  on two or on a reader in its doorway; eased shut, crouched, it is not heard.
+- a **stone niche** in eight stone halls: hidden from anyone two or more cells along the hall.
+- the **porter's hood** in five halls: a reader sitting in the chair is hidden from either side.
+- five **niches in the dark**, for a hand only, at real dead ends; the first holds the knotted cord.
+
+**Holloway** writes only what he sees. A reader he has seen holds him until warned, bad, or out of sight for 100 ticks;
+then he backs out, aiming where they were until he goes. **Johnny**, covering or following, walks to where he last had a
+reader he has lost, looks about, and leaves. Tests: `gametest/HouseCoverTests`.
+
+## Holloway's standing
+
+`labyrinth/HollowayStanding` keeps, per reader, what Holloway holds against them: hitting or shooting him, coming close
+with full hands, being first seen behind him, following him out, making a noise in his sight, refusing to show hands,
+and being seen with a bad reader, against hands shown. His camp's record counts too. The sum is the reader's standing:
+trusted, plain, wary or hostile. The deeper the reader, the farther he sees, the wider he keeps them, the longer he wants
+hands shown and the sooner he goes; from 18 doors down he holds the crossbow up at anyone who has not shown their hands,
+and from 24 a hostile reader who comes too close is shot. A bad reader in a group costs each other reader in it, once a
+walk. Each record is the reader's own; only that cost crosses between readers. Tests: `gametest/HollowayStandingTests`.
+
 ## What a story leaves in a reader's hands
 
 `labyrinth/HouseAbilities` keeps, per reader and in the world's own data, what their hands did in a story and may do
@@ -60,10 +106,9 @@ once more in the House.
 | Ability | Earned by | To be spent |
 |---|---|---|
 | `HELD_DOOR` | Goatman: a blow taken on their shoulder at the trailer door, on a night counted right | the fire-door hall: crouched against a shut door's far face, empty-handed, facing it, as the trailer door was held. The door's own count stands still; after 160 ticks what comes gives it up, goes back and does not come again until the hall is put back. Let go, and the door gives as for anyone, and nothing is spent. One holder at a time. Built (`FireDoors.shouldered`) |
-| `HID_UNDER` | the elk carcasses: lay still under the hides and left by the service path | one hall table under which the men in the halls do not find them (proposed, not built) |
+| `HID_UNDER` | the elk carcasses: lay still under the hides and left by the service path | lying under a hall table on the House's own ground, the reader is not seen at all: never by Johnny, and by Holloway only if he saw them before. Spent when one of them passes within six blocks and does not find them. Up again, they are seen; under again, it is gone. Nobody else is hidden by a table. Built (`HouseHiding`) |
 
 Earned by the deed as the reader's own records hold it, at the story's ending and again at every login, once ever.
 Spent once, on the House's own ground only. Nothing is said when it is earned; afterwards that story's line in the
 account gains a sentence. Nothing is ever asked from inside a story. Tests: `gametest/HouseAbilityTests`.
 
-`HID_UNDER` cannot be spent anywhere yet: it needs a table in a hall.
