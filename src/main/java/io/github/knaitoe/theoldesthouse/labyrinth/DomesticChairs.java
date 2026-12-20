@@ -182,9 +182,10 @@ public final class DomesticChairs {
         return false;
     }
     private static boolean open(ServerLevel l,BlockPos at){return l.hasChunkAt(at)&&l.getBlockState(at).getCollisionShape(l,at).isEmpty();}
-    /** A cell a piece may stand under or be moved under: air, or a hall's coats on their hooks, which nothing walks into. */
+    /** A cell a piece may stand under or be moved under: air, or a hall's coats on the wall, which nothing walks into. */
     private static boolean headroom(ServerLevel l,BlockPos at){
-        return l.isEmptyBlock(at)||HallFurnitureBlock.is(l.getBlockState(at),HallFurnitureBlock.Kind.COAT_HOOKS);
+        var k=HallFurnitureBlock.kind(l.getBlockState(at));
+        return l.isEmptyBlock(at)||k!=null&&k.coats();
     }
     private static void say(ServerPlayer p,boolean table){
         p.displayClientMessage(net.minecraft.network.chat.Component.literal(table?HINT_TABLE:HINT).withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC),false);

@@ -44,7 +44,7 @@ public final class HouseSets {
     public record Piece(Kind kind,BlockPos rel,Direction facing,int set){
         /** The floor cell the piece is worked from: its own, the one under the coats, the one before a loose stone. */
         public BlockPos foot(){
-            if(kind==Kind.COAT_HOOKS)return rel.below();
+            if(kind.coats())return rel.below();
             if(kind==Kind.LOOSE_STONE)return rel.relative(facing).below();
             return rel;
         }
@@ -67,7 +67,7 @@ public final class HouseSets {
         put(LabyrinthPlace.JUNCTION,p(Kind.HALL_CABINET,4,0,-12,S),p(Kind.SHOE_BENCH,4,0,-10,W));
         // The first halls: one hall thing each, so the corridor itself has a hand.
         put(LabyrinthPlace.STRAIGHT_HALL,p(Kind.HALL_TABLE,2,0,-22,W));
-        put(LabyrinthPlace.BENT_HALL,p(Kind.COAT_HOOKS,1,1,-19,W));
+        put(LabyrinthPlace.BENT_HALL,p(Kind.COAT_RAIL,1,1,-19,W));
         put(LabyrinthPlace.CROSS_HALL,p(Kind.UMBRELLA_STAND,3,0,-12,W));
         // The domestic halls: what a hall of a home holds on the way in. Two pushes bring a bench under a hat shelf.
         put(LabyrinthPlace.ALCOVE_HALL,p(Kind.COAT_HOOKS,4,1,-17,W),p(Kind.SHOE_BENCH,4,0,-19,W),p(Kind.UMBRELLA_STAND,4,0,-14,W),p(Kind.HALL_TABLE,-3,0,-31,E));
@@ -76,7 +76,7 @@ public final class HouseSets {
         put(LabyrinthPlace.SERVICE_LANDING,p(Kind.HALL_CABINET,-8,0,-11,E),p(Kind.SHOE_BENCH,-8,0,-13,E),p(Kind.COAT_HOOKS,-8,1,-19,E),p(Kind.UMBRELLA_STAND,-8,0,-21,E));
         put(LabyrinthPlace.JOGGED_HALL,p(Kind.HALL_TABLE,3,0,-29,W));
         // The coats face a reader arriving at the fork: pockets only.
-        put(LabyrinthPlace.FORKED_HALL,p(Kind.COAT_HOOKS,0,1,-19,S),p(Kind.PORTER_CHAIR,-11,0,-24,E));
+        put(LabyrinthPlace.FORKED_HALL,p(Kind.COAT_RAIL,0,1,-19,S),p(Kind.PORTER_CHAIR,-11,0,-24,E));
         put(LabyrinthPlace.PILLAR_HALL,p(Kind.HALL_TABLE,-2,0,-12,E),p(Kind.PORTER_CHAIR,2,0,-30,W));
         put(LabyrinthPlace.ZIGZAG_HALL,p(Kind.HALL_TABLE,9,0,-21,W));
         put(LabyrinthPlace.VAULTED_HALL,p(Kind.COAT_HOOKS,3,1,-31,W),p(Kind.SHOE_BENCH,3,0,-33,W),p(Kind.UMBRELLA_STAND,3,0,-29,W),p(Kind.HALL_TABLE,-3,0,-34,E),p(Kind.PORTER_CHAIR,-3,0,-14,E));
@@ -94,11 +94,11 @@ public final class HouseSets {
         // The hallway variants: the domestic set in the plaster ones, the stone set in the ashlar ones, the coats alone on the stair
         // and under the lintels.
         put(LabyrinthPlace.PARALLEL_PASSAGE,p(Kind.COAT_HOOKS,-3,1,-22,E),p(Kind.SHOE_BENCH,-3,0,-24,E),p(Kind.UMBRELLA_STAND,-3,0,-20,E));
-        put(LabyrinthPlace.BACK_STAIR,p(Kind.COAT_HOOKS,-2,1,-10,E));
+        put(LabyrinthPlace.BACK_STAIR,p(Kind.COAT_RAIL,-2,1,-10,E));
         put(LabyrinthPlace.CROSSED_GALLERIES,p(Kind.LOOSE_STONE,-3,1,-21,E),p(Kind.SLAB,2,0,-24,W));
         put(LabyrinthPlace.THREE_VAULTS,p(Kind.LOOSE_STONE,-7,1,-8,E),p(Kind.SLAB,6,0,-10,W),p(Kind.SUPPLY_CRATE,6,0,-24,W));
         put(LabyrinthPlace.DIVIDING_WALL,p(Kind.COAT_HOOKS,-10,1,-14,E),p(Kind.SHOE_BENCH,-10,0,-16,E),p(Kind.UMBRELLA_STAND,-10,0,-12,E),p(Kind.PORTER_CHAIR,10,0,-30,W));
-        put(LabyrinthPlace.LOW_LINTELS,p(Kind.COAT_HOOKS,-7,1,-17,E));
+        put(LabyrinthPlace.LOW_LINTELS,p(Kind.COAT_RAIL,-7,1,-17,E));
     }
     // ------------------------------------------------------------------ cuts in a hall's own wall (slice 6: cover for everyone)
     /** A cut in the wall: a linen cupboard behind its own door in a domestic hall; a bare niche in a stone one (design 7.4). */
@@ -142,13 +142,12 @@ public final class HouseSets {
     public static List<Piece> plan(LabyrinthPlace place){return PLANS.getOrDefault(place,List.of());}
     /** Every place with pieces or a cut. */
     public static Set<LabyrinthPlace> places(){var out=EnumSet.noneOf(LabyrinthPlace.class);out.addAll(PLANS.keySet());out.addAll(RECESSES.keySet());return out;}
-    /** Whether a piece has a high shelf a reader must stand on something to reach: the cabinet's top; the coats' hat shelf, where the hall's coats have one. */
-    public static boolean high(LabyrinthPlace place,Piece q){return q.kind()==Kind.HALL_CABINET||q.kind()==Kind.COAT_HOOKS&&shelf(place);}
     /**
-     * Whether a place's coats have a hat shelf: only where the place has something to stand on. Elsewhere (the forked hall, the bent
-     * one, the stair and the lintels) the coats are pockets only (content design 4.5).
+     * Whether a piece has a high shelf a reader must stand on something to reach: the cabinet's top, and the hat shelf over coats on
+     * hooks. Coats hang on hooks under a shelf only where the place has something to stand on; elsewhere (the forked hall, the bent
+     * one, the stair and the lintels) they hang from a plain peg rail and are pockets only (content design 4.5).
      */
-    public static boolean shelf(LabyrinthPlace place){return plan(place).stream().anyMatch(q->q.kind().standOn()>0);}
+    public static boolean high(LabyrinthPlace place,Piece q){return q.kind()==Kind.HALL_CABINET||q.kind()==Kind.COAT_HOOKS;}
 
     // ------------------------------------------------------------------ putting them in
     private static final int FLAGS=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
@@ -189,7 +188,7 @@ public final class HouseSets {
         var at=base.offset(piece.rel());
         if(piece.kind()==Kind.LOOSE_STONE)return wallStone(l.getBlockState(at))&&l.getBlockEntity(at)==null&&free(l,base.offset(piece.foot()).above());
         if(!free(l,at))return false;
-        if(piece.kind()==Kind.COAT_HOOKS)return sturdy(l,base.offset(piece.foot()).below());
+        if(piece.kind().coats())return sturdy(l,base.offset(piece.foot()).below());
         if(!sturdy(l,at.below()))return false;
         return !piece.kind().tall()||free(l,at.above());
     }
@@ -330,7 +329,7 @@ public final class HouseSets {
     public static List<Piece> candidates(Survey c,Kind k){
         var out=new ArrayList<Piece>();
         for(var f:c.floor())for(var d:Direction.Plane.HORIZONTAL){
-            var q=switch(k){case COAT_HOOKS->new Piece(k,f.above(),d,0);case LOOSE_STONE->new Piece(k,f.above().relative(d.getOpposite()),d,0);default->new Piece(k,f,d,0);};
+            var q=switch(k){case COAT_HOOKS,COAT_RAIL->new Piece(k,f.above(),d,0);case LOOSE_STONE->new Piece(k,f.above().relative(d.getOpposite()),d,0);default->new Piece(k,f,d,0);};
             if(why(c,q)==null)out.add(q);
         }
         out.sort(java.util.Comparator.comparingInt((Piece q)->q.rel().getZ()).reversed().thenComparingInt(q->q.rel().getX()));

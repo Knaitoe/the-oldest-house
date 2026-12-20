@@ -236,7 +236,7 @@ public final class HouseDrawers {
     /** The kind of piece a block is, if it is one with drawers. */
     public static @Nullable String piece(BlockState s){
         if(HallFurnitureBlock.is(s))return switch(s.getValue(HallFurnitureBlock.KIND)){
-            case HALL_TABLE->"table";case SHOE_BENCH->"bench";case UMBRELLA_STAND->"stand";case COAT_HOOKS->"hooks";
+            case HALL_TABLE->"table";case SHOE_BENCH->"bench";case UMBRELLA_STAND->"stand";case COAT_HOOKS,COAT_RAIL->"hooks";
             case HALL_CABINET,HALL_CABINET_TOP->"cabinet";case SLAB->"slab";case SUPPLY_CRATE->"crate";case PACK_FRAME->"pack";
             case CISTERN_CHAIN->"chain";case LOOSE_STONE,LOOSE_STONE_DRAWN->"stone";
             case LIBRARY_STEPS,PORTER_CHAIR,PORTER_CHAIR_TOP->null;
@@ -257,7 +257,7 @@ public final class HouseDrawers {
             case "table"->List.of("drawer","under");
             case "bench","crate"->List.of("lid");
             case "stand"->List.of("stand");
-            case "hooks"->List.of("shelf","pocket");
+            case "hooks"->HallFurnitureBlock.is(s,HallFurnitureBlock.Kind.COAT_RAIL)?List.of("pocket"):List.of("shelf","pocket");
             case "cabinet"->HallFurnitureBlock.is(s,HallFurnitureBlock.Kind.HALL_CABINET_TOP)?List.of("upper","top"):List.of("lower");
             case "slab"->List.of("under");
             case "pack"->List.of("flap","pocket");
@@ -324,7 +324,8 @@ public final class HouseDrawers {
             // The mouth is drawn twelve sixteenths up, under the umbrellas standing out of it: a hand aimed at it meets the outline's
             // side there, or its top.
             case UMBRELLA_STAND->face==Direction.UP||y>=11/16.?"stand":null;
-            case COAT_HOOKS->face==front?(y>=11/16.&&HouseSets.shelf(place)?"shelf":"pocket"):null;
+            case COAT_HOOKS->face==front?(y>=11/16.?"shelf":"pocket"):null;
+            case COAT_RAIL->face==front?"pocket":null;
             case HALL_CABINET->face==front?"lower":null;
             case HALL_CABINET_TOP->face==Direction.UP?"top":face==front?"upper":null;
             case SUPPLY_CRATE->face==Direction.UP?"lid":null;

@@ -224,6 +224,21 @@
     "facing=west,kind=loose_stone_drawn": {
       "model": "the_oldest_house:block/hall_furniture/loose_stone_drawn",
       "y": 270
+    },
+    "facing=north,kind=coat_rail": {
+      "model": "the_oldest_house:block/hall_furniture/coat_rail"
+    },
+    "facing=east,kind=coat_rail": {
+      "model": "the_oldest_house:block/hall_furniture/coat_rail",
+      "y": 90
+    },
+    "facing=south,kind=coat_rail": {
+      "model": "the_oldest_house:block/hall_furniture/coat_rail",
+      "y": 180
+    },
+    "facing=west,kind=coat_rail": {
+      "model": "the_oldest_house:block/hall_furniture/coat_rail",
+      "y": 270
     }
   }
 }

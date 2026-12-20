@@ -189,6 +189,37 @@ public final class HouseSetsTests {
     }
     @AfterBatch(batch="house_sets_hands") public static void handsDone(ServerLevel l){close();}
 
+    /**
+     * Coats with a hat shelf hang only where a reader has something to stand on to reach it (the rules test holds every shelf to
+     * that). In the four halls with nothing to stand on, the coats hang from a plain peg rail: no higher than its pegs, nothing on it
+     * to search but the pockets, and a hand anywhere on it finds one.
+     */
+    @GameTest(template="empty",batch="house_sets_rail",timeoutTicks=12000)
+    public static void whereThereIsNothingToStandOnTheCoatsHangFromAPlainRail(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);open=f;var wrong=new ArrayList<String>();
+        var bare=List.of(LabyrinthPlace.BENT_HALL,LabyrinthPlace.FORKED_HALL,LabyrinthPlace.BACK_STAIR,LabyrinthPlace.LOW_LINTELS);
+        each(h,f,bare,0,place->{
+            var l=f.level(place);var b=f.base(place);int coats=0;
+            for(var q:HouseSets.plan(place)){var at=b.offset(q.rel());var s=l.getBlockState(at);
+                if(!"hooks".equals(HouseDrawers.piece(s)))continue;coats++;
+                double top=s.getShape(l,at).max(Direction.Axis.Y);
+                if(top>11/16.+1e-6)wrong.add(place.id()+": its coats reach "+Math.round(top*16)+" sixteenths up, as high as a hat shelf");
+                if(HouseDrawers.slots("hooks",s).contains("shelf"))wrong.add(place.id()+": its coats have a shelf to search");
+            }
+            if(coats!=1)wrong.add(place.id()+": "+coats+" sets of coats");
+        },()->{
+            h.assertTrue(wrong.isEmpty(),"where there is nothing to stand on, the coats hang from a rail with no shelf: "+String.join("; ",wrong));
+            var p=NativeTestPlayers.survival(h,"hall_rail");f.players.add(p);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            var l=f.level(LabyrinthPlace.BENT_HALL);var rail=f.base(LabyrinthPlace.BENT_HALL).offset(1,1,-19);
+            stand(f,p,LabyrinthPlace.BENT_HALL,.5,0,-18.5);NativeTestPlayers.messages(p);
+            hand(p,rail,Direction.WEST,.6,false);
+            var said=NativeTestPlayers.messages(p);
+            h.assertTrue(said.contains(HouseDrawers.find(l,rail,"pocket").line()),"at the top of the rail a hand finds a pocket: "+said);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch="house_sets_rail") public static void railDone(ServerLevel l){close();}
+
     /** A part answers where it is drawn: the umbrella stand's mouth is reached by aiming at it, from the floor beside it, and the stand stays where it is. */
     @GameTest(template="empty",batch="house_sets_drawn",timeoutTicks=6000)
     public static void theUmbrellaStandsMouthAnswersWhereItIsDrawn(GameTestHelper h){

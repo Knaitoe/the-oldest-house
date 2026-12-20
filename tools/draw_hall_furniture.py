@@ -1,11 +1,12 @@
-"""The House's hall pieces (candidate 0.4.824, House hands slice 5 and 6): eleven pieces for the halls and the stone halls, and the
+"""The House's hall pieces (candidate 0.4.824, House hands slice 5 and 6): twelve pieces for the halls and the stone halls, and the
 cover anyone can use. A hall table in cherry with one drawer in its apron, a shoe bench painted sage and worn to the wood where hands
 lift the lid, a stoneware umbrella stand holding an umbrella and a cane, coat hooks with a hat shelf and three coats, a hall cabinet
 in dark oak (panel doors below, glazed doors above with folded linen behind the glass), a loose stone in a stone brick wall with
 its hairline joint and the edge fingers have worn (and the same stone drawn out a hand's width), a dressed stone slab on two
 uprights, a pine supply crate with rope handles and a stenciled lid, a canvas pack on its frame leaned on the wall, an iron ring
-and chain on a cistern's curb, library steps in light oak, a porter's chair in oxblood leather under its hood, and the cupboard
-door, a two-panel door painted cream, cut into a hall wall. Every picture is drawn here and used by nothing else. --check verifies everything."""
+and chain on a cistern's curb, library steps in light oak, a porter's chair in oxblood leather under its hood, a peg rail painted
+slate with a canvas work coat and a knitted scarf on its maple pegs (the coats of the halls with nothing to stand on, so no shelf),
+and the cupboard door, a two-panel door painted cream, cut into a hall wall. Every picture is drawn here and used by nothing else. --check verifies everything."""
 from pathlib import Path
 from PIL import Image
 import argparse, json, random
@@ -232,6 +233,63 @@ def coat(base, dark, light, seed, kind):
 def hat_felt():
     im = jitter(solid('#4b3a2c'), 4, 45)
     rect(im, (0, 10, 15, 11), '#2a1f17'); rect(im, (0, 0, 15, 0), '#5a4636')
+    return im
+
+
+# The peg rail, for the halls with nothing to stand on: a board painted a worn slate, turned maple pegs, a canvas work coat and a
+# knitted scarf. No shelf, so nothing up out of reach.
+SLATE, SLATE_D, SLATE_L = '#4c5558', '#363d40', '#626d71'
+MAPLE, MAPLE_D, MAPLE_L = '#c9a874', '#9f8150', '#e0c493'
+
+
+def peg_rail():
+    """The board: slate paint, brushed along its length, worn through to the pine at its edges and around each peg."""
+    r = random.Random(61); im = solid(SLATE); px = im.load()
+    for y in range(16):
+        for x in range(16): px[x, y] = sh(C(SLATE), r.randint(-4, 4) + (3 if y % 5 == 1 else 0))
+    for x in range(16):
+        if r.random() < .45: dot(im, x, 0, '#a88d63')
+        if r.random() < .35: dot(im, x, 15, '#8c7350')
+    rect(im, (0, 0, 15, 0), sh(C(SLATE_L), 4)); rect(im, (0, 15, 15, 15), SLATE_D)
+    for cx in (2, 6, 10, 14):
+        for dx, dy in ((-1, 7), (0, 6), (0, 9), (1, 8)): dot(im, max(0, min(15, cx + dx)), dy, mix(C(SLATE), C('#9a8058'), .55))
+    return im
+
+
+def peg_wood():
+    """Maple, turned: rings round the peg and the end grain gone dark where hands have taken coats off it."""
+    im = grain(MAPLE, MAPLE_D, MAPLE_L, 62)
+    for y in (3, 8, 12): rect(im, (0, y, 15, y), MAPLE_D)
+    rect(im, (6, 6, 9, 9), sh(C(MAPLE_D), -14))
+    return im
+
+
+def coat_canvas():
+    """A work coat in brown duck canvas: a corduroy collar, a placket with metal buttons, two patch pockets stitched on, and the
+    cloth gone pale along its folds."""
+    B, D, L = C('#8a6a3c'), C('#624a29'), C('#a8865a'); r = random.Random(63); im = solid(B); px = im.load()
+    for y in range(16):
+        for x in range(16): px[x, y] = sh(B, r.randint(-5, 5) + (4 if (x + 2 * y) % 7 == 0 else 0))
+    for x in (2, 13):
+        for y in range(16):
+            if r.random() < .7: px[x, y] = mix(B, L, .5)
+    for x in range(4, 12): rect(im, (x, 3, x, 5), '#4a3520' if x % 2 else '#5a4128')
+    rect(im, (7, 6, 8, 15), sh(B, -12)); rect(im, (8, 6, 8, 15), D)
+    for y in (7, 10, 13): dot(im, 7, y, '#b9b4a6')
+    for x0 in (5, 9):
+        rect(im, (x0, 10, x0 + 1, 13), sh(B, -9)); rect(im, (x0, 10, x0 + 1, 10), L); rect(im, (x0, 13, x0 + 1, 13), D)
+    return im
+
+
+def scarf_knit():
+    """A knitted scarf in a faded rust: ribbed columns, two bands of oatmeal across it, and a fringe at its end."""
+    B = C('#7c4636'); im = solid(B); px = im.load(); r = random.Random(64)
+    for y in range(14):
+        for x in range(16): px[x, y] = sh(B, (7 if x % 2 == 0 else -7) + r.randint(-3, 3))
+    for y in (3, 4, 9, 10):
+        for x in range(16): px[x, y] = sh(C('#b5a27c'), (5 if x % 2 == 0 else -5) + r.randint(-3, 3))
+    for x in range(16):
+        for y in (14, 15): px[x, y] = sh(B, -10) if x % 2 == 0 and r.random() < .9 else (0, 0, 0, 0)
     return im
 
 
@@ -523,7 +581,8 @@ def textures():
             'cistern_iron': cistern_iron(), 'cistern_chain': cistern_chain(),
             'steps_tread': steps_tread(), 'steps_side': steps_side(),
             'porter_leather': porter_leather(), 'porter_studs': porter_studs(), 'porter_wood': porter_wood(),
-            'cupboard_door_bottom': cupboard_half(False), 'cupboard_door_top': cupboard_half(True)}
+            'cupboard_door_bottom': cupboard_half(False), 'cupboard_door_top': cupboard_half(True),
+            'peg_rail': peg_rail(), 'peg_wood': peg_wood(), 'coat_canvas': coat_canvas(), 'scarf_knit': scarf_knit()}
     return {T + k + '.png': v for k, v in pics.items()}
 
 
@@ -628,6 +687,23 @@ def piece_coat_hooks():
               el((8.5, 13, 10.5), (14.5, 13.5, 16), 'hat_felt', uv={'north': (0, 0, 6, .5), 'south': (0, 0, 6, .5), 'east': (0, 0, 5.5, .5),
               'west': (0, 0, 5.5, .5), 'up': (1, 1, 7, 6.5), 'down': (1, 1, 7, 6.5)})]
     return model(parts, 'hook_rail')
+
+
+def piece_coat_rail():
+    """A board along the wall with four turned pegs: a work coat hung on the first, a scarf looped over the third, the others bare.
+    No shelf: it reaches no higher than its pegs."""
+    parts = [el((0, 7, 15), (16, 10, 16), 'peg_rail', skip=('south',), uv={'north': (0, 6, 16, 9), 'up': (0, 0, 16, 1), 'down': (0, 15, 16, 16)})]
+    for x in (1.5, 5.5, 9.5, 13.5):
+        parts.append(el((x, 8, 12.5), (x + 1, 9, 15), 'peg_wood', skip=('south',), uv={'north': (6, 6, 10, 10)}))
+        parts.append(el((x - .25, 7.75, 11.75), (x + 1.25, 9.25, 12.5), 'peg_wood', uv={'north': (5, 5, 11, 11)}))
+    # The coat on the first peg, its shoulders over the peg and its body hung down the wall.
+    parts.append(el((-.5, 6, 11.25), (5.5, 8.75, 15.25), 'coat_canvas', skip=('south',), uv={'north': (5, 1.5, 11, 4.25), 'up': (5, 0, 11, 4)}))
+    parts.append(el((-.25, -7, 12), (5.25, 6, 15), 'coat_canvas', skip=('south', 'up'), uv={'north': (5, 3, 10.5, 16)}))
+    # The scarf over the third peg: the loop over it and its two ends, one longer, hung a little apart.
+    parts.append(el((8.75, 9.25, 11.25), (11.25, 10.25, 13), 'scarf_knit', uv={'north': (2, 0, 4.5, 1), 'up': (2, 0, 4.5, 1.75)}))
+    parts.append(el((8.75, -3, 11.5), (10, 9.25, 12.5), 'scarf_knit', skip=('up',), uv={'north': (0, 2, 1.25, 16), 'south': (0, 2, 1.25, 16)}))
+    parts.append(el((10.25, 0, 11.75), (11.5, 9.25, 12.75), 'scarf_knit', skip=('up',), uv={'north': (6, 6.75, 7.25, 16), 'south': (6, 6.75, 7.25, 16)}))
+    return model(parts, 'peg_rail')
 
 
 def piece_hall_cabinet(upper):
@@ -736,7 +812,7 @@ def piece_cupboard_door(kind):
 
 
 KINDS = ('hall_table', 'shoe_bench', 'umbrella_stand', 'coat_hooks', 'hall_cabinet', 'slab', 'supply_crate', 'pack_frame', 'cistern_chain',
-         'library_steps', 'porter_chair')
+         'library_steps', 'porter_chair', 'coat_rail')
 TALL = ('hall_cabinet', 'porter_chair')
 
 
@@ -746,15 +822,15 @@ def models():
            'hall_cabinet': piece_hall_cabinet(False), 'hall_cabinet_top': piece_hall_cabinet(True), 'slab': piece_slab(), 'supply_crate': piece_supply_crate(),
            'pack_frame': piece_pack_frame(), 'cistern_chain': piece_cistern_chain(), 'library_steps': piece_library_steps(),
            'porter_chair': piece_porter_chair(False), 'porter_chair_top': piece_porter_chair(True),
-           'loose_stone': piece_loose_stone(False), 'loose_stone_drawn': piece_loose_stone(True)}
-    for name in ('coat_hooks', 'cistern_chain', 'umbrella_stand', 'pack_frame'): out[name]['render_type'] = 'minecraft:cutout'
+           'loose_stone': piece_loose_stone(False), 'loose_stone_drawn': piece_loose_stone(True), 'coat_rail': piece_coat_rail()}
+    for name in ('coat_hooks', 'cistern_chain', 'umbrella_stand', 'pack_frame', 'coat_rail'): out[name]['render_type'] = 'minecraft:cutout'
     out.update({'cupboard_door_' + k: piece_cupboard_door(k) for k in DOORS})
     return out
 
 
 # The block's kinds, in the order of HallFurnitureBlock.Kind: each is drawn by the model of its own name.
 BLOCK_KINDS = ('hall_table', 'shoe_bench', 'umbrella_stand', 'coat_hooks', 'hall_cabinet', 'hall_cabinet_top', 'slab', 'supply_crate', 'pack_frame',
-               'cistern_chain', 'library_steps', 'porter_chair', 'porter_chair_top', 'loose_stone', 'loose_stone_drawn')
+               'cistern_chain', 'library_steps', 'porter_chair', 'porter_chair_top', 'loose_stone', 'loose_stone_drawn', 'coat_rail')
 # The cupboard door turns as every door does: by its facing, its hinge, and whether it stands open.
 DOOR_Y = {('east', 'left', False): 0, ('east', 'left', True): 90, ('east', 'right', False): 0, ('east', 'right', True): 270,
           ('north', 'left', False): 270, ('north', 'left', True): 0, ('north', 'right', False): 270, ('north', 'right', True): 180,

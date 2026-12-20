@@ -40,14 +40,18 @@ public final class HallFurnitureBlock extends HorizontalDirectionalBlock {
     public enum Kind implements StringRepresentable{
         HALL_TABLE(Moves.FIXED,0),SHOE_BENCH(Moves.HEAVY,8),UMBRELLA_STAND(Moves.LIGHT,0),COAT_HOOKS(Moves.FIXED,0),HALL_CABINET(Moves.FIXED,0),
         HALL_CABINET_TOP(Moves.FIXED,0),SLAB(Moves.FIXED,0),SUPPLY_CRATE(Moves.HEAVY,0),PACK_FRAME(Moves.LIGHT,0),CISTERN_CHAIN(Moves.FIXED,0),
-        LIBRARY_STEPS(Moves.LIGHT,0),PORTER_CHAIR(Moves.FIXED,9),PORTER_CHAIR_TOP(Moves.FIXED,0),LOOSE_STONE(Moves.FIXED,0),LOOSE_STONE_DRAWN(Moves.FIXED,0);
+        LIBRARY_STEPS(Moves.LIGHT,0),PORTER_CHAIR(Moves.FIXED,9),PORTER_CHAIR_TOP(Moves.FIXED,0),LOOSE_STONE(Moves.FIXED,0),LOOSE_STONE_DRAWN(Moves.FIXED,0),
+        /** 0.4.824: the coats of a hall with nothing to stand on: a plain peg rail, no hat shelf. */
+        COAT_RAIL(Moves.FIXED,0);
         public final Moves moves;public final int seatHeight;
         Kind(Moves moves,int seatHeight){this.moves=moves;this.seatHeight=seatHeight;}
         @Override public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
         /** Somewhere to get under: the table and the slab. */
         public boolean under(){return this==HALL_TABLE||this==SLAB;}
-        /** Fixed to the wall, above the floor or in it: coats over a bench, a chain over a curb, a stone in the wall. */
-        public boolean wall(){return this==COAT_HOOKS||this==CISTERN_CHAIN||this==LOOSE_STONE||this==LOOSE_STONE_DRAWN;}
+        /** Fixed to the wall, above the floor or in it: coats over a bench or on a rail, a chain over a curb, a stone in the wall. */
+        public boolean wall(){return coats()||this==CISTERN_CHAIN||this==LOOSE_STONE||this==LOOSE_STONE_DRAWN;}
+        /** Coats on the wall: on hooks under a hat shelf, or on a plain peg rail. */
+        public boolean coats(){return this==COAT_HOOKS||this==COAT_RAIL;}
         /** The upper cell of a piece two cells high. */
         public boolean top(){return this==HALL_CABINET_TOP||this==PORTER_CHAIR_TOP;}
         /** A piece two cells high, by its lower cell. */
@@ -67,6 +71,7 @@ public final class HallFurnitureBlock extends HorizontalDirectionalBlock {
             case SHOE_BENCH->new double[][]{{0,0,5,16,8,16}};
             case UMBRELLA_STAND->new double[][]{{5,0,9,11,16,15}};
             case COAT_HOOKS->new double[][]{{0,0,10,16,13,16}};
+            case COAT_RAIL->new double[][]{{0,0,11,16,11,16}};
             case HALL_CABINET->new double[][]{{0,0,6,16,16,16}};
             case HALL_CABINET_TOP->new double[][]{{0,0,6,16,11,16},{0,11,5,16,12,16}};
             case SLAB->new double[][]{{0,14,0,16,16,16},{0,0,0,2,14,16},{14,0,0,16,14,16}};
@@ -82,7 +87,7 @@ public final class HallFurnitureBlock extends HorizontalDirectionalBlock {
     /** What a body meets: nothing for the coats and the chain, the stand without its umbrella, the crate without its ropes. */
     private static double[][] body(Kind k){
         return switch(k){
-            case COAT_HOOKS,CISTERN_CHAIN->new double[0][];
+            case COAT_HOOKS,COAT_RAIL,CISTERN_CHAIN->new double[0][];
             case UMBRELLA_STAND->new double[][]{{5,0,9,11,12,15}};
             case SUPPLY_CRATE->new double[][]{{1,0,1,15,14,15}};
             default->outline(k);
@@ -116,7 +121,7 @@ public final class HallFurnitureBlock extends HorizontalDirectionalBlock {
             case SLAB,LOOSE_STONE,LOOSE_STONE_DRAWN->SoundType.STONE;
             case CISTERN_CHAIN->SoundType.CHAIN;
             case UMBRELLA_STAND->SoundType.DECORATED_POT;
-            case COAT_HOOKS,PACK_FRAME->SoundType.WOOL;
+            case COAT_HOOKS,COAT_RAIL,PACK_FRAME->SoundType.WOOL;
             default->SoundType.WOOD;
         };
     }
