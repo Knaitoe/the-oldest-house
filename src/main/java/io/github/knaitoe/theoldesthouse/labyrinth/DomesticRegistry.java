@@ -26,7 +26,7 @@ public final class DomesticRegistry {
         for(String name:new String[]{"family_paper","student_paper","smoked_paper","rose_paper","parquet","linoleum","parquet_worn"})
             MATERIALS.put(name,BLOCKS.registerSimpleBlock("domestic_"+name,BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(1).noLootTable()));
     }
-    /** 0.4.166: what a reader may carry out of a drawer is its own object, not a renamed household staple. */
+    /** 0.4.824: what a reader may carry out of a drawer is its own object, not a renamed household staple. */
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(TheOldestHouse.MOD_ID);
     private static final Map<String,DeferredItem<net.minecraft.world.item.Item>> KEEPSAKES=new LinkedHashMap<>();
     static {

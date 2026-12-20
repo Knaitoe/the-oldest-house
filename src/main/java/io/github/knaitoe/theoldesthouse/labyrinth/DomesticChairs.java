@@ -61,7 +61,7 @@ public final class DomesticChairs {
                 p.teleportTo(l,center.x,center.y,center.z,p.getYRot(),0);
                 return true;
             }
-            // 0.4.166: the first time a hand goes on any of it, the reader is told what a hand can do. Once each, for good.
+            // 0.4.824: the first time a hand goes on any of it, the reader is told what a hand can do. Once each, for good.
             if(!tag.getBoolean(TOLD+p.getUUID())){
                 tag.putBoolean(TOLD+p.getUUID(),true);data.setState(DomesticLives.STATE,tag);
                 p.displayClientMessage(net.minecraft.network.chat.Component.literal(table?HINT_TABLE:HINT).withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC),false);

@@ -83,7 +83,7 @@ public final class DomesticSearch {
                     :new Drawer("A school portrait with the proofs still attached.","school_portrait");
                 default -> new Drawer("A brown paper pattern for a child's winter coat.","coat_pattern");
             }:contents(r,upper);if(drawer==null)return false;
-            // 0.4.166: a keepsake is taken by one reader, not by the world. The House keeps a copy for everyone who looks.
+            // 0.4.824: a keepsake is taken by one reader, not by the world. The House keeps a copy for everyone who looks.
             String taken=key+":drawer:"+r.asLong()+":"+upper+":"+p.getUUID();
             String line=drawer.text();
             if(tag.getBoolean(taken))line=high?"You have already taken what was up here.":"You have already emptied this one.";

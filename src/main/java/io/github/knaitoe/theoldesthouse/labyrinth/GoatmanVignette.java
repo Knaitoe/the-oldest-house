@@ -1134,7 +1134,7 @@ public final class GoatmanVignette {
     /** 0.4.150: the trailer's line in the Witness account; {@code alone} is the line for a reader who sat the night out alone. */
     public static String witness(CompoundTag personal,String alone){
         String told=told(personal,alone);
-        // 0.4.166: a reader who put their shoulder to the door while it was struck says so.
+        // 0.4.824: a reader who put their shoulder to the door while it was struck says so.
         if(personal.getInt(GoatmanStalking.HELD)<=0)return told;
         return told.replace("I kept it closed until the knocking stopped.","I put my shoulder to it and felt every blow come through. I kept it closed until the knocking stopped.")
             .replace("We kept it closed until the knocking stopped.","I put my shoulder to it and felt every blow come through. We kept it closed until the knocking stopped.");

@@ -31,7 +31,7 @@ public final class GoatmanFear {
         "Near the door: If they're out there, who came back in?",
         "At the table: Didn't she already get back?",
         "Near the door: If she's out there, who came back in?",
-        // 0.4.166: a reader's shoulder against the door is felt by the cousin who has the latch.
+        // 0.4.824: a reader's shoulder against the door is felt by the cousin who has the latch.
         "At the latch: Somebody's got it with me. Don't let go. Please don't let go."
     };
     /** The latch cousin's line the first time a blow lands on a door a reader is holding. */

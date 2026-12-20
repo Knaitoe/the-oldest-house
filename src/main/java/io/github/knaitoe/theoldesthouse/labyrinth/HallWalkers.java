@@ -78,7 +78,7 @@ public final class HallWalkers {
         int answers;
         /** 0.4.821: the corner he peeks round (a hidden cell, and the way he leans out of it), how often he has, and the doors he has opened. */
         @Nullable Vec3 corner,lean;boolean lurked;int peeks,looked,opened,emptyAt=-1;
-        /** 0.4.166: furniture heard dragged somewhere out of sight; he goes to see about it. */
+        /** 0.4.824: furniture heard dragged somewhere out of sight; he goes to see about it. */
         @Nullable Vec3 noise;long noiseAt;boolean noiseSaid;
         Walk(Who who,LabyrinthPlace place,UUID body,UUID lead,Mode mode,long born){this.who=who;this.place=place;this.body=body;this.lead=lead;this.mode=mode;this.born=born;}
     }
@@ -114,7 +114,7 @@ public final class HallWalkers {
     /** How long a dragged chair keeps his attention. */
     public static final int NOISE_FOR=200;
     /**
-     * 0.4.166: furniture dragged across a floor carries into the corridor. Whoever of the House's own is walking it, and cannot see
+     * 0.4.824: furniture dragged across a floor carries into the corridor. Whoever of the House's own is walking it, and cannot see
      * who did it, turns from what they were doing and comes toward the sound. True if anyone heard.
      */
     public static boolean heard(ServerLevel l,ServerPlayer mover,BlockPos at,boolean heavy){
