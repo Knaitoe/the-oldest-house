@@ -283,16 +283,18 @@ public final class LiveExpeditionProof {
         }else if(phase==22&&a!=null&&b!=null&&ACKS.size()==2&&s.getTickCount()-changed>140){
             var site=LabyrinthPlaces.base(ORIGIN,LabyrinthPlace.ELK_CARCASSES);
             require(CarcassHunt.concealed(a,site)&&CarcassHunt.concealed(b,site),"both real socket players actively hide beneath the same cover");
-            require(a.serverLevel().getBlockState(site.offset(0,0,-43)).is(Blocks.SPRUCE_LEAVES)&&a.serverLevel().getBlockState(site.offset(0,1,-43)).is(Blocks.SPRUCE_LEAVES),"a private invisible hunter cannot destroy its peer's occupied foliage");
+            require(a.serverLevel().getBlockState(site.offset(0,0,-43)).is(Blocks.SPRUCE_LEAVES)&&a.serverLevel().getBlockState(site.offset(0,1,-43)).is(Blocks.SPRUCE_LEAVES),"the shared killer, with nobody yet to hunt, stands where he is and tears nothing");
             for(var p:List.of(a,b))outside(p,site.offset(p==a?-1:1,0,-31),0);
+            // One body hunts one reader at a time; the real controller names who. Here the first socket is who he is after.
+            ElkHunt.hunt(privateA,a);
             KillerNavigation.request(privateA,Vec3.atBottomCenterOf(site.offset(0,0,-35)),1.0);lastHunterPosition=privateA.position();step(s,20,site.offset(0,0,-43));
         }else if(phase==20&&a!=null&&b!=null){
             var site=LabyrinthPlaces.base(ORIGIN,LabyrinthPlace.ELK_CARCASSES);
-            require(privateA.position().distanceTo(lastHunterPosition)<.45,"the private hunter has one physical driver and no teleport recovery");lastHunterPosition=privateA.position();
+            require(privateA.position().distanceTo(lastHunterPosition)<.45,"the shared hunter has one physical driver and no teleport recovery");lastHunterPosition=privateA.position();
             if(privateA.getZ()>site.getZ()-42.5){
                 require(privateA.getUUID().equals(privateAId)&&ElkHunt.killer(b,site)==privateA,"the one original killer is still the killer for both sockets");
-                require(!privateA.getPersistentData().contains("CarcassSearch0455")&&!privateB.getPersistentData().contains("CarcassSearch0455"),"private actors never run the shared Camp Blood controller");
-                require(a.serverLevel().getBlockState(site.offset(0,0,-43)).isAir()&&a.serverLevel().getBlockState(site.offset(0,1,-43)).isAir()&&a.serverLevel().getBlockState(site.offset(1,0,-43)).is(Blocks.SPRUCE_LEAVES),"private hunter clears only the native physical leaf passage");
+                require(!privateA.getPersistentData().contains("CarcassSearch0455")&&!privateB.getPersistentData().contains("CarcassSearch0455"),"the elk killer never runs the Camp Blood controller");
+                require(a.serverLevel().getBlockState(site.offset(0,0,-43)).isAir()&&a.serverLevel().getBlockState(site.offset(0,1,-43)).isAir()&&a.serverLevel().getBlockState(site.offset(1,0,-43)).is(Blocks.SPRUCE_LEAVES),"the hunter clears only the native physical leaf passage");
                 require(WitnessAccount.count(d,a.getUUID())==0&&WitnessAccount.count(d,b.getUUID())==0,"neither socket gains a personal ending from another hunter's world changes");
                 step(s,21,privateA.blockPosition());
             }

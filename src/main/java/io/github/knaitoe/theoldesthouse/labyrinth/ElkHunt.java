@@ -81,6 +81,8 @@ public final class ElkHunt {
         var id=a.owner().orElseGet(()->a.getPersistentData().hasUUID(TARGET)?a.getPersistentData().getUUID(TARGET):null);
         return id==null?null:l.getServer().getPlayerList().getPlayer(id);
     }
+    /** The one reader the shared killer is after now. He does not move with nobody to hunt. */
+    public static void hunt(LiteraryActor a,ServerPlayer p){a.getPersistentData().putUUID(TARGET,p.getUUID());}
     /** Keep the first live body on old saves. Unloaded legacy bodies retire on their next tick. */
     public static @Nullable LiteraryActor killer(ServerPlayer p,BlockPos b){
         var d=LabyrinthData.get(p.server);
