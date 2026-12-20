@@ -67,12 +67,15 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
   rest passed, the five new cases of the two new classes among them.
   1. `HallWalkerTests#hollowayLeavesHisDoorsForFurnitureDraggedOutOfSight` shared a batch with another case. The cases
      of one batch run at once, and both take the class's one fixture, so one closed the other's hall. It had only ever
-     passed alone. Fixed here by a batch of its own (`hall_walkers_hearing`). The fix compiles; it has not been run.
+     passed alone. Fixed here by a batch of its own (`hall_walkers_hearing`). Run since with the whole walker group: it
+     passes.
   2. `UntilEveningOutTests#theClockOutside` (the clock moves only for a reader alone in the server). Inferred, not
      shown: the collision above left a test player in the server's list. Run it again after the fix; if it still
-     fails, it is a separate fault.
-- **Not run:** the account's tail in the plain and literary groups (`KeepsakeTests` two cases on what the accounts say
-  afterwards, `FeetUpTests` two cases), against the change to `AccountAfterwards.coda`.
+     fails, it is a separate fault. Run at `f36e07894` with the whole walker group: all 23 passed, so no separate
+     fault showed.
+- **Run since:** the account's tail in the plain and literary groups (`KeepsakeTests` two cases on what the accounts say
+  afterwards, `FeetUpTests` two cases), against the change to `AccountAfterwards.coda`: all four passed in slice 4's
+  wide run.
 
 ## 3. What the reading found
 
@@ -365,7 +368,8 @@ takes every mailbox click with no place test.
 
 ## 9. Picking it up again
 
-1. Confirm CI on the head; fix anything red. Run the hall walkers group and `theClockOutside` together once (2.1).
+1. Confirm CI on the head; fix anything red. Run the hall walkers group and `theClockOutside` together once (2.1):
+   done, all 23 passed.
 2. The held door (6.2): small, and the first thing a player will feel.
 3. Slices 1 to 4 of A in order (5.5). Slice 2 is the heart of "less sparse" and the largest piece of plain code.
 4. The owner's calls 1 to 4 before slices 5 and 6 and before the table.
