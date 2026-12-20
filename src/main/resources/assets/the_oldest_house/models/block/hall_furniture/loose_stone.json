@@ -1,7 +1,7 @@
 {
   "textures": {
-    "loose_brick": "the_oldest_house:block/hall_furniture/loose_brick",
     "loose_stone": "the_oldest_house:block/hall_furniture/loose_stone",
+    "wall": "the_oldest_house:block/hall_stone/ashlar",
     "particle": "the_oldest_house:block/hall_furniture/loose_brick"
   },
   "elements": [
@@ -28,7 +28,7 @@
           "cullface": "north"
         },
         "south": {
-          "texture": "#loose_brick",
+          "texture": "#wall",
           "uv": [
             0,
             0,
@@ -38,7 +38,7 @@
           "cullface": "south"
         },
         "east": {
-          "texture": "#loose_brick",
+          "texture": "#wall",
           "uv": [
             0,
             0,
@@ -48,7 +48,7 @@
           "cullface": "east"
         },
         "west": {
-          "texture": "#loose_brick",
+          "texture": "#wall",
           "uv": [
             0,
             0,
@@ -58,7 +58,7 @@
           "cullface": "west"
         },
         "up": {
-          "texture": "#loose_brick",
+          "texture": "#wall",
           "uv": [
             0,
             0,
@@ -68,7 +68,7 @@
           "cullface": "up"
         },
         "down": {
-          "texture": "#loose_brick",
+          "texture": "#wall",
           "uv": [
             0,
             0,

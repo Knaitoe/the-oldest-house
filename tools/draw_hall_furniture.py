@@ -282,39 +282,45 @@ def cabinet_top():
 
 
 # Stone: the stone halls' own bricks (courses eight high, as the wall is laid), one of them loose.
-STONE, STONE_D, STONE_L, MORTAR = '#7f7f7f', '#6b6b6b', '#9b9b9b', '#5e5e5e'
+ASHLAR = A / 'textures/block/hall_stone/ashlar.png'
 
 
-def stone_courses(seed):
-    im = solid(STONE); r = random.Random(seed); px = im.load()
-    for y in range(16):
-        for x in range(16): px[x, y] = C(r.choice((STONE, STONE, '#8a8a8a', '#777777', STONE_D if y % 8 > 3 else STONE)))
-    for row in (0, 8): rect(im, (0, row, 15, row), STONE_L)
-    for row in (6, 14): rect(im, (0, row, 15, row), STONE_D)
-    for row in (7, 15): rect(im, (0, row, 15, row), MORTAR)
-    rect(im, (15, 0, 15, 7), MORTAR); rect(im, (0, 1, 0, 5), STONE_L)
-    rect(im, (7, 8, 7, 15), MORTAR); rect(im, (8, 9, 8, 13), STONE_L)
-    return im
+def ashlar_face():
+    """The stone halls' own wall, as tools/draw_stone_hall_art.py drew it: the loose stone is one of its stones, not a stone of its own."""
+    return Image.open(ASHLAR).convert('RGBA').crop((0, 0, 16, 16))
 
 
 def loose_stone():
-    """The lower brick on the left as the face is seen (columns eight to fourteen) sits in a hairline joint of its own, shut darker
-    than the mortar along its top and its side, and its upper edge is worn smooth and pale by fingers."""
-    im = stone_courses(61)
-    rect(im, (7, 7, 15, 7), '#454545'); rect(im, (7, 8, 7, 15), '#454545'); rect(im, (15, 8, 15, 15), '#525252')
-    for x, y in ((8, 8), (9, 8), (10, 8), (11, 8), (8, 9), (12, 8), (9, 9)): dot(im, x, y, '#a9a7a2')
-    for x, y in ((13, 8), (8, 10)): dot(im, x, y, '#959390')
+    """The wall's upper course, whose one stone (columns one to fifteen, rows nought to six) is the loose one. Its joints are raked out
+    darker than the wall's: down its left end and its right, along its bed, and a hairline along its top where it has dropped a little.
+    Its foot is worn smooth and pale where fingers have gone under it to pull."""
+    im = ashlar_face(); px = im.load()
+    for y in range(0, 7): px[0, y] = sh(px[0, y], -26); px[15, y] = sh(px[15, y], -22)
+    for x in range(0, 16): px[x, 7] = sh(px[x, 7], -22)
+    for x in range(1, 15): px[x, 0] = sh(px[x, 0], -28)
+    for x, y, k in ((4, 6, 14), (5, 6, 20), (6, 6, 22), (7, 6, 20), (8, 6, 14), (5, 5, 9), (6, 5, 12), (7, 5, 8)): px[x, y] = sh(px[x, y], k)
     return im
 
 
 def loose_stone_hole():
-    im = loose_stone(); rect(im, (8, 8, 14, 14), '#161616'); rect(im, (8, 8, 14, 8), '#262626'); rect(im, (8, 8, 8, 14), '#222222')
+    """The stone drawn out a hand's width: where it sat, a socket in shadow, its floor catching a little of the hall's light."""
+    im = loose_stone(); px = im.load()
+    for y in range(0, 7):
+        for x in range(1, 15):
+            rim = x == 1 or x == 14 or y == 0
+            px[x, y] = C('#4a443b') if y == 6 else C('#332e28') if rim else sh(C('#1b1915'), (x * 7 + y * 3) % 5 - 2)
     return im
 
 
 def loose_brick():
-    im = stone_courses(62)
-    for x, y in ((0, 0), (1, 0), (2, 0), (0, 1), (0, 2)): dot(im, x, y, '#b0aea8')
+    """The stone's bed and ends, never meant to be seen: the wall's stone left rough from the quarry, tool strokes across it, and a
+    crumb of old mortar along one edge."""
+    wall = ashlar_face().load(); base = wall[4, 3]; mortar = wall[4, 7]
+    im = jitter(solid(base), 6, 62); px = im.load(); r = random.Random(63)
+    for _ in range(8):
+        x, y = r.randrange(14), r.randrange(14)
+        for k in range(3): px[x + k, y + k // 2] = sh(base, -14)
+    for x in range(0, 16, 3): px[x, 15] = mortar
     return im
 
 
@@ -638,16 +644,17 @@ def piece_hall_cabinet(upper):
 
 
 def piece_loose_stone(drawn):
+    """A wall block whose other faces are the wall's own picture, and, drawn, the stone itself a hand's width out of its socket."""
     face = 'loose_stone_hole' if drawn else 'loose_stone'
-    parts = [el((0, 0, 0), (16, 16, 16), {'north': face, 'south': 'loose_brick', 'east': 'loose_brick', 'west': 'loose_brick', 'up': 'loose_brick',
-                                         'down': 'loose_brick'})]
-    for p in parts:
-        for k, fc in p['faces'].items(): fc['cullface'] = k
+    parts = [el((0, 0, 0), (16, 16, 16), {'north': face, 'south': 'wall', 'east': 'wall', 'west': 'wall', 'up': 'wall', 'down': 'wall'})]
+    for k, fc in parts[0]['faces'].items(): fc['cullface'] = k
     if drawn:
-        parts.append(el((1, 1, -4), (8, 8, 0), {'north': 'loose_stone', 'east': 'loose_brick', 'west': 'loose_brick', 'up': 'loose_brick',
-                                               'down': 'loose_brick'}, uv={'north': (8, 8, 15, 15), 'east': (0, 0, 4, 7), 'west': (0, 0, 4, 7),
-                                                                           'up': (0, 0, 7, 4), 'down': (0, 0, 7, 4)}))
-    return model(parts, 'loose_brick')
+        parts.append(el((0, 9, -4), (15, 16, 0), {'north': 'loose_stone', 'east': 'loose_brick', 'west': 'loose_brick', 'up': 'loose_brick',
+                                                 'down': 'loose_brick'}, uv={'north': (1, 0, 16, 7), 'east': (0, 0, 4, 7), 'west': (0, 0, 4, 7),
+                                                                             'up': (0, 0, 15, 4), 'down': (0, 0, 15, 4)}))
+    m = model(parts, 'loose_brick')
+    m['textures']['wall'] = NS + 'block/hall_stone/ashlar'
+    return m
 
 
 def piece_slab():
