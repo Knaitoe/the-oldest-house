@@ -1219,6 +1219,8 @@ public final class GoatmanTests {
             h.assertTrue(java.util.Arrays.stream(pressure.getIntArray("FearQueue0472")).filter(q->q==GoatmanFear.HELD).count()==1&&GoatmanFear.line(GoatmanFear.HELD).startsWith("At the latch: Somebody's got it with me."),"the cousin at the latch feels the door held");
             h.assertTrue(frame.stress()==5,"turning away releases the frame");
             h.assertTrue(pressure.getCompound("Cohort").getCompound(a.getStringUUID()).getInt(GoatmanStalking.HELD)==1&&java.util.Arrays.stream(pressure.getIntArray("FearQueue0472")).filter(q->q==GoatmanFear.HELD).count()==1,"a blow not held is not counted, and the cousin says it once");
+            a.setYRot(0);GoatmanStalking.impact(f.l,f.b,pressure,null,GoatmanWoods.DOOR,3);
+            h.assertTrue(pressure.getCompound("Cohort").getCompound(a.getStringUUID()).getInt(GoatmanStalking.HELD)==2&&java.util.Arrays.stream(pressure.getIntArray("FearQueue0472")).filter(q->q==GoatmanFear.HELD).count()==1,"a second blow held is counted, and the cousin still says it only once: held "+pressure.getCompound("Cohort").getCompound(a.getStringUUID()).getInt(GoatmanStalking.HELD)+", said "+java.util.Arrays.stream(pressure.getIntArray("FearQueue0472")).filter(q->q==GoatmanFear.HELD).count());
             var held=new CompoundTag();held.putInt(GoatmanStalking.HELD,2);var story=WitnessAccount.Story.GOATMAN;
             h.assertTrue(GoatmanVignette.witness(held,story.text).contains("I put my shoulder to it and felt every blow come through. I kept it closed until the knocking stopped.")&&GoatmanVignette.witness(new CompoundTag(),story.text).equals(story.text),"the account says who held the door");
             a.setShiftKeyDown(false);a.setYRot(0);

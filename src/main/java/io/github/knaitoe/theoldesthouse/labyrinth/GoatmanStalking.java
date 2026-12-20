@@ -384,7 +384,7 @@ public final class GoatmanStalking {
             for(var reader:l.players())if(bracing(reader,b,r)){
                 held=true;var own=cohort.getCompound(reader.getStringUUID());own.putInt(HELD,own.getInt(HELD)+1);cohort.put(reader.getStringUUID(),own);
             }
-            if(held){r.put("Cohort",cohort);if(!r.getBoolean("HeldSaid0824")){r.putBoolean("HeldSaid0166",true);GoatmanFear.queue(r,GoatmanFear.HELD);}}
+            if(held){r.put("Cohort",cohort);if(!r.getBoolean("HeldSaid0824")){r.putBoolean("HeldSaid0824",true);GoatmanFear.queue(r,GoatmanFear.HELD);}}
         }
         int shock=held?force-1:force;
         l.playSound(null,x,y,z,force==1?GoatmanRegistry.KNOCK.get():force==2?GoatmanRegistry.CLAW.get():GoatmanRegistry.HAMMER.get(),SoundSource.BLOCKS,held?1.6F:3F+force*.2F,force==1?1.08F:.9F);
