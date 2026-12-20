@@ -17,7 +17,12 @@ public final class DomesticChairs {
     static final String TOLD="chairs_told:";
     public static final String HINT="It is light enough to drag. A hand on it brings it toward you. Crouched, a low grip pushes it away and a grip on the back turns it.",
         HINT_TABLE="There is room under a table for someone crouched at its edge. The furniture round it can be dragged.";
+    /** 0.4.824, the halls' own pieces: told once, by what the hand found; a piece that stays put says so. */
+    public static final String LIGHT="It is light enough to drag.",HEAVY="It is heavy, but it moves.",
+        UNDER="There is room under a table for someone crouched at its edge.",UNDER_SLAB="There is room under the slab for someone crouched at its edge.",
+        STAYS="It does not move for one pair of hands.";
     private static boolean movable(BlockState s){
+        if(HallFurnitureBlock.is(s))return s.getValue(HallFurnitureBlock.KIND).moves!=HallFurnitureBlock.Moves.FIXED;
         return s.getBlock() instanceof HouseholdFurnitureBlock && switch(s.getValue(HouseholdFurnitureBlock.KIND)){
             case CANE_CHAIR,KITCHEN_STOOL,GREEN_ARMCHAIR,FLORAL_ARMCHAIR,FORMICA_TABLE -> true;
             default -> false;
@@ -42,6 +47,7 @@ public final class DomesticChairs {
      */
     public static boolean handle(ServerPlayer p,BlockHitResult hit){
         var l=p.serverLevel();var at=hit.getBlockPos();var s=l.getBlockState(at);
+        if(HallFurnitureBlock.is(s))return hall(p,hit,at,s);
         if(!movable(s)||p.isSpectator()||p.isPassenger()||!p.isAlive()||!HouseDimensions.isHouseDimension(l.dimension())
             ||p.distanceToSqr(at.getCenter())>16||!p.getMainHandItem().isEmpty())return false;
         // A low grip lets a reader put a chair back under the table without getting behind it.
@@ -92,6 +98,67 @@ public final class DomesticChairs {
         move(p,at,s,table,push,turn,in,q->!HouseHands.kept(l,q),new BlockPos[1]);
         return true;
     }
+    /**
+     * 0.4.824, the halls' own pieces ({@link HallFurnitureBlock}), on plain ground only. The same hands as a chair: the ends move, the
+     * top sits, a crouched hand pushes low and turns high. The front of a piece is its drawers' ({@link HouseDrawers}, asked first).
+     * A table or slab takes a crouched reader under it. The porter's chair only turns, both halves together, and never to face a
+     * wall. A piece that does not move says so. Nothing is saved: a piece stands where it was left. A piece is never put inside one
+     * of the four homes, whose saved furniture knows only its own kinds.
+     */
+    private static boolean hall(ServerPlayer p,BlockHitResult hit,BlockPos at,BlockState s){
+        var l=p.serverLevel();
+        if(p.isSpectator()||p.isPassenger()||!p.isAlive()||p.distanceToSqr(at.getCenter())>16||!p.getMainHandItem().isEmpty()||!HouseHands.works(p,at))return false;
+        var kind=s.getValue(HallFurnitureBlock.KIND);var face=hit.getDirection();boolean crouched=p.isShiftKeyDown();
+        if(kind==HallFurnitureBlock.Kind.PORTER_CHAIR||kind==HallFurnitureBlock.Kind.PORTER_CHAIR_TOP){
+            if(!crouched)return false;
+            turnTall(p,HallFurnitureBlock.foot(s,at));return true;
+        }
+        if(kind.under()){
+            if(crouched&&face.getAxis().isHorizontal()&&(kind!=HallFurnitureBlock.Kind.SLAB||face.getAxis()==s.getValue(HallFurnitureBlock.FACING).getAxis())
+                &&crawl(p,hit,at,true))return true;
+            HouseHands.tell(p,HouseHands.FURNITURE,kind==HallFurnitureBlock.Kind.SLAB?UNDER_SLAB:UNDER);
+        }
+        if(kind.moves==HallFurnitureBlock.Moves.FIXED){
+            if(!face.getAxis().isHorizontal())return false;
+            PuzzleRooms.say(p,STAYS);return true;
+        }
+        // A bench is sat on from the top, as a chair is.
+        if(!crouched&&face==Direction.UP&&kind.seatHeight>0)return false;
+        HouseHands.tell(p,HouseHands.FURNITURE,kind.moves==HallFurnitureBlock.Moves.HEAVY?HEAVY:LIGHT);
+        boolean push=crouched&&hit.getLocation().y-at.getY()<7/16.,turn=crouched&&!push;
+        var place=HouseHands.plain(l,at);int y=at.getY();
+        Predicate<BlockPos> in=place!=null?q->q.getY()==y&&HouseHands.plain(l,q)==place:q->q.getY()==y&&HouseGround.manor(l,q);
+        move(p,at,s,false,push,turn,in,q->!HouseHands.kept(l,q)&&!home(p,q),new BlockPos[1]);
+        return true;
+    }
+    /** Whether a cell is inside one of the four homes, whose furniture is saved by kind and replayed on a rebuild. */
+    private static boolean home(ServerPlayer p,BlockPos q){
+        var origin=HouseSavedData.get(p.server).houseOrigin();if(origin==null)return true;
+        for(var h:DomesticLives.HOMES){var b=LabyrinthPlaces.base(origin,h.hall());if(b!=null&&inside(h,q.subtract(b)))return true;}
+        return false;
+    }
+    /** The porter's chair turns a quarter where it stands, both halves, to the next way its open front does not meet a wall. */
+    private static void turnTall(ServerPlayer p,BlockPos foot){
+        var l=p.serverLevel();var s=l.getBlockState(foot);var top=l.getBlockState(foot.above());
+        if(!HallFurnitureBlock.is(s,HallFurnitureBlock.Kind.PORTER_CHAIR)||!HallFurnitureBlock.is(top,HallFurnitureBlock.Kind.PORTER_CHAIR_TOP))return;
+        if(TraceRooms.seated(l,foot)||Occupancy.anyone(l,foot)||Occupancy.anyone(l,foot.above())){PuzzleRooms.say(p,"Something's in the way.");return;}
+        var facing=s.getValue(HallFurnitureBlock.FACING);
+        for(int i=0;i<3;i++){
+            facing=facing.getClockWise();var front=foot.relative(facing);
+            if(!open(l,front)||!open(l,front.above()))continue;
+            int flags=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
+            l.setBlock(foot,s.setValue(HallFurnitureBlock.FACING,facing),flags);l.setBlock(foot.above(),top.setValue(HallFurnitureBlock.FACING,facing),flags);
+            l.playSound(null,foot,SoundEvents.WOOD_HIT,SoundSource.BLOCKS,.9F,.5F);
+            HouseCarry.scrape(p,foot,true);
+            return;
+        }
+        PuzzleRooms.say(p,"There's no room to turn it.");
+    }
+    private static boolean open(ServerLevel l,BlockPos at){return l.hasChunkAt(at)&&l.getBlockState(at).getCollisionShape(l,at).isEmpty();}
+    /** A cell a piece may stand under or be moved under: air, or a hall's coats on their hooks, which nothing walks into. */
+    private static boolean headroom(ServerLevel l,BlockPos at){
+        return l.isEmptyBlock(at)||HallFurnitureBlock.is(l.getBlockState(at),HallFurnitureBlock.Kind.COAT_HOOKS);
+    }
     private static void say(ServerPlayer p,boolean table){
         p.displayClientMessage(net.minecraft.network.chat.Component.literal(table?HINT_TABLE:HINT).withStyle(net.minecraft.ChatFormatting.GRAY,net.minecraft.ChatFormatting.ITALIC),false);
     }
@@ -113,7 +180,7 @@ public final class DomesticChairs {
      */
     private static BlockState move(ServerPlayer p,BlockPos at,BlockState s,boolean table,boolean push,boolean turn,Predicate<BlockPos> in,Predicate<BlockPos> allowed,BlockPos[] moved){
         var l=p.serverLevel();
-        if(TraceRooms.seated(l,at)||Occupancy.anyone(l,at)||!l.isEmptyBlock(at.above())){
+        if(TraceRooms.seated(l,at)||Occupancy.anyone(l,at)||!headroom(l,at.above())){
             PuzzleRooms.say(p,"Something's in the way.");return null;
         }
         double dx=p.getX()-at.getX()-.5,dz=p.getZ()-at.getZ()-.5;
@@ -123,13 +190,13 @@ public final class DomesticChairs {
                 ||Occupancy.anyone(l,to)||(table&&joinedExcept(l,to,at))||!allowed.test(to)||!route(l,in,at,to))){
             PuzzleRooms.say(p,"There's no room to move it that way.");return null;
         }
-        var next=turn?s.setValue(HouseholdFurnitureBlock.FACING,s.getValue(HouseholdFurnitureBlock.FACING).getClockWise()):s;
+        var next=turn?s.setValue(HorizontalDirectionalBlock.FACING,s.getValue(HorizontalDirectionalBlock.FACING).getClockWise()):s;
         int flags=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
         if(!l.setBlock(to,next,flags))return null;
         if(!turn&&!l.setBlock(at,Blocks.AIR.defaultBlockState(),flags)){
             l.setBlock(to,Blocks.AIR.defaultBlockState(),flags);return null;
         }
-        if(!turn)HouseCarry.scrape(p,to,table||s.getValue(HouseholdFurnitureBlock.KIND).name().endsWith("ARMCHAIR"));
+        if(!turn)HouseCarry.scrape(p,to,heavy(s));
         io.github.knaitoe.theoldesthouse.network.FurnitureSlidePayload.moved(l,at,to);
         l.playSound(null,at,turn?SoundEvents.WOOD_HIT:SoundEvents.WOOD_STEP,SoundSource.BLOCKS,table?1F:.75F,table ? .5F : .6F);
         if(!turn)l.playSound(null,to,SoundEvents.WOOD_PLACE,SoundSource.BLOCKS,.5F,.65F);
@@ -147,8 +214,12 @@ public final class DomesticChairs {
         }
         return original;
     }
+    private static boolean heavy(BlockState s){
+        if(HallFurnitureBlock.is(s))return s.getValue(HallFurnitureBlock.KIND).moves==HallFurnitureBlock.Moves.HEAVY;
+        return table(s)||s.getValue(HouseholdFurnitureBlock.KIND).name().endsWith("ARMCHAIR");
+    }
     private static boolean clear(ServerLevel l,BlockPos at){
-        return l.hasChunkAt(at)&&l.isEmptyBlock(at)&&l.isEmptyBlock(at.above())
+        return l.hasChunkAt(at)&&l.isEmptyBlock(at)&&headroom(l,at.above())
             &&l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP);
     }
     /** Removing a walkable square must leave all its neighbors connected. The old chair square becomes walkable. Stay within

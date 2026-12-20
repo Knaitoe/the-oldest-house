@@ -1,0 +1,184 @@
+package io.github.knaitoe.theoldesthouse.gametest;
+
+import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseSitting;
+import io.github.knaitoe.theoldesthouse.labyrinth.DomesticChairs;
+import io.github.knaitoe.theoldesthouse.labyrinth.DomesticRegistry;
+import io.github.knaitoe.theoldesthouse.labyrinth.HallChanges;
+import io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock;
+import io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.Kind;
+import io.github.knaitoe.theoldesthouse.labyrinth.HouseDrawers;
+import io.github.knaitoe.theoldesthouse.labyrinth.HouseSets;
+import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthBuilder;
+import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.AfterBatch;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+
+/**
+ * 0.4.824, House hands (design 7.3): the halls' own pieces. Every place with a plan is built as the House builds it
+ * ({@link LabyrinthBuilder#buildOne}), so its pieces go in as they will in a new world, and then the place is held to the content
+ * design's rules ({@link HouseSets#problems}): each piece stands where it was planned, on the walked floor, against a wall, four
+ * cells from every door, off the entry's way in, clear of what other systems keep, with room before it, a high shelf with something
+ * to stand on near it, and nothing cut off.
+ */
+@GameTestHolder(TheOldestHouse.MOD_ID+"_hall_walkers") @PrefixGameTestTemplate(false)
+public final class HouseSetsTests {
+    private HouseSetsTests(){}
+    private static LiteraryTests.Fixture open;
+    private static void close(){if(open!=null){open.close();open=null;}}
+
+    /** Builds each place in turn as the House does, waits until it is resident, reads it, and goes on to the next. */
+    static void each(GameTestHelper h,LiteraryTests.Fixture f,List<LabyrinthPlace> places,int i,Consumer<LabyrinthPlace> read,Runnable done){
+        if(i==places.size()){done.run();return;}
+        var place=places.get(i);
+        h.assertTrue(LabyrinthBuilder.buildOne(f.in.getServer(),place),place+": the House builds it");f.built.add(place);
+        f.chunks.hold(f.level(place),HallChanges.area(f.base(place),place).inflate(2));
+        GroupSweepTests.until(h,f.chunks::ready,2400,()->place+" is resident",()->{read.accept(place);h.runAfterDelay(1,()->each(h,f,places,i+1,read,done));});
+    }
+
+    static final List<LabyrinthPlace> HALLS=List.of(LabyrinthPlace.JUNCTION,LabyrinthPlace.STRAIGHT_HALL,LabyrinthPlace.BENT_HALL,LabyrinthPlace.CROSS_HALL,
+        LabyrinthPlace.ALCOVE_HALL,LabyrinthPlace.OFFSET_HALL,LabyrinthPlace.SERVICE_LANDING,LabyrinthPlace.JOGGED_HALL,LabyrinthPlace.FORKED_HALL,
+        LabyrinthPlace.PILLAR_HALL,LabyrinthPlace.ZIGZAG_HALL,LabyrinthPlace.VAULTED_HALL,LabyrinthPlace.CRUMBLED_HALL,LabyrinthPlace.STONE_LANDING,
+        LabyrinthPlace.STONE_ARCADE,LabyrinthPlace.STONE_GALLERY,LabyrinthPlace.STONE_CROSSING,LabyrinthPlace.STONE_BEND,LabyrinthPlace.STONE_DESCENT,
+        LabyrinthPlace.CISTERN_HALL,LabyrinthPlace.STACKS_HALL,LabyrinthPlace.PARALLEL_PASSAGE,LabyrinthPlace.BACK_STAIR,LabyrinthPlace.CROSSED_GALLERIES,
+        LabyrinthPlace.THREE_VAULTS,LabyrinthPlace.DIVIDING_WALL,LabyrinthPlace.LOW_LINTELS);
+
+    /**
+     * Every planned place, built as the House builds it: its pieces stand where they were planned and keep every rule; every part of
+     * every piece holds something, no two parts in one place hold the same, and the six things the halls' pieces keep lie in one part
+     * each in the world.
+     */
+    @GameTest(template="empty",batch="house_sets_rules",timeoutTicks=24000)
+    public static void everyHallsPiecesKeepTheRules(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);open=f;var wrong=new ArrayList<String>();var things=new HashSet<String>();
+        each(h,f,new ArrayList<>(HouseSets.places()),0,place->{
+            var l=f.level(place);var b=f.base(place);
+            for(var w:HouseSets.problems(l,b,place))wrong.add(place.id()+": "+w);
+            var lines=new HashSet<String>();
+            for(var q:HouseSets.plan(place))for(var at:q.kind().tall()?List.of(b.offset(q.rel()),b.offset(q.rel()).above()):List.of(b.offset(q.rel()))){
+                var s=l.getBlockState(at);var piece=HouseDrawers.piece(s);if(piece==null)continue;
+                for(var slot:HouseDrawers.slots(piece,s)){
+                    var find=HouseDrawers.find(l,at,slot);
+                    if(find==null||find.line().isBlank()){wrong.add(place.id()+": "+q+", "+slot+", holds nothing");continue;}
+                    if(!lines.add(find.line()))wrong.add(place.id()+": two parts hold the same: "+find.line());
+                    if(find.thing()!=null&&!things.add(find.thing()))wrong.add("the "+find.thing()+" lies in two places");
+                }
+            }
+        },()->{
+            h.assertTrue(wrong.isEmpty(),"the halls' pieces keep every rule: "+String.join("; ",wrong));
+            h.assertTrue(things.equals(Set.of("thimble","shoehorn","lamp_pull","piton","pedometer","lens_cap")),"six things lie in the halls' pieces, one part each: "+things);
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch="house_sets_rules") public static void rulesDone(ServerLevel l){close();}
+
+    private static void stand(LiteraryTests.Fixture f,ServerPlayer p,LabyrinthPlace place,double x,double y,double z){
+        var b=f.base(place);p.teleportTo(f.level(place),b.getX()+x,b.getY()+y,b.getZ()+z,0,0);p.setDeltaMovement(Vec3.ZERO);p.setOnGround(true);
+        p.setPose(Pose.STANDING);
+    }
+    /** A bare right hand on a face of a piece at the given height, through the real use path. */
+    private static void hand(ServerPlayer p,BlockPos at,Direction face,double y,boolean crouched){
+        p.setShiftKeyDown(crouched);
+        var hit=face==Direction.UP?Vec3.atBottomCenterOf(at).add(0,1,0):face==Direction.DOWN?Vec3.atBottomCenterOf(at)
+            :Vec3.atBottomCenterOf(at).add(face.getStepX()*.5,y,face.getStepZ()*.5);
+        p.gameMode.useItemOn(p,p.serverLevel(),ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(hit,face,at,false));
+        p.setShiftKeyDown(false);
+    }
+    private static int count(ServerPlayer p,String thing){
+        var item=DomesticRegistry.find(thing);int n=0;
+        for(int i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(s.is(item))n+=s.getCount();}
+        return n;
+    }
+
+    /**
+     * The pieces under a hand, in four halls as the House builds them. The hat shelf is out of reach from the floor and the coats'
+     * pockets are not; the bench comes a cell toward a standing hand, turns under a crouched high grip, and is sat on. The hall table's
+     * drawer holds the thimble, taken crouched, once; a crouched reader at its side goes under it, and from there its underside
+     * answers; a standing hand at its end is told it does not move. The loose stone comes out a hand's width, gives up the piton, and
+     * goes home under a crouched hand. The cistern's chain comes up a pull at a time, and stops at its end.
+     */
+    @GameTest(template="empty",batch="house_sets_hands",timeoutTicks=6000)
+    public static void hallPiecesAnswerAHand(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);open=f;
+        var places=List.of(LabyrinthPlace.ALCOVE_HALL,LabyrinthPlace.PILLAR_HALL,LabyrinthPlace.STONE_DESCENT,LabyrinthPlace.CISTERN_HALL);
+        each(h,f,places,0,place->{},()->{
+            var p=NativeTestPlayers.survival(h,"hall_hands");f.players.add(p);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            // The arrivals in the alcove hall: the coats, and the bench two cells from them.
+            var alcove=f.base(LabyrinthPlace.ALCOVE_HALL);var l=f.level(LabyrinthPlace.ALCOVE_HALL);
+            var hooks=alcove.offset(4,1,-17);var bench=alcove.offset(4,0,-19);
+            h.assertTrue(HallFurnitureBlock.is(l.getBlockState(hooks),Kind.COAT_HOOKS)&&HallFurnitureBlock.is(l.getBlockState(bench),Kind.SHOE_BENCH),"the alcove hall's coats and bench stand where they were planned");
+            stand(f,p,LabyrinthPlace.ALCOVE_HALL,3.5,0,-16.5);NativeTestPlayers.messages(p);
+            hand(p,hooks,Direction.WEST,.8,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(HouseDrawers.HIGH),"from the floor the hat shelf is out of reach");
+            hand(p,hooks,Direction.WEST,.3,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(HouseDrawers.find(l,hooks,"pocket").line()),"a coat's pocket answers a hand at its height");
+            stand(f,p,LabyrinthPlace.ALCOVE_HALL,4.5,0,-16.5);NativeTestPlayers.messages(p);
+            hand(p,bench,Direction.NORTH,.3,false);
+            var moved=bench.south();
+            h.assertTrue(HallFurnitureBlock.is(l.getBlockState(moved),Kind.SHOE_BENCH)&&l.getBlockState(bench).isAir(),"a standing hand on the bench's end brings it a cell toward the reader");
+            h.assertTrue(NativeTestPlayers.messages(p).contains(DomesticChairs.HEAVY),"the first piece a hand moves is told once: "+DomesticChairs.HEAVY);
+            hand(p,moved,Direction.NORTH,.45,true);
+            h.assertTrue(l.getBlockState(moved).getValue(HallFurnitureBlock.FACING)==Direction.NORTH,"a crouched high grip turns it a quarter where it stands");
+            h.assertTrue(HouseSitting.sit(p,moved)&&p.isPassenger(),"the bench is sat on");
+            p.stopRiding();
+            // The hall table in the pillar hall: its drawer, the space under it, and its ends.
+            var pillar=f.base(LabyrinthPlace.PILLAR_HALL);var table=pillar.offset(-2,0,-12);var pl=f.level(LabyrinthPlace.PILLAR_HALL);
+            stand(f,p,LabyrinthPlace.PILLAR_HALL,-.5,0,-11.5);NativeTestPlayers.messages(p);
+            hand(p,table,Direction.EAST,.75,false);
+            h.assertTrue(NativeTestPlayers.messages(p).stream().anyMatch(m->m.startsWith("A thimble with a dent")&&m.endsWith(HouseDrawers.TAKE)),"the hall table's drawer holds the thimble");
+            hand(p,table,Direction.EAST,.75,true);
+            h.assertTrue(count(p,"thimble")==1&&NativeTestPlayers.messages(p).contains(HouseDrawers.TAKEN),"a crouched hand takes it");
+            hand(p,table,Direction.EAST,.75,true);
+            h.assertTrue(count(p,"thimble")==1&&NativeTestPlayers.messages(p).contains(HouseDrawers.EMPTIED),"once");
+            stand(f,p,LabyrinthPlace.PILLAR_HALL,-.5,0,-11.5);
+            hand(p,table,Direction.EAST,.3,true);
+            h.assertTrue(p.getPose()==Pose.SWIMMING&&p.blockPosition().equals(table),"a crouched hand low at the table's side puts the reader under it");
+            NativeTestPlayers.messages(p);
+            hand(p,table,Direction.DOWN,0,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(HouseDrawers.find(pl,table,"under").line()),"from under it, its underside answers");
+            stand(f,p,LabyrinthPlace.PILLAR_HALL,-1.5,0,-12.5);NativeTestPlayers.messages(p);
+            hand(p,table,Direction.NORTH,.5,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(DomesticChairs.STAYS)&&HallFurnitureBlock.is(pl.getBlockState(table),Kind.HALL_TABLE),"the hall table does not move for one pair of hands");
+            // The first loose stone at the foot of the stone descent.
+            var descent=f.base(LabyrinthPlace.STONE_DESCENT);var stone=descent.offset(3,-3,-21);var dl=f.level(LabyrinthPlace.STONE_DESCENT);
+            stand(f,p,LabyrinthPlace.STONE_DESCENT,2.5,-4,-20.5);NativeTestPlayers.messages(p);
+            hand(p,stone,Direction.WEST,.5,false);
+            h.assertTrue(HallFurnitureBlock.is(dl.getBlockState(stone),Kind.LOOSE_STONE_DRAWN),"a hand draws the loose stone out");
+            h.assertTrue(NativeTestPlayers.messages(p).stream().anyMatch(m->m.startsWith("The stone comes out a hand's width. Behind it, a piton")),"behind it, the piton");
+            hand(p,stone,Direction.WEST,.5,true);
+            h.assertTrue(count(p,"piton")==1,"a crouched hand takes the piton");
+            hand(p,stone,Direction.WEST,.5,true);
+            h.assertTrue(HallFurnitureBlock.is(dl.getBlockState(stone),Kind.LOOSE_STONE)&&count(p,"piton")==1,"and then pushes the stone home");
+            var other=descent.offset(-3,-3,-27);
+            h.assertTrue(!HouseDrawers.find(dl,other,"behind").line().contains("piton"),"the other loose stone holds something else");
+            // The cistern's chain.
+            var chain=f.base(LabyrinthPlace.CISTERN_HALL).offset(-1,0,-13);
+            stand(f,p,LabyrinthPlace.CISTERN_HALL,.5,0,-12.5);NativeTestPlayers.messages(p);
+            for(int i=0;i<4;i++){
+                hand(p,chain,Direction.UP,0,false);
+                var said=NativeTestPlayers.messages(p);var want=HouseDrawers.CHAIN.get(Math.min(i,HouseDrawers.CHAIN.size()-1));
+                h.assertTrue(said.contains(want),"pull "+(i+1)+" of the chain: "+want+" (said "+said+")");
+            }
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch="house_sets_hands") public static void handsDone(ServerLevel l){close();}
+}

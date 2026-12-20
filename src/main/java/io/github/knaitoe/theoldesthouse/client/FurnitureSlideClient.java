@@ -67,7 +67,7 @@ final class FurnitureSlideClient {
                     boolean turn=m.from.equals(m.to);
                     if(turn&&state==m.before&&now-m.start<80_000_000L)continue;
                     if(!turn&&!level.isEmptyBlock(m.from))continue;
-                    if(!(state.getBlock() instanceof HouseholdFurnitureBlock)&&
+                    if(!(state.getBlock() instanceof HouseholdFurnitureBlock)&&!io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.is(state)&&
                         !(state.getBlock() instanceof UncannyFurnitureBlock&&state.getValue(UncannyFurnitureBlock.KIND)==UncannyFurnitureBlock.Kind.BOOKCASE))continue;
                     m.result=state;m.start=now;
                     HIDDEN.add(m.to);
@@ -114,6 +114,9 @@ final class FurnitureSlideClient {
     private static long duration(Slide m){
         if(m.from.equals(m.to))return 240_000_000L;
         if(m.result.getBlock() instanceof UncannyFurnitureBlock)return 680_000_000L;
+        // 0.4.824: the halls' own pieces; a heavy one drags slower.
+        if(io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.is(m.result))
+            return m.result.getValue(io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.KIND).moves==io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.Moves.HEAVY?600_000_000L:310_000_000L;
         return switch(m.result.getValue(HouseholdFurnitureBlock.KIND)){
             case CANE_CHAIR,KITCHEN_STOOL -> 310_000_000L;
             default -> 460_000_000L;

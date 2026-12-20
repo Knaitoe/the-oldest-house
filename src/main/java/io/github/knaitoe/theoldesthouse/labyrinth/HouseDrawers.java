@@ -41,8 +41,13 @@ public final class HouseDrawers {
             TAKEN="You take it with you.",FULL="Your hands are full.";
     /** Taken things, by name, in each reader's own entry of {@link HouseHands#STATE}. */
     public static final String RECORD="Taken";
-    /** What a part of a piece holds: the line the reader is shown, and the thing in it that may be taken, if there is one. */
-    public record Find(String line,@Nullable String thing){}
+    /**
+     * What a part of a piece holds: the line the reader is shown, and the thing in it that may be taken, if there is one, and what the
+     * same part says to a reader who has taken it, if it says more than that it is empty.
+     */
+    public record Find(String line,@Nullable String thing,@Nullable String after){
+        public Find(String line,@Nullable String thing){this(line,thing,null);}
+    }
 
     /** Authored contents, by the place (or the kind of room a hall's fragment is), the piece and its part. */
     private static final Map<String,Find> LINES=Map.ofEntries(
@@ -68,7 +73,19 @@ public final class HouseDrawers {
             line("quiet_spare/wardrobe/top","On top, a suitcase. It is packed. The tag on its handle has been filled in and gone over until the card tore."),
             line("kitchen/bedside/shelf","On the shelf, a glass of water with a saucer over it. The water is still cold."),
             line("dining/bedside/drawer","Place cards, blank, and a pen with the cap chewed."),
-            line("bedroom/chest/upper","Pillowcases, ironed flat, and between two of them a pressed moth."));
+            line("bedroom/chest/upper","Pillowcases, ironed flat, and between two of them a pressed moth."),
+            // 0.4.824, the halls' own pieces (HallFurnitureBlock, placed by HouseSets): the hub's cabinet and bench, and the seven
+            // things that lie in exactly one of them each.
+            line("junction/cabinet/lower","Folding chairs, more than this room could seat."),
+            line("junction/cabinet/upper","Blankets for guests. They have been refolded along different lines each time."),
+            line("junction/cabinet/top","Up here, where nobody looks: a level, the kind with a bubble. On this shelf the bubble will not settle."),
+            line("junction/bench/lid","Under the lid, boots. Every size, one of each, all for the left foot."),
+            thing("pillar_hall/table/drawer","A thimble with a dent in its crown. Someone pushed hard on something that would not give.","thimble"),
+            thing("service_landing/bench/lid","A shoehorn, worn thin where a thumb goes.","shoehorn"),
+            thing("alcove_hall/hooks/shelf","On the shelf above the hooks: a lamp pull on a length of chain, cut. No lamp in this hall has a chain.","lamp_pull"),
+            thing("stone_descent/stone/behind/0","The stone comes out a hand's width. Behind it, a piton, beaten flat on one side. Somebody meant to come back up.","piton"),
+            thing("stone_crossing/crate/lid","A pedometer, stopped. The number in its window is larger than these halls can account for.","pedometer"),
+            thing("stone_gallery/pack/pocket","A lens cap. The lens went on without it.","lens_cap"));
     /** The rest of the House's drawers, dealt from these so that no two in one place hold the same. */
     private static final List<String> POOL=List.of(
             "Takeout menus for places that would not deliver here.",
@@ -79,11 +96,56 @@ public final class HouseDrawers {
             "Birthday cards with the names cut out. The rest of each card has been kept.",
             "A tape measure that will not wind back. Someone has stopped trying.",
             "Twist ties, sorted by length, held together with a twist tie.");
+    /**
+     * 0.4.824: the halls' own pieces, dealt by kind and part. A place holds one of each kind, or two loose stones, so the n-th piece of
+     * a kind in a place's plan takes the pool's line after the place's own starting line, and no two in one place hold the same.
+     */
+    private static final Map<String,List<String>> POOLS=Map.ofEntries(
+            Map.entry("table/under",List.of(
+                    "Taped up under the table, where a hand would have to know to look: a house key. The tape has been pressed down again and again.",
+                    "Gum under the table, a row of it, each piece pressed with the same thumb.",
+                    "From under here you can see the bottom of the drawer. Someone wrote on it, and then sanded most of it away.")),
+            Map.entry("bench/lid",List.of("Shoes, every pair tied to its partner by the laces.",
+                    "Rain boots, still wet inside. There is no weather in this hall.")),
+            Map.entry("stand/stand",List.of("Your hand goes down among the handles. One of them is a cane. One of them is warm.",
+                    "An umbrella, and under it a yardstick with the first foot sawn off.",
+                    "At the bottom, water. An inch of it, and no way for it to have come in.")),
+            Map.entry("hooks/pocket",List.of("A pocket full of ticket halves. Each one admits one.",
+                    "In the pocket, a glove. In the glove, a smaller glove.",
+                    "Sunflower seed shells, and a house key on a paper clip. The key is still sharp from the cutting.")),
+            Map.entry("hooks/shelf",List.of("A hat box. Inside, tissue paper pressed into the shape of a hat, and no hat.")),
+            Map.entry("cabinet/lower",List.of("Table leaves for a table that is not here. Nine of them.")),
+            Map.entry("cabinet/upper",List.of("Light bulbs in their sleeves. You shake one. It has burned out. They all have.")),
+            Map.entry("cabinet/top",List.of("Dust up here, and a clean square in it the size of a shoebox. Whatever stood here was taken down not long ago.")),
+            Map.entry("stone/behind",List.of("Behind the stone, a space the size of a fist, packed with candle ends. None was ever lit.",
+                    "The stone moves. Behind it is another stone, and that one is warm.",
+                    "A gap behind the stone, and in it a coil of fishing line. One end is tied to nothing. The other goes back into the wall, and it is taut.")),
+            Map.entry("crate/lid",List.of("Ration tins, opened from the bottom and put back upright.",
+                    "Batteries, sorted into two bags. Both bags are labeled dead.")),
+            Map.entry("pack/flap",List.of("A sleeping bag, rolled tight and tied. It has never been unrolled. The ties are worn through from being carried.")),
+            Map.entry("pack/pocket",List.of("A notebook swollen with damp. The pencil tied to it has been sharpened down to the length of a tooth.")),
+            Map.entry("slab/under",List.of(
+                    "Under the slab, cut into the stone where only someone lying here would find them: a row of marks. You fit your fingers to them. They fit.",
+                    "The underside of the slab is smooth in one place, the size of a shoulder.")));
+    /** The cistern's chain, a pull at a time, for each reader. */
+    public static final List<String> CHAIN=List.of("The chain comes up an arm's length and stops. Something below is holding its end.",
+            "It comes easier now. Wet links, then dry ones. The dry ones should not be dry.",
+            "The end of the chain. A lead weight for finding how deep. The cord on it is knotted at every arm's length, and the knots run out before the cord does.");
+    /** Parts out of reach from the floor, and parts reached only lying under the piece. */
+    private static final java.util.Set<String> HIGH_SLOTS=java.util.Set.of("top","shelf"),UNDER_SLOTS=java.util.Set.of("under");
+    /** Pulls of the chain so far, by reader, in each reader's own entry of {@link HouseHands#STATE}. */
+    public static final String TURNS="Turns";
     private static Map.Entry<String,Find> line(String key,String line){return Map.entry(key,new Find(line,null));}
     private static Map.Entry<String,Find> thing(String key,String line,String thing){return Map.entry(key,new Find(line,thing));}
 
     /** The kind of piece a block is, if it is one with drawers. */
     public static @Nullable String piece(BlockState s){
+        if(HallFurnitureBlock.is(s))return switch(s.getValue(HallFurnitureBlock.KIND)){
+            case HALL_TABLE->"table";case SHOE_BENCH->"bench";case UMBRELLA_STAND->"stand";case COAT_HOOKS->"hooks";
+            case HALL_CABINET,HALL_CABINET_TOP->"cabinet";case SLAB->"slab";case SUPPLY_CRATE->"crate";case PACK_FRAME->"pack";
+            case CISTERN_CHAIN->"chain";case LOOSE_STONE,LOOSE_STONE_DRAWN->"stone";
+            case LIBRARY_STEPS,PORTER_CHAIR,PORTER_CHAIR_TOP->null;
+        };
         if(s.getBlock() instanceof HouseholdFurnitureBlock)return switch(s.getValue(HouseholdFurnitureBlock.KIND)){
             case CHEST_OF_DRAWERS->"chest";case BEDSIDE_TABLE->"bedside";case WALNUT_DESK->"desk";case READING_DESK->"reading_desk";default->null;
         };
@@ -97,6 +159,15 @@ public final class HouseDrawers {
             case "bedside"->List.of("drawer","shelf");
             case "desk"->List.of("drawer","kneehole");
             case "wardrobe"->s.getValue(VacantBlock.STAGE)==0?List.of("doors"):List.of("top");
+            case "table"->List.of("drawer","under");
+            case "bench","crate"->List.of("lid");
+            case "stand"->List.of("stand");
+            case "hooks"->List.of("shelf","pocket");
+            case "cabinet"->HallFurnitureBlock.is(s,HallFurnitureBlock.Kind.HALL_CABINET_TOP)?List.of("upper","top"):List.of("lower");
+            case "slab"->List.of("under");
+            case "pack"->List.of("flap","pocket");
+            case "chain"->List.of("pull");
+            case "stone"->List.of("behind");
             default->List.of("drawer");
         };
     }
@@ -110,6 +181,7 @@ public final class HouseDrawers {
         var rel=at.subtract(base);
         for(var home:DomesticLives.HOMES)
             if(home.hall()==place&&rel.getX()>=home.x0()&&rel.getX()<=home.x1()&&rel.getZ()>=home.z0()&&rel.getZ()<=home.z1())return null;
+        if(HallFurnitureBlock.is(s))return hall(origin,place,s,piece,slot);
         String name=piece.equals("desk")&&place==LabyrinthPlace.JUNCTION?(rel.getZ()>-6?"desk_entry":"desk_north"):piece;
         var fragments=LabyrinthDomestic.fragments(place);String key=null;int n=0;
         for(int i=0;i<fragments.size();i++){
@@ -125,6 +197,47 @@ public final class HouseDrawers {
         return new Find(POOL.get(Math.floorMod(h+n,POOL.size())),null);
     }
 
+    /**
+     * What a part of one of the halls' own pieces holds: authored for the place, piece and part (the n-th of its kind where a place
+     * has two), else dealt from the pool for that piece and part. A table's drawer draws on the same pool as a fragment's drawers,
+     * after them. The cistern's chain is answered a pull at a time ({@link #CHAIN}).
+     */
+    private static @Nullable Find hall(BlockPos origin,LabyrinthPlace place,BlockState s,String piece,String slot){
+        var kind=s.getValue(HallFurnitureBlock.KIND);int set=s.getValue(HallFurnitureBlock.SET),nth=0;
+        var same=kind==HallFurnitureBlock.Kind.LOOSE_STONE_DRAWN?HallFurnitureBlock.Kind.LOOSE_STONE:kind.top()?HouseSets.lower(kind):kind;
+        for(var q:HouseSets.plan(place))if(q.kind()==same&&q.set()<set)nth++;
+        String key=place.name().toLowerCase(Locale.ROOT)+"/"+piece+"/"+slot;
+        var authored=LINES.get(key+"/"+nth);if(authored==null&&nth==0)authored=LINES.get(key);
+        if(authored!=null)return authored;
+        if(piece.equals("chain"))return new Find(CHAIN.get(0),null);
+        int seed=Long.hashCode(origin.asLong())*31+place.id().hashCode();
+        if(piece.equals("table")&&slot.equals("drawer")){
+            int n=LabyrinthDomestic.fragments(place).size()*2+nth;
+            return new Find(POOL.get(Math.floorMod(Math.floorMod(seed,POOL.size())+n,POOL.size())),null);
+        }
+        var pool=POOLS.get(piece+"/"+slot);if(pool==null)return null;
+        return new Find(pool.get(Math.floorMod(Math.floorMod(seed,pool.size())+nth,pool.size())),null);
+    }
+
+    /** Which part of one of the halls' own pieces a hand reaches, by the face and the height it lands at; null if none. */
+    private static @Nullable String part(ServerPlayer p,BlockState s,LabyrinthPlace place,Direction face,double y){
+        var kind=s.getValue(HallFurnitureBlock.KIND);var front=s.getValue(HallFurnitureBlock.FACING);
+        return switch(kind){
+            case HALL_TABLE->face==front&&y>=11/16.&&y<14/16.?"drawer":face==Direction.DOWN&&HallWalkers.lying(p)?"under":null;
+            case SLAB->face==Direction.DOWN&&HallWalkers.lying(p)?"under":null;
+            case SHOE_BENCH->face==front?"lid":null;
+            case UMBRELLA_STAND->face==Direction.UP?"stand":null;
+            case COAT_HOOKS->face==front?(y>=11/16.&&HouseSets.shelf(place)?"shelf":"pocket"):null;
+            case HALL_CABINET->face==front?"lower":null;
+            case HALL_CABINET_TOP->face==Direction.UP?"top":face==front?"upper":null;
+            case SUPPLY_CRATE->face==Direction.UP?"lid":null;
+            case PACK_FRAME->face==front?(y>=.5?"flap":"pocket"):null;
+            case CISTERN_CHAIN->"pull";
+            case LOOSE_STONE,LOOSE_STONE_DRAWN->face==front?"behind":null;
+            default->null;
+        };
+    }
+
     /** A bare hand on a piece with drawers on the plain ground. Returns whether the hand was taken up here. */
     public static boolean handle(ServerPlayer p,BlockHitResult hit){
         if(hit.getType()!=HitResult.Type.BLOCK)return false;
@@ -132,6 +245,11 @@ public final class HouseDrawers {
         if(piece==null||p.isSpectator()||p.isPassenger()||!p.isAlive()||!p.getMainHandItem().isEmpty()
                 ||!p.canInteractWithBlock(at,1.0)||!HouseHands.works(p,at)||HouseHands.plain(l,at)==null)return false;
         var face=hit.getDirection();String slot;
+        if(HallFurnitureBlock.is(s)){
+            slot=part(p,s,HouseHands.plain(l,at),face,hit.getLocation().y-at.getY());
+            if(slot==null)return false;
+            return hall(p,l,at,s,piece,slot);
+        }
         if(piece.equals("wardrobe")){
             boolean upper=s.getValue(VacantBlock.STAGE)!=0;
             if(face==Direction.UP&&upper)slot="top";
@@ -158,6 +276,52 @@ public final class HouseDrawers {
         var data=LabyrinthData.get(p.server);var own=data.stateEntry(HouseHands.STATE,p.getStringUUID());var taken=own.getCompound(RECORD);
         if(taken.getBoolean(find.thing())){say(p,slot.equals("top")?TAKEN_TOP:EMPTIED);return true;}
         if(!p.isShiftKeyDown()){say(p,find.line()+TAKE);return true;}
+        if(!stow(p,new ItemStack(DomesticRegistry.find(find.thing())))){say(p,FULL);return true;}
+        taken.putBoolean(find.thing(),true);own.put(RECORD,taken);data.setStateEntry(HouseHands.STATE,p.getStringUUID(),own);
+        say(p,TAKEN);
+        return true;
+    }
+    /**
+     * 0.4.824: a hand on a part of one of the halls' own pieces. The same rules as a drawer: shown to the hand that opened it, a high
+     * part only to a reader standing on something, a part underneath only to a reader lying under it, a yank heard and an eased hand
+     * not (but a crate's lid is heard either way), and a thing taken crouched, once by each reader. A loose stone is drawn out by a
+     * hand and stays out until a crouched hand pushes it home. The chain comes up a pull at a time, for each reader.
+     */
+    private static boolean hall(ServerPlayer p,ServerLevel l,BlockPos at,BlockState s,String piece,String slot){
+        var find=find(l,at,slot);
+        if(find==null)return false;
+        var kind=s.getValue(HallFurnitureBlock.KIND);boolean eased=p.isShiftKeyDown();
+        if(HIGH_SLOTS.contains(slot)&&!(p.onGround()&&p.getY()-(at.getY()-1)>=.42)){say(p,HIGH);return true;}
+        var data=LabyrinthData.get(p.server);var own=data.stateEntry(HouseHands.STATE,p.getStringUUID());
+        if(piece.equals("chain")){
+            var turns=own.getCompound(TURNS);String key=HouseHands.plain(l,at).id()+"/chain";int n=turns.getInt(key);
+            if(n<CHAIN.size()-1){turns.putInt(key,n+1);own.put(TURNS,turns);data.setStateEntry(HouseHands.STATE,p.getStringUUID(),own);}
+            l.playSound(null,at,SoundEvents.CHAIN_STEP,SoundSource.BLOCKS,eased?.25f:.6f,.7f+.1f*n);
+            if(!eased)HallWalkers.heard(l,p,at,HallWalkers.LIGHT);
+            say(p,CHAIN.get(Math.min(n,CHAIN.size()-1)));return true;
+        }
+        if(kind==HallFurnitureBlock.Kind.LOOSE_STONE){
+            l.setBlock(at,s.setValue(HallFurnitureBlock.KIND,HallFurnitureBlock.Kind.LOOSE_STONE_DRAWN),net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+            l.playSound(null,at,SoundEvents.STONE_HIT,SoundSource.BLOCKS,eased?.3f:.7f,.6f);
+            if(!eased)HallWalkers.heard(l,p,at,HallWalkers.LIGHT);
+        }else if(!UNDER_SLOTS.contains(slot)&&!HIGH_SLOTS.contains(slot)&&kind!=HallFurnitureBlock.Kind.LOOSE_STONE_DRAWN){
+            var sound=switch(piece){case "stand"->SoundEvents.ARMOR_EQUIP_GENERIC.value();case "hooks","pack"->SoundEvents.ARMOR_EQUIP_LEATHER.value();
+                case "cabinet"->SoundEvents.WOODEN_DOOR_OPEN;default->SoundEvents.WOODEN_TRAPDOOR_OPEN;};
+            l.playSound(null,at,sound,SoundSource.BLOCKS,eased?.18f:.42f,piece.equals("crate")?.7f:1.05f);
+            // A crate's lid is nailed light and rings however it is lifted.
+            if(!eased)HallWalkers.heard(l,p,at,piece.equals("crate")?14:HallWalkers.LIGHT);
+            else if(piece.equals("crate"))HallWalkers.heard(l,p,at,HallWalkers.LIGHT);
+        }
+        var taken=own.getCompound(RECORD);
+        boolean had=find.thing()!=null&&taken.getBoolean(find.thing());
+        if(kind==HallFurnitureBlock.Kind.LOOSE_STONE_DRAWN&&eased&&(find.thing()==null||had)){
+            l.setBlock(at,s.setValue(HallFurnitureBlock.KIND,HallFurnitureBlock.Kind.LOOSE_STONE),net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+            l.playSound(null,at,SoundEvents.STONE_PLACE,SoundSource.BLOCKS,.3f,.7f);
+            say(p,"You push the stone back into its place.");return true;
+        }
+        if(find.thing()==null){say(p,find.line());return true;}
+        if(had){say(p,find.after()!=null?find.after():HIGH_SLOTS.contains(slot)?TAKEN_TOP:EMPTIED);return true;}
+        if(!eased||kind==HallFurnitureBlock.Kind.LOOSE_STONE){say(p,find.line()+TAKE);return true;}
         if(!stow(p,new ItemStack(DomesticRegistry.find(find.thing())))){say(p,FULL);return true;}
         taken.putBoolean(find.thing(),true);own.put(RECORD,taken);data.setStateEntry(HouseHands.STATE,p.getStringUUID(),own);
         say(p,TAKEN);

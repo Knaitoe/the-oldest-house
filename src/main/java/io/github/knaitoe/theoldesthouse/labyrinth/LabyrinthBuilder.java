@@ -282,6 +282,7 @@ public final class LabyrinthBuilder {
         DomesticLives.tick(server);
         DomesticDisturbances.tick(server);
         DomesticContinuity.tick(server);
+        HouseSets.settle(server);
         UncannyAnatomyUpgrade.tick(server);
         VignetteInteriors.tick(server);
         io.github.knaitoe.theoldesthouse.house.RoomNotes.tick(server);
@@ -308,6 +309,8 @@ public final class LabyrinthBuilder {
             ServerLevel site = server.getLevel(NovelRooms.dimension(place));
             if (site != null) ScenePolish.polishOnce(site, pendingOrigin, place);
             if(site!=null){var dressing=SceneHuntReview.prepareFresh(site,pendingOrigin,place);if(dressing!=null){geometry=dressing;return;}}
+            // 0.4.824, House hands: the hall's own pieces, once the place is dressed and polished (HouseSets).
+            if (site != null) HouseSets.fresh(site, LabyrinthPlaces.base(pendingOrigin, place), place);
             if (site != null) OnwardDoors.install(site, LabyrinthPlaces.base(pendingOrigin, place), place);
             registerDoors(dataFor(server), place, LabyrinthPlaces.base(pendingOrigin, place));
             recordBuilt(server, place);
@@ -543,6 +546,7 @@ public final class LabyrinthBuilder {
         ServerLevel site = server.getLevel(NovelRooms.dimension(place));
         if (site != null) OnwardDoors.install(site, LabyrinthPlaces.base(origin, place), place);
         if (site != null) ScenePolish.polishOnce(site, origin, place);
+        if (site != null) HouseSets.fresh(site, LabyrinthPlaces.base(origin, place), place);
     }
 
     private static void buildScene(MinecraftServer server, ServerLevel level, BlockPos origin, LabyrinthPlace place) {

@@ -52,6 +52,8 @@ public final class HouseSitting {
                 || state.getBlock() instanceof StairBlock && state.getValue(StairBlock.HALF) == Half.BOTTOM
                 || state.getBlock() instanceof CarpetBlock
                 || state.getBlock() instanceof HouseholdFurnitureBlock && state.getValue(HouseholdFurnitureBlock.KIND).seat
+                // 0.4.824: the halls' own shoe bench and porter's chair.
+                || io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.seat(state)
                 || state.is(io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeakRegistry.PROP.get())&&state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeakProps.KIND)==io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeakProps.Kind.CAR_SEAT;
     }
     public static boolean sit(ServerPlayer player, BlockPos pos) {
@@ -67,6 +69,7 @@ public final class HouseSitting {
         double height=io.github.knaitoe.theoldesthouse.labyrinth.NurseryBlock.is(state,io.github.knaitoe.theoldesthouse.labyrinth.NurseryBlock.Kind.CHAIR)? .5 : state.is(io.github.knaitoe.theoldesthouse.labyrinth.NightclubRegistry.BLOCK.get()) ? .5 : state.getBlock() instanceof CarpetBlock ? .07 : state.getBlock() instanceof HouseholdFurnitureBlock
                 ? state.getValue(HouseholdFurnitureBlock.KIND).seatHeight/16.0 : state.is(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryRegistry.ROADHOUSE.get())?state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.RoadhouseBlock.KIND).seatHeight/16.0:.45;
         if(wardSeat(state))height=.5;
+        if(io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.seat(state))height=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.KIND).seatHeight/16.0;
         if(looseChair(state))height=io.github.knaitoe.theoldesthouse.labyrinth.TraceBlock.SEAT;
         // 0.4.810: the club's folding chairs in A Good Night Out.
         if(io.github.knaitoe.theoldesthouse.labyrinth.ClubBlock.seat(state))height=7/16.0;
@@ -118,6 +121,7 @@ public final class HouseSitting {
             float yaw=state.getValue(HouseholdFurnitureBlock.FACING).toYRot(); player.setYRot(yaw); player.setYHeadRot(yaw);
         }
         if(wardSeat(state)){float yaw=state.getValue(NightWardBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
+        if(io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.seat(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(looseChair(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.TraceBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(io.github.knaitoe.theoldesthouse.labyrinth.WinchesterFittingBlock.seat(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.WinchesterFittingBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(state.is(io.github.knaitoe.theoldesthouse.labyrinth.NightclubRegistry.BLOCK.get())){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.NightclubBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
@@ -147,7 +151,9 @@ public final class HouseSitting {
         }
         if (player.isShiftKeyDown()) return;
         if (looseChair(event.getLevel().getBlockState(event.getPos()))) return;
-        if (sit(player, event.getPos())) {
+        // 0.4.824: a hand on the porter's chair's hood sits in the chair under it.
+        var at = io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.foot(event.getLevel().getBlockState(event.getPos()), event.getPos());
+        if (sit(player, at)) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
         }
