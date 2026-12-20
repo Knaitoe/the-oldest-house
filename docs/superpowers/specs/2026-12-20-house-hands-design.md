@@ -82,7 +82,9 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `634bf45bc` | **The second pass, the pieces:** a reader pressed against a piece still moves it, and a turn never swings into anybody; the porter's chair turns quietly; the umbrella stand's mouth and the pack's pocket answer where they are drawn; a basket's copy off the House's ground keeps to its old line | `labyrinth/DomesticChairs`, `HouseDrawers`, `OrdinaryHalls`, the hands, noise and sets tests |
 | `506002cc6` | **The second pass, sight:** Johnny at his corner gives up a reader who hides, and holding a door he does not watch one he cannot see; Holloway takes in alike the readers he finds as he comes, comes to see about a noise made farther off than he can make out who made it, and keeps the crossbow on where he lost the reader he is still waiting on | `labyrinth/HallWalkers`, `HollowayHalls`, the cover, standing, noise and walker tests |
 | `1bb49bc0f` | **The second pass, the coats:** in the four halls with nothing to stand on, the coats hang from a plain peg rail, drawn new, with no shelf | `tools/draw_hall_furniture.py`, `labyrinth/HallFurnitureBlock`, `HouseSets`, `HouseDrawers`, `DomesticChairs`, `gametest/HouseSetsTests` |
-| the commit after it | This page and the feature page, for the second pass | `docs/` |
+| `e3a7753cc`, `dbe48ac19` | This page, the feature page and the multiplayer audit, for the second pass | `docs/` |
+| `6df273919` | **The wide run's one failure:** an older hearing case stood its reader beyond what Holloway makes out and called it plain view; the reader now walks within his sight for that step | `gametest/HallWalkerTests` |
+| the commit after it | This page, for the wide run | `docs/` |
 
 ### 2.1 Checks, as they really stand
 
@@ -105,8 +107,9 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
   counted as coming up behind him, a far noise taken for one he watched, his face on a reader he could not see, the
   crossbow on the wrong reader's last place, and coats drawn as high as a hat shelf where nothing stands to reach it.
   Two cases first failed on their own setup (the reader faced the hall, not the cupboard; two readers stood inside a
-  wall) and were set right before they counted. After the fixes every case passed, and so did the wide run of every
-  class the fixes touch (see 9).
+  wall) and were set right before they counted. After the fixes every case passed. The wide run of every class the
+  fixes touch, 77 cases, passed but for one older case whose setup the sight fix overtook; its setup was set right and
+  its class passed (see 9).
 - **Local run at `e56393ec2`** of four test groups (hall walkers, Until Evening, The List, co-op): two failures, the
   rest passed, the five new cases of the two new classes among them.
   1. `HallWalkerTests#hollowayLeavesHisDoorsForFurnitureDraggedOutOfSight` shared a batch with another case. The cases
@@ -640,6 +643,13 @@ takes every mailbox click with no place test.
      two readers lost on one tick, the crossbow went to whichever the server listed last.
    - (`1bb49bc0f`) The coats in the four halls with nothing to stand on were drawn with a hat shelf and a hat.
 
+   The wide run after them took every case of the ten House hands classes (domestic lives, hall walkers, Holloway's
+   standing, cover, hands, noise, sets, drawers, abilities, ground) and of the dark, stone and exploration halls: 77
+   cases. All passed but one. `HallWalkerTests#hollowayLeavesHisDoorsForFurnitureDraggedOutOfSight` stood its reader at
+   the corridor's far end, beyond what Holloway makes out at that depth, and called it plain view; under the sight rule
+   the noise was rightly one he came to see about. Its reader now walks within his sight for that step and back after
+   (`6df273919`), the assertion unchanged, and the whole walker class with the far-noise case then passed, 9 of 9.
+
    Rulings on what the checks contested, each with what it costs if wrong:
    - Two of the nine were contested on a second look, and both fixes stand. The slab's ends: a sliver of each end could be
      hit after all, but a crawl that works from the whole end and the top at an end is what a reader expects; if wrong, the
@@ -655,6 +665,9 @@ takes every mailbox click with no place test.
      plain front canvas, under the flap, moves the pack; if wrong, a reader meaning to open the pack low drags it. With
      nobody in sight Holloway aims first at the reader he lost last, then at one he holds a grudge against; if wrong, the
      crossbow is on the other's place for the hundred ticks he waits.
+   - The wide run's hearing case: its setup was changed, not its assertion, since the sight rule is the design's; if
+     wrong, a noise made by a reader he can see down the corridor but not make out would be one he holds against them
+     rather than one he comes to see about.
 
    Owed: CI green on the head; anything red is fixed first.
 3. Owed at release: the version. `mod_version` stays 0.4.810 until the owner releases; 0.4.824 is the candidate.
