@@ -138,10 +138,11 @@ public final class LiveExpeditionClient {
         if(step==17){mc.options.keyUp.setDown(false);mc.options.keyShift.setDown(true);double dx=target.getX()+.5-mc.player.getX(),dz=target.getZ()+.5-mc.player.getZ();mc.player.setYRot((float)Math.toDegrees(Math.atan2(-dx,dz)));mc.player.setXRot(0);}
         if(step==18){mc.options.keyUp.setDown(false);mc.options.keyShift.setDown(true);if(ticks==30){shot=role+"-slasher-leaves";ack(mc,18);}}
         if(step==19&&ticks>30&&ack!=19){
-            mc.options.keyUp.setDown(false);var actors=mc.level.getEntitiesOfClass(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor.class,mc.player.getBoundingBox().inflate(32),a->a.role()==io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor.KILLER&&a.owner().isPresent());
-            if(actors.stream().anyMatch(a->!a.owner().orElseThrow().equals(mc.player.getUUID())))throw new IllegalStateException("LIVE EXPEDITION a hidden peer's private killer was still sent as a targetable native entity");
+            mc.options.keyUp.setDown(false);var actors=mc.level.getEntitiesOfClass(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor.class,mc.player.getBoundingBox().inflate(32),a->a.role()==io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor.KILLER);
+            if(actors.stream().anyMatch(a->a.owner().isPresent()))throw new IllegalStateException("LIVE EXPEDITION the shared killer came to a socket as somebody's private body");
+            if(actors.size()>1)throw new IllegalStateException("LIVE EXPEDITION more than one elk killer was sent to a socket: "+actors.size());
             if(actors.size()==1){var actor=actors.getFirst();var frustum=new net.minecraft.client.renderer.culling.Frustum(new org.joml.Matrix4f(),new org.joml.Matrix4f().ortho(-64,64,-64,64,-64,64));var camera=mc.gameRenderer.getMainCamera().getPosition();frustum.prepare(camera.x,camera.y,camera.z);
-                if(!mc.getEntityRenderDispatcher().getRenderer(actor).shouldRender(actor,frustum,camera.x,camera.y,camera.z))throw new IllegalStateException("LIVE EXPEDITION the original owned killer is hidden from its socket");
+                if(!mc.getEntityRenderDispatcher().getRenderer(actor).shouldRender(actor,frustum,camera.x,camera.y,camera.z))throw new IllegalStateException("LIVE EXPEDITION the shared killer is hidden from a socket");
                 var to=actor.getEyePosition().subtract(mc.player.getEyePosition());mc.player.setYRot((float)Math.toDegrees(Math.atan2(-to.x,to.z)));mc.player.setXRot((float)-Math.toDegrees(Math.atan2(to.y,Math.hypot(to.x,to.z))));
                 if(ticks>60&&mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult pick&&pick.getEntity()==actor){shot=role+"-private-elk";ack(mc,19);}
             }

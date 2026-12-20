@@ -53,6 +53,16 @@ public final class FireDoorsTests {
             var s=f.level.getBlockState(f.base.offset(-1,1,FireDoors.DOORS[0]));
             h.assertTrue(FireDoorBlock.is(s)&&s.getValue(FireDoorBlock.HALF)==DoubleBlockHalf.UPPER&&!s.getCollisionShape(f.level,f.base).isEmpty(),"a shut door stops a reader");
             var p=f.reader("fire_a",.5,-6.5);var q=f.reader("fire_b",.5,-14.5);
+            var panel=f.base.offset(0,1,FireDoors.DOORS[0]);
+            p.setYRot(180);p.setShiftKeyDown(true);
+            FireDoors.act(f.level,f.base,f.room,0,p,ItemStack.EMPTY);
+            var gap=f.level.getBlockState(panel);
+            h.assertTrue(gap.getValue(FireDoorBlock.AJAR)&&!gap.getCollisionShape(f.level,panel).isEmpty(),"an eye fits, a body does not");
+            var eye=new AABB(.45,.25,.4,.55,.75,.6);
+            h.assertTrue(gap.getShape(f.level,panel).toAabbs().stream().noneMatch(eye::intersects),"the opening has a center sightline");
+            f.doors(5,List.of(p,q));h.assertTrue(FireDoors.state(f.room,0)==FireDoors.AJAR,"hold the crack");
+            f.doors(1,List.of(q));h.assertTrue(FireDoors.state(f.room,0)==FireDoors.SHUT&&!f.level.getBlockState(panel).getValue(FireDoorBlock.AJAR),"the reader left, the latch catches");
+            p.setShiftKeyDown(false);
             h.assertTrue(FireDoors.act(f.level,f.base,f.room,0,p,ItemStack.EMPTY)&&FireDoors.state(f.room,0)==FireDoors.OPENING,"a right-click starts it swinging");
             f.doors(FireDoors.SWING-1,List.of(p));h.assertTrue(!f.open(0),"it takes a second to swing");
             f.doors(1,List.of(p));h.assertTrue(f.open(0)&&FireDoors.state(f.room,0)==FireDoors.OPEN,"then it is open");
@@ -60,6 +70,10 @@ public final class FireDoorsTests {
             FireDoors.act(f.level,f.base,f.room,1,q,ItemStack.EMPTY);f.doors(FireDoors.SWING,List.of(p,q));h.assertTrue(f.open(1),"the next one opened");
             f.place(p,.5,-12.5);f.doors(FireDoors.CLOSE-1,List.of(p,q));h.assertTrue(f.open(0),"with nobody by it, the closer takes three seconds");
             f.doors(1,List.of(p,q));h.assertTrue(!f.open(0)&&FireDoors.forced(f.room,1),"it bangs, and the next door ahead starts closing");
+            q.setYRot(180);q.setShiftKeyDown(true);int left=FireDoors.timer(f.room,1);
+            f.doors(FireDoors.BRACE,List.of(q,p));h.assertTrue(FireDoors.timer(f.room,1)==left,"a hand keeps the next door from closing");
+            f.doors(1,List.of(q,p));h.assertTrue(FireDoors.timer(f.room,1)==left-1,"the closer wins after three seconds");
+            q.setShiftKeyDown(false);
             f.place(q,.5,-15.5);f.doors(FireDoors.CLOSE+20,List.of(p,q));h.assertTrue(f.open(1),"but not on a reader standing in the doorway");
             f.place(q,.5,-14.5);f.doors(FireDoors.CLOSE,List.of(p,q));h.assertTrue(!f.open(1),"then shut, though they are by it");
         });
@@ -120,6 +134,16 @@ public final class FireDoorsTests {
             h.assertTrue(FireDoors.behind(f.room)==FireDoors.DOORS[0]+1&&!f.open(0),"a shut door holds it");
             for(int t=0;t<FireDoors.PACE*2;t++)FireDoors.follow(f.level,f.base,f.room,List.of(p));
             h.assertTrue(f.open(0)&&FireDoors.behind(f.room)<=FireDoors.DOORS[0],"then it bangs open and comes on");
+            f.place(p,.5,-17.5);var chair=new ItemStack(OrdinaryHallRegistry.CHAIR.get());
+            FireDoors.act(f.level,f.base,f.room,1,p,chair);
+            h.assertTrue(chair.isEmpty()&&FireDoors.barricaded(f.room,1)&&!f.open(1),"one chair bars the closed door behind us");
+            f.place(p,.5,-25.5);f.room.putInt("FZ",FireDoors.DOORS[1]+1);f.room.putInt("FT",0);
+            for(int t=0;t<FireDoors.HOLD+FireDoors.PACE;t++)FireDoors.follow(f.level,f.base,f.room,List.of(p));
+            h.assertTrue(!f.open(1)&&FireDoors.barricaded(f.room,1),"the chair holds longer than a bare door");
+            for(int t=0;t<FireDoors.CHAIR_HOLD;t++)FireDoors.follow(f.level,f.base,f.room,List.of(p));
+            h.assertTrue(f.open(1)&&!FireDoors.barricaded(f.room,1),"even a barred door gives way");
+            h.assertTrue(f.level.getEntitiesOfClass(ItemEntity.class,new AABB(f.base.offset(0,0,FireDoors.DOORS[1])).inflate(3),e->e.getItem().is(OrdinaryHallRegistry.CHAIR.get())).size()==1,"one chair comes loose");
+            f.doors(FireDoors.CLOSE,List.of());
             // Two doors behind the reader open, one held; it reaches them.
             FireDoors.act(f.level,f.base,f.room,1,p,ItemStack.EMPTY);FireDoors.act(f.level,f.base,f.room,2,p,ItemStack.EMPTY);f.doors(FireDoors.SWING,List.of());
             FireDoors.act(f.level,f.base,f.room,1,p,new ItemStack(TraceRegistry.WEDGE.get()));

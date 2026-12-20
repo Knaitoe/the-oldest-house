@@ -16,6 +16,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -157,7 +159,7 @@ public final class DoorSounds {
     public record Heard(String what,GlobalPos at,@Nullable UUID only){}
     private static final Deque<Heard> HEARD=new ArrayDeque<>();
     public static List<Heard> heard(){return List.copyOf(HEARD);}
-    public static void clearAll(){HEARD.clear();LAST_KNOCK.clear();REPLIES.clear();REPLIED.clear();LAST_USER.clear();LISTENING.clear();CHANGED.clear();NOTICED.clear();}
+    public static void clearAll(){HouseCarry.clear();HEARD.clear();LAST_KNOCK.clear();REPLIES.clear();REPLIED.clear();LAST_USER.clear();LISTENING.clear();CHANGED.clear();NOTICED.clear();}
     static void note(String what,GlobalPos at,@Nullable UUID only){HEARD.addLast(new Heard(what,at,only));while(HEARD.size()>64)HEARD.removeFirst();}
 
     // ------------------------------------------------------------------------------------------------ knocking
@@ -230,15 +232,35 @@ public final class DoorSounds {
                 var knocker=server.getPlayerList().getPlayer(r.knocker());if(knocker!=null&&knocker.position().distanceToSqr(Vec3.atCenterOf(r.at().pos()))<64)cue(knocker,"From behind the door, someone knocks back. Twice, slowly.");}}
         if(now%10!=0)return;
         var data=LabyrinthData.get(server);
+        HouseCarry.tick(server,data,now);
         for(var p:server.getPlayerList().getPlayers()){
             if(p.isSpectator()||!p.isAlive()||!HouseDimensions.isHouseDimension(p.level().dimension())||LabyrinthDoors.isBusy(p))continue;
             listen(p,data,now);
         }
         if(CHANGED.size()>256)CHANGED.entrySet().removeIf(en->now-en.getValue()>40);
     }
+    /** Crouch and aim at the wood to pick one door in a tight landing. The first block hit
+     * must be the door itself. Never look past a wall or ask the dealer to choose a room. */
+    @Nullable static LabyrinthData.Door focusedDoor(ServerPlayer p,LabyrinthData data){
+        if(!p.isShiftKeyDown())return null;
+        var l=p.serverLevel();
+        // Use the server's current aim, even on the first tick after a turn or teleport.
+        var eye=p.getEyePosition();
+        var end=eye.add(Vec3.directionFromRotation(p.getXRot(),p.getYRot()).scale(LISTEN));
+        var hit=l.clip(new net.minecraft.world.level.ClipContext(eye,end,
+                net.minecraft.world.level.ClipContext.Block.OUTLINE,net.minecraft.world.level.ClipContext.Fluid.NONE,p));
+        if(hit.getType()!=HitResult.Type.BLOCK)return null;
+        var at=hit.getBlockPos();
+        var state=l.getBlockState(at);
+        if(!(state.getBlock() instanceof DoorBlock)||state.getValue(DoorBlock.OPEN))return null;
+        var lower=state.getValue(DoorBlock.HALF)==net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER?at.below():at;
+        return data.doorAt(l.dimension(),lower);
+    }
     /** A reader standing at a closed door hears the room behind it, faintly, if it is a room that carries. */
     public static boolean listen(ServerPlayer p,LabyrinthData data,long now){
-        var door=nearestClosed(p,data);if(door==null)return false;
+        var aimed=focusedDoor(p,data);
+        var door=aimed!=null?aimed:nearestClosed(p,data);
+        if(door==null)return false;
         Through through;
         // 0.4.782: a quiet room's doors carry what the room says is behind them (Further Down's hall), and nothing else.
         if(door.id.startsWith("house_read/")){var hall=HouseReadHall.through(p,door);through=hall==null?null:new Through(hall,1F);}
@@ -246,10 +268,13 @@ public final class DoorSounds {
         if(through==null||through.volume()<=0)return false;var carry=through.carry();
         String key=p.getUUID()+"|"+door.id;Long last=LISTENING.get(key);if(last!=null&&now-last<carry.every)return false;LISTENING.put(key,now);
         var at=Vec3.atBottomCenterOf(door.lower).add(0,1.1,0);
-        p.connection.send(new ClientboundSoundPacket(Holder.direct(carry.sound.get()),SoundSource.AMBIENT,at.x,at.y,at.z,.55F*through.volume(),.95F,p.getRandom().nextLong()));
+        p.connection.send(new ClientboundSoundPacket(Holder.direct(carry.sound.get()),SoundSource.AMBIENT,at.x,at.y,at.z,(aimed!=null ? .95F : .55F)*through.volume(),.95F,p.getRandom().nextLong()));
         note("through_"+carry.name().toLowerCase(Locale.ROOT),GlobalPos.of(p.level().dimension(),door.lower),p.getUUID());
         // The first time a reader hears a kind of room through a door, they are told what it is.
-        if(NOTICED.add(p.getUUID()+"|"+carry.name()))cue(p,carry.line);
+        if(NOTICED.add(p.getUUID()+"|"+carry.name())){
+            boolean hint=NOTICED.add(p.getUUID()+"|focus")&&aimed==null;
+            cue(p,carry.line+(hint?" Crouch and face the door to listen closely.":""));
+        }
         return true;
     }
     /** The closed House door the reader is standing at, on either side, if any. */

@@ -142,7 +142,7 @@ public final class LiveExpeditionProof {
         if(phase==19&&privateA!=null&&privateB!=null){
             // Hold the opt-in tracking fixture still while both clients receive and pick it.
             var site=LabyrinthPlaces.base(ORIGIN,LabyrinthPlace.ELK_CARCASSES);var at=new Vec3(site.getX()+.5,site.getY(),site.getZ()-32.7);
-            for(var original:List.of(privateA,privateB)){original.moveTo(at);original.setDeltaMovement(Vec3.ZERO);}
+            privateA.moveTo(at);privateA.setDeltaMovement(Vec3.ZERO);
         }
         if((phase==35||phase==36)&&a!=null&&b!=null)keepAtPane(a,b,d);
         if((phase==35||phase==36)&&s.getTickCount()%100==0&&a!=null){
@@ -269,17 +269,15 @@ public final class LiveExpeditionProof {
             for(int x=-1;x<=1;x++)for(int y=0;y<=2;y++)l.setBlock(site.offset(x,y,-43),Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true),3);
             for(var p:List.of(a,b)){var camp=LiteraryVignettes.personal(d,p.getUUID(),LabyrinthPlace.CAMP_BLOOD);camp.putBoolean("Here",false);LiteraryVignettes.save(d,p.getUUID(),LabyrinthPlace.CAMP_BLOOD,camp);
                 outside(p,site.offset(p==a?-1:1,0,-31),0);var own=LiteraryVignettes.personal(d,p.getUUID(),LabyrinthPlace.ELK_CARCASSES);own.putBoolean("Here",true);own.putBoolean("Interrupted",true);LiteraryVignettes.save(d,p.getUUID(),LabyrinthPlace.ELK_CARCASSES,own);}
-            privateA=ElkHunt.killer(a,site);privateB=ElkHunt.killer(b,site);require(privateA!=null&&privateB!=null&&privateA!=privateB,"two sockets receive two distinct private elk killers");
-            // Overlap two private originals inside native picking reach. Each actual socket must
-            // receive and pick its own body, with no invisible peer entity intercepting the ray.
-            privateA.moveTo(site.getX()+.5,site.getY(),site.getZ()-32.7);privateB.moveTo(privateA.position());privateA.setNoGravity(true);privateB.setNoGravity(true);privateAId=privateA.getUUID();privateBId=privateB.getUUID();
+            privateA=ElkHunt.killer(a,site);privateB=ElkHunt.killer(b,site);require(privateA!=null&&privateA==privateB,"two sockets receive the one shared elk killer");
+            // One body for everyone, inside native picking reach: each actual socket must receive and pick that same body.
+            privateA.moveTo(site.getX()+.5,site.getY(),site.getZ()-32.7);privateA.setNoGravity(true);privateAId=privateA.getUUID();privateBId=privateB.getUUID();
             step(s,19,privateA.blockPosition());marker(b,19,privateB.blockPosition());
         }else if(phase==19&&a!=null&&b!=null&&ACKS.size()==2){
-            require(privateA.owner().orElseThrow().equals(a.getUUID())&&privateB.owner().orElseThrow().equals(b.getUUID()),"native private actor ownership matches each socket");
+            require(privateA.owner().isEmpty(),"the shared killer belongs to no one socket");
             var site=LabyrinthPlaces.base(ORIGIN,LabyrinthPlace.ELK_CARCASSES);
-            require(privateA.getUUID().equals(privateAId)&&privateB.getUUID().equals(privateBId),"both native picks retained the two overlapping original bodies");
-            privateB.moveTo(site.getX()+1.3,site.getY(),site.getZ()-39.5);
-            write("private-picking.txt","Both actual socket clients received only their owned private killer and picked that exact native entity while its peer's original overlapped it on the server. No hidden peer entity was sent to either client.\n");
+            require(privateA.getUUID().equals(privateAId)&&privateB.getUUID().equals(privateBId),"both native picks retained the one original body");
+            write("private-picking.txt","Both actual socket clients received the one shared killer and picked that exact native entity. No second body was sent to either client.\n");
             for(var p:List.of(a,b)){var cover=site.offset(p==a?0:1,0,-41);outside(p,cover,0);p.setYRot(180);p.serverLevel().setBlock(cover.above(),HouseBlocks.FOREST_COVER.get().defaultBlockState(),3);}
             privateA.moveTo(site.getX()+.5,site.getY(),site.getZ()-48.5);KillerNavigation.request(privateA,Vec3.atBottomCenterOf(site.offset(0,0,-35)),1.0);lastHunterPosition=privateA.position();step(s,22,site.offset(0,0,-43));
         }else if(phase==22&&a!=null&&b!=null&&ACKS.size()==2&&s.getTickCount()-changed>140){
@@ -292,7 +290,7 @@ public final class LiveExpeditionProof {
             var site=LabyrinthPlaces.base(ORIGIN,LabyrinthPlace.ELK_CARCASSES);
             require(privateA.position().distanceTo(lastHunterPosition)<.45,"the private hunter has one physical driver and no teleport recovery");lastHunterPosition=privateA.position();
             if(privateA.getZ()>site.getZ()-42.5){
-                require(privateA.getUUID().equals(privateAId)&&privateB.getUUID().equals(privateBId)&&privateB.position().distanceToSqr(new Vec3(site.getX()+1.3,site.getY(),site.getZ()-39.5))<.01,"the other socket's original killer remains independently waiting");
+                require(privateA.getUUID().equals(privateAId)&&ElkHunt.killer(b,site)==privateA,"the one original killer is still the killer for both sockets");
                 require(!privateA.getPersistentData().contains("CarcassSearch0455")&&!privateB.getPersistentData().contains("CarcassSearch0455"),"private actors never run the shared Camp Blood controller");
                 require(a.serverLevel().getBlockState(site.offset(0,0,-43)).isAir()&&a.serverLevel().getBlockState(site.offset(0,1,-43)).isAir()&&a.serverLevel().getBlockState(site.offset(1,0,-43)).is(Blocks.SPRUCE_LEAVES),"private hunter clears only the native physical leaf passage");
                 require(WitnessAccount.count(d,a.getUUID())==0&&WitnessAccount.count(d,b.getUUID())==0,"neither socket gains a personal ending from another hunter's world changes");
@@ -319,7 +317,7 @@ public final class LiveExpeditionProof {
         }else if(phase==24&&a!=null&&b!=null&&ACKS.size()==2){
             var l=s.getLevel(HouseDimensions.OUTSIDE);var site=LabyrinthPlaces.base(ORIGIN,LabyrinthPlace.PLAIN);
             huntChunks.hold(l,new net.minecraft.world.phys.AABB(Vec3.atLowerCornerOf(site.offset(-30,-5,-106)),Vec3.atLowerCornerOf(site.offset(31,12,6))));if(!huntChunks.ready())return;
-            privateA.discard();privateB.discard();NovelRooms.build(s,l,site,LabyrinthPlace.PLAIN);
+            privateA.discard();NovelRooms.build(s,l,site,LabyrinthPlace.PLAIN);
             for(var p:List.of(a,b)){var previous=LiteraryVignettes.personal(d,p.getUUID(),LabyrinthPlace.ELK_CARCASSES);previous.putBoolean("Here",false);LiteraryVignettes.save(d,p.getUUID(),LabyrinthPlace.ELK_CARCASSES,previous);
                 p.stopUsingItem();outside(p,site.offset(p==a?-8:8,0,-30),0);p.getInventory().setItem(0,new ItemStack(NovelRegistry.CAMERA.get()));NovelVignettes.onArrive(p,LabyrinthPlace.PLAIN);}
             step(s,25,site.offset(NovelRooms.FIGURE));

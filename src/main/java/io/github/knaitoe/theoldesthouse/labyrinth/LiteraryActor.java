@@ -72,7 +72,7 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
     private static final EntityDataAccessor<Long> RHYTHM=SynchedEntityData.defineId(LiteraryActor.class,EntityDataSerializers.LONG);
     private String scene="";private boolean small;
     private final CarcassHunt carcassHunt=new CarcassHunt();
-    private final KillerNavigation privateHunt=new KillerNavigation();
+    private final KillerNavigation elkNavigation=new KillerNavigation();
     public LiteraryActor(EntityType<? extends LiteraryActor> type,Level l){super(type,l);setPersistenceRequired();setNoAi(true);setCanPickUpLoot(false);}
     public static AttributeSupplier.Builder attributes(){return createMobAttributes().add(Attributes.MAX_HEALTH,40).add(Attributes.MOVEMENT_SPEED,.24).add(Attributes.SCALE,1);}
     @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(ROLE,0);b.define(PHASE,0);b.define(GESTURE,0);b.define(SPEECH,0);b.define(OWNER,Optional.empty());b.define(FADE,0);b.define(SPEAKER,"");b.define(TORN,0);b.define(MARKS,0);b.define(HOLDER,Optional.empty());b.define(STAIR,(byte)0);b.define(RHYTHM,0L);}
@@ -344,14 +344,14 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
     /** Takes the line down now, read or not: for a person who is cut off, put away, or dead. */
     public void hush(){silent();spokenFor=0;setCustomNameVisible(false);}
     @Override public void tick(){
-        boolean privateKiller=!level().isClientSide&&role()==KILLER&&scene.equals(LabyrinthPlace.ELK_CARCASSES.id())&&owner().isPresent();
+        boolean elkKiller=!level().isClientSide&&role()==KILLER&&scene.equals(LabyrinthPlace.ELK_CARCASSES.id());
         if(!level().isClientSide&&entityData.get(SPEECH)>0)entityData.set(SPEECH,entityData.get(SPEECH)-1);
         if(!level().isClientSide&&spokenFor>0&&--spokenFor==0)setCustomNameVisible(false);
-        var before=position();boolean active=!privateKiller||privateHunt.prepare(this);if(!level().isClientSide)BorrascaStory.actorTick(this);super.tick();
+        var before=position();boolean active=!elkKiller||elkNavigation.prepare(this);if(!level().isClientSide)BorrascaStory.actorTick(this);super.tick();
         if(!level().isClientSide){DomesticGlimpses.actorTick(this);HallWalkers.actorTick(this);GhostsMotion.tick(this);LiteraryMotion.tick(this);DinerWalk.tick(this);if(!company())TunnelStride.tick(this);HouseReadShelter.tick(this);if(lakePartner(role())&&!company())LakeHouseTess.tick(this);}
         if(lakePartner(role()))setAirSupply(getMaxAirSupply());
-        if(privateKiller){if(active)privateHunt.tick(this,before);}
-        else if(!level().isClientSide&&role()==KILLER&&(scene.equals(LabyrinthPlace.CAMP_BLOOD.id())||scene.equals(LabyrinthPlace.ELK_CARCASSES.id())))carcassHunt.tick(this);
+        if(elkKiller){if(active)elkNavigation.tick(this,before);}
+        else if(!level().isClientSide&&role()==KILLER&&scene.equals(LabyrinthPlace.CAMP_BLOOD.id()))carcassHunt.tick(this);
         if(!level().isClientSide)faceAddressee();
         // 0.4.780: Tether's suit is there only while its reader's reel runs (Tether.suitTick).
         if(!level().isClientSide&&role()==TETHER_SUIT)Tether.suitTick(this);
@@ -368,7 +368,7 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
         else if(!level().isClientSide&&scene.equals(LabyrinthPlace.THE_LIST.id())&&role()==STRANGER&&(TheListPeople.cast(phase())||TheListSearch.cast(phase()))){TheListHunt.steer(this);input=BorrascaCast.input(this);setSpeed(getSpeed()*TheListHunt.pace(this));}
         super.travel(input);}
     @Override public void move(MoverType type,net.minecraft.world.phys.Vec3 movement){
-        if(type==MoverType.SELF&&role()==KILLER&&scene.equals(LabyrinthPlace.ELK_CARCASSES.id())&&owner().isPresent()&&KillerNavigation.moving(this)){
+        if(type==MoverType.SELF&&role()==KILLER&&scene.equals(LabyrinthPlace.ELK_CARCASSES.id())&&KillerNavigation.moving(this)){
             double horizontal=Math.hypot(movement.x,movement.z);
             if(horizontal>KillerNavigation.CHASE_STEP){double scale=KillerNavigation.CHASE_STEP/horizontal;movement=new net.minecraft.world.phys.Vec3(movement.x*scale,movement.y,movement.z*scale);}
         }super.move(type,movement);

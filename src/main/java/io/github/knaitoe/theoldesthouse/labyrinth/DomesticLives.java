@@ -66,10 +66,10 @@ public final class DomesticLives {
     private static void closet(Map<BlockPos,BlockState> e,int x,int z,Direction f){handled(e,x,0,z,DomesticFittingBlock.Kind.CLOSET_LOWER,f);handled(e,x,1,z,DomesticFittingBlock.Kind.CLOSET_UPPER,f);}
     private static void interior(Map<BlockPos,BlockState> e,int x,int y,int z,VignetteInteriorBlock.Kind k,Direction f){put(e,x,y,z,VignetteInteriorBlock.of(k,f));}
     private static void wallX(Map<BlockPos,BlockState> e,Home h,int x,int z0,int z1,int... gaps){
-        for(int z=z0;z<=z1;z++)for(int y=0;y<4;y++){boolean gap=false;for(int g:gaps)if(g==z)gap=true;put(e,x,y,z,gap?Blocks.AIR.defaultBlockState():DomesticRegistry.material(h.paper).defaultBlockState());}
+        for(int z=z0;z<=z1;z++)for(int y=0;y<4;y++){boolean gap=false;for(int g:gaps)if(g==z)gap=true;put(e,x,y,z,gap&&y<2?Blocks.AIR.defaultBlockState():DomesticRegistry.material(h.paper).defaultBlockState());}
     }
     private static void wallZ(Map<BlockPos,BlockState> e,Home h,int z,int x0,int x1,int... gaps){
-        for(int x=x0;x<=x1;x++)for(int y=0;y<4;y++){boolean gap=false;for(int g:gaps)if(g==x)gap=true;put(e,x,y,z,gap?Blocks.AIR.defaultBlockState():DomesticRegistry.material(h.paper).defaultBlockState());}
+        for(int x=x0;x<=x1;x++)for(int y=0;y<4;y++){boolean gap=false;for(int g:gaps)if(g==x)gap=true;put(e,x,y,z,gap&&y<2?Blocks.AIR.defaultBlockState():DomesticRegistry.material(h.paper).defaultBlockState());}
     }
     private static void bed(Map<BlockPos,BlockState> e,int x,int z,Block type){
         var s=type.defaultBlockState().setValue(BedBlock.FACING,Direction.NORTH);put(e,x,0,z,s.setValue(BedBlock.PART,BedPart.FOOT));put(e,x,0,z-1,s.setValue(BedBlock.PART,BedPart.HEAD));
@@ -176,10 +176,16 @@ public final class DomesticLives {
         for(var h:HOMES)if(h.hall==place&&selected(l,base,h)){
             // A home that has already bled in (or was made before 0.4.170) is rebuilt whole.
             String key=key(base,h);var join=tag.getBoolean(key)&&!tag.contains(key+":join")?Set.<BlockPos>of():join(l,base,h);
-            for(var edit:plan(h))if(!join.contains(edit.at))l.setBlock(base.offset(edit.at),edit.next,LabyrinthBuilder.flags());
+            var chairs=tag.getCompound(key+":chairs");
+            boolean opened=h.id().equals("students")&&tag.getBoolean(key+":passage");
+            for(var edit:plan(h))if(!join.contains(edit.at)){
+                var normal=DomesticChairs.restored(chairs,edit);
+                l.setBlock(base.offset(edit.at),opened?DomesticSearch.restored(edit.at,normal):normal,LabyrinthBuilder.flags());
+            }
             if(join.isEmpty())tag.remove(key+":join");else tag.putLongArray(key+":join",join.stream().mapToLong(BlockPos::asLong).toArray());
             tag.putBoolean(key,true);tag.putBoolean(key+":chosen",true);DomesticHomeRepairs.complete(l,base,h);DomesticContinuity.complete(l,base,h);BuildBlocks.after(l,()->DomesticStories.seed(l,base,h));}
         d.setState(STATE,tag);
+        for(var home:HOMES)if(home.hall()==place)BuildBlocks.after(l,()->DomesticDuct.prepare(l,base,home));
     }
     /** The plan cells a reader in the hall could see: everything outside the home's own box, and its walls where the hall's air meets them. */
     static Set<BlockPos> join(ServerLevel l,BlockPos base,Home h){
@@ -234,7 +240,7 @@ public final class DomesticLives {
             var state=LabyrinthData.get(s).state(STATE);String key=key(b,h);
             // A sealed home waits for its passes, then bleeds in at once; one change in a server tick.
             if(state.contains(key+":join")){if(due(LabyrinthData.get(s),origin,h)&&bleed(l,b,h))return;continue;}
-            if(state.getBoolean(key)){if(DomesticHomeRepairs.step(l,b,h))return;continue;}int before=state.getInt(key+":cursor");
+            if(state.getBoolean(key)){if(s.getTickCount()%100==0)DomesticDuct.prepare(l,b,h);if(DomesticHomeRepairs.step(l,b,h))return;continue;}int before=state.getInt(key+":cursor");
             step(l,b,h);
             // An unloaded earlier home must not starve a different, resident hall.
             // Only one actual slice may run in this server tick.

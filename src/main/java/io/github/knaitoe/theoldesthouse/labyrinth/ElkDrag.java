@@ -109,7 +109,7 @@ public final class ElkDrag {
 
     private static boolean killedBy(ServerPlayer p, net.minecraft.world.entity.Entity source) {
         return source instanceof LiteraryActor a && a.role() == LiteraryActor.KILLER && a.scene().equals(PLACE.id())
-                && a.owner().isPresent() && a.owner().get().equals(p.getUUID());
+                && ElkHunt.aimedAt(a,p);
     }
 
     /** Before the death is recorded anywhere (portraits, logs, the hotel's count). Only his blow, only his reader. */

@@ -44,6 +44,8 @@ public final class DomesticFittingBlock extends HorizontalDirectionalBlock {
     private static VoxelShape buildShape(BlockState s){
         var result=Shapes.empty();int turns=VignetteHandlingBlock.turns(s.getValue(FACING));
         for(var b:DomesticFittingShapes.boxes(s.getValue(KIND),s.getValue(STAGE))){
+            // The loose hangers part around a body. Keep the frame and both door positions solid.
+            if(s.getValue(KIND)==Kind.CLOSET_UPPER&&b[2]>=6&&b[5]<=7)continue;
             double x0=b[0],z0=b[2],x1=b[3],z1=b[5];
             for(int i=0;i<turns;i++){double a=16-z1,e=16-z0;z0=x0;z1=x1;x0=a;x1=e;}
             result=Shapes.joinUnoptimized(result,Block.box(x0,b[1],z0,x1,b[4],z1),BooleanOp.OR);

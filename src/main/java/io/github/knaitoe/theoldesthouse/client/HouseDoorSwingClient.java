@@ -57,7 +57,7 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 @EventBusSubscriber(modid = TheOldestHouse.MOD_ID, value = Dist.CLIENT)
 public final class HouseDoorSwingClient {
     /** How long a rebuilt mesh is waited for before the swing goes on without it. */
-    private static final long REBUILD_WAIT_NANOS = 250_000_000L;
+    static final long REBUILD_WAIT_NANOS = 250_000_000L;
     /** How long a swing waits for the door's chunk, when it is told before the chunk has come (a reader just arrived). */
     private static final long CHUNK_WAIT_NANOS = 2_000_000_000L;
     /** How long a finished swing waits for the real block's change to arrive before it is put back regardless. */
@@ -125,7 +125,11 @@ public final class HouseDoorSwingClient {
 
     /** Whether a block is left out of the drawn world for a swing. Called by the section compiler. */
     public static boolean hidden(BlockPos pos) {
-        return !HIDDEN.isEmpty() && HIDDEN.contains(pos);
+        return (!HIDDEN.isEmpty() && HIDDEN.contains(pos)) || FurnitureSlideClient.hidden(pos);
+    }
+
+    public static void slide(BlockPos from, BlockPos to) {
+        FurnitureSlideClient.begin(from,to);
     }
 
     /** The server has opened or shut the door whose lower half is at {@code door}. */
@@ -195,6 +199,7 @@ public final class HouseDoorSwingClient {
 
     @SubscribeEvent
     public static void stage(RenderLevelStageEvent event) {
+        FurnitureSlideClient.frame(event);
         if (SWINGS.isEmpty()) {
             DRAWN.clear();
             return;
@@ -435,7 +440,7 @@ public final class HouseDoorSwingClient {
      * does for a block a player has just changed nearby) also stops any build already under way for those sections from
      * landing after it.
      */
-    private static Map<SectionRenderDispatcher.RenderSection, SectionRenderDispatcher.CompiledSection> rebuild(Minecraft mc, BlockPos lower) {
+    static Map<SectionRenderDispatcher.RenderSection, SectionRenderDispatcher.CompiledSection> rebuild(Minecraft mc, BlockPos lower) {
         ViewArea area = ((LevelRendererAccess) mc.levelRenderer).theOldestHouse$viewArea();
         SectionRenderDispatcher dispatcher = mc.levelRenderer.getSectionRenderDispatcher();
         if (area == null || dispatcher == null) {
@@ -455,7 +460,7 @@ public final class HouseDoorSwingClient {
     }
 
     /** Whether every noted mesh has been replaced. A section that had none drew nothing, so the door may be drawn at once. */
-    private static boolean landed(Map<SectionRenderDispatcher.RenderSection, SectionRenderDispatcher.CompiledSection> meshes) {
+    static boolean landed(Map<SectionRenderDispatcher.RenderSection, SectionRenderDispatcher.CompiledSection> meshes) {
         for (var entry : meshes.entrySet()) {
             if (entry.getValue() != SectionRenderDispatcher.CompiledSection.UNCOMPILED && entry.getKey().getCompiled() == entry.getValue()) {
                 return false;
@@ -464,7 +469,7 @@ public final class HouseDoorSwingClient {
         return true;
     }
 
-    private static void dirty(Minecraft mc, BlockPos lower) {
+    static void dirty(Minecraft mc, BlockPos lower) {
         mc.levelRenderer.setBlocksDirty(lower.getX(), lower.getY(), lower.getZ(), lower.getX(), lower.getY() + 1, lower.getZ());
     }
 
@@ -484,6 +489,7 @@ public final class HouseDoorSwingClient {
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        FurnitureSlideClient.clear();
         clear();
     }
 }

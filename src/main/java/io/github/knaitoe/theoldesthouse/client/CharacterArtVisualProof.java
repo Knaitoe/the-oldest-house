@@ -205,7 +205,7 @@ public final class CharacterArtVisualProof extends Screen {
     private static void verifyEnsembleFaces(){
         var mc=Minecraft.getInstance();
         try(var stream=mc.getResourceManager().open(texture("ensemble_faces"));var sheet=NativeImage.read(stream)){
-            if(sheet.getWidth()!=1024||sheet.getHeight()!=1024)throw new IllegalStateException("Ensemble face grid size");
+            if(sheet.getWidth()!=1024||sheet.getHeight()!=2048)throw new IllegalStateException("Ensemble face grid size");
             for(int who=0;who<LowryPeople.CAST;who++){
                 int phase=LowryPeople.FIRST+who;
                 for(int variant=0;variant<(LowryPeople.ashby(who)?4:1);variant++){

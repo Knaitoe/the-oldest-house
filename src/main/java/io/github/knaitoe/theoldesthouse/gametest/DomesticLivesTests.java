@@ -71,6 +71,61 @@ public final class DomesticLivesTests {
                 }
                 try{export(f.in,b,home);}catch(Exception e){throw new RuntimeException(e);}
             }
+            var table=f.base(LabyrinthPlace.BENT_HALL).offset(10,0,-14);
+            var reader=player(f,"table_pull");
+            reader.teleportTo(f.in,table.getX()+2.5,table.getY(),table.getZ()+.5,90,0);
+            var originalTable=f.in.getBlockState(table);
+            var hand=new BlockHitResult(Vec3.atBottomCenterOf(table).add(.49,.94,0),Direction.EAST,table,false);
+            reader.gameMode.useItemOn(reader,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,hand);
+            h.assertTrue(f.in.isEmptyBlock(table)&&f.in.getBlockState(table.east())==originalTable,"an empty students' table can be pulled from its edge");
+            var flat=f.base(LabyrinthPlace.BENT_HALL);
+            for(var hall:List.of(LabyrinthPlace.STRAIGHT_HALL,LabyrinthPlace.BENT_HALL)){
+                boolean family=hall==LabyrinthPlace.STRAIGHT_HALL;
+                var hatch=family?f.base(hall).offset(-7,0,-24):f.base(hall).offset(-4,0,-24);
+                var out=family?Direction.EAST:Direction.SOUTH;
+                int length=family?6:4;
+                var mouth=hatch.relative(out.getOpposite());
+                reader.teleportTo(f.in,mouth.getX()+.5,mouth.getY(),mouth.getZ()+.5,out.toYRot(),0);
+                h.assertTrue(f.in.getBlockState(hatch).is(Blocks.WAXED_CHISELED_COPPER),"the inside vent is visible in "+hall);
+                reader.gameMode.useItemOn(reader,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(hatch.getCenter(),out.getOpposite(),hatch,false));
+                for(int i=0;i<length;i++){
+                    var cell=hatch.relative(out,i);
+                    h.assertTrue(f.in.isEmptyBlock(cell)&&!f.in.isEmptyBlock(cell.above()),"low passage in "+hall+" at "+i);
+                }
+                h.assertTrue(clear(f.in,hatch.relative(out,length)),"the vent comes out in the real hall");
+            }
+            var shelf=flat.offset(19,0,-14);
+            var shelfState=f.in.getBlockState(shelf);
+            var through=shelf.west().south();
+            reader.teleportTo(f.in,shelf.getX()-.5,shelf.getY(),shelf.getZ()+.5,-90,0);
+            var pull=new BlockHitResult(shelf.getCenter(),Direction.WEST,shelf,false);
+            f.in.setBlock(shelf.north(),Blocks.GOLD_BLOCK.defaultBlockState(),3);
+            reader.gameMode.useItemOn(reader,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,pull);
+            h.assertTrue(f.in.getBlockState(shelf)==shelfState&&!clear(f.in,through)&&f.in.getBlockState(shelf.north()).is(Blocks.GOLD_BLOCK),"blocked slide leaves the partition intact");
+            f.in.setBlock(shelf.north(),Blocks.AIR.defaultBlockState(),3);
+            reader.gameMode.useItemOn(reader,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,pull);
+            h.assertTrue(f.in.isEmptyBlock(shelf)&&f.in.getBlockState(shelf.north())==shelfState&&clear(f.in,through)&&clear(f.in,through.east()),"the bookcase opens the shared partition");
+            for(var step:List.of(through,through.south())){
+                reader.move(MoverType.SELF,Vec3.atBottomCenterOf(step).subtract(reader.position()));
+                h.assertTrue(reader.position().distanceToSqr(Vec3.atBottomCenterOf(step))<.001,"a player fits through the new opening");
+            }
+            var desk=flat.offset(15,0,-8);
+            var drawer=new BlockHitResult(desk.getCenter().add(.49,.12,0),Direction.EAST,desk,false);
+            reader.teleportTo(f.in,desk.getX()+1.5,desk.getY(),desk.getZ()+.5,90,0);
+            reader.gameMode.useItemOn(reader,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,drawer);
+            h.assertTrue(reader.getInventory().isEmpty(),"inspection leaves the card in place");
+            reader.setShiftKeyDown(true);
+            reader.gameMode.useItemOn(reader,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,drawer);
+            h.assertTrue(reader.getInventory().countItem(Items.PAPER)==1,"a reader can take the card");
+            f.reload();
+            f.in.setBlock(through,Blocks.STONE.defaultBlockState(),3);
+            DomesticLives.fresh(f.in,flat,LabyrinthPlace.BENT_HALL);
+            h.assertTrue(clear(f.in,through)&&f.in.isEmptyBlock(shelf)&&f.in.getBlockState(shelf.north())==shelfState,"the rebuilt flat retains its shortcut");
+            var second=player(f,"drawer_second");
+            second.teleportTo(f.in,desk.getX()+2.5,desk.getY(),desk.getZ()+.5,90,0);
+            second.setShiftKeyDown(true);
+            second.gameMode.useItemOn(second,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,drawer);
+            h.assertTrue(second.getInventory().isEmpty(),"another reader cannot take the same card after reload");
             var kitchen=f.base(LabyrinthPlace.STRAIGHT_HALL);h.assertTrue(f.in.getBlockEntity(kitchen.offset(-6,0,-17)) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity,"the selected kitchen's original barrel is retained");
             h.assertTrue(f.in.getBlockState(kitchen.offset(7,1,-28)).is(Blocks.TINTED_GLASS)||!f.in.getBlockState(kitchen.offset(7,1,-28)).isAir(),"the unselected laundry still ends at its original wall/window");
             for(var p:f.players)h.assertTrue(WitnessAccount.count(f.data(),p.getUUID())==0,"ordinary lives and handling add no Witness");h.succeed();
@@ -85,6 +140,27 @@ public final class DomesticLivesTests {
         var f=fixture(h);var b=f.base(LabyrinthPlace.STRAIGHT_HALL);f.chunks.hold(f.in,IndianLakeRooms.bounds(b,LabyrinthPlace.STRAIGHT_HALL));
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"native object-use area resident")).thenExecute(()->{
             build(f,LabyrinthPlace.STRAIGHT_HALL);var p=player(f,"domestic_hand");var peer=player(f,"domestic_peer");p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);var at=b.offset(-13,1,-25);
+            // The same chair seen by two readers, including a destination occupied by a second body.
+            var chair=b.offset(-11,0,-21);var next=chair.south();var original=f.in.getBlockState(chair);
+            p.teleportTo(f.in,chair.getX()+.5,chair.getY(),chair.getZ()+2.5,180,0);
+            peer.teleportTo(f.in,next.getX()+.5,next.getY(),next.getZ()+.5,180,0);
+            var back=new BlockHitResult(Vec3.atBottomCenterOf(chair).add(0,.8,.35),Direction.SOUTH,chair,false);
+            p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,back);
+            h.assertTrue(!p.isPassenger()&&f.in.getBlockState(chair)==original&&f.in.isEmptyBlock(next),"no pull into the other reader");
+            peer.teleportTo(f.in,chair.getX()-2.5,chair.getY(),chair.getZ()+2.5,180,0);
+            p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,back);
+            h.assertTrue(f.in.isEmptyBlock(chair)&&f.in.getBlockState(next)==original,"pull the original one square toward its reader");
+            p.setShiftKeyDown(true);
+            p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(next.getCenter(),Direction.UP,next,false));
+            p.setShiftKeyDown(false);
+            var turned=original.setValue(HouseholdFurnitureBlock.FACING,Direction.EAST);
+            h.assertTrue(f.in.getBlockState(next)==turned,"a crouched hand turns the same chair");
+            f.reload();DomesticLives.fresh(f.in,b,LabyrinthPlace.STRAIGHT_HALL);
+            h.assertTrue(f.in.isEmptyBlock(chair)&&f.in.getBlockState(next)==turned,"the family room remembers both cells after reload and rebuild");
+            p.setShiftKeyDown(true);
+            p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atBottomCenterOf(next).add(0,.2,.35),Direction.SOUTH,next,false));
+            p.setShiftKeyDown(false);
+            h.assertTrue(f.in.isEmptyBlock(next)&&f.in.getBlockState(chair)==turned,"a low push puts the turned chair back at the table");
             for(var facing:Direction.Plane.HORIZONTAL){
                 f.in.setBlock(at,DomesticFittingBlock.of(DomesticFittingBlock.Kind.BREAKFAST,facing),3);
                 for(int i=0;i<3;i++){use(p,f.in,at,new Vec3((3.5+i*4)/16,.3,.45));h.assertTrue(stage(f.in,at)==(1<<(i+1))-1,"the actual cup touched turns independently in "+facing);}
@@ -187,6 +263,19 @@ public final class DomesticLivesTests {
     @AfterBatch(batch="domestic_lives_old") public static void oldDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="domestic_lives_geometry",timeoutTicks=50)
     public static void everyHouseholdStateKeepsCollisionInsideItsOwnNativeCell(GameTestHelper h){
+        for(var place:List.of(LabyrinthPlace.GRAY_CORRIDOR,LabyrinthPlace.FOLDED_MAZE,LabyrinthPlace.DEEP_MAZE,LabyrinthPlace.ABYSS_MAZE)){
+            int count=0;
+            for(int seed=0;seed<12;seed++){
+                var maze=MazeLayout.create(place,seed);
+                var cut=ServiceCut.plan(place,maze).orElse(null);if(cut==null)continue;
+                count++;
+                h.assertTrue(cut.saved()>=2&&cut.latch().distManhattan(cut.back())==1,"a service cut shortens the route");
+                h.assertTrue(!maze.floor().contains(cut.latch())&&!maze.floor().contains(cut.back()),"both faces lie inside the partition");
+                h.assertTrue(!LabyrinthMaze.nearFold(maze,cut.latch())&&!LabyrinthMaze.nearFold(maze,cut.back()),"fold seams stay untouched");
+                h.assertTrue(ServiceCut.plan(place,MazeLayout.create(place,seed)).orElseThrow().equals(cut),"a reload preserves the exact latch side");
+            }
+            h.assertTrue(count>0,"found a useful service cut in "+place);
+        }
         var l=h.getLevel();var at=h.absolutePos(BlockPos.ZERO);
         for(long seed=0;seed<1000;seed++){
             var chosen=DomesticLives.selection(seed);h.assertTrue(chosen.equals(DomesticLives.selection(seed))&&chosen.size()>=1&&chosen.size()<=2,"home rarity is stable per world and bounded");

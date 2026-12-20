@@ -356,16 +356,33 @@ public final class GoatmanStalking {
         for(var wall:List.of(new BlockPos(0,2,-77),GoatmanWoods.WINDOW)){double d=body.distanceToSqr(Vec3.atCenterOf(b.offset(wall)));if(d<distance){best=wall;distance=d;}}
         return best;
     }
+    /** At the inside face of the trailer door. Sample on each blow, so a reader who turns,
+     * leaves or disconnects cannot keep holding the door, and two hands never stack. */
+    static boolean bracing(ServerPlayer p,BlockPos b,CompoundTag r){
+        if(r.getInt("Phase")!=GoatmanVignette.VIGIL||!p.isAlive()||p.isSpectator()||p.isSleeping()
+                ||!p.isShiftKeyDown()||!p.getMainHandItem().isEmpty())return false;
+        var local=p.position().subtract(b.getX(),b.getY(),b.getZ());
+        if(!GoatmanWoods.indoors(local)||Math.abs(local.x-.5)>.9||local.z<GoatmanWoods.DOOR.getZ()-1.6
+                ||Math.abs(local.y-GoatmanWoods.DOOR.getY())>.75||p.getLookAngle().z<.55)return false;
+        var own=r.getCompound("Cohort").getCompound(p.getStringUUID());
+        return own.getBoolean("Active")&&!own.getBoolean("Failed")&&!own.getBoolean("BedsideEnded131");
+    }
     public static void impact(ServerLevel l,BlockPos b,CompoundTag r,GoatmanChild c,BlockPos relative,int force){
         var at=b.offset(relative);var state=l.getBlockState(at);var center=Vec3.atCenterOf(at);boolean door=relative.equals(GoatmanWoods.DOOR);
         GoatmanFear.begin(r);GoatmanFear.heard(r);if(door)r.putBoolean(GoatmanFear.DOOR_KNOCKED,true);
         var toward=c==null?new Vec3(relative.getX()< -4?-1:relative.getX()>4?1:0,0,relative.getZ()<=-77?-1:1):c.position().subtract(center);double x=center.x,z=center.z;
         if(Math.abs(toward.x)>Math.abs(toward.z))x+=Math.signum(toward.x)*.49;else z+=Math.signum(toward.z)*.49;
         double y=center.y+(door?.55:0);
-        l.playSound(null,x,y,z,force==1?GoatmanRegistry.KNOCK.get():force==2?GoatmanRegistry.CLAW.get():GoatmanRegistry.HAMMER.get(),SoundSource.BLOCKS,3F+force*.2F,force==1?1.08F:.9F);
-        if(force>=2)l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,state),x,y,z,force==3?12:5,.22,.28,.035,.012);
-        if(force==3){l.sendParticles(ParticleTypes.POOF,x,y,z,3,.18,.25,.05,.008);l.playSound(null,x,y,z,SoundEvents.IRON_TRAPDOOR_CLOSE,SoundSource.BLOCKS,.24F,.65F);}
-        if(door&&l.getBlockEntity(at) instanceof TrailerDoorBlockEntity frame)frame.impact(force);
+        // Keep the knock pattern, voice timing and window route intact. Only the frame's response changes.
+        boolean held=false;
+        if(door&&force>1&&!GoatmanWoods.doorOpen(l,b)){
+            for(var reader:l.players())if(bracing(reader,b,r)){held=true;break;}
+        }
+        int shock=held?force-1:force;
+        l.playSound(null,x,y,z,force==1?GoatmanRegistry.KNOCK.get():force==2?GoatmanRegistry.CLAW.get():GoatmanRegistry.HAMMER.get(),SoundSource.BLOCKS,held?1.6F:3F+force*.2F,force==1?1.08F:.9F);
+        if(shock>=2)l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,state),x,y,z,shock==3?12:5,.22,.28,.035,.012);
+        if(shock==3){l.sendParticles(ParticleTypes.POOF,x,y,z,3,.18,.25,.05,.008);l.playSound(null,x,y,z,SoundEvents.IRON_TRAPDOOR_CLOSE,SoundSource.BLOCKS,.24F,.65F);}
+        if(door&&l.getBlockEntity(at) instanceof TrailerDoorBlockEntity frame)frame.impact(shock);
         if(c!=null)c.swing(InteractionHand.MAIN_HAND);r.putInt("ImpactClock0472",r.getInt("Clock"));r.putInt("ImpactSerial0472",r.getInt("ImpactSerial0472")+1);r.putLong("LastImpact0465",l.getGameTime());r.putLong("LastImpactPos0465",at.asLong());
     }
 }

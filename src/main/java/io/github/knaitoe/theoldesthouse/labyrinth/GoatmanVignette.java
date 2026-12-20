@@ -1365,6 +1365,13 @@ public final class GoatmanVignette {
         if(r.getInt("Phase")==VIGIL){
             CompoundTag cohort=r.getCompound("Cohort"),own=cohort.getCompound(p.getUUID().toString());if(!own.getBoolean("Active")||own.getBoolean("Failed"))return true;
             if(!GoatmanBedtime.enabled(r)&&own.getBoolean("BedsideEnded131")){GoatmanWoods.door(p.serverLevel(),b,!GoatmanWoods.doorOpen(p.serverLevel(),b));return true;}
+            // A crouched use on the inside of a shut door is an attempt to brace, even
+            // if just out of reach. A missed grip must never turn into opening the latch.
+            if(p.isShiftKeyDown()&&GoatmanWoods.indoors(rel(p,b))&&!GoatmanWoods.doorOpen(p.serverLevel(),b)){
+                p.displayClientMessage(Component.literal(GoatmanStalking.bracing(p,b,r)
+                    ?"You put your shoulder against the door.":"Move close and face the door with an empty hand."),true);
+                return true;
+            }
             // Whatever is out there at night is not who it says it is. The one who opens to it is taken, and it with them.
             own.putBoolean("Failed",true);own.putBoolean("Active",false);own.putBoolean("Opened",true);cohort.put(p.getUUID().toString(),own);r.put("Cohort",cohort);saveRun(d,r);
             boolean took=r.getInt("RunnerState")==R_LOST;int who=took?r.getInt("Runner"):r.getInt("Wrong");

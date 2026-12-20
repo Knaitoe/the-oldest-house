@@ -42,6 +42,7 @@ public final class FireDoorBlock extends Block {
     }
     public static final EnumProperty<Column> COLUMN = EnumProperty.create("column", Column.class);
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
+    public static final BooleanProperty AJAR = BooleanProperty.create("ajar");
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     public static final EnumProperty<Wedge> WEDGE = EnumProperty.create("wedge", Wedge.class);
     private static final VoxelShape SHUT = box(0, 0, 7, 16, 16, 9), LEAF_WEST = box(0, 0, 0, 2, 16, 9), LEAF_EAST = box(14, 0, 0, 16, 16, 9),
@@ -49,17 +50,25 @@ public final class FireDoorBlock extends Block {
 
     public FireDoorBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(COLUMN, Column.MID).setValue(HALF, DoubleBlockHalf.LOWER).setValue(OPEN, false).setValue(WEDGE, Wedge.NONE));
+        registerDefaultState(stateDefinition.any().setValue(COLUMN, Column.MID).setValue(HALF, DoubleBlockHalf.LOWER).setValue(AJAR, false).setValue(OPEN, false).setValue(WEDGE, Wedge.NONE));
     }
     @Override protected MapCodec<? extends Block> codec() { return CODEC; }
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(COLUMN, HALF, OPEN, WEDGE); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(COLUMN, HALF, OPEN, WEDGE, AJAR); }
     public static BlockState of(Column column, DoubleBlockHalf half, boolean open, Wedge wedge) {
         return OrdinaryHallRegistry.FIRE_DOOR.get().defaultBlockState().setValue(COLUMN, column).setValue(HALF, half).setValue(OPEN, open)
-                .setValue(WEDGE, column == Column.MID && half == DoubleBlockHalf.LOWER && open ? wedge : Wedge.NONE);
+                .setValue(WEDGE, column == Column.MID && half == DoubleBlockHalf.LOWER && (open || wedge == Wedge.CHAIR) ? wedge : Wedge.NONE);
     }
     public static boolean is(BlockState state) { return state.getBlock() instanceof FireDoorBlock; }
+    // The sightline is real for picking and vision. Keep the original slab for body collision,
+    // so nobody (including a small pet) can be caught in the slit when the closer returns.
+    private static final VoxelShape CRACK = Shapes.or(box(0,0,7,6,16,9),box(10,0,7,16,16,9));
+    private static final VoxelShape BARRICADE = Shapes.or(SHUT,box(2,0,0,14,16,7));
+    @Override public VoxelShape getVisualShape(BlockState s,BlockGetter l,BlockPos at,CollisionContext ctx){
+        return s.getValue(AJAR) ? CRACK : super.getVisualShape(s,l,at,ctx);
+    }
     @Override protected VoxelShape getShape(BlockState s, BlockGetter level, BlockPos at, CollisionContext context) {
-        if (!s.getValue(OPEN)) return SHUT;
+        if (s.getValue(AJAR)) return CRACK;
+        if (!s.getValue(OPEN)) return s.getValue(WEDGE)==Wedge.CHAIR ? BARRICADE : SHUT;
         return switch (s.getValue(COLUMN)) {
             case WEST -> LEAF_WEST;
             case EAST -> LEAF_EAST;

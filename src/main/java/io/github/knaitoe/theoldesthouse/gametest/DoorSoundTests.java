@@ -45,6 +45,7 @@ public final class DoorSoundTests {
     }
 
     private static void door(GameTestHelper h,BlockPos rel,boolean open){
+        h.setBlock(rel.below(),Blocks.STONE.defaultBlockState());
         var s=Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING,Direction.SOUTH).setValue(DoorBlock.OPEN,open);
         h.setBlock(rel,s.setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER));h.setBlock(rel.above(),s.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
     }
@@ -69,6 +70,21 @@ public final class DoorSoundTests {
         // Standing at the door, the reader hears the pool behind it, for them alone: 0.4.246, its own rhythm, the pace clock and a far turn at the wall.
         h.assertTrue(DoorSounds.listen(p,data,10_000)&&DoorSounds.heard().stream().anyMatch(s->s.what().equals("through_pool")&&p.getUUID().equals(s.only())),"the pool behind the door, heard by the reader at it");
         h.assertTrue(!DoorSounds.listen(p,data,10_001),"not again at once");
+        // A second door directly behind the reader. Looking south reaches the top half.
+        var otherAt=hallAt.south(2);
+        door(h,new BlockPos(1,1,3),false);
+        var other=new LabyrinthData.Door("test/other",l.dimension(),otherAt,Direction.SOUTH,LabyrinthData.DEALT,true);
+        data.putDoor(other);
+        p.setShiftKeyDown(true);p.setYRot(0);p.setXRot(0);
+        h.assertTrue(!DoorSounds.listen(p,data,10_200)&&data.deal(p.getUUID(),other)==null,"listening at an undealt door neither deals it nor borrows the pool behind us");
+        data.deal(p.getUUID(),other,LabyrinthPlace.NIGHTCLUB.id(),false);
+        h.assertTrue(DoorSounds.listen(p,data,10_210)&&DoorSounds.heard().stream().anyMatch(s->s.what().equals("through_music")&&s.at().pos().equals(otherAt)&&p.getUUID().equals(s.only())),"only this listener hears the door they face");
+        p.setYRot(180);
+        h.assertTrue(DoorSounds.listen(p,data,10_220)&&DoorSounds.heard().getLast().what().equals("through_pool")
+                &&DoorSounds.heard().getLast().at().pos().equals(hallAt),"turn around for the pool: "+p.position()+" / "+l.getBlockState(hallAt)+" / "+DoorSounds.heard());
+        p.setYRot(0);
+        h.assertTrue(!DoorSounds.listen(p,data,10_230)&&DoorSounds.leadsTo(data,p.getUUID(),other)==LabyrinthPlace.NIGHTCLUB,"turning back preserves both the sound delay and the learned route");
+        p.setShiftKeyDown(false);
         // A door shutting is heard on its far side; the pool's own door shutting a moment after (a crossing) carries nothing back.
         DoorSounds.used(p,hall);int before=(int)DoorSounds.heard().stream().filter(s->s.what().equals("thud_far")).count();
         DoorSounds.changed(l,data,hallAt,false);
