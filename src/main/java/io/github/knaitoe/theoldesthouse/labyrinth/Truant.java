@@ -255,14 +255,19 @@ public final class Truant {
      * the corner.
      */
     static void walkClear(LiteraryActor a,Vec3 to,double speed){
-        var d=to.subtract(a.position());double len=d.length();if(len<1e-3)return;
+        var d=to.subtract(a.position());double len=d.length();if(len<1e-3){BLOCKED.remove(a);return;}
         var step=len<=speed?d:d.scale(speed/len);var box=a.getBoundingBox();
         for(var s:new Vec3[]{step,new Vec3(step.x,0,0),new Vec3(0,0,step.z)}){
             if(s.lengthSqr()<1e-8||!a.level().noCollision(a,box.move(s)))continue;
             var before=a.position();a.moveTo(before.x+s.x,before.y+s.y,before.z+s.z,a.getYRot(),0);
-            a.walkAnimation.update((float)s.horizontalDistance()*4,.4F);return;
+            a.walkAnimation.update((float)s.horizontalDistance()*4,.4F);BLOCKED.remove(a);return;
         }
+        BLOCKED.put(a,step);
     }
+    /** 0.4.824, design 5.4: the step each walker last could not take, until a step is taken. Server thread only. */
+    private static final Map<LiteraryActor,Vec3> BLOCKED=new WeakHashMap<>();
+    /** The step this walker could not take since this was last asked, if it could not take one; asked once a tick. */
+    static @Nullable Vec3 blocked(LiteraryActor a){return BLOCKED.remove(a);}
     static @Nullable ServerPlayer nearest(LiteraryActor a,List<ServerPlayer> readers){ServerPlayer best=null;double d=Double.MAX_VALUE;for(var p:readers){double dd=p.distanceToSqr(a);if(dd<d){d=dd;best=p;}}return best;}
 
     // ------------------------------------------------------------------ meetings

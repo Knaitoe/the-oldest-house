@@ -82,6 +82,8 @@ public final class HallWalkers {
         @Nullable Vec3 noise;long noiseAt;boolean noiseSaid;
         /** 0.4.824, slice 4: where his last stride came up through the floor. */
         @Nullable Vec3 stride;
+        /** 0.4.824, design 5.4: the piece that moves he is held against, and for how many of his ticks running. */
+        @Nullable BlockPos against;int stuck;
         /** 0.4.824, design 7.2: what Holloway has counted against whom this walk (reader/kind), and their standing as this walk knows it. */
         final Set<String> noted=new HashSet<>();final Map<UUID,Integer> standing=new HashMap<>();
         /**
@@ -277,8 +279,32 @@ public final class HallWalkers {
         for(var w:new ArrayList<>(WALKS.values())){
             if(!(l.getEntity(w.body) instanceof LiteraryActor a)||!a.isAlive()){WALKS.remove(w.place);continue;}
             step(l,a,w,readers(s,w.place));
-            if(a.isAlive())strides(l,a,w);
+            if(a.isAlive()){strides(l,a,w);shove(l,a,w);}
         }
+    }
+    /** 0.4.824, design 5.4: how long one of them stands held against a piece that moves before he puts it aside, in his ticks. */
+    public static final int STUCK=40;
+    /**
+     * 0.4.824, design 5.4 (the owner: "No to permanent barricades"): held against a piece that moves for {@link #STUCK} ticks
+     * running, he puts it a cell aside ({@link DomesticChairs#shove}), heard as a drag is, and goes on: a barricade buys seconds.
+     * A wall holds him as it always has.
+     */
+    static void shove(ServerLevel l,LiteraryActor a,Walk w){
+        var step=Truant.blocked(a);var piece=step==null?null:against(l,a,step);
+        if(piece==null){w.against=null;w.stuck=0;return;}
+        if(!piece.equals(w.against)){w.against=piece;w.stuck=0;}
+        if(++w.stuck<STUCK)return;
+        w.against=null;w.stuck=0;
+        DomesticChairs.shove(l,a,piece,net.minecraft.core.Direction.getNearest(step.x,0,step.z));
+    }
+    /** The piece that moves which this step would walk him into, if any. */
+    static @Nullable BlockPos against(ServerLevel l,LiteraryActor a,Vec3 step){
+        var box=a.getBoundingBox().move(step);
+        for(var at:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX-1e-7,box.maxY-1e-7,box.maxZ-1e-7))){
+            var s=l.getBlockState(at);if(!DomesticChairs.movable(s))continue;
+            for(var part:s.getCollisionShape(l,at).toAabbs())if(part.move(at).intersects(box))return at.immutable();
+        }
+        return null;
     }
     static void step(ServerLevel l,LiteraryActor a,Walk w,List<ServerPlayer> readers){
         long now=l.getGameTime();

@@ -44,6 +44,7 @@ public final class HallWalkerTests {
     // A batch of its own: the cases of one batch run at once, and these all stand in the one hall with the one man.
     @AfterBatch(batch="hall_walkers_hearing") public static void done6(ServerLevel l){close();}
     @AfterBatch(batch="hall_walkers_unseen") public static void done7(ServerLevel l){close();}
+    @AfterBatch(batch="hall_walkers_shove") public static void done8(ServerLevel l){close();}
 
     private static void deep(LiteraryTests.Fixture f,ServerPlayer p,int depth){for(int i=0;i<depth;i++)f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));}
     private static List<LabyrinthData.Door> doors(LiteraryTests.Fixture f){
@@ -178,6 +179,60 @@ public final class HallWalkerTests {
             box.forEach((at,was)->f.in.setBlock(at,was,3));
             HallWalkers.clearAll();a.discard();
         }));
+    }
+    /**
+     * 0.4.824, design 5.4 (the owner: "No to permanent barricades"): held against a piece that moves, Holloway stands it for a while,
+     * as he would a wall, and then puts it a cell aside, and goes on. Never from under anybody on it, and never onto anybody: the side
+     * somebody stands in is left, and it goes the other way.
+     */
+    @GameTest(template="empty",batch="hall_walkers_shove",timeoutTicks=1200)
+    public static void heldAgainstAPieceHePutsItAsideButNeverOntoAnybody(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            var p=reader(h,f,"hall_shove");deep(f,p,12);
+            // The reader, boxed in stone where they stand: out of his sight from the first, so a noise is one he goes to see about.
+            for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL)for(int y=0;y<2;y++)f.in.setBlock(p.blockPosition().relative(d).above(y),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);
+            HallWalkers.force=true;HallWalkers.forceWho=Who.HOLLOWAY;HallWalkers.onArrive(p,HALL);
+            var a=HallWalkers.walker(f.in,HALL);h.assertTrue(a!=null,"Holloway is in the corridor");
+            // A stretch down the corridor with room for a crate in it and on both sides of it, neither side kept clear.
+            var b=f.base(HALL);var ahead=net.minecraft.core.Direction.NORTH;BlockPos from=null;
+            for(int z=-8;z>=-26&&from==null;z--)for(int x=-4;x<=4&&from==null;x++){
+                var at=b.offset(x,0,z);var c=at.relative(ahead,2);boolean ok=true;
+                for(int i=0;i<=6&&ok;i++)ok=open(f,at.relative(ahead,i));
+                for(var side:List.of(c.relative(ahead.getClockWise()),c.relative(ahead.getCounterClockWise())))ok&=open(f,side)&&!HouseHands.kept(f.in,side);
+                if(ok)from=at;
+            }
+            h.assertTrue(from!=null,"somewhere down the corridor there is room for it");
+            var crate=from.relative(ahead,2);var first=crate.relative(ahead.getClockWise());var other=crate.relative(ahead.getCounterClockWise());
+            var start=Vec3.atBottomCenterOf(from);a.moveTo(start.x,start.y,start.z,180,0);
+            f.in.setBlock(crate,HallFurnitureBlock.state(HallFurnitureBlock.Kind.SUPPLY_CRATE,net.minecraft.core.Direction.EAST,0),3);
+            var sound=crate.relative(ahead,4);
+            h.assertTrue(HallWalkers.heard(f.in,p,sound,true),"he hears a crate dragged on past the one in his way");
+            ticks(20);
+            h.assertTrue(HallFurnitureBlock.is(f.in.getBlockState(crate),HallFurnitureBlock.Kind.SUPPLY_CRATE)&&a.position().distanceTo(Vec3.atBottomCenterOf(crate))<1.5,
+                "he has come up against the crate, and it holds him: at "+a.position()+" for "+crate);
+            ticks(10);
+            h.assertTrue(HallFurnitureBlock.is(f.in.getBlockState(crate),HallFurnitureBlock.Kind.SUPPLY_CRATE),"for a while: a barricade buys seconds");
+            // Somebody up on it: it stays where it is under them.
+            // (A body the House lets in: one of its own figures, standing still. Animals are kept out of it.)
+            var body=LiteraryRegistry.ACTOR.get().create(f.in);var top=Vec3.atBottomCenterOf(crate).add(0,14/16.,0);
+            body.moveTo(top.x,top.y,top.z,0,0);f.in.addFreshEntity(body);h.assertTrue(f.in.getEntity(body.getUUID())!=null,"somebody is up on the crate");
+            ticks(40);
+            h.assertTrue(HallFurnitureBlock.is(f.in.getBlockState(crate),HallFurnitureBlock.Kind.SUPPLY_CRATE),"never from under somebody on it");
+            // Off it, and standing in the cell he would put it in first.
+            var side=Vec3.atBottomCenterOf(first);body.moveTo(side.x,side.y,side.z,0,0);
+            ticks(30);
+            h.assertTrue(f.in.isEmptyBlock(crate)&&HallFurnitureBlock.is(f.in.getBlockState(other),HallFurnitureBlock.Kind.SUPPLY_CRATE),
+                "then he puts it aside: "+f.in.getBlockState(crate)+" / "+f.in.getBlockState(other)+" / "+f.in.getBlockState(first));
+            h.assertTrue(f.in.isEmptyBlock(first)&&body.isAlive(),"never onto anybody: the side somebody stands in is left");
+            double was=a.position().distanceTo(Vec3.atBottomCenterOf(sound));ticks(20);
+            h.assertTrue(a.position().distanceTo(Vec3.atBottomCenterOf(sound))<was-.5,"and he goes on: "+was+" to "+a.position().distanceTo(Vec3.atBottomCenterOf(sound)));
+            body.discard();HallWalkers.clearAll();a.discard();
+        }));
+    }
+    /** A cell a body could stand in: nothing at its feet or head, on a floor. */
+    private static boolean open(LiteraryTests.Fixture f,BlockPos at){
+        return f.in.isEmptyBlock(at)&&f.in.isEmptyBlock(at.above())&&f.in.getBlockState(at.below()).isFaceSturdy(f.in,at.below(),net.minecraft.core.Direction.UP);
     }
     /** Holloway wants hands; empty hands are told of their own dangerous doors alone; a thief who ran gets a bolt and nothing else. */
     @GameTest(template="empty",batch="hall_walkers_holloway",timeoutTicks=1200)

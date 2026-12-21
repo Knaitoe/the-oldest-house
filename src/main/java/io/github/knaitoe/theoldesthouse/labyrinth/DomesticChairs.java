@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 import io.github.knaitoe.theoldesthouse.house.*;
 import java.util.*;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.*;
@@ -25,7 +26,7 @@ public final class DomesticChairs {
     public static final String LIGHT="It is light enough to drag.",HEAVY="It is heavy, but it moves.",
         UNDER="There is room under a table for someone crouched at its edge.",UNDER_SLAB="There is room under the slab for someone crouched at its edge.",
         STAYS="It does not move for one pair of hands.";
-    private static boolean movable(BlockState s){
+    static boolean movable(BlockState s){
         if(HallFurnitureBlock.is(s))return s.getValue(HallFurnitureBlock.KIND).moves!=HallFurnitureBlock.Moves.FIXED;
         return s.getBlock() instanceof HouseholdFurnitureBlock && switch(s.getValue(HouseholdFurnitureBlock.KIND)){
             case CANE_CHAIR,KITCHEN_STOOL,GREEN_ARMCHAIR,FLORAL_ARMCHAIR,FORMICA_TABLE -> true;
@@ -142,9 +143,36 @@ public final class DomesticChairs {
         move(p,at,s,false,push,turn,in,q->!HouseHands.kept(l,q)&&!home(p,q),new BlockPos[1]);
         return true;
     }
+    /**
+     * 0.4.824, design 5.4 (the owner: "No to permanent barricades"): one of the House's own, held against a piece that moves, puts it
+     * a cell aside: to one side of the way he was going, else the other, else on ahead, wherever a reader could have put it (on the
+     * same plain ground, never by a door, into one of the four homes, onto anybody or across the only way through). A piece somebody
+     * is on, in or under stays. Heard as a drag is. Returns where it went, or null.
+     */
+    static @Nullable BlockPos shove(ServerLevel l,LivingEntity walker,BlockPos at,Direction ahead){
+        var s=l.getBlockState(at);var place=HouseHands.plain(l,at);
+        if(!movable(s)||place==null||home(l.getServer(),at)||TraceRooms.seated(l,at)||!headroom(l,at.above())
+                ||!l.getEntitiesOfClass(LivingEntity.class,new AABB(at),e->e!=walker&&e.isAlive()&&!e.isSpectator()&&!(e instanceof ArmorStand)).isEmpty())return null;
+        int y=at.getY();Predicate<BlockPos> in=q->q.getY()==y&&HouseHands.plain(l,q)==place;
+        for(var d:new Direction[]{ahead.getClockWise(),ahead.getCounterClockWise(),ahead}){
+            var to=at.relative(d);
+            if(!in.test(to)||!clear(l,to)||Occupancy.anyone(l,to)||TraceRooms.seated(l,to)||HouseHands.kept(l,to)||home(l.getServer(),to)
+                    ||table(s)&&joinedExcept(l,to,at)||!route(l,in,at,to))continue;
+            int flags=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE;
+            if(!l.setBlock(to,s,flags))continue;
+            if(!l.setBlock(at,Blocks.AIR.defaultBlockState(),flags)){l.setBlock(to,Blocks.AIR.defaultBlockState(),flags);return null;}
+            io.github.knaitoe.theoldesthouse.network.FurnitureSlidePayload.moved(l,at,to);
+            boolean heavy=heavy(s);
+            l.playSound(null,to,SoundEvents.WOODEN_TRAPDOOR_CLOSE,SoundSource.BLOCKS,heavy?.95F:.48F,heavy?.52F:.75F);
+            l.playSound(null,at,SoundEvents.WOOD_STEP,SoundSource.BLOCKS,.75F,.6F);
+            return to;
+        }
+        return null;
+    }
     /** Whether a cell is inside one of the four homes, whose furniture is saved by kind and replayed on a rebuild. */
-    private static boolean home(ServerPlayer p,BlockPos q){
-        var origin=HouseSavedData.get(p.server).houseOrigin();if(origin==null)return true;
+    private static boolean home(ServerPlayer p,BlockPos q){return home(p.server,q);}
+    private static boolean home(net.minecraft.server.MinecraftServer server,BlockPos q){
+        var origin=HouseSavedData.get(server).houseOrigin();if(origin==null)return true;
         for(var h:DomesticLives.HOMES){var b=LabyrinthPlaces.base(origin,h.hall());if(b!=null&&inside(h,q.subtract(b)))return true;}
         return false;
     }
