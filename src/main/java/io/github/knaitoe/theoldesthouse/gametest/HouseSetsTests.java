@@ -479,7 +479,14 @@ public final class HouseSetsTests {
             hand(q,copy,Direction.EAST,.6,false);
             var strip=NativeTestPlayers.messages(q);
             h.assertTrue(strip.stream().noneMatch(OrdinaryHalls.NEAR_POCKET::contains),"a hand on the copy finds no pocket: "+strip);
-            ll.setBlock(copy,Blocks.AIR.defaultBlockState(),3);
+            // The click is taken all the same, as every client takes it (0.4.824's review): a block held in the hand is not set down
+            // on the copy behind the client's back.
+            q.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Blocks.OAK_PLANKS));
+            var used=q.gameMode.useItemOn(q,ll,q.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atBottomCenterOf(copy).add(0,1,0),Direction.UP,copy,false));
+            h.assertTrue(used.consumesAction()&&q.getMainHandItem().getCount()==1&&ll.getBlockState(copy.above()).isAir()&&HallSheetBlock.is(ll.getBlockState(copy)),
+                    "a hand holding a block on the copy is taken by the overalls, and nothing is set down: "+used+" "+q.getMainHandItem()+" "+ll.getBlockState(copy.above())+" "+ll.getBlockState(copy));
+            q.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            ll.setBlock(copy.above(),Blocks.AIR.defaultBlockState(),3);ll.setBlock(copy,Blocks.AIR.defaultBlockState(),3);
             // The gap in the stacks, facing the clearing, at a hand's height.
             String gapLine="A gap the width of one book. Your hand fits. At the back there is another hand's width of shelf, and then more.";
             var stacks=f.base(LabyrinthPlace.STACKS_HALL);var sl=f.level(LabyrinthPlace.STACKS_HALL);var gap=stacks.offset(OrdinaryHalls.GAP);

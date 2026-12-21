@@ -174,7 +174,8 @@ public final class HouseDrawersTests {
 
     /**
      * Now and then a drawer holds a folded sheet. Opening it opens the reader's own note, as a paper on a table does: bound to that
-     * drawer for that reader, kept open while they stand by it. Another reader at the same drawer opens their own.
+     * drawer for that reader, kept open while they stand by it. Another reader at the same drawer opens their own. A reader taken out
+     * of the House with it open loses it, and nothing is read in the world they were taken to.
      */
     @GameTest(template="empty",batch="house_drawers_sheets",timeoutTicks=300)
     public static void aDrawerMayHoldASheetAndEachReaderReadsTheirOwn(GameTestHelper h){
@@ -205,6 +206,18 @@ public final class HouseDrawersTests {
                 hand(p,chest,Direction.EAST,.25,false);
                 h.assertTrue(!(p.containerMenu instanceof io.github.knaitoe.theoldesthouse.house.HouseMarginalia.NotebookMenu),"a drawer with no sheet opens nothing to read");
             }
+            // Taken out of the House with the sheet still open, the sheet no longer holds, and the drawer is never looked for at
+            // its place in the world the reader was taken to (0.4.824's review: it was, and that loaded the ground there).
+            p.closeContainer();hand(p,chest,Direction.EAST,.75,false);
+            h.assertTrue(p.containerMenu instanceof io.github.knaitoe.theoldesthouse.house.HouseMarginalia.NotebookMenu,"the sheet opens again: "+p.containerMenu);
+            var open=(io.github.knaitoe.theoldesthouse.house.HouseMarginalia.NotebookMenu)p.containerMenu;
+            var away=p.server.overworld();var home=p.position();
+            h.assertTrue(away.getChunkSource().getChunkNow(chest.getX()>>4,chest.getZ()>>4)==null,"the outside world's ground at the drawer's place starts unloaded");
+            p.teleportTo(away,.5,away.getMaxBuildHeight()-2,.5,0,0);
+            boolean holds=open.stillValid(p);
+            p.teleportTo(l,home.x,home.y,home.z,0,0);p.closeContainer();
+            h.assertTrue(!holds,"out of the House the sheet no longer holds");
+            h.assertTrue(away.getChunkSource().getChunkNow(chest.getX()>>4,chest.getZ()>>4)==null,"and the ground at the drawer's place out there was never loaded to look for it");
         });
     }
 

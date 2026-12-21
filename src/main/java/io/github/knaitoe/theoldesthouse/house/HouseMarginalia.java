@@ -108,10 +108,13 @@ public final class HouseMarginalia {
             } else if (getPage()>=count-1) HouseCorrespondence.finish(reader,encountered,thread);
             return true;
         }
-        private boolean validSurface() { var at=reader.level().getBlockState(surface);
-            return reader.isAlive() && reader.level().dimension().equals(HouseDimensions.INTERIOR)
-                && reader.gameMode.getGameModeForPlayer()!=GameType.SPECTATOR && reader.distanceToSqr(surface.getCenter())<=64
-                && (drawer ? io.github.knaitoe.theoldesthouse.labyrinth.HouseDrawers.piece(at)!=null : at.getBlock() instanceof NoteSurfaceBlock); }
+        /** The block is read last, once the reader is known to be in the House and near it: a reader taken elsewhere with the paper
+         * open is never looked for at its place in the world they went to, which would load the ground there (0.4.824's review). */
+        private boolean validSurface() {
+            if (!reader.isAlive() || !reader.level().dimension().equals(HouseDimensions.INTERIOR)
+                || reader.gameMode.getGameModeForPlayer()==GameType.SPECTATOR || reader.distanceToSqr(surface.getCenter())>64) return false;
+            var at=reader.level().getBlockState(surface);
+            return drawer ? io.github.knaitoe.theoldesthouse.labyrinth.HouseDrawers.piece(at)!=null : at.getBlock() instanceof NoteSurfaceBlock; }
     }
     /** Operator previews are ordinary immutable books; they never write reading progress. */
     public static List<ItemStack> samples(ServerPlayer reader) {

@@ -103,11 +103,16 @@ public final class HallSheetBlock extends Block {
     private static VoxelShape piece(int axis,double x0,double x1,double y0,double y1,double z0,double z1){
         return axis==0?box(x0,y0,z0,x1,y1,z1):box(16-z1,y0,x0,16-z0,y1,x1);
     }
-    /** 0.4.824: a hand on the overalls goes into a pocket (OrdinaryHalls.pocket); nothing else on the lines answers a hand. */
+    /**
+     * 0.4.824: a hand on the overalls goes into a pocket (OrdinaryHalls.pocket); nothing else on the lines answers a hand. The click
+     * is taken even where no pocket answers it (a copy off the House's own ground), as every client takes it, so nothing held in the
+     * hand is used behind the client's back (0.4.824's review).
+     */
     @Override protected net.minecraft.world.InteractionResult useWithoutItem(BlockState s,Level l,BlockPos at,net.minecraft.world.entity.player.Player player,net.minecraft.world.phys.BlockHitResult hit){
         if(s.getValue(KIND)!=Kind.OVERALLS)return net.minecraft.world.InteractionResult.PASS;
         if(l.isClientSide)return net.minecraft.world.InteractionResult.SUCCESS;
-        return player instanceof net.minecraft.server.level.ServerPlayer p&&OrdinaryHalls.pocket(p,at,s)?net.minecraft.world.InteractionResult.CONSUME:net.minecraft.world.InteractionResult.PASS;
+        if(player instanceof net.minecraft.server.level.ServerPlayer p)OrdinaryHalls.pocket(p,at,s);
+        return net.minecraft.world.InteractionResult.CONSUME;
     }
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return Shapes.empty();}
     @Override protected boolean propagatesSkylightDown(BlockState s,BlockGetter l,BlockPos p){return true;}
