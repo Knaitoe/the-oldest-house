@@ -49,6 +49,13 @@ public final class CastConductTests {
     /** What a case does to its scene once it is loaded and ticking, before the round begins (0.4.778: Lowry's people are made only where
      * their entity sections have loaded, so the reader is settled in then and not straight after the build). */
     private static @Nullable Runnable ready;
+    /**
+     * What a scene still lacks once it is loaded and ticking, or null once it has it: the round begins after, so that somebody the
+     * game brings only after other ground has loaded is not counted as appearing in it. Run 2295: Johnny is moved into his place only
+     * once the place he was last in has loaded and given up his body, which took the herd case 130 ticks of its round on a test host
+     * running its ticks faster than chunks come off the disk, and he was made in front of the reader. This is pacing for the test host.
+     */
+    private static @Nullable java.util.function.Supplier<String> settling;
     /** Who the reader can go up to: everyone, unless a scene keeps somebody where a reader does not go (behind a shut door). */
     private static java.util.function.Predicate<LiteraryActor> reachable=a->true;
 
@@ -143,7 +150,8 @@ public final class CastConductTests {
         else{p=NativeTestPlayers.survival(h,"cast"+place.ordinal());f.players.add(p);f.built.add(place);arrive.accept(f,p);}
         var l=f.level(place);var b=LiteraryVignettes.base(p,place);if(b==null)b=f.base(place);
         var area=IndianLakeRooms.bounds(b,place);f.chunks.hold(l,area);
-        SceneReady.whenTicking(h,l,area,2400,()->{
+        SceneReady.whenTicking(h,l,area,2400,()->SceneReady.when(h,()->settling==null?null:settling.get(),2,1200,()->{
+            settling=null;
             if(ready!=null){var r=ready;ready=null;r.run();}
             var conduct=new CastConduct(h,l,area,()->List.of(p));allow.accept(conduct);
             var bot=new TalkBot(p,l,area,conduct);
@@ -155,9 +163,9 @@ public final class CastConductTests {
                     h.succeed();
                 }finally{conduct.close();close();}
             });
-        });
+        }));
     }
-    private static void close(){verdict=null;ready=null;reachable=a->true;if(open!=null){var f=open;open=null;if(after!=null){var r=after;after=null;r.run();}f.close();}}
+    private static void close(){verdict=null;ready=null;settling=null;reachable=a->true;if(open!=null){var f=open;open=null;if(after!=null){var r=after;after=null;r.run();}f.close();}}
 
     // ------------------------------------------------------------------------------------------------ the scenes
     @GameTest(template="empty",batch="cast_place_for_you",timeoutTicks=TIMEOUT) public static void aPlaceForYou(GameTestHelper h){sweep(h,LabyrinthPlace.PLACE_FOR_YOU,c->{});}
@@ -271,6 +279,9 @@ public final class CastConductTests {
             for(var a:l.getEntitiesOfClass(LiteraryActor.class,IndianLakeRooms.bounds(b,place),Truant::isTruant))a.discard();
             Truant.fresh();Truant.apart();Truant.force(null);
         };
+        // He is made or moved here only once the place he was last in has loaded and given up his body (TruantBody): the round waits.
+        var server=f.in.getServer();
+        settling=()->Truant.at(server)==place&&!RoomActors.all(l,RoomActors.box(b,place),Truant::isTruant).isEmpty()?null:"Johnny is not at "+place.id()+" yet: "+Truant.debug(server);
         p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-3,180,0);p.hasChangedDimension();p.setDeltaMovement(Vec3.ZERO);
     }
     @GameTest(template="empty",batch="cast_truant_lamp",timeoutTicks=TIMEOUT) public static void johnnyAtHisLamp(GameTestHelper h){
