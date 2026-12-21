@@ -20,7 +20,8 @@ owner's calls and what was built from them, and what is left. The reading notes 
   was moved forward to it (2.1). On the owner's later word that day, 0.4.825 adds the House's stores (7.6): a stub of
   chalk or a ball of string, drawn new, in some drawers and in the stone halls' crates, each reader's own to take once.
   Its own review found two faults (a crate dragged a cell held a new store; the ball wound a spool inside a story) and
-  two smaller things, all fixed (7.6). A review of the whole change found nine faults; each is
+  two smaller things, all fixed (7.6). CI passed every job on the last push of it, and main was moved forward to it
+  (2.1). A review of the whole change found nine faults; each is
   fixed, with a test that failed first (section 9). So is each of the five small faults found in the December 21 work,
   four by its review and one while writing this page (9).
 - **At the pause, built and pushed:** the one line between the House and every story (`HouseGround`), and the record of deeds earned
@@ -108,7 +109,9 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `82072d65a` | This page, for run 2296 and main | `docs/` |
 | `68898c9aa` | **The Fallow strike cases start the strike once all five people are there** (2.1), and this page, for runs 2298 and 2299 | `gametest/FallowTests`, `labyrinth/FallowStrike`, `docs/` |
 | `bb71e8de7` | **The House's stores** (7.6), the ball of string drawn new, this page, the feature page, the audits, and the version, 0.4.825 | `labyrinth/HouseDrawers`, `NavigationItems`, `LabyrinthRegistry`, `tools/draw_house_stores.py`, `gametest/HouseDrawersTests`, `docs/`, `gradle.properties` |
-| the commit after it | **The stores' review** (7.6): a hall piece's store goes by its planned cell, the ball winds nowhere in a story and answers the hand, and the docs | `labyrinth/HouseDrawers`, `NavigationItems`, `gametest/HouseDrawersTests`, `docs/` |
+| `a9f34dcaa` | **The stores' review** (7.6): a hall piece's store goes by its planned cell, the ball winds nowhere in a story and answers the hand, and the docs | `labyrinth/HouseDrawers`, `NavigationItems`, `gametest/HouseDrawersTests`, `docs/` |
+| `d577922a5` | This page: the ruling on a ball that cannot wind answering the hand | `docs/` |
+| the commit after it | This page, for runs 2300 to 2304 and main | `docs/` |
 
 ### 2.1 Checks, as they really stand
 
@@ -133,11 +136,14 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
   never ran to the cellar doors. The strike sends all five people off at once, and nobody it has sent off is made
   again. The case started the strike once Opal and Faye were there, but the five stand in three chunks, and each chunk
   loads its people in its own time. Harlan's chunk, the one the readers stand in, loaded his after the call to the
-  cellar, so he was never made. Run 2298 passed the same case at the same commit. The commit after `82072d65a` has every
-  Fallow strike case start the strike only once all five are there. Holding back Harlan's chunk's people until 700
-  ticks in failed the case before the change, on the same check with the same state, and passed it after. That commit
-  also corrects what the strike's test hook says: early in an afternoon, the tone comes 300 ticks later, not on the
-  next tick.
+  cellar, so he was never made. Run 2298 passed the same case at the same commit. The commit after `82072d65a`,
+  `68898c9aa`, has every Fallow strike case start the strike only once all five are there. Holding back Harlan's
+  chunk's people until 700 ticks in failed the case before the change, on the same check with the same state, and
+  passed it after. That commit also corrects what the strike's test hook says: early in an afternoon, the tone comes
+  300 ticks later, not on the next tick. Run 2300, at `68898c9aa`, passed all 36 jobs, and main was moved forward to
+  it; main's own run 2301 there passed all 36 jobs as well. The stores (`bb71e8de7`, run 2302) and their review's
+  fixes (`a9f34dcaa`, run 2303) were each cancelled by the next push, with no job failed. Run 2304, at `d577922a5`,
+  passed all 36 jobs, and main was moved forward to it on December 21, with no force.
 - **The review's fixes** (`0a6e8d9f5`). The nine cases written for them were run before the fixes: eight failed, each on
   the fault it was written for, and the ninth (the table got under by its apron, as a hand really lands) passed, as it
   should. After the fixes all nine passed, and so did the wide list of 47 cases with the six new ones.
@@ -900,7 +906,9 @@ takes every mailbox click with no place test.
    place from disk); both checks are fixed, and run 2296, at `94da93607`, passed all 36 jobs, and main was moved
    forward to it (2.1). Run 2298, at `82072d65a`, passed all 36 jobs, and main was moved forward to it; main's own run
    2299 there failed the Fallow four minutes case, whose strike started before Harlan's chunk had loaded him. That
-   start is fixed in every Fallow strike case (2.1), and main moves forward again only on a green run.
+   start is fixed in every Fallow strike case (`68898c9aa`, 2.1): run 2300 there passed all 36 jobs, main was moved
+   forward to it, and main's own run 2301 passed all 36 as well. Run 2304, at `d577922a5`, with the stores and their
+   review's fixes, passed all 36 jobs, and main was moved forward to it.
 3. Done: the version. `mod_version` is 0.4.825: 0.4.824 released on the owner's word (7.5), and the stores since (7.6).
 4. Open: nothing built waits on anything. The lines known to one reader are not wanted (7.5). The stranger lines deeper
    down wait on the owner's pick, and the felt pads on an answer (7.6). Reading stories 75 to 111 is needed only if more
