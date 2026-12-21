@@ -2,8 +2,10 @@
 
 Two things: the House's own verbs (A), and what a story leaves in a reader's hands (B). All of it is built: the ground,
 furniture, drawers and noise (slices 1 to 4), the halls' own pieces (slice 5), cover for everyone (slice 6), Holloway's
-standing with each reader, and both abilities, each spendable once. On the owner's word there is no crack at dealt doors
-and no ability beyond the two. The full record, the findings, the design and the owner's calls are in
+standing with each reader, and both abilities, each spendable once. On the owner's answers of December 21 it also has
+stuck drawers, a folded sheet in some drawers, the laundry's overalls and stool, the gap in the stacks, and no barricade
+that holds for good. On the owner's word there is no crack at dealt doors, no ability beyond the two, and no line that
+knows one reader. The full record, the findings, the design and the owner's calls are in
 `docs/superpowers/specs/2026-12-20-house-hands-design.md` (section 7).
 
 ## The House's own ground
@@ -45,6 +47,15 @@ rest rooms' have their own lines; any other drawer on the plain ground is dealt 
 twice in one place. A home keeps its own search (`DomesticSearch`), a desk is left to the hallway papers of a reader who
 keeps some in it (`ExpeditionInquiry`), and every top is left to what lies on it. Tests: `gametest/HouseDrawersTests`.
 
+**Stuck drawers, and a sheet in some** (December 21). About one drawer in five that is dealt from the pool sticks (a
+chest's lower drawer never does), the same drawers for everyone and none in the rest rooms. A standing pull rattles it, heard as a yank is, and it stays
+shut; a second hard pull by the same reader within three seconds bangs it open, heard 14 blocks off; a crouched hand
+works it open quietly. About one drawer in four that is dealt from the pool holds a folded sheet of the House's writing,
+a letter in a desk's or a table's drawer and household notes in a chest's or a bedside table's. Each reader finds their
+own note there, bound to that drawer, read as the papers on the House's tables are read and taken the same way; once a
+reader has taken it, the drawer shows them its line alone. A drawer written for its place keeps its own line, never
+sticks and holds no sheet. Tests: `gametest/HouseDrawersTests`, `gametest/HouseNoiseTests`.
+
 **What the halls hear** (`HallWalkers.heard`, `carries`). Whoever walks a corridor hears only what is made in that
 place and on that floor (three blocks up or down), and only when they cannot see who made it. A drawer yanked open and
 a knock on a door of the House's own carry 10 blocks; a chair dragged carries 14 and a heavy piece 24. A drawer eased
@@ -80,7 +91,17 @@ answers a hand off the House's own ground: one copied into a story's strip, with
 picture there. Six things lie in the pieces, taken crouched, once by each reader, each with its own picture: a dented
 thimble, a shoehorn, a lamp pull, a flattened piton, a stopped pedometer and a lens cap. In the themed halls the stone
 crossing's dry fountain, a laundry basket's bottom (crouched) and the stacks' upper rows (from the steps) each have
-their own lines, and nothing comes away. Tests: `gametest/HouseSetsTests`.
+their own lines, and nothing comes away.
+
+**The laundry and the stacks** (December 21). On the laundry's fifth line, against the west wall, a pair of work
+overalls hangs by its straps where a towel hung, drawn new on both faces. A hand finds a pocket at the hips from either
+side, still damp, with a split clothespin in it. The bib pocket faces away from the way in: from the front a hand reaches
+it from the floor; from the back it is over the line, and only a reader standing on something reaches it. Both ways find
+the same tissue washed into a pellet and a coin worn blank. The laundry's stool now waits in the bay before that line,
+four cells short of it, and a hand drags, pushes or turns it as the hall pieces move, so the far pocket is a stool's
+drag away. In the stacks one shelf west of the clearing, level with the reading table, has a gap a book left, at a hand's
+height and drawn new; a hand on that face goes into it and finds more shelf. Nothing comes away from either.
+Tests: `gametest/HouseSetsTests`.
 
 ## Cover
 
@@ -99,6 +120,12 @@ up, and he goes. A noise from a reader farther off than he can make out is one h
 covering or following, walks to where he last had a reader he has lost, looks about, and leaves; leaning out from a
 corner, he gives up a reader who hides the same way. Holding a door, he looks to the door, not to a reader he cannot
 see. Tests: `gametest/HouseCoverTests`.
+
+**No barricade holds** (December 21). Johnny or Holloway, held two seconds against a piece that moves, puts it a cell
+aside and goes on, heard as a drag is: to one side of the way he was going, else the other, else on ahead, wherever a
+reader's hands could have put it (the same plain ground, never by a door, never into one of the four homes, never across
+the only way through). Never a piece somebody is on, in or under, and never onto anybody. A wall holds him as before.
+Tests: `gametest/HallWalkerTests`.
 
 ## Holloway's standing
 

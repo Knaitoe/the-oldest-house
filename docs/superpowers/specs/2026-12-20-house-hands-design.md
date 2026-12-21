@@ -13,9 +13,11 @@ owner's calls and what was built from them, and what is left. The reading notes 
 - **Where it stands now.** Both are built and tested. The House's own ground; furniture, drawers and noise on all 42
   plain places (slices 1 to 4); the held door (6.2); Holloway's standing with each reader (7.2); the halls' own pieces,
   drawn new, in 26 places (7.3); cover for everyone by the game's own sight, and the hall table for the one who earned
-  it (7.4). Both abilities can be spent. Not built, on the owner's word: a crack at dealt doors, and more abilities.
-  Section 8's crossings into stories are reported, not changed. The candidate is 0.4.824. A review of the whole
-  change found nine faults; each is fixed, with a test that failed first (section 9).
+  it (7.4). Both abilities can be spent. On the owner's answers of December 21 (7.5): stuck drawers, a folded sheet in
+  some drawers, the laundry's overalls and stool, the stacks' gap, and walkers who put a piece aside. Not built, on the
+  owner's word: a crack at dealt doors, more abilities, and lines that know one reader. Section 8's crossings into
+  stories are reported, not changed. Released as 0.4.824. A review of the whole change found nine faults; each is
+  fixed, with a test that failed first (section 9).
 - **At the pause, built and pushed:** the one line between the House and every story (`HouseGround`), and the record of deeds earned
   in stories and spent once in the House (`HouseAbilities`: two abilities, earned, not yet spendable anywhere). Both
   with tests.
@@ -31,11 +33,11 @@ owner's calls and what was built from them, and what is left. The reading notes 
   move yet.
 - **Slice 3** is built and tested: the case goods on the plain ground open (`HouseDrawers`): fixed lines for the hub, the
   first halls' corners and the rest rooms, a pool of eight for the rest, and four things a reader may take once each.
-  Stuck drawers and the drawer as a noise go with slice 4.
+  Stuck drawers and the drawer as a noise go with slice 4 (stuck drawers built since, 7.5).
 - **Slice 4** is built and tested: a noise carries only in its own place and on its own floor; a drawer yanked open and
   a knock on the House's own ground are light noises (10 blocks); a drawer eased open, crouched, is quiet (homes too);
-  a reader lying on the floor hears the walker's strides through it. Not built: stuck drawers, and the optional walker
-  stuck against a piece that moves it aside (5.4). Both wait for the owner's calls with slices 5 and 6.
+  a reader lying on the floor hears the walker's strides through it. Not built then: stuck drawers, and the optional
+  walker stuck against a piece that moves it aside (5.4). Both are built since, on the owner's answers (7.5).
 
 ## 1. What was asked, in the owner's words
 
@@ -85,6 +87,10 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `e3a7753cc`, `dbe48ac19` | This page, the feature page and the multiplayer audit, for the second pass | `docs/` |
 | `6df273919` | **The wide run's one failure:** an older hearing case stood its reader beyond what Holloway makes out and called it plain view; the reader now walks within his sight for that step | `gametest/HallWalkerTests` |
 | the commit after it | This page, for the wide run | `docs/` |
+| `827a3763c` | **Stuck drawers and sheets in drawers** (7.5) | `labyrinth/HouseDrawers`, `house/HouseMarginalia`, `gametest/HouseDrawersTests`, `HouseNoiseTests` |
+| `0cc553b23` | **No permanent barricades:** a walker held against a piece puts it aside (5.4, 7.5) | `labyrinth/HallWalkers`, `Truant`, `DomesticChairs`, `gametest/HallWalkerTests` |
+| `fb99b9c45` | **The laundry's overalls and stool, and the stacks' gap** (7.5), drawn new | `tools/draw_ordinary_hall_art.py`, `labyrinth/OrdinaryHalls`, `HallSheetBlock`, `HallFaceBlock`, `DomesticChairs`, `gametest/HouseSetsTests`, `ExplorationPassTests` |
+| the commits after them | The review of these three (9), this page, the feature page, the audits, and the version, 0.4.824 | `docs/`, `gradle.properties` |
 
 ### 2.1 Checks, as they really stand
 
@@ -120,6 +126,15 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
      shown: the collision above left a test player in the server's list. Run it again after the fix; if it still
      fails, it is a separate fault. Run at `f36e07894` with the whole walker group: all 23 passed, so no separate
      fault showed.
+- **The owner's answers of December 21** (`827a3763c`, `0cc553b23`, `fb99b9c45`). Each case was written first and run
+  before the code it tests. Stuck drawers and sheets: all four new cases failed, each because no drawer stuck or held a
+  sheet. After the build one stayed red: the case read the reader's messages a tick after the tug, before the server had
+  sent them. The case now sends them first, its assertion unchanged, and both tug cases then passed. The walker's shove
+  failed first on the crate staying put; the first build put the crate aside from under a body standing on it, and the
+  case caught that before anything was pushed; the build after it passed. The overalls, stool
+  and gap case failed first on the towel still hanging where the overalls go; after the build it passed with the five
+  older cases it shares ground with (the themed halls' hands, the laundry crossed through its washing, the stacks' maze,
+  the walker's shove and a piece moved never put back).
 - **Run since:** the account's tail in the plain and literary groups (`KeepsakeTests` two cases on what the accounts say
   afterwards, `FeetUpTests` two cases), against the change to `AccountAfterwards.coda`: all four passed in slice 4's
   wide run.
@@ -276,7 +291,8 @@ Mostly what the code already does, made reachable everywhere:
 
 Four small changes: a yanked drawer is a noise; hearing is kept to its own place and floor; a reader lying down hears
 the walker's steps through the floor; and, last and optional, a walker stuck 40 ticks against a piece that moves puts
-it one cell aside, so a barricade buys seconds and is heard being undone.
+it one cell aside, so a barricade buys seconds and is heard being undone. All four are built; the last on the owner's
+"No to permanent barricades" (7.5).
 
 Not pretended: nothing here hides from the Mother, nothing comes through a dealt door, and the closed halls keep
 their own rules.
@@ -527,9 +543,9 @@ cord, is in the dark (7.4).
   stair, the low lintels) the coats hang from the peg rail, a piece of its own drawn without a shelf. They had been drawn
   with a shelf and a hat that nobody could reach or search (the review's second pass).
 - A table's drawer is dealt from the pool the case goods share, after the fragments' own drawers.
-- Not built: stuck drawers; the lines known to one reader (content 79 on); the laundry's pockets and stool (53, 54),
-  because what hangs there is sheets, ticking and towels, with no pocket, and pockets would need new art; the gap in
-  the stacks (60), which would need new art too.
+- Not built at first: stuck drawers; the lines known to one reader (content 79 on); the laundry's pockets and stool
+  (53, 54), because what hangs there is sheets, ticking and towels, with no pocket, and pockets would need new art; the
+  gap in the stacks (60), which would need new art too. All but the lines known to one reader are built since (7.5).
 
 ### 7.4 Cover, and the hall table (built from answers 2 and 4)
 
@@ -589,6 +605,61 @@ once, the themed halls), `gametest/HollowayStandingTests` (eleven cases, among t
 the trusted far down, a group by chain, two readers taken in on his first look, and where he aims at readers lost on one
 tick), `gametest/HouseNoiseTests` (among them a noise from farther off than he sees), `gametest/HallWalkerTests` (among
 them Johnny holding a door for a reader he cannot see).
+
+### 7.5 The answers of December 21, and what was built from them
+
+Five things were left open. The owner's answers, and what came of each:
+
+1. **Stuck drawers: "Yes, one is fine. Add notes in drawers too."** Built (`827a3763c`). About one drawer in five that
+   is dealt from the pool sticks: never a chest's lower drawer, a shelf, a kneehole or a door, and none in the rest
+   rooms, where nothing is made to be hard. Which drawers stick is cast once for the drawer where it stands, the same for
+   every reader. A standing pull rattles it in its runners, heard as a yank is (10 blocks), and it stays shut; a second
+   hard pull by the same reader within 60 ticks bangs it open, heard 14 blocks off, as far as a chair dragged; a crouched
+   hand works it open quietly. About one drawer in four that is dealt from the pool holds a folded sheet of the House's
+   writing (`HouseMarginalia`): a letter in a desk's or a table's drawer, household notes in a chest's or a bedside
+   table's. Each reader finds their own note there, bound to that drawer as a note on a table is bound to its table, read
+   and taken the same way, and read only while the drawer stands within reach. Once a reader has taken it, the drawer
+   shows them its line alone. A drawer written for its place keeps its line, never sticks and holds no sheet.
+2. **Lines that know one reader: "Sounds awful, honestly."** Not built. The owner's reason, on a line like a pillowcase
+   slept on as many times as the reader has rested: "a brazen, unsubtle bit of dialogue conveying something nobody could
+   discern naturally". Drawer lines keep to what a hand finds there.
+3. **The laundry's pockets and stool, and the stacks' gap: "It doesn't need me."** Built (`fb99b9c45`), with new art,
+   each picture looked at before it was pushed: the overalls' bib, back, front and seat, and the gap.
+   - The overalls hang by their straps against the west wall on the fifth line (`OrdinaryHalls.OVERALLS`), where a towel
+     hung; the full lines on either side stay full. They have a shape to aim a hand at and no body to bump into, and they
+     swing as the washing does.
+   - The pocket at the hips answers from either side: still damp, a split clothespin in it. The bib pocket faces away
+     from the way in. From the front it is a plain reach from the floor; from the back it is over the line, and only a
+     reader standing on something reaches it (the high slots' rule). Both ways find the same tissue washed into a pellet
+     and a coin worn blank. Nothing comes away.
+   - The stool moved from under the last line, which nothing high hangs on, to the bay before the overalls' line, four
+     cells short of it (`STOOL`, (-2,0,-26)), so the far pocket keeps the placement rule: two to six cells from a piece
+     that can be dragged under it, never next to one. A hand drags, pushes or turns the stool as the hall pieces move,
+     and a walker puts it aside as he does them. A line is never crossed: a sheet's cell is not empty.
+   - One shelf west of the stacks' clearing, level with the reading table and at a hand's height
+     (`OrdinaryHalls.GAP`, (-4,1,-12)), faces the clearing with a gap a book left (`SHELF_GAP`). A hand on that face goes
+     into it: two lines, the first told in full once to each reader, then shortly. Its other faces are shelf like the rest.
+
+   Rulings, each with what it costs if wrong: the overalls hang on the fifth line and not the last, because the lines
+   before the east door and before the far door must stay full curtains (the exploration pass holds them to it); if
+   wrong, they hang one line nearer the way in than the content draft put them. The bib faces away from the way in, so a
+   reader coming up the corridor meets the back and reaches over the line into the bib pocket only from something stood
+   on; anyone may push through the washing to the front and reach it from the floor, as the washing has always let a
+   reader through. If wrong, the stool matters less here than the content draft meant.
+4. **Barricades: "No to permanent barricades."** Built (`0cc553b23`), as 5.4 drew it. Johnny or Holloway, held 40 of
+   his ticks against a piece that moves, puts it a cell aside and goes on, heard as a drag is: to one side of the way he
+   was going, else the other, else on ahead, by the rules a reader's hands keep (the same plain ground, never on the
+   cells kept by a door, never into one of the four homes, never across the only way through). Never a piece somebody
+   is on, in or under, and never onto anybody. A wall holds him as before.
+5. **The release: "Use your judgement. Main needs to eventually be updated."** Released as 0.4.824, after a review of
+   these three commits (section 9), with main moved up to it once the run on the release is green.
+
+**More than one reader.** A stuck drawer sticks for everyone; each reader's tug is their own, held in memory and dropped
+when they log out. Each reader's sheet is their own. The stool is shared like any piece, moved for everyone and never
+from under anybody on it. Each reader's turns at the pockets and the gap are their own and told to them alone.
+
+**Proposed, and waiting on the owner:** rare supplies from the House's caches in drawers (a chalk stub, string for the
+trail spool), felt pads that make a dragged piece quiet, and stranger drawer lines deeper down. None is built.
 
 ## 8. Found while reading, not changed
 
@@ -670,10 +741,9 @@ takes every mailbox click with no place test.
      rather than one he comes to see about.
 
    Owed: CI green on the head; anything red is fixed first.
-3. Owed at release: the version. `mod_version` stays 0.4.810 until the owner releases; 0.4.824 is the candidate.
-4. Open, and each needs the owner or new art: stuck drawers; the lines known to one reader (content 79 on); the
-   laundry's pockets and stool (53, 54) and the stacks' gap (60); the walker stuck against a piece that moves it aside
-   (5.4). Reading stories 75 to 111 is needed only if more abilities are ever wanted.
+3. Done: the version. `mod_version` is 0.4.824, released on the owner's word (7.5).
+4. Open: nothing built waits on anything. The lines known to one reader are not wanted (7.5); the proposal for what else
+   drawers hold waits on the owner (7.5). Reading stories 75 to 111 is needed only if more abilities are ever wanted.
 5. Section 8 and `docs/NEVER_IN_AUDIT.md`: the crossings into stories are reported to the owner, not changed. None was
    added by this work.
 
