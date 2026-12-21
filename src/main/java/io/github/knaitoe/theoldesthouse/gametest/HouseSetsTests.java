@@ -8,11 +8,13 @@ import io.github.knaitoe.theoldesthouse.labyrinth.HallChanges;
 import io.github.knaitoe.theoldesthouse.labyrinth.HallFaceBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.Kind;
+import io.github.knaitoe.theoldesthouse.labyrinth.HallSheetBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.HouseDrawers;
 import io.github.knaitoe.theoldesthouse.labyrinth.HouseHands;
 import io.github.knaitoe.theoldesthouse.labyrinth.HouseSets;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthBuilder;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace;
+import io.github.knaitoe.theoldesthouse.labyrinth.OrdinaryHallBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.OrdinaryHalls;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -408,4 +410,94 @@ public final class HouseSetsTests {
         });
     }
     @AfterBatch(batch="house_sets_themed") public static void themedDone(ServerLevel l){close();}
+
+    /**
+     * 0.4.824 (content lines 53, 54 and 60): the overalls on the laundry's fifth line, the stool kept to reach the lines, and the gap
+     * in the stacks, each reader in turn. The overalls hang with their back to the way in. A hand goes into a pocket at the hips from
+     * either side; from the back, the bib pocket over the line is out of reach from the floor and in reach from the stool, which is
+     * dragged like any light piece; from the front the bib pocket is in reach. The two ways in to the bib pocket find the same things.
+     * Nothing comes away. A copy of the overalls off the House's own ground has no pockets a hand goes into. The gap in the stacks
+     * answers a hand on its own face, and the shelf below it stays bound. A second reader is told each from the start.
+     */
+    @GameTest(template="empty",batch="house_sets_pockets",timeoutTicks=6000)
+    public static void theOverallsTheStoolAndTheGapAnswerAHand(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);open=f;
+        each(h,f,List.of(LabyrinthPlace.LAUNDRY_HALL,LabyrinthPlace.STACKS_HALL),0,place->{},()->{
+            var p=NativeTestPlayers.survival(h,"pockets_one");f.players.add(p);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            var q=NativeTestPlayers.survival(h,"pockets_two");f.players.add(q);q.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            var laundry=f.base(LabyrinthPlace.LAUNDRY_HALL);var ll=f.level(LabyrinthPlace.LAUNDRY_HALL);
+            var hip=laundry.offset(OrdinaryHalls.OVERALLS);var bib=hip.above();
+            h.assertTrue(OrdinaryHalls.OVERALLS.getZ()==OrdinaryHalls.LINES[4],"the overalls hang on the fifth line, not on a full one");
+            for(var at:List.of(hip,bib)){var s=ll.getBlockState(at);
+                h.assertTrue(HallSheetBlock.is(s)&&s.getValue(HallSheetBlock.KIND)==HallSheetBlock.Kind.OVERALLS,"the overalls hang on the line: "+s);
+                h.assertTrue(!s.getShape(ll,at).isEmpty()&&s.getCollisionShape(ll,at).isEmpty(),"a hand lands on them, and a body walks through them");}
+            var beside=hip.east();
+            h.assertTrue(HallSheetBlock.is(ll.getBlockState(beside))&&ll.getBlockState(beside).getShape(ll,beside).isEmpty(),"the sheet beside them has no outline, as before");
+            // From the back, on the floor: a pocket at the hips, then the bib pocket out of reach.
+            String damp="A pocket, still damp. A clothespin, split along the grain. It went through the wash holding nothing.";
+            String far="From up here you can reach the far pocket. A tissue, washed into one hard pellet, and a coin with no face left on it.";
+            stand(f,p,LabyrinthPlace.LAUNDRY_HALL,-1.5,0,OrdinaryHalls.LINES[4]+1.5);NativeTestPlayers.messages(p);
+            hand(p,hip,Direction.SOUTH,.6,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(damp),"a hand in a pocket at the hips: "+damp);
+            hand(p,hip,Direction.SOUTH,.6,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(OrdinaryHalls.NEAR_POCKET.get(1)),"and again, shortly");
+            hand(p,bib,Direction.SOUTH,.5,false);
+            var reach=NativeTestPlayers.messages(p);
+            h.assertTrue(reach.contains(HouseDrawers.HIGH)&&!reach.contains(far),"from the floor the far pocket is out of reach: "+reach);
+            // The stool, dragged like any light piece, and stood on.
+            var stool=laundry.offset(OrdinaryHalls.STOOL);
+            h.assertTrue(OrdinaryHallBlock.is(ll.getBlockState(stool),OrdinaryHallBlock.Kind.STOOL),"the stool stands in the bay before the overalls' line");
+            int cells=stool.getZ()-hip.getZ();
+            h.assertTrue(cells>=2&&cells<=6,"two to six cells from the line, never next to it: "+cells);
+            stand(f,p,LabyrinthPlace.LAUNDRY_HALL,OrdinaryHalls.STOOL.getX()+.5,0,OrdinaryHalls.STOOL.getZ()+1.5);NativeTestPlayers.messages(p);
+            hand(p,stool,Direction.SOUTH,.2,true);
+            h.assertTrue(OrdinaryHallBlock.is(ll.getBlockState(stool.north()),OrdinaryHallBlock.Kind.STOOL)&&ll.getBlockState(stool).isAir(),"a crouched hand low on the stool pushes it a cell toward the line");
+            h.assertTrue(NativeTestPlayers.messages(p).contains(DomesticChairs.LIGHT),"and the reader is told it is light enough to drag");
+            stand(f,p,LabyrinthPlace.LAUNDRY_HALL,OrdinaryHalls.STOOL.getX()+.5,11/16.,OrdinaryHalls.STOOL.getZ()-.5);NativeTestPlayers.messages(p);
+            hand(p,bib,Direction.SOUTH,.5,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(far),"from the stool, over the line: "+far);
+            hand(p,bib,Direction.SOUTH,.5,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(OrdinaryHalls.FAR_POCKET.get(1)),"and again, shortly");
+            h.assertTrue(p.getInventory().isEmpty(),"nothing comes away");
+            // From the front: the bib pocket is in reach, and holds the same.
+            String front="The bib pocket. A tissue, washed into one hard pellet, and a coin with no face left on it.";
+            stand(f,q,LabyrinthPlace.LAUNDRY_HALL,-1.5,0,OrdinaryHalls.LINES[4]-.5);NativeTestPlayers.messages(q);
+            hand(q,bib,Direction.NORTH,.5,false);
+            h.assertTrue(NativeTestPlayers.messages(q).contains(front),"from the front, the bib pocket: "+front);
+            hand(q,hip,Direction.NORTH,.6,false);
+            h.assertTrue(NativeTestPlayers.messages(q).contains(damp),"another reader is told the pocket at the hips from the start");
+            stand(f,p,LabyrinthPlace.LAUNDRY_HALL,-1.5,0,OrdinaryHalls.LINES[4]-.5);NativeTestPlayers.messages(p);
+            hand(p,bib,Direction.NORTH,.5,false);
+            var known=NativeTestPlayers.messages(p);
+            h.assertTrue(known.contains(OrdinaryHalls.BIB_POCKET.get(1))&&!known.contains(front),"a reader who reached it over the line already knows what is in it: "+known);
+            // A copy off the House's own ground, in the strip the House copies over on every arrival, has nothing a hand goes into.
+            var copy=laundry.offset(0,0,3);
+            h.assertTrue(HouseHands.plain(ll,copy)==null,"the laundry's strip is not the House's plain ground");
+            ll.setBlock(copy.below(),Blocks.STONE.defaultBlockState(),3);ll.setBlock(copy,ll.getBlockState(hip),3);
+            stand(f,q,LabyrinthPlace.LAUNDRY_HALL,1.5,0,3.5);NativeTestPlayers.messages(q);
+            h.assertTrue(io.github.knaitoe.theoldesthouse.labyrinth.HouseGround.stands(q),"a reader in the strip stands on the House's own ground");
+            hand(q,copy,Direction.EAST,.6,false);
+            var strip=NativeTestPlayers.messages(q);
+            h.assertTrue(strip.stream().noneMatch(OrdinaryHalls.NEAR_POCKET::contains),"a hand on the copy finds no pocket: "+strip);
+            ll.setBlock(copy,Blocks.AIR.defaultBlockState(),3);
+            // The gap in the stacks, facing the clearing, at a hand's height.
+            String gapLine="A gap the width of one book. Your hand fits. At the back there is another hand's width of shelf, and then more.";
+            var stacks=f.base(LabyrinthPlace.STACKS_HALL);var sl=f.level(LabyrinthPlace.STACKS_HALL);var gap=stacks.offset(OrdinaryHalls.GAP);
+            var gs=sl.getBlockState(gap);
+            h.assertTrue(HallFaceBlock.is(gs,HallFaceBlock.Kind.SHELF_GAP)&&gs.getValue(HallFaceBlock.FACING)==Direction.EAST,"the gap faces the clearing: "+gs);
+            h.assertTrue(OrdinaryHalls.clearing(OrdinaryHalls.GAP.getX()+1,OrdinaryHalls.GAP.getZ())&&sl.getBlockState(gap.east()).isAir(),"and the clearing is open before it");
+            stand(f,p,LabyrinthPlace.STACKS_HALL,OrdinaryHalls.GAP.getX()+1.5,0,OrdinaryHalls.GAP.getZ()+.5);NativeTestPlayers.messages(p);
+            hand(p,gap,Direction.EAST,.5,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(gapLine),"a hand in the gap: "+gapLine);
+            hand(p,gap,Direction.EAST,.5,false);
+            h.assertTrue(NativeTestPlayers.messages(p).contains(OrdinaryHalls.GAP_LINES.get(1)),"and again, shortly");
+            hand(p,gap.below(),Direction.EAST,.5,false);
+            h.assertTrue(NativeTestPlayers.messages(p).stream().anyMatch(OrdinaryHalls.BOUND::contains),"the shelf below the gap stays bound");
+            stand(f,q,LabyrinthPlace.STACKS_HALL,OrdinaryHalls.GAP.getX()+1.5,0,OrdinaryHalls.GAP.getZ()+.5);NativeTestPlayers.messages(q);
+            hand(q,gap,Direction.EAST,.5,false);
+            h.assertTrue(NativeTestPlayers.messages(q).contains(gapLine),"another reader is told the gap from the start");
+            h.succeed();
+        });
+    }
+    @AfterBatch(batch="house_sets_pockets") public static void pocketsDone(ServerLevel l){close();}
 }

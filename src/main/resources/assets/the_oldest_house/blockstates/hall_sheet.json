@@ -391,6 +391,104 @@
     "axis=z,kind=bare,sway=6,upper=true": {
       "model": "the_oldest_house:block/hall_sheet_bare_upper",
       "y": 90
+    },
+    "axis=x,kind=overalls,sway=0,upper=false": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_lower_0"
+    },
+    "axis=z,kind=overalls,sway=0,upper=false": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_lower_0",
+      "y": 90
+    },
+    "axis=x,kind=overalls,sway=1,upper=false": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_lower_1"
+    },
+    "axis=z,kind=overalls,sway=1,upper=false": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_lower_1",
+      "y": 90
+    },
+    "axis=x,kind=overalls,sway=2,upper=false": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_lower_2"
+    },
+    "axis=z,kind=overalls,sway=2,upper=false": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_lower_2",
+      "y": 90
+    },
+    "axis=x,kind=overalls,sway=3,upper=false": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_lower_3"
+    },
+    "axis=z,kind=overalls,sway=3,upper=false": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_lower_3",
+      "y": 90
+    },
+    "axis=x,kind=overalls,sway=4,upper=false": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_lower_4"
+    },
+    "axis=z,kind=overalls,sway=4,upper=false": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_lower_4",
+      "y": 90
+    },
+    "axis=x,kind=overalls,sway=5,upper=false": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_lower_5"
+    },
+    "axis=z,kind=overalls,sway=5,upper=false": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_lower_5",
+      "y": 90
+    },
+    "axis=x,kind=overalls,sway=6,upper=false": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_lower_6"
+    },
+    "axis=z,kind=overalls,sway=6,upper=false": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_lower_6",
+      "y": 90
+    },
+    "axis=x,kind=overalls,sway=0,upper=true": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_upper_0"
+    },
+    "axis=z,kind=overalls,sway=0,upper=true": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_upper_0",
+      "y": 90
+    },
+    "axis=x,kind=overalls,sway=1,upper=true": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_upper_1"
+    },
+    "axis=z,kind=overalls,sway=1,upper=true": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_upper_1",
+      "y": 90
+    },
+    "axis=x,kind=overalls,sway=2,upper=true": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_upper_2"
+    },
+    "axis=z,kind=overalls,sway=2,upper=true": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_upper_2",
+      "y": 90
+    },
+    "axis=x,kind=overalls,sway=3,upper=true": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_upper_3"
+    },
+    "axis=z,kind=overalls,sway=3,upper=true": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_upper_3",
+      "y": 90
+    },
+    "axis=x,kind=overalls,sway=4,upper=true": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_upper_4"
+    },
+    "axis=z,kind=overalls,sway=4,upper=true": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_upper_4",
+      "y": 90
+    },
+    "axis=x,kind=overalls,sway=5,upper=true": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_upper_5"
+    },
+    "axis=z,kind=overalls,sway=5,upper=true": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_upper_5",
+      "y": 90
+    },
+    "axis=x,kind=overalls,sway=6,upper=true": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_upper_6"
+    },
+    "axis=z,kind=overalls,sway=6,upper=true": {
+      "model": "the_oldest_house:block/hall_sheet_overalls_upper_6",
+      "y": 90
     }
   }
 }

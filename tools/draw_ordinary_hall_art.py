@@ -14,7 +14,10 @@ Draws, in native Minecraft pixels from fixed seeds:
 - the cistern walk (0.4.391): wet dressed stone, the walk's flags, silted stone under the water, the columns' drums and a brick
   vault.
 - the library stacks (0.4.391): dark panelling, worn boards, a ceiling between beams, shelves packed with books in two fillings,
-  and a reading table.
+  and a reading table. 0.4.824: one shelf with the gap a book left, its dark going back.
+- 0.4.824 (House hands, content lines 53 and 54): a pair of work overalls on the laundry's fifth line, hung by the straps, the bib
+  to the far side: twill faded unevenly and darker where it is still wet, brass buckles and buttons, the bib pocket, the pockets
+  at the hips and on the seat, the straps crossing on the back, turned-up cuffs.
 
 The washing is modelled at every stage of its swing (HallSheetBlock): pushed, swung back and settling, the cloth turning about
 the line so the two halves of a sheet stay one sheet.
@@ -82,6 +85,10 @@ PANEL = '#3b2c22'
 OLD_BOARD = '#5e4632'
 BEAM = '#3a2a1e'
 SPINES = ['#6b2f2a', '#2f4a3a', '#3a3f5c', '#7a6a3c', '#4a3328', '#5c2f45', '#2c3b3f', '#8a7a5a']
+DENIM = '#566a88'
+DENIM_BACK = '#71839f'
+THREAD = '#cf9440'
+GAP_DARK = '#0b0807'
 
 
 def rgb(c):
@@ -276,6 +283,149 @@ def folded(seed):
         for x in range(8, 16):
             if (x + y) % 4 == 0:
                 im.putpixel((x, y), shade(STRIPE, 20))
+    return im
+
+
+def twill(rnd, x, y, k=0, base=DENIM):
+    """Denim: a right-hand twill, its diagonal ribs a touch lighter, faded unevenly; k darkens or lightens it."""
+    rib = 5 if (x + y) % 4 == 0 else (-3 if (x + y) % 4 == 2 else 0)
+    return shade(base, k + rib + rnd.randint(-3, 3))
+
+
+def damp(row, upper):
+    """How much darker the overalls are where they are still wet: dry at the line, wettest at the cuffs, where the water runs to."""
+    t = (row + (0 if upper else 16)) / 31
+    return -int(round(t * t * 16))
+
+
+def stitch(im, pts, k=.38):
+    """Topstitching: the thread drawn into the cloth under it, not over it, so it reads as a seam and not as a spot."""
+    for x, y in pts:
+        im.putpixel((x, y), mix(im.getpixel((x, y)), THREAD, k))
+
+
+def patch(im, rnd, x0, x1, y0, y1, upper, wet=0):
+    """A patch pocket: a lighter square of the same cloth, its hem folded over at the top, a shadow under its foot, and its
+    sides stitched down."""
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            im.putpixel((x, y), twill(rnd, x, y, 7 + damp(y, upper) + (wet if y >= (y0 + y1) // 2 else wet // 3)))
+    for x in range(x0, x1):
+        im.putpixel((x, y0), shade(im.getpixel((x, y0)), 9))
+        if y1 < 16:
+            im.putpixel((x, y1), shade(im.getpixel((x, y1)), -9))
+    stitch(im, [(x0, y) for y in range(y0 + 1, y1)] + [(x1 - 1, y) for y in range(y0 + 1, y1)] + [(x, y1 - 1) for x in range(x0 + 1, x1 - 1)])
+
+
+def overalls_bib(seed):
+    """The overalls' top, seen from the front (the bib's side): the straps down from the line to brass buckles, the bib with its
+    patch pocket (a pencil slot stitched into it), the seam where the bib meets the waist, and the brass buttons at the waist's
+    sides. Drawn as seen, from the north."""
+    rnd = random.Random(seed)
+    im = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            im.putpixel((x, y), twill(rnd, x, y, damp(y, True)))
+    for cols in ((4, 5), (10, 11)):
+        for y in range(1, 4):
+            for x in cols:
+                im.putpixel((x, y), twill(rnd, x, y, -10 + damp(y, True) - (5 if x == cols[0] else 0)))
+        im.putpixel((cols[0], 4), shade(BRASS, 10)); im.putpixel((cols[1], 4), shade(BRASS, -8))
+        im.putpixel((cols[0], 5), shade(BRASS, -26)); im.putpixel((cols[1], 5), shade(BRASS, -2))
+    for x in range(6, 10):
+        im.putpixel((x, 5), twill(rnd, x, 5, -9))
+    patch(im, rnd, 6, 10, 7, 11, True)
+    stitch(im, [(8, y) for y in range(8, 11)], .3)
+    for x in range(2, 14):
+        im.putpixel((x, 13), twill(rnd, x, 13, -13 + damp(13, True)))
+    for x in (2, 13):
+        im.putpixel((x, 14), shade(BRASS, -4)); im.putpixel((x, 15), shade(BRASS, -30))
+    stitch(im, [(9, 14), (9, 15)])
+    return im
+
+
+def overalls_back(seed):
+    """The overalls' top, seen from the back: the inside of the bib, the twill's paler side, between the straps crossing over it
+    on their way up to the pegs, a darker patch where they cross, and the hem of the low back with the straps' ends sewn into it.
+    Drawn as seen, from the south."""
+    rnd = random.Random(seed)
+    im = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            inside = 4 <= x <= 11 and 5 <= y <= 12
+            im.putpixel((x, y), twill(rnd, -x, y, damp(y, True) // 2, DENIM_BACK) if inside else twill(rnd, x, y, damp(y, True)))
+    def strap(x, y):
+        for dx in (0, 1):
+            if 0 <= x + dx < 16:
+                im.putpixel((x + dx, y), twill(rnd, x + dx, y, -12 - dx * 4 + damp(y, True)))
+    for y in range(1, 5):
+        strap(4, y); strap(10, y)
+    for i, y in enumerate(range(5, 13)):
+        step = round(i * 6 / 7)
+        strap(4 + step, y); strap(10 - step, y)
+    for x in (7, 8):
+        for y in (8, 9):
+            im.putpixel((x, y), twill(rnd, x, y, -20))
+    for x in range(2, 14):
+        im.putpixel((x, 13), twill(rnd, x, 13, 6 + damp(13, True)))
+    stitch(im, [(x, 14) for x in range(3, 13, 2)], .3)
+    for x in (4, 5, 10, 11):
+        im.putpixel((x, 13), twill(rnd, x, 13, -14 + damp(13, True)))
+    return im
+
+
+def overalls_front(seed):
+    """The overalls' legs and hips, seen from the front: the fly stitched in a curve, the hip pockets' slanting mouths, a rule
+    pocket on one leg, the knees worn pale, a crease down each leg, and the cuffs turned up, all of it darker as it goes down,
+    where it is wettest. Drawn as seen, from the north."""
+    rnd = random.Random(seed)
+    im = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            im.putpixel((x, y), twill(rnd, x, y, damp(y, False)))
+    for y in range(0, 4):
+        im.putpixel((8, y), shade(im.getpixel((8, y)), -8))
+    stitch(im, [(9, 0), (9, 1), (9, 2), (9, 3), (8, 4)])
+    for pts in (((3, 0), (4, 1), (5, 2)), ((12, 0), (11, 1), (10, 2))):
+        for x, y in pts:
+            im.putpixel((x, y), twill(rnd, x, y, -24 + damp(y, False)))
+    for x in (4, 11):
+        for y in range(6, 12):
+            im.putpixel((x, y), shade(im.getpixel((x, y)), 5))
+    for x in (3, 4, 5, 10, 11, 12):
+        for y in (9, 10):
+            im.putpixel((x, y), shade(im.getpixel((x, y)), 9 if x in (4, 11) else 6))
+    for y in range(6, 9):
+        for x in (12, 13):
+            im.putpixel((x, y), twill(rnd, x, y, 6 + damp(y, False)))
+    im.putpixel((12, 6), shade(im.getpixel((12, 6)), 8)); im.putpixel((13, 6), shade(im.getpixel((13, 6)), 8))
+    im.putpixel((12, 9), shade(im.getpixel((12, 9)), -8)); im.putpixel((13, 9), shade(im.getpixel((13, 9)), -8))
+    for x in list(range(2, 7)) + list(range(9, 14)):
+        im.putpixel((x, 12), twill(rnd, x, 12, 12 + damp(12, False)))
+        for y in (13, 14):
+            im.putpixel((x, y), twill(rnd, x, y, damp(y, False) + (2 if y == 13 else -6), DENIM_BACK))
+    return im
+
+
+def overalls_seat(seed):
+    """The overalls' legs and seat, seen from the back: the seam down the middle, two patch pockets on the seat, one of them
+    darker with the wet still in it, creases behind the knees, the cuffs turned up. Drawn as seen, from the south."""
+    rnd = random.Random(seed)
+    im = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            im.putpixel((x, y), twill(rnd, x, y, damp(y, False)))
+    for y in range(0, 6):
+        im.putpixel((7, y), twill(rnd, 7, y, -12 + damp(y, False)))
+    stitch(im, [(8, y) for y in range(0, 6, 2)], .3)
+    patch(im, rnd, 3, 7, 1, 5, False, -12)
+    patch(im, rnd, 9, 13, 1, 5, False)
+    for x, y in ((3, 9), (4, 10), (11, 9), (12, 10), (5, 9), (10, 10)):
+        im.putpixel((x, y), shade(im.getpixel((x, y)), -9))
+    for x in list(range(2, 7)) + list(range(9, 14)):
+        im.putpixel((x, 12), twill(rnd, x, 12, 12 + damp(12, False)))
+        for y in (13, 14):
+            im.putpixel((x, y), twill(rnd, x, y, damp(y, False) + (2 if y == 13 else -6), DENIM_BACK))
     return im
 
 
@@ -567,9 +717,12 @@ def beamed(seed):
     return im
 
 
-def books(seed):
-    """A block of shelf: two shelves of books, every spine its own height, width and cloth, the shelf boards between."""
+def books(seed, gap=False):
+    """A block of shelf: two shelves of books, every spine its own height, width and cloth, the shelf boards between. With gap
+    (0.4.824, content line 60), the same shelf with the book that stood across its upper row's middle gone: the dark goes back
+    past where the shelf's back should be, and the board it stood on is cleaner than the dusty board either side."""
     rnd = random.Random(seed)
+    taken = None
     im = Image.new('RGBA', (16, 16))
     for y in range(16):
         for x in range(16):
@@ -584,11 +737,22 @@ def books(seed):
                     im.putpixel((x + dx, y), shade(c, rnd.randint(-3, 3) + (6 if dx == 0 else 0)))
                 if h >= 5 and w >= 2 and (x * 7 + top) % 3 == 0:
                     im.putpixel((x + dx, bottom - h + 1), shade(BRASS, -30))
+            if gap and top == 1 and x <= 8 < x + w:
+                taken = (x, w)
             x += w
         for x in range(16):
             im.putpixel((x, bottom), shade(OLD_BOARD, 6))
     for y in range(16):
         im.putpixel((0, y), shade(OLD_BOARD, -4)); im.putpixel((15, y), shade(OLD_BOARD, -4))
+    if taken:
+        x0, w = taken
+        for y in range(1, 7):
+            for dx in range(w):
+                deep = min(y - 1, 6 - y, 1 if 0 < dx < w - 1 else 0)
+                im.putpixel((x0 + dx, y), shade(GAP_DARK, 3 - deep * 3 + rnd.randint(-1, 1)))
+        for dx in range(w):
+            im.putpixel((x0 + dx, 6), shade(OLD_BOARD, -34))
+            im.putpixel((x0 + dx, 7), shade(OLD_BOARD, -3))
     return im
 
 
@@ -607,7 +771,9 @@ def textures():
         'cistern_wall': ashlar(3925, ASHLAR, True), 'cistern_floor': ashlar(3926, FLAG, False), 'cistern_under': silt(3927),
         'cistern_pillar': drum(3928), 'cistern_vault': vault_brick(3929),
         'stacks_wall': panelling(3930), 'stacks_floor': floorboards(3931, OLD_BOARD, 14), 'stacks_ceiling': beamed(3932),
-        'shelf': books(3933), 'shelf_b': books(3934),
+        'shelf': books(3933), 'shelf_b': books(3934), 'shelf_gap': books(3933, gap=True),
+        'overalls_bib': overalls_bib(3935), 'overalls_back': overalls_back(3936), 'overalls_front': overalls_front(3937),
+        'overalls_seat': overalls_seat(3938),
     }
 
 
@@ -632,15 +798,39 @@ def cloth(tex, y0, y1, v0, sway, upper):
     return el
 
 
-def rope_and_pegs(pegs):
+def rope_and_pegs(pegs, at=(3, 11)):
     rope = {'texture': '#line', 'uv': [0, 0, 16, 1]}
     end = {'texture': '#line', 'uv': [0, 0, 1, 1]}
     els = [{'from': [0, 15, 7.5], 'to': [16, 16, 8.5], 'faces': {'north': rope, 'south': rope, 'up': rope, 'down': rope, 'east': end, 'west': end}}]
     if pegs:
         wood = {'texture': '#line', 'uv': [4, 3, 5, 7]}
-        for x in (3, 11):
+        for x in at:
             els.append({'from': [x, 13, 7.25], 'to': [x + 1, 16.5, 8.75], 'faces': {f: wood for f in FACES}})
     return els
+
+
+# 0.4.824: the overalls, piece by piece in each block (x0, x1, y0, y1): above, the straps, the bib and the waist; below, the hips
+# and the two legs. HallSheetBlock's outline is the same shape.
+OVERALLS = {True: ((4, 6, 11, 15), (10, 12, 11, 15), (4, 12, 3, 11), (2, 14, 0, 3)),
+            False: ((2, 14, 10, 16), (2, 7, 1, 10), (9, 14, 1, 10))}
+
+
+def garment(x0, x1, y0, y1, sway, upper):
+    """One flat piece of the overalls, half a pixel thick across the middle of the block, swinging with the line as a sheet does:
+    the front's picture on the north face and the back's on the south, each as seen from its own side."""
+    shift = SHIFT.get(sway, 0)
+    z0, z1 = 7.75 + shift, 8.25 + shift
+    v0, v1 = 16 - y1, 16 - y0
+    el = {'from': [x0, y0, z0], 'to': [x1, y1, z1], 'faces': {
+        'north': {'texture': '#front', 'uv': [16 - x1, v0, 16 - x0, v1]},
+        'south': {'texture': '#back', 'uv': [x0, v0, x1, v1]},
+        'east': {'texture': '#back', 'uv': [x1 - 0.5, v0, x1, v1]},
+        'west': {'texture': '#back', 'uv': [x0, v0, x0 + 0.5, v1]},
+        'up': {'texture': '#back', 'uv': [x0, v0, x1, v0 + 0.5]},
+        'down': {'texture': '#back', 'uv': [x0, v1 - 0.5, x1, v1]}}}
+    if sway in TURN:
+        el['rotation'] = {'origin': [8, 15 if upper else 31, 8], 'axis': 'x', 'angle': TURN[sway]}
+    return el
 
 
 def sheet_model(kind, upper, sway):
@@ -648,7 +838,14 @@ def sheet_model(kind, upper, sway):
     textures = {'line': P + 'line'}
     els = []
     if upper:
-        els += rope_and_pegs(kind != 'bare')
+        # The overalls are pegged by their straps.
+        els += rope_and_pegs(kind != 'bare', (4.5, 10.5) if kind == 'overalls' else (3, 11))
+    if kind == 'overalls':
+        textures['front'] = P + ('overalls_bib' if upper else 'overalls_front')
+        textures['back'] = P + ('overalls_back' if upper else 'overalls_seat')
+        els += [garment(*piece, sway, upper) for piece in OVERALLS[upper]]
+        textures['particle'] = textures['back']
+        return {'ambientocclusion': False, 'textures': textures, 'elements': els}
     if kind in ('linen', 'ticking'):
         tex = P + f'{kind}_{"upper" if upper else "lower"}'
         textures['cloth'] = tex
@@ -761,7 +958,7 @@ def face_model(front, side):
             'south': front, 'particle': front}}
 
 
-KINDS = ('linen', 'ticking', 'towel', 'bare')
+KINDS = ('linen', 'ticking', 'towel', 'bare', 'overalls')
 
 
 def files():
@@ -812,8 +1009,12 @@ def files():
         t = P + k
         out[f'models/block/hall_{k}.json'] = {'parent': 'minecraft:block/cube', 'textures': {'north': t, 'south': t, 'east': t, 'west': t,
                                               'up': P + 'stacks_floor', 'down': P + 'stacks_floor', 'particle': t}}
+    # 0.4.824: the shelf with the gap shows it on the face it is turned to, and the first filling on its other sides.
+    out['models/block/hall_shelf_gap.json'] = {'parent': 'minecraft:block/cube', 'textures': {'north': P + 'shelf', 'east': P + 'shelf',
+                                               'west': P + 'shelf', 'south': P + 'shelf_gap', 'up': P + 'stacks_floor',
+                                               'down': P + 'stacks_floor', 'particle': P + 'shelf'}}
     face = {}
-    for k in ('painted_door', 'painted_door_top', 'shelf', 'shelf_b'):
+    for k in ('painted_door', 'painted_door_top', 'shelf', 'shelf_b', 'shelf_gap'):
         for f in turn:
             face[f'facing={f},kind={k}'] = {'model': NS + f'block/hall_{k}'} | ({'y': turn[f]} if turn[f] else {})
     out['blockstates/hall_face.json'] = {'variants': face}

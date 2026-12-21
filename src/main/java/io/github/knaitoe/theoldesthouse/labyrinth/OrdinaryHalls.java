@@ -78,10 +78,33 @@ public final class OrdinaryHalls {
     /** 0.4.399: the one book out of the stacks, open on the reading table in the clearing. The owner found it gave nothing to a hand. */
     public static final List<String> OPEN_BOOK=List.of("The one book that came off the shelves. It is open at a plan of the stacks, with this table marked.",
             "Someone has drawn the way out in pencil. It goes the long way round.","There is a pencil mark beside the table, where you are standing.","The plan of the stacks. The way out, the long way round.");
+    /**
+     * 0.4.824 (House hands, content lines 53, 54 and 60): the pockets of the overalls on the laundry's fifth line, and the gap in the
+     * stacks, each told in full once to each reader and then shortly. The bib pocket is one pocket, reached two ways.
+     */
+    public static final List<String> NEAR_POCKET=List.of("A pocket, still damp. A clothespin, split along the grain. It went through the wash holding nothing.",
+            "The split clothespin is still in the pocket.");
+    public static final List<String> FAR_POCKET=List.of("From up here you can reach the far pocket. A tissue, washed into one hard pellet, and a coin with no face left on it.",
+            "The tissue and the coin are still in the far pocket.");
+    public static final List<String> BIB_POCKET=List.of("The bib pocket. A tissue, washed into one hard pellet, and a coin with no face left on it.",
+            "The tissue and the coin are still in the bib pocket.");
+    public static final List<String> GAP_LINES=List.of("A gap the width of one book. Your hand fits. At the back there is another hand's width of shelf, and then more.",
+            "The gap. The shelf goes on past your fingers.");
     private static final Map<UUID,int[]> TRIED=new HashMap<>();
-    /** A reader tries a painted door or a shelf: a dull knock, and the next of its lines, in grey. */
-    public static void tried(ServerPlayer p,BlockPos at,HallFaceBlock.Kind kind){
-        var counts=TRIED.computeIfAbsent(p.getUUID(),k->new int[6]);
+    /** Each reader's count of tries: painted doors, shelves, baskets, the reading table, upper rows, a basket's bottom, and (0.4.824) the pocket at the hips, the bib pocket and the gap. */
+    private static int[] counts(ServerPlayer p){return TRIED.computeIfAbsent(p.getUUID(),k->new int[9]);}
+    /**
+     * A reader tries a painted door or a shelf: a dull knock, and the next of its lines, in grey. 0.4.824: a hand on the face a shelf
+     * with a gap is turned to goes into the gap, on the House's own plain ground; its other faces are shelf like the rest.
+     */
+    public static void tried(ServerPlayer p,BlockPos at,BlockState s,Direction face){
+        var kind=s.getValue(HallFaceBlock.KIND);var counts=counts(p);
+        if(kind==HallFaceBlock.Kind.SHELF_GAP&&face==s.getValue(HallFaceBlock.FACING)&&HouseHands.works(p,at)){
+            String line=GAP_LINES.get(Math.min(counts[8],GAP_LINES.size()-1));counts[8]++;
+            p.level().playSound(null,at,SoundEvents.CHISELED_BOOKSHELF_HIT,SoundSource.BLOCKS,.35F,.6F);
+            p.displayClientMessage(Component.literal(line).withStyle(net.minecraft.ChatFormatting.GRAY),true);
+            return;
+        }
         if(!kind.door()&&upper(p,at)){
             String line=UPPER.get(Math.min(counts[4],UPPER.size()-1));counts[4]++;
             p.level().playSound(null,at,SoundEvents.CHISELED_BOOKSHELF_PICKUP,SoundSource.BLOCKS,.5F,.9F);
@@ -108,7 +131,7 @@ public final class OrdinaryHalls {
      * on the House's own plain ground only (0.4.824); a copy of a basket in a strip answers it as a basket always has.
      */
     public static void folded(ServerPlayer p,BlockPos at){
-        var counts=TRIED.computeIfAbsent(p.getUUID(),k->new int[6]);
+        var counts=counts(p);
         if(p.isShiftKeyDown()&&HouseHands.works(p,at)){
             String line=BOTTOM.get(Math.min(counts[5],BOTTOM.size()-1));counts[5]++;
             p.level().playSound(null,at,SoundEvents.WOOL_HIT,SoundSource.BLOCKS,.5F,.75F);
@@ -119,9 +142,35 @@ public final class OrdinaryHalls {
         p.level().playSound(null,at,SoundEvents.WOOL_HIT,SoundSource.BLOCKS,.7F,.9F);
         p.displayClientMessage(Component.literal(line).withStyle(net.minecraft.ChatFormatting.GRAY),true);
     }
+    /**
+     * 0.4.824 (content lines 53 and 54): a hand in the overalls' pockets, on the House's own plain ground only; a copy elsewhere has
+     * nothing a hand goes into. The lower half's pocket at the hips is in reach from either side. The bib pocket is in reach from the
+     * front, the bib's side; from the back it is over the line, the far pocket, and in reach only to a reader standing on something,
+     * the House's high slots' rule. Both ways in find the same things in it. Nothing comes away. Returns whether a hand was answered.
+     */
+    public static boolean pocket(ServerPlayer p,BlockPos at,BlockState s){
+        if(!HallSheetBlock.is(s)||s.getValue(HallSheetBlock.KIND)!=HallSheetBlock.Kind.OVERALLS||!HouseHands.works(p,at))return false;
+        var counts=counts(p);String line;
+        if(!s.getValue(HallSheetBlock.UPPER)){line=NEAR_POCKET.get(Math.min(counts[6],NEAR_POCKET.size()-1));counts[6]++;}
+        else if(front(p,at,s)){line=BIB_POCKET.get(Math.min(counts[7],BIB_POCKET.size()-1));counts[7]++;}
+        else if(!(p.onGround()&&p.getY()-(at.getY()-1)>=.42)){
+            p.displayClientMessage(Component.literal(HouseDrawers.HIGH).withStyle(net.minecraft.ChatFormatting.GRAY),true);return true;
+        }
+        else{line=FAR_POCKET.get(Math.min(counts[7],FAR_POCKET.size()-1));counts[7]++;}
+        p.level().playSound(null,at,SoundEvents.WOOL_HIT,SoundSource.BLOCKS,.35F,.8F);
+        p.displayClientMessage(Component.literal(line).withStyle(net.minecraft.ChatFormatting.GRAY),true);
+        return true;
+    }
+    /**
+     * Whether a reader stands on the overalls' front, the bib's side: north of a line running east and west, east of one running north
+     * and south (the model's north face, turned a quarter for the second).
+     */
+    static boolean front(ServerPlayer p,BlockPos at,BlockState s){
+        return s.getValue(HallSheetBlock.AXIS)==Direction.Axis.X?p.getZ()<at.getZ()+.5:p.getX()>at.getX()+.5;
+    }
     /** The book on the stacks' reading table, read: a page turned and a line in turn. It cannot be lifted, and it gives no mark and no credit. */
     public static void readTable(ServerPlayer p,BlockPos at){
-        var counts=TRIED.computeIfAbsent(p.getUUID(),k->new int[6]);String line=OPEN_BOOK.get(Math.min(counts[3],OPEN_BOOK.size()-1));counts[3]++;
+        var counts=counts(p);String line=OPEN_BOOK.get(Math.min(counts[3],OPEN_BOOK.size()-1));counts[3]++;
         p.level().playSound(null,at,SoundEvents.BOOK_PAGE_TURN,SoundSource.BLOCKS,.8F,1F);
         p.displayClientMessage(Component.literal(line).withStyle(net.minecraft.ChatFormatting.GRAY),true);
     }
@@ -140,13 +189,14 @@ public final class OrdinaryHalls {
     /** The lines strung across the corridor, from wall to wall. */
     public static final int[] LINES={-6,-12,-18,-24,-30,-36};
     /** What hangs on each line across, west to east. */
-    private static final HallSheetBlock.Kind L=HallSheetBlock.Kind.LINEN,T=HallSheetBlock.Kind.TICKING,W=HallSheetBlock.Kind.TOWEL,B=HallSheetBlock.Kind.BARE;
+    private static final HallSheetBlock.Kind L=HallSheetBlock.Kind.LINEN,T=HallSheetBlock.Kind.TICKING,W=HallSheetBlock.Kind.TOWEL,B=HallSheetBlock.Kind.BARE,
+            O=HallSheetBlock.Kind.OVERALLS;
     public static final List<List<HallSheetBlock.Kind>> WASHING=List.of(
             List.of(L,W,B,T,L),
             List.of(L,L,T,W,L),
             List.of(T,L,W,L,T),
             List.of(L,T,L,T,L),     // a full line: the east door is behind it
-            List.of(W,L,B,L,T),
+            List.of(O,L,B,L,T),     // 0.4.824: the overalls against the west wall, where the towel hung
             List.of(L,T,L,L,T));    // a full line before the far door
     /** The line along the west wall, between the second and third lines across, hiding the west door. */
     public static final int WALL_LINE_X=-2;
@@ -156,8 +206,13 @@ public final class OrdinaryHalls {
     public static final BlockPos WEST_DOOR=new BlockPos(-3,0,-15),EAST_DOOR=new BlockPos(3,0,-28);
     public static final int[] LAMPS={-3,-9,-15,-21,-27,-33,-39};
     public static final List<BlockPos> BASKETS=List.of(new BlockPos(2,0,-3),new BlockPos(-2,0,-21),new BlockPos(2,0,-39));
-    /** The stool kept to reach the lines, against the wall under the last of them. */
-    public static final BlockPos STOOL=new BlockPos(-2,0,-34);
+    /**
+     * The stool kept to reach the lines, against the west wall. 0.4.824: in the bay before the overalls' line, four cells short of it,
+     * so a reader who would reach over the line drags it there (it stood under the last line, which nothing high hangs on).
+     */
+    public static final BlockPos STOOL=new BlockPos(-2,0,-26);
+    /** 0.4.824: the overalls, against the west wall on the fifth line (the lower block; the bib is the block above). */
+    public static final BlockPos OVERALLS=new BlockPos(-LAUNDRY_HALF,0,LINES[4]);
 
     private static BlockState mat(String name){return OrdinaryHallRegistry.material(name).defaultBlockState();}
     private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){BuildBlocks.set(l,b.offset(x,y,z),s,FLAGS);}
@@ -288,6 +343,8 @@ public final class OrdinaryHalls {
     public static int stackZ(int j){return -3-2*j;}
     /** The clearing in the middle, with the reading table. */
     public static final BlockPos TABLE=new BlockPos(0,0,-12);
+    /** 0.4.824: the gap a book left, on the post west of the clearing, level with the table, at a hand's height. */
+    public static final BlockPos GAP=new BlockPos(-4,1,-12);
     public static boolean clearing(int x,int z){return Math.abs(x)<=3&&z<=-9&&z>=-15;}
     /** Where the front row of the stacks opens off the strip inside the door. */
     public static final int STACKS_OPENING=1;
@@ -320,6 +377,7 @@ public final class OrdinaryHalls {
         box(l,b,-9,-1,-21,9,-1,-1,floor);box(l,b,-9,STACKS_CEILING,-21,9,STACKS_CEILING,-1,ceiling);
         for(var at:shelves())for(int y=0;y<STACKS_SHELF;y++)
             set(l,b,at.getX(),y,at.getZ(),HallFaceBlock.of(Math.floorMod(at.getX()*3+at.getZ()+y*5,4)==0?HallFaceBlock.Kind.SHELF_B:HallFaceBlock.Kind.SHELF,Direction.SOUTH));
+        set(l,b,GAP.getX(),GAP.getY(),GAP.getZ(),HallFaceBlock.of(HallFaceBlock.Kind.SHELF_GAP,Direction.EAST));
         set(l,b,TABLE.getX(),TABLE.getY(),TABLE.getZ(),OrdinaryHallBlock.of(OrdinaryHallBlock.Kind.TABLE,Direction.SOUTH));
         for(var lamp:STACKS_LAMPS)set(l,b,lamp.getX(),lamp.getY(),lamp.getZ(),TrialBlock.of(TrialBlock.Kind.STILL_LAMP,1));
         LabyrinthBuilder.entrance(l,b,wall,floor,ceiling);

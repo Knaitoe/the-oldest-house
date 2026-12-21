@@ -25,13 +25,16 @@ import net.minecraft.world.phys.BlockHitResult;
  * <ul>
  *   <li>The long bedroom hall's doors painted onto the wall: the lower half with its knob, and the upper. {@link #FACING} is the
  *   way the painting faces.</li>
- *   <li>0.4.391, the library stacks' shelves, packed with books that will not come out, in two fillings.</li>
+ *   <li>0.4.391, the library stacks' shelves, packed with books that will not come out, in two fillings. 0.4.824: one shelf with the
+ *   gap one book left, on the face {@link #FACING} names; a hand there goes into it.</li>
  * </ul>
  */
 public final class HallFaceBlock extends Block {
     public static final MapCodec<HallFaceBlock> CODEC=simpleCodec(HallFaceBlock::new);
     public enum Kind implements StringRepresentable {
-        PAINTED_DOOR,PAINTED_DOOR_TOP,SHELF,SHELF_B;
+        PAINTED_DOOR,PAINTED_DOOR_TOP,SHELF,SHELF_B,
+        /** 0.4.824: a shelf with the gap one book left, on the face it is turned to. */
+        SHELF_GAP;
         @Override public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
         public boolean door(){return this==PAINTED_DOOR||this==PAINTED_DOOR_TOP;}
     }
@@ -44,7 +47,7 @@ public final class HallFaceBlock extends Block {
     public static boolean is(BlockState s,Kind kind){return s.is(OrdinaryHallRegistry.FACE.get())&&s.getValue(KIND)==kind;}
     @Override protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos at,Player player,BlockHitResult hit){
         if(l.isClientSide)return InteractionResult.SUCCESS;
-        if(player instanceof ServerPlayer p)OrdinaryHalls.tried(p,at,s.getValue(KIND));
+        if(player instanceof ServerPlayer p)OrdinaryHalls.tried(p,at,s,hit.getDirection());
         return InteractionResult.CONSUME;
     }
     @Override protected BlockState rotate(BlockState s,Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}

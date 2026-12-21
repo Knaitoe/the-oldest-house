@@ -900,7 +900,8 @@ public final class ExplorationPassTests {
         // Every aisle is a single block wide between shelves four high, too tall to see over; the way through is walked, not seen.
         var shelves=OrdinaryHalls.shelves();
         for(var at:shelves){for(int y=0;y<OrdinaryHalls.STACKS_SHELF;y++){var s=l.getBlockState(b.offset(at).above(y));
-                h.assertTrue(HallFaceBlock.is(s,HallFaceBlock.Kind.SHELF)||HallFaceBlock.is(s,HallFaceBlock.Kind.SHELF_B),"a shelf of books, four high: "+at+" y "+y);}
+                h.assertTrue(HallFaceBlock.is(s,HallFaceBlock.Kind.SHELF)||HallFaceBlock.is(s,HallFaceBlock.Kind.SHELF_B)
+                        ||at.above(y).equals(OrdinaryHalls.GAP)&&HallFaceBlock.is(s,HallFaceBlock.Kind.SHELF_GAP),"a shelf of books, four high (0.4.824: one with the gap a book left): "+at+" y "+y);}
             h.assertTrue(l.getBlockState(b.offset(at).above(OrdinaryHalls.STACKS_SHELF)).isAir(),"the ceiling's light comes over the shelves");}
         h.assertTrue(OrdinaryHalls.STACKS_SHELF>2&&shelves.equals(OrdinaryHalls.shelves()),"the shelves are higher than a reader's eyes, and the maze is the same every time");
         // Distances through the maze, from the strip inside the door.

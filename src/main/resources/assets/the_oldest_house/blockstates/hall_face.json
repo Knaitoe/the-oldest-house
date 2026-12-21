@@ -59,6 +59,21 @@
     "facing=east,kind=shelf_b": {
       "model": "the_oldest_house:block/hall_shelf_b",
       "y": 270
+    },
+    "facing=south,kind=shelf_gap": {
+      "model": "the_oldest_house:block/hall_shelf_gap"
+    },
+    "facing=west,kind=shelf_gap": {
+      "model": "the_oldest_house:block/hall_shelf_gap",
+      "y": 90
+    },
+    "facing=north,kind=shelf_gap": {
+      "model": "the_oldest_house:block/hall_shelf_gap",
+      "y": 180
+    },
+    "facing=east,kind=shelf_gap": {
+      "model": "the_oldest_house:block/hall_shelf_gap",
+      "y": 270
     }
   }
 }

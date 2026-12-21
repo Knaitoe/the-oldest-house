@@ -28,6 +28,7 @@ public final class DomesticChairs {
         STAYS="It does not move for one pair of hands.";
     static boolean movable(BlockState s){
         if(HallFurnitureBlock.is(s))return s.getValue(HallFurnitureBlock.KIND).moves!=HallFurnitureBlock.Moves.FIXED;
+        if(OrdinaryHallBlock.is(s,OrdinaryHallBlock.Kind.STOOL))return true;
         return s.getBlock() instanceof HouseholdFurnitureBlock && switch(s.getValue(HouseholdFurnitureBlock.KIND)){
             case CANE_CHAIR,KITCHEN_STOOL,GREEN_ARMCHAIR,FLORAL_ARMCHAIR,FORMICA_TABLE -> true;
             default -> false;
@@ -53,6 +54,7 @@ public final class DomesticChairs {
     public static boolean handle(ServerPlayer p,BlockHitResult hit){
         var l=p.serverLevel();var at=hit.getBlockPos();var s=l.getBlockState(at);
         if(HallFurnitureBlock.is(s))return hall(p,hit,at,s);
+        if(OrdinaryHallBlock.is(s,OrdinaryHallBlock.Kind.STOOL))return stool(p,hit,at,s);
         if(!movable(s)||p.isSpectator()||p.isPassenger()||!p.isAlive()||!HouseDimensions.isHouseDimension(l.dimension())
             ||p.distanceToSqr(at.getCenter())>16||!p.getMainHandItem().isEmpty())return false;
         // A low grip lets a reader put a chair back under the table without getting behind it.
@@ -138,6 +140,21 @@ public final class DomesticChairs {
         if(!crouched&&face==Direction.UP&&kind.seatHeight>0)return false;
         HouseHands.tell(p,HouseHands.FURNITURE,kind.moves==HallFurnitureBlock.Moves.HEAVY?HEAVY:LIGHT);
         boolean push=crouched&&hit.getLocation().y-at.getY()<7/16.,turn=crouched&&!push;
+        var place=HouseHands.plain(l,at);int y=at.getY();
+        Predicate<BlockPos> in=place!=null?q->q.getY()==y&&HouseHands.plain(l,q)==place:q->q.getY()==y&&HouseGround.manor(l,q);
+        move(p,at,s,false,push,turn,in,q->!HouseHands.kept(l,q)&&!home(p,q),new BlockPos[1]);
+        return true;
+    }
+    /**
+     * 0.4.824 (content lines 53 and 54): the laundry's stool, kept to reach the lines, on plain ground only. The hands of any light
+     * piece: drawn toward the reader, a crouched hand low pushes it away and high turns it, and it is never put where a reader could
+     * not have put a chair. Told once that it is light. Nobody sits on it; it is stood on.
+     */
+    private static boolean stool(ServerPlayer p,BlockHitResult hit,BlockPos at,BlockState s){
+        var l=p.serverLevel();
+        if(p.isSpectator()||p.isPassenger()||!p.isAlive()||p.distanceToSqr(at.getCenter())>16||!p.getMainHandItem().isEmpty()||!HouseHands.works(p,at))return false;
+        HouseHands.tell(p,HouseHands.FURNITURE,LIGHT);
+        boolean crouched=p.isShiftKeyDown(),push=crouched&&hit.getLocation().y-at.getY()<7/16.,turn=crouched&&!push;
         var place=HouseHands.plain(l,at);int y=at.getY();
         Predicate<BlockPos> in=place!=null?q->q.getY()==y&&HouseHands.plain(l,q)==place:q->q.getY()==y&&HouseGround.manor(l,q);
         move(p,at,s,false,push,turn,in,q->!HouseHands.kept(l,q)&&!home(p,q),new BlockPos[1]);
@@ -282,6 +299,7 @@ public final class DomesticChairs {
     }
     private static boolean heavy(BlockState s){
         if(HallFurnitureBlock.is(s))return s.getValue(HallFurnitureBlock.KIND).moves==HallFurnitureBlock.Moves.HEAVY;
+        if(!(s.getBlock() instanceof HouseholdFurnitureBlock))return false;
         return table(s)||s.getValue(HouseholdFurnitureBlock.KIND).name().endsWith("ARMCHAIR");
     }
     private static boolean clear(ServerLevel l,BlockPos at){
