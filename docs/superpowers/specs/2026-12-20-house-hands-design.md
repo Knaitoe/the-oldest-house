@@ -99,7 +99,9 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `2a8b2b974` | This page, the feature page and the multiplayer audit, for the review | `docs/` |
 | `12574e0ca` | This page: the record of CI set right and closed | `docs/` |
 | `bb391ac4c` | The waxworks flashlight case and the pool's strap check wait for the game's light thread (2.1) | `gametest/NativeTestChunks`, `WaxworksTests`, `LastSwimmerTests` |
-| the commit after it | This page, for run 2293 | `docs/` |
+| `389908938` | This page, for run 2293 | `docs/` |
+| `3caddea25` | The Johnny cases of the cast checks begin their round once he is in his place (2.1) | `gametest/CastConductTests` |
+| the commit after it | This page, for run 2295 | `docs/` |
 
 ### 2.1 Checks, as they really stand
 
@@ -113,7 +115,12 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
   game's light thread had taken it away. `bb391ac4c` has that case, and the pool's strap check that read a lamp the same
   way, wait for that thread; holding the thread up for a few seconds failed both before the change and passed both
   after. Main's own run 2292, at `2a8b2b974`, lost its quick job to the package server turning requests away (429), and
-  that job passed on a second try. Main moves forward again only on a green run.
+  that job passed on a second try. Run 2295, at `389908938`, failed one case outside the work as well: the cast checks'
+  herd case met Johnny made in front of its reader 130 ticks into its round. He is moved into a place only once the
+  place he was last in has loaded and given up his body, and the test host ran those ticks faster than the chunks came
+  off the disk. `3caddea25` has the Johnny cases begin their round once he is in his place; holding the last place's
+  entities back until 150 ticks in failed the herd case before the change, on the same fault at the same spot, and
+  passed it after. Main moves forward again only on a green run.
 - **The review's fixes** (`0a6e8d9f5`). The nine cases written for them were run before the fixes: eight failed, each on
   the fault it was written for, and the ninth (the table got under by its apron, as a hand really lands) passed, as it
   should. After the fixes all nine passed, and so did the wide list of 47 cases with the six new ones.
