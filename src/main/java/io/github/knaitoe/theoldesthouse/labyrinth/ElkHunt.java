@@ -42,6 +42,7 @@ public final class ElkHunt {
     public static final int WINDUP = 10;
     /** A shove rocks him back this long, and can only do so this often. */
     public static final int STAGGER_TICKS = 25, SHOVE_EVERY = 50;
+    private static final int MEMORY_TICKS=160;
     private static final double SEARCH_SPEED = .75, CHASE_SPEED = 1.35;
     /** Cover the visible body beyond the House's short-range scenery observation rule. */
     private static final double RELOCATION_VIEW_RANGE=128;
@@ -53,6 +54,9 @@ public final class ElkHunt {
     /** A new crossing starts on the yacht again; facts the reader has already earned are kept. */
     public static void arrive(ServerPlayer p, CompoundTag own) {
         own.remove("ElkWatchedPass");
+        own.remove("ElkUnderPile");
+        own.remove("ElkPileNoise");
+        own.remove("ElkFinishedAt");
         own.putInt("ElkWindup",0);
         own.putInt("ElkStagger",0);
         own.putInt("ElkStage", ABOARD);
@@ -124,10 +128,11 @@ public final class ElkHunt {
         double bias=(current?2:0)-Math.min(100,a.distanceTo(p));
         if(r.stage()==ASHORE||r.stage()==HUNTED){
             if(sees(p,a,b))return 9000+bias;
-            if(own.contains("ElkLastSeen")&&now-own.getLong("ElkLastSeen")<160)
+            if(own.contains("ElkLastSeen")&&now-own.getLong("ElkLastSeen")<MEMORY_TICKS)
                 return 7000-(now-own.getLong("ElkLastSeen"));
             if(r.stage()==ASHORE&&hidden(p,b))return 6000+bias;
-            return (r.stage()==ASHORE?5000:4000)+bias;
+            // An unseen reader moving behind a bulkhead cannot steer the search.
+            return (r.stage()==ASHORE?5000:4000)+(current?2:0);
         }
         if(r.stage()==IN_WATER)return 3000+bias;
         if(!ElkCarcassMap.aboard(rel(p,b)))return 2000;
@@ -135,7 +140,7 @@ public final class ElkHunt {
     }
 
     /** Run one movement/attack decision after all personal clocks have advanced. */
-    static void group(List<ServerPlayer> players){
+    public static void group(List<ServerPlayer> players){
         if(players.isEmpty())return;
         var first=players.getFirst();
         if(!LabyrinthBuilder.isPlaceReady(first.server,PLACE))return;
@@ -157,15 +162,34 @@ public final class ElkHunt {
             if(revealed&&r.stage()==ABOARD)setStage(own,HUNTED);
             if(group.size()>1&&r.stage()==HUNTED&&own.getInt("ElkEmerge")==0&&!ElkCarcassMap.aboard(pos)&&(p.isInWater()||pos.y<-.5))setStage(own,IN_WATER);
             if(group.size()>1&&r.stage()==IN_WATER&&ashore(p,pos)){
-                setStage(own,ASHORE);own.putBoolean("EscapedYacht",true);own.putInt("ElkLand",0);
+                setStage(own,ASHORE);own.remove("ElkLastSeen");own.putBoolean("EscapedYacht",true);own.putInt("ElkLand",0);
             }
             if(landed&&r.stage()==ASHORE)own.putBoolean("ElkLanded",true);
+        }
+        // Only one physical search. A second hider can make the noise that ends it.
+        var searching=group.stream().filter(r->r.stage()==SEARCH).findFirst().orElse(null);
+        if(searching!=null&&a.position().distanceToSqr(at(b,ElkCarcassMap.PEER))<16*16){
+            for(var other:group){
+                if(other.stage()!=ASHORE||!other.own().getBoolean("ElkUnderPile")
+                        ||other.own().getLong("ElkGraceUntil")>a.level().getGameTime())continue;
+                if(hidden(other.p(),b)&&!shifted(other.p(),other.own())&&!other.own().getBoolean("ElkPileNoise"))continue;
+                setStage(searching.own(),ASHORE);
+                searching.own().putInt("ElkHidden",0);
+                searching.own().remove("ElkWatchedPass");
+                // Use the ordinary discovery path, including its reach and attack delay.
+                setStage(other.own(),SEARCH);
+                other.own().putBoolean("ElkBetrayed",true);
+                break;
+            }
         }
         var lead=group.stream().filter(r->!landed||r.stage()>=ASHORE)
                 .max(java.util.Comparator.comparingDouble(r->priority(r,b,a))).orElse(null);
         if(lead==null){KillerNavigation.stop(a);brain.remove(TARGET);}
         else{
             var own=lead.own();var p=lead.p();
+            own.remove("ElkUnderPile");
+            own.remove("ElkPileNoise");
+            own.remove("ElkWatchedPass");
             if(!aimedAt(a,p)){
                 KillerNavigation.stop(a);
                 a.setNoGravity(false);
@@ -183,10 +207,12 @@ public final class ElkHunt {
                 noticeBodies(peer,b,record);
                 boolean moving=moved(peer,record);
                 if(other.stage()==ABOARD&&lead.stage()==HUNTED)setStage(record,HUNTED);
-                if(before==SEARCH&&other.stage()==ASHORE&&hidden(peer,b)&&!moving){
+                record.remove("ElkPileNoise");
+                record.putBoolean("ElkUnderPile",other.stage()==ASHORE&&hidden(peer,b));
+                if(before==SEARCH&&record.getBoolean("ElkUnderPile")&&!moving){
                     if(ElkCarcassMap.inCave(a.position().subtract(b.getX(),b.getY(),b.getZ()))
                             &&HouseWatchers.sees(peer,a.position().add(0,.2,0)))record.putBoolean("ElkWatchedPass",true);
-                    if(own.getBoolean("PassedSearch")&&lead.stage()!=SEARCH&&record.getBoolean("ElkWatchedPass")){
+                    if(own.contains("ElkFinishedAt")&&own.getLong("ElkFinishedAt")==a.level().getGameTime()&&record.getBoolean("ElkWatchedPass")){
                         record.putBoolean("BootsSeen",true);record.putBoolean("PassedSearch",true);setStage(record,SPENT);
                     }
                 }else record.remove("ElkWatchedPass");
@@ -260,12 +286,20 @@ public final class ElkHunt {
             case HUNTED -> {
                 if (emerging(b, killer, own)) break;
                 if (!ElkCarcassMap.aboard(r) && (p.isInWater() || p.getY() < b.getY() - .5)) { setStage(own, IN_WATER); break; }
-                chase(p, killer, own, CHASE_SPEED * .92);
+                if(sees(p,killer,b)){
+                    remember(p,own);
+                    chase(p,killer,own,CHASE_SPEED*.92);
+                }else{
+                    // A lost target cannot aim the axe or supply another path update.
+                    own.putInt("ElkWindup",0);
+                    searchDeck(b,killer,own);
+                }
             }
             case IN_WATER -> {
                 if (ElkCarcassMap.aboard(r) && !p.isInWater()) { setStage(own, HUNTED); break; }
                 watchFromRail(p, b, killer);
                 if (ashore(p, r)) {
+                    own.remove("ElkLastSeen");
                     setStage(own, ASHORE);
                     own.putBoolean("EscapedYacht", true);
                     own.putInt("ElkLand", 0);
@@ -297,6 +331,7 @@ public final class ElkHunt {
         var world=LiteraryVignettes.shared(d,PLACE);String key="Killer";
         if(!world.hasUUID(key)||!(p.serverLevel().getEntity(world.getUUID(key)) instanceof LiteraryActor a)||a.position().distanceToSqr(at.getCenter())>=32*32)return;
         own.putLong("ElkLastSeen",p.serverLevel().getGameTime());own.putDouble("ElkSeenX",at.getX()+.5);own.putDouble("ElkSeenY",at.getY());own.putDouble("ElkSeenZ",at.getZ()+.5);
+        if(own.getBoolean("ElkUnderPile")&&a.distanceToSqr(p)<16*16)own.putBoolean("ElkPileNoise",true);
         if(own.getInt("ElkStage")==SEARCH&&a.distanceToSqr(p)<16*16)own.putBoolean("ElkBetrayed",true);
         LiteraryVignettes.save(d,p.getUUID(),PLACE,own);
     }
@@ -311,8 +346,11 @@ public final class ElkHunt {
     }
 
     /** Horizontal movement since the last look, from positions, not the client-driven velocity. */
+    private static boolean shifted(ServerPlayer p,CompoundTag own){
+        return own.contains("ElkLastX") && Math.hypot(p.getX() - own.getDouble("ElkLastX"), p.getZ() - own.getDouble("ElkLastZ")) > .12;
+    }
     private static boolean moved(ServerPlayer p, CompoundTag own) {
-        boolean moved = own.contains("ElkLastX") && Math.hypot(p.getX() - own.getDouble("ElkLastX"), p.getZ() - own.getDouble("ElkLastZ")) > .12;
+        boolean moved = shifted(p,own);
         own.putDouble("ElkLastX", p.getX());
         own.putDouble("ElkLastZ", p.getZ());
         return moved;
@@ -358,6 +396,41 @@ public final class ElkHunt {
         killer.moveTo(at(b, ElkCarcassMap.HATCH_DECK));
         own.putInt("ElkEmerge", 0);
         return false;
+    }
+
+    private static void remember(ServerPlayer p,CompoundTag own){
+        own.putLong("ElkLastSeen",p.serverLevel().getGameTime());
+        own.putDouble("ElkSeenX",p.getX());
+        own.putDouble("ElkSeenY",p.getY());
+        own.putDouble("ElkSeenZ",p.getZ());
+    }
+
+    private static void searchDeck(BlockPos b,LiteraryActor killer,CompoundTag own){
+        long now=killer.level().getGameTime();
+        if(own.contains("ElkLastSeen")&&now-own.getLong("ElkLastSeen")<MEMORY_TICKS){
+            var point=new Vec3(own.getDouble("ElkSeenX"),own.getDouble("ElkSeenY"),own.getDouble("ElkSeenZ"));
+            if(killer.position().distanceToSqr(point)>1){
+                killer.appearance(LiteraryActor.KILLER,WALK);
+                KillerNavigation.request(killer,point,1.1);
+                return;
+            }
+            KillerNavigation.stop(killer);
+            killer.appearance(LiteraryActor.KILLER,WATCH);
+            return;
+        }
+        // Sweep the ship's centre line on his own deck, never the hidden player's coordinates.
+        own.remove("ElkLastSeen");
+        boolean upper=killer.getY()>=b.getY()+ElkCarcassMap.MAIN-.6;
+        var end=upper?ElkCarcassMap.HATCH_DECK:ElkCarcassMap.KILLER_START;
+        int z=(own.getInt("ElkClock")/160)%2==0?-9:end.getZ();
+        var goal=at(b,new BlockPos(0,end.getY(),z));
+        if(killer.position().distanceToSqr(goal)<1){
+            KillerNavigation.stop(killer);
+            killer.appearance(LiteraryActor.KILLER,WATCH);
+        }else{
+            killer.appearance(LiteraryActor.KILLER,WALK);
+            KillerNavigation.request(killer,goal,SEARCH_SPEED);
+        }
     }
 
     /** Runs at the reader and strikes when close. Never anyone else. */
@@ -556,15 +629,12 @@ public final class ElkHunt {
         }
         long now = level.getGameTime();
         if (sees(p, killer, b)) {
-            own.putLong("ElkLastSeen", now);
-            own.putDouble("ElkSeenX", p.getX());
-            own.putDouble("ElkSeenY", p.getY());
-            own.putDouble("ElkSeenZ", p.getZ());
+            remember(p,own);
             chase(p, killer, own, CHASE_SPEED);
             return;
         }
         if (strike(p, killer, own)) return;
-        if (own.contains("ElkLastSeen") && now - own.getLong("ElkLastSeen") < 160) {
+        if (own.contains("ElkLastSeen") && now - own.getLong("ElkLastSeen") < MEMORY_TICKS) {
             // Where they were last seen, then a look round.
             killer.appearance(LiteraryActor.KILLER, WALK);
             KillerNavigation.request(killer,new Vec3(own.getDouble("ElkSeenX"), own.getDouble("ElkSeenY"), own.getDouble("ElkSeenZ")), 1.1);
@@ -784,6 +854,7 @@ public final class ElkHunt {
         }
         if (killer.position().distanceToSqr(target) < (i == ROUTE.length - 1 ? 9 : 1.8)) {
             if (i == ROUTE.length - 1) {
+                own.putLong("ElkFinishedAt",level.getGameTime());
                 own.putBoolean("PassedSearch", true);
                 if (own.getBoolean("BootsSeen")) {
                     setStage(own, SPENT);

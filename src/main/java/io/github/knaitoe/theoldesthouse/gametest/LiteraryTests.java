@@ -1750,6 +1750,65 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         });
     }
     @AfterBatch(batch="literary_elk_attack_delay") public static void attackDelayDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="literary_elk_sight",timeoutTicks=700)
+    public static void yachtBulkheadBreaksPursuitAndAVisiblePeerCanTakeFocus(GameTestHelper h){
+        var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;var b=f.base(place);
+        var p=f.player("sight_reader",place);var peer=f.player("sight_peer",place);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(elkKiller(f,p)!=null&&f.out.getGameTime()>50,"killer ready")).thenExecute(()->{
+            var a=elkKiller(f,p);KillerNavigation.stop(a);
+            a.moveTo(b.getX()+.5,b.getY(),b.getZ()-9.5);
+            for(var reader:List.of(p,peer)){
+                var own=f.own(reader,place);own.putInt("ElkStage",ElkHunt.HUNTED);
+                own.putBoolean("ElkResetPending",false);own.putInt("ElkEmerge",0);
+                LiteraryVignettes.save(f.data(),reader.getUUID(),place,own);
+            }
+            f.at(p,place,.5,0,-8.5);f.at(peer,place,1.5,0,-8.5);
+            ElkHunt.group(List.of(p,peer));
+            h.assertTrue(f.own(p,place).getInt("ElkWindup")>0,"axe raised for the closest visible player");
+            var wall=b.offset(0,0,-8);var lower=f.out.getBlockState(wall);var upper=f.out.getBlockState(wall.above());
+            try{
+                f.at(p,place,.5,0,-6.5);
+                f.out.setBlock(wall,Blocks.STONE.defaultBlockState(),2);
+                f.out.setBlock(wall.above(),Blocks.STONE.defaultBlockState(),2);
+                h.assertTrue(!a.hasLineOfSight(p),"bulkhead blocks the sightline");
+                ElkHunt.group(List.of(p,peer));
+                var own=f.own(p,place);
+                h.assertTrue(own.getInt("ElkWindup")==0&&own.getDouble("ElkSeenZ")==b.getZ()-8.5&&!KillerNavigation.moving(a),"axe lowered at the last visible position");
+                ElkHunt.group(List.of(p,peer));
+                h.assertTrue(a.getPersistentData().getUUID("ElkFocus").equals(peer.getUUID()),"visible peer draws the same killer");
+            }finally{
+                f.out.setBlock(wall,lower,2);f.out.setBlock(wall.above(),upper,2);
+            }
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="literary_elk_sight") public static void elkSightDone(ServerLevel l){close();}
+
+    @GameTest(template="empty",batch="literary_elk_second_hider",timeoutTicks=900)
+    public static void movingSecondHiderGivesOnlyThemselvesAway(GameTestHelper h){
+        var f=new Fixture(h);var place=LabyrinthPlace.ELK_CARCASSES;
+        var p=f.player("still_hider",place);var peer=f.player("moving_hider",place);var b=f.base(place);
+        f.chunks.hold(f.out,new AABB(b.offset(ElkCarcassMap.CHAMBER)).inflate(16,8,16));
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&elkKiller(f,p)!=null,"pile and killer ready")).thenExecute(()->{
+            var a=elkKiller(f,p);KillerNavigation.stop(a);
+            a.moveTo(Vec3.atBottomCenterOf(b.offset(ElkCarcassMap.PEER)));
+            for(var reader:List.of(p,peer)){
+                elkAshore(f,reader);var own=f.own(reader,place);
+                own.remove("ElkLastSeen");own.remove("ElkLastX");own.remove("ElkBetrayed");
+                LiteraryVignettes.save(f.data(),reader.getUUID(),place,own);
+                f.at(reader,place,reader==p?-22.5:-23.4,ElkCarcassMap.CAVE_Y,-191.5);
+                reader.setPose(Pose.SWIMMING);
+            }
+            elkStage(f,p,ElkHunt.SEARCH);
+            ElkHunt.group(List.of(p,peer));
+            h.assertTrue(f.own(peer,place).getBoolean("ElkUnderPile")&&f.own(p,place).getInt("ElkStage")==ElkHunt.SEARCH,"both hiding during one search");
+            f.at(peer,place,-23.2,ElkCarcassMap.CAVE_Y,-191.5);
+            ElkHunt.group(List.of(p,peer));
+            h.assertTrue(f.own(peer,place).getBoolean("ElkFound")&&a.getPersistentData().getUUID("ElkFocus").equals(peer.getUUID()),"the moving peer is found");
+            h.assertTrue(!f.own(p,place).getBoolean("ElkFound")&&!f.own(p,place).getBoolean("PassedSearch")&&!f.own(peer,place).getBoolean("PassedSearch"),"still player stays safe and an interrupted search awards neither player credit");
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="literary_elk_second_hider") public static void elkSecondHiderDone(ServerLevel l){close();}
+
     // Run 1378: the test server runs idle ticks far faster than twenty a second, so 2600 ticks ran out six seconds in, while the
     // yacht's chunks and the shared killer were still loading off-thread. The budget is ticks; the loading is wall time.
     @GameTest(template="empty",batch="literary_elk_journey",timeoutTicks=12000)
