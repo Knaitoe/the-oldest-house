@@ -1,4 +1,5 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
+import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,7 +41,8 @@ public final class NavigationItems {
      */
     public static final class Ball extends Item {
         public static final int WINDS=64;
-        public static final String WOUND="You wind the string onto your spool.",NO_SPOOL="You have no spool to wind it onto.",FULL="Your spool will take no more.";
+        public static final String WOUND="You wind the string onto your spool.",NO_SPOOL="You have no spool to wind it onto.",FULL="Your spool will take no more.",
+                NOT_HERE="The string will not stay on the spool here.";
         public Ball(Properties properties){super(properties);}
         @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand) {
             var ball=player.getItemInHand(hand);ItemStack worn=null;boolean any=false;
@@ -51,7 +53,13 @@ public final class NavigationItems {
             }
             if(worn==null){
                 if(player instanceof ServerPlayer server)server.displayClientMessage(Component.literal(any?FULL:NO_SPOOL),true);
-                return InteractionResultHolder.fail(ball);
+                // Answered, not failed: a failed hand passes the click to the other, and a spool held there would be knotted or cut.
+                return InteractionResultHolder.consume(ball);
+            }
+            // The House's own string: it winds where the House's verbs answer and out in the reader's own world, never in a story.
+            if(player instanceof ServerPlayer server&&!HouseGround.stands(server)&&!HouseDimensions.ownWorld(server.level())){
+                server.displayClientMessage(Component.literal(NOT_HERE),true);
+                return InteractionResultHolder.consume(ball);
             }
             if(player instanceof ServerPlayer server){
                 worn.setDamageValue(Math.max(0,worn.getDamageValue()-WINDS));

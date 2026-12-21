@@ -123,10 +123,26 @@ public final class HouseDrawers {
         if(!crate&&(!SHEETED.contains(piece+"/"+slot)||sheet(origin,place,rel,piece,slot)!=null||roll(origin,place,rel,slot,0x5702E5L,8)!=0))return null;
         return roll(origin,place,rel,slot,0xC4A1CL,2)==0?Store.CHALK:Store.STRING;
     }
-    /** Where a store lies, as each reader's record keeps it: the place, the part's cell from the place's base, and the part. */
+    /**
+     * Where a store lies, as each reader's record keeps it: the place, the part's cell from the place's base, and the part. One of the
+     * halls' own pieces is kept by the cell its place's plan gives it, so a crate dragged or shoved keeps its store as it keeps the
+     * rest of what is in it ({@link #planned}).
+     */
     private static @Nullable String storeKey(ServerLevel l,BlockPos at,String slot){
         var place=HouseHands.plain(l,at);var base=base(l,place);if(base==null)return null;
-        var rel=at.subtract(base);return "store/"+place.id()+"/"+rel.getX()+"/"+rel.getY()+"/"+rel.getZ()+"/"+slot;
+        var rel=at.subtract(base);var s=l.getBlockState(at);
+        if(HallFurnitureBlock.is(s))rel=planned(place,s,rel);
+        return "store/"+place.id()+"/"+rel.getX()+"/"+rel.getY()+"/"+rel.getZ()+"/"+slot;
+    }
+    /**
+     * The cell one of the halls' own pieces was planned in, found by its kind and its place in the plan (SET), which go with it
+     * wherever it is dragged or shoved; the cell it stands in if its place's plan has no such piece.
+     */
+    private static BlockPos planned(LabyrinthPlace place,BlockState s,BlockPos rel){
+        var kind=s.getValue(HallFurnitureBlock.KIND);int set=s.getValue(HallFurnitureBlock.SET);
+        var same=kind==HallFurnitureBlock.Kind.LOOSE_STONE_DRAWN?HallFurnitureBlock.Kind.LOOSE_STONE:kind.top()?HouseSets.lower(kind):kind;
+        for(var q:HouseSets.plan(place))if(q.kind()==same&&q.set()==set)return kind.top()?q.rel().above():q.rel();
+        return rel;
     }
     /**
      * A part that holds a store: the store is told after the part's own line until this reader has taken it, and is taken crouched,
@@ -435,7 +451,7 @@ public final class HouseDrawers {
             return pooled(POOL.get(Math.floorMod(Math.floorMod(seed,POOL.size())+n,POOL.size())),origin,place,rel,piece,slot);
         }
         var pool=POOLS.get(piece+"/"+slot);if(pool==null)return null;
-        return new Find(pool.get(Math.floorMod(Math.floorMod(seed,pool.size())+nth,pool.size())),null,null,false,null,store(origin,place,rel,piece,slot));
+        return new Find(pool.get(Math.floorMod(Math.floorMod(seed,pool.size())+nth,pool.size())),null,null,false,null,store(origin,place,planned(place,s,rel),piece,slot));
     }
 
     /** Which part of one of the halls' own pieces a hand reaches, by the face and the height it lands at; null if none. */

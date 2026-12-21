@@ -61,11 +61,13 @@ written for its place keeps its own line, never sticks and holds no sheet. Tests
 **The House's stores** (0.4.825, December 21). About one drawer in eight that is dealt from the pool and holds no sheet
 keeps a store, and so does every stone hall's crate not written for its place: a stub of the caches' chalk with sixteen
 of its sixty-four marks left, or a ball of string, about as often as each other, the same parts for everyone and none in
-the rest rooms. The store is told after the drawer's own line, to the reader whose hand opened it, and taken crouched
-into the pack once by each reader; another reader at the same drawer finds their own, and once a reader has taken it the
-drawer shows them its line alone. The ball of string has a picture of its own (`tools/draw_house_stores.py`): used, it
-winds sixty-four steps of trail back onto the first worn trail spool in the pack, never past full, and is used up; with
-no spool, or only full ones, it is kept and the reader is told why (`NavigationItems.Ball`). Tests:
+the rest rooms. A crate keeps its store wherever it is dragged or shoved, as it keeps everything else in it. The store is
+told after the drawer's own line, to the reader whose hand opened it, and taken crouched once by each reader, into the
+pack, else the hotbar, else the empty hand that opened it; another reader at the same drawer finds their own, and once a reader has taken
+it the drawer shows them its line alone. The ball of string has a picture of its own (`tools/draw_house_stores.py`):
+used, it winds sixty-four steps of trail back onto the first worn trail spool in the pack, never past full, and is used
+up; with no spool, or only full ones, it is kept and the reader is told why (`NavigationItems.Ball`). It winds on the
+House's own ground and in the reader's own world, never in a story, where the ball is kept. Tests:
 `gametest/HouseDrawersTests`.
 
 **What the halls hear** (`HallWalkers.heard`, `carries`). Whoever walks a corridor hears only what is made in that

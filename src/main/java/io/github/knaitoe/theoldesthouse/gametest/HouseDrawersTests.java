@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseFurnishings;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
@@ -13,6 +14,7 @@ import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -340,6 +342,21 @@ public final class HouseDrawersTests {
             h.assertTrue(lid!=null&&lid.thing()==null&&lid.store()!=null,"the stone landing's crate holds a store: "+lid);
             var p=reader(h,f,"store_reader",STONE_LANDING,8.5,-9.5);var q=reader(h,f,"store_other",STONE_LANDING,8.5,-10.5);
             took(h,p,q,crate,Direction.UP,1,lid);
+            // What is in a crate goes with it. Dragged a cell, it holds the same store, and nothing new for a reader who took theirs.
+            var landing=f.level(STONE_LANDING);
+            hand(p,crate,Direction.WEST,.3,false);
+            var dragged=crate.west();
+            h.assertTrue(HallFurnitureBlock.is(landing.getBlockState(dragged),HallFurnitureBlock.Kind.SUPPLY_CRATE)&&landing.getBlockState(crate).isAir(),"a reader drags the crate a cell");
+            var moved=HouseDrawers.find(landing,dragged,"lid");
+            h.assertTrue(moved!=null&&moved.store()==lid.store(),"dragged, the crate holds the same store: "+moved);
+            var item=lid.store().stack().getItem();
+            for(var who:List.of(p,q)){
+                int had=count(who,item);NativeTestPlayers.messages(who);
+                hand(who,dragged,Direction.UP,1,true);
+                var said=NativeTestPlayers.messages(who);
+                h.assertTrue(count(who,item)==had&&said.contains(lid.line())&&said.stream().noneMatch(m->m.contains(lid.store().line().trim())),
+                        "a reader who took theirs finds only the crate's line, wherever it is dragged: "+said);
+            }
             var chest=chestWhere(f,STRAIGHT_HALL,find->find.store()!=null&&!find.sticks());
             h.assertTrue(chest!=null,"somewhere along the corridor a chest's upper drawer holds a store");
             var drawer=HouseDrawers.find(f.in,chest,"upper");double z=chest.subtract(f.base(STRAIGHT_HALL)).getZ()+.5;
@@ -370,28 +387,43 @@ public final class HouseDrawersTests {
 
     /**
      * A ball of string winds onto a trail spool the reader carries: sixty-four steps of trail back onto the first spool that has run
-     * down, never past full, and one ball is used up. With no spool, or only a full one, the ball is kept, and the reader is told why.
+     * down, never past full, and one ball is used up. With no spool, or only a full one, the ball is kept, and the reader is told why;
+     * the hand is answered either way, so a spool in the other hand is not knotted or cut in its place. It winds in the reader's own
+     * world and on the House's own ground, never in a story: there the ball is kept and the spool left as it was.
      */
     @GameTest(template="empty",batch="house_drawers_ball",timeoutTicks=100)
     public static void aBallOfStringWindsOntoTheTrailSpool(GameTestHelper h){
         var f=fixture(h);var p=NativeTestPlayers.survival(h,"string_winder");f.players.add(p);
         var ball=LabyrinthRegistry.BALL_OF_STRING.get();var spool=LabyrinthRegistry.TRAIL_SPOOL.get();
-        Runnable use=()->p.gameMode.useItem(p,p.serverLevel(),p.getMainHandItem(),InteractionHand.MAIN_HAND);
+        java.util.function.Supplier<InteractionResult> use=()->p.gameMode.useItem(p,p.serverLevel(),p.getMainHandItem(),InteractionHand.MAIN_HAND);
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(ball));NativeTestPlayers.messages(p);
-        use.run();
+        h.assertTrue(HouseDimensions.ownWorld(p.level()),"the reader starts in their own world");
+        var answer=use.get();
         h.assertTrue(count(p,ball)==1&&NativeTestPlayers.messages(p).contains(NavigationItems.Ball.NO_SPOOL),"with no spool the ball is kept, and the reader told why");
-        p.getInventory().setItem(9,new ItemStack(spool));
-        use.run();
-        h.assertTrue(count(p,ball)==1&&p.getInventory().getItem(9).getDamageValue()==0&&NativeTestPlayers.messages(p).contains(NavigationItems.Ball.FULL),"a full spool takes no more, and the ball is kept");
+        h.assertTrue(answer.consumesAction(),"and the hand is answered, so nothing in the other hand is used in its place: "+answer);
+        p.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(spool));
+        answer=use.get();
+        h.assertTrue(count(p,ball)==1&&p.getOffhandItem().getDamageValue()==0&&NativeTestPlayers.messages(p).contains(NavigationItems.Ball.FULL),"a full spool takes no more, and the ball is kept");
+        h.assertTrue(answer.consumesAction(),"the hand is answered, so the full spool in the other hand is not knotted in its place: "+answer);
         var worn=new ItemStack(spool);worn.setDamageValue(100);p.getInventory().setItem(10,worn);
         var later=new ItemStack(spool);later.setDamageValue(150);p.getInventory().setItem(11,later);
-        use.run();
+        use.get();
         h.assertTrue(p.getInventory().getItem(10).getDamageValue()==100-NavigationItems.Ball.WINDS&&NavigationItems.Ball.WINDS==64,"sixty-four steps of trail go back onto the first spool that has run down: "+p.getInventory().getItem(10).getDamageValue());
-        h.assertTrue(p.getInventory().getItem(9).getDamageValue()==0&&p.getInventory().getItem(11).getDamageValue()==150,"and onto no other");
+        h.assertTrue(p.getOffhandItem().getDamageValue()==0&&p.getInventory().getItem(11).getDamageValue()==150,"and onto no other");
         h.assertTrue(count(p,ball)==0&&p.getMainHandItem().isEmpty()&&NativeTestPlayers.messages(p).contains(NavigationItems.Ball.WOUND),"the ball is used up, and the reader told so");
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(ball,2));p.getInventory().getItem(10).setDamageValue(30);
-        use.run();
+        use.get();
         h.assertTrue(p.getInventory().getItem(10).getDamageValue()==0&&count(p,ball)==1,"never past full, and one ball of two is used");
+        // In a story the House's string does not take: the ball is kept and the spool left as it is.
+        var story=f.base(GOATMAN);p.teleportTo(f.level(GOATMAN),story.getX()+.5,story.getY(),story.getZ()-4.5,0,0);
+        p.getInventory().getItem(10).setDamageValue(80);NativeTestPlayers.messages(p);
+        answer=use.get();
+        h.assertTrue(!HouseGround.stands(p)&&!HouseDimensions.ownWorld(p.level()),"the reader stands in a story");
+        h.assertTrue(count(p,ball)==1&&p.getInventory().getItem(10).getDamageValue()==80&&NativeTestPlayers.messages(p).contains(NavigationItems.Ball.NOT_HERE)&&answer.consumesAction(),
+                "in a story the string will not wind: the ball is kept, the spool left as it was, and the reader told so");
+        var hall=f.base(STRAIGHT_HALL);p.teleportTo(f.in,hall.getX()+.5,hall.getY(),hall.getZ()-4.5,0,0);
+        use.get();
+        h.assertTrue(HouseGround.stands(p)&&count(p,ball)==0&&p.getInventory().getItem(10).getDamageValue()==16,"on the House's own ground it winds, as in the reader's own world");
         h.succeed();
     }
 }

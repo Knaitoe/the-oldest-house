@@ -18,7 +18,9 @@ owner's calls and what was built from them, and what is left. The reading notes 
   owner's word: a crack at dealt doors, more abilities, and lines that know one reader. Section 8's crossings into
   stories are reported, not changed. Released as 0.4.824: CI passed every job on the last push of the work, and main
   was moved forward to it (2.1). On the owner's later word that day, 0.4.825 adds the House's stores (7.6): a stub of
-  chalk or a ball of string, drawn new, in some drawers and in the stone halls' crates, each reader's own to take once. A review of the whole change found nine faults; each is
+  chalk or a ball of string, drawn new, in some drawers and in the stone halls' crates, each reader's own to take once.
+  Its own review found two faults (a crate dragged a cell held a new store; the ball wound a spool inside a story) and
+  two smaller things, all fixed (7.6). A review of the whole change found nine faults; each is
   fixed, with a test that failed first (section 9). So is each of the five small faults found in the December 21 work,
   four by its review and one while writing this page (9).
 - **At the pause, built and pushed:** the one line between the House and every story (`HouseGround`), and the record of deeds earned
@@ -105,7 +107,8 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `94da93607` | This page, for run 2295 | `docs/` |
 | `82072d65a` | This page, for run 2296 and main | `docs/` |
 | `68898c9aa` | **The Fallow strike cases start the strike once all five people are there** (2.1), and this page, for runs 2298 and 2299 | `gametest/FallowTests`, `labyrinth/FallowStrike`, `docs/` |
-| the commit after it | **The House's stores** (7.6), the ball of string drawn new, this page, the feature page, the audits, and the version, 0.4.825 | `labyrinth/HouseDrawers`, `NavigationItems`, `LabyrinthRegistry`, `tools/draw_house_stores.py`, `gametest/HouseDrawersTests`, `docs/`, `gradle.properties` |
+| `bb71e8de7` | **The House's stores** (7.6), the ball of string drawn new, this page, the feature page, the audits, and the version, 0.4.825 | `labyrinth/HouseDrawers`, `NavigationItems`, `LabyrinthRegistry`, `tools/draw_house_stores.py`, `gametest/HouseDrawersTests`, `docs/`, `gradle.properties` |
+| the commit after it | **The stores' review** (7.6): a hall piece's store goes by its planned cell, the ball winds nowhere in a story and answers the hand, and the docs | `labyrinth/HouseDrawers`, `NavigationItems`, `gametest/HouseDrawersTests`, `docs/` |
 
 ### 2.1 Checks, as they really stand
 
@@ -716,17 +719,22 @@ pool with no sheet in them keeps a store, and so does every crate the stone hall
 (the stone landing's, the arcade's, the bend's and the three vaults'; the crossing's holds its pedometer and no store): a
 stub of chalk, the kind the House's caches hold, with sixteen of its sixty-four marks left in it, or a ball of string,
 about as often as each other. None lies in a rest room, and a drawer written for its place keeps its own line and no
-store. Which parts hold one, and which it is, is cast once for the part where it stands, the same for every reader
-(`HouseDrawers.store`).
+store. Which parts hold one, and which it is, is cast once for the part, the same for every reader, and goes with the
+piece: a crate dragged or shoved keeps its store, as the halls' pieces keep everything in them, because a hall piece's
+store is cast and recorded by the cell its place's plan gives it, not the cell it stands in (`HouseDrawers.store`,
+`planned`).
 
 The store is told after the part's own line, to the reader whose hand opened it: "Pushed to the back, a stub of chalk,
 worn down to the length of a finger." or "Tucked in at the side, a ball of string, wound tight.", and then that nobody
-would miss it. Crouched, the reader takes it into the pack, once; after that the part shows them its own line alone. A
-full pack keeps it in the drawer.
+would miss it. Crouched, the reader takes it, once: into the pack, else the hotbar, else the hand that opened the part,
+which is always empty, so it always goes with them; after that the part shows them its own line alone.
 
 The ball of string is a thing of its own, drawn new (`tools/draw_house_stores.py`), and a trail spool's to use. Used, it
 winds sixty-four steps of trail back onto the first spool in the reader's pack that has run down, never past full, and is
-used up (`NavigationItems.Ball`). With no spool, or only full ones, it is kept, and the reader is told why.
+used up (`NavigationItems.Ball`). With no spool, or only full ones, it is kept, and the reader is told why; the hand is
+answered either way, so a spool in the other hand is not knotted or cut in its place. It winds in the reader's own world
+and on the House's own ground, never in a story: there "The string will not stay on the spool here.", and the ball is
+kept.
 
 Rulings, each with what it costs if wrong:
 - The string is a ball, not a card of thread or a coil: the House already has the blue thread on its card, the knotted
@@ -737,14 +745,37 @@ Rulings, each with what it costs if wrong:
   drawer in eight of all drawers (about three in thirty-two).
 - Every crate that is not written for its place holds one, since the crates are what somebody carried in and left. If
   wrong, the stone halls give more than the rooms do.
+- The ball winds only where the House's own verbs answer, or out in the reader's own world, never in a story, by the
+  owner's rule that nothing goes in. The spool itself still lays line in stories until the owner rules on K1 in
+  `docs/NEVER_IN_AUDIT.md`; the ball does not wait on that, since it is the House's own and new. If wrong, a reader whose
+  spool runs down in a story winds it again once they are out.
 
 Tests: `gametest/HouseDrawersTests` (`theHousesStoresKeepTheirRules`, `aStoreIsTakenOnceByEachReader`,
 `aBallOfStringWindsOntoTheTrailSpool`), each watched failing first. The wide run after them took every case of the
 drawers, sets, cover, noise and hands classes: 39 cases, all passed.
 
+**Review.** A review of the stores in four parts (logic, more than one reader, tests, and text, art and docs), each
+finding checked by a second reader, found two faults and two smaller things, all fixed. Each fix to the code has a case
+that was watched failing first:
+- A crate's store was cast and recorded by the cell the crate stood in, so a crate dragged or shoved a cell held a new
+  store, and every reader could take one again, cell after cell. Now a hall piece's store goes by its planned cell
+  (`aStoreIsTakenOnceByEachReader` drags the landing's crate and checks both readers find its line alone).
+- The ball wound a spool inside a story. Now it winds only on the House's own ground or in the reader's own world
+  (`aBallOfStringWindsOntoTheTrailSpool` stands the reader in a story, then in a hall).
+- A ball that could not wind answered the hand with a fail, which passes the click to the other hand, so a full spool
+  held there was knotted or cut. Now it answers the hand, and nothing else is used (the same case).
+- Text: the full pack. A store goes into the pack, else the hotbar, else the hand that opened the part, which is always
+  empty, so it is never left behind. This page said a full pack kept it in the drawer.
+Two test notes were checked and set aside: the store case's chest and the noise case's stuck drawer are found by rolls
+that are fixed at the tests' fixed origin, so they cannot fail until a roll's salt or the origin changes, and then they
+fail plainly. The wide run after the fixes took the drawers, sets, cover, noise, hands and House-ground classes: 41
+cases, all passed.
+
 **More than one reader.** A store is each reader's own: taken once by each, kept in that reader's own record
-(`house_hands_0824`, `Taken`, by the part's place, its cell and the part), and another reader at the same part finds
-their own. Nothing one reader takes is taken from anyone else. The ball winds onto the spools in its own reader's pack.
+(`house_hands_0824`, `Taken`, by the part's place, its cell, a hall piece's planned cell, and the part), and another
+reader at the same part finds their own. Nothing one reader takes is taken from anyone else, and a crate moved by one
+reader, or shoved by one of the House's own, is moved for everyone with its store still in it, taken by nobody new. The
+ball winds onto the spools in its own reader's pack.
 
 **Still waiting on the owner.** The felt pads had no answer, and are not built. For the stranger lines deeper down the
 owner asked what they would be; eleven were put to them, for the loose stones, the crates, the packs' pockets, under the
