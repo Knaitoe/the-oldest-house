@@ -101,7 +101,8 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `bb391ac4c` | The waxworks flashlight case and the pool's strap check wait for the game's light thread (2.1) | `gametest/NativeTestChunks`, `WaxworksTests`, `LastSwimmerTests` |
 | `389908938` | This page, for run 2293 | `docs/` |
 | `3caddea25` | The Johnny cases of the cast checks begin their round once he is in his place (2.1) | `gametest/CastConductTests` |
-| the commit after it | This page, for run 2295 | `docs/` |
+| `94da93607` | This page, for run 2295 | `docs/` |
+| the commit after it | This page, for run 2296 and main | `docs/` |
 
 ### 2.1 Checks, as they really stand
 
@@ -120,7 +121,8 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
   place he was last in has loaded and given up his body, and the test host ran those ticks faster than the chunks came
   off the disk. `3caddea25` has the Johnny cases begin their round once he is in his place; holding the last place's
   entities back until 150 ticks in failed the herd case before the change, on the same fault at the same spot, and
-  passed it after. Main moves forward again only on a green run.
+  passed it after. Run 2296, at `94da93607`, passed all 36 jobs, and main was moved forward to it on December 21, with
+  no force.
 - **The review's fixes** (`0a6e8d9f5`). The nine cases written for them were run before the fixes: eight failed, each on
   the fault it was written for, and the ninth (the table got under by its apron, as a hand really lands) passed, as it
   should. After the fixes all nine passed, and so did the wide list of 47 cases with the six new ones.
@@ -805,7 +807,10 @@ takes every mailbox click with no place test.
    The wide run after these fixes, at `68e40b71c`, took every case of the ten House hands classes, of the dark, stone and
    exploration halls and of the notebook: 134 cases, all passed.
 
-   Done: CI on the head. Run 2291, at `2a8b2b974`, passed all 36 jobs, and main was moved forward to it (2.1).
+   Done: CI on the head. Run 2291, at `2a8b2b974`, passed all 36 jobs, and main was moved forward to it. Runs 2293 and
+   2295 each failed one check that went on before the test host had finished its own work (the light, then loading a
+   place from disk); both checks are fixed, and run 2296, at `94da93607`, passed all 36 jobs, and main was moved
+   forward to it (2.1).
 3. Done: the version. `mod_version` is 0.4.824, released on the owner's word (7.5).
 4. Open: nothing built waits on anything. The lines known to one reader are not wanted (7.5); the proposal for what else
    drawers hold waits on the owner (7.5). Reading stories 75 to 111 is needed only if more abilities are ever wanted.
