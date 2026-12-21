@@ -749,6 +749,9 @@ Rulings, each with what it costs if wrong:
   owner's rule that nothing goes in. The spool itself still lays line in stories until the owner rules on K1 in
   `docs/NEVER_IN_AUDIT.md`; the ball does not wait on that, since it is the House's own and new. If wrong, a reader whose
   spool runs down in a story winds it again once they are out.
+- A ball that cannot wind still answers the hand, so nothing in the other hand is used for that click, food or a shield
+  included, not only a spool. If wrong, a reader holding a ball who means to use the other hand's thing must put the
+  ball away first.
 
 Tests: `gametest/HouseDrawersTests` (`theHousesStoresKeepTheirRules`, `aStoreIsTakenOnceByEachReader`,
 `aBallOfStringWindsOntoTheTrailSpool`), each watched failing first. The wide run after them took every case of the
