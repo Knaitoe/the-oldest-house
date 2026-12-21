@@ -62,18 +62,31 @@ public final class HouseMarginalia {
         // The provider creates a separate container and page counter for every reader.
         player.openMenu(new SimpleMenuProvider((id,inventory,reader)->new NotebookMenu(id,player,pos,thread),Component.literal("Loose writing")));
     }
+    /**
+     * 0.4.824 (the owner: "Add notes in drawers too"): a sheet folded in a drawer on the House's own ground, read as a paper on a table
+     * is, each reader's own note bound to that drawer (io.github.knaitoe.theoldesthouse.labyrinth.HouseDrawers).
+     */
+    public static void openDrawer(ServerPlayer player, BlockPos drawer, Thread thread) {
+        BlockPos at=drawer.immutable();
+        player.openMenu(new SimpleMenuProvider((id,inventory,reader)->new NotebookMenu(id,player,at,thread,true),Component.literal("Loose writing")));
+    }
     public static final class NotebookMenu extends LecternMenu {
         private final ServerPlayer reader;
         private final BlockPos surface;
         private final Thread thread;
         private final HouseCorrespondence.Encounter encountered;
         private final SimpleContainer pages;
+        /** Whether the paper lies in a drawer rather than on a surface: it is read while the drawer stands. */
+        private final boolean drawer;
         private boolean taken;
         public NotebookMenu(int id, ServerPlayer reader, BlockPos surface, Thread thread) {
-            this(id,reader,surface,thread,new SimpleContainer(1),new SimpleContainerData(1));
+            this(id,reader,surface,thread,false);
         }
-        private NotebookMenu(int id, ServerPlayer reader, BlockPos surface, Thread thread, SimpleContainer pages, SimpleContainerData page) {
-            super(id,pages,page); this.reader=reader; this.surface=surface.immutable(); this.thread=thread; this.pages=pages;
+        NotebookMenu(int id, ServerPlayer reader, BlockPos surface, Thread thread, boolean drawer) {
+            this(id,reader,surface,thread,drawer,new SimpleContainer(1),new SimpleContainerData(1));
+        }
+        private NotebookMenu(int id, ServerPlayer reader, BlockPos surface, Thread thread, boolean drawer, SimpleContainer pages, SimpleContainerData page) {
+            super(id,pages,page); this.reader=reader; this.surface=surface.immutable(); this.thread=thread; this.pages=pages; this.drawer=drawer;
             encountered=HouseCorrespondence.bind(reader,surface,thread);
             taken=encountered.taken();pages.setItem(0,encountered.book().copy());
             if (book().get(DataComponents.WRITTEN_BOOK_CONTENT).pages().size()==1) HouseCorrespondence.finish(reader,encountered,thread);
@@ -95,9 +108,10 @@ public final class HouseMarginalia {
             } else if (getPage()>=count-1) HouseCorrespondence.finish(reader,encountered,thread);
             return true;
         }
-        private boolean validSurface() { return reader.isAlive() && reader.level().dimension().equals(HouseDimensions.INTERIOR)
+        private boolean validSurface() { var at=reader.level().getBlockState(surface);
+            return reader.isAlive() && reader.level().dimension().equals(HouseDimensions.INTERIOR)
                 && reader.gameMode.getGameModeForPlayer()!=GameType.SPECTATOR && reader.distanceToSqr(surface.getCenter())<=64
-                && reader.level().getBlockState(surface).getBlock() instanceof NoteSurfaceBlock; }
+                && (drawer ? io.github.knaitoe.theoldesthouse.labyrinth.HouseDrawers.piece(at)!=null : at.getBlock() instanceof NoteSurfaceBlock); }
     }
     /** Operator previews are ordinary immutable books; they never write reading progress. */
     public static List<ItemStack> samples(ServerPlayer reader) {

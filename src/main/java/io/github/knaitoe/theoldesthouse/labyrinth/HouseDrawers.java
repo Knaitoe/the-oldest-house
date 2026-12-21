@@ -1,6 +1,8 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.ExpeditionInquiry;
+import io.github.knaitoe.theoldesthouse.house.HouseCorrespondence;
+import io.github.knaitoe.theoldesthouse.house.HouseMarginalia;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import java.util.List;
@@ -48,10 +50,84 @@ public final class HouseDrawers {
     public static final String RECORD="Taken";
     /**
      * What a part of a piece holds: the line the reader is shown, and the thing in it that may be taken, if there is one, and what the
-     * same part says to a reader who has taken it, if it says more than that it is empty.
+     * same part says to a reader who has taken it, if it says more than that it is empty. A drawer may stick ({@link #sticks}), and
+     * may hold a folded sheet, read as the papers on the House's tables are read ({@link #sheet}).
      */
-    public record Find(String line,@Nullable String thing,@Nullable String after){
+    public record Find(String line,@Nullable String thing,@Nullable String after,boolean sticks,@Nullable HouseMarginalia.Thread paper){
         public Find(String line,@Nullable String thing){this(line,thing,null);}
+        public Find(String line,@Nullable String thing,@Nullable String after){this(line,thing,after,false,null);}
+    }
+
+    // ------------------------------------------------------------------ stuck drawers and folded sheets (the owner, December 21)
+    /** A standing pull on a drawer that sticks. */
+    public static final String STUCK="It sticks. A hard pull would open it, and be heard.";
+    /** After a drawer's line, when a folded sheet lies in it. */
+    public static final String SHEET=" At the back, folded in four, a sheet of paper.";
+    /** How far a stuck drawer banged open carries: as far as a chair dragged, farther than a drawer yanked ({@link HallWalkers#LIGHT}). */
+    public static final double BANG=14;
+    /** How long a tug on a stuck drawer is remembered, in ticks: a second hard pull within it bangs the drawer open. */
+    public static final int TUG=60;
+    /** The drawers that may stick: an upper drawer, never a lower one, a shelf, a kneehole or a door. */
+    private static final java.util.Set<String> STICKY=java.util.Set.of("chest/upper","bedside/drawer","desk/drawer","reading_desk/drawer","dresser/drawer","table/drawer");
+    /** The drawers that may hold a sheet: every drawer. */
+    private static final java.util.Set<String> SHEETED=java.util.Set.of("chest/upper","chest/lower","bedside/drawer","desk/drawer","reading_desk/drawer","dresser/drawer","table/drawer");
+    private static long mix(long z){z+=0x9E3779B97F4A7C15L;z=(z^(z>>>30))*0xBF58476D1CE4E5B9L;z=(z^(z>>>27))*0x94D049BB133111EBL;return z^(z>>>31);}
+    /** A die cast once for a part of a piece where it stands in a world: the same for every reader, every time. */
+    private static long roll(BlockPos origin,LabyrinthPlace place,BlockPos rel,String slot,long salt,long sides){
+        return Math.floorMod(mix(mix(origin.asLong()^salt)^mix(place.id().hashCode()*0x9E3779B97F4A7C15L)^mix(rel.asLong())^slot.hashCode()),sides);
+    }
+    /**
+     * Whether a drawer not written for its place sticks: about one upper drawer in five, and never in a rest room, where nothing is
+     * made to be hard. The same drawer for every reader: a property of the drawer, not of who pulls it.
+     */
+    public static boolean sticks(BlockPos origin,LabyrinthPlace place,BlockPos rel,String piece,String slot){
+        return STICKY.contains(piece+"/"+slot)&&!QuietRooms.is(place)&&roll(origin,place,rel,slot,0x5714CC1DL,5)==0;
+    }
+    /**
+     * Whether a drawer not written for its place holds a folded sheet, and how it reads: about one drawer in four, never in a rest room
+     * (those rooms have their own notes); in a desk's or a table's drawer a message left, elsewhere the household's.
+     */
+    public static @Nullable HouseMarginalia.Thread sheet(BlockPos origin,LabyrinthPlace place,BlockPos rel,String piece,String slot){
+        if(!SHEETED.contains(piece+"/"+slot)||QuietRooms.is(place)||roll(origin,place,rel,slot,0x5EE75L,4)!=0)return null;
+        return piece.equals("desk")||piece.equals("reading_desk")||piece.equals("table")?HouseMarginalia.Thread.CALLS:HouseMarginalia.Thread.HOUSEKEEPING;
+    }
+    private static Find pooled(String line,BlockPos origin,LabyrinthPlace place,BlockPos rel,String piece,String slot){
+        return new Find(line,null,null,sticks(origin,place,rel,piece,slot),sheet(origin,place,rel,piece,slot));
+    }
+    /** A reader's last tug on a stuck drawer, held in memory only. */
+    private record Tug(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level,BlockPos at,long time){}
+    private static final Map<java.util.UUID,Tug> TUGS=new java.util.concurrent.ConcurrentHashMap<>();
+    private static boolean tugged(ServerPlayer p,BlockPos at){
+        var t=TUGS.get(p.getUUID());
+        return t!=null&&t.level().equals(p.level().dimension())&&t.at().equals(at)&&p.serverLevel().getGameTime()-t.time()<=TUG;
+    }
+    /** A standing pull on a stuck drawer: it rattles in its runners, as loud as a drawer yanked, and does not open. */
+    private static void tug(ServerPlayer p,ServerLevel l,BlockPos at){
+        TUGS.put(p.getUUID(),new Tug(l.dimension(),at.immutable(),l.getGameTime()));
+        l.playSound(null,at,SoundEvents.WOODEN_TRAPDOOR_CLOSE,SoundSource.BLOCKS,.42f,.55f);
+        HallWalkers.heard(l,p,at,HallWalkers.LIGHT);
+        say(p,STUCK);
+    }
+    /** A second hard pull: the drawer comes free with a bang that carries farther than a yank. */
+    private static void bang(ServerPlayer p,ServerLevel l,BlockPos at){
+        TUGS.remove(p.getUUID());
+        l.playSound(null,at,SoundEvents.WOODEN_DOOR_CLOSE,SoundSource.BLOCKS,.9f,.8f);
+        HallWalkers.heard(l,p,at,BANG);
+    }
+    @SubscribeEvent public static void left(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){TUGS.remove(e.getEntity().getUUID());}
+    /**
+     * What is in a drawer with a sheet in it: its line, and the sheet, opened to be read as a paper on a table is, the reader's own
+     * note bound to this drawer. A sheet the reader has taken is gone from it for them, until the House deals them another.
+     */
+    private static boolean bare(ServerPlayer p,BlockPos at,Find find){
+        if(find.paper()!=null)read(p,at,find);else say(p,find.line());
+        return true;
+    }
+    private static void read(ServerPlayer p,BlockPos at,Find find){
+        var met=HouseCorrespondence.bind(p,at,find.paper());
+        if(met.taken()){say(p,find.line());return;}
+        say(p,find.line()+SHEET);
+        HouseMarginalia.openDrawer(p,at,find.paper());
     }
 
     /** Authored contents, by the place (or the kind of room a hall's fragment is), the piece and its part. */
@@ -276,7 +352,7 @@ public final class HouseDrawers {
         var rel=at.subtract(base);
         for(var home:DomesticLives.HOMES)
             if(home.hall()==place&&rel.getX()>=home.x0()&&rel.getX()<=home.x1()&&rel.getZ()>=home.z0()&&rel.getZ()<=home.z1())return null;
-        if(HallFurnitureBlock.is(s))return hall(origin,place,s,piece,slot);
+        if(HallFurnitureBlock.is(s))return hall(origin,place,rel,s,piece,slot);
         String name=piece.equals("desk")&&place==LabyrinthPlace.JUNCTION?(rel.getZ()>-6?"desk_entry":"desk_north"):piece;
         var fragments=LabyrinthDomestic.fragments(place);String key=null;int n=0;
         for(int i=0;i<fragments.size();i++){
@@ -289,7 +365,7 @@ public final class HouseDrawers {
         var authored=LINES.get(key);
         if(authored!=null)return authored;
         int h=Math.floorMod(Long.hashCode(origin.asLong())*31+place.id().hashCode(),POOL.size());
-        return new Find(POOL.get(Math.floorMod(h+n,POOL.size())),null);
+        return pooled(POOL.get(Math.floorMod(h+n,POOL.size())),origin,place,rel,piece,slot);
     }
 
     /**
@@ -297,7 +373,7 @@ public final class HouseDrawers {
      * has two), else dealt from the pool for that piece and part. A table's drawer draws on the same pool as a fragment's drawers,
      * after them. The cistern's chain is answered a pull at a time ({@link #CHAIN}).
      */
-    private static @Nullable Find hall(BlockPos origin,LabyrinthPlace place,BlockState s,String piece,String slot){
+    private static @Nullable Find hall(BlockPos origin,LabyrinthPlace place,BlockPos rel,BlockState s,String piece,String slot){
         var kind=s.getValue(HallFurnitureBlock.KIND);int set=s.getValue(HallFurnitureBlock.SET),nth=0;
         var same=kind==HallFurnitureBlock.Kind.LOOSE_STONE_DRAWN?HallFurnitureBlock.Kind.LOOSE_STONE:kind.top()?HouseSets.lower(kind):kind;
         for(var q:HouseSets.plan(place))if(q.kind()==same&&q.set()<set)nth++;
@@ -308,7 +384,7 @@ public final class HouseDrawers {
         int seed=Long.hashCode(origin.asLong())*31+place.id().hashCode();
         if(piece.equals("table")&&slot.equals("drawer")){
             int n=LabyrinthDomestic.fragments(place).size()*2+nth;
-            return new Find(POOL.get(Math.floorMod(Math.floorMod(seed,POOL.size())+n,POOL.size())),null);
+            return pooled(POOL.get(Math.floorMod(Math.floorMod(seed,POOL.size())+n,POOL.size())),origin,place,rel,piece,slot);
         }
         var pool=POOLS.get(piece+"/"+slot);if(pool==null)return null;
         return new Find(pool.get(Math.floorMod(Math.floorMod(seed,pool.size())+nth,pool.size())),null);
@@ -368,14 +444,17 @@ public final class HouseDrawers {
         var find=find(l,at,slot);
         if(find==null)return false;
         if(slot.equals("top")&&!(p.onGround()&&p.getY()-(at.getY()-1)>=.42)){say(p,HIGH);return true;}
-        // Slice 4: yanked open, a drawer is heard by whoever walks the hall; eased open, crouched, it is not.
-        boolean eased=p.isShiftKeyDown();
-        if(!slot.equals("top")){
+        // Slice 4: yanked open, a drawer is heard by whoever walks the hall; eased open, crouched, it is not. A stuck one rattles at
+        // the first hard pull and comes free at the next with a bang that carries farther; a crouched hand works it open quietly.
+        boolean eased=p.isShiftKeyDown(),hard=find.sticks()&&!eased;
+        if(hard&&!tugged(p,at)){tug(p,l,at);return true;}
+        if(hard)bang(p,l,at);
+        else if(!slot.equals("top")){
             l.playSound(null,at,slot.equals("doors")?SoundEvents.WOODEN_DOOR_OPEN:SoundEvents.WOODEN_TRAPDOOR_OPEN,SoundSource.BLOCKS,eased?.18f:.42f,
                     slot.equals("upper")||slot.equals("drawer")||slot.equals("doors")?1.15f:.85f);
             if(!eased)HallWalkers.heard(l,p,at,HallWalkers.LIGHT);
         }
-        if(find.thing()==null){say(p,find.line());return true;}
+        if(find.thing()==null)return bare(p,at,find);
         var data=LabyrinthData.get(p.server);var own=data.stateEntry(HouseHands.STATE,p.getStringUUID());var taken=own.getCompound(RECORD);
         if(taken.getBoolean(find.thing())){say(p,slot.equals("top")?TAKEN_TOP:EMPTIED);return true;}
         if(!p.isShiftKeyDown()){say(p,find.line()+TAKE);return true;}
@@ -393,8 +472,9 @@ public final class HouseDrawers {
     private static boolean hall(ServerPlayer p,ServerLevel l,BlockPos at,BlockState s,String piece,String slot){
         var find=find(l,at,slot);
         if(find==null)return false;
-        var kind=s.getValue(HallFurnitureBlock.KIND);boolean eased=p.isShiftKeyDown();
+        var kind=s.getValue(HallFurnitureBlock.KIND);boolean eased=p.isShiftKeyDown(),hard=find.sticks()&&!eased;
         if(HIGH_SLOTS.contains(slot)&&!(p.onGround()&&p.getY()-(at.getY()-1)>=.42)){say(p,HIGH);return true;}
+        if(hard&&!tugged(p,at)){tug(p,l,at);return true;}
         var data=LabyrinthData.get(p.server);var own=data.stateEntry(HouseHands.STATE,p.getStringUUID());
         if(piece.equals("chain")){
             var turns=own.getCompound(TURNS);String key=HouseHands.plain(l,at).id()+"/chain";int n=turns.getInt(key);
@@ -407,7 +487,8 @@ public final class HouseDrawers {
             l.setBlock(at,s.setValue(HallFurnitureBlock.KIND,HallFurnitureBlock.Kind.LOOSE_STONE_DRAWN),net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
             l.playSound(null,at,SoundEvents.STONE_HIT,SoundSource.BLOCKS,eased?.3f:.7f,.6f);
             if(!eased)HallWalkers.heard(l,p,at,HallWalkers.LIGHT);
-        }else if(!UNDER_SLOTS.contains(slot)&&!HIGH_SLOTS.contains(slot)&&kind!=HallFurnitureBlock.Kind.LOOSE_STONE_DRAWN){
+        }else if(hard)bang(p,l,at);
+        else if(!UNDER_SLOTS.contains(slot)&&!HIGH_SLOTS.contains(slot)&&kind!=HallFurnitureBlock.Kind.LOOSE_STONE_DRAWN){
             var sound=switch(piece){case "stand"->SoundEvents.ARMOR_EQUIP_GENERIC.value();case "hooks","pack"->SoundEvents.ARMOR_EQUIP_LEATHER.value();
                 case "cabinet"->SoundEvents.WOODEN_DOOR_OPEN;default->SoundEvents.WOODEN_TRAPDOOR_OPEN;};
             l.playSound(null,at,sound,SoundSource.BLOCKS,eased?.18f:.42f,piece.equals("crate")?.7f:1.05f);
@@ -422,7 +503,7 @@ public final class HouseDrawers {
             l.playSound(null,at,SoundEvents.STONE_PLACE,SoundSource.BLOCKS,.3f,.7f);
             say(p,"You push the stone back into its place.");return true;
         }
-        if(find.thing()==null){say(p,find.line());return true;}
+        if(find.thing()==null)return bare(p,at,find);
         if(had){say(p,find.after()!=null?find.after():HIGH_SLOTS.contains(slot)?TAKEN_TOP:EMPTIED);return true;}
         if(!eased||kind==HallFurnitureBlock.Kind.LOOSE_STONE){say(p,find.line()+TAKE);return true;}
         if(!stow(p,new ItemStack(DomesticRegistry.find(find.thing())))){say(p,FULL);return true;}

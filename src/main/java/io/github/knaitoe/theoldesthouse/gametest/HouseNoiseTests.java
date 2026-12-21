@@ -42,6 +42,7 @@ public final class HouseNoiseTests {
     @AfterBatch(batch="house_noise_underfoot") public static void done3(ServerLevel l){close();}
     @AfterBatch(batch="house_noise_turn") public static void done4(ServerLevel l){close();}
     @AfterBatch(batch="house_noise_far") public static void done5(ServerLevel l){close();}
+    @AfterBatch(batch="house_noise_stuck") public static void done6(ServerLevel l){close();}
 
     private static void deep(LiteraryTests.Fixture f,ServerPlayer p){
         for(int i=0;i<12;i++)f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(io.github.knaitoe.theoldesthouse.house.HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));
@@ -105,6 +106,45 @@ public final class HouseNoiseTests {
             h.assertTrue(HallWalkers.noise(HALL)==null,"eased open, crouched, it is not heard");
             p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,hit);
             h.assertTrue(HallWalkers.noise(HALL)!=null,"yanked open, it is");
+        });
+    }
+
+    /**
+     * A drawer that sticks: eased open, crouched, it opens and is not heard; a standing pull is told it sticks, and its rattle
+     * carries no farther than a yank; a second hard pull straight after bangs it open, and the bang carries farther than a yank.
+     */
+    @GameTest(template="empty",batch="house_noise_stuck",timeoutTicks=600)
+    public static void aStuckDrawerOpensToAHardPullThatCarriesFartherOrToAnEasedHand(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,false,()->{
+            var b=f.base(HALL);BlockPos chest=null;
+            // A chest of drawers stood somewhere along the corridor's west side where its upper drawer sticks.
+            for(int z=-22;z<=-6&&chest==null;z++){
+                var at=b.offset(-1,0,z);f.in.setBlock(at,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.EAST),3);
+                var find=HouseDrawers.find(f.in,at,"upper");
+                if(find!=null&&find.sticks())chest=at;else f.in.setBlock(at,Blocks.AIR.defaultBlockState(),3);
+            }
+            h.assertTrue(chest!=null,"somewhere along the corridor a chest's upper drawer sticks");
+            var at=chest;var rel=at.subtract(b);var line=HouseDrawers.find(f.in,at,"upper").line();
+            h.assertTrue(!HouseDrawers.find(f.in,at,"lower").sticks(),"only an upper drawer sticks");
+            var p=reader(h,f,"noise_stuck",.5,rel.getZ()+.5);box(f,p,Direction.WEST);
+            var a=holloway(h,f,p,.5,rel.getZ()-11.5);
+            h.assertTrue(!a.hasLineOfSight(p),"the reader is out of his sight");
+            double d=a.position().distanceTo(Vec3.atBottomCenterOf(at));
+            h.assertTrue(d>HallWalkers.LIGHT&&d<HouseDrawers.BANG,"he stands farther off than a yank carries and nearer than a bang: "+d);
+            var hit=new BlockHitResult(Vec3.atBottomCenterOf(at).add(.5,.75,0),Direction.EAST,at,false);
+            NativeTestPlayers.messages(p);
+            p.setShiftKeyDown(true);p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,hit);p.setShiftKeyDown(false);
+            var said=NativeTestPlayers.messages(p);
+            h.assertTrue(said.contains(line)&&HallWalkers.noise(HALL)==null,"eased, crouched, it opens, unheard: "+said);
+            p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,hit);
+            said=NativeTestPlayers.messages(p);
+            h.assertTrue(said.contains(HouseDrawers.STUCK)&&!said.contains(line),"a standing pull is told it sticks: "+said);
+            h.assertTrue(HallWalkers.noise(HALL)==null,"and its rattle does not carry that far");
+            p.gameMode.useItemOn(p,f.in,ItemStack.EMPTY,InteractionHand.MAIN_HAND,hit);
+            said=NativeTestPlayers.messages(p);
+            h.assertTrue(said.contains(line),"a second hard pull opens it: "+said);
+            h.assertTrue(HallWalkers.noise(HALL)!=null,"with a bang that carries farther than a yank");
         });
     }
 

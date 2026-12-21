@@ -37,6 +37,8 @@ public final class HouseDrawersTests {
     private static void close(){if(active!=null){active.close();active=null;}}
     @AfterBatch(batch="house_drawers_hub") public static void done0(ServerLevel l){close();}
     @AfterBatch(batch="house_drawers_every_piece") public static void done1(ServerLevel l){close();}
+    @AfterBatch(batch="house_drawers_sheets") public static void done2(ServerLevel l){close();}
+    @AfterBatch(batch="house_drawers_tug") public static void done3(ServerLevel l){close();}
 
     private static void hold(GameTestHelper h,LiteraryTests.Fixture f,List<LabyrinthPlace> places,Runnable then){
         h.startSequence().thenExecute(()->{for(var place:places){var b=f.base(place);var r=place.room();
@@ -89,6 +91,8 @@ public final class HouseDrawersTests {
             hand(p,chest,Direction.SOUTH,.75,false);
             var said=NativeTestPlayers.messages(p);
             h.assertTrue(said.stream().anyMatch(m->m.startsWith("A number off a door")&&m.endsWith(HouseDrawers.TAKE)),"the upper drawer shows what is in it, and that it may be taken: "+said);
+            for(var slot:List.of("upper","lower"))h.assertTrue(!HouseDrawers.find(f.in,chest,slot).sticks()&&HouseDrawers.find(f.in,chest,slot).paper()==null,
+                    "a drawer written for its place neither sticks nor holds a sheet: "+slot);
             h.assertTrue(!shown(NativeTestPlayers.messages(q),"A number off a door"),"what one reader finds is shown to them alone");
             var thing=DomesticRegistry.find("door_number");
             hand(p,chest,Direction.SOUTH,.75,true);
@@ -119,6 +123,117 @@ public final class HouseDrawersTests {
             stand(f,p,JUNCTION,1.5,0,4.5);
             h.assertTrue(HouseGround.stands(p)&&!HouseDrawers.handle(p,new BlockHitResult(Vec3.atBottomCenterOf(strip).add(0,.75,.5),Direction.SOUTH,strip,false)),"a chest in the strip opens nothing");
         });
+    }
+
+    /**
+     * Which drawers stick and which hold a sheet. About one upper drawer in five sticks, and nothing else does; about one drawer in
+     * four holds a sheet, read on a desk's or a table's drawer as a message left and elsewhere as the household's; never a shelf, a
+     * kneehole, a wardrobe's doors or top; and nothing sticks and no sheet lies in a rest room.
+     */
+    @GameTest(template="empty",batch="house_drawers_rules",timeoutTicks=100)
+    public static void stuckDrawersAndSheetsKeepTheirRules(GameTestHelper h){
+        var origin=new BlockPos(4096,80,-8192);int uppers=0,stuck=0,drawers=0,sheets=0;
+        var drawerParts=List.of(List.of("chest","upper"),List.of("chest","lower"),List.of("bedside","drawer"),List.of("desk","drawer"),
+                List.of("reading_desk","drawer"),List.of("dresser","drawer"),List.of("table","drawer"));
+        var otherParts=List.of(List.of("bedside","shelf"),List.of("desk","kneehole"),List.of("wardrobe","doors"),List.of("wardrobe","top"),
+                List.of("table","under"),List.of("bench","lid"),List.of("hooks","pocket"),List.of("crate","lid"));
+        for(int x=-12;x<=12;x++)for(int z=-48;z<=0;z++){
+            var rel=new BlockPos(x,0,z);
+            for(var part:drawerParts){
+                String piece=part.get(0),slot=part.get(1);boolean upper=!slot.equals("lower");drawers++;if(upper)uppers++;
+                boolean sticks=HouseDrawers.sticks(origin,STRAIGHT_HALL,rel,piece,slot);var sheet=HouseDrawers.sheet(origin,STRAIGHT_HALL,rel,piece,slot);
+                if(sticks)stuck++;if(sheet!=null)sheets++;
+                h.assertTrue(upper||!sticks,"a lower drawer never sticks");
+                if(sheet!=null)h.assertTrue(sheet==(Set.of("desk","reading_desk","table").contains(piece)?io.github.knaitoe.theoldesthouse.house.HouseMarginalia.Thread.CALLS
+                        :io.github.knaitoe.theoldesthouse.house.HouseMarginalia.Thread.HOUSEKEEPING),"a sheet is read as what its piece would keep: "+piece+" "+sheet);
+                for(var rest:List.of(QUIET_ROOM,QUIET_READING,QUIET_BOOTROOM,QUIET_SUNROOM,QUIET_SPARE))
+                    h.assertTrue(!HouseDrawers.sticks(origin,rest,rel,piece,slot)&&HouseDrawers.sheet(origin,rest,rel,piece,slot)==null,"nothing sticks and no sheet lies in a rest room");
+            }
+            for(var part:otherParts)h.assertTrue(!HouseDrawers.sticks(origin,STRAIGHT_HALL,rel,part.get(0),part.get(1))
+                    &&HouseDrawers.sheet(origin,STRAIGHT_HALL,rel,part.get(0),part.get(1))==null,"only a drawer sticks or holds a sheet: "+part);
+        }
+        double stuckRate=stuck/(double)uppers,sheetRate=sheets/(double)drawers;
+        h.assertTrue(stuckRate>.15&&stuckRate<.25,"about one upper drawer in five sticks: "+stuckRate);
+        h.assertTrue(sheetRate>.2&&sheetRate<.3,"about one drawer in four holds a sheet: "+sheetRate);
+        h.succeed();
+    }
+
+    /** A drawer stood on the corridor's west side at the first cell where one of its parts passes the test, or null. */
+    private static @javax.annotation.Nullable BlockPos chestWhere(LiteraryTests.Fixture f,LabyrinthPlace place,java.util.function.Predicate<HouseDrawers.Find> upper){
+        var l=f.level(place);var b=f.base(place);
+        for(int z=-30;z<=-4;z++){
+            var at=b.offset(-1,0,z);
+            if(!l.getBlockState(at).isAir()||!l.getBlockState(at.east()).isAir())continue;
+            l.setBlock(at,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.EAST),3);
+            var find=HouseDrawers.find(l,at,"upper");
+            if(find!=null&&upper.test(find))return at;
+            l.setBlock(at,Blocks.AIR.defaultBlockState(),3);
+        }
+        return null;
+    }
+
+    /**
+     * Now and then a drawer holds a folded sheet. Opening it opens the reader's own note, as a paper on a table does: bound to that
+     * drawer for that reader, kept open while they stand by it. Another reader at the same drawer opens their own.
+     */
+    @GameTest(template="empty",batch="house_drawers_sheets",timeoutTicks=300)
+    public static void aDrawerMayHoldASheetAndEachReaderReadsTheirOwn(GameTestHelper h){
+        var f=fixture(h);
+        hold(h,f,List.of(STRAIGHT_HALL),()->{
+            build(f,STRAIGHT_HALL);var l=f.level(STRAIGHT_HALL);var b=f.base(STRAIGHT_HALL);
+            var chest=chestWhere(f,STRAIGHT_HALL,find->find.paper()!=null&&!find.sticks());
+            h.assertTrue(chest!=null,"somewhere along the corridor a chest's upper drawer holds a sheet");
+            var find=HouseDrawers.find(l,chest,"upper");var rel=chest.subtract(b);
+            var p=reader(h,f,"sheet_reader",STRAIGHT_HALL,.5,rel.getZ()+.5);var q=reader(h,f,"sheet_other",STRAIGHT_HALL,1.5,rel.getZ()+.5);
+            NativeTestPlayers.messages(p);NativeTestPlayers.messages(q);
+            hand(p,chest,Direction.EAST,.75,false);
+            var said=NativeTestPlayers.messages(p);
+            h.assertTrue(said.contains(find.line()+HouseDrawers.SHEET),"the reader is told what is in the drawer, and the sheet: "+said);
+            h.assertTrue(p.containerMenu instanceof io.github.knaitoe.theoldesthouse.house.HouseMarginalia.NotebookMenu,"the sheet opens to be read: "+p.containerMenu);
+            var menu=(io.github.knaitoe.theoldesthouse.house.HouseMarginalia.NotebookMenu)p.containerMenu;
+            var content=menu.book().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+            h.assertTrue(content!=null&&!content.pages().isEmpty(),"there is writing on it");
+            h.assertTrue(menu.stillValid(p),"it stays open while the reader stands by the drawer");
+            var bindings=io.github.knaitoe.theoldesthouse.house.HouseCorrespondence.record(f.data(),p.getUUID()).getCompound("Bindings");
+            h.assertTrue(bindings.getAllKeys().stream().anyMatch(k->k.startsWith(chest.asLong()+":")),"the note is bound to this drawer for this reader: "+bindings.getAllKeys());
+            hand(q,chest,Direction.EAST,.75,false);
+            h.assertTrue(q.containerMenu instanceof io.github.knaitoe.theoldesthouse.house.HouseMarginalia.NotebookMenu&&q.containerMenu!=p.containerMenu,"another reader at the drawer opens their own");
+            p.closeContainer();q.closeContainer();
+            // Its lower drawer, if it holds no sheet, opens to its line and nothing more.
+            var lower=HouseDrawers.find(l,chest,"lower");
+            if(lower.paper()==null&&!lower.sticks()){
+                hand(p,chest,Direction.EAST,.25,false);
+                h.assertTrue(!(p.containerMenu instanceof io.github.knaitoe.theoldesthouse.house.HouseMarginalia.NotebookMenu),"a drawer with no sheet opens nothing to read");
+            }
+        });
+    }
+
+    /** A pull on a stuck drawer is remembered for three seconds: a second hard pull after that is only another tug. */
+    @GameTest(template="empty",batch="house_drawers_tug",timeoutTicks=400)
+    public static void aTugOnAStuckDrawerIsForgottenAfterThreeSeconds(GameTestHelper h){
+        var f=fixture(h);BlockPos[] chest={null};ServerPlayer[] p={null};String[] line={null};
+        h.startSequence().thenExecute(()->{var b=f.base(STRAIGHT_HALL);var r=STRAIGHT_HALL.room();
+                f.chunks.hold(f.level(STRAIGHT_HALL),new AABB(b.getX()+r.minX()-3,b.getY()+r.minY()-2,b.getZ()+r.minZ()-3,b.getX()+r.maxX()+4,b.getY()+r.maxY()+3,b.getZ()+8));})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+            .thenExecute(()->{
+                build(f,STRAIGHT_HALL);
+                chest[0]=chestWhere(f,STRAIGHT_HALL,HouseDrawers.Find::sticks);
+                h.assertTrue(chest[0]!=null,"somewhere along the corridor a chest's upper drawer sticks");
+                line[0]=HouseDrawers.find(f.in,chest[0],"upper").line();
+                p[0]=reader(h,f,"tug_reader",STRAIGHT_HALL,.5,chest[0].subtract(f.base(STRAIGHT_HALL)).getZ()+.5);NativeTestPlayers.messages(p[0]);
+                hand(p[0],chest[0],Direction.EAST,.75,false);
+                h.assertTrue(NativeTestPlayers.messages(p[0]).contains(HouseDrawers.STUCK),"a standing pull is told it sticks");
+            })
+            .thenIdle(HouseDrawers.TUG+1)
+            .thenExecute(()->{
+                // A later tick: the test connection holds what it is sent until the tick ends, so it is sent on before it is read.
+                hand(p[0],chest[0],Direction.EAST,.75,false);NativeTestPlayers.flush(p[0]);
+                var said=NativeTestPlayers.messages(p[0]);
+                h.assertTrue(said.contains(HouseDrawers.STUCK)&&!said.contains(line[0]),"long after the last, a pull is another tug: "+said);
+                hand(p[0],chest[0],Direction.EAST,.75,false);NativeTestPlayers.flush(p[0]);
+                h.assertTrue(NativeTestPlayers.messages(p[0]).stream().anyMatch(m->m.startsWith(line[0])),"and one straight after it opens the drawer");
+            })
+            .thenSucceed();
     }
 
     /** Every case good the House has put on its plain ground holds something, no two in a place the same, four things in all. */
