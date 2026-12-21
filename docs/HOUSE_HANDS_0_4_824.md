@@ -1,10 +1,11 @@
-# The House's hands (0.4.824)
+# The House's hands (0.4.824, 0.4.825)
 
 Two things: the House's own verbs (A), and what a story leaves in a reader's hands (B). All of it is built: the ground,
 furniture, drawers and noise (slices 1 to 4), the halls' own pieces (slice 5), cover for everyone (slice 6), Holloway's
 standing with each reader, and both abilities, each spendable once. On the owner's answers of December 21 it also has
 stuck drawers, a folded sheet in some drawers, the laundry's overalls and stool, the gap in the stacks, and no barricade
-that holds for good. On the owner's word there is no crack at dealt doors, no ability beyond the two, and no line that
+that holds for good. 0.4.825 adds the House's stores: a stub of chalk or a ball of string in some drawers and in the
+stone halls' crates. On the owner's word there is no crack at dealt doors, no ability beyond the two, and no line that
 knows one reader. The full record, the findings, the design and the owner's calls are in
 `docs/superpowers/specs/2026-12-20-house-hands-design.md` (section 7).
 
@@ -56,6 +57,16 @@ own note there, bound to that drawer, read as the papers on the House's tables a
 reader has taken it, the drawer shows them its line alone. The sheet stays open only while its reader stands by the
 drawer, in the House; a reader taken elsewhere loses it, and the drawer is never looked for where they went. A drawer
 written for its place keeps its own line, never sticks and holds no sheet. Tests: `gametest/HouseDrawersTests`, `gametest/HouseNoiseTests`.
+
+**The House's stores** (0.4.825, December 21). About one drawer in eight that is dealt from the pool and holds no sheet
+keeps a store, and so does every stone hall's crate not written for its place: a stub of the caches' chalk with sixteen
+of its sixty-four marks left, or a ball of string, about as often as each other, the same parts for everyone and none in
+the rest rooms. The store is told after the drawer's own line, to the reader whose hand opened it, and taken crouched
+into the pack once by each reader; another reader at the same drawer finds their own, and once a reader has taken it the
+drawer shows them its line alone. The ball of string has a picture of its own (`tools/draw_house_stores.py`): used, it
+winds sixty-four steps of trail back onto the first worn trail spool in the pack, never past full, and is used up; with
+no spool, or only full ones, it is kept and the reader is told why (`NavigationItems.Ball`). Tests:
+`gametest/HouseDrawersTests`.
 
 **What the halls hear** (`HallWalkers.heard`, `carries`). Whoever walks a corridor hears only what is made in that
 place and on that floor (three blocks up or down), and only when they cannot see who made it. A drawer yanked open and

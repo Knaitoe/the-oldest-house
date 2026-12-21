@@ -56,6 +56,8 @@ public final class LabyrinthRegistry {
             ITEMS.register("chalk", () -> new NavigationItems.Chalk(new Item.Properties().durability(64)));
     public static final DeferredItem<NavigationItems.Spool> TRAIL_SPOOL =
             ITEMS.register("trail_spool", () -> new NavigationItems.Spool(new Item.Properties().durability(192)));
+    public static final DeferredItem<NavigationItems.Ball> BALL_OF_STRING =
+            ITEMS.register("ball_of_string", () -> new NavigationItems.Ball(new Item.Properties().stacksTo(16)));
 
     private LabyrinthRegistry() {
     }

@@ -39,6 +39,8 @@ public final class HouseDrawersTests {
     @AfterBatch(batch="house_drawers_every_piece") public static void done1(ServerLevel l){close();}
     @AfterBatch(batch="house_drawers_sheets") public static void done2(ServerLevel l){close();}
     @AfterBatch(batch="house_drawers_tug") public static void done3(ServerLevel l){close();}
+    @AfterBatch(batch="house_drawers_stores") public static void done4(ServerLevel l){close();}
+    @AfterBatch(batch="house_drawers_ball") public static void done5(ServerLevel l){close();}
 
     private static void hold(GameTestHelper h,LiteraryTests.Fixture f,List<LabyrinthPlace> places,Runnable then){
         h.startSequence().thenExecute(()->{for(var place:places){var b=f.base(place);var r=place.room();
@@ -280,5 +282,116 @@ public final class HouseDrawersTests {
             hand(p,top,Direction.UP,1,false);
             h.assertTrue(shown(NativeTestPlayers.messages(p),"On top, a suitcase"),"standing on something, it is reached");
         });
+    }
+
+    // ------------------------------------------------------------------ the House's stores (the owner, December 21: "Yes to house's stores")
+    /**
+     * Which parts hold one of the House's stores, a stub of chalk or a ball of string: about one drawer in eight of those with no sheet
+     * in them, and every crate the stone halls keep; never a drawer with a sheet, a shelf, a kneehole, a wardrobe or any other part, and
+     * never in a rest room. Chalk about as often as string. A property of the part, the same for every reader, every time.
+     */
+    @GameTest(template="empty",batch="house_drawers_rules",timeoutTicks=100)
+    public static void theHousesStoresKeepTheirRules(GameTestHelper h){
+        var origin=new BlockPos(4096,80,-8192);int open=0,stored=0,chalk=0;
+        var drawerParts=List.of(List.of("chest","upper"),List.of("chest","lower"),List.of("bedside","drawer"),List.of("desk","drawer"),
+                List.of("reading_desk","drawer"),List.of("dresser","drawer"),List.of("table","drawer"));
+        var otherParts=List.of(List.of("bedside","shelf"),List.of("desk","kneehole"),List.of("wardrobe","doors"),List.of("wardrobe","top"),
+                List.of("table","under"),List.of("bench","lid"),List.of("hooks","pocket"),List.of("hooks","shelf"),List.of("stand","stand"),
+                List.of("cabinet","upper"),List.of("cabinet","lower"),List.of("cabinet","top"),List.of("pack","flap"),List.of("pack","pocket"),
+                List.of("slab","under"),List.of("stone","behind"),List.of("chain","pull"));
+        var rests=List.of(QUIET_ROOM,QUIET_READING,QUIET_BOOTROOM,QUIET_SUNROOM,QUIET_SPARE);
+        for(int x=-12;x<=12;x++)for(int z=-48;z<=0;z++){
+            var rel=new BlockPos(x,0,z);
+            for(var part:drawerParts){
+                String piece=part.get(0),slot=part.get(1);var store=HouseDrawers.store(origin,STRAIGHT_HALL,rel,piece,slot);
+                h.assertTrue(store==HouseDrawers.store(origin,STRAIGHT_HALL,rel,piece,slot),"the same drawer holds the same, every time");
+                for(var rest:rests)h.assertTrue(HouseDrawers.store(origin,rest,rel,piece,slot)==null,"no store lies in a rest room");
+                if(HouseDrawers.sheet(origin,STRAIGHT_HALL,rel,piece,slot)!=null){h.assertTrue(store==null,"a drawer with a sheet in it holds no store");continue;}
+                open++;if(store!=null)stored++;if(store==HouseDrawers.Store.CHALK)chalk++;
+            }
+            for(var part:otherParts)h.assertTrue(HouseDrawers.store(origin,STRAIGHT_HALL,rel,part.get(0),part.get(1))==null,"only a drawer or a crate holds a store: "+part);
+            for(var place:List.of(STONE_LANDING,STONE_ARCADE,STONE_BEND,THREE_VAULTS))
+                h.assertTrue(HouseDrawers.store(origin,place,rel,"crate","lid")!=null,"every crate the stone halls keep holds a store: "+place);
+        }
+        double rate=stored/(double)open,chalks=chalk/(double)Math.max(1,stored);
+        h.assertTrue(rate>.09&&rate<.16,"about one drawer in eight with no sheet in it holds a store: "+rate);
+        h.assertTrue(chalks>.4&&chalks<.6,"chalk about as often as string: "+chalks);
+        var stub=HouseDrawers.Store.CHALK.stack();var ball=HouseDrawers.Store.STRING.stack();
+        h.assertTrue(stub.is(LabyrinthRegistry.CHALK.get())&&stub.getMaxDamage()-stub.getDamageValue()==16,"a stub of chalk has sixteen marks left in it: "+stub.getDamageValue());
+        h.assertTrue(ball.is(LabyrinthRegistry.BALL_OF_STRING.get())&&ball.getCount()==1,"the string is a ball of string, one");
+        h.succeed();
+    }
+
+    /**
+     * A store is shown, after the part's own line, to the reader whose hand opened it, and taken crouched into the pack, once by each
+     * reader; another reader at the same part takes their own. Once taken, the part shows its own line and nothing more. The stone
+     * landing's crate holds one; the crossing's, written for its place, holds its own thing and no store; and somewhere along the
+     * corridor a chest's drawer holds one.
+     */
+    @GameTest(template="empty",batch="house_drawers_stores",timeoutTicks=600)
+    public static void aStoreIsTakenOnceByEachReader(GameTestHelper h){
+        var f=fixture(h);
+        hold(h,f,List.of(STRAIGHT_HALL,STONE_LANDING,STONE_CROSSING),()->{
+            build(f,STRAIGHT_HALL);
+            for(var place:List.of(STONE_LANDING,STONE_CROSSING)){h.assertTrue(LabyrinthBuilder.buildOne(f.in.getServer(),place),place+": the House builds it");f.built.add(place);}
+            var crossing=HouseDrawers.find(f.level(STONE_CROSSING),f.base(STONE_CROSSING).offset(-4,0,-7),"lid");
+            h.assertTrue(crossing!=null&&"pedometer".equals(crossing.thing())&&crossing.store()==null,"the crossing's crate holds its own thing and no store: "+crossing);
+            var crate=f.base(STONE_LANDING).offset(10,0,-9);var lid=HouseDrawers.find(f.level(STONE_LANDING),crate,"lid");
+            h.assertTrue(lid!=null&&lid.thing()==null&&lid.store()!=null,"the stone landing's crate holds a store: "+lid);
+            var p=reader(h,f,"store_reader",STONE_LANDING,8.5,-9.5);var q=reader(h,f,"store_other",STONE_LANDING,8.5,-10.5);
+            took(h,p,q,crate,Direction.UP,1,lid);
+            var chest=chestWhere(f,STRAIGHT_HALL,find->find.store()!=null&&!find.sticks());
+            h.assertTrue(chest!=null,"somewhere along the corridor a chest's upper drawer holds a store");
+            var drawer=HouseDrawers.find(f.in,chest,"upper");double z=chest.subtract(f.base(STRAIGHT_HALL)).getZ()+.5;
+            stand(f,p,STRAIGHT_HALL,.5,0,z);stand(f,q,STRAIGHT_HALL,1.5,0,z);
+            took(h,p,q,chest,Direction.EAST,.75,drawer);
+        });
+    }
+    /** One reader opens a part that holds a store, standing and then crouched, and it is theirs once; another reader takes their own. */
+    private static void took(GameTestHelper h,ServerPlayer p,ServerPlayer q,BlockPos at,Direction face,double y,HouseDrawers.Find find){
+        var store=find.store();var stack=store.stack();var item=stack.getItem();String offered=find.line()+store.line()+HouseDrawers.TAKE;
+        int mine=count(p,item),theirs=count(q,item);NativeTestPlayers.messages(p);NativeTestPlayers.messages(q);
+        hand(p,at,face,y,false);
+        var said=NativeTestPlayers.messages(p);
+        h.assertTrue(said.contains(offered),"the reader is shown the part's line, the store, and that it may be taken: "+said);
+        h.assertTrue(NativeTestPlayers.messages(q).stream().noneMatch(m->m.contains(store.line().trim())),"what one reader finds is shown to them alone");
+        h.assertTrue(count(p,item)==mine,"opened standing, nothing is taken");
+        hand(p,at,face,y,true);
+        h.assertTrue(count(p,item)==mine+1&&NativeTestPlayers.messages(p).contains(HouseDrawers.TAKEN),"crouched, it is taken, and the reader told so");
+        h.assertTrue(p.getMainHandItem().isEmpty()&&p.getInventory().items.stream().anyMatch(s->ItemStack.isSameItemSameComponents(s,stack)),"into the pack, as it lay: "+store);
+        hand(p,at,face,y,true);
+        said=NativeTestPlayers.messages(p);
+        h.assertTrue(count(p,item)==mine+1&&said.contains(find.line())&&!said.contains(offered),"once each: taken, the part shows its own line and nothing more: "+said);
+        hand(q,at,face,y,false);
+        h.assertTrue(NativeTestPlayers.messages(q).contains(offered),"the part keeps its store for the next reader");
+        hand(q,at,face,y,true);
+        h.assertTrue(count(q,item)==theirs+1,"who takes their own");
+    }
+
+    /**
+     * A ball of string winds onto a trail spool the reader carries: sixty-four steps of trail back onto the first spool that has run
+     * down, never past full, and one ball is used up. With no spool, or only a full one, the ball is kept, and the reader is told why.
+     */
+    @GameTest(template="empty",batch="house_drawers_ball",timeoutTicks=100)
+    public static void aBallOfStringWindsOntoTheTrailSpool(GameTestHelper h){
+        var f=fixture(h);var p=NativeTestPlayers.survival(h,"string_winder");f.players.add(p);
+        var ball=LabyrinthRegistry.BALL_OF_STRING.get();var spool=LabyrinthRegistry.TRAIL_SPOOL.get();
+        Runnable use=()->p.gameMode.useItem(p,p.serverLevel(),p.getMainHandItem(),InteractionHand.MAIN_HAND);
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(ball));NativeTestPlayers.messages(p);
+        use.run();
+        h.assertTrue(count(p,ball)==1&&NativeTestPlayers.messages(p).contains(NavigationItems.Ball.NO_SPOOL),"with no spool the ball is kept, and the reader told why");
+        p.getInventory().setItem(9,new ItemStack(spool));
+        use.run();
+        h.assertTrue(count(p,ball)==1&&p.getInventory().getItem(9).getDamageValue()==0&&NativeTestPlayers.messages(p).contains(NavigationItems.Ball.FULL),"a full spool takes no more, and the ball is kept");
+        var worn=new ItemStack(spool);worn.setDamageValue(100);p.getInventory().setItem(10,worn);
+        var later=new ItemStack(spool);later.setDamageValue(150);p.getInventory().setItem(11,later);
+        use.run();
+        h.assertTrue(p.getInventory().getItem(10).getDamageValue()==100-NavigationItems.Ball.WINDS&&NavigationItems.Ball.WINDS==64,"sixty-four steps of trail go back onto the first spool that has run down: "+p.getInventory().getItem(10).getDamageValue());
+        h.assertTrue(p.getInventory().getItem(9).getDamageValue()==0&&p.getInventory().getItem(11).getDamageValue()==150,"and onto no other");
+        h.assertTrue(count(p,ball)==0&&p.getMainHandItem().isEmpty()&&NativeTestPlayers.messages(p).contains(NavigationItems.Ball.WOUND),"the ball is used up, and the reader told so");
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(ball,2));p.getInventory().getItem(10).setDamageValue(30);
+        use.run();
+        h.assertTrue(p.getInventory().getItem(10).getDamageValue()==0&&count(p,ball)==1,"never past full, and one ball of two is used");
+        h.succeed();
     }
 }

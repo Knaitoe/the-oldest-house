@@ -17,7 +17,8 @@ owner's calls and what was built from them, and what is left. The reading notes 
   some drawers, the laundry's overalls and stool, the stacks' gap, and walkers who put a piece aside. Not built, on the
   owner's word: a crack at dealt doors, more abilities, and lines that know one reader. Section 8's crossings into
   stories are reported, not changed. Released as 0.4.824: CI passed every job on the last push of the work, and main
-  was moved forward to it (2.1). A review of the whole change found nine faults; each is
+  was moved forward to it (2.1). On the owner's later word that day, 0.4.825 adds the House's stores (7.6): a stub of
+  chalk or a ball of string, drawn new, in some drawers and in the stone halls' crates, each reader's own to take once. A review of the whole change found nine faults; each is
   fixed, with a test that failed first (section 9). So is each of the five small faults found in the December 21 work,
   four by its review and one while writing this page (9).
 - **At the pause, built and pushed:** the one line between the House and every story (`HouseGround`), and the record of deeds earned
@@ -103,7 +104,8 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `3caddea25` | The Johnny cases of the cast checks begin their round once he is in his place (2.1) | `gametest/CastConductTests` |
 | `94da93607` | This page, for run 2295 | `docs/` |
 | `82072d65a` | This page, for run 2296 and main | `docs/` |
-| the commit after it | **The Fallow strike cases start the strike once all five people are there** (2.1), and this page, for runs 2298 and 2299 | `gametest/FallowTests`, `labyrinth/FallowStrike`, `docs/` |
+| `68898c9aa` | **The Fallow strike cases start the strike once all five people are there** (2.1), and this page, for runs 2298 and 2299 | `gametest/FallowTests`, `labyrinth/FallowStrike`, `docs/` |
+| the commit after it | **The House's stores** (7.6), the ball of string drawn new, this page, the feature page, the audits, and the version, 0.4.825 | `labyrinth/HouseDrawers`, `NavigationItems`, `LabyrinthRegistry`, `tools/draw_house_stores.py`, `gametest/HouseDrawersTests`, `docs/`, `gradle.properties` |
 
 ### 2.1 Checks, as they really stand
 
@@ -704,8 +706,50 @@ Five things were left open. The owner's answers, and what came of each:
 when they log out. Each reader's sheet is their own. The stool is shared like any piece, moved for everyone and never
 from under anybody on it. Each reader's turns at the pockets and the gap are their own and told to them alone.
 
-**Proposed, and waiting on the owner:** rare supplies from the House's caches in drawers (a chalk stub, string for the
-trail spool), felt pads that make a dragged piece quiet, and stranger drawer lines deeper down. None is built.
+**Proposed after these answers:** rare supplies from the House's caches in drawers (a chalk stub, string for the trail
+spool), felt pads that make a dragged piece quiet, and stranger drawer lines deeper down. The owner's answers are in 7.6.
+
+### 7.6 The House's stores, and what still waits
+
+**The stores: "Yes to house's stores."** Built as 0.4.825 (section 2). About one drawer in eight of those dealt from the
+pool with no sheet in them keeps a store, and so does every crate the stone halls keep that is not written for its place
+(the stone landing's, the arcade's, the bend's and the three vaults'; the crossing's holds its pedometer and no store): a
+stub of chalk, the kind the House's caches hold, with sixteen of its sixty-four marks left in it, or a ball of string,
+about as often as each other. None lies in a rest room, and a drawer written for its place keeps its own line and no
+store. Which parts hold one, and which it is, is cast once for the part where it stands, the same for every reader
+(`HouseDrawers.store`).
+
+The store is told after the part's own line, to the reader whose hand opened it: "Pushed to the back, a stub of chalk,
+worn down to the length of a finger." or "Tucked in at the side, a ball of string, wound tight.", and then that nobody
+would miss it. Crouched, the reader takes it into the pack, once; after that the part shows them its own line alone. A
+full pack keeps it in the drawer.
+
+The ball of string is a thing of its own, drawn new (`tools/draw_house_stores.py`), and a trail spool's to use. Used, it
+winds sixty-four steps of trail back onto the first spool in the reader's pack that has run down, never past full, and is
+used up (`NavigationItems.Ball`). With no spool, or only full ones, it is kept, and the reader is told why.
+
+Rulings, each with what it costs if wrong:
+- The string is a ball, not a card of thread or a coil: the House already has the blue thread on its card, the knotted
+  cord's coil and the red twine's spool. If wrong, it is one picture to draw again.
+- The chalk is the caches' chalk, worn, with no picture of its own, as the children's stub in the feet-up story is.
+  If wrong, a found stub is told from a reader's own chalk only by its wear.
+- A drawer holds a sheet or a store, never both, so neither crowds the other. If wrong, stores are a little rarer than one
+  drawer in eight of all drawers (about three in thirty-two).
+- Every crate that is not written for its place holds one, since the crates are what somebody carried in and left. If
+  wrong, the stone halls give more than the rooms do.
+
+Tests: `gametest/HouseDrawersTests` (`theHousesStoresKeepTheirRules`, `aStoreIsTakenOnceByEachReader`,
+`aBallOfStringWindsOntoTheTrailSpool`), each watched failing first. The wide run after them took every case of the
+drawers, sets, cover, noise and hands classes: 39 cases, all passed.
+
+**More than one reader.** A store is each reader's own: taken once by each, kept in that reader's own record
+(`house_hands_0824`, `Taken`, by the part's place, its cell and the part), and another reader at the same part finds
+their own. Nothing one reader takes is taken from anyone else. The ball winds onto the spools in its own reader's pack.
+
+**Still waiting on the owner.** The felt pads had no answer, and are not built. For the stranger lines deeper down the
+owner asked what they would be; eleven were put to them, for the loose stones, the crates, the packs' pockets, under the
+slabs and the dark niches, each something a hand finds and the same for every reader, with a compass that points back at
+the door the reader came in by offered as a thing to keep. None is built until the owner picks.
 
 ## 8. Found while reading, not changed
 
@@ -823,9 +867,10 @@ takes every mailbox click with no place test.
    forward to it (2.1). Run 2298, at `82072d65a`, passed all 36 jobs, and main was moved forward to it; main's own run
    2299 there failed the Fallow four minutes case, whose strike started before Harlan's chunk had loaded him. That
    start is fixed in every Fallow strike case (2.1), and main moves forward again only on a green run.
-3. Done: the version. `mod_version` is 0.4.824, released on the owner's word (7.5).
-4. Open: nothing built waits on anything. The lines known to one reader are not wanted (7.5); the proposal for what else
-   drawers hold waits on the owner (7.5). Reading stories 75 to 111 is needed only if more abilities are ever wanted.
+3. Done: the version. `mod_version` is 0.4.825: 0.4.824 released on the owner's word (7.5), and the stores since (7.6).
+4. Open: nothing built waits on anything. The lines known to one reader are not wanted (7.5). The stranger lines deeper
+   down wait on the owner's pick, and the felt pads on an answer (7.6). Reading stories 75 to 111 is needed only if more
+   abilities are ever wanted.
 5. Section 8 and `docs/NEVER_IN_AUDIT.md`: the crossings into stories are reported to the owner, not changed. None was
    added by this work.
 

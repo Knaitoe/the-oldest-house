@@ -1,6 +1,9 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -28,6 +31,35 @@ public final class NavigationItems {
                 return InteractionResult.CONSUME;
             }
             ExpeditionRhythm.refuse(player,pos,"chalk_surface","The chalk needs a solid surface and room for its mark.");return InteractionResult.FAIL;
+        }
+    }
+    /**
+     * A ball of string from the House's stores (HouseDrawers.Store): wound onto a trail spool the reader carries, it puts back sixty-four
+     * steps of trail on the first spool that has run down, never past full, and is used up. With no spool, or only full ones, it is
+     * kept, and the reader is told why.
+     */
+    public static final class Ball extends Item {
+        public static final int WINDS=64;
+        public static final String WOUND="You wind the string onto your spool.",NO_SPOOL="You have no spool to wind it onto.",FULL="Your spool will take no more.";
+        public Ball(Properties properties){super(properties);}
+        @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand) {
+            var ball=player.getItemInHand(hand);ItemStack worn=null;boolean any=false;
+            for(int i=0;i<player.getInventory().getContainerSize()&&worn==null;i++){
+                var item=player.getInventory().getItem(i);
+                if(!item.is(LabyrinthRegistry.TRAIL_SPOOL.get()))continue;
+                any=true;if(item.isDamaged())worn=item;
+            }
+            if(worn==null){
+                if(player instanceof ServerPlayer server)server.displayClientMessage(Component.literal(any?FULL:NO_SPOOL),true);
+                return InteractionResultHolder.fail(ball);
+            }
+            if(player instanceof ServerPlayer server){
+                worn.setDamageValue(Math.max(0,worn.getDamageValue()-WINDS));
+                ball.consume(1,server);
+                level.playSound(null,server.getX(),server.getY(),server.getZ(),SoundEvents.WOOL_HIT,SoundSource.PLAYERS,.4f,1.3f);
+                server.displayClientMessage(Component.literal(WOUND),true);
+            }
+            return InteractionResultHolder.sidedSuccess(ball,level.isClientSide());
         }
     }
     public static final class Spool extends Item {

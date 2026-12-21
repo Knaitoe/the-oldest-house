@@ -201,6 +201,7 @@ jobs:
           python3 tools/draw_december_halls.py --check
           python3 tools/draw_hall_furniture.py --check
           python3 tools/draw_house_finds.py --check
+          python3 tools/draw_house_stores.py --check
           python3 tools/draw_good_night_out.py --check
           python3 tools/draw_spoiled_food.py --check
           python3 tools/generate_tether_audio.py --check

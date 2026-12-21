@@ -53,9 +53,9 @@ public final class HouseDrawers {
      * same part says to a reader who has taken it, if it says more than that it is empty. A drawer may stick ({@link #sticks}), and
      * may hold a folded sheet, read as the papers on the House's tables are read ({@link #sheet}).
      */
-    public record Find(String line,@Nullable String thing,@Nullable String after,boolean sticks,@Nullable HouseMarginalia.Thread paper){
+    public record Find(String line,@Nullable String thing,@Nullable String after,boolean sticks,@Nullable HouseMarginalia.Thread paper,@Nullable Store store){
         public Find(String line,@Nullable String thing){this(line,thing,null);}
-        public Find(String line,@Nullable String thing,@Nullable String after){this(line,thing,after,false,null);}
+        public Find(String line,@Nullable String thing,@Nullable String after){this(line,thing,after,false,null,null);}
     }
 
     // ------------------------------------------------------------------ stuck drawers and folded sheets (the owner, December 21)
@@ -92,7 +92,55 @@ public final class HouseDrawers {
         return piece.equals("desk")||piece.equals("reading_desk")||piece.equals("table")?HouseMarginalia.Thread.CALLS:HouseMarginalia.Thread.HOUSEKEEPING;
     }
     private static Find pooled(String line,BlockPos origin,LabyrinthPlace place,BlockPos rel,String piece,String slot){
-        return new Find(line,null,null,sticks(origin,place,rel,piece,slot),sheet(origin,place,rel,piece,slot));
+        return new Find(line,null,null,sticks(origin,place,rel,piece,slot),sheet(origin,place,rel,piece,slot),store(origin,place,rel,piece,slot));
+    }
+
+    // ------------------------------------------------------------------ the House's stores (the owner, December 21: "Yes to house's stores")
+    /** What the House keeps in a store: a stub of chalk worn down to a quarter of its marks, or a ball of string for a trail spool. */
+    public enum Store{
+        CHALK(" Pushed to the back, a stub of chalk, worn down to the length of a finger."),
+        STRING(" Tucked in at the side, a ball of string, wound tight.");
+        private final String line;
+        Store(String line){this.line=line;}
+        /** Told after the part's own line, while the reader has not taken it. */
+        public String line(){return line;}
+        /** What is taken: a new stack each time. */
+        public ItemStack stack(){
+            if(this==STRING)return new ItemStack(LabyrinthRegistry.BALL_OF_STRING.get());
+            var stub=new ItemStack(LabyrinthRegistry.CHALK.get());stub.setDamageValue(STUB);return stub;
+        }
+    }
+    /** How worn a stub of chalk is: sixteen of its sixty-four marks are left in it. */
+    public static final int STUB=48;
+    /**
+     * Whether a part not written for its place holds a store, and which: about one drawer in eight of those with no sheet in them, and
+     * every crate the stone halls keep (each a cache of what somebody carried in and left); chalk about as often as string; never in
+     * a rest room. The same part for every reader, and each reader takes their own, once ({@link #storeKey}).
+     */
+    public static @Nullable Store store(BlockPos origin,LabyrinthPlace place,BlockPos rel,String piece,String slot){
+        if(QuietRooms.is(place))return null;
+        boolean crate=piece.equals("crate")&&slot.equals("lid");
+        if(!crate&&(!SHEETED.contains(piece+"/"+slot)||sheet(origin,place,rel,piece,slot)!=null||roll(origin,place,rel,slot,0x5702E5L,8)!=0))return null;
+        return roll(origin,place,rel,slot,0xC4A1CL,2)==0?Store.CHALK:Store.STRING;
+    }
+    /** Where a store lies, as each reader's record keeps it: the place, the part's cell from the place's base, and the part. */
+    private static @Nullable String storeKey(ServerLevel l,BlockPos at,String slot){
+        var place=HouseHands.plain(l,at);var base=base(l,place);if(base==null)return null;
+        var rel=at.subtract(base);return "store/"+place.id()+"/"+rel.getX()+"/"+rel.getY()+"/"+rel.getZ()+"/"+slot;
+    }
+    /**
+     * A part that holds a store: the store is told after the part's own line until this reader has taken it, and is taken crouched,
+     * into the pack, once by each reader. Another reader at the same part finds their own; nothing is taken from anyone else.
+     */
+    private static boolean store(ServerPlayer p,ServerLevel l,BlockPos at,String slot,Find find,boolean eased){
+        var key=storeKey(l,at,slot);
+        var data=LabyrinthData.get(p.server);var own=data.stateEntry(HouseHands.STATE,p.getStringUUID());var taken=own.getCompound(RECORD);
+        if(key==null||taken.getBoolean(key)){say(p,find.line());return true;}
+        if(!eased){say(p,find.line()+find.store().line()+TAKE);return true;}
+        if(!stow(p,find.store().stack())){say(p,FULL);return true;}
+        taken.putBoolean(key,true);own.put(RECORD,taken);data.setStateEntry(HouseHands.STATE,p.getStringUUID(),own);
+        say(p,TAKEN);
+        return true;
     }
     /** A reader's last tug on a stuck drawer, held in memory only. */
     private record Tug(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level,BlockPos at,long time){}
@@ -387,7 +435,7 @@ public final class HouseDrawers {
             return pooled(POOL.get(Math.floorMod(Math.floorMod(seed,POOL.size())+n,POOL.size())),origin,place,rel,piece,slot);
         }
         var pool=POOLS.get(piece+"/"+slot);if(pool==null)return null;
-        return new Find(pool.get(Math.floorMod(Math.floorMod(seed,pool.size())+nth,pool.size())),null);
+        return new Find(pool.get(Math.floorMod(Math.floorMod(seed,pool.size())+nth,pool.size())),null,null,false,null,store(origin,place,rel,piece,slot));
     }
 
     /** Which part of one of the halls' own pieces a hand reaches, by the face and the height it lands at; null if none. */
@@ -454,6 +502,7 @@ public final class HouseDrawers {
                     slot.equals("upper")||slot.equals("drawer")||slot.equals("doors")?1.15f:.85f);
             if(!eased)HallWalkers.heard(l,p,at,HallWalkers.LIGHT);
         }
+        if(find.store()!=null)return store(p,l,at,slot,find,eased);
         if(find.thing()==null)return bare(p,at,find);
         var data=LabyrinthData.get(p.server);var own=data.stateEntry(HouseHands.STATE,p.getStringUUID());var taken=own.getCompound(RECORD);
         if(taken.getBoolean(find.thing())){say(p,slot.equals("top")?TAKEN_TOP:EMPTIED);return true;}
@@ -503,6 +552,7 @@ public final class HouseDrawers {
             l.playSound(null,at,SoundEvents.STONE_PLACE,SoundSource.BLOCKS,.3f,.7f);
             say(p,"You push the stone back into its place.");return true;
         }
+        if(find.store()!=null)return store(p,l,at,slot,find,eased);
         if(find.thing()==null)return bare(p,at,find);
         if(had){say(p,find.after()!=null?find.after():HIGH_SLOTS.contains(slot)?TAKEN_TOP:EMPTIED);return true;}
         if(!eased||kind==HallFurnitureBlock.Kind.LOOSE_STONE){say(p,find.line()+TAKE);return true;}
