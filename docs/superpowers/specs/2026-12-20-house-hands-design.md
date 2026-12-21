@@ -16,7 +16,8 @@ owner's calls and what was built from them, and what is left. The reading notes 
   it (7.4). Both abilities can be spent. On the owner's answers of December 21 (7.5): stuck drawers, a folded sheet in
   some drawers, the laundry's overalls and stool, the stacks' gap, and walkers who put a piece aside. Not built, on the
   owner's word: a crack at dealt doors, more abilities, and lines that know one reader. Section 8's crossings into
-  stories are reported, not changed. Released as 0.4.824. A review of the whole change found nine faults; each is
+  stories are reported, not changed. Released as 0.4.824: CI passed every job on the last push of the work, and main
+  was moved forward to it (2.1). A review of the whole change found nine faults; each is
   fixed, with a test that failed first (section 9). So is each of the five small faults found in the December 21 work,
   four by its review and one while writing this page (9).
 - **At the pause, built and pushed:** the one line between the House and every story (`HouseGround`), and the record of deeds earned
@@ -70,7 +71,7 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `2500b37c2` | **Slices 1 and 2:** the plain ground named; furniture moved and got under on all of it | `labyrinth/HouseHands`, `DomesticChairs`, `gametest/HouseHandsTests` |
 | `3e5a55eb3` | **Slice 3:** the drawers of what stands there, and four things to take | `labyrinth/HouseDrawers`, `DomesticRegistry`, `gametest/HouseDrawersTests` |
 | `95fec8017` | **Slice 4:** noise kept to its place and floor, drawers and knocks heard, an ear to the floor | `labyrinth/HallWalkers`, `DoorSounds`, `DomesticSearch`, `gametest/HouseNoiseTests` |
-| `a78c27e03`, `f36e07894`, `14676f72d`, `dd009b6aa` | The review's two fixes, the candidate recorded, the checks owed in 2.1 run | `labyrinth/HouseDrawers`, `HallWalkers`, `docs/` |
+| `a78c27e03`, `f36e07894`, `14676f72d`, `dd009b6aa` | The review's two fixes, the candidate recorded, the checks owed in 2.1 run, and room in the hallway hazard cases' clocks for the wait for their ground to load (2.1) | `labyrinth/HouseDrawers`, `HallWalkers`, `docs/`, `gametest/HallwayVariantsTests` |
 | `93d94f9ff` | The seven hall keepsakes drawn and registered; the owner's answers recorded | `tools/draw_house_finds.py`, `labyrinth/DomesticRegistry` |
 | `30ea4cf81` | **Holloway's standing** (7.2) | `labyrinth/HollowayStanding`, `HollowayHalls`, `HollowayHallTexts`, `gametest/HollowayStandingTests` |
 | `f4dfbe205`, `f2b608d8f`, `3bb465d0b`, `2c03c89f1` | **The halls' own pieces** (7.3): drawn, registered, placed by plan, under a hand | `tools/draw_hall_furniture.py`, `labyrinth/HallFurnitureBlock`, `CupboardDoorBlock`, `HouseSets`, `HouseDrawers`, `gametest/HouseSetsTests` |
@@ -87,7 +88,7 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `1bb49bc0f` | **The second pass, the coats:** in the four halls with nothing to stand on, the coats hang from a plain peg rail, drawn new, with no shelf | `tools/draw_hall_furniture.py`, `labyrinth/HallFurnitureBlock`, `HouseSets`, `HouseDrawers`, `DomesticChairs`, `gametest/HouseSetsTests` |
 | `e3a7753cc`, `dbe48ac19` | This page, the feature page and the multiplayer audit, for the second pass | `docs/` |
 | `6df273919` | **The wide run's one failure:** an older hearing case stood its reader beyond what Holloway makes out and called it plain view; the reader now walks within his sight for that step | `gametest/HallWalkerTests` |
-| the commit after it | This page, for the wide run | `docs/` |
+| `e0c91acf8` | This page, for the wide run | `docs/` |
 | `827a3763c` | **Stuck drawers and sheets in drawers** (7.5) | `labyrinth/HouseDrawers`, `house/HouseMarginalia`, `gametest/HouseDrawersTests`, `HouseNoiseTests` |
 | `0cc553b23` | **No permanent barricades:** a walker held against a piece puts it aside (5.4, 7.5) | `labyrinth/HallWalkers`, `Truant`, `DomesticChairs`, `gametest/HallWalkerTests` |
 | `fb99b9c45` | **The laundry's overalls and stool, and the stacks' gap** (7.5), drawn new | `tools/draw_ordinary_hall_art.py`, `labyrinth/OrdinaryHalls`, `HallSheetBlock`, `HallFaceBlock`, `DomesticChairs`, `gametest/HouseSetsTests`, `ExplorationPassTests` |
@@ -95,13 +96,17 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `4a3c3690f` | **A table somebody stands up on stays under them:** no other reader's push or drag, and no walker's shove, takes it from under them (9) | `labyrinth/DomesticChairs`, `gametest/HouseHandsTests`, `HallWalkerTests` |
 | `ee833146e` | **The review of the three (9):** the overalls' outline swings with them; the stool slides on every client | `labyrinth/HallSheetBlock`, `client/FurnitureSlideClient`, `tools/draw_ordinary_hall_art.py`, `gametest/HouseSetsTests` |
 | `68e40b71c` | **The review, continued:** a sheet left open is never looked for outside the House; the overalls take every hand, as every client does | `house/HouseMarginalia`, `labyrinth/HallSheetBlock`, `gametest/HouseDrawersTests`, `HouseSetsTests` |
-| the commit after them | This page, the feature page and the multiplayer audit, for the review | `docs/` |
+| `2a8b2b974` | This page, the feature page and the multiplayer audit, for the review | `docs/` |
+| the commit after it | This page: the record of CI set right and closed | `docs/` |
 
 ### 2.1 Checks, as they really stand
 
-- **CI.** Every run on this branch from `e56393ec2` to `0273c072b` was cancelled by the next push, with no job failed
-  in any of them. The run that counts is the one on the last push, after everything here; anything red in it is fixed
-  first.
+- **CI.** One run of this work failed: run 2260, at `14676f72d`, where the hallway case
+  `steamWarnsAndSharesItsCycleWithProtectedReaders` ran out of time before its sequence was done. `dd009b6aa` gave the
+  hallway hazard cases room in their clocks for the wait for their ground to load. Every other run from `e56393ec2` on
+  was cancelled by the next push with no job failed, but for two that finished: run 2283, at `e0c91acf8`, and run 2291,
+  at `2a8b2b974`, the last push of the work. Each passed all 36 jobs, the whole suite among them. Main was moved forward
+  to `2a8b2b974` on December 21, with no force.
 - **The review's fixes** (`0a6e8d9f5`). The nine cases written for them were run before the fixes: eight failed, each on
   the fault it was written for, and the ninth (the table got under by its apron, as a hand really lands) passed, as it
   should. After the fixes all nine passed, and so did the wide list of 47 cases with the six new ones.
@@ -786,7 +791,7 @@ takes every mailbox click with no place test.
    The wide run after these fixes, at `68e40b71c`, took every case of the ten House hands classes, of the dark, stone and
    exploration halls and of the notebook: 134 cases, all passed.
 
-   Owed: CI green on the head; anything red is fixed first.
+   Done: CI on the head. Run 2291, at `2a8b2b974`, passed all 36 jobs, and main was moved forward to it (2.1).
 3. Done: the version. `mod_version` is 0.4.824, released on the owner's word (7.5).
 4. Open: nothing built waits on anything. The lines known to one reader are not wanted (7.5); the proposal for what else
    drawers hold waits on the owner (7.5). Reading stories 75 to 111 is needed only if more abilities are ever wanted.
