@@ -17,7 +17,8 @@ owner's calls and what was built from them, and what is left. The reading notes 
   some drawers, the laundry's overalls and stool, the stacks' gap, and walkers who put a piece aside. Not built, on the
   owner's word: a crack at dealt doors, more abilities, and lines that know one reader. Section 8's crossings into
   stories are reported, not changed. Released as 0.4.824. A review of the whole change found nine faults; each is
-  fixed, with a test that failed first (section 9).
+  fixed, with a test that failed first (section 9). So is each of the five small faults found in the December 21 work,
+  four by its review and one while writing this page (9).
 - **At the pause, built and pushed:** the one line between the House and every story (`HouseGround`), and the record of deeds earned
   in stories and spent once in the House (`HouseAbilities`: two abilities, earned, not yet spendable anywhere). Both
   with tests.
@@ -90,7 +91,11 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `827a3763c` | **Stuck drawers and sheets in drawers** (7.5) | `labyrinth/HouseDrawers`, `house/HouseMarginalia`, `gametest/HouseDrawersTests`, `HouseNoiseTests` |
 | `0cc553b23` | **No permanent barricades:** a walker held against a piece puts it aside (5.4, 7.5) | `labyrinth/HallWalkers`, `Truant`, `DomesticChairs`, `gametest/HallWalkerTests` |
 | `fb99b9c45` | **The laundry's overalls and stool, and the stacks' gap** (7.5), drawn new | `tools/draw_ordinary_hall_art.py`, `labyrinth/OrdinaryHalls`, `HallSheetBlock`, `HallFaceBlock`, `DomesticChairs`, `gametest/HouseSetsTests`, `ExplorationPassTests` |
-| the commits after them | The review of these three (9), this page, the feature page, the audits, and the version, 0.4.824 | `docs/`, `gradle.properties` |
+| `9ae9fe26e` | This page, the feature page, the audits, and the version, 0.4.824 | `docs/`, `gradle.properties` |
+| `4a3c3690f` | **A table somebody stands up on stays under them:** no other reader's push or drag, and no walker's shove, takes it from under them (9) | `labyrinth/DomesticChairs`, `gametest/HouseHandsTests`, `HallWalkerTests` |
+| `ee833146e` | **The review of the three (9):** the overalls' outline swings with them; the stool slides on every client | `labyrinth/HallSheetBlock`, `client/FurnitureSlideClient`, `tools/draw_ordinary_hall_art.py`, `gametest/HouseSetsTests` |
+| `68e40b71c` | **The review, continued:** a sheet left open is never looked for outside the House; the overalls take every hand, as every client does | `house/HouseMarginalia`, `labyrinth/HallSheetBlock`, `gametest/HouseDrawersTests`, `HouseSetsTests` |
+| the commit after them | This page, the feature page and the multiplayer audit, for the review | `docs/` |
 
 ### 2.1 Checks, as they really stand
 
@@ -135,6 +140,16 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
   and gap case failed first on the towel still hanging where the overalls go; after the build it passed with the five
   older cases it shares ground with (the themed halls' hands, the laundry crossed through its washing, the stacks' maze,
   the walker's shove and a piece moved never put back).
+- **The review of December 21's three commits** (`4a3c3690f`, `ee833146e`, `68e40b71c`). Each fix's case was written
+  first and run before it. The table under a body standing on it: both cases failed on that fault, the table pushed out
+  from under the body and the walker leaving air where it stood; after the fix both passed with the seven cases around
+  them. The overalls' outline: the case failed with the swung hips missed, and passed after with the four laundry and
+  sets cases around it. The sheet left open: the case failed with the outside world's ground loaded at the drawer's
+  place. The overalls' copy: the case failed with the server answering a failure where every client takes the click.
+  Both passed after with the five cases around them (the laundry crossed, the outline, the notebook's two, the return
+  poem). The stool's slide is checked by compiling only: no case here runs a client. The wide run at `68e40b71c` took
+  every case of the ten House hands classes, of the dark, stone and exploration halls and of the notebook: 134 cases,
+  all passed.
 - **Run since:** the account's tail in the plain and literary groups (`KeepsakeTests` two cases on what the accounts say
   afterwards, `FeetUpTests` two cases), against the change to `AccountAfterwards.coda`: all four passed in slice 4's
   wide run.
@@ -739,6 +754,37 @@ takes every mailbox click with no place test.
    - The wide run's hearing case: its setup was changed, not its assertion, since the sight rule is the design's; if
      wrong, a noise made by a reader he can see down the corridor but not make out would be one he holds against them
      rather than one he comes to see about.
+
+   The review of December 21's three commits (`827a3763c`, `0cc553b23`, `fb99b9c45`) read them through four lenses: what
+   the code does, more than one reader, the layout and the client, and the text and art. Each finding was checked a
+   second time. Before it began, writing this page turned up one more fault:
+   - (`4a3c3690f`) A full-height table (the Formica and the chess tables) with somebody standing up on it was pushed or
+     dragged out from under them by another reader, and the walker's shove put it aside from under them. The check for
+     a body in the way stopped at the top of the cell, where the feet of a body standing on the top are; it now reaches
+     a hair above it.
+
+   The review found four, all minor, each confirmed on the second look; the first lens found none. All four are fixed:
+   - (`ee833146e`) The overalls' outline stayed where they hang at rest while the drawn cloth swung as far as 11 pixels
+     off it, so a hand aimed at the swung cloth went through it. The outline now follows every stage of the swing as the
+     model draws it.
+   - (`ee833146e`) The stool, moved by a hand or put aside by a walker, jumped a cell on every client instead of
+     sliding. It slides as a light piece does.
+   - (`68e40b71c`) A drawer's sheet or a table's note left open by a reader taken out of the House was looked for at its
+     place in the world they went to, every tick until it closed, which loads the ground there. The drawer is read last
+     now, once the reader is known to be in the House and near it.
+   - (`68e40b71c`) A hand on a copy of the overalls off the House's own ground was taken by every client and not by the
+     server, which then used whatever the hand held. The server takes it too, as it does for the gap, the stool, the
+     basket and the table.
+
+   Rulings, each with what it costs if wrong:
+   - The swung outline is cut off at the edge of its block. At the fullest push the cuffs are drawn a few pixels into the
+     next cell, and have no outline there; if wrong, a hand aimed at the cuffs alone, over the next cell, finds nothing,
+     as before the fix.
+   - The stool's slide is checked by compiling only, since no case here runs a client; if wrong, the stool still jumps a
+     cell, as before the fix.
+
+   The wide run after these fixes, at `68e40b71c`, took every case of the ten House hands classes, of the dark, stone and
+   exploration halls and of the notebook: 134 cases, all passed.
 
    Owed: CI green on the head; anything red is fixed first.
 3. Done: the version. `mod_version` is 0.4.824, released on the owner's word (7.5).

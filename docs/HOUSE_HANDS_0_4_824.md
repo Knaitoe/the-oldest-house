@@ -29,7 +29,7 @@ keeps what each reader has been told, once each, for good (`tell`, `mark`).
 **Furniture moves everywhere it stands on that ground** (`DomesticChairs`). The homes' hands, unchanged: a plain hand
 above the seat pulls a light piece one square closer, a low crouched grip pushes it, a high crouched grip turns it, and a
 crouched hand low on a table's edge puts the reader under it. A piece never goes into somebody, never out from over
-somebody, never where it would cut a way through (walking is judged by what a body bumps into, so a rug is floor), and
+somebody or from under somebody standing up on it, never where it would cut a way through (walking is judged by what a body bumps into, so a rug is floor), and
 never onto kept cells. Any table standing on its own moves. A reader told in a home is not told again. Outside the homes
 nothing is saved for a rebuild: places are rebuilt only by an operator's command, and then the pieces stand where the
 builder puts them. Tests: `gametest/HouseHandsTests`.
@@ -53,8 +53,9 @@ shut; a second hard pull by the same reader within three seconds bangs it open, 
 works it open quietly. About one drawer in four that is dealt from the pool holds a folded sheet of the House's writing,
 a letter in a desk's or a table's drawer and household notes in a chest's or a bedside table's. Each reader finds their
 own note there, bound to that drawer, read as the papers on the House's tables are read and taken the same way; once a
-reader has taken it, the drawer shows them its line alone. A drawer written for its place keeps its own line, never
-sticks and holds no sheet. Tests: `gametest/HouseDrawersTests`, `gametest/HouseNoiseTests`.
+reader has taken it, the drawer shows them its line alone. The sheet stays open only while its reader stands by the
+drawer, in the House; a reader taken elsewhere loses it, and the drawer is never looked for where they went. A drawer
+written for its place keeps its own line, never sticks and holds no sheet. Tests: `gametest/HouseDrawersTests`, `gametest/HouseNoiseTests`.
 
 **What the halls hear** (`HallWalkers.heard`, `carries`). Whoever walks a corridor hears only what is made in that
 place and on that floor (three blocks up or down), and only when they cannot see who made it. A drawer yanked open and
@@ -97,9 +98,10 @@ their own lines, and nothing comes away.
 overalls hangs by its straps where a towel hung, drawn new on both faces. A hand finds a pocket at the hips from either
 side, still damp, with a split clothespin in it. The bib pocket faces away from the way in: from the front a hand reaches
 it from the floor; from the back it is over the line, and only a reader standing on something reaches it. Both ways find
-the same tissue washed into a pellet and a coin worn blank. The laundry's stool now waits in the bay before that line,
-four cells short of it, and a hand drags, pushes or turns it as the hall pieces move, so the far pocket is a stool's
-drag away. In the stacks one shelf west of the clearing, level with the reading table, has a gap a book left, at a hand's
+the same tissue washed into a pellet and a coin worn blank. A hand lands on the overalls where they are drawn, as they
+swing too. A copy of them off the House's own ground takes a hand and has nothing in its pockets. The laundry's stool now
+waits in the bay before that line, four cells short of it, and a hand drags, pushes or turns it as the hall pieces move,
+sliding as they do, so the far pocket is a stool's drag away. In the stacks one shelf west of the clearing, level with the reading table, has a gap a book left, at a hand's
 height and drawn new; a hand on that face goes into it and finds more shelf. Nothing comes away from either.
 Tests: `gametest/HouseSetsTests`.
 
