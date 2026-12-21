@@ -500,4 +500,46 @@ public final class HouseSetsTests {
         });
     }
     @AfterBatch(batch="house_sets_pockets") public static void pocketsDone(ServerLevel l){close();}
+
+    /**
+     * 0.4.824's review: a hand aims at the overalls where they are drawn, at every stage of their swing. Pushed through, they turn
+     * about the line and the legs swing out across the cell; after, they shift with the line. A ray straight down through where the
+     * cloth is drawn lands on it, and the same ray at rest, where nothing is drawn, does not.
+     */
+    @GameTest(template="empty",batch="house_sets_overalls_outline",timeoutTicks=40)
+    public static void theOverallsAreAimedAtWhereTheyAreDrawnAsTheySwing(GameTestHelper h){
+        var l=h.getLevel();var lower=h.absolutePos(new BlockPos(1,2,1));var upper=lower.above();
+        java.util.function.BiFunction<Direction.Axis,Integer,BlockPos> hang=(axis,sway)->{
+            l.setBlock(lower,HallSheetBlock.of(HallSheetBlock.Kind.OVERALLS,axis,false).setValue(HallSheetBlock.SWAY,sway),2);
+            l.setBlock(upper,HallSheetBlock.of(HallSheetBlock.Kind.OVERALLS,axis,true).setValue(HallSheetBlock.SWAY,sway),2);
+            return lower;
+        };
+        // Straight down from the top of the bib, at a point of the block given in pixels.
+        java.util.function.BiFunction<Double,Double,net.minecraft.world.phys.BlockHitResult> down=(px,pz)->{
+            var from=new Vec3(lower.getX()+px/16,upper.getY()+.999,lower.getZ()+pz/16);var to=new Vec3(from.x,lower.getY()+.001,from.z);
+            return l.clip(new net.minecraft.world.level.ClipContext(from,to,net.minecraft.world.level.ClipContext.Block.OUTLINE,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE,net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        };
+        java.util.function.Predicate<net.minecraft.world.phys.BlockHitResult> legs=r->r.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK&&r.getBlockPos().equals(lower);
+        java.util.function.Predicate<net.minecraft.world.phys.BlockHitResult> none=r->r.getType()==net.minecraft.world.phys.HitResult.Type.MISS;
+        hang.apply(Direction.Axis.X,0);
+        h.assertTrue(none.test(down.apply(4.,1.)),"at rest nothing is drawn a pixel in from the north side, and a hand goes past");
+        h.assertTrue(none.test(down.apply(4.,15.)),"nor a pixel in from the south side");
+        hang.apply(Direction.Axis.X,4);
+        var r=down.apply(4.,1.);
+        h.assertTrue(legs.test(r),"pushed north, the hips swing out over the north side of the cell, and a hand lands on them: "+r.getType()+" "+r.getBlockPos()+" "+r.getLocation());
+        hang.apply(Direction.Axis.X,1);
+        r=down.apply(4.,15.);
+        h.assertTrue(legs.test(r),"pushed south, over the south side: "+r.getType()+" "+r.getBlockPos()+" "+r.getLocation());
+        hang.apply(Direction.Axis.X,5);
+        r=down.apply(4.,9.5);
+        h.assertTrue(legs.test(r)||r.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK&&r.getBlockPos().equals(upper),
+                "swung back a pixel and a half south, where they are drawn then: "+r.getType()+" "+r.getBlockPos()+" "+r.getLocation());
+        hang.apply(Direction.Axis.Z,4);
+        r=down.apply(15.,5.);
+        h.assertTrue(legs.test(r),"on a line running north and south the same swing goes east: "+r.getType()+" "+r.getBlockPos()+" "+r.getLocation());
+        hang.apply(Direction.Axis.Z,0);
+        h.assertTrue(none.test(down.apply(15.,5.)),"and at rest a hand goes past there");
+        h.succeed();
+    }
 }

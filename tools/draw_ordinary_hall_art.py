@@ -810,7 +810,7 @@ def rope_and_pegs(pegs, at=(3, 11)):
 
 
 # 0.4.824: the overalls, piece by piece in each block (x0, x1, y0, y1): above, the straps, the bib and the waist; below, the hips
-# and the two legs. HallSheetBlock's outline is the same shape.
+# and the two legs. HallSheetBlock's outline is the same shape, and swings with it (TURN and SHIFT).
 OVERALLS = {True: ((4, 6, 11, 15), (10, 12, 11, 15), (4, 12, 3, 11), (2, 14, 0, 3)),
             False: ((2, 14, 10, 16), (2, 7, 1, 10), (9, 14, 1, 10))}
 

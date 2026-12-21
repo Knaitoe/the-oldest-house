@@ -28,7 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 0.4.390, the laundry corridor (OrdinaryHalls, docs/LAUNDRY_CORRIDOR_0_4_390.md): washing hung on a line, two blocks high, drawn
  * by tools/draw_ordinary_hall_art.py. The upper block holds the line and the top of the cloth; the lower block the rest, and the
  * swing. Nothing about it stops a body or a hand: it has no collision and no outline, so a door behind it can still be reached.
- * 0.4.824: the overalls alone have an outline, the shape of what hangs, so a hand lands on them and goes into their pockets
+ * 0.4.824: the overalls alone have an outline, the shape of what hangs as it swings, so a hand lands on them and goes into their pockets
  * ({@link OrdinaryHalls#pocket}); a body still walks through them.
  *
  * <p>{@link #AXIS} is the way the line runs. A body walking into the cloth pushes it ahead of them ({@link #SWAY} 1, or 4 the other
@@ -66,14 +66,43 @@ public final class HallSheetBlock extends Block {
 
     @Override protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
         if(s.getValue(KIND)!=Kind.OVERALLS)return Shapes.empty();
-        boolean x=s.getValue(AXIS)==Direction.Axis.X;
-        return s.getValue(UPPER)?(x?BIB_X:BIB_Z):(x?LEGS_X:LEGS_Z);
+        return OVERALLS_SHAPES[s.getValue(AXIS)==Direction.Axis.X?0:1][s.getValue(UPPER)?1:0][s.getValue(SWAY)];
     }
-    /** The overalls as they hang, as the model draws them: straps and bib over the waist above, the hips and two legs below. */
-    private static final VoxelShape BIB_X=Shapes.or(box(4,3,7.25,12,15,8.75),box(2,0,7.25,14,3,8.75)),
-            BIB_Z=Shapes.or(box(7.25,3,4,8.75,15,12),box(7.25,0,2,8.75,3,14)),
-            LEGS_X=Shapes.or(box(2,10,7.25,14,16,8.75),box(2,1,7.25,7,10,8.75),box(9,1,7.25,14,10,8.75)),
-            LEGS_Z=Shapes.or(box(7.25,10,2,8.75,16,14),box(7.25,1,2,8.75,10,7),box(7.25,1,9,8.75,10,14));
+    /**
+     * The overalls as the model draws them at each stage of the swing (tools/draw_ordinary_hall_art.py, garment()), by line (X, Z),
+     * block (lower, upper) and {@link #SWAY}: straps and bib over the waist above, the hips and two legs below. Pushed (1 or 4) they
+     * turn about the line, so each piece is kept as short slabs where the turn carries them, cut off at the edge of the block;
+     * swinging back and settling, they only shift. 0.4.824's review: a rest-only outline left the swung cloth drawn where no hand
+     * could land on it.
+     */
+    private static final VoxelShape[][][] OVERALLS_SHAPES=new VoxelShape[2][2][7];
+    static{
+        // Each piece in the model's pixels (x0, x1, y0, y1), lower block first; the turn's pivot is the line, at y 31 or 15.
+        double[][][] pieces={{{2,14,10,16},{2,7,1,10},{9,14,1,10}},{{4,12,3,15},{2,14,0,3}}};
+        double[] shift={0,0,-1.5,.75,0,1.5,-.75},turn={0,-22.5,0,0,22.5,0,0};
+        for(int axis=0;axis<2;axis++)for(int upper=0;upper<2;upper++)for(int sway=0;sway<7;sway++){
+            VoxelShape shape=Shapes.empty();
+            double pivot=upper==1?15:31,a=Math.toRadians(turn[sway]),cos=Math.cos(a),sin=Math.sin(a);
+            for(double[] p:pieces[upper]){
+                if(turn[sway]==0){shape=Shapes.or(shape,piece(axis,p[0],p[1],p[2],p[3],7.25+shift[sway],8.75+shift[sway]));continue;}
+                for(double y=p[2];y<p[3];y+=2){
+                    double y0=99,y1=-99,z0=99,z1=-99;
+                    for(double cy:new double[]{y,Math.min(y+2,p[3])})for(double cz:new double[]{7.25,8.75}){
+                        double ry=cy-pivot,rz=cz-8,ny=ry*cos-rz*sin+pivot,nz=ry*sin+rz*cos+8;
+                        y0=Math.min(y0,ny);y1=Math.max(y1,ny);z0=Math.min(z0,nz);z1=Math.max(z1,nz);
+                    }
+                    y0=Math.max(y0,0);y1=Math.min(y1,16);z0=Math.max(z0,0);z1=Math.min(z1,16);
+                    if(y1>y0&&z1>z0)shape=Shapes.or(shape,piece(axis,p[0],p[1],y0,y1,z0,z1));
+                }
+            }
+            OVERALLS_SHAPES[axis][upper][sway]=shape.optimize();
+        }
+    }
+    /** One box of the overalls in the model's pixels, where the line runs east to west; a line running north to south has the model
+     * turned a quarter, as its blockstate turns it (y 90: the model's x and z become 16 - z and x). */
+    private static VoxelShape piece(int axis,double x0,double x1,double y0,double y1,double z0,double z1){
+        return axis==0?box(x0,y0,z0,x1,y1,z1):box(16-z1,y0,x0,16-z0,y1,x1);
+    }
     /** 0.4.824: a hand on the overalls goes into a pocket (OrdinaryHalls.pocket); nothing else on the lines answers a hand. */
     @Override protected net.minecraft.world.InteractionResult useWithoutItem(BlockState s,Level l,BlockPos at,net.minecraft.world.entity.player.Player player,net.minecraft.world.phys.BlockHitResult hit){
         if(s.getValue(KIND)!=Kind.OVERALLS)return net.minecraft.world.InteractionResult.PASS;
