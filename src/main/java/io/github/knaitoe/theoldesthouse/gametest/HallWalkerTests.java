@@ -230,6 +230,45 @@ public final class HallWalkerTests {
             body.discard();HallWalkers.clearAll();a.discard();
         }));
     }
+    /**
+     * 0.4.824's review: somebody up on a table has their feet on its top, the top of its cell, and no lower. Held against it, he
+     * still never takes it from under them; down off it, he puts it aside.
+     */
+    @GameTest(template="empty",batch="hall_walkers_shove_top",timeoutTicks=1200)
+    public static void heNeverPutsATableAsideFromUnderSomebodyUpOnIt(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            var p=reader(h,f,"hall_shove_top");deep(f,p,12);
+            for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL)for(int y=0;y<2;y++)f.in.setBlock(p.blockPosition().relative(d).above(y),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);
+            HallWalkers.force=true;HallWalkers.forceWho=Who.HOLLOWAY;HallWalkers.onArrive(p,HALL);
+            var a=HallWalkers.walker(f.in,HALL);h.assertTrue(a!=null,"Holloway is in the corridor");
+            var b=f.base(HALL);var ahead=net.minecraft.core.Direction.NORTH;BlockPos from=null;
+            for(int z=-8;z>=-26&&from==null;z--)for(int x=-4;x<=4&&from==null;x++){
+                var at=b.offset(x,0,z);var c=at.relative(ahead,2);boolean ok=true;
+                for(int i=0;i<=6&&ok;i++)ok=open(f,at.relative(ahead,i));
+                for(var side:List.of(c.relative(ahead.getClockWise()),c.relative(ahead.getCounterClockWise())))ok&=open(f,side)&&!HouseHands.kept(f.in,side);
+                if(ok)from=at;
+            }
+            h.assertTrue(from!=null,"somewhere down the corridor there is room for it");
+            var table=from.relative(ahead,2);var start=Vec3.atBottomCenterOf(from);a.moveTo(start.x,start.y,start.z,180,0);
+            var state=io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.state(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.Kind.FORMICA_TABLE,net.minecraft.core.Direction.NORTH);
+            f.in.setBlock(table,state,3);
+            var body=LiteraryRegistry.ACTOR.get().create(f.in);var top=Vec3.atBottomCenterOf(table).add(0,1,0);
+            body.moveTo(top.x,top.y,top.z,0,0);f.in.addFreshEntity(body);h.assertTrue(f.in.getEntity(body.getUUID())!=null,"somebody is up on the table");
+            h.assertTrue(!body.getBoundingBox().intersects(new AABB(table)),"their feet rest on its top, the top of its cell");
+            h.assertTrue(HallWalkers.heard(f.in,p,table.relative(ahead,4),true),"he hears a chair dragged on past the table in his way");
+            ticks(20);
+            h.assertTrue(a.position().distanceTo(Vec3.atBottomCenterOf(table))<1.5,"he has come up against the table: at "+a.position()+" for "+table);
+            ticks(HallWalkers.STUCK+20);
+            h.assertTrue(f.in.getBlockState(table)==state,"never from under somebody up on it: "+f.in.getBlockState(table));
+            // Down off it, well away, and he puts it aside.
+            body.moveTo(start.x,start.y,start.z+3,0,0);
+            ticks(HallWalkers.STUCK+20);
+            h.assertTrue(f.in.isEmptyBlock(table),"with nobody on it, he puts it aside: "+f.in.getBlockState(table));
+            body.discard();HallWalkers.clearAll();a.discard();
+        }));
+    }
+    @AfterBatch(batch="hall_walkers_shove_top") public static void done9(ServerLevel l){close();}
     /** A cell a body could stand in: nothing at its feet or head, on a floor. */
     private static boolean open(LiteraryTests.Fixture f,BlockPos at){
         return f.in.isEmptyBlock(at)&&f.in.isEmptyBlock(at.above())&&f.in.getBlockState(at.below()).isFaceSturdy(f.in,at.below(),net.minecraft.core.Direction.UP);

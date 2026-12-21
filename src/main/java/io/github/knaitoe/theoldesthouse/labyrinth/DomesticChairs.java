@@ -8,6 +8,7 @@ import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.*;
@@ -169,7 +170,7 @@ public final class DomesticChairs {
     static @Nullable BlockPos shove(ServerLevel l,LivingEntity walker,BlockPos at,Direction ahead){
         var s=l.getBlockState(at);var place=HouseHands.plain(l,at);
         if(!movable(s)||place==null||home(l.getServer(),at)||TraceRooms.seated(l,at)||!headroom(l,at.above())
-                ||!l.getEntitiesOfClass(LivingEntity.class,new AABB(at),e->e!=walker&&e.isAlive()&&!e.isSpectator()&&!(e instanceof ArmorStand)).isEmpty())return null;
+                ||somebody(l,at,walker))return null;
         int y=at.getY();Predicate<BlockPos> in=q->q.getY()==y&&HouseHands.plain(l,q)==place;
         for(var d:new Direction[]{ahead.getClockWise(),ahead.getCounterClockWise(),ahead}){
             var to=at.relative(d);
@@ -220,11 +221,18 @@ public final class DomesticChairs {
      */
     private static boolean inTheWay(ServerLevel l,BlockPos at,BlockState s,ServerPlayer p){
         var cell=new AABB(at);
-        if(!l.getEntitiesOfClass(LivingEntity.class,cell,e->e!=p&&e.isAlive()&&!e.isSpectator()&&!(e instanceof ArmorStand)).isEmpty())return true;
+        if(somebody(l,at,p))return true;
         var body=p.getBoundingBox();if(!body.intersects(cell.expandTowards(0,.01,0)))return false;
         for(var box:s.getCollisionShape(l,at).toAabbs()){var b=box.move(at);
             if(b.minX+1e-3<body.maxX&&b.maxX-1e-3>body.minX&&b.minZ+1e-3<body.maxZ&&b.maxZ-1e-3>body.minZ)return true;}
         return false;
+    }
+    /**
+     * Anybody but this one in a piece's cell, or up on it: a body standing on a table's top has its feet on the top of the cell and
+     * no lower, so the cell is reached a hair above its top (0.4.824's review).
+     */
+    private static boolean somebody(ServerLevel l,BlockPos at,@Nullable Entity except){
+        return !l.getEntitiesOfClass(LivingEntity.class,new AABB(at).expandTowards(0,.01,0),e->e!=except&&e.isAlive()&&!e.isSpectator()&&!(e instanceof ArmorStand)).isEmpty();
     }
     private static boolean open(ServerLevel l,BlockPos at){return l.hasChunkAt(at)&&l.getBlockState(at).getCollisionShape(l,at).isEmpty();}
     /** A cell a piece may stand under or be moved under: air, or a hall's coats on the wall, which nothing walks into. */

@@ -225,6 +225,36 @@ public final class HouseHandsTests {
     }
     @AfterBatch(batch="house_hands_pressed") public static void done2(ServerLevel l){close();}
 
+    /**
+     * Somebody standing up on a table has their feet on its top, which is the top of its cell, and no lower: still, they are on it.
+     * A hand on the table never takes it out from under them, crouched or standing (0.4.824's review).
+     */
+    @GameTest(template="empty",batch="house_hands_on_top",timeoutTicks=300)
+    public static void aTableSomebodyStandsUpOnStaysUnderThem(GameTestHelper h){
+        var f=fixture(h);var b=f.base(HALL);
+        hold(h,f,()->{
+            ground(f,-7,-1,-15,-5,cells(-6,-2,-14,-6));
+            var table=b.offset(-4,0,-10);
+            f.in.setBlock(table,HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.FORMICA_TABLE,Direction.NORTH),3);
+            for(var q:new BlockPos[]{table,table.north(),table.south()})h.assertTrue(!HouseHands.kept(f.in,q),"open floor is not kept: "+q);
+            var p=reader(h,f,"top_reader",-3.5,-8.5);var peer=reader(h,f,"top_peer",-5.5,-13.5);
+            peer.teleportTo(f.in,table.getX()+.5,table.getY()+1,table.getZ()+.5,0,0);peer.setDeltaMovement(Vec3.ZERO);peer.setOnGround(true);
+            h.assertTrue(!peer.getBoundingBox().intersects(new AABB(table)),"their feet rest on the table's top, the top of its cell");
+            NativeTestPlayers.messages(p);
+            hand(p,table,Direction.SOUTH,.95,true);
+            h.assertTrue(FurnitureCheck.table(f.in.getBlockState(table))&&f.in.isEmptyBlock(table.north()),"a table somebody stands up on is not pushed out from under them");
+            h.assertTrue(NativeTestPlayers.messages(p).contains(DomesticChairs.IN_THE_WAY),"and the reader is told something is in the way");
+            stand(f,p,-3.5,-7.5);
+            hand(p,table,Direction.SOUTH,.95,false);
+            h.assertTrue(FurnitureCheck.table(f.in.getBlockState(table))&&f.in.isEmptyBlock(table.south()),"nor dragged out from under them");
+            // Down off it, the table moves.
+            stand(f,peer,-5.5,-13.5);
+            hand(p,table,Direction.SOUTH,.95,false);
+            h.assertTrue(f.in.isEmptyBlock(table)&&FurnitureCheck.table(f.in.getBlockState(table.south())),"with nobody on it, a hand brings it closer");
+        });
+    }
+    @AfterBatch(batch="house_hands_on_top") public static void done3(ServerLevel l){close();}
+
     private static final class FurnitureCheck{
         static boolean table(BlockState s){return s.getBlock() instanceof HouseholdFurnitureBlock&&s.getValue(HouseholdFurnitureBlock.KIND)==HouseholdFurnitureBlock.Kind.FORMICA_TABLE;}
     }
