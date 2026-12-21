@@ -112,8 +112,10 @@ public final class LastSwimmerTests {
                 // With the hall dark, the covered pool is still lit from underneath: the cover, and the air over it where a foot stands.
                 int out=LastSwimmer.lightsOut(b);h.assertTrue(out==SwimmerSite.LAMPS.size()-2,"every lamp off but the two by the fire door: "+out);
                 for(int i=0;i<SwimmerSite.LAMPS.size();i++){var lamp=SwimmerSite.LAMPS.get(i);
-                    h.assertTrue(l.getBlockState(b.offset(lamp)).getValue(SwimmerBlock.STAGE)==(i<out?1:0)&&l.getBlockState(b.offset(SwimmerSite.thrown(lamp))).is(Blocks.LIGHT)==(i>=out),"each lamp off with its light, but the last two: "+i+" "+l.getBlockState(b.offset(lamp))+" "+l.getBlockState(b.offset(SwimmerSite.thrown(lamp))));}
-                int strap=l.getBrightness(LightLayer.BLOCK,b.offset(9,0,-12)),door=l.getBrightness(LightLayer.BLOCK,b.offset(-11,0,-12));
+                    h.assertTrue(l.getBlockState(b.offset(lamp)).getValue(SwimmerBlock.STAGE)==(i<out?1:0)&&l.getBlockState(b.offset(SwimmerSite.thrown(lamp))).is(Blocks.LIGHT)==(i>=out),"each lamp off with its light, but the last two: "+i+" "+l.getBlockState(b.offset(lamp))+" "+l.getBlockState(b.offset(SwimmerSite.thrown(lamp))));}})
+            // The game takes a lamp's light away on a thread of its own, after its block (run 2293).
+            .thenWaitUntil(()->{
+                int strap=NativeTestChunks.settledLight(l,LightLayer.BLOCK,b.offset(9,0,-12)),door=l.getBrightness(LightLayer.BLOCK,b.offset(-11,0,-12));
                 h.assertTrue(strap<=7&&door>=12,"dark at the strap, where the last bank was; lit by the fire door: "+strap+" "+door);
                 int low=15,over=15;for(int x=SwimmerSite.POOL_X0;x<=SwimmerSite.POOL_X1;x++)for(int z=SwimmerSite.POOL_NORTH;z<=SwimmerSite.POOL_SOUTH;z++){low=Math.min(low,l.getBrightness(LightLayer.BLOCK,b.offset(x,SwimmerSite.SURFACE,z)));over=Math.min(over,l.getBrightness(LightLayer.BLOCK,b.offset(x,SwimmerSite.SURFACE+1,z)));}
                 int corner=l.getBrightness(LightLayer.BLOCK,b.offset(-13,0,-43));

@@ -226,7 +226,12 @@ public final class WaxworksTests {
             h.assertTrue(at!=null&&l.getBlockState(at).is(net.minecraft.world.level.block.Blocks.LIGHT)&&at.getX()-b.getX()>=-12&&at.getX()-b.getX()<=-10,"held, it lights where it points: "+(at==null?null:at.subtract(b))+" from "+p.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(b))+" yaw "+p.getYRot()+" pitch "+p.getXRot());
             pocket(p);
         }).thenIdle(4).thenExecute(()->{
-            h.assertTrue(WaxNight.beamOf(p.getUUID())==null&&l.getBrightness(LightLayer.BLOCK,b.offset(-12,1,-27))<5,"put away, the light goes out");
+            h.assertTrue(WaxNight.beamOf(p.getUUID())==null,"put away, it lights nothing");
+        }).thenWaitUntil(()->{
+            // The game takes the light away on a thread of its own, after the block (run 2293).
+            int lit=NativeTestChunks.settledLight(l,LightLayer.BLOCK,b.offset(-12,1,-27));
+            h.assertTrue(lit<5,"put away, the light goes out: "+lit);
+        }).thenExecute(()->{
             // Looked at straight, a statesman keeps his head where it was set.
             var lapel=Waxworks.find(l,b,LAPEL);aim(p,l,b,-6.5,-27.5,lapel.getEyePosition(),0);
         }).thenIdle(40).thenExecute(()->{

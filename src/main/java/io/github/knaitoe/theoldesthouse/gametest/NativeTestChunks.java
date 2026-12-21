@@ -82,13 +82,24 @@ final class NativeTestChunks implements AutoCloseable {
     static int blockLight(ServerLevel level, net.minecraft.core.BlockPos at, int want) {
         int lit = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at);
         if (lit >= want) return lit;
+        return settledLight(level, net.minecraft.world.level.LightLayer.BLOCK, at);
+    }
+
+    /**
+     * The light at a place once the light thread has done what has been asked of it there, for a case that reads a light
+     * just changed, on or off, in a wait-until. A light taken away is still read where it was until that thread has run, and
+     * a fixed wait of ticks can be gone in a few milliseconds: in run 2293 the flashlight put away four ticks before was
+     * still read where it had pointed. This waits as {@link #blockLight} does, for at most a quarter of a second a look, and
+     * the case looks again on the next tick if the thread is slower than that. This is pacing for the test host only.
+     */
+    static int settledLight(ServerLevel level, net.minecraft.world.level.LightLayer layer, net.minecraft.core.BlockPos at) {
         var chunks = level.getChunkSource();
         var done = chunks.getLightEngine().waitForPendingTasks(at.getX() >> 4, at.getZ() >> 4);
         long until = System.nanoTime() + 250_000_000L;
         // The chunk source's own tasks are what ask the light thread to run; a bare wait here would wait for nothing.
         while (!done.isDone() && System.nanoTime() < until)
             if (!chunks.pollTask()) java.util.concurrent.locks.LockSupport.parkNanos(200_000L);
-        return level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at);
+        return level.getBrightness(layer, at);
     }
 
     /** Whether every leased chunk has been promoted to ticking: generated, post-processed and its scheduled fluids settled in. */
