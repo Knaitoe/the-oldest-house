@@ -489,7 +489,10 @@ public final class FallowStrike {
 
     // ------------------------------------------------------------------------------------------------ for tests
     static @Nullable State state(BlockPos b){var s=Fallow.afternoon(b);return s==null?null:s.strike;}
-    /** The man gone a while since: the tone comes on the next tick. */
+    /**
+     * The man gone a while since: the tone comes on the next tick. An afternoon not yet AFTER_MAN ticks old has had no while since, so
+     * he counts as gone just now, and the tone comes AFTER_MAN ticks from now instead.
+     */
     public static void begin(BlockPos b){var s=Fallow.afternoon(b);if(s==null)return;s.stranger=Fallow.GONE;s.strike.goneAt=s.tick-AFTER_MAN;}
     /** The clock set on to this many ticks since the tone, as if that much had gone by. */
     public static void skip(BlockPos b,int since){var s=Fallow.afternoon(b);if(s!=null&&s.strike.toneAt>=0)s.tick=Math.max(s.tick,s.strike.toneAt+since);}

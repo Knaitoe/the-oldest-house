@@ -44,6 +44,17 @@ public final class FallowTests {
     private static boolean fitting(ServerLevel l,BlockPos b,BlockPos at,FallowBlock.Kind kind){return FallowBlock.is(l.getBlockState(b.offset(at)),kind);}
     private static int stage(ServerLevel l,BlockPos b,BlockPos at){return l.getBlockState(b.offset(at)).getValue(FallowBlock.STAGE);}
     private static boolean rubble(ServerLevel l,BlockPos b,BlockPos at,int stage){var s=l.getBlockState(b.offset(at));return FallowBlock.is(s,FallowBlock.Kind.RUBBLE)&&s.getValue(FallowBlock.STAGE)==stage;}
+    /**
+     * Who of the five is not there yet ("" once all are, "no afternoon" before it starts). The strike sends all five off at once, and
+     * nobody sent off is made again, so a case starts it only once every one of them is there. They stand in three chunks, and each
+     * chunk loads its people in its own time: in a busy run Harlan's came in after the call to the cellar, and he never ran to the doors.
+     */
+    private static String notYet(ServerLevel l,BlockPos b){
+        if(Fallow.afternoon(b)==null)return "no afternoon";
+        var out=new StringBuilder();
+        for(int who=0;who<Fallow.PEOPLE;who++)if(Fallow.find(l,b,who)==null)out.append(out.isEmpty()?"":" ").append(who);
+        return out.toString();
+    }
     private static List<String> told(ServerPlayer p){
         NativeTestPlayers.flush(p);
         var out=new ArrayList<String>();
@@ -546,7 +557,7 @@ public final class FallowTests {
             f.look(p,b.offset(0,1,20));f.look(q,b.offset(0,1,20));
             // The way each came in, for the House to take them back by after the light: south of the station, past its scene.
             for(var r:new ServerPlayer[]{p,q})f.data().pushReturn(r.getUUID(),new LabyrinthData.Waypoint(l.dimension(),Vec3.atBottomCenterOf(b.offset(0,0,24)),0F,false));
-        }).thenWaitUntil(()->h.assertTrue(Fallow.afternoon(b)!=null&&Fallow.find(l,b,Fallow.GIRL)!=null&&Fallow.find(l,b,Fallow.WOMAN)!=null,"the afternoon is on"))
+        }).thenWaitUntil(()->{var gone=notYet(l,b);h.assertTrue(gone.isEmpty(),"the afternoon is on, all five there; not yet: "+gone);})
         .thenExecute(()->{
             l.setBlock(b.offset(Fallow.BEAN_AT),FallowBlock.of(FallowBlock.Kind.BEAN,Direction.WEST,0),3);
             told(p);FallowStrike.begin(b);
@@ -661,7 +672,7 @@ public final class FallowTests {
             for(var x:new ServerPlayer[]{p,q,r})f.data().pushReturn(x.getUUID(),new LabyrinthData.Waypoint(l.dimension(),Vec3.atBottomCenterOf(b.offset(0,0,24)),0F,false));
             // The House has read one of the two below as having somebody to get back to; the other it has not read.
             HouseRead.signal(q,HouseRead.Trait.HOME,"HAVEN",false);HouseRead.signal(q,HouseRead.Trait.HOME,"HAVEN",true);
-        }).thenWaitUntil(()->h.assertTrue(Fallow.afternoon(b)!=null&&Fallow.find(l,b,Fallow.GIRL)!=null&&Fallow.find(l,b,Fallow.DRIVER)!=null&&Fallow.find(l,b,Fallow.MAN)!=null,"the afternoon is on"))
+        }).thenWaitUntil(()->{var gone=notYet(l,b);h.assertTrue(gone.isEmpty(),"the afternoon is on, all five there; not yet: "+gone);})
         .thenExecute(()->{l.setBlock(b.offset(Fallow.BEAN_AT),FallowBlock.of(FallowBlock.Kind.BEAN,Direction.WEST,0),3);FallowStrike.begin(b);})
         .thenWaitUntil(()->h.assertTrue(FallowStrike.since(b)>=1,"the tone comes on"))
         .thenExecute(()->FallowStrike.skip(b,FallowStrike.GO-1))
@@ -799,7 +810,7 @@ public final class FallowTests {
         h.startSequence().thenIdle(5).thenExecute(()->{
             f.at(q,P,2.5,0,-2.5);
             f.data().pushReturn(q.getUUID(),new LabyrinthData.Waypoint(l.dimension(),Vec3.atBottomCenterOf(b.offset(0,0,24)),0F,false));
-        }).thenWaitUntil(()->h.assertTrue(Fallow.afternoon(b)!=null&&Fallow.find(l,b,Fallow.DRIVER)!=null,"the afternoon is on"))
+        }).thenWaitUntil(()->{var gone=notYet(l,b);h.assertTrue(gone.isEmpty(),"the afternoon is on, all five there; not yet: "+gone);})
         .thenExecute(()->{
             // The way on is put in by OnwardDoors' own tick once nobody can see the doorway, which may be before or after the light
             // (run 1711's local check raced it); it is put in here, so that the burn is shown to leave a door that stands.
@@ -908,7 +919,7 @@ public final class FallowTests {
         var seq=h.startSequence().thenIdle(5).thenExecute(()->{
             f.at(p,P,3.5,0,-2.5);f.at(q,P,2.5,0,-2.5);
             for(var x:new ServerPlayer[]{p,q})f.data().pushReturn(x.getUUID(),new LabyrinthData.Waypoint(l.dimension(),Vec3.atBottomCenterOf(b.offset(0,0,24)),0F,false));
-        }).thenWaitUntil(()->h.assertTrue(Fallow.afternoon(b)!=null&&Fallow.find(l,b,Fallow.GIRL)!=null&&Fallow.find(l,b,Fallow.DRIVER)!=null,"the afternoon is on"))
+        }).thenWaitUntil(()->{var gone=notYet(l,b);h.assertTrue(gone.isEmpty(),"the afternoon is on, all five there; not yet: "+gone);})
         .thenExecute(()->{l.setBlock(b.offset(Fallow.BEAN_AT),FallowBlock.of(FallowBlock.Kind.BEAN,Direction.WEST,0),3);FallowStrike.begin(b);})
         .thenWaitUntil(()->h.assertTrue(FallowStrike.since(b)>=1,"the tone comes on"))
         .thenExecute(()->FallowStrike.skip(b,FallowStrike.GO-1))
@@ -1041,7 +1052,7 @@ public final class FallowTests {
         var door=new BlockPos(FallowSite.WELL_E,0,FallowSite.WELL_S);var step=new BlockPos(-14,-2,-10);
         return h.startSequence().thenIdle(5).thenExecute(()->{
             for(int i=0;i<readers.length;i++){f.at(readers[i],P,2.5+i,0,-2.5);f.data().pushReturn(readers[i].getUUID(),new LabyrinthData.Waypoint(l.dimension(),Vec3.atBottomCenterOf(b.offset(0,0,24)),0F,false));}
-        }).thenWaitUntil(()->h.assertTrue(Fallow.afternoon(b)!=null&&Fallow.find(l,b,Fallow.GIRL)!=null&&Fallow.find(l,b,Fallow.DRIVER)!=null,"the afternoon is on"))
+        }).thenWaitUntil(()->{var gone=notYet(l,b);h.assertTrue(gone.isEmpty(),"the afternoon is on, all five there; not yet: "+gone);})
         .thenExecute(()->{l.setBlock(b.offset(Fallow.BEAN_AT),FallowBlock.of(FallowBlock.Kind.BEAN,Direction.WEST,0),3);FallowStrike.begin(b);})
         .thenWaitUntil(()->h.assertTrue(FallowStrike.since(b)>=1,"the tone comes on"))
         .thenExecute(()->FallowStrike.skip(b,FallowStrike.GO-1))

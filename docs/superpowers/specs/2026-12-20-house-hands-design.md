@@ -102,7 +102,8 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
 | `389908938` | This page, for run 2293 | `docs/` |
 | `3caddea25` | The Johnny cases of the cast checks begin their round once he is in his place (2.1) | `gametest/CastConductTests` |
 | `94da93607` | This page, for run 2295 | `docs/` |
-| the commit after it | This page, for run 2296 and main | `docs/` |
+| `82072d65a` | This page, for run 2296 and main | `docs/` |
+| the commit after it | **The Fallow strike cases start the strike once all five people are there** (2.1), and this page, for runs 2298 and 2299 | `gametest/FallowTests`, `labyrinth/FallowStrike`, `docs/` |
 
 ### 2.1 Checks, as they really stand
 
@@ -122,7 +123,16 @@ reader's gender, a color or an age (account lines: first person, past tense, sam
   off the disk. `3caddea25` has the Johnny cases begin their round once he is in his place; holding the last place's
   entities back until 150 ticks in failed the herd case before the change, on the same fault at the same spot, and
   passed it after. Run 2296, at `94da93607`, passed all 36 jobs, and main was moved forward to it on December 21, with
-  no force.
+  no force. Run 2298, at `82072d65a` (this page only), passed all 36 jobs, and main was moved forward to it as well.
+  Main's own run 2299, at the same commit, failed one case outside the work: in the Fallow four minutes case, Harlan
+  never ran to the cellar doors. The strike sends all five people off at once, and nobody it has sent off is made
+  again. The case started the strike once Opal and Faye were there, but the five stand in three chunks, and each chunk
+  loads its people in its own time. Harlan's chunk, the one the readers stand in, loaded his after the call to the
+  cellar, so he was never made. Run 2298 passed the same case at the same commit. The commit after `82072d65a` has every
+  Fallow strike case start the strike only once all five are there. Holding back Harlan's chunk's people until 700
+  ticks in failed the case before the change, on the same check with the same state, and passed it after. That commit
+  also corrects what the strike's test hook says: early in an afternoon, the tone comes 300 ticks later, not on the
+  next tick.
 - **The review's fixes** (`0a6e8d9f5`). The nine cases written for them were run before the fixes: eight failed, each on
   the fault it was written for, and the ninth (the table got under by its apron, as a hand really lands) passed, as it
   should. After the fixes all nine passed, and so did the wide list of 47 cases with the six new ones.
@@ -810,7 +820,9 @@ takes every mailbox click with no place test.
    Done: CI on the head. Run 2291, at `2a8b2b974`, passed all 36 jobs, and main was moved forward to it. Runs 2293 and
    2295 each failed one check that went on before the test host had finished its own work (the light, then loading a
    place from disk); both checks are fixed, and run 2296, at `94da93607`, passed all 36 jobs, and main was moved
-   forward to it (2.1).
+   forward to it (2.1). Run 2298, at `82072d65a`, passed all 36 jobs, and main was moved forward to it; main's own run
+   2299 there failed the Fallow four minutes case, whose strike started before Harlan's chunk had loaded him. That
+   start is fixed in every Fallow strike case (2.1), and main moves forward again only on a green run.
 3. Done: the version. `mod_version` is 0.4.824, released on the owner's word (7.5).
 4. Open: nothing built waits on anything. The lines known to one reader are not wanted (7.5); the proposal for what else
    drawers hold waits on the owner (7.5). Reading stories 75 to 111 is needed only if more abilities are ever wanted.
