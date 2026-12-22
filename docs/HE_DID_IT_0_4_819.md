@@ -40,7 +40,8 @@ In order (`HeDidIt.evening`):
 
 Bea asks each sitter five things over the evening, by name: pudding before supper, no bath, the landing light left on, staying up
 past eight, one more story. A sitter answers by saying yes or no in chat near her (the message goes to her, not to the server), or
-with a hand on her (yes) or a crouched hand on her (no). After twenty seconds the request lapses and counts as neither.
+with a hand on her (yes) or a crouched hand on her (no). A line that says anything else as well ("ok i'm going to the cellar") is for
+the other sitters and goes to them. After twenty seconds the request lapses and counts as neither.
 
 Each refusal earns the next nuisance, once, and it waits until that sitter is next alone: the chore undone; things taken and moved;
 the door shut and bolted on them; their figure scribbled over on the fridge drawing.

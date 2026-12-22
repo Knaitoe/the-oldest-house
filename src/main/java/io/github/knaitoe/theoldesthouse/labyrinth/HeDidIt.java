@@ -311,14 +311,17 @@ public final class HeDidIt {
         var b=base(p);var bea=b==null?null:bea(p.serverLevel(),b);if(bea==null)return false;
         double d=bea.distanceTo(p);return d<=HEARS||d<=HEARS_SEEN&&p.hasLineOfSight(bea);
     }
+    private static final java.util.Set<String> YES=java.util.Set.of("yes","yeah","yep","yup","ok","okay","sure","fine","alright","y"),NO=java.util.Set.of("no","nope","nah","n","never"),
+        /** 0.4.826: what else there is in an answer to her. Any other word, and the line was for somebody else in the house: it goes to them, whatever it began with. */
+        TO_HER=java.util.Set.of(("please thanks thank you bea honey sweetie kiddo dear love go ahead on then of course can may it is its thats that all right just this once one more tonight now not way sorry yet i said "
+            +"story dessert first before after supper dinner bath time light stay up bed bedtime eight late leave will do dont cant have need a only but eat your tomorrow").split(" "));
     /** A sitter's words in chat near her, while she waits for an answer. True when it answered her. */
     public static boolean heard(ServerPlayer p,CompoundTag own,String text){
         if(!pending(own))return false;
-        var t=text.toLowerCase(Locale.ROOT).replaceAll("[^a-z ]"," ").trim();
-        if(t.isEmpty())return false;var first=t.split("\\s+")[0];
-        boolean yes=List.of("yes","yeah","yep","yup","ok","okay","sure","fine","alright","y").contains(first)||t.startsWith("of course");
-        boolean no=List.of("no","nope","nah","n","never").contains(first);
-        if(yes==no||!near(p))return false;
+        var t=text.toLowerCase(Locale.ROOT).replaceAll("['\u2019]","").replaceAll("[^a-z]+"," ").trim();
+        var words=List.of(t.split(" "));
+        boolean yes=YES.contains(words.get(0))||t.startsWith("of course")||t.startsWith("all right"),no=NO.contains(words.get(0));
+        if(yes==no||!words.stream().allMatch(x->YES.contains(x)||NO.contains(x)||TO_HER.contains(x))||!near(p))return false;
         note(p,"You tell her "+(yes?"yes.":"no."));
         return answer(p,own,yes);
     }

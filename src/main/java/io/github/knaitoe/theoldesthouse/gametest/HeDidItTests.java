@@ -475,4 +475,19 @@ public final class HeDidItTests {
             .thenExecute(()->{var told=NativeTestPlayers.messages(p[0]);h.assertTrue(HeDidIt.beat(HeDidIt.house(p[0]))==HeDidIt.BEDTIME,"the game is over");
                 h.assertTrue(told.stream().anyMatch(m->m.startsWith("Bea: ")&&m.contains("Bedtime"))&&told.stream().noneMatch(m->m.contains("You found him")),"bedtime, and nobody found: "+told);}));
     }
+
+    @AfterBatch(batch="he_did_it_talk") public static void doneTalk(ServerLevel l){close();}
+    private static boolean kept(ServerPlayer p,String line){var e=new net.neoforged.neoforge.event.ServerChatEvent(p,line,net.minecraft.network.chat.Component.literal(line));net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(e);return e.isCanceled();}
+    /** Beside her while she waits for an answer: a sentence to a friend goes to the friend, whatever word it opens with; an answer goes to her. */
+    @GameTest(template="empty",batch="he_did_it_talk",timeoutTicks=2000)
+    public static void aSentenceToAFriendIsNotAnAnswer(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{var p=f.player("Sam",P);f.at(p,P,-5.5,0,-3.5);
+            java.util.function.Consumer<Integer> wants=req->HeDidIt.edit(p,o->{o.putInt("Req",req+1);o.putInt("ReqFor",300);});wants.accept(HeDidIt.PUDDING);
+            for(var line:List.of("ok i'm going to the cellar","no wait, come here","yeah she's in the kitchen","sure, where are you?","never mind","fine I'll do the dishes"))
+                h.assertTrue(!kept(p,line)&&f.own(p,P).getInt("Req")>0&&f.own(p,P).getInt("Yes")+f.own(p,P).getInt("No")==0,"said to the others, not to her: "+line);
+            h.assertTrue(kept(p,"no")&&f.own(p,P).getInt("No")==1,"a no is hers");
+            int yes=0;for(var line:List.of("Yes!","ok","Yes, go on then","of course you can, Bea","all right, just this once")){wants.accept(HeDidIt.LATE);h.assertTrue(kept(p,line)&&f.own(p,P).getInt("Yes")==++yes,"a yes is hers: "+line);}
+            int no=1;for(var line:List.of("No.","nope","no, sorry Bea","no, not before supper")){wants.accept(HeDidIt.LATE);h.assertTrue(kept(p,line)&&f.own(p,P).getInt("No")==++no,"and a no: "+line);}}));
+    }
 }
