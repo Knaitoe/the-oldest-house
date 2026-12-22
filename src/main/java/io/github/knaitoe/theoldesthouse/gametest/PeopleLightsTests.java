@@ -546,4 +546,22 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_restart") public static void restartDone(ServerLevel l){close();}
+
+    /** Quit inside and back in after the house has been reset: nothing of the evening before is in the record of this one. */
+    @GameTest(template="empty",batch="people_relog",timeoutTicks=6000)
+    public static void aReaderWhoComesBackStartsTheirRecordAgain(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={f.player("people_relog",P)};var b=f.base(P);var l=f.level(P);
+        walkIn(h,f,p[0])
+            .thenExecute(()->{PeopleLights.advance(l,b,PeopleLights.MORNING_AFTER);at(f,p[0],-3.5,3,-7.5,0,0);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p[0],P).getInt("GotUpAfter")>=0,"down the stair, and the seconds counted"))
+            .thenExecute(()->{PeopleLights.advance(l,b,PeopleLights.FIRST_DAY);at(f,p[0],-3.5,3,-7.5,270,25);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p[0],P).getBoolean("LookedOverTheRail"),"a look down the well"))
+            .thenExecute(()->{at(f,p[0],3.5,0,-13.5,0,0);NativeTestPlayers.remove(p[0]);f.players.remove(p[0]);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==-1,"the house resets with nobody in it"))
+            .thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"people_relog",p[0].getUUID());f.players.add(p[0]);h.assertTrue(p[0].level()==l,"back in the house");})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.PROLOGUE,"the evening begins again")).thenIdle(5)
+            .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getInt("GotUpAfter")==-1&&!own.getBoolean("LookedOverTheRail"),"nothing counted yet this evening: "+own);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_relog") public static void relogDone(ServerLevel l){close();}
 }

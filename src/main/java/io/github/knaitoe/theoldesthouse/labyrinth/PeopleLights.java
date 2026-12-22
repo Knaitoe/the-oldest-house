@@ -404,7 +404,8 @@ public final class PeopleLights {
             if(e==null){if(done||!RoomActors.ready(p.serverLevel(),lot(b)))continue;e=new Evening(b);HOUSES.put(b.asLong(),e);}
             if(!done&&!e.order.contains(p.getUUID())){e.order.add(p.getUUID());fresh(p);}
             if(seen.add(b.asLong()))step(p.serverLevel(),e);
-            reader(p,b,own,e);
+            // 0.4.826: their record as it is now. The copy read above still held the evening before, and was written back over the clean one.
+            reader(p,b,own(p),e);
         }
         // Mark gone from the house for five seconds: the next reader in is Mark from here. The house does not announce it.
         for(var e:HOUSES.values()){if(e.mark==null||!seen.contains(e.base.asLong()))continue;var l=server.getLevel(NovelRooms.dimension(PLACE));if(l==null)continue;
