@@ -341,7 +341,7 @@ public final class WitnessTests {
         if(returnTicket!=null&&level.getServer().getLevel(HouseDimensions.INTERIOR)!=null){level.getServer().getLevel(HouseDimensions.INTERIOR).getChunkSource().removeRegionTicket(net.minecraft.server.level.TicketType.PORTAL,new net.minecraft.world.level.ChunkPos(returnTicket),3,returnTicket);returnTicket=null;}
         if(returnPlayer!=null){level.getServer().getPlayerList().remove(returnPlayer);returnPlayer=null;}
         if(returnFixture!=null){returnFixture.close();returnFixture=null;}}
-    @GameTest(template="empty",batch="witness_return") public static void releaseReturnsTheRealWeaponAndKeepsTheDayAndHouse(GameTestHelper helper){
+    @GameTest(template="empty",batch="witness_return",timeoutTicks=2400) public static void releaseReturnsTheRealWeaponAndKeepsTheDayAndHouse(GameTestHelper helper){
         var server=helper.getLevel().getServer();var level=HouseTestLevel.get(server);BlockPos origin=new BlockPos(4700,80,4700);
         returnFixture=new Fixture(server,origin);BlockPos at=FinaleArchitecture.cell(origin).north(3);level.getChunkAt(at);
         returnTicket=at;level.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.PORTAL,new net.minecraft.world.level.ChunkPos(at),3,at);
@@ -355,7 +355,7 @@ public final class WitnessTests {
         for(int i=1;i<player.getInventory().items.size();i++)player.getInventory().setItem(i,new ItemStack(Items.COBBLESTONE,64));
         CompoundTag record=new CompoundTag();record.putString("Phase",FinaleProgress.Phase.HOMEWARD.name());record.putUUID("LaidDown",item.getUUID());record.putLong("LaidAt",at.asLong());
         FinaleProgress.save(server,player.getUUID(),record);
-        helper.runAfterDelay(40,()->{
+        SceneReady.when(helper,()->level.getEntity(item.getUUID())==null?"the weapon laid down there":null,2,2000,()->{
             helper.assertTrue(!WitnessEnding.returnWeapon(player,record)&&record.hasUUID("LaidDown")&&!item.isRemoved(),"a full inventory cannot discard or abandon the original weapon");
             player.getInventory().setItem(35,ItemStack.EMPTY);
             long day=server.overworld().getDayTime();WitnessEnding.finish(player,origin,record);
@@ -388,7 +388,7 @@ public final class WitnessTests {
         REVIEW_CLEANUP.add(item::discard);return item;
     }
     /** Another reader's escape takes the House down while this one is still climbing home from their own release. */
-    @GameTest(template="empty",batch="finale_review") public static void aReaderClimbingHomeKeepsTheirEndingWhenAnotherEscapeBringsTheHouseDown(GameTestHelper helper){
+    @GameTest(template="empty",batch="finale_review",timeoutTicks=2400) public static void aReaderClimbingHomeKeepsTheirEndingWhenAnotherEscapeBringsTheHouseDown(GameTestHelper helper){
         var server=helper.getLevel().getServer();var level=HouseTestLevel.get(server);BlockPos origin=new BlockPos(5900,80,5900);
         reviewFixture=new Fixture(server,origin);
         BlockPos at=FinaleArchitecture.cell(origin).north(3),far=at.east(5);hold(level,at);hold(level,far);
@@ -404,7 +404,7 @@ public final class WitnessTests {
         CompoundTag other=new CompoundTag();other.putString("Phase",FinaleProgress.Phase.HOMEWARD.name());other.putUUID("LaidDown",theirsLaid.getUUID());other.putLong("LaidAt",far.asLong());FinaleProgress.save(server,away,other);
         CompoundTag stairs=new CompoundTag();stairs.putString("Phase",FinaleProgress.Phase.STAIRCASE.name());FinaleProgress.save(server,descending,stairs);
         REVIEW_CLEANUP.add(()->server.overworld().getEntitiesOfClass(ItemEntity.class,new AABB(door).inflate(3)).forEach(net.minecraft.world.entity.Entity::discard));
-        helper.runAfterDelay(40,()->{
+        SceneReady.when(helper,()->level.getEntity(mineLaid.getUUID())==null||level.getEntity(theirsLaid.getUUID())==null?"the two weapons laid down there":null,2,2000,()->{
             long now=server.overworld().getGameTime();
             WitnessEnding.completeOnCollapse(server,landing);
             var mineAfter=FinaleProgress.player(server,player.getUUID());var theirsAfter=FinaleProgress.player(server,away);

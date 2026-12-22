@@ -29,7 +29,12 @@ public final class KingTests {
     private KingTests(){}
     private static final LabyrinthPlace P=LabyrinthPlace.SLEEPING_KING;
     private static LiteraryTests.Fixture active;
-    private static LiteraryTests.Fixture place(GameTestHelper h){done();active=new LiteraryTests.Fixture(h);return active;}
+    /** All the country's ground is held: the breath draws only what is there, and the far ranks lie further from the door than a server keeps ground for one reader. */
+    private static LiteraryTests.Fixture place(GameTestHelper h){
+        done();active=new LiteraryTests.Fixture(h);
+        active.chunks.hold(active.level(P),net.minecraft.world.phys.AABB.of(LabyrinthPlaces.placeBounds(active.origin,P)));
+        return active;
+    }
     private static void done(){if(active!=null){active.close();active=null;}}
     private static boolean is(ServerLevel l,BlockPos b,int x,int y,int z,String material){return l.getBlockState(b.offset(x,y,z)).is(KingRegistry.material(material));}
     private static boolean fitting(ServerLevel l,BlockPos b,BlockPos at,KingBlock.Kind kind){return KingBlock.is(l.getBlockState(b.offset(at)),kind);}
