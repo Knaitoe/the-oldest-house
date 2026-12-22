@@ -436,6 +436,8 @@ public final class RepairVisitTests {
     }
 
     @AfterBatch(batch="repair_visit_logged_off") public static void done18(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_looked_out") public static void done19(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_coming_in") public static void done20(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_next_evening") public static void done24(ServerLevel l){close();}
 
     /** What a reader has been shown since the last look, chat and action bar; the held-back packets let out first. */
@@ -454,6 +456,37 @@ public final class RepairVisitTests {
             .thenIdle(5).thenExecute(()->h.assertTrue(LiteraryVignettes.inside(p[0],P),"back where they were, inside it"))
             .thenWaitUntil(()->{h.assertTrue(RepairVisit.world(f.in.getServer()).contains("Base"),"the house goes on round the reader who came back");
                 h.assertTrue(RepairVisit.find(f.level(P),f.base(P))!=null,"the resident in it again");}));
+    }
+
+    /**
+     * 0.4.826. Looking out of the front door after a repair settles nothing for a reader who goes back in: with the water then off at the
+     * main, that is the ending of everyone in the house, but for one who has read their account.
+     */
+    @GameTest(template="empty",batch="repair_visit_looked_out",timeoutTicks=3000)
+    public static void aLookOutOfTheDoorDoesNotSettleTheEnding(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null,null};
+        built(h,f,s->s.thenExecute(()->{for(int i=0;i<3;i++){p[i]=f.player("repair_look_"+i,P);stand(p[i],-2.5+i*.7,0,-11.5);}})
+            .thenIdle(12).thenExecute(()->{stand(p[0],-.5,4,-9.5);h.assertTrue(hand(p[0],RepairSite.TAP),"the tap mended");for(var q:p)stand(q,.5,0,.3);})
+            .thenIdle(3).thenExecute(()->{for(var q:p)h.assertTrue(f.own(q,P).getString("Outcome").equals(RepairVisit.KEPT),"out in the doorway with the water running");
+                stand(p[2],-1.5,0,-2.5);hand(p[2],RepairSite.HALL_STAND);h.assertTrue(f.own(p[2],P).contains("Original_Ending"),"the third reads their account");p[2].closeContainer();
+                // Back in: another repair, and then the real job.
+                stand(p[1],-1.5,4,-6.5);p[1].setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);hand(p[1],RepairSite.SKIRTING);p[1].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.WHITE_WOOL));hand(p[1],RepairSite.SKIRTING);
+                h.assertTrue(world(f).repairs().size()==2,"the pipe wrapped: "+world(f).repairs());
+                stand(p[0],.5,-3,-2.5);for(int i=0;i<RepairVisit.TURNS;i++)hand(p[0],RepairSite.STOPCOCK);h.assertTrue(world(f).off(),"off at the main");
+                for(int i=0;i<2;i++){var own=f.own(p[i],P);var told=text(RepairTexts.account("repair_look_"+i,own));
+                    h.assertTrue(own.getString("Outcome").equals(RepairVisit.TURNED)&&own.getString("Turner").equals("repair_look_0"),"the water went off with them in the house: "+own.getString("Outcome"));
+                    h.assertTrue(own.getList("Repairs",net.minecraft.nbt.Tag.TAG_STRING).size()==2&&!told.contains("with the water still running"),"and the account has the later repair and the stopcock: "+told);}
+                h.assertTrue(f.own(p[2],P).getString("Outcome").equals(RepairVisit.KEPT),"an account that has been read stays as it was read");}));
+    }
+
+    /** 0.4.826. A reader who had been further in on an earlier visit, coming in at the front door with a friend's repair standing, is not leaving. */
+    @GameTest(template="empty",batch="repair_visit_coming_in",timeoutTicks=2000)
+    public static void comingInAtTheFrontDoorIsNotLeaving(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_again",P);p[1]=f.player("repair_again_friend",P);stand(p[0],-2.5,0,-11.5);})
+            .thenIdle(12).thenExecute(()->{h.assertTrue(f.own(p[0],P).getBoolean("In"),"further in than the front room");f.leave(p[0]);stand(p[1],-.5,4,-9.5);h.assertTrue(hand(p[1],RepairSite.TAP),"the friend mends the tap");})
+            .thenIdle(3).thenExecute(()->{f.arrive(p[0],P);stand(p[0],.5,0,.3);})
+            .thenIdle(5).thenExecute(()->h.assertFalse(f.own(p[0],P).getBoolean("Ready"),"in at the door again, with the visit to come")));
     }
 
     /**

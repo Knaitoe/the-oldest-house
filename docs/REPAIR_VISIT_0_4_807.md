@@ -65,7 +65,8 @@ The water is a chain of leaks. It spreads a step every ten seconds where it is.
   water stops everywhere at once. Every reader in the house has the ending `turned_it_off_at_the_main`. Then, overhead, through the
   floor, water patters into a bucket: someone wringing out a towel, twice, and then once more. The standing water dries a cell a second.
 - **Kept mending.** A reader who has been further in than the front room, with a repair made, who goes out of the front door with the
-  water still running has `kept_mending`.
+  water still running has `kept_mending`. Until they have opened the account it can still change: one who turns back in and is there when
+  the water goes off at the main has the stopcock's ending (0.4.826).
 
 ## The account (`RepairTexts.account`)
 

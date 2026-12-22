@@ -156,7 +156,8 @@ public final class RepairVisit {
             else{t.putBoolean(SceneReset.PENDING,true);world(p.server,t);return;}
         }
         t.putLong("Base",b.asLong());t.putInt("Empty",0);
-        if(SceneEvening.begin(p,PLACE,t,own,"Met","Helper","Towel","Spares","Talked","Ate","Wrung","Beats"))depart(p);
+        // 0.4.826: how far in a reader was the last time says nothing of this one, or coming in by the front door is leaving by it (frontDoor).
+        own.remove("In");if(SceneEvening.begin(p,PLACE,t,own,"Met","Helper","Towel","Spares","Talked","Ate","Wrung","Beats"))depart(p);
         ensure(l,b,t);
         if(!own.getBoolean("Met")){
             own.putBoolean("Met",true);
@@ -404,11 +405,11 @@ public final class RepairVisit {
     }
     /** A reader's ending: what the account will tell copied into their own record, and the account made ready. */
     static void finish(ServerPlayer p,CompoundTag t,String outcome){var own=own(p);if(mark(own,t,p,outcome))save(p,own);}
-    /** The same, into a record the caller saves; false when the reader already had their ending. */
+    /** The same, into a record the caller saves; false when the reader already had their ending. 0.4.826: a look out of the front door settles nothing: until the account has been opened it tells what was done after it. */
     static boolean mark(CompoundTag own,CompoundTag t,ServerPlayer p,String outcome){
-        if(own.getBoolean("Ready"))return false;
+        boolean ready=own.getBoolean("Ready");if(ready&&(own.contains(SceneEvening.ACCOUNT)||!own.getString("Outcome").equals(KEPT)))return false;
         own.put("Repairs",t.getList("Repairs",Tag.TAG_STRING).copy());own.putInt("Dinner",dinner(t));own.putString("Turner",t.getString("Turner"));
-        LiteraryVignettes.ready(p,PLACE,own,outcome);return true;
+        if(ready)own.putString("Outcome",outcome);else LiteraryVignettes.ready(p,PLACE,own,outcome);return true;
     }
 
     // ------------------------------------------------------------------------------------------------ the house going on
@@ -517,7 +518,8 @@ public final class RepairVisit {
         if(!door&&(tick%10!=0||!deep(r)))return;
         var own=own(q);
         if(!door){if(!own.getBoolean("In")){own.putBoolean("In",true);save(q,own);}return;}
-        if(own.getBoolean("Ready")||!own.getBoolean("In")||off(t)||t.getList("Repairs",Tag.TAG_STRING).isEmpty())return;
+        if(!own.getBoolean("In")||off(t)||t.getList("Repairs",Tag.TAG_STRING).isEmpty())return;
+        if(own.getBoolean("Ready")&&own.getInt("Dinner")==dinner(t)&&own.getList("Repairs",Tag.TAG_STRING).equals(t.getList("Repairs",Tag.TAG_STRING)))return;
         finish(q,t,KEPT);
     }
     /** In the front doorway at (0, 0, 0), or past it in the House's passage beyond. */
