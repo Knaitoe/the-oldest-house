@@ -125,8 +125,8 @@ public final class PeopleLights {
         final List<UUID> order=new ArrayList<>();int markGone;
         // 0.4.822: who Kelly is this evening (PeopleLightsTexts.PARTNER), settled by Mark's read when the evening starts; the loft's moment between them.
         String partner="woman";boolean loftDone;long loftAt;
-        // 0.4.823: the shower said; the streaks said.
-        boolean hipSaid,streaksSaid;
+        // 0.4.823: the shower said; who has been told of the streaks.
+        boolean hipSaid;final Set<UUID> streaksTold=new HashSet<>();
         // 0.4.826: who was in the house the morning after it was sold, until it is over for them.
         final Set<UUID> leaving=new HashSet<>();
         // 0.4.826: how long somebody has been watching what is about to change, and the middle of the dark it changes in then (unseen).
@@ -570,7 +570,7 @@ public final class PeopleLights {
     static void startRound(ServerLevel l,Evening e){
         var k=actor(l,e.kelly);if(k==null)return;
         k.appearance(LiteraryActor.STRANGER,KELLY_DRAG);place(k,e.base,ISLAND,180);stopWalking(e);
-        e.since=0;e.laps=0;e.gotUp=false;e.streaksSaid=false;e.bitten.clear();e.followed.clear();e.faceUntil=0;e.faceWho=null;
+        e.since=0;e.laps=0;e.gotUp=false;e.streaksTold.clear();e.bitten.clear();e.followed.clear();e.faceUntil=0;e.faceWho=null;
         var m=mark(l,e);e.markWoke=m==null?null:m.position();
     }
     static void firstNight(ServerLevel l,Evening e,@Nullable LiteraryActor k){
@@ -580,7 +580,10 @@ public final class PeopleLights {
         else if(follow(l,e,k,PeopleLightsSite.ROUND,.035)){e.laps++;stopWalking(e);}
         // On the second pass of the newel and after, her thighs leave streaks on the tile.
         boolean bleeding=e.laps>=2||e.laps==1&&e.pathAt>3;
-        if(bleeding)for(var at:PeopleLightsSite.STREAKS)if(PeopleLightsSite.streakStage(l,b,at)==-1&&rel(k.position(),b).distanceTo(at(at))<1.2){PeopleLightsSite.streak(l,b,at,0);if(!e.streaksSaid){e.streaksSaid=true;note(l,e,PeopleLightsTexts.N_STREAKS);}}
+        if(bleeding)for(var at:PeopleLightsSite.STREAKS)if(PeopleLightsSite.streakStage(l,b,at)==-1&&rel(k.position(),b).distanceTo(at(at))<1.2)PeopleLightsSite.streak(l,b,at,0);
+        // 0.4.826: told to each reader as they come upon one. It was told to everybody in the house, in the dark bedroom as well.
+        if(bleeding)for(var r:readers(l,b))if(!e.streaksTold.contains(r.getUUID()))for(var at:PeopleLightsSite.STREAKS)
+            if(PeopleLightsSite.streakStage(l,b,at)>=0&&rel(r.position(),b).distanceTo(at(at))<8&&inSight(r,b,at(at).add(0,.1,0))){e.streaksTold.add(r.getUUID());note(r,PeopleLightsTexts.N_STREAKS);break;}
         for(var r:readers(l,b))if(r.position().distanceTo(k.position())<4){int n=e.followed.merge(r.getUUID(),1,Integer::sum);if(n>=200&&!own(r).getBoolean("FollowedHer"))flag(r,"FollowedHer");}
         var m=mark(l,e);if(m!=null&&!e.gotUp&&e.markWoke!=null&&m.position().distanceTo(e.markWoke)>1.5){e.gotUp=true;flag(m,"GotUpInTheNight");}
         if(e.since>=ROUND_LENGTH){

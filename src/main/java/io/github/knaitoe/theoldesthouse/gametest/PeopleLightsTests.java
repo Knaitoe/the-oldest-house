@@ -866,4 +866,23 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_rug_quit") public static void rugQuitDone(ServerLevel l){close();}
+
+    /** The streaks are told to whoever sees one, not to a reader lying in the dark bedroom; and the bed is on the ground floor. */
+    @GameTest(template="empty",batch="people_streaks",timeoutTicks=8000)
+    public static void theStreaksAreToldToWhoeverSeesThem(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_streaks",P);var q=f.player("people_streaks_friend",P);var b=f.base(P);var l=f.level(P);var his=new Screen(p);var theirs=new Screen(q);boolean[] on={false};
+        h.onEachTick(()->{his.tick();theirs.tick();var k=PeopleLights.kellyActor(l,b);if(on[0]&&k!=null)at(f,q,k.getX()-b.getX(),0,k.getZ()-b.getZ()-2,0,45);});
+        walkIn(h,f,p,q)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.FIRST_NIGHT))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.asleep(p),"wine; bed; dark"))
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(!PeopleLights.asleep(p)&&!PeopleLights.asleep(q)&&k!=null&&k.phase()==PeopleLights.KELLY_DRAG,"woken to the pull from the kitchen");})
+            .thenExecute(()->on[0]=true)
+            .thenWaitUntil(()->h.assertTrue(PeopleLightsSite.streakStage(l,b,PeopleLightsSite.STREAKS.get(0))>=0,"on the second pass her thighs leave streaks: "+PeopleLights.debug(b)))
+            .thenIdle(40)
+            .thenExecute(()->{var streaks=PeopleLightsTexts.as(PeopleLightsTexts.N_STREAKS,"woman");var wrong=new ArrayList<String>();
+                if(his.chat.contains(streaks))wrong.add("in bed: "+streaks);for(var s:his.chat)if(s.contains("up to bed"))wrong.add("into a bed on the ground floor: "+s);if(!theirs.chat.contains(streaks))wrong.add("by the streak, and not told");
+                h.assertTrue(wrong.isEmpty(),"the first night: "+wrong);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_streaks") public static void streaksDone(ServerLevel l){close();}
 }

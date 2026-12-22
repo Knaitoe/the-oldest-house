@@ -68,7 +68,7 @@ public final class PeopleLightsTexts {
     public static final String N_BACK_UP="{She} pulled {herself} back up onto the couch, hauled each leg up after {him}, and unpaused {her} show,";
     public static final String N_NOT_FIRST="and probably not for the first time.";
     public static final String N_RUNNER="I carried it out over my shoulder like a body, and put it in the garage.";
-    public static final String N_WINE="Two glasses of wine at the table, {hers} left half full, and up to bed in the finished house.";
+    public static final String N_WINE="Two glasses of wine at the table, {hers} left half full, and to bed in the finished house.";
     public static final String N_LEFT_SIDE="my left side of the bed, it's not jinxed now.";
     public static final String N_LEFT_SIDE_FULL="I lay down on the left, "+N_LEFT_SIDE;
     public static final String N_STREAKS="On the second pass {her} thighs left streaks on the tile.";
