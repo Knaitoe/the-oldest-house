@@ -5,6 +5,8 @@ import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -38,9 +40,14 @@ public final class HallwayHazards {
     public static int phase(long clock, int bay) { return clock<60L*bay?0:(int)Math.floorMod(clock-60L*bay,PERIOD); }
     public static boolean active(long clock, int bay) { int p=phase(clock,bay); return p>=ACTIVE&&p<CLEAR; }
     public static boolean warning(long clock, int bay) { int p=phase(clock,bay); return p>=WARNING&&p<ACTIVE; }
+    /** The halls with things of their own in them: doors that swing, furniture that floats, and what a reader can take up and must leave there. */
+    private static boolean furnished(LabyrinthPlace place) { return place==LabyrinthPlace.FIRE_DOORS||place==LabyrinthPlace.SUBMERGED_DOORWAY; }
+    /** The furnished halls a reader was in last tick, by server. */
+    private static final Map<MinecraftServer,Map<LabyrinthPlace,BlockPos>> LAST=new WeakHashMap<>();
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) { tick(event.getServer()); }
     public static void tick(MinecraftServer server) {
+        var last=LAST.remove(server);
         var origin=HouseSavedData.get(server).houseOrigin();if(origin==null)return;
         var data=LabyrinthData.get(server);
         var groups=new EnumMap<LabyrinthPlace,List<ServerPlayer>>(LabyrinthPlace.class);
@@ -50,6 +57,11 @@ public final class HallwayHazards {
             if(!HallwayVariants.hazard(place)||!player.level().dimension().equals(NovelRooms.dimension(place))||!LabyrinthBuilder.isPlaceReady(data,place))continue;
             groups.computeIfAbsent(place,p->new ArrayList<>()).add(player);
         }
+        var now=new EnumMap<LabyrinthPlace,BlockPos>(LabyrinthPlace.class);
+        for(var place:groups.keySet())if(furnished(place))now.put(place,LabyrinthPlaces.base(origin,place));
+        if(!now.isEmpty())LAST.put(server,now);
+        // 0.4.826: one tick more, with nobody in it, once a furnished hall's last reader has gone: what is the hall's is taken back from them as it is from anybody.
+        if(last!=null)for(var gone:last.entrySet())if(gone.getValue().equals(LabyrinthPlaces.base(origin,gone.getKey())))groups.putIfAbsent(gone.getKey(),List.of());
         for(var entry:groups.entrySet()) {
             var place=entry.getKey();var base=LabyrinthPlaces.base(origin,place);var level=server.getLevel(NovelRooms.dimension(place));
             if(level==null||base==null)continue;

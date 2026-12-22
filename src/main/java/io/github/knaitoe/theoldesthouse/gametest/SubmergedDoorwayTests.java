@@ -50,6 +50,9 @@ public final class SubmergedDoorwayTests {
         void at(ServerPlayer p,double x,double y,double z){p.teleportTo(level,base.getX()+x,base.getY()+y,base.getZ()+z,180,0);p.hasChangedDimension();p.setDeltaMovement(Vec3.ZERO);}
         /** Out of the hall altogether, as a door takes a reader. */
         void out(ServerPlayer p){var to=h.absolutePos(BlockPos.ZERO);p.teleportTo(h.getLevel(),to.getX()+.5,to.getY()+2,to.getZ()+.5,0,0);p.hasChangedDimension();p.setDeltaMovement(Vec3.ZERO);}
+        /** A right-click on a block of the hall. */
+        void click(ServerPlayer p,BlockPos at){p.gameMode.useItemOn(p,level,p.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(at.getCenter(),net.minecraft.core.Direction.EAST,at,false));}
+        boolean rope(int z){return level.getBlockState(base.offset(-5,1,z)).getValue(net.minecraft.world.level.block.TripWireHookBlock.ATTACHED);}
         /** Every chunk the hall stands on, there with what was saved in it, or every one gone. */
         boolean ground(boolean here){
             var r=P.room();
@@ -370,6 +373,26 @@ public final class SubmergedDoorwayTests {
             .thenSucceed();
     }
     @AfterBatch(batch="sunk_return") public static void returnDone(ServerLevel l){close();}
+
+    /** 0.4.826: a hall is ticked for whoever is in it, so the last reader out was gone before anything looked for them. They leave its ropes on
+     * their hooks like anybody else, and go with the lead that is theirs. */
+    @GameTest(template="empty",batch="sunk_alone",timeoutTicks=2400)
+    public static void aReaderAloneLeavesTheHallsRopesInIt(GameTestHelper h){
+        var f=live(h,174500);var p=new ServerPlayer[1];
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"resident")).thenExecute(()->{
+                f.live();p[0]=f.reader("sunk_alone",-3.5,0,-2.5);p[0].getInventory().add(new ItemStack(Items.LEAD));p[0].getInventory().selected=8;
+                for(int z:SubmergedDoorway.HOOKS)f.click(p[0],f.base.offset(-5,1,z));
+                h.assertTrue(ropes(p[0])==3,"three ropes off their hooks: "+ropes(p[0]));})
+            .thenIdle(3).thenExecute(()->{NativeTestPlayers.messages(p[0]);f.out(p[0]);})
+            .thenIdle(3).thenExecute(()->{
+                int kept=ropes(p[0]),leads=p[0].getInventory().countItem(Items.LEAD)-kept;var said=NativeTestPlayers.messages(p[0]);
+                h.assertTrue(kept==0&&leads==1,"the only reader in the hall goes out of it without its ropes, and with their own lead: ropes "+kept+", leads "+leads);
+                for(int z:SubmergedDoorway.HOOKS)h.assertTrue(f.rope(z),"and each is back on its hook: "+z);
+                h.assertTrue(said.stream().anyMatch(x->x.contains("back on its hook")),"they are told: "+said);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="sunk_alone") public static void aloneDone(ServerLevel l){close();}
+    private static int ropes(ServerPlayer p){int n=0;for(int k=0;k<p.getInventory().getContainerSize();k++){var s=p.getInventory().getItem(k);if(SubmergedDoorway.hallRope(s))n+=s.getCount();}return n;}
 
     /** What the crosshair is on, as the reader's own client works it out (GameRenderer.pick): the nearest block in reach, or something strictly nearer than it. */
     private static HitResult pick(ServerPlayer p){

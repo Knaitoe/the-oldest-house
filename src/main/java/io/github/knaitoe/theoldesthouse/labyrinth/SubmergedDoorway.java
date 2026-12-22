@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import com.mojang.math.Transformation;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import io.github.knaitoe.theoldesthouse.network.HazardViewPayload;
@@ -141,7 +142,7 @@ public final class SubmergedDoorway {
     }
     /** A hook on the ledge: with its rope hanging from it, or bare once the rope is taken. */
     static net.minecraft.world.level.block.state.BlockState hook(boolean rope){return Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING,Direction.EAST).setValue(TripWireHookBlock.ATTACHED,rope);}
-    static void hooks(ServerLevel l,BlockPos b,CompoundTag room){for(int z:HOOKS)l.setBlock(b.offset(-5,1,z),hook(!room.getBoolean("Hook"+z)),3);}
+    static void hooks(ServerLevel l,BlockPos b,CompoundTag room){for(int z:HOOKS){var at=b.offset(-5,1,z);if(Chunks.here(l,at))l.setBlock(at,hook(!room.getBoolean("Hook"+z)),3);}}
     /** A rope taken from a hook, and the hook left bare. */
     public static boolean takeRope(ServerLevel l,BlockPos b,CompoundTag room,int z,ServerPlayer p){boolean got=rope(room,z,p);if(got)hooks(l,b,room);return got;}
     /**
@@ -237,6 +238,9 @@ public final class SubmergedDoorway {
     // ---- each tick ----
 
     public static void tick(ServerLevel l,BlockPos b,CompoundTag room,long clock,List<ServerPlayer> readers){
+        // Who was in the hall last tick and is not now has gone out: the hall's ropes stay behind.
+        for(var t:room.getList("In",8)){var id=t.getAsString();boolean still=false;for(var p:readers)if(p.getStringUUID().equals(id))still=true;
+            if(still)continue;try{var p=l.getServer().getPlayerList().getPlayer(UUID.fromString(id));if(p!=null)hangBack(l,b,room,p);}catch(IllegalArgumentException ignored){}}
         // 0.4.826: the furniture saved with the hall comes back some ticks after its blocks do. Until it has, none of it would be found, and another lot would be set afloat beside it.
         if(!SceneReset.readyForReaders(l,hall(b)))return;
         long now=l.getGameTime();
@@ -249,11 +253,7 @@ public final class SubmergedDoorway {
         for(var p:readers)swimmer(l,b,room,p);
         // 0.4.826: the current is the swimmer's own client's to apply. Sent from here as their motion, it took the place of their own every tick, and nobody could swim the room on a breath.
         if(clock%5==0)for(var p:readers)if(flooded(p.getZ()-b.getZ()))HousePackets.send(p,HazardViewPayload.current(b,current(room)*CARRY));
-        // Who was in the hall last tick and is not now has gone out: the hall's ropes stay behind.
-        var now2=new ListTag();for(var p:readers)now2.add(StringTag.valueOf(p.getStringUUID()));
-        for(var t:room.getList("In",8)){var id=t.getAsString();boolean still=false;for(var p:readers)if(p.getStringUUID().equals(id))still=true;
-            if(still)continue;try{var p=l.getServer().getPlayerList().getPlayer(UUID.fromString(id));if(p!=null)hangBack(l,b,room,p);}catch(IllegalArgumentException ignored){}}
-        room.put("In",now2);
+        var in=new ListTag();for(var p:readers)in.add(StringTag.valueOf(p.getStringUUID()));room.put("In",in);
         show(l,b,room);
     }
     /** The current turns, and one more free piece starts for the doorway, if there is a cell of it left. */
