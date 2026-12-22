@@ -45,8 +45,9 @@ each reader, saved with the world.
 
 Two stacks count as the same thing if they match in every component except wear, so a sword used a little is still the reader's
 sword. Since docs/NEIGHBOURS.md R7 the House's later stamps do not count either: the Mother's marks of who carried a thing, and a
-weapon's identity unless both stacks carry one (then it must be the same). The House looks for an exact match first, identity and all,
-and only then for the same thing stamped since.
+weapon's identity unless both stacks carry one (then it must be the same). Nor, since 0.4.826, does the clock on food
+(docs/FOOD_GOES_OFF_0_4_818.md), loose or packed in a box or a bundle, or that what is packed there has gone off. The House looks for
+an exact match first, identity and all, and only then for the same thing stamped since.
 
 ## The crossings
 

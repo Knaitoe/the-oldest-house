@@ -69,6 +69,20 @@ public final class FoodGoesOff {
         var out=s.copy();var d=out.get(DataComponents.CUSTOM_DATA);if(d==null||!d.contains(AT)&&!d.contains(KEEPS))return out;
         var t=d.copyTag();t.remove(AT);t.remove(KEEPS);if(t.isEmpty())out.remove(DataComponents.CUSTOM_DATA);else out.set(DataComponents.CUSTOM_DATA,CustomData.of(t));return out;
     }
+    /**
+     * 0.4.826: a copy to tell a thing by, as it was before the House had its clock on any of it: its own clock off, and of the food packed
+     * in it, as deep as {@link #tend} looks, only what it was before it went off and how much there is.
+     */
+    public static ItemStack asBrought(ItemStack s){return asBrought(s,0);}
+    private static ItemStack asBrought(ItemStack s,int depth){
+        if(depth>0&&(goneOff(s)||goes(s)))return new ItemStack(goneOff(s)?was(s):s.getItem(),s.getCount());
+        var out=withoutClock(s);if(depth>=2)return out;
+        var box=out.get(DataComponents.CONTAINER);
+        if(box!=null){var items=NonNullList.withSize(box.getSlots(),ItemStack.EMPTY);box.copyInto(items);items.replaceAll(in->asBrought(in,depth+1));out.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(items));}
+        var bundle=out.get(DataComponents.BUNDLE_CONTENTS);
+        if(bundle!=null&&!bundle.isEmpty())out.set(DataComponents.BUNDLE_CONTENTS,new BundleContents(bundle.itemCopyStream().map(in->asBrought(in,depth+1)).toList()));
+        return out;
+    }
     /** Food this keeps a clock on: edible, and not the House's own. */
     public static boolean goes(ItemStack s){return !s.isEmpty()&&s.has(DataComponents.FOOD)&&!TheOldestHouse.MOD_ID.equals(BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace());}
     static long down(long t){return Math.floorDiv(t,BUCKET)*BUCKET;}

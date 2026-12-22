@@ -95,4 +95,46 @@ public final class FoodGoesOffTests {
             .thenExecute(()->NativeTestPlayers.remove(p))
             .thenSucceed();
     }
+
+    /**
+     * 0.4.826: the clock is no part of what a thing is. What a reader carried in is still theirs at the end of the hall with its clock
+     * running, by itself or packed in a box, and a box is still their box when what was in it has gone off.
+     */
+    @GameTest(template="empty",timeoutTicks=1200)
+    public static void whatAReaderCarriedInGoesToTheDrawersWithItsClockRunning(GameTestHelper h){
+        var p=NativeTestPlayers.survival(h,"food_carrier");var inv=p.getInventory();var data=HouseKeeping.get(h.getLevel().getServer());data.forget(p.getUUID());
+        var box=new ItemStack(Items.SHULKER_BOX);box.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(NonNullList.of(ItemStack.EMPTY,new ItemStack(Items.BREAD,4),new ItemStack(Items.COBBLESTONE,16))));
+        h.startSequence()
+            .thenExecute(()->{outOfTheHouse(h,p);HouseKeeping.update(p,HouseKeeping.Where.OUTSIDE);inv.setItem(0,new ItemStack(Items.CHORUS_FRUIT,3));inv.setItem(1,box.copy());
+                intoTheHouse(h,p,90040);HouseKeeping.update(p,HouseKeeping.Where.MANOR);
+                h.assertTrue(HouseKeeping.of(p).loose.size()==2,"in the manor the fruit and the box are written down as the reader's own: "+HouseKeeping.of(p).loose);})
+            .thenWaitUntil(()->h.assertTrue(FoodGoesOff.at(inv.getItem(0))!=null&&FoodGoesOff.at(inBox(p))!=null,"the clock starts on the fruit, and on the bread in the box"))
+            .thenExecute(()->{HouseKeeping.update(p,HouseKeeping.Where.BEYOND);
+                h.assertTrue(inv.getItem(0).isEmpty()&&inv.getItem(1).isEmpty()&&HouseKeeping.of(p).drawer.size()==2,"at the end of the hall both go to the drawers: still carried "+inv.getItem(0)+" and "+inv.getItem(1)+", in the drawers "+HouseKeeping.of(p).drawer);})
+            .thenExecute(()->{data.forget(p.getUUID());inv.clearContent();HouseKeeping.update(p,HouseKeeping.Where.OUTSIDE);inv.setItem(1,box.copy());HouseKeeping.update(p,HouseKeeping.Where.MANOR);
+                h.assertTrue(HouseKeeping.of(p).loose.size()==1,"in again with such a box");
+                // Its bread has been in the House before, and has little left.
+                var items=NonNullList.withSize(2,ItemStack.EMPTY);inv.getItem(1).get(DataComponents.CONTAINER).copyInto(items);FoodGoesOff.setAt(items.get(0),now(h)+30);inv.getItem(1).set(DataComponents.CONTAINER,ItemContainerContents.fromItems(items));})
+            .thenWaitUntil(()->h.assertTrue(FoodGoesOff.goneOff(inBox(p)),"the bread in it goes off"))
+            .thenExecute(()->{HouseKeeping.update(p,HouseKeeping.Where.BEYOND);
+                h.assertTrue(inv.getItem(1).isEmpty()&&HouseKeeping.of(p).drawer.size()==1,"the box is still theirs, and goes to the drawers: still carried "+inv.getItem(1));
+                data.forget(p.getUUID());NativeTestPlayers.remove(p);})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: and what the House gave them, carried out and back, comes back in as the House's own, its clock stopped and started again. */
+    @GameTest(template="empty",timeoutTicks=1200)
+    public static void whatTheHouseGaveComesBackInAsItsOwnWithItsClockStopped(GameTestHelper h){
+        var p=NativeTestPlayers.survival(h,"food_returner");var inv=p.getInventory();var data=HouseKeeping.get(h.getLevel().getServer());data.forget(p.getUUID());
+        h.startSequence()
+            .thenExecute(()->{intoTheHouse(h,p,90048);HouseKeeping.update(p,HouseKeeping.Where.MANOR);inv.setItem(0,new ItemStack(Items.CHORUS_FRUIT,3));})
+            .thenWaitUntil(()->h.assertTrue(FoodGoesOff.at(inv.getItem(0))!=null,"the clock starts on fruit found in the House"))
+            .thenExecute(()->{outOfTheHouse(h,p);HouseKeeping.update(p,HouseKeeping.Where.OUTSIDE);h.assertTrue(HouseKeeping.of(p).carried.size()==1,"carried out, it is written down as the House's: "+HouseKeeping.of(p).carried);})
+            .thenWaitUntil(()->h.assertTrue(FoodGoesOff.keeps(inv.getItem(0))!=null,"out of the House its clock stops"))
+            .thenExecute(()->{intoTheHouse(h,p,90048);HouseKeeping.update(p,HouseKeeping.Where.MANOR);
+                h.assertTrue(HouseKeeping.of(p).loose.isEmpty(),"back in, it is not taken for something of the reader's own: "+HouseKeeping.of(p).loose);
+                HouseKeeping.update(p,HouseKeeping.Where.BEYOND);h.assertTrue(inv.getItem(0).getCount()==3&&HouseKeeping.of(p).drawer.isEmpty(),"and goes on past the hall with them: "+inv.getItem(0));
+                data.forget(p.getUUID());NativeTestPlayers.remove(p);})
+            .thenSucceed();
+    }
 }

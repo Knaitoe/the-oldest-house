@@ -168,7 +168,8 @@ public final class HouseKeeping extends SavedData {
     /**
      * The same thing, wear aside and whatever the House has stamped on it since: a sword a little more worn is still the reader's sword,
      * and so is one the Mother has marked as carried, or one that has gained an identity by being used since it was listed. Two weapons
-     * that both carry an identity are the same only if it is the same one, and a House copy is never the thing it copies.
+     * that both carry an identity are the same only if it is the same one, and a House copy is never the thing it copies. 0.4.826: a box
+     * is still the reader's box when the food in it has started to go off, or has gone off (FoodGoesOff).
      */
     public static boolean same(ItemStack a,ItemStack b){
         if(a.getItem()!=b.getItem())return false;
@@ -178,9 +179,9 @@ public final class HouseKeeping extends SavedData {
     /** The same thing, and either both or neither carrying an identity: the likeness the House looks for first. */
     static boolean exactly(ItemStack a,ItemStack b){return identified(a)==identified(b)&&same(a,b);}
     private static boolean identified(ItemStack s){var data=s.get(DataComponents.CUSTOM_DATA);return data!=null&&data.copyTag().hasUUID(WeaponHistory.ORIGINAL);}
-    /** One of a thing without its wear or the Mother's marks, and without its identity unless {@code known}. */
+    /** One of a thing without its wear, the clocks on food or the Mother's marks, and without its identity unless {@code known}. */
     private static ItemStack bare(ItemStack s,boolean known){
-        var x=s.copyWithCount(1);x.remove(DataComponents.DAMAGE);
+        var x=FoodGoesOff.asBrought(s.copyWithCount(1));x.remove(DataComponents.DAMAGE);
         var data=x.get(DataComponents.CUSTOM_DATA);if(data==null)return x;
         var tag=data.copyTag();tag.remove(MotherCollection.CARRIER);tag.remove(MotherCollection.CARRIED);if(!known)tag.remove(WeaponHistory.ORIGINAL);
         if(tag.isEmpty())x.remove(DataComponents.CUSTOM_DATA);else x.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));
