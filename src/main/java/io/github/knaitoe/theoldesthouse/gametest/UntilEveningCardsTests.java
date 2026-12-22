@@ -38,6 +38,7 @@ public final class UntilEveningCardsTests {
     @AfterBatch(batch="until_evening_cards_rudd_left") public static void ruddLeft(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_cards_across") public static void acrossAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_cards_not_today") public static void notToday(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_cards_ride") public static void rideAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_cards_lyle_down") public static void lyleDownAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_cards_rudd_sleeps") public static void ruddSleepsAfter(ServerLevel l){UntilEveningTests.close();}
 
@@ -415,6 +416,26 @@ public final class UntilEveningCardsTests {
                 var t=LowryCards.sit(p,b,LowryPeople.RO);lose(h,t,p,3);CardTables.act(p,new CardActionPayload(t.id,CardTables.CALL,0));h.assertFalse(CardTables.open(t),"the cards thrown in");
                 UntilEveningPeopleTests.talkTo(f,p,LowryPeople.RO);var may=Talk.replies(p);
                 h.assertTrue(may.contains(LowryTexts.CUT),"he still cuts for food: "+may);h.assertFalse(may.contains(LowryCards.DEAL_ME_IN),"no game offered that he would refuse: "+may);})
+            .thenSucceed();
+    }
+    /** A game begun on the ride in goes with the coach: out to the kiosk's bay and on to the road again, the same cards; at Lowry everyone gets off, and it ends. */
+    @GameTest(template="empty",batch="until_evening_cards_ride",timeoutTicks=5000)
+    public static void theGameRidesWithThem(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var t=new CardTables.Table[1];var l=f.level(P);
+        UntilEveningTests.riding(h,f,c,"cardsride")
+            .thenExecute(()->{var p=c[0];t[0]=LowryCards.sit(p,f.base(P),LowryPeople.RO);h.assertTrue(t[0]!=null,"Ro deals on the bus");t[0].dealerPlays=false;
+                stake(h,t[0],p,"Stake a shell",InBetween.WIN);UntilEvening.skip(l,f.base(P),LowryRide.TO_KIOSK_TICKS);})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.leg(f)==LowryRide.Leg.AT_KIOSK,"at the kiosk"))
+            .thenIdle(12)
+            .thenExecute(()->{h.assertTrue(CardTables.open(t[0]),"still dealt in at the kiosk");h.assertTrue(packs(c[0])==0,"and his pack still his");UntilEvening.skip(l,f.base(P),LowryRide.KIOSK_MIN_TICKS);})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.leg(f)==LowryRide.Leg.TO_LOWRY,"on to Lowry"))
+            .thenIdle(12)
+            .thenExecute(()->{h.assertTrue(CardTables.open(t[0]),"still dealt in on the road again");h.assertTrue(packs(c[0])==0,"his pack still his");
+                again(t[0],c[0]);stake(h,t[0],c[0],"Stake a shell",InBetween.WIN);h.assertTrue(f.own(c[0],P).getInt("Shells")==LowryCards.SHELLS_FROM_RO+2,"and a second hand won: "+f.own(c[0],P).getInt("Shells"));
+                UntilEvening.skip(l,f.base(P),LowryRide.TO_LOWRY_TICKS);})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.leg(f)==LowryRide.Leg.AT_BAY,"at Lowry"))
+            .thenIdle(12)
+            .thenExecute(()->{h.assertFalse(CardTables.open(t[0]),"over at Lowry");h.assertTrue(packs(c[0])==1,"and the pack theirs: "+packs(c[0]));})
             .thenSucceed();
     }
     /** Lyle put down by the reader deals nobody in from the floor. */

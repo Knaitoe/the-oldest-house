@@ -856,7 +856,8 @@ public final class UntilEvening {
 
     /** Every reader aboard one still coach is moved into the other by the offset between them, keeping where they stand, which way they
      * face and how they are moving. 0.4.792: one sat in a seat is sat in the same seat of the next coach (the move itself stands them
-     * up); if it cannot be had, they stand where they were put. */
+     * up); if it cannot be had, they stand where they were put. 0.4.826: a game of cards goes with them (CardTables), but at Lowry, where
+     * everyone gets off, it is over. */
     static void swap(ServerLevel l,BlockPos base,char from,char to){
         var a=base.offset(origin(from));var d=origin(to).subtract(origin(from));
         for(var p:readers(l,base))if(LowryCoach.aboard(a,p.position())){
@@ -864,6 +865,7 @@ public final class UntilEvening {
             float yaw=p.getYRot(),pitch=p.getXRot();
             p.teleportTo(l,p.getX()+d.getX(),p.getY()+d.getY(),p.getZ()+d.getZ(),EnumSet.allOf(RelativeMovement.class),yaw,pitch);
             if(sat!=null&&io.github.knaitoe.theoldesthouse.house.HouseSitting.sit(p,sat)){p.setYRot(yaw);p.setYHeadRot(yaw);}
+            if(to!='B')CardTables.moved(p,new Vec3(d.getX(),d.getY(),d.getZ()));
         }
     }
 

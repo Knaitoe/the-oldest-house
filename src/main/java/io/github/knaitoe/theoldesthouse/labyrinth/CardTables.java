@@ -183,6 +183,12 @@ public final class CardTables {
         SEATED.put(p.getUUID(),t);t.at.put(p.getUUID(),p.position());t.names.put(p.getUUID(),p.getGameProfile().getName());
         if(!t.watchers.contains(p.getUUID())){var at=new ArrayList<Vec3>();for(var id:t.seats){var v=t.at.get(id);if(v!=null)at.add(v);}t.surface=surface(t.level,at);t.middle=middle(at);}
     }
+    /** 0.4.826: a player carried off with the floor under them (the night coach from one stop to the next, UntilEvening): where they sat goes
+     * with them, so the game does too. */
+    static void moved(ServerPlayer p,Vec3 by){
+        var t=SEATED.get(p.getUUID());if(t==null||t.at.computeIfPresent(p.getUUID(),(id,was)->was.add(by))==null)return;
+        var at=new ArrayList<Vec3>();for(var id:t.seats){var v=t.at.get(id);if(v!=null)at.add(v);}t.middle=middle(at);
+    }
     static @Nullable Vec3 middle(List<Vec3> at){if(at.isEmpty())return null;double x=0,y=0,z=0;for(var v:at){x+=v.x;y+=v.y;z+=v.z;}return new Vec3(x/at.size(),y/at.size(),z/at.size());}
     /**
      * What the cards are played on: under the middle of {@code at}, the first block with a top to it (a floor, the ground, snow, a rug),
