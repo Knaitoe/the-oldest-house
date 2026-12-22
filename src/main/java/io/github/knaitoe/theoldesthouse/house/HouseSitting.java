@@ -144,11 +144,17 @@ public final class HouseSitting {
         if(io.github.knaitoe.theoldesthouse.labyrinth.HouseReadSites.inside(player)==null)HouseExperience.sat(player,pos,state);
         return true;
     }
+    private static boolean whateverIsHeld(net.minecraft.world.level.block.Block block) {
+        return block instanceof io.github.knaitoe.theoldesthouse.labyrinth.CupboardDoorBlock || block instanceof io.github.knaitoe.theoldesthouse.labyrinth.DeliveryCageBlock
+                || block instanceof io.github.knaitoe.theoldesthouse.labyrinth.FireDoorBlock;
+    }
     public static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
         // 0.4.824: a crouched hand eases a linen cupboard's door whatever the reader holds. For a crouched player holding anything
         // the game skips a block's own use, on the client and the server alike, so the door asks for the hand on both sides.
+        // 0.4.826: so do a delivery cage and a fire door. With a light or a shield in the other hand a reader could not pull the one, nor open
+        // the other a crack or close it by hand, and nothing told them why.
         if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity().isSecondaryUseActive()
-                && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof io.github.knaitoe.theoldesthouse.labyrinth.CupboardDoorBlock)
+                && whateverIsHeld(event.getLevel().getBlockState(event.getPos()).getBlock()))
             event.setUseBlock(net.neoforged.neoforge.common.util.TriState.TRUE);
         if (event.getLevel().isClientSide() || event.getHand() != InteractionHand.MAIN_HAND
                 || !event.getItemStack().isEmpty() || !(event.getEntity() instanceof ServerPlayer player)) return;

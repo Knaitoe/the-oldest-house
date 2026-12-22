@@ -5,11 +5,16 @@ import io.github.knaitoe.theoldesthouse.house.*;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.*;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.gametest.*;
 
 /** 0.4.801, the Delivery Passage: the cages pushed and pulled, every way out reachable, the room, and the cages put back. */
@@ -85,6 +90,29 @@ public final class DeliveryPassageTests {
         });
     }
     @AfterBatch(batch="delivery_cages") public static void cagesDone(ServerLevel l){close();}
+
+    /**
+     * 0.4.826: a crouched reader pulls a cage with whatever they are carrying. The game keeps a crouched hand off a block while there is
+     * anything in either hand, so a reader with a torch, or with a shield on the other arm, could push a cage and never pull one, and
+     * nothing told them so.
+     */
+    @GameTest(template="empty",batch="delivery_hands",timeoutTicks=600)
+    public static void aCageIsPulledWhateverIsInTheHands(GameTestHelper h){
+        var f=new Fixture(h);
+        f.ready(()->{
+            f.build();
+            var p=f.reader("cage_torch",-.5,-2.5);p.setShiftKeyDown(true);p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.TORCH));
+            click(f,p,-1,-5);h.assertTrue(cage(f,-1,-4)&&!cage(f,-1,-5),"with a torch in hand, the cage comes a block nearer: "+DeliveryPassage.cages(f.level,f.base));
+            var q=f.reader("cage_shield",.5,-2.5);q.setShiftKeyDown(true);q.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Items.SHIELD));
+            click(f,q,0,-5);h.assertTrue(cage(f,0,-4)&&!cage(f,0,-5),"and with a shield on the other arm: "+DeliveryPassage.cages(f.level,f.base));
+        });
+    }
+    /** A right click as the game sends it: the main hand first, then the other hand if that did nothing. */
+    private static void click(Fixture f,ServerPlayer p,int x,int z){
+        var at=f.at(x,0,z);var hit=new BlockHitResult(at.getCenter().add(0,0,.5),Direction.SOUTH,at,false);
+        for(var hand:InteractionHand.values())if(p.gameMode.useItemOn(p,f.level,p.getItemInHand(hand),hand,hit).consumesAction())return;
+    }
+    @AfterBatch(batch="delivery_hands") public static void handsDone(ServerLevel l){close();}
 
     /** "Behind the last cage is a room already furnished with the objects pictured on the boxes." */
     @GameTest(template="empty",batch="delivery_room",timeoutTicks=600)

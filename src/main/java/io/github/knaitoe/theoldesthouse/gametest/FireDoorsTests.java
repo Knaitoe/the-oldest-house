@@ -91,6 +91,31 @@ public final class FireDoorsTests {
         });
     }
 
+    /**
+     * 0.4.826: "Crouch close, empty-handed", the hall's own line says, and the hand the door asks about is the one laid on it. The game
+     * keeps a crouched hand off a block while there is anything in either hand, so for a reader with a light in the other one neither
+     * the crack nor closing an open door by hand did anything at all.
+     */
+    @GameTest(template="empty",batch="fire_doors_hands",timeoutTicks=600)
+    public static void aLightInTheOtherHandDoesNotKeepTheDoorsFromACrouchedOne(GameTestHelper h){
+        var f=new Fixture(h,155000);
+        f.run(()->{
+            var p=f.reader("fire_light",.5,-6.5);p.setShiftKeyDown(true);p.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(net.minecraft.world.item.Items.TORCH));
+            click(f,p);h.assertTrue(FireDoors.state(HallwayHazards.state(f.level,f.base),0)==FireDoors.AJAR,"the door opens a crack: "+FireDoors.state(HallwayHazards.state(f.level,f.base),0));
+            p.setShiftKeyDown(false);click(f,p);
+            var room=HallwayHazards.state(f.level,f.base);for(int t=0;t<FireDoors.SWING;t++)FireDoors.doors(f.level,f.base,room,List.of(p));
+            LabyrinthData.get(f.level.getServer()).setStateEntry(HallwayHazards.STATE,Long.toString(f.base.asLong()),room);
+            h.assertTrue(f.open(0),"then wide, for a hand that does not crouch");
+            p.setShiftKeyDown(true);click(f,p);
+            h.assertTrue(!f.open(0)&&FireDoors.state(HallwayHazards.state(f.level,f.base),0)==FireDoors.SHUT,"and it is closed again by hand");
+        });
+    }
+    /** A right click on the first door as the game sends it: the main hand first, then the other hand if that did nothing. */
+    private static void click(Fixture f,ServerPlayer p){
+        var at=f.base.offset(0,0,FireDoors.DOORS[0]);var hit=new net.minecraft.world.phys.BlockHitResult(at.getCenter(),net.minecraft.core.Direction.SOUTH,at,false);
+        for(var hand:InteractionHand.values())if(p.gameMode.useItemOn(p,f.level,p.getItemInHand(hand),hand,hit).consumesAction())return;
+    }
+
     /** "You can wedge them with nearby objects": the bays give wedges, an extinguisher and a chair; anything of them holds an open
      * door; a held door kicked loose bangs at once and the wedge drops; a chair is carried at half pace. */
     @GameTest(template="empty",batch="fire_doors_wedges",timeoutTicks=600)
