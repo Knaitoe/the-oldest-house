@@ -2609,7 +2609,15 @@ def paint(look):
                     # 0.4.524: trousers too long for him, rolled twice at the ankle; bare feet under them, the soles dirty.
                     d.rectangle((0,h-9,w-1,h-7),fill=shade(look.pants,14));d.line((0,h-8,w-1,h-8),fill=shade(look.pants,-14))
                     d.rectangle((0,h-6,w-1,h-1),fill=rgb(look.skin));d.line((0,h-1,w-1,h-1),fill=shade(look.skin,-40))
-                    if side=='front':d.line((1,h-2,w-2,h-2),fill=shade(look.skin,-12))
+                    if side=='front' and not look.shoes:d.line((1,h-2,w-2,h-2),fill=shade(look.skin,-12))
+                    if look.shoes:
+                        # 0.4.826: and at first light his shoes: canvas, gone pale at the toe, laced to the top, on a rubber sole.
+                        d.rectangle((0,h-5,w-1,h-1),fill=rgb(look.shoes));d.line((0,h-5,w-1,h-5),fill=shade(look.shoes,-26));d.line((0,h-1,w-1,h-1),fill='#b9b1a0')
+                        if side=='front':
+                            d.rectangle((2,h-5,w-3,h-3),fill=shade(look.shoes,-16));d.line((1,h-2,w-2,h-2),fill=shade(look.shoes,30))
+                            for x,y in ((2,h-5),(w-3,h-5),(3,h-4),(w-4,h-4),(2,h-3),(w-3,h-3)):d.point((x,y),fill='#d9d3c4')
+                        elif side=='back':d.line((w//2,h-5,w//2,h-2),fill=shade(look.shoes,-30))
+                        else:d.point((2 if side=='left' else w-3,h-3),fill=shade(look.shoes,22));d.point((w//2,h-2),fill=shade(look.shoes,-18))
                 elif look.style=='swim':
                     d.rectangle((0,2,w-1,h-1),fill=rgb(look.skin));d.line((0,1,w-1,1),fill=rgb(look.accent))
                 elif look.mark=='trunks':
@@ -2675,7 +2683,7 @@ def paint(look):
                         d.rectangle((0,h-5,w-1,h-1),fill=rgb(look.shoes));d.line((1,h-4,w-2,h-4),fill=shade(look.shoes,-38));d.line((0,h-1,w-1,h-1),fill=shade(look.shoes,24) if sum(rgb(look.shoes))<300 else shade(look.shoes,-60))
                     else:
                         d.rectangle((0,h-5,w-1,h-1),fill='#34302c');d.line((1,h-4,w-2,h-4),fill='#635442');d.line((0,h-1,w-1,h-1),fill='#222522')
-            if side=='bottom':art=panel((w,h),look.skin if look.style=='swim' or look.mark in ('possessed','trunks','pell_callum') else '#292c28','skin')
+            if side=='bottom':art=panel((w,h),look.skin if look.style=='swim' or look.mark in ('possessed','trunks','pell_callum') and not look.shoes else '#292c28','skin')
             if side=='bottom' and look.mark.startswith('borrasca_dana'):art=panel((w,h),'#d6d0c2','skin')
             put(box,art)
     if look.mark=='hivis':
@@ -3366,6 +3374,12 @@ def main():
     for age in BODY_AGES:
         for presentation in BODY_PRESENTATIONS:
             for cut in BODY_CUTS:paintings[f'house_body/{age}_{presentation}_{cut}']=house_body(age,presentation,cut)
+    # 0.4.826: a sheet made for a change shows one: Callum's with his shoes on was his barefoot one over again. The dead elk is the
+    # wounded one, lying down.
+    pictures={}
+    for name,im in paintings.items():pictures.setdefault((im.size,im.tobytes()),[]).append(name)
+    twice=[names for names in pictures.values() if len(names)>1 and set(names) not in ({'nightclub_dj','nightclub_dj_head0490'},{'literary_elk_wounded','literary_elk_carcass'})]
+    assert not twice,('Two sheets are one picture',twice)
     (OUT/'house_body').mkdir(exist_ok=True)
     for name,im in paintings.items():
         path=OUT/(name+'.png')
