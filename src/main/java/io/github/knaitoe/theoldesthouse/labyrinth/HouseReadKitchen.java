@@ -295,14 +295,14 @@ public final class HouseReadKitchen {
         }
         // 0.4.201: an empty hand on a finished picture picks it up, to be carried to the fridge.
         if(colour<0&&coloured(read)){lift(p,b,true);p.displayClientMessage(Component.literal("You pick up your picture."),true);HouseReadSites.act(p,KITCHEN,"picked up the picture");return;}
-        if(colour<0){p.displayClientMessage(Component.literal(read.getInt("Mood")<=0?"A drawing of you, in pencil. It doesn't have a face yet.":"A drawing of you, in pencil, waiting to be coloured in."),true);HouseReadSites.act(p,KITCHEN,"looked at the drawing");return;}
+        if(colour<0){p.displayClientMessage(Component.literal(read.getInt("Mood")<=0?"A drawing of you, in pencil. It doesn't have a face yet.":"A drawing of you, in pencil, waiting to be colored in."),true);HouseReadSites.act(p,KITCHEN,"looked at the drawing");return;}
         int body=read.getInt("Body");var region=regionAt(at,hit.getLocation(),body);
         if(colour==PENCIL){pencil(p,at,hit,fitting,region);return;}
         if(region==null){p.displayClientMessage(Component.literal("You draw a line in the margin."),true);return;}
         int before=read.getInt(key(region));read.putInt(key(region),colour);fitting.setRead(read);
         HouseReadSites.sound(p,SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT,at,.45f);
         var t=visit(p);t.putBoolean("NoteArmed",true);if(!t.contains("ColouredAt"))t.putInt("ColouredAt",t.getInt("Age"));save(p,t);
-        HouseReadSites.act(p,KITCHEN,switch(region){case FACE->"coloured the face";case HANDS->"coloured the hands";case HAIR->"coloured the hair";case CLOTHES->"coloured the clothes";});
+        HouseReadSites.act(p,KITCHEN,switch(region){case FACE->"colored the face";case HANDS->"colored the hands";case HAIR->"colored the hair";case CLOTHES->"colored the clothes";});
         signal(p,region,colour,before,read);
     }
     /**

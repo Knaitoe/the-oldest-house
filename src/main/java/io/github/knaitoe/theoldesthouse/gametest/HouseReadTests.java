@@ -116,6 +116,20 @@ public final class HouseReadTests {
     /** Colours the pixel at a column and row of the drawing with the crayon in hand. */
     private static void draw(ServerPlayer p,ServerLevel l,BlockPos b,int col,int row){var at=b.offset(HouseReadKitchen.SHEET_AT);p.gameMode.useItemOn(p,l,p.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(new Vec3(at.getX()+(col+.5)/16,at.getY()+.25/16,at.getZ()+(row+.5)/16),Direction.UP,at,false));}
 
+    /** 0.4.826: a drawing that has a face and no crayon on it yet says what it is waiting for, spelled as the House's other lines are. */
+    @GameTest(template="empty",batch="read_kitchen_look",timeoutTicks=6000)
+    public static void aDrawingWithOnlyAFaceIsWaitingToBeColoredIn(GameTestHelper h){
+        var f=fixture(h);var p=player(h,f,"kitchen_look");var K=HouseReadSites.Room.KITCHEN;
+        h.startSequence().thenWaitUntil(()->h.assertTrue(ready(p,K),"the kitchen finishes")).thenExecute(()->{
+            seed(p,K,new LabyrinthData.Door("native/kitchen/source",f.in.dimension(),f.origin,Direction.SOUTH,LabyrinthData.DEALT,false));var b=HouseReadSites.base(p.server,p.getUUID(),K);stand(p,f.in,b,.5,0,-3.5);
+            // The pencil out of the margin, a face, and the pencil back.
+            draw(p,f.in,b,14,4);h.assertTrue(HouseReadKitchen.held(p)==HouseReadKitchen.PENCIL,"the pencil is in the hand");draw(p,f.in,b,7,5);draw(p,f.in,b,14,4);h.assertTrue(HouseReadKitchen.held(p)<0,"and back in the margin");
+            NativeTestPlayers.messages(p);draw(p,f.in,b,7,7);NativeTestPlayers.flush(p);var told=NativeTestPlayers.messages(p);
+            h.assertTrue(told.contains("A drawing of you, in pencil, waiting to be colored in."),"an empty hand on it: "+told);
+        }).thenSucceed();
+    }
+    @AfterBatch(batch="read_kitchen_look") public static void kitchenLookDone(ServerLevel ignored){close();}
+
     /**
      * 0.4.168 (owner: "The skin-color selection should be the first vignette the player encounters"): the kitchen table. The
      * tin holds every skin crayon once, in a place shuffled for each reader; the face sets the read, the hands settle it, and
