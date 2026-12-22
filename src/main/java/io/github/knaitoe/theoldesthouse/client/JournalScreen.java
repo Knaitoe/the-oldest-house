@@ -29,7 +29,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * by the game"). The pages go back to the server as they are left; nothing is ever signed.
  * 0.4.199 (journal/TornPages): a written page held by its corner, a right-click held down, lifts and tears out; what is left is
  * the stub, and a right-click on the stub takes the page back, wherever it has got to. 0.4.201: a written page's corner curls
- * under the pointer, and the corner itself carries the only instruction here, how to tear it out.
+ * under the pointer. 0.4.826: on the corner itself either button takes hold of it, and the words there say what it would do, not how.
  */
 public final class JournalScreen extends Screen {
     private final String name;
@@ -296,11 +296,11 @@ public final class JournalScreen extends Screen {
             JournalPageRenderer.header(g,font,x,top,page);JournalPageRenderer.number(g,font,x,top,i);
             if(holding==side)lift(g,side,x,top);
             // 0.4.201 (owner: "I'm not seeing the ability to tear a page free"): a written page's corner curls up under the
-            // pointer, and on the corner itself the hand is told how.
+            // pointer, and on the corner itself the hand is told that it tears.
             else if(!proof&&sideAt(mouseX,mouseY)==side&&tearable(side)){curl(g,side,x,top,6);hint|=atCorner(side,mouseX,mouseY);}
         }
         drawRibbon(g);
-        if(hint)g.renderTooltip(font,net.minecraft.network.chat.Component.literal("Hold right-click to tear it out"),mouseX,mouseY);
+        if(hint)g.renderTooltip(font,net.minecraft.network.chat.Component.literal("The page would tear out here."),mouseX,mouseY);
     }
     /** Whether the pointer is on a page's bottom outer corner, the one that lifts. */
     boolean atCorner(int side,double mx,double my){int x=pageX(side),foot=pageY()+JournalPageRenderer.H,outer=side==0?x:x+JournalPageRenderer.W;return my>=foot-16&&my<foot&&Math.abs(mx-outer)<16;}
@@ -350,6 +350,7 @@ public final class JournalScreen extends Screen {
         if(heardMode)return false;
         int side=sideAt(mx,my);
         if(side>=0&&button==0){findFocus=false;jumpFocus=false;if(getFocused()==finder||getFocused()==jumper)setFocused(null);}
+        if(button==0&&side>=0&&tearable(side)&&atCorner(side,mx,my)){holding=side;held=Util.getMillis();return true;}
         if(button==1&&side>=0){int i=index(side);
             // A right-click on the stub takes the page back; held on a written page, it lifts the corner to tear it out.
             if(torn.contains(i)){if(!proof&&Minecraft.getInstance().getConnection()!=null)PacketDistributor.sendToServer(new io.github.knaitoe.theoldesthouse.network.JournalTearPayload(i,true));return true;}
@@ -362,9 +363,9 @@ public final class JournalScreen extends Screen {
         if(field!=null){field.setSelecting(false);field.seekCursorToPoint(px-JournalPageRenderer.TEXT_X,py-JournalPageRenderer.TEXT_Y);}
         rebuildWidgets();return true;
     }
-    @Override public boolean mouseReleased(double mx,double my,int button){if(button==1)holding=-1;return super.mouseReleased(mx,my,button);}
+    @Override public boolean mouseReleased(double mx,double my,int button){holding=-1;return super.mouseReleased(mx,my,button);}
     @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy){
-        if(focused>=0&&editors[focused]!=null&&button==0){editors[focused].setSelecting(true);editors[focused].seekCursorToPoint(mx-pageX(focused)-JournalPageRenderer.TEXT_X,my-pageY()-JournalPageRenderer.TEXT_Y);editors[focused].setSelecting(false);return true;}
+        if(holding<0&&focused>=0&&editors[focused]!=null&&button==0){editors[focused].setSelecting(true);editors[focused].seekCursorToPoint(mx-pageX(focused)-JournalPageRenderer.TEXT_X,my-pageY()-JournalPageRenderer.TEXT_Y);editors[focused].setSelecting(false);return true;}
         return super.mouseDragged(mx,my,button,dx,dy);
     }
     @Override public boolean mouseScrolled(double mx,double my,double sx,double sy){

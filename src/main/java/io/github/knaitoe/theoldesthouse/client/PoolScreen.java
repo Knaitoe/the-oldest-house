@@ -114,9 +114,9 @@ public final class PoolScreen extends Screen {
         }
         g.drawCenteredString(font,sides.toString(),width/2,at.names(),0xFFE8D8B0);
         String line;
-        if(game.phase==PoolGame.Phase.OVER)line=game.last+"  Use the table again for another frame.";
+        if(game.phase==PoolGame.Phase.OVER)line=game.last;
         else if(v.rolling())line="";
-        else if(mine)line=hand&&!placed?"Ball in hand: click to put the cue ball down.":"Your shot. Hold the left button to draw the cue, and let go.";
+        else if(mine)line=hand&&!placed?"Ball in hand.":"Your shot.";
         else line=shooter>=0&&shooter<names.size()?names.get(shooter)+" to shoot.":"Watching.";
         if(!game.last.isEmpty()&&game.phase!=PoolGame.Phase.OVER)g.drawCenteredString(font,game.last,width/2,at.last(),0xFFB0A080);
         g.drawCenteredString(font,line,width/2,at.turn(),0xFFE0E0E0);

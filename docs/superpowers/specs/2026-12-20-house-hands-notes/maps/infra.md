@@ -376,7 +376,7 @@ how long the "once" lasts, whether it is chat or action bar, and whether the lin
 | Told once per room, not per reader | `WindowCleaner.java:319` (one `Told` in the room's state); `SubmergedDoorway.java:295` (a UUID list `Told` in a room tag, like the fire doors) | the room's state | as long as the room's state | `PuzzleRooms.say` (WindowCleaner) | no / per stay |
 | Plain feedback, said every time | `labyrinth/PuzzleRooms.java:179` `say(p, line)`; drawers `labyrinth/DomesticSearch.java:99` (plain chat, includes " Nobody would miss it. Crouch, and it is yours."); duct `labyrinth/DomesticDuct.java:69, 72, 77`; wedges `labyrinth/Wedges.java:108, 121`; furniture "Something's in the way." `DomesticChairs.java:73` | none | - | action bar gray italic, except the drawers (chat, unstyled) | - |
 | Advancements | `labyrinth/HouseAdvancements.java:29-44` (`earn` 37, `has` 38-41, `sync` 44), `labyrinth/HouseFacts.java:22-45` (`JOURNEY`), `tools/generate_advancements.py` (266 lines; `--check` at `build.yml:148`) | the player's advancement progress | for good | the advancement screen and toast; `announce_to_chat: False`, no reward | yes |
-| The journal | `client/JournalScreen.java:303` ("Hold right-click to tear it out", a tooltip) | none | - | tooltip | - |
+| The journal | `client/JournalScreen.java:303` ("The page would tear out here.", a tooltip) | none | - | tooltip | - |
 
 Tests of these: only the furniture hint is asserted, and by its flag, not its text
 (`gametest/DomesticLivesTests.java:158-159`). `FireDoorsTests` does not assert `DoorHint`; `DoorSoundTests` does not

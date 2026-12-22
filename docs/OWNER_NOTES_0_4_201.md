@@ -46,7 +46,7 @@ A journal handed over (the first one for a reader who missed the letter, or a lo
 
 > "did you finish your work on the journal? I'm not seeing the ability to tear a page free"
 
-Tearing has worked since 0.4.199: hold right-click on a page with writing on it for about a second, the corner lifts and the page comes away; a right-click on the stub takes it back. Nothing on the screen said so. Now a written page's bottom outer corner curls up a little while the pointer is over the page, and on the corner itself a tooltip says "Hold right-click to tear it out". The inside cover and blank pages show neither, since they cannot be torn. The journal's visual proof is unchanged (the hint is off in proof mode).
+Tearing has worked since 0.4.199: hold right-click on a page with writing on it for about a second, the corner lifts and the page comes away; a right-click on the stub takes it back. Nothing on the screen said so. Now a written page's bottom outer corner curls up a little while the pointer is over the page, and on the corner itself a tooltip says so (since 0.4.826: "The page would tear out here.", and there either button takes hold of it). The inside cover and blank pages show neither, since they cannot be torn. The journal's visual proof is unchanged (the hint is off in proof mode).
 
 ## Not in the phone's shot
 
