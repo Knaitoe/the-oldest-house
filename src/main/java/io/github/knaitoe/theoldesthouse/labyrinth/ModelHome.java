@@ -781,7 +781,8 @@ public final class ModelHome {
         }
         ServerLevel level = server.getLevel(HouseDimensions.INTERIOR);
         BlockPos base = base(server);
-        if (level == null || base == null || !Chunks.here(level, base)) {
+        // The whole house, not its door alone: the child's door, the table and the window are read here, and may be in the next chunk.
+        if (level == null || base == null || !Chunks.all(level, house(base))) {
             return;
         }
         LabyrinthData data = LabyrinthData.get(server);

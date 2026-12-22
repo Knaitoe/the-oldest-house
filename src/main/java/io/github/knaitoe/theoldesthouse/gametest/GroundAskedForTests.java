@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
+import io.github.knaitoe.theoldesthouse.house.HouseLayout;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
 import java.util.*;
@@ -11,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.storage.ServerLevelData;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.gametest.*;
@@ -42,6 +44,45 @@ public final class GroundAskedForTests {
     }
     @GameTest(template="empty",batch="ground_asked_for_far",timeoutTicks=12000) public static void nothingStopsTheServerWhileAPlacesGroundComesInFromItsFarEnd(GameTestHelper h){
         look(h,218011+SHIFT,(l,b,ground)->ground.stream().sorted(Comparator.comparingInt(c->-c.getChessboardDistance(new ChunkPos(b)))).toList());
+    }
+    /**
+     * And the least of it: the one chunk a place's door stands in is there, and nothing more has been asked for. A handler that asks after the
+     * door alone and then reads on into the room has the next chunk made on the spot. Every place's door stands in the same corner of its
+     * chunk, so two Houses are enough: in the first all that lies west or north of a door is in another chunk, in the second all that lies east
+     * or south of one.
+     */
+    @GameTest(template="empty",batch="ground_by_the_door",timeoutTicks=12000) public static void nothingStopsTheServerWhereOnlyTheGroundByAPlacesDoorIsThere(GameTestHelper h){
+        var server=h.getLevel().getServer();var in=HouseTestLevel.get(server,HouseDimensions.INTERIOR);var out=HouseTestLevel.get(server,HouseDimensions.OUTSIDE);
+        var store=server.overworld().getDataStorage();var oldHouse=HouseSavedData.get(server);var oldData=LabyrinthData.get(server);
+        var left=new ArrayDeque<LabyrinthPlace>();var corners=new ArrayDeque<>(List.of(0,15));var origin=new BlockPos.MutableBlockPos();var stopped=new ArrayList<String>();int[] looked={0};
+        h.onEachTick(()->{
+            if(left.isEmpty()){
+                if(corners.isEmpty()){
+                    store.set("the_oldest_house",oldHouse);store.set("the_oldest_house_labyrinth",oldData);
+                    if(!stopped.isEmpty())h.fail(stopped.size()+" places had more made of them than the ground by their door: "+String.join("; ",stopped));
+                    if(looked[0]<2*200)h.fail("Too few places had ground beyond their door's still to come: "+looked[0]);
+                    h.succeed();return;
+                }
+                int corner=corners.poll();origin.set(222000,80,222000);
+                while(((origin.getX()+HouseLayout.CENTER_X)&15)!=corner)origin.move(1,0,0);while(((origin.getZ()+HouseLayout.CENTER_Z)&15)!=corner)origin.move(0,0,1);
+                if(corner==15)origin.move(4096,0,4096);
+                var house=new HouseSavedData();house.markSpawned(origin.immutable());house.markInteriorInitialized();
+                store.set("the_oldest_house",house);store.set("the_oldest_house_labyrinth",new LabyrinthData());LabyrinthData.get(server).setBuilt(LabyrinthBuilder.VERSION,origin.immutable());
+                left.addAll(List.of(LabyrinthPlace.values()));
+            }
+            var place=left.poll();ServerLevel l=NovelRooms.outside(place)?out:in;var b=LabyrinthPlaces.base(origin,place);if(b==null)return;
+            var source=l.getChunkSource();var ground=new LinkedHashSet<ChunkPos>();var door=new ChunkPos(b);
+            if(NovelRooms.outside(place))for(var part:OutdoorRelocation.parts(b,place))ask(ground,(int)Math.floor(part.minX),(int)Math.ceil(part.maxX),(int)Math.floor(part.minZ),(int)Math.ceil(part.maxZ));
+            else{var slot=LabyrinthPlaces.slotBounds(origin,place);if(slot!=null)ask(ground,slot.minX(),slot.maxX(),slot.minZ(),slot.maxZ());}
+            // The chunk itself and not one beside it: a wider ticket brings in its neighbors as well.
+            source.addRegionTicket(ASKED,door,0,door);source.getChunk(door.x,door.z,net.minecraft.world.level.chunk.status.ChunkStatus.FULL,true);
+            var fresh=ground.stream().filter(c->source.getChunkNow(c.x,c.z)==null).toList();
+            if(!fresh.isEmpty()){looked[0]++;var handlers=stopsDuring(()->turns(server));
+                var came=fresh.stream().filter(c->source.getChunkNow(c.x,c.z)!=null).toList();
+                if(!came.isEmpty())stopped.add(place+" "+came.size()+" of "+fresh.size()+" chunks, in "+handlers);
+            }
+            source.removeRegionTicket(ASKED,door,0,door);
+        });
     }
     /** The order in which a place's ground comes in, a chunk at a time, while the server's tick runs; empty when none of it has come. */
     private interface Coming{List<ChunkPos> order(ServerLevel l,BlockPos base,List<ChunkPos> ground);}
@@ -82,12 +123,16 @@ public final class GroundAskedForTests {
         });
     }
     private static void ask(Set<ChunkPos> into,int x0,int x1,int z0,int z1){for(int x=x0>>4;x<=x1>>4;x++)for(int z=z0>>4;z<=z1>>4;z++)into.add(new ChunkPos(x,z));}
-    /** The server's tick as every handler of the House's sees it, without the game's own work between, at counts that begin on a whole minute. */
+    /**
+     * The server's tick as every handler of the House's sees it, without the game's own work between, at counts that begin on a whole
+     * minute; the game's own time, which many of them go by instead, goes along.
+     */
     private static void turns(MinecraftServer server){
         try{
             var count=MinecraftServer.class.getDeclaredField("tickCount");count.setAccessible(true);int was=count.getInt(server),from=(was/1200+1)*1200;
-            try{for(int turn:TURNS){count.setInt(server,from+turn);NeoForge.EVENT_BUS.post(new ServerTickEvent.Pre(()->true,server));NeoForge.EVENT_BUS.post(new ServerTickEvent.Post(()->true,server));}}
-            finally{count.setInt(server,was);}
+            var clock=(ServerLevelData)server.overworld().getLevelData();long time=clock.getGameTime(),minute=(time/1200+1)*1200;
+            try{for(int turn:TURNS){count.setInt(server,from+turn);clock.setGameTime(minute+turn);NeoForge.EVENT_BUS.post(new ServerTickEvent.Pre(()->true,server));NeoForge.EVENT_BUS.post(new ServerTickEvent.Post(()->true,server));}}
+            finally{count.setInt(server,was);clock.setGameTime(time);}
         }catch(ReflectiveOperationException x){throw new IllegalStateException(x);}
     }
     /** Which of the House's own lines were waiting for a chunk while this ran: for the message only, the count of chunks decides. */
