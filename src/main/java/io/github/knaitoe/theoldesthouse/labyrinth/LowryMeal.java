@@ -310,7 +310,8 @@ public final class LowryMeal {
         r.eating=mask;r.ateAt=r.now;
         var state=UntilEvening.state(r);
         for(int w=0;w<LowryBox.SIX;w++){
-            if((mask>>>w&1L)==0||busy(r,w))continue;var spot=LowryPeople.spot(state,w);
+            // 0.4.826: nor is one taken out of anything else for it: Benny at the bin with the plates on day 19, the boy on his way to hide.
+            if((mask>>>w&1L)==0||LowryBlows.inScene(r,w)||LowryBlows.busy(r,w))continue;var spot=LowryPeople.spot(state,w);
             if(spot!=null)LowryPeople.pose(l,r.base,w,world(r,spot.at()),spot.yaw(),spot.gesture());
         }
         var name=m.reader!=null?m.reader:LowryTexts.NAMES[m.body];

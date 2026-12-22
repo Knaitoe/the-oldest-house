@@ -30,6 +30,7 @@ public final class UntilEveningMealTests {
     @AfterBatch(batch="until_evening_meal_three") public static void threeAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_meal_tran") public static void tranAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_meal_beaten_down") public static void beatenDownAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_meal_bin") public static void binAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_meal_snow") public static void snowAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** Day 10 at {@code stage}, Odile dead with her leave given and lying in the back room, the morning's ration counted as set. */
@@ -183,6 +184,18 @@ public final class UntilEveningMealTests {
             .thenExecute(()->{var b=f.base(P);UntilEveningWatchTests.lookAt(f,c[0],LowryBeat.fellAt(LowryPeople.BENNY).at());LowryMeal.now(b);h.assertTrue(LowryMeal.underWay(b),"played out");})
             .thenWaitUntil(()->{int g=UntilEveningPickTests.gesture(f,LowryPeople.BENNY);if(g!=LowryPeople.DOWN)up[0]=g;h.assertFalse(LowryMeal.underWay(f.base(P)),"the meal over");})
             .thenExecute(()->{h.assertTrue(up[0]<0,"beaten down, Benny got up to cut: gesture "+up[0]);h.assertTrue(LowryScenes.wasCut(f.base(P),LowryPeople.ODILE),"cut by another");})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: on day 19, Benny at the bin with the plates, the camp's meal of a reader killed on day 17 leaves him there. */
+    @GameTest(template="empty",batch="until_evening_meal_bin",timeoutTicks=16000)
+    public static void bennyStaysAtTheBin(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        UntilEveningLastTests.bennyAtTheBin(h,f,c,"mealbin")
+            .thenExecute(()->{var b=f.base(P);var l=f.level(P);var benny=UntilEveningWatchTests.actor(f,LowryPeople.BENNY);var at=benny.position();int g=benny.gesture();
+                LowryPick.queueEaten(b,"Ann",6,true);h.assertTrue("Ann".equals(LowryMeal.nextReader(b)),"a meal owed");LowryMeal.serveReader(l,b);
+                h.assertTrue(LowryMeal.nextReader(b)==null,"the meal eaten");
+                h.assertTrue(benny.position().distanceTo(at)<.1&&benny.gesture()==g,"taken from the bin: "+benny.position().distanceTo(at)+" away, gesture "+benny.gesture()+", not "+g);})
             .thenSucceed();
     }
 
