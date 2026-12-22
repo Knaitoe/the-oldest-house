@@ -18,11 +18,11 @@ must both be 0.4.795.
 
 - **Anyone.** Every one of Lowry's people can be hit. A blow is a blow: the one hit flinches with the blow's sound, and answers. Nobody
   has a health bar, and inside Lowry no number of blows sends the reader back to the House.
-- **The six answer by temperament.** Walt pleads ("Please. I'm sick, can't you see that?", "Not in front of the boy.", "What did I ever
-  do to you?"). Odile pleads ("Stop it. Stop.", "Whatever you want, take it.", "Please. We're all cold."). Benny calls for Ro ("Ro! Get
-  over here."), and Ro comes and hits back. Ro hits back ("Try that again."), and so does Mrs. Tran ("Keep your hands to yourself."):
-  a shove, and the reader's food bar one less. Each blow lowers what the one hit thinks of the reader by two, and what the rest of the six
-  think by one.
+- **The six answer by temperament.** Walt pleads ("Please. I'm sick, can't you see that?", "Not in front of the boy.", "What did I ever do
+  to you?"). Odile pleads ("Stop it. Stop.", "Whatever you want, take it.", "Please. We're all cold."). Benny calls for Ro ("Ro! Get over
+  here."), if Ro can come, and Ro comes and hits back. Ro hits back ("Try that again."), and so does Mrs. Tran ("Keep your hands to
+  yourself."): a shove, and the reader's food bar one less. Each blow lowers what the one hit thinks of the reader by two, and what the
+  rest of the six think by one.
 - **Down, then dead.** Four blows put one of the six down on the floor in front of their chair, two if they are weak ("Enough. Please.
   Enough."); five more while they are down kill them, three if weak. They are dead as anyone dead of hunger is: the body lies where it
   fell until the carry. Walt cannot die before the night after day 17, nor Benny at all: they go down and get up at the dawn.
@@ -35,7 +35,8 @@ must both be 0.4.795.
   only say "Hey! Cut that out."
 - **Cope answers.** A blow on one of another camp's people in the waking day calls Cope ("Cope!"). He comes, with Dena or Rudd if he
   cannot, catches the reader where they are, and puts them on the floor: three blows, then up again, the food bar two less. "Nobody hits
-  anybody in here but me." The reader is told: "Cope puts you on the floor where you stood, and leaves you there."
+  anybody in here but me." The reader is told: "Cope puts you on the floor where you stood, and leaves you there." Dena and Rudd have
+  words of their own for it, and are named.
 - **Readers.** Inside Lowry a reader's blows on another reader put them down on the floor a while ("You go down on the floor, and stay
   there a while.") and never kill them. The six think the less of the one hitting.
 - **The account.** "On day 7 I beat Ro to death." For each the reader killed, in order; the other camps' people by their camp ("one of

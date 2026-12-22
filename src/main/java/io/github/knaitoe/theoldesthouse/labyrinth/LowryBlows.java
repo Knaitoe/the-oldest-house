@@ -105,7 +105,8 @@ public final class LowryBlows {
         switch(who){
             case LowryPeople.WALT->say(l,r,a,pick(l,LowryTexts.WALT_PLEAS));
             case LowryPeople.ODILE->say(l,r,a,pick(l,LowryTexts.ODILE_PLEAS));
-            case LowryPeople.BENNY->{say(l,r,a,LowryTexts.BENNY_CALLS);hitBack(l,r,p,LowryPeople.RO,LowryTexts.HIT_BACK);}
+            // 0.4.826: he calls nobody who cannot come.
+            case LowryPeople.BENNY->{say(l,r,a,able(r,LowryPeople.RO)&&!inScene(r,LowryPeople.RO)?LowryTexts.BENNY_CALLS:LowryTexts.BENNY_ALONE);hitBack(l,r,p,LowryPeople.RO,LowryTexts.HIT_BACK);}
             case LowryPeople.RO->hitBack(l,r,p,LowryPeople.RO,LowryTexts.HIT_BACK);
             case LowryPeople.TRAN->hitBack(l,r,p,LowryPeople.TRAN,LowryTexts.TRAN_BACK);
             default->{}
@@ -158,7 +159,7 @@ public final class LowryBlows {
             if(down&&r.hits[who]>=DOWN_AT+KILL_AT&&!named(who)&&LowryBeat.killable(r,who)){crowdKilled(l,r,p,who);answered(l,r,p);return;}
             if(!down&&r.hits[who]>=DOWN_AT){r.struck|=1L<<who;down=true;home(l,r,who);}
         }
-        say(l,r,a,down?LowryTexts.BLOWS_DOWN:LowryTexts.CALL_COPE);
+        say(l,r,a,down?LowryTexts.BLOWS_DOWN:who==LowryPeople.COPE?LowryTexts.COPE_STRUCK:LowryTexts.CALL_COPE);
         answered(l,r,p);
     }
     /** One of the other camps' crowd struck to death: they lie on the floor in front of their chair until the dawn. */

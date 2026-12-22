@@ -214,14 +214,18 @@ public final class LowryTexts {
         CORLISS_NO="No. Not like this.",CORLISS_WALK="You. Walk.",CORLISS_NOW="Now you.",CORLISS_NIGHT="This isn't yours. Go back to your chair.";
     /** 0.4.795 (LowryBlows): a blow on one of the six, answered: the boy, his mother for him, one who is down, Walt and Odile pleading, Benny
      * calling Ro, Ro and Mrs. Tran hitting back. */
-    /** 0.4.795: a blow on one of the other camps: they call Cope; he answers the reader, who is told; the driver, the clerk and Lonnie. */
-    public static final String CALL_COPE="Cope!",COPE_ANSWER="Nobody hits anybody in here but me.",
+    /** 0.4.795: a blow on one of the other camps: they call Cope (0.4.826: he does not call himself); he answers the reader, who is told; the
+     * driver, the clerk and Lonnie. */
+    public static final String CALL_COPE="Cope!",COPE_STRUCK="Bad idea.",COPE_ANSWER="Nobody hits anybody in here but me.",
         COPE_BEATEN="Cope puts you on the floor where you stood, and leaves you there.",BLOW_HEY="Hey! Cut that out.",
         READER_DOWN="You go down on the floor, and stay there a while.";
     public static final String DANIEL_CRY="Mom!",TRAN_FOR_HIM="Don't you touch him.",BLOWS_DOWN="Enough. Please. Enough.",
-        BENNY_CALLS="Ro! Get over here.",HIT_BACK="Try that again.",TRAN_BACK="Keep your hands to yourself.";
+        BENNY_CALLS="Ro! Get over here.",BENNY_ALONE="Easy. Easy, I'm not fighting you.",HIT_BACK="Try that again.",TRAN_BACK="Keep your hands to yourself.";
     public static final String[] WALT_PLEAS={"Please. I'm sick, can't you see that?","Not in front of the boy.","What did I ever do to you?"},
         ODILE_PLEAS={"Stop it. Stop.","Whatever you want, take it.","Please. We're all cold."};
+    /** 0.4.826: whichever of Corliss's three beat the reader down: what they say as they do, and what the reader is told. */
+    static String answered(int who){return who==LowryPeople.DENA?"Hollis says you don't hit us.":who==LowryPeople.RUDD?"I don't like having to do that.":COPE_ANSWER;}
+    static String putDown(int who){return COPE_BEATEN.replace("Cope",NAMES[who]);}
     /** 0.4.795: one a reader beat to death, as the account names them: the named by name, the other camps' crowd by their camp. */
     public static String killed(int who){
         if(who>=LowryPeople.CORLISS_A&&who<=LowryPeople.CORLISS_C)return "one of Corliss's people";

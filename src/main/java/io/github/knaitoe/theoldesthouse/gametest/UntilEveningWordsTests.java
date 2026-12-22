@@ -26,6 +26,8 @@ public final class UntilEveningWordsTests {
     @AfterBatch(batch="until_evening_words_bus") public static void busAfter(ServerLevel l){deaf();UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_words_beat_played") public static void playedAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_words_beat_unseen") public static void unseenAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_cope") public static void copeAfter(ServerLevel l){deaf();UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_benny") public static void bennyAfter(ServerLevel l){UntilEveningTests.close();}
 
     @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
     public static void speechStaysInsideItsTurn(GameTestHelper h){
@@ -371,6 +373,42 @@ public final class UntilEveningWordsTests {
                 h.assertTrue(actor.speaking()==0&&!actor.saying(),"interrupt the line and its mouth together");
             })
             .thenExecute(()->h.assertTrue(f.level(P).getGameTime()-from[0]<=900+LowryBusTalk.LINE_EVERY*3,"within 900 ticks: "+(f.level(P).getGameTime()-from[0])))
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.826: only what has happened
+
+    /** 0.4.826: a reader strikes Cope, who does not call for himself; and with him busy at it Dena comes for a second reader, who is told so,
+     * in words of her own. */
+    @GameTest(template="empty",batch="until_evening_words_cope",timeoutTicks=6000)
+    public static void whoPutsThemDown(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var bad=new ArrayList<String>();var dena=new ArrayList<String>();int cope=LowryPeople.COPE,gil=LowryPeople.GIL;
+        UntilEveningPeopleTests.insideAll(h,f,c,"wordscope")
+            .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(f.level(P),b,3);UntilEveningCarryTests.allStrong(b);})
+            .thenIdle(2)
+            .thenExecute(()->{for(int i=0;i<2;i++){var at=LowryBlows.frontOf(i==0?cope:gil);UntilEveningStaffTests.at(f,c[i],at.x,at.z);LowryHunger.gauge(c[i],16);}
+                listen((a,t)->{if(LowryPeople.is(a)&&LowryPeople.who(a)==LowryPeople.DENA)dena.add(t);});
+                UntilEveningBlowsTests.blow(f,c[0],cope);
+                var a=LowryPeople.find(f.level(P),f.base(P),cope);if(a.saidWithin(LowryTexts.CALL_COPE,20))bad.add("Cope, struck, calls "+LowryTexts.CALL_COPE);})
+            .thenWaitUntil(()->{var v=LowryBeat.beating(f.base(P),0);h.assertTrue(v.length>0&&v[1]>=0,"Cope at the first");})
+            .thenExecute(()->{NativeTestPlayers.messages(c[1]);UntilEveningBlowsTests.blow(f,c[1],gil);h.assertTrue(LowryBeat.beatings(f.base(P))==2,"another comes for the second");})
+            .thenWaitUntil(()->h.assertTrue(LowryBeat.beatings(f.base(P))==0,"done with both"))
+            .thenExecute(()->{c[1].connection.resumeFlushing();var told=NativeTestPlayers.messages(c[1]);
+                h.assertTrue(LowryHunger.gauge(c[1])<16,"the second beaten down: "+LowryHunger.gauge(c[1]));
+                for(var t:told)if(t.startsWith("Cope puts you"))bad.add("beaten by Dena, told: "+t);
+                for(var t:dena)if(t.equals(LowryTexts.COPE_ANSWER))bad.add("Dena, in Cope's words: "+t);
+                h.assertTrue(bad.isEmpty(),"the wrong one named: "+bad);
+                h.assertTrue(told.stream().anyMatch(t->t.startsWith("Dena puts you on the floor")),"told who: "+told);})
+            .thenSucceed();
+    }
+    /** 0.4.826: Ro struck down, Benny does not call for him. */
+    @GameTest(template="empty",batch="until_evening_words_benny",timeoutTicks=4000)
+    public static void bennyDoesNotCallTheFallen(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int ro=LowryPeople.RO,ben=LowryPeople.BENNY;
+        UntilEveningBlowsTests.blows(UntilEveningBlowsTests.day7(h,f,c,"wordsbenny",ro),f,c,ro,LowryBlows.DOWN_AT)
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(LowryBeat.downed(b,ro),"Ro down");var at=LowryBeat.fellAt(ben).at();UntilEveningStaffTests.at(f,c[0],at.x+1,at.z);
+                UntilEveningBlowsTests.blow(f,c[0],ben);var a=LowryPeople.find(f.level(P),b,ben);
+                h.assertFalse(a.saidWithin(LowryTexts.BENNY_CALLS,20),"with Ro on the floor, Benny: "+a.lastSaid());})
             .thenSucceed();
     }
 }

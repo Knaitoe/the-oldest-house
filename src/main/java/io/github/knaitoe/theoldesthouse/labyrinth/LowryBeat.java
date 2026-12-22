@@ -435,12 +435,12 @@ public final class LowryBeat {
     }
     private static void over(ServerLevel l,UntilEvening.Run r,Beating s){
         if(!s.stopped&&s.mode!=HOLD){
-            if(s.script==GIL)say(l,r,LowryPeople.RUDD,LowryTexts.BEAT_ENOUGH);else say(l,r,s.by[0],s.reader!=null&&!s.kill?LowryTexts.COPE_ANSWER:s.kill?LowryTexts.BEAT_DEAD:LowryTexts.BEAT_LAST);
+            if(s.script==GIL)say(l,r,LowryPeople.RUDD,LowryTexts.BEAT_ENOUGH);else say(l,r,s.by[0],s.reader!=null&&!s.kill?LowryTexts.answered(s.by[0]):s.kill?LowryTexts.BEAT_DEAD:LowryTexts.BEAT_LAST);
         }
         settle(r,s);witnesses(l,s);if(s.stopped)release(l,r,s);
         // 0.4.795: a reader beaten down for a blow on another camp is let up, a little hungrier, and told (LowryBlows).
         if(s.reader!=null&&!s.kill){var p=reader(l,r,s);release(l,r,s);
-            if(p!=null&&!s.stopped){int g=LowryHunger.gauge(p);if(g>1)LowryHunger.gauge(p,Math.max(1,g-BEATEN_DOWN));p.displayClientMessage(Component.literal(LowryTexts.COPE_BEATEN),true);}}
+            if(p!=null&&!s.stopped){int g=LowryHunger.gauge(p);if(g>1)LowryHunger.gauge(p,Math.max(1,g-BEATEN_DOWN));p.displayClientMessage(Component.literal(LowryTexts.putDown(s.by[0])),true);}}
         var v=victim(l,r,s);
         if(v!=null&&six(s.victim)&&!s.stopped)set(v,world(r,s.at),s.yaw,s.kill&&LowryDeaths.gone(r,s.victim)?LowryPeople.FLOOR:LowryPeople.DOWN);
         if(v!=null&&(s.stopped||!six(s.victim)))LowryPeople.hold(v,LowryPeople.STAND);
