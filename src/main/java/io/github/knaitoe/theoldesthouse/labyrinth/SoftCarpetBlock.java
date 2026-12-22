@@ -26,7 +26,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 0.4.802, the Soft Landing (SoftLanding): the corridor's carpet, laid as the floor's top. Over a joist it holds; over nothing it sags
  * under a reader and tears (SoftLanding.tick). {@code DIMPLED}: something dropped on it sank there, and it stays lower and darker.
  * {@code ROLLED}: its edge by the wall {@code FACING} has been lifted and turned back, showing what is under its row; {@code LIFTED}: the
- * rest of that row, turned back with it, so nothing covers what is underneath. Both lie flat again after {@link SoftLanding#LIFT}.
+ * rest of that row, turned back with it, so nothing covers what is underneath. Both come down again after {@link SoftLanding#LIFT}.
  */
 public final class SoftCarpetBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<SoftCarpetBlock> CODEC = simpleCodec(SoftCarpetBlock::new);
@@ -68,7 +68,7 @@ public final class SoftCarpetBlock extends HorizontalDirectionalBlock {
             level.playSound(null, at, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 1F, .55F);
             level.playSound(null, at, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, .7F, .6F);
         } else if (lay == Lay.ROLLED || lay == Lay.LIFTED) {
-            level.setBlock(at, state.setValue(LAY, Lay.FLAT), 3);
+            level.setBlock(at, state.setValue(LAY, SoftLanding.down(level, at)), 3);
             if (lay == Lay.ROLLED) level.playSound(null, at, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, .6F, .7F);
         }
     }

@@ -130,17 +130,26 @@ public final class SoftLanding {
         // Anybody standing on the row holds it down: no hand turns the carpet out from under another reader or a companion.
         if(Occupancy.anyone(l,new AABB(b.getX()+WEST,b.getY()-1,b.getZ()+z,b.getX()+EAST+1,b.getY()+2,b.getZ()+z+1))){
             l.playSound(null,at,SoundEvents.WOOL_STEP,SoundSource.BLOCKS,.6F,.5F);return true;}
-        boolean any=false;
+        boolean any=false;var room=HallwayHazards.state(l,b);
         for(int cx=WEST;cx<=EAST;cx++){
             var c=b.offset(cx,-1,z);var s=l.getBlockState(c);
             if(!SoftCarpetBlock.is(s))continue;var was=s.getValue(SoftCarpetBlock.LAY);
             if(was!=SoftCarpetBlock.Lay.FLAT&&was!=SoftCarpetBlock.Lay.DIMPLED)continue;
+            if(was==SoftCarpetBlock.Lay.DIMPLED)room.putBoolean(dimple(cx,z),true);
             var lay=cx==x?SoftCarpetBlock.Lay.ROLLED:SoftCarpetBlock.Lay.LIFTED;
             l.setBlock(c,s.setValue(SoftCarpetBlock.LAY,lay).setValue(SoftCarpetBlock.FACING,x==WEST?Direction.WEST:Direction.EAST),3);
             l.scheduleTick(c,s.getBlock(),LIFT);any=true;
         }
-        if(any)l.playSound(null,at,SoundEvents.WOOL_HIT,SoundSource.BLOCKS,.8F,.6F);
+        if(any){save(l,b,room);l.playSound(null,at,SoundEvents.WOOL_HIT,SoundSource.BLOCKS,.8F,.6F);}
         return any;
+    }
+    private static String dimple(int x,int z){return "Dimple"+x+"/"+z;}
+    private static void save(ServerLevel l,BlockPos b,CompoundTag room){LabyrinthData.get(l.getServer()).setStateEntry(HallwayHazards.STATE,Long.toString(b.asLong()),room);}
+    /** 0.4.826: how a lifted cell lies once it is down again. A dimple is for good: what made it has dropped through, and nothing else would make it again. */
+    static SoftCarpetBlock.Lay down(ServerLevel l,BlockPos at){
+        var origin=HouseSavedData.get(l.getServer()).houseOrigin();var b=origin==null?null:LabyrinthPlaces.base(origin,PLACE);if(b==null)return SoftCarpetBlock.Lay.FLAT;
+        var room=HallwayHazards.state(l,b);var key=dimple(at.getX()-b.getX(),at.getZ()-b.getZ());if(!room.contains(key))return SoftCarpetBlock.Lay.FLAT;
+        room.remove(key);save(l,b,room);return SoftCarpetBlock.Lay.DIMPLED;
     }
 
     /** Whether the joists make a way across the band: a reader can step from the boards before it to the boards after it on them alone. */

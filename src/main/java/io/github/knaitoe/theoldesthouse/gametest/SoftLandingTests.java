@@ -115,6 +115,29 @@ public final class SoftLandingTests {
     }
     @AfterBatch(batch="soft_edge") public static void edgeDone(ServerLevel l){close();}
 
+    /** 0.4.826: a dimple is for good. A row turned back to look under it, one of its cells dimpled by what was dropped there, comes down with the dimple where it was, and flat everywhere else. */
+    @GameTest(template="empty",batch="soft_dimple",timeoutTicks=600)
+    public static void aLiftedRowKeepsItsDimples(GameTestHelper h){
+        var f=new Fixture(h);int z=-12;
+        f.ready().thenExecute(()->{
+            h.assertTrue(!SoftLanding.held(0,z)&&!SoftLanding.held(SoftLanding.WEST,z)&&SoftLanding.held(1,z),"(0,-12) and the edge are over nothing, (1,-12) is on a joist");
+            for(int x:new int[]{0,SoftLanding.WEST}){
+                var item=new ItemEntity(f.level,f.base.getX()+x+.5,f.base.getY()+.01,f.base.getZ()+z+.5,new ItemStack(Items.STICK));
+                item.setNoGravity(true);item.setOnGround(true);f.level.addFreshEntity(item);
+            }
+            SoftLanding.tick(f.level,f.base,new CompoundTag(),List.of());
+            h.assertTrue(f.lay(0,z)==SoftCarpetBlock.Lay.DIMPLED&&f.lay(SoftLanding.WEST,z)==SoftCarpetBlock.Lay.DIMPLED,"both dimpled: "+f.lay(0,z)+" "+f.lay(SoftLanding.WEST,z));
+            for(var e:f.level.getEntitiesOfClass(ItemEntity.class,new AABB(f.at(-3,-1,z-1)).expandTowards(6,3,3)))e.discard();
+            h.assertTrue(SoftLanding.lift(f.level,f.at(SoftLanding.WEST,-1,z))&&f.lay(0,z)==SoftCarpetBlock.Lay.LIFTED,"the row turned back");
+        }).thenExecuteAfter(SoftLanding.LIFT+2,()->{
+            var lies=new ArrayList<String>();for(int x=SoftLanding.WEST;x<=SoftLanding.EAST;x++)lies.add(x+" "+f.lay(x,z));
+            h.assertTrue(lies.equals(List.of("-2 DIMPLED","-1 FLAT","0 DIMPLED","1 FLAT","2 FLAT")),"down again, it is as it was: "+lies);
+            h.assertTrue(SoftLanding.lift(f.level,f.at(SoftLanding.EAST,-1,z)),"and turned back again, from the other wall");
+        }).thenExecuteAfter(SoftLanding.LIFT+2,()->h.assertTrue(f.lay(0,z)==SoftCarpetBlock.Lay.DIMPLED&&f.lay(SoftLanding.WEST,z)==SoftCarpetBlock.Lay.DIMPLED&&f.lay(1,z)==SoftCarpetBlock.Lay.FLAT,"the same as often as it is lifted"))
+          .thenSucceed();
+    }
+    @AfterBatch(batch="soft_dimple") public static void dimpleDone(ServerLevel l){close();}
+
     /** "A fall leads into a cramped maintenance route rather than an automatic death": through, a reader lands in the crawlway alive, and
      * it runs on to the ladder and the hatch by the far door. */
     @GameTest(template="empty",batch="soft_fall",timeoutTicks=600)
