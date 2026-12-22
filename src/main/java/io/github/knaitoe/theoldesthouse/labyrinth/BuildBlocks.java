@@ -283,6 +283,25 @@ public final class BuildBlocks {
         box(level, pos, pos, state, flags);
     }
 
+    /**
+     * 0.4.826: a plant, whole and rooted. On gravel, sand or a trodden path it gets a patch of coarse earth under it; on anything else a
+     * plant could not root in (a stair, a plank, a hatch) it is left out, since it would fall at the first touch beside it.
+     */
+    public static boolean plant(ServerLevel level,BlockPos pos,BlockState plant,int flags){
+        var under=state(level,pos.below());
+        if(!under.is(net.minecraft.tags.BlockTags.DIRT)&&!under.is(net.minecraft.world.level.block.Blocks.FARMLAND)
+                &&!(plant.is(net.minecraft.world.level.block.Blocks.DEAD_BUSH)&&under.is(net.minecraft.tags.BlockTags.DEAD_BUSH_MAY_PLACE_ON))){
+            if(!under.is(net.minecraft.world.level.block.Blocks.GRAVEL)&&!under.is(net.minecraft.world.level.block.Blocks.DIRT_PATH)&&!under.is(net.minecraft.tags.BlockTags.SAND))return false;
+            set(level,pos.below(),net.minecraft.world.level.block.Blocks.COARSE_DIRT.defaultBlockState(),flags);
+        }
+        var half=net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF;
+        if(plant.hasProperty(half)){
+            set(level,pos,plant.setValue(half,net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER),flags);
+            set(level,pos.above(),plant.setValue(half,net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER),flags);
+        }else set(level,pos,plant,flags);
+        return true;
+    }
+
     /** Recheck real bodies at execution, since a companion can enter a recorded edit between slices. */
     public static boolean guardedSet(ServerLevel level,BlockPos pos,BlockState state,int flags,java.util.function.BooleanSupplier guard){
         if(recording!=null&&recording.level==level){

@@ -26,7 +26,8 @@
     "StonecutterPiecesMixin",
     "RecipeManagerPiecesMixin",
     "PieceBreakMixin",
-    "PiecePistonMixin"
+    "PiecePistonMixin",
+    "StillGroundMixin"
   ],
   "injectors": {
     "defaultRequire": 1

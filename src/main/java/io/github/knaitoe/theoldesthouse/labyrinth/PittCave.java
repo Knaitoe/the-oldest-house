@@ -93,7 +93,7 @@ public final class PittCave {
         for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)if(dx!=0||dz!=0)set(l,b,dx,MOOR_Y+1,-8+dz,Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState());
         set(l,b,0,MOOR_Y+1,-10,Blocks.SPRUCE_FENCE.defaultBlockState());
         // The hatch at the top of the ladder, and the field journal on its stone a few steps from it.
-        set(l,b,HATCH,Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING,Direction.SOUTH).setValue(TrapDoorBlock.HALF,Half.TOP).setValue(TrapDoorBlock.OPEN,false));
+        set(l,b,HATCH,Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING,Direction.SOUTH).setValue(TrapDoorBlock.HALF,Half.TOP).setValue(TrapDoorBlock.OPEN,false));set(l,b,HATCH.above(),Blocks.AIR.defaultBlockState()); // a fern had grown on the lid
         set(l,b,JOURNAL,fit(PittBlock.Kind.JOURNAL,Direction.SOUTH));set(l,b,JOURNAL.getX()+1,MOOR_Y+1,JOURNAL.getZ(),Blocks.COBBLESTONE_WALL.defaultBlockState());
     }
     private static void spruce(ServerLevel l,BlockPos b,int x,int z,int h){

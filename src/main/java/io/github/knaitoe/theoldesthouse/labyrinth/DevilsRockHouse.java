@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.Vec3;
 
@@ -338,7 +339,7 @@ public final class DevilsRockHouse {
         for (int x = -30; x <= 30; x++) for (int z = -90; z >= -122; z--) {
             if (inPond(x + .5, z + .5) || !inPondMargin(x + .5, z + .5, 1.5)) continue;
             set(l, b, x, -1, z, hash(x, z) % 2 == 0 ? Blocks.MUD : Blocks.GRASS_BLOCK);
-            if (hash(z, x) % 3 == 0) set(l, b, x, 0, z, Blocks.TALL_GRASS.defaultBlockState());
+            if (hash(z, x) % 3 == 0) for (int y = 0; y <= 1; y++) set(l, b, x, y, z, Blocks.TALL_GRASS.defaultBlockState().setValue(DoublePlantBlock.HALF, y == 0 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER));
         }
     }
 

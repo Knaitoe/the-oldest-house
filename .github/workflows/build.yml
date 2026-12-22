@@ -1380,6 +1380,7 @@ jobs:
   group-sweep:
     # 0.4.740: the multiplayer sweep (GroupSweepTests, docs/MULTIPLAYER_AUDIT.md), every story with as many readers as its door is
     # written for and one more, a reader who drops out and comes back, and a spectator. The third group in tools/structure_groups.py.
+    # 0.4.826: and the checks that walk every place there is (BuiltPlacesTests, GroundAskedForTests), about ten minutes.
     needs: quick
     runs-on: ubuntu-latest
     steps:
@@ -1398,7 +1399,7 @@ jobs:
         run: |
           gradle help --no-daemon -q && exit 0
           for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
-      - name: Multiplayer sweep, every story
+      - name: Multiplayer sweep, every story, and every place as built
         # The limit is for a hang, not a slow machine: these cases took about 50 minutes inside run 1575's complete suite.
         timeout-minutes: 95
         env:

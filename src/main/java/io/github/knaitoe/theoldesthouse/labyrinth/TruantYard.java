@@ -65,7 +65,7 @@ public final class TruantYard {
         put(l,b,HASP_AT,fitting(HASP,Direction.SOUTH,0));put(l,b,WEDGE_AT,fitting(WEDGE,Direction.SOUTH,0));put(l,b,new BlockPos(1,0,-15),fitting(SPLIT,Direction.SOUTH,0));
         put(l,b,HATCH_AT,fitting(HATCH,Direction.EAST,0));put(l,b,new BlockPos(5,0,-21),Blocks.AIR.defaultBlockState());put(l,b,new BlockPos(5,1,-21),Blocks.SPRUCE_PLANKS.defaultBlockState());
         box(l,b,-3,0,-22,-2,0,-20,Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP));
-        put(l,b,new BlockPos(-3,1,-21),Blocks.FLOWER_POT.defaultBlockState());put(l,b,new BlockPos(-2,2,-22),Blocks.LANTERN.defaultBlockState());
+        put(l,b,new BlockPos(-3,1,-21),Blocks.FLOWER_POT.defaultBlockState());put(l,b,new BlockPos(-2,2,-22),Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         // The ordinary way on goes round the shed. Its low feed opening is a second physical way out of the shelter.
         box(l,b,-8,0,-31,-6,3,-8,Blocks.AIR.defaultBlockState());box(l,b,-7,-1,-31,-6,-1,-8,Blocks.COARSE_DIRT.defaultBlockState());box(l,b,-7,0,-33,1,3,-30,Blocks.AIR.defaultBlockState());
     }
@@ -87,7 +87,7 @@ public final class TruantYard {
         put(l,b,new BlockPos(-2,0,-23),Blocks.AIR.defaultBlockState());box(l,b,-4,0,-24,-3,3,-22,Blocks.AIR.defaultBlockState());
         put(l,b,new BlockPos(2,0,-25),Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM));box(l,b,3,0,-26,5,0,-24,Blocks.OAK_PLANKS.defaultBlockState());
         box(l,b,3,1,-26,5,3,-24,Blocks.AIR.defaultBlockState());put(l,b,new BlockPos(6,0,-25),Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM));
-        put(l,b,new BlockPos(-3,3,-28),Blocks.LANTERN.defaultBlockState());
+        box(l,b,-3,0,-28,-3,2,-28,Blocks.OAK_FENCE.defaultBlockState());put(l,b,new BlockPos(-3,3,-28),Blocks.LANTERN.defaultBlockState());
     }
 
     private static boolean bodyIn(ServerLevel l,AABB a){return !l.getEntitiesOfClass(LivingEntity.class,a,e->e.isAlive()&&!e.isSpectator()).isEmpty();}

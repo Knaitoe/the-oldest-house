@@ -161,7 +161,7 @@ public final class ZampanoApartment {
         // His door: the iron door, a hood over it, a lamp under the hood.
         NovelRooms.door(l, b.offset(NovelRooms.ARCHIVE_DOOR), Direction.SOUTH, Blocks.IRON_DOOR, false);
         for (int y = 0; y <= 2; y++) for (int x : new int[]{-1, 1}) set(l, b, x, y, -19, TRIM.defaultBlockState());
-        for (int x = -1; x <= 1; x++) { set(l, b, x, 3, -19, Blocks.CHISELED_SANDSTONE.defaultBlockState());set(l, b, x, 3, -18, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP)); }
+        for (int x = -1; x <= 1; x++) { set(l, b, x, 3, -19, Blocks.CHISELED_SANDSTONE.defaultBlockState());set(l, b, x, 3, -18, Blocks.SPRUCE_SLAB.defaultBlockState()); } // 0.4.826: the lower half, so the lamp hangs from it
         set(l, b, 1, 2, -18, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         // The two front windows he sealed from inside, and the window boxes nobody waters.
         for (int x0 : new int[]{-9, 7}) for (int x = x0; x <= x0 + 1; x++) {

@@ -371,7 +371,7 @@ public final class UncannyRooms {
         for(int y=2;y<=3;y++)state(l,b,new BlockPos(3,y,-13),Blocks.CHAIN.defaultBlockState());
         for(int z=-13;z>=-19;z--)state(l,b,new BlockPos(3,4,z),Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS,Direction.Axis.Z));
         for(int z=-3;z>=-9;z--)box(l,b,5,0,z,7,3,z,Blocks.AIR);
-        box(l,b,5,-1,-10,7,-1,-1,Blocks.DARK_OAK_PLANKS);box(l,b,5,4,-10,7,4,-1,material("lobby_wall"));
+        box(l,b,5,-1,-10,8,-1,-1,Blocks.DARK_OAK_PLANKS);box(l,b,5,4,-10,7,4,-1,material("lobby_wall"));
         box(l,b,8,0,-10,8,4,-1,material("lobby_wall"));box(l,b,5,0,-10,7,4,-10,material("lobby_wall"));
         door(l,b,HINGED,Direction.WEST,false);box(l,b,4,0,-2,7,3,0,material("lobby_wall"));
         furnishing(l,b,6,0,-3,UncannyFurnitureBlock.Kind.SIDEBOARD,Direction.SOUTH);

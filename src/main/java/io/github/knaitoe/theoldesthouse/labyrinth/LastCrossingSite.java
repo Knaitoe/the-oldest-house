@@ -255,7 +255,7 @@ public final class LastCrossingSite {
         // The porch: its deck, posts and roof, the table with Vera's clipboard, a bench against the wall, a rail along its east half.
         box(l,b,OFFICE_W,-1,OFFICE_S+1,OFFICE_E,-1,MOUND_S-1,s(Blocks.SPRUCE_PLANKS));
         for(int y=0;y<=2;y++){set(l,b,OFFICE_W,y,MOUND_S-1,post);set(l,b,OFFICE_E,y,MOUND_S-1,post);}
-        box(l,b,OFFICE_W,3,OFFICE_S+1,OFFICE_E,3,MOUND_S-1,s(Blocks.SPRUCE_SLAB).setValue(SlabBlock.TYPE,SlabType.TOP));
+        box(l,b,OFFICE_W,3,OFFICE_S+1,OFFICE_E,3,MOUND_S-1,s(Blocks.SPRUCE_SLAB)); // 0.4.826: the lower half, so the posts reach it and the lamp hangs from it
         set(l,b,PORCH_TABLE,fit(Kind.TABLE,Direction.NORTH));set(l,b,CLIPBOARD,fit(Kind.CLIPBOARD,Direction.SOUTH));
         for(int x=17;x<=18;x++)set(l,b,x,0,-37,s(Blocks.SPRUCE_STAIRS).setValue(StairBlock.FACING,Direction.NORTH));
         for(int x=16;x<=OFFICE_E-1;x++)set(l,b,x,0,MOUND_S-1,s(Blocks.SPRUCE_FENCE));

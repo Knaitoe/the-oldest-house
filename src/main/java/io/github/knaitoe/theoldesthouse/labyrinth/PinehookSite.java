@@ -168,7 +168,7 @@ public final class PinehookSite {
         for(int x:new int[]{WEST,WEST+1,EAST-1,EAST}){box(l,b,x,LOW+1,NORTH,x,-2,LAKE_S,s(Blocks.DIRT));set(l,b,x,-1,0,s(Blocks.GRASS_BLOCK));box(l,b,x,-1,NORTH,x,-1,LAKE_S,s(Blocks.GRASS_BLOCK));}
         box(l,b,WEST,LOW+1,NORTH,EAST,-2,NORTH,s(Blocks.DIRT));box(l,b,WEST,-1,NORTH,EAST,-1,NORTH,s(Blocks.GRASS_BLOCK));
         // Reeds and lily pads along the margins.
-        for(int x=WEST+2;x<=EAST-2;x+=1){if(x>=DOCK_W-1&&x<=BOAT_E+1)continue;if(rnd.nextInt(4)==0)set(l,b,x,0,LAKE_S+1,s(Blocks.SHORT_GRASS));if(rnd.nextInt(6)==0)set(l,b,x,0,LAKE_S-3,s(Blocks.LILY_PAD));}
+        for(int x=WEST+2;x<=EAST-2;x+=1){if(x>=DOCK_W-1&&x<=BOAT_E+1)continue;if(rnd.nextInt(4)==0)BuildBlocks.plant(l,b.offset(x,0,LAKE_S+1),s(Blocks.SHORT_GRASS),F);if(rnd.nextInt(6)==0)set(l,b,x,0,LAKE_S-3,s(Blocks.LILY_PAD));}
     }
     /** The woodshed round the House's door, open to the north, firewood stacked inside. */
     static void woodshed(ServerLevel l,BlockPos b){

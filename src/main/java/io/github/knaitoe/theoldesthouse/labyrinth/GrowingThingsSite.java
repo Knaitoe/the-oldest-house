@@ -111,7 +111,7 @@ public final class GrowingThingsSite {
         for(int y=0;y<=1;y++)set(l,b,ONWARD.getX(),y,ONWARD.getZ(),Blocks.AIR.defaultBlockState());
         // Bins along the garages, a drain, weeds at the wall foot.
         for(int x:new int[]{-18,-7,9,22}){set(l,b,x,0,0,Blocks.COMPOSTER.defaultBlockState());set(l,b,x+1,0,0,Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING,Direction.UP));}
-        for(int x=WEST;x<=EAST;x+=3)if(Math.abs(x)>4&&rnd.nextInt(2)==0)set(l,b,x,0,ALLEY_N,Blocks.SHORT_GRASS.defaultBlockState());
+        for(int x=WEST;x<=EAST;x+=3)if(Math.abs(x)>4&&rnd.nextInt(2)==0)BuildBlocks.plant(l,b.offset(x,0,ALLEY_N),Blocks.SHORT_GRASS.defaultBlockState(),F);
     }
     static void fences(ServerLevel l,BlockPos b){
         var planks=Blocks.SPRUCE_PLANKS.defaultBlockState();var picket=Blocks.SPRUCE_FENCE.defaultBlockState();

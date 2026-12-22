@@ -91,14 +91,14 @@ public final class WayOutRooms {
     private static void woods(ServerLevel l,BlockPos b,RandomSource rnd){
         for(int cx=(-WALK-BEYOND)>>2;cx<=(WALK+BEYOND)>>2;cx++)for(int cz=(WALK_FAR-BEYOND)>>2;cz<=(WALK_BACK+BEYOND)>>2;cz++){
             long hash=(cx*341873128712L+cz*132897987541L)^0x5DEECE66DL;var cell=RandomSource.create(hash);
-            int x=cx*4+cell.nextInt(4),z=cz*4+cell.nextInt(4);
+            int x=cx*4+cell.nextInt(4),z=cz*4+cell.nextInt(4);if(x>WALK+BEYOND||z>WALK_BACK+BEYOND)continue; // 0.4.826: the last cells reach past the land's own edge
             double out=Math.min(outside(x,z,-HALF,HALF,FAR,-4),outside(x,z,-BARN_X-3,BARN_X+3,BARN_FRONT-3,BARN_BACK+3));
             if(out<3)continue;
             double chance=Mth.clamp((out-3)/26.0,0,1)*.78;int h=height(x,z);float roll=cell.nextFloat();
             if(roll<chance){if(h>=9||cell.nextInt(5)==0)spruce(l,b,x,h,z,cell);else tree(l,b,x,h,z,cell.nextInt(3)==0,cell);}
             else if(roll<chance+.2){var ground=cell.nextInt(3);
                 if(ground==0)set(l,b,x,h,z,Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true));
-                else set(l,b,x,h,z,(ground==1?Blocks.FERN:Blocks.SHORT_GRASS).defaultBlockState());}
+                else BuildBlocks.plant(l,b.offset(x,h,z),(ground==1?Blocks.FERN:Blocks.SHORT_GRASS).defaultBlockState(),F);}
         }
     }
     private static void spruce(ServerLevel l,BlockPos b,int x,int y,int z,RandomSource rnd){

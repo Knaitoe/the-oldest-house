@@ -123,8 +123,7 @@ public final class YardStorm {
             put(l,b,x,-3,z,Blocks.MUD.defaultBlockState());put(l,b,x,-1,z,Blocks.AIR.defaultBlockState());put(l,b,x,0,z,Blocks.AIR.defaultBlockState());
             put(l,b,x,-2,z,x==DITCH_X1&&Math.floorMod(z,9)==0?Blocks.PACKED_MUD.defaultBlockState():bed);
         }
-        for(int z=DITCH_Z0;z>=DITCH_Z1;z--)for(int x:new int[]{DITCH_X0-1,DITCH_X1+1})if(Math.floorMod(z*3+x,5)==0)put(l,b,x,0,z,Blocks.TALL_GRASS.defaultBlockState().setValue(DoublePlantBlock.HALF,DoubleBlockHalf.LOWER));
-        for(int z=DITCH_Z0;z>=DITCH_Z1;z--)for(int x:new int[]{DITCH_X0-1,DITCH_X1+1})if(l.getBlockState(b.offset(x,0,z)).is(Blocks.TALL_GRASS))put(l,b,x,1,z,Blocks.TALL_GRASS.defaultBlockState().setValue(DoublePlantBlock.HALF,DoubleBlockHalf.UPPER));
+        for(int z=DITCH_Z0;z>=DITCH_Z1;z--)for(int x:new int[]{DITCH_X0-1,DITCH_X1+1})if(Math.floorMod(z*3+x,5)==0)BuildBlocks.plant(l,b.offset(x,0,z),Blocks.TALL_GRASS.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
     }
     static void corn(ServerLevel l,BlockPos b){
         for(int x=CORN_X0;x<=CORN_X1;x++)for(int z=CORN_Z0;z>=CORN_Z1;z--){
@@ -157,12 +156,12 @@ public final class YardStorm {
     /** The farmyard: gravel before the farmhouse's back porch, the house two storeys under a pitched roof, the elevator to the east. */
     static void farmyard(ServerLevel l,BlockPos b){
         var air=Blocks.AIR.defaultBlockState();var clap=PuzzleRegistry.yardMaterial("clapboard").defaultBlockState();
-        for(int x=-20;x<=20;x++)for(int z=-53;z>=-61;z--)if(l.getBlockState(b.offset(x,-1,z)).is(Blocks.GRASS_BLOCK)&&(x>=-6&&x<=6||Math.floorMod(x*5+z*3,4)!=0))put(l,b,x,-1,z,Blocks.GRAVEL.defaultBlockState());
+        for(int x=-20;x<=20;x++)for(int z=-53;z>=-61;z--)if(l.getBlockState(b.offset(x,-1,z)).is(Blocks.GRASS_BLOCK)&&!l.getBlockState(b.offset(x,0,z)).is(Blocks.TALL_GRASS)&&(x>=-6&&x<=6||Math.floorMod(x*5+z*3,4)!=0))put(l,b,x,-1,z,Blocks.GRAVEL.defaultBlockState());
         // The house.
         box(l,b,-8,-1,-62,8,7,-70,clap);box(l,b,-7,0,-63,7,6,-69,air);box(l,b,-7,-1,-63,7,-1,-69,Blocks.SPRUCE_PLANKS.defaultBlockState());
         box(l,b,-7,3,-63,7,3,-69,Blocks.SPRUCE_PLANKS.defaultBlockState());
         for(int x:new int[]{-6,-5,4,5})for(int y:new int[]{1,5})put(l,b,x,y,-62,Blocks.GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.EAST,true).setValue(IronBarsBlock.WEST,true));
-        put(l,b,-5,1,-64,Blocks.LANTERN.defaultBlockState());put(l,b,5,5,-64,Blocks.LANTERN.defaultBlockState());
+        for(var lamp:List.of(new BlockPos(-5,1,-64),new BlockPos(5,5,-64))){put(l,b,lamp.getX(),lamp.getY()-1,lamp.getZ(),Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING,Direction.UP));put(l,b,lamp.getX(),lamp.getY(),lamp.getZ(),Blocks.LANTERN.defaultBlockState());}
         for(int i=0;i<=4;i++){
             var south=Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.NORTH);var north=Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.SOUTH);
             for(int x=-9;x<=9;x++){put(l,b,x,8+i,-61-i,south);put(l,b,x,8+i,-71+i,north);}

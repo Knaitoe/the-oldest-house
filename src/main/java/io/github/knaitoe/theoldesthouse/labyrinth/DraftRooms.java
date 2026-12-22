@@ -107,11 +107,13 @@ public final class DraftRooms {
         for(var at:WINDOW_CURTAINS)set(l,b,at,DraftBlock.of(CURTAIN,Direction.WEST));
         set(l,b,new BlockPos(-5,0,-18),Blocks.CAULDRON.defaultBlockState());set(l,b,new BlockPos(-6,0,-18),Blocks.SMOOTH_STONE.defaultBlockState());
         for(int x=-6;x<=-3;x++)set(l,b,new BlockPos(x,2,-19),Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,net.minecraft.world.level.block.state.properties.SlabType.TOP));
-        for(var at:List.of(new BlockPos(0,4,-5),new BlockPos(0,4,-15)))set(l,b,at,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
+        for(var at:List.of(new BlockPos(0,4,-5),new BlockPos(0,4,-15)))hung(l,b,at);
         LabyrinthBuilder.entrance(l,b,plaster,boards,plaster);
         LabyrinthBuilder.doors(l,b,DRYING);
         PuzzleRooms.ironDoor(l,b,DRYING,solved);
     }
+    /** A lantern on one link of chain under the ceiling, six up (0.4.826: the link had been left out, and it hung from nothing). */
+    private static void hung(ServerLevel l,BlockPos b,BlockPos at){set(l,b,at.above(),Blocks.CHAIN.defaultBlockState());set(l,b,at,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));}
     public static void buildVents(ServerLevel l,BlockPos b){
         var plaster=mat("plaster");var boards=mat("boards");var stone=Blocks.STONE_BRICKS.defaultBlockState();
         shell(l,b,VENTS,plaster,boards,plaster);
@@ -134,7 +136,7 @@ public final class DraftRooms {
         // Behind the east wall: the seam (a panel that looks like the plaster round it), the passage, and the far door, shut.
         for(int y=0;y<=1;y++)set(l,b,SEAM.above(y),DraftBlock.of(DraftBlock.Kind.SEAM,Direction.WEST,solved?2:0));
         PuzzleRooms.fill(l,b,11,0,-27,11,1,-24,Blocks.AIR.defaultBlockState());
-        for(var at:List.of(new BlockPos(0,4,-4),new BlockPos(0,4,-14),new BlockPos(6,4,-24)))set(l,b,at,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
+        for(var at:List.of(new BlockPos(0,4,-4),new BlockPos(0,4,-14),new BlockPos(6,4,-24)))hung(l,b,at);
         LabyrinthBuilder.entrance(l,b,plaster,boards,plaster);
         LabyrinthBuilder.doors(l,b,VENTS);
         PuzzleRooms.ironDoor(l,b,VENTS,solved);

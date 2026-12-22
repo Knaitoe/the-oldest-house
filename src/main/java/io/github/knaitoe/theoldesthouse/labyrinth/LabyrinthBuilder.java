@@ -452,9 +452,20 @@ public final class LabyrinthBuilder {
         return boxes;
     }
 
+    /**
+     * Whether all of a place's ground has come, and the chunks beside it with it: a fence, a pane or a wall at its edge looks for its
+     * neighbor there, and one that had not come yet would hold the whole server up until it had.
+     */
+    public static boolean groundHere(ServerLevel level, BlockPos origin, LabyrinthPlace place) {
+        for (int[] box : ground(origin, place))
+            for (int x = (box[0] >> 4) - 1; x <= (box[1] >> 4) + 1; x++)
+                for (int z = (box[2] >> 4) - 1; z <= (box[3] >> 4) + 1; z++)
+                    if (level.getChunkSource().getChunkNow(x, z) == null) return false;
+        return true;
+    }
+
     private static boolean chunksReady(ServerLevel level, LabyrinthPlace place) {
         if (preparationLevel == null) preparationLevel = level;
-        boolean ready = true;
         for (int[] box : ground(pendingOrigin, place)) {
             for (int x = box[0] >> 4; x <= box[1] >> 4; x++) {
                 for (int z = box[2] >> 4; z <= box[3] >> 4; z++) {
@@ -463,11 +474,10 @@ public final class LabyrinthBuilder {
                         level.getChunkSource().addRegionTicket(CARVE_TICKET, chunk, 1, chunk);
                         preparationChunks.add(chunk);
                     }
-                    ready &= level.getChunkSource().getChunkNow(x, z) != null;
                 }
             }
         }
-        return ready;
+        return groundHere(level, pendingOrigin, place);
     }
 
     /** Fills the next columns of a slot; true once the whole slot is solid. */

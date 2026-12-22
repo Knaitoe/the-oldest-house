@@ -108,6 +108,8 @@ public final class RainwardFence {
         HallwayVariants.box(l,b,-5,3,SHELTER,5,3,SHELTER-2,slab.setValue(SlabBlock.TYPE,SlabType.TOP));
         HallwayVariants.box(l,b,-5,4,SHELTER-3,5,4,BACK,slab.setValue(SlabBlock.TYPE,SlabType.BOTTOM));
         HallwayVariants.box(l,b,-5,3,SHELTER-3,5,3,BACK,boards);
+        // 0.4.826: the beam the lantern hangs from; it had hung from the roof's upper half slabs, half a block under them.
+        HallwayVariants.box(l,b,-4,3,SHELTER-2,4,3,SHELTER-2,boards);
         HallwayVariants.set(l,b,0,2,SHELTER-2,Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
         HallwayVariants.box(l,b,3,0,SHELTER+1,3,3,SHELTER+1,Blocks.SPRUCE_FENCE.defaultBlockState());
         HallwayVariants.set(l,b,3,4,SHELTER+1,Blocks.LANTERN.defaultBlockState());

@@ -79,6 +79,7 @@ public final class DeerRoadSite {
         set(l,b,DITCH-1,-2,GRATE.getZ(),DeerRoadBlock.of(DeerRoadBlock.Kind.GRATE,Direction.EAST));
         set(l,b,DITCH-1,-1,GRATE.getZ(),Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
         set(l,b,DITCH-1,-2,GRATE.getZ()-1,Blocks.STONE.defaultBlockState());set(l,b,DITCH-1,-2,GRATE.getZ()+1,Blocks.STONE.defaultBlockState());
+        for(int z=GRATE.getZ()-1;z<=GRATE.getZ()+1;z+=2)set(l,b,DITCH-1,-1,z,air); // the grate's own stone grows nothing
         set(l,b,MARKER.getX(),MARKER.getY(),MARKER.getZ(),DeerRoadBlock.of(DeerRoadBlock.Kind.MARKER,Direction.WEST));
         // The headwall at the head of the ditch and the drainage gate in it.
         box(l,b,DITCH-3,-3,GATE.getZ()-1,DITCH+3,0,GATE.getZ()-1,Blocks.STONE.defaultBlockState());

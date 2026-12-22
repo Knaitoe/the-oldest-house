@@ -268,8 +268,8 @@ public final class BorrascaLand {
             double d=near(r,x,w)[0];if(d<=r.half()+.3||d>r.half()+2.6)continue;int h=groundAt(x,w);if(steepAt(x,w,h))continue;
             if(!BorrascaRooms.drawnOutWorld(w)&&chebyshev(x,za(w),-12,-108,11,-78)<=0)continue;
             int k=hash(x,33,w)%10;var at=b.offset(x,h,w);
-            if(k<3)BuildBlocks.set(l,at,Blocks.FERN.defaultBlockState(),F);
-            else if(k<4){BuildBlocks.set(l,at,Blocks.LARGE_FERN.defaultBlockState().setValue(DoublePlantBlock.HALF,DoubleBlockHalf.LOWER),F);BuildBlocks.set(l,at.above(),Blocks.LARGE_FERN.defaultBlockState().setValue(DoublePlantBlock.HALF,DoubleBlockHalf.UPPER),F);}
+            if(k<3)BuildBlocks.plant(l,at,Blocks.FERN.defaultBlockState(),F);
+            else if(k<4)BuildBlocks.plant(l,at,Blocks.LARGE_FERN.defaultBlockState(),F);
         }
         // The fallen trunk (0.4.277: a sycamore from the bank): across the channel at authored z -122, three above its bed, its ends on the banks.
         int z=(int)Math.round(BorrascaRooms.worldZ(-122));var n=near(r,-15,z);int bedY=(int)Math.round(n[1]),y=bedY+3;int x0=Integer.MIN_VALUE,x1=Integer.MIN_VALUE;
@@ -417,11 +417,11 @@ public final class BorrascaLand {
         for(int x=-40;x<=40;x++)for(int w=under;w<=BorrascaRooms.TOWN_END;w++){
             int k=hash(x,31,w)%100;if(k>=9||clearAt(x,w,1)||rocky.contains(ChunkPos.asLong(x,w))||trunks.contains(ChunkPos.asLong(x,w)))continue;
             int h=groundAt(x,w);if(h-lift(w)>18||steepAt(x,w,h))continue;var at=b.offset(x,h,w);
-            if(k<3)BuildBlocks.set(l,at,Blocks.FERN.defaultBlockState(),F);
-            else if(k<4){BuildBlocks.set(l,at,Blocks.LARGE_FERN.defaultBlockState().setValue(DoublePlantBlock.HALF,DoubleBlockHalf.LOWER),F);BuildBlocks.set(l,at.above(),Blocks.LARGE_FERN.defaultBlockState().setValue(DoublePlantBlock.HALF,DoubleBlockHalf.UPPER),F);}
-            else if(k<7)BuildBlocks.set(l,at,Blocks.DEAD_BUSH.defaultBlockState(),F);
+            if(k<3)BuildBlocks.plant(l,at,Blocks.FERN.defaultBlockState(),F);
+            else if(k<4)BuildBlocks.plant(l,at,Blocks.LARGE_FERN.defaultBlockState(),F);
+            else if(k<7)BuildBlocks.plant(l,at,Blocks.DEAD_BUSH.defaultBlockState(),F);
             else if(k<8)BuildBlocks.set(l,at,Blocks.BROWN_MUSHROOM.defaultBlockState(),F);
-            else BuildBlocks.set(l,at,Blocks.SHORT_GRASS.defaultBlockState(),F);
+            else BuildBlocks.plant(l,at,Blocks.SHORT_GRASS.defaultBlockState(),F);
         }
     }
     private static BlockState leaves(){return Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true);}

@@ -175,6 +175,8 @@ public final class DeadAirSet {
         }
         // The transmitter shack at the far end, its door shut until all three masts lock.
         box(l,b,-4,0,-64,2,3,-68,mat("drain"));box(l,b,-3,0,-65,1,2,-67,AIR);box(l,b,-4,4,-64,2,4,-68,Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
+        // 0.4.826: a board floor, from under its door to the back wall. The marsh had run on through it, pools and all.
+        box(l,b,-4,-1,-64,2,-1,-68,Blocks.SPRUCE_PLANKS.defaultBlockState());
         var door=Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING,Direction.NORTH).setValue(DoorBlock.HINGE,DoorHingeSide.LEFT).setValue(DoorBlock.HALF,DoubleBlockHalf.LOWER);
         set(l,b,SHACK_DOOR,door);set(l,b,SHACK_DOOR.above(),door.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER));
     }

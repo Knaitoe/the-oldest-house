@@ -67,8 +67,9 @@ public final class SiloRooms {
         NovelRooms.safeApproach(l,b.offset(0,0,12));LabyrinthBuilder.entrance(l,b.offset(0,0,12),SiloRegistry.TIN.get().defaultBlockState(),SiloRegistry.CORN.get().defaultBlockState(),SiloRegistry.STEEL.get().defaultBlockState());
         NovelRooms.door(l,b.offset(ENTRY),Direction.SOUTH,Blocks.DARK_OAK_DOOR,false);
         // In the dark the small lamps belong to old maintenance landings, not an indicated route.
-        for(var at:List.of(new BlockPos(-7,9,2),new BlockPos(7,18,-1),new BlockPos(1,60,-7)))put(l,b,at.getX(),at.getY(),at.getZ(),Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
-        put(l,b,-4,31,-4,Blocks.LANTERN.defaultBlockState());
+        for(var at:List.of(new BlockPos(-7,9,2),new BlockPos(7,18,-1)))put(l,b,at.getX(),at.getY(),at.getZ(),Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING,true));
+        // 0.4.826: the topmost stands on the bin's rim beside the ladder; it had hung in the open air under no roof.
+        put(l,b,-4,31,-4,Blocks.LANTERN.defaultBlockState());put(l,b,3,HEIGHT+1,-10,Blocks.LANTERN.defaultBlockState());
     }
     public static void seed(ServerLevel l,BlockPos b,UUID reader){for(int i=0;i<PAPERS.size();i++)if(l.getBlockEntity(b.offset(PAPERS.get(i))) instanceof SiloPaperBlock.Paper paper)paper.seed(reader,i);}
 }

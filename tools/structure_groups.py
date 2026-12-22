@@ -5,7 +5,7 @@ Run 1575 took 97m48s for it. In run 1576 the job's own 100-minute limit stopped 
 failed. It now runs in two halves, in two jobs at the same time:
 
   rest   the long vignettes in REST, in the structure-rest job (about 50 minutes of run 1575's complete suite);
-  sweep  the multiplayer sweep in SWEEP (0.4.740), in the group-sweep job;
+  sweep  the multiplayer sweep and the checks of every place in SWEEP (0.4.740), in the group-sweep job;
   main   every other namespace in the default list, in the build job (about 47 minutes).
 
 The main half is the default list less REST, so a namespace added to that list is run without a second list to keep here. A case's
@@ -31,8 +31,9 @@ SOURCES = 'src/main/java'
 # 0.4.770: until_evening, whose rides run minutes each, has a focused job of its own and joins them.
 REST = ['pinehook', 'bike_night', 'borrasca', 'lake_house', 'playtest492', 'pell', 'together', 'until_evening']
 # 0.4.740: the multiplayer sweep (GroupSweepTests), every story with as many readers as its door is written for and one more. It
-# runs in its own job, group-sweep, beside the other two halves.
-SWEEP = ['group']
+# runs in its own job, group-sweep, beside the other two halves. 0.4.826: with it, the checks that walk every place there is: each
+# built and looked over (BuiltPlacesTests), and each one's ground still on its way (GroundAskedForTests).
+SWEEP = ['group', 'places']
 GROUPS = ('main', 'rest', 'sweep')
 
 

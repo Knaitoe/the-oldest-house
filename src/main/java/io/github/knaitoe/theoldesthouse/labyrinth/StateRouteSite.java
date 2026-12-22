@@ -85,7 +85,7 @@ public final class StateRouteSite {
         // The median: two blocks wide and a step down, dead weeds in the ditch gravel, bent guardrail posts.
         for(int x=WEST;x<=EAST;x++)for(int z=-13;z<=-12;z++){
             set(l,b,x,-1,z,air);set(l,b,x,-2,z,(rnd.nextInt(3)==0?Blocks.GRAVEL:Blocks.COARSE_DIRT).defaultBlockState());
-            if(Math.abs(x)<HEDGE&&rnd.nextInt(4)==0)set(l,b,x,-1,z,(rnd.nextBoolean()?Blocks.DEAD_BUSH:Blocks.SHORT_GRASS).defaultBlockState());
+            if(Math.abs(x)<HEDGE&&rnd.nextInt(4)==0)BuildBlocks.plant(l,b.offset(x,-1,z),(rnd.nextBoolean()?Blocks.DEAD_BUSH:Blocks.SHORT_GRASS).defaultBlockState(),F);
         }
         for(int x=-HEDGE+3;x<=HEDGE-3;x+=6)set(l,b,x,-1,-12,StateRouteBlock.of(StateRouteBlock.Kind.POST,Direction.SOUTH,Math.floorMod(x,18)==3?1:0));
         // The chain-link fence along the back of the starting shoulder, open where the lane comes through; the padlocked gate in it.

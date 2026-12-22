@@ -346,6 +346,8 @@ final class BorrascaDressing {
         // 0.4.449 (owner, of the ladder that ended under a closed box: "No entry"): the ladder goes on up to the lid, a hatch in the
         // lid stands open over a ladder down the inside, and the tank is dry: red silt on its floor (BorrascaRooms.TANK_SILT), from
         // the two years the town's water ran red. A no-entry disc is nailed up beside the ladder.
+        // 0.4.826: it is fixed to the tank's standpipe, and to the lid's rim at the top; it had stood by itself between the legs.
+        box(l,b,22,12,-174,22,18,-174,log(Blocks.STRIPPED_SPRUCE_LOG,Direction.Axis.Y));set(l,b,22,23,-174,slab(Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB,SlabType.DOUBLE));
         for(int y=12;y<=23;y++)set(l,b,23,y,-174,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.EAST));
         set(l,b,21,23,-174,Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING,Direction.WEST).setValue(TrapDoorBlock.HALF,Half.BOTTOM).setValue(TrapDoorBlock.OPEN,true));
         for(int y=21;y<=22;y++)set(l,b,21,y,-174,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.WEST));
