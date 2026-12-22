@@ -82,24 +82,29 @@ public final class HouseMirrorSyncEvents {
         }
     }
 
-    /** Withers, dragons and other block-breaking creatures leave the impossible hallway and the manor's outside doors standing. */
+    /** Withers, dragons and other block-breaking creatures leave the impossible hallway, the manor's outside doors and the hall's two pieces standing. */
     public static void onMobDestroy(net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent event) {
         if (HouseImpossibleHallway.isShielded(event.getEntity().level(), event.getPos())) event.setCanceled(true);
         else if (event.getEntity().level() instanceof ServerLevel level && isMirroredDimension(level)) {
             BlockPos origin = HouseSavedData.get(level.getServer()).houseOrigin();
-            if (origin != null && isExteriorDoor(origin, event.getPos())) event.setCanceled(true);
+            if (origin != null && standsWhateverIsDone(origin, event.getPos())) event.setCanceled(true);
         }
     }
 
-    /** 0.4.403: the manor's outside doors do not give under a hand or a tool; mining them makes no progress, as bedrock does. */
+    /** 0.4.403: the manor's outside doors do not give under a hand or a tool; mining them makes no progress, as bedrock does. 0.4.826: nor do the hall's two pieces. */
     public static void onBreakSpeed(net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed event) {
         if (!(event.getEntity().level() instanceof ServerLevel level) || !isMirroredDimension(level)) {
             return;
         }
         BlockPos origin = HouseSavedData.get(level.getServer()).houseOrigin();
-        if (origin != null && event.getPosition().filter(pos -> isExteriorDoor(origin, pos)).isPresent()) {
+        if (origin != null && event.getPosition().filter(pos -> standsWhateverIsDone(origin, pos)).isPresent()) {
             event.setNewSpeed(0F);
         }
+    }
+
+    /** The manor's outside doors, and the drawers and the stand in its front hall that keep readers' things (HouseKeeping): they stand whatever is done to them, on both sides of the mirror. */
+    private static boolean standsWhateverIsDone(BlockPos origin, BlockPos pos) {
+        return isExteriorDoor(origin, pos) || HouseKeeping.isOfTheHall(origin, pos);
     }
 
     /** Either half of one of the manor's two outside doors (the front and the back). */
@@ -313,9 +318,9 @@ public final class HouseMirrorSyncEvents {
             // both sides of the mirror.
             return true;
         }
-        if (isExteriorDoor(origin, pos)) {
+        if (standsWhateverIsDone(origin, pos)) {
             // 0.4.403, the owner: a reader locked out of the house tried to break the front door down. The manor's two outside doors
-            // stand whatever is done to them, on both sides of the mirror.
+            // stand whatever is done to them, on both sides of the mirror. 0.4.826: so do the hall's drawers and its stand.
             return true;
         }
         return level.dimension().equals(HouseDimensions.INTERIOR)

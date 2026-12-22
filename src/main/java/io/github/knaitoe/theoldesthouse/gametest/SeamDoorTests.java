@@ -147,6 +147,88 @@ public final class SeamDoorTests {
         });
     }
 
+    @AfterBatch(batch="seam_pockets") public static void pocketsCleanup(ServerLevel level){
+        if(fixture!=null&&fixture.player!=null)HouseKeeping.get(level.getServer()).forget(fixture.player.getUUID());HouseShifts.clearCache();cleanup();
+    }
+
+    /**
+     * 0.4.826: the House puts a reader's own things away at the impossible hallway and nowhere before it (the owner, 18 November: "items
+     * should only be lost on entering the impossible hallway. Not the house itself"). A reader who crosses at a shut door by its handle
+     * arrives on the doorstep, outside the rooms, on the same side of the shut door; the room between rooms lies high above the manor;
+     * a deepened hall is a block longer than the hall. All three are the manor.
+     */
+    @GameTest(template="empty",batch="seam_pockets",timeoutTicks=80)
+    public static void whatAReaderCarriesStaysInTheirHandsUntilTheImpossibleHallway(GameTestHelper h){
+        fixture=new Fixture(h,295000);var f=fixture;var wrong=new ArrayList<String>();var data=HouseSavedData.get(f.outside.getServer());
+        f.player=NativeTestPlayers.survival(h,"door_pockets");var p=f.player;p.setNoGravity(true);HouseKeeping.get(p.server).forget(p.getUUID());
+        p.teleportTo(f.outside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()-1.5,0,0);p.setDeltaMovement(Vec3.ZERO);
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_SWORD));p.getInventory().armor.set(3,new ItemStack(Items.IRON_HELMET));
+        Runnable house=()->HouseKeeping.tick(new PlayerTickEvent.Post(p));house.run();
+        h.assertTrue(HouseKeeping.of(p).where==HouseKeeping.Where.OUTSIDE,"a reader on the porch has not come in yet");
+        h.assertTrue(click(f,p).isCanceled()&&HouseTransitionEvents.isPending(p),"the shut door's handle takes them in");
+        java.util.function.Consumer<String> held=where->{
+            if(!p.getMainHandItem().is(Items.IRON_SWORD)||!p.getInventory().getArmor(3).is(Items.IRON_HELMET)||!HouseKeeping.of(p).drawer.isEmpty())
+                wrong.add(where+": "+HouseKeeping.where(p)+", the drawer holds "+HouseKeeping.of(p).drawer);
+        };
+        drive(h,p,1,CROSS+3);for(int i=1;i<=CROSS+3;i++)h.runAfterDelay(i,house);
+        h.runAfterDelay(CROSS+4,()->{
+            h.assertTrue(p.serverLevel()==f.inside&&p.getZ()<f.lower.getZ(),"they stand on the doorstep, inside the House and outside its rooms: "+p.position());held.accept("on the doorstep");
+            // Each place in its own turn, with the drawer's things in hand again if they were taken.
+            Runnable again=()->{HouseKeeping.get(p.server).forget(p.getUUID());p.getInventory().clearContent();p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_SWORD));p.getInventory().armor.set(3,new ItemStack(Items.IRON_HELMET));
+                p.moveTo(f.origin.getX()+15.5,f.origin.getY()+1,f.origin.getZ()+9.5);HouseKeeping.update(p,HouseKeeping.Where.OUTSIDE);house.run();
+                h.assertTrue(HouseKeeping.of(p).where==HouseKeeping.Where.MANOR&&!HouseKeeping.of(p).loose.isEmpty(),"in the front hall what they brought is theirs to hold: "+HouseKeeping.of(p).where);};
+            again.run();var pocket=HouseBetweenRoom.pocketOrigin(f.origin);p.moveTo(pocket.getX()+8.5,pocket.getY()+1,pocket.getZ()+18.5);
+            h.assertTrue(HouseBetweenRoom.isInPocket(f.origin,p.getX(),p.getY(),p.getZ()),"the room between rooms is where the case looks for it: "+pocket);house.run();held.accept("in the room between rooms");
+            again.run();p.moveTo(f.origin.getX()+15.5,f.origin.getY()+1,f.origin.getZ()-20.5);house.run();held.accept("in the yard inside");
+            again.run();data.markHallDeepened();HouseShifts.refreshCache(data);p.moveTo(f.origin.getX()+15.5,f.origin.getY()+1,f.origin.getZ()+HouseLayout.THRESHOLD_Z+.7);
+            h.assertTrue(HouseShifts.isInDeepenedHall(f.origin,p.getX(),p.getY(),p.getZ()),"the deepened hall's last block");house.run();held.accept("at the end of the deepened hall");
+            h.assertTrue(wrong.isEmpty(),"nothing is taken before the impossible hallway: "+wrong);
+            // The hallway takes them, and so does every place after it.
+            again.run();data.markImpossibleDoorRevealed();HouseShifts.refreshCache(data);p.moveTo(f.origin.getX()+15.5,f.origin.getY()+1,f.origin.getZ()+HouseLayout.THRESHOLD_Z+6.5);house.run();
+            h.assertTrue(HouseKeeping.of(p).where==HouseKeeping.Where.BEYOND&&p.getMainHandItem().isEmpty()&&HouseKeeping.of(p).drawer.size()==2,"the impossible hallway puts them in the drawer: "+HouseKeeping.of(p).where+", "+HouseKeeping.of(p).drawer);
+            again.run();var base=io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlaces.base(f.origin,io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlace.JUNCTION);p.moveTo(base.getX()+.5,base.getY()+1,base.getZ()-3.5);house.run();
+            h.assertTrue(HouseKeeping.of(p).where==HouseKeeping.Where.BEYOND&&HouseKeeping.of(p).drawer.size()==2,"and so does a room of the labyrinth: "+HouseKeeping.of(p).where);
+            again.run();var stairs=io.github.knaitoe.theoldesthouse.labyrinth.FinaleArchitecture.cell(f.origin).north(6);p.moveTo(stairs.getX()+.5,stairs.getY(),stairs.getZ()+.5);house.run();
+            h.assertTrue(HouseKeeping.of(p).where==HouseKeeping.Where.BEYOND,"and the great staircase: "+HouseKeeping.of(p).where);
+            h.succeed();
+        });
+    }
+
+    @AfterBatch(batch="seam_drawers") public static void drawersCleanup(ServerLevel level){cleanup();}
+    /**
+     * 0.4.826: the chest of drawers and the hall stand keep every reader's own things, and there is one of each. Nobody takes them out of the
+     * hall, on either side of the front door, with a tool or with powder; and a hall that has lost one, by whatever way, has it again.
+     */
+    @GameTest(template="empty",batch="seam_drawers",timeoutTicks=80)
+    public static void theDrawersAndTheHallStandStayInTheHall(GameTestHelper h){
+        fixture=new Fixture(h,297000);var f=fixture;var wrong=new ArrayList<String>();
+        f.player=NativeTestPlayers.survival(h,"door_drawers");var p=f.player;p.setNoGravity(true);HouseKeeping.get(p.server).forget(p.getUUID());
+        var pieces=new java.util.LinkedHashMap<BlockPos,net.minecraft.world.level.block.state.BlockState>();
+        pieces.put(f.origin.offset(HouseKeeping.DRAWERS),HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS,Direction.EAST));
+        pieces.put(f.origin.offset(HouseKeeping.STAND),HouseholdFurnitureBlock.state(HouseholdFurnitureBlock.Kind.HALL_STAND,Direction.EAST));
+        Runnable furnish=()->{for(var level:new ServerLevel[]{f.outside,f.inside})pieces.forEach((at,state)->level.setBlock(at,state,FLAGS));};
+        java.util.function.BiConsumer<ServerLevel,String> stands=(level,when)->pieces.forEach((at,state)->{if(level.getBlockState(at)!=state)wrong.add(state.getValue(HouseholdFurnitureBlock.KIND)+" "+when+", "+level.dimension().location()+": "+level.getBlockState(at));});
+        for(var level:new ServerLevel[]{f.outside,f.inside}){
+            furnish.run();p.teleportTo(level,f.origin.getX()+15.5,f.origin.getY()+1,f.origin.getZ()+6.5,90,30);p.setDeltaMovement(Vec3.ZERO);
+            p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_AXE));
+            pieces.keySet().forEach(at->p.gameMode.destroyBlock(at));stands.accept(level,"after a reader took an axe to it");
+            furnish.run();var affected=new ArrayList<>(pieces.keySet());
+            var blast=new net.minecraft.world.level.Explosion(level,null,f.origin.getX()+15.5,f.origin.getY()+1,f.origin.getZ()+8.5,4F,affected,net.minecraft.world.level.Explosion.BlockInteraction.DESTROY,
+                net.minecraft.core.particles.ParticleTypes.EXPLOSION,net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER,net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE);
+            NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.ExplosionEvent.Detonate(level,blast,List.of()));
+            if(!blast.getToBlow().isEmpty())wrong.add("powder takes "+blast.getToBlow().size()+" of them, "+level.dimension().location());
+        }
+        // Gone all the same, as from a House where somebody carried one off before this: there again for the next reader in the hall.
+        for(var level:new ServerLevel[]{f.outside,f.inside})pieces.keySet().forEach(at->level.setBlock(at,Blocks.AIR.defaultBlockState(),FLAGS));
+        p.teleportTo(f.inside,f.origin.getX()+15.5,f.origin.getY()+1,f.origin.getZ()+7.5,90,30);p.setDeltaMovement(Vec3.ZERO);p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+        for(int i=0;i<40;i++){p.tickCount++;HouseKeeping.tick(new PlayerTickEvent.Post(p));}
+        for(var level:new ServerLevel[]{f.inside,f.outside})stands.accept(level,"once a reader has stood in the hall again");
+        var at=f.origin.offset(HouseKeeping.DRAWERS);
+        p.gameMode.useItemOn(p,f.inside,p.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(at.getCenter().add(.5,0,0),Direction.EAST,at,false));
+        if(!(p.containerMenu instanceof HouseKeeping.Drawer))wrong.add("a hand on the drawers opens nothing: "+p.containerMenu.getClass().getSimpleName());
+        p.closeContainer();h.assertTrue(wrong.isEmpty(),"the drawers and the stand are the hall's: "+wrong);h.succeed();
+    }
+
     @AfterBatch(batch="seam_follow") public static void followCleanup(ServerLevel level){
         if(follower!=null){NativeTestPlayers.remove(follower);follower=null;}cleanup();
     }

@@ -1,12 +1,15 @@
 package io.github.knaitoe.theoldesthouse.house;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.FinaleArchitecture;
+import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlaces;
 import io.github.knaitoe.theoldesthouse.labyrinth.MotherCollection;
 import io.github.knaitoe.theoldesthouse.labyrinth.WeaponHistory;
 import java.util.*;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,6 +18,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -34,6 +38,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -217,17 +222,56 @@ public final class HouseKeeping extends SavedData {
         return List.of(p.getInventory(),p.inventoryMenu.getCraftSlots(),cursor);
     }
 
+    // ------------------------------------------------------------------ the two pieces in the front hall
+    /**
+     * 0.4.826: whether this is one of the two pieces the hall keeps readers' things in, the chest of drawers or the stand beside it, on
+     * either side of the mirror. Nothing breaks them, moves them or burns them: with either gone, every reader's things in it are out of
+     * reach for good, and nothing in the House makes another.
+     */
+    public static boolean isOfTheHall(BlockPos origin,BlockPos pos){return pos.equals(origin.offset(DRAWERS))||pos.equals(origin.offset(STAND));}
+    /** Sets either piece back where it stands if it is not there, as in a manor that lost one before 0.4.826; what stands in its place is dropped. */
+    static void keepsTheHall(MinecraftServer server){
+        var origin=HouseSavedData.get(server).houseOrigin();if(origin==null)return;
+        for(var level:new ServerLevel[]{server.getLevel(HouseDimensions.INTERIOR),server.overworld()}){if(level==null)continue;
+            stands(level,origin.offset(DRAWERS),HouseholdFurnitureBlock.Kind.CHEST_OF_DRAWERS);stands(level,origin.offset(STAND),HouseholdFurnitureBlock.Kind.HALL_STAND);}
+    }
+    private static void stands(ServerLevel level,BlockPos at,HouseholdFurnitureBlock.Kind kind){
+        if(!Chunks.here(level,at))return;
+        var there=level.getBlockState(at);
+        if(there.getBlock() instanceof HouseholdFurnitureBlock&&there.getValue(HouseholdFurnitureBlock.KIND)==kind)return;
+        if(!there.isAir())level.destroyBlock(at,true);
+        level.setBlock(at,HouseholdFurnitureBlock.state(kind,Direction.EAST),Block.UPDATE_ALL);
+    }
+
     // ------------------------------------------------------------------ crossing the House's doors
+    /**
+     * Where a reader is, as the drawers in the hall count it. 0.4.826: the manor is also its doorstep and its yard as they lie inside the
+     * House, the room between rooms, and the end of a hall that has grown a step longer. A reader crosses each of those for a tick or
+     * more on the way in, at the front door or on their way through the manor, and until now had their things put away there and then,
+     * before they had been anywhere near the way on: the rule of 2 November is that it happens where the manor ends.
+     */
     public static Where where(ServerPlayer p){
-        if(!HouseDimensions.isHouseDimension(p.level().dimension()))return Where.OUTSIDE;
-        return HouseDays.isInManor(p)?Where.MANOR:Where.BEYOND;
+        var dimension=p.level().dimension();
+        if(!HouseDimensions.isHouseDimension(dimension))return Where.OUTSIDE;
+        return HouseDays.isInManor(p)||dimension.equals(HouseDimensions.BETWEEN)||dimension.equals(HouseDimensions.INTERIOR)&&aboutTheManor(p)?Where.MANOR:Where.BEYOND;
+    }
+    /** How far above and below the manor the ground round it still counts as its yard. */
+    private static final int YARD_REACH=8;
+    private static boolean aboutTheManor(ServerPlayer p){
+        var data=HouseSavedData.get(p.server);var origin=data.houseOrigin();if(origin==null)return false;
+        double x=p.getX(),y=p.getY(),z=p.getZ();
+        if(HouseBetweenRoom.isInPocket(origin,x,y,z)||HouseShifts.isInDeepenedHall(origin,x,y,z))return true;
+        var at=p.blockPosition();int up=at.getY()-origin.getY();
+        if(up<HouseLayout.MIN_Y-YARD_REACH||up>HouseLayout.MAX_Y+YARD_REACH||!HouseDimensionMirror.isNearHouse(origin,at,HouseDimensionMirror.VIEW_RADIUS))return false;
+        if(data.isImpossibleDoorRevealed()&&HouseImpossibleHallway.isInsideWalkableVolume(origin,x,y,z))return false;
+        return !LabyrinthPlaces.isInStack(origin,at)&&!FinaleArchitecture.contains(origin,at);
     }
     @SubscribeEvent public static void tick(PlayerTickEvent.Post e){
         if(!(e.getEntity() instanceof ServerPlayer p)||p.level().isClientSide())return;
         var mode=p.gameMode.getGameModeForPlayer();if(mode==GameType.CREATIVE||mode==GameType.SPECTATOR)return;
         var now=where(p);update(p,now);
         // 0.4.704: the thing on the hall stand is put back for a reader in the manor, after a restart or once the hall has loaded.
-        if(now==Where.MANOR&&p.tickCount%20==0)HallStandDisplay.show(p);
+        if(now==Where.MANOR&&p.tickCount%20==0){keepsTheHall(p.server);HallStandDisplay.show(p);}
         if(now==Where.OUTSIDE&&p.isAlive()&&p.tickCount%40==0)handBack(p);
     }
     /**
