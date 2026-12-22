@@ -81,13 +81,16 @@ public final class CollectionTexts {
         if(own.getBoolean("Heard"))out.add("Each time the hopper closed, something inside the truck answered the house.");
         if(own.getInt("Opened")>0)out.add("While the collectors were up a path, I opened a panel on the truck. It was dark in there.");
         if(own.getBoolean("Seen"))out.add(own.getInt("Opened")>0?"One of them came back and shut the panel I had left open. He looked at me for a full second.":"One of them came back and shut a panel somebody had left open. He looked at me for a full second.");
-        int pulled=own.getInt("Pulled"),lights=own.getInt("Lights");
+        int pulled=own.getInt("Pulled"),lights=own.getInt("Lights");String truck=own.getString("TruckWas");
         switch(own.getString("Outcome")){
             case FAVOR->out.add("The three bins were back. Upstairs at number 4 a light went on, and off again, and I left by the alley.");
             case LET_OUT->{out.add(pulled==1?"I reached in and pulled, and something went out past me into the dark of the street.":"I reached in and pulled "+pulled+" times, and each time something went out past me into the dark of the street.");
                 if(lights>0)out.add(lights==1?"A porch light that had gone out came back on.":lights+" porch lights that had gone out came back on.");
-                out.add("The truck did not move on after that. The collectors stood by the cab, not looking, and the engine ran.");}
-            default->out.add("I left by the alley while the truck was still working.");
+                // 0.4.826: the truck and the collectors as this reader left them (NightCollection.truckWas, afterHalt).
+                if(truck.equals("working"))out.add("I left by the alley while the truck was still working.");
+                else out.add("The truck did not move on after that. The collectors stood by the cab"+switch(own.getInt("SawTurn")){case 2->", and the engine ran. After a while every porch light on the street came on at once, and they both turned around.";
+                    case 1->", and the engine ran.";default->", not looking, and the engine ran.";});}
+            default->out.add(switch(truck){case "gone"->"I left by the alley after the truck had gone.";case "stopped"->"The truck had stopped, and did not move on. I left by the alley.";default->"I left by the alley while the truck was still working.";});
         }
         return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.NIGHT_COLLECTION),name,pages(out));
     }

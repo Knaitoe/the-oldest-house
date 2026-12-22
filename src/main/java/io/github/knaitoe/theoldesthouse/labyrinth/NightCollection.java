@@ -424,7 +424,11 @@ public final class NightCollection {
     /** How long a truck stopped for good stands before every porch light on the street comes on; how long after that they turn. */
     public static final int ALL_LIGHTS=300,TURN=20;
     static void afterHalt(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){
-        int n=t.getInt("HaltedFor")+1;t.putInt("HaltedFor",n);if(n!=ALL_LIGHTS)return;
+        int n=t.getInt("HaltedFor")+1;t.putInt("HaltedFor",n);
+        // 0.4.826: who sees them turn (2), and who comes on them already turned (1): their account does not have them looking away.
+        if(n==ALL_LIGHTS+TURN||n>ALL_LIGHTS+TURN&&n%20==0)for(var q:group){int saw=n==ALL_LIGHTS+TURN?2:1;var r=rel(q,b);if(!CollectionSite.onStreet(r)||CollectionSite.inAlley(r)||Math.abs(r.x-t.getDouble("Nose"))>32)continue;
+            var own=own(q);if(saw>own.getInt("SawTurn")){own.putInt("SawTurn",saw);save(q,own);}}
+        if(n!=ALL_LIGHTS)return;
         for(int k=0;k<CollectionSite.HOUSES;k++)CollectionSite.porchLight(l,b,k,true);
         for(var q:group)if(CollectionSite.onStreet(rel(q,b)))cue(q,CollectionTexts.ALL_ON);
     }
@@ -653,15 +657,17 @@ public final class NightCollection {
     // ------------------------------------------------------------------------------------------------ each reader
     static void reader(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q){
         if(!CollectionSite.inAlley(rel(q,b)))return;
-        var own=own(q);String outcome=outcome(t,own);
-        if(!own.getBoolean("Ready")){own.putBoolean("StreetAsked",t.getBoolean("Asked"));LiteraryVignettes.ready(q,PLACE,own,outcome);save(q,own);
+        var own=own(q);String outcome=outcome(t,own),truck=truckWas(t);
+        if(!own.getBoolean("Ready")){own.putBoolean("StreetAsked",t.getBoolean("Asked"));own.putString("TruckWas",truck);LiteraryVignettes.ready(q,PLACE,own,outcome);save(q,own);
             // Turning into the alley with the truck still working: one gate behind them clicks shut.
-            if(outcome.equals(WALKED))heard(q,at(b,Vec3.atCenterOf(CollectionSite.gate(CollectionSite.HOUSES-1))),SoundEvents.FENCE_GATE_CLOSE,.5F,1.1F);
+            if(outcome.equals(WALKED)&&truck.equals("working"))heard(q,at(b,Vec3.atCenterOf(CollectionSite.gate(CollectionSite.HOUSES-1))),SoundEvents.FENCE_GATE_CLOSE,.5F,1.1F);
             return;}
         // A look down the alley settles nothing: until the account has been opened, it tells what the reader has done since.
         if(own.contains(ACCOUNT_OPENED))return;
-        if(!outcome.equals(own.getString("Outcome"))||own.getBoolean("StreetAsked")!=t.getBoolean("Asked")){own.putString("Outcome",outcome);own.putBoolean("StreetAsked",t.getBoolean("Asked"));save(q,own);}
+        if(!outcome.equals(own.getString("Outcome"))||own.getBoolean("StreetAsked")!=t.getBoolean("Asked")||!truck.equals(own.getString("TruckWas"))){own.putString("Outcome",outcome);own.putBoolean("StreetAsked",t.getBoolean("Asked"));own.putString("TruckWas",truck);save(q,own);}
     }
+    /** 0.4.826: what the truck is doing as a reader goes into the alley, for their account: working, gone, or stopped for good. */
+    static String truckWas(CompoundTag t){return t.getBoolean("Halted")?"stopped":t.getBoolean("Gone")?"gone":"working";}
     /** The account, once opened, is kept as it was read (LiteraryVignettes.open). */
     static final String ACCOUNT_OPENED=SceneEvening.ACCOUNT;
     static String outcome(CompoundTag t,CompoundTag own){return own.getInt("Pulled")>0?LET_OUT:t.getBoolean("Favor")?FAVOR:WALKED;}

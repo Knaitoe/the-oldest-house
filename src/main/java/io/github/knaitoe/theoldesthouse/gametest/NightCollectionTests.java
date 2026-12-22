@@ -598,6 +598,8 @@ public final class NightCollectionTests {
     @AfterBatch(batch="collection_lamp_post") public static void done25(ServerLevel l){close();}
     @AfterBatch(batch="collection_inside_truck") public static void done26(ServerLevel l){close();}
     @AfterBatch(batch="collection_bin_reload") public static void done27(ServerLevel l){close();}
+    @AfterBatch(batch="collection_truck_gone") public static void done28(ServerLevel l){close();}
+    @AfterBatch(batch="collection_turned") public static void done29(ServerLevel l){close();}
     @AfterBatch(batch="collection_next_evening") public static void done31(ServerLevel l){close();}
 
     /** Whether somebody at a point of the road can walk off it: through cells open at their feet and at their head, to the middle of the road or the pavement. */
@@ -674,6 +676,37 @@ public final class NightCollectionTests {
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.level(P).areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(stood[0])),"the street read in again"))
             .thenIdle(10)
             .thenExecute(()->h.assertTrue(bins.getAsInt()==1,"the one bin, in their hands: "+bins.getAsInt())));
+    }
+
+    /** 0.4.826. The account says what the truck was doing when the reader left: once it had gone under the arch, it was not still working. */
+    @GameTest(template="empty",batch="collection_truck_gone",timeoutTicks=3000)
+    public static void anAccountOfLeavingAfterTheTruckDoesNotHaveItWorking(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->toStop(h,f,s.thenExecute(()->{p[0]=f.player("collection_gone",P);p[1]=f.player("collection_gone_early",P);watch(p[0],0);watch(p[1],0);}),0)
+            .thenExecute(()->alley(p[1])).thenIdle(3)
+            .thenExecute(()->{var early=text(CollectionTexts.account("collection_gone_early",f.own(p[1],P)));h.assertTrue(early.contains("while the truck was still working"),"left with it working: "+early);
+                // All seven stops done, and the truck driving off.
+                NightCollection.edit(f.in.getServer(),t->{t.putBoolean("AtStop",false);t.putBoolean("Going",true);t.putInt("Stop",CollectionSite.HOUSES);t.putDouble("Nose",CollectionSite.GONE_NOSE+NightCollection.DRIVE/2);});})
+            .thenWaitUntil(()->h.assertTrue(world(f).getBoolean("Gone"),"the truck gone under the arch")).thenExecute(()->alley(p[0])).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getString("Outcome").equals(NightCollection.WALKED),"nothing let out, no bins brought back");
+                var gone=text(CollectionTexts.account("collection_gone",f.own(p[0],P)));h.assertFalse(gone.contains("still working"),"the truck had gone: "+gone);}));
+    }
+
+    /**
+     * 0.4.826. A reader who let something out, and stayed until the collectors had turned round to them, does not write that they were not
+     * looking; nor does the friend beside them, who let nothing out, write that the truck was still working.
+     */
+    @GameTest(template="empty",batch="collection_turned",timeoutTicks=3000)
+    public static void anAccountOfTheStoppedTruckTellsThatTheyTurned(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->{var q=toStop(h,f,s.thenExecute(()->{p[0]=f.player("collection_turned",P);p[1]=f.player("collection_turned_friend",P);watch(p[0],0);watch(p[1],0);}),0);
+            q=pulled(h,f,q,p,0).thenExecute(()->NightCollection.edit(f.in.getServer(),t->t.putInt("HaltedFor",NightCollection.ALL_LIGHTS+NightCollection.TURN-3))).thenIdle(8);
+            return q.thenExecute(()->{for(var a:f.level(P).getEntitiesOfClass(LiteraryActor.class,box(f),NightCollection::is)){var to=p[0].position().subtract(a.position());
+                        h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees((float)(Math.atan2(to.z,to.x)*180/Math.PI)-90-a.getYRot()))<60,"turned to the readers");}
+                    alley(p[0]);alley(p[1]);}).thenIdle(3)
+                .thenExecute(()->{var told=text(CollectionTexts.account("collection_turned",f.own(p[0],P)));h.assertTrue(f.own(p[0],P).getString("Outcome").equals(NightCollection.LET_OUT),"they let something out");
+                    var friend=text(CollectionTexts.account("collection_turned_friend",f.own(p[1],P)));h.assertTrue(f.own(p[1],P).getString("Outcome").equals(NightCollection.WALKED),"the friend let nothing out");
+                    h.assertTrue(!told.contains("not looking")&&!friend.contains("still working"),"they had turned round and looked, and the truck had stopped: "+told+" / "+friend);});});
     }
 
     /** 0.4.826. Something pulled out on one evening is not what the next evening's ending tells: the street put back, the bins brought home, it is the favor. */

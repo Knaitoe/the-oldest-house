@@ -81,7 +81,8 @@ Each reader's ending is set when they walk into the alley.
 - That something inside the truck answered each house, if they heard it.
 - The panel they opened, and the collector who came back and looked at them.
 - Their ending: the three bins back and number 4's light; or what they pulled out, the porch lights that came back on, and the truck that
-  did not move on; or leaving by the alley while the truck was still working.
+  did not move on, with the collectors turning around if they stayed to see it; or leaving by the alley. What the truck was doing as they
+  went (still working, gone, or stopped for good) is told as it was (0.4.826).
 
 ## More than one reader
 
