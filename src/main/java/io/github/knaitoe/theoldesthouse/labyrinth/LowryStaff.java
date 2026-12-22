@@ -58,6 +58,12 @@ public final class LowryStaff {
         var s=STAFF_SPOTS.get(who);if(s==null)return null;
         return evening&&s.gesture()==LowryPeople.SIT?new LowryPeople.Spot(s.at(),s.yaw(),LowryPeople.DOZE):s;
     }
+    /** 0.4.826: where one of the two on the couch lies beaten down, or dead of it, until the dawn (LowryBlows): on the floor in front of them.
+     * Null for anyone else, and before they are in there. */
+    static @Nullable LowryPeople.Spot downAt(int who,int day,int gesture){
+        if(day<BROKEN_ON||who!=LowryPeople.CORLISS_A&&who!=LowryPeople.CORLISS_B)return null;
+        return new LowryPeople.Spot(new Vec3(STAFF_SPOTS.get(who).at().x,0,-163.4),Direction.SOUTH.toYRot(),gesture);
+    }
     /** Whether the door stands open for good: broken in from the dawn into day 14; 0.4.777: shut again on day 19 until the doors open. */
     static boolean broken(UntilEvening.Run r){return r.day>=BROKEN_ON&&(r.day<UntilEvening.LAST||r.doorsAt>=0);}
     /** Whether the staff door stands open. */

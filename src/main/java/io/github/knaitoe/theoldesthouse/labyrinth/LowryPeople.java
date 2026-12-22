@@ -190,7 +190,7 @@ public final class LowryPeople {
         // 0.4.789: until it is moved, to the back room's floor or out into the cut (LowryScenes), where it lies cut if it was.
         if((s.gone()>>>who&1L)!=0){
             // 0.4.795: one of the other camps' crowd a reader beat to death, on the floor in front of their chair until the dawn (LowryBlows).
-            if(!ashby(who)&&(s.struck()>>>(who+LowryBlows.DEAD)&1L)!=0){var c=cell(s.day()==0?0:1,who);return c==null?null:LowryBlows.downAt(c,FLOOR);}
+            if(!ashby(who)&&(s.struck()>>>(who+LowryBlows.DEAD)&1L)!=0)return struck(s,who,FLOOR);
             // 0.4.791: Ruth, Gil and Ada slumped where they sat until they are moved, then at their places (LowryScenes).
             if(LowryScenes.scripted(who)){
                 if(!s.off()||s.leg()!=LowryRide.Leg.AT_BAY||!LowryScenes.shown(who,s.day()))return null;
@@ -227,12 +227,12 @@ public final class LowryPeople {
         // 0.4.777: on the road out, Rudd two rows up and Lyle across the aisle from him (LowryOut), and nobody else of the waiting room.
         if(s.leg()==LowryRide.Leg.OUT)return who==RUDD||who==LYLE?new Spot(Vec3.atBottomCenterOf(coach.offset(who==RUDD?LowryOut.RUDD_SEAT:LowryOut.LYLE_SEAT)),Direction.NORTH.toYRot(),SIT):null;
         if(who==WALKER&&s.walked())return null;
+        // 0.4.795: one of the other camps a reader beat down lies on the floor in front of their chair until the dawn (LowryBlows).
+        if(!ashby(who)&&(s.struck()>>>who&1L)!=0)return struck(s,who,DOWN);
         // 0.4.776: from day 14 the fed camp keeps the break room (LowryStaff).
         if(s.day()>=LowryStaff.BROKEN_ON&&camp(who)==Camp.CORLISS){var in=LowryStaff.spot(who,s.evening(),s.day());if(in!=null)return in;}
         var c=s.day()==0?DAY1[who]:DAY2[who];
         // 0.4.794: the other camps eat in their seats too (LowryGannett).
-        // 0.4.795: one of them a reader beat down lies on the floor in front of their chair until the dawn (LowryBlows).
-        if(!ashby(who)&&(s.struck()>>>who&1L)!=0)return LowryBlows.downAt(c,DOWN);
         if(!ashby(who))return s.evening()?rest(c,who):seat(c,(s.eating()>>>who&1L)!=0?EAT:gesture(who));
         // 0.4.789: the six sit by how they are. The failing and the dying shiver, and cannot sleep for it; the weak lie curled across their
         // own chair's two seats by day; those with something to eat at midday eat it where they sit.
@@ -245,6 +245,12 @@ public final class LowryPeople {
         if(how==LowryCamp.WEAK)return across(c);
         if((s.eating()>>>who&1L)!=0)return seat(c,EAT);
         return seat(c,cold?SHIVER:gesture(who));
+    }
+    /** 0.4.826: one of the other camps' people on the floor, down or dead of a reader's blows: in front of their chair, or of the couch in the
+     * break room if that is where they sit (LowryStaff). */
+    private static @Nullable Spot struck(State s,int who,int gesture){
+        var in=LowryStaff.downAt(who,s.day(),gesture);if(in!=null)return in;
+        var c=cell(s.day()==0?0:1,who);return c==null?null:LowryBlows.downAt(c,gesture);
     }
     /** 0.4.789: lying curled across both seats of a chair cell (ACROSS): the cell's middle, facing as the row faces; the renderer lays the
      * body along the row. */

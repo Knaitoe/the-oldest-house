@@ -29,6 +29,7 @@ public final class UntilEveningStaffTests {
     @AfterBatch(batch="until_evening_staff_table") public static void table(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_staff_once") public static void once(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_staff_away") public static void away(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_staff_struck") public static void struckAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** Rudd's name as the panel shows it before his lines. */
     private static final String RUDD=LowryTexts.NAMES[LowryPeople.RUDD]+": ";
@@ -222,6 +223,25 @@ public final class UntilEveningStaffTests {
                 h.assertTrue(LowryHunger.gauge(p)==LowryHunger.MAX,"fed full: "+LowryHunger.gauge(p));
                 h.assertTrue(f.own(p,P).getInt("AteAtTable")==1,"ate at the table");
                 h.assertTrue(UntilEveningQuartersTests.told(p).contains(LowryTexts.FED),"told so");})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: from day 14, one of the two of Corliss's crowd who sit in the break room, beaten down there, goes down there; beaten to
+     * death, the body lies there. */
+    @GameTest(template="empty",batch="until_evening_staff_struck",timeoutTicks=4000)
+    public static void struckInTheBreakRoom(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int who=LowryPeople.CORLISS_A;var sat=new net.minecraft.world.phys.Vec3[1];
+        // Cope is steps away, and has the reader on the floor between the blows: they are gone on with as soon as he lets them up.
+        onDay(h,f,c,"staffstruck",5)
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,who),"in the break room"))
+            .thenExecute(()->{sat[0]=LowryPeople.find(f.level(P),f.base(P),who).position();inside(f,c[0]);LowryHunger.gauge(c[0],16);})
+            .thenWaitUntil(()->{UntilEveningBlowsTests.blow(f,c[0],who);h.assertTrue(LowryBlows.down(f.base(P),who),"beaten down");})
+            .thenIdle(2)
+            .thenExecute(()->{var a=LowryPeople.find(f.level(P),f.base(P),who);
+                h.assertTrue(a!=null&&a.gesture()==LowryPeople.DOWN&&a.position().distanceTo(sat[0])<3,"beaten down, still sitting there: "+(a==null?"gone":"gesture "+a.gesture()+", "+a.position().distanceTo(sat[0])+" from the seat"));})
+            .thenWaitUntil(()->{UntilEveningBlowsTests.blow(f,c[0],who);h.assertTrue(LowryDeaths.cause(f.base(P),who)==LowryDeaths.STRUCK,"beaten to death");})
+            .thenExecute(()->{var a=LowryPeople.find(f.level(P),f.base(P),who);
+                h.assertTrue(a!=null&&a.gesture()==LowryPeople.FLOOR&&a.position().distanceTo(sat[0])<3,"the body: "+(a==null?"gone":"gesture "+a.gesture()+", "+a.position().distanceTo(sat[0])+" from the seat"));})
             .thenSucceed();
     }
 }
