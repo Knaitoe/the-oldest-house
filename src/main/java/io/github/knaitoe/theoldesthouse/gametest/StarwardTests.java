@@ -283,6 +283,24 @@ public final class StarwardTests {
                 h.assertTrue(l.getBlockState(b.offset(x,StarwardCourse.DRIFTING_Y,StarwardCourse.DRIFTING_Z[0])).is(StarwardCourse.wreckage(0)),"pad resumes when clear");}));
     }
 
+    /**
+     * 0.4.826: a pad that takes a step takes its rider with it, and leaves them the way they are looking and the run they have begun, which
+     * only their own game knows. The step told them where to stand, which way to face and to hold still, in the middle of lining up a jump.
+     */
+    @GameTest(template="empty",batch="starward_a_pad_carries_its_rider",timeoutTicks=4000)
+    public static void aPadCarriesItsRiderAndTurnsNobody(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};double[] was={0};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("star_rider",P);p[0].setNoGravity(true);put(p[0],StarwardCourse.spawn(2));})
+            .thenWaitUntil(()->h.assertTrue(f.level(P).getGameTime()%StarwardCourse.DRIFT_TICKS==2,"early in a drift interval"))
+            .thenExecute(()->{put(p[0],StarwardCourse.drifting(0,f.level(P).getGameTime()).middle());was[0]=rel(p[0]).x;NativeTestPlayers.flush(p[0]);NativeTestPlayers.packets(p[0]);})
+            .thenIdle(StarwardCourse.DRIFT_TICKS)
+            .thenExecute(()->{NativeTestPlayers.flush(p[0]);var sent=NativeTestPlayers.packets(p[0]).stream().filter(x->x instanceof net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket)
+                    .map(x->((net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket)x).getRelativeArguments()).toList();
+                h.assertTrue(Math.abs(Math.abs(rel(p[0]).x-was[0])-1)<1e-6,"carried a block with the pad: "+was[0]+" to "+rel(p[0]).x);
+                h.assertTrue(sent.equals(List.of(EnumSet.allOf(net.minecraft.world.entity.RelativeMovement.class))),"moved by a block, with their own look and their own speed kept: "+sent);}));
+    }
+    @AfterBatch(batch="starward_a_pad_carries_its_rider") public static void riderDone(ServerLevel l){close();}
+
     private static final java.util.regex.Pattern CLOCK=java.util.regex.Pattern.compile("^\\d+:\\d\\d\\.\\d   .*");
     private static List<String> told(ServerPlayer p){NativeTestPlayers.flush(p);return NativeTestPlayers.messages(p);}
     private static boolean clock(List<String> lines){return lines.stream().anyMatch(m->CLOCK.matcher(m).matches());}
@@ -364,6 +382,19 @@ public final class StarwardTests {
                 put(p[0],new Vec3(0,StarwardCourse.FINISH.y()-StarwardCourse.DROP-1,-174));})
             .thenIdle(2).thenExecute(()->h.assertTrue(rel(p[0]).distanceTo(StarwardCourse.FINISH.middle())<.6,"back on the deck, not at the last checkpoint: "+rel(p[0]))));
     }
+
+    /** 0.4.826: a reader who comes back after a finished run comes into the dock and stays in it. A fall was still measured from the last pad they had stood on, the finish deck, and the dock's floor is six blocks below it. */
+    @GameTest(template="empty",batch="starward_back_through_the_door",timeoutTicks=4000)
+    public static void backThroughTheDoorIsIntoTheDock(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->ranked(s.thenExecute(()->{p[0]=f.player("star_back",P);p[0].setNoGravity(true);}),p)
+            .thenExecute(()->put(p[0],StarwardCourse.FINISH.middle()))
+            .thenIdle(2).thenExecute(()->{h.assertTrue(own(p[0]).t().getInt("Runs")==1,"a run finished");f.leave(p[0]);})
+            .thenIdle(5).thenExecute(()->{told(p[0]);f.arrive(p[0],P);})
+            .thenIdle(5).thenExecute(()->{var lines=told(p[0]);
+                h.assertTrue(rel(p[0]).z>-5&&own(p[0]).t().getInt("Falls")==0,"in the dock, where they came in: at "+rel(p[0])+", falls "+own(p[0]).t().getInt("Falls")+", told "+lines);}));
+    }
+    @AfterBatch(batch="starward_back_through_the_door") public static void backDone(ServerLevel l){close();}
 
     /** A reader who leaves the game mid-run loses the run, so the time they were away is never counted; their best is kept. */
     @GameTest(template="empty",batch="starward_time_away_is_not_counted",timeoutTicks=4000)

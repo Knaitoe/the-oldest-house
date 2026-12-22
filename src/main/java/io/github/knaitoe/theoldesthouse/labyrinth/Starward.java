@@ -66,9 +66,12 @@ public final class Starward {
     static void save(ServerPlayer p,CompoundTag own){LiteraryVignettes.save(LabyrinthData.get(p.server),p.getUUID(),PLACE,own);}
     public static void build(ServerLevel l,BlockPos b){StarwardCourse.build(l,b);}
 
-    /** Through the door: in the dock, with no run started and the start as their checkpoint; told what the course is the first time. */
+    /**
+     * Through the door: in the dock, with no run started and the start as their checkpoint; told what the course is the first time. 0.4.826:
+     * and with no pad last stood on, or the height of the finish deck makes the dock's own floor a fall.
+     */
     public static void arrive(ServerPlayer p,@Nullable BlockPos b,CompoundTag own){
-        own.remove("StartAt");own.remove("RankProgress");own.remove("Unranked");own.putInt("Checkpoint",0);
+        own.remove("StartAt");own.remove("RankProgress");own.remove("Unranked");own.remove("PadY");own.putInt("Checkpoint",0);
         if(!own.getBoolean("Told")){own.putBoolean("Told",true);p.displayClientMessage(Component.literal(StarwardTexts.WELCOME),false);}
         weigh(p,GRAVITY);
     }
@@ -95,7 +98,7 @@ public final class Starward {
     private static void quiet(ServerPlayer p,CompoundTag own){own.putLong("QuietUntil",p.serverLevel().getGameTime()+QUIET);}
     /** Back to the ledge for another run, from the clip on the finish deck or the one on the ledge. */
     static void again(ServerPlayer p,BlockPos b){
-        var own=own(p);own.remove("StartAt");own.remove("RankProgress");own.remove("Unranked");own.putInt("Checkpoint",0);quiet(p,own);save(p,own);
+        var own=own(p);own.remove("StartAt");own.remove("RankProgress");own.remove("Unranked");own.remove("PadY");own.putInt("Checkpoint",0);quiet(p,own);save(p,own);
         setDown(p,b,StarwardCourse.spawn(0),180);
         p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.CHAIN_PLACE,SoundSource.PLAYERS,.8F,1.2F);
         p.displayClientMessage(Component.literal(StarwardTexts.AGAIN),true);
@@ -248,7 +251,8 @@ public final class Starward {
             // A puff off its trailing edge, as from a thruster, shows which way it is going.
             double trail=dx>0?pad.x0()-.1:pad.x1()+1.1;
             l.sendParticles(ParticleTypes.POOF,b.getX()+trail,b.getY()+pad.y()+.5,b.getZ()+pad.zN()+1,4,.05,.15,.4,.01);
-            for(var q:riders)q.teleportTo(l,q.getX()+dx,q.getY(),q.getZ(),q.getYRot(),q.getXRot());
+            // 0.4.826: moved by a block, and nothing else said: the look, the run and the jump they have begun are the reader's own.
+            for(var q:riders)q.teleportRelative(dx,0,0);
         }
     }
 
