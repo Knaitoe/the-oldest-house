@@ -1054,9 +1054,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 12m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_hotel --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/hotel-native.log
           python3 - <<'PY'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/hotel-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/HotelTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','hotel'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native hotel gameplay cases passed; the full suite remains independently required.')
           PY
@@ -1095,9 +1095,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 7m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_uncanny --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/uncanny-native.log
           python3 - <<'PY'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/uncanny-native.log').read_text())
-          declared=sum(len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/'+name).read_text())) for name in ('UncannyTests.java','UncannyBranchTests.java','Playtest0127Tests.java','Playtest0130Tests.java','FoyerMotionTests.java','Playtest0131Tests.java'))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','uncanny'],text=True))
           assert completed and int(completed[-1])==declared,(completed,declared)
           PY
       - uses: actions/upload-artifact@v4
@@ -1258,9 +1258,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 14m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_doors --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/hallway-native.log
           python3 - <<'PY'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/hallway-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/HallwayCarveTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','doors'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} focused native hallway cases passed; the complete suite remains required.')
           PY
@@ -1324,10 +1324,10 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 7m gradle build runGameTestServer -PgameTestNamespaces=the_oldest_house_seam --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/seam-native.log
           python3 - <<'PY'
           from pathlib import Path
-          import hashlib, json, re, zipfile
+          import hashlib, json, re, subprocess, zipfile
           expected_version = next(line.split('=', 1)[1].strip() for line in Path('gradle.properties').read_text().splitlines() if line.startswith('mod_version='))
           completed=re.findall(r'All (\d+) required tests passed',Path('build/seam-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/SeamDoorTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','seam'],text=True))
           assert declared>=9 and completed and int(completed[-1])==declared, (completed,declared)
           jars=[p for p in Path('build/libs').glob('this_house_has_ghosts_in_it-*.jar') if not p.stem.endswith(('-sources','-javadoc'))]
           assert len(jars)==1, jars
@@ -1457,9 +1457,9 @@ jobs:
           set -o pipefail
           timeout --signal=QUIT --kill-after=20s 8m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_staircase --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/staircase-native.log
           python3 - <<'PY_CHECK'
-          import re
+          import re, subprocess
           from pathlib import Path
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/StaircaseAccessTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','staircase'],text=True))
           completed=re.findall(r'All (\d+) required tests passed',Path('build/staircase-native.log').read_text())
           assert declared>=16 and completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native staircase entrance cases passed.')
@@ -1501,10 +1501,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 14m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_multiplayer,the_oldest_house_multiplayer_story --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/multiplayer-native.log
           python3 - <<'PY'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/multiplayer-native.log').read_text())
-          declared=sum(len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/'+name).read_text())) for name in ('MultiplayerStoryTests.java','StaircaseLeakTests.java','PlaytestCommandTests.java','SceneSupportTests.java','SceneReviewTests.java','StaceyTests.java','SlasherTests.java','ReviewIntegrationTests.java','HomeIntrusionTests.java','DeathPortraitTests.java'))
-          declared+=len(re.findall(r'@GameTest\s*\([^)]*templateNamespace\s*=\s*TheOldestHouse\.MOD_ID\s*\+\s*"_multiplayer"',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/PetsAndClapTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','multiplayer,multiplayer_story'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} focused native multiplayer cases passed; the complete suite remains required.')
           PY
@@ -1546,11 +1545,9 @@ jobs:
           set -o pipefail
           timeout --signal=QUIT --kill-after=20s 25m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_exploration --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/exploration-native.log
           python3 - <<'PYTHON'
-          import re
+          import re, subprocess
           from pathlib import Path
-          # Every class that holds exploration cases, not a hand-kept list (run 1392: the draft and trace rooms' cases were missed).
-          names=[p for p in Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest').glob('*.java') if re.search(r'@GameTestHolder\s*\(\s*TheOldestHouse\.MOD_ID\s*\+\s*"_exploration"',p.read_text())]
-          declared=sum(len(re.findall(r'@GameTest\s*\(',p.read_text())) for p in names)
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','exploration'],text=True))
           passed=re.findall(r'All (\d+) required tests passed',Path('build/exploration-native.log').read_text())
           assert passed and int(passed[-1])==declared, (passed,declared)
           print(f'All {declared} native exploration cases passed.')
@@ -1700,10 +1697,8 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 9m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_uncanny,the_oldest_house_foyer -PgameTestHeap=3g --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/foyer136-native.log
           python3 - <<'PY'
           from pathlib import Path
-          import re
-          files=Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest').glob('*.java')
-          names=[p for p in files if re.search(r'@GameTestHolder\s*\(\s*TheOldestHouse\.MOD_ID\s*\+\s*"(?:_uncanny|_foyer)"',p.read_text())]
-          declared=sum(len(re.findall(r'@GameTest\s*\(',p.read_text())) for p in names)
+          import re, subprocess
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','uncanny,foyer'],text=True))
           complete=re.findall(r'All (\d+) required tests passed',Path('build/foyer136-native.log').read_text())
           assert complete and int(complete[-1])==declared,(declared,complete)
           PY
@@ -1760,8 +1755,8 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 7m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_silo -PgameTestHeap=3g --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/silo-native.log
           python3 - <<'PY'
           from pathlib import Path
-          import re
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/SiloTests.java').read_text()))
+          import re, subprocess
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','silo'],text=True))
           complete=re.findall(r'All (\d+) required tests passed',Path('build/silo-native.log').read_text())
           assert complete and int(complete[-1])==declared,(declared,complete)
           PY
@@ -1880,8 +1875,8 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 5m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_backseat --no-daemon 2>&1 | tee build/backseat-native.log
           python3 - <<'PY'
           from pathlib import Path
-          import re
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/BackseatCarTests.java').read_text()))
+          import re, subprocess
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','backseat'],text=True))
           complete=re.findall(r'All (\d+) required tests passed',Path('build/backseat-native.log').read_text())
           assert complete and int(complete[-1])==declared,(declared,complete)
           PY
@@ -2153,17 +2148,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 11m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_goatman,the_oldest_house_wake,the_oldest_house_goatman_windows,the_oldest_house_goatman_entry,the_oldest_house_goatman_meal --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/goatman-native.log
           python3 - <<'PY'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/goatman-native.log').read_text())
-          spaces={'the_oldest_house_goatman','the_oldest_house_wake','the_oldest_house_goatman_windows','the_oldest_house_goatman_entry','the_oldest_house_goatman_meal'}
-          declared=0
-          for source in Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest').glob('*.java'):
-              text=source.read_text(encoding='utf-8')
-              holder=re.search(r'@GameTestHolder\s*\(\s*(?:TheOldestHouse\.MOD_ID\s*\+\s*)?"([a-z0-9_]+)"\s*\)',text)
-              if not holder:continue
-              namespace=holder.group(1)
-              if namespace.startswith('_'):namespace='the_oldest_house'+namespace
-              if namespace in spaces:declared+=len(re.findall(r'@GameTest\s*\(',text))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','goatman,wake,goatman_windows,goatman_entry,goatman_meal'],text=True))
           assert declared>0, 'The selected native namespaces must declare tests.'
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} focused trailer, funeral and hospital native cases passed; the complete suite remains required.')
@@ -2263,9 +2250,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 18m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_bike_night --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/bike-night-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/bike-night-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/BikeNightTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','bike_night'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native Bike night cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2306,9 +2293,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 12m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_pell --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/pell-house-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/pell-house-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/PellHouseTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','pell'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native Pell house cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2349,9 +2336,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 12m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_lodging --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/lodging-house-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/lodging-house-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/LodgingHouseTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','lodging'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native lodging house cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2392,9 +2379,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 12m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_longer --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/longer-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/longer-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/LongerTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','longer'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native radio shop cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2435,9 +2422,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 12m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_king --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/king-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/king-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/KingTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','king'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native ruled country cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2478,9 +2465,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 12m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_not_yet --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/not-yet-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/not-yet-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/NotYetTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','not_yet'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native machine ward cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2521,9 +2508,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 26m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_last_seen --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/last-seen-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/last-seen-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/LastSeenTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','last_seen'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native park and archive cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2564,9 +2551,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 12m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_waxworks --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/waxworks-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/waxworks-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/WaxworksTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','waxworks'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native wax museum cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2607,9 +2594,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 12m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_cold_room --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/cold-room-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/cold-room-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/ColdRoomTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','cold_room'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native cold room cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2623,9 +2610,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 7m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_pieces --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/pieces-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/pieces-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/StoryPiecesTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','pieces'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native story piece cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2668,9 +2655,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 30m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_fallow --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/fallow-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/fallow-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/FallowTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','fallow'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native station cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2711,9 +2698,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 30m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_the_list --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/the-list-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/the-list-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/TheListTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','the_list'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native Lamesa cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2754,9 +2741,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 18m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_pinehook --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/pinehook-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/pinehook-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/PinehookTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','pinehook'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native Pinehook cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2796,10 +2783,10 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 18m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_until_evening --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/until-evening-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/until-evening-native.log').read_text())
           # Every case in the Until Evening namespace, including the card table's (CardTableTests), not only the UntilEvening files.
-          declared=sum(len(re.findall(r'@GameTest\s*\(',q.read_text())) for q in Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest').glob('*.java') if 'MOD_ID+"_until_evening"' in q.read_text())
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','until_evening'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native Until Evening cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2840,9 +2827,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 18m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_second_person --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/second-person-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/second-person-native.log').read_text())
-          declared=len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/SecondPersonTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','second_person'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native Second Person cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2883,9 +2870,9 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 8m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_caver --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/caver-native.log
           python3 - <<'PY_CHECK'
           from pathlib import Path
-          import re
+          import re, subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/caver-native.log').read_text())
-          declared=sum(len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/'+name).read_text())) for name in ('CaverTests.java','CaverInteractionTests.java'))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','caver'],text=True))
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} native caver cases passed; the complete suite remains required.')
           PY_CHECK
@@ -2935,10 +2922,10 @@ jobs:
           mkdir -p build
           timeout --signal=QUIT --kill-after=20s 6m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_interior_review --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/interior-native.log
           python3 - <<'PY'
-          import re
+          import re, subprocess
           from pathlib import Path
           log=Path('build/interior-native.log').read_text()
-          declared=sum(len(re.findall(r'@GameTest\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/'+name).read_text())) for name in ('VignetteInteriorTests.java','DomesticLivesTests.java','PlaytestScenery130Tests.java','ArchiveReaderFilesTests.java'))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','interior_review'],text=True))
           completed=re.findall(r'(\d+) GAME TESTS COMPLETE',log)
           assert completed and int(completed[-1])==declared, 'Every native interior case must finish.'
           assert not re.search(r'[1-9]\d* required tests failed',log), 'A required interior case failed.'
@@ -2952,10 +2939,10 @@ jobs:
           set -o pipefail
           timeout --signal=QUIT --kill-after=20s 6m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_service --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/service-native.log
           python3 - <<'PY_CHECK'
-          import re
+          import re, subprocess
           from pathlib import Path
           log=Path('build/service-native.log').read_text()
-          declared=len(re.findall(r'@GameTest\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/ServiceFollowupTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','service'],text=True))
           completed=re.findall(r'(\d+) GAME TESTS COMPLETE',log)
           assert completed and int(completed[-1])==declared
           assert not re.search(r'[1-9]\d* required tests failed',log)
@@ -2966,10 +2953,10 @@ jobs:
           set -o pipefail
           timeout --signal=QUIT --kill-after=20s 6m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_handling --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/handling-native.log
           python3 - <<'PY'
-          import re
+          import re, subprocess
           from pathlib import Path
           log=Path('build/handling-native.log').read_text()
-          declared=len(re.findall(r'@GameTest\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/VignetteHandlingTests.java').read_text()))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','handling'],text=True))
           completed=re.findall(r'(\d+) GAME TESTS COMPLETE',log)
           assert completed and int(completed[-1])==declared
           assert not re.search(r'[1-9]\d* required tests failed',log)

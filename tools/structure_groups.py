@@ -19,7 +19,8 @@ Usage:
   python3 tools/structure_groups.py count NAME,NAME      how many cases the_oldest_house_NAME declares, for a job that runs those alone
   python3 tools/structure_groups.py --check              every namespace named here is in the default list and in one part, every declared
                                                          case is in a namespace the default list runs, the parts add up to every case, and
-                                                         the workflow runs every part
+                                                         the workflow runs every part; and every job that runs some namespaces alone
+                                                         counts its cases with this script, for the namespaces it runs
 """
 from pathlib import Path
 import re
@@ -127,6 +128,22 @@ def count(names):
     return sum(1 for n in cases() if n in spaces)
 
 
+def miscounted(workflow):
+    """The steps that run some namespaces alone and do not hold the result against `count` for those very namespaces.
+
+    A step that counts @GameTest( in files it names goes wrong as soon as a case of its namespace is written in another file, and as soon as
+    a case in one of its files is given another namespace (literary-gameplay in run 2318, multiplayer-story in run 2320: all passed, red)."""
+    wrong = []
+    for step in re.split(r'\n      - ', workflow):
+        run = re.search(r'-PgameTestNamespaces=(\S+)', step)
+        if not run or 'declared' not in step:
+            continue
+        names = ','.join(name.removeprefix(MOD + '_') for name in run.group(1).split(','))
+        if f"'tools/structure_groups.py','count','{names}']" not in step or '@GameTest' in step:
+            wrong.append(step.split('\n', 1)[0].removeprefix('name: '))
+    return wrong
+
+
 def check():
     parts = groups()
     every = {n for names in parts.values() for n in names}
@@ -142,6 +159,9 @@ def check():
     run = {'drawn', *(name.strip() for name in matrix.group(1).split(','))} if matrix else set()
     if run != set(GROUPS) or '.github/structure.sh drawn' not in workflow:
         raise SystemExit(f'the workflow does not run every part once: {sorted(run)} of {sorted(GROUPS)}')
+    wrong = miscounted(workflow)
+    if wrong:
+        raise SystemExit('these steps do not count the cases of the namespaces they run with this script: ' + '; '.join(wrong))
     print('; '.join(f'{part} {counts[part]} cases in {len(parts[part])} namespaces' for part in GROUPS) + f'; {len(all_cases)} declared')
 
 
