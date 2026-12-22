@@ -110,6 +110,9 @@ public final class HallFeedVisualProof extends Screen {
         }
         empty.close();
         if(inView<p.walk.size()-2||darker<inView)throw new IllegalStateException(darker+" of "+inView+" footprints in view show on the feed ("+p.walk.size()+" in all):"+report);
+        // 0.4.826: and on a computer whose region has digits of its own, where the clock closed the game.
+        var home=java.util.Locale.getDefault();
+        try{java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ar-EG"));HallFeedClient.proofFrame(p.picture,p.camera,FROM,p.walk,p.walk.size(),false);}finally{java.util.Locale.setDefault(home);}
         // The clock is drawn: its figures stand out in the bottom left.
         int bright=0;for(int y=HallFeedClient.H-8;y<HallFeedClient.H-3;y++)for(int x=4;x<36;x++)if(lum(walked.getPixelRGBA(x,y))>180)bright++;
         walked.close();

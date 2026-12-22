@@ -163,7 +163,7 @@ public final class LastCrossingDayThree {
     static void question(ServerLevel l,Run r,List<ServerPlayer> here){
         var d=r.dayThree;
         LastCrossing.speak(l,r,LastCrossingTexts.DAY3_QUESTION,EARSHOT);
-        if(!d.absent.isEmpty())LastCrossing.speak(l,r,String.format(LastCrossingTexts.STILL_BELOW,String.join(", ",d.absent)),EARSHOT);
+        if(!d.absent.isEmpty())LastCrossing.speak(l,r,String.format(Locale.ROOT,LastCrossingTexts.STILL_BELOW,String.join(", ",d.absent)),EARSHOT);
         for(var p:here){if(p.isSpectator()||!r.crew.containsKey(p.getUUID())||r.dead.contains(p.getUUID())||!LastCrossingNightTwo.hears(l,r,p))continue;
             for(var who:d.absent)if(!who.equals(LastCrossing.name(p)))LastCrossing.addName(p,"NotedAbsentDay",who);
             LastCrossing.begin(p,"Vera");Talk.line(p,"Vera",LastCrossingTexts.DAY3_QUESTION);

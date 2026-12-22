@@ -22,7 +22,7 @@ public final class RugFloorBlock extends Block {
             var floor=b.offset(x,-1,z);var old=level.getBlockState(floor);if(level.getBlockEntity(floor)!=null)continue;
             if(!old.is(BlockTags.PLANKS)&&!old.is(Blocks.SMOOTH_STONE)&&!old.is(Blocks.STONE)&&!old.is(Blocks.STONE_BRICKS)&&!old.is(HouseBlocks.RUG_FLOOR.get()))continue;
             String ns=z==z0?"north":z==z1?"south":"",ew=x==x0?"west":x==x1?"east":"";
-            Rim rim=ns.isEmpty()?(ew.isEmpty()?Rim.CENTER:Rim.valueOf(ew.toUpperCase())):Rim.valueOf((ns+(ew.isEmpty()?"":"_"+ew)).toUpperCase());
+            Rim rim=ns.isEmpty()?(ew.isEmpty()?Rim.CENTER:Rim.valueOf(ew.toUpperCase(java.util.Locale.ROOT))):Rim.valueOf((ns+(ew.isEmpty()?"":"_"+ew)).toUpperCase(java.util.Locale.ROOT));
             level.setBlock(floor,HouseBlocks.RUG_FLOOR.get().defaultBlockState().setValue(TONE,tone).setValue(RIM,rim),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
             var at=floor.above();if(level.getBlockState(at).is(edge)||level.getBlockState(at).is(centre))level.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
         }

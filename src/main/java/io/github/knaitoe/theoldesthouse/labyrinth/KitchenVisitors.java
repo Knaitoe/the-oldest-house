@@ -501,7 +501,7 @@ public final class KitchenVisitors {
         if(known!=null&&!vm.getBoolean("Knew")){vm.putBoolean("Knew",true);return known;}
         if(vm.getInt("Fed")>=REGULAR&&n%2==1)return pick(w.regular(),n/2);
         if(vm.contains("Last")){var d=Dish.load(vm.getCompound("Last"));int how=verdict(v,d);
-            return String.format(pick(how>0?w.fondly():how<0?w.sore():w.fair(),n),d.strokes());}
+            return String.format(java.util.Locale.ROOT,pick(how>0?w.fondly():how<0?w.sore():w.fair(),n),d.strokes());}
         return pick(w.greet(),n);
     }
     /** How a meal went for a visitor, as {@link #response} has it: 1 loved, -1 wrong (the cook they cannot stand, or more they hate than like), 0 all right. */

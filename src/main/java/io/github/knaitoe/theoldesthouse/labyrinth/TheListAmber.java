@@ -99,7 +99,7 @@ public final class TheListAmber{
     }
     /** A heart kept quiet for the first time this hunt by this reader: they are told, and their record keeps whose. */
     static void hushed(ServerPlayer q,int who){
-        TheList.cue(q,String.format(TheListTexts.HUSHED,TheListTexts.NAMES[who]));
+        TheList.cue(q,String.format(java.util.Locale.ROOT,TheListTexts.HUSHED,TheListTexts.NAMES[who]));
         var d=LabyrinthData.get(q.server);var own=LiteraryVignettes.personal(d,q.getUUID(),TheList.PLACE);own.putInt("Hushed",own.getInt("Hushed")|1<<who);LiteraryVignettes.save(d,q.getUUID(),TheList.PLACE,own);
     }
     /** For a check: when this reader can put the slasher down again, forgotten. */

@@ -96,5 +96,5 @@ public final class TetherHands {
         double w=smooth(lerp(partial,holdO[i],hold[i]));
         return new double[]{rest[0]+(p[0]-rest[0])*w,rest[1]+(p[1]-rest[1])*w,rest[2]+(p[2]-rest[2])*w};
     }
-    @Override public String toString(){return String.format("grips %.2f %.2f moving %d from %.2f to %.2f phase %.3f hold %.2f %.2f",grip[0],grip[1],moving,from,to,phase,hold[0],hold[1]);}
+    @Override public String toString(){return String.format(java.util.Locale.ROOT,"grips %.2f %.2f moving %d from %.2f to %.2f phase %.3f hold %.2f %.2f",grip[0],grip[1],moving,from,to,phase,hold[0],hold[1]);}
 }

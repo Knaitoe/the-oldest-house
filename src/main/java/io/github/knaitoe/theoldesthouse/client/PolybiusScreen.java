@@ -111,11 +111,11 @@ public final class PolybiusScreen extends Screen {
         rect(g,30,14,140,122,0xE0000000);centred(g,"HIGH SCORES",20,0xFFFFE060);
         int mine=play.score();boolean placed=false;int row=0;
         for(int i=0;i<table.size()&&row<10;i++){
-            if(!placed&&mine>Integer.parseInt(table.get(i)[1])){text(g,String.format("%2d %-12s %6d",row+1,name,mine),38,34+row*10,0xFF60FFFF);placed=true;row++;if(row>=10)break;}
+            if(!placed&&mine>Integer.parseInt(table.get(i)[1])){text(g,String.format(Locale.ROOT,"%2d %-12s %6d",row+1,name,mine),38,34+row*10,0xFF60FFFF);placed=true;row++;if(row>=10)break;}
             if(table.get(i)[0].equals(name))continue;
-            text(g,String.format("%2d %-12s %6s",row+1,table.get(i)[0],table.get(i)[1]),38,34+row*10,0xFFE0E0E0);row++;
+            text(g,String.format(Locale.ROOT,"%2d %-12s %6s",row+1,table.get(i)[0],table.get(i)[1]),38,34+row*10,0xFFE0E0E0);row++;
         }
-        if(!placed&&row<10&&mine>0)text(g,String.format("%2d %-12s %6d",row+1,name,mine),38,34+row*10,0xFF60FFFF);
+        if(!placed&&row<10&&mine>0)text(g,String.format(Locale.ROOT,"%2d %-12s %6d",row+1,name,mine),38,34+row*10,0xFF60FFFF);
     }
 
     // ------------------------------------------------------------------------------------------------ Mothlight
@@ -165,6 +165,6 @@ public final class PolybiusScreen extends Screen {
         boolean gentle=Minecraft.getInstance().options.hideLightningFlash().get();
         if(s.word!=null&&s.ticks-s.wordAt<(gentle?14:2))centred(g,s.word,(int)CY-4,gentle?0x40FFFFFF:0xFFFFFFFF);
         if(taken&&s.ticks>=90){rect(g,0,0,W,H,0xC0000000);centred(g,name.toUpperCase(Locale.ROOT),60,0xFFB0FFE0);centred(g,"PLAY AGAIN",76,0xFFB0FFE0);}
-        String count=String.format("%06d",s.score*7+plays*1000);text(g,count,4,4,0xFF406050);
+        String count=String.format(Locale.ROOT,"%06d",s.score*7+plays*1000);text(g,count,4,4,0xFF406050);
     }
 }

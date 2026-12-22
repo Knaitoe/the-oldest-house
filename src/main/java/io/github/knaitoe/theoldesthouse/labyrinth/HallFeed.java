@@ -223,6 +223,9 @@ public final class HallFeed {
         return out.size()>=3?out:List.of();
     }
 
+    /** What the monitor's clock shows, of the seconds since midnight: hours, minutes, seconds. */
+    public static String clock(int seconds){int s=Math.floorMod(seconds,86400);return String.format(java.util.Locale.ROOT,"%02d:%02d:%02d",s/3600,s/60%60,s%60);}
+
     /** The hall watched for a reader now, or null. For tests. */
     public static Watch watching(UUID reader){return WATCHING.get(reader);}
     /** The place a reader's monitor hangs in now, or null. For tests. */

@@ -596,7 +596,7 @@ public final class HouseShiftEffects {
             ctx.overworld().setBlock(light, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 14), Block.UPDATE_ALL);
             ctx.data().setWindowLight(light);
             HouseShifts.refreshCache(ctx.data());
-            return "an upstairs window is lit at night, seen from outside (" + window.face().name().toLowerCase() + " side)";
+            return "an upstairs window is lit at night, seen from outside (" + window.face().name().toLowerCase(java.util.Locale.ROOT) + " side)";
         }
         return null;
     }

@@ -80,7 +80,7 @@ public final class DoorSwingSocketClient {
                 var aim=new Vec3(door.getX()+.5,door.getY()+.9,door.getZ()+(16-1.5)/16.0);var want=aim.subtract(lastEye).normalize();var look=Vec3.directionFromRotation(lastPitch,lastYaw);
                 double off=Math.toDegrees(Math.acos(Math.min(1,want.dot(look))));float turned=Math.abs(lastYaw-startYaw);long turnAt=HouseDoorHandleClient.turnStartedAt();
                 // Recorded, not required: whether the turn is done by the switch depends on this machine's frame rate.
-                file("turn.txt",String.format("yaw %.1f -> %.1f (turned %.1f degrees); %.2f degrees off the middle of the shut leaf at handle height%n"
+                file("turn.txt",String.format(java.util.Locale.ROOT,"yaw %.1f -> %.1f (turned %.1f degrees); %.2f degrees off the middle of the shut leaf at handle height%n"
                         +"the turn began %d ms after the click; the last frame before the hold was drawn %d ms into the turn (the turn takes 250); %d frames were drawn in the turn%n",
                         startYaw,lastYaw,turned,off,(turnAt-clickedAt)/1_000_000,(lastFrameAt-turnAt)/1_000_000,turnFrames));
             }else{lastYaw=mc.player.getYRot();lastPitch=mc.player.getXRot();lastEye=mc.player.getEyePosition();lastFrameAt=System.nanoTime();if(HouseDoorHandleClient.turnStartedAt()>clickedAt)turnFrames++;}
@@ -90,7 +90,7 @@ public final class DoorSwingSocketClient {
         // Every frame is read back, but nothing is written until the swing is over, so the writing does not slow the swing.
         float drawn=HouseDoorSwingClient.drawn(door);var now=Screenshot.takeScreenshot(mc.getMainRenderTarget());frame++;
         if(drawn>=0&&!started)startedAt=System.nanoTime();
-        FRAMES.append(String.format("%s frame %d at %d ms: %s%s%n",which(),frame,started||drawn>=0?(System.nanoTime()-startedAt)/1_000_000:-1,drawn<0?"the section mesh's door":String.format("drawn %.3f open",drawn),
+        FRAMES.append(String.format(java.util.Locale.ROOT,"%s frame %d at %d ms: %s%s%n",which(),frame,started||drawn>=0?(System.nanoTime()-startedAt)/1_000_000:-1,drawn<0?"the section mesh's door":String.format(java.util.Locale.ROOT,"drawn %.3f open",drawn),
                 mc.levelRenderer.isSectionCompiled(door)?"":" (its section not built yet)"));
         try{
             if(drawn>=0&&prevDrawn<0&&!started&&prev!=null){
@@ -100,7 +100,7 @@ public final class DoorSwingSocketClient {
             }else if(drawn<0&&prevDrawn>=0&&started&&!done&&prev!=null){
                 done=true;double endChanged=changed(prev,now,prevBox);
                 png(pre,which()+"-pre");png(first,which()+"-first");if(mid!=null)png(mid,which()+"-mid");png(prev,which()+"-last");png(now,which()+"-after");
-                file(which()+".txt",String.format("start: %.4f of the door box changed from the last frame of the mesh's door to the first drawn here (at %.3f open)%n"
+                file(which()+".txt",String.format(java.util.Locale.ROOT,"start: %.4f of the door box changed from the last frame of the mesh's door to the first drawn here (at %.3f open)%n"
                         +"middle: %.4f changed from the first frame drawn here to the one at %.3f open%n"
                         +"end: %.4f changed from the last frame drawn here (at %.3f open) to the first of the mesh's door%n",startChanged,firstDrawn,midChanged,midDrawn,endChanged,prevDrawn));
                 file("frames.txt",FRAMES.toString());file("sounds.txt",SOUNDS.toString());

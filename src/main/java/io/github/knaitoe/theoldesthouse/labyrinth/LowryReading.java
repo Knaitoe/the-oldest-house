@@ -197,7 +197,7 @@ public final class LowryReading {
     public static List<String> letter(int day,boolean finished,boolean boyGone){
         var out=new ArrayList<String>();int d=Math.max(0,Math.min(UntilEvening.BOARD.length-1,day));
         for(int i=0;i<=Math.min(d,PARTS.length-1);i++)out.add(PARTS[i]);
-        if(d>=PARTS.length)out.add(finished?LAST.formatted(boyGone?NO_BOY:FOR_THE_BOY):BROKEN);
+        if(d>=PARTS.length)out.add(finished?String.format(java.util.Locale.ROOT,LAST,boyGone?NO_BOY:FOR_THE_BOY):BROKEN);
         return out;
     }
     /** The letter's pages as a book. */

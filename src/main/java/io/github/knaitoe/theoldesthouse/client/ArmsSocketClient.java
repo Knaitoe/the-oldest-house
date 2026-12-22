@@ -66,9 +66,9 @@ public final class ArmsSocketClient {
         // The dance: a frame every eight ticks in each window, once the view has settled; the walk: every frame in its windows.
         if(phase==2&&(age%40<12||age%8!=0||shot==age))return;
         if(phase==2)shot=age;
-        String name=String.format("%s-%03d",segment,FRAMES.toString().split("\n",-1).length);
+        String name=String.format(java.util.Locale.ROOT,"%s-%03d",segment,FRAMES.toString().split("\n",-1).length);
         try(var im=Screenshot.takeScreenshot(mc.getMainRenderTarget())){png(im,name);}
-        FRAMES.append(String.format("%s age %d partial %.2f %s yaw %.1f pitch %.1f at %.2f %.2f %.2f%n",name,age,e.getPartialTick().getGameTimeDeltaPartialTick(false),
+        FRAMES.append(String.format(java.util.Locale.ROOT,"%s age %d partial %.2f %s yaw %.1f pitch %.1f at %.2f %.2f %.2f%n",name,age,e.getPartialTick().getGameTimeDeltaPartialTick(false),
             phase==1?TetherClient.reachState():"",mc.player.getYRot(),mc.player.getXRot(),mc.player.getX(),mc.player.getY(),mc.player.getZ()));
     }
 }

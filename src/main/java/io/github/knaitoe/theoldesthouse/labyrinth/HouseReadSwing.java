@@ -172,7 +172,7 @@ public final class HouseReadSwing {
             case CHECKED->{p.swing(InteractionHand.MAIN_HAND,true);told(p,PUSH_EARLY);}
             case SENT->{
                 p.swing(InteractionHand.MAIN_HAND,true);
-                if(seat.firstFrom(p.getUUID())){told(p,PUSH_HINT);told(rider,String.format(PUSHED_BY,p.getGameProfile().getName()));}
+                if(seat.firstFrom(p.getUUID())){told(p,PUSH_HINT);told(rider,String.format(java.util.Locale.ROOT,PUSHED_BY,p.getGameProfile().getName()));}
                 if(pumped(state)){l.playSound(null,seat.getX(),seat.getY()+1.5,seat.getZ(),BikeNightRegistry.SWING_CREAK.get(),SoundSource.BLOCKS,.5F,1.15F);BikeNight.swingPushed(p,rider);}
             }
         }

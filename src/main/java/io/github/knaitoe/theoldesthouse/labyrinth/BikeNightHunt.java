@@ -248,7 +248,7 @@ public final class BikeNightHunt {
         l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,BikeNightRegistry.LEAVES.get().defaultBlockState()),p.getX(),p.getY()+.4,p.getZ(),36,.5,.3,.5,.05);
         l.playSound(null,p.getX(),p.getY(),p.getZ(),BikeNightRegistry.LEAVES_FALL.get(),SoundSource.PLAYERS,1F,.95F+l.getRandom().nextFloat()*.1F);
         if(a!=null){BikeNightBullies.say(a,by.who,BikeNightTexts.CAUGHT[by.who]);l.playSound(null,a.getX(),a.getY(),a.getZ(),BikeNightRegistry.LAUGH.get(),SoundSource.NEUTRAL,1.6F,by.who==2?.85F:by.who==1?1.12F:1F);}
-        BikeNight.cue(p,make==null?BikeNightTexts.CAUGHT_NO_BIKE_CUE:String.format(BikeNightTexts.CAUGHT_CUE,BikeNightBullies.NAMES[by.who]));
+        BikeNight.cue(p,make==null?BikeNightTexts.CAUGHT_NO_BIKE_CUE:String.format(java.util.Locale.ROOT,BikeNightTexts.CAUGHT_CUE,BikeNightBullies.NAMES[by.who]));
         var own=BikeNight.own(p);own.putBoolean("Caught",true);own.putInt("CaughtBy",by.who);
         own.putString("CaughtOn",CalderRoutes.place(CalderRoutes.nearest(n.base,where)).street());BikeNight.save(p,own);
         if(make!=null)BikeNightGus.sawAgain(n,BikeNightTexts.GUS_CAUGHT);

@@ -58,6 +58,6 @@ public final class WorkPrintViewfinder {
         if ((ticks / 10) % 2 == 0) g.fill(x0 + 6, y0 + 8, x0 + 11, y0 + 13, 0xFFC0362C);
         g.drawString(font, "REC", x0 + 14, y0 + 7, ink, true);
         int seconds = ticks / 20;
-        g.drawString(font, String.format("SP  0:%02d:%02d", seconds / 60 % 60, seconds % 60), x1 - 74, y1 - 16, ink, true);
+        g.drawString(font, String.format(java.util.Locale.ROOT, "SP  0:%02d:%02d", seconds / 60 % 60, seconds % 60), x1 - 74, y1 - 16, ink, true);
     }
 }

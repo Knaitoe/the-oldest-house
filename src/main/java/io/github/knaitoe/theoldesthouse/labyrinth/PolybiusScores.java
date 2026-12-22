@@ -62,7 +62,7 @@ public final class PolybiusScores {
         c.append(Component.literal("HIGH SCORES\n").withStyle(ChatFormatting.YELLOW));
         if(game==PolybiusSite.BLACK){for(int i=0;i<5;i++)c.append(Component.literal("???  ------\n").withStyle(ChatFormatting.DARK_GRAY));return c;}
         var rows=table(s,game);
-        for(int i=0;i<5;i++){var line=i<rows.size()?String.format("%d. %-12s %6d",i+1,rows.get(i).name(),rows.get(i).score()):String.format("%d. %-12s %6s",i+1,"---","------");c.append(Component.literal(line+"\n").withStyle(i==0?ChatFormatting.AQUA:ChatFormatting.WHITE));}
+        for(int i=0;i<5;i++){var line=i<rows.size()?String.format(Locale.ROOT,"%d. %-12s %6d",i+1,rows.get(i).name(),rows.get(i).score()):String.format(Locale.ROOT,"%d. %-12s %6s",i+1,"---","------");c.append(Component.literal(line+"\n").withStyle(i==0?ChatFormatting.AQUA:ChatFormatting.WHITE));}
         return c;
     }
 }

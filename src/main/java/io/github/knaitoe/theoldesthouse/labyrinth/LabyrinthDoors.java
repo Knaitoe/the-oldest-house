@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -770,7 +771,7 @@ public final class LabyrinthDoors {
         Vec3 front = Vec3.atBottomCenterOf(door.relative(facing));
         TheOldestHouse.LOGGER.info("Returning {} in front of {} instead of the blocked matched spot ({}, {}, {}).",
                 player.getGameProfile().getName(), door.toShortString(),
-                String.format("%.2f", target.x), String.format("%.2f", target.y), String.format("%.2f", target.z));
+                String.format(Locale.ROOT, "%.2f", target.x), String.format(Locale.ROOT, "%.2f", target.y), String.format(Locale.ROOT, "%.2f", target.z));
         return front;
     }
 

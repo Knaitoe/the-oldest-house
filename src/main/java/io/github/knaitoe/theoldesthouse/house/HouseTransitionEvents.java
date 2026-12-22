@@ -12,6 +12,7 @@ import io.github.knaitoe.theoldesthouse.network.HouseTransitionCancelPayload;
 import io.github.knaitoe.theoldesthouse.network.HouseTransitionContextPayload;
 import io.github.knaitoe.theoldesthouse.opening.OpeningSequence;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -126,12 +127,12 @@ public final class HouseTransitionEvents {
         StringBuilder company = new StringBuilder();
         for (ServerPlayer other : player.serverLevel().players()) {
             if (other != player && other.distanceToSqr(player) < 256.0D) {
-                company.append(other.getGameProfile().getName()).append(String.format(" (%.1f blocks)", other.distanceTo(player))).append(' ');
+                company.append(other.getGameProfile().getName()).append(String.format(Locale.ROOT, " (%.1f blocks)", other.distanceTo(player))).append(' ');
             }
         }
         TheOldestHouse.LOGGER.warn("The house breach for {}: rel=({}, {}, {}), domestic={}, nearDoor={}, deepHall={}, stack={}, finale={}, hallwayRevealed={}, hallway={}, place={}, nearby=[{}]",
                 player.getGameProfile().getName(),
-                String.format("%.2f", relX), String.format("%.2f", relY), String.format("%.2f", relZ),
+                String.format(Locale.ROOT, "%.2f", relX), String.format(Locale.ROOT, "%.2f", relY), String.format(Locale.ROOT, "%.2f", relZ),
                 HouseLayout.isInsideDomesticVolume(relX, relY, relZ),
                 nearExteriorDoor(origin, player.getX(), player.getY(), player.getZ()),
                 HouseShifts.isInDeepenedHall(origin, player.getX(), player.getY(), player.getZ()),
@@ -516,9 +517,9 @@ public final class HouseTransitionEvents {
                 token,
                 player.serverLevel().dimension().location(),
                 destination.location(),
-                String.format("%.2f", player.getX()),
-                String.format("%.2f", player.getY()),
-                String.format("%.2f", player.getZ())
+                String.format(Locale.ROOT, "%.2f", player.getX()),
+                String.format(Locale.ROOT, "%.2f", player.getY()),
+                String.format(Locale.ROOT, "%.2f", player.getZ())
         );
 
         PENDING.put(player.getUUID(), new PendingTransition(player, player.serverLevel().dimension(), destination, token, door, before, after));

@@ -28,7 +28,7 @@ public final class BorrascaPurseItem extends Item {
     static @Nullable UUID owner(ItemStack s){var t=s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();return t.hasUUID("BorrascaPurse")?t.getUUID("BorrascaPurse"):null;}
     public static int cents(ItemStack s){return s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getInt("Cents");}
     /** Dollars and cents the way a price card writes them: ".35", "1.50", "20.00". */
-    public static String money(int cents){return (cents>=100?String.valueOf(cents/100):"")+"."+String.format("%02d",cents%100);}
+    public static String money(int cents){return (cents>=100?String.valueOf(cents/100):"")+"."+String.format(java.util.Locale.ROOT,"%02d",cents%100);}
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag){
         int c=cents(stack);
         lines.add(Component.literal(wallet?(c==0?"Empty but for a receipt.":money(c)+" folded in it."):(c==0?"Nothing left but lint.":money(c)+", in coins.")).withStyle(ChatFormatting.GRAY));

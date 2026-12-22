@@ -402,18 +402,18 @@ public final class HouseKeeping extends SavedData {
             var arrows=held.copy();held.setCount(0);
             if(!keep.quiver.isEmpty())giveBack(p,keep,keep.quiver);
             keep.quiver=arrows;if(!allowed(arrows))take(keep.loose,arrows,arrows.getCount());
-            say(p,String.format(STAND_ARROWS,name(keep.kept)));
+            say(p,String.format(Locale.ROOT,STAND_ARROWS,name(keep.kept)));
         }else if(held.isEmpty()){
             if(keep.kept.isEmpty()){say(p,STAND_EMPTY);return;}
             var back=keep.kept;keep.kept=ItemStack.EMPTY;
-            say(p,String.format(STAND_TAKEN,name(back)));
+            say(p,String.format(Locale.ROOT,STAND_TAKEN,name(back)));
             giveBack(p,keep,back);
             if(!keep.quiver.isEmpty()){var q=keep.quiver;keep.quiver=ItemStack.EMPTY;giveBack(p,keep,q);}
         }else{
             var one=held.split(1);if(!allowed(one))take(keep.loose,one,1);
             var old=keep.kept;var oldQuiver=keep.quiver;keep.kept=one;keep.quiver=ItemStack.EMPTY;
-            if(old.isEmpty())say(p,String.format(STAND_LEFT,name(one)));
-            else{say(p,String.format(STAND_SWAPPED,name(old),name(one)));giveBack(p,keep,old);}
+            if(old.isEmpty())say(p,String.format(Locale.ROOT,STAND_LEFT,name(one)));
+            else{say(p,String.format(Locale.ROOT,STAND_SWAPPED,name(old),name(one)));giveBack(p,keep,old);}
             if(!oldQuiver.isEmpty())giveBack(p,keep,oldQuiver);
         }
         data.setDirty();p.inventoryMenu.broadcastChanges();
@@ -440,7 +440,7 @@ public final class HouseKeeping extends SavedData {
         if(p.getMainHandItem().isEmpty())p.setItemInHand(InteractionHand.MAIN_HAND,thing);
         else if(!p.getInventory().add(thing)){var held=p.getMainHandItem();p.setItemInHand(InteractionHand.MAIN_HAND,thing);if(!p.getInventory().add(held))p.drop(held,false);}
         if(!quiver.isEmpty()&&!p.getInventory().add(quiver))p.drop(quiver,false);
-        p.inventoryMenu.broadcastChanges();say(p,String.format(HANDED,name(given)));
+        p.inventoryMenu.broadcastChanges();say(p,String.format(Locale.ROOT,HANDED,name(given)));
         HallStandDisplay.show(p);
         return given;
     }

@@ -50,8 +50,8 @@ public final class BikeNightWay {
         int next=next(n,p.position());var to=CalderRoutes.at(n.base,next);
         boolean riding=p.getVehicle() instanceof NightBike;
         String way=side(p,to),place=CalderRoutes.place(next).street();
-        if(riding)return String.format(BikeNightTexts.WAY_RIDE,way,place);
-        return String.format(BikeNightTexts.WAY_FOOT,way,place);
+        if(riding)return String.format(java.util.Locale.ROOT,BikeNightTexts.WAY_RIDE,way,place);
+        return String.format(java.util.Locale.ROOT,BikeNightTexts.WAY_FOOT,way,place);
     }
     /** "ahead", "to your left", "to your right" or "behind you", of a point from where the reader is looking. */
     static String side(ServerPlayer p,Vec3 to){

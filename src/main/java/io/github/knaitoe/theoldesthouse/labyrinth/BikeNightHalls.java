@@ -90,7 +90,7 @@ public final class BikeNightHalls {
         if(own.getBoolean("ChainedSeen"))return;
         own.putBoolean("ChainedSeen",true);LiteraryVignettes.save(d,p.getUUID(),BikeNight.PLACE,own);
         p.playNotifySound(BikeNightRegistry.CHAIN.get(),SoundSource.BLOCKS,.5F,1.05F);
-        BikeNight.cue(p,String.format(BikeNightTexts.CHAINED,BikeNightTexts.bike(bike.make().id())));
+        BikeNight.cue(p,String.format(java.util.Locale.ROOT,BikeNightTexts.CHAINED,BikeNightTexts.bike(bike.make().id())));
     }
     /** A hand on it. */
     static void hand(ServerPlayer p,ChainedBike bike){

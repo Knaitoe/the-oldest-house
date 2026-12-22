@@ -249,7 +249,7 @@ public final class BikeNight {
             if(n.pack.caught.containsKey(p.getUUID())||n.hollow.taken.contains(p.getUUID()))return BikeNightTexts.NO_MORE;
             if(who==null||who.equals(p.getUUID()))return null;
             var other=p.server.getPlayerList().getPlayer(who);
-            return other==null?BikeNightTexts.SOMEONES:String.format(BikeNightTexts.THEIRS,other.getGameProfile().getName());
+            return other==null?BikeNightTexts.SOMEONES:String.format(Locale.ROOT,BikeNightTexts.THEIRS,other.getGameProfile().getName());
         }
         @Override public void rode(ServerPlayer p,NightBike bike){
             var n=night(p);if(n==null)return;int k=bike.make().ordinal();
@@ -406,7 +406,7 @@ public final class BikeNight {
         BikeNightGus.cheer(n,p.serverLevel());
         for(var other:readers(p.serverLevel(),n.base)){
             if(other==p||other.distanceToSqr(p)>SEEN*SEEN)continue;
-            if(first)cue(other,String.format(BikeNightTexts.OVER_SEEN,p.getGameProfile().getName()));
+            if(first)cue(other,String.format(Locale.ROOT,BikeNightTexts.OVER_SEEN,p.getGameProfile().getName()));
             n.sawOver.put(other.getUUID(),p.getGameProfile().getName());n.overSeenBy.put(p.getUUID(),other.getGameProfile().getName());
         }
     }
@@ -430,7 +430,7 @@ public final class BikeNight {
     /** Gus has pushed a reader on a swing: it is in their record as anybody's push is, and they are told the first time. */
     static void gusPushed(ServerPlayer rider,boolean first){
         var n=night(rider);if(n==null)return;n.pushedBy.put(rider.getUUID(),BikeNightGus.NAME);
-        if(first)cue(rider,String.format(HouseReadSwing.PUSHED_BY,BikeNightGus.NAME));
+        if(first)cue(rider,String.format(Locale.ROOT,HouseReadSwing.PUSHED_BY,BikeNightGus.NAME));
     }
     static String capital(String words){return words.isEmpty()?words:Character.toUpperCase(words.charAt(0))+words.substring(1);}
     static void flights(ServerLevel l,Night n){
@@ -450,9 +450,9 @@ public final class BikeNight {
         if(!BikeNightSite.onSand(rel(at,n.base))){cue(p,BikeNightTexts.JUMP_OFF);return;}
         n.landed.merge(p.getUUID(),paces,Math::max);
         boolean best=paces>n.far;
-        if(best){n.far=paces;n.farWho=p.getUUID();unmark(l,n);mark(l,n,p.blockPosition(),f.forward());BikeNightGus.sawAgain(n,String.format(BikeNightTexts.GUS_JUMP,capital(Stillness.words(paces))));BikeNightGus.cheer(n,l);}
-        cue(p,best?String.format(BikeNightTexts.JUMP_BEST,Stillness.words(paces)):paces==n.far?String.format(BikeNightTexts.JUMP_LEVEL,Stillness.words(paces))
-            :String.format(BikeNightTexts.JUMP,Stillness.words(paces),Stillness.words(n.far)));
+        if(best){n.far=paces;n.farWho=p.getUUID();unmark(l,n);mark(l,n,p.blockPosition(),f.forward());BikeNightGus.sawAgain(n,String.format(Locale.ROOT,BikeNightTexts.GUS_JUMP,capital(Stillness.words(paces))));BikeNightGus.cheer(n,l);}
+        cue(p,best?String.format(Locale.ROOT,BikeNightTexts.JUMP_BEST,Stillness.words(paces)):paces==n.far?String.format(Locale.ROOT,BikeNightTexts.JUMP_LEVEL,Stillness.words(paces))
+            :String.format(Locale.ROOT,BikeNightTexts.JUMP,Stillness.words(paces),Stillness.words(n.far)));
     }
     static void unmark(ServerLevel l,Night n){
         if(n.mark!=null&&Chunks.here(l,n.mark)&&l.getBlockState(n.mark).is(BikeNightRegistry.MARK.get()))l.setBlock(n.mark,Blocks.AIR.defaultBlockState(),3);
@@ -520,7 +520,7 @@ public final class BikeNight {
     /** A reader was thrown off the top of the seesaw when the other end came down hard; under whom, if anybody. */
     static void thrownOff(ServerPlayer p,@Nullable ServerPlayer by){
         var n=night(p);if(n==null)return;n.bumpedOff.add(p.getUUID());cue(p,BikeNightTexts.SEESAW_THROWN);BikeNightGus.saw(n,"thrown",BikeNightTexts.GUS_THROWN);
-        if(by!=null){n.bumpedWhom.put(by.getUUID(),p.getGameProfile().getName());cue(by,String.format(BikeNightTexts.SEESAW_THREW,p.getGameProfile().getName()));}
+        if(by!=null){n.bumpedWhom.put(by.getUUID(),p.getGameProfile().getName());cue(by,String.format(Locale.ROOT,BikeNightTexts.SEESAW_THREW,p.getGameProfile().getName()));}
     }
 
     // ------------------------------------------------------------------------------------------------ the monkey bars
@@ -651,7 +651,7 @@ public final class BikeNight {
         if(CalderGraveBlock.carved(s)){cue(p,CalderGraves.inscription(s,rel));return true;}
         if(s.is(BikeNightRegistry.MARK.get())){
             var n=night(p);var who=n==null?null:n.farWho;var other=who==null?null:p.server.getPlayerList().getPlayer(who);
-            cue(p,who==null||other==null?BikeNightTexts.MARK:who.equals(p.getUUID())?BikeNightTexts.MARK_OWN:String.format(BikeNightTexts.MARK_THEIRS,other.getGameProfile().getName()));return true;
+            cue(p,who==null||other==null?BikeNightTexts.MARK:who.equals(p.getUUID())?BikeNightTexts.MARK_OWN:String.format(Locale.ROOT,BikeNightTexts.MARK_THEIRS,other.getGameProfile().getName()));return true;
         }
         if(s.is(BikeNightRegistry.PLAY.get())){
             // The rungs of the monkey bars are taken hold of, by a reader who can reach them; one who cannot is told why.

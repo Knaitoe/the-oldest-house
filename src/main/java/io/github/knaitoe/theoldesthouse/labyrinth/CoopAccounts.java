@@ -23,7 +23,7 @@ final class CoopAccounts {
     /** A sentence about some of the party: %s is their names, and {was} and {has} agree with how many there were. */
     static String fill(String sentence,List<String> names){
         if(names.isEmpty())return "";boolean one=names.size()==1;
-        return sentence.replace("{was}",one?"was":"were").replace("{has}",one?"has":"have").formatted(names(names));
+        return String.format(Locale.ROOT,sentence.replace("{was}",one?"was":"were").replace("{has}",one?"has":"have"),names(names));
     }
     /** One sentence for those of the party who had come through first, one for those still in it. */
     private static SharedVignettes.Together party(String ahead,String behind){

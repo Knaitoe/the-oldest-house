@@ -383,7 +383,7 @@ public final class TheListBody {
             if(d>SEES||!facing(a.getYHeadRot(),a.getEyePosition(),p.getEyePosition(),70)||!a.hasLineOfSight(p))continue;
             live.raced.put(a.getUUID(),now+RACE);
             int who=TheListPeople.who(a);var name=TheListTexts.NAMES[who];
-            if(bare&&d<=FACE&&name!=null&&(faced&1<<who)==0){faced|=1<<who;changed=true;TheList.cue(p,String.format(TheListTexts.FACE,name));}
+            if(bare&&d<=FACE&&name!=null&&(faced&1<<who)==0){faced|=1<<who;changed=true;TheList.cue(p,String.format(Locale.ROOT,TheListTexts.FACE,name));}
         }
         for(var other:l.players()){
             if(other==p||other.isSpectator()||!other.isAlive()||other.distanceTo(p)>SEES)continue;

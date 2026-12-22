@@ -19,7 +19,7 @@ public final class WorkPrintTexts {
 
     /** The rental card on the counter: the shop's print, and the borrower's name. */
     public static ItemStack source(String name){
-        String card="""
+        String card=String.format(Locale.ROOT,"""
             NIGHT OWL VIDEO. Rental card.
 
             Title: none. Format: VHS. No box, no label. Category: left blank.
@@ -28,7 +28,7 @@ public final class WorkPrintTexts {
 
             Borrower: %s
 
-            Notes: Return by the slot. Do not rewind.""".formatted(name);
+            Notes: Return by the slot. Do not rewind.""",name);
         String back="""
             On the back, in the shop's biro: Came in through the slot on its own again. Put it in the bin with the returns. Do not put it out on the shelves. Do not watch it in the shop.
 

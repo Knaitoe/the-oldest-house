@@ -1387,6 +1387,20 @@ public final class ExplorationPassTests {
         });
     }
 
+    /** 0.4.826: the monitor draws its clock from ten pictures of digits, so the clock is written in those on a computer set to any region. */
+    @GameTest(template="empty")
+    public static void theFeedsClockIsWrittenInTheSameDigitsOnEveryComputer(GameTestHelper h){
+        var home=java.util.Locale.getDefault();
+        try{
+            for(var region:List.of("en-US","ar-EG","fa-IR","bn-BD","mr-IN","ne-NP","my-MM")){
+                java.util.Locale.setDefault(java.util.Locale.forLanguageTag(region));
+                for(var at:java.util.Map.of(3*3600+17*60+5,"03:17:05",86399,"23:59:59",86400,"00:00:00").entrySet())
+                    h.assertTrue(HallFeed.clock(at.getKey()).equals(at.getValue()),"on a computer set to "+region+" the monitor's clock reads "+HallFeed.clock(at.getKey())+" for "+at.getValue());
+            }
+        }finally{java.util.Locale.setDefault(home);}
+        h.succeed();
+    }
+
     /** 0.4.662 (docs/HALL_FEED_0_4_662.md): a hall watched for a reader alone, shown on a monitor in the next hall they come into. */
     @GameTest(template="empty",batch="hall_feed",timeoutTicks=400)
     public static void aWatchedHallIsShownOnAMonitorInTheNextHall(GameTestHelper h){

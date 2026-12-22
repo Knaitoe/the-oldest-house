@@ -363,7 +363,7 @@ public final class FinaleController {
                     :"You have written part of it. Other rooms have endings you have not heard yet.");return;
         }
         // 0.4.704: a reader with something on the hall stand is told it will be in their hand.
-        if(!io.github.knaitoe.theoldesthouse.house.HouseKeeping.of(player).kept.isEmpty()){words(player,witness.blockPosition().above(2),String.format(KEPT_WORDS,io.github.knaitoe.theoldesthouse.house.HouseKeeping.name(io.github.knaitoe.theoldesthouse.house.HouseKeeping.of(player).kept)));return;}
+        if(!io.github.knaitoe.theoldesthouse.house.HouseKeeping.of(player).kept.isEmpty()){words(player,witness.blockPosition().above(2),String.format(Locale.ROOT,KEPT_WORDS,io.github.knaitoe.theoldesthouse.house.HouseKeeping.name(io.github.knaitoe.theoldesthouse.house.HouseKeeping.of(player).kept)));return;}
         UUID original=WeaponHistory.favorite(player);
         if(original==null){words(player,witness.blockPosition().above(2),"Bring the weapon your hand remembers. The shield alone will not finish it.");return;}
         ItemStack sample=WeaponHistory.sample(player,original);String name=sample.getHoverName().getString();

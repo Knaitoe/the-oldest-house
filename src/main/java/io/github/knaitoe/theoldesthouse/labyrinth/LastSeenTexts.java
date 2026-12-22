@@ -105,7 +105,7 @@ public final class LastSeenTexts {
     /** A folder, by the child whose it is. */
     public static String folderName(int child){return CHILDREN[child]+"'s folder";}
     /** What the folder says when it is held open: its file number, the form's heading, the fields, and Nora's note in pencil. */
-    public static String file(int child){return String.format("FILE %04d",1000+(child*389+217)%8999);}
+    public static String file(int child){return String.format(java.util.Locale.ROOT,"FILE %04d",1000+(child*389+217)%8999);}
     public static final String FORM="MISSING PERSONS: MINORS",NAME_FIELD="NAME",WHERE_FIELD="LAST SEEN",DAY_FIELD="ON",NOTE="Folder stays open.";
     /** The shelves are filed by the first letter of the name on each spine. */
     public static String spines(char letter){return "Folders, spine out. The names on these spines all begin with "+letter+".";}
@@ -278,7 +278,7 @@ public final class LastSeenTexts {
         return Long.toString(n);
     }
     /** A reader's own file number, from who they are. */
-    public static String file(java.util.UUID reader){return String.format("FILE %04d",1000+Math.floorMod(reader.hashCode(),8999));}
+    public static String file(java.util.UUID reader){return String.format(java.util.Locale.ROOT,"FILE %04d",1000+Math.floorMod(reader.hashCode(),8999));}
     /** The office's three on the day after. */
     public static final String NORA_DRAWER="My drawer's unlocked. Go on.",NORA_OPEN_AFTER="It stays open. They all do.",
         PATRICIA_AFTER="Nobody's come in yet. They will, after work.",
@@ -310,7 +310,7 @@ public final class LastSeenTexts {
             var took=kids(own.getInt("TookHand"));var brought=kids(own.getInt("Brought"));
             String night="That night men came along the avenue with flashlights, and chained the gates.";
             if(!took.isEmpty())night+=" I took "+CoopAccounts.names(took)+" by the hand"+(took.size()>1?", one at a time.":".");
-            if(brought.size()==1){int c=index(brought.get(0));night+=" I brought "+brought.get(0)+" in by the archive's back door, and "+pronoun(c).toLowerCase()+" went to stand at the shelf where "+his(c)+" folder was.";}
+            if(brought.size()==1){int c=index(brought.get(0));night+=" I brought "+brought.get(0)+" in by the archive's back door, and "+pronoun(c).toLowerCase(java.util.Locale.ROOT)+" went to stand at the shelf where "+his(c)+" folder was.";}
             else if(!brought.isEmpty())night+=" I brought "+CoopAccounts.names(brought)+" in by the archive's back door, and each went to stand at the shelf where their own folder was.";
             night+=own.getBoolean("KeptDoor")?" When they tried the back door I had my weight against it, and it held.":" They came over the railing, and every lamp in the park went out at once.";
             p.add(night);

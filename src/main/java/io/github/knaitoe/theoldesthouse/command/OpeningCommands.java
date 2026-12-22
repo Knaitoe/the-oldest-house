@@ -66,7 +66,7 @@ public final class OpeningCommands {
         long day = OpeningSequence.currentDay(source.getServer());
         Optional<BlockPos> bed = HomeBed.of(player);
 
-        String text = player.getGameProfile().getName() + " | stage=" + state.stage().name().toLowerCase()
+        String text = player.getGameProfile().getName() + " | stage=" + state.stage().name().toLowerCase(java.util.Locale.ROOT)
                 + ", day=" + day
                 + ", firstJoinDay=" + state.firstJoinDay()
                 + ", nightsSlept=" + state.nightsSlept()

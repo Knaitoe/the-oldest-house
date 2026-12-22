@@ -450,7 +450,7 @@ public final class TheListHunt {
         r.yelled=true;say(a,r.who,TheListTexts.HELP[r.who]);
         for(var q:here){
             if(TheListBody.LIVE.containsKey(q.getUUID())||q.distanceTo(a)>HELP_REACH)continue;
-            TheList.cue(q,String.format(TheListTexts.HELP_HEARD,compass(q.position(),a.position()),TheListTexts.NAMES[r.who]));
+            TheList.cue(q,String.format(Locale.ROOT,TheListTexts.HELP_HEARD,compass(q.position(),a.position()),TheListTexts.NAMES[r.who]));
         }
     }
     /** Which way one point lies from another, in the eight words of the compass. */
@@ -568,7 +568,7 @@ public final class TheListHunt {
         if(seated&&!r.huddled){var up=UP[r.who];a.moveTo(b.getX()+up.x,b.getY()+up.y,b.getZ()+up.z,a.getYRot(),0);}
         face(a,p.position());
         say(a,r.who,TheListTexts.LEAVING[r.who]);
-        TheList.cue(p,String.format(TheListTexts.WARNED,TheListTexts.NAMES[r.who]));
+        TheList.cue(p,String.format(Locale.ROOT,TheListTexts.WARNED,TheListTexts.NAMES[r.who]));
         BorrascaCast.walk(a,Vec3.atLowerCornerOf(b).add(OUT_OF_TOWN),1.0);
     }
     /** 0.4.729: whether nobody in the level, reader or spectator, can see them. */
@@ -583,7 +583,7 @@ public final class TheListHunt {
         if(r.warnedBy!=null){var own=LiteraryVignettes.personal(d,r.warnedBy,TheList.PLACE);own.putInt("GotOut",own.getInt("GotOut")|1<<r.who);LiteraryVignettes.save(d,r.warnedBy,TheList.PLACE,own);}
         for(var q:here){
             if(TheListBody.LIVE.containsKey(q.getUUID()))TheList.cue(q,TheListTexts.HEART_GONE);
-            else if(q.getUUID().equals(r.warnedBy))TheList.cue(q,String.format(TheListTexts.GOT_OUT,TheListTexts.NAMES[r.who]));
+            else if(q.getUUID().equals(r.warnedBy))TheList.cue(q,String.format(Locale.ROOT,TheListTexts.GOT_OUT,TheListTexts.NAMES[r.who]));
         }
     }
     /** A blow from the slasher on one of them: one at their place runs; one hiding is found; one running fights back if they have not. */
@@ -603,7 +603,7 @@ public final class TheListHunt {
             // 0.4.711: a blow on one held over the row is a stamp.
             case BOARDS->{if(p.getUUID().equals(r.holder))stamp(l,b,h,r,a,p,here);}
             // 0.4.713: one on the riser does not come off it.
-            case LINE->TheList.cue(p,String.format(TheListTexts.PINNED,TheListTexts.NAMES[r.who]));
+            case LINE->TheList.cue(p,String.format(Locale.ROOT,TheListTexts.PINNED,TheListTexts.NAMES[r.who]));
             // 0.4.715: a blow on one with the head in the car door is another slam.
             case CAR->{if(p.getUUID().equals(r.holder))slam(l,b,h,r,a,p);}
             // 0.4.717: a blow on one come up out of the tank puts the head back under.
@@ -624,38 +624,38 @@ public final class TheListHunt {
         var r=h.runners.get(TheListPeople.who(a));if(r==null||!r.id.equals(a.getUUID()))return false;
         if(p.isSpectator())return true;
         var name=TheListTexts.NAMES[r.who];
-        if(r.state==State.DEAD||gone(r)){TheList.cue(p,String.format(TheListTexts.STILL_BODY,name));return true;}
+        if(r.state==State.DEAD||gone(r)){TheList.cue(p,String.format(Locale.ROOT,TheListTexts.STILL_BODY,name));return true;}
         // 0.4.713: nobody lifts one off the riser, the slasher included.
-        if(r.state==State.LINE){TheList.cue(p,String.format(TheListTexts.PINNED,name));return true;}
+        if(r.state==State.LINE){TheList.cue(p,String.format(Locale.ROOT,TheListTexts.PINNED,name));return true;}
         // 0.4.714: one held in the fryer is the slasher's; anyone else's hand does not get them out.
-        if(r.state==State.FRYER){if(!p.getUUID().equals(r.holder))TheList.cue(p,String.format(TheListTexts.FRYER_HELD,name));return true;}
+        if(r.state==State.FRYER){if(!p.getUUID().equals(r.holder))TheList.cue(p,String.format(Locale.ROOT,TheListTexts.FRYER_HELD,name));return true;}
         // 0.4.715: one in the car door: the slasher's hand slams it again; anyone else's finds the head caught.
-        if(r.state==State.CAR){if(p.getUUID().equals(r.holder))slam(p.serverLevel(),b,h,r,a,p);else TheList.cue(p,String.format(TheListTexts.DOOR_HELD,name));return true;}
+        if(r.state==State.CAR){if(p.getUUID().equals(r.holder))slam(p.serverLevel(),b,h,r,a,p);else TheList.cue(p,String.format(Locale.ROOT,TheListTexts.DOOR_HELD,name));return true;}
         // 0.4.716: one under the weight: the slasher's hand knocks the brake off if it is on; anyone else's finds the head held down.
         // 0.4.717: one at the stock tank: the slasher's hand puts the head back under once it is up; anyone else's finds them held under.
         if(r.state==State.TANK){
             if(p.getUUID().equals(r.holder)){if(!r.under)dunk(p.serverLevel(),b,h,r,a,p);}
-            else TheList.cue(p,String.format(TheListTexts.TANK_HELD,name));
+            else TheList.cue(p,String.format(Locale.ROOT,TheListTexts.TANK_HELD,name));
             return true;
         }
         // 0.4.718: one in the gin's auger is the screw's; a hand on them, the slasher's or anyone's, finds them held down in it.
-        if(r.state==State.AUGER){TheList.cue(p,String.format(TheListTexts.AUGER_HELD,name));return true;}
+        if(r.state==State.AUGER){TheList.cue(p,String.format(Locale.ROOT,TheListTexts.AUGER_HELD,name));return true;}
         // 0.4.719: one in the gin's press: the slasher's hand finds them held; anyone else's hauls the release.
         if(r.state==State.PRESS)return press(p,b);
         if(r.state==State.JACK){
             if(p.getUUID().equals(r.holder)){if(TheListJack.braked(p.serverLevel(),b,r.jack))TheListJack.brake(p.serverLevel(),b,r.jack,false,p);}
-            else TheList.cue(p,String.format(TheListTexts.JACK_HELD,name));
+            else TheList.cue(p,String.format(Locale.ROOT,TheListTexts.JACK_HELD,name));
             return true;
         }
         // 0.4.729: a hand from a reader on Amber's side, on one still able to run: warned off, and on their way out of town.
         if(!TheListBody.LIVE.containsKey(p.getUUID())&&LiteraryVignettes.participant(p)
             &&(r.state==State.CALM||r.state==State.RUN||r.state==State.HIDE||r.state==State.COWER)){warn(p.serverLevel(),b,h,r,a,p);return true;}
-        if(r.state==State.LEAVING&&!TheListBody.LIVE.containsKey(p.getUUID())){TheList.cue(p,String.format(TheListTexts.ALREADY_LEAVING,name));return true;}
+        if(r.state==State.LEAVING&&!TheListBody.LIVE.containsKey(p.getUUID())){TheList.cue(p,String.format(Locale.ROOT,TheListTexts.ALREADY_LEAVING,name));return true;}
         if(!TheListBody.LIVE.containsKey(p.getUUID())||TheListBody.down(p)>0)return r.state!=State.CALM;
         var l=p.serverLevel();var here=TheList.readers(l,b);
         switch(r.state){
             case CALM->{if(sees(a,p))run(l,b,h,r,a,here,true);else take(l,b,h,r,a,p,here);}
-            case RUN,LEAVING->TheList.cue(p,String.format(TheListTexts.TWIST,name));
+            case RUN,LEAVING->TheList.cue(p,String.format(Locale.ROOT,TheListTexts.TWIST,name));
             case HIDE->found(l,b,h,r,a,p,here);
             case COWER->take(l,b,h,r,a,p,here);
             case HELD->{if(p.getUUID().equals(r.holder)&&TheListBody.hookInHand(p))finish(r,a,p);}
@@ -676,7 +676,7 @@ public final class TheListHunt {
         release(l,r);BorrascaCast.stop(a);a.setPose(Pose.STANDING);a.setNoGravity(true);a.gesture(STRUGGLING);a.holder(s.getUUID());
         pin(a,s,r.pin,HELD_AT);
         TheListBody.holding(s,true);
-        TheList.cue(s,String.format(TheListTexts.HOLD,TheListTexts.NAMES[r.who]));
+        TheList.cue(s,String.format(Locale.ROOT,TheListTexts.HOLD,TheListTexts.NAMES[r.who]));
         say(a,r.who,TheListTexts.CAUGHT[r.who]);
         scream(l,a);
         l.playSound(null,a.getX(),a.getY()+1,a.getZ(),TheListRegistry.STRUGGLE.get(),SoundSource.NEUTRAL,1F,1F);
@@ -710,7 +710,7 @@ public final class TheListHunt {
         if(s!=null){
             s.knockback(.8,a.getX()-s.getX(),a.getZ()-s.getZ());s.hurtMarked=true;
             l.playSound(null,s.getX(),s.getEyeY(),s.getZ(),SoundEvents.PLAYER_ATTACK_KNOCKBACK,SoundSource.NEUTRAL,1F,1.1F);
-            TheList.cue(s,String.format(TheListTexts.TORE,TheListTexts.NAMES[r.who]));
+            TheList.cue(s,String.format(Locale.ROOT,TheListTexts.TORE,TheListTexts.NAMES[r.who]));
         }
         say(a,r.who,TheListTexts.LOOSE[r.who]);
         r.way=r.caught==State.CALM?0:BACK_WAY;
@@ -784,17 +784,17 @@ public final class TheListHunt {
             stain(l,b,a.position(),DROPS,toward(a,s));
             if(s!=null){stain(l,b,s.position(),SPATTER,toward(a,s));TheListBody.bleed(s);}
             if(s!=null)TheList.cue(s,TheListTexts.HOOK_IN);
-            for(var q:here)if(q!=s&&!q.isSpectator()&&q.distanceTo(a)<=SCREAM_REACH)TheList.cue(q,String.format(TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
+            for(var q:here)if(q!=s&&!q.isSpectator()&&q.distanceTo(a)<=SCREAM_REACH)TheList.cue(q,String.format(Locale.ROOT,TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
         }
         if(t==RAISE+5)stop(l,a,TheListRegistry.SCREAM.get());
         if(t>RAISE&&t<OUT&&there)pin(a,s,r.pin,KNELT_AT);
         if(t>RAISE&&t<FOLD&&t%2==0)drip(l,a);
-        if(t==KNEES&&s!=null)TheList.cue(s,String.format(TheListTexts.HOOK_KNEES,name));
+        if(t==KNEES&&s!=null)TheList.cue(s,String.format(Locale.ROOT,TheListTexts.HOOK_KNEES,name));
         if(t==KNEES)stain(l,b,a.position().add(Vec3.directionFromRotation(0,a.getYRot()).scale(.6)),DROPS,toward(a,s));
         if(t==OUT){
             l.playSound(null,a.getX(),a.getY()+1.2,a.getZ(),TheListRegistry.HOOK_OUT.get(),SoundSource.NEUTRAL,1F,1F);
             spray(l,a,s,14);a.gesture(SLUMPED);
-            if(s!=null){s.swing(InteractionHand.MAIN_HAND,true);TheListBody.bloody(s);TheListBody.bleed(s);TheList.cue(s,String.format(TheListTexts.HOOK_OUT,name));
+            if(s!=null){s.swing(InteractionHand.MAIN_HAND,true);TheListBody.bloody(s);TheListBody.bleed(s);TheList.cue(s,String.format(Locale.ROOT,TheListTexts.HOOK_OUT,name));
                 stain(l,b,a.position().add(s.position()).scale(.5),SPATTER,toward(a,s));}
         }
         if(t==FOLD){
@@ -879,7 +879,7 @@ public final class TheListHunt {
         r.kneel=new Vec3(b.getX()+rel.getX()+.6,b.getY()+(row+1)*.5,b.getZ()+rel.getZ()+.5);
         BorrascaCast.stop(a);a.setPose(Pose.STANDING);a.setNoGravity(true);a.gesture(OVER);drop(a);
         kneel(a,r);
-        TheList.cue(s,String.format(TheListTexts.FORCED_OVER,TheListTexts.NAMES[r.who]));
+        TheList.cue(s,String.format(Locale.ROOT,TheListTexts.FORCED_OVER,TheListTexts.NAMES[r.who]));
         say(a,r.who,TheListTexts.OVER[r.who]);
         scream(l,a);
         l.playSound(null,r.kneel.x,r.kneel.y,r.kneel.z,TheListRegistry.STAMP.get(),SoundSource.NEUTRAL,.5F,1.25F);
@@ -942,8 +942,8 @@ public final class TheListHunt {
             }
             default->{
                 stop(l,a,TheListRegistry.SCREAM.get());stop(l,a,TheListRegistry.STRUGGLE.get());
-                TheList.cue(s,String.format(TheListTexts.STAMPS[2],name));
-                for(var q:here)if(q!=s&&!q.isSpectator()&&q.distanceTo(a)<=SCREAM_REACH)TheList.cue(q,String.format(TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
+                TheList.cue(s,String.format(Locale.ROOT,TheListTexts.STAMPS[2],name));
+                for(var q:here)if(q!=s&&!q.isSpectator()&&q.distanceTo(a)<=SCREAM_REACH)TheList.cue(q,String.format(Locale.ROOT,TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
                 a.gesture(HUNG);kneel(a,r);
                 if(ground!=null)pool(l,b,ground,facing);
                 TheListBody.holding(s,false);r.holder=null;a.holder(null);
@@ -997,7 +997,7 @@ public final class TheListHunt {
         var at=b.offset(rel);var st=l.getBlockState(at);
         if(TheListBlock.is(st,TheListBlock.Kind.LINE))l.setBlock(at,st.setValue(TheListBlock.STAGE,TheListLine.BLOODY),3);
         var name=TheListTexts.NAMES[r.who];
-        TheList.cue(s,String.format(TheListTexts.ONTO_RISER,name));
+        TheList.cue(s,String.format(Locale.ROOT,TheListTexts.ONTO_RISER,name));
         say(a,r.who,TheListTexts.RISER[r.who]);
         scream(l,a);
         l.playSound(null,at.getX()+.5,at.getY()+.8,at.getZ()+.5,TheListRegistry.RISER.get(),SoundSource.NEUTRAL,1.2F,.95F+l.getRandom().nextFloat()*.1F);
@@ -1042,7 +1042,7 @@ public final class TheListHunt {
             stop(l,a,TheListRegistry.STRUGGLE.get());
             scream(l,a);
             l.playSound(null,at.x,at.y+.9,at.z,TheListRegistry.GASP.get(),SoundSource.NEUTRAL,1F,.8F);
-            for(var q:here)if(!q.isSpectator()&&q.position().distanceTo(at)<=TheListLine.HEARD)TheList.cue(q,String.format(TheListTexts.WATER_THROUGH,name));
+            for(var q:here)if(!q.isSpectator()&&q.position().distanceTo(at)<=TheListLine.HEARD)TheList.cue(q,String.format(Locale.ROOT,TheListTexts.WATER_THROUGH,name));
         }
         r.water++;
         int i=TheListLine.riserAt(r.riser);
@@ -1067,8 +1067,8 @@ public final class TheListHunt {
         stop(l,a,TheListRegistry.SCREAM.get());stop(l,a,TheListRegistry.STRUGGLE.get());
         a.gesture(SPITTED);r.state=State.DEAD;
         var killer=r.killer==null?null:l.getServer().getPlayerList().getPlayer(r.killer);
-        if(killer!=null)TheList.cue(killer,String.format(TheListTexts.LINE_STILL,name));
-        for(var q:here)if(q!=killer&&!q.isSpectator()&&q.position().distanceTo(at)<=SCREAM_REACH)TheList.cue(q,String.format(TheListTexts.STOPS_SHORT,compass(q.position(),at)));
+        if(killer!=null)TheList.cue(killer,String.format(Locale.ROOT,TheListTexts.LINE_STILL,name));
+        for(var q:here)if(q!=killer&&!q.isSpectator()&&q.position().distanceTo(at)<=SCREAM_REACH)TheList.cue(q,String.format(Locale.ROOT,TheListTexts.STOPS_SHORT,compass(q.position(),at)));
         for(var side:new int[]{-1,1})stain(l,b,at.add(side*.9,0,0),POOL,side<0?Direction.WEST:Direction.EAST);
         if(killer!=null)TheListBody.holding(killer,false);
         r.holder=null;a.holder(null);
@@ -1109,7 +1109,7 @@ public final class TheListHunt {
         bend(b,a);
         a.marks(a.marks()|BURN);
         var name=TheListTexts.NAMES[r.who];
-        TheList.cue(s,String.format(TheListTexts.INTO_FRYER,name));
+        TheList.cue(s,String.format(Locale.ROOT,TheListTexts.INTO_FRYER,name));
         say(a,r.who,TheListTexts.FRYER[r.who]);
         scream(l,a);
         var vat=TheListFryer.vat(b);
@@ -1117,7 +1117,7 @@ public final class TheListHunt {
         l.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE,vat.x,vat.y+.2,vat.z,8,.15,.1,.15,.02);
         l.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE_POP,vat.x,vat.y,vat.z,14,.2,.05,.2,.05);
         var jenna=TheListPeople.find(l,b,TheListPeople.JENNA);
-        if(jenna!=null&&jenna.distanceTo(a)<=8){say(jenna,TheListPeople.JENNA,String.format(TheListTexts.JENNA_FRYER,name));TheListPeople.backAway(jenna,b);}
+        if(jenna!=null&&jenna.distanceTo(a)<=8){say(jenna,TheListPeople.JENNA,String.format(Locale.ROOT,TheListTexts.JENNA_FRYER,name));TheListPeople.backAway(jenna,b);}
         heard(l,b,h,r,a,here);
     }
     /** Kept where they are bent over the fryer, facing into it. */
@@ -1152,8 +1152,8 @@ public final class TheListHunt {
         TheListFryer.darken(l,b);
         var name=TheListTexts.NAMES[r.who];
         var killer=r.killer==null?null:l.getServer().getPlayerList().getPlayer(r.killer);
-        if(killer!=null)TheList.cue(killer,String.format(TheListTexts.FRYER_STILL,name));
-        for(var q:here)if(q!=killer&&!q.isSpectator()&&q.position().distanceTo(a.position())<=SCREAM_REACH)TheList.cue(q,String.format(TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
+        if(killer!=null)TheList.cue(killer,String.format(Locale.ROOT,TheListTexts.FRYER_STILL,name));
+        for(var q:here)if(q!=killer&&!q.isSpectator()&&q.position().distanceTo(a.position())<=SCREAM_REACH)TheList.cue(q,String.format(Locale.ROOT,TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
         if(killer!=null)TheListBody.holding(killer,false);
         r.holder=null;a.holder(null);
         if(r.killer!=null)TheListBody.killed(l.getServer(),r.killer,r.who);
@@ -1171,10 +1171,10 @@ public final class TheListHunt {
         var l=p.serverLevel();
         for(var r:h.runners.values()){
             if(r.state!=State.CAR||!(l.getEntity(r.id) instanceof LiteraryActor a)||!a.isAlive())continue;
-            if(p.getUUID().equals(r.holder))slam(l,b,h,r,a,p);else TheList.cue(p,String.format(TheListTexts.DOOR_HELD,TheListTexts.NAMES[r.who]));
+            if(p.getUUID().equals(r.holder))slam(l,b,h,r,a,p);else TheList.cue(p,String.format(Locale.ROOT,TheListTexts.DOOR_HELD,TheListTexts.NAMES[r.who]));
             return true;
         }
-        for(var r:h.runners.values())if(r.state==State.DEAD&&r.doored){TheList.cue(p,String.format(TheListTexts.CAR_STOPPED,TheListTexts.NAMES[r.who]));return true;}
+        for(var r:h.runners.values())if(r.state==State.DEAD&&r.doored){TheList.cue(p,String.format(Locale.ROOT,TheListTexts.CAR_STOPPED,TheListTexts.NAMES[r.who]));return true;}
         if(!TheListBody.LIVE.containsKey(p.getUUID())||TheListBody.down(p)>0)return false;
         for(var r:h.runners.values()){
             if(!p.getUUID().equals(r.holder)||r.state!=State.HELD||!(l.getEntity(r.id) instanceof LiteraryActor a)||!a.isAlive())continue;
@@ -1192,7 +1192,7 @@ public final class TheListHunt {
         r.state=State.CAR;r.since=0;r.slams=0;r.slamAt=0;r.slamming=false;r.doored=true;r.dropped=true;r.killer=s.getUUID();
         BorrascaCast.stop(a);a.setPose(Pose.STANDING);a.setNoGravity(true);a.gesture(DOORED);drop(a);
         atDoor(b,a);
-        TheList.cue(s,String.format(TheListTexts.INTO_DOOR,TheListTexts.NAMES[r.who]));
+        TheList.cue(s,String.format(Locale.ROOT,TheListTexts.INTO_DOOR,TheListTexts.NAMES[r.who]));
         say(a,r.who,TheListTexts.DOOR[r.who]);
         scream(l,a);
         heard(l,b,h,r,a,here);
@@ -1250,8 +1250,8 @@ public final class TheListHunt {
             }
             default->{
                 stop(l,a,TheListRegistry.SCREAM.get());stop(l,a,TheListRegistry.STRUGGLE.get());
-                if(s!=null)TheList.cue(s,String.format(TheListTexts.SLAMS[2],name));
-                for(var q:here)if(q!=s&&!q.isSpectator()&&q.distanceTo(a)<=SCREAM_REACH)TheList.cue(q,String.format(TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
+                if(s!=null)TheList.cue(s,String.format(Locale.ROOT,TheListTexts.SLAMS[2],name));
+                for(var q:here)if(q!=s&&!q.isSpectator()&&q.distanceTo(a)<=SCREAM_REACH)TheList.cue(q,String.format(Locale.ROOT,TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
                 a.gesture(SLAMMED);atDoor(b,a);
                 if(ground!=null)pool(l,b,ground,facing);
                 if(s!=null)TheListBody.holding(s,false);
@@ -1291,7 +1291,7 @@ public final class TheListHunt {
         var l=p.serverLevel();
         for(var r:h.runners.values()){
             if(r.jack!=i)continue;
-            if(r.state==State.DEAD){TheList.cue(p,String.format(TheListTexts.JACK_STALLED,TheListTexts.NAMES[r.who]));return true;}
+            if(r.state==State.DEAD){TheList.cue(p,String.format(Locale.ROOT,TheListTexts.JACK_STALLED,TheListTexts.NAMES[r.who]));return true;}
             if(r.state!=State.JACK)continue;
             if(!p.getUUID().equals(r.holder))return false;
             if(TheListJack.braked(l,b,i))TheListJack.brake(l,b,i,false,p);
@@ -1318,7 +1318,7 @@ public final class TheListHunt {
         r.state=State.JACK;r.since=0;r.jack=i;r.strength=0;r.dropped=true;r.killer=s.getUUID();r.crankAt=TheListJack.tick(l,b,i);
         BorrascaCast.stop(a);a.setPose(Pose.STANDING);a.setNoGravity(true);a.gesture(PUMPED);drop(a);
         bowed(b,i,a);
-        TheList.cue(s,String.format(TheListTexts.INTO_JACK,TheListTexts.NAMES[r.who]));
+        TheList.cue(s,String.format(Locale.ROOT,TheListTexts.INTO_JACK,TheListTexts.NAMES[r.who]));
         say(a,r.who,TheListTexts.JACK[r.who]);
         scream(l,a);
         heard(l,b,h,r,a,here);
@@ -1367,8 +1367,8 @@ public final class TheListHunt {
         r.state=State.DEAD;
         var name=TheListTexts.NAMES[r.who];
         var killer=r.killer==null?null:l.getServer().getPlayerList().getPlayer(r.killer);
-        if(killer!=null)TheList.cue(killer,String.format(TheListTexts.JACK_STILL,name));
-        for(var q:here)if(q!=killer&&!q.isSpectator()&&q.distanceTo(a)<=SCREAM_REACH)TheList.cue(q,String.format(TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
+        if(killer!=null)TheList.cue(killer,String.format(Locale.ROOT,TheListTexts.JACK_STILL,name));
+        for(var q:here)if(q!=killer&&!q.isSpectator()&&q.distanceTo(a)<=SCREAM_REACH)TheList.cue(q,String.format(Locale.ROOT,TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
         if(killer!=null){TheListBody.holding(killer,false);TheListBody.bleed(killer);}
         r.holder=null;a.holder(null);
         if(r.killer!=null)TheListBody.killed(l.getServer(),r.killer,r.who);
@@ -1386,9 +1386,9 @@ public final class TheListHunt {
         for(var r:h.runners.values()){
             if(r.tank==null||!r.tank.equals(rel))continue;
             var name=TheListTexts.NAMES[r.who];
-            if(r.state==State.DEAD){TheList.cue(p,String.format(TheListTexts.TANK_STILLWATER,name));return true;}
+            if(r.state==State.DEAD){TheList.cue(p,String.format(Locale.ROOT,TheListTexts.TANK_STILLWATER,name));return true;}
             if(r.state!=State.TANK)continue;
-            if(!p.getUUID().equals(r.holder)){TheList.cue(p,String.format(TheListTexts.TANK_HELD,name));return true;}
+            if(!p.getUUID().equals(r.holder)){TheList.cue(p,String.format(Locale.ROOT,TheListTexts.TANK_HELD,name));return true;}
             if(!r.under&&l.getEntity(r.id) instanceof LiteraryActor a)dunk(l,b,h,r,a,p);
             return true;
         }
@@ -1410,7 +1410,7 @@ public final class TheListHunt {
         r.strength=0;r.dropped=true;r.killer=s.getUUID();
         BorrascaCast.stop(a);a.setPose(Pose.STANDING);a.setNoGravity(true);a.gesture(DUNKED);drop(a);
         over(b,r,a);
-        TheList.cue(s,String.format(TheListTexts.INTO_TANK,TheListTexts.NAMES[r.who]));
+        TheList.cue(s,String.format(Locale.ROOT,TheListTexts.INTO_TANK,TheListTexts.NAMES[r.who]));
         say(a,r.who,TheListTexts.TANK[r.who]);
         scream(l,a);
         heard(l,b,h,r,a,here);
@@ -1479,8 +1479,8 @@ public final class TheListHunt {
         r.state=State.DEAD;r.under=false;
         var name=TheListTexts.NAMES[r.who];
         var killer=r.killer==null?null:l.getServer().getPlayerList().getPlayer(r.killer);
-        if(killer!=null)TheList.cue(killer,String.format(TheListTexts.TANK_STILL,name));
-        for(var q:here)if(q!=killer&&!q.isSpectator()&&q.distanceTo(a)<=SCREAM_REACH)TheList.cue(q,String.format(TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
+        if(killer!=null)TheList.cue(killer,String.format(Locale.ROOT,TheListTexts.TANK_STILL,name));
+        for(var q:here)if(q!=killer&&!q.isSpectator()&&q.distanceTo(a)<=SCREAM_REACH)TheList.cue(q,String.format(Locale.ROOT,TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
         if(killer!=null)TheListBody.holding(killer,false);
         r.holder=null;a.holder(null);
         if(r.killer!=null)TheListBody.killed(l.getServer(),r.killer,r.who);
@@ -1504,9 +1504,9 @@ public final class TheListHunt {
         for(var r:h.runners.values()){
             if(r.augerAt==null||!r.augerAt.equals(rel))continue;
             var name=TheListTexts.NAMES[r.who];
-            if(r.state==State.DEAD){TheList.cue(p,String.format(TheListTexts.AUGER_STILL_BODY,name));return true;}
+            if(r.state==State.DEAD){TheList.cue(p,String.format(Locale.ROOT,TheListTexts.AUGER_STILL_BODY,name));return true;}
             if(r.state!=State.AUGER)continue;
-            TheList.cue(p,String.format(TheListTexts.AUGER_HELD,name));return true;
+            TheList.cue(p,String.format(Locale.ROOT,TheListTexts.AUGER_HELD,name));return true;
         }
         if(!TheListBody.LIVE.containsKey(p.getUUID())||TheListBody.down(p)>0)return false;
         for(var r:h.runners.values()){
@@ -1528,7 +1528,7 @@ public final class TheListHunt {
         r.holder=null;a.holder(null);TheListBody.holding(s,false);
         BorrascaCast.stop(a);a.setPose(Pose.STANDING);a.setNoGravity(true);a.gesture(AUGERED);drop(a);
         sink(b,r,a);
-        TheList.cue(s,String.format(TheListTexts.INTO_AUGER,TheListTexts.NAMES[r.who]));
+        TheList.cue(s,String.format(Locale.ROOT,TheListTexts.INTO_AUGER,TheListTexts.NAMES[r.who]));
         say(a,r.who,TheListTexts.AUGER[r.who]);
         scream(l,a);
         heard(l,b,h,r,a,here);
@@ -1573,8 +1573,8 @@ public final class TheListHunt {
         r.state=State.DEAD;
         var name=TheListTexts.NAMES[r.who];
         var killer=r.killer==null?null:l.getServer().getPlayerList().getPlayer(r.killer);
-        if(killer!=null)TheList.cue(killer,String.format(TheListTexts.AUGER_STILL,name));
-        for(var q:here)if(q!=killer&&!q.isSpectator()&&q.distanceTo(a)<=SCREAM_REACH)TheList.cue(q,String.format(TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
+        if(killer!=null)TheList.cue(killer,String.format(Locale.ROOT,TheListTexts.AUGER_STILL,name));
+        for(var q:here)if(q!=killer&&!q.isSpectator()&&q.distanceTo(a)<=SCREAM_REACH)TheList.cue(q,String.format(Locale.ROOT,TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
         if(r.killer!=null)TheListBody.killed(l.getServer(),r.killer,r.who);
     }
     /** For tests: how long the screw has drawn one, and setting it. */
@@ -1595,9 +1595,9 @@ public final class TheListHunt {
         for(var r:h.runners.values()){
             if(!r.pressed)continue;
             var name=TheListTexts.NAMES[r.who];
-            if(r.state==State.DEAD){TheList.cue(p,String.format(TheListTexts.PRESS_STILL_BODY,name));return true;}
+            if(r.state==State.DEAD){TheList.cue(p,String.format(Locale.ROOT,TheListTexts.PRESS_STILL_BODY,name));return true;}
             if(r.state!=State.PRESS)continue;
-            if(p.getUUID().equals(r.killer)){TheList.cue(p,String.format(TheListTexts.PRESS_HELD,name));return true;}
+            if(p.getUUID().equals(r.killer)){TheList.cue(p,String.format(Locale.ROOT,TheListTexts.PRESS_HELD,name));return true;}
             if(l.getEntity(r.id) instanceof LiteraryActor a)released(l,b,h,r,a,p,TheList.readers(l,b));
             return true;
         }
@@ -1620,7 +1620,7 @@ public final class TheListHunt {
         r.holder=null;a.holder(null);TheListBody.holding(s,false);
         BorrascaCast.stop(a);a.setPose(Pose.STANDING);a.setNoGravity(true);a.gesture(PRESSED);drop(a);
         TheListGin.open(l,b);chambered(b,a);
-        TheList.cue(s,String.format(TheListTexts.INTO_PRESS,TheListTexts.NAMES[r.who]));
+        TheList.cue(s,String.format(Locale.ROOT,TheListTexts.INTO_PRESS,TheListTexts.NAMES[r.who]));
         say(a,r.who,TheListTexts.PRESS[r.who]);
         scream(l,a);
         heard(l,b,h,r,a,here);
@@ -1651,7 +1651,7 @@ public final class TheListHunt {
         var out=TheListGin.front(b);a.moveTo(out.x,out.y,out.z,180,0);
         TheListGin.shut(l,b);
         l.playSound(null,out.x,out.y+1,out.z,net.minecraft.sounds.SoundEvents.PISTON_CONTRACT,SoundSource.BLOCKS,1F,.6F);
-        TheList.cue(by,String.format(TheListTexts.PRESS_RELEASE,TheListTexts.NAMES[r.who]));
+        TheList.cue(by,String.format(Locale.ROOT,TheListTexts.PRESS_RELEASE,TheListTexts.NAMES[r.who]));
         loose(l,b,h,r,a,null,here);
     }
     /**
@@ -1666,8 +1666,8 @@ public final class TheListHunt {
         r.state=State.DEAD;
         var name=TheListTexts.NAMES[r.who];
         var killer=r.killer==null?null:l.getServer().getPlayerList().getPlayer(r.killer);
-        if(killer!=null)TheList.cue(killer,String.format(TheListTexts.PRESS_STILL,name));
-        for(var q:here)if(q!=killer&&!q.isSpectator()&&q.distanceTo(a)<=SCREAM_REACH)TheList.cue(q,String.format(TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
+        if(killer!=null)TheList.cue(killer,String.format(Locale.ROOT,TheListTexts.PRESS_STILL,name));
+        for(var q:here)if(q!=killer&&!q.isSpectator()&&q.distanceTo(a)<=SCREAM_REACH)TheList.cue(q,String.format(Locale.ROOT,TheListTexts.STOPS_SHORT,compass(q.position(),a.position())));
         if(r.killer!=null)TheListBody.killed(l.getServer(),r.killer,r.who);
     }
     /** For tests: how far the ram has come, and setting it. */
@@ -1763,7 +1763,7 @@ public final class TheListHunt {
                 if(!sight(l,a,a.getYHeadRot(),body,at,head,FINDS_BODY,75))continue;
                 r.saw|=1<<d.who;
                 if(r.state==State.CALM)run(l,b,h,r,a,here,true);
-                say(a,r.who,String.format(hung?TheListTexts.FOUND_HUNG_BODY[r.who]:spitted?TheListTexts.FOUND_LINE_BODY[r.who]:fried?TheListTexts.FOUND_FRYER_BODY[r.who]
+                say(a,r.who,String.format(Locale.ROOT,hung?TheListTexts.FOUND_HUNG_BODY[r.who]:spitted?TheListTexts.FOUND_LINE_BODY[r.who]:fried?TheListTexts.FOUND_FRYER_BODY[r.who]
                     :slammed?TheListTexts.FOUND_CAR_BODY[r.who]:pinned?TheListTexts.FOUND_JACK_BODY[r.who]:sunk?TheListTexts.FOUND_TANK_BODY[r.who]:mangled?TheListTexts.FOUND_AUGER_BODY[r.who]:folded?TheListTexts.FOUND_PRESS_BODY[r.who]:TheListTexts.FOUND_BODY[r.who],name,name));
             }
             for(var q:here){
@@ -1771,7 +1771,7 @@ public final class TheListHunt {
                 int seen=h.found.getOrDefault(q.getUUID(),0);if((seen&1<<d.who)!=0)continue;
                 if(!sight(l,q,q.getYHeadRot(),body,at,head,READER_FINDS,READER_LOOK))continue;
                 h.found.put(q.getUUID(),seen|1<<d.who);
-                TheList.cue(q,String.format(hung?TheListTexts.FOUND_HUNG:spitted?TheListTexts.FOUND_LINE:fried?TheListTexts.FOUND_FRYER:slammed?TheListTexts.FOUND_CAR
+                TheList.cue(q,String.format(Locale.ROOT,hung?TheListTexts.FOUND_HUNG:spitted?TheListTexts.FOUND_LINE:fried?TheListTexts.FOUND_FRYER:slammed?TheListTexts.FOUND_CAR
                     :pinned?TheListTexts.FOUND_JACK:sunk?TheListTexts.FOUND_TANK:mangled?TheListTexts.FOUND_AUGER:folded?TheListTexts.FOUND_PRESS:TheListTexts.FOUND_DEAD,name));
                 TheListBody.found(q,d.who);
             }

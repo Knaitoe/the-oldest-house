@@ -20,12 +20,12 @@ public final class PolaroidTexts {
     /** The first tag, on the porch rail: the source. */
     public static ItemStack source(){return tag(1,"(your name)");}
     public static ItemStack tag(int n,String name){
-        String front="""
+        String front=String.format(Locale.ROOT,"""
             HELLO! This balloon was let go by Room 6 at Linden Street School, all of us at once, at lunch.
 
             My name is %s.
 
-            If you find this balloon please put this tag in the mail or call the school and say where it landed. I hope it goes really far.""".formatted(name);
+            If you find this balloon please put this tag in the mail or call the school and say where it landed. I hope it goes really far.""",name);
         String back=switch(n){
             case 1->"On the back, small and careful, in pencil:\n\nIt came down in my yard. I kept it. I keep all of them.";
             case 2->"On the back, the same small hand:\n\nYou crawled right past where I sleep. You did not even look. I washed the bowl for her and she never came back.";

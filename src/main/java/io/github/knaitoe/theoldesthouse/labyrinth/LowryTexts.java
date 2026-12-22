@@ -184,11 +184,11 @@ public final class LowryTexts {
     static final String[] THIEF={"%s took from it. I saw.","%s. I saw you take that.","Hey! %s is stealing!","%s's got a hand in it. Right there.",
         "%s took it. I watched.",""};
     /** The thief's name in the line of the one who saw. */
-    static String thief(int saw,int thief){return saw<0||saw>=THIEF.length||THIEF[saw].isEmpty()?"":String.format(THIEF[saw],NAMES[thief]);}
+    static String thief(int saw,int thief){return saw<0||saw>=THIEF.length||THIEF[saw].isEmpty()?"":String.format(java.util.Locale.ROOT,THIEF[saw],NAMES[thief]);}
     /** 0.4.793: one of the six names a reader they caught taking, aloud to the room (%s is the reader's name). */
     static final String[] NAMED={"%s. Put it back. Everybody saw that.","Look, everyone. %s is stealing from us.","Hey! Hey! %s's a thief!",
         "%s's taking. Everybody see that?","Thief. %s is a thief.","Mom, %s took something."};
-    static String named(UntilEvening.Run r,int who,String reader){return who<0||who>=NAMED.length?"":String.format(left(r,NAMED[who]),reader);}
+    static String named(UntilEvening.Run r,int who,String reader){return who<0||who>=NAMED.length?"":String.format(java.util.Locale.ROOT,left(r,NAMED[who]),reader);}
     /** What a reader caught at stage 1 feels: a shove. */
     public static final String SHOVED="A hand in your chest shoves you back.";
     /** 0.4.793, robbing anyone (LowryPockets): nothing to take; what was taken; a coat from the dead; a coat put on one of the six. */

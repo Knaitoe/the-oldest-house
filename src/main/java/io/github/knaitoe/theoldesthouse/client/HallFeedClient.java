@@ -175,7 +175,7 @@ public final class HallFeedClient {
     private static final String[] DIGITS={"111101101101111","010110010010111","111001111100111","111001111001111","101101111001001","111100111001111","111100111101111","111001001001001","111101111101111","111101111001111"};
     /** A night camera's clock, hours, minutes and seconds, in a three-by-five figure, with a shadow. */
     private static void time(NativeImage img,int x,int y,int seconds){
-        int s=Math.floorMod(seconds,86400);String text=String.format("%02d:%02d:%02d",s/3600,s/60%60,s%60);
+        String text=HallFeed.clock(seconds);
         for(int pass=0;pass<2;pass++){
             int cx=x;
             for(char c:text.toCharArray()){

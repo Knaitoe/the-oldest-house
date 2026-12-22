@@ -130,7 +130,7 @@ public final class FallowRoad {
             return;
         }
         if(first&&!sh.person)own.putInt("OthersShadows",own.getInt("OthersShadows")+1);
-        Fallow.cue(p,(sh.reach?FallowTexts.SHADOW_REACHING:FallowTexts.SHADOW_OF).formatted(sh.name));
+        Fallow.cue(p,String.format(java.util.Locale.ROOT,sh.reach?FallowTexts.SHADOW_REACHING:FallowTexts.SHADOW_OF,sh.name));
     }
 
     // ------------------------------------------------------------------------------------------------ the girl's bean
@@ -245,7 +245,7 @@ public final class FallowRoad {
             var own=Fallow.own(p);int faces=own.getInt("SawFaces");
             if((faces&1<<st.face)==0){
                 own.putInt("SawFaces",faces|1<<st.face);Fallow.save(p,own);
-                Fallow.cue(p,st.face==OWN_FACE?FallowTexts.STRANGER_SEEN:st.face==VIEWER?FallowTexts.YOUR_FACE:FallowTexts.HIS_FACE.formatted(FallowTexts.NAMES[faceOf(st.face)]));
+                Fallow.cue(p,st.face==OWN_FACE?FallowTexts.STRANGER_SEEN:st.face==VIEWER?FallowTexts.YOUR_FACE:String.format(java.util.Locale.ROOT,FallowTexts.HIS_FACE,FallowTexts.NAMES[faceOf(st.face)]));
             }
         }
         if(seen){st.looked=true;if(!st.hid)hide(l,s);}

@@ -84,7 +84,7 @@ public final class BorrascaPayphoneScreen extends Screen {
     }
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partial){
         super.render(g,mouseX,mouseY,partial);
-        int cents=state.getInt("Cents");String purse=(state.getBoolean("Grown")?"Wallet: ":"Pocket: ")+(cents>=100?cents/100:"")+"."+String.format("%02d",cents%100);
+        int cents=state.getInt("Cents");String purse=(state.getBoolean("Grown")?"Wallet: ":"Pocket: ")+(cents>=100?cents/100:"")+"."+String.format(java.util.Locale.ROOT,"%02d",cents%100);
         g.drawString(font,purse,px,py+226,0xffd0ccc0,true);
         // The call, to the right of the phone: the rings, then what is said, a line at a time.
         if(callAge<0)return;int x=px+172,y=py+8,w=Math.max(80,width-x-12);

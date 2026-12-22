@@ -417,7 +417,7 @@ public final class OpeningSequence {
         String name = player.getGameProfile().getName() + "'s opening: ";
         if (state.houseDue(currentDay(player.server)) && !state.enteredHouse()
                 && !HouseSavedData.get(player.server).isSpawned()) {
-            return name + state.stage().name().toLowerCase() + ", but the House has not appeared: "
+            return name + state.stage().name().toLowerCase(java.util.Locale.ROOT) + ", but the House has not appeared: "
                     + houseSearchSummary() + ". It tries again every morning; /ghosthouse opening house tries now.";
         }
         return switch (state.stage()) {

@@ -218,7 +218,7 @@ public final class HouseCommands {
                 String after = OpeningSequence.state(player).stage().name();
                 if (!before.equals(after)) {
                     changes.add(player.getGameProfile().getName() + "'s opening: "
-                            + before.toLowerCase() + " -> " + after.toLowerCase());
+                            + before.toLowerCase(java.util.Locale.ROOT) + " -> " + after.toLowerCase(java.util.Locale.ROOT));
                 }
             }
 

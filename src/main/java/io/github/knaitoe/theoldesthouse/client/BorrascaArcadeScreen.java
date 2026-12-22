@@ -109,8 +109,8 @@ public final class BorrascaArcadeScreen extends Screen {
         rect(g,40,20,120,110,0xE0000000);centred(g,font,"BEST",28,0xFFFFE060);
         int mine=play.score();boolean placed=false;int row=0;
         for(int i=0;i<table.size()&&row<BorrascaArcade.ROWS;i++){
-            if(!placed&&mine>Integer.parseInt(table.get(i)[1])){text(g,font,String.format("%d  %s  %5d",row+1,name,mine),58,44+row*13,0xFF60FFFF);placed=true;row++;if(row>=BorrascaArcade.ROWS)break;}
-            text(g,font,String.format("%d  %s  %5s",row+1,table.get(i)[0],table.get(i)[1]),58,44+row*13,0xFFE0E0E0);row++;
+            if(!placed&&mine>Integer.parseInt(table.get(i)[1])){text(g,font,String.format(Locale.ROOT,"%d  %s  %5d",row+1,name,mine),58,44+row*13,0xFF60FFFF);placed=true;row++;if(row>=BorrascaArcade.ROWS)break;}
+            text(g,font,String.format(Locale.ROOT,"%d  %s  %5s",row+1,table.get(i)[0],table.get(i)[1]),58,44+row*13,0xFFE0E0E0);row++;
         }
     }
 

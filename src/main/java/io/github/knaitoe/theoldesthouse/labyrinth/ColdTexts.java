@@ -72,7 +72,7 @@ public final class ColdTexts {
     /** How her words come: the first time to each reader, and after. */
     public static final String VOICE_FIRST="From the bed, in a voice that is not hers: ",VOICE_AGAIN="From the bed: ";
     private static final String[] NAME={"%s. That's what they call you, isn't it? %s.","Come closer, %s. You can hear me from there. Come closer anyway."};
-    public static String voiceName(String name,int i){return String.format(NAME[i],name,name);}
+    public static String voiceName(String name,int i){return String.format(java.util.Locale.ROOT,NAME[i],name,name);}
     public static String voicePet(String pet){return pet+" is here with me. Not all of it.";}
     public static String voicePetDeath(String pet,String message){return "I know how it went for "+pet+". "+end(message)+" Ask me what it heard last.";}
     public static String voiceDeath(String message,String place){return end(message+(place.isBlank()?"":", "+place))+" I was there. I had the best view.";}

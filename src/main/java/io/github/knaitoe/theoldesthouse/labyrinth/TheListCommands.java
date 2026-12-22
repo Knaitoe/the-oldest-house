@@ -97,7 +97,7 @@ public final class TheListCommands {
         for(int who=0;who<TheListTexts.NAMES.length;who++)if((bits&1<<who)!=0&&TheListTexts.NAMES[who]!=null)faced.add(TheListTexts.NAMES[who]);
         String text="The list: body "+(own.getBoolean("Body")?"yes":"no")+"; in town "+(TheListBody.town(p)!=null)+"; walking "+TheListBody.walking(p)
             +"; down "+TheListBody.down(p)+"; sack "+(TheListSack.worn(p)?"worn":TheListBody.hasSack(p)?"carried":"none")
-            +"; pull "+String.format("%.2f",TheListBody.pull(p))+"; seen the face: "+(faced.isEmpty()?"nobody":String.join(", ",faced))
+            +"; pull "+String.format(java.util.Locale.ROOT,"%.2f",TheListBody.pull(p))+"; seen the face: "+(faced.isEmpty()?"nobody":String.join(", ",faced))
             +(TheListBody.town(p)!=null?"; hunt: "+TheListHunt.status(TheListBody.town(p)):"");
         source.sendSuccess(()->Component.literal(text),false);
         return 1;

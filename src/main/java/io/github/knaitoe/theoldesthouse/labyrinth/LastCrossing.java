@@ -435,7 +435,7 @@ public final class LastCrossing {
      * the gauge room (LastCrossingNight). */
     static void dusk(ServerLevel l,Run r,List<ServerPlayer> here){
         r.phase=DUSK;r.dusk=true;speak(l,r,LastCrossingTexts.DUSK,64);LastCrossingNight.begin(l,r);
-        if(!r.primed&&r.bleedOpen&&r.needle>=0)downPipe(l,r,LastCrossingSite.PIPE_A_DOWN,"Vera",String.format(LastCrossingTexts.DUSK_CALL,r.needle+1));
+        if(!r.primed&&r.bleedOpen&&r.needle>=0)downPipe(l,r,LastCrossingSite.PIPE_A_DOWN,"Vera",String.format(Locale.ROOT,LastCrossingTexts.DUSK_CALL,r.needle+1));
         for(var p:here)if(r.crew.containsKey(p.getUUID()))mark(p,"DayOne");
     }
     /** After the roll: Vera at the plate, then the kettle, then back to her porch. */
