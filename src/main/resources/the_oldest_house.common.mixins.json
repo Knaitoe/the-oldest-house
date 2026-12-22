@@ -30,6 +30,7 @@
     "StillGroundMixin",
     "HouseBorderMixin",
     "UnloadOnceMixin",
+    "SavedPeopleMixin",
     "WornOutMixin"
   ],
   "injectors": {
