@@ -68,7 +68,7 @@ public final class RepairTexts {
         SPLIT="The split spits water at your hand. You'd need something to wrap it in.",WRAPPED="You wrap the towel round the split, tight, and tuck the end under. The pipe stops spitting.",
         WRAPPED_CLOTH="You wrap it round the split, tight, and tuck the end under. The pipe stops spitting.",
         ANOTHER_TOWEL="They find you another towel from the drawer.",HERE_TOWEL="Here. There's another.",NO_MORE_TOWELS="That's the last of the towels, I'm afraid. Anything will do, a bit of rug.",PAST="Sorry, can I just get past?",
-        WRAPPED_DONE="The towel round the pipe is soaked through. It holds.",
+        WRAPPED_DONE="The towel round the pipe is soaked through. It holds.",WRAPPED_DONE_CLOTH="The cloth round the pipe is soaked through. It holds.",
         RUNNER="The runner at the top of the stairs.",LIFTED="You lift the runner and the board under it. A pipe runs under the landing, with a stop valve on it.",
         SEIZED="The valve won't turn. It's seized.",FREED="You hit the valve with the heel of your hand. It gives, and turns.",VALVE_DONE="The valve is turned.",
         CEILING="The ceiling.",BULGE="The ceiling bulges down, heavy and soft. You can't reach it with your hand.",BURST="You push up into the bulge. It bursts.",
@@ -93,6 +93,7 @@ public final class RepairTexts {
         return switch(key){
             case "tap"->i+" turned off the tap in the bathroom. Then the water came through the bedroom wall.";
             case "pipe"->i+" pulled the skirting off and wrapped the split pipe in the towel. Then the water came down the stairs under the carpet.";
+            case "pipe_cloth"->i+" pulled the skirting off and wrapped the split pipe in a bit of cloth. Then the water came down the stairs under the carpet.";
             case "valve"->i+" lifted the board at the top of the stairs and hit the stop valve until it turned. Then the front room ceiling began to come down.";
             case "ceiling"->i+" put something long up through the front room ceiling, and the front room flooded to the ankle. Then it came through the landing ceiling.";
             default->"";

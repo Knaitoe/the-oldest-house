@@ -328,8 +328,8 @@ public final class RepairVisit {
             case SKIRTING->{int st=s.getValue(RepairBlock.STAGE);
                 if(st==0&&water(t)==1&&!off(t)){stage(l,b,rel,1);cue(p,RepairTexts.SKIRTING_OFF);}
                 else if(st==1&&!off(t)&&water(t)==1){var hand=p.getMainHandItem();
-                    if(wraps(hand)){boolean towel=is(hand,"towel");hand.shrink(1);stage(l,b,rel,2);cue(p,towel?RepairTexts.WRAPPED:RepairTexts.WRAPPED_CLOTH);moveOn(l,b,t,p,"pipe");}else cue(p,RepairTexts.SPLIT);}
-                else cue(p,st==2?RepairTexts.WRAPPED_DONE:RepairTexts.SKIRTING);
+                    if(wraps(hand)){boolean towel=is(hand,"towel");hand.shrink(1);stage(l,b,rel,2);cue(p,towel?RepairTexts.WRAPPED:RepairTexts.WRAPPED_CLOTH);moveOn(l,b,t,p,towel?"pipe":"pipe_cloth");}else cue(p,RepairTexts.SPLIT);}
+                else cue(p,st==2?repairs(t).contains("pipe_cloth")?RepairTexts.WRAPPED_DONE_CLOTH:RepairTexts.WRAPPED_DONE:RepairTexts.SKIRTING);
             }
             case BOARD->{int st=s.getValue(RepairBlock.STAGE);
                 if(st==0&&water(t)==2&&!off(t)){stage(l,b,rel,1);cue(p,RepairTexts.LIFTED);}

@@ -440,6 +440,7 @@ public final class RepairVisitTests {
     @AfterBatch(batch="repair_visit_coming_in") public static void done20(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_broom_back") public static void done21(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_struck_out") public static void done22(ServerLevel l){close();}
+    @AfterBatch(batch="repair_visit_own_cloth") public static void done23(ServerLevel l){close();}
     @AfterBatch(batch="repair_visit_next_evening") public static void done24(ServerLevel l){close();}
 
     /** What a reader has been shown since the last look, chat and action bar; the held-back packets let out first. */
@@ -514,6 +515,18 @@ public final class RepairVisitTests {
                     // The way out it takes needs the junction, which this world may not have dealt yet; the reader is put out as it puts them.
                     if(LiteraryVignettes.inside(p[0],P))f.leave(p[0]);})
                 .thenIdle(5).thenExecute(()->h.assertFalse(holds(p[0],"A tea towel")||holds(p[0],"A broom"),"out of the house, with nothing of it in their hands"));});
+    }
+
+    /** 0.4.826. A split wrapped in a reader's own cloth is not wrapped in the towel, on a second look or in the account. */
+    @GameTest(template="empty",batch="repair_visit_own_cloth",timeoutTicks=2000)
+    public static void aPipeWrappedInTheirOwnClothIsNotInTheTowel(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("repair_cloth",P);p[0].getInventory().clearContent();stand(p[0],-.5,4,-9.5);hand(p[0],RepairSite.TAP);
+                stand(p[0],-1.5,4,-6.5);hand(p[0],RepairSite.SKIRTING);p[0].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.WHITE_CARPET));hand(p[0],RepairSite.SKIRTING);
+                h.assertTrue(stage(f,RepairSite.SKIRTING)==2&&world(f).water()==2,"a bit of carpet does");
+                shown(p[0]);hand(p[0],RepairSite.SKIRTING);var look=shown(p[0]);h.assertTrue(!look.isEmpty()&&look.stream().noneMatch(m->m.contains("towel")),"a second look at the pipe: "+look);
+                stand(p[0],.5,-3,-2.5);for(int i=0;i<RepairVisit.TURNS;i++)hand(p[0],RepairSite.STOPCOCK);
+                var told=text(RepairTexts.account("repair_cloth",f.own(p[0],P)));h.assertTrue(told.contains("split pipe")&&!told.contains("towel"),"the account of it: "+told);}));
     }
 
     /**
