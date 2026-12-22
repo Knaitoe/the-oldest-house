@@ -25,10 +25,10 @@ public final class PoolScreen extends Screen {
     static final double DRAW=1.1;
     final BlockPos foot;
     double aim;boolean charging;long chargeStart;boolean placed;double placeX=PoolGame.HEAD_X,placeY=PoolGame.H/2;
-    int x0,y0;double scale;
+    int x0,y0;double scale;ScreenLayouts.Pool at;
     public PoolScreen(BlockPos foot){super(Component.literal("Pool"));this.foot=foot;}
     @Override public boolean isPauseScreen(){return false;}
-    @Override protected void init(){scale=Math.min((width-60)/PoolGame.W,(height-96)/PoolGame.H);x0=(int)((width-PoolGame.W*scale)/2);y0=(int)((height-PoolGame.H*scale)/2)+6;}
+    @Override protected void init(){at=ScreenLayouts.pool(width,height);scale=at.scale();x0=at.x0();y0=at.y0();}
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float partial){g.fill(0,0,width,height,0xD0000000);}
     double sx(double tx){return x0+tx*scale;}double sy(double ty){return y0+ty*scale;}
     double tx(double px){return (px-x0)/scale;}double ty(double py){return (py-y0)/scale;}
@@ -42,7 +42,7 @@ public final class PoolScreen extends Screen {
         PoolClient.advanceAll();
         var v=view();if(v==null){onClose();return;}
         var game=v.table();
-        int pad=(int)Math.max(6,scale*7);
+        int pad=at.rail();
         // The rails, the cloth and the pockets.
         g.fill(x0-pad-2,y0-pad-2,(int)sx(PoolGame.W)+pad+2,(int)sy(PoolGame.H)+pad+2,0xFF1E120A);
         g.fill(x0-pad,y0-pad,(int)sx(PoolGame.W)+pad,(int)sy(PoolGame.H)+pad,0xFF5A3218);
@@ -112,17 +112,15 @@ public final class PoolScreen extends Screen {
             String group=game.group[s]==1?" (solids)":game.group[s]==2?" (stripes)":"";
             if(sides.length()>0)sides.append("   vs   ");sides.append(side).append(group);
         }
-        int top=y0-(int)Math.max(6,scale*7)-22;
-        g.drawCenteredString(font,sides.toString(),width/2,top,0xFFE8D8B0);
+        g.drawCenteredString(font,sides.toString(),width/2,at.names(),0xFFE8D8B0);
         String line;
         if(game.phase==PoolGame.Phase.OVER)line=game.last+"  Use the table again for another frame.";
         else if(v.rolling())line="";
         else if(mine)line=hand&&!placed?"Ball in hand: click to put the cue ball down.":"Your shot. Hold the left button to draw the cue, and let go.";
         else line=shooter>=0&&shooter<names.size()?names.get(shooter)+" to shoot.":"Watching.";
-        int bottom=(int)sy(PoolGame.H)+(int)Math.max(6,scale*7)+8;
-        if(!game.last.isEmpty()&&game.phase!=PoolGame.Phase.OVER)g.drawCenteredString(font,game.last,width/2,bottom,0xFFB0A080);
-        g.drawCenteredString(font,line,width/2,bottom+12,0xFFE0E0E0);
-        if(charging){int bw=120,bx=width/2-bw/2,by=bottom+26;g.fill(bx-1,by-1,bx+bw+1,by+6,0xFF000000);g.fill(bx,by,bx+(int)(bw*power()),by+5,0xFFE0B040);}
+        if(!game.last.isEmpty()&&game.phase!=PoolGame.Phase.OVER)g.drawCenteredString(font,game.last,width/2,at.last(),0xFFB0A080);
+        g.drawCenteredString(font,line,width/2,at.turn(),0xFFE0E0E0);
+        if(charging){int bw=120,bx=width/2-bw/2,by=at.bar();g.fill(bx-1,by-1,bx+bw+1,by+6,0xFF000000);g.fill(bx,by,bx+(int)(bw*power()),by+5,0xFFE0B040);}
     }
 
     @Override public boolean mouseClicked(double mx,double my,int button){

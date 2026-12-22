@@ -79,10 +79,9 @@ public final class PolybiusBrawlScreen extends Screen {
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float partial){g.fill(0,0,width,height,0xF0000000);}
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         renderBackground(g,mx,my,partial);
-        float scale=Math.max(1,Math.min((width-24)/(float)W,(height-48)/(float)H));
-        int sw=Math.round(W*scale),sh=Math.round(H*scale),x0=(width-sw)/2,y0=(height-sh)/2+8;
+        var at=ScreenLayouts.cabinet(width,height);float scale=at.scale();int sw=at.wide(),sh=at.tall(),x0=at.x0(),y0=at.y0();
         g.fill(x0-6,y0-6,x0+sw+6,y0+sh+6,0xFF241A10);g.fill(x0-2,y0-2,x0+sw+2,y0+sh+2,0xFF000000);
-        String title="BLOCK PARTY";g.drawString(font,title,(width-font.width(title))/2,y0-20,0xFFFFB040,false);
+        String title="BLOCK PARTY";g.drawString(font,title,(width-font.width(title))/2,at.title(),0xFFFFB040,false);
         g.enableScissor(x0,y0,x0+sw,y0+sh);
         g.pose().pushPose();g.pose().translate(x0,y0,0);g.pose().scale(scale,scale,1);
         street(g);
@@ -100,7 +99,7 @@ public final class PolybiusBrawlScreen extends Screen {
         g.pose().popPose();
         g.disableScissor();
         String hint=state.getInt("Over")>=0?"GAME OVER":state.getInt("Lobby")>0||waiting()!=null?"[A][D] pick who you are   [Esc] leave":"[W][A][S][D] move   [Space] attack   [K] special   [Esc] leave";
-        g.drawString(font,hint,(width-font.width(hint))/2,y0+sh+10,0xFF9A8A70,false);
+        g.drawString(font,hint,(width-font.width(hint))/2,at.hint(),0xFF9A8A70,false);
     }
     /** The street: night sky, a row of houses with their windows lit going by as the waves go on, the sidewalk and the kerb. */
     void street(GuiGraphics g){Cells.draw(g,()->{

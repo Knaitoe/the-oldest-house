@@ -88,10 +88,9 @@ public final class BorrascaArcadeScreen extends Screen {
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float partial){g.fill(0,0,width,height,0xF0000000);}
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         renderBackground(g,mx,my,partial);
-        float scale=Math.max(1,Math.min((width-24)/(float)W,(height-48)/(float)H));
-        int sw=Math.round(W*scale),sh=Math.round(H*scale),x0=(width-sw)/2,y0=(height-sh)/2+8;
+        var at=ScreenLayouts.cabinet(width,height);float scale=at.scale();int sw=at.wide(),sh=at.tall(),x0=at.x0(),y0=at.y0();
         g.fill(x0-6,y0-6,x0+sw+6,y0+sh+6,game==BorrascaArcade.SEAM?0xFF2A1E12:0xFF12261C);g.fill(x0-2,y0-2,x0+sw+2,y0+sh+2,0xFF000000);
-        var title=BorrascaArcade.TITLES[game]+(hand!=null?"   "+name:"");g.drawString(font,title,(width-font.width(title))/2,y0-20,game==BorrascaArcade.SEAM?0xFFF0C040:0xFF90E0B0,false);
+        var title=BorrascaArcade.TITLES[game]+(hand!=null?"   "+name:"");g.drawString(font,title,(width-font.width(title))/2,at.title(),game==BorrascaArcade.SEAM?0xFFF0C040:0xFF90E0B0,false);
         g.enableScissor(x0,y0,x0+sw,y0+sh);
         g.pose().pushPose();g.pose().translate(x0,y0,0);g.pose().scale(scale,scale,1);
         draw(g,font,play,ticks);
@@ -99,7 +98,7 @@ public final class BorrascaArcadeScreen extends Screen {
         g.pose().popPose();
         g.disableScissor();
         String hint=over?"GAME OVER   [Esc]":hand!=null?"over "+name+"'s shoulder   [Esc] leave":game==BorrascaArcade.SEAM?"[W][S] change rails   [Space] hop   [Esc] leave":"[A][D] steer   hold [Space] reel in   [Esc] leave";
-        g.drawString(font,hint,(width-font.width(hint))/2,y0+sh+10,0xFFA09078,false);
+        g.drawString(font,hint,(width-font.width(hint))/2,at.hint(),0xFFA09078,false);
         // 0.4.446: whoever is at the reader's shoulder goes on talking. Their words sit across the top of the field, clear of the rails
         // and of the river.
         SpeechCaptions.render(g,Minecraft.getInstance().getTimer(),y0+36);

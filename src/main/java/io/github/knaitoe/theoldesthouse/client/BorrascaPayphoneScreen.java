@@ -29,7 +29,7 @@ public final class BorrascaPayphoneScreen extends Screen {
     private CompoundTag state;
     private String typed="";
     private final List<String> lines=new ArrayList<>();
-    private int rings,callAge=-1,age,px,py;
+    private int rings,callAge=-1,age,px,py;private ScreenLayouts.Phone at;
     private boolean sent;
 
     public BorrascaPayphoneScreen(CompoundTag state){super(Component.literal("Payphone"));this.state=state;}
@@ -43,7 +43,7 @@ public final class BorrascaPayphoneScreen extends Screen {
         if(next.contains("Call")){var call=next.getCompound("Call");lines.clear();for(Tag t:call.getList("Lines",Tag.TAG_STRING))lines.add(t.getAsString());rings=call.getInt("Rings");callAge=0;}
     }
     @Override protected void init(){
-        px=width/2-80;py=height/2-110;
+        at=ScreenLayouts.payphone(width,height);px=at.x();py=at.y();
         for(int i=0;i<KEYS.length;i++){String key=KEYS[i];addRenderableWidget(Button.builder(Component.literal(key),b->press(key)).bounds(px+38+(i%3)*30,py+104+(i/3)*22,26,18).build());}
         addRenderableWidget(Button.builder(Component.literal("Hang up"),b->hangUp()).bounds(px+38,py+196,86,18).build());
     }
@@ -85,9 +85,9 @@ public final class BorrascaPayphoneScreen extends Screen {
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partial){
         super.render(g,mouseX,mouseY,partial);
         int cents=state.getInt("Cents");String purse=(state.getBoolean("Grown")?"Wallet: ":"Pocket: ")+(cents>=100?cents/100:"")+"."+String.format(java.util.Locale.ROOT,"%02d",cents%100);
-        g.drawString(font,purse,px,py+226,0xffd0ccc0,true);
+        g.drawString(font,purse,px,at.purse(),0xffd0ccc0,true);
         // The call, to the right of the phone: the rings, then what is said, a line at a time.
-        if(callAge<0)return;int x=px+172,y=py+8,w=Math.max(80,width-x-12);
+        if(callAge<0)return;int x=at.words(),y=py+8,w=at.wide();
         int answered=rings*RING;
         if(callAge<=answered){g.drawString(font,"Ringing"+".".repeat(Math.min(3,callAge%RING/15)),x,y,0xffbfbfbf,true);return;}
         int shown=Math.min(lines.size(),1+(callAge-answered)/LINE);

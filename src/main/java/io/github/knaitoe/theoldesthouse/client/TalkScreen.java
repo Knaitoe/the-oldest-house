@@ -84,8 +84,8 @@ public final class TalkScreen extends Screen {
         var replyLines=new ArrayList<List<FormattedCharSequence>>();int replyHeight=0;
         for(int i=0;i<replies.size();i++){var lines=font.split(Component.literal((i+1)+". "+replies.get(i)),inner-6);replyLines.add(lines);replyHeight+=lines.size()*(font.lineHeight+1)+GAP+2;}
         boolean ended=replies.isEmpty();if(ended)replyHeight=font.lineHeight+GAP;
-        var lines=wrapped(inner);int historyRows=Mth.clamp(lines.size(),3,9),historyHeight=historyRows*(font.lineHeight+1);
-        ph=PAD+font.lineHeight+GAP+historyHeight+GAP*2+replyHeight+PAD;px=(width-pw)/2;py=height-ph-12;
+        var lines=wrapped(inner);int historyRows=ScreenLayouts.said(height,lines.size(),replyHeight),historyHeight=historyRows*(font.lineHeight+1);
+        ph=ScreenLayouts.panel(historyRows,replyHeight);px=(width-pw)/2;py=height-ph-12;
         g.fill(px,py,px+pw,py+ph,PANEL);g.renderOutline(px,py,pw,ph,EDGE);
         int y=py+PAD;g.drawString(font,state.getString("Who"),px+PAD,y,WHO,false);y+=font.lineHeight+GAP;
         // The exchange, its latest lines showing; the wheel scrolls back through it.
