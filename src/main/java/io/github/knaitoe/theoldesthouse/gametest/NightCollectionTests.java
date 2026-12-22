@@ -597,6 +597,7 @@ public final class NightCollectionTests {
     @AfterBatch(batch="collection_walled_in") public static void done24(ServerLevel l){close();}
     @AfterBatch(batch="collection_lamp_post") public static void done25(ServerLevel l){close();}
     @AfterBatch(batch="collection_inside_truck") public static void done26(ServerLevel l){close();}
+    @AfterBatch(batch="collection_bin_reload") public static void done27(ServerLevel l){close();}
     @AfterBatch(batch="collection_next_evening") public static void done31(ServerLevel l){close();}
 
     /** Whether somebody at a point of the road can walk off it: through cells open at their feet and at their head, to the middle of the road or the pavement. */
@@ -653,6 +654,26 @@ public final class NightCollectionTests {
                 p[0]=NativeTestPlayers.survival(h,"collection_in_truck",id);f.players.add(p[0]);p[0].setNoGravity(true);})
             .thenIdle(3)
             .thenExecute(()->{var r=from(f,p[0]);h.assertTrue(r.distanceTo(new Vec3(x,0,-4.5))<1.5,"back where they stood: "+r);h.assertTrue(wayOut(f,r.x,r.z),"a way out of the truck");}));
+    }
+
+    /** 0.4.826. A reader who logs off with a bin in hand, and comes back once the street's things have been let go and read in again, has the one bin. */
+    @GameTest(template="empty",batch="collection_bin_reload",timeoutTicks=6000)
+    public static void aReaderWhoComesBackWithABinInHandHasOnlyTheOne(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var id=UUID.randomUUID();BlockPos[] stood={null};
+        java.util.function.IntSupplier bins=()->{var truck=world(f).getList("Truck",Tag.TAG_STRING);var own=new HashSet<String>();for(int i=0;i<truck.size();i++)own.add(truck.getString(i));
+            return (int)f.level(P).getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,box(f),d->d.getTags().contains("night_collection")&&!own.contains(d.getStringUUID())).size();};
+        built(h,f,s->s.thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"collection_bin_reload",id);f.players.add(p[0]);f.arrive(p[0],P);NightCollection.edit(f.in.getServer(),t->t.putBoolean("Going",false));
+                int k=4;var b=f.base(P);f.level(P).setBlock(b.offset(CollectionSite.binHome(k)),Blocks.AIR.defaultBlockState(),3);f.level(P).setBlock(b.offset(CollectionSite.kerbSpot(k)),CollectionBlock.of(CollectionBlock.Kind.BIN,Direction.SOUTH),3);
+                stand(p[0],CollectionSite.path(k)-1.5,0,-8.5);h.assertTrue(hand(p[0],CollectionSite.kerbSpot(k)),"a bin by its handle");})
+            .thenIdle(5)
+            .thenExecute(()->{h.assertTrue(bins.getAsInt()==1,"one bin in hand: "+bins.getAsInt());stood[0]=p[0].blockPosition();f.players.remove(p[0]);NativeTestPlayers.remove(p[0]);
+                // Back before the street has waited its two minutes: the test's ticks run ahead of the clock.
+                NightCollection.edit(f.in.getServer(),t->t.putInt("Empty",-200000));f.chunks.close();})
+            .thenWaitUntil(()->{java.util.concurrent.locks.LockSupport.parkNanos(2_000_000);h.assertFalse(f.level(P).areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(stood[0])),"the street's things let go");})
+            .thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"collection_bin_reload",id);f.players.add(p[0]);f.chunks.hold(f.level(P),box(f));})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&f.level(P).areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(stood[0])),"the street read in again"))
+            .thenIdle(10)
+            .thenExecute(()->h.assertTrue(bins.getAsInt()==1,"the one bin, in their hands: "+bins.getAsInt())));
     }
 
     /** 0.4.826. Something pulled out on one evening is not what the next evening's ending tells: the street put back, the bins brought home, it is the favor. */

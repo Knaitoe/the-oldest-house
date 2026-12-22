@@ -596,6 +596,8 @@ public final class NightCollection {
         for(int i=0;i<list.size();i++){var c=list.getCompound(i);ServerPlayer who=null;for(var q:group)if(q.getUUID().equals(c.getUUID("Reader")))who=q;
             var d=l.getEntity(c.getUUID("Display"));
             if(who==null){if(d!=null)d.discard();place(l,b,CollectionSite.kerbSpot(c.getInt("House")));continue;}
+            // 0.4.826: not found, where the ground has not brought its entities yet, is not gone: a second bin would be made beside it.
+            if(d==null&&!RoomActors.ready(l,who.getBoundingBox().inflate(2))){keep.add(c);continue;}
             if(d==null){var made=display(l,CollectionBlock.of(CollectionBlock.Kind.BIN,net.minecraft.core.Direction.SOUTH),who.position(),new Vector3f(-.5F,0,-.5F),new Quaternionf(),new Vector3f(1,1,1),2F,2F);if(made==null){keep.add(c);continue;}c.putUUID("Display",made.getUUID());d=made;}
             double rad=Math.toRadians(who.getYRot());d.teleportTo(who.getX()+Math.sin(rad)*.9,who.getY(),who.getZ()-Math.cos(rad)*.9);keep.add(c);}
         t.put("Carry",keep);
