@@ -441,6 +441,8 @@ public final class OtherPlatform {
             HousePackets.send(q,new HeldViewPayload(b.getX()+held.getX()+.5,b.getY()+1.6,b.getZ()+PlatformSite.AISLE+.5,far?180F:0F,4F,LOOK_BACK));
             mark(q,own,LET);return;
         }
+        // 0.4.826: out by the door it is holding for somebody else, past it.
+        if(door!=null&&!t.getString("HeldFor").isEmpty()&&door.equals(BlockPos.of(t.getLong("HeldDoor"))))own.putBoolean("PastIt",true);
         var by=door==null?null:holder(q.server,t,door);
         // One who held a door for someone has held it for someone, however they come across themselves.
         boolean held=!own.getString("HeldFor").isEmpty();

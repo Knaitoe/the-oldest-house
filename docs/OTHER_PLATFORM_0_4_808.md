@@ -60,7 +60,8 @@ It is dealt from return depth 16. It is a Witness source of the survival kind: p
 - Which platform the reader came down onto, and who stood across the line.
 - The train, and its lights going out a carriage at a time.
 - Each fall to the track.
-- Whether they let it hold the door, let a friend hold it, held it for a friend, or found their own way.
+- Whether they let it hold the door, let a friend hold it, held it for a friend, went out past it while it held the door for somebody
+  else, or found their own way.
 - Which platform they came out on.
 
 ## More than one reader

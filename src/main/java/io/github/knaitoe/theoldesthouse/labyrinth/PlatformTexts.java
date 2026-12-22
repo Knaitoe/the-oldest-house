@@ -72,7 +72,8 @@ public final class PlatformTexts {
                     +" I let it. I went past it, and it was gone."+(own.getBoolean("LookedBack")?" For a moment I was back in the car, looking out through that door at myself on the other side, and then it shut.":"")
                 :helper+" was holding the door I needed, half in the doorway, facing the platform. I let them. I went past them and was across.");
             case HELD->out.add("I held a door open for "+own.getString("HeldFor")+", and they went through it past me.");
-            default->out.add(own.getBoolean("Offered")?"It held a door open for me. I did not go through it. I went back along the train and found another door, and when I looked back, the door it had held was shut."
+            default->out.add(own.getBoolean("PastIt")?(own.getBoolean("Offered")?"It held a door open for me. I did not go through it. Later it was holding one for somebody else, and I went out past it, close enough to touch.":"It was holding a door open for somebody else. I went out past it, close enough to touch.")
+                :own.getBoolean("Offered")?"It held a door open for me. I did not go through it. I went back along the train and found another door, and when I looked back, the door it had held was shut."
                     +(own.getBoolean("SawBehind")?" Across the line, where I had come down, it was standing, watching me go.":"")
                 :"I found my own way through the train. I never saw it close to.");
         }

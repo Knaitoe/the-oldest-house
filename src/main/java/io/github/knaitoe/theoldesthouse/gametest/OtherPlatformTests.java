@@ -493,6 +493,7 @@ public final class OtherPlatformTests {
     @AfterBatch(batch="platform_no_train") public static void done25(ServerLevel l){close();}
     @AfterBatch(batch="platform_toes_over") public static void done26(ServerLevel l){close();}
     @AfterBatch(batch="platform_look_back") public static void done27(ServerLevel l){close();}
+    @AfterBatch(batch="platform_past_it") public static void done28(ServerLevel l){close();}
 
     /** What a reader has been shown since the last look, chat and action bar; the held-back packets let out first. */
     private static List<String> shown(ServerPlayer p){p.connection.resumeFlushing();return NativeTestPlayers.messages(p);}
@@ -609,5 +610,18 @@ public final class OtherPlatformTests {
                         h.assertTrue(Vec3.directionFromRotation(view.pitch(),view.yaw()).dot(way.normalize())>.9,"and they are off to the side of it: "+way);}).thenIdle(OtherPlatform.LOOK_BACK)
                     .thenExecute(()->{var foot=far?new BlockPos(-2,0,-3):PlatformSite.EXIT_FOOT;var r=rel(p[0]);h.assertTrue(Math.abs(r.x-(foot.getX()+.5))<.6&&Math.abs(r.z-(foot.getZ()+.5))<.6,"and then at the foot of the stairs: "+r);f.leave(p[0]);putBack(h,f);});}
             return q;});
+    }
+
+    /** 0.4.826. Out through the door it is holding for somebody else, past it: the account does not say they never saw it close to. */
+    @GameTest(template="empty",batch="platform_past_it",timeoutTicks=3000)
+    public static void aReaderWhoWentOutPastItSawItCloseTo(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null,null};BlockPos[] held={null};
+        built(h,f,s->trainIn(h,f,s.thenExecute(()->{p[0]=f.player("platform_past_friend",P);p[1]=f.player("platform_past_third",P);f.leave(p[1]);p[2]=f.player("platform_past",P);h.assertFalse(f.own(p[2],P).getBoolean("Far"),"both came down onto the near platform");}))
+            .thenExecute(()->{var a=aisle(2);stand(p[0],a.x,0,a.z);stand(p[2],a.x+1,0,a.z);longAboard(f,p[0]);}).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(world(f).getString("HeldFor").equals(p[0].getStringUUID()),"it holds the door for the first of them");held[0]=BlockPos.of(world(f).getLong("HeldDoor"));stand(p[2],held[0].getX()+.5,0,PlatformSite.TRAIN_FAR+1.5);}).thenIdle(6)
+            .thenExecute(()->stand(p[2],held[0].getX()+.5,0,PlatformSite.FAR_Z1+.5)).thenIdle(3)
+            .thenExecute(()->{var own=f.own(p[2],P);var account=text(PlatformTexts.account("platform_past",own));h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(OtherPlatform.LONG),"across, by a door that was not held for them");
+                h.assertFalse(account.contains("never saw it close to"),"they went by it in the doorway: "+account);
+                h.assertTrue(world(f).getString("HeldFor").equals(p[0].getStringUUID()),"and it goes on holding it for the other");}));
     }
 }
