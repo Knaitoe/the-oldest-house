@@ -110,7 +110,7 @@ public final class HouseConfig {
         READ_DRAWN_TO = builder.comment("Read who a reader is drawn to in the shelter (the lake house partner follows it). Off leaves that one trait unread.")
                 .define("readDrawnTo", true);
         HOUSE_BODIES = builder.comment("Give every reader the House's body while inside the House, chosen from the read (age, clothes and hair)",
-                        "and coloured as they drew themselves at the kitchen table, seen by every player there. Their own skin returns",
+                        "and colored as they drew themselves at the kitchen table, seen by every player there. Their own skin returns",
                         "in the manor and outside. Off keeps every reader's own skin everywhere.")
                 .define("houseBodies", true);
         builder.pop();
