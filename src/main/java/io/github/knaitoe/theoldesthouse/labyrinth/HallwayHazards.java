@@ -52,8 +52,10 @@ public final class HallwayHazards {
         var data=LabyrinthData.get(server);
         var groups=new EnumMap<LabyrinthPlace,List<ServerPlayer>>(LabyrinthPlace.class);
         for(var player:server.getPlayerList().getPlayers()) {
-            if(!player.isAlive()||player.isSpectator()||player.isCreative())continue;
+            if(!player.isAlive()||player.isSpectator())continue;
             var place=LabyrinthPlaces.placeAt(origin,player.blockPosition());
+            // 0.4.826: nothing in these halls hurts a reader in creative, but a door they open must still swing and the furniture still float.
+            if(player.isCreative()&&!furnished(place))continue;
             if(!HallwayVariants.hazard(place)||!player.level().dimension().equals(NovelRooms.dimension(place))||!LabyrinthBuilder.isPlaceReady(data,place))continue;
             groups.computeIfAbsent(place,p->new ArrayList<>()).add(player);
         }

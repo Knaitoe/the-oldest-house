@@ -253,7 +253,7 @@ public final class SubmergedDoorway {
         signs(l,b,room,clock);
         for(var p:readers)swimmer(l,b,room,p);
         // 0.4.826: the current is the swimmer's own client's to apply. Sent from here as their motion, it took the place of their own every tick, and nobody could swim the room on a breath.
-        if(clock%5==0)for(var p:readers)if(flooded(p.getZ()-b.getZ()))HousePackets.send(p,HazardViewPayload.current(b,current(room)*CARRY));
+        if(clock%5==0)for(var p:readers)if(flooded(p.getZ()-b.getZ())&&!p.isCreative())HousePackets.send(p,HazardViewPayload.current(b,current(room)*CARRY));
         var in=new ListTag();for(var p:readers)in.add(StringTag.valueOf(p.getStringUUID()));room.put("In",in);
         show(l,b,room);
     }
@@ -306,7 +306,7 @@ public final class SubmergedDoorway {
     /** A swimmer out of air is washed back to the ledge; one on the landing is told. */
     public static void swimmer(ServerLevel l,BlockPos b,CompoundTag room,ServerPlayer p){
         double z=p.getZ()-b.getZ();
-        if(under(l,p)&&p.getAirSupply()<=0)washed(l,b,p);
+        if(under(l,p)&&p.getAirSupply()<=0&&!p.isCreative())washed(l,b,p);
         if(z<=LANDING-1&&p.getY()>=b.getY()-2.5&&!has(room,"Told",p.getUUID())){add(room,"Told",p.getUUID());
             p.displayClientMessage(Component.literal(secured(room,p.getUUID())?"Behind you, what you tied still hangs at its ring.":"Behind you the furniture turns in the current.")
                 .withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);}

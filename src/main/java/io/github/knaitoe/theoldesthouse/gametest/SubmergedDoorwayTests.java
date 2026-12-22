@@ -436,6 +436,21 @@ public final class SubmergedDoorwayTests {
         });
     }
 
+    /** 0.4.826: a reader in creative, alone in the hall: the room lives round them, and neither takes their breath nor carries them. */
+    @GameTest(template="empty",batch="sunk_creative",timeoutTicks=2400)
+    public static void theRoomIsThereForAReaderInCreativeToo(GameTestHelper h){
+        var f=live(h,176500);var p=new ServerPlayer[1];int all=SubmergedDoorway.PIECES.length*2+2;
+        var seq=h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"resident")).thenExecute(()->{f.live();p[0]=f.reader("sunk_creative",.5,-3,-15.5);p[0].setGameMode(net.minecraft.world.level.GameType.CREATIVE);NativeTestPlayers.packets(p[0]);})
+            .thenIdle(10).thenExecute(()->h.assertTrue(f.shown().size()==all&&SubmergedDoorway.where(f.kept(),3).x!=SubmergedDoorway.where(new CompoundTag(),3).x,"alone in the hall in creative, the furniture is afloat round them and drifts: "+f.shown().size()+" of "+all+" there"));
+        // The crate pushed there and back until all the breath it costs is gone.
+        for(int n=0;n<6;n++){int way=n%2*180;seq=seq.thenExecute(()->{p[0].setYRot(way);p[0].setXRot(0);f.handle(p[0],2);}).thenIdle(SubmergedDoorway.HANDS+1);}
+        seq.thenExecute(()->{
+                h.assertTrue(p[0].getAirSupply()<=0&&p[0].getZ()<f.base.getZ()-15,"nobody in creative drowns, so the water does not take them back to the ledge: air "+p[0].getAirSupply()+", at "+(p[0].getZ()-f.base.getZ()));
+                h.assertTrue(words(p[0],f.base).isEmpty(),"and the current leaves them alone");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="sunk_creative") public static void creativeDone(ServerLevel l){close();}
+
     /** 0.4.826: a lead of a reader's own tied to a piece is not the hall's to keep: the room put right, it lies on the ledge for them. */
     @GameTest(template="empty",batch="sunk_own_lead",timeoutTicks=2400)
     public static void aReadersOwnLeadIsThereWhenTheyComeBack(GameTestHelper h){

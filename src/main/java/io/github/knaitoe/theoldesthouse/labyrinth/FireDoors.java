@@ -257,7 +257,7 @@ public final class FireDoors {
         room.putLong("Seen",now);
         in=new CompoundTag();for(var p:readers)in.putInt(p.getStringUUID(),z(b,p));room.put("In",in);
         // FD-04: a chair is slow to carry wherever it is on a reader, so putting it away does not dodge the cost; wedges cost nothing.
-        for(var p:readers)if(p.getInventory().countItem(OrdinaryHallRegistry.CHAIR.get())>0)
+        for(var p:readers)if(!p.isCreative()&&p.getInventory().countItem(OrdinaryHallRegistry.CHAIR.get())>0)
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,10,2,false,false,false));
         doors(l,b,room,readers);
         for(var p:readers)if(z(b,p)<DOORS[DOORS.length-1]&&through(room,p)&&!has(room,"Told",p.getUUID())){
@@ -343,8 +343,8 @@ public final class FireDoors {
         int from=0;for(int rz:readers.stream().map(p->z(b,p)).sorted(Comparator.reverseOrder()).toList())if(Math.abs(rz-from)<STRETCH)from=rz-STRETCH;
         return from;
     }
-    public static void follow(ServerLevel l,BlockPos b,CompoundTag room,List<ServerPlayer> readers){
-        went(l,b,room,readers);
+    public static void follow(ServerLevel l,BlockPos b,CompoundTag room,List<ServerPlayer> all){
+        went(l,b,room,all);var readers=all.stream().filter(p->!p.isCreative()).toList();
         if(!coming(room)){
             if(gone(room))return;
             int from=start(b,readers);

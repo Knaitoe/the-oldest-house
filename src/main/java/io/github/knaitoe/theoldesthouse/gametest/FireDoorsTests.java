@@ -319,4 +319,19 @@ public final class FireDoorsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="fire_doors_own") public static void ownDone(ServerLevel l){close();}
+
+    /** 0.4.826: a reader in creative, alone in the hall: the doors swing for them like anybody. Nothing comes for them, and a chair does not slow them. */
+    @GameTest(template="empty",batch="fire_doors_creative",timeoutTicks=2400)
+    public static void aReaderInCreativeOpensTheDoorsAlone(GameTestHelper h){
+        var f=live(h,182500);var p=new ServerPlayer[1];
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"resident")).thenExecute(()->{
+                f.live();p[0]=f.reader("fire_creative",.5,-6.5);p[0].setGameMode(net.minecraft.world.level.GameType.CREATIVE);p[0].getInventory().selected=0;f.click(p[0],0,0,FireDoors.DOORS[0]);})
+            .thenIdle(FireDoors.SWING+5).thenExecute(()->{
+                h.assertTrue(f.open(0),"a door right-clicked by a reader alone in creative swings open: its state is "+FireDoors.state(f.kept(),0)+" after "+(FireDoors.SWING+5)+" ticks");
+                p[0].getInventory().add(new ItemStack(OrdinaryHallRegistry.CHAIR.get()));f.place(p[0],.5,-20.5);})
+            .thenIdle(3).thenExecute(()->f.place(p[0],.5,-25.5)).thenIdle(FireDoors.PACE*3).thenExecute(()->
+                h.assertTrue(!FireDoors.coming(f.kept())&&p[0].getEffect(MobEffects.MOVEMENT_SLOWDOWN)==null,"nothing comes for them, and a chair does not slow them"))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="fire_doors_creative") public static void creativeDone(ServerLevel l){close();}
 }
