@@ -27,7 +27,9 @@
     "RecipeManagerPiecesMixin",
     "PieceBreakMixin",
     "PiecePistonMixin",
-    "StillGroundMixin"
+    "StillGroundMixin",
+    "HouseBorderMixin",
+    "UnloadOnceMixin"
   ],
   "injectors": {
     "defaultRequire": 1
