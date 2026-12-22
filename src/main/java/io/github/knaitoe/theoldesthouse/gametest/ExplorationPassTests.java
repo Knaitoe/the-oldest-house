@@ -406,12 +406,33 @@ public final class ExplorationPassTests {
             BorrowedLight.arrived(p);
             h.assertTrue(early.stream().allMatch(q->weight.apply(q,6)==0),"once a puzzle is seen, none again until another story");
             story.run();
-            h.assertTrue(weight.apply(LabyrinthPlace.SERVICE_LIFT,2)==0&&weight.apply(LabyrinthPlace.SERVICE_LIFT,3)>0,"after another story and three more halls past the last puzzle, they come back");
+            java.util.function.IntConsumer halls=n->{for(int i=0;i<n;i++)io.github.knaitoe.theoldesthouse.house.HouseExperience.arrived(p,i%2==0?LabyrinthPlace.STRAIGHT_HALL:LabyrinthPlace.CROSS_HALL);};
+            halls.accept(2);h.assertTrue(weight.apply(LabyrinthPlace.SERVICE_LIFT,8)==0,"two halls on from the last puzzle is too soon for another");
+            halls.accept(1);h.assertTrue(weight.apply(LabyrinthPlace.SERVICE_LIFT,2)==0&&weight.apply(LabyrinthPlace.SERVICE_LIFT,3)>0,"after another story and three more halls past the last puzzle, they come back");
             PuzzleRooms.markSolved(data,LabyrinthPlace.BORROWED_LIGHT);
             h.assertTrue(weight.apply(LabyrinthPlace.LAMP_ROOMS,LabyrinthPacing.STRANGE_DEPTH)>0&&weight.apply(LabyrinthPlace.LAMP_ROOMS,LabyrinthPacing.STRANGE_DEPTH-1)==0,"Borrowed Light solved, its deep room comes from the strange depths");
             h.assertTrue(weight.apply(LabyrinthPlace.TWIN_LIFT,LabyrinthPacing.STRANGE_DEPTH)==0,"each deep room waits on its own family");
-            BorrowedLight.arrived(p);
-            h.assertTrue(weight.apply(LabyrinthPlace.BORROWED_LIGHT,5)==0&&weight.apply(LabyrinthPlace.BORROWED_LIGHT,6)==PuzzleRooms.REVISIT,"solved, it is only an occasional pleasant room on the way, six halls apart");
+            BorrowedLight.arrived(p);halls.accept(5);
+            h.assertTrue(weight.apply(LabyrinthPlace.BORROWED_LIGHT,8)==0,"solved, it is not met again within five halls");halls.accept(1);
+            h.assertTrue(weight.apply(LabyrinthPlace.BORROWED_LIGHT,8)==PuzzleRooms.REVISIT,"solved, it is only an occasional pleasant room on the way, six halls apart");
+            h.succeed();
+        }finally{f.close();}
+    }
+    /**
+     * 0.4.826: the halls between two puzzle rooms are halls crossed, not depth. A reader's depth falls when they walk back, die or go
+     * home, and after a puzzle room seven doors down, no early one was offered again until they stood at ten, where early ones have ended.
+     */
+    @GameTest(template="empty")
+    public static void theHallsBetweenPuzzleRoomsAreCountedAsTheyAreCrossed(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);
+        try{
+            var p=NativeTestPlayers.survival(h,"puzzle_walked_back");f.players.add(p);var id=p.getUUID();var data=f.data();
+            for(int i=0;i<7;i++)data.pushReturn(id,new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i*7,64,3),0F,true));
+            BorrowedLight.arrived(p);WitnessAccount.resolve(data,id,WitnessAccount.Story.CHILD_ROOM,"test");
+            for(int i=0;i<3;i++)data.popReturn(id);
+            h.assertTrue(data.returnDepth(id)==4&&PuzzleRooms.weight(data,id,LabyrinthPlace.SERVICE_LIFT,4)==0,"walked back to the fourth hall: nothing has been crossed since the puzzle");
+            for(int i=0;i<3;i++){data.pushReturn(id,new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i*7,64,40),0F,true));io.github.knaitoe.theoldesthouse.house.HouseExperience.arrived(p,i%2==0?LabyrinthPlace.STRAIGHT_HALL:LabyrinthPlace.CROSS_HALL);}
+            h.assertTrue(data.returnDepth(id)==7&&PuzzleRooms.weight(data,id,LabyrinthPlace.SERVICE_LIFT,7)>0,"three halls on, though no deeper than the last puzzle was, another can be met");
             h.succeed();
         }finally{f.close();}
     }

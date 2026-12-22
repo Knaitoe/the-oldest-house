@@ -131,17 +131,24 @@ public final class PuzzleRooms {
         var q=Puzzle.of(place);if(q==null||!open(data,q,depth))return 0;
         if(place==LabyrinthPlace.FEET_UP_LATER&&!FeetUp.finished(data,reader))return 0;
         var own=own(data,reader);
-        if(solved(data,place))return depth-own.getInt("Depth")>=AGAIN?REVISIT:0;
-        if(WitnessAccount.count(data,reader)<=own.getInt("Stories")||depth-own.getInt("Depth")<AFTER)return 0;
+        // 0.4.826: the halls they have crossed since the last. It was how much deeper they stood, which they may never do again.
+        int since=own.getInt("Visits")==0?depth:own.getInt("Halls");
+        if(solved(data,place))return since>=AGAIN?REVISIT:0;
+        if(WitnessAccount.count(data,reader)<=own.getInt("Stories")||since<AFTER)return 0;
         int eligible=0;for(var other:Puzzle.values())if(!solved(data,other.place)&&open(data,other,depth))eligible++;
         return Math.max(1,OFFER/Math.max(1,eligible));
     }
-    /** A reader arriving in any puzzle room: the rhythm starts again from here. */
+    /** A reader arriving anywhere by a door. In any puzzle room the rhythm starts again from here; anywhere else is one more hall since. */
     public static void arrived(ServerPlayer p,LabyrinthPlace place){
-        if(!is(place)||p.isSpectator())return;var data=LabyrinthData.get(p.server);var own=own(data,p.getUUID());
-        own.putInt("Visits",own.getInt("Visits")+1);own.putInt("Stories",WitnessAccount.count(data,p.getUUID()));own.putInt("Depth",data.returnDepth(p.getUUID()));
-        var seen=own.getCompound("Seen");seen.putBoolean(place.id(),true);own.put("Seen",seen);
-        var all=data.state(STATE);all.put(p.getUUID().toString(),own);data.setState(STATE,all);
+        if(p.isSpectator())return;var data=LabyrinthData.get(p.server);var own=own(data,p.getUUID());
+        if(!is(place)){
+            if(own.getInt("Visits")==0||own.getInt("Halls")>=AGAIN)return;
+            own.putInt("Halls",own.getInt("Halls")+1);
+        }else{
+            own.putInt("Visits",own.getInt("Visits")+1);own.putInt("Stories",WitnessAccount.count(data,p.getUUID()));own.putInt("Halls",0);own.remove("Depth");
+            var seen=own.getCompound("Seen");seen.putBoolean(place.id(),true);own.put("Seen",seen);
+        }
+        data.setStateEntry(STATE,p.getUUID().toString(),own);
     }
 
     // ------------------------------------------------------------------ the rooms

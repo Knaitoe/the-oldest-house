@@ -34,7 +34,7 @@ Each early room teaches one household mechanism. Its deep room combines that mec
 - **Early rooms.** From the third crossing, never at stone depth.
 - **Deep rooms.** Only from the strange depths, and only once their own family's early room is solved.
 - **Solved rooms.** Weight 1, six or more crossings after the reader's last puzzle: an occasional pleasant room on the way.
-- `PuzzleRooms.arrived` records each reader's visits, stories and depth on arriving in any puzzle room.
+- `PuzzleRooms.arrived` records each reader's visits and stories on arriving in any puzzle room, and counts the halls they cross after it. (Until 0.4.826 it kept their depth instead, which falls when a reader walks back, dies or goes home. After a puzzle seven doors down no early one was offered again until they stood at ten, where early ones have ended.)
 
 ## The Service Lift
 
