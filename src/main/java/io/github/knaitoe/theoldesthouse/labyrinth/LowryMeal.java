@@ -320,12 +320,12 @@ public final class LowryMeal {
         if(!eats(r,LowryPeople.TRAN,m)&&!LowryDeaths.gone(r,LowryPeople.TRAN)&&!r.dying.containsKey(LowryPeople.TRAN)&&m.body!=LowryPeople.TRAN)say(l,r,LowryPeople.TRAN,LowryTexts.MEAT_TRAN_NO);
         if(offer)offer(l,r,m);
     }
-    /** Each reader of the camp in the copy, alive, handed a piece by the one who cut it, by name. */
+    /** Each reader of the camp in the copy, alive, handed a piece by the one who cut it, by name; 0.4.826: but not out in the snow. */
     private static void offer(ServerLevel l,UntilEvening.Run r,Meal m){
         var name=m.reader!=null?m.reader:LowryTexts.NAMES[m.body];var line=LowryTexts.meatOf(name);var by=LowryPeople.find(l,r.base,m.cutter);
         var d=LabyrinthData.get(l.getServer());
         for(var p:UntilEvening.readers(l,r.base)){
-            if(!r.committed.contains(p.getUUID())||!p.isAlive()||p.isSpectator()||!LowryThings.inside(p))continue;
+            if(!r.committed.contains(p.getUUID())||!p.isAlive()||p.isSpectator()||!LowryThings.inside(p)||LowrySnow.in(r,p.getUUID()))continue;
             var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
             LowryThings.lend(p,m.reader!=null?piece(m.reader):piece(m.body),r.id,own);
             // The final review of part 5: the account says a reader's pieces were handed round only to one who was handed one.

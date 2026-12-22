@@ -47,6 +47,7 @@ public final class UntilEveningCampTests {
     @AfterBatch(batch="until_evening_camp_count_later") public static void countLater(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_camp_old_fire") public static void oldFire(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_camp_nothing") public static void nothing(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_snow") public static void snowAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** {@code n} dawns, each morning's ration set out as Odile would (LowryRation). */
     static void dawns(LiteraryTests.Fixture f,int n){for(int i=0;i<n;i++){UntilEvening.dawnNow(f.level(P),f.base(P));LowryRation.setOut(f.level(P),f.base(P));}}
@@ -641,6 +642,23 @@ public final class UntilEveningCampTests {
                 LowryRation.set(c[0],UntilEvening.day(b),new int[0],new int[0]);
                 h.assertFalse(LowryRation.due(b),"set, as nothing");
                 for(int w=0;w<6;w++)h.assertTrue(LowryRegard.of(b,c[0].getUUID(),w)==LowryCamp.SHORT,"short: "+w+" "+LowryRegard.of(b,c[0].getUUID(),w));})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: two readers, one out in the snow as Odile sets out the morning's ration: the one inside has their share, and nothing comes to
+     * the one outside, nor is anything said to them of it. */
+    @GameTest(template="empty",batch="until_evening_camp_snow",timeoutTicks=6000)
+    public static void noShareOutInTheSnow(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var l=f.level(P);
+        UntilEveningPeopleTests.insideAll(h,f,c,"campsnow")
+            .thenExecute(()->UntilEvening.toDay(l,f.base(P),2))
+            .thenWaitUntil(()->h.assertTrue(LowryBox.box(f.base(P))!=null,"the box"))
+            .thenExecute(()->UntilEveningStaffTests.at(f,c[0],-20.5,-195.5))
+            .thenWaitUntil(()->h.assertTrue(LowrySnow.in(f.base(P),c[0].getUUID()),"one of them in the snow"))
+            .thenExecute(()->{NativeTestPlayers.flush(c[0]);NativeTestPlayers.messages(c[0]);UntilEvening.skip(l,f.base(P),LowryRation.BY-UntilEvening.dayTime(f.base(P)));})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningBoxTests.held(c[1])>0,"the share of the one inside"))
+            .thenExecute(()->{h.assertTrue(UntilEveningBoxTests.held(c[0])==0,"a share in the hands of the one out in the snow: "+UntilEveningBoxTests.held(c[0]));
+                NativeTestPlayers.flush(c[0]);var told=NativeTestPlayers.messages(c[0]);h.assertFalse(told.toString().contains(LowryTexts.SHARE),"told of it out there: "+told);})
             .thenSucceed();
     }
 }

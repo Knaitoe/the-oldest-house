@@ -30,6 +30,7 @@ public final class UntilEveningMealTests {
     @AfterBatch(batch="until_evening_meal_three") public static void threeAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_meal_tran") public static void tranAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_meal_beaten_down") public static void beatenDownAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_meal_snow") public static void snowAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** Day 10 at {@code stage}, Odile dead with her leave given and lying in the back room, the morning's ration counted as set. */
     static GameTestSequence odileInTheBackRoom(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix,int stage){
@@ -182,6 +183,19 @@ public final class UntilEveningMealTests {
             .thenExecute(()->{var b=f.base(P);UntilEveningWatchTests.lookAt(f,c[0],LowryBeat.fellAt(LowryPeople.BENNY).at());LowryMeal.now(b);h.assertTrue(LowryMeal.underWay(b),"played out");})
             .thenWaitUntil(()->{int g=UntilEveningPickTests.gesture(f,LowryPeople.BENNY);if(g!=LowryPeople.DOWN)up[0]=g;h.assertFalse(LowryMeal.underWay(f.base(P)),"the meal over");})
             .thenExecute(()->{h.assertTrue(up[0]<0,"beaten down, Benny got up to cut: gesture "+up[0]);h.assertTrue(LowryScenes.wasCut(f.base(P),LowryPeople.ODILE),"cut by another");})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: two readers, one out in the snow: the one inside is handed a piece of Odile, and nothing comes to the one outside. */
+    @GameTest(template="empty",batch="until_evening_meal_snow",timeoutTicks=6000)
+    public static void noMeatOutInTheSnow(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];
+        UntilEveningEatenTests.day14two(h,f,c,"mealsnow")
+            .thenExecute(()->{var b=f.base(P);LowryDeaths.fall(b,LowryPeople.ODILE,LowryDeaths.HUNGER);LowryScenes.lay(b,LowryPeople.ODILE,LowryScenes.WASHROOM);UntilEveningStaffTests.at(f,c[0],-20.5,-195.5);})
+            .thenWaitUntil(()->h.assertTrue(LowrySnow.in(f.base(P),c[0].getUUID()),"one of them in the snow"))
+            .thenExecute(()->LowryMeal.now(f.base(P)))
+            .thenWaitUntil(()->h.assertTrue(meat(c[1],LowryPeople.ODILE)==1,"a piece for the one inside"))
+            .thenExecute(()->h.assertTrue(meat(c[0],LowryPeople.ODILE)==0,"a piece in the hands of the one out in the snow"))
             .thenSucceed();
     }
 }

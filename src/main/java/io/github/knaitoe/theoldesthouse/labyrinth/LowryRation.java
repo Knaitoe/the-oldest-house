@@ -38,8 +38,9 @@ public final class LowryRation {
 
     /** A row of the panel: who, by id (0 to 5 for the six, {@link #READER} and a roll index for a reader), their name and how they are. */
     record Row(int id,String name,String word,@Nullable UUID reader){}
-    /** A reader there to be fed: committed, in the copy, up and about, and not eating at Rudd's table. */
-    static boolean fed(UntilEvening.Run r,ServerPlayer p){return r.committed.contains(p.getUUID())&&!r.table.contains(p.getUUID())&&p.isAlive()&&!p.isSpectator();}
+    /** A reader there to be fed: committed, in the copy, up and about, and not eating at Rudd's table. 0.4.826: nor out in the snow, where
+     * nothing is left beside them (LowrySnow). */
+    static boolean fed(UntilEvening.Run r,ServerPlayer p){return r.committed.contains(p.getUUID())&&!r.table.contains(p.getUUID())&&p.isAlive()&&!p.isSpectator()&&!LowrySnow.in(r,p.getUUID());}
     /** The panel's rows as the copy stands: the six living, in cast order, then each reader there to be fed, in roll order. */
     static List<Row> rows(ServerLevel l,UntilEvening.Run r){
         var out=new ArrayList<Row>();
