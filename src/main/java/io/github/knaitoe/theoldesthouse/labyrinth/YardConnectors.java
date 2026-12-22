@@ -143,8 +143,8 @@ public final class YardConnectors {
         if(now%4!=0)return;
         for(var p:List.of(LabyrinthPlace.YARD_DITCH,LabyrinthPlace.YARD_CLOTHESLINE,LabyrinthPlace.YARD_DITCH_FLOOD)){
             if(l.players().stream().noneMatch(q->LabyrinthPlaces.placeAt(origin,q.blockPosition())==p))continue;
-            var b=LabyrinthPlaces.base(origin,p);if(b==null||!Chunks.column(l,b))continue;
-            for(var f:fringes(p)){var at=b.offset(f.at());var state=l.getBlockState(at);if(!YardBlock.is(state,YardBlock.Kind.FRINGE))continue;
+            var b=LabyrinthPlaces.base(origin,p);if(b==null)continue;
+            for(var f:fringes(p)){var at=b.offset(f.at());if(!Chunks.column(l,at))continue;var state=l.getBlockState(at);if(!YardBlock.is(state,YardBlock.Kind.FRINGE))continue;
                 int stage=windStage(p,f.at(),now);if(state.getValue(YardBlock.STAGE)!=stage)l.setBlock(at,state.setValue(YardBlock.STAGE,stage),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}
         }
     }
@@ -172,7 +172,7 @@ public final class YardConnectors {
         }
         WALKERS.keySet().retainAll(present);
         // Cloth falls back after bodies have cleared it. A replaced or removed attachment is left alone.
-        if(Chunks.column(l,b))for(int z:SHEETS)if(folded(l,b,z)&&l.players().stream().noneMatch(p->Math.abs(p.getZ()-b.getZ()-z-.5)<1.8&&Math.abs(p.getX()-b.getX())<3)){
+        for(int z:SHEETS)if(Chunks.column(l,b.offset(0,0,z))&&folded(l,b,z)&&l.players().stream().noneMatch(p->Math.abs(p.getZ()-b.getZ()-z-.5)<1.8&&Math.abs(p.getX()-b.getX())<3)){
             sheet(l,b,z,false);
             if(WET.remove(z))l.playSound(null,b.offset(0,3,z),PuzzleRegistry.YARD_LINE_SNAP.get(),SoundSource.BLOCKS,.7F,1F);
         }
