@@ -379,6 +379,9 @@ public final class OffSeasonTests {
 
     @AfterBatch(batch="off_season_struck") public static void done18(ServerLevel l){close();}
     @AfterBatch(batch="off_season_struck_perched") public static void done19(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_one_landlady") public static void done20(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_sleeper_gone") public static void done22(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_caller_gone") public static void done23(ServerLevel l){close();}
     @AfterBatch(batch="off_season_struck_awake") public static void done26(ServerLevel l){close();}
 
     /** What a reader has been shown since the last look, chat and action bar; the held-back packets let out first. */
@@ -422,5 +425,40 @@ public final class OffSeasonTests {
             .thenExecute(()->{h.assertTrue(OffSeason.watching(f.own(p[0],P)),"watching from above");p[1].moveTo(p[0].position().add(0,0,1.5));p[1].attack(p[0]);}).thenIdle(3)
             .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(OffSeasonTexts.WOKEN)&&!p[0].isSleeping(),"woken in time: "+own.getString("Outcome"));
                 h.assertTrue(p[0].getHealth()==p[0].getMaxHealth()&&f.own(p[1],P).getString("Woke").equals("off_awake_sleeper"),"and not hurt by it: "+p[0].getHealth());}));
+    }
+
+    /** 0.4.826. A reader back in a house whose ground had been let go finds the one Mrs. Penrose, not the saved one and another made on the way in. */
+    @GameTest(template="empty",batch="off_season_one_landlady",timeoutTicks=6000)
+    public static void aHouseReadInAgainHasOneMrsPenrose(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var id=UUID.randomUUID();
+        java.util.function.IntSupplier landladies=()->f.level(P).getEntitiesOfClass(LiteraryActor.class,box(f),a->OffSeason.is(a)&&a.phase()==OffSeason.LANDLADY).size();
+        java.util.function.BooleanSupplier hall=()->f.level(P).areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(f.base(P).offset(GuestSite.LANDLADY)));
+        built(h,f,s->s.thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"off_let_go",id);f.players.add(p[0]);f.arrive(p[0],P);}).thenIdle(25)
+            .thenExecute(()->{h.assertTrue(landladies.getAsInt()==1,"Mrs. Penrose in the hall");f.leave(p[0]);f.players.remove(p[0]);NativeTestPlayers.remove(p[0]);f.chunks.close();})
+            .thenWaitUntil(()->{java.util.concurrent.locks.LockSupport.parkNanos(2_000_000);h.assertFalse(hall.getAsBoolean(),"the house let go");})
+            .thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"off_let_go",id);f.players.add(p[0]);f.arrive(p[0],P);f.chunks.hold(f.level(P),box(f));})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&hall.getAsBoolean(),"the house read in again")).thenIdle(45)
+            .thenExecute(()->h.assertTrue(landladies.getAsInt()==1,"one Mrs. Penrose in the hall: "+landladies.getAsInt())));
+    }
+
+    /** 0.4.826. The sleeper gone from the house in the middle of the view from above: it does not stay bent over an empty bed for the friend who is still there. */
+    @GameTest(template="empty",batch="off_season_sleeper_gone",timeoutTicks=3000)
+    public static void itIsGoneWhenTheSleeperIs(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};GuestSite.Room[] r={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_gone_sleeper",P);p[1]=f.player("off_gone_friend",P);r[0]=room(f,p[0]);
+                OffSeason.edit(p[0],o->o.putInt("Milk",OffSeason.EMPTY));toBed(h,f,p[0]);shown(p[1]);}).thenIdle(OffSeason.DECIDE+10)
+            .thenExecute(()->{var a=OffSeason.figure(f.level(P),f.base(P),r[0]);h.assertTrue(a!=null&&a.gesture()==OffSeason.ASTRIDE,"the thing on their chest");
+                h.assertTrue(shown(p[1]).contains(OffSeasonTexts.WATCH_HEARD),"heard from out in the hall");f.players.remove(p[0]);NativeTestPlayers.remove(p[0]);}).thenIdle(5)
+            .thenExecute(()->h.assertTrue(OffSeason.figure(f.level(P),f.base(P),r[0])==null,"nothing kneels on an empty bed")));
+    }
+
+    /** 0.4.826. Nor does it go on sitting in the room of a reader who called it and went out of the house. */
+    @GameTest(template="empty",batch="off_season_caller_gone",timeoutTicks=2000)
+    public static void itIsGoneWhenTheReaderWhoCalledItIs(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};GuestSite.Room[] r={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_gone_caller",P);p[1]=f.player("off_gone_other",P);r[0]=room(f,p[0]);f.at(p[0],P,r[0].doorway().getX()+.5,0,r[0].doorway().getZ()-1.5);
+                p[0].setYRot(0);p[0].setXRot(0);OffSeason.blow(p[0]);}).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(OffSeason.figure(f.level(P),f.base(P),r[0])!=null,"on the edge of the spare bed");f.leave(p[0]);}).thenIdle(5)
+            .thenExecute(()->h.assertTrue(OffSeason.figure(f.level(P),f.base(P),r[0])==null,"nobody sits in an empty room")));
     }
 }

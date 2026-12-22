@@ -135,10 +135,12 @@ public final class OffSeason {
     // ------------------------------------------------------------------------------------------------ the people
     static AABB house(BlockPos b){return new AABB(b.getX()+GuestSite.WEST,b.getY()+GuestSite.BOTTOM,b.getZ()+GuestSite.NORTH,b.getX()+GuestSite.EAST+1,b.getY()+GuestSite.TOP+1,b.getZ()+GuestSite.SOUTH+1);}
     public static boolean is(LiteraryActor a){return a.role()==LiteraryActor.STRANGER&&cast(a.phase())&&PLACE.id().equals(a.scene());}
+    /** 0.4.826: Mrs. Penrose, the one of her: any other let go, and nobody made until the hall has its entities, or the one saved there comes in beside her (step asks again). */
     public static @Nullable LiteraryActor landlady(ServerLevel l,BlockPos b){
-        for(var a:l.getEntitiesOfClass(LiteraryActor.class,house(b),x->is(x)&&x.phase()==LANDLADY))if(a.isAlive())return a;
         var at=b.offset(GuestSite.LANDLADY);
-        if(!Chunks.here(l,at))return null;
+        if(!Chunks.here(l,at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at)))return null;
+        LiteraryActor her=null;for(var x:l.getEntitiesOfClass(LiteraryActor.class,house(b),x->is(x)&&x.phase()==LANDLADY&&x.isAlive()))if(her==null)her=x;else x.discard();
+        if(her!=null)return her;
         var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
         a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,LANDLADY);a.noPhysics=true;a.setNoGravity(true);a.setSilent(true);
         a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,0,0);a.setYBodyRot(0);a.setYHeadRot(0);a.gesture(STAND);
@@ -275,12 +277,20 @@ public final class OffSeason {
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){step(e.getServer());}
     public static void step(MinecraftServer s){
+        var houses=new java.util.HashMap<BlockPos,List<ServerPlayer>>();
         for(var p:s.getPlayerList().getPlayers()){
             var place=LiteraryVignettes.current(p);
             if(place!=PLACE||!LiteraryVignettes.participant(p)){outside(p);continue;}
             var b=base(p);if(b==null)continue;var own=own(p);var room=room(own);if(room==null)continue;
+            houses.computeIfAbsent(b,x->new ArrayList<>()).add(p);
             reader(p,b,room,own);save(p,own);
         }
+        if(s.getTickCount()%5==0)for(var e:houses.entrySet())house(s,e.getKey(),e.getValue());
+    }
+    /** 0.4.826: a house with these readers in it: Mrs. Penrose in her hall; nothing left kneeling or sitting in a room whose reader has gone (dead, logged off, sent home). */
+    static void house(MinecraftServer s,BlockPos b,List<ServerPlayer> readers){
+        var l=readers.get(0).serverLevel();if(s.getTickCount()%20==0)landlady(l,b);
+        for(var room:GuestSite.ROOMS){boolean kept=false;for(var q:readers){var r=room(own(q));kept|=r!=null&&r.n()==room.n();}if(!kept)gone(l,b,room);}
     }
     /** A reader no longer in the house: any night they were in dropped. */
     static void outside(ServerPlayer p){
