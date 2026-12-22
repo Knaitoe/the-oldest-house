@@ -150,7 +150,7 @@ public final class HeDidIt {
     }
     /** Everything a sitter's record says of the evening they are in. */
     private static final List<String> EVENING=List.of("AtBeat","Joined","Met","Task","TaskStep","TaskDone","TaskClock","Mischief","Caught","CaughtHer","Event","InRoom","Told","Fill","HasBook","Sat","SatOnHim",
-        "AskedBits","Req","ReqFor","ToldHow","Yes","YesBits","No","Nuisances","NuisanceWait","Scribbled","Bolted","Owed","OwedNow","Sight","SightSeen","SightCool","Sightings",
+        "AskedBits","Req","ReqFor","ToldHow","Yes","YesBits","No","Nuisances","NuisanceWait","LightOut","ThingsMoved","ShutIn","Scribbled","Bolted","Owed","OwedNow","Sight","SightSeen","SightCool","Sightings",
         "Looked","LookNow","LookSpot","WentDown","DownNow","LeftLook","LeftNow","InHall");
     private static boolean knows(CompoundTag w,ServerPlayer p){for(var n:w.getList("Sitters",Tag.TAG_STRING))if(n.getAsString().equals(p.getStringUUID()))return true;return false;}
     /** 0.4.826: a sitter new to this evening goes on its list, with the beat they came in at, and with nothing of an earlier one told as this one's. One whose own is over keeps their record of it. */
@@ -629,7 +629,7 @@ public final class HeDidIt {
         var stats=p.getStats();int deaths=stats.getValue(Stats.CUSTOM.get(Stats.DEATHS));
         String killer="";int most=0;
         for(var type:BuiltInRegistries.ENTITY_TYPE){int n=stats.getValue(Stats.ENTITY_KILLED_BY.get(type));if(n>most){most=n;killer=type.getDescription().getString().toLowerCase(Locale.ROOT);}}
-        return HeDidItTexts.remark(p.getGameProfile().getName(),deaths,killer,unkind);
+        return HeDidItTexts.remark(p.getGameProfile().getName(),deaths,killer,most,unkind);
     }
 
     static void leaving(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<ServerPlayer> all,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
@@ -741,7 +741,7 @@ public final class HeDidIt {
         var room=roomOf(p,b);if(room==null)return;
         boolean did=switch(Math.min(done,3)){
             case 0->undo(l,b,p,w,room);
-            case 1->moveThings(l,b,p,room);
+            case 1->moveThings(l,b,p,own,room);
             case 2->{var d=SitterSite.Door.of(room);if(d==null)yield false;bolt(l,b,p,own,w,d);yield true;}
             default->{SitterSite.stage(l,b,SitterSite.FRIDGE_TOP,2);own.putBoolean("Scribbled",true);yield true;}
         };
@@ -761,15 +761,15 @@ public final class HeDidIt {
      * The light in their room out, and whatever they put down on his chair instead. Lamps do not go out on a carrier of Bed by Eight, nor
      * in a room Bea is in: she is never left in the dark.
      */
-    static boolean moveThings(ServerLevel l,BlockPos b,ServerPlayer p,SitterSite.Room room){
+    static boolean moveThings(ServerLevel l,BlockPos b,ServerPlayer p,CompoundTag own,SitterSite.Room room){
         boolean any=false;
         var light=SitterSite.light(room);var her=bea(l,b);boolean hers=her!=null&&SitterSite.roomAt(rel(her.position(),b))==room;
-        if(light!=null&&!hers&&!carriesBedByEight(p)&&SitterSite.stage(l,b,light)==0){SitterSite.lit(l,b,light,false);hear(p,SoundEvents.LEVER_CLICK,Vec3.atCenterOf(b.offset(light)),.6F,1.2F);any=true;}
+        if(light!=null&&!hers&&!carriesBedByEight(p)&&SitterSite.stage(l,b,light)==0){SitterSite.lit(l,b,light,false);hear(p,SoundEvents.LEVER_CLICK,Vec3.atCenterOf(b.offset(light)),.6F,1.2F);own.putBoolean("LightOut",true);any=true;}
         var chair=Vec3.atBottomCenterOf(b.offset(SitterSite.HIS_CHAIR)).add(0,.6,0);boolean moved=false;
         for(var item:l.getEntitiesOfClass(ItemEntity.class,box(b),e->e.getOwner()==p)){item.moveTo(chair.x,chair.y,chair.z);item.setDeltaMovement(Vec3.ZERO);moved=true;}
-        if(moved)cue(p,HeDidItTexts.MOVED);
+        if(moved){own.putBoolean("ThingsMoved",true);cue(p,HeDidItTexts.MOVED);}
         if(any||moved)return true;
-        var d=SitterSite.Door.of(room);if(d!=null){shut(l,b,p,d);return true;}
+        var d=SitterSite.Door.of(room);if(d!=null){own.putBoolean("ShutIn",true);shut(l,b,p,d);return true;}
         return false;
     }
 

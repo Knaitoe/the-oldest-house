@@ -106,11 +106,15 @@ public final class HeDidItTexts {
 
     // ------------------------------------------------------------------------------------------------ bedtime
     /** What he has to say about a sitter, from the game's own record of them, kind or unkind. */
-    public static String remark(String name,int deaths,String killer,boolean unkind){
+    public static String remark(String name,int deaths,String killer,boolean unkind){return remark(name,deaths,killer,deaths,unkind);}
+    /** 0.4.826: {@code by} of the deaths were that killer's. "Mostly", and being best at it, are for more than half of them. */
+    public static String remark(String name,int deaths,String killer,int by,boolean unkind){
         if(deaths<=0)return unkind?"He says nothing has got "+name+" yet. He says he hasn't been able to.":"He says "+name+" has never died. Not once. He thinks that's clever.";
         String times=deaths==1?"once":deaths+" times";
         if(killer.isEmpty())return unkind?"He says "+name+" has died "+times+". He says it was their own fault.":"He says "+name+" has died "+times+". He says that's all right.";
-        return unkind?"He says "+name+" has died "+times+". He says the "+killer+" was best at it.":"He says "+name+" has died "+times+", mostly to "+(killer.matches("[aeiou].*")?"an ":"a ")+killer+". He says he'd have helped.";
+        boolean most=by*2>deaths;String to="to "+(killer.matches("[aeiou].*")?"an ":"a ")+killer;
+        if(unkind)return "He says "+name+" has died "+times+". He says "+(most?"the "+killer+" was best at it.":"it was their own fault.");
+        return "He says "+name+" has died "+times+", "+(deaths==1?to:most?"mostly "+to:(by==1?"once ":by+" of them ")+to)+". He says he'd have helped.";
     }
 
     // ------------------------------------------------------------------------------------------------ the account
@@ -118,13 +122,15 @@ public final class HeDidItTexts {
     public static ItemStack account(String name,CompoundTag own){
         var out=new ArrayList<String>();
         out.add("I babysat a little girl called Bea for an evening. Her parents left a note on the hall table.");
-        out.add("She had a friend nobody else could see. She had a place laid for him at supper, and his plate was empty by the end. Whatever went wrong, she said he did it.");
+        // 0.4.826: a sitter who came in after supper was not at it.
+        out.add("She had a friend nobody else could see. "+(own.getInt("Joined")>HeDidIt.SUPPER?"":"She had a place laid for him at supper, and his plate was empty by the end. ")+"Whatever went wrong, she said he did it.");
         if(own.getBoolean("CaughtHer"))out.add("I caught her at it, through a doorway. She looked straight at me and said he did it.");
         int yes=own.getInt("Yes"),no=own.getInt("No");
         if(yes+no>0)out.add("She asked me for things all evening. I said yes "+(yes==1?"once":yes+" times")+" and no "+(no==1?"once":no+" times")+".");
-        if(own.getInt("Nuisances")>0)out.add("After I said no, things went wrong for me when I was by myself: my work undone, the light out, the door shut on me. She was never anywhere near.");
+        // 0.4.826: only what was done to them.
+        if(own.getInt("Nuisances")>0)out.add("After I said no, things went wrong for me when I was by myself: my work undone"+(own.getBoolean("LightOut")?", the light out":"")+(own.getBoolean("ThingsMoved")?", my things moved":"")+(own.getBoolean("ShutIn")?", the door shut on me":"")+". She was never anywhere near.");
         if(own.getBoolean("Bolted"))out.add("A door bolted behind me, from the other side, while she was nowhere near the door.");
-        if(own.getInt("Sightings")>0)out.add("I saw someone in the house, a few times, when I was alone. I thought it was her.");
+        int seen=own.getInt("Sightings");if(seen>0)out.add("I saw someone in the house"+(seen==1?" once,":seen==2?" twice,":", a few times,")+" when I was alone. I thought it was her.");
         if(own.getBoolean("Looked"))out.add("When we played hide and seek, I found him. Big round head, long arms. He looked like her drawing on the fridge.");
         if(own.getBoolean("LeftLook"))out.add("On my way out, he was sitting in his chair at the kitchen table.");
         out.add(GAVE_IN.equals(own.getString("Outcome"))?"I let her have her way, mostly. She drew me holding his hand.":"I kept to the note, mostly. Bed by eight.");

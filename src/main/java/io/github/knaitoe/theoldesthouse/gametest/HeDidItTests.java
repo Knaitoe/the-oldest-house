@@ -430,4 +430,29 @@ public final class HeDidItTests {
                 f.at(p[0],P,6.5,0,-3.5);face(p[0],0);})
             .thenWaitUntil(()->h.assertTrue(f.own(p[0],P).getInt("Task")==HeDidIt.BOOK&&stage(f,SitterSite.SOFA_LEFT)==2,"then the book, once they are down there to catch her at it")));
     }
+
+    @AfterBatch(batch="he_did_it_true") public static void doneTrue(ServerLevel l){close();}
+    /** What he says of a sitter's deaths is no more than the game's record of them. */
+    @GameTest(template="empty",batch="he_did_it_true",timeoutTicks=2000)
+    public static void whatHeSaysOfASitterIsTrue(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{var q=f.player("Sam",P);var st=q.getStats();var deaths=net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.DEATHS);
+                var skeleton=net.minecraft.stats.Stats.ENTITY_KILLED_BY.get(net.minecraft.world.entity.EntityType.SKELETON);
+                st.setValue(q,deaths,1);st.setValue(q,skeleton,1);var once=HeDidIt.remark(q,false);
+                st.setValue(q,deaths,30);var seldom=HeDidIt.remark(q,false);var best=HeDidIt.remark(q,true);
+                st.setValue(q,skeleton,16);var mostly=HeDidIt.remark(q,false);
+                h.assertTrue(!once.contains("mostly")&&once.contains("skeleton")&&!seldom.contains("mostly")&&!best.contains("best at it")&&mostly.contains("mostly to a skeleton"),"\"mostly\" is more than half of more than one: "+once+" / "+seldom+" / "+best+" / "+mostly);
+                st.setValue(q,deaths,0);st.setValue(q,skeleton,0);}));
+    }
+    @AfterBatch(batch="he_did_it_told") public static void doneTold(ServerLevel l){close();}
+    /** One no, one nuisance, one sighting: the account names that nuisance, and says he was seen once. */
+    @GameTest(template="empty",batch="he_did_it_told",timeoutTicks=2000)
+    public static void theAccountSaysOnlyWhatHappened(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{var q=p[0]=f.player("Sam",P);f.at(q,P,-5.5,0,-9.5);beat(HeDidIt.CHORES,10,q);HeDidIt.edit(q,o->{o.putInt("AskedBits",31);o.putInt("Req",HeDidIt.NO_BATH+1);o.putInt("ReqFor",100);h.assertTrue(HeDidIt.heard(q,o,"no"),"a no in chat");o.putInt("NuisanceWait",0);});})
+            .thenWaitUntil(()->h.assertTrue(f.own(p[0],P).getInt("Nuisances")==1&&stage(f,SitterSite.SINK)==3,"one nuisance: the plates back in the sink"))
+            .thenExecute(()->{HeDidIt.edit(p[0],o->o.putInt("Sightings",1));var said=text(HeDidItTexts.account("Sam",f.own(p[0],P)));
+                h.assertTrue(said.contains("my work undone")&&!said.contains("the light out")&&!said.contains("shut on me"),"only the nuisance they were given: "+said);
+                h.assertTrue(said.contains("I saw someone in the house")&&!said.contains("a few times"),"one sighting is once: "+said);}));
+    }
 }
