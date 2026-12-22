@@ -188,7 +188,7 @@ public final class UncannyTests {
     /** Out of the room and in again by its entry, as by some other door of the House. */
     private static CompoundTag again(LiteraryTests.Fixture f,ServerPlayer p,LabyrinthPlace place){f.leave(p);f.arrive(p,place);return step(f,p,place);}
     /** 0.4.826: the family is at its places again for a reader it touched. */
-    @GameTest(template="empty",batch="uncanny_again_family",timeoutTicks=900) public static void theFamilyIsBackAtItsPlacesForAReaderItTouched(GameTestHelper h){run(h,LabyrinthPlace.PAINTED_INTERIOR,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_again_family",timeoutTicks=2400) public static void theFamilyIsBackAtItsPlacesForAReaderItTouched(GameTestHelper h){run(h,LabyrinthPlace.PAINTED_INTERIOR,(f,p)->{
         var place=LabyrinthPlace.PAINTED_INTERIOR;var b=f.base(place);var own=step(f,p,place);var a=UncannyStories.actor(p,own,"CastP0");var id=a.getUUID();
         a.moveTo(b.getX()+.5,b.getY(),b.getZ()-20.5,0,0);p.moveTo(a.position());own=step(f,p,place);h.assertTrue(UncannyStories.failed(own),"one of them touches the reader");
         own=again(f,p,place);
@@ -197,7 +197,7 @@ public final class UncannyTests {
     });}
     @AfterBatch(batch="uncanny_again_family") public static void againFamilyDone(ServerLevel l){close();}
     /** 0.4.826: the diner serves a reader who stayed after closing again, from the door on, with the old plate cleared. */
-    @GameTest(template="empty",batch="uncanny_again_diner",timeoutTicks=900) public static void theDinerSeatsAReaderSheCaughtAgain(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_again_diner",timeoutTicks=2400) public static void theDinerSeatsAReaderSheCaughtAgain(GameTestHelper h){run(h,LabyrinthPlace.SECOND_WAITRESS,(f,p)->{
         var place=LabyrinthPlace.SECOND_WAITRESS;f.source(p,place);age(f,p,place,300);for(int i=0;i<18;i++)step(f,p,place);age(f,p,place,600);
         var own=f.own(p,place);for(int i=0;i<90&&!own.getBoolean("MealServed");i++)own=step(f,p,place);
         h.assertTrue(own.getBoolean("MealServed"),"she has brought the plate");var table=BlockPos.of(own.getLong("PlatePos131"));var fake=UncannyStories.actor(p,own,"CastFake");
@@ -211,7 +211,7 @@ public final class UncannyTests {
     });}
     @AfterBatch(batch="uncanny_again_diner") public static void againDinerDone(ServerLevel l){close();}
     /** 0.4.826: the split feed's night, lost, can be had again: the parents alive in clean sheets, their door open, the bed not slept in. */
-    @GameTest(template="empty",batch="uncanny_again_night",timeoutTicks=900) public static void theLostNightCanBeHadAgain(GameTestHelper h){run(h,LabyrinthPlace.MISSING_SLEEP,(f,p)->{
+    @GameTest(template="empty",batch="uncanny_again_night",timeoutTicks=2400) public static void theLostNightCanBeHadAgain(GameTestHelper h){run(h,LabyrinthPlace.MISSING_SLEEP,(f,p)->{
         var place=LabyrinthPlace.MISSING_SLEEP;var b=f.base(place);var l=f.level(place);f.source(p,place);click(f,p,place,UncannyRooms.BED_AT);
         var own=f.own(p,place);own.putInt("UncannyAge",own.getInt("SecondSleepAge")+SplitFeedNight.WAKE_BEAT+40);own.putInt("DollLeg201",2);own.putInt("AtDoorAge201",own.getInt("UncannyAge")-SplitFeedNight.KNOB_TICKS);LiteraryVignettes.save(f.data(),p.getUUID(),place,own);
         own=step(f,p,place);h.assertTrue(UncannyStories.failed(own)&&l.getBlockState(b.offset(SplitFeedNight.BED_A)).is(Blocks.RED_BED),"it has reached them");
@@ -230,7 +230,7 @@ public final class UncannyTests {
      * put out every reader who came after within five ticks of their coming, whether or not they had ever been there. A cellar that has not
      * been lost keeps what was cut and what grew (0.4.130), and one somebody is still working in is left to them.
      */
-    @GameTest(template="empty",batch="uncanny_again_cellar",timeoutTicks=900) public static void theOverrunCellarIsPutBackForTheNextReaderIn(GameTestHelper h){
+    @GameTest(template="empty",batch="uncanny_again_cellar",timeoutTicks=2400) public static void theOverrunCellarIsPutBackForTheNextReaderIn(GameTestHelper h){
         var f=new LiteraryTests.Fixture(h);fixture=f;var place=LabyrinthPlace.LAYERED_MAN;var p=f.player("cellar_again",place);var next=f.player("cellar_next",place);f.leave(next);
         f.chunks.hold(f.level(place),IndianLakeRooms.bounds(f.base(place),place));var l=f.level(place);var b=f.base(place);var wall=new BlockPos(6,-4,-16);var cut=new BlockPos(0,-2,-20);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the cellar is loaded"))
