@@ -310,10 +310,20 @@ public final class GoodNightOut {
         }
         if(c>=760){d.getNavigation().stop();d.act(DanielEntity.BACK);return;}
         if(!dancing){d.getNavigation().stop();d.act(DanielEntity.IDLE);return;}
-        var spot=floorSpot(t,0);
-        if(!near(d,b,spot,.8)){d.act(DanielEntity.IDLE);moveDaniel(d,b,spot,.7);return;}
-        d.getNavigation().stop();d.act(withReader?DanielEntity.DANCE:DanielEntity.PARTNER);
+        if(!onFloor(d,b,floorSpot(t,0)))return;
+        d.act(withReader?DanielEntity.DANCE:DanielEntity.PARTNER);
         if(!withReader&&ruth!=null)faceDaniel(d,b,GoodNightPeople.rel(ruth,b));
+    }
+    /** 0.4.826: whether he is at his place on the floor. The end of the way is walked by hand, as into his chair: his pathfinding calls a walk
+     *  done a block short of where it was sent, and he stood there with his arms down while she danced. Once he dances he lets the place turn
+     *  a step away from him before he follows it. */
+    static boolean onFloor(DanielEntity d,BlockPos b,Vec3 spot){
+        var step=spot.subtract(rel(d,b)).multiply(1,0,1);double far=step.length();
+        if(far<(d.act()==DanielEntity.DANCE||d.act()==DanielEntity.PARTNER?.8:.35)){d.getNavigation().stop();return true;}
+        d.act(DanielEntity.IDLE);
+        if(far>2.5||!d.getNavigation().isDone())moveDaniel(d,b,spot,.7);
+        else{faceDaniel(d,b,spot);d.move(net.minecraft.world.entity.MoverType.SELF,step.scale(Math.min(.09,far)/far));}
+        return false;
     }
     static boolean near(DanielEntity d,BlockPos b,Vec3 to,double r){var here=rel(d,b);return Math.hypot(here.x-to.x,here.z-to.z)<r;}
     static void faceDaniel(DanielEntity d,BlockPos b,Vec3 to){var here=rel(d,b);float y=(float)(Math.atan2(to.z-here.z,to.x-here.x)*180/Math.PI)-90;d.setYRot(y);d.setYBodyRot(y);d.setYHeadRot(y);}
@@ -336,7 +346,12 @@ public final class GoodNightOut {
     }
     static void social(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,@Nullable DanielEntity d,int c){
         evening(l,b,t,group,d,c);
-        if(c==200||c==260||c==320||c==380){var w=GoodNightTexts.FLOOR[(c-200)/60];danceLine(l,b,d,w);line(group,b,ClubSite.FLOOR_MID,w[0],w[1]);}
+        // 0.4.826: what they say to each other as they dance, a line every three seconds while the two of them are at it: a reader may have had
+        // Ruth first. While one of them is a step away the next line waits; once somebody has come between them there is no more of it.
+        var ruth=GoodNightPeople.find(l,b,GoodNightPeople.RUTH);int told=t.getInt("FloorTold"),all=GoodNightTexts.FLOOR.length;boolean theirs=dancing(SOCIAL,c)&&t.getString("DancingWith").isEmpty();
+        if(told>0&&told<all&&!theirs)t.putInt("FloorTold",all);
+        else if(theirs&&(told==0?c>=200&&c<=400:told<all&&c>=t.getInt("FloorNext"))&&d!=null&&(d.act()==DanielEntity.DANCE||d.act()==DanielEntity.PARTNER)&&ruth!=null&&ruth.distanceTo(d)<2.5){
+            var w=GoodNightTexts.FLOOR[told];danceLine(l,b,d,w);line(group,b,ClubSite.FLOOR_MID,w[0],w[1]);t.putInt("FloorTold",told+1);t.putInt("FloorNext",c+60);}
         // December 15: the middle of the evening. The bell rung behind the bar, and Daniel's toast to her and the room.
         if(c==700){var bar=GoodNightPeople.find(l,b,GoodNightPeople.BARMAN);if(bar!=null&&GoodNightPeople.state(t,GoodNightPeople.BARMAN)==GoodNightPeople.EVENING){
             sound(group,bar.position().add(0,1.5,0),SoundEvents.BELL_BLOCK,.8F,1.3F);bar.say(GoodNightTexts.BAR,GoodNightTexts.B_BELL);line(group,b,GoodNightPeople.rel(bar,b),GoodNightTexts.BAR,GoodNightTexts.B_BELL);}}
@@ -388,7 +403,7 @@ public final class GoodNightOut {
             if(left==60)cue(partner,GoodNightTexts.DANCE_TURN);}
         if(d!=null&&phase<=PRODROME){
             if(phase==PRODROME&&c>=300&&!"worn".equals(t.getString("Coat")))returnToFloor(l,b,t,d,ruth,dancing,withReader,c);
-            else if(phase==SOCIAL&&dancing&&!withReader){var spot=floorSpot(t,0);if(near(d,b,spot,.8)){d.getNavigation().stop();d.act(c%400<200?DanielEntity.DANCE:DanielEntity.PARTNER);if(ruth!=null)faceDaniel(d,b,GoodNightPeople.rel(ruth,b));}else if(leaveChair(l,b,d)){d.act(DanielEntity.IDLE);moveDaniel(d,b,spot,.7);}}
+            else if(phase==SOCIAL&&dancing&&!withReader){if(leaveChair(l,b,d)&&onFloor(d,b,floorSpot(t,0))){d.act(c%400<200?DanielEntity.DANCE:DanielEntity.PARTNER);if(ruth!=null)faceDaniel(d,b,GoodNightPeople.rel(ruth,b));}}
             else {
                 var seat=chairSeat(ClubSite.HIS_CHAIR);
                 if(!near(d,b,seat,1.6))d.act(DanielEntity.IDLE);

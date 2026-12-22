@@ -1464,4 +1464,29 @@ public final class GoodNightOutTests {
                 h.assertTrue(words.contains("killed it")&&!words.contains("I killed it")&&!words.contains("We killed it")&&words.contains("His jacket was over him"),"and they say that somebody killed it: "+words);
                 words=text(GoodNightTexts.account("good_night_killer",f.own(p[0],P)));h.assertTrue(words.contains("I killed it")&&!words.contains("Somebody"),"and the one who did says so, once: "+words);}));
     }
+
+    /** What Ruth and Daniel say to each other as they dance is not said while she dances with the reader and he sits at his table. */
+    @AfterBatch(batch="good_night_floor_talk") public static void floorTalkDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_floor_talk",timeoutTicks=3000)
+    public static void theirTalkOnTheFloorIsBetweenTheTwoOfThem(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var server=f.in.getServer();var heard=new StringBuilder();
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_floor_talk",P)).thenIdle(10)
+            .thenExecute(()->{GoodNightOut.edit(server,t->t.putInt("Clock",150));var ruth=person(f,GoodNightPeople.RUTH);put(f,ruth,.5,-16);stand(p[0],.5,-14);askForDance(p[0],ruth);h.assertTrue(world(f).getString("DancingWith").equals(p[0].getStringUUID()),"Ruth dances with the reader");said(p[0]);})
+            .thenWaitUntil(()->h.assertTrue(world(f).getInt("Clock")>=275,"on through it"))
+            .thenExecute(()->{var words=said(p[0]);h.assertTrue(!words.contains(GoodNightTexts.FLOOR[0][1])&&!words.contains(GoodNightTexts.FLOOR[1][1]),"nothing meant for Daniel said over the reader's shoulder: "+words);
+                GoodNightOut.edit(server,t->{t.putInt("Clock",150);t.putInt("DanceUntil",0);t.remove("DancingWith");t.remove("Engaged");});stand(p[0],.5,-12);})
+            .thenWaitUntil(()->{heard.append(said(p[0])).append('\n');h.assertTrue(world(f).getInt("Clock")>=600,"an evening nobody comes between them");})
+            .thenExecute(()->{var all=heard.toString();int at=-1;for(var w:GoodNightTexts.FLOOR){int next=all.indexOf(w[1]);h.assertTrue(next>at,"with each other, they say all of it, in order: "+w[1]+" in "+all);at=next;}}));
+    }
+
+    /** Dancing with his wife he dances: he does not stand a step short of her with his arms down until the tune is over. */
+    @AfterBatch(batch="good_night_floor_dance") public static void floorDanceDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_floor_dance",timeoutTicks=3000)
+    public static void heDancesWithHisWifeAndDoesNotStandThere(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};int[] n={0,0,-1};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_floor_dance",P);stand(p[0],-4.5,-13.5);})
+            .thenWaitUntil(()->h.assertTrue(world(f).getInt("Clock")>=60,"the two of them on the floor"))
+            .thenWaitUntil(()->{int c=world(f).getInt("Clock");var d=daniel(f);if(c!=n[2]&&d!=null){n[2]=c;n[0]++;if(d.act()==DanielEntity.DANCE||d.act()==DanielEntity.PARTNER)n[1]++;}h.assertTrue(c>=590,"the music on");})
+            .thenExecute(()->h.assertTrue(n[1]*10>=n[0]*9,"he dances while the music is on: "+n[1]+" ticks of "+n[0])));
+    }
 }
