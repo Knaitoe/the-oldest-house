@@ -19,6 +19,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.level.entity.PersistentEntitySectionManager;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.common.*;
@@ -294,7 +295,11 @@ public final class IndianLakeLinkedTests {
         PreservedCave.onArrive(peer,LabyrinthPlace.PRESERVED_CAVE);h.assertTrue(!IndianLakeProgress.deadOnShore(data),"opening the roof does not erase an occupied cave");
         // Leave entirely, then enter again: the permanent shore consequence is applied once.
         player.moveTo(Vec3.atBottomCenterOf(f.base.offset(40,0,1)));peer.moveTo(Vec3.atBottomCenterOf(f.base.offset(40,0,3)));
-        player.moveTo(Vec3.atBottomCenterOf(f.base.offset(0,0,-12)));PreservedCave.onArrive(player,LabyrinthPlace.PRESERVED_CAVE);
+        player.moveTo(Vec3.atBottomCenterOf(f.base.offset(0,0,-12)));
+        try(var log=new HeardInTheLog(PersistentEntitySectionManager.class)){
+            PreservedCave.onArrive(player,LabyrinthPlace.PRESERVED_CAVE);
+            h.assertTrue(log.lines.isEmpty(),"each of the dead is moved, and none is brought into the world a second time: "+log.lines);
+        }
         h.assertTrue(IndianLakeProgress.deadOnShore(data)&&bodies.stream().allMatch(b->b.getZ()>f.base.getZ()-9&&!b.seated()),"the next visit empties the pews and physically puts the dead on shore");
         var canoe=f.level.getEntitiesOfClass(LakeCanoeEntity.class,IndianLakeRooms.bounds(f.base,f.place)).getFirst();
         ItemStack phone=new ItemStack(Items.PAPER);phone.set(DataComponents.CUSTOM_NAME,Component.literal("The actual dropped phone"));

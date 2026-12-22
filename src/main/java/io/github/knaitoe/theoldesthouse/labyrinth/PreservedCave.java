@@ -105,7 +105,7 @@ public final class PreservedCave {
         var bodies=recording?level.getEntitiesOfClass(LakeCongregantEntity.class,bounds,b->b.getTags().contains(BODY)):List.<LakeCongregantEntity>of();
         boolean shore=IndianLakeProgress.deadOnShore(data);double voices=state.getDouble("Voices");
         for(int index=0;index<BODY_COUNT;index++){
-            String key=Integer.toString(index),tag=BODY+index;LakeCongregantEntity body=null;
+            String key=Integer.toString(index),tag=BODY+index;LakeCongregantEntity body=null;boolean made=false;
             if(originals.hasUUID(key)){
                 Entity original=level.getEntity(originals.getUUID(key));if(original instanceof LakeCongregantEntity loaded)body=loaded;
             }else if(recording){
@@ -114,7 +114,7 @@ public final class PreservedCave {
                 else if(fresh){
                     body=DrownedTownRegistry.CONGREGANT.get().create(level);
                     if(body==null){complete=false;continue;}
-                    body.addTag(BODY);body.addTag(tag);body.preservedEra(index%4);
+                    body.addTag(BODY);body.addTag(tag);body.preservedEra(index%4);made=true;
                 }
                 if(body!=null)originals.putUUID(key,body.getUUID());
             }
@@ -123,7 +123,8 @@ public final class PreservedCave {
             BlockPos at=shore?base.offset(col<2?-10-col:10+(col-2),0,-2-row)
                     :base.offset(new int[]{-5,-3,3,5}[col],0,-15-row*4);
             body.pose(false,!up);body.setNoGravity(true);body.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,0,0);
-            if(level.getEntity(body.getUUID())==null&&!level.addFreshEntity(body)){originals.remove(key);complete=false;}
+            // 0.4.826: only one made just now is brought into the world. One moved to ground that is not loaded cannot be found by its id, but is there.
+            if(made&&!level.addFreshEntity(body)){originals.remove(key);complete=false;}
         }
         if(recording){state.put("BodyOriginals0493",originals);state.putBoolean("BodiesRecorded0493",complete);data.setState(ID,state);}
     }
