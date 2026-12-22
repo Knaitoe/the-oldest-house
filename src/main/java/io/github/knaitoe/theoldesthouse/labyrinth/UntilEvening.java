@@ -340,8 +340,8 @@ public final class UntilEvening {
     private static void walkedOut(ServerLevel l,Run r){r.walked=true;r.walk=-1;var a=LowryPeople.find(l,r.base,LowryPeople.WALKER);if(a!=null)a.discard();}
     /** For tests: the night and the dawn after it, at once. */
     /** For tests: the night comes now, if it has not. */
-    public static void nightNow(ServerLevel l,BlockPos b){var r=run(b);if(r!=null&&r.nightAt<0)night(l,r,readers(l,b));}
-    public static void dawnNow(ServerLevel l,BlockPos b){var r=run(b);if(r==null)return;var in=readers(l,b);if(r.nightAt<0)night(l,r,in);dawn(l,r,in);}
+    public static void nightNow(ServerLevel l,BlockPos b){var r=run(b);if(r!=null&&r.nightAt<0)night(l,r,stay(r,readers(l,b)));}
+    public static void dawnNow(ServerLevel l,BlockPos b){var r=run(b);if(r==null)return;var in=stay(r,readers(l,b));if(r.nightAt<0)night(l,r,in);dawn(l,r,in);}
     /** For tests: lets a copy go from memory, as when it has been empty a while, its stay saved. */
     public static void forget(ServerLevel l,BlockPos b){var r=run(b);if(r==null)return;save(l,r);RUNS.remove(b.asLong());}
     /** For tests: lets a copy go now. */
@@ -498,7 +498,8 @@ public final class UntilEvening {
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         if(b==null)return;var l=p.serverLevel();long now=l.getGameTime();
         // A reader whose old copy has since been given to another party, and whose stay there has begun, is not let into it: they are
-        // sent back the way they came as soon as the House can take them (the final review of part 2).
+        // sent back the way they came as soon as the House can take them (the final review of part 2). 0.4.826: so is one who had not
+        // stepped down when the bay doors shut.
         if(closed(l.getServer(),b,p.getUUID())){TURNED_AWAY.put(p.getUUID(),b);return;}
         var r=RUNS.computeIfAbsent(b.asLong(),k->restore(l,b,p.getUUID(),now));r.now=now;
         // 0.4.777: the night the stay's readers rode in, for the morning after it (LowryOut).
@@ -562,6 +563,9 @@ public final class UntilEvening {
         for(var p:l.players())if(LiteraryVignettes.inside(p,PLACE)&&LiteraryVignettes.current(p)==PLACE&&b.equals(LiteraryVignettes.base(p,PLACE)))out.add(p);
         return out;
     }
+    /** 0.4.826: of the readers in the copy, those whose stay it is: they have stepped down. One about to be sent back the way they came
+     * (arrive) keeps no night from coming, and wakes in no chair. */
+    private static List<ServerPlayer> stay(Run r,List<ServerPlayer> in){return in.stream().filter(p->r.committed.contains(p.getUUID())).toList();}
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         if(!TURNED_AWAY.isEmpty()&&e.getServer().getTickCount()%10==3)turnAway(e.getServer());
@@ -600,7 +604,7 @@ public final class UntilEvening {
             LowryBlows.tick(l,r);
             if(r.tick%20==7)LowryPeople.ensure(l,r.base,state(r),w->w==LowryPeople.WALKER&&r.walk>=0||LowryWatch.busy(r,w)||LowryLast.busy(r,w)||LowryOut.busy(r,w)||LowryScenes.busy(r,w)||LowryBeat.busy(r,w)||LowryBeat.shivers(r,w)||LowryMeal.busy(r,w)||LowryBlows.busy(r,w)||LowryGannett.busy(r,w)||LowryLonnie.busy(r,w)||LowryBedtime.busy(r,w));
             if(r.tick%20==7&&r.bayDown&&r.day>=2){LowryBox.breakOpen(l,r);LowryBox.shares(l,r);LowryFire.keep(l,r);}
-            if(r.bayDown){LowryHunger.press(r,in);days(l,r,in);}
+            if(r.bayDown){var stay=stay(r,in);LowryHunger.press(r,stay);days(l,r,stay);}
             LowryStaff.tick(l,r);
             if(r.bayDown&&r.nightAt<0&&r.now>=r.roomAt){r.roomAt=r.now+LowryPeople.TALK_GAP;
                 // 0.4.796: what is said after the camp's latest (LowryWords), once the day's lines for its dead are said.
@@ -838,6 +842,9 @@ public final class UntilEvening {
         // whoever is left goes in behind them once nobody watches their seat.
         if(r.readyAt<0)r.readyAt=r.now;
         if(LowryPeople.aboard(l,r.base,LowrySite.B)&&r.now-r.readyAt<BUSMATE_WAIT)return;
+        // 0.4.826: the stay is theirs who stepped down. One who left the coach on the way, or dropped out of it, has no place kept: the stay
+        // could never end without them, and the copy would hold them to it.
+        for(var id:List.copyOf(r.roll))if(!r.committed.contains(id))letGo(r,id);
         r.bayDown=true;r.dayStart=r.now;LowrySite.bayDoors(l,r.base,true,true);save(l,r);
     }
     private static void commit(ServerLevel l,Run r,ServerPlayer p){

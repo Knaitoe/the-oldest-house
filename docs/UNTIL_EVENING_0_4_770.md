@@ -102,7 +102,8 @@ its leg, when the leg began and when K's door shut, in memory and in the House's
   back in is never shut in. It shuts once every reader in the copy has stepped down or gone, and is out of B.
 - **The bay doors** roll down, all four, with a long rattle, once every reader in the copy has stepped down and is in the waiting
   room. A reader who is gone, logged out or back in the House, does not hold them up: the camp goes on without them. Once the doors
-  are down, B's door stays shut, and a late reader can only go back the way they came.
+  are down, B's door stays shut, and the stay is theirs who had stepped down. A reader who had not keeps no place in it: if they come
+  back they are sent back the way they came, and the next time they have a coach of their own.
 - **Coming back:** a reader who stepped down and comes back is never put aboard. They are set down on the bay at B's step, or inside
   the waiting room once the doors are down.
 
@@ -140,7 +141,7 @@ virtual display), but no proof stages a live ride, and writing one (a server sta
 - **Each reader's own:** their ticket, their purchase, their quarters, their receipt and their commitment are their own record.
 - **Waiting for each other:** the coach waits at the kiosk for anyone outside, and B's door waits for anyone aboard.
 - **Gone readers:** a reader who leaves by a rear door is dropped from the party. One who is logged out keeps their place, but does
-  not hold the bay doors up.
+  not hold the bay doors up; once those are down, only a reader who had stepped down has a place to keep.
 
 ## Tests
 

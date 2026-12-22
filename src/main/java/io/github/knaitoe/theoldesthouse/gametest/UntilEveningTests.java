@@ -54,6 +54,8 @@ public final class UntilEveningTests {
     @AfterBatch(batch="until_evening_died_owed") public static void lent4(ServerLevel l){close();}
     @AfterBatch(batch="until_evening_not_shut_in") public static void bay5(ServerLevel l){close();}
     @AfterBatch(batch="until_evening_gone_does_not_hold") public static void bay6(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_left_by_the_door") public static void leftByTheDoor(ServerLevel l){close();}
+    @AfterBatch(batch="until_evening_gone_and_back") public static void goneAndBack(ServerLevel l){close();}
 
     /** The place is in the House's lists: its id and slot, outside, a story place, kept by copy for one to six, at midnight, and (0.4.778) dealt. */
     @GameTest(template="empty",batch="until_evening",timeoutTicks=8000)
@@ -724,6 +726,56 @@ public final class UntilEveningTests {
             .thenWaitUntil(()->h.assertTrue(UntilEvening.locked(c[0]),"stepped down"))
             .thenExecute(()->{var in=LowrySite.INSIDE_BAY_DOOR;f.at(c[0],P,in.getX()+.5,in.getY(),in.getZ()+.5);})
             .thenWaitUntil(()->{var b=f.base(P);for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d)))==1,"bay door down: "+d);})
+            .thenSucceed();
+    }
+    // ------------------------------------------------------------------------------------------------ 0.4.826: whose stay it is
+    /** Two set out; one goes back out through the coach's own door on the way, and the other stays to the end and rides out: the stay ends with
+     * them, and the friend who left finds a coach setting out, not the end of someone else's road. */
+    @GameTest(template="empty",batch="until_evening_left_by_the_door",timeoutTicks=20000)
+    public static void aFriendWhoLeftDoesNotKeepTheStay(GameTestHelper h){
+        var f=fixture(h);var c=new ServerPlayer[2];var l=f.level(P);var back=new Vec3[1];
+        riding(h,f,c,"left")
+            .thenExecute(()->{f.leave(c[1]);UntilEvening.skip(l,f.base(P),LowryRide.TO_KIOSK_TICKS);})
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.AT_KIOSK,"at the kiosk"))
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryRide.KIOSK_MIN_TICKS))
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.TO_LOWRY,"on to Lowry"))
+            .thenExecute(()->UntilEvening.skip(l,f.base(P),LowryRide.TO_LOWRY_TICKS))
+            .thenWaitUntil(()->h.assertTrue(leg(f)==LowryRide.Leg.AT_BAY&&frontOpen(l,f.base(P).offset(LowrySite.B)),"in the bay, B's door open"))
+            .thenExecute(()->stepDown(f,c[0]))
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.locked(c[0]),"stepped down"))
+            .thenExecute(()->{var in=LowrySite.INSIDE_BAY_DOOR;f.at(c[0],P,in.getX()+.5,in.getY(),in.getZ()+.5);})
+            .thenWaitUntil(()->{var b=f.base(P);for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d)))==1,"bay door down: "+d);})
+            .thenExecute(()->{UntilEvening.toDay(l,f.base(P),6);UntilEvening.dawnNow(l,f.base(P));})
+            .thenIdle(2)
+            .thenExecute(()->{UntilEveningStaffTests.byTheDoor(f,c[0]);UntilEveningLastTests.nearlyRudd(f);})
+            .thenWaitUntil(()->h.assertTrue(LowryLast.doorsOpen(f.base(P)),"the doors"))
+            .thenExecute(()->{back[0]=sendable(f,c[0]);UntilEveningOutTests.aboardB(f,c[0],0);})
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryOut.KEY),"the offer"))
+            .thenExecute(()->Talk.choose(c[0],LowryTexts.LEAVE_IT))
+            .thenWaitUntil(()->h.assertTrue(home(c[0],back[0]),"home"))
+            .thenIdle(5)
+            .thenExecute(()->{f.arrive(c[1],P);h.assertTrue(leg(f)==LowryRide.Leg.TO_KIOSK&&aboard(f,c[1],LowrySite.R),"the friend begins a ride of their own: "+leg(f));
+                h.assertTrue(UntilEvening.places(f.base(P)).equals(Set.of(c[1].getUUID())),"a party of their own: "+UntilEvening.places(f.base(P)));})
+            .thenSucceed();
+    }
+    /** Two ride in; one drops out aboard, the other steps down and the bay doors shut behind them; the one who dropped out comes back: the
+     * night still comes for the reader inside, and the other is no part of it: they are to go back the way they came. */
+    @GameTest(template="empty",batch="until_evening_gone_and_back",timeoutTicks=8000)
+    public static void comingBackAfterTheBayDoorsDoesNotHoldTheNight(GameTestHelper h){
+        var f=fixture(h);var c=new ServerPlayer[2];var l=f.level(P);var name=new String[1];var id=new UUID[1];var away=new boolean[1];
+        atBay(h,f,c,"goneback")
+            .thenExecute(()->{name[0]=c[1].getGameProfile().getName();id[0]=c[1].getUUID();f.players.remove(c[1]);NativeTestPlayers.remove(c[1]);stepDown(f,c[0]);})
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.locked(c[0]),"stepped down"))
+            .thenExecute(()->{var in=LowrySite.INSIDE_BAY_DOOR;f.at(c[0],P,in.getX()+.5,in.getY(),in.getZ()+.5);})
+            .thenWaitUntil(()->{var b=f.base(P);for(var d:LowrySite.BAY_DOORS)h.assertTrue(LowryBlock.stage(l.getBlockState(b.offset(d)))==1,"bay door down: "+d);})
+            .thenExecute(()->{var again=NativeTestPlayers.survival(h,name[0],id[0]);f.players.add(again);c[1]=again;f.arrive(again,P);away[0]=UntilEvening.turnedAway(id[0]);
+                late(l,f.base(P));h.assertTrue(UntilEveningDaysTests.use(f,c[0],-14,-169),"lying down");})
+            .thenIdle(UntilEvening.SETTLE+20)
+            .thenExecute(()->h.assertTrue(UntilEvening.night(f.base(P)),"the night comes for the one inside"))
+            .thenWaitUntil(()->h.assertTrue(UntilEvening.day(f.base(P))==1,"and the next day"))
+            .thenIdle(5)
+            .thenExecute(()->{h.assertFalse(c[1].isSleeping(),"the other is not laid across a chair");h.assertFalse(UntilEvening.onRoll(f.base(P),c[1].getUUID()),"and is no part of the stay");
+                h.assertTrue(away[0],"and was to go back the way they came");})
             .thenSucceed();
     }
 }
