@@ -40,6 +40,7 @@ public final class TruantServiceTests {
     @AfterBatch(batch="truant_knock") public static void doneKnock(ServerLevel l){done();}
     @AfterBatch(batch="truant_lift") public static void doneLift(ServerLevel l){done();}
     @AfterBatch(batch="truant_spots") public static void doneSpots(ServerLevel l){done();}
+    @AfterBatch(batch="truant_late") public static void doneLate(ServerLevel l){done();}
     private static void hold(LiteraryTests.Fixture f,LabyrinthPlace place){var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));}
     private static void at(ServerPlayer p,ServerLevel l,BlockPos b,double x,double y,double z,boolean floating){p.teleportTo(l,b.getX()+x,b.getY()+y,b.getZ()+z,180,0);p.setNoGravity(floating);p.setDeltaMovement(Vec3.ZERO);}
     private static void deepest(LiteraryTests.Fixture f,ServerPlayer p,int depth){var d=f.data();var exp=HouseExperience.record(d,p.getUUID());exp.putInt("Deepest",depth);HouseExperience.save(d,p.getUUID(),exp);}
@@ -110,6 +111,26 @@ public final class TruantServiceTests {
                 h.assertTrue(l.getBlockState(b.offset(TruantService.SUMP_X,-2,-10)).isAir()&&l.getBlockState(b.offset(TruantService.SUMP_X,-3,-12)).is(net.minecraft.world.level.block.Blocks.LADDER),"the drop is real, and there is a ladder out of it");
                 at(a,l,b,TruantService.SUMP_X+.5,TruantService.SUMP_FLOOR+1,-10.5,false);})
             .thenWaitUntil(()->h.assertTrue(Truant.record(server,a.getUUID()).getString("Harm").equals("arrow")&&Truant.record(server,a.getUUID()).getInt("Arrowed")==1,"the fall is kept against him"))
+            .thenSucceed();
+    }
+
+    /**
+     * 0.4.826: alone with the one he wants, he has turned his arrow toward the drop. A newer reader comes in after that, sees only an
+     * arrow, and goes where it points. He puts it right the moment they are there, and leaves it so for the rest of the meeting.
+     */
+    @GameTest(template="empty",batch="truant_late",timeoutTicks=1600)
+    public static void anArrowHeHasTurnedIsPutRightWhenANewerReaderComesIn(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=TruantService.CHALK;var b=f.base(place);var l=f.in;var server=l.getServer();hold(f,place);hold(f,LabyrinthPlace.JUNCTION);
+        var a=NativeTestPlayers.survival(h,"late_veteran");var e=NativeTestPlayers.survival(h,"late_early");f.players.add(a);f.players.add(e);
+        var arrow=b.offset(TruantService.ARROW_AT);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the junction is resident"))
+            .thenExecute(()->{setUp(f,place);deepest(f,a,25);deepest(f,e,4);Truant.remember(server,a.getUUID(),history());away(e,f);Truant.force(Truant.Turn.ARROW);at(a,l,b,.5,0,-6.5,true);})
+            .thenWaitUntil(()->h.assertTrue(TruantFittingBlock.stage(l.getBlockState(arrow))==2,"alone with the one he wants, he turns the arrow toward the drop"))
+            .thenExecute(()->at(e,l,b,-.5,0,-5.5,true))
+            .thenWaitUntil(()->h.assertTrue(TruantFittingBlock.stage(l.getBlockState(arrow))==1,"a reader on their fourth passage has come in, and the arrow still sends them down the drop: "+Truant.debug(server)))
+            .thenExecute(()->away(e,f))
+            .thenIdle(20)
+            .thenExecute(()->h.assertTrue(TruantFittingBlock.stage(l.getBlockState(arrow))==1&&Truant.turn()==Truant.Turn.CLAIM,"and it is left right for the rest of the meeting: "+Truant.debug(server)))
             .thenSucceed();
     }
 

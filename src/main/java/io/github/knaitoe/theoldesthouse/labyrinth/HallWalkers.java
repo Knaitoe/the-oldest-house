@@ -75,7 +75,10 @@ public final class HallWalkers {
         @Nullable LabyrinthData.Door door;@Nullable Vec3 stand,exit;
         int stage;long stageAt,leavingAt=-1;boolean leaving,aside,said;int patrol,checking;
         final Map<UUID,Integer> pushes=new HashMap<>(),hands=new HashMap<>();final Set<UUID> seen=new HashSet<>(),warned=new HashSet<>(),greeted=new HashSet<>();
-        int answers;
+        /** 0.4.826: he has been told something here, or has told somebody he asks for nothing: the doorway is no longer his to stand in. */
+        boolean satisfied;
+        /** 0.4.826: whom he has tried the door for since they came up to it, and when he last did for each. */
+        final Set<UUID> tried=new HashSet<>();final Map<UUID,Long> triedAt=new HashMap<>();
         /** 0.4.821: the corner he peeks round (a hidden cell, and the way he leans out of it), how often he has, and the doors he has opened. */
         @Nullable Vec3 corner,lean;boolean lurked;int peeks,looked,opened,emptyAt=-1;
         /** 0.4.824: furniture heard dragged somewhere out of sight; he goes to see about it. */
@@ -217,7 +220,6 @@ public final class HallWalkers {
             if(w.door!=null)w.stand=mode==Mode.DOORWAY?front(l,w.door):beside(l,w.door);
             if(w.stand==null&&(mode==Mode.HELP||mode==Mode.DOORWAY))w.mode=Mode.FOLLOW;
             if(mode==Mode.HELP||mode==Mode.COVER)Truant.gesture(a,Truant.LAMP);
-            w.answers=answers(p);
         }
         WALKS.put(place,w);
         return a;
@@ -269,7 +271,10 @@ public final class HallWalkers {
         for(var p:s.getPlayerList().getPlayers())if(p.isAlive()&&!p.isSpectator()&&p.level().dimension().equals(HouseDimensions.INTERIOR)&&LabyrinthPlaces.placeAt(origin,p.blockPosition())==place)out.add(p);
         return out;
     }
-    static int answers(ServerPlayer p){return Truant.record(p.server,p.getUUID()).getCompound("Answers").size();}
+    /** 0.4.826: whether he bars somebody's way on, or is on his way to it, and has not been told anything yet. */
+    static boolean bars(LiteraryActor a){var w=walkOf(a);return w!=null&&w.mode==Mode.DOORWAY&&!w.aside&&!w.leaving&&!w.satisfied;}
+    /** 0.4.826: told a story, new to him or not, or done asking: he will stand aside, whoever it was that told him. */
+    static void satisfied(LiteraryActor a){var w=walkOf(a);if(w!=null)w.satisfied=true;}
 
     // ------------------------------------------------------------------ the clock
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){tickAll(e.getServer());}
@@ -324,7 +329,7 @@ public final class HallWalkers {
             switch(w.mode){
                 case HELP->help(l,a,w,lead,readers);
                 case DOORWAY->doorway(l,a,w,lead,readers);
-                case COVER->cover(l,a,w,lead);
+                case COVER->cover(l,a,w,lead,readers);
                 case FOLLOW->follow(l,a,w,lead);
                 default->{}
             }
@@ -414,17 +419,23 @@ public final class HallWalkers {
     /**
      * 0.4.821 (owner: "opening doors for players"): whoever comes right up to the door he is by, facing it, he opens it for: his hand
      * goes to it, it swings, and they are through, as if they had opened it themselves. Everyone in the corridor alike, each to their
-     * own door beyond it. Once he has opened it and nobody is by it any more, he lets it go and is gone.
+     * own door beyond it. Once he has opened it and nobody is by it any more, he lets it go and is gone. 0.4.826: a door need not open
+     * at once, or for this reader at all, so he tries it once for each time they come up to it, and leaves it {@link #AGAIN} ticks
+     * before he tries it for them again; one that stays shut is not heard swinging, and he says nothing.
      */
     static void opens(ServerLevel l,LiteraryActor a,Walk w,List<ServerPlayer> readers){
-        if(w.door==null)return;
+        if(w.door==null)return;long now=l.getGameTime();
         for(var p:readers){
-            if(LabyrinthDoors.isBusy(p)||!atDoor(p,w.door))continue;
+            if(LabyrinthDoors.isBusy(p))continue;var id=p.getUUID();
+            if(!atDoor(p,w.door)){w.tried.remove(id);continue;}
+            var last=w.triedAt.get(id);if(w.tried.contains(id)||last!=null&&now-last<AGAIN)continue;
+            w.tried.add(id);w.triedAt.put(id,now);
             Truant.gesture(a,Truant.HOLD);Truant.face(a,Vec3.atCenterOf(w.door.lower));
+            var was=p.position();LabyrinthDoors.use(p,w.door);
+            if(!LabyrinthDoors.isBusy(p)&&p.level()==l&&p.position().equals(was))continue;
             if(w.opened==0)Truant.say(a,TruantTexts.AFTER_YOU);
             w.opened++;w.emptyAt=-1;
             l.playSound(null,w.door.lower,SoundEvents.WOODEN_DOOR_OPEN,SoundSource.BLOCKS,1F,.95F);
-            LabyrinthDoors.use(p,w.door);
         }
         if(w.opened==0)return;
         boolean by=false;for(var p:readers)if(p.distanceToSqr(Vec3.atBottomCenterOf(w.door.lower))<4*4)by=true;
@@ -432,6 +443,8 @@ public final class HallWalkers {
         if(w.emptyAt<0)w.emptyAt=(int)(l.getGameTime()&0x3fffffff);
         else if((l.getGameTime()&0x3fffffff)-w.emptyAt>=20){l.playSound(null,w.door.lower,SoundEvents.WOODEN_DOOR_CLOSE,SoundSource.BLOCKS,1F,.95F);leave(l,a,w,readers);}
     }
+    /** 0.4.826: how long he leaves a door he has tried for a reader before he tries it for them again. */
+    public static final int AGAIN=40;
     /** Right up at the door, on its corridor side, and facing it. */
     static boolean atDoor(ServerPlayer p,LabyrinthData.Door door){
         var front=Vec3.atBottomCenterOf(door.lower.relative(door.facing));var at=p.position();
@@ -439,17 +452,21 @@ public final class HallWalkers {
         var to=Vec3.atCenterOf(door.lower).add(0,.5,0).subtract(p.getEyePosition()).normalize();
         return p.getViewVector(1F).dot(to)>.75;
     }
-    /** In the doorway of the reader's way on, a hand on the frame: "Not yet." Told something, he stands aside; pushed twice, he gives way. */
+    /**
+     * In the doorway of the reader's way on, a hand on the frame: "Not yet." Told something, he stands aside; pushed twice, he gives way.
+     * 0.4.826: and he is out of it, without a word, once a reader who has not come as far is in the corridor with him, whenever they came in.
+     */
     static void doorway(ServerLevel l,LiteraryActor a,Walk w,ServerPlayer lead,List<ServerPlayer> readers){
         if(w.stand==null){leave(l,a,w,readers);return;}
         if(w.aside){watch(a,w,lead,false);opens(l,a,w,readers);if(!w.leaving&&w.opened==0&&(lead.distanceToSqr(a)>36||!readers.contains(lead)))leave(l,a,w,readers);return;}
         if(a.position().distanceToSqr(w.stand)>.04){Truant.gesture(a,0);Truant.walkClear(a,w.stand,WALK);Truant.face(a,w.stand);return;}
+        if(Truant.gated(readers)){standAside(l,a,w,null);return;}
         Truant.gesture(a,Truant.FRAME);watch(a,w,lead,false);
         if(!w.said&&lead.distanceToSqr(a)<=16&&sees(a,w,lead)){w.said=true;Truant.say(a,TruantTexts.NOT_YET);}
-        if(answers(lead)>w.answers)standAside(l,a,w,TruantTexts.STEP_ASIDE);
+        if(w.satisfied)standAside(l,a,w,TruantTexts.STEP_ASIDE);
     }
-    static void standAside(ServerLevel l,LiteraryActor a,Walk w,String line){
-        w.aside=true;Truant.gesture(a,0);Truant.say(a,line);
+    static void standAside(ServerLevel l,LiteraryActor a,Walk w,@Nullable String line){
+        w.aside=true;Truant.gesture(a,0);if(line!=null)Truant.say(a,line);
         if(w.door!=null){var side=beside(l,w.door);if(side!=null)a.moveTo(side.x,side.y,side.z,a.getYRot(),0);}
     }
     /**
@@ -460,6 +477,7 @@ public final class HallWalkers {
         for(var w:WALKS.values()){
             if(w.who!=Who.TRUANT||w.mode!=Mode.DOORWAY||w.aside||w.leaving||w.door==null||!w.door.id.equals(door.id))continue;
             if(!(p.serverLevel().getEntity(w.body) instanceof LiteraryActor a)||w.stand==null||a.position().distanceToSqr(w.stand)>.25)continue;
+            if(Truant.gated(readers(p.server,w.place))){standAside(p.serverLevel(),a,w,null);return false;}
             int n=w.pushes.merge(p.getUUID(),1,Integer::sum);
             if(n>=2){standAside(p.serverLevel(),a,w,TruantTexts.GIVE_WAY);return false;}
             Truant.gesture(a,Truant.PUSH);Truant.say(a,TruantTexts.NOT_YET);Truant.harm(p,"doorway","Struggled");
@@ -470,9 +488,14 @@ public final class HallWalkers {
         }
         return false;
     }
-    /** He comes up to the reader with his lamp, closes his hand over theirs, and holds their wrist a moment: "You first. Then tell me." */
-    static void cover(ServerLevel l,LiteraryActor a,Walk w,ServerPlayer lead){
-        long now=l.getGameTime();
+    /**
+     * He comes up to the reader with his lamp, closes his hand over theirs, and holds their wrist a moment: "You first. Then tell me."
+     * 0.4.826: the reader he came in for and nobody else, and nobody at all once one who has not come as far is in the corridor: he
+     * lets go, if he has hold of them, and leaves.
+     */
+    static void cover(ServerLevel l,LiteraryActor a,Walk w,ServerPlayer lead,List<ServerPlayer> readers){
+        long now=l.getGameTime();boolean theirs=lead.getUUID().equals(w.lead);
+        if(!theirs||Truant.gated(readers)){if(theirs&&w.stage==1)Truant.letGo(lead,3);leave(l,a,w,readers);return;}
         if(w.stage==0){
             // 0.4.824: he has to see them to come for them. Lost behind a shut door or a hood, or under a table, he looks and goes.
             // Before he has had them in his sight he comes to where they are, as he always has.

@@ -35,6 +35,7 @@ public final class TruantSentenceTests {
     }
     @AfterBatch(batch="truant_sentence_help") public static void doneHelp(ServerLevel l){done();}
     @AfterBatch(batch="truant_sentence_turned") public static void doneTurned(ServerLevel l){done();}
+    @AfterBatch(batch="truant_sentence_late") public static void doneLate(ServerLevel l){done();}
     private static void hold(LiteraryTests.Fixture f,LabyrinthPlace place){var slot=LabyrinthPlaces.slotBounds(f.origin,place);f.chunks.hold(f.in,new AABB(slot.minX(),slot.minY(),slot.minZ(),slot.maxX()+1,slot.maxY()+1,slot.maxZ()+1));}
     private static void at(ServerPlayer p,ServerLevel l,BlockPos b,double x,double z){p.teleportTo(l,b.getX()+x,b.getY(),b.getZ()+z,180,0);p.setNoGravity(true);p.setDeltaMovement(Vec3.ZERO);}
     private static void deepest(LiteraryTests.Fixture f,ServerPlayer p,int depth){var d=f.data();var exp=HouseExperience.record(d,p.getUUID());exp.putInt("Deepest",depth);HouseExperience.save(d,p.getUUID(),exp);}
@@ -80,6 +81,24 @@ public final class TruantSentenceTests {
             .thenExecute(()->{
                 use(a,l,page);
                 h.assertTrue(Talk.lines(a).stream().anyMatch(s->s.contains(answer))&&Talk.lines(a).stream().noneMatch(s->s.contains("~~~")),"read again, the line is there: "+Talk.lines(a));})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: a newer reader who comes in while he is reading the other's account aloud ends it there: he does not go on to leave his own part out of it in front of them. */
+    @GameTest(template="empty",batch="truant_sentence_late",timeoutTicks=2400)
+    public static void heReadsNoFurtherOnceANewerReaderHasComeIn(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var place=TruantSentence.PLACE;var b=f.base(place);var l=f.in;var server=l.getServer();hold(f,place);hold(f,LabyrinthPlace.JUNCTION);
+        var a=NativeTestPlayers.survival(h,"late_misquoted");var e=NativeTestPlayers.survival(h,"late_listener");f.players.add(a);f.players.add(e);
+        int[] left={0};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the copying room is resident"))
+            .thenExecute(()->{
+                setUp(f);deepest(f,a,25);deepest(f,e,4);away(e,f);
+                var own=history();own.putString("Harm","shove");own.putInt("HarmAt",3);own.putInt("Shoved",1);own.putInt("ShovedAt",3);own.putInt("AfterHarm",0);own.putInt("ForboreAt",3);Truant.remember(server,a.getUUID(),own);
+                Truant.force(Truant.Turn.SENTENCE);at(a,l,b,.5,-10.5);})
+            .thenWaitUntil(()->h.assertTrue(TruantSentence.stage()==1&&said(l).startsWith("Listen."),"alone with the one he wants, he starts on their account: "+Truant.debug(server)))
+            .thenExecute(()->{at(e,l,b,-.5,-3.5);left[0]=TruantSentence.READ_EVERY*(TruantSentence.account(Truant.record(server,a.getUUID())).size()+2);})
+            .thenWaitUntil(()->h.assertTrue(--left[0]<=0,"as long as all of it would have taken him"))
+            .thenExecute(()->h.assertTrue(Truant.record(server,a.getUUID()).getInt("Misquoted")==0&&Truant.record(server,e.getUUID()).getInt("HeardMisquoted")==0,"with a reader on their fourth passage there he reads on, and leaves his own part out in front of them: "+TruantSentence.spoken()))
             .thenSucceed();
     }
 

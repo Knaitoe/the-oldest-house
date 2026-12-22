@@ -204,6 +204,8 @@ public final class Truant {
                 if(p.distanceToSqr(a)<=64&&p.hasLineOfSight(a))LabyrinthData.get(server).sawTruant(p.getUUID());
             }
             if(scene.turn==null&&!readers.isEmpty())choose(scene,readers,l.random);
+            // 0.4.826: in the service halls and the copying room too, a reader who has not come as far makes it a claim whenever they come in, not only from the first.
+            if((TruantService.is(place)||TruantSentence.is(place))&&scene.turn!=Turn.HELP&&gated(readers))scene.turn=Turn.CLAIM;
             if(!a.saying()&&scene.quietAt>=0&&a.hasCustomName()){a.setCustomName(null);a.setCustomNameVisible(false);scene.quietAt=-1;}
             if(now<scene.flinchUntil){if(a.gesture()!=FLINCH)a.gesture(FLINCH);continue;}
             if(a.gesture()==FLINCH)a.gesture(0);
@@ -502,7 +504,11 @@ public final class Truant {
         boolean interrupted=Talk.interrupted(p,KEY);
         if(Talk.resume(p,KEY))return;
         var own=record(p.server,p.getUUID());
-        if(own.getInt("Talked")>=meeting(own)){say(a,interrupted?TruantTexts.INTERRUPTED:TruantTexts.again(own));return;}
+        if(own.getInt("Talked")>=meeting(own)){
+            // 0.4.826: with somebody's way barred in a corridor he is still waiting to be told something, and asks again.
+            if(HallWalkers.bars(a)){String who=who(own);beginTalk(p,a,who,meeting(own));line(p,a,who,TruantTexts.NOT_YET);ask(p,a);return;}
+            say(a,interrupted?TruantTexts.INTERRUPTED:TruantTexts.again(own));return;
+        }
         ASKED.remove(p.getUUID());converse(p,a);
     }
     static void line(ServerPlayer p,LiteraryActor a,String who,String text){Talk.line(p,who,text);say(a,text);}
@@ -517,7 +523,8 @@ public final class Truant {
     /** The exchange: what he remembers, his question, and the replies. */
     static void open(ServerPlayer p,LiteraryActor a){
         var server=p.server;var id=p.getUUID();var own=record(server,id);int meeting=meeting(own);
-        if(harmed(own)){afterHarm(p,a);return;}
+        // 0.4.826: "last time" is for harm of an earlier meeting; in a corridor the push at the door and the talk after it are one meeting.
+        if(harmed(own)&&own.getInt("HarmAt")<meeting){afterHarm(p,a);return;}
         boolean first=own.getInt("Talked")==0;own.putInt("Talked",meeting);record(server,id,own);
         String who=who(own);beginTalk(p,a,who,meeting);
         var place=LabyrinthPlace.byId(a.scene());
@@ -578,11 +585,13 @@ public final class Truant {
         var follow=TruantTexts.follow(placeId);
         line(p,a,who,TruantTexts.heard(placeId));line(p,a,who,follow.question());
         List<Talk.Reply> replies=new ArrayList<>();
-        for(int i=0;i<follow.answers().length;i++){int k=i;replies.add(Talk.reply(follow.answers()[i],q->{answered(q,placeId,k);line(q,a,who,follow.replies()[k]);after.accept(q);}));}
+        for(int i=0;i<follow.answers().length;i++){int k=i;replies.add(Talk.reply(follow.answers()[i],q->{answered(q,placeId,k);HallWalkers.satisfied(a);line(q,a,who,follow.replies()[k]);after.accept(q);}));}
         Talk.ask(p,replies);
     }
     static void decline(ServerPlayer p,LiteraryActor a){
         var own=record(p.server,p.getUUID());own.putInt("Declined",own.getInt("Declined")+1);record(p.server,p.getUUID(),own);
+        // 0.4.826: told nothing, he goes on barring the way in a corridor, and does not tell them to go on.
+        if(HallWalkers.bars(a)){line(p,a,who(own),TruantTexts.WAIT);Talk.end(p);return;}
         line(p,a,who(own),TruantTexts.DECLINED);promise(p,a);
     }
     static void name(ServerPlayer p,LiteraryActor a){
@@ -824,9 +833,12 @@ public final class Truant {
     static void release(ServerLevel l,BlockPos b,LiteraryActor a,@Nullable ServerPlayer t){
         var sc=scene;if(sc!=null)sc.cover=4;relightAt(l,b.offset(TruantPlaces.LAMP_LIGHT));gesture(a,0);
         if(t==null)return;
-        var slow=t.getEffect(MobEffects.MOVEMENT_SLOWDOWN);if(slow!=null&&slow.getAmplifier()==6&&slow.getDuration()<=WRIST_HOLD)t.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        letGo(t,6);ASKED.add(t.getUUID());
+    }
+    /** The dark and the hold on them gone, if they are his: {@code hold} is how hard he had their wrist. */
+    static void letGo(ServerPlayer t,int hold){
+        var slow=t.getEffect(MobEffects.MOVEMENT_SLOWDOWN);if(slow!=null&&slow.getAmplifier()==hold&&slow.getDuration()<=WRIST_HOLD)t.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
         var blind=t.getEffect(MobEffects.BLINDNESS);if(blind!=null&&blind.getDuration()<=COVER_DARK)t.removeEffect(MobEffects.BLINDNESS);
-        ASKED.add(t.getUUID());
     }
 
     // ------------------------------------------------------------------ a lamp put out
@@ -977,7 +989,7 @@ public final class Truant {
         own.putInt("Talked",meeting);own.putInt("ForboreAt",meeting);own.putInt("AfterHarm",own.getInt("AfterHarm")+1);own.putInt("HisPromise",meeting);record(server,id,own);
         String who=who(own);beginTalk(p,a,who,meeting);
         for(var said:TruantTexts.afterHarm(own))line(p,a,who,said);
-        Talk.end(p);
+        HallWalkers.satisfied(a);Talk.end(p);
     }
 
     // ------------------------------------------------------------------ for tests

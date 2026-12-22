@@ -312,8 +312,9 @@ public final class HallWalkerTests {
     /** 0.4.821: Johnny by the way on opens it for whoever comes right up to it facing it, everyone alike, and lets it go after. */
     @GameTest(template="empty",batch="hall_walkers_opens",timeoutTicks=1200)
     public static void johnnyOpensTheDoorForWhoeverComesUpToIt(GameTestHelper h){
-        var f=fixture(h);
-        built(h,f,s->s.thenExecute(()->{
+        var f=fixture(h);var beyond=LabyrinthPlace.GRAY_CORRIDOR;
+        built(h,f,s->s.thenExecute(()->f.chunks.hold(f.in,IndianLakeRooms.bounds(f.base(beyond),beyond))).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the corridor beyond the door is resident")).thenExecute(()->{
+            LabyrinthBuilder.buildCorridor(f.in,f.base(beyond));LabyrinthBuilder.registerDoors(f.data(),beyond,f.base(beyond));f.built.add(beyond);
             var p=reader(h,f,"hall_opens");var peer=reader(h,f,"hall_opens_peer");
             deep(f,p,5);deep(f,peer,5);deal(f,p,LabyrinthPlace.GRAY_CORRIDOR.id());deal(f,peer,LabyrinthPlace.GRAY_CORRIDOR.id());
             HallWalkers.force=true;HallWalkers.forceWho=Who.TRUANT;HallWalkers.forceMode=HallWalkers.Mode.HELP;HallWalkers.onArrive(p,HALL);
@@ -324,6 +325,7 @@ public final class HallWalkerTests {
             for(var r:List.of(p,peer)){r.teleportTo(f.in,front.x,front.y,front.z,yaw,0);r.setYHeadRot(yaw);r.setXRot(0);}
             ticks(1);
             h.assertTrue(HallWalkers.opened(HALL)==2||!a.isAlive(),"both come up to it are let through, each to their own door: "+HallWalkers.opened(HALL));
+            for(var r:List.of(p,peer))h.assertTrue(LabyrinthPlaces.placeAt(f.origin,r.blockPosition())==beyond,"and are in the corridor beyond it: "+LabyrinthPlaces.placeAt(f.origin,r.blockPosition()));
             h.assertTrue(a.gesture()==Truant.HOLD,"his hand on the door");
         }));
     }
@@ -346,6 +348,155 @@ public final class HallWalkerTests {
             h.assertTrue(a.position().distanceTo(corner)<.5&&a.gesture()==Truant.PEEK&&a.phase()==Truant.LEER,"leaning out, leering: "+a.position()+" "+corner);
             p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,HallWalkers.poke(HALL));ticks(62);
             h.assertTrue(HallWalkers.leaving(HALL)||!corner.equals(HallWalkers.corner(HALL))||HallWalkers.walker(f.in,HALL)==null,"looked at long enough, he ducks back and is gone round another corner, or gone");
+        }));
+    }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.826
+    @AfterBatch(batch="hall_walkers_waits") public static void done10(ServerLevel l){HouseReadSites.clear();close();}
+    @AfterBatch(batch="hall_walkers_newer") public static void done11(ServerLevel l){close();}
+    @AfterBatch(batch="hall_walkers_newer_cover") public static void done12(ServerLevel l){close();}
+    @AfterBatch(batch="hall_walkers_told") public static void done13(ServerLevel l){Talk.clearAll();Truant.apart();close();}
+    @AfterBatch(batch="hall_walkers_told_again") public static void done14(ServerLevel l){Talk.clearAll();Truant.apart();close();}
+    /** Johnny, met by this reader in the turn named. */
+    private static LiteraryActor johnny(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p,HallWalkers.Mode mode){
+        HallWalkers.force=true;HallWalkers.forceWho=Who.TRUANT;HallWalkers.forceMode=mode;HallWalkers.onArrive(p,HALL);
+        var a=HallWalkers.walker(f.in,HALL);h.assertTrue(a!=null&&HallWalkers.mode(HALL)==mode,"Johnny is in the corridor, at "+HallWalkers.mode(HALL));return a;
+    }
+    /** That meeting over, and a long while since. */
+    private static void over(LiteraryActor a){HallWalkers.clearAll();a.discard();Truant.apart();Talk.clearAll();}
+    /** Out of the corridor, and out of everyone's sight. */
+    private static void out(LiteraryTests.Fixture f,ServerPlayer p){p.teleportTo(f.in,f.origin.getX()+.5,f.origin.getY()+40,f.origin.getZ()+.5,0,0);}
+    /** Right up at a door, facing it. */
+    private static void up(LiteraryTests.Fixture f,ServerPlayer p,LabyrinthData.Door door){
+        var front=Vec3.atBottomCenterOf(door.lower.relative(door.facing));float yaw=door.facing.getOpposite().toYRot();
+        p.teleportTo(f.in,front.x,front.y,front.z,yaw,0);p.setYHeadRot(yaw);p.setXRot(0);
+    }
+    /** Come up to him where he stands in the doorway. */
+    private static void before(LiteraryTests.Fixture f,ServerPlayer p){var stand=HallWalkers.stand(HALL);p.teleportTo(f.in,stand.x,stand.y,stand.z+2.5,180,0);}
+    /** Everything said to this reader since the last look: his lines in the panel, and what is up over his head. */
+    private static List<String> said(ServerPlayer p){NativeTestPlayers.flush(p);var out=new ArrayList<>(Talk.lines(p));out.addAll(NativeTestPlayers.messages(p));return out;}
+
+    /**
+     * 0.4.826: a door that does not take the reader through at once (the room behind it still being made ready, or a way that is shut)
+     * is tried once as they come up to it, and is not heard swinging open. Left and come back to after a moment, it is tried again.
+     */
+    @GameTest(template="empty",batch="hall_walkers_waits",timeoutTicks=1200)
+    public static void aDoorThatDoesNotOpenIsTriedOnceForEachTimeTheyComeUpToIt(GameTestHelper h){
+        var f=fixture(h);var who=new ServerPlayer[2];var at=new LabyrinthData.Door[1];
+        java.util.function.ToLongFunction<ServerPlayer> shut=p->said(p).stream().filter("The door is locked."::equals).count();
+        built(h,f,s->s.thenExecute(()->{
+            var p=reader(h,f,"hall_waits");deep(f,p,5);deal(f,p,LabyrinthPlace.GRAY_CORRIDOR.id());
+            var a=johnny(h,f,p,HallWalkers.Mode.HELP);ticks(700);var door=HallWalkers.door(HALL);at[0]=door;
+            h.assertTrue(a.gesture()==Truant.HOLD&&HallWalkers.opened(HALL)==0,"he holds the reader's way on");
+            // The next quiet room is owed behind this door, and nothing of it is built yet.
+            io.github.knaitoe.theoldesthouse.opening.OpeningSequence.state(p).markEntered();HouseReadSites.owe(f.data(),p.getUUID(),door.id);
+            up(f,p,door);NativeTestPlayers.flush(p);NativeTestPlayers.sounds(p);
+            ticks(10);
+            NativeTestPlayers.flush(p);
+            long heard=NativeTestPlayers.sounds(p).stream().filter(x->x.getSound().value()==net.minecraft.sounds.SoundEvents.WOODEN_DOOR_OPEN).count();
+            h.assertTrue(HallWalkers.opened(HALL)==0&&heard==0,"with the room behind it still to be made ready, the door is not heard opening, tick after tick: opened "+HallWalkers.opened(HALL)+" times, heard "+heard);
+            HouseReadSites.clear();out(f,p);
+            // Another reader, whose way on is shut to them.
+            var q=reader(h,f,"hall_waits_peer");who[0]=q;deep(f,q,5);deal(f,q,LabyrinthPlace.GRAY_CORRIDOR.id());
+            up(f,q,door);said(q);ticks(10);long tried=shut.applyAsLong(q);
+            h.assertTrue(tried==1,"a door that is shut to them is tried once: "+tried);
+            before(f,q);ticks(1);up(f,q,door);ticks(5);tried=shut.applyAsLong(q);
+            h.assertTrue(tried==0,"and not again the moment they step up to it again: "+tried);
+        }).thenIdle(50).thenExecute(()->{
+            long tried=shut.applyAsLong(who[0]);
+            h.assertTrue(tried==1,"a moment later, standing at it, once more: "+tried);
+        }).thenIdle(50).thenExecute(()->{
+            long tried=shut.applyAsLong(who[0]);
+            h.assertTrue(tried==0,"and then it is left: "+tried);
+        }));
+    }
+
+    /** 0.4.826: a newer reader come into the corridor after him is not pushed back from the door, and he is out of the doorway for them. */
+    @GameTest(template="empty",batch="hall_walkers_newer",timeoutTicks=1200)
+    public static void heBarsNobodysWayOnceANewerReaderHasComeIn(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            var p=reader(h,f,"hall_older");var q=reader(h,f,"hall_newer");out(f,q);
+            deep(f,p,22);deep(f,q,4);for(var r:List.of(p,q))deal(f,r,LabyrinthPlace.GRAY_CORRIDOR.id());
+            var a=johnny(h,f,p,HallWalkers.Mode.DOORWAY);ticks(700);var door=HallWalkers.door(HALL);
+            h.assertTrue(a.gesture()==Truant.FRAME&&!HallWalkers.aside(HALL),"alone with the reader past twenty, he stands in the doorway");
+            before(f,q);q.setDeltaMovement(Vec3.ZERO);LabyrinthDoors.use(q,door);
+            var own=Truant.record(q.server,q.getUUID());
+            h.assertTrue(own.getInt("Struggled")==0&&own.getString("Harm").isEmpty()&&q.getDeltaMovement().lengthSqr()<.01,
+                "a reader on their fourth passage who tries the door is not pushed back, and there is no harm to them on his record: "+own+", moved "+q.getDeltaMovement());
+            h.assertTrue(HallWalkers.aside(HALL),"he has stood aside");
+            // And without a hand on the door: their coming in is enough.
+            over(a);out(f,q);stand(f,p);var again=johnny(h,f,p,HallWalkers.Mode.DOORWAY);ticks(700);
+            h.assertTrue(again.gesture()==Truant.FRAME&&!HallWalkers.aside(HALL),"he stands in the doorway again");
+            before(f,q);ticks(1);
+            h.assertTrue(HallWalkers.aside(HALL),"and is out of it once a newer reader is in the corridor with him");
+        }));
+    }
+
+    /** 0.4.826: nor does he cover a newer reader's light when the one he came for has gone, and he lets go of that one when a newer comes in. */
+    @GameTest(template="empty",batch="hall_walkers_newer_cover",timeoutTicks=1200)
+    public static void heCoversNobodysLightOnceANewerReaderHasComeIn(GameTestHelper h){
+        var f=fixture(h);var dark=net.minecraft.world.effect.MobEffects.BLINDNESS;var held=net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN;
+        built(h,f,s->s.thenExecute(()->{
+            var p=reader(h,f,"hall_cover_older");var q=reader(h,f,"hall_cover_newer");out(f,q);deep(f,p,22);deep(f,q,4);
+            var a=johnny(h,f,p,HallWalkers.Mode.COVER);ticks(20);
+            stand(f,q);out(f,p);ticks(600);
+            var own=Truant.record(q.server,q.getUUID());
+            h.assertTrue(!q.hasEffect(dark)&&!q.hasEffect(held)&&own.getInt("Covered")==0,
+                "the reader he came for gone, he does not go on to a newer one: dark "+q.hasEffect(dark)+", held "+q.hasEffect(held)+", "+own);
+            over(a);out(f,q);stand(f,p);johnny(h,f,p,HallWalkers.Mode.COVER);
+            for(int i=0;i<700&&!p.hasEffect(dark);i++)ticks(1);
+            h.assertTrue(p.hasEffect(dark)&&p.hasEffect(held),"alone with the reader past twenty, he has his hand over their light");
+            stand(f,q);ticks(1);
+            h.assertTrue(!p.hasEffect(dark)&&!p.hasEffect(held)&&HallWalkers.leaving(HALL),
+                "a newer reader come in, he lets go and leaves: dark "+p.hasEffect(dark)+", held "+p.hasEffect(held)+", leaving "+HallWalkers.leaving(HALL));
+        }));
+    }
+
+    /** 0.4.826: talked to after his push, with his hand still on the frame, he asks as he always does; told a story, he stands aside. */
+    @GameTest(template="empty",batch="hall_walkers_told",timeoutTicks=1200)
+    public static void talkedToAfterHisPushHeAsksAndToldAStoryHeStandsAside(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            var p=reader(h,f,"hall_told");deep(f,p,22);deal(f,p,LabyrinthPlace.GRAY_CORRIDOR.id());f.data().visit(p.getUUID(),LabyrinthPlace.CAMP_BLOOD);
+            var a=johnny(h,f,p,HallWalkers.Mode.DOORWAY);ticks(700);var door=HallWalkers.door(HALL);
+            before(f,p);ticks(1);LabyrinthDoors.use(p,door);
+            h.assertTrue(Truant.record(p.server,p.getUUID()).getInt("Struggled")==1&&!HallWalkers.aside(HALL),"the first try at the door is pushed back");
+            said(p);Truant.talk(p,a);var first=said(p);
+            h.assertTrue(first.stream().noneMatch(l->l.contains("I won't today")),"with his hand on the frame he does not tell them he won't stand in their way today: "+first);
+            h.assertTrue(Talk.choose(p,"I'd rather not."),"he asks what they found, and they need not say: "+Talk.replies(p));
+            var refused=said(p);ticks(1);
+            h.assertTrue(refused.stream().noneMatch(l->l.contains("Go on"))&&!HallWalkers.aside(HALL),"told nothing, he stays where he is, and does not tell them to go on: "+refused);
+            Truant.talk(p,a);var second=said(p);
+            h.assertTrue(second.stream().noneMatch(l->l.contains("Go on"))&&Talk.choose(p,"Tell him about"),"talked to again, he still asks: "+second+" / "+Talk.replies(p));
+            h.assertTrue(Talk.choose(p,Talk.replies(p).get(0)),"and wants to know more");ticks(1);
+            h.assertTrue(HallWalkers.aside(HALL),"told a story, he stands aside");
+            h.assertFalse(HallWalkers.blocks(p,door),"and the way is theirs");
+        }));
+    }
+
+    /** 0.4.826: a story he has had from them before is still a story told; and one he tells he won't stand in their way finds him out of it. */
+    @GameTest(template="empty",batch="hall_walkers_told_again",timeoutTicks=1200)
+    public static void aStoryHeHasHeardBeforeStandsHimAsideAsWell(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{
+            var p=reader(h,f,"hall_told_again");deep(f,p,22);deal(f,p,LabyrinthPlace.GRAY_CORRIDOR.id());f.data().visit(p.getUUID(),LabyrinthPlace.CAMP_BLOOD);
+            // An earlier meeting, with the door held for them.
+            var a=johnny(h,f,p,HallWalkers.Mode.HELP);ticks(700);before(f,p);
+            Truant.talk(p,a);h.assertTrue(Talk.choose(p,"Tell him about")&&Talk.choose(p,Talk.replies(p).get(0)),"they tell him where they have been: "+Talk.replies(p));
+            h.assertTrue(Truant.record(p.server,p.getUUID()).getCompound("Answers").size()==1,"and he has it");over(a);
+            // The next, with him in their way: it is still the last place they were in, and they tell him of it again.
+            stand(f,p);var b=johnny(h,f,p,HallWalkers.Mode.DOORWAY);ticks(700);before(f,p);ticks(1);
+            Truant.talk(p,b);h.assertTrue(Talk.choose(p,"Tell him about")&&Talk.choose(p,Talk.replies(p).get(0)),"they tell him of it again: "+Talk.replies(p));ticks(1);
+            h.assertTrue(HallWalkers.aside(HALL),"told a story he has had from them before, he stands aside");over(b);
+            // Another reader, pushed back by him once, and met again while he stands in somebody else's way.
+            var q=reader(h,f,"hall_told_harmed");out(f,p);deep(f,q,22);deal(f,q,LabyrinthPlace.GRAY_CORRIDOR.id());
+            var c=johnny(h,f,q,HallWalkers.Mode.DOORWAY);ticks(700);before(f,q);ticks(1);LabyrinthDoors.use(q,HallWalkers.door(HALL));
+            h.assertTrue(Truant.record(q.server,q.getUUID()).getInt("Struggled")==1,"pushed back, once");over(c);
+            out(f,q);stand(f,p);var d=johnny(h,f,p,HallWalkers.Mode.DOORWAY);ticks(700);before(f,q);ticks(1);said(q);
+            Truant.talk(q,d);var heard=said(q);
+            h.assertTrue(heard.stream().anyMatch(l->l.contains("I stood in your way, last time. I won't today.")),"he owns to having stood in their way: "+heard);ticks(1);
+            h.assertTrue(HallWalkers.aside(HALL),"and does not do it today");
         }));
     }
 }
