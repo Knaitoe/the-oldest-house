@@ -1543,14 +1543,15 @@ jobs:
           gradle help --no-daemon -q && exit 0
           for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native exploration, shared routes and old-save append
-        timeout-minutes: 16
+        # 0.4.826: the cases about the House's own land lay the staircase's well again twice, about two minutes each.
+        timeout-minutes: 27
         env:
           JAVA_TOOL_OPTIONS: -Xmx4g
         run: |
           mkdir -p run build
           printf 'view-distance=3\nsimulation-distance=3\n' > run/server.properties
           set -o pipefail
-          timeout --signal=QUIT --kill-after=20s 14m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_exploration --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/exploration-native.log
+          timeout --signal=QUIT --kill-after=20s 25m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_exploration --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/exploration-native.log
           python3 - <<'PYTHON'
           import re
           from pathlib import Path
