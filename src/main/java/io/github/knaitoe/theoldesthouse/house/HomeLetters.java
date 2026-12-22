@@ -33,13 +33,19 @@ public final class HomeLetters {
     }
     @SubscribeEvent(priority=EventPriority.HIGH) public static void interact(PlayerInteractEvent.RightClickBlock e){
         if(e.isCanceled()||e.getHand()!=InteractionHand.MAIN_HAND||!(e.getEntity() instanceof ServerPlayer p)||p.isSpectator()||p.distanceToSqr(e.getPos().getCenter())>25||!HouseExperience.inManor(p,e.getPos()))return;
-        var origin=HouseSavedData.get(p.server).houseOrigin();if(origin==null||!e.getPos().equals(desk(origin))||!(p.level().getBlockEntity(e.getPos()) instanceof LecternBlockEntity lectern)||!lectern.getBook().isEmpty())return;
+        var origin=HouseSavedData.get(p.server).houseOrigin();if(origin==null||!e.getPos().equals(desk(origin))||!(p.level().getBlockEntity(e.getPos()) instanceof LecternBlockEntity lectern))return;
+        clearDesk(p,lectern);if(!lectern.getBook().isEmpty())return;
         var hand=p.getMainHandItem();
         if(hand.has(DataComponents.WRITABLE_BOOK_CONTENT)||hand.has(DataComponents.WRITTEN_BOOK_CONTENT)){
             e.setCanceled(true);e.setCancellationResult(InteractionResult.SUCCESS);reply(p,origin);return;
         }
         if(!hand.isEmpty())return;e.setCanceled(true);e.setCancellationResult(InteractionResult.SUCCESS);
         p.openMenu(new SimpleMenuProvider((id,inv,player)->new LetterMenu(id,p,desk(origin)),Component.literal("Letters on the study desk")));
+    }
+    /** 0.4.826: a manor furnished before it had a blank book laid on this lectern too, and its letters could not be had. No reader can have put one there: blank pages are no answer. */
+    private static void clearDesk(ServerPlayer p,LecternBlockEntity lectern){
+        var blank=lectern.getBook();if(!blank.is(Items.WRITABLE_BOOK)||blank.has(DataComponents.CUSTOM_NAME)||!blank.getOrDefault(DataComponents.WRITABLE_BOOK_CONTENT,net.minecraft.world.item.component.WritableBookContent.EMPTY).pages().isEmpty())return;
+        lectern.clearContent();net.minecraft.world.level.block.LecternBlock.resetBookState(p,p.level(),lectern.getBlockPos(),lectern.getBlockState(),false);
     }
     public static boolean reply(ServerPlayer p,BlockPos origin){
         if(!HouseExperience.inManor(p,desk(origin))||p.distanceToSqr(desk(origin).getCenter())>25)return false;

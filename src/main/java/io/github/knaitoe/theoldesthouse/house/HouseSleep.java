@@ -23,8 +23,8 @@ import net.minecraft.world.level.Level;
  * passed the night for everyone (HouseDays used to carry its morning to the Overworld). Now a reader in the House counts beside the
  * Overworld's players, against the same share the playersSleepingPercentage rule asks for: the Overworld alone passes the night, when
  * enough of both are asleep, and wakes the House's sleepers with its own; the House never passes it by itself. The tally the game shows
- * a sleeper is the shared one, shown to everyone in either. The House's outdoor and in-between places keep their own count, as other
- * dimensions do.
+ * a sleeper is the shared one, shown to everyone in either but for those down in the halls (0.4.826). The House's outdoor and
+ * in-between places keep their own count, as other dimensions do.
  */
 public final class HouseSleep {
     private HouseSleep() {}
@@ -34,11 +34,19 @@ public final class HouseSleep {
         return dimension.equals(Level.OVERWORLD) || dimension.equals(HouseDimensions.INTERIOR);
     }
 
-    /** Everyone in the Overworld or the House. */
+    /** Everyone the night is a matter for: all of the Overworld, and in the House those in the manor or asleep. */
     public static List<ServerPlayer> players(MinecraftServer server) {
         List<ServerPlayer> all = new ArrayList<>();
-        for (ServerLevel level : server.getAllLevels()) if (shared(level.dimension())) all.addAll(level.players());
+        for (ServerLevel level : server.getAllLevels()) if (shared(level.dimension())) for (ServerPlayer p : level.players()) if (concerns(p)) all.add(p);
         return all;
+    }
+
+    /**
+     * 0.4.826: a reader past the hall is in no bed's reach, so while awake they hold up nobody's night, and the tally of those at home is
+     * not shown over whatever is being said where they are. The few who sleep down there (the Red Room, Karen's room, the hotel) count.
+     */
+    private static boolean concerns(ServerPlayer p) {
+        return !p.serverLevel().dimension().equals(HouseDimensions.INTERIOR) || p.isSleeping() || HouseDays.isInManor(p);
     }
 
     /** Who counts (no spectators), who is asleep, and who has slept long enough, as the game counts them. */

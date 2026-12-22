@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.house;
 
+import io.github.knaitoe.theoldesthouse.labyrinth.HouseGround;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlaces;
 import io.github.knaitoe.theoldesthouse.labyrinth.RedRoom;
 import net.minecraft.core.BlockPos;
@@ -44,6 +45,9 @@ public final class HouseLabyrinth {
                 || LabyrinthPlaces.isInStack(origin, pos);
     }
 
+    /** What a bed in one of the House's own halls has to say for itself. */
+    public static final String COLD_BED = "The bed is cold all the way through. You don't get in.";
+
     /** Beds past the threshold do not let anyone sleep, except the Red Room's. */
     public static void onCanPlayerSleep(CanPlayerSleepEvent event) {
         ServerPlayer player = event.getEntity();
@@ -53,6 +57,8 @@ public final class HouseLabyrinth {
         }
         if (isBeyondThreshold(player.server, event.getLevel().dimension(), event.getPos())) {
             event.setProblem(Player.BedSleepingProblem.NOT_POSSIBLE_HERE);
+            // 0.4.826: that refusal is a silent one. In the House's own halls the bed answers; a story speaks for its own.
+            if (HouseGround.at(player.serverLevel(), event.getPos()) != null) HouseKeeping.say(player, COLD_BED);
         }
     }
 

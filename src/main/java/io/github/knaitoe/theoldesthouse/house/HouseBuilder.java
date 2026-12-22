@@ -214,7 +214,9 @@ public final class HouseBuilder {
                 ResourceKey<LootTable> table = lootFor(pos.subtract(origin));
                 container.setLootTable(table, level.getSeed() ^ pos.asLong() ^ table.location().hashCode());
                 container.setChanged();
-            } else if (blockEntity instanceof LecternBlockEntity lectern && !lectern.hasBook()) {
+            } else if (blockEntity instanceof LecternBlockEntity lectern && !lectern.hasBook()
+                    // 0.4.826: the study desk is left clear. Its letters are read from the bare lectern.
+                    && !pos.equals(HomeLetters.desk(origin))) {
                 LecternBlock.tryPlaceBook(null, level, pos, level.getBlockState(pos), new ItemStack(Items.WRITABLE_BOOK));
             } else if (blockEntity instanceof ChiseledBookShelfBlockEntity shelf && shelf.isEmpty()) {
                 long hash = pos.asLong() * 0x9E3779B97F4A7C15L;

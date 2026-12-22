@@ -59,13 +59,16 @@ Now the Overworld and the House keep one count (`HouseSleep`, `HouseSleepMixin`)
 - **Only the Overworld passes the night.** It does so when enough of both are asleep, and then wakes the House's sleepers with its own.
   The House never passes the night by itself.
 - **One tally.** The "sleeping" tally the game shows goes to everyone in either, with the shared numbers.
+- **Nobody down in the halls** (0.4.826). A reader past the hall has no bed in reach. While they are awake they are not counted, so one
+  friend in a story does not hold up the night at home, and the tally is not shown over the story. Asleep down there (the Red Room,
+  Karen's room, the hotel) they count, and wake with the rest.
 - **Other places keep their own count.** The House's outdoor and in-between places are counted on their own, as the Nether is.
 - `HouseDays.onSleepFinished` is retired.
 
 ## Single and multiplayer
 
 - **Alone**, nothing changes. A reader sleeping in the manor still passes the night as before.
-- **With others**, the House's sleeper now waits on the Overworld's players and they on the House's.
+- **With others**, the sleeper in the manor now waits on the Overworld's players and they on those in the manor.
 - The kitchen and Holloway's camp are dealt per reader, as before.
 - The quiet rooms' quiet is each client's own.
 
