@@ -233,6 +233,10 @@ public final class MotherCollection extends SavedData {
         entry.sealed = true; entry.claimant = null; entry.remaining = 0; debts.remove(owner); changed();
     }
     public boolean canGuide(UUID player) { return wasKind(player) || !tookShelves.contains(player); }
+    /** 0.4.826: a pet that was sent back to its reader another way is no longer on the shelf, unless somebody has it off it already. */
+    public void sentBack(UUID original) {
+        if (entries.values().removeIf(e -> e.pet && e.claimant == null && e.contents.hasUUID("UUID") && e.contents.getUUID("UUID").equals(original))) changed();
+    }
     public boolean releaseFinalePet(UUID id) { Entry entry = entries.get(id); if (entry == null || !entry.pet) return false; entries.remove(id); changed(); return true; }
 
     public List<Entry> all() { return List.copyOf(entries.values()); }

@@ -10,7 +10,7 @@ The opening deliberately does **not** put an impossible doorway in the player's 
 
 Old 0.3.0 player data containing the stage name `door_placed` migrates to `HILLARY_ARRIVED`. The obsolete entrance-door NBT in old saves is ignored.
 
-World-level `OpeningWorldData` (`the_oldest_house_opening.dat`) now stores only the player's Navidson photograph metadata. The old entrance-door and cross-dimension Hillary-return records are intentionally no longer loaded or saved.
+World-level `OpeningWorldData` (`the_oldest_house_opening.dat`) stores the player's Navidson photograph metadata and, since 0.4.826, whose Hillary was killed before they had been inside. The old entrance-door and cross-dimension Hillary-return records are intentionally no longer loaded or saved.
 
 ## Home
 
@@ -22,6 +22,7 @@ The House comes only to a home: a bed of the reader's own, outside every distric
 - A player becomes **eligible** when they have a home, `nightsSlept >= minNightsSlept` (2) and `minDaysSinceJoin` (3) days have passed since they first joined.
 - A **morning** is Overworld day time in `[0, 1000)`. It is handled once per player per day, and only while the player is in the Overworld with their home bed's area loaded. A player who is away, in another dimension or offline gets the step on the first morning they are home.
 - The letter comes on the first morning after eligibility. Hillary arrives the next morning and spends a day at home. The House’s site search starts on the following morning; failed searches retry without delaying the letter or Hillary.
+- Once the House has come down, nothing is sent from it any more: a reader whose letter or Hillary had not come yet gets neither (0.4.826).
 - The opening sequence is the only automatic path that causes The Oldest House to appear. The older hidden settlement-night / appearance-roll system is retired.
 - **Perceived House age does not advance until somebody has actually entered the manor.** Ignoring the letter or Hillary can therefore never reveal the impossible threshold off-screen.
 
@@ -65,6 +66,8 @@ Hillary is now the physical invitation to visit the neighbors:
 - if she was tamed, her vanilla follow-owner behavior is temporarily suppressed while she leads, then restored when she reaches the manor;
 - she reaches the safe doorstep and remains standing, ready to accompany the player. A normal sit command tells her to stay;
 - at a threshold, the real nearby standing Hillary transfers with her player, retaining UUID, owner, health and attachments. She also accompanies internal doors and folds.
+
+**If she is killed** before her player has been inside the manor, she is on the doorstep again the next morning they are home (0.4.826): they have nothing else to find the House by. A Hillary who was tame when she died is with the Mother until then, and leaves her shelf when she comes back, so there is never more than one. Once they have been inside she is a dog like any other.
 
 There is no custom entrance door in the player's wall, no freestanding fallback door, and no block replacement in the player's home.
 

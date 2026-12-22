@@ -33,6 +33,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
@@ -398,6 +399,16 @@ public final class Hillary {
         Greeting greeting = GREETINGS.remove(wolf.getUUID());
         if (greeting != null && greeting.noticed) {
             wolf.setIsInterested(false);
+        }
+    }
+
+    /**
+     * 0.4.826: killed before her reader has been inside, she is on their doorstep again the next morning ({@link OpeningSequence}):
+     * they have nothing else to find the House by. It is kept by reader, who may be anywhere when it happens.
+     */
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof Wolf wolf && wolf.level() instanceof ServerLevel level && tagOf(wolf) != null && guiding(wolf)) {
+            OpeningWorldData.get(level.getServer()).hillaryLost(tagOf(wolf).recipient(), wolf.getUUID());
         }
     }
 

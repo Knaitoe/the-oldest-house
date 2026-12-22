@@ -6,6 +6,7 @@ import io.github.knaitoe.theoldesthouse.house.HouseDays;
 import io.github.knaitoe.theoldesthouse.house.HouseLayout;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseSpawnManager;
+import io.github.knaitoe.theoldesthouse.labyrinth.MotherCollection;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -60,6 +61,7 @@ public final class OpeningSequence {
         bus.addListener(EventPriority.LOWEST, OpeningSequence::onRightClickBlock);
         bus.addListener(OpeningSequence::onServerStopped);
         bus.addListener(Hillary::onEntityInteract);
+        bus.addListener(EventPriority.LOWEST, Hillary::onDeath);
         bus.addListener(Hillary::onEntityTick);
     }
 
@@ -189,7 +191,8 @@ public final class OpeningSequence {
      */
     public static void checkMorning(ServerPlayer player, OpeningPlayerState state, long day) {
         ServerLevel overworld = player.server.overworld();
-        if (player.serverLevel() != overworld) {
+        // 0.4.826: nothing is sent for a House that has come down: nobody lives next door.
+        if (player.serverLevel() != overworld || HouseSavedData.get(player.server).isCollapsed()) {
             return;
         }
         Optional<BlockPos> bed = HomeBed.of(player);
@@ -225,6 +228,9 @@ public final class OpeningSequence {
                 }
             }
             default -> {
+                if (!state.enteredHouse() && OpeningWorldData.get(player.server).isHillaryLost(player.getUUID(), state.hillaryUuid())) {
+                    sendHillaryAgain(player, state);
+                }
                 // Saves from before the House waited for a site: the letter
                 // and Hillary came, but the House never did. Keep trying.
                 if (state.houseDue(day) && !state.enteredHouse()) {
@@ -348,6 +354,20 @@ public final class OpeningSequence {
         state.markHillaryArrived(currentDay(player.server));
     }
 
+    /** 0.4.826: she was killed before her reader had been inside. With no room for her on the doorstep, the next morning tries again. */
+    private static void sendHillaryAgain(ServerPlayer player, OpeningPlayerState state) {
+        UUID dead = state.hillaryUuid();
+        BlockPos spot = respawnHillary(player);
+        if (spot == null) {
+            return;
+        }
+        OpeningWorldData.get(player.server).forgetLostHillary(player.getUUID());
+        // Tame when she died, she went to the Mother, who keeps what nobody comes back for. There is only one of her.
+        MotherCollection.get(player.server).sentBack(dead);
+        TheOldestHouse.LOGGER.info("Hillary is on {}'s doorstep again at {}: something killed her before they had been inside.",
+                player.getGameProfile().getName(), spot);
+    }
+
     // ------------------------------------------------------------------
     // Testing
 
@@ -362,6 +382,9 @@ public final class OpeningSequence {
         }
         OpeningPlayerState state = state(player);
         long day = currentDay(player.server);
+        if (HouseSavedData.get(player.server).isCollapsed()) {
+            return "the House has come down; nothing more is sent from it";
+        }
         switch (state.stage()) {
             case NONE, ELIGIBLE -> {
                 if (NavidsonPhoto.isRunning(player.getUUID())) {
@@ -415,6 +438,9 @@ public final class OpeningSequence {
     public static String describeProgress(ServerPlayer player) {
         OpeningPlayerState state = state(player);
         String name = player.getGameProfile().getName() + "'s opening: ";
+        if (HouseSavedData.get(player.server).isCollapsed() && !state.enteredHouse()) {
+            return name + state.stage().name().toLowerCase(java.util.Locale.ROOT) + ". The House has come down; nothing more is sent from it.";
+        }
         if (state.houseDue(currentDay(player.server)) && !state.enteredHouse()
                 && !HouseSavedData.get(player.server).isSpawned()) {
             return name + state.stage().name().toLowerCase(java.util.Locale.ROOT) + ", but the House has not appeared: "
@@ -434,6 +460,8 @@ public final class OpeningSequence {
             case LETTER_DELIVERED -> name + "letter delivered; Hillary arrives on the doorstep next morning.";
             case HILLARY_ARRIVED -> state.enteredHouse()
                     ? name + "complete (entered the manor)."
+                    : OpeningWorldData.get(player.server).isHillaryLost(player.getUUID(), state.hillaryUuid())
+                    ? name + "Hillary is dead; she is on the doorstep again next morning."
                     : !HouseSavedData.get(player.server).isSpawned()
                     ? name + "Hillary is spending the day at your home; the House appears next morning."
                     : name + (hillaryGreeted(player, state)

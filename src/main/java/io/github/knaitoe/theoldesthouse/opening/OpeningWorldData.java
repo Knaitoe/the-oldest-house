@@ -43,6 +43,8 @@ public final class OpeningWorldData extends SavedData {
             new Factory<>(OpeningWorldData::new, OpeningWorldData::load);
 
     private final Map<UUID, PhotoRecord> photos = new HashMap<>();
+    /** 0.4.826: by reader, the Hillary who was killed before they had been inside, until the next one is on their doorstep. */
+    private final Map<UUID, UUID> lostHillaries = new HashMap<>();
 
     public OpeningWorldData() {
     }
@@ -75,6 +77,13 @@ public final class OpeningWorldData extends SavedData {
                     entry.getBoolean("WindowCarved")
             ));
         }
+        ListTag lost = tag.getList("LostHillaries", Tag.TAG_COMPOUND);
+        for (int i = 0; i < lost.size(); i++) {
+            CompoundTag entry = lost.getCompound(i);
+            if (entry.hasUUID("Player") && entry.hasUUID("Hillary")) {
+                data.lostHillaries.put(entry.getUUID("Player"), entry.getUUID("Hillary"));
+            }
+        }
         return data;
     }
 
@@ -99,6 +108,14 @@ public final class OpeningWorldData extends SavedData {
             photoList.add(entry);
         }
         tag.put("Photos", photoList);
+        ListTag lost = new ListTag();
+        lostHillaries.forEach((player, hillary) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putUUID("Player", player);
+            entry.putUUID("Hillary", hillary);
+            lost.add(entry);
+        });
+        tag.put("LostHillaries", lost);
         return tag;
     }
 
@@ -110,5 +127,21 @@ public final class OpeningWorldData extends SavedData {
     public void putPhoto(UUID player, PhotoRecord photo) {
         photos.put(player, photo);
         setDirty();
+    }
+
+    public void hillaryLost(UUID player, UUID hillary) {
+        lostHillaries.put(player, hillary);
+        setDirty();
+    }
+
+    /** Whether the Hillary this reader is to follow is dead. */
+    public boolean isHillaryLost(UUID player, @Nullable UUID hillary) {
+        return hillary != null && hillary.equals(lostHillaries.get(player));
+    }
+
+    public void forgetLostHillary(UUID player) {
+        if (lostHillaries.remove(player) != null) {
+            setDirty();
+        }
     }
 }
