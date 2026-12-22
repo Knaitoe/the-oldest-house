@@ -30,6 +30,7 @@ ELK_REVIEW=ROOT/'art/inventory/elk_eyes_04656.json'
 ELK_PATHS={'src/main/resources/assets/the_oldest_house/textures/entity/literary_elk'+sheet+'.png' for sheet in ('','_wounded','_carcass','_carcass_skinned')}
 GIRL_REVIEW=ROOT/'art/inventory/clap_girl_04656.json'
 STAIR_REVIEW=ROOT/'art/inventory/staircase_stone_04657.json'
+HALVED_REVIEW=ROOT/'art/inventory/halved_sheets_04826.json'
 NPC_REVIEW=ROOT/'art/inventory/npc_variety_04679.json'
 GIRL_PATH='src/main/resources/assets/the_oldest_house/textures/entity/clap_ghost_girl.png'
 GIRL_MODEL=ROOT/'art/clap_ghost_girl.model.json'
@@ -142,7 +143,15 @@ def main():
     # tools/draw_stair_well_art.py; it supersedes only its own historical hash.
     stair={r['path']:r for r in json.loads(STAIR_REVIEW.read_text())['repainted']}
     assert set(stair)=={'src/main/resources/assets/the_oldest_house/textures/block/staircase_stone.png'}
+    # 0.4.826: seven paintings on sheets of 512, which the game can halve; the same paintings, averaged down (see the record's note).
+    halved={r['path']:r for r in json.loads(HALVED_REVIEW.read_text())['resized']}
+    assert len(halved)==7 and all('/block/' in path for path in halved)
     for path,digest in review['unchanged_png_sha256'].items():
+        if path in halved:
+            row=halved[path];assert row['review_04100_sha256']==digest,('Historical review of a resized sheet changed',path)
+            raw=read(path);assert hashlib.sha256(raw).hexdigest()==row['sha256'],('A resized sheet changed since it was resized',path)
+            assert list(Image.open(BytesIO(raw)).size)==row['size'] and row['size'][0]==512,path
+            continue
         if path in props:
             row=props[path];assert row['review_04100_sha256']==digest,('Historical prop review changed',path)
             raw=read(path);assert hashlib.sha256(raw).hexdigest()==row['sha256'],('Devil\'s Rock prop changed since its redrawing',path)

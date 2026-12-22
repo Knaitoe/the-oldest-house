@@ -1,0 +1,96 @@
+{
+ "note": "0.4.826: the same seven paintings on sheets of 512. They were 1254 pixels square, or 1774 by 887, which the game cannot halve evenly for the distance, and pale lines showed between the blocks they cover. They also took two thirds of the one sheet the game keeps every block's picture on: with them at 512 that sheet needs a quarter of the graphics memory. Each is its own earlier painting averaged down, with nothing repainted; every square of the painting is still many pixels wide.",
+ "resized": [
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ghosts/materials_atlas.png",
+   "review_04100_sha256": "2f6f36488178dd6317ae39428dd98129d0f020d49914172a2c121168878e25e9",
+   "previous_size": [
+    1254,
+    1254
+   ],
+   "sha256": "05797d6f7b495c8ae124f3e0f70348ac9bdeba86ad098e5aff5274e4b4214b4d",
+   "size": [
+    512,
+    512
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ghosts/equipment_atlas.png",
+   "review_04100_sha256": "0f52d20d096f76b7cd570d2c9688b68bccece6856bc8dd2104d61cec34b0138e",
+   "previous_size": [
+    1774,
+    887
+   ],
+   "sha256": "c966c21708c81196055c0f4fe29d552632e4066d1178af34a0b438e1b7790b61",
+   "size": [
+    512,
+    256
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ghosts/meals_atlas.png",
+   "review_04100_sha256": "9c283da51d89f22757ddd55e6c82c072a529c5b7efa14e5b592e921c723f8c9a",
+   "previous_size": [
+    1774,
+    887
+   ],
+   "sha256": "63d617a660b9f9f13ce3e5348718bf6a478ba21b9d8049152de4c0f3ddcb04ff",
+   "size": [
+    512,
+    256
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/ghosts/call_sheet.png",
+   "review_04100_sha256": "5184ce671193d016afea8c56f03b9845731028c8ff30148d60253c03203ef8bc",
+   "previous_size": [
+    1254,
+    1254
+   ],
+   "sha256": "4f2c64eb8174a190590bddf6c86afb8381cd6d9073caddfd049d9e70f2ed8fba",
+   "size": [
+    512,
+    512
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nightclub_wall.png",
+   "review_04100_sha256": "6c87575c46b8a345887ac77a555f65165ecc069a723ad6622f39d4eadb1e892b",
+   "previous_size": [
+    1254,
+    1254
+   ],
+   "sha256": "d26bcb5d90ff11daa1977a46e13cfcb401048a733d8598a1b6ec4b6406a29b18",
+   "size": [
+    512,
+    512
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nightclub_floor.png",
+   "review_04100_sha256": "815b3c0b072209e5c13909ac278a07434e700c5f375d3fba7a96ed90e22d8487",
+   "previous_size": [
+    1254,
+    1254
+   ],
+   "sha256": "ade45edbe76a26c338d41684ef839262b3ac255ec28372e6ae9bfa03a04a4eb5",
+   "size": [
+    512,
+    512
+   ]
+  },
+  {
+   "path": "src/main/resources/assets/the_oldest_house/textures/block/nightclub_speaker.png",
+   "review_04100_sha256": "d9286e6ab66db9696bfeb5ae58553b837a655a9944c03fb9d75d11ece97eb0c4",
+   "previous_size": [
+    1254,
+    1254
+   ],
+   "sha256": "e62c46d0d45554e546355200339b961a35aaecfa55f31a66e692f07d02ff5534",
+   "size": [
+    512,
+    512
+   ]
+  }
+ ]
+}
