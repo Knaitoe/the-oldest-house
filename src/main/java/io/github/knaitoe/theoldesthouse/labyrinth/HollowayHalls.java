@@ -204,10 +204,12 @@ public final class HollowayHalls {
     /** Public for tests: what he would tell this reader in this corridor. */
     public static List<String> warnings(ServerPlayer p,LabyrinthPlace place,LabyrinthData data){
         var out=new ArrayList<String>();
-        Map<String,List<HallWalkers.Danger>> by=new LinkedHashMap<>();
+        // By which way they are, and what is behind them. 0.4.826: doors the same way with different things behind them are a line each.
+        Map<String,Map<HallWalkers.Danger,Integer>> by=new LinkedHashMap<>();
         for(var door:LabyrinthDealer.dealtDoors(data,place)){var d=HallWalkers.danger(HallWalkers.dealt(data,p.getUUID(),door));if(d==null)continue;
-            by.computeIfAbsent(where(p,door.lower),k->new ArrayList<>()).add(d);}
-        for(var e:by.entrySet())out.add(HollowayHallTexts.door(e.getKey(),e.getValue().size()>1,e.getValue().get(0)));
+            by.computeIfAbsent(where(p,door.lower),k->new LinkedHashMap<>()).merge(d,1,Integer::sum);}
+        for(var way:by.entrySet()){boolean first=true;
+            for(var d:way.getValue().entrySet()){boolean several=d.getValue()>1;out.add(first?HollowayHallTexts.door(way.getKey(),several,d.getKey()):HollowayHallTexts.other(way.getKey(),several,d.getKey()));first=false;}}
         if(MotherCollection.get(p.server).debt(p.getUUID())!=null)out.add(HollowayHallTexts.FOLLOWED);
         var truant=Truant.record(p.server,p.getUUID());
         if(truant.getInt("HarmAt")>0)out.add(HollowayHallTexts.LAMP_MAN_HURT);

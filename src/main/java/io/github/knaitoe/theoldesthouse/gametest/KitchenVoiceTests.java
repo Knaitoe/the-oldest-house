@@ -81,9 +81,12 @@ public final class KitchenVoiceTests {
         h.assertTrue(KitchenVisitors.known(KitchenVisitors.TENANT,new CompoundTag(),true,new CompoundTag())!=null,"the tenant knows who carried their things down");
         h.assertTrue(KitchenVisitors.known(KitchenVisitors.TENANT,new CompoundTag(),false,new CompoundTag())==null,"and not one who did not");
         var met=new CompoundTag();met.putInt("Meetings",2);
-        var hurt=met.copy();hurt.putString("Harm","shove");
-        var j1=KitchenVisitors.known(KitchenVisitors.JOHNNY,new CompoundTag(),false,met);var j2=KitchenVisitors.known(KitchenVisitors.JOHNNY,new CompoundTag(),false,hurt);
-        h.assertTrue(j1!=null&&j2!=null&&!j1.equals(j2),"Johnny knows a reader from his hall, and one who hurt him there otherwise: "+j1+" / "+j2);
+        // 0.4.826: Struck is a blow the reader gave him, Harm is something he did to them (Truant.harm).
+        var struck=met.copy();struck.putInt("Struck",1);var harmed=met.copy();harmed.putString("Harm","shove");
+        var j1=KitchenVisitors.known(KitchenVisitors.JOHNNY,new CompoundTag(),false,met);var j2=KitchenVisitors.known(KitchenVisitors.JOHNNY,new CompoundTag(),false,struck);var j3=KitchenVisitors.known(KitchenVisitors.JOHNNY,new CompoundTag(),false,harmed);
+        h.assertTrue(j1!=null&&j1.contains("We've met"),"Johnny knows a reader from his hall: "+j1);
+        h.assertTrue(j2!=null&&j2.contains("You hurt me"),"one who struck him there is told of it: "+j2);
+        h.assertTrue(j3!=null&&!j3.contains("You hurt me")&&!j3.equals(j1),"and one he did harm to there, who never touched him, is not: "+j3);
         var vm=new CompoundTag();
         h.assertTrue(KitchenVisitors.opening(KitchenVisitors.HOLLOWAY,vm,holloway).equals(holloway),"said the first time they talk");
         h.assertTrue(!KitchenVisitors.opening(KitchenVisitors.HOLLOWAY,vm,holloway).equals(holloway),"and only once");

@@ -108,7 +108,7 @@ public final class TruantTexts {
                          "\"I went round and round {place}. I never found the end.\"",
                          "\"I didn't go into the last room in {place}. I didn't want to.\""},
             "You've been round the wheel. You were small in there, weren't you. It wears off.",""));
-        m.put("masque",new Person("The seven rooms. The coloured ones, and the black one.",
+        m.put("masque",new Person("The seven rooms. The colored ones, and the black one.",
             new Follow("Did you go all the way to the black room?",
                 new String[]{"I did.","I turned back.","Someone else did."},
                 new String[]{"Then you know what was in it. Don't tell me.","Good. Turning back's not talked about enough.",

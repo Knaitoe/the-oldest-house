@@ -357,6 +357,7 @@ public final class HallWalkerTests {
     @AfterBatch(batch="hall_walkers_newer_cover") public static void done12(ServerLevel l){close();}
     @AfterBatch(batch="hall_walkers_told") public static void done13(ServerLevel l){Talk.clearAll();Truant.apart();close();}
     @AfterBatch(batch="hall_walkers_told_again") public static void done14(ServerLevel l){Talk.clearAll();Truant.apart();close();}
+    @AfterBatch(batch="hall_walkers_warnings") public static void done15(ServerLevel l){close();}
     /** Johnny, met by this reader in the turn named. */
     private static LiteraryActor johnny(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p,HallWalkers.Mode mode){
         HallWalkers.force=true;HallWalkers.forceWho=Who.TRUANT;HallWalkers.forceMode=mode;HallWalkers.onArrive(p,HALL);
@@ -498,5 +499,25 @@ public final class HallWalkerTests {
             h.assertTrue(heard.stream().anyMatch(l->l.contains("I stood in your way, last time. I won't today.")),"he owns to having stood in their way: "+heard);ticks(1);
             h.assertTrue(HallWalkers.aside(HALL),"and does not do it today");
         }));
+    }
+
+    /** 0.4.826: two doors the same way with different things behind them are two warnings; with the same thing, one that speaks of both. */
+    @GameTest(template="empty",batch="hall_walkers_warnings",timeoutTicks=200)
+    public static void everyDangerTheSameWayIsWarnedOf(GameTestHelper h){
+        var f=fixture(h);var hall=LabyrinthPlace.CROSS_HALL;var b=f.base(hall);LabyrinthBuilder.registerDoors(f.data(),hall,b);
+        var p=NativeTestPlayers.survival(h,"hall_ways");f.players.add(p);p.teleportTo(f.in,b.getX()-.9,b.getY(),b.getZ()-.3,180,0);
+        LabyrinthData.Door west=null,east=null,far=null;
+        for(var spec:hall.doors()){var d=f.data().door(hall.doorId(spec));if(d==null||!LabyrinthData.DEALT.equals(d.destination))continue;int x=d.lower.getX()-b.getX();if(x<0)west=d;else if(x>0)east=d;else far=d;}
+        h.assertTrue(west!=null&&east!=null&&far!=null,"the hall has a door to the left, one to the right and one at its end");
+        var fire=LabyrinthPlace.FIRE_DOORS;h.assertTrue(HallWalkers.danger(fire)==Danger.FIRE,"behind one of them is a hall of fire doors");
+        f.data().deal(p.getUUID(),east,LabyrinthPlace.GRAY_CORRIDOR.id(),false);f.data().deal(p.getUUID(),west,LabyrinthPlace.FLOODED_PASSAGE.id(),false);f.data().deal(p.getUUID(),far,fire.id(),false);
+        // From the mouth of the hall both the left door and the far one are ahead.
+        var two=HollowayHalls.warnings(p,hall,f.data()).stream().filter(l->l.contains("ahead of you")).toList();
+        h.assertTrue(two.stream().anyMatch(l->l.contains("Water"))&&two.stream().anyMatch(l->l.contains("shut on their own")),"both what is behind the one and what is behind the other: "+two);
+        h.assertTrue(two.size()==2&&two.stream().noneMatch(l->l.startsWith("Not the doors")),"one line for each: "+two);
+        f.data().deal(p.getUUID(),far,LabyrinthPlace.FLOODED_PASSAGE.id(),false);
+        var one=HollowayHalls.warnings(p,hall,f.data()).stream().filter(l->l.contains("ahead of you")).toList();
+        h.assertTrue(one.size()==1&&one.get(0).startsWith("Not the doors ahead of you.")&&!one.get(0).contains("behind it"),"two doors with the same behind them are one line, and it speaks of both: "+one);
+        close();h.succeed();
     }
 }

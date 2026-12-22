@@ -47,10 +47,12 @@ public final class HollowayHallTexts {
     private static final String[] COUNTS={"Four. Five. ...Four.","Six doors. There were six.","Sixteen. Wait. Start again.","That's two. That's two.","Same as yesterday. Same as yesterday."};
     static String count(int n){return COUNTS[Math.floorMod(n,COUNTS.length)];}
     /** One door, or several the same way, by what is behind it. */
-    public static String door(String where,boolean several,HallWalkers.Danger d){
-        String which=several?"Not the doors "+where+".":"Not the door "+where+".";
-        String why=switch(d){
-            case WATER->"Water behind it. It came up to my chest last time, and I'm taller than you.";
+    public static String door(String where,boolean several,HallWalkers.Danger d){return (several?"Not the doors ":"Not the door ")+where+". "+why(several,d);}
+    /** 0.4.826: another the same way as the last he named, with something else behind it. */
+    public static String other(String where,boolean several,HallWalkers.Danger d){return (several?"Not the others ":"Not the other door ")+where+", either. "+why(several,d);}
+    private static String why(boolean several,HallWalkers.Danger d){
+        return switch(d){
+            case WATER->"Water behind "+(several?"them":"it")+". It came up to my chest last time, and I'm taller than you.";
             case FLOOR->"The floor's been taken up in there. Count your steps.";
             case CEILING->"The ceiling's coming down in there. Not all at once. That's worse.";
             case STEAM->"Pipes in there. Listen before they go.";
@@ -60,6 +62,5 @@ public final class HollowayHallTexts {
             case WEATHER->"Weather in there. Indoors. Don't stand in the open.";
             case COUNT->"Something in there works on a count. I counted it. Count it yourself.";
         };
-        return which+" "+why;
     }
 }

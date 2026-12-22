@@ -171,7 +171,7 @@ public final class KitchenVisitors {
                 List.of("You always feed me. I don't know what I've done to deserve it.","If I had a kitchen I'd have you round. I'd do it properly."),
                 "We had a table like this. Four chairs, one that wobbled. I always sat on that one, so nobody else had to.")),
         new Visitor(TRAVELLER,new Palate(EnumSet.of(Texture.SOFT,Texture.CREAMY),EnumSet.of(Seasoning.SALTY,Seasoning.EARTHY),EnumSet.of(Cook.THROUGH,Cook.WELL_DONE),EnumSet.noneOf(Texture.class),EnumSet.of(Seasoning.BITTER,Seasoning.MUDDLED),EnumSet.of(Cook.UNDERDONE)),
-            new Voice("The traveller","Someone passing through",
+            new Voice("The traveler","Someone passing through",
                 List.of("Is this the kitchen? Everyone says there's a kitchen.","Oh, it's the kitchen again. Good. I thought I'd lost it.",
                         "Is anyone sitting here? I'll move if they are."),
                 List.of("I found it again. And you. Last time you made %s.","You made %s last time. I've been looking for this room ever since."),
@@ -517,13 +517,15 @@ public final class KitchenVisitors {
     }
     /**
      * 0.4.800: Holloway knows a reader who sat at his fire three times and took nothing (his camp's {@code Honest0505}); the tenant, the
-     * reader who carried their things down; Johnny, a reader he has met in his hall, and one who hurt him there otherwise. Public for tests.
+     * reader who carried their things down; Johnny, a reader he has met in his hall. 0.4.826: one he did harm to (the record's Harm), he
+     * owns to it; one who struck him (Struck), he remembers that. Public for tests.
      */
     public static @Nullable String known(int phase,CompoundTag camp,boolean carried,CompoundTag truant){
         return switch(phase){
             case HOLLOWAY->camp.getBoolean("Honest0505")?"You came to my fire three times and never put a hand in the barrel. Sit where I can see you. I mean that kindly.":null;
             case TENANT->carried?"You're the one who carried my things down. Every box. I never said thank you. Thank you.":null;
-            case JOHNNY->!truant.getString("Harm").isEmpty()?"You hurt me, down in the hall. I'm not going to make a thing of it. I remember, that's all."
+            case JOHNNY->!truant.getString("Harm").isEmpty()?"I wasn't good to you, down there. I haven't forgotten it. I'm better company up here."
+                :truant.getInt("Struck")>0?"You hurt me, down in the hall. I'm not going to make a thing of it. I remember, that's all."
                 :truant.getInt("Meetings")>0?"We've met. Down in the hall. I'm better company up here.":null;
             default->null;
         };
