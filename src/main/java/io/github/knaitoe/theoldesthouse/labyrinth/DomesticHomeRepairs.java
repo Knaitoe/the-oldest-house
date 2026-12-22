@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
@@ -24,7 +25,7 @@ public final class DomesticHomeRepairs {
         var d=LabyrinthData.get(l.getServer());var state=d.state(STATE);String key=DomesticLives.key(b,home);
         if(state.getBoolean(key)||!d.state(DomesticLives.STATE).getBoolean(key))return false;
         var area=DomesticLives.workArea(b,home);
-        for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++)if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
+        for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
         if(l.players().stream().anyMatch(p->area.inflate(16).intersects(p.getCamera().getBoundingBox()))||!l.getEntitiesOfClass(LivingEntity.class,area,e->e.isAlive()).isEmpty())return false;
         var old=new HashMap<BlockPos,BlockState>();for(var e:legacyPlan(home))old.put(e.at(),e.next());
         var retained=DomesticLives0133.HOMES.stream().filter(h->h.id().equals(home.id())).findFirst().orElseThrow();var plan=DomesticLives0133.plan(retained);int cursor=state.getInt(key+":cursor"),visits=0;long deadline=System.nanoTime()+3_000_000;

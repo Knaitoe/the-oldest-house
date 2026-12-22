@@ -418,7 +418,7 @@ public final class LabyrinthBuilder {
         if (level == null || base == null) {
             return true;
         }
-        if (!chunksReady(level, place, base)) {
+        if (!chunksReady(level, place)) {
             if (!synchronous) return false;
             for (ChunkPos chunk : preparationChunks) level.getChunk(chunk.x, chunk.z);
         }
@@ -436,20 +436,26 @@ public final class LabyrinthBuilder {
         return !NovelRooms.outside(place) && !NovelVignettes.isNovel(place) && !LabyrinthMaze.isMaze(place);
     }
 
-    private static boolean chunksReady(ServerLevel level, LabyrinthPlace place, BlockPos base) {
-        // 0.4.521: an outdoor place's built parts (OutdoorRelocation.parts: Bike night's town and its fold's far side, not between).
+    /**
+     * The ground a place is built on, as boxes of west, east, north and south: all of it is asked for, and has come, before a block of
+     * it is written. An outdoor place's is {@link OutdoorRelocation#ground}, an indoor one's its slot.
+     */
+    public static java.util.List<int[]> ground(BlockPos origin, LabyrinthPlace place) {
         java.util.List<int[]> boxes = new java.util.ArrayList<>();
         if (NovelRooms.outside(place)) {
-            for (AABB box : OutdoorRelocation.parts(base, place))
+            for (AABB box : OutdoorRelocation.ground(LabyrinthPlaces.base(origin, place), place))
                 boxes.add(new int[]{(int) Math.floor(box.minX), (int) Math.ceil(box.maxX), (int) Math.floor(box.minZ), (int) Math.ceil(box.maxZ)});
         } else {
-            BoundingBox slot = LabyrinthPlaces.slotBounds(pendingOrigin, place);
-            if (slot == null) return true;
-            boxes.add(new int[]{slot.minX(), slot.maxX(), slot.minZ(), slot.maxZ()});
+            BoundingBox slot = LabyrinthPlaces.slotBounds(origin, place);
+            if (slot != null) boxes.add(new int[]{slot.minX(), slot.maxX(), slot.minZ(), slot.maxZ()});
         }
+        return boxes;
+    }
+
+    private static boolean chunksReady(ServerLevel level, LabyrinthPlace place) {
         if (preparationLevel == null) preparationLevel = level;
         boolean ready = true;
-        for (int[] box : boxes) {
+        for (int[] box : ground(pendingOrigin, place)) {
             for (int x = box[0] >> 4; x <= box[1] >> 4; x++) {
                 for (int z = box[2] >> 4; z <= box[3] >> 4; z++) {
                     ChunkPos chunk = new ChunkPos(x, z);

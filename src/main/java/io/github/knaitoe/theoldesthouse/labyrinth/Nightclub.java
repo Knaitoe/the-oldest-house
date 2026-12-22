@@ -52,7 +52,7 @@ public final class Nightclub {
     private static void lights(ServerLevel l,BlockPos b,boolean fresh){
         var d=LabyrinthData.get(l.getServer());var state=d.state(STATE);String key="Lights_"+b.asLong();if(!fresh&&state.getBoolean(key))return;
         if(!fresh){
-            if(!l.hasChunkAt(b.offset(-14,7,-39))||!l.hasChunkAt(b.offset(14,7,-12))||!l.getBlockState(b.offset(MIXER)).is(NightclubRegistry.BLOCK.get()))return;
+            if(!Chunks.column(l,b.offset(-14,7,-39))||!Chunks.column(l,b.offset(14,7,-12))||!l.getBlockState(b.offset(MIXER)).is(NightclubRegistry.BLOCK.get()))return;
             if(l.players().stream().anyMatch(p->p.isAlive()&&!p.isSpectator()&&bounds(b).contains(p.position())))return;
         }
         int colour=0;
@@ -74,7 +74,7 @@ public final class Nightclub {
     /** Add only to expected vacant fixtures; preserve the old sign and every player edit. */
     private static void finish(ServerLevel l,BlockPos b){
         var d=LabyrinthData.get(l.getServer());var state=d.state(STATE);String key="Finish0490_"+b.asLong();if(state.getBoolean(key))return;
-        var area=bounds(b);for(int x=(b.getX()-16)>>4;x<=(b.getX()+16)>>4;x++)for(int z=(b.getZ()-49)>>4;z<=b.getZ()>>4;z++)if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return;
+        var area=bounds(b);for(int x=(b.getX()-16)>>4;x<=(b.getX()+16)>>4;x++)for(int z=(b.getZ()-49)>>4;z<=b.getZ()>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return;
         if(l.players().stream().anyMatch(p->area.inflate(32).intersects(p.getCamera().getBoundingBox()))||!l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,area,e->e.isAlive()&&!(e instanceof NightclubActor)).isEmpty())return;
         for(int x:new int[]{-2,2}){var at=b.offset(x,5,-45);if(l.getBlockState(at).isAir()&&l.getBlockEntity(at)==null)prop(l,b,x,5,-45,NightclubBlock.Kind.DJ_LIGHT,Direction.NORTH);}
         // 0.4.240 (owner: "obvious error here"): the club has one EXIT sign over its door, the one it is built with; this pass no
@@ -98,7 +98,7 @@ public final class Nightclub {
     public static void ensureCast(ServerLevel l,BlockPos b){
         var d=LabyrinthData.get(l.getServer());var state=d.state(STATE);String origin=Long.toString(b.asLong());var cast=state.getCompound(origin);
         for(int i=0;i<=DANCERS;i++){
-            String key="Actor"+i;if(cast.hasUUID(key))continue;var at=NightclubActor.home(b,i);var chunk=new ChunkPos(BlockPos.containing(at));if(!l.hasChunkAt(BlockPos.containing(at))||!l.areEntitiesLoaded(chunk.toLong()))continue;
+            String key="Actor"+i;if(cast.hasUUID(key))continue;var at=NightclubActor.home(b,i);var chunk=new ChunkPos(BlockPos.containing(at));if(!Chunks.column(l,BlockPos.containing(at))||!l.areEntitiesLoaded(chunk.toLong()))continue;
             var a=NightclubRegistry.ACTOR.get().create(l);if(a==null)continue;a.bind(b,i);a.moveTo(at);a.setYRot(i==DANCERS?0:i*37);
             if(l.addFreshEntity(a))cast.putUUID(key,a.getUUID());
         }

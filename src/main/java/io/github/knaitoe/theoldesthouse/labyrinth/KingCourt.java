@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -56,10 +57,10 @@ public final class KingCourt {
     static void ensure(ServerLevel l,BlockPos b,KingSleep.Sleep s){
         // A dream that has forgotten the pack came down (a restart) stands it up again.
         var guard=b.offset(0,0,KingSite.GUARD_ROW);
-        if(!s.courtFallen&&l.isLoaded(guard)&&KingCardBlock.is(l.getBlockState(guard))&&!KingCardBlock.standing(l.getBlockState(guard)))KingSite.court(l,b);
+        if(!s.courtFallen&&Chunks.here(l,guard)&&KingCardBlock.is(l.getBlockState(guard))&&!KingCardBlock.standing(l.getBlockState(guard)))KingSite.court(l,b);
         if(!s.courtFallen)for(int phase:new int[]{KING,QUEEN,HERALD}){
             var at=b.offset(spot(phase));
-            if(!l.isLoaded(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at))||find(l,b,phase)!=null)continue;
+            if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at))||find(l,b,phase)!=null)continue;
             var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)continue;
             a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,phase);
             // The herald's scroll, a sheet in his hand that he holds up to read the names from.
@@ -69,14 +70,14 @@ public final class KingCourt {
             l.addFreshEntity(a);
         }
         var tree=b.offset(KingSite.CAT_TREE);
-        if(l.isLoaded(tree)&&l.areEntitiesLoaded(ChunkPos.asLong(tree))&&find(l,b,CAT)==null){
+        if(Chunks.here(l,tree)&&l.areEntitiesLoaded(ChunkPos.asLong(tree))&&find(l,b,CAT)==null){
             var a=LiteraryRegistry.ACTOR.get().create(l);
             if(a!=null){a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,CAT);var at=KingSite.CAT_IN_TREE;a.moveTo(b.getX()+at.x,b.getY()+at.y,b.getZ()+at.z,90,0);a.setYBodyRot(90);a.setYHeadRot(90);l.addFreshEntity(a);}
         }
     }
     /** A fresh dream: the pack standing and the court in its places, the Cat in its tree. */
     static void reset(ServerLevel l,BlockPos b){
-        if(l.isLoaded(b.offset(0,0,KingSite.GUARD_ROW)))KingSite.court(l,b);
+        if(Chunks.here(l,b.offset(0,0,KingSite.GUARD_ROW)))KingSite.court(l,b);
         var cat=find(l,b,CAT);if(cat!=null){var at=KingSite.CAT_IN_TREE;cat.moveTo(b.getX()+at.x,b.getY()+at.y,b.getZ()+at.z,90,0);cat.setInvisible(false);}
     }
 

@@ -183,7 +183,7 @@ public final class HouseCorrespondence {
             var mark=marks.getCompound(i);if(!mark.hasUUID("Owner")||!reader.getUUID().equals(mark.getUUID("Owner")))continue;
             for(var level:reader.server.getAllLevels())if(level.dimension().location().toString().equals(mark.getString("Dimension"))){
                 BlockPos at=BlockPos.of(mark.getLong("Pos"));
-                if(level.hasChunkAt(at)&&level.getBlockState(at).is(mark.getBoolean("Chalk")?HouseBlocks.CHALK_MARK.get():HouseBlocks.TRAIL_LINE.get())&&level.getBlockState(at).canSurvive(level,at))count++;
+                if(Chunks.column(level,at)&&level.getBlockState(at).is(mark.getBoolean("Chalk")?HouseBlocks.CHALK_MARK.get():HouseBlocks.TRAIL_LINE.get())&&level.getBlockState(at).canSurvive(level,at))count++;
                 break;
             }
             if(count>=2)return count;

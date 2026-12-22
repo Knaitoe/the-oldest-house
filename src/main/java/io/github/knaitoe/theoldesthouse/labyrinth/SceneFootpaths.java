@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +19,7 @@ public final class SceneFootpaths {
     public static void face(LivingEntity body,Vec3 target,float limit){
         var d=target.subtract(body.position());if(d.horizontalDistanceSqr()<.0001)return;float wanted=(float)Math.toDegrees(Math.atan2(-d.x,d.z));float yaw=net.minecraft.util.Mth.approachDegrees(body.getYRot(),wanted,limit);body.setYRot(yaw);body.setYHeadRot(yaw);body.yBodyRot=yaw;
     }
-    private static boolean loaded(LivingEntity body,Vec3 at){var p=BlockPos.containing(at);return body.level().hasChunkAt(p)&&(!(body.level() instanceof ServerLevel l)||l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(p.getX()>>4,p.getZ()>>4)));}
+    private static boolean loaded(LivingEntity body,Vec3 at){var p=BlockPos.containing(at);return Chunks.column(body.level(),p)&&(!(body.level() instanceof ServerLevel l)||l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(p.getX()>>4,p.getZ()>>4)));}
     private static AABB box(LivingEntity body,double x,double y,double z){double half=body.getBbWidth()*.5+.001;return new AABB(x-half,y+.002,z-half,x+half,y+body.getBbHeight(),z+half);}
     /** Real support can rise over the fallen rail or carpet; an open ditch is never a floor. */
     private static Vec3 feet(LivingEntity body,double x,double y,double z){

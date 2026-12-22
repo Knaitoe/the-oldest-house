@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -139,7 +140,7 @@ public final class LowryGannett {
             case COOKING->{
                 if(a!=null)LowryPeople.hold(a,LowryPeople.COOK);
                 long t=r.now-m.at;var at=r.base.offset(BIN);
-                if(l.isLoaded(at)){
+                if(Chunks.here(l,at)){
                     if(t%4==0)l.sendParticles(ParticleTypes.SMOKE,at.getX()+.5,at.getY()+1.05,at.getZ()+.5,2,.15,.05,.15,.01);
                     if(t%30==0)l.playSound(null,at,SoundEvents.CAMPFIRE_CRACKLE,SoundSource.BLOCKS,1F,1F);
                 }

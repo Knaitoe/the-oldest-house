@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,8 +62,8 @@ public final class TheListGin{
     public static Vec3 chamber(BlockPos b){return Vec3.atBottomCenterOf(b.offset(PRESS));}
     public static Vec3 front(BlockPos b){return Vec3.atBottomCenterOf(b.offset(PRESS.north()));}
     /** The chamber opened for one shoved in, and shut again: the press's lower half as it was built. */
-    static void open(ServerLevel l,BlockPos b){var at=b.offset(PRESS);if(l.isLoaded(at))l.setBlock(at,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);}
-    public static void shut(ServerLevel l,BlockPos b){var at=b.offset(PRESS);if(l.isLoaded(at))l.setBlock(at,TheListBlock.of(TheListBlock.Kind.GIN,net.minecraft.core.Direction.NORTH,4),3);}
+    static void open(ServerLevel l,BlockPos b){var at=b.offset(PRESS);if(Chunks.here(l,at))l.setBlock(at,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);}
+    public static void shut(ServerLevel l,BlockPos b){var at=b.offset(PRESS);if(Chunks.here(l,at))l.setBlock(at,TheListBlock.of(TheListBlock.Kind.GIN,net.minecraft.core.Direction.NORTH,4),3);}
 
     /** A hand or a blow on the gin: the switch for anyone; an auger cell or the press, the hunt's first. False for a look. */
     public static boolean hand(ServerPlayer p,BlockPos b,BlockPos rel){

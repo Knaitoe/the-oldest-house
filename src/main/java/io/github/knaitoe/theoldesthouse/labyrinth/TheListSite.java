@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.labyrinth.TheListBlock.Kind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -512,16 +513,16 @@ public final class TheListSite {
      */
     /** 0.4.714, the fryer as it was built: off, the oil cold and clean. Only where its ground is loaded. */
     static void fryer(ServerLevel l,BlockPos b){
-        if(l.isLoaded(b.offset(TheListFryer.AT)))set(l,b,TheListFryer.AT,fit(Kind.FRYER,TheListFryer.FACING,TheListFryer.OFF));
+        if(Chunks.here(l,b.offset(TheListFryer.AT)))set(l,b,TheListFryer.AT,fit(Kind.FRYER,TheListFryer.FACING,TheListFryer.OFF));
     }
     static void line(ServerLevel l,BlockPos b){
         for(int z=TheListLine.N;z<=TheListLine.S;z++){
             var rel=new BlockPos(TheListLine.X,0,z);
             int stage=z==TheListLine.N?TheListLine.CAP:z==TheListLine.S?TheListLine.ELBOW:TheListLine.riserAt(rel)>=0?TheListLine.RISER:TheListLine.PIPE;
-            if(l.isLoaded(b.offset(rel)))set(l,b,rel,fit(Kind.LINE,Direction.NORTH,stage));
+            if(Chunks.here(l,b.offset(rel)))set(l,b,rel,fit(Kind.LINE,Direction.NORTH,stage));
         }
-        if(l.isLoaded(b.offset(TheListLine.HOSE)))set(l,b,TheListLine.HOSE,fit(Kind.LINE,Direction.EAST,TheListLine.HOSE_RUN));
-        if(l.isLoaded(b.offset(TheListLine.VALVE)))set(l,b,TheListLine.VALVE,fit(Kind.LINE,Direction.NORTH,TheListLine.SHUT));
+        if(Chunks.here(l,b.offset(TheListLine.HOSE)))set(l,b,TheListLine.HOSE,fit(Kind.LINE,Direction.EAST,TheListLine.HOSE_RUN));
+        if(Chunks.here(l,b.offset(TheListLine.VALVE)))set(l,b,TheListLine.VALVE,fit(Kind.LINE,Direction.NORTH,TheListLine.SHUT));
     }
     /** Whether a cell inside the stadium is on the track, inside it, or out past it: its distance from the line down the infield's
      * middle, between the two centres of the track's turns. The track is the ring from just over 19 out to 21. */

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -307,7 +308,7 @@ public final class WaxShift {
     public static void forget(ServerLevel l,BlockPos b){reset(l,b);}
     static void reset(ServerLevel l,BlockPos b){
         var n=NIGHTS.remove(b.asLong());if(n==null)return;
-        if(l.isLoaded(b.offset(WaxSite.CLOCK))){
+        if(Chunks.here(l,b.offset(WaxSite.CLOCK))){
             screens(l,b,1);
             var at=b.offset(WaxSite.CLOCK);var st=l.getBlockState(at);if(WaxBlock.is(st,WaxBlock.Kind.CLOCK))l.setBlock(at,st.setValue(WaxBlock.STAGE,0),Block.UPDATE_CLIENTS);
         }

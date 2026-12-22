@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -100,7 +101,7 @@ public final class LowryBox {
             r.others[c.ordinal()]=box;
         }
         for(int i=1;i<LowrySite.BOXES.size();i++){
-            var cell=r.base.offset(LowrySite.BOXES.get(i));if(!l.isLoaded(cell))continue;
+            var cell=r.base.offset(LowrySite.BOXES.get(i));if(!Chunks.here(l,cell))continue;
             var one=LowryBlock.of(LowryBlock.Kind.BOX,LowrySite.BOX_FACING.get(i),0);if(!l.getBlockState(cell).equals(one))l.setBlock(cell,one,Block.UPDATE_CLIENTS);
         }
         if(r.box==null){
@@ -108,7 +109,7 @@ public final class LowryBox {
             var left=r.stock[ASHBY_MACHINE];
             for(int i=0;i<kinds.length;i++)if(left[i]>0)r.box.addItem(lent(LowryThings.food(kinds[i],left[i]),r.id));
         }
-        var at=r.base.offset(LowrySite.BOX);if(!l.isLoaded(at))return;
+        var at=r.base.offset(LowrySite.BOX);if(!Chunks.here(l,at))return;
         var want=LowryBlock.of(LowryBlock.Kind.BOX,Direction.EAST,0);
         if(!l.getBlockState(at).equals(want))l.setBlock(at,want,Block.UPDATE_CLIENTS);
         for(var m:LowrySite.MACHINES)for(var c:new BlockPos[]{r.base.offset(m),r.base.offset(m).above()}){
@@ -208,7 +209,7 @@ public final class LowryBox {
             var spot=LowryPeople.spot(st,w);if(spot==null)continue;
             double yaw=Math.toRadians(spot.yaw());
             var at=spot.at().add(r.base.getX()-Math.sin(yaw)*.22,r.base.getY()+LAP,r.base.getZ()+Math.cos(yaw)*.22);
-            if(!l.isLoaded(BlockPos.containing(at)))continue;
+            if(!Chunks.here(l,BlockPos.containing(at)))continue;
             var d=EntityType.ITEM_DISPLAY.create(l);if(d==null)continue;
             var t=d.saveWithoutId(new CompoundTag());
             t.put("item",r.share.get(w).get(0).copyWithCount(1).save(l.registryAccess()));t.putString("item_display","fixed");
@@ -274,9 +275,9 @@ public final class LowryBox {
     /** For the next party: no box, and the machines whole. */
     static void tidy(ServerLevel l,BlockPos b){
         for(var d:l.getEntitiesOfClass(Display.ItemDisplay.class,IndianLakeRooms.bounds(b,UntilEvening.PLACE),d->d.getTags().contains(SHARE_TAG)))d.discard();
-        for(var cell:LowrySite.BOXES){var at=b.offset(cell);if(l.isLoaded(at)&&LowryBlock.is(l.getBlockState(at),LowryBlock.Kind.BOX))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
+        for(var cell:LowrySite.BOXES){var at=b.offset(cell);if(Chunks.here(l,at)&&LowryBlock.is(l.getBlockState(at),LowryBlock.Kind.BOX))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
         for(var m:LowrySite.MACHINES)for(var c:new BlockPos[]{b.offset(m),b.offset(m).above()}){
-            if(!l.isLoaded(c))continue;var s=l.getBlockState(c);if(LowryBlock.stage(s)>0)l.setBlock(c,s.setValue(LowryBlock.STAGE,0),Block.UPDATE_CLIENTS);
+            if(!Chunks.here(l,c))continue;var s=l.getBlockState(c);if(LowryBlock.stage(s)>0)l.setBlock(c,s.setValue(LowryBlock.STAGE,0),Block.UPDATE_CLIENTS);
         }
     }
     /** A hand on the box opens it, as a chest of three rows titled "The box". */

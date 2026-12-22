@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -117,11 +118,11 @@ public final class TheListCruiser{
         light(l,p.spot);p.spot=lit(l,cell)?cell:lit(l,cell.above())?cell.above():null;
     }
     static boolean lit(ServerLevel l,BlockPos cell){
-        if(!l.isLoaded(cell)||!l.getBlockState(cell).isAir())return false;
+        if(!Chunks.here(l,cell)||!l.getBlockState(cell).isAir())return false;
         l.setBlock(cell,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,14),Block.UPDATE_CLIENTS);return true;
     }
     static void light(ServerLevel l,@Nullable BlockPos cell){
-        if(cell!=null&&l.isLoaded(cell)&&l.getBlockState(cell).is(Blocks.LIGHT))l.setBlock(cell,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+        if(cell!=null&&Chunks.here(l,cell)&&l.getBlockState(cell).is(Blocks.LIGHT))l.setBlock(cell,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
     }
     static @Nullable TownCar car(ServerLevel l,BlockPos b,Patrol p){return p.car!=null&&l.getEntity(p.car) instanceof TownCar c&&c.isAlive()?c:null;}
 

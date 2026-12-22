@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
@@ -996,7 +997,7 @@ public final class MotherOfStrays {
             for (int angle = 0; angle < 360; angle += 20) {
                 double radians = Math.toRadians(angle);
                 BlockPos feet = BlockPos.containing(player.position().add(Math.cos(radians) * distance, 0, Math.sin(radians) * distance));
-                if (!level.hasChunkAt(feet)) continue;
+                if (!Chunks.column(level, feet)) continue;
                 LabyrinthPlace place = LabyrinthPlaces.placeAt(origin, feet);
                 if (place == null) continue;
                 for (int dy : new int[] {0, -1, 1}) {

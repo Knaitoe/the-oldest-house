@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.SeatEntity;
 import java.util.ArrayDeque;
 import java.util.HashSet;
@@ -130,7 +131,7 @@ public final class BikeNightGus {
     static @Nullable LiteraryActor body(ServerLevel l,BikeNight.Night n){
         var g=n.gus;if(g.id!=null&&l.getEntity(g.id) instanceof LiteraryActor a&&a.isAlive())return a;
         var home=at(n,HOME);var cell=BlockPos.containing(home);
-        if(!l.isLoaded(cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell)))return null;
+        if(!Chunks.here(l,cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell)))return null;
         var found=l.getEntitiesOfClass(LiteraryActor.class,area(n.base),BikeNightGus::is);
         if(!found.isEmpty()){for(int i=1;i<found.size();i++)found.get(i).discard();g.id=found.get(0).getUUID();return found.get(0);}
         var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
@@ -414,7 +415,7 @@ public final class BikeNightGus {
     static @Nullable PackBike bike(ServerLevel l,BikeNight.Night n,LiteraryActor a){
         var g=n.gus;if(g.bike!=null&&l.getEntity(g.bike) instanceof PackBike b&&b.isAlive())return b;
         var at=g.doing==RIDING?a.position():at(n,BIKE_AT);var cell=BlockPos.containing(at);
-        if(!l.isLoaded(cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell)))return null;
+        if(!Chunks.here(l,cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell)))return null;
         var b=BikeNightRegistry.PACK_BIKE.get().create(l);if(b==null)return null;
         b.look(PackBike.GUS);b.moveTo(at.x,at.y,at.z,g.doing==RIDING?a.getYRot():BIKE_YAW,0);
         if(!l.addFreshEntity(b))return null;

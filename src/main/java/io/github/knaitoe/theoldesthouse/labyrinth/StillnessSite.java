@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -50,7 +51,7 @@ public final class StillnessSite {
     /** A cloven print pressed into the dust, where it stood or walked; only ever in an empty cell on the hall floor. */
     public static boolean print(ServerLevel l,BlockPos b,double x,double z,float yaw){
         var at=b.offset((int)Math.floor(x),0,(int)Math.floor(z));
-        if(!l.isLoaded(at)||!l.getBlockState(at).isAir()||!l.getBlockState(at.below()).is(DarkHallRegistry.material("floor")))return false;
+        if(!Chunks.here(l,at)||!l.getBlockState(at).isAir()||!l.getBlockState(at.below()).is(DarkHallRegistry.material("floor")))return false;
         l.setBlock(at,HorrorBlock.of(HorrorBlock.Kind.HOOF,Direction.fromYRot(yaw)),F);return true;
     }
 }

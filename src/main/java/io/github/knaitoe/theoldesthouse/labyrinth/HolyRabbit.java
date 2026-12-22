@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -87,7 +88,7 @@ public final class HolyRabbit {
         double f=Math.min(1,(t+sub-35)/40D);
         var from=new Vec3(own.getDouble("TossX0491"),own.getDouble("TossY0491"),own.getDouble("TossZ0491"));
         var target=from.lerp(Vec3.atBottomCenterOf(b.offset(RABBIT)),f).add(0,2.4*f*(1-f),0);
-        if(!level.hasChunkAt(BlockPos.containing(target)))return;
+        if(!Chunks.column(level,BlockPos.containing(target)))return;
         rabbit.move(MoverType.SELF,target.subtract(rabbit.position()));rabbit.setDeltaMovement(Vec3.ZERO);
     }
 
@@ -121,7 +122,7 @@ public final class HolyRabbit {
     private static void lastHunt(ServerPlayer p,LiteraryActor father,BlockPos b,CompoundTag own,int ticks){
         int next=own.getInt("LastHuntStep0490");if(next>=LAST_HUNT.length){LiteraryMotion.stop(father);own.putBoolean("FatherGone",true);return;}
         var at=LAST_HUNT[next];var target=new Vec3(b.getX()+at[0],b.getY(),b.getZ()+at[1]);
-        if(!p.serverLevel().hasChunkAt(BlockPos.containing(target))||!p.serverLevel().areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(target).getX()>>4,BlockPos.containing(target).getZ()>>4)))return;
+        if(!Chunks.column(p.serverLevel(),BlockPos.containing(target))||!p.serverLevel().areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(target).getX()>>4,BlockPos.containing(target).getZ()>>4)))return;
         var delta=target.subtract(father.position());if(delta.lengthSqr()<.04){own.putInt("LastHuntStep0490",next+1);return;}
         LiteraryMotion.toward(father,target,ticks%30<20?.22:.035);father.setDeltaMovement(Vec3.ZERO);
     }
@@ -133,7 +134,7 @@ public final class HolyRabbit {
         if(next>=LAST_HUNT.length)return "his route is done; "+where;
         var target=BlockPos.containing(b.getX()+LAST_HUNT[next][0],b.getY(),b.getZ()+LAST_HUNT[next][1]);
         return "making for waypoint "+(next+1)+" of "+LAST_HUNT.length+" ("+LAST_HUNT[next][0]+", "+LAST_HUNT[next][1]+"), "+where
-            +"; its chunk "+(l.hasChunkAt(target)?"loaded":"not loaded")+", its entities "+(l.areEntitiesLoaded(ChunkPos.asLong(target.getX()>>4,target.getZ()>>4))?"loaded":"not loaded")
+            +"; its chunk "+(Chunks.column(l,target)?"loaded":"not loaded")+", its entities "+(l.areEntitiesLoaded(ChunkPos.asLong(target.getX()>>4,target.getZ()>>4))?"loaded":"not loaded")
             +"; his own chunk "+(l.isPositionEntityTicking(father.blockPosition())?"ticks":"does not tick");
     }
     private static void walk(LiteraryActor father,BlockPos b,CompoundTag own,int night,int ticks){
@@ -241,7 +242,7 @@ public final class HolyRabbit {
     public static boolean repairShelter(ServerLevel l,BlockPos b){
         var data=LabyrinthData.get(l.getServer());var state=data.state(SHELTER);String key=Long.toString(b.asLong());if(state.getBoolean(key))return true;
         var area=new AABB(Vec3.atLowerCornerOf(b.offset(3,0,-23)),Vec3.atLowerCornerOf(b.offset(5,3,-17)));
-        for(int x=3;x<=4;x++)for(int z=-23;z<=-18;z++){var at=b.offset(x,0,z);if(!l.hasChunkAt(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at.getX()>>4,at.getZ()>>4)))return false;}
+        for(int x=3;x<=4;x++)for(int z=-23;z<=-18;z++){var at=b.offset(x,0,z);if(!Chunks.column(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at.getX()>>4,at.getZ()>>4)))return false;}
         if(l.players().stream().anyMatch(p->area.inflate(48).intersects(p.getCamera().getBoundingBox()))||!l.getEntitiesOfClass(LivingEntity.class,area.inflate(.3),e->e.isAlive()&&!(e instanceof LiteraryActor a&&a.role()==LiteraryActor.FATHER&&a.scene().equals(PLACE.id())&&Math.abs(a.getY()-b.getY())<.1)).isEmpty())return false;
         for(int x=3;x<=4;x++)for(int y=0;y<=2;y++)for(int z=-23;z<=-18;z++){var at=b.offset(x,y,z);if(l.getBlockEntity(at)==null&&l.getBlockState(at).is(Blocks.SPRUCE_LEAVES))l.setBlock(at,Blocks.AIR.defaultBlockState(),18);}
         state.putBoolean(key,true);data.setState(SHELTER,state);return true;

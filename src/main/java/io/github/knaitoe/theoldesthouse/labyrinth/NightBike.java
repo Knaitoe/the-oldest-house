@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -205,7 +206,7 @@ public final class NightBike extends RiddenBike {
         }
     }
     private void dark(ServerLevel l){
-        if(beam!=null&&l.isLoaded(beam)&&l.getBlockState(beam).is(BikeNightRegistry.BEAM.get()))l.setBlock(beam,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+        if(beam!=null&&Chunks.here(l,beam)&&l.getBlockState(beam).is(BikeNightRegistry.BEAM.get()))l.setBlock(beam,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
         beam=null;
     }
     @Override public void remove(RemovalReason reason){if(level() instanceof ServerLevel l)dark(l);super.remove(reason);}

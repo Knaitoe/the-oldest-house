@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import net.minecraft.core.BlockPos;
@@ -114,7 +115,7 @@ public final class YardFlash {
         var b=LabyrinthPlaces.base(origin,PLACE);boolean present=false,near=false;
         for(var p:l.players()){if(!p.isSpectator()&&LabyrinthPlaces.placeAt(origin,p.blockPosition())==PLACE)present=true;if(p.position().distanceToSqr(Vec3.atLowerCornerOf(b))<64*64)near=true;}
         var s=state(l);if(!s.contains("Clock"))return;
-        boolean loaded=l.hasChunkAt(b.offset(0,0,-6))&&l.hasChunkAt(b.offset(0,0,-28));
+        boolean loaded=Chunks.column(l,b.offset(0,0,-6))&&Chunks.column(l,b.offset(0,0,-28));
         // Empty and unwatched for ten seconds, it goes back to the quiet ditch, so the next reader has the whole warning.
         if(!present){if(!near&&s.getLong("Clock")>0){int idle=s.getInt("Idle")+1;s.putInt("Idle",idle);if(idle>=RESET&&loaded)reset(l,b,s);else save(l,s);}return;}
         s.putInt("Idle",0);if(!loaded)return;tickFlood(l,b,s);save(l,s);

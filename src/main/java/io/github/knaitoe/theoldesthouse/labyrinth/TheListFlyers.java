@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.labyrinth.TheListBlock.Kind;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +36,7 @@ public final class TheListFlyers{
         int up=0;
         for(var s:spots()){
             var rel=(BlockPos)s[0];var facing=(Direction)s[1];var at=b.offset(rel);
-            if(!l.isLoaded(at))continue;
+            if(!Chunks.here(l,at))continue;
             var here=l.getBlockState(at);
             if(TheListBlock.is(here,Kind.POSTER)&&here.getValue(TheListBlock.STAGE)==STAGE){up++;continue;}
             if(!here.isAir())continue;
@@ -48,7 +49,7 @@ public final class TheListFlyers{
     /** The flyers taken down when the town's nights are put away. */
     public static void down(ServerLevel l,BlockPos b){
         for(var s:spots()){
-            var at=b.offset((BlockPos)s[0]);if(!l.isLoaded(at))continue;
+            var at=b.offset((BlockPos)s[0]);if(!Chunks.here(l,at))continue;
             var here=l.getBlockState(at);
             if(TheListBlock.is(here,Kind.POSTER)&&here.getValue(TheListBlock.STAGE)==STAGE)l.setBlock(at,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
         }

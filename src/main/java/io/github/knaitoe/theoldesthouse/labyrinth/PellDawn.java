@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import java.util.List;
@@ -101,7 +102,7 @@ public final class PellDawn {
     // ------------------------------------------------------------------------------------------------ first light and the car
     private static void firstLight(ServerLevel l,BlockPos b,PellPeople.Household h,List<ServerPlayer> here){
         var start=PellVisit.world(b,CAR_IN[0]);var cell=BlockPos.containing(start);
-        if(!l.isLoaded(cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell)))return;
+        if(!Chunks.here(l,cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell)))return;
         PellMorning.wakeAll(l,b,h,here,PellTexts.WOKEN_AT_DAWN,"WokenAtDawn");
         var c=PellVisit.car(l,b);
         if(c==null){

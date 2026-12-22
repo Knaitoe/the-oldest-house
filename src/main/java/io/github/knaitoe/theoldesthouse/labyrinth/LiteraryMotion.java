@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -32,7 +33,7 @@ public final class LiteraryMotion {
         if(!(elk.level() instanceof ServerLevel level))return;var step=elkSteps.get(elk);if(step==null)return;
         var base=IndianLakeRooms.base(level.getServer(),LabyrinthPlace.ELK_LOT);var data=LabyrinthData.get(level.getServer());
         if(base==null||ElkLot.built(data,base)||level.getGameTime()>step.until||level.players().stream().noneMatch(p->LiteraryVignettes.inside(p,LabyrinthPlace.ELK_LOT))){elkSteps.remove(elk);return;}
-        if(!level.hasChunkAt(BlockPos.containing(elk.position().add(step.velocity))))return;
+        if(!Chunks.column(level,BlockPos.containing(elk.position().add(step.velocity))))return;
         Vec3 before=elk.position();elk.move(MoverType.SELF,step.velocity);elk.walkAnimation.update((float)elk.position().subtract(before).horizontalDistance()*4,.4F);
         float yaw=(float)Math.toDegrees(Math.atan2(-step.velocity.x,step.velocity.z));elk.setYRot(Mth.approachDegrees(elk.getYRot(),yaw,8));elk.setYBodyRot(elk.getYRot());elk.setYHeadRot(elk.getYRot());
     }
@@ -76,7 +77,7 @@ public final class LiteraryMotion {
         Vec3 delta = goal.at.subtract(actor.position()).multiply(1, 0, 1);
         if (delta.lengthSqr() <= .04) { goals.remove(actor); return; }
         Vec3 step = delta.normalize().scale(Math.min(goal.speed, delta.length()));
-        if (!level.hasChunkAt(BlockPos.containing(actor.position().add(step)))) return;
+        if (!Chunks.column(level,BlockPos.containing(actor.position().add(step)))) return;
         Vec3 before=actor.position();actor.move(MoverType.SELF, step);
         actor.walkAnimation.update((float)actor.position().subtract(before).horizontalDistance()*4,.4F);
         float yaw = (float)Math.toDegrees(Math.atan2(-step.x, step.z));
@@ -105,7 +106,7 @@ public final class LiteraryMotion {
         double length = delta.horizontalDistance();
         Vec3 step = new Vec3(length < .00001 ? 0 : delta.x / length * Math.min(.06, length),
                 Mth.clamp(delta.y, -.08, .08), length < .00001 ? 0 : delta.z / length * Math.min(.06, length));
-        if (!level.hasChunkAt(BlockPos.containing(actor.position().add(step)))) return;
+        if (!Chunks.column(level, BlockPos.containing(actor.position().add(step)))) return;
         Vec3 before=actor.position();actor.move(MoverType.SELF, step);
         actor.walkAnimation.update((float)actor.position().subtract(before).horizontalDistance()*4,.4F);
         actor.setYRot(Mth.approachDegrees(actor.getYRot(), 180, 8));

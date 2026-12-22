@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -98,7 +99,7 @@ public final class LongerRowan {
     public static void clearAll(){SHOPS.clear();LongerBench.clearAll();LongerKettle.clearAll();LongerRadio.clearAll();LongerRoof.clearAll();LongerReturn.clearAll();LongerTomorrow.clearAll();LongerCut.clearAll();LongerAfter.clearAll();LongerEarly.clearAll();}
 
     public static AABB area(BlockPos b){return new AABB(b.getX()-7,b.getY()-1,b.getZ()-19,b.getX()+8,b.getY()+LongerSite.ROOF+4,b.getZ()+1);}
-    private static boolean live(ServerLevel l,Vec3 at){var cell=BlockPos.containing(at);return l.isLoaded(cell)&&l.areEntitiesLoaded(ChunkPos.asLong(cell));}
+    private static boolean live(ServerLevel l,Vec3 at){var cell=BlockPos.containing(at);return Chunks.here(l,cell)&&l.areEntitiesLoaded(ChunkPos.asLong(cell));}
 
     /** A reader arrives in their copy: the copy is kept ticking, and their Rowan is decided now if not already. */
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){

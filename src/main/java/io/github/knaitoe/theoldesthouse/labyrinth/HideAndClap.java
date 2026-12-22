@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.WardrobeBlock;
@@ -274,7 +275,7 @@ public final class HideAndClap {
     private static boolean wallLoaded(ServerLevel level, BlockPos base) {
         for (BlockPos rel : new BlockPos[] {BlockPos.ZERO, NOTE_FRAME, BLINDFOLD_FRAME}) {
             BlockPos at = base.offset(rel);
-            if (!level.hasChunkAt(at) || !level.areEntitiesLoaded(ChunkPos.asLong(at))) {
+            if (!Chunks.column(level, at) || !level.areEntitiesLoaded(ChunkPos.asLong(at))) {
                 return false;
             }
         }
@@ -388,7 +389,7 @@ public final class HideAndClap {
         CompoundTag state = data.state(room(copy));
         if (!state.contains("Clear")) return;
         BlockPos wardrobe = base.offset(BlockPos.of(state.getLong("Clear")));
-        if (!level.isLoaded(wardrobe) || !level.isLoaded(wardrobe.above())) return;
+        if (!Chunks.here(level, wardrobe) || !Chunks.here(level, wardrobe.above())) return;
         for (BlockPos at : List.of(wardrobe, wardrobe.above())) {
             if (level.getBlockState(at).is(HouseBlocks.HIDE_AND_CLAP_WARDROBE.get())) level.setBlock(at, Blocks.AIR.defaultBlockState(), LabyrinthBuilder.flags());
         }

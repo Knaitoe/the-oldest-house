@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseExperience;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -130,7 +131,7 @@ public final class Kept {
     static void place(LiteraryActor a,BlockPos b,Vec3 r,float yaw){a.moveTo(b.getX()+r.x,b.getY()+r.y,b.getZ()+r.z,yaw,0);a.setYHeadRot(yaw);a.setYBodyRot(yaw);a.setDeltaMovement(Vec3.ZERO);}
     static AABB area(BlockPos b){return new AABB(b.offset(KeptSite.WEST,-3,KeptSite.NORTH)).minmax(new AABB(b.offset(KeptSite.EAST,KeptSite.TOP,2)));}
     static void clearActors(ServerLevel l,BlockPos b){for(var a:l.getEntitiesOfClass(LiteraryActor.class,area(b),a->a.role()==LiteraryActor.STRANGER&&cast(a.phase())))a.discard();}
-    static boolean loaded(ServerLevel l,Scene d){var at=d.base.offset(0,0,-12);return l.isLoaded(at)&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at));}
+    static boolean loaded(ServerLevel l,Scene d){var at=d.base.offset(0,0,-12);return Chunks.here(l,at)&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at));}
     static void send(Scene d,int who,Vec3... points){d.routes.put(who,new ArrayList<>(List.of(points)));d.leg.put(who,0);}
     static boolean busy(Scene d,int who){return d.routes.containsKey(who);}
     /**

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -22,7 +23,7 @@ public final class BackseatSeat extends Entity {
     @Override protected boolean canAddPassenger(Entity e){return getPassengers().isEmpty()&&owner().filter(e.getUUID()::equals).isPresent();}
     @Override protected void positionRider(Entity passenger,Entity.MoveFunction move){if(hasPassenger(passenger)){var at=position().add(BackseatCarMesh.DRIVER);move.accept(passenger,at.x,at.y,at.z);}}
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity passenger){return Vec3.atBottomCenterOf(root().offset(-2,0,0));}
-    @Override public void tick(){super.tick();if(!level().isClientSide&&level().hasChunkAt(root())&&car()==null){ejectPassengers();discard();}}
+    @Override public void tick(){super.tick();if(!level().isClientSide&&Chunks.column(level(),root())&&car()==null){ejectPassengers();discard();}}
     @Override protected void readAdditionalSaveData(CompoundTag t){entityData.set(ROOT,BlockPos.of(t.getLong("Car")));entityData.set(OWNER,t.hasUUID("Owner")?Optional.of(t.getUUID("Owner")):Optional.empty());}
     @Override protected void addAdditionalSaveData(CompoundTag t){t.putLong("Car",root().asLong());owner().ifPresent(id->t.putUUID("Owner",id));}
 }

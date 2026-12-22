@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.network.NovelScenePayload;
@@ -130,7 +131,7 @@ public final class Stillness {
             if(!t.contains("Base"))return;
             int empty=t.getInt("Empty")+1;t.putInt("Empty",empty);if(empty<100){set(s,t);return;}
             var l=s.getLevel(NovelRooms.dimension(PLACE));var rb=BlockPos.of(t.getLong("Base"));
-            if(l!=null&&l.isLoaded(rb)&&t.getBoolean("Printed"))StillnessSite.build(l,rb);
+            if(l!=null&&Chunks.here(l,rb)&&t.getBoolean("Printed"))StillnessSite.build(l,rb);
             set(s,new CompoundTag());return;
         }
         var l=group.get(0).serverLevel();t.putInt("Empty",0);t.putLong("Base",b.asLong());

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.network.KingStatePayload;
@@ -282,7 +283,7 @@ public final class KingBreath {
         var c=clock(b);int level=KingSleep.level(b);if(c.shown==shift&&c.shownLevel==level)return;
         // 0.4.643: a change in how deep he sleeps redraws every column that any depth draws differently; a breath only its own band.
         for(long cell:c.shownLevel!=level?KingSite.changing():KingSite.breathing(level)){
-            int x=BlockPos.getX(cell),z=BlockPos.getZ(cell);var column=b.offset(x,0,z);if(!l.isLoaded(column))continue;
+            int x=BlockPos.getX(cell),z=BlockPos.getZ(cell);var column=b.offset(x,0,z);if(!Chunks.here(l,column))continue;
             boolean ruled=KingSite.ruled(x,z,shift,level);
             // 0.4.649: as high as his own tree's crown, which is the tallest thing in the country.
             for(int y=-3;y<=11;y++){var at=column.atY(b.getY()+y);var st=l.getBlockState(at);var twin=KingRegistry.twin(st,ruled);if(twin!=null&&twin!=st)l.setBlock(at,twin,net.minecraft.world.level.block.Block.UPDATE_CLIENTS|net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);}

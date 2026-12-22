@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import java.util.*;
 import net.minecraft.core.BlockPos;
@@ -106,7 +107,7 @@ public final class PocketSilver {
     static void out(MinecraftServer server,boolean all){
         for(var it=LIGHTS.entrySet().iterator();it.hasNext();){var en=it.next();ServerLevel level=server.getLevel(en.getKey().dimension());
             if(level==null){it.remove();continue;}if(!all&&level.getGameTime()<en.getValue())continue;
-            BlockPos at=en.getKey().pos();if(level.isLoaded(at)&&level.getBlockState(at).is(Blocks.LIGHT))level.setBlock(at,Blocks.AIR.defaultBlockState(),3);it.remove();}
+            BlockPos at=en.getKey().pos();if(Chunks.here(level,at)&&level.getBlockState(at).is(Blocks.LIGHT))level.setBlock(at,Blocks.AIR.defaultBlockState(),3);it.remove();}
     }
     public static boolean lit(ServerLevel level,BlockPos at){return LIGHTS.containsKey(GlobalPos.of(level.dimension(),at));}
 }

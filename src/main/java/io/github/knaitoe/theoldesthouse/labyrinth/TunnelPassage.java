@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
@@ -17,7 +18,7 @@ public final class TunnelPassage {
     public static int pass(ServerLevel l,BlockPos b){return extended(l,b)?PASS:-66;}
     public static double exit(ServerLevel l,BlockPos b){return extended(l,b)?-142.5:-70.5;}
     public static BlockPos account(ServerLevel l,BlockPos b){
-        if(!extended(l,b)||!l.hasChunkAt(b.offset(ACCOUNT)))return OLD_ACCOUNT;
+        if(!extended(l,b)||!Chunks.column(l,b.offset(ACCOUNT)))return OLD_ACCOUNT;
         var s=l.getBlockState(b.offset(ACCOUNT));return s.is(UncannyRegistry.PROP.get())&&s.getValue(UncannyPropBlock.KIND)==UncannyPropBlock.Kind.LEDGER?ACCOUNT:OLD_ACCOUNT;
     }
 }

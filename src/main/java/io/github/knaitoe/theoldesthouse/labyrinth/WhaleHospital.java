@@ -29,7 +29,7 @@ public final class WhaleHospital {
         var d=LabyrinthData.get(l.getServer());var all=d.state(STATE);String key=key(b);var saved=all.getCompound(key);if(guarded&&saved.getBoolean("Done"))return true;
         var area=new AABB(Vec3.atLowerCornerOf(b.offset(-15,-1,-34)),Vec3.atLowerCornerOf(b.offset(16,12,2)));
         if(guarded){
-            for(int x=(int)Math.floor(area.minX)>>4;x<=(int)Math.floor(area.maxX)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=(int)Math.floor(area.maxZ)>>4;z++)if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
+            for(int x=(int)Math.floor(area.minX)>>4;x<=(int)Math.floor(area.maxX)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=(int)Math.floor(area.maxZ)>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
             if(l.players().stream().anyMatch(p->area.inflate(48).intersects(p.getCamera().getBoundingBox()))||!l.getEntitiesOfClass(LivingEntity.class,area).isEmpty())return false;
         }
         var edits=new LinkedHashMap<BlockPos,BlockState>();

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -597,7 +598,7 @@ public final class ElkHunt {
         var r=rel(p,b);Vec3 best=null;double score=Double.MAX_VALUE;
         for(int z=Math.max(-230,(int)r.z-32);z<=Math.min(-82,(int)r.z+32);z+=3)for(int x=Math.max(-56,(int)r.x-32);x<=Math.min(56,(int)r.x+32);x+=3){
             if(!ElkCarcassMap.wooded(x,z)||ElkCarcassMap.lakeWater(x,z)||ElkCarcassMap.stream(x,z))continue;
-            var at=b.offset(ElkCarcassMap.standAt(x,z));if(!level.hasChunkAt(at)||!level.getFluidState(at).isEmpty()||level.getBlockState(at.below()).getCollisionShape(level,at.below()).isEmpty())continue;
+            var at=b.offset(ElkCarcassMap.standAt(x,z));if(!Chunks.column(level,at)||!level.getFluidState(at).isEmpty()||level.getBlockState(at.below()).getCollisionShape(level,at.below()).isEmpty())continue;
             var point=Vec3.atBottomCenterOf(at);double distance=point.distanceTo(p.position());if(distance<12||distance>45)continue;
             boolean cover=false;
             for(var branch:BlockPos.betweenClosed(at.offset(-3,0,-3),at.offset(3,3,3)))if(level.getBlockState(branch).is(net.minecraft.tags.BlockTags.LOGS)||level.getBlockState(branch).is(net.minecraft.tags.BlockTags.LEAVES)){cover=true;break;}

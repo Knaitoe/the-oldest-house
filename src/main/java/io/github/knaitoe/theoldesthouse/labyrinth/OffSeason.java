@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -136,7 +137,7 @@ public final class OffSeason {
     public static @Nullable LiteraryActor landlady(ServerLevel l,BlockPos b){
         for(var a:l.getEntitiesOfClass(LiteraryActor.class,house(b),x->is(x)&&x.phase()==LANDLADY))if(a.isAlive())return a;
         var at=b.offset(GuestSite.LANDLADY);
-        if(!l.isLoaded(at))return null;
+        if(!Chunks.here(l,at))return null;
         var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
         a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,LANDLADY);a.noPhysics=true;a.setNoGravity(true);a.setSilent(true);
         a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,0,0);a.setYBodyRot(0);a.setYHeadRot(0);a.gesture(STAND);

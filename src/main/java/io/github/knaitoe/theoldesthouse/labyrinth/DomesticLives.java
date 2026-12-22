@@ -212,7 +212,7 @@ public final class DomesticLives {
      */
     public static boolean bleed(ServerLevel l,BlockPos base,Home h){
         var d=LabyrinthData.get(l.getServer());var tag=d.state(STATE);String key=key(base,h);if(!tag.contains(key+":join"))return true;var area=workArea(base,h);
-        for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++)if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
+        for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
         if(l.players().stream().anyMatch(p->area.inflate(16).intersects(p.getCamera().getBoundingBox())))return false;
         if(!l.getEntitiesOfClass(LivingEntity.class,area,e->e.isAlive()).isEmpty())return false;
         var join=new HashSet<BlockPos>();for(long at:tag.getLongArray(key+":join"))join.add(BlockPos.of(at));
@@ -222,7 +222,7 @@ public final class DomesticLives {
     public static boolean step(ServerLevel l,BlockPos base,Home h){
         var d=LabyrinthData.get(l.getServer());var tag=d.state(STATE);String key=key(base,h);if(tag.getBoolean(key))return true;
         if(!selected(l,base,h))return true;var area=workArea(base,h);
-        for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++)if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
+        for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
         if(l.players().stream().anyMatch(p->area.inflate(16).intersects(p.getCamera().getBoundingBox())))return false;
         if(!l.getEntitiesOfClass(LivingEntity.class,area,e->e.isAlive()).isEmpty())return false;
         var plan=plan(h);int cursor=tag.getInt(key+":cursor");long deadline=System.nanoTime()+3_000_000;int visits=0;

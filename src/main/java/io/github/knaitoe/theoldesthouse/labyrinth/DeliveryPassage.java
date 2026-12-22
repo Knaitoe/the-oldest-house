@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import java.util.*;
@@ -266,7 +267,7 @@ public final class DeliveryPassage {
     public static void idle(MinecraftServer server){
         var origin=HouseSavedData.get(server).houseOrigin();if(origin==null)return;
         var data=LabyrinthData.get(server);if(!LabyrinthBuilder.isPlaceReady(data,PLACE))return;
-        var b=LabyrinthPlaces.base(origin,PLACE);var l=server.getLevel(NovelRooms.dimension(PLACE));if(b==null||l==null||!l.isLoaded(b))return;
+        var b=LabyrinthPlaces.base(origin,PLACE);var l=server.getLevel(NovelRooms.dimension(PLACE));if(b==null||l==null||!Chunks.here(l,b))return;
         var room=PLACE.room();var box=new AABB(b.getX()+room.minX(),b.getY()+room.minY(),b.getZ()+room.minZ(),b.getX()+room.maxX()+1,b.getY()+room.maxY()+1,b.getZ()+room.maxZ()+2);
         settle(l,b);
         // The clock on the wall is going: a tick each second, quiet, heard only in the room.

@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
@@ -91,7 +92,7 @@ public final class LowryKeepsakes {
         var done=d.stateEntry(FITTED,key);var unfit=d.stateEntry(UNFITTED,key);
         if(done.getBoolean("Fitted")&&unfit.getBoolean("Fitted"))return;
         var stand=origin.offset(HouseKeeping.STAND);var phone=origin.offset(PHONE);var box=origin.offset(MAILBOX);
-        if(!l.isLoaded(stand)||!l.isLoaded(phone)||!l.isLoaded(box))return;
+        if(!Chunks.here(l,stand)||!Chunks.here(l,phone)||!Chunks.here(l,box))return;
         var s=l.getBlockState(stand);
         if(!s.is(HouseBlocks.HOUSEHOLD_FURNITURE.get())||s.getValue(HouseholdFurnitureBlock.KIND)!=HouseholdFurnitureBlock.Kind.HALL_STAND)return;
         if(!done.getBoolean("Fitted")){

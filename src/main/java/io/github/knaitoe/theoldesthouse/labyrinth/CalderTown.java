@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -751,7 +752,7 @@ public final class CalderTown {
     public static boolean aisleLit(ServerLevel l,BlockPos b,int which){return CalderSignBlock.is(l.getBlockState(b.offset(FOOD[which])),AISLES[which]);}
     /** A new night: the next double feature on the marquee, and the clock back at the night's first minute. */
     public static void newNight(ServerLevel l,BlockPos b){
-        if(!l.isLoaded(b.offset(MARQUEE))||!l.isLoaded(b.offset(CLOCK)))return;
+        if(!Chunks.here(l,b.offset(MARQUEE))||!Chunks.here(l,b.offset(CLOCK)))return;
         feature(l,b,feature(l,b)+1);clock(l,b,0);
     }
 }

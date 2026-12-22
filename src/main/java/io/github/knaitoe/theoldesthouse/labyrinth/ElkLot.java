@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.labyrinth.RoadhouseBlock.Kind;
 import java.util.ArrayList;
@@ -253,7 +254,7 @@ public final class ElkLot {
     private static AABB area(BlockPos b){var r=PLACE.room();return new AABB(Vec3.atLowerCornerOf(b.offset(r.minX()-1,r.minY()-1,r.minZ()-1)),Vec3.atLowerCornerOf(b.offset(r.maxX()+2,r.maxY()+2,r.maxZ()+2)));}
     public static boolean loaded(ServerLevel l,BlockPos b){var area=area(b);
         for(int x=(int)Math.floor(area.minX)>>4;x<=(int)Math.floor(area.maxX)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=(int)Math.floor(area.maxZ)>>4;z++)
-            if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
+            if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
         return true;
     }
     /**

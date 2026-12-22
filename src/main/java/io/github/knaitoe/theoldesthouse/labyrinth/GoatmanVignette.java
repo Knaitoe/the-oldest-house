@@ -574,7 +574,7 @@ public final class GoatmanVignette {
 
     private static boolean spawnReady(ServerLevel l,BlockPos b){
         var area=IndianLakeRooms.bounds(b,LabyrinthPlace.GOATMAN);
-        for(int x=(int)Math.floor(area.minX)>>4;x<=(int)Math.floor(area.maxX)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=(int)Math.floor(area.maxZ)>>4;z++)if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;
+        for(int x=(int)Math.floor(area.minX)>>4;x<=(int)Math.floor(area.maxX)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=(int)Math.floor(area.maxZ)>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;
         return true;
     }
     /** A fresh evening's clearing of the last one: actors, table, pan and plates, done once their sections are loaded. */

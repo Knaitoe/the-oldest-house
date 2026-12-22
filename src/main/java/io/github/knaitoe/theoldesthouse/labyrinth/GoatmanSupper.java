@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -113,7 +114,7 @@ public final class GoatmanSupper {
         if(input.contains("PlateInput0493")&&now-input.getLong("PlateInput0493")<=2&&input.getInt("PlateSeat0493")==seat&&input.getInt("PlateSlot0493")==player.getInventory().selected)return;
         int mask=run.getInt("Plated0464"),bit=1<<seat,empty=run.getInt("EmptyPlates0465");
         var at=BlockPos.containing(GoatmanWoods.plate(seat).add(base.getX(),base.getY(),base.getZ()));var level=player.serverLevel();
-        if(!level.hasChunkAt(at)||!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at.getX()>>4,at.getZ()>>4))){player.displayClientMessage(Component.literal("Wait a moment."),true);return;}
+        if(!Chunks.column(level,at)||!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at.getX()>>4,at.getZ()>>4))){player.displayClientMessage(Component.literal("Wait a moment."),true);return;}
         var shown=GoatmanWoods.serving(level,base,seat);var original=GoatmanWoods.food(level,shown);
         // A bookkeeping bit cannot make a physically empty, loaded plate occupied.
         // Conversely an existing original must never be overwritten by another serving.
@@ -152,7 +153,7 @@ public final class GoatmanSupper {
             if(index==r.getInt("Runner")&&!r.getBoolean("MissingSupper0465")){r.putBoolean("MissingSupper0465",true);return 1;}return 0;
         }
         var plate=BlockPos.containing(GoatmanWoods.plate(seat).add(b.getX(),b.getY(),b.getZ()));
-        if(!l.hasChunkAt(plate)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(plate.getX()>>4,plate.getZ()>>4)))return 0;
+        if(!Chunks.column(l,plate)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(plate.getX()>>4,plate.getZ()>>4)))return 0;
         var shown=GoatmanWoods.serving(l,b,seat);var original=GoatmanWoods.food(l,shown);
         if(!original.is(GoatmanRegistry.BRAT.get())){r.putInt("EmptyPlates0465",r.getInt("EmptyPlates0465")|bit);return 0;}
         boolean charred=burnt(original);r.putInt("BurntPlates0476",r.getInt("BurntPlates0476")&~bit);

@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.PlaytestLog;
@@ -195,7 +196,7 @@ public final class GoatmanHaunt {
             double angle=Math.toRadians((p.getRandom().nextBoolean()?1:-1)*(62+p.getRandom().nextInt(22)));double distance=10+p.getRandom().nextDouble()*4;
             Vec3 dir=new Vec3(look.x*Math.cos(angle)-look.z*Math.sin(angle),0,look.x*Math.sin(angle)+look.z*Math.cos(angle));
             Vec3 spot=p.position().add(dir.scale(distance));BlockPos column=BlockPos.containing(spot);
-            if(!l.hasChunkAt(column)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(column)))continue;
+            if(!Chunks.column(l,column)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(column)))continue;
             for(int dy=3;dy>=-4;dy--){
                 BlockPos feet=column.above(dy);
                 if(l.getBlockState(feet.below()).isFaceSturdy(l,feet.below(),net.minecraft.core.Direction.UP)&&l.getBlockState(feet).getCollisionShape(l,feet).isEmpty()

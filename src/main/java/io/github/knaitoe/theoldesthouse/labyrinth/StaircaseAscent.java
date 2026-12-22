@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseInternalTeleport;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
@@ -72,7 +73,7 @@ public final class StaircaseAscent {
         if(StairCompany.holds(p,origin,y,lift))return 0;
         var party=party(p,origin);if(party.isEmpty())return 0;
         for(var q:party){var to=q.blockPosition().above(lift);var l=q.serverLevel();
-            if(!l.isLoaded(to)||!l.getBlockState(to).getCollisionShape(l,to).isEmpty()||!l.getBlockState(to.above()).getCollisionShape(l,to.above()).isEmpty()
+            if(!Chunks.here(l,to)||!l.getBlockState(to).getCollisionShape(l,to).isEmpty()||!l.getBlockState(to.above()).getCollisionShape(l,to.above()).isEmpty()
                     ||l.getBlockState(to.below()).getCollisionShape(l,to.below()).isEmpty())return 0;}
         for(var q:party){
             HouseInternalTeleport.translate(q,0,lift,0);StairCompany.lifted(q,origin,lift);

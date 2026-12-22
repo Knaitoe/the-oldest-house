@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
@@ -362,7 +363,7 @@ public final class WheelHouse {
         for (int step = 0; step <= 1; step++) {
             var at = target.add(in.getStepX() * step, 0, in.getStepZ() * step);
             var cell = BlockPos.containing(at);
-            if (!level.hasChunkAt(cell) || !level.areEntitiesLoaded(ChunkPos.asLong(cell.getX() >> 4, cell.getZ() >> 4))) continue;
+            if (!Chunks.column(level, cell) || !level.areEntitiesLoaded(ChunkPos.asLong(cell.getX() >> 4, cell.getZ() >> 4))) continue;
             if (level.getBlockState(cell.below()).getCollisionShape(level, cell.below()).isEmpty()) continue;
             if (level.noCollision(p, p.getBoundingBox().move(at.subtract(p.position())))) return at;
         }

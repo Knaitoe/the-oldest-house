@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import io.github.knaitoe.theoldesthouse.network.BorrascaLetterPayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -105,7 +106,7 @@ public final class BorrascaGarritys {
      * envelope's corner at the door's foot for as long as the letter lies there.
      */
     public static void keep(ServerLevel l,BlockPos b,CompoundTag own,int visit){
-        var box=b.offset(BOX);if(!l.hasChunkAt(box)||!l.hasChunkAt(b.offset(DOOR))||!l.hasChunkAt(b.offset(X0,0,NORTH)))return;
+        var box=b.offset(BOX);if(!Chunks.column(l,box)||!Chunks.column(l,b.offset(DOOR))||!Chunks.column(l,b.offset(X0,0,NORTH)))return;
         int stage=visit>=3?1:0;
         var now=l.getBlockState(box);
         if(now.is(BorrascaRegistry.HOME.get())){

@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseConfig;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
@@ -441,7 +442,7 @@ public final class HarriganVignette {
     /** Replace only the unchanged authored old sign, in a loaded, unseen and empty entrance. */
     private static void funeralPlaque(ServerLevel level, BlockPos base, LabyrinthData data) {
         BlockPos at = base.offset(HOME_SIGN);
-        if (!data.state(room()).getBoolean("FuneralHome0505") || !level.hasChunkAt(at)
+        if (!data.state(room()).getBoolean("FuneralHome0505") || !Chunks.column(level, at)
                 || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at.getX() >> 4, at.getZ() >> 4))
                 || !(level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign)) return;
         String[] words = {"PEABODY & SONS", "Funeral Home", "Visitation for", "Mr. Harrigan"};
@@ -489,11 +490,11 @@ public final class HarriganVignette {
             }
             // An unloaded original is not a missing one: wait until both his places are loaded to know.
             for (BlockPos place : List.of(base.offset(CHAIR), base.offset(CASKET)))
-                if (!level.hasChunkAt(place) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(place.getX() >> 4, place.getZ() >> 4))) return null;
+                if (!Chunks.column(level, place) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(place.getX() >> 4, place.getZ() >> 4))) return null;
         }
         if (createAs < 0) return null;
         BlockPos chair = base.offset(CHAIR);
-        if (!level.hasChunkAt(chair) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(chair.getX() >> 4, chair.getZ() >> 4))) return null;
+        if (!Chunks.column(level, chair) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(chair.getX() >> 4, chair.getZ() >> 4))) return null;
         LiteraryActor actor = LiteraryRegistry.ACTOR.get().create(level);
         if (actor == null) return null;
         actor.bind(LabyrinthPlace.HARRIGAN, null);
@@ -591,7 +592,7 @@ public final class HarriganVignette {
     private static void placeProp(ServerLevel level,BlockPos pos,Direction direction,ItemStack item,String role){
         var data=LabyrinthData.get(level.getServer());var state=data.state(room());String key="OriginalProp0490_"+role;
         if(state.getBoolean("PropTaken0490_"+role)||originalProp(level,role)!=null||data.state(room()).hasUUID(key))return;
-        if(!level.hasChunkAt(pos)||!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos.getX()>>4,pos.getZ()>>4)))return;
+        if(!Chunks.column(level,pos)||!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos.getX()>>4,pos.getZ()>>4)))return;
         var frame=new ItemFrame(level,pos,direction);frame.addTag(PROP_TAG);frame.addTag(PROP_TAG+"_"+role);frame.setItem(item,false);frame.setInvulnerable(true);
         if(level.addFreshEntity(frame)){state=data.state(room());state.putUUID(key,frame.getUUID());data.setState(room(),state);}
     }
@@ -1122,7 +1123,7 @@ public final class HarriganVignette {
     private static void tickVignette(MinecraftServer server) {
         ServerLevel interior = server.getLevel(HouseDimensions.INTERIOR);
         BlockPos base = base(server);
-        if (interior == null || base == null || !interior.isLoaded(base)) {
+        if (interior == null || base == null || !Chunks.here(interior, base)) {
             return;
         }
         LabyrinthData data = LabyrinthData.get(server);

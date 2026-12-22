@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -452,7 +453,7 @@ public final class VacantPossession {
             if(b==null||p.isSpectator()||!p.isAlive()||!VacantSite.inside(rel(p.position(),b)))unweigh(p);
         }
         for(var it=FLATS.values().iterator();it.hasNext();){var flat=it.next();if(seen.contains(flat.base.asLong())){flat.empty=0;continue;}
-            if(++flat.empty>=EMPTY_RESET){var l=server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&l.isLoaded(flat.base)){clearActors(l,flat.base);VacantSite.reset(l,flat.base,true);}it.remove();}}
+            if(++flat.empty>=EMPTY_RESET){var l=server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&Chunks.here(l,flat.base)){clearActors(l,flat.base);VacantSite.reset(l,flat.base,true);}it.remove();}}
         // A piece carried out of the flat some other way (a door, a death, a logout) goes back to the reader's own things.
         if(server.getTickCount()%20==0)for(var p:server.getPlayerList().getPlayers()){
             // 0.4.767: not to a reader who has died. Their own thing was put back into the dead reader's hand, after the game had

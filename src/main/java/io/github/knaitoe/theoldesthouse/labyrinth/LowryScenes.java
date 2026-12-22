@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -481,7 +482,7 @@ public final class LowryScenes {
      * the run. Fresh again on blood already there. Part 5 sets it where a body is cut.
      */
     public static void blood(ServerLevel l,BlockPos b,BlockPos at){
-        var r=UntilEvening.run(b);var c=b.offset(at);if(r==null||!l.isLoaded(c))return;
+        var r=UntilEvening.run(b);var c=b.offset(at);if(r==null||!Chunks.here(l,c))return;
         var s=l.getBlockState(c);if(!s.isAir()&&!LowryBlock.is(s,LowryBlock.Kind.BLOOD))return;
         if(!l.getBlockState(c.below()).isFaceSturdy(l,c.below(),Direction.UP))return;
         // Each pool turned its own way, by its cell, so that two side by side are not the same.
@@ -494,7 +495,7 @@ public final class LowryScenes {
     /** At the dawn the blood of the day before has dried; a cell that holds blood no longer is let go. */
     static void dry(ServerLevel l,UntilEvening.Run r){
         for(var it=r.blood.iterator();it.hasNext();){
-            var c=r.base.offset(BlockPos.of(it.next()));if(!l.isLoaded(c))continue;
+            var c=r.base.offset(BlockPos.of(it.next()));if(!Chunks.here(l,c))continue;
             var s=l.getBlockState(c);
             if(!LowryBlock.is(s,LowryBlock.Kind.BLOOD))it.remove();
             else if(LowryBlock.stage(s)==0)l.setBlock(c,s.setValue(LowryBlock.STAGE,1),Block.UPDATE_CLIENTS);
@@ -502,7 +503,7 @@ public final class LowryScenes {
     }
     /** The copy put back for the next party: the blood taken up. */
     static void tidy(ServerLevel l,UntilEvening.Run r){
-        for(long at:r.blood){var c=r.base.offset(BlockPos.of(at));if(l.isLoaded(c)&&LowryBlock.is(l.getBlockState(c),LowryBlock.Kind.BLOOD))l.setBlock(c,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
+        for(long at:r.blood){var c=r.base.offset(BlockPos.of(at));if(Chunks.here(l,c)&&LowryBlock.is(l.getBlockState(c),LowryBlock.Kind.BLOOD))l.setBlock(c,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
         r.blood.clear();
     }
 

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -77,7 +78,7 @@ public final class GoodNightPeople {
         var a=find(l,b,phase);if(a!=null)return a;
         int s=state(world,phase);if(s==GONE||s==OUT&&rec(world,phase).getBoolean("Front"))return null;
         var r=rec(world,phase);Vec3 at=r.contains("X")?new Vec3(r.getDouble("X"),0,r.getDouble("Z")):start;
-        var pos=b.offset((int)Math.floor(at.x),0,(int)Math.floor(at.z));if(!l.isLoaded(pos)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos)))return null;
+        var pos=b.offset((int)Math.floor(at.x),0,(int)Math.floor(at.z));if(!Chunks.here(l,pos)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos)))return null;
         a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
         a.bind(GoodNightOut.PLACE,null);a.appearance(LiteraryActor.STRANGER,phase);a.noPhysics=true;a.setNoGravity(true);a.setSilent(true);
         a.moveTo(b.getX()+at.x,b.getY(),b.getZ()+at.z,r.getFloat("Yaw"),0);return l.addFreshEntity(a)?a:null;

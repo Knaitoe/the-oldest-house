@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -324,7 +325,7 @@ public final class TheListNight {
     public static boolean five(int who){for(int w:FIVE)if(w==who)return true;return false;}
     /** The party's things set out (or taken up): only into air, or over what is theirs; the lawn chair is a yard's. */
     static void props(ServerLevel l,BlockPos b,boolean out){
-        if(!l.isLoaded(b.offset(PROPS[0])))return;
+        if(!Chunks.here(l,b.offset(PROPS[0])))return;
         for(int i=0;i<PROPS.length;i++){
             var at=b.offset(PROPS[i]);var st=l.getBlockState(at);
             var want=PROP_STAGE[i]<0?TheListBlock.of(TheListBlock.Kind.LOT,PROP_FACE[i],4):TheListBlock.of(TheListBlock.Kind.PARTY,PROP_FACE[i],PROP_STAGE[i]);
@@ -415,7 +416,7 @@ public final class TheListNight {
     }
     /** The seed house put to rights or left dark: the door shut or not, the lamp over it and the bulb inside lit or out. */
     static void seedHouse(ServerLevel l,BlockPos b,boolean shut,boolean lit){
-        if(!l.isLoaded(b.offset(DOOR_X,0,TheListSite.SEED_S)))return;
+        if(!Chunks.here(l,b.offset(DOOR_X,0,TheListSite.SEED_S)))return;
         if(shut)door(l,b,0);
         var lamp=b.offset(LAMP);var bulb=b.offset(BULB);
         l.setBlock(lamp,lit?TheListBlock.of(TheListBlock.Kind.SEED,Direction.SOUTH,6):TheListBlock.of(TheListBlock.Kind.PARTY,Direction.SOUTH,6),Block.UPDATE_ALL);

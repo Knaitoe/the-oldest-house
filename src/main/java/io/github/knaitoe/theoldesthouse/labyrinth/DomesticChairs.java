@@ -234,7 +234,7 @@ public final class DomesticChairs {
     private static boolean somebody(ServerLevel l,BlockPos at,@Nullable Entity except){
         return !l.getEntitiesOfClass(LivingEntity.class,new AABB(at).expandTowards(0,.01,0),e->e!=except&&e.isAlive()&&!e.isSpectator()&&!(e instanceof ArmorStand)).isEmpty();
     }
-    private static boolean open(ServerLevel l,BlockPos at){return l.hasChunkAt(at)&&l.getBlockState(at).getCollisionShape(l,at).isEmpty();}
+    private static boolean open(ServerLevel l,BlockPos at){return Chunks.column(l,at)&&l.getBlockState(at).getCollisionShape(l,at).isEmpty();}
     /** A cell a piece may stand under or be moved under: air, or a hall's coats on the wall, which nothing walks into. */
     private static boolean headroom(ServerLevel l,BlockPos at){
         var k=HallFurnitureBlock.kind(l.getBlockState(at));
@@ -311,7 +311,7 @@ public final class DomesticChairs {
         return table(s)||s.getValue(HouseholdFurnitureBlock.KIND).name().endsWith("ARMCHAIR");
     }
     private static boolean clear(ServerLevel l,BlockPos at){
-        return l.hasChunkAt(at)&&l.isEmptyBlock(at)&&headroom(l,at.above())
+        return Chunks.column(l,at)&&l.isEmptyBlock(at)&&headroom(l,at.above())
             &&l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP);
     }
     /** Removing a walkable square must leave all its neighbors connected. The old chair square becomes walkable. Stay within
@@ -336,7 +336,7 @@ public final class DomesticChairs {
         return false;
     }
     private static boolean walkable(ServerLevel l,BlockPos at){
-        if(!l.hasChunkAt(at)||!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))return false;
+        if(!Chunks.column(l,at)||!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))return false;
         for(int y=0;y<2;y++){var c=at.above(y);var shape=l.getBlockState(c).getCollisionShape(l,c);if(!shape.isEmpty()&&shape.max(Direction.Axis.Y)>.1875)return false;}
         return true;
     }

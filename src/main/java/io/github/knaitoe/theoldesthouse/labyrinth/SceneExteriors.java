@@ -39,7 +39,7 @@ public final class SceneExteriors {
     }
     private static boolean loaded(ServerLevel l,AABB a){
         for(int x=(int)Math.floor(a.minX)>>4;x<=((int)Math.ceil(a.maxX)-1)>>4;x++)for(int z=(int)Math.floor(a.minZ)>>4;z<=((int)Math.ceil(a.maxZ)-1)>>4;z++)
-            if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;
+            if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;
         return true;
     }
     static void forget(ServerLevel l,BlockPos origin,LabyrinthPlace site){var d=LabyrinthData.get(l.getServer());var s=d.state(STATE);s.remove(origin.asLong()+":"+site.id());d.setState(STATE,s);}

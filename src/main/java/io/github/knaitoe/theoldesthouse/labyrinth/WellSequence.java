@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -17,7 +18,7 @@ public final class WellSequence {
     public static float depth(double relativeY){return net.minecraft.util.Mth.clamp((float)(-relativeY/12),0,1);}
     public static float darkness(float occupiedTicks){float t=net.minecraft.util.Mth.clamp((occupiedTicks-DARK_START)/(DARK_END-DARK_START),0,1);return t*t*(3-2*t);}
     public static void tick(MinecraftServer server,BlockPos b){
-        var level=server.getLevel(HouseDimensions.OUTSIDE);if(level==null||!level.hasChunkAt(b.offset(NovelRooms.WELL)))return;
+        var level=server.getLevel(HouseDimensions.OUTSIDE);if(level==null||!Chunks.column(level,b.offset(NovelRooms.WELL)))return;
         boolean occupied=false,waiting=false,finishedAtMouth=false;
         var data=LabyrinthData.get(server);
         for(var p:level.players()){

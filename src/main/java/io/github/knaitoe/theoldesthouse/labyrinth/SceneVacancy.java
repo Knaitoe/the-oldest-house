@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,7 +22,7 @@ public final class SceneVacancy {
         int y = (int) Math.floor(area.minY);
         for (int x = ((int) Math.floor(area.minX)) >> 4; x <= ((int) Math.ceil(area.maxX) - 1) >> 4; x++)
             for (int z = ((int) Math.floor(area.minZ)) >> 4; z <= ((int) Math.ceil(area.maxZ) - 1) >> 4; z++)
-                if (!level.isLoaded(new BlockPos(x << 4, y, z << 4)) || !level.areEntitiesLoaded(ChunkPos.asLong(x, z))) return false;
+                if (!Chunks.here(level, new BlockPos(x << 4, y, z << 4)) || !level.areEntitiesLoaded(ChunkPos.asLong(x, z))) return false;
         return level.getEntitiesOfClass(LivingEntity.class, area, LivingEntity::isAlive).isEmpty();
     }
 }

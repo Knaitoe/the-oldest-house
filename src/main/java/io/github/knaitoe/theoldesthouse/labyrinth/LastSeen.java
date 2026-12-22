@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.network.LastSeenDrawerPayload;
@@ -273,7 +274,7 @@ public final class LastSeen {
         var d=day(b);
         for(int who=0;who<PEOPLE;who++){
             var at=b.offset(SEATS[who]);
-            if(!l.isLoaded(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))continue;
+            if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))continue;
             var a=find(l,b,who);
             // 0.4.670: at night only Nora stays; Patricia and Luz have gone home.
             if(d!=null&&d.number==NIGHT&&!d.fresh&&who!=NORA){if(a!=null)a.discard();continue;}
@@ -544,7 +545,7 @@ public final class LastSeen {
     static boolean makeKid(ServerLevel l,Day d,int c,List<ServerPlayer> here){
         if(actor(l,d.kids[c])!=null)return true;
         var at=world(d.base,spot(d,c));
-        if(!l.isLoaded(BlockPos.containing(at))||!l.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(at))))return false;
+        if(!Chunks.here(l,BlockPos.containing(at))||!l.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(at))))return false;
         if(Drawing.seen(here,at))return false;
         var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return false;
         a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,CHILDREN_FIRST+c);
@@ -578,7 +579,7 @@ public final class LastSeen {
 
     // ------------------------------------------------------------------------------------------------ the morning's clock
     static boolean loaded(ServerLevel l,Day d){
-        for(var at:List.of(d.base.offset(0,0,-8),d.base.offset(-16,0,-8),BlockPos.containing(world(d.base,RIM))))if(!l.isLoaded(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))return false;
+        for(var at:List.of(d.base.offset(0,0,-8),d.base.offset(-16,0,-8),BlockPos.containing(world(d.base,RIM))))if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))return false;
         return true;
     }
     /** The morning begins: the pile on the table and its gaps on the shelves, every other folder in its bay, the front door shut, the three in
@@ -746,7 +747,7 @@ public final class LastSeen {
     static @Nullable LiteraryActor makeOther(ServerLevel l,Day d,int who,Vec3 rel,float yaw,List<ServerPlayer> here){
         var have=actor(l,d.others[who]);if(have!=null)return have;
         var at=world(d.base,rel);
-        if(!l.isLoaded(BlockPos.containing(at))||!l.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(at))))return null;
+        if(!Chunks.here(l,BlockPos.containing(at))||!l.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(at))))return null;
         if(Drawing.seen(here,at))return null;
         var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
         a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,OTHERS_FIRST+who);
@@ -1064,7 +1065,7 @@ public final class LastSeen {
         var have=actor(l,d.men[i]);if(have!=null)return have;
         for(int k=0;k<MEN_FROM.length;k++){
             var from=MEN_FROM[(i+k)%MEN_FROM.length];var at=world(d.base,from);var cell=BlockPos.containing(at);
-            if(!l.isLoaded(cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell))||Drawing.seen(here,at))continue;
+            if(!Chunks.here(l,cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell))||Drawing.seen(here,at))continue;
             var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
             a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,MEN_FIRST+i);
             float yaw=from.x<0?-90F:90F;a.moveTo(at.x,at.y,at.z,yaw,0);turn(a,yaw);a.setDeltaMovement(Vec3.ZERO);
@@ -1248,7 +1249,7 @@ public final class LastSeen {
     static void unbeam(ServerLevel l,Day d,int i){
         var old=d.beams[i];if(old==null)return;d.beams[i]=null;
         for(var other:d.beams)if(old.equals(other))return;
-        if(l.isLoaded(old)&&l.getBlockState(old).is(Blocks.LIGHT))l.setBlock(old,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+        if(Chunks.here(l,old)&&l.getBlockState(old).is(Blocks.LIGHT))l.setBlock(old,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
     }
 
     /** Everyone in the scene: inside its railing, in the office or on the avenue. */
@@ -1326,7 +1327,7 @@ public final class LastSeen {
         var girlAt=world(d.base,RIM);var brotherAt=world(d.base,NACHO_AT);
         if(d.corner==0){
             if(here.stream().noneMatch(r->waitsForHer(data,r)))return;
-            for(var at:List.of(girlAt,brotherAt)){var c=BlockPos.containing(at);if(!l.isLoaded(c)||!l.areEntitiesLoaded(ChunkPos.asLong(c)))return;}
+            for(var at:List.of(girlAt,brotherAt)){var c=BlockPos.containing(at);if(!Chunks.here(l,c)||!l.areEntitiesLoaded(ChunkPos.asLong(c)))return;}
             if(Drawing.seen(here,girlAt)||Drawing.seen(here,brotherAt))return;
             var girl=makeCorner(l,Corner.ROMINA,girlAt,180F);if(girl==null)return;
             var man=makeCorner(l,Corner.NACHO_GROWN,brotherAt,0F);if(man==null){girl.discard();return;}

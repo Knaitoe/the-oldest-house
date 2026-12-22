@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseInternalTeleport;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
@@ -461,7 +462,7 @@ public final class Sphinx {
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var server=e.getServer();if(server.getTickCount()%2!=0)return;
-        var l=server.getLevel(HouseDimensions.INTERIOR);var b=base(server);if(l==null||b==null||!l.isLoaded(b))return;
+        var l=server.getLevel(HouseDimensions.INTERIOR);var b=base(server);if(l==null||b==null||!Chunks.here(l,b))return;
         if(LabyrinthData.get(server).door(PLACE.entryDoorId())==null)return;
         boolean any=!ASKED.isEmpty()||provoked(l)>=0||peeking(room(l))||!HAND.isEmpty()||room(l).contains("Pins");if(!any)for(var p:l.players())if(here(p)){any=true;break;}
         if(any)update(l,b);

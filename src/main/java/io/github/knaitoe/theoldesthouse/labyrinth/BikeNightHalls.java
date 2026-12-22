@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -74,14 +75,14 @@ public final class BikeNightHalls {
         }
         return null;
     }
-    private static boolean clear(ServerLevel l,BlockPos at){return l.isLoaded(at)&&l.getBlockState(at).isAir();}
+    private static boolean clear(ServerLevel l,BlockPos at){return Chunks.here(l,at)&&l.getBlockState(at).isAir();}
     /** A cell it can stand in: clear two high, on a whole floor, with whole plain wall behind it two high. */
     private static boolean stands(ServerLevel l,BlockPos at,Direction side){
         if(!clear(l,at)||!clear(l,at.above())||!whole(l,at.below()))return false;
         var wall=at.relative(side);
         return whole(l,wall)&&whole(l,wall.above());
     }
-    private static boolean whole(ServerLevel l,BlockPos at){var s=l.getBlockState(at);return l.isLoaded(at)&&s.isCollisionShapeFullBlock(l,at)&&!s.hasBlockEntity()&&!(s.getBlock() instanceof DoorBlock);}
+    private static boolean whole(ServerLevel l,BlockPos at){var s=l.getBlockState(at);return Chunks.here(l,at)&&s.isCollisionShapeFullBlock(l,at)&&!s.hasBlockEntity()&&!(s.getBlock() instanceof DoorBlock);}
 
     /** Its reader has come near it and looked at it: they are told what it is, once, and it is in their record. */
     static void seen(ServerPlayer p,ChainedBike bike){

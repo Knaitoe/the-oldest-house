@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -127,10 +128,10 @@ public final class TheListDeputy{
         var cell=BlockPos.containing(a.getX()+look.x*BEAM,a.getY()+1,a.getZ()+look.z*BEAM);
         if(cell.equals(p.beam))return;
         clear(l,p);
-        if(l.isLoaded(cell)&&l.getBlockState(cell).isAir()){l.setBlock(cell,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12),Block.UPDATE_CLIENTS);p.beam=cell;}
+        if(Chunks.here(l,cell)&&l.getBlockState(cell).isAir()){l.setBlock(cell,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12),Block.UPDATE_CLIENTS);p.beam=cell;}
     }
     static void clear(ServerLevel l,Patrol p){
-        if(p.beam!=null&&l.isLoaded(p.beam)&&l.getBlockState(p.beam).is(Blocks.LIGHT))l.setBlock(p.beam,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+        if(p.beam!=null&&Chunks.here(l,p.beam)&&l.getBlockState(p.beam).is(Blocks.LIGHT))l.setBlock(p.beam,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
         p.beam=null;
     }
     /** His round put away: the beam out, his way forgotten. */

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -56,7 +57,7 @@ public final class PlaceForYouBack {
     static PlaceForYou.Mark going(CompoundTag own){return backWay(own)&&!own.contains("PorchBag")?PlaceForYou.stand(.5,-32.6,180):PlaceForYou.stand(.5,-2.5,90);}
     /** Whatever the reader carried off from the passage goes back where it was: the wedge to the floor, the stool to its corner, the key to the drawer. */
     static void released(ServerPlayer p,BlockPos b,int held){
-        var l=p.server.getLevel(NovelRooms.dimension(PlaceForYouSite.PLACE));if(l==null||!l.isLoaded(b.offset(PlaceForYouSite.HOLD)))return;
+        var l=p.server.getLevel(NovelRooms.dimension(PlaceForYouSite.PLACE));if(l==null||!Chunks.here(l,b.offset(PlaceForYouSite.HOLD)))return;
         if(held==PlaceForYouRegistry.WEDGE)PlaceForYouSite.wedge(l,b,"floor");
         else if(held==PlaceForYouRegistry.STOOL)PlaceForYouSite.stool(l,b,"corner");
         else if(held==PlaceForYouRegistry.KEY)PlaceForYou.edit(p,o->o.putBoolean("KeyTaken",false));

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -133,7 +134,7 @@ public final class TheListPeople {
             if(TheListHunt.left(b,who))s=null;
             if(s==null){if(a!=null)a.discard();continue;}
             var at=b.offset(s.at());
-            if(!l.isLoaded(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))continue;
+            if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))continue;
             if(a==null){
                 a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)continue;
                 a.bind(TheList.PLACE,null);a.appearance(LiteraryActor.STRANGER,FIRST+who);

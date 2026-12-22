@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
@@ -297,7 +298,7 @@ public final class FoldingRooms {
         if(origin==null||l==null)return;
         for(var place:new LabyrinthPlace[]{EARLY,DEEP}){
             if(LabyrinthData.get(server).door(place.entryDoorId())==null)continue;
-            for(var p:l.players())if(PuzzleRooms.at(p)==place){var b=LabyrinthPlaces.base(origin,place);if(b!=null&&l.isLoaded(b))check(l,b,place);break;}
+            for(var p:l.players())if(PuzzleRooms.at(p)==place){var b=LabyrinthPlaces.base(origin,place);if(b!=null&&Chunks.here(l,b))check(l,b,place);break;}
         }
     }
     /** For tests: where each partition of a room stands. */

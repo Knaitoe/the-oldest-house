@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import com.mojang.serialization.MapCodec;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.UUID;
@@ -116,7 +117,7 @@ public final class TheDrawing {
         var list=hungRecord(p.server,p.getUUID()).getList("At",Tag.TAG_COMPOUND);
         for(int i=0;i<list.size();i++){
             var at=list.getCompound(i);var key=ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(at.getString("Dim")));var l=p.server.getLevel(key);if(l==null)continue;
-            var pos=BlockPos.of(at.getLong("Pos"));if(!l.isLoaded(pos))continue;var s=l.getBlockState(pos);
+            var pos=BlockPos.of(at.getLong("Pos"));if(!Chunks.here(l,pos))continue;var s=l.getBlockState(pos);
             if(s.is(HeDidItRegistry.DRAWING.get())&&s.getValue(Hung.HOLDING)!=full)l.setBlock(pos,s.setValue(Hung.HOLDING,full),Block.UPDATE_CLIENTS);
         }
     }

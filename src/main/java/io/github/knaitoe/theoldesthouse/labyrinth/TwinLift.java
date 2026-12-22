@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseInternalTeleport;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
@@ -222,7 +223,7 @@ public final class TwinLift {
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var server=e.getServer();if(server.getTickCount()%TICKS!=0)return;var origin=HouseSavedData.get(server).houseOrigin();var l=server.getLevel(HouseDimensions.INTERIOR);
         if(origin==null||l==null||LabyrinthData.get(server).door(PLACE.entryDoorId())==null)return;
-        var b=LabyrinthPlaces.base(origin,PLACE);if(b==null||!l.isLoaded(b))return;
+        var b=LabyrinthPlaces.base(origin,PLACE);if(b==null||!Chunks.here(l,b))return;
         if(moving(l))step(l,b);
         if(server.getTickCount()%(TICKS*4)==0)gallery(l,b);
     }

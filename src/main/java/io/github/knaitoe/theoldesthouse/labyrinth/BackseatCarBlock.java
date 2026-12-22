@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import com.mojang.serialization.MapCodec;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -41,7 +42,7 @@ public final class BackseatCarBlock extends BaseEntityBlock {
     public static boolean place(ServerLevel l,BlockPos root,UUID owner){
         if(l.getBlockEntity(root) instanceof Car car)return owner.equals(car.owner);
         if(!l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,new AABB(root.getX()-3,root.getY(),root.getZ()-3,root.getX()+2,root.getY()+3,root.getZ()+4),Entity::isAlive).isEmpty())return false;
-        for(int i=0;i<BackseatCarCells.COUNT;i++){var at=root.offset(BackseatCarCells.offset(i));if(!l.hasChunkAt(at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at))||l.getBlockEntity(at)!=null||!l.getBlockState(at).isAir())return false;}
+        for(int i=0;i<BackseatCarCells.COUNT;i++){var at=root.offset(BackseatCarCells.offset(i));if(!Chunks.column(l,at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at))||l.getBlockEntity(at)!=null||!l.getBlockState(at).isAir())return false;}
         for(int i=0;i<BackseatCarCells.COUNT;i++)l.setBlock(root.offset(BackseatCarCells.offset(i)),BackseatRegistry.CAR.get().defaultBlockState().setValue(CELL,i),FLAGS);
         if(!(l.getBlockEntity(root) instanceof Car car))return false;car.owner=owner;car.sync();return true;
     }
@@ -147,7 +148,7 @@ public final class BackseatCarBlock extends BaseEntityBlock {
             var swept=new AABB(worldPosition.getX()-.9,worldPosition.getY()+.125,worldPosition.getZ()-2.35-travel-step,
                     worldPosition.getX()+1.9,worldPosition.getY()+2.38,worldPosition.getZ()+3.2-travel);
             for(var at:BlockPos.betweenClosed(BlockPos.containing(swept.minX,swept.minY,swept.minZ),BlockPos.containing(swept.maxX,swept.maxY,swept.maxZ)))
-                if(!l.hasChunkAt(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))return;
+                if(!Chunks.column(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))return;
             if(l.getBlockCollisions(null,swept).iterator().hasNext()){crash(p);return;}
             travel+=step;clock++;seat.setPos(worldPosition.getX()+.5,worldPosition.getY(),worldPosition.getZ()+.5-travel);
             seat.positionRider(p);p.setDeltaMovement(Vec3.ZERO);p.connection.resetPosition();sync();

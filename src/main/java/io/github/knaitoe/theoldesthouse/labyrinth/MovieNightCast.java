@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -155,7 +156,7 @@ public final class MovieNightCast {
             if(a.getPersistentData().getInt("Gen0502")==gen&&(!teen(a)||a.isPassenger()||(gone&TEENS_BIT)!=0))continue;
             if((gone&who.bit())!=0)continue;
             home(a,who,b,canoe);a.getPersistentData().putInt("Gen0502",gen);}
-        if(l.hasChunkAt(b.offset(FRANK_CHAIR))&&l.hasChunkAt(b.offset(POPCORN))){
+        if(Chunks.column(l,b.offset(FRANK_CHAIR))&&Chunks.column(l,b.offset(POPCORN))){
             if((gone&FRANK_BIT)==0&&MoviePropBlock.is(l.getBlockState(b.offset(FRANK_CHAIR)),MoviePropBlock.Kind.LAWN_CHAIR_TIPPED))l.setBlock(b.offset(FRANK_CHAIR),MoviePropBlock.of(MoviePropBlock.Kind.LAWN_CHAIR,Direction.NORTH),Block.UPDATE_CLIENTS);
             if((gone&JAMIE_BIT)==0&&MoviePropBlock.is(l.getBlockState(b.offset(POPCORN)),MoviePropBlock.Kind.POPCORN_SPILLED))l.setBlock(b.offset(POPCORN),MoviePropBlock.of(MoviePropBlock.Kind.POPCORN,Direction.NORTH),Block.UPDATE_CLIENTS);
         }else all=false;

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
@@ -274,7 +275,7 @@ public final class LastSwimmer {
         }
         // A pool is put back only when nobody is in it at all: a reader who has finished and lingers by the door still holds it (0.4.238).
         for(var it=POOLS.values().iterator();it.hasNext();){var pool=it.next();if(seen.contains(pool.base.asLong())||present(server,pool.base)){pool.empty=0;continue;}
-            if(++pool.empty>=EMPTY_RESET){var l=server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&l.isLoaded(pool.base)){clearActors(l,pool.base);SwimmerSite.cover(l,pool.base,0);lights(l,pool.base,0);SwimmerSite.poolLights(l,pool.base,true);door(l,pool.base,false);}it.remove();}}
+            if(++pool.empty>=EMPTY_RESET){var l=server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&Chunks.here(l,pool.base)){clearActors(l,pool.base);SwimmerSite.cover(l,pool.base,0);lights(l,pool.base,0);SwimmerSite.poolLights(l,pool.base,true);door(l,pool.base,false);}it.remove();}}
     }
     /** Whether anyone at all is in the hall: every living player there who is not a spectator, finished or not. */
     static boolean present(net.minecraft.server.MinecraftServer server,BlockPos b){

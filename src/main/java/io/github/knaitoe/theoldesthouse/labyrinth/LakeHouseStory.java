@@ -212,7 +212,7 @@ public final class LakeHouseStory {
         if(left==65){
             var target=b;boolean empty=LakeHouse.SAID_HELLO.equals(own.getString("Outcome"));
             if(empty){target=LakeHouse.emptyBase(p.server);if(target==null)return;IndianLakeRooms.keepLoaded(p.serverLevel(),target,LabyrinthPlace.LAKE_HOUSE_EMPTY);
-                if(!LabyrinthBuilder.isPlaceReady(LabyrinthData.get(p.server),LabyrinthPlace.LAKE_HOUSE_EMPTY)||!p.serverLevel().hasChunkAt(target))return;}
+                if(!LabyrinthBuilder.isPlaceReady(LabyrinthData.get(p.server),LabyrinthPlace.LAKE_HOUSE_EMPTY)||!Chunks.column(p.serverLevel(),target))return;}
             // 0.4.156: a reader in Tess's place comes up beside their diver.
             boolean side=own.getBoolean(LakeHousePairs.SIDE);
             var at=empty?Vec3.atBottomCenterOf(target.offset(LakeHouse.DOCK_END.above().east(side?1:0))):Vec3.atBottomCenterOf(target.offset(LakeHouse.RAFT.offset(side?-1:1,1,0)));
@@ -238,8 +238,8 @@ public final class LakeHouseStory {
         releaseLift(p.getUUID());var state=p.serverLevel().getBlockState(e.getPos());var d=display(p,e.getPos(),state);
         if(d!=null){view(p,e.getPos(),Blocks.WATER.defaultBlockState());LIFTS.put(p.getUUID(),new Lift(p,e.getPos().immutable(),state,d,now+40));}LiteraryVignettes.save(data,holder,LakeHouse.PLACE,own);
     }
-    private static void releaseLift(UUID id){var lift=LIFTS.remove(id);if(lift==null)return;lift.display().discard();if(lift.reader().connection!=null&&lift.reader().serverLevel().hasChunkAt(lift.at()))view(lift.reader(),lift.at(),lift.reader().serverLevel().getBlockState(lift.at()));}
-    private static void releaseTouch(UUID id){var a=TOUCHES.remove(id);if(a==null)return;if(a.cue()!=null)a.cue().discard();if(a.reader().serverLevel()==a.level()&&a.level().hasChunkAt(a.at()))view(a.reader(),a.at(),a.level().getBlockState(a.at()));}
+    private static void releaseLift(UUID id){var lift=LIFTS.remove(id);if(lift==null)return;lift.display().discard();if(lift.reader().connection!=null&&Chunks.column(lift.reader().serverLevel(),lift.at()))view(lift.reader(),lift.at(),lift.reader().serverLevel().getBlockState(lift.at()));}
+    private static void releaseTouch(UUID id){var a=TOUCHES.remove(id);if(a==null)return;if(a.cue()!=null)a.cue().discard();if(a.reader().serverLevel()==a.level()&&Chunks.column(a.level(),a.at()))view(a.reader(),a.at(),a.level().getBlockState(a.at()));}
     /**
      * A real morning wake at home, once: in a bed of their own (HomeBed), which the footprints then lead to. Footsteps and dripping
      * are sent only to the reader; no home blocks change.
@@ -257,21 +257,21 @@ public final class LakeHouseStory {
         for(var entry:new ArrayList<>(LIFTS.entrySet())){var lift=entry.getValue();var p=lift.reader();if(p.level().getGameTime()>=lift.until()||!p.isAlive()||!LakeHouse.inside(p)){releaseLift(entry.getKey());continue;}
             float t=(40-(lift.until()-p.level().getGameTime()))/40F;lift.display().shape(lift.original(),(float)Math.sin(t*Math.PI)*.45F,(float)Math.sin(t*Math.PI*2)*.32F);}
         for(var p:e.getServer().getPlayerList().getPlayers()){
-            if(!LakeHouse.inside(p)){releaseVision(p);var b=VIEWS.remove(p.getUUID());if(b!=null&&p.serverLevel().dimension()==HouseDimensions.OUTSIDE)for(var rel:LakeHouseInterior.LAMPS){var at=b.offset(rel);if(p.serverLevel().hasChunkAt(at))view(p,at,p.serverLevel().getBlockState(at));}}
+            if(!LakeHouse.inside(p)){releaseVision(p);var b=VIEWS.remove(p.getUUID());if(b!=null&&p.serverLevel().dimension()==HouseDimensions.OUTSIDE)for(var rel:LakeHouseInterior.LAMPS){var at=b.offset(rel);if(Chunks.column(p.serverLevel(),at))view(p,at,p.serverLevel().getBlockState(at));}}
             if(now%5!=0)continue;var own=own(p);int t=own.getInt("HomeSteps");if(t>0&&p.level().dimension()==net.minecraft.world.level.Level.OVERWORLD){
                 var bed=own.contains("HomeBed")?BlockPos.of(own.getLong("HomeBed")):io.github.knaitoe.theoldesthouse.opening.HomeBed.of(p).orElse(p.blockPosition());var door=bed;
                 double nearest=Double.MAX_VALUE;
-                for(int x=-8;x<=8;x++)for(int z=-8;z<=8;z++){var at=bed.offset(x,0,z);if(p.serverLevel().hasChunkAt(at)&&p.serverLevel().getBlockState(at).getBlock() instanceof DoorBlock&&at.distSqr(bed)<nearest){door=at;nearest=at.distSqr(bed);}}
+                for(int x=-8;x<=8;x++)for(int z=-8;z<=8;z++){var at=bed.offset(x,0,z);if(Chunks.column(p.serverLevel(),at)&&p.serverLevel().getBlockState(at).getBlock() instanceof DoorBlock&&at.distSqr(bed)<nearest){door=at;nearest=at.distSqr(bed);}}
                 double progress=1-t/120.0;var at=Vec3.atCenterOf(door).lerp(Vec3.atCenterOf(bed),progress);
                 p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.DRIPPING_WATER,true,at.x,bed.getY()+.12,at.z,4,.12,.01,.2,0);
-                if(t%20==0){var direction=Vec3.atCenterOf(bed).subtract(Vec3.atCenterOf(door));double yaw=Math.atan2(direction.z,direction.x);var floor=BlockPos.containing(at.x,bed.getY(),at.z);if(p.serverLevel().hasChunkAt(floor)&&p.serverLevel().getBlockState(floor).getCollisionShape(p.serverLevel(),floor).isEmpty())p.serverLevel().sendParticles(p,LakeHouseRegistry.WET_FOOTPRINT.get(),true,at.x,bed.getY()+.02,at.z,0,yaw,0,0,1);}
+                if(t%20==0){var direction=Vec3.atCenterOf(bed).subtract(Vec3.atCenterOf(door));double yaw=Math.atan2(direction.z,direction.x);var floor=BlockPos.containing(at.x,bed.getY(),at.z);if(Chunks.column(p.serverLevel(),floor)&&p.serverLevel().getBlockState(floor).getCollisionShape(p.serverLevel(),floor).isEmpty())p.serverLevel().sendParticles(p,LakeHouseRegistry.WET_FOOTPRINT.get(),true,at.x,bed.getY()+.02,at.z,0,yaw,0,0,1);}
                 p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.DRIPPING_WATER,true,bed.getX()+.5,bed.getY()+2.4,bed.getZ()+.5,3,.7,.05,.7,0);
                 if(t%20==0)ThreeFingers.hear(p,SoundEvents.WET_GRASS_STEP,BlockPos.containing(at),.45F,.8F);own.putInt("HomeSteps",Math.max(0,t-5));save(p,own);
             }
         }
         var l=e.getServer().getLevel(HouseDimensions.OUTSIDE);if(l==null)return;
         for(var b:SceneInstances.bases(e.getServer(),LakeHouse.PLACE)){
-            if(!l.hasChunkAt(b.offset(LakeHouse.HOUSE)))continue;
+            if(!Chunks.column(l,b.offset(LakeHouse.HOUSE)))continue;
             // Vanilla normally makes dropped items bob upward. Here the exact native originals sink and lie still.
             for(var fish:l.getEntitiesOfClass(net.minecraft.world.entity.animal.AbstractFish.class,LakeHouse.box(b),q->house(q.position().subtract(Vec3.atLowerCornerOf(b)))))fish.moveTo(b.getX()+.5,fish.getY(),b.getZ()-158.5);
             for(var item:l.getEntitiesOfClass(ItemEntity.class,LakeHouse.box(b),q->house(q.position().subtract(Vec3.atLowerCornerOf(b))))){var v=item.getDeltaMovement();item.setDeltaMovement(item.onGround()?Vec3.ZERO:new Vec3(v.x*.8,-.065,v.z*.8));}

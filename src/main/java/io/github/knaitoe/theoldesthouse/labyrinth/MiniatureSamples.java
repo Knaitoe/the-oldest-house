@@ -6,7 +6,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 /** A bounded snapshot waits for cold native sections instead of generating them in a block read. */
 public final class MiniatureSamples {
@@ -17,10 +16,8 @@ public final class MiniatureSamples {
             for (int z = (base.getZ() - 10) >> 4; z <= (base.getZ() - 3) >> 4; z++) {
                 var chunk = new ChunkPos(x, z);
                 level.getChunkSource().addRegionTicket(TicketType.PORTAL, chunk, 3, base);
-                if (level.getChunkSource().getChunkNow(x, z) == null) {
-                    level.getChunkSource().getChunkFuture(x, z, ChunkStatus.FULL, true);
-                    loaded = false;
-                }
+                // 0.4.826: the ticket brings it. Asking for it here by name as well made the server wait for it.
+                loaded &= level.getChunkSource().getChunkNow(x, z) != null;
             }
         if (!loaded) return null;
         int[] states = new int[256];

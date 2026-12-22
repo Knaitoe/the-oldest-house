@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -106,7 +107,7 @@ public final class TheListSearch{
     static @Nullable LiteraryActor actor(ServerLevel l,One o){return o.id!=null&&l.getEntity(o.id) instanceof LiteraryActor a&&a.isAlive()?a:null;}
     static @Nullable LiteraryActor make(ServerLevel l,BlockPos b,int i){
         var at=Vec3.atLowerCornerOf(b).add(OUT[i]);var cell=BlockPos.containing(at);
-        if(!l.isLoaded(cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell)))return null;
+        if(!Chunks.here(l,cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell)))return null;
         var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
         a.bind(TheList.PLACE,null);a.appearance(LiteraryActor.STRANGER,FIRST+i);
         a.moveTo(at.x,at.y,at.z,180,0);a.setYBodyRot(180);a.setYHeadRot(180);
@@ -138,10 +139,10 @@ public final class TheListSearch{
         var cell=BlockPos.containing(a.getX()+look.x*BEAM,a.getY()+1,a.getZ()+look.z*BEAM);
         if(cell.equals(o.beam))return;
         clear(l,o);
-        if(l.isLoaded(cell)&&l.getBlockState(cell).isAir()){l.setBlock(cell,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,11),Block.UPDATE_CLIENTS);o.beam=cell;}
+        if(Chunks.here(l,cell)&&l.getBlockState(cell).isAir()){l.setBlock(cell,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,11),Block.UPDATE_CLIENTS);o.beam=cell;}
     }
     static void clear(ServerLevel l,One o){
-        if(o.beam!=null&&l.isLoaded(o.beam)&&l.getBlockState(o.beam).is(Blocks.LIGHT))l.setBlock(o.beam,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+        if(o.beam!=null&&Chunks.here(l,o.beam)&&l.getBlockState(o.beam).is(Blocks.LIGHT))l.setBlock(o.beam,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
         o.beam=null;
     }
     /** The night over: everyone home, their lights out. */

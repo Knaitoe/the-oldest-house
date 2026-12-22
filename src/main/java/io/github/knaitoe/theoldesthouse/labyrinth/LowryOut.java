@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -179,7 +180,7 @@ public final class LowryOut {
         var s=l.getBlockState(at);if(LowryBlock.is(s,k)&&LowryBlock.stage(s)!=stage)l.setBlock(at,s.setValue(LowryBlock.STAGE,stage),Block.UPDATE_CLIENTS);
     }
     /** For the next party: R's seat bare and its clock as it reads on the way in (UntilEvening's tidy). */
-    static void tidy(ServerLevel l,BlockPos b){if(l.isLoaded(b.offset(LowrySite.R))){sack(l,b,false);clock(l,b,false);}}
+    static void tidy(ServerLevel l,BlockPos b){if(Chunks.here(l,b.offset(LowrySite.R))){sack(l,b,false);clock(l,b,false);}}
     /** A hand on the dash clock: the time it reads on this leg. */
     static void dash(ServerPlayer p,@javax.annotation.Nullable UntilEvening.Run r){LowryQuarters.tell(p,r!=null&&r.leg==LowryRide.Leg.OUT?LowryTexts.DASH_OUT:LowryTexts.DASH_IN);}
 }

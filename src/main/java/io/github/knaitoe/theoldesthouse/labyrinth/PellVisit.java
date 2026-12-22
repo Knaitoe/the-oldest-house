@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -305,7 +306,7 @@ public final class PellVisit {
     private static void car(ServerLevel l,BlockPos b,PellPeople.Household h){
         var at=world(b,CAR);var c=car(l,b);
         if(c==null){
-            var cell=BlockPos.containing(at);if(!l.isLoaded(cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell)))return;
+            var cell=BlockPos.containing(at);if(!Chunks.here(l,cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell)))return;
             c=BikeNightRegistry.TOWN_CAR.get().create(l);if(c==null)return;
             c.place(at,CAR_YAW);c.kind(TownCar.BLUE);
             if(!l.addFreshEntity(c))return;

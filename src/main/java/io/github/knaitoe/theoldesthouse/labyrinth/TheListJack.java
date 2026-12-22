@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -100,7 +101,7 @@ public final class TheListJack {
 
     // ------------------------------------------------------------------------------------------------ the well's own tick
     static @Nullable TheListMachineBlock.Turning turning(ServerLevel l,BlockPos b,int i){
-        var at=machine(b,i);if(!l.isLoaded(at))return null;
+        var at=machine(b,i);if(!Chunks.here(l,at))return null;
         return l.getBlockEntity(at) instanceof TheListMachineBlock.Turning t?t:null;
     }
     /** The crank's angle now, at the well's own tick. */

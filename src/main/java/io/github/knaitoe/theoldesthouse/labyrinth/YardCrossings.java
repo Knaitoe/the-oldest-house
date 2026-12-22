@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
@@ -358,7 +359,7 @@ public final class YardCrossings {
         var server=e.getServer();var origin=HouseSavedData.get(server).houseOrigin();var l=server.getLevel(HouseDimensions.OUTSIDE);if(origin==null||l==null)return;
         long now=l.getGameTime();
         for(var place:PLACES){
-            var b=LabyrinthPlaces.base(origin,place);var reach=LabyrinthPlaces.reach(origin,place);if(b==null||reach==null||!l.isLoaded(b))continue;
+            var b=LabyrinthPlaces.base(origin,place);var reach=LabyrinthPlaces.reach(origin,place);if(b==null||reach==null||!Chunks.here(l,b))continue;
             var s=state(l,place);if(!s.getBoolean("Built"))continue;
             var here=new ArrayList<ServerPlayer>();
             for(var p:l.players())if(p.isAlive()&&!p.isSpectator()&&reach.isInside(p.blockPosition()))here.add(p);

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.EndingKeepsakePayload;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
@@ -411,7 +412,7 @@ public final class PeopleLights {
                 e.mark=id;var own=own(r);own.putString("Role","mark");save(r,own);break;}
         }
         for(var it=HOUSES.values().iterator();it.hasNext();){var e=it.next();if(seen.contains(e.base.asLong())){e.empty=0;continue;}
-            if(++e.empty>=EMPTY_RESET){var l=server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&l.isLoaded(e.base)){clearActors(l,e.base);PeopleLightsSite.reset(l,e.base);}it.remove();}}
+            if(++e.empty>=EMPTY_RESET){var l=server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&Chunks.here(l,e.base)){clearActors(l,e.base);PeopleLightsSite.reset(l,e.base);}it.remove();}}
         // The runner carried off the lot some other way goes back to the house, and what the carrier had in hand comes back to them.
         if(now%20==0)for(var p:server.getPlayerList().getPlayers()){
             if(!p.isAlive())continue;

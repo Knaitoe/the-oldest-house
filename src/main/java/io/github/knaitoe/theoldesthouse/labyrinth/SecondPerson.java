@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.network.SecondPersonPayload;
@@ -411,7 +412,7 @@ public final class SecondPerson {
             var gone=new ArrayList<UUID>();for(var e:f.said.entrySet()){var a=actor(l,e.getKey());if(a!=null&&a.saying())continue;if(a!=null){a.setCustomName(null);a.setCustomNameVisible(false);}gone.add(e.getKey());}gone.forEach(f.said::remove);
         }
         for(var it=FLATS.values().iterator();it.hasNext();){var f=it.next();if(seen.contains(f.base.asLong()))continue;
-            if(++f.empty>=EMPTY_RESET){var l=server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&l.isLoaded(f.base))clearActors(l,f.base);it.remove();}}
+            if(++f.empty>=EMPTY_RESET){var l=server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&Chunks.here(l,f.base))clearActors(l,f.base);it.remove();}}
         // Something of theirs carried out of the flat goes back to being lost.
         if(server.getTickCount()%20==0)for(var p:server.getPlayerList().getPlayers()){
             var b=LiteraryVignettes.current(p)==PLACE?LiteraryVignettes.base(p,PLACE):null;

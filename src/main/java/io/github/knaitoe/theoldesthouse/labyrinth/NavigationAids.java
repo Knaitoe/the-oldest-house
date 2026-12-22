@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
@@ -205,7 +206,7 @@ public final class NavigationAids {
             UUID owner=mark.getUUID("Owner");
             if(!owner.equals(player.getUUID())&&!owner.equals(EXPLORER))continue;
             BlockPos pos=BlockPos.of(mark.getLong("Pos"));
-            if(!player.serverLevel().hasChunkAt(pos)||!mayAlter(player.serverLevel(),pos,player))continue;
+            if(!Chunks.column(player.serverLevel(),pos)||!mayAlter(player.serverLevel(),pos,player))continue;
             if(LabyrinthPlaces.placeAt(origin,pos)!=here)continue;
             BlockState old=player.serverLevel().getBlockState(pos);
             if(old.is(HouseBlocks.CHALK_MARK.get())) {

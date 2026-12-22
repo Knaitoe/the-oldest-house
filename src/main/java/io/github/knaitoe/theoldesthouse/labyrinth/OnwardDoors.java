@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
 import java.util.function.Supplier;
@@ -111,7 +112,7 @@ public final class OnwardDoors {
         }
         return false;
     }
-    private static boolean ready(ServerLevel level,BlockPos at){return level.isLoaded(at)&&level.isLoaded(at.above(2))&&level.areEntitiesLoaded(ChunkPos.asLong(at));}
+    private static boolean ready(ServerLevel level,BlockPos at){return Chunks.here(level,at)&&Chunks.here(level,at.above(2))&&level.areEntitiesLoaded(ChunkPos.asLong(at));}
 
     /** Before a reader comes into a scene whose door is missing, it is set while nobody can see it. */
     public static void prepare(ServerLevel level,LabyrinthPlace place){

@@ -12,6 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 
 /**
@@ -42,7 +43,7 @@ public final class LakeHouseTess {
     private static @Nullable LiteraryActor ensure(ServerPlayer p,BlockPos b,CompoundTag own){
         var a=actor(p,own);if(a!=null)return a;
         if(own.hasUUID("Tess"))return null; // Its saved native body may be in an unloaded entity section.
-        var staging=own.getInt("Visit")==2?b.offset(LakeHouse.COMPRESSOR):b.offset(DOCK);if(!p.serverLevel().hasChunkAt(staging)||!p.serverLevel().areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(staging).toLong()))return null;
+        var staging=own.getInt("Visit")==2?b.offset(LakeHouse.COMPRESSOR):b.offset(DOCK);if(!Chunks.column(p.serverLevel(),staging)||!p.serverLevel().areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(staging).toLong()))return null;
         // Recover a loaded original before creating a body; a reconnect never adds a second Tess.
         for(var original:p.serverLevel().getEntitiesOfClass(LiteraryActor.class,IndianLakeRooms.bounds(b,LakeHouse.PLACE),q->LiteraryActor.lakePartner(q.role())&&q.owner().filter(p.getUUID()::equals).isPresent())){own.putUUID("Tess",original.getUUID());return original;}
         // 0.4.560: she never comes into being where the reader can see. She is there already when they reach the dock (or the raft),

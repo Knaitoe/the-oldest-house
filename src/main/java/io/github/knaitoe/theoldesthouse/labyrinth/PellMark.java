@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import java.util.ArrayList;
@@ -233,7 +234,7 @@ public final class PellMark {
     /** Gail's car up the street from the end where the House's door is; anybody asleep wakes to it. */
     private static void come(ServerLevel l,BlockPos b,PellPeople.Household h,List<ServerPlayer> here){
         var start=PellVisit.world(b,PellDawn.CAR_IN[0]);var cell=BlockPos.containing(start);
-        if(!l.isLoaded(cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell)))return;
+        if(!Chunks.here(l,cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell)))return;
         var c=PellVisit.car(l,b);
         if(c==null){
             c=BikeNightRegistry.TOWN_CAR.get().create(l);if(c==null)return;
@@ -523,7 +524,7 @@ public final class PellMark {
         keep(l,b,here,PellRegistry.NOTE.get(),POWER,PellThing.Kind.POWER,1,0,(h.gailHas&HAS_NOTE)!=0);
     }
     private static void keep(ServerLevel l,BlockPos b,List<ServerPlayer> here,Item item,BlockPos rel,PellThing.Kind kind,int gone,int whole,boolean kept){
-        var at=b.offset(rel);if(!l.isLoaded(at))return;var st=l.getBlockState(at);
+        var at=b.offset(rel);if(!Chunks.here(l,at))return;var st=l.getBlockState(at);
         if(kept||!PellThing.is(st,kind)||st.getValue(PellThing.STAGE)!=gone)return;
         for(var p:here)if(p.isAlive()&&!p.isSpectator()&&carries(p,b,item))return;
         if(!l.getEntitiesOfClass(ItemEntity.class,PellPeople.area(b),e->is(e.getItem(),b,item)).isEmpty())return;

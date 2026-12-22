@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -104,7 +105,7 @@ public final class PellAftermath {
     private static boolean loaded(ServerLevel l,BlockPos b){
         for(int cx=(b.getX()+PellSite.WEST)>>4;cx<=(b.getX()+PellSite.EAST)>>4;cx++)
             for(int cz=(b.getZ()+PellSite.NORTH)>>4;cz<=(b.getZ()+2)>>4;cz++)
-                if(!l.hasChunk(cx,cz)||!l.areEntitiesLoaded(ChunkPos.asLong(cx,cz)))return false;
+                if(!Chunks.chunk(l,cx,cz)||!l.areEntitiesLoaded(ChunkPos.asLong(cx,cz)))return false;
         return true;
     }
 

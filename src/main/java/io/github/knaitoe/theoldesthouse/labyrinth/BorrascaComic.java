@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.network.BorrascaComicPayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import java.util.HashMap;
@@ -103,7 +104,7 @@ public final class BorrascaComic {
     /** The comic stands in its sill for as long as it has been left there: bright in childhood, bleached once the reader is grown. */
     static void keep(ServerPlayer p,BlockPos b,CompoundTag own,int visit){
         if(!own.contains("FortWindow"))return;
-        var at=BorrascaRooms.at(b,sill(own));var level=p.serverLevel();if(!level.hasChunkAt(at))return;
+        var at=BorrascaRooms.at(b,sill(own));var level=p.serverLevel();if(!Chunks.column(level,at))return;
         var now=level.getBlockState(at);boolean there=BorrascaShopBlock.is(now,BorrascaShopBlock.Kind.COMIC);
         if(own.getBoolean("ComicTucked")&&!own.getBoolean("ComicTaken")){
             var want=BorrascaShopBlock.of(BorrascaShopBlock.Kind.COMIC,west(own)?Direction.EAST:Direction.WEST,visit>=3?1:0);

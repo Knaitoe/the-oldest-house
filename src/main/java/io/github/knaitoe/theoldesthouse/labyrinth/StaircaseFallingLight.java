@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -102,7 +103,7 @@ public final class StaircaseFallingLight {
             double lx=px,lz=pz;
             for(int i=1;i<=parts;i++){
                 double f=i/(double)parts,x=px+(m.x-px)*f,y=py+(m.y-py)*f,z=pz+(m.z-pz)*f;at.set(Mth.floor(x),Mth.floor(y),Mth.floor(z));
-                if(level.isOutsideBuildHeight(at)||!level.isLoaded(at))return new Fall(start,used,t,new Vec3(x,y,z),false,tint);
+                if(level.isOutsideBuildHeight(at)||!Chunks.here(level,at))return new Fall(start,used,t,new Vec3(x,y,z),false,tint);
                 if(solid(level,at)){
                     // Stopped from the side: the column it was in is still open at this height.
                     beside.set(Mth.floor(lx),at.getY(),Mth.floor(lz));

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -320,7 +321,7 @@ public final class BikeNight {
             n.empty=0;n.tick++;
             if(n.fresh){if(!loaded(l,n))continue;n.fresh=false;recall(l,n);reset(l,n);CalderTown.newNight(l,n.base);}
             lamp(l,n);
-            if(n.tick%20==0&&l.isLoaded(n.base.offset(CalderTown.CLOCK)))CalderTown.clock(l,n.base,n.tick);
+            if(n.tick%20==0&&Chunks.here(l,n.base.offset(CalderTown.CLOCK)))CalderTown.clock(l,n.base,n.tick);
             flights(l,n);
             barsJump(n,here);
             BikeNightGus.tick(l,n,here);
@@ -343,7 +344,7 @@ public final class BikeNight {
     }
     // 0.4.767: and their entities. A night begins by clearing whoever was left standing from the last, found by looking; with only
     // the blocks loaded they were not found, stayed where they stood, and the night made its people again beside them.
-    static boolean loaded(ServerLevel l,Night n){var lamp=n.base.offset(BikeNightSite.FLICKER);var rack=n.base.offset(BikeNightSite.bikeAt(NightBike.Make.RATTLER));return l.isLoaded(lamp)&&l.isLoaded(rack)&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(lamp))&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(rack));}
+    static boolean loaded(ServerLevel l,Night n){var lamp=n.base.offset(BikeNightSite.FLICKER);var rack=n.base.offset(BikeNightSite.bikeAt(NightBike.Make.RATTLER));return Chunks.here(l,lamp)&&Chunks.here(l,rack)&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(lamp))&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(rack));}
     /** The failing lamp: lit for a few seconds, out for a moment; now and then out for longer, and each time a little longer. */
     static void lamp(ServerLevel l,Night n){
         if(n.tick<n.lampNext)return;var rnd=l.getRandom();
@@ -360,7 +361,7 @@ public final class BikeNight {
         for(var bike:l.getEntitiesOfClass(NightBike.class,area(n.base)))if(nightAt(l,bike.blockPosition())==n&&bike.getPassengers().isEmpty())bike.discard();
         for(var make:NightBike.Make.values()){
             int k=make.ordinal();var home=n.base.offset(BikeNightSite.bikeAt(make));
-            if(n.at[k]!=null&&!n.at[k].equals(home)&&l.isLoaded(n.at[k])){var s=l.getBlockState(n.at[k]);if(s.is(BikeNightRegistry.BIKE_BLOCK.get())&&s.getValue(NightBikeBlock.MAKE)==make)l.setBlock(n.at[k],Blocks.AIR.defaultBlockState(),3);}
+            if(n.at[k]!=null&&!n.at[k].equals(home)&&Chunks.here(l,n.at[k])){var s=l.getBlockState(n.at[k]);if(s.is(BikeNightRegistry.BIKE_BLOCK.get())&&s.getValue(NightBikeBlock.MAKE)==make)l.setBlock(n.at[k],Blocks.AIR.defaultBlockState(),3);}
             l.setBlock(home,NightBikeBlock.of(make,Direction.NORTH,false),3);
             n.at[k]=home;n.owner[k]=null;
         }
@@ -454,7 +455,7 @@ public final class BikeNight {
             :String.format(BikeNightTexts.JUMP,Stillness.words(paces),Stillness.words(n.far)));
     }
     static void unmark(ServerLevel l,Night n){
-        if(n.mark!=null&&l.isLoaded(n.mark)&&l.getBlockState(n.mark).is(BikeNightRegistry.MARK.get()))l.setBlock(n.mark,Blocks.AIR.defaultBlockState(),3);
+        if(n.mark!=null&&Chunks.here(l,n.mark)&&l.getBlockState(n.mark).is(BikeNightRegistry.MARK.get()))l.setBlock(n.mark,Blocks.AIR.defaultBlockState(),3);
         n.mark=null;
     }
     /** The mark: a line dug across the way the jumper was going, where there is bare sand to dig it in. */

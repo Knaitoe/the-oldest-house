@@ -30,14 +30,14 @@ final class DomesticDuct {
         var tag=LabyrinthData.get(l.getServer()).state(DomesticLives.STATE);String key=DomesticLives.key(b,home);
         if(!tag.getBoolean(key)||tag.contains(key+":join"))return;
         var hatch=b.offset(route.inside());
-        if(!l.hasChunkAt(hatch)||!l.getBlockState(hatch).is(DomesticRegistry.material(home.paper()))||l.getBlockEntity(hatch)!=null)return;
+        if(!Chunks.column(l,hatch)||!l.getBlockState(hatch).is(DomesticRegistry.material(home.paper()))||l.getBlockEntity(hatch)!=null)return;
         if(!tag.getBoolean(key+":duct"))l.setBlock(hatch,Blocks.WAXED_CHISELED_COPPER.defaultBlockState(),FLAGS);
         else open(l,b,home,route);
     }
     private static boolean open(ServerLevel l,BlockPos b,DomesticLives.Home home,Route route){
         for(int i=-1;i<=route.length();i++){
             var at=b.offset(route.at(i));
-            if(!l.hasChunkAt(at)||l.getBlockEntity(at)!=null||!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))return false;
+            if(!Chunks.column(l,at)||l.getBlockEntity(at)!=null||!l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))return false;
             var s=l.getBlockState(at);
             if(i==-1||i==route.length()){
                 if(!s.getCollisionShape(l,at).isEmpty()||!l.getBlockState(at.above()).getCollisionShape(l,at.above()).isEmpty())return false;

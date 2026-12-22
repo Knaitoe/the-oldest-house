@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import javax.annotation.Nullable;
 import java.util.*;
@@ -79,7 +80,7 @@ public final class CarcassHunt {
     static boolean fits(LiteraryActor a,AABB body){
         boolean breakLeaves=a.level() instanceof ServerLevel l&&l.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
         for(var at:BlockPos.betweenClosed(BlockPos.containing(body.minX,body.minY,body.minZ),BlockPos.containing(body.maxX-.0001,body.maxY-.0001,body.maxZ-.0001))){
-            if(!a.level().hasChunkAt(at))return false;var s=a.level().getBlockState(at);
+            if(!Chunks.column(a.level(),at))return false;var s=a.level().getBlockState(at);
             if(breakLeaves&&foliage(s)&&a.level().getBlockEntity(at)==null)continue;
             for(var shape:s.getCollisionShape(a.level(),at).toAabbs())if(shape.move(at).intersects(body))return false;
         }return true;
@@ -91,7 +92,7 @@ public final class CarcassHunt {
     private static boolean planningFits(LiteraryActor a,AABB body,boolean doors){
         if(!doors&&a.owner().isEmpty())return fits(a,body);
         for(var at:BlockPos.betweenClosed(BlockPos.containing(body.minX,body.minY,body.minZ),BlockPos.containing(body.maxX-.0001,body.maxY-.0001,body.maxZ-.0001))){
-            if(!a.level().hasChunkAt(at))return false;var s=a.level().getBlockState(at);
+            if(!Chunks.column(a.level(),at))return false;var s=a.level().getBlockState(at);
             if(doors&&KillerDoors.breakable(a,at))continue;
             if(a.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)&&foliage(s)&&a.level().getBlockEntity(at)==null&&!occupiedPeerCover(a,at))continue;
             for(var shape:s.getCollisionShape(a.level(),at).toAabbs())if(shape.move(at).intersects(body))return false;
@@ -102,7 +103,7 @@ public final class CarcassHunt {
                 &&!p.getUUID().equals(a.owner().get())&&p.getBoundingBox().inflate(2,2,2).intersects(new AABB(at)));
     }
     private static boolean walkable(LiteraryActor a,BlockPos b,BlockPos n,int plane,boolean doors){
-        var bounds=scene(a).room();int x=n.getX()-b.getX(),z=n.getZ()-b.getZ();if(x<bounds.minX()+1||x>bounds.maxX()-1||z<bounds.minZ()+1||z>bounds.maxZ()-1||n.getY()!=plane||!a.level().hasChunkAt(n))return false;
+        var bounds=scene(a).room();int x=n.getX()-b.getX(),z=n.getZ()-b.getZ();if(x<bounds.minX()+1||x>bounds.maxX()-1||z<bounds.minZ()+1||z>bounds.maxZ()-1||n.getY()!=plane||!Chunks.column(a.level(),n))return false;
         var floor=a.level().getBlockState(n.below());if(foliage(floor)||floor.getCollisionShape(a.level(),n.below()).isEmpty())return false;
         var foot=Vec3.atBottomCenterOf(n);return planningFits(a,box(foot,a.getDimensions(Pose.STANDING).height()),doors)||planningFits(a,box(foot,1.3),doors);
     }
@@ -134,7 +135,7 @@ public final class CarcassHunt {
         if(!(a.level() instanceof ServerLevel l)||!l.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))return;
         var body=a.getBoundingBox();var sweep=body.minmax(body.move(step));if(!fits(a,sweep))return;int removed=0;
         for(var at:BlockPos.betweenClosed(BlockPos.containing(sweep.minX,sweep.minY,sweep.minZ),BlockPos.containing(sweep.maxX-.0001,sweep.maxY-.0001,sweep.maxZ-.0001))){
-            var s=l.getBlockState(at);if(removed>=4||!l.hasChunkAt(at)||!foliage(s)||l.getBlockEntity(at)!=null)continue;
+            var s=l.getBlockState(at);if(removed>=4||!Chunks.column(l,at)||!foliage(s)||l.getBlockEntity(at)!=null)continue;
             if(s.getCollisionShape(l,at).toAabbs().stream().noneMatch(shape->shape.move(at).intersects(sweep)))continue;
             // A private sighting cannot tear away another reader's occupied cover.
             // The shared Camp Blood actor remains visible and physical for everyone.

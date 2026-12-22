@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
@@ -376,7 +377,7 @@ public final class TellTaleFloorboards {
      */
     public static void keepHatchet(MinecraftServer server, ServerLevel level, BlockPos base) {
         BlockPos block = base.offset(AXE_BLOCK);
-        if (!level.hasChunkAt(block) || !level.areEntitiesLoaded(ChunkPos.asLong(block.getX() >> 4, block.getZ() >> 4))
+        if (!Chunks.column(level, block) || !level.areEntitiesLoaded(ChunkPos.asLong(block.getX() >> 4, block.getZ() >> 4))
                 || !level.getBlockState(block).is(Blocks.STRIPPED_SPRUCE_LOG)) return;
         AABB room = interior(base);
         if (!level.getEntitiesOfClass(ItemFrame.class, room.inflate(1), frame -> frame.getTags().contains(AXE_TAG) && isHatchet(frame.getItem())).isEmpty()) return;

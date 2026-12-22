@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import net.minecraft.core.*;
 import net.minecraft.network.chat.Component;
@@ -24,7 +25,7 @@ public final class HarriganWake {
         for(int role=0;role<SPOTS.length;role++){
             String key="Mourner0505_"+role;if(state.hasUUID(key))continue;
             var pos=base.offset(SPOTS[role]);
-            if(!level.hasChunkAt(pos)||!level.areEntitiesLoaded(new ChunkPos(pos).toLong())||!arrival&&HouseWatchers.isWatched(level,Vec3.atCenterOf(pos).add(0,1,0)))continue;
+            if(!Chunks.column(level,pos)||!level.areEntitiesLoaded(new ChunkPos(pos).toLong())||!arrival&&HouseWatchers.isWatched(level,Vec3.atCenterOf(pos).add(0,1,0)))continue;
             var guest=LiteraryRegistry.ACTOR.get().create(level);if(guest==null)continue;
             guest.bind(LabyrinthPlace.HARRIGAN,null);guest.appearance(LiteraryActor.HARRIGAN_MOURNER,role);guest.setNoGravity(true);guest.setInvulnerable(true);guest.setSilent(true);
             guest.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,FACING[role],10);guest.setYHeadRot(FACING[role]);guest.yBodyRot=FACING[role];

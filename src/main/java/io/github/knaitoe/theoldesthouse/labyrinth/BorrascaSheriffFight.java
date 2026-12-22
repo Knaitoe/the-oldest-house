@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -82,7 +83,7 @@ public final class BorrascaSheriffFight {
     public static void rest(ServerPlayer p,CompoundTag own,boolean newVisit){
         for(var key:new String[]{"SheriffSwing","SheriffSwingAt","SheriffSwung","SheriffMissed","SheriffNextAt","SheriffReelUntil","SheriffSteadyUntil","SheriffRoused"})own.remove(key);
         if(newVisit&&!own.getBoolean("SheriffDead")){
-            if(own.contains("SheriffBatonAt")){var at=BlockPos.of(own.getLong("SheriffBatonAt"));if(p.serverLevel().hasChunkAt(at)&&BorrascaShopBlock.is(p.serverLevel().getBlockState(at),BorrascaShopBlock.Kind.BATON))p.serverLevel().setBlock(at,Blocks.AIR.defaultBlockState(),3);}
+            if(own.contains("SheriffBatonAt")){var at=BlockPos.of(own.getLong("SheriffBatonAt"));if(Chunks.column(p.serverLevel(),at)&&BorrascaShopBlock.is(p.serverLevel().getBlockState(at),BorrascaShopBlock.Kind.BATON))p.serverLevel().setBlock(at,Blocks.AIR.defaultBlockState(),3);}
             own.remove("SheriffBatonAt");own.remove("SheriffDisarmed");
         }
         heavy(p,false);

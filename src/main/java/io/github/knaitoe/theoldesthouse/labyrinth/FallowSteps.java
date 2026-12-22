@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
@@ -139,7 +140,7 @@ public final class FallowSteps {
         var st=s.strike;
         var girl=Fallow.find(l,s.base,Fallow.GIRL);if(girl==null){st.inField=true;return;}
         var watchers=FallowRoad.watchers(l,s);var to=s.world(OUT_IN_IT);
-        if(FallowRoad.inView(watchers,girl.position())||FallowRoad.inView(watchers,to)||!l.isLoaded(BlockPos.containing(to)))return;
+        if(FallowRoad.inView(watchers,girl.position())||FallowRoad.inView(watchers,to)||!Chunks.here(l,BlockPos.containing(to)))return;
         s.routes.remove(Fallow.GIRL);s.away.add(Fallow.GIRL);
         girl.moveTo(to.x,to.y,to.z,90,0);girl.setYBodyRot(90);girl.setYHeadRot(90);girl.gesture(Fallow.SIT);
         st.inField=true;st.greenAt=BlockPos.containing(OUT_IN_IT);st.ring=0;st.plantedAt=s.tick;

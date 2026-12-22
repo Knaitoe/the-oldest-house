@@ -419,8 +419,11 @@ public final class FinaleArchitecture {
     /** Remove only the untouched old authored shortcut. Held rewards and deposited custom shields survive. */
     public static void retirePreparationShield(ServerLevel level,BlockPos manor){
         var data=LabyrinthData.get(level.getServer());var state=data.state(STATE);String key="ShieldEncounter:"+manor.asLong();
-        if(state.getBoolean(key))return;
-        if(level.getBlockEntity(base(manor).offset(-10,ARENA,39)) instanceof BarrelBlockEntity cache){
+        var barrel=base(manor).offset(-10,ARENA,39);
+        // 0.4.826: the end of a carve asks this too, from wherever the builder was. Ground that is not there is left alone: the finale's
+        // own preparation asks again before anybody comes.
+        if(state.getBoolean(key)||!Chunks.here(level,barrel))return;
+        if(level.getBlockEntity(barrel) instanceof BarrelBlockEntity cache){
             var item=cache.getItem(0);if(item.getCount()==1&&ItemStack.isSameItemSameComponents(item,new ItemStack(Items.SHIELD))){cache.setItem(0,ItemStack.EMPTY);cache.setChanged();}
             state.putBoolean(key,true);data.setState(STATE,state);
         }

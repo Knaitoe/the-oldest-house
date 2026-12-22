@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -250,7 +251,7 @@ public final class LowryMeal {
             case COOKING->{
                 if(a!=null)LowryPeople.hold(a,LowryPeople.COOK);
                 long t=r.now-m.beatAt;var at=r.base.offset(BIN);
-                if(l.isLoaded(at)){
+                if(Chunks.here(l,at)){
                     if(t%4==0)l.sendParticles(ParticleTypes.SMOKE,at.getX()+.5,at.getY()+1.05,at.getZ()+.5,2,.15,.05,.15,.01);
                     if(t%30==0)l.playSound(null,at,SoundEvents.CAMPFIRE_CRACKLE,SoundSource.BLOCKS,1F,1F);
                 }
@@ -366,19 +367,19 @@ public final class LowryMeal {
 
     /** The bin for the cooking: lit where it stands, or set down lit before the bins stand (day 17). */
     private static void light(ServerLevel l,UntilEvening.Run r,Meal m){
-        var at=r.base.offset(BIN);if(!l.isLoaded(at))return;var s=l.getBlockState(at);
+        var at=r.base.offset(BIN);if(!Chunks.here(l,at))return;var s=l.getBlockState(at);
         if(s.isAir())m.placed=true;else if(!LowryBlock.is(s,LowryBlock.Kind.BIN))return;
         l.setBlock(at,LowryBlock.of(LowryBlock.Kind.BIN,Direction.NORTH,1),Block.UPDATE_CLIENTS);
     }
     /** After the cooking: a bin set down for it taken up again before day 17; from day 17 the fire keeps it as it is (LowryFire.keep). */
     private static void unlight(ServerLevel l,UntilEvening.Run r,Meal m){
         if(!m.placed||r.day>=LowryFire.BINS_ON)return;m.placed=false;
-        var at=r.base.offset(BIN);if(l.isLoaded(at)&&LowryBlock.is(l.getBlockState(at),LowryBlock.Kind.BIN))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+        var at=r.base.offset(BIN);if(Chunks.here(l,at)&&LowryBlock.is(l.getBlockState(at),LowryBlock.Kind.BIN))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
     }
     /** Before day 17, with no meal cooking, a bin left standing (a stay brought back mid-cooking) is taken up. */
     private static void cold(ServerLevel l,UntilEvening.Run r){
         if(r.day>=LowryFire.BINS_ON)return;var at=r.base.offset(BIN);
-        if(l.isLoaded(at)&&LowryBlock.is(l.getBlockState(at),LowryBlock.Kind.BIN))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+        if(Chunks.here(l,at)&&LowryBlock.is(l.getBlockState(at),LowryBlock.Kind.BIN))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
     }
     /** The eaters' hands put down: none of the six holds meat any longer. */
     static void clear(ServerLevel l,UntilEvening.Run r){

@@ -22,7 +22,7 @@ public final class PlaytestSceneReview {
     private static String key(BlockPos o,LabyrinthPlace p){return o.asLong()+":"+p.id();}
     /** The 0.4.55 guards (block entities, living bodies, costume stands and the lake witch), only on loaded native sections. */
     private static boolean safe(ServerLevel l,BlockPos at,BlockState next,boolean lectern){
-        return l.hasChunkAt(at)&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at.getX()>>4,at.getZ()>>4))&&SceneHuntReview.safe(l,at,next,lectern);
+        return Chunks.column(l,at)&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at.getX()>>4,at.getZ()>>4))&&SceneHuntReview.safe(l,at,next,lectern);
     }
     private static boolean set(ServerLevel l,BlockPos at,BlockState next){return BuildBlocks.state(l,at).equals(next)||safe(l,at,next,false)&&BuildBlocks.guardedSet(l,at,next,F,()->safe(l,at,next,false));}
     private static boolean diaries(BlockState s){return s.is(HouseBlocks.VIGNETTE_DETAIL.get())&&s.getValue(VignetteDetailBlock.KIND)==VignetteDetailBlock.Kind.DIARY_STACK;}
@@ -41,7 +41,7 @@ public final class PlaytestSceneReview {
     public static boolean apply(ServerLevel l,BlockPos origin,LabyrinthPlace p){var b=LabyrinthPlaces.base(origin,p);return p!=LabyrinthPlace.END_WORLD_CABIN||cabin(l,origin,b);}
     private static boolean available(ServerLevel l,BlockPos o,LabyrinthPlace p){var a=SceneReview.area(LabyrinthPlaces.base(o,p),p);
         for(int x=(int)Math.floor(a.minX)>>4;x<=(int)Math.floor(a.maxX)>>4;x++)for(int z=(int)Math.floor(a.minZ)>>4;z<=(int)Math.floor(a.maxZ)>>4;z++)
-            if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;
+            if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;
         return l.players().stream().noneMatch(player->a.inflate(48).intersects(player.getCamera().getBoundingBox()));
     }
     public static void forget(net.minecraft.server.MinecraftServer s,BlockPos o,LabyrinthPlace p){var d=LabyrinthData.get(s);var t=d.state(STATE);t.remove(key(o,p));d.setState(STATE,t);if(work!=null&&work.origin.equals(o)&&work.place==p)work=null;}

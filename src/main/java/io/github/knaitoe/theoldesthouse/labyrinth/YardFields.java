@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
@@ -217,7 +218,7 @@ public final class YardFields {
             if(place==LabyrinthPlace.YARD_SURVEY_DEEP&&p.isAlive()&&!p.isSpectator()){var deep=LabyrinthPlaces.base(origin,place);
                 if(pasture(deep,p.blockPosition()))PuzzleRooms.solve(l,place,"Where the fence doubled back on itself there was a way through, on the stakes' line. The pasture goes on to the far gate.");}
         }
-        if(flooding){var b=LabyrinthPlaces.base(origin,LabyrinthPlace.YARD_FLOOD);if(l.hasChunkAt(b))updateFlood(l,b,state(l,LabyrinthPlace.YARD_FLOOD));}
+        if(flooding){var b=LabyrinthPlaces.base(origin,LabyrinthPlace.YARD_FLOOD);if(Chunks.column(l,b))updateFlood(l,b,state(l,LabyrinthPlace.YARD_FLOOD));}
         if(reunion){var b=LabyrinthPlaces.base(origin,LabyrinthPlace.YARD_REUNION);long now=l.getGameTime();
             if(now%40==0)l.playSound(null,b.offset(YardRooms.NOSE_AT),PuzzleRegistry.YARD_IDLE.get(),SoundSource.AMBIENT,1,1);
             if(now%320==0)l.playSound(null,b.offset(6,8,-29),PuzzleRegistry.YARD_TRAFFIC.get(),SoundSource.AMBIENT,.8F,1);

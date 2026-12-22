@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -266,7 +267,7 @@ public final class FallowSite {
      */
     public static boolean lid(ServerLevel l,BlockPos b,BlockPos c,int slid){
         int cx=c.getX(),cz=c.getZ();
-        if(!l.isLoaded(b.offset(cx-LID_HALF,-1,cz-LID_HALF))||!l.isLoaded(b.offset(cx+LID_HALF+LID_SLIDE,-1,cz+LID_HALF)))return false;
+        if(!Chunks.here(l,b.offset(cx-LID_HALF,-1,cz-LID_HALF))||!Chunks.here(l,b.offset(cx+LID_HALF+LID_SLIDE,-1,cz+LID_HALF)))return false;
         for(int x=cx-LID_HALF;x<=cx+LID_HALF+LID_SLIDE;x++)for(int z=cz-LID_HALF;z<=cz+LID_HALF;z++){
             var st=lidAt(c,x,z,slid);var at=b.offset(x,-1,z);if(!l.getBlockState(at).equals(st))l.setBlock(at,st,3);
         }

@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import java.util.*;
 import net.minecraft.core.BlockPos;
@@ -83,7 +84,7 @@ public final class BorrascaCast {
         var t=a.getPersistentData();if(!t.contains("BorrascaSpeed")||a.isInvisible())return Vec3.ZERO;
         Vec3 goal=new Vec3(t.getDouble("BorrascaGoalX"),t.getDouble("BorrascaGoalY"),t.getDouble("BorrascaGoalZ"));Vec3 d=goal.subtract(a.position());double horizontal=d.horizontalDistance();
         if(horizontal<.18&&Math.abs(d.y)<.08){stop(a);return Vec3.ZERO;}
-        if(!a.level().hasChunkAt(BlockPos.containing(a.position().add(d.normalize().scale(.5)))))return Vec3.ZERO;
+        if(!Chunks.column(a.level(),BlockPos.containing(a.position().add(d.normalize().scale(.5)))))return Vec3.ZERO;
         // Run 1415: on a ladder she faces the way off it at once. Turning slowly there walked her into the rungs, vanilla climbs
         // whatever is bumped on a ladder, and the climb below then turned her back to the rungs, so at the foot of the fort's
         // ladder she could go up and down for good instead of stepping off it.

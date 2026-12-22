@@ -20,7 +20,7 @@ public final class VignetteInteractivity0492 {
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void use(PlayerInteractEvent.RightClickBlock e){
         if(e.isCanceled()||e.getHand()!=InteractionHand.MAIN_HAND||!(e.getEntity() instanceof ServerPlayer p)||!LiteraryVignettes.participant(p)||!p.getMainHandItem().isEmpty()||p.distanceToSqr(e.getPos().getCenter())>25)return;
         var o=HouseSavedData.get(p.server).houseOrigin();if(o==null)return;var place=LabyrinthPlaces.placeAt(o,p.blockPosition());if(place==null||!p.level().dimension().equals(NovelRooms.dimension(place)))return;
-        var l=p.serverLevel();var at=e.getPos();if(!l.hasChunkAt(at))return;var s=l.getBlockState(at);
+        var l=p.serverLevel();var at=e.getPos();if(!Chunks.column(l,at))return;var s=l.getBlockState(at);
         var ray=e.getHitVec().getLocation().subtract(p.getEyePosition());var hit=l.clip(new ClipContext(p.getEyePosition(),e.getHitVec().getLocation().add(ray.normalize().scale(.02)),ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,p));if(hit.getType()!=HitResult.Type.BLOCK||!hit.getBlockPos().equals(at))return;
         boolean handled=false;
         if(s.is(HouseBlocks.SCENE_DETAIL.get())){

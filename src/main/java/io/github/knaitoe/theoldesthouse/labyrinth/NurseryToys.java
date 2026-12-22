@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.NurseryBlock.Kind;
 import java.util.*;
@@ -156,7 +157,7 @@ public final class NurseryToys {
     /** The hatch shuts itself behind a reader, once nothing is in it, under it or standing over it. */
     private static void hatches(net.minecraft.server.MinecraftServer s){
         var b=ChildRoom.base(s);var l=s.getLevel(NovelRooms.dimension(ChildRoom.PLACE));if(b==null||l==null)return;var at=b.offset(ChildRoom.HATCH);
-        if(!l.hasChunkAt(at))return;var state=l.getBlockState(at);
+        if(!Chunks.column(l,at))return;var state=l.getBlockState(at);
         if(!state.is(Blocks.IRON_TRAPDOOR)||!state.getValue(TrapDoorBlock.OPEN)){HATCHES.remove(at);return;}
         int open=HATCHES.merge(at,20,Integer::sum);
         boolean clear=l.getEntitiesOfClass(LivingEntity.class,new AABB(at.below()).expandTowards(0,2,0).inflate(.1),e->e.isAlive()).isEmpty();

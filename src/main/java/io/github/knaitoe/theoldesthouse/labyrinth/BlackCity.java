@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.CityPayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -90,7 +91,7 @@ public final class BlackCity {
         for(var p:l.players())if(LiteraryVignettes.participant(p)&&LiteraryVignettes.current(p)==PLACE&&b.equals(LiteraryVignettes.base(p,PLACE)))out.add(p);
         return out;
     }
-    static boolean loaded(ServerLevel l,BlockPos b){var at=b.offset(CitySite.HUT_DOOR);return l.isLoaded(at)&&l.isLoaded(b.offset(0,CitySite.FLOOR,CitySite.TUNNEL_N));}
+    static boolean loaded(ServerLevel l,BlockPos b){var at=b.offset(CitySite.HUT_DOOR);return Chunks.here(l,at)&&Chunks.here(l,b.offset(0,CitySite.FLOOR,CitySite.TUNNEL_N));}
 
     // ------------------------------------------------------------------------------------------------ arriving
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){

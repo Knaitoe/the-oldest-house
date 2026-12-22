@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import io.github.knaitoe.theoldesthouse.labyrinth.NurseryBlock.Kind;
@@ -342,7 +343,7 @@ public final class ChildRoom {
         var head=b.offset(BED_HEAD);var foot=b.offset(BED_FOOT);var hs=l.getBlockState(head);var fs=l.getBlockState(foot);
         if(!NurseryBlock.is(hs,Kind.BED_HEAD)||!NurseryBlock.is(fs,Kind.BED_FOOT))return true;
         for(var at:List.of(head.west(),foot.west())){
-            if(!l.hasChunkAt(at)||!l.isEmptyBlock(at)||l.getBlockState(at.below()).getCollisionShape(l,at.below()).isEmpty())return false;
+            if(!Chunks.column(l,at)||!l.isEmptyBlock(at)||l.getBlockState(at.below()).getCollisionShape(l,at.below()).isEmpty())return false;
             var state=at.equals(head.west())?hs:fs;
             var shape=state.getCollisionShape(l,at).move(at.getX(),at.getY(),at.getZ());
             if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(at).inflate(.02),LivingEntity::isAlive).stream().noneMatch(body->shape.toAabbs().stream().anyMatch(box->box.intersects(body.getBoundingBox())))){
@@ -397,7 +398,7 @@ public final class ChildRoom {
     /** The room's chunks and entity sections are loaded. */
     public static boolean loaded(ServerLevel l,BlockPos b){var area=area(b);
         for(int x=(int)Math.floor(area.minX)>>4;x<=(int)Math.floor(area.maxX)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=(int)Math.floor(area.maxZ)>>4;z++)
-            if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
+            if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
         return true;
     }
 }

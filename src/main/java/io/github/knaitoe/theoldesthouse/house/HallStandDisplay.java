@@ -57,7 +57,7 @@ public final class HallStandDisplay extends Display.ItemDisplay {
         var origin=HouseSavedData.get(p.server).houseOrigin();var level=p.server.getLevel(HouseDimensions.INTERIOR);
         if(origin==null||level==null)return;
         var at=origin.offset(HouseKeeping.STAND);
-        if(!level.isLoaded(at)||!level.areEntitiesLoaded(ChunkPos.asLong(at)))return;
+        if(!Chunks.here(level, at)||!level.areEntitiesLoaded(ChunkPos.asLong(at)))return;
         var keep=HouseKeeping.of(p);
         var id=SHOWN.get(p.getUUID());var existing=id==null?null:level.getEntity(id) instanceof HallStandDisplay d&&d.isAlive()?d:null;
         var state=level.getBlockState(at);

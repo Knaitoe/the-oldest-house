@@ -115,7 +115,7 @@ public final class RoomNotes {
     private static boolean loaded(ServerLevel level,AABB bounds,boolean entities) {
         for(int x=((int)Math.floor(bounds.minX))>>4;x<=((int)Math.ceil(bounds.maxX)-1)>>4;x++)
             for(int z=((int)Math.floor(bounds.minZ))>>4;z<=((int)Math.ceil(bounds.maxZ)-1)>>4;z++)
-                if(!level.isLoaded(new BlockPos(x<<4,(int)bounds.minY,z<<4))
+                if(!Chunks.here(level,new BlockPos(x<<4,(int)bounds.minY,z<<4))
                         || entities && !level.areEntitiesLoaded(ChunkPos.asLong(x,z))) return false;
         return true;
     }

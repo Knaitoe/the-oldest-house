@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseExteriorEntityMirror;
 import java.util.ArrayDeque;
 import java.util.Comparator;
@@ -63,7 +64,7 @@ public final class MotherOfferings {
             for(Direction direction:Direction.values()) {
                 BlockPos next=current.relative(direction);
                 if(seen.contains(next))continue;
-                if(!level.hasChunkAt(next))return false;
+                if(!Chunks.column(level,next))return false;
                 if(!walkable(level,next))continue;
                 if(Math.abs(next.getX()-mother.getX())>ROOM_RADIUS || Math.abs(next.getY()-mother.getY())>ROOM_RADIUS
                         || Math.abs(next.getZ()-mother.getZ())>ROOM_RADIUS || seen.size()>=MAX_ROOM_CELLS)return false;

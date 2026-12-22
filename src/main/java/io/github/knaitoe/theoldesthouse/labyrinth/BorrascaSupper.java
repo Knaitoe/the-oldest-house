@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -144,7 +145,7 @@ public final class BorrascaSupper {
     private static boolean ours(BlockState s){return s.is(BorrascaRegistry.SHOP.get())||BorrascaSignBlock.is(s)||s.getBlock() instanceof RoadhouseBlock;}
     private static void clear(ServerLevel l,BlockPos b){for(var at:cells(b))if(ours(l.getBlockState(at)))l.setBlock(at,AIR,3);}
     private static boolean loaded(ServerLevel l,BlockPos b){
-        return l.hasChunkAt(b.offset(TRUCK_X,0,TRUCK_Z))&&l.hasChunkAt(b.offset(12,0,TRUCK_Z))&&l.hasChunkAt(b.offset(TRUCK_X,0,-63))&&l.hasChunkAt(b.offset(12,0,-63));
+        return Chunks.column(l,b.offset(TRUCK_X,0,TRUCK_Z))&&Chunks.column(l,b.offset(12,0,TRUCK_Z))&&Chunks.column(l,b.offset(TRUCK_X,0,-63))&&Chunks.column(l,b.offset(12,0,-63));
     }
     /** A table or a stack of plates is the lawn's, and comes out of a pack that leaves it. */
     public static void strip(ServerPlayer p){

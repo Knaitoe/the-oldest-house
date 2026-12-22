@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.List;
@@ -209,7 +210,7 @@ public final class Wedges {
         var names=OTHER_WAYS.get(place);if(names==null)return null;int copy=SceneInstances.copyOf(entry.id);
         for(var name:names){
             var door=data.door(SceneInstances.doorId(place,copy,name));if(door==null)continue;
-            var l=server.getLevel(door.dimension);if(l==null||!l.isLoaded(door.lower)||at(l,door.lower)||!(l.getBlockState(door.lower).getBlock() instanceof DoorBlock))continue;
+            var l=server.getLevel(door.dimension);if(l==null||!Chunks.here(l,door.lower)||at(l,door.lower)||!(l.getBlockState(door.lower).getBlock() instanceof DoorBlock))continue;
             return asEntry(door);
         }
         return null;

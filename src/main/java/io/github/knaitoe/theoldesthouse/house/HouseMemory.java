@@ -176,7 +176,7 @@ public final class HouseMemory extends SavedData {
         for (int attempt = positions.size(); attempt > 0; attempt--) {
             long key = positions.remove(random.nextInt(positions.size()));
             BlockPos pos = BlockPos.of(key);
-            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof Container container) || isOpen(level, container)) {
+            if (!Chunks.here(level, pos) || !(level.getBlockEntity(pos) instanceof Container container) || isOpen(level, container)) {
                 continue;
             }
             List<Slot> candidates = new ArrayList<>();

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -273,7 +274,7 @@ public final class PittGame {
         for(var it=SENT.iterator();it.hasNext();){var id=it.next();var p=s.getPlayerList().getPlayer(id);if(p!=null&&group.contains(p))continue;if(p!=null)HousePackets.send(p,new PittPayload(P_OFF,0,0));unlight(s,id);PINS.remove(id);LAST.remove(id);it.remove();}
         var t=set(s);
         if(b==null){if(!t.getBoolean("Run"))return;int empty=t.getInt("Empty")+1;t.putInt("Empty",empty);
-            if(empty<100){set(s,t);return;}var l=s.getLevel(NovelRooms.dimension(PLACE));var rb=BlockPos.of(t.getLong("Base"));if(l==null||!l.isLoaded(rb)){set(s,new CompoundTag());return;}reset(l,rb);return;}
+            if(empty<100){set(s,t);return;}var l=s.getLevel(NovelRooms.dimension(PLACE));var rb=BlockPos.of(t.getLong("Base"));if(l==null||!Chunks.here(l,rb)){set(s,new CompoundTag());return;}reset(l,rb);return;}
         var l=group.get(0).serverLevel();
         if(!t.getBoolean("Run")||t.getLong("Base")!=b.asLong())t=start(l,b,t,own(group.get(0)).getInt("Visit"));
         t.putInt("Empty",0);int before=phase(t);
@@ -455,7 +456,7 @@ public final class PittGame {
         if(old!=null&&l.getBlockState(old).is(Blocks.LIGHT))l.setBlock(old,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
         if(want!=null&&l.getBlockState(want).isAir()){l.setBlock(want,Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL,12),Block.UPDATE_CLIENTS);LIGHTS.put(p.getUUID(),want);}else LIGHTS.remove(p.getUUID());
     }
-    static void unlight(MinecraftServer s,UUID id){var old=LIGHTS.remove(id);if(old==null)return;var l=s.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&l.isLoaded(old)&&l.getBlockState(old).is(Blocks.LIGHT))l.setBlock(old,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
+    static void unlight(MinecraftServer s,UUID id){var old=LIGHTS.remove(id);if(old==null)return;var l=s.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&Chunks.here(l,old)&&l.getBlockState(old).is(Blocks.LIGHT))l.setBlock(old,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
     /** Brad's tools stay in the passages: a reader who leaves without them in hand has left them in the crate. */
     static void tools(MinecraftServer s){
         for(var p:s.getPlayerList().getPlayers()){if(inside(p))continue;var inv=p.getInventory();

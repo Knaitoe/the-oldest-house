@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -127,7 +128,7 @@ public final class LakeHouseCanoe extends Boat {
     /** The wall a hand reaches across the culvert on one side, from a point along the hull, or none. */
     private @Nullable BlockHitResult wallHit(int side,double along,double reach){
         var from=position().add(0,.6,0).add(forward().scale(along));var end=from.add(right().scale(side*reach));
-        if(!level().hasChunkAt(BlockPos.containing(end)))return null;
+        if(!Chunks.column(level(),BlockPos.containing(end)))return null;
         var hit=level().clip(new ClipContext(from,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this));
         return hit.getType()==HitResult.Type.BLOCK?hit:null;
     }
@@ -160,7 +161,7 @@ public final class LakeHouseCanoe extends Boat {
     /** How far the nearest wall is across the culvert on one side (-1 left, 1 right), up to two blocks. */
     double wallDistance(int side){
         var from=position().add(0,.6,0);var end=from.add(right().scale(side*2.0));
-        if(!level().hasChunkAt(BlockPos.containing(end)))return 2;
+        if(!Chunks.column(level(),BlockPos.containing(end)))return 2;
         var hit=level().clip(new ClipContext(from,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this));
         return hit.getType()==HitResult.Type.BLOCK?hit.getLocation().distanceTo(from):2;
     }

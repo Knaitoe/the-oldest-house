@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -105,7 +106,7 @@ public final class Fallow {
         for(int who=0;who<PEOPLE;who++){
             if(s!=null&&s.away.contains(who))continue;
             var at=b.offset(AT[who]);
-            if(!l.isLoaded(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))continue;
+            if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))continue;
             var a=find(l,b,who);
             if(a==null){
                 a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)continue;
@@ -128,7 +129,7 @@ public final class Fallow {
     /** The car up on the lift, a little above a reader's head, facing out of the bay; a car that nobody keeps telling where it is goes. */
     public static @Nullable TownCar car(ServerLevel l,BlockPos b){
         var at=Vec3.atLowerCornerOf(b).add(FallowSite.CAR_AT);var cell=BlockPos.containing(at);
-        if(!l.isLoaded(cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell)))return null;
+        if(!Chunks.here(l,cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell)))return null;
         TownCar car=null;
         for(var c:l.getEntitiesOfClass(TownCar.class,new AABB(cell).inflate(3),c->c.isAlive()))car=c;
         if(car==null){
@@ -298,7 +299,7 @@ public final class Fallow {
     /** A new afternoon: the bean back in the car, the man not yet come. */
     static void afresh(ServerLevel l,BlockPos b){
         var at=b.offset(BEAN_AT);
-        if(l.isLoaded(at)&&FallowBlock.is(l.getBlockState(at),FallowBlock.Kind.BEAN))l.setBlock(at,Blocks.AIR.defaultBlockState(),3);
+        if(Chunks.here(l,at)&&FallowBlock.is(l.getBlockState(at),FallowBlock.Kind.BEAN))l.setBlock(at,Blocks.AIR.defaultBlockState(),3);
         var man=find(l,b,STRANGER);if(man!=null)man.discard();
         FallowStrike.afresh(l,b);
     }
@@ -538,7 +539,7 @@ public final class Fallow {
                 // He comes after the others have paid, along the road out of the haze, made only where nobody sees him come to be.
                 if(s.tick<STRANGER_TIME||s.customer>=0||(s.served&3)!=3)return;
                 var at=s.world(STRANGER_FROM);var cell=BlockPos.containing(at);
-                if(!l.isLoaded(cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell))||Drawing.seen(here,at))return;
+                if(!Chunks.here(l,cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell))||Drawing.seen(here,at))return;
                 var old=find(l,s.base,STRANGER);if(old!=null)old.discard();
                 var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return;
                 a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,FIRST+STRANGER);

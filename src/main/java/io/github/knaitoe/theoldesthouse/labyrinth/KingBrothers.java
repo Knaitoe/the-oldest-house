@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -62,7 +63,7 @@ public final class KingBrothers {
         if(s.battle==CROW||s.battle==GONE)return;
         for(int phase:new int[]{DUM,DEE}){
             var at=b.offset(spot(phase));
-            if(!l.isLoaded(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))continue;
+            if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))continue;
             if(find(l,b,phase)!=null)continue;
             var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)continue;
             a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,phase);

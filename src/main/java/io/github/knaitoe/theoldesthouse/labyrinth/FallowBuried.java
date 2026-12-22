@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -133,7 +134,7 @@ public final class FallowBuried {
         }
         var girl=Fallow.find(l,s.base,Fallow.GIRL);
         var at=s.base.offset(BEAN_BELOW);
-        if(l.isLoaded(at)&&l.getBlockState(at).isAir()){
+        if(Chunks.here(l,at)&&l.getBlockState(at).isAir()){
             BuildBlocks.set(l,at,FallowBlock.of(FallowBlock.Kind.BEAN,Direction.SOUTH,0),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
             if(girl!=null){Fallow.faceTo(girl,Vec3.atCenterOf(at));girl.gesture(Fallow.KNEEL);st.kneel=40;}
         }
@@ -165,9 +166,9 @@ public final class FallowBuried {
 
     // ------------------------------------------------------------------------------------------------ the lantern
     /** The lantern's stage, or -1 if it is not there. */
-    static int lantern(ServerLevel l,BlockPos b){var at=b.offset(LANTERN);if(!l.isLoaded(at))return -1;var st=l.getBlockState(at);return FallowBlock.is(st,FallowBlock.Kind.CROCK)?st.getValue(FallowBlock.STAGE):-1;}
+    static int lantern(ServerLevel l,BlockPos b){var at=b.offset(LANTERN);if(!Chunks.here(l,at))return -1;var st=l.getBlockState(at);return FallowBlock.is(st,FallowBlock.Kind.CROCK)?st.getValue(FallowBlock.STAGE):-1;}
     static void lantern(ServerLevel l,BlockPos b,int stage){
-        var at=b.offset(LANTERN);if(!l.isLoaded(at))return;var st=l.getBlockState(at);
+        var at=b.offset(LANTERN);if(!Chunks.here(l,at))return;var st=l.getBlockState(at);
         if(FallowBlock.is(st,FallowBlock.Kind.CROCK)&&st.getValue(FallowBlock.STAGE)!=stage)l.setBlock(at,st.setValue(FallowBlock.STAGE,stage),3);
     }
     static boolean lit(int stage){return stage==FallowBlock.LANTERN_LIT||stage==FallowBlock.LANTERN_LOW;}
@@ -217,7 +218,7 @@ public final class FallowBuried {
     // ------------------------------------------------------------------------------------------------ Opal's bean
     /** Her bean grows in the dark; when the light comes back it has grown, and those below see it. */
     static void bean(ServerLevel l,Fallow.Site s,List<ServerPlayer> here){
-        var st=s.strike;var at=s.base.offset(BEAN_BELOW);if(!l.isLoaded(at))return;var bs=l.getBlockState(at);
+        var st=s.strike;var at=s.base.offset(BEAN_BELOW);if(!Chunks.here(l,at))return;var bs=l.getBlockState(at);
         if(!FallowBlock.is(bs,FallowBlock.Kind.BEAN))return;
         int want=Math.min(3,st.dark/GROWS),now=bs.getValue(FallowBlock.STAGE);
         if(want>now){l.setBlock(at,bs.setValue(FallowBlock.STAGE,want),3);st.grew=true;}

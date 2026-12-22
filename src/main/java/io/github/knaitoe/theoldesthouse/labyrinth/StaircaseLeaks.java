@@ -42,7 +42,7 @@ public final class StaircaseLeaks {
     private static final class Lease implements AutoCloseable {
         final ServerLevel level;final long key=++nextLease;final List<ChunkPos> chunks=new ArrayList<>();
         Lease(ServerLevel level,AABB box){this.level=level;for(int x=((int)Math.floor(box.minX)-1)>>4;x<=((int)Math.ceil(box.maxX)+1)>>4;x++)for(int z=((int)Math.floor(box.minZ)-1)>>4;z<=((int)Math.ceil(box.maxZ)+1)>>4;z++){var c=new ChunkPos(x,z);chunks.add(c);level.getChunkSource().addRegionTicket(TICKET,c,3,key);}}
-        boolean ready(){return chunks.stream().allMatch(c->level.hasChunk(c.x,c.z)&&level.areEntitiesLoaded(c.toLong()));}
+        boolean ready(){return chunks.stream().allMatch(c->Chunks.chunk(level,c.x,c.z)&&level.areEntitiesLoaded(c.toLong()));}
         @Override public void close(){for(var c:chunks)level.getChunkSource().removeRegionTicket(TICKET,c,3,key);chunks.clear();}
     }
     private static final class Offer {

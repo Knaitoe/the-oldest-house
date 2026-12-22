@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -194,7 +195,7 @@ public final class LakeWitchEntity extends PathfinderMob {
                 &&level().getBlockState(feet.below()).isFaceSturdy(level(),feet.below(),Direction.UP);
     }
     public boolean breakableDoor(BlockPos at){
-        if(memory()||!(level() instanceof ServerLevel l)||!l.hasChunkAt(at)||!l.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING))return false;
+        if(memory()||!(level() instanceof ServerLevel l)||!Chunks.column(l,at)||!l.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING))return false;
         var s=l.getBlockState(at);if(!(s.getBlock() instanceof DoorBlock)||!s.is(BlockTags.WOODEN_DOORS)||s.getValue(DoorBlock.OPEN))return false;
         var lower=s.getValue(DoorBlock.HALF)==DoubleBlockHalf.UPPER?at.below():at;
         var upper=l.getBlockState(lower.above());if(!upper.is(s.getBlock())||upper.getValue(DoorBlock.HALF)!=DoubleBlockHalf.UPPER)return false;
@@ -288,7 +289,7 @@ public final class LakeWitchEntity extends PathfinderMob {
         double half=getBbWidth()*.5+.00001;
         for(int sx:new int[]{-1,1})for(int sz:new int[]{-1,1}){
             var feet=BlockPos.containing(x+sx*half,base.getY(),z+sz*half);
-            if(!level().hasChunkAt(feet))return false;
+            if(!Chunks.column(level(),feet))return false;
             if(literary){var r=literaryPlace.room();int dx=feet.getX()-base.getX(),dz=feet.getZ()-base.getZ();
                 if(dx<=r.minX()+2||dx>=r.maxX()-2||dz<=r.minZ()+2||dz>=-10)return false;
                 if(literaryPlace==LabyrinthPlace.COSTUME_NIGHT&&level().getBlockState(feet.below()).is(Blocks.GRASS_BLOCK))return false;
@@ -397,7 +398,7 @@ public final class LakeWitchEntity extends PathfinderMob {
         for(var node:nodes)route.add(crawlPoint(level(),node,getBbWidth(),getBbHeight()));
     }
     private List<BlockPos> physicalRoute(BlockPos start,BlockPos goal,boolean literary){
-        java.util.function.Predicate<BlockPos> open=at->level().hasChunkAt(at)&&(literary?literaryWalkable(at):huntWalkable(at));
+        java.util.function.Predicate<BlockPos> open=at->Chunks.column(level(),at)&&(literary?literaryWalkable(at):huntWalkable(at));
         return aStar(start,goal,open,literary?7000:12000);
     }
     /** Open ground still means escape: never substitute the reader's position for missing cover. */
@@ -412,7 +413,7 @@ public final class LakeWitchEntity extends PathfinderMob {
                 if(value>score){score=value;best=at;}
             }
             for(var side:Direction.Plane.HORIZONTAL){var next=at.relative(side);
-                if(!visited.contains(next)&&level().hasChunkAt(next)&&(literary?literaryWalkable(next):huntWalkable(next))){visited.add(next);queue.add(next);}}
+                if(!visited.contains(next)&&Chunks.column(level(),next)&&(literary?literaryWalkable(next):huntWalkable(next))){visited.add(next);queue.add(next);}}
         }
         return best;
     }
@@ -535,7 +536,7 @@ public final class LakeWitchEntity extends PathfinderMob {
                 double value=behindScore(target,point)*12-l.getBrightness(LightLayer.BLOCK,n)-position().distanceTo(point)*.4;
                 if(value>score){score=value;best=n;}
             }
-            for(var side:Direction.Plane.HORIZONTAL){var next=n.relative(side);if(!visited.contains(next)&&l.hasChunkAt(next)&&literaryWalkable(next)){visited.add(next);queue.add(next);}}
+            for(var side:Direction.Plane.HORIZONTAL){var next=n.relative(side);if(!visited.contains(next)&&Chunks.column(l,next)&&literaryWalkable(next)){visited.add(next);queue.add(next);}}
         }return best;
     }
     /** Physical approach and retreat, a one-to-three-second hide, then another committed rush. */

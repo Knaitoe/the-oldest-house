@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.TractHouseBlock;
@@ -238,9 +239,9 @@ public final class FamiliarRoom {
             for(var p:server.getPlayerList().getPlayers()){if(p.getFoodData().getFoodLevel()<=12||p.getHealth()<=p.getMaxHealth()/2)NEED.add(p.getUUID());else NEED.remove(p.getUUID());}
         }
         var b=LabyrinthPlaces.base(origin,KITCHEN);if(b==null||LabyrinthData.get(server).door(KITCHEN.entryDoorId())==null)return;
-        if(!PENDING.isEmpty()){var it=PENDING.entrySet().iterator();while(it.hasNext()){var due=it.next();if(due.getValue()>now)continue;it.remove();var p=server.getPlayerList().getPlayer(due.getKey());if(p!=null&&p.serverLevel()==l&&l.isLoaded(b))show(p,l,origin,b);}}
-        if(now%20==5&&l.isLoaded(b.offset(TABLE)))lay(server,l,b);
-        if(IN.isEmpty()||!l.isLoaded(b))return;
+        if(!PENDING.isEmpty()){var it=PENDING.entrySet().iterator();while(it.hasNext()){var due=it.next();if(due.getValue()>now)continue;it.remove();var p=server.getPlayerList().getPlayer(due.getKey());if(p!=null&&p.serverLevel()==l&&Chunks.here(l,b))show(p,l,origin,b);}}
+        if(now%20==5&&Chunks.here(l,b.offset(TABLE)))lay(server,l,b);
+        if(IN.isEmpty()||!Chunks.here(l,b))return;
         // Its own sounds: the clock every second, the tap now and then, the fridge's hum.
         if(now%20==0)l.playSound(null,b.offset(CLOCK),StaircaseLeakRegistry.CLOCK.get(),SoundSource.BLOCKS,.35F,1F);
         if(now%70==10)drip(l,b);

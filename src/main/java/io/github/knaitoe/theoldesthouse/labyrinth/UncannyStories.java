@@ -31,7 +31,7 @@ public final class UncannyStories {
     static CompoundTag world(ServerLevel l,BlockPos b,LabyrinthPlace place){return LabyrinthData.get(l.getServer()).stateEntry(WORLD,place.id()+":"+b.asLong());}
     static void world(ServerLevel l,BlockPos b,LabyrinthPlace place,CompoundTag tag){LabyrinthData.get(l.getServer()).setStateEntry(WORLD,place.id()+":"+b.asLong(),tag);}
     public static @Nullable LiteraryActor actor(ServerPlayer p,CompoundTag own,String key){return own.hasUUID(key)&&p.serverLevel().getEntity(own.getUUID(key)) instanceof LiteraryActor a?a:null;}
-    static boolean actorsLoaded(ServerLevel l,BlockPos b,LabyrinthPlace place){var r=place.room();for(int x=(b.getX()+r.minX())>>4;x<=(b.getX()+r.maxX())>>4;x++)for(int z=(b.getZ()+r.minZ())>>4;z<=(b.getZ()+r.maxZ())>>4;z++)if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;return true;}
+    static boolean actorsLoaded(ServerLevel l,BlockPos b,LabyrinthPlace place){var r=place.room();for(int x=(b.getX()+r.minX())>>4;x<=(b.getX()+r.maxX())>>4;x++)for(int z=(b.getZ()+r.minZ())>>4;z<=(b.getZ()+r.maxZ())>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;return true;}
     private static @Nullable LiteraryActor create(ServerLevel l,BlockPos b,LabyrinthPlace place,CompoundTag tag,String key,int role,BlockPos rel,@Nullable UUID reader){
         UUID restore=null;
         if(tag.hasUUID(key)){

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import java.util.*;
 import net.minecraft.core.*;
@@ -57,7 +58,7 @@ final class HouseCarry {
             var door=DoorSounds.nearestClosed(p,data);
             if(door==null||door.id.startsWith("house_read/"))continue;
             var far=DoorSounds.far(data,p.getUUID(),door);
-            if(far==null||far.dimension()!=l.dimension()||!l.hasChunkAt(far.pos())||far.pos().distSqr(door.lower)<256)continue;
+            if(far==null||far.dimension()!=l.dimension()||!Chunks.column(l,far.pos())||far.pos().distSqr(door.lower)<256)continue;
             var lead=DoorSounds.leadsTo(data,p.getUUID(),door);
             if(lead!=null&&lead.slot()>=0){
                 var entry=data.door(lead.entryDoorId());

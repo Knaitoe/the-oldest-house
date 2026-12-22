@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
@@ -42,7 +43,7 @@ public final class GoatmanCommands {
         // Validate every place before creating anything; do not force chunks or restore edited furniture.
         for(int seat=0;seat<expected;seat++){
             var at=BlockPos.containing(GoatmanWoods.plate(seat).add(base.getX(),base.getY(),base.getZ()));final int place=seat;
-            if(!level.hasChunkAt(at)||!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at.getX()>>4,at.getZ()>>4)))return fail(source,"The plates are still loading. Try again in a moment.");
+            if(!Chunks.column(level,at)||!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at.getX()>>4,at.getZ()>>4)))return fail(source,"The plates are still loading. Try again in a moment.");
             if(!GoatmanWoods.tableSupport(level.getBlockState(at.below()))||settings.stream().noneMatch(e->e.getPersistentData().getInt("Plate")==place))return fail(source,"Place setting "+(seat+1)+" is missing or unsupported. Restore it before plating.");
             var shown=GoatmanWoods.serving(level,base,seat);
             if(shown!=null&&!GoatmanWoods.food(level,shown).is(GoatmanRegistry.BRAT.get()))return fail(source,"Place setting "+(seat+1)+" already holds another item; it has been left intact.");

@@ -87,7 +87,7 @@ public final class GrowlChanges {
         var house=HouseSavedData.get(player.server);BlockPos origin=house.houseOrigin();ServerLevel level=player.serverLevel();
         if(origin==null)return null;
         if(MANOR.equals(id)){
-            if(!level.hasChunkAt(origin))return null;
+            if(!Chunks.column(level,origin))return null;
             for(int i=0;i<MANOR_CHANGES.size();i++){
                 String changed=HouseShifts.trigger(player.server,house,MANOR_CHANGES.get(Math.floorMod(preferred+i,MANOR_CHANGES.size())));
                 if(changed!=null)return changed;
@@ -95,7 +95,7 @@ public final class GrowlChanges {
         }
         LabyrinthPlace place=LabyrinthPlace.byId(id);
         if(place==null||!place.isGray()||LabyrinthPacing.quiet(place))return null;
-        BlockPos base=LabyrinthPlaces.base(origin,place);if(base==null||!level.hasChunkAt(base))return null;
+        BlockPos base=LabyrinthPlaces.base(origin,place);if(base==null||!Chunks.column(level,base))return null;
         for(int i=0;i<3;i++){
             switch(Math.floorMod(preferred+i,3)){
                 case 0->{String changed=changeRoute(player,origin,place);if(changed!=null)return changed;}
@@ -128,7 +128,7 @@ public final class GrowlChanges {
         }return null;
     }
     public static boolean mayChangeDoor(ServerLevel level,LabyrinthData.Door door){
-        if(!level.hasChunkAt(door.lower))return false;
+        if(!Chunks.column(level,door.lower))return false;
         var lower=level.getBlockState(door.lower);var upper=level.getBlockState(door.lower.above());
         if(!(lower.getBlock() instanceof DoorBlock)||!upper.is(lower.getBlock())
                 ||lower.getValue(DoorBlock.OPEN)||upper.getValue(DoorBlock.OPEN))return false;

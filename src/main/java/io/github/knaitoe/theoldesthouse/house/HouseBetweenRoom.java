@@ -237,7 +237,7 @@ public final class HouseBetweenRoom {
             buildPocket(interior, data, origin);
         }
         for (ServerLevel level : new ServerLevel[]{interior, server.overworld()}) {
-            if (level.isLoaded(realDoor(origin))) {
+            if (Chunks.here(level, realDoor(origin))) {
                 setDoorOpen(level, realDoor(origin), false);
             }
         }
@@ -747,13 +747,13 @@ public final class HouseBetweenRoom {
         }
         BlockPos lower = realDoor(origin);
         if (!data.isRoomRevealed()) {
-            if (interior.isLoaded(lower) && isUnwitnessed(interior, origin)) {
+            if (Chunks.here(interior, lower) && isUnwitnessed(interior, origin)) {
                 activate(server, data);
             }
             return;
         }
         for (ServerLevel level : new ServerLevel[]{interior, server.overworld()}) {
-            if (level.isLoaded(lower)) {
+            if (Chunks.here(level, lower)) {
                 setDoorOpen(level, lower, false);
             }
         }

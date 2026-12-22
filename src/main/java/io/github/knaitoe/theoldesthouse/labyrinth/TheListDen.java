@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseWriting;
 import io.github.knaitoe.theoldesthouse.network.TheListNightPayload;
 import java.util.ArrayList;
@@ -132,7 +133,7 @@ public final class TheListDen{
     }
     static boolean isOpen(ServerLevel l,BlockPos b,BlockPos lower){var st=l.getBlockState(b.offset(lower));return st.getBlock() instanceof DoorBlock&&st.getValue(DoorBlock.OPEN);}
     static void open(ServerLevel l,BlockPos b,BlockPos lower,boolean open){
-        var at=b.offset(lower);if(!l.isLoaded(at))return;var st=l.getBlockState(at);
+        var at=b.offset(lower);if(!Chunks.here(l,at))return;var st=l.getBlockState(at);
         if(st.getBlock() instanceof DoorBlock d&&st.getValue(DoorBlock.OPEN)!=open)d.setOpen(null,l,st,at,open);
     }
 

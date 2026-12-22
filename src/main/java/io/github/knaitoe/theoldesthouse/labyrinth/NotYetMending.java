@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -212,7 +213,7 @@ public final class NotYetMending {
         save(p,own);
         if(p.isSleeping())p.stopSleeping();
         var ward=p.server.getLevel(NovelRooms.dimension(PLACE));
-        if(ward!=null&&ward.hasChunkAt(m.base)&&MENDS.values().stream().noneMatch(o->o.base.equals(m.base)&&o.onTable&&!o.onCot))NotYetSite.arms(ward,m.base,0);
+        if(ward!=null&&Chunks.column(ward,m.base)&&MENDS.values().stream().noneMatch(o->o.base.equals(m.base)&&o.onTable&&!o.onCot))NotYetSite.arms(ward,m.base,0);
         HousePackets.send(p,new HouseFadePayload(1,0,20));
         state(p,own);
     }

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -79,7 +80,7 @@ public final class BikeNightStones {
         if(n.tick%LOOK_EVERY!=3)return;
         var all=all(l.getServer());var stone=CalderGraveBlock.of(CalderGraveBlock.Kind.SMALL,Direction.SOUTH,CalderGraveBlock.NEW_STONE);
         for(int i=0;i<MOST;i++){
-            var at=cell(n.base,i);if(!l.isLoaded(at))continue;
+            var at=cell(n.base,i);if(!Chunks.here(l,at))continue;
             var here=l.getBlockState(at);boolean is=CalderGraveBlock.is(here,CalderGraveBlock.Kind.SMALL)&&here.getValue(CalderGraveBlock.STAGE)==CalderGraveBlock.NEW_STONE;
             boolean due=i<all.size();
             if(is==due&&(!due||n.yard.leaning.get(i)||all.get(i).make().isEmpty()))continue;

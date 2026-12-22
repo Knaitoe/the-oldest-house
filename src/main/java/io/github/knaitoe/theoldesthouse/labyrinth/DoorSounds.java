@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -192,7 +193,7 @@ public final class DoorSounds {
         // 0.4.239: into a room people meet in whose entry a wedge holds for another hall, the knock comes out where the knocker would come in.
         var lead=leadsTo(data,p.getUUID(),door);var entry=lead==null||lead.slot()<0?null:data.door(lead.entryDoorId());
         if(entry!=null&&entry.globalPos().equals(far)){var in=Wedges.wouldComeIn(p.server,data,door,entry,lead);if(in==null)return true;far=in.globalPos();}
-        var level=p.server.getLevel(far.dimension());if(level==null||!level.isLoaded(far.pos()))return true;
+        var level=p.server.getLevel(far.dimension());if(level==null||!Chunks.here(level,far.pos()))return true;
         level.playSound(null,far.pos().above(),KNOCK_FAR.get(),SoundSource.BLOCKS,1F,.9F+level.random.nextFloat()*.1F);
         note("knock_far",far,null);
         // Whoever is near that door, on that side, knows someone is at it.
@@ -217,7 +218,7 @@ public final class DoorSounds {
         Long moved=CHANGED.get(far);if(moved!=null&&now-moved<=3)return;
         var user=level.getServer().getPlayerList().getPlayer(who);
         if(user!=null&&user.level().dimension().equals(far.dimension())&&user.position().distanceToSqr(Vec3.atCenterOf(far.pos()))<16)return;
-        var there=level.getServer().getLevel(far.dimension());if(there==null||!there.isLoaded(far.pos()))return;
+        var there=level.getServer().getLevel(far.dimension());if(there==null||!Chunks.here(there,far.pos()))return;
         there.playSound(null,far.pos().above(),THUD_FAR.get(),SoundSource.BLOCKS,1F,.85F+there.random.nextFloat()*.1F);
         note("thud_far",far,null);
     }
@@ -230,7 +231,7 @@ public final class DoorSounds {
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var server=e.getServer();long now=server.getTickCount();
         for(var it=REPLIES.iterator();it.hasNext();){var r=it.next();if(now<r.due())continue;it.remove();var level=server.getLevel(r.at().dimension());
-            if(level!=null&&level.isLoaded(r.at().pos())){level.playSound(null,r.at().pos().above(),KNOCK_FAR.get(),SoundSource.BLOCKS,.9F,.8F);note("reply",r.at(),null);
+            if(level!=null&&Chunks.here(level,r.at().pos())){level.playSound(null,r.at().pos().above(),KNOCK_FAR.get(),SoundSource.BLOCKS,.9F,.8F);note("reply",r.at(),null);
                 var knocker=server.getPlayerList().getPlayer(r.knocker());if(knocker!=null&&knocker.position().distanceToSqr(Vec3.atCenterOf(r.at().pos()))<64)cue(knocker,"From behind the door, someone knocks back. Twice, slowly.");}}
         if(now%10!=0)return;
         var data=LabyrinthData.get(server);

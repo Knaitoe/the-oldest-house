@@ -17,7 +17,7 @@ public final class DomesticContinuity {
     private static final Map<String,Map<BlockPos,BlockState>> BEFORE=new HashMap<>();
     private DomesticContinuity(){}
     private static boolean safe(ServerLevel l,AABB area){
-        for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++)if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
+        for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
         return l.players().stream().noneMatch(p->area.inflate(16).intersects(p.getCamera().getBoundingBox()))&&l.getEntitiesOfClass(LivingEntity.class,area,LivingEntity::isAlive).isEmpty();
     }
     private static List<BlockPos> small(LabyrinthPlace hall){return switch(hall){case STRAIGHT_HALL->List.of(new BlockPos(-3,0,-20));case CROSS_HALL->List.of(new BlockPos(-10,0,-9));default->List.of();};}

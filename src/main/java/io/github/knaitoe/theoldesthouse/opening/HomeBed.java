@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.opening;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDays;
 import io.github.knaitoe.theoldesthouse.house.Neighbours;
 import java.util.Optional;
@@ -33,7 +34,7 @@ public final class HomeBed {
         if (!Level.OVERWORLD.equals(level.dimension())) {
             return false;
         }
-        if (level.isLoaded(pos)) {
+        if (Chunks.here(level, pos)) {
             BlockState state = level.getBlockState(pos);
             if (!state.is(BlockTags.BEDS) || state.is(Neighbours.NOT_HOME)) {
                 return false;
@@ -56,7 +57,7 @@ public final class HomeBed {
         ServerLevel overworld = player.server.overworld();
         OpeningPlayerState state = OpeningSequence.state(player);
         OpeningPlayerState.Home remembered = state.home();
-        if (remembered != null && overworld.isLoaded(remembered.pos()) && !overworld.getBlockState(remembered.pos()).is(BlockTags.BEDS)) {
+        if (remembered != null && Chunks.here(overworld, remembered.pos()) && !overworld.getBlockState(remembered.pos()).is(BlockTags.BEDS)) {
             state.forgetHome();
             remembered = null;
         }

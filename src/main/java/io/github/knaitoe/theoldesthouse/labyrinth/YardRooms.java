@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
@@ -182,7 +183,7 @@ public final class YardRooms {
     public static void clearAll(){sweep=-1000;nextCar=-1;nextCrow=-1;}
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var server=e.getServer();var origin=HouseSavedData.get(server).houseOrigin();var l=server.getLevel(HouseDimensions.OUTSIDE);if(origin==null||l==null)return;
-        var b=base(server);if(b==null||!l.isLoaded(b))return;
+        var b=base(server);if(b==null||!Chunks.here(l,b))return;
         boolean any=false;for(var p:l.players())if(here(p,origin)){any=true;break;}
         if(!any&&sweep==-1000)return;
         update(l,b,l.getGameTime(),any);

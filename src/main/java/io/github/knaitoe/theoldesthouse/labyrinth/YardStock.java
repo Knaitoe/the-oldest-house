@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
@@ -335,9 +336,9 @@ public final class YardStock {
             }
         for(var p:l.players())if(p.position().distanceToSqr(Vec3.atLowerCornerOf(b))<64*64)near=true;
         var s=state(l);if(!s.getBoolean("HerdMade"))return;
-        if(!present&&!near){if(s.getInt("Phase")!=HOME||position(s,GATES.get(0))!=1||position(s,GATES.get(1))!=1){int idle=s.getInt("Idle")+1;s.putInt("Idle",idle);if(idle>=RESET&&l.hasChunkAt(b)){reset(l,b,s);s.putInt("Idle",0);}save(l,s);}return;}
+        if(!present&&!near){if(s.getInt("Phase")!=HOME||position(s,GATES.get(0))!=1||position(s,GATES.get(1))!=1){int idle=s.getInt("Idle")+1;s.putInt("Idle",idle);if(idle>=RESET&&Chunks.column(l,b)){reset(l,b,s);s.putInt("Idle",0);}save(l,s);}return;}
         s.putInt("Idle",0);
-        if(!l.hasChunkAt(b.offset(-8,0,-22))||!l.hasChunkAt(b.offset(0,0,-36)))return;
+        if(!Chunks.column(l,b.offset(-8,0,-22))||!Chunks.column(l,b.offset(0,0,-36)))return;
         tickHerd(l,b,s,yard);save(l,s);
     }
 }

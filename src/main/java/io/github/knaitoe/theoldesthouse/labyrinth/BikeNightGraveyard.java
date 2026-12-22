@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.labyrinth.BikeNightBullies.Bully;
 import io.github.knaitoe.theoldesthouse.labyrinth.BikeNightBullies.Pack;
 import java.util.List;
@@ -119,7 +120,7 @@ public final class BikeNightGraveyard {
     static void reset(ServerLevel l,BikeNight.Night n){
         if(CalderGraves.gateIsOpen(l,n.base))CalderGraves.gateShut(l,n.base);
         // The cap comes down with the night. (The bikes that lie by the front gate go with the rest of the three's: BikeNightBullies.reset.)
-        if(l.isLoaded(n.base.offset(CalderHollow.CAP_X,0,CalderHollow.CAP_Z)))CalderHollow.hungCap(l,n.base,false);
+        if(Chunks.here(l,n.base.offset(CalderHollow.CAP_X,0,CalderHollow.CAP_Z)))CalderHollow.hungCap(l,n.base,false);
         if(n.yard.lamps!=null)for(var at:n.yard.lamps)BikeNightSite.lantern(l,n.base,at,true);
         n.yard=new Yard();
     }
@@ -202,7 +203,7 @@ public final class BikeNightGraveyard {
     }
     /** The lamps that went out, lit again where the town is loaded: the rest are lit as it comes back in. */
     private static void relight(ServerLevel l,BikeNight.Night n){
-        if(n.yard.lamps!=null)for(var at:n.yard.lamps)if(l.isLoaded(n.base.offset(at)))BikeNightSite.lantern(l,n.base,at,true);
+        if(n.yard.lamps!=null)for(var at:n.yard.lamps)if(Chunks.here(l,n.base.offset(at)))BikeNightSite.lantern(l,n.base,at,true);
     }
     /** Every street's lamps go out now, as they do one street at a time behind riders who are in the cemetery. For tests. */
     public static void darkNow(ServerLevel l,BlockPos b){
@@ -264,7 +265,7 @@ public final class BikeNightGraveyard {
             if(y.dropped[u.who]){lying++;continue;}
             if(y.state[u.who]!=TAKEN)continue;
             var at=BikeNightGus.at(n,DROPS[u.who]);var cell=BlockPos.containing(at);
-            if(!l.isLoaded(cell)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(cell)))continue;
+            if(!Chunks.here(l,cell)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(cell)))continue;
             boolean watched=false;for(var p:l.players())watched|=seen(p,at.add(0,.4,0),SEEN);
             if(watched)continue;
             var bike=BikeNightRegistry.PACK_BIKE.get().create(l);if(bike==null)continue;
@@ -276,7 +277,7 @@ public final class BikeNightGraveyard {
         boolean due=n.pack.capWorn&&y.state[0]==TAKEN;
         if(!y.capHung&&(due||n.tick%20==0)){
             var post=n.base.offset(CalderHollow.CAP_X,CalderGraves.level(CalderHollow.EDGE)+CalderHollow.CAP_UP,CalderHollow.CAP_Z);
-            if(l.isLoaded(post)&&(due||CalderHollow.capHung(l,n.base))){
+            if(Chunks.here(l,post)&&(due||CalderHollow.capHung(l,n.base))){
                 boolean watched=false;for(var p:l.players())watched|=seen(p,Vec3.atCenterOf(post),GATE_SEEN);
                 if(!watched&&CalderHollow.hungCap(l,n.base,due)&&due)y.capHung=true;
             }

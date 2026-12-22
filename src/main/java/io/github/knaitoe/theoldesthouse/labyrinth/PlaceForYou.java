@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.SeatEntity;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -322,7 +323,7 @@ public final class PlaceForYou {
             if(h.tick%5==0)stage(l,h,p,own(p));
         }
         for(var it=HOUSES.values().iterator();it.hasNext();){var h=it.next();if(seen.contains(h.base.asLong())){h.empty=0;continue;}
-            if(++h.empty>=EMPTY_RESET){var l=server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&l.isLoaded(h.base))clearActors(l,h.base);it.remove();}}
+            if(++h.empty>=EMPTY_RESET){var l=server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&Chunks.here(l,h.base))clearActors(l,h.base);it.remove();}}
         // Anything of the household's carried out of the yard goes back where it belongs.
         if(server.getTickCount()%20==0)for(var p:server.getPlayerList().getPlayers()){
             var b=LiteraryVignettes.current(p)==PLACE?LiteraryVignettes.base(p,PLACE):null;
@@ -857,7 +858,7 @@ public final class PlaceForYou {
     static void release(ServerPlayer p,@Nullable BlockPos b){
         int held=0;for(int i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);var c=s.get(DataComponents.CUSTOM_DATA);if(s.is(PlaceForYouRegistry.CARRIED.get())&&c!=null&&c.copyTag().contains(TAG)){held=c.copyTag().getInt(TAG);p.getInventory().setItem(i,ItemStack.EMPTY);}}
         if(b!=null)PlaceForYouBack.released(p,b,held);
-        if(b!=null&&held==PlaceForYouRegistry.PHOTO){var l=p.server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&l.isLoaded(b.offset(PlaceForYouSite.PHOTO)))PlaceForYouSite.photo(l,b,true);}
-        if(b!=null&&held==PlaceForYouRegistry.BAG){var l=p.server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&l.isLoaded(b.offset(PlaceForYouSite.BAG_KITCHEN))){PlaceForYouSite.bag(l,b,"gate");edit(p,o->{if(o.getString("BagWhere").isEmpty())o.putString("BagWhere","gate");});cue(p,"Not past the gate. You leave the bag inside it.");}}
+        if(b!=null&&held==PlaceForYouRegistry.PHOTO){var l=p.server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&Chunks.here(l,b.offset(PlaceForYouSite.PHOTO)))PlaceForYouSite.photo(l,b,true);}
+        if(b!=null&&held==PlaceForYouRegistry.BAG){var l=p.server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&Chunks.here(l,b.offset(PlaceForYouSite.BAG_KITCHEN))){PlaceForYouSite.bag(l,b,"gate");edit(p,o->{if(o.getString("BagWhere").isEmpty())o.putString("BagWhere","gate");});cue(p,"Not past the gate. You leave the bag inside it.");}}
     }
 }

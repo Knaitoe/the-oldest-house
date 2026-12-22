@@ -216,7 +216,7 @@ public final class HouseRemembers {
         BlockState paper = ClassicsRegistry.WALLPAPER.get().defaultBlockState();
         for (int i = 0; i < strips; i++) for (int y = 1; y <= 5; y++) {
             var pos = origin.offset(0, y, 1 + i);
-            if (!level.isLoaded(pos)) continue;
+            if (!Chunks.here(level, pos)) continue;
             var real = level.getBlockState(pos);
             if (real.hasBlockEntity() || !real.isSolidRender(level, pos) || !real.isCollisionShapeFullBlock(level, pos)) continue;
             out.put(pos, paper);
@@ -255,7 +255,7 @@ public final class HouseRemembers {
     public static Map<BlockPos, BlockState> tree(ServerLevel level, BlockPos origin) {
         var out = new HashMap<BlockPos, BlockState>();
         var root = origin.offset(2, 0, -3);
-        if (!level.isLoaded(root)) return out;
+        if (!Chunks.here(level, root)) return out;
         int ground = 0;
         for (int y = 0; y >= -4; y--) if (!level.getBlockState(root.atY(origin.getY() + y)).isAir()) { ground = y; break; }
         var base = root.atY(origin.getY() + ground + 1);
@@ -273,7 +273,7 @@ public final class HouseRemembers {
         return out;
     }
     private static void put(ServerLevel level, Map<BlockPos, BlockState> out, BlockPos pos, BlockState state) {
-        if (level.isLoaded(pos) && level.getBlockState(pos).canBeReplaced()) out.put(pos.immutable(), state);
+        if (Chunks.here(level, pos) && level.getBlockState(pos).canBeReplaced()) out.put(pos.immutable(), state);
     }
 
     // ------------------------------------------------------------------
@@ -297,7 +297,7 @@ public final class HouseRemembers {
                 .setValue(DoorBlock.HINGE, DoorHingeSide.LEFT).setValue(DoorBlock.OPEN, open);
     }
     static boolean doorFits(ServerLevel level, BlockPos at) {
-        if (!level.isLoaded(at) || !level.isLoaded(at.west())) return false;
+        if (!Chunks.here(level, at) || !Chunks.here(level, at.west())) return false;
         for (int y = 0; y < 2; y++) {
             var cell = at.above(y);var wall = cell.west();var front = cell.east();
             if (!level.getBlockState(cell).isAir() || !level.getBlockState(front).isAir()) return false;
@@ -332,7 +332,7 @@ public final class HouseRemembers {
         var box = HouseLayout.STAIR_TOWER.box();
         for (int y = box.y0() - 1; y <= box.y1(); y++) for (int x = box.x0(); x <= box.x1(); x++) for (int z = box.z0(); z <= box.z1(); z++) {
             var pos = origin.offset(x, y, z);
-            if (!level.isLoaded(pos)) continue;
+            if (!Chunks.here(level, pos)) continue;
             var s = level.getBlockState(pos);
             if (s.getBlock() instanceof StairBlock && s.getValue(StairBlock.HALF) == Half.BOTTOM && level.getBlockState(pos.above()).isAir()) out.add(pos);
         }
@@ -402,7 +402,7 @@ public final class HouseRemembers {
             for (int x : new int[]{b.x0(), b.x1()}) for (int dz : new int[]{0, way.getStepZ()}) candidates.add(new BlockPos(origin.getX() + x, y, z + dz));
         }
         for (var at : candidates) {
-            if (!level.isLoaded(at) || !level.getBlockState(at).isAir() || !level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) continue;
+            if (!Chunks.here(level, at) || !level.getBlockState(at).isAir() || !level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) continue;
             // A stair's high side is its back: the seat faces away from it, toward the reader.
             var pew = Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, way);
             if (view.pew >= 0) p.connection.send(new ClientboundRemoveEntitiesPacket(view.pew));
@@ -457,7 +457,7 @@ public final class HouseRemembers {
         BlockPos best = null;int bestDistance = Integer.MAX_VALUE;
         for (var dir : Direction.Plane.HORIZONTAL) for (int n = 1; n <= 4; n++) {
             var pos = head.relative(dir, n);
-            if (!level.isLoaded(pos)) break;
+            if (!Chunks.here(level, pos)) break;
             var s = level.getBlockState(pos);
             if (s.isAir()) continue;
             if (!s.hasBlockEntity() && s.isCollisionShapeFullBlock(level, pos) && HouseExperience.inManor(p, pos.relative(dir.getOpposite())) && n < bestDistance) { best = pos;bestDistance = n; }

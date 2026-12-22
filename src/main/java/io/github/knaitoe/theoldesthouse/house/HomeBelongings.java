@@ -257,7 +257,7 @@ public final class HomeBelongings {
     }
 
     public static boolean vacant(ServerLevel level, BlockPos at) {
-        if (!level.hasChunkAt(at) || !level.areEntitiesLoaded(new ChunkPos(at).toLong())
+        if (!Chunks.column(level, at) || !level.areEntitiesLoaded(new ChunkPos(at).toLong())
                 || !level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)
                 || level.getBlockEntity(at) != null || !level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty()) return false;
         var shape = level.getBlockState(at).getCollisionShape(level, at);

@@ -145,7 +145,7 @@ public final class HouseImpossibleHallway {
     public static int repairShell(ServerLevel level, BlockPos origin) {
         int mended = 0;
         for (int z = START_Z_OFFSET; z <= END_Z_OFFSET; z++) {
-            if (!level.isLoaded(origin.offset(HouseLayout.AXIS_X, 0, z))) continue;
+            if (!Chunks.here(level, origin.offset(HouseLayout.AXIS_X, 0, z))) continue;
             for (int x = LEFT_WALL_X_OFFSET; x <= RIGHT_WALL_X_OFFSET; x++) {
                 for (int y = 0; y <= 5; y++) {
                     BlockPos pos = origin.offset(x, y, z);

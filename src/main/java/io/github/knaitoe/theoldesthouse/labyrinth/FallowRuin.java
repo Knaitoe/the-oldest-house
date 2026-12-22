@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -71,12 +72,12 @@ public final class FallowRuin {
     /** 0.4.684: the till end of the counter, its top scorched through the glass, and on the shelf beneath it the keeper's ledger, its
      * edges singed (counter stage 4), where the account is. The afternoon's plans put the till end back (FallowSite.store). */
     static void ledger(ServerLevel l,BlockPos b){
-        var p=b.offset(ENDING);if(!l.isLoaded(p))return;var s=l.getBlockState(p);
+        var p=b.offset(ENDING);if(!Chunks.here(l,p))return;var s=l.getBlockState(p);
         if(!FallowBlock.is(s,FallowBlock.Kind.COUNTER)||s.getValue(FallowBlock.STAGE)==FallowBlock.LEDGER)return;
         BuildBlocks.set(l,p,s.setValue(FallowBlock.STAGE,FallowBlock.LEDGER),F);
     }
     private static void blow(ServerLevel l,BlockPos b,BlockPos at){
-        var p=b.offset(at);if(!l.isLoaded(p))return;var s=l.getBlockState(p);
+        var p=b.offset(at);if(!Chunks.here(l,p))return;var s=l.getBlockState(p);
         if(!FallowBlock.is(s,FallowBlock.Kind.WINDOW)||s.getValue(FallowBlock.STAGE)>=FallowBlock.BLOWN_LOW)return;
         BuildBlocks.set(l,p,s.setValue(FallowBlock.STAGE,s.getValue(FallowBlock.STAGE)+2),F);
         l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.GLASS.defaultBlockState()),p.getX()+.5,p.getY()+.5,p.getZ()+.5,10,.4,.4,.2,.08);
@@ -167,7 +168,7 @@ public final class FallowRuin {
     }
     /** A leaf of the cellar doors, shut or thrown back, with the fall of the store on it; its curb on its own side. */
     private static void cover(ServerLevel l,BlockPos b,int x,int z,Direction facing){
-        var p=b.offset(x,0,z);if(!l.isLoaded(p))return;var s=l.getBlockState(p);
+        var p=b.offset(x,0,z);if(!Chunks.here(l,p))return;var s=l.getBlockState(p);
         if(!(s.isAir()||FallowBlock.is(s,FallowBlock.Kind.CELLAR)||FallowBlock.is(s,FallowBlock.Kind.CELLAR_OPEN)))return;
         // Left open, the doors' well has nothing over it; a head come up the steps into it keeps it clear.
         if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(p),e->e.isAlive()&&!e.isSpectator()).isEmpty())return;
@@ -189,7 +190,7 @@ public final class FallowRuin {
         int best=NO_SHADOW;double near=Double.MAX_VALUE;
         for(int x:WALL){
             var at=b.offset(x,0,STORE_N-1);
-            if(!l.isLoaded(at)||!l.getBlockState(at).isAir())continue;
+            if(!Chunks.here(l,at)||!l.getBlockState(at).isAir())continue;
             double d=Math.abs(x+.5-r.x);if(d<near){near=d;best=x;}
         }
         if(best==NO_SHADOW)return NO_SHADOW;
@@ -211,7 +212,7 @@ public final class FallowRuin {
         int best=NO_SHADOW;double near=Double.MAX_VALUE;
         for(int x:WALL){
             var at=b.offset(x,0,STORE_N-1);
-            if(!l.isLoaded(at)||!l.getBlockState(at).isAir())continue;
+            if(!Chunks.here(l,at)||!l.getBlockState(at).isAir())continue;
             double d=Math.abs(x+.5-r.x);if(d<near){near=d;best=x;}
         }
         if(best==NO_SHADOW)return NO_SHADOW;
@@ -226,7 +227,7 @@ public final class FallowRuin {
     /** Whether the light has had the station: the canopy off its columns, or the plate glass gone. */
     public static boolean ruined(ServerLevel l,BlockPos b){
         var deck=b.offset(0,CANOPY_Y,ISLAND_Z);var pane=b.offset(-6,1,STORE_N);
-        if(!l.isLoaded(deck)||!l.isLoaded(pane))return false;
+        if(!Chunks.here(l,deck)||!Chunks.here(l,pane))return false;
         var w=l.getBlockState(pane);
         return !FallowBlock.is(l.getBlockState(deck),FallowBlock.Kind.CANOPY)||FallowBlock.is(w,FallowBlock.Kind.WINDOW)&&w.getValue(FallowBlock.STAGE)>=FallowBlock.BLOWN_LOW;
     }
@@ -235,7 +236,7 @@ public final class FallowRuin {
         // 0.4.682: the outside first, wherever it is loaded (FallowAsh).
         FallowAsh.mend(l,b);
         if(!ruined(l,b))return;
-        for(int x:new int[]{YARD_W,APRON_E})for(int z:new int[]{0,APRON_N})if(!l.isLoaded(b.offset(x,0,z)))return;
+        for(int x:new int[]{YARD_W,APRON_E})for(int z:new int[]{0,APRON_N})if(!Chunks.here(l,b.offset(x,0,z)))return;
         FallowSite.mend(l,b);
     }
     /** A station still fallen when an afternoon has begun (its ground was not all loaded when the afternoon was made fresh) is built
@@ -249,14 +250,14 @@ public final class FallowRuin {
         mend(l,s.base);
     }
     private static void clear(ServerLevel l,BlockPos b,int x,int y,int z){
-        var p=b.offset(x,y,z);if(!l.isLoaded(p))return;var s=l.getBlockState(p);
+        var p=b.offset(x,y,z);if(!Chunks.here(l,p))return;var s=l.getBlockState(p);
         if(s.isAir())return;
         if(l.random.nextInt(3)==0)l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,s),p.getX()+.5,p.getY()+.5,p.getZ()+.5,4,.3,.3,.3,.05);
         BuildBlocks.set(l,p,Blocks.AIR.defaultBlockState(),F);
     }
     /** Rubble put only where there is nothing, and never where a body stands. */
     private static void put(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){
-        var p=b.offset(x,y,z);if(!l.isLoaded(p)||!l.getBlockState(p).isAir())return;
+        var p=b.offset(x,y,z);if(!Chunks.here(l,p)||!l.getBlockState(p).isAir())return;
         if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(p),e->e.isAlive()&&!e.isSpectator()).isEmpty())return;
         BuildBlocks.set(l,p,s,F);
     }

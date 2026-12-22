@@ -135,7 +135,7 @@ public final class CaverVignette {
         var b=base(s);var l=s.getLevel(NovelRooms.dimension(LabyrinthPlace.TED_CAVER));if(b==null||l==null)return;
         int from=own.getInt("TurnedBack");
         for(int i=from;i<Math.min(from+LOOK_ON,CaverCave.WAY.size());i++){
-            var at=b.offset(CaverCave.WAY.get(i));if(!l.isLoaded(at))return;
+            var at=b.offset(CaverCave.WAY.get(i));if(!Chunks.here(l,at))return;
             var state=l.getBlockState(at);
             if(torch(state)){if(HOUSE.equals(torchOwner(d,at)))break;continue;}
             var lit=Blocks.TORCH.defaultBlockState();if(!state.isAir()||!lit.canSurvive(l,at))continue;
@@ -169,7 +169,7 @@ public final class CaverVignette {
     }
     private static void confirmExcavation(MinecraftServer server){
         var dig=EXCAVATIONS.remove(server);if(dig==null||!dig.base().equals(base(server))
-                ||!dig.level().hasChunkAt(dig.at())||!dig.level().getBlockState(dig.at()).isAir())return;
+                ||!Chunks.column(dig.level(),dig.at())||!dig.level().getBlockState(dig.at()).isAir())return;
         var d=LabyrinthData.get(server);var state=d.state(ID);
         state.putInt("Work",CaverCave.front(dig.level(),dig.base())<0?STROKES:Math.max(state.getInt("Work"),(dig.index()+1)*PER_BLOCK));state.remove("NextStroke");d.setState(ID,state);
         var p=dig.miner();var own=personal(d,p.getUUID());own.putBoolean("Worked",true);save(d,p.getUUID(),own);updateJournal(p);

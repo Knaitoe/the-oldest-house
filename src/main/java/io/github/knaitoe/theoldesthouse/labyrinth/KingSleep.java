@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -307,7 +308,7 @@ public final class KingSleep {
         // 0.4.649: what the country now stands as is decided before the land is redrawn, so that it is drawn once.
         get(b).after=KingAfter.mode(l,b,was);
         KingBreath.redraw(l,b);
-        if(l.isLoaded(b.offset(KingSite.RATTLE))&&!KingBlock.is(l.getBlockState(b.offset(KingSite.RATTLE)),KingBlock.Kind.RATTLE))KingSite.rattle(l,b);
+        if(Chunks.here(l,b.offset(KingSite.RATTLE))&&!KingBlock.is(l.getBlockState(b.offset(KingSite.RATTLE)),KingBlock.Kind.RATTLE))KingSite.rattle(l,b);
         var king=King.find(l,b);if(king!=null)King.lie(king,b.offset(KingSite.KING),180);
         KingBrothers.reset(l,b);
         var fresh=get(b);KingQueen.reset(l,b,fresh);KingGuard.reset(fresh);

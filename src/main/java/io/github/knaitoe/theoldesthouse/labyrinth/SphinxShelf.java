@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseInternalTeleport;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
@@ -389,7 +390,7 @@ public final class SphinxShelf {
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var server=e.getServer();if(server.getTickCount()%2!=0)return;
-        var l=server.getLevel(HouseDimensions.INTERIOR);var b=base(server);if(l==null||b==null||!l.isLoaded(b))return;
+        var l=server.getLevel(HouseDimensions.INTERIOR);var b=base(server);if(l==null||b==null||!Chunks.here(l,b))return;
         if(LabyrinthData.get(server).door(PLACE.entryDoorId())==null)return;
         var r=room(l);boolean any=!ASKED.isEmpty()||provoked(l)>=0||r.contains("LiftUntil")||r.contains("Pins");
         for(int i=0;i<3&&!any;i++)if(r.contains(peek(i)))any=true;

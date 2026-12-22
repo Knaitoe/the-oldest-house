@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.SeatEntity;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -127,7 +128,7 @@ public final class BikeNightBullies {
         light(l,n.pack,null);
         for(var old:l.getEntitiesOfClass(LiteraryActor.class,area(n.base),BikeNightBullies::is))if(BikeNight.nightAt(l,old.blockPosition())==n){old.stopRiding();old.discard();}
         for(var old:l.getEntitiesOfClass(PackBike.class,area(n.base)))if(BikeNight.nightAt(l,old.blockPosition())==n)old.discard();
-        if(l.isLoaded(n.base.offset(0,0,BikeNightSite.NORTH))&&BikeNightSite.gateIsOpen(l,n.base))BikeNightSite.gateShut(l,n.base);
+        if(Chunks.here(l,n.base.offset(0,0,BikeNightSite.NORTH))&&BikeNightSite.gateIsOpen(l,n.base))BikeNightSite.gateShut(l,n.base);
         n.pack=new Pack();
     }
 
@@ -156,13 +157,13 @@ public final class BikeNightBullies {
         if(t>=SWEEP_TICKS+SWEEP_GAP&&spawn(l,n,k)){k.stage=COMING;k.since=n.tick;}
     }
     static void light(ServerLevel l,Pack k,@Nullable BlockPos to){
-        if(k.beam!=null&&!k.beam.equals(to)){if(l.isLoaded(k.beam)&&l.getBlockState(k.beam).is(BikeNightRegistry.BEAM.get()))l.setBlock(k.beam,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);k.beam=null;}
-        if(to!=null&&k.beam==null&&l.isLoaded(to)&&l.getBlockState(to).isAir()){l.setBlock(to,BikeBeamBlock.of(14),Block.UPDATE_CLIENTS);k.beam=to;}
+        if(k.beam!=null&&!k.beam.equals(to)){if(Chunks.here(l,k.beam)&&l.getBlockState(k.beam).is(BikeNightRegistry.BEAM.get()))l.setBlock(k.beam,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);k.beam=null;}
+        if(to!=null&&k.beam==null&&Chunks.here(l,to)&&l.getBlockState(to).isAir()){l.setBlock(to,BikeBeamBlock.of(14),Block.UPDATE_CLIENTS);k.beam=to;}
     }
     /** The three, on their bikes, east along the street; or at the gate itself, if the street that far off is not there to ride on. */
     static boolean spawn(ServerLevel l,BikeNight.Night n,Pack k){
         var far=BlockPos.containing(BikeNightGus.at(n,new Vec3(START_X+6,0,START_Z)));
-        boolean street=l.isLoaded(far)&&l.areEntitiesLoaded(ChunkPos.asLong(far));
+        boolean street=Chunks.here(l,far)&&l.areEntitiesLoaded(ChunkPos.asLong(far));
         for(var u:k.b){
             var at=BikeNightGus.at(n,street?new Vec3(START_X+u.who*2.6,0,START_Z-(u.who==1?1:0)):WAIT[u.who]);
             var bike=BikeNightRegistry.PACK_BIKE.get().create(l);var a=LiteraryRegistry.ACTOR.get().create(l);if(bike==null||a==null)return false;

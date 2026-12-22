@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -66,7 +67,7 @@ public final class LowryStaff {
         l.playSound(null,at,open?SoundEvents.IRON_DOOR_OPEN:SoundEvents.IRON_DOOR_CLOSE,SoundSource.BLOCKS,1F,1F);
     }
     /** For the next party (UntilEvening's tidy): the staff door shut, quietly. */
-    static void tidy(ServerLevel l,BlockPos b){var at=b.offset(LowrySite.STAFF_DOOR);if(l.isLoaded(at))NovelRooms.door(l,at,Direction.EAST,Blocks.IRON_DOOR,false);}
+    static void tidy(ServerLevel l,BlockPos b){var at=b.offset(LowrySite.STAFF_DOOR);if(Chunks.here(l,at))NovelRooms.door(l,at,Direction.EAST,Blocks.IRON_DOOR,false);}
     /** Whether a point is in the break room or the office. */
     static boolean inside(UntilEvening.Run r,Vec3 at){var c=BlockPos.containing(at.subtract(Vec3.atLowerCornerOf(r.base)));return LowrySite.BREAK_ROOM.isInside(c)||LowrySite.OFFICE.isInside(c);}
     /** Whether the reader carries the key, lent in this run. */
@@ -100,7 +101,7 @@ public final class LowryStaff {
     /** Every tick: an open door shuts {@link #SHUT_AFTER} ticks after it last opened, unless someone is in its way, when it looks again every
      * {@link #RECHECK}; broken in, it stands open. */
     static void tick(ServerLevel l,UntilEvening.Run r){
-        if(!r.bayDown||!l.isLoaded(r.base.offset(LowrySite.STAFF_DOOR)))return;
+        if(!r.bayDown||!Chunks.here(l,r.base.offset(LowrySite.STAFF_DOOR)))return;
         boolean open=open(l,r);
         if(broken(r)){if(!open)set(l,r,true);return;}
         if(!open){r.doorOpenAt=-1;return;}
@@ -112,9 +113,9 @@ public final class LowryStaff {
     /** At each dawn: from day 14 the door is broken in; from day 17 the shelf has been raided bare. */
     static void dawn(ServerLevel l,UntilEvening.Run r){
         if(r.day>=RAIDED_ON)r.shelf=0;
-        if(broken(r)&&l.isLoaded(r.base.offset(LowrySite.STAFF_DOOR))&&!open(l,r))set(l,r,true);
+        if(broken(r)&&Chunks.here(l,r.base.offset(LowrySite.STAFF_DOOR))&&!open(l,r))set(l,r,true);
         // 0.4.777: into day 19 it is shut.
-        if(!broken(r)&&r.day>=UntilEvening.LAST&&l.isLoaded(r.base.offset(LowrySite.STAFF_DOOR))&&open(l,r)){set(l,r,false);r.doorOpenAt=-1;}
+        if(!broken(r)&&r.day>=UntilEvening.LAST&&Chunks.here(l,r.base.offset(LowrySite.STAFF_DOOR))&&open(l,r)){set(l,r,false);r.doorOpenAt=-1;}
     }
     /** 0.4.777 (LowryLast): the door shut behind those who went in, unless someone is in its way (then it shuts as it always does). */
     static void shutBehind(ServerLevel l,UntilEvening.Run r){if(!broken(r)&&open(l,r)&&!inDoorway(l,r)){set(l,r,false);r.doorOpenAt=-1;}}

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.ArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +29,7 @@ public final class RoleSpots {
         var size=p.getDimensions(p.getPose());
         for(var rel:tries){
             Vec3 to=rel.add(base.getX(),base.getY(),base.getZ());var box=size.makeBoundingBox(to);
-            if(!l.hasChunkAt(BlockPos.containing(to))||!l.noCollision(p,box)||l.noCollision(p,box.move(0,-.3,0)))continue;
+            if(!Chunks.column(l,BlockPos.containing(to))||!l.noCollision(p,box)||l.noCollision(p,box.move(0,-.3,0)))continue;
             p.stopRiding();
             p.connection.teleport(to.x,to.y,to.z,yaw,0);p.setYHeadRot(yaw);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;return true;
         }

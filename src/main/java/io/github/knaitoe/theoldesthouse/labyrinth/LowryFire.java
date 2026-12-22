@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.journal.TornPages;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -50,7 +51,7 @@ public final class LowryFire {
     private static void cut(ServerLevel l,UntilEvening.Run r){
         // 0.4.788: the camp lights its slats as the lights go (LowryHours).
         r.power=false;r.heat=SLATS*LowryCamp.HEAT_PER;lights(l,r);
-        var at=r.base.offset(BREAKERS);if(l.isLoaded(at))l.playSound(null,at,LowryRegistry.POWER.get(),SoundSource.BLOCKS,1.5F,1F);
+        var at=r.base.offset(BREAKERS);if(Chunks.here(l,at))l.playSound(null,at,LowryRegistry.POWER.get(),SoundSource.BLOCKS,1.5F,1F);
         UntilEvening.save(l,r);
     }
     /** At each dawn, and every second from day 4 (UntilEvening's keeping): the power stays gone, put out if its night was missed; the
@@ -70,14 +71,14 @@ public final class LowryFire {
         // 0.4.794: lit while the afternoon's meat cooks on it (LowryMeal).
         if(i==0&&LowryMeal.cooking(r))stage=1;
         var want=LowryBlock.of(LowryBlock.Kind.BIN,Direction.NORTH,stage);
-        var c=r.base.offset(BINS.get(i));if(!l.isLoaded(c))return;var s=l.getBlockState(c);
+        var c=r.base.offset(BINS.get(i));if(!Chunks.here(l,c))return;var s=l.getBlockState(c);
         if(s.isAir()||LowryBlock.is(s,LowryBlock.Kind.BIN)&&!s.equals(want))l.setBlock(c,want,Block.UPDATE_CLIENTS);
     }
     /** Every ceiling light out, once the power is gone. */
     private static void lights(ServerLevel l,UntilEvening.Run r){
         if(r.power)return;
         for(var at:LowrySite.LIGHTS){
-            var c=r.base.offset(at);if(!l.isLoaded(c))continue;var s=l.getBlockState(c);
+            var c=r.base.offset(at);if(!Chunks.here(l,c))continue;var s=l.getBlockState(c);
             if(LowryBlock.is(s,LowryBlock.Kind.CEILING_LIGHT)&&LowryBlock.stage(s)!=1)l.setBlock(c,s.setValue(LowryBlock.STAGE,1),Block.UPDATE_CLIENTS);
         }
     }
@@ -85,14 +86,14 @@ public final class LowryFire {
     static void lit(ServerLevel l,UntilEvening.Run r){lit(l,r.base);}
     private static void lit(ServerLevel l,BlockPos b){
         for(var at:LowrySite.LIGHTS){
-            var c=b.offset(at);if(!l.isLoaded(c))continue;var s=l.getBlockState(c);
+            var c=b.offset(at);if(!Chunks.here(l,c))continue;var s=l.getBlockState(c);
             if(LowryBlock.is(s,LowryBlock.Kind.CEILING_LIGHT)&&LowryBlock.stage(s)!=0)l.setBlock(c,s.setValue(LowryBlock.STAGE,0),Block.UPDATE_CLIENTS);
         }
     }
     /** For the next party (UntilEvening's tidy): the lights lit and the bins gone. */
     static void tidy(ServerLevel l,BlockPos b){
         lit(l,b);
-        for(var at:BINS){var c=b.offset(at);if(l.isLoaded(c)&&LowryBlock.is(l.getBlockState(c),LowryBlock.Kind.BIN))l.setBlock(c,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
+        for(var at:BINS){var c=b.offset(at);if(Chunks.here(l,c)&&LowryBlock.is(l.getBlockState(c),LowryBlock.Kind.BIN))l.setBlock(c,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
     }
 
     /** What a thing burns as, for own "Burned", in the given stay; null if it will not burn. */

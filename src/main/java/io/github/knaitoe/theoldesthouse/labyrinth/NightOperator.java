@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
@@ -277,7 +278,7 @@ public final class NightOperator {
         var server=e.getServer();var origin=HouseSavedData.get(server).houseOrigin();var l=server.getLevel(HouseDimensions.INTERIOR);
         if(origin==null||l==null)return;
         if(LabyrinthData.get(server).door(PLACE.entryDoorId())==null)return;
-        for(var p:l.players())if(PuzzleRooms.at(p)==PLACE){var b=LabyrinthPlaces.base(origin,PLACE);if(b!=null&&l.isLoaded(b))tick(l,b);break;}
+        for(var p:l.players())if(PuzzleRooms.at(p)==PLACE){var b=LabyrinthPlaces.base(origin,PLACE);if(b!=null&&Chunks.here(l,b))tick(l,b);break;}
     }
     /** For tests: the operator, if they are here. */
     @Nullable public static LiteraryActor operatorFor(ServerLevel l){return operator(l);}

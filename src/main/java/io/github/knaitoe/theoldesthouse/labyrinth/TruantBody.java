@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -31,7 +32,7 @@ final class TruantBody {
             var b=LabyrinthPlaces.base(origin,from);var area=RoomActors.box(b,from);
             for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.floor(area.maxX))>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.floor(area.maxZ))>>4;z++)hold(source,new ChunkPos(x,z));
             if(state.contains("BodyPos"))hold(source,new ChunkPos(BlockPos.of(state.getLong("BodyPos"))));
-            if(HELD.stream().anyMatch(h->!h.level().hasChunk(h.chunk().x,h.chunk().z)||!h.level().areEntitiesLoaded(h.chunk().toLong())))return false;
+            if(HELD.stream().anyMatch(h->!Chunks.chunk(h.level(),h.chunk().x,h.chunk().z)||!h.level().areEntitiesLoaded(h.chunk().toLong())))return false;
             a=loaded(server,state.getUUID("Body"));if(a==null){forget(state);return true;}
         }
         var target=server.getLevel(NovelRooms.dimension(to));if(target==null)return false;var b=LabyrinthPlaces.base(origin,to);

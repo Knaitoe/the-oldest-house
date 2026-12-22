@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
@@ -129,7 +130,7 @@ public final class FallowAsh {
         set(l,b,FARM_DRIVE_X+1,1,FARM_S,FallowBlock.of(FallowBlock.Kind.FARM,Direction.WEST,FallowBlock.JAMB));
         set(l,b,FARM_DRIVE_X,2,FARM_S,FallowBlock.of(FallowBlock.Kind.FARM,Direction.NORTH,FallowBlock.LINTEL));
         for(int x=FARM_W;x<=FARM_E;x++)for(int z=FARM_N;z<=FARM_S+2;z++){
-            var at=b.offset(x,-1,z);if(l.isLoaded(at)&&l.getBlockState(at).is(FallowRegistry.material("porch")))BuildBlocks.set(l,at,mat("charred"),F);
+            var at=b.offset(x,-1,z);if(Chunks.here(l,at)&&l.getBlockState(at).is(FallowRegistry.material("porch")))BuildBlocks.set(l,at,mat("charred"),F);
         }
         for(int x=FARM_W+1;x<=FARM_E-1;x++)for(int z=FARM_N+1;z<=FARM_S-1;z++){
             if(Math.abs(x-FARM_DRIVE_X)<=1&&z>=FARM_S-2||x==FARM_E-3&&z==mid)continue;
@@ -139,12 +140,12 @@ public final class FallowAsh {
         }
         // The windbreak: every leaf gone, each trunk charred and broken off at its own height.
         for(int x=LOT_W;x<=LOT_E;x++)for(int z=WINDBREAK_Z-2;z<=WINDBREAK_Z+2;z++)for(int y=0;y<=9;y++){
-            var at=b.offset(x,y,z);if(!l.isLoaded(at))continue;var st=l.getBlockState(at);
+            var at=b.offset(x,y,z);if(!Chunks.here(l,at))continue;var st=l.getBlockState(at);
             if(st.is(Blocks.OAK_LEAVES))BuildBlocks.set(l,at,AIR,F);
             else if(st.is(Blocks.OAK_LOG))BuildBlocks.set(l,at,y>=2+(int)(FallowRuin.hash(x,0,46)*4)?AIR:mat("charred_log"),F);
         }
         for(int x=LOT_W;x<=LOT_E;x++)for(int z=LOT_N;z<=LOT_S;z++){
-            var at=b.offset(x,-1,z);if(l.isLoaded(at)&&l.getBlockState(at).is(Blocks.GRASS_BLOCK))BuildBlocks.set(l,at,mat("scorched"),F);
+            var at=b.offset(x,-1,z);if(Chunks.here(l,at)&&l.getBlockState(at).is(Blocks.GRASS_BLOCK))BuildBlocks.set(l,at,mat("scorched"),F);
         }
         var c=Vec3.atLowerCornerOf(b).add((FARM_W+FARM_E)/2.0,2,mid);
         l.sendParticles(ParticleTypes.LARGE_SMOKE,c.x,c.y,c.z,30,6,2,4,.02);
@@ -232,8 +233,8 @@ public final class FallowAsh {
     /** Whether any of the outside is still as the light left it, among what is loaded: for tests and for the leftover pass. */
     public static boolean burnt(ServerLevel l,BlockPos b){
         if(farmLoaded(l,b)&&farmBurnt(l,b))return true;
-        for(int x:POLE_X){var at=b.offset(x,0,POLES_Z+6);if(l.isLoaded(at)&&FallowBlock.is(l.getBlockState(at),FallowBlock.Kind.POLE))return true;}
-        for(var c:CRATERS){var at=b.offset(c[0],-1,c[1]);if(l.isLoaded(at)&&!l.getBlockState(at).is(FallowRegistry.material("soil")))return true;}
+        for(int x:POLE_X){var at=b.offset(x,0,POLES_Z+6);if(Chunks.here(l,at)&&FallowBlock.is(l.getBlockState(at),FallowBlock.Kind.POLE))return true;}
+        for(var c:CRATERS){var at=b.offset(c[0],-1,c[1]);if(Chunks.here(l,at)&&!l.getBlockState(at).is(FallowRegistry.material("soil")))return true;}
         return false;
     }
 
@@ -243,18 +244,18 @@ public final class FallowAsh {
     static int tileZ(int tile){return -tile/ACROSS*TILE;}
     static boolean loaded(ServerLevel l,BlockPos b,int tile){
         int x0=tileX(tile),z0=tileZ(tile),x1=Math.min(EAST,x0+TILE-1),z1=Math.max(NORTH,z0-TILE+1);
-        return l.isLoaded(b.offset(x0,0,z0))&&l.isLoaded(b.offset(x1,0,z0))&&l.isLoaded(b.offset(x0,0,z1))&&l.isLoaded(b.offset(x1,0,z1));
+        return Chunks.here(l,b.offset(x0,0,z0))&&Chunks.here(l,b.offset(x1,0,z0))&&Chunks.here(l,b.offset(x0,0,z1))&&Chunks.here(l,b.offset(x1,0,z1));
     }
     static boolean craterLoaded(ServerLevel l,BlockPos b){
-        for(var c:CRATERS)for(int dx:new int[]{-c[2]-2,c[2]+2})for(int dz:new int[]{-c[2]-2,c[2]+2})if(!l.isLoaded(b.offset(c[0]+dx,0,c[1]+dz)))return false;
+        for(var c:CRATERS)for(int dx:new int[]{-c[2]-2,c[2]+2})for(int dz:new int[]{-c[2]-2,c[2]+2})if(!Chunks.here(l,b.offset(c[0]+dx,0,c[1]+dz)))return false;
         return true;
     }
     static boolean polesLoaded(ServerLevel l,BlockPos b){
-        for(int x=WEST;x<=EAST;x+=8)if(!l.isLoaded(b.offset(x,0,POLES_Z))||!l.isLoaded(b.offset(x,0,POLES_Z+6)))return false;
-        return l.isLoaded(b.offset(EAST,0,POLES_Z));
+        for(int x=WEST;x<=EAST;x+=8)if(!Chunks.here(l,b.offset(x,0,POLES_Z))||!Chunks.here(l,b.offset(x,0,POLES_Z+6)))return false;
+        return Chunks.here(l,b.offset(EAST,0,POLES_Z));
     }
     static boolean farmLoaded(ServerLevel l,BlockPos b){
-        for(int x:new int[]{LOT_W,LOT_E})for(int z:new int[]{WINDBREAK_Z+2,LOT_N})if(!l.isLoaded(b.offset(x,0,z)))return false;
+        for(int x:new int[]{LOT_W,LOT_E})for(int z:new int[]{WINDBREAK_Z+2,LOT_N})if(!Chunks.here(l,b.offset(x,0,z)))return false;
         return true;
     }
     /** Whether anyone at the station, spectators too, is within so far of a place. */
@@ -271,14 +272,14 @@ public final class FallowAsh {
         var p=b.offset(x,0,z);
         return !l.getEntitiesOfClass(LivingEntity.class,new AABB(p.getX(),p.getY()+y0,p.getZ(),p.getX()+1,p.getY()+y1+1,p.getZ()+1),e->e.isAlive()&&!e.isSpectator()).isEmpty();
     }
-    private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){var p=b.offset(x,y,z);if(l.isLoaded(p))BuildBlocks.set(l,p,s,F);}
+    private static void set(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){var p=b.offset(x,y,z);if(Chunks.here(l,p))BuildBlocks.set(l,p,s,F);}
     private static void clear(ServerLevel l,BlockPos b,int x,int y,int z){
-        var p=b.offset(x,y,z);if(!l.isLoaded(p)||l.getBlockState(p).isAir())return;
+        var p=b.offset(x,y,z);if(!Chunks.here(l,p)||l.getBlockState(p).isAir())return;
         BuildBlocks.set(l,p,AIR,F);
     }
     /** Put only where there is nothing, and never where a body stands. */
     private static void put(ServerLevel l,BlockPos b,int x,int y,int z,BlockState s){
-        var p=b.offset(x,y,z);if(!l.isLoaded(p)||!l.getBlockState(p).isAir())return;
+        var p=b.offset(x,y,z);if(!Chunks.here(l,p)||!l.getBlockState(p).isAir())return;
         if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(p),e->e.isAlive()&&!e.isSpectator()).isEmpty())return;
         BuildBlocks.set(l,p,s,F);
     }

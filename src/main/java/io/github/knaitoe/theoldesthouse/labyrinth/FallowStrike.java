@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.network.FallowStrikePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import java.util.*;
@@ -468,10 +469,10 @@ public final class FallowStrike {
         FallowRuin.mend(l,b);
         // 0.4.683: and the girl's bean taken up out of the yard.
         FallowRoad.afresh(l,b);
-        if(l.isLoaded(b.offset(FallowSite.WELL_W,0,FallowSite.WELL_S))&&Fallow.cellarOpen(l,b))Fallow.cellarDoors(l,b,false);
+        if(Chunks.here(l,b.offset(FallowSite.WELL_W,0,FallowSite.WELL_S))&&Fallow.cellarOpen(l,b))Fallow.cellarDoors(l,b,false);
     }
     static void tv(ServerLevel l,BlockPos b,int stage){
-        var at=b.offset(FallowSite.TV);if(!l.isLoaded(at))return;var st=l.getBlockState(at);
+        var at=b.offset(FallowSite.TV);if(!Chunks.here(l,at))return;var st=l.getBlockState(at);
         if(FallowBlock.is(st,FallowBlock.Kind.TV)&&st.getValue(FallowBlock.STAGE)!=stage)l.setBlock(at,st.setValue(FallowBlock.STAGE,stage),3);
     }
     static Vec3 rel(Fallow.Site s,ServerPlayer p){return p.position().subtract(Vec3.atLowerCornerOf(s.base));}

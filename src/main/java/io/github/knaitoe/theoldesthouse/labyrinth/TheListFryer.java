@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,7 +43,7 @@ public final class TheListFryer {
     static boolean is(BlockState st){return TheListBlock.is(st,TheListBlock.Kind.FRYER);}
     /** The fitting there now, if its ground is loaded and it is the fryer. */
     public static @org.jetbrains.annotations.Nullable BlockState state(ServerLevel l,BlockPos b){
-        var at=b.offset(AT);if(!l.isLoaded(at))return null;var st=l.getBlockState(at);return is(st)?st:null;
+        var at=b.offset(AT);if(!Chunks.here(l,at))return null;var st=l.getBlockState(at);return is(st)?st:null;
     }
     /** Whether the oil is hot now. */
     public static boolean hot(ServerLevel l,BlockPos b){var st=state(l,b);return st!=null&&heat(st)==HOT;}

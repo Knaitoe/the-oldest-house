@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
@@ -247,7 +248,7 @@ public final class MovieNight {
     /** A lake built before then has its post made the piling the ring hangs flush on, the next time a reader comes. */
     public static void piling(ServerLevel l,BlockPos b){
         if(!BuildBlocks.state(l,b.offset(2,1,-11)).is(MovieNightRegistry.PROP.get()))return;
-        for(int y=0;y<=1;y++){var at=b.offset(1,y,-11);if(l.isLoaded(at)&&l.getBlockState(at).is(Blocks.OAK_FENCE))l.setBlock(at,PILING,Block.UPDATE_ALL);}
+        for(int y=0;y<=1;y++){var at=b.offset(1,y,-11);if(Chunks.here(l,at)&&l.getBlockState(at).is(Blocks.OAK_FENCE))l.setBlock(at,PILING,Block.UPDATE_ALL);}
     }
     public static @Nullable LakeCanoeEntity canoe(ServerLevel level,CompoundTag world,int i){
         if(!world.hasUUID("Canoe"+i))return null;var id=world.getUUID("Canoe"+i);
@@ -261,7 +262,7 @@ public final class MovieNight {
             // Request only the saved original's section (or the slot's), never force generation.
             var at=world.hasUUID("Canoe"+i)&&!world.getBoolean("Removed"+i)&&world.contains("Position"+i)?BlockPos.of(world.getLong("Position"+i)):BlockPos.containing(start);
             var chunks=level.getChunkSource();chunks.addRegionTicket(TicketType.PORTAL,new ChunkPos(at),3,at);
-            if(chunks.getChunkNow(at.getX()>>4,at.getZ()>>4)==null){chunks.getChunkFuture(at.getX()>>4,at.getZ()>>4,net.minecraft.world.level.chunk.status.ChunkStatus.FULL,true);return;}
+            if(chunks.getChunkNow(at.getX()>>4,at.getZ()>>4)==null)return;
             if(!level.areEntitiesLoaded(ChunkPos.asLong(at.getX()>>4,at.getZ()>>4)))return;
             // Loaded absence still cannot authorize a replacement. Only actual native discard or death can.
             if(world.hasUUID("Canoe"+i)&&!world.getBoolean("Removed"+i))return;

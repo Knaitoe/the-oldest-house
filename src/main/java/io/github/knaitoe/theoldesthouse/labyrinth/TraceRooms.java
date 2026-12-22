@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
@@ -312,7 +313,7 @@ public final class TraceRooms {
         if(origin==null||l==null)return;
         if(now%5==0)for(var place:SPRING_ROOMS){
             if(LabyrinthData.get(server).door(place.entryDoorId())==null)continue;
-            var b=LabyrinthPlaces.base(origin,place);if(b==null||!l.isLoaded(b))continue;
+            var b=LabyrinthPlaces.base(origin,place);if(b==null||!Chunks.here(l,b))continue;
             boolean someone=false;for(var p:l.players())if(PuzzleRooms.at(p)==place){someone=true;break;}
             if(someone||!OPENED.isEmpty())springs(l,b,place,now);
         }

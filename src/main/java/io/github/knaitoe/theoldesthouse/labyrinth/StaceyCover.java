@@ -29,7 +29,7 @@ public final class StaceyCover {
     }
     private static String key(BlockPos b,LabyrinthPlace p){return b.asLong()+":"+p.id();}
     private static boolean safe(ServerLevel l,BlockPos at,BlockState expected){
-        if(!l.isLoaded(at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at.getX()>>4,at.getZ()>>4))
+        if(!Chunks.here(l,at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at.getX()>>4,at.getZ()>>4))
                 ||l.getBlockEntity(at)!=null||!l.getBlockState(at).equals(expected))return false;
         var box=new AABB(at);if(!l.getEntitiesOfClass(LivingEntity.class,box.inflate(.02),LivingEntity::isAlive).isEmpty())return false;
         return l.players().stream().noneMatch(p->box.inflate(48).intersects(p.getCamera().getBoundingBox()));
@@ -78,7 +78,7 @@ public final class StaceyCover {
         if(l.players().stream().anyMatch(reader->watched.intersects(reader.getCamera().getBoundingBox())))return false;
         for(int x=((int)Math.floor(bounds.minX))>>4;x<=((int)Math.ceil(bounds.maxX)-1)>>4;x++)
             for(int z=((int)Math.floor(bounds.minZ))>>4;z<=((int)Math.ceil(bounds.maxZ)-1)>>4;z++)
-                if(!l.isLoaded(new BlockPos(x<<4,b.getY(),z<<4))||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;
+                if(!Chunks.here(l,new BlockPos(x<<4,b.getY(),z<<4))||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;
         // A distant original hunter or pet can remain in the scene. Only actual
         // new block volumes must be vacant; check the whole edit before writing.
         return build(l,b,p,true);

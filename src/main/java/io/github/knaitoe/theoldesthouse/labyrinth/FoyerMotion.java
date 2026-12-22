@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.*;
@@ -67,7 +68,7 @@ public final class FoyerMotion {
         }
     }
     public static UncannyPropBlock.Fitting fitting(ServerLevel l,BlockPos b){
-        var at=b.offset(PENDULUM);if(!l.hasChunkAt(at))return null;
+        var at=b.offset(PENDULUM);if(!Chunks.column(l,at))return null;
         return l.getBlockEntity(at) instanceof UncannyPropBlock.Fitting f&&f.getBlockState().getValue(UncannyPropBlock.KIND)==UncannyPropBlock.Kind.COURTYARD_PENDULUM?f:null;
     }
     public static boolean dark(ServerLevel l,BlockPos b){

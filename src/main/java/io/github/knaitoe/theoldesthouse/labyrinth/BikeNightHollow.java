@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.network.BikeNightMistPayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import java.util.HashMap;
@@ -216,7 +217,7 @@ public final class BikeNightHollow {
     /** The back gate opening for whoever is on the far side, and whoever goes through it. */
     static void out(ServerLevel l,BikeNight.Night n,List<ServerPlayer> here){
         var c=n.hollow;int level=CalderGraves.level(CalderHollow.EDGE);
-        var gateAt=n.base.offset(0,level,CalderHollow.BACK);if(!l.isLoaded(gateAt))return;
+        var gateAt=n.base.offset(0,level,CalderHollow.BACK);if(!Chunks.here(l,gateAt))return;
         for(var p:here){
             if(!p.isAlive()||p.isSpectator())continue;
             var at=from(n,p.getVehicle() instanceof NightBike bike?bike.position():p.position());
@@ -246,7 +247,7 @@ public final class BikeNightHollow {
     /** The long way's run, giving way and coming back. */
     static void run(ServerLevel l,BikeNight.Night n,List<ServerPlayer> here){
         var c=n.hollow;
-        if(!l.isLoaded(n.base.offset(CalderHollow.RUN_X0,0,CalderHollow.RUN_SOUTH))||!l.isLoaded(n.base.offset(CalderHollow.RUN_X0,0,CalderHollow.RUN_SOUTH-CalderHollow.RUN_ROWS)))return;
+        if(!Chunks.here(l,n.base.offset(CalderHollow.RUN_X0,0,CalderHollow.RUN_SOUTH))||!Chunks.here(l,n.base.offset(CalderHollow.RUN_X0,0,CalderHollow.RUN_SOUTH-CalderHollow.RUN_ROWS)))return;
         if(c.runAt<0){
             if(c.runBackAt>=0){
                 if(n.tick<c.runBackAt)return;
@@ -280,7 +281,7 @@ public final class BikeNightHollow {
     public static final int BANK_HOLDS=80,BANK_BACK=100;
     static void bank(ServerLevel l,BikeNight.Night n,List<ServerPlayer> here){
         var c=n.hollow;var foot=n.base.offset(CalderHollow.BANK_X0,CalderHollow.BANK_FOOT,CalderHollow.BANK_SOUTH);
-        if(!l.isLoaded(foot)||!l.isLoaded(foot.offset(0,0,-CalderHollow.BANK_ROWS)))return;
+        if(!Chunks.here(l,foot)||!Chunks.here(l,foot.offset(0,0,-CalderHollow.BANK_ROWS)))return;
         if(c.bankGone){
             if(n.tick<c.bankBackAt)return;
             // Not under anybody who is where it was.
@@ -310,7 +311,7 @@ public final class BikeNightHollow {
     public static final int CURL_GRACE=10,CURL_BACK=100;public static final float CURL_PACE=.21F;
     static void curl(ServerLevel l,BikeNight.Night n,List<ServerPlayer> here){
         var c=n.hollow;int rows=CalderHollow.TIGHT_ROWS;
-        if(!l.isLoaded(n.base.offset(CalderHollow.TIGHT_X0,0,CalderHollow.TIGHT_SOUTH))||!l.isLoaded(n.base.offset(CalderHollow.TIGHT_X0,0,CalderHollow.TIGHT_SOUTH-rows)))return;
+        if(!Chunks.here(l,n.base.offset(CalderHollow.TIGHT_X0,0,CalderHollow.TIGHT_SOUTH))||!Chunks.here(l,n.base.offset(CalderHollow.TIGHT_X0,0,CalderHollow.TIGHT_SOUTH-rows)))return;
         if(c.curlAt<0){
             if(c.curlBackAt>=0){
                 if(n.tick<c.curlBackAt)return;
@@ -407,10 +408,10 @@ public final class BikeNightHollow {
         return r.getY()==0&&CalderHollow.runRow(r.getX()+.5,r.getZ()+.5)>=0||CalderHollow.bankRow(r.getX()+.5,r.getZ()+.5)>=0||CalderHollow.tendrilRow(r.getX()+.5,r.getZ()+.5)>=0;
     }
     static void reset(ServerLevel l,BikeNight.Night n){
-        if(n.hollow.runGone>0&&l.isLoaded(n.base.offset(CalderHollow.RUN_X0,0,CalderHollow.RUN_SOUTH)))for(int i=0;i<CalderHollow.RUN_ROWS;i++)CalderHollow.runRow(l,n.base,i,true);
+        if(n.hollow.runGone>0&&Chunks.here(l,n.base.offset(CalderHollow.RUN_X0,0,CalderHollow.RUN_SOUTH)))for(int i=0;i<CalderHollow.RUN_ROWS;i++)CalderHollow.runRow(l,n.base,i,true);
         if(n.hollow.gate)CalderHollow.backGate(l,n.base,false);
-        if(n.hollow.bankGone&&l.isLoaded(n.base.offset(CalderHollow.BANK_X0,0,CalderHollow.BANK_SOUTH)))CalderHollow.bank(l,n.base,true);
-        if(n.hollow.curlGone>0&&l.isLoaded(n.base.offset(CalderHollow.TIGHT_X0,0,CalderHollow.TIGHT_SOUTH)))for(int i=0;i<CalderHollow.TIGHT_ROWS;i++)CalderHollow.tendrilRow(l,n.base,i,true);
+        if(n.hollow.bankGone&&Chunks.here(l,n.base.offset(CalderHollow.BANK_X0,0,CalderHollow.BANK_SOUTH)))CalderHollow.bank(l,n.base,true);
+        if(n.hollow.curlGone>0&&Chunks.here(l,n.base.offset(CalderHollow.TIGHT_X0,0,CalderHollow.TIGHT_SOUTH)))for(int i=0;i<CalderHollow.TIGHT_ROWS;i++)CalderHollow.tendrilRow(l,n.base,i,true);
         n.hollow=new Course();
     }
 }

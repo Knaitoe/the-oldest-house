@@ -267,7 +267,7 @@ public final class HouseSpawnManager {
              cx <= SectionPos.blockToSectionCoord(originX + HouseLayout.MAX_X); cx++) {
             for (int cz = SectionPos.blockToSectionCoord(originZ + HouseLayout.MIN_Z);
                  cz <= SectionPos.blockToSectionCoord(originZ + HouseLayout.MAX_Z); cz++) {
-                if (!level.hasChunk(cx, cz)) {
+                if (!Chunks.chunk(level,cx, cz)) {
                     return false;
                 }
             }

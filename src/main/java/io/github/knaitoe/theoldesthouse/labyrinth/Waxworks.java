@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.List;
 import java.util.Map;
@@ -78,7 +79,7 @@ public final class Waxworks {
     public static void ensure(ServerLevel l,BlockPos b){
         for(int who=0;who<FIGURES;who++){
             var f=WaxSite.FIGURES.get(who);var at=b.offset(f.at());
-            if(!l.isLoaded(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))continue;
+            if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))continue;
             var a=find(l,b,who);
             if(a==null){
                 a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)continue;

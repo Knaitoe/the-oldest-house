@@ -1,4 +1,5 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
 import net.minecraft.core.*;
@@ -111,7 +112,7 @@ public final class VignetteInteriors {
  }
  private static void mark(ServerLevel l,BlockPos o,LabyrinthPlace p){var d=LabyrinthData.get(l.getServer());var t=d.state(STATE);t.putBoolean(key(o,p),true);d.setState(STATE,t);}
  private static boolean loaded(ServerLevel l,AABB a){
-  for(int x=(int)Math.floor(a.minX)>>4;x<=((int)Math.ceil(a.maxX)-1)>>4;x++)for(int z=(int)Math.floor(a.minZ)>>4;z<=((int)Math.ceil(a.maxZ)-1)>>4;z++)if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;return true;
+  for(int x=(int)Math.floor(a.minX)>>4;x<=((int)Math.ceil(a.maxX)-1)>>4;x++)for(int z=(int)Math.floor(a.minZ)>>4;z<=((int)Math.ceil(a.maxZ)-1)>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;return true;
  }
  private static boolean vacant(ServerLevel l,AABB a){return l.players().stream().noneMatch(p->a.inflate(24).intersects(p.getCamera().getBoundingBox()));}
  /** At most 256 visits or 3ms per tick. Modified cells and all BEs are skipped, never rebuilt or restocked. */

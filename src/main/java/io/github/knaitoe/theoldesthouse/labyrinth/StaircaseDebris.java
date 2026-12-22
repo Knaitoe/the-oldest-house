@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -33,7 +34,7 @@ public final class StaircaseDebris {
 
     private record Piece(BlockPos source,BlockPos backing){}
     private static boolean masonry(BlockState s){return s.is(Blocks.DEEPSLATE_TILES)||s.is(Blocks.CHISELED_DEEPSLATE)||StairWell.isWall(s);}
-    private static boolean loaded(ServerLevel level,BlockPos p){return level.hasChunkAt(p)&&level.areEntitiesLoaded(new ChunkPos(p).toLong());}
+    private static boolean loaded(ServerLevel level,BlockPos p){return Chunks.column(level,p)&&level.areEntitiesLoaded(new ChunkPos(p).toLong());}
     /**
      * Whether something may hang on this stone: a torch, ladder, sign, lantern, chain or anything else
      * that is not open air or solid stone. Such a fragment stays, so nothing a player mounted pops off.

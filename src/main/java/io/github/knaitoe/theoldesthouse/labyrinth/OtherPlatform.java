@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HeldViewPayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -145,7 +146,7 @@ public final class OtherPlatform {
     static @Nullable LiteraryActor ensure(ServerLevel l,BlockPos b){
         var a=figure(l,b);if(a!=null)return a;
         var at=b.offset(PlatformSite.BROKEN_LIGHT.getX(),0,PlatformSite.BROKEN_LIGHT.getZ());
-        if(!l.isLoaded(at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at)))return null;
+        if(!Chunks.here(l,at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at)))return null;
         a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
         a.bind(PLACE,null);a.appearance(LiteraryActor.LOOKOUT_DOUBLE,0);a.noPhysics=true;a.setNoGravity(true);a.setSilent(true);
         a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,0,0);return l.addFreshEntity(a)?a:null;

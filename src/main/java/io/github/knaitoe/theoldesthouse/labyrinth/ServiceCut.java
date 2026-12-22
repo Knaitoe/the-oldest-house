@@ -49,7 +49,7 @@ public final class ServiceCut {
     static void upgrade(ServerLevel l,BlockPos base,LabyrinthPlace place,MazeLayout m){
         var done=DONE.computeIfAbsent(l,key->new HashSet<>());
         if(done.contains(base))return;
-        for(var c:m.graph().keySet())if(!l.hasChunkAt(base.offset(m.node(c))))return;
+        for(var c:m.graph().keySet())if(!Chunks.column(l,base.offset(m.node(c))))return;
         install(l,base,place,m);
         done.add(base.immutable());
     }
@@ -61,7 +61,7 @@ public final class ServiceCut {
             for(var d:Direction.Plane.HORIZONTAL){
                 var at=center.relative(d);
                 if(entry.getValue().contains(new MazeLayout.Cell(c.x()+d.getStepX(),c.row()-d.getStepZ()))
-                        &&l.hasChunkAt(at)&&l.getBlockState(at).is(Blocks.SMOOTH_STONE))l.setBlock(at,tile.defaultBlockState(),FLAGS);
+                        &&Chunks.column(l,at)&&l.getBlockState(at).is(Blocks.SMOOTH_STONE))l.setBlock(at,tile.defaultBlockState(),FLAGS);
             }
         }
         var cut=plan(place,m).orElse(null);if(cut==null)return;
@@ -69,7 +69,7 @@ public final class ServiceCut {
         var state=data.state(place.id());
         var latch=base.offset(cut.latch());var back=base.offset(cut.back());
         for(var at:List.of(latch,back,latch.above(),back.above()))
-            if(!l.hasChunkAt(at)||!l.getBlockState(at).is(Blocks.LIGHT_GRAY_TERRACOTTA))return;
+            if(!Chunks.column(l,at)||!l.getBlockState(at).is(Blocks.LIGHT_GRAY_TERRACOTTA))return;
         if(state.getBoolean("ServiceOpen")&&state.getLong("ServiceLatch")==cut.latch().asLong()){
             clear(l,latch,back);return;
         }

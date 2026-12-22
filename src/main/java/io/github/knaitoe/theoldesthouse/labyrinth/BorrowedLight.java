@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.ArrayList;
@@ -188,7 +189,7 @@ public final class BorrowedLight {
         if(origin==null||l==null)return;
         for(var place:new LabyrinthPlace[]{PLACE,LabyrinthPlace.LAMP_ROOMS}){
             if(LabyrinthData.get(server).door(place.entryDoorId())==null)continue;
-            for(var p:l.players())if(PuzzleRooms.at(p)==place){var b=LabyrinthPlaces.base(origin,place);if(b!=null&&l.isLoaded(b)){if(place==PLACE)trace(l,b);else LampRooms.trace(l,b);}break;}
+            for(var p:l.players())if(PuzzleRooms.at(p)==place){var b=LabyrinthPlaces.base(origin,place);if(b!=null&&Chunks.here(l,b)){if(place==PLACE)trace(l,b);else LampRooms.trace(l,b);}break;}
         }
     }
 }

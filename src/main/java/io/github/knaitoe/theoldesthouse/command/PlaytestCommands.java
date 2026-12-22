@@ -140,7 +140,7 @@ public final class PlaytestCommands {
                 chunks.addAll(FinaleArchitecture.routeChunks(origin));
                 for (var chunk : chunks) level.getChunkSource().addRegionTicket(TICKET, chunk, 3, ticket);
             }
-            return chunks.stream().allMatch(c -> level.hasChunk(c.x, c.z) && level.areEntitiesLoaded(c.toLong()));
+            return chunks.stream().allMatch(c -> Chunks.chunk(level,c.x, c.z) && level.areEntitiesLoaded(c.toLong()));
         }
         @Override public void close() {
             if (level != null) for (var chunk : chunks) level.getChunkSource().removeRegionTicket(TICKET, chunk, 3, ticket);

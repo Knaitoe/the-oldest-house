@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.LowryRidePayload;
 import java.util.*;
@@ -318,7 +319,7 @@ public final class UntilEvening {
     }
     /** The board's day cell shows the stay's day: four days to a cell's face, two faces. */
     static void board(ServerLevel l,BlockPos base,int day){
-        var at=base.offset(LowrySite.BOARD_DAY);if(!l.isLoaded(at))return;
+        var at=base.offset(LowrySite.BOARD_DAY);if(!Chunks.here(l,at))return;
         var want=LowryBlock.of(day<4?LowryBlock.Kind.BOARD_DAY_A:LowryBlock.Kind.BOARD_DAY_B,net.minecraft.core.Direction.SOUTH,day%4);
         if(!l.getBlockState(at).equals(want))l.setBlock(at,want,net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
     }

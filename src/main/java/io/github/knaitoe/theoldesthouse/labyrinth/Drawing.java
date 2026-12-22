@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.network.PolaroidFlashPayload;
@@ -176,7 +177,7 @@ public final class Drawing {
     static void place(LiteraryActor a,BlockPos b,Vec3 r,float yaw){a.moveTo(b.getX()+r.x,b.getY()+r.y,b.getZ()+r.z,yaw,0);a.setYHeadRot(yaw);a.setYBodyRot(yaw);a.setDeltaMovement(Vec3.ZERO);}
     static AABB area(BlockPos b){return new AABB(b.offset(DrawingSite.WEST,-4,DrawingSite.NORTH)).minmax(new AABB(b.offset(DrawingSite.EAST,16,1)));}
     static void clearActors(ServerLevel l,BlockPos b){for(var a:l.getEntitiesOfClass(LiteraryActor.class,area(b),a->a.role()==LiteraryActor.STRANGER&&cast(a.phase())))a.discard();}
-    static boolean loaded(ServerLevel l,Day d){var at=d.base.offset(DrawingSite.BOX);return l.isLoaded(at)&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at));}
+    static boolean loaded(ServerLevel l,Day d){var at=d.base.offset(DrawingSite.BOX);return Chunks.here(l,at)&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at));}
     /**
      * Everyone who has come into the square is there; nobody comes back once the day is over. 0.4.560 (the standard cast checks):
      * nobody comes into being where a reader can see. A villager comes out of the end of their lane when nobody is looking at it,

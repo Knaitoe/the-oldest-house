@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +19,7 @@ public final class SceneReset {
     /** Every chunk of the site loaded, and the entities in it. */
     public static boolean ready(ServerLevel l,AABB site){
         int x0=SectionPos.blockToSectionCoord(site.minX),x1=SectionPos.blockToSectionCoord(site.maxX),z0=SectionPos.blockToSectionCoord(site.minZ),z1=SectionPos.blockToSectionCoord(site.maxZ);
-        for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++)if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
+        for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
         return true;
     }
     /** A scene empty past its time: put back now if it can be (true: the caller clears its record), or marked to be put back later. */
@@ -32,7 +33,7 @@ public final class SceneReset {
         int x0=SectionPos.blockToSectionCoord(site.minX),x1=SectionPos.blockToSectionCoord(site.maxX),z0=SectionPos.blockToSectionCoord(site.minZ),z1=SectionPos.blockToSectionCoord(site.maxZ);
         for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
             var chunk=new ChunkPos(x,z);
-            if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))l.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.POST_TELEPORT,chunk,2,0);
+            if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))l.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.POST_TELEPORT,chunk,2,0);
         }
         return false;
     }

@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseCalendar;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
@@ -367,7 +368,7 @@ public final class WorkPrint {
     /** The House's camera is the House's: nobody carries it out of the shop. */
     static void strip(ServerPlayer p){var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(inv.getItem(i).is(WorkPrintRegistry.CAMERA_ITEM.get()))inv.setItem(i,ItemStack.EMPTY);}
     static void reset(MinecraftServer s,BlockPos b){
-        var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null||!l.isLoaded(b))return;
+        var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null||!Chunks.here(l,b))return;
         stage(l,b.offset(WorkPrintShop.MANNEQUIN),0);stage(l,b.offset(WorkPrintShop.CART),0);stage(l,b.offset(WorkPrintShop.CRT),1);
         stage(l,b.offset(WorkPrintShop.FLATBED),0);stage(l,b.offset(WorkPrintShop.TRIPOD),0);stage(l,b.offset(WorkPrintShop.PHONE),0);
     }

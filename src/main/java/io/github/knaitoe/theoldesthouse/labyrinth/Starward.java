@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -226,7 +227,7 @@ public final class Starward {
             // Read the actual saved blocks rather than a process-local cache, which may outlive a rebuilt course.
             int west=StarwardCourse.DRIFT_WEST,end=west+StarwardCourse.DRIFT_SPAN+1,z0=StarwardCourse.DRIFTING_Z[i],old=Integer.MIN_VALUE;
             boolean loaded=true;
-            for(int px=west;px<=end;px++)for(int z=z0-1;z<=z0;z++)if(!l.isLoaded(b.offset(px,StarwardCourse.DRIFTING_Y,z)))loaded=false;
+            for(int px=west;px<=end;px++)for(int z=z0-1;z<=z0;z++)if(!Chunks.here(l,b.offset(px,StarwardCourse.DRIFTING_Y,z)))loaded=false;
             if(!loaded)continue;
             for(int px=west;px<=end;px++)if(l.getBlockState(b.offset(px,StarwardCourse.DRIFTING_Y,z0)).is(StarwardCourse.wreckage(i))){old=px;break;}
             int x=StarwardCourse.driftX(i,now);if(x==old)continue;

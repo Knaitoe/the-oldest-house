@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import io.github.knaitoe.theoldesthouse.labyrinth.RoadhouseBlock.Kind;
@@ -181,7 +182,7 @@ public final class ElkLotNight {
         for(var who:CAST){var a=cast(l,w,who);if(a==null){all&=!w.hasUUID(who.key());continue;}if(a.getPersistentData().getInt("Gen0478")==gen)continue;
             var home=who.home(b);a.moveTo(home.x,home.y,home.z,who.yaw(),0);turn(a,who.yaw());a.getPersistentData().putInt("Gen0478",gen);a.getPersistentData().remove("Leg0478");a.setCustomNameVisible(false);}
         var e=elk(l,w);if(e==null&&w.hasUUID("Elk"))all=false;if(e!=null&&e.getPersistentData().getInt("Gen0478")!=gen&&!w.contains("CrashAt")){hide(l,b,e);e.getPersistentData().putInt("Gen0478",gen);}
-        if(w.getBoolean("Mend")&&l.hasChunkAt(b.offset(ElkLot.dent()))&&l.hasChunkAt(b.offset(ElkLot.SIDE_DOOR))){
+        if(w.getBoolean("Mend")&&Chunks.column(l,b.offset(ElkLot.dent()))&&Chunks.column(l,b.offset(ElkLot.SIDE_DOOR))){
             var at=b.offset(ElkLot.dent());var st=l.getBlockState(at);if(RoadhouseBlock.is(st,Kind.PU_DOOR_DENT))l.setBlock(at,st.setValue(RoadhouseBlock.KIND,Kind.PU_DOOR),Block.UPDATE_CLIENTS);
             door(l,b.offset(ElkLot.SIDE_DOOR),false);clearBeams(l,w);ElkLot.headlights(l,b,ElkLot.PICKUPS[ElkLot.STRUCK],true);w.remove("Mend");
         }
@@ -317,7 +318,7 @@ public final class ElkLotNight {
         }
         if(a.level().getGameTime()%4==i){var to=hit.getLocation();var dust=new DustParticleOptions(new Vector3f(1F,.95F,.72F),.7F);for(int k=1;k<=5;k++){var at=eye.lerp(to,k/6.0);l.sendParticles(dust,at.x,at.y,at.z,1,0,0,0,0);}}
     }
-    private static void clearBeams(ServerLevel l,CompoundTag w){for(int i=0;i<3;i++){String key="Beam"+i;if(!w.contains(key))continue;var at=BlockPos.of(w.getLong(key));if(l.hasChunkAt(at)&&l.getBlockState(at).is(Blocks.LIGHT))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);w.remove(key);}}
+    private static void clearBeams(ServerLevel l,CompoundTag w){for(int i=0;i<3;i++){String key="Beam"+i;if(!w.contains(key))continue;var at=BlockPos.of(w.getLong(key));if(Chunks.column(l,at)&&l.getBlockState(at).is(Blocks.LIGHT))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);w.remove(key);}}
 
     // ------------------------------------------------------------------------------------------------ each reader
     /** Every reader's own part, five ticks at a time: meeting the cast, seeing the elk, and the field's loop. */

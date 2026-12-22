@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.network.HallFeedPayload;
@@ -154,7 +155,7 @@ public final class HallFeed {
     public static Vec3 camera(ServerLevel level,ServerPlayer p){
         var at=p.position();var feet=BlockPos.containing(at);var look=Vec3.directionFromRotation(0,p.getYRot());
         int top=Integer.MIN_VALUE;
-        for(int dy=2;dy<=8;dy++){var cell=feet.above(dy);if(!level.isLoaded(cell))return null;if(!open(level,cell)){top=cell.getY();break;}}
+        for(int dy=2;dy<=8;dy++){var cell=feet.above(dy);if(!Chunks.here(level,cell))return null;if(!open(level,cell)){top=cell.getY();break;}}
         if(top==Integer.MIN_VALUE)return null;
         double y=top-.35;
         for(double back:new double[]{.6,.35,0}){var c=new Vec3(at.x-look.x*back,y,at.z-look.z*back);if(open(level,BlockPos.containing(c)))return c;}
@@ -174,7 +175,7 @@ public final class HallFeed {
             var dir=Vec3.directionFromRotation(0,yaw+turn);BlockPos last=null;
             for(double d=.5;d<=FURTHEST+.01;d+=.25){
                 var cell=BlockPos.containing(at.x+dir.x*d,y,at.z+dir.z*d);
-                if(!level.isLoaded(cell))break;
+                if(!Chunks.here(level,cell))break;
                 if(open(level,cell)){last=cell;continue;}
                 if(last==null||d<NEAREST)break;
                 var facing=facing(level,last,cell);
@@ -201,7 +202,7 @@ public final class HallFeed {
         if(!level.getBlockState(wall).isSolidRender(level,wall)||!level.getBlockState(wall.below()).isSolidRender(level,wall.below()))return false;
         return level.getEntitiesOfClass(HangingEntity.class,new AABB(cell).inflate(.45,.6,.45)).isEmpty();
     }
-    private static boolean open(ServerLevel level,BlockPos cell){return level.isLoaded(cell)&&level.getBlockState(cell).getCollisionShape(level,cell).isEmpty();}
+    private static boolean open(ServerLevel level,BlockPos cell){return Chunks.here(level,cell)&&level.getBlockState(cell).getCollisionShape(level,cell).isEmpty();}
 
     /**
      * The footprints: the last {@code length} of the way walked, a print every {@code stride} along it, feet turn about. Fewer than three is

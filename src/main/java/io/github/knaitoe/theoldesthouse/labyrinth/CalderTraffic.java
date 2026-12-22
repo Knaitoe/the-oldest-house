@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -223,7 +224,7 @@ public final class CalderTraffic {
     }
     static @Nullable TownCar make(ServerLevel l,int kind,Vec3 at,float yaw){
         var cell=BlockPos.containing(at);
-        if(!l.isLoaded(cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell))||!l.isPositionEntityTicking(cell))return null;
+        if(!Chunks.here(l,cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell))||!l.isPositionEntityTicking(cell))return null;
         var body=BikeNightRegistry.TOWN_CAR.get().create(l);if(body==null)return null;
         body.kind(kind);body.moveTo(at.x,at.y,at.z,yaw,0);body.place(at,yaw);
         return l.addFreshEntity(body)?body:null;
@@ -231,10 +232,10 @@ public final class CalderTraffic {
     /** The light before a car: on the road ahead of its nose, and nowhere when it has no body. */
     private static void beam(ServerLevel l,Car c,@Nullable BlockPos to){
         if(c.beam!=null&&!c.beam.equals(to)){
-            if(l.isLoaded(c.beam)&&l.getBlockState(c.beam).is(BikeNightRegistry.BEAM.get()))l.setBlock(c.beam,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+            if(Chunks.here(l,c.beam)&&l.getBlockState(c.beam).is(BikeNightRegistry.BEAM.get()))l.setBlock(c.beam,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
             c.beam=null;
         }
-        if(to!=null&&c.beam==null&&l.isLoaded(to)&&l.getBlockState(to).isAir()){l.setBlock(to,BikeBeamBlock.of(13),Block.UPDATE_CLIENTS);c.beam=to;}
+        if(to!=null&&c.beam==null&&Chunks.here(l,to)&&l.getBlockState(to).isAir()){l.setBlock(to,BikeBeamBlock.of(13),Block.UPDATE_CLIENTS);c.beam=to;}
     }
     /** The night over: no car has a body or a light, and each is back where it starts. */
     static void reset(ServerLevel l,BikeNight.Night n){

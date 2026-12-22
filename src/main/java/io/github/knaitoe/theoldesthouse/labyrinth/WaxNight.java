@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.network.WaxBlinkPayload;
@@ -173,7 +174,7 @@ public final class WaxNight {
     static void unbeam(ServerLevel l,UUID id){
         var old=BEAMS.remove(id);if(old==null)return;
         for(var other:BEAMS.values())if(old.equals(other))return;
-        if(l.isLoaded(old)&&l.getBlockState(old).is(Blocks.LIGHT))l.setBlock(old,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+        if(Chunks.here(l,old)&&l.getBlockState(old).is(Blocks.LIGHT))l.setBlock(old,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
     }
     public static @Nullable BlockPos beamOf(UUID id){return BEAMS.get(id);}
 

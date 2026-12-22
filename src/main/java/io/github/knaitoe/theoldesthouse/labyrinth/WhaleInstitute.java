@@ -289,7 +289,7 @@ public final class WhaleInstitute {
     /** The calendar in her room, crossed out again after each letter. Only its reader sees it change. */
     static void calendar(ServerPlayer p,BlockPos b,int stage){
         if(stage<=0)return;var at=b.offset(CALENDAR);var level=p.serverLevel();var state=level.getBlockState(at);
-        if(!(state.getBlock() instanceof WallSignBlock)||!level.isLoaded(at))return;
+        if(!(state.getBlock() instanceof WallSignBlock)||!Chunks.here(level,at))return;
         var text=new SignText();Component[] lines=calendarLines(stage);for(int i=0;i<4;i++)text=text.setMessage(i,lines[i]);
         // A detached copy only: the real sign, and every other reader's view of it, keep their own words.
         var tag=new CompoundTag();SignText.DIRECT_CODEC.encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE),text).result().ifPresent(t->tag.put("front_text",t));tag.putBoolean("is_waxed",true);

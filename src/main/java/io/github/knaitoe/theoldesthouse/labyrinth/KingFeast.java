@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -70,7 +71,7 @@ public final class KingFeast {
     static void ensure(ServerLevel l,BlockPos b,KingSleep.Sleep s){
         for(int i=0;i<SEATED.length;i++){
             var at=b.offset(KingSite.FEAST_CHAIRS[i]);
-            if(!l.isLoaded(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at))||find(l,b,SEATED[i])!=null)continue;
+            if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at))||find(l,b,SEATED[i])!=null)continue;
             var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)continue;
             a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,SEATED[i]);a.fade((s.introduced&1<<i)!=0?0:100);
             float yaw=tableYaw(i);a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);
@@ -79,7 +80,7 @@ public final class KingFeast {
     }
     /** A fresh dream: the feast drawn again, every guest a drawing in their chair. */
     static void reset(ServerLevel l,BlockPos b){
-        if(l.isLoaded(b.offset(KingSite.FEAST_HEAD)))KingSite.feast(l,b,false);
+        if(Chunks.here(l,b.offset(KingSite.FEAST_HEAD)))KingSite.feast(l,b,false);
         for(int i=0;i<SEATED.length;i++){var a=find(l,b,SEATED[i]);if(a!=null){a.fade(100);var at=KingSite.FEAST_CHAIRS[i];float yaw=tableYaw(i);a.moveTo(b.getX()+at.getX()+.5,b.getY(),b.getZ()+at.getZ()+.5,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);}}
     }
 
@@ -87,7 +88,7 @@ public final class KingFeast {
     static void tick(ServerLevel l,BlockPos b,KingSleep.Sleep s){
         ensure(l,b,s);
         // The laid feast shows what has been introduced, block for block.
-        if(s.feastShown!=s.introduced&&l.isLoaded(b.offset(KingSite.FEAST_HEAD))){show(l,b,s.introduced);s.feastShown=s.introduced;}
+        if(s.feastShown!=s.introduced&&Chunks.here(l,b.offset(KingSite.FEAST_HEAD))){show(l,b,s.introduced);s.feastShown=s.introduced;}
         for(int i=0;i<SEATED.length;i++){
             var a=find(l,b,SEATED[i]);if(a==null)continue;
             var at=KingSite.FEAST_CHAIRS[i];float table=tableYaw(i);

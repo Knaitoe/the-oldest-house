@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
@@ -82,7 +83,7 @@ public final class LabyrinthLighting {
         var data=LabyrinthData.get(level.getServer());var done=data.state("junction_note_0127");String key=Long.toString(origin.asLong());
         if(done.getBoolean(key))return true;
         var base=LabyrinthPlaces.base(origin,LabyrinthPlace.JUNCTION);var from=base.offset(-3,0,-6);var to=base.offset(TOM_NOTE);
-        if(!level.hasChunkAt(from)||!level.hasChunkAt(to)||!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(from)))return false;
+        if(!Chunks.column(level,from)||!Chunks.column(level,to)||!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(from)))return false;
         if(level.players().stream().anyMatch(p->p.getCamera().distanceToSqr(from.getCenter())<16*16))return false;
         var state=level.getBlockState(from);
         if(state.is(Blocks.LECTERN)&&level.getBlockEntity(from) instanceof LecternBlockEntity original){

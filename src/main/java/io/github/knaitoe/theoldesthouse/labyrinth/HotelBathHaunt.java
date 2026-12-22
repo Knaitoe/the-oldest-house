@@ -23,7 +23,7 @@ public final class HotelBathHaunt {
     /** High stage bit changes only the actual tub's contents; facing, half, collision and player edits remain native. */
     private static void contents(ServerLevel l,BlockPos b,boolean present){
         for(int half=0;half<2;half++){
-            var at=b.offset(-27,6,-25+half);if(!l.hasChunkAt(at))continue;
+            var at=b.offset(-27,6,-25+half);if(!Chunks.column(l,at))continue;
             var old=l.getBlockState(at);if(!StanleyBlock.is(old,StanleyBlock.Kind.TUB))continue;
             int stage=(old.getValue(StanleyBlock.STAGE)&1)|(present?2:0);
             if(old.getValue(StanleyBlock.STAGE)!=stage)l.setBlock(at,old.setValue(StanleyBlock.STAGE,stage),2);

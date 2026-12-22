@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.DeadAirPayload;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
@@ -256,7 +257,7 @@ public final class DeadAirGame {
         for(var it=SENT.iterator();it.hasNext();){var p=s.getPlayerList().getPlayer(it.next());if(p!=null&&group.contains(p))continue;if(p!=null)HousePackets.send(p,new DeadAirPayload(-1,0));it.remove();}
         var t=set(s);
         if(b==null){if(!t.getBoolean("Run"))return;int empty=t.getInt("Empty")+2;t.putInt("Empty",empty);
-            if(empty<100){set(s,t);return;}var l=s.getLevel(NovelRooms.dimension(PLACE));var rb=BlockPos.of(t.getLong("Base"));if(l==null||!l.isLoaded(rb)){set(s,new CompoundTag());return;}reset(l,rb,t);return;}
+            if(empty<100){set(s,t);return;}var l=s.getLevel(NovelRooms.dimension(PLACE));var rb=BlockPos.of(t.getLong("Base"));if(l==null||!Chunks.here(l,rb)){set(s,new CompoundTag());return;}reset(l,rb,t);return;}
         var l=group.get(0).serverLevel();
         if(!t.getBoolean("Run")||t.getLong("Base")!=b.asLong())t=start(l,b,t,own(group.get(0)).getInt("Visit"));
         t.putInt("Empty",0);int visit=t.getInt("RunVisit");

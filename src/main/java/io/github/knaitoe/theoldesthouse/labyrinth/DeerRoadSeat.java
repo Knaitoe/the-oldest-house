@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.*;
@@ -21,7 +22,7 @@ public final class DeerRoadSeat extends Entity {
     @Override protected boolean canAddPassenger(Entity e){return getPassengers().isEmpty();}
     @Override protected void positionRider(Entity passenger,Entity.MoveFunction move){if(hasPassenger(passenger)){var at=position().add(offset());move.accept(passenger,at.x,at.y,at.z);}}
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity passenger){var s=scene();return s==null?position().add(0,0,0):s.dismount(slot());}
-    @Override public void tick(){super.tick();if(!level().isClientSide&&level().isLoaded(anchor())&&scene()==null){ejectPassengers();discard();}}
+    @Override public void tick(){super.tick();if(!level().isClientSide&&Chunks.here(level(),anchor())&&scene()==null){ejectPassengers();discard();}}
     @Override protected void readAdditionalSaveData(CompoundTag t){entityData.set(ANCHOR,BlockPos.of(t.getLong("Anchor")));entityData.set(SLOT,t.getInt("Slot"));}
     @Override protected void addAdditionalSaveData(CompoundTag t){t.putLong("Anchor",anchor().asLong());t.putInt("Slot",slot());}
 }

@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.ArrayList;
@@ -89,7 +90,7 @@ public final class PlacedLights {
         var d=LabyrinthData.get(server);var lights=lights(d);if(lights.isEmpty())return;boolean changed=false;
         for(String key:new ArrayList<>(lights.getAllKeys())){
             BlockPos at;try{at=BlockPos.of(Long.parseLong(key));}catch(NumberFormatException bad){lights.remove(key);changed=true;continue;}
-            if(level.isLoaded(at)&&!LabyrinthLighting.isPortableLight(level.getBlockState(at))){lights.remove(key);changed=true;}
+            if(Chunks.here(level,at)&&!LabyrinthLighting.isPortableLight(level.getBlockState(at))){lights.remove(key);changed=true;}
         }
         if(changed)save(d,lights);
     }

@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.ArrayList;
@@ -162,7 +163,7 @@ public final class HeardApart {
     }
     private static int open(ServerLevel level,Vec3 at,Vec3 dir){int n=0;while(n<20&&walkable(level,BlockPos.containing(at.add(dir.scale(SUB*(n+1))))))n++;return n;}
     public static boolean walkable(ServerLevel level,BlockPos feet){
-        return level.isLoaded(feet)&&level.getBlockState(feet).getCollisionShape(level,feet).isEmpty()&&level.getBlockState(feet.above()).getCollisionShape(level,feet.above()).isEmpty()
+        return Chunks.here(level,feet)&&level.getBlockState(feet).getCollisionShape(level,feet).isEmpty()&&level.getBlockState(feet.above()).getCollisionShape(level,feet.above()).isEmpty()
                 &&!level.getBlockState(feet.below()).getCollisionShape(level,feet.below()).isEmpty();
     }
 

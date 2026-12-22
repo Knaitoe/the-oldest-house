@@ -74,10 +74,10 @@ public final class BorrascaShops {
     /** 0.4.454: what the years change on the street itself. The station's board shows the prices of the reader's own year. */
     public static void years(ServerLevel l,BlockPos b,boolean grown){
         int stage=grown?1:0;
-        var at=b.offset(PRICE);if(l.hasChunkAt(at)){var s=l.getBlockState(at);
+        var at=b.offset(PRICE);if(Chunks.column(l,at)){var s=l.getBlockState(at);
             if(BorrascaShopBlock.is(s,BorrascaShopBlock.Kind.PRICE)&&s.getValue(BorrascaShopBlock.STAGE)!=stage)l.setBlock(at,s.setValue(BorrascaShopBlock.STAGE,stage),3);}
         // 0.4.460: the diner's jukebox is lit in the childhood year and unplugged years on.
-        var juke=b.offset(JUKEBOX);if(l.hasChunkAt(juke)){var s=l.getBlockState(juke);
+        var juke=b.offset(JUKEBOX);if(Chunks.column(l,juke)){var s=l.getBlockState(juke);
             if(BorrascaShopBlock.is(s,BorrascaShopBlock.Kind.JUKEBOX)&&s.getValue(BorrascaShopBlock.STAGE)!=stage)l.setBlock(juke,s.setValue(BorrascaShopBlock.STAGE,stage),3);}
     }
     /** 0.4.460: the diner's jukebox, against its north wall, and the bell on Mr. Rowe's counter. */

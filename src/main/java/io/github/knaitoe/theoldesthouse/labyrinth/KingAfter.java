@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -82,7 +83,7 @@ public final class KingAfter {
     /** A country become its aftermath (KingSleep.reset, once the dream's own things have been put back): cleared, and dressed. */
     static void dress(ServerLevel l,BlockPos b,KingSleep.Sleep s){
         keep(l,b,s.after);
-        if(l.isLoaded(b.offset(KingSite.FEAST_HEAD)))KingSite.feast(l,b,s.after==SLEPT);
+        if(Chunks.here(l,b.offset(KingSite.FEAST_HEAD)))KingSite.feast(l,b,s.after==SLEPT);
     }
     /** A dream again: the night-cap is on his head, not on a bough, and its people are where a fresh dream has them. */
     static void undress(ServerLevel l,BlockPos b){
@@ -104,7 +105,7 @@ public final class KingAfter {
 
     /** The night-cap, hung under the first bough that is there on the side he lay, or taken down. */
     static void cap(ServerLevel l,BlockPos b,boolean hung){
-        var tree=b.offset(KingSite.TREE);if(!l.isLoaded(tree))return;
+        var tree=b.offset(KingSite.TREE);if(!Chunks.here(l,tree))return;
         BlockPos at=null;
         for(var o:BOUGHS){
             var p=tree.offset(o[0],CAP_Y,o[1]);var st=l.getBlockState(p);

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
@@ -322,7 +323,7 @@ public final class LabyrinthHazards {
                     bounds.minX(), bounds.minY(), bounds.minZ(),
                     bounds.maxX(), bounds.maxY(), bounds.maxZ())) {
                 // Inactive rooms must not synchronously generate distant chunks on the tick thread.
-                if (!level.hasChunkAt(cursor)) continue;
+                if (!Chunks.column(level, cursor)) continue;
                 BlockState state = level.getBlockState(cursor);
                 if (!isPortableLight(state)) {
                     continue;
@@ -336,7 +337,7 @@ public final class LabyrinthHazards {
                     level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 0.7F);
                 }
             }
-            SINK_LIGHTS.keySet().removeIf(pos -> level.hasChunkAt(pos) && !isPortableLight(level.getBlockState(pos)));
+            SINK_LIGHTS.keySet().removeIf(pos -> Chunks.column(level, pos) && !isPortableLight(level.getBlockState(pos)));
         }
 
         for (ServerPlayer player : level.players()) {

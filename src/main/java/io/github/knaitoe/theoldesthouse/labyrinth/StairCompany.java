@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.labyrinth.WitnessAccount.Story;
@@ -234,7 +235,7 @@ public final class StairCompany {
     static double ground(ServerLevel level,double x,int y,double z){
         var at=new BlockPos.MutableBlockPos();
         for(int dy=1;dy>=-3;dy--){
-            at.set(Mth.floor(x),y+dy,Mth.floor(z));if(!level.isLoaded(at))break;
+            at.set(Mth.floor(x),y+dy,Mth.floor(z));if(!Chunks.here(level,at))break;
             var shape=level.getBlockState(at).getCollisionShape(level,at);
             if(!shape.isEmpty())return at.getY()+shape.max(Direction.Axis.Y);
         }
@@ -266,7 +267,7 @@ public final class StairCompany {
     public static @Nullable LiteraryActor spawn(ServerLevel level,ServerPlayer p,Figure f,Vec3 at,float yaw){return spawn(level,p,f,at,yaw,false);}
     /** As a shape, it is never lit: a reader on their way down makes out a dim figure and nothing in it. */
     public static @Nullable LiteraryActor spawn(ServerLevel level,ServerPlayer p,Figure f,Vec3 at,float yaw,boolean shape){
-        if(!level.isLoaded(BlockPos.containing(at)))return null;
+        if(!Chunks.here(level,BlockPos.containing(at)))return null;
         var a=LiteraryRegistry.ACTOR.get().create(level);if(a==null)return null;
         a.company(p.getUUID());a.appearance(f.role(),f.phaseFor(p));a.gesture(f.gesture());a.shape(shape);
         if(f.scale()>0){var size=a.getAttribute(Attributes.SCALE);if(size!=null){size.setBaseValue(f.scale());a.refreshDimensions();}}

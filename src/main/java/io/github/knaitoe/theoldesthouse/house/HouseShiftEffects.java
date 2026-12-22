@@ -547,7 +547,7 @@ public final class HouseShiftEffects {
     private static DyeColor homeBedColour(Context ctx, List<ServerPlayer> players) {
         for (ServerPlayer player : players) {
             BlockPos bed = HomeBed.of(player).orElse(null);
-            if (bed != null && ctx.overworld().isLoaded(bed)
+            if (bed != null && Chunks.here(ctx.overworld(), bed)
                     && ctx.overworld().getBlockState(bed).getBlock() instanceof BedBlock home) {
                 return home.getColor();
             }

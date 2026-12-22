@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -99,7 +100,7 @@ public final class BorrascaPapers {
 
     /** Whether the whole front is there to be hung on. */
     static boolean loaded(ServerLevel l,BlockPos b){
-        for(int z:new int[]{SOUTH,NORTH})for(int x:new int[]{FRONT_X,FRONT_X-1})if(!l.hasChunkAt(BorrascaRooms.at(b,x,FOOT,z)))return false;
+        for(int z:new int[]{SOUTH,NORTH})for(int x:new int[]{FRONT_X,FRONT_X-1})if(!Chunks.column(l,BorrascaRooms.at(b,x,FOOT,z)))return false;
         return true;
     }
     /** Hang the front as it is at a stage. Each stage holds what the ones before it hung. */

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.labyrinth.BikeNightBullies.Bully;
 import io.github.knaitoe.theoldesthouse.labyrinth.BikeNightBullies.Pack;
 import java.util.ArrayDeque;
@@ -231,7 +232,7 @@ public final class BikeNightHunt {
         else if(p.getVehicle() instanceof PackBike)p.stopRiding();
         if(make==null)for(var m:NightBike.Make.values())if(p.getUUID().equals(n.owner[m.ordinal()])){
             make=m;var at=n.at[m.ordinal()];
-            if(at!=null&&l.isLoaded(at)&&l.getBlockState(at).getBlock() instanceof NightBikeBlock)l.setBlock(at,Blocks.AIR.defaultBlockState(),3);
+            if(at!=null&&Chunks.here(l, at)&&l.getBlockState(at).getBlock() instanceof NightBikeBlock)l.setBlock(at,Blocks.AIR.defaultBlockState(),3);
         }
         if(make!=null){
             n.at[make.ordinal()]=null;

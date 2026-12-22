@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,7 +69,7 @@ public final class LodgingDoubles {
         if(l.getGameTime()%10==0)for(var reader:LodgingStory.guests(s,b)){
             int room=LodgingStory.room(s,b,reader);if(room<0||sleeper(l,b,room)!=null)continue;
             var at=lying(b,room);var cell=BlockPos.containing(at);
-            if(!l.isLoaded(cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell))||!RoomActors.ready(l,LodgingPeople.area(b)))continue;
+            if(!Chunks.here(l,cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell))||!RoomActors.ready(l,LodgingPeople.area(b)))continue;
             // Never made in front of anybody: the bed is only made up until nobody has it in view.
             if(LiteraryVignettes.watched(l,at.add(0,.7,0)))continue;
             make(l,b,room,reader);

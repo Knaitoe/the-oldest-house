@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -56,7 +57,7 @@ public final class KingForest {
     static void ensure(ServerLevel l,BlockPos b,KingSleep.Sleep s){
         if(s.knightGone)return;
         var at=b.offset(KingSite.KNIGHT_WAIT);
-        if(!l.isLoaded(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at))||find(l,b)!=null)return;
+        if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at))||find(l,b)!=null)return;
         var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return;
         a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,KNIGHT);a.gesture(0);
         a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,180,0);a.setYBodyRot(180);a.setYHeadRot(180);

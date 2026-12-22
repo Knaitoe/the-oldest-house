@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -96,7 +97,7 @@ public final class PellFreezer {
         }
     }
     /** Shut and padlocked, as it is on every visit until the last night's lanyard opens it. */
-    static void shut(ServerLevel l,BlockPos b){if(l.isLoaded(b.offset(FREEZER)))set(l,b,PellThing.Kind.FREEZER,0);}
+    static void shut(ServerLevel l,BlockPos b){if(Chunks.here(l,b.offset(FREEZER)))set(l,b,PellThing.Kind.FREEZER,0);}
     /** A hand on the freezer: with the lanyard, the padlock; unlocked, the lid; open, what is under it. True if it answered. */
     static boolean hand(ServerPlayer p,BlockPos b,BlockState st,CompoundTag own){
         var l=p.serverLevel();var at=b.offset(FREEZER);
@@ -138,7 +139,7 @@ public final class PellFreezer {
     /** Nessa in the freezer, made there if she is not, where its ground's entities are loaded; never twice. */
     static void ensure(ServerLevel l,BlockPos b){
         var at=PellVisit.world(b,NESSA_AT);var cell=BlockPos.containing(at);
-        if(!l.isLoaded(cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell))||nessa(l,b)!=null)return;
+        if(!Chunks.here(l,cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell))||nessa(l,b)!=null)return;
         var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return;
         a.bind(PellHouse.PLACE,null);a.appearance(LiteraryActor.STRANGER,PellPeople.FIRST+PellPeople.NESSA);
         lay(b,a);

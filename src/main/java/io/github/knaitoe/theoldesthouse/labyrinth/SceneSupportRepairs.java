@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
 import net.minecraft.core.*;
@@ -90,7 +91,7 @@ public final class SceneSupportRepairs {
         if(l.players().stream().anyMatch(player->area.inflate(12).intersects(player.getCamera().getBoundingBox())))return false;
         for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)
             for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++)
-                if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;
+                if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;
         boolean ready=p==LabyrinthPlace.TED_CAVER?cave(l,b):p==LabyrinthPlace.GRAVITY_DRIFT?gravity(l,b):barn(l,b);
         if(ready){var done=data.state(STATE);done.putBoolean(key,true);data.setState(STATE,done);}return ready;
     }

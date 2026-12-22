@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import java.util.function.IntPredicate;
 import javax.annotation.Nullable;
@@ -276,7 +277,7 @@ public final class LowryPeople {
         }
         return by;
     }
-    private static boolean loaded(ServerLevel l,BlockPos at){return l.isLoaded(at)&&l.areEntitiesLoaded(ChunkPos.asLong(at));}
+    private static boolean loaded(ServerLevel l,BlockPos at){return Chunks.here(l,at)&&l.areEntitiesLoaded(ChunkPos.asLong(at));}
     private static boolean on(LiteraryActor a,Vec3 at,float yaw){return a.position().distanceToSqr(at)<.01&&Math.abs(net.minecraft.util.Mth.wrapDegrees(a.getYRot()-yaw))<1;}
     private static void place(LiteraryActor a,Vec3 at,Spot s,int marks){
         if(a.marks()!=marks)a.marks(marks);

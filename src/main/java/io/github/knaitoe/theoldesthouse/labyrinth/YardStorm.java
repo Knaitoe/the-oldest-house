@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
@@ -298,7 +299,7 @@ public final class YardStorm {
         var b=LabyrinthPlaces.base(origin,PLACE);boolean near=false;var here=new ArrayList<ServerPlayer>();
         for(var p:l.players()){if(!p.isSpectator()&&LabyrinthPlaces.placeAt(origin,p.blockPosition())==PLACE)here.add(p);if(p.position().distanceToSqr(Vec3.atLowerCornerOf(b).add(0,0,-36))<80*80)near=true;}
         var s=state(l);if(!s.contains("Clock"))return;
-        boolean loaded=l.hasChunkAt(b.offset(-18,0,-12))&&l.hasChunkAt(b.offset(18,0,-58))&&l.hasChunkAt(b.offset(-18,0,-58))&&l.hasChunkAt(b.offset(18,0,-12));
+        boolean loaded=Chunks.column(l,b.offset(-18,0,-12))&&Chunks.column(l,b.offset(18,0,-58))&&Chunks.column(l,b.offset(-18,0,-58))&&Chunks.column(l,b.offset(18,0,-12));
         if(here.isEmpty()){if(!near&&s.getLong("Clock")>0){int idle=s.getInt("Idle")+1;s.putInt("Idle",idle);if(idle>=RESET&&loaded)reset(l,b,s);else save(l,s);}return;}
         s.putInt("Idle",0);if(!loaded)return;tickStorm(l,b,s,here);save(l,s);
     }

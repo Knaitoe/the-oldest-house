@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.PinehookBlock.Kind;
 import io.github.knaitoe.theoldesthouse.labyrinth.PinehookTexts.Part;
@@ -323,10 +324,10 @@ public final class Pinehook {
         if(RUNS.isEmpty())return;var server=e.getServer();var l=server.getLevel(NovelRooms.dimension(PLACE));if(l==null)return;
         for(var r:List.copyOf(RUNS.values())){
             r.tick++;var here=readers(l,r.base);
-            if(here.isEmpty()){if(++r.empty>=EMPTY_RESET&&l.isLoaded(r.base.offset(PinehookSite.STOVE))){reset(l,r);RUNS.remove(r.base.asLong());}continue;}
+            if(here.isEmpty()){if(++r.empty>=EMPTY_RESET&&Chunks.here(l,r.base.offset(PinehookSite.STOVE))){reset(l,r);RUNS.remove(r.base.asLong());}continue;}
             r.empty=0;
             var anchor=r.base.offset(PinehookSite.STOVE);
-            if(!l.isLoaded(anchor)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(anchor)))continue;
+            if(!Chunks.here(l,anchor)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(anchor)))continue;
             if(r.fresh){r.fresh=false;reset(l,r);}
             ensureCast(l,r);
             if(r.tick%10==0)leavers(l,r,here);

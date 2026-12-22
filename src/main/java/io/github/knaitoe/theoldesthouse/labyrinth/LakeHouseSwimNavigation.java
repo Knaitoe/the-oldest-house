@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,7 +22,7 @@ public final class LakeHouseSwimNavigation {
     private record Node(BlockPos cell,double cost,double score){}
     private static final Map<LiteraryActor,Route> ROUTES=new WeakHashMap<>();
     private LakeHouseSwimNavigation(){}
-    private static boolean loaded(ServerLevel l,BlockPos at){return l.hasChunkAt(at)&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at.getX()>>4,at.getZ()>>4));}
+    private static boolean loaded(ServerLevel l,BlockPos at){return Chunks.column(l,at)&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at.getX()>>4,at.getZ()>>4));}
     private static Vec3 centre(BlockPos cell){return new Vec3(cell.getX()+.5,cell.getY()+.15,cell.getZ()+.5);}
     private static boolean clear(LiteraryActor a,Vec3 at){
         var l=(ServerLevel)a.level();var box=a.getBoundingBox().move(at.subtract(a.position()));

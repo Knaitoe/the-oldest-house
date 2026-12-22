@@ -77,7 +77,7 @@ public final class PlaytestScenes0488 {
     }
     private static boolean loaded(ServerLevel l,AABB a){
         for(int x=(int)Math.floor(a.minX)>>4;x<=(int)Math.floor(a.maxX)>>4;x++)for(int z=(int)Math.floor(a.minZ)>>4;z<=(int)Math.floor(a.maxZ)>>4;z++)
-            if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;return true;
+            if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;return true;
     }
     public static boolean repair(ServerLevel l,BlockPos b,LabyrinthPlace p,boolean guarded){
         if(!SITES.contains(p)||done(l,b,p))return true;var area=area(b,p);

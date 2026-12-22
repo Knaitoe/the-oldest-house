@@ -38,10 +38,10 @@ public final class DomesticDisturbances {
     }
     private static boolean safe(ServerLevel l,BlockPos b,LabyrinthPlace place){
         var area=IndianLakeRooms.bounds(b,place);
-        for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++)if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;
+        for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;
         return l.players().stream().noneMatch(p->area.inflate(12).intersects(p.getCamera().getBoundingBox()))&&l.getEntitiesOfClass(LivingEntity.class,area,LivingEntity::isAlive).isEmpty();
     }
-    private static boolean resident(ServerLevel l,BlockPos b,LabyrinthPlace place){var a=IndianLakeRooms.bounds(b,place);for(int x=(int)Math.floor(a.minX)>>4;x<=((int)Math.ceil(a.maxX)-1)>>4;x++)for(int z=(int)Math.floor(a.minZ)>>4;z<=((int)Math.ceil(a.maxZ)-1)>>4;z++)if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;return true;}
+    private static boolean resident(ServerLevel l,BlockPos b,LabyrinthPlace place){var a=IndianLakeRooms.bounds(b,place);for(int x=(int)Math.floor(a.minX)>>4;x<=((int)Math.ceil(a.maxX)-1)>>4;x++)for(int z=(int)Math.floor(a.minZ)>>4;z<=((int)Math.ceil(a.maxZ)-1)>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;return true;}
     private static boolean hidden(ServerLevel l,BlockPos at){return l.players().stream().noneMatch(p->p.getCamera().position().distanceToSqr(at.getCenter())<16*16||HouseWatchers.sees(p,at.getCenter()))&&l.getEntitiesOfClass(LivingEntity.class,new AABB(at).inflate(.15),LivingEntity::isAlive).isEmpty();}
     /** Removes only the six exact old inert additions, once and while the hall is vacant. */
     public static void apply(ServerLevel l,BlockPos b,LabyrinthPlace place){

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -156,10 +157,10 @@ public final class TallGrass {
         if(FIELDS.isEmpty())return;var server=e.getServer();var l=server.getLevel(NovelRooms.dimension(PLACE));if(l==null)return;
         for(var f:List.copyOf(FIELDS.values())){
             f.tick++;var here=readers(l,f.base);
-            if(here.isEmpty()){if(++f.empty>=EMPTY_RESET&&l.isLoaded(f.base.offset(TallGrassSite.NOTICE))){reset(l,f);FIELDS.remove(f.base.asLong());}continue;}
+            if(here.isEmpty()){if(++f.empty>=EMPTY_RESET&&Chunks.here(l,f.base.offset(TallGrassSite.NOTICE))){reset(l,f);FIELDS.remove(f.base.asLong());}continue;}
             f.empty=0;
             // 0.4.767: and its entities, as the other stories ask: the driver and the car left from last time are cleared by looking.
-            if(f.fresh){var notice=f.base.offset(TallGrassSite.NOTICE);if(!l.isLoaded(notice)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(notice)))continue;f.fresh=false;reset(l,f);}
+            if(f.fresh){var notice=f.base.offset(TallGrassSite.NOTICE);if(!Chunks.here(l,notice)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(notice)))continue;f.fresh=false;reset(l,f);}
             if(f.tick%10==0)TallGrassSite.hazards(l,f.base,f.tick%20==0);
             springBack(l,f);
             if(f.end==NONE){voices(l,f,here);hazardSounds(l,f,here);moves(l,f,here);if(f.tick%20==0)maybeBegin(l,f,here);}
@@ -171,7 +172,7 @@ public final class TallGrass {
     static void springBack(ServerLevel l,Field f){
         if(f.tick%10!=0||f.trampled.isEmpty())return;
         for(var it=f.trampled.entrySet().iterator();it.hasNext();){var e=it.next();long age=f.tick-e.getValue();var at=BlockPos.of(e.getKey());
-            var rel=at.subtract(f.base);if(!l.isLoaded(at))continue;
+            var rel=at.subtract(f.base);if(!Chunks.here(l,at))continue;
             if(age>=FLAT+RISING+NEARLY){boolean body=false;for(var p:l.players())if(p.getBoundingBox().intersects(new AABB(at).expandTowards(0,2,0)))body=true;if(body)continue;
                 TallGrassSite.column(l,f.base,rel.getX(),rel.getZ(),Block.UPDATE_CLIENTS);it.remove();}
             else{int stage=age>=FLAT+RISING?2:age>=FLAT?1:0;var st=l.getBlockState(at);if(YardBlock.is(st,YardBlock.Kind.TRAMPLED)&&st.getValue(YardBlock.STAGE)!=stage)l.setBlock(at,st.setValue(YardBlock.STAGE,stage),Block.UPDATE_CLIENTS);}

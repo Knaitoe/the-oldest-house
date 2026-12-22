@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseInternalTeleport;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
@@ -168,7 +169,7 @@ public final class DeepTensionRooms {
         release(p,p.serverLevel(),b);e.setCanceled(true);
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
-        var l=e.getServer().getLevel(HouseDimensions.INTERIOR);if(l==null)return;var b=base(l);if(b==null||!l.hasChunkAt(b.offset(GATE)))return;
+        var l=e.getServer().getLevel(HouseDimensions.INTERIOR);if(l==null)return;var b=base(l);if(b==null||!Chunks.column(l,b.offset(GATE)))return;
         var s=state(l);if(!s.contains("ReleasedBy"))return;
         if(!l.getBlockState(b.offset(GATE)).is(Blocks.IRON_DOOR)||!l.getBlockState(b.offset(GATE.above())).is(Blocks.IRON_DOOR)){s.remove("ReleasedBy");save(l,s);return;}
         boolean nearby=l.players().stream().anyMatch(p->p.getUUID().toString().equals(s.getString("ReleasedBy"))&&p.distanceToSqr(b.offset(GATE).getCenter())<16);

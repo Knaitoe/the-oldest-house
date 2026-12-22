@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -34,7 +35,7 @@ public final class KingQueen {
     }
     static void ensure(ServerLevel l,BlockPos b){
         var at=b.offset(KingSite.QUEEN);
-        if(!l.isLoaded(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at))||find(l,b)!=null)return;
+        if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at))||find(l,b)!=null)return;
         var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return;
         a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,PHASE);
         a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,180,0);a.setYBodyRot(180);a.setYHeadRot(180);

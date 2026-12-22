@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.network.PoolShotPayload;
@@ -150,7 +151,7 @@ public final class PoolTables {
         MinecraftServer s=e.getServer();
         for(var it=TABLES.values().iterator();it.hasNext();){
             var t=it.next();var l=s.getLevel(t.at.dimension());
-            if(l==null||!l.isLoaded(t.at.pos())||!PoolTableBlock.is(l.getBlockState(t.at.pos()))){it.remove();continue;}
+            if(l==null||!Chunks.here(l,t.at.pos())||!PoolTableBlock.is(l.getBlockState(t.at.pos()))){it.remove();continue;}
             if(t.game==null)continue;
             if(t.regularDue>=0&&l.getGameTime()>=t.regularDue&&REGULAR.equals(t.shooter())){
                 t.regularDue=-1;var a=t.game.aim(t.seed+l.getGameTime(),t.regularSkill);play(l,t,a[0],a[1],a[2],a[3]);

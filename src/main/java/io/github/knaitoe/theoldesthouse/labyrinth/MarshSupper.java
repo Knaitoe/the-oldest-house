@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import java.util.*;
@@ -149,7 +150,7 @@ public final class MarshSupper {
     static void clearActors(ServerLevel l,BlockPos b){for(var a:l.getEntitiesOfClass(LiteraryActor.class,new AABB(b.offset(MarshSupperSite.WEST,-4,MarshSupperSite.NORTH)).minmax(new AABB(b.offset(MarshSupperSite.EAST,18,1))),a->a.role()==LiteraryActor.STRANGER&&cast(a.phase())))a.discard();}
     /** Everyone who should be at the farm is there, in their chair unless they are on an errand. */
     static void ensureCast(ServerLevel l,Supper s){
-        if(!l.isLoaded(s.base.offset(MarshSupperSite.IDA_SEAT))||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(s.base.offset(MarshSupperSite.IDA_SEAT))))return;
+        if(!Chunks.here(l,s.base.offset(MarshSupperSite.IDA_SEAT))||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(s.base.offset(MarshSupperSite.IDA_SEAT))))return;
         for(int who=0;who<5;who++){if(who==4&&s.corinneGone)continue;if(actor(l,s.cast[who])==null){var a=spawn(l,s.base,who);if(a!=null)s.cast[who]=a.getUUID();}}
     }
     /** Sends someone on an errand along local points, waiting a while at the end. */
@@ -210,9 +211,9 @@ public final class MarshSupper {
         if(SUPPERS.isEmpty())return;var server=e.getServer();var l=server.getLevel(NovelRooms.dimension(PLACE));if(l==null)return;
         for(var s:List.copyOf(SUPPERS.values())){
             s.tick++;var here=readers(l,s.base);
-            if(here.isEmpty()){if(++s.empty>=EMPTY_RESET&&l.isLoaded(s.base.offset(MarshSupperSite.IDA_SEAT))){reset(l,s);SUPPERS.remove(s.base.asLong());}continue;}
+            if(here.isEmpty()){if(++s.empty>=EMPTY_RESET&&Chunks.here(l,s.base.offset(MarshSupperSite.IDA_SEAT))){reset(l,s);SUPPERS.remove(s.base.asLong());}continue;}
             s.empty=0;
-            if(s.fresh){if(!l.isLoaded(s.base.offset(MarshSupperSite.IDA_SEAT))||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(s.base.offset(MarshSupperSite.IDA_SEAT))))continue;s.fresh=false;reset(l,s);}
+            if(s.fresh){if(!Chunks.here(l,s.base.offset(MarshSupperSite.IDA_SEAT))||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(s.base.offset(MarshSupperSite.IDA_SEAT))))continue;s.fresh=false;reset(l,s);}
             ensureCast(l,s);
             walk(l,s);
             if(s.doorOpen>0&&--s.doorOpen==0){var pos=s.base.offset(MarshSupperSite.KITCHEN_DOOR);var st=l.getBlockState(pos);if(st.getBlock() instanceof DoorBlock door&&st.getValue(DoorBlock.OPEN)){door.setOpen(null,l,st,pos,false);sound(l,pos,MarshRegistry.SWING.get(),.6F,.9F);}}
@@ -540,7 +541,7 @@ public final class MarshSupper {
     static void keysBack(net.minecraft.server.MinecraftServer server,UUID carrier){
         var l=server.getLevel(HouseDimensions.OUTSIDE);if(l==null)return;
         var b=SceneInstances.base(server,PLACE,Math.max(0,SceneInstances.kept(LabyrinthData.get(server),carrier,PLACE)));if(b==null)return;var s=supper(b);
-        if(s==null||s.stage>=OVER||!s.propsOut||!l.isLoaded(b.offset(MarshSupperSite.KEYS)))return;
+        if(s==null||s.stage>=OVER||!s.propsOut||!Chunks.here(l,b.offset(MarshSupperSite.KEYS)))return;
         if(l.getBlockState(b.offset(MarshSupperSite.KEYS)).isAir())l.setBlock(b.offset(MarshSupperSite.KEYS),MarshBlock.of(MarshBlock.Kind.KEYS,Direction.EAST),Block.UPDATE_CLIENTS);
     }
     private static final Set<UUID> CLAPPER=new HashSet<>();

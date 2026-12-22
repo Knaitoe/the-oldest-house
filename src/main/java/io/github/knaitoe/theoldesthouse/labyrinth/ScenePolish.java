@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.ArrayDeque;
@@ -149,7 +150,7 @@ public final class ScenePolish {
             for (int z = ((int) Math.floor(area.minZ)) >> 4; z <= ((int) Math.ceil(area.maxZ) - 1) >> 4; z++) {
                 ChunkPos chunk = new ChunkPos(x, z);
                 level.getChunkSource().addRegionTicket(TicketType.PORTAL, chunk, 3, ticket);
-                ready &= level.isLoaded(new BlockPos(x << 4, ticket.getY(), z << 4)) && level.areEntitiesLoaded(chunk.toLong());
+                ready &= Chunks.here(level, new BlockPos(x << 4, ticket.getY(), z << 4)) && level.areEntitiesLoaded(chunk.toLong());
             }
         return ready;
     }

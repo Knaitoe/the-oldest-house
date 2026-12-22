@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import java.util.List;
 import net.minecraft.core.*;
@@ -24,7 +25,7 @@ public final class KillerDoors {
     public static boolean active(LiteraryActor a){return state(a).contains("Door");}
     public static BlockPos door(LiteraryActor a){var s=state(a);return s.contains("Door")?BlockPos.of(s.getLong("Door")):null;}
     public static boolean breakable(LiteraryActor a,BlockPos at){
-        if(!(a.level() instanceof ServerLevel l)||!l.hasChunkAt(at)||!l.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))return false;
+        if(!(a.level() instanceof ServerLevel l)||!Chunks.column(l,at)||!l.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))return false;
         var block=l.getBlockState(at);
         if(!(block.getBlock() instanceof DoorBlock)||!block.is(BlockTags.WOODEN_DOORS)||block.getValue(DoorBlock.OPEN))return false;
         var lower=block.getValue(DoorBlock.HALF)==DoubleBlockHalf.UPPER?at.below():at;

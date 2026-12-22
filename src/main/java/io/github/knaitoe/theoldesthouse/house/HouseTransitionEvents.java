@@ -679,7 +679,7 @@ public final class HouseTransitionEvents {
                 continue;
             }
             BlockPos lower = origin.offset(door.x(), door.y(), door.z());
-            if (!interior.isLoaded(lower)) {
+            if (!Chunks.here(interior, lower)) {
                 continue;
             }
             BlockState state = interior.getBlockState(lower);

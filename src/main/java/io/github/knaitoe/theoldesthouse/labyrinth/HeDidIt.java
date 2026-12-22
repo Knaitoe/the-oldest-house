@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -159,7 +160,7 @@ public final class HeDidIt {
     static AABB box(BlockPos b){return new AABB(b.getX()+SitterSite.WEST,b.getY()+SitterSite.BOTTOM,b.getZ()+SitterSite.NORTH,b.getX()+SitterSite.EAST+1,b.getY()+SitterSite.TOP+1,b.getZ()+SitterSite.SOUTH+1);}
     public static @Nullable LiteraryActor bea(ServerLevel l,BlockPos b){
         for(var a:l.getEntitiesOfClass(LiteraryActor.class,box(b),x->is(x)&&x.phase()==BEA))if(a.isAlive())return a;
-        var at=b.offset(SitterSite.HER_CHAIR);if(!l.isLoaded(at))return null;
+        var at=b.offset(SitterSite.HER_CHAIR);if(!Chunks.here(l,at))return null;
         var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
         a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,BEA);a.noPhysics=true;a.setNoGravity(true);a.setSilent(true);
         a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,180,0);a.setYBodyRot(180);a.setYHeadRot(180);a.gesture(SIT);

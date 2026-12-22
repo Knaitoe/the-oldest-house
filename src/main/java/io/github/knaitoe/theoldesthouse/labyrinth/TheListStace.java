@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -187,7 +188,7 @@ public final class TheListStace{
         var at=BlockPos.containing(Vec3.atLowerCornerOf(b).add(rel));
         for(int dy=6;dy>=-6;dy--){
             var c=at.offset(0,dy,0);
-            if(l.isLoaded(c)&&l.getBlockState(c).isAir()&&l.getBlockState(c.above()).isAir()&&!l.getBlockState(c.below()).isAir())return Vec3.atBottomCenterOf(c);
+            if(Chunks.here(l,c)&&l.getBlockState(c).isAir()&&l.getBlockState(c.above()).isAir()&&!l.getBlockState(c.below()).isAir())return Vec3.atBottomCenterOf(c);
         }
         return Vec3.atBottomCenterOf(at);
     }

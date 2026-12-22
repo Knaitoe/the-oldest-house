@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.*;
 import net.minecraft.ChatFormatting;
@@ -190,7 +191,7 @@ public final class TheList {
         for(int i=0;i<TheListSite.JACKS.length;i++){
             var at=s.base.offset(TheListSite.jackMachine(i));
             // 0.4.716: at the well's own tick, which its brake holds; never asked of a well whose ground is not loaded.
-            if(anyNear(here,s.base,at,36)&&l.isLoaded(at)&&TheListMachines.knocks(l.getBlockEntity(at),time,at))play(l,at,TheListRegistry.PUMPJACK.get(),1.1F);
+            if(anyNear(here,s.base,at,36)&&Chunks.here(l,at)&&TheListMachines.knocks(l.getBlockEntity(at),time,at))play(l,at,TheListRegistry.PUMPJACK.get(),1.1F);
         }
         if(s.tick%6!=0)return;
         for(var p:here){

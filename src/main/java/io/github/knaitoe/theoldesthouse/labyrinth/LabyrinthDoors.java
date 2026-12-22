@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseInternalTeleport;
 import io.github.knaitoe.theoldesthouse.house.HouseImpossibleHallway;
@@ -1053,7 +1054,7 @@ public final class LabyrinthDoors {
                 for (int k = Math.max(0, kFrom); k <= Math.min(kTo, v.maxZ() - v.minZ()); k++) {
                     BlockPos src = from.lower.relative(f, k).relative(fSide, s).above(y);
                     BlockPos dst = entry.lower.relative(g, k).relative(gSide, s).above(y);
-                    if (toLevel.isOutsideBuildHeight(dst) || !fromLevel.isLoaded(src)) {
+                    if (toLevel.isOutsideBuildHeight(dst) || !Chunks.here(fromLevel, src)) {
                         continue;
                     }
                     if (!occupied.isEmpty()) {

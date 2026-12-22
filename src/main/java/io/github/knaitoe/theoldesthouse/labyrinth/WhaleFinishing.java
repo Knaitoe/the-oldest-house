@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
@@ -19,7 +20,7 @@ public final class WhaleFinishing {
     private static List<Window> windows(){var out=new ArrayList<Window>();for(int z:new int[]{-11,-15,-19,-23})for(int x:new int[]{-14,14})out.add(new Window(new BlockPos(x,2,z),true));for(int x:new int[]{0,4,8})out.add(new Window(new BlockPos(x,2,-33),false));out.add(new Window(new BlockPos(0,7,-33),false));return List.copyOf(out);}
     public static BlockState pane(BlockState s,boolean side){return s.setValue(IronBarsBlock.NORTH,side).setValue(IronBarsBlock.SOUTH,side).setValue(IronBarsBlock.EAST,!side).setValue(IronBarsBlock.WEST,!side);}
     private static boolean safe(ServerLevel l,AABB area){
-        for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++)if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
+        for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(ChunkPos.asLong(x,z)))return false;
         return l.players().stream().noneMatch(p->area.inflate(24).intersects(p.getCamera().getBoundingBox()))&&l.getEntitiesOfClass(LivingEntity.class,area,LivingEntity::isAlive).isEmpty();
     }
     /** One small unit per call. Edited panes, shelf destinations and all block entities are retained. */

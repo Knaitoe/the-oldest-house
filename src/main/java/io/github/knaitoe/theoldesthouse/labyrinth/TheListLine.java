@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -41,7 +42,7 @@ public final class TheListLine {
     }
     /** Whether the water is on: the valve stands open. */
     public static boolean open(ServerLevel l,BlockPos b){
-        var at=b.offset(VALVE);if(!l.isLoaded(at))return false;
+        var at=b.offset(VALVE);if(!Chunks.here(l,at))return false;
         var st=l.getBlockState(at);return TheListBlock.is(st,TheListBlock.Kind.LINE)&&st.getValue(TheListBlock.STAGE)==OPEN;
     }
 
@@ -75,7 +76,7 @@ public final class TheListLine {
         // The level's own time, so that where a jet falls is the same wherever it is asked (TheListHunt's stains).
         int tick=(int)l.getGameTime();
         for(int i=0;i<RISERS.length;i++){
-            var rel=riser(i);var at=b.offset(rel);if(!l.isLoaded(at))continue;
+            var rel=riser(i);var at=b.offset(rel);if(!Chunks.here(l,at))continue;
             boolean body=TheListHunt.onRiser(b,rel);
             if(tick%2==0)throwWater(l,b,i,tick,body);
             if(tick%100==i*25&&near(here,at,24))l.playSound(null,at,TheListRegistry.SPRINKLER.get(),SoundSource.AMBIENT,body?.5F:.7F,body?.8F:1F);

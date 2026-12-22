@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
 import java.util.ArrayList;
 import java.util.List;
@@ -150,7 +151,7 @@ public final class BorrascaHomes {
     public static void years(ServerLevel l,BlockPos b,boolean grown){
         int stage=grown?1:0;
         for(var thing:things()){
-            var at=b.offset(thing.at());if(!thing.kind().ages()||!l.hasChunkAt(at))continue;
+            var at=b.offset(thing.at());if(!thing.kind().ages()||!Chunks.column(l,at))continue;
             var s=l.getBlockState(at);
             if(BorrascaHomeBlock.is(s,thing.kind())&&s.getValue(BorrascaHomeBlock.STAGE)!=stage)l.setBlock(at,s.setValue(BorrascaHomeBlock.STAGE,stage),3);
         }

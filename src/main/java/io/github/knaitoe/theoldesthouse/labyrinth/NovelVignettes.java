@@ -139,7 +139,7 @@ public final class NovelVignettes {
         trackPhotoStore(p,e.getPos(),own);
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
-        if(e.getServer().getTickCount()%20==0){var origin=HouseSavedData.get(e.getServer()).houseOrigin();var level=e.getServer().getLevel(HouseDimensions.INTERIOR);if(origin!=null&&level!=null&&LabyrinthData.get(e.getServer()).builtVersion()>=21){for(var b:SceneInstances.bases(e.getServer(),LabyrinthPlace.WHALE))if(level.hasChunkAt(b))MailPlaqueBlock.repair(level,b);}}
+        if(e.getServer().getTickCount()%20==0){var origin=HouseSavedData.get(e.getServer()).houseOrigin();var level=e.getServer().getLevel(HouseDimensions.INTERIOR);if(origin!=null&&level!=null&&LabyrinthData.get(e.getServer()).builtVersion()>=21){for(var b:SceneInstances.bases(e.getServer(),LabyrinthPlace.WHALE))if(Chunks.column(level,b))MailPlaqueBlock.repair(level,b);}}
         var server=e.getServer();BlockPos origin=HouseSavedData.get(server).houseOrigin();if(origin==null){clearAll();return;}
         Set<UUID> small=new HashSet<>();
         for(ServerPlayer p:server.getPlayerList().getPlayers()){
@@ -212,7 +212,7 @@ public final class NovelVignettes {
     }
     private static void tickPlain(ServerPlayer p,BlockPos b,CompoundTag own){
         BlockPos target=b.offset(NovelRooms.FIGURE);var chunks=p.serverLevel().getChunkSource();chunks.addRegionTicket(TicketType.PORTAL,new net.minecraft.world.level.ChunkPos(target),3,target);
-        if(chunks.getChunkNow(target.getX()>>4,target.getZ()>>4)==null){chunks.getChunkFuture(target.getX()>>4,target.getZ()>>4,net.minecraft.world.level.chunk.status.ChunkStatus.FULL,true);return;}
+        if(chunks.getChunkNow(target.getX()>>4,target.getZ()>>4)==null)return;
         if(!p.serverLevel().areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(target.getX()>>4,target.getZ()>>4)))return;
         var birds=p.serverLevel().getEntitiesOfClass(NovelVulture.class,new AABB(target).inflate(18));if(birds.isEmpty()&&p.tickCount%40==0){var v=NovelRegistry.VULTURE.get().create(p.serverLevel());if(v!=null){v.circle(target);v.moveTo(target.getX()+7,target.getY()+9,target.getZ());p.serverLevel().addFreshEntity(v);}}
         distantBoy(p,b,own);
@@ -345,7 +345,7 @@ public final class NovelVignettes {
     private static void tickTom(ServerPlayer p,BlockPos origin,CompoundTag own){
         var phase=FinaleProgress.phase(p.server,p.getUUID());if(phase!=FinaleProgress.Phase.STAIRCASE||!FinaleArchitecture.contains(origin,p.blockPosition()))return;
         var at=FinaleRepairs.tom(origin);if(p.distanceToSqr(at.getCenter())>500)return;
-        if(!p.serverLevel().hasChunkAt(at)||p.serverLevel().getBlockState(at.below()).getCollisionShape(p.serverLevel(),at.below()).isEmpty())return;
+        if(!Chunks.column(p.serverLevel(),at)||p.serverLevel().getBlockState(at.below()).getCollisionShape(p.serverLevel(),at.below()).isEmpty())return;
         if(own.hasUUID("Tom")&&p.serverLevel().getEntity(own.getUUID("Tom")) instanceof NovelActor tom){if(own.getBoolean("Yield_Lighter")&&tom.getMainHandItem().is(NovelRegistry.LIGHTER.get()))tom.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);return;}
         if(own.hasUUID("Tom")){if(!own.contains("TomMissing")){own.putLong("TomMissing",p.serverLevel().getGameTime());return;}if(p.serverLevel().getGameTime()-own.getLong("TomMissing")<60)return;}
         if(p.serverLevel().getEntitiesOfClass(NovelActor.class,new AABB(at).inflate(6),a->a.role()==0&&a.owner().filter(p.getUUID()::equals).isPresent()).isEmpty()){

@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -116,7 +117,7 @@ public final class WinterLake {
         return v>.35?WinterPropBlock.Kind.SNOW_ICE:WinterPropBlock.Kind.BLACK_ICE;
     }
     /** Whether the scene at this base has been built: some of its own ice beside the hole. */
-    public static boolean built(ServerLevel l,BlockPos b){var at=b.offset(HOLE).offset(2,0,0);return l.isLoaded(at)&&WinterPropBlock.ice(l.getBlockState(at));}
+    public static boolean built(ServerLevel l,BlockPos b){var at=b.offset(HOLE).offset(2,0,0);return Chunks.here(l,at)&&WinterPropBlock.ice(l.getBlockState(at));}
     /** The lake ice a reader stands on, or null off it: the bank, the shanty's floor and the water are all silent. */
     private static @Nullable WinterPropBlock.Kind underfoot(ServerLevel l,BlockPos b,ServerPlayer p){
         double y=p.getY()-b.getY();if(y<-.2||y>.7)return null;
@@ -181,11 +182,11 @@ public final class WinterLake {
             home(a,who,b);a.getPersistentData().putInt("Gen0504",gen);}
         var witch=witch(l);if(witch==null&&w.hasUUID("Witch"))all=false;
         if(witch!=null&&witch.getPersistentData().getInt("Gen0504")!=gen){adopt(witch,b);witch.getPersistentData().putInt("Gen0504",gen);}
-        if(!w.getBoolean("Fled")){var fire=b.offset(BONFIRE);if(l.isLoaded(fire)&&l.getBlockState(fire).is(Blocks.CAMPFIRE)&&!l.getBlockState(fire).getValue(CampfireBlock.LIT))l.setBlock(fire,l.getBlockState(fire).setValue(CampfireBlock.LIT,true),3);}
+        if(!w.getBoolean("Fled")){var fire=b.offset(BONFIRE);if(Chunks.here(l,fire)&&l.getBlockState(fire).is(Blocks.CAMPFIRE)&&!l.getBlockState(fire).getValue(CampfireBlock.LIT))l.setBlock(fire,l.getBlockState(fire).setValue(CampfireBlock.LIT,true),3);}
         if(!w.contains("Night")&&w.contains("Changed")){
             var changed=w.getList("Changed",Tag.TAG_COMPOUND);var left=new ListTag();
             for(int i=0;i<changed.size();i++){var c=changed.getCompound(i);var at=BlockPos.of(c.getLong("Pos"));
-                if(!l.isLoaded(at)){left.add(c);continue;}
+                if(!Chunks.here(l,at)){left.add(c);continue;}
                 // 0.4.767: a kind this version does not have is dropped from the list; it used to throw from the server's tick.
                 WinterPropBlock.Kind kind;try{kind=WinterPropBlock.Kind.valueOf(c.getString("Kind"));}catch(IllegalArgumentException unknown){continue;}
                 l.setBlock(at,WinterPropBlock.of(kind),F);}

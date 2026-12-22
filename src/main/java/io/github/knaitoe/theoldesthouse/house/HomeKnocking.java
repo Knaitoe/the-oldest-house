@@ -35,7 +35,7 @@ public final class HomeKnocking {
         if (!present(player)) return false;
         BlockPos origin = HouseSavedData.get(player.server).houseOrigin();
         for (BlockPos wall : walls(origin)) {
-            if (!player.level().hasChunkAt(wall)
+            if (!Chunks.column(player.level(), wall)
                     || player.level().getBlockState(wall).getCollisionShape(player.level(), wall).isEmpty()) continue;
             CompoundTag own = new CompoundTag();
             own.putLong("Origin", origin.asLong());

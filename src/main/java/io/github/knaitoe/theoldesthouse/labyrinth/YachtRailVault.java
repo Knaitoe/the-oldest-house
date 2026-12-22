@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -14,7 +15,7 @@ final class YachtRailVault {
     private static final int MISS_MEMORY=200;
     private static AABB body(Vec3 foot){return CarcassHunt.box(foot,1.3);}
     private static boolean supported(LiteraryActor actor,BlockPos foot){
-        if(!actor.level().hasChunkAt(foot)||!actor.level().hasChunkAt(foot.below()))return false;
+        if(!Chunks.column(actor.level(),foot)||!Chunks.column(actor.level(),foot.below()))return false;
         var floor=actor.level().getBlockState(foot.below());
         return floor.getFluidState().isEmpty()&&floor.isFaceSturdy(actor.level(),foot.below(),Direction.UP)
                 &&actor.level().getBlockState(foot).getFluidState().isEmpty();
@@ -25,7 +26,7 @@ final class YachtRailVault {
         if(Math.abs(dx)+Math.abs(dz)!=2||dx!=0&&dz!=0)return false;
         // The pathfinder asks this of every landing: the rail itself is the cheap test, so it comes first.
         var rail=from.offset(dx/2,0,dz/2);
-        if(!actor.level().hasChunkAt(rail)||!actor.level().getBlockState(rail).is(LiteraryRegistry.YACHT_RAIL.get())
+        if(!Chunks.column(actor.level(),rail)||!actor.level().getBlockState(rail).is(LiteraryRegistry.YACHT_RAIL.get())
                 ||actor.level().getBlockState(rail.above()).is(LiteraryRegistry.YACHT_RAIL.get()))return false;
         if(missed(actor,from,to)||!supported(actor,from)||!supported(actor,to))return false;
         Vec3 a=Vec3.atBottomCenterOf(from),b=Vec3.atBottomCenterOf(to);

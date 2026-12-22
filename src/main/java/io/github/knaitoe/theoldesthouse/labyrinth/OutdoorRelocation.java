@@ -42,6 +42,21 @@ public final class OutdoorRelocation {
         for(var z:BikeNightFold.built())parts.add(new AABB(all.minX,all.minY,Math.max(all.minZ,base.getZ()+z[0]),all.maxX,all.maxY,Math.min(all.maxZ,base.getZ()+z[1]+1)));
         return parts;
     }
+    /**
+     * 0.4.826: the ground a place's builder writes on. Its parts, and its whole room where that reaches past them: The list's street
+     * runs 140 blocks south of its door and only 21 were asked for. The way out's land goes on to hills nobody walks to.
+     */
+    public static java.util.List<AABB> ground(BlockPos base,LabyrinthPlace place){
+        if(place==LabyrinthPlace.BIKE_NIGHT)return parts(base,place);
+        var room=place.room();
+        var all=bounds(base,place).minmax(AABB.of(room.moved(base.getX(),base.getY(),base.getZ())));
+        if(place==LabyrinthPlace.WAY_OUT){
+            int side=WayOutRooms.WALK+WayOutRooms.BEYOND;
+            all=all.minmax(new AABB(base.getX()-side,all.minY,base.getZ()+WayOutRooms.WALK_FAR-WayOutRooms.BEYOND,
+                    base.getX()+side+1,all.maxY,base.getZ()+WayOutRooms.WALK_BACK+WayOutRooms.BEYOND+1));
+        }
+        return java.util.List.of(all);
+    }
     private static String key(BlockPos origin,LabyrinthPlace place){return origin.asLong()+":"+place.id();}
     public static boolean upgrade(MinecraftServer server,BlockPos origin){
         var d=LabyrinthData.get(server);if(d.builtVersion()<21||d.builtVersion()>=27||!origin.equals(d.builtOrigin()))return true;

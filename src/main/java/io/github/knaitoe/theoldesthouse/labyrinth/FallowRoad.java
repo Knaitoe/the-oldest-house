@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -161,7 +162,7 @@ public final class FallowRoad {
     static BlockPos cell(ServerLevel l,Fallow.Site s){
         for(var c:PLANT){
             var at=s.base.offset(c);
-            if(l.isLoaded(at)&&l.getBlockState(at).isAir()&&ground(l.getBlockState(at.below()))&&!occupied(l,at))return c;
+            if(Chunks.here(l,at)&&l.getBlockState(at).isAir()&&ground(l.getBlockState(at.below()))&&!occupied(l,at))return c;
         }
         return null;
     }
@@ -201,7 +202,7 @@ public final class FallowRoad {
         if(r==4)FallowBuried.say(girl,"Opal",FallowTexts.OPAL_COMING_UP);
     }
     static void shoot(ServerLevel l,BlockPos b,int x,int z){
-        var top=b.offset(x,0,z);if(!l.isLoaded(top)||occupied(l,top))return;
+        var top=b.offset(x,0,z);if(!Chunks.here(l,top)||occupied(l,top))return;
         var under=top.below();var ground=l.getBlockState(under);var st=l.getBlockState(top);
         boolean ashWheat=FallowBlock.is(st,FallowBlock.Kind.WHEAT)&&st.getValue(FallowBlock.STAGE)>=FallowBlock.STUBBLE&&st.getValue(FallowBlock.STAGE)<=FallowBlock.ASH;
         if(!st.isAir()&&!ashWheat)return;
@@ -210,7 +211,7 @@ public final class FallowRoad {
         BuildBlocks.set(l,top,FallowSite.wheatAt(x,z).setValue(FallowBlock.STAGE,FallowBlock.SHOOT),F);
     }
     static void grow(ServerLevel l,BlockPos b,int x,int z){
-        var top=b.offset(x,0,z);if(!l.isLoaded(top))return;
+        var top=b.offset(x,0,z);if(!Chunks.here(l,top))return;
         var st=l.getBlockState(top);
         if(FallowBlock.is(st,FallowBlock.Kind.WHEAT)&&st.getValue(FallowBlock.STAGE)==FallowBlock.SHOOT)BuildBlocks.set(l,top,st.setValue(FallowBlock.STAGE,FallowBlock.GREEN),F);
     }
@@ -224,7 +225,7 @@ public final class FallowRoad {
         if(st.road==NOT_YET){
             if(!st.planted||s.tick-st.plantedAt<COMES_AFTER)return;
             var at=s.world(COMES_FROM);var cell=BlockPos.containing(at);
-            if(!l.isLoaded(cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell))||inView(watchers(l,s),at))return;
+            if(!Chunks.here(l,cell)||!l.areEntitiesLoaded(ChunkPos.asLong(cell))||inView(watchers(l,s),at))return;
             var old=Fallow.find(l,s.base,Fallow.STRANGER);if(old!=null)old.discard();
             var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return;
             a.bind(Fallow.PLACE,null);a.appearance(LiteraryActor.STRANGER,Fallow.FIRST+Fallow.STRANGER);a.marks(OWN_FACE);
@@ -280,7 +281,7 @@ public final class FallowRoad {
     static void afresh(ServerLevel l,BlockPos b,List<ServerPlayer> here){
         for(var c:PLANT){
             var at=b.offset(c);
-            if(l.isLoaded(at)&&FallowBlock.is(l.getBlockState(at),FallowBlock.Kind.BEAN)&&!Drawing.seen(here,Vec3.atBottomCenterOf(at)))l.setBlock(at,Blocks.AIR.defaultBlockState(),3);
+            if(Chunks.here(l,at)&&FallowBlock.is(l.getBlockState(at),FallowBlock.Kind.BEAN)&&!Drawing.seen(here,Vec3.atBottomCenterOf(at)))l.setBlock(at,Blocks.AIR.defaultBlockState(),3);
         }
     }
 

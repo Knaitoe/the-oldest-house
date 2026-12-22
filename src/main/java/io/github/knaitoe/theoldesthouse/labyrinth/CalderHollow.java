@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -460,7 +461,7 @@ public final class CalderHollow {
     }
     /** Whether one of the two back gates (dz 0 the Hollow's, EXIT the town cemetery's) has its ground in. */
     public static boolean backGateLoaded(ServerLevel l,BlockPos b,int dz){
-        int y=CalderGraves.level(EDGE);return l.isLoaded(b.offset(CalderGraves.PATH_W,y,BACK+dz))&&l.isLoaded(b.offset(CalderGraves.PATH_E,y,BACK+dz-2));
+        int y=CalderGraves.level(EDGE);return Chunks.here(l,b.offset(CalderGraves.PATH_W,y,BACK+dz))&&Chunks.here(l,b.offset(CalderGraves.PATH_E,y,BACK+dz-2));
     }
     /** Whether one of the two back gates stands open: nothing between its piers. */
     public static boolean backGateOpen(ServerLevel l,BlockPos b,int dz){

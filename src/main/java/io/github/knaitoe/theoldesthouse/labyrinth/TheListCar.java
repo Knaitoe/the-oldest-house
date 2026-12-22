@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.List;
@@ -126,7 +127,7 @@ public final class TheListCar {
     static void tick(ServerLevel l,BlockPos b,List<ServerPlayer> here){
         var d=door(b);
         var at=at(b);
-        if(!l.isLoaded(BlockPos.containing(at)))return;
+        if(!Chunks.here(l,BlockPos.containing(at)))return;
         TownCar car=d.car!=null&&l.getEntity(d.car) instanceof TownCar c&&c.isAlive()?c:null;
         if(car==null){car=CalderTraffic.make(l,TownCar.BLUE,at,YAW);if(car==null)return;d.car=car.getUUID();}
         car.place(at,YAW);car.lit(false);car.working(true);

@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.ArrayList;
 import java.util.List;
@@ -447,10 +448,10 @@ public final class LakeHouse {
         if(s.getTickCount()%40==11)LakeHousePairs.refresh(s);
         // The original and every copy that stands has its own compressor, canoes and lent gear.
         for(var b:SceneInstances.bases(s,PLACE)){
-            if(!l.hasChunkAt(b.offset(COMPRESSOR)))continue;
+            if(!Chunks.column(l,b.offset(COMPRESSOR)))continue;
             LakeHouseDive.compressor(l,b,s.getTickCount());
             if(s.getTickCount()%40!=11)continue;
-            if(l.hasChunkAt(b.offset(CANOE)))LakeHouseCanoe.tidy(l,b);
+            if(Chunks.column(l,b.offset(CANOE)))LakeHouseCanoe.tidy(l,b);
             LakeHouseGear.tidy(l,box(b));
         }
     }

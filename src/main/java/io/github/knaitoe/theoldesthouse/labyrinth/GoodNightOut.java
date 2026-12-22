@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.ArrayList;
 import java.util.List;
@@ -178,7 +179,7 @@ public final class GoodNightOut {
         if(found!=null){t.putString("Daniel",found.getStringUUID());return found;}
         if(!make||t.getBoolean("Gone"))return null;
         Vec3 at=t.contains("DX")?new Vec3(t.getDouble("DX"),0,t.getDouble("DZ")):ClubSite.FLOOR_MID.add(-.8,0,0);
-        var pos=b.offset((int)Math.floor(at.x),0,(int)Math.floor(at.z));if(!l.isLoaded(pos)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos)))return null;
+        var pos=b.offset((int)Math.floor(at.x),0,(int)Math.floor(at.z));if(!Chunks.here(l,pos)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos)))return null;
         var d=GoodNightRegistry.DANIEL.get().create(l);if(d==null)return null;
         d.moveTo(b.getX()+at.x,b.getY(),b.getZ()+at.z,t.getFloat("DYaw"),0);
         int phase=t.getInt("Phase");

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -119,7 +120,7 @@ public final class Storeroom {
     static ItemStack pick(ServerPlayer p){
         var copy=LiteraryCopies.base(p.server,p.getUUID(),LabyrinthPlace.FAMILY_COPY);
         if(copy!=null){var l=p.server.getLevel(NovelRooms.dimension(LabyrinthPlace.FAMILY_COPY));
-            if(l!=null&&l.isLoaded(copy))for(var at:BlockPos.betweenClosed(copy.offset(-24,-2,-40),copy.offset(24,10,2)))if(l.getBlockEntity(at) instanceof net.minecraft.world.Container c)for(int i=0;i<c.getContainerSize();i++){var s=c.getItem(i);if(everyday(s))return s;}}
+            if(l!=null&&Chunks.here(l,copy))for(var at:BlockPos.betweenClosed(copy.offset(-24,-2,-40),copy.offset(24,10,2)))if(l.getBlockEntity(at) instanceof net.minecraft.world.Container c)for(int i=0;i<c.getContainerSize();i++){var s=c.getItem(i);if(everyday(s))return s;}}
         var ender=p.getEnderChestInventory();for(int i=0;i<ender.getContainerSize();i++)if(everyday(ender.getItem(i)))return ender.getItem(i);
         var inv=p.getInventory();for(int i=0;i<inv.getContainerSize();i++)if(everyday(inv.getItem(i)))return inv.getItem(i);
         return new ItemStack(Items.TRIPWIRE_HOOK).copy();
@@ -171,7 +172,7 @@ public final class Storeroom {
             if(!t.contains("Base"))return;
             int empty=t.getInt("Empty")+1;t.putInt("Empty",empty);if(empty<100){set(s,t);return;}
             var l=s.getLevel(NovelRooms.dimension(PLACE));var rb=BlockPos.of(t.getLong("Base"));
-            if(l!=null&&l.isLoaded(rb)&&(looks(t)>0||t.getBoolean("Run")))StoreroomSite.build(l,rb);
+            if(l!=null&&Chunks.here(l,rb)&&(looks(t)>0||t.getBoolean("Run")))StoreroomSite.build(l,rb);
             set(s,new CompoundTag());return;
         }
         var l=group.get(0).serverLevel();t.putInt("Empty",0);t.putLong("Base",b.asLong());

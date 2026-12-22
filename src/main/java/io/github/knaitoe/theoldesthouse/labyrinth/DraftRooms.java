@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.List;
@@ -288,7 +289,7 @@ public final class DraftRooms {
         if(origin==null||l==null)return;
         if(now%10==0)for(var place:new LabyrinthPlace[]{DRYING,VENTS,AIRING}){
             if(LabyrinthData.get(server).door(place.entryDoorId())==null)continue;
-            for(var p:l.players())if(PuzzleRooms.at(p)==place){var b=LabyrinthPlaces.base(origin,place);if(b!=null&&l.isLoaded(b)){if(place==DRYING)airDrying(l,b,true);else if(place==AIRING)airAiring(l,b,true);else airVents(l,b,true);}break;}
+            for(var p:l.players())if(PuzzleRooms.at(p)==place){var b=LabyrinthPlaces.base(origin,place);if(b!=null&&Chunks.here(l,b)){if(place==DRYING)airDrying(l,b,true);else if(place==AIRING)airAiring(l,b,true);else airVents(l,b,true);}break;}
         }
         if(now%20==5)halls(l,origin);
     }

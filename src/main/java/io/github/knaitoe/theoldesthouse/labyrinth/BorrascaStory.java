@@ -643,7 +643,7 @@ public final class BorrascaStory {
     static @Nullable Vec3 gentlemanSpot(ServerPlayer p,BlockPos b){
         var l=p.serverLevel();var eye=p.getEyePosition();var look=p.getLookAngle();Vec3 best=null;double bestScore=-9;
         for(int z=MARKER_TWO_Z-4;z>=-165;z-=3)for(int x=-30;x<=30;x+=3){
-            var column=BorrascaRooms.at(b,x,0,z);if(!l.hasChunkAt(column))continue;
+            var column=BorrascaRooms.at(b,x,0,z);if(!Chunks.column(l,column))continue;
             int y=l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column.getX(),column.getZ());
             if(y<column.getY()-1||y>column.getY()+16)continue;var feet=new BlockPos(column.getX(),y,column.getZ());
             // On the ground, not on a trunk or a rock, with room to stand.
@@ -671,7 +671,7 @@ public final class BorrascaStory {
         var l=p.serverLevel();var eye=p.getEyePosition();var look=p.getLookAngle();var toward=BorrascaRooms.at(b,BorrascaRooms.MACHINE).getCenter().subtract(eye);
         double bearing=Math.atan2(toward.z,toward.x);Spot best=null;double bestScore=-9;
         for(double far=40;far<=104;far+=8)for(int k=-5;k<=5;k++){
-            double angle=bearing+k*.14,x=eye.x+Math.cos(angle)*far,z=eye.z+Math.sin(angle)*far;var column=BlockPos.containing(x,eye.y,z);if(!l.hasChunkAt(column))continue;
+            double angle=bearing+k*.14,x=eye.x+Math.cos(angle)*far,z=eye.z+Math.sin(angle)*far;var column=BlockPos.containing(x,eye.y,z);if(!Chunks.column(l,column))continue;
             double rz=BorrascaRooms.authored(column.subtract(b)).getZ();if(rz>=MARKER_TWO_Z-2||rz<=-166)continue;
             int y=l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column.getX(),column.getZ());
             int crowns=l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,column.getX(),column.getZ());if(Math.abs(y-eye.y)>40)continue;
@@ -740,7 +740,7 @@ public final class BorrascaStory {
         var l=p.serverLevel();var eye=p.position();var toward=BorrascaRooms.at(b,BorrascaRooms.MACHINE).getCenter().subtract(eye);
         double angle=Math.atan2(toward.z,toward.x)+(p.getRandom().nextDouble()-.5)*(distance>4?.7:.3);
         double x=eye.x+Math.cos(angle)*distance,z=eye.z+Math.sin(angle)*distance;var column=BlockPos.containing(x,eye.y,z);
-        if(!l.hasChunkAt(column))return new Vec3(x,eye.y,z);
+        if(!Chunks.column(l,column))return new Vec3(x,eye.y,z);
         int y=l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column.getX(),column.getZ());
         if(Math.abs(y-eye.y)>12)y=(int)Math.floor(eye.y);
         return new Vec3(x,y,z);
@@ -769,7 +769,7 @@ public final class BorrascaStory {
     static @Nullable Vec3 fortFloor(ServerPlayer p,BlockPos b){
         var l=p.serverLevel();
         for(int[] o:new int[][]{{0,-92},{1,-92},{-1,-92},{2,-93},{0,-91},{-2,-92}}){
-            var feet=BorrascaRooms.at(b,o[0],6,o[1]);if(!l.hasChunkAt(feet))continue;
+            var feet=BorrascaRooms.at(b,o[0],6,o[1]);if(!Chunks.column(l,feet))continue;
             if(l.getBlockState(feet).getCollisionShape(l,feet).isEmpty()&&l.getBlockState(feet.above()).getCollisionShape(l,feet.above()).isEmpty()&&!l.getBlockState(feet.below()).getCollisionShape(l,feet.below()).isEmpty())return Vec3.atBottomCenterOf(feet);
         }
         return null;
@@ -778,7 +778,7 @@ public final class BorrascaStory {
     static Vec3 treeFoot(ServerPlayer p,BlockPos b){
         var l=p.serverLevel();var tree=BorrascaRooms.trail(-96);
         for(int[] o:new int[][]{{0,0},{2,0},{-2,0},{0,2},{3,1},{-3,1},{1,3},{-1,3},{4,2},{-4,2}}){
-            var column=BorrascaRooms.at(b,tree.getX()+o[0],0,tree.getZ()+o[1]);if(!l.hasChunkAt(column))continue;
+            var column=BorrascaRooms.at(b,tree.getX()+o[0],0,tree.getZ()+o[1]);if(!Chunks.column(l,column))continue;
             int y=l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column.getX(),column.getZ());var feet=new BlockPos(column.getX(),y,column.getZ());
             if(l.getBlockState(feet).getCollisionShape(l,feet).isEmpty()&&l.getBlockState(feet.above()).getCollisionShape(l,feet.above()).isEmpty()&&!l.getBlockState(feet.below()).getCollisionShape(l,feet.below()).isEmpty())return Vec3.atBottomCenterOf(feet);
         }
@@ -952,7 +952,7 @@ public final class BorrascaStory {
         Vec3 mid=null;int n=0;for(var w:new LiteraryActor[]{w0,w1})if(w!=null&&!w.isInvisible()){mid=mid==null?w.position():mid.add(w.position());n++;}
         if(mid==null)return null;mid=mid.scale(1.0/n);var l=p.serverLevel();var eye=p.getEyePosition();var away=mid.subtract(eye).multiply(1,0,1);if(away.lengthSqr()<1)return null;away=away.normalize();
         for(int k=5;k<=18;k++)for(int sway:new int[]{0,2,-2}){
-            var c=mid.add(away.scale(k)).add(new Vec3(-away.z,0,away.x).scale(sway));var column=BlockPos.containing(c.x,b.getY(),c.z);if(!l.hasChunkAt(column))continue;
+            var c=mid.add(away.scale(k)).add(new Vec3(-away.z,0,away.x).scale(sway));var column=BlockPos.containing(c.x,b.getY(),c.z);if(!Chunks.column(l,column))continue;
             int ly=b.getY()+(int)Math.round(BorrascaRooms.lift(BorrascaRooms.authoredZ(column.getZ()-b.getZ())));
             int y=l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column.getX(),column.getZ());if(y<ly+6||y>ly+22)continue;
             var feet=new BlockPos(column.getX(),y,column.getZ());var under=l.getBlockState(feet.below());if(under.is(net.minecraft.tags.BlockTags.LOGS)||under.is(net.minecraft.tags.BlockTags.LEAVES)||under.is(BorrascaRegistry.FITTING.get())||under.getBlock() instanceof net.minecraft.world.level.block.FenceBlock)continue;
@@ -1304,7 +1304,7 @@ public final class BorrascaStory {
         // 0.4.444 (owner: "Kelly's dialogue text appears for like, half a second"): her words were being hidden again on every tick here.
         friend.setInvisible(false);BorrascaCast.stop(friend);
         var at=BorrascaRooms.at(b,BorrascaRooms.KELLY);var spot=Vec3.atBottomCenterOf(at);
-        if(friend.position().distanceToSqr(spot)>2.25&&p.serverLevel().hasChunkAt(at))friend.teleportTo(spot.x,spot.y,spot.z);
+        if(friend.position().distanceToSqr(spot)>2.25&&Chunks.column(p.serverLevel(),at))friend.teleportTo(spot.x,spot.y,spot.z);
         // Turned to the door until the reader is in the room, then to the reader.
         float yaw=BorrascaRooms.inRoom(BorrascaRooms.NELL_ROOM,BorrascaRooms.rel(p,b).x,BorrascaRooms.rel(p,b).y,BorrascaRooms.rel(p,b).z)?(float)Math.toDegrees(Math.atan2(-(p.getX()-friend.getX()),p.getZ()-friend.getZ())):90;
         friend.setYRot(yaw);friend.setYHeadRot(yaw);friend.yBodyRot=yaw;
@@ -1341,10 +1341,10 @@ public final class BorrascaStory {
     private static void townBike(ServerPlayer p,BlockPos b,CompoundTag own,int visit){
         if(own.getInt("TownBikeVisit")>=visit)return;
         var his=BorrascaRooms.at(b,BorrascaRooms.PATRICK_BIKE);var hers=BorrascaRooms.at(b,BorrascaRooms.KENDRA_BIKE);
-        var l=p.serverLevel();if(!l.hasChunkAt(his)||!l.hasChunkAt(hers))return;
+        var l=p.serverLevel();if(!Chunks.column(l,his)||!Chunks.column(l,hers))return;
         var none=net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
         // 0.4.435: a bike ridden and left somewhere else on an earlier visit goes with that visit.
-        for(int whose=0;whose<2;whose++){String key="BikeAt"+whose;if(!own.contains(key))continue;var left=BlockPos.of(own.getLong(key));if(!l.hasChunkAt(left))return;
+        for(int whose=0;whose<2;whose++){String key="BikeAt"+whose;if(!own.contains(key))continue;var left=BlockPos.of(own.getLong(key));if(!Chunks.column(l,left))return;
             if(BorrascaShopBlock.is(l.getBlockState(left),BorrascaShopBlock.Kind.BIKE))l.setBlock(left,none,F);own.remove(key);}
         l.setBlock(his,visit==1?BorrascaShopBlock.of(BorrascaShopBlock.Kind.BIKE,Direction.EAST,1):none,F);
         l.setBlock(hers,visit<=2?BorrascaShopBlock.of(BorrascaShopBlock.Kind.BIKE,Direction.EAST,0):none,F);
@@ -1413,10 +1413,10 @@ public final class BorrascaStory {
     }
 
     private static void scene(ServerPlayer p,BlockPos b,CompoundTag own){
-        if(own.getBoolean("PowerOff")&&p.serverLevel().hasChunkAt(BorrascaRooms.at(b,BorrascaRooms.MACHINE))){var at=BorrascaRooms.at(b,BorrascaRooms.MACHINE);var s=p.serverLevel().getBlockState(at);if(s.is(BorrascaRegistry.MACHINE.get())&&s.getValue(BorrascaMachineBlock.RUNNING))p.serverLevel().setBlock(at,s.setValue(BorrascaMachineBlock.RUNNING,false),F);var lamp=BorrascaRooms.at(b,BorrascaRooms.LAMP);var light=p.serverLevel().getBlockState(lamp);if(light.is(BorrascaRegistry.FITTING.get())&&light.getValue(BorrascaFittingBlock.KIND)==BorrascaFittingBlock.Kind.LAMP)fit(p,b,BorrascaRooms.LAMP,BorrascaFittingBlock.Kind.LAMP_OFF);}
-        int visit=own.getInt("Visit");if(!p.serverLevel().hasChunkAt(BorrascaRooms.at(b,BorrascaRooms.CARVING))||!p.serverLevel().hasChunkAt(BorrascaRooms.at(b,BorrascaRooms.PACK))||visit==4&&!p.serverLevel().hasChunkAt(BorrascaRooms.at(b,BorrascaRooms.GATE)))return;
+        if(own.getBoolean("PowerOff")&&Chunks.column(p.serverLevel(),BorrascaRooms.at(b,BorrascaRooms.MACHINE))){var at=BorrascaRooms.at(b,BorrascaRooms.MACHINE);var s=p.serverLevel().getBlockState(at);if(s.is(BorrascaRegistry.MACHINE.get())&&s.getValue(BorrascaMachineBlock.RUNNING))p.serverLevel().setBlock(at,s.setValue(BorrascaMachineBlock.RUNNING,false),F);var lamp=BorrascaRooms.at(b,BorrascaRooms.LAMP);var light=p.serverLevel().getBlockState(lamp);if(light.is(BorrascaRegistry.FITTING.get())&&light.getValue(BorrascaFittingBlock.KIND)==BorrascaFittingBlock.Kind.LAMP)fit(p,b,BorrascaRooms.LAMP,BorrascaFittingBlock.Kind.LAMP_OFF);}
+        int visit=own.getInt("Visit");if(!Chunks.column(p.serverLevel(),BorrascaRooms.at(b,BorrascaRooms.CARVING))||!Chunks.column(p.serverLevel(),BorrascaRooms.at(b,BorrascaRooms.PACK))||visit==4&&!Chunks.column(p.serverLevel(),BorrascaRooms.at(b,BorrascaRooms.GATE)))return;
         int stage=own.getBoolean("RestoredName")?4:visit>=3?3:own.getBoolean("PactCarved")?2:own.getBoolean("FriendCarved")?1:0;bark(p,b,stage);
-        if(visit==4&&p.serverLevel().hasChunkAt(BorrascaRooms.at(b,BorrascaRooms.NELL_WALL)))BorrascaCarvingEntity.names(p.serverLevel(),BorrascaRooms.at(b,BorrascaRooms.NELL_WALL),FRIEND,p.getGameProfile().getName());
+        if(visit==4&&Chunks.column(p.serverLevel(),BorrascaRooms.at(b,BorrascaRooms.NELL_WALL)))BorrascaCarvingEntity.names(p.serverLevel(),BorrascaRooms.at(b,BorrascaRooms.NELL_WALL),FRIEND,p.getGameProfile().getName());
         if(own.getInt("SceneryVisit")==visit)return;
         if(visit>=3){for(int x=-5;x<=5;x++)for(int y=5;y<=11;y++)for(int z=-100;z<=-88;z++){var s=p.serverLevel().getBlockState(BorrascaRooms.at(b,x,y,z));if(s.is(Blocks.SPRUCE_PLANKS)||s.is(Blocks.BIRCH_PLANKS)||s.is(Blocks.OAK_PLANKS))fit(p,b,new BlockPos(x,y,z),BorrascaFittingBlock.Kind.AGED_WOOD);}for(int x=-1;x<=5;x++)fit(p,b,new BlockPos(x,5,-125),BorrascaFittingBlock.Kind.TAPE);}
         // Her pack is not at the sorting table until after she is taken.

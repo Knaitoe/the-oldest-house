@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -130,7 +131,7 @@ public final class LodgingPeople {
     static Household household(BlockPos b){return HOUSES.computeIfAbsent(b.immutable(),k->new Household());}
 
     public static AABB area(BlockPos b){return new AABB(b.getX()+LodgingSite.WEST,b.getY()+LodgingSite.CELLAR_SLAB,b.getZ()+LodgingSite.BACK,b.getX()+LodgingSite.EAST+1,b.getY()+LodgingSite.ROOF+1,b.getZ()+LodgingSite.FRONT+1);}
-    private static boolean live(ServerLevel l,Vec3 at){var cell=BlockPos.containing(at);return l.isLoaded(cell)&&l.areEntitiesLoaded(ChunkPos.asLong(cell));}
+    private static boolean live(ServerLevel l,Vec3 at){var cell=BlockPos.containing(at);return Chunks.here(l,cell)&&l.areEntitiesLoaded(ChunkPos.asLong(cell));}
     public static Vec3 world(BlockPos b,Spot s){return new Vec3(b.getX()+s.x(),b.getY()+s.y(),b.getZ()+s.z());}
 
     /** One of them at this house, if their body is here. */

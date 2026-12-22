@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.journal.Quotes;
 import java.util.ArrayList;
@@ -155,7 +156,7 @@ public final class ColdNight {
     }
     /** The bedroom as it was: the bed down, the drawers shut, the cross upright. Only where the house is loaded. */
     public static void putBack(ServerLevel l,BlockPos b){
-        if(!l.isLoaded(b.offset(ColdSite.BED_HEAD)))return;
+        if(!Chunks.here(l,b.offset(ColdSite.BED_HEAD)))return;
         bed(l,b,false);ColdRite.putBack(l,b);
         for(var rel:new BlockPos[]{ColdSite.DRESSER,ColdSite.CRUCIFIX}){var at=b.offset(rel);var st=l.getBlockState(at);if(ColdBlock.is(st)&&st.getValue(ColdBlock.STAGE)!=0)l.setBlock(at,st.setValue(ColdBlock.STAGE,0),Block.UPDATE_CLIENTS);}
     }

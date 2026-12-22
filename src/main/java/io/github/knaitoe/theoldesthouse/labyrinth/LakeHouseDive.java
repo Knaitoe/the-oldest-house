@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -235,7 +236,7 @@ public final class LakeHouseDive {
         LIGHTS.put(id,new Light(l,cell,water));
     }
     private static void restore(Light light){
-        var l=light.level();if(!l.hasChunkAt(light.at())||!l.getBlockState(light.at()).is(Blocks.LIGHT))return;
+        var l=light.level();if(!Chunks.column(l,light.at())||!l.getBlockState(light.at()).is(Blocks.LIGHT))return;
         for(var other:LIGHTS.values())if(other!=light&&other.level()==l&&other.at().equals(light.at()))return;
         l.setBlock(light.at(),light.water()?Blocks.WATER.defaultBlockState():Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
     }

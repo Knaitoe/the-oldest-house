@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -42,7 +43,7 @@ public final class GhostsLights {
     public static void out(ServerPlayer p,BlockPos b,CompoundTag own){
         long now=p.level().getGameTime();if(own.contains("LightsOut0242")&&now-own.getLong("LightsOut0242")<100)return;
         var l=p.serverLevel();for(var at:fixtures(l,b)){
-            if(!l.hasChunkAt(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at.getX()>>4,at.getZ()>>4)))continue;
+            if(!Chunks.column(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at.getX()>>4,at.getZ()>>4)))continue;
             var dark=dark(l.getBlockState(at));if(dark!=null)p.connection.send(new ClientboundBlockUpdatePacket(at,dark));
         }
         own.putLong("LightsOut0242",now);

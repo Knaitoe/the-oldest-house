@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
@@ -161,7 +162,7 @@ public final class ColdPantry {
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var server=e.getServer();int t=server.getTickCount();if(t%EVERY!=7)return;var origin=HouseSavedData.get(server).houseOrigin();var l=server.getLevel(HouseDimensions.INTERIOR);
         if(origin==null||l==null||LabyrinthData.get(server).door(PLACE.entryDoorId())==null)return;
-        for(var p:l.players())if(PuzzleRooms.at(p)==PLACE){var b=LabyrinthPlaces.base(origin,PLACE);if(b!=null&&l.isLoaded(b))update(l,b,t/EVERY);break;}
+        for(var p:l.players())if(PuzzleRooms.at(p)==PLACE){var b=LabyrinthPlaces.base(origin,PLACE);if(b!=null&&Chunks.here(l,b))update(l,b,t/EVERY);break;}
     }
 
     // ------------------------------------------------------------------ hands on

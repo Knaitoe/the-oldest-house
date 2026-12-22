@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
@@ -182,7 +183,7 @@ public final class CostumeNight {
     /** Turns every loaded bulb (and the radio) on or off; true once all are as asked. */
     private static boolean lights(ServerLevel l,BlockPos b,boolean on){
         boolean all=true;var points=new ArrayList<>(bulbs());points.add(RADIO);
-        for(var rel:points){var at=b.offset(rel);if(!l.hasChunkAt(at)){all=false;continue;}var s=l.getBlockState(at);
+        for(var rel:points){var at=b.offset(rel);if(!Chunks.column(l,at)){all=false;continue;}var s=l.getBlockState(at);
             if(s.is(CostumeNightRegistry.PROP.get())&&s.getValue(CostumePropBlock.LIT)!=on)l.setBlock(at,s.setValue(CostumePropBlock.LIT,on),Block.UPDATE_CLIENTS);}
         return all;
     }

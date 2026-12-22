@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseExperience;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
@@ -185,7 +186,7 @@ public final class Truant {
             if(now_)OCCUPIED.add(place);else OCCUPIED.remove(place);
         }
         for(var entry:here.entrySet()){
-            var place=entry.getKey();var l=server.getLevel(NovelRooms.dimension(place));var b=LabyrinthPlaces.base(origin,place);if(l==null||b==null||!l.isLoaded(b))continue;
+            var place=entry.getKey();var l=server.getLevel(NovelRooms.dimension(place));var b=LabyrinthPlaces.base(origin,place);if(l==null||b==null||!Chunks.here(l,b))continue;
             var box=RoomActors.box(b,place);if(!RoomActors.ready(l,box))continue;
             var readers=entry.getValue().stream().filter(Truant::reader).toList();
             if(place==TruantPlaces.DOOR)closer(l,b,readers,place==at);
@@ -839,7 +840,7 @@ public final class Truant {
         var s=state(l.getServer());var list=s.getList("Dark",Tag.TAG_COMPOUND);boolean had=false;
         for(int i=list.size()-1;i>=0;i--)if(list.getCompound(i).getLong("Pos")==pos.asLong()){list.remove(i);had=true;}
         if(!had)return;s.put("Dark",list);save(l.getServer(),s);
-        if(l.isLoaded(pos)&&l.getBlockState(pos).isAir())l.setBlock(pos,Blocks.LANTERN.defaultBlockState(),3);
+        if(Chunks.here(l,pos)&&l.getBlockState(pos).isAir())l.setBlock(pos,Blocks.LANTERN.defaultBlockState(),3);
     }
     /** Lights again every lamp that is due: its time is up, its place is empty, or (all) the server is stopping. A cell someone has filled is left as it is. */
     static void relight(ServerLevel l,@Nullable Map<LabyrinthPlace,List<ServerPlayer>> here,boolean all){
@@ -847,7 +848,7 @@ public final class Truant {
         for(int i=list.size()-1;i>=0;i--){
             var e=list.getCompound(i);var pos=BlockPos.of(e.getLong("Pos"));var place=LabyrinthPlace.byId(e.getString("Place"));
             boolean due=all||now>=e.getLong("Until")||place==null||here==null||!here.containsKey(place);
-            if(!due||!l.isLoaded(pos))continue;
+            if(!due||!Chunks.here(l,pos))continue;
             if(l.getBlockState(pos).isAir())l.setBlock(pos,Blocks.LANTERN.defaultBlockState(),3);
             list.remove(i);changed=true;
         }

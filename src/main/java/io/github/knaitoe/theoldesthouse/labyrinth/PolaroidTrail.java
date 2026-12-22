@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -417,7 +418,7 @@ public final class PolaroidTrail {
     }
     /** An empty copy is set for its next reader: no photographs, no balloons, everything shut, the projector off. */
     static void reset(MinecraftServer s,BlockPos b){
-        var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null||!l.isLoaded(b))return;
+        var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null||!Chunks.here(l,b))return;
         for(var shot:SHOTS)clearDrop(l,b,shot);
         gates(l,b,0);cinema(l,b,false);
         for(var at:PolaroidSite.canopyBalloons()){var pos=b.offset(at);if(PolaroidBlock.is(l.getBlockState(pos),PolaroidBlock.Kind.BALLOON))l.setBlock(pos,Blocks.AIR.defaultBlockState(),F);}

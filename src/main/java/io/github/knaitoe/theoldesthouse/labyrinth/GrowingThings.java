@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.GrowingBlock.Kind;
 import java.util.*;
@@ -175,9 +176,9 @@ public final class GrowingThings {
         if(DAYS.isEmpty())return;var l=server.getLevel(NovelRooms.dimension(PLACE));if(l==null)return;
         for(var d:List.copyOf(DAYS.values())){
             d.tick++;var here=readers(l,d.base);
-            if(here.isEmpty()){if(++d.empty>=EMPTY_RESET&&l.isLoaded(d.base.offset(GrowingThingsSite.NOTE))){reset(l,d);DAYS.remove(d.base.asLong());}continue;}
+            if(here.isEmpty()){if(++d.empty>=EMPTY_RESET&&Chunks.here(l,d.base.offset(GrowingThingsSite.NOTE))){reset(l,d);DAYS.remove(d.base.asLong());}continue;}
             d.empty=0;
-            if(!l.isLoaded(d.base.offset(GrowingThingsSite.COUNTER))||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(d.base.offset(GrowingThingsSite.COUNTER))))continue;
+            if(!Chunks.here(l,d.base.offset(GrowingThingsSite.COUNTER))||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(d.base.offset(GrowingThingsSite.COUNTER))))continue;
             if(d.fresh){d.fresh=false;reset(l,d);}
             ensureCast(l,d);
             walk(l,d);
@@ -528,7 +529,7 @@ public final class GrowingThings {
     public static boolean ghosts(ServerPlayer p,BlockPos b,CompoundTag ghostsOwn){
         var d=LabyrinthData.get(p.server);if(!knows(d,p.getUUID()))return false;var l=p.server.getLevel(NovelRooms.dimension(LabyrinthPlace.GHOSTS_SET));if(l==null)return false;
         boolean shown=false;var at=b.offset(DRAWING_AT);
-        if(l.isLoaded(at)&&l.getBlockState(at).isAir()&&(p.tickCount%100<5||!ghostsOwn.getBoolean("Drawing0350"))){p.connection.send(new ClientboundBlockUpdatePacket(at,GrowingBlock.of(Kind.DRAWING,Direction.SOUTH)));shown=true;
+        if(Chunks.here(l,at)&&l.getBlockState(at).isAir()&&(p.tickCount%100<5||!ghostsOwn.getBoolean("Drawing0350"))){p.connection.send(new ClientboundBlockUpdatePacket(at,GrowingBlock.of(Kind.DRAWING,Direction.SOUTH)));shown=true;
             if(!ghostsOwn.getBoolean("Drawing0350"))ghostsOwn.putBoolean("Drawing0350",true);}
         if(!ghostsOwn.getBoolean("MerryKnew0350")){
             var world=LiteraryVignettes.shared(d,LabyrinthPlace.GHOSTS_SET);String key=LiteraryVignettes.actorId(p,LabyrinthPlace.GHOSTS_SET,"FilmMerry",true);

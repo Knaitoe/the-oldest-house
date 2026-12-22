@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -63,8 +64,8 @@ public final class CalderEvening {
         int closing=CLOSING;
     }
     private static boolean awake(ServerLevel l,BlockPos b){
-        return l.isLoaded(b.offset(CalderTown.FOOD[0]))&&l.isLoaded(b.offset(CalderTown.FOOD[2]))&&l.isLoaded(b.offset(CalderTown.NEON_SOUTH))&&l.isLoaded(b.offset(CalderTown.NEON_NORTH))
-            &&l.isLoaded(b.offset(CalderTown.FIELD_W,-1,CalderTown.FIELD_N))&&l.isLoaded(b.offset(CalderTown.FIELD_E,-1,CalderTown.FIELD_S));
+        return Chunks.here(l,b.offset(CalderTown.FOOD[0]))&&Chunks.here(l,b.offset(CalderTown.FOOD[2]))&&Chunks.here(l,b.offset(CalderTown.NEON_SOUTH))&&Chunks.here(l,b.offset(CalderTown.NEON_NORTH))
+            &&Chunks.here(l,b.offset(CalderTown.FIELD_W,-1,CalderTown.FIELD_N))&&Chunks.here(l,b.offset(CalderTown.FIELD_E,-1,CalderTown.FIELD_S));
     }
     /** The windows lit, the sign whole, and nothing on the field. */
     private static boolean tidy(ServerLevel l,BlockPos b){
@@ -88,7 +89,7 @@ public final class CalderEvening {
     /** The bad letter: out for a moment, now and then for longer; back for a few seconds, now and then only for a moment. */
     private static void neon(ServerLevel l,BikeNight.Night n,Evening e){
         var b=n.base;
-        if(n.tick<e.neonNext||!l.isLoaded(b.offset(CalderTown.NEON_SOUTH))||!l.isLoaded(b.offset(CalderTown.NEON_NORTH)))return;
+        if(n.tick<e.neonNext||!Chunks.here(l,b.offset(CalderTown.NEON_SOUTH))||!Chunks.here(l,b.offset(CalderTown.NEON_NORTH)))return;
         var rnd=l.getRandom();e.dim=!e.dim;
         if(e.dim){e.dimSince=n.tick;e.neonNext=n.tick+(rnd.nextInt(4)==0?14+rnd.nextInt(26):2+rnd.nextInt(4));}
         else e.neonNext=n.tick+(rnd.nextInt(3)==0?3+rnd.nextInt(6):40+rnd.nextInt(120));
@@ -100,7 +101,7 @@ public final class CalderEvening {
     private static void aisles(ServerLevel l,BikeNight.Night n,Evening e){
         if(e.dark>=CalderTown.FOOD.length)return;
         long due=e.since+e.closing+(long)e.dark*AISLE_GAP;var at=n.base.offset(CalderTown.FOOD[e.dark]);
-        if(n.tick<due||!l.isLoaded(at))return;
+        if(n.tick<due||!Chunks.here(l,at))return;
         CalderTown.aisle(l,n.base,e.dark,false);
         if(n.tick<due+AISLE_GAP)play(l,Vec3.atCenterOf(at.offset(1,1,0)),BikeNightRegistry.BREAKER,1.75F,.96F+l.getRandom().nextFloat()*.08F);
         e.dark++;
@@ -108,7 +109,7 @@ public final class CalderEvening {
     static AABB field(BlockPos b){return new AABB(b.getX()+CalderTown.FIELD_W,b.getY()-.5,b.getZ()+CalderTown.FIELD_N,b.getX()+CalderTown.FIELD_E+1,b.getY()+2,b.getZ()+CalderTown.FIELD_S+1);}
     /** Tracks in the dew: under any bike on the field's turf that is on the ground and moving. */
     private static void tracks(ServerLevel l,BikeNight.Night n,Evening e){
-        if(!l.isLoaded(n.base.offset(CalderTown.FIELD_W,-1,CalderTown.FIELD_N)))return;
+        if(!Chunks.here(l,n.base.offset(CalderTown.FIELD_W,-1,CalderTown.FIELD_N)))return;
         var turf=BikeNightSite.mat("turf");var tracked=BikeNightSite.mat("turf_track");
         for(var bike:l.getEntitiesOfClass(RiddenBike.class,field(n.base),x->x.onGround()&&x.speedNow()>=TRACKING)){
             var under=BlockPos.containing(bike.getX(),bike.getY()-.5,bike.getZ());

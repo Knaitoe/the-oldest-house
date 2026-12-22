@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -165,7 +166,7 @@ public final class CalderPeople {
             return who%2==0?new Vec3(s.x,0,s.z):new Vec3(s.x-(to.x-s.x)/d*TRAIL,0,s.z-(to.z-s.z)/d*TRAIL);}
         return who<HOOD_FIRST?lineSpot(who-LINE_FIRST):who<STOCK?hoodSpot(who-HOOD_FIRST):CalderCarts.boyStart();
     }
-    private static boolean live(ServerLevel l,Vec3 at){var cell=BlockPos.containing(at);return l.isLoaded(cell)&&l.areEntitiesLoaded(ChunkPos.asLong(cell))&&l.isPositionEntityTicking(cell);}
+    private static boolean live(ServerLevel l,Vec3 at){var cell=BlockPos.containing(at);return Chunks.here(l,cell)&&l.areEntitiesLoaded(ChunkPos.asLong(cell))&&l.isPositionEntityTicking(cell);}
     static @Nullable LiteraryActor body(ServerLevel l,BikeNight.Night n,Person p){
         if(p.id!=null&&l.getEntity(p.id) instanceof LiteraryActor a&&a.isAlive()){p.last=a.position();return a;}
         // Not to be found: out of sight where they were last, and still there; or gone, and to be made again where they began.

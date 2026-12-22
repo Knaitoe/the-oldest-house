@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.opening;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.Neighbours;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -94,7 +95,7 @@ public final class Doorsteps {
             for (int dz = -NEAREST_DOOR_RADIUS; dz <= NEAREST_DOOR_RADIUS; dz++) {
                 for (int dy = -NEAREST_DOOR_HEIGHT; dy <= NEAREST_DOOR_HEIGHT; dy++) {
                     pos.set(bed.getX() + dx, bed.getY() + dy, bed.getZ() + dz);
-                    if (!level.isLoaded(pos)) {
+                    if (!Chunks.here(level, pos)) {
                         continue;
                     }
                     BlockState state = level.getBlockState(pos);
@@ -170,7 +171,7 @@ public final class Doorsteps {
 
     /** Room to stand or set something down: clear at head height, with something to rest on. */
     public static boolean hasRoom(ServerLevel level, BlockPos pos) {
-        if (!level.isLoaded(pos)) {
+        if (!Chunks.here(level, pos)) {
             return false;
         }
         BlockState state = level.getBlockState(pos);

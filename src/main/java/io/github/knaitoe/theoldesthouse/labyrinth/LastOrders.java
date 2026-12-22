@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -179,7 +180,7 @@ public final class LastOrders {
     static void clearActors(ServerLevel l,BlockPos b){for(var a:l.getEntitiesOfClass(LiteraryActor.class,area(b),a->a.role()==LiteraryActor.STRANGER&&cast(a.phase())))a.discard();}
     static boolean marked(ItemStack s,String key){var c=s.get(DataComponents.CUSTOM_DATA);return c!=null&&c.copyTag().contains(key);}
     static void clearItems(ServerLevel l,BlockPos b){for(var e:l.getEntitiesOfClass(ItemEntity.class,area(b),e->marked(e.getItem(),STAKE)||marked(e.getItem(),ROLL)||marked(e.getItem(),GLASS)))e.discard();}
-    static boolean loaded(ServerLevel l,Scene d){var at=d.base.offset(0,0,-16);return l.isLoaded(at)&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at));}
+    static boolean loaded(ServerLevel l,Scene d){var at=d.base.offset(0,0,-16);return Chunks.here(l,at)&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at));}
 
     // ------------------------------------------------------------------------------------------------ arriving
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
@@ -228,7 +229,7 @@ public final class LastOrders {
         var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null)return;
         for(var b:SceneInstances.bases(s,PLACE)){
             if(b.equals(but))continue;var box=area(b);
-            if(!l.hasChunksAt(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ)))continue;
+            if(!Chunks.all(l,box))continue;
             league(l,b,world);LastOrdersSite.season(l,b,world.getInt("Season"));
         }
     }

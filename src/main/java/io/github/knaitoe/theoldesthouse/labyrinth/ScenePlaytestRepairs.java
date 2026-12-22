@@ -135,7 +135,7 @@ public final class ScenePlaytestRepairs {
         boolean loaded(){boolean ready=true;
             for(int x=(int)Math.floor(area.minX)>>4;x<=((int)Math.ceil(area.maxX)-1)>>4;x++)for(int z=(int)Math.floor(area.minZ)>>4;z<=((int)Math.ceil(area.maxZ)-1)>>4;z++){
                 var c=new ChunkPos(x,z);tickets.add(c);level.getChunkSource().addRegionTicket(TicketType.PORTAL,c,3,base);
-                ready&=level.isLoaded(new BlockPos(x<<4,base.getY(),z<<4))&&level.areEntitiesLoaded(c.toLong());
+                ready&=Chunks.here(level,new BlockPos(x<<4,base.getY(),z<<4))&&level.areEntitiesLoaded(c.toLong());
             }return ready;
         }
         void close(){for(var c:tickets)level.getChunkSource().removeRegionTicket(TicketType.PORTAL,c,3,base);tickets.clear();}

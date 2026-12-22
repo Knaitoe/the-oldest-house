@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.network.YardCrawlPayload;
@@ -128,7 +129,7 @@ public final class StelaPassage {
         var dir=p.getDirection();int reach=Math.max(1,DreamStela.reachOf(stone));
         var cells=new ArrayList<BlockPos>();var at=clicked;
         while(true){
-            if(!l.isLoaded(at))return stopped(p,l,clicked,"The fill shifts at the face of it and settles back.");
+            if(!Chunks.here(l,at))return stopped(p,l,clicked,"The fill shifts at the face of it and settles back.");
             var s=l.getBlockState(at);
             if(fill(s)){
                 if(cells.size()>=reach)return stopped(p,l,cells.getLast(),"The near edge shifts and settles. Whatever is behind it is farther in than the stone reaches.");
@@ -207,7 +208,7 @@ public final class StelaPassage {
         for(var c:p.cells)l.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST,p.saved.get(p.cells.indexOf(c))),c.getX()+.5,c.getY()+.9,c.getZ()+.5,3,.3,.1,.3,0);
     }
     private static boolean occupied(ServerLevel l,Passage p){for(var c:p.cells)if(!l.getEntitiesOfClass(LivingEntity.class,new AABB(c),e->e.isAlive()&&!e.isSpectator()).isEmpty())return true;return false;}
-    private static boolean loaded(ServerLevel l,Passage p){for(var c:p.cells)if(!l.isLoaded(c))return false;return true;}
+    private static boolean loaded(ServerLevel l,Passage p){for(var c:p.cells)if(!Chunks.here(l,c))return false;return true;}
     private static void line(ServerPlayer p,String text){p.displayClientMessage(Component.literal(text).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
 
     // ------------------------------------------------------------------ open passages, each tick

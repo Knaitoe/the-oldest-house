@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.network.*;
 import java.util.*;
@@ -85,7 +86,7 @@ public final class StateRoute {
     // ------------------------------------------------------------------ finding the road
     public static @Nullable BlockPos base(MinecraftServer s){var o=HouseSavedData.get(s).houseOrigin();return o==null?null:LabyrinthPlaces.base(o,PLACE);}
     public static @Nullable StateRouteScene scene(MinecraftServer s){
-        var b=base(s);var l=s.getLevel(NovelRooms.dimension(PLACE));if(b==null||l==null||!l.isLoaded(b.offset(StateRouteSite.ANCHOR)))return null;
+        var b=base(s);var l=s.getLevel(NovelRooms.dimension(PLACE));if(b==null||l==null||!Chunks.here(l,b.offset(StateRouteSite.ANCHOR)))return null;
         return l.getBlockEntity(b.offset(StateRouteSite.ANCHOR)) instanceof StateRouteScene sc?sc:null;
     }
     static boolean onRoad(ServerPlayer p){return LiteraryVignettes.current(p)==PLACE;}

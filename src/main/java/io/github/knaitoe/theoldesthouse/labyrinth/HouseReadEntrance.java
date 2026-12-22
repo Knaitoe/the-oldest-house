@@ -34,7 +34,7 @@ public final class HouseReadEntrance {
             if(door==null){retired.putBoolean(room.key(),true);data.setStateEntry(STATE,"Retired",retired);continue;}
             if(returning(server,data,door.id))continue;
             var at=door.lower;
-            if(!level.isLoaded(at)||!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at)))continue;
+            if(!Chunks.here(level,at)||!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at)))continue;
             if(level.players().stream().anyMatch(p->new AABB(at).inflate(24).intersects(p.getCamera().getBoundingBox())))continue;
             // An edited wall keeps whatever the player left; only the original door halves are walled up.
             if(level.getBlockState(at).getBlock() instanceof DoorBlock&&level.getBlockState(at.above()).getBlock() instanceof DoorBlock){

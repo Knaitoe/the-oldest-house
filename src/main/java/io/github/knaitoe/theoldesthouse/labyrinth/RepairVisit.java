@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.RepairBlock.Kind;
 import java.util.ArrayList;
@@ -175,7 +176,7 @@ public final class RepairVisit {
     /** The resident made where dinner is if they are not in the house; nobody is made where the house's entities are not loaded. */
     static void ensure(ServerLevel l,BlockPos b,CompoundTag t){
         var at=b.offset(RepairSite.RESIDENT[stays(t)]);
-        if(!l.isLoaded(at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at)))return;
+        if(!Chunks.here(l,at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at)))return;
         var a=find(l,b);
         if(a==null){a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return;a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,RESIDENT);keep(a,b,stays(t));
             if(t.getInt("Carry")>0)a.setItemSlot(EquipmentSlot.MAINHAND,plates());if(!l.addFreshEntity(a))return;}

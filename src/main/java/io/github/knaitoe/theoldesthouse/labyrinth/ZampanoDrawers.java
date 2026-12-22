@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.journal.ZampanoLeafItem;
 import io.github.knaitoe.theoldesthouse.journal.ZampanoLeaves;
@@ -88,7 +89,7 @@ public final class ZampanoDrawers {
     /** Shows the newest open folder's drawer on a cabinet, or shuts it when nobody has one open. */
     static void settle(MinecraftServer s,GlobalPos at){
         var level=s.getLevel(at.dimension());
-        if(level==null||!level.isLoaded(at.pos())){SHOWN.remove(at);return;}
+        if(level==null||!Chunks.here(level,at.pos())){SHOWN.remove(at);return;}
         var state=level.getBlockState(at.pos());
         if(!(state.getBlock() instanceof ZampanoCabinetBlock)){SHOWN.remove(at);OPEN.values().removeIf(o->o.level().equals(at.dimension())&&o.pos().equals(at.pos()));return;}
         Open newest=null;for(var o:OPEN.values())if(o.level().equals(at.dimension())&&o.pos().equals(at.pos())&&(newest==null||o.order()>newest.order()))newest=o;

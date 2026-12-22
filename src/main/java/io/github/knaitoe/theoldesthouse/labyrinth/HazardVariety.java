@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.network.HazardViewPayload;
@@ -89,7 +90,7 @@ public final class HazardVariety {
         if(hit.getType()==HitResult.Type.MISS||hit.getBlockPos().equals(at)||hit.getLocation().distanceToSqr(target)<1)return true;
     }return false;}
     private static LabyrinthPlace location(ServerPlayer p,BlockPos origin){return origin!=null&&p.level().dimension().equals(HouseDimensions.INTERIOR)?LabyrinthPlaces.placeAt(origin,p.blockPosition()):null;}
-    private static boolean loaded(ServerLevel l,BlockPos b,LabyrinthPlace p){var r=p.room();for(int x=(b.getX()+r.minX()-1)>>4;x<=(b.getX()+r.maxX()+1)>>4;x++)for(int z=(b.getZ()+r.minZ()-1)>>4;z<=(b.getZ()+17)>>4;z++)if(!l.hasChunk(x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;return true;}
+    private static boolean loaded(ServerLevel l,BlockPos b,LabyrinthPlace p){var r=p.room();for(int x=(b.getX()+r.minX()-1)>>4;x<=(b.getX()+r.maxX()+1)>>4;x++)for(int z=(b.getZ()+r.minZ()-1)>>4;z<=(b.getZ()+17)>>4;z++)if(!Chunks.chunk(l,x,z)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z)))return false;return true;}
     @SubscribeEvent public static void post(ServerTickEvent.Post event){tick(event.getServer());}
     public static void tick(MinecraftServer s){var e=engine(s);if(e.origin==null)return;var l=s.getLevel(HouseDimensions.INTERIOR);if(l==null)return;var groups=new EnumMap<LabyrinthPlace,List<Reader>>(LabyrinthPlace.class);var present=new HashSet<UUID>();
         for(var p:s.getPlayerList().getPlayers()){
@@ -141,7 +142,7 @@ public final class HazardVariety {
     private static boolean gripping(Reader r,long clock){
         if(!r.own.contains("RailAt")||!r.own.contains("RailUntil"))return false;
         var at=BlockPos.of(r.own.getLong("RailAt"));var p=r.player;
-        boolean held=r.own.getLong("RailUntil")>=clock&&p.distanceToSqr(at.getCenter())<9&&p.serverLevel().hasChunkAt(at)&&HazardBlock.is(p.level().getBlockState(at),HazardBlock.Kind.RAIL);
+        boolean held=r.own.getLong("RailUntil")>=clock&&p.distanceToSqr(at.getCenter())<9&&Chunks.column(p.serverLevel(),at)&&HazardBlock.is(p.level().getBlockState(at),HazardBlock.Kind.RAIL);
         if(!held){r.own.remove("RailAt");r.own.remove("RailUntil");}
         return held;
     }
@@ -209,7 +210,7 @@ public final class HazardVariety {
      * the walk. A reader on a ladder, and for half a second after leaving one, is not pulled.
      */
     private static void spiral(BlockPos b,long clock,List<Reader> here){for(var r:here)if(r.player.onClimbable())r.ladderAt=clock;if(clock%5!=0)return;for(var r:here){var p=r.player;if(clock-r.ladderAt<=10)continue;double x=p.getX()-b.getX(),z=p.getZ()-b.getZ();if(p.getY()>b.getY()+.5&&Math.abs(x)>7)push(p,Math.signum(x)*.026,0);else if(p.getY()>b.getY()+.5&&(z<-23||z>-5))push(p,0,z<-23?-.026:.026);}}
-    private static boolean vacant(ServerLevel l,List<BlockPos> cells,boolean cameras){for(var at:cells)if(!l.hasChunkAt(at)||l.getBlockEntity(at)!=null||!l.getEntities(null,new AABB(at).inflate(.12)).isEmpty()||cameras&&watched(l,at))return false;return true;}
+    private static boolean vacant(ServerLevel l,List<BlockPos> cells,boolean cameras){for(var at:cells)if(!Chunks.column(l,at)||l.getBlockEntity(at)!=null||!l.getEntities(null,new AABB(at).inflate(.12)).isEmpty()||cameras&&watched(l,at))return false;return true;}
     private static void pressure(ServerLevel l,BlockPos b,long clock,List<Reader> here){if(clock%12!=0||here.stream().noneMatch(r->r.player.getZ()-b.getZ()<-5))return;int reach=(int)Math.min(26,(clock%800)/12);var route=HazardMaps.pressureRoute();var lane=new HashSet<>(route);for(int n=0;n<Math.min(reach,route.size());n++){int at=Math.max(0,12+n/2*(n%2==0?1:-1));if(at>=route.size())continue;var center=route.get(at);boolean horizontal=at>=12;var cells=new ArrayList<BlockPos>();for(int side:new int[]{-1,1}){var edge=center.offset(horizontal?0:side,0,horizontal?side:0);if(lane.contains(edge))continue;for(int y=0;y<=2;y++)cells.add(b.offset(edge).above(y));}
             for(var r:here)if(cells.stream().anyMatch(pos->l.getBlockState(pos).isAir()&&r.player.getBoundingBox().intersects(new AABB(pos)))){if(clock>=r.own.getLong("PressureHit")){r.player.hurt(l.damageSources().inWall(),1);r.player.causeFoodExhaustion(.4F);r.own.putLong("PressureHit",clock+20);}double pull=(horizontal?b.getZ()+center.getZ()+.5-r.player.getZ():b.getX()+center.getX()+.5-r.player.getX());push(r.player,horizontal?.08:Math.clamp(pull,-.22,.22),horizontal?Math.clamp(pull,-.22,.22):.08);}
             if(!vacant(l,cells,false))continue;for(var p:cells)if(l.getBlockState(p).isAir())l.setBlock(p,HazardBlock.of(HazardBlock.Kind.PRESSURE_PANEL),FLAGS);}

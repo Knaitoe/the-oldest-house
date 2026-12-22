@@ -1,4 +1,5 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.*;
 import net.minecraft.core.*;
@@ -26,7 +27,7 @@ public final class DinerPlate {
     }
     private static boolean owner(ServerPlayer p,ItemStack s){var c=s.get(DataComponents.CUSTOM_DATA);return c==null||!c.copyTag().hasUUID("UncannyMealOwner")||c.copyTag().getUUID("UncannyMealOwner").equals(p.getUUID());}
     private static boolean space(ServerLevel l,BlockPos at){
-        if(!l.hasChunkAt(at)||!l.isEmptyBlock(at))return false;var below=at.below();
+        if(!Chunks.column(l,at)||!l.isEmptyBlock(at))return false;var below=at.below();
         return l.getBlockState(below).isFaceSturdy(l,below,Direction.UP);
     }
     public static boolean place(ServerLevel l,BlockPos at,ItemStack meal){

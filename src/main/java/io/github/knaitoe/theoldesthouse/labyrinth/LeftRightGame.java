@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -188,7 +189,7 @@ public final class LeftRightGame {
     static void emptyTick(MinecraftServer s){
         var t=road(s);if(!t.getBoolean("Run"))return;int empty=t.getInt("Empty")+2;t.putInt("Empty",empty);
         if(empty<100){road(s,t);return;}
-        var l=s.getLevel(NovelRooms.dimension(PLACE));var b=BlockPos.of(t.getLong("Base"));if(l==null||!l.isLoaded(b)){road(s,new CompoundTag());return;}
+        var l=s.getLevel(NovelRooms.dimension(PLACE));var b=BlockPos.of(t.getLong("Base"));if(l==null||!Chunks.here(l,b)){road(s,new CompoundTag());return;}
         reset(l,b,t);
     }
     static CompoundTag roadTick(MinecraftServer s,ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,long tick){

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -160,7 +161,7 @@ public final class PellJobs {
         return false;
     }
     private static void stand(ServerLevel l,BlockPos b,int stage){
-        var at=b.offset(BOWL);if(!l.isLoaded(at))return;
+        var at=b.offset(BOWL);if(!Chunks.here(l,at))return;
         var want=PellThing.of(PellThing.Kind.BOWL,Direction.WEST,stage);if(!l.getBlockState(at).equals(want))l.setBlock(at,want,3);
     }
     /** A hand on the bowl where it stands. While it may be seen to, the leaves are tipped out and it is picked up; full, it is left. */

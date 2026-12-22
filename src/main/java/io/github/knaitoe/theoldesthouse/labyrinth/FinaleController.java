@@ -605,7 +605,7 @@ public final class FinaleController {
         if(!(event.getEntity() instanceof ServerPlayer player)||FinaleProgress.phase(player.server,player.getUUID())!=FinaleProgress.Phase.IMPRISONED)return;
         BlockPos origin=HouseSavedData.get(player.server).houseOrigin();ServerLevel interior=player.server.getLevel(HouseDimensions.INTERIOR);
         // The leaving reader is still listed while this event runs.
-        if(origin!=null&&interior!=null&&interior.isLoaded(FinaleArchitecture.cellDoor(origin))&&!imprisonedBesides(player.server,player.getUUID()))FinaleArchitecture.removeCellDoor(interior,origin);
+        if(origin!=null&&interior!=null&&Chunks.here(interior,FinaleArchitecture.cellDoor(origin))&&!imprisonedBesides(player.server,player.getUUID()))FinaleArchitecture.removeCellDoor(interior,origin);
     }
     private static void imprison(MinecraftServer server,UUID id,boolean kept){
         CompoundTag world=FinaleProgress.world(server),list=world.getCompound(IMPRISONED);

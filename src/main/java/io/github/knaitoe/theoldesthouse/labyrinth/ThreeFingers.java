@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
@@ -675,7 +676,7 @@ public final class ThreeFingers {
     // ------------------------------------------------------------------------------------------------ the shared clock
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var s=e.getServer();if(s.getTickCount()%10!=7)return;var b=base(s);if(b==null)return;var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null)return;
-        var d=LabyrinthData.get(s);if(!LabyrinthBuilder.isPlaceReady(d,PLACE)||!l.hasChunkAt(b.offset(LAMP)))return;
+        var d=LabyrinthData.get(s);if(!LabyrinthBuilder.isPlaceReady(d,PLACE)||!Chunks.column(l,b.offset(LAMP)))return;
         boolean anyone=false;for(var p:s.getPlayerList().getPlayers())if(LiteraryVignettes.inside(p,PLACE)){anyone=true;break;}
         // The lamp on the road burns and gutters while anybody is there to see it.
         var lamp=l.getBlockState(b.offset(LAMP));

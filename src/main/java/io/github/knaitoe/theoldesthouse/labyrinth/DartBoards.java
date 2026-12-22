@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.DartsStatePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
@@ -261,7 +262,7 @@ public final class DartBoards {
         MinecraftServer s=e.getServer();
         for(var it=BOARDS.values().iterator();it.hasNext();){
             var b=it.next();var l=s.getLevel(b.at.dimension());
-            if(l==null||!l.isLoaded(b.at.pos())||!DartboardBlock.is(l.getBlockState(b.at.pos()))){strip(s,b);pull(b);it.remove();continue;}
+            if(l==null||!Chunks.here(l,b.at.pos())||!DartboardBlock.is(l.getBlockState(b.at.pos()))){strip(s,b);pull(b);it.remove();continue;}
             long now=l.getGameTime();
             if(b.paused()&&now>=b.pauseUntil){
                 b.pauseUntil=-1;pull(b);b.flying=0;

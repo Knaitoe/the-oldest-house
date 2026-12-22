@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
@@ -265,7 +266,7 @@ public final class Clockwork {
         if(origin==null||l==null)return;
         for(var place:new LabyrinthPlace[]{EARLY,DEEP}){
             if(LabyrinthData.get(server).door(place.entryDoorId())==null)continue;
-            for(var p:l.players())if(PuzzleRooms.at(p)==place){var b=LabyrinthPlaces.base(origin,place);if(b!=null&&l.isLoaded(b))update(l,b,place);break;}
+            for(var p:l.players())if(PuzzleRooms.at(p)==place){var b=LabyrinthPlaces.base(origin,place);if(b!=null&&Chunks.here(l,b))update(l,b,place);break;}
         }
     }
 

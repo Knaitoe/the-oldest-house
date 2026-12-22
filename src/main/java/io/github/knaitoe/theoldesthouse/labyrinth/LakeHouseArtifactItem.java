@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import java.util.*;
 import net.minecraft.core.*;
@@ -53,7 +54,7 @@ public final class LakeHouseArtifactItem extends Item implements Equipable {
             if(l.getBlockEntity(at) instanceof LakeHouseLightBlock.Lamp lamp){lamp.original(original);c.getItemInHand().shrink(1);if(p instanceof ServerPlayer r){var own=LiteraryVignettes.personal(LabyrinthData.get(r.server),r.getUUID(),LakeHouse.PLACE);own.putLong("HomeLight",at.asLong());LiteraryVignettes.save(LabyrinthData.get(r.server),r.getUUID(),LakeHouse.PLACE,own);r.displayClientMessage(Component.literal("You hang the light. This is where it will bring you home."),false);}}
         }return InteractionResult.sidedSuccess(l.isClientSide);
     }
-    private static void restore(UUID id){var old=BEAMS.remove(id);if(old==null||!old.level().hasChunkAt(old.at())||!old.level().getBlockState(old.at()).is(Blocks.LIGHT))return;
+    private static void restore(UUID id){var old=BEAMS.remove(id);if(old==null||!Chunks.column(old.level(),old.at())||!old.level().getBlockState(old.at()).is(Blocks.LIGHT))return;
         if(BEAMS.values().stream().anyMatch(b->b.level()==old.level()&&b.at().equals(old.at())))return;
         old.level().setBlock(old.at(),old.original(),Block.UPDATE_CLIENTS);
     }
@@ -64,7 +65,7 @@ public final class LakeHouseArtifactItem extends Item implements Equipable {
         boolean holding=List.of(p.getMainHandItem(),p.getOffhandItem()).stream().anyMatch(s->s.is(LakeHouseRegistry.FOUND_FLASHLIGHT.get())&&owned(s,p));
         if(!holding){restore(id);return;}if(p.tickCount%4!=0)return;
         var l=p.serverLevel();var eye=p.getEyePosition();var end=eye.add(p.getLookAngle().scale(12));var hit=l.clip(new ClipContext(eye,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
-        var at=hit.getType()==HitResult.Type.BLOCK?hit.getBlockPos().relative(hit.getDirection()):BlockPos.containing(end);if(!l.hasChunkAt(at))return;
+        var at=hit.getType()==HitResult.Type.BLOCK?hit.getBlockPos().relative(hit.getDirection()):BlockPos.containing(end);if(!Chunks.column(l,at))return;
         var previous=BEAMS.get(id);if(previous!=null&&previous.level()==l&&previous.at().equals(at))return;
         var there=l.getBlockState(at);boolean water=there.is(Blocks.WATER)&&there.getFluidState().isSource();
         if(!there.isAir()&&!water&&!there.is(Blocks.LIGHT))return;

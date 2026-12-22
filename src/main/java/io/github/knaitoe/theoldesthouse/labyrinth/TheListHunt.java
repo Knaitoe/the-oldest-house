@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -1687,14 +1688,14 @@ public final class TheListHunt {
     /** Open ground blood can land on and has not yet: an empty or plant-grown cell over a solid top. */
     static boolean fresh(ServerLevel l,Vec3 at){
         var cell=BlockPos.containing(at.x,at.y+.1,at.z);
-        if(!l.isLoaded(cell))return false;
+        if(!Chunks.here(l,cell))return false;
         var st=l.getBlockState(cell);
         if(TheListBlock.is(st,TheListBlock.Kind.BLOOD)||!(st.isAir()||st.canBeReplaced()&&st.getFluidState().isEmpty()))return false;
         var under=cell.below();return l.getBlockState(under).isFaceSturdy(l,under,Direction.UP);
     }
     static void stain(ServerLevel l,BlockPos b,Vec3 at,int stage,Direction facing){
         var cell=BlockPos.containing(at.x,at.y+.1,at.z);
-        if(!l.isLoaded(cell))return;
+        if(!Chunks.here(l,cell))return;
         var st=l.getBlockState(cell);
         if(TheListBlock.is(st,TheListBlock.Kind.BLOOD)){
             if(st.getValue(TheListBlock.STAGE)<stage)l.setBlock(cell,TheListBlock.of(TheListBlock.Kind.BLOOD,facing,stage),3);
@@ -1727,7 +1728,7 @@ public final class TheListHunt {
         var list=w.getList("Stains",net.minecraft.nbt.Tag.TAG_COMPOUND);var left=new net.minecraft.nbt.ListTag();
         for(int i=0;i<list.size();i++){
             var e=list.getCompound(i);var at=b.offset(BlockPos.of(e.getLong("At")));
-            if(!l.isLoaded(at)){left.add(e);continue;}
+            if(!Chunks.here(l,at)){left.add(e);continue;}
             if(TheListBlock.is(l.getBlockState(at),TheListBlock.Kind.BLOOD))
                 l.setBlock(at,net.minecraft.nbt.NbtUtils.readBlockState(l.holderLookup(net.minecraft.core.registries.Registries.BLOCK),e.getCompound("Was")),3);
         }

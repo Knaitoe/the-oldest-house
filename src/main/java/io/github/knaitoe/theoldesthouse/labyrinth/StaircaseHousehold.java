@@ -109,7 +109,7 @@ public final class StaircaseHousehold {
         var data=LabyrinthData.get(p.server);var door=doorAt(origin,paper);var record=data.stateEntry(DOORS,key(door));var level=p.serverLevel();
         if(record.isEmpty()){
             var plan=doorPlan(origin,door);
-            if(plan.keySet().stream().anyMatch(at->!level.hasChunkAt(at)))return;
+            if(plan.keySet().stream().anyMatch(at->!Chunks.column(level,at)))return;
             if(!level.getEntitiesOfClass(LivingEntity.class,step(origin,door).deflate(.01),e->e.isAlive()&&!e.isSpectator()).isEmpty())return;
             var changes=new ListTag();
             for(var e:plan.entrySet()){var old=level.getBlockState(e.getKey());if(level.getBlockEntity(e.getKey())!=null)continue;var c=new CompoundTag();c.putLong("Pos",e.getKey().asLong());c.put("State",NbtUtils.writeBlockState(old));changes.add(c);}
@@ -191,7 +191,7 @@ public final class StaircaseHousehold {
             if(changed){record.put("Owners",owners);data.setStateEntry(DOORS,k,record);}
             if(!owners.isEmpty())continue;
             var door=BlockPos.of(Long.parseLong(k));var changes=record.getList("Changes",Tag.TAG_COMPOUND);
-            boolean loaded=changes.stream().allMatch(t->level.hasChunkAt(BlockPos.of(((CompoundTag)t).getLong("Pos"))));
+            boolean loaded=changes.stream().allMatch(t->Chunks.column(level,BlockPos.of(((CompoundTag)t).getLong("Pos"))));
             if(!loaded||!level.getEntitiesOfClass(LivingEntity.class,step(origin,door).inflate(.5),e->e.isAlive()).isEmpty())continue;
             restore(level,record);data.setStateEntry(DOORS,k,new CompoundTag());
         }

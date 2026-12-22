@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -16,7 +17,7 @@ public final class GoatmanWindowCircuit {
     /** Two extra axle supports are installed once, only into unseen, vacant original air. */
     public static boolean stepsReady(ServerLevel l,BlockPos b){
         var data=LabyrinthData.get(l.getServer());if(data.stateEntry(STEPS,Long.toString(b.asLong())).getBoolean("Ready"))return true;
-        for(int x:new int[]{-9,9}){var at=b.offset(x,0,-67);if(!l.hasChunkAt(at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at.getX()>>4,at.getZ()>>4)))return false;var s=l.getBlockState(at);if(s.is(GoatmanRegistry.WHEEL.get()))continue;if(!s.isAir()||!l.getEntitiesOfClass(LivingEntity.class,new AABB(at).inflate(.05)).isEmpty())return false;for(var p:l.players()){if(!p.isAlive()||p.isSleeping())continue;var camera=p.getCamera();var delta=at.getCenter().subtract(camera.getEyePosition());if(delta.lengthSqr()<72*72&&camera.getLookAngle().dot(delta.normalize())>.26&&GoatmanStalking.visible(l,camera,camera.getEyePosition(),at.getCenter()))return false;}}
+        for(int x:new int[]{-9,9}){var at=b.offset(x,0,-67);if(!Chunks.column(l,at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at.getX()>>4,at.getZ()>>4)))return false;var s=l.getBlockState(at);if(s.is(GoatmanRegistry.WHEEL.get()))continue;if(!s.isAir()||!l.getEntitiesOfClass(LivingEntity.class,new AABB(at).inflate(.05)).isEmpty())return false;for(var p:l.players()){if(!p.isAlive()||p.isSleeping())continue;var camera=p.getCamera();var delta=at.getCenter().subtract(camera.getEyePosition());if(delta.lengthSqr()<72*72&&camera.getLookAngle().dot(delta.normalize())>.26&&GoatmanStalking.visible(l,camera,camera.getEyePosition(),at.getCenter()))return false;}}
         for(int x:new int[]{-9,9}){var at=b.offset(x,0,-67);if(l.getBlockState(at).isAir())l.setBlock(at,GoatmanRegistry.WHEEL.get().defaultBlockState().setValue(TrailerFixtureBlock.FACING,x<0?Direction.WEST:Direction.EAST),F);}built(l,b);return true;
     }
     public static boolean sideWindow(int leg){return leg==5||leg==6||leg==7||leg==12||leg==13;}

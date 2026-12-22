@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -98,7 +99,7 @@ public final class BorrascaFeeding {
         switch(state){
             case IDLE->{
                 lie(dana,b,new Vec3(BELT_X,BELT_TOP,LAID_Z),180,false);
-                if(w0!=null&&w1!=null&&!own.getBoolean("FeedPlaced")&&l.isLoaded(BorrascaRooms.at(b,BELT_HEAD))){
+                if(w0!=null&&w1!=null&&!own.getBoolean("FeedPlaced")&&Chunks.here(l,BorrascaRooms.at(b,BELT_HEAD))){
                     place(w0,b,WATCH_NEAR,-90);place(w1,b,WATCH_FAR,-90);
                     for(var w:new LiteraryActor[]{w0,w1}){w.setInvisible(false);w.gesture(0);BorrascaStory.resync(p,w);}
                     own.putBoolean("FeedPlaced",true);own.remove("FeedWorkersGone");

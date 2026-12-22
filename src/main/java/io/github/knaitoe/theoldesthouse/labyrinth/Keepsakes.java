@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseExperience;
 import java.util.ArrayList;
@@ -224,7 +225,7 @@ public final class Keepsakes {
             var e = it.next();var level = server.getLevel(e.getValue().level());
             if (level == null) { it.remove();continue; }
             if (!all && level.getGameTime() < e.getValue().until()) continue;
-            if (level.isLoaded(e.getKey()) && level.getBlockState(e.getKey()).is(Blocks.LIGHT)) level.setBlock(e.getKey(), Blocks.AIR.defaultBlockState(), 3);
+            if (Chunks.here(level, e.getKey()) && level.getBlockState(e.getKey()).is(Blocks.LIGHT)) level.setBlock(e.getKey(), Blocks.AIR.defaultBlockState(), 3);
             it.remove();
         }
     }
@@ -280,7 +281,7 @@ public final class Keepsakes {
     }
     /** A ward holds while its jukebox still plays one of the cylinders. */
     static boolean playing(ServerLevel level, Ward w) {
-        if (!level.isLoaded(w.pos()) || !(level.getBlockEntity(w.pos()) instanceof JukeboxBlockEntity box)) return false;
+        if (!Chunks.here(level, w.pos()) || !(level.getBlockEntity(w.pos()) instanceof JukeboxBlockEntity box)) return false;
         var item = box.getTheItem();
         return box.getSongPlayer().isPlaying() && (item.is(LiteraryRegistry.CYLINDER_ONE.get()) || item.is(LiteraryRegistry.CYLINDER_TWO.get()) || item.is(LiteraryRegistry.CYLINDER_THREE.get()));
     }
@@ -534,7 +535,7 @@ public final class Keepsakes {
 
     @SubscribeEvent public static void serverTick(ServerTickEvent.Post e) {
         if (e.getServer().getTickCount() % 20 == 0) lightsOut(e.getServer(), false);
-        if (e.getServer().getTickCount() % 200 == 0) WARDS.removeIf(w -> { var l = e.getServer().getLevel(w.level());return l == null || l.isLoaded(w.pos()) && !playing(l, w); });
+        if (e.getServer().getTickCount() % 200 == 0) WARDS.removeIf(w -> { var l = e.getServer().getLevel(w.level());return l == null || Chunks.here(l, w.pos()) && !playing(l, w); });
     }
     @SubscribeEvent public static void stopping(net.neoforged.neoforge.event.server.ServerStoppingEvent e) { lightsOut(e.getServer(), true);WARDS.clear();STILL.clear();HEARD.clear(); }
 }

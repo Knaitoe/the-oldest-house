@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
@@ -96,7 +97,7 @@ public final class King {
     /** He is made lying under his tree if he is not there; nothing is made while the wood's entities are unloaded. */
     public static void ensure(ServerLevel l,BlockPos b){
         var at=b.offset(KingSite.KING);
-        if(!l.isLoaded(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))return;
+        if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at)))return;
         var a=find(l,b);
         if(a==null){
             a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return;

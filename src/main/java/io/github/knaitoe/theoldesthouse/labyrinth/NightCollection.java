@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import com.mojang.math.Transformation;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.ArrayList;
@@ -231,7 +232,7 @@ public final class NightCollection {
     static List<Display.BlockDisplay> ensureTruck(ServerLevel l,BlockPos b,CompoundTag t){
         var have=truck(l,t);if(have.size()==PARTS.size())return have;
         double nose=t.getDouble("Nose");var at=origin(b,nose);var pos=BlockPos.containing(at);
-        if(!l.isLoaded(pos)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos)))return List.of();
+        if(!Chunks.here(l,pos)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos)))return List.of();
         for(var d:have)d.discard();
         var ids=new ListTag();var out=new ArrayList<Display.BlockDisplay>();
         for(int i=0;i<PARTS.size();i++){var p=PARTS.get(i);var state=(i==PANEL0||i==PANEL1)&&t.getBoolean("AtStop")?Blocks.AIR.defaultBlockState():p.state();
@@ -258,7 +259,7 @@ public final class NightCollection {
     static @Nullable LiteraryActor collector(ServerLevel l,BlockPos b,int phase){for(var a:l.getEntitiesOfClass(LiteraryActor.class,street(b),x->x.role()==LiteraryActor.STRANGER&&x.phase()==phase))if(a.isAlive())return a;return null;}
     static @Nullable LiteraryActor ensure(ServerLevel l,BlockPos b,int phase,Vec3 r){
         var a=collector(l,b,phase);if(a!=null)return a;
-        var at=BlockPos.containing(at(b,r));if(!l.isLoaded(at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at)))return null;
+        var at=BlockPos.containing(at(b,r));if(!Chunks.here(l,at)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at)))return null;
         a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
         a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,phase);a.noPhysics=true;a.setNoGravity(true);a.setSilent(true);
         a.moveTo(b.getX()+r.x,b.getY()+r.y,b.getZ()+r.z,WEST,0);return l.addFreshEntity(a)?a:null;

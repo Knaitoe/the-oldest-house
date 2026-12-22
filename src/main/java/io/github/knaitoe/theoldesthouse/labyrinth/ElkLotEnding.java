@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.*;
 import java.util.*;
@@ -42,7 +43,7 @@ public final class ElkLotEnding {
         var d=LabyrinthData.get(p.server);var w=LiteraryVignettes.shared(d,ElkLot.PLACE);String key="EndingHerd0492_"+i+"_"+p.getUUID();
         if(w.hasUUID(key))return p.serverLevel().getEntity(w.getUUID(key)) instanceof LiteraryElk elk?elk:null;
         var at=new Vec3(b.getX()+new double[]{-4,5,10}[i],b.getY(),b.getZ()-64-i*3);
-        var cell=BlockPos.containing(at);if(!p.serverLevel().hasChunkAt(cell)||!p.serverLevel().areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(cell.getX()>>4,cell.getZ()>>4)))return null;
+        var cell=BlockPos.containing(at);if(!Chunks.column(p.serverLevel(),cell)||!p.serverLevel().areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(cell.getX()>>4,cell.getZ()>>4)))return null;
         var elk=LiteraryRegistry.ELK.get().create(p.serverLevel());if(elk==null)return null;elk.owner(p.getUUID());elk.setInvulnerable(true);elk.setNoGravity(true);elk.moveTo(at);
         if(!p.serverLevel().addFreshEntity(elk))return null;w.putUUID(key,elk.getUUID());LiteraryVignettes.shared(d,ElkLot.PLACE,w);return elk;
     }
@@ -92,7 +93,7 @@ public final class ElkLotEnding {
         if(ticks==5)p.displayClientMessage(Component.literal(MEN.equals(side)?"Another hand catches your other arm. The music keeps playing inside.":"A shoulder knocks yours. A hoof strikes beside your foot. The circle has no gap."),false);
         if(ticks==35||resume&&ticks>35)HousePackets.send(p,new HouseFadePayload(20,40,30));
         if(ticks<CAPTURE_TICKS)return;
-        var porch=b.offset(ElkLot.PORCH);if(!p.serverLevel().hasChunkAt(porch)||!p.serverLevel().noCollision(p,p.getBoundingBox().move(Vec3.atBottomCenterOf(porch).subtract(p.position()))))return;
+        var porch=b.offset(ElkLot.PORCH);if(!Chunks.column(p.serverLevel(),porch)||!p.serverLevel().noCollision(p,p.getBoundingBox().move(Vec3.atBottomCenterOf(porch).subtract(p.position()))))return;
         p.teleportTo(p.serverLevel(),porch.getX()+.5,porch.getY(),porch.getZ()+.5,180,0);release(p);own.putInt("CaptureTicks0492",0);hide(p);io.github.knaitoe.theoldesthouse.journal.CoAuthor.consider(p,io.github.knaitoe.theoldesthouse.journal.CoAuthor.Trigger.BLACKOUT);
         // 0.4.187: a reader who struck her tonight wakes on the porch to nothing; she follows them home (ElkFollows).
         if(ElkFollows.struckTonight(own)){ElkFollows.wokeStruck(p,own);return;}

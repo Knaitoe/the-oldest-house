@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -51,7 +52,7 @@ public final class LowryLast {
         rudd(l,r,in);benny(l,r);doors(l,r,in);
         if(r.tick%SMOKE_EVERY==0&&r.doorsAt<0&&!in.isEmpty()){
             var at=r.base.offset(LowrySite.STAFF_DOOR);
-            if(l.isLoaded(at)&&!LowryStaff.open(l,r))l.sendParticles(ParticleTypes.SMOKE,at.getX()+1.05,at.getY()+.05,at.getZ()+.5,3,.02,.02,.3,.005);
+            if(Chunks.here(l,at)&&!LowryStaff.open(l,r))l.sendParticles(ParticleTypes.SMOKE,at.getX()+1.05,at.getY()+.05,at.getZ()+.5,3,.02,.02,.3,.005);
         }
     }
     /** The break room on day 19: the grill (0.4.794: with meat on it) and the stockpot on the counter, the coat pile by the lockers, the
@@ -66,12 +67,12 @@ public final class LowryLast {
     /** For the next party (UntilEvening's tidy): day 19's room put away, the grill, the stockpot and the coats gone, the couch bare. */
     static void tidy(ServerLevel l,BlockPos b){
         for(var at:new BlockPos[]{LowrySite.GRILL,LowrySite.STOCKPOT,LowrySite.COAT_PILE,LowrySite.TABLE,LowrySite.TABLE.east()}){
-            var c=b.offset(at);if(l.isLoaded(c)&&!l.getBlockState(c).isAir())l.setBlock(c,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+            var c=b.offset(at);if(Chunks.here(l,c)&&!l.getBlockState(c).isAir())l.setBlock(c,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
         }
-        for(int x=0;x<2;x++){var c=b.offset(LowrySite.COUCH.east(x));if(!l.isLoaded(c))continue;var s=l.getBlockState(c);if(LowryBlock.is(s,LowryBlock.Kind.COUCH)&&LowryBlock.stage(s)!=0)l.setBlock(c,s.setValue(LowryBlock.STAGE,0),Block.UPDATE_CLIENTS);}
+        for(int x=0;x<2;x++){var c=b.offset(LowrySite.COUCH.east(x));if(!Chunks.here(l,c))continue;var s=l.getBlockState(c);if(LowryBlock.is(s,LowryBlock.Kind.COUCH)&&LowryBlock.stage(s)!=0)l.setBlock(c,s.setValue(LowryBlock.STAGE,0),Block.UPDATE_CLIENTS);}
     }
     private static void put(ServerLevel l,UntilEvening.Run r,BlockPos at,BlockState s){
-        var c=r.base.offset(at);if(l.isLoaded(c)&&!l.getBlockState(c).equals(s))l.setBlock(c,s,Block.UPDATE_CLIENTS);
+        var c=r.base.offset(at);if(Chunks.here(l,c)&&!l.getBlockState(c).equals(s))l.setBlock(c,s,Block.UPDATE_CLIENTS);
     }
 
     // ------------------------------------------------------------------------------------------------ Rudd comes for Lyle
@@ -314,7 +315,7 @@ public final class LowryLast {
     }
     /** A little smoke from B's exhaust, low behind its rear wall on the door side. */
     private static void exhaust(ServerLevel l,UntilEvening.Run r){
-        var o=r.base.offset(LowrySite.B);if(!l.isLoaded(o))return;
+        var o=r.base.offset(LowrySite.B);if(!Chunks.here(l,o))return;
         l.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,o.getX()+2,o.getY()+.3,o.getZ()+2.2,1,.05,.02,.05,.005);
     }
 }

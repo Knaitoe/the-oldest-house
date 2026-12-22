@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -85,7 +86,7 @@ public final class PellScrub {
     /** Every second for a house with readers at it: a bucket that nobody at the house has, and that is not lying in the lot, goes back. */
     static void keep(ServerLevel l,BlockPos b,List<ServerPlayer> here){
         var at=b.offset(BUCKET);
-        if(!l.isLoaded(at)||PellThing.is(l.getBlockState(at),PellThing.Kind.BUCKET))return;
+        if(!Chunks.here(l,at)||PellThing.is(l.getBlockState(at),PellThing.Kind.BUCKET))return;
         for(var p:here)if(p.isAlive()&&!p.isSpectator()&&carries(p,b))return;
         if(!l.getEntitiesOfClass(ItemEntity.class,PellPeople.area(b),e->isBucket(e.getItem(),b)).isEmpty())return;
         back(l,b);
@@ -95,7 +96,7 @@ public final class PellScrub {
         for(var p:l.getServer().getPlayerList().getPlayers())takeFrom(p,b);
         for(var e:l.getEntitiesOfClass(ItemEntity.class,PellPeople.area(b).inflate(16),e->isBucket(e.getItem(),b)))e.discard();
         var at=b.offset(BUCKET);
-        if(l.isLoaded(at)&&!PellThing.is(l.getBlockState(at),PellThing.Kind.BUCKET))l.setBlock(at,PellThing.of(PellThing.Kind.BUCKET,Direction.SOUTH,0),3);
+        if(Chunks.here(l,at)&&!PellThing.is(l.getBlockState(at),PellThing.Kind.BUCKET))l.setBlock(at,PellThing.of(PellThing.Kind.BUCKET,Direction.SOUTH,0),3);
     }
     private static void takeFrom(ServerPlayer p,BlockPos b){
         if(p.isUsingItem()&&isBucket(p.getUseItem(),b))p.stopUsingItem();

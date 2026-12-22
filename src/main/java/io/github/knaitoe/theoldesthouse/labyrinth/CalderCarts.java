@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,7 +66,7 @@ public final class CalderCarts {
         double pace=PACE;
     }
     private static boolean awake(ServerLevel l,BlockPos b){
-        for(double x:new double[]{WEST-1,-20,EAST}){var cell=BlockPos.containing(b.getX()+x,b.getY(),b.getZ()+AISLE_Z);if(!l.isLoaded(cell)||!l.isPositionEntityTicking(cell))return false;}
+        for(double x:new double[]{WEST-1,-20,EAST}){var cell=BlockPos.containing(b.getX()+x,b.getY(),b.getZ()+AISLE_Z);if(!Chunks.here(l,cell)||!l.isPositionEntityTicking(cell))return false;}
         return true;
     }
     static void reset(ServerLevel l,BikeNight.Night n){

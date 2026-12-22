@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.TractHouseBlock;
@@ -293,7 +294,7 @@ public final class KitchenFittings {
     // ------------------------------------------------------------------ the clock
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var server=e.getServer();if(server.getTickCount()%10!=0||!FamiliarRoom.occupied())return;
-        var l=server.getLevel(HouseDimensions.INTERIOR);var b=base(server);if(l==null||b==null||!l.isLoaded(b.offset(STOVE)))return;
+        var l=server.getLevel(HouseDimensions.INTERIOR);var b=base(server);if(l==null||b==null||!Chunks.here(l,b.offset(STOVE)))return;
         var t=hob(server);var at=b.offset(STOVE);
         if(t.contains("Pan")){tickPan(server,l,b,t);return;}
         if(!t.contains("Done"))return;

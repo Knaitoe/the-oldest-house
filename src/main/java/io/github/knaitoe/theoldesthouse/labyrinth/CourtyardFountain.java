@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
@@ -93,7 +94,7 @@ public final class CourtyardFountain {
         // far from anywhere, so the fish left there last time has usually not loaded yet: it was taken for gone and another
         // was put in, one more for every visit, none of which can be hurt or will ever despawn. The reader is remembered and
         // the basin looked at once it has loaded (ambience); a fish already there is the fish, and a second is taken out.
-        if(!l.hasChunkAt(basin)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(basin))){ARRIVED.put(p.getUUID(),b.immutable());return;}
+        if(!Chunks.column(l, basin)||!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(basin))){ARRIVED.put(p.getUUID(),b.immutable());return;}
         var data=LabyrinthData.get(p.server);var all=data.state(NovelVignettes.STATE);
         if(!l.getBlockState(b.offset(CENTRE).north()).is(Blocks.WATER))return;
         var there=l.getEntitiesOfClass(Cod.class,new net.minecraft.world.phys.AABB(basin).inflate(8),c->c.isAlive()&&c.getTags().contains(FISH));
@@ -129,10 +130,10 @@ public final class CourtyardFountain {
         for(var waiting:java.util.List.copyOf(ARRIVED.entrySet())){
             var reader=s.getPlayerList().getPlayer(waiting.getKey());var yard=waiting.getValue();
             if(reader==null||reader.level()!=l||reader.distanceToSqr(Vec3.atCenterOf(yard.offset(CENTRE)))>96*96){ARRIVED.remove(waiting.getKey());continue;}
-            if(l.hasChunkAt(yard.offset(CENTRE))&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(yard.offset(CENTRE)))){ARRIVED.remove(waiting.getKey());ensureFish(reader,yard);}
+            if(Chunks.column(l,yard.offset(CENTRE))&&l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(yard.offset(CENTRE)))){ARRIVED.remove(waiting.getKey());ensureFish(reader,yard);}
         }
         var b=LabyrinthPlaces.base(origin,PLACE);var bowl=b.offset(BOWL);
-        if(!l.hasChunkAt(bowl)||!bowl(l.getBlockState(bowl))||l.players().stream().noneMatch(p->p.distanceToSqr(Vec3.atCenterOf(bowl))<400))return;
+        if(!Chunks.column(l,bowl)||!bowl(l.getBlockState(bowl))||l.players().stream().noneMatch(p->p.distanceToSqr(Vec3.atCenterOf(bowl))<400))return;
         // The continuous animated jet is part of the native bowl mesh; moving droplets follow the nozzle and overflow.
         l.sendParticles(ParticleTypes.SPLASH,bowl.getX()+.5,bowl.getY()+.95,bowl.getZ()+.5,3,.035,.10,.035,.025);
         for(int i=0;i<2;i++){double a=l.random.nextDouble()*Math.PI*2;l.sendParticles(ParticleTypes.DRIPPING_WATER,bowl.getX()+.5+Math.cos(a)*.48,bowl.getY()+.56,bowl.getZ()+.5+Math.sin(a)*.48,1,0,0,0,0);}

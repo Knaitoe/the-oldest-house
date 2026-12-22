@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
@@ -180,9 +181,9 @@ public final class YardWind {
         var b=LabyrinthPlaces.base(origin,PLACE);boolean present=false,near=false;
         for(var p:l.players()){if(!p.isSpectator()&&LabyrinthPlaces.placeAt(origin,p.blockPosition())==PLACE)present=true;if(p.position().distanceToSqr(Vec3.atLowerCornerOf(b))<64*64)near=true;}
         var s=state(l);if(!s.contains("Clock"))return;
-        if(!present){if(!near&&(s.getInt("Gusts")>0||s.contains("Flight"))){int idle=s.getInt("Idle")+1;s.putInt("Idle",idle);if(idle>=RESET&&l.hasChunkAt(b.offset(SHELTER_X,0,-20))){reset(l,b,s);s.putInt("Idle",0);}save(l,s);}return;}
+        if(!present){if(!near&&(s.getInt("Gusts")>0||s.contains("Flight"))){int idle=s.getInt("Idle")+1;s.putInt("Idle",idle);if(idle>=RESET&&Chunks.column(l,b.offset(SHELTER_X,0,-20))){reset(l,b,s);s.putInt("Idle",0);}save(l,s);}return;}
         s.putInt("Idle",0);
-        if(!l.hasChunkAt(b.offset(SHELTER_X,0,-20))||!l.hasChunkAt(b.offset(FENCE_X,0,-20)))return;
+        if(!Chunks.column(l,b.offset(SHELTER_X,0,-20))||!Chunks.column(l,b.offset(FENCE_X,0,-20)))return;
         tickWind(l,b,s);save(l,s);
     }
 }

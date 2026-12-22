@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -32,7 +33,7 @@ public final class KingCaterpillar {
     }
     static void ensure(ServerLevel l,BlockPos b){
         var at=b.offset(KingSite.MUSHROOM).above();
-        if(!l.isLoaded(at)||!l.areEntitiesLoaded(ChunkPos.asLong(at))||find(l,b)!=null)return;
+        if(!Chunks.here(l,at)||!l.areEntitiesLoaded(ChunkPos.asLong(at))||find(l,b)!=null)return;
         var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return;
         a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,PHASE);
         a.moveTo(at.getX()+.5,at.getY()+KingBlock.CAP_TOP,at.getZ()+.5,90,0);a.setYBodyRot(90);a.setYHeadRot(90);

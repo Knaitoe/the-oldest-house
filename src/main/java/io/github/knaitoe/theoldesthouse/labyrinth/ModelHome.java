@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import com.mojang.math.Transformation;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseBlocks;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
@@ -780,7 +781,7 @@ public final class ModelHome {
         }
         ServerLevel level = server.getLevel(HouseDimensions.INTERIOR);
         BlockPos base = base(server);
-        if (level == null || base == null || !level.isLoaded(base)) {
+        if (level == null || base == null || !Chunks.here(level, base)) {
             return;
         }
         LabyrinthData data = LabyrinthData.get(server);
