@@ -36,6 +36,10 @@ public final class UntilEveningCardsTests {
     @AfterBatch(batch="until_evening_cards_dead") public static void dead(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_cards_down") public static void down(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_cards_rudd_left") public static void ruddLeft(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_cards_across") public static void acrossAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_cards_not_today") public static void notToday(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_cards_lyle_down") public static void lyleDownAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_cards_rudd_sleeps") public static void ruddSleepsAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** Stakes the reader's {@code label} at their table, the third card forced to {@code out}. */
     static void stake(GameTestHelper h,CardTables.Table t,ServerPlayer p,String label,int out){
@@ -385,5 +389,56 @@ public final class UntilEveningCardsTests {
         h.assertTrue(LowryCards.and(java.util.List.of("a candy bar","a bag of peanuts","a soda")).equals("a candy bar, a bag of peanuts and a soda"),"in a list");
         h.assertTrue(LowryCards.paid(java.util.List.of("a quarter","a bag of peanuts","a quarter","a bag of peanuts")).equals("two quarters and two bags of peanuts"),"counted");
         h.succeed();
+    }
+    // ------------------------------------------------------------------------------------------------ 0.4.826: when there is a game to be had
+    /** Ro weak lies across his chair by day, the cards still out: he offers his game, cheats at it, is seen, and may be called on it. */
+    @GameTest(template="empty",batch="until_evening_cards_across",timeoutTicks=5000)
+    public static void roDealsLyingAcrossHisChair(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        by(h,f,c,"cardsacross",2,LowryPeople.RO)
+            .thenExecute(()->{var b=f.base(P);UntilEveningCarryTests.strong(b,LowryPeople.RO,5);LowryHours.stage(b,1);lend(f,c[0],LowryThings.quarters(8));UntilEveningSceneTests.facingTheBayDoor(f,c[0]);})
+            .thenWaitUntil(()->h.assertTrue(LowryPeople.find(f.level(P),f.base(P),LowryPeople.RO).gesture()==LowryPeople.ACROSS,"lying across his chair"))
+            .thenExecute(()->{var p=c[0];UntilEveningPeopleTests.talkTo(f,p,LowryPeople.RO);
+                h.assertTrue(Talk.replies(p).contains(LowryCards.DEAL_ME_IN),"he offers a game: "+Talk.replies(p));
+                Talk.choose(p,LowryCards.DEAL_ME_IN);var t=CardTables.at(p.getUUID());h.assertTrue(t!=null,"dealt in");
+                lose(h,t,p,3);h.assertTrue(saw(f,p)==3,"his third palmed card seen: "+saw(f,p));})
+            .thenIdle(40)
+            .thenExecute(()->{var p=c[0];var t=CardTables.at(p.getUUID());h.assertTrue(t!=null&&CardTables.open(t),"the game goes on");h.assertTrue(CardTables.view(t,p).canCall(),"and may be called");})
+            .thenSucceed();
+    }
+    /** Called at stage two he throws the cards in for the day: asked again that day he cuts for food, and offers no game to be told "Not today" to. */
+    @GameTest(template="empty",batch="until_evening_cards_not_today",timeoutTicks=5000)
+    public static void noGameOfferedAfterHeThrowsThemIn(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        by(h,f,c,"cardsnottoday",2,LowryPeople.RO)
+            .thenExecute(()->{var p=c[0];var b=f.base(P);UntilEveningCarryTests.strong(b,LowryPeople.RO,5);LowryHours.stage(b,2);lend(f,p,LowryThings.quarters(8));lend(f,p,LowryThings.food(LowryThings.Food.CANDY,1));LowryHunger.gauge(p,16);
+                var t=LowryCards.sit(p,b,LowryPeople.RO);lose(h,t,p,3);CardTables.act(p,new CardActionPayload(t.id,CardTables.CALL,0));h.assertFalse(CardTables.open(t),"the cards thrown in");
+                UntilEveningPeopleTests.talkTo(f,p,LowryPeople.RO);var may=Talk.replies(p);
+                h.assertTrue(may.contains(LowryTexts.CUT),"he still cuts for food: "+may);h.assertFalse(may.contains(LowryCards.DEAL_ME_IN),"no game offered that he would refuse: "+may);})
+            .thenSucceed();
+    }
+    /** Lyle put down by the reader deals nobody in from the floor. */
+    @GameTest(template="empty",batch="until_evening_cards_lyle_down",timeoutTicks=4000)
+    public static void lyleDownDealsNobodyIn(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        var s=UntilEveningBlowsTests.nearOther(h,f,c,"cardslyledown",LowryPeople.LYLE)
+            .thenExecute(()->{h.assertTrue(LowryCards.sit(c[0],f.base(P),LowryPeople.LYLE)!=null,"a game to be had of him");CardTables.act(c[0],new CardActionPayload(CardTables.at(c[0].getUUID()).id,CardTables.LEAVE,0));});
+        UntilEveningBlowsTests.blows(s,f,c,LowryPeople.LYLE,LowryBlows.DOWN_AT)
+            .thenExecute(()->{var p=c[0];var b=f.base(P);h.assertTrue(LowryBlows.down(b,LowryPeople.LYLE),"down");
+                h.assertTrue(LowryCards.sit(p,b,LowryPeople.LYLE)==null,"no game from the floor");
+                UntilEveningPeopleTests.talkTo(f,p,LowryPeople.LYLE);h.assertFalse(Talk.replies(p).contains(LowryCards.DEAL_ME_IN),"none offered: "+Talk.replies(p));})
+            .thenSucceed();
+    }
+    /** Rudd's game ends when he sleeps. */
+    @GameTest(template="empty",batch="until_evening_cards_rudd_sleeps",timeoutTicks=4000)
+    public static void ruddAsleepDealsNobody(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var t=new CardTables.Table[1];
+        by(h,f,c,"cardsruddsleeps",2,LowryPeople.RUDD)
+            .thenExecute(()->{var p=c[0];var b=f.base(P);UntilEveningSceneTests.facingTheBayDoor(f,p);lend(f,p,LowryThings.quarters(1));
+                t[0]=LowryCards.sit(p,b,LowryPeople.RUDD);h.assertTrue(t[0]!=null,"Rudd deals");UntilEvening.skip(f.level(P),b,UntilEvening.DAY_LENGTH-UntilEvening.dayTime(b)+10);})
+            .thenWaitUntil(()->h.assertTrue(LowryPeople.asleep(LowryPeople.find(f.level(P),f.base(P),LowryPeople.RUDD).gesture()),"Rudd asleep"))
+            .thenIdle(10)
+            .thenExecute(()->{h.assertFalse(CardTables.open(t[0]),"the cards away");h.assertTrue(LowryCards.sit(c[0],f.base(P),LowryPeople.RUDD)==null,"and nobody dealt in");})
+            .thenSucceed();
     }
 }

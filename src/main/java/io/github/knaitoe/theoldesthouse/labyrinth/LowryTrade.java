@@ -71,17 +71,17 @@ public final class LowryTrade {
     }
     private static void short_(ServerPlayer p){p.displayClientMessage(Component.literal(LowryTexts.TRADE_SHORT),true);}
 
-    /** After Ro's line ({@code said}), from day 2, while he holds his cards, once a day, when the reader has the terminal's food on them:
+    /** After Ro's line ({@code said}), from day 2, while he has his cards out, once a day, when the reader has the terminal's food on them:
      * the cut. True when the panel opened. */
     static boolean cards(ServerPlayer p,LiteraryActor a,UntilEvening.Run r,CompoundTag own,String said){
-        if(LowryPeople.who(a)!=LowryPeople.RO||a.gesture()!=LowryPeople.CARDS||!r.bayDown||r.day<1||r.day>=UntilEvening.LAST)return false;
+        if(LowryPeople.who(a)!=LowryPeople.RO||!LowryCards.cardsOut(r,a)||!r.bayDown||r.day<1||r.day>=UntilEvening.LAST)return false;
         String today="CardsD"+r.day;if(own.getBoolean(today)||LowryThings.food(p,r.id)<=0)return false;
         own.putBoolean(today,true);
         var name=LowryTexts.NAMES[LowryPeople.RO];
         Talk.begin(p,CARDS_KEY,name);if(!said.isEmpty())Talk.line(p,name,said);Talk.line(p,name,LowryTexts.CARDS);
         a.speaks(said.isEmpty()?LowryTexts.CARDS:said+" "+LowryTexts.CARDS);
-        // 0.4.797: the game itself beside the cut (LowryCards).
-        if(LowryCards.deals(r,LowryPeople.RO,a))Talk.ask(p,Talk.act(LowryTexts.CUT,q->cut(q,a,r)),Talk.act(LowryCards.DEAL_ME_IN,q->LowryCards.sit(q,a,r)),Talk.act(LowryTexts.NOT_NOW,q->{}));
+        // 0.4.797: the game itself beside the cut (LowryCards); 0.4.826: not on a day he has thrown the cards in on them.
+        if(LowryCards.deals(r,LowryPeople.RO,a)&&!LowryCards.refused(r,own,LowryPeople.RO))Talk.ask(p,Talk.act(LowryTexts.CUT,q->cut(q,a,r)),Talk.act(LowryCards.DEAL_ME_IN,q->LowryCards.sit(q,a,r)),Talk.act(LowryTexts.NOT_NOW,q->{}));
         else Talk.ask(p,Talk.act(LowryTexts.CUT,q->cut(q,a,r)),Talk.act(LowryTexts.NOT_NOW,q->{}));
         return true;
     }

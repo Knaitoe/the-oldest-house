@@ -100,7 +100,7 @@ After a trade, a hand on them is talk, as before.
 
 ## Ro's cards
 
-From day 2, while Ro holds his cards, once a day, a reader with the terminal's food on them hears Ro's day's line and then: "Cut you
+From day 2, while Ro has his cards out, once a day, a reader with the terminal's food on them hears Ro's day's line and then: "Cut you
 for it. High card takes your share." They can cut, or not now. A cut always goes to Ro: "Queen. ...Seven. Mine." One thing to eat goes
 from the reader to Ro, and he eats it.
 

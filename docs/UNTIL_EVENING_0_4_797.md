@@ -27,8 +27,8 @@ Two new payloads, a table's view and what a seat did; protocol 231. A client and
 
 ### Lowry's dealers
 
-- **Ro** deals on the bus in, and in the bay while he holds his cards, to day 17. Spoken to, after his line, he offers: "Deal me in" or
-  "Not now". His cut stays beside it.
+- **Ro** deals on the bus in, and in the bay while he has his cards out, to day 17: sitting with them, or by day lying weak across his
+  chair or shivering in it. Spoken to, after his line, he offers: "Deal me in" or "Not now". His cut stays beside it.
 - **The stakes by the day.** On the bus and on days 1 and 2, peanut shells: ten from Ro to start, worth exactly what you think. From day
   4, something to eat, a quarter, the cigarettes, the coat. A dealer answers in kind if he has it, or with its worth from his camp's box,
   then his quarters. Ro eats what he wins.

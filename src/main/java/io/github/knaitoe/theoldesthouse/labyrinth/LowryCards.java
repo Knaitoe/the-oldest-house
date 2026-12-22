@@ -19,8 +19,9 @@ import net.minecraft.world.phys.Vec3;
  * 0.4.797, Until Evening, the camp, part 8 (docs/superpowers/plans/2026-12-07-until-evening-the-camp-part-8.md): In-Between with Lowry's
  * dealers, at a table of {@link CardTables}.
  * <ul>
- * <li><b>Ro</b> deals on the ride in and in the bay while he holds his cards, to day 17; <b>Rudd</b> from day 4 to day 14; <b>Lyle</b> on
- * day 7. Spoken to, after their line, each offers to deal the reader in.</li>
+ * <li><b>Ro</b> deals on the ride in and in the bay while he has his cards out, to day 17, lying weak across his chair as well (0.4.826);
+ * <b>Rudd</b> from day 4 to day 14; <b>Lyle</b> on day 7. Nobody deals asleep or beaten down. Spoken to, after their line, each offers to
+ * deal the reader in.</li>
  * <li><b>The stakes.</b> On the ride in and on days 1 and 2, peanut shells, a count in the reader's own record, ten from Ro the first
  * time. From day 4, something to eat, a quarter, the cigarettes or the coat. A dealer answers a stake with the same kind if he has it, or
  * with its worth from his camp's box (a thing to eat for food or a quarter, two for the cigarettes, three for the coat), then from his
@@ -62,15 +63,20 @@ public final class LowryCards {
     // ------------------------------------------------------------------------------------------------ who deals, and when
     /** Whether {@code who} deals now. */
     static boolean deals(UntilEvening.Run r,int who,@Nullable LiteraryActor a){
-        if(LowryDeaths.gone(r,who)||r.dying.containsKey(who)||(who<LowryBox.SIX&&(r.downed>>>who&1)!=0))return false;
-        var leg=r.leg;
+        if(LowryDeaths.gone(r,who)||r.dying.containsKey(who)||(who<LowryBox.SIX?(r.downed>>>who&1)!=0:(r.struck>>>who&1L)!=0))return false;
+        var leg=r.leg;boolean up=a==null||!LowryPeople.asleep(a.gesture());
         return switch(who){
             case LowryPeople.RO->leg==LowryRide.Leg.TO_KIOSK||leg==LowryRide.Leg.AT_KIOSK||leg==LowryRide.Leg.TO_LOWRY
-                ||leg==LowryRide.Leg.AT_BAY&&r.day<UntilEvening.LAST&&(a==null||a.gesture()==LowryPeople.CARDS);
-            case LowryPeople.RUDD->leg==LowryRide.Leg.AT_BAY&&r.bayDown&&r.day>=2&&r.day<=5;
-            case LowryPeople.LYLE->leg==LowryRide.Leg.AT_BAY&&r.bayDown&&r.day==3;
+                ||leg==LowryRide.Leg.AT_BAY&&r.day<UntilEvening.LAST&&(a==null||cardsOut(r,a));
+            case LowryPeople.RUDD->up&&leg==LowryRide.Leg.AT_BAY&&r.bayDown&&r.day>=2&&r.day<=5;
+            case LowryPeople.LYLE->up&&leg==LowryRide.Leg.AT_BAY&&r.bayDown&&r.day==3;
             default->false;
         };
+    }
+    /** 0.4.826: whether Ro has his cards out: in his hands, or, weak or worse, by him as he lies across his chair or sits shivering by day. It
+     * is weak that he cheats, so a Ro who dealt only while he sat up could hardly be caught at it. */
+    static boolean cardsOut(UntilEvening.Run r,LiteraryActor a){
+        int g=a.gesture();return g==LowryPeople.CARDS||(g==LowryPeople.ACROSS||g==LowryPeople.SHIVER)&&r.nightAt<0&&!UntilEvening.evening(r);
     }
     static boolean shells(UntilEvening.Run r){return r.leg!=LowryRide.Leg.AT_BAY||r.day<=1;}
     static String key(UntilEvening.Run r,int who){return "lowry:"+r.id+":"+who;}
