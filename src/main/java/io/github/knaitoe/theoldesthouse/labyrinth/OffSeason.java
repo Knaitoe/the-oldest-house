@@ -128,7 +128,7 @@ public final class OffSeason {
     }
     /** The stay as if it had not begun: kept are only the reader's room and their having met the house. */
     static void forget(CompoundTag own){
-        for(String k:new String[]{"Night","Fed","Milk","Stripped","Took","Called","CalledSeen","Thrown","Lying","Watch","Talks","MilkSaved","StrippedNight","Blew","WokenBy","Woke","Outcome","Spared","Signs","SignClock","Steps","StepsRoom","Glimpse","Looking","Spilt","BillIn"})own.remove(k);
+        for(String k:new String[]{"Night","Fed","Milk","Stripped","Took","Called","CalledSeen","Thrown","Lying","Watch","Talks","MilkSaved","StrippedNight","Blew","WokenBy","Woke","Outcome","Spared","Signs","SignClock","Steps","StepsRoom","Glimpse","Looking","Spilt","Company","BillIn"})own.remove(k);
         own.putInt("Milk",FULL);own.putInt("Awake",0);
     }
     static boolean anyReady(MinecraftServer s,BlockPos b){for(var q:group(s,b))if(own(q).getBoolean("Ready"))return true;return false;}
@@ -288,10 +288,11 @@ public final class OffSeason {
         }
         if(s.getTickCount()%5==0)for(var e:houses.entrySet())house(s,e.getKey(),e.getValue());
     }
-    /** 0.4.826: a house with these readers in it: Mrs. Penrose in her hall; nothing left kneeling or sitting in a room whose reader has gone (dead, logged off, sent home). */
+    /** 0.4.826: a house with these readers in it: Mrs. Penrose in her hall; nothing left kneeling or sitting in a room whose reader has gone (dead, logged off, sent home); and those who have had company in it, for their accounts. */
     static void house(MinecraftServer s,BlockPos b,List<ServerPlayer> readers){
         var l=readers.get(0).serverLevel();if(s.getTickCount()%20==0)landlady(l,b);
         for(var room:GuestSite.ROOMS){boolean kept=false;for(var q:readers){var r=room(own(q));kept|=r!=null&&r.n()==room.n();}if(!kept)gone(l,b,room);}
+        if(readers.size()>1)for(var q:readers){var own=own(q);if(!own.getBoolean("Ready")&&!own.getBoolean("Company")){own.putBoolean("Company",true);save(q,own);}}
     }
     /** A reader no longer in the house: any night they were in dropped. */
     static void outside(ServerPlayer p){
@@ -336,7 +337,7 @@ public final class OffSeason {
     static void decide(ServerPlayer p,BlockPos b,GuestSite.Room room,CompoundTag own){
         int how=night(own);own.putInt("How",how);
         if(how==FEEDS){own.putInt("Fed",fed(own)+1);own.putInt("Watch",1);
-            for(var q:group(p.server,b))if(q!=p)cue(q,OffSeasonTexts.WATCH_HEARD);}
+            for(var q:group(p.server,b))if(q!=p&&GuestSite.roomAt(rel(q,b))!=room.n())cue(q,OffSeasonTexts.WATCH_HEARD);}
     }
     /** The other readers in the house hear the sleeper's bed take the thing's weight. */
     static void creak(ServerPlayer p,BlockPos b,GuestSite.Room room){

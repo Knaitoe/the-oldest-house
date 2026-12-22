@@ -73,7 +73,7 @@ public final class OffSeasonTexts {
     public static final String THREW="threw_the_whistle_into_the_sea",NEVER="never_let_it_feed",WOKEN="woken_in_time";
     public static ItemStack account(String name,CompoundTag own){
         var out=new ArrayList<String>();
-        out.add("I took a room at Gull House out of season, the only guest. There were two beds in it, and the sea was under the window.");
+        out.add("I took a room at Gull House out of season"+(own.getBoolean("Company")||!own.getString("WokenBy").isEmpty()||!own.getString("Woke").isEmpty()?"":", the only guest")+". There were two beds in it, and the sea was under the window.");
         if(own.getInt("Signs")>=3)out.add("All evening there was somebody else in the room. I heard the door go behind me, and steps, and the other bed take a weight, and whenever I turned round there was nobody.");
         if(own.getBoolean("Spilt"))out.add(own.getBoolean("MilkSaved")?"Something knocked the glass of milk over while my back was turned. I asked Mrs. Penrose for another.":"Something knocked the glass of milk over by my bed.");
         if(own.getBoolean("MilkSaved"))out.add("The glass of milk I left by the bed was empty in the morning. I had not drunk it.");

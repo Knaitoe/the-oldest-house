@@ -384,6 +384,7 @@ public final class OffSeasonTests {
     @AfterBatch(batch="off_season_sleeper_gone") public static void done22(ServerLevel l){close();}
     @AfterBatch(batch="off_season_caller_gone") public static void done23(ServerLevel l){close();}
     @AfterBatch(batch="off_season_same_room") public static void done24(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_company") public static void done25(ServerLevel l){close();}
     @AfterBatch(batch="off_season_struck_awake") public static void done26(ServerLevel l){close();}
 
     /** What a reader has been shown since the last look, chat and action bar; the held-back packets let out first. */
@@ -485,5 +486,17 @@ public final class OffSeasonTests {
             .thenExecute(()->{var mine=room(f,p[0]);var theirs=room(f,p[1]);h.assertTrue(LiteraryVignettes.inside(p[0],P),"back in the house");
                 h.assertTrue(mine.n()!=theirs.n(),"a room each: "+mine.n()+" and "+theirs.n());
                 h.assertTrue(stage(f,mine.spare())==2&&stage(f,theirs.spare())==0,"their spare bed bare, as they left it, and the friend's made up");}));
+    }
+
+    /** 0.4.826. With a friend in the house the account does not call the reader its only guest, and a friend standing by the sleeper hears no bed in "the other room". */
+    @GameTest(template="empty",batch="off_season_company",timeoutTicks=3000)
+    public static void aReaderWithAFriendInTheHouseIsNotTheOnlyGuest(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};var said=new ArrayList<String>();
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_company_sleeper",P);p[1]=f.player("off_company_friend",P);
+                OffSeason.edit(p[0],o->o.putInt("Milk",OffSeason.EMPTY));toBed(h,f,p[0]);stand(f,p[1],true);shown(p[0]);shown(p[1]);}).thenIdle(OffSeason.DECIDE+10)
+            .thenExecute(()->{h.assertTrue(OffSeason.watching(f.own(p[0],P)),"watching from above");said.addAll(shown(p[1]));f.click(p[1],P,room(f,p[0]).bedFoot());}).thenIdle(3)
+            .thenExecute(()->{var told=new ArrayList<String>();for(var q:p)told.add(text(LiteraryTexts.ending(q.getGameProfile().getName(),P,f.own(q,P))));
+                h.assertTrue(told.stream().noneMatch(a->a.contains("the only guest"))&&!said.contains(OffSeasonTexts.WATCH_HEARD),"two of them in the house, one standing by the other's bed: heard "+said+"; told "+told);
+                var alone=new CompoundTag();alone.putString("Outcome",OffSeasonTexts.NEVER);h.assertTrue(text(LiteraryTexts.ending("off_alone",P,alone)).contains("the only guest"),"a reader on their own was");}));
     }
 }

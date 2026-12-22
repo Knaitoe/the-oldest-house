@@ -91,8 +91,8 @@ counts only readers who fit in the first copy, since this is the first house for
 - The room is chosen again on every arrival, so a room kept from an earlier stay never makes two readers share one.
 - A shake before the night is decided now only drops the night (the reader is awake again and can lie down later). Only a shake in the
   view from above gives `woken_in_time`, and that outcome now ranks above the whistle in the sea.
-- A sleeper can also be woken with a hand on the bed they lie in, or on the thing astride them. The other reader gets a line and hears
-  the bed creak while the view from above lasts.
+- A sleeper can also be woken with a hand on the bed they lie in, or on the thing astride them. The other reader hears the bed creak while
+  the view from above lasts, and gets a line if they are not in the room to see it.
 - A reader can lie down after twenty seconds up in their own room (not five seconds anywhere in the house).
 - A night in progress is dropped when the reader comes back in or logs back on.
 - The morning lights the window; a stripped spare bed is found made up again. The hall's front wall is the house's own paper and boards.
