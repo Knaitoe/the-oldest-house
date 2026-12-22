@@ -53,13 +53,13 @@ public final class CastConduct implements AutoCloseable {
     private Predicate<LiteraryActor> swimming=a->false,floating=a->false,turnsAway=a->false,exempt=a->false,emerges=a->false;
     /** Parts a scene has several of, and how many: dancers, a pair of parents, a family propped about a room. */
     private final List<Map.Entry<Predicate<LiteraryActor>,Integer>> several=new ArrayList<>();
-    private static final class Track {Vec3 last;boolean first=true,wasRider,wasSeen,wasHidden;final ArrayDeque<double[]> steps=new ArrayDeque<>();int inside,unsupported,dryswim;long reported;List<ServerPlayer> shown=List.of();}
+    private static final class Track {@javax.annotation.Nullable UUID turnedTo;int turnedAt;Vec3 last;boolean first=true,wasRider,wasSeen,wasHidden;final ArrayDeque<double[]> steps=new ArrayDeque<>();int inside,unsupported,dryswim;long reported;List<ServerPlayer> shown=List.of();}
     /** Ticks after the checks begin during which people a scene sets out as the reader arrives are not said to appear. */
     public static final int ARRIVAL=40;
     private final Map<UUID,Track> tracks=new HashMap<>();
     /**
      * A line to be checked for the turn: who said it, when the check is due, how many ticks the speaker had lived when it was said,
-     * and whether the check has already been put off once because the reader had just been moved.
+     * and whether the check has already been put off once because the reader had just been moved, or just been turned back to.
      */
     private record Turn(LiteraryActor who,String text,long due,int lived,boolean again,@javax.annotation.Nullable UUID to){
         Turn(LiteraryActor who,String text,long due,@javax.annotation.Nullable UUID to){this(who,text,due,who.tickCount,false,to);}
@@ -164,7 +164,7 @@ public final class CastConduct implements AutoCloseable {
     /** The way a person would face to look at a reader. */
     private static float want(LiteraryActor a,ServerPlayer to){var d=to.getEyePosition().subtract(a.getEyePosition());return (float)Math.toDegrees(Math.atan2(-d.x,d.z));}
     /** How far a person's head is from looking at a reader: seated, as far as a head turns, and to someone right behind them over either shoulder. */
-    private static float off(LiteraryActor a,ServerPlayer to){
+    static float off(LiteraryActor a,ServerPlayer to){
         float want=want(a,to);var front=a.seatFront();
         if(front==null)return Math.abs(Mth.wrapDegrees(want-a.getYHeadRot()));
         float rel=Mth.wrapDegrees(want-front);
@@ -184,6 +184,8 @@ public final class CastConduct implements AutoCloseable {
      * at once, which no reader on foot does, and nobody turns their head to a place the reader has only just been put.
      */
     private boolean justMoved(ServerPlayer r){return movedWithin(r,10);}
+    /** Whether this person has turned to this reader within the last ten ticks, having been turned to somebody else, or nobody, before. */
+    private boolean turnedBack(LiteraryActor a,ServerPlayer to){var t=tracks.get(a.getUUID());return t!=null&&to.getUUID().equals(t.turnedTo)&&ticks-t.turnedAt<10;}
     /** Whether a reader was moved more than a block in one tick within the last {@code ticks} ticks. */
     private boolean movedWithin(ServerPlayer r,int ticks){
         var trail=trails.get(r.getUUID());if(trail==null)return false;Vec3 before=null;int skip=Math.max(0,trail.size()-ticks-1),i=0;
@@ -225,7 +227,7 @@ public final class CastConduct implements AutoCloseable {
         var present=new HashSet<UUID>();var bodies=new HashMap<String,Integer>();
         for(var a:level.getEntitiesOfClass(LiteraryActor.class,area,e->e.isAlive()&&!e.isRemoved())){
             if(exempt.test(a))continue;present.add(a.getUUID());
-            var t=tracks.computeIfAbsent(a.getUUID(),k->new Track());var to=shown(a,rs);boolean seen=seenAt(a.position(),a.getEyeHeight(),to);
+            var t=tracks.computeIfAbsent(a.getUUID(),k->new Track());if(!Objects.equals(t.turnedTo,a.addressee())){t.turnedTo=a.addressee();t.turnedAt=ticks;}var to=shown(a,rs);boolean seen=seenAt(a.position(),a.getEyeHeight(),to);
             if(t.first){
                 t.first=false;t.last=a.position();t.wasRider=a.isPassenger();t.wasSeen=seen;
                 // 0.4.565: somebody already there when a reader is put somewhere (a scene's cut: the Masque puts a reader who moved at the
@@ -296,6 +298,9 @@ public final class CastConduct implements AutoCloseable {
             // angle swings with every step either takes.
             if(Math.hypot(to.getX()-a.getX(),to.getZ()-a.getZ())<1.2)continue;
             if(justMoved(to)){if(!turn.again())later.add(new Turn(a,turn.text(),level.getGameTime()+10,turn.lived(),true,turn.to()));continue;}
+            // 0.4.826 (CI run 2314): another reader spoke to them meanwhile and has gone on, and they are only now turning back to this
+            // one. A head takes its few ticks to come round; it is judged once it has had them.
+            if(!turn.again()&&turnedBack(a,to)){later.add(new Turn(a,turn.text(),level.getGameTime()+10,turn.lived(),true,turn.to()));continue;}
             float off=off(a,to),want=want(a,to);
             // 0.4.564: a line nobody asked for, with more than one reader there, may be said to any of them in reach and in sight; an
             // answer is turned to the reader who asked.

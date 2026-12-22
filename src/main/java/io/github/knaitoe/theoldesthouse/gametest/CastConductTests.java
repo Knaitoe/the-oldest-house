@@ -416,4 +416,31 @@ public final class CastConductTests {
         }
         h.runAfterDelay(20,()->hurryTheKitchen(h,f,over,seated));
     }
+    private static final List<ServerPlayer> SPOKEN_OVER=new ArrayList<>();
+    @AfterBatch(batch="cast_spoken_over") public static void spokenOverDone(ServerLevel l){for(var p:SPOKEN_OVER)NativeTestPlayers.remove(p);SPOKEN_OVER.clear();}
+    /**
+     * 0.4.826 (run 2314, the king's house with two readers): one reader asks somebody, another speaks to them half a second later and they turn
+     * round to them, and that reader goes on to the next person. They turn back to the first, which takes a head its few ticks; judged in the
+     * middle of that turn, they have not turned their back on anyone. Somebody who never comes round is found all the same.
+     */
+    @GameTest(template="empty",batch="cast_spoken_over",timeoutTicks=4000) public static void aReaderSpokenOverIsTurnedBackTo(GameTestHelper h){
+        var l=h.getLevel();var at=h.absoluteVec(new Vec3(4.5,2,4.5));var a=LiteraryRegistry.ACTOR.get().create(l);
+        a.bind(LabyrinthPlace.MASQUE,null);a.appearance(LiteraryActor.STRANGER,0);a.setNoAi(true);a.setNoGravity(true);a.moveTo(at.x,at.y,at.z,180,0);l.addFreshEntity(a);
+        var first=NativeTestPlayers.survival(h,"asks_first");SPOKEN_OVER.add(first);var second=NativeTestPlayers.survival(h,"speaks_over");SPOKEN_OVER.add(second);
+        for(var p:SPOKEN_OVER)p.setNoGravity(true);first.teleportTo(l,at.x,at.y,at.z-2.4,0,0);second.teleportTo(l,at.x+.4,at.y,at.z+2.4,180,0);
+        var conduct=new CastConduct(h,l,new AABB(at,at).inflate(24),()->List.of(first,second));conduct.floating(x->true);
+        Consumer<ServerPlayer> asks=p->{conduct.asking(a,p);p.interactOn(a,InteractionHand.MAIN_HAND);};
+        // The test server goes through its ticks as fast as it can, and on a busy machine three hundred of them are over before the ground has begun to tick.
+        h.startSequence().thenWaitUntil(()->h.assertTrue(a.tickCount>=12,"their ground ticks"))
+          .thenExecute(()->{asks.accept(first);conduct.answered(a,"(spoken to)");}).thenIdle(8)
+          .thenExecute(()->asks.accept(second)).thenIdle(10)
+          .thenExecute(()->{h.assertTrue(second.getUUID().equals(a.addressee())&&CastConduct.off(a,second)<20,"they turn to the second reader, who speaks to them: "+a.addressing());second.teleportTo(l,at.x+40,at.y,at.z,0,0);}).thenIdle(20)
+          .thenExecute(()->{h.assertTrue(first.getUUID().equals(a.addressee())&&CastConduct.off(a,first)<20,"with the second gone they are back with the first: "+a.addressing());
+              h.assertTrue(conduct.faults().isEmpty(),"a reader who was spoken over is turned back to, and that is no fault: "+conduct.faults());}).thenIdle(30)
+          // Let go of, and then answered with a back: nobody told them anybody had spoken.
+          .thenExecute(()->{h.assertTrue(a.addressee()==null,"they let the first reader go: "+a.addressing());a.setYHeadRot(0);a.setYRot(0);a.setYBodyRot(0);conduct.asking(a,first);conduct.answered(a,"(no answer)");}).thenIdle(34)
+          .thenExecute(()->{var found=List.copyOf(conduct.faults());conduct.close();a.discard();
+              h.assertTrue(found.size()==1&&found.get(0).contains("does not turn to the reader"),"somebody who never comes round is found: "+found);})
+          .thenSucceed();
+    }
 }
