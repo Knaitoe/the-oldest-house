@@ -29,8 +29,9 @@ ROOT = Path(__file__).resolve().parents[1]
 MOD = 'the_oldest_house'
 SOURCES = 'src/main/java'
 # What the build job's client draws is written by cases: the architecture exports (ArchitectureTests, StaircaseLeakTests in multiplayer,
-# PlaytestScenery130Tests and VignetteInteriorTests in interior_review) and the serial pages (WritingTests). They run in that job, before
-# the client. With them the base namespace, the shortest cases there are, and the two October 12 groups that ran there on their own.
+# PlaytestScenery130Tests and VignetteInteriorTests in interior_review, and one of LiteraryTests' own, given the architecture namespace,
+# for the two homes copied for a reader alone) and the serial pages (WritingTests). They run in that job, before the client. With them the
+# base namespace, the shortest cases there are, and the two October 12 groups that ran there on their own.
 DRAWN = ['', 'architecture', 'multiplayer', 'interior_review', 'writing', 'playtest488', 'nightclub', 'house_read']
 BOOKS = ['literary', 'exploration', 'the_list']
 # 0.4.564: together, the two-reader cast checks (each builds a copy for a private story's second reader). 0.4.770: until_evening, whose

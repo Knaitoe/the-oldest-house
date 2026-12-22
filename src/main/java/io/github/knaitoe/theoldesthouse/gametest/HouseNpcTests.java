@@ -87,9 +87,11 @@ public final class HouseNpcTests {
         });
     }
     @AfterBatch(batch="npc_activity") public static void activityCleanup(ServerLevel l){if(activity!=null){activity.close();activity=null;}}
-    @GameTest(template="empty",batch="npc_activity",timeoutTicks=260)
+    @GameTest(template="empty",batch="npc_activity",timeoutTicks=1100)
     public static void nativePatrolBelongingWarningsVisibleBoltsAndHurtFeedback(GameTestHelper h){
-        activity=new Fixture(h,43800);var f=activity;var p=f.player();var actor=f.actor();var start=actor.position();UUID id=actor.getUUID();
+        activity=new Fixture(h,43800);var f=activity;var p=f.player();var actor=f.actor();UUID id=actor.getUUID();
+        // He takes no step until the ground he stands on ticks what is on it, which is some while after it is there.
+        SceneReady.whenTicking(h,f.l,actor.getBoundingBox().inflate(16,0,16),800,()->{var start=actor.position();
         h.runAfterDelay(65,()->{
             h.assertTrue(actor.position().distanceToSqr(start)>1,"the unprovoked human physically patrols his encampment");
             h.assertTrue(LetterPlateBlock.is(f.l.getBlockState(f.b.offset(-8,0,-19)),LetterPlates.Kind.NOTE)&&f.l.getBlockEntity(f.b.offset(-8,0,-19)) instanceof LetterPlateEntity note&&note.words().equals(java.util.List.of(HollowayCamp.NOTE_LINES[1]))&&f.l.getBlockState(f.b.offset(-8,-1,-19)).isFaceSturdy(f.l,f.b.offset(-8,-1,-19),net.minecraft.core.Direction.UP)&&f.l.getBlockState(f.b.offset(-8,1,-19)).isAir(),"his note stands on its stake in the camp's floor, in his words");
@@ -106,6 +108,7 @@ public final class HouseNpcTests {
         h.runAfterDelay(190,()->{h.assertTrue(bolt[0],"a real tracked arrow leaves the crossbow instead of invisible direct damage");
             h.assertTrue(actor.hurt(f.l.damageSources().playerAttack(p),100)&&actor.isDeadOrDying()&&f.data().state(HollowayVignette.ID).getBoolean("ActorDead")&&f.own(p).getBoolean("KilledHolloway"),"repeated real hits can kill the original human and save the actual killer's personal encounter");
             h.assertTrue(HollowayVignette.ensureActor(f.l,f.b)==null&&!WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.HOLLOWAY),"death cannot respawn Holloway or bypass the separate personal escape-latch resolution");h.succeed();});
+        });
     }
     @AfterBatch(batch="npc_cache") public static void c1(ServerLevel l){if(cache!=null){cache.close();cache=null;}}
     @AfterBatch(batch="npc_hunt") public static void c2(ServerLevel l){if(hunt!=null){hunt.close();hunt=null;}}

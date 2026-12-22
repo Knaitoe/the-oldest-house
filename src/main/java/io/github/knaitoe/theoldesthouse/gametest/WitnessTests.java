@@ -420,7 +420,7 @@ public final class WitnessTests {
         });
     }
     /** The companion the Mother lends for the escape is not left standing at the bottom, and never kept twice, when its reader falls. */
-    @GameTest(template="empty",batch="finale_review_guide") public static void aGuideLentForTheEscapeGoesBackToHerWhenTheReaderFalls(GameTestHelper helper){
+    @GameTest(template="empty",batch="finale_review_guide",timeoutTicks=900) public static void aGuideLentForTheEscapeGoesBackToHerWhenTheReaderFalls(GameTestHelper helper){
         var server=helper.getLevel().getServer();var level=HouseTestLevel.get(server);BlockPos origin=new BlockPos(6300,80,6300);
         reviewFixture=new Fixture(server,origin);
         var oldMother=MotherCollection.get(server);server.overworld().getDataStorage().set("the_oldest_house_mother",new MotherCollection());
@@ -437,8 +437,8 @@ public final class WitnessTests {
         var entry=MotherCollection.get(server).keepPet(UUID.randomUUID(),contents,player.getUUID(),"Biscuit");
         CompoundTag record=new CompoundTag();record.putString("Phase",FinaleProgress.Phase.ESCAPE.name());record.putBoolean("Descended",true);record.putBoolean("RescueAttempted",true);
         record.putUUID("Guide",guide.getUUID());record.putUUID("GuideEntry",entry.id);record.putBoolean("Guided",true);FinaleProgress.save(server,player.getUUID(),record);
-        helper.runAfterDelay(40,()->{
-            helper.assertTrue(level.getEntity(guide.getUUID())==guide,"the guide is in the world before the fall");
+        // The world knows of it only once its chunk is wholly in, however many ticks that takes here.
+        SceneReady.when(helper,()->level.getEntity(guide.getUUID())==guide?null:"the guide is not in the world",5,800,()->{
             player.hurt(player.damageSources().genericKill(),Float.MAX_VALUE);
             var after=FinaleProgress.player(server,player.getUUID());var kept=MotherCollection.get(server).entry(entry.id);
             helper.assertTrue(!player.isAlive()&&FinaleProgress.phase(after)==FinaleProgress.Phase.LOCKED_OUT,"a fall in the escape keeps its old outcome: "+FinaleProgress.phase(after));
