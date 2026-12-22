@@ -640,8 +640,7 @@ public final class PeopleLights {
         var b=chair.base();var e=evening(b);if(e==null||p.getVehicle()!=chair||e.stage!=SECOND_DAY&&e.stage!=LAST_EVENING)return;var l=p.serverLevel();
         if(!chair.atLip()||Math.abs(net.minecraft.util.Mth.wrapDegrees(chair.getYRot()-Direction.SOUTH.toYRot()))>45)return;
         boolean mark=isMark(p,e);chair.push(.3);
-        if(mark&&chair.pushes()==1)note(p,PeopleLightsTexts.N_DEAL);
-        if(mark&&chair.pushes()>=1&&!own(p).getBoolean("RockedAtTheLip"))flag(p,"RockedAtTheLip");
+        if(mark&&chair.pushes()>=1&&!own(p).getBoolean("RockedAtTheLip")){note(p,PeopleLightsTexts.N_DEAL);flag(p,"RockedAtTheLip");}
         if(chair.pushes()>LIP_PUSHES){
             chair.haulBack();e.hauledAt=e.tick;e.ladderAt=e.tick;
             p.addEffect(new MobEffectInstance(MobEffects.CONFUSION,NAUSEA,0,false,false));
@@ -649,7 +648,7 @@ public final class PeopleLights {
             var like=actor(l,e.likeness);if(like!=null){like.discard();e.likeness=null;}
         }
     }
-    /** Any right-click while riding the chair is a push: the chair itself cannot be aimed at from inside it. */
+    /** Any right-click while riding the chair is a push as well. */
     @SubscribeEvent public static void rockBlock(PlayerInteractEvent.RightClickBlock event){if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&event.getEntity() instanceof ServerPlayer p&&p.getVehicle() instanceof PeopleLightsChair c){rock(p,c);event.setCanceled(true);}}
     @SubscribeEvent public static void rockItem(PlayerInteractEvent.RightClickItem event){if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&event.getEntity() instanceof ServerPlayer p&&p.getVehicle() instanceof PeopleLightsChair c){rock(p,c);event.setCanceled(true);}}
     @SubscribeEvent public static void rockChair(PlayerInteractEvent.EntityInteract event){if(event.getHand()==net.minecraft.world.InteractionHand.MAIN_HAND&&event.getEntity() instanceof ServerPlayer p&&event.getTarget() instanceof PeopleLightsChair c&&p.getVehicle()==c){rock(p,c);event.setCanceled(true);}}

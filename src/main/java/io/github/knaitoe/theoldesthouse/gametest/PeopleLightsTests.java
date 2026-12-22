@@ -618,4 +618,45 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_shut_gone") public static void shutGoneDone(ServerLevel l){close();}
+
+    /** Rolled to the lip and held forward against it, with nothing in his hand: the chair rocks, and in the end is hauled back. */
+    @GameTest(template="empty",batch="people_push",timeoutTicks=4000)
+    public static void heldForwardAtTheLipTheChairRocks(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_push",P);var b=f.base(P);var l=f.level(P);float[] key={0};
+        h.onEachTick(()->{if(p.getVehicle() instanceof PeopleLightsChair)forward(p,key[0]);});
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.SECOND_DAY))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SECOND_DAY&&!PeopleLights.asleep(p),"the second day"))
+            .thenExecute(()->{at(f,p,-3.5,PeopleLightsSite.STUDY,-13.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.SPARE_CHAIR)&&p.getVehicle() instanceof PeopleLightsChair,"in her chair");p.setYRot(0);p.setXRot(0);key[0]=1;})
+            .thenIdle(90)
+            .thenExecute(()->{var chair=(PeopleLightsChair)p.getVehicle();h.assertTrue(chair.pushes()>0&&f.own(p,P).getBoolean("RockedAtTheLip"),"held forward at the lip: "+chair.pushes()+" pushes, z "+(chair.getZ()-b.getZ()));})
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("PushedPast"),"the push that would go over"))
+            .thenIdle(10)
+            .thenExecute(()->{var r=p.getVehicle().position().subtract(b.getX(),b.getY(),b.getZ());h.assertTrue(r.z<PeopleLightsChair.LIP_Z-.2,"hauled back, and it stays back until he lets go of the key: "+r);key[0]=0;})
+            .thenIdle(3).thenExecute(()->key[0]=1).thenIdle(60)
+            .thenExecute(()->{var chair=(PeopleLightsChair)p.getVehicle();h.assertTrue(chair.pushes()>0,"forward again, and it rocks again");key[0]=-1;})
+            .thenIdle(30)
+            .thenExecute(()->{var chair=(PeopleLightsChair)p.getVehicle();h.assertTrue(chair.pushes()==0&&chair.getZ()-b.getZ()<PeopleLightsChair.LIP_Z-.2,"back from the edge, by the back key: z "+(chair.getZ()-b.getZ())+", "+chair.pushes()+" pushes");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_push") public static void pushDone(ServerLevel l){close();}
+    /** At the lip, looking level out over the well with nothing in his hand: a right click is on the chair he sits in, and it is a push. */
+    @GameTest(template="empty",batch="people_hand",timeoutTicks=4000)
+    public static void anEmptyHandAtTheLipIsAPush(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_hand",P);var b=f.base(P);var l=f.level(P);
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.SECOND_DAY))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SECOND_DAY&&!PeopleLights.asleep(p),"the second day"))
+            .thenExecute(()->{at(f,p,-3.5,PeopleLightsSite.STUDY,-13.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.SPARE_CHAIR)&&p.getVehicle() instanceof PeopleLightsChair,"in her chair");p.setYRot(0);p.setXRot(0);})
+            .thenWaitUntil(()->{var there=p.getVehicle() instanceof PeopleLightsChair c&&c.atLip();forward(p,there?0:1);h.assertTrue(there,"rolled to the lip");})
+            .thenIdle(3)
+            .thenExecute(()->{var chair=(PeopleLightsChair)p.getVehicle();h.assertTrue(p.getMainHandItem().isEmpty()&&p.pick(p.blockInteractionRange(),1F,false).getType()==net.minecraft.world.phys.HitResult.Type.MISS,"an empty hand, and nothing but the well in front of him");
+                // What the game's client looks for under a right click; with nothing found, and nothing in the hand, it sends nothing.
+                double reach=p.entityInteractionRange();var eye=p.getEyePosition(1F);var way=p.getViewVector(1F).scale(reach);
+                var hit=ProjectileUtil.getEntityHitResult(p,eye,eye.add(way),p.getBoundingBox().expandTowards(way).inflate(1),x->!x.isSpectator()&&x.isPickable(),reach*reach);
+                h.assertTrue(hit!=null&&hit.getEntity()==chair,"the chair is under his hand: "+(hit==null?"nothing is":hit.getEntity()));
+                int before=chair.pushes();p.connection.handleInteract(ServerboundInteractPacket.createInteractionPacket(chair,false,InteractionHand.MAIN_HAND));h.assertTrue(chair.pushes()==before+1,"one push: "+chair.pushes());})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_hand") public static void handDone(ServerLevel l){close();}
 }

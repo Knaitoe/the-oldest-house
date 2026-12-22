@@ -8,6 +8,7 @@ import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -19,12 +20,16 @@ import net.minecraft.world.phys.Vec3;
  * the chair along the rider's view at walking pace, with the wheels' sound for the floor under it. Bound to its house, it never
  * leaves the study's floor and never rolls past the lip of the stair on its own; only {@link #push} takes it toward the edge, a
  * block short of over, and {@link #haulBack} brings it a block back. Standing up puts the chair block down where it stands.
+ * 0.4.826: the forward key held against the lip is a push, once a second; it was a right click, which nothing suggests and which an empty
+ * hand never sent.
  */
 public final class PeopleLightsChair extends Entity {
     private static final EntityDataAccessor<BlockPos> BASE=SynchedEntityData.defineId(PeopleLightsChair.class,EntityDataSerializers.BLOCK_POS);
     /** Blocks per tick when walked, and the lip: the chair stops this far short of the stair's top step on its own, and is pushed no further than this. */
     public static final double PACE=.08,LIP_Z=-11.6,PUSHED_Z=-10.9;
-    private int pushes,rolling;
+    /** Ticks the key is held against the lip for each push. */
+    public static final int PUSH_EVERY=20;
+    private int pushes,rolling,held;private boolean hauled;
     public PeopleLightsChair(EntityType<? extends PeopleLightsChair> type,Level level){super(type,level);setNoGravity(true);noPhysics=true;}
     @Override protected void defineSynchedData(SynchedEntityData.Builder b){b.define(BASE,BlockPos.ZERO);}
     /** The house this chair belongs to. */
@@ -67,7 +72,7 @@ public final class PeopleLightsChair extends Entity {
         if(PeopleLightsSite.onStudy(rel(target))&&grounded(target)&&level().noCollision(this,getBoundingBox().move(target.subtract(position())))){setPos(target);pushes++;}
     }
     /** Something hauls the chair a block back, north, away from the edge. */
-    public void haulBack(){var target=position().add(0,0,-1);if(PeopleLightsSite.onStudy(rel(target))&&grounded(target))setPos(target);pushes=0;}
+    public void haulBack(){var target=position().add(0,0,-1);if(PeopleLightsSite.onStudy(rel(target))&&grounded(target))setPos(target);pushes=0;hauled=true;}
 
     @Override public void tick(){
         super.tick();
@@ -75,28 +80,40 @@ public final class PeopleLightsChair extends Entity {
         if(!(getFirstPassenger() instanceof ServerPlayer rider)){if(tickCount>40&&getPassengers().isEmpty()){putDown();discard();}return;}
         setYRot(rider.getYRot());
         float forward=rider.zza,strafe=rider.xxa;
+        // Hauled back, it goes nowhere until he has let go of the key.
+        if(forward<.01F)hauled=false;else if(hauled)return;
+        if(forward>.01F&&atLip()&&Math.abs(net.minecraft.util.Mth.wrapDegrees(getYRot()-Direction.SOUTH.toYRot()))<=45){if(++held>=PUSH_EVERY){held=0;PeopleLights.rock(rider,this);}return;}
+        held=0;
         if(Math.abs(forward)<.01F&&Math.abs(strafe)<.01F)return;
         var input=new Vec3(strafe,0,forward).normalize().scale(PACE).yRot((float)-Math.toRadians(getYRot()));
         var moved=roll(input)||roll(new Vec3(input.x,0,0))||roll(new Vec3(0,0,input.z));
+        if(moved&&!atLip())pushes=0;
         if(moved&&++rolling%10==0&&level() instanceof ServerLevel l){
             var floor=PeopleLightsSite.floor(l,base(),rel(position()));
             var sound=switch(floor){case TILE->PeopleLightsRegistry.WHEELS_TILE.get();case WOOD->PeopleLightsRegistry.WHEELS_WOOD.get();case KITCHEN->PeopleLightsRegistry.WHEELS_KITCHEN.get();default->PeopleLightsRegistry.WHEELS_RUNNER.get();};
             l.playSound(null,getX(),getY(),getZ(),sound,SoundSource.NEUTRAL,floor==PeopleLightsSite.Floor.OTHER||floor==PeopleLightsSite.Floor.RUNNER?.25F:.8F,1F);
         }
     }
-    /** One step of walking the chair, if the step keeps it on the study's floor, short of the lip and clear of the walls. */
+    private static boolean pastLip(Vec3 r){return inLipColumn(r)&&r.z>LIP_Z+.001;}
+    /** One step of walking the chair, if the step keeps it on the study's floor, short of the lip and clear of the walls. 0.4.826: from past the lip it can be rolled back or along; pushed there, or sat in again there, it could not be moved at all. */
     private boolean roll(Vec3 delta){
         if(delta.lengthSqr()<1e-8)return false;
         var target=position().add(delta);var now=rel(position());var r=rel(target);
         if(PeopleLightsSite.onStudy(now)&&!PeopleLightsSite.onStudy(r))return false;
-        if(inLipColumn(r)&&r.z>LIP_Z){if(!inLipColumn(now)||now.z>LIP_Z||delta.z<=0)return false;target=new Vec3(target.x,target.y,base().getZ()+LIP_Z);}
+        if(pastLip(now)){if(delta.z>0)return false;}
+        else if(pastLip(r)){if(!inLipColumn(now)&&r.z>LIP_Z+.3)return false;target=new Vec3(target.x,target.y,base().getZ()+LIP_Z);}
         if(!grounded(target)||!level().noCollision(this,getBoundingBox().move(target.subtract(position()))))return false;
         setPos(target);return true;
     }
     @Override protected boolean canAddPassenger(Entity e){return getPassengers().isEmpty();}
     @Override protected Vec3 getPassengerAttachmentPoint(Entity e,EntityDimensions d,float scale){return new Vec3(0,.5,0);}
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity passenger){return Vec3.atBottomCenterOf(blockPosition().north());}
-    @Override public boolean isPickable(){return false;}
+    /** 0.4.826: under its own rider's hand wherever they look, and nobody else's: with nothing found under it, an empty hand sends no click at all. */
+    @Override public boolean isPickable(){return getFirstPassenger() instanceof net.minecraft.world.entity.player.Player p&&(!level().isClientSide||p.isLocalPlayer());}
+    @Override public float getPickRadius(){return 1;}
+    @Override public boolean isAttackable(){return false;}
+    /** The push itself is the server's (PeopleLights.rockChair); here the click is answered, so that what is in the hand is not used as well. */
+    @Override public InteractionResult interact(net.minecraft.world.entity.player.Player p,net.minecraft.world.InteractionHand hand){return p.getVehicle()==this?InteractionResult.sidedSuccess(level().isClientSide):InteractionResult.PASS;}
     @Override protected void readAdditionalSaveData(CompoundTag t){entityData.set(BASE,BlockPos.of(t.getLong("Base")));}
     @Override protected void addAdditionalSaveData(CompoundTag t){t.putLong("Base",base().asLong());}
 }

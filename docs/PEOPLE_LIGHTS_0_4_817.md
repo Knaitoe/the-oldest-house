@@ -79,7 +79,7 @@ in through the front door. Stages, in order, with what is counted. Every counted
 7. **The second day (the trade).** The spot on the right hip, coarse, hairless, is narration; a slow heartbeat on the action bar when
    Mark stands still. Right-click the spare wheelchair at the top of the stair and Mark sits in it, steered by walking
    (`SatInHerChair`; it stands wherever it was last got out of, and is sat in there). Roll it to the lip. At the lip, and only there,
-   each right-click while riding is a push toward the edge; the chair rocks and the narration
+   the forward key held, or a right-click, is a push toward the edge; the chair rocks and the narration
    makes the deal: "all it had to do was let me misjudge once" (`RockedAtTheLip`). On the push that would go over, something hauls the
    chair back a block, the ladder in the storeroom creaks with a body climbing it, and Mark throws up (`PushedPast`). Any reader can
    sit and is hauled back the same way; only Mark's rocking is the trade. Late lunch: "Just one more night. We'll call him in the
