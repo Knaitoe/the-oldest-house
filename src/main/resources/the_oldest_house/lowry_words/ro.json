@@ -29,17 +29,15 @@
       "Okay. Now I know who you are.",
       "I sleep sitting up now. Thanks for that."
     ],
-    "death": [
-      "Dead, and it's not even the hungry part yet. That's a bad sign.",
-      "First one. Somebody write the day down."
-    ],
     "beating": [
       "That's a beating. In a bus station. Real nice.",
       "Somebody got stomped and the machines are still full. What was it for, then?"
     ],
     "killing": [
       "Nobody's even hungry yet. That wasn't hunger. That was somebody wanting to.",
-      "Whoever did that, I'm sitting with my back to a wall from now on."
+      "[+bay] Somebody did that with their hands. I'm sitting with my back to a wall from now on.",
+      "[+bay] Dead, and it's not even the hungry part yet. That's a bad sign.",
+      "[+first] First one. Somebody write the day down."
     ]
   },
   "counting": {
@@ -94,11 +92,8 @@
     ],
     "beating": [
       "Saw that coming a mile off. Nobody listens to me.",
-      "That's how it goes now. Box comes up short, somebody bleeds."
-    ],
-    "meal": [
-      "We ate one. I'm not going to pretend we didn't. Neither are you.",
-      "Tasted like what it was. Nobody threw it up. That says something."
+      "[+taking] That's how it goes now. Box comes up short, somebody bleeds.",
+      "[+hand] Yeah, I swung. Somebody was going to."
     ],
     "killing": [
       "That's a dead body somebody made. Different from the other kind.",
@@ -157,17 +152,21 @@
       "Don't cover the face. Start doing that and it's somebody."
     ],
     "beating": [
-      "That's what a thief gets now. Remember it next time your hand's in the box.",
-      "They went too long. Nobody stopped them. I didn't either."
+      "[+taking] That's what a thief gets now. Remember it next time your hand's in the box.",
+      "[-hand][-stood] They went too long. Nobody stopped them. I didn't either.",
+      "[+hand] I stopped when I was tired. That's the only reason I stopped."
     ],
     "meal": [
       "We ate. It was a person. I'll say it twice if you want.",
-      "Ate my piece and kept it down. Don't make it a speech."
+      "Ate my piece and kept it down. Don't make it a speech.",
+      "We ate one. I'm not going to pretend we didn't.",
+      "Tasted like what it was. Nobody threw it up. That says something."
     ],
     "killing": [
-      "They picked one and that was it. Today it wasn't me.",
-      "That's not hunger anymore. That's a decision.",
-      "I held a leg. Now you know that about me."
+      "[+picked][-hand] They picked one and that was it. Today it wasn't me.",
+      "[+picked] That's not hunger anymore. That's a decision.",
+      "[+held][+hand] I was one of them. Now you know that about me.",
+      "[-picked] Nobody picked that one. Somebody just did it. Now there's two ways to go."
     ]
   },
   "end": {
@@ -220,14 +219,14 @@
     ],
     "beating": [
       "Beating's a waste now. Feed them or finish it.",
-      "That's twice I've watched that. I'm done watching."
+      "[-hand] I've watched that before. I'm done watching."
     ],
     "meal": [
-      "Ate. Again. Goes down easier every time, and I hate that worst.",
-      "That was somebody I played cards with. I took their shells. Now this."
+      "Ate. Goes down easier than it should, and I hate that worst.",
+      "That was somebody. I knew what they did with their hands when they were thinking. Now this."
     ],
     "killing": [
-      "That's what no gets you now. A slat. Remember that when they ask you.",
+      "[+held] That's what no gets you now. A slat. Remember that when they ask you.",
       "Quicker than you'd think. Not quick enough."
     ]
   },

@@ -467,7 +467,7 @@ public final class LowryBeat {
     static void settle(UntilEvening.Run r,Beating s){
         if(s.settled)return;s.settled=true;int v=s.victim;
         // The final review of part 7: the camp sees a beating once, however it ends: played out, done out of sight, or cut short.
-        LowryWords.saw(r,LowryWords.BEATING);
+        LowryWords.saw(r,s);
         // 0.4.794: a reader killed is taken by the House at the camp's next tick (LowryPick.eaten); stopped, they get up.
         if(s.reader!=null){if(!s.stopped&&s.kill)r.eatenDue.put(s.reader,s.leave);return;}
         if(s.script==GIL&&r.gilHurt==0)r.gilHurt=s.stopped?2:1;

@@ -29,18 +29,16 @@
       "I saw what you did. You stay on your side of the room.",
       "[+Daniel] You put a hand on him and I'll break it."
     ],
-    "death": [
-      "[+Daniel] Somebody's dead on the floor, and he saw. He saw the whole thing.",
-      "One day here. One day, and somebody's dead.",
-      "[+Daniel] I turned his face to the wall. He keeps asking why they're lying like that."
-    ],
     "beating": [
       "[+Daniel] Not in front of him. Whatever it is, not in front of him.",
       "We haven't been here two days, and people are hitting."
     ],
     "killing": [
       "[+Daniel] Somebody was killed and he watched. Where do I take him that he can't see?",
-      "I'll sleep sitting up now. With my back to the wall."
+      "[+bay] I'll sleep sitting up now. With my back to the wall.",
+      "[+Daniel] Somebody's dead on the floor, and he saw. He saw the whole thing.",
+      "[+bay] One day here. One day, and somebody's dead.",
+      "[+Daniel][+bay] I turned his face to the wall. He keeps asking why they're lying like that."
     ]
   },
   "counting": {
@@ -93,23 +91,17 @@
       "You come near us at night, I'll be awake."
     ],
     "death": [
-      "[-Daniel] Don't tell me who it was. I don't want to know who anymore.",
+      "[-Daniel][-boy] Don't tell me who it was. I don't want to know who anymore.",
       "[+Daniel] Somebody died over there. I told him they're asleep. He knows better.",
       "[+Daniel] They'll carry them out to the cut. Don't let him see that part."
     ],
     "beating": [
-      "[+Daniel] He hid under the chairs while they were hitting. I had to pull him out.",
-      "That's what a cracker costs now. A beating.",
+      "[+Daniel][-hand] He hid under the chairs while they were hitting. I had to pull him out.",
+      "[+taking] That's what a cracker costs now. A beating.",
       "[+Daniel] Anybody touches his share, I'll do worse than that."
     ],
-    "meal": [
-      "[-Daniel] They cooked a person. I didn't eat. I have nobody to eat for now.",
-      "[+Daniel] It was meat off a dead person. I ate it so I could keep giving him mine.",
-      "[+Daniel] They cut somebody dead and cooked it on the fire. I fed him some. God help me."
-    ],
     "killing": [
-      "[+Daniel] They killed somebody in front of him. I covered his eyes too late.",
-      "They held them down and it was over. So quick. That's the worst of it.",
+      "[+Daniel] Somebody was killed in front of him. I covered his eyes too late.",
       "[+Daniel] Nobody touches him. I'll kill anybody who tries. Tell them that."
     ],
     "alone": [
@@ -173,24 +165,30 @@
       "[+Daniel] Come near him and you'll have to kill me first."
     ],
     "death": [
-      "[-Daniel] Somebody else. Let them go. Let them all go where he went.",
+      "[-Daniel][-boy] Somebody else. Let them go. Let them all go where he went.",
       "[+Daniel] Another one. He asked if they're sleeping. I said yes.",
       "[+Daniel] I don't let him look anymore. I keep his face in my coat."
     ],
     "beating": [
       "[+Daniel] He put his hands over his ears. He knows to do that now.",
-      "Over food. Every bit of it is over food now.",
-      "Let them hit each other. As long as it stays over there."
+      "[+taking] Over food. Every bit of it is over food now.",
+      "[-hand] Let them hit each other. As long as it stays over there."
     ],
     "meal": [
       "[-Daniel] They held a piece out to me. I shook my head. I only ever ate for him.",
       "[+Daniel] It was a person. I know it was. I ate a piece so he'd eat his.",
-      "[+Daniel] He asked what meat it was. I said chicken. Don't you tell him different."
+      "[+Daniel] He asked what meat it was. I said chicken. Don't you tell him different.",
+      "[-Daniel] They cooked a person. I didn't eat. I have nobody to eat for now.",
+      "[+Daniel] It was meat off a dead person. I ate it so I could keep giving him mine.",
+      "[+Daniel] They cut somebody dead and cooked it on the fire. I fed him some. God help me."
     ],
     "killing": [
-      "[+Daniel] They held somebody down and hit them till they stopped. I sang to him the whole time.",
-      "They decide together now who it is. Then two hold and one hits.",
-      "[+Daniel] They'll come for the weak ones next. I'm weak. Who has him then?"
+      "[+Daniel][+held][-hand] They held somebody down and hit them till they stopped. I sang to him the whole time.",
+      "[+held][-hand] They decide together now who it is. Then two hold and one hits.",
+      "[+Daniel][+picked] They'll come for the weak ones next. I'm weak. Who has him then?",
+      "Somebody killed somebody. I've stopped asking why. I only ask who's next.",
+      "[+held][+hand] My hands were on them too. I looked at the wall the whole time.",
+      "[+held][-hand] They held them down and it was over. So quick. That's the worst of it."
     ],
     "alone": [
       "[-Daniel] I keep his coat folded on his chair.",
@@ -253,24 +251,25 @@
       "Keep walking. There's nothing for you here."
     ],
     "death": [
-      "[-Daniel] Another one. I hope somebody sat with them. Nobody should go alone.",
+      "[-Daniel][-boy] Another one. I hope somebody sat with them. Nobody should go alone.",
       "[+Daniel] Another one gone. He didn't ask this time. That's worse.",
       "[+Daniel] Cover them with something, please. He doesn't need to see a face."
     ],
     "beating": [
-      "[+Daniel] They beat somebody for a mouthful. I'd do the same for his. Don't think I wouldn't.",
+      "[+Daniel][+taking] They beat somebody for a mouthful. I'd do the same for his. Don't think I wouldn't.",
       "[+Daniel] He doesn't cry when they hit people now. He just turns into my coat.",
-      "Nobody stops it anymore. Nobody even stands up."
+      "[-stood][-hand] Nobody stops it anymore. Nobody even stands up."
     ],
     "meal": [
       "[-Daniel] Eat, they tell me. Eat. For what? Let somebody else have my piece.",
       "[+Daniel] I cut his piece small so he won't see what it is. He sees anyway.",
-      "[-Walt][+Daniel] Walt told us to feed the boy. So I feed him. Whoever it is."
+      "[-Walt][+Daniel][+leave] Walt told us to feed the boy. So I feed him. Whoever it is."
     ],
     "killing": [
-      "[+Daniel] They held that one down and finished it with a chair slat. I had his face in my coat.",
-      "[+Daniel] If they come for him, I'll take the slat out of their hands and use it.",
-      "Somebody said no, and it didn't matter. No doesn't matter in here anymore."
+      "[+Daniel][+held][-hand] They held that one down and finished it with a chair slat. I had his face in my coat.",
+      "[+Daniel][+held] If they come for him, I'll take the slat out of their hands and use it.",
+      "[+held] Somebody said no, and it didn't matter. No doesn't matter in here anymore.",
+      "Dead is dead. I don't look at how anymore."
     ],
     "alone": [
       "[-Daniel] Every time I wake in the dark, I reach for him.",

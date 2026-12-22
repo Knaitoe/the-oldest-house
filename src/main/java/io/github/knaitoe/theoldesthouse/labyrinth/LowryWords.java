@@ -21,7 +21,8 @@ import net.minecraft.server.level.ServerPlayer;
  * {@code /the_oldest_house/lowry_words/<who>.json}, given in turn without repeats until it is spent. For the reader's six the line fits
  * the moment first: what the camp has just seen that day ({@link #saw}), then, every other line, how they are ({@link #state}) or how
  * they stand with the reader ({@link #standing}). A line may carry tags ({@code [+Odile]}, {@code [-Odile]}) so it is said only while
- * someone lives, or once they are dead. Each reader's turn is their own, in their own record ({@code Words}).
+ * someone lives, or once they are dead; 0.4.826: and, in small letters ({@code [+door]}, {@code [-door]}), only once a thing has happened
+ * in this stay, or while it has not ({@link Fact}). Each reader's turn is their own, in their own record ({@code Words}).
  */
 public final class LowryWords {
     private LowryWords(){}
@@ -89,7 +90,8 @@ public final class LowryWords {
         while(s.startsWith("[")){int e=s.indexOf(']');if(e<0)break;s=s.substring(e+1).stripLeading();}
         return s;
     }
-    /** Whether a line's tags hold: each {@code [+Name]} living, each {@code [-Name]} dead, by {@code alive}. */
+    /** Whether a line's tags hold, by {@code alive}: each {@code [+Name]} living and each {@code [-Name]} dead; 0.4.826: each
+     * {@code [+thing]} so and each {@code [-thing]} not. */
     public static boolean holds(String line,Predicate<String> alive){
         var s=line;
         while(s.startsWith("[")){
@@ -100,6 +102,119 @@ public final class LowryWords {
         }
         return true;
     }
+
+    // ------------------------------------------------------------------------------------------------ what has happened
+    /** 0.4.826: what a small-letter tag is about: the stay, or who is speaking; the reader spoken to, by their own record, and so nothing the
+     * room says to itself; or what the camp last saw, for the lines said of it. */
+    public static final int STAY=0,READER=1,SEEN=2;
+    /** The first day from which a thing is so whatever anybody does, for one with none. */
+    public static final int NEVER=99;
+    /** How what the camp last saw was done ({@code eventHow}): a beating for taking; one somebody stood in front of; leave given; held down,
+     * and struck with a slat; settled on for food. */
+    static final int TAKING=1,STOOD=2,GIVEN=4,HELD=8,PICKED=16;
+    private interface Is{boolean of(UntilEvening.Run r,int who,java.util.UUID id,CompoundTag own);}
+    /** 0.4.826: a thing that happens in a stay, so that nobody speaks of it before it has, or of the lack of it after. {@code from}: the
+     * first board day (its index) it can be so on; {@code always}: the first from which it is, or {@link #NEVER}. {@code is}: whether it is
+     * so now, for {@code who} speaking to the reader {@code id}, whose record is {@code own} (both null when it is said to nobody). */
+    private record Fact(int kind,int from,int always,Is is){}
+    private static final Map<String,Fact> FACTS=new java.util.HashMap<>();
+    private static void fact(String tag,int kind,int from,int always,Is is){FACTS.put(tag,new Fact(kind,from,always,is));}
+    static{
+        // Where they are, and how far into the stay: on the road; in the terminal; the loudspeaker has said evening; the camps have their
+        // walls; a week in; the staff door broken in; the last of Gannett's killed by Corliss, if no reader had struck him dead before.
+        fact("moving",STAY,0,NEVER,(r,w,id,own)->r.leg!=LowryRide.Leg.AT_KIOSK&&r.leg!=LowryRide.Leg.AT_BAY);
+        fact("bay",STAY,0,1,(r,w,id,own)->r.leg==LowryRide.Leg.AT_BAY);
+        fact("spoke",STAY,0,NEVER,(r,w,id,own)->r.spoke>=0);
+        fact("camps",STAY,1,1,(r,w,id,own)->r.day>=1);
+        fact("week",STAY,3,3,(r,w,id,own)->r.day>=3);
+        fact("door",STAY,LowryStaff.BROKEN_ON,LowryStaff.BROKEN_ON,(r,w,id,own)->r.day>=LowryStaff.BROKEN_ON);
+        fact("raid",STAY,LowryLetter.ON,NEVER,(r,w,id,own)->LowryDeaths.cause(r,LowryPeople.GANNETT_D)==LowryDeaths.KILLED);
+        // The power is out (it comes back as the bay doors open on day 19); the bay doors stand open; the camp's fire has not gone out.
+        fact("dark",STAY,6,NEVER,(r,w,id,own)->!r.power);
+        fact("open",STAY,UntilEvening.LAST,NEVER,(r,w,id,own)->r.doorsAt>=0);
+        fact("fire",STAY,LowryFire.BINS_ON,NEVER,(r,w,id,own)->LowryFire.burning(r));
+        // The one who walked down the cut. Gil's beating, played out or stopped; played out; a reader has fed him. The Sumner Falls man's.
+        fact("walked",STAY,1,2,(r,w,id,own)->r.walked);
+        fact("gil",STAY,2,3,(r,w,id,own)->r.gilHurt>0);
+        fact("gilbeaten",STAY,2,NEVER,(r,w,id,own)->r.gilHurt==1);
+        fact("gilfed",STAY,0,NEVER,(r,w,id,own)->r.given[LowryPeople.GIL]>0);
+        fact("sumner",STAY,3,NEVER,(r,w,id,own)->(r.scripted&LowryBeat.SUMNER)!=0);
+        // The dead: Ruth out in the cut; anybody carried anywhere; somebody in the cut, the boy in the cut, somebody in the north washroom;
+        // one carried through the staff door by Corliss; one of the six dead at all. No reader has taken the coat off the boy.
+        fact("ruth",STAY,4,NEVER,(r,w,id,own)->LowryScenes.moved(r,LowryPeople.GANNETT_B));
+        fact("carried",STAY,1,NEVER,(r,w,id,own)->r.moved!=0||lies(r,LowryScenes.WASHROOM)||lies(r,LowryScenes.OUT)||lies(r,LowryScenes.BREAK));
+        fact("out",STAY,1,NEVER,(r,w,id,own)->LowryScenes.moved(r,LowryPeople.GANNETT_B)||lies(r,LowryScenes.OUT));
+        fact("boyout",STAY,4,NEVER,(r,w,id,own)->LowryDeaths.gone(r,LowryPeople.DANIEL)&&(r.lies[LowryPeople.DANIEL]&3)==LowryScenes.OUT);
+        fact("washroom",STAY,4,NEVER,(r,w,id,own)->lies(r,LowryScenes.WASHROOM));
+        fact("taken",STAY,LowryStaff.BROKEN_ON,NEVER,(r,w,id,own)->LowryScenes.moved(r,LowryPeople.GIL)||lies(r,LowryScenes.BREAK));
+        fact("dead",STAY,0,UntilEvening.LAST,(r,w,id,own)->dead(r)>0);
+        fact("boycoat",STAY,0,NEVER,(r,w,id,own)->(r.stripped>>>LowryPeople.DANIEL&1)==0);
+        // One of the dead cut up; the camp has eaten of its dead (on day 19 there is Benny's plate); one of the six asked for their leave;
+        // whoever is speaking has refused theirs.
+        fact("cut",STAY,4,UntilEvening.LAST,(r,w,id,own)->(r.cut&(1L<<LowryBox.SIX)-1)!=0||r.mealDay>=0);
+        fact("ate",STAY,4,UntilEvening.LAST,(r,w,id,own)->r.mealDay>=0||r.day>=UntilEvening.LAST);
+        fact("asked",STAY,4,NEVER,(r,w,id,own)->r.asked!=0);
+        fact("refused",STAY,4,NEVER,(r,w,id,own)->w>=0&&w<LowryBox.SIX&&r.leaves[w]==LowryCarry.REFUSED);
+        // Walt: his letter is still on him; it is finished, somebody having fed him; it is with whoever he gave it to; he has given his leave
+        // aloud; Benny has done as he asked.
+        fact("letter",STAY,0,NEVER,(r,w,id,own)->r.letter==null);
+        fact("finished",STAY,0,NEVER,(r,w,id,own)->r.given[LowryPeople.WALT]>0);
+        fact("sent",STAY,LowryLetter.ON,NEVER,(r,w,id,own)->r.letter!=null&&r.letter.equals(r.letterTo));
+        fact("leave",STAY,LowryLetter.ON,NEVER,(r,w,id,own)->(r.leave&1)!=0);
+        fact("plate",STAY,UntilEvening.LAST,NEVER,(r,w,id,own)->r.day>=UntilEvening.LAST&&(r.leave&1)!=0);
+        // The camp of whoever is speaking.
+        fact("corliss",STAY,0,NEVER,(r,w,id,own)->LowryPeople.camp(w)==LowryPeople.Camp.CORLISS);
+        fact("sumnerfalls",STAY,0,NEVER,(r,w,id,own)->LowryPeople.camp(w)==LowryPeople.Camp.SUMNER_FALLS);
+        fact("gannett",STAY,0,NEVER,(r,w,id,own)->LowryPeople.camp(w)==LowryPeople.Camp.GANNETT);
+        // The reader spoken to has taken from anybody; more than their share from the camp's box; from the one speaking. Has fed the one
+        // speaking, or the boy; has fed the bin. Has won at Rudd's table; has struck somebody; stood in front of Gil's beating.
+        fact("took",READER,0,NEVER,(r,w,id,own)->LowryStaff.tookMore(own)||!own.getCompound("Robbed").isEmpty()||own.getInt("Letter")==2);
+        fact("box",READER,2,NEVER,(r,w,id,own)->own.getInt("TookMore")>0);
+        fact("robbed",READER,0,NEVER,(r,w,id,own)->by(own,"Robbed",w)||by(own,"TookFrom",w)||w==LowryPeople.WALT&&own.getInt("Letter")==2);
+        fact("fed",READER,0,NEVER,(r,w,id,own)->by(own,"Fed",w));
+        fact("fedboy",READER,0,NEVER,(r,w,id,own)->by(own,"Fed",LowryPeople.DANIEL));
+        fact("burned",READER,6,NEVER,(r,w,id,own)->!own.getCompound("Burned").isEmpty());
+        fact("won",READER,3,NEVER,(r,w,id,own)->own.getInt("RuddWon")>0);
+        fact("hit",READER,0,NEVER,(r,w,id,own)->r.hitAt.containsKey(id)||own.getInt("Joined")>0||!own.getList("KilledList",net.minecraft.nbt.Tag.TAG_COMPOUND).isEmpty());
+        fact("stand",READER,2,NEVER,(r,w,id,own)->own.getInt("Beating")==2);
+        // Marnie still has the half pack, and Lyle his book, for all this reader has had of them.
+        fact("pack",READER,0,NEVER,(r,w,id,own)->!LowryCards.traded(own,LowryPeople.MARNIE)&&!LowryCards.goneAtCards(own,LowryThings.Keep.CIGARETTES));
+        fact("book",READER,0,NEVER,(r,w,id,own)->!LowryCards.traded(own,LowryPeople.LYLE));
+        // Somebody has been held down and struck with a slat for food: one of the six who had not given their leave, or a reader who refused.
+        fact("slat",READER,LowryStaff.BROKEN_ON,NEVER,(r,w,id,own)->{
+            for(int o=0;o<LowryBox.SIX;o++)if(LowryDeaths.cause(r,o)==LowryDeaths.KILLED&&r.leaves[o]!=LowryCarry.GIVEN)return true;
+            var gave=own.getCompound("EatenGave");for(var k:gave.getAllKeys())if(gave.getInt(k)==2)return true;return false;});
+        // What the camp last saw. Of a death: nobody's hands in it; the first of the six to die. Of any: the boy, or his mother.
+        fact("quiet",SEEN,3,NEVER,(r,w,id,own)->{int of=r.eventOf<0?0:LowryDeaths.cause(r,r.eventOf);return of==LowryDeaths.HUNGER||of==LowryDeaths.COLD||of==LowryDeaths.SICK;});
+        fact("first",SEEN,0,NEVER,(r,w,id,own)->dead(r)==1);
+        fact("boy",SEEN,4,NEVER,(r,w,id,own)->r.eventOf==LowryPeople.DANIEL);
+        fact("mother",SEEN,0,NEVER,(r,w,id,own)->r.eventOf==LowryPeople.TRAN);
+        // Of a beating: it was for taking; somebody stood in front of it; whoever was beaten still lies there. Of a killing: settled on for
+        // food; with a slat, held down. Of a meal, or a killing: whoever it was had given their leave. Of any: whoever is speaking did it.
+        fact("taking",SEEN,2,NEVER,(r,w,id,own)->(r.eventHow&TAKING)!=0);
+        fact("stood",SEEN,2,NEVER,(r,w,id,own)->(r.eventHow&STOOD)!=0);
+        fact("lying",SEEN,2,NEVER,(r,w,id,own)->r.eventOf>=0&&(r.downed>>>r.eventOf&1)!=0);
+        fact("picked",SEEN,LowryStaff.BROKEN_ON,NEVER,(r,w,id,own)->(r.eventHow&PICKED)!=0);
+        fact("held",SEEN,LowryStaff.BROKEN_ON,NEVER,(r,w,id,own)->(r.eventHow&HELD)!=0);
+        fact("given",SEEN,4,NEVER,(r,w,id,own)->(r.eventHow&GIVEN)!=0);
+        fact("hand",SEEN,2,NEVER,(r,w,id,own)->w>=0&&(r.eventBy>>>w&1L)!=0);
+    }
+    private static boolean by(CompoundTag own,String key,int who){return own.getCompound(key).contains(Integer.toString(who));}
+    private static int dead(UntilEvening.Run r){int n=0;for(int w=0;w<LowryBox.SIX;w++)if(LowryDeaths.gone(r,w))n++;return n;}
+    /** Whether one of the six dead lies at one of LowryScenes's places. */
+    private static boolean lies(UntilEvening.Run r,int where){for(int w=0;w<LowryBox.SIX;w++)if(LowryDeaths.gone(r,w)&&(r.lies[w]&3)==where)return true;return false;}
+    /**
+     * What holds in a run for {@code who} speaking (-1 for nobody in particular) to the reader {@code id} by their record {@code own} (both
+     * null when it is said to nobody): anyone living, and what has happened. With no stay running everyone lives, and nothing has.
+     */
+    static Predicate<String> holding(@Nullable UntilEvening.Run r,int who,@Nullable java.util.UUID id,@Nullable CompoundTag own){
+        return tag->{
+            var w=NAMED.get(tag);if(w!=null)return r==null||!LowryDeaths.gone(r,w);
+            var f=FACTS.get(tag);return f!=null&&r!=null&&(f.kind()!=READER||own!=null)&&f.is().of(r,who,id,own);
+        };
+    }
+    /** For tests: a small-letter tag as {its kind, the first day it can be so on, the first from which it is}; null for one nothing sets. */
+    public static @Nullable int[] fact(String tag){var f=FACTS.get(tag);return f==null?null:new int[]{f.kind(),f.from(),f.always()};}
 
     // ------------------------------------------------------------------------------------------------ the turn
     /**
@@ -145,13 +260,27 @@ public final class LowryWords {
     }
     /** How serious each event is: one seen in the same tick as a graver one does not replace it. */
     private static final int[] GRAVE={1,0,2,3};
-    /** The camp sees something: the day's latest, for each of the six's next words to each reader. */
-    static void saw(UntilEvening.Run r,int kind){
+    /** The camp sees something: the day's latest, for each of the six's next words to each reader. 0.4.826: of whom ({@code of}, one of the
+     * six, or -1), by whom ({@code by}, a mask by who), how, and the reader it was done to, if it was one. */
+    static void saw(UntilEvening.Run r,int kind,int of,long by,int how,@Nullable java.util.UUID whom){
         if(kind<0||kind>=EVENTS.length)return;
-        if(r.eventDay==r.day&&r.eventAt==r.now&&r.event>=0&&GRAVE[r.event]>GRAVE[kind])return;
-        r.event=kind;r.eventDay=r.day;r.eventAt=r.now;r.eventN++;
+        boolean now=r.event>=0&&r.eventDay==r.day&&r.eventAt==r.now;
+        if(now&&GRAVE[r.event]>GRAVE[kind])return;
+        // The death a beating came to is by the same hands.
+        if(now&&of>=0&&r.eventOf==of&&by==0&&how==0){by=r.eventBy;how=r.eventHow;}
+        r.event=kind;r.eventDay=r.day;r.eventAt=r.now;r.eventN++;r.eventOf=of;r.eventBy=by;r.eventHow=how;r.eventWho=whom;
     }
-    /** For tests: the camp sees something now. */
+    /** The same, of nobody in particular. */
+    static void saw(UntilEvening.Run r,int kind){saw(r,kind,-1,0,0,null);}
+    /** 0.4.826: a beating settled (LowryBeat): nothing, if it was stopped before a blow fell; a reader killed is a killing, or a death if they
+     * gave their leave. */
+    static void saw(UntilEvening.Run r,LowryBeat.Beating s){
+        if(s.stopped&&s.fallen<=0)return;
+        boolean beaten=s.mode==LowryBeat.BEATEN;long by=0;for(int w:s.by)by|=1L<<w;if(!beaten)for(int w:s.near)by|=1L<<w;
+        int how=(beaten?s.reader==null?TAKING:0:PICKED)|(s.stopped||!s.stood.isEmpty()?STOOD:0)|(s.mode==LowryBeat.HOLD?GIVEN:0)|(s.mode==LowryBeat.PIN?HELD:0);
+        saw(r,s.reader==null||s.stopped||!s.kill?BEATING:s.mode==LowryBeat.HOLD?DEATH:KILLING,s.victim>=0&&s.victim<LowryBox.SIX?s.victim:-1,by,how,s.reader);
+    }
+    /** For tests: the camp sees something now, of nobody in particular. */
     public static void saw(BlockPos b,int kind){var r=UntilEvening.run(b);if(r!=null)saw(r,kind);}
     /** For tests: what the camp last saw (-1 for nothing) and how many things it has seen this stay. */
     public static int event(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:r.event;}
@@ -159,18 +288,19 @@ public final class LowryWords {
 
     /**
      * What {@code who} says to a reader spoken to now, chosen and marked in the reader's own record: for the six, an event line once for
-     * the camp's latest of the day; else, after a general line, one for how they are, then for how they stand with the reader, while
-     * either has one not yet said; else the next general line (Mrs. Tran's {@code alone} once the boy is gone, Gil's {@code stopped} if a
-     * reader stopped his beating). Empty if they have nothing for this stretch.
+     * the camp's latest of the day (0.4.826: not from the one it was done to, nor to them); else, after a general line, one for how they
+     * are, then for how they stand with the reader, while either has one not yet said; else the next general line (Mrs. Tran's
+     * {@code alone} once the boy is gone, Gil's {@code stopped} if a reader stopped his beating). Empty if they have nothing for this
+     * stretch.
      */
     public static String say(@Nullable UntilEvening.Run r,LowryPeople.State s,int who,ServerPlayer p,CompoundTag own){
         if(!has(who))return "";
         var st=stretch(s.leg(),s.day());var words=own.getCompound("Words");
-        Predicate<String> alive=name->{var w=NAMED.get(name);return w==null||r==null||!LowryDeaths.gone(r,w);};
+        var alive=holding(r,who,p.getUUID(),own);
         String line=null;boolean six=who<LowryBox.SIX;
         if(r!=null&&six){
             if(r.event>=0&&r.eventDay==r.day&&r.eventN>words.getInt("E"+who)){
-                words.putInt("E"+who,r.eventN);line=take(words,who,st,EVENTS[r.event],true,alive);
+                words.putInt("E"+who,r.eventN);if(who!=r.eventOf&&!p.getUUID().equals(r.eventWho))line=take(words,who,st,EVENTS[r.event],true,alive);
             }
             if(line==null&&"g".equals(words.getString("L"+who))){
                 var how=state(r.need[who],r.warmth[who]);if(how!=null)line=take(words,who,st,how,false,alive);
@@ -191,16 +321,20 @@ public final class LowryWords {
 
     // ------------------------------------------------------------------------------------------------ saved
     /** With the stay's run: what the camp last saw, and what of it the room has spoken of. */
-    static void save(UntilEvening.Run r,CompoundTag t){t.putInt("Event",r.event);t.putInt("EventDay",r.eventDay);t.putInt("EventN",r.eventN);t.putInt("RoomEvent",r.roomEvent);}
-    /** A stay saved before 0.4.796 has seen nothing. */
+    static void save(UntilEvening.Run r,CompoundTag t){
+        t.putInt("Event",r.event);t.putInt("EventDay",r.eventDay);t.putInt("EventN",r.eventN);t.putInt("RoomEvent",r.roomEvent);
+        t.putInt("EventOf",r.eventOf);t.putLong("EventBy",r.eventBy);t.putInt("EventHow",r.eventHow);if(r.eventWho!=null)t.putUUID("EventWho",r.eventWho);
+    }
+    /** A stay saved before 0.4.796 has seen nothing; one from before 0.4.826 does not know who was in it. */
     static void restore(UntilEvening.Run r,CompoundTag t){
         boolean has=t.contains("EventN");r.eventN=has?t.getInt("EventN"):0;r.event=has?t.getInt("Event"):-1;r.eventDay=has?t.getInt("EventDay"):-1;r.eventAt=-1;
         r.roomEvent=t.contains("RoomEvent")?t.getInt("RoomEvent"):r.eventN;
+        r.eventOf=t.contains("EventOf")?t.getInt("EventOf"):-1;r.eventBy=t.getLong("EventBy");r.eventHow=t.getInt("EventHow");r.eventWho=t.hasUUID("EventWho")?t.getUUID("EventWho"):null;
     }
     /** For tests: a run's record as it would be saved and read back, with or without what the camp saw. */
     public static int[] restored(boolean old){
-        var t=new CompoundTag();if(!old){t.putInt("Event",KILLING);t.putInt("EventDay",3);t.putInt("EventN",5);}
-        var r=new UntilEvening.Run(BlockPos.ZERO,0);restore(r,t);return new int[]{r.event,r.eventDay,r.eventN};
+        var t=new CompoundTag();if(!old){t.putInt("Event",KILLING);t.putInt("EventDay",3);t.putInt("EventN",5);t.putInt("EventOf",LowryPeople.RO);}
+        var r=new UntilEvening.Run(BlockPos.ZERO,0);restore(r,t);return new int[]{r.event,r.eventDay,r.eventN,r.eventOf};
     }
 
     // ------------------------------------------------------------------------------------------------ the room and the buses (Task 3)
@@ -234,8 +368,8 @@ public final class LowryWords {
     public static List<LowryTexts.Room[]> exchanges(boolean out){return out?ROOM.out():ROOM.in();}
     /** The crowd's day 19, or none. */
     static String[] crowdLast(){return ROOM.crowd();}
-    /** Whose tags hold in a run: anyone not gone. */
-    static Predicate<String> alive(@Nullable UntilEvening.Run r){return name->{var w=NAMED.get(name);return w==null||r==null||!LowryDeaths.gone(r,w);};}
+    /** What holds in a run for lines said to nobody, by nobody in particular. */
+    static Predicate<String> alive(@Nullable UntilEvening.Run r){return holding(r,-1,null,null);}
     /** The next exchange from {@code from} (round again) whose speakers all live by {@code living} and whose tags hold; -1 for none. */
     public static int exchange(boolean out,int from,java.util.function.IntPredicate living,Predicate<String> alive){
         var all=exchanges(out);
@@ -247,13 +381,13 @@ public final class LowryWords {
         return -1;
     }
     /** In the waking day, once for each thing the camp sees: one of the six, living and up, says aloud what is said after it, if a reader
-     * is near enough to hear; true if it was said. Nobody to say it, it goes unsaid. */
+     * is near enough to hear; true if it was said. Nobody to say it, it goes unsaid. 0.4.826: never the one it was done to. */
     static boolean after(net.minecraft.server.level.ServerLevel l,UntilEvening.Run r){
         if(r.event<0||r.eventDay!=r.day||r.roomEvent>=r.eventN)return false;
-        var lines=after(stretch(r.leg,r.day),r.event);var by=LowryPeople.all(l,r.base);var ok=alive(r);
+        var lines=after(stretch(r.leg,r.day),r.event);var by=LowryPeople.all(l,r.base);
         for(int i=0;i<lines.length;i++){
             var x=lines[Math.floorMod(r.eventN+i,lines.length)];var a=x.who()>=0&&x.who()<by.length?by[x.who()]:null;
-            if(a==null||!LowryPeople.up(r,a,x.who())||!holds(x.text(),ok))continue;
+            if(a==null||x.who()==r.eventOf||!LowryPeople.up(r,a,x.who())||!holds(x.text(),holding(r,x.who(),null,null)))continue;
             if(!LowryPeople.heard(l,r.base,a))return false;
             r.roomEvent=r.eventN;var t=text(x.text());a.say(LowryTexts.NAMES[x.who()],t);a.speaks(t);return true;
         }

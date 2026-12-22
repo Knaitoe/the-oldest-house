@@ -29,11 +29,6 @@
       "[+Tran] I'm staying by Mom. Don't come over here.",
       "Are you going to hit again?"
     ],
-    "death": [
-      "[-Tran] Mom won't wake up. Make her wake up.",
-      "Why is that person on the floor? Are they asleep?",
-      "[+Tran] Mom says don't look. Why can't I look?"
-    ],
     "beating": [
       "Somebody got hit. It made a loud sound.",
       "Why were they hitting? Did somebody do something bad?"
@@ -41,7 +36,10 @@
     "killing": [
       "[-Tran] I want Mom. I want Mom.",
       "They hit and hit, and now it's quiet. Why is it quiet?",
-      "[+Tran] Mom covered my eyes, but I saw. Somebody's not moving."
+      "[+Tran] Mom covered my eyes, but I saw. Somebody's not moving.",
+      "[-Tran][+mother] Mom won't wake up. Make her wake up.",
+      "[-mother] Why is that person on the floor? Are they asleep?",
+      "[+Tran] Mom says don't look. Why can't I look?"
     ]
   },
   "counting": {
@@ -93,24 +91,21 @@
       "You hurt somebody. I don't like you anymore."
     ],
     "death": [
-      "[-Tran] Is it like Mom? Are they not coming back either?",
+      "[-Tran][-mother] Is it like Mom? Are they not coming back either?",
       "[+Tran] Is dead like sleeping? Mom says no.",
-      "Somebody died. Where do they go?"
+      "[-mother] Somebody died. Where do they go?",
+      "[+mother] Mom's cold. Can somebody get her another blanket?"
     ],
     "beating": [
-      "They hit somebody for taking. Is that the rule now?",
+      "[+taking] They hit somebody for taking. Is that the rule now?",
       "I put my hands on my ears. It still came in.",
       "[+Tran] Mom says don't watch when they hit. I didn't watch. I heard."
     ],
-    "meal": [
-      "[+Tran] They cooked somebody who died. Mom says it's okay because they're dead.",
-      "It was meat from a person. I ate it. It was hot.",
-      "Is it okay to eat people if they're dead? Benny says it is."
-    ],
     "killing": [
-      "They hurt somebody until they stopped moving. Why?",
+      "[-mother] Somebody got hurt until they stopped moving. Why?",
       "[+Tran] Mom held me really tight. Somebody was screaming.",
-      "Is somebody going to do that to us?"
+      "Is somebody going to do that to us?",
+      "[+mother] I told Mom to get up. She always gets up."
     ]
   },
   "hunger": {
@@ -161,9 +156,10 @@
       "Please don't hit anybody else."
     ],
     "death": [
-      "[-Tran] Did they go where Mom went?",
+      "[-Tran][-mother] Did they go where Mom went?",
       "[+Tran] Do dead people get cold? Mom says no.",
-      "Why do they put a coat on their face?"
+      "Why do they put a coat on their face?",
+      "[+mother] Mom won't open her eyes. I said please."
     ],
     "beating": [
       "They hit somebody. I hid under the chair.",
@@ -171,13 +167,17 @@
     ],
     "meal": [
       "[+Tran] They cut a dead person and cooked it. I ate some. Mom said eat.",
-      "It's people meat. Benny cooked it on the fire.",
-      "I don't want to eat the person. Do I have to?"
+      "It's people meat. They cooked it on the fire.",
+      "I don't want to eat the person. Do I have to?",
+      "[+Tran] They cooked somebody who died. Mom says it's okay because they're dead.",
+      "It was meat from a person. I ate it. It was hot.",
+      "Is it okay to eat people if they're dead? Benny says it is."
     ],
     "killing": [
-      "They held somebody down and hit with a stick. I closed my eyes.",
+      "[+held][-mother] They held somebody down and hit with a stick. I closed my eyes.",
       "[+Tran] Is that going to happen to Mom?",
-      "Why didn't anybody stop them?"
+      "Why didn't anybody stop them?",
+      "[+mother] That was my mom."
     ]
   },
   "end": {
@@ -228,9 +228,10 @@
       "You hit really hard. I heard it."
     ],
     "death": [
-      "[-Tran] Somebody else is gone, like Mom. Everybody's going.",
+      "[-Tran][-mother] Somebody else is gone, like Mom. Everybody's going.",
       "[+Tran] Mom says they're with God now. Is God cold?",
-      "Who is it? Nobody will tell me."
+      "[-mother] Who is it? Nobody will tell me.",
+      "[+mother] I'm holding her hand. It's not holding back."
     ],
     "beating": [
       "They were hitting again. I counted the hits. Then I stopped counting.",
@@ -238,13 +239,15 @@
     ],
     "meal": [
       "[+Tran] They're cooking a person. I can smell it. Mom says eat it.",
-      "[-Walt] Walt said to feed me. Is this how?",
+      "[-Walt][+leave] Walt said to feed me. Is this how?",
       "I ate the person meat. I didn't cry."
     ],
     "killing": [
-      "They made a person lie down and then they hit them dead. I saw it.",
+      "[+held][-mother] They made a person lie down and then they hit them dead. I saw it.",
       "[+Tran] Mom sang really loud so I wouldn't hear. I heard.",
-      "[+Tran] Are they going to pick me? Mom says never."
+      "[+Tran][+picked] Are they going to pick me? Mom says never.",
+      "[+mother] Mom said never. She said they'd never.",
+      "It's quiet now. I don't like this quiet."
     ]
   },
   "road": {

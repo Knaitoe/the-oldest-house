@@ -64,12 +64,18 @@ public final class LowryDeaths {
     static void take(UntilEvening.Run r,int who){die(r,who,TAKEN);}
     /** 0.4.794: one of the other camps killed (LowryGannett). */
     static void killed(UntilEvening.Run r,int who){die(r,who,KILLED);}
-    private static void die(UntilEvening.Run r,int who,int cause){if(!gone(r,who)){r.gone.put(who,new int[]{r.day,cause});int k=seen(who,cause);if(k>=0)LowryWords.saw(r,k);}}
+    private static void die(UntilEvening.Run r,int who,int cause){
+        if(gone(r,who))return;
+        r.gone.put(who,new int[]{r.day,cause});int k=seen(who,cause);if(k<0)return;
+        // 0.4.826: held still with their leave given, it is a death.
+        LowryWords.saw(r,cause==KILLED&&r.leaves[who]==LowryCarry.GIVEN?LowryWords.DEATH:k,who,0,0,null);
+    }
     /** The final review of part 7: what the six make of a death (LowryWords): one of their own camp's dead is a death, or a killing if the
-     * camp held them down for it; another camp's dead, or one who walked down the cut, is nothing of theirs to speak of. -1 for nothing. */
+     * camp held them down for it, or (0.4.826) a reader struck them dead; another camp's dead, or one who walked down the cut, is nothing of
+     * theirs to speak of. -1 for nothing. */
     public static int seen(int who,int cause){
         if(who<0||who>=LowryBox.SIX||cause==CUT)return -1;
-        return cause==KILLED?LowryWords.KILLING:LowryWords.DEATH;
+        return cause==KILLED||cause==STRUCK?LowryWords.KILLING:LowryWords.DEATH;
     }
     /** 0.4.788: one of the reader's camp dead of hunger or cold (LowryHours), their body left where it fell. */
     static void fall(UntilEvening.Run r,int who,int cause){die(r,who,cause);r.bodies.add(who);}

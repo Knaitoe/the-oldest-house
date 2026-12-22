@@ -66,11 +66,16 @@ public final class LowryFire {
     }
     /** One camp's bin as the day has it. 0.4.777: into day 19 the other camps' are cold; Ashby's burns on, Benny's fire. 0.4.788: before
      * then, Ashby's is as its fire is: lit, embers at the last of it, or cold. */
-    private static void bin(ServerLevel l,UntilEvening.Run r,int i){
-        int stage=i>0?r.day<COLD_ON?1:0:r.day>=UntilEvening.LAST?1:r.heat>LowryCamp.HEAT_PER?1:r.heat>0?2:0;
+    private static int stage(UntilEvening.Run r,int i){
         // 0.4.794: lit while the afternoon's meat cooks on it (LowryMeal).
-        if(i==0&&LowryMeal.cooking(r))stage=1;
-        var want=LowryBlock.of(LowryBlock.Kind.BIN,Direction.NORTH,stage);
+        if(i==0&&LowryMeal.cooking(r))return 1;
+        return i>0?r.day<COLD_ON?1:0:r.day>=UntilEvening.LAST?1:r.heat>LowryCamp.HEAT_PER?1:r.heat>0?2:0;
+    }
+    /** 0.4.826: whether the reader's camp's bin burns, or lies in embers (LowryWords). */
+    static boolean burning(UntilEvening.Run r){return r.day>=BINS_ON&&stage(r,0)!=0;}
+    /** One camp's bin, put as it stands now. */
+    private static void bin(ServerLevel l,UntilEvening.Run r,int i){
+        var want=LowryBlock.of(LowryBlock.Kind.BIN,Direction.NORTH,stage(r,i));
         var c=r.base.offset(BINS.get(i));if(!Chunks.here(l,c))return;var s=l.getBlockState(c);
         if(s.isAir()||LowryBlock.is(s,LowryBlock.Kind.BIN)&&!s.equals(want))l.setBlock(c,want,Block.UPDATE_CLIENTS);
     }

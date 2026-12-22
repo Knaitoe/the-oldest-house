@@ -27,17 +27,15 @@
       "Don't come any closer. I mean it.",
       "[+Daniel] I'll stay over here with the boy. You stay over there."
     ],
-    "death": [
-      "Somebody's dead. I checked for a pulse. There's nothing to do.",
-      "They taught us what to do when someone dies. Not this part, where you sit and wait for a bus after."
-    ],
     "beating": [
       "Let me look at them. Nobody move them till I've looked.",
       "Keep them awake and keep them talking. That's all I can do for a head."
     ],
     "killing": [
       "That wasn't an accident. I saw it. Everybody saw it.",
-      "I couldn't do anything for them. I tried. There wasn't anything to try."
+      "I couldn't do anything for them. I tried. There wasn't anything to try.",
+      "Somebody's dead. I checked for a pulse. There's nothing to do.",
+      "[+bay] They taught us what to do when someone dies. Not this part, where you sit and wait for a bus after."
     ]
   },
   "counting": {
@@ -93,16 +91,12 @@
     ],
     "beating": [
       "Get me some water and something clean. I can't fix ribs, but I can clean a cut.",
-      "Whatever was taken, it wasn't worth that. Nothing in that box is worth that.",
+      "[+taking] Whatever was taken, it wasn't worth that. Nothing in that box is worth that.",
       "If they're out, turn them on their side. Don't leave them flat on their back."
-    ],
-    "meal": [
-      "That was a person. I won't eat it unless they said yes, and nobody's told me they did.",
-      "I saw what they put on the grate. I'm going to be sick, and then I'm going to do the count."
     ],
     "killing": [
       "I tried. There was nothing I could do with my hands that would have helped.",
-      "Somebody killed a person over a box of candy bars. Say that out loud and listen to it."
+      "Somebody killed a person in a bus station. Say that out loud and listen to it."
     ]
   },
   "hunger": {
@@ -153,22 +147,24 @@
       "I can't stop you. I'm only asking you to stop."
     ],
     "death": [
-      "I should have checked on them sooner. I was busy checking on everybody else.",
+      "[+quiet] I should have checked on them sooner. I was busy checking on everybody else.",
       "Somebody has to close the eyes. All right. I'll do it.",
       "I'll take them off the count. Somebody help me carry them."
     ],
     "beating": [
-      "They beat them for a mouthful, and now it'll take two mouthfuls to heal. That's the arithmetic.",
-      "Don't hold the stealing against them. Everybody here would, if they could stand.",
-      "Lay them down by me. I'll watch them through the night."
+      "[+taking] They beat them for a mouthful, and now it'll take two mouthfuls to heal. That's the arithmetic.",
+      "[+taking] Don't hold the stealing against them. Everybody here would, if they could stand.",
+      "[+lying] Lay them down by me. I'll watch them through the night."
     ],
     "meal": [
-      "I only eat if they said yes. I asked. I'll always ask.",
+      "[+given] I only eat if they said yes. I asked. I'll always ask.",
       "It was a person on that fire. Let's keep saying so, so we never stop knowing it.",
-      "My body didn't care whose it was. That's the part I can't get past."
+      "[+given] My body didn't care whose it was. That's the part I can't get past.",
+      "[-given] That was a person. I won't eat it unless they said yes, and nobody's told me they did.",
+      "I saw what they put on the grate. I'm going to be sick, and then I'm going to do the count."
     ],
     "killing": [
-      "They held somebody down. I couldn't get to them. I couldn't.",
+      "[+held] They held somebody down. I couldn't get to them. I couldn't.",
       "That was murder. I don't care what the box looks like. It was murder.",
       "Somebody has to say it out loud, so it's said. That was a killing."
     ]
@@ -221,20 +217,20 @@
     ],
     "death": [
       "Another one. I'll take them off the count in my head.",
-      "Don't leave them by the fire. Move them back, and cover them."
+      "[+fire] Don't leave them by the fire. Move them back, and cover them."
     ],
     "beating": [
-      "They'll die of that now. Nobody gets up from a beating anymore.",
+      "[-stood] They'll die of that now. Nobody gets up from a beating anymore.",
       "I've got nothing to clean it with. I'm sorry. I've got nothing."
     ],
     "meal": [
-      "We ate a person today. I'm not going to call it anything else.",
-      "I won't touch it if nobody asked them. That's the one rule I've got left.",
+      "[+given] We ate a person today. I'm not going to call it anything else.",
+      "[-given] I won't touch it if nobody asked them. That's the one rule I've got left.",
       "Once it's cooked it looks like any meat. That's the worst of it."
     ],
     "killing": [
-      "They held them down and killed them for the meat. I saw it, and I'm saying it.",
-      "Nobody asked. Or they asked, and the answer was no, and they did it anyway.",
+      "[+held] They held them down and killed them for the meat. I saw it, and I'm saying it.",
+      "[+held] Nobody asked. Or they asked, and the answer was no, and they did it anyway.",
       "I couldn't get there in time. I don't know what I'd have done if I had."
     ]
   },

@@ -31,17 +31,15 @@
       "[+Ro] You come near me again and I'm calling Ro. He's meaner than he looks, and he looks mean.",
       "I don't know what that was. I don't want to know. Just stay over on that side."
     ],
-    "death": [
-      "Somebody died. In a bus station, with the lights on and the vending machines humming.",
-      "I keep looking over there. Somebody should put a coat over the face, at least."
-    ],
     "beating": [
       "That was a beating. A real one. I thought we were all just waiting for a bus.",
       "You hear the sound it makes? I didn't know a person made that sound."
     ],
     "killing": [
-      "Somebody got killed in here. Over what? It's a bus station. We're waiting for a bus.",
-      "I'm going to keep talking, okay? If I stop talking, I'm going to think about it."
+      "[+bay] Somebody got killed in here. Over what? It's a bus station. We're waiting for a bus.",
+      "I'm going to keep talking, okay? If I stop talking, I'm going to think about it.",
+      "[+bay] Somebody died. In a bus station, with the lights on and the vending machines humming.",
+      "I keep looking over there. Somebody should put a coat over the face, at least."
     ]
   },
   "counting": {
@@ -98,14 +96,10 @@
       "They're dead. Somebody close the eyes. I don't want to be the somebody."
     ],
     "beating": [
-      "They kept kicking after it was over. That's the part I'll remember.",
-      "I looked away. Everybody looked away. Like the whole room had practiced.",
-      "That's going to happen again, isn't it. Now that it's happened once."
-    ],
-    "meal": [
-      "We cooked a person and ate them. Somebody had to say it out loud, so there. I said it.",
-      "It tastes like meat. That's the worst thing I can tell you. It just tastes like meat.",
-      "I had a piece. I'm not going to pretend I didn't. I had a piece and I'm still hungry."
+      "[-hand][-stood] They kept kicking after it was over. That's the part I'll remember.",
+      "[-hand][-stood] I looked away. Everybody looked away. Like the whole room had practiced.",
+      "That's going to happen again, isn't it. Now that it's happened once.",
+      "[+hand] I hit somebody. Me. I fix rooftop units. I keep looking at my hand like it's somebody else's."
     ],
     "killing": [
       "Somebody decided a person should be dead, and now they are. I watched it get decided.",
@@ -163,24 +157,30 @@
       "I go along with everybody. I'd have gone along with you. You didn't have to hit me."
     ],
     "death": [
-      "Don't put them out in the cut. I'm just saying it. Don't waste them.",
+      "[-boy] Don't put them out in the cut. I'm just saying it. Don't waste them.",
       "That's another one. I'm not counting anymore. I lost count on purpose.",
       "[+Daniel] Get a coat over them before the boy wakes up."
     ],
     "beating": [
-      "They broke something in there. I heard it go.",
+      "[-hand][-stood] They broke something in there. I heard it go.",
       "Everybody's got a temper now. It's the hunger. It turns you into a dog.",
-      "Nobody takes anything anymore without paying. That's the rule now, and that's what it costs."
+      "[+taking] Nobody takes anything anymore without paying. That's the rule now, and that's what it costs.",
+      "[+hand] My knuckles hurt. That's a stupid thing to notice, isn't it. My knuckles."
     ],
     "meal": [
-      "We ate. I cut, we cooked it on the grate, and we ate. I'm not going to talk around it.",
-      "That was a person this morning. Now it's in me. I keep doing that sum.",
-      "I washed my hands in the snow after. Twice. It doesn't come off the way you'd think."
+      "[+hand] We ate. I cut, we cooked it on the grate, and we ate. I'm not going to talk around it.",
+      "That was a person. Now it's in me. I keep doing that sum.",
+      "[+hand] I washed my hands in the snow after. Twice. It doesn't come off the way you'd think.",
+      "We cooked a person and ate them. Somebody had to say it out loud, so there. I said it.",
+      "It tastes like meat. That's the worst thing I can tell you. It just tastes like meat.",
+      "I had a piece. I'm not going to pretend I didn't. I had a piece and I'm still hungry."
     ],
     "killing": [
-      "They held them down and that was it. It's quick. I didn't know it would be quick.",
-      "We're doing this now. I knew we'd get here. I didn't think it'd be so soon.",
-      "That one never said yes. I heard them not say it."
+      "[+held][-hand] They held them down and that was it. It's quick. I didn't know it would be quick.",
+      "[+picked] We're doing this now. I knew we'd get here. I didn't think it'd be so soon.",
+      "[+held] That one never said yes. I heard them not say it.",
+      "Somebody's dead and it wasn't the cold. I keep looking at everybody's hands.",
+      "[+held][+hand] I had the slat. Don't look at me like that. Somebody had to have the slat."
     ]
   },
   "end": {
@@ -232,24 +232,27 @@
       "You hit people now. Okay. I'm sleeping where you can't reach me."
     ],
     "death": [
-      "Another one in the night. Get a coat over them and I'll get the box cutter.",
+      "[-boy][+cut] Another one. Get a coat over them and I'll get the box cutter.",
       "I'm not crying. It's the smoke. It's honestly the smoke.",
-      "They go in the washroom with the others. I don't decide that. I just carry."
+      "I'll carry them wherever they say. I don't decide that. I just carry."
     ],
     "beating": [
-      "Even now somebody finds the strength to beat somebody. Where does it come from?",
-      "I held their coat while it happened. Don't ask me why I held their coat.",
-      "Leave them lying. They'll get up or they won't. That's how it is now."
+      "[-hand] Even now somebody finds the strength to beat somebody. Where does it come from?",
+      "[-hand] I held their coat while it happened. Don't ask me why I held their coat.",
+      "[+lying] Leave them lying. They'll get up or they won't. That's how it is now.",
+      "[+hand] I used to be the one telling jokes. Remember that? I remember that."
     ],
     "meal": [
-      "[+Daniel] We ate tonight. I cooked it on the grate and gave the boy the soft part.",
-      "Second time's easier. Third time you stop counting. I'm past the third time.",
+      "[+Daniel][+hand] We ate today. I cooked it on the grate and gave the boy the soft part.",
+      "It gets easier. I was hoping it wouldn't. I was really hoping.",
       "I salted it with packets from the machine. That's where we are. Salt from the machine."
     ],
     "killing": [
-      "They asked, and they said no, and it got done anyway. I watched the whole thing.",
-      "I didn't hold. I didn't swing. I'll be the one who cuts, though. You know that.",
-      "Out there that's murder. In here it's dinner. I didn't make it that way."
+      "[+held][-hand] They asked, and they said no, and it got done anyway. I watched the whole thing.",
+      "[+picked][-hand] I didn't hold. I didn't swing. I'll be the one who cuts, though. You know that.",
+      "[+picked] Out there that's murder. In here it's dinner. I didn't make it that way.",
+      "[-picked] That wasn't for food. That was just somebody, doing it. I don't know which is worse.",
+      "[+held][+hand] I swung it. They said no, and I swung it. I'm telling you before somebody else does."
     ]
   },
   "road": {

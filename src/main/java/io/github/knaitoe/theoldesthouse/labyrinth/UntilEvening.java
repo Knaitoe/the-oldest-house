@@ -144,8 +144,9 @@ public final class UntilEvening {
          * lies where they fell; and of those, who died in the waking day. What each of the dying is dying of, hunger or cold, as it was
          * when they reached nothing. */
         final int[] warmth=new int[LowryBox.SIX];int quarter,heat=-1,stage;
-        /** 0.4.796 (LowryWords): what the camp last saw (-1 nothing), on which day, how many things this stay, and when (not saved). */
-        int event=-1,eventDay=-1,eventN;long eventAt=-1;
+        /** 0.4.796 (LowryWords): what the camp last saw (-1 nothing), on which day, how many things this stay, and when (not saved). 0.4.826:
+         * of which of the six (-1 for none of them), by whom, as a mask by who, how, and the reader it was done to, if it was one. */
+        int event=-1,eventDay=-1,eventN;long eventAt=-1;int eventOf=-1,eventHow;long eventBy;@Nullable UUID eventWho;
         /** 0.4.796: the last thing seen that the room has spoken of (saved); the exchanges on the coach: the next on the ride in and on the
          * way out, the one under way and its next line (-1 none), when, and on which leg (not saved). */
         int roomEvent,talkN,talkOutN,talkEx=-1,talkLine=-1;long talkAt;@Nullable LowryRide.Leg talkLeg;

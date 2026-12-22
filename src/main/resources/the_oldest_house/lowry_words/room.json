@@ -71,24 +71,18 @@
   "after": {
     "counting": {
       "death": [
-        {"who": "walt", "text": "That's the first one. Don't anybody tell me it's the last."},
+        {"who": "walt", "text": "[+first] That's the first one. Don't anybody tell me it's the last."},
         {"who": "odile", "text": "There's nothing to do. I checked. Somebody find a coat to put over the face."},
-        {"who": "ro", "text": "So it's started. Nobody act surprised."},
-        {"who": "daniel", "text": "Why are they covering them up? Are they cold?"},
+        {"who": "ro", "text": "[+first] So it's started. Nobody act surprised."},
+        {"who": "daniel", "text": "[-mother] Why are they covering them up? Are they cold?"},
         {"who": "benny", "text": "Somebody should say something over them. I don't know what. Somebody."}
       ],
       "beating": [
-        {"who": "walt", "text": "Beating somebody over crackers. Thirty-one years at the mill and I never saw the like."},
+        {"who": "walt", "text": "[+taking] Beating somebody over crackers. Thirty-one years at the mill and I never saw the like."},
         {"who": "odile", "text": "Let me look. Hold still. Nothing's broken that I can feel."},
-        {"who": "ro", "text": "That's the rule now. Get caught, get hit. Everybody remember it."},
+        {"who": "ro", "text": "[+taking] That's the rule now. Get caught, get hit. Everybody remember it."},
         {"who": "tran", "text": "[+Daniel] Face in my coat. Keep it there till I say."},
         {"who": "benny", "text": "Okay. It's over. Everybody sit down now."}
-      ],
-      "meal": [
-        {"who": "ro", "text": "We ate a person. Somebody had to say it out loud, so there."},
-        {"who": "odile", "text": "That was a person we ate. I'm writing it in the count with everything else."},
-        {"who": "benny", "text": "It was meat, and it was one of us, and I ate it. Now nobody has to wonder."},
-        {"who": "walt", "text": "Not for me. Do what you have to. Just not me."}
       ],
       "killing": [
         {"who": "odile", "text": "They were breathing a minute ago. Somebody in this room did that."},
@@ -100,28 +94,32 @@
     },
     "hunger": {
       "death": [
-        {"who": "odile", "text": "Did they say anything first? Did anybody ask them?"},
+        {"who": "odile", "text": "[+quiet] Did they say anything first? Did anybody ask them?"},
         {"who": "benny", "text": "I'll take the feet. Somebody take the shoulders."},
-        {"who": "ro", "text": "Everybody's thinking it, so I'll say it. That's meat now."},
+        {"who": "ro", "text": "[-boy] Everybody's thinking it, so I'll say it. That's meat now."},
         {"who": "walt", "text": "Cover them first. Whatever comes after, cover them first."},
         {"who": "tran", "text": "[+Daniel] Don't go near. You stay here with me."}
       ],
       "beating": [
-        {"who": "ro", "text": "Take from this camp and that's what you get. I'd do it again."},
-        {"who": "odile", "text": "One thing out of the box, and we did that to a person."},
-        {"who": "benny", "text": "Somebody get them a coat. They'll freeze lying on the floor like that."},
+        {"who": "ro", "text": "[+hand][+taking] Take from this camp and that's what you get. I'd do it again."},
+        {"who": "odile", "text": "[+taking] One thing out of the box, and we did that to a person."},
+        {"who": "benny", "text": "[+lying] Somebody get them a coat. They'll freeze lying on the floor like that."},
         {"who": "walt", "text": "I'm too old for this. So are the rest of you."}
       ],
       "meal": [
         {"who": "benny", "text": "We cooked a person and we ate. I'm not going to call it anything else."},
-        {"who": "odile", "text": "I'm going to be a nurse, and I ate a person today. Both of those are true."},
+        {"who": "odile", "text": "[+given] I'm going to be a nurse, and I ate a person today. Both of those are true."},
         {"who": "ro", "text": "Well. It's in us now. No giving it back."},
         {"who": "tran", "text": "[+Daniel] I ate so I can keep feeding him. That's the only reason."},
-        {"who": "walt", "text": "Don't save me any. I mean it. Not that."}
+        {"who": "walt", "text": "Don't save me any. I mean it. Not that."},
+        {"who": "ro", "text": "We ate a person. Somebody had to say it out loud, so there."},
+        {"who": "odile", "text": "[+given] That was a person we ate. I'm writing it in the count with everything else."},
+        {"who": "benny", "text": "It was meat, and it was one of us, and I ate it. Now nobody has to wonder."},
+        {"who": "walt", "text": "Not for me. Do what you have to. Just not me."}
       ],
       "killing": [
         {"who": "odile", "text": "They were alive. I was looking right at them, and they were alive."},
-        {"who": "ro", "text": "That's the line, then. We're on the other side of it."},
+        {"who": "ro", "text": "[+picked] That's the line, then. We're on the other side of it."},
         {"who": "benny", "text": "It's done. So help me carry. It's done, so help."},
         {"who": "walt", "text": "I've seen a lot of things in my life. I never thought I'd see this."},
         {"who": "tran", "text": "[+Daniel] Nobody touches him. Nobody even looks at him."}
@@ -129,30 +127,31 @@
     },
     "end": {
       "death": [
-        {"who": "benny", "text": "I'll get the feet. You get the shoulders. We all know the way now."},
+        {"who": "benny", "text": "[-first] I'll get the feet. You get the shoulders. We all know the way now."},
         {"who": "odile", "text": "Close the eyes first. We'll talk about the rest after."},
         {"who": "ro", "text": "One less. That's more for the rest of us. That's how it adds up now."},
         {"who": "tran", "text": "[+Daniel] Come away from there. Come inside my coat."},
         {"who": "walt", "text": "Won't be long for me either. Don't make a fuss when it's my turn."}
       ],
       "beating": [
-        {"who": "ro", "text": "Hit them again and they'll be dinner. That what you want?"},
+        {"who": "ro", "text": "[-hand] Hit them again and they'll be dinner. That what you want?"},
         {"who": "odile", "text": "Stop it. We haven't got the strength to spend on this."},
-        {"who": "benny", "text": "Everybody back to the fire. It's done. Back to the fire."},
+        {"who": "benny", "text": "[+fire] Everybody back to the fire. It's done. Back to the fire."},
         {"who": "daniel", "text": "Is it over? Can I open my eyes now?"}
       ],
       "meal": [
         {"who": "benny", "text": "That's a person in the pan. Eat it or don't. Nobody's keeping score."},
-        {"who": "ro", "text": "I said nobody eats me. I never said I wouldn't eat."},
-        {"who": "odile", "text": "We ate somebody we knew. I keep saying it so I don't stop knowing it."},
+        {"who": "ro", "text": "[+refused] I said nobody eats me. I never said I wouldn't eat."},
+        {"who": "odile", "text": "[+given] We ate somebody we knew. I keep saying it so I don't stop knowing it."},
         {"who": "tran", "text": "[+Daniel] Eat it. I know what it is. Eat it anyway."}
       ],
       "killing": [
-        {"who": "odile", "text": "Held down and hit with a chair slat. That's what we do now."},
-        {"who": "benny", "text": "Somebody take that slat and put it in the fire. I don't want to see it."},
-        {"who": "ro", "text": "They said no. Everybody here heard them say no."},
+        {"who": "odile", "text": "[+held] Held down and hit with a chair slat. That's what we do now."},
+        {"who": "benny", "text": "[+held][+fire] Somebody take that slat and put it in the fire. I don't want to see it."},
+        {"who": "ro", "text": "[+held][-hand] They said no. Everybody here heard them say no."},
         {"who": "walt", "text": "I'm going anyway, you hear me? You didn't need to do that to anybody."},
-        {"who": "tran", "text": "[+Daniel] Don't look. It's finished. Don't look at it."}
+        {"who": "tran", "text": "[+Daniel] Don't look. It's finished. Don't look at it."},
+        {"who": "odile", "text": "[-picked] That wasn't hunger. That was somebody's two hands."}
       ]
     }
   },

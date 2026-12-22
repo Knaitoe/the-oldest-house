@@ -62,7 +62,7 @@ Two new payloads, a table's view and what a seat did; protocol 231. A client and
 - **An old copy of Lowry** built before 0.4.795 gets its field of snow.
 - **A beating is seen** by the camp once, however it ends: played out, done out of the reader's sight, or cut short.
 - **Whose death is seen.** The six speak of their own camp's dead. Another camp's dead, or one who walked down the cut, are not theirs to
-  speak of; one of them killed by a reader is a death to them, not the camp's killing.
+  speak of; one of them a reader strikes dead was killed, and so was one the camp held down, but one who gave their leave has died.
 - **The room** names someone who can die only while they live (or only once they are dead), as the pools do.
 - **Rudd and Lyle on the road out.** What Rudd wants of the boy is his silence about the back room.
 - **Benny** no longer says the story's rule aloud.

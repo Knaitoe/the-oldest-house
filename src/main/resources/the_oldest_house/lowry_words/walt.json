@@ -29,17 +29,15 @@
       "Keep your distance from me. That's all I'm asking.",
       "I've seen what you'll do now. I'll stay out of your way."
     ],
-    "death": [
-      "Somebody's dead, and we've hardly been here a day. That wasn't the weather.",
-      "Cover the face, at least. Somebody cover the face."
-    ],
     "beating": [
       "I worked thirty-one years with men who'd swing a wrench. Not one ever swung it over so little.",
       "Whatever that was about, it wasn't worth what it cost."
     ],
     "killing": [
       "That was done on purpose. I watched it done.",
-      "We've been here no time at all, and somebody's killed a person. I'd like that remembered."
+      "[+bay] We've been here no time at all, and somebody's killed a person. I'd like that remembered.",
+      "[+bay] Somebody's dead, and we've hardly been here a day. That wasn't the weather.",
+      "Cover the face, at least. Somebody cover the face."
     ]
   },
   "counting": {
@@ -95,13 +93,9 @@
       "Tell me who it was later. I don't want to look just now."
     ],
     "beating": [
-      "Two each, and they'll break a man for one more.",
+      "[+taking] Two each, and they'll break a person for one more.",
       "I should've gotten up. I couldn't have done a thing, but I should've gotten up.",
       "They'll heal if they eat. That's the trouble with a beating in a place like this."
-    ],
-    "meal": [
-      "I saw what went on that grate. Don't bring any near me, and don't ask me why.",
-      "So that's where we've got to. I'd hoped to be gone before it came to this."
     ],
     "killing": [
       "Somebody killed a person in here today. And the bus is still coming by evening.",
@@ -159,22 +153,24 @@
       "I'll keep to my chair. You keep to yours."
     ],
     "death": [
-      "That's how it goes now. Somebody in the night, and two to carry them.",
+      "That's how it goes now. Somebody stops, and two carry them.",
       "I knew it would come to this. I'm only sorry it wasn't me first.",
       "[+Daniel] Don't leave them where the boy can see."
     ],
     "beating": [
-      "They beat whoever's caught, and the box is no fuller for it.",
+      "[+taking] They beat whoever's caught, and the box is no fuller for it.",
       "A beating costs food nobody has. Somebody ought to tell them.",
       "I heard every blow of it. I couldn't have got out of this chair if I'd tried."
     ],
     "meal": [
       "The whole place smelled like supper. I'll carry that smell for what time I've got.",
       "I didn't eat. I won't, ever. Don't think I blame anyone who did.",
-      "That was a person you all ate. I'm not saying it to shame anybody. I'm saying it so it's said."
+      "That was a person you all ate. I'm not saying it to shame anybody. I'm saying it so it's said.",
+      "I saw what went on that grate. Don't bring any near me, and don't ask me why.",
+      "So that's where we've got to. I'd hoped to be gone before it came to this."
     ],
     "killing": [
-      "We've started killing for it now. I didn't think I'd live to see that, and I barely have.",
+      "[+picked] We've started killing for it now. I didn't think I'd live to see that, and I barely have.",
       "Whoever did that had to look at them while they did it. Remember that.",
       "I heard it from my chair. I'll hear it the rest of my life, which isn't long."
     ]
@@ -231,17 +227,17 @@
       "Carry them gently. I'll want the same."
     ],
     "beating": [
-      "Over a mouthful. Everything's over a mouthful now.",
-      "They won't get up from that. Everybody knew it, and they did it anyway."
+      "[+taking] Over a mouthful. Everything's over a mouthful now.",
+      "[-stood] They won't get up from that. Everybody knew it, and they did it anyway."
     ],
     "meal": [
       "I won't eat it. When it's me, I want you to, and that's not the same thing.",
-      "The smell of it gets into everything. Even the paper smells of it now.",
+      "[+letter] The smell of it gets into everything. Even the paper smells of it now.",
       "I watched you all eat. I don't hold it against a soul."
     ],
     "killing": [
-      "Nobody should have to be killed for meat while I'm sitting right here offering.",
-      "They held somebody down for it. I heard who did the holding.",
+      "[+picked] Nobody should have to be killed for meat while I'm sitting right here offering.",
+      "[+held] They held somebody down for it. I heard who did the holding.",
       "That's the worst thing I've seen in sixty years, and I worked in a mill."
     ]
   }
