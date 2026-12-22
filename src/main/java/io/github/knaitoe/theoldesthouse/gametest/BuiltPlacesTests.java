@@ -59,11 +59,13 @@ public final class BuiltPlacesTests {
             ServerLevel l=NovelRooms.outside(place)?out:in;var source=l.getChunkSource();var base=LabyrinthPlaces.base(origin,place);var ground=LabyrinthBuilder.ground(origin,place);
             if(held.isEmpty())for(var box:ground)for(int x=box[0]>>4;x<=box[1]>>4;x++)for(int z=box[2]>>4;z<=box[3]>>4;z++){var c=new ChunkPos(x,z);if(held.add(c))source.addRegionTicket(HELD,c,1,c);}
             if(!LabyrinthBuilder.groundHere(l,origin,place))return;
-            var before=here(l,ground);var own=LabyrinthPlaces.reach(origin,place);
+            var own=LabyrinthPlaces.reach(origin,place);
             boolean planned=LabyrinthBuilder.planned(place);
-            if(planned||SceneInstances.copyable(place))asPlanned(l,base,planned?place+"":"a copy of "+place,own,held,()->LabyrinthBuilder.prefillGameTest(l,origin,place),
+            if(planned||SceneInstances.copyable(place))asPlanned(l,base,planned?place+"":"a copy of "+place,own,held,()->{LabyrinthBuilder.prefillGameTest(l,origin,place);StaceyCover.forget(l,base,place);},
                     ()->{if(planned)LabyrinthBuilder.author(server,l,base,place);else SceneInstances.author(server,l,base,place);},wrong);
             clear(l,own,held);
+            // Counted from here, not from before the clearing: a hook with its rope on looks forty-one blocks along when it is taken down.
+            var before=here(l,ground);
             if(LabyrinthBuilder.buildOne(server,place))looked[0]++;
             var made=states(l,held);
             var past=new ArrayList<String>();for(long c:here(l,ground))if(!before.contains(c))past.add("["+(ChunkPos.getX(c)*16-base.getX())+","+(ChunkPos.getZ(c)*16-base.getZ())+"]");

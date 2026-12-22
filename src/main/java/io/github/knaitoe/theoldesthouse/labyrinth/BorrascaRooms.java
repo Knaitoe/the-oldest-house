@@ -188,7 +188,7 @@ public final class BorrascaRooms {
         for(int z:new int[]{-150,-155,-160})for(int x=0;x<=4;x++)BuildBlocks.set(l,ridge.offset(x,trailY(z)-1,z),riser(Direction.NORTH),F);
         BorrascaLand.road(l,depot);
         BorrascaTown.town(l,b);BorrascaDressing.town(l,b);BorrascaShops.build(l,b);
-        BorrascaLand.forest(l,b);
+        BorrascaLand.forest(l,b);BorrascaLand.gullyFerns(l,b);
         // 0.4.472: the two trees Nell's game hides her behind are oaks on the street's verges (three bare logs each stood here, one
         // of them in the road).
         for(var tree0:new BlockPos[]{BorrascaPlay.EAST_TREE,BorrascaPlay.WEST_TREE})BorrascaLand.oak(l,b,tree0.getX(),tree0.getY(),tree0.getZ(),BorrascaPlay.TREE_HIGH);

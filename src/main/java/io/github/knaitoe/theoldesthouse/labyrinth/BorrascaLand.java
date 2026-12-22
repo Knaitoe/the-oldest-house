@@ -234,7 +234,7 @@ public final class BorrascaLand {
             BuildBlocks.set(l,b.offset(x,h-1,w),top,F);
             stepAt(l,b,x,w,h,route);
         }
-        gullyEdges(l,b);
+        gullyTrunk(l,b);
         south(l,b);
     }
     /**
@@ -261,16 +261,22 @@ public final class BorrascaLand {
     private static boolean gullyBank(int x,int z){return near(ROUTES[0],x,z)[0]<=ROUTES[0].half()+4.5;}
     /** 0.4.277: the cut bank is the Ozarks' red cherty clay under its roots. */
     private static BlockState earth(int x,int y,int z){int k=hash(x,y,z)%12;return (k<4?Blocks.COARSE_DIRT:k<6?Blocks.ROOTED_DIRT:k<8?Blocks.TERRACOTTA:k<10?Blocks.DIRT:k<11?Blocks.MOSSY_COBBLESTONE:Blocks.PACKED_MUD).defaultBlockState();}
-    /** Ferns along the top of the gully's banks, and one trunk fallen across it high enough to walk under. */
-    private static void gullyEdges(ServerLevel l,BlockPos b){
+    /**
+     * Ferns along the top of the gully's banks. 0.4.826: set once everything else on the hill is laid, where nothing stands: laid with the
+     * ground, a few were left on the trail's risers and the shelter's stone, and two were cut in half.
+     */
+    static void gullyFerns(ServerLevel l,BlockPos b){
         var r=WORLD_ROUTES[0];int from=(int)Math.round(BorrascaRooms.worldZ(-148)),to=(int)Math.round(BorrascaRooms.worldZ(-92));
         for(int x=-26;x<=4;x++)for(int w=from;w<=to;w++){
             double d=near(r,x,w)[0];if(d<=r.half()+.3||d>r.half()+2.6)continue;int h=groundAt(x,w);if(steepAt(x,w,h))continue;
             if(!BorrascaRooms.drawnOutWorld(w)&&chebyshev(x,za(w),-12,-108,11,-78)<=0)continue;
-            int k=hash(x,33,w)%10;var at=b.offset(x,h,w);
-            if(k<3)BuildBlocks.plant(l,at,Blocks.FERN.defaultBlockState(),F);
-            else if(k<4)BuildBlocks.plant(l,at,Blocks.LARGE_FERN.defaultBlockState(),F);
+            int k=hash(x,33,w)%10;var at=b.offset(x,h,w);if(k>=4||!BuildBlocks.state(l,at).isAir()||!BuildBlocks.state(l,at.above()).isAir())continue;
+            BuildBlocks.plant(l,at,(k<3?Blocks.FERN:Blocks.LARGE_FERN).defaultBlockState(),F);
         }
+    }
+    /** One trunk fallen across the gully, high enough to walk under. */
+    private static void gullyTrunk(ServerLevel l,BlockPos b){
+        var r=WORLD_ROUTES[0];
         // The fallen trunk (0.4.277: a sycamore from the bank): across the channel at authored z -122, three above its bed, its ends on the banks.
         int z=(int)Math.round(BorrascaRooms.worldZ(-122));var n=near(r,-15,z);int bedY=(int)Math.round(n[1]),y=bedY+3;int x0=Integer.MIN_VALUE,x1=Integer.MIN_VALUE;
         for(int x=-15;x>=-24;x--)if(groundAt(x,z)>=y){x0=x;break;}
@@ -318,7 +324,7 @@ public final class BorrascaLand {
         // The woods close round it on the side away from the ridge (the line up to the lamp stays open), ferns at its rim. 0.4.277: red
         // cedars, which take any Ozark opening first.
         for(int[] t:new int[][]{{-17,-142,6},{-13,-139,7},{-19,-147,5},{-9,-139,5}})cedar(l,b,t[0],ground(t[0],t[1]),t[1],t[2]);
-        for(int x=-14;x<=7;x++)for(int z=-154;z<=-144;z++){double e=Math.min(Math.min(x+14,7-x),Math.min(z+154,-144-z));if(e>=1.5||hash(x,7,z)%4!=0||x<-11&&z<-145)continue;BuildBlocks.set(l,b.offset(x,9,z),Blocks.FERN.defaultBlockState(),F);}
+        for(int x=-14;x<=7;x++)for(int z=-154;z<=-144;z++){double e=Math.min(Math.min(x+14,7-x),Math.min(z+154,-144-z));if(e>=1.5||hash(x,7,z)%4!=0||x<-11&&z<-145||z==-144&&x>=-3&&x<=1)continue;BuildBlocks.set(l,b.offset(x,9,z),Blocks.FERN.defaultBlockState(),F);}
         // Broken brush at its edges: dead stems and two saplings snapped off a block up.
         for(int[] at:new int[][]{{-12,-145},{5,-153},{6,-146},{-13,-153},{3,-144}})BuildBlocks.set(l,b.offset(at[0],9,at[1]),Blocks.DEAD_BUSH.defaultBlockState(),F);
         for(int[] at:new int[][]{{-11,-146},{6,-151}}){BuildBlocks.set(l,b.offset(at[0],9,at[1]),Blocks.STRIPPED_OAK_LOG.defaultBlockState(),F);}
