@@ -51,9 +51,10 @@ public final class GoodNightOutTests {
     private static DanielEntity dan(LiteraryTests.Fixture f){var d=daniel(f);if(d==null)throw new GameTestAssertException("he is not there: phase "+world(f).getInt("Phase")+" gone "+world(f).getBoolean("Gone")+"; last seen "+seenLast);
         seenLast="mind "+d.mind+"/"+d.mindTicks+" act "+d.act()+" at "+d.position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" heard "+d.heard+"/"+d.heardTicks+" trail "+d.trail.size()+" target "+(d.target!=null)+" clock "+world(f).getInt("Clock");return d;}
     private static String seenLast="";
-    /** Ruth and the bartender out of the room, so that he has only the reader to go after. */
-    private static void alone(LiteraryTests.Fixture f){GoodNightOut.edit(f.in.getServer(),t->{for(int who:new int[]{GoodNightPeople.RUTH,GoodNightPeople.BARMAN})GoodNightPeople.state(t,who,GoodNightPeople.OUT);});
-        for(int who:new int[]{GoodNightPeople.RUTH,GoodNightPeople.BARMAN}){var a=person(f,who);if(a!=null)a.discard();}}
+    /** Ruth, the bartender and the guests who stayed out of the room, so that he has only the reader to go after. */
+    private static void alone(LiteraryTests.Fixture f){GoodNightOut.edit(f.in.getServer(),t->{for(int who:new int[]{GoodNightPeople.RUTH,GoodNightPeople.BARMAN})GoodNightPeople.state(t,who,GoodNightPeople.OUT);
+            for(int who:GoodNightPeople.STAYING)GoodNightPeople.state(t,who,GoodNightPeople.GONE);});
+        for(int who:new int[]{GoodNightPeople.RUTH,GoodNightPeople.BARMAN,GoodNightPeople.GUEST3,GoodNightPeople.GUEST4,GoodNightPeople.GUEST6}){var a=person(f,who);if(a!=null)a.discard();}}
     private static List<DanielFace> faces(LiteraryTests.Fixture f,int kind){return f.level(P).getEntitiesOfClass(DanielFace.class,box(f).inflate(2),e->e.kind()==kind);}
     private static LiteraryActor person(LiteraryTests.Fixture f,int phase){return GoodNightPeople.find(f.level(P),f.base(P),phase);}
     private static void stand(ServerPlayer p,double x,double z){if(p==null)throw new net.minecraft.gametest.framework.GameTestAssertException("no reader to stand there: an earlier step failed");var b=LiteraryVignettes.base(p,P);p.teleportTo(p.serverLevel(),b.getX()+x,b.getY(),b.getZ()+z,180,0);p.setDeltaMovement(Vec3.ZERO);}
@@ -477,7 +478,9 @@ public final class GoodNightOutTests {
             .thenWaitUntil(()->{var d=daniel(f);if(d!=null&&world(f).getInt("Clock")>300&&why[0].isEmpty())why[0]=("mind "+d.mind+" for "+d.mindTicks+" sees "+d.hasLineOfSight(p[0])+" at "+d.distanceTo(p[0])+" prey "+world(f).getInt("Prey")+" target "+d.target+" p "+p[0].position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" d "+d.position().subtract(Vec3.atLowerCornerOf(f.base(P))));if(d==null){var all=f.level(P).getEntitiesOfClass(DanielEntity.class,box(f).inflate(60));var t=world(f);h.assertTrue(false,"he is there: "+all.stream().map(e->e.position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" "+e.form()).toList()+" phase "+t.getInt("Phase")+" D="+t.getString("Daniel")+" killed "+t.getBoolean("Killed")+" gone "+t.getBoolean("Gone")+" at 300: "+why[0]);}if(d.mind==GoodNightBeast.WINDUP||d.mind==GoodNightBeast.CHARGE)charged[0]=true;
                 // Run 50627448651: it wandered off round the room out of sight of them and never came back inside the timeout. Out of
                 // sight and far off, it is stood back across the room from them; what it does there is still its own doing.
-                if(!charged[0]&&d.distanceTo(p[0])>18&&!d.hasLineOfSight(p[0])){put(f,d,.5,-21);d.setYRot(0);stand(p[0],.5,-7.5);}
+                // About one approach in ten it is on them before it charges, and somebody who neither moves nor is hurt it then strikes at
+                // where they stand for good: those two are stood apart again as well.
+                if(!charged[0]&&(d.mind==GoodNightBeast.LUNGE||d.distanceTo(p[0])>18&&!d.hasLineOfSight(p[0]))){put(f,d,.5,-21);d.setYRot(0);stand(p[0],.5,-7.5);}
                 h.assertTrue(charged[0],"it winds up to charge, unprompted: mind "+d.mind+" for "+d.mindTicks+" sees "+d.hasLineOfSight(p[0])+" at "+d.distanceTo(p[0])+" prey "+world(f).getInt("Prey")+" target "+d.target+" p "+p[0].position().subtract(Vec3.atLowerCornerOf(f.base(P)))+" creative "+p[0].isCreative()+" d "+d.position().subtract(Vec3.atLowerCornerOf(f.base(P))));}));
     }
 
@@ -1358,7 +1361,10 @@ public final class GoodNightOutTests {
             var a=person(f,G);put(f,a,.5,-15.2);if(LiteraryVignettes.inside(p[0],P)){stand(p[0],.5,-13.8);p[0].doTick();stand(p[0],.5,-13.8);p[0].setOnGround(true);}};
         built(h,f,s->{rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_sweep",P)).thenIdle(10))
                 .thenExecute(()->{alone(f);p[0].setInvulnerable(true);p[0].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_SWORD));
-                    var a=person(f,G);GoodNightOut.edit(f.in.getServer(),t->GoodNightPeople.struck(f.level(P),f.base(P),t,G,a,List.of()));h.assertTrue(GoodNightPeople.state(world(f),G)==GoodNightPeople.DEAD,"a guest dead at its feet");});
+                    // Of everybody taken out of the room, this one stays, to lie at its feet.
+                    GoodNightOut.edit(f.in.getServer(),t->GoodNightPeople.state(t,G,GoodNightPeople.HIDING));})
+                .thenWaitUntil(()->h.assertTrue(person(f,G)!=null,"a guest in the room with it"))
+                .thenExecute(()->{var a=person(f,G);GoodNightOut.edit(f.in.getServer(),t->GoodNightPeople.struck(f.level(P),f.base(P),t,G,a,List.of()));h.assertTrue(GoodNightPeople.state(world(f),G)==GoodNightPeople.DEAD,"a guest dead at its feet");});
             for(int blow=0;blow<4;blow++)s.thenExecuteFor(13,hold).thenExecute(()->{if(!LiteraryVignettes.inside(p[0],P))return;var d=dan(f);float was=d.getHealth();said(p[0]);p[0].attack(d);h.assertTrue(d.getHealth()<was,"a full swing at it lands");touched[0]++;});
             return s.thenIdle(3).thenExecute(()->h.assertTrue(touched[0]==4&&LiteraryVignettes.inside(p[0],P)&&!f.own(p[0],P).getBoolean("Interrupted"),"after four good blows at it they are still in the fight: "+touched[0]+" landed, put out of the club for hitting people "+f.own(p[0],P).getBoolean("Interrupted")));});
     }

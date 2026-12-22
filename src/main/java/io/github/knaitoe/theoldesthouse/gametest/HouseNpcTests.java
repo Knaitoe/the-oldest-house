@@ -90,6 +90,7 @@ public final class HouseNpcTests {
     @GameTest(template="empty",batch="npc_activity",timeoutTicks=1100)
     public static void nativePatrolBelongingWarningsVisibleBoltsAndHurtFeedback(GameTestHelper h){
         activity=new Fixture(h,43800);var f=activity;var p=f.player();var actor=f.actor();UUID id=actor.getUUID();
+        boolean[] bolt={false};h.onEachTick(()->{if(!f.l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Arrow.class,IndianLakeRooms.bounds(f.b,LabyrinthPlace.HOLLOWAY_CAMP),a->a.getOwner()==actor).isEmpty())bolt[0]=true;});
         // He takes no step until the ground he stands on ticks what is on it, which is some while after it is there.
         SceneReady.whenTicking(h,f.l,actor.getBoundingBox().inflate(16,0,16),800,()->{var start=actor.position();
         h.runAfterDelay(65,()->{
@@ -104,7 +105,6 @@ public final class HouseNpcTests {
             h.assertTrue(actor.isAlive()&&actor.getUUID().equals(id),"injury preserves the original encounter actor");
             f.at(p,0,-23.5);
         });
-        boolean[] bolt={false};h.onEachTick(()->{if(!f.l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Arrow.class,IndianLakeRooms.bounds(f.b,LabyrinthPlace.HOLLOWAY_CAMP),a->a.getOwner()==actor).isEmpty())bolt[0]=true;});
         h.runAfterDelay(190,()->{h.assertTrue(bolt[0],"a real tracked arrow leaves the crossbow instead of invisible direct damage");
             h.assertTrue(actor.hurt(f.l.damageSources().playerAttack(p),100)&&actor.isDeadOrDying()&&f.data().state(HollowayVignette.ID).getBoolean("ActorDead")&&f.own(p).getBoolean("KilledHolloway"),"repeated real hits can kill the original human and save the actual killer's personal encounter");
             h.assertTrue(HollowayVignette.ensureActor(f.l,f.b)==null&&!WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.HOLLOWAY),"death cannot respawn Holloway or bypass the separate personal escape-latch resolution");h.succeed();});

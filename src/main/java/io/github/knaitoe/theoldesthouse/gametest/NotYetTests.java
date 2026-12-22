@@ -480,13 +480,14 @@ public final class NotYetTests {
             h.assertFalse(text.contains("got up once")||text.contains("lying in the ward with me"),"and not what did not: "+text);
             f.source(p,P);f.read(p,P,mine);
             h.assertTrue(f.own(p,P).getBoolean("Completed")&&WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.NOT_YET),"read through after the chart, it is theirs: "+f.own(p,P));
-            // The long room's three: one thing more to a reader who stayed down.
+            // The long room's three: one thing more to a reader who stayed down. They are gone to before anything is waited for: the
+            // door shuts after five seconds with nobody near, and the three can take longer than that to load on a busy server.
             NotYet.ensure(l,b);
+            p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-60.5,180,0);
         }).thenWaitUntil(()->{for(int who=0;who<NotYet.PEOPLE;who++)h.assertTrue(NotYet.find(l,b,who)!=null,"the three in their cots");})
         .thenExecute(()->{
             for(int who=0;who<NotYet.PEOPLE;who++){var a=NotYet.find(l,b,who);NotYet.talk(p,a,f.own(p,P));
                 h.assertTrue(a.getCustomName()!=null&&a.getCustomName().getString().equals(NotYetTexts.stayed(who,p)),"each says one thing more to one who stayed: "+a.getCustomName());}
-            p.teleportTo(l,b.getX()+.5,b.getY(),b.getZ()-60.5,180,0);
         }).thenIdle(NotYetTrial.DOOR_HELD+20).thenExecute(()->{
             h.assertTrue(NotYetSite.doorOpen(l,b),"open while one who stayed down is near it");
             f.leave(p);

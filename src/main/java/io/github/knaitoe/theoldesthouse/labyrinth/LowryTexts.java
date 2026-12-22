@@ -78,7 +78,7 @@ public final class LowryTexts {
         DRIVER_CALL="Last stop before Lowry. Anybody wants anything, now's the time.",
         DRIVER_WAITING="I'm not going anywhere without you. Go on.";
     public static final String ASLEEP="Asleep.";
-    /** 0.4.788, the camp (LowryHours): what one of the six says as they die in the waking day, by who (Benny, Walt and Ro do not die so);
+    /** 0.4.788, the camp (LowryHours): what one of the six says as they die in the waking day, by who (Benny and Walt do not die so, and Ro says nothing);
      * and what a reader finds when they go to a body. */
     public static final String[] LAST_WORDS={null,"Give it to the boy. Whatever I had.",null,"Don't let them have my coat.","Daniel. Daniel, come here.","I'm cold, Mama."};
     public static String still(int who){return NAMES[who]+" doesn't move.";}
