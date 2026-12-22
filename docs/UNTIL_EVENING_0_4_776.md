@@ -68,7 +68,7 @@ then on: no share is set out for them, and their camp eats for its living only.
 | Marnie | the dawn into day 17, if nobody gave her anything to eat or traded with her: she walks down the cut | the cut |
 | Walt | the dawn into day 19, always, never before | his sickness |
 
-Ro and Benny never die: their gauges never fall below 1. Lyle, Rudd, Dena, Cope, Ada and the crowd do not die in this part.
+Benny never dies: his gauge never falls below 1 (nor did Ro's, until 0.4.826). Lyle, Rudd, Dena, Cope, Ada and the crowd do not die in this part.
 
 With Odile gone, Walt has his own share only, and a reader's morning word is "Your share has been left beside you." The day after a death, its line is the room's first, once, said by the first of its
 speakers still living:
@@ -149,7 +149,7 @@ the route map, Gil's coat, Marnie's cigarettes, a torn journal page, and Walt's 
 camps' bins keep their own fires.
 
 **The cold.** At the dawn into day 19, if the reader's camp's fire had fewer than eight things in it, the cold takes 4 from each of the
-six still living (Ro and Benny not below 1). The other camps' bins go out; the reader's camp's burns on into day 19 (part 7).
+six still living (Benny not below 1, nor Ro until 0.4.826). The other camps' bins go out; the reader's camp's burns on into day 19 (part 7).
 
 ## The journal
 
@@ -208,7 +208,7 @@ The tests are in the Until Evening namespace.
 - Odile gone of hunger, and Walt says so first;
 - feeding keeps her;
 - the boy can die, and his mother says she carried him out;
-- Ro and Benny live;
+- Benny lives (and Ro did, until 0.4.826);
 - Walt lives through day 17 and is gone at day 19;
 - the dead get no share;
 - Ruth in the cold, and Gil;

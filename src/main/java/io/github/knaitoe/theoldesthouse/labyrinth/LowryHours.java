@@ -13,8 +13,8 @@ import net.minecraft.server.level.ServerLevel;
  * <p>
  * One of the six at nothing of either is dying. In the waking day they say their last words where they sit and are still a little after;
  * at night, or in the days the board skips, they die unseen and are found in the morning. Either way the body stays where it fell, among
- * the living (LowryPeople's spot), until it is carried (part 3). Benny never dies, Walt's death is the story's, and Ro keeps a floor of one
- * until he can steal for himself (part 4): none of the three falls to nothing.
+ * the living (LowryPeople's spot), until it is carried (part 3). Benny never dies, and Walt's death is the story's: neither falls to
+ * nothing. 0.4.826: Ro can. He was to keep a floor of one only until he could steal for himself (part 4).
  */
 public final class LowryHours {
     private LowryHours(){}
@@ -69,8 +69,8 @@ public final class LowryHours {
         // The camp's fire burns down a quarter, once the power is gone (LowryFire).
         if(!r.power&&r.heat>0)r.heat--;
     }
-    /** Benny never dies; Walt's death is the story's; Ro keeps his floor until part 4. */
-    private static boolean floored(int w){return w==LowryPeople.BENNY||w==LowryPeople.WALT||w==LowryPeople.RO;}
+    /** Benny never dies; Walt's death is the story's. */
+    private static boolean floored(int w){return w==LowryPeople.BENNY||w==LowryPeople.WALT;}
     /** One of the six reaches nothing. Seen, in the waking day: their last words where they sit, and stillness {@link #STILL} after.
      * Unseen: stillness at the next settling. */
     private static void dying(ServerLevel l,UntilEvening.Run r,int w,boolean live){

@@ -120,8 +120,8 @@ public final class UntilEveningFireTests {
             .thenSucceed();
     }
 
-    /** With only the camp's own slats burned, the cold before day 19 takes the weakest of the camp, and leaves them where they fell; Ro and
-     * Benny live. 0.4.788: day 17 ends at twelve warmth, and day 18 takes sixteen (LowryHours). */
+    /** With only the camp's own slats burned, the cold before day 19 takes the camp, and leaves them where they fell; Benny lives (0.4.826:
+     * and Ro no longer does). 0.4.788: day 17 ends at twelve warmth, and day 18 takes sixteen (LowryHours). */
     @GameTest(template="empty",batch="until_evening_fire_cold",timeoutTicks=4000)
     public static void theCold(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
@@ -130,10 +130,9 @@ public final class UntilEveningFireTests {
                 var b=f.base(P);h.assertTrue(LowryFire.fuel(b)==5,"five slats");
                 for(int w=0;w<6;w++)LowryBox.need(b,w,20);
                 UntilEvening.dawnNow(f.level(P),b);
-                for(int w:new int[]{LowryPeople.DANIEL,LowryPeople.TRAN,LowryPeople.ODILE})
+                for(int w:new int[]{LowryPeople.DANIEL,LowryPeople.TRAN,LowryPeople.ODILE,LowryPeople.RO})
                     h.assertTrue(LowryDeaths.gone(b,w)&&LowryDeaths.cause(b,w)==LowryDeaths.COLD&&LowryHours.body(b,w),LowryTexts.NAMES[w]+" gone in the cold: "+LowryDeaths.cause(b,w));
-                for(int w:new int[]{LowryPeople.RO,LowryPeople.BENNY})
-                    h.assertTrue(!LowryDeaths.gone(b,w)&&LowryHours.warmth(b,w)==1,LowryTexts.NAMES[w]+" lives: "+LowryHours.warmth(b,w));})
+                h.assertTrue(!LowryDeaths.gone(b,LowryPeople.BENNY)&&LowryHours.warmth(b,LowryPeople.BENNY)==1,"Benny lives: "+LowryHours.warmth(b,LowryPeople.BENNY));})
             .thenSucceed();
     }
     /** 0.4.788: three things burned on day 17 keep the bin lit through day 18, and the six warm. */

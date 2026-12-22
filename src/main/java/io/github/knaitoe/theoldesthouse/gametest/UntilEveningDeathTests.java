@@ -9,7 +9,7 @@ import net.neoforged.neoforge.gametest.*;
 
 /**
  * 0.4.776, Until Evening, part 6 (docs/UNTIL_EVENING_0_4_776.md): from day 10 people die. The reader's camp dies of its hunger, each at
- * nothing; Ro and Benny never do; Walt goes in the night after day 17 whatever the reader does. Of the other camps, Ruth goes in the cold
+ * nothing; Benny never does; Walt goes in the night after day 17 whatever the reader does. Of the other camps, Ruth goes in the cold
  * before day 10, Gil after day 10 if he was beaten and nobody fed him. The dead are gone at a dawn, and someone says so.
  */
 @GameTestHolder(TheOldestHouse.MOD_ID+"_until_evening") @PrefixGameTestTemplate(false)
@@ -88,20 +88,20 @@ public final class UntilEveningDeathTests {
             .thenSucceed();
     }
 
-    /** Ro and Benny at nothing through three dawns from day 10 are still in their seats on day 19. */
+    /** Benny at nothing through three dawns from day 10 is still in his seat on day 19; 0.4.826: Ro, at nothing with him, does not see the
+     * first of them. */
     @GameTest(template="empty",batch="until_evening_death_live",timeoutTicks=4000)
-    public static void roAndBennyLive(GameTestHelper h){
+    public static void bennyLives(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
         UntilEveningPeopleTests.inside(h,f,c,"live")
             .thenExecute(()->{
                 var b=f.base(P);dawns(f,4);
                 for(int i=0;i<3;i++){LowryBox.need(b,LowryPeople.RO,0);LowryBox.need(b,LowryPeople.BENNY,0);dawns(f,1);}
-                h.assertTrue(UntilEvening.day(b)==UntilEvening.LAST,"day 19");
-                for(int who:new int[]{LowryPeople.RO,LowryPeople.BENNY}){
-                    h.assertFalse(gone(f,who),LowryTexts.NAMES[who]+" lives");
-                    h.assertTrue(LowryBox.need(b,who)>=1,LowryTexts.NAMES[who]+" never below one: "+LowryBox.need(b,who));
-                    h.assertTrue(UntilEveningPeopleTests.placed(f,who),LowryTexts.NAMES[who]+" in his seat");
-                }})
+                int who=LowryPeople.BENNY;h.assertTrue(UntilEvening.day(b)==UntilEvening.LAST,"day 19");
+                h.assertFalse(gone(f,who),"Benny lives");
+                h.assertTrue(LowryBox.need(b,who)>=1,"Benny never below one: "+LowryBox.need(b,who));
+                h.assertTrue(UntilEveningPeopleTests.placed(f,who),"Benny in his seat");
+                h.assertTrue(LowryDeaths.cause(b,LowryPeople.RO)==LowryDeaths.HUNGER&&LowryDeaths.diedOn(b,LowryPeople.RO)==5,"Ro dead of hunger at the first dawn: "+LowryDeaths.cause(b,LowryPeople.RO)+", day "+LowryDeaths.diedOn(b,LowryPeople.RO));})
             .thenSucceed();
     }
 

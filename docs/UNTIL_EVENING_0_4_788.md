@@ -30,8 +30,8 @@ How each of them is comes from the lower of food and warmth (`LowryCamp.state`):
 | failing | 1 to 2 |
 | dying | 0 |
 
-Benny, Walt and Ro are held at 1, at every step and every dawn: Benny never dies, Walt's death is the story's, and Ro keeps his floor
-until part 4.
+Benny and Walt are held at 1, at every step and every dawn: Benny never dies, and Walt's death is the story's. Ro was held there with
+them until 0.4.826; he can starve or freeze like the rest now.
 
 ## The bodies
 

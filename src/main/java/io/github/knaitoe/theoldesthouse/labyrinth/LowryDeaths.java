@@ -6,8 +6,8 @@ import net.minecraft.nbt.CompoundTag;
 
 /**
  * 0.4.776, Until Evening, part 6 (docs/UNTIL_EVENING_0_4_776.md): who is gone, and the deaths at each dawn. From the dawn into day 10,
- * Odile, Mrs. Tran and Daniel each die at nothing; Ro and Benny never fall below one; Walt goes at the dawn into day 19 whatever the reader
- * does. Of the other camps, Ruth goes at the dawn into day 10, Gil at the dawn into day 14 if he was beaten and nobody fed him, and Marnie
+ * Odile, Mrs. Tran and Daniel (0.4.826: and Ro) each die at nothing; Benny never falls below one; Walt goes at the dawn into day 19 whatever
+ * the reader does. Of the other camps, Ruth goes at the dawn into day 10, Gil at the dawn into day 14 if he was beaten and nobody fed him, and Marnie
  * walks down the cut at the dawn into day 17 if nobody fed her or traded with her. 0.4.777: at the dawn into day 19 Ada and Gannett's crowd
  * are gone, taken, and so is Gil; Marnie walks down the cut; Lyle is left. Day 19 says none of it aloud. The dead are gone at a dawn, and on that day the first
  * living of those near them says so, first of the room's talk. 0.4.788: the reader's camp dies of hunger and cold at any hour (LowryHours),
@@ -45,7 +45,7 @@ public final class LowryDeaths {
     static int living(UntilEvening.Run r,LowryPeople.Camp c,int members){int n=members;for(int w:r.gone.keySet())if(LowryPeople.camp(w)==c)n--;return Math.max(0,n);}
 
     /** At each dawn, after the hours (LowryHours) and before the shares and the other camps' eating: who dies by the story. 0.4.788: the
-     * reader's camp dies of hunger and cold at any hour now, in LowryHours, and Ro's and Benny's floors are kept there. */
+     * reader's camp dies of hunger and cold at any hour now, in LowryHours, and Benny's and Walt's floors are kept there. */
     static void dawn(UntilEvening.Run r){
         if(r.day>=RUTH_ON)die(r,LowryPeople.GANNETT_B,COLD);
         if(r.day==GIL_ON&&r.gilHurt==1&&r.given[LowryPeople.GIL]==0)die(r,LowryPeople.GIL,HUNGER);

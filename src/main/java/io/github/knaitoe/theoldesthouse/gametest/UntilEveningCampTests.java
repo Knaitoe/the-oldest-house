@@ -48,6 +48,7 @@ public final class UntilEveningCampTests {
     @AfterBatch(batch="until_evening_camp_old_fire") public static void oldFire(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_camp_nothing") public static void nothing(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_camp_snow") public static void snowAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_camp_ro_starves") public static void roStarvesAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** {@code n} dawns, each morning's ration set out as Odile would (LowryRation). */
     static void dawns(LiteraryTests.Fixture f,int n){for(int i=0;i<n;i++){UntilEvening.dawnNow(f.level(P),f.base(P));LowryRation.setOut(f.level(P),f.base(P));}}
@@ -180,14 +181,14 @@ public final class UntilEveningCampTests {
                 for(var line:LowryWords.pool(LowryPeople.DANIEL,LowryWords.Stretch.HUNGER,"general"))h.assertFalse(a.saidWithin(LowryWords.text(line),40),"no line of his");})
             .thenSucceed();
     }
-    /** Benny, Ro and Walt at nothing of food and warmth never fall to nothing, and none of them dies of it. */
+    /** Benny and Walt at nothing of food and warmth never fall to nothing, and neither of them dies of it. */
     @GameTest(template="empty",batch="until_evening_camp_floors",timeoutTicks=4000)
-    public static void bennyRoAndWaltNeverFallToNothing(GameTestHelper h){
+    public static void bennyAndWaltNeverFallToNothing(GameTestHelper h){
         var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);
         UntilEveningPeopleTests.inside(h,f,c,"campfloors")
             .thenExecute(()->{var b=f.base(P);UntilEvening.toDay(l,b,4);
-                for(int i=0;i<2;i++){for(int w:new int[]{LowryPeople.BENNY,LowryPeople.RO,LowryPeople.WALT}){LowryBox.need(b,w,0);LowryHours.warmth(b,w,0);}dawns(f,1);}
-                for(int w:new int[]{LowryPeople.BENNY,LowryPeople.RO,LowryPeople.WALT}){
+                for(int i=0;i<2;i++){for(int w:new int[]{LowryPeople.BENNY,LowryPeople.WALT}){LowryBox.need(b,w,0);LowryHours.warmth(b,w,0);}dawns(f,1);}
+                for(int w:new int[]{LowryPeople.BENNY,LowryPeople.WALT}){
                     h.assertFalse(LowryDeaths.gone(b,w),LowryTexts.NAMES[w]+" lives");
                     h.assertTrue(LowryBox.need(b,w)>=1&&LowryHours.warmth(b,w)>=1,LowryTexts.NAMES[w]+" above nothing: "+LowryBox.need(b,w)+", "+LowryHours.warmth(b,w));}})
             .thenSucceed();
@@ -659,6 +660,21 @@ public final class UntilEveningCampTests {
             .thenWaitUntil(()->h.assertTrue(UntilEveningBoxTests.held(c[1])>0,"the share of the one inside"))
             .thenExecute(()->{h.assertTrue(UntilEveningBoxTests.held(c[0])==0,"a share in the hands of the one out in the snow: "+UntilEveningBoxTests.held(c[0]));
                 NativeTestPlayers.flush(c[0]);var told=NativeTestPlayers.messages(c[0]);h.assertFalse(told.toString().contains(LowryTexts.SHARE),"told of it out there: "+told);})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: Ro, who has stolen for himself since day 7, starves as anyone would: at nothing by day he says his last words, and dies. */
+    @GameTest(template="empty",batch="until_evening_camp_ro_starves",timeoutTicks=4000)
+    public static void roCanStarve(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var l=f.level(P);int ro=LowryPeople.RO;
+        UntilEveningPeopleTests.inside(h,f,c,"campro")
+            .thenExecute(()->UntilEvening.toDay(l,f.base(P),4))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPeopleTests.placed(f,ro),"in his chair"))
+            .thenExecute(()->{var b=f.base(P);UntilEveningCarryTests.allStrong(b);LowryTheft.doneToday(b);LowryRation.done(b);UntilEveningCarryTests.strong(b,ro,1);UntilEvening.skip(l,b,LowryHours.QUARTER*2);})
+            .thenIdle(3)
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(LowryHours.dying(b,ro)||LowryDeaths.gone(b,ro),"with nothing left in him, he goes on at the edge of death: food "+LowryBox.need(b,ro));
+                var a=LowryPeople.find(l,b,ro);h.assertTrue(a!=null&&a.saidWithin(LowryTexts.LAST_WORDS[ro],60),"his last words");})
+            .thenWaitUntil(()->h.assertTrue(LowryDeaths.cause(f.base(P),ro)==LowryDeaths.HUNGER,"dead of hunger"))
             .thenSucceed();
     }
 }
