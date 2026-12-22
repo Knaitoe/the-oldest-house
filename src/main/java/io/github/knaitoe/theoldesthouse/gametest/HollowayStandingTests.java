@@ -48,6 +48,7 @@ public final class HollowayStandingTests {
     @AfterBatch(batch="holloway_standing_group") public static void done8(ServerLevel l){close();}
     @AfterBatch(batch="holloway_standing_arrival") public static void done9(ServerLevel l){close();}
     @AfterBatch(batch="holloway_standing_lost") public static void done10(ServerLevel l){close();}
+    @AfterBatch(batch="holloway_standing_killed") public static void done11(ServerLevel l){close();}
 
     private static void deep(LiteraryTests.Fixture f,ServerPlayer p,int depth){for(int i=0;i<depth;i++)f.data().pushReturn(p.getUUID(),new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i*8,64,0),0F,true));}
     private static void built(GameTestHelper h,LiteraryTests.Fixture f,Runnable then){
@@ -316,6 +317,23 @@ public final class HollowayStandingTests {
             h.assertTrue(HollowayStanding.count(f.data(),middle.getUUID(),Kind.COMPANY)==1,"the reader beside the thief is marked for it");
             h.assertTrue(HollowayStanding.count(f.data(),near.getUUID(),Kind.COMPANY)==1,"and so is the reader beside them: they are one group");
             h.assertTrue(HollowayStanding.count(f.data(),thief.getUUID(),Kind.COMPANY)==0,"the thief is not marked for their own company");
+            HallWalkers.clearAll();a.discard();
+        });
+    }
+
+    /** 0.4.826: everyone is told who shot them, as this reader knew him, and not the last thing he said. */
+    @GameTest(template="empty",batch="holloway_standing_killed",timeoutTicks=1200)
+    public static void aReaderHisBoltKillsWasShotByAManNotByALine(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,()->{
+            var p=reader(h,f,"standing_killed",24,0.5,-2.5);var other=NativeTestPlayers.survival(h,"standing_told");f.players.add(other);
+            HollowayStanding.add(f.data(),p.getUUID(),Kind.STRUCK);HollowayStanding.add(f.data(),p.getUUID(),Kind.SHOT);vulnerable(p);
+            var a=holloway(h,f,p,0.5,-14.5);look(p,a);ticks(3);
+            p.setHealth(1);NativeTestPlayers.flush(other);NativeTestPlayers.messages(other);
+            var b=f.base(HALL);p.teleportTo(f.in,b.getX()+.5,b.getY(),b.getZ()-11.5,180,0);look(p,a);ticks(2);
+            h.assertTrue(p.isDeadOrDying(),"badly hurt already, and too close to him far down, the bolt kills them");
+            NativeTestPlayers.flush(other);var told=NativeTestPlayers.messages(other).stream().filter(l->l.contains("standing_killed")).toList();
+            h.assertTrue(told.size()==1&&!told.get(0).contains(HollowayHallTexts.WOUND)&&told.get(0).contains("the man with the crossbow"),"the others read who shot them, not what he said: "+told);
             HallWalkers.clearAll();a.discard();
         });
     }

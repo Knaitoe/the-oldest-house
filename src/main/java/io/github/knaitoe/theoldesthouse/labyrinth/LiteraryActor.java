@@ -178,6 +178,15 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
             address();TalkHistory.overheard(this,speaker,text);for(var heard:SAID)heard.accept(this,text);}
         if(!level().isClientSide){lastSaid.put(text,level().getGameTime());lastLine=text;}
     }
+    /**
+     * 0.4.826: who this is, where the server names them to somebody (everyone is told whose hand a reader died by). The last line said stays
+     * as the custom name once it is down, and it is never a name: it is whoever was shown saying it, or somebody nobody can put a name to.
+     */
+    @Override public Component getDisplayName(){
+        if(level().isClientSide||!namedByLine())return super.getDisplayName();
+        String who=speaker();return who.isEmpty()?getTypeName():Component.literal(who.startsWith("The ")?"the "+who.substring(4):who);
+    }
+    private boolean namedByLine(){var name=getCustomName();return name!=null&&!lastLine.isEmpty()&&name.getString().equals(lastLine);}
     private String lastLine="";
     /** 0.4.796: the last line said aloud (empty for none), for tests. */
     public String lastSaid(){return lastLine;}
@@ -480,6 +489,6 @@ public final class LiteraryActor extends PathfinderMob implements Voiced {
     }
     @Override public boolean isPushable(){return !company()&&role()==UNCANNY_FALSE_WAITRESS&&phase()>=2;}
     @Override public boolean canBeCollidedWith(){if(company())return false;if(role()==UNCANNY_FALSE_WAITRESS)return phase()>=2;return super.canBeCollidedWith();}
-    @Override public void addAdditionalSaveData(CompoundTag t){super.addAdditionalSaveData(t);if(spokenFor>0)t.putInt("Said0398",spokenFor);t.putInt("Role",role());t.putInt("Phase",phase());t.putInt("Gesture0491",gesture());t.putString("Scene",scene);if(fade()>0)t.putInt("Fade0228",fade());if(torn()>0)t.putInt("Torn0439",torn());if(marks()!=0)t.putInt("Marks0535",marks());if(sceneHidden)t.putBoolean("SceneHidden",true);owner().ifPresent(id->t.putUUID("Reader",id));}
-    @Override public void readAdditionalSaveData(CompoundTag t){super.readAdditionalSaveData(t);spokenFor=t.getInt("Said0398");scene=t.getString("Scene");entityData.set(OWNER,t.hasUUID("Reader")?Optional.of(t.getUUID("Reader")):Optional.empty());appearance(t.getInt("Role"),t.getInt("Phase"));gesture(t.getInt("Gesture0491"));fade(t.getInt("Fade0228"));torn(t.getInt("Torn0439"));marks(t.getInt("Marks0535"));sceneHidden=t.getBoolean("SceneHidden");}
+    @Override public void addAdditionalSaveData(CompoundTag t){super.addAdditionalSaveData(t);if(spokenFor>0)t.putInt("Said0398",spokenFor);if(namedByLine())t.putString("Speaker0826",speaker());t.putInt("Role",role());t.putInt("Phase",phase());t.putInt("Gesture0491",gesture());t.putString("Scene",scene);if(fade()>0)t.putInt("Fade0228",fade());if(torn()>0)t.putInt("Torn0439",torn());if(marks()!=0)t.putInt("Marks0535",marks());if(sceneHidden)t.putBoolean("SceneHidden",true);owner().ifPresent(id->t.putUUID("Reader",id));}
+    @Override public void readAdditionalSaveData(CompoundTag t){super.readAdditionalSaveData(t);spokenFor=t.getInt("Said0398");if(t.contains("Speaker0826")&&getCustomName()!=null){lastLine=getCustomName().getString();entityData.set(SPEAKER,t.getString("Speaker0826"));}scene=t.getString("Scene");entityData.set(OWNER,t.hasUUID("Reader")?Optional.of(t.getUUID("Reader")):Optional.empty());appearance(t.getInt("Role"),t.getInt("Phase"));gesture(t.getInt("Gesture0491"));fade(t.getInt("Fade0228"));torn(t.getInt("Torn0439"));marks(t.getInt("Marks0535"));sceneHidden=t.getBoolean("SceneHidden");}
 }
