@@ -544,7 +544,7 @@ public final class SceneInstances {
         release();
     }
     /** The scene's own builder, as the House builds its original. */
-    private static void author(MinecraftServer s,ServerLevel l,BlockPos b,LabyrinthPlace p){
+    public static void author(MinecraftServer s,ServerLevel l,BlockPos b,LabyrinthPlace p){
         if(LiteraryRooms.isLiterary(p)){LiteraryRooms.build(l,b,p);return;}
         if(NovelVignettes.isNovel(p)){NovelRooms.build(s,l,b,p);return;}
         if(p==LabyrinthPlace.PHONE_CANOE){PhoneCanoe.build(s,l,b);LakeLandscape.dress(l,b,p);NovelRooms.safeApproach(l,b);}

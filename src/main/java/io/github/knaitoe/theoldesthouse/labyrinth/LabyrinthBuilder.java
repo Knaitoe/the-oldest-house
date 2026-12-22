@@ -324,40 +324,10 @@ public final class LabyrinthBuilder {
         if (place != null && !prepared(server, place)) {
             return;
         }
-        if(place!=null&&HallwayVariants.is(place)){
-            var site=server.getLevel(NovelRooms.dimension(place));
-            BlockPos base=LabyrinthPlaces.base(pendingOrigin,place);
-            if(site!=null)geometry=BuildBlocks.record(site,()->HallwayVariants.build(site,base,place));
-            return;
-        }
-        if(place!=null&&HazardVariety.added(place)){
-            BlockPos base=LabyrinthPlaces.base(pendingOrigin,place);geometry=BuildBlocks.record(interior,()->HazardMaps.build(interior,base,place));return;
-        }
-        if(place!=null&&OrdinaryHalls.is(place)){
-            BlockPos base=LabyrinthPlaces.base(pendingOrigin,place);geometry=BuildBlocks.record(interior,()->OrdinaryHalls.build(interior,base,place));return;
-        }
-        if(place!=null&&HallVariations.added(place)) {
-            BlockPos base=LabyrinthPlaces.base(pendingOrigin,place);ScenePolish.forget(server,pendingOrigin,place);
-            geometry=BuildBlocks.record(interior,()->{if(HallVariations.domestic(place))LabyrinthHalls.build(interior,base,place);else StoneHalls.build(interior,base,place);});
-            return;
-        }
-        if (place != null && (LiteraryRooms.isLiterary(place)||place==LabyrinthPlace.LAKE_HOUSE_EMPTY)) {
+        if (place != null && planned(place)) {
             ServerLevel site = server.getLevel(NovelRooms.dimension(place));
             if (site != null) {
-                BlockPos base = LabyrinthPlaces.base(pendingOrigin, place);
-                ScenePolish.forget(server, pendingOrigin, place);
-                geometry = BuildBlocks.record(site, () -> {if(place==LabyrinthPlace.LAKE_HOUSE_EMPTY)LakeHouse.buildEmpty(site,base);else LiteraryRooms.build(site, base, place);});
-                if (place == LabyrinthPlace.ELK_CARCASSES) TheOldestHouse.LOGGER.info("Recorded {}: {}", place.id(), geometry.describe());
-                return;
-            }
-        }
-        // 0.4.67: Proofrock is large enough that its carve goes in slices.
-        if (place == LabyrinthPlace.DROWNED_TOWN) {
-            ServerLevel site = server.getLevel(HouseDimensions.OUTSIDE);
-            if (site != null) {
-                BlockPos base = LabyrinthPlaces.base(pendingOrigin, place);
-                ScenePolish.forget(server, pendingOrigin, place);
-                geometry = BuildBlocks.record(site, () -> DrownedTown.build(server, site, base));
+                geometry = plan(server, site, pendingOrigin, place);
                 return;
             }
         }
@@ -374,6 +344,34 @@ public final class LabyrinthBuilder {
         }
         releasePreparation();
         finishIfEmpty(server, interior);
+    }
+
+    /** Whether a place is recorded as a plan and built from it a slice a tick, rather than in one go ({@link #build}). */
+    public static boolean planned(LabyrinthPlace place) {
+        return HallwayVariants.is(place) || HazardVariety.added(place) || OrdinaryHalls.is(place) || HallVariations.added(place)
+                || LiteraryRooms.isLiterary(place) || place == LabyrinthPlace.LAKE_HOUSE_EMPTY
+                // 0.4.67: Proofrock is large enough that its carve goes in slices.
+                || place == LabyrinthPlace.DROWNED_TOWN;
+    }
+
+    private static BuildBlocks.Plan plan(MinecraftServer server, ServerLevel site, BlockPos origin, LabyrinthPlace place) {
+        BlockPos base = LabyrinthPlaces.base(origin, place);
+        if (!HallwayVariants.is(place) && !HazardVariety.added(place) && !OrdinaryHalls.is(place)) ScenePolish.forget(server, origin, place);
+        BuildBlocks.Plan plan = BuildBlocks.record(site, () -> author(server, site, base, place));
+        if (place == LabyrinthPlace.ELK_CARCASSES) TheOldestHouse.LOGGER.info("Recorded {}: {}", place.id(), plan.describe());
+        return plan;
+    }
+
+    /** What a {@link #planned} place's builder writes, block by block, before anything dresses it. */
+    public static void author(MinecraftServer server, ServerLevel site, BlockPos base, LabyrinthPlace place) {
+        if (HallwayVariants.is(place)) HallwayVariants.build(site, base, place);
+        else if (HazardVariety.added(place)) HazardMaps.build(site, base, place);
+        else if (OrdinaryHalls.is(place)) OrdinaryHalls.build(site, base, place);
+        else if (HallVariations.domestic(place)) LabyrinthHalls.build(site, base, place);
+        else if (HallVariations.added(place)) StoneHalls.build(site, base, place);
+        else if (place == LabyrinthPlace.LAKE_HOUSE_EMPTY) LakeHouse.buildEmpty(site, base);
+        else if (place == LabyrinthPlace.DROWNED_TOWN) DrownedTown.build(server, site, base);
+        else LiteraryRooms.build(site, base, place);
     }
 
     private static void finishIfEmpty(MinecraftServer server, ServerLevel interior) {
@@ -548,13 +546,36 @@ public final class LabyrinthBuilder {
         pendingOrigin = null;
     }
 
-    /** 0.4.306: an operator's playtest shortcut builds one place now, as the full rebuild would. Returns false without a house. */
+    /**
+     * 0.4.306: an operator's playtest shortcut builds one place now, as the full rebuild would. Returns false without a house.
+     * 0.4.826: and by the same plan, run out at once. It used to build in one go what play builds from a plan, so the shortcut and every
+     * fixture that uses it stood in rooms that play had never finished.
+     */
     public static boolean buildOne(MinecraftServer server, LabyrinthPlace place) {
         BlockPos origin = io.github.knaitoe.theoldesthouse.house.HouseSavedData.get(server).houseOrigin();
         ServerLevel level = server.getLevel(HouseDimensions.INTERIOR);
         if (origin == null || level == null || LabyrinthPlaces.base(origin, place) == null) return false;
-        build(server, level, origin, place);
+        ServerLevel site = server.getLevel(NovelRooms.dimension(place));
+        BoundingBox slot = LabyrinthPlaces.slotBounds(origin, place);
+        if (site == null || slot == null) return false;
+        if (planned(place)) {
+            if (prefills(place)) fillSolid(site, slot);
+            BuildBlocks.finish(plan(server, site, origin, place));
+            ScenePolish.polishOnce(site, origin, place);
+        } else build(server, level, origin, place);
+        BuildBlocks.Plan dressing = SceneHuntReview.prepareFresh(site, origin, place);
+        if (dressing != null) BuildBlocks.finish(dressing);
+        else if (!planned(place)) return true;
+        BlockPos base = LabyrinthPlaces.base(origin, place);
+        HouseSets.fresh(site, base, place);
+        OnwardDoors.install(site, base, place);
+        registerDoors(dataFor(server), place, base);
         return true;
+    }
+
+    /** Fixture-only: a place's slot made solid again, as it is before anything is carved out of it. */
+    public static void prefillGameTest(ServerLevel site, BlockPos origin, LabyrinthPlace place) {
+        if (prefills(place)) fillSolid(site, LabyrinthPlaces.slotBounds(origin, place));
     }
 
     private static void build(MinecraftServer server, ServerLevel level, BlockPos origin, LabyrinthPlace place) {

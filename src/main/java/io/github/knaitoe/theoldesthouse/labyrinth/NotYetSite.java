@@ -241,7 +241,7 @@ public final class NotYetSite {
     public static void door(ServerLevel l,BlockPos b,boolean open){
         var lower=b.offset(FAR_DOOR);
         var a=fit(NotYetBlock.Kind.DOOR,Direction.SOUTH,open?2:0);var c=fit(NotYetBlock.Kind.DOOR,Direction.SOUTH,open?3:1);
-        if(!l.getBlockState(lower).equals(a))l.setBlock(lower,a,F);if(!l.getBlockState(lower.above()).equals(c))l.setBlock(lower.above(),c,F);
+        if(!BuildBlocks.state(l,lower).equals(a))BuildBlocks.set(l,lower,a,F);if(!BuildBlocks.state(l,lower.above()).equals(c))BuildBlocks.set(l,lower.above(),c,F);
     }
     public static boolean doorOpen(ServerLevel l,BlockPos b){var s=l.getBlockState(b.offset(FAR_DOOR));return NotYetBlock.is(s,NotYetBlock.Kind.DOOR)&&s.getValue(NotYetBlock.STAGE)>=2;}
 

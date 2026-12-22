@@ -561,7 +561,7 @@ public final class CoopTests {
         var first=player(h,f,"harrigan_first");var second=player(h,f,"harrigan_second");var third=player(h,f,"harrigan_third");hold(f,place);
         h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"his study is resident"))
             .thenExecute(()->{
-                HarriganVignette.build(server,f.in,f.base(place));LabyrinthBuilder.registerDoors(f.data(),place,f.base(place));f.built.add(place);
+                HarriganVignette.build(server,f.in,f.base(place));LabyrinthBuilder.registerDoors(f.data(),place,f.base(place));OnwardDoors.install(f.in,f.base(place),place);f.built.add(place);
                 at(first,f.in,f.base(place).offset(0,0,-4));h.assertTrue(SceneInstances.enter(first,place).copy()==0,"the first reader takes his study");
                 HarriganVignette.onArrive(first,place);h.assertTrue(f.data().state(HarriganVignette.ID).getInt("Visit")==1,"their first visit is the world's, as before");
                 var waiting=SceneInstances.enter(second,place);h.assertTrue(waiting.door()==null&&waiting.waiting(),"a second reader waits for a copy");
@@ -578,10 +578,19 @@ public final class CoopTests {
                 h.assertTrue(copy.getInt("Visit")==1&&copy.hasUUID("Harrigan0505"),"the copy has its own first visit and its own Mr. Harrigan");
                 h.assertTrue(!copy.getUUID("Harrigan0505").equals(f.data().state(HarriganVignette.ID).getUUID("Harrigan0505")),"he is not the original's body");
                 var him=HarriganVignette.harrigan(f.in,room,-1);h.assertTrue(him!=null&&room.distSqr(him.blockPosition())<400,"and he sits in the copy");
+                // 0.4.826: a copy is built from a plan, and his study's things were set down before it ran: it had no book to read to him from.
+                h.assertTrue(f.in.getBlockEntity(room.offset(HarriganVignette.LECTERN)) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity stand&&stand.hasBook(),"the book lies on the lectern in the copy too");
+                for(var thing:List.of(HarriganVignette.CHAIR,HarriganVignette.READER_CHAIR,HarriganVignette.SIDE_TABLE))h.assertTrue(!f.in.getBlockState(room.offset(thing)).isAir(),"what stood at "+thing.toShortString()+" stands in the copy too");
+                h.assertTrue(f.in.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class,new AABB(room.offset(HarriganVignette.SIDE_TABLE)).inflate(2)).stream().filter(e->!e.getItem().isEmpty()&&e.survives()).count()==2,"both phones lie on its table");
                 // The first reader's story goes on in the original; the copy's is untouched.
                 var world=f.data().state(HarriganVignette.ID);world.putBoolean("BeatDone",true);f.data().setState(HarriganVignette.ID,world);
                 HarriganVignette.onArrive(first,place);
                 h.assertTrue(f.data().state(HarriganVignette.ID).getInt("Visit")==2&&f.data().state(HarriganVignette.ID+"@1").getInt("Visit")==1,"each room counts its own visits");
+                // 0.4.826: the copy turns into the funeral home on its third visit. Its way on is its own; the original's stays where it was.
+                var third1=f.data().state(HarriganVignette.ID+"@1");third1.putInt("Visit",3);f.data().setState(HarriganVignette.ID+"@1",third1);HarriganVignette.onArrive(second,place);
+                h.assertTrue(f.data().state(HarriganVignette.ID+"@1").getBoolean("FuneralHome0505"),"the copy is the funeral home");
+                for(var stands:List.of(f.base(place),room)){var on=f.data().doorAt(HouseDimensions.INTERIOR,OnwardDoors.lower(stands,place));
+                    h.assertTrue(on!=null&&on.id.equals(SceneInstances.doorId(place,stands==room?1:0,OnwardDoors.name(place))),"each room keeps its own way on: "+(on==null?"none":on.id));}
                 // The first reader's story ends: the original keeps it, and a new reader is never given that room.
                 f.data().setCompleted(HarriganVignette.ID,true);WitnessAccount.resolve(f.data(),first.getUUID(),WitnessAccount.Story.HARRIGAN,"buried_phone");
                 var third0=SceneInstances.enter(third,place);h.assertTrue(third0.copy()!=0,"a finished original stays the world's story: a new reader is given a copy instead");

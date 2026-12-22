@@ -123,8 +123,10 @@ public final class OnwardDoors {
         if(ready(level,at)&&!seen(level,at))install(level,base,place);
     }
     /** A rebuilt room that had its door gets it back. */
-    public static void restore(ServerLevel level,BlockPos base,LabyrinthPlace place){
-        if(LabyrinthData.get(level.getServer()).door(id(place))!=null)install(level,base,place);
+    public static void restore(ServerLevel level,BlockPos base,LabyrinthPlace place){restore(level,base,place,id(place));}
+    /** The same for a copy of a place, whose door goes by its own name. */
+    static void restore(ServerLevel level,BlockPos base,LabyrinthPlace place,String id){
+        if(LabyrinthData.get(level.getServer()).door(id)!=null)install(level,base,place,id);
     }
 
     /** Scenes built before 0.4.144 get their door once nobody can see it go in; the adopted far doors lead on. */

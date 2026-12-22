@@ -184,8 +184,8 @@ public final class CalderHollow {
     public static void tendrilRow(ServerLevel l,BlockPos b,int row,boolean there){
         var s=there?mat("vine"):Blocks.AIR.defaultBlockState();int z=TIGHT_SOUTH-row,gate=gate(row);
         for(int x=TIGHT_X0-1;x<=TIGHT_X1+1;x++){
-            l.setBlock(b.offset(x,-1,z),s,Block.UPDATE_CLIENTS);
-            if(x<TIGHT_X0||x>TIGHT_X1||gate>=0&&x!=gateOpen(gate))for(int y=0;y<GATE_HIGH;y++)l.setBlock(b.offset(x,y,z),s,Block.UPDATE_CLIENTS);
+            BuildBlocks.set(l,b.offset(x,-1,z),s,Block.UPDATE_CLIENTS);
+            if(x<TIGHT_X0||x>TIGHT_X1||gate>=0&&x!=gateOpen(gate))for(int y=0;y<GATE_HIGH;y++)BuildBlocks.set(l,b.offset(x,y,z),s,Block.UPDATE_CLIENTS);
         }
     }
     /**

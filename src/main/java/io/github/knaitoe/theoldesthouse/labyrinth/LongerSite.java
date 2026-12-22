@@ -109,8 +109,8 @@ public final class LongerSite {
         var facade=LongerRegistry.material("facade");var rnd=new java.util.Random(6210);
         for(int y=1;y<=29;y++){if(y%3!=2)continue;
             for(int x=-16;x<=16;x++)for(int z=-30;z<=-1;z++){
-                var at=b.offset(x,y,z);if(!l.getBlockState(at).is(facade))continue;
-                boolean ns=l.getBlockState(at.north()).isAir()||l.getBlockState(at.south()).isAir(),ew=l.getBlockState(at.east()).isAir()||l.getBlockState(at.west()).isAir();
+                var at=b.offset(x,y,z);if(!BuildBlocks.state(l,at).is(facade))continue;
+                boolean ns=BuildBlocks.state(l,at.north()).isAir()||BuildBlocks.state(l,at.south()).isAir(),ew=BuildBlocks.state(l,at.east()).isAir()||BuildBlocks.state(l,at.west()).isAir();
                 if(!(ns&&Math.floorMod(x,3)==0||ew&&Math.floorMod(z,3)==0))continue;
                 set(l,b,x,y,z,mat(rnd.nextInt(4)==0?"facade_lit":"facade_dark"));
             }}

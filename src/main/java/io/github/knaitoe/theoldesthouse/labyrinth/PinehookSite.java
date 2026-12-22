@@ -153,8 +153,8 @@ public final class PinehookSite {
     static void undergrowth(ServerLevel l,BlockPos b){
         var rnd=new Random(3641);
         for(int x=WEST+1;x<EAST;x++)for(int z=0;z>BEACH_S;z--){int r=rnd.nextInt(9);if(r>1)continue;
-            var at=b.offset(x,0,z);if(!l.getBlockState(at.below()).is(Blocks.GRASS_BLOCK)||!l.getBlockState(at).isAir()||!l.getBlockState(at.above()).isAir())continue;
-            l.setBlock(at,(r==0?Blocks.SHORT_GRASS:Blocks.FERN).defaultBlockState(),2);}
+            var at=b.offset(x,0,z);if(!BuildBlocks.state(l,at.below()).is(Blocks.GRASS_BLOCK)||!BuildBlocks.state(l,at).isAir()||!BuildBlocks.state(l,at.above()).isAir())continue;
+            BuildBlocks.set(l,at,(r==0?Blocks.SHORT_GRASS:Blocks.FERN).defaultBlockState(),2);}
     }
     /** The beach and the lake to the north edge, with banks along both sides. */
     static void lake(ServerLevel l,BlockPos b){

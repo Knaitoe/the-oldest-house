@@ -5,8 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Ordered construction commands, executed only on the server thread in bounded slices. */
@@ -29,7 +29,7 @@ public final class BuildBlocks {
      * run, each is given the connections vanilla would give it against what now stands beside it. Iron bars keep the shape
      * they were placed with (pipes and grilles are drawn by hand), and a fence under a carpet or pressure plate is a table leg.
      */
-    static boolean joins(BlockState state){
+    public static boolean joins(BlockState state){
         var block=state.getBlock();
         return block instanceof net.minecraft.world.level.block.FenceBlock||block instanceof net.minecraft.world.level.block.WallBlock
                 ||block instanceof net.minecraft.world.level.block.IronBarsBlock&&!state.is(net.minecraft.world.level.block.Blocks.IRON_BARS);
@@ -162,11 +162,13 @@ public final class BuildBlocks {
         private final ServerLevel level;
         private final List<Command> commands = new ArrayList<>();
         /**
-         * Recording happens synchronously, so later authored reads must not walk the
-         * entire construction plan. Keep only block-affecting commands indexed by
-         * chunk; command order inside each bucket is still the original authoring order.
+         * Recording happens synchronously, so later authored reads must not walk the entire construction plan. The last command of
+         * one block is kept for its cell, those of a whole box for every chunk section they reach, both with their place in the order.
+         * 0.4.826: they were kept by chunk column, and a scene of many props looked through thousands of them for every block it read.
          */
-        private final Map<Long, List<Command>> stateIndex = new HashMap<>();
+        private final Map<Long, Ordered> cells = new HashMap<>();
+        private final Map<Long, List<Ordered>> boxes = new HashMap<>();
+        private record Ordered(int order, Command command) {}
         private int cursor;
         private int lastVisits;
         /** Every cell this plan lays a fence, wall or pane in, joined to its neighbours once the plan has run. */
@@ -174,16 +176,13 @@ public final class BuildBlocks {
         private Plan(ServerLevel level) { this.level = level; }
 
         private void add(Command command, BlockPos a, BlockPos b) {
+            Ordered placed = new Ordered(commands.size(), command);
             commands.add(command);
-            int minChunkX = Math.min(a.getX(), b.getX()) >> 4;
-            int maxChunkX = Math.max(a.getX(), b.getX()) >> 4;
-            int minChunkZ = Math.min(a.getZ(), b.getZ()) >> 4;
-            int maxChunkZ = Math.max(a.getZ(), b.getZ()) >> 4;
-            for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
-                for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
-                    stateIndex.computeIfAbsent(ChunkPos.asLong(chunkX, chunkZ), ignored -> new ArrayList<>()).add(command);
-                }
-            }
+            if (a.equals(b)) { cells.put(a.asLong(), placed); return; }
+            for (int x = Math.min(a.getX(), b.getX()) >> 4; x <= Math.max(a.getX(), b.getX()) >> 4; x++)
+                for (int y = Math.min(a.getY(), b.getY()) >> 4; y <= Math.max(a.getY(), b.getY()) >> 4; y++)
+                    for (int z = Math.min(a.getZ(), b.getZ()) >> 4; z <= Math.max(a.getZ(), b.getZ()) >> 4; z++)
+                        boxes.computeIfAbsent(SectionPos.asLong(x, y, z), ignored -> new ArrayList<>()).add(placed);
         }
 
         private void add(Command command) {
@@ -191,13 +190,15 @@ public final class BuildBlocks {
         }
 
         private BlockState authoredStateAt(BlockPos pos) {
-            List<Command> local = stateIndex.get(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
-            if (local == null) return null;
+            Ordered cell = cells.get(pos.asLong());
+            List<Ordered> local = boxes.getOrDefault(SectionPos.asLong(pos), List.of());
             for (int i = local.size() - 1; i >= 0; i--) {
-                BlockState state = local.get(i).stateAt(pos);
+                Ordered box = local.get(i);
+                if (cell != null && box.order() < cell.order()) break;
+                BlockState state = box.command().stateAt(pos);
                 if (state != null) return state;
             }
-            return null;
+            return cell == null ? null : cell.command().stateAt(pos);
         }
 
         /** A hard position limit also bounds slices on faster machines. */
@@ -257,6 +258,16 @@ public final class BuildBlocks {
         try { author.run(); } finally { recording = null; }
         if (!plan.joins.isEmpty()) plan.add(new Join(plan.joins));
         return plan;
+    }
+
+    /**
+     * Records a plan and runs it out at once: what a fixture builds this way is what the House builds in slices, with nothing in it that
+     * play would lose. 0.4.826: a place's builder that writes to the level itself writes before the plan runs, and the plan clears it away.
+     */
+    public static void whole(ServerLevel level, Runnable author) { finish(record(level, author)); }
+    static void finish(Plan plan) {
+        for (int slices = 0; !plan.tick(); slices++)
+            if (slices > 1_000_000) throw new IllegalStateException("A construction plan waits for something: " + plan.describe());
     }
 
     public static void box(ServerLevel level, BlockPos a, BlockPos b, BlockState state, int flags) {

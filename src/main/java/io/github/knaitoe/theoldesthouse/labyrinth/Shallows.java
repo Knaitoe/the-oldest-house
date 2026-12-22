@@ -110,7 +110,7 @@ public final class Shallows {
     public static void build(MinecraftServer server,ServerLevel level,BlockPos base){
         IndianLakeArchitecture.shallows(level,base);LabyrinthData data=LabyrinthData.get(server);CompoundTag state=data.state(ID);
         if(!state.getBoolean("Built"))state.putBoolean("FreshCast0493",true);
-        state.putBoolean("Built",true);data.setState(ID,state);boys(level,base);
+        state.putBoolean("Built",true);data.setState(ID,state);BuildBlocks.after(level,()->boys(level,base));
     }
     private static void boys(ServerLevel level,BlockPos base){
         // 0.4.554: each bank has its own three boys, a copy's always new.

@@ -445,7 +445,7 @@ public final class PellSite {
     public static boolean thin(BlockPos at){return at.getZ()==LINE_N&&at.getX()>=SHED_W&&at.getX()<=SHED_E;}
     /** What the line lies on at a cell of its route: the ground laid there, and on the drive where the wheels ran, their marks. */
     static PellLine.Surface surface(ServerLevel l,BlockPos b,BlockPos at){
-        var ground=l.getBlockState(b.offset(at.getX(),-1,at.getZ()));
+        var ground=BuildBlocks.state(l,b.offset(at.getX(),-1,at.getZ()));
         boolean wheel=at.getZ()==LINE_S&&Arrays.stream(WHEELS).anyMatch(x->x==at.getX());
         for(var surface:PellLine.Surface.values())if(surface!=PellLine.Surface.TYRE&&ground.is(PellRegistry.material(surface.material())))
             return surface==PellLine.Surface.CONCRETE&&wheel?PellLine.Surface.TYRE:surface;

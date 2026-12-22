@@ -262,10 +262,10 @@ public final class PeopleLightsSite {
      */
     static void dress(ServerLevel l,BlockPos b){
         var plaster=mat("plaster");var ceiling=mat("ceiling");var tile=mat("wall_tile");var cap=mat("wall_tile_cap");
-        for(int x=-6;x<=6;x++){int ax=Math.abs(x),loft=(ax>=5?13:14)-1;for(int z=-25;z<=-5;z++)for(int y:new int[]{3,STUDY+3,loft})if((z<=-12||y==loft)&&l.getBlockState(b.offset(x,y,z)).is(plaster.getBlock()))set(l,b,x,y,z,ceiling);}
+        for(int x=-6;x<=6;x++){int ax=Math.abs(x),loft=(ax>=5?13:14)-1;for(int z=-25;z<=-5;z++)for(int y:new int[]{3,STUDY+3,loft})if((z<=-12||y==loft)&&BuildBlocks.state(l,b.offset(x,y,z)).is(plaster.getBlock()))set(l,b,x,y,z,ceiling);}
         for(int y=STUDY;y<=STUDY+2;y++){var s=y==STUDY+2?cap:tile;for(int z:new int[]{-22,-21})set(l,b,-7,y,z,s);for(int x:new int[]{-6,-5})set(l,b,x,y,-23,s);}
         for(int y=0;y<=2;y++){var s=y==2?cap:tile;for(int z:new int[]{-24,-25})set(l,b,7,y,z,s);for(int x:new int[]{5,6})set(l,b,x,y,-26,s);}
-        for(int x=-7;x<=7;x++)for(int y:new int[]{GROUND,STUDY,LOFT})for(int z=-26;z<=-4;z++)if(l.getBlockState(b.offset(x,y,z)).is(plaster.getBlock()))set(l,b,x,y,z,mat("plaster_base"));
+        for(int x=-7;x<=7;x++)for(int y:new int[]{GROUND,STUDY,LOFT})for(int z=-26;z<=-4;z++)if(BuildBlocks.state(l,b.offset(x,y,z)).is(plaster.getBlock()))set(l,b,x,y,z,mat("plaster_base"));
     }
     /**
      * 0.4.823: the finished floors: the foyer's large tiles, the boards of the living room and the hall, small tiles in the kitchen and
@@ -362,7 +362,7 @@ public final class PeopleLightsSite {
     // ------------------------------------------------------------------------------------------ 0.4.817: unfinished and finished
     /** Every block of one kind inside the house's shell becomes another: plaster to plywood for the prologue, and back. */
     private static void swap(ServerLevel l,BlockPos b,BlockState from,BlockState to){
-        for(int x=-7;x<=7;x++)for(int y=-1;y<=13;y++)for(int z=-26;z<=-4;z++)if(l.getBlockState(b.offset(x,y,z)).is(from.getBlock()))set(l,b,x,y,z,to);
+        for(int x=-7;x<=7;x++)for(int y=-1;y<=13;y++)for(int z=-26;z<=-4;z++)if(BuildBlocks.state(l,b.offset(x,y,z)).is(from.getBlock()))set(l,b,x,y,z,to);
     }
     private static void interiorDoors(ServerLevel l,BlockPos b,boolean there){
         var air=Blocks.AIR.defaultBlockState();
@@ -377,7 +377,7 @@ public final class PeopleLightsSite {
      */
     public static void unfinish(ServerLevel l,BlockPos b){
         var air=Blocks.AIR.defaultBlockState();
-        for(int x=-7;x<=7;x++)for(int y=-1;y<=13;y++)for(int z=-26;z<=-4;z++){var kind=PeopleLightsBlock.kind(l.getBlockState(b.offset(x,y,z)));
+        for(int x=-7;x<=7;x++)for(int y=-1;y<=13;y++)for(int z=-26;z<=-4;z++){var kind=PeopleLightsBlock.kind(BuildBlocks.state(l,b.offset(x,y,z)));
             if(kind==null)continue;
             switch(kind){case BANISTER,BALUSTRADE,NEWEL,MATTRESS,BOXES,WINDOW,WINDOW_INNER,SHUTTERS->{}case TOILET->{if(y!=GROUND)set(l,b,x,y,z,air);}default->set(l,b,x,y,z,air);}}
         for(var name:new String[]{"plaster","plaster_base","ceiling","wall_tile","wall_tile_cap"})swap(l,b,mat(name),mat("plywood"));interiorDoors(l,b,false);

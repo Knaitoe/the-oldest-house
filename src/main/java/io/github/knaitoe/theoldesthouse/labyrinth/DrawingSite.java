@@ -104,7 +104,7 @@ public final class DrawingSite {
     }
     static void tree(ServerLevel l,BlockPos b,int x,int z,Random rnd){
         int h=4+rnd.nextInt(2);var log=Blocks.OAK_LOG.defaultBlockState();var leaf=leaves(Blocks.OAK_LEAVES);
-        for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int y=h-1;y<=h+1;y++){if(Math.abs(dx)+Math.abs(dz)>(y==h+1?2:3))continue;if(l.getBlockState(b.offset(x+dx,y,z+dz)).isAir())set(l,b,x+dx,y,z+dz,leaf);}
+        for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int y=h-1;y<=h+1;y++){if(Math.abs(dx)+Math.abs(dz)>(y==h+1?2:3))continue;if(BuildBlocks.state(l,b.offset(x+dx,y,z+dz)).isAir())set(l,b,x+dx,y,z+dz,leaf);}
         for(int y=0;y<h;y++)set(l,b,x,y,z,log);
     }
     static void lane(ServerLevel l,BlockPos b,Random rnd){

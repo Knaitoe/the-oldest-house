@@ -288,7 +288,7 @@ public final class PlaceForYouSite {
     /** 0.4.691: the reader's picture on the landing wall, hung or its nail alone, from their own kitchen drawing; or nothing there. */
     public static void portrait(ServerLevel l,BlockPos b,CompoundTag drawing,boolean hung){
         var at=b.offset(PORTRAIT);BuildBlocks.set(l,at,PlaceForYouRegistry.PORTRAIT_BLOCK.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING,Direction.EAST).setValue(PlaceForYouPortrait.HUNG,hung),F);
-        if(l.getBlockEntity(at) instanceof PlaceForYouPortrait.Portrait frame)frame.setRead(drawing.isEmpty()?HouseReadKitchen.blank():drawing.copy());
+        BuildBlocks.after(l,()->{if(l.getBlockEntity(at) instanceof PlaceForYouPortrait.Portrait frame)frame.setRead(drawing.isEmpty()?HouseReadKitchen.blank():drawing.copy());});
     }
     public static void unhang(ServerLevel l,BlockPos b){set(l,b,PORTRAIT,Blocks.AIR.defaultBlockState());}
     public static boolean portraitUp(ServerLevel l,BlockPos b){var s=l.getBlockState(b.offset(PORTRAIT));return s.is(PlaceForYouRegistry.PORTRAIT_BLOCK.get())&&s.getValue(PlaceForYouPortrait.HUNG);}
@@ -369,9 +369,9 @@ public final class PlaceForYouSite {
      * the body), or a pencil figure with no face if there is none to copy; taken down, the fridge door is bare.
      */
     public static void picture(ServerLevel l,BlockPos b,CompoundTag drawing,boolean up){
-        var top=b.offset(FRIDGE.above());var s=l.getBlockState(top);if(!s.is(HouseReadRegistry.FITTING.get()))return;
+        var top=b.offset(FRIDGE.above());var s=BuildBlocks.state(l,top);if(!s.is(HouseReadRegistry.FITTING.get()))return;
         BuildBlocks.set(l,top,s.setValue(HouseReadPropBlock.TURNED,up),F);
-        if(l.getBlockEntity(top) instanceof HouseReadPropBlock.Fitting door){var read=drawing.isEmpty()?HouseReadKitchen.blank():drawing.copy();door.setRead(read);}
+        BuildBlocks.after(l,()->{if(l.getBlockEntity(top) instanceof HouseReadPropBlock.Fitting door)door.setRead(drawing.isEmpty()?HouseReadKitchen.blank():drawing.copy());});
     }
     public static boolean pictureUp(ServerLevel l,BlockPos b){var s=l.getBlockState(b.offset(FRIDGE.above()));return s.is(HouseReadRegistry.FITTING.get())&&s.getValue(HouseReadPropBlock.TURNED);}
     /** Puts the house back as the evening begins: the table set, the card at the reader's place, the bag nowhere yet, Kit's door a door, the lights on. */

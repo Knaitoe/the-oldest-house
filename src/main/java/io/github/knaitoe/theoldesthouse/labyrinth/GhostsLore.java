@@ -23,11 +23,11 @@ public final class GhostsLore {
     private static final int SHRINE_JAR_DAY=5;
     private GhostsLore(){}
     public static void build(ServerLevel level,BlockPos base){
-        level.setBlock(base.offset(BANK_AT),GhostsSetBlock.of(GhostsSetBlock.Kind.BANK_SLIPS,Direction.SOUTH),2);
-        level.setBlock(base.offset(LAPTOP_AT),GhostsSetBlock.of(GhostsSetBlock.Kind.LAPTOP_CLOSED,GhostsSetRooms.EXORCISM_FACING),2);
-        level.setBlock(base.offset(EFFIGY_AT),GhostsSetBlock.of(GhostsSetBlock.Kind.STORED_CROSS,Direction.SOUTH),2);
-        level.setBlock(base.offset(PAD_AT),GhostsSetBlock.of(GhostsSetBlock.Kind.PLAN_PAD,Direction.SOUTH),2);
-        level.setBlock(base.offset(CANISTERS_AT),GhostsSetBlock.of(GhostsSetBlock.Kind.CANISTERS,Direction.SOUTH),2);
+        BuildBlocks.set(level,base.offset(BANK_AT),GhostsSetBlock.of(GhostsSetBlock.Kind.BANK_SLIPS,Direction.SOUTH),2);
+        BuildBlocks.set(level,base.offset(LAPTOP_AT),GhostsSetBlock.of(GhostsSetBlock.Kind.LAPTOP_CLOSED,GhostsSetRooms.EXORCISM_FACING),2);
+        BuildBlocks.set(level,base.offset(EFFIGY_AT),GhostsSetBlock.of(GhostsSetBlock.Kind.STORED_CROSS,Direction.SOUTH),2);
+        BuildBlocks.set(level,base.offset(PAD_AT),GhostsSetBlock.of(GhostsSetBlock.Kind.PLAN_PAD,Direction.SOUTH),2);
+        BuildBlocks.set(level,base.offset(CANISTERS_AT),GhostsSetBlock.of(GhostsSetBlock.Kind.CANISTERS,Direction.SOUTH),2);
     }
     /** Each reader's film day supplies the appearance; the shared, non-colliding anchor never moves. */
     public static GhostsSetBlock.Kind laptop(int day){return day==6?null:day==7?GhostsSetBlock.Kind.LAPTOP_STUDY:GhostsSetBlock.Kind.LAPTOP_CLOSED;}

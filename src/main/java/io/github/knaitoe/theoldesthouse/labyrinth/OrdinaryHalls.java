@@ -56,7 +56,7 @@ public final class OrdinaryHalls {
         if(place==LabyrinthPlace.BEDROOM_HALL)for(var spec:place.doors())if(!spec.name().equals("entry"))hallDoor(level,base.offset(spec.rel()));
     }
     private static void hallDoor(ServerLevel l,BlockPos lower){
-        for(var at:List.of(lower,lower.above())){var s=l.getBlockState(at);if(!(s.getBlock() instanceof DoorBlock))continue;
+        for(var at:List.of(lower,lower.above())){var s=BuildBlocks.state(l,at);if(!(s.getBlock() instanceof DoorBlock))continue;
             BuildBlocks.set(l,at,OrdinaryHallRegistry.DOOR.get().defaultBlockState().setValue(DoorBlock.FACING,s.getValue(DoorBlock.FACING)).setValue(DoorBlock.HALF,s.getValue(DoorBlock.HALF))
                 .setValue(DoorBlock.HINGE,s.getValue(DoorBlock.HINGE)).setValue(DoorBlock.OPEN,false),FLAGS);}
     }

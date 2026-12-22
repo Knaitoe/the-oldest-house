@@ -275,14 +275,14 @@ public final class GrowingThingsSite {
         set(l,b,BASKET,GrowingBlock.of(Kind.BASKET,Direction.NORTH,0));
         // The shoots: none near the alley, more and taller toward the house; round the line's posts; thick under the kitchen window.
         for(int z=YARD_S;z>=YARD_N;z--)for(int x=YARD_W;x<=YARD_E;x++){
-            var at=b.offset(x,0,z);var below=l.getBlockState(at.below());
-            if(!below.is(Blocks.GRASS_BLOCK))continue;var here=l.getBlockState(at);
+            var at=b.offset(x,0,z);var below=BuildBlocks.state(l,at.below());
+            if(!below.is(Blocks.GRASS_BLOCK))continue;var here=BuildBlocks.state(l,at);
             if(!here.isAir()&&!GrowingBlock.is(here,Kind.SHOOT))continue;
             double t=(YARD_S-z)/(double)(YARD_S-YARD_N);
             if(rnd.nextDouble()<.03+.45*t*t){int stage=Math.min(3,(int)(t*3.2)+rnd.nextInt(2)-(rnd.nextInt(3)==0?1:0));BuildBlocks.set(l,at,shoot(Math.max(0,stage)),F);}
             else if(GrowingBlock.is(here,Kind.SHOOT))BuildBlocks.set(l,at,air(),F);
         }
-        for(int x:new int[]{LINE_W-1,LINE_E+1})for(int dz:new int[]{-1,1}){var at=b.offset(x,0,LINE_Z+dz);if(l.getBlockState(at).isAir())BuildBlocks.set(l,at,shoot(1),F);}
+        for(int x:new int[]{LINE_W-1,LINE_E+1})for(int dz:new int[]{-1,1}){var at=b.offset(x,0,LINE_Z+dz);if(BuildBlocks.state(l,at).isAir())BuildBlocks.set(l,at,shoot(1),F);}
         for(var w:WINDOW){set(l,b,w.getX(),0,w.getZ()+1,shoot(3));set(l,b,w.getX(),1,w.getZ()+1,shoot(1));}
     }
     /** Grows the lawn's shoots a stage nearer the house (within {@code reach} of it), as the afternoon goes on. */

@@ -205,7 +205,7 @@ public final class SecondPersonSite {
         snow(l,b,season==2);
         // 0.4.283: the crown rounded, its eight corners left open.
         for(int x=-2;x<=0;x++)for(int z=-11;z<=-9;z++)for(int y=3;y<=5;y++){if(x==-1&&z==-10&&y==3)continue;if(x!=-1&&z!=-10&&y!=4){set(l,b,x,y,z,Blocks.AIR.defaultBlockState());continue;}boolean edge=Math.abs(x+1)+Math.abs(z+10)+Math.abs(y-4)>2;set(l,b,x,y,z,season==1&&edge&&Math.floorMod(x*7+z*3+y,3)==0?Blocks.AIR.defaultBlockState():crown);}
-        for(int x=-4;x<=3;x++)for(int z=-11;z<=-9;z++)if(x!=-1||z!=-10){var at=b.offset(x,0,z);if(l.getBlockState(at).isAir()||l.getBlockState(at).is(Blocks.BROWN_CARPET))set(l,b,x,0,z,season==1&&Math.floorMod(x*5+z*3,4)==0?Blocks.BROWN_CARPET.defaultBlockState():Blocks.AIR.defaultBlockState());}
+        for(int x=-4;x<=3;x++)for(int z=-11;z<=-9;z++)if(x!=-1||z!=-10){var at=b.offset(x,0,z);if(BuildBlocks.state(l,at).isAir()||BuildBlocks.state(l,at).is(Blocks.BROWN_CARPET))set(l,b,x,0,z,season==1&&Math.floorMod(x*5+z*3,4)==0?Blocks.BROWN_CARPET.defaultBlockState():Blocks.AIR.defaultBlockState());}
         // Inside: the rota on the kitchen wall and the radio on the counter from autumn; the boxes flattened and put out of the way.
         set(l,b,ROTA,season>=1?fit(SecondPersonBlock.Kind.ROTA,Direction.NORTH,0):Blocks.AIR.defaultBlockState());
         set(l,b,RADIO,season>=1?read(HouseReadPropBlock.Part.RADIO,Direction.SOUTH):Blocks.AIR.defaultBlockState());
@@ -214,9 +214,9 @@ public final class SecondPersonSite {
     /** 0.4.369: snow lying on both pavements in winter, in drifts against the walls, and gone again by the last morning. */
     static void snow(ServerLevel l,BlockPos b,boolean lying){
         for(int x=-16;x<=16;x++)for(int z:new int[]{-1,-2,-9,-10,-11}){
-            var at=b.offset(x,0,z);var s=l.getBlockState(at);
+            var at=b.offset(x,0,z);var s=BuildBlocks.state(l,at);
             boolean drift=z==-1||z==-11||Math.floorMod(x*7+z*3,5)!=0;
-            if(lying&&drift&&s.isAir()&&l.getBlockState(at.below()).isFaceSturdy(l,at.below(),Direction.UP))BuildBlocks.set(l,at,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,z==-1||z==-11?2:1),F);
+            if(lying&&drift&&s.isAir()&&BuildBlocks.state(l,at.below()).isFaceSturdy(l,at.below(),Direction.UP))BuildBlocks.set(l,at,Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS,z==-1||z==-11?2:1),F);
             else if(!lying&&s.is(Blocks.SNOW))BuildBlocks.set(l,at,Blocks.AIR.defaultBlockState(),F);
         }
     }
@@ -228,9 +228,9 @@ public final class SecondPersonSite {
     public static int sleeve(ServerLevel l,BlockPos b){var s=l.getBlockState(b.offset(ARM));return SecondPersonBlock.is(s,SecondPersonBlock.Kind.SLEEVE)?s.getValue(SecondPersonBlock.STAGE):-1;}
     /** The reader's picture on the fridge (their own kitchen drawing, or a blank sheet), or the fridge bare. */
     public static void picture(ServerLevel l,BlockPos b,CompoundTag drawing,boolean up){
-        var top=b.offset(FRIDGE.above());var s=l.getBlockState(top);if(!s.is(HouseReadRegistry.FITTING.get()))return;
+        var top=b.offset(FRIDGE.above());var s=BuildBlocks.state(l,top);if(!s.is(HouseReadRegistry.FITTING.get()))return;
         BuildBlocks.set(l,top,s.setValue(HouseReadPropBlock.TURNED,up),F);
-        if(l.getBlockEntity(top) instanceof HouseReadPropBlock.Fitting door)door.setRead(drawing.isEmpty()?HouseReadKitchen.blank():drawing.copy());
+        BuildBlocks.after(l,()->{if(l.getBlockEntity(top) instanceof HouseReadPropBlock.Fitting door)door.setRead(drawing.isEmpty()?HouseReadKitchen.blank():drawing.copy());});
     }
     public static boolean pictureUp(ServerLevel l,BlockPos b){var s=l.getBlockState(b.offset(FRIDGE.above()));return s.is(HouseReadRegistry.FITTING.get())&&s.getValue(HouseReadPropBlock.TURNED);}
     /** The coat on its hook (the very coat the reader took in the coatroom, or a plain one), or the hook empty. */

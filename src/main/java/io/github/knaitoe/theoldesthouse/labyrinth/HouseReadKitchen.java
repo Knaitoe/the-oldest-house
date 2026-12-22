@@ -150,7 +150,7 @@ public final class HouseReadKitchen {
         for(int x=-5;x<=1;x++)if(x!=-2)put(l,b,new BlockPos(x,0,-11),HouseReadRegistry.COUNTER.get().defaultBlockState());
         box(l,b,-6,1,-12,2,1,-12,HouseReadRegistry.TILE.get());fit(l,b,SINK_AT,SINK,Direction.SOUTH);fit(l,b,RADIO_AT,RADIO,Direction.SOUTH);fit(l,b,CLOCK_AT,WALL_CLOCK,Direction.SOUTH);
         // 0.4.185: the clock's hands move; this one says a little after four whenever it is first seen (client ClockHands).
-        if(l.getBlockEntity(b.offset(CLOCK_AT)) instanceof HouseReadPropBlock.Fitting clock){var t=new CompoundTag();t.putString("Clock",CLOCK_AFTER_FOUR);clock.setRead(t);}
+        BuildBlocks.after(l,()->{if(l.getBlockEntity(b.offset(CLOCK_AT)) instanceof HouseReadPropBlock.Fitting clock){var t=new CompoundTag();t.putString("Clock",CLOCK_AFTER_FOUR);clock.setRead(t);}});
         box(l,b,-3,2,-12,-1,3,-12,HouseReadRegistry.WINDOW.get());
         // Through the window: a yard in the afternoon, a fence and the sky going gold.
         box(l,b,-6,-1,-16,1,-1,-13,Blocks.GRASS_BLOCK.defaultBlockState());box(l,b,-6,-2,-16,1,-2,-13,Blocks.DIRT.defaultBlockState());

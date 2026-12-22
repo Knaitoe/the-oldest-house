@@ -79,7 +79,7 @@ public final class LastSeenSite {
     private static void box(ServerLevel l,BlockPos b,int x0,int y0,int z0,int x1,int y1,int z1,BlockState s){NovelRooms.box(l,b,x0,y0,z0,x1,y1,z1,s);}
     static BlockState mat(String name){return LastSeenRegistry.material(name).defaultBlockState();}
     static BlockState fit(LastSeenBlock.Kind kind,Direction facing,int stage){return LastSeenBlock.of(kind,facing,stage);}
-    private static boolean air(ServerLevel l,BlockPos b,int x,int y,int z){return l.getBlockState(b.offset(x,y,z)).isAir();}
+    private static boolean air(ServerLevel l,BlockPos b,int x,int y,int z){return BuildBlocks.state(l,b.offset(x,y,z)).isAir();}
 
     public static void build(ServerLevel l,BlockPos b){
         var rnd=new Random(66793);
@@ -159,10 +159,10 @@ public final class LastSeenSite {
         box(l,b,PARK_W+1,-1,PATH_Z-1,PARK_E-1,-1,PATH_Z+1,mat("paving"));
         for(int dx=-8;dx<=8;dx++)for(int dz=-8;dz<=8;dz++){double r=Math.sqrt(dx*dx+dz*dz);if(r<=7.5)set(l,b,FOUNTAIN.getX()+dx,-1,FOUNTAIN.getZ()+dz,mat("paving"));else if(r<=8.4)set(l,b,FOUNTAIN.getX()+dx,-1,FOUNTAIN.getZ()+dz,mat("curb"));}
         // Curbs along the paths' edges where they meet the grass.
-        for(int z=PARK_N+1;z<=FRONT_N;z++)for(int x:new int[]{PATH_X-2,PATH_X+2})if(l.getBlockState(b.offset(x,-1,z)).is(Blocks.GRASS_BLOCK))set(l,b,x,-1,z,mat("curb"));
-        for(int x=PARK_W+1;x<=PARK_E-1;x++)for(int z:new int[]{PATH_Z-2,PATH_Z+2})if(l.getBlockState(b.offset(x,-1,z)).is(Blocks.GRASS_BLOCK))set(l,b,x,-1,z,mat("curb"));
+        for(int z=PARK_N+1;z<=FRONT_N;z++)for(int x:new int[]{PATH_X-2,PATH_X+2})if(BuildBlocks.state(l,b.offset(x,-1,z)).is(Blocks.GRASS_BLOCK))set(l,b,x,-1,z,mat("curb"));
+        for(int x=PARK_W+1;x<=PARK_E-1;x++)for(int z:new int[]{PATH_Z-2,PATH_Z+2})if(BuildBlocks.state(l,b.offset(x,-1,z)).is(Blocks.GRASS_BLOCK))set(l,b,x,-1,z,mat("curb"));
         // A few worn patches in the grass where people cut across.
-        for(int i=0;i<40;i++){int x=PARK_W+2+rnd.nextInt(PARK_E-PARK_W-3),z=PARK_N+2+rnd.nextInt(FRONT_N-PARK_N-3);if(l.getBlockState(b.offset(x,-1,z)).is(Blocks.GRASS_BLOCK))set(l,b,x,-1,z,mat("earth"));}
+        for(int i=0;i<40;i++){int x=PARK_W+2+rnd.nextInt(PARK_E-PARK_W-3),z=PARK_N+2+rnd.nextInt(FRONT_N-PARK_N-3);if(BuildBlocks.state(l,b.offset(x,-1,z)).is(Blocks.GRASS_BLOCK))set(l,b,x,-1,z,mat("earth"));}
     }
     /** The dry fountain: a ring of rim round a dry basin, and a plinth at the centre with its bowl on top. */
     static void fountain(ServerLevel l,BlockPos b){

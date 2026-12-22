@@ -1217,7 +1217,7 @@ public final class TheListSite {
         // Mesquite, prickly pear, broomweed and tufts on the grass; tumbleweeds caught along the south and west fences.
         for(int[] t:new int[][]{{-60,70},{-8,72},{-50,96},{-25,112},{-70,52},{-45,118},{-2,116}})tree(l,b,t[0],t[1]);
         for(int x=PAST_W+1;x<PAST_E;x++)for(int z=PAST_N+1;z<PAST_S;z++){
-            if(!l.getBlockState(b.offset(x,0,z)).isAir()||!l.getBlockState(b.offset(x,-1,z)).is(TheListRegistry.material("pasture")))continue;
+            if(!BuildBlocks.state(l,b.offset(x,0,z)).isAir()||!BuildBlocks.state(l,b.offset(x,-1,z)).is(TheListRegistry.material("pasture")))continue;
             double h=hash(x,z,62);
             boolean fence=x==PAST_W+1||z==PAST_S-1;
             if(fence&&hash(x,z,63)<.18)set(l,b,x,0,z,fit(Kind.WEED,Direction.NORTH,0));

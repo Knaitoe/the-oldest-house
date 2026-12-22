@@ -41,7 +41,7 @@ public final class PhoneCanoe {
     public static void build(net.minecraft.server.MinecraftServer server,ServerLevel level,BlockPos base){
         IndianLakeArchitecture.phone(level,base);var data=LabyrinthData.get(server);var state=data.state(ID);
         if(state.isEmpty()&&data.door(LabyrinthPlace.PHONE_CANOE.entryDoorId())==null)state.putBoolean("FreshCast0493",true);
-        state.putBoolean("Built",true);data.setState(ID,state);stage(level,base);
+        state.putBoolean("Built",true);data.setState(ID,state);BuildBlocks.after(level,()->stage(level,base));
     }
     public static LakeCanoeEntity stage(ServerLevel level,BlockPos base){
         // Each copy of the lake has its own canoe; a copy's is made with it.

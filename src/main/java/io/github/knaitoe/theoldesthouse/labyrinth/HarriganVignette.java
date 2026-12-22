@@ -173,12 +173,15 @@ public final class HarriganVignette {
     // Room and visits
 
     public static void build(MinecraftServer server, ServerLevel level, BlockPos base) {
-        copy = at(server, base);
         buildStudy(level, base);
-        CompoundTag fresh = LabyrinthData.get(server).state(room());
-        fresh.putBoolean("FuneralHome0505", false);
-        LabyrinthData.get(server).setState(room(), fresh);
-        stage(level, base, LabyrinthData.get(server), visitFor(LabyrinthData.get(server)));
+        // 0.4.826: a copy of the room is built from a plan. He and the props on his table come once the plan has laid them something to be on.
+        BuildBlocks.after(level, () -> {
+            copy = at(server, base);
+            CompoundTag fresh = LabyrinthData.get(server).state(room());
+            fresh.putBoolean("FuneralHome0505", false);
+            LabyrinthData.get(server).setState(room(), fresh);
+            stage(level, base, LabyrinthData.get(server), visitFor(LabyrinthData.get(server)));
+        });
     }
 
     /** His study, with the sealed room behind it; also what the funeral home goes back to if the visits ever start over. */
@@ -192,29 +195,29 @@ public final class HarriganVignette {
         // The study's back wall. There is no doorway in it: the funeral is somewhere else, on the third visit.
         for (int x = -7; x <= 7; x++) {
             for (int y = 0; y <= 5; y++) {
-                level.setBlock(base.offset(x, y, -13), wall, flags);
+                BuildBlocks.set(level, base.offset(x, y, -13), wall, flags);
             }
         }
 
         // Study shelving and furniture.
         for (int z = -11; z <= -3; z++) {
-            level.setBlock(base.offset(-6, 0, z), Blocks.BOOKSHELF.defaultBlockState(), flags);
-            level.setBlock(base.offset(-6, 1, z), Blocks.BOOKSHELF.defaultBlockState(), flags);
+            BuildBlocks.set(level, base.offset(-6, 0, z), Blocks.BOOKSHELF.defaultBlockState(), flags);
+            BuildBlocks.set(level, base.offset(-6, 1, z), Blocks.BOOKSHELF.defaultBlockState(), flags);
         }
-        level.setBlock(base.offset(CHAIR), LabyrinthBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.SOUTH), flags);
-        level.setBlock(base.offset(READER_CHAIR), LabyrinthBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.SOUTH), flags);
+        BuildBlocks.set(level, base.offset(CHAIR), LabyrinthBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.SOUTH), flags);
+        BuildBlocks.set(level, base.offset(READER_CHAIR), LabyrinthBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.SOUTH), flags);
         BlockState table = Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE,
                 net.minecraft.world.level.block.state.properties.SlabType.TOP);
-        level.setBlock(base.offset(SIDE_TABLE), table, flags);
-        level.setBlock(base.offset(SIDE_TABLE).east(), table, flags);
-        level.setBlock(base.offset(SIDE_TABLE).south(), table, flags);
-        level.setBlock(base.offset(SIDE_TABLE).east().south(), table, flags);
-        level.setBlock(base.offset(LECTERN), Blocks.LECTERN.defaultBlockState()
+        BuildBlocks.set(level, base.offset(SIDE_TABLE), table, flags);
+        BuildBlocks.set(level, base.offset(SIDE_TABLE).east(), table, flags);
+        BuildBlocks.set(level, base.offset(SIDE_TABLE).south(), table, flags);
+        BuildBlocks.set(level, base.offset(SIDE_TABLE).east().south(), table, flags);
+        BuildBlocks.set(level, base.offset(LECTERN), Blocks.LECTERN.defaultBlockState()
                 .setValue(LecternBlock.FACING, Direction.SOUTH)
                 .setValue(LecternBlock.HAS_BOOK, true), flags);
-        if (level.getBlockEntity(base.offset(LECTERN)) instanceof LecternBlockEntity lectern) {
-            lectern.setBook(readingBook());
-        }
+        BuildBlocks.after(level, () -> {
+            if (level.getBlockEntity(base.offset(LECTERN)) instanceof LecternBlockEntity lectern) lectern.setBook(readingBook());
+        });
 
         HarriganFinish.build(level,base);
 
@@ -338,7 +341,8 @@ public final class HarriganVignette {
         if (built != funeral) {
             if (funeral) buildFuneralHome(level, base);
             else buildStudy(level, base);
-            OnwardDoors.restore(level, base, LabyrinthPlace.HARRIGAN);
+            // Each copy's way on is its own: under the original's name it would take the original's away (0.4.826).
+            OnwardDoors.restore(level, base, LabyrinthPlace.HARRIGAN, SceneInstances.doorId(LabyrinthPlace.HARRIGAN, copy, OnwardDoors.name(LabyrinthPlace.HARRIGAN)));
             CompoundTag state = data.state(room());
             state.putBoolean("FuneralHome0505", funeral);
             data.setState(room(), state);

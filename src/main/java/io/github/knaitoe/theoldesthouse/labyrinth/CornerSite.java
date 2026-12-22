@@ -166,11 +166,11 @@ public final class CornerSite {
         var log=Blocks.DARK_OAK_LOG.defaultBlockState();var blossom=fit(CornerBlock.Kind.BLOSSOM,Direction.NORTH,0);var petals=fit(CornerBlock.Kind.PETALS,Direction.NORTH,0);
         int[][] at={{-6,-8},{6,-18},{-6,-30},{6,-44},{-6,-50},{26,-57},{-24,-67}};
         for(int[] t:at){
-            for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int y=4;y<=6;y++){if(Math.abs(dx)+Math.abs(dz)>(y==6?2:3))continue;int x=t[0]+dx,z=t[1]+dz;if(Math.abs(x)>=FRONT&&z>ROW_END||z<=NORTH_FRONT||z>=1)continue;if(l.getBlockState(b.offset(x,y,z)).isAir())set(l,b,x,y,z,blossom);}
+            for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int y=4;y<=6;y++){if(Math.abs(dx)+Math.abs(dz)>(y==6?2:3))continue;int x=t[0]+dx,z=t[1]+dz;if(Math.abs(x)>=FRONT&&z>ROW_END||z<=NORTH_FRONT||z>=1)continue;if(BuildBlocks.state(l,b.offset(x,y,z)).isAir())set(l,b,x,y,z,blossom);}
             for(int y=0;y<=4;y++)set(l,b,t[0],y,t[1],log);
-            for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){if(dx==0&&dz==0||rnd.nextInt(3)==0)continue;int x=t[0]+dx,z=t[1]+dz;if(l.getBlockState(b.offset(x,0,z)).isAir()&&!l.getBlockState(b.offset(x,-1,z)).isAir())set(l,b,x,0,z,petals);}
+            for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){if(dx==0&&dz==0||rnd.nextInt(3)==0)continue;int x=t[0]+dx,z=t[1]+dz;if(BuildBlocks.state(l,b.offset(x,0,z)).isAir()&&!BuildBlocks.state(l,b.offset(x,-1,z)).isAir())set(l,b,x,0,z,petals);}
         }
-        for(int z=-3;z>ROW_END;z-=3)for(int x:new int[]{-ROAD,ROAD})if(rnd.nextInt(2)==0&&l.getBlockState(b.offset(x,0,z)).isAir())set(l,b,x,0,z,petals);
+        for(int z=-3;z>ROW_END;z-=3)for(int x:new int[]{-ROAD,ROAD})if(rnd.nextInt(2)==0&&BuildBlocks.state(l,b.offset(x,0,z)).isAir())set(l,b,x,0,z,petals);
     }
     /** The kiosk on the west pavement: a green box with its shutter half down and the papers in their rack. */
     static void kiosk(ServerLevel l,BlockPos b){
