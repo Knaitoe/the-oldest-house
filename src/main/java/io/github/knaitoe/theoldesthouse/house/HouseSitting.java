@@ -73,8 +73,11 @@ public final class HouseSitting {
         if(wardSeat(state))height=.5;
         if(io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.seat(state))height=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.KIND).seatHeight/16.0;
         if(looseChair(state))height=io.github.knaitoe.theoldesthouse.labyrinth.TraceBlock.SEAT;
-        // 0.4.810: the club's folding chairs in A Good Night Out.
-        if(io.github.knaitoe.theoldesthouse.labyrinth.ClubBlock.seat(state))height=7/16.0;
+        // 0.4.810: the club's folding chairs in A Good Night Out. 0.4.826: not one that somebody has, whether they are in it or up dancing.
+        if(io.github.knaitoe.theoldesthouse.labyrinth.ClubBlock.seat(state)){
+            if(io.github.knaitoe.theoldesthouse.labyrinth.GoodNightOut.taken(player,pos))return false;
+            height=7/16.0;
+        }
         // 0.4.223: the Winchester's chairs and settee; nobody sits where one of the house's people already is.
         if(io.github.knaitoe.theoldesthouse.labyrinth.WinchesterFittingBlock.seat(state)){
             if(!player.level().getEntitiesOfClass(io.github.knaitoe.theoldesthouse.labyrinth.LiteraryActor.class,new AABB(pos),a->a.isAlive()).isEmpty())return false;
@@ -125,6 +128,7 @@ public final class HouseSitting {
         if(wardSeat(state)){float yaw=state.getValue(NightWardBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.seat(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.HallFurnitureBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(looseChair(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.TraceBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
+        if(io.github.knaitoe.theoldesthouse.labyrinth.ClubBlock.seat(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.ClubBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(io.github.knaitoe.theoldesthouse.labyrinth.WinchesterFittingBlock.seat(state)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.WinchesterFittingBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(state.is(io.github.knaitoe.theoldesthouse.labyrinth.NightclubRegistry.BLOCK.get())){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.NightclubBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}
         if(io.github.knaitoe.theoldesthouse.labyrinth.NurseryBlock.is(state,io.github.knaitoe.theoldesthouse.labyrinth.NurseryBlock.Kind.CHAIR)){float yaw=state.getValue(io.github.knaitoe.theoldesthouse.labyrinth.NurseryBlock.FACING).toYRot();player.setYRot(yaw);player.setYHeadRot(yaw);}

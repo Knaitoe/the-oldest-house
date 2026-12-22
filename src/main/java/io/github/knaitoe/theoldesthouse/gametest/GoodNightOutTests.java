@@ -1360,4 +1360,21 @@ public final class GoodNightOutTests {
             for(int blow=0;blow<4;blow++)s.thenExecuteFor(13,hold).thenExecute(()->{if(!LiteraryVignettes.inside(p[0],P))return;var d=dan(f);float was=d.getHealth();said(p[0]);p[0].attack(d);h.assertTrue(d.getHealth()<was,"a full swing at it lands");touched[0]++;});
             return s.thenIdle(3).thenExecute(()->h.assertTrue(touched[0]==4&&LiteraryVignettes.inside(p[0],P)&&!f.own(p[0],P).getBoolean("Interrupted"),"after four good blows at it they are still in the fight: "+touched[0]+" landed, put out of the club for hitting people "+f.own(p[0],P).getBoolean("Interrupted")));});
     }
+
+    /** Nobody sits down in a chair somebody has: not one of the guests', nor his or Ruth's, whether they are in it or up dancing. In one
+     *  that is nobody's, a reader sits the way it faces. */
+    @AfterBatch(batch="good_night_chair_taken") public static void chairTakenDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_chair_taken",timeoutTicks=3000)
+    public static void aChairSomebodyHasIsNotSatIn(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var sat=new ArrayList<String>();
+        java.util.function.BiConsumer<BlockPos,String> sit=(c,whose)->{stand(p[0],c.getX()+.5,c.getZ()+1.6);if(io.github.knaitoe.theoldesthouse.house.HouseSitting.sit(p[0],f.base(P).offset(c)))sat.add(whose);var on=p[0].getVehicle();if(on!=null){p[0].stopRiding();on.discard();}};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_chair_taken",P);stand(p[0],.5,-1.5);}).thenIdle(20)
+            .thenExecute(()->{h.assertTrue(dan(f).position().subtract(Vec3.atLowerCornerOf(f.base(P))).z<-15,"he and Ruth are up dancing");sit.accept(ClubSite.HIS_CHAIR,"his, while he dances");sit.accept(ClubSite.HER_CHAIR,"Ruth's, while she dances");sit.accept(new BlockPos(-4,0,-10),"a guest's, with them in it");
+                stand(p[0],.5,-1.5);GoodNightOut.edit(f.in.getServer(),t->t.putInt("Clock",610));})
+            .thenWaitUntil(()->{var d=dan(f);var ruth=person(f,GoodNightPeople.RUTH);h.assertTrue(d.distanceToSqr(Vec3.atBottomCenterOf(f.base(P).offset(ClubSite.HIS_CHAIR)))<.1&&ruth.gesture()==GoodNightPeople.SIT,"he and Ruth sit down: "+seenLast);})
+            .thenExecute(()->{sit.accept(ClubSite.HIS_CHAIR,"his, with him in it");sit.accept(ClubSite.HER_CHAIR,"Ruth's, with her in it");
+                h.assertTrue(sat.isEmpty(),"nobody sits in a chair somebody has; they sat in "+sat);
+                var free=new BlockPos(3,0,-7);stand(p[0],4.5,-8);h.assertTrue(io.github.knaitoe.theoldesthouse.house.HouseSitting.sit(p[0],f.base(P).offset(free))&&p[0].isPassenger(),"the empty chair across from the man alone is anybody's");
+                h.assertTrue(p[0].getYRot()==at(f,free).getValue(ClubBlock.FACING).toYRot(),"and they face the way it does: "+p[0].getYRot());p[0].stopRiding();}));
+    }
 }

@@ -407,6 +407,14 @@ public final class GoodNightOut {
     static final Vec3[] GUEST_LOOKS={GUEST_SEATS[1],GUEST_SEATS[0],new Vec3(-9,0,-14),GUEST_SEATS[4],GUEST_SEATS[3],new Vec3(-10.5,0,-12.4),new Vec3(2.5,0,-6.5)};
     /** Whether a guest sits at their place (in a chair) or stands at it. */
     static boolean seated(int k){return k!=2&&k!=5;}
+    /** Whether somebody has this chair: whoever is in it, or, until the turn has come, whoever will be back to it from the floor. */
+    public static boolean taken(ServerPlayer p,BlockPos pos){
+        if(!p.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,new AABB(pos),e->(e instanceof LiteraryActor||e instanceof DanielEntity)&&e.isAlive()&&e.blockPosition().equals(pos)).isEmpty())return true;
+        var b=base(p);if(b==null)return false;var t=world(p.server);int phase=t.getInt("Phase");if(phase<SOCIAL||phase>PRODROME)return false;
+        var c=pos.subtract(b);boolean theirs=c.equals(ClubSite.HIS_CHAIR)||c.equals(ClubSite.HER_CHAIR);
+        for(int k=0;k<GUESTS&&!theirs;k++)theirs=seated(k)&&c.equals(BlockPos.containing(GUEST_SEATS[k]))&&GoodNightPeople.alive(t,GoodNightPeople.GUEST0+k)&&!GoodNightPeople.rec(t,GoodNightPeople.GUEST0+k).getBoolean("Leaving");
+        if(theirs)cue(p,GoodNightTexts.TAKEN);return theirs;
+    }
     /** The couple who dance. */
     static boolean dancer(int k){return k==3||k==4;}
     /** The music is on and people are dancing: through the first of the evening, and again before the turn. */

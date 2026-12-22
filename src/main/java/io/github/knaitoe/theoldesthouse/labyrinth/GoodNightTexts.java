@@ -93,6 +93,8 @@ public final class GoodNightTexts {
         JACKET="You take the jacket off the back of the chair. There is something in the inside pocket.",JACKET_FLOOR="You pick the jacket up off the floor. There is something in the inside pocket.",
         TURN_TABLE="You turn the table over on its side.",HELP="You get an arm round them.",LET_GO="You let go.",HANDED="Ruth takes the coat. She holds it against her.",
         SEAT="You sit down.",BUSY="Not now.";
+    /** 0.4.826: a chair whose owner is only up dancing. */
+    public static final String TAKEN="Somebody else's chair.";
     /** December 15: his jacket laid over him, by Ruth or by the reader, and what she says. */
     public static final String HANDED_OVER="Ruth takes the coat. She lays it over him.",LAID="You lay his jacket over him.",R_OVER="He always felt the cold.",BODY="It does not move.";
     /** December 15: what a reader can look at. The bookings by the doors, the chalked menu, the hooks in the alcove, the glasses. */

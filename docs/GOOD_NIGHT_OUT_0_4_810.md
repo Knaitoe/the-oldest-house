@@ -159,7 +159,8 @@ Pell's forged line, the door bleed (the hall music through a wall), the miniatur
 me."), and the onward door at the south end of the back lot. `tools/draw_good_night_out.py` draws the club's things and checks them
 with `--check`.
 
-A folding chair is only sat in while it is bare. A chair with his jacket over it gives the jacket to a hand instead.
+A folding chair is only sat in while it is bare and nobody has it, in it or up dancing. A chair with his jacket over it gives the jacket
+to a hand instead.
 
 ## Tests
 
