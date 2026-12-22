@@ -15,8 +15,7 @@ import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.gametest.*;
 
 /** 0.4.806, the submerged doorway: the ledge, the room and the doorway; the current and the furniture lodging; tying, pushing and
@@ -43,6 +42,13 @@ public final class SubmergedDoorwayTests {
         /** Turns the current and lets the heading piece lodge. */
         void turnAndSettle(){SubmergedDoorway.turn(level,base,room);for(int t=0;t<600;t++)SubmergedDoorway.drift(level,base,room);}
         List<Entity> shown(){return level.getEntities((Entity)null,new AABB(base).inflate(30),e->e.getTags().contains(SubmergedDoorway.TAG));}
+        /** The hall as it stands in the House: built, and ticked by the server for whoever is in it. */
+        Fixture live(){HallwayVariants.build(level,base,P);var d=LabyrinthData.get(level.getServer());d.setBuilt(LabyrinthBuilder.VERSION,origin);d.setReady(P.id(),true);return this;}
+        /** The hall's own record as the House keeps it. */
+        CompoundTag kept(){return HallwayHazards.state(level,base);}
+        void at(ServerPlayer p,double x,double y,double z){p.teleportTo(level,base.getX()+x,base.getY()+y,base.getZ()+z,180,0);p.hasChangedDimension();p.setDeltaMovement(Vec3.ZERO);}
+        /** Out of the hall altogether, as a door takes a reader. */
+        void out(ServerPlayer p){var to=h.absolutePos(BlockPos.ZERO);p.teleportTo(h.getLevel(),to.getX()+.5,to.getY()+2,to.getZ()+.5,0,0);p.hasChangedDimension();p.setDeltaMovement(Vec3.ZERO);}
         void run(Runnable r){h.startSequence().thenWaitUntil(()->h.assertTrue(chunks.ready(),"resident")).thenExecute(()->{try{HallwayVariants.build(level,base,P);r.run();}finally{for(var e:shown())e.discard();close();}}).thenSucceed();}
         @Override public void close(){for(var p:readers)NativeTestPlayers.remove(p);chunks.close();var store=level.getServer().overworld().getDataStorage();store.set("the_oldest_house",oldHouse);store.set("the_oldest_house_labyrinth",oldData);}
     }
@@ -83,8 +89,10 @@ public final class SubmergedDoorwayTests {
             int dir=SubmergedDoorway.current(f.room);var before=SubmergedDoorway.where(f.room,3);
             SubmergedDoorway.drift(l,b,f.room);
             h.assertTrue(Math.abs(SubmergedDoorway.where(f.room,3).x-before.x-dir*SubmergedDoorway.DRIFT*SubmergedDoorway.PIECES[3].drift)<1e-6,"a free piece goes with the current");
-            var p=f.reader("sunk_swimmer",.5,-3,-12.5);p.setDeltaMovement(Vec3.ZERO);
-            SubmergedDoorway.swimmer(l,b,f.room,p);h.assertTrue(Math.signum(p.getDeltaMovement().x)==dir,"and so does a swimmer: "+p.getDeltaMovement());
+            // 0.4.826: a swimmer's own client carries them, on the server's word of which way; it used to be the server's push, sent over their own motion.
+            var p=f.reader("sunk_swimmer",.5,-3,-12.5);p.setDeltaMovement(Vec3.ZERO);NativeTestPlayers.packets(p);
+            SubmergedDoorway.tick(l,b,f.room,5,List.of(p));NativeTestPlayers.flush(p);var word=words(p,b);
+            h.assertTrue(word.size()==1&&Math.signum(SubmergedDoorway.carried(-12.5,true,Vec3.ZERO,word.getFirst()).x)==dir&&!p.hurtMarked&&p.getDeltaMovement().equals(Vec3.ZERO),"and so does a swimmer: "+word+", "+p.getDeltaMovement());
             for(int n=1;n<=SubmergedDoorway.DOORWAY.length;n++){
                 f.turnAndSettle();
                 h.assertTrue(SubmergedDoorway.current(f.room)==(n%2==1?-dir:dir),"the current turns: "+n);
@@ -241,5 +249,109 @@ public final class SubmergedDoorwayTests {
             h.assertTrue(dropped.isRemoved(),"gathered up when the room is put right");
             for(var e:f.shown())e.discard();f.close();
         }).thenSucceed();
+    }
+
+    // ---- 0.4.826: the hall as a reader meets it, on the server's own clock ----
+
+    private static Fixture active;
+    private static Fixture live(GameTestHelper h,int at){active=new Fixture(h,at);return active;}
+    private static void close(){if(active==null)return;for(var e:active.shown())e.discard();active.close();active=null;}
+
+    /** What the server has told a reader's client of the current since the last look: how much it carries them, east or west. */
+    private static List<Float> words(ServerPlayer p,BlockPos b){
+        var out=new ArrayList<Float>();for(var packet:NativeTestPlayers.packets(p))if(word(packet,b) instanceof Float carry)out.add(carry);return out;
+    }
+    private static Float word(net.minecraft.network.protocol.Packet<?> packet,BlockPos b){
+        return packet instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket custom&&custom.payload() instanceof io.github.knaitoe.theoldesthouse.network.HazardViewPayload view&&view.mode()==4&&view.base().equals(b)?view.view().getFloat("Carry"):null;
+    }
+
+    /**
+     * A reader's body in the water, moved as their own client moves it (as the one on the rising stair is, HazardVarietyTests): turned to
+     * a place with forward held, the jump key to rise and the sneak key to sink, by the game's own player tick; then the current, by the one
+     * rule the client applies and only as long as its lease runs (HazardClient). The server has its own idea of their motion, with nothing
+     * of their swimming in it, and a motion packet from it takes the place of theirs.
+     */
+    private static final class Swimmer {
+        final Fixture f;final ServerPlayer p;final boolean steer,fast;Vec3 own=Vec3.ZERO,idea=Vec3.ZERO;
+        int ticks,under,least=300,lease,told,sent,pulls,piece=-1;float carry;long hands;double far,aside;boolean done;
+        Swimmer(Fixture f,String name,boolean steer,boolean fast){
+            this.f=f;this.steer=steer;this.fast=fast;p=f.reader(name,.5,0,-3.5);p.setNoGravity(false);p.setHealth(20F);NativeTestPlayers.packets(p);
+        }
+        Vec3 rel(){return p.position().subtract(f.base.getX(),f.base.getY(),f.base.getZ());}
+        boolean under(){return p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER);}
+        /** Up in the air beyond the doorway. */
+        boolean up(){return rel().z<SubmergedDoorway.WALL-.1&&!under();}
+        void tick(){
+            if(done)return;
+            // What the server has made of its own idea of them since, and what it has sent.
+            idea=p.getDeltaMovement();NativeTestPlayers.flush(p);
+            for(var packet:NativeTestPlayers.packets(p)){
+                if(packet instanceof net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket m&&m.getId()==p.getId()){own=new Vec3(m.getXa(),m.getYa(),m.getZa());sent++;}
+                if(word(packet,f.base) instanceof Float c){lease=16;carry=c;told++;}
+            }
+            // Off the ledge, under the roof, through the doorway and up. One not steering looks the same way all along.
+            var r=rel();double x=piece<0?.5:SubmergedDoorway.DOORWAY[SubmergedDoorway.slot(f.kept(),piece)]+.5;var to=new Vec3(x,r.z<SubmergedDoorway.WALL-.1?2:-2.5,-21.6);
+            double dx=steer?to.x-r.x:0,dy=to.y-(r.y+p.getEyeHeight()),dz=to.z-r.z;
+            p.setYRot((float)Math.toDegrees(Math.atan2(-dx,dz)));p.setYHeadRot(p.getYRot());p.setXRot((float)-Math.toDegrees(Math.atan2(dy,Math.max(.5,Math.hypot(dx,dz)))));
+            // Up against the doorway, a hand to the first thing in it they come to: a click, and another at the same one as soon as the hands can.
+            if(r.z<-18.5&&r.z>SubmergedDoorway.WALL&&f.level.getGameTime()>=hands&&pick(p) instanceof EntityHitResult e){
+                int i=SubmergedDoorway.index(e.getEntity());
+                if(i>=0&&(piece<0||piece==i)&&SubmergedDoorway.mode(f.kept(),i)==SubmergedDoorway.LODGED){press(p);piece=i;pulls++;hands=f.level.getGameTime()+SubmergedDoorway.HANDS;}
+            }
+            if(fast&&p.isUnderWater())p.setSprinting(true);
+            boolean up=dy>.6&&(!p.isSwimming()||to.y>0),down=!p.isSwimming()&&p.isInWater()&&(dy<-.2||!p.isUnderWater()&&r.z>SubmergedDoorway.WALL);
+            p.xxa=0;p.zza=1;p.setJumping(up&&!down);p.setDeltaMovement(down?own.add(0,-.04,0):own);p.doTick();own=p.getDeltaMovement();ticks++;
+            if(lease>0)lease--;if(lease>0)own=SubmergedDoorway.carried(rel().z,p.isInWater(),own,carry);
+            p.setDeltaMovement(idea.scale(p.isSprinting()?.9:.8));
+            if(under())under++;least=Math.min(least,p.getAirSupply());
+            // Across, or back on the ledge, or as far as the far wall for one who is not going through it.
+            r=rel();boolean washed=far<-6&&r.z>-3;if(!washed){far=Math.min(far,r.z);if(r.z<-18)aside=Math.max(aside,Math.abs(r.x-.5));}
+            done=up()||washed||(!steer||!fast)&&r.z<-19.4||ticks>=600;
+        }
+        @Override public String toString(){var r=rel();return under+" ticks under, "+least+" of 300 air left, as far as z "+far+" and "+aside+" aside there, now at "+r+", "+pulls+" pulls, told of the current "+told+" times, the server's motion over theirs "+sent+" times";}
+    }
+
+    /** 0.4.826: the room swum the way a reader swims it, with the server's clock running and only what it sends reaching them. On one breath
+     * they come up beyond the open doorway with air to spare, and beyond a shut one having pulled a piece clear of it first; and the current
+     * is no less for it, since one who only holds straight on is carried against the side wall. The server used to send every swimmer its own
+     * idea of their motion each tick, in place of theirs: nobody got a third of the way. */
+    @GameTest(template="empty",batch="sunk_crossing",timeoutTicks=8000)
+    public static void aSwimmerCrossesOnOneBreathAgainstTheCurrent(GameTestHelper h){
+        var f=live(h,172500);var s=new Swimmer[4];int[] n={-1};
+        h.onEachTick(()->{if(n[0]>=0)s[n[0]].tick();});
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.entityTicking(f.level,f.base.offset(0,0,-2),f.base.offset(0,-3,-22)),"resident"))
+            .thenExecute(()->{f.live();s[0]=new Swimmer(f,"sunk_straight",false,true);n[0]=0;})
+            .thenWaitUntil(()->h.assertTrue(s[0]!=null&&s[0].done,"swimming straight on: "+s[0]))
+            .thenExecute(()->{f.out(s[0].p);s[1]=new Swimmer(f,"sunk_crosser",true,true);n[0]=1;})
+            .thenWaitUntil(()->h.assertTrue(s[1]!=null&&s[1].done,"swimming for the doorway: "+s[1]))
+            .thenExecute(()->{
+                h.assertTrue(s[1].up()&&s[1].least>=100,"a reader swimming for the doorway comes up beyond it on one breath, with air to spare: "+s[1]);
+                h.assertTrue(s[0].far<-19&&s[0].aside>2.5,"and the current is no less there: one who only holds straight on is carried past the doorway's side: "+s[0]);
+                f.out(s[1].p);s[2]=new Swimmer(f,"sunk_paddler",true,false);n[0]=2;})
+            .thenWaitUntil(()->h.assertTrue(s[2]!=null&&s[2].done,"paddling for the doorway: "+s[2]))
+            .thenExecute(()->{h.assertTrue(s[2].far<-19.4&&s[2].least>=20,"one who never swims fast gets as far as the doorway on theirs: "+s[2]);n[0]=-1;f.at(s[2].p,.5,0,-2.5);})
+            // The hall's own clock shuts the doorway, with a reader waiting on the ledge.
+            .thenWaitUntil(()->h.assertTrue(SubmergedDoorway.shut(f.kept()),"the doorway shuts"))
+            .thenExecute(()->{s[3]=new Swimmer(f,"sunk_puller",true,true);n[0]=3;})
+            .thenWaitUntil(()->h.assertTrue(s[3]!=null&&s[3].done,"swimming for the shut doorway: "+s[3]))
+            .thenExecute(()->{
+                h.assertTrue(s[3].up()&&s[3].pulls==SubmergedDoorway.PULLS&&s[3].least>=10,"with a piece to pull clear of the doorway first, they still come up beyond it on one breath, and a little over: "+s[3]);
+                for(var x:s)h.assertTrue(x.sent==0&&x.told>0,"nothing takes the place of a swimmer's own motion: "+x);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="sunk_crossing") public static void crossingDone(ServerLevel l){close();}
+
+    /** What the crosshair is on, as the reader's own client works it out (GameRenderer.pick): the nearest block in reach, or something strictly nearer than it. */
+    private static HitResult pick(ServerPlayer p){
+        double reach=Math.max(p.blockInteractionRange(),p.entityInteractionRange());var eye=p.getEyePosition();var block=p.pick(reach,1F,false);
+        double far=block.getLocation().distanceToSqr(eye);var ray=p.getViewVector(1F).scale(block.getType()==HitResult.Type.MISS?reach:Math.sqrt(far));
+        var e=net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(p,eye,eye.add(ray),p.getBoundingBox().expandTowards(ray).inflate(1),x->!x.isSpectator()&&x.isPickable(),far);
+        return e!=null&&e.getLocation().distanceToSqr(eye)<far?e.getLocation().closerThan(eye,p.entityInteractionRange())?e:null:block;
+    }
+    /** That click, as the server takes it. */
+    private static void press(ServerPlayer p){
+        var hit=pick(p);
+        if(hit instanceof EntityHitResult e)p.interactOn(e.getEntity(),InteractionHand.MAIN_HAND);
+        else if(hit instanceof BlockHitResult b&&b.getType()==HitResult.Type.BLOCK)p.gameMode.useItemOn(p,p.serverLevel(),p.getMainHandItem(),InteractionHand.MAIN_HAND,b);
     }
 }

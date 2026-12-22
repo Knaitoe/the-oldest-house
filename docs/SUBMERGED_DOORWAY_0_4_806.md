@@ -65,8 +65,9 @@ each reader's own landing line.
   - rope from the hooks, air and the wash back to the ledge;
   - putting the room back.
 - It is ticked from `HallwayHazards`.
-- Each piece is shown by a vanilla block display and right-clicked through a vanilla interaction box, so there is no new entity type
-  and no new network payload.
+- Each piece is shown by a vanilla block display and right-clicked through a vanilla interaction box, so there is no new entity type.
+- The current reaches a swimmer through the short lease the rising stair's undertow uses (`HazardViewPayload`, `HazardClient`): their own
+  client adds it to their own swimming, and the server sends them no motion.
 - A lodged piece stands in its cell of the doorway as a waterlogged barrier.
 - The place `SUBMERGED_DOORWAY` (slot 269). `LabyrinthBuilder.VERSION` is 154.
 
@@ -74,7 +75,8 @@ each reader's own landing line.
 
 `SubmergedDoorwayTests` has four tests:
 - the room: ledge, rope, flooded room, doorway, landing, and the pieces shown once each where they are;
-- the current: it carries pieces and a swimmer, turns, lodges one piece more each turn until the doorway is shut, and then no more;
+- the current: it carries pieces, is sent to a swimmer's own client, turns, lodges one piece more each turn until the doorway is shut, and
+  then no more;
 - the handling: a tied piece is hauled to its ring tick by tick and never lodges on the way, and the mattress goes further than the
   crate in the current and under a push;
 - the hands: a tied piece stays at its ring through turn after turn, a pull costs air and two bring a piece clear, and a push moves a

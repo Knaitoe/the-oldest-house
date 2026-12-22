@@ -4,6 +4,8 @@ import com.mojang.math.Transformation;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock;
+import io.github.knaitoe.theoldesthouse.network.HazardViewPayload;
+import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import java.util.*;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
@@ -74,9 +76,14 @@ public final class SubmergedDoorway {
     public static final int[] HOOKS={-2,-3,-4};
     /** Ticks before the same hands can handle a piece again; how far a reader can reach one. */
     public static final int HANDS=10;public static final double ARM=4.5;
-    /** Ticks between turns of the current; its push on a swimmer; a free piece's drift; a heading piece's pace; air a push or pull takes; the wash's blow. */
+    /** Ticks between turns of the current; a free piece's drift; a heading piece's pace; air a push or pull takes; the wash's blow. */
     public static final int TURN=400,PULLS=2,COST=60,BLOW=4,AWAY=200;
-    public static final double CARRY=.02,DRIFT=.025,PACE=.06,TOW=.12;
+    public static final double DRIFT=.025,PACE=.06,TOW=.12;
+    /**
+     * 0.4.826: what the current adds to a swimmer's own motion a tick, on their own client (HazardClient). The water lets a push build to ten
+     * times itself on a body swimming fast and five times on one treading along, about half of what either makes of their own.
+     */
+    public static final float CARRY=.01F;
     public static final int FREE=0,TIED=1,LODGED=2,HEADING=3;
     public enum Piece {
         // SD-04: each handles as what it is. The current and a push take the waterlogged crate least and the light mattress most; the
@@ -238,6 +245,8 @@ public final class SubmergedDoorway {
         drift(l,b,room);
         signs(l,b,room,clock);
         for(var p:readers)swimmer(l,b,room,p);
+        // 0.4.826: the current is the swimmer's own client's to apply. Sent from here as their motion, it took the place of their own every tick, and nobody could swim the room on a breath.
+        if(clock%5==0)for(var p:readers)if(flooded(p.getZ()-b.getZ()))HousePackets.send(p,HazardViewPayload.current(b,current(room)*CARRY));
         // Who was in the hall last tick and is not now has gone out: the hall's ropes stay behind.
         var now2=new ListTag();for(var p:readers)now2.add(StringTag.valueOf(p.getStringUUID()));
         for(var t:room.getList("In",8)){var id=t.getAsString();boolean still=false;for(var p:readers)if(p.getStringUUID().equals(id))still=true;
@@ -287,11 +296,14 @@ public final class SubmergedDoorway {
         if(clock%7==0)for(int k=0;k<3;k++){double z=b.getZ()+POOL_FAR+1+l.random.nextDouble()*14,x=b.getX()+(l.random.nextDouble()-.5)*10;
             l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.MUD.defaultBlockState()),x,b.getY()+FLOOR_Y+.3,z,0,dir,.05,0,.15);}
     }
-    /** A swimmer drifts with the current; one out of air is washed back to the ledge; one on the landing is told. */
+    /** Under the flooded room's ceiling, as far as the landing's side of the doorway, by how far a place is from the way in. */
+    static boolean flooded(double z){return z<POOL_NEAR&&z>WALL;}
+    /** 0.4.826, the current's whole rule, for the reader's own client (HazardClient) and for the case that swims a body across: in the room's water, {@code carry} more to the east a tick, and the rest of their motion left as it is. */
+    public static Vec3 carried(double z,boolean inWater,Vec3 motion,float carry){return inWater&&flooded(z)?motion.add(carry,0,0):motion;}
+    /** A swimmer out of air is washed back to the ledge; one on the landing is told. */
     public static void swimmer(ServerLevel l,BlockPos b,CompoundTag room,ServerPlayer p){
-        double z=p.getZ()-b.getZ();boolean wet=under(l,p);
-        if(wet&&z<POOL_NEAR&&z>WALL){p.push(current(room)*CARRY,0,0);p.hurtMarked=true;}
-        if(wet&&p.getAirSupply()<=0)washed(l,b,p);
+        double z=p.getZ()-b.getZ();
+        if(under(l,p)&&p.getAirSupply()<=0)washed(l,b,p);
         if(z<=LANDING-1&&p.getY()>=b.getY()-2.5&&!has(room,"Told",p.getUUID())){add(room,"Told",p.getUUID());
             p.displayClientMessage(Component.literal(secured(room,p.getUUID())?"Behind you, what you tied still hangs at its ring.":"Behind you the furniture turns in the current.")
                 .withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);}
