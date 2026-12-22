@@ -26,8 +26,8 @@ must both be 0.4.795.
 - **Down, then dead.** Four blows put one of the six down on the floor in front of their chair, two if they are weak ("Enough. Please.
   Enough."); five more while they are down kill them, three if weak. They are dead as anyone dead of hunger is: the body lies where it
   fell until the carry. Walt cannot die before the night after day 17, nor Benny at all: they go down and get up at the dawn.
-- **The boy.** A reader's blows do not hurt Daniel. He cries out ("Mom!") and runs to his mother, and stays by her a while; Mrs. Tran hits
-  back ("Don't you touch him.").
+- **The boy.** A reader's blows do not hurt Daniel. He cries out ("Mom!", while she lives) and runs to his mother, and stays by her a
+  while; Mrs. Tran hits back ("Don't you touch him.").
 - **One in a scene.** One carrying a body, cutting, eating, beating or being beaten takes the blows like anyone, and is put down or killed
   once the scene is over, not in the middle of it.
 - **The other camps.** Gil, Marnie, Lyle, Ada, Ruth and the rest of the named go down and get up; their unnamed people can be beaten to

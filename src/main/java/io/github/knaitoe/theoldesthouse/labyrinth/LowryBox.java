@@ -240,7 +240,7 @@ public final class LowryBox {
         LowryRegard.change(r,p.getUUID(),who,LowryCamp.GIVEN);
         if(who>=0&&who<r.given.length)r.given[who]++;UntilEvening.save(p.serverLevel(),r);
         count(own,"Fed",who);
-        var line=LowryPeople.ashby(who)?LowryTexts.THANKS[who]:LowryTexts.THANKS_ANYONE;
+        var line=LowryPeople.ashby(who)?LowryTexts.left(r,LowryTexts.THANKS[who]):LowryTexts.THANKS_ANYONE;
         a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
         return true;
     }

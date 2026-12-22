@@ -423,7 +423,7 @@ public final class LowryPeople {
         // 0.4.775: the day the camp goes without for a reader's theft, each of the six says so to each reader, once.
         if(r!=null&&r.hungry==r.day&&ashby(who)){
             var gone=own.getCompound("Gone");var k=Integer.toString(who);
-            if(gone.getInt(k)!=r.day+1){gone.putInt(k,r.day+1);own.put("Gone",gone);var line=LowryTexts.GONE[who];a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);return;}
+            if(gone.getInt(k)!=r.day+1){gone.putInt(k,r.day+1);own.put("Gone",gone);var line=LowryTexts.left(r,LowryTexts.GONE[who]);a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);return;}
         }
         // 0.4.778: a reader of the party who walked the cut, said once to each other reader by one of the six, living.
         if(r!=null&&ashby(who)&&!LowryDeaths.gone(r,who)){

@@ -273,7 +273,7 @@ public final class LowryLast {
         if(ours(held,r.id)&&who!=LowryPeople.DRIVER&&who!=LowryPeople.CLERK){
             held.shrink(1);own.putInt("PlateGiven",who+1);
             if(who<LowryBox.SIX)r.need[who]=LowryHunger.MAX;
-            var line=LowryPeople.ashby(who)?LowryTexts.THANKS[who]:LowryTexts.THANKS_ANYONE;a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
+            var line=LowryPeople.ashby(who)?LowryTexts.left(r,LowryTexts.THANKS[who]):LowryTexts.THANKS_ANYONE;a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
             UntilEvening.save(p.serverLevel(),r);return true;
         }
         if(who!=LowryPeople.BENNY||r.plate!=1||!r.committed.contains(p.getUUID()))return false;

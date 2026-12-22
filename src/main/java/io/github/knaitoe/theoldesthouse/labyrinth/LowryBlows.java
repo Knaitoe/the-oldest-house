@@ -87,7 +87,7 @@ public final class LowryBlows {
         if(!six(who)){other(l,r,p,a,who);UntilEvening.save(l,r);return true;}
         LowryRegard.change(r,id,who,STRUCK);
         for(int w=0;w<LowryBox.SIX;w++)if(w!=who&&!LowryDeaths.gone(r,w))LowryRegard.change(r,id,w,SAW);
-        if(who==LowryPeople.DANIEL){if(counts(r))hide(r);say(l,r,a,LowryTexts.DANIEL_CRY);hitBack(l,r,p,LowryPeople.TRAN,LowryTexts.TRAN_FOR_HIM);UntilEvening.save(l,r);return true;}
+        if(who==LowryPeople.DANIEL){if(counts(r))hide(r);say(l,r,a,LowryTexts.left(r,LowryTexts.DANIEL_CRY));hitBack(l,r,p,LowryPeople.TRAN,LowryTexts.TRAN_FOR_HIM);UntilEvening.save(l,r);return true;}
         if(!counts(r)){answer(l,r,p,a,who);UntilEvening.save(l,r);return true;}
         r.hits[who]++;int down=weak(r,who)?WEAK_DOWN:DOWN_AT,kill=down+(weak(r,who)?WEAK_KILL:KILL_AT);
         if(inScene(r,who)){if(r.hits[who]>=down)r.downAfter|=1<<who;}
@@ -103,7 +103,7 @@ public final class LowryBlows {
     /** How one of the six answers a blow, by temperament. */
     private static void answer(ServerLevel l,UntilEvening.Run r,ServerPlayer p,LiteraryActor a,int who){
         switch(who){
-            case LowryPeople.WALT->say(l,r,a,pick(l,LowryTexts.WALT_PLEAS));
+            case LowryPeople.WALT->say(l,r,a,LowryTexts.left(r,pick(l,LowryTexts.WALT_PLEAS)));
             case LowryPeople.ODILE->say(l,r,a,pick(l,LowryTexts.ODILE_PLEAS));
             // 0.4.826: he calls nobody who cannot come.
             case LowryPeople.BENNY->{say(l,r,a,able(r,LowryPeople.RO)&&!inScene(r,LowryPeople.RO)?LowryTexts.BENNY_CALLS:LowryTexts.BENNY_ALONE);hitBack(l,r,p,LowryPeople.RO,LowryTexts.HIT_BACK);}

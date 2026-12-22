@@ -55,7 +55,7 @@ public final class LowryLeave {
         if(who==LowryPeople.WALT)return LowryTexts.LEAVE_WALT_NOT_YET;
         if(answer==LowryCarry.NONE)return LowryTexts.LEAVE_NOT_YOU;
         return switch(who){
-            case LowryPeople.ODILE->LowryTexts.LEAVE_ODILE;
+            case LowryPeople.ODILE->LowryTexts.left(r,LowryTexts.LEAVE_ODILE);
             case LowryPeople.TRAN->answer==LowryCarry.GIVEN?LowryTexts.LEAVE_TRAN:LowryTexts.LEAVE_TRAN_NO;
             default->LowryTexts.LEAVE_RO;
         };

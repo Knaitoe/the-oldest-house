@@ -78,7 +78,7 @@ public final class LowryHours {
         r.dyingOf.put(w,r.need[w]<=0?LowryDeaths.HUNGER:LowryDeaths.COLD);
         if(!live){r.dying.put(w,r.now);return;}
         r.dying.put(w,r.now+STILL);
-        var line=LowryTexts.LAST_WORDS[w];var a=LowryPeople.find(l,r.base,w);
+        var line=LowryTexts.LAST_WORDS[w]==null?null:LowryTexts.left(r,LowryTexts.LAST_WORDS[w]);var a=LowryPeople.find(l,r.base,w);
         if(line!=null&&a!=null){a.say(LowryTexts.NAMES[w],line);a.speaks(line);}
     }
     /** One of the dying dies, of whichever gave out first, and their body stays where they were; nothing is left in their lap. True if

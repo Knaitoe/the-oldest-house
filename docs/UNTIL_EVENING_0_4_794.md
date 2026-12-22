@@ -18,9 +18,9 @@ cutter). A client and a server must both be 0.4.794.
 ### Leave
 
 - **The camp asks.** From stage 3, in the waking day, each of the six who is failing or dying is asked once, aloud, by Benny, else Ro,
-  else Mrs. Tran: "If it comes to it. If you go. Can we?" Odile gives it ("If it comes to that, feed the boy with me."). Mrs. Tran gives
-  it while the boy lives ("Him first. Then me, if you have to.") and refuses once he is gone. Ro refuses ("Nobody eats me."). Walt says
-  not yet; his leave is day 17's letter. Benny and the boy are never asked.
+  else Mrs. Tran: "If it comes to it. If you go. Can we?" Odile gives it ("If it comes to that, feed the boy with me.", while he lives).
+  Mrs. Tran gives it while the boy lives ("Him first. Then me, if you have to.") and refuses once he is gone. Ro refuses ("Nobody eats
+  me."). Walt says not yet; his leave is day 17's letter. Benny and the boy are never asked.
 - **A reader asks.** At stage 3 or above, a hand on one of them failing, with their leave never said, offers "Ask for their leave" or
   "Say nothing". They answer a reader they think at least 0 of as they would the camp; anyone else is told "Not you. Don't you ask me
   that." Own `AskedLeave`, `LeaveGiven`, `LeaveRefused`.

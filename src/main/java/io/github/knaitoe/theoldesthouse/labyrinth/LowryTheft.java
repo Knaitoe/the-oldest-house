@@ -135,7 +135,7 @@ public final class LowryTheft {
         LowryRegard.change(r,p.getUUID(),saw,SAW_READER);
         if(r.stage<1)return;
         var l=p.serverLevel();var a=LowryPeople.find(l,r.base,saw);
-        var line=LowryTexts.named(saw,p.getGameProfile().getName());
+        var line=LowryTexts.named(r,saw,p.getGameProfile().getName());
         if(a!=null&&!line.isEmpty()){a.say(LowryTexts.NAMES[saw],line);a.speaks(line);}
         if(r.stage==1){
             own.putInt("Shoved",own.getInt("Shoved")+1);

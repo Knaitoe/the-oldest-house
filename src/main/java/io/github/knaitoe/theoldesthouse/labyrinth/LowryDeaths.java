@@ -92,7 +92,7 @@ public final class LowryDeaths {
         if(r.day>=UntilEvening.LAST)return out.toArray(new LowryTexts.Room[0]);
         for(var e:r.gone.entrySet()){
             // 0.4.788: one who died in the waking day said their last words; the morning's line is for the dead found.
-            if(e.getValue()[0]!=r.day||r.stilled.contains(e.getKey()))continue;var line=LowryTexts.died(e.getKey());if(line==null)continue;
+            if(e.getValue()[0]!=r.day||r.stilled.contains(e.getKey()))continue;var line=LowryTexts.died(e.getKey());if(line==null)continue;line=LowryTexts.left(r,line);
             for(int by:LowryTexts.diedSaidBy(e.getKey()))if(!gone(r,by)){out.add(new LowryTexts.Room(by,line,""));break;}
         }
         return out.toArray(new LowryTexts.Room[0]);

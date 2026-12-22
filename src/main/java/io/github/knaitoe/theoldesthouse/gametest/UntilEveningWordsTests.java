@@ -28,6 +28,8 @@ public final class UntilEveningWordsTests {
     @AfterBatch(batch="until_evening_words_beat_unseen") public static void unseenAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_words_cope") public static void copeAfter(ServerLevel l){deaf();UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_words_benny") public static void bennyAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_no_boy") public static void noBoyAfter(ServerLevel l){deaf();UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_no_mother") public static void noMotherAfter(ServerLevel l){deaf();UntilEveningTests.close();}
 
     @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
     public static void speechStaysInsideItsTurn(GameTestHelper h){
@@ -378,6 +380,8 @@ public final class UntilEveningWordsTests {
 
     // ------------------------------------------------------------------------------------------------ 0.4.826: only what has happened
 
+    static String said(String heard){return heard.substring(heard.indexOf(": ")+2);}
+
     /** 0.4.826: a reader strikes Cope, who does not call for himself; and with him busy at it Dena comes for a second reader, who is told so,
      * in words of her own. */
     @GameTest(template="empty",batch="until_evening_words_cope",timeoutTicks=6000)
@@ -409,6 +413,65 @@ public final class UntilEveningWordsTests {
             .thenExecute(()->{var b=f.base(P);h.assertTrue(LowryBeat.downed(b,ro),"Ro down");var at=LowryBeat.fellAt(ben).at();UntilEveningStaffTests.at(f,c[0],at.x+1,at.z);
                 UntilEveningBlowsTests.blow(f,c[0],ben);var a=LowryPeople.find(f.level(P),b,ben);
                 h.assertFalse(a.saidWithin(LowryTexts.BENNY_CALLS,20),"with Ro on the floor, Benny: "+a.lastSaid());})
+            .thenSucceed();
+    }
+    /** What the six say aloud or to a reader, gathered: "Name: what they said". */
+    private static void hear(List<String> heard){listen((a,t)->{if(LowryPeople.is(a)&&LowryPeople.who(a)<SIXES)heard.add(LowryTexts.NAMES[LowryPeople.who(a)]+": "+t);});}
+    /** The lines among them with these words, but the day's word that the one meant is dead. */
+    private static List<String> naming(List<String> heard,int dead,String words){
+        var by=Pattern.compile(words);var out=new ArrayList<String>();for(var x:heard)if(by.matcher(said(x)).find()&&!said(x).equals(LowryTexts.died(dead)))out.add(x);return out;
+    }
+    /** One of the six at the edge of nothing, and the day gone on past midday: they say their last words. */
+    private static GameTestSequence lastWords(GameTestHelper h,GameTestSequence s,LiteraryTests.Fixture f,int who){
+        return s.thenExecute(()->{var b=f.base(P);LowryBox.need(b,who,1);UntilEvening.skip(f.level(P),b,2*LowryHours.QUARTER);})
+            .thenWaitUntil(()->h.assertTrue(LowryHours.dying(f.base(P),who),"dying: "+LowryTexts.NAMES[who]));
+    }
+    /** One of the six dead of hunger on day 10, and carried out to the cut. */
+    private static GameTestSequence dead(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix,int stage,int who){
+        return UntilEveningStealTests.day10(h,f,c,prefix,stage)
+            .thenExecute(()->{LowryDeaths.fall(f.base(P),who,LowryDeaths.HUNGER);UntilEvening.skip(f.level(P),f.base(P),LowryCount.AT);})
+            .thenWaitUntil(()->h.assertTrue(LowryScenes.lies(f.base(P),who)==LowryScenes.OUT&&LowryCount.handed(f.base(P)),"carried out, and the count handed over, as on day 2"));
+    }
+    /** The reader caught at Corliss's box, and the dawn after it: the day the camp goes without; a visit to {@code who}. */
+    private static void withoutFor(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer p,int who){
+        UntilEveningTheftTests.ruddSees(h,f,p);h.assertTrue(UntilEveningTheftTests.open(f,p,LowryPeople.Camp.CORLISS),"caught at Corliss's box");
+        dawn(f);if(p.isSleeping())p.stopSleeping();UntilEveningPeopleTests.talkTo(f,p,who);Talk.close(p);
+    }
+    /** The night and the dawn, the living fed and warm, and the camp no worse than hungry. */
+    private static void dawn(LiteraryTests.Fixture f){var b=f.base(P);UntilEvening.dawnNow(f.level(P),b);UntilEveningCarryTests.allStrong(b);LowryRation.done(b);LowryHours.stage(b,2);}
+    /** Blows on one of the six, one short of putting them down. */
+    private static GameTestSequence shortOfDown(GameTestSequence s,LiteraryTests.Fixture f,ServerPlayer[] c,int who){
+        return UntilEveningBlowsTests.blows(s.thenExecute(()->{var p=c[0];if(p.isSleeping())p.stopSleeping();var a=LowryPeople.find(f.level(P),f.base(P),who);
+            p.teleportTo(f.level(P),a.getX()+1,a.getY(),a.getZ(),java.util.Set.of(),90,0);}),f,c,who,LowryBlows.DOWN_AT-1);
+    }
+    /** 0.4.826: the boy dead on day 10: Odile giving her leave, Mrs. Tran handed food and then going without it, Walt under a reader's
+     * blows, and the last words of both women: none of them speaks of him as if he were there. */
+    @GameTest(template="empty",batch="until_evening_words_no_boy",timeoutTicks=8000)
+    public static void withTheBoyGone(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();int od=LowryPeople.ODILE,tran=LowryPeople.TRAN,walt=LowryPeople.WALT;
+        var s=dead(h,f,c,"wordsnoboy",3,LowryPeople.DANIEL)
+            .thenExecute(()->{hear(heard);UntilEveningCarryTests.strong(f.base(P),od,2);})
+            .thenWaitUntil(()->h.assertTrue(LowryCarry.leave(f.base(P),od)==LowryCarry.GIVEN,"Odile asked, and gives it"))
+            .thenExecute(()->{UntilEveningDeathTests.give(f,c[0],tran,1);Talk.close(c[0]);});
+        s=lastWords(h,shortOfDown(s,f,c,walt),f,od).thenExecute(()->withoutFor(h,f,c[0],tran)).thenIdle(5);
+        s=shortOfDown(s,f,c,walt).thenExecute(()->dawn(f)).thenIdle(5);
+        lastWords(h,shortOfDown(s,f,c,walt),f,tran)
+            .thenExecute(()->{var bad=naming(heard,LowryPeople.DANIEL,"\\bthe boy\\b|\\bhim\\b|He asked|Daniel, come");
+                h.assertTrue(bad.isEmpty(),"of the boy, dead: "+bad);})
+            .thenSucceed();
+    }
+    /** 0.4.826: his mother dead on day 10, the boy, struck, does not call for her, nor name a thief to her, nor say what she says. */
+    @GameTest(template="empty",batch="until_evening_words_no_mother",timeoutTicks=8000)
+    public static void withHisMotherGone(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();int dan=LowryPeople.DANIEL;
+        var s=dead(h,f,c,"wordsnomother",2,LowryPeople.TRAN)
+            .thenExecute(()->{hear(heard);var a=LowryPeople.find(f.level(P),f.base(P),dan);c[0].teleportTo(f.level(P),a.getX()+1,a.getY(),a.getZ(),java.util.Set.of(),90,0);
+                UntilEveningBlowsTests.blow(f,c[0],dan);h.assertTrue(LowryBlows.hiding(f.base(P)),"struck, he runs");})
+            .thenIdle(LowryBlows.HIDE_FOR+20)
+            .thenExecute(()->{LowryTheft.caught(f.base(P),c[0],dan);withoutFor(h,f,c[0],dan);}).thenIdle(5);
+        lastWords(h,s,f,dan)
+            .thenExecute(()->{var bad=naming(heard,LowryPeople.TRAN,"Mom!|Mom,|Mom says|, Mama");
+                h.assertTrue(bad.isEmpty(),"to his mother, dead: "+bad);})
             .thenSucceed();
     }
 }

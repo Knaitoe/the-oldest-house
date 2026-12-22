@@ -82,7 +82,7 @@ public final class LowryCount extends Item {
         }
         if(to==null)return;
         r.counted=true;
-        a.sayTo(to,LowryTexts.NAMES[LowryPeople.ODILE],LowryTexts.COUNT_HANDED);a.speaks(LowryTexts.COUNT_HANDED);
+        var line=LowryTexts.left(r,LowryTexts.COUNT_HANDED);a.sayTo(to,LowryTexts.NAMES[LowryPeople.ODILE],line);a.speaks(line);
         var d=LabyrinthData.get(l.getServer());var own=LiteraryVignettes.personal(d,to.getUUID(),UntilEvening.PLACE);
         LowryThings.lend(to,new ItemStack(LowryRegistry.COUNT.get()),r.id,own);LiteraryVignettes.save(d,to.getUUID(),UntilEvening.PLACE,own);
         UntilEvening.save(l,r);

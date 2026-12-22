@@ -24,7 +24,8 @@ No new payload; protocol 230, as in 0.4.795. A client and a server must both be 
   a killing. Then, after a general line, one for how they are (hungry, cold, weak, failing) or how they stand with the reader (grateful,
   wary, afraid); then a general line again, so neither crowds out the other.
 - **The dead are not spoken of as living.** A line that names someone who can die is said only while they live, or only once they are
-  dead. Mrs. Tran speaks from her own pool once the boy is gone, and Gil from his if a reader stopped his beating.
+  dead; the last words, the thanks and the cries that name the boy, or call his mother, have others for when they are gone. Mrs. Tran
+  speaks from her own pool once the boy is gone, and Gil from his if a reader stopped his beating.
 - **The driver and the clerk.** "Sit down, please, while we're moving." is still the driver's first; the clerk at the kiosk speaks from
   her pool before her panel.
 

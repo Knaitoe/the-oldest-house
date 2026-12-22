@@ -33,11 +33,12 @@ public final class LowryTexts {
     public static final int DAYS=7;
     /** Who among them has words of their own: the thirteen named. */
     public static boolean named(int who){return who>=0&&who<=LowryPeople.ADA;}
+    private static final String TRAN_GONE="Mrs. Tran went in the night. Somebody has to tell the boy.";
     /** 0.4.776: the line on the day of a death, for the room, or null; and who says it, the first of them living (LowryDeaths). Walt's is
      * part 7's. */
     public static @javax.annotation.Nullable String died(int who){return switch(who){
         case LowryPeople.ODILE->"Odile's gone. Every morning she gave me hers. Every morning.";
-        case LowryPeople.TRAN->"Mrs. Tran went in the night. Somebody has to tell the boy.";
+        case LowryPeople.TRAN->TRAN_GONE;
         case LowryPeople.DANIEL->"Daniel went in the night. He's still in his chair.";
         case LowryPeople.GANNETT_B->"We carried Ruth out to the cut. The cold, in the night.";
         case LowryPeople.GIL->"Dad didn't wake up. It was his ribs, I think. Or it wasn't.";
@@ -179,7 +180,7 @@ public final class LowryTexts {
     /** 0.4.793: one of the six names a reader they caught taking, aloud to the room (%s is the reader's name). */
     static final String[] NAMED={"%s. Put it back. Everybody saw that.","Look, everyone. %s is stealing from us.","Hey! Hey! %s's a thief!",
         "%s's taking. Everybody see that?","Thief. %s is a thief.","Mom, %s took something."};
-    static String named(int who,String reader){return who<0||who>=NAMED.length?"":String.format(NAMED[who],reader);}
+    static String named(UntilEvening.Run r,int who,String reader){return who<0||who>=NAMED.length?"":String.format(left(r,NAMED[who]),reader);}
     /** What a reader caught at stage 1 feels: a shove. */
     public static final String SHOVED="A hand in your chest shoves you back.";
     /** 0.4.793, robbing anyone (LowryPockets): nothing to take; what was taken; a coat from the dead; a coat put on one of the six. */
@@ -226,6 +227,19 @@ public final class LowryTexts {
     /** 0.4.826: whichever of Corliss's three beat the reader down: what they say as they do, and what the reader is told. */
     static String answered(int who){return who==LowryPeople.DENA?"Hollis says you don't hit us.":who==LowryPeople.RUDD?"I don't like having to do that.":COPE_ANSWER;}
     static String putDown(int who){return COPE_BEATEN.replace("Cope",NAMES[who]);}
+    /** 0.4.826: what is said in place of a line about the boy, or to his mother, once they are dead (LowryWords's lines have tags for it). */
+    private static final java.util.Map<String,String> WITHOUT_HIM=java.util.Map.of(
+            LAST_WORDS[LowryPeople.ODILE],"Give it to somebody. Whatever I had.",LAST_WORDS[LowryPeople.TRAN],"Daniel. I'm coming.",
+            LEAVE_ODILE,"If it comes to that, yes. Don't let it be for nothing.",COUNT_HANDED,"I can't keep it. I'll only give mine away, I know I will. You do it.",
+            GONE[LowryPeople.TRAN],"Nothing today, then. It makes no difference to me.",THANKS[LowryPeople.TRAN],"I'll eat it. Thank you.",
+            WALT_PLEAS[1],"Leave me be. I've done nothing to you.",TRAN_GONE,"Mrs. Tran went in the night. There's nobody of hers left to tell."),
+        WITHOUT_HER=java.util.Map.of(LAST_WORDS[LowryPeople.DANIEL],"I'm cold. I want Mama.",GONE[LowryPeople.DANIEL],"They said we can't eat today.",
+            NAMED[LowryPeople.DANIEL],"Hey, %s took something.",DANIEL_CRY,"Stop! Stop it!");
+    /** 0.4.826: a line as it is said by those left in a stay. */
+    static String left(UntilEvening.Run r,String line){
+        var it=LowryDeaths.gone(r,LowryPeople.DANIEL)?WITHOUT_HIM.getOrDefault(line,line):line;
+        return LowryDeaths.gone(r,LowryPeople.TRAN)?WITHOUT_HER.getOrDefault(it,it):it;
+    }
     /** 0.4.795: one a reader beat to death, as the account names them: the named by name, the other camps' crowd by their camp. */
     public static String killed(int who){
         if(who>=LowryPeople.CORLISS_A&&who<=LowryPeople.CORLISS_C)return "one of Corliss's people";
