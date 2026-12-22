@@ -896,6 +896,21 @@ public final class TetherTests {
         close();h.succeed();
     }
 
+    /** 0.4.826: a fall onto a dripstone spike is a fall too, and twice as deadly as one onto flat ground: caught as any other. */
+    @GameTest(template="empty",batch="tether_a_fall_onto_a_spike_is_caught",timeoutTicks=200)
+    public static void aFallOntoASpikeIsCaught(GameTestHelper h){
+        var f=fixture(h);var ground=h.absolutePos(new BlockPos(3,1,1));var under=ground.east(3);var spike=under.above();var l=h.getLevel();var p=clipped(f,"tether_spike",ground);
+        try{
+            l.setBlockAndUpdate(under,Blocks.STONE.defaultBlockState());l.setBlockAndUpdate(spike,Blocks.POINTED_DRIPSTONE.defaultBlockState());
+            stand(p,spike,false);var s=l.getBlockState(spike);s.getBlock().fallOn(l,s,spike,p,12);
+            h.assertTrue(p.isAlive()&&p.getHealth()==p.getMaxHealth(),"twelve blocks onto a spike: alive and unhurt: "+p.getHealth());
+            h.assertTrue(p.position().distanceTo(Vec3.atBottomCenterOf(ground.above()))<.01,"standing on the block they last stood on: "+p.position());
+            h.assertTrue(TetherClip.spentToday(p),"the day's save spent");
+        }finally{clear(h,spike,under,ground);}
+        close();h.succeed();
+    }
+    @AfterBatch(batch="tether_a_fall_onto_a_spike_is_caught") public static void spikeDone(ServerLevel l){close();}
+
     /** 0.4.781: an ordinary drop hurts as it would, and spends nothing. */
     @GameTest(template="empty",batch="tether_a_fall_that_would_not_kill_is_not_caught",timeoutTicks=200)
     public static void aFallThatWouldNotKillIsNotCaught(GameTestHelper h){
@@ -1026,6 +1041,19 @@ public final class TetherTests {
         h.assertTrue(TetherClip.spentToday(p),"the day's save spent");
         close();h.succeed();
     }
+
+    /** 0.4.826: the same in a House whose first hall stands, as it does in every world where the clip has been given: a reader who falls in the manor has come through no door, and was taken into the labyrinth's first hall. */
+    @GameTest(template="empty",batch="tether_with_no_way_back_they_are_not_taken_to_the_halls",timeoutTicks=200)
+    public static void withNoWayBackTheyAreNotTakenToTheFirstHall(GameTestHelper h){
+        var f=fixture(h);LabyrinthBuilder.registerDoors(f.data(),LabyrinthPlace.JUNCTION,f.base(LabyrinthPlace.JUNCTION));
+        var p=clippedInHalls(f,"tether_manor");var at=p.position();
+        h.assertTrue(f.data().door(LabyrinthPlace.JUNCTION.entryDoorId())!=null&&f.data().peekReturn(p.getUUID())==null,"the first hall has its door, and this reader has come through none");
+        p.hurt(p.damageSources().fall(),40);
+        h.assertTrue(p.isAlive()&&p.getHealth()==p.getMaxHealth()&&TetherClip.spentToday(p),"caught: "+p.getHealth());
+        h.assertTrue(p.level()==f.in&&p.position().distanceTo(at)<.01&&!LabyrinthDoors.isBusy(p),"and left where they landed: "+p.level().dimension().location()+" "+p.position()+", being taken somewhere: "+LabyrinthDoors.isBusy(p));
+        close();h.succeed();
+    }
+    @AfterBatch(batch="tether_with_no_way_back_they_are_not_taken_to_the_halls") public static void manorDone(ServerLevel l){close();}
 
     /** 0.4.781: what the reader's own client is told of a save crosses whole. */
     @GameTest(template="empty",batch="tether_the_save_payload_round_trips",timeoutTicks=200)

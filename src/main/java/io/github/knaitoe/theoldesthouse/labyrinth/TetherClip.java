@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.portal.DimensionTransition;
@@ -88,9 +89,10 @@ public final class TetherClip {
     private static boolean ready(ServerPlayer p){return acts(p)&&Keepsakes.carries(p,Tether.PLACE,"Clip")&&!spentToday(p);}
 
     /** A fall that would kill, or flying into a wall that would, golden hearts counted: caught, ahead of the Strip (Keepsakes.getUp,
-     * lowest), which the hearts come off after. An ender pearl's landing hurts as a fall does, but it is a throw: left alone. */
+     * lowest), which the hearts come off after. An ender pearl's landing hurts as a fall does, but it is a throw: left alone. 0.4.826: a
+     * fall is whatever the game counts as one, and landing on a dripstone spike has a name of its own. */
     @SubscribeEvent(priority=EventPriority.LOW) public static void fall(LivingDamageEvent.Pre e){
-        if(!(e.getEntity() instanceof ServerPlayer p)||!e.getSource().is(DamageTypes.FALL)&&!e.getSource().is(DamageTypes.FLY_INTO_WALL))return;
+        if(!(e.getEntity() instanceof ServerPlayer p)||!e.getSource().is(DamageTypeTags.IS_FALL)&&!e.getSource().is(DamageTypes.FLY_INTO_WALL))return;
         if(e.getSource().is(DamageTypes.FALL)&&Long.valueOf(p.server.getTickCount()).equals(PEARLED.get(p.getUUID())))return;
         if(e.getNewDamage()<p.getHealth()+p.getAbsorptionAmount()||!ready(p))return;
         e.setNewDamage(0);save(p,false);
@@ -136,7 +138,8 @@ public final class TetherClip {
         HousePackets.send(p,new TetherClipPayload(outside&&taut(p.getRandom()),outside));
         still(p);
         if(HouseDimensions.isHouseDimension(p.level().dimension())){
-            if(LabyrinthDoors.sendBack(p,6,4,12,q->{}))return true;
+            // 0.4.826: sendBack takes a reader with no way back to the labyrinth's first hall, which is no place for one who fell in the manor.
+            if(LabyrinthData.get(p.server).peekReturn(p.getUUID())!=null&&LabyrinthDoors.sendBack(p,6,4,12,q->{}))return true;
             if(!below)return false;
         }
         var to=where(p,below);p.teleportTo(to.level(),to.at().x,to.at().y,to.at().z,p.getYRot(),p.getXRot());still(p);
