@@ -13,7 +13,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -135,19 +134,40 @@ public final class HeDidIt {
     // ------------------------------------------------------------------------------------------------ coming in
     /**
      * A sitter in at the door. A new party, or one back after their evening is over, finds the house put back as the first party found
-     * it, unless somebody is still in the middle of an evening here.
+     * it, unless somebody is still in the middle of an evening here. 0.4.826: an evening is over for a sitter once they have read their
+     * page. It was over when the page was laid, so stepping out and back, or anybody new coming in, took the page off the table for good.
      */
     public static void arrive(ServerPlayer p,@Nullable BlockPos b,CompoundTag own){
         if(b==null)return;
-        var w=world(p);var names=w.getList("Sitters",Tag.TAG_STRING);
-        boolean known=false;for(int i=0;i<names.size();i++)if(names.getString(i).equals(p.getStringUUID()))known=true;
-        if(!w.isEmpty()&&(!known||beat(w)==LEAVING&&own.getBoolean("Ready"))){
-            boolean busy=false;for(var q:group(p.server,b))if(q!=p&&!own(q).getBoolean("Ready"))busy=true;
-            if(!busy){w=fresh(p.serverLevel(),b);names=new ListTag();known=false;}
+        var w=world(p);boolean known=knows(w,p);
+        if(!w.isEmpty()&&(!known||beat(w)==LEAVING&&own.getBoolean("Completed"))){
+            boolean busy=false;for(var q:group(p.server,b))if(q!=p&&!own(q).getBoolean("Completed"))busy=true;
+            if(!busy){w=fresh(p.serverLevel(),b);known=false;}
         }
-        if(!known){names.add(StringTag.valueOf(p.getStringUUID()));w.put("Sitters",names);world(p,w);}
+        if(!known){join(p,own,w);world(p,w);}
         if(!own.getBoolean("Met")){own.putBoolean("Met",true);note(p,"A little girl is waiting at the kitchen table. There's a note on the hall table.");}
         bea(p.serverLevel(),b);
+    }
+    /** Everything a sitter's record says of the evening they are in. */
+    private static final List<String> EVENING=List.of("AtBeat","Joined","Met","Task","TaskStep","TaskDone","TaskClock","Mischief","Caught","CaughtHer","Event","InRoom","Told","Fill","HasBook","Sat","SatOnHim",
+        "AskedBits","Req","ReqFor","ToldHow","Yes","YesBits","No","Nuisances","NuisanceWait","Scribbled","Bolted","Owed","OwedNow","Sight","SightSeen","SightCool","Sightings",
+        "Looked","LookNow","LookSpot","WentDown","DownNow","LeftLook","LeftNow","InHall");
+    private static boolean knows(CompoundTag w,ServerPlayer p){for(var n:w.getList("Sitters",Tag.TAG_STRING))if(n.getAsString().equals(p.getStringUUID()))return true;return false;}
+    /** 0.4.826: a sitter new to this evening goes on its list, with the beat they came in at, and with nothing of an earlier one told as this one's. One whose own is over keeps their record of it. */
+    private static void join(ServerPlayer p,CompoundTag own,CompoundTag w){
+        var names=w.getList("Sitters",Tag.TAG_STRING);names.add(StringTag.valueOf(p.getStringUUID()));w.put("Sitters",names);
+        if(!own.getBoolean("Ready")){EVENING.forEach(own::remove);own.putInt("Joined",beat(w));}
+    }
+    /**
+     * 0.4.826: a house that has come to bedtime takes nobody new. Whoever came in then was sent home with an evening they had not had, and
+     * the story was spent; their door waits for another house instead. One of its own sitters may always come back in, and a house whose
+     * party has gone, or has read its pages, is anyone's.
+     */
+    public static boolean closed(MinecraftServer s,int copy,java.util.UUID reader){
+        var w=LiteraryVignettes.shared(LabyrinthData.get(s),PLACE,copy);var b=SceneInstances.base(s,PLACE,copy);if(b==null||beat(w)<BEDTIME)return false;
+        for(var n:w.getList("Sitters",Tag.TAG_STRING))if(n.getAsString().equals(reader.toString()))return false;
+        for(var q:group(s,b))if(!own(q).getBoolean("Completed"))return true;
+        return false;
     }
     /**
      * The house as the sitters find it: furnished, its doors shut, its lights on, and nobody in it (Bea comes back to her chair). The new
@@ -231,24 +251,30 @@ public final class HeDidIt {
         // 0.4.826: the evening goes on once the house's people have loaded (bea).
         if(!RoomActors.ready(l,box(b)))return;
         var w=world(lead);if(w.getBoolean("Sweep")){w.remove("Sweep");RoomActors.clear(l,box(b),HeDidIt::is);}
-        int beat=beat(w),clock=w.getInt("Clock")+1;w.putInt("Clock",clock);
-        var order=ordered(g,w);
+        // 0.4.826: a sitter whose own evening is over is company, and eyes, for what is left of this one, and has no more part in it.
+        var all=ordered(g,w);var records=new ArrayList<CompoundTag>();var order=new ArrayList<ServerPlayer>();var owns=new ArrayList<CompoundTag>();boolean page=false;
+        for(var q:all){var own=own(q);if(!knows(w,q))join(q,own,w);records.add(own);if(!own.getBoolean("Ready")){order.add(q);owns.add(own);}else page|=!own.getBoolean("Completed");}
+        int beat=beat(w);boolean still=order.isEmpty()&&beat<LEAVING;int clock=w.getInt("Clock")+(still?0:1);w.putInt("Clock",clock);
         var bea=bea(l,b);
+        // 0.4.826: sitters who came in while the others were leaving begin an evening of their own, once the others have gone and no page is waiting.
+        if(beat==LEAVING&&!page&&!order.isEmpty()&&owns.stream().allMatch(o->o.getInt("Joined")==LEAVING)&&(bea==null||!seen(all,bea.getEyePosition()))){
+            var next=fresh(l,b);for(int i=0;i<order.size();i++){join(order.get(i),owns.get(i),next);save(order.get(i),owns.get(i));}world(lead,next);return;}
         doors(l,b,g,w,bea);
         if(bea!=null){int f=w.getInt("FaceFor");if(f>0){w.putInt("FaceFor",f-1);if(f==1)bea.marks(PLAIN);}}
-        var owns=new ArrayList<CompoundTag>();for(var q:order)owns.add(own(q));
         strays(l,b,order,owns);
         for(int i=0;i<order.size();i++){var q=order.get(i);var own=owns.get(i);if(own.getInt("AtBeat")!=beat||!own.contains("AtBeat"))enter(own,beat);}
-        if(bea!=null)switch(beat){
-            case ARRIVING->arriving(l,b,order,w,bea);
-            case SUPPER->supper(l,b,order,owns,w,bea,clock);
-            case CHORES->chores(l,b,order,owns,w,bea,clock);
-            case ALIBI->alibi(l,b,order,owns,w,bea,clock);
-            case HIDE->hide(l,b,order,owns,w,bea,clock);
-            case BEDTIME->bedtime(l,b,order,owns,w,bea,clock);
-            default->leaving(l,b,order,owns,w,bea,clock);
+        if(bea!=null&&!still)switch(beat){
+            case ARRIVING->arriving(l,b,order,all,w,bea);
+            case SUPPER->supper(l,b,order,all,owns,w,bea,clock);
+            case CHORES->chores(l,b,order,all,owns,w,bea,clock);
+            case ALIBI->alibi(l,b,order,all,owns,w,bea,clock);
+            case HIDE->hide(l,b,order,all,owns,w,bea,clock);
+            case BEDTIME->bedtime(l,b,order,all,owns,w,bea,clock);
+            default->leaving(l,b,order,all,owns,w,bea,clock);
         }
-        for(int i=0;i<order.size();i++){var q=order.get(i);var own=owns.get(i);reader(q,b,order,own,w,clock);save(q,own);}
+        for(int i=0;i<all.size();i++){var q=all.get(i);var own=records.get(i);reader(q,b,all,own,w,clock);save(q,own);}
+        // 0.4.826: the page is out for as long as somebody here has one to read, whoever has come in since.
+        if(page||beat(w)<LEAVING)SitterSite.stage(l,b,SitterSite.ENDING,page?2:0);
         world(lead,w);
     }
     /** A sitter's beat begins: its task cleared, and in a beat apart one more sighting owed. */
@@ -317,14 +343,14 @@ public final class HeDidIt {
     }
     static boolean anyPending(List<CompoundTag> owns){for(var o:owns)if(pending(o))return true;return false;}
 
-    // ------------------------------------------------------------------------------------------------ the beats
-    static void arriving(ServerLevel l,BlockPos b,List<ServerPlayer> g,CompoundTag w,LiteraryActor bea){
-        beaTo(bea,g,w,herChair(b),180,SIT);
+    // ------------------------------------------------------------------------------------------------ the beats: g, the sitters it is for; all, everybody in the house
+    static void arriving(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<ServerPlayer> all,CompoundTag w,LiteraryActor bea){
+        beaTo(bea,all,w,herChair(b),180,SIT);
         for(var q:g)if(roomOf(q,b)==SitterSite.Room.KITCHEN){next(w,SUPPER);sayAll(g,HeDidItTexts.ASK_PLACE);return;}
     }
     static Vec3 herChair(BlockPos b){return Vec3.atBottomCenterOf(b.offset(SitterSite.HER_CHAIR));}
-    static void supper(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
-        beaTo(bea,g,w,herChair(b),180,SIT);
+    static void supper(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<ServerPlayer> all,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
+        beaTo(bea,all,w,herChair(b),180,SIT);
         for(int i=0;i<g.size();i++)if(clock>=60+60*i)ask(g.get(i),owns.get(i),PUDDING);
         int plate=SitterSite.stage(l,b,SitterSite.HIS_PLACE);
         if(plate==0&&clock%400==0)sayAll(g,HeDidItTexts.NAG_PLACE);
@@ -335,7 +361,7 @@ public final class HeDidIt {
                 l.playSound(null,b.offset(SitterSite.HER_PLACE),SoundEvents.GLASS_HIT,SoundSource.BLOCKS,.6F,1.4F);sayAll(g,HeDidItTexts.MILK);}}
         // His plate goes down while nobody is looking at it.
         if(plate>=1&&plate<3){var at=Vec3.atCenterOf(b.offset(SitterSite.HIS_PLACE));
-            if(seen(g,at))w.putInt("Unseen",0);else{int u=w.getInt("Unseen")+1;w.putInt("Unseen",u);if(u>=80){w.putInt("Unseen",0);SitterSite.stage(l,b,SitterSite.HIS_PLACE,plate+1);}}}
+            if(seen(all,at))w.putInt("Unseen",0);else{int u=w.getInt("Unseen")+1;w.putInt("Unseen",u);if(u>=80){w.putInt("Unseen",0);SitterSite.stage(l,b,SitterSite.HIS_PLACE,plate+1);}}}
         // Nobody is to sit in his chair.
         for(int i=0;i<g.size();i++){var q=g.get(i);var own=owns.get(i);
             if(q.blockPosition().equals(b.offset(SitterSite.HIS_CHAIR))&&!own.getBoolean("SatOnHim")){own.putBoolean("SatOnHim",true);face(bea,w,SCOWL,80);say(q,HeDidItTexts.HIS_CHAIR);}}
@@ -350,7 +376,7 @@ public final class HeDidIt {
     static Vec3 mischiefSpot(BlockPos b,int chore){
         return switch(chore){case BATH->abs(b,-5.5,5,-8.5);case WASH->abs(b,-1.5,0,-5.5);case BLANKET->abs(b,.5,0,-11.5);default->abs(b,2.5,0,-4.5);};
     }
-    static void chores(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
+    static void chores(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<ServerPlayer> all,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
         for(int i=0;i<g.size();i++){var o=owns.get(i);if(!o.contains("Task")){int t=g.size()==1?BATH:Math.min(i,3);o.putInt("Task",t);say(g.get(i),HeDidItTexts.CHORE[t]);}credit(l,b,g.get(i),o);}
         for(int i=0;i<g.size();i++)if(clock>=100+60*i)ask(g.get(i),owns.get(i),NO_BATH);
         // Her mischief, one sitter at a time, through their doorway.
@@ -362,23 +388,23 @@ public final class HeDidIt {
         }
         if(serving>=0&&serving<g.size()){var q=g.get(serving);var o=owns.get(serving);int t=o.getInt("Task");var spot=mischiefSpot(b,t);
             int fc=w.getInt("ForClock")+1;w.putInt("ForClock",fc);
-            if(o.getInt("Mischief")==0){beaTo(bea,g,w,spot,yawTo(spot,q.position()),STAND);
+            if(o.getInt("Mischief")==0){beaTo(bea,all,w,spot,yawTo(spot,q.position()),STAND);
                 if(beaAt(bea,spot)){var d=SitterSite.Door.of(CHORE_ROOM[t]);if(d!=null)SitterSite.door(l,b,d,true,true);mischief(l,b,q,o,t);o.putInt("Mischief",1);w.putInt("ForClock",0);}}
             else{boolean sees=HouseWatchers.sees(q,bea.getEyePosition());
                 if(!o.getBoolean("Caught")&&(sees||fc>=160)){o.putBoolean("Caught",true);if(sees)o.putBoolean("CaughtHer",true);say(q,HeDidItTexts.HE_DID_IT);face(bea,w,PLAIN,0);w.putInt("ForClock",0);}
                 else if(o.getBoolean("Caught")&&fc>=60){w.remove("For");}}
-        }else beaTo(bea,g,w,abs(b,.5,0,-7.5),180,STAND);
+        }else beaTo(bea,all,w,abs(b,.5,0,-7.5),180,STAND);
         // Misdirection: he is always with somebody else.
         for(int i=0;i<g.size();i++)if(clock==300+40*i)misdirect(g,owns,i,true);
-        boolean all=true;
+        boolean done=true;
         for(int i=0;i<g.size();i++){var o=owns.get(i);
-            if(!o.getBoolean("TaskDone")||o.getInt("Mischief")==1&&!fixed(l,b,o.getInt("Task"))||(o.getInt("Owed")>0&&o.getInt("TaskClock")<600))all=false;
+            if(!o.getBoolean("TaskDone")||o.getInt("Mischief")==1&&!fixed(l,b,o.getInt("Task"))||(o.getInt("Owed")>0&&o.getInt("TaskClock")<600))done=false;
             if(o.getBoolean("TaskDone"))o.putInt("TaskClock",o.getInt("TaskClock")+1);
             // Alone, the bath and then the book.
-            if(g.size()==1&&o.getBoolean("TaskDone")&&o.getInt("Task")==BATH){o.putInt("Task",BOOK);o.remove("TaskDone");o.remove("TaskStep");o.remove("Mischief");o.remove("Caught");say(g.get(i),HeDidItTexts.CHORE[BOOK]);all=false;}
+            if(g.size()==1&&o.getBoolean("TaskDone")&&o.getInt("Task")==BATH){o.putInt("Task",BOOK);o.remove("TaskDone");o.remove("TaskStep");o.remove("Mischief");o.remove("Caught");say(g.get(i),HeDidItTexts.CHORE[BOOK]);done=false;}
         }
-        if(clock>4800)all=true;
-        if(all&&!anyPending(owns)){next(w,ALIBI);w.remove("For");
+        if(clock>4800)done=true;
+        if(done&&!anyPending(owns)){next(w,ALIBI);w.remove("For");
             for(int i=0;i<g.size();i++){var o=owns.get(i);enter(o,ALIBI);int t=g.size()==1?0:Math.min(i,3);o.putInt("Task",t);say(g.get(i),i==0?HeDidItTexts.BATH_TIME:HeDidItTexts.ERRAND[t]);}}
     }
     /** A chore whose fitting is done, by whoever did it, is done for the sitter it was given to. */
@@ -416,15 +442,19 @@ public final class HeDidIt {
     static String said(SitterSite.Room r){return switch(r){case SITTING->"living room";case CELLAR,CELLAR_STAIRS->"cellar";default->r.name().toLowerCase(Locale.ROOT);};}
 
     static Vec3 inBath(BlockPos b){return abs(b,-7.0,5.05,-2.5);}
-    static void alibi(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
-        var bath=inBath(b);beaTo(bea,g,w,bath,-90,BATHE);boolean bathing=beaAt(bea,bath);
+    /** The first errand nobody here has. */
+    private static int spare(List<CompoundTag> owns){for(int t=0;t<3;t++){int errand=t;if(owns.stream().noneMatch(o->o.contains("Task")&&o.getInt("Task")==errand))return t;}return 3;}
+    static void alibi(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<ServerPlayer> all,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
+        // 0.4.826: a sitter who comes in while she is in the bath is given an errand of their own, and told it. They had the first sitter's, unsaid, and the house waited on them.
+        for(int i=0;i<g.size();i++){var o=owns.get(i);if(!o.contains("Task")){int t=spare(owns);o.putInt("Task",t);say(g.get(i),t==0?HeDidItTexts.BATH_TIME:HeDidItTexts.ERRAND[t]);}}
+        var bath=inBath(b);beaTo(bea,all,w,bath,-90,BATHE);boolean bathing=beaAt(bea,bath);
         if(bathing&&SitterSite.stage(l,b,SitterSite.BATH_TAP)<2){SitterSite.stage(l,b,SitterSite.BATH_TAP,2);SitterSite.stage(l,b,SitterSite.BATH_FOOT,3);}
         // She is never left in the dark: her light comes back on once nobody is in there with her.
-        boolean company=false;for(var q:g)if(roomOf(q,b)==SitterSite.Room.BATHROOM)company=true;
+        boolean company=false;for(var q:all)if(roomOf(q,b)==SitterSite.Room.BATHROOM)company=true;
         if(!company&&SitterSite.stage(l,b,SitterSite.BATH_BULB)==1)SitterSite.lit(l,b,SitterSite.BATH_BULB,true);
         for(int i=0;i<g.size();i++)if(clock>=100+60*i)ask(g.get(i),owns.get(i),LIGHT);
         for(int i=0;i<g.size();i++)if(clock==400+40*i)misdirect(g,owns,i,false);
-        boolean all=true;
+        boolean done=true;
         for(int i=0;i<g.size();i++){var q=g.get(i);var o=owns.get(i);int t=o.getInt("Task");var room=ERRAND_ROOM[t];
             boolean there=roomOf(q,b)==room;
             if(there)o.putInt("InRoom",o.getInt("InRoom")+1);
@@ -432,14 +462,14 @@ public final class HeDidIt {
             if(t==0&&there&&bathing&&o.getInt("InRoom")>=160&&!o.getBoolean("Sat")){o.putBoolean("Sat",true);cue(q,HeDidItTexts.ERRAND_DONE[0]);}
             if(t==0&&o.getBoolean("Sat"))o.putInt("TaskStep",1);
             // What she could not have done: she is in the bath, plainly, and it happens to them anyway.
-            if(there&&bathing&&o.getInt("Event")==0&&o.getInt("InRoom")>=60&&alone(q,b,g)){couldNot(l,b,q,o,w,room);o.putInt("Event",1);}
+            if(there&&bathing&&o.getInt("Event")==0&&o.getInt("InRoom")>=60&&alone(q,b,all)){couldNot(l,b,q,o,w,room);o.putInt("Event",1);}
             if(o.getInt("TaskStep")>=1&&o.getInt("Event")==1)o.putBoolean("TaskDone",true);
             if(o.getBoolean("TaskDone"))o.putInt("TaskClock",o.getInt("TaskClock")+1);
-            if(!o.getBoolean("TaskDone")||o.getInt("Owed")>0&&o.getInt("TaskClock")<600)all=false;
+            if(!o.getBoolean("TaskDone")||o.getInt("Owed")>0&&o.getInt("TaskClock")<600)done=false;
         }
-        if(clock>4800)all=true;
-        if(all&&!anyPending(owns)){next(w,HIDE);SitterSite.stage(l,b,SitterSite.BATH_TAP,0);SitterSite.stage(l,b,SitterSite.BATH_FOOT,1);SitterSite.lit(l,b,SitterSite.BATH_BULB,true);
-            for(var o:owns)enter(o,HIDE);sayAll(g,HeDidItTexts.HIDING);}
+        if(clock>4800)done=true;
+        if(done&&!anyPending(owns)){next(w,HIDE);SitterSite.stage(l,b,SitterSite.BATH_TAP,0);SitterSite.stage(l,b,SitterSite.BATH_FOOT,1);SitterSite.lit(l,b,SitterSite.BATH_BULB,true);
+            for(var o:owns)enter(o,HIDE);}
     }
     /** Something to a sitter while she is plainly elsewhere: a sitter who has refused her is bolted in; otherwise the room's own. */
     static void couldNot(ServerLevel l,BlockPos b,ServerPlayer q,CompoundTag o,CompoundTag w,SitterSite.Room room){
@@ -459,8 +489,10 @@ public final class HeDidIt {
         w.putInt("Bolt",door.ordinal()+1);w.putInt("BoltFor",BOLT);
     }
 
-    static void hide(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
-        var counting=abs(b,SitterSite.COUNTING.x+.5,0,SitterSite.COUNTING.z);beaTo(bea,g,w,counting,180,clock<260?COUNT:STAND);
+    static void hide(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<ServerPlayer> all,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
+        // 0.4.826: each sitter is told the game as it comes round to them, whenever that is.
+        for(int i=0;i<g.size();i++){var o=owns.get(i);if(!o.getBoolean("Told")){o.putBoolean("Told",true);say(g.get(i),clock<260?HeDidItTexts.HIDING:HeDidItTexts.HIDING_ALREADY);}}
+        var counting=abs(b,SitterSite.COUNTING.x+.5,0,SitterSite.COUNTING.z);beaTo(bea,all,w,counting,180,clock<260?COUNT:STAND);
         int counted=w.getInt("Counted");
         if(counted<10&&clock>=40+counted*20){counted++;w.putInt("Counted",counted);if(counted%2==0||counted==10)for(var q:g)if(q.distanceTo(bea)<20)say(q,counted==10?"Ten.":counted+"...");}
         if(clock==260){sayAll(g,HeDidItTexts.COUNT_DONE);if(g.size()==1){say(g.get(0),HeDidItTexts.UPSTAIRS);SitterSite.door(l,b,SitterSite.Door.CELLAR,true,true);w.putBoolean("HoldCellar",true);}}
@@ -471,9 +503,9 @@ public final class HeDidIt {
             if(o.getBoolean("WentDown"))w.remove("HoldCellar");
             else if(o.getInt("Sight")==0&&o.getInt("SightCool")<=0&&roomOf(q,b)==SitterSite.Room.HALL&&rel(q.position(),b).z<-8){
                 if(begin(l,b,q,o,abs(b,.5,-3,-16.5),180,STAND))o.putBoolean("DownNow",true);}}
-        boolean all=true;for(var o:owns)if(!o.getBoolean("Looked"))all=false;
-        if(!all&&clock==1400&&!w.getBoolean("Hint")){w.putBoolean("Hint",true);sayAll(g,HeDidItTexts.HIDE_HINT);}
-        if((all&&clock>300||clock>3000)&&!anyPending(owns)){next(w,BEDTIME);sayAll(g,HeDidItTexts.FOUND);for(var o:owns)enter(o,BEDTIME);}
+        boolean done=true;for(var o:owns)if(!o.getBoolean("Looked"))done=false;
+        if(!done&&clock==1400&&!w.getBoolean("Hint")){w.putBoolean("Hint",true);sayAll(g,HeDidItTexts.HIDE_HINT);}
+        if((done&&clock>300||clock>3000)&&!anyPending(owns)){next(w,BEDTIME);sayAll(g,HeDidItTexts.FOUND);for(var o:owns)enter(o,BEDTIME);}
     }
     /** Opening one of hide and seek's places: the first sitter there alone, whose look is still owed, finds him. */
     static void seek(ServerPlayer p,BlockPos b,CompoundTag own,int spot,String empty){
@@ -568,8 +600,8 @@ public final class HeDidIt {
     }
     /** Bedtime waits two minutes for everyone to come up; then it goes on with whoever is there. */
     public static final int GATHER=2400;
-    static void bedtime(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
-        boolean settled=walkToBed(l,b,g,w,bea);SitterSite.lit(l,b,SitterSite.BED_LAMP,true);
+    static void bedtime(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<ServerPlayer> all,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
+        boolean settled=walkToBed(l,b,all,w,bea);SitterSite.lit(l,b,SitterSite.BED_LAMP,true);
         boolean together=true;for(var q:g)if(roomOf(q,b)!=SitterSite.Room.BEDROOM)together=false;
         int gathered=w.getInt("Gathered");
         if(gathered==0){if(together||clock>=GATHER)w.putInt("Gathered",clock);else if(clock%400==200)sayAll(g,HeDidItTexts.EVERYONE);return;}
@@ -599,13 +631,14 @@ public final class HeDidIt {
         return HeDidItTexts.remark(p.getGameProfile().getName(),deaths,killer,unkind);
     }
 
-    static void leaving(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
-        walkToBed(l,b,g,w,bea);SitterSite.lit(l,b,SitterSite.BED_LAMP,true);
+    static void leaving(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<ServerPlayer> all,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
+        walkToBed(l,b,all,w,bea);SitterSite.lit(l,b,SitterSite.BED_LAMP,true);
         SitterSite.door(l,b,SitterSite.Door.KITCHEN,true,true);
-        for(int i=0;i<g.size();i++){var q=g.get(i);var o=owns.get(i);if(o.getBoolean("Ready"))continue;
+        // 0.4.826: a sitter who only came in as the others left has had no evening to be sent home from (evening).
+        for(int i=0;i<g.size();i++){var q=g.get(i);var o=owns.get(i);if(o.getInt("Joined")==LEAVING)continue;
             var r=rel(q.position(),b);
             // Passing the kitchen doorway alone: him, in his chair at the table.
-            if(!o.getBoolean("LeftLook")&&o.getInt("Sight")==0&&roomOf(q,b)==SitterSite.Room.HALL&&r.z>-8&&r.z<-4&&alone(q,b,g))
+            if(!o.getBoolean("LeftLook")&&o.getInt("Sight")==0&&roomOf(q,b)==SitterSite.Room.HALL&&r.z>-8&&r.z<-4&&alone(q,b,all))
                 if(begin(l,b,q,o,abs(b,-7.5,0,-5.5),-90,SIT))o.putBoolean("LeftNow",true);
             // Or, failing that, after forty seconds in the hall: a party that comes down together is seldom alone in it.
             boolean hall=roomOf(q,b)==SitterSite.Room.HALL;if(hall)o.putInt("InHall",o.getInt("InHall")+1);

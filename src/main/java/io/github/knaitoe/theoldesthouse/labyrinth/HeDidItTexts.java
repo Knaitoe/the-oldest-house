@@ -35,6 +35,7 @@ public final class HeDidItTexts {
         WONT_LIKE="He won't like that.",
         ANSWER_HOW="(Say yes or no to her in chat, or take her hand. Crouch to refuse.)",
         HIDING="He's hiding. You have to find him. I'll count.",
+        HIDING_ALREADY="He's hiding. You have to find him.",
         COUNT_DONE="Ready or not.",
         HIDE_HINT="He likes small places.",
         FOUND="You found him. He's not very good at hiding. Bedtime.",

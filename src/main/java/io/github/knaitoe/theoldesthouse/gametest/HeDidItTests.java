@@ -370,4 +370,50 @@ public final class HeDidItTests {
             .thenWaitUntil(()->{java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);h.assertTrue(RoomActors.ready(l,box(f))&&count(f,HeDidIt.BEA)>0,"the house's people are back");}).thenIdle(40)
             .thenExecute(()->h.assertTrue(count(f,HeDidIt.BEA)==1,"one Bea after a quit and a return: "+count(f,HeDidIt.BEA))));
     }
+
+    @AfterBatch(batch="he_did_it_errand") public static void doneErrand(ServerLevel l){close();}
+    /** Bea is in the bath when a second sitter comes in: they are given something of their own to do, and told what it is. */
+    @GameTest(template="empty",batch="he_did_it_errand",timeoutTicks=2000)
+    public static void aSitterWhoComesInDuringTheBathIsGivenAnErrand(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("Sam",P);f.at(p[0],P,-6.5,5,-5.5);beat(HeDidIt.ALIBI,10,p[0]);HeDidIt.edit(p[0],o->o.putInt("Task",0));}).thenIdle(3)
+            .thenExecute(()->{p[1]=f.player("Riley",P);NativeTestPlayers.messages(p[1]);}).thenIdle(3)
+            .thenExecute(()->{var o=f.own(p[1],P);int t=o.contains("Task")?o.getInt("Task"):-1;var told=NativeTestPlayers.messages(p[1]);
+                h.assertTrue(t>0&&told.contains("Bea: "+HeDidItTexts.ERRAND[t]),"an errand of their own, and told it: "+t+" "+told);}));
+    }
+    @AfterBatch(batch="he_did_it_joins") public static void doneJoins(ServerLevel l){close();}
+    /** A sitter who comes in as the others leave has had no evening: it is not over for them, and it begins once the others have gone. */
+    @GameTest(template="empty",batch="he_did_it_joins",timeoutTicks=3000)
+    public static void aSitterWhoComesInAsTheOthersLeaveIsNotSentHome(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("Sam",P);f.at(p[0],P,5.5,0,-4.5);beat(HeDidIt.LEAVING,10,p[0]);}).thenIdle(3)
+            .thenExecute(()->{p[1]=f.player("Riley",P);f.at(p[1],P,.5,0,-2.5);}).thenIdle(HeDidIt.HALL_WAIT+20)
+            .thenExecute(()->{h.assertFalse(f.own(p[1],P).getBoolean("Ready"),"not finished with an evening they did not have");f.leave(p[0]);}).thenIdle(5)
+            .thenExecute(()->h.assertTrue(HeDidIt.beat(HeDidIt.house(p[1]))==HeDidIt.ARRIVING&&!f.own(p[1],P).getBoolean("Ready"),"the others gone, their own evening begins: "+HeDidIt.house(p[1]))));
+    }
+    @AfterBatch(batch="he_did_it_closed") public static void doneClosed(ServerLevel l){SceneInstances.fixtureCap(null);close();}
+    /** From bedtime on the house takes nobody new, whose door waits for a house of their own; one of the party may still come back in. */
+    @GameTest(template="empty",batch="he_did_it_closed",timeoutTicks=2000)
+    public static void aHouseAtTheEndOfItsEveningTakesNobodyNew(GameTestHelper h){
+        var f=fixture(h);
+        built(h,f,s->s.thenExecute(()->{var p=f.player("Sam",P);var q=NativeTestPlayers.survival(h,"Riley");f.players.add(q);f.leave(q);SceneInstances.fixtureCap(0);
+            beat(HeDidIt.HIDE,300,p);h.assertTrue(SceneInstances.enter(q,P).door()!=null,"a friend can still come in during hide and seek");
+            beat(HeDidIt.LEAVING,10,p);h.assertTrue(SceneInstances.enter(q,P).door()==null,"nobody new once they are leaving");
+            h.assertTrue(SceneInstances.enter(p,P).door()!=null,"one of the party who steps out may come back");
+            f.leave(p);h.assertTrue(SceneInstances.enter(q,P).door()!=null,"and the empty house is anyone's");}));
+    }
+
+    @AfterBatch(batch="he_did_it_page") public static void donePage(ServerLevel l){close();}
+    /** The page is on the table until the sitter it is for has read it: not taken away when they step out and back, nor when somebody new comes in. */
+    @GameTest(template="empty",batch="he_did_it_page",timeoutTicks=3000)
+    public static void thePageWaitsForTheSitterItIsFor(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("Sam",P);beat(HeDidIt.LEAVING,10,p[0]);f.at(p[0],P,.5,0,-2.5);}).thenIdle(HeDidIt.HALL_WAIT+20)
+            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getBoolean("Ready")&&stage(f,SitterSite.ENDING)==2,"the evening over, the page on the table");f.leave(p[0]);}).thenIdle(3)
+            .thenExecute(()->f.arrive(p[0],P)).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(stage(f,SitterSite.ENDING)==2,"out of the door and back in before reading it: the page is still on the table");p[1]=f.player("Riley",P);}).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(stage(f,SitterSite.ENDING)==2&&!f.own(p[0],P).contains("Task"),"a new sitter at the door does not take it away, nor give the first another evening");
+                f.source(p[0],P);p[0].closeContainer();f.read(p[0],P,SitterSite.ENDING);p[0].closeContainer();h.assertTrue(f.own(p[0],P).getBoolean("Completed"),"read to the end");}).thenIdle(5)
+            .thenExecute(()->h.assertTrue(HeDidIt.beat(HeDidIt.house(p[1]))<=HeDidIt.SUPPER&&stage(f,SitterSite.ENDING)==0&&!f.own(p[1],P).getBoolean("Ready"),"once it is read the house is put back and the new sitter's evening begins: "+HeDidIt.house(p[1]))));
+    }
 }
