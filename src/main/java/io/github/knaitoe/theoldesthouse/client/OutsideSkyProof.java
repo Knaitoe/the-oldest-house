@@ -19,6 +19,11 @@ import org.joml.Matrix4f;
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,value=Dist.CLIENT)
 public final class OutsideSkyProof extends Screen {
     private int view,frames;
+    /**
+     * 0.4.826: the sky at dusk, first bare and then with its stars and its moon coming out. They are light over a sky that is still
+     * bright, so nothing in the second picture may be darker than it is in the first (until then the moon rose as a dark square).
+     */
+    private static final int DUSK_BARE=7,DUSK=8;private static final Vec3 DUSK_SKY=new Vec3(.46,.55,.78);private static int[] duskBare;private static int duskDarker,duskLighter;
     /** 0.4.594: a light let fall into the great staircase's well, drawn at eleven moments of its fall from an eye out over a rail at the first landing's height. Only the drawing: nothing stands in front of it here. */
     private static final int FALL=6;private static final int[] MOMENTS={18,30,45,60,80,100,120,140,170,220,300};
     private static int fallDrawn,fallSeen;private static float fallNear,fallFar;private static final java.util.List<double[]> fallAt=new java.util.ArrayList<>();
@@ -65,9 +70,11 @@ public final class OutsideSkyProof extends Screen {
             // 0.4.358: the yard's night, home's stars a little out of place, looking up.
             else if(view==5)HouseOutsideEffects.drawSky(new Matrix4f().rotateX((float)Math.toRadians(-50)),new Vec3(.035,.05,.085),.5F,true);
             else if(view==FALL)fallingLight();
+            // Noon draws the same gradient with no stars over it; the quarter hour is dusk.
+            else if(view>=DUSK_BARE)HouseOutsideEffects.drawSky(new Matrix4f().rotateX((float)Math.toRadians(-28)),DUSK_SKY,view==DUSK?.25F:0);
         }finally{RenderSystem.enableDepthTest();model.popMatrix();RenderSystem.applyModelViewMatrix();RenderSystem.setProjectionMatrix(previous,VertexSorting.ORTHOGRAPHIC_Z);}
         if(view==4){g.fill(0,0,width,height,0xFFFFEEAA);NovelSceneClient.drawCoveredDarkness(g);}
-        g.drawString(font,view==FALL?"A light let fall into the well, at eleven moments of its fall: the dark has it before the last":view==5?"The yard at night: home's stars, fixed, a little out of place":view==4?"Covered well: absolute darkness over a bright frame":view==3?"Native enclosed staircase: black background, no outside sky":"Native outside sky: "+new String[]{"horizon","above horizon","below horizon"}[view],12,12,0xFFE8E4D9,false);
+        g.drawString(font,view==DUSK?"Dusk: the first stars and the moon, light over a bright sky":view==DUSK_BARE?"The same dusk without them":view==FALL?"A light let fall into the well, at eleven moments of its fall: the dark has it before the last":view==5?"The yard at night: home's stars, fixed, a little out of place":view==4?"Covered well: absolute darkness over a bright frame":view==3?"Native enclosed staircase: black background, no outside sky":"Native outside sky: "+new String[]{"horizon","above horizon","below horizon"}[view],12,12,0xFFE8E4D9,false);
     }
     /**
      * The falling light as actual pixels: a warm point where each moment still in view should be, the nearest strong and the
@@ -87,6 +94,18 @@ public final class OutsideSkyProof extends Screen {
         if(warm<60)throw new IllegalStateException("Too little of the falling light is in the picture: warm pixels="+warm);
         TheOldestHouse.LOGGER.info("FALLING LIGHT CHECK PASSED");
     }
+    /** The dusk with its stars and moon, against the same dusk without them: a pixel may be lighter and may not be darker. */
+    private static void duskCheck(NativeImage image,boolean stars){
+        int w=image.getWidth(),h=image.getHeight();int[] now=new int[w*h];for(int y=0;y<h;y++)for(int x=0;x<w;x++)now[y*w+x]=image.getPixelRGBA(x,y);
+        if(!stars){duskBare=now;return;}
+        duskDarker=duskLighter=0;int moon=0;
+        for(int y=60;y<h-4;y++)for(int x=4;x<w-4;x++){int a=duskBare[y*w+x],b=now[y*w+x],most=0,least=0;
+            for(int c=0;c<24;c+=8){int d=(b>>>c&255)-(a>>>c&255);most=Math.max(most,d);least=Math.min(least,d);}
+            if(least< -2)duskDarker++;if(most>2)duskLighter++;if(most>60)moon++;}
+        TheOldestHouse.LOGGER.info("DUSK SKY MEASURED: {} pixels darker than the bare sky, {} lighter, {} of them the moon's",duskDarker,duskLighter,moon);
+        if(duskDarker>0)throw new IllegalStateException("The stars and the moon darken the dusk sky at "+duskDarker+" pixels");
+        if(duskLighter<200||moon<100)throw new IllegalStateException("The dusk sky has lost its stars or its moon: lighter="+duskLighter+" moon="+moon);
+    }
     @SubscribeEvent public static void frame(RenderFrameEvent.Post e)throws Exception{
         var mc=Minecraft.getInstance();if(!Boolean.getBoolean("the_oldest_house.fontSmoke")||!(mc.screen instanceof OutsideSkyProof s)||++s.frames<4)return;
         Path folder=Path.of("../build/font-smoke");
@@ -97,7 +116,7 @@ public final class OutsideSkyProof extends Screen {
                 if((pixel&0xFFFFFF)!=0)nonblack++;
                 if(Math.min(Math.min(pixel&255,(pixel>>>8)&255),(pixel>>>16)&255)>60)lights++;
             }
-            image.writeToFile(folder.resolve(s.view==FALL?"native-falling-light.png":s.view==5?"native-yard-sky.png":s.view==4?"native-covered-well-dark.png":s.view==3?"native-staircase-dark.png":"native-sky-"+s.view+".png"));
+            image.writeToFile(folder.resolve(s.view==DUSK?"native-dusk-sky.png":s.view==DUSK_BARE?"native-dusk-sky-bare.png":s.view==FALL?"native-falling-light.png":s.view==5?"native-yard-sky.png":s.view==4?"native-covered-well-dark.png":s.view==3?"native-staircase-dark.png":"native-sky-"+s.view+".png"));
             // Looking down samples only the dim lower gradient; its 8-bit palette has fewer shades.
             // Text is outside this crop, so three distinct shades still reject a blank frame.
             int minimumColors=s.view==2?3:9;
@@ -111,10 +130,12 @@ public final class OutsideSkyProof extends Screen {
                 if(moved<n*.8F)throw new IllegalStateException("Too few yard stars are out of place: "+moved+" of "+n);
             }
             else if(s.view==FALL)fallCheck(image,s.width);
+            else if(s.view>=DUSK_BARE)duskCheck(image,s.view==DUSK);
             else if(s.view>=3&&nonblack>0)throw new IllegalStateException("Outdoor sky leaked into the native staircase background: "+nonblack+" pixels");
         }
-        if(++s.view<=FALL){s.frames=0;return;}
+        if(++s.view<=DUSK){s.frames=0;return;}
         Files.writeString(folder.resolve("falling-light-passed.txt"),"A light let fall into the great staircase's well is drawn through the dark from the first landing: in view at "+fallSeen+" of "+MOMENTS.length+" moments of its fall, strong when near and faint when far, and gone once it is past its reach.\n");
+        Files.writeString(folder.resolve("dusk-sky-passed.txt"),"The stars and the moon coming out at dusk only ever add light to the sky: "+duskLighter+" pixels lighter, "+duskDarker+" darker.\n");
         Files.writeString(folder.resolve("sky-passed.txt"),"Single outside sky mesh rendered at three camera elevations; actual pixels contain its gradient and stars/moon. Scene time is read-only and stable across native server clock updates and delayed cues. The yard's night shows home's stars, fixed, each turned a little off true.\n");
         Files.writeString(folder.resolve("staircase-dark-passed.txt"),"The shipped interior renderer suppresses outdoor sky; native staircase background pixels are black.\n");
         Files.writeString(folder.resolve("well-dark-passed.txt"),"The shipped covered-well compositor renders actual black pixels over a bright input frame.\n");

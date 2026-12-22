@@ -7,6 +7,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.*;
 import net.minecraft.world.level.material.FogType;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import org.joml.Matrix4f;
@@ -73,6 +74,9 @@ public final class HouseOutsideEffects extends DimensionSpecialEffects {
             BufferUploader.drawWithShader(builder.buildOrThrow());
             float night=1-Math.min(1,Math.max(0,(float)Math.cos(time*Math.PI*2)*2+.5F));
             if(night>.05F){
+                // 0.4.826: added to the sky behind them, as the game adds its own. Laid over it, the ones just coming out at dusk were
+                // darker than a sky that was still bright: black stars and a dark square of a moon.
+                RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,GlStateManager.DestFactor.ONE);
                 builder=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
                 var random=new java.util.Random(48721);
                 if(yard)YardSky.stars(builder,view,night);
@@ -87,7 +91,7 @@ public final class HouseOutsideEffects extends DimensionSpecialEffects {
                 for(float[] c:new float[][]{{-2,34,-72},{2,34,-72},{2,38,-72},{-2,38,-72}})skyVertex(builder,view,c[0],c[1],c[2],.72F*night,.75F*night,.79F*night);
                 BufferUploader.drawWithShader(builder.buildOrThrow());
             }
-        }finally{RenderSystem.disableBlend();RenderSystem.enableCull();RenderSystem.depthMask(true);RenderSystem.setShaderColor(1,1,1,1);}
+        }finally{RenderSystem.defaultBlendFunc();RenderSystem.disableBlend();RenderSystem.enableCull();RenderSystem.depthMask(true);RenderSystem.setShaderColor(1,1,1,1);}
     }
     private static void skyVertex(BufferBuilder b,Matrix4f m,float x,float y,float z,float r,float g,float blue){b.addVertex(m,x,y,z).setColor(r,g,blue,1);}
     @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
