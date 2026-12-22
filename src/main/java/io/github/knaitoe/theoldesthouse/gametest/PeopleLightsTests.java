@@ -564,4 +564,24 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_relog") public static void relogDone(ServerLevel l){close();}
+
+    /** Sold, and out of the house by one of its other doors: the ending is theirs, as it is out past the truck; and it is not over for a friend still in the house. */
+    @GameTest(template="empty",batch="people_sold_door",timeoutTicks=4000)
+    public static void soldAndOutByAnotherDoorIsSoldAllTheSame(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_sold_door",P);var q=f.player("people_sold_inside",P);var b=f.base(P);var l=f.level(P);
+        walkIn(h,f,p,q)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.FIRST_DAY))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&!PeopleLights.asleep(p),"the first finished morning"))
+            .thenExecute(()->{at(f,p,3.5,0,-14.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.PHONE_AT),"Mark rings Stan");})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SOLD_MORNING&&!PeopleLights.asleep(p)&&!PeopleLights.asleep(q),"the morning Stan's truck comes"))
+            .thenIdle(10)
+            .thenExecute(()->{h.assertFalse(f.own(p,P).getBoolean("Completed"),"not over while he is in the house");f.leave(p);})
+            .thenIdle(20)
+            .thenExecute(()->{var own=f.own(p,P);h.assertTrue(own.getBoolean("Completed")&&"sold".equals(own.getString("Outcome")),"out by another door, and it is sold: "+own);
+                h.assertTrue(book(p,"Her foot never curled").contains("I sold before I'd heard anything")&&WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.of(P.id())),"the account in his hands, and the Witness has it");
+                h.assertTrue(PeopleLights.stage(b)==PeopleLights.SOLD_MORNING&&!f.own(q,P).getBoolean("Completed"),"and not over for a friend still in the kitchen");at(f,q,10.5,PeopleLightsSite.YARD,-2.5,180,0);})
+            .thenWaitUntil(()->h.assertTrue(f.own(q,P).getBoolean("Completed")&&"sold".equals(f.own(q,P).getString("Outcome")),"out past the truck"))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_sold_door") public static void soldDoorDone(ServerLevel l){close();}
 }

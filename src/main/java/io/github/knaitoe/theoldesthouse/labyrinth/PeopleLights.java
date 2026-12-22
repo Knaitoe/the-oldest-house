@@ -122,6 +122,8 @@ public final class PeopleLights {
         String partner="woman";boolean loftDone;long loftAt;
         // 0.4.823: the shower said; the streaks said.
         boolean hipSaid,streaksSaid;
+        // 0.4.826: who was in the house the morning after it was sold, until it is over for them.
+        final Set<UUID> leaving=new HashSet<>();
         Evening(BlockPos b){base=b;}
     }
     private static final Map<Long,Evening> HOUSES=new HashMap<>();
@@ -211,9 +213,11 @@ public final class PeopleLights {
     static void seat(LiteraryActor a,BlockPos b,BlockPos at,Direction facing){place(a,b,at(at),facing.toYRot());}
     static List<ServerPlayer> readers(ServerLevel l,BlockPos b){
         var out=new ArrayList<ServerPlayer>();
-        for(var p:l.players())if(!p.isSpectator()&&p.isAlive()&&LiteraryVignettes.current(p)==PLACE&&b.equals(LiteraryVignettes.base(p,PLACE))&&PeopleLightsSite.inside(rel(p.position(),b)))out.add(p);
+        for(var p:l.players())if(here(p,b))out.add(p);
         return out;
     }
+    /** Whether a reader is in this house, on their feet and able to take part. */
+    static boolean here(ServerPlayer p,BlockPos b){return !p.isSpectator()&&p.isAlive()&&LiteraryVignettes.current(p)==PLACE&&b.equals(LiteraryVignettes.base(p,PLACE))&&PeopleLightsSite.inside(rel(p.position(),b));}
     @Nullable static ServerPlayer closest(ServerLevel l,BlockPos b,Vec3 from){ServerPlayer best=null;double d=Double.MAX_VALUE;for(var r:readers(l,b)){double dd=r.position().distanceToSqr(from);if(dd<d){d=dd;best=r;}}return best;}
     /** Where a reader looks, from the body's yaw and pitch: a server-side reader's head rotation is not kept up, the body's is. */
     static Vec3 look(ServerPlayer p){double yaw=Math.toRadians(p.getYRot()),pitch=Math.toRadians(p.getXRot());return new Vec3(-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));}
@@ -414,6 +418,7 @@ public final class PeopleLights {
             for(var id:e.order){var r=here.stream().filter(x->x.getUUID().equals(id)).findFirst().orElse(null);if(r==null)continue;
                 e.mark=id;var own=own(r);own.putString("Role","mark");save(r,own);break;}
         }
+        for(var e:HOUSES.values())if(e.stage==SOLD_MORNING)wentOut(server,e);
         for(var it=HOUSES.values().iterator();it.hasNext();){var e=it.next();if(seen.contains(e.base.asLong())){e.empty=0;continue;}
             if(++e.empty>=EMPTY_RESET){var l=server.getLevel(NovelRooms.dimension(PLACE));if(l!=null&&Chunks.here(l,e.base)){clearActors(l,e.base);PeopleLightsSite.reset(l,e.base);}it.remove();}}
         // The runner carried off the lot some other way goes back to the house, and what the carrier had in hand comes back to them.
@@ -753,10 +758,19 @@ public final class PeopleLights {
     static void soldMorning(ServerLevel l,Evening e,@Nullable LiteraryActor k){
         var b=e.base;if(e.wakeAt>0)return;
         boolean out=false,near=false;
-        for(var r:readers(l,b)){if(PeopleLightsSite.onApron(rel(r.position(),b)))out=true;if(k!=null&&r.distanceTo(k)<4)near=true;}
+        for(var r:readers(l,b)){e.leaving.add(r.getUUID());if(PeopleLightsSite.onApron(rel(r.position(),b)))out=true;if(k!=null&&r.distanceTo(k)<4)near=true;}
         if(out||e.since>=SOLD_WAIT){note(l,e,PeopleLightsTexts.N_SOLD_LAST);readyAll(l,e,"sold");next(l,e,OVER);return;}
         if(k==null||!near)return;
         var before=k.position();follow(l,e,k,TO_GARAGE,.11);wheelSound(l,e,k,before);
+    }
+    /**
+     * 0.4.826: sold, and out of the house by another of its doors: the garage's back door is as near as the drive is. It is over for that reader there. The evening
+     * was thrown away with its ending, and began again from the loft.
+     */
+    static void wentOut(net.minecraft.server.MinecraftServer server,Evening e){
+        for(var it=e.leaving.iterator();it.hasNext();){var r=server.getPlayerList().getPlayer(it.next());
+            if(r!=null&&(!r.isAlive()||r.isSpectator()||here(r,e.base)))continue;it.remove();
+            if(r!=null&&!own(r).getBoolean("Completed")){note(r,PeopleLightsTexts.N_SOLD_LAST);ready(r,"sold");}}
     }
     /** His legs are gone: the reader is on their hands from here until they leave the house. */
     static void crawl(ServerPlayer p){
@@ -1007,8 +1021,10 @@ public final class PeopleLights {
     static void startSold(ServerLevel l,Evening e){e.sold=true;next(l,e,SOLD_MORNING);}
 
     // ------------------------------------------------------------------------------------------------ the ending
-    static void readyAll(ServerLevel l,Evening e,String outcome){
-        for(var r:readers(l,e.base)){var own=own(r);if(own.getBoolean("Completed"))continue;if(!own.contains("Role"))own.putString("Role","companion");own.putBoolean("Ready",true);own.putString("Outcome",outcome);own.putInt("Beat",own.getInt("Visit"));complete(r,own);save(r,own);}
+    static void readyAll(ServerLevel l,Evening e,String outcome){for(var r:readers(l,e.base))ready(r,outcome);}
+    /** Over, for one reader. */
+    static void ready(ServerPlayer r,String outcome){
+        var own=own(r);if(own.getBoolean("Completed"))return;if(!own.contains("Role"))own.putString("Role","companion");own.putBoolean("Ready",true);own.putString("Outcome",outcome);own.putInt("Beat",own.getInt("Visit"));complete(r,own);save(r,own);
     }
     /** The ending: the account in the reader's hand, and their Witness line; nothing forced on them stays. */
     public static void complete(ServerPlayer p,CompoundTag own){
