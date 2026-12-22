@@ -659,4 +659,97 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_hand") public static void handDone(ServerLevel l){close();}
+
+    /** The mattress, the hospital, the phone: whoever has moved has moved while it was dark, not as it lifts; and Stan is not in the doorway out of nothing in front of a reader who stands at it. */
+    @GameTest(template="empty",batch="people_eyes_dark",timeoutTicks=6000)
+    public static void nobodyIsMovedAsTheDarkLifts(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_eyes_dark",P);var b=f.base(P);var l=f.level(P);var screen=new Screen(p);var eyes=new Eyes(screen,b,"Kelly",kelly(f));var stan=new Eyes(screen,b,"Stan",body(()->PeopleLights.stanActor(l,b)));boolean[] on={false};
+        h.onEachTick(()->{screen.tick();if(on[0]){eyes.tick();stan.tick();}});
+        walkIn(h,f,p)
+            .thenExecute(()->{at(f,p,.5,PeopleLightsSite.LOFT,-14.5,180,0);h.assertTrue(PeopleLights.talk(p,PeopleLights.kellyActor(l,b))&&click(f,p,PeopleLightsSite.MATTRESS)&&PeopleLights.asleep(p),"the first night, asleep");on[0]=true;})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.MORNING_AFTER&&!PeopleLights.asleep(p),"the morning after")).thenIdle(3)
+            .thenExecute(()->at(f,p,.5,0,-1.2,180,0)).thenIdle(3)
+            .thenExecute(()->PeopleLights.skip(b,PeopleLights.STAN_COMES))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.asleep(p),"the hospital is a dark"))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&!PeopleLights.asleep(p),"the first finished morning")).thenIdle(3)
+            .thenExecute(()->{at(f,p,3.5,0,-14.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.PHONE_AT),"Mark rings Stan");})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SOLD_MORNING&&!PeopleLights.asleep(p),"the morning Stan's truck comes")).thenIdle(3)
+            .thenExecute(()->h.assertTrue(eyes.jumps.isEmpty()&&stan.jumps.isEmpty(),"in front of him: "+eyes.jumps+" "+stan.jumps))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_eyes_dark") public static void eyesDarkDone(ServerLevel l){close();}
+    /** Mark keeps by Kelly through the first day's pull, from the wheels stopping to the couch: she is never in one place and then in another in front of him. */
+    @GameTest(template="empty",batch="people_eyes_day",timeoutTicks=6000)
+    public static void theFirstPullBeginsAndEndsOutOfSight(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_eyes_day",P);var b=f.base(P);var l=f.level(P);var screen=new Screen(p);var eyes=new Eyes(screen,b,"Kelly",kelly(f));boolean[] on={false};
+        h.onEachTick(()->{screen.tick();if(!on[0])return;eyes.tick();beside(f,p,PeopleLights.kellyActor(l,b));});
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.FIRST_DAY))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&!PeopleLights.asleep(p),"the first finished morning"))
+            .thenExecute(()->{beside(f,p,PeopleLights.kellyActor(l,b));on[0]=true;}).thenIdle(3)
+            .thenExecute(()->PeopleLights.skip(b,PeopleLights.BEAT))
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_DRAG,"her wheels stop; something else starts");})
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_CHAIR,"back on the couch");}).thenIdle(3)
+            .thenExecute(()->h.assertTrue(eyes.jumps.isEmpty(),"in front of him: "+eyes.jumps))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_eyes_day") public static void eyesDayDone(ServerLevel l){close();}
+    /** Two blocks south of somebody, or north of them where that is out of the house, and looking at them. */
+    private static void beside(LiteraryTests.Fixture f,ServerPlayer p,LiteraryActor a){if(a==null)return;var r=a.position().subtract(f.base(P).getX(),f.base(P).getY(),f.base(P).getZ());at(f,p,r.x,r.y,r.z+2,180,25);}
+    /** Woken beside her, and after her until the round is over: the bed is empty when the dark lifts, and she is not in it from one tick to the next. */
+    @GameTest(template="empty",batch="people_eyes_night",timeoutTicks=6000)
+    public static void theNightRoundBeginsAndEndsInTheDark(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_eyes_night",P);var b=f.base(P);var l=f.level(P);var screen=new Screen(p);var eyes=new Eyes(screen,b,"Kelly",kelly(f));boolean[] on={false,false};
+        h.onEachTick(()->{screen.tick();if(!on[0])return;eyes.tick();if(on[1]&&!PeopleLights.asleep(p))beside(f,p,PeopleLights.kellyActor(l,b));});
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.FIRST_NIGHT))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.asleep(p),"wine; bed; dark")).thenExecute(()->on[0]=true)
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(!PeopleLights.asleep(p)&&k!=null&&k.phase()==PeopleLights.KELLY_DRAG,"woken to her side empty and the pull from the kitchen");}).thenIdle(3)
+            .thenExecute(()->on[1]=true).thenIdle(100)
+            .thenExecute(()->PeopleLights.skip(b,PeopleLights.ROUND_LENGTH))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.STAN_MORNING&&!PeopleLights.asleep(p),"morning")).thenIdle(3)
+            .thenExecute(()->h.assertTrue(eyes.jumps.isEmpty(),"in front of him: "+eyes.jumps))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_eyes_night") public static void eyesNightDone(ServerLevel l){close();}
+    /** Stan's morning with two readers in the house: a friend by the bed Kelly is asleep in, then after Stan to his truck; Mark at the door with her. Nobody, and no truck, is gone or somewhere else in front of either. */
+    @GameTest(template="empty",batch="people_eyes_porch",timeoutTicks=6000)
+    public static void stanAndKellyAreNotGoneInFrontOfAnybody(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_eyes_mark",P);var q=f.player("people_eyes_friend",P);var b=f.base(P);var l=f.level(P);var his=new Screen(p);var theirs=new Screen(q);int[] part={0};
+        Supplier<LiteraryActor> stan=()->PeopleLights.stanActor(l,b);var truck=b.offset(PeopleLightsSite.CAR_AT);
+        var eyes=List.of(new Eyes(his,b,"Kelly, to Mark,",kelly(f)),new Eyes(theirs,b,"Kelly, to a friend,",kelly(f)),new Eyes(theirs,b,"Stan",body(stan)),new Eyes(theirs,b,"The truck",()->PeopleLightsBlock.is(l.getBlockState(truck),PeopleLightsBlock.Kind.TRUCK_FRONT)?new Thing(Vec3.atCenterOf(truck),0):null));
+        h.onEachTick(()->{his.tick();theirs.tick();if(part[0]==0)return;for(var e:eyes)e.tick();var s=stan.get();if(part[0]==2&&s!=null)at(f,q,s.getX()-b.getX()-2,s.getY()-b.getY(),s.getZ()-b.getZ(),270,0);});
+        walkIn(h,f,p,q)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.STAN_MORNING))
+            .thenWaitUntil(()->h.assertTrue(stan.get()!=null&&!PeopleLights.asleep(p)&&!PeopleLights.asleep(q),"Stan on the porch"))
+            .thenExecute(()->{at(f,q,-2.5,0,-22.5,180,20);at(f,p,.5,0,-1.5,0,0);part[0]=1;}).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(PeopleLights.talk(p,stan.get()),"the porch");choose(h,p,6,"Sleepwalking");choose(h,p,4,"buy her back");})
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_CHAIR&&k.getZ()-b.getZ()>-6.5,"Kelly at the open door");})
+            .thenExecute(()->{part[0]=2;at(f,p,.5,0,-2.5,180,20);}).thenIdle(3)
+            .thenExecute(()->at(f,p,.5,0,-4.2,180,20))
+            .thenWaitUntil(()->h.assertTrue(stan.get()==null,"the deer is hit; Stan waves him in and goes")).thenIdle(3)
+            .thenExecute(()->{var jumps=new ArrayList<String>();for(var e:eyes)jumps.addAll(e.jumps);h.assertTrue(jumps.isEmpty(),"in front of them: "+jumps);
+                var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.position().subtract(b.getX(),b.getY(),b.getZ()).distanceTo(Vec3.atBottomCenterOf(PeopleLightsSite.KELLY_PLACE))<1,"Kelly at the table");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_eyes_porch") public static void eyesPorchDone(ServerLevel l){close();}
+    /** Mark in the kitchen with her when the second day is over; then on the couch, with bedtime come round while she is off in the kitchen again. */
+    @GameTest(template="empty",batch="people_eyes_lunch",timeoutTicks=6000)
+    public static void kellyIsNotGoneFromTheTableInFrontOfHim(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_eyes_lunch",P);var b=f.base(P);var l=f.level(P);var screen=new Screen(p);var eyes=new Eyes(screen,b,"Kelly",kelly(f));boolean[] on={false};
+        h.onEachTick(()->{screen.tick();if(on[0])eyes.tick();});
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.SECOND_DAY))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SECOND_DAY&&!PeopleLights.asleep(p),"the second day"))
+            .thenExecute(()->{at(f,p,5.5,0,-15.5,90,20);on[0]=true;}).thenIdle(3)
+            .thenExecute(()->PeopleLights.skip(b,PeopleLights.LONG_WAIT))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.LAST_EVENING,"just one more night")).thenIdle(3)
+            .thenExecute(()->h.assertTrue(click(f,p,PeopleLightsSite.SOFA),"down beside her"))
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.getZ()-b.getZ()<-13,"she wheels off to the kitchen");})
+            .thenExecute(()->PeopleLights.skip(b,PeopleLights.LONG_WAIT))
+            .thenWaitUntil(()->h.assertTrue(p.containerMenu instanceof LiteraryChoiceMenu,"what's with you tonight")).thenIdle(3)
+            .thenExecute(()->h.assertTrue(eyes.jumps.isEmpty(),"in front of him: "+eyes.jumps))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_eyes_lunch") public static void eyesLunchDone(ServerLevel l){close();}
 }

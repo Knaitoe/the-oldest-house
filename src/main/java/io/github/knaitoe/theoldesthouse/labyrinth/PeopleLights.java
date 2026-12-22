@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.Chunks;
+import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.EndingKeepsakePayload;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
@@ -98,6 +99,10 @@ public final class PeopleLights {
     static final Vec3 COUCH=v(5.5,0,-8.5),BEDSIDE=BEDROOM,ISLAND=v(1.5,0,-16.5);
     /** 0.4.823: where the readers wake on the sold morning, in the kitchen by the side door. */
     static final Vec3 BY_SIDE_DOOR=v(4.5,0,-16.8);
+    /** Where the first pull begins, in the foyer; where she sits at the open front door. */
+    static final Vec3 PULL_FROM=v(.5,0,-9.5),AT_DOOR=v(.5,0,-5.5);
+    /** 0.4.826: the ticks it takes her chair to roll the two blocks back in from the door. */
+    static final int PUSHED_BACK=12;
     static final BlockPos LADDER_TOP=new BlockPos(6,PeopleLightsSite.LOFT,-20);
     /** 0.4.823: the height of the desk chair's seat, where Mark sits to work. */
     static final double DESK_SEAT=.625;
@@ -108,7 +113,7 @@ public final class PeopleLights {
         final BlockPos base;long tick;int since,stage=WALK_IN,empty,pushes,beat,laps;
         @Nullable UUID kelly,stan,likeness,deer,mark,faceWho;
         long wokeAt,stanAt,splashAt,wakeAt,darkAt,stopUntil,faceUntil,rolledAt;
-        long bucketAt;boolean lookedUpDone,bucketSet,pulled,runnerRolled,lainDown,doorShut,sold,wokeFalling,antsSaid,stanThere,routeDone,surfacesSaid,roundOver;
+        long bucketAt;boolean lookedUpDone,bucketSet,pulled,runnerRolled,lainDown,doorShut,sold,wokeFalling,antsSaid,stanThere,routeDone,surfacesSaid;
         @Nullable Runnable whenDark,afterWake;@Nullable Vec3 markWoke;
         final Set<UUID> knelt=new HashSet<>(),bitten=new HashSet<>();final Map<UUID,Integer> followed=new HashMap<>();
         final List<Vec3> path=new ArrayList<>();int pathAt,stuck;@Nullable UUID walker;
@@ -124,6 +129,8 @@ public final class PeopleLights {
         boolean hipSaid,streaksSaid;
         // 0.4.826: who was in the house the morning after it was sold, until it is over for them.
         final Set<UUID> leaving=new HashSet<>();
+        // 0.4.826: how long somebody has been watching what is about to change, and the middle of the dark it changes in then (unseen).
+        int watchedFor;long cutAt;
         Evening(BlockPos b){base=b;}
     }
     private static final Map<Long,Evening> HOUSES=new HashMap<>();
@@ -288,6 +295,26 @@ public final class PeopleLights {
     /** 0.4.826: a short dark: ten ticks down, ten held, fifteen up. What nobody is to see happens in the middle of it. */
     static final int BLINK=15;
     static void blink(ServerPlayer p){HousePackets.send(p,new HouseFadePayload(10,10,15));}
+    /** Ticks somebody may go on watching what is about to change. */
+    static final int WATCHED=60;
+    /**
+     * 0.4.826: whether the people of the house may change what they are doing, or where, between these places now. They were gone, or somewhere else, in front of whoever was
+     * with them. It waits until nobody has one of the places in sight; after three seconds of being watched it is done in a short dark, for those who are watching.
+     */
+    static boolean unseen(ServerLevel l,Evening e,Vec3... places){
+        if(e.cutAt>0){if(e.tick<e.cutAt)return false;boolean dark=e.tick<=e.cutAt+3;e.cutAt=0;e.watchedFor=0;if(dark)return true;}
+        var watching=new ArrayList<ServerPlayer>();
+        for(var r:readers(l,e.base))if(!asleep(r))for(var at:places)if(at!=null&&(inSight(r,e.base,at.add(0,.4,0))||inSight(r,e.base,at.add(0,1.4,0)))){watching.add(r);break;}
+        if(watching.isEmpty()){e.watchedFor=0;return true;}
+        if(++e.watchedFor>=WATCHED){for(var r:watching)blink(r);e.cutAt=e.tick+BLINK;}
+        return false;
+    }
+    private static boolean inSight(ServerPlayer r,BlockPos b,Vec3 at){return HouseWatchers.sees(r,at.add(b.getX(),b.getY(),b.getZ()));}
+    @Nullable private static Vec3 of(@Nullable LiteraryActor a,BlockPos b){return a==null?null:rel(a.position(),b);}
+    /** Kelly as she is to be found when the dark lifts. */
+    private static void kelly(ServerLevel l,Evening e,int phase,Vec3 at,float yaw){
+        var k=actor(l,e.kelly);if(k==null){k=spawn(l,e.base,phase,at,yaw);if(k!=null)e.kelly=k.getUUID();}else{k.appearance(LiteraryActor.STRANGER,phase);place(k,e.base,at,yaw);}
+    }
     static void wakeAll(ServerLevel l,Evening e){for(var r:readers(l,e.base))wake(r);e.wakeAt=0;}
 
     // ------------------------------------------------------------------------------------------------ the fall
@@ -313,7 +340,7 @@ public final class PeopleLights {
 
     // ------------------------------------------------------------------------------------------------ the stages
     static void next(ServerLevel l,Evening e,int to){
-        e.stage=to;e.since=0;e.beat=0;stopWalking(e);
+        e.stage=to;e.since=0;e.beat=0;stopWalking(e);e.watchedFor=0;e.cutAt=0;
         var like=actor(l,e.likeness);if(like!=null)like.discard();e.likeness=null;
         var b=e.base;
         // Reached by a test's advance rather than through the dark: the house is finished here, as it would have been.
@@ -341,7 +368,7 @@ public final class PeopleLights {
                 if(k==null){k=spawn(l,b,KELLY_BED,at(PeopleLightsSite.BED),0);if(k!=null)e.kelly=k.getUUID();}else{k.appearance(LiteraryActor.STRANGER,KELLY_BED);place(k,b,at(PeopleLightsSite.BED),0);}
                 PeopleLightsSite.chair(l,b,PeopleLightsSite.BED_CHAIR,Direction.NORTH,true);PeopleLightsSite.chair(l,b,PeopleLightsSite.CHAIR_BY_SOFA,Direction.WEST,false);
                 each(l,e,r->{if(holding(r)!=0)release(r);});
-                sleepAll(l,e,BEDSIDE,DARK,()->{});e.afterWake=()->startRound(l,e);
+                sleepAll(l,e,BEDSIDE,DARK,()->kelly(l,e,KELLY_DRAG,ISLAND,180));e.afterWake=()->startRound(l,e);
             }
             case STAN_MORNING->{
                 PeopleLightsSite.clearStreaks(l,b);PeopleLightsSite.lights(l,b,true);PeopleLightsSite.check(l,b,false);
@@ -387,12 +414,10 @@ public final class PeopleLights {
                 for(var r:readers(l,b))if(holding(r)!=0)release(r);
                 // 0.4.823: they wake in the kitchen by the side door, and go out after her.
                 sleepAll(l,e,BY_SIDE_DOOR,DARK,()->{PeopleLightsSite.lights(l,b,true);PeopleLightsSite.clearStreaks(l,b);PeopleLightsSite.truck(l,b,true);PeopleLightsSite.window(l,b,false);PeopleLightsSite.check(l,b,true);
-                    PeopleLightsSite.chair(l,b,PeopleLightsSite.BED_CHAIR,Direction.NORTH,false);PeopleLightsSite.chair(l,b,PeopleLightsSite.CHAIR_BY_SOFA,Direction.WEST,false);});
-                e.afterWake=()->{
-                    var kk=actor(l,e.kelly);if(kk==null){kk=spawn(l,b,KELLY_CHAIR,at(PeopleLightsSite.SIDE_DOOR),Direction.EAST.toYRot());if(kk!=null)e.kelly=kk.getUUID();}else{kk.appearance(LiteraryActor.STRANGER,KELLY_CHAIR);place(kk,b,v(5.5,0,-16.5),Direction.EAST.toYRot());}
-                    var st=spawn(l,b,STAN,at(PeopleLightsSite.APRON).add(1,0,0),180);if(st!=null)e.stan=st.getUUID();
-                    note(l,e,PeopleLightsTexts.N_NOT_COUNTRY);stopWalking(e);
-                };
+                    PeopleLightsSite.chair(l,b,PeopleLightsSite.BED_CHAIR,Direction.NORTH,false);PeopleLightsSite.chair(l,b,PeopleLightsSite.CHAIR_BY_SOFA,Direction.WEST,false);
+                    kelly(l,e,KELLY_CHAIR,v(5.5,0,-16.5),Direction.EAST.toYRot());
+                    var st=spawn(l,b,STAN,at(PeopleLightsSite.APRON).add(1,0,0),180);if(st!=null)e.stan=st.getUUID();});
+                e.afterWake=()->{note(l,e,PeopleLightsTexts.N_NOT_COUNTRY);stopWalking(e);};
             }
             default->{}
         }
@@ -473,7 +498,7 @@ public final class PeopleLights {
     static void firstDay(ServerLevel l,Evening e,@Nullable LiteraryActor k){
         var b=e.base;if(e.wakeAt>0||k==null)return;var m=mark(l,e);
         switch(e.beat){
-            case 0,1->{if(e.since>=BEAT)startPull(l,e,k);}
+            case 0,1->{if(e.since>=BEAT&&unseen(l,e,of(k,b),PULL_FROM,at(PeopleLightsSite.CHAIR_BY_SOFA)))startPull(l,e,k);}
             case 2->{
                 var before=k.position();
                 if(!e.routeDone){if(follow(l,e,k,HOUSEHOLD,.11))e.routeDone=true;wheelSound(l,e,k,before);
@@ -482,15 +507,15 @@ public final class PeopleLights {
                 if(m!=null){boolean atDesk=rel(m.position(),b).distanceTo(at(PeopleLightsSite.DESK_CHAIR))<1.5;var like=actor(l,e.likeness);
                     if(atDesk&&like==null){like=spawn(l,b,LIKENESS,at(LADDER_TOP),Direction.WEST.toYRot());if(like!=null)e.likeness=like.getUUID();}
                     if(!atDesk&&like!=null){like.discard();e.likeness=null;}}
-                if(e.since>=FIRST_PULL_AFTER)startPull(l,e,k);
+                if(e.since>=FIRST_PULL_AFTER&&unseen(l,e,of(k,b),PULL_FROM,at(PeopleLightsSite.CHAIR_BY_SOFA)))startPull(l,e,k);
             }
             case 3->{
-                if(e.since%40==0)l.playSound(null,k.getX(),k.getY(),k.getZ(),PeopleLightsRegistry.PULLING.get(),SoundSource.NEUTRAL,.7F,1F);
+                if(e.since%40==0&&(e.path.isEmpty()||e.pathAt<e.path.size()))l.playSound(null,k.getX(),k.getY(),k.getZ(),PeopleLightsRegistry.PULLING.get(),SoundSource.NEUTRAL,.7F,1F);
                 if(e.tick<e.stopUntil){if(m!=null)SceneFootpaths.face(k,m.position(),180);}
                 else{boolean there=follow(l,e,k,FIRST_PULL,.035);
                     if(m!=null&&PeopleLightsSite.groundFloor(rel(m.position(),b))&&m.position().distanceTo(k.position())<3&&!own(m).getBoolean("WentDownForTheFirstPull")){
                         e.stopUntil=e.tick+40;say(l,e,"Kelly",PeopleLightsTexts.K_DIDNT_WAKE);flag(m,"WentDownForTheFirstPull");}
-                    if(there||e.since>=BEAT)endPull(l,e,k);}
+                    if((there||e.since>=BEAT)&&unseen(l,e,of(k,b),COUCH,at(PeopleLightsSite.CHAIR_BY_SOFA)))endPull(l,e,k);}
             }
             case 4->{if(e.runnerRolled||e.since>=RUNNER_WAIT){e.beat=5;e.since=0;stopWalking(e);}}
             case 5->{
@@ -506,7 +531,7 @@ public final class PeopleLights {
     /** Her wheels stop in the foyer; something else starts. */
     static void startPull(ServerLevel l,Evening e,LiteraryActor k){
         var like=actor(l,e.likeness);if(like!=null)like.discard();e.likeness=null;
-        k.appearance(LiteraryActor.STRANGER,KELLY_DRAG);place(k,e.base,v(.5,0,-9.5),180);stopWalking(e);
+        k.appearance(LiteraryActor.STRANGER,KELLY_DRAG);place(k,e.base,PULL_FROM,180);stopWalking(e);
         // Her chair is left standing by the couch, where it can be seen from the rail.
         PeopleLightsSite.chair(l,e.base,PeopleLightsSite.CHAIR_BY_SOFA,Direction.WEST,true);
         note(l,e,PeopleLightsTexts.N_WHEELS_STOP);e.pulled=true;e.beat=3;e.since=0;e.stopUntil=0;
@@ -524,13 +549,11 @@ public final class PeopleLights {
     static void startRound(ServerLevel l,Evening e){
         var k=actor(l,e.kelly);if(k==null)return;
         k.appearance(LiteraryActor.STRANGER,KELLY_DRAG);place(k,e.base,ISLAND,180);stopWalking(e);
-        e.since=0;e.laps=0;e.roundOver=false;e.streaksSaid=false;e.bitten.clear();e.followed.clear();e.faceUntil=0;e.faceWho=null;
+        e.since=0;e.laps=0;e.streaksSaid=false;e.bitten.clear();e.followed.clear();e.faceUntil=0;e.faceWho=null;
         var m=mark(l,e);e.markWoke=m==null?null:m.position();
     }
     static void firstNight(ServerLevel l,Evening e,@Nullable LiteraryActor k){
         var b=e.base;if(e.wakeAt>0||k==null)return;
-        // 0.4.823: the night ends in the dark, like every other night; the blood is gone and the lights on by the time they wake.
-        if(e.roundOver){if(e.since>=100){sleepAll(l,e,BEDSIDE,DARK,()->{PeopleLightsSite.clearStreaks(l,b);PeopleLightsSite.lights(l,b,true);});e.afterWake=()->next(l,e,STAN_MORNING);}return;}
         if(e.since%40==0)l.playSound(null,k.getX(),k.getY(),k.getZ(),PeopleLightsRegistry.PULLING.get(),SoundSource.NEUTRAL,.7F,1F);
         if(e.tick<e.faceUntil&&e.faceWho!=null){var w=l.getServer().getPlayerList().getPlayer(e.faceWho);if(w!=null)SceneFootpaths.face(k,w.position(),180);}
         else if(follow(l,e,k,PeopleLightsSite.ROUND,.035)){e.laps++;stopWalking(e);}
@@ -539,8 +562,10 @@ public final class PeopleLights {
         if(bleeding)for(var at:PeopleLightsSite.STREAKS)if(PeopleLightsSite.streakStage(l,b,at)==-1&&rel(k.position(),b).distanceTo(at(at))<1.2){PeopleLightsSite.streak(l,b,at,0);if(!e.streaksSaid){e.streaksSaid=true;note(l,e,PeopleLightsTexts.N_STREAKS);}}
         for(var r:readers(l,b))if(r.position().distanceTo(k.position())<4){int n=e.followed.merge(r.getUUID(),1,Integer::sum);if(n>=200&&!own(r).getBoolean("FollowedHer"))flag(r,"FollowedHer");}
         if(e.since>=ROUND_LENGTH){
-            e.roundOver=true;e.since=0;stopWalking(e);k.appearance(LiteraryActor.STRANGER,KELLY_BED);place(k,b,at(PeopleLightsSite.BED),0);
-            var m=mark(l,e);if(m!=null&&e.markWoke!=null&&rel(m.position(),b).distanceTo(BEDSIDE)<2&&m.position().distanceTo(e.markWoke)<1)flag(m,"LayThere");
+            stopWalking(e);var m=mark(l,e);if(m!=null&&e.markWoke!=null&&rel(m.position(),b).distanceTo(BEDSIDE)<2&&m.position().distanceTo(e.markWoke)<1)flag(m,"LayThere");
+            // 0.4.823: the night ends in the dark, like every other night; the blood is gone and the lights on by the time they wake. 0.4.826: and she is back in bed by then.
+            // She was in it from one tick to the next, five seconds before the dark came.
+            sleepAll(l,e,BEDSIDE,DARK,()->{kelly(l,e,KELLY_BED,at(PeopleLightsSite.BED),0);PeopleLightsSite.clearStreaks(l,b);PeopleLightsSite.lights(l,b,true);});e.afterWake=()->next(l,e,STAN_MORNING);
         }
     }
     /** Touched during the round, she bites: one heart, never the last one; then she turns her head to the kitchen. */
@@ -551,21 +576,24 @@ public final class PeopleLights {
         switch(e.beat){
             case 0->{
                 // Turn three comes on its own, two seconds after the second; left standing, Stan says his side of all three.
-                if(e.porchTurn==2&&e.tick>=e.stanAt+40)porchEnd(l,e,k);
-                else if(e.porchTurn<2&&e.since>=BEAT){if(e.porchTurn==0)say(l,e,"Stan",PeopleLightsTexts.S_OFFER);porchEnd(l,e,k);}
+                if(e.porchTurn==2&&e.tick>=e.stanAt+40){if(unseen(l,e,of(k,b),AT_DOOR))porchEnd(l,e,k);}
+                else if(e.porchTurn<2&&e.since>=BEAT&&unseen(l,e,of(k,b),AT_DOOR)){if(e.porchTurn==0)say(l,e,"Stan",PeopleLightsTexts.S_OFFER);porchEnd(l,e,k);}
             }
             case 1->{
                 boolean kiss=m!=null&&k!=null&&m.position().distanceTo(k.position())<1.5;
                 if(kiss||e.since>=BEAT){
                     sound(l,b,v(14,PeopleLightsSite.YARD,0),PeopleLightsRegistry.CRASH.get(),1.2F);sound(l,b,v(14,PeopleLightsSite.YARD,0),PeopleLightsRegistry.DEER.get(),1.2F);
                     deer(l,e,false);if(kiss)note(m,PeopleLightsTexts.N_KISS);
-                    if(k!=null)place(k,b,v(.5,0,-7.5),0);
                     e.kissAt=e.tick;e.beat=2;e.since=0;stopWalking(e);
                 }
             }
             case 2->{
-                // Stan waves him in and goes to his truck; then breakfast, Kelly pouring coffee.
-                if(s!=null){boolean there=follow(l,e,s,List.of(v(4.5,0,-1.5),v(9.5,PeopleLightsSite.YARD,-3.5)),.12);if(there||e.since>200){s.discard();e.stan=null;stopWalking(e);}else return;}
+                // Her chair, pushed back inside.
+                if(k!=null&&e.tick<=e.kissAt+PUSHED_BACK)place(k,b,AT_DOOR.add(0,0,-2D*(e.tick-e.kissAt)/PUSHED_BACK),0);
+                // Stan waves him in and goes to his truck; then breakfast, Kelly pouring coffee. 0.4.826: he drives off, and she is at the table, once nobody is looking at either of them.
+                boolean there=s==null||follow(l,e,s,List.of(v(4.5,0,-1.5),v(9.5,PeopleLightsSite.YARD,-3.5)),.12)||e.since>200;
+                if(!there||!unseen(l,e,of(s,b),of(k,b),at(PeopleLightsSite.CAR_AT),at(PeopleLightsSite.CAR_AT.south(2)),at(PeopleLightsSite.KELLY_PLACE)))return;
+                if(s!=null)s.discard();e.stan=null;stopWalking(e);
                 PeopleLightsSite.truck(l,b,false);PeopleLightsSite.door(l,b,0,0,-4,Blocks.SPRUCE_DOOR,Direction.SOUTH,false);
                 if(k!=null){k.appearance(LiteraryActor.STRANGER,KELLY_CHAIR);seat(k,b,PeopleLightsSite.KELLY_PLACE,Direction.SOUTH);}
                 say(l,e,"Kelly",PeopleLightsTexts.K_FATHER);
@@ -583,7 +611,7 @@ public final class PeopleLights {
     static void porchEnd(ServerLevel l,Evening e,@Nullable LiteraryActor k){
         var b=e.base;say(l,e,"Stan",PeopleLightsTexts.S_WHY_CALL);say(l,e,"Stan",PeopleLightsTexts.S_PANTYHOSE);
         PeopleLightsSite.door(l,b,0,0,-4,Blocks.SPRUCE_DOOR,Direction.SOUTH,true);
-        if(k!=null){k.appearance(LiteraryActor.STRANGER,KELLY_CHAIR);place(k,b,v(.5,0,-5.5),0);}
+        if(k!=null){k.appearance(LiteraryActor.STRANGER,KELLY_CHAIR);place(k,b,AT_DOOR,0);}
         PeopleLightsSite.chair(l,b,PeopleLightsSite.BED_CHAIR,Direction.NORTH,false);
         e.porchTurn=3;e.beat=1;e.since=0;
     }
@@ -627,7 +655,7 @@ public final class PeopleLights {
         else if(like!=null){like.discard();e.likeness=null;}
         if(!e.hipSaid&&e.since>=SHOWER_WAIT){e.hipSaid=true;note(l,e,PeopleLightsTexts.N_HIP);}
         if(e.since==CHAIR_CUE&&m!=null&&!own(m).getBoolean("SatInHerChair"))cue(m,PeopleLightsTexts.C_SPARE_CHAIR);
-        if(e.since>=LONG_WAIT||e.hauledAt>0&&e.tick>=e.hauledAt+200)lateLunch(l,e);
+        if((e.since>=LONG_WAIT||e.hauledAt>0&&e.tick>=e.hauledAt+200)&&unseen(l,e,of(k,b),COUCH))lateLunch(l,e);
     }
     /** Just one more night. */
     static void lateLunch(ServerLevel l,Evening e){
@@ -673,7 +701,8 @@ public final class PeopleLights {
                 if(look(m).dot(target.subtract(eye).normalize())>.9){e.lookedUp=true;e.lookedUpAt=e.tick;flag(m,"LookedUp");showOther(l,e);}
             }
             if(e.lookedUp&&!e.lookedUpDone&&e.tick>=e.lookedUpAt+LOOKED_UP_SHOWN){e.lookedUpDone=true;showOther(l,e);}
-            if(e.since>=LONG_WAIT||e.lookedUp&&e.tick>=e.lookedUpAt+400)bedtime(l,e);
+            // 0.4.826: once she is back beside him. She was fetched to the couch from wherever she had wheeled off to.
+            if((e.since>=LONG_WAIT||e.lookedUp&&e.tick>=e.lookedUpAt+400)&&(e.trip==0||e.since>=2*LONG_WAIT&&unseen(l,e,of(k,b),COUCH)))bedtime(l,e);
         }
         else if(e.beat==0&&e.since>=LONG_WAIT)bedtime(l,e);
         else if(e.beat==0&&e.since==COUCH_CUE&&m!=null)cue(m,PeopleLightsTexts.C_COUCH);
@@ -822,7 +851,7 @@ public final class PeopleLights {
     /** To bed on the mattress, the left side: the night, and the morning after it. */
     static void bed(ServerLevel l,Evening e){
         note(l,e,PeopleLightsTexts.N_TOWNHOUSE);note(l,e,PeopleLightsTexts.N_NO_EXCUSE);
-        sleepAll(l,e,v(.5,PeopleLightsSite.LOFT,-14.5),DARK,()->{});e.afterWake=()->next(l,e,MORNING_AFTER);
+        sleepAll(l,e,v(.5,PeopleLightsSite.LOFT,-14.5),DARK,()->kelly(l,e,KELLY_FLOOR,at(PeopleLightsSite.FELL),0));e.afterWake=()->next(l,e,MORNING_AFTER);
     }
     /** The other stands at the loft rail, sent afresh to each reader: whether Mark is sent her is decided when she appears. */
     static void showOther(ServerLevel l,Evening e){
@@ -835,12 +864,12 @@ public final class PeopleLights {
         var s=actor(l,e.stan);
         if(s==null&&!e.stanThere){
             if(e.since%60==30)sound(l,b,at(PeopleLightsSite.FELL),PeopleLightsRegistry.SQUIRREL.get(),.5F);
-            if(e.since>=STAN_COMES){PeopleLightsSite.door(l,b,0,0,-4,Blocks.SPRUCE_DOOR,Direction.SOUTH,true);s=spawn(l,b,STAN,v(.5,0,-3.5),180);if(s!=null){e.stan=s.getUUID();e.stanAt=e.tick;}}
+            if(e.since>=STAN_COMES&&unseen(l,e,v(.5,0,-3.5))){PeopleLightsSite.door(l,b,0,0,-4,Blocks.SPRUCE_DOOR,Direction.SOUTH,true);s=spawn(l,b,STAN,v(.5,0,-3.5),180);if(s!=null){e.stan=s.getUUID();e.stanAt=e.tick;}}
             return;
         }
         if(s!=null&&!e.stanThere){
             boolean there=follow(l,e,s,List.of(v(.5,0,-5.5),v(-.5,0,-7.5)),.12);
-            if(!there&&e.tick-e.stanAt>200){place(s,b,v(-.5,0,-7.5),0);there=true;}
+            if(!there&&e.tick-e.stanAt>200&&unseen(l,e,of(s,b),v(-.5,0,-7.5))){place(s,b,v(-.5,0,-7.5),0);there=true;}
             if(there){e.stanThere=true;e.stanAt=e.tick;stopWalking(e);PeopleLightsSite.door(l,b,0,0,-4,Blocks.SPRUCE_DOOR,Direction.SOUTH,false);
                 if(k!=null)SceneFootpaths.face(s,k.position(),180);
                 note(l,e,PeopleLightsTexts.N_STAN_WORKS);
@@ -849,7 +878,8 @@ public final class PeopleLights {
         }
         if(e.stanThere&&e.tick-e.stanAt==100){
             note(l,e,PeopleLightsTexts.N_WHY_UP_THERE);note(l,e,PeopleLightsTexts.N_FINISHED);
-            sleepAll(l,e,v(.5,0,-6.5),DARK,()->{clearActors(l,b);e.kelly=null;e.stan=null;PeopleLightsSite.finish(l,b);PeopleLightsSite.lights(l,b,true);});
+            sleepAll(l,e,v(.5,0,-6.5),DARK,()->{clearActors(l,b);e.kelly=null;e.stan=null;PeopleLightsSite.finish(l,b);PeopleLightsSite.lights(l,b,true);
+                kelly(l,e,KELLY_CHAIR,COUCH,Direction.WEST.toYRot());PeopleLightsSite.chair(l,b,PeopleLightsSite.CHAIR_BY_SOFA,Direction.WEST,false);PeopleLightsSite.chair(l,b,PeopleLightsSite.BED_CHAIR,Direction.NORTH,false);});
             e.afterWake=()->next(l,e,FIRST_DAY);
         }
     }
