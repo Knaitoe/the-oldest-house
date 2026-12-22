@@ -139,7 +139,7 @@ public final class NovelVignettes {
         trackPhotoStore(p,e.getPos(),own);
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
-        if(e.getServer().getTickCount()%20==0){var origin=HouseSavedData.get(e.getServer()).houseOrigin();var level=e.getServer().getLevel(HouseDimensions.INTERIOR);if(origin!=null&&level!=null&&LabyrinthData.get(e.getServer()).builtVersion()>=21){for(var b:SceneInstances.bases(e.getServer(),LabyrinthPlace.WHALE))if(Chunks.column(level,b))MailPlaqueBlock.repair(level,b);}}
+        if(e.getServer().getTickCount()%20==0){var origin=HouseSavedData.get(e.getServer()).houseOrigin();var level=e.getServer().getLevel(HouseDimensions.INTERIOR);if(origin!=null&&level!=null&&LabyrinthData.get(e.getServer()).builtVersion()>=21){for(var b:SceneInstances.bases(e.getServer(),LabyrinthPlace.WHALE))if(Chunks.column(level,b.offset(4,0,-8)))MailPlaqueBlock.repair(level,b);}}
         var server=e.getServer();BlockPos origin=HouseSavedData.get(server).houseOrigin();if(origin==null){clearAll();return;}
         Set<UUID> small=new HashSet<>();
         for(ServerPlayer p:server.getPlayerList().getPlayers()){

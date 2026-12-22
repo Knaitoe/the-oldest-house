@@ -267,8 +267,9 @@ public final class DeliveryPassage {
     public static void idle(MinecraftServer server){
         var origin=HouseSavedData.get(server).houseOrigin();if(origin==null)return;
         var data=LabyrinthData.get(server);if(!LabyrinthBuilder.isPlaceReady(data,PLACE))return;
-        var b=LabyrinthPlaces.base(origin,PLACE);var l=server.getLevel(NovelRooms.dimension(PLACE));if(b==null||l==null||!Chunks.here(l,b))return;
+        var b=LabyrinthPlaces.base(origin,PLACE);var l=server.getLevel(NovelRooms.dimension(PLACE));if(b==null||l==null)return;
         var room=PLACE.room();var box=new AABB(b.getX()+room.minX(),b.getY()+room.minY(),b.getZ()+room.minZ(),b.getX()+room.maxX()+1,b.getY()+room.maxY()+1,b.getZ()+room.maxZ()+2);
+        if(!Chunks.all(l,box))return; // the whole of it: the cages stand three chunks in from the door
         settle(l,b);
         // The clock on the wall is going: a tick each second, quiet, heard only in the room.
         var clock=b.offset(-2,1,ROOM_FAR);

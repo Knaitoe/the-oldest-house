@@ -52,7 +52,7 @@ public final class Nightclub {
     private static void lights(ServerLevel l,BlockPos b,boolean fresh){
         var d=LabyrinthData.get(l.getServer());var state=d.state(STATE);String key="Lights_"+b.asLong();if(!fresh&&state.getBoolean(key))return;
         if(!fresh){
-            if(!Chunks.column(l,b.offset(-14,7,-39))||!Chunks.column(l,b.offset(14,7,-12))||!l.getBlockState(b.offset(MIXER)).is(NightclubRegistry.BLOCK.get()))return;
+            if(!Chunks.all(l,bounds(b))||!l.getBlockState(b.offset(MIXER)).is(NightclubRegistry.BLOCK.get()))return;
             if(l.players().stream().anyMatch(p->p.isAlive()&&!p.isSpectator()&&bounds(b).contains(p.position())))return;
         }
         int colour=0;
