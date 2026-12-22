@@ -156,4 +156,46 @@ public final class EndingKeepsakeTests {
             });
         }catch(RuntimeException e){NativeTestPlayers.remove(p);NativeTestPlayers.remove(other);throw e;}
     }
+
+    /** 0.4.826: a light somebody hung there is not the beam's to put out. The beam lights the next open cell back from it, and only that
+     *  one goes dark after. */
+    @GameTest(template="empty",timeoutTicks=100)
+    public static void aLightThatWasThereBeforeTheBeamIsThereAfterIt(GameTestHelper h){
+        var p=NativeTestPlayers.survival(h,"silver_guest");var l=h.getLevel();floor(h,10);
+        try{
+            var wall=h.absolutePos(new BlockPos(4,2,8));l.setBlock(wall,Blocks.STONE.defaultBlockState(),3);var hung=wall.north();
+            l.setBlock(hung,Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL,9),3);
+            at(h,p,4.5,1.5);p.lookAt(EntityAnchorArgument.Anchor.EYES,Vec3.atCenterOf(wall));
+            p.setItemInHand(InteractionHand.MAIN_HAND,EndingKeepsakes.own(p,Kind.SILVER));p.startUsingItem(InteractionHand.MAIN_HAND);
+            EndingKeepsakeRegistry.SILVER.get().onUseTick(l,p,p.getUseItem(),72000);p.stopUsingItem();
+            java.util.function.Supplier<java.util.List<BlockPos>> bright=()->{var out=new java.util.ArrayList<BlockPos>();for(var at:BlockPos.betweenClosed(wall.offset(-1,-1,-3),wall.offset(1,1,-1)))if(l.getBlockState(at).is(Blocks.LIGHT)&&l.getBlockState(at).getValue(net.minecraft.world.level.block.LightBlock.LEVEL)==15)out.add(at.immutable());return out;};
+            var lit=bright.get();
+            h.runAfterDelay(PocketSilver.LIGHT_TICKS+4,()->{
+                NativeTestPlayers.remove(p);var s=l.getBlockState(hung);
+                h.assertTrue(s.is(Blocks.LIGHT)&&s.getValue(net.minecraft.world.level.block.LightBlock.LEVEL)==9,"the light hung there is there still, as it was: "+s);
+                h.assertTrue(lit.size()==1&&!lit.get(0).equals(hung)&&bright.get().isEmpty(),"the beam's own light was beside it, and has gone: "+lit+" then "+bright.get());h.succeed();
+            });
+        }catch(RuntimeException e){NativeTestPlayers.remove(p);throw e;}
+    }
+    private static NativeTestChunks noon;
+    /** 0.4.826: a keeper who is gone from there before the beam's light is out: it goes as soon as that ground is there again. */
+    @GameTest(template="empty",batch="silver_left",timeoutTicks=3000)
+    public static void theBeamsLightIsNotLeftBehindInGroundThatWasLetGoOf(GameTestHelper h){
+        var p=NativeTestPlayers.survival(h,"silver_leaver");var l=h.getLevel();var home=p.position();
+        var wall=new BlockPos(h.absolutePos(BlockPos.ZERO).getX()+900,200,h.absolutePos(BlockPos.ZERO).getZ()+900);BlockPos[] lit={null};noon=new NativeTestChunks();
+        h.startSequence().thenExecute(()->noon.hold(l,new AABB(wall).inflate(2)))
+            .thenWaitUntil(()->h.assertTrue(noon.ready(),"the far ground is there"))
+            .thenExecute(()->{l.setBlock(wall,Blocks.STONE.defaultBlockState(),3);p.moveTo(wall.getX()+.5,wall.getY()-1,wall.getZ()-5.5,0,0);p.lookAt(EntityAnchorArgument.Anchor.EYES,Vec3.atCenterOf(wall));
+                p.setItemInHand(InteractionHand.MAIN_HAND,EndingKeepsakes.own(p,Kind.SILVER));p.startUsingItem(InteractionHand.MAIN_HAND);EndingKeepsakeRegistry.SILVER.get().onUseTick(l,p,p.getUseItem(),72000);
+                for(var at:BlockPos.betweenClosed(wall.offset(-1,-1,-3),wall.offset(1,1,-1)))if(l.getBlockState(at).is(Blocks.LIGHT))lit[0]=at.immutable();
+                h.assertTrue(lit[0]!=null&&PocketSilver.lit(l,lit[0]),"the beam rests there");p.moveTo(home);NativeTestPlayers.remove(p);noon.close();})
+            .thenWaitUntil(()->{java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);h.assertTrue(!io.github.knaitoe.theoldesthouse.house.Chunks.here(l,wall),"that ground is let go of");})
+            .thenIdle(PocketSilver.LIGHT_TICKS+4)
+            .thenExecute(()->{noon=new NativeTestChunks();noon.hold(l,new AABB(wall).inflate(2));})
+            .thenWaitUntil(()->h.assertTrue(noon.ready(),"and is there again"))
+            .thenIdle(3).thenExecute(()->{var s=l.getBlockState(lit[0]);l.setBlock(lit[0],Blocks.AIR.defaultBlockState(),3);l.setBlock(wall,Blocks.AIR.defaultBlockState(),3);
+                h.assertTrue(s.isAir(),"nothing of the beam is left in it: "+s);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="silver_left") public static void silverLeftDone(net.minecraft.server.level.ServerLevel l){if(noon!=null){noon.close();noon=null;}}
 }
