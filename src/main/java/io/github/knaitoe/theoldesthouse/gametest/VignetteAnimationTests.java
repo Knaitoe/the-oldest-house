@@ -634,29 +634,37 @@ public final class VignetteAnimationTests {
     }
     @AfterBatch(batch="literary_costume_land") public static void costumeLandDone(ServerLevel l){close();}
 
-    @GameTest(template="empty",batch="literary_costume_ribbon",timeoutTicks=760)
+    @GameTest(template="empty",batch="literary_costume_ribbon",timeoutTicks=960)
     public static void hankCallsTheNumbersGivesTheRibbonAndTheLightsGoOut(GameTestHelper h){
         var f=fixture(h);var place=LabyrinthPlace.COSTUME_NIGHT;var p=f.player("costume_ribbon",place);var peer=f.player("costume_crowd",place);var b=f.base(place);
         f.at(p,place,2.5,0,-15);f.at(peer,place,-2.5,0,-8);var tina=CostumeNight.ENTRANTS.getFirst();final int[] start={0};
         h.onEachTick(()->{lookUp(p);lookUp(peer);});
-        h.runAfterDelay(10,()->{var hank=CostumeNight.cast(f.out,CostumeNight.HANK);h.assertTrue(hank!=null,"Hank is on the stage");
+        // 0.4.826: the beach is brought in without stopping the server, a part of it at a time, so the night starts here once all twelve are on it.
+        SceneReady.when(h,()->CostumeNight.EVERYONE.stream().filter(who->CostumeNight.cast(f.out,who)==null).map(who->who.name()+" is not on the beach yet").findFirst().orElse(null),2,200,()->{
+        final UUID number=LiteraryVignettes.shared(f.data(),place).getUUID("CastTina");
+        costumeState(f,w->{w.putUUID("CastTina",UUID.randomUUID());w.putInt("Party",CostumeNight.FIRST_CALL-3);});
+        h.runAfterDelay(5,()->{var early=LiteraryVignettes.shared(f.data(),place);
+            h.assertTrue(early.getInt("Party")>CostumeNight.FIRST_CALL&&!early.contains("Called")&&early.getInt("Calls")==0,"Hank calls nobody whose part of the beach has not come in yet, and keeps their number for the next call: "+early);
+            costumeState(f,w->w.putUUID("CastTina",number));
+            var hank=CostumeNight.cast(f.out,CostumeNight.HANK);h.assertTrue(hank!=null,"Hank is on the stage");
             f.at(p,place,-2.5,0,-23.5);LiteraryVignettes.talk(p,hank);LiteraryVignettes.talk(p,hank);
             h.assertTrue(f.own(p,place).getInt("Talk_Hank")==2&&f.own(p,place).getBoolean("HankStory0503"),"spoken to twice, Hank tells how the contest began");
             CostumeNight.use(p,CostumePropBlock.Kind.APPLE_TUB,b.offset(CostumeNight.APPLES));CostumeNight.use(p,CostumePropBlock.Kind.APPLE_TUB,b.offset(CostumeNight.APPLES));
             CostumeNight.use(p,CostumePropBlock.Kind.CANDY_BOWL,b.offset(CostumeNight.CANDY));CostumeNight.use(p,CostumePropBlock.Kind.CANDY_BOWL,b.offset(CostumeNight.CANDY));
             h.assertTrue(p.getInventory().countItem(Items.APPLE)==1&&p.getInventory().countItem(Items.COOKIE)==1,"one apple from the tub and one sweet from the bowl, however often the reader tries");
             f.at(p,place,2.5,0,-15);costumeState(f,w->w.putInt("Party",CostumeNight.FIRST_CALL-1));});
-        h.runAfterDelay(110,()->{var w=LiteraryVignettes.shared(f.data(),place);var a=CostumeNight.cast(f.out,tina);
+        h.runAfterDelay(105,()->{var w=LiteraryVignettes.shared(f.data(),place);var a=CostumeNight.cast(f.out,tina);
             h.assertTrue(w.getInt("Called")==0&&a.position().distanceTo(Vec3.atLowerCornerOf(b).add(CostumeNight.STAGE_FRONT))<1.5&&a.gesture()==4,"number one is called up and shows off at the front of the stage: "+a.position());});
-        h.runAfterDelay(290,()->{var a=CostumeNight.cast(f.out,tina);var night=LiteraryVignettes.shared(f.data(),place);
+        h.runAfterDelay(285,()->{var a=CostumeNight.cast(f.out,tina);var night=LiteraryVignettes.shared(f.data(),place);
             h.assertTrue(!(night.contains("Called")&&night.getInt("Called")==0)&&a.position().distanceTo(tina.home(b))<.6,"then she goes back to her place (Hank may already be calling number two): "+a.position()+" home "+tina.home(b));
             costumeState(f,w->w.putInt("Party",CostumeNight.RIBBON-1));start[0]=1;});
-        h.runAfterDelay(540,()->{h.assertTrue(!LiteraryVignettes.shared(f.data(),place).getBoolean("LightsOut")&&p.getHealth()==20&&peer.getHealth()==20,"through the ribbon the bulbs stay on and nobody is hurt");});
-        h.runAfterDelay(590,()->{var w=LiteraryVignettes.shared(f.data(),place);
+        h.runAfterDelay(535,()->{h.assertTrue(!LiteraryVignettes.shared(f.data(),place).getBoolean("LightsOut")&&p.getHealth()==20&&peer.getHealth()==20,"through the ribbon the bulbs stay on and nobody is hurt");});
+        h.runAfterDelay(585,()->{var w=LiteraryVignettes.shared(f.data(),place);
             h.assertTrue(w.getBoolean("LightsOut"),"nobody comes up for the ribbon, and the lights go out");
             h.assertTrue(CostumeNight.bulbs().stream().allMatch(rel->!f.out.getBlockState(b.offset(rel)).getValue(CostumePropBlock.LIT))&&!f.out.getBlockState(b.offset(CostumeNight.RADIO)).getValue(CostumePropBlock.LIT),"every bulb and the radio go dark");
             for(var who:CostumeNight.ENTRANTS)h.assertTrue(CostumeNight.cast(f.out,who).gesture()==CostumeNight.CRAWL,"every entrant drops to all fours for the crawl: "+who.name());
             h.assertTrue(CostumeNight.cast(f.out,CostumeNight.HANK).gesture()==0,"Hank stays on his feet");h.succeed();});
+        });
     }
     @AfterBatch(batch="literary_costume_ribbon") public static void costumeRibbonDone(ServerLevel l){close();}
 

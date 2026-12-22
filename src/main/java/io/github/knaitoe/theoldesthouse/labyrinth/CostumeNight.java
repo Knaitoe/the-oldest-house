@@ -192,7 +192,10 @@ public final class CostumeNight {
         var hank=cast(l,w,HANK);
         if(!w.contains("Called")){
             if(w.contains("RibbonAt")||party<FIRST_CALL||(party-FIRST_CALL)%CALL_EVERY!=0)return;
-            int n=w.getInt("Calls");var who=ENTRANTS.get(n%ENTRANTS.size());w.putInt("Calls",n+1);w.putInt("Called",n%ENTRANTS.size());w.putInt("CallLeg",1);w.putInt("CallTicks",0);
+            int n=w.getInt("Calls");var who=ENTRANTS.get(n%ENTRANTS.size());
+            // 0.4.826: their part of the beach may still be coming in. Nobody is called who is not there to come up, and their number waits.
+            if(cast(l,w,who)==null)return;
+            w.putInt("Calls",n+1);w.putInt("Called",n%ENTRANTS.size());w.putInt("CallLeg",1);w.putInt("CallTicks",0);
             if(hank!=null)announce(l,hank,"Number "+who.number()+"! "+who.name()+"! Come on up and show us!",readers);return;
         }
         var who=ENTRANTS.get(w.getInt("Called"));var a=cast(l,w,who);if(a==null||w.getBoolean("LightsOut")){w.remove("Called");return;}
