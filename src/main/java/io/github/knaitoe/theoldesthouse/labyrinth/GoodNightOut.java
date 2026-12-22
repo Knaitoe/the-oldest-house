@@ -45,7 +45,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * The evening runs in phases, kept in the club's one shared record and moved on only while a reader is in the club; with nobody there it
  * waits, and after two minutes empty everything is put back.
  * <ol>
- * <li>The social (70 to 120 seconds): Daniel and Ruth dance badly and happily, then sit and drink; the bartender closes up; the guests
+ * <li>The social (forty seconds from when a reader joins in, or two minutes if nobody does): Daniel and Ruth dance badly and happily, then
+ * sit and drink; the bartender closes up; the guests
  * collect their coats and go. A reader can sit, have a drink, dance with Ruth, talk, look round, or go.</li>
  * <li>The turn (45 seconds): he sweats and takes his jacket off; he hears the bartender count the till from across the room; he catches
  * a falling glass; his shoulders and fingers and jaw start to move on their own; he takes Ruth to dance again, the music gets louder,
@@ -74,8 +75,10 @@ public final class GoodNightOut {
     public static final int SOCIAL=1,PRODROME=2,TRANSFORM=3,EUPHORIA=4,RAMPAGE=5,BREACH=6,AFTER=7;
     public static final int SOCIAL_MAX=2400,PRODROME_LEN=900,TRANSFORM_LEN=640,EUPHORIA_LEN=500,RAMPAGE_MIN=2400,RAMPAGE_MAX=3600;
     public static final int RESET=2400;
-    /** December 15: once a reader has joined in, the social runs this long and no longer, so the turn is not kept waiting. */
+    /** December 15: once a reader has joined in, the social runs this long from then and no longer, so the turn is not kept waiting. */
     public static final int SOCIAL_ENGAGED=800;
+    /** 0.4.826: how long at most the turn waits for somebody to answer what they have been asked. */
+    public static final int TALK_HOLD=600;
     /** A dance with Ruth, in ticks. */
     public static final int DANCE_LEN=300;
     /** The music's phrase, in ticks: every speaker still whole starts it again at each one. */
@@ -321,8 +324,20 @@ public final class GoodNightOut {
             sound(group,bar.position().add(0,1.5,0),SoundEvents.BELL_BLOCK,.8F,1.3F);bar.say(GoodNightTexts.BAR,GoodNightTexts.B_BELL);line(group,b,GoodNightPeople.rel(bar,b),GoodNightTexts.BAR,GoodNightTexts.B_BELL);}}
         if(c==760&&d!=null){danielLine(group,b,rel(d,b),d,GoodNightTexts.D_TOAST,SpeechRhythm.MAX);sound(group,d.position().add(0,1.6,0),GoodNightRegistry.LAUGH.get(),.9F,1F);}
         if(c==800)leave(t,GoodNightPeople.GUEST2);
-        if(c>=SOCIAL_MAX||t.getBoolean("Engaged")&&c>=SOCIAL_ENGAGED)next(t,PRODROME);
+        int turns=turnsAt(t);if(c>=turns&&!(c<turns+TALK_HOLD&&asked(l,b,group,d)))next(t,PRODROME);
     }
+    /** 0.4.826: a reader has joined in, and the evening begins to run out from there. It used to be counted from when the doors opened, so
+     *  that whoever looked round the room first had their first word to Ruth cut off by the turn. */
+    static void joined(CompoundTag t){if(!t.getBoolean("Engaged")){t.putBoolean("Engaged",true);t.putInt("EngagedAt",t.getInt("Clock"));}}
+    /** When the social is over, by its own clock. */
+    static int turnsAt(CompoundTag t){return t.getBoolean("Engaged")?t.getInt("EngagedAt")+SOCIAL_ENGAGED:SOCIAL_MAX;}
+    /** Whether Ruth, Daniel or the bartender is waiting for what a reader beside them will say. */
+    private static boolean asked(ServerLevel l,BlockPos b,List<ServerPlayer> group,@Nullable DanielEntity d){
+        for(var q:group)if(q.isAlive()&&(Talk.waiting(q,TALK_RUTH)&&beside(q,GoodNightPeople.find(l,b,GoodNightPeople.RUTH))||Talk.waiting(q,TALK_DANIEL)&&beside(q,d)
+            ||Talk.waiting(q,TALK_BAR)&&beside(q,GoodNightPeople.find(l,b,GoodNightPeople.BARMAN))))return true;
+        return false;
+    }
+    private static boolean beside(ServerPlayer q,@Nullable net.minecraft.world.entity.Entity who){return who!=null&&who.isAlive()&&who.level()==q.level()&&who.distanceTo(q)<=TALK_REACH;}
     /** Daniel and Ruth through the evening and the turn, the bartender at the bar, the guests: where each is and what each does. */
     static void evening(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,@Nullable DanielEntity d,int c){
         int phase=t.getInt("Phase");
@@ -733,7 +748,7 @@ public final class GoodNightOut {
             ruthReply(p,id.equals(next)?GoodNightTexts.R_TURN:GoodNightTexts.R_BOOKED);return;
         }
         if(!current.isEmpty()&&left>0){
-            if(left>SOCIAL_ENGAGED-t.getInt("Clock")){
+            if(left>turnsAt(t)-t.getInt("Clock")){
                 ruthReply(p,GoodNightTexts.R_LATE);return;
             }
             t.putString("DanceNext",id);ruthReply(p,GoodNightTexts.R_TURN);
@@ -749,7 +764,7 @@ public final class GoodNightOut {
         if(a.phase()==GoodNightPeople.RUTH){
             if(phase<=PRODROME&&GoodNightPeople.state(t,GoodNightPeople.RUTH)==GoodNightPeople.EVENING){
                 if(phase==PRODROME){say(p,GoodNightTexts.RUTH,GoodNightTexts.R_WORRY);return;}
-                Talk.begin(p,TALK_RUTH,GoodNightTexts.RUTH,a);Talk.line(p,GoodNightTexts.RUTH,GoodNightTexts.R_HELLO);own.putBoolean("Talked",true);familiar(t,p);t.putBoolean("Engaged",true);world(p.server,t);
+                Talk.begin(p,TALK_RUTH,GoodNightTexts.RUTH,a);Talk.line(p,GoodNightTexts.RUTH,GoodNightTexts.R_HELLO);own.putBoolean("Talked",true);familiar(t,p);joined(t);world(p.server,t);
                 String round=run(t);
                 Talk.ask(p,Talk.reply(GoodNightTexts.R_DANCE,q->{Talk.close(q);if(still(q,round,a))requestDance(q);}),
                     Talk.reply(GoodNightTexts.R_LONG,q->{Talk.close(q);if(still(q,round,a))say(q,GoodNightTexts.RUTH,GoodNightTexts.R_YEARS);}),Talk.act(GoodNightTexts.R_NIGHT,Talk::close));
@@ -801,8 +816,8 @@ public final class GoodNightOut {
     /** Whether a reply made in conversation still holds: the same evening, not yet turned, the one spoken to alive and in reach. */
     static boolean still(ServerPlayer q,String round,net.minecraft.world.entity.Entity who){
         var t=world(q.server);
-        boolean ok=q.isAlive()&&base(q)!=null&&round.equals(t.getString("Run"))&&!round.isEmpty()&&t.getInt("Phase")<PRODROME&&who.isAlive()&&who.level()==q.level()&&who.distanceTo(q)<=TALK_REACH;
-        if(!ok)cue(q,GoodNightTexts.TOO_LATE);return ok;
+        boolean there=beside(q,who),ok=q.isAlive()&&base(q)!=null&&round.equals(t.getString("Run"))&&!round.isEmpty()&&t.getInt("Phase")<PRODROME&&there;
+        if(!ok)cue(q,there?GoodNightTexts.BUSY:GoodNightTexts.TOO_LATE);return ok;
     }
     /** A drink ordered at the bar: poured, and put on Daniel's tab. */
     static Talk.Reply order(String round,net.minecraft.world.entity.Entity bar,String asked,String what){
@@ -821,7 +836,7 @@ public final class GoodNightOut {
         s.set(DataComponents.POTION_CONTENTS,new net.minecraft.world.item.alchemy.PotionContents(java.util.Optional.empty(),java.util.Optional.of(colour(what)),effects));
         s.set(DataComponents.LORE,new net.minecraft.world.item.component.ItemLore(GoodNightTexts.about(what).stream().map(x->(Component)Component.literal(x).withStyle(net.minecraft.ChatFormatting.GRAY)).toList()));
         if(!p.getInventory().add(s))p.drop(s,false);var own=own(p);own.putBoolean("Drank",true);own.putBoolean("OnDaniel",true);if(what.equals(GoodNightTexts.GREY_WOLF))own.putBoolean("Wolf",true);
-        save(p,own);edit(p.server,t->{t.putBoolean("Engaged",true);familiar(t,p);});
+        save(p,own);edit(p.server,t->{joined(t);familiar(t,p);});
     }
     static void familiar(CompoundTag t,ServerPlayer p){var list=t.getList("Familiar",Tag.TAG_STRING);for(int i=0;i<list.size();i++)if(list.getString(i).equals(p.getStringUUID()))return;list.add(StringTag.valueOf(p.getStringUUID()));t.put("Familiar",list);}
     public static boolean familiar(CompoundTag t,UUID p){var list=t.getList("Familiar",Tag.TAG_STRING);for(int i=0;i<list.size();i++)if(list.getString(i).equals(p.toString()))return true;return false;}
@@ -838,7 +853,7 @@ public final class GoodNightOut {
         if(d.form()!=DanielEntity.HUMAN)return;
         if(phase==PRODROME){danielReply(p,d,GoodNightTexts.D_HOT);return;}
         d.speaks(GoodNightTexts.D_HELLO,SpeechRhythm.MAX);Talk.begin(p,TALK_DANIEL,GoodNightTexts.DANIEL);Talk.line(p,GoodNightTexts.DANIEL,GoodNightTexts.D_HELLO);
-        var own=own(p);own.putBoolean("Talked",true);save(p,own);edit(p.server,w->{w.putBoolean("Engaged",true);familiar(w,p);});
+        var own=own(p);own.putBoolean("Talked",true);save(p,own);edit(p.server,w->{joined(w);familiar(w,p);});
         String round=run(t);
         Talk.ask(p,Talk.reply(GoodNightTexts.D_WHAT,q->{Talk.close(q);if(still(q,round,d))danielReply(q,d,GoodNightTexts.D_NOTHING);}),
             Talk.reply(GoodNightTexts.D_DRINK,q->{Talk.close(q);if(!still(q,round,d))return;danielReply(q,d,GoodNightTexts.D_BOUGHT);if(own(q).getBoolean("OnDaniel")){say(q,GoodNightTexts.BAR,GoodNightTexts.B_HAD);return;}drink(q,GoodNightTexts.GREY_WOLF);}),

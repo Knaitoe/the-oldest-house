@@ -716,7 +716,7 @@ public final class GoodNightOutTests {
             .thenExecute(()->{
                 var ruth=person(f,GoodNightPeople.RUTH);put(f,ruth,.5,-16);
                 stand(p[0],.5,-14);stand(p[1],1.5,-14.5);stand(p[2],-.5,-14.5);
-                GoodNightOut.edit(f.in.getServer(),t->t.putInt("Clock",GoodNightOut.SOCIAL_ENGAGED-GoodNightOut.DANCE_LEN));
+                GoodNightOut.edit(f.in.getServer(),t->{t.putBoolean("Engaged",true);t.putInt("EngagedAt",0);t.putInt("Clock",GoodNightOut.SOCIAL_ENGAGED-GoodNightOut.DANCE_LEN);});
                 askForDance(p[0],ruth);expires[0]=world(f).getInt("DanceUntil");
                 askForDance(p[1],ruth);askForDance(p[2],ruth);
                 h.assertTrue(world(f).getString("DanceNext").equals(p[1].getStringUUID())&&said(p[2]).contains(GoodNightTexts.R_BOOKED),"one waiting place, no double promise");
@@ -740,7 +740,7 @@ public final class GoodNightOutTests {
             .thenExecute(()->{
                 var ruth=person(f,GoodNightPeople.RUTH);put(f,ruth,.5,-16);
                 stand(p[0],.5,-14);stand(p[1],1.5,-14.5);
-                GoodNightOut.edit(f.in.getServer(),t->t.putInt("Clock",GoodNightOut.SOCIAL_ENGAGED-GoodNightOut.DANCE_LEN+1));
+                GoodNightOut.edit(f.in.getServer(),t->{t.putBoolean("Engaged",true);t.putInt("EngagedAt",0);t.putInt("Clock",GoodNightOut.SOCIAL_ENGAGED-GoodNightOut.DANCE_LEN+1);});
                 askForDance(p[0],ruth);askForDance(p[1],ruth);
                 h.assertTrue(said(p[1]).contains(GoodNightTexts.R_LATE)&&world(f).getString("DanceNext").isEmpty(),"an honest answer when the next turn cannot start");
                 h.assertTrue(world(f).getString("DancingWith").equals(p[0].getStringUUID())&&!f.own(p[1],P).getBoolean("Danced"),"first partner keeps the dance");
@@ -1231,5 +1231,39 @@ public final class GoodNightOutTests {
             .thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"good_night_back_again",id[0]);f.players.add(p[0]);})
             .thenIdle(80).thenExecute(()->{var t=world(f);h.assertTrue(t.contains("Base")&&t.getInt("Phase")==GoodNightOut.SOCIAL&&daniel(f)!=null,"the evening begins for them: base "+t.contains("Base")+", phase "+t.getInt("Phase")+", Daniel "+(daniel(f)!=null));
                 h.assertTrue(f.own(p[0],P).getString("Run").equals(t.getString("Run")),"and it is theirs");}));
+    }
+
+    /** The evening turns forty seconds after somebody joins in, whenever that is: a reader who looks round first, and then goes up to
+     *  Ruth, still has their answer and their dance. */
+    @AfterBatch(batch="good_night_joined_late") public static void joinedLateDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_joined_late",timeoutTicks=2000)
+    public static void theTurnIsCountedFromWhenSomebodyJoinsIn(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var server=f.in.getServer();
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_joined_late",P)).thenIdle(10)
+            .thenExecute(()->{GoodNightOut.edit(server,t->t.putInt("Clock",900));var ruth=person(f,GoodNightPeople.RUTH);put(f,ruth,.5,-16);stand(p[0],.5,-14);p[0].setInvulnerable(true);LiteraryVignettes.talk(p[0],ruth);
+                h.assertTrue(Talk.waiting(p[0],GoodNightOut.TALK_RUTH),"Ruth waits for what they will say");})
+            .thenIdle(2).thenExecute(()->{Talk.choose(p[0],GoodNightTexts.R_DANCE);var t=world(f);
+                h.assertTrue(t.getInt("Phase")==GoodNightOut.SOCIAL&&t.getString("DancingWith").equals(p[0].getStringUUID()),"the first word to Ruth does not end the evening: phase "+t.getInt("Phase")+", dancing with them "+t.getString("DancingWith").equals(p[0].getStringUUID()));
+                GoodNightOut.edit(server,w->w.putInt("Clock",900+GoodNightOut.SOCIAL_ENGAGED-20));})
+            .thenIdle(10).thenExecute(()->h.assertTrue(world(f).getInt("Phase")==GoodNightOut.SOCIAL,"not yet: clock "+world(f).getInt("Clock")))
+            .thenIdle(16).thenExecute(()->h.assertTrue(world(f).getInt("Phase")==GoodNightOut.PRODROME,"and forty seconds after, it turns: clock "+world(f).getInt("Clock"))));
+    }
+
+    /** A question already asked is answered before the evening turns; one left hanging does not hold the evening up for good. */
+    @AfterBatch(batch="good_night_open_talk") public static void openTalkDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_open_talk",timeoutTicks=2000)
+    public static void anOpenTalkIsNotCutOffByTheTurn(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var server=f.in.getServer();
+        Runnable ask=()->{var ruth=person(f,GoodNightPeople.RUTH);put(f,ruth,.5,-16);stand(p[0],.5,-14);LiteraryVignettes.talk(p[0],ruth);h.assertTrue(Talk.waiting(p[0],GoodNightOut.TALK_RUTH),"Ruth waits for what they will say");said(p[0]);};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_open_talk",P)).thenIdle(10)
+            .thenExecute(()->{p[0].setInvulnerable(true);GoodNightOut.edit(server,t->{t.putBoolean("Engaged",true);t.putInt("EngagedAt",0);t.putInt("Clock",GoodNightOut.SOCIAL_ENGAGED-5);});ask.run();})
+            .thenIdle(20).thenExecute(()->{Talk.choose(p[0],GoodNightTexts.R_LONG);var heard=said(p[0]);
+                h.assertTrue(heard.contains(GoodNightTexts.R_YEARS)&&world(f).getInt("Phase")==GoodNightOut.SOCIAL,"she answers what she was asked: phase "+world(f).getInt("Phase")+", heard "+heard);})
+            .thenIdle(3).thenExecute(()->h.assertTrue(world(f).getInt("Phase")==GoodNightOut.PRODROME,"and then it turns"))
+            // Another, and nothing said back to her.
+            .thenExecute(()->{GoodNightOut.edit(server,t->{t.putInt("Phase",GoodNightOut.SOCIAL);t.putInt("Clock",GoodNightOut.SOCIAL_ENGAGED+GoodNightOut.TALK_HOLD-8);});ask.run();})
+            .thenIdle(4).thenExecute(()->h.assertTrue(world(f).getInt("Phase")==GoodNightOut.SOCIAL,"held for them: phase "+world(f).getInt("Phase")))
+            .thenIdle(12).thenExecute(()->{h.assertTrue(world(f).getInt("Phase")==GoodNightOut.PRODROME,"but not for good: clock "+world(f).getInt("Clock"));
+                Talk.choose(p[0],GoodNightTexts.R_LONG);var heard=said(p[0]);h.assertTrue(!heard.contains(GoodNightTexts.TOO_LATE)&&heard.contains(GoodNightTexts.BUSY),"with Ruth there in front of them, nobody says she is not: "+heard);}));
     }
 }

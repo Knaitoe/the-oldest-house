@@ -252,7 +252,8 @@ cast and together sweeps have a Good Night Out case.
 - The dead say nothing. Each guest has a few lines of their own before the turn, and only fear after it.
 - The club put back has its coats on the hook again and no jacket left on the floor. The jacket he carried when he is killed stays
   where he lies. A reader can lay it over him, or give it to Ruth to do it.
-- Once a reader has joined in, the social runs forty seconds, with the bell behind the bar and his toast in the middle of it.
+- Once a reader has joined in, the social runs forty seconds from then, and a little longer while Ruth, Daniel or the bartender is waiting
+  for their answer. The bell behind the bar and his toast come thirty-five seconds into the evening.
 - A second reader told to wait for a dance with Ruth gets the next one. A dance has its steps and a word from her partway.
 - The bookings by the doors, the chalked menu, the coats in the alcove and the glasses can be looked at.
 - Plainer lines: no colors in the receipt, the Grey Wolf's making or the bitter.
