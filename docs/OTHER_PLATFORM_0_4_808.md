@@ -66,7 +66,8 @@ It is dealt from return depth 16. It is a Witness source of the survival kind: p
 
 - The station, the train and the timetable are shared.
 - The first reader comes down onto the near platform and the second onto the far platform; after that they alternate. A reader who
-  started on the far platform crosses to the near one.
+  started on the far platform crosses to the near one. One who gets down off it before the train comes and climbs the ladder to the near
+  platform has crossed nothing: their exit is over the line then, as it is for a reader who came down on the near side (0.4.826).
 - While anyone stands on the far platform, there is no figure. The other reader is the one standing across the line.
 - A reader can hold any open door of the train by using it. It stays open, whatever the timetable says, while they stay within reach of
   it. A shut door has no handle on that side, and a locked end door stays locked.

@@ -151,14 +151,15 @@ public final class OtherPlatformTests {
             h.assertTrue(platform==1&&track==1,"turn "+turn+": one far door onto the platform and one onto the track");}
     }
 
-    /** Out of a door onto the track: two hearts, never the last. */
+    /** Out of a door of the train onto the track: two hearts, never the last. */
     @GameTest(template="empty",batch="platform_fall",timeoutTicks=3000)
     public static void aFallToTheTrackCostsTwoHeartsNeverTheLast(GameTestHelper h){
         var f=fixture(h);ServerPlayer[] p={null};
-        built(h,f,s->s.thenExecute(()->{p[0]=f.player("platform_fall",P);p[0].setHealth(20);}).thenIdle(3)
-            .thenExecute(()->stand(p[0],15.5,PlatformSite.TRACK,-11.5)).thenIdle(3)
-            .thenExecute(()->{h.assertTrue(p[0].getHealth()==16&&f.own(p[0],P).getInt("Falls")==1,"two hearts: "+p[0].getHealth());stand(p[0],.5,0,-3);p[0].setHealth(3);}).thenIdle(3)
-            .thenExecute(()->stand(p[0],15.5,PlatformSite.TRACK,-11.5)).thenIdle(3)
+        built(h,f,s->trainIn(h,f,s.thenExecute(()->{p[0]=f.player("platform_fall",P);p[0].setHealth(20);}))
+            .thenExecute(()->stand(p[0],14.5,0,PlatformSite.TRAIN_FAR+1.5)).thenIdle(3)
+            .thenExecute(()->stand(p[0],14.5,PlatformSite.TRACK,-11.5)).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(p[0].getHealth()==16&&f.own(p[0],P).getInt("Falls")==1,"two hearts: "+p[0].getHealth());stand(p[0],14.5,0,PlatformSite.TRAIN_FAR+1.5);p[0].setHealth(3);}).thenIdle(3)
+            .thenExecute(()->stand(p[0],14.5,PlatformSite.TRACK,-11.5)).thenIdle(3)
             .thenExecute(()->h.assertTrue(p[0].getHealth()==1&&p[0].isAlive()&&f.own(p[0],P).getInt("Falls")==2,"never the last: "+p[0].getHealth())));
     }
 
@@ -485,6 +486,8 @@ public final class OtherPlatformTests {
 
     @AfterBatch(batch="platform_next_evening") public static void done23(ServerLevel l){close();}
     @AfterBatch(batch="platform_logged_off") public static void done24(ServerLevel l){close();}
+    @AfterBatch(batch="platform_no_train") public static void done25(ServerLevel l){close();}
+    @AfterBatch(batch="platform_toes_over") public static void done26(ServerLevel l){close();}
 
     /** What a reader has been shown since the last look, chat and action bar; the held-back packets let out first. */
     private static List<String> shown(ServerPlayer p){p.connection.resumeFlushing();return NativeTestPlayers.messages(p);}
@@ -517,5 +520,34 @@ public final class OtherPlatformTests {
                 .thenExecute(()->{h.assertTrue(LiteraryVignettes.inside(p[0],P),"back where they were, inside it");stand(p[0],.5,0,-3);})
                 .thenWaitUntil(()->{h.assertTrue(world(f).contains("Base"),"the station goes on round the reader who came back");h.assertTrue(OtherPlatform.figure(f.level(P),f.base(P))!=null,"somebody across the line again");});
             return trainIn(h,f,q);});
+    }
+
+    /**
+     * 0.4.826. With no train in, the line is only the line: a reader who gets down off the far platform and walks round to the ladder has not
+     * been on the train, stepped out of a door or crossed, and is not hurt or told that they have. When it is in they cross by it, from there.
+     */
+    @GameTest(template="empty",batch="platform_no_train",timeoutTicks=3000)
+    public static void crossingTheLineBeforeTheTrainIsNotGoingThroughIt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};BlockPos[] d={null};
+        double[][] way={{8.5,0,-11.5},{8.5,0,-9.8},{8.5,PlatformSite.TRACK,-8.5},{11.5,PlatformSite.TRACK,-8.5},{14.5,PlatformSite.TRACK,-8.5},{17.5,PlatformSite.TRACK,-8.5},{20.5,PlatformSite.TRACK,-7.5},{22.5,PlatformSite.TRACK,-6.6},{22.5,0,-4.5}};
+        built(h,f,s->{var q=s.thenExecute(()->{p[0]=f.player("platform_no_train_near",P);p[1]=f.player("platform_no_train",P);h.assertTrue(f.own(p[1],P).getBoolean("Far"),"brought down onto the far platform");
+                p[1].setHealth(20);OtherPlatform.edit(f.in.getServer(),t->t.putInt("Wait",-100000));shown(p[1]);});
+            for(var at:way)q=q.thenExecute(()->stand(p[1],at[0],at[1],at[2])).thenIdle(3);
+            return trainIn(h,f,q.thenExecute(()->{var own=f.own(p[1],P);var heard=shown(p[1]);h.assertTrue(PlatformSite.side(rel(p[1]))==PlatformSite.NEAR&&!OtherPlatform.in(world(f)),"up the ladder onto the near platform, no train in");
+                h.assertTrue(!own.getBoolean("Ready")&&own.getInt("Falls")==0&&p[1].getHealth()==20&&!heard.contains(PlatformTexts.FELL),
+                    "no train they came through, no door they stepped out of: ending \""+own.getString("Outcome")+"\", "+own.getInt("Falls")+" falls, health "+p[1].getHealth()+", told "+heard);}))
+                .thenExecute(()->{var turn=OtherPlatform.TIMETABLE[OtherPlatform.turn(world(f))];d[0]=PlatformSite.farDoor(turn.platformCar(),turn.platformSide());stand(p[1],d[0].getX()+.5,0,PlatformSite.TRAIN_FAR+1.5);}).thenIdle(3)
+                .thenExecute(()->stand(p[1],d[0].getX()+.5,0,PlatformSite.FAR_Z1+.5)).thenIdle(3)
+                .thenExecute(()->{var own=f.own(p[1],P);h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(OtherPlatform.LONG)&&OtherPlatform.account(own).equals(PlatformSite.ENDING),"through the train to the far platform, their account by the exit there: \""+own.getString("Outcome")+"\"");});});
+    }
+
+    /** 0.4.826. A reader on the near platform with their toes over the edge, before the train, is on the platform: it stands across from them still, and holds no door of a train that is not there. */
+    @GameTest(template="empty",batch="platform_toes_over",timeoutTicks=3000)
+    public static void toesOverTheEdgeAreNotAboard(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("platform_toes",P);OtherPlatform.edit(f.in.getServer(),t->t.putInt("Wait",-100000));stand(p[0],6.5,0,-5.3);})
+            .thenWaitUntil(()->h.assertTrue(OtherPlatform.figure(f.level(P),f.base(P))!=null,"the figure is there")).thenIdle(OtherPlatform.OFFER+10)
+            .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getInt("TrainTicks")==0&&!own.getBoolean("Offered")&&world(f).getString("HeldFor").isEmpty(),"held a door open over an empty line");
+                var r=OtherPlatform.figure(f.level(P),f.base(P)).position().subtract(Vec3.atLowerCornerOf(f.base(P)));h.assertTrue(Math.abs(r.x-6.5)<.1&&r.z<PlatformSite.FAR_Z1+1,"across the line, where they stand: "+r);}));
     }
 }
