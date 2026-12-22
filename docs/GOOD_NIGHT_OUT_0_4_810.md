@@ -102,8 +102,9 @@ of their own, once nobody inside still wants that one.
 ## The account (`GoodNightTexts.account`)
 
 The club, the bar closing, and Daniel dancing badly with his wife; a drink, if they had one; dancing with Ruth, or talking to them; what
-he said before the change and that they saw all of it; the room broken and the music stopping one speaker at a time; its stopping for
-someone as if it knew them; the receipt, if they read it; and their ending, with Ruth's line about his coat if they heard it.
+he said before the change, if they heard it, and that they saw all of it, if they did; what they saw it break, and the speakers they
+heard it silence; its stopping for someone as if it knew them; the receipt, if they opened it; that it was killed, if they saw that; and
+their ending, with Ruth's line about his coat if they heard it.
 
 ## Daniel (`DanielEntity`, `DanielModel`, `GoodNightBeast`)
 

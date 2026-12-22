@@ -296,7 +296,9 @@ public final class GoodNightOutTests {
                 h.assertTrue(ClubBlock.is(at(f,ClubSite.HIS_CHAIR),ClubBlock.Kind.CHAIR)&&ClubBlock.stage(at(f,ClubSite.HIS_CHAIR))==1,"over the back of his chair");
                 stand(p[0],1.5,-8);h.assertTrue(hand(p[0],ClubSite.HIS_CHAIR),"a hand on it");
                 h.assertTrue(holds(p[0],GoodNightOut::isCoat),"the jacket: "+world(f).getString("Coat")+" "+p[0].getInventory().items);h.assertTrue(holds(p[0],st->GoodNightOut.isCoat(st)&&st.is(GoodNightRegistry.JACKET.get())),"his own jacket, not a leather tunic");h.assertTrue(holds(p[0],st->st.is(Items.WRITTEN_BOOK)&&text(st).contains("Booked us a table for Saturday")),"the receipt");
-                h.assertTrue(f.own(p[0],P).getBoolean("Read")&&world(f).getString("Coat").equals("taken"),"read, and taken");
+                h.assertTrue(!f.own(p[0],P).getBoolean("Read")&&world(f).getString("Coat").equals("taken"),"taken, and what is in it not yet read");
+                var inv=p[0].getInventory();for(int i=0;i<inv.items.size();i++)if(inv.items.get(i).is(Items.WRITTEN_BOOK)){var book=inv.items.get(i);inv.items.set(i,inv.items.get(0));inv.items.set(0,book);break;}inv.selected=0;
+                p[0].gameMode.useItem(p[0],p[0].serverLevel(),p[0].getMainHandItem(),InteractionHand.MAIN_HAND);h.assertTrue(f.own(p[0],P).getBoolean("Read"),"read, once it is opened");
                 h.assertTrue(ClubBlock.stage(at(f,ClubSite.HIS_CHAIR))==0,"the chair bare");}));
     }
 
@@ -1394,5 +1396,72 @@ public final class GoodNightOutTests {
             .thenExecuteFor(260,watch)
             .thenExecute(()->{h.assertTrue(through.isEmpty(),"they go round what is in the way; they went "+through);
                 for(int who:new int[]{A,B,R}){var a=person(f,who);h.assertTrue(a.gesture()==GoodNightPeople.SIT&&where.apply(a).distanceTo(Vec3.atBottomCenterOf(chairs.get(who)))<.3,"and sit down in their own: "+who+" at "+where.apply(a)+" gesture "+a.gesture());}}));
+    }
+
+    /** An account holds only what its reader saw and heard: no speakers smashed that were still playing, no years nobody told them, no
+     *  receipt they never opened. Each is in it once it is so. */
+    @AfterBatch(batch="good_night_heard_only") public static void heardOnlyDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_heard_only",timeoutTicks=3000)
+    public static void anAccountSaysOnlyWhatTheyWereToldAndShown(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var server=f.in.getServer();
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_heard_only",P)).thenIdle(10)
+            .thenExecute(()->{stand(p[0],1.5,-16);put(f,dan(f),1.5,-17.5);GoodNightOut.touchDaniel(p[0],dan(f));h.assertTrue(Talk.choose(p[0],GoodNightTexts.D_LEAVE),"a word with Daniel, and no more");
+                GoodNightOut.skipTo(server,GoodNightOut.PRODROME);GoodNightOut.edit(server,t->t.putInt("Clock",30));put(f,dan(f),1.5,-9.5);})
+            .thenWaitUntil(()->h.assertTrue(world(f).getString("Coat").equals("chair"),"his jacket over the chair"))
+            .thenExecute(()->{stand(p[0],1.5,-8);h.assertTrue(hand(p[0],ClubSite.HIS_CHAIR)&&holds(p[0],st->st.is(Items.WRITTEN_BOOK)),"the jacket taken, and the receipt in it not looked at");
+                stand(p[0],-6,-12);GoodNightOut.skipTo(server,GoodNightOut.EUPHORIA);GoodNightOut.edit(server,t->t.putInt("Clock",GoodNightBeast.BREATH_AT));})
+            .thenWaitUntil(()->h.assertTrue(f.own(p[0],P).getBoolean("SawRampage"),"a moment's sight of him"))
+            .thenExecute(()->stand(p[0],15.5,-1.5)).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(GoodNightOut.speakers(world(f))==ClubSite.SPEAKERS.length,"every speaker playing");var words=text(GoodNightTexts.account("good_night_heard_only",f.own(p[0],P)));
+                var wrong=new ArrayList<String>();for(var no:List.of("one speaker at a time","broke the tables","thirty-one years","a table for Saturday"))if(words.contains(no))wrong.add(no);
+                h.assertTrue(words.contains("it was not a man in the room")&&words.contains("I talked to them")&&wrong.isEmpty(),"nothing in it they did not see or hear; it says "+wrong+" in: "+words);
+                var inv=p[0].getInventory();for(int i=0;i<inv.items.size();i++)if(inv.items.get(i).is(Items.WRITTEN_BOOK)){var book=inv.items.get(i);inv.items.set(i,inv.items.get(0));inv.items.set(0,book);break;}inv.selected=0;
+                p[0].gameMode.useItem(p[0],p[0].serverLevel(),p[0].getMainHandItem(),InteractionHand.MAIN_HAND);
+                words=text(GoodNightTexts.account("good_night_heard_only",f.own(p[0],P)));h.assertTrue(words.contains("a table for Saturday"),"the receipt opened, what it says: "+words);
+                stand(p[0],-6,-12);GoodNightOut.edit(server,t->GoodNightBeast.smash(f.level(P),f.base(P),t,List.of(p[0]),ClubSite.SPEAKERS[0]));
+                words=text(GoodNightTexts.account("good_night_heard_only",f.own(p[0],P)));h.assertTrue(words.contains("one of the speakers")&&!words.contains("one speaker at a time"),"one of the speakers gone: "+words);
+                GoodNightOut.edit(server,t->{GoodNightBeast.smash(f.level(P),f.base(P),t,List.of(p[0]),ClubSite.SPEAKERS[1]);for(int[] at:new int[][]{{-3,-10},{-3,-7}})GoodNightBeast.smash(f.level(P),f.base(P),t,List.of(p[0]),ClubSite.group(new BlockPos(at[0],0,at[1])));});
+                words=text(GoodNightTexts.account("good_night_heard_only",f.own(p[0],P)));h.assertTrue(words.contains("It broke the tables and the speakers, and the music stopped one speaker at a time."),"and then more of them, and the tables in front of them: "+words);}));
+    }
+
+    /** What has happened in the room is told to those who can see it, not to somebody in the lobby or behind the kitchen wall. */
+    @AfterBatch(batch="good_night_warned") public static void warnedDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_warned",timeoutTicks=2000)
+    public static void onlyThoseWhoSeeHimAreToldWhatHeIs(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null,null};var server=f.in.getServer();
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_warned_hall",P);p[1]=f.player("good_night_warned_lobby",P);p[2]=f.player("good_night_warned_kitchen",P);}).thenIdle(10)
+            .thenExecute(()->{stand(p[0],-6,-12);stand(p[1],.5,-1.5);stand(p[2],10.5,-6.5);GoodNightOut.skipTo(server,GoodNightOut.EUPHORIA);GoodNightOut.edit(server,t->t.putInt("Clock",GoodNightBeast.ROAR_AT-6));})
+            .thenWaitUntil(()->h.assertTrue(daniel(f)!=null&&world(f).getInt("Clock")<GoodNightBeast.ROAR_AT,"he is there"))
+            .thenExecute(()->{put(f,dan(f),.5,-18);for(var q:p)said(q);})
+            .thenIdle(12).thenExecute(()->{var told=new ArrayList<Integer>();for(int i=0;i<3;i++)if(said(p[i]).contains(GoodNightTexts.WARNING))told.add(i);
+                h.assertTrue(told.equals(List.of(0)),"told to the one in the hall (0), not the one in the lobby (1) nor the one in the kitchen (2): "+told);}));
+    }
+
+    /** With the delivery dragged off the back door, the bartender does not go on saying that it is blocked. */
+    @AfterBatch(batch="good_night_back_clear") public static void backClearDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_back_clear",timeoutTicks=2000)
+    public static void theBartenderKnowsWhetherTheBackDoorIsClear(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        java.util.function.Supplier<String> asked=()->{var bar=person(f,GoodNightPeople.BARMAN);put(f,bar,-8,-14);stand(p[0],-7,-14);LiteraryVignettes.talk(p[0],bar);return String.join("\n",Talk.lines(p[0]));};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("good_night_back_clear",P)).thenIdle(10)
+            .thenExecute(()->GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.PRODROME)).thenIdle(2)
+            .thenExecute(()->{h.assertTrue(asked.get().contains(GoodNightTexts.B_BACK),"with the crates there, it is blocked");
+                stand(p[0],10.5,-6.5);h.assertTrue(hand(p[0],ClubSite.CRATES[0])&&hand(p[0],ClubSite.CRATES[1]),"the crates dragged aside");
+                var words=asked.get();h.assertTrue(!words.isEmpty()&&!words.contains("blocked"),"and then it is not: "+words);}));
+    }
+
+    /** A reader who watched somebody else kill him has it in their account, and his jacket if they laid it over him. */
+    @AfterBatch(batch="good_night_saw_it_die") public static void sawItDieDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_saw_it_die",timeoutTicks=3000)
+    public static void aReaderWhoSawItKilledSaysSo(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->rampage(h,f,s.thenExecute(()->{p[0]=f.player("good_night_killer",P);p[1]=f.player("good_night_onlooker",P);}).thenIdle(10))
+            .thenExecute(()->{for(var q:p)q.setInvulnerable(true);var d=dan(f);put(f,d,.5,-18);stand(p[0],.5,-16);stand(p[1],-4,-15);d.hurt(f.level(P).damageSources().playerAttack(p[0]),500);h.assertTrue(d.dead(),"killed by the first reader");})
+            .thenIdle(5).thenExecute(()->{p[1].setItemInHand(InteractionHand.MAIN_HAND,GoodNightOut.coat(world(f)));stand(p[1],.5,-16.5);GoodNightOut.touchDaniel(p[1],dan(f));h.assertTrue(world(f).getString("Coat").equals("over"),"his jacket laid over him by the second");
+                stand(p[0],16.5,-3);stand(p[1],16.5,-2);})
+            .thenIdle(3).thenExecute(()->{h.assertTrue(f.own(p[1],P).getString("Outcome").equals(GoodNightOut.GOT_OUT),"they got out: "+f.own(p[1],P).getString("Outcome"));
+                var words=text(GoodNightTexts.account("good_night_onlooker",f.own(p[1],P)));
+                h.assertTrue(words.contains("killed it")&&!words.contains("I killed it")&&!words.contains("We killed it")&&words.contains("His jacket was over him"),"and they say that somebody killed it: "+words);
+                words=text(GoodNightTexts.account("good_night_killer",f.own(p[0],P)));h.assertTrue(words.contains("I killed it")&&!words.contains("Somebody"),"and the one who did says so, once: "+words);}));
     }
 }

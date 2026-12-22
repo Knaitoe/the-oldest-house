@@ -58,6 +58,7 @@ public final class GoodNightBeast {
         l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.DARK_OAK_PLANKS.defaultBlockState()),at.x,at.y,at.z,24,.5,.5,.5,.18);
         GoodNightOut.sound(group,at,GoodNightRegistry.SMASH.get(),1.1F,.85F+l.random.nextFloat()*.3F);
         if(gr.kind()==ClubSite.Kind.SPEAKER){GoodNightOut.sound(group,at,GoodNightRegistry.SPEAKER.get(),1.2F,1F);GoodNightOut.speakerGone(t,group,g);}
+        if(gr.kind()==ClubSite.Kind.SPEAKER||gr.kind()==ClubSite.Kind.TABLE)GoodNightOut.broke(group,b,at,gr.kind()==ClubSite.Kind.SPEAKER);
         if(g==ClubSite.HIS_CHAIR_GROUP&&"chair".equals(t.getString("Coat"))){
             var drop=ClubSite.COAT_DROP;if(l.getBlockState(b.offset(drop)).isAir())l.setBlock(b.offset(drop),ClubBlock.of(ClubBlock.Kind.COAT,Direction.NORTH),3);
             t.putString("Coat","floor");t.putLong("CoatAt",drop.asLong());}
@@ -103,7 +104,7 @@ public final class GoodNightBeast {
             if(k==42)GoodNightOut.sound(group,at,GoodNightRegistry.BREATH.get(),1.2F,1.2F);
             return;}
         if(c<ROAR_AT){d.getNavigation().stop();d.act(DanielEntity.EXAMINE);return;}
-        if(c==ROAR_AT){d.act(DanielEntity.STAND);GoodNightOut.sound(group,d.position().add(0,2,0),GoodNightRegistry.ROAR.get(),2F,1F);for(var q:group)GoodNightOut.cue(q,GoodNightTexts.WARNING);return;}
+        if(c==ROAR_AT){d.act(DanielEntity.STAND);GoodNightOut.sound(group,d.position().add(0,2,0),GoodNightRegistry.ROAR.get(),2F,1F);for(var q:group)if(ClubSite.inHall(GoodNightOut.rel(q,b))&&q.hasLineOfSight(d))GoodNightOut.cue(q,GoodNightTexts.WARNING);return;}
         if(c<REACH_AT){d.getNavigation().stop();d.act(DanielEntity.DANCE_STEP);return;}
         if(!t.getBoolean("Reached")&&reach(l,b,t,group,d,c))return;
         if(t.contains("SurpriseAt")&&c-t.getInt("SurpriseAt")<STRENGTH_LEN){d.getNavigation().stop();d.setDeltaMovement(Vec3.ZERO);d.act(DanielEntity.STRENGTH);return;}

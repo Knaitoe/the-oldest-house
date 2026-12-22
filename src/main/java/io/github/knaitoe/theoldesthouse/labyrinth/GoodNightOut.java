@@ -111,6 +111,17 @@ public final class GoodNightOut {
     static AABB area(BlockPos b){return GoodNightPeople.area(b);}
     /** A line said in the room, heard by everyone within sixteen blocks of where it is said. */
     static void line(List<ServerPlayer> group,BlockPos b,Vec3 from,String speaker,String text){for(var q:group)if(q.position().distanceTo(at(b,from))<16)say(q,speaker,text);}
+    /** 0.4.826: something said there, kept by everyone who heard it, for their account. */
+    private static void kept(List<ServerPlayer> group,BlockPos b,Vec3 from,String key){for(var q:group)if(q.position().distanceTo(at(b,from))<16){var own=own(q);if(!own.getBoolean(key)){own.putBoolean(key,true);save(q,own);}}}
+    /** And something of the room broken: a table, by those who see it go; a speaker, by those who hear it stop. */
+    static void broke(List<ServerPlayer> group,BlockPos b,Vec3 at,boolean speaker){
+        for(var q:group){if(speaker?q.position().distanceTo(at)>=40:!inSight(q,b,at))continue;var own=own(q);String key=speaker?"Speakers":"Broke";own.putInt(key,own.getInt(key)+1);save(q,own);}
+    }
+    private static boolean inSight(ServerPlayer q,BlockPos b,Vec3 at){
+        if(!ClubSite.inHall(rel(q,b))||q.position().distanceTo(at)>=32)return false;
+        var hit=q.level().clip(new net.minecraft.world.level.ClipContext(q.getEyePosition(),at,net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,q));
+        return hit.getType()==net.minecraft.world.phys.HitResult.Type.MISS||hit.getLocation().distanceTo(at)<1.5;
+    }
     static void sound(List<ServerPlayer> group,Vec3 at,SoundEvent s,float volume,float pitch){for(var q:group)if(q.position().distanceTo(at)<40)heard(q,at,s,SoundSource.HOSTILE,volume,pitch);}
     static int[] groups(CompoundTag t){var a=t.getIntArray("Groups");if(a.length!=ClubSite.GROUPS.size()){var n=new int[ClubSite.GROUPS.size()];System.arraycopy(a,0,n,0,Math.min(a.length,n.length));a=n;}return a;}
     /** Whether a group is broken (or, for a crate, dragged aside). */
@@ -130,7 +141,7 @@ public final class GoodNightOut {
     }
     /** What a reader's own record holds of one evening. */
     private static final List<String> TONIGHT=List.of("OnDaniel","Drank","Wolf","Danced","Talked","Read","SawChange","SawRampage","SawBreach","SawDeath","SawReach","Recognized","SawRuthDie","SawBarDie","SawGuestDie",
-        "SavedRuth","SavedBar","RuthCoat","CoatOver","Fought","Together","FellIn","RuthLived","LastPhase","LeftAt","Missed");
+        "SavedRuth","SavedBar","RuthCoat","CoatOver","Fought","Together","FellIn","RuthLived","LastPhase","LeftAt","Missed","Years","Good","Back","ChangeSeen","Broke","Speakers");
     /**
      * 0.4.826: a reader and the evening they are in. Nothing they did or saw on another evening comes into this one with them: it used to,
      * so that they were refused their first drink, and had "got Ruth out" on a night they never touched her. An account they had not finished
@@ -176,6 +187,12 @@ public final class GoodNightOut {
         if(e.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND||!(e.getEntity() instanceof ServerPlayer p))return;var t=world(p.server);int held=GoodNightPeople.helping(t,p);if(held<0)return;
         if(e.getTarget() instanceof LiteraryActor a&&GoodNightPeople.is(a)&&a.phase()==held)return;
         if(GoodNightPeople.letGo(p)){e.setCanceled(true);e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);}}
+    /** 0.4.826: the receipt out of his jacket, opened. Taking the jacket is not reading it. */
+    @SubscribeEvent(priority=net.neoforged.bus.api.EventPriority.LOWEST) public static void opened(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem e){
+        var s=e.getItemStack();if(!(e.getEntity() instanceof ServerPlayer p)||!s.has(DataComponents.WRITTEN_BOOK_CONTENT)||!isClub(s))return;
+        var own=own(p);if(own.getBoolean("Read")||!s.get(DataComponents.CUSTOM_DATA).copyTag().getString(ROUND_TAG).equals(own.getString("Run")))return;
+        own.putBoolean("Read",true);save(p,own);
+    }
     public static void step(MinecraftServer s){
         var t=world(s);GoodNightPeople.weigh(s,t);if(!t.contains("Base"))return;var b=BlockPos.of(t.getLong("Base"));
         var l=s.getLevel(NovelRooms.dimension(PLACE));if(l==null)return;var group=group(s,b);
@@ -323,7 +340,7 @@ public final class GoodNightOut {
         // December 15: the middle of the evening. The bell rung behind the bar, and Daniel's toast to her and the room.
         if(c==700){var bar=GoodNightPeople.find(l,b,GoodNightPeople.BARMAN);if(bar!=null&&GoodNightPeople.state(t,GoodNightPeople.BARMAN)==GoodNightPeople.EVENING){
             sound(group,bar.position().add(0,1.5,0),SoundEvents.BELL_BLOCK,.8F,1.3F);bar.say(GoodNightTexts.BAR,GoodNightTexts.B_BELL);line(group,b,GoodNightPeople.rel(bar,b),GoodNightTexts.BAR,GoodNightTexts.B_BELL);}}
-        if(c==760&&d!=null){danielLine(group,b,rel(d,b),d,GoodNightTexts.D_TOAST,SpeechRhythm.MAX);sound(group,d.position().add(0,1.6,0),GoodNightRegistry.LAUGH.get(),.9F,1F);}
+        if(c==760&&d!=null){danielLine(group,b,rel(d,b),d,GoodNightTexts.D_TOAST,SpeechRhythm.MAX);kept(group,b,rel(d,b),"Years");sound(group,d.position().add(0,1.6,0),GoodNightRegistry.LAUGH.get(),.9F,1F);}
         if(c==800)leave(t,GoodNightPeople.GUEST2);
         int turns=turnsAt(t);if(c>=turns&&!(c<turns+TALK_HOLD&&asked(l,b,group,d)))next(t,PRODROME);
     }
@@ -473,9 +490,9 @@ public final class GoodNightOut {
         if(c==519&&!near(d,b,ClubSite.FLOOR_MID,1.35)&&t.getInt("FloorWait")<400){
             t.putInt("FloorWait",t.getInt("FloorWait")+1);t.putInt("Clock",518);return;
         }
-        if(c>=520&&c<=700&&(c-520)%60==0){var w=GoodNightTexts.GOOD[(c-520)/60];line(group,b,dr,w[0],w[1]);if(w[0].equals(GoodNightTexts.RUTH)&&ruth!=null)ruth.say(w[0],w[1]);danceLine(l,b,d,w);}
+        if(c>=520&&c<=700&&(c-520)%60==0){var w=GoodNightTexts.GOOD[(c-520)/60];line(group,b,dr,w[0],w[1]);if(w[0].equals(GoodNightTexts.RUTH)&&ruth!=null)ruth.say(w[0],w[1]);danceLine(l,b,d,w);if(c==640)kept(group,b,dr,"Good");}
         if(c>=760&&near(d,b,ClubSite.FLOOR_MID,2)){d.getNavigation().stop();d.act(DanielEntity.BACK);if(ruth!=null){ruth.gesture(GoodNightPeople.REACH);}}
-        if(c==820)danielLine(group,b,dr,d,GoodNightTexts.BACK,SpeechRhythm.MAX);
+        if(c==820){danielLine(group,b,dr,d,GoodNightTexts.BACK,SpeechRhythm.MAX);kept(group,b,dr,"Back");}
         if(c>=PRODROME_LEN){next(t,TRANSFORM);d.form(DanielEntity.CHANGING);d.act(DanielEntity.CHANGE);d.mask(true);sound(group,d.position().add(0,1,0),GoodNightRegistry.CHANGE.get(),1.4F,1F);}
     }
 
@@ -709,7 +726,7 @@ public final class GoodNightOut {
     static void takeCoat(ServerPlayer p,CompoundTag t,CompoundTag own,String cue){
         t.putString("Coat","taken");t.putString("CoatBy",p.getStringUUID());
         var coat=coat(t);if(!p.getInventory().add(coat))p.drop(coat,false);var receipt=club(GoodNightTexts.receipt(),t);if(!p.getInventory().add(receipt))p.drop(receipt,false);
-        own.putBoolean("Read",true);cue(p,cue);heard(p,p.position(),SoundEvents.ARMOR_EQUIP_LEATHER.value(),SoundSource.PLAYERS,.7F,.9F);
+        cue(p,cue);heard(p,p.position(),SoundEvents.ARMOR_EQUIP_LEATHER.value(),SoundSource.PLAYERS,.7F,.9F);
     }
     public static ItemStack coat(){
         var s=new ItemStack(GoodNightRegistry.JACKET.get());s.set(DataComponents.CUSTOM_NAME,Component.literal(GoodNightTexts.COAT_NAME).withStyle(x->x.withItalic(false)));
@@ -776,7 +793,7 @@ public final class GoodNightOut {
                 Talk.begin(p,TALK_RUTH,GoodNightTexts.RUTH,a);Talk.line(p,GoodNightTexts.RUTH,GoodNightTexts.R_HELLO);own.putBoolean("Talked",true);familiar(t,p);joined(t);world(p.server,t);
                 String round=run(t);
                 Talk.ask(p,Talk.reply(GoodNightTexts.R_DANCE,q->{Talk.close(q);if(still(q,round,a))requestDance(q);}),
-                    Talk.reply(GoodNightTexts.R_LONG,q->{Talk.close(q);if(still(q,round,a))say(q,GoodNightTexts.RUTH,GoodNightTexts.R_YEARS);}),Talk.act(GoodNightTexts.R_NIGHT,Talk::close));
+                    Talk.reply(GoodNightTexts.R_LONG,q->{Talk.close(q);if(!still(q,round,a))return;say(q,GoodNightTexts.RUTH,GoodNightTexts.R_YEARS);var told=own(q);told.putBoolean("Years",true);save(q,told);}),Talk.act(GoodNightTexts.R_NIGHT,Talk::close));
                 return;
             }
             if(phase==AFTER&&withCoat(p)&&!t.getBoolean("Killed")){handOver(p,t);
@@ -793,7 +810,7 @@ public final class GoodNightOut {
         }
         if(a.phase()==GoodNightPeople.BARMAN){
             if(phase<=PRODROME&&GoodNightPeople.state(t,GoodNightPeople.BARMAN)==GoodNightPeople.EVENING){
-                Talk.begin(p,TALK_BAR,GoodNightTexts.BAR,a);Talk.line(p,GoodNightTexts.BAR,phase==PRODROME?GoodNightTexts.B_BACK:GoodNightTexts.B_HELLO);
+                Talk.begin(p,TALK_BAR,GoodNightTexts.BAR,a);Talk.line(p,GoodNightTexts.BAR,phase!=PRODROME?GoodNightTexts.B_HELLO:serviceClear(p.serverLevel(),b)?GoodNightTexts.B_CLEAR:GoodNightTexts.B_BACK);
                 if(phase==PRODROME){Talk.end(p);return;}
                 // Daniel's tab: one each, the reader's first, whoever they are; after that, last orders have gone.
                 if(own(p).getBoolean("OnDaniel")){Talk.line(p,GoodNightTexts.BAR,GoodNightTexts.B_HAD);Talk.end(p);return;}
@@ -887,8 +904,10 @@ public final class GoodNightOut {
             if(ClubSite.inHall(r)&&sight){
                 String key=switch(phase){case TRANSFORM->"SawChange";case EUPHORIA,RAMPAGE->"SawRampage";case BREACH->"SawBreach";default->"";};
                 if(!key.isEmpty())own.putBoolean(key,true);
-                if(t.getBoolean("Killed"))own.putBoolean("SawDeath",true);
+                // How much of it they saw, by eighths.
+                if(phase==TRANSFORM)own.putInt("ChangeSeen",own.getInt("ChangeSeen")|1<<Math.min(7,t.getInt("Clock")*8/TRANSFORM_LEN));
             }
+            if((ClubSite.inHall(r)||lot)&&sight&&t.getBoolean("Killed"))own.putBoolean("SawDeath",true);
             if(phase==BREACH&&lot&&sight)own.putBoolean("SawBreach",true);
             if(d!=null&&d.hurtBy.contains(q.getUUID()))own.putBoolean("Fought",true);
             if(lot)ending(t,q,own,d,phase);else own.putInt("LastPhase",phase);
@@ -901,10 +920,10 @@ public final class GoodNightOut {
         // Whoever has an arm round them is a step behind and not out yet. And nobody's account changes while they are reading it.
         if(missed(own)||GoodNightPeople.helping(t,q)>=0||q.containerMenu instanceof LiteraryVignettes.Pages)return;
         if(!own.contains("LeftAt"))own.putInt("LeftAt",phase);
-        String outcome=own.getBoolean("SavedRuth")||own.getBoolean("SavedBar")?HELPED:t.getBoolean("Killed")&&own.getBoolean("Fought")?KILLED:own.getBoolean("SawBreach")&&t.getBoolean("Breached")?SAW:own.getInt("LeftAt")<TRANSFORM?EARLY:GOT_OUT;
+        String outcome=own.getBoolean("SavedRuth")||own.getBoolean("SavedBar")?HELPED:t.getBoolean("Killed")&&own.getBoolean("Fought")?KILLED:own.getBoolean("SawBreach")&&t.getBoolean("Breached")&&!t.getBoolean("Killed")?SAW:own.getInt("LeftAt")<TRANSFORM?EARLY:GOT_OUT;
         if(own.getBoolean("Kept")&&outcome.equals(EARLY))return;
         // December 15: for the account of killing it, what was so: whether another reader hurt it too, where it fell, whether Ruth lived.
-        if(outcome.equals(KILLED)&&d!=null){own.putBoolean("Together",d.hurtBy.size()>1);own.putString("FellIn",t.getString("FellIn"));own.putBoolean("RuthLived",GoodNightPeople.alive(t,GoodNightPeople.RUTH));}
+        if(t.getBoolean("Killed")&&(own.getBoolean("Fought")||own.getBoolean("SawDeath"))&&d!=null){own.putBoolean("Together",d.hurtBy.size()>1);own.putString("FellIn",t.getString("FellIn"));own.putBoolean("RuthLived",GoodNightPeople.alive(t,GoodNightPeople.RUTH));}
         if(own.getBoolean("Ready")&&(own.getBoolean("Kept")||!outcome.equals(own.getString("Outcome")))){own.putString("Outcome",outcome);own.remove("Taken_Ending");}
         LiteraryVignettes.ready(q,PLACE,own,outcome);own.remove("Kept");own.remove(ACCOUNT);
     }

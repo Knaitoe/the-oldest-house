@@ -71,7 +71,7 @@ public final class GoodNightTexts {
         R_YEARS="Thirty-one years in May. He still can't dance.",R_NIGHT="Goodnight.",R_WATCH="Mind her feet! She bites.",R_WORRY="I don't know what's got into him tonight.";
     /** The bartender. */
     public static final String B_HELLO="Last orders were twenty minutes ago. Go on, then. What'll it be?",B_BITTER="A half of bitter.",B_LEMONADE="A lemonade.",B_NOTHING="Nothing, thanks.",
-        B_BACK="Back door's blocked, the delivery's in front of it. Front door's open, love.",
+        B_BACK="Back door's blocked, the delivery's in front of it. Front door's open, love.",B_CLEAR="Back door's clear now, somebody's shifted the delivery. Front door's open too, love.",
         B_RED="A glass of red.",B_GIN="A gin and tonic.",B_WOLF="A Grey Wolf? What's that?",
         // The owner, December 8: "one on the house, paid for by the beast before he transforms, make at least one wolf-themed cocktail".
         B_WOLF_IS="Daniel's idea. Gin, blackberry, lemon, an egg white shaken through till it froths. He named it. Says it's for a good night.",
@@ -115,26 +115,36 @@ public final class GoodNightTexts {
         else if(own.getBoolean("OnDaniel"))out.add("I had a drink there. Daniel paid for it.");
         else if(own.getBoolean("Drank"))out.add("I had a drink there.");
         if(own.getBoolean("Danced"))out.add("I danced with Ruth. He watched us and laughed.");
-        else if(own.getBoolean("Talked"))out.add("I talked to them. They had been married thirty-one years.");
+        else if(own.getBoolean("Talked"))out.add("I talked to them."+(own.getBoolean("Years")?" They had been married thirty-one years.":""));
         if(own.getBoolean("SawChange")){
-            out.add("He said he felt good. He said he hadn't felt like that since he was nineteen.");
-            out.add("Then he asked her not to touch his back. He laughed while it happened. Nobody turned the lights off. I saw all of it.");
+            if(own.getBoolean("Good"))out.add("He said he felt good. He said he hadn't felt like that since he was nineteen.");
+            out.add((own.getBoolean("Back")?"Then he asked her not to touch his back.":late?"There was a man down by the stage, changing.":"Then he changed.")+" He laughed while it happened. Nobody turned the lights off."+(own.getInt("ChangeSeen")==255?" I saw all of it.":""));
         }
-        if(own.getBoolean("SawRampage"))out.add("After that it was not a man in the room. It broke the tables and the speakers, and the music stopped one speaker at a time.");
+        if(own.getBoolean("SawRampage"))out.add((late&&!own.getBoolean("SawChange")?"It was not a man in the room.":"After that it was not a man in the room.")+broke(own));
         if(own.getBoolean("Recognized"))out.add("Once it stopped and looked at someone as if it knew them.");
         if(own.getBoolean("SawReach"))out.add("He came to Ruth slowly and put his hand out to her, and she let him, and then she didn't.");
         if(own.getBoolean("SawGuestDie"))out.add("It killed one of the guests who had hidden. Then it stayed down over them, eating.");
         if(own.getBoolean("SawBarDie"))out.add("It killed the bartender. I saw it.");
         if(own.getBoolean("SawRuthDie"))out.add("It killed Ruth. I saw it.");
         if(own.getBoolean("Read"))out.add("There was a receipt in his jacket. He had booked them a table for Saturday.");
-        switch(own.getString("Outcome")){
+        // 0.4.826: whoever saw it go down says so, whatever their own ending is. Nobody gets Ruth away from him after that, so it comes after
+        // getting somebody out, and before anything else.
+        String outcome=own.getString("Outcome"),died=own.contains("FellIn")&&!outcome.equals(KILLED)?killed(own):"";boolean helped=outcome.equals(HELPED);
+        if(!died.isEmpty()&&!helped)out.add(died);
+        switch(outcome){
             case HELPED->out.add(own.getBoolean("SavedRuth")&&own.getBoolean("SavedBar")?"I got Ruth out, and the bartender.":own.getBoolean("SavedRuth")?"I got Ruth out.":"I got the bartender out. He could hardly stand.");
             case KILLED->out.add(killed(own));
             case SAW->out.add(own.getBoolean("RuthCoat")?"It went through the wall into the woods, and it ran like he had danced. Ruth stood in the hole it left. \"Danny?\" she said. \"Your coat's still here.\"":"It went through the wall into the woods, and it ran like he had danced. I heard the branches breaking for a long time.");
             case EARLY->out.add("I left before the evening was over.");
             default->out.add("I got out.");
         }
+        if(!died.isEmpty()&&helped)out.add(died);
         return HouseWriting.book(LiteraryTexts.accountTitle(LabyrinthPlace.GOOD_NIGHT_OUT),name,pages(out));
+    }
+    /** 0.4.826: what they saw it break, and the speakers they heard it silence, and no more than that. */
+    private static String broke(CompoundTag own){
+        int tables=own.getInt("Broke"),speakers=own.getInt("Speakers");if(tables==0&&speakers==0)return "";
+        return " It broke "+(tables==0?"":tables==1?"a table":"the tables")+(tables>0&&speakers>0?" and ":"")+(speakers==0?"":speakers==1?"one of the speakers":"the speakers, and the music stopped one speaker at a time")+".";
     }
     /** December 15: who killed it, where it lay, and Ruth beside it only if she lived. */
     static String killed(CompoundTag own){
@@ -143,7 +153,7 @@ public final class GoodNightTexts {
             case "lot"->" It lay outside, by the hole in the wall.";case "room"->" It lay among the tables.";default->" It lay where it fell.";};
         String ruth=!own.getBoolean("RuthLived")?"":fell.equals("lot")?" Ruth sat down on the ground next to it.":" Ruth sat down on the floor next to it.";
         String coat=own.getBoolean("CoatOver")?" His jacket was over him.":"";
-        return (own.getBoolean("Together")?"We killed it.":"I killed it.")+where+ruth+coat;
+        return (!own.getString("Outcome").equals(KILLED)&&!own.getBoolean("Fought")?"Somebody killed it.":own.getBoolean("Together")?"We killed it.":"I killed it.")+where+ruth+coat;
     }
     private static List<Component> pages(List<String> texts){var out=new ArrayList<Component>();for(String text:texts)for(String p:LookoutTexts.pages(text,150))out.add(HouseWriting.page(HouseWriting.WritingStyle.PLAIN,p));return out;}
 }
