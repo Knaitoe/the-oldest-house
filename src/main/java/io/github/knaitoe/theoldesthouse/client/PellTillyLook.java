@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -51,16 +50,8 @@ public final class PellTillyLook {
         var figure=figure(player,gesture);if(figure==null)return;
         // 0.4.568: her hair as long as the visit has grown it (PellHair draws it).
         var look=LOOKS.get(player.getUUID());if(look!=null)figure.marks(PellPeople.withHair(figure.marks(),look.hair()));
-        e.setCanceled(true);
-        float partial=e.getPartialTick();
-        figure.yBodyRot=player.yBodyRot;figure.yBodyRotO=player.yBodyRotO;figure.yHeadRot=player.yHeadRot;figure.yHeadRotO=player.yHeadRotO;
-        figure.setXRot(player.getXRot());figure.xRotO=player.xRotO;figure.setYRot(player.getYRot());figure.yRotO=player.yRotO;
-        var pose=e.getPoseStack();pose.pushPose();
         // Sat on a seat, the figure is drawn from its seat's floor, as the house's people are in its chairs (LiteraryRenderers.seat).
-        if(player.getVehicle() instanceof SeatEntity)pose.translate(0,-(player.getY()-Math.floor(player.getY())),0);
-        var renderer=Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(figure);
-        renderer.render(figure,Mth.lerp(partial,player.yRotO,player.getYRot()),partial,pose,e.getMultiBufferSource(),e.getPackedLight());
-        pose.popPose();
+        StandInLook.draw(e,figure,player.getVehicle() instanceof SeatEntity?player.getY()-Math.floor(player.getY()):0);
     }
     private static @Nullable LiteraryActor figure(Player player,int gesture){
         var figure=FIGURES.get(player.getUUID());

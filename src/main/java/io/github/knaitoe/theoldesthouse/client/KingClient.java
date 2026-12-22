@@ -18,6 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -50,6 +51,7 @@ public final class KingClient {
     private static boolean outlining;
     /** 0.4.648: the feast's guests are drawn in pencil the same way, and their names are not written in pencil either. */
     static void outlining(boolean on){outlining=on;}
+    static boolean outlining(){return outlining;}
 
     public static void accept(KingStatePayload p){
         var level=Minecraft.getInstance().level;if(level==null)return;long until=level.getGameTime()+LAPSE;
@@ -84,9 +86,12 @@ public final class KingClient {
             outlining=true;
             try{e.getRenderer().render((net.minecraft.client.player.AbstractClientPlayer)player,Mth.lerp(e.getPartialTick(),player.yRotO,player.getYRot()),e.getPartialTick(),e.getPoseStack(),outline,e.getPackedLight());}
             finally{outlining=false;}
+            // 0.4.826: what they say aloud, in the letters everyone's words are in, and not as pencilled boxes.
+            SpokenClient.draw(player,e.getPartialTick(),e.getPoseStack(),e.getMultiBufferSource(),e.getPackedLight());
         }
     }
-    @SubscribeEvent public static void after(RenderPlayerEvent.Post e){if(!outlining&&state(e.getEntity())==KingBreath.SORT)e.getPoseStack().popPose();}
+    /** Before anything else is drawn for them: their words are not pressed flat with the body (0.4.826). */
+    @SubscribeEvent(priority=EventPriority.HIGH) public static void after(RenderPlayerEvent.Post e){if(!outlining&&state(e.getEntity())==KingBreath.SORT)e.getPoseStack().popPose();}
     /** Nobody's name is written in pencil. */
     @SubscribeEvent public static void name(net.neoforged.neoforge.client.event.RenderNameTagEvent e){if(outlining)e.setCanRender(net.neoforged.neoforge.common.util.TriState.FALSE);}
     /** A line holds nothing and has no hands before its eyes. */

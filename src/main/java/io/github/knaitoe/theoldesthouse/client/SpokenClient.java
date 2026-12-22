@@ -1,13 +1,16 @@
 package io.github.knaitoe.theoldesthouse.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.network.SpokenPayload;
 import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -32,14 +35,17 @@ public final class SpokenClient {
     /** Whether a player has words showing (for the client proofs). */
     public static boolean speaking(int entity){return SAID.containsKey(entity);}
 
-    @SubscribeEvent public static void render(RenderPlayerEvent.Post e){
-        var mc=Minecraft.getInstance();var player=e.getEntity();if(mc.level==null||mc.player==null)return;
+    /** Drawn with their own body. In the king's story a reader can be an outline, drawn by a second pass that is all pencil; KingClient writes their words after it. */
+    @SubscribeEvent public static void render(RenderPlayerEvent.Post e){if(!KingClient.outlining())draw(e.getEntity(),e.getPartialTick(),e.getPoseStack(),e.getMultiBufferSource(),e.getPackedLight());}
+    /** 0.4.826: what a player is saying, over whatever is drawn for them, from where it stands. Every figure drawn in a reader's place ends with this (StandInLook). */
+    static void draw(Player player,float partial,PoseStack pose,MultiBufferSource buffers,int light){
+        var mc=Minecraft.getInstance();if(mc.level==null||mc.player==null)return;
         var words=SAID.get(player.getId());if(words==null)return;
-        float age=mc.level.getGameTime()-words.from()+e.getPartialTick();
+        float age=mc.level.getGameTime()-words.from()+partial;
         if(age>=words.ticks()){SAID.remove(player.getId());return;}
         if(player.isInvisibleTo(mc.player))return;
         float shown=Mth.clamp(age/4f,0,1)*Mth.clamp((words.ticks()-age)/20f,0,1);
-        var pose=e.getPoseStack();pose.pushPose();
+        pose.pushPose();
         // Above where the name tag sits (half a block over the head), so both can be read.
         pose.translate(0,player.getBbHeight()+.85,0);
         pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
@@ -49,7 +55,7 @@ public final class SpokenClient {
         int n=words.lines().size();
         for(int i=0;i<n;i++){
             var line=words.lines().get(i);float x=-font.width(line)/2f,y=(i-n+1)*(font.lineHeight+1);
-            font.drawInBatch(line,x,y,(alpha<<24)|TEXT,false,matrix,e.getMultiBufferSource(),Font.DisplayMode.NORMAL,back,e.getPackedLight());
+            font.drawInBatch(line,x,y,(alpha<<24)|TEXT,false,matrix,buffers,Font.DisplayMode.NORMAL,back,light);
         }
         pose.popPose();
     }

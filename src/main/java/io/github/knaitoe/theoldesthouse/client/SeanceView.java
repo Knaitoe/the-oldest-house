@@ -19,5 +19,7 @@ public final class SeanceView {
     public static void restore(){var mc=Minecraft.getInstance();if(world!=null&&mc.level==world&&mc.player!=null)mc.setCameraEntity(mc.player);lease=0;empty=false;world=null;}
     @SubscribeEvent public static void tick(ClientTickEvent.Post event){var mc=Minecraft.getInstance();if(lease<=0)return;if(--lease<=0||mc.level!=world||mc.player==null||!mc.player.isAlive()||mc.player.isSpectator())restore();}
     @SubscribeEvent public static void player(RenderPlayerEvent.Pre event){if(emptyRoom())event.setCanceled(true);}
+    /** 0.4.826: through somebody else's eyes there is no hand of the reader's own (the game draws it over any first-person view). */
+    @SubscribeEvent public static void hand(RenderHandEvent event){if(lease>0)event.setCanceled(true);}
     @SubscribeEvent public static void input(MovementInputUpdateEvent event){if(lease>0){event.getInput().forwardImpulse=0;event.getInput().leftImpulse=0;event.getInput().jumping=false;}}
 }

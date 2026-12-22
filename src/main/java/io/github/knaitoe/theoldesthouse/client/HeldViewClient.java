@@ -33,7 +33,7 @@ public final class HeldViewClient {
     public static float yaw(){return yaw;}
     public static float pitch(){return pitch;}
     @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre e){if(watching())e.setCanceled(true);}
-    /** 0.4.826: a reader up and about has a hand the game draws over the world, wherever the camera is; one asleep has none. */
+    /** 0.4.826: the reader's own hand, which the game draws over any first-person view, wherever the camera is. A sleeper has none; one who looks back at themselves on the train is awake. */
     @SubscribeEvent public static void hand(RenderHandEvent e){if(watching())e.setCanceled(true);}
     @SubscribeEvent public static void bedScreen(ScreenEvent.Render.Pre e){if(watching()&&e.getScreen() instanceof InBedChatScreen)e.setCanceled(true);}
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){until=-1;}

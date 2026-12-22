@@ -27,6 +27,8 @@ public final class LiteraryView {
     public static CompoundTag models(){return Minecraft.getInstance().level==modelWorld?models.copy():new CompoundTag();}
     public static void restore(){var mc=Minecraft.getInstance();if(cameraWorld!=null&&mc.level==cameraWorld&&mc.player!=null)mc.setCameraEntity(mc.player);lease=0;cameraWorld=null;}
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){var mc=Minecraft.getInstance();if(lease>0&&(--lease<=0||mc.level!=cameraWorld||mc.player==null||!mc.player.isAlive()||mc.player.isSpectator()))restore();if(screenLease>0){if(--screenLease==0)models.remove("Screen");}if(drowseLease>0)drowseLease--;else drowse=0;if(mc.level!=modelWorld){models=new CompoundTag();modelWorld=null;}}
+    /** 0.4.826: while the view is lent to a scene's camera, the reader's own hand is not in front of it (the game draws it over any first-person view). */
+    @SubscribeEvent public static void hand(RenderHandEvent e){if(lease>0)e.setCanceled(true);}
     @SubscribeEvent public static void overlay(RenderGuiEvent.Post e){if(drowse<=0||drowseLease<=0)return;var mc=Minecraft.getInstance();if(mc.player==null||!mc.player.isAlive())return;int color=((int)(drowse/100F*255)<<24);e.getGuiGraphics().fill(0,0,mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight(),color);}
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){restore();models=new CompoundTag();modelWorld=null;drowse=0;drowseLease=0;screenLease=0;}
 }

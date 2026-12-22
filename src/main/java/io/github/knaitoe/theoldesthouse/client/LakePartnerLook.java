@@ -11,7 +11,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -49,12 +48,7 @@ public final class LakePartnerLook {
     @SubscribeEvent public static void render(RenderPlayerEvent.Pre e){
         var player=e.getEntity();int role=role(player.getUUID());if(role<0)return;
         var figure=figure(player,role);if(figure==null)return;
-        e.setCanceled(true);
-        float partial=e.getPartialTick();
-        figure.yBodyRot=player.yBodyRot;figure.yBodyRotO=player.yBodyRotO;figure.yHeadRot=player.yHeadRot;figure.yHeadRotO=player.yHeadRotO;
-        figure.setXRot(player.getXRot());figure.xRotO=player.xRotO;figure.setYRot(player.getYRot());figure.yRotO=player.yRotO;
-        var renderer=Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(figure);
-        renderer.render(figure,Mth.lerp(partial,player.yRotO,player.getYRot()),partial,e.getPoseStack(),e.getMultiBufferSource(),e.getPackedLight());
+        StandInLook.draw(e,figure,0);
     }
     private static @Nullable LiteraryActor figure(Player player,int role){
         var figure=FIGURES.get(player.getUUID());
