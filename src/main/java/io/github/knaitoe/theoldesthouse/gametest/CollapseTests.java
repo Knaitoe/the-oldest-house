@@ -72,6 +72,42 @@ public final class CollapseTests {
         h.assertTrue(f.l.getBlockEntity(at)==cache&&cache.isEmpty(),"in-place dressing never rebuilds or replenishes the depleted supply container");
         var creature=FinaleRegistry.MINOTAUR.get().create(f.l);creature.owner(UUID.randomUUID());creature.wounded();CompoundTag tag=new CompoundTag();creature.saveWithoutId(tag);tag.putInt("FinaleRemaining",1);var restored=FinaleRegistry.MINOTAUR.get().create(f.l);restored.load(tag);restored.moveTo(Vec3.atBottomCenterOf(FinaleArchitecture.cell(f.origin).south(4)));f.l.addFreshEntity(restored);
         h.runAfterDelay(30,()->{h.assertTrue(restored.isAlive()&&restored.motion()==MinotaurEntity.WOUNDED&&!restored.hurt(restored.damageSources().genericKill(),Float.MAX_VALUE),"expired retreat and lethal damage do not turn a wound into a death");creature.discard();h.succeed();});}
+    private static Fixture absent;private static final List<ServerPlayer> ABSENT=new ArrayList<>();
+    @AfterBatch(batch="collapse_absent") public static void cleanAbsent(ServerLevel l){
+        for(var p:ABSENT)NativeTestPlayers.remove(p);ABSENT.clear();HouseTransitionEvents.clearAll();if(absent!=null){absent.close();absent=null;}
+    }
+    /**
+     * 0.4.826: one reader's escape takes the House away from everybody. A reader who was logged out in a hall or in a story when it went,
+     * and one whose last bed was in it, stand on the lot like the rest: not in what is left of it, where no door opens any more.
+     */
+    @GameTest(template="empty",batch="collapse_absent",timeoutTicks=200) public static void nobodyIsLeftInTheHouseOnceItHasComeDown(GameTestHelper h){
+        absent=new Fixture(h,34700);var f=absent;var a=f.player();var server=a.server;var outside=server.overworld();var story=HouseTestLevel.get(server,HouseDimensions.OUTSIDE);
+        var doorstep=f.origin.offset(HouseLayout.FRONT_DOOR.x(),HouseLayout.FRONT_DOOR.y()-1,HouseLayout.FRONT_DOOR.z()-2);outside.getChunkAt(doorstep);
+        for(var ground:BlockPos.betweenClosed(doorstep.offset(-3,0,-3),doorstep.offset(3,0,0)))outside.setBlock(ground,Blocks.STONE.defaultBlockState(),3);
+        h.assertTrue(HouseProxyEntityEvacuation.frontDoorExit(outside,f.origin)!=null,"there is ground to stand on before the front door");
+        var bed=f.origin.offset(15,1,10);f.l.getChunkAt(bed);for(var floor:BlockPos.betweenClosed(bed.offset(-1,-1,-2),bed.offset(1,-1,2)))f.l.setBlock(floor,Blocks.STONE.defaultBlockState(),3);
+        f.l.setBlock(bed,Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING,Direction.NORTH).setValue(BedBlock.PART,net.minecraft.world.level.block.state.properties.BedPart.HEAD),2|16);
+        f.l.setBlock(bed.south(),Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING,Direction.NORTH).setValue(BedBlock.PART,net.minecraft.world.level.block.state.properties.BedPart.FOOT),2|16);
+        var hall=NativeTestPlayers.survival(h,"absent_hall");ABSENT.add(hall);var far=NativeTestPlayers.survival(h,"absent_story");ABSENT.add(far);var slept=NativeTestPlayers.survival(h,"absent_bed");ABSENT.add(slept);
+        hall.setNoGravity(true);hall.teleportTo(f.l,bed.getX()+1.5,bed.getY(),bed.getZ()+.5,0,0);far.setNoGravity(true);far.teleportTo(story,f.origin.getX()+.5,f.origin.getY(),f.origin.getZ()+.5,0,0);
+        slept.teleportTo(outside,doorstep.getX()+.5,doorstep.getY()+1,doorstep.getZ()+.5,0,0);slept.setRespawnPosition(HouseDimensions.INTERIOR,bed,0,false,false);
+        for(var gone:List.of(hall,far)){ABSENT.remove(gone);NativeTestPlayers.remove(gone);}
+        FinaleController.finish(a,true);
+        h.assertTrue(HouseSavedData.get(server).isCollapsed()&&a.serverLevel()==outside,"one reader's escape brings the House down");
+        var back=new ArrayList<ServerPlayer>();
+        for(var gone:List.of(hall,far)){var again=NativeTestPlayers.survival(h,gone.getGameProfile().getName(),gone.getUUID());ABSENT.add(again);back.add(again);
+            h.assertTrue(HouseDimensions.isHouseDimension(again.serverLevel().dimension()),"they come back where they logged out: "+again.serverLevel().dimension().location());}
+        slept.setHealth(0);slept.die(slept.damageSources().genericKill());ABSENT.remove(slept);
+        var woken=server.getPlayerList().respawn(slept,false,Entity.RemovalReason.KILLED);woken.connection.player=woken;ABSENT.add(woken);back.add(woken);
+        for(int i=1;i<=40;i++)h.runAfterDelay(i,()->{for(var p:back)HouseTransitionEvents.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(p));});
+        h.runAfterDelay(45,()->{
+            var left=new ArrayList<String>();for(var p:back)if(p.serverLevel()!=outside)left.add(p.getGameProfile().getName()+" in "+p.serverLevel().dimension().location());
+            h.assertTrue(left.isEmpty(),"nobody is left in a House that is gone: "+left);
+            for(var p:back)h.assertTrue(p.distanceToSqr(Vec3.atCenterOf(doorstep))<64&&p.isAlive(),"each of them stands on the lot: "+p.getGameProfile().getName()+" at "+p.position());
+            h.assertTrue(!HouseDimensions.isHouseDimension(woken.getRespawnDimension())||woken.getRespawnPosition()==null,"and no bed in it calls anybody back: "+woken.getRespawnPosition());
+            h.succeed();
+        });
+    }
     @GameTest(template="empty") public static void spectatorAndUnwalkedRouteCannotForceTheFinalLatch(GameTestHelper h){
         var p=h.makeMockServerPlayerInLevel();var own=new CompoundTag();own.putBoolean("Descended",true);own.putBoolean("Passed0",true);own.putBoolean("Passed1",true);
         h.assertTrue(!FinaleCollapse.pull(p,BlockPos.ZERO,own)&&own.getInt("DoorPulls")==0,"two checkpoints do not replace crossing the last damaged passage");p.server.getPlayerList().remove(p);h.succeed();}

@@ -2,8 +2,10 @@ package io.github.knaitoe.theoldesthouse.house;
 
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.labyrinth.FinaleController;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthDoors;
 import io.github.knaitoe.theoldesthouse.labyrinth.LabyrinthPlaces;
+import io.github.knaitoe.theoldesthouse.labyrinth.SphinxDream;
 import io.github.knaitoe.theoldesthouse.network.HouseDoorHandlePayload;
 import io.github.knaitoe.theoldesthouse.network.HouseDoorSwingPayload;
 import io.github.knaitoe.theoldesthouse.network.HouseTransitionCancelPayload;
@@ -50,7 +52,7 @@ public final class HouseTransitionEvents {
         }
 
         if (io.github.knaitoe.theoldesthouse.labyrinth.StaircaseLeaks.guardTick(player)) return;
-        if (io.github.knaitoe.theoldesthouse.labyrinth.FinaleController.enforceExclusion(player)) return;
+        if (FinaleController.enforceExclusion(player)) return;
         tickPendingDoorClose(player);
 
         PendingTransition pending = PENDING.get(player.getUUID());
@@ -60,8 +62,9 @@ public final class HouseTransitionEvents {
         }
 
         HouseSavedData data = HouseSavedData.get(player.getServer());
-        if (data.isOutdated() && HouseDimensions.isHouseDimension(player.serverLevel().dimension())) {
-            leaveOutdatedHouse(player);
+        if ((data.isOutdated() || data.isCollapsed()) && HouseDimensions.isHouseDimension(player.serverLevel().dimension())
+                && !SphinxDream.dreaming(player) && !SphinxDream.inSite(player)) {
+            leaveLostHouse(player, data);
             return;
         }
         BlockPos origin = data.houseOrigin();
@@ -321,20 +324,37 @@ public final class HouseTransitionEvents {
     }
 
     /**
-     * Someone inside a House whose layout this build no longer understands
-     * (see {@link HouseSavedData#houseOrigin()}): nothing in there works any
-     * more, and nowhere in it can be trusted to match the Overworld, so they
-     * are taken back to the Overworld's spawn, on the ground.
+     * Someone inside a House that is not there any more. Either its layout is one this build no longer understands (see
+     * {@link HouseSavedData#houseOrigin()}): nothing in there works, and nowhere in it can be trusted to match the Overworld, so they
+     * are taken back to the Overworld's spawn, on the ground. Or it has come down (0.4.826): one reader's escape takes it from everybody,
+     * and those who were logged out in a hall or a story then, or whose bed was in it, stand on the lot like the rest, and no bed in it
+     * calls them back.
      */
-    private static void leaveOutdatedHouse(ServerPlayer player) {
+    private static void leaveLostHouse(ServerPlayer player, HouseSavedData data) {
         if (PENDING.containsKey(player.getUUID())) {
             return;
         }
         ServerLevel overworld = player.getServer().overworld();
-        BlockPos spawn = overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, overworld.getSharedSpawnPos());
-        TheOldestHouse.LOGGER.warn("{} was inside the house, whose layout is outdated; returning them to the Overworld spawn.",
-                player.getGameProfile().getName());
-        beginDoorTransition(player, Level.OVERWORLD, null, null, Vec3.atBottomCenterOf(spawn), player.getYRot());
+        boolean gone = data.isCollapsed();
+        if (gone && HouseDimensions.isHouseDimension(player.getRespawnDimension())) {
+            player.setRespawnPosition(Level.OVERWORLD, null, 0.0F, false, false);
+        }
+        Vec3 lot = null;
+        if (gone && data.housePosition().isPresent()) {
+            BlockPos origin = data.housePosition().get();
+            BlockPos door = origin.offset(HouseLayout.FRONT_DOOR.x(), HouseLayout.FRONT_DOOR.y(), HouseLayout.FRONT_DOOR.z());
+            overworld.getChunkAt(door);
+            lot = HouseProxyEntityEvacuation.frontDoorExit(overworld, origin);
+        }
+        if (lot == null) {
+            overworld.getChunkAt(overworld.getSharedSpawnPos());
+            lot = Vec3.atBottomCenterOf(overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, overworld.getSharedSpawnPos()));
+        }
+        TheOldestHouse.LOGGER.warn("{} was inside the house, which {}; returning them to {}.", player.getGameProfile().getName(),
+                gone ? "has come down" : "has an outdated layout", BlockPos.containing(lot).toShortString());
+        beginDoorTransition(player, Level.OVERWORLD, null,
+                gone ? p -> FinaleController.words(p, p.blockPosition().above(2), "An empty lot. The House is gone.") : null,
+                lot, player.getYRot());
     }
 
     /**
