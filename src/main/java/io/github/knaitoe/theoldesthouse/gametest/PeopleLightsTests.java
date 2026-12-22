@@ -809,4 +809,61 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_check") public static void checkDone(ServerLevel l){close();}
+
+    /** The rug is only a rug until there has been something to hide; carried, it is on his shoulder and nowhere else; let go of, it lies at the hall's end, and the account does not have it in the garage. */
+    @GameTest(template="empty",batch="people_rug",timeoutTicks=6000)
+    public static void theRugIsRolledUpAfterThePullAndIsInOnePlace(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_rug",P);var b=f.base(P);var l=f.level(P);var cells=PeopleLightsSite.RUNNER_CELLS;var end=cells.get(cells.size()-1);
+        java.util.function.Predicate<BlockPos> rug=c->PeopleLightsBlock.is(l.getBlockState(b.offset(c)),PeopleLightsBlock.Kind.RUNNER);var wrong=new ArrayList<String>();
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.FIRST_DAY))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&!PeopleLights.asleep(p),"the first finished morning"))
+            .thenExecute(()->{at(f,p,-.5,0,-13.5,180,30);if(click(f,p,cells.get(3))||!PeopleLightsSite.runnerLaid(l,b))wrong.add("rolled up before anything has happened");
+                if(!PeopleLightsSite.runnerLaid(l,b)){PeopleLightsSite.runner(l,b,true);p.getInventory().clearContent();}PeopleLights.skip(b,PeopleLights.BEAT);at(f,p,2.5,PeopleLightsSite.STUDY,-14.5,0,0);})
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_DRAG,"the first pull");})
+            .thenExecute(()->PeopleLights.skip(b,PeopleLights.BEAT))
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_CHAIR,"back on the couch");})
+            .thenExecute(()->{at(f,p,-.5,0,-13.5,180,30);h.assertTrue(click(f,p,cells.get(3))&&p.getMainHandItem().is(PeopleLightsRegistry.CARRIED.get()),"the rug rolled and on his shoulder");}).thenIdle(5)
+            .thenExecute(()->{for(var c:cells)if(rug.test(c))wrong.add("on his shoulder, and at "+c.toShortString()+" too");
+                if(PeopleLightsTexts.afterwards("m",f.own(p,P)).contains("carried it out to the garage"))wrong.add("the account has it in the garage");
+                PeopleLights.skip(b,PeopleLights.BEAT);})
+            .thenWaitUntil(()->h.assertTrue(!p.getMainHandItem().is(PeopleLightsRegistry.CARRIED.get()),"two minutes, and he lets it go")).thenIdle(3)
+            .thenExecute(()->{if(!rug.test(end)||PeopleLightsSite.runnerStoredThere(l,b))wrong.add("let go of, and not at the hall's end");
+                if(!click(f,p,end)||!p.getMainHandItem().is(PeopleLightsRegistry.CARRIED.get())||rug.test(end))wrong.add("and cannot be picked up again");p.drop(false);})
+            .thenIdle(5)
+            .thenExecute(()->{var loose=loose(f);if(!loose.isEmpty()||!rug.test(end))wrong.add("thrown down, and "+(rug.test(end)?"":"not ")+"at the hall's end, and on the floor: "+loose);
+                if(!p.getMainHandItem().is(PeopleLightsRegistry.CARRIED.get())&&(!click(f,p,end)||!p.getMainHandItem().is(PeopleLightsRegistry.CARRIED.get())))wrong.add("and cannot be picked up after that");
+                at(f,p,11.5,PeopleLightsSite.YARD,-15.5,0,0);})
+            .thenIdle(5)
+            .thenExecute(()->{h.assertTrue(wrong.isEmpty(),"the rug: "+wrong);
+                h.assertTrue(!p.getMainHandItem().is(PeopleLightsRegistry.CARRIED.get())&&PeopleLightsSite.runnerStoredThere(l,b)&&!rug.test(end)&&PeopleLightsTexts.afterwards("m",f.own(p,P)).contains("carried it out to the garage"),"put down in the garage, and now it is so");})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_rug") public static void rugDone(ServerLevel l){close();}
+    /** What lies on the floor of the lot and could be picked up. */
+    private static List<String> loose(LiteraryTests.Fixture f){return f.level(P).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,lot(f.base(P)),i->i.getItem().is(PeopleLightsRegistry.CARRIED.get())).stream().map(i->i.getItem().getHoverName().getString()).toList();}
+    /** Mark quits with the rug on his shoulder and a friend in the house, and comes back; then the friend dies carrying it. It is at the hall's end each time, and nowhere else. */
+    @GameTest(template="empty",batch="people_rug_quit",timeoutTicks=6000)
+    public static void theRugOfAReaderWhoQuitsOrDiesIsAtTheHallsEnd(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={f.player("people_rug_quit",P)};var q=f.player("people_rug_friend",P);var b=f.base(P);var l=f.level(P);var cells=PeopleLightsSite.RUNNER_CELLS;var end=cells.get(cells.size()-1);
+        java.util.function.BooleanSupplier laid=()->PeopleLightsBlock.is(l.getBlockState(b.offset(end)),PeopleLightsBlock.Kind.RUNNER);
+        walkIn(h,f,p[0],q)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.FIRST_DAY))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&!PeopleLights.asleep(p[0])&&!PeopleLights.asleep(q),"the first finished morning"))
+            .thenExecute(()->{at(f,p[0],2.5,PeopleLightsSite.STUDY,-14.5,180,0);at(f,q,2.5,PeopleLightsSite.STUDY,-16.5,180,0);PeopleLights.skip(b,PeopleLights.BEAT);})
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_DRAG,"the first pull");})
+            .thenExecute(()->PeopleLights.skip(b,PeopleLights.BEAT))
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_CHAIR,"back on the couch");})
+            .thenExecute(()->{p[0].getInventory().setItem(p[0].getInventory().selected,new net.minecraft.world.item.ItemStack(Items.BREAD));at(f,p[0],-.5,0,-13.5,180,30);
+                h.assertTrue(click(f,p[0],cells.get(3))&&p[0].getMainHandItem().is(PeopleLightsRegistry.CARRIED.get()),"the rug on his shoulder");}).thenIdle(5)
+            .thenExecute(()->{NativeTestPlayers.remove(p[0]);f.players.remove(p[0]);}).thenIdle(5)
+            .thenExecute(()->{h.assertTrue(laid.getAsBoolean(),"he quit with it: it lies at the hall's end");p[0]=NativeTestPlayers.survival(h,"people_rug_quit",p[0].getUUID());f.players.add(p[0]);h.assertTrue(p[0].level()==l,"back in the house");})
+            .thenIdle(5)
+            .thenExecute(()->{h.assertTrue(laid.getAsBoolean()&&p[0].getMainHandItem().is(Items.BREAD),"one rug, at the hall's end, and in his hand what was in it before: "+p[0].getMainHandItem()+" "+laid.getAsBoolean());
+                h.assertTrue(click(f,q,end)&&q.getMainHandItem().is(PeopleLightsRegistry.CARRIED.get()),"a friend takes it up");}).thenIdle(5)
+            .thenExecute(()->{h.assertFalse(laid.getAsBoolean(),"on the friend's shoulder, and not at the hall's end");q.kill();h.assertTrue(q.isDeadOrDying(),"dead with it");}).thenIdle(5)
+            .thenExecute(()->h.assertTrue(laid.getAsBoolean()&&loose(f).isEmpty(),"at the hall's end again, and nowhere else: "+laid.getAsBoolean()+" "+loose(f)))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_rug_quit") public static void rugQuitDone(ServerLevel l){close();}
 }

@@ -470,6 +470,8 @@ public final class PeopleLightsSite {
         if(laid&&PeopleLightsBlock.is(l.getBlockState(b.offset(RUNNER_STORED)),RUNNER))set(l,b,RUNNER_STORED,Blocks.AIR.defaultBlockState());
         for(int i=0;i<RUNNER_CELLS.size();i++){var at=RUNNER_CELLS.get(i);set(l,b,at,laid?PeopleLightsBlock.of(RUNNER,Direction.NORTH):i==RUNNER_CELLS.size()-1?PeopleLightsBlock.of(RUNNER,Direction.EAST,1):Blocks.AIR.defaultBlockState());}
     }
+    /** 0.4.826: the runner on somebody's shoulder: nothing of it in the hall. */
+    public static void runnerTaken(ServerLevel l,BlockPos b){for(var at:RUNNER_CELLS)if(PeopleLightsBlock.is(l.getBlockState(b.offset(at)),RUNNER))set(l,b,at,Blocks.AIR.defaultBlockState());}
     /** 0.4.823: the rolled runner carried out to the garage: gone from the hall's end, lying by the garage's back wall. */
     public static void runnerStored(ServerLevel l,BlockPos b){
         var end=RUNNER_CELLS.get(RUNNER_CELLS.size()-1);if(PeopleLightsBlock.is(l.getBlockState(b.offset(end)),RUNNER))set(l,b,end,Blocks.AIR.defaultBlockState());

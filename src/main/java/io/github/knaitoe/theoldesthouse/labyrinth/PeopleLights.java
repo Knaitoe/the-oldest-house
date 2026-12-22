@@ -131,6 +131,8 @@ public final class PeopleLights {
         final Set<UUID> leaving=new HashSet<>();
         // 0.4.826: how long somebody has been watching what is about to change, and the middle of the dark it changes in then (unseen).
         int watchedFor;long cutAt;
+        // 0.4.826: who has the rug on their shoulder.
+        @Nullable UUID rugWith;
         // 0.4.826: whether Mark has got up in the night.
         boolean gotUp;
         Evening(BlockPos b){base=b;}
@@ -271,6 +273,9 @@ public final class PeopleLights {
         var inv=p.getInventory();var before=inv.getItem(inv.selected);var own=own(p);own.put("CarriedBefore",before.saveOptional(p.registryAccess()));own.putInt("CarriedSlot",inv.selected);save(p,own);
         inv.setItem(inv.selected,stack);p.inventoryMenu.broadcastChanges();
     }
+    /** 0.4.826: thrown down, or dropped where they died, it is let go of (step), and is not a second rug lying there to be picked up. */
+    @SubscribeEvent public static void tossed(net.neoforged.neoforge.event.entity.item.ItemTossEvent event){if(carried(event.getEntity().getItem())!=0)event.setCanceled(true);}
+    @SubscribeEvent public static void dropped(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event){event.getDrops().removeIf(i->carried(i.getItem())!=0);}
     static void release(ServerPlayer p){
         var inv=p.getInventory();
         for(int i=0;i<inv.getContainerSize();i++)if(carried(inv.getItem(i))!=0)inv.setItem(i,ItemStack.EMPTY);
@@ -446,6 +451,8 @@ public final class PeopleLights {
             // began by clearing out the last evening's, and the ones who loaded after that stood about in the new one.
             if(e==null){if(done||!RoomActors.ready(p.serverLevel(),lot(b)))continue;e=new Evening(b);HOUSES.put(b.asLong(),e);}
             if(!done&&!e.order.contains(p.getUUID())){e.order.add(p.getUUID());fresh(p);}
+            // 0.4.826: a rug that is not the one this evening has them carrying: they quit with it, and it has been laid down since.
+            if(holding(p)!=0&&!p.getUUID().equals(e.rugWith))release(p);
             if(seen.add(b.asLong()))step(p.serverLevel(),e);
             // 0.4.826: their record as it is now. The copy read above still held the evening before, and was written back over the clean one.
             reader(p,b,own(p),e);
@@ -483,6 +490,8 @@ public final class PeopleLights {
         if(e.whenDark!=null&&e.tick>=e.darkAt){var r=e.whenDark;e.whenDark=null;r.run();}
         if(e.wakeAt>0&&e.tick>=e.wakeAt){wakeAll(l,e);var r=e.afterWake;e.afterWake=null;if(r!=null)r.run();}
         if(e.splashAt>0&&e.tick>=e.splashAt){e.splashAt=0;sound(l,b,v(.5,0,-7.5),PeopleLightsRegistry.SPLASH.get(),.8F);}
+        // 0.4.826: the rug let go of, however that came about, lies rolled up at the hall's end again.
+        if(e.rugWith!=null){var with=l.getServer().getPlayerList().getPlayer(e.rugWith);if(with==null||!here(with,b)||holding(with)==0){e.rugWith=null;PeopleLightsSite.runner(l,b,false);}}
         var k=actor(l,e.kelly);
         switch(e.stage){
             case PROLOGUE->prologue(l,e,k);
@@ -930,7 +939,7 @@ public final class PeopleLights {
                     if(look.dot(toWell)>.6){flag(p,"LookedOverTheRail");own.putBoolean("LookedOverTheRail",true);note(p,PeopleLightsTexts.N_STEELED);}}
                 // From the study's rail, down at the pull.
                 if(e.beat==3&&!own.getBoolean("SawFromTheRail")&&PeopleLightsSite.onStudy(r)&&r.z>-14&&look.y<-.5){flag(p,"SawFromTheRail");own.putBoolean("SawFromTheRail",true);note(p,PeopleLightsTexts.N_LEG);}
-                if(holding(p)!=0){if(r.x>=9){release(p);PeopleLightsSite.runnerStored(l,b);note(p,PeopleLightsTexts.N_RUNNER);flag(p,"RunnerInTheGarage");}else if(e.tick-e.rolledAt>=BEAT)release(p);}
+                if(holding(p)!=0){if(r.x>=9){release(p);e.rugWith=null;PeopleLightsSite.runnerStored(l,b);note(p,PeopleLightsTexts.N_RUNNER);flag(p,"RunnerInTheGarage");}else if(e.tick-e.rolledAt>=BEAT)release(p);}
             }
             case FIRST_NIGHT->{
                 if(!own.contains("Role")){own.putString("Role","companion");own.putInt("GotUpAfter",-1);save(p,own);}
@@ -983,8 +992,9 @@ public final class PeopleLights {
                 return e.stage==FIRST_DAY;
             }
             case RUNNER->{
-                if(e.stage!=FIRST_DAY||!PeopleLightsSite.runnerLaid(l,b)||holding(p)!=0)return false;
-                PeopleLightsSite.runner(l,b,false);take(p,3,"The rug");say(l,e,"Kelly",PeopleLightsTexts.K_WHAT_DOING);e.runnerRolled=true;e.rolledAt=e.tick;flag(p,"RolledTheRunner");
+                // 0.4.826: from the end of the pull, when there is something to hide; and from the hall's end, where it lies if it was let go of. It was there too while it was carried.
+                if(e.stage!=FIRST_DAY||e.beat<4||holding(p)!=0||!PeopleLightsSite.RUNNER_CELLS.contains(rel))return false;
+                PeopleLightsSite.runnerTaken(l,b);take(p,3,"The rug");e.rugWith=p.getUUID();if(!e.runnerRolled)say(l,e,"Kelly",PeopleLightsTexts.K_WHAT_DOING);e.runnerRolled=true;e.rolledAt=e.tick;flag(p,"RolledTheRunner");
                 return true;
             }
             case PHONE->{return phone(p,b,own,e);}
