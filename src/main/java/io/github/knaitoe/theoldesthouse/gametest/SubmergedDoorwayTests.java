@@ -49,6 +49,13 @@ public final class SubmergedDoorwayTests {
         void at(ServerPlayer p,double x,double y,double z){p.teleportTo(level,base.getX()+x,base.getY()+y,base.getZ()+z,180,0);p.hasChangedDimension();p.setDeltaMovement(Vec3.ZERO);}
         /** Out of the hall altogether, as a door takes a reader. */
         void out(ServerPlayer p){var to=h.absolutePos(BlockPos.ZERO);p.teleportTo(h.getLevel(),to.getX()+.5,to.getY()+2,to.getZ()+.5,0,0);p.hasChangedDimension();p.setDeltaMovement(Vec3.ZERO);}
+        /** Every chunk the hall stands on, there with what was saved in it, or every one gone. */
+        boolean ground(boolean here){
+            var r=P.room();
+            for(int x=base.getX()+r.minX()>>4;x<=base.getX()+r.maxX()>>4;x++)for(int z=base.getZ()+r.minZ()>>4;z<=base.getZ()+r.maxZ()>>4;z++)
+                if(Chunks.chunk(level,x,z)!=here||level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x,z))!=here){java.util.concurrent.locks.LockSupport.parkNanos(2_000_000L);return false;}
+            return true;
+        }
         void run(Runnable r){h.startSequence().thenWaitUntil(()->h.assertTrue(chunks.ready(),"resident")).thenExecute(()->{try{HallwayVariants.build(level,base,P);r.run();}finally{for(var e:shown())e.discard();close();}}).thenSucceed();}
         @Override public void close(){for(var p:readers)NativeTestPlayers.remove(p);chunks.close();var store=level.getServer().overworld().getDataStorage();store.set("the_oldest_house",oldHouse);store.set("the_oldest_house_labyrinth",oldData);}
     }
@@ -340,6 +347,27 @@ public final class SubmergedDoorwayTests {
             .thenSucceed();
     }
     @AfterBatch(batch="sunk_crossing") public static void crossingDone(ServerLevel l){close();}
+
+    /** 0.4.826: the furniture is saved with the hall, and comes back some ticks after its ground does. A reader who goes away and comes back finds
+     * one of each piece, and not the old lot with new ones beside it. */
+    @GameTest(template="empty",batch="sunk_return",timeoutTicks=8000)
+    public static void comingBackToTheHallFindsOneOfEachPiece(GameTestHelper h){
+        var f=live(h,173500);var p=new ServerPlayer[1];int all=SubmergedDoorway.PIECES.length*2+2;
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"resident")).thenExecute(()->{f.live();p[0]=f.reader("sunk_return",.5,0,-2.5);})
+            .thenWaitUntil(()->h.assertTrue(f.shown().size()==all,"the room is furnished for its reader: "+f.shown().size()))
+            .thenExecute(()->{f.out(p[0]);f.chunks.close();})
+            .thenWaitUntil(()->h.assertTrue(f.ground(false),"with nobody in it the hall's ground unloads"))
+            .thenExecute(()->f.at(p[0],.5,0,-2.5))
+            .thenWaitUntil(()->h.assertTrue(f.ground(true),"and is there again, with all that was saved in it, for the reader who comes back"))
+            .thenIdle(20)
+            .thenExecute(()->h.assertTrue(f.shown().size()==all,"four pieces with their boxes, the weed and the lamp, once each: "+f.shown().size()+" for "+all))
+            // Should another lot come to stand there all the same, it goes.
+            .thenExecute(()->{for(var e:f.shown()){var t=new CompoundTag();e.save(t);t.remove("UUID");f.level.addFreshEntity(net.minecraft.world.entity.EntityType.loadEntityRecursive(t,f.level,x->x));}
+                h.assertTrue(f.shown().size()==all*2,"twice over: "+f.shown().size());})
+            .thenIdle(2).thenExecute(()->h.assertTrue(f.shown().size()==all,"and once each again: "+f.shown().size()))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="sunk_return") public static void returnDone(ServerLevel l){close();}
 
     /** What the crosshair is on, as the reader's own client works it out (GameRenderer.pick): the nearest block in reach, or something strictly nearer than it. */
     private static HitResult pick(ServerPlayer p){

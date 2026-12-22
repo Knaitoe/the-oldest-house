@@ -237,6 +237,8 @@ public final class SubmergedDoorway {
     // ---- each tick ----
 
     public static void tick(ServerLevel l,BlockPos b,CompoundTag room,long clock,List<ServerPlayer> readers){
+        // 0.4.826: the furniture saved with the hall comes back some ticks after its blocks do. Until it has, none of it would be found, and another lot would be set afloat beside it.
+        if(!SceneReset.readyForReaders(l,hall(b)))return;
         long now=l.getGameTime();
         if(room.contains("Seen")&&now-room.getLong("Seen")>AWAY)reset(l,b,room);
         room.putLong("Seen",now);
@@ -324,7 +326,8 @@ public final class SubmergedDoorway {
     public static void show(ServerLevel l,BlockPos b,CompoundTag room){
         var area=new AABB(b.offset(-SIDE-1,FLOOR_Y-1,WALL-1).getCenter(),b.offset(SIDE+1,1,POOL_NEAR+1).getCenter());
         var shown=new HashMap<String,Entity>();
-        for(var e:l.getEntities((Entity)null,area.inflate(1),e->e.getTags().contains(TAG)))for(var t:e.getTags())if(t.startsWith(TAG+"."))shown.put(t,e);
+        // One of each stands here, and another of the same is a stray nothing would ever move again.
+        for(var e:l.getEntities((Entity)null,area.inflate(1),e->e.getTags().contains(TAG)))for(var t:e.getTags())if(t.startsWith(TAG+".")&&!t.startsWith(TAG+".dir")){var first=shown.putIfAbsent(t,e);if(first!=null&&first!=e)e.discard();}
         for(int i=0;i<PIECES.length;i++){
             var at=where(room,i);var abs=new Vec3(b.getX()+at.x,b.getY()+at.y,b.getZ()+at.z);
             var d=shown.get(TAG+".look"+i);
@@ -369,14 +372,15 @@ public final class SubmergedDoorway {
         var parts=new Transformation(t.getTranslation(),t.getLeftRotation(),t.getScale(),t.getRightRotation());
         return Transformation.EXTENDED_CODEC.encodeStart(NbtOps.INSTANCE,parts).getOrThrow();
     }
+    /** The whole of the hall. */
+    static AABB hall(BlockPos b){var r=PLACE.room();return new AABB(b.getX()+r.minX(),b.getY()+r.minY(),b.getZ()+r.minZ(),b.getX()+r.maxX()+1,b.getY()+r.maxY()+1,b.getZ()+r.maxZ()+1);}
     /** The room put right once it has been empty a while: every piece back afloat where it starts, the doorway open, the ropes on their hooks. */
     public static void reset(ServerLevel l,BlockPos b,CompoundTag room){
         for(int s=0;s<DOORWAY.length;s++)unblock(l,b,s);
         for(var k:new ArrayList<>(room.getAllKeys()))if(!k.equals("Clock"))room.remove(k);
         hooks(l,b,room);
         // A rope left lying in the room is gathered up with the rest: the hooks have them all again.
-        var r=PLACE.room();var box=new net.minecraft.world.phys.AABB(b.getX()+r.minX(),b.getY()+r.minY(),b.getZ()+r.minZ(),b.getX()+r.maxX()+1,b.getY()+r.maxY()+1,b.getZ()+r.maxZ()+1);
-        for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,box,e->hallRope(e.getItem())))e.discard();
+        for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,hall(b),e->hallRope(e.getItem())))e.discard();
     }
 
     private static boolean has(CompoundTag room,String key,UUID id){for(var t:room.getList(key,8))if(t.getAsString().equals(id.toString()))return true;return false;}
