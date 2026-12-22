@@ -765,11 +765,12 @@ final class HouseShell {
 
     /**
      * Whether a foundation or a support runs down through this block, putting masonry in its place, rather than stopping on it: air,
-     * plants that give way, and anything holding water or lava. The site search follows the same rule down
+     * plants that give way, anything holding water or lava, and (0.4.826) a tree: where the ground dips under the House, a wall stood
+     * on the top of whatever grew in the dip, with nothing under it. The site search follows the same rule down
      * ({@link HouseSpawnManager#nothingBuiltOnTheLot}).
      */
     static boolean runsThrough(BlockState state) {
-        return state.isAir() || state.canBeReplaced() || !state.getFluidState().isEmpty();
+        return state.isAir() || state.canBeReplaced() || !state.getFluidState().isEmpty() || HouseSpawnManager.isNaturalGrowth(state);
     }
 
     // ------------------------------------------------------------------

@@ -27,12 +27,15 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cow;
@@ -347,6 +350,126 @@ public final class NeighbourLandTests {
             h.assertTrue(HouseSpawnManager.nothingBuiltOnTheLot(level, origin), "a fence sealed in the ground below where the runs stop leaves the site be");
             level.setBlock(sealed, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
             h.assertTrue(HouseSpawnManager.nothingBuiltOnTheLot(level, origin), "with the plot as it was, nothing is built on it");
+        });
+    }
+
+    /** The lie of an ordinary bit of country: rolling, eight blocks from its lowest to its highest. */
+    private static int lie(int x, int z) {
+        return 70 + (int) Math.round(2 * Math.sin(x / 9D) + 2 * Math.cos(z / 11D));
+    }
+
+    /**
+     * 0.4.826: every other case, and every proof world, is flat. A reader's is not: the House comes to rolling, wooded country with ponds in
+     * it, a giant where its great room is to be and a tree where its front steps come down. No growth is left in it, over it or in the way
+     * to its door, and it stands on the ground wherever the ground falls away.
+     */
+    @GameTest(template = "empty", batch = "neighbour_woods", timeoutTicks = 1200)
+    public static void theHouseComesToRollingWoodedCountryWithPonds(GameTestHelper h) {
+        BlockPos anchor = new BlockPos(-95000, 0, 95000);
+        // As far as the House looks for a site, and the width of one beyond: past this the world is flat and open again.
+        int reach = 120;
+        onGround(h, anchor, reach, level -> {
+            var growing = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
+            var birch = growing.getOrThrow(TreeFeatures.BIRCH);
+            var random = RandomSource.create(826);
+            for (int x = -reach; x <= reach; x++) {
+                for (int z = -reach; z <= reach; z++) {
+                    int top = lie(x, z);
+                    for (int y = top - 9; y <= top; y++) {
+                        var ground = y == top ? Blocks.GRASS_BLOCK : y > top - 3 ? Blocks.DIRT : Blocks.STONE;
+                        level.setBlock(anchor.offset(x, y, z), ground.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+            int trees = 0;
+            for (int x = -reach + 6; x < reach - 6; x += 8) {
+                for (int z = -reach + 6; z < reach - 6; z += 8) {
+                    int px = x + random.nextInt(4);
+                    int pz = z + random.nextInt(4);
+                    if (birch.place(level, level.getChunkSource().getGenerator(), random, anchor.offset(px, lie(px, pz) + 1, pz))) {
+                        trees++;
+                    }
+                    // A pond two across, sunk into the ground a little way from one in four.
+                    if (random.nextInt(4) != 0) {
+                        continue;
+                    }
+                    int low = Math.min(Math.min(lie(px + 4, pz + 4), lie(px + 5, pz + 4)), Math.min(lie(px + 4, pz + 5), lie(px + 5, pz + 5)));
+                    fill(level, anchor.offset(px + 4, low - 1, pz + 4), anchor.offset(px + 5, low, pz + 5), Blocks.WATER);
+                    fill(level, anchor.offset(px + 4, low + 1, pz + 4), anchor.offset(px + 5, low + 1, pz + 5), Blocks.AIR);
+                }
+            }
+            h.assertTrue(trees > 600, "the country is wooded: " + trees + " trees");
+
+            var site = HouseSpawnManager.survey(level, anchor);
+            BlockPos origin = site.origin();
+            h.assertTrue(origin != null && site.pass().equals("wooded"), "there is a site to be had among the trees: " + site.describe());
+            var log = Blocks.JUNGLE_LOG;
+            var leaf = Blocks.JUNGLE_LEAVES;
+            for (BlockPos foot : List.of(origin.offset(6, 0, 8), origin.offset(HouseLayout.AXIS_X, 0, -5))) {
+                BlockPos at = new BlockPos(foot.getX(), anchor.getY() + lie(foot.getX() - anchor.getX(), foot.getZ() - anchor.getZ()) + 1, foot.getZ());
+                int tall = foot.getZ() > origin.getZ() ? 36 : 6;
+                fill(level, at.offset(-2, tall - 3, -2), at.offset(2, tall, 2), leaf);
+                fill(level, at, at.above(tall - 1), log);
+            }
+
+            var data = new HouseSavedData();
+            h.assertTrue(HouseSpawnManager.ensureSpawnedNear(level, data, anchor) && origin.equals(data.houseOrigin()),
+                    "the House comes to it, trees and all: " + HouseSpawnManager.lastReport().describe());
+
+            var left = new ArrayList<String>();
+            var gaps = new ArrayList<String>();
+            for (int x = HouseLayout.CLEAR_MIN_X; x <= HouseLayout.CLEAR_MAX_X; x++) {
+                for (int z = HouseLayout.CLEAR_MIN_Z; z <= HouseLayout.CLEAR_MAX_Z; z++) {
+                    for (int y = 0; y <= 48; y++) {
+                        BlockState state = level.getBlockState(origin.offset(x, y, z));
+                        if (state.is(Blocks.BIRCH_LOG) || state.is(Blocks.BIRCH_LEAVES) || state.is(log) || state.is(leaf)) {
+                            left.add(state.getBlock().getDescriptionId() + " at " + x + "," + y + "," + z);
+                        }
+                    }
+                    // Down from the ground course, or from under the cellar, to the first of the ground.
+                    boolean cellar = x >= 17 && x <= 27 && z >= 12 && z <= 25;
+                    int floor = cellar ? HouseLayout.BASEMENT_FLOOR_Y : 0;
+                    if (level.getBlockState(origin.offset(x, floor, z)).isAir()) {
+                        continue;
+                    }
+                    int ground = anchor.getY() + lie(origin.getX() + x - anchor.getX(), origin.getZ() + z - anchor.getZ()) - origin.getY();
+                    for (int y = floor - 1; y > ground; y--) {
+                        BlockState state = level.getBlockState(origin.offset(x, y, z));
+                        if (state.isAir() || !state.getFluidState().isEmpty()) {
+                            gaps.add(x + "," + y + "," + z);
+                        }
+                    }
+                }
+            }
+            h.assertTrue(left.isEmpty(), "no tree is left standing in the House or hanging over it: " + left.size() + ", " + left.stream().limit(4).toList());
+            h.assertTrue(gaps.isEmpty(), "the House stands on the ground wherever it falls away: " + gaps.size() + " gaps under it, " + gaps.stream().limit(6).toList());
+
+            // From the porch to beyond the lot, as a reader goes: two blocks of room, a block up at a time, no more than three down.
+            var way = new ArrayList<BlockPos>(List.of(new BlockPos(HouseLayout.AXIS_X, 1, 3)));
+            var seen = new HashSet<>(way);
+            boolean out = false;
+            for (int i = 0; i < way.size() && !out; i++) {
+                BlockPos at = way.get(i);
+                out = at.getZ() < HouseLayout.MIN_Z;
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    for (int dy : new int[]{0, 1, -1, -2, -3}) {
+                        BlockPos next = at.relative(side).above(dy);
+                        if (next.getX() < HouseLayout.HALL_MIN_X || next.getX() > HouseLayout.HALL_MAX_X || next.getZ() > 3 || seen.contains(next)) {
+                            continue;
+                        }
+                        BlockPos here = origin.offset(next);
+                        boolean room = true;
+                        for (int up = 0; up < 2 + Math.max(0, -dy); up++) {
+                            room &= level.getBlockState(here.above(up)).getCollisionShape(level, here.above(up)).isEmpty();
+                        }
+                        if (room && !level.getBlockState(here.below()).getCollisionShape(level, here.below()).isEmpty()) {
+                            seen.add(next);
+                            way.add(next);
+                        }
+                    }
+                }
+            }
+            h.assertTrue(out, "one can walk straight out of the front door and off the lot; the steps come to a stop at " + way.getLast().toShortString());
         });
     }
 
