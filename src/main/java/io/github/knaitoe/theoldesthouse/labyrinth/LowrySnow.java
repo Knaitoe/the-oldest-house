@@ -112,6 +112,11 @@ public final class LowrySnow {
     public static boolean in(BlockPos b,UUID id){var r=UntilEvening.run(b);return r!=null&&r.snow.containsKey(id);}
     /** A reader logging back in is told again whom not to see. */
     static void loggedIn(UntilEvening.Run r,UUID id){r.snowHide.remove(id);}
+    /** 0.4.826: a reader the stay is letting go (home, or eaten) is told that they see everyone again: nothing else would, once they are off
+     * the roll, and those they were last told not to see would stay unseen all over the House. */
+    static void seen(UntilEvening.Run r,ServerPlayer p){
+        var h=r.snowHide.remove(p.getUUID());if(h!=null&&!h.isEmpty())PacketDistributor.sendToPlayer(p,new LowrySnowPayload(r.base,0,0,-1,false,false,List.of()));
+    }
     /** For tests: whether a reader is told not to see another. */
     public static boolean hides(BlockPos b,UUID from,UUID other){var r=UntilEvening.run(b);return r!=null&&r.snowHide.getOrDefault(from,Set.of()).contains(other);}
     /** For tests: a reader's offset in the snow. */
@@ -154,9 +159,10 @@ public final class LowrySnow {
                 HousePackets.send(p,new HouseFadePayload(LIE_FOR/2,LIE_FOR,20));changed=true;told.add(id);
             }
         }
-        // Each reader is told of the snow as it changes for them, and twice a second while they are in it; and whom not to draw.
-        var hide=hidden(r,in);
-        for(var p:in){
+        // Each reader is told of the snow as it changes for them, and twice a second while they are in it; and whom not to draw. 0.4.826: one
+        // off the roll and still here is on their way home, and is told no more.
+        var on=in.stream().filter(p->r.roll.contains(p.getUUID())).toList();var hide=hidden(r,on);
+        for(var p:on){
             var id=p.getUUID();var h=hide.getOrDefault(id,Set.of());
             boolean again=!h.equals(r.snowHide.getOrDefault(id,Set.of()));
             if(again)r.snowHide.put(id,h);

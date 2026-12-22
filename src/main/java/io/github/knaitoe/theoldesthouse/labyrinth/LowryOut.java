@@ -165,7 +165,7 @@ public final class LowryOut {
         LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
         if(l.getServer().getPlayerCount()==1)morning(l.getServer(),r.rideDay);
         if(LabyrinthDoors.isBusy(p))return;
-        if(LabyrinthDoors.finishTakeAndReturn(p,UntilEvening.PLACE)||LabyrinthDoors.sendBack(p,4,10,24,q->{})){r.roll.remove(p.getUUID());r.at.remove(p.getUUID());UntilEvening.save(l,r);}
+        if(LabyrinthDoors.finishTakeAndReturn(p,UntilEvening.PLACE)||LabyrinthDoors.sendBack(p,4,10,24,q->{})){LowrySnow.seen(r,p);r.roll.remove(p.getUUID());r.at.remove(p.getUUID());UntilEvening.save(l,r);}
     }
     /** The world's day time moved on to the morning after the night the reader rode in, and never back. */
     static void morning(MinecraftServer s,long rideDay){

@@ -487,7 +487,7 @@ public final class UntilEvening {
     }
     /** 0.4.777: a reader who walked the cut (LowryOut) off the stay's roll, and out of whatever else it keeps of them. */
     /** The final review of 0.4.798: a reader gone dead from the stay (eaten, or into the snow), kept by name for the passenger list, and let go. */
-    static void lose(Run r,ServerPlayer p){r.lost.put(p.getUUID(),p.getGameProfile().getName());letGo(r,p.getUUID());}
+    static void lose(Run r,ServerPlayer p){r.lost.put(p.getUUID(),p.getGameProfile().getName());LowrySnow.seen(r,p);letGo(r,p.getUUID());}
     /** For tests: {@link #lose(Run,ServerPlayer)} on the copy at {@code b}. */
     public static void lose(BlockPos b,ServerPlayer p){var r=run(b);if(r!=null){lose(r,p);save(p.serverLevel(),r);}}
     static void letGo(Run r,UUID id){

@@ -61,10 +61,9 @@ public final class LowrySnowClient {
     }
     private static void clear(boolean all){snow=null;lyingSince=-1;TRACKS.clear();last=prev=null;if(all)hide=Set.of();}
     /** Whether this reader is in the snow. */
-    public static boolean active(){
-        var mc=Minecraft.getInstance();
-        return snow!=null&&mc.level!=null&&mc.level.dimension().equals(NovelRooms.dimension(LabyrinthPlace.UNTIL_EVENING));
-    }
+    public static boolean active(){return snow!=null&&here();}
+    /** 0.4.826: whether they are where the snow is at all: nobody is kept from being drawn anywhere else, whatever was last said. */
+    private static boolean here(){var level=Minecraft.getInstance().level;return level!=null&&level.dimension().equals(NovelRooms.dimension(LabyrinthPlace.UNTIL_EVENING));}
     /** How far the white lets them see: by how far they have walked, and, lying down, closing over everything. */
     public static float fogEnd(float from){
         var s=snow;if(s==null)return from;float end=LowrySnow.fogEnd(s.walked(),from);
@@ -75,7 +74,7 @@ public final class LowrySnowClient {
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){
         var mc=Minecraft.getInstance();var me=mc.player;
-        if(snow==null){return;}
+        if(snow==null){if(!hide.isEmpty()&&!here())hide=Set.of();return;}
         if(mc.level==null||me==null||!active()){clear(true);return;}
         long now=mc.level.getGameTime();
         while(!TRACKS.isEmpty()&&now-TRACKS.peekFirst().at()>TRACKS_FOR)TRACKS.pollFirst();
@@ -100,7 +99,7 @@ public final class LowrySnowClient {
         }
     }
 
-    @SubscribeEvent public static void hidden(RenderPlayerEvent.Pre e){if(!hide.isEmpty()&&hide.contains(e.getEntity().getUUID()))e.setCanceled(true);}
+    @SubscribeEvent public static void hidden(RenderPlayerEvent.Pre e){if(!hide.isEmpty()&&here()&&hide.contains(e.getEntity().getUUID()))e.setCanceled(true);}
 
     @SubscribeEvent public static void draw(RenderLevelStageEvent e){
         if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_WEATHER||!active())return;

@@ -24,6 +24,8 @@ public final class UntilEveningSnowTests {
     @AfterBatch(batch="until_evening_snow_catch") public static void catchAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_snow_bus") public static void bus(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_snow_old") public static void old(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_snow_seen_home") public static void seenHome(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_snow_seen_coach") public static void seenCoach(ServerLevel l){UntilEveningTests.close();}
 
     /** One step of a block's walk, from where they stand. */
     static void step(ServerPlayer p,double dx,double dz){p.teleportTo(p.serverLevel(),p.getX()+dx,p.getY(),p.getZ()+dz,java.util.Set.of(),p.getYRot(),p.getXRot());}
@@ -228,6 +230,52 @@ public final class UntilEveningSnowTests {
                 UntilEvening.arrive(c[0],b,f.own(c[0],P));
                 for(var at:new int[][]{{w.minX(),w.minY(),w.minZ()},{w.maxX(),w.maxY(),w.maxZ()},{(w.minX()+w.maxX())/2,1,(w.minZ()+w.maxZ())/2}})
                     h.assertTrue(l.getBlockState(b.offset(at[0],at[1],at[2])).isAir(),"the field carved at "+java.util.Arrays.toString(at));})
+            .thenSucceed();
+    }
+    // ------------------------------------------------------------------------------------------------ 0.4.826: seen again, once home
+    /** Whom the last word of the snow sent to a reader since the last look tells them not to see; null if none was sent. */
+    static java.util.List<java.util.UUID> told(ServerPlayer p){
+        NativeTestPlayers.flush(p);java.util.List<java.util.UUID> out=null;
+        for(var k:NativeTestPlayers.packets(p))if(k instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket c&&c.payload() instanceof io.github.knaitoe.theoldesthouse.network.LowrySnowPayload s)out=s.hide();
+        return out;
+    }
+    /** Two past the light; one lies down and is taken home while the other walks on: at home they are told to see everyone. */
+    @GameTest(template="empty",batch="until_evening_snow_seen_home",timeoutTicks=8000)
+    public static void homeFromTheSnowTheySeeEveryone(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var back=new Vec3[1];
+        pastTheBend(h,f,c,"snowseenhome")
+            .thenExecute(()->{back[0]=UntilEveningTests.sendable(f,c[0]);UntilEveningStaffTests.at(f,c[1],-20.5,-195.5);})
+            .thenWaitUntil(()->h.assertTrue(LowrySnow.in(f.base(P),c[1].getUUID()),"the second in the snow"))
+            .thenExecuteFor(150,()->{step(c[0],-1,0);step(c[1],-1,0);})
+            .thenIdle(2)
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(LowrySnow.lost(b,c[0].getUUID())&&LowrySnow.lost(b,c[1].getUUID()),"the light gone for both");
+                h.assertTrue(LowrySnow.hides(b,c[0].getUUID(),c[1].getUUID()),"each alone in the white");told(c[0]);})
+            .thenExecuteFor(110,()->step(c[0],-1,0))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
+            .thenIdle(25)
+            .thenExecute(()->{var b=f.base(P);var last=told(c[0]);
+                h.assertTrue(LowrySnow.in(b,c[1].getUUID())&&LowrySnow.lost(b,c[1].getUUID()),"the second still in the white");
+                h.assertTrue(last!=null&&last.isEmpty(),"told at the last to see everyone: "+last);
+                h.assertFalse(LowrySnow.hides(b,c[0].getUUID(),c[1].getUUID()),"nobody hidden from one who is home");})
+            .thenSucceed();
+    }
+    /** One rides out while the other is still in the white: in the hall they are told to see everyone. */
+    @GameTest(template="empty",batch="until_evening_snow_seen_coach",timeoutTicks=20000)
+    public static void homeByTheCoachTheySeeEveryone(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var back=new Vec3[1];
+        UntilEveningOutTests.atTheDoors(h,f,c,"snowseencoach")
+            .thenExecute(()->{back[0]=UntilEveningTests.sendable(f,c[0]);UntilEveningStaffTests.at(f,c[1],-20.5,-195.5);})
+            .thenWaitUntil(()->h.assertTrue(LowrySnow.in(f.base(P),c[1].getUUID()),"in the snow"))
+            .thenExecuteFor(40,()->step(c[1],-1,0))
+            .thenIdle(2)
+            .thenExecute(()->{h.assertTrue(LowrySnow.hides(f.base(P),c[0].getUUID(),c[1].getUUID()),"not seen from the terminal");told(c[0]);UntilEveningOutTests.aboardB(f,c[0],0);})
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryOut.KEY),"the offer"))
+            .thenExecute(()->Talk.choose(c[0],LowryTexts.LEAVE_IT))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
+            .thenIdle(25)
+            .thenExecute(()->{var b=f.base(P);var last=told(c[0]);h.assertTrue(LowrySnow.in(b,c[1].getUUID()),"the second still in the white");
+                h.assertTrue(last!=null&&last.isEmpty(),"told at the last to see everyone: "+last);
+                h.assertFalse(LowrySnow.hides(b,c[0].getUUID(),c[1].getUUID()),"nobody hidden from one who is home");})
             .thenSucceed();
     }
 }
