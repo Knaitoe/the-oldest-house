@@ -10,6 +10,7 @@ from PIL import Image
 
 root = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/the_oldest_house/textures'
 count = 0
+uneven = []
 for path in sorted(root.rglob('*.png')):
     raw = path.read_bytes()
     assert raw[:8] == b'\x89PNG\r\n\x1a\n', path
@@ -33,5 +34,11 @@ for path in sorted(root.rglob('*.png')):
     with Image.open(path) as image:
         image.load()
         assert image.width > 0 and image.height > 0, path
+        # 0.4.826: the game draws a block farther off from a copy of its picture halved up to four times. One of 1254 pixels cannot be
+        # halved evenly: its edge falls inside a pixel, and the film set's floor and the club's walls showed pale seams between blocks.
+        if path.relative_to(root).parts[0] in ('block', 'item'):
+            odd = [side for side in image.size if side >= 16 and side % 16]
+            if odd: uneven.append(f'{path.relative_to(root)} {image.width}x{image.height}')
     count += 1
-print(f'Decoded {count} native PNG textures; all chunk CRCs valid.')
+assert not uneven, 'These cannot be halved four times over: ' + ', '.join(uneven)
+print(f'Decoded {count} native PNG textures; all chunk CRCs valid, and every block and item picture halves evenly.')

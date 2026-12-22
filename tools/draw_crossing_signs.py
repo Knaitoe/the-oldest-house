@@ -58,7 +58,7 @@ def station(rnd):
 
 def keeper(rnd):
     """The keeper's plate by the office door: enamel, its letters and rim the same dark, a screw at each end, chipped at a corner."""
-    im = canvas(27, 9)
+    im = canvas(32, 16)  # 0.4.826: a sheet the game can halve evenly; the plate is its upper left corner
     field(im, (0, 0, 27, 9), '#e9e5d8', rnd, 2)
     border(im, (0, 0, 27, 9), '#24302a')
     write(im, 2, 2, 'KEEPER', '#1d2520')
@@ -128,7 +128,7 @@ SIGNS = [
     ('road', 3, 1, 'free', road, 0), ('ramp', 3, 1, 'decal', ramp, 0),
 ]
 # The keeper's plate is wider than its block: it hangs at eye height on the wall beside the door, reaching away from the door.
-PLACED = {'keeper': (-12, 4)}
+PLACED = {'keeper': (-12, -3)}
 
 
 _piece = signs.piece
