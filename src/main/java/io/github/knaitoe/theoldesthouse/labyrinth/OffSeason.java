@@ -27,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -465,6 +466,20 @@ public final class OffSeason {
         var mine=own(p);mine.putString("Woke",them.getGameProfile().getName());save(p,mine);
         cue(them,OffSeasonTexts.SPARED);cue(p,OffSeasonTexts.WOKE_THEM);
         return true;
+    }
+    /** 0.4.826: a blow on a reader asleep in the house wakes them as a hand does, and does them no harm. */
+    @SubscribeEvent(priority=EventPriority.HIGH) public static void strike(AttackEntityEvent e){
+        if(!(e.getEntity() instanceof ServerPlayer p)||!(e.getTarget() instanceof ServerPlayer them)||them==p||LiteraryVignettes.current(p)!=PLACE||LiteraryVignettes.current(them)!=PLACE)return;
+        var b=base(p);if(b!=null&&b.equals(base(them))&&shake(p,them))e.setCanceled(true);
+    }
+    /** 0.4.826: a blow on the thing is this house's to answer, and never a blow on a person. On a sleeper's chest, it wakes them, as a hand on it does; on the edge of the spare bed, nobody is there. */
+    public static boolean struck(ServerPlayer p,LiteraryActor a){
+        if(!is(a)||a.phase()!=LINEN)return false;
+        var b=base(p);if(b==null)return true;int n=GuestSite.roomAt(rel(a.position(),b));
+        if(a.gesture()==ASTRIDE){var them=sleeper(p.server,b,n);if(them!=null&&them!=p)shake(p,them);return true;}
+        for(var q:group(p.server,b)){var own=own(q);var r=room(own);if(r==null||r.n()!=n)continue;
+            own.remove("Glimpse");own.remove("Looking");if(own.getBoolean("Called"))own.putBoolean("CalledSeen",true);save(q,own);}
+        a.discard();cue(p,OffSeasonTexts.CALLED_SEEN);return true;
     }
     /** A reader in a guest bed here stays asleep, whatever the hour, until the night lets them up. */
     @SubscribeEvent public static void keepSleeping(CanContinueSleepingEvent e){

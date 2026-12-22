@@ -376,4 +376,51 @@ public final class OffSeasonTests {
                 if(borrowed.contains(l.getBlockState(c).getBlock()))h.fail("borrowed at "+c.subtract(b)+": "+l.getBlockState(c));
         }));
     }
+
+    @AfterBatch(batch="off_season_struck") public static void done18(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_struck_perched") public static void done19(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_struck_awake") public static void done26(ServerLevel l){close();}
+
+    /** What a reader has been shown since the last look, chat and action bar; the held-back packets let out first. */
+    private static List<String> shown(ServerPlayer p){p.connection.resumeFlushing();return NativeTestPlayers.messages(p);}
+
+    /** 0.4.826. What a friend does first is strike it: a blow on the thing astride a sleeper wakes the sleeper as a hand does, and is no blow on a person. */
+    @GameTest(template="empty",batch="off_season_struck",timeoutTicks=3000)
+    public static void aBlowOnTheThingWakesTheSleeperUnderIt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_struck_sleeper",P);p[1]=f.player("off_struck_friend",P);
+                OffSeason.edit(p[0],o->o.putInt("Milk",OffSeason.EMPTY));toBed(h,f,p[0]);}).thenIdle(OffSeason.DECIDE+10)
+            .thenExecute(()->{h.assertTrue(OffSeason.watching(f.own(p[0],P)),"watching from above");
+                var a=OffSeason.figure(f.level(P),f.base(P),room(f,p[0]));h.assertTrue(a!=null&&a.gesture()==OffSeason.ASTRIDE,"the thing on their chest");
+                p[1].moveTo(a.position().add(0,0,1.5));shown(p[1]);p[1].attack(a);}).thenIdle(3)
+            .thenExecute(()->{var own=f.own(p[0],P);var friend=f.own(p[1],P);var heard=shown(p[1]);
+                h.assertTrue(friend.getInt("FriendlyStrikes127")==0,"told off for striking it: "+heard);
+                h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(OffSeasonTexts.WOKEN)&&!p[0].isSleeping()&&own.getString("WokenBy").equals("off_struck_friend"),"woken in time: "+own.getString("Outcome"));
+                h.assertTrue(friend.getString("Woke").equals("off_struck_sleeper")&&heard.contains(OffSeasonTexts.WOKE_THEM),"the friend remembers it: "+heard);
+                h.assertTrue(OffSeason.figure(f.level(P),f.base(P),room(f,p[0]))==null,"it is gone");}));
+    }
+
+    /** 0.4.826. Struck where it sits on the edge of the spare bed, it is not there; nor is that a blow on a person. */
+    @GameTest(template="empty",batch="off_season_struck_perched",timeoutTicks=2000)
+    public static void aBlowOnItWhereItSitsFindsNobody(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_perched_caller",P);p[1]=f.player("off_perched_friend",P);var r=room(f,p[0]);f.at(p[0],P,r.doorway().getX()+.5,0,r.doorway().getZ()-1.5);
+                p[0].setYRot(0);p[0].setXRot(0);OffSeason.blow(p[0]);}).thenIdle(3)
+            .thenExecute(()->{var a=OffSeason.figure(f.level(P),f.base(P),room(f,p[0]));h.assertTrue(a!=null&&a.gesture()==OffSeason.PERCH,"on the edge of the spare bed");
+                p[1].moveTo(a.position().add(0,0,1.5));shown(p[1]);p[1].attack(a);}).thenIdle(3)
+            .thenExecute(()->{var heard=shown(p[1]);h.assertTrue(f.own(p[1],P).getInt("FriendlyStrikes127")==0,"told off for striking it: "+heard);
+                h.assertTrue(OffSeason.figure(f.level(P),f.base(P),room(f,p[0]))==null&&f.own(p[0],P).getBoolean("CalledSeen"),"nobody there");
+                h.assertTrue(heard.contains(OffSeasonTexts.CALLED_SEEN),"nobody, for the one who struck: "+heard);}));
+    }
+
+    /** 0.4.826. A blow on the friend asleep under it wakes them, as a hand does. */
+    @GameTest(template="empty",batch="off_season_struck_awake",timeoutTicks=2000)
+    public static void aBlowOnTheSleeperWakesThem(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_awake_sleeper",P);p[1]=f.player("off_awake_friend",P);
+                OffSeason.edit(p[0],o->o.putInt("Milk",OffSeason.EMPTY));toBed(h,f,p[0]);}).thenIdle(OffSeason.DECIDE+10)
+            .thenExecute(()->{h.assertTrue(OffSeason.watching(f.own(p[0],P)),"watching from above");p[1].moveTo(p[0].position().add(0,0,1.5));p[1].attack(p[0]);}).thenIdle(3)
+            .thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(OffSeasonTexts.WOKEN)&&!p[0].isSleeping(),"woken in time: "+own.getString("Outcome"));
+                h.assertTrue(p[0].getHealth()==p[0].getMaxHealth()&&f.own(p[1],P).getString("Woke").equals("off_awake_sleeper"),"and not hurt by it: "+p[0].getHealth());}));
+    }
 }

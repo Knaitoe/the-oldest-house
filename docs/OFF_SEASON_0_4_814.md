@@ -58,8 +58,9 @@ seconds in, the night is decided (`OffSeason.night`), in this order:
   (`VignetteGate.failed`) and carried back to the House. Their stay starts again from the beginning next time.
 - **Called.** Blowing the whistle in the house calls it. While the reader is awake in their room, it sits on the edge of the spare bed.
   When they look straight at it for a moment, nobody is there. That night it feeds, whatever is on the nightstand.
-- **Waking someone.** A hand (right click) on a sleeping reader wakes them. Before their night is decided, it becomes a quiet night. In
-  the view from above, it spares them: they wake in their bed with the spare bed's sheet on the floor.
+- **Waking someone.** A hand on a sleeping reader wakes them, and so does a blow, on them or on the thing on their chest (0.4.826). Before
+  their night is decided, it only drops the night. In the view from above, it spares them: they wake in their bed with the spare bed's
+  sheet on the floor.
 
 ## The end
 

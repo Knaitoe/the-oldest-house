@@ -498,6 +498,8 @@ public final class LiteraryVignettes {
         saveOver(d,p.getUUID(),place,before,own);
     }
     public static void attacked(ServerPlayer p,LiteraryActor actor){var place=current(p);if(place==null||!actor.scene().equals(place.id())||actor.owner().isPresent()&&!actor.owner().get().equals(p.getUUID()))return;
+        // 0.4.826: the thing in the guesthouse is nobody to be told off for striking.
+        if(place==LabyrinthPlace.OFF_SEASON&&OffSeason.struck(p,actor))return;
         // Blows do not hurt him and do not end the visit; they only push him off (0.4.120). The way through is to get away, or to hide.
         if(place==LabyrinthPlace.ELK_CARCASSES&&actor.role()==LiteraryActor.KILLER){ElkHunt.shoved(p,actor);return;}var d=LabyrinthData.get(p.server);var own=personal(d,p.getUUID(),place);var before=own.copy();
         if(place==LabyrinthPlace.HOLY_RABBIT&&actor.role()==LiteraryActor.FATHER){actor.appearance(actor.role(),actor.phase());actor.say("I'm awake. I'm here.");own.putInt("FatherAwake",own.getInt("FatherAwake")+1);own.putInt("Drowse",Math.max(0,own.getInt("Drowse")-100));}
