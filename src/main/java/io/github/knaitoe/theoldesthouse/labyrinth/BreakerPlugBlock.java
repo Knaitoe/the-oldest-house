@@ -40,7 +40,8 @@ public final class BreakerPlugBlock extends HorizontalDirectionalBlock implement
     @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState s){return new BreakerPlugBlockEntity(pos,s);}
     @Override protected void onRemove(BlockState s,Level level,BlockPos pos,BlockState now,boolean moved){
         if(!s.is(now.getBlock())&&level.getBlockEntity(pos) instanceof BreakerPlugBlockEntity plug){
-            ItemStack fuse=plug.fuse();if(!fuse.isEmpty())Containers.dropItemStack(level,pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,fuse.copy());plug.clear();
+            // 0.4.826: where building is refused the wall is only being put back as it was, and the fuse is still in the hand.
+            ItemStack fuse=plug.fuse();if(!fuse.isEmpty()&&!level.restoringBlockSnapshots)Containers.dropItemStack(level,pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,fuse.copy());plug.clear();
         }
         super.onRemove(s,level,pos,now,moved);
     }

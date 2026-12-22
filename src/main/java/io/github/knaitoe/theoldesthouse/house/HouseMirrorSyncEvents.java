@@ -281,6 +281,9 @@ public final class HouseMirrorSyncEvents {
                 continue;
             }
 
+            if (target == server.overworld() && HouseDimensionMirror.isInUseInTheYard(target, origin, sync.pos(), source.getBlockState(sync.pos()))) {
+                continue;
+            }
             HouseDimensionMirror.copyStateAndBlockEntity(source, target, sync.pos());
         }
     }
@@ -333,7 +336,8 @@ public final class HouseMirrorSyncEvents {
      * or destroyed: their contents live in the House dimension.
      */
     private static boolean isProtectedOverworldProxy(ServerLevel level, BlockPos origin, BlockPos pos) {
-        if (!level.dimension().equals(Level.OVERWORLD) || !HouseDimensionMirror.isDomesticPosition(origin, pos)) {
+        // 0.4.826: within the walls, not on the whole lot: a chest a reader set down on the grass is theirs, and has no other in the House.
+        if (!level.dimension().equals(Level.OVERWORLD) || !HouseDimensionMirror.isWithinWalls(origin, pos)) {
             return false;
         }
         BlockEntity blockEntity = level.getBlockEntity(pos);

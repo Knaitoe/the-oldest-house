@@ -12,7 +12,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.MinecraftServer;
@@ -345,10 +344,7 @@ public final class HouseBetweenRoom {
                 || HouseDimensionMirror.isInventoryBearing(level, source)) {
             return;
         }
-        CompoundTag data = source.saveWithoutMetadata(level.registryAccess());
-        if (!data.equals(target.saveWithoutMetadata(level.registryAccess()))) {
-            target.loadWithComponents(data, level.registryAccess());
-            target.setChanged();
+        if (HouseDimensionMirror.copyShown(source, target, level.registryAccess())) {
             level.sendBlockUpdated(to, state, state, Block.UPDATE_CLIENTS);
         }
     }

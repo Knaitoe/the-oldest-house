@@ -1,7 +1,9 @@
 package io.github.knaitoe.theoldesthouse.house;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.level.Level;
@@ -79,6 +81,17 @@ public final class HouseDimensionMirror {
     }
 
     /**
+     * 0.4.826: true within the manor's walls, the walls themselves with them: where every box of its own stands. The rest of the lot is
+     * the yard round it, and what stands there a reader has set down.
+     */
+    public static boolean isWithinWalls(BlockPos origin, BlockPos pos) {
+        int x = pos.getX() - origin.getX();
+        int y = pos.getY() - origin.getY();
+        int z = pos.getZ() - origin.getZ();
+        return HouseLayout.isWithinMass(x, y, z) || HouseLayout.isRoomInterior(x, y, z);
+    }
+
+    /**
      * Whether a block entity carries items. These never cross dimensions,
      * whether through a container interface, {@link Clearable} (lecterns,
      * jukeboxes, campfires) or an item-handler capability (modded storage).
@@ -88,6 +101,56 @@ public final class HouseDimensionMirror {
             return true;
         }
         return level.getCapability(Capabilities.ItemHandler.BLOCK, blockEntity.getBlockPos(), null) != null;
+    }
+
+    /**
+     * 0.4.826: a block entity that keeps a reader's own thing and gives it back when it comes down (a mounted fuse, a hung drawing).
+     * {@link #kept} is the saved field it is under. The block is copied with its wall; the thing stays where the reader put it.
+     */
+    public interface Keeps {
+        String kept();
+    }
+
+    /** What of a block entity goes into a copy with its block: everything but a reader's own thing kept in it. */
+    public static CompoundTag shown(BlockEntity blockEntity, HolderLookup.Provider registries) {
+        CompoundTag data = blockEntity.saveWithoutMetadata(registries);
+        if (blockEntity instanceof Keeps keeps) {
+            data.remove(keeps.kept());
+        }
+        return data;
+    }
+
+    /**
+     * Copies what is shown of one block entity to another of the same type, which goes on keeping what it keeps itself.
+     *
+     * @return whether anything changed
+     */
+    static boolean copyShown(BlockEntity source, BlockEntity target, HolderLookup.Provider registries) {
+        CompoundTag data = shown(source, registries);
+        if (data.equals(shown(target, registries))) {
+            return false;
+        }
+        if (target instanceof Keeps keeps) {
+            Tag own = target.saveWithoutMetadata(registries).get(keeps.kept());
+            if (own != null) {
+                data.put(keeps.kept(), own);
+            }
+        }
+        target.loadWithComponents(data, registries);
+        target.setChanged();
+        return true;
+    }
+
+    /**
+     * 0.4.826: a box in the yard that is not as the House has it only because it is in use (a furnace lit, a barrel open, a hung
+     * drawing's hands full): the same block on both sides, outside the walls. What it holds never crosses, so this does not either.
+     */
+    static boolean isInUseInTheYard(ServerLevel overworld, BlockPos origin, BlockPos pos, BlockState insideState) {
+        if (!overworld.getBlockState(pos).is(insideState.getBlock()) || isWithinWalls(origin, pos)) {
+            return false;
+        }
+        BlockEntity blockEntity = overworld.getBlockEntity(pos);
+        return blockEntity != null && (blockEntity instanceof Keeps || isInventoryBearing(overworld, blockEntity));
     }
 
     /**
@@ -133,14 +196,9 @@ public final class HouseDimensionMirror {
             return false;
         }
 
-        CompoundTag sourceData = sourceEntity.saveWithoutMetadata(source.registryAccess());
-        CompoundTag targetData = targetEntity.saveWithoutMetadata(target.registryAccess());
-        if (sourceData.equals(targetData)) {
+        if (!copyShown(sourceEntity, targetEntity, target.registryAccess())) {
             return false;
         }
-
-        targetEntity.loadWithComponents(sourceData, target.registryAccess());
-        targetEntity.setChanged();
 
         BlockState state = target.getBlockState(pos);
         target.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
@@ -188,7 +246,8 @@ public final class HouseDimensionMirror {
                             pos.set(x, y, z);
                             BlockState state = source.getBlockState(pos);
                             if (state == target.getBlockState(pos)
-                                    || isUnmirrored(origin, pos)) {
+                                    || isUnmirrored(origin, pos)
+                                    || isInUseInTheYard(overworld, origin, pos, state)) {
                                 continue;
                             }
                             overworld.setBlock(pos.immutable(), state, MIRROR_FLAGS);

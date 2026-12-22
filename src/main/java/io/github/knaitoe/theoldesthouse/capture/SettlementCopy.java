@@ -165,7 +165,7 @@ public final class SettlementCopy {
             if (HouseDimensionMirror.isInventoryBearing(source, blockEntity)) {
                 continue; // Copied empty: nothing in a copy can be duplicated.
             }
-            blockEntities.put(index(at.getX(), at.getY(), at.getZ()), blockEntity.saveWithoutMetadata(source.registryAccess()));
+            blockEntities.put(index(at.getX(), at.getY(), at.getZ()), HouseDimensionMirror.shown(blockEntity, source.registryAccess()));
         }
     }
 

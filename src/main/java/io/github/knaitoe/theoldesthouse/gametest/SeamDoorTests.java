@@ -2,6 +2,10 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.*;
+import io.github.knaitoe.theoldesthouse.labyrinth.Artifacts;
+import io.github.knaitoe.theoldesthouse.labyrinth.EndingKeepsakeRegistry;
+import io.github.knaitoe.theoldesthouse.labyrinth.EndingKeepsakes;
+import io.github.knaitoe.theoldesthouse.labyrinth.HeDidItRegistry;
 import io.github.knaitoe.theoldesthouse.network.HouseDoorHandlePayload;
 import io.github.knaitoe.theoldesthouse.network.HouseDoorSwingPayload;
 import io.github.knaitoe.theoldesthouse.network.HouseTransitionContextPayload;
@@ -378,6 +382,73 @@ public final class SeamDoorTests {
             h.assertTrue(f.outside.getBlockState(f.lower).getValue(DoorBlock.HALF)==DoubleBlockHalf.LOWER
                     &&f.outside.getBlockState(f.lower.above()).getValue(DoorBlock.HALF)==DoubleBlockHalf.UPPER,"the native mirrored lower and upper halves keep their identities");
             h.assertTrue(f.outside.getEntitiesOfClass(ItemEntity.class,new AABB(f.lower).inflate(3)).isEmpty(),"copying the two halves and their support creates no broken-door item debris");h.succeed();
+        });
+    }
+
+    @AfterBatch(batch="seam_yard") public static void yardCleanup(ServerLevel level){cleanup();}
+    @AfterBatch(batch="seam_keeps") public static void keepsCleanup(ServerLevel level){cleanup();}
+    /** A hand on one face of a block, with this in it, through the real use path. */
+    private static void use(ServerPlayer p,BlockPos at,Direction face,ItemStack held){
+        p.setItemInHand(InteractionHand.MAIN_HAND,held);
+        p.gameMode.useItemOn(p,p.serverLevel(),held,InteractionHand.MAIN_HAND,new BlockHitResult(at.getCenter().relative(face,.5),face,at,false));
+    }
+
+    /**
+     * 0.4.826: the manor's own boxes stay shut from outside, for what is in them is in the House. What a reader sets down on the grass
+     * in front of it is theirs: a chest there opens and breaks, and a furnace burns.
+     */
+    @GameTest(template="empty",batch="seam_yard",timeoutTicks=200)
+    public static void whatAReaderSetsDownInFrontOfTheHouseOpensBurnsAndBreaks(GameTestHelper h){
+        fixture=new Fixture(h,291000);var f=fixture;var wrong=new ArrayList<String>();
+        var chest=f.lower.offset(1,0,-4);var furnace=f.lower.offset(-1,0,-4);var barrel=f.lower.offset(-1,0,3);
+        for(var level:new ServerLevel[]{f.inside,f.outside})level.setBlock(barrel,Blocks.BARREL.defaultBlockState(),FLAGS);
+        f.player=NativeTestPlayers.survival(h,"yard_reader");var p=f.player;p.setNoGravity(true);
+        p.teleportTo(f.outside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()-2.5,0,0);p.setDeltaMovement(Vec3.ZERO);
+        use(p,chest.below(),Direction.UP,new ItemStack(Items.CHEST));use(p,furnace.below(),Direction.UP,new ItemStack(Items.FURNACE));
+        h.runAfterDelay(30,()->{
+            h.assertTrue(f.outside.getBlockState(chest).is(Blocks.CHEST)&&f.outside.getBlockState(furnace).is(Blocks.FURNACE),"a chest and a furnace set down in the yard stand there");
+            use(p,chest,Direction.UP,ItemStack.EMPTY);if(!(p.containerMenu instanceof net.minecraft.world.inventory.ChestMenu))wrong.add("the chest does not open");p.closeContainer();
+            use(p,furnace,Direction.UP,ItemStack.EMPTY);if(!(p.containerMenu instanceof net.minecraft.world.inventory.FurnaceMenu))wrong.add("the furnace does not open");p.closeContainer();
+            var fire=(net.minecraft.world.level.block.entity.FurnaceBlockEntity)f.outside.getBlockEntity(furnace);fire.setItem(0,new ItemStack(Items.BEEF,8));fire.setItem(1,new ItemStack(Items.COAL,8));
+        });
+        h.runAfterDelay(70,()->{
+            var fire=(net.minecraft.world.level.block.entity.FurnaceBlockEntity)f.outside.getBlockEntity(furnace);
+            h.assertTrue(fire.getItem(1).getCount()==7,"the furnace has taken its first coal: "+fire.getItem(1));
+            if(!f.outside.getBlockState(furnace).getValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT))wrong.add("the furnace goes dark while it burns");
+            p.gameMode.destroyBlock(chest);if(!f.outside.getBlockState(chest).isAir())wrong.add("the chest does not break");
+            use(p,barrel,Direction.UP,ItemStack.EMPTY);p.gameMode.destroyBlock(barrel);
+            h.assertTrue(p.containerMenu==p.inventoryMenu&&f.outside.getBlockState(barrel).is(Blocks.BARREL),"a barrel of the manor's own, inside the walls, neither opens nor breaks from out here");
+            h.assertTrue(wrong.isEmpty(),"what a reader sets down in front of the House is theirs to use: "+wrong);
+        });
+        h.runAfterDelay(110,()->{
+            h.assertTrue(f.outside.getBlockState(chest).isAir()&&f.inside.getBlockState(chest).isAir(),"taken up again, the chest is gone from both sides");h.succeed();
+        });
+    }
+
+    /** 0.4.826: a fuse or a drawing hung on a wall near the House is seen from both sides, and is given back once, on the side it was hung on. */
+    @GameTest(template="empty",batch="seam_keeps",timeoutTicks=200)
+    public static void whatAReaderHangsNearTheHouseIsGivenBackOnceOnTheirOwnSide(GameTestHelper h){
+        fixture=new Fixture(h,293000);var f=fixture;var wrong=new ArrayList<String>();
+        var fuse=f.lower.offset(-1,0,-4);var drawing=f.lower.offset(1,0,-4);
+        for(var level:new ServerLevel[]{f.inside,f.outside})for(var at:new BlockPos[]{fuse,drawing})level.setBlock(at.north(),Blocks.STONE.defaultBlockState(),FLAGS);
+        f.player=NativeTestPlayers.survival(h,"yard_hanger");var p=f.player;p.setNoGravity(true);
+        p.teleportTo(f.outside,f.lower.getX()+.5,f.lower.getY(),f.lower.getZ()-2.5,180,0);p.setDeltaMovement(Vec3.ZERO);
+        var sheet=ItemStack.EMPTY;Artifacts.give(p,Artifacts.Kind.DRAWING);for(var s:p.getInventory().items)if(Artifacts.mine(s,p,Artifacts.Kind.DRAWING))sheet=s.copy();p.getInventory().clearContent();
+        use(p,drawing.north(),Direction.SOUTH,sheet);use(p,fuse.north(),Direction.SOUTH,EndingKeepsakes.own(p,EndingKeepsakes.Kind.FUSE));
+        java.util.function.BiFunction<ServerLevel,BlockPos,List<ItemEntity>> fallen=(level,at)->level.getEntitiesOfClass(ItemEntity.class,new AABB(at).inflate(1.4,3,1.4));
+        h.runAfterDelay(45,()->{
+            for(var level:new ServerLevel[]{f.outside,f.inside})h.assertTrue(level.getBlockState(fuse).is(EndingKeepsakeRegistry.PLUG.get())&&level.getBlockState(drawing).is(HeDidItRegistry.DRAWING.get()),
+                "both hang on the wall as seen from "+level.dimension().location()+": "+level.getBlockState(fuse)+", "+level.getBlockState(drawing));
+            p.gameMode.destroyBlock(fuse);p.gameMode.destroyBlock(drawing);
+        });
+        h.runAfterDelay(60,()->{
+            for(var level:new ServerLevel[]{f.outside,f.inside})h.assertTrue(level.getBlockState(fuse).isAir()&&level.getBlockState(drawing).isAir(),"taken down, both are gone from "+level.dimension().location());
+            for(var at:new BlockPos[]{fuse,drawing})for(var e:fallen.apply(f.inside,at))wrong.add("a second "+e.getItem().getHoverName().getString()+" on the House's side");
+            h.assertTrue(wrong.isEmpty(),"each is given back once: "+wrong);
+            var back=fallen.apply(f.outside,fuse);
+            h.assertTrue(back.size()==1&&EndingKeepsakes.mine(back.get(0).getItem(),p,EndingKeepsakes.Kind.FUSE),"the fuse itself is at the foot of the wall: "+back);
+            h.assertTrue(p.getInventory().items.stream().filter(s->Artifacts.mine(s,p,Artifacts.Kind.DRAWING)).count()==1,"and the drawing is back in their pack");
+            h.succeed();
         });
     }
 }

@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
+import io.github.knaitoe.theoldesthouse.house.HouseDimensionMirror;
 import io.github.knaitoe.theoldesthouse.house.HouseLayout;
 import io.github.knaitoe.theoldesthouse.house.HouseLayout.Room;
 import io.github.knaitoe.theoldesthouse.house.HouseLayout.Window;
@@ -47,6 +48,7 @@ final class HouseStructureChecks {
         failures.addAll(roomsAreReachable());
         failures.addAll(interiorCountsAsInside());
         failures.addAll(hallKeepsItsFurniture());
+        failures.addAll(boxesStandWithinTheWalls());
         return failures;
     }
 
@@ -73,6 +75,24 @@ final class HouseStructureChecks {
                     || state.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.KIND) != piece[1]
                     || state.getValue(io.github.knaitoe.theoldesthouse.house.HouseholdFurnitureBlock.FACING) != piece[2]) {
                 failures.add("the hall's " + piece[1] + " is missing or turned at " + rel(at.getX(), at.getY(), at.getZ()) + ": " + state);
+            }
+        }
+        return failures;
+    }
+
+    /** 0.4.826: a box in the yard is taken for a reader's and opens to a hand from outside (HouseDimensionMirror.isWithinWalls), so none of the manor's own stands there. */
+    private List<String> boxesStandWithinTheWalls() {
+        List<String> failures = new ArrayList<>();
+        HouseLayout.Box lot = HouseLayout.SITE;
+        for (int x = lot.x0(); x <= lot.x1(); x++) {
+            for (int y = lot.y0(); y <= lot.y1(); y++) {
+                for (int z = lot.z0(); z <= lot.z1(); z++) {
+                    BlockPos pos = origin.offset(x, y, z);
+                    var box = level.getBlockEntity(pos);
+                    if (box != null && HouseDimensionMirror.isInventoryBearing(level, box) && !HouseDimensionMirror.isWithinWalls(origin, pos)) {
+                        failures.add("a box of the manor's own stands outside its walls at " + rel(x, y, z) + ": " + level.getBlockState(pos));
+                    }
+                }
             }
         }
         return failures;

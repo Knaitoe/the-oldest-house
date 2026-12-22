@@ -249,4 +249,37 @@ public final class EndingKeepsakeTests {
         }finally{NativeTestPlayers.remove(p);}
         h.succeed();
     }
+
+    /** 0.4.826: on a wall that is not theirs to build on (a claim, the House's own halls) the fuse does not stay, and there is still only the one. */
+    @GameTest(template="empty",timeoutTicks=100)
+    public static void aWallThatWillNotHaveTheFuseGivesNoSecondOne(GameTestHelper h){
+        var p=NativeTestPlayers.survival(h,"fuse_refused");var l=h.getLevel();floor(h,10);at(h,p,2.5,2.5);h.setBlock(new BlockPos(2,1,7),Blocks.STONE);
+        var wall=h.absolutePos(new BlockPos(2,1,7));var mount=wall.north();
+        java.util.function.Consumer<net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent> refuse=e->{if(e.getEntity()==p)e.setCanceled(true);};
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL,false,net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent.class,refuse);
+        try{
+            p.setItemInHand(InteractionHand.MAIN_HAND,EndingKeepsakes.own(p,Kind.FUSE));
+            for(int i=0;i<3;i++)p.gameMode.useItemOn(p,l,p.getMainHandItem(),InteractionHand.MAIN_HAND,new net.minecraft.world.phys.BlockHitResult(wall.getCenter().add(0,0,-.5),Direction.NORTH,wall,false));
+            h.assertTrue(l.getBlockState(mount).isAir()&&held(p,Kind.FUSE)==1,"it is not on the wall, and is still in their hand: "+l.getBlockState(mount)+", "+held(p,Kind.FUSE));
+            var drops=l.getEntitiesOfClass(ItemEntity.class,new AABB(mount).inflate(2),e->e.getItem().is(Kind.FUSE.item()));
+            h.assertTrue(drops.isEmpty(),"and no other falls off the wall: "+drops.size());
+        }finally{NeoForge.EVENT_BUS.unregister(refuse);NativeTestPlayers.remove(p);}
+        h.succeed();
+    }
+
+    /** 0.4.826: a copy of a reader's room shows what hangs in it, and gives none of it back. */
+    @GameTest(template="empty",timeoutTicks=100)
+    public static void aCopyOfAReadersRoomHoldsNoSecondFuse(GameTestHelper h){
+        var p=NativeTestPlayers.survival(h,"fuse_copied");var l=h.getLevel();floor(h,10);at(h,p,2.5,2.5);h.setBlock(new BlockPos(2,1,7),Blocks.STONE);
+        var mount=h.absolutePos(new BlockPos(2,1,6));var twin=h.absolutePos(new BlockPos(7,1,6));
+        var copy=new io.github.knaitoe.theoldesthouse.capture.SettlementCopy(l,h.absolutePos(new BlockPos(1,0,5)),h.absolutePos(new BlockPos(3,2,7)),l,h.absolutePos(new BlockPos(6,0,5)));
+        try{
+            h.assertTrue(BreakerPlugBlock.mount(l,mount,Direction.NORTH,EndingKeepsakes.own(p,Kind.FUSE)),"it hangs in the room");
+            copy.runToCompletion();h.assertTrue(l.getBlockState(twin).is(EndingKeepsakeRegistry.PLUG.get()),"and is seen in the copy: "+l.getBlockState(twin));
+            java.util.function.ToIntFunction<BlockPos> fallen=at->l.getEntitiesOfClass(ItemEntity.class,new AABB(at).inflate(1.5),e->e.getItem().is(Kind.FUSE.item())).size();
+            l.destroyBlock(twin,false);h.assertTrue(fallen.applyAsInt(twin)==0,"off the copied wall comes nothing: "+fallen.applyAsInt(twin));
+            l.destroyBlock(mount,false);h.assertTrue(fallen.applyAsInt(mount)==1,"off their own wall comes the fuse: "+fallen.applyAsInt(mount));
+        }finally{copy.releaseTickets();NativeTestPlayers.remove(p);}
+        h.succeed();
+    }
 }

@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.Chunks;
+import io.github.knaitoe.theoldesthouse.house.HouseDimensionMirror;
 import com.mojang.serialization.MapCodec;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import java.util.UUID;
@@ -181,9 +182,10 @@ public final class TheDrawing {
         }
     }
     /** Whose drawing it is, their name in her hand under their figure, and the sheet itself, kept to give back. */
-    public static final class Sheet extends BlockEntity {
+    public static final class Sheet extends BlockEntity implements HouseDimensionMirror.Keeps {
         public @Nullable UUID owner;public String name="";ItemStack kept=ItemStack.EMPTY;
         public Sheet(BlockPos p,BlockState s){super(HeDidItRegistry.DRAWING_ENTITY.get(),p,s);}
+        @Override public String kept(){return "Kept";}
         @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider r){
             super.saveAdditional(t,r);if(owner!=null)t.putUUID("Owner",owner);t.putString("Name",name);if(!kept.isEmpty())t.put("Kept",kept.save(r));
         }
