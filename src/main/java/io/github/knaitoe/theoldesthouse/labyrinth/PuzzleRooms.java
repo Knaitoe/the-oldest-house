@@ -155,8 +155,9 @@ public final class PuzzleRooms {
     /** Which puzzle room a player stands in, if any. */
     public static @Nullable LabyrinthPlace at(ServerPlayer p){
         var origin=HouseSavedData.get(p.server).houseOrigin();
-        if(origin==null||!p.level().dimension().equals(HouseDimensions.INTERIOR))return null;
-        var place=LabyrinthPlaces.placeAt(origin,p.blockPosition());return is(place)?place:null;
+        if(origin==null||!HouseDimensions.isHouseDimension(p.level().dimension()))return null;
+        // 0.4.826: three of them stand in the open air, not among the rooms.
+        var place=LabyrinthPlaces.placeAt(origin,p.blockPosition());return is(place)&&p.level().dimension().equals(NovelRooms.dimension(place))?place:null;
     }
     public static @Nullable BlockPos base(MinecraftServer server,LabyrinthPlace place){var origin=HouseSavedData.get(server).houseOrigin();return origin==null?null:LabyrinthPlaces.base(origin,place);}
     /** The far door, before its room is solved, when the far door itself is what waits. */

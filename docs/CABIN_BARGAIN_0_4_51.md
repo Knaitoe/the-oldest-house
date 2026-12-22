@@ -136,7 +136,7 @@ Refusing at any ask is an answer. The player must be willing to sacrifice all, s
   - the cabin;
   - a family copy;
   - a room holding one of the reader's saved ways back or their own animals;
-  - the elk lot while the elk fan it opens is unfinished;
+  - a story that opens another while that other is unfinished: the elk lot (the elk fan), Ted the Caver (the God of the Pitt), the tunnel (the deer road), the drowned town (the Shallows). Until 0.4.826 only the elk lot was kept;
   - a room that would leave the account short of thirty-three across two kinds.
 - **Nothing already given comes back.**
 

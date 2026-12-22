@@ -34,6 +34,20 @@ public final class YardStockTests {
     private static void ready(LiteraryTests.Fixture f,ServerLevel l){var s=YardStock.state(l);s.putLong("Ready",0);f.data().setStateEntry(YardStock.STATE,YardStock.PLACE.id(),s);}
     private static boolean leaf(ServerLevel l,BlockPos b,BlockPos rel){return YardBlock.is(l.getBlockState(b.offset(rel)),YardBlock.Kind.STOCK_LEAF)&&YardBlock.is(l.getBlockState(b.offset(rel).above(2)),YardBlock.Kind.STOCK_LEAF);}
 
+    /** 0.4.826: the three puzzle rooms that stand in the open air were solved without a word: whoever was in them was looked for indoors. */
+    @AfterBatch(batch="yard_solved") public static void solvedDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="yard_solved",timeoutTicks=100)
+    public static void aPuzzleSolvedInTheOpenAirIsToldToWhoeverIsThere(GameTestHelper h){
+        var f=active=new LiteraryTests.Fixture(h);
+        for(var place:List.of(LabyrinthPlace.YARD_SURVEY,LabyrinthPlace.YARD_SURVEY_DEEP,YardStock.PLACE,LabyrinthPlace.TURNING_LANDING)){
+            var l=f.level(place);var p=player(h,f,"solver_"+place.slot());at(p,l,f.base(place),.5,1,-9.5);
+            h.assertTrue(PuzzleRooms.at(p)==place,"a reader standing in "+place.id()+" is in it: "+PuzzleRooms.at(p));
+            PuzzleRooms.solve(l,place,"Solved: "+place.id());
+            h.assertTrue(NativeTestPlayers.messages(p).contains("Solved: "+place.id()),"and is told when it is solved: "+NativeTestPlayers.messages(p));
+        }
+        h.succeed();
+    }
+
     @GameTest(template="empty",batch="yard_stock",timeoutTicks=6000)
     public static void theHerdComesIntoTheLaneUntilBothPenGatesAreSwung(GameTestHelper h){
         var f=fixture(h);var l=f.out;var b=f.base(YardStock.PLACE);var p=player(h,f,"stock_reader");List<UUID> ids=new ArrayList<>();var K=YardStock.GATES.get(0);var L=YardStock.GATES.get(1);

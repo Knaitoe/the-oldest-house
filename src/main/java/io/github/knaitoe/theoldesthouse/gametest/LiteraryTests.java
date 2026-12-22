@@ -869,6 +869,22 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
         h.succeed();
     }
     @AfterBatch(batch="literary_closure_personal") public static void closurePersonalDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="literary_closure_opens",timeoutTicks=100)
+    public static void aRefusalNeverTakesTheStoryThatStillOpensAnother(GameTestHelper h){
+        var f=new Fixture(h);var d=f.data();
+        for(var pair:List.of(List.of(LabyrinthPlace.ELK_LOT,LabyrinthPlace.ELK_FAN),List.of(LabyrinthPlace.TED_CAVER,LabyrinthPlace.PITT),
+                List.of(LabyrinthPlace.TUNNEL_PERIPHERY,LabyrinthPlace.DEER_ROAD),List.of(LabyrinthPlace.DROWNED_TOWN,LabyrinthPlace.SHALLOWS))){
+            var first=pair.get(0);var then=pair.get(1);var p=NativeTestPlayers.survival(h,"refuser_"+first.slot());f.players.add(p);d.visit(p.getUUID(),first);
+            h.assertTrue(!LiteraryVignettes.canDeal(d,p.getUUID(),then),then.id()+" waits for "+first.id());
+            h.assertTrue(LiteraryCabinChoices.personalClosure(p)!=first,"left unfinished, "+first.id()+" is not the room that goes dark: "+then.id()+" would go with it");
+            // The pitt has no account of its own: it is finished by its record.
+            if(then==LabyrinthPlace.PITT){var own=LiteraryVignettes.personal(d,p.getUUID(),then);own.putBoolean("Completed",true);LiteraryVignettes.save(d,p.getUUID(),then,own);}
+            else WitnessAccount.resolve(d,p.getUUID(),WitnessAccount.Story.of(then.id()),"had_it");
+            h.assertTrue(LiteraryCabinChoices.personalClosure(p)==first,"with "+then.id()+" had, the room they last walked out of is: "+LiteraryCabinChoices.personalClosure(p));
+        }
+        h.succeed();
+    }
+    @AfterBatch(batch="literary_closure_opens") public static void closureOpensDone(ServerLevel l){close();}
     @GameTest(template="empty",batch="literary_confession",timeoutTicks=7000)
     public static void theActualCarriedQuillResumesAcrossVisitsAndTheSealedJournalIsReadPersonally(GameTestHelper h){var f=new Fixture(h);var place=LabyrinthPlace.CONFESSION;var p=f.player("quill_reader",place);f.source(p,place);p.getInventory().add(new ItemStack(Items.WRITABLE_BOOK));f.at(p,place,1,0,-18);f.look(p,f.base(place).offset(1,1,-22));journalChapter(h,f,p,0);}
     /**

@@ -51,8 +51,8 @@ public final class LiteraryCabinChoices {
      * The room a refusal closes for this reader: the unfinished room they most recently walked out of; otherwise an
      * unfinished room they have not reached; only when nothing is left unfinished, a finished one. Never the finale's
      * shield route, the cabin itself or a family copy; never a room holding one of their saved ways back or their own
-     * animals; never one that would leave their account short of its quota; never the elk lot while the elk fan, which it
-     * opens, is still unfinished.
+     * animals; never one that would leave their account short of its quota; never one that still opens another for them
+     * ({@link #OPENS}).
      */
     public static @Nullable LabyrinthPlace personalClosure(ServerPlayer p){
         var d=LabyrinthData.get(p.server);UUID id=p.getUUID();
@@ -66,11 +66,18 @@ public final class LiteraryCabinChoices {
         if(!unfinished.isEmpty())return unfinished.get(p.getRandom().nextInt(unfinished.size()));
         return all.isEmpty()?null:all.get(p.getRandom().nextInt(all.size()));
     }
+    /** The stories that are dealt only to a reader who has had another, by the one that opens them: while the second is unfinished, closing the first would take both. */
+    static final Map<LabyrinthPlace,LabyrinthPlace> OPENS=Map.of(LabyrinthPlace.ELK_LOT,LabyrinthPlace.ELK_FAN,LabyrinthPlace.TED_CAVER,LabyrinthPlace.PITT,
+            LabyrinthPlace.TUNNEL_PERIPHERY,LabyrinthPlace.DEER_ROAD,LabyrinthPlace.DROWNED_TOWN,LabyrinthPlace.SHALLOWS);
+    /** Whether this reader has had the place's story: by their account, or for a place without one of its own (the pitt) by its record. */
+    private static boolean had(LabyrinthData d,UUID id,LabyrinthPlace place){
+        var story=WitnessAccount.Story.of(place.id());
+        return story!=null?WitnessAccount.has(d,id,story):LiteraryVignettes.personal(d,id,place).getBoolean("Completed");
+    }
     static boolean eligible(LabyrinthData d,ServerPlayer p,LabyrinthPlace v){
         var story=WitnessAccount.Story.of(v.id());UUID id=p.getUUID();
         if(story==null||!v.isFinishable()||v==LabyrinthPlace.HOLLOWAY_CAMP||v==LabyrinthPlace.END_WORLD_CABIN||v==LabyrinthPlace.FAMILY_COPY||v==LabyrinthPlace.OLD_CABIN||closed(d,id,v))return false;
-        var fan=WitnessAccount.Story.of(LabyrinthPlace.ELK_FAN.id());
-        if(v==LabyrinthPlace.ELK_LOT&&fan!=null&&!WitnessAccount.has(d,id,fan))return false;
+        var opened=OPENS.get(v);if(opened!=null&&!had(d,id,opened))return false;
         var origin=HouseSavedData.get(p.server).houseOrigin();var room=origin==null?null:LabyrinthPlaces.base(origin,v);
         if(room!=null){var bounds=IndianLakeRooms.bounds(room,v);
             if(d.hasReturn(id,point->point.dimension().equals(NovelRooms.dimension(v))&&bounds.contains(point.pos())))return false;
