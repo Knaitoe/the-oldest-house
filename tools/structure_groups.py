@@ -1,21 +1,24 @@
-"""The complete native suite, in two halves (run 1576, 13 November 2026).
+"""The complete native suite, in five parts that run at the same time.
 
-The complete suite runs every namespace in build.gradle's default list. Until run 1576 it ran in one game test server in the build job.
-Run 1575 took 97m48s for it. In run 1576 the job's own 100-minute limit stopped it after 969 of its roughly 1,060 batches, with no case
-failed. It now runs in two halves, in two jobs at the same time:
+The complete suite runs every namespace in build.gradle's default list. Until run 1576 (13 November 2026) it ran in one game test server;
+run 1575 took 97m48s for it and run 1576 was stopped by the job's limit. It then ran in two halves, and by run 2309 (21 December) the main
+half alone took 66 minutes. The parts, each with its minutes in run 2309:
 
-  rest   the long vignettes in REST, in the structure-rest job (about 50 minutes of run 1575's complete suite);
-  sweep  the multiplayer sweep and the checks of every place in SWEEP (0.4.740), in the group-sweep job;
-  main   every other namespace in the default list, in the build job (about 47 minutes).
+  drawn  the cases that write what the build job's client draws, in the build job (20);
+  books  the literary cases, the ordinary halls' and The List's, in the structure job (26);
+  rest   the long vignettes in REST, in the structure job (28);
+  main   every other namespace in the default list, in the structure job (25);
+  sweep  the multiplayer sweep and the checks of every place in SWEEP (0.4.740), in the structure job (22 since 0.4.826).
 
-The main half is the default list less REST, so a namespace added to that list is run without a second list to keep here. A case's
-namespace is the one NeoForge filters it by: its @GameTest templateNamespace when it has one, otherwise its class's @GameTestHolder.
+A namespace added to the default list is run in main without a second list to keep here. A case's namespace is the one NeoForge filters it
+by: its @GameTest templateNamespace when it has one, otherwise its class's @GameTestHolder.
 
 Usage:
-  python3 tools/structure_groups.py namespaces main|rest|sweep   the half's namespaces, comma-separated, for -PgameTestNamespaces
-  python3 tools/structure_groups.py declared main|rest|sweep     how many cases the half declares
-  python3 tools/structure_groups.py --check                every REST namespace is in the default list, every declared case is in a
-                                                           namespace the default list runs, and the halves add up to every case
+  python3 tools/structure_groups.py namespaces PART      the part's namespaces, comma-separated, for -PgameTestNamespaces
+  python3 tools/structure_groups.py declared PART        how many cases the part declares
+  python3 tools/structure_groups.py --check              every namespace named here is in the default list and in one part, every declared
+                                                         case is in a namespace the default list runs, the parts add up to every case, and
+                                                         the workflow runs every part
 """
 from pathlib import Path
 import re
@@ -25,16 +28,20 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 MOD = 'the_oldest_house'
 SOURCES = 'src/main/java'
-# Minutes each took inside run 1575's complete suite: pinehook 15.1, bike_night 14.3, borrasca 13.0, lake_house 2.5, playtest492 2.5,
-# pell 2.2. Every one of them also has a focused job of its own. 0.4.564: together, the two-reader cast checks (each
-# builds a copy for a private story's second reader), joins them.
-# 0.4.770: until_evening, whose rides run minutes each, has a focused job of its own and joins them.
-REST = ['pinehook', 'bike_night', 'borrasca', 'lake_house', 'playtest492', 'pell', 'together', 'until_evening']
-# 0.4.740: the multiplayer sweep (GroupSweepTests), every story with as many readers as its door is written for and one more. It
-# runs in its own job, group-sweep, beside the other two halves. 0.4.826: with it, the checks that walk every place there is: each
-# built and looked over (BuiltPlacesTests), and each one's ground still on its way (GroundAskedForTests).
+# What the build job's client draws is written by cases: the architecture exports (ArchitectureTests, StaircaseLeakTests in multiplayer,
+# PlaytestScenery130Tests and VignetteInteriorTests in interior_review) and the serial pages (WritingTests). They run in that job, before
+# the client. With them the base namespace, the shortest cases there are, and the two October 12 groups that ran there on their own.
+DRAWN = ['', 'architecture', 'multiplayer', 'interior_review', 'writing', 'playtest488', 'nightclub', 'house_read']
+BOOKS = ['literary', 'exploration', 'the_list']
+# 0.4.564: together, the two-reader cast checks (each builds a copy for a private story's second reader). 0.4.770: until_evening, whose
+# rides run minutes each. All of them but together have a focused job of their own besides.
+REST = ['bike_night', 'borrasca', 'together', 'until_evening']
+# 0.4.740: the multiplayer sweep (GroupSweepTests), every story with as many readers as its door is written for and one more. 0.4.826:
+# with it, the checks that walk every place there is: each built and looked over (BuiltPlacesTests), and each one's ground still on its
+# way (GroundAskedForTests).
 SWEEP = ['group', 'places']
-GROUPS = ('main', 'rest', 'sweep')
+NAMED = {'drawn': DRAWN, 'books': BOOKS, 'rest': REST, 'sweep': SWEEP}
+GROUPS = (*NAMED, 'main')
 
 
 def default_namespaces():
@@ -93,38 +100,45 @@ def cases():
     return found
 
 
-def halves():
+def groups():
+    """Each part's namespaces."""
     every = default_namespaces()
-    rest = [MOD + '_' + name for name in REST]
-    sweep = [MOD + '_' + name for name in SWEEP]
-    return {'main': [n for n in every if n not in rest and n not in sweep], 'rest': rest, 'sweep': sweep}, every
+    named = {part: [MOD + ('_' + name if name else '') for name in names] for part, names in NAMED.items()}
+    taken = [n for names in named.values() for n in names]
+    unknown = [n for n in taken if n not in every]
+    if unknown or len(taken) != len(set(taken)):
+        raise SystemExit(f'a part names a namespace build.gradle does not run, or two name the same: {unknown or taken}')
+    return {**named, 'main': [n for n in every if n not in taken]}
 
 
-def declared(half):
-    spaces = set(halves()[0][half])
+def declared(part):
+    spaces = set(groups()[part])
     return sum(1 for n in cases() if n in spaces)
 
 
 def check():
-    groups, every = halves()
-    missing = [n for n in groups['rest'] + groups['sweep'] if n not in every]
-    if missing:
-        raise SystemExit(f'REST or SWEEP names namespaces build.gradle does not run: {missing}')
+    parts = groups()
+    every = {n for names in parts.values() for n in names}
     all_cases = cases()
     outside = sorted({n for n in all_cases if n not in every})
     if outside:
         raise SystemExit(f'cases are declared in namespaces the complete suite never runs: {outside}')
-    main, rest, sweep = declared('main'), declared('rest'), declared('sweep')
-    if main + rest + sweep != len(all_cases) or not main or not rest or not sweep:
-        raise SystemExit(f'the groups do not add up: main {main} + rest {rest} + sweep {sweep} != {len(all_cases)}')
-    print(f'main {main} cases in {len(groups["main"])} namespaces; rest {rest} in {len(groups["rest"])}; sweep {sweep}; {len(all_cases)} declared')
+    counts = {part: declared(part) for part in GROUPS}
+    if sum(counts.values()) != len(all_cases) or not all(counts.values()):
+        raise SystemExit(f'the parts do not add up to {len(all_cases)}: {counts}')
+    workflow = (ROOT / '.github/workflows/build.yml').read_text()
+    matrix = re.search(r'^        part: \[([^\]]*)\]', workflow, re.M)
+    run = {'drawn', *(name.strip() for name in matrix.group(1).split(','))} if matrix else set()
+    if run != set(GROUPS) or '.github/structure.sh drawn' not in workflow:
+        raise SystemExit(f'the workflow does not run every part once: {sorted(run)} of {sorted(GROUPS)}')
+    print('; '.join(f'{part} {counts[part]} cases in {len(parts[part])} namespaces' for part in GROUPS) + f'; {len(all_cases)} declared')
 
 
 def main(argv):
     if argv == ['--check']:
         check()
     elif len(argv) == 2 and argv[0] == 'namespaces' and argv[1] in GROUPS:
-        print(','.join(halves()[0][argv[1]]))
+        print(','.join(groups()[argv[1]]))
     elif len(argv) == 2 and argv[0] == 'declared' and argv[1] in GROUPS:
         print(declared(argv[1]))
     else:

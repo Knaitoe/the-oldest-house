@@ -46,213 +46,22 @@ jobs:
       - name: Verify shipped name and save-compatible package
         run: python3 tools/verify_mod_branding.py --jar
 
-      - name: Verify writing atlas structure
+      - name: Every tool that can check what it made is asked to
+        timeout-minutes: 12
         run: |
-          python3 -m pip install Pillow
+          .github/packages.sh ffmpeg
+          python3 -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt
+          python3 tools/check_all.py
+
+      - name: The files keep the rules no tool of theirs checks
+        run: |
           python3 tools/verify_writing_fonts.py
           python3 tools/verify_textures.py
           python3 tools/verify_comfort.py
-          python3 tools/paint_character_skins.py --check
+          python3 tools/verify_names.py
           python3 tools/verify_character_art.py
           python3 tools/check_model_particles.py
           python3 tools/verify_render_layers.py
-          python3 tools/flicker.py --check
-          python3 tools/draw_manor_portraits.py --check
-          python3 tools/draw_harrigan_funeral_assets.py --check
-          python3 tools/draw_night_ward_assets.py --check
-          python3 tools/draw_seance_fittings.py --check
-          python3 tools/draw_vignette_interiors.py --check
-          python3 tools/draw_vignette_handling.py --check
-          python3 tools/draw_domestic_lives.py --check
-          python3 tools/draw_domestic_records.py --check
-          python3 tools/draw_diner_breakfasts.py --check
-          python3 tools/draw_vignette_details.py --check
-          python3 tools/draw_cabin_objects.py --check
-          python3 tools/draw_artifacts.py --check
-          python3 tools/draw_trailer_furniture.py --check
-          python3 tools/draw_site_machines.py --check
-          python3 tools/draw_tract_house.py --check
-          python3 tools/draw_wheel_house.py --check
-          python3 tools/draw_devils_rock_props.py --check
-          python3 tools/draw_camp_session.py --check
-          python3 tools/draw_winchester.py --check
-          python3 tools/draw_barrett_home.py --check
-          python3 tools/draw_ghosts_supper.py --check
-          python3 tools/draw_ghosts_errands.py --check
-          python3 tools/draw_ghosts_camera.py --check
-          python3 tools/draw_ghosts_writing_desk.py --check
-          python3 tools/draw_ghosts_lore.py --check
-          python3 tools/draw_ghosts_bedrooms.py --check
-          python3 tools/generate_borrasca_trail_assets.py --check
-          python3 tools/draw_borrasca_cast.py --check
-          python3 tools/draw_borrasca_town_art.py --check
-          python3 tools/draw_borrasca_comic.py --check
-          python3 tools/draw_borrasca_names.py --check
-          python3 tools/draw_borrasca_signs.py --check
-          python3 tools/draw_borrasca_papers.py --check
-          python3 tools/draw_borrasca_cards.py --check
-          python3 tools/draw_borrasca_homes.py --check
-          python3 tools/draw_borrasca_dog.py --check
-          python3 tools/draw_bike_night_art.py --check
-          python3 tools/draw_pell_house.py --check
-          python3 tools/draw_pell_things.py --check
-          python3 tools/draw_pell_line.py --check
-          python3 tools/draw_pell_people.py --check
-          python3 tools/draw_pell_hair.py --check
-          python3 tools/draw_pell_faces.py --check
-          python3 tools/draw_lodging_house.py --check
-          python3 tools/draw_lodging_things.py --check
-          python3 tools/draw_longer_art.py --check
-          python3 tools/draw_king_art.py --check
-          python3 tools/draw_king_horse.py --check
-          python3 tools/generate_longer_audio.py --check
-          python3 tools/generate_king_audio.py --check
-          python3 tools/draw_not_yet_art.py --check
-          python3 tools/generate_not_yet_audio.py --check
-          python3 tools/draw_last_seen_art.py --check
-          python3 tools/generate_last_seen_audio.py --check
-          python3 tools/draw_waxworks_art.py --check
-          python3 tools/generate_waxworks_audio.py --check
-          python3 tools/draw_cold_room_art.py --check
-          python3 tools/draw_other_platform.py --check
-          python3 tools/draw_off_season.py --check
-          python3 tools/draw_he_did_it.py --check
-          python3 tools/draw_ending_keepsakes.py --check
-          python3 tools/draw_domestic_keepsakes.py --check
-          python3 tools/generate_cold_room_audio.py --check
-          python3 tools/write_story_piece_models.py --check
-          python3 tools/draw_fallow_art.py --check
-          python3 tools/generate_fallow_audio.py --check
-          python3 tools/draw_the_list_art.py --check
-          python3 tools/generate_the_list_audio.py --check
-          python3 tools/draw_list_bus.py --check
-          python3 tools/draw_pell_tapes.py --check
-          python3 tools/draw_calder_art.py --check
-          python3 tools/draw_calder_signs.py --check
-          python3 tools/draw_crossing_signs.py --check
-          python3 tools/draw_board_signs.py --check
-          python3 tools/draw_letter_plates.py --check
-          python3 tools/draw_calder_town_art.py --check
-          python3 tools/draw_calder_graves_art.py --check
-          python3 tools/draw_calder_specters_art.py --check
-          python3 tools/draw_calder_cars.py --check
-          python3 tools/draw_calder_play_art.py --check
-          python3 tools/draw_reading_desk.py --check
-          python3 tools/draw_household_furniture.py --check
-          python3 tools/draw_shiny_gentleman.py --check
-          python3 tools/generate_bath_decay_assets.py --check
-          python3 tools/draw_reading_stands.py --check
-          python3 tools/draw_barn_well.py --check
-          python3 tools/draw_zampano_cabinet_art.py --check
-          python3 tools/draw_journal_art.py --check
-          python3 tools/draw_usher_art.py --check
-          python3 tools/generate_advancements.py --check
-          python3 tools/draw_hair_styles.py --check
-          python3 tools/draw_split_feed_night.py --check
-          python3 tools/draw_zampano_naturalized.py --check
-          python3 tools/draw_hallway_bat.py --check
-          python3 tools/draw_mapping_bead.py --check
-          python3 tools/draw_devils_rock_art.py --check
-          python3 tools/draw_household_art.py --check
-          python3 tools/draw_polybius_art.py --check
-          python3 tools/draw_bar_art.py --check
-          python3 tools/draw_replacement_art.py --check
-          python3 tools/draw_swimmer_art.py --check
-          python3 tools/generate_swimmer_audio.py --check
-          python3 tools/draw_vacant_art.py --check
-          python3 tools/generate_door_sound_audio.py --check
-          python3 tools/draw_door_bleeds.py --check
-          python3 tools/generate_door_bleed_audio.py --check
-          python3 tools/draw_draft_fittings.py --check
-          python3 tools/draw_fold_fittings.py --check
-          python3 tools/draw_winch_fittings.py --check
-          python3 tools/draw_exchange_fittings.py --check
-          python3 tools/draw_people_lights_art.py --check
-          python3 tools/draw_place_for_you_art.py --check
-          python3 tools/draw_second_person_art.py --check
-          python3 tools/generate_people_lights_audio.py --check
-          python3 tools/draw_power_fittings.py --check
-          python3 tools/generate_power_audio.py --check
-          python3 tools/draw_tank_fittings.py --check
-          python3 tools/generate_tank_audio.py --check
-          python3 tools/draw_tension_fittings.py --check
-          python3 tools/generate_tension_audio.py --check
-          python3 tools/draw_sphinx_fittings.py --check
-          python3 tools/generate_sphinx_audio.py --check
-          python3 tools/draw_minotaur.py --check
-          python3 tools/generate_night_ward_audio.py --check
-          python3 tools/draw_kitchen_dishes.py --check
-          python3 tools/draw_truant_service_fittings.py --check
-          python3 tools/generate_truant_service_audio.py --check
-          python3 tools/draw_resonance_fittings.py --check
-          python3 tools/generate_resonance_audio.py --check
-          python3 tools/draw_settling_fittings.py --check
-          python3 tools/generate_settling_audio.py --check
-          python3 tools/generate_home_audio.py --check
-          python3 tools/draw_age_art.py --check
-          python3 tools/draw_clockwork_fittings.py --check
-          python3 tools/generate_clockwork_audio.py --check
-          python3 tools/draw_pantry_fittings.py --check
-          python3 tools/generate_pantry_audio.py --check
-          python3 tools/draw_pinehook_art.py --check
-          python3 tools/draw_lowry_art.py --check
-          python3 tools/generate_pinehook_audio.py --check
-          python3 tools/generate_lowry_audio.py --check
-          python3 tools/draw_tether_art.py --check
-          python3 tools/draw_december_halls.py --check
-          python3 tools/draw_hall_furniture.py --check
-          python3 tools/draw_house_finds.py --check
-          python3 tools/draw_house_stores.py --check
-          python3 tools/draw_good_night_out.py --check
-          python3 tools/draw_spoiled_food.py --check
-          python3 tools/generate_tether_audio.py --check
-          python3 tools/draw_yard_fittings.py --check
-          python3 tools/generate_yard_audio.py --check
-          python3 tools/draw_deer_road_art.py --check
-          python3 tools/draw_state_route_art.py --check
-          python3 tools/generate_state_route_audio.py --check
-          python3 tools/draw_marsh_supper_art.py --check
-          python3 tools/generate_marsh_supper_audio.py --check
-          python3 tools/generate_tall_grass_audio.py --check
-          python3 tools/draw_growing_things_art.py --check
-          python3 tools/generate_growing_things_audio.py --check
-          python3 tools/draw_last_crossing_art.py --check
-          python3 tools/generate_last_crossing_audio.py --check
-          python3 tools/generate_operator_audio.py --check
-          python3 tools/draw_trace_fittings.py --check
-          python3 tools/draw_hall_feed.py --check
-          python3 tools/generate_staircase_leak_assets.py --check
-          python3 tools/draw_hall_art.py --check
-          python3 tools/draw_stone_hall_art.py --check
-          python3 tools/draw_paint_hall_art.py --check
-          python3 tools/draw_stair_well_art.py --check
-          python3 tools/draw_proofrock_art.py --check
-          python3 tools/draw_puzzle_shell_art.py --check
-          python3 tools/draw_lake_house_exterior_art.py --check
-          python3 tools/draw_room_shell_art.py --check
-          python3 tools/draw_trial_art.py --check
-          python3 tools/draw_ordinary_hall_art.py --check
-          python3 tools/draw_night_collection.py --check
-          python3 tools/draw_repair_visit.py --check
-          python3 tools/draw_hallway_variants.py --check
-          python3 tools/draw_camp_chapel_art.py --check
-          python3 tools/draw_trailer_art.py --check
-          python3 tools/draw_mapping_house_art.py --check
-          python3 tools/draw_cabin_art.py --check
-          python3 tools/draw_drawing_art.py --check
-          python3 tools/generate_drawing_audio.py --check
-          python3 tools/draw_corner_art.py --check
-          python3 tools/generate_corner_audio.py --check
-          python3 tools/generate_culvert_audio.py --check
-          python3 tools/draw_city_art.py --check
-          python3 tools/generate_city_audio.py --check
-          python3 tools/draw_kept_art.py --check
-          python3 tools/generate_kept_audio.py --check
-          python3 tools/generate_prize_audio.py --check
-          python3 tools/generate_bar_audio.py --check
-          python3 tools/generate_bike_night_audio.py --check
-          python3 tools/generate_pell_audio.py --check
-          python3 tools/structure_groups.py --check
 
       - name: Verify playtest journey measurements
         run: python3 -m unittest discover -s tools -p test_summarize_playtest_log.py -v
@@ -320,14 +129,13 @@ jobs:
       - name: Decode packaged positional Goatman contacts
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
-            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update -qq
-            sudo apt-get install -y -qq ffmpeg
+            .github/packages.sh ffmpeg
           fi
           python3 tools/verify_goatman_impacts.py --jar
 
       - name: Verify packaged character paintings and exclusions
         run: |
-          python3 -m pip install Pillow
+          python3 -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt
           python3 tools/verify_character_art.py --jar
 
       - name: Verify playable package
@@ -907,118 +715,17 @@ jobs:
           print(f'Playable package: {jar.name}; SHA-256 {digest}')
           PY
 
-      - name: Native October 12 playtest repairs
-        timeout-minutes: 4
-        run: |
-          set -o pipefail
-          timeout --signal=QUIT --kill-after=20s 3m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_playtest488,the_oldest_house_nightclub --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/native-playtest488.log
-          python3 - <<'PYTEST'
-          import re
-          from pathlib import Path
-          passed = re.findall(r'All (\d+) required tests passed', Path('build/native-playtest488.log').read_text())
-          declared=sum(len(re.findall(r'@GameTest\s*\(',Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/'+name).read_text())) for name in ('Playtest0488Tests.java','Finishing488Tests.java','NightclubTests.java'))
-          assert passed and int(passed[-1]) == declared, 'The actual navigation, speech, survival and scene finishing repairs did not complete.'
-          PYTEST
-
-      - name: Native authored room composition
-        timeout-minutes: 13
-        # Run on 7fed97e0e: the game server ran out of its default heap partway through and was killed; the run before passed
-        # the same cases. It gets room like the structure suites.
-        env:
-          JAVA_TOOL_OPTIONS: -Xmx4g
-        run: |
-          set -o pipefail
-          timeout --signal=QUIT --kill-after=20s 12m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_architecture --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/architecture-native.log
-          python3 - <<'PYTEST'
-          import re
-          from pathlib import Path
-          passed = re.findall(r'All (\d+) required tests passed', Path('build/architecture-native.log').read_text())
-          declared = len(re.findall(r'@GameTest\s*\(', Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest/ArchitectureTests.java').read_text()))
-          assert passed and int(passed[-1]) == declared, 'Every native architecture case must complete before the full suite.'
-          PYTEST
-
-      - name: Structure game tests
-        # The earlier 827-case corpus reached 793 passes at the former one-hour wall limit; this candidate declares 835.
-        # Preserve every native per-case tick deadline; allow the complete corpus and clean shutdown.
-        # Run 1493: 819 batches ran in 75 minutes and about 90 never started, so the limit is 105.
-        # Run 1511: the step's limit was 105 but the command below still stopped itself at 75; 1,153 cases had passed, none had
-        # failed and 107 had not started. The command's own limit is 100, inside the step's.
-        # Run 1576: the whole suite took 97m48s in run 1575 and was stopped at 100 minutes here, 969 of about 1,060 batches run
-        # and no case failed. The complete suite is now two halves at once (tools/structure_groups.py): this job runs the main
-        # half (about 47 minutes in run 1575) and structure-rest runs the long vignettes (about 50). The limits stay as they were.
-        timeout-minutes: 105
+      - name: Structure game tests, those that write what the client below draws
+        # The complete native suite runs in parts at the same time (tools/structure_groups.py): this one here, since the views need what its
+        # cases write, and the others in the structure job. The limits are for a hang, not a slow machine.
+        timeout-minutes: 60
         env:
           JAVA_TOOL_OPTIONS: -Xmx6g
-        run: |
-          mkdir -p run
-          printf 'view-distance=3\nsimulation-distance=3\n' > run/server.properties
-          python3 - <<'PY' &
-          import pathlib, subprocess, time
-          folder = pathlib.Path('build/gametest-diagnostics')
-          folder.mkdir(parents=True, exist_ok=True)
-          # JVM housekeeping threads; everything else is printed to the log so
-          # a stalled game server can be read without downloading the artifact.
-          quiet = ('GC Thread', 'G1 ', 'CompilerThread', 'VM Thread', 'VM Periodic', 'Signal Dispatcher',
-                   'Finalizer', 'Reference Handler', 'Common-Cleaner', 'Notification Thread', 'Service Thread',
-                   'Attach Listener', 'Monitor Deflation', 'JNI global', 'Heap', 'Timer hack thread')
-          for elapsed in (90, 180):
-              time.sleep(90)
-              listing = subprocess.check_output(['jps', '-l'], text=True)
-              (folder / f'processes-{elapsed}.txt').write_text(listing)
-              for process in listing.splitlines():
-                  if not any(name in process for name in ('BootstrapLauncher', 'devlaunch.Main', 'gametest.Main')):
-                      continue
-                  pid = process.split()[0]
-                  dump = subprocess.run(['jstack', pid], capture_output=True, text=True, timeout=30).stdout
-                  (folder / f'threads-{elapsed}-{pid}.txt').write_text(dump)
-                  blocks = [b for b in dump.split('\n\n') if b.strip() and not any(q in b.split('\n')[0] for q in quiet)]
-                  print(f'::group::Game server threads at {elapsed}s ({process})', flush=True)
-                  print('\n\n'.join(blocks), flush=True)
-                  print('::endgroup::', flush=True)
-          PY
-          diagnostic=$!
-          trap 'kill "$diagnostic" 2>/dev/null || true' EXIT
-          set -o pipefail
-          timeout --signal=QUIT --kill-after=20s 100m gradle runGameTestServer "-PgameTestNamespaces=$(python3 tools/structure_groups.py namespaces main)" --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/native-gametest.log
-          python3 - <<'PY'
-          import re, subprocess
-          from pathlib import Path
-          log = Path('build/native-gametest.log').read_text()
-          passed = re.findall(r'All (\d+) required tests passed', log)
-          assert 'OutOfMemoryError' not in log, 'The native test server exhausted its heap; failed native chunk saves are not valid verification.'
-          declared = int(subprocess.check_output(['python3', 'tools/structure_groups.py', 'declared', 'main'], text=True))
-          assert passed, 'The native server never completed its required tests; a successful process exit is insufficient.'
-          assert int(passed[-1]) >= declared, f'Only {passed[-1]} native tests completed; {declared} are declared in the main half.'
-          print(f'Native gameplay verified, main half: {passed[-1]} completed tests, {declared} declared. structure-rest runs the rest.')
-          PY
+        run: .github/structure.sh drawn 55
 
       - name: Publish failed game tests
         if: failure()
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          log = Path('build/native-gametest.log')
-          if not log.exists():
-              print('::error title=Failed game test::no game test log was written')
-              raise SystemExit(0)
-          lines = log.read_text(errors='replace').splitlines()
-          keys = re.compile(r'(failed|FAILED|Exception|exception|Error|required tests|timed out|Caused by)')
-          picked = []
-          for i, line in enumerate(lines):
-              if keys.search(line) and 'Node.js' not in line:
-                  text = re.sub(r'^\[[^]]*\] \[[^]]*\] \[[^]]*\]: ', '', line).strip()
-                  detail = ' | '.join(l.strip() for l in lines[i + 1:i + 3])
-                  entry = (text + ' :: ' + detail)[:900]
-                  if entry not in picked:
-                      picked.append(entry)
-          tail = ' | '.join(l.strip() for l in lines[-12:])[:3000]
-          for entry in picked[:9]:
-              print('::error title=Failed game test::' + entry.replace('%', '%25'))
-          print('::error title=Game test log tail::' + tail.replace('%', '%25'))
-          # Kept for the last step of this job, which prints it again after the native views.
-          Path('build/failed-game-tests.txt').write_text('\n'.join(picked[:40] + ['Game test log tail: ' + tail]) + '\n')
-          PY
+        run: python3 .github/failed_cases.py build/native-gametest-drawn.log
 
       - name: Publish vignette audit
         if: always()
@@ -1050,9 +757,8 @@ jobs:
           name: gametest-diagnostics-${{ github.sha }}
           path: |
             build/gametest-diagnostics/
-            build/architecture-native.log
             build/vignette-audit.txt
-            build/native-gametest.log
+            build/native-gametest-drawn.log
             build/combat-proof/
           if-no-files-found: ignore
 
@@ -1068,8 +774,7 @@ jobs:
       - name: Check native client font rendering
         if: ${{ !cancelled() && steps.build_mod.outcome == 'success' }}
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+          .github/packages.sh xvfb libgl1-mesa-dri
           ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a timeout --signal=QUIT --kill-after=15s 7m gradle runClient -PfontSmoke --no-daemon
           python3 -c "from pathlib import Path; assert 'Missing textures in model the_oldest_house:' not in Path('run/logs/latest.log').read_text(), 'A native mod model has a missing texture'"
           test -s build/font-smoke/passed.txt
@@ -1237,7 +942,7 @@ jobs:
         run: |
           # Artifacts are not reachable from every review environment, so the native
           # scene and cast screenshots are also written to this log as small JPEGs.
-          python3 -m pip install --quiet --disable-pip-version-check pillow || exit 0
+          python3 -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt || exit 0
           python3 - <<'PY'
           import base64, io
           from pathlib import Path
@@ -1273,11 +978,16 @@ jobs:
         run: |
           if test -s build/failed-game-tests.txt; then cat build/failed-game-tests.txt; else echo 'No failed game test was recorded.'; fi
 
-  structure-rest:
-    # Run 1576: the second half of the complete native suite, the long vignettes (tools/structure_groups.py), run at the same time
-    # as the build job's main half. In run 1575's single suite they took about 50 of its 97 minutes.
+  structure:
+    # The other parts of the complete native suite, each on a runner of its own (tools/structure_groups.py says what is in which, and fails
+    # the quick job if one is left out here). A part that fails does not stop the others: each says what it found.
+    name: structure (${{ matrix.part }})
     needs: quick
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [books, main, rest, sweep]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -1294,194 +1004,23 @@ jobs:
         run: |
           gradle help --no-daemon -q && exit 0
           for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
-      - name: Structure game tests, the long vignettes
-        # The limit is for a hang, not a slow machine: these cases took about 50 minutes inside run 1575's complete suite.
-        timeout-minutes: 95
+      - name: Structure game tests
+        # The limits are for a hang, not a slow machine: the longest part took 28 minutes in run 2309, and a slow runner takes half as long again.
+        timeout-minutes: 75
         env:
           JAVA_TOOL_OPTIONS: -Xmx6g
-        run: |
-          mkdir -p build run
-          printf 'view-distance=3\nsimulation-distance=3\n' > run/server.properties
-          python3 - <<'PY' &
-          import pathlib, subprocess, time
-          folder = pathlib.Path('build/gametest-diagnostics')
-          folder.mkdir(parents=True, exist_ok=True)
-          # JVM housekeeping threads; everything else is printed to the log so
-          # a stalled game server can be read without downloading the artifact.
-          quiet = ('GC Thread', 'G1 ', 'CompilerThread', 'VM Thread', 'VM Periodic', 'Signal Dispatcher',
-                   'Finalizer', 'Reference Handler', 'Common-Cleaner', 'Notification Thread', 'Service Thread',
-                   'Attach Listener', 'Monitor Deflation', 'JNI global', 'Heap', 'Timer hack thread')
-          for elapsed in (90, 180):
-              time.sleep(90)
-              listing = subprocess.check_output(['jps', '-l'], text=True)
-              (folder / f'processes-{elapsed}.txt').write_text(listing)
-              for process in listing.splitlines():
-                  if not any(name in process for name in ('BootstrapLauncher', 'devlaunch.Main', 'gametest.Main')):
-                      continue
-                  pid = process.split()[0]
-                  dump = subprocess.run(['jstack', pid], capture_output=True, text=True, timeout=30).stdout
-                  (folder / f'threads-{elapsed}-{pid}.txt').write_text(dump)
-                  blocks = [b for b in dump.split('\n\n') if b.strip() and not any(q in b.split('\n')[0] for q in quiet)]
-                  print(f'::group::Game server threads at {elapsed}s ({process})', flush=True)
-                  print('\n\n'.join(blocks), flush=True)
-                  print('::endgroup::', flush=True)
-          PY
-          diagnostic=$!
-          trap 'kill "$diagnostic" 2>/dev/null || true' EXIT
-          set -o pipefail
-          timeout --signal=QUIT --kill-after=20s 90m gradle runGameTestServer "-PgameTestNamespaces=$(python3 tools/structure_groups.py namespaces rest)" --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/native-gametest-rest.log
-          python3 - <<'PY'
-          import re, subprocess
-          from pathlib import Path
-          log = Path('build/native-gametest-rest.log').read_text()
-          passed = re.findall(r'All (\d+) required tests passed', log)
-          assert 'OutOfMemoryError' not in log, 'The native test server exhausted its heap; failed native chunk saves are not valid verification.'
-          declared = int(subprocess.check_output(['python3', 'tools/structure_groups.py', 'declared', 'rest'], text=True))
-          assert passed, 'The native server never completed its required tests; a successful process exit is insufficient.'
-          assert int(passed[-1]) >= declared, f'Only {passed[-1]} native tests completed; {declared} are declared in the rest.'
-          print(f'Native gameplay verified, the long vignettes: {passed[-1]} completed tests, {declared} declared. The build job runs the main half.')
-          PY
-
+        run: .github/structure.sh ${{ matrix.part }} 70
       - name: Publish failed game tests
         if: failure()
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          log = Path('build/native-gametest-rest.log')
-          if not log.exists():
-              print('::error title=Failed game test::no game test log was written')
-              raise SystemExit(0)
-          lines = log.read_text(errors='replace').splitlines()
-          keys = re.compile(r'(failed|FAILED|Exception|exception|Error|required tests|timed out|Caused by)')
-          picked = []
-          for i, line in enumerate(lines):
-              if keys.search(line) and 'Node.js' not in line:
-                  text = re.sub(r'^\[[^]]*\] \[[^]]*\] \[[^]]*\]: ', '', line).strip()
-                  detail = ' | '.join(l.strip() for l in lines[i + 1:i + 3])
-                  entry = (text + ' :: ' + detail)[:900]
-                  if entry not in picked:
-                      picked.append(entry)
-          tail = ' | '.join(l.strip() for l in lines[-12:])[:3000]
-          for entry in picked[:9]:
-              print('::error title=Failed game test::' + entry.replace('%', '%25'))
-          print('::error title=Game test log tail::' + tail.replace('%', '%25'))
-          PY
-
+        run: python3 .github/failed_cases.py build/native-gametest-${{ matrix.part }}.log
       - name: Upload test diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: structure-rest-diagnostics-${{ github.sha }}
+          name: structure-${{ matrix.part }}-diagnostics-${{ github.sha }}
           path: |
             build/gametest-diagnostics/
-            build/native-gametest-rest.log
-          if-no-files-found: ignore
-
-  group-sweep:
-    # 0.4.740: the multiplayer sweep (GroupSweepTests, docs/MULTIPLAYER_AUDIT.md), every story with as many readers as its door is
-    # written for and one more, a reader who drops out and comes back, and a spectator. The third group in tools/structure_groups.py.
-    # 0.4.826: and the checks that walk every place there is (BuiltPlacesTests, GroundAskedForTests), about ten minutes.
-    needs: quick
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.2.1'
-      - name: Warm the Gradle cache
-        # Maven Central rate-limits the runners' shared addresses (429) when the matrix starts at once, and the build script's own
-        # dependencies are the first fetch: resolving them here, with a pause and a retry, keeps one refused request from failing the job.
-        # A refused artifact is remembered by Gradle as missing for a day, so a retry looks again rather than trusting that memory.
-        run: |
-          gradle help --no-daemon -q && exit 0
-          for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
-      - name: Multiplayer sweep, every story, and every place as built
-        # The limit is for a hang, not a slow machine: these cases took about 50 minutes inside run 1575's complete suite.
-        timeout-minutes: 95
-        env:
-          JAVA_TOOL_OPTIONS: -Xmx6g
-        run: |
-          mkdir -p build run
-          printf 'view-distance=3\nsimulation-distance=3\n' > run/server.properties
-          python3 - <<'PY' &
-          import pathlib, subprocess, time
-          folder = pathlib.Path('build/gametest-diagnostics')
-          folder.mkdir(parents=True, exist_ok=True)
-          # JVM housekeeping threads; everything else is printed to the log so
-          # a stalled game server can be read without downloading the artifact.
-          quiet = ('GC Thread', 'G1 ', 'CompilerThread', 'VM Thread', 'VM Periodic', 'Signal Dispatcher',
-                   'Finalizer', 'Reference Handler', 'Common-Cleaner', 'Notification Thread', 'Service Thread',
-                   'Attach Listener', 'Monitor Deflation', 'JNI global', 'Heap', 'Timer hack thread')
-          for elapsed in (90, 180):
-              time.sleep(90)
-              listing = subprocess.check_output(['jps', '-l'], text=True)
-              (folder / f'processes-{elapsed}.txt').write_text(listing)
-              for process in listing.splitlines():
-                  if not any(name in process for name in ('BootstrapLauncher', 'devlaunch.Main', 'gametest.Main')):
-                      continue
-                  pid = process.split()[0]
-                  dump = subprocess.run(['jstack', pid], capture_output=True, text=True, timeout=30).stdout
-                  (folder / f'threads-{elapsed}-{pid}.txt').write_text(dump)
-                  blocks = [b for b in dump.split('\n\n') if b.strip() and not any(q in b.split('\n')[0] for q in quiet)]
-                  print(f'::group::Game server threads at {elapsed}s ({process})', flush=True)
-                  print('\n\n'.join(blocks), flush=True)
-                  print('::endgroup::', flush=True)
-          PY
-          diagnostic=$!
-          trap 'kill "$diagnostic" 2>/dev/null || true' EXIT
-          set -o pipefail
-          timeout --signal=QUIT --kill-after=20s 90m gradle runGameTestServer "-PgameTestNamespaces=$(python3 tools/structure_groups.py namespaces sweep)" --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/native-gametest-sweep.log
-          python3 - <<'PY'
-          import re, subprocess
-          from pathlib import Path
-          log = Path('build/native-gametest-sweep.log').read_text()
-          passed = re.findall(r'All (\d+) required tests passed', log)
-          assert 'OutOfMemoryError' not in log, 'The native test server exhausted its heap; failed native chunk saves are not valid verification.'
-          declared = int(subprocess.check_output(['python3', 'tools/structure_groups.py', 'declared', 'sweep'], text=True))
-          assert passed, 'The native server never completed its required tests; a successful process exit is insufficient.'
-          assert int(passed[-1]) >= declared, f'Only {passed[-1]} native tests completed; {declared} are declared in the sweep.'
-          print(f'Native gameplay verified, the multiplayer sweep: {passed[-1]} completed tests, {declared} declared. The build job runs the main half.')
-          PY
-
-      - name: Publish failed game tests
-        if: failure()
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          log = Path('build/native-gametest-sweep.log')
-          if not log.exists():
-              print('::error title=Failed game test::no game test log was written')
-              raise SystemExit(0)
-          lines = log.read_text(errors='replace').splitlines()
-          keys = re.compile(r'(failed|FAILED|Exception|exception|Error|required tests|timed out|Caused by)')
-          picked = []
-          for i, line in enumerate(lines):
-              if keys.search(line) and 'Node.js' not in line:
-                  text = re.sub(r'^\[[^]]*\] \[[^]]*\] \[[^]]*\]: ', '', line).strip()
-                  detail = ' | '.join(l.strip() for l in lines[i + 1:i + 3])
-                  entry = (text + ' :: ' + detail)[:900]
-                  if entry not in picked:
-                      picked.append(entry)
-          tail = ' | '.join(l.strip() for l in lines[-12:])[:3000]
-          for entry in picked[:9]:
-              print('::error title=Failed game test::' + entry.replace('%', '%25'))
-          print('::error title=Game test log tail::' + tail.replace('%', '%25'))
-          PY
-
-      - name: Upload test diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: group-sweep-diagnostics-${{ github.sha }}
-          path: |
-            build/gametest-diagnostics/
-            build/native-gametest-sweep.log
+            build/native-gametest-${{ matrix.part }}.log
           if-no-files-found: ignore
 
   hotel-gameplay:
@@ -2050,8 +1589,7 @@ jobs:
       - name: Six uncanny rooms and actual four-channel CCTV on both clients
         timeout-minutes: 13
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+          .github/packages.sh xvfb libgl1-mesa-dri
           LP_NUM_THREADS=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 tools/run_live_expedition.py --uncanny-only
       - uses: actions/upload-artifact@v4
         if: always()
@@ -2065,8 +1603,7 @@ jobs:
       - name: Targeted production Borrasca socket entry and movement
         timeout-minutes: 8
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+          .github/packages.sh xvfb libgl1-mesa-dri
           LP_NUM_THREADS=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 tools/run_live_expedition.py --borrasca-only
       - uses: actions/upload-artifact@v4
         if: always()
@@ -2081,8 +1618,7 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 16
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+          .github/packages.sh xvfb libgl1-mesa-dri
           # Two LLVMpipe clients share this runner with the native server.
           # Give each renderer one worker instead of both claiming every core.
           LP_NUM_THREADS=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 tools/run_live_expedition.py
@@ -2122,8 +1658,7 @@ jobs:
       - name: Two actual clients in the production pool and flat (0.4.240 scene review)
         timeout-minutes: 20
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+          .github/packages.sh xvfb libgl1-mesa-dri
           # The cover hauled from the strap, the attendant to the fire door, the dresser down the real stair,
           # the tenant standing as the reader comes close, the chair carried down and the window gone dark.
           # Then the feed (0.4.662): a hall walked while it is watched, and its monitor in the next hall.
@@ -2160,9 +1695,8 @@ jobs:
           for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Decode the original wind, buzzer and unseen courtyard cues
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
-          python3 -m pip install numpy
+          .github/packages.sh ffmpeg
+          python3 -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt
           python3 tools/generate_foyer_audio.py --check
       - name: Native foyer wind, original custody, admission, wrong hallway and actual House returns
         timeout-minutes: 10
@@ -2220,9 +1754,8 @@ jobs:
           for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Install native material review dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri ffmpeg
-          python3 -m pip install Pillow numpy
+          .github/packages.sh xvfb libgl1-mesa-dri ffmpeg
+          python3 -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt
       - name: Silo materials, original audio and native physical story
         timeout-minutes: 8
         run: |
@@ -2288,12 +1821,11 @@ jobs:
           for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Install native preview display
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri ffmpeg
+          .github/packages.sh xvfb libgl1-mesa-dri ffmpeg
       - name: Native fitted uncanny environments and matching waitress paintings
         timeout-minutes: 10
         run: |
-          python3 -m pip install Pillow numpy
+          python3 -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt
           mkdir -p build
           set -o pipefail
           python3 tools/draw_uncanny_environments.py --check
@@ -2497,8 +2029,7 @@ jobs:
       - name: Native Ghosts textures, joints and prop transitions
         timeout-minutes: 5
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+          .github/packages.sh xvfb libgl1-mesa-dri
           ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a timeout --signal=QUIT --kill-after=15s 4m gradle runClient -PghostsSmoke --no-daemon
           test -s build/font-smoke/ghosts-passed.txt
           for view in cast fixtures paper-and-cases final-dinner seating seating-prayer all-poses-front all-poses-side all-poses-back eight-atlases-and-closed-eyes marjorie-blink-and-jaw help-fall-and-death fixtures-east fixtures-south fixtures-west prop-transitions; do test -s build/font-smoke/native-ghosts-$view.png; done
@@ -2525,8 +2056,7 @@ jobs:
       - name: Native child joints, strides and textured fixtures
         timeout-minutes: 9
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+          .github/packages.sh xvfb libgl1-mesa-dri
           ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a timeout --signal=QUIT --kill-after=15s 5m gradle runClient -PtrailerSmoke --no-daemon
           python3 -c "from pathlib import Path; assert 'Missing textures in model the_oldest_house:' not in Path('run/logs/latest.log').read_text(), 'A native mod model has a missing texture'"
           test -s build/font-smoke/trailer-0465-passed.txt
@@ -2647,9 +2177,8 @@ jobs:
       - name: Native meal materials and correctly oriented bed cutaways
         timeout-minutes: 6
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1 libglx-mesa0 libxi6 libxrender1 libxtst6 libasound2t64
-          python3 -m pip install pillow
+          .github/packages.sh xvfb libgl1 libglx-mesa0 libxi6 libxrender1 libxtst6 libasound2t64
+          python3 -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt
           python3 tools/draw_goatman_meal.py --check
           test -s build/goatman137-proof/meal_table.json
           ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a timeout --signal=QUIT --kill-after=15s 4m gradle runClient -PgoatmanMealSmoke --no-daemon
@@ -3394,10 +2923,10 @@ jobs:
           gradle help --no-daemon -q && exit 0
           for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Install native renderer dependencies
-        run: sudo apt-get update -qq && sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0
+        run: .github/packages.sh xvfb libgl1-mesa-dri libglx-mesa0
       - name: Check authored interior assets and shared collision
         run: |
-          python3 -m pip install Pillow
+          python3 -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt
           python3 tools/draw_vignette_interiors.py --check
           python3 tools/draw_vignette_handling.py --check
           python3 tools/draw_domestic_lives.py --check
@@ -3420,7 +2949,7 @@ jobs:
           assert completed and int(completed[-1])==declared, 'Every native interior case must finish.'
           assert not re.search(r'[1-9]\d* required tests failed',log), 'A required interior case failed.'
           # 0.4.181: the house of Usher is built whole and left the interior refit, with its room and vault slice.
-          assert Path('build/interior-environment-proof').glob('*.json'), 'no interior environment exports'
+          assert any(Path('build/interior-environment-proof').glob('*.json')), 'no interior environment exports'
           print(f'All {declared} native interior cases passed; the complete suite remains required.')
           PY
       - name: Native diner, archive, painted sun and retreat follow-up
@@ -3543,9 +3072,8 @@ jobs:
           PY
       - name: Original native tiles and decoded domestic audio
         run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libasound2t64 libpulse0 ffmpeg
-          python3 -m pip install Pillow
+          .github/packages.sh xvfb libgl1-mesa-dri libglx-mesa0 libasound2t64 libpulse0 ffmpeg
+          python3 -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt
           python3 tools/draw_house_read.py --check
           python3 tools/house_read_rug_art.py --check
           python3 tools/generate_house_read_audio.py --check
@@ -3635,9 +3163,8 @@ jobs:
           for i in 1 2 3 4 5; do echo "Gradle could not resolve its dependencies (attempt $i)"; sleep $((i*20)); gradle help --no-daemon -q --refresh-dependencies && exit 0; done; exit 1
       - name: Native graphics dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libasound2t64 libpulse0
-          python3 -m pip install Pillow
+          .github/packages.sh xvfb libgl1-mesa-dri libglx-mesa0 libasound2t64 libpulse0
+          python3 -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt
       - name: Two actual clients, one shared counter, original B reconnect, native card pages and the coatroom mirror
         timeout-minutes: 13
         run: LP_NUM_THREADS=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 tools/run_tailoring_socket.py

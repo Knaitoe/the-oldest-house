@@ -1,0 +1,4 @@
+# What the tools that draw and check the House's pictures and sounds were last run with. A picture is compared with the shipped one pixel by
+# pixel, so a newer Pillow can disagree about an edge without anything here having changed: raise these on purpose, and look at what differs.
+Pillow==13.0.0
+numpy==2.5.5

@@ -12,7 +12,8 @@ def box(lo,hi,texture='white'):
     return {'from':lo,'to':hi,'faces':{f:{'texture':'#'+texture,'uv':uv} for f in ('north','south','east','west','up','down')}}
 
 def models():
-    stair={'textures':{'wood':'the_oldest_house:block/ghosts/materials_atlas','white':'minecraft:block/quartz_block_side'},'elements':[
+    # 'particle' is what a step or a blow chips off (0.4.240, and written here too since 0.4.826): the tread's wood, the banister's white.
+    stair={'textures':{'wood':'the_oldest_house:block/ghosts/materials_atlas','white':'minecraft:block/quartz_block_side','particle':'the_oldest_house:block/ghosts/materials_atlas'},'elements':[
         box([0,0,0],[16,7,16]),box([0,7,0],[16,15,8]),box([0,7,8],[16,8,16],'wood'),box([0,15,0],[16,16,8],'wood')]}
     # White risers stop beneath the wood: no intersecting side walls or coplanar tread tops.
     for a in stair['elements']:
@@ -29,7 +30,7 @@ def models():
         rail=box([12.5,7,end],[15.5,9,16]);rail['rotation']={'origin':[14,8,16],'axis':'x','angle':45,'rescale':False}
         parts=[box([13,-8,12],[15,11,14]),box([13,0,4],[15,14 if top else 19,6]),rail]
         if top:parts+=[box([12.5,14,-11],[15.5,16,9]),box([15.5,14,-11],[16,16,-5]),box([12,0,-10.5],[16,17,-5.5])]
-        out['stair_rail_top' if top else 'stair_rail']={'textures':{'white':'minecraft:block/quartz_block_side'},'elements':parts}
+        out['stair_rail_top' if top else 'stair_rail']={'textures':{'white':'minecraft:block/quartz_block_side','particle':'minecraft:block/quartz_block_side'},'elements':parts}
     return out
 
 def main():
