@@ -14,6 +14,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -38,8 +39,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * stand when the reader comes close: "That's the last of it." Carry it down and the flat is empty, its window dark; put it back where
  * it stood and they sit down in it again, the light still on. Either way the story ends on the street.
  * <p>
- * The flat's state belongs to the flat (its base), so readers who come in together empty it together; a reader on their own has their
- * own copy (SceneInstances). It starts again from the beginning when nobody has been in it for five seconds. Nothing in it can hurt.
+ * The flat's state belongs to the flat (its base), so readers who come in together empty it together, three of them at most; the next
+ * has a flat of their own (SceneInstances). It starts again from the beginning when nobody has been in it for five seconds. Nothing in
+ * it can hurt.
  * <p>
  * 0.4.260: the pieces have weight. The bed and the wardrobe are heavy, the dresser, table and armchair a weight, the rest light: a
  * reader carrying one alone is slowed by it, jumps lower with anything but the light things, cannot run with the heavy ones and drags
@@ -62,6 +64,8 @@ public final class VacantPossession {
     /** One flat's moving day. */
     static final class Flat {
         final BlockPos base;long tick;int empty,seat=STANDING,sittingSince=-1;@Nullable UUID tenant;
+        /** 0.4.826: who dealt with the last chair, by name, once somebody has. */
+        String chooser="";
         /**
          * 0.4.244: the flat coming back to readers who have all finished it, rather than moving day. The flat itself is as the last chair
          * left it when carried down: empty to the walls, the bulbs off. Each reader who put the chair back sees it there, the light on, and
@@ -76,10 +80,27 @@ public final class VacantPossession {
         final Map<UUID,List<UUID>> helping=new HashMap<>();
         /** 0.4.260: where each reader carrying something alone stood last tick, to hear it dragged. */
         final Map<UUID,Vec3> last=new HashMap<>();
+        /** 0.4.826: the piece each reader's hand was last laid on, and when; see {@link #still}. */
+        final Map<UUID,Press> presses=new HashMap<>();
+        /** 0.4.826: who has been in it to help on this moving day, whether or not they are in it now. */
+        final Set<UUID> been=new HashSet<>();
         Flat(BlockPos b){base=b;}
         /** How many of the eight pieces on the list are in the van. */
         int loaded(){int n=0;for(var k:van.keySet())if(k!=VacantBlock.Kind.CHAIR)n++;return n;}
         boolean ended(){return seat==KEPT||seat==GONE;}
+    }
+    private record Press(VacantBlock.Kind kind,long tick){}
+    /**
+     * 0.4.826: a button held down uses whatever is in front of the reader again a fifth of a second later. That is the same hand, not a
+     * second use of it: the piece just lifted was put straight back, and when it was the last chair that was the ending, which nobody
+     * had chosen. A hand that has done something to a piece does nothing more to it until it has been still for this many ticks.
+     */
+    public static final int SAME_PRESS=10;
+    private static void pressed(Flat flat,ServerPlayer p,VacantBlock.Kind kind){flat.presses.put(p.getUUID(),new Press(kind,flat.tick));}
+    /** Whether this is still the hand that last did something to this piece, or to any piece where {@code kind} is null. */
+    private static boolean still(Flat flat,ServerPlayer p,@Nullable VacantBlock.Kind kind){
+        var last=flat.presses.get(p.getUUID());if(last==null||kind!=null&&kind!=last.kind()||flat.tick-last.tick()>=SAME_PRESS)return false;
+        pressed(flat,p,last.kind());return true;
     }
     private static final Map<Long,Flat> FLATS=new HashMap<>();
     public static void clearAll(){FLATS.clear();}
@@ -175,6 +196,19 @@ public final class VacantPossession {
     /** How far apart two readers carrying one piece can be before the other end is let go. */
     public static final double HELP_REACH=4;
     public static final int MAX_HELPERS=2;
+    /** 0.4.826: how many readers empty one flat together: whoever lifts, and as many more pairs of hands as there is room for on a piece. */
+    public static final int PARTY=1+MAX_HELPERS;
+    /**
+     * 0.4.826: whether a flat somebody is in is no place for this reader. One whose last chair has been dealt with has nothing left in it to
+     * come and help with, except for whoever has helped there today and stepped out: they go down for the docket with the others. And
+     * whoever has finished it comes back to it alone (Aftermath): they do not walk in on somebody else's moving day, and nobody begins
+     * another round them.
+     */
+    static boolean closed(MinecraftServer s,@Nullable BlockPos b,UUID reader){
+        var f=b==null?null:flat(b);if(f==null||f.empty>0)return false;
+        if(LiteraryVignettes.personal(LabyrinthData.get(s),reader,PLACE).getBoolean("Completed"))return !f.after;
+        return f.after||f.ended()&&!f.been.contains(reader);
+    }
     static final ResourceLocation CARRY_SPEED=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"vacant_carry_speed");
     static final ResourceLocation CARRY_JUMP=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"vacant_carry_jump");
     /** Running with a heavy piece alone gets nothing for it: this undoes the sprint's own 0.3. */
@@ -207,8 +241,10 @@ public final class VacantPossession {
         var b=LiteraryVignettes.base(carrier,PLACE);if(b==null||!b.equals(LiteraryVignettes.base(helper,PLACE)))return false;
         var flat=flat(b);if(flat==null)return false;
         var piece=carrying(own(carrier));if(piece==null)return false;
+        if(still(flat,helper,piece.kind()))return true;
         var list=flat.helping.computeIfAbsent(carrier.getUUID(),k->new ArrayList<>());
         if(list.remove(helper.getUUID())){
+            pressed(flat,helper,piece.kind());
             cue(helper,"You let go of the other end of "+piece.name()+".");cue(carrier,helper.getGameProfile().getName()+" lets go of "+piece.name()+".");
             return true;
         }
@@ -217,7 +253,7 @@ public final class VacantPossession {
         if(weight(piece.kind())==Weight.LIGHT){cue(helper,capital(piece.name())+" doesn't need two.");return true;}
         if(list.size()>=MAX_HELPERS){cue(helper,"There's no room for another pair of hands on it.");return true;}
         for(var other:flat.helping.values())other.remove(helper.getUUID());
-        list.add(helper.getUUID());
+        list.add(helper.getUUID());pressed(flat,helper,piece.kind());
         cue(helper,list.size()==1?"You take the other end of "+piece.name()+".":"You get your hands under the middle of "+piece.name()+".");
         cue(carrier,helper.getGameProfile().getName()+(list.size()==1?" takes the other end.":" takes some of the weight too."));
         return true;
@@ -233,6 +269,7 @@ public final class VacantPossession {
         var own=own(p);var held=carrying(own);if(held==null||held.kind()!=e.kind())return false;
         var cell=e.cell();boolean done;
         if(VacantSite.van(cell)||VacantSite.van(cell.below()))done=setDown(p,b,own,flat,held);
+        else if(still(flat,p,held.kind()))return true;
         else if(home(b,held,e.position()))done=putBack(p,b,own,flat,held,true);
         else{cue(p,"Bring "+held.name()+" to the van, or back where it stood.");done=true;}
         save(p,own);return done;
@@ -288,9 +325,11 @@ public final class VacantPossession {
         if(held!=null){
             if(VacantSite.van(rel))return setDown(p,b,own,flat,held);
             // Back where it stood: its own cells, the floor under them, or what it hid above them.
-            if(held.cells().contains(rel)||held.cells().contains(rel.above())||held.cells().contains(rel.below()))return putBack(p,b,own,flat,held,true);
-            if(kind!=null){cue(p,"Your arms are full. Set "+held.name()+" down in the van, or back where it stood.");return true;}
-            return false;
+            boolean home=held.cells().contains(rel)||held.cells().contains(rel.above())||held.cells().contains(rel.below());
+            if(!home&&kind==null)return false;
+            if(still(flat,p,held.kind()))return true;
+            if(home)return putBack(p,b,own,flat,held,true);
+            cue(p,"Your arms are full. Set "+held.name()+" down in the van, or back where it stood.");return true;
         }
         if(kind==null){
             if(s.is(VacantRegistry.material("boards_new"))){own.putBoolean("Floor228",true);cue(p,VacantTexts.trace(VacantBlock.Kind.RUG));return true;}
@@ -311,8 +350,9 @@ public final class VacantPossession {
             default->{}
         }
         if(!kind.piece())return false;
-        if(VacantSite.van(rel)){cue(p,"It's in the van.");return true;}
+        if(VacantSite.van(rel)){if(!still(flat,p,null))cue(p,"It's in the van.");return true;}
         var piece=VacantSite.pieceAt(rel);if(piece==null)return false;
+        if(still(flat,p,piece.kind()))return true;
         if(piece.kind()==VacantBlock.Kind.CHAIR){
             if(flat.seat==STANDING){say(p,Component.literal("\"Leave the chair. The chair can wait.\"").withStyle(ChatFormatting.GRAY));return true;}
             if(flat.seat==SITTING){cue(p,"They're sitting in it.");return true;}
@@ -322,7 +362,7 @@ public final class VacantPossession {
     }
     static boolean lift(ServerPlayer p,BlockPos b,CompoundTag own,Flat flat,VacantSite.Piece piece){
         var l=p.serverLevel();
-        VacantSite.lift(l,b,piece);flat.carried.put(piece.kind(),p.getUUID());take(p,own,piece);VacantPiece.lift(l,b,piece,p);
+        VacantSite.lift(l,b,piece);flat.carried.put(piece.kind(),p.getUUID());take(p,own,piece);VacantPiece.lift(l,b,piece,p);pressed(flat,p,piece.kind());
         l.playSound(null,b.offset(piece.at()),SoundEvents.WOOD_HIT,SoundSource.BLOCKS,.9F,.6F);
         String hid=switch(piece.kind()){
             case DRESSER->" Behind it, pencil marks climb the wall.";
@@ -346,7 +386,7 @@ public final class VacantPossession {
             slot=i;break;
         }
         if(slot<0){cue(p,"There's someone in the way.");return true;}
-        VacantSite.stow(l,b,piece.kind(),slot);flat.van.put(piece.kind(),slot);flat.carried.remove(piece.kind());release(p,own);VacantPiece.gone(l,b,piece.kind());
+        VacantSite.stow(l,b,piece.kind(),slot);flat.van.put(piece.kind(),slot);flat.carried.remove(piece.kind());release(p,own);VacantPiece.gone(l,b,piece.kind());pressed(flat,p,piece.kind());
         own.putInt("Loaded228",own.getInt("Loaded228")+1);
         l.playSound(null,b.offset(VacantSite.SLOTS.get(slot)),SoundEvents.WOOD_PLACE,SoundSource.BLOCKS,1F,.7F);
         if(piece.kind()!=VacantBlock.Kind.CHAIR){
@@ -359,26 +399,24 @@ public final class VacantPossession {
         // The last chair is in the van: the flat is empty.
         flat.seat=GONE;var t=actor(l,flat.tenant);if(t!=null)t.discard();flat.tenant=null;
         VacantSite.lights(l,b,false,true);
-        ready(l,flat,p,own,"carried_out_the_last_chair");
+        ready(flat,p,own,"carried_out_the_last_chair");
         cue(p,"You look up at the window. It's dark.");
         return true;
     }
     static boolean putBack(ServerPlayer p,BlockPos b,CompoundTag own,Flat flat,VacantSite.Piece piece,boolean chosen){
         var l=p.serverLevel();
         VacantSite.place(l,b,piece,true);flat.carried.remove(piece.kind());release(p,own);VacantPiece.gone(l,b,piece.kind());
+        if(chosen)pressed(flat,p,piece.kind());else flat.presses.remove(p.getUUID());
         l.playSound(null,b.offset(piece.at()),SoundEvents.WOOD_PLACE,SoundSource.BLOCKS,.9F,.8F);
         if(piece.kind()!=VacantBlock.Kind.CHAIR||!chosen){if(chosen)cue(p,"You set "+piece.name()+" back where it stood.");return true;}
         // The last chair, put back: they sit down in it again.
         flat.seat=KEPT;var t=actor(l,flat.tenant);if(t!=null){sit(t,b);t.fade(Math.max(0,t.fade()-24));}
-        ready(l,flat,p,own,"put_the_chair_back");
+        ready(flat,p,own,"put_the_chair_back");
         for(var r:readers(l,b))say(r,VacantTexts.faint("They sit back down in it. \"Thank you.\""));
         return true;
     }
-    /** Both choices end the story on the street; everyone in the flat when it was made goes down with it. */
-    static void ready(ServerLevel l,Flat flat,ServerPlayer chooser,CompoundTag chosen,String outcome){
-        mark(chosen,outcome);
-        for(var r:readers(l,flat.base)){if(r==chooser)continue;var own=own(r);if(own.getBoolean("Completed"))continue;mark(own,outcome);save(r,own);}
-    }
+    /** Both choices end the story on the street, for whoever made it and for everyone else in the flat ({@link #reader}). */
+    static void ready(Flat flat,ServerPlayer chooser,CompoundTag chosen,String outcome){mark(chosen,outcome);flat.chooser=chooser.getGameProfile().getName();}
     private static void mark(CompoundTag own,String outcome){if(own.getBoolean("Ready"))return;own.putBoolean("Ready",true);own.putString("Outcome",outcome);own.putInt("Beat",own.getInt("Visit"));}
 
     // ------------------------------------------------------------------------------------------------ the flat's clock
@@ -442,8 +480,10 @@ public final class VacantPossession {
             var b=LiteraryVignettes.base(p,PLACE);if(b==null||!VacantSite.inside(rel(p.position(),b)))continue;
             var own=own(p);var flat=FLATS.computeIfAbsent(b.asLong(),k->new Flat(b));
             // 0.4.244: someone who has not finished it comes into its aftermath: it is moving day again, from the beginning.
-            if(flat.after&&!own.getBoolean("Completed")){flat=new Flat(b);FLATS.put(b.asLong(),flat);}
+            // 0.4.826: and for whoever is first into a flat that has been left with its last chair dealt with, if they had no part in that.
+            if(!own.getBoolean("Completed")&&(flat.after||flat.empty>0&&flat.ended()&&!own.getBoolean("Ready"))){flat=new Flat(b);FLATS.put(b.asLong(),flat);}
             if(seen.add(b.asLong()))step(p.serverLevel(),flat);
+            arms(p,b,own,flat);
             if(!own.getBoolean("Completed"))reader(p,b,own,flat);
             else if(flat.after&&Aftermath.counted(p,PLACE))cue(p,kept(own.getString("Outcome"))?VacantTexts.AFTER_KEPT:VacantTexts.AFTER_EMPTY);
         }
@@ -472,6 +512,10 @@ public final class VacantPossession {
         if(flat.tick==0){flat.after=afterOf(l,b);start(l,flat);}
         flat.tick++;
         if(flat.after)keptViews(l,flat);
+        // 0.4.826: what somebody had hold of who is not here any more, gone from the game, dead or out through a door, is back where it stood for the rest.
+        var here=new HashSet<UUID>();for(var r:readers(l,b))here.add(r.getUUID());
+        for(var it=flat.carried.entrySet().iterator();it.hasNext();){var e=it.next();if(here.contains(e.getValue()))continue;
+            var kind=e.getKey();it.remove();VacantSite.place(l,b,VacantSite.piece(kind),true);VacantPiece.gone(l,b,kind);}
         weights(l,flat);
         var t=actor(l,flat.tenant);
         if(t!=null){
@@ -498,13 +542,24 @@ public final class VacantPossession {
     @Nullable static ServerPlayer closest(ServerLevel l,BlockPos b,Vec3 from){ServerPlayer best=null;double d=Double.MAX_VALUE;for(var r:readers(l,b)){double dd=r.position().distanceToSqr(from);if(dd<d){d=dd;best=r;}}return best;}
 
     // ------------------------------------------------------------------------------------------------ each reader
-    static void reader(ServerPlayer p,BlockPos b,CompoundTag own,Flat flat){
-        var r=rel(p.position(),b);boolean changed=false;
-        if(VacantSite.inFlat(r)&&!own.getBoolean("Flat228")){own.putBoolean("Flat228",true);changed=true;say(p,Component.literal(VacantTexts.GREETING));}
-        if(VacantSite.inFlat(r)&&flat.seat==SITTING&&seated(p.serverLevel(),flat)&&!own.getBoolean("Sat228")){own.putBoolean("Sat228",true);changed=true;cue(p,VacantTexts.SITTING);}
+    /** What a reader's record has them carrying, against what is in their arms and what the flat knows of. */
+    static void arms(ServerPlayer p,BlockPos b,CompoundTag own,Flat flat){
+        var piece=carrying(own);if(piece==null)return;
+        // 0.4.826: they left the game with it and have come back, and it is where it stood, or in somebody else's arms.
+        if(!p.getUUID().equals(flat.carried.get(piece.kind())))release(p,own);
         // A piece that has left the reader's arms (dropped, or put somewhere else) goes back where it stood.
-        var piece=carrying(own);
-        if(piece!=null&&!holding(p)){putBack(p,b,own,flat,piece,false);changed=true;cue(p,capital(piece.name())+" is back where it stood.");}
+        else if(!holding(p))putBack(p,b,own,flat,piece,false);
+        else return;
+        save(p,own);if(VacantBlock.is(p.serverLevel().getBlockState(b.offset(piece.at())),piece.kind()))cue(p,capital(piece.name())+" is back where it stood.");
+    }
+    static void reader(ServerPlayer p,BlockPos b,CompoundTag own,Flat flat){
+        var r=rel(p.position(),b);boolean changed=false;flat.been.add(p.getUUID());
+        // 0.4.826: whoever comes in when everything on the list has gone down is not asked to take it there.
+        if(VacantSite.inFlat(r)&&!own.getBoolean("Flat228")){own.putBoolean("Flat228",true);changed=true;if(flat.seat==STANDING)say(p,Component.literal(VacantTexts.GREETING));}
+        if(VacantSite.inFlat(r)&&flat.seat==SITTING&&seated(p.serverLevel(),flat)&&!own.getBoolean("Sat228")){own.putBoolean("Sat228",true);changed=true;cue(p,VacantTexts.SITTING);}
+        // 0.4.826: the choice is everyone's who is there, and they know whose it was. Somebody who had stepped out, or dropped out of the game, and
+        // comes back to find it made goes down with the others too; there was nothing left for them to do, and no way to finish.
+        if(flat.ended()&&!own.getBoolean("Ready")){mark(own,flat.seat==KEPT?"put_the_chair_back":"carried_out_the_last_chair");own.putString(VacantTexts.CHOOSER,flat.chooser);changed=true;}
         // On the street, with the choice made, the story is over.
         if(own.getBoolean("Ready")&&!own.getBoolean("Completed")&&VacantSite.onStreet(r)){complete(p,own);changed=true;}
         if(changed)save(p,own);

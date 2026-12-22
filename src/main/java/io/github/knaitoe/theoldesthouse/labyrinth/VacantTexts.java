@@ -57,7 +57,7 @@ public final class VacantTexts {
             case MARKS->"Pencil lines up the wall where the dresser stood, one above another, each with initials and a date beside it. The top one is the last.";
             case SCRATCHES->"Four worn places in the boards where the bed's legs stood, from years of getting in and out of it.";
             case SQUARE->"A brighter square of wallpaper where the wardrobe stood: the pattern as it was when it went up.";
-            default->"Under where the rug lay, the boards are the colour they must have been when they were new.";
+            default->"Under where the rug lay, the boards are the color they must have been when they were new.";
         };
     }
 
@@ -68,8 +68,14 @@ public final class VacantTexts {
         return List.of("REMOVAL DOCKET\n\nFrom: the first-floor flat\nTo:\n\nCarried by: "+reader,
             "Dresser, rug, bed, wardrobe, table, armchair, boxes (4), lamp"+(carried?", chair.":".")+(carried?"\n\nPremises left with vacant possession.":"\n\nOne chair left in place at the tenant's request."));
     }
+    /** 0.4.826: who dealt with the last chair, in the record of a reader who was there and did not; nothing where it was theirs to deal with. */
+    static final String CHOOSER="Chair0826";
+    /** The Witness line, for a reader whose choice the last chair was not. */
+    public static String witness(CompoundTag own,String text){
+        var by=own.getString(CHOOSER);return by.isEmpty()?text:text.replace("What happened to the chair was up to me.","What happened to the chair was up to "+by+".");
+    }
     public static String afterwards(String reader,CompoundTag own){
-        boolean carried="carried_out_the_last_chair".equals(own.getString("Outcome"));
+        boolean carried="carried_out_the_last_chair".equals(own.getString("Outcome"));var by=own.getString(CHOOSER);
         var t=new StringBuilder();
         t.append("The door of the flat was open when I came up the stairs. Someone was waiting there for help, and everything on their list had to go down to the van.\n\n");
         var seen=new StringBuilder();
@@ -79,8 +85,11 @@ public final class VacantTexts {
         if(own.getBoolean("Square228"))seen.append("Where the wardrobe stood, the wallpaper was bright, a square of how the whole room used to look. ");
         if(seen.length()>0)t.append(seen.toString().trim()).append("\n\n");
         t.append("Each time I came back up, they were harder to hear. By the end I had to look for them to be sure they were there.\n\n");
-        t.append("When everything else had gone, they were sitting in the last chair. They stood up when I came close and said that was the last of it. ");
-        t.append(carried
+        t.append("When everything else had gone, they were sitting in the last chair. They stood up when ").append(by.isEmpty()?"I":"we").append(" came close and said that was the last of it. ");
+        if(!by.isEmpty())t.append(by).append(carried
+            ?" carried it down. Nobody came down the stairs after us, and when I looked up from the van, the window was dark."
+            :" picked it up, and then put it back where it had stood, and the one who lived there sat down in it again. When I got down to the street, the light was still on in the window.");
+        else t.append(carried
             ?"I carried it down myself. Nobody came down the stairs after me, and when I looked up from the van, the window was dark."
             :"I picked it up, and then I put it back where it had stood, and they sat down in it again. When I got down to the street, the light was still on in the window.");
         if(own.getBoolean("Read_Source"))t.append("\n\nTheir list was taped up by the door: everything, and under a line, on its own, the chair.");

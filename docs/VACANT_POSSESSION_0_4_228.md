@@ -24,8 +24,8 @@ sources / 54 required / two kinds / three endings. Layout 73, protocol 119 (the 
 
 ## Moving day
 
-The flat belongs to the flat, so readers who come in together empty it together; a reader on their own gets their own copy. It
-starts again from the beginning when nobody has been in it for five seconds. Nothing in it can hurt.
+The flat belongs to the flat, so readers who come in together empty it together, up to three of them; the next reader gets another copy.
+It starts again from the beginning when nobody has been in it for five seconds. Nothing in it can hurt.
 
 1. **The tenant** waits by the window: "Oh, you came. It all goes down to the van, everything on the list. I can't manage the stairs
    with it any more." The chair can wait.

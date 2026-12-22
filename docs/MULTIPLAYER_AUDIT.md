@@ -111,7 +111,7 @@ a story that changes how it holds readers changes its row here.
 | 69 | After the people lights (people lights) | A copy of their own for each reader. | `TogetherConductTests` (a talking scene) |
 | 70 | Second person (second person) | A copy of their own for each reader. | `TogetherConductTests` (a talking scene) |
 | 71 | A place for you (place for you) | A copy of their own for each reader. | `TogetherConductTests` (a talking scene) |
-| 72 | Vacant possession (vacant possession) | A copy of their own for each reader. | `TogetherSceneTests#vacantPossession` |
+| 72 | Vacant possession (vacant possession) | Up to three, whoever lifts and two more pairs of hands; the next reader goes to another copy. | `TogetherSceneTests#vacantPossession`, `VacantPossessionTests#friendsEmptyTheFlatTogether` |
 | 73 | The last swimmer (last swimmer) | A copy of their own for each reader. | `TogetherSceneTests#lastSwimmer` |
 | 74 | A deer in the road (deer road) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#deerRoad` |
 | 75 | The median (state route) | One room for everyone; what each reader does and reads is their own. | `TogetherSceneTests#stateRoute` |
