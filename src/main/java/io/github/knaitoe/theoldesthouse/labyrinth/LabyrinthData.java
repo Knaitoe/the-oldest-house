@@ -573,6 +573,15 @@ public final class LabyrinthData extends SavedData {
     public String stateEntryString(String vignette,String key,String field){
         CompoundTag state=states.get(vignette);return state==null?"":state.getCompound(key).getString(field);
     }
+    /** 0.4.826: the same for a whole number; {@code none} where the record has none by that name. */
+    public int stateEntryInt(String vignette,String key,String field,int none){
+        CompoundTag state=states.get(vignette);if(state==null)return none;
+        var entry=state.getCompound(key);return entry.contains(field,Tag.TAG_ANY_NUMERIC)?entry.getInt(field):none;
+    }
+    /** 0.4.826: the same for a mark in one part of a record. */
+    public boolean stateEntryFlag(String vignette,String key,String part,String field){
+        CompoundTag state=states.get(vignette);return state!=null&&state.getCompound(key).getCompound(part).getBoolean(field);
+    }
 
     /**
      * 0.4.767: replace one record and keep its key even when the record is empty, as putting it into a copy of the whole

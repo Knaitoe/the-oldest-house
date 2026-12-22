@@ -71,7 +71,10 @@ public final class HouseReadSites {
     static void save(MinecraftServer s,UUID id,CompoundTag t){LabyrinthData.get(s).setStateEntry(STATE,id.toString(),t);}
     public static @Nullable Room kind(LabyrinthPlace place){for(var room:Room.values())if(room.place()==place)return room;return null;}
     public static boolean added139(LabyrinthPlace place){return place==LabyrinthPlace.READ_WAITING||place==LabyrinthPlace.READ_BATHROOM||place==LabyrinthPlace.READ_SHELTER;}
-    public static @Nullable BlockPos base(MinecraftServer s,UUID id,Room room){var own=state(s,id);var origin=HouseSavedData.get(s).houseOrigin();return origin==null||!own.contains("Index")?null:new BlockPos(origin.getX()+8192+own.getInt("Index")*4096,80,origin.getZ()-room.offsetZ);}
+    public static @Nullable BlockPos base(MinecraftServer s,UUID id,Room room){var origin=HouseSavedData.get(s).houseOrigin();int index=LabyrinthData.get(s).stateEntryInt(STATE,id.toString(),"Index",-1);return origin==null||index<0?null:base(origin,index,room);}
+    private static BlockPos base(BlockPos origin,int index,Room room){return new BlockPos(origin.getX()+8192+index*4096,80,origin.getZ()-room.offsetZ);}
+    /** Whose rooms a place across the House would be among, by their number; -1 where there are none. */
+    private static int index(BlockPos origin,double x){int index=(int)Math.round((x-origin.getX()-8192-.5)/4096);return index<0||index>=4096?-1:index;}
     /**
      * 0.4.703 (owner: "Get rid of monster sounds in clothing room vignette"): whether a point is within {@code margin} blocks of any
      * reader's quiet room in that dimension. The rooms stand in the game's own ground, whose caves would otherwise hold monsters heard
@@ -79,8 +82,8 @@ public final class HouseReadSites {
      */
     public static boolean nearRoom(@Nullable BlockPos origin,net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,double x,double y,double z,double margin){
         if(origin==null)return false;
-        int index=(int)Math.round((x-origin.getX()-8192-.5)/4096);if(index<0||index>=4096)return false;
-        for(var room:Room.values()){if(!dimension.equals(room.dimension()))continue;var b=new BlockPos(origin.getX()+8192+index*4096,80,origin.getZ()-room.offsetZ);if(HouseReadRooms.bounds(b,room).inflate(margin).contains(x,y,z))return true;}
+        int index=index(origin,x);if(index<0)return false;
+        for(var room:Room.values())if(dimension.equals(room.dimension())&&HouseReadRooms.bounds(base(origin,index,room),room).inflate(margin).contains(x,y,z))return true;
         return false;
     }
     /** 0.4.703: whether a sound is one of the game's own ambient, monster or (indoors) weather sounds, kept out of a quiet room. */
@@ -89,18 +92,30 @@ public final class HouseReadSites {
         return source==net.minecraft.sounds.SoundSource.AMBIENT||source==net.minecraft.sounds.SoundSource.HOSTILE
             ||!outdoors&&source==net.minecraft.sounds.SoundSource.WEATHER||id.getPath().startsWith("ambient.");
     }
-    public static @Nullable Room inside(ServerPlayer p){var own=state(p.server,p.getUUID());for(var room:Room.values()){var b=base(p.server,p.getUUID(),room);if(b!=null&&own.getCompound(room.key()).getBoolean("Built")&&p.level().dimension().equals(room.dimension())&&HouseReadRooms.bounds(b,room).contains(p.position()))return room;}return null;}
+    /**
+     * 0.4.826: the room a reader stands in the bounds of, and the number of whoever it would be for, told from where they stand alone.
+     * {@link #inside} and {@link #contains} are asked of everyone on every tick, and copied every reader's record to answer.
+     */
+    private record Spot(int index,Room room){
+        boolean built(LabyrinthData d,String reader){return d.stateEntryInt(STATE,reader,"Index",-1)==index&&d.stateEntryFlag(STATE,reader,room.key(),"Built");}
+    }
+    private static @Nullable Spot spot(ServerPlayer p){
+        var origin=HouseSavedData.get(p.server).houseOrigin();if(origin==null)return null;int index=index(origin,p.getX());if(index<0)return null;
+        for(var room:Room.values())if(p.level().dimension().equals(room.dimension())&&HouseReadRooms.bounds(base(origin,index,room),room).contains(p.position()))return new Spot(index,room);
+        return null;
+    }
+    public static @Nullable Room inside(ServerPlayer p){var spot=spot(p);return spot!=null&&spot.built(LabyrinthData.get(p.server),p.getStringUUID())?spot.room():null;}
     /** Native room bounds also shelter an observer; ownership still gates every interaction. */
     public static boolean contains(ServerPlayer p){
-        for(String key:LabyrinthData.get(p.server).state(STATE).getAllKeys())try{
-            var id=UUID.fromString(key);var own=state(p.server,id);
-            for(var room:Room.values())if(p.level().dimension().equals(room.dimension())&&own.getCompound(room.key()).getBoolean("Built")){
-                var b=base(p.server,id,room);if(b!=null&&HouseReadRooms.bounds(b,room).contains(p.position()))return true;
-            }
-        }catch(IllegalArgumentException ignored){}
+        var spot=spot(p);if(spot==null)return false;var d=LabyrinthData.get(p.server);if(spot.built(d,p.getStringUUID()))return true;
+        for(String key:d.stateKeys(STATE))if(spot.built(d,key))return true;
         return false;
     }
-    public static List<AABB> areas(MinecraftServer s,boolean outside){var out=new ArrayList<AABB>();for(String key:LabyrinthData.get(s).state(STATE).getAllKeys())try{var id=UUID.fromString(key);for(var room:Room.values())if((room==Room.PORCH)==outside){var b=base(s,id,room);if(b!=null)out.add(HouseReadRooms.bounds(b,room));}}catch(IllegalArgumentException ignored){}return out;}
+    public static List<AABB> areas(MinecraftServer s,boolean outside){
+        var out=new ArrayList<AABB>();var origin=HouseSavedData.get(s).houseOrigin();if(origin==null)return out;var d=LabyrinthData.get(s);
+        for(String key:d.stateKeys(STATE)){int index=d.stateEntryInt(STATE,key,"Index",-1);if(index>=0)for(var room:Room.values())if((room==Room.PORCH)==outside)out.add(HouseReadRooms.bounds(base(origin,index,room),room));}
+        return out;
+    }
     public static boolean protectedPosition(MinecraftServer s,BlockPos at,boolean outside){return areas(s,outside).stream().anyMatch(a->a.contains(Vec3.atCenterOf(at)));}
     public static @Nullable Room next(MinecraftServer s,UUID id){var t=state(s,id);for(var room:CHAIN)if(!t.getCompound(room.key()).getBoolean("Entered"))return room;return null;}
     public static @Nullable LabyrinthData.Door prepare(ServerPlayer p,Room room){
@@ -176,7 +191,8 @@ public final class HouseReadSites {
         // 0.4.783: the hall's silent door, once open, is walked through; a hand on it does nothing, so the step through ends the hall.
         if(room==Room.FURTHER_DOWN&&door.id.endsWith("/on")&&HouseReadStory.ready(p,room))return true;
         // 0.4.782: the hall's apartment doors are other people's front doors. They are knocked on, never opened by hand.
-        if(HouseReadHall.flat(door)!=null){if(HouseReadStory.ready(p,room)){p.displayClientMessage(Component.literal("The door is locked."),true);sound(p,net.minecraft.sounds.SoundEvents.CHEST_LOCKED,door.lower,.6f);}else HouseReadStory.locked(p,room,door.lower);return true;}
+        // 0.4.826: a hand on one while it stands open says nothing, over whoever is speaking from it.
+        if(HouseReadHall.flat(door)!=null){var s=p.serverLevel().getBlockState(door.lower);if(s.getBlock() instanceof DoorBlock&&s.getValue(DoorBlock.OPEN))return true;if(HouseReadStory.ready(p,room)){p.displayClientMessage(Component.literal("The door is locked."),true);sound(p,net.minecraft.sounds.SoundEvents.CHEST_LOCKED,door.lower,.6f);}else HouseReadStory.locked(p,room,door.lower);return true;}
         // 0.4.166 (owner: "The doors can also just be locked ... Until the vignettes are completed."): both ways stay shut until
         // the House has what the room is for.
         if(!HouseReadStory.ready(p,room)){HouseReadStory.locked(p,room,door.lower);return true;}

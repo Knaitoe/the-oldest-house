@@ -398,6 +398,72 @@ public final class HouseReadReaderTests {
           .thenSucceed();
     }
 
+    /**
+     * 0.4.826: the ball comes back to the hand the reader sees. It goes into the slot it was thrown from, which is in hand from then on; their
+     * own game, which had turned to another slot while the dog ran, was not told, and what they saw and what they held were two different things.
+     */
+    @GameTest(template="empty",batch="read_fetch",timeoutTicks=6000)
+    public static void theBallComesBackToTheHandTheReaderSees(GameTestHelper h){
+        var f=fixture(h);var p=player(h,f,"fetch");var at=f.origin.offset(0,0,-5);f.chunks.hold(f.in,new AABB(at).inflate(8));BlockPos[] base={null};LabyrinthData.Door[] from={null};var porch=HouseReadSites.Room.PORCH;
+        h.onEachTick(()->transition(p));
+        java.util.function.Supplier<Boolean> holding=()->p.getMainHandItem().is(HouseReadRegistry.BALL.get())&&HouseReadSites.loan(p.getMainHandItem(),p.getUUID());
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"source loaded")).thenExecute(()->{from[0]=source(f);stand(p,f.in,at,.5,0,2);HouseReadSites.prepare(p,porch);})
+          .thenWaitUntil(()->h.assertTrue(ready(p,porch),"the yard is built"))
+          .thenExecute(()->{base[0]=HouseReadSites.base(p.server,p.getUUID(),porch);f.chunks.hold(f.out,HouseReadRooms.bounds(base[0],porch));seed(p,porch,from[0]);stand(p,f.out,base[0],.5,0,9.5);})
+          .thenWaitUntil(()->h.assertTrue(visit(p,porch).hasUUID("Dog")&&f.out.getEntity(visit(p,porch).getUUID("Dog"))!=null,"the dog is in the yard"))
+          .thenExecute(()->{
+              p.getInventory().selected=0;stand(p,f.out,base[0],-3.5,0,5.6);click(p,base[0].offset(HouseReadPorch.BALL_AT));h.assertTrue(holding.get(),"the ball picked up is in the hand");
+              stand(p,f.out,base[0],.5,0,6.5);p.setYRot(90);p.setXRot(-8);p.gameMode.useItem(p,f.out,p.getMainHandItem(),InteractionHand.MAIN_HAND);h.assertTrue(!holding.get(),"and thrown");
+              // They turn to another slot while the dog runs, as their own game would tell it.
+              p.connection.handleSetCarriedItem(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(5));NativeTestPlayers.packets(p);
+          })
+          .thenWaitUntil(()->h.assertTrue(visit(p,porch).getBoolean("Fetched"),"the dog brings it back"))
+          .thenExecute(()->{
+              NativeTestPlayers.flush(p);int seen=5;for(var x:HouseReadTests.packets(p))if(x instanceof net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket c)seen=c.getSlot();
+              h.assertTrue(holding.get()&&seen==p.getInventory().selected,"the ball is in hand in slot "+p.getInventory().selected+", and the slot they see in hand is "+seen);
+          }).thenSucceed();
+    }
+    @AfterBatch(batch="read_fetch") public static void fetchDone(ServerLevel ignored){close();}
+
+    /** What asking once allocates, once the asking has settled: the least of several goes. */
+    private static long cost(Runnable ask){
+        var threads=(com.sun.management.ThreadMXBean)java.lang.management.ManagementFactory.getThreadMXBean();long least=Long.MAX_VALUE;
+        for(int i=0;i<20;i++){long before=threads.getCurrentThreadAllocatedBytes();ask.run();least=Math.min(least,threads.getCurrentThreadAllocatedBytes()-before);}
+        return least;
+    }
+    /**
+     * 0.4.826: whether a reader is in a quiet room is asked of everybody in the House on every tick. It is told from where they stand, and costs
+     * the same however many readers' records are kept; it had copied every one of them, several times over. Anyone's room is still known to
+     * whoever stands in it, and as theirs only to the one it was built for.
+     */
+    @GameTest(template="empty",batch="read_cost",timeoutTicks=400)
+    public static void askingWhoIsInAQuietRoomDoesNotCopyEveryRecord(GameTestHelper h){
+        var f=fixture(h);var p=player(h,f,"cost_reader");var friend=player(h,f,"cost_friend");var d=f.data();var kitchen=HouseReadSites.Room.KITCHEN;
+        java.util.function.BiConsumer<UUID,Integer> keep=(id,index)->{
+            var own=new CompoundTag();own.putInt("Index",index);
+            for(var room:HouseReadSites.CHAIN){var v=new CompoundTag();v.putBoolean("Entered",true);v.putBoolean("Built",true);v.putString("SourceDoor","native/read/source");v.putString("NextPlace",LabyrinthPlace.GRAY_CORRIDOR.id());
+                var acts=new net.minecraft.nbt.ListTag();for(int i=0;i<8;i++)acts.add(net.minecraft.nbt.StringTag.valueOf("did a thing in the room, number "+i));v.put("Actions",acts);own.put(room.key(),v);}
+            d.setStateEntry(HouseReadSites.STATE,id.toString(),own);};
+        keep.accept(p.getUUID(),0);var world=new CompoundTag();world.putInt("NextIndex",401);d.setStateEntry(HouseReadSites.STATE,"World",world);
+        p.teleportTo(f.in,f.origin.getX()+.5,f.origin.getY()+2,f.origin.getZ()+.5,0,0);
+        Runnable ask=()->{h.assertTrue(!HouseReadSites.contains(p)&&HouseReadSites.inside(p)==null,"in the House's own ground, in nobody's room");};
+        long one=cost(ask);for(int i=1;i<=400;i++)keep.accept(new UUID(826,i),i);long many=cost(ask);
+        h.assertTrue(many<=one+4096,"with four hundred readers' records kept it costs what it did with one: "+one+" bytes, then "+many);
+        // In the room itself: the one it was built for, and a friend who only stands in it.
+        var b=HouseReadSites.base(p.server,p.getUUID(),kitchen);
+        for(var q:List.of(p,friend))q.teleportTo(f.in,b.getX()+.5,b.getY(),b.getZ()-3.5,0,0);
+        h.assertTrue(HouseReadSites.contains(p)&&HouseReadSites.inside(p)==kitchen,"in their own kitchen: "+HouseReadSites.inside(p));
+        h.assertTrue(HouseReadSites.contains(friend)&&HouseReadSites.inside(friend)==null,"a friend in it is in a quiet room, and not one of their own: "+HouseReadSites.inside(friend));
+        var other=HouseReadSites.base(p.server,new UUID(826,7),kitchen);p.teleportTo(f.in,other.getX()+.5,other.getY(),other.getZ()-3.5,0,0);
+        h.assertTrue(HouseReadSites.contains(p)&&HouseReadSites.inside(p)==null,"and so with another reader's: "+HouseReadSites.inside(p));
+        h.assertTrue(HouseReadSites.areas(p.server,true).size()==401&&HouseReadSites.areas(p.server,false).size()==401*6,"every reader's yard and every other room of theirs is somewhere: "+HouseReadSites.areas(p.server,true).size()+" and "+HouseReadSites.areas(p.server,false).size());
+        // Not built yet, it is nowhere anyone is.
+        var own=d.stateEntry(HouseReadSites.STATE,new UUID(826,7).toString());own.getCompound(kitchen.key()).putBoolean("Built",false);d.setStateEntry(HouseReadSites.STATE,new UUID(826,7).toString(),own);
+        h.assertTrue(!HouseReadSites.contains(p),"one that has not been built is not a room yet");
+        h.succeed();
+    }
+    @AfterBatch(batch="read_cost") public static void costDone(ServerLevel ignored){close();}
+
     @GameTest(template="empty",batch="read_glass",timeoutTicks=4000)
     public static void theHallGlassTurnedBeforeOrAfterDressingAndAMixedOutfitAreRead(GameTestHelper h){
         var f=fixture(h);var unseen=player(h,f,"glass_before");var mixed=player(h,f,"glass_mixed");var at=f.origin.offset(0,0,-5);f.chunks.hold(f.in,new AABB(at).inflate(8));Map<UUID,BlockPos> base=new HashMap<>();LabyrinthData.Door[] from={null};

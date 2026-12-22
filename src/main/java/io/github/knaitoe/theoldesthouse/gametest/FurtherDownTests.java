@@ -720,6 +720,33 @@ public final class FurtherDownTests {
           .thenSucceed();
     }
 
+    /** What a reader has been told on the action bar, and how often a lock has been heard, since they were last asked. */
+    private static List<String> refused(ServerPlayer p){
+        var out=new ArrayList<String>();
+        for(var x:sent(p)){if(x instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket c&&c.overlay())out.add(c.content().getString());
+            if(x instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket c&&c.getSound().value()==net.minecraft.sounds.SoundEvents.CHEST_LOCKED)out.add("(a lock)");}
+        return out;
+    }
+    /**
+     * 0.4.826: a hand on an apartment's door while it stands open says nothing. It said the door would not open, over whatever its owner
+     * was saying from it. Shut again, it is locked as the others are.
+     */
+    @GameTest(template="empty",batch="further_down_open_hand",timeoutTicks=4000)
+    public static void aHandOnADoorThatStandsOpenSaysNothing(GameTestHelper h){
+        var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_open_hand");BlockPos[] b={null};var creak=track(h,p,"hall_creak");
+        h.startSequence().thenWaitUntil(()->h.assertTrue(HouseReadTests.ready(p,FD),"the hall finishes building")).thenExecute(()->{enter(f,p,b);standAt(p,b[0],new BlockPos(0,0,-23));})
+          .thenWaitUntil(()->h.assertTrue(creak.size()==1&&open(p,b[0]),"past the middle, the television's door creaks open behind them"))
+          .thenExecute(()->{standAt(p,b[0],TV.foot());refused(p);HouseReadTests.click(p,b[0].offset(TV.door));var said=refused(p);
+              h.assertTrue(said.isEmpty()&&open(p,b[0]),"a hand on the television's door as it stands open: "+said);
+              standAt(p,b[0],WOMAN.foot());h.assertTrue(knock(p,WOMAN),"the reader knocks on the old woman's door");})
+          .thenWaitUntil(()->h.assertTrue(heard(p,"hall_woman_line")==1&&open(p,b[0],WOMAN),"she opens it and speaks"))
+          .thenExecute(()->{refused(p);HouseReadTests.click(p,b[0].offset(WOMAN.door));var said=refused(p);h.assertTrue(said.isEmpty(),"a hand on her door as she stands in it: "+said);})
+          .thenWaitUntil(()->h.assertTrue(!open(p,b[0],WOMAN),"she shuts it"))
+          .thenExecute(()->{refused(p);HouseReadTests.click(p,b[0].offset(WOMAN.door));var said=refused(p);h.assertTrue(said.equals(List.of("The door won't open. Somebody down the hall is expecting you.","(a lock)")),"shut again, it is locked: "+said);})
+          .thenSucceed();
+    }
+    @AfterBatch(batch="further_down_open_hand") public static void openHandDone(ServerLevel ignored){HouseReadTests.close();}
+
     @GameTest(template="empty",batch="further_down_tv_doorway",timeoutTicks=4000)
     public static void theTelevisionDoorWaitsForTheDoorwayToClear(GameTestHelper h){
         var f=HouseReadTests.fixture(h);var p=HouseReadTests.player(h,f,"hall_tv_doorway");BlockPos[] b={null};var creak=track(h,p,"hall_creak");var slam=track(h,p,"hall_tv_slam");int[] turned={-1};

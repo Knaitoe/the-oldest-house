@@ -57,7 +57,10 @@ public final class HouseReadMoments {
         if(!t.getBoolean("Borrowed"+key)){t.put("Before"+key,p.getInventory().getItem(slot).saveOptional(p.registryAccess()));t.putBoolean("Borrowed"+key,true);if(!head)t.putInt("HandSlot",slot);}
         else if(!HouseReadSites.loan(p.getInventory().getItem(slot),p.getUUID()))displaced=p.getInventory().getItem(slot).copy();
         if(!head)for(int i=0;i<p.getInventory().getContainerSize();i++)if(HouseReadSites.loan(p.getInventory().getItem(i),p.getUUID())&&p.getInventory().getItem(i).getItem() instanceof HouseReadBorrowedItem b&&!b.object.equals("glasses"))p.getInventory().setItem(i,ItemStack.EMPTY);
-        var stack=lent.copy();loanTag(p,stack);p.getInventory().setItem(slot,stack);keep(p,displaced);if(!head)p.getInventory().selected=slot;save(p,room,t);p.inventoryMenu.broadcastChanges();
+        var stack=lent.copy();loanTag(p,stack);p.getInventory().setItem(slot,stack);keep(p,displaced);
+        // 0.4.826: and their own game told, which had turned to another slot, or what they see in hand and what they hold are two things.
+        if(!head&&p.getInventory().selected!=slot){p.getInventory().selected=slot;p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(slot));}
+        save(p,room,t);p.inventoryMenu.broadcastChanges();
         if(room!=WAITING)return;
         var base=HouseReadSites.base(p.server,p.getUUID(),WAITING);
         for(var at:List.of(HouseReadRemainingRooms.PHONE_AT,HouseReadRemainingRooms.GLASSES_AT)){var pos=base.offset(at);var state=p.serverLevel().getBlockState(pos);if(state.is(HouseReadRegistry.FITTING.get()))p.serverLevel().setBlock(pos,state.setValue(HouseReadPropBlock.TURNED,at.equals(HouseReadRemainingRooms.GLASSES_AT)?p.getItemBySlot(EquipmentSlot.HEAD).is(HouseReadRegistry.GLASSES.get()):lent.is(HouseReadRegistry.PHONE.get())),Block.UPDATE_CLIENTS);}
