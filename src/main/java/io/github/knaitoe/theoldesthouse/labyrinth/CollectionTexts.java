@@ -37,7 +37,7 @@ public final class CollectionTexts {
         ONCE="Nothing in there comes to your hand now.",GONE="The panel is not where your hand was. Nothing comes.",SHUT_ALREADY="The window is shut. Nobody is there to answer.",STOPPED="The truck does not move on. The collectors stand by the cab. The engine runs.",
         NOTICE="WASTE COLLECTION. Collections on this street now take place at night.",
         NO_ANSWER="Nothing inside the truck answers.",ALL_ON="Every porch light on the street comes on at once.",
-        KNOCK="You knock. Upstairs, a light goes off.",KNOCK_FOUR="You knock. From the window upstairs: \"Not you. The bins.\"";
+        KNOCK="You knock. Upstairs, a light goes off.",KNOCK_NOBODY="You knock. Nobody comes.",KNOCK_FOUR="You knock. From the window upstairs: \"Not you. The bins.\"";
     /** A look at each house's thing put out, number 1 to number 7. */
     public static final String[] LOOKS={
         "The bag is knotted shut. Something in it is soft.",

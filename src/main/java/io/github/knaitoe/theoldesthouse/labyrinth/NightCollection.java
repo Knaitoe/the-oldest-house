@@ -635,7 +635,7 @@ public final class NightCollection {
             if(rel.equals(CollectionSite.itemHome(k))&&CollectionBlock.is(st,CollectionBlock.PUT_OUT[k])){cue(p,CollectionTexts.LOOKS[k]);return true;}
             if(rel.equals(CollectionSite.door(k))||rel.equals(CollectionSite.door(k).above())){
                 heard(p,Vec3.atCenterOf(b.offset(rel)),SoundEvents.WOOD_HIT,.5F,.9F);
-                cue(p,k==3&&t.getBoolean("Asked")&&!t.getBoolean("Favor")?CollectionTexts.KNOCK_FOUR:CollectionTexts.KNOCK);return true;}
+                cue(p,k==3&&t.getBoolean("Asked")&&!t.getBoolean("Favor")?CollectionTexts.KNOCK_FOUR:CollectionSite.lightOut(l,b,k)?CollectionTexts.KNOCK:CollectionTexts.KNOCK_NOBODY);return true;}
         }
         if(rel.equals(new BlockPos(CollectionSite.LAMPS[0],1,CollectionSite.KERB))){cue(p,CollectionTexts.NOTICE);return true;}
         return false;

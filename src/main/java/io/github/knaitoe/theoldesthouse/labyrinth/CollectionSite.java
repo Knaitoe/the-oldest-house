@@ -152,10 +152,7 @@ public final class CollectionSite {
         box(l,b,x0,EAVES,ridge,x1,RIDGE-1,ridge-1,front);box(l,b,x0,RIDGE,ridge,x1,RIDGE,ridge-1,(tiled(k)?OrdinaryHallRegistry.ROOF_TILE_SLAB:OrdinaryHallRegistry.SLATE_SLAB).get().defaultBlockState());
         box(l,b,x0,RIDGE,ridge,x0,RIDGE+1,ridge-1,fam==1?mat("brick_stock"):mat("brick_red"));
         set(l,b,x0,RIDGE+2,ridge,of(CollectionBlock.Kind.CHIMNEY_POT,Direction.SOUTH,k%3));set(l,b,x0,RIDGE+2,ridge-1,of(CollectionBlock.Kind.CHIMNEY_POT,Direction.SOUTH,(k+1)%3));
-        // The sash windows, downstairs and up, each two blocks high; number 4's upstairs middle is the window that opens (put).
-        boolean[] lit=LIT[k];int i=0;
-        for(int[] w:new int[][]{{-3,1},{3,1},{-3,5},{0,5},{3,5}}){boolean on=lit[i++];if(k==3&&w[0]==0&&w[1]==5)continue;var at=new BlockPos(px+w[0],w[1],FRONT);int stage=on?((k+i)%3==0?2:1):0;
-            set(l,b,at,of(nets(k)?CollectionBlock.Kind.NET_LOWER:CollectionBlock.Kind.SASH_LOWER,Direction.SOUTH,stage));set(l,b,at.above(),of(nets(k)?CollectionBlock.Kind.NET_UPPER:CollectionBlock.Kind.SASH_UPPER,Direction.SOUTH,stage));}
+        // The sash windows are set with the bins and the lights (put).
         // The porch: a canopy on its brackets over the step, the door, its number; a downpipe on the party wall.
         box(l,b,px-1,3,PORCH-1,px+1,3,PORCH-1,of(CollectionBlock.Kind.CANOPY,Direction.SOUTH));
         set(l,b,door(k),of(DOORS[k],Direction.SOUTH,0));set(l,b,door(k).above(),of(DOORS[k],Direction.SOUTH,1));
@@ -170,9 +167,23 @@ public final class CollectionSite {
     /** Which of each house's windows are lit: downstairs left and right, upstairs left, middle and right. Number 4's upstairs middle is the one that opens. */
     static final boolean[][] LIT={{true,false,false,true,false},{false,false,true,false,false},{true,true,false,false,false},
         {false,false,false,false,false},{false,true,false,false,true},{false,false,false,false,false},{true,false,false,true,false}};
-    /** Every bin and every thing put out back by its porch, every porch light on, every gate shut, number 4's window dark and shut. */
+    /** The sash windows, downstairs and up, each two blocks high, lit as LIT has them; number 4's upstairs middle is the window that opens (window). */
+    static void windows(ServerLevel l,BlockPos b,int k){
+        boolean[] lit=LIT[k];int i=0;
+        for(int[] w:new int[][]{{-3,1},{3,1},{-3,5},{0,5},{3,5}}){boolean on=lit[i++];if(k==3&&w[0]==0&&w[1]==5)continue;var at=new BlockPos(path(k)+w[0],w[1],FRONT);int stage=on?((k+i)%3==0?2:1):0;
+            set(l,b,at,CollectionBlock.of(nets(k)?CollectionBlock.Kind.NET_LOWER:CollectionBlock.Kind.SASH_LOWER,Direction.SOUTH,stage));set(l,b,at.above(),CollectionBlock.of(nets(k)?CollectionBlock.Kind.NET_UPPER:CollectionBlock.Kind.SASH_UPPER,Direction.SOUTH,stage));}
+    }
+    /** 0.4.826: a knock at a house puts out the light in its upstairs window, where one is lit; whether one was. Lit again when the street is put back. */
+    static boolean lightOut(ServerLevel l,BlockPos b,int k){
+        boolean out=false;
+        for(int x:new int[]{-3,0,3})for(int y=5;y<=6;y++){var at=new BlockPos(path(k)+x,y,FRONT);var s=l.getBlockState(b.offset(at));
+            if(CollectionBlock.stage(s)<=0||CollectionBlock.is(s,CollectionBlock.Kind.WINDOW))continue;set(l,b,at,s.setValue(CollectionBlock.STAGE,0));out=true;}
+        return out;
+    }
+    /** Every bin and every thing put out back by its porch, every porch light on, every gate shut, every window as it was, number 4's dark and shut. */
     public static void put(ServerLevel l,BlockPos b){
         for(int k=0;k<HOUSES;k++){
+            windows(l,b,k);
             set(l,b,binHome(k),CollectionBlock.of(CollectionBlock.Kind.BIN,Direction.SOUTH));
             set(l,b,itemHome(k),CollectionBlock.of(CollectionBlock.PUT_OUT[k],Direction.SOUTH));
             set(l,b,kerbSpot(k),AIR);

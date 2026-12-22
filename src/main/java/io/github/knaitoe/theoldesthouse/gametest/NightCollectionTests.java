@@ -523,7 +523,7 @@ public final class NightCollectionTests {
                 stand(p[0],CollectionSite.path(1)+.5,0,-12.5);shown(p[0]);
                 h.assertTrue(hand(p[0],CollectionSite.itemHome(1))&&shown(p[0]).contains(CollectionTexts.LOOKS[1]),"a look at the microwave");
                 stand(p[0],CollectionSite.path(2)+.5,0,-14.5);shown(p[0]);
-                h.assertTrue(hand(p[0],CollectionSite.door(2))&&shown(p[0]).contains(CollectionTexts.KNOCK),"a knock at number 3");});
+                h.assertTrue(hand(p[0],CollectionSite.door(2))&&shown(p[0]).contains(CollectionTexts.KNOCK_NOBODY),"a knock at number 3, where no light is on upstairs");});
             q=toStop(h,f,q.thenExecute(()->{watch(p[0],0);NightCollection.edit(f.in.getServer(),t->t.putBoolean("Going",true));}),0);
             return q.thenExecute(()->{NightCollection.edit(f.in.getServer(),t->t.putDouble("Clock",back[0]));stand(p[0],CollectionSite.panel(0,0).getX()+.5,0,-7.5);shown(p[0]);
                 h.assertTrue(hand(p[0],CollectionSite.panel(0,0))&&(world(f).getInt("Panels")&1)==0,"the panel stays shut");
@@ -600,6 +600,7 @@ public final class NightCollectionTests {
     @AfterBatch(batch="collection_bin_reload") public static void done27(ServerLevel l){close();}
     @AfterBatch(batch="collection_truck_gone") public static void done28(ServerLevel l){close();}
     @AfterBatch(batch="collection_turned") public static void done29(ServerLevel l){close();}
+    @AfterBatch(batch="collection_knock") public static void done30(ServerLevel l){close();}
     @AfterBatch(batch="collection_next_evening") public static void done31(ServerLevel l){close();}
 
     /** Whether somebody at a point of the road can walk off it: through cells open at their feet and at their head, to the middle of the road or the pavement. */
@@ -707,6 +708,22 @@ public final class NightCollectionTests {
                 .thenExecute(()->{var told=text(CollectionTexts.account("collection_turned",f.own(p[0],P)));h.assertTrue(f.own(p[0],P).getString("Outcome").equals(NightCollection.LET_OUT),"they let something out");
                     var friend=text(CollectionTexts.account("collection_turned_friend",f.own(p[1],P)));h.assertTrue(f.own(p[1],P).getString("Outcome").equals(NightCollection.WALKED),"the friend let nothing out");
                     h.assertTrue(!told.contains("not looking")&&!friend.contains("still working"),"they had turned round and looked, and the truck had stopped: "+told+" / "+friend);});});
+    }
+
+    /** 0.4.826. A knock where a light is on upstairs puts it out; a second knock there, or one where none was on, says nothing of a light. */
+    @GameTest(template="empty",batch="collection_knock",timeoutTicks=2000)
+    public static void aKnockPutsOutALightThatWasOn(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var pane=new BlockPos(CollectionSite.path(0),5,CollectionSite.FRONT);
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("collection_knock",P);NightCollection.edit(f.in.getServer(),t->t.putBoolean("Going",false));
+                h.assertTrue(CollectionBlock.stage(at(f,pane))>0&&CollectionBlock.stage(at(f,pane.above()))>0,"a light on upstairs at number 1");
+                stand(p[0],CollectionSite.path(0)+.5,0,-14.5);shown(p[0]);h.assertTrue(hand(p[0],CollectionSite.door(0)),"a knock at number 1");
+                var heard=shown(p[0]);h.assertTrue(heard.contains(CollectionTexts.KNOCK),"a light goes off: "+heard);
+                h.assertTrue(CollectionBlock.stage(at(f,pane))==0&&CollectionBlock.stage(at(f,pane.above()))==0,"and it is off");
+                h.assertTrue(hand(p[0],CollectionSite.door(0)),"a second knock");heard=shown(p[0]);h.assertTrue(!heard.isEmpty()&&heard.stream().noneMatch(m->m.contains("light")),"there is no light there to go off again: "+heard);
+                stand(p[0],CollectionSite.path(2)+.5,0,-14.5);shown(p[0]);h.assertTrue(hand(p[0],CollectionSite.door(2)),"a knock at number 3");
+                heard=shown(p[0]);h.assertTrue(!heard.isEmpty()&&heard.stream().noneMatch(m->m.contains("light")),"none was on at number 3: "+heard);
+                NightCollection.reset(f.level(P),f.base(P),world(f));
+                h.assertTrue(CollectionBlock.stage(at(f,pane))>0&&CollectionBlock.stage(at(f,pane.above()))>0,"on again when the street is put back");}));
     }
 
     /** 0.4.826. Something pulled out on one evening is not what the next evening's ending tells: the street put back, the bins brought home, it is the favor. */
