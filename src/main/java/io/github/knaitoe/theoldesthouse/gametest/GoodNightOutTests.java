@@ -1326,4 +1326,24 @@ public final class GoodNightOutTests {
             .thenIdle(1).thenExecute(()->{var d=dan(f);var at=p[0].position().subtract(Vec3.atLowerCornerOf(f.base(P)));
                 h.assertTrue(p[0].getUUID().equals(d.target)||d.heardTicks>0&&Math.hypot(d.heard.x-at.x,d.heard.z-at.z)<1.5,"it makes for where the shot came from, "+at+": it heard "+d.heard+" for "+d.heardTicks+", mind "+d.mind);}));
     }
+
+    /** A table turned over is cover: it does not see someone crouched behind one, nor behind the bar; crouched in the open, it does. */
+    @AfterBatch(batch="good_night_table_cover") public static void tableCoverDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_table_cover",timeoutTicks=3000)
+    public static void aTurnedTableHidesSomeoneCrouchedBehindIt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var seen=new TreeSet<String>();
+        // Held where it stands, looking one way, with nothing else to go after: whether it sees them is all there is to tell.
+        class Look{void from(double x,double z,float yaw,String where){var d=dan(f);if(p[0].getUUID().equals(d.target))seen.add(where);
+            put(f,d,x,z);d.setYRot(yaw);d.setYHeadRot(yaw);d.setYBodyRot(yaw);d.getNavigation().stop();d.target=null;d.heardTicks=0;d.trail.clear();d.mind=GoodNightBeast.PROWL;d.mindTicks=0;}}
+        var look=new Look();
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_table_cover",P)).thenIdle(10))
+            .thenExecute(()->{alone(f);p[0].setInvulnerable(true);stand(p[0],2.5,-8.5);h.assertTrue(hand(p[0],ClubSite.TABLE)&&ClubBlock.stage(at(f,ClubSite.TABLE))==1,"the table turned over");
+                stand(p[0],2.5,-9.45);p[0].setPose(net.minecraft.world.entity.Pose.CROUCHING);dan(f).target=null;look.from(2.5,-14.5,0,"");})
+            .thenExecuteFor(40,()->look.from(2.5,-14.5,0,"behind the turned table"))
+            .thenExecute(()->{stand(p[0],-10.2,-16.5);p[0].setPose(net.minecraft.world.entity.Pose.CROUCHING);dan(f).target=null;look.from(-6,-16.5,90,"");})
+            .thenExecuteFor(20,()->look.from(-6,-16.5,90,"behind the bar"))
+            .thenExecute(()->{h.assertTrue(seen.isEmpty(),"crouched behind cover, they are not seen; they were "+seen);
+                stand(p[0],.5,-9.45);p[0].setPose(net.minecraft.world.entity.Pose.CROUCHING);look.from(.5,-14.5,0,"");})
+            .thenIdle(2).thenExecute(()->h.assertTrue(p[0].getUUID().equals(dan(f).target),"crouched with nothing in front of them, they are: mind "+dan(f).mind)));
+    }
 }

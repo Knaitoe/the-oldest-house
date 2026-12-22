@@ -204,12 +204,17 @@ public final class GoodNightBeast {
     static final double AHEAD=Math.cos(Math.toRadians(65)),EDGE_OF_EYE=Math.cos(Math.toRadians(110));
     static boolean sees(DanielEntity d,Entity e){
         boolean quiet=e instanceof ServerPlayer p&&p.isCrouching();double dist=d.distanceTo(e);
-        if(dist>=(quiet?QUIET_SIGHT:SIGHT)||!d.hasLineOfSight(e))return false;
+        if(dist>=(quiet?QUIET_SIGHT:SIGHT)||!(quiet?low(d,e):d.hasLineOfSight(e)))return false;
         if(dist<1.6)return true;
         var look=Vec3.directionFromRotation(0,d.getYHeadRot());var to=e.position().subtract(d.position()).multiply(1,0,1);if(to.lengthSqr()<1e-4)return true;
         double dot=look.dot(to.normalize());
         if(dot>=AHEAD)return true;
         return dot>=EDGE_OF_EYE&&(dist<(quiet?3:7)||e.isSprinting());
+    }
+    /** 0.4.826: whether it can see down to someone crouched, to the middle of them and not only the top of their head: a table turned over
+     *  on its side, or the bar, hides whoever is down behind it. */
+    private static boolean low(DanielEntity d,Entity e){
+        return d.level().clip(new net.minecraft.world.level.ClipContext(d.getEyePosition(),e.position().add(0,.5,0),net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,d)).getType()==net.minecraft.world.phys.HitResult.Type.MISS;
     }
     /** Bleeding: a reader below half their health, or the bartender after the bar, leaves a trail it can follow (Scent). */
     static boolean bleeding(CompoundTag t,Prey p){return p.reader()!=null?p.reader().getHealth()<p.reader().getMaxHealth()*.5F:GoodNightPeople.rec(t,p.phase()).getBoolean("Hurt");}
