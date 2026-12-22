@@ -796,4 +796,17 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_account") public static void accountDone(ServerLevel l){close();}
+
+    /** Stan's check on the kitchen table, read to its end in the morning: the line about the window lit at night is the gate's. */
+    @GameTest(template="empty",batch="people_check",timeoutTicks=3000)
+    public static void readingTheCheckSaysNothingOfTheLitWindow(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_check",P);var b=f.base(P);var l=f.level(P);
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.SECOND_DAY))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SECOND_DAY&&!PeopleLights.asleep(p)&&PeopleLightsSite.checkThere(l,b),"the second day, the check on the table"))
+            .thenExecute(()->{NativeTestPlayers.messages(p);f.read(p,P,PeopleLightsSite.OFFER_AT);}).thenIdle(5)
+            .thenExecute(()->{h.assertTrue(f.own(p,P).getBoolean("Read_Source"),"the check read to its end");var said=NativeTestPlayers.messages(p);h.assertTrue(said.stream().noneMatch(s->s.contains("window")),"indoors, by day: "+said);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_check") public static void checkDone(ServerLevel l){close();}
 }

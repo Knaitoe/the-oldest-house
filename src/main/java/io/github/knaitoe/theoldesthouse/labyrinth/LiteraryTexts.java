@@ -164,7 +164,6 @@ public final class LiteraryTexts {
         case REPLACEMENT->ReplacementTexts.HINT;
         case LAST_SWIMMER->SwimmerTexts.HINT;
         case VACANT_POSSESSION->VacantTexts.HINT;
-        case PEOPLE_LIGHTS->PeopleLightsTexts.HINT;
         case PLACE_FOR_YOU->PlaceForYouTexts.HINT;
         case SECOND_PERSON->SecondPersonTexts.HINT;
         case DEER_ROAD->DeerRoadTexts.HINT;
