@@ -584,4 +584,38 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_sold_door") public static void soldDoorDone(ServerLevel l){close();}
+
+    /** The bedroom door shuts itself with Mark somewhere else in the house: he is never taken through a floor or a wall, nor moved while he can see it, except backward to the bed. */
+    private static void theDoorShutsWithoutHim(GameTestHelper h,String name,double x,double y,double z){
+        var f=fixture(h);var p=f.player(name,P);var b=f.base(P);var l=f.level(P);var screen=new Screen(p);boolean[] on={false};Vec3[] last={null};var wrong=new ArrayList<String>();
+        h.onEachTick(()->{screen.tick();if(!on[0]||PeopleLights.asleep(p))return;var at=p.position();var feet=p.blockPosition();
+            for(var c:new BlockPos[]{feet,feet.above()})if(wrong.isEmpty()&&l.getBlockState(c).isCollisionShapeFullBlock(l,c))wrong.add("inside "+l.getBlockState(c).getBlock()+" at "+c.subtract(b).toShortString());
+            if(wrong.isEmpty()&&last[0]!=null&&at.distanceTo(last[0])>1&&!screen.dark())wrong.add("set down at "+feet.subtract(b).toShortString()+" in plain sight");last[0]=at;});
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.LAST_NIGHT))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.LAST_NIGHT&&!PeopleLights.asleep(p),"lain down in the bedroom"))
+            .thenExecute(()->{at(f,p,x,y,z,180,0);last[0]=p.position();on[0]=true;PeopleLights.skip(b,PeopleLights.BEAT);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.asleep(p),"the door shut on its own, the walk backward to the bed, and the dream"))
+            .thenExecute(()->h.assertTrue(wrong.isEmpty(),"the way back to the bed: "+wrong))
+            .thenSucceed();
+    }
+    @GameTest(template="empty",batch="people_shut_loft",timeoutTicks=4000)
+    public static void theDoorShutsWhileMarkIsUpInTheLoft(GameTestHelper h){theDoorShutsWithoutHim(h,"people_shut_loft",.5,PeopleLightsSite.LOFT,-14.5);}
+    @AfterBatch(batch="people_shut_loft") public static void shutLoftDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="people_shut_bath",timeoutTicks=4000)
+    public static void theDoorShutsWhileMarkIsInKellysBathroom(GameTestHelper h){theDoorShutsWithoutHim(h,"people_shut_bath",4.5,0,-21.5);}
+    @AfterBatch(batch="people_shut_bath") public static void shutBathDone(ServerLevel l){close();}
+    /** On the last night Mark goes out of the house, and a friend shuts the bedroom door: he is not brought back to the bed. */
+    @GameTest(template="empty",batch="people_shut_gone",timeoutTicks=4000)
+    public static void theDoorShutByAFriendDoesNotBringMarkBack(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_shut_gone",P);var q=f.player("people_shut_friend",P);var b=f.base(P);var l=f.level(P);Vec3[] out={null};
+        walkIn(h,f,p,q)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.LAST_NIGHT))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.LAST_NIGHT&&!PeopleLights.asleep(p)&&!PeopleLights.asleep(q),"lain down in the bedroom"))
+            .thenExecute(()->{f.leave(p);out[0]=p.position();at(f,q,-.5,0,-19.5,180,0);h.assertTrue(click(f,q,PeopleLightsSite.BEDROOM_DOOR),"the door shut by a friend");})
+            .thenIdle(40)
+            .thenExecute(()->h.assertTrue(LiteraryVignettes.current(p)!=P&&p.position().distanceTo(out[0])<2,"he went out, and stays where he went: "+p.position().subtract(out[0])+" from there"))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_shut_gone") public static void shutGoneDone(ServerLevel l){close();}
 }

@@ -187,7 +187,8 @@ public final class PeopleLights {
     /** The record's story keys, wiped for a reader who joins an evening without having finished one: nothing from an earlier evening is told as this one's. */
     static final List<String> RECORD=List.of("Role","GotUpAfter","OfferReply","Outcome","Ready","Beat","SecondDay","WentOverTheEdge","DroppedStraws","SetTheBucket","LookedOverTheRail","SawFromTheRail","WentDownForTheFirstPull","RolledTheRunner","CameWhenCalled","LayThere","FollowedHer","RubbedTheBlood","WasBitten","SaidSleepwalking","LiedAtBreakfast","TruthAtBreakfast","SatInHerChair","RockedAtTheLip","PushedPast","DidTheMaintenance","LookedUp","LickedTheDrop","SoldBeforeTheOffer","SoldBeforeThePull","SawTheOther","SawBehindTheChair","KissedOnTheLoft","HeldOnTheLoft","LoweredTheMirror");
     static void fresh(ServerPlayer p){var own=own(p);if(own.getBoolean("Completed"))return;boolean any=false;for(var k:RECORD)if(own.contains(k)){own.remove(k);any=true;}if(any)save(p,own);}
-    @Nullable static ServerPlayer mark(ServerLevel l,Evening e){if(e.mark==null)return null;var p=l.getServer().getPlayerList().getPlayer(e.mark);return p!=null&&p.isAlive()?p:null;}
+    /** The reader who is Mark, while he is in the house. 0.4.826: once he had left it, the story still spoke to him, and could fetch him back to the bed from wherever he had gone. */
+    @Nullable static ServerPlayer mark(ServerLevel l,Evening e){if(e.mark==null)return null;var p=l.getServer().getPlayerList().getPlayer(e.mark);return p!=null&&here(p,e.base)?p:null;}
     static boolean isMark(ServerPlayer p,Evening e){return p.getUUID().equals(e.mark);}
     static void sound(ServerLevel l,BlockPos b,Vec3 at,SoundEvent s,float volume){l.playSound(null,b.getX()+at.x,b.getY()+at.y,b.getZ()+at.z,s,SoundSource.NEUTRAL,volume,1F);}
 
@@ -284,6 +285,9 @@ public final class PeopleLights {
         e.darkAt=e.tick+ticks/2;e.whenDark=whenDark;e.wakeAt=e.tick+ticks;
     }
     static void wake(ServerPlayer p){if(SLEEPERS.remove(p.getUUID())!=null)hold(p,null);}
+    /** 0.4.826: a short dark: ten ticks down, ten held, fifteen up. What nobody is to see happens in the middle of it. */
+    static final int BLINK=15;
+    static void blink(ServerPlayer p){HousePackets.send(p,new HouseFadePayload(10,10,15));}
     static void wakeAll(ServerLevel l,Evening e){for(var r:readers(l,e.base))wake(r);e.wakeAt=0;}
 
     // ------------------------------------------------------------------------------------------------ the fall
@@ -714,7 +718,7 @@ public final class PeopleLights {
             if(e.since>=BEAT)shutDoor(l,e,null);
         }
         else if(e.beat==1){
-            if(m!=null&&e.backFrom!=null){
+            if(m!=null&&e.backFrom!=null&&e.tick>=e.backAt){
                 var to=along(backPath(b,e.backFrom),Math.min(1,(double)(e.tick-e.backAt)/BACKWARD_WALK));
                 m.teleportTo(l,to.x,to.y,to.z,m.getYRot(),m.getXRot());m.setDeltaMovement(Vec3.ZERO);
                 m.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,Vec3.atCenterOf(b.offset(PeopleLightsSite.BEDROOM_DOOR)).add(0,.5,0));
@@ -743,8 +747,13 @@ public final class PeopleLights {
         var b=e.base;if(e.doorShut)return;e.doorShut=true;
         PeopleLightsSite.door(l,b,-1,0,-20,Blocks.OAK_DOOR,Direction.NORTH,false);sound(l,b,at(PeopleLightsSite.BEDROOM_DOOR),PeopleLightsRegistry.LATCH.get(),.8F);
         if(by==null)note(l,e,PeopleLightsTexts.N_SWUNG);note(l,e,PeopleLightsTexts.N_LINE);
-        var m=mark(l,e);e.backFrom=m==null?BEDROOM.add(b.getX(),b.getY(),b.getZ()):m.position();e.backAt=e.tick;e.beat=1;e.since=0;
+        var m=mark(l,e);var o=new Vec3(b.getX(),b.getY(),b.getZ());e.backFrom=m==null?BEDROOM.add(o):m.position();e.backAt=e.tick;e.beat=1;e.since=0;
+        // 0.4.826: the walk is out of the hall or across the bedroom. If he is anywhere else when the door shuts itself, a short dark sets him in the doorway first: the
+        // straight way to the bed was through the floors and the walls.
+        if(m!=null&&!byTheDoor(rel(m.position(),b))){blink(m);e.backFrom=DOORWAY.add(o);e.backAt=e.tick+BLINK;}
     }
+    /** The hall outside the bedroom, or the bedroom. */
+    static boolean byTheDoor(Vec3 r){return PeopleLightsSite.groundFloor(r)&&r.x<1&&(r.z<-20||r.x>=-2&&r.z<-11.5);}
     /** The morning in the bed: his legs, the closing lines, the window. */
     static void lastMorning(ServerLevel l,Evening e){
         var b=e.base;if(e.closingDone)return;
