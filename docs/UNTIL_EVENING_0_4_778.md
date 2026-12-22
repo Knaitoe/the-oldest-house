@@ -106,8 +106,8 @@ position and to them alone. Nothing follows it.
 ## What is recorded
 
 Kept across stays: `"Read_ContentNote"`, `"LowryEnding"`, `"WalkedCut"`, `"Completed"`, `"OutDay"` (the House day they rode out),
-`"Chimed"`, and `"AccountOwed"` until the account is in their hands. The post is kept per reader (`lowry_post`), and each level's
-fitting once (`lowry_fittings_0778`).
+`"RodeWith"` (who was on the coach out with them), `"Chimed"`, and `"AccountOwed"` until the account is in their hands. The post is kept
+per reader (`lowry_post`), and each level's fitting once (`lowry_fittings_0778`).
 
 The stay's own record, forgotten on a new ride, gains: `"StandBy"`, `"Camp"` (who of the six was gone, the day and how),
 `"ReceiptDay"`, `"PlateOut"`, `"Quarter"`, `"WentDown"` (name to board day) and `"ToldWent"`.

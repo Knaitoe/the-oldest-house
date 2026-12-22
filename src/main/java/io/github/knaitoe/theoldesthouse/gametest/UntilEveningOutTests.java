@@ -32,6 +32,8 @@ public final class UntilEveningOutTests {
     @AfterBatch(batch="until_evening_out_clock_later") public static void clockLater(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_out_late") public static void late(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_out_went") public static void went(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_out_with_me") public static void withMe(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_out_not_with_me") public static void notWithMe(ServerLevel l){UntilEveningTests.close();}
 
     /** The readers in the waiting room on day 19 (one reader, or a party), nobody standing in front of Lyle. */
     static GameTestSequence onNineteen(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String name){
@@ -288,6 +290,46 @@ public final class UntilEveningOutTests {
                 var a=UntilEveningPeopleTests.talkTo(f,q,who[0]);h.assertTrue(a.saidWithin(line[0],40),LowryTexts.NAMES[who[0]]+" says so");})
             .thenIdle(45)
             .thenExecute(()->{var a=UntilEveningPeopleTests.talkTo(f,c[1],who[0]);h.assertFalse(a.saidWithin(line[0],40),"once");})
+            .thenSucceed();
+    }
+    // ------------------------------------------------------------------------------------------------ 0.4.826: the coach out
+    /** What a reader's Witness book says, as one run of words. */
+    static String witness(LiteraryTests.Fixture f,ServerPlayer p){
+        var s=WitnessAccount.book(f.data(),p.getUUID(),p.getGameProfile().getName(),false).get(DataComponents.WRITTEN_BOOK_CONTENT);
+        var out=new StringBuilder();if(s!=null)for(var page:s.pages())out.append(page.raw().getString()).append(' ');return out.toString().replaceAll("\\s+"," ");
+    }
+    /** One lies down in the snow and is taken home; the other rides out alone: neither's Witness book says that they rode out together. */
+    @GameTest(template="empty",batch="until_evening_out_not_with_me",timeoutTicks=20000)
+    public static void onlyThoseAboardRodeOut(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var back=new Vec3[2];
+        atTheDoors(h,f,c,"notwithme")
+            .thenExecute(()->{for(int i=0;i<2;i++){back[i]=UntilEveningTests.sendable(f,c[i]);VignetteThreads.arrived(c[i],P);}UntilEveningStaffTests.at(f,c[1],-20.5,-195.5);})
+            .thenWaitUntil(()->h.assertTrue(LowrySnow.in(f.base(P),c[1].getUUID()),"in the snow"))
+            .thenExecuteFor(260,()->UntilEveningSnowTests.step(c[1],-1,0))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[1],back[1]),"the one home out of the snow"))
+            .thenExecute(()->aboardB(f,c[0],0))
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryOut.KEY),"the offer"))
+            .thenExecute(()->Talk.choose(c[0],LowryTexts.LEAVE_IT))
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"the other home by the coach"))
+            .thenIdle(25)
+            .thenExecute(()->{for(int i=0;i<2;i++){var said=witness(f,c[i]);h.assertTrue(said.contains("Until Evening")||said.contains("coach"),"the stay is in the book: "+said);
+                h.assertFalse(said.contains("rode out on the coach with me"),"reader "+i+" is told nobody rode out with them: "+said);}})
+            .thenSucceed();
+    }
+    /** Two ride out together: the book of one of them, at the least, names the other as having been on the coach. */
+    @GameTest(template="empty",batch="until_evening_out_with_me",timeoutTicks=20000)
+    public static void whoRodeOutTogether(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var back=new Vec3[2];
+        atTheDoors(h,f,c,"withme")
+            .thenExecute(()->{for(int i=0;i<2;i++){back[i]=UntilEveningTests.sendable(f,c[i]);VignetteThreads.arrived(c[i],P);aboardB(f,c[i],i);}})
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryOut.KEY),"the first offer"))
+            .thenExecute(()->Talk.choose(c[0],LowryTexts.LEAVE_IT))
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[1],LowryOut.KEY),"the second offer"))
+            .thenExecute(()->Talk.choose(c[1],LowryTexts.LEAVE_IT))
+            .thenWaitUntil(()->{for(int i=0;i<2;i++)h.assertTrue(UntilEveningTests.home(c[i],back[i]),"home: "+i);})
+            .thenIdle(25)
+            .thenExecute(()->{String a=witness(f,c[0]),b=witness(f,c[1]);
+                h.assertTrue(a.contains(c[1].getGameProfile().getName()+" rode out on the coach with me.")||b.contains(c[0].getGameProfile().getName()+" rode out on the coach with me."),"one of them has the other on the coach: "+a+" | "+b);})
             .thenSucceed();
     }
 }

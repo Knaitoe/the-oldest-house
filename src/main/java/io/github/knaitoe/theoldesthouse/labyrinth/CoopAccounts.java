@@ -133,8 +133,8 @@ final class CoopAccounts {
         // 0.4.814: Off Season. The other guest, across the corridor.
         together(OFF_SEASON,with("%s had the room across the corridor."));
         together(HE_DID_IT,with("%s {was} looking after her too. We did not see the same things."));
-        // 0.4.778: Until Evening. Who rode out on the coach together; a reader who walked the cut has no account to carry it.
-        together(UNTIL_EVENING,with("%s rode out on the coach with me."));
+        // 0.4.778: Until Evening. Who rode out on the coach together.
+        together(UNTIL_EVENING,LOWRY);
         together(NOT_YET,party("%s had stayed down before me. The far door had been opened once already, and had shut again.",
             "When the far door slid open for me, %s {was} still lying under a lamp in the ward."));
         // 0.4.671: Last Seen. Each finds their own folder in the drawer; the others' are under it.
@@ -205,6 +205,18 @@ final class CoopAccounts {
             var all=new ArrayList<>(ahead);all.addAll(behind);
             var line=PellTexts.company(LiteraryVignettes.personal(data,reader,PELL_HOUSE),all);
             return line.isEmpty()?coda(outcome,ahead,behind):line;
+        }
+    };
+
+    /** 0.4.826: the coach out of Lowry: said only by a reader who rode out, and only of those who were on it with them, as their own record
+     * has it (LowryOut). A friend the camp ate, or the snow took, has an account of the stay too, and was not on the coach. */
+    static final SharedVignettes.Together LOWRY=new SharedVignettes.Together(){
+        @Override public String coda(String outcome,List<String> ahead,List<String> behind){return with("%s rode out on the coach with me.").coda(outcome,ahead,behind);}
+        @Override public String coda(LabyrinthData data,UUID reader,String outcome,List<String> ahead,List<String> behind){
+            if(outcome.equals(LowryPick.EATEN)||outcome.equals(LowrySnow.ENDING))return "";
+            var own=LiteraryVignettes.personal(data,reader,UNTIL_EVENING);if(!own.contains(LowryOut.RODE_WITH))return coda(outcome,ahead,behind);
+            var all=new ArrayList<String>();for(var n:own.getList(LowryOut.RODE_WITH,net.minecraft.nbt.Tag.TAG_STRING))all.add(n.getAsString());
+            return coda(outcome,all,List.of());
         }
     };
 

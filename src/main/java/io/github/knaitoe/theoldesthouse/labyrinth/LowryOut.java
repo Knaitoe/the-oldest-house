@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,6 +41,8 @@ public final class LowryOut {
     public static final String KEY="lowry_sack";
     /** The ending a reader leaves with, kept in their own record and not part of the stay's forgetting. */
     public static final String ENDING="LowryEnding";
+    /** 0.4.826: who else was on the coach out with a reader, by name: kept with the ending, for the Witness book (CoopAccounts). */
+    public static final String RODE_WITH="RodeWith";
     /** How long B waits with every reader aboard before its door shuts. */
     public static final int SHUT_AFTER=100;
     /** How far into the road out Rudd turns round, how far apart his offers come, and how long after the last the door opens on the hall. */
@@ -158,6 +162,8 @@ public final class LowryOut {
         LowryBlows.letUp(r,p);
         if(Talk.waiting(p,KEY))Talk.close(p);
         var d=LabyrinthData.get(l.getServer());var own=own(d,p);own.putString(ENDING,ending(own));
+        // 0.4.826: who was on the coach with them, not whoever the camp ate or the snow took; saved first, as the book is written from the record.
+        if(!own.getBoolean("Completed")){own.put(RODE_WITH,with(l,r,p));LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);}
         // 0.4.778: the account, the Witness line, the story finished (LowryAccount).
         LowryAccount.facts(r,p,own);LowryAccount.complete(p,own);
         // 0.4.778: one quarter of theirs, before the House takes them home (LowryKeepsakes).
@@ -166,6 +172,11 @@ public final class LowryOut {
         if(l.getServer().getPlayerCount()==1)morning(l.getServer(),r.rideDay);
         if(LabyrinthDoors.isBusy(p))return;
         if(LabyrinthDoors.finishTakeAndReturn(p,UntilEvening.PLACE)||LabyrinthDoors.sendBack(p,4,10,24,q->{})){LowrySnow.seen(r,p);r.roll.remove(p.getUUID());r.at.remove(p.getUUID());UntilEvening.save(l,r);}
+    }
+    private static ListTag with(ServerLevel l,UntilEvening.Run r,ServerPlayer p){
+        var out=new ListTag();
+        for(var id:r.boarded){if(id.equals(p.getUUID())||LowrySnow.in(r,id))continue;var name=LowryCount.name(l.getServer(),id);if(name!=null)out.add(StringTag.valueOf(name));}
+        return out;
     }
     /** The world's day time moved on to the morning after the night the reader rode in, and never back. */
     static void morning(MinecraftServer s,long rideDay){
