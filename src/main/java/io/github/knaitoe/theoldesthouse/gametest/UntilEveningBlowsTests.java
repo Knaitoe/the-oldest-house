@@ -31,6 +31,7 @@ public final class UntilEveningBlowsTests {
     @AfterBatch(batch="until_evening_blows_aboard") public static void aboard(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_boy_aboard") public static void boyAboard(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_day_one") public static void dayOne(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_old") public static void old(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_reader_held") public static void readerHeld(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_home") public static void home(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_held_down") public static void heldDown(ServerLevel l){UntilEveningTests.close();}
@@ -286,6 +287,17 @@ public final class UntilEveningBlowsTests {
         s.thenExecute(()->{var b=f.base(P);var a=LowryPeople.find(f.level(P),b,ro);
                 h.assertTrue(LowryBeat.downed(b,ro)&&a!=null&&a.gesture()==LowryPeople.DOWN,"down");
                 h.assertTrue(a.position().distanceTo(sat[0])<2.5,"down across the room from where he sat: "+a.position().distanceTo(sat[0]));})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: two blows on Odile while she is well do not put her down later in the day, when she is weak and nobody is near her. */
+    @GameTest(template="empty",batch="until_evening_blows_old",timeoutTicks=3000)
+    public static void oldBlowsPutNobodyDown(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];int od=LowryPeople.ODILE;
+        var s=day7(h,f,c,"blowsold",od);
+        s=blows(s,f,c,od,LowryBlows.WEAK_DOWN);
+        s.thenExecute(()->{h.assertFalse(LowryBeat.downed(f.base(P),od),"well, two do not put her down");UntilEveningCarryTests.strong(f.base(P),od,5);})
+            .thenExecuteFor(20,()->h.assertFalse(LowryBeat.downed(f.base(P),od),"down with nobody near her"))
             .thenSucceed();
     }
 

@@ -29,8 +29,8 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  * <li>{@link #DOWN_AT} blows put one of the six down where they sit (LowryBeat's {@code downed}, until the dawn); {@link #KILL_AT} more,
  * while they are down, kill them ({@link LowryDeaths#STRUCK}), and they lie where they fell until they are carried. The weak and worse
  * go down sooner and die sooner. Benny, and Walt before the night after day 17, go down and stay down until the dawn (builder's call
- * 1). One in a scene takes the blow, but is downed or killed only by a blow once they are out of it. 0.4.826: on a coach, and until the
- * readers are off it at the bay, a blow is felt and answered and counts for nothing.</li>
+ * 1). One in a scene takes the blow, but is downed only once they are out of it, and killed only by a blow then. 0.4.826: on a coach, and
+ * until the readers are off it at the bay, a blow is felt and answered and counts for nothing.</li>
  * <li>They answer by temperament: Walt and Odile plead; Benny calls Ro; Ro and Mrs. Tran hit back. Daniel is not hurt: he cries out and
  * runs to his mother, and stands with his face to her a while (the owner's answer 1), and Mrs. Tran hits back for him.</li>
  * <li>Task 3: the game's own blows between two readers in the stay are held at down (builder's call 13): no harm, and {@link #DOWN_AT}
@@ -87,9 +87,9 @@ public final class LowryBlows {
         for(int w=0;w<LowryBox.SIX;w++)if(w!=who&&!LowryDeaths.gone(r,w))LowryRegard.change(r,id,w,SAW);
         if(who==LowryPeople.DANIEL){if(counts(r))hide(r);say(l,r,a,LowryTexts.DANIEL_CRY);hitBack(l,r,p,LowryPeople.TRAN,LowryTexts.TRAN_FOR_HIM);UntilEvening.save(l,r);return true;}
         if(!counts(r)){answer(l,r,p,a,who);UntilEvening.save(l,r);return true;}
-        r.hits[who]++;
-        if(!inScene(r,who)){
-            int down=weak(r,who)?WEAK_DOWN:DOWN_AT,kill=down+(weak(r,who)?WEAK_KILL:KILL_AT);
+        r.hits[who]++;int down=weak(r,who)?WEAK_DOWN:DOWN_AT,kill=down+(weak(r,who)?WEAK_KILL:KILL_AT);
+        if(inScene(r,who)){if(r.hits[who]>=down)r.downAfter|=1<<who;}
+        else{
             if(r.hits[who]>=kill&&LowryBeat.killable(r,who)){killed(l,r,p,who);UntilEvening.save(l,r);return true;}
             if(r.hits[who]>=down&&(r.downed>>>who&1)==0){r.downed|=1<<who;home(l,r,who);say(l,r,a,LowryTexts.BLOWS_DOWN);UntilEvening.save(l,r);return true;}
         }
@@ -211,18 +211,19 @@ public final class LowryBlows {
     }
     private static boolean walk(LiteraryActor a,Vec3 to){a.setNoGravity(false);LowryPeople.hold(a,LowryPeople.STAND);return SceneFootpaths.walk(a,to,LowryPeople.PACE*1.6);}
     /** The final review of part 6: one of the six struck past down while in a scene goes down once they are out of it. Struck past dead,
-     * they go down too; the next blow kills. */
+     * they go down too; the next blow kills. 0.4.826: only by a blow that landed in one: two blows taken while well put nobody on the floor
+     * later in the day, grown weak, with nobody near. */
     static void pending(ServerLevel l,UntilEvening.Run r){
-        for(int w=0;w<LowryBox.SIX;w++){
-            if(w==LowryPeople.DANIEL||LowryDeaths.gone(r,w)||r.dying.containsKey(w)||(r.downed>>>w&1)!=0||inScene(r,w))continue;
-            if(r.hits[w]<(weak(r,w)?WEAK_DOWN:DOWN_AT))continue;
+        for(int w=0;w<LowryBox.SIX&&r.downAfter!=0;w++){
+            if((r.downAfter>>>w&1)==0||inScene(r,w))continue;r.downAfter&=~(1<<w);
+            if(LowryDeaths.gone(r,w)||r.dying.containsKey(w)||(r.downed>>>w&1)!=0)continue;
             r.downed|=1<<w;home(l,r,w);var a=LowryPeople.find(l,r.base,w);if(a!=null)say(l,r,a,LowryTexts.BLOWS_DOWN);UntilEvening.save(l,r);
         }
     }
     /** At the dawn: the counts of blows begin again, the boy is back in his seat, the other camps' people are up, and their dead are gone.
      * 0.4.826: a reader down from another's blows is let up, in their chair, at the next tick. */
     static void dawn(UntilEvening.Run r){
-        Arrays.fill(r.hits,0);r.hitAt.clear();r.hideAt=-1;r.ranTo=false;r.struck=0;r.readerHits.clear();r.readerDown.replaceAll((id,at)->r.now-READER_DOWN_FOR);
+        Arrays.fill(r.hits,0);r.downAfter=0;r.hitAt.clear();r.hideAt=-1;r.ranTo=false;r.struck=0;r.readerHits.clear();r.readerDown.replaceAll((id,at)->r.now-READER_DOWN_FOR);
     }
 
     /** One of the six where the state now puts them. */
