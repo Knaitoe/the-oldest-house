@@ -644,9 +644,9 @@ public final class GoodNightOut {
         if(t.getString("DanceNext").equals(p.getStringUUID())){t.remove("DanceNext");changed=true;}
         if(changed)world(p.server,t);
     }
-    /** Something thrown in the club: it is heard where it hits. */
+    /** Something thrown in the club: it is heard where it hits, unless what it hits is him (GoodNightBeast.hurt). */
     @SubscribeEvent public static void thrown(net.neoforged.neoforge.event.entity.ProjectileImpactEvent e){
-        if(!(e.getProjectile().level() instanceof ServerLevel l)||l.dimension()!=NovelRooms.dimension(PLACE))return;
+        if(!(e.getProjectile().level() instanceof ServerLevel l)||l.dimension()!=NovelRooms.dimension(PLACE)||e.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult on&&on.getEntity() instanceof DanielEntity)return;
         var t=world(l.getServer());if(!t.contains("Base")||t.getInt("Phase")<EUPHORIA)return;var b=BlockPos.of(t.getLong("Base"));
         var hit=e.getRayTraceResult().getLocation();var r=new Vec3(hit.x-b.getX(),0,hit.z-b.getZ());if(!ClubSite.inHall(new Vec3(r.x,1,r.z)))return;
         noise(l,b,t,r,GoodNightBeast.THROWN);

@@ -1285,4 +1285,45 @@ public final class GoodNightOutTests {
             .thenExecute(()->h.assertTrue(going[0],"he was still on his way when they came back, not taken for gone before he had been looked for"))
             .thenIdle(40).thenExecute(()->h.assertTrue(daniel(f)==null,"and nothing of him is left standing on the lot")));
     }
+
+    /** Struck while it stands looking at his jacket, it is done with looking: it goes for whoever struck it. */
+    @AfterBatch(batch="good_night_struck_looking") public static void struckLookingDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_struck_looking",timeoutTicks=3000)
+    public static void struckWhileItLooksAtSomeoneItTurnsOnThem(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_struck_looking",P)).thenIdle(10))
+            .thenExecute(()->{alone(f);var d=dan(f);put(f,d,.5,-18);d.setYRot(0);d.setYHeadRot(0);d.setYBodyRot(0);d.recognizeCooldown=0;stand(p[0],.5,-14);p[0].setInvulnerable(true);p[0].setItemInHand(InteractionHand.OFF_HAND,GoodNightOut.coat(world(f)));})
+            .thenWaitUntil(()->h.assertTrue(dan(f).mind==GoodNightBeast.RECOGNIZE,"it stops for his jacket"))
+            .thenIdle(5).thenExecute(()->{var d=dan(f);d.invulnerableTime=0;h.assertTrue(d.hurt(f.level(P).damageSources().playerAttack(p[0]),5),"struck");})
+            .thenIdle(3).thenExecute(()->{var d=dan(f);h.assertTrue(p[0].getUUID().equals(d.target)&&d.mind!=GoodNightBeast.RECOGNIZE,"it goes for whoever struck it, and not back to looking: mind "+d.mind+", after them "+p[0].getUUID().equals(d.target));}));
+    }
+
+    /** Struck from behind by someone it has not seen, it turns on them, whatever it was doing. */
+    @AfterBatch(batch="good_night_struck_behind") public static void struckBehindDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_struck_behind",timeoutTicks=3000)
+    public static void struckFromBehindItTurnsOnWhoeverDidIt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var missed=new ArrayList<String>();
+        built(h,f,s->{rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_struck_behind",P)).thenIdle(10)).thenExecute(()->{alone(f);p[0].setInvulnerable(true);GoodNightOut.edit(f.in.getServer(),t->t.putInt("Tearing",ClubSite.SPEAKERS[0]));});
+            for(int m:new int[]{GoodNightBeast.PROWL,GoodNightBeast.LISTEN,GoodNightBeast.SEARCH,GoodNightBeast.TEAR,GoodNightBeast.HANDLE})
+                s.thenExecute(()->{var d=dan(f);put(f,d,.5,-16);d.setYRot(180);d.setYHeadRot(180);d.setYBodyRot(180);d.getNavigation().stop();d.target=null;d.heardTicks=0;d.trail.clear();d.searchLeft.clear();d.searchLeft.add(ClubSite.TABLE_GROUP);
+                        d.mind=m;d.mindTicks=1;d.invulnerableTime=0;d.setHealth(d.getMaxHealth());stand(p[0],.5,-13.5);h.assertTrue(d.hurt(f.level(P).damageSources().playerAttack(p[0]),5),"struck");})
+                    .thenIdle(3).thenExecute(()->{if(!p[0].getUUID().equals(dan(f).target))missed.add(switch(m){case GoodNightBeast.PROWL->"prowling";case GoodNightBeast.LISTEN->"listening";case GoodNightBeast.SEARCH->"searching";case GoodNightBeast.TEAR->"tearing at something";default->"at the door";});});
+            return s.thenExecute(()->h.assertTrue(missed.isEmpty(),"struck from behind, it turns on whoever did it; it did not while "+missed));});
+    }
+
+    /** Shot by someone crouched further off than it can see them, it comes to where the shot came from, and does not stop to listen at
+     *  its own feet for what hit it. */
+    @AfterBatch(batch="good_night_arrow") public static void arrowDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_arrow",timeoutTicks=3000)
+    public static void shotFromTheDarkItComesToWhereTheShotCameFrom(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};float[] was={0};
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_arrow",P)).thenIdle(10))
+            .thenExecute(()->{for(int who:GoodNightPeople.ALL){GoodNightOut.edit(f.in.getServer(),t->GoodNightPeople.state(t,who,GoodNightPeople.GONE));var a=person(f,who);if(a!=null)a.discard();}
+                var d=dan(f);put(f,d,.5,-21);d.setYRot(0);d.setYHeadRot(0);d.setYBodyRot(0);d.getNavigation().stop();d.target=null;d.heardTicks=0;d.trail.clear();was[0]=d.getHealth();
+                stand(p[0],.5,-9.5);p[0].setPose(net.minecraft.world.entity.Pose.CROUCHING);p[0].setInvulnerable(true);
+                var arrow=new net.minecraft.world.entity.projectile.Arrow(f.level(P),p[0],new ItemStack(Items.ARROW),null);arrow.setPos(p[0].getX(),p[0].getY()+1.3,p[0].getZ()-.6);arrow.shoot(0,.03,-1,3,0);f.level(P).addFreshEntity(arrow);})
+            .thenWaitUntil(()->h.assertTrue(dan(f).getHealth()<was[0],"the arrow finds it: "+seenLast))
+            .thenIdle(1).thenExecute(()->{var d=dan(f);var at=p[0].position().subtract(Vec3.atLowerCornerOf(f.base(P)));
+                h.assertTrue(p[0].getUUID().equals(d.target)||d.heardTicks>0&&Math.hypot(d.heard.x-at.x,d.heard.z-at.z)<1.5,"it makes for where the shot came from, "+at+": it heard "+d.heard+" for "+d.heardTicks+", mind "+d.mind);}));
+    }
 }

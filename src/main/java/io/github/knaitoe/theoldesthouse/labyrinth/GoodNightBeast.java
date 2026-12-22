@@ -517,10 +517,15 @@ public final class GoodNightBeast {
     }
 
     // ------------------------------------------------------------------------------------------------ hurt, and killed
-    /** Hurt by someone: it turns on them. */
+    /** Hurt by someone: it turns on them, seen or not, and makes for where they did it from. */
     static void hurt(DanielEntity d,DamageSource source,float amount){
         if(!(source.getEntity() instanceof ServerPlayer p))return;
-        d.aggression++;if(d.mind==PROWL||d.mind==STALK||d.mind==RECOGNIZE){d.target=p.getUUID();mind(d,STALK);d.mindTicks=21;}
+        // 0.4.826: struck out of looking at someone it knew, it has done with looking for a while; it went straight back to it, and could be
+        // killed where it stood.
+        if(d.mind==RECOGNIZE)d.recognizeCooldown=COOLDOWN;
+        if(d.level() instanceof ServerLevel l){var t=GoodNightOut.world(l.getServer());if(t.contains("Base")){var r=GoodNightOut.rel(p,BlockPos.of(t.getLong("Base")));d.heard=new Vec3(r.x,0,r.z);d.heardTicks=120;}}
+        // A rush, a spring, or the moment after one, it finishes first.
+        d.aggression++;if(switch(d.mind){case PROWL,STALK,RECOGNIZE,LISTEN,SEARCH,TEAR,HANDLE,FEED->true;default->false;}){d.target=p.getUUID();mind(d,STALK);d.mindTicks=21;d.getNavigation().stop();face(d,p.position());}
         if(d.level() instanceof ServerLevel l&&l.random.nextInt(2)==0)d.playSound(GoodNightRegistry.SNARL.get(),1.2F,1.2F);
     }
     /** Killed: it goes down where it is and lies there. The music, what is left of it, stops. */
