@@ -26,13 +26,15 @@ wide and about fifty long. Six heavy double doors stand across it, eight blocks 
   so a chair holds a door best but is the slowest thing to bring to it.
 
 **What comes behind.** The first two stretches are safe.
-- Once a reader is through the third door, something starts from the way in. It is never seen.
+- Once a reader has gone through the third door from the near side, something starts from the way in. It is never seen. With anybody
+  standing near the way in, it starts a stretch beyond them.
 - Its steps are heavy on the floor, a step every third of a second.
 - A door in its way that is shut holds it for four seconds. It hammers on it, then the door bangs open.
 - An open door, held or not, does not hold it.
-- If it reaches a reader, they are thrown through the next door ahead, for three hearts and never the last. Every door behind them
+- If it reaches such a reader, they are thrown through the next door ahead, for three hearts and never the last. Every door behind them
   bangs shut, and anything holding those doors drops. Then it starts again from the way in.
-- Past the last door it does not follow.
+- It goes by anybody else: a reader still in the first two stretches, or one who has come back in by the far door.
+- Past the last door it does not follow, and a reader who walks back from there has nothing behind them.
 
 **The far end.** At the far end, a line says what is behind the reader:
 - "a door you held still stands open", for a reader who held a door;
@@ -46,8 +48,9 @@ nothing is coming.
 ## More than one reader
 
 The doors are shared. One reader can hold a door for another, and a door stays open while any reader is by it. What comes behind is
-shared too: it starts once any reader is through the third door, and throws any reader it reaches. Whether a reader held a door is
-each reader's own.
+shared too: it starts once any reader has gone through the third door, and throws any reader it reaches who has. It goes by a friend who
+has only just come in, and starts again for them once they are through the third door themselves. Whether a reader held a door is each
+reader's own.
 
 ## Code
 

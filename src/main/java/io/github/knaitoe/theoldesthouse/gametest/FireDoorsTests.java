@@ -215,4 +215,44 @@ public final class FireDoorsTests {
             h.assertTrue(p.getInventory().countItem(TraceRegistry.WEDGE.get())>=1,"a reader's own wedge from elsewhere is theirs to keep");
         });
     }
+
+    /** 0.4.826: what comes from behind is for a reader who has gone through the third door from the near side, until they are past the last. One who
+     * comes back in by the far door has nothing coming at them, all the way to the way in, and neither has one who turns back from beyond the last. */
+    @GameTest(template="empty",batch="fire_doors_walk_back",timeoutTicks=800)
+    public static void nothingComesAtAReaderWalkingBackIn(GameTestHelper h){
+        var f=new Fixture(h,178500);
+        f.run(()->{
+            var p=f.reader("fire_back",.5,-52.5);p.setHealth(20F);boolean came=false;int t=0;double met=0;
+            for(;t<4000&&p.getZ()-f.base.getZ()<.5&&p.getHealth()==20F;t++){
+                f.place(p,.5,p.getZ()-f.base.getZ()+.21);FireDoors.tick(f.level,f.base,f.room,List.of(p));came|=FireDoors.coming(f.room);if(p.getHealth()==20F)met=p.getZ()-f.base.getZ();}
+            h.assertTrue(!came&&p.getHealth()==20F&&p.getZ()-f.base.getZ()>=.5,"a reader who comes back in by the far door walks to the way in with nothing coming at them: it came "+came+", they were at "+met+" after "+t+" ticks, health "+p.getHealth()+", now at "+(p.getZ()-f.base.getZ()));
+            f.place(p,.5,-20.5);FireDoors.tick(f.level,f.base,f.room,List.of(p));f.place(p,.5,-25.5);FireDoors.tick(f.level,f.base,f.room,List.of(p));
+            h.assertTrue(FireDoors.coming(f.room),"turned round and through the third door from the near side, they are followed like anybody");
+            f.place(p,.5,-50.5);FireDoors.tick(f.level,f.base,f.room,List.of(p));
+            for(t=0;t<4000&&p.getZ()-f.base.getZ()<.5&&p.getHealth()==20F;t++){f.place(p,.5,p.getZ()-f.base.getZ()+.21);FireDoors.tick(f.level,f.base,f.room,List.of(p));}
+            h.assertTrue(p.getHealth()==20F&&p.getZ()-f.base.getZ()>=.5,"past the last door they have got away from it: walking back, it goes by them: health "+p.getHealth()+", now at "+(p.getZ()-f.base.getZ()));
+        });
+    }
+
+    /** 0.4.826: two readers at different depths: it starts for the one who is through the third door, a stretch beyond the friend who has only just
+     * come in, and goes by the friend without touching them, at first and when it starts over; then it is behind the friend in their turn. */
+    @GameTest(template="empty",batch="fire_doors_friend",timeoutTicks=800)
+    public static void whatComesBehindOneReaderPassesOverAFriendJustIn(GameTestHelper h){
+        var f=new Fixture(h,179500);
+        f.run(()->{
+            var first=f.reader("fire_first",.5,-20.5);var friend=f.reader("fire_friend",.5,-1.5);var both=List.of(first,friend);first.setHealth(20F);friend.setHealth(20F);
+            FireDoors.follow(f.level,f.base,f.room,both);f.place(first,.5,-25.5);
+            for(int t=0;t<=FireDoors.PACE;t++)FireDoors.follow(f.level,f.base,f.room,both);
+            h.assertTrue(friend.getHealth()==20F&&friend.getZ()-f.base.getZ()==-1.5,"a friend who has only just come in is left where they stand, unhurt: health "+friend.getHealth()+" at "+(friend.getZ()-f.base.getZ()));
+            h.assertTrue(FireDoors.coming(f.room)&&FireDoors.behind(f.room)<=-2-8&&FireDoors.behind(f.room)>-25,"it starts for the reader who is through the third door, no nearer than a stretch to the friend: "+FireDoors.behind(f.room));
+            int t=0;for(;t<3000&&first.getHealth()==20F;t++)FireDoors.follow(f.level,f.base,f.room,both);
+            h.assertTrue(first.getHealth()==20F-FireDoors.THROW,"and it comes all the way to them: "+first.getHealth()+" after "+t);
+            for(t=0;t<FireDoors.PACE*4;t++)FireDoors.follow(f.level,f.base,f.room,both);
+            h.assertTrue(friend.getHealth()==20F&&friend.getZ()-f.base.getZ()==-1.5,"starting over, it leaves the friend alone again: "+friend.getHealth());
+            // The first goes on past the last door and waits. The friend follows, through the third door, and dawdles there.
+            f.place(first,.5,-50.5);f.place(friend,.5,-20.5);FireDoors.follow(f.level,f.base,f.room,both);f.place(friend,.5,-25.5);
+            for(t=0;t<6000&&friend.getHealth()==20F;t++)FireDoors.follow(f.level,f.base,f.room,both);
+            h.assertTrue(friend.getHealth()==20F-FireDoors.THROW,"through the third door themselves, they have it behind them in their turn: "+friend.getHealth()+", it is at "+FireDoors.behind(f.room));
+        });
+    }
 }

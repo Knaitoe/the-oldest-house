@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -32,10 +33,10 @@ import net.minecraft.world.phys.AABB;
  * and it bangs. A bang starts the next door ahead closing, whoever is by it. Each stretch has a side bay ({@link WedgeStoreBlock}) of
  * things to hold a door with: a box of wedges, an extinguisher, a stacking chair. One is put under an open door with a right-click while
  * it is held, and the door stays open; a right-click on a held door kicks it loose, and the door bangs at once. A chair is carried at
- * half pace. Once a reader is through the third door, something comes from behind: never seen, its steps heavy on the floor, every
- * door in its way that is shut and unwedged holding it {@link #HOLD} before it bangs open. If it reaches a reader they are thrown
- * through the next door ahead, for three hearts and never the last, and every door behind them bangs shut. All the hall's state is
- * the hazard's room tag (HallwayHazards), shared by every reader in it.
+ * half pace. Once a reader has gone through the third door from the near side, something comes from behind: never seen, its steps heavy
+ * on the floor, every door in its way that is shut and unwedged holding it {@link #HOLD} before it bangs open. If it reaches such a reader
+ * they are thrown through the next door ahead, for three hearts and never the last, and every door behind them bangs shut. All the
+ * hall's state is the hazard's room tag (HallwayHazards), shared by every reader in it.
  */
 public final class FireDoors {
     private FireDoors(){}
@@ -46,6 +47,8 @@ public final class FireDoors {
     public static final int SWING=20,CLOSE=60,BY=2,HOLD=80;
     /** Ticks to a step of what comes; the door a reader must be through before it starts (the third); its blow; ticks away before the hall is put back. */
     public static final int PACE=7,FIRST=2,THROW=6,AWAY=200;
+    /** 0.4.826: a stretch of the hall, door to door: how far from anybody what comes starts. */
+    public static final int STRETCH=8;
     public static final int SHUT=0,OPENING=1,OPEN=2,AJAR=3;
     public static final int BRACE=60,CHAIR_HOLD=80;
     /** 0.4.824: ticks a reader who held the trailer door holds a shut one here before what comes gives it up (HouseAbilities.HELD_DOOR). */
@@ -247,6 +250,7 @@ public final class FireDoors {
                 .withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);
         }
     }
+    @Nullable private static ServerPlayer online(ServerLevel l,String id){return l.getServer().getPlayerList().getPlayer(UUID.fromString(id));}
     static int z(BlockPos b,ServerPlayer p){return p.getBlockZ()-b.getZ();}
     private static boolean by(BlockPos b,int i,List<ServerPlayer> readers){
         double plane=b.getZ()+DOORS[i]+.5;for(var p:readers)if(Math.abs(p.getZ()-plane)<=BY+.5)return true;return false;
@@ -298,16 +302,45 @@ public final class FireDoors {
 
     // ---- what comes from behind ----
 
+    /** 0.4.826: whether what comes from behind is for this reader: they have gone through the third door from the near side, and are not yet past the last. */
+    public static boolean through(CompoundTag room,ServerPlayer p){return room.getCompound("Went").getBoolean(p.getStringUUID());}
+    /**
+     * Who has been on the near side of the third door, and of them who has since gone through it. One who comes back in by the far door
+     * has done neither, and one past the last door has got away: walking back from there, they have nothing behind them until they have
+     * been to the near side and come through again. One who logs out is as they were when they come back; one who goes out is forgotten.
+     */
+    private static void went(ServerLevel l,BlockPos b,CompoundTag room,List<ServerPlayer> readers){
+        var went=room.getCompound("Went");
+        for(var id:List.copyOf(went.getAllKeys()))if(readers.stream().noneMatch(p->p.getStringUUID().equals(id))&&online(l,id)!=null)went.remove(id);
+        for(var p:readers){
+            var id=p.getStringUUID();int rz=z(b,p);
+            if(rz>DOORS[FIRST])went.putBoolean(id,went.getBoolean(id));
+            else if(rz<DOORS[DOORS.length-1])went.remove(id);
+            else if(rz<DOORS[FIRST]&&went.contains(id))went.putBoolean(id,true);
+        }
+        room.put("Went",went);
+    }
+    /** Where what comes would start: the way in, or, with somebody within a stretch of there, a stretch beyond them. Never on top of anybody, whoever it is for. */
+    private static int start(BlockPos b,List<ServerPlayer> readers){
+        int from=0;for(int rz:readers.stream().map(p->z(b,p)).sorted(Comparator.reverseOrder()).toList())if(Math.abs(rz-from)<STRETCH)from=rz-STRETCH;
+        return from;
+    }
     public static void follow(ServerLevel l,BlockPos b,CompoundTag room,List<ServerPlayer> readers){
+        went(l,b,room,readers);
         if(!coming(room)){
             if(gone(room))return;
-            for(var p:readers)if(z(b,p)<DOORS[FIRST]){room.putBoolean("FOn",true);room.putInt("FZ",0);room.putInt("FT",0);room.putInt("FH",0);break;}
+            int from=start(b,readers);
+            for(var p:readers)if(through(room,p)&&z(b,p)<=from-STRETCH){room.putBoolean("FOn",true);room.putInt("FZ",from);room.putInt("FT",0);room.putInt("FH",0);break;}
             return;
         }
         int t=room.getInt("FT")+1;if(t<PACE){room.putInt("FT",t);return;}room.putInt("FT",0);
         if(room.getInt("FBack")>0){back(l,b,room);return;}
         int at=behind(room),next=at-1,k=door(next);
-        if(next<=DOORS[DOORS.length-1])return;
+        if(next<=DOORS[DOORS.length-1]){
+            // It goes no farther. Somebody who has come through the third door since it went by has it behind them in their turn.
+            for(var p:readers)if(through(room,p)&&z(b,p)>at){room.putBoolean("FOn",false);room.putInt("FZ",0);break;}
+            return;
+        }
         if(k>=0&&state(room,k)!=OPEN){
             if(shouldered(l,b,room,k,readers))return;
             int h=room.getInt("FH")+PACE;l.playSound(null,at(b,k),SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,SoundSource.HOSTILE,.7F,.5F);
@@ -315,7 +348,7 @@ public final class FireDoors {
             room.putInt("FH",0);open(l,b,room,k,0);
         }
         room.putInt("FH",0);room.remove("FHeld");room.remove("FHolder");room.putInt("FZ",next);l.playSound(null,b.getX()+.5,b.getY(),b.getZ()+next+.5,SoundEvents.NETHERITE_BLOCK_STEP,SoundSource.HOSTILE,1.4F,.5F);
-        for(var p:readers){int rz=z(b,p);if(rz<=next&&next-rz<=1)thrown(l,b,room,p);}
+        for(var p:readers){int rz=z(b,p);if(rz<=next&&next-rz<=1&&through(room,p))thrown(l,b,room,p);}
     }
     /**
      * 0.4.824, the held door (HouseAbilities.HELD_DOOR; docs/HOUSE_HANDS_0_4_824.md). A reader who held the trailer door against the
@@ -368,7 +401,8 @@ public final class FireDoors {
             if(w!=FireDoorBlock.Wedge.NONE){var c=at(b,j);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,loose(room,j,w)));room.putInt("W"+j,0);room.remove("O"+j);}
             if(state(room,j)!=SHUT||w!=FireDoorBlock.Wedge.NONE)shutWhenClear(l,b,room,j,false);
         }
-        room.putInt("FZ",0);room.putInt("FH",0);room.putInt("FT",0);room.remove("FHeld");room.remove("FHolder");
+        // It starts over (start), and not on top of a friend who has come in since.
+        room.putBoolean("FOn",false);room.putInt("FZ",0);room.putInt("FH",0);room.putInt("FT",0);room.remove("FHeld");room.remove("FHolder");
         p.displayClientMessage(Component.literal("You are thrown through the door."),true);
         return true;
     }
