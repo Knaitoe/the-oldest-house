@@ -723,9 +723,8 @@ public final class LongerTests {
             Talk.close(p);LongerRoof.waited(b,LongerRoof.HAND_AFTER);
         })
         .thenWaitUntil(()->h.assertTrue(roof(f,p)==LongerRoof.HAND_HELD,"Rowan's hand: "+roof(f,p)))
+        .thenWaitUntil(()->h.assertTrue(rowan(h,p).gesture()==LongerRoof.REACH,"the hand is held out: "+rowan(h,p).gesture()))
         .thenExecute(()->{
-            var a=rowan(h,p);
-            h.assertTrue(a.gesture()==LongerRoof.REACH||true,"held out");
             h.assertTrue(Talk.replies(p).equals(List.of(LongerTexts.TAKE_IT,LongerTexts.NOT_YET)),"take it or not yet: "+Talk.replies(p));
             h.assertTrue(Talk.choose(p,LongerTexts.TAKE_IT)&&f.own(p,P).getString(LongerRoof.HAND).equals(LongerRoof.TOOK),"taken");
             Talk.close(p);LongerRoof.waited(LiteraryVignettes.base(p,P),LongerRoof.ASK_AFTER);

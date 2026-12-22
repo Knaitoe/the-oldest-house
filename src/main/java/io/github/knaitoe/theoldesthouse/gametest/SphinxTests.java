@@ -183,7 +183,7 @@ public final class SphinxTests {
                 h.assertTrue(SphinxBlock.stage(l.getBlockState(b.offset(Sphinx.survey(wrong[0]))))==2&&SphinxBlock.stage(l.getBlockState(b.offset(Sphinx.survey(other[0]))))==0,"a pin moved: two in one socket, the other empty");
                 w.teleportTo(l.getServer().overworld(),.5,120,.5,0,0);})
             .thenWaitUntil(()->h.assertTrue(SphinxCore.pinOf(l,Sphinx.ROOM,w.getUUID())<0&&SphinxBlock.stage(l.getBlockState(b.offset(Sphinx.survey(wrong[0]))))==1,"a reader who leaves takes their pin with them"))
-            .thenWaitUntil(()->h.assertTrue(!Sphinx.record(l,w.getUUID()).contains("First")&&Sphinx.record(l,w.getUUID()).getInt("Walked")>=0,"and has not answered"))
+            .thenWaitUntil(()->h.assertTrue(!Sphinx.record(l,w.getUUID()).contains("First")&&Sphinx.record(l,w.getUUID()).getInt("Walked")==1,"and has not answered: they walked away from it, once: "+Sphinx.record(l,w.getUUID())))
             .thenExecute(()->{
                 // Two latches on the same tick: one attempt.
                 press(l,p,b.offset(Sphinx.latch(wrong[0])),false);press(l,q,b.offset(Sphinx.latch(other[0])),false);

@@ -1277,7 +1277,8 @@ p.teleportTo(f.out,family.getX()+.5,family.getY(),family.getZ()-3,180,0);p.hasCh
             p.setRespawnPosition(h.getLevel().dimension(),bed.north(),0,true,false);
             h.assertTrue(ElkFollows.morning(p),"in the morning she takes one of theirs in kind");
             h.assertTrue(!penned.isAlive()&&named.isAlive()&&h.getBlockState(new BlockPos(8,2,6)).getValue(net.minecraft.world.level.block.FenceGateBlock.OPEN),"the penned cow is gone and the gate stands open; the named sheep is never taken");
-            h.assertTrue(ElkFollows.morning(p)==false||LiteraryVignettes.personal(d,p.getUUID(),LabyrinthPlace.ELK_LOT).getInt(ElkFollows.IN_KIND)>=0,"never more than there were");
+            int left=LiteraryVignettes.personal(d,p.getUUID(),LabyrinthPlace.ELK_LOT).getInt(ElkFollows.IN_KIND);h.assertTrue(left==owed-1,"one taken is one paid: "+left+" of "+owed);
+            h.assertTrue(!ElkFollows.morning(p)&&named.isAlive()&&LiteraryVignettes.personal(d,p.getUUID(),LabyrinthPlace.ELK_LOT).getInt(ElkFollows.IN_KIND)==left,"with none of theirs left that she may take, nothing is taken and what is owed is kept");
         }finally{var own=LiteraryVignettes.personal(d,p.getUUID(),LabyrinthPlace.ELK_LOT);own.remove(ElkFollows.FOLLOWS);LiteraryVignettes.save(d,p.getUUID(),LabyrinthPlace.ELK_LOT,own);NativeTestPlayers.remove(p);}
         h.succeed();
     }

@@ -253,8 +253,15 @@ public final class CompanionTests {
     public static void dogAndCatCanFindRoutesAroundOrdinaryCorners(GameTestHelper helper) {
         for(var place:java.util.List.of(LabyrinthPlace.BENT_HALL,LabyrinthPlace.CROSS_HALL,LabyrinthPlace.STRAIGHT_HALL)) {
             var floor=LabyrinthHalls.floor(place);BlockPos goal=new BlockPos(0,0,-1);
-            for(BlockPos pos:floor)helper.assertTrue(HillaryPaths.nextStep(floor,pos,goal)!=null,
-                    "the physical hall has a route back from "+place+"/"+pos);
+            for(BlockPos pos:floor){
+                BlockPos at=pos;int steps=0;
+                while(at!=null&&!at.equals(goal)&&steps<=floor.size()){
+                    BlockPos next=HillaryPaths.nextStep(floor,at,goal);
+                    helper.assertTrue(next!=null&&floor.contains(next)&&next.distManhattan(at)==1,"each step back through "+place+" is onto the floor beside: "+at+" to "+next);
+                    at=next;steps++;
+                }
+                helper.assertTrue(goal.equals(at),"the physical hall has a route back from "+place+"/"+pos);
+            }
         }
         helper.succeed();
     }

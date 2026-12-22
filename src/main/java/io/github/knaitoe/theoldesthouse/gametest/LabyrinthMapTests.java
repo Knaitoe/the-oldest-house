@@ -87,7 +87,9 @@ public final class LabyrinthMapTests {
             data.visit(player, LabyrinthPlace.BENT_HALL);
             data.visit(player, LabyrinthPlace.STRAIGHT_HALL);
             LabyrinthDealer.dealPlace(data, player, LabyrinthPlace.STRAIGHT_HALL, random);
-            for (var place : doorsOf(data, player, LabyrinthPlace.STRAIGHT_HALL).values())
+            var dealt = doorsOf(data, player, LabyrinthPlace.STRAIGHT_HALL);
+            h.assertTrue(!dealt.isEmpty(), "the hall's doors are dealt");
+            for (var place : dealt.values())
                 h.assertTrue(!LabyrinthPlace.BENT_HALL.id().equals(place), "a hall does not lead straight back to the one just left");
         }
         h.succeed();
