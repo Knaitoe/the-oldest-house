@@ -59,7 +59,7 @@ public final class BikeNightTexts {
     /** 0.4.466, the slide: a hand on any part of it. */
     public static final String SLIDE="A slide. Its chute is worn bright down the middle and dull at the edges.";
     /** 0.4.477: off the end of the chute on a bike, having ridden it down from the deck. */
-    public static final String SLIDE_BIKE="Down the slide on a bike. The chute rings under the tyres all the way to the sand.";
+    public static final String SLIDE_BIKE="Down the slide on a bike. The chute rings under the tires all the way to the sand.";
     /**
      * 0.4.467, the monkey bars: a hand on their ladders; a hand on the rungs from the ground, from on top of them and from too
      * far off; what a reader hanging from them is told once; and going from one end to the other.

@@ -186,6 +186,8 @@ public abstract class RiddenBike extends Entity {
     // Never saved (the type is noSave): a bike nobody is on is a block.
     @Override protected void readAdditionalSaveData(CompoundTag t){}
     @Override protected void addAdditionalSaveData(CompoundTag t){}
+    // 0.4.826: nor through a portal, which remakes what it carries from what is saved: any other bike came out of it as a plain Wasp, and stayed there as a block.
+    @Override public boolean canUsePortal(boolean allowPassengers){return false;}
 
     public float lean(){return entityData.get(LEAN);}
     public float speed(){return entityData.get(SPEED);}

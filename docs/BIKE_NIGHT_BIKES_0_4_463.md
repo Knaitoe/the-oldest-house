@@ -101,11 +101,11 @@ A night bike that nobody rides is a block, `night_bike`, on its kickstand or lyi
 
 The six looks:
 
-> The Wasp. A low BMX on small wheels with fat tyres, a race plate on its bars. It turns inside anything, and a wall hardly slows it.
+> The Wasp. A low BMX on small wheels with fat tires, a race plate on its bars. It turns inside anything, and a wall hardly slows it.
 >
 > The Hare. A light racer with a thumb-shifter. Every push on a pedal counts for two, and a hill is nothing to it.
 >
-> The Comet. A ten-speed with drop bars and tyres no wider than a thumb. Nothing here is faster flat out, or slower to turn and stop.
+> The Comet. A ten-speed with drop bars and tires no wider than a thumb. Nothing here is faster flat out, or slower to turn and stop.
 >
 > The Hopper. A BMX with stunt pegs on both axles. It jumps higher than the rest and comes down easy, and the pegs will carry a friend.
 >

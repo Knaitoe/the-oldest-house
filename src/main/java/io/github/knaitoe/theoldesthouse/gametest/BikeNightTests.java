@@ -6879,6 +6879,47 @@ public final class BikeNightTests {
     }
     @AfterBatch(batch="kept_bike") public static void keptBikeDone(ServerLevel l){close(l);done();}
 
+    /**
+     * 0.4.826: a kept bike is not ridden through a portal. The game makes whatever goes through anew on the far side out of what it has
+     * saved, and a bike saves nothing: its reader came out on the Wasp, and when they got off, a real one was left standing in the world.
+     * They get off to go through, and it goes with them in the hand.
+     */
+    @GameTest(template="empty",batch="kept_bike_portal",timeoutTicks=2400)
+    public static void aKeptBikeIsNotMadeIntoAnotherByAPortal(GameTestHelper h){
+        var f=park(h);var s=new Strip(h,33,30);ServerPlayer[] p={null};NightBike[] bike={null};int[] t={0};var other=new ArrayList<String>();
+        h.onEachTick(()->{if(p[0]!=null&&other.isEmpty()&&p[0].getVehicle() instanceof NightBike b&&!(b.kept()&&b.make()==NightBike.Make.HOPPER))other.add("on the "+b.make().id()+", theirs "+b.kept()+", in "+p[0].level().dimension().location());});
+        h.startSequence().thenWaitUntil(()->h.assertTrue(s.ready(),"waiting for the road"))
+            .thenExecute(()->{
+                s.lay();p[0]=s.reader("kept_portal");
+                // A lit portal across the road, eight blocks up it, three wide.
+                for(int x=-2;x<=2;x++)for(int y=-1;y<=3;y++)s.l.setBlock(s.at.offset(x,y,-8),x==-2||x==2||y==-1||y==3?Blocks.OBSIDIAN.defaultBlockState():Blocks.NETHER_PORTAL.defaultBlockState(),18);
+                var o=f.own(p[0],P);o.putInt("Visit",1);o.putBoolean("Through",true);o.putString("Bike","hopper");o.putString("ThroughOn","hopper");LiteraryVignettes.save(f.data(),p[0].getUUID(),P,o);BikeNight.leave(p[0],"lane");
+                var inv=p[0].getInventory();for(int i=0;i<9;i++)if(inv.getItem(i).is(BikeNightRegistry.KEPT_BIKE.get()))inv.selected=i;
+                p[0].setYRot(180);p[0].setXRot(0);p[0].getMainHandItem().use(s.l,p[0],InteractionHand.MAIN_HAND);
+                h.assertTrue(p[0].getVehicle() instanceof NightBike b&&b.make()==NightBike.Make.HOPPER&&b.kept(),"on their own Hopper");bike[0]=(NightBike)p[0].getVehicle();
+            })
+            .thenWaitUntil(()->{if(bike[0].isAlive()&&bike[0].onGround())pedalWell(bike[0],t[0]++,3);h.assertTrue(!other.isEmpty()||!bike[0].isAlive()||s.along(bike[0])>10,"waiting for it to be ridden into the portal: "+s.along(bike[0]));})
+            .thenIdle(5)
+            .thenExecute(()->h.assertTrue(other.isEmpty()&&p[0].getVehicle()==bike[0]&&p[0].level()==s.l,"ridden into a portal, it is still the bike they brought: "+other))
+            .thenExecute(()->{bike[0].steady(0,0);getOff(p[0]);})
+            .thenWaitUntil(()->h.assertTrue(!p[0].isPassenger()&&!bike[0].isAlive(),"waiting for its reader to be off it"))
+            .thenExecute(()->{
+                stand(p[0]);
+                for(var at:BlockPos.betweenClosed(p[0].blockPosition().offset(-3,-3,-3),p[0].blockPosition().offset(3,3,3)))h.assertFalse(p[0].level().getBlockState(at).is(BikeNightRegistry.BIKE_BLOCK.get()),"no bike is left standing at "+at.subtract(s.at));
+                h.assertTrue(keptBikes(p[0]).size()==1&&KeptBikeItem.make(keptBikes(p[0]).get(0))==NightBike.Make.HOPPER,"off it, it is in the hand again");
+            })
+            .thenSucceed();
+    }
+    @AfterBatch(batch="kept_bike_portal") public static void keptBikePortalDone(ServerLevel l){close(l);done();}
+
+    /** 0.4.826: the lines about the bikes are spelled as the rest of the House's are, the American way. */
+    @GameTest(template="empty",batch="bike_night",timeoutTicks=100)
+    public static void theBikesHaveTires(GameTestHelper h){
+        for(var line:List.of(NightBikes.look(NightBike.Make.WASP),NightBikes.look(NightBike.Make.COMET),BikeNightTexts.SLIDE_BIKE))h.assertTrue(line.contains(" tires ")||line.contains(" tires,"),"tires, not tyres: "+line);
+        for(var line:NightBikes.LOOK)h.assertFalse(line.contains("tyre"),"tires, not tyres: "+line);
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------------------------------------ 0.4.785, the bike every reader finds
     /**
      * 0.4.785 (docs/BIKE_NIGHT_TRICKS_0_4_785.md; the owner: "all readers find a bike but only successful readers keep their special

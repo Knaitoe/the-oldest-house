@@ -18,7 +18,7 @@ Wasp, and it passed the first time it ran. What was missing was the game knowing
 
 - **It is noticed.** A reader who has been up on the slide's deck on a bike, and then comes off the end of the chute still
   on it, without leaving the slide's line between and within twenty seconds, has ridden it down. They are told ("Down the
-  slide on a bike. The chute rings under the tyres all the way to the sand."), and it is in their record with the bike.
+  slide on a bike. The chute rings under the tires all the way to the sand."), and it is in their record with the bike.
 - **Gus is impressed.** "You rode down the slide. On a bike. I'm telling everyone. I'm telling my mom, and she thinks I'm
   at the library." Once a night, with both arms up.
 - **The account.** "I rode the Wasp up the slide, turned it round at the top, and rode it down again."

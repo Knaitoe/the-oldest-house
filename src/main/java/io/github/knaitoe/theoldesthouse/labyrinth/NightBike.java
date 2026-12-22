@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  * does ({@link RiddenBike}) and does one thing the others do not:
  *
  * <ul>
- *   <li><b>The Wasp</b>, a low BMX on fat tyres: handling. It turns much tighter, leans far less into a turn, and a glance along a wall
+ *   <li><b>The Wasp</b>, a low BMX on fat tires: handling. It turns much tighter, leans far less into a turn, and a glance along a wall
  *   takes almost nothing off it.</li>
  *   <li><b>The Hare</b>, a light racer: acceleration. Each push drives it on nearly twice as hard, and a climb costs it a third.</li>
  *   <li><b>The Comet</b>, a ten-speed: top speed. Much faster flat out, slow to turn and slow to stop.</li>
