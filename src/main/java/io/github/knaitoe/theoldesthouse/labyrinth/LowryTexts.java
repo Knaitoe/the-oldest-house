@@ -40,7 +40,7 @@ public final class LowryTexts {
         case LowryPeople.ODILE->"Odile's gone. Every morning she gave me hers. Every morning.";
         case LowryPeople.TRAN->TRAN_GONE;
         case LowryPeople.DANIEL->"Daniel went in the night. He's still in his chair.";
-        case LowryPeople.GANNETT_B->"We carried Ruth out to the cut. The cold, in the night.";
+        case LowryPeople.GANNETT_B->"Ruth's gone. The cold, in the night. We're taking her out to the cut.";
         case LowryPeople.GIL->"Dad didn't wake up. It was his ribs, I think. Or it wasn't.";
         case LowryPeople.MARNIE->"Marnie went down the cut. She said she'd send somebody.";
         default->null;};}
@@ -52,19 +52,27 @@ public final class LowryTexts {
         case LowryPeople.GIL->new int[]{LowryPeople.LYLE,LowryPeople.MARNIE};
         case LowryPeople.MARNIE->new int[]{LowryPeople.LYLE};
         default->new int[0];};}
-    /** The crowd's lines by day, one a visit, from a pool. */
+    /** The crowd's lines by day, one a visit, from a pool. 0.4.826: with tags (LowryWords), so that Corliss's do not speak of Corliss as
+     * others, nor anybody of what has not happened. */
     private static final String[][] CROWD={
-        {"Did they say evening? Evening when?","My sister's going to kill me.","There's no signal. Is there signal for you?","They'll plow by morning. They always do.","Is that clock right?"},
-        {"We're the Corliss bus, I guess. That's what they're calling it.","Somebody said the road's open past Corliss. Somebody always says that.","I slept in that chair. I don't recommend it.","Our machine's got crackers and that's it.","Keep the kids away from the doors."},
+        {"Keep the kids away from the doors.","My sister's going to kill me.","There's no signal. Is there signal for you?","They'll plow by morning. They always do.","Is that clock right?"},
+        {"[+corliss] We're the Corliss bus, I guess. That's what they're calling it.","Somebody said the road's open past Corliss. Somebody always says that.","I slept in that chair. I don't recommend it.","[+corliss] Our machine's got crackers and that's it.","[+spoke] Did they say evening? Evening when?"},
         {"They broke the machines open. Somebody had a crowbar.","Two each. Two each, for a grown man.","I heard somebody crying in the night. Nobody said anything.","Keep your things where you can see them.","Four days. I keep thinking it's three."},
-        {"A week. A week in a bus station.","They beat that man up front. For what?","Don't go near their box. Just don't.","I keep hearing a bus. There's no bus.","My feet haven't been warm in days."},
-        {"Somebody died back there. In the night.","One a day now. One thing.","The cold comes up through the floor.","I don't talk about food anymore. It doesn't help.","Did you hear a knock last night?"},
-        {"They broke down the staff door this morning.","You can smell their kettle from here.","Don't look at them. They're not looking at us.","I gave up on the board.","My sister would know what to do. She always does."},
+        {"A week. A week in a bus station.","[+gilbeaten][-sumnerfalls] They beat that man up front. For what?","[-corliss] Don't go near their box. Just don't.","I keep hearing a bus. There's no bus.","My feet haven't been warm in days."},
+        {"[-gannett] Somebody died in the back rows. In the night.","One a day now. One thing.","The cold comes up through the floor.","I don't talk about food anymore. It doesn't help."},
+        {"[-corliss] They broke down the staff door this morning.","[-corliss] You can smell their kettle from here.","[-corliss] Don't look at them. They're not looking at us.","I gave up on the board.","My sister would know what to do. She always does.","Did you hear a knock last night?"},
         {"The lights went in the night. All of them.","Feed the fire. Anything that burns.","I burned my book. I'd read it anyway.","Is that snow or ash?","Nobody's talking now."}};
-    public static String crowd(int day,int who,int heard){
+    /** A day's lines for the crowd, tags kept. */
+    public static String[] crowd(int day){
         // 0.4.796: day 19 has its own (LowryWords).
-        if(day>=DAYS){var last=LowryWords.crowdLast();if(last.length>0)return last[Math.floorMod(who*3+heard,last.length)];}
-        var pool=CROWD[Math.max(0,Math.min(DAYS-1,day))];return pool[Math.floorMod(who*3+heard,pool.length)];}
+        if(day>=DAYS){var last=LowryWords.crowdLast();if(last.length>0)return last;}
+        return CROWD[Math.max(0,Math.min(DAYS-1,day))];}
+    /** 0.4.826: what one of the crowd says on their {@code heard}th visit, of the day's lines whose tags hold; empty for none. */
+    static String crowd(int day,int who,int heard,java.util.function.Predicate<String> holds){
+        var pool=new ArrayList<String>();for(var line:crowd(day))if(LowryWords.holds(line,holds))pool.add(LowryWords.text(line));
+        return pool.isEmpty()?"":pool.get(Math.floorMod(who*3+heard,pool.size()));}
+    /** For tests: the same, with every name living and everything so. */
+    public static String crowd(int day,int who,int heard){return crowd(day,who,heard,tag->true);}
     /** The driver: at the wheel, and when the coach stands at the kiosk. Asleep, he says nothing. */
     public static final String DRIVER_MOVING="Sit down, please, while we're moving.",
         DRIVER_CALL="Last stop before Lowry. Anybody wants anything, now's the time.",
@@ -347,7 +355,7 @@ public final class LowryTexts {
         new Room(LowryPeople.RO,"Anybody want to play? Peanut shells. Nobody? Fine.",""),
         new Room(LowryPeople.MARNIE,"Dad, sit down. You're wearing a hole in the floor.",""),
         new Room(LowryPeople.ADA,"The board hasn't changed since we came in.",""),
-        new Room(LowryPeople.CORLISS_B,"Did they say evening? Evening when?","")
+        new Room(LowryPeople.CORLISS_B,"[+spoke] Did they say evening? Evening when?","")
     },{
         new Room(LowryPeople.RUDD,"Corliss bus, this wall. Sumner Falls, you're up front by your machine. Makes it simple.",""),
         new Room(LowryPeople.GIL,"He's got no business telling anybody where to sit.",""),
@@ -363,20 +371,19 @@ public final class LowryTexts {
     },{
         new Room(LowryPeople.RUDD,"Every bus has its own box now. Nobody touches another bus's box. Understood?",""),
         new Room(LowryPeople.ODILE,"[+Daniel] Two each. Daniel, you first.",""),
-        new Room(LowryPeople.GIL,"I haven't been near your box, Rudd.",""),
+        new Room(LowryPeople.GIL,"[-gil] I haven't been near your box, Rudd.",""),
         new Room(LowryPeople.CORLISS_A,"Somebody's been at our box. I counted.",""),
         new Room(LowryPeople.RO,"Here we go.",""),
         new Room(LowryPeople.ADA,"Keep your heads down tonight.","")
     },{
-        new Room(LowryPeople.WALT,"[+Gil] Somebody get Gil some water.",""),
-        new Room(LowryPeople.MARNIE,"Dad, lie still.",""),
+        new Room(LowryPeople.WALT,"[+Gil][+gilbeaten] Somebody get Gil some water.",""),
+        new Room(LowryPeople.MARNIE,"[+gilbeaten] Dad, lie still.",""),
         new Room(LowryPeople.RUDD,"Trade's open. Anybody, any time. Fair prices.",""),
         new Room(LowryPeople.ODILE,"[+Daniel][+Tran] Daniel first. Then you, Mrs. Tran.",""),
         new Room(LowryPeople.DENA,"Hollis, come sit down.",""),
         new Room(LowryPeople.LYLE,"The phone ate my last quarter.","")
     },{
         new Room(LowryPeople.GANNETT_A,"[-Ruth] Somebody should keep Ruth's coat. She'd want it used.",""),
-        new Room(LowryPeople.RO,"Somebody was up last night. I heard a door.",""),
         new Room(LowryPeople.ODILE,"One each now. I'm sorry. One each.",""),
         new Room(LowryPeople.RUDD,"There's heat in back. Some of us know how to get it.",""),
         new Room(LowryPeople.WALT,"Close the gap at the end there. The draft comes right through.","")
@@ -385,13 +392,14 @@ public final class LowryTexts {
         new Room(LowryPeople.LYLE,"The door's just hanging there.",""),
         new Room(LowryPeople.ODILE,"Don't go in there. Don't give them anything.",""),
         new Room(LowryPeople.RO,"Smell that? They've got a kettle.",""),
+        new Room(LowryPeople.RO,"Somebody was up last night. I heard a door.",""),
         new Room(LowryPeople.WALT,"Leave them be.","")
     },{
         new Room(LowryPeople.RO,"The lights went at two. I was awake.",""),
         new Room(LowryPeople.LYLE,"Somebody cleared the shelf in back. Every book. For the fire.",""),
         new Room(LowryPeople.ODILE,"Everybody close in. Closer.",""),
         new Room(LowryPeople.ADA,"Keep the fire small. Make it last.",""),
-        new Room(LowryPeople.WALT,"Don't let that fire go out.","")
+        new Room(LowryPeople.WALT,"[+fire] Don't let that fire go out.","")
     }};
     /** The room's talk on a day, days 1 to 17 (0.4.776); nothing on day 19 (part 7's), so day 17's is never said again. */
     public static Room[] room(int day){return day>=0&&day<DAYS?ROOM[day]:new Room[0];}

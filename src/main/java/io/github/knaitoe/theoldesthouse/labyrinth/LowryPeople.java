@@ -441,8 +441,9 @@ public final class LowryPeople {
         else if(who==ADA&&s.day()==1&&!own.getBoolean("AdaDay2")){own.putBoolean("AdaDay2",true);line=s.walked()?LowryTexts.ADA_GONE:LowryTexts.ADA_SACK;heard=-1;}
         // 0.4.796: everyone named, the driver and the clerk, from their own pools by the stretch and the moment (LowryWords): Gil by how he
         // came out of the beating, Mrs. Tran once the boy is gone.
-        else if(LowryWords.has(who)){line=LowryWords.say(r,s,who,p,own);heard=-1;if(line.isEmpty())return;}
-        else line=LowryTexts.crowd(s.day(),who,heard);
+        else if(LowryWords.has(who)){line=LowryWords.say(r,s,who,p,own);heard=-1;}
+        else line=LowryTexts.crowd(s.day(),who,heard,LowryWords.holding(r,who,p.getUUID(),own));
+        if(line.isEmpty())return;
         if(heard>=0)own.putInt(key,heard+1);
         a.sayTo(p,LowryTexts.NAMES[who],line);a.speaks(line);
         // 0.4.775: Ro at his cards, after his line, cuts the reader for their share, once a day.
@@ -522,7 +523,7 @@ public final class LowryPeople {
             if(said.when().equals("here")&&s.walked()||said.when().equals("gone")&&!s.walked())continue;
             if(a==null||!waiting.contains(a.position())||!up(r,a,said.who()))continue;
             // 0.4.796: a line of LowryWords's keeps to its tags.
-            if(!LowryWords.holds(said.text(),LowryWords.alive(r)))continue;
+            if(!LowryWords.holds(said.text(),LowryWords.holding(r,said.who(),null,null)))continue;
             // 0.4.775: a line nobody is near enough to hear goes unsaid, one at a time, so the day's talk is not lost all at once.
             if(!heard(l,base,a))return i+1;
             var t=LowryWords.text(said.text());a.say(LowryTexts.NAMES[said.who()],t);a.speaks(t);return i+1;

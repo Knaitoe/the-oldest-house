@@ -13,9 +13,9 @@
       {"who": "tran", "text": "[+Daniel] We'll take the end chairs. He likes the end.", "when": ""}
     ],
     [
-      {"who": "walt", "text": "[+Gil] Whatever Gil took out of that machine, it wasn't worth this morning.", "when": ""},
+      {"who": "walt", "text": "[+Gil][+gil] Whatever Gil took out of that machine, it wasn't worth this morning.", "when": ""},
       {"who": "benny", "text": "A pry bar. Who packs a pry bar for a bus ride?", "when": ""},
-      {"who": "marnie", "text": "[+Gil] Dad, sit by me. Don't go near their wall again.", "when": ""},
+      {"who": "marnie", "text": "[+Gil][+gil] Dad, sit by me. Don't go near their wall again.", "when": ""},
       {"who": "cope", "text": "Your wall.", "when": ""},
       {"who": "dena", "text": "Hollis says the next hand in our box gets broken.", "when": ""},
       {"who": "daniel", "text": "[+Odile] Is two a lot? Odile says two is a lot.", "when": ""}
@@ -30,12 +30,11 @@
       {"who": "cope", "text": "Hands off.", "when": ""}
     ],
     [
-      {"who": "ada", "text": "[-Ruth] The snow had Ruth covered before we got back to the doors.", "when": ""},
+      {"who": "ada", "text": "[-Ruth][+ruth] The snow had Ruth covered before we got back to the doors.", "when": ""},
       {"who": "odile", "text": "Keep your shoes on when you sleep, everybody. Feet go first.", "when": ""},
       {"who": "benny", "text": "[+Walt] Walt, take my scarf for your mouth. That cough's going right through the wall.", "when": ""},
-      {"who": "marnie", "text": "I traded my last cigarettes for crackers. So I guess I quit.", "when": ""},
-      {"who": "dena", "text": "Hollis says what's in the back is Corliss business.", "when": ""},
-      {"who": "daniel", "text": "[-Ruth] Where did they take the lady who did the braids? Is she coming back?", "when": ""},
+      {"who": "marnie", "text": "Nobody say the word cigarette. I mean it.", "when": ""},
+      {"who": "daniel", "text": "[-Ruth][+ruth] Where did they take the lady who did the braids? Is she coming back?", "when": ""},
       {"who": "ro", "text": "One each, they say. Look at Corliss and tell me they're on one each.", "when": ""}
     ],
     [
@@ -45,20 +44,21 @@
       {"who": "ro", "text": "That's meat they're cooking back there. There's no meat in this building. Think about it.", "when": ""},
       {"who": "ada", "text": "My people keep asking me what the dead are for. I told them to wait.", "when": ""},
       {"who": "lyle", "text": "[+Gil] Dad's asleep. He's still breathing. I checked twice.", "when": ""},
-      {"who": "odile", "text": "[+Daniel] Keep the boy wrapped up tonight. If the power goes, it goes fast.", "when": ""}
+      {"who": "odile", "text": "[+Daniel] Keep the boy wrapped up tonight. If the power goes, it goes fast.", "when": ""},
+      {"who": "dena", "text": "Hollis says what's in the back is Corliss business.", "when": ""}
     ],
     [
+      {"who": "ada", "text": "We'll do our own. Nobody else lays a hand on our dead.", "when": ""},
       {"who": "benny", "text": "Chair slats burn hot and quick. Break them one at a time, not all at once.", "when": ""},
       {"who": "tran", "text": "[+Daniel] Don't take his coat for the fire. Take mine first.", "when": ""},
       {"who": "marnie", "text": "I'm walking out. I mean it this time. Somebody's at the other end of that cut.", "when": ""},
       {"who": "lyle", "text": "[+Marnie] Marnie, don't. Nobody who goes down the cut comes back.", "when": ""},
       {"who": "ro", "text": "Corliss is out of things to burn. Watch which way they look next.", "when": ""},
       {"who": "walt", "text": "My chest sounds like a bellows with a hole in it. Don't mind me.", "when": ""},
-      {"who": "daniel", "text": "Can I put a paper in the fire? Can I do one?", "when": ""},
-      {"who": "ada", "text": "We'll do our own. Nobody else lays a hand on our dead.", "when": ""}
+      {"who": "daniel", "text": "[+fire] Can I put a paper in the fire? Can I do one?", "when": ""}
     ],
     [
-      {"who": "benny", "text": "[-Walt] Walt's in the washroom, under his coat. I did what he asked me to.", "when": ""},
+      {"who": "benny", "text": "[-Walt][+plate] Walt's in the washroom, under a coat. I did what he asked me to.", "when": ""},
       {"who": "odile", "text": "[-Walt] Nobody sit in Walt's chair. Not today.", "when": ""},
       {"who": "ro", "text": "Smoke under their door again. They've been cooking since before it got light.", "when": ""},
       {"who": "tran", "text": "[+Daniel] Stay right by me today. Whatever happens, you stay here.", "when": ""},
@@ -205,7 +205,7 @@
     ],
     [
       {"who": "odile", "text": "[-Walt] Did you keep anything of Walt's? Anything at all?"},
-      {"who": "benny", "text": "[-Walt] His pencil. It's worn down to nothing. I'm keeping it anyway."}
+      {"who": "benny", "text": "[-Walt] His pen. It ran dry up there. I'm keeping it anyway."}
     ],
     [
       {"who": "ro", "text": "Somebody say it, then. We ate people, and now we're riding home."},

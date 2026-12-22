@@ -9,12 +9,12 @@
       "[+Ro] Ro took six shells off me before I got my coat off. I don't even know the rules yet.",
       "You want gum? I've got the cinnamon kind. Nobody ever wants the cinnamon kind, so I always have some.",
       "Same ridge. You're going to see a lot of it.",
-      "If they said evening, they meant evening somewhere.",
-      "These chairs are bolted down in rows. Whoever built this place never had to sleep in it.",
-      "The heat in here comes off one blower by the door. The bearing's going. I'm not telling anybody.",
-      "Our machine's got peanut butter crackers. I'd trade every one of them for a hot dog off a roller.",
-      "The sack guy shook my hand twice today. Nobody shakes your hand twice unless they're counting something.",
-      "I might draw this place next. The clock, the board, all of us in our rows. For the record."
+      "[+spoke] If they said evening, they meant evening somewhere.",
+      "[+bay] These chairs are bolted down in rows. Whoever built this place never had to sleep in it.",
+      "[+bay] The heat in here comes off one blower by the door. The bearing's going. I'm not telling anybody.",
+      "[+camps] Our machine's got peanut butter crackers. I'd trade every one of them for a hot dog off a roller.",
+      "[+bay] The sack guy shook my hand twice today. Nobody shakes your hand twice unless they're counting something.",
+      "[+bay] I might draw this place next. The clock, the board, all of us in our rows. For the record."
     ],
     "grateful": [
       "You're all right. I'm putting you in the drawing. Bottom corner, by the trees.",
@@ -22,8 +22,8 @@
       "I'll remember that. I'm terrible with names, but I'm good with that kind of thing."
     ],
     "wary": [
-      "Something of mine walked off. I'm not saying it was you. I'm saying I've got eyes.",
-      "I saw where your hand went. We've got a day in here, maybe two. Let's not start like that.",
+      "[+robbed] Something of mine walked off. I'm not saying it was you. I'm saying I've got eyes.",
+      "[+took] I saw where your hand went. We've got a day in here, maybe two. Let's not start like that.",
       "I talk a lot. That doesn't mean I don't see things."
     ],
     "afraid": [
@@ -47,7 +47,7 @@
       "So they cracked the machines open. I could've done it with a coat hanger and saved the glass.",
       "The ridge again. I've drawn it a hundred times now.",
       "Want to see it? It's not finished. It never is.",
-      "[+Gil] Corliss went at Gil by their machine. I looked at my shoes. I'm not proud of my shoes.",
+      "[+Gil][+gil] Corliss went at Gil by their machine. I looked at my shoes. I'm not proud of my shoes.",
       "[+Odile] Odile counts it out like a bank teller. I'd hate to come up short in front of her.",
       "Two crackers is a snack. Two crackers is not a day. Somebody should put that on a sign.",
       "Marisol's laugh carries across a whole parking lot.",
@@ -76,14 +76,14 @@
       "Tell somebody I'm still talking. That's how they'll know I'm fine."
     ],
     "grateful": [
-      "You gave me yours. Nobody gives anybody theirs anymore. I'm going to tell people about you.",
+      "[+fed] You gave me yours. Nobody gives anybody theirs anymore. I'm going to tell people about you.",
       "When we're out, I'm buying you dinner. Somewhere with tablecloths and a waiter who hates us.",
-      "That helped. I can feel my hands again, and I was starting to miss them."
+      "[+fed] That helped. I can feel my hands again, and I was starting to miss them."
     ],
     "wary": [
-      "The box was short this morning, and you were up. I'm just putting those two things next to each other.",
+      "[+box] The box was short this morning, and you were up. I'm just putting those two things next to each other.",
       "I counted mine twice today. I never used to count.",
-      "Whatever you took, I hope it was worth what it's going to cost you in here."
+      "[+took] Whatever you took, I hope it was worth what it's going to cost you in here."
     ],
     "afraid": [
       "Just tell me what you want. You don't have to hit anybody for it.",
@@ -110,19 +110,19 @@
   "hunger": {
     "general": [
       "I'm going to tell you something, and then you're going to act like I didn't.",
-      "Put your hand on the staff door. Go on. It's warm.",
+      "[-door] Put your hand on the staff door. Go on. It's warm.",
       "I know a way to get warm. Never mind.",
-      "There's a radiator back there that ticks like a clock. I put my hands on it and nearly cried.",
+      "[+door] There's a radiator back there that ticks like a clock. I put my hands on it and nearly cried.",
       "Rudd's people aren't thin. Look at them, then look at us.",
-      "Rudd gave me something hot back there. I knew what it was by the second bite.",
-      "Somebody's lying out in the cut, in the cold, keeping. I'm only saying what everybody's thinking.",
+      "[+door] Rudd gave me something hot back there. I knew what it was by the second bite.",
+      "[+out] Somebody's lying out in the cut, in the cold, keeping. I'm only saying what everybody's thinking.",
       "The north washroom's the coldest room in the building. I've been thinking about that. So has everybody.",
       "Meat's meat. I'm sorry. Somebody was going to say it first, and it was always going to be me.",
       "[+Daniel] The boy asked me to draw him a dog. It came out like my ridge with legs. He liked it anyway.",
       "Marisol and I met on a bus like this one. Snowed in two days.",
       "She doesn't make signs. I made that up. She's never met a bus in her life.",
-      "Cope took the staff door off with a fire extinguisher. Hinges and all. I'd have done it for a sandwich.",
-      "I drew Rudd's table from memory. Then I tore the page out. Nobody needs that one."
+      "[+door] Cope took the staff door off with a fire extinguisher. Hinges and all. I'd have done it for a sandwich.",
+      "[+door] I drew Rudd's table from memory. Then I tore the page out. Nobody needs that one."
     ],
     "hungry": [
       "I could eat the pad. I've thought about eating the pad, honestly.",
@@ -142,19 +142,20 @@
       "Tell Rudd I'll come in. Tell him I'll do whatever he wants. I'm cold all the way through."
     ],
     "grateful": [
-      "You fed me. I'm going to remember that when it counts, and it's going to count.",
-      "There's warm in back if you ever need it. I'll tell them you're with me.",
-      "You warmed me up. I do that for a living and you did it better."
+      "[+fed] You fed me. I'm going to remember that when it counts, and it's going to count.",
+      "[+door] There's warm in back if you ever need it. I'll tell them you're with me.",
+      "There's nice people and there's people being nice. I think you're the first kind."
     ],
     "wary": [
-      "I know what you took. Everybody's taking. Just don't take from me again.",
+      "[+robbed] I know what you took. Everybody's taking. Just don't take from me again.",
       "You'd be surprised what I see when I'm drawing. Eyes down, ears open.",
       "I moved my chair away from yours. Don't take it personal. Actually, take it personal."
     ],
     "afraid": [
       "[+Ro] I'm keeping Ro between us from now on. That's not an insult. That's a plan.",
-      "You hit hard for somebody this hungry. Where are you getting it from?",
-      "I go along with everybody. I'd have gone along with you. You didn't have to hit me."
+      "[+hit] You hit hard for somebody this hungry. Where are you getting it from?",
+      "[+hit] I go along with everybody. I'd have gone along with you. You didn't have to hit anybody.",
+      "I'm not going to say anything. See? This is me, not saying anything."
     ],
     "death": [
       "[-boy] Don't put them out in the cut. I'm just saying it. Don't waste them.",
@@ -189,15 +190,15 @@
       "There's nobody at the station. There never was.",
       "Marisol. I like saying her name. That's all she is.",
       "I'm burning the ridge a page at a time. I'm keeping one back. Just the one.",
-      "[+Walt] Walt asked me to be the one, after. I said yes. Somebody had to say yes back to him.",
-      "[-Walt] I did Walt in the night, like he asked. Fast and careful. I kept his own coat over his face.",
-      "[+Daniel][-Walt] The best of him is for the boy. Walt said so. I'm doing what Walt said.",
-      "I'm the one who cuts now. I'm good at it. I was always good with my hands.",
-      "Corliss isn't asking anymore. They pick, and they come with a slat.",
+      "[+Walt][+leave] Walt asked me to be the one, after. I said yes. Somebody had to say yes back to him.",
+      "[-Walt][+plate] I did Walt in the night, like he asked. Fast and careful. I kept a coat over his face.",
+      "[+Daniel][-Walt][+leave] The best of him is for the boy. Walt said so. I'm doing what Walt said.",
+      "[+cut] I'm the one who cuts now. I'm good at it. I was always good with my hands.",
+      "[+raid] Corliss isn't asking anymore. They pick, and they come with a slat.",
       "I talk so I don't hear the wind. And so I don't hear the other thing.",
       "[+Ro] Ro says it's down to whoever's stubborn. I'm not stubborn. I'm just still here.",
       "Nobody's waiting for me anywhere. That's the good thing about nobody. You can't let nobody down.",
-      "When those doors open, I'm on that bus before the driver has his gloves off."
+      "[-open] When those doors open, I'm on that bus before the driver has his gloves off."
     ],
     "hungry": [
       "My stomach doesn't even ask anymore. It just sits there like a dog that gave up.",
@@ -205,7 +206,7 @@
       "Rudd says there's a plate coming. Rudd says a lot of things."
     ],
     "cold": [
-      "Get me by the fire. Not near it. In it.",
+      "[+fire] Get me by the fire. Not near it. In it.",
       "I can't feel the pencil. I'm drawing anyway. It's mostly snow now, which helps."
     ],
     "weak": [
@@ -214,22 +215,23 @@
     ],
     "failing": [
       "I'm not done. Say my name, would you. Out loud, so I hear it.",
-      "Don't let them pick me. I'm the one who cuts. Tell them who cuts."
+      "[+cut] Don't let them pick me. I'm the one who cuts. Tell them who cuts."
     ],
     "grateful": [
-      "You kept me by the fire. I owe you the rest of my life, however long that turns out to be.",
+      "[+burned] You kept me by the fire. I owe you the rest of my life, however long that turns out to be.",
       "Here. Sit where I was. It's the warm spot. I mean it.",
-      "That's the nicest thing anybody's done in here. I keep track of the nice things. It doesn't take long."
+      "That's the nicest thing anybody's done in here. I keep track of the nice things. It doesn't take long.",
+      "[+burned] You warmed me up. I do that for a living and you did it better."
     ],
     "wary": [
-      "I've got a box cutter and I know what it's for now. Stay out of my things.",
-      "You took from the camp. In here, now, people get picked for that. I'm only telling you.",
+      "[+cut] I've got a box cutter and I know what it's for now. Stay out of my things.",
+      "[+took][+slat] You took from the camp. In here, now, people get picked for that. I'm only telling you.",
       "I see you looking at the box. I look at it too. Difference is, I don't touch it."
     ],
     "afraid": [
       "Please. I'm the one who carries. You need somebody who carries.",
       "I'll do whatever you say. I always do what people say. That's how I'm still here.",
-      "You hit people now. Okay. I'm sleeping where you can't reach me."
+      "[+hit] You hit people now. Okay. I'm sleeping where you can't reach me."
     ],
     "death": [
       "[-boy][+cut] Another one. Get a coat over them and I'll get the box cutter.",
@@ -260,7 +262,7 @@
       "Look at that. A bus. A real one, with a driver and a heater that works.",
       "I'm going to sleep the whole way. Wake me if it's Marisol. That's a joke. You can laugh.",
       "I ate. You know I ate. I'm not going to be one of the ones on this bus who pretends.",
-      "[-Walt] I told everybody Walt meant it. He did. I'm going to keep telling people that.",
+      "[-Walt][+leave] I told everybody Walt meant it. He did. I'm going to keep telling people that.",
       "My mother's ridge is going to look exactly the same. That's the part that gets me.",
       "There's more empty seats than full ones. I keep looking at the empty ones.",
       "[+Ro] Ro hasn't said a word since the doors. Which, for Ro, is a speech.",

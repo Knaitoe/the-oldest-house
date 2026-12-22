@@ -5,29 +5,29 @@
       "Is this where we're going?",
       "Is it still night?",
       "The driver has a big coffee. I'm not allowed coffee.",
-      "Why is everybody sleeping in chairs?",
-      "They said evening. That's after lunch, right?",
-      "A man gave me a candy bar. He had a whole row.",
-      "The snow is up to the window. Is it going to come inside?",
+      "[+bay] Why is everybody sleeping in chairs?",
+      "[+spoke] They said evening. That's after lunch, right?",
+      "[+camps] A man gave me a candy bar. He had a whole row.",
+      "[+bay] The snow is up to the window. Is it going to come inside?",
       "That man draws the same mountain. I asked him why. He said practice.",
-      "Can I push the buttons on the machine?",
+      "[+bay] Can I push the buttons on the machine?",
       "[+Tran] Mom made me wear two socks on each foot. It's itchy.",
       "Are you on our bus? You can sit with us."
     ],
     "grateful": [
       "You're nice. You can be my friend.",
-      "[+Tran] I told Mom you gave me something. She said say thank you. Thank you.",
+      "[+Tran][+fed] I told Mom you gave me something. She said say thank you. Thank you.",
       "Do you want to see my car? It's blue. It has a door that opens."
     ],
     "wary": [
-      "[+Tran] You took more. Mom says that's not fair.",
-      "That was mine. You took it.",
+      "[+Tran][+took] You took stuff that's not yours. Mom says that's not fair.",
+      "[+robbed] That was mine. You took it.",
       "I'm not sharing with you."
     ],
     "afraid": [
-      "You hit somebody. I saw you.",
+      "[+hit] You hit somebody. I saw you.",
       "[+Tran] I'm staying by Mom. Don't come over here.",
-      "Are you going to hit again?"
+      "[+hit] Are you going to hit again?"
     ],
     "beating": [
       "Somebody got hit. It made a loud sound.",
@@ -48,12 +48,12 @@
       "Is it evening yet?",
       "[+Tran] Mom says evening. Which one?",
       "[+Odile] Odile counts the box. She lets me say the numbers.",
-      "They hit a man by the machine. He kept saying he didn't take anything.",
+      "[+gilbeaten] They hit a man by the machine. He kept saying he didn't take anything.",
       "I dreamed about pancakes. With the syrup in the little square things.",
       "[+Tran] My pants are too big now. Mom tied them with a string.",
       "Do you have anything? I'm only asking.",
       "[+Ro] Ro showed me a card trick. He says don't tell anybody how.",
-      "I'm counting the days on my fingers. I ran out of one hand.",
+      "[+week] I'm counting the days on my fingers. I ran out of one hand.",
       "[+Tran] When I'm hungry I'm not supposed to say. Mom says it makes it worse.",
       "My tummy makes noises. Listen.",
       "[+Odile][-Tran] Odile says Mom can't come back. Why can't she?"
@@ -77,18 +77,19 @@
       "My eyes keep closing. Is that okay?"
     ],
     "grateful": [
-      "You gave me something. You're my best friend now.",
+      "[+fed] You gave me something. You're my best friend now.",
       "I saved you a cracker. No, I ate it. Sorry.",
       "Can I sit by you? You can hold my car."
     ],
     "wary": [
-      "You took from the box. I saw. That's for everybody.",
-      "[+Odile] Odile said somebody took too much. It was you."
+      "[+box] You took from the box. I saw. That's for everybody.",
+      "[+Odile][+box] Odile said somebody took too much. It was you.",
+      "I'm not telling you where my car is."
     ],
     "afraid": [
       "Don't hit anybody. Please.",
       "[+Tran] I'm going on Mom's other side. Away from you.",
-      "You hurt somebody. I don't like you anymore."
+      "[+hit] You hurt somebody. I don't like you anymore."
     ],
     "death": [
       "[-Tran][-mother] Is it like Mom? Are they not coming back either?",
@@ -110,17 +111,17 @@
   },
   "hunger": {
     "general": [
-      "People keep getting carried. Where are they taking them?",
+      "[+carried] People keep getting carried. Where are they taking them?",
       "Is it night again already?",
       "Why is it always dark?",
       "[+Tran] Mom's arms are skinny now. My fingers go all the way around.",
-      "They broke the door in the back. A big man did it. It was so loud.",
+      "[+door] They broke the door in the back. A big man did it. It was so loud.",
       "I'm cold.",
       "I'm being good. I'm not asking.",
-      "There's a smell from the back room. Like dinner.",
+      "[+door] There's a smell from the back room. Like dinner.",
       "[+Walt] Can you tell a story? Walt tells good ones.",
       "Are you going to stay?",
-      "Benny goes in the back door at night. I saw him.",
+      "[+door] Benny goes in the back door at night. I saw him.",
       "My teeth won't stop clicking.",
       "[-Tran] I want my mom. Nobody tells me where she went."
     ],
@@ -143,17 +144,17 @@
       "Everything is far away. Like a dream."
     ],
     "grateful": [
-      "You gave me some. I'll give you some when we get home.",
+      "[+fed] You gave me some. I'll give you some when we get home.",
       "I like it when you sit here."
     ],
     "wary": [
-      "You took the food. Now there's not enough.",
+      "[+took] You took the food. Now there's not enough.",
       "Don't take mine. Please. It's mine."
     ],
     "afraid": [
-      "You hit people. I'm scared of you.",
+      "[+hit] You hit people. I'm scared of you.",
       "[+Tran] Mom says stay away from you. I'm staying away.",
-      "Please don't hit anybody else."
+      "[+hit] Please don't hit anybody else."
     ],
     "death": [
       "[-Tran][-mother] Did they go where Mom went?",
@@ -182,28 +183,28 @@
   },
   "end": {
     "general": [
-      "The lights went off. All of them. I don't like it.",
+      "[+dark] The lights went off. All of them. I don't like it.",
       "Is it evening now?",
       "[+Walt] Walt says he's had his years. What does that mean?",
-      "I can see the fire from here.",
-      "We burned the books. And a map. And a chair.",
+      "[+fire] I can see the fire from here.",
+      "We burned the books. And a chair.",
       "[+Tran] Mom keeps me in her coat. It smells like Mom.",
-      "Can I hold your hand? It's dark.",
-      "[-Walt] Benny says Walt said yes. Said yes to what?",
+      "[+dark] Can I hold your hand? It's dark.",
+      "[-Walt][+leave] Benny says Walt said yes. Said yes to what?",
       "Everybody keeps saying evening. It's never evening.",
       "[+Tran] I'm being really quiet. Mom says that's good.",
       "When we get home, I'm going to eat pancakes. A hundred.",
       "[-Tran] Can you sit with me? Mom used to sit with me.",
-      "Is the bus stuck in the snow too?"
+      "[-open] Is the bus stuck in the snow too?"
     ],
     "hungry": [
-      "Is there more meat? I'll eat it. I don't care now.",
+      "[+ate] Is there more meat? I'll eat it. I don't care now.",
       "My tummy is talking again.",
       "Can I have the last one?"
     ],
     "cold": [
       "My toes don't wiggle anymore.",
-      "Can I sit closer to the fire? Closer?"
+      "[+fire] Can I sit closer to the fire? Closer?"
     ],
     "weak": [
       "I can't hold my head up. Can I lie on you?",
@@ -215,17 +216,18 @@
       "Is it evening? I can't see the fire anymore."
     ],
     "grateful": [
-      "You kept the fire going. I saw you do it.",
-      "When the bus comes, sit by me."
+      "[+burned] You kept the fire going. I saw you do it.",
+      "[-open] When the bus comes, sit by me.",
+      "[+fire] I'm saving you the good spot. It's by the fire."
     ],
     "wary": [
-      "You took more again. I'm telling.",
+      "[+box] You took more again. I'm telling.",
       "That's not your turn. It's somebody else's turn."
     ],
     "afraid": [
       "[+Tran] Don't hurt anybody. Don't hurt Mom.",
       "I'm hiding. Don't look at me.",
-      "You hit really hard. I heard it."
+      "[+hit] You hit really hard. I heard it."
     ],
     "death": [
       "[-Tran][-mother] Somebody else is gone, like Mom. Everybody's going.",
@@ -263,7 +265,7 @@
       "[-Walt] Walt didn't come. Benny says Walt stayed.",
       "Will there be food where we're going? Real food?",
       "[-Tran] Mom's not on the bus. Who's going to take me to my aunt's?",
-      "[+Ro] Ro let me hold the cards. He says I'm good luck now.",
+      "[+Ro] Ro winked at me. He says I'm good luck now.",
       "[+Tran] I ate the meat. Mom says we don't talk about it. I'm not talking about it."
     ],
     "hungry": [
@@ -287,11 +289,11 @@
       "You can have my window. Just for a little bit."
     ],
     "wary": [
-      "Don't sit there. You took stuff.",
+      "[+took] Don't sit there. You took stuff.",
       "[+Tran] I'm watching you. Mom says to watch you."
     ],
     "afraid": [
-      "Are you going to hit people on the bus too?",
+      "[+hit] Are you going to hit people on the bus too?",
       "I'm sitting up by the driver. Away from you."
     ]
   }

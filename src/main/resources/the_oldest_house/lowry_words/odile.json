@@ -6,12 +6,12 @@
       "I've got an exam Monday. I'm starting to think I'll be taking it late.",
       "If you get dizzy, sit down before you fall. People always try to make it to a chair.",
       "[+Walt] That cough of Walt's is wet. I don't like the sound of it.",
-      "I texted my mom the bus number before my phone died. So somebody knows where we are.",
+      "[+bay] I texted my mom the bus number before my phone died. So somebody knows where we are.",
       "Drink when you can. Hunger you can put off. Thirst you can't.",
-      "[+Daniel] The boy hasn't eaten since the kiosk. I'm keeping an eye on that.",
+      "[+Daniel][+bay] The boy's hardly eaten since the kiosk. I'm keeping an eye on that.",
       "Mom says I organize things when I'm nervous. She's right, but don't tell her.",
-      "Thirty-eight things in our machine. I counted twice.",
-      "Somebody ought to write down what we've got. I guess that's me.",
+      "[+camps] Thirty-eight things in our machine. I counted twice.",
+      "[+bay] Somebody ought to write down what we've got. I guess that's me.",
       "I wrote down everybody on our bus. It's a short list, which helps."
     ],
     "grateful": [
@@ -20,8 +20,9 @@
       "You're a good one to have on a bus. I'm writing that down too."
     ],
     "wary": [
-      "Something's gone from my bag. I'm not saying it was you. I'm saying I noticed.",
-      "I keep the list in my pocket now. Things go missing around here."
+      "[+robbed] Something's gone from my bag. I'm not saying it was you. I'm saying I noticed.",
+      "[+took] I keep the list in my pocket now. Things go missing around here.",
+      "I'd rather you sat where I can see you. I'd say that to anybody."
     ],
     "afraid": [
       "Don't come any closer. I mean it.",
@@ -44,7 +45,7 @@
       "[+Daniel][+Tran] Daniel eats first. Then his mother. Then the rest of us. That's the order.",
       "Eat it slowly. Small bites, lots of chewing. It tells your stomach it's more than it is.",
       "Rudd's people keep saying their box is short. They keep looking at the front rows.",
-      "[+Gil] I looked at Gil after. He'll keep, if he eats.",
+      "[+Gil][+gilbeaten] I looked at Gil after. He'll keep, if he eats.",
       "If it's short, it's short at my end. Don't argue with me.",
       "Fill your bottle at the washroom tap while it runs. Pipes freeze.",
       "Mom tried to pack me sandwiches and I said no. I think about those sandwiches a lot.",
@@ -71,12 +72,12 @@
       "If I don't get up, somebody has to do the count. Promise me somebody will."
     ],
     "grateful": [
-      "[+Daniel] You gave me some of yours. I'm putting it toward the boy, if that's all right.",
-      "I'm counting that in as extra. You're a help, you know that?",
+      "[+Daniel][+fed] You gave me some of yours. I'm putting it toward the boy, if that's all right.",
+      "[+fed] I'm counting that in as extra. You're a help, you know that?",
       "You've been good to us. I notice who is and who isn't."
     ],
     "wary": [
-      "The count was off this morning by exactly what you took. I'm not stupid.",
+      "[+box] The count was off this morning by exactly what you took. I'm not stupid.",
       "I'm going to sit nearer the box from now on. Nothing personal.",
       "Two each means two each. That goes for you too."
     ],
@@ -108,8 +109,8 @@
       "There's talk about the dead, and what they're for. If they said yes, I'll listen. Otherwise, no.",
       "I'm not hungry. That's not true. But it's how I say it.",
       "[+Daniel] I listen to the boy breathing at night. It's fine. It's still fine.",
-      "Every time somebody's carried out, the count gets easier. I hate that it gets easier.",
-      "When that staff door opens you can smell cooking. Everybody here knows what's cooking.",
+      "[+dead] Every time somebody's carried out, the count gets easier. I hate that it gets easier.",
+      "[+door] You can smell cooking from behind that staff door. Everybody here knows what's cooking.",
       "Mom will have called the bus company a hundred times. She'll have called the state police.",
       "Sleep close. Share coats. Pride never kept anybody warm.",
       "We had a lecture on starvation. I took good notes. I could give it now, from memory."
@@ -133,12 +134,12 @@
       "Tell my mom I ate. Even if I didn't. She'll want to hear that."
     ],
     "grateful": [
-      "You've been feeding me. I know it, even if you don't say so.",
-      "[+Walt] Thank you. I'll split it with Walt. Don't tell him where it came from.",
+      "[+fed] You've been feeding me. I know it, even if you don't say so.",
+      "[+Walt][+fed] Thank you. I'll split it with Walt. Don't tell him where it came from.",
       "You're doing what I'd do, if I had anything left. Thank you for that."
     ],
     "wary": [
-      "I know what was in the box last night, and I know what's in it now.",
+      "[+box] I know what was in the box last night, and I know what's in it now.",
       "If you're taking, take from me. Not from the ones who can't spare it.",
       "I don't turn my back on you anymore. I'm sorry. I can't."
     ],
@@ -172,15 +173,15 @@
   "end": {
     "general": [
       "Burn what you've got. Paper first. Then whatever's left.",
-      "Whoever's smallest sits nearest the fire.",
+      "[+fire] Whoever's smallest sits nearest the fire.",
       "Keep moving your toes, even sitting still. Keep the blood going down there.",
       "[+Walt] I've been sitting with Walt. His breathing's changed. It won't be long.",
-      "[-Walt] Walt said yes, out loud, to all of us. If I eat, it's because he said it.",
+      "[-Walt][+leave] Walt said yes, out loud, to all of us. If I eat, it's because he said it.",
       "[+Daniel] The fire first, then the boy, then the rest of us. That's the order now.",
-      "[-Daniel] We carried the boy out to the cut. Nobody was ever going to eat him. I made sure of that.",
+      "[-Daniel][+boyout] We carried the boy out to the cut. Nobody was ever going to eat him. I made sure of that.",
       "I'd give anything to be bored again. Bored at my mom's table, waiting on dessert.",
       "I'm keeping a list of who said yes and who didn't. Somebody has to remember.",
-      "With the lights out I count us by breathing. There's less to count every night.",
+      "[+dark] With the lights out I count us by breathing. There's less to count every night.",
       "I haven't looked at my own hands in days. I don't want to know what color they are.",
       "Whatever Rudd's serving at that table, it's somebody who never said yes.",
       "Mom's still holding dinner. I know she is. She'll keep the plate warm in the oven."
@@ -203,13 +204,13 @@
       "Tell my mom I'm sorry about dinner."
     ],
     "grateful": [
-      "You kept that fire going all night. I heard you get up every time.",
+      "[+burned] You kept that fire going. I heard you get up every time.",
       "You kept more of us alive than I did. I counted, so I know.",
-      "[+Daniel] Thank you. I'll take it straight to the boy."
+      "[+Daniel][+fed] Thank you. I'll take it straight to the boy."
     ],
     "wary": [
       "I can't watch the box anymore, so I'm watching you.",
-      "You've been taking. I can see it on you, and on them."
+      "[+took] You've been taking. I can see it on you, and on them."
     ],
     "afraid": [
       "[+Daniel] Please. Whatever you want from me, the boy didn't do anything.",
@@ -241,11 +242,11 @@
       "[+Daniel] The boy's asleep. Let him sleep. He's earned it more than any of us.",
       "Nobody's going to pretend about what we ate. Not to me, anyway.",
       "The heater on this bus works. I keep holding my hands up to it like it might stop.",
-      "[-Walt] Walt finished his letter. I hope it gets where it's going.",
+      "[-Walt][+finished][+sent] Walt finished his letter. I hope it gets where it's going.",
       "I counted the seats when we got on. I'm not going to say the number.",
       "I'm going back to school. I don't know how yet, but I'm going back.",
       "I'll be a good nurse now, or a terrible one. I don't think there's a middle anymore.",
-      "[-Daniel] I keep looking for the boy. Then I remember we carried him out.",
+      "[-Daniel][+boyout] I keep looking for the boy. Then I remember we carried him out.",
       "Out the window it's just snow. Nobody driving by would ever know.",
       "Mom will ask what I ate, all those nights. I'll have to decide what to tell her."
     ],
@@ -267,10 +268,10 @@
     ],
     "grateful": [
       "You got me onto this bus. I won't forget it.",
-      "Thank you. For the food, and the fire, and the rest of it."
+      "[+fed][+burned] Thank you. For the food, and the fire, and the rest of it."
     ],
     "wary": [
-      "I know what you took back there. I'm not going to say it. I'm going to sit over here.",
+      "[+took] I know what you took back there. I'm not going to say it. I'm going to sit over here.",
       "We're all on the same bus now. I'd still rather not sit next to you."
     ],
     "afraid": [

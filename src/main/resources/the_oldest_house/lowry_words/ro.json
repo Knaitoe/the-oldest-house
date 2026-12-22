@@ -4,15 +4,15 @@
       "Ro. Just Ro.",
       "Where from? The bus.",
       "You play? Peanut shells. I'm not a monster.",
-      "Driver says evening. Drivers say a lot of things.",
+      "[+spoke] Speaker says evening. Speakers say a lot of things.",
       "Nothing in my pockets but a deck. I travel light.",
       "Want to know about me? Win a hand.",
-      "Everybody's picking a wall like it's church. Fine. This one's ours.",
-      "The guy with the sack has been round every wall today. He's counting.",
-      "Sack guy offered me a candy bar. Nobody gives away candy. He's buying something.",
+      "[+camps] Everybody's picking a wall like it's church. Fine. This one's ours.",
+      "[+camps] The guy with the sack has been round every wall today. He's counting.",
+      "[+bay] Sack guy offered me a candy bar. Nobody gives away candy. He's buying something.",
       "[+Walt] The old man coughs every eleven minutes. I timed it. Nothing else to do.",
-      "Snow's halfway up the doors. Nobody's driving through that by evening.",
-      "Clock's four minutes slow. Nobody here is ever going to fix it."
+      "[+spoke] Snow's halfway up the doors. Nobody's driving through that by evening.",
+      "[+bay] Clock's four minutes slow. Nobody here is ever going to fix it."
     ],
     "grateful": [
       "Huh. Thanks. I'll remember who.",
@@ -22,7 +22,7 @@
     "wary": [
       "Hands where I can see them. Cards or no cards.",
       "I watched you. I always watch. That's how I win.",
-      "Light fingers. Same here. Difference is, I don't get seen."
+      "[+took] Light fingers. Same here. Difference is, I don't get seen."
     ],
     "afraid": [
       "Do that again. See what happens.",
@@ -43,9 +43,9 @@
   "counting": {
     "general": [
       "So now there's a box. Now there's something to steal.",
-      "Corliss is short a few things, and they've decided it was the front rows. Watch.",
-      "Somebody's getting it tonight. Mark me.",
-      "[+Gil] Rudd watched them go at Gil and smiled the whole time. Remember that face.",
+      "[-gil] Corliss is short a few things, and they've decided it was the front rows. Watch.",
+      "[-sumner] Somebody's getting it today. Mark me.",
+      "[+Gil][+gil] Rudd watched them go at Gil and smiled the whole time. Remember that face.",
       "Rudd lets you win small. Then he asks for the box. Watch for the box.",
       "Cards keep your hands busy. Hands busy, you don't think about your stomach.",
       "I'll cut anybody. I always win. Don't ask me how.",
@@ -73,13 +73,13 @@
       "Don't let them count me out. I'm still in the count."
     ],
     "grateful": [
-      "You're feeding me. Why? Never mind. Don't stop.",
+      "[+fed] You're feeding me. Why? Never mind. Don't stop.",
       "I owe you a hand. Next time I'm dealing, I'll remember it.",
       "Okay. That counts. I keep score."
     ],
     "wary": [
-      "Your share looks bigger than mine. I noticed. I notice things.",
-      "You've been in my coat. Next time I'll be awake.",
+      "[+box] Your share looks bigger than mine. I noticed. I notice things.",
+      "[+robbed] You've been in my coat. Next time I'll be awake.",
       "Don't sit by the box. Sit by me. Easier to watch you."
     ],
     "afraid": [
@@ -105,14 +105,14 @@
       "Here's where people stop being nice.",
       "The box is lighter every morning than it ought to be. Funny, that.",
       "Somebody's in it at night. Don't look at me.",
-      "Benny goes in back and comes out warm. Ask him what's for dinner. Watch his face.",
-      "We're going to eat somebody. Maybe not today. But somebody, and soon.",
+      "[+door] Benny goes in back and comes out warm. Ask him what's for dinner. Watch his face.",
+      "[-ate] We're going to eat somebody. Maybe not today. But somebody, and soon.",
       "Rudd's still dealing. He wants boxes now, not shells. Don't sit down with him.",
       "[+Walt] Walt's giving his away again. Somebody slap his hand.",
-      "They're going to start asking people for their leave. My answer's short.",
-      "Corliss moved in back. Kettle, couch, the works.",
-      "Smell that? That's them. Something hot.",
-      "Corliss carried a body through that door and came out fed. That's not a riddle.",
+      "[-asked] They're going to start asking people for their leave. My answer's short.",
+      "[+door] Corliss moved in back. Kettle, couch, the works.",
+      "[+door] Smell that? That's them. Something hot.",
+      "[+taken] Corliss carried a body through that door and came out fed. That's not a riddle.",
       "Nobody steals where anybody can see anymore. That's progress."
     ],
     "hungry": [
@@ -132,17 +132,18 @@
       "I'm not dying in a bus station. I refuse. Write that down."
     ],
     "grateful": [
-      "You fed me. In here that's a promise. I keep mine.",
+      "[+fed] You fed me. In here that's a promise. I keep mine.",
       "Fine. You're one of mine now. Don't make me sorry.",
       "When it comes to it, I'll stand with you. That's what that bought."
     ],
     "wary": [
-      "I know who's in the box at night. Takes one to know one.",
-      "You're eating somebody's share. Not mine. Not again.",
-      "Count's off by yours. Fix it or I fix it."
+      "[+box] I know who's in the box at night. Takes one to know one.",
+      "[+took] You're eating somebody's share. Not mine. Not again.",
+      "[+box] Count's off by yours. Fix it or I fix it.",
+      "Don't sit behind me. That's not a request."
     ],
     "afraid": [
-      "Hit me again. I'm weaker than I was. I'm not slower.",
+      "Try me. I'm weaker than I was. I'm not slower.",
       "Fine. Now I keep a slat by my chair.",
       "I'll be awake when you are. Every night."
     ],
@@ -171,46 +172,46 @@
   },
   "end": {
     "general": [
-      "Lights are gone. Now it's fire, and whoever's got something to burn.",
+      "[+dark] Lights are gone. Now it's fire, and whoever's got something to burn.",
       "Count heads. Go on. I did.",
       "It's down to whoever's stubborn. I'm stubborn.",
-      "[+Walt] Walt gave his leave. Fine. That's Walt. Mine's not on the table.",
-      "[-Walt] Benny did Walt in the washroom. Didn't take long. He's good at it now.",
+      "[+Walt][+leave] Walt gave his leave. Fine. That's Walt. Mine's not on the table.",
+      "[-Walt][+plate] Benny did Walt in the washroom. Didn't take long. He's good at it now.",
       "They'll pick somebody who's down. I'm not down. Keep that in mind.",
       "Corliss doesn't trade anymore. Corliss takes.",
       "Burn the cards last. I mean it. Last.",
       "[+Lyle] Rudd's been watching Lyle all week. You watch Rudd.",
-      "Two hold, one swings. I've seen it enough to know the jobs.",
-      "I'd walk out the cut before I'd lie still for a slat.",
-      "Nobody's coming. Bus, plow, nobody. It's us and the fire."
+      "[+slat] Two hold, one swings. I've seen it enough to know the jobs.",
+      "I'd walk out the cut before I'd lie still for anybody.",
+      "[-open][+fire] Nobody's coming. Bus, plow, nobody. It's us and the fire."
     ],
     "hungry": [
       "Bring me a plate. I don't care whose. Yeah. I said it.",
-      "Hungry enough to eat what's in the washroom. Hungry enough to say so."
+      "[+washroom] Hungry enough to eat what's in the washroom. Hungry enough to say so."
     ],
     "cold": [
-      "Fire's yours to keep. Keep it. I can't feel my feet.",
+      "[+fire] Fire's yours to keep. Keep it. I can't feel my feet.",
       "Sit closer. I don't bite. Not yet."
     ],
     "weak": [
       "I'm dealing off the bottom now. You'd do the same.",
-      "Lend me your arm as far as the fire. Don't tell anybody."
+      "[+fire] Lend me your arm as far as the fire. Don't tell anybody."
     ],
     "failing": [
-      "If they come with the slat, I'm taking a finger with me. Tell them.",
+      "If they come for me, I'm taking a finger with me. Tell them.",
       "Not like this. Not lying down. Get me sitting up."
     ],
     "grateful": [
-      "You kept me fed when it counted. When something else counts, I'll be in front of you.",
+      "[+fed] You kept me fed when it counted. When something else counts, I'll be in front of you.",
       "You're the only one in here I'd turn my back on. Don't prove me wrong."
     ],
     "wary": [
-      "Light on the box, heavy on your share. People get picked for that now.",
+      "[+box][+slat] Light on the box, heavy on your share. People get picked for that now.",
       "Stay off my chair at night. I'm not asleep. I'm never asleep."
     ],
     "afraid": [
       "You come at me, it takes two to hold me. The third better be quick.",
-      "I see you with that slat. I've got one too.",
+      "There's a slat under my coat. It's there for you.",
       "Go on, then. I'll be the hardest thing you ever did."
     ],
     "death": [
@@ -236,10 +237,10 @@
       "Window seat. I earned it.",
       "Don't ask me what I ate. You were there.",
       "Some of us ate and some of us didn't. Look around. You can't tell which.",
-      "Cards went in the fire. I'll buy a deck in the first town that sells one.",
-      "Rudd's got the sack on his knees. Still half full. Of course it is.",
+      "Don't ask me to deal. Not for a while.",
+      "Rudd's got the sack on the seat by him. Still half full. Of course it is.",
       "[+Lyle] Rudd keeps leaning over to Lyle. Making sure the kid's story matches his.",
-      "[-Walt] Walt wrote that whole letter. Somebody tell me it gets where it's going.",
+      "[-Walt][+finished][+sent] Walt wrote that whole letter. Somebody tell me it gets where it's going.",
       "Driver says four hours to anywhere. I can do four hours.",
       "Nobody's going to believe it. Good. I'm not telling it.",
       "Stubborn got me out. Nothing else did."

@@ -29,7 +29,7 @@ Layout is unchanged. Protocol 213 adds:
 ## Every day's words
 
 Each of the thirteen named has two or more lines of their own for each day from day 4 to day 17, said in turn, the last said again,
-none of them said on an earlier day. The crowd has five a day. What they turn on:
+none of them said on an earlier day. The crowd has about five a day. What they turn on:
 
 | Who | Day 4 | Day 7 | Day 10 | Day 14 | Day 17 |
 |---|---|---|---|---|---|
@@ -78,7 +78,7 @@ speakers still living:
 | Odile | Walt, else Ro | "Odile's gone. Every morning she gave me hers. Every morning." |
 | Mrs. Tran | Odile, else Walt | "Mrs. Tran went in the night. Somebody has to tell the boy." |
 | Daniel | Mrs. Tran, else Odile, else Walt | "I carried him out. He didn't weigh anything." |
-| Ruth | Ada | "We carried Ruth out to the cut. The cold, in the night." |
+| Ruth | Ada | "Ruth's gone. The cold, in the night. We're taking her out to the cut." |
 | Gil | Lyle, else Marnie | "Dad didn't wake up. It was his ribs, I think. Or it wasn't." |
 | Marnie | Lyle | "Marnie went down the cut. She said she'd send somebody." |
 

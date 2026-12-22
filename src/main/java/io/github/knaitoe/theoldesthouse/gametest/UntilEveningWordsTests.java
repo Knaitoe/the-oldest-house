@@ -26,6 +26,14 @@ public final class UntilEveningWordsTests {
     @AfterBatch(batch="until_evening_words_bus") public static void busAfter(ServerLevel l){deaf();UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_words_beat_played") public static void playedAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_words_beat_unseen") public static void unseenAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_door") public static void doorAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_crowd") public static void crowdAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_not_theirs") public static void notTheirsAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_unfinished") public static void unfinishedAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_stolen") public static void stolenAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_his_coat") public static void hisCoatAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_fire_out") public static void fireOutAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_words_spared") public static void sparedAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_words_given") public static void givenAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_words_reader_killed") public static void readerKilledAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_words_beaten") public static void beatenAfter(ServerLevel l){UntilEveningTests.close();}
@@ -387,7 +395,7 @@ public final class UntilEveningWordsTests {
     // ------------------------------------------------------------------------------------------------ 0.4.826: only what has happened
     /** One line of Lowry's: where it is, whose it is, the stretch and the first day index it can be said on, its pool, and its text with tags. */
     record Line(String at,String who,Stretch st,int day,String pool,String text){}
-    /** Every line of the pools, the room's talk and both rides' exchanges. */
+    /** Every line of the pools, the room's talk, both rides' exchanges and the crowd's days. */
     static List<Line> all(){
         var out=new ArrayList<Line>();int[] first={0,2,4,6,7};
         for(int w=0;w<=LowryPeople.CLERK;w++)for(var st:Stretch.values())for(var k:LowryWords.POOLS){var p=LowryWords.pool(w,st,k);
@@ -395,10 +403,67 @@ public final class UntilEveningWordsTests {
         for(int d=0;d<UntilEvening.BOARD.length;d++){var st=LowryWords.stretch(LowryRide.Leg.AT_BAY,d);room(out,"table."+d,st,d,"table",LowryTexts.room(d));room(out,"room.days."+d,st,d,"room",LowryWords.room(d));}
         for(var st:Stretch.values())for(int k=0;k<EVENTS.length;k++)room(out,"room.after."+st.key+"."+EVENTS[k],st,first[st.ordinal()],EVENTS[k],LowryWords.after(st,k));
         for(boolean way:new boolean[]{false,true}){int n=0;for(var ex:LowryWords.exchanges(way))room(out,(way?"room.bus_out.":"room.bus_in.")+n++,way?Stretch.ROAD:Stretch.ARRIVAL,way?7:0,way?"bus_out":"bus_in",ex);}
+        for(int d=0;d<UntilEvening.BOARD.length;d++){int i=0;for(var line:LowryTexts.crowd(d))out.add(new Line("crowd."+d+"["+i+++"]","crowd",LowryWords.stretch(LowryRide.Leg.AT_BAY,d),d,"crowd",line));}
         return out;
     }
     private static void room(List<Line> out,String at,Stretch st,int day,String pool,LowryTexts.Room[] lines){
         for(int i=0;i<lines.length;i++){var f=LowryWords.file(lines[i].who());out.add(new Line(at+"["+i+"]",f==null?"crowd":f,st,day,pool,lines[i].text()));}
+    }
+    /**
+     * Something a line may tell that need not have happened in this stay by the day it is said: the stretches it is looked for in (A, C, H,
+     * E and O, the first letters of theirs, and O the road out), whose lines and which pools (after a "-", all but those; empty, all), the
+     * day index from which it is sure (99 never), the tags that hold such a line back, and the words that tell it.
+     */
+    private record Told(String what,String in,String who,String pools,int sure,String tags,Pattern by){
+        Told(String what,String in,String who,String pools,int sure,String tags,String by){this(what,in,who,pools,sure,tags,Pattern.compile(by,Pattern.CASE_INSENSITIVE));}
+        static boolean of(String list,String one){return list.isEmpty()||(list.charAt(0)=='-')!=List.of(list.replace("-","").split(" ")).contains(one);}
+        boolean in(Line x){return in.indexOf("ACHEO".charAt(x.st().ordinal()))>=0&&x.day()<sure&&of(who,x.who())&&of(pools,x.pool());}
+        boolean says(String text){return by.matcher(text).find();}
+        boolean tagged(String line){var t=TAG.matcher(line);var mine=List.of(tags.split(" "));while(t.find())if(mine.contains(t.group(2)))return true;return false;}
+    }
+    private static final String OURS="walt odile benny ro tran daniel";
+    static final List<Told> TOLD=List.of(
+        new Told("what the loudspeaker says, before it has spoken","A","-driver clerk","",99,"spoke walked","\\bevening\\b"),
+        new Told("the one who walked down the cut","A","","-room table",99,"walked","walks down|walked (down|out)|went down the cut"),
+        new Told("the camps, before day 2","A","","",1,"camps","\\bcamps?\\b|own wall|picking a wall|\\b(our|your) machine\\b|^ours has|corliss wall"),
+        new Told("the terminal, on the ride to it","A",OURS,"-bus_in room table grateful beating",99,"bay camps spoke took robbed box",
+            "\\b(these|two|sleeping in) chairs\\b|\\bclock's\\b|up the doors|up to the window|bus station|\\bin here\\b|draw this place|sack guy|guy with the sack|(one day|to the wall|to a wall|been) here|to (the|a) wall|\\bthe machine\\b|sit and wait for a bus"),
+        new Told("the staff door broken in, and Corliss behind it","ACH","-driver clerk","",5,"door taken",
+            "\\bstaff door\\b|(?<!out )\\b(that|their) door\\b|\\bdoor's (broken|off|open)|the door in the back|(?<!room )(?<!heat )\\bin back\\b|\\bback (there|rooms?)\\b|warm room|\\bkettle\\b|\\bcouch\\b|fire extinguisher|warm in (here|there)|table in here|pot going|in the back now|(there's a|a) chair for you|come in if you bring|smell (that|from)|shut the door behind|^(warm|inside|hot plate|kettle's on|meat|eat)\\.$"),
+        new Told("the dead cut up and eaten","ACHE","","-meal",7,"ate cut door taken given picked hand burned",
+            "\\beat(ing|en)? (the dead|its dead|somebody (?!who)|people)|could eat a person|\\bcook(ed|ing)\\b.*\\b(somebody|person|dead|dinner)\\b|cook(ed|ing) and|they've been cooking|cut(ting)? (somebody |them )?up\\b|one who cuts|box cutter|the cutting\\b|people meat|more meat|it's meat\\b|if i eat it|what i fed him|carried a body through"),
+        new Told("the last of Gannett's, killed by Corliss","ACHE","","",99,"raid","i only held an arm|faces while you do it|^(next one|hold him)\\.$|corliss isn't asking"),
+        new Told("one of them held down and struck with a slat","ACHE","","",99,"slat held picked raid hand","with a slat|\\b(the|that) slat\\b|two hold\\b|\\bthey pick\\b|picked one|(get|gets) picked|people get picked|held .* down|with a stick"),
+        new Told("Walt's letter","ACHEO","walt","",99,"letter finished sent",
+            "\\bletter\\b(?! of your own)|\\bpages? now\\b|second page|\\b(i'm|keep) writing\\b|\\bi (write|wrote)\\b|\\bi (tell|told) her\\b|\\bpaper\\b|\\bfinish(ed)? it\\b|it's finished|last page|see the page"),
+        new Told("Walt's letter","ACHEO","-walt","",99,"letter finished sent","walt.*\\bletter\\b|old man with the letter"),
+        new Told("the beating Gil took","ACHE","","-stopped beating",99,"gil gilbeaten gilfed stand",
+            "(went|go) at gil|look(ed)? at gil|beat that man|hit a man|\\b(my|the) ribs\\b(?! through)|at first light|cope's coat|happened to that man|hand right in the machine|in front of my kids|didn't take anything|stood there and watched|wasn't worth this morning|gil some water|an understanding now|dad, lie still|been near your box|who sits near me|came by after|near their wall again|^he'll live|hand over my eyes|sit up now"),
+        new Told("blows on Gil, if nobody stood in front of him","ACHE","","-stopped beating",99,"gilbeaten gilfed",
+            "beat that man|hit a man|\\b(my|the) ribs\\b(?! through)|in front of my kids|sit(ting)? up now\\. (i couldn't|lying)"),
+        new Told("what this reader gave","ACHEO","","grateful",99,"fed fedboy burned",
+            "you (fed|gave|put food|keep feeding)|you('re|'ve been) feeding|for the food|kept me fed|kept (that|the) fire|kept me by the fire|\\bas extra\\b|some of yours|you gave something|long enough to finish|straight to the boy"),
+        new Told("what this reader took","ACHEO","","wary afraid",99,"took box robbed",
+            "you took|what you took|you've been (taking|in)|your hand went|take from (me|us) again|in the box last|light fingers|gone from my bag|walked off|take anything else|(count|share).*(off|bigger|yours|short)|short this morning|light on the box|you took stuff|eating somebody's share|borrowed things|who's in the box|took too much"),
+        new Told("whom this reader struck","ACHEO","","wary afraid",99,"hit","you hit (?!me, i)|\\bhit (me again|again|people|really|hard)|going to hit|didn't have to hit|hit anybody else|you hurt"),
+        new Told("the first of them to die","AC","","death killing",99,"first","first one\\b(?!, fine)|it's started"),
+        new Told("the dark, once the doors are open","E","-walt","-room table crowd",99,"open dark",
+            "when (the|those) (doors open|bus comes)|nobody's coming|bay doors|before the driver|(?<!wake )in the dark|lights (went|are)|lights out|it's dark|too dark|bus stuck|to see that bus|bus is coming|dark back here"),
+        new Told("the camp's fire, burning","E",OURS,"",99,"fire burned","\\b(by|near(er|est)?|closer to|back to|as far as|us and|in) the fire|see the fire from|fire's yours|that fire go out"),
+        new Told("his mother","ACHEO","daniel","",99,"Tran mother","\\bmom\\b|\\bmama\\b"),
+        new Told("their father","CHEO","marnie lyle","-table",99,"Gil","\\bdad\\b"),
+        new Told("her boy","HEO","tran","-general",99,"Daniel Walt boyout","\\bhe('s|'ll|'d)?\\b|\\bhim\\b|\\bhis\\b|(?<!rest of )\\bus\\b|\\bours\\b"),
+        new Told("the boy's chair, while he still lies in it","HE","tran","alone",99,"boyout","his chair"),
+        new Told("the boy's coat, which a reader may have","HE","tran","alone",99,"boycoat","his coat"),
+        new Told("a beating for taking","ACHE","","beating",99,"taking","thief|steal|caught|taking|takes anything|was taken|over (food|crackers|a mouthful)|for (one more|a mouthful)|cracker costs|out of the box|box comes up|take from this camp"),
+        new Told("what the one killed said to it","HE","","killing meal death",99,"held given refused slat quiet","they said no|said no, and|they said yes|asked, and|nobody asked|asked them|never said yes|did anybody ask|heard them say"),
+        new Told("how one was killed","ACHE","","killing",99,"held","(held|hold|made).* (down|lie down)|\\bslat\\b|hit with a stick|two hold|^i held"));
+    /** 0.4.826: nobody at Lowry tells of a thing this stay need not have come to by the day they say it, but behind a tag that waits for it. */
+    @GameTest(template="empty",batch="until_evening_words_pure",timeoutTicks=200)
+    public static void nobodyTellsWhatHasNotHappened(GameTestHelper h){
+        var bad=new ArrayList<String>();var n=new java.util.LinkedHashMap<String,Integer>();
+        for(var t:TOLD)for(var x:all())if(t.in(x)&&t.says(LowryWords.text(x.text()))&&!t.tagged(x.text())){n.merge(t.what(),1,Integer::sum);bad.add(x.at()+" ("+t.what()+"): "+x.text());}
+        h.assertTrue(bad.isEmpty(),bad.size()+" lines tell what need not have happened: "+n+" "+bad);h.succeed();
     }
     /** 0.4.826: a tag in small letters is something that happens in a stay, and does its work where it stands: what it waits for can come by
      * the last day its line is said on, and what it is the lack of has not come for certain by the first. What the room says to itself
@@ -407,7 +472,7 @@ public final class UntilEveningWordsTests {
     public static void everyTagIsAThingThatHappens(GameTestHelper h){
         var bad=new ArrayList<String>();int[] last={1,3,5,7,7};
         for(var x:all()){
-            boolean room=x.at().startsWith("room.")||x.at().startsWith("table."),of=List.of(EVENTS).contains(x.pool()),day=x.pool().equals("room")||x.pool().equals("table");
+            boolean room=x.at().startsWith("room.")||x.at().startsWith("table."),of=List.of(EVENTS).contains(x.pool()),day=x.pool().equals("room")||x.pool().equals("table")||x.pool().equals("crowd");
             var m=TAG.matcher(x.text());while(m.find()){
                 var tag=m.group(2);if(Character.isUpperCase(tag.charAt(0)))continue;
                 var f=LowryWords.fact(tag);String why=f==null?"nothing sets it":m.group(1).equals("+")&&f[1]>(day?x.day():last[x.st().ordinal()])?"it cannot have happened yet"
@@ -438,6 +503,139 @@ public final class UntilEveningWordsTests {
     /** The texts of one of a person's pools. */
     static java.util.Set<String> texts(int who,Stretch st,String key){var out=new java.util.HashSet<String>();for(var x:LowryWords.pool(who,st,key))out.add(LowryWords.text(x));return out;}
 
+    /** 0.4.826: on day 10 of a camp kept fed, all six living: nobody with words of their own speaks of the staff door broken in, of Corliss
+     * behind it, or of the dead cut up and eaten; but for what is said of that door while it is still shut. */
+    @GameTest(template="empty",batch="until_evening_words_door",timeoutTicks=4000)
+    public static void theStaffDoorIsStillShut(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();
+        var who=new int[LowryPeople.ADA+1];for(int w=0;w<who.length;w++)who[w]=w;
+        visits(UntilEveningStealTests.day10(h,f,c,"wordsdoor",2),f,c,16,heard,who)
+            .thenExecute(()->{
+                h.assertTrue(UntilEvening.day(f.base(P))==4,"day 10");
+                var shut=new java.util.HashSet<String>();for(var x:all())if(x.text().contains("[-door]"))shut.add(LowryWords.text(x.text()));
+                var bad=new java.util.LinkedHashSet<String>();
+                for(var x:heard)for(var t:TOLD)if((t.tags().startsWith("door")||t.tags().startsWith("ate"))&&t.says(said(x))&&!shut.contains(said(x)))bad.add(x);
+                h.assertTrue(bad.isEmpty(),bad.size()+" of "+heard.size()+" lines on day 10: "+bad);})
+            .thenSucceed();
+    }
+    /** 0.4.826: Corliss's own crowd do not speak of Corliss as of strangers. */
+    @GameTest(template="empty",batch="until_evening_words_crowd",timeoutTicks=4000)
+    public static void theCrowdKnowTheirOwnCamp(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();
+        visits(UntilEveningPickTests.day14(h,f,c,"wordscrowd",2),f,c,5,heard,LowryPeople.CORLISS_A,LowryPeople.CORLISS_B)
+            .thenExecute(()->{
+                var bad=new java.util.LinkedHashSet<String>();var theirs=Pattern.compile("they broke down|their kettle|not looking at us");
+                for(var x:heard)if(theirs.matcher(said(x).toLowerCase()).find())bad.add(x);
+                h.assertTrue(bad.isEmpty(),"Corliss's people of Corliss: "+bad);})
+            .thenSucceed();
+    }
+    /** 0.4.826: on day 4 a reader stands in front of Gil before the first blow falls: neither that day nor on day 7 does anybody say that he
+     * was hit. */
+    @GameTest(template="empty",batch="until_evening_words_spared",timeoutTicks=4000)
+    public static void gilWasSpared(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();
+        int[] who={LowryPeople.TRAN,LowryPeople.DANIEL,LowryPeople.WALT,LowryPeople.BENNY,LowryPeople.RO,LowryPeople.ODILE,LowryPeople.GIL,LowryPeople.LYLE,LowryPeople.CORLISS_A,LowryPeople.GANNETT_A};
+        var s=UntilEveningWatchTests.morning(h,f,c,"wordsspared",2,LowryBeat.GIL_AT,LowryWatch.GIL_AT)
+            .thenWaitUntil(()->{var v=LowryBeat.beating(f.base(P),0);h.assertTrue(v.length>0&&v[1]==LowryBeat.BLOWING,"Cope over him: "+java.util.Arrays.toString(v));})
+            .thenExecute(()->{UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.COPE);var v=LowryBeat.beating(f.base(P),0);
+                h.assertTrue(v[2]==0&&v[3]==1&&LowryWatch.gilHurt(f.base(P))==2,"stopped before a blow fell: "+java.util.Arrays.toString(v));})
+            .thenWaitUntil(()->h.assertTrue(LowryBeat.beatings(f.base(P))==0,"they have gone back"));
+        s=visits(s,f,c,13,heard,who).thenExecute(()->dawn(f)).thenIdle(5);
+        visits(s,f,c,13,heard,who)
+            .thenExecute(()->{
+                h.assertTrue(UntilEvening.day(f.base(P))==3&&new java.util.HashSet<>(heard).size()>60,"they speak: "+heard);
+                var bad=new java.util.LinkedHashSet<String>();for(var x:heard)for(var t:TOLD)if(t.tags().startsWith("gilbeaten")&&t.says(said(x)))bad.add(x);
+                h.assertTrue(bad.isEmpty(),"of blows that never fell: "+bad);})
+            .thenSucceed();
+    }
+    /** 0.4.826: the last of Gannett's struck dead by a reader on day 7, before Corliss could come for him: on day 19 neither Dena nor Cope
+     * speaks as if they had held him down. */
+    @GameTest(template="empty",batch="until_evening_words_not_theirs",timeoutTicks=4000)
+    public static void corlissDidNotKillHim(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();int gd=LowryPeople.GANNETT_D;
+        var s=UntilEveningBlowsTests.blows(UntilEveningBlowsTests.nearOther(h,f,c,"wordsnottheirs",gd),f,c,gd,LowryBlows.DOWN_AT+LowryBlows.KILL_AT)
+            .thenWaitUntil(()->h.assertTrue(LowryBeat.beatings(f.base(P))==0,"Cope done with the reader"))
+            .thenExecute(()->{var b=f.base(P);while(UntilEvening.day(b)<UntilEvening.LAST){UntilEvening.dawnNow(f.level(P),b);UntilEveningCarryTests.allStrong(b);}
+                h.assertTrue(LowryDeaths.cause(b,gd)==LowryDeaths.STRUCK,"struck dead by the reader: "+LowryDeaths.cause(b,gd));})
+            .thenIdle(5);
+        visits(s,f,c,14,heard,LowryPeople.DENA,LowryPeople.COPE)
+            .thenExecute(()->{
+                h.assertTrue(new java.util.HashSet<>(heard).size()>12,"they speak: "+heard);
+                var bad=new java.util.LinkedHashSet<String>();for(var x:heard)for(var t:TOLD)if(t.tags().equals("raid")&&t.says(said(x)))bad.add(x);
+                h.assertTrue(bad.isEmpty(),"of a killing that was not theirs: "+bad);})
+            .thenSucceed();
+    }
+    /** 0.4.826: nobody has ever fed Walt, and his letter breaks off (UntilEveningLetterTests): on day 17 he does not call it finished. */
+    @GameTest(template="empty",batch="until_evening_words_unfinished",timeoutTicks=4000)
+    public static void anUnfinishedLetterIsNotFinished(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();
+        var s=UntilEveningStaffTests.onDay(h,f,c,"wordsunfinished",6)
+            .thenExecute(()->{UntilEveningCarryTests.allStrong(f.base(P));UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.WALT);
+                h.assertTrue(Talk.choose(c[0],LowryTexts.I_CANT),"he asks, and is told they can't: "+Talk.replies(c[0]));});
+        visits(s,f,c,18,heard,LowryPeople.WALT)
+            .thenExecute(()->{
+                h.assertTrue(LowryTrade.given(f.base(P),LowryPeople.WALT)==0,"never fed");
+                var bad=new java.util.LinkedHashSet<String>();for(var x:heard)if(said(x).toLowerCase().contains("finish"))bad.add(x);
+                h.assertTrue(bad.isEmpty(),"finished, of a letter that is not: "+bad);})
+            .thenSucceed();
+    }
+    /** What he says of a letter he has on him. */
+    private static final Pattern ON_HIM=Pattern.compile("pages now|i tell her|i write|keep writing|write smaller|the part where i say|keep the letter|it's finished|i told her about|see the page|on paper|letter's the only|letter's in my coat|out of my shirt|last page|letter you're after",Pattern.CASE_INSENSITIVE);
+    /** 0.4.826: his letter taken out of his lap as he slept on day 10: from then on he never speaks of it as in his coat. */
+    @GameTest(template="empty",batch="until_evening_words_stolen",timeoutTicks=6000)
+    public static void aStolenLetterIsNotInHisCoat(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();int w=LowryPeople.WALT;
+        var s=UntilEveningStealTests.day10(h,f,c,"wordsstolen",2)
+            .thenExecute(()->{var b=f.base(P);LowryTheft.lap(b,w,0);LowryPeople.find(f.level(P),b,w).gesture(LowryPeople.DOZE);UntilEveningRobTests.stoop(f,c[0],w);
+                h.assertTrue(UntilEveningLetterTests.letter(c[0]).is(LowryRegistry.LETTER.get()),"the letter taken");UntilEveningSceneTests.facingTheBayDoor(f,c[0]);})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningPickTests.gesture(f,w)!=LowryPeople.DOZE,"awake again"));
+        s=visits(s,f,c,16,heard,w);
+        for(int day=5;day<=6;day++){int d=day;s=visits(s.thenExecute(()->UntilEvening.toDay(f.level(P),f.base(P),d)).thenIdle(5),f,c,18,heard,w);}
+        s.thenExecute(()->{
+                h.assertTrue(new java.util.HashSet<>(heard).size()>15,"he speaks: "+heard);
+                var bad=new java.util.LinkedHashSet<String>();for(var x:heard)if(ON_HIM.matcher(said(x)).find())bad.add(x);
+                h.assertTrue(bad.isEmpty(),"of a letter that is gone: "+bad);})
+            .thenSucceed();
+    }
+    /** 0.4.826: the boy dead in his chair on day 10, a reader takes the coat off him before he is carried out: his mother does not say after
+     * it that she has kept it, nor that she burned it; nor, on the day itself, that he has lain out there a night. */
+    @GameTest(template="empty",batch="until_evening_words_his_coat",timeoutTicks=6000)
+    public static void hisCoatIsWithTheReader(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();int dan=LowryPeople.DANIEL,tran=LowryPeople.TRAN;
+        var s=UntilEveningStealTests.day10(h,f,c,"wordshiscoat",2)
+            .thenExecute(()->LowryDeaths.fall(f.base(P),dan,LowryDeaths.HUNGER)).thenIdle(2)
+            .thenExecute(()->{UntilEveningRobTests.stoop(f,c[0],dan);h.assertTrue(f.own(c[0],P).getInt("Stripped")==1,"his coat taken off him");
+                UntilEveningSceneTests.facingTheBayDoor(f,c[0]);UntilEvening.skip(f.level(P),f.base(P),LowryCount.AT);})
+            .thenWaitUntil(()->h.assertTrue(LowryScenes.lies(f.base(P),dan)==LowryScenes.OUT,"carried out"));
+        s=visits(s,f,c,12,heard,tran).thenExecute(()->{
+                for(var x:heard)h.assertFalse(said(x).contains("morning"),"no night has passed since he was carried out: "+x);
+                dawn(f);dawn(f);}).thenIdle(5);
+        visits(s,f,c,14,heard,tran)
+            .thenExecute(()->{
+                h.assertTrue(UntilEvening.day(f.base(P))==6&&new java.util.HashSet<>(heard).size()>9,"she speaks: "+heard);
+                var bad=new java.util.LinkedHashSet<String>();for(var x:heard)if(said(x).contains("his coat"))bad.add(x);
+                h.assertTrue(bad.isEmpty(),"of a coat the reader has: "+bad);})
+            .thenSucceed();
+    }
+    /** 0.4.826: the camp's slats are down to embers at the dawn into day 17, and with nothing else burned the fire is out by the middle of
+     * the day (LowryFire): none of the six speaks of it after as if it burned. */
+    @GameTest(template="empty",batch="until_evening_words_fire_out",timeoutTicks=4000)
+    public static void theFireIsOut(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var heard=new ArrayList<String>();
+        var s=UntilEveningPickTests.day14(h,f,c,"wordsfire",2)
+            .thenExecute(()->{dawn(f);if(c[0].isSleeping())c[0].stopSleeping();UntilEveningPeopleTests.talkTo(f,c[0],LowryPeople.WALT);
+                h.assertTrue(Talk.choose(c[0],LowryTexts.I_CANT),"Walt asks, and is told they can't: "+Talk.replies(c[0]));
+                UntilEvening.skip(f.level(P),f.base(P),2*LowryHours.QUARTER);})
+            .thenIdle(25)
+            .thenExecute(()->{var b=f.base(P);h.assertTrue(UntilEvening.day(b)==6&&LowryFire.heat(b)==0&&UntilEveningCampTests.bin(f)==0,
+                "day 17, and the fire out: "+UntilEvening.day(b)+", "+LowryFire.heat(b)+", "+UntilEveningCampTests.bin(f));});
+        visits(s,f,c,14,heard,LowryPeople.WALT,LowryPeople.ODILE,LowryPeople.BENNY,LowryPeople.RO,LowryPeople.TRAN,LowryPeople.DANIEL)
+            .thenExecute(()->{
+                h.assertTrue(new java.util.HashSet<>(heard).size()>40,"they speak: "+heard);
+                var bad=new java.util.LinkedHashSet<String>();for(var x:heard)for(var t:TOLD)if(t.tags().startsWith("fire")&&t.says(said(x)))bad.add(x);
+                h.assertTrue(bad.isEmpty(),"of a fire that is out: "+bad);})
+            .thenSucceed();
+    }
     /** 0.4.826: Odile has given her leave and is held still until she is dead: the camp has seen a death, and Walt does not speak of a
      * killing. */
     @GameTest(template="empty",batch="until_evening_words_given",timeoutTicks=4000)

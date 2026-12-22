@@ -2,17 +2,17 @@
   "arrival": {
     "general": [
       "Walt Mercer. I'd shake your hand, but I've had this cold since the Dakotas.",
-      "I'm going to see my daughter. She doesn't know I'm coming. I'm writing ahead, so I don't lose my nerve at the door.",
+      "[+letter] I'm going to see my daughter. She doesn't know I'm coming. I'm writing ahead, so I don't lose my nerve at the door.",
       "Millwright, thirty-one years. Retired now, which mostly means I sit.",
       "I can tell you what's wrong with a conveyor by the sound of it. Weather, I can't tell you a thing about.",
       "I bought a good pen for this trip. Turns out the pen was never the hard part.",
       "Don't mind the cough. It sounds worse than it is, most days.",
       "She's grown now. I keep having to remind myself of that.",
-      "Second page. I've started the first line four times.",
+      "[+letter] Second page. I've started the first line four times.",
       "Thirty-one years of noise. Now I can hear a clock tick across a room, and I don't care for it.",
       "It's nothing. It was nothing in October too.",
-      "By evening, they said. I've been promised evening by better liars than a loudspeaker.",
-      "They're saying camps now. By bus. Like we're a school trip."
+      "[+spoke] By evening, they said. I've been promised evening by better liars than a loudspeaker.",
+      "[+camps] They're saying camps now. By bus. Like we're a school trip."
     ],
     "grateful": [
       "That's decent of you. I'll pay you back when there's somewhere to spend money.",
@@ -20,9 +20,10 @@
       "I'll take it, since you went to the trouble. Don't make a habit of it."
     ],
     "wary": [
-      "Whatever you were after in my coat, it's a letter and a handkerchief.",
-      "I keep the letter in my inside pocket now. You'll understand why.",
-      "I worked with a man who borrowed things. I learned to count my tools."
+      "[+letter] If you want something out of my coat, ask. It's a letter and a handkerchief.",
+      "[+letter] I keep the letter in my inside pocket now. You'll understand why.",
+      "[+took] I worked with a man who borrowed things. I learned to count my tools.",
+      "I'll keep to this end of the row, if it's all the same to you."
     ],
     "afraid": [
       "I'm an old man with a bad chest. You've made your point.",
@@ -42,18 +43,20 @@
   },
   "counting": {
     "general": [
-      "Six pages now. She'll think I've lost my mind, a letter this long.",
-      "I tell her about the snow. I don't tell her where I am.",
+      "[+letter] Six pages now. She'll think I've lost my mind, a letter this long.",
+      "[+letter] I tell her about the snow. I don't tell her about my chest.",
       "They pried the machines open with a bar. I'd have had the backs off in a minute and saved the glass.",
       "Two a day. I've run machines on less oil than that, but never for long.",
-      "She was nine when I left. I keep writing to a girl of nine.",
-      "I write a line, then I cough, then I write a line. It's slow going.",
-      "[+Gil] I've known men like the ones who went at Gil. They never get tired of it.",
+      "[+letter] She was nine when I left. I keep writing to a girl of nine.",
+      "[+letter] I write a line, then I cough, then I write a line. It's slow going.",
+      "[+Gil][+gil] I've known men like the ones who went at Gil. They never get tired of it.",
       "Her mother sent a picture, years back. I didn't open it for a week.",
-      "[+Ro][+Daniel] Ro deals, Benny talks, the boy watches, and I write. That's an evening here.",
+      "[+Ro][+Daniel][+letter] Ro deals, Benny talks, the boy watches, and I write. That's an evening here.",
       "[+Ro] Don't play Ro for anything you'd miss. I lost three peanut shells finding that out.",
       "I don't sleep much, with this chest. I hear who gets up in the night, and where they go.",
-      "The trading's started. I've got a good pen and nothing anybody wants."
+      "The trading's started. I've got a good pen and nothing anybody wants.",
+      "[-letter] Somebody has my letter. I hope they read it to the end, at least.",
+      "[-letter] I had a letter on me. I've been through every pocket twice."
     ],
     "hungry": [
       "I could eat a work boot. I won't ask, but I could.",
@@ -69,23 +72,23 @@
       "Give me a minute before I answer. It's the breath."
     ],
     "failing": [
-      "I don't think I'll see her. If I don't, the letter's in my coat.",
+      "[+letter] I don't think I'll see her. If I don't, the letter's in my coat.",
       "Sit with me a minute. Don't talk. Just sit.",
       "It's further down in my chest than it's ever been. I can hear it when I breathe."
     ],
     "grateful": [
-      "You put food in my lap again. I'm going to start putting it back in yours.",
-      "That's kind. I'll eat half, you'll take the other half, and we won't argue.",
+      "[+fed] You put food in my lap again. I'm going to start putting it back in yours.",
+      "[+fed] That's kind. I'll eat half, you'll take the other half, and we won't argue.",
       "You've been good to an old man who coughs on everybody. I've noticed."
     ],
     "wary": [
-      "You took more than your two this morning. I'm not going to make a speech about it.",
+      "[+box] You took more than your two. I'm not going to make a speech about it.",
       "I've started counting my things at night. I never used to.",
-      "[+Odile] Whatever you took, put it back before Odile counts. She'll know."
+      "[+Odile][+took] Whatever you took, put it back before Odile counts. She'll know."
     ],
     "afraid": [
       "I'll give you what I've got. I'm not going to fight you for it.",
-      "I don't hit back. You can see that, so there's no call for more."
+      "I'm no use in a fight, and you can see it. Let that be enough."
     ],
     "death": [
       "Somebody's gone. Cover them, at least, till they're moved.",
@@ -108,15 +111,16 @@
       "It's in my chest now. It sits there like a stone.",
       "Don't give me yours. I mean it. I've had my years.",
       "There's talk now about what the dead are good for. I'd rather it was said than whispered.",
-      "I write smaller now, to make the paper last.",
+      "[+letter] I write smaller now, to make the paper last.",
       "I won't eat a person. I'm not preaching. It's just where I stop.",
       "[+Daniel] The boy came and sat by me today and didn't say a word. Good company.",
-      "I've got to the part where I say I'm sorry. It takes a lot of paper.",
-      "Corliss found a warm room. Every hard winter, somebody finds the warm room.",
-      "I keep the letter inside my shirt now. It's the one thing here I'd mind losing.",
+      "[+letter] I've got to the part where I say I'm sorry. It takes a lot of paper.",
+      "[+door] Corliss found a warm room. Every hard winter, somebody finds the warm room.",
+      "[+letter] I keep the letter inside my shirt now. It's the one thing here I'd mind losing.",
       "Thirty-one years I kept machines from shaking themselves apart. I can hear this place doing it.",
-      "Two at a time they carry them out. I listen for the door, and I count.",
-      "I'd give a good deal for a cup of coffee. Burned, from a kiosk, I don't care."
+      "[+carried] Two at a time they carry them out. I listen for the door, and I count.",
+      "I'd give a good deal for a cup of coffee. Burned, from a kiosk, I don't care.",
+      "[-letter] I told her everything in that letter. Now somebody else has it, and she hasn't."
     ],
     "hungry": [
       "One a day. I'd forgotten what an empty stomach sounds like when it's angry.",
@@ -130,23 +134,23 @@
     ],
     "weak": [
       "I've had to lie down across the chairs. I don't care for it.",
-      "I wrote one line today, and then I slept.",
+      "[+letter] I wrote one line today, and then I slept.",
       "Help me sit up a little. I can't get my breath lying flat."
     ],
     "failing": [
-      "Get the letter out of my shirt when I go. Don't let anybody burn it.",
+      "[+letter] Get the letter out of my shirt when I go. Don't let anybody burn it.",
       "I'm close now. It feels like the end of a long shift.",
       "[+Daniel] Don't waste anything on me. There's a boy here."
     ],
     "grateful": [
-      "You keep feeding a man who isn't going to make it. I can't tell if that's kindness or stubbornness.",
+      "[+fed] You keep feeding a man who isn't going to make it. I can't tell if that's kindness or stubbornness.",
       "I'll take it, because you'd only stand there holding it. Thank you.",
-      "When I write her, I'll put you in. Somebody was kind to me at Lowry."
+      "[+letter] When I write her, I'll put you in. Somebody was kind to me at Lowry."
     ],
     "wary": [
-      "You've been in the box. I can hear the lid from here, you know.",
+      "[+box] You've been in the box. I can hear the lid from here, you know.",
       "[+Daniel] Take from me if you must. Don't take from the boy.",
-      "There was a pen in my coat this morning. Now there isn't."
+      "I keep my hand on my pen when I sleep. It's come to that."
     ],
     "afraid": [
       "I'm dying already. You don't need to help it along.",
@@ -177,19 +181,21 @@
   },
   "end": {
     "general": [
-      "It's finished. I read it over twice.",
-      "I told her about the mill, and the house, and why I left. The why took the longest.",
-      "The lights went, and I didn't miss them. I can see the page fine by the fire.",
+      "[+letter][+finished] It's finished. I read it over twice.",
+      "[+letter] I told her about the mill, and the house, and why I left. The why took the longest.",
+      "[+letter][+fire] The lights went, and I didn't miss them. I can see the page fine by the fire.",
       "[+Daniel] Whatever's left of me, the boy comes first. I want that understood.",
       "[-Daniel] I wanted it to be for the boy. Feed whoever's left, then.",
       "Burn the chairs if you need to. Not mine, while I'm in it.",
-      "It's warmer by the fire, they say. I'll stay where I am.",
-      "I said I was sorry to her on paper. That's more than I ever managed to her face.",
+      "[+fire] It's warmer by the fire, they say. I'll stay where I am.",
+      "[+letter] I said I was sorry to her on paper. That's more than I ever managed to her face.",
       "I'm not frightened of it. I spent thirty-one years next to machines that could take your arm.",
       "[+Odile] I know Odile's been giving me her share. Thank her for me, after.",
-      "The letter's the only thing I own that's worth carrying out of here.",
+      "[+letter] The letter's the only thing I own that's worth carrying out of here.",
       "When I go, don't make a fuss over it. Be practical. That's all I ask.",
-      "I don't hear the wind anymore. Either it stopped or I did."
+      "I don't hear the wind anymore. Either it stopped or I did.",
+      "[-letter] The letter's out of my hands now. I only hope it's in kind ones.",
+      "[+letter][-finished] I can't get the end of it down. I know what it is. My hand stops."
     ],
     "hungry": [
       "I'm hungry, and it doesn't matter anymore. Don't waste anything on it.",
@@ -197,8 +203,8 @@
     ],
     "cold": [
       "I can't feel my feet. I've stopped asking after them.",
-      "[+Daniel] Don't move me nearer the fire. Move the boy.",
-      "The cold's got into the paper, even. It curls in my hands."
+      "[+Daniel][+fire] Don't move me nearer the fire. Move the boy.",
+      "[+letter] The cold's got into the paper, even. It curls in my hands."
     ],
     "weak": [
       "I'll lie here a while. You don't have to stay.",
@@ -206,16 +212,16 @@
     ],
     "failing": [
       "It's near. I'd like it quiet, if it can be.",
-      "If she won't read it all, ask her to read the last page. That's all I'd want.",
+      "[+letter] If she won't read it all, ask her to read the last page. That's all I'd want.",
       "I can hear the mill. That's funny. Clear as anything."
     ],
     "grateful": [
       "You've done more for me than I had any right to. Put that in a letter of your own someday.",
       "[+Daniel] Thank you. Now give what's left to the boy, and don't argue with a dying man.",
-      "You kept me going long enough to finish it. That was the whole job."
+      "[+letter][+finished][+fed] You kept me going long enough to finish it. That was the whole job."
     ],
     "wary": [
-      "If it's the letter you're after, it's no use to anybody but her.",
+      "[+letter] If it's the letter you're after, it's no use to anybody but her.",
       "Take what you like off me. It'll all be taken soon enough."
     ],
     "afraid": [

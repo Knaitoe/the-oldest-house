@@ -3,12 +3,12 @@
     "general": [
       "Cope.",
       "Hollis says.",
-      "Corliss wall.",
+      "[+camps] Corliss wall.",
       "Not yours.",
       "Big snow.",
       "Keep walking.",
       "His sack.",
-      "Evening. Sure.",
+      "[+spoke] Evening. Sure.",
       "Hollis counts."
     ]
   },
@@ -19,37 +19,39 @@
       "Back.",
       "Sit.",
       "Box stays.",
-      "Thief.",
+      "[+took] Thief.",
       "Our box.",
       "Count's short.",
-      "He'll live.",
+      "[+gil] He'll live.",
       "Deal's done."
     ]
   },
   "hunger": {
     "general": [
-      "Warm.",
+      "[+door] Warm.",
       "Door.",
-      "Inside.",
+      "[+door] Inside.",
       "Out.",
-      "Meat.",
-      "Eat.",
-      "Hot plate.",
+      "[+door] Meat.",
+      "[+door] Eat.",
+      "[+door] Hot plate.",
       "Bring something.",
-      "Kettle's on."
+      "[+door] Kettle's on.",
+      "[-door] Ten days.",
+      "[-door] Soon."
     ]
   },
   "end": {
     "general": [
       "Cold.",
       "Go.",
-      "Hold him.",
+      "[+raid] Hold him.",
       "Slat.",
-      "Next one.",
+      "[+raid] Next one.",
       "Quiet now.",
       "Your turn.",
       "[+Lyle] Lyle. Inside.",
-      "Bay doors.",
+      "[+open] Bay doors.",
       "Plate."
     ]
   }
