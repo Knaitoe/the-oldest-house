@@ -118,8 +118,8 @@ know what I was afraid of."
   gets the full confession back; one who got up at once, went down, followed her, told the truth and sold gets a shorter, stranger one.
 - A companion's account is theirs: "I was in the house with him," what they saw standing behind his chair, and how it ended.
 - The Witness line, `understanding` pool: for `stayed`, "I was Mark. I slept through it. Then I was awake for it and still did nothing.
-  The house offered me a trade and I called it love."; for `sold`, "I was Mark. I slept through it. The second time I heard her I got up,
-  and in the morning I picked up the phone." Readers who were in the house together get the shared line (`CoopAccounts`).
+  The house offered me a trade and I called it love."; for `sold`, "I was Mark. I slept through it. In the end I picked up the phone,
+  and Stan bought the house back." Readers who were in the house together get the shared line (`CoopAccounts`).
 - The advancement is reworded through the generator: "I was Mark, and I slept through it."
 
 ## Multiplayer

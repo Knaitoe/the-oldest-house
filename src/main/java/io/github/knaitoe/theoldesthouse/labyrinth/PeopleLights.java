@@ -131,6 +131,8 @@ public final class PeopleLights {
         final Set<UUID> leaving=new HashSet<>();
         // 0.4.826: how long somebody has been watching what is about to change, and the middle of the dark it changes in then (unseen).
         int watchedFor;long cutAt;
+        // 0.4.826: whether Mark has got up in the night.
+        boolean gotUp;
         Evening(BlockPos b){base=b;}
     }
     private static final Map<Long,Evening> HOUSES=new HashMap<>();
@@ -199,7 +201,7 @@ public final class PeopleLights {
     /** Marks a fact for every reader in the house who witnessed it, in their own record. */
     static void witnessed(ServerLevel l,Evening e,String key){for(var r:readers(l,e.base))flag(r,key);}
     /** The record's story keys, wiped for a reader who joins an evening without having finished one: nothing from an earlier evening is told as this one's. */
-    static final List<String> RECORD=List.of("Role","GotUpAfter","OfferReply","Outcome","Ready","Beat","SecondDay","WentOverTheEdge","DroppedStraws","SetTheBucket","LookedOverTheRail","SawFromTheRail","WentDownForTheFirstPull","RolledTheRunner","CameWhenCalled","LayThere","FollowedHer","RubbedTheBlood","WasBitten","SaidSleepwalking","LiedAtBreakfast","TruthAtBreakfast","SatInHerChair","RockedAtTheLip","PushedPast","DidTheMaintenance","LookedUp","LickedTheDrop","SoldBeforeTheOffer","SoldBeforeThePull","SawTheOther","SawBehindTheChair","KissedOnTheLoft","HeldOnTheLoft","LoweredTheMirror");
+    static final List<String> RECORD=List.of("Role","GotUpAfter","OfferReply","Outcome","Ready","Beat","SecondDay","WentOverTheEdge","DroppedStraws","SetTheBucket","LookedOverTheRail","SawFromTheRail","WentDownForTheFirstPull","RolledTheRunner","CameWhenCalled","LayThere","FollowedHer","RubbedTheBlood","WasBitten","SaidSleepwalking","LiedAtBreakfast","TruthAtBreakfast","SatInHerChair","RockedAtTheLip","PushedPast","DidTheMaintenance","LookedUp","LickedTheDrop","SoldBeforeTheOffer","SoldBeforeThePull","SawTheOther","SawBehindTheChair","KissedOnTheLoft","HeldOnTheLoft","LoweredTheMirror","PullFrom","GotUpInTheNight","AskedOnThePorch","AskedAtBreakfast","RunnerInTheGarage");
     static void fresh(ServerPlayer p){var own=own(p);if(own.getBoolean("Completed"))return;boolean any=false;for(var k:RECORD)if(own.contains(k)){own.remove(k);any=true;}if(any)save(p,own);}
     /** The reader who is Mark, while he is in the house. 0.4.826: once he had left it, the story still spoke to him, and could fetch him back to the bed from wherever he had gone. */
     @Nullable static ServerPlayer mark(ServerLevel l,Evening e){if(e.mark==null)return null;var p=l.getServer().getPlayerList().getPlayer(e.mark);return p!=null&&here(p,e.base)?p:null;}
@@ -543,6 +545,8 @@ public final class PeopleLights {
         // Her chair is left standing by the couch, where it can be seen from the rail.
         PeopleLightsSite.chair(l,e.base,PeopleLightsSite.CHAIR_BY_SOFA,Direction.WEST,true);
         note(l,e,PeopleLightsTexts.N_WHEELS_STOP);e.pulled=true;e.beat=3;e.since=0;e.stopUntil=0;
+        // 0.4.826: where he was when he heard it, for the account.
+        var m=mark(l,e);if(m!=null){var own=own(m);var r=rel(m.position(),e.base);own.putString("PullFrom",r.distanceTo(at(PeopleLightsSite.DESK_CHAIR))<1.5?"desk":PeopleLightsSite.upstairs(r)?"up":"down");save(m,own);}
     }
     /** Back up onto the couch, and the rug asked about. */
     static void endPull(ServerLevel l,Evening e,LiteraryActor k){
@@ -557,7 +561,7 @@ public final class PeopleLights {
     static void startRound(ServerLevel l,Evening e){
         var k=actor(l,e.kelly);if(k==null)return;
         k.appearance(LiteraryActor.STRANGER,KELLY_DRAG);place(k,e.base,ISLAND,180);stopWalking(e);
-        e.since=0;e.laps=0;e.streaksSaid=false;e.bitten.clear();e.followed.clear();e.faceUntil=0;e.faceWho=null;
+        e.since=0;e.laps=0;e.gotUp=false;e.streaksSaid=false;e.bitten.clear();e.followed.clear();e.faceUntil=0;e.faceWho=null;
         var m=mark(l,e);e.markWoke=m==null?null:m.position();
     }
     static void firstNight(ServerLevel l,Evening e,@Nullable LiteraryActor k){
@@ -569,8 +573,9 @@ public final class PeopleLights {
         boolean bleeding=e.laps>=2||e.laps==1&&e.pathAt>3;
         if(bleeding)for(var at:PeopleLightsSite.STREAKS)if(PeopleLightsSite.streakStage(l,b,at)==-1&&rel(k.position(),b).distanceTo(at(at))<1.2){PeopleLightsSite.streak(l,b,at,0);if(!e.streaksSaid){e.streaksSaid=true;note(l,e,PeopleLightsTexts.N_STREAKS);}}
         for(var r:readers(l,b))if(r.position().distanceTo(k.position())<4){int n=e.followed.merge(r.getUUID(),1,Integer::sum);if(n>=200&&!own(r).getBoolean("FollowedHer"))flag(r,"FollowedHer");}
+        var m=mark(l,e);if(m!=null&&!e.gotUp&&e.markWoke!=null&&m.position().distanceTo(e.markWoke)>1.5){e.gotUp=true;flag(m,"GotUpInTheNight");}
         if(e.since>=ROUND_LENGTH){
-            stopWalking(e);var m=mark(l,e);if(m!=null&&e.markWoke!=null&&rel(m.position(),b).distanceTo(BEDSIDE)<2&&m.position().distanceTo(e.markWoke)<1)flag(m,"LayThere");
+            stopWalking(e);if(m!=null&&!e.gotUp&&e.markWoke!=null)flag(m,"LayThere");
             // 0.4.823: the night ends in the dark, like every other night; the blood is gone and the lights on by the time they wake. 0.4.826: and she is back in bed by then.
             // She was in it from one tick to the next, five seconds before the dark came.
             sleepAll(l,e,BEDSIDE,DARK,()->{kelly(l,e,KELLY_BED,at(PeopleLightsSite.BED),0);PeopleLightsSite.clearStreaks(l,b);PeopleLightsSite.lights(l,b,true);});e.afterWake=()->next(l,e,STAN_MORNING);
@@ -585,7 +590,7 @@ public final class PeopleLights {
             case 0->{
                 // Turn three comes on its own, two seconds after the second; left standing, Stan says his side of all three.
                 if(e.porchTurn==2&&e.tick>=e.stanAt+40){if(unseen(l,e,of(k,b),AT_DOOR))porchEnd(l,e,k);}
-                else if(e.porchTurn<2&&e.since>=BEAT&&unseen(l,e,of(k,b),AT_DOOR)){if(e.porchTurn==0)say(l,e,"Stan",PeopleLightsTexts.S_OFFER);porchEnd(l,e,k);}
+                else if(e.porchTurn<2&&e.since>=BEAT&&unseen(l,e,of(k,b),AT_DOOR)){if(e.porchTurn==0){say(l,e,"Stan",PeopleLightsTexts.S_OFFER);flagMark(l,e,"AskedOnThePorch");}porchEnd(l,e,k);}
             }
             case 1->{
                 boolean kiss=m!=null&&k!=null&&m.position().distanceTo(k.position())<1.5;
@@ -604,7 +609,7 @@ public final class PeopleLights {
                 if(s!=null)s.discard();e.stan=null;stopWalking(e);
                 PeopleLightsSite.truck(l,b,false);PeopleLightsSite.door(l,b,0,0,-4,Blocks.SPRUCE_DOOR,Direction.SOUTH,false);
                 if(k!=null){k.appearance(LiteraryActor.STRANGER,KELLY_CHAIR);seat(k,b,PeopleLightsSite.KELLY_PLACE,Direction.SOUTH);}
-                say(l,e,"Kelly",PeopleLightsTexts.K_FATHER);
+                say(l,e,"Kelly",PeopleLightsTexts.K_FATHER);flagMark(l,e,"AskedAtBreakfast");
                 if(m!=null&&own(m).getBoolean("WasBitten"))note(m,PeopleLightsTexts.N_GAUZE);
                 e.beat=3;e.since=0;
             }
@@ -625,7 +630,7 @@ public final class PeopleLights {
     }
     /** The porch, turn one: whether Mark can say the word. */
     static void porchTurn1(ServerPlayer p,Evening e){
-        var l=p.serverLevel();
+        var l=p.serverLevel();flag(p,"AskedOnThePorch");
         LiteraryChoiceMenu.open(p,"Stan",Map.of(2,icon(Items.WHITE_BED,PeopleLightsTexts.M_NOT_AWAKE),6,icon(Items.LEATHER_BOOTS,PeopleLightsTexts.M_SLEEPWALKING)),()->e.stage==STAN_MORNING&&e.beat==0&&e.porchTurn==0,slot->{
             if(slot!=2&&slot!=6)return false;if(e.porchTurn!=0)return true;
             say(l,e,"Mark",slot==2?PeopleLightsTexts.M_NOT_AWAKE:PeopleLightsTexts.M_SLEEPWALKING);if(slot==6)flag(p,"SaidSleepwalking");
@@ -643,7 +648,7 @@ public final class PeopleLights {
     }
     /** Breakfast: what her father was doing here. */
     static void breakfastMenu(ServerPlayer p,BlockPos b,Evening e){
-        var l=p.serverLevel();
+        var l=p.serverLevel();flag(p,"AskedAtBreakfast");
         LiteraryChoiceMenu.open(p,PeopleLightsTexts.K_FATHER,Map.of(2,icon(Items.CAKE,PeopleLightsTexts.M_LIE),6,icon(Items.PAPER,PeopleLightsTexts.M_TRUTH)),()->e.stage==STAN_MORNING&&e.beat>=2&&e.breakfastAt==0,slot->{
             if(slot!=2&&slot!=6)return false;if(e.breakfastAt>0)return true;
             if(slot==2){say(l,e,"Mark",PeopleLightsTexts.M_LIE);flag(p,"LiedAtBreakfast");}
@@ -925,7 +930,7 @@ public final class PeopleLights {
                     if(look.dot(toWell)>.6){flag(p,"LookedOverTheRail");own.putBoolean("LookedOverTheRail",true);note(p,PeopleLightsTexts.N_STEELED);}}
                 // From the study's rail, down at the pull.
                 if(e.beat==3&&!own.getBoolean("SawFromTheRail")&&PeopleLightsSite.onStudy(r)&&r.z>-14&&look.y<-.5){flag(p,"SawFromTheRail");own.putBoolean("SawFromTheRail",true);note(p,PeopleLightsTexts.N_LEG);}
-                if(holding(p)!=0){if(r.x>=9){release(p);PeopleLightsSite.runnerStored(l,b);note(p,PeopleLightsTexts.N_RUNNER);}else if(e.tick-e.rolledAt>=BEAT)release(p);}
+                if(holding(p)!=0){if(r.x>=9){release(p);PeopleLightsSite.runnerStored(l,b);note(p,PeopleLightsTexts.N_RUNNER);flag(p,"RunnerInTheGarage");}else if(e.tick-e.rolledAt>=BEAT)release(p);}
             }
             case FIRST_NIGHT->{
                 if(!own.contains("Role")){own.putString("Role","companion");own.putInt("GotUpAfter",-1);save(p,own);}

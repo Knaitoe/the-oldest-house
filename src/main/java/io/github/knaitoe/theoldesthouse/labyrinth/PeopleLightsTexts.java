@@ -178,7 +178,7 @@ public final class PeopleLightsTexts {
     /** The Witness pool line for an outcome; a reader of the first build of this house, a guest in it, keeps a guest's line. */
     public static String witness(String outcome){
         return switch(outcome){
-            case "sold"->"I was Mark. I slept through it. The second time I heard Kelly I got up, and in the morning I picked up the phone.";
+            case "sold"->"I was Mark. I slept through it. In the end I picked up the phone, and Stan bought the house back.";
             case "left_together"->"I was a guest in the house. They called Stan together, and went out to him through the garage.";
             case "shared_the_downstairs"->"I was a guest in the house. They stayed, but not the way they had been. Mark brought his work down.";
             case "gave_them_the_night"->"I was a guest in the house. They wanted one more night, and I gave it to them and left.";
@@ -216,21 +216,26 @@ public final class PeopleLightsTexts {
         if(own.getBoolean("WentOverTheEdge"))t.append("I went over the edge myself, to see. ");
         if(own.getBoolean("LookedOverTheRail"))t.append("On the stair I looked down the well. ");
         if(own.getBoolean("SawFromTheRail"))t.append("From the rail I watched {him} pull {herself} across the tile. ");
-        if(own.getBoolean("WentDownForTheFirstPull"))t.append("The first time I heard {him} I went down. ");else if(!own.getBoolean("SoldBeforeThePull"))t.append("I stayed at the desk. ");
-        if(own.getBoolean("RolledTheRunner"))t.append("I rolled the runner up and carried it out to the garage. ");else if(!own.getBoolean("SoldBeforeThePull"))t.append("I left the runner down. ");
+        // 0.4.826: from here down, what he did not do is told only when it was there to be done: where he was when he heard her first, whether anybody had asked him.
+        var heard=own.getString("PullFrom");
+        if(own.getBoolean("WentDownForTheFirstPull"))t.append(heard.equals("down")?"The first time I heard {him} I went to {him}. ":"The first time I heard {him} I went down. ");
+        else if(!heard.isEmpty())t.append(heard.equals("desk")&&!own.getBoolean("SawFromTheRail")?"I stayed at the desk. ":"The first time I heard {him} I didn't go to {him}. ");
+        if(own.getBoolean("RunnerInTheGarage"))t.append("I rolled the runner up and carried it out to the garage. ");
+        else if(own.getBoolean("RolledTheRunner"))t.append("I rolled the runner up and put it down again. ");else if(!heard.isEmpty())t.append("I left the runner down. ");
         if(own.getBoolean("CameWhenCalled"))t.append("When {she} called me to lunch I came. ");
         if(own.getBoolean("LayThere"))t.append("The second night I lay there and listened. ");
         if(own.getBoolean("FollowedHer"))t.append("I followed {him} around the ground floor in the dark. ");
         if(own.getBoolean("RubbedTheBlood"))t.append("I knelt and rubbed at the blood on the tile. ");
         if(own.getBoolean("WasBitten"))t.append("{She} bit me. ");
-        if(own.getBoolean("SaidSleepwalking"))t.append("I could say the word. Sleepwalking. ");else if(!own.getBoolean("SoldBeforeTheOffer"))t.append("I couldn't say the word. ");
+        if(own.getBoolean("SaidSleepwalking"))t.append("I could say the word. Sleepwalking. ");else if(own.getBoolean("AskedOnThePorch"))t.append("I couldn't say the word. ");
         switch(own.getString("OfferReply")){
             case "generous"->t.append("To his offer I said, \"").append(M_GENEROUS).append("\" ");
             case "buy_her_back"->t.append("To his offer I said, \"").append(M_BUY_BACK).append("\" ");
             case "take_care"->t.append("To his offer I said, \"").append(M_TAKE_CARE).append("\" ");
             default->{}
         }
-        if(!own.getBoolean("SoldBeforeTheOffer"))t.append(own.getBoolean("LiedAtBreakfast")?"At breakfast I lied to {him} about {her} father. ":own.getBoolean("TruthAtBreakfast")?"I told {him} the truth, and {she} said happy birthday. ":"{She} asked what {her} father was doing here, and I never answered. ");
+        if(own.getBoolean("LiedAtBreakfast"))t.append("At breakfast I lied to {him} about {her} father. ");else if(own.getBoolean("TruthAtBreakfast"))t.append("I told {him} the truth, and {she} said happy birthday. ");
+        else if(own.getBoolean("AskedAtBreakfast"))t.append("{She} asked what {her} father was doing here, and I never answered. ");
         if(own.getBoolean("SecondDay"))t.append(own.getBoolean("SatInHerChair")?"I sat in {her} chair. ":"I never sat in {her} chair. ");
         if(own.getBoolean("RockedAtTheLip"))t.append("At the lip of the stair I rocked it. ");
         if(own.getBoolean("PushedPast"))t.append("I took the push that would have gone over. ");
@@ -239,7 +244,7 @@ public final class PeopleLightsTexts {
         if(own.getBoolean("LookedUp"))t.append("From the couch I looked up, and {she} was at the rail. ");
         if(own.getBoolean("LickedTheDrop"))t.append("I caught a drop and licked it off my palm. ");
         if(sold){
-            t.append(own.getBoolean("SoldBeforeThePull")?"I sold before I'd heard anything. I don't know what I was afraid of. ":"The second time I heard {him} I got up, and in the morning I picked up the phone. ");
+            t.append(own.getBoolean("SoldBeforeThePull")?"I sold before I'd heard anything. I don't know what I was afraid of. ":own.getBoolean("GotUpInTheNight")?"The second time I heard {him} I got up. In the end I picked up the phone. ":"In the end I picked up the phone. ");
             t.append(N_NOT_COUNTRY).append(' ').append(N_SOLD_LAST);
             if(own.getBoolean("WentDownForTheFirstPull")&&own.getBoolean("FollowedHer")&&own.getBoolean("TruthAtBreakfast"))t.append(" I did everything a husband does. I still don't have a lighter in my car.");
         }

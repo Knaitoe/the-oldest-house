@@ -769,4 +769,31 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_cues") public static void cuesDone(ServerLevel l){close();}
+
+    /** Mark never went up to the desk, lay still through the night, and picked up the phone with Stan on the porch and nobody having asked him anything: the account says that, and the Witness no more than is so of everyone who sold. */
+    @GameTest(template="empty",batch="people_account",timeoutTicks=8000)
+    public static void theAccountSaysOnlyWhatMarkDid(GameTestHelper h){
+        var f=fixture(h);var p=f.player("people_account",P);var b=f.base(P);var l=f.level(P);
+        walkIn(h,f,p)
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.FIRST_DAY))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_DAY&&!PeopleLights.asleep(p),"the first finished morning"))
+            .thenExecute(()->{at(f,p,5.5,0,-6.5,0,0);PeopleLights.skip(b,PeopleLights.BEAT);})
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_DRAG,"the first pull, heard from the living room");})
+            .thenExecute(()->PeopleLights.skip(b,PeopleLights.BEAT))
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(k!=null&&k.phase()==PeopleLights.KELLY_CHAIR,"back on the couch");})
+            .thenExecute(()->{PeopleLights.skip(b,1200);at(f,p,.5,0,-8.5,0,0);})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.FIRST_NIGHT&&PeopleLights.asleep(p),"lunch, and the night"))
+            .thenWaitUntil(()->h.assertTrue(!PeopleLights.asleep(p),"woken to her side of the bed empty")).thenIdle(20)
+            .thenExecute(()->PeopleLights.skip(b,PeopleLights.ROUND_LENGTH))
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.STAN_MORNING&&!PeopleLights.asleep(p)&&f.own(p,P).getBoolean("LayThere"),"he lay there through all of it; morning"))
+            .thenExecute(()->{at(f,p,3.5,0,-14.5,0,0);h.assertTrue(click(f,p,PeopleLightsSite.PHONE_AT),"Mark rings Stan, who is on the porch");})
+            .thenWaitUntil(()->h.assertTrue(PeopleLights.stage(b)==PeopleLights.SOLD_MORNING&&!PeopleLights.asleep(p),"the morning Stan's truck comes"))
+            .thenExecute(()->at(f,p,10.5,PeopleLightsSite.YARD,-2.5,180,0))
+            .thenWaitUntil(()->h.assertTrue(f.own(p,P).getBoolean("Completed"),"out past the truck"))
+            .thenExecute(()->{var text=book(p,"It's my fault");var untrue=new ArrayList<String>();for(var s:List.of("I got up, and","couldn't say the word","never answered","I stayed at the desk"))if(text.contains(s))untrue.add(s);
+                if(PeopleLightsTexts.witness("sold").contains("I got up"))untrue.add("(the Witness) "+PeopleLightsTexts.witness("sold"));
+                h.assertTrue(text.contains("The second night I lay there and listened.")&&untrue.isEmpty(),"he did none of this: "+untrue+" in: "+text);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_account") public static void accountDone(ServerLevel l){close();}
 }
