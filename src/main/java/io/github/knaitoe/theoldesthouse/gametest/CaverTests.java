@@ -68,6 +68,31 @@ public final class CaverTests {
     @AfterBatch(batch="caver_journals") public static void cleanJournals(ServerLevel l){if(journals!=null){journals.close();journals=null;}}
     @AfterBatch(batch="caver_escape") public static void cleanEscape(ServerLevel l){if(escape!=null){escape.close();escape=null;}}
     @AfterBatch(batch="caver_cleanup") public static void cleanCleanup(ServerLevel l){if(cleanup!=null){cleanup.close();cleanup=null;}}
+    private static Fixture resupplied;
+    @AfterBatch(batch="caver_pickaxe0826") public static void cleanResupplied(ServerLevel l){if(resupplied!=null){resupplied.close();resupplied=null;}}
+    /**
+     * 0.4.826: the camp's barrel held one pickaxe for the whole world, and none can be brought (the drawers at the hall take it). A reader
+     * who left with it ended the cave for everybody after them.
+     */
+    @GameTest(template="empty",batch="caver_pickaxe0826",timeoutTicks=2400)
+    public static void theCampsBarrelHasAPickaxeAgainForTheNextReader(GameTestHelper h){
+        resupplied=new Fixture(h,35200);var f=resupplied;var p=f.player();CaverVignette.enter(p);
+        java.util.function.IntSupplier inBarrel=()->{int n=0;var box=(net.minecraft.world.Container)f.l.getBlockEntity(f.b.offset(CaverCave.CACHE));for(int i=0;i<box.getContainerSize();i++)if(box.getItem(i).is(net.minecraft.tags.ItemTags.PICKAXES))n+=box.getItem(i).getCount();return n;};
+        java.util.function.Consumer<ServerPlayer> open=q->{q.closeContainer();f.at(q,2.5,0,-2.5);f.use(q,CaverCave.CACHE,Direction.UP,InteractionHand.MAIN_HAND);h.assertTrue(q.containerMenu instanceof net.minecraft.world.inventory.ChestMenu,"the barrel opens: "+q.containerMenu);};
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.deepLoaded(),"the cave is loaded")).thenExecute(()->{
+            open.accept(p);h.assertTrue(inBarrel.getAsInt()==1,"one pickaxe, as it was packed");
+            var box=(net.minecraft.world.Container)f.l.getBlockEntity(f.b.offset(CaverCave.CACHE));var taken=box.removeItemNoUpdate(0);p.getInventory().add(taken);
+            open.accept(p);h.assertTrue(inBarrel.getAsInt()==0,"none beside the one in the reader's own pack");
+            p.closeContainer();f.l.getServer().getPlayerList().remove(p);f.players.remove(p);
+            var next=f.player();CaverVignette.enter(next);
+            open.accept(next);h.assertTrue(inBarrel.getAsInt()==1,"with the first reader gone and their pickaxe with them, there is one in the barrel for the next: "+inBarrel.getAsInt());
+            h.assertTrue(((net.minecraft.world.inventory.ChestMenu)next.containerMenu).getContainer().hasAnyMatching(s->s.is(net.minecraft.tags.ItemTags.PICKAXES)),"in the barrel as it opens for them");
+            box.clearContent();next.closeContainer();f.l.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(f.l,f.b.getX()+1.5,f.b.getY()+.2,f.b.getZ()-3.5,new ItemStack(Items.IRON_PICKAXE)));
+            open.accept(next);h.assertTrue(inBarrel.getAsInt()==0,"none while one lies on the cave's own floor");
+            f.l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,IndianLakeRooms.bounds(f.b,LabyrinthPlace.TED_CAVER)).forEach(Entity::discard);
+            f.open();open.accept(next);h.assertTrue(inBarrel.getAsInt()==0,"and none once the rubble is out");
+        }).thenSucceed();
+    }
     @GameTest(template="empty") public static void caveAppendsAndFitsWithoutReinterpretingSavedSlots(GameTestHelper h){
         for(int y:new int[]{65,80,150,250}){var origin=new BlockPos(100,y,100);var b=LabyrinthPlaces.base(origin,LabyrinthPlace.TED_CAVER);var slot=LabyrinthPlaces.slotBounds(origin,LabyrinthPlace.TED_CAVER);
             h.assertTrue(slot.isInside(b.offset(-9,-4,-60))&&slot.isInside(b.offset(9,8,0)),"the low cave stays inside its native slot at manor height "+y);}

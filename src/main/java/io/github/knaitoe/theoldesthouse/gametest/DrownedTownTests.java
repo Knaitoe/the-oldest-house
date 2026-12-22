@@ -205,6 +205,76 @@ public final class DrownedTownTests {
         });
     }
 
+    private static Fixture lostFixture,latecomer; private static final List<ServerPlayer> lostReaders=new ArrayList<>(),lateReaders=new ArrayList<>();
+    @AfterBatch(batch="drowned_lost0826") public static void cleanLost(ServerLevel level){lostReaders.forEach(NativeTestPlayers::remove);lostReaders.clear();if(lostFixture!=null){lostFixture.close();lostFixture=null;}}
+    @AfterBatch(batch="drowned_latecomer0826") public static void cleanLatecomer(ServerLevel level){lateReaders.forEach(NativeTestPlayers::remove);lateReaders.clear();if(latecomer!=null){latecomer.close();latecomer=null;}}
+    private static ServerPlayer townReader(GameTestHelper h,Fixture f,String name,List<ServerPlayer> all){
+        var p=NativeTestPlayers.survival(h,name);all.add(p);townAt(f,p,.5,0,-30.5);p.hasChangedDimension();DrownedTown.onArrive(p,LabyrinthPlace.DROWNED_TOWN);return p;}
+    private static void townAt(Fixture f,ServerPlayer p,double x,double y,double z){p.closeContainer();p.teleportTo(f.level,f.base.getX()+x,f.base.getY()+y,f.base.getZ()+z,180,0);p.setNoGravity(true);p.setDeltaMovement(Vec3.ZERO);}
+    private static net.minecraft.world.Container drawer(Fixture f,BlockPos rel){return (net.minecraft.world.Container)f.level.getBlockEntity(f.base.offset(rel));}
+    private static int inside(net.minecraft.world.Container box,Item item){int n=0;for(int i=0;i<box.getContainerSize();i++)if(box.getItem(i).is(item))n+=box.getItem(i).getCount();return n;}
+    private static void takeAll(net.minecraft.world.Container box,Item item){for(int i=0;i<box.getContainerSize();i++)if(box.getItem(i).is(item))box.setItem(i,ItemStack.EMPTY);}
+    /** The reader's own right click on a town fixture, from beside it. */
+    private static void open(Fixture f,ServerPlayer p,BlockPos rel){townAt(f,p,rel.getX()+.5,rel.getY(),rel.getZ()+1.5);click(p,f.base.offset(rel));}
+
+    /**
+     * 0.4.826: the town goes on without the reader who carried its things away. One reader takes an essay out of the town and is gone
+     * with it, and burns the last of the coal; the next one finds the essay in its desk again and coal in the box, but never a second of
+     * anything that is still somewhere in the town. An essay counts as dried whatever furnace dried it, and so does a dried one brought
+     * back by anybody. The church key comes back the same way until the church is open.
+     */
+    @GameTest(template="empty",batch="drowned_lost0826",timeoutTicks=2400)
+    public static void theTownsPapersCoalAndKeyComeBackForTheNextReader(GameTestHelper h){
+        var server=h.getLevel().getServer();lostFixture=new Fixture(server,new BlockPos(6600,80,6600));var f=lostFixture;var data=LabyrinthData.get(server);
+        var first=townReader(h,f,"town_first",lostReaders);
+        for(int i=0;i<3;i++)h.assertTrue(inside(drawer(f,DrownedTown.PAPERS[i]),DrownedTownRegistry.wetEssay(i))==1,"essay "+i+" starts in its desk");
+        // The first reader goes off with the second essay and the coal.
+        takeAll(drawer(f,DrownedTown.PAPERS[1]),DrownedTownRegistry.wetEssay(1));takeAll(drawer(f,DrownedTown.SUPPLIES),Items.COAL);
+        lostReaders.remove(first);NativeTestPlayers.remove(first);
+        var next=townReader(h,f,"town_next",lostReaders);
+        open(f,next,DrownedTown.PAPERS[1]);h.assertTrue(inside(drawer(f,DrownedTown.PAPERS[1]),DrownedTownRegistry.wetEssay(1))==1,"an essay carried out of the town is in its desk again for the next reader");
+        open(f,next,DrownedTown.PAPERS[1]);h.assertTrue(inside(drawer(f,DrownedTown.PAPERS[1]),DrownedTownRegistry.wetEssay(1))==1,"and only the one");
+        open(f,next,DrownedTown.PAPERS[0]);h.assertTrue(inside(drawer(f,DrownedTown.PAPERS[0]),DrownedTownRegistry.wetEssay(1))==0&&inside(drawer(f,DrownedTown.PAPERS[0]),DrownedTownRegistry.wetEssay(0))==1,"each desk has its own");
+        open(f,next,DrownedTown.SUPPLIES);h.assertTrue(inside(drawer(f,DrownedTown.SUPPLIES),Items.COAL)==4,"there is coal in the box again: nobody can bring any past the House's front door");
+        // What is still in the town is not made twice: in a pack, on the ground, in the furnace.
+        takeAll(drawer(f,DrownedTown.PAPERS[1]),DrownedTownRegistry.wetEssay(1));next.getInventory().setItem(3,new ItemStack(DrownedTownRegistry.wetEssay(1)));
+        open(f,next,DrownedTown.PAPERS[1]);h.assertTrue(inside(drawer(f,DrownedTown.PAPERS[1]),DrownedTownRegistry.wetEssay(1))==0,"an essay in a reader's pack here is not made again");
+        next.getInventory().setItem(3,ItemStack.EMPTY);var oven=(FurnaceBlockEntity)f.level.getBlockEntity(f.base.offset(DrownedTown.FURNACE));oven.setItem(0,new ItemStack(DrownedTownRegistry.wetEssay(1)));
+        open(f,next,DrownedTown.PAPERS[1]);h.assertTrue(inside(drawer(f,DrownedTown.PAPERS[1]),DrownedTownRegistry.wetEssay(1))==0,"nor one lying in the beach furnace");
+        takeAll(drawer(f,DrownedTown.SUPPLIES),Items.COAL);oven.setItem(1,new ItemStack(Items.COAL,1));
+        open(f,next,DrownedTown.SUPPLIES);h.assertTrue(inside(drawer(f,DrownedTown.SUPPLIES),Items.COAL)==0,"and there is no more coal while the furnace has some");
+        // Dried at another furnace, or brought back dried by anybody, an essay is dried.
+        takeAll(drawer(f,DrownedTown.PAPERS[0]),DrownedTownRegistry.wetEssay(0));
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemSmeltedEvent(next,new ItemStack(DrownedTownRegistry.dryEssay(0))));
+        h.assertTrue((data.state(DrownedTown.ID).getInt("DryMask")&1)!=0,"an essay dried in any furnace is dried");
+        open(f,next,DrownedTown.PAPERS[0]);h.assertTrue(inside(drawer(f,DrownedTown.PAPERS[0]),DrownedTownRegistry.wetEssay(0))==0,"and does not come back wet");
+        next.getInventory().setItem(4,new ItemStack(DrownedTownRegistry.dryEssay(2)));
+        h.startSequence().thenWaitUntil(()->h.assertTrue((data.state(DrownedTown.ID).getInt("DryMask")&4)!=0,"a dried essay carried back into the town counts, whoever took it off the fire"))
+            .thenExecute(()->{
+                oven.setItem(0,ItemStack.EMPTY);DrownedTown.dried(data,1);h.assertTrue(data.state(DrownedTown.ID).getBoolean("BeatDone"),"all three essays are dry");
+                townAt(f,next,120,0,-30);DrownedTown.onArrive(next,LabyrinthPlace.DROWNED_TOWN);h.assertTrue(data.state(DrownedTown.ID).getInt("Visit")==2&&inside(drawer(f,DrownedTown.KEY_DESK),DrownedTownRegistry.CHURCH_KEY.get())==1,"the church key is in the school on the second visit");
+                townAt(f,next,.5,0,-30.5);takeAll(drawer(f,DrownedTown.KEY_DESK),DrownedTownRegistry.CHURCH_KEY.get());
+                open(f,next,DrownedTown.KEY_DESK);h.assertTrue(inside(drawer(f,DrownedTown.KEY_DESK),DrownedTownRegistry.CHURCH_KEY.get())==1,"a key lost before the church is open is in its desk again");
+                takeAll(drawer(f,DrownedTown.KEY_DESK),DrownedTownRegistry.CHURCH_KEY.get());
+                var lying=new net.minecraft.world.entity.item.ItemEntity(f.level,f.base.getX()+.5,f.base.getY()+.2,f.base.getZ()-28.5,new ItemStack(DrownedTownRegistry.CHURCH_KEY.get()));f.level.addFreshEntity(lying);
+                open(f,next,DrownedTown.KEY_DESK);h.assertTrue(inside(drawer(f,DrownedTown.KEY_DESK),DrownedTownRegistry.CHURCH_KEY.get())==0,"not while it lies in the street");
+                lying.discard();var s=data.state(DrownedTown.ID);s.putBoolean("ChurchUnlocked",true);data.setState(DrownedTown.ID,s);
+                open(f,next,DrownedTown.KEY_DESK);h.assertTrue(inside(drawer(f,DrownedTown.KEY_DESK),DrownedTownRegistry.CHURCH_KEY.get())==0,"nor once the church stands open: it was the one key");
+            }).thenSucceed();
+    }
+
+    /** 0.4.826: a reader who comes after the roof was opened finds the ending where it happened, with an ordinary click on the open hatch. */
+    @GameTest(template="empty",batch="drowned_latecomer0826",timeoutTicks=2400)
+    public static void theOpenHatchTellsALatecomerWhatHappened(GameTestHelper h){
+        var server=h.getLevel().getServer();latecomer=new Fixture(server,new BlockPos(7600,80,7600));var f=latecomer;var data=LabyrinthData.get(server);
+        var s=data.state(DrownedTown.ID);s.putInt("Visit",2);s.putInt("DryMask",7);s.putBoolean("ChurchUnlocked",true);s.putBoolean("RoofOpened",true);s.putBoolean("BeatDone",true);data.setState(DrownedTown.ID,s);data.setCompleted(DrownedTown.ID,true);
+        var p=townReader(h,f,"town_late",lateReaders);
+        h.assertTrue(!WitnessAccount.has(data,p.getUUID(),WitnessAccount.Story.DROWNED_TOWN),"coming in gives nothing");
+        townAt(f,p,30.5,-5,-106.5);h.assertTrue(!p.isShiftKeyDown(),"upright");click(p,f.base.offset(DrownedTown.ROOF_HATCH));
+        h.assertTrue(WitnessAccount.has(data,p.getUUID(),WitnessAccount.Story.DROWNED_TOWN)&&WitnessAccount.record(data,p.getUUID()).getCompound("Stories").getString(DrownedTown.ID).equals("aftermath"),"the open hatch is the drowned town's aftermath: "+WitnessAccount.record(data,p.getUUID()));
+        h.succeed();
+    }
+
     private static ServerPlayer huntPlayer; private static LakeWitchEntity huntWitch; private static CompoundTag beforeHunt;
     private static BlockPos huntTicket;
     @AfterBatch(batch="drowned_hunt") public static void cleanHunt(ServerLevel level){

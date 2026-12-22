@@ -66,6 +66,31 @@ public final class DeadAirTests {
     }
     @AfterBatch(batch="dead_air_tube") public static void tubeDone(ServerLevel l){close();}
 
+    /** 0.4.826: the chest gave its one tube once, and a reader who lost it before it was fitted could not go on. */
+    @GameTest(template="empty",batch="dead_air_lost0826",timeoutTicks=400)
+    public static void aLostTubeIsInTheChestAgain(GameTestHelper h){
+        var f=fixture(h);var p=f.player("dead_air_lost",P);hold(f);
+        f.click(p,P,DeadAirSet.CHEST);h.assertTrue(count(p,DeadAirRegistry.TUBE.get())==1,"the chest has the tube");
+        f.click(p,P,DeadAirSet.CHEST);h.assertTrue(count(p,DeadAirRegistry.TUBE.get())==1,"and not another while they have it");
+        p.getInventory().clearContent();f.click(p,P,DeadAirSet.CHEST);h.assertTrue(count(p,DeadAirRegistry.TUBE.get())==1,"lost before it was fitted, it is in the chest again");
+        hold(p,DeadAirRegistry.TUBE.get());f.click(p,P,DeadAirSet.RECEIVER);h.assertTrue(f.own(p,P).getBoolean("Fitted206")&&count(p,DeadAirRegistry.TUBE.get())==0,"it is fitted");
+        f.click(p,P,DeadAirSet.CHEST);h.assertTrue(count(p,DeadAirRegistry.TUBE.get())==0,"and the chest is empty from then on");
+        h.succeed();
+    }
+    @AfterBatch(batch="dead_air_lost0826") public static void lostDone(ServerLevel l){close();}
+
+    /** 0.4.826: the set runs one visit at a time, the first reader's. One who comes in behind them on another visit is told so. */
+    @GameTest(template="empty",batch="dead_air_theirs0826",timeoutTicks=400)
+    public static void aFriendOnAnotherVisitIsToldWhoseShowItIs(GameTestHelper h){
+        var f=fixture(h);var first=f.player("dead_air_first",P);hold(f);var same=f.player("dead_air_same",P);
+        h.assertTrue(NativeTestPlayers.messages(first).stream().noneMatch(m->m.contains("their"))&&NativeTestPlayers.messages(same).stream().noneMatch(m->m.contains("their")),"readers on the same visit are told nothing");
+        var late=NativeTestPlayers.survival(h,"dead_air_late");f.players.add(late);visit(f,late,1,true);
+        h.assertTrue(f.own(late,P).getInt("Visit")==2&&set(f).getInt("RunVisit")==1,"their second visit, in the first reader's first");
+        h.assertTrue(NativeTestPlayers.messages(late).stream().anyMatch(m->m.contains("their")),"a reader on another visit is told whose show it is");
+        h.succeed();
+    }
+    @AfterBatch(batch="dead_air_theirs0826") public static void theirsDone(ServerLevel l){close();}
+
     @GameTest(template="empty",batch="dead_air_touch",timeoutTicks=2400)
     public static void theTallOnesTouchPutsTheReaderOut(GameTestHelper h){
         var f=fixture(h);var p=f.player("dead_air_touch",P);var b=f.base(P);

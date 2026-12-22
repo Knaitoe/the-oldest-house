@@ -15,10 +15,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
@@ -51,7 +53,6 @@ public final class DrownedTown {
     public static final BlockPos CHURCH_DOOR = ProofrockTown.CHURCH_DOOR, ROOF_HATCH = ProofrockTown.ROOF_HATCH;
     private static final String BODY = "the_oldest_house_indian_lake_body";
     public static final String SHORE_BODY="the_oldest_house_lake_shore_body", TOWN_CANOE="the_oldest_house_town_canoe";
-    private static final Map<UUID, BlockPos> OPEN_FURNACES = new HashMap<>();
     private static long nextHymn;
     private DrownedTown() {}
 
@@ -74,7 +75,8 @@ public final class DrownedTown {
     private static void stock(MinecraftServer server, ServerLevel level, BlockPos base) {
         LabyrinthData data = LabyrinthData.get(server);
         CompoundTag state = data.state(ID);
-        // First construction stocks finite native inventories. Ordinary arrivals and later rebuilds never refill them.
+        // First construction stocks finite native inventories. Arrivals and later rebuilds never refill them; what the town still cannot
+        // do without comes back by itself once it is nowhere there (restock).
         if(!state.getBoolean("Built")&&!state.getBoolean("PaperStocked")&&!state.contains("Visit"))state.putBoolean("FreshCast0493",true);
         if (!state.getBoolean("PaperStocked")) {
             for (int i = 0; i < PAPERS.length; i++) if (level.getBlockEntity(base.offset(PAPERS[i])) instanceof Container desk) {
@@ -140,11 +142,9 @@ public final class DrownedTown {
             // The principal's own desk takes the key; a missing desk is set back first, never refilled once given.
             BlockPos at = base.offset(KEY_DESK);
             if (!(level.getBlockEntity(at) instanceof Container)) level.setBlock(at, SchoolDeskBlock.facing(net.minecraft.core.Direction.SOUTH), LabyrinthBuilder.flags());
-            if (level.getBlockEntity(at) instanceof Container desk) {
-                int slot = 0; while (slot < desk.getContainerSize() && !desk.getItem(slot).isEmpty()) slot++;
+            if (level.getBlockEntity(at) instanceof Container) {
                 // A drawer a reader has filled keeps everything in it; the key is left on top.
-                if (slot < desk.getContainerSize()) { desk.setItem(slot, new ItemStack(DrownedTownRegistry.CHURCH_KEY.get())); desk.setChanged(); }
-                else net.minecraft.world.Containers.dropItemStack(level, at.getX() + .5, at.getY() + 1, at.getZ() + .5, new ItemStack(DrownedTownRegistry.CHURCH_KEY.get()));
+                StoryThings.putBack(level, at, new ItemStack(DrownedTownRegistry.CHURCH_KEY.get()));
                 state.putBoolean("KeyPlaced", true); data.setState(ID, state);
             }
         }
@@ -152,6 +152,25 @@ public final class DrownedTown {
         setRoof(level, base, state.getBoolean("RoofOpened"));
         ensureBodies(level, base, data);
         stageShore(level,base,data);
+    }
+
+    /**
+     * 0.4.826: an essay, the church key and the coal were each in the town once, and nobody can bring any of them. What the town still
+     * waits for and nobody there has, in a pack, a drawer, a furnace or on the ground, is where it was found as the drawer is opened.
+     */
+    private static void restock(ServerPlayer player, BlockPos base, BlockPos at) {
+        ServerLevel level = player.serverLevel(); CompoundTag state = LabyrinthData.get(player.server).state(ID); AABB town = bounds(base);
+        if (!(level.getBlockEntity(at) instanceof Container)) return;
+        for (int i = 0; i < PAPERS.length; i++) {
+            Item wet = DrownedTownRegistry.wetEssay(i), dry = DrownedTownRegistry.dryEssay(i);
+            if (at.equals(base.offset(PAPERS[i])) && (state.getInt("DryMask") & 1 << i) == 0 && !StoryThings.there(level, town, s -> s.is(wet) || s.is(dry)))
+                StoryThings.putBack(level, at, new ItemStack(wet));
+        }
+        if (at.equals(base.offset(KEY_DESK)) && state.getBoolean("KeyPlaced") && !state.getBoolean("ChurchUnlocked")
+                && !StoryThings.there(level, town, s -> s.is(DrownedTownRegistry.CHURCH_KEY.get())))
+            StoryThings.putBack(level, at, new ItemStack(DrownedTownRegistry.CHURCH_KEY.get()));
+        if (at.equals(base.offset(SUPPLIES)) && state.getInt("DryMask") != 7 && !StoryThings.there(level, town, s -> s.is(ItemTags.COALS)))
+            StoryThings.putBack(level, at, new ItemStack(Items.COAL, 4));
     }
 
     public static boolean dried(LabyrinthData data, int essay) {
@@ -173,12 +192,9 @@ public final class DrownedTown {
                 player.displayClientMessage(Component.literal("The last page dries. The school essay says to leave, and return."), false);
         }
     }
+    /** 0.4.826: an essay is dry whichever furnace dried it: one carried home and dried there used to count for nothing, and it was the only one. */
     public static void onSmelted(PlayerEvent.ItemSmeltedEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !player.level().dimension().equals(HouseDimensions.OUTSIDE)) return;
-        BlockPos base = base(player.server), opened = OPEN_FURNACES.get(player.getUUID());
-        if (base != null && opened != null && opened.equals(base.offset(FURNACE)) && contains(base, player.position())
-                && player.containerMenu instanceof net.minecraft.world.inventory.FurnaceMenu)
-            recordDrying(player.server, essayIndex(event.getSmelting()));
+        if (event.getEntity() instanceof ServerPlayer player && base(player.server) != null) recordDrying(player.server, essayIndex(event.getSmelting()));
     }
 
     /** The key is never consumed, and there is no native redstone shortcut into the authored gate. */
@@ -225,7 +241,7 @@ public final class DrownedTown {
                 || !player.level().dimension().equals(HouseDimensions.OUTSIDE)) return;
         BlockPos base = base(player.server); if (base == null || !contains(base, player.position())) return;
         BlockPos at = event.getPos();
-        if (at.equals(base.offset(FURNACE))) { OPEN_FURNACES.put(player.getUUID(), at.immutable()); return; }
+        restock(player, base, at);
         if (at.equals(base.offset(CHURCH_DOOR)) || at.equals(base.offset(CHURCH_DOOR).above())) {
             if (!unlockChurch(player, at)) {
                 // Say what actually holds the door: the school's essays come before the key does.
@@ -239,6 +255,8 @@ public final class DrownedTown {
         } else if (at.equals(base.offset(ROOF_HATCH))) {
             boolean wasOpen = LabyrinthData.get(player.server).state(ID).getBoolean("RoofOpened");
             if (!openRoof(player, at) && !wasOpen) player.displayClientMessage(Component.literal("The hymn presses against the roof. The church door is still sealed."), true);
+            // 0.4.826: whoever comes after it was opened examines it, as they are told to on arriving; nothing answered them here before.
+            else if (wasOpen) WitnessAccount.resolve(player, WitnessAccount.Story.DROWNED_TOWN, "aftermath");
             event.setCanceled(true); event.setCancellationResult(InteractionResult.SUCCESS);
         }
     }
@@ -324,6 +342,11 @@ public final class DrownedTown {
         if (server.getTickCount() % 20 == 0) {keepLoaded(level, base);ensureBodies(level,base,data);if(data.state(ID).getInt("Visit")<=1)for(var p:visitors(level,base))noteFirstVisit(data,p);}
         ensureWitch(level, base, data);
         if (level.getBlockEntity(base.offset(FURNACE)) instanceof FurnaceBlockEntity furnace) recordDrying(server, essayIndex(furnace.getItem(2)));
+        // Dried somewhere else by somebody else, an essay still counts once it is brought back.
+        if (data.state(ID).getInt("DryMask") != 7) for (var reader : visitors(level, base)) for (int i = 0; i < 3; i++) {
+            Item dry = DrownedTownRegistry.dryEssay(i);
+            if (StoryThings.carries(reader, s -> s.is(dry))) recordDrying(server, i);
+        }
         if (level.getGameTime() >= nextHymn) {
             boolean open = data.state(ID).getBoolean("RoofOpened");
             nextHymn = level.getGameTime() + (open ? 160 : 200);
@@ -345,5 +368,5 @@ public final class DrownedTown {
                 + "/3; church " + (state.getBoolean("ChurchUnlocked") ? "unlocked" : "locked")
                 + "; roof " + (state.getBoolean("RoofOpened") ? "open; hymn escaped" : "closed") + "; finished " + data.isCompleted(ID) + ".");
     }
-    public static void clearAll() { OPEN_FURNACES.clear(); nextHymn = 0; }
+    public static void clearAll() { nextHymn = 0; }
 }

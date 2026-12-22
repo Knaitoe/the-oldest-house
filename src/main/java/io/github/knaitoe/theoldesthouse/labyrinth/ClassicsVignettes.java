@@ -21,6 +21,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import net.neoforged.bus.api.*;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -127,7 +128,7 @@ public final class ClassicsVignettes {
     private static boolean seanceEvidence(LabyrinthData data,CompoundTag own,int k){return own.getBoolean("SeanceFinished")||(world(data,k).getBoolean("SittingEnded")&&own.getInt("Exposure")>=100&&own.getBoolean("Read_Grace")&&own.getBoolean("Read_Sitting"));}
     @SubscribeEvent(priority=EventPriority.HIGHEST) public static void click(PlayerInteractEvent.RightClickBlock event){
         if(!(event.getEntity() instanceof ServerPlayer p)||event.getHand()!=InteractionHand.MAIN_HAND)return;var place=current(p);if(place==null||p.distanceToSqr(event.getPos().getCenter())>36)return;var b=base(p,place);var rel=event.getPos().subtract(b);boolean handled=false;
-        if(place==LabyrinthPlace.WALLPAPER_NURSERY){int index=ClassicsRooms.PANELS.indexOf(rel);var panel=p.serverLevel().getBlockState(event.getPos());if(index>=0&&panel.is(ClassicsRegistry.WALLPAPER.get())){if(p.getMainHandItem().getItem() instanceof AxeItem){peel(p,index);handled=true;}else if(panel.getValue(WallpaperPanelBlock.PEELED)){readPanel(p,index);handled=true;}}}
+        if(place==LabyrinthPlace.WALLPAPER_NURSERY){int index=ClassicsRooms.PANELS.indexOf(rel);var panel=p.serverLevel().getBlockState(event.getPos());if(index>=0&&panel.is(ClassicsRegistry.WALLPAPER.get())){if(p.getMainHandItem().getItem() instanceof AxeItem){peel(p,index);handled=true;}else if(panel.getValue(WallpaperPanelBlock.PEELED)){readPanel(p,index);handled=true;}else{worry(p,index,event.getPos());handled=true;}}}
         else if(rel.equals(ClassicsRooms.GRACE)){open(p,place,"Grace",ClassicsTexts.grace(),false);handled=true;}
         else if(rel.equals(ClassicsRooms.SITTING)){open(p,place,"Sitting",ClassicsTexts.medium(),false);handled=true;}
         else if(rel.equals(ClassicsRooms.ALBUM)){open(p,place,"Album",ClassicsTexts.albumRead(),true);handled=true;}
@@ -140,10 +141,29 @@ public final class ClassicsVignettes {
     @SubscribeEvent(priority=EventPriority.HIGHEST) public static void strip(PlayerInteractEvent.LeftClickBlock event){if(!(event.getEntity() instanceof ServerPlayer p)||event.getAction()!=PlayerInteractEvent.LeftClickBlock.Action.START||!inside(p,LabyrinthPlace.WALLPAPER_NURSERY)||p.distanceToSqr(event.getPos().getCenter())>36)return;int index=ClassicsRooms.PANELS.indexOf(event.getPos().subtract(base(p,LabyrinthPlace.WALLPAPER_NURSERY)));if(index<0||!(p.getMainHandItem().getItem() instanceof AxeItem))return;event.setCanceled(true);peel(p,index);}
     public static boolean peel(ServerPlayer p,int index){
         if(!inside(p,LabyrinthPlace.WALLPAPER_NURSERY)||index<0||index>3)return false;var b=base(p,LabyrinthPlace.WALLPAPER_NURSERY);var at=b.offset(ClassicsRooms.PANELS.get(index));if(p.distanceToSqr(at.getCenter())>36||!(p.getMainHandItem().getItem() instanceof AxeItem))return false;
-        var data=LabyrinthData.get(p.server);var own=personal(data,p.getUUID());if((own.getInt("Seen")&(1<<index))==0||index>=own.getInt("NurseryLimit")){p.displayClientMessage(Component.literal("Only old paste under this seam."),true);return false;}
+        if(!behindIt(p,personal(LabyrinthData.get(p.server),p.getUUID()),index))return false;
         var state=p.serverLevel().getBlockState(at);if(!state.is(ClassicsRegistry.WALLPAPER.get()))return false;
-        if(!state.getValue(WallpaperPanelBlock.PEELED)){p.serverLevel().setBlock(at,state.setValue(WallpaperPanelBlock.PEELED,true),F);p.getMainHandItem().hurtAndBreak(1,p,EquipmentSlot.MAINHAND);p.serverLevel().playSound(null,at,SoundEvents.WOOL_BREAK,SoundSource.BLOCKS,.65F,.55F);}
+        if(!state.getValue(WallpaperPanelBlock.PEELED)){takeOff(p.serverLevel(),at,state);p.getMainHandItem().hurtAndBreak(1,p,EquipmentSlot.MAINHAND);}
         readPanel(p,index);return true;
+    }
+    /** Whether this reader has seen her behind the seam, on a visit that has got as far as it. */
+    private static boolean behindIt(ServerPlayer p,CompoundTag own,int index){
+        if((own.getInt("Seen")&(1<<index))!=0&&index<own.getInt("NurseryLimit"))return true;
+        p.displayClientMessage(Component.literal("Only old paste under this seam."),true);return false;
+    }
+    private static void takeOff(ServerLevel l,BlockPos at,BlockState state){l.setBlock(at,state.setValue(WallpaperPanelBlock.PEELED,true),F);l.playSound(null,at,SoundEvents.WOOL_BREAK,SoundSource.BLOCKS,.65F,.55F);}
+    /** What a seam says to a hand before it comes away. */
+    private static final List<String> WORRIED=List.of("The edge of the paper lifts under your nail.","A little more of it comes away. Somebody has written underneath.");
+    /**
+     * 0.4.826: only an axe took the paper off, nobody can bring one (the drawers at the hall take it), and nothing in the room held one or said
+     * so. Hands do it now: twice the seam lifts a little, the third time it comes away. An axe still does it at once.
+     */
+    private static void worry(ServerPlayer p,int index,BlockPos at){
+        var data=LabyrinthData.get(p.server);var own=personal(data,p.getUUID());if(!behindIt(p,own,index))return;
+        String key="Worried"+index;int lifted=own.getInt(key);var l=p.serverLevel();
+        if(lifted>=WORRIED.size()){own.remove(key);save(data,p.getUUID(),own);takeOff(l,at,l.getBlockState(at));readPanel(p,index);return;}
+        own.putInt(key,lifted+1);save(data,p.getUUID(),own);
+        l.playSound(null,at,SoundEvents.WOOL_BREAK,SoundSource.BLOCKS,.3F,1.3F);p.displayClientMessage(Component.literal(WORRIED.get(lifted)),true);
     }
     private static void readPanel(ServerPlayer p,int index){var data=LabyrinthData.get(p.server);var own=personal(data,p.getUUID());if(index>=own.getInt("NurseryLimit")||(own.getInt("Seen")&(1<<index))==0)return;own.putInt("Found",own.getInt("Found")|(1<<index));save(data,p.getUUID(),own);open(p,LabyrinthPlace.WALLPAPER_NURSERY,"Wallpaper"+index,ClassicsTexts.wallpaper(index),index==3);}
     private static void disturb(ServerPlayer p,int bit){if(!inside(p,LabyrinthPlace.SEANCE))return;var data=LabyrinthData.get(p.server);var own=personal(data,p.getUUID());var all=world(data,copy(p));if(all.getBoolean("SittingEnded"))return;int mask=own.getInt("Disturbances");if((mask&(1<<bit))!=0)return;own.putInt("Disturbances",mask|(1<<bit));save(data,p.getUUID(),own);

@@ -368,7 +368,7 @@ public final class ClosingHall {
     /** The hall empty and unwatched: open again, the children back at its end, the squeeze shut. */
     static void reset(ServerLevel l,BlockPos b,CompoundTag t){
         for(var who:CHILDREN){var a=find(l,t,who);if(a!=null)a.discard();}
-        ClosingHallSite.build(l,b);
+        ClosingHallSite.build(l,b);OnwardDoors.restore(l,b,PLACE);
         var fresh=new CompoundTag();fresh.putLong("Base",b.asLong());set(l.getServer(),fresh);
     }
     /** Carrying a child slows a reader to a crawl's pace. */

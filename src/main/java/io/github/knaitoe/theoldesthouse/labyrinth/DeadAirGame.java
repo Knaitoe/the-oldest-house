@@ -79,7 +79,9 @@ public final class DeadAirGame {
         var t=set(p.server);var others=group(p.server,b);others.remove(p);
         if(!t.getBoolean("Run")||others.isEmpty()||t.getLong("Base")!=b.asLong())t=start(p.serverLevel(),b,t,own.getInt("Visit"));
         set(p.server,t);send(p,t);
-        if(own.getInt("Visit")>=3&&!own.getBoolean("Studio206")){own.putBoolean("Studio206",true);cue(p,"The basement's side walls are down. It was always a set, standing in a black studio.");}
+        // 0.4.826: the set runs on the visit it was made ready for. A friend who comes in behind a reader on another visit is told whose it is.
+        if(t.getInt("RunVisit")!=own.getInt("Visit"))cue(p,"The others are already on the air. It is their show you have come in on.");
+        else if(own.getInt("Visit")>=3&&!own.getBoolean("Studio206")){own.putBoolean("Studio206",true);cue(p,"The basement's side walls are down. It was always a set, standing in a black studio.");}
     }
     /** The set made ready for a visit: the dial at static, the walls up or down, the curtain shut or open, the tall one put away. */
     static CompoundTag start(ServerLevel l,BlockPos b,CompoundTag old,int visit){
@@ -130,7 +132,8 @@ public final class DeadAirGame {
                 l.setBlock(b.offset(rel),s.setValue(DeadAirBlock.STAGE,1),F);deadAir(l,b,t);set(p.server,t);return true;}
             case BULKHEAD->{cue(p,s.getValue(DeadAirBlock.STAGE)==0?"The bulkhead's wheel will not turn while the set is on static.":"The bulkhead stands open.");return true;}
             case CHEST->{
-                if(own.getBoolean("GotTube206")){cue(p,"The chest is empty but for a smell of old greasepaint.");return true;}
+                // 0.4.826: until it is fitted, a tube that has been lost is in the chest again: nothing else completes the receiver.
+                if(own.getBoolean("Fitted206")||StoryThings.carries(p,held->held.is(DeadAirRegistry.TUBE.get()))){cue(p,"The chest is empty but for a smell of old greasepaint.");return true;}
                 own.putBoolean("GotTube206",true);l.setBlock(b.offset(rel),s.setValue(DeadAirBlock.STAGE,1),F);LiteraryVignettes.give(p,new ItemStack(DeadAirRegistry.TUBE.get()));
                 cue(p,"A brass amplifier tube, wrapped in a playbill.");return true;}
             case DISH->{

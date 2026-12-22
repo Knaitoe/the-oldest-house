@@ -1,6 +1,7 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
 import io.github.knaitoe.theoldesthouse.network.HousePackets;
 import java.util.*;
@@ -23,6 +24,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -58,6 +60,8 @@ public final class OwnLight {
     /** How fast it walks back; how near a torch it takes it down; how far back the reader must come to be following. */
     public static final double BACK=.13,TAKE=1.6,FOLLOWING=6;
     private static final Map<UUID,ArrayDeque<double[]>> TRAIL=new HashMap<>();
+    /** Halls a reader has just come into with nobody in them before: what earlier readers left burning goes out as soon as it can be reached. */
+    private static final Set<BlockPos> LEFT=new HashSet<>();
 
     static CompoundTag own(ServerPlayer p){return LiteraryVignettes.personal(LabyrinthData.get(p.server),p.getUUID(),PLACE);}
     static void save(ServerPlayer p,CompoundTag own){LiteraryVignettes.save(LabyrinthData.get(p.server),p.getUUID(),PLACE,own);}
@@ -74,10 +78,23 @@ public final class OwnLight {
     static boolean hasDouble(ServerPlayer p){return LiteraryVignettes.shared(LabyrinthData.get(p.server),PLACE).hasUUID("Double_"+p.getUUID());}
 
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
-        TRAIL.remove(p.getUUID());drop(p);
+        TRAIL.remove(p.getUUID());drop(p);if(alone(p,b))LEFT.add(b.immutable());
         if(own.getBoolean("Ready")&&!own.getBoolean("Completed")){cue(p,"At the end, past the fork, the stub of a torch burnt down to nothing.");return;}
         own.remove("Run213");own.remove("Torches213");own.remove("Turned213");own.remove("Followed213");own.remove("TurnZ213");own.putInt("Placed213",0);own.remove("Taken213");
         cue(p,"The hall forks into two, side by side, with a wall between. It is very dark down both.");
+    }
+
+    private static boolean alone(ServerPlayer p,BlockPos b){for(var q:p.server.getPlayerList().getPlayers())if(q!=p&&LiteraryVignettes.participant(q)&&inside(q)&&b.equals(base(q)))return false;return true;}
+    /**
+     * 0.4.826: the hall is dark for whoever comes into it. Torches of readers who turned back, and those set in the far wall, burned on for
+     * everybody after; the wall has sixteen places, and once they were taken nobody was given back a torch of their own again. A reader who
+     * comes back before they have read to the end finds their own in it as before.
+     */
+    private static void dark(ServerLevel l,BlockPos b,List<ServerPlayer> here){
+        var theirs=new HashSet<BlockPos>();for(var q:here){var own=own(q);for(var key:new String[]{"Torches213","Mirrored213"})for(var t:own.getList(key,Tag.TAG_LONG))theirs.add(BlockPos.of(((LongTag)t).getAsLong()));}
+        for(var at:BlockPos.betweenClosed(b.offset(-OwnLightSite.SIDE,0,OwnLightSite.END_FAR),b.offset(OwnLightSite.SIDE,OwnLightSite.HIGH-1,0)))
+            if(lights(l.getBlockState(at))&&!theirs.contains(at.subtract(b)))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
+        for(var q:here){var own=own(q);if(own.getBoolean("Ready")&&!own.getBoolean("Completed"))OwnLightSite.setBack(l,b,own.getInt("SetBack213"));}
     }
 
     public static boolean click(ServerPlayer p,BlockPos b,BlockPos rel,CompoundTag own){
@@ -99,6 +116,11 @@ public final class OwnLight {
     // ------------------------------------------------------------------------------------------------ the double
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         var s=e.getServer();
+        if(!LEFT.isEmpty())for(var b:List.copyOf(LEFT)){
+            var here=s.getPlayerList().getPlayers().stream().filter(p->LiteraryVignettes.participant(p)&&inside(p)&&b.equals(base(p))).toList();
+            var l=here.isEmpty()?null:here.get(0).serverLevel();if(l!=null&&!Chunks.all(l,new AABB(b).expandTowards(0,0,OwnLightSite.DOOR_Z).inflate(OwnLightSite.SIDE,0,0)))continue;
+            if(l!=null)dark(l,b,here);LEFT.remove(b);
+        }
         for(var p:s.getPlayerList().getPlayers()){
             if(!LiteraryVignettes.participant(p)||!inside(p)||!p.isAlive()){if(TRAIL.containsKey(p.getUUID())&&!inside(p)){TRAIL.remove(p.getUUID());drop(p);}continue;}
             var b=base(p);if(b==null)continue;var own=own(p);if(own.getBoolean("Ready"))continue;
@@ -175,9 +197,12 @@ public final class OwnLight {
         // whatever it had not yet taken down is taken now, and set back here
         for(String key:new String[]{"Torches213","Mirrored213"}){for(var t:own.getList(key,Tag.TAG_LONG)){var cell=b.offset(BlockPos.of(((LongTag)t).getAsLong()));if(lights(l.getBlockState(cell)))l.setBlock(cell,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);}own.remove(key);}
         drop(p);
-        int n=OwnLightSite.setBack(l,b,own.getInt("Placed213"));own.putInt("SetBack213",n);
+        // 0.4.826: with a friend's torches there already and no room for all of theirs beside them, the wall holds only their own.
+        int placed=own.getInt("Placed213"),free=0;for(var at:OwnLightSite.wall())if(l.getBlockState(b.offset(at)).isAir())free++;
+        if(free<Math.min(placed,OwnLightSite.wall().size()))for(var at:OwnLightSite.wall())if(lights(l.getBlockState(b.offset(at))))l.setBlock(b.offset(at),Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL);
+        int n=OwnLightSite.setBack(l,b,placed);own.putInt("SetBack213",n);
         home(own,"Not yet.");LiteraryVignettes.ready(p,PLACE,own,"let_it_take_them");save(p,own);
-        cue(p,n==0?"In the far room, nothing. You brought no light of your own, and nothing has been set back.":"In the far wall, your torches, every one, burning in the order you set them down.");
+        cue(p,placed==0?"In the far room, nothing. You brought no light of your own, and nothing has been set back.":"In the far wall, your torches, every one, burning in the order you set them down.");
     }
     static void home(CompoundTag own,String note){own.putString("Note213",note);own.putBoolean("Home213",true);OwnLightLate.begin(own);}
 
@@ -228,5 +253,5 @@ public final class OwnLight {
     public static boolean allowsPlacing(ServerPlayer p,BlockPos pos,BlockState placed){if(!inside(p)||!lights(placed))return false;var b=base(p);return b!=null&&OwnLightSite.inside(Vec3.atCenterOf(pos.subtract(b)));}
     public static boolean locked(ServerPlayer p){return false;}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){TRAIL.remove(e.getEntity().getUUID());}
-    public static void clearAll(){TRAIL.clear();}
+    public static void clearAll(){TRAIL.clear();LEFT.clear();}
 }

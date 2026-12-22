@@ -172,18 +172,21 @@ public final class Storeroom {
             if(!t.contains("Base"))return;
             int empty=t.getInt("Empty")+1;t.putInt("Empty",empty);if(empty<100){set(s,t);return;}
             var l=s.getLevel(NovelRooms.dimension(PLACE));var rb=BlockPos.of(t.getLong("Base"));
-            if(l!=null&&Chunks.here(l,rb)&&(looks(t)>0||t.getBoolean("Run")))StoreroomSite.build(l,rb);
+            // 0.4.826: and its way on with it, which had been put in after the hall was carved and went under the ash with the rest.
+            if(l!=null&&Chunks.here(l,rb)&&used(t)){StoreroomSite.build(l,rb);OnwardDoors.restore(l,rb,PLACE);}
             set(s,new CompoundTag());return;
         }
         var l=group.get(0).serverLevel();t.putInt("Empty",0);t.putLong("Base",b.asLong());
         spring(l,b,t,group);
         var inStore=new ArrayList<ServerPlayer>();for(var q:group)if(StoreroomSite.inStore(rel(q,b)))inStore.add(q);
+        if(again(l,b,t,group,inStore)){set(s,t);return;}
         if(!t.getBoolean("Run")){
             if(!inStore.isEmpty()&&!StoreroomSite.open(l,b)){t.putBoolean("Run",true);t.putInt("Dread",0);
                 var present=new net.minecraft.nbt.ListTag();for(var q:inStore){present.add(net.minecraft.nbt.StringTag.valueOf(q.getStringUUID()));cue(q,"The door bangs shut behind you on its spring. Something is pinned beside it. You'd have to turn round to read it.");}
                 t.put("Present",present);}
             set(s,t);return;
         }
+        for(var q:inStore)if(!present(t,q.getUUID())){var present=t.getList("Present",8);present.add(net.minecraft.nbt.StringTag.valueOf(q.getStringUUID()));t.put("Present",present);}
         if(t.getInt("Dark")>0){int d=t.getInt("Dark")-1;t.putInt("Dark",d);if(d==0)StoreroomSite.bulb(l,b,1);}
         boolean anyFacing=false,anyBack=false;
         for(var q:inStore){var own=own(q);double f=facing(q,b);boolean facing=f>.6;var id=q.getUUID();
@@ -201,6 +204,23 @@ public final class Storeroom {
         pinch(l,b,t,inStore,tick);
         for(var q:group)backOut(l,b,t,q);
         set(s,t);
+    }
+    private static boolean used(CompoundTag t){return looks(t)>0||t.getBoolean("Run");}
+    /** Whether this reader has been in the store since it last began. */
+    private static boolean present(CompoundTag t,UUID id){for(var e:t.getList("Present",8))if(e.getAsString().equals(id.toString()))return true;return false;}
+    /** How long a used store stands empty before it is put back for whoever is still in the hall. */
+    public static final int AGAIN=100;
+    /**
+     * 0.4.826: the store is put back for a reader who waits in the hall while the shelves meet on a friend, or while a friend backs out with
+     * everything. They used to find it as the friend had left it, a wall of shelves behind the door, until everybody had gone. It stays as
+     * it is for as long as a reader who has been in it, and is neither done nor crushed, is still there on the hall's side of the door.
+     */
+    private static boolean again(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,List<ServerPlayer> inStore){
+        boolean theirs=!inStore.isEmpty();if(!theirs&&looks(t)<3)for(var q:group)if(present(t,q.getUUID())&&!own(q).getBoolean("Ready"))theirs=true;
+        if(theirs||!used(t)){t.remove("Left");return false;}
+        int left=t.getInt("Left")+1;if(left<AGAIN){t.putInt("Left",left);return false;}
+        StoreroomSite.store(l,b);for(var key:List.copyOf(t.getAllKeys()))if(!key.equals("Base"))t.remove(key);
+        return true;
     }
     /** The door swings shut on its spring a moment after nobody is in it, and bangs. */
     static void spring(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group){

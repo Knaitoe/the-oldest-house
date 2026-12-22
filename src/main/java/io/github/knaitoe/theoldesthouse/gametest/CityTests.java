@@ -211,6 +211,25 @@ public final class CityTests {
             .thenSucceed();
     }
 
+    /** 0.4.826: a reader who came out beside a friend and goes straight back down, every carving read, waits on the shore and it comes for them. */
+    @GameTest(template="empty",batch="city_again0826",timeoutTicks=5000)
+    public static void itComesAgainForWhoeverGoesStraightBackDown(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);ServerPlayer[] r=new ServerPlayer[1];
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the camp and the city are resident"))
+            .thenExecute(()->{r[0]=f.player("city_again",P);murals(f,r[0],12);f.at(r[0],P,-1.5,CitySite.FLOOR,-178.5);})
+            .thenWaitUntil(()->h.assertTrue(BlackCity.state(b)==BlackCity.PIPING,"something pipes over the water"))
+            .thenExecute(()->BlackCity.skipPiping(b))
+            .thenWaitUntil(()->h.assertTrue(BlackCity.state(b)==BlackCity.CHASE&&mass(f,0),"and comes"))
+            .thenExecute(()->f.at(r[0],P,.5,0,-112.5))
+            .thenWaitUntil(()->h.assertTrue(BlackCity.state(b)==BlackCity.RECEDE,"out ahead of it, and it goes back down"))
+            .thenExecute(()->f.at(r[0],P,-1.5,CitySite.FLOOR,-178.5))
+            .thenWaitUntil(()->h.assertTrue(BlackCity.state(b)==BlackCity.PIPING,"on the shore again, it comes again: state "+BlackCity.state(b)))
+            .thenExecute(()->BlackCity.resetNow(l,b))
+            .thenSucceed();
+    }
+    @net.minecraft.gametest.framework.AfterBatch(batch="city_again0826") public static void cityAgainDone(net.minecraft.server.level.ServerLevel l){close();}
+
     @GameTest(template="empty",batch="city_look",timeoutTicks=4000)
     public static void theLookBackFromThePassAndEachReadersOwnAccount(GameTestHelper h){
         var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);

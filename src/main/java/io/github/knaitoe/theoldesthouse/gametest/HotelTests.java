@@ -181,6 +181,22 @@ public final class HotelTests {
             h.succeed();
         });
     }
+    private static Fixture lostKey;
+    @AfterBatch(batch="hotel_key0826") public static void lostKeyDone(ServerLevel l){if(lostKey!=null){lostKey.close();lostKey=null;}}
+    /** 0.4.826: the master key was given once, while the line that it was found was said every time. */
+    @GameTest(template="empty",batch="hotel_key0826",timeoutTicks=200)
+    public static void theMasterKeyIsWarmUnderTheSnowAgainWhenItIsLost(GameTestHelper h){
+        lostKey=new Fixture(h,54100,true);var f=lostKey;var p=f.player("hotel_key");var at=f.gb.offset(HotelRooms.KEY.below());
+        p.teleportTo(f.outside,at.getX()+.5,at.getY()+1,at.getZ()+2.5,180,0);p.hasChangedDimension();
+        java.util.function.Supplier<List<String>> dig=()->{NativeTestPlayers.messages(p);NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(p,InteractionHand.MAIN_HAND,at,new BlockHitResult(at.getCenter(),Direction.UP,at,false)));return NativeTestPlayers.messages(p);};
+        java.util.function.IntSupplier keys=()->p.getInventory().countItem(HotelRegistry.MASTER_KEY.get());
+        var said=dig.get();h.assertTrue(keys.getAsInt()==1&&said.stream().anyMatch(m->m.contains("warm under the snow")),"the key is under the snow: "+said);var original=p.getInventory().getItem(p.getInventory().findSlotMatchingItem(p.getInventory().items.stream().filter(s->s.is(HotelRegistry.MASTER_KEY.get())).findFirst().orElseThrow())).copy();
+        said=dig.get();h.assertTrue(keys.getAsInt()==1&&said.stream().noneMatch(m->m.contains("warm under the snow")),"with it in the pack there is no second, and nobody says there was: "+said);
+        p.getInventory().clearContent();said=dig.get();
+        h.assertTrue(keys.getAsInt()==1&&said.stream().anyMatch(m->m.contains("warm under the snow")),"lost, it is under the snow again: "+keys.getAsInt()+" "+said);
+        h.assertTrue(p.getInventory().items.stream().anyMatch(s->ItemStack.isSameItemSameComponents(s,original)),"the same key, this guest's own");
+        h.succeed();
+    }
     @GameTest(template="empty",batch="hotel_plant",timeoutTicks=100)
     public static void boilerStartsOnDiscoveryBlowsOnceAndRestartsOnlyItsHotel(GameTestHelper h){plant=new Fixture(h,49000,true);var f=plant;var p=f.player("hotel_engineer");h.assertTrue(!HotelVignette.world(f.data()).getBoolean("PlantFound"),"the empty hotel has no running boiler");f.at(p,3.5,-4,-62.5);
         h.runAfterDelay(5,()->{var world=HotelVignette.world(f.data());h.assertTrue(world.getBoolean("PlantFound"),"physical discovery starts the gauge");long start=world.getLong("VentedAt");h.assertTrue(HotelVignette.pressure(world,start+48000)==2,"pressure advances by actual in-game days");var bed=f.l.getBlockState(f.b.offset(HotelRooms.BED));var roomClock=SceneClock.time(0,1,12345);HotelVignette.plantTick(f.l,f.b,start+72000);HotelVignette.plantTick(f.l,f.b,start+80000);h.assertTrue(HotelVignette.world(f.data()).getBoolean("Cold")&&HotelVignette.world(f.data()).getInt("Blasts")==1,"neglect blows once and remains cold");h.assertTrue(!f.l.getBlockState(f.b.offset(HotelRooms.FIRE)).getValue(CampfireBlock.LIT)&&f.l.getBlockState(f.b.offset(HotelRooms.BED)).equals(bed)&&SceneClock.time(0,1,12345)==roomClock,"the dining fire goes out without breaking the bed or changing world time");f.at(p,HotelRooms.BED.getX()+.5,6,HotelRooms.BED.getZ()-.5);h.assertTrue(!HotelVignette.rest(p),"cold 217 refuses the real rest");f.at(p,5.5,-4,-63.5);HotelVignette.maintain(p,true);h.assertTrue(!HotelVignette.world(f.data()).getBoolean("Cold")&&f.l.getBlockState(f.b.offset(HotelRooms.FIRE)).getValue(CampfireBlock.LIT),"the physical restart switch restores only the hotel plant");f.at(p,HotelRooms.BED.getX()+.5,6,HotelRooms.BED.getZ()-.5);h.assertTrue(HotelVignette.rest(p),"restart restores the hotel's made bed");h.succeed();});

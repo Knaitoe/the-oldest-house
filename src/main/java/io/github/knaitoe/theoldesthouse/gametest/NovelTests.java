@@ -119,6 +119,39 @@ public final class NovelTests {
             h.assertTrue(menu.clickMenuButton(p,102)&&WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.ZAMPANO),"the native final page records a personal understanding");
             h.assertTrue(!WitnessAccount.has(f.data(),peer.getUUID(),WitnessAccount.Story.ZAMPANO)&&p.getInventory().countItem(NovelRegistry.COLLAR.get())==1,"the collar is finite and a peer borrows no evidence");
             f.reload();f.click(p,NovelRooms.ARCHIVE_DESK);h.assertTrue(!((NovelVignettes.NovelBookMenu)p.containerMenu).clickMenuButton(p,3),"native save retains finite paper");});}
+    private static Fixture matted;
+    @AfterBatch(batch="novel_mat0826") public static void matDone(ServerLevel l){if(matted!=null){matted.close();matted=null;}}
+    private static ServerPlayer courtyardReader(GameTestHelper h,Fixture f,String name){var p=NativeTestPlayers.survival(h,name);p.teleportTo(f.l,f.b.getX()+.5,f.b.getY(),f.b.getZ()-3.5,180,0);p.hasChangedDimension();f.players.add(p);NovelVignettes.onArrive(p,f.place);return p;}
+    /** 0.4.826: how many archive keys there are, in the readers' packs and on the courtyard's ground. */
+    private static int archiveKeys(Fixture f){int n=0;for(var p:f.players)n+=p.getInventory().countItem(NovelRegistry.ARCHIVE_KEY.get());
+        for(var e:f.l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,IndianLakeRooms.bounds(f.b,f.place),e->e.getItem().is(NovelRegistry.ARCHIVE_KEY.get())))n+=e.getItem().getCount();return n;}
+    private static void carryKeysAway(Fixture f){for(var p:f.players)p.getInventory().clearOrCountMatchingItems(s->s.is(NovelRegistry.ARCHIVE_KEY.get()),-1,p.inventoryMenu.getCraftSlots());
+        f.l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,IndianLakeRooms.bounds(f.b,f.place),e->e.getItem().is(NovelRegistry.ARCHIVE_KEY.get())).forEach(Entity::discard);}
+    /**
+     * 0.4.826: the one cat on the archive's key could be killed, and the one key it gave could be carried off for good: either shut the
+     * archive for every reader there would ever be. The cat cannot be hurt while it sits there, and once it is gone from the mat the mat
+     * has a key for whoever looks, as long as the archive is shut and nobody there has one.
+     */
+    @GameTest(template="empty",batch="novel_mat0826",timeoutTicks=2400) public static void theLastCatIsSafeOnTheMatAndTheMatKeepsAKey(GameTestHelper h){
+        matted=new Fixture(h,42500,LabyrinthPlace.ZAMPANO_COURTYARD);var f=matted;var p=courtyardReader(h,f,"mat_reader");var peer=courtyardReader(h,f,"mat_peer");
+        java.util.function.Supplier<List<Cat>> last=()->f.l.getEntitiesOfClass(Cat.class,IndianLakeRooms.bounds(f.b,f.place),c->c.getPersistentData().getInt(NovelVignettes.CAT)==5&&c.isAlive());
+        h.startSequence().thenWaitUntil(()->h.assertTrue(!last.get().isEmpty(),"the last cat is on the mat")).thenExecute(()->{var cat=last.get().get(0);
+            f.at(p,.5,0,-14.5);cat.hurt(f.l.damageSources().playerAttack(p),100);h.assertTrue(cat.isAlive(),"nothing a reader does with a sword takes the last cat off its mat");
+            cat.setInvulnerable(false);NovelVignettes.onArrive(peer,f.place);h.assertTrue(cat.isInvulnerable(),"a cat already sitting there in an older world is safe from the next arrival on");
+            f.click(p,NovelRooms.MAT);h.assertTrue(archiveKeys(f)==0,"while it sits there, the mat gives nothing");
+            p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.COOKED_BEEF));NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(p,InteractionHand.MAIN_HAND,cat));
+            h.assertTrue(cat.isTame()&&!cat.isInvulnerable()&&archiveKeys(f)==1,"fed, it is an ordinary cat, and its key lies there: "+archiveKeys(f));
+            // Beside the mat still, for all that it has been fed: a cat that walks off is no longer sitting on anything.
+            cat.moveTo(f.b.getX()+4,f.b.getY(),f.b.getZ()-10);
+            p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);f.click(p,NovelRooms.MAT);h.assertTrue(archiveKeys(f)==1,"with that key still there, the mat has no second: "+archiveKeys(f));
+            carryKeysAway(f);f.at(peer,.5,0,-17.5);NativeTestPlayers.messages(peer);f.click(peer,NovelRooms.ARCHIVE_DOOR);
+            var said=NativeTestPlayers.messages(peer);h.assertTrue(said.stream().anyMatch(m->m.contains("mat"))&&said.stream().noneMatch(m->m.contains("cat is sitting")),"the shut door points the next reader at the mat, and at no cat that is not there: "+said);
+            f.click(peer,NovelRooms.MAT);h.assertTrue(archiveKeys(f)==1,"the next reader finds a key under the mat: "+archiveKeys(f));
+            f.reload();cat.discard();carryKeysAway(f);f.click(peer,NovelRooms.MAT);h.assertTrue(archiveKeys(f)==1,"with the cat dead, too");
+            carryKeysAway(f);peer.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(NovelRegistry.ARCHIVE_KEY.get()));f.click(peer,NovelRooms.ARCHIVE_DOOR);
+            h.assertTrue(f.l.getBlockState(f.b.offset(NovelRooms.ARCHIVE_DOOR)).getValue(DoorBlock.OPEN),"and it opens the archive");carryKeysAway(f);
+            var use=new PlayerInteractEvent.RightClickBlock(peer,InteractionHand.MAIN_HAND,f.b.offset(NovelRooms.MAT),new BlockHitResult(f.b.offset(NovelRooms.MAT).getCenter(),Direction.UP,f.b.offset(NovelRooms.MAT),false));NeoForge.EVENT_BUS.post(use);
+            h.assertTrue(archiveKeys(f)==0,"an open archive needs no more keys");}).thenSucceed();}
     private static Fixture fountain;
     @AfterBatch(batch="novel_fountain0477") public static void fountainDone(ServerLevel l){if(fountain!=null){fountain.close();fountain=null;}}
     @GameTest(template="empty",batch="novel_fountain0477",timeoutTicks=2400) public static void theCourtyardFountainGivesEachReaderOneFishByHandForTheCat(GameTestHelper h){

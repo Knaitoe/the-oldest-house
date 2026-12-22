@@ -162,6 +162,23 @@ public final class ClassicsTests {
             f.read(p,ClassicsRooms.ALBUM);h.assertTrue(WitnessAccount.has(f.data(),p.getUUID(),WitnessAccount.Story.SEANCE),"and the album on the other side is theirs to read");
         }).thenSucceed();
     }
+    private static Fixture bareHand;
+    @AfterBatch(batch="classic_hand0826") public static void bareHandDone(ServerLevel l){if(bareHand!=null){bareHand.close();bareHand=null;}}
+    /**
+     * 0.4.826: only an axe took the paper off, the drawers at the hall take every axe, and nothing in the room said so or held one. A bare
+     * hand works a seam loose: twice it lifts a little, the third time it comes away. A seam nobody has seen her behind stays shut.
+     */
+    @GameTest(template="empty",batch="classic_hand0826",timeoutTicks=2400) public static void aBareHandWorriesTheSeamLoose(GameTestHelper h){
+        bareHand=new Fixture(h,50100,LabyrinthPlace.WALLPAPER_NURSERY);var f=bareHand;var p=f.player("nursery_hand");var rel=ClassicsRooms.PANELS.get(0);var at=f.b.offset(rel);
+        java.util.function.Supplier<List<String>> worry=()->{NativeTestPlayers.messages(p);f.click(p,rel);NativeTestPlayers.flush(p);return NativeTestPlayers.messages(p);};
+        java.util.function.BooleanSupplier peeled=()->f.l.getBlockState(at).getValue(WallpaperPanelBlock.PEELED);
+        for(int i=0;i<4;i++){var said=worry.get();h.assertTrue(!peeled.getAsBoolean()&&f.own(p).getInt("Found")==0&&said.stream().anyMatch(m->m.contains("old paste")),"a blind guess lifts nothing, and says so: "+said);}
+        f.at(p,rel.getX()+.5,0,-24.5);p.setYRot(180);p.setXRot(0);
+        h.startSequence().thenWaitUntil(()->h.assertTrue((f.own(p).getInt("Seen")&1)!=0,"she has been seen behind the first seam")).thenExecute(()->{
+            var first=worry.get();h.assertTrue(!peeled.getAsBoolean()&&!first.isEmpty()&&first.stream().noneMatch(m->m.contains("old paste")),"the first touch lifts its edge: "+first);
+            var second=worry.get();h.assertTrue(!peeled.getAsBoolean()&&!second.isEmpty()&&!second.equals(first),"the second a little more: "+second);
+            worry.get();h.assertTrue(peeled.getAsBoolean()&&f.own(p).getInt("Found")==1&&p.containerMenu instanceof ClassicsVignettes.PageMenu,"the third takes it off, and the page is there to read");}).thenSucceed();
+    }
     @GameTest(template="empty",batch="classic_nursery",timeoutTicks=2400) public static void watchingNativePatternAndReturningExposesFourFiniteOriginals(GameTestHelper h){
         nursery=new Fixture(h,47300,LabyrinthPlace.WALLPAPER_NURSERY);var f=nursery;entranceIsWalkable(f);var p=f.player("pattern_reader");var peer=f.player("pattern_peer");peer.setGameMode(GameType.SPECTATOR);p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_AXE));
         for(var panel:ClassicsRooms.PANELS){h.assertTrue(f.l.getBlockState(f.b.offset(panel)).is(ClassicsRegistry.WALLPAPER.get())&&f.l.getBlockState(f.b.offset(panel).above()).is(ClassicsRegistry.WALLPAPER.get())&&f.l.getBlockState(f.b.offset(panel).below()).is(Blocks.STRIPPED_BIRCH_WOOD),"seams lie in the continuous native wall above its rail");}

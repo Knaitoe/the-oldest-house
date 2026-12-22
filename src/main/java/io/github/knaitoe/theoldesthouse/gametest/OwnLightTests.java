@@ -3,6 +3,8 @@ package io.github.knaitoe.theoldesthouse.gametest;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -119,6 +122,40 @@ public final class OwnLightTests {
         return TOLD.contains(p.getUUID());
     }
     @AfterBatch(batch="own_turn") public static void turnDone(ServerLevel l){close();}
+
+    /** 0.4.826: the only light in the hall is the reader's own, and the far wall gives them back theirs: nobody else's, and never fewer. */
+    @GameTest(template="empty",batch="own_wall0826",timeoutTicks=6000)
+    public static void theFarWallHoldsTheReadersOwnTorchesAndNobodyElses(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var r=new ServerPlayer[1];int[] placed={2,3,1};
+        java.util.function.Supplier<List<String>> lit=()->{var out=new ArrayList<String>();for(var at:BlockPos.betweenClosed(b.offset(-4,0,-49),b.offset(4,2,0)))if(OwnLightTests.light(f.in.getBlockState(at)))out.add(at.subtract(b).toShortString());return out;};
+        var s=h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the fork is resident"))
+            // Somebody who sets a torch down and turns back: it does not burn on for the next.
+            .thenExecute(()->{r[0]=f.player("own_wall_back",P);at(f,r[0],-2.5,-6.5);})
+            .thenWaitUntil(()->h.assertTrue(f.own(r[0],P).getBoolean("Run213"),"into the west branch"))
+            .thenExecute(()->{torch(f,r[0],new BlockPos(-4,0,-8));h.assertTrue(!lit.get().isEmpty(),"their torch burns");f.leave(r[0]);});
+        for(int i=0;i<placed.length;i++){final int n=i;
+            s=s.thenExecute(()->{
+                    // An older hall, its wall filled by the readers before.
+                    if(n==2)for(var at:OwnLightSite.wall())f.in.setBlock(b.offset(at),Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING,Direction.SOUTH),3);
+                    r[0]=f.player("own_wall_"+n,P);})
+                .thenIdle(5)
+                .thenExecute(()->{h.assertTrue(lit.get().isEmpty(),"reader "+n+" comes into a hall with no light in it: "+lit.get());at(f,r[0],-2.5,-6.5);})
+                .thenWaitUntil(()->h.assertTrue(f.own(r[0],P).getBoolean("Run213"),"into the west branch"))
+                .thenExecute(()->{for(int k=0;k<placed[n];k++)torch(f,r[0],new BlockPos(-4,0,-8-2*k));at(f,r[0],-2.5,-26.5);})
+                .thenWaitUntil(()->h.assertTrue(f.own(r[0],P).getBoolean("Turned213"),"halfway it stops matching"))
+                .thenExecute(()->at(f,r[0],-2.5,-30.5))
+                .thenWaitUntil(()->h.assertTrue(f.own(r[0],P).getBoolean("Gone213"),"it goes out through the way in"))
+                .thenExecute(()->at(f,r[0],.5,-46.5))
+                .thenWaitUntil(()->h.assertTrue(f.own(r[0],P).getBoolean("Ready"),"going on without looking back"))
+                .thenExecute(()->{
+                    long there=OwnLightSite.wall().stream().filter(at->light(f.in.getBlockState(b.offset(at)))).count();
+                    h.assertTrue(there==placed[n]&&f.own(r[0],P).getInt("SetBack213")==placed[n],"reader "+n+" set down "+placed[n]+" and finds "+there+" in the far wall, counted as "+f.own(r[0],P).getInt("SetBack213"));
+                    f.leave(r[0]);});
+        }
+        s.thenSucceed();
+    }
+    private static boolean light(net.minecraft.world.level.block.state.BlockState s){return s.is(Blocks.TORCH)||s.is(Blocks.WALL_TORCH);}
+    @AfterBatch(batch="own_wall0826") public static void wallDone(ServerLevel l){close();}
 
     @GameTest(template="empty",batch="own_follow",timeoutTicks=2400)
     public static void followingItBackEveryLightGoesAndTheyComeToAtTheFork(GameTestHelper h){

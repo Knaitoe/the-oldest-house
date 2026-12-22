@@ -131,6 +131,29 @@ public final class StoreroomTests {
     }
     @AfterBatch(batch="store_crush") public static void crushDone(ServerLevel l){close();}
 
+    /** 0.4.826: whoever waits in the hall while the shelves meet on somebody finds a storeroom again behind the door, and not a wall of shelves. */
+    @GameTest(template="empty",batch="store_again0826",timeoutTicks=2400)
+    public static void theStoreIsPutBackForAFriendWaitingInTheHall(GameTestHelper h){
+        var f=fixture(h);var p=f.player("store_first",P);var friend=f.player("store_friend",P);var b=f.base(P);
+        h.startSequence().thenExecute(()->hold(f)).thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the storeroom is resident"))
+            .thenExecute(()->{deep(f,friend,.5,-10.5);inside(f,p);})
+            .thenWaitUntil(()->h.assertTrue(Storeroom.running(set(f)),"the room is running"))
+            .thenExecute(()->{Storeroom.TEST_HOLD=true;readList(f,p);Storeroom.edit(p.server,t->t.putInt("Looks",2));StoreroomSite.shelves(f.in,b,2);deep(f,p,.5,-26.5);})
+            .thenIdle(2)
+            .thenExecute(()->{p.invulnerableTime=0;faceDoor(f,p);})
+            .thenIdle(2)
+            .thenExecute(()->h.assertTrue(p.isDeadOrDying()&&shelf(f,0,0,-26),"the shelves have met on the first of them"))
+            .thenIdle(160)
+            .thenExecute(()->{h.assertTrue(friend.isAlive()&&rel(f,friend).z>-19,"their friend is in the hall still");
+                h.assertTrue(!shelf(f,0,0,-26)&&!shelf(f,2,3,-30)&&shelf(f,3,0,-26)&&Storeroom.looks(set(f))==0&&!Storeroom.running(set(f)),"and the store is a store again: "+set(f));
+                inside(f,friend);})
+            .thenWaitUntil(()->h.assertTrue(Storeroom.running(set(f)),"which begins again for them"))
+            .thenExecute(()->h.assertTrue(friend.getHealth()==friend.getMaxHealth(),"with room to stand in"))
+            .thenSucceed();
+    }
+    private static net.minecraft.world.phys.Vec3 rel(LiteraryTests.Fixture f,ServerPlayer p){var b=f.base(P);return p.position().subtract(b.getX(),b.getY(),b.getZ());}
+    @AfterBatch(batch="store_again0826") public static void againDone(ServerLevel l){close();}
+
     @GameTest(template="empty",batch="store_out",timeoutTicks=2400)
     public static void allThreeThingsAndBackingOutWithoutTurning(GameTestHelper h){
         var f=fixture(h);var p=f.player("store_out",P);var b=f.base(P);

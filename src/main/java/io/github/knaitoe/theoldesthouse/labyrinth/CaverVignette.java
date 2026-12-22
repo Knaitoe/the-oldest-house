@@ -182,7 +182,17 @@ public final class CaverVignette {
         else if(index==0)p.displayClientMessage(Component.literal("The first of the rubble comes away. More is packed behind it. Crouch at the mouth to crawl in and keep working."),false);
         else p.displayClientMessage(Component.literal("More rubble comes away. The draught is colder."),true);
     }
+    /**
+     * 0.4.826: the camp's one pickaxe went with whoever carried it out, and nothing else shifts the rubble. While any of it still stands and
+     * there is no pickaxe in the cave, there is one in the barrel.
+     */
+    private static void repack(ServerPlayer p){
+        var l=p.serverLevel();var b=base(p.server);var barrel=b.offset(CaverCave.CACHE);
+        if(CaverCave.front(l,b)<0||!(l.getBlockEntity(barrel) instanceof Container)||StoryThings.there(l,IndianLakeRooms.bounds(b,LabyrinthPlace.TED_CAVER),s->s.is(ItemTags.PICKAXES)))return;
+        StoryThings.putBack(l,barrel,new ItemStack(Items.IRON_PICKAXE));
+    }
     private static void pickaxeHint(ServerPlayer p){
+        repack(p);
         boolean cached=p.serverLevel().getBlockEntity(base(p.server).offset(CaverCave.CACHE)) instanceof Container box&&box.hasAnyMatching(s->s.is(ItemTags.PICKAXES));
         p.displayClientMessage(Component.literal(cached?"The packed rubble needs a pickaxe. There is one in the camp barrel.":"The packed rubble needs a pickaxe."),true);
     }
@@ -535,6 +545,7 @@ public final class CaverVignette {
         // The marks, the stone and the front of the rubble answer whatever is in the reader's hands. The client also tries
         // the off hand after an empty main hand; that try must not set a torch on the prop that was just examined.
         if(e.getHand()!=InteractionHand.MAIN_HAND){if(journal||prop(p,e.getPos())){e.setCanceled(true);e.setCancellationResult(InteractionResult.FAIL);resync(p);}return;}
+        if(e.getPos().equals(b.offset(CaverCave.CACHE)))repack(p);
         if(journal){e.setCanceled(true);e.setCancellationResult(InteractionResult.SUCCESS);
             p.openMenu(new SimpleMenuProvider((id,inventory,reader)->new JournalMenu(id,p,e.getPos()),Component.literal("Field notebook")));}
         else if(p.getMainHandItem().is(Items.STRING)&&anchor(b,e.getPos())){if(tie(p,e.getPos())){e.setCanceled(true);e.setCancellationResult(InteractionResult.SUCCESS);}}

@@ -118,7 +118,9 @@ public final class PittGame {
         if(!t.getBoolean("Run")||others.isEmpty()||t.getLong("Base")!=b.asLong())t=start(p.serverLevel(),b,t,own.getInt("Visit"));
         set(p.server,t);send(p,t);
         int visit=own.getInt("Visit");
-        if(visit<=1)brad(p,"Brad, at the belay: \"You came back. Gear's in the crate. Four seams in the Tomb, and you only cut while the draft's blowing.\"");
+        // 0.4.826: the seams are cut and the bolts set as the visit it was made ready for has them, and Brad with them.
+        if(t.getInt("RunVisit")!=visit)cue(p,"The others are already on the rope. It is their descent, and you are on the end of it.");
+        else if(visit<=1)brad(p,"Brad, at the belay: \"You came back. Gear's in the crate. Four seams in the Tomb, and you only cut while the draft's blowing.\"");
         else if(visit==2)brad(p,"Brad: \"Clip the line in at every bolt. Whatever's past that hole, I want a line to it.\"");
         else if(visit==3)cue(p,"Nobody at the belay. Brad's line hangs off the post, untied. His crate stands open.");
         else cue(p,"Nobody at the belay. The draft is steady tonight, and warm, and it comes from very far down.");

@@ -131,7 +131,8 @@ public final class Stillness {
             if(!t.contains("Base"))return;
             int empty=t.getInt("Empty")+1;t.putInt("Empty",empty);if(empty<100){set(s,t);return;}
             var l=s.getLevel(NovelRooms.dimension(PLACE));var rb=BlockPos.of(t.getLong("Base"));
-            if(l!=null&&Chunks.here(l,rb)&&t.getBoolean("Printed"))StillnessSite.build(l,rb);
+            // 0.4.826: and its way on with it, which had been put in after the room was carved and went under the ash with the rest.
+            if(l!=null&&Chunks.here(l,rb)&&t.getBoolean("Printed")){StillnessSite.build(l,rb);OnwardDoors.restore(l,rb,PLACE);}
             set(s,new CompoundTag());return;
         }
         var l=group.get(0).serverLevel();t.putInt("Empty",0);t.putLong("Base",b.asLong());

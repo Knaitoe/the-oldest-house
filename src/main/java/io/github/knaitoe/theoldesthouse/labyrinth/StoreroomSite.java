@@ -46,6 +46,11 @@ public final class StoreroomSite {
     public static void build(ServerLevel l,BlockPos b){
         BuildBlocks.box(l,b.offset(-4,-1,-35),b.offset(4,5,0),ash(),F);
         for(int z=HALL_END;z<=0;z++)for(int x=-1;x<=1;x++){BuildBlocks.set(l,b.offset(x,-1,z),floor(),F);BuildBlocks.set(l,b.offset(x,3,z),ceiling(),F);for(int y=0;y<3;y++)BuildBlocks.set(l,b.offset(x,y,z),Blocks.AIR.defaultBlockState(),F);}
+        BuildBlocks.set(l,b.offset(FOOTNOTE),HorrorBlock.of(HorrorBlock.Kind.FOOTNOTE,Direction.SOUTH),F);
+        store(l,b);
+    }
+    /** What is past the door: the store with its shelves apart, everything on them, its bulb lit and its door shut. */
+    public static void store(ServerLevel l,BlockPos b){
         for(int z=FAR_Z;z<=NEAR_Z;z++)for(int x=-SIDE+1;x<=SIDE-1;x++){BuildBlocks.set(l,b.offset(x,-1,z),floor(),F);BuildBlocks.set(l,b.offset(x,HIGH,z),ceiling(),F);for(int y=0;y<HIGH;y++)BuildBlocks.set(l,b.offset(x,y,z),Blocks.AIR.defaultBlockState(),F);}
         shelves(l,b,0);
         for(int x=-SIDE+1;x<=SIDE-1;x++)for(int y=0;y<HIGH;y++)BuildBlocks.set(l,b.offset(x,y,END_Z),HorrorBlock.of(x==0&&y==ITEM_Y?HorrorBlock.Kind.SHELF_OWN:HorrorBlock.Kind.SHELF,Direction.SOUTH),F);
@@ -54,7 +59,6 @@ public final class StoreroomSite {
         BuildBlocks.set(l,b.offset(BULB),HorrorBlock.of(HorrorBlock.Kind.BULB,Direction.NORTH,1),F);
         BuildBlocks.set(l,b.offset(2,0,FAR_Z),HorrorBlock.of(HorrorBlock.Kind.BOXES,Direction.WEST),F);
         BuildBlocks.set(l,b.offset(-2,0,NEAR_Z),HorrorBlock.of(HorrorBlock.Kind.BOXES,Direction.EAST),F);
-        BuildBlocks.set(l,b.offset(FOOTNOTE),HorrorBlock.of(HorrorBlock.Kind.FOOTNOTE,Direction.SOUTH),F);
     }
     /**
      * Puts the side shelves where this many looks leave them: everything between the old shelves and the new is shelving, with
@@ -66,7 +70,7 @@ public final class StoreroomSite {
             if(x==0&&sign==1)continue;
             var at=b.offset(sign*x,y,z);boolean face=x==in;
             HorrorBlock.Kind kind=face&&y==ITEM_Y&&z==INK_Z&&sign<0?HorrorBlock.Kind.SHELF_INK:face&&y==ITEM_Y&&z==NEEDLES_Z&&sign>0?HorrorBlock.Kind.SHELF_NEEDLES:HorrorBlock.Kind.SHELF;
-            var was=l.getBlockState(at);var want=HorrorBlock.of(kind,sign<0?Direction.EAST:Direction.WEST);
+            var was=BuildBlocks.state(l,at);var want=HorrorBlock.of(kind,sign<0?Direction.EAST:Direction.WEST);
             if(!HorrorBlock.shelf(was))filled.add(at.immutable());
             if(!was.equals(want))BuildBlocks.set(l,at,want,F);
         }

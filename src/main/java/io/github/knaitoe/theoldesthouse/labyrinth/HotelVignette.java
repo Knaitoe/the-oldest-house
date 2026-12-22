@@ -144,6 +144,20 @@ public final class HotelVignette {
     private static ItemStack marked(ServerPlayer p,ItemStack s,String key){CustomData.update(DataComponents.CUSTOM_DATA,s,t->{t.putUUID(OWNER,p.getUUID());t.putString(PAPER,key);});return VignetteYields.mark(s,"hotel");}
     private static ItemStack snapshot(ServerPlayer p,CompoundTag own,String key,ItemStack s){String slot="Original_"+key;if(!own.contains(slot))own.put(slot,marked(p,s,key).save(p.registryAccess()));return ItemStack.parseOptional(p.registryAccess(),own.getCompound(slot));}
     private static void reward(ServerPlayer p,CompoundTag own,String key,ItemStack s){if(own.getBoolean("Given_"+key))return;own.putBoolean("Given_"+key,true);give(p,snapshot(p,own,key,s));}
+    /**
+     * 0.4.826: the key was given once, while the line that it was found was said each time. Until the account is closed, a guest who has it
+     * neither on them nor among what the hotel holds for them finds it under the snow again, the same key.
+     */
+    private static void masterKey(ServerPlayer p,LabyrinthData d,CompoundTag own){
+        own.putBoolean("MasterKey",true);boolean give=!own.getBoolean("Given_Key")||!closed(own)&&!hasKey(p,own);
+        if(give){own.putBoolean("Given_Key",true);give(p,snapshot(p,own,"Key",new ItemStack(HotelRegistry.MASTER_KEY.get())));}
+        save(d,p.getUUID(),own);p.displayClientMessage(Component.literal(give?"The master key was warm under the snow.":"The snow there keeps the shape of a key."),false);
+    }
+    private static boolean hasKey(ServerPlayer p,CompoundTag own){
+        if(StoryThings.carries(p,s->s.is(HotelRegistry.MASTER_KEY.get())))return true;
+        for(var kept:List.of("LostProperty","Drawers"))for(var row:own.getList(kept,Tag.TAG_COMPOUND))if(ItemStack.parseOptional(p.registryAccess(),((CompoundTag)row).getCompound("Stack")).is(HotelRegistry.MASTER_KEY.get()))return true;
+        return false;
+    }
     /** A fixed paper: the original is kept as first read. */
     private static void openPaper(ServerPlayer p,String key,ItemStack book){var d=LabyrinthData.get(p.server);var own=personal(d,p.getUUID());var original=snapshot(p,own,key,book);save(d,p.getUUID(),own);p.openMenu(new SimpleMenuProvider((id,inv,who)->new Pages(id,p,original,key,false,true,true),original.getHoverName()));}
     /** A paper that changes with the stay: the account, the register. Read as it stands now. */
@@ -295,7 +309,7 @@ public final class HotelVignette {
     }
     private static boolean door(BlockPos rel,BlockPos lower){return rel.equals(lower)||rel.equals(lower.above());}
     @SubscribeEvent(priority=EventPriority.HIGHEST) public static void click(PlayerInteractEvent.RightClickBlock e){if(e.isCanceled()||!(e.getEntity() instanceof ServerPlayer p)||e.getHand()!=InteractionHand.MAIN_HAND)return;var place=current(p);if(place==null||p.distanceToSqr(e.getPos().getCenter())>36)return;var b=IndianLakeRooms.base(p.server,place);var rel=e.getPos().subtract(b);boolean handled=false;var d=LabyrinthData.get(p.server);var own=personal(d,p.getUUID());var surface=p.serverLevel().getBlockState(e.getPos());
-        if(place==LabyrinthPlace.HOTEL_GROUNDS){if(rel.equals(HotelRooms.KEY.below())){own.putBoolean("MasterKey",true);reward(p,own,"Key",new ItemStack(HotelRegistry.MASTER_KEY.get()));save(d,p.getUUID(),own);p.displayClientMessage(Component.literal("The master key was warm under the snow."),false);handled=true;}
+        if(place==LabyrinthPlace.HOTEL_GROUNDS){if(rel.equals(HotelRooms.KEY.below())){masterKey(p,d,own);handled=true;}
             else if(surface.is(HotelRegistry.PROP.get())&&surface.getValue(HotelPropBlock.KIND)==HotelPropBlock.Kind.HEADSTONE){var pages=new ArrayList<String>();for(var raw:own.getList("LostPets",Tag.TAG_COMPOUND))pages.add(((CompoundTag)raw).getString("Name"));if(pages.isEmpty())pages.add("No name of a lost tamed companion has been entered for this guest.");openCemetery(p,own,HouseWriting.book("Names in the snow","The groundskeeper",HouseWriting.WritingStyle.PLAIN,pages));handled=true;}
             else if(door(rel,HotelRooms.STAFF_DOOR_OUTSIDE)){p.displayClientMessage(Component.literal("The staff door is bolted from inside."),true);handled=true;}}
         else if(place==LabyrinthPlace.HOTEL){

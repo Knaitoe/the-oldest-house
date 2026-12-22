@@ -64,6 +64,19 @@ public final class PittTests {
     }
     @AfterBatch(batch="pitt_deal") public static void dealDone(ServerLevel l){close();}
 
+    /** 0.4.826: the passages stand as the first reader's visit has them. One who comes in behind them on another visit is told so, and Brad does not talk as if it were theirs. */
+    @GameTest(template="empty",batch="pitt_theirs0826",timeoutTicks=400)
+    public static void aFriendOnAnotherVisitIsToldWhoseDescentItIs(GameTestHelper h){
+        var f=fixture(h);var first=f.player("pitt_first",P);hold(f);
+        h.assertTrue(NativeTestPlayers.messages(first).stream().noneMatch(m->m.contains("their")),"the first is told nothing of the kind");
+        var late=NativeTestPlayers.survival(h,"pitt_late");f.players.add(late);caver(f,late);NativeTestPlayers.messages(late);visit(f,late,1);
+        h.assertTrue(f.own(late,P).getInt("Visit")==2&&set(f).getInt("RunVisit")==1,"their second visit, in the first reader's first");
+        var said=NativeTestPlayers.messages(late);
+        h.assertTrue(said.stream().anyMatch(m->m.contains("their"))&&said.stream().noneMatch(m->m.contains("Whatever's past that hole")),"a reader on another visit is told whose descent it is, and not sent past a hole that is not cut: "+said);
+        h.succeed();
+    }
+    @AfterBatch(batch="pitt_theirs0826") public static void theirsDone(ServerLevel l){close();}
+
     @GameTest(template="empty",batch="pitt_seams",timeoutTicks=2400)
     public static void theSeamsAreCutOnlyInTheDraftAndTheFistHoleEndsTheFirstVisit(GameTestHelper h){
         var f=fixture(h);var p=f.player("pitt_seams",P);var b=f.base(P);

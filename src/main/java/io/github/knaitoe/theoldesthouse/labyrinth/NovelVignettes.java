@@ -77,10 +77,12 @@ public final class NovelVignettes {
         if(!participant(p)||place.room()==null||place==LabyrinthPlace.KAREN_ROOM)return;var b=base(p,place);if(b==null)return;
         PENDING_PHOTOS.put(p.getUUID(),new PendingPhoto(place,p.tickCount+40));
     }
-    public static void ensureCats(ServerPlayer p){var data=LabyrinthData.get(p.server);var all=data.state(STATE);if(all.getBoolean("CatsMade"))return;
+    public static void ensureCats(ServerPlayer p){var data=LabyrinthData.get(p.server);var all=data.state(STATE);
+        // 0.4.826: nothing hurts the cat on the mat while it sits there: killed, it took the archive's key with it for every reader after.
+        if(all.getBoolean("CatsMade")){if(!all.getBoolean("CatCoaxed")){var yard=IndianLakeRooms.base(p.server,LabyrinthPlace.ZAMPANO_COURTYARD);if(yard!=null)onTheMat(p.serverLevel(),yard).forEach(cat->cat.setInvulnerable(true));}return;}
         var b=IndianLakeRooms.base(p.server,LabyrinthPlace.ZAMPANO_COURTYARD);if(b==null)return;ListTag cats=new ListTag();
         for(int i=0;i<5;i++){Cat cat=EntityType.CAT.create(p.serverLevel());if(cat==null)continue;cat.setPersistenceRequired();cat.getPersistentData().putInt(CAT,i+1);
-            if(i==4){cat.setNoAi(true);cat.setOrderedToSit(true);cat.setInSittingPose(true);cat.moveTo(Vec3.atBottomCenterOf(b.offset(NovelRooms.MAT)));}
+            if(i==4){cat.setInvulnerable(true);cat.setNoAi(true);cat.setOrderedToSit(true);cat.setInSittingPose(true);cat.moveTo(Vec3.atBottomCenterOf(b.offset(NovelRooms.MAT)));}
             else{cat.getPersistentData().putBoolean(LabyrinthEncounters.STRAY,true);cat.moveTo(b.getX()-7+i*4,b.getY(),b.getZ()-11,180,0);}
             p.serverLevel().addFreshEntity(cat);CompoundTag entry=new CompoundTag();entry.putUUID("Cat",cat.getUUID());entry.putInt("Index",i+1);cats.add(entry);}
         all.put("Cats",cats);all.putBoolean("CatsMade",true);data.setState(STATE,all);
@@ -98,12 +100,27 @@ public final class NovelVignettes {
         var data=LabyrinthData.get(p.server);var all=data.state(STATE);if(all.getBoolean("CatCoaxed"))return;e.setCanceled(true);e.setCancellationResult(InteractionResult.SUCCESS);
         if(!cat.isAlive()||cat.isTame()||cat.distanceToSqr(p)>16)return;
         var food=p.getItemInHand(e.getHand());if(!LabyrinthEncounters.isVanillaMeat(food.getItem())){p.displayClientMessage(Component.literal("The cat watches your empty hand."),true);return;}
-        cat.setNoAi(false);cat.setOrderedToSit(false);cat.setInSittingPose(false);cat.getPersistentData().putBoolean(LabyrinthEncounters.STRAY,true);
+        cat.setInvulnerable(false);cat.setNoAi(false);cat.setOrderedToSit(false);cat.setInSittingPose(false);cat.getPersistentData().putBoolean(LabyrinthEncounters.STRAY,true);
         LabyrinthEncounters.feedStray(p,cat,e.getHand());
         cat.getNavigation().moveTo(cat.getX()+3,cat.getY(),cat.getZ()+1,.8);all.putBoolean("CatCoaxed",true);data.setState(STATE,all);
-        ItemStack key=VignetteYields.mark(new ItemStack(NovelRegistry.ARCHIVE_KEY.get()),LabyrinthPlace.ZAMPANO_COURTYARD.id());ItemEntity dropped=new ItemEntity(p.serverLevel(),cat.getX(),cat.getY()+.1,cat.getZ(),key);dropped.setTarget(p.getUUID());p.serverLevel().addFreshEntity(dropped);
+        keyUnderTheMat(p,cat.position());
+    }
+    private static void keyUnderTheMat(ServerPlayer p,Vec3 at){
+        ItemStack key=VignetteYields.mark(new ItemStack(NovelRegistry.ARCHIVE_KEY.get()),LabyrinthPlace.ZAMPANO_COURTYARD.id());ItemEntity dropped=new ItemEntity(p.serverLevel(),at.x,at.y+.1,at.z,key);dropped.setTarget(p.getUUID());p.serverLevel().addFreshEntity(dropped);
         p.displayClientMessage(Component.literal("A small key was under the mat."),false);
     }
+    /** The fifth cat, while it is still on the archive's mat. */
+    private static List<Cat> onTheMat(ServerLevel l,BlockPos b){return l.getEntitiesOfClass(Cat.class,new AABB(b.offset(NovelRooms.MAT)).inflate(1),c->c.isAlive()&&!c.isTame()&&c.getPersistentData().getInt(CAT)==5);}
+    /**
+     * 0.4.826: the cat gave the one key once, and whoever took it away shut the archive for everyone after them. With no cat on it and no
+     * key left in the courtyard, the mat has one for whoever lifts it, until the archive is open.
+     */
+    private static void mat(ServerPlayer p,BlockPos b){
+        if(!onTheMat(p.serverLevel(),b).isEmpty()){p.displayClientMessage(Component.literal(CAT_SITS),true);return;}
+        if(StoryThings.there(p.serverLevel(),IndianLakeRooms.bounds(b,LabyrinthPlace.ZAMPANO_COURTYARD),s->s.is(NovelRegistry.ARCHIVE_KEY.get()))){p.displayClientMessage(Component.literal("Only dust under the mat."),true);return;}
+        keyUnderTheMat(p,Vec3.atBottomCenterOf(b.offset(NovelRooms.MAT)));
+    }
+    private static final String CAT_SITS="The cat is sitting over something on the mat.";
     @SubscribeEvent(priority=EventPriority.HIGHEST) public static void block(PlayerInteractEvent.RightClickBlock e){
         if(!(e.getEntity() instanceof ServerPlayer p)||e.getHand()!=InteractionHand.MAIN_HAND)return;var place=current(p);if(place==null)return;
         var b=base(p,place);var rel=e.getPos().subtract(b);if(p.distanceToSqr(e.getPos().getCenter())>36)return;
@@ -111,7 +128,8 @@ public final class NovelVignettes {
         if(place==LabyrinthPlace.ZAMPANO_COURTYARD&&rel.distManhattan(NovelRooms.ARCHIVE_DOOR)<=1){
             var all=data.state(STATE);if(all.getBoolean("ArchiveOpen")||p.getMainHandItem().is(NovelRegistry.ARCHIVE_KEY.get())){
                 NovelRooms.door(p.serverLevel(),b.offset(NovelRooms.ARCHIVE_DOOR),Direction.SOUTH,Blocks.IRON_DOOR,true);all.putBoolean("ArchiveOpen",true);data.setState(STATE,all);
-            }else p.displayClientMessage(Component.literal("The cat is sitting over something on the mat."),true);
+            }else p.displayClientMessage(Component.literal(onTheMat(p.serverLevel(),b).isEmpty()?"It's locked. The mat lies crooked where the cat sat.":CAT_SITS),true);
+        }else if(place==LabyrinthPlace.ZAMPANO_COURTYARD&&rel.equals(NovelRooms.MAT)&&!data.state(STATE).getBoolean("ArchiveOpen")){mat(p,b);
         }else if(place==LabyrinthPlace.ZAMPANO_COURTYARD&&rel.equals(NovelRooms.ARCHIVE_DESK)){
             if(data.state(STATE).getBoolean("ArchiveOpen"))open(p,place,SceneHuntReview.sourceBook(p.serverLevel(),b,place),"ArchiveBook",true,own);else handled=false;
         }else if(place==LabyrinthPlace.ZAMPANO_COURTYARD&&SceneReview.DRAFTS.contains(rel)&&p.serverLevel().getBlockState(e.getPos()).is(HouseBlocks.VIGNETTE_DETAIL.get())){

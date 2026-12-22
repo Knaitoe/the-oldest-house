@@ -47,7 +47,7 @@ public final class BlackCity {
     /** The chase: nothing yet; the piping over the water; what fills the tunnel coming up it; going back down. */
     public static final int IDLE=0,PIPING=1,CHASE=2,RECEDE=3;
     /** Ticks: standing on the shore before the piping, the piping before it comes, a blackout, and the looks at a carving and back. */
-    public static final int SHORE_WAIT=20,PIPING_TICKS=50,BLACKOUT=40,READ=60,LOOK=60,RELIGHT=300,EMPTY_RESET=200;
+    public static final int SHORE_WAIT=20,PIPING_TICKS=50,BLACKOUT=40,READ=60,LOOK=60,RELIGHT=300,RELIT=400,EMPTY_RESET=200;
     /** How fast it comes, in blocks a tick (slower than a walk), and how long its body is behind its front. */
     public static final double SPEED=.16;
     public static final int BODY=16;
@@ -177,7 +177,9 @@ public final class BlackCity {
             case RECEDE->{
                 boolean anyone=false;for(var r:here)if(CitySite.inChase(rel(r.position(),s.base)))anyone=true;
                 s.quiet=anyone?0:s.quiet+1;
-                if(s.quiet>=RELIGHT){CitySite.lamps(l,s.base,true);s.state=IDLE;s.since=0;}
+                // 0.4.826: soonest where nobody sees it, but not never. A reader who went straight back down stood in the dark city, or on the
+                // shore with every carving read, and held off by being there what they were waiting for.
+                if(s.quiet>=RELIGHT||s.since>=RELIT){CitySite.lamps(l,s.base,true);s.state=IDLE;s.since=0;}
             }
             default->{}
         }

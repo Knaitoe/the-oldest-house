@@ -499,6 +499,30 @@ public final class LiteraryTests {
         for(int n=0;n<3;n++){final int index=n;h.runAfterDelay(10+n*210,()->{var disc=p.getInventory().items.stream().filter(s->s.is(records[index])).findFirst().orElseThrow().copy();box.setItem(0,disc);h.assertTrue(box.getSongPlayer().isPlaying(),"the owned cylinder starts native audio");});}
         h.runAfterDelay(25,()->h.assertTrue(f.own(p,place).getInt("HeardCylinders")==0,"a few present ticks cannot complete the first voice"));h.runAfterDelay(635,()->{h.assertTrue(f.own(p,place).getInt("HeardCylinders")==7&&f.own(p,place).getBoolean("Ready"),"all three actual native song lengths and the shovel action resolve the hall");f.read(p,place,LiteraryRooms.ending(place));h.succeed();});}
     @AfterBatch(batch="literary_cylinders") public static void cylindersDone(ServerLevel l){close();}
+    /** 0.4.826: snow lies on the red floor for whoever has cleared none of it, however many readers dug before them. */
+    @GameTest(template="empty",batch="literary_snow0826",timeoutTicks=2400)
+    public static void snowLiesAgainForAReaderWhoHasClearedNone(GameTestHelper h){
+        close();active=new Fixture(h);var f=active;var place=LabyrinthPlace.CRIMSON_HALL;f.build(place);var b=f.base(place);
+        java.util.function.LongSupplier lying=()->BlockPos.betweenClosedStream(b.offset(-3,0,-27),b.offset(3,0,-21)).filter(at->f.in.getBlockState(at).is(Blocks.SNOW)).count();
+        var reader=new ServerPlayer[1];
+        h.startSequence().thenExecute(()->f.chunks.hold(f.in,new AABB(b.offset(-4,-1,-30).getCenter(),b.offset(4,4,2).getCenter())))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the hall is resident"))
+            .thenExecute(()->{
+                // Readers before have been here five times over, and the last of them dug the whole of it out.
+                var world=LiteraryVignettes.shared(f.data(),place);world.putInt("SnowVisit",5);LiteraryVignettes.shared(f.data(),place,world);
+                for(var at:BlockPos.betweenClosed(b.offset(-3,0,-27),b.offset(3,0,-21)))if(f.in.getBlockState(at).is(Blocks.SNOW))f.in.removeBlock(at,false);
+                reader[0]=f.player("snow_reader",place);})
+            .thenIdle(40)
+            .thenExecute(()->{h.assertTrue(lying.getAsLong()>=40,"snow lies on the floor for them: "+lying.getAsLong());
+                var p=reader[0];var at=b.offset(0,0,-24);f.at(p,place,.5,0,-22.5);p.getInventory().selected=8;p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+                NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(f.in,at,f.in.getBlockState(at),p));
+                h.assertTrue(f.own(p,place).getBoolean("ClearedSnow"),"and it is theirs to clear");
+                for(var each:BlockPos.betweenClosed(b.offset(-3,0,-27),b.offset(3,0,-21)))f.in.removeBlock(each,false);})
+            .thenIdle(40)
+            .thenExecute(()->h.assertTrue(lying.getAsLong()==0,"once they have, the floor stays bare: "+lying.getAsLong()))
+            .thenSucceed();
+    }
+    @AfterBatch(batch="literary_snow0826") public static void snowDone(ServerLevel l){close();}
     private static Fixture lidded;
     @AfterBatch(batch="literary_mapping_two") public static void mappingTwoDone(ServerLevel l){if(lidded!=null){lidded.close();lidded=null;}}
     /**
