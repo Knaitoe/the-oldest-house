@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.VanillaGameEvent;
@@ -198,4 +199,54 @@ public final class EndingKeepsakeTests {
             .thenSucceed();
     }
     @AfterBatch(batch="silver_left") public static void silverLeftDone(net.minecraft.server.level.ServerLevel l){if(noon!=null){noon.close();noon=null;}}
+    /** A right click on a block as the game sends it: the main hand first, then the other hand if that did nothing. */
+    private static void click(ServerPlayer p,BlockPos pos){
+        var hit=new BlockHitResult(Vec3.atCenterOf(pos).add(0,.5,0),Direction.UP,pos,false);
+        for(var hand:InteractionHand.values())if(p.gameMode.useItemOn(p,p.serverLevel(),p.getItemInHand(hand),hand,hit).consumesAction())return;
+    }
+    private static int lying(ServerPlayer p,BlockPos at,net.minecraft.world.item.Item item){
+        int n=0;for(var e:p.serverLevel().getEntitiesOfClass(ItemEntity.class,new AABB(at).inflate(5),e->e.getItem().is(item)))n+=e.getItem().getCount();return n;
+    }
+    private static String lying(ServerPlayer p,BlockPos at){
+        return "sword "+lying(p,at,Items.DIAMOND_SWORD)+", helmet "+lying(p,at,Items.IRON_HELMET)+", spool "+lying(p,at,Kind.SPOOL.item())+", cobblestone "+lying(p,at,Items.COBBLESTONE);
+    }
+
+    /**
+     * 0.4.826: a composter is not a box. The game gives one a slot that eats whatever is put in it, so a line tied to one took everything
+     * a dead reader carried that does not stack, and one of everything that does, and there was nothing left of it anywhere. A right
+     * click with a sword in one hand and the spool in the other was enough to tie it.
+     */
+    @GameTest(template="empty",timeoutTicks=100)
+    public static void theTwineIsNotTiedToAComposter(GameTestHelper h){
+        var p=NativeTestPlayers.survival(h,"spool_composter");floor(h,10);at(h,p,2.5,2.5);
+        try{
+            var at=new BlockPos(2,1,4);h.setBlock(at,Blocks.COMPOSTER);
+            p.getInventory().selected=0;p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.DIAMOND_SWORD));
+            p.setItemInHand(InteractionHand.OFF_HAND,EndingKeepsakes.own(p,Kind.SPOOL).copy());
+            p.getInventory().setItem(5,new ItemStack(Items.COBBLESTONE,20));p.getInventory().armor.set(3,new ItemStack(Items.IRON_HELMET));
+            click(p,h.absolutePos(at));boolean tied=RedSpool.bound(p);var fell=p.blockPosition();
+            p.hurt(p.damageSources().genericKill(),Float.MAX_VALUE);
+            h.assertTrue(lying(p,fell).equals("sword 1, helmet 1, spool 1, cobblestone 20"),"what they carried lies where they fell: "+lying(p,fell));
+            h.assertTrue(!tied,"the line is not tied to a composter");
+        }finally{NativeTestPlayers.remove(p);}
+        h.succeed();
+    }
+
+    /** And a line whose chest has become a composter since has nothing at its end: it goes slack, and the reader is told. */
+    @GameTest(template="empty",timeoutTicks=100)
+    public static void aLineLeftOnAComposterGoesSlack(GameTestHelper h){
+        var p=NativeTestPlayers.survival(h,"spool_replaced");floor(h,10);at(h,p,2.5,2.5);
+        try{
+            var at=new BlockPos(2,1,4);h.setBlock(at,Blocks.CHEST);
+            p.getInventory().selected=0;p.setItemInHand(InteractionHand.MAIN_HAND,EndingKeepsakes.own(p,Kind.SPOOL).copy());
+            click(p,h.absolutePos(at));h.assertTrue(RedSpool.bound(p),"tied to the chest");
+            h.setBlock(at,Blocks.COMPOSTER);
+            p.getInventory().setItem(1,new ItemStack(Items.DIAMOND_SWORD));p.getInventory().setItem(5,new ItemStack(Items.COBBLESTONE,20));p.getInventory().armor.set(3,new ItemStack(Items.IRON_HELMET));
+            var fell=p.blockPosition();NativeTestPlayers.messages(p);
+            p.hurt(p.damageSources().genericKill(),Float.MAX_VALUE);
+            h.assertTrue(lying(p,fell).equals("sword 1, helmet 1, spool 1, cobblestone 20"),"what they carried lies where they fell: "+lying(p,fell));
+            var told=NativeTestPlayers.messages(p);h.assertTrue(told.contains("The twine went slack. Whatever it was tied to is gone."),"and they are told: "+told);
+        }finally{NativeTestPlayers.remove(p);}
+        h.succeed();
+    }
 }

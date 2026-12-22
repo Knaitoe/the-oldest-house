@@ -3,6 +3,7 @@ package io.github.knaitoe.theoldesthouse.labyrinth;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.house.HouseDimensions;
 import java.util.*;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -16,6 +17,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.WorldlyContainerHolder;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -49,7 +51,7 @@ public final class RedSpool {
     public static boolean bind(ServerPlayer p,BlockPos pos){
         if(!holding(p)||!HouseDimensions.ownWorld(p.level()))return false;var level=p.serverLevel();
         boolean ender=level.getBlockState(pos).getBlock() instanceof EnderChestBlock;
-        if(!ender&&HopperBlockEntity.getContainerAt(level,pos)==null)return false;
+        if(!ender&&box(level,pos)==null)return false;
         var data=LabyrinthData.get(p.server);var own=new CompoundTag();
         own.putString("Dim",level.dimension().location().toString());own.putLong("Pos",pos.asLong());own.putBoolean("Ender",ender);
         data.setStateEntry(STATE,p.getStringUUID(),own);
@@ -63,8 +65,13 @@ public final class RedSpool {
     static Container tied(ServerPlayer p,CompoundTag own){
         if(!own.contains("Pos"))return null;if(own.getBoolean("Ender"))return p.getEnderChestInventory();
         ServerLevel level=p.server.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(own.getString("Dim"))));if(level==null)return null;
-        BlockPos pos=BlockPos.of(own.getLong("Pos"));level.getChunkAt(pos);return HopperBlockEntity.getContainerAt(level,pos);
+        BlockPos pos=BlockPos.of(own.getLong("Pos"));level.getChunkAt(pos);return box(level,pos);
     }
+    /**
+     * The container at {@code pos}, or null. 0.4.826: never a block that only lends the game a slot to put things in, as a composter does:
+     * whatever goes into that slot is eaten, and with it went a dead reader's armor, tools and full boxes.
+     */
+    static @Nullable Container box(ServerLevel level,BlockPos pos){return level.getBlockState(pos).getBlock() instanceof WorldlyContainerHolder?null:HopperBlockEntity.getContainerAt(level,pos);}
     static boolean holds(Container c,ServerPlayer p){for(int i=0;i<c.getContainerSize();i++)if(EndingKeepsakes.mine(c.getItem(i),p,EndingKeepsakes.Kind.SPOOL))return true;return false;}
 
     @SubscribeEvent public static void use(PlayerInteractEvent.RightClickBlock e){
