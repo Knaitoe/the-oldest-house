@@ -1118,15 +1118,11 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 26m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_literary --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/literary-native.log
           python3 - <<'PY'
           from pathlib import Path
-          import re
+          import re,subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/literary-native.log').read_text())
-          # Every case in the namespace this job runs, read from each file's holder: a new file in it is counted without a list to keep.
+          # Every case in the namespace this job runs, by the namespace each case is given: a new file in it is counted without a list to keep.
           # 0.4.416: the literary namespace outgrew one twenty-minute run with its neighbours; they run in literary-neighbours.
-          spaces={'literary'}
-          declared=0
-          for source in Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest').glob('*.java'):
-              text=source.read_text();holder=re.search(r'@GameTestHolder\(\s*TheOldestHouse\.MOD_ID\s*\+\s*"_([a-z0-9_]+)"\s*\)',text)
-              if holder and holder.group(1) in spaces:declared+=len(re.findall(r'@GameTest\s*\(',text))
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','literary'],text=True))
           assert declared>=100,declared
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} focused native literary cases passed; the complete suite remains required.')
@@ -1193,14 +1189,10 @@ jobs:
           timeout --signal=QUIT --kill-after=20s 30m gradle runGameTestServer -PgameTestNamespaces=the_oldest_house_ghosts,the_oldest_house_fan488,the_oldest_house_lake_house,the_oldest_house_playtest492,the_oldest_house_borrasca --no-daemon -Dorg.gradle.jvmargs=-Xmx1g 2>&1 | tee build/neighbours-native.log
           python3 - <<'PY'
           from pathlib import Path
-          import re
+          import re,subprocess
           completed=re.findall(r'All (\d+) required tests passed',Path('build/neighbours-native.log').read_text())
-          # Every case in the namespaces this job runs, read from each file's holder: a new file in them is counted without a list to keep.
-          spaces={'ghosts','fan488','lake_house','playtest492','borrasca'}
-          declared=0
-          for source in Path('src/main/java/io/github/knaitoe/theoldesthouse/gametest').glob('*.java'):
-              text=source.read_text();holder=re.search(r'@GameTestHolder\(\s*TheOldestHouse\.MOD_ID\s*\+\s*"_([a-z0-9_]+)"\s*\)',text)
-              if holder and holder.group(1) in spaces:declared+=len(re.findall(r'@GameTest\s*\(',text))
+          # Every case in the namespaces this job runs, by the namespace each case is given: a new file in them is counted without a list to keep.
+          declared=int(subprocess.check_output(['python3','tools/structure_groups.py','count','ghosts,fan488,lake_house,playtest492,borrasca'],text=True))
           assert declared>=20,declared
           assert completed and int(completed[-1])==declared, (completed,declared)
           print(f'All {declared} focused native neighbouring cases passed; the complete suite remains required.')

@@ -16,6 +16,7 @@ by: its @GameTest templateNamespace when it has one, otherwise its class's @Game
 Usage:
   python3 tools/structure_groups.py namespaces PART      the part's namespaces, comma-separated, for -PgameTestNamespaces
   python3 tools/structure_groups.py declared PART        how many cases the part declares
+  python3 tools/structure_groups.py count NAME,NAME      how many cases the_oldest_house_NAME declares, for a job that runs those alone
   python3 tools/structure_groups.py --check              every namespace named here is in the default list and in one part, every declared
                                                          case is in a namespace the default list runs, the parts add up to every case, and
                                                          the workflow runs every part
@@ -117,6 +118,15 @@ def declared(part):
     return sum(1 for n in cases() if n in spaces)
 
 
+def count(names):
+    """How many cases these namespaces hold, by the names they have after the mod's own."""
+    spaces = {MOD + '_' + name for name in names}
+    unknown = sorted(spaces - set(default_namespaces()))
+    if unknown:
+        raise SystemExit(f'build.gradle does not run {unknown}')
+    return sum(1 for n in cases() if n in spaces)
+
+
 def check():
     parts = groups()
     every = {n for names in parts.values() for n in names}
@@ -142,6 +152,8 @@ def main(argv):
         print(','.join(groups()[argv[1]]))
     elif len(argv) == 2 and argv[0] == 'declared' and argv[1] in GROUPS:
         print(declared(argv[1]))
+    elif len(argv) == 2 and argv[0] == 'count':
+        print(count(argv[1].split(',')))
     else:
         raise SystemExit(__doc__)
 
