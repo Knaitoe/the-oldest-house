@@ -2,6 +2,7 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import com.mojang.authlib.GameProfile;
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.client.KeptView;
 import io.github.knaitoe.theoldesthouse.house.HouseLayout;
 import io.github.knaitoe.theoldesthouse.labyrinth.ClapGameClock;
 import io.github.knaitoe.theoldesthouse.labyrinth.ClapGhostEntity;
@@ -52,6 +53,42 @@ public final class ClapGameTests {
         helper.assertTrue(!clock.equip(owner, 1000), "a second equip does not reset the start time");
         helper.assertTrue(!clock.expired(1279) && clock.expired(1280),
                 "the deadline is exactly sixty seconds after equipping, including counting");
+        helper.succeed();
+    }
+
+    /**
+     * 0.4.826: the labyrinth and the cloth hold the camera, and only the cloth holds the interface, which it is drawn as part of. F1
+     * pressed in the labyrinth stands when the reader leaves it, and the cloth gives back what they had as soon as it is off.
+     */
+    @GameTest(template = "empty")
+    public static void whatAReaderHidWithF1IsTheirsInAndOutOfTheLabyrinth(GameTestHelper helper) {
+        var eyes = new KeptView<String>();
+        var now = eyes.next(false, false, "eyes", new KeptView.View<>("behind", false));
+        helper.assertTrue(now.camera().equals("behind") && !now.hidden(), "nothing is held in the open");
+        now = eyes.next(true, false, "eyes", now);
+        helper.assertTrue(now.camera().equals("eyes") && !now.hidden(), "the labyrinth is seen through the reader's own eyes, their interface as it was");
+        // F1, inside.
+        now = eyes.next(true, false, "eyes", new KeptView.View<>(now.camera(), true));
+        helper.assertTrue(now.hidden(), "F1 hides the interface in the labyrinth");
+        now = eyes.next(false, false, "eyes", now);
+        helper.assertTrue(now.camera().equals("behind"), "outside again they have the camera they chose");
+        helper.assertTrue(now.hidden(), "the interface a reader hid in the labyrinth came back by itself when they left it");
+        // In again with it hidden, and F1 to show it.
+        now = eyes.next(true, false, "eyes", now);
+        now = eyes.next(true, false, "eyes", new KeptView.View<>(now.camera(), false));
+        now = eyes.next(false, false, "eyes", now);
+        helper.assertTrue(!now.hidden(), "the interface a reader showed in the labyrinth went away by itself when they left it");
+        // The cloth, put on and taken off inside, over an interface that was hidden there.
+        now = eyes.next(true, false, "eyes", now);
+        now = eyes.next(true, false, "eyes", new KeptView.View<>(now.camera(), true));
+        now = eyes.next(true, true, "eyes", now);
+        helper.assertTrue(!now.hidden(), "the cloth over the eyes is drawn, F1 or not");
+        now = eyes.next(true, true, "eyes", new KeptView.View<>(now.camera(), true));
+        helper.assertTrue(!now.hidden(), "and F1 does not see through it");
+        now = eyes.next(true, false, "eyes", now);
+        helper.assertTrue(now.hidden() && now.camera().equals("eyes"), "with the cloth off, the interface is hidden again, still in the labyrinth");
+        now = eyes.next(false, false, "eyes", now);
+        helper.assertTrue(now.hidden() && now.camera().equals("behind"), "and outside it is as they left it: " + now);
         helper.succeed();
     }
 

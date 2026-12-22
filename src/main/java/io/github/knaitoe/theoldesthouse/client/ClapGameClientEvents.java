@@ -15,8 +15,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 
 @EventBusSubscriber(modid = TheOldestHouse.MOD_ID, value = Dist.CLIENT)
 public final class ClapGameClientEvents {
-    private static CameraType previousCamera;
-    private static boolean previousHideGui;
+    private static final KeptView<CameraType> VIEW = new KeptView<>();
     private ClapGameClientEvents() {}
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         enforceView();
@@ -26,27 +25,16 @@ public final class ClapGameClientEvents {
     }
     private static void enforceView() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null) {
-            restore(mc);
+        boolean here = mc.player != null && mc.level != null;
+        boolean cloth = here && (ClapGameClientState.bound() || BlindfoldItem.isWorn(mc.player));
+        boolean held = here && (ClapGameClientState.ending() || DoorLeakClientState.labyrinth());
+        var view = VIEW.next(held, cloth, CameraType.FIRST_PERSON,
+                new KeptView.View<>(mc.options.getCameraType(), mc.options.hideGui));
+        mc.options.setCameraType(view.camera());
+        mc.options.hideGui = view.hidden();
+        if (!here) {
             ClapGameClientState.clear();
             DoorLeakClientState.clear();
-            return;
-        }
-        boolean cloth = ClapGameClientState.bound() || BlindfoldItem.isWorn(mc.player);
-        if (cloth || ClapGameClientState.ending() || DoorLeakClientState.labyrinth()) {
-            if (previousCamera == null) {
-                previousCamera = mc.options.getCameraType();
-                previousHideGui = mc.options.hideGui;
-            }
-            mc.options.setCameraType(CameraType.FIRST_PERSON);
-            if (cloth) mc.options.hideGui = false;
-        } else restore(mc);
-    }
-    private static void restore(Minecraft mc) {
-        if (previousCamera != null) {
-            mc.options.setCameraType(previousCamera);
-            mc.options.hideGui = previousHideGui;
-            previousCamera = null;
         }
     }
     @SubscribeEvent public static void camera(ViewportEvent.ComputeCameraAngles event) {
