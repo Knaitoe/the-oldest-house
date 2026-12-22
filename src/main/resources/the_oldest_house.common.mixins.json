@@ -29,7 +29,8 @@
     "PiecePistonMixin",
     "StillGroundMixin",
     "HouseBorderMixin",
-    "UnloadOnceMixin"
+    "UnloadOnceMixin",
+    "WornOutMixin"
   ],
   "injectors": {
     "defaultRequire": 1

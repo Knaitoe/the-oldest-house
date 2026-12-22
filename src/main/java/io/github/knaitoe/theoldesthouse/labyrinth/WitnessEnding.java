@@ -19,9 +19,20 @@ import net.minecraft.world.phys.*;
 public final class WitnessEnding {
     private WitnessEnding(){}
     public static boolean qualified(LabyrinthData data,UUID player){return WitnessAccount.ready(data,player)&&WitnessAccount.readPlay(data,player);}
+    private static List<ItemEntity> beside(ServerPlayer player,BlockPos cell){
+        var inside=player.server.getLevel(HouseDimensions.INTERIOR);
+        return inside==null?List.of():inside.getEntitiesOfClass(ItemEntity.class,new AABB(cell).inflate(6),ItemEntity::isAlive);
+    }
     private static @Nullable ItemEntity laidDown(ServerPlayer player,BlockPos cell,UUID weapon){
-        return player.serverLevel().getEntitiesOfClass(ItemEntity.class,new AABB(cell).inflate(6),
-                item->item.isAlive()&&WeaponHistory.wounds(item.getItem(),weapon)).stream().findFirst().orElse(null);
+        return beside(player,cell).stream().filter(item->WeaponHistory.wounds(item.getItem(),weapon)).findFirst().orElse(null);
+    }
+    /**
+     * The weapon this reader is to lay beside the cell, or null if there is none to lay down. A reader who left their one thing on the
+     * hall stand has already laid it down, a long way above (0.4.704). A favorite that is worn out or nowhere to be found is not asked
+     * for; the next weapon they have with them is (0.4.826).
+     */
+    public static @Nullable UUID asked(ServerPlayer player,BlockPos cell){
+        return HouseKeeping.of(player).kept.isEmpty()?WeaponHistory.asked(player,beside(player,cell).stream().map(ItemEntity::getItem).toList()):null;
     }
     public static boolean begin(ServerPlayer player){
         BlockPos origin=HouseSavedData.get(player.server).houseOrigin();
@@ -39,8 +50,7 @@ public final class WitnessEnding {
         if(!player.isShiftKeyDown()||!player.getMainHandItem().isEmpty()||!player.getOffhandItem().isEmpty()){
             FinaleController.words(player,cell.above(),"Both hands empty. Bow your head. Leave the door open.");return false;
         }
-        // 0.4.704: a reader who left their one thing on the hall stand has already laid it down, a long way above.
-        UUID weapon=io.github.knaitoe.theoldesthouse.house.HouseKeeping.of(player).kept.isEmpty()?WeaponHistory.favorite(player):null;
+        UUID weapon=asked(player,cell);
         ItemEntity laid=weapon==null?null:laidDown(player,cell,weapon);
         if(weapon!=null&&laid==null){
             FinaleController.words(player,cell.above(),"Lay the original weapon beside the cell. An empty hand is only part of it.");return false;

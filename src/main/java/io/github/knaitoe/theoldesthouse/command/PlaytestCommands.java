@@ -240,7 +240,7 @@ public final class PlaytestCommands {
                 item -> item.isAlive() && WeaponHistory.wounds(item.getItem(), weapon)).stream().findFirst().orElse(null);
     }
     private static String witnessSpace(ServerPlayer player, BlockPos origin) {
-        UUID weapon = WeaponHistory.favorite(player); int original = originalSlot(player, weapon);
+        UUID weapon = WitnessEnding.asked(player, FinaleArchitecture.cell(origin)); int original = originalSlot(player, weapon);
         if (weapon != null && original < 0 && laidWeapon(player, origin, weapon) == null)
             return "Carry your recorded original weapon (retrieve it from the Mother if necessary). This command never creates a replacement original.";
         int needed = 0, empty = 0, selected = player.getInventory().selected;
@@ -249,7 +249,7 @@ public final class PlaytestCommands {
         return empty < needed ? "Make " + needed + " empty inventory slots so both hands can be stored safely. No equipment was moved." : null;
     }
     private static void beginWitness(ServerPlayer player, BlockPos origin, MinotaurEntity actor) {
-        var inventory = player.getInventory(); UUID weapon = WeaponHistory.favorite(player);
+        var inventory = player.getInventory(); UUID weapon = WitnessEnding.asked(player, FinaleArchitecture.cell(origin));
         int original = originalSlot(player, weapon); ItemStack laid = original < 0 ? ItemStack.EMPTY : inventory.removeItemNoUpdate(original);
         var moved = new LinkedHashMap<Integer, Integer>(); ItemEntity item = null;
         var data = LabyrinthData.get(player.server); var oldAccount = data.state(WitnessAccount.STATE);

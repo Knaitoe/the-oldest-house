@@ -31,7 +31,7 @@ import net.neoforged.neoforge.gametest.*;
 @PrefixGameTestTemplate(false)
 public final class PlaytestCommandTests {
     private static final List<StaircaseAccessTests.Fixture> ACTIVE = new ArrayList<>();
-    @FunctionalInterface private interface Check { boolean run(StaircaseAccessTests.Fixture f, int tick); }
+    @FunctionalInterface interface Check { boolean run(StaircaseAccessTests.Fixture f, int tick); }
     private static CommandDispatcher<CommandSourceStack> commands() {
         var dispatcher = new CommandDispatcher<CommandSourceStack>(); HouseCommands.register(dispatcher); return dispatcher;
     }
@@ -42,7 +42,7 @@ public final class PlaytestCommandTests {
         try { return d.execute(root+" test " + text, p.createCommandSourceStack().withPermission(2)); }
         catch (Exception e) { throw new IllegalStateException(text, e); }
     }
-    private static void run(GameTestHelper h, int coordinate, Check check) {
+    static void run(GameTestHelper h, int coordinate, Check check) {
         var f = new StaircaseAccessTests.Fixture(h, coordinate); ACTIVE.add(f);
         var b = f.base;
         for (var chunk : FinaleArchitecture.routeChunks(f.origin)) f.chunks.hold(f.level, new AABB(chunk.getWorldPosition()).inflate(1));
@@ -75,7 +75,7 @@ public final class PlaytestCommandTests {
                 &&(e instanceof MinotaurEntity||e instanceof ItemEntity||e.getTags().contains("HouseFinaleWords")||e.getTags().contains("HouseCollapseDebris"))) entities.add(e);
         entities.forEach(Entity::discard); f.close(); ACTIVE.remove(f);
     }
-    private static void cleanup() { for(var f:new ArrayList<>(ACTIVE)) close(f); }
+    static void cleanup() { for(var f:new ArrayList<>(ACTIVE)) close(f); }
     @AfterBatch(batch="test_command_doors") public static void doorsCleanup(ServerLevel l){cleanup();}
     @AfterBatch(batch="test_command_cell") public static void cellCleanup(ServerLevel l){cleanup();}
     @AfterBatch(batch="test_command_claim") public static void claimCleanup(ServerLevel l){cleanup();}
@@ -87,11 +87,11 @@ public final class PlaytestCommandTests {
     @AfterBatch(batch="test_command_shy") public static void shyCleanup(ServerLevel l){cleanup();}
     @AfterBatch(batch="test_command_escape_route") public static void escapeRouteCleanup(ServerLevel l){cleanup();}
     @AfterBatch(batch="test_command_route_peer") public static void routePeerCleanup(ServerLevel l){cleanup();}
-    private static ServerPlayer source(GameTestHelper h, StaircaseAccessTests.Fixture f, String name) {
+    static ServerPlayer source(GameTestHelper h, StaircaseAccessTests.Fixture f, String name) {
         var p=f.player(h,name); p.teleportTo(f.level,f.source.getX()+.5,f.source.getY(),f.source.getZ()+4.5,0,0);
         p.connection.resetPosition(); return p;
     }
-    private static MinotaurEntity prisoner(StaircaseAccessTests.Fixture f) { return FinaleController.ensureCaged(f.level,f.origin); }
+    static MinotaurEntity prisoner(StaircaseAccessTests.Fixture f) { return FinaleController.ensureCaged(f.level,f.origin); }
 
     /** The testing panel names every vignette after its source, never a blank or a made-up title. */
     @GameTest(template="empty",batch="vignette_panel_sources",timeoutTicks=20)

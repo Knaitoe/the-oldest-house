@@ -274,8 +274,7 @@ public final class FinaleController {
         if(FinaleProgress.committed(FinaleProgress.phase(player.server,player.getUUID())))return false;
         // 0.4.704: what the reader left on the hall stand comes to their hand here, and is the one that wounds (HouseKeeping.handOver).
         io.github.knaitoe.theoldesthouse.house.HouseKeeping.handOver(player);
-        UUID weapon=WeaponHistory.favorite(player);
-        if(weapon==null){ItemStack fallback=new ItemStack(Items.STONE_SWORD);WeaponHistory.record(player,fallback,1);player.getInventory().add(fallback);weapon=WeaponHistory.favorite(player);}
+        UUID weapon=armed(player);
         world.putUUID("Owner",player.getUUID());LabyrinthData.get(player.server).setState(FinaleProgress.STATE,world);
         CompoundTag record=FinaleProgress.player(player.server,player.getUUID());record.putString("Phase",(world.getBoolean("MinotaurWounded")?FinaleProgress.Phase.COLLAPSE:FinaleProgress.Phase.FIGHT).name());record.putUUID("Weapon",weapon);
         if(world.hasUUID("WoundedCreature"))record.putUUID("Creature",world.getUUID("WoundedCreature"));
@@ -284,6 +283,21 @@ public final class FinaleController {
         FinaleArchitecture.seal(player.serverLevel(),origin,true);FinaleArchitecture.openCell(player.serverLevel(),origin);
         ensureMinotaur(player,origin,record);FinaleProgress.save(player.server,player.getUUID(),record);
         LabyrinthData.get(player.server).clearReturns(player.getUUID());return true;
+    }
+    /** The weapon a fight answers to: the one asked of the reader ({@link WeaponHistory#asked}), or, if they have none, a stone sword, which they are given. */
+    private static UUID armed(ServerPlayer player){
+        UUID weapon=WeaponHistory.asked(player,List.of());if(weapon!=null)return weapon;
+        ItemStack fallback=new ItemStack(Items.STONE_SWORD);WeaponHistory.record(player,fallback,1);weapon=WeaponHistory.identity(fallback);
+        if(!player.getInventory().add(fallback))player.drop(fallback,false);
+        return weapon;
+    }
+    /** 0.4.826: the weapon a fight answers to is worn out, burned or lost in the middle of it. The fight goes on with another. */
+    static void weaponGone(MinecraftServer server,UUID weapon){
+        for(ServerPlayer player:List.copyOf(server.getPlayerList().getPlayers())){
+            CompoundTag record=FinaleProgress.player(server,player.getUUID());
+            if(FinaleProgress.phase(record)!=FinaleProgress.Phase.FIGHT||!record.hasUUID("Weapon")||!weapon.equals(record.getUUID("Weapon")))continue;
+            record.putUUID("Weapon",armed(player));FinaleProgress.save(server,player.getUUID(),record);
+        }
     }
     private static void ensureMinotaur(ServerPlayer player,BlockPos origin,CompoundTag record){
         ServerLevel level=player.serverLevel();BlockPos cell=FinaleArchitecture.cell(origin);level.getChunkAt(cell);
@@ -367,7 +381,7 @@ public final class FinaleController {
         UUID original=WeaponHistory.favorite(player);
         if(original==null){words(player,witness.blockPosition().above(2),"Bring the weapon your hand remembers. The shield alone will not finish it.");return;}
         ItemStack sample=WeaponHistory.sample(player,original);String name=sample.getHoverName().getString();
-        boolean kept=MotherCollection.get(player.server).all().stream().filter(e->!e.pet).anyMatch(e->original.equals(WeaponHistory.identity(e.item(player.registryAccess()))));
+        boolean kept=WeaponHistory.shelved(player,original);
         String answer=WeaponHistory.wounds(player.getMainHandItem(),original)?"That is the one. Face its rush with the shield. Strike when it stops.":kept?"Your "+name+" is on her shelf. Recover it before opening that cell.":"The "+name+" you used most. Bring the original. The House can copy an edge, not its history.";
         words(player,witness.blockPosition().above(2),answer);
     }
@@ -386,6 +400,8 @@ public final class FinaleController {
         record.putString("Phase",(kept?FinaleProgress.Phase.IMPRISONED:FinaleProgress.Phase.LOCKED_OUT).name());record.putBoolean("NeedsRespawn",true);
         if(kept)imprison(player.server,player.getUUID(),true);
         WitnessEnding.keepWeaponOnDeath(player,record);
+        // 0.4.826: all they carry is the Mother's now, but no journal ever is (journal.PostMortem).
+        io.github.knaitoe.theoldesthouse.journal.PostMortem.fellAtTheEnd(player);
         for(int i=0;i<player.getInventory().getContainerSize();i++)keep(player,player.getInventory().removeItemNoUpdate(i));
         keep(player,player.containerMenu.getCarried());player.containerMenu.setCarried(ItemStack.EMPTY);
         java.util.List<TamableAnimal> keptPets=new java.util.ArrayList<>();
@@ -404,6 +420,8 @@ public final class FinaleController {
             if(lent!=null){lent.sealed=true;MotherCollection.get(player.server).setDirty();}
         }
         FinaleProgress.save(player.server,player.getUUID(),record);LabyrinthData.get(player.server).clearReturns(player.getUUID());
+        // 0.4.826: a death on the way up shuts the House to them at once, and that is an ending as much as the cell's door is.
+        if(!kept)io.github.knaitoe.theoldesthouse.journal.Quotes.ending(player.server,player.getUUID());
         if(was!=FinaleProgress.Phase.IMPRISONED&&record.hasUUID("Creature")&&player.serverLevel().getEntity(record.getUUID("Creature")) instanceof MinotaurEntity creature&&creature.motion()!=MinotaurEntity.WOUNDED){
             // The one that killed them is out: it waits to see them wake behind the bars, then goes into the dark of the stairs.
             // A prisoner not yet risen changes only where no other living reader can see it.
@@ -438,6 +456,7 @@ public final class FinaleController {
     @SubscribeEvent public static void respawned(PlayerEvent.PlayerRespawnEvent event){
         if(event.getEntity() instanceof ServerPlayer player){CompoundTag record=FinaleProgress.player(player.server,player.getUUID());if(record.getBoolean("NeedsRespawn")){
             player.getInventory().clearContent();record.remove("NeedsRespawn");FinaleProgress.save(player.server,player.getUUID(),record);
+            io.github.knaitoe.theoldesthouse.journal.Journals.get(player.server).returnLost(player);
             if(FinaleProgress.phase(record)==FinaleProgress.Phase.IMPRISONED){BlockPos origin=HouseSavedData.get(player.server).houseOrigin();
                 if(origin!=null)words(player,FinaleArchitecture.cell(origin).south(2).above(2),"You are on the other side of the bars now.");}}}
     }

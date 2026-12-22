@@ -34,7 +34,7 @@ The House quotes a reader's own words rarely, exactly, and only to that reader. 
   - It goes on the first blank page after their writing.
   - It is written once for each reader.
 - **Why the journal.** Every ending book is a written book that can be handed to anyone. The journal is the one book nobody else opens, so the House's last page goes there.
-- **Code.** `Quotes.ending` is called from `FinaleController` (escape, the cell's door, a collapse releasing the kept) and from `WitnessEnding`.
+- **Code.** `Quotes.ending` is called from `FinaleController` (escape, the cell's door, a collapse releasing the kept, and since 0.4.826 a death on the way up, which locks the reader out) and from `WitnessEnding`.
 
 ## What may be quoted
 

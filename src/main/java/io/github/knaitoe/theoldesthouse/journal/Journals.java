@@ -62,7 +62,10 @@ public final class Journals extends SavedData {
         final Map<Integer,TornPages.Torn> torn=new HashMap<>();
         int tornSerial;
         /** The halls left before a journal lost in a story room is found again; the pages written since the last death, and those soaked by it (PostMortem). */
-        int waiting;final java.util.Set<Integer> since=new java.util.HashSet<>(),soaked=new java.util.HashSet<>();
+        int waiting;
+        /** 0.4.826: it lies open in a hall, where its reader fell or by the door of the third hall after, and nobody has taken it up. */
+        boolean lying;
+        final java.util.Set<Integer> since=new java.util.HashSet<>(),soaked=new java.util.HashSet<>();
         /** The lines the House could quote, as written (Quotes); the order they came in; whether the other hand has copied one out; and the page the House's last page went on. */
         final List<Quotes.Line> lines=new ArrayList<>();long lineOrder;boolean copied;int ended;
         // Not saved: the screen's allowance.
@@ -92,7 +95,7 @@ public final class Journals extends SavedData {
     public ItemStack issue(ServerPlayer p){
         var b=book(p.getUUID());
         if(b.issue>0&&b.lost)b.wear=Math.min(WORN,b.wear+1);
-        b.issue++;b.lost=false;b.name=p.getGameProfile().getName();setDirty();
+        b.issue++;b.lost=false;b.lying=false;b.name=p.getGameProfile().getName();setDirty();
         return stack(p.getUUID(),b);
     }
     static ItemStack stack(UUID owner,Book b){
@@ -295,10 +298,15 @@ public final class Journals extends SavedData {
         p.displayClientMessage(Component.literal("A parcel addressed in your own hand was waiting for you: a blank journal. You don't remember sending it."),false);
         return true;
     }
-    /** A journal destroyed or lost out in the world waits for its owner on their next arrival in the House, one wear worse. */
+    /**
+     * A journal destroyed or lost out in the world waits for its owner on their next arrival in the House, one wear worse.
+     * 0.4.826: a reader with no more halls to come into (PostMortem.noMoreHalls) has it wherever they are, and so one that waited for a
+     * hall, or lies in one they cannot get back to, no worse for that.
+     */
     public boolean returnLost(ServerPlayer p){
-        if(!lost(p.getUUID())||carries(p))return false;
-        give(p,issue(p));
+        var b=books.get(p.getUUID());if(b==null||!b.lost&&b.waiting<=0&&!b.lying||carries(p))return false;
+        if(!b.lost&&!PostMortem.noMoreHalls(p))return false;
+        b.waiting=0;give(p,issue(p));
         p.displayClientMessage(Component.literal(wear(p.getUUID())>=WORN?"Your journal is back in your hands, swollen and torn. Every word is still there.":"Your journal is back in your hands, water-stained. Every word is still there."),false);
         return true;
     }
@@ -341,7 +349,7 @@ public final class Journals extends SavedData {
     public static void arrived(ServerPlayer p){if(p.isSpectator())return;var data=get(p.server);if(!data.grantIfNone(p))data.returnLost(p);}
     @SubscribeEvent public static void tick(ServerTickEvent.Post e){
         if(e.getServer().getTickCount()%100!=0)return;
-        for(var p:e.getServer().getPlayerList().getPlayers())if(p.isAlive()&&!p.isSpectator()&&HouseDimensions.isHouseDimension(p.level().dimension()))get(e.getServer()).returnLost(p);
+        for(var p:e.getServer().getPlayerList().getPlayers())if(p.isAlive()&&!p.isSpectator()&&(HouseDimensions.isHouseDimension(p.level().dimension())||PostMortem.noMoreHalls(p)))get(e.getServer()).returnLost(p);
     }
 
     public static Journals load(CompoundTag tag,HolderLookup.Provider registries){
@@ -351,7 +359,7 @@ public final class Journals extends SavedData {
             var t=all.getCompound(key);var b=new Book();b.issue=t.getInt("Issue");b.wear=t.getInt("Wear");b.lost=t.getBoolean("Lost");b.name=t.getString("Name");b.inked=t.getInt("Inked");
             var pages=t.getCompound("Pages");for(String k:pages.getAllKeys()){try{int i=Integer.parseInt(k);if(i>=1&&i<=PAGES)b.pages.put(i,JournalPage.load(pages.getCompound(k)));}catch(NumberFormatException ignored){}}
             var rubbed=t.getCompound("Rubbed");for(String k:rubbed.getAllKeys())if(Rubbings.byId(k)!=null)b.rubbed.put(k,rubbed.getInt(k));
-            b.waiting=t.getInt("Waiting");for(int i:t.getIntArray("Since"))b.since.add(i);for(int i:t.getIntArray("Soaked"))b.soaked.add(i);
+            b.waiting=t.getInt("Waiting");b.lying=t.getBoolean("Lying");for(int i:t.getIntArray("Since"))b.since.add(i);for(int i:t.getIntArray("Soaked"))b.soaked.add(i);
             b.tornSerial=t.getInt("TornSerial");var torn=t.getCompound("Torn");
             for(String k:torn.getAllKeys()){try{int i=Integer.parseInt(k);if(i>=1&&i<=PAGES)b.torn.put(i,TornPages.Torn.load(torn.getCompound(k)));}catch(NumberFormatException ignored){}}
             var lines=t.getList("Lines",net.minecraft.nbt.Tag.TAG_COMPOUND);for(int i=0;i<lines.size()&&b.lines.size()<Quotes.KEPT;i++){var l=Quotes.Line.load(lines.getCompound(i));if(l!=null)b.lines.add(l);}
@@ -367,7 +375,7 @@ public final class Journals extends SavedData {
             var pages=new CompoundTag();for(var p:b.pages.entrySet())pages.put(Integer.toString(p.getKey()),p.getValue().save());t.put("Pages",pages);
             if(!b.rubbed.isEmpty()){var rubbed=new CompoundTag();b.rubbed.forEach(rubbed::putInt);t.put("Rubbed",rubbed);}
             if(b.tornSerial>0)t.putInt("TornSerial",b.tornSerial);
-            if(b.waiting>0)t.putInt("Waiting",b.waiting);if(!b.since.isEmpty())t.putIntArray("Since",b.since.stream().mapToInt(Integer::intValue).toArray());if(!b.soaked.isEmpty())t.putIntArray("Soaked",b.soaked.stream().mapToInt(Integer::intValue).toArray());
+            if(b.waiting>0)t.putInt("Waiting",b.waiting);if(b.lying)t.putBoolean("Lying",true);if(!b.since.isEmpty())t.putIntArray("Since",b.since.stream().mapToInt(Integer::intValue).toArray());if(!b.soaked.isEmpty())t.putIntArray("Soaked",b.soaked.stream().mapToInt(Integer::intValue).toArray());
             if(!b.torn.isEmpty()){var torn=new CompoundTag();b.torn.forEach((i,page)->torn.put(Integer.toString(i),page.save()));t.put("Torn",torn);}
             if(!b.lines.isEmpty()){var lines=new net.minecraft.nbt.ListTag();for(var l:b.lines)lines.add(l.save());t.put("Lines",lines);}
             if(b.lineOrder>0)t.putLong("LineOrder",b.lineOrder);if(b.copied)t.putBoolean("Copied",true);if(b.ended>0)t.putInt("Ended",b.ended);if(b.ribbon>0)t.putInt("Ribbon",b.ribbon);

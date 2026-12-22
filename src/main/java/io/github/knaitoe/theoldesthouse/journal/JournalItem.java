@@ -24,7 +24,7 @@ public final class JournalItem extends Item {
     }
     /** Picked up from where it lay open, it is shut again. */
     @Override public void inventoryTick(ItemStack stack,Level level,net.minecraft.world.entity.Entity holder,int slot,boolean selected){
-        if(!level.isClientSide&&PostMortem.isOpen(stack))net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,stack,t->t.remove(PostMortem.OPEN));
+        if(level instanceof ServerLevel server&&PostMortem.isOpen(stack))PostMortem.takenUp(server,stack);
     }
     /** Burnt, crushed or torn apart out in the world: it finds its way back to its owner. */
     @Override public void onDestroyed(ItemEntity item){

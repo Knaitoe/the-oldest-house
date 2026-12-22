@@ -57,6 +57,11 @@ How a thing stands in the well (`HallStandDisplay.look`):
 - **The third ending.** A reader whose thing is on the stand has already laid it down, a long way above; they do not lay their favorite
   beside the cell. The thing stays on the stand.
 - A reader with nothing on the stand plays as before: their most used weapon is the one he answers to.
+- **A weapon that is gone is nobody's favorite** (0.4.826). A favorite that has worn out, burned, or fallen out of the world is marked
+  so in the history of everyone who used it (`WeaponHistory.gone`), and the next most used takes its place. If a favorite still exists
+  but was not brought, and is not on the Mother's shelf to be claimed at the cell either, he answers to the most used of the weapons
+  the reader has with them (`WeaponHistory.asked`). If the weapon he answers to is lost in the fight itself, the fight goes on with
+  the next.
 
 ## Single and multiplayer
 
