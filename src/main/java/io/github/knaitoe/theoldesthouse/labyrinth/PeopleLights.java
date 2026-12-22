@@ -399,7 +399,9 @@ public final class PeopleLights {
             if(b==null||!PeopleLightsSite.inside(rel(p.position(),b))){if(CRAWLERS.containsKey(p.getUUID()))uncrawl(p);continue;}
             // A reader who has finished the house walks into a quiet one: they start no evening, and join none as a reader.
             var own=own(p);boolean done=own.getBoolean("Completed");var e=HOUSES.get(b.asLong());
-            if(e==null){if(done)continue;e=new Evening(b);HOUSES.put(b.asLong(),e);}
+            // 0.4.826: none begins before the house's people have loaded (RoomActors), which is a moment after a reader who comes back into the game. It
+            // began by clearing out the last evening's, and the ones who loaded after that stood about in the new one.
+            if(e==null){if(done||!RoomActors.ready(p.serverLevel(),lot(b)))continue;e=new Evening(b);HOUSES.put(b.asLong(),e);}
             if(!done&&!e.order.contains(p.getUUID())){e.order.add(p.getUUID());fresh(p);}
             if(seen.add(b.asLong()))step(p.serverLevel(),e);
             reader(p,b,own,e);

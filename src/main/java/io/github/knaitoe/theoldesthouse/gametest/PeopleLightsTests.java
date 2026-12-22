@@ -1,17 +1,31 @@
 package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import io.github.knaitoe.theoldesthouse.network.HouseFadePayload;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.locks.LockSupport;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.*;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
@@ -476,4 +490,60 @@ public final class PeopleLightsTests {
             .thenSucceed();
     }
     @AfterBatch(batch="people_pass") public static void passDone(ServerLevel l){close();}
+
+    // ------------------------------------------------------------------------------------------------ 0.4.826, the review's findings
+    /** Everything sent to one reader's screen, by the tick: the chat, the line in the corner, and when it was dark. */
+    private static final class Screen{
+        final ServerPlayer p;final List<String> chat=new ArrayList<>();record Line(int tick,String text){}
+        final List<Line> corner=new ArrayList<>();int tick,darkFrom=-1,darkTo=-1;
+        Screen(ServerPlayer p){this.p=p;}
+        void tick(){tick++;for(var packet:NativeTestPlayers.packets(p)){
+            if(packet instanceof ClientboundSystemChatPacket c){if(c.overlay())corner.add(new Line(tick,c.content().getString()));else chat.add(c.content().getString());}
+            else if(packet instanceof ClientboundCustomPayloadPacket c&&c.payload() instanceof HouseFadePayload fade){darkFrom=tick+fade.fadeIn()-2;darkTo=tick+fade.fadeIn()+fade.hold()+2;}}}
+        boolean dark(){return tick>=darkFrom&&tick<=darkTo;}
+        /** How long a line stood in the corner before another took its place, or that it was never there. */
+        String wiped(String text){for(int i=0;i<corner.size();i++)if(corner.get(i).text().equals(text)){
+                for(var next:corner.subList(i+1,corner.size()))if(!next.text().equals(text)){int stood=next.tick()-corner.get(i).tick();return stood<60?"\""+text+"\" stood "+stood+" ticks, then \""+next.text()+"\". ":"";}
+                return "";}
+            return "\""+text+"\" never stood. ";}
+    }
+    private record Thing(Vec3 at,int shape){}
+    /** A reader's eyes on somebody of the household, or on the truck: each time it is gone, somewhere else or in another shape from one tick to the next, in plain sight. */
+    private static final class Eyes{
+        final Screen screen;final BlockPos b;final String who;final Supplier<Thing> what;final List<String> jumps=new ArrayList<>();Thing was;Vec3 stood;boolean seen,begun;
+        Eyes(Screen screen,BlockPos b,String who,Supplier<Thing> what){this.screen=screen;this.b=b;this.who=who;this.what=what;}
+        private String rel(Vec3 at){return String.format(Locale.ROOT,"(%.1f,%.1f,%.1f)",at.x-b.getX(),at.y-b.getY(),at.z-b.getZ());}
+        void tick(){
+            var p=screen.p;var is=what.get();boolean still=stood!=null&&p.position().distanceTo(stood)<1;stood=p.position();boolean now=is!=null&&HouseWatchers.sees(p,is.at());
+            if(begun&&still&&!screen.dark()){
+                if(was!=null&&is==null&&seen)jumps.add(who+" gone from "+rel(was.at()));
+                else if(was==null&&is!=null&&now)jumps.add(who+" out of nothing at "+rel(is.at()));
+                else if(was!=null&&is!=null&&(is.at().distanceTo(was.at())>1||is.shape()!=was.shape())&&(seen||now))jumps.add(who+" from "+rel(was.at())+" as "+was.shape()+" to "+rel(is.at())+" as "+is.shape());}
+            was=is;seen=now;begun=true;
+        }
+    }
+    private static Supplier<Thing> body(Supplier<LiteraryActor> cast){return ()->{var a=cast.get();return a==null?null:new Thing(a.position().add(0,.6,0),a.phase());};}
+    private static Supplier<Thing> kelly(LiteraryTests.Fixture f){return body(()->PeopleLights.kellyActor(f.level(P),f.base(P)));}
+    /** Everybody of the cast in the lot, whether the evening knows them or not. */
+    private static List<LiteraryActor> cast(LiteraryTests.Fixture f){return RoomActors.all(f.level(P),lot(f.base(P)),a->P.id().equals(a.scene())&&PeopleLights.cast(a.phase()));}
+    /** The key a rider holds, as the game sends it. */
+    private static void forward(ServerPlayer p,float how){p.connection.handlePlayerInput(new ServerboundPlayerInputPacket(0,how,false,false));}
+
+    /** A reader quits in the evening's second day, the house is put away with Kelly at the table, and they come back into the game: the evening begins again, and only its own Kelly is there. */
+    @GameTest(template="empty",batch="people_restart",timeoutTicks=20000)
+    public static void aReaderWhoQuitsAndComesBackFindsNobodyFromTheEveningBefore(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={f.player("people_restart",P)};var b=f.base(P);var l=f.level(P);
+        walkIn(h,f,p[0])
+            .thenExecute(()->PeopleLights.advance(l,b,PeopleLights.SECOND_DAY))
+            .thenWaitUntil(()->{var k=PeopleLights.kellyActor(l,b);h.assertTrue(PeopleLights.stage(b)==PeopleLights.SECOND_DAY&&!PeopleLights.asleep(p[0])&&k!=null&&k.phase()==PeopleLights.KELLY_CHAIR,"the second day, Kelly at the table");})
+            .thenExecute(()->at(f,p[0],.5,0,-6.5,180,0)).thenIdle(5)
+            .thenExecute(()->{NativeTestPlayers.remove(p[0]);f.players.remove(p[0]);PeopleLights.clearAll();f.chunks.close();})
+            .thenWaitUntil(()->{LockSupport.parkNanos(1_000_000L);h.assertTrue(!l.areEntitiesLoaded(ChunkPos.asLong(b.offset(PeopleLightsSite.KELLY_PLACE))),"the house is put away with her in it");})
+            .thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"people_restart",p[0].getUUID());f.players.add(p[0]);h.assertTrue(p[0].level()==l,"back in the house");})
+            .thenWaitUntil(()->{LockSupport.parkNanos(1_000_000L);h.assertTrue(RoomActors.ready(l,lot(b))&&PeopleLights.stage(b)==PeopleLights.PROLOGUE&&!PeopleLights.asleep(p[0]),"the evening begins again, up on the loft");})
+            .thenIdle(40)
+            .thenExecute(()->{var k=PeopleLights.kellyActor(l,b);var all=cast(f);h.assertTrue(k!=null&&all.size()==1&&all.get(0)==k,"nobody but the Kelly lying beside them: "+all.stream().map(a->a.phase()+" at "+a.position().subtract(b.getX(),b.getY(),b.getZ())).toList());})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="people_restart") public static void restartDone(ServerLevel l){close();}
 }
