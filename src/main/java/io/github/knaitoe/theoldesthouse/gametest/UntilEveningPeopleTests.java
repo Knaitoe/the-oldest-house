@@ -110,6 +110,19 @@ public final class UntilEveningPeopleTests {
         }
         h.succeed();
     }
+    /** 0.4.826: from day 2 the chairs each of the first five readers wakes across, the head's and the body's, are nobody else's. */
+    @GameTest(template="empty",batch="until_evening_people_own_chairs",timeoutTicks=200)
+    public static void theReadersChairsAreTheirs(GameTestHelper h){
+        for(int day=1;day<=UntilEvening.LAST;day++)for(boolean evening:new boolean[]{false,true}){
+            var s=new LowryPeople.State(LowryRide.Leg.AT_BAY,true,day,true,evening,0L,false,0L,0,LowryPeople.ALL_WELL,0L,0L,0L,0L,0);
+            for(int who=0;who<LowryPeople.CAST;who++){
+                var spot=LowryPeople.spot(s,who);if(spot==null)continue;var at=BlockPos.containing(spot.at());
+                for(int i=0;i<5;i++)for(int k=0;k<2;k++)
+                    h.assertFalse(at.getX()==UntilEvening.OWN[i][0]&&at.getZ()==UntilEvening.OWN[i][1]+k,"reader "+(i+1)+"'s own chair on day "+UntilEvening.BOARD[day]+" is "+LowryTexts.NAMES[who]+"'s: "+at);
+            }
+        }
+        h.succeed();
+    }
     /** Every one of Lowry's people has a painted sheet, and sits in a chair row at its seat's height facing the row's way, and in a coach
      * seat a pixel higher. */
     @GameTest(template="empty",batch="until_evening_people_faces",timeoutTicks=8000)

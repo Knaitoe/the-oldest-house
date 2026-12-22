@@ -251,8 +251,10 @@ public final class UntilEvening {
     public static final int[] SPEAK_AT={900,600,1200,400,1500};
     public static final int CHIME=40,SPEAKING=200;
     /** Each reader's own chair, by their place on the copy's roll: the head cells on the Ashby wall's rows (x, z from the base), the body
-     * lying toward the bay doors. From day 2 nobody else sits there (LowryPeople's day-2 seats). */
-    public static final int[][] OWN={{-14,-171},{-14,-169},{-14,-167},{-14,-165},{-12,-171},{-12,-164}};
+     * lying toward the bay doors. From day 2 nobody else sits there (LowryPeople's day-2 seats). 0.4.826: the fifth reader's was Walt's and
+     * Benny's; it is the free one by the bay doors now. The two rows cannot hold the six, the watch's chair and a sixth reader as well: the
+     * sixth's still takes in Ro's. */
+    public static final int[][] OWN={{-14,-171},{-14,-169},{-14,-167},{-14,-165},{-12,-164},{-12,-169}};
     /** Where the copy is, as its people see it. */
     static LowryPeople.State state(Run r){return new LowryPeople.State(r.leg,r.leg==LowryRide.Leg.AT_BAY&&r.t(r.now)>=LowryRide.DOOR_OPENS_AT,r.day,r.walked,evening(r)||r.nightAt>=0,LowryDeaths.mask(r),r.doorsAt>=0,LowryDeaths.bodies(r),LowryHours.thin(r),LowryHours.how(r),r.ateAt>=0&&r.now-r.ateAt<LowryPeople.EAT_FOR?r.eating:0L,LowryScenes.lies(r),r.cut&(LowryDeaths.bodies(r)|1L<<LowryPeople.ADA),r.moved,r.lonnie,LowryBeat.mask(r),r.struck|(LowryBlows.hiding(r)&&r.ranTo?1L<<LowryPeople.DANIEL:0L));}
     /** For tests: the people's view of a copy, or null if it is not running. */
