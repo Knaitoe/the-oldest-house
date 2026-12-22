@@ -24,7 +24,8 @@ pool 101, quota 33, three endings.
 ## The truck and the collectors (`NightCollection`)
 
 - The truck is made of block displays: a cab, a body, a hopper with its lift, and two access panels on the kerb side. It drives slowly
-  from the east end and stops at each house in turn. While it is stopped it is solid, and its two panels are real blocks.
+  from the east end and stops at each house in turn. While it is stopped it is solid, and its two panels are real blocks. With somebody
+  in the place it stands, it is open from them out to the road, and solid there once they are out (0.4.826).
 - Two collectors work it, in hi-vis jackets. At every stop:
   - the first opens the gate, wheels the bin down the path, and hooks it on the lift; the lift whines and tips it;
   - the second goes up the path for the thing put out, carries it down, and throws it in;
@@ -128,7 +129,7 @@ the hand's handler saved after it. The group, cast and together sweeps have a Ni
 - Something let out before the hopper shuts keeps its porch light on, and nothing inside answers for that house.
 - The answer behind a panel is told as what is heard, not in quotation marks, and the hopper does not tell it to that reader again.
 - The truck waits short of anyone on the road ahead of it or where it will stand, for the collectors' patience, then goes on and parks
-  round them. The drives on to numbers 3 and 4 go at twice the pace. The latch check grows a beat longer at each house; at number 6
+  round them, with a way left open to the road. The drives on to numbers 3 and 4 go at twice the pace. The latch check grows a beat longer at each house; at number 6
   he tries it twice. A truck stopped for good lights every porch on the street after fifteen seconds, and the collectors turn to the
   nearest reader together.
 - A collector going round a reader steps only where there is room.

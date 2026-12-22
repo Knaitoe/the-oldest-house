@@ -244,15 +244,31 @@ public final class NightCollection {
     static void clearTruck(ServerLevel l,CompoundTag t){for(var d:truck(l,t))d.discard();t.remove("Truck");}
     /** The truck standing at a stop: its cells filled, its panels blocks a hand can find, their pictures put away. */
     static void park(ServerLevel l,BlockPos b,CompoundTag t,int k){
-        var panels=List.of(CollectionSite.panel(k,0),CollectionSite.panel(k,1));
-        for(var c:CollectionSite.footprint(k)){var at=b.offset(c);if(Occupancy.anyone(l,at))continue;
-            var s=l.getBlockState(at);if(!s.isAir()&&!s.is(Blocks.BARRIER)&&!CollectionBlock.is(s,CollectionBlock.Kind.PANEL))continue;
-            l.setBlock(at,panels.contains(c)?CollectionBlock.of(CollectionBlock.Kind.PANEL,net.minecraft.core.Direction.NORTH,0):Blocks.BARRIER.defaultBlockState(),Block.UPDATE_CLIENTS);}
+        fill(l,b,t,k);
         var parts=truck(l,t);if(parts.size()==PARTS.size()){restate(parts.get(PANEL0),Blocks.AIR.defaultBlockState());restate(parts.get(PANEL1),Blocks.AIR.defaultBlockState());}
+    }
+    /** The truck's stand at a stop, a hair inside its sides: somebody leaning on it is not in it. */
+    static AABB standing(BlockPos b,int k){double x=b.getX()+CollectionSite.stopNose(k);return new AABB(x,b.getY(),b.getZ()+CollectionSite.TRUCK_N,x+CollectionSite.LENGTH,b.getY()+3,b.getZ()+CollectionSite.TRUCK_S).deflate(1e-3);}
+    /**
+     * The parked truck's cells filled, its panels among them. 0.4.826: with somebody in it, the cells from them out to the road stay open, so
+     * a truck that parks round a reader never shuts them in, whether it moves on or not (on the pavement side there may be a lamp post); those
+     * are filled when they are out.
+     */
+    static void fill(ServerLevel l,BlockPos b,CompoundTag t,int k){
+        int x0=(int)Math.floor(CollectionSite.stopNose(k)),x1=(int)Math.ceil(CollectionSite.stopNose(k)+CollectionSite.LENGTH)-1;boolean gap=false;
+        for(int x=x0;x<=x1;x++){boolean open=false;
+            for(int z=(int)CollectionSite.TRUCK_N;z<(int)CollectionSite.TRUCK_S;z++){
+                open=open||Occupancy.anyone(l,new AABB(b.getX()+x,b.getY(),b.getZ()+z,b.getX()+x+1,b.getY()+3,b.getZ()+z+1).deflate(1e-3));
+                for(int y=0;y<=2;y++){var c=new BlockPos(x,y,z);var at=b.offset(c);var s=l.getBlockState(at);int w=c.equals(CollectionSite.panel(k,0))?0:c.equals(CollectionSite.panel(k,1))?1:-1;
+                    if(open){if(s.is(Blocks.BARRIER)||CollectionBlock.is(s,CollectionBlock.Kind.PANEL))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
+                    else if(s.isAir()||w>=0&&s.is(Blocks.BARRIER))l.setBlock(at,w>=0?CollectionBlock.of(CollectionBlock.Kind.PANEL,net.minecraft.core.Direction.NORTH,(t.getInt("Panels")&bit(w))!=0?1:0):Blocks.BARRIER.defaultBlockState(),Block.UPDATE_CLIENTS);}}
+            gap|=open;}
+        if(gap)t.putBoolean("Gap",true);else t.remove("Gap");
     }
     static void unpark(ServerLevel l,BlockPos b,CompoundTag t,int k){
         for(var c:CollectionSite.footprint(k)){var at=b.offset(c);var s=l.getBlockState(at);if(s.is(Blocks.BARRIER)||CollectionBlock.is(s,CollectionBlock.Kind.PANEL))l.setBlock(at,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);}
         var parts=truck(l,t);if(parts.size()==PARTS.size()){restate(parts.get(PANEL0),PARTS.get(PANEL0).state());restate(parts.get(PANEL1),PARTS.get(PANEL1).state());}
+        t.remove("Gap");
     }
 
     // ------------------------------------------------------------------------------------------------ the collectors
@@ -307,6 +323,8 @@ public final class NightCollection {
     static void truckStep(ServerLevel l,BlockPos b,CompoundTag t,List<ServerPlayer> group,long tick){
         if(tick%60==0)for(var q:group){var at=origin(b,t.getDouble("Nose"));if(q.position().distanceTo(at)<28)heard(q,at.add(0,1,0),SoundEvents.MINECART_RIDING,.35F,.45F);}
         int k=t.getInt("Stop");
+        // Somebody in the parked truck, or just out of it: its cells opened round them, or closed behind them.
+        if(t.getBoolean("AtStop")&&k<CollectionSite.HOUSES&&Chunks.all(l,standing(b,k))&&(t.getBoolean("Gap")||Occupancy.anyone(l,standing(b,k))))fill(l,b,t,k);
         if(t.getBoolean("Halted")){afterHalt(l,b,t,group);moveTruck(l,b,t);collectors(l,b,t,group);return;}
         if(!t.getBoolean("AtStop")){
             if(!t.getBoolean("Going")){moveTruck(l,b,t);collectors(l,b,t,group);return;}

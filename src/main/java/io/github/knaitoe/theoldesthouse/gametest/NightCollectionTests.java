@@ -490,7 +490,8 @@ public final class NightCollectionTests {
             .thenIdle(80)
             .thenExecute(()->{var t=world(f);h.assertTrue(!t.getBoolean("AtStop")&&t.getDouble("Nose")>x+.3,"it waits short of them: nose "+t.getDouble("Nose"));})
             .thenWaitUntil(()->h.assertTrue(world(f).getBoolean("AtStop"),"past its patience it goes on to the stop"))
-            .thenExecute(()->{var c=BlockPos.containing(x,0,-4.5);h.assertFalse(at(f,c).is(Blocks.BARRIER),"and nobody is shut in where they stand");}));
+            .thenExecute(()->{var c=BlockPos.containing(x,0,-4.5);h.assertFalse(at(f,c).is(Blocks.BARRIER),"and nobody is shut in where they stand");
+                h.assertTrue(wayOut(f,x,-4.5),"nor walled in there: they can walk off the road");}));
     }
 
     /** A collector going round a reader in the gateway steps where there is room, never into the garden wall beside it. */
@@ -591,5 +592,65 @@ public final class NightCollectionTests {
             for(int x=CollectionSite.WEST;x<=CollectionSite.EAST;x++)for(int y=-1;y<=CollectionSite.TOP;y++)for(int z=CollectionSite.NORTH;z<=0;z++){var st=l.getBlockState(b.offset(x,y,z));
                 h.assertFalse(old.contains(st.getBlock()),"a stand-in left at "+new BlockPos(x,y,z)+": "+st);}
         }));
+    }
+
+    @AfterBatch(batch="collection_walled_in") public static void done24(ServerLevel l){close();}
+    @AfterBatch(batch="collection_lamp_post") public static void done25(ServerLevel l){close();}
+    @AfterBatch(batch="collection_inside_truck") public static void done26(ServerLevel l){close();}
+
+    /** Whether somebody at a point of the road can walk off it: through cells open at their feet and at their head, to the middle of the road or the pavement. */
+    private static boolean wayOut(LiteraryTests.Fixture f,double x,double z){
+        var seen=new HashSet<BlockPos>();var next=new ArrayDeque<BlockPos>();next.add(BlockPos.containing(x,0,z));
+        while(!next.isEmpty()){var c=next.poll();if(!seen.add(c))continue;if(c.getZ()>=CollectionSite.TRUCK_S||c.getZ()<=CollectionSite.KERB)return true;
+            for(var d:Direction.Plane.HORIZONTAL){var n=c.relative(d);if(clear(f,n)&&clear(f,n.above()))next.add(n);}}
+        return false;
+    }
+    private static Vec3 from(LiteraryTests.Fixture f,ServerPlayer p){return p.position().subtract(Vec3.atLowerCornerOf(f.base(P)));}
+    private static boolean clear(LiteraryTests.Fixture f,BlockPos rel){var at=f.base(P).offset(rel);return f.level(P).getBlockState(at).getCollisionShape(f.level(P),at).isEmpty();}
+    /** A reader at the first panel with both collectors up number 1's path, who opens it and pulls; the truck then stopped for good. */
+    private static GameTestSequence pulled(GameTestHelper h,LiteraryTests.Fixture f,GameTestSequence s,ServerPlayer[] who,int i){
+        var q=clock(f,s.thenExecute(()->stand(who[i],CollectionSite.panel(0,0).getX()+.5,0,-7.5)),NightCollection.bothUp(0)+1).thenIdle(1);
+        return q.thenExecute(()->{h.assertTrue(hand(who[i],CollectionSite.panel(0,0))&&hand(who[i],CollectionSite.panel(0,0))&&Talk.waiting(who[i],NightCollection.PANEL_TALK),"a hand in the dark");
+                Talk.choose(who[i],CollectionTexts.PULL);h.assertTrue(f.own(who[i],P).getInt("Pulled")==1,"something let out");watch(who[i],0);NightCollection.hurry(f.in.getServer());})
+            .thenWaitUntil(()->h.assertTrue(world(f).getBoolean("Halted"),"the truck stopped for good"));
+    }
+
+    /**
+     * 0.4.826. The truck parks round a reader who stays in the middle of the road, and somebody pulls something out at that stop: the truck
+     * never moves on, and the reader it parked round can still walk out from under it. Their way out is filled once they have.
+     */
+    @GameTest(template="empty",batch="collection_walled_in",timeoutTicks=4000)
+    public static void aReaderTheTruckParkedRoundCanWalkOutThoughItNeverMovesOn(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};double x=CollectionSite.stopNose(0)+3.5;
+        built(h,f,s->{var q=s.thenExecute(()->{p[0]=f.player("collection_walled_in",P);p[1]=f.player("collection_walled_in_friend",P);stand(p[0],x,0,-4.5);p[0].setNoGravity(true);watch(p[1],0);
+                NightCollection.edit(f.in.getServer(),t->{t.putInt("Stop",0);t.putBoolean("AtStop",false);t.putBoolean("Going",true);t.putDouble("Nose",CollectionSite.stopNose(0)+NightCollection.DRIVE/2);});})
+            .thenWaitUntil(()->h.assertTrue(world(f).getBoolean("AtStop"),"past its patience it parks"))
+            .thenExecute(()->h.assertTrue(wayOut(f,x,-4.5),"a way out from the middle of the road, the truck parked round them"));
+            q=pulled(h,f,q,p,1);
+            return q.thenExecute(()->{h.assertTrue(wayOut(f,x,-4.5),"a way out from under a truck that never moves on");
+                    p[0].move(net.minecraft.world.entity.MoverType.SELF,new Vec3(0,0,1.9));var r=from(f,p[0]);h.assertTrue(r.z>CollectionSite.TRUCK_S+.2,"they walk out onto the road: "+r);})
+                .thenIdle(3)
+                .thenExecute(()->{for(var c:CollectionSite.footprint(0))h.assertFalse(clear(f,c),"the truck solid again behind them: "+c);
+                    h.assertTrue(CollectionBlock.is(at(f,CollectionSite.panel(0,0)),CollectionBlock.Kind.PANEL)&&CollectionBlock.is(at(f,CollectionSite.panel(0,1)),CollectionBlock.Kind.PANEL),"both its panels there");});});
+    }
+
+    /** 0.4.826. A reader against a lamp post at the curb when the truck parks round them: the post shuts the pavement side, and the road side stays open. */
+    @GameTest(template="empty",batch="collection_lamp_post",timeoutTicks=3000)
+    public static void aReaderBetweenTheTruckAndALampPostHasAWayOut(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->toStop(h,f,s.thenExecute(()->{p[0]=f.player("collection_lamp_post",P);stand(p[0],CollectionSite.LAMPS[1]+.5,0,-5.5);p[0].setNoGravity(true);}),1)
+            .thenExecute(()->h.assertTrue(wayOut(f,CollectionSite.LAMPS[1]+.5,-5.5),"a way out past the lamp post")));
+    }
+
+    /** 0.4.826. A reader who logged off on the road, and comes back to find the truck standing there: they can walk out of it. */
+    @GameTest(template="empty",batch="collection_inside_truck",timeoutTicks=3000)
+    public static void aReaderWhoComesBackInsideTheTruckHasAWayOut(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};var id=UUID.randomUUID();double x=CollectionSite.stopNose(0)+3.5;
+        built(h,f,s->toStop(h,f,s.thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"collection_in_truck",id);f.players.add(p[0]);f.arrive(p[0],P);p[1]=f.player("collection_in_truck_2",P);watch(p[1],0);
+                NightCollection.edit(f.in.getServer(),t->t.putBoolean("Going",false));stand(p[0],x,0,-4.5);f.players.remove(p[0]);NativeTestPlayers.remove(p[0]);}),0)
+            .thenExecute(()->{for(var c:CollectionSite.footprint(0))h.assertFalse(clear(f,c),"the truck stands where nobody is: "+c);
+                p[0]=NativeTestPlayers.survival(h,"collection_in_truck",id);f.players.add(p[0]);p[0].setNoGravity(true);})
+            .thenIdle(3)
+            .thenExecute(()->{var r=from(f,p[0]);h.assertTrue(r.distanceTo(new Vec3(x,0,-4.5))<1.5,"back where they stood: "+r);h.assertTrue(wayOut(f,r.x,r.z),"a way out of the truck");}));
     }
 }
