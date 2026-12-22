@@ -12,7 +12,6 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-import numpy as np
 from PIL import Image
 
 ASSETS = Path(__file__).resolve().parent.parent / 'src/main/resources/assets/the_oldest_house'
@@ -40,7 +39,7 @@ def alpha(name):
     if not file.is_file(): return None
     im = Image.open(file).convert('RGBA')
     if file.with_suffix('.png.mcmeta').is_file() and im.height > im.width: im = im.crop((0, 0, im.width, im.width))
-    return np.asarray(im)[:, :, 3]
+    return im.getchannel('A')
 
 
 @lru_cache(None)
@@ -89,15 +88,17 @@ def main():
             while isinstance(value, str) and value.startswith('#') and hops < 10: value = textures.get(value[1:]); hops += 1
             a = alpha(value) if isinstance(value, str) else None
             if a is None: continue
-            h, w = a.shape
+            w, h = a.size
             x0, x1 = sorted((u0 * w / 16, u1 * w / 16)); y0, y1 = sorted((v0 * h / 16, v1 * h / 16))
-            part = a[max(0, math.floor(y0 + .01)):max(1, math.ceil(y1 - .01)), max(0, math.floor(x0 + .01)):max(1, math.ceil(x1 - .01))]
-            if part.size == 0: continue
-            clear = int((part < FAINT).sum()) if layer == 'solid' else 0
-            half = int(((part >= (128 if layer == 'cutout_mipped' else FAINT)) & (part < WHOLE)).sum())
+            box = max(0, math.floor(x0 + .01)), max(0, math.floor(y0 + .01)), min(w, max(1, math.ceil(x1 - .01))), min(h, max(1, math.ceil(y1 - .01)))
+            size = (box[2] - box[0]) * (box[3] - box[1])
+            if box[2] <= box[0] or box[3] <= box[1]: continue
+            tones = a.crop(box).histogram()
+            clear = sum(tones[:FAINT]) if layer == 'solid' else 0
+            half = sum(tones[128 if layer == 'cutout_mipped' else FAINT:WHOLE])
             # Any clear pixel shows on the solid layer. An edge softened here and there does no harm on either; a pane does.
-            if clear: worst = max(worst, (1 + clear / part.size, clear, value.split(':')[-1] + ' are clear'))
-            elif half / part.size > .35: worst = max(worst, (half / part.size, half, value.split(':')[-1] + ' let something through'))
+            if clear: worst = max(worst, (1 + clear / size, clear, value.split(':')[-1] + ' are clear'))
+            elif half / size > .35: worst = max(worst, (half / size, half, value.split(':')[-1] + ' let something through'))
         if worst[0]: found[name] = f'{name.split(":")[-1].removeprefix("block/")} ({block}) is drawn {layer}, and {worst[1]} pixels of a face of {worst[2]}'
     wrong = [line for name, line in found.items() if not any('block/' + part in name for part in ALLOWED)]
     idle = [part for part in ALLOWED if not any('block/' + part in name for name in found)]
