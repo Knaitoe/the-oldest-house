@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
@@ -267,7 +268,10 @@ public final class LastCrossingTests {
                 f.at(c[1],P,14.5,0,-61.5);h.assertTrue(use(f,c[1],LastCrossingSite.PUMP_BRACKET)&&is(l,b,LastCrossingSite.PUMP_BRACKET,Kind.PLATE,0)&&!carries(c[1],"plate"),"set in the gauge room's bracket");
                 h.assertTrue(f.own(c[1],P).getString("SetPlate").contains("gauge room")&&LastCrossingSite.PUMP_BRACKET.equals(LastCrossing.plateAt(b)),"where it was set");
                 h.assertTrue(use(f,c[1],LastCrossingSite.PUMP_BRACKET)&&Talk.choose(c[1],"Lift"),"lifted again");
-                h.assertTrue(LastCrossing.setDownOn(c[1],b.offset(18,-1,-56),Direction.UP)&&CrossingBlock.is(l.getBlockState(b.offset(18,0,-56)),Kind.PLATE_SET),"stood on the gauge room's floor");
+                var floor=b.offset(18,-1,-56);f.at(c[1],P,17.5,0,-57.5);
+                // 0.4.826: by hand, through the use that the House's guard answers.
+                c[1].gameMode.useItemOn(c[1],l,c[1].getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(floor.getCenter().add(0,.5,0),Direction.UP,floor,false));
+                h.assertTrue(CrossingBlock.is(l.getBlockState(floor.above()),Kind.PLATE_SET)&&!carries(c[1],"plate"),"stood on the gauge room's floor: "+l.getBlockState(floor.above())+", carried still "+carries(c[1],"plate"));
                 h.assertTrue(use(f,c[1],new BlockPos(18,0,-56))&&Talk.choose(c[1],"Pick it up"),"picked up again");
                 f.at(c[1],P,20.5,0,-57.5);c[1].getInventory().selected=(c[1].getInventory().selected+1)%9;})
             .thenWaitUntil(()->h.assertTrue(!LastCrossing.flag(b,"plate")&&LastCrossing.plateAt(b)!=null&&!carries(c[1],"plate")&&CrossingBlock.is(l.getBlockState(b.offset(LastCrossing.plateAt(b))),Kind.PLATE_SET),"let out of the hand, it is set down"))

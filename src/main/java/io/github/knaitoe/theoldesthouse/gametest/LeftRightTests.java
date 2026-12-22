@@ -15,6 +15,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.gametest.*;
 
 /**
@@ -113,7 +114,11 @@ public final class LeftRightTests {
             .thenExecute(()->{f.click(p,P,LeftRightRoad.CRATE);h.assertTrue(count(p,LeftRightRegistry.FLARE.get())==1,"a flare from the crate");take(f,p,1);})
             .thenWaitUntil(()->h.assertTrue(road(f).getInt("J")==2&&road(f).getInt("Expect")==0,"right at the first fork"))
             .thenExecute(()->{h.assertTrue(LeftRightBlock.is(f.out.getBlockState(b.offset(-7,0,LeftRightRoad.GATE_Z)),LeftRightBlock.Kind.GATE)&&LeftRightBlock.is(f.out.getBlockState(b.offset(LeftRightRoad.KEY_HOOK)),LeftRightBlock.Kind.KEY_HOOK),"the left is chained and the phone box is down the right");
-                f.out.setBlock(b.offset(0,1,LeftRightRoad.FORK_Z),LeftRightBlock.of(LeftRightBlock.Kind.FLARE,Direction.NORTH),3);
+                // 0.4.826: by hand, through the use that the House's guard answers, and the gate goes from the trees to the trees.
+                var divider=b.offset(0,0,LeftRightRoad.FORK_Z);f.at(p,P,1.5,0,LeftRightRoad.FORK_Z+1.5);hold(p,LeftRightRegistry.FLARE.get());
+                p.gameMode.useItemOn(p,f.out,p.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(divider.getCenter().add(0,.5,0),Direction.UP,divider,false));
+                h.assertTrue(LeftRightBlock.is(f.out.getBlockState(divider.above()),LeftRightBlock.Kind.FLARE)&&count(p,LeftRightRegistry.FLARE.get())==0,"the flare struck on the divider burns there: "+f.out.getBlockState(divider.above())+", in the pack "+count(p,LeftRightRegistry.FLARE.get()));
+                for(int x=-13;x<=-3;x++)h.assertTrue(!f.out.getBlockState(b.offset(x,0,LeftRightRoad.GATE_Z)).getCollisionShape(f.out,b.offset(x,0,LeftRightRoad.GATE_Z)).isEmpty(),"no way round the chained gate: open at x "+x);
                 f.at(p,P,8.5,0,-43.5);})
             .thenIdle(10)
             .thenExecute(()->{h.assertTrue(road(f).getInt("Mode")==LeftRightGame.ROAD,"with the flare burning on the divider the wrong branch is only a road");

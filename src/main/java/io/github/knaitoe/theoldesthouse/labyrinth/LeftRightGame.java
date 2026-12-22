@@ -128,7 +128,7 @@ public final class LeftRightGame {
                 if(s.getValue(LeftRightBlock.STAGE)!=0)return true;
                 if(!p.getMainHandItem().is(LeftRightRegistry.KEY.get())){cue(p,"Chain-link, chained shut. A brass padlock.");return true;}
                 p.getMainHandItem().shrink(1);own.putBoolean("Gate205",true);
-                for(int x=-11;x<=-3;x++)for(int y=0;y<=1;y++){var at=b.offset(x,y,LeftRightRoad.GATE_Z);var g=l.getBlockState(at);if(LeftRightBlock.is(g,LeftRightBlock.Kind.GATE))l.setBlock(at,g.setValue(LeftRightBlock.STAGE,1),F);}
+                for(int x=LeftRightRoad.GATE_W;x<=LeftRightRoad.GATE_E;x++)for(int y=0;y<=1;y++){var at=b.offset(x,y,LeftRightRoad.GATE_Z);var g=l.getBlockState(at);if(LeftRightBlock.is(g,LeftRightBlock.Kind.GATE))l.setBlock(at,g.setValue(LeftRightBlock.STAGE,1),F);}
                 sound(l,Vec3.atCenterOf(b.offset(rel)),LeftRightRegistry.GATE_SOUND.get(),1F,1F);cue(p,"The padlock turns. The gate swings back.");return true;}
             case TAILGATE->{
                 if(t.getInt("Mode")!=END||s.getValue(LeftRightBlock.STAGE)!=0){cue(p,"The tailgate is down.");return true;}

@@ -34,6 +34,8 @@ public final class LeftRightRoad {
     /** The phone box on the Bluejay cut's right branch, its phone and its key; the chained gate across the left. */
     public static final BlockPos PAYPHONE=new BlockPos(10,0,-43),KEY_HOOK=new BlockPos(9,1,-44);
     public static final int GATE_Z=-37;
+    /** The gate from the woods to the divider. 0.4.826: from -12; there was a gap a reader could walk through at its hinge. */
+    public static final int GATE_W=-12,GATE_E=-3;
     /** Alice's wagon on the approach, its tailgate toward the reader. */
     public static final int WAGON_Z0=-24,WAGON_Z1=-21;
     public static final BlockPos TAILGATE=new BlockPos(0,0,-20);
@@ -150,6 +152,7 @@ public final class LeftRightRoad {
             if(z>-13&&y<=3)continue;var at=b.offset(x,y,z);var s=BuildBlocks.state(l,at);
             if(dressing(s)||y<=-1&&s.isAir()&&z<=FORK_Z)BuildBlocks.set(l,at,AIR,F);
         }
+        for(int y=0;y<=1;y++)if(LeftRightBlock.is(BuildBlocks.state(l,b.offset(GATE_W,y,GATE_Z)),GATE))set(l,b,GATE_W,y,GATE_Z,AIR);
         // Barriers across the branches, from a night the road was closed.
         for(int x=-11;x<=11;x++)if(x!=0&&LeftRightBlock.is(BuildBlocks.state(l,b.offset(x,0,FORK_Z-2)),JERSEY))set(l,b,x,0,FORK_Z-2,AIR);
         road(l,b);fork(l,b);
@@ -183,7 +186,7 @@ public final class LeftRightRoad {
     }
     /** The Bluejay cut's second junction: a chain-link gate locked across the left branch, and the glass phone box on the right. */
     private static void bluejay(ServerLevel l,BlockPos b){
-        for(int x=-11;x<=-3;x++)for(int y=0;y<=1;y++)set(l,b,x,y,GATE_Z,fit(GATE,Direction.NORTH));
+        for(int x=GATE_W;x<=GATE_E;x++)for(int y=0;y<=1;y++)set(l,b,x,y,GATE_Z,fit(GATE,Direction.NORTH));
         for(int x=8;x<=11;x++)for(int y=0;y<=2;y++){set(l,b,x,y,-41,Blocks.GLASS_PANE.defaultBlockState());set(l,b,x,y,-45,Blocks.GLASS_PANE.defaultBlockState());}
         for(int z=-44;z<=-42;z++)for(int y=0;y<=2;y++)set(l,b,11,y,z,Blocks.GLASS_PANE.defaultBlockState());
         box(l,b,8,3,-45,11,3,-41,Blocks.SMOOTH_STONE_SLAB.defaultBlockState());

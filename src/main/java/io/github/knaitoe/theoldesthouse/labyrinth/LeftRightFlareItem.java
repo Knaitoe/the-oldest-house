@@ -23,7 +23,10 @@ public final class LeftRightFlareItem extends Item {
         var stack=c.getItemInHand();if(!(c.getPlayer() instanceof ServerPlayer p))return InteractionResult.PASS;
         var data=stack.get(DataComponents.CUSTOM_DATA);boolean kept=data!=null&&data.copyTag().hasUUID(LiteraryVignettes.OWNER);
         if(kept&&!data.copyTag().getUUID(LiteraryVignettes.OWNER).equals(p.getUUID())){p.displayClientMessage(net.minecraft.network.chat.Component.literal("It will not strike for you."),true);return InteractionResult.FAIL;}
-        level.setBlock(at,LeftRightBlock.of(LeftRightBlock.Kind.FLARE,p.getDirection()),net.minecraft.world.level.block.Block.UPDATE_ALL);
+        // 0.4.826: a flare that would not be let burn here is not struck: a kept one kept its three minutes' wait for nothing.
+        var burning=LeftRightBlock.of(LeftRightBlock.Kind.FLARE,p.getDirection());
+        if(!LabyrinthDoors.wouldStand(p,at,burning)){p.displayClientMessage(net.minecraft.network.chat.Component.literal("It won't catch here."),true);return InteractionResult.FAIL;}
+        level.setBlock(at,burning,net.minecraft.world.level.block.Block.UPDATE_ALL);
         level.playSound(null,at,LeftRightRegistry.FLARE_SOUND.get(),SoundSource.PLAYERS,1F,1F);
         if(kept)p.getCooldowns().addCooldown(this,COOLDOWN);else stack.shrink(1);
         LeftRightGame.flareLit(p,at);

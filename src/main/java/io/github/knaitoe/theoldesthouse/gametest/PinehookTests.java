@@ -132,7 +132,8 @@ public final class PinehookTests {
             .thenExecute(()->{
                 h.assertTrue(use(f,c[1],PinehookSite.COOLER_START)&&Pinehook.cooler(b).equals("carried")&&!thing(c[1],"cooler").isEmpty()&&l.getBlockState(b.offset(PinehookSite.COOLER_START)).isAir(),"the cooler lifted off the porch");
                 f.at(c[1],P,5.5,0,-31.5);cast(f,"casey").moveTo(b.getX()+4.5,b.getY(),b.getZ()-30.5,0,0);
-                h.assertTrue(Pinehook.useThingOn(c[1],thing(c[1],"cooler"),b.offset(PinehookSite.COUNTER))&&Pinehook.cooler(b).equals("kitchen")&&stage(l,b,PinehookSite.COOLER_SPOT)==0,"set down in the kitchen");
+                click(c[1],l,b.offset(PinehookSite.COUNTER),thing(c[1],"cooler"));
+                h.assertTrue(Pinehook.cooler(b).equals("kitchen")&&PinehookBlock.is(l.getBlockState(b.offset(PinehookSite.COOLER_SPOT)),PinehookBlock.Kind.COOLER)&&stage(l,b,PinehookSite.COOLER_SPOT)==0,"set down in the kitchen: "+l.getBlockState(b.offset(PinehookSite.COOLER_SPOT)));
                 h.assertTrue(Talk.waiting(c[1],Pinehook.TALK)&&Talk.choose(c[1],"I won't")&&f.own(c[1],P).getBoolean("KeptSecret")&&Pinehook.flag(b,"secret"),"Casey's secret told to the carrier, and kept");
                 f.at(c[0],P,-4.5,0,-25.5);
                 h.assertTrue(use(f,c[0],PinehookSite.STEREO)&&Talk.choose(c[0],"Put one of Casey's")&&Pinehook.flag(b,"music")&&stage(l,b,PinehookSite.STEREO)==1,"the music on");
@@ -250,7 +251,8 @@ public final class PinehookTests {
             .thenExecute(()->{
                 h.assertTrue(!thing(c[0],"player").isEmpty(),"the wildcard's portable player");
                 f.at(c[0],P,3.5,0,-35.5);
-                h.assertTrue(Pinehook.useThingOn(c[0],thing(c[0],"player"),b.offset(recorder.below()))&&PinehookBlock.is(l.getBlockState(b.offset(recorder)),PinehookBlock.Kind.RECORDER)&&thing(c[0],"player").isEmpty(),"set down by the back step, recording");
+                click(c[0],l,b.offset(recorder.below()),thing(c[0],"player"));
+                h.assertTrue(PinehookBlock.is(l.getBlockState(b.offset(recorder)),PinehookBlock.Kind.RECORDER)&&thing(c[0],"player").isEmpty(),"set down by the back step, recording: "+l.getBlockState(b.offset(recorder)));
                 f.at(c[1],P,-15.5,0,-45.5);
                 h.assertTrue(use(f,c[1],PinehookSite.BAG)&&f.own(c[1],P).getBoolean("FoundElastic"),"the strap behind the shed");
                 f.at(c[0],P,0.5,0,-16.5);f.at(c[1],P,1.5,0,-16.5);}),f,h)

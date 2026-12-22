@@ -1282,8 +1282,29 @@ public final class LabyrinthDoors {
                     && !HotelVignette.allowsTorchPlacing(level,event.getPos(),event.getPlacedBlock())
                     && !(event.getEntity() instanceof ServerPlayer sp&&CaverVignette.allowsPlacing(sp,event.getPos(),event.getPlacedBlock()))
                     && !(event.getEntity() instanceof ServerPlayer sp&&LiteraryVignettes.mayPlace(sp,event.getPos()))
+                    && !(event.getEntity() instanceof ServerPlayer sp&&standsWhereSet(sp,event.getPlacedBlock()))
                     && !(event.getEntity() instanceof ServerPlayer sp&&OwnLight.allowsPlacing(sp,event.getPos(),event.getPlacedBlock()))) event.setCanceled(true);
         }
+    }
+
+    /**
+     * 0.4.826: what a story gives its readers to set down stands where they set it, in that story and in no other. The game asks about
+     * every block an item in the hand has written and takes it back when it is refused, and these five were refused: the thing was gone
+     * from the floor the moment it was set, with the story told that it stood there. So nobody got the key at the chained gate, signed
+     * the crew's roll, or left the cooler, the portable player or the triangle where it was wanted. Apollo's last flare, kept, burns on the
+     * House's own ground as well.
+     */
+    static boolean standsWhereSet(ServerPlayer p, BlockState placed) {
+        LabyrinthPlace story = LeftRightBlock.is(placed, LeftRightBlock.Kind.FLARE) ? LabyrinthPlace.LEFT_RIGHT
+                : CrossingBlock.is(placed, CrossingBlock.Kind.PLATE_SET) ? LabyrinthPlace.LAST_CROSSING
+                : PinehookBlock.is(placed, PinehookBlock.Kind.COOLER) || PinehookBlock.is(placed, PinehookBlock.Kind.RECORDER) ? LabyrinthPlace.PINEHOOK
+                : DeerRoadBlock.is(placed, DeerRoadBlock.Kind.TRIANGLE) ? LabyrinthPlace.DEER_ROAD : null;
+        return story != null && (LiteraryVignettes.current(p) == story || story == LabyrinthPlace.LEFT_RIGHT && HouseGround.stands(p));
+    }
+
+    /** Whether a block a reader is about to set down with something in their hand would be let stand there. */
+    static boolean wouldStand(ServerPlayer p, BlockPos pos, BlockState placed) {
+        return !isProtected(p.serverLevel(), pos) || standsWhereSet(p, placed);
     }
 
     public static void onExplosion(ExplosionEvent.Detonate event) {

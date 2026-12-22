@@ -2,13 +2,17 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
@@ -100,4 +104,23 @@ public final class DeerRoadTests {
             .thenSucceed();
     }
     @AfterBatch(batch="deer_road_catch") public static void caughtDone(ServerLevel l){close();}
+
+    /** 0.4.826: the triangle out of the boot, set on the road by hand, through the use that the House's guard answers. */
+    @GameTest(template="empty",batch="deer_road_triangle",timeoutTicks=3000)
+    public static void theTriangleStandsWhereItIsSetBehindTheCar(GameTestHelper h){
+        var f=fixture(h);var b=f.base(P);var l=f.level(P);f.build(P);
+        h.startSequence().thenExecute(()->f.chunks.hold(l,box(f)))
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&scene(f)!=null,"the road is resident"))
+            .thenExecute(()->{var p=f.player("deer_triangle",P);tunnelDone(f,p);})
+            .thenWaitUntil(()->h.assertTrue(scene(f).car==DeerRoadScene.STOPPED,"the car stops"))
+            .thenExecute(()->{var s=scene(f);var p=f.players.get(0);p.stopRiding();
+                LiteraryVignettes.give(p,new ItemStack(DeerRoadRegistry.TRIANGLE.get()));s.triangleTaken=true;
+                int slot=0;while(slot<9&&!p.getInventory().getItem(slot).is(DeerRoadRegistry.TRIANGLE.get()))slot++;h.assertTrue(slot<9,"the triangle in the hand");p.getInventory().selected=slot;
+                var road=b.offset(DeerRoadSite.LANE,-1,(int)Math.floor(s.carZ)+8);f.at(p,P,DeerRoadSite.LANE+.5,0,s.carZ+10);
+                p.gameMode.useItemOn(p,l,p.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(road.getCenter().add(0,.5,0),Direction.UP,road,false));
+                h.assertTrue(DeerRoadBlock.is(l.getBlockState(road.above()),DeerRoadBlock.Kind.TRIANGLE)&&p.getMainHandItem().isEmpty()&&s.triangleSet,
+                    "it stands on the road behind the car, and is out of the hand: "+l.getBlockState(road.above())+", held "+p.getMainHandItem()+", counted as set "+s.triangleSet);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="deer_road_triangle") public static void triangleDone(ServerLevel l){close();}
 }
