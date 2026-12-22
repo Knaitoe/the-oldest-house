@@ -14,6 +14,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.gametest.*;
 
 /** 0.4.804, the closing fire doors: the closers and the chain, wedges and the bays, and what comes from behind. */
@@ -39,6 +40,17 @@ public final class FireDoorsTests {
         void doors(int ticks,List<ServerPlayer> by){for(int t=0;t<ticks;t++)FireDoors.doors(level,base,room,by);}
         void run(Runnable r){run(r,new BlockPos[0]);}
         void run(Runnable r,BlockPos... ticking){h.startSequence().thenWaitUntil(()->h.assertTrue(chunks.entityTicking(level,ticking),"resident")).thenExecute(()->{try{HallwayVariants.build(level,base,P);r.run();}finally{close();}}).thenSucceed();}
+        /** The hall as it stands in the House: built, and ticked by the server for whoever is in it. */
+        Fixture live(){HallwayVariants.build(level,base,P);var d=LabyrinthData.get(level.getServer());d.setBuilt(LabyrinthBuilder.VERSION,origin);d.setReady(P.id(),true);return this;}
+        /** The hall's own record as the House keeps it. */
+        CompoundTag kept(){return HallwayHazards.state(level,base);}
+        /** Out of the hall altogether, as a door takes a reader from wherever they stand. */
+        void out(ServerPlayer p){var to=h.absolutePos(BlockPos.ZERO);p.teleportTo(h.getLevel(),to.getX()+.5,to.getY()+2,to.getZ()+.5,0,0);p.hasChangedDimension();}
+        void back(ServerPlayer p,double x,double z){place(p,x,z);p.hasChangedDimension();}
+        /** A right-click with what is in the main hand on a block of the hall, by its place in it. */
+        void click(ServerPlayer p,int x,int y,int z){var at=base.offset(x,y,z);p.gameMode.useItemOn(p,level,p.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(at.getCenter(),net.minecraft.core.Direction.SOUTH,at,false));}
+        int left(int door,int dz){return level.getBlockState(base.offset(FireDoors.BAY_X,0,FireDoors.DOORS[door]+dz)).getValue(WedgeStoreBlock.LEFT);}
+        List<ItemEntity> lying(){return level.getEntitiesOfClass(ItemEntity.class,new AABB(base.getX()-5,base.getY()-2,base.getZ()-56,base.getX()+5,base.getY()+4,base.getZ()+2));}
         @Override public void close(){for(var p:readers)NativeTestPlayers.remove(p);chunks.close();var store=level.getServer().overworld().getDataStorage();store.set("the_oldest_house",oldHouse);store.set("the_oldest_house_labyrinth",oldData);}
     }
 
@@ -216,6 +228,13 @@ public final class FireDoorsTests {
         });
     }
 
+    // ---- 0.4.826: the hall as a reader meets it, on the server's own clock ----
+
+    private static Fixture active;
+    private static Fixture live(GameTestHelper h,int at){active=new Fixture(h,at);return active;}
+    private static void close(){if(active==null)return;for(var e:active.lying())e.discard();active.close();active=null;}
+    private static int halls(ServerPlayer p){int n=0;for(int k=0;k<p.getInventory().getContainerSize();k++){var s=p.getInventory().getItem(k);if(!s.isEmpty()&&FireDoors.hallItem(s))n+=s.getCount();}return n;}
+
     /** 0.4.826: what comes from behind is for a reader who has gone through the third door from the near side, until they are past the last. One who
      * comes back in by the far door has nothing coming at them, all the way to the way in, and neither has one who turns back from beyond the last. */
     @GameTest(template="empty",batch="fire_doors_walk_back",timeoutTicks=800)
@@ -255,4 +274,49 @@ public final class FireDoorsTests {
             h.assertTrue(friend.getHealth()==20F-FireDoors.THROW,"through the third door themselves, they have it behind them in their turn: "+friend.getHealth()+", it is at "+FireDoors.behind(f.room));
         });
     }
+
+    /** 0.4.826: the far door is in reach from just past the last fire door, and takes a reader from where they stand. What they have of the hall's stays
+     * in its last bay all the same, what is theirs goes with them, and they have been told what is behind them. */
+    @GameTest(template="empty",batch="fire_doors_carried",timeoutTicks=2400)
+    public static void whatIsTheHallsStaysInItWhicheverDoorIsTaken(GameTestHelper h){
+        var f=live(h,180500);var p=new ServerPlayer[1];int last=FireDoors.DOORS.length-1;
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"resident")).thenExecute(()->{
+                f.live();p[0]=f.reader("fire_carrier",.5,-20.5);})
+            .thenIdle(2).thenExecute(()->f.place(p[0],.5,-42.5)).thenIdle(2).thenExecute(()->{
+                p[0].getInventory().selected=8;p[0].getInventory().add(new ItemStack(TraceRegistry.WEDGE.get()));
+                f.click(p[0],FireDoors.BAY_X,0,FireDoors.DOORS[last]+5);f.click(p[0],FireDoors.BAY_X,0,FireDoors.DOORS[last]+4);
+                h.assertTrue(halls(p[0])==2&&f.left(last,5)==1&&f.left(last,4)==0,"a wedge and the extinguisher from the last bay: "+halls(p[0]));f.place(p[0],.5,-50.5);NativeTestPlayers.messages(p[0]);})
+            // From here the far door is in reach, and it takes them from where they stand.
+            .thenIdle(3).thenExecute(()->f.out(p[0])).thenIdle(3).thenExecute(()->{
+                var said=NativeTestPlayers.messages(p[0]);int own=p[0].getInventory().countItem(TraceRegistry.WEDGE.get());
+                h.assertTrue(halls(p[0])==0&&own==1&&said.stream().anyMatch(x->x.startsWith("Behind you")),"gone through the far door with none of what is the hall's, their own wedge still theirs, and told what is behind them: "+halls(p[0])+" of the hall's, wedges "+own+", "+said);
+                h.assertTrue(f.left(last,5)==2&&f.left(last,4)==1,"it is back in the last bay: "+f.left(last,5)+" "+f.left(last,4));})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="fire_doors_carried") public static void carriedDone(ServerLevel l){close();}
+
+    /** 0.4.826: a wedge and a chair of a reader's own, left in the doors, lie by those doors once the hall is put back; a wedge of the hall's left on
+     * the floor is gathered up, since its bay has it again. */
+    @GameTest(template="empty",batch="fire_doors_own",timeoutTicks=2400)
+    public static void aReadersOwnThingsLieInTheHallWhenItIsPutBack(GameTestHelper h){
+        var f=live(h,181500);var p=new ServerPlayer[1];int[] at=FireDoors.DOORS;
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.entityTicking(f.level,f.base.offset(0,0,-2),f.base.offset(0,0,-20)),"resident")).thenExecute(()->{
+                f.live();p[0]=f.reader("fire_owner",.5,-6.5);p[0].getInventory().selected=0;f.click(p[0],0,0,at[0]);})
+            .thenIdle(FireDoors.SWING+3).thenExecute(()->{
+                h.assertTrue(f.open(0),"the first door is open");p[0].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(TraceRegistry.WEDGE.get()));f.click(p[0],0,0,at[0]);
+                h.assertTrue(FireDoors.wedge(f.kept(),0)==FireDoorBlock.Wedge.WEDGE&&p[0].getMainHandItem().isEmpty(),"their own wedge holds it");
+                f.place(p[0],.5,-17.5);p[0].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(OrdinaryHallRegistry.CHAIR.get()));f.click(p[0],0,0,at[1]);
+                h.assertTrue(FireDoors.barricaded(f.kept(),1)&&p[0].getMainHandItem().isEmpty(),"and their own chair bars the second");
+                // One of the hall's wedges is dropped on the floor and left there.
+                f.click(p[0],FireDoors.BAY_X,0,at[2]+5);h.assertTrue(halls(p[0])==1,"a wedge of the hall's");
+                var hall=p[0].getInventory().items.stream().filter(s->!s.isEmpty()&&FireDoors.hallItem(s)).findFirst().orElseThrow();p[0].drop(hall.split(1),false);
+                h.assertTrue(f.lying().size()==1,"dropped");f.out(p[0]);})
+            .thenIdle(FireDoors.AWAY+10).thenExecute(()->f.back(p[0],.5,-2.5))
+            .thenIdle(5).thenExecute(()->{
+                h.assertTrue(!f.open(0)&&FireDoors.wedge(f.kept(),0)==FireDoorBlock.Wedge.NONE&&!FireDoors.barricaded(f.kept(),1)&&f.left(2,5)==2,"the hall has been put back");
+                int wedges=0,chairs=0,halls=0;for(var e:f.lying()){var s=e.getItem();if(FireDoors.hallItem(s))halls+=s.getCount();else if(s.is(TraceRegistry.WEDGE.get())&&Math.abs(e.getZ()-f.base.getZ()-at[0])<3)wedges+=s.getCount();else if(s.is(OrdinaryHallRegistry.CHAIR.get())&&Math.abs(e.getZ()-f.base.getZ()-at[1])<3)chairs+=s.getCount();}
+                h.assertTrue(wedges==1&&chairs==1&&halls==0,"their own wedge and chair lie by the doors they held, and nothing of the hall's is left on the floor: wedges "+wedges+", chairs "+chairs+", the hall's "+halls);})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="fire_doors_own") public static void ownDone(ServerLevel l){close();}
 }

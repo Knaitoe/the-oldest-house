@@ -191,7 +191,8 @@ public final class SubmergedDoorway {
     static void breathe(ServerPlayer p,int cost){p.setAirSupply(Math.max(0,p.getAirSupply()-cost));}
     /** A right-click on a piece: rope ties it, a lodged piece is pulled, anything else is pushed. */
     public static boolean use(ServerLevel l,BlockPos b,CompoundTag room,int i,ServerPlayer p,ItemStack held){
-        if(held.is(Items.LEAD)&&tie(l,b,room,i,p)){if(!p.getAbilities().instabuild)held.shrink(1);return true;}
+        boolean own=!hallRope(held)&&!p.getAbilities().instabuild;
+        if(held.is(Items.LEAD)&&tie(l,b,room,i,p)){room.putBoolean("Own"+i,own);if(!p.getAbilities().instabuild)held.shrink(1);return true;}
         if(mode(room,i)==LODGED)return pull(l,b,room,i,p);
         return push(l,b,room,i,p);
     }
@@ -383,9 +384,11 @@ public final class SubmergedDoorway {
     }
     /** The whole of the hall. */
     static AABB hall(BlockPos b){var r=PLACE.room();return new AABB(b.getX()+r.minX(),b.getY()+r.minY(),b.getZ()+r.minZ(),b.getX()+r.maxX()+1,b.getY()+r.maxY()+1,b.getZ()+r.maxZ()+1);}
-    /** The room put right once it has been empty a while: every piece back afloat where it starts, the doorway open, the ropes on their hooks. */
+    /** The room put right once it has been empty a while: every piece back afloat where it starts, the doorway open, the ropes on their hooks, and a reader's own leads on the ledge under them. */
     public static void reset(ServerLevel l,BlockPos b,CompoundTag room){
         for(int s=0;s<DOORWAY.length;s++)unblock(l,b,s);
+        // 0.4.826: a lead a reader brought and tied a piece with is not the hall's to keep.
+        for(int i=0;i<PIECES.length;i++)if(mode(room,i)==TIED&&room.getBoolean("Own"+i))l.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(l,b.getX()-3.5,b.getY()+.1,b.getZ()+HOOKS[1]+.5,new ItemStack(Items.LEAD),0,0,0));
         for(var k:new ArrayList<>(room.getAllKeys()))if(!k.equals("Clock"))room.remove(k);
         hooks(l,b,room);
         // A rope left lying in the room is gathered up with the rest: the hooks have them all again.

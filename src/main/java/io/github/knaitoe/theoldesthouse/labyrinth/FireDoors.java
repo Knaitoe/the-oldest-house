@@ -1,5 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
+import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseSavedData;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -79,7 +80,7 @@ public final class FireDoors {
         int left=0;var inv=p.getInventory();
         for(int k=0;k<inv.getContainerSize();k++){var st=inv.getItem(k);if(st.isEmpty()||!hallItem(st))continue;
             var kind=st.is(OrdinaryHallRegistry.CHAIR.get())?WedgeStoreBlock.Kind.CHAIR:st.is(OrdinaryHallRegistry.EXTINGUISHER.get())?WedgeStoreBlock.Kind.EXTINGUISHER:WedgeStoreBlock.Kind.BOX;
-            var at=b.offset(BAY_X,0,DOORS[door]+(kind==WedgeStoreBlock.Kind.BOX?5:kind==WedgeStoreBlock.Kind.EXTINGUISHER?4:3));var bs=l.getBlockState(at);
+            var at=b.offset(BAY_X,0,DOORS[door]+(kind==WedgeStoreBlock.Kind.BOX?5:kind==WedgeStoreBlock.Kind.EXTINGUISHER?4:3));var bs=Chunks.here(l,at)?l.getBlockState(at):Blocks.AIR.defaultBlockState();
             if(WedgeStoreBlock.is(bs)){int full=WedgeStoreBlock.full(kind).getValue(WedgeStoreBlock.LEFT);l.setBlock(at,bs.setValue(WedgeStoreBlock.LEFT,Math.min(full,bs.getValue(WedgeStoreBlock.LEFT)+st.getCount())),3);}
             left+=st.getCount();inv.setItem(k,ItemStack.EMPTY);}
         if(left>0)p.displayClientMessage(Component.literal("You leave what you took from the hall by the door.").withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);
@@ -100,8 +101,16 @@ public final class FireDoors {
         for(int z=-4;z>FAR;z-=6)if(door(z)<0)HallwayVariants.set(l,b,0,3,z,Blocks.SEA_LANTERN.defaultBlockState());
         reset(l,b,HallwayHazards.state(l,b));
     }
+    /** The whole of the hall. */
+    static AABB hall(BlockPos b){var r=PLACE.room();return new AABB(b.getX()+r.minX(),b.getY()+r.minY(),b.getZ()+r.minZ(),b.getX()+r.maxX()+1,b.getY()+r.maxY()+1,b.getZ()+r.maxZ()+1);}
     /** Every door shut and unheld, every bay full, nothing coming. */
     public static void reset(ServerLevel l,BlockPos b,CompoundTag room){
+        // 0.4.826: what a reader brought and left holding a door or barring one is not the hall's to keep: it lies by that door. The hall's own is gathered up from the floor, since the bays have all of it again.
+        for(int i=0;i<DOORS.length;i++){
+            if(wedge(room,i)!=FireDoorBlock.Wedge.NONE&&!room.getBoolean("H"+i))drop(l,b,room,i);
+            if(room.getBoolean("Paid"+i)&&!room.getBoolean("Bay"+i))unbar(l,b,room,i);
+        }
+        for(var e:l.getEntitiesOfClass(ItemEntity.class,hall(b),e->hallItem(e.getItem())))e.discard();
         for(var k:new ArrayList<>(room.getAllKeys()))room.remove(k);
         for(int i=0;i<DOORS.length;i++){
             shutWhenClear(l,b,room,i,false);int d=DOORS[i];
@@ -184,10 +193,7 @@ public final class FireDoors {
             l.playSound(null,at(b,i),kind==FireDoorBlock.Wedge.WEDGE?SoundEvents.WOOD_PLACE:SoundEvents.METAL_PLACE,SoundSource.BLOCKS,1F,.8F);
             add(room,"Held",p.getUUID());return true;
         }
-        if(w!=FireDoorBlock.Wedge.NONE){
-            var c=at(b,i);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,loose(room,i,w)));
-            room.putInt("W"+i,0);room.remove("O"+i);shutWhenClear(l,b,room,i,true);return true;
-        }
+        if(w!=FireDoorBlock.Wedge.NONE){drop(l,b,room,i);shutWhenClear(l,b,room,i,true);return true;}
         if(stack.isEmpty()&&facing(p,b,i)&&!forced(room,i)){
             if(blocked(l,b,i))p.displayClientMessage(Component.literal("Someone is in the doorway."),true);
             else bang(l,b,room,i,true);
@@ -215,6 +221,10 @@ public final class FireDoors {
         if(stack.is(OrdinaryHallRegistry.CHAIR.get()))return FireDoorBlock.Wedge.CHAIR;
         return FireDoorBlock.Wedge.NONE;
     }
+    /** What held a door comes out from under it, on the near side. */
+    private static void drop(ServerLevel l,BlockPos b,CompoundTag room,int i){
+        var c=at(b,i);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,loose(room,i,wedge(room,i))));room.putInt("W"+i,0);room.remove("O"+i);
+    }
     /** What comes out of a door kicked loose: the hall's again if it was the hall's, the reader's own if it was theirs. */
     static ItemStack loose(CompoundTag room,int i,FireDoorBlock.Wedge w){return room.getBoolean("H"+i)?hallItem(item(w)):new ItemStack(item(w));}
     static Item item(FireDoorBlock.Wedge w){
@@ -235,20 +245,28 @@ public final class FireDoors {
     // ---- each tick ----
 
     public static void tick(ServerLevel l,BlockPos b,CompoundTag room,List<ServerPlayer> readers){
+        // 0.4.826: the far door takes a reader from a few blocks off, before they stand at the end of the hall. Whoever was in it last tick and is not now has gone out of it by the end they were in, and what is the hall's stays there.
+        var in=room.getCompound("In");
+        for(var id:in.getAllKeys())if(readers.stream().noneMatch(p->p.getStringUUID().equals(id))){var p=online(l,id);if(p!=null)leaveBehind(l,b,p,in.getInt(id)<DOORS[FIRST]?DOORS.length-1:0);}
         long now=l.getGameTime();
-        if(room.contains("Seen")&&now-room.getLong("Seen")>AWAY)reset(l,b,room);
+        if(room.contains("Seen")&&now-room.getLong("Seen")>AWAY){
+            // 0.4.826: the hall is put back whole or not yet: it is longer than a reader's near view, and what lies on its floor comes back after its blocks do.
+            if(!SceneReset.readyForReaders(l,hall(b)))return;
+            reset(l,b,room);
+        }
         room.putLong("Seen",now);
+        in=new CompoundTag();for(var p:readers)in.putInt(p.getStringUUID(),z(b,p));room.put("In",in);
         // FD-04: a chair is slow to carry wherever it is on a reader, so putting it away does not dodge the cost; wedges cost nothing.
         for(var p:readers)if(p.getInventory().countItem(OrdinaryHallRegistry.CHAIR.get())>0)
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,10,2,false,false,false));
         doors(l,b,room,readers);
-        follow(l,b,room,readers);
-        for(var p:readers){int rz=z(b,p);if(rz<=FAR)leaveBehind(l,b,p,DOORS.length-1);else if(rz>=1)leaveBehind(l,b,p,0);}
-        for(var p:readers)if(z(b,p)<=FAR&&!has(room,"Told",p.getUUID())){
+        for(var p:readers)if(z(b,p)<DOORS[DOORS.length-1]&&through(room,p)&&!has(room,"Told",p.getUUID())){
             add(room,"Told",p.getUUID());
             p.displayClientMessage(Component.literal(holding(room,p.getUUID())?"Behind you, a door you held still stands open.":"Behind you the doors are banging shut, one after another.")
                 .withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),false);
         }
+        follow(l,b,room,readers);
+        for(var p:readers){int rz=z(b,p);if(rz<=FAR)leaveBehind(l,b,p,DOORS.length-1);else if(rz>=1)leaveBehind(l,b,p,0);}
     }
     @Nullable private static ServerPlayer online(ServerLevel l,String id){return l.getServer().getPlayerList().getPlayer(UUID.fromString(id));}
     static int z(BlockPos b,ServerPlayer p){return p.getBlockZ()-b.getZ();}
@@ -398,7 +416,7 @@ public final class FireDoors {
         for(int j=0;j<k;j++){
             if(barricaded(room,j))continue;
             var w=wedge(room,j);
-            if(w!=FireDoorBlock.Wedge.NONE){var c=at(b,j);l.addFreshEntity(new ItemEntity(l,c.getX()+.5,c.getY()+.3,c.getZ()+1.2,loose(room,j,w)));room.putInt("W"+j,0);room.remove("O"+j);}
+            if(w!=FireDoorBlock.Wedge.NONE)drop(l,b,room,j);
             if(state(room,j)!=SHUT||w!=FireDoorBlock.Wedge.NONE)shutWhenClear(l,b,room,j,false);
         }
         // It starts over (start), and not on top of a friend who has come in since.

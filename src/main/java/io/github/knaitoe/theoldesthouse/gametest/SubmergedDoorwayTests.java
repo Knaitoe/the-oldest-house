@@ -52,6 +52,8 @@ public final class SubmergedDoorwayTests {
         void out(ServerPlayer p){var to=h.absolutePos(BlockPos.ZERO);p.teleportTo(h.getLevel(),to.getX()+.5,to.getY()+2,to.getZ()+.5,0,0);p.hasChangedDimension();p.setDeltaMovement(Vec3.ZERO);}
         /** A right-click on a block of the hall. */
         void click(ServerPlayer p,BlockPos at){p.gameMode.useItemOn(p,level,p.getMainHandItem(),InteractionHand.MAIN_HAND,new BlockHitResult(at.getCenter(),net.minecraft.core.Direction.EAST,at,false));}
+        /** A right-click on a piece, through its box. */
+        void handle(ServerPlayer p,int piece){for(var e:shown())if(e instanceof Interaction box&&SubmergedDoorway.index(box)==piece){p.interactOn(box,InteractionHand.MAIN_HAND);return;}h.fail("no box to take hold of for piece "+piece);}
         boolean rope(int z){return level.getBlockState(base.offset(-5,1,z)).getValue(net.minecraft.world.level.block.TripWireHookBlock.ATTACHED);}
         /** Every chunk the hall stands on, there with what was saved in it, or every one gone. */
         boolean ground(boolean here){
@@ -433,4 +435,24 @@ public final class SubmergedDoorwayTests {
             h.assertTrue(tried==54*3&&wrong.isEmpty(),"a hand on a piece lodged in the doorway pulls that piece; it does not for "+wrong);
         });
     }
+
+    /** 0.4.826: a lead of a reader's own tied to a piece is not the hall's to keep: the room put right, it lies on the ledge for them. */
+    @GameTest(template="empty",batch="sunk_own_lead",timeoutTicks=2400)
+    public static void aReadersOwnLeadIsThereWhenTheyComeBack(GameTestHelper h){
+        var f=live(h,177500);var p=new ServerPlayer[1];
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.entityTicking(f.level,f.base.offset(0,0,-2),f.base.offset(0,0,-15)),"resident")).thenExecute(()->{
+                f.live();p[0]=f.reader("sunk_own_lead",.5,-3,-10.5);p[0].getInventory().selected=0;f.click(p[0],f.base.offset(-5,1,SubmergedDoorway.HOOKS[0]));
+                h.assertTrue(ropes(p[0])==1&&SubmergedDoorway.hallRope(p[0].getMainHandItem()),"a rope of the hall's, in the hand");})
+            .thenIdle(3).thenExecute(()->{f.handle(p[0],0);h.assertTrue(SubmergedDoorway.mode(f.kept(),0)==SubmergedDoorway.TIED&&p[0].getMainHandItem().isEmpty(),"it ties the armchair");
+                p[0].setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.LEAD));})
+            .thenIdle(SubmergedDoorway.HANDS+1).thenExecute(()->{f.handle(p[0],1);h.assertTrue(SubmergedDoorway.mode(f.kept(),1)==SubmergedDoorway.TIED&&p[0].getMainHandItem().isEmpty(),"and their own lead ties the door");f.out(p[0]);})
+            .thenIdle(SubmergedDoorway.AWAY+10).thenExecute(()->f.at(p[0],.5,0,-2.5))
+            .thenIdle(5).thenExecute(()->{
+                h.assertTrue(SubmergedDoorway.mode(f.kept(),0)==SubmergedDoorway.FREE&&f.rope(SubmergedDoorway.HOOKS[0]),"the room has been put right");
+                var lying=f.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(f.base).inflate(30),e->e.getItem().is(Items.LEAD));
+                h.assertTrue(lying.size()==1&&lying.getFirst().getItem().getCount()==1&&!SubmergedDoorway.hallRope(lying.getFirst().getItem())&&lying.getFirst().getZ()>f.base.getZ()+SubmergedDoorway.LEDGE,
+                    "and the lead that was theirs lies on the ledge for them, the hall's own on its hook: "+lying.stream().map(e->e.getItem()+" at "+e.position().subtract(f.base.getX(),f.base.getY(),f.base.getZ())).toList());})
+            .thenSucceed();
+    }
+    @AfterBatch(batch="sunk_own_lead") public static void ownLeadDone(ServerLevel l){close();}
 }

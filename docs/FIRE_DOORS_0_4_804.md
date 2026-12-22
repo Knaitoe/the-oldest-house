@@ -36,7 +36,7 @@ wide and about fifty long. Six heavy double doors stand across it, eight blocks 
 - It goes by anybody else: a reader still in the first two stretches, or one who has come back in by the far door.
 - Past the last door it does not follow, and a reader who walks back from there has nothing behind them.
 
-**The far end.** At the far end, a line says what is behind the reader:
+**The far end.** Past the last door, a line says what is behind the reader:
 - "a door you held still stands open", for a reader who held a door;
 - "the doors are banging shut, one after another", for a reader who did not.
 
