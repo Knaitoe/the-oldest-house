@@ -955,7 +955,7 @@ public final class DanielModel extends HierarchicalModel<DanielEntity> {
             case DanielEntity.RECOGNIZE,DanielEntity.WHIMPER->{
                 // He softens: the jaw that hung open closes, the ears go down and back, the shoulders drop and the arms hang; he stands
                 // up out of his crouch with the head tipped, one hand a little out, the mouth moving as if there were a word in it.
-                float p=smooth(0,25,t);body.xRot-=.35F*p;hips.y+=1.2F*p;head.zRot+=.25F*p;head.xRot+=.15F*p;
+                float p=DanielEntity.softened(act,t);body.xRot-=.35F*p;hips.y+=1.2F*p;head.zRot+=.25F*p;head.xRot+=.15F*p;
                 rightEar.zRot-=.6F*p;leftEar.zRot+=.6F*p;rightEar.xRot+=.55F*p;leftEar.xRot+=.55F*p;
                 jaw.xRot-=(.08F+breath*.04F)*p;jaw.xRot+=Math.max(0F,Mth.sin(t*.25F))*.12F*p;
                 rightArm.zRot+=.12F*p;leftArm.zRot-=.12F*p;rightArm.y+=.8F*p;leftArm.y+=.8F*p;leftArm.xRot+=.2F*p;

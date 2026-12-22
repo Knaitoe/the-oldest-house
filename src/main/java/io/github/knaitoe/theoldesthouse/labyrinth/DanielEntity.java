@@ -109,6 +109,9 @@ public final class DanielEntity extends PathfinderMob {
     public void act(int a){if(act()!=a){entityData.set(ACT,a);entityData.set(ACT_AGE,(int)level().getGameTime());}}
     /** How long he has been at his act, in ticks, by the world's clock: the same on the server and every client, whenever they joined. */
     public int actAge(){return Math.max(0,(int)level().getGameTime()-entityData.get(ACT_AGE));}
+    /** 0.4.826: how far he is up out of his crouch for someone he knew, so many ticks into it (DanielModel). He comes up as he looks at them,
+     *  and is up already when he begins to whimper: he dropped back into it as the sound came, and rose again. */
+    public static float softened(int act,float t){if(act==WHIMPER)return 1;float k=Math.max(0,Math.min(1,t/25F));return k*k*(3-2*k);}
     public boolean jacket(){return entityData.get(JACKET);}public void jacket(boolean on){entityData.set(JACKET,on);}
     /** Carrying his jacket in one hand, as the beast, having picked it up. */
     public boolean holding(){return entityData.get(HOLDING);}public void holding(boolean on){entityData.set(HOLDING,on);}

@@ -1489,4 +1489,12 @@ public final class GoodNightOutTests {
             .thenWaitUntil(()->{int c=world(f).getInt("Clock");var d=daniel(f);if(c!=n[2]&&d!=null){n[2]=c;n[0]++;if(d.act()==DanielEntity.DANCE||d.act()==DanielEntity.PARTNER)n[1]++;}h.assertTrue(c>=590,"the music on");})
             .thenExecute(()->h.assertTrue(n[1]*10>=n[0]*9,"he dances while the music is on: "+n[1]+" ticks of "+n[0])));
     }
+
+    /** Stopped for someone it knew, it comes up out of its crouch, and stays up as it begins to whimper. */
+    @GameTest(template="empty",batch="good_night_quiet")
+    public static void itStaysOutOfItsCrouchAsItWhimpers(GameTestHelper h){
+        float looking=DanielEntity.softened(DanielEntity.RECOGNIZE,GoodNightBeast.RECOGNIZE_LEN/2F),whimpering=DanielEntity.softened(DanielEntity.WHIMPER,0);
+        h.assertTrue(DanielEntity.softened(DanielEntity.RECOGNIZE,0)==0,"it comes up slowly");
+        h.assertTrue(looking>.99F&&Math.abs(looking-whimpering)<.01F,"and does not drop back as the sound begins: "+looking+" then "+whimpering);h.succeed();
+    }
 }
