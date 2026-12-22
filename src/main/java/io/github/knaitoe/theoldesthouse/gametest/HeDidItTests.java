@@ -336,4 +336,38 @@ public final class HeDidItTests {
             h.assertTrue(old.isEmpty(),"nothing borrowed is left: "+old.subList(0,Math.min(8,old.size())));
         }));
     }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.826, the review's findings
+    /** One of the house's people coming in after its blocks, as one saved with the place does. */
+    private static void late(LiteraryTests.Fixture f,int phase,UUID owner,double x,double y,double z){
+        var l=f.level(P);var b=f.base(P);var a=LiteraryRegistry.ACTOR.get().create(l);a.bind(P,owner);a.appearance(LiteraryActor.STRANGER,phase);a.setNoGravity(true);
+        a.moveTo(b.getX()+x,b.getY()+y,b.getZ()+z,0,0);l.addFreshEntity(a);
+    }
+    private static int count(LiteraryTests.Fixture f,int phase){return RoomActors.all(f.level(P),box(f),a->HeDidIt.is(a)&&a.phase()==phase).size();}
+    /** The house at a beat of its evening, and each of these sitters in it. */
+    private static void beat(int beat,int clock,ServerPlayer... sitters){
+        HeDidIt.house(sitters[0],w->{w.putInt("Beat",beat);w.putInt("Clock",clock);});for(var q:sitters)HeDidIt.edit(q,o->o.putInt("AtBeat",beat));
+    }
+
+    @AfterBatch(batch="he_did_it_one") public static void doneOne(ServerLevel l){close();}
+    /** The saved Bea, and him, come in a moment after the house's blocks do: one Bea is kept, and he stands only where a sitter is being shown him. */
+    @GameTest(template="empty",batch="he_did_it_one",timeoutTicks=2000)
+    public static void aBeaWhoLoadsLateLeavesOneBea(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("Sam",P)).thenWaitUntil(()->h.assertTrue(count(f,HeDidIt.BEA)==1,"Bea in her chair"))
+            .thenExecute(()->{late(f,HeDidIt.BEA,null,-7,5.05,-2.5);late(f,HeDidIt.FRIEND,p[0].getUUID(),5.5,3,-10.5);late(f,HeDidIt.FRIEND,UUID.randomUUID(),6.5,0,-10.5);}).thenIdle(5)
+            .thenExecute(()->h.assertTrue(count(f,HeDidIt.BEA)==1&&count(f,HeDidIt.FRIEND)==0,"one Bea, and none of him left standing: "+count(f,HeDidIt.BEA)+" of her, "+count(f,HeDidIt.FRIEND)+" of him")));
+    }
+    @AfterBatch(batch="he_did_it_relog") public static void doneRelog(ServerLevel l){close();}
+    /** A sitter quits in the house, the house is put away with Bea in it, and they come back into the game standing where they were. */
+    @GameTest(template="empty",batch="he_did_it_relog",timeoutTicks=20000)
+    public static void aSitterWhoQuitsAndComesBackFindsOneBea(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var l=f.level(P);
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("Sam",P);f.at(p[0],P,.5,0,-6.5);}).thenWaitUntil(()->h.assertTrue(count(f,HeDidIt.BEA)==1,"Bea in her chair")).thenIdle(20)
+            .thenExecute(()->{NativeTestPlayers.remove(p[0]);f.players.remove(p[0]);f.chunks.close();})
+            .thenWaitUntil(()->{java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);var at=f.base(P).offset(SitterSite.HER_CHAIR);h.assertTrue(!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(at)),"the house is put away with her in it");})
+            .thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"Sam",p[0].getUUID());f.players.add(p[0]);h.assertTrue(p[0].level()==l,"back in the house");})
+            .thenWaitUntil(()->{java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);h.assertTrue(RoomActors.ready(l,box(f))&&count(f,HeDidIt.BEA)>0,"the house's people are back");}).thenIdle(40)
+            .thenExecute(()->h.assertTrue(count(f,HeDidIt.BEA)==1,"one Bea after a quit and a return: "+count(f,HeDidIt.BEA))));
+    }
 }

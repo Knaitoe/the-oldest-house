@@ -1,7 +1,6 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
-import io.github.knaitoe.theoldesthouse.house.Chunks;
 import io.github.knaitoe.theoldesthouse.house.HouseWatchers;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -144,24 +143,33 @@ public final class HeDidIt {
         boolean known=false;for(int i=0;i<names.size();i++)if(names.getString(i).equals(p.getStringUUID()))known=true;
         if(!w.isEmpty()&&(!known||beat(w)==LEAVING&&own.getBoolean("Ready"))){
             boolean busy=false;for(var q:group(p.server,b))if(q!=p&&!own(q).getBoolean("Ready"))busy=true;
-            if(!busy){fresh(p.serverLevel(),b);w=new CompoundTag();names=new ListTag();known=false;}
+            if(!busy){w=fresh(p.serverLevel(),b);names=new ListTag();known=false;}
         }
         if(!known){names.add(StringTag.valueOf(p.getStringUUID()));w.put("Sitters",names);world(p,w);}
         if(!own.getBoolean("Met")){own.putBoolean("Met",true);note(p,"A little girl is waiting at the kitchen table. There's a note on the hall table.");}
         bea(p.serverLevel(),b);
     }
-    /** The house as the sitters find it: furnished, its doors shut, its lights on, and nobody in it (Bea comes back to her chair). */
-    static void fresh(ServerLevel l,BlockPos b){
-        for(var a:l.getEntitiesOfClass(LiteraryActor.class,box(b),HeDidIt::is))a.discard();
+    /**
+     * The house as the sitters find it: furnished, its doors shut, its lights on, and nobody in it (Bea comes back to her chair). The new
+     * evening's record comes back. 0.4.826: when the last party's Bea has not loaded with the house yet, she is let go once she has.
+     */
+    static CompoundTag fresh(ServerLevel l,BlockPos b){
+        RoomActors.clear(l,box(b),HeDidIt::is);
         SitterSite.furnish(l,b);for(var d:SitterSite.Door.values())SitterSite.door(l,b,d,false,false);
+        var w=new CompoundTag();if(!RoomActors.ready(l,box(b)))w.putBoolean("Sweep",true);return w;
     }
 
     // ------------------------------------------------------------------------------------------------ Bea and him
     static AABB box(BlockPos b){return new AABB(b.getX()+SitterSite.WEST,b.getY()+SitterSite.BOTTOM,b.getZ()+SitterSite.NORTH,b.getX()+SitterSite.EAST+1,b.getY()+SitterSite.TOP+1,b.getZ()+SitterSite.SOUTH+1);}
+    /**
+     * The one Bea. 0.4.826: the house's people load a moment after its blocks do, and a new one made in that moment stood in her chair for
+     * good beside the saved one, one more each time a sitter quit in the house and came back. Nobody is made until they have loaded, and
+     * any other is let go.
+     */
     public static @Nullable LiteraryActor bea(ServerLevel l,BlockPos b){
-        for(var a:l.getEntitiesOfClass(LiteraryActor.class,box(b),x->is(x)&&x.phase()==BEA))if(a.isAlive())return a;
-        var at=b.offset(SitterSite.HER_CHAIR);if(!Chunks.here(l,at))return null;
-        var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
+        LiteraryActor her=null;for(var a:RoomActors.all(l,box(b),HeDidIt::bea))if(her==null)her=a;else a.discard();
+        if(her!=null)return her;if(!RoomActors.ready(l,box(b)))return null;
+        var at=b.offset(SitterSite.HER_CHAIR);var a=LiteraryRegistry.ACTOR.get().create(l);if(a==null)return null;
         a.bind(PLACE,null);a.appearance(LiteraryActor.STRANGER,BEA);a.noPhysics=true;a.setNoGravity(true);a.setSilent(true);
         a.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,180,0);a.setYBodyRot(180);a.setYHeadRot(180);a.gesture(SIT);
         return l.addFreshEntity(a)?a:null;
@@ -179,6 +187,11 @@ public final class HeDidIt {
         a.moveTo(at.x,at.y,at.z,yaw,0);a.setYBodyRot(yaw);a.setYHeadRot(yaw);a.setDeltaMovement(Vec3.ZERO);a.gesture(gesture);return a;
     }
     static void gone(ServerLevel l,BlockPos b,ServerPlayer p){var a=friend(l,b,p);if(a!=null)a.discard();}
+    /** 0.4.826: him, let go wherever no sitter here is being shown him: one saved with the house, or whose sitter has left it. */
+    private static void strays(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<CompoundTag> owns){
+        var shown=new HashSet<java.util.UUID>();for(int i=0;i<g.size();i++)if(owns.get(i).getInt("Sight")>0)shown.add(g.get(i).getUUID());
+        for(var a:RoomActors.all(l,box(b),x->is(x)&&x.phase()==FRIEND))if(a.owner().isEmpty()||!shown.remove(a.owner().get()))a.discard();
+    }
     /** Whether any sitter here can see a point. */
     static boolean seen(List<ServerPlayer> g,Vec3 at){for(var q:g)if(HouseWatchers.sees(q,at))return true;return false;}
     /** Alone: no other sitter in the same room, and none in sight within 32 blocks. Bea does not count. */
@@ -214,13 +227,17 @@ public final class HeDidIt {
         }
     }
     static void evening(BlockPos b,List<ServerPlayer> g){
-        if(g.isEmpty())return;var lead=g.get(0);var l=lead.serverLevel();var w=world(lead);
+        if(g.isEmpty())return;var lead=g.get(0);var l=lead.serverLevel();
+        // 0.4.826: the evening goes on once the house's people have loaded (bea).
+        if(!RoomActors.ready(l,box(b)))return;
+        var w=world(lead);if(w.getBoolean("Sweep")){w.remove("Sweep");RoomActors.clear(l,box(b),HeDidIt::is);}
         int beat=beat(w),clock=w.getInt("Clock")+1;w.putInt("Clock",clock);
         var order=ordered(g,w);
         var bea=bea(l,b);
         doors(l,b,g,w,bea);
         if(bea!=null){int f=w.getInt("FaceFor");if(f>0){w.putInt("FaceFor",f-1);if(f==1)bea.marks(PLAIN);}}
         var owns=new ArrayList<CompoundTag>();for(var q:order)owns.add(own(q));
+        strays(l,b,order,owns);
         for(int i=0;i<order.size();i++){var q=order.get(i);var own=owns.get(i);if(own.getInt("AtBeat")!=beat||!own.contains("AtBeat"))enter(own,beat);}
         if(bea!=null)switch(beat){
             case ARRIVING->arriving(l,b,order,w,bea);
