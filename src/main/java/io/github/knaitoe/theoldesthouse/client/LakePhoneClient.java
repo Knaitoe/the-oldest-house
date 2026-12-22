@@ -227,7 +227,8 @@ public final class LakePhoneClient {
                     int edge=(int)(h*.35F*k);Cells.draw(g,()->{for(int i=0;i<edge;i+=2){int a=(int)(140*k*(1-i/(float)Math.max(1,edge)));g.fill(0,i,w,i+2,(a<<24)|0x02080A);g.fill(0,h-i-2,w,h-i,(a<<24)|0x02080A);}});return;}
                 if(!bound()&&!up)return;float partial=delta.getGameTimeDeltaPartialTick(false),t=sinceDrop(partial);
                 if(phase>=3&&t>TUMBLE*.5F)waterline(g,w,h,t);
-                if(phase>=3&&t<TUMBLE)g.fill(0,0,w,h,((int)(90*Mth.abs(Mth.sin(t*.8F)))<<24)|0x0A1C24);
+                // The dark that comes and goes as it turns over; held at its middle, steady, with the setting at nothing (0.4.826).
+                if(phase>=3&&t<TUMBLE)g.fill(0,0,w,h,((int)(57+(90*Mth.abs(Mth.sin(t*.8F))-57)*Comfort.effects())<<24)|0x0A1C24);
                 // 0.4.769: in the canoe the viewfinder comes in over the raised phone as it fills the view, and goes as it is lowered.
                 float in=phase>=3?1:screen(partial);if(in<.01F)return;
                 if(in<1)g.setColor(1,1,1,in);viewfinder(g,mc.font,w,h,elapsed,phase>=3);if(in<1){g.flush();g.setColor(1,1,1,1);}

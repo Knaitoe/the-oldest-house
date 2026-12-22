@@ -85,7 +85,8 @@ the light. From it the client draws:
 - **The ground.** A small shake at each launch for six seconds; a hard one at the light outside, and a long fading one below.
 - **The light.** Outside, the whole screen goes to the light in three ticks and stays until the House's fade takes over. Below, a pale
   wash over the dark that goes in a second and a half.
-- The shaking and the light follow the screen-effects setting (`Comfort.effects`): at nothing, the light is still shown at a third.
+- The shaking and the light follow the screen-effects setting (`Comfort.effects`). At nothing there is no flash: outside, a thin pale
+  tint comes over the view in a second and stays; below, no light is drawn.
 
 ## Single and multiplayer
 

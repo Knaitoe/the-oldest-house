@@ -169,15 +169,16 @@ public final class FallowStrikeClient {
     public static final class Layers {
         @SubscribeEvent public static void register(RegisterGuiLayersEvent e){e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"fallow_light"),(g,delta)->{
             float t=now(delta.getGameTimeDeltaPartialTick(false));if(t<FallowStrike.LIGHT)return;
-            float k=t-FallowStrike.LIGHT,effect=.35F+.65F*Comfort.effects();int w=g.guiWidth(),h=g.guiHeight();
+            float k=t-FallowStrike.LIGHT,effect=Comfort.effects();int w=g.guiWidth(),h=g.guiHeight();
             if(below()){
                 // In round the doors, at every crack: a pale wash over the dark, gone again.
                 if(k<34)g.fill(0,0,w,h,((int)(150*effect*(1-k/34))<<24)|0xFFF6E8);
                 return;
             }
-            // Out in it: nothing but the light, until the House takes the reader.
-            float a=k<3?k/3:k<FallowStrike.OUT_FAINT+40?1:Math.max(0,1-(k-FallowStrike.OUT_FAINT-40)/20);
-            g.fill(0,0,w,h,((int)(255*a*effect)<<24)|0xFFFBF2);
+            // Out in it: nothing but the light, until the House takes the reader. 0.4.826: with the setting at nothing it does not flash;
+            // a thin pale tint comes over the view in a second, and stays.
+            float gone=k<FallowStrike.OUT_FAINT+40?1:Math.max(0,1-(k-FallowStrike.OUT_FAINT-40)/20),a=Math.min(1,k/3)*gone,tint=Math.min(1,k/20)*gone;
+            g.fill(0,0,w,h,((int)(255*a*effect+56*tint*(1-effect))<<24)|0xFFFBF2);
         });}
     }
 }

@@ -83,10 +83,11 @@ public final class UncannyClient {
         if(room().equals("layered_man")&&!UncannyCameras.recording())engulfed(g,mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight(),view.getInt("Engulfment")/100F,mc.player.tickCount);
         if(room().equals("missing_sleep")&&view.contains("Slaughter201")&&!UncannyCameras.recording()&&mc.level!=null)slaughter(g,mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight(),mc.level.getGameTime()-view.getLong("Slaughter201"));
     }
-    /** 0.4.201: when it reaches their room, the screen flashes red and the reader's view is spattered, fading over eight seconds. */
+    /** 0.4.201: when it reaches their room, the screen flashes red and the reader's view is spattered, fading over eight seconds. The flash
+     *  goes with the setting (Comfort), down to none; the spatter is there whatever it says. */
     static void slaughter(net.minecraft.client.gui.GuiGraphics g,int w,int h,long since){
         if(since<0||since>=160)return;float scale=Comfort.effects();
-        float flash=Math.max(0,1-since/24F)*(.35F+.65F*scale);if(flash>0)g.fill(0,0,w,h,((int)(flash*180)<<24)|0xa80000);
+        float flash=Math.max(0,1-since/24F)*scale;if(flash>0)g.fill(0,0,w,h,((int)(flash*180)<<24)|0xa80000);
         float blood=since<40?1:Math.max(0,1-(since-40)/120F);if(blood<=0)return;
         var texture=ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"textures/misc/blood_splatter.png");
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();g.setColor(1,1,1,blood);

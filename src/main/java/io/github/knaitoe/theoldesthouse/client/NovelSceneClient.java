@@ -62,7 +62,7 @@ public final class NovelSceneClient {
     @SubscribeEvent public static void camera(ViewportEvent.ComputeCameraAngles e){float amount=Math.max(active()?shake:0,stairActive()?stairShake:0);if(amount<=0)return;var mc=Minecraft.getInstance();
         float intensity=amount*Comfort.effects();double time=mc.player.tickCount+e.getPartialTick();e.setRoll(e.getRoll()+(float)Math.sin(time*1.9)*intensity*2.1F);e.setPitch(e.getPitch()+(float)Math.sin(time*2.3)*intensity*.65F);}
     /** Descent closes the field of view; climbing reverses it. Look direction and mouse control remain free. */
-    @SubscribeEvent public static void wellFov(ViewportEvent.ComputeFov e){if(wellActive())e.setFOV(e.getFOV()*(1-.23*wellDepth()));}
+    @SubscribeEvent public static void wellFov(ViewportEvent.ComputeFov e){if(wellActive())e.setFOV(Comfort.narrow(e.getFOV(),1-.23*wellDepth()));}
     @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
     public static final class Layers {
         @SubscribeEvent public static void overlay(RegisterGuiLayersEvent e){e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"novel_caption"),(g,delta)->{

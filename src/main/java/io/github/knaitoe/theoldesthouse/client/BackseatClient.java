@@ -30,12 +30,13 @@ public final class BackseatClient {
         var mc=Minecraft.getInstance();if(mc.player==null||!mc.player.isAlive()||mc.player.isSpectator()||!(mc.player.getVehicle() instanceof BackseatSeat seat)||seat.owner().filter(mc.player.getUUID()::equals).isEmpty())return null;
         var car=seat.car();return car!=null&&car.sequenceEnabled&&car.phase>=BackseatCarBlock.Car.REVEAL&&car.phase<=BackseatCarBlock.Car.IMPACT?car:null;
     }
-    /** Along the car's rear axis, even while the driver glances toward the mirror. */
-    public static double cameraPullback(float partial){
-        var mc=Minecraft.getInstance();var car=driving();if(car==null||!mc.options.getCameraType().isFirstPerson())return 0;
-        float q=car.phase==BackseatCarBlock.Car.IMPACT?1:car.acceleration(partial);q=q*q*(3-2*q);
-        return .18*q*Comfort.effects();
+    /** How far the driver is pressed back into the seat, 0 to 1. */
+    private static float pressed(float partial){
+        var car=driving();if(car==null||!Minecraft.getInstance().options.getCameraType().isFirstPerson())return 0;
+        float q=car.phase==BackseatCarBlock.Car.IMPACT?1:car.acceleration(partial);return q*q*(3-2*q);
     }
+    /** Along the car's rear axis, even while the driver glances toward the mirror. */
+    public static double cameraPullback(float partial){return .18*pressed(partial)*Comfort.effects();}
     private static BackseatCarBlock.Car nearby(){
         var mc=Minecraft.getInstance();if(mc.level==null||mc.player==null||!mc.player.isAlive()||mc.player.isSpectator())return null;
         if(mc.player.getVehicle() instanceof BackseatSeat seat&&seat.owner().filter(mc.player.getUUID()::equals).isPresent())return seat.car();
@@ -65,7 +66,7 @@ public final class BackseatClient {
         if(car!=null&&car.phase==BackseatCarBlock.Car.REVEAL){if(wind==null||wind.lost()){wind=new BackseatWindSound();wind.tick();mc.getSoundManager().play(wind);}}
         else if(wind!=null){wind.end();mc.getSoundManager().stop(wind);wind=null;}
     }
-    @SubscribeEvent public static void fov(ViewportEvent.ComputeFov e){if(e.usedConfiguredFov()&&driving()!=null)e.setFOV(e.getFOV()+5*cameraPullback((float)e.getPartialTick())/.18);}
+    @SubscribeEvent public static void fov(ViewportEvent.ComputeFov e){if(e.usedConfiguredFov()&&driving()!=null)e.setFOV(e.getFOV()+5*pressed((float)e.getPartialTick())*Comfort.fov());}
     @SubscribeEvent public static void music(SelectMusicEvent e){if(road())e.setMusic(null);}
     /** Native vehicle packets can trail the BE's per-tick motion. Use one authoritative
      * movement sample for this original seat, its driver and the rendered cabin. */

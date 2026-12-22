@@ -49,7 +49,7 @@ public final class CityClient {
         /** Snow streaking flat across the view in the camp and on the climb, thicker in the gusts' half of the wind. */
         @SubscribeEvent public static void register(RegisterGuiLayersEvent e){e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"city_snow"),(g,delta)->{
             var r=here();if(r==null||!blowing(r)||under(r))return;var mc=Minecraft.getInstance();int time=mc.player.tickCount;
-            int count=CitySite.inHut(r)?0:(int)(70*Comfort.effects())+20;
+            int count=CitySite.inHut(r)?0:(int)(90*Comfort.effects());
             Cells.draw(g,()->{for(int i=0;i<count;i++){int x=Math.floorMod(i*83-time*(5+i%4),g.guiWidth()),y=Math.floorMod(i*47+time*(1+i%2),g.guiHeight());g.fill(x,y,x+2+i%3,y+1,0x99E6ECF2);}});
         });}
     }

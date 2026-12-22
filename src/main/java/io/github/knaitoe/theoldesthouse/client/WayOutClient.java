@@ -26,7 +26,7 @@ import net.neoforged.neoforge.client.event.SelectMusicEvent;
 /**
  * The way out on its reader's screen (labyrinth/WayOut): the game's own music, a little flat and wavering like a worn tape; blips
  * of static over everything, with a crackle; at the end the static thickening until it covers the view while the music drops
- * away, and then one line on black. The static follows the screen-effects setting, never below a faint trace; the line always shows.
+ * away, and then one line on black. The static follows the screen-effects setting, down to nothing; the line always shows.
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,value=Dist.CLIENT)
 public final class WayOutClient {

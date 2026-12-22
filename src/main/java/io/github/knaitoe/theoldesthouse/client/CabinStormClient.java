@@ -96,12 +96,13 @@ public final class CabinStormClient {
     @EventBusSubscriber(modid=TheOldestHouse.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
     public static final class Layers {
         @SubscribeEvent public static void register(RegisterGuiLayersEvent e){e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(TheOldestHouse.MOD_ID,"cabin_storm"),(g,delta)->{
-            if(!active())return;var mc=Minecraft.getInstance();int w=g.guiWidth(),h=g.guiHeight();float t=sceneTicks+delta.getGameTimeDeltaPartialTick(false);
-            if(flash>0)g.fill(0,0,w,h,((int)(flash/7F*110)<<24)|0xE8EEFF);
-            if(scene==HEART&&t<60){int a=(int)(Math.max(0,1-t/60)*120);edges(g,w,h,a,0x8A0000);if(t<8)g.fill(0,0,w,h,((int)((1-t/8)*90)<<24)|0x6A0000);}
+            if(!active())return;var mc=Minecraft.getInstance();int w=g.guiWidth(),h=g.guiHeight();float t=sceneTicks+delta.getGameTimeDeltaPartialTick(false),effect=Comfort.effects();
+            if(flash>0)g.fill(0,0,w,h,((int)(flash/7F*110*effect)<<24)|0xE8EEFF);
+            if(scene==HEART&&t<60){int a=(int)(Math.max(0,1-t/60)*120);edges(g,w,h,a,0x8A0000);if(t<8)g.fill(0,0,w,h,((int)((1-t/8)*90*effect)<<24)|0x6A0000);}
             if(scene==ARM){
                 if(t<BLOW){int a=(int)(Mth.clamp(t/BLOW,0,1)*170);edges(g,w,h,a,0x050000);}
-                else if(t<BLOW+3)g.fill(0,0,w,h,0xFF9A0000);
+                // The blow: the dark at the edges holds, and the red over it goes with the setting (0.4.826).
+                else if(t<BLOW+3){edges(g,w,h,170,0x050000);g.fill(0,0,w,h,((int)(255*effect)<<24)|0x9A0000);}
                 else if(t<WAKE){g.fill(0,0,w,h,0xFF000000);for(var line:DARK){int at=Integer.parseInt(line[0]);if(t>=at&&t<at+22){var text=Component.literal(line[1]);g.drawCenteredString(mc.font,text,w/2,h/2-4,0xFFD8CFC2);}}}
                 else if(t<DONE){float k=(float)((DONE-t)/(DONE-WAKE));g.fill(0,0,w,h,((int)(k*235)<<24));edges(g,w,h,(int)(80+k*120),0x3A0000);}
             }

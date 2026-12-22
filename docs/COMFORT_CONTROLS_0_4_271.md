@@ -52,4 +52,6 @@ Some effects are what the scene needs the reader to see, or not see. Those do no
 ## Kept honest
 
 `tools/verify_comfort.py` fails the quick gate if any source except `client/Comfort` reads either slider directly, or puts a floor
-under `Comfort.effects()` or `Comfort.fov()`. The native client proof runs as before.
+under `Comfort.effects()` or `Comfort.fov()`, however the floor is written. It also refuses a color laid over the whole view, or snow
+and grain scattered over it, that never asks the setting (what a scene must show is listed there with its reason), and a change of the
+field of view that does not ask FOV Effects. The native client proof runs as before.
