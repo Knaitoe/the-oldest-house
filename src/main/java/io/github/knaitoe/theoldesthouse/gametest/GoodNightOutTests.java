@@ -1119,4 +1119,117 @@ public final class GoodNightOutTests {
                 h.assertTrue(GoodNightPeople.clear(f.level(P),f.base(P),new Vec3(13.1,0,-6.5),ClubSite.SERVICE_OUT),"the way out through it, shut, for those who walk it");
                 hand(p[0],ClubSite.SERVICE_DOOR);ClubSite.put(f.level(P),f.base(P));h.assertTrue(ClubBlock.stage(at(f,ClubSite.SERVICE_DOOR))==0,"the club put back shuts it");}));
     }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.826
+    /** The rampage with him gone and the bartender's moment passed: for what needs only the room and the people in it. */
+    private static GameTestSequence without(LiteraryTests.Fixture f,GameTestSequence s){
+        return s.thenExecute(()->{GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.RAMPAGE);GoodNightOut.edit(f.in.getServer(),t->{t.putBoolean("Knocked",true);t.putInt("CallAt",-1);t.putBoolean("Gone",true);});
+            var d=daniel(f);if(d!=null)d.discard();}).thenIdle(3);
+    }
+    /** The crates dragged off the back door and the door pushed open, from the kitchen, as a reader does it. */
+    private static void backDoor(GameTestHelper h,ServerPlayer p){stand(p,10.5,-6.5);h.assertTrue(hand(p,ClubSite.CRATES[0])&&hand(p,ClubSite.CRATES[1]),"the crates dragged off the back door");h.assertTrue(hand(p,ClubSite.SERVICE_DOOR),"and it opens");}
+    /** The account on the back lot's wall, opened from in front of it, and read through if asked; null while there is none for them. */
+    private static String account(ServerPlayer p,boolean through){
+        stand(p,15.5,-1.5);hand(p,ClubSite.ENDING);if(!(p.containerMenu instanceof LiteraryVignettes.Pages m)||p.containerMenu==p.inventoryMenu)return null;
+        var words=text(m.original());if(through)m.clickMenuButton(p,100+m.original().get(DataComponents.WRITTEN_BOOK_CONTENT).pages().size()-1);p.closeContainer();return words;
+    }
+
+    /** Out by the back door with an arm round Ruth: she is a step behind whoever holds her, and it is still they who got her out. */
+    @AfterBatch(batch="good_night_back_door") public static void backDoorDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_back_door",timeoutTicks=2000)
+    public static void whoeverIsOnTheirArmCountsByTheBackDoorToo(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->without(f,s.thenExecute(()->p[0]=f.player("good_night_back_door",P)).thenIdle(10))
+            .thenExecute(()->{backDoor(h,p[0]);var ruth=person(f,GoodNightPeople.RUTH);put(f,ruth,11.5,-6.5);stand(p[0],12.6,-6.5);LiteraryVignettes.talk(p[0],ruth);
+                h.assertTrue(p[0].getUUID().equals(GoodNightPeople.helper(world(f),GoodNightPeople.RUTH)),"an arm round her");})
+            .thenExecuteFor(24,()->{var b=f.base(P);p[0].teleportTo(f.level(P),Math.min(p[0].getX()+.15,b.getX()+15.5),b.getY(),b.getZ()-6.5,-90,0);})
+            .thenWaitUntil(()->h.assertTrue(GoodNightPeople.state(world(f),GoodNightPeople.RUTH)==GoodNightPeople.OUT,"she is out"))
+            .thenIdle(3).thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(own.getBoolean("Ready")&&own.getString("Outcome").equals(GoodNightOut.HELPED),"they walked her out of the back door, and that is their ending: "+own.getString("Outcome"));
+                h.assertTrue(text(GoodNightTexts.account("good_night_back_door",own)).contains("I got Ruth out"),"the account");}));
+    }
+
+    /** A reader who comes back to another evening brings nothing of the last one into it: a first drink is poured for them, and nobody
+     *  they got out then has been got out now. */
+    @AfterBatch(batch="good_night_new_evening") public static void newEveningDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_new_evening",timeoutTicks=3000)
+    public static void anotherEveningStartsWithNothingOfTheLast(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};boolean[] poured={false};var server=f.in.getServer();
+        java.util.function.Function<String,Boolean> order=what->{var bar=person(f,GoodNightPeople.BARMAN);put(f,bar,-8,-14);stand(p[0],-7,-14);LiteraryVignettes.talk(p[0],bar);return Talk.choose(p[0],what);};
+        built(h,f,s->without(f,s.thenExecute(()->p[0]=f.player("good_night_new_evening",P)).thenIdle(10)
+                .thenExecute(()->h.assertTrue(order.apply(GoodNightTexts.B_BITTER)&&f.own(p[0],P).getBoolean("OnDaniel"),"a drink on Daniel")))
+            .thenExecute(()->{var ruth=person(f,GoodNightPeople.RUTH);put(f,ruth,.5,-5.5);stand(p[0],.5,-4.4);LiteraryVignettes.talk(p[0],ruth);stand(p[0],.5,-1.6);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p[0],P).getBoolean("SavedRuth"),"Ruth got out by the front"))
+            .thenExecute(()->f.leave(p[0])).thenIdle(2).thenExecute(()->GoodNightOut.edit(server,t->t.putInt("Empty",GoodNightOut.RESET-2)))
+            .thenWaitUntil(()->h.assertFalse(world(f).contains("Base"),"the club is put back"))
+            .thenExecute(()->f.arrive(p[0],P)).thenIdle(10)
+            .thenExecute(()->{poured[0]=order.apply(GoodNightTexts.B_RED);stand(p[0],15.5,-1.5);})
+            .thenIdle(3).thenExecute(()->{var own=f.own(p[0],P);h.assertTrue(poured[0]&&own.getString("Outcome").equals(GoodNightOut.EARLY),"another evening, with nothing of the last in it: their first drink poured "+poured[0]+", and out before anything happened, "+own.getString("Outcome"));
+                var words=account(p[0],false);h.assertTrue(words!=null&&!words.contains("Ruth out"),"nor in the account: "+words);}));
+    }
+
+    /** A look out of the back door is not the end of it: a reader who goes back in, and has not finished their account, has the ending
+     *  of the evening they went back to. Once the account is finished, so are they. */
+    @AfterBatch(batch="good_night_second_look") public static void secondLookDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_second_look",timeoutTicks=3000)
+    public static void aReaderWhoGoesBackInHasTheEndingTheyWentBackFor(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};java.util.function.Supplier<String> ending=()->f.own(p[0],P).getString("Outcome");
+        built(h,f,s->{s.thenExecute(()->p[0]=f.player("good_night_second_look",P)).thenIdle(10)
+                .thenExecute(()->{backDoor(h,p[0]);stand(p[0],15.5,-1.5);})
+                .thenIdle(3).thenExecute(()->{h.assertTrue(f.own(p[0],P).getBoolean("Ready")&&ending.get().equals(GoodNightOut.EARLY),"out of the back door while the evening is still going: "+ending.get());
+                    var words=account(p[0],true);h.assertTrue(words!=null&&words.contains("I left before the evening was over"),"an account of that, if they want it: "+words);
+                    GoodNightOut.skipTo(f.in.getServer(),GoodNightOut.TRANSFORM);})
+                .thenIdle(5).thenExecute(()->h.assertTrue(ending.get().equals(GoodNightOut.EARLY),"it begins without them: they had left before it did: "+ending.get()));
+            return rampage(h,f,s.thenExecute(()->stand(p[0],-6,-12)).thenIdle(3))
+                .thenExecute(()->{var d=dan(f);put(f,d,.5,-18);stand(p[0],.5,-16);d.hurt(f.level(P).damageSources().playerAttack(p[0]),500);h.assertTrue(d.dead(),"killed");})
+                .thenIdle(3).thenExecute(()->stand(p[0],15.5,-1.5)).thenIdle(3)
+                .thenExecute(()->{h.assertTrue(ending.get().equals(GoodNightOut.KILLED),"they went back in and killed it, and out again that is their ending: "+ending.get());
+                    f.source(p[0],P);var words=account(p[0],true);h.assertTrue(words!=null&&words.contains("I killed it")&&!words.contains("I left before"),"the account is of that now: "+words);
+                    h.assertTrue(f.own(p[0],P).getBoolean("Completed"),"and read through, it is finished");
+                    GoodNightOut.edit(f.in.getServer(),t->t.remove("Killed"));stand(p[0],-6,-12);})
+                .thenIdle(3).thenExecute(()->stand(p[0],15.5,-1.5)).thenIdle(3)
+                .thenExecute(()->h.assertTrue(ending.get().equals(GoodNightOut.KILLED),"nothing after that changes it: "+ending.get()));});
+    }
+
+    /** A reader who comes in when it is over is not given an account of it. The one who was there keeps their evening round them until
+     *  they have finished with it, and then the club is as it was at the start, for whoever came late. */
+    @AfterBatch(batch="good_night_late_reader") public static void lateReaderDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_late_reader",timeoutTicks=3000)
+    public static void aReaderWhoComesWhenItIsOverGetsAnEveningOfTheirOwn(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null,null,null};String[] run={""};var server=f.in.getServer();
+        built(h,f,s->rampage(h,f,s.thenExecute(()->p[0]=f.player("good_night_in_time",P)).thenIdle(10))
+            // One who comes in the middle of it has an account, and it does not begin with an evening they were not there for.
+            .thenExecute(()->{var mid=f.player("good_night_mid",P);p[3]=mid;}).thenIdle(3).thenExecute(()->stand(p[3],16.5,-3)).thenIdle(3)
+            .thenExecute(()->{var words=account(p[3],false);h.assertTrue(words!=null&&words.contains("I got out")&&words.contains("It had already started when I came in")&&!words.contains("dancing badly"),"whoever comes in the middle of it says so: "+words);f.leave(p[3]);})
+            .thenExecute(()->{var d=dan(f);put(f,d,.5,-18);stand(p[0],.5,-16);d.hurt(f.level(P).damageSources().playerAttack(p[0]),500);h.assertTrue(d.dead(),"killed");
+                GoodNightOut.edit(server,t->GoodNightBeast.smash(f.level(P),f.base(P),t,List.of(),ClubSite.TABLE_GROUP));})
+            .thenIdle(3).thenExecute(()->{stand(p[0],15.5,-1.5);p[1]=f.player("good_night_too_late",P);p[2]=f.player("good_night_later_yet",P);run[0]=world(f).getString("Run");})
+            .thenIdle(5).thenExecute(()->{stand(p[1],16.5,-3);stand(p[2],ClubSite.TABLE.getX()+.5,ClubSite.TABLE.getZ()+.5);})
+            .thenIdle(5).thenExecute(()->{var own=f.own(p[1],P);h.assertFalse(own.getBoolean("Ready"),"whoever comes when it is over is given no account of it: "+own.getString("Outcome"));
+                h.assertTrue(world(f).getString("Run").equals(run[0])&&GoodNightOut.broken(world(f),ClubSite.TABLE_GROUP)&&f.own(p[0],P).getString("Outcome").equals(GoodNightOut.KILLED),"the one who was there still has their evening round them");
+                f.source(p[0],P);account(p[0],true);h.assertTrue(f.own(p[0],P).getBoolean("Completed"),"and finishes with it");})
+            .thenWaitUntil(()->{var t=world(f);h.assertTrue(!t.getString("Run").equals(run[0])&&t.getInt("Phase")==GoodNightOut.SOCIAL&&daniel(f)!=null&&!daniel(f).dead(),"then another evening begins: phase "+t.getInt("Phase"));})
+            .thenExecute(()->{h.assertTrue(ClubBlock.stage(at(f,ClubSite.TABLE))==0,"the table whole again");
+                h.assertTrue(f.level(P).noCollision(p[2],p[2].getBoundingBox().deflate(.01)),"and nobody left standing in it: "+p[2].position().subtract(Vec3.atLowerCornerOf(f.base(P))));stand(p[1],.5,-1.5);})
+            .thenIdle(5).thenExecute(()->{var own=f.own(p[1],P);h.assertTrue(own.getString("Run").equals(world(f).getString("Run"))&&own.getInt("MetPhase")==GoodNightOut.SOCIAL&&!own.getBoolean("Ready"),"back inside, it is theirs: met in phase "+own.getInt("MetPhase"));
+                var first=f.own(p[0],P);h.assertTrue(first.getBoolean("Completed")&&first.getString("Outcome").equals(GoodNightOut.KILLED),"and the first reader's ending is as it was: "+first.getString("Outcome"));
+                stand(p[1],16.5,-3);})
+            .thenIdle(3).thenExecute(()->{h.assertTrue(f.own(p[1],P).getString("Outcome").equals(GoodNightOut.EARLY),"with an ending of its own: "+f.own(p[1],P).getString("Outcome"));
+                // Too late by a moment, and alone: he has just gone.
+                for(int k=0;k<3;k++)f.leave(p[k]);GoodNightOut.edit(server,t->{t.putInt("Phase",GoodNightOut.BREACH);t.putInt("Clock",900);t.putBoolean("Gone",true);});daniel(f).discard();run[0]=world(f).getString("Run");
+                p[3]=f.player("good_night_alone_after",P);})
+            .thenIdle(5).thenExecute(()->{var t=world(f);h.assertTrue(!t.getString("Run").equals(run[0])&&t.getInt("Phase")==GoodNightOut.SOCIAL&&f.own(p[3],P).getInt("MetPhase")==GoodNightOut.SOCIAL,"and one who comes in alone after it has one at once: phase "+t.getInt("Phase"));}));
+    }
+
+    /** A reader who logs out in the club and is away long enough for it to be put back: an evening is there for them when they return. */
+    @AfterBatch(batch="good_night_back_again") public static void backAgainDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_back_again",timeoutTicks=3000)
+    public static void aReaderWhoLogsBackInToAClubPutBackFindsAnEvening(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};UUID[] id={null};var server=f.in.getServer();
+        built(h,f,s->without(f,s.thenExecute(()->p[0]=f.player("good_night_back_again",P)).thenIdle(10))
+            .thenExecute(()->{stand(p[0],-6,-12);id[0]=p[0].getUUID();server.getPlayerList().remove(p[0]);f.players.remove(p[0]);GoodNightOut.edit(server,t->t.putInt("Empty",GoodNightOut.RESET-2));})
+            .thenWaitUntil(()->h.assertFalse(world(f).contains("Base"),"the club is put back"))
+            .thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"good_night_back_again",id[0]);f.players.add(p[0]);})
+            .thenIdle(80).thenExecute(()->{var t=world(f);h.assertTrue(t.contains("Base")&&t.getInt("Phase")==GoodNightOut.SOCIAL&&daniel(f)!=null,"the evening begins for them: base "+t.contains("Base")+", phase "+t.getInt("Phase")+", Daniel "+(daniel(f)!=null));
+                h.assertTrue(f.own(p[0],P).getString("Run").equals(t.getString("Run")),"and it is theirs");}));
+    }
 }

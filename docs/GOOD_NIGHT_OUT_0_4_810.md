@@ -89,7 +89,9 @@ the wall, and after.
 
 ## The endings
 
-Each reader's ending is set when they step out onto the back lot.
+Each reader's ending is worked out when they step out onto the back lot, and again if they go back in and come out, until they have
+read their account to its end. Whoever comes in when it is already over has none of it: the club is put back round them, for an evening
+of their own, once nobody inside still wants that one.
 
 - **Helped** (`helped`). They got Ruth or the bartender out.
 - **Killed** (`killed`). Otherwise, if it was killed and they had hurt it.

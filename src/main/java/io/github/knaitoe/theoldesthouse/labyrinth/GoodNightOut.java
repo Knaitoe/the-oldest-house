@@ -59,8 +59,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * <li>The breach: if he lives long enough, he goes through the east wall, stops at the edge of the woods, and runs into them.</li>
  * <li>After: whoever is left, and what is broken.</li>
  * </ol>
- * Each reader's ending is their own, set when they step out onto the back lot: helped (they got Ruth or the bartender out), killed (they
- * hurt him and he died), saw him go, got out, or left early.
+ * Each reader's ending is their own, worked out when they step out onto the back lot, and again if they go back in and come out again,
+ * until they have read their account to its end: helped (they got Ruth or the bartender out), killed (they hurt him and he died), saw him
+ * go, got out, or left early. Whoever comes in when it is already over has none of it: the club is put back round them, for an evening of
+ * their own, once nobody inside still wants this one.
  */
 @EventBusSubscriber(modid=TheOldestHouse.MOD_ID)
 public final class GoodNightOut {
@@ -120,9 +122,43 @@ public final class GoodNightOut {
         if(!t.contains("Base")||t.getInt("Phase")==0){var l=p.serverLevel();for(var d:l.getEntitiesOfClass(DanielEntity.class,area(b)))d.discard();for(var a:l.getEntitiesOfClass(LiteraryActor.class,area(b),GoodNightPeople::is))a.discard();GoodNightPeople.clearAll();
             for(var f:l.getEntitiesOfClass(DanielFace.class,area(b)))f.discard();
             t.putInt("Phase",SOCIAL);t.putInt("Clock",0);beginRound(t);t.putString("Coat","worn");}
-        run(t);t.putLong("Base",b.asLong());t.putInt("Empty",0);own.putBoolean("Met",true);own.putInt("MetPhase",t.getInt("Phase"));
+        run(t);t.putLong("Base",b.asLong());t.putInt("Empty",0);if(!ClubSite.outside(rel(p,b)))meet(p,own,t);
         world(p.server,t);
     }
+    /** What a reader's own record holds of one evening. */
+    private static final List<String> TONIGHT=List.of("OnDaniel","Drank","Wolf","Danced","Talked","Read","SawChange","SawRampage","SawBreach","SawDeath","SawReach","Recognized","SawRuthDie","SawBarDie","SawGuestDie",
+        "SavedRuth","SavedBar","RuthCoat","CoatOver","Fought","Together","FellIn","RuthLived","LastPhase","LeftAt","Missed");
+    /**
+     * 0.4.826: a reader and the evening they are in. Nothing they did or saw on another evening comes into this one with them: it used to,
+     * so that they were refused their first drink, and had "got Ruth out" on a night they never touched her. An account they had not finished
+     * reading is kept as it was, and is theirs until this evening gives them another.
+     */
+    private static void meet(ServerPlayer p,CompoundTag own,CompoundTag t){
+        int phase=t.getInt("Phase");
+        if(!run(t).equals(own.getString("Run"))){
+            if(own.getBoolean("Ready")&&!own.getBoolean("Completed")){write(p,own);own.putBoolean("Kept",true);}
+            for(var key:TONIGHT)own.remove(key);for(int k=0;k<GUESTS;k++)own.remove("Guest"+k);
+            own.putString("Run",run(t));own.putBoolean("Met",true);own.putInt("MetPhase",phase);
+        }
+        // Not here for any of it, and here now that it is over.
+        if(phase>=BREACH&&own.getInt("LastPhase")<TRANSFORM)own.putBoolean("Missed",true);
+    }
+    /** Where LiteraryVignettes keeps a reader's account once it is written. Here it is written down before anything more is added to what
+     *  it tells of, so that it never holds more than its ending does. */
+    private static final String ACCOUNT="Original_Ending";
+    private static void write(ServerPlayer p,CompoundTag own){
+        if(own.getBoolean("Ready")&&!own.contains(ACCOUNT))own.put(ACCOUNT,LiteraryVignettes.mark(p,PLACE,"Ending",LiteraryTexts.ending(p,PLACE,own)).save(p.registryAccess()));
+    }
+    /** Whether a reader came in when it was already over, and did not so much as see him go: there is no account of it in them. */
+    private static boolean missed(CompoundTag own){return own.getBoolean("Missed")&&!own.getBoolean("SawBreach");}
+    /** It is over, somebody here missed it, and nobody else here has anything left to do or to read of it. */
+    private static boolean again(List<ServerPlayer> group,CompoundTag t){
+        if(t.getInt("Phase")!=AFTER)return false;boolean missed=false;
+        for(var q:group){var own=own(q);if(own.getBoolean("Completed")||!run(t).equals(own.getString("Run")))continue;if(!missed(own))return false;missed=true;}
+        return missed;
+    }
+    /** Whether an evening is going on at all: after two minutes empty there is none until somebody comes in. */
+    static boolean running(MinecraftServer s){return world(s).contains("Base");}
     public static BlockPos account(){return ClubSite.ENDING;}
 
     // ------------------------------------------------------------------------------------------------ the evening going on
@@ -146,8 +182,9 @@ public final class GoodNightOut {
             world(s,t);return;}
         if(SceneReset.pending(t)){
             // Put back before anyone plays on; until the whole site is loaded, the scene waits.
-            if(SceneReset.readyForReaders(l,area(b))){reset(l,b,t);world(s,new CompoundTag());for(var q:group){var own=own(q);arrive(q,b,own);save(q,own);}}
+            if(SceneReset.readyForReaders(l,area(b))){reset(l,b,t);world(s,new CompoundTag());for(var q:group){standClear(l,b,q);var own=own(q);arrive(q,b,own);save(q,own);}}
             return;}
+        if(again(group,t)){t.putBoolean(SceneReset.PENDING,true);world(s,t);return;}
         run(t);t.putInt("Empty",0);
         int phase=t.getInt("Phase"),c=t.getInt("Clock")+1;t.putInt("Clock",c);t.putInt("Total",t.getInt("Total")+1);
         var d=daniel(l,b,t,true);
@@ -814,24 +851,36 @@ public final class GoodNightOut {
 
     // ------------------------------------------------------------------------------------------------ each reader
     static void reader(ServerLevel l,BlockPos b,CompoundTag t,ServerPlayer q,@Nullable DanielEntity d){
-        var own=own(q);if(own.getBoolean("Ready"))return;var r=rel(q,b);int phase=t.getInt("Phase");boolean changed=false;
-        // Only what they could see: him, from where they are, with nothing solid between.
-        boolean sight=d!=null&&q.distanceTo(d)<32&&q.hasLineOfSight(d);
-        if(ClubSite.inHall(r)&&sight){
-            String key=switch(phase){case TRANSFORM->"SawChange";case EUPHORIA,RAMPAGE->"SawRampage";case BREACH->"SawBreach";default->"";};
-            if(!key.isEmpty()&&!own.getBoolean(key)){own.putBoolean(key,true);changed=true;}
-            if(t.getBoolean("Killed")&&!own.getBoolean("SawDeath")){own.putBoolean("SawDeath",true);changed=true;}
+        var own=own(q);var was=own.copy();var r=rel(q,b);int phase=t.getInt("Phase");boolean lot=ClubSite.outside(r);
+        // On the lot from another evening (gone from the game there, and back): they keep the ending they had until they go in to this one.
+        if(!run(t).equals(own.getString("Run"))){if(lot)return;meet(q,own,t);}
+        if(!own.getBoolean("Completed")){
+            if(!lot&&own.contains("LeftAt")){own.remove("LeftAt");write(q,own);meet(q,own,t);}
+            // Only what they could see: him, from where they are, with nothing solid between.
+            boolean sight=d!=null&&q.distanceTo(d)<32&&q.hasLineOfSight(d);
+            if(ClubSite.inHall(r)&&sight){
+                String key=switch(phase){case TRANSFORM->"SawChange";case EUPHORIA,RAMPAGE->"SawRampage";case BREACH->"SawBreach";default->"";};
+                if(!key.isEmpty())own.putBoolean(key,true);
+                if(t.getBoolean("Killed"))own.putBoolean("SawDeath",true);
+            }
+            if(phase==BREACH&&lot&&sight)own.putBoolean("SawBreach",true);
+            if(d!=null&&d.hurtBy.contains(q.getUUID()))own.putBoolean("Fought",true);
+            if(lot)ending(t,q,own,d,phase);else own.putInt("LastPhase",phase);
         }
-        if(phase==BREACH&&ClubSite.outside(r)&&sight&&!own.getBoolean("SawBreach")){own.putBoolean("SawBreach",true);changed=true;}
-        if(!ClubSite.outside(r)){if(changed)save(q,own);return;}
-        // Out on the back lot: their ending.
-        var id=t.getString("Daniel");boolean hurt=false;
-        if(!id.isEmpty()&&l.getEntity(UUID.fromString(id)) instanceof DanielEntity dd)hurt=dd.hurtBy.contains(q.getUUID());
-        String outcome=own.getBoolean("SavedRuth")||own.getBoolean("SavedBar")?HELPED:t.getBoolean("Killed")&&hurt?KILLED:own.getBoolean("SawBreach")&&t.getBoolean("Breached")?SAW:phase<TRANSFORM?EARLY:GOT_OUT;
+        if(!own.equals(was))save(q,own);
+    }
+    /** Out on the back lot: what the evening comes to for a reader. It is not settled by a step outside: it follows what is so for as long
+     *  as they are out there, and if they go back in it is worked out again the next time, until their account is read to its end. */
+    private static void ending(CompoundTag t,ServerPlayer q,CompoundTag own,@Nullable DanielEntity d,int phase){
+        // Whoever has an arm round them is a step behind and not out yet. And nobody's account changes while they are reading it.
+        if(missed(own)||GoodNightPeople.helping(t,q)>=0||q.containerMenu instanceof LiteraryVignettes.Pages)return;
+        if(!own.contains("LeftAt"))own.putInt("LeftAt",phase);
+        String outcome=own.getBoolean("SavedRuth")||own.getBoolean("SavedBar")?HELPED:t.getBoolean("Killed")&&own.getBoolean("Fought")?KILLED:own.getBoolean("SawBreach")&&t.getBoolean("Breached")?SAW:own.getInt("LeftAt")<TRANSFORM?EARLY:GOT_OUT;
+        if(own.getBoolean("Kept")&&outcome.equals(EARLY))return;
         // December 15: for the account of killing it, what was so: whether another reader hurt it too, where it fell, whether Ruth lived.
-        if(outcome.equals(KILLED)&&l.getEntity(UUID.fromString(id)) instanceof DanielEntity dd){own.putBoolean("Together",dd.hurtBy.size()>1);own.putString("FellIn",t.getString("FellIn"));
-            own.putBoolean("RuthLived",GoodNightPeople.alive(t,GoodNightPeople.RUTH));}
-        LiteraryVignettes.ready(q,PLACE,own,outcome);save(q,own);
+        if(outcome.equals(KILLED)&&d!=null){own.putBoolean("Together",d.hurtBy.size()>1);own.putString("FellIn",t.getString("FellIn"));own.putBoolean("RuthLived",GoodNightPeople.alive(t,GoodNightPeople.RUTH));}
+        if(own.getBoolean("Ready")&&(own.getBoolean("Kept")||!outcome.equals(own.getString("Outcome")))){own.putString("Outcome",outcome);own.remove("Taken_Ending");}
+        LiteraryVignettes.ready(q,PLACE,own,outcome);own.remove("Kept");own.remove(ACCOUNT);
     }
 
     // ------------------------------------------------------------------------------------------------ companions
@@ -850,6 +899,13 @@ public final class GoodNightOut {
     }
     public static boolean companionScene(ServerPlayer p){var t=world(p.server);int phase=t.getInt("Phase");return inside(p)&&phase>0&&phase<AFTER;}
 
+    /** A reader the club is put back round: up off any chair, and out of whatever stands again where they are. */
+    private static void standClear(ServerLevel l,BlockPos b,ServerPlayer q){
+        q.stopRiding();
+        if(l.noCollision(q,q.getBoundingBox().deflate(.01)))return;
+        var here=rel(q,b);Vec3 to=ClubSite.LOBBY;for(var n:ClubSite.NODES)if(!ClubSite.outside(n)&&roomFor(l,b,n)&&here.distanceTo(n)<here.distanceTo(to))to=n;
+        var at=at(b,to);q.teleportTo(at.x,at.y,at.z);
+    }
     /** The club put back: no Daniel, nobody, everything whole. */
     public static void reset(ServerLevel l,BlockPos b,CompoundTag t){
         for(var d:l.getEntitiesOfClass(DanielEntity.class,area(b)))d.discard();

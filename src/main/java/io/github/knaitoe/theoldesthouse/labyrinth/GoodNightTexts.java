@@ -107,8 +107,8 @@ public final class GoodNightTexts {
     // ------------------------------------------------------------------------------------------------ the account
     public static final String HELPED="helped",KILLED="killed",SAW="saw_him_go",GOT_OUT="got_out",EARLY="left_early";
     public static ItemStack account(String name,CompoundTag own){
-        var out=new ArrayList<String>();
-        out.add("It was a social club, late. The bar was closing. A man called Daniel was laughing too loudly and dancing badly with his wife.");
+        var out=new ArrayList<String>();boolean late=own.getInt("MetPhase")>=GoodNightOut.TRANSFORM;
+        out.add("It was a social club, late. The bar was closing. "+(late?"It had already started when I came in.":"A man called Daniel was laughing too loudly and dancing badly with his wife."));
         if(own.getBoolean("Wolf"))out.add("Daniel bought me a drink. A Grey Wolf, he called it; he had named it himself, and he was proud of it.");
         else if(own.getBoolean("OnDaniel"))out.add("I had a drink there. Daniel paid for it.");
         else if(own.getBoolean("Drank"))out.add("I had a drink there.");
