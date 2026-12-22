@@ -383,6 +383,7 @@ public final class OffSeasonTests {
     @AfterBatch(batch="off_season_morning_lines") public static void done21(ServerLevel l){close();}
     @AfterBatch(batch="off_season_sleeper_gone") public static void done22(ServerLevel l){close();}
     @AfterBatch(batch="off_season_caller_gone") public static void done23(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_same_room") public static void done24(ServerLevel l){close();}
     @AfterBatch(batch="off_season_struck_awake") public static void done26(ServerLevel l){close();}
 
     /** What a reader has been shown since the last look, chat and action bar; the held-back packets let out first. */
@@ -471,5 +472,18 @@ public final class OffSeasonTests {
                 p[0].setYRot(0);p[0].setXRot(0);OffSeason.blow(p[0]);}).thenIdle(3)
             .thenExecute(()->{h.assertTrue(OffSeason.figure(f.level(P),f.base(P),r[0])!=null,"on the edge of the spare bed");f.leave(p[0]);}).thenIdle(5)
             .thenExecute(()->h.assertTrue(OffSeason.figure(f.level(P),f.base(P),r[0])==null,"nobody sits in an empty room")));
+    }
+
+    /** 0.4.826. A reader who logged off in their room, and comes back to find a friend given it, has the other one, as they left theirs. */
+    @GameTest(template="empty",batch="off_season_same_room",timeoutTicks=2000)
+    public static void aReaderBackInTheHouseIsNotInTheirFriendsRoom(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null,null};var id=UUID.randomUUID();
+        built(h,f,s->s.thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"off_room_first",id);f.players.add(p[0]);f.arrive(p[0],P);
+                f.click(p[0],P,room(f,p[0]).spare());h.assertTrue(f.own(p[0],P).getInt("Room")==0&&f.own(p[0],P).getBoolean("Stripped"),"the left room, its spare bed bare");
+                f.players.remove(p[0]);NativeTestPlayers.remove(p[0]);p[1]=f.player("off_room_second",P);h.assertTrue(f.own(p[1],P).getInt("Room")==0,"the friend given the left room, with nobody in it");
+                p[0]=NativeTestPlayers.survival(h,"off_room_first",id);f.players.add(p[0]);}).thenIdle(5)
+            .thenExecute(()->{var mine=room(f,p[0]);var theirs=room(f,p[1]);h.assertTrue(LiteraryVignettes.inside(p[0],P),"back in the house");
+                h.assertTrue(mine.n()!=theirs.n(),"a room each: "+mine.n()+" and "+theirs.n());
+                h.assertTrue(stage(f,mine.spare())==2&&stage(f,theirs.spare())==0,"their spare bed bare, as they left it, and the friend's made up");}));
     }
 }

@@ -512,11 +512,15 @@ public final class OffSeason {
         if(p.isSleeping())p.stopSleeping();
         HousePackets.send(p,new HeldViewPayload(0,0,0,0,0,0));HousePackets.send(p,new HouseFadePayload(1,0,FADE_OUT));
     }
-    /** A reader who logged off in the night comes back with that night dropped. */
+    /** A reader who logged off in the night comes back with that night dropped; 0.4.826: and one whose room has been let to somebody else meanwhile is given another, as at the door. */
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e){
         if(!(e.getEntity() instanceof ServerPlayer p))return;
-        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);
-        if(own.getInt("Lying")>0||own.getInt("Watch")>0){drop(p,own);LiteraryVignettes.save(d,p.getUUID(),PLACE,own);}
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);boolean night=own.getInt("Lying")>0||own.getInt("Watch")>0;
+        if(night)drop(p,own);
+        var b=inside(p)?base(p):null;var room=room(own);boolean let=false;
+        if(b!=null&&room!=null)for(var q:group(p.server,b))if(q!=p){var r=room(own(q));let|=r!=null&&r.n()==room.n();}
+        if(let)arrive(p,b,own);
+        if(night||let)LiteraryVignettes.save(d,p.getUUID(),PLACE,own);
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){TOUCHED.remove(e.getEntity().getUUID());}
 
