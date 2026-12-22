@@ -31,6 +31,8 @@ public final class UntilEveningBlowsTests {
     @AfterBatch(batch="until_evening_blows_aboard") public static void aboard(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_boy_aboard") public static void boyAboard(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_day_one") public static void dayOne(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_reader_held") public static void readerHeld(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_blows_home") public static void home(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_held_down") public static void heldDown(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_walker") public static void walker(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_blows_bedtime") public static void bedtime(ServerLevel l){UntilEveningTests.close();}
@@ -284,6 +286,50 @@ public final class UntilEveningBlowsTests {
         s.thenExecute(()->{var b=f.base(P);var a=LowryPeople.find(f.level(P),b,ro);
                 h.assertTrue(LowryBeat.downed(b,ro)&&a!=null&&a.gesture()==LowryPeople.DOWN,"down");
                 h.assertTrue(a.position().distanceTo(sat[0])<2.5,"down across the room from where he sat: "+a.position().distanceTo(sat[0]));})
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ 0.4.826: a reader put down by another
+    /** What a reader's own client was last told of lying down, since the last look: down, let up, or null for nothing. */
+    static Boolean lies(ServerPlayer p){
+        NativeTestPlayers.flush(p);Boolean last=null;
+        for(var x:NativeTestPlayers.packets(p))
+            if(x instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket k&&k.payload() instanceof io.github.knaitoe.theoldesthouse.network.YardCrawlPayload crawl)last=crawl.active();
+        return last;
+    }
+
+    /** 0.4.826: put down by another reader's blows, a reader is down on their own screen too, is held where they fell though they would walk
+     * off, and puts nobody down from the floor; and is let up, on their own screen too. */
+    @GameTest(template="empty",batch="until_evening_blows_reader_held",timeoutTicks=4000)
+    public static void aReaderDownStaysWhereTheyFell(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];var fell=new net.minecraft.world.phys.Vec3[1];var wrong=new java.util.ArrayList<String>();
+        var s=UntilEveningPeopleTests.insideAll(h,f,c,"blowsheld")
+            .thenExecute(()->{UntilEvening.toDay(f.level(P),f.base(P),3);UntilEveningStaffTests.at(f,c[0],3.5,-157.5);UntilEveningStaffTests.at(f,c[1],4.5,-157.5);});
+        for(int i=0;i<LowryBlows.DOWN_AT;i++)s=s.thenIdle(LowryBlows.GAP+1).thenExecute(()->{lies(c[1]);readerBlow(c[0],c[1]);});
+        s=s.thenIdle(2).thenExecute(()->{h.assertTrue(LowryBlows.readerDown(f.base(P),c[1].getUUID()),"down");fell[0]=c[1].position();
+                if(!Boolean.TRUE.equals(lies(c[1])))wrong.add("nothing told to their own client");
+                UntilEveningSnowTests.step(c[1],0,3);})
+            .thenIdle(5)
+            .thenExecute(()->{if(c[1].position().distanceTo(fell[0])>.3)wrong.add("walked "+c[1].position().distanceTo(fell[0])+" off from where they fell");});
+        for(int i=0;i<LowryBlows.DOWN_AT;i++)s=s.thenExecute(()->readerBlow(c[1],c[0])).thenIdle(LowryBlows.GAP+1);
+        s.thenExecute(()->{if(LowryBlows.readerDown(f.base(P),c[0].getUUID()))wrong.add("put the other down from the floor");
+                h.assertTrue(wrong.isEmpty(),"a reader put down: "+wrong);})
+            .thenWaitUntil(()->h.assertFalse(LowryBlows.readerDown(f.base(P),c[1].getUUID()),"up again"))
+            .thenExecute(()->{h.assertTrue(c[1].getForcedPose()==null,"let up");h.assertTrue(Boolean.FALSE.equals(lies(c[1])),"and on their own screen");})
+            .thenSucceed();
+    }
+
+    /** 0.4.826: put down by another as the road out ends, a reader is let up as the House takes them home. */
+    @GameTest(template="empty",batch="until_evening_blows_home",timeoutTicks=16000)
+    public static void letUpOnTheWayHome(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];var back=new net.minecraft.world.phys.Vec3[1];
+        UntilEveningOutTests.ridingOut(h,f,c,"blowshome")
+            .thenExecute(()->back[0]=UntilEveningTests.sendable(f,c[0]))
+            .thenWaitUntil(()->h.assertTrue(Talk.waiting(c[0],LowryOut.KEY),"Rudd's candy bar"))
+            .thenExecute(()->{LowryBlows.putDown(f.base(P),c[0]);Talk.choose(c[0],LowryTexts.LEAVE_IT);})
+            .thenWaitUntil(()->h.assertTrue(UntilEveningTests.home(c[0],back[0]),"in the hall"))
+            .thenIdle(5)
+            .thenExecute(()->h.assertTrue(c[0].getForcedPose()==null,"home, and still made to lie down"))
             .thenSucceed();
     }
 

@@ -1,6 +1,8 @@
 package io.github.knaitoe.theoldesthouse.labyrinth;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
+import io.github.knaitoe.theoldesthouse.network.HousePackets;
+import io.github.knaitoe.theoldesthouse.network.YardCrawlPayload;
 import java.util.*;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -11,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -31,7 +34,8 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  * <li>They answer by temperament: Walt and Odile plead; Benny calls Ro; Ro and Mrs. Tran hit back. Daniel is not hurt: he cries out and
  * runs to his mother, and stands with his face to her a while (the owner's answer 1), and Mrs. Tran hits back for him.</li>
  * <li>Task 3: the game's own blows between two readers in the stay are held at down (builder's call 13): no harm, and {@link #DOWN_AT}
- * put the one struck on the floor for {@link #READER_DOWN_FOR}. The six think less of the one who struck.</li>
+ * put the one struck on the floor where they are for {@link #READER_DOWN_FOR}, and nobody strikes from the floor. The six think less of
+ * the one who struck.</li>
  * <li>A reader who kills one of the six has it kept as their own ({@code Killed}, {@code KilledList}), and the camp keeps who did it.</li>
  * </ul>
  */
@@ -45,6 +49,8 @@ public final class LowryBlows {
     public static final int HIDE_FOR=400,RUN_LONGEST=80;
     /** How long a reader put down by another reader lies there. */
     public static final int READER_DOWN_FOR=200;
+    /** 0.4.826: one put down who is this far from where they fell did not crawl there: the stay has moved them. */
+    private static final double MOVED=8;
     /** What the one struck thinks of the reader for each blow, and each other living one of the six; what a hit back costs the reader's bar. */
     static final int STRUCK=-2,SAW=-1,HIT_BACK_COST=1;
     /** In {@code Run.struck}: the other camps' people down by who in the low bits, and those of their crowd a reader killed this many above. */
@@ -72,7 +78,7 @@ public final class LowryBlows {
         var l=p.serverLevel();int who=LowryPeople.who(a);
         if(who<0||who>=LowryPeople.CAST||LowryPeople.find(l,r.base,who)!=a||LowryDeaths.gone(r,who))return true;
         var id=p.getUUID();Long last=r.hitAt.get(id);
-        if(last!=null&&r.now-last<GAP)return true;
+        if(last!=null&&r.now-last<GAP||onTheFloor(r,id))return true;
         r.hitAt.put(id,r.now);
         l.getChunkSource().broadcast(a,new ClientboundHurtAnimationPacket(a));
         l.playSound(null,a.getX(),a.getY(),a.getZ(),LowryRegistry.BLOW.get(),SoundSource.PLAYERS,1F,.9F+l.random.nextFloat()*.2F);
@@ -213,8 +219,11 @@ public final class LowryBlows {
             r.downed|=1<<w;home(l,r,w);var a=LowryPeople.find(l,r.base,w);if(a!=null)say(l,r,a,LowryTexts.BLOWS_DOWN);UntilEvening.save(l,r);
         }
     }
-    /** At the dawn: the counts of blows begin again, the boy is back in his seat, the other camps' people are up, and their dead are gone. */
-    static void dawn(UntilEvening.Run r){Arrays.fill(r.hits,0);r.hitAt.clear();r.hideAt=-1;r.ranTo=false;r.struck=0;r.readerHits.clear();}
+    /** At the dawn: the counts of blows begin again, the boy is back in his seat, the other camps' people are up, and their dead are gone.
+     * 0.4.826: a reader down from another's blows is let up, in their chair, at the next tick. */
+    static void dawn(UntilEvening.Run r){
+        Arrays.fill(r.hits,0);r.hitAt.clear();r.hideAt=-1;r.ranTo=false;r.struck=0;r.readerHits.clear();r.readerDown.replaceAll((id,at)->r.now-READER_DOWN_FOR);
+    }
 
     /** One of the six where the state now puts them. */
     private static void home(ServerLevel l,UntilEvening.Run r,int w){
@@ -240,31 +249,51 @@ public final class LowryBlows {
     }
     /** One reader's blow on another: heard and seen; the six think less of the one who struck; {@link #DOWN_AT} put them down. */
     private static void readerStruck(ServerPlayer p,ServerPlayer q,UntilEvening.Run r){
-        var l=q.serverLevel();Long last=r.hitAt.get(p.getUUID());if(last!=null&&r.now-last<GAP)return;r.hitAt.put(p.getUUID(),r.now);
+        var l=q.serverLevel();Long last=r.hitAt.get(p.getUUID());if(last!=null&&r.now-last<GAP||onTheFloor(r,p.getUUID()))return;r.hitAt.put(p.getUUID(),r.now);
         l.getChunkSource().broadcastAndSend(q,new ClientboundHurtAnimationPacket(q));
         l.playSound(null,q.getX(),q.getY(),q.getZ(),LowryRegistry.BLOW.get(),SoundSource.PLAYERS,1F,.9F+l.random.nextFloat()*.2F);
         q.knockback(.4,p.getX()-q.getX(),p.getZ()-q.getZ());q.hurtMarked=true;
         for(int w=0;w<LowryBox.SIX;w++)if(!LowryDeaths.gone(r,w))LowryRegard.change(r,p.getUUID(),w,SAW);
         int n=r.readerHits.merge(q.getUUID(),1,Integer::sum);
         if(n>=DOWN_AT&&!r.readerDown.containsKey(q.getUUID())){
-            r.readerDown.put(q.getUUID(),r.now);r.readerHits.remove(q.getUUID());
-            if(q.isSleeping())q.stopSleeping();q.setForcedPose(Pose.SWIMMING);
+            r.readerHits.remove(q.getUUID());down(r,q);
             q.displayClientMessage(Component.literal(LowryTexts.READER_DOWN),true);
         }
         UntilEvening.save(l,r);
     }
-    /** Each tick: a reader put down by another stays on the floor until {@link #READER_DOWN_FOR} is up, and is let up. */
+    /** 0.4.826: whether a reader lies on the floor, put down by another or pinned there in a beating: nobody strikes from it. */
+    private static boolean onTheFloor(UntilEvening.Run r,UUID id){return r.readerDown.containsKey(id)||LowryBeat.pins(r,id);}
+    /** A reader put down where they are. */
+    private static void down(UntilEvening.Run r,ServerPlayer q){
+        if(q.isSleeping())q.stopSleeping();lay(r,q);r.readerDown.put(q.getUUID(),r.now);r.readerAt.put(q.getUUID(),q.position());
+    }
+    /** 0.4.826: a reader lying on the floor, for everyone else and on their own screen, which works out its own pose: told as they go down,
+     * and twice a second while they lie there (YardCrawlClient lets them up if it is not). */
+    static void lay(UntilEvening.Run r,ServerPlayer p){
+        boolean told=p.getForcedPose()==Pose.SWIMMING;if(p.isPassenger())p.stopRiding();
+        p.setDeltaMovement(Vec3.ZERO);p.setForcedPose(Pose.SWIMMING);if(!told||r.tick%10==0)HousePackets.send(p,new YardCrawlPayload(true));
+    }
+    /** 0.4.826: a reader let up, on their own screen too. */
+    static void up(ServerPlayer p){if(p.getForcedPose()!=Pose.SWIMMING)return;p.setForcedPose(null);HousePackets.send(p,new YardCrawlPayload(false));}
+    /** 0.4.826: a reader let up and no longer down from another's blows, before the House takes them out of the stay. */
+    static void letUp(UntilEvening.Run r,ServerPlayer p){r.readerDown.remove(p.getUUID());r.readerAt.remove(p.getUUID());up(p);}
+    /** Each tick: a reader put down by another stays on the floor until {@link #READER_DOWN_FOR} is up, and is let up. 0.4.826: they are held
+     * where they fell, or where the stay has put them since (another coach, the floor of a beating); asleep, dead or out of the copy they
+     * are let up at once. */
     static void readers(ServerLevel l,UntilEvening.Run r){
-        if(r.readerDown.isEmpty())return;
-        for(var it=r.readerDown.entrySet().iterator();it.hasNext();){
-            var e=it.next();var q=l.getServer().getPlayerList().getPlayer(e.getKey());
-            boolean held=false;for(var s:r.beatings)if(e.getKey().equals(s.reader))held=true;
-            if(q==null||r.now-e.getValue()>=READER_DOWN_FOR){if(q!=null&&!held)q.setForcedPose(null);it.remove();continue;}
-            if(!held){q.setForcedPose(Pose.SWIMMING);q.setDeltaMovement(Vec3.ZERO);}
+        if(r.readerDown.isEmpty())return;var in=UntilEvening.readers(l,r.base);
+        for(var id:List.copyOf(r.readerDown.keySet())){
+            var q=l.getServer().getPlayerList().getPlayer(id);boolean pinned=LowryBeat.pins(r,id);
+            if(q==null||r.now-r.readerDown.get(id)>=READER_DOWN_FOR||!in.contains(q)||!q.isAlive()||q.isSleeping()){
+                r.readerDown.remove(id);r.readerAt.remove(id);if(q!=null&&!pinned)up(q);continue;
+            }
+            lay(r,q);var at=r.readerAt.get(id);double off=at==null?MOVED:at.subtract(q.position()).horizontalDistance();
+            if(pinned||off>=MOVED)r.readerAt.put(id,q.position());
+            else if(off>.2)q.teleportTo(l,at.x,q.getY(),at.z,EnumSet.of(RelativeMovement.X_ROT,RelativeMovement.Y_ROT),q.getYRot(),q.getXRot());
         }
     }
     /** For tests: a reader put down as another reader's blows would put them. */
-    public static void putDown(BlockPos b,ServerPlayer q){var r=UntilEvening.run(b);if(r==null)return;r.readerDown.put(q.getUUID(),r.now);q.setForcedPose(Pose.SWIMMING);}
+    public static void putDown(BlockPos b,ServerPlayer q){var r=UntilEvening.run(b);if(r!=null)down(r,q);}
     /** For tests: whether a reader lies down from another reader's blows. */
     public static boolean readerDown(BlockPos b,UUID id){var r=UntilEvening.run(b);return r!=null&&r.readerDown.containsKey(id);}
 

@@ -203,7 +203,7 @@ public final class LowryPick {
     static boolean eaten(ServerLevel l,UntilEvening.Run r,ServerPlayer p,int leave){
         if(LabyrinthDoors.isBusy(p))return false;
         if(Talk.waiting(p))Talk.close(p);
-        p.setForcedPose(null);LowryThings.tear(p,r.id);
+        LowryBlows.letUp(r,p);LowryThings.tear(p,r.id);
         if(!(LabyrinthDoors.finishTakeAndReturn(p,UntilEvening.PLACE)||LabyrinthDoors.sendBack(p,4,10,24,q->{})))return false;
         var d=LabyrinthData.get(l.getServer());var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
         int board=LowryAccount.board(r.day);

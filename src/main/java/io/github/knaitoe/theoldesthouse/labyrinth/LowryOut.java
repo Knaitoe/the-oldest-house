@@ -154,6 +154,8 @@ public final class LowryOut {
     /** The coach's door opens on the hall for a reader: their ending kept, the account given (0.4.778), the clock outside set, and the
      * House takes them back. */
     private static void out(ServerLevel l,UntilEvening.Run r,ServerPlayer p){
+        // 0.4.826: one put down by another reader on the road does not lie down in the hall (LowryBlows).
+        LowryBlows.letUp(r,p);
         if(Talk.waiting(p,KEY))Talk.close(p);
         var d=LabyrinthData.get(l.getServer());var own=own(d,p);own.putString(ENDING,ending(own));
         // 0.4.778: the account, the Witness line, the story finished (LowryAccount).

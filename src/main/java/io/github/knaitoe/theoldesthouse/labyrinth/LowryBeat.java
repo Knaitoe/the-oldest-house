@@ -10,7 +10,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -217,10 +216,17 @@ public final class LowryBeat {
     private static void pin(ServerLevel l,UntilEvening.Run r,Beating s,ServerPlayer p){
         var to=world(r,s.at);if(p.isSleeping())p.stopSleeping();if(p.isPassenger())p.stopRiding();
         if(p.position().distanceToSqr(to)>.04)p.teleportTo(l,to.x,to.y,to.z,Set.of(),s.yaw,p.getXRot());
-        p.setDeltaMovement(Vec3.ZERO);p.setForcedPose(Pose.SWIMMING);
+        LowryBlows.lay(r,p);
     }
-    /** The reader let up. */
-    private static void release(ServerLevel l,Beating s){var p=s.reader==null?null:l.getServer().getPlayerList().getPlayer(s.reader);if(p!=null)p.setForcedPose(null);}
+    /** 0.4.826: whether a reader is held on the floor in a beating now, and not yet let up. */
+    static boolean pins(UntilEvening.Run r,UUID id){
+        for(var s:r.beatings)if(id.equals(s.reader)&&(s.beat==GATHER||s.beat==BLOWING)&&!s.stopped&&s.there[s.there.length-1])return true;
+        return false;
+    }
+    /** The reader let up. 0.4.826: not one another reader's blows put down, until that is over (LowryBlows). */
+    private static void release(ServerLevel l,UntilEvening.Run r,Beating s){
+        var p=s.reader==null?null:l.getServer().getPlayerList().getPlayer(s.reader);if(p!=null&&!r.readerDown.containsKey(s.reader))LowryBlows.up(p);
+    }
     /** The one held, if they are one of Lowry's people and loaded. */
     private static @Nullable LiteraryActor victim(ServerLevel l,UntilEvening.Run r,Beating s){return s.victim<0?null:LowryPeople.find(l,r.base,s.victim);}
     /** 0.4.794: whether the boy hides his face: living, in no carry, meal or beating, while the blows of a beating of the six fall. */
@@ -317,7 +323,7 @@ public final class LowryBeat {
     private static void end(ServerLevel l,UntilEvening.Run r,Beating s){
         if(!s.stopped)s.fallen=Math.max(s.fallen,s.blows);settle(r,s);witnesses(l,s);
         for(int w:s.people())home(l,r,w);
-        if(s.stopped||s.reader!=null&&!s.kill)release(l,s);
+        if(s.stopped||s.reader!=null&&!s.kill)release(l,r,s);
     }
     private static void home(ServerLevel l,UntilEvening.Run r,int w){
         if(w<0)return;
@@ -428,9 +434,9 @@ public final class LowryBeat {
         if(!s.stopped&&s.mode!=HOLD){
             if(s.script==GIL)say(l,r,LowryPeople.RUDD,LowryTexts.BEAT_ENOUGH);else say(l,r,s.by[0],s.reader!=null&&!s.kill?LowryTexts.COPE_ANSWER:s.kill?LowryTexts.BEAT_DEAD:LowryTexts.BEAT_LAST);
         }
-        settle(r,s);witnesses(l,s);if(s.stopped)release(l,s);
+        settle(r,s);witnesses(l,s);if(s.stopped)release(l,r,s);
         // 0.4.795: a reader beaten down for a blow on another camp is let up, a little hungrier, and told (LowryBlows).
-        if(s.reader!=null&&!s.kill){var p=reader(l,r,s);release(l,s);
+        if(s.reader!=null&&!s.kill){var p=reader(l,r,s);release(l,r,s);
             if(p!=null&&!s.stopped){int g=LowryHunger.gauge(p);if(g>1)LowryHunger.gauge(p,Math.max(1,g-BEATEN_DOWN));p.displayClientMessage(Component.literal(LowryTexts.COPE_BEATEN),true);}}
         var v=victim(l,r,s);
         if(v!=null&&six(s.victim)&&!s.stopped)set(v,world(r,s.at),s.yaw,s.kill&&LowryDeaths.gone(r,s.victim)?LowryPeople.FLOOR:LowryPeople.DOWN);

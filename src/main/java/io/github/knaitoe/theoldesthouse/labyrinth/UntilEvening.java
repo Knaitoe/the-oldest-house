@@ -172,6 +172,8 @@ public final class UntilEvening {
         long hideAt=-1;boolean ranTo;long struck;
         /** 0.4.795 (LowryBlows): readers' blows on each other: how many each has taken, and since when each put down lies there. */
         final Map<UUID,Integer> readerHits=new HashMap<>();final Map<UUID,Long> readerDown=new HashMap<>();
+        /** 0.4.826 (LowryBlows): where each reader put down fell. */
+        final Map<UUID,Vec3> readerAt=new HashMap<>();
         /** 0.4.793 (LowryBeat.scripts): which of the other camps' two beatings have come. */
         int scripted;
         /** 0.4.793 (LowryTheft): the day index of the day's theft, done or passed over; for tests, the next thief and whether they are
