@@ -2,16 +2,21 @@ package io.github.knaitoe.theoldesthouse.gametest;
 
 import io.github.knaitoe.theoldesthouse.TheOldestHouse;
 import io.github.knaitoe.theoldesthouse.labyrinth.*;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
@@ -118,4 +123,42 @@ public final class DoorSoundTests {
         h.assertTrue(VacantPossession.heard(null).carry()==DoorSounds.Carry.SOMEONE&&LastSwimmer.heard(null).carry()==DoorSounds.Carry.POOL,"a flat and a pool nobody is in are as they were before anyone came");
         h.succeed();
     }
+
+    private static LiteraryTests.Fixture active;
+    /** The wood steps this reader has been sent since the last look, as loud as they were. */
+    private static List<Float> steps(ServerPlayer p){return NativeTestPlayers.sounds(p).stream().filter(s->s.getSound().value()==SoundEvents.WOOD_STEP).map(s->s.getVolume()).toList();}
+
+    /**
+     * 0.4.826: a story hears nothing of the House. Whoever walked past in the hall outside was heard at the shut door by the reader who had
+     * gone in through it, and two readers in one story heard each other's feet through its walls. By a shut door in one of the House's
+     * own halls, the steps on its far side still carry.
+     */
+    @GameTest(template="empty",batch="door_sound_story",timeoutTicks=1200)
+    public static void aStoryDoesNotHearTheHallOutsideIt(GameTestHelper h){
+        var f=new LiteraryTests.Fixture(h);active=f;var l=f.in;var story=LabyrinthPlace.VACANT_POSSESSION;var hall=LabyrinthPlace.SOFT_LANDING;var b=f.base(story);var c=f.base(hall);
+        ServerPlayer[] p={null,null,null,null};int[] t={0};
+        h.startSequence().thenExecute(()->{f.chunks.hold(l,new AABB(b.getX()-8,b.getY()-8,b.getZ()-20,b.getX()+19,b.getY()+9,b.getZ()+8));f.chunks.hold(l,new AABB(c.getX()-7,c.getY()-8,c.getZ()-37,c.getX()+8,c.getY()+6,c.getZ()+8));})
+            .thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"the story and the hall are resident"))
+            .thenExecute(()->{
+                h.assertTrue(LabyrinthBuilder.buildOne(l.getServer(),hall),"the House builds the hall");
+                h.assertTrue(HouseGround.own(hall)&&!HouseGround.own(story)&&NovelRooms.dimension(story).equals(l.dimension()),"the hall is the House's own, and the story stands in the same world");
+                p[0]=f.player("sound_in_story",story);p[0].teleportTo(l,b.getX()+.5,b.getY(),b.getZ()+.5,0,0);
+                p[1]=f.player("sound_through",story);
+                p[2]=NativeTestPlayers.survival(h,"sound_in_hall");p[3]=NativeTestPlayers.survival(h,"sound_walker");
+                for(int i=2;i<4;i++){f.players.add(p[i]);p[i].setNoGravity(true);}
+                p[2].teleportTo(l,c.getX()+.5,c.getY(),c.getZ()+.5,0,0);p[3].teleportTo(l,c.getX()+.5,c.getY(),c.getZ()-29.5,0,0);
+                // Both of those who listen came in from the same place: where the walker is.
+                var from=new LabyrinthData.Waypoint(l.dimension(),Vec3.atBottomCenterOf(c.offset(0,0,-28)),0,true);
+                for(int i:new int[]{0,2}){f.data().pushReturn(p[i].getUUID(),from);steps(p[i]);}
+            })
+            .thenExecuteFor(45,()->{
+                t[0]++;p[3].moveTo(c.getX()+.5,c.getY(),c.getZ()-29.5+t[0]*.08);p[1].moveTo(b.getX()+2.5+t[0]*.05,b.getY(),b.getZ()-6.5);
+                for(int i:new int[]{1,3})p[i].setOnGround(true);
+            })
+            .thenExecute(()->{
+                var outside=steps(p[2]);h.assertTrue(!outside.isEmpty(),"by a shut door in the hall, the steps on its far side carry: "+outside);
+                var inside=steps(p[0]);h.assertTrue(inside.isEmpty(),"inside the story, none do, nor another reader's through its walls: "+inside);
+            }).thenSucceed();
+    }
+    @AfterBatch(batch="door_sound_story") public static void storyDone(ServerLevel l){if(active!=null){active.close();active=null;}}
 }

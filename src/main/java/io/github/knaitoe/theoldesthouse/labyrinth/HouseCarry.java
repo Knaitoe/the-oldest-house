@@ -46,7 +46,8 @@ final class HouseCarry {
             if(d>.16&&d<16)walkers.add(p);
         }
         for(var p:server.getPlayerList().getPlayers()){
-            if(p.level().dimension()!=HouseDimensions.INTERIOR||!p.isAlive()||p.isSpectator()||LabyrinthDoors.isBusy(p))continue;
+            // 0.4.826: only to a reader on the House's own ground. A story may be heard from the hall; nothing of the hall is heard in a story.
+            if(p.level().dimension()!=HouseDimensions.INTERIOR||LabyrinthDoors.isBusy(p)||!HouseGround.stands(p))continue;
             var l=p.serverLevel();
             for(var other:walkers){
                 if(other==p||other.level()!=l||p.distanceToSqr(other)>64)continue;
