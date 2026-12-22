@@ -21,7 +21,7 @@ The artifacts the contests give are build 7.
 
 ## Not built, and why
 
-- **Under the green lights (tunnel), "fail takes distance":** there is no next attempt. A failed uncanny room is never dealt to that reader again (`LiteraryVignettes.canDeal` refuses it), so fewer steps on a later visit cannot happen. Making uncanny failures retryable would change all six uncanny rooms, so it is left for the owner.
+- **Under the green lights (tunnel), "fail takes distance":** when this was written there was no next attempt. Since 0.4.826 there is: a reader one of the six uncanny rooms has caught is dealt it again, as 0.4.599 said they would be (`docs/TWO_NOTES_0_4_599.md`), and the visit begins over. The trade itself is still not built.
 - **The empty chair (séance), "driving them out takes the family":** this already happens. A sitting that ends with the family driven out is shared and never resets. They go into the back room and shut the door, and they never come back for anyone.
 
 ## Tests

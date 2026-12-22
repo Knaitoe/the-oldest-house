@@ -131,8 +131,39 @@ public final class UncannyCellar {
         if(pressure>0)p.addEffect(new MobEffectInstance(UncannyRegistry.ENGULFED,40,Math.min(3,pressure/25),false,true,true));else p.removeEffect(UncannyRegistry.ENGULFED);
         if(pressure>=100){p.removeEffect(UncannyRegistry.ENGULFED);own.putInt("Engulfment",0);UncannyStories.caught(p,b,PLACE,own,"overtaken_by_the_cellar");}
     }
+    private static final String AGAIN="Again0826";
+    private static final BlockPos WORKER_HOME=new BlockPos(-3,-5,-19);
+    /**
+     * 0.4.826: a reader in by one of the House's doors. A cellar that was lost, grown to its walls, is put back for whoever comes next,
+     * unless somebody is still at work in it. It stayed lost, and put out every reader who came after as soon as they came. One that has
+     * not been lost keeps what was cut and what grew.
+     */
+    static void come(ServerPlayer p,BlockPos b){
+        if(b==null)return;var l=p.serverLevel();var shared=UncannyStories.world(l,b,PLACE);if(!shared.getBoolean("ContainmentFailed127"))return;
+        var d=LabyrinthData.get(l.getServer());
+        for(var other:l.players())if(other!=p&&LiteraryVignettes.participant(other)&&b.equals(LiteraryVignettes.base(other,PLACE))&&LiteraryVignettes.inside(other,PLACE)){var theirs=LiteraryVignettes.personal(d,other.getUUID(),PLACE);if(!UncannyStories.failed(theirs)&&!theirs.getBoolean("Completed"))return;}
+        shared.putBoolean(AGAIN,true);UncannyStories.world(l,b,PLACE,shared);
+    }
+    /** The man whole and nothing grown past him, the worker at his place with the blade in his hand unless somebody got him out, and the hour at the beginning. */
+    private static void again(ServerLevel l,BlockPos b,CompoundTag shared){
+        for(int x=-6;x<=6;x++)for(int y=-5;y<=-2;y++)for(int z=-28;z<=-10;z++){
+            var r=new BlockPos(x,y,z);var at=b.offset(r);boolean flesh=UncannyFleshBlock.is(l.getBlockState(at));
+            if(authored(x,y,z)){if(!flesh&&l.isEmptyBlock(at)&&!body(l,at))l.setBlock(at,UncannyFleshBlock.at(r),F);}
+            else if(flesh)l.setBlock(at,Blocks.AIR.defaultBlockState(),F);
+        }
+        for(var key:List.of(AGAIN,"ContainmentFailed127","ContainmentAt127","Regrow","Layers","Pulse","Growth","Age","WorkerTarget131","WorkerMiningAt131","LastPeel","LastPlayerPeel","MouthCut131","FaceCut131","EscortOwner","EscortLeg"))shared.remove(key);
+        if(shared.getBoolean("Rescued"))return;shared.remove("ToolGiven");
+        if(shared.hasUUID("Peeler")&&l.getEntity(shared.getUUID("Peeler")) instanceof LiteraryActor worker)worker.moveTo(Vec3.atBottomCenterOf(b.offset(WORKER_HOME)));
+    }
+    /** The reader's own key, for a visit begun over: one that came out and was never picked up goes back where it was. */
+    static void key(ServerPlayer p,CompoundTag own){
+        if(!own.getBoolean("KeyReleased")||carriesKey(p))return;
+        if(own.hasUUID("KeyEntity")&&p.serverLevel().getEntity(own.getUUID("KeyEntity")) instanceof ItemEntity e&&e.isAlive()&&ownedKey(p,e.getItem())){own.put("OriginalKey",key(e.getItem()).save(p.registryAccess()));e.discard();}
+        own.remove("KeyReleased");own.remove("KeyEntity");
+    }
     public static void arrive(ServerPlayer p,BlockPos b){
         var l=p.serverLevel();if(!UncannyStories.actorsLoaded(l,b,PLACE))return;var shared=UncannyStories.world(l,b,PLACE);long now=l.getGameTime();
+        if(shared.getBoolean(AGAIN))again(l,b,shared);
         // Departure never restores tissue or resets cutting/eradication history.
         shared.putLong("PresentAt",now);UncannyStories.world(l,b,PLACE,shared);
     }
@@ -157,7 +188,8 @@ public final class UncannyCellar {
     }
     public static void tick(ServerPlayer p,BlockPos b,CompoundTag own){
         var l=p.serverLevel();var shared=physical(p,b,own);if(shared==null)return;
-        if(shared.getBoolean("ContainmentFailed127")){
+        // One about to be put back, its people not all loaded yet, does not catch the reader it is put back for.
+        if(shared.getBoolean("ContainmentFailed127")&&!shared.getBoolean(AGAIN)){
             p.removeEffect(UncannyRegistry.ENGULFED);own.putInt("Engulfment",0);
             UncannyStories.caught(p,b,PLACE,own,"basement_overrun");return;
         }

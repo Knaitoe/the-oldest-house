@@ -473,6 +473,7 @@ public final class EntrancePlaytestTests {
                 var deal=f.data().deal(p.getUUID(),west[0]);var to=deal==null?null:LabyrinthPlace.byId(deal.place());
                 h.assertTrue(HALLS.contains(to)&&!VignetteGate.dormant(f.data(),p.getUUID(),west[0]),"the boarded house is gone from the door: it is dealt an ordinary hall, and is not quiet ("+deal+")");
                 h.assertTrue(!VignetteGate.failedVisit(f.data(),p.getUUID())&&!LabyrinthDealer.finishedFor(f.data(),p.getUUID(),scene)&&!WitnessAccount.has(f.data(),p.getUUID(),story),"the room is unfinished, and theirs to be dealt again");
+                h.assertTrue(LiteraryVignettes.canDeal(f.data(),p.getUUID(),scene),"and the House will deal it to them (0.4.826)");
                 at(p,f.in,west[0].lower.relative(west[0].facing));click(p,west[0].lower);
             })
             .thenWaitUntil(()->h.assertTrue(!LabyrinthDoors.isBusy(p)&&HALLS.contains(LabyrinthPlaces.placeAt(f.origin,p.blockPosition())),"the door opens onto an ordinary hall (at "+LabyrinthPlaces.placeAt(f.origin,p.blockPosition())+")"))

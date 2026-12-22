@@ -78,8 +78,8 @@ public final class UncannyDiner {
         door.setOpen(a,l,s,at,open);
     }
     private static void handMenu(ServerPlayer p,BlockPos b,CompoundTag own){
-        if(own.getBoolean("DinerMenuGiven130"))return;var menu=UncannyBreakfast.menu(p);own.putBoolean("DinerMenuGiven130",true);own.putBoolean("DinerMenuFoodSeen133",true);
-        serve(p,b,"Take your time. What can I get you?",true);LiteraryVignettes.give(p,menu.copy());
+        if(own.getBoolean("DinerMenuGiven130"))return;var kept=UncannyBreakfast.carried(p);var menu=kept.isEmpty()?UncannyBreakfast.menu(p):kept;own.putBoolean("DinerMenuGiven130",true);own.putBoolean("DinerMenuFoodSeen133",true);
+        serve(p,b,"Take your time. What can I get you?",true);if(kept.isEmpty())LiteraryVignettes.give(p,menu.copy());
         LiteraryVignettes.save(LabyrinthData.get(p.server),p.getUUID(),PLACE,own);UncannyBreakfast.openFood(p,menu);
     }
     public static boolean host(ServerPlayer p,BlockPos b,CompoundTag own){

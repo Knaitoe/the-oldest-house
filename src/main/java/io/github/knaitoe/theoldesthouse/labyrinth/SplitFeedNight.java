@@ -76,6 +76,16 @@ public final class SplitFeedNight {
         }
     }
 
+    /** 0.4.826: the night to be had again: clean sheets on the parents' beds, unless somebody else is still in the house they died in, and their door open. */
+    static void again(ServerPlayer p,BlockPos b){
+        var l=p.serverLevel();var d=LabyrinthData.get(l.getServer());
+        for(var other:l.players())if(other!=p&&LiteraryVignettes.participant(other)&&LiteraryVignettes.inside(other,LabyrinthPlace.MISSING_SLEEP)&&LiteraryVignettes.personal(d,other.getUUID(),LabyrinthPlace.MISSING_SLEEP).getInt("Sleeps")>=2)return;
+        for(var head:new BlockPos[]{BED_A,BED_B})for(var part:new BlockPos[]{head,head.south()}){
+            var at=b.offset(part);var s=l.getBlockState(at);
+            if(s.is(Blocks.RED_BED))l.setBlock(at,Blocks.BLUE_BED.withPropertiesOf(s),UncannyRooms.FLAGS);
+        }
+        UncannyStories.setDoor(l,b.offset(UncannyRooms.PARENTS_DOOR),true);
+    }
     /** One reader tick of the night, from the moment they wake. */
     static void night(ServerPlayer p,BlockPos b,CompoundTag own,LiteraryActor doll){
         var l=p.serverLevel();int age=own.getInt("UncannyAge"),since=age-own.getInt("SecondSleepAge");

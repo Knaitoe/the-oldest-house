@@ -37,7 +37,7 @@ A story that fails a reader puts them at its door, or throws them back to the ha
 
 Twelve handlers, each of which puts the reader out and leaves the story to be tried again:
 
-- the uncanny rooms' catch (`UncannyStories.caught`: the boarded house's family, the diner, the tunnel, the cellar) and the monitor room's lost night (`SplitFeedNight.slaughter`);
+- the uncanny rooms' catch (`UncannyStories.caught`: the boarded house's family, the diner, the tunnel, the cellar) and the monitor room's lost night (`SplitFeedNight.slaughter`). Until 0.4.826 these were in fact never dealt again: `LiteraryVignettes.canDeal` still refused a reader they had caught. Now they are, and the visit begins over (`UncannyStories.come`): the family is back at its places, the diner clears the old plate and seats the reader again, the parents are asleep in clean sheets, and a cellar that was overrun is put back for whoever comes next. What a reader read and took stays theirs;
 - the foyer's intrusion (`FoyerEncounter.intrusion`);
 - the Polaroid trail, Dead Air, the Left-Right game (the lunge, and the gaze that takes), the deer road;
 - the floorboards' heart, Polybius, the Winchester house's walling in, Usher's burial, the lookout's shattering.

@@ -55,10 +55,57 @@ public final class UncannyStories {
         if(place==LabyrinthPlace.LAYERED_MAN){var worker=create(l,b,place,shared,"Peeler",LiteraryActor.UNCANNY_PEELER,new BlockPos(-3,-5,-19),null);if(worker!=null&&!shared.getBoolean("Rescued")&&!shared.hasUUID("EscortOwner")&&!shared.getBoolean("ToolGiven")){var blade=new ItemStack(Items.IRON_AXE);blade.setDamageValue(blade.getMaxDamage()-9);worker.setItemSlot(EquipmentSlot.MAINHAND,blade);shared.putBoolean("ToolGiven",true);}}
         world(l,b,place,shared);
     }
+    /** A visit to be begun over once the room is all there. */
+    private static final String AGAIN="Again0826";
+    /**
+     * 0.4.826: a reader in by one of the House's doors. A room that caught them the last time is theirs to try again (0.4.599), so the
+     * visit begins over: until then the House never dealt it to them again, and one put back in it by hand found it lost already.
+     */
+    public static void come(ServerPlayer p,LabyrinthPlace place,CompoundTag own){
+        if(place!=LabyrinthPlace.MOTION_LIGHT&&failed(own)&&!own.getBoolean("Completed"))own.putBoolean(AGAIN,true);
+        if(place==LabyrinthPlace.LAYERED_MAN)UncannyCellar.come(p,LiteraryVignettes.base(p,place));
+        arrive(p,place,own);
+    }
+    /**
+     * What a reader's record keeps of a visit to each room, which the next begins without. What they read, took and were told stays, and
+     * so does what they did to the room itself (the board they pried off, the cuts). The foyer begins its own over (FoyerEncounter).
+     */
+    private static boolean ofTheVisit(LabyrinthPlace place,String key){return switch(place){
+        case PAINTED_INTERIOR->List.of("EdgeSeen","Edge","NextWoodSound").contains(key);
+        case SECOND_WAITRESS->key.startsWith("Diner")||key.startsWith("Meal")||key.startsWith("Second")||key.startsWith("BoothPressure")
+            ||List.of("Breakfast130","OrderPlacedAt130","OriginalMeal","PlatePos131","PlateEntity","AskedMeal","AskedRota","Refused","SawSecond","NextRattleSound","UncannyStage").contains(key);
+        case MISSING_SLEEP->List.of("Sleeps","FirstSleepAge","SecondSleepAge","NightClock","DollLeg201","AtDoorAge201","ParentsLine201","DollGone201","Slaughter201","BlockedDoor","MarionetteSeen",
+            "OwnFaceSeen","EmptyBedSeen","FirstView","FeedsSeen","MonitorTicks","Greeted201","GreetedAt201","UncannyStage").contains(key);
+        case TUNNEL_PERIPHERY->List.of("GreenSteps","LastX","LastZ","TunnelStarted127","UncannyStage",OUT).contains(key);
+        case LAYERED_MAN->List.of("Engulfment","Escorting","CellarWasBelow130","CellarWorkedBelow131","RetreatPleaStage133").contains(key);
+        default->false;};}
+    /** The visit begun over: the reader's record of it, and what it left standing in the room. */
+    private static void again(ServerPlayer p,BlockPos b,LabyrinthPlace place,CompoundTag own){
+        own.remove(AGAIN);if(!failed(own)||own.getBoolean("Completed"))return;var l=p.serverLevel();
+        switch(place){
+            case PAINTED_INTERIOR->{for(int i=0;i<4;i++){var a=actor(p,own,"CastP"+i);if(a!=null)a.moveTo(Vec3.atBottomCenterOf(b.offset(PROPPED[i])));}}
+            case SECOND_WAITRESS->{
+                var plate=own.contains("PlatePos131")?BlockPos.of(own.getLong("PlatePos131")):null;
+                if(plate!=null&&DinerPlate.of(p,plate))l.setBlock(plate,Blocks.AIR.defaultBlockState(),F);
+                var fake=actor(p,own,"CastFake");if(fake!=null){fake.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);fake.gesture(0);fake.appearance(LiteraryActor.UNCANNY_FALSE_WAITRESS,0);fake.noPhysics=true;fake.setNoGravity(true);fake.moveTo(Vec3.atBottomCenterOf(b.offset(-8,0,-27)));}
+            }
+            case MISSING_SLEEP->SplitFeedNight.again(p,b);
+            case LAYERED_MAN->UncannyCellar.key(p,own);
+            case TUNNEL_PERIPHERY->{var giant=actor(p,own,"CastGiant");if(giant!=null)TunnelStride.home(giant,giantHome(l,b));}
+            default->{}
+        }
+        for(var key:List.copyOf(own.getAllKeys()))if(ofTheVisit(place,key))own.remove(key);
+        for(var key:List.of("UncannyFailed","Failure","Ready"))own.remove(key);
+        own.putInt("UncannyAge",0);own.putInt("NightClock",0);
+    }
+    /** Where the boarded house's family stands before anyone has looked. */
+    private static final BlockPos[] PROPPED={new BlockPos(-6,0,-18),new BlockPos(6,0,-18),new BlockPos(-6,0,-25),new BlockPos(6,0,-25)};
     public static void arrive(ServerPlayer p,LabyrinthPlace place,CompoundTag own){
         var b=LiteraryVignettes.base(p,place);if(b==null)return;if(place==LabyrinthPlace.LAYERED_MAN)UncannyCellar.arrive(p,b);prepare(p.serverLevel(),b,place);
+        // The tunnel is too long to be all there at once; its woman went back to her place when it was over.
+        if(own.getBoolean(AGAIN)&&(place==LabyrinthPlace.TUNNEL_PERIPHERY||actorsLoaded(p.serverLevel(),b,place)))again(p,b,place,own);
         if(!own.contains("UncannyAge")){own.putInt("UncannyAge",0);own.putInt("NightClock",0);}
-        if(place==LabyrinthPlace.PAINTED_INTERIOR)for(int i=0;i<4;i++)create(p.serverLevel(),b,place,own,"CastP"+i,LiteraryActor.UNCANNY_PROPPED,new BlockPos(i%2==0?-6:6,0,i<2?-18:-25),p.getUUID());
+        if(place==LabyrinthPlace.PAINTED_INTERIOR)for(int i=0;i<4;i++)create(p.serverLevel(),b,place,own,"CastP"+i,LiteraryActor.UNCANNY_PROPPED,PROPPED[i],p.getUUID());
         if(place==LabyrinthPlace.SECOND_WAITRESS){
             create(p.serverLevel(),b,place,own,"CastFake",LiteraryActor.UNCANNY_FALSE_WAITRESS,new BlockPos(-8,0,-27),p.getUUID());
             if(!own.contains("OriginalMeal")&&!own.getBoolean("MealReleased")){

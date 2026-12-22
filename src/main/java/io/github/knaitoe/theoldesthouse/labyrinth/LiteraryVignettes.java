@@ -107,7 +107,7 @@ public final class LiteraryVignettes {
     /** 0.4.185: a room a reader's win took from them (Usher's house, once they saw it go into the tarn) never comes to them again. */
     public static final String GONE="RoomGone0185";
     public static boolean gone(LabyrinthData d,UUID p,LabyrinthPlace place){return place!=null&&LiteraryRooms.isLiterary(place)&&personal(d,p,place).getBoolean(GONE);}
-    public static boolean canDeal(LabyrinthData d,UUID p,LabyrinthPlace place){if(!LiteraryRooms.isLiterary(place))return false;if(gone(d,p,place))return false;if(UncannyRooms.isUncanny(place)&&personal(d,p,place).getBoolean("UncannyFailed"))return false;if(LiteraryCabinChoices.closed(d,p,place))return false;
+    public static boolean canDeal(LabyrinthData d,UUID p,LabyrinthPlace place){if(!LiteraryRooms.isLiterary(place))return false;if(gone(d,p,place))return false;if(LiteraryCabinChoices.closed(d,p,place))return false;
         // 0.4.407: the drawing is held on every visit, each visit a year, after its story is had as before it.
         var story=WitnessAccount.Story.of(place.id());if(story!=null&&WitnessAccount.has(d,p,story)&&place!=LabyrinthPlace.THE_DRAWING&&place!=LabyrinthPlace.CORNER_HOUSE)return false;
         if(place==LabyrinthPlace.ELK_FAN&&!personal(d,p,LabyrinthPlace.ELK_LOT).getBoolean("Ready"))return false;
@@ -186,7 +186,7 @@ public final class LiteraryVignettes {
         if (place == LabyrinthPlace.MAPPING_INTERIOR) { MappingNights.arrive(p, base(p, place), own); save(d, p.getUUID(), place, own); }
         if (place == LabyrinthPlace.DEVILS_ROCK) { DevilsRockNights.arrive(p, base(p, place), own); save(d, p.getUUID(), place, own); }
         if (place == LabyrinthPlace.LAKE_HOUSE) { LakeHouse.arrive(p, own); save(d, p.getUUID(), place, own); }
-        if(UncannyRooms.isUncanny(place)){UncannyStories.arrive(p,place,own);save(d,p.getUUID(),place,own);}
+        if(UncannyRooms.isUncanny(place)){UncannyStories.come(p,place,own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.DARE_IN_THE_DARK){DareInTheDark.arrive(p,own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.FEET_UP){FeetUp.arrive(p,own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.WHISTLERS){LookoutNight.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}

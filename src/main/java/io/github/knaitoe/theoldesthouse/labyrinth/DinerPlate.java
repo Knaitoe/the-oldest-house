@@ -26,6 +26,8 @@ public final class DinerPlate {
         return l.getBlockEntity(at) instanceof UncannyPropBlock.Fitting f&&f.getBlockState().getValue(UncannyPropBlock.KIND)==UncannyPropBlock.Kind.PLATE?f:null;
     }
     private static boolean owner(ServerPlayer p,ItemStack s){var c=s.get(DataComponents.CUSTOM_DATA);return c==null||!c.copyTag().hasUUID("UncannyMealOwner")||c.copyTag().getUUID("UncannyMealOwner").equals(p.getUUID());}
+    /** Whether the plate standing there is one that was brought to this reader. */
+    static boolean of(ServerPlayer p,BlockPos at){var f=at(p.serverLevel(),at);return f!=null&&!f.meal.isEmpty()&&owner(p,f.meal);}
     private static boolean space(ServerLevel l,BlockPos at){
         if(!Chunks.column(l,at)||!l.isEmptyBlock(at))return false;var below=at.below();
         return l.getBlockState(below).isFaceSturdy(l,below,Direction.UP);

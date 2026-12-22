@@ -26,6 +26,8 @@ public final class UncannyBreakfast {
     }
     public static ItemStack menu(ServerPlayer p){var s=new ItemStack(UncannyRegistry.MENU.get());CustomData.update(DataComponents.CUSTOM_DATA,s,t->{t.putUUID("UncannyMenuOwner",p.getUUID());t.putUUID("UncannyMenu",UUID.randomUUID());});content(s,false);return s;}
     private static boolean owns(ServerPlayer p,ItemStack menu){var c=menu.get(DataComponents.CUSTOM_DATA);return menu.is(UncannyRegistry.MENU.get())&&c!=null&&c.copyTag().hasUUID("UncannyMenuOwner")&&c.copyTag().getUUID("UncannyMenuOwner").equals(p.getUUID());}
+    /** The reader's own menu, if they still have it on them (0.4.826: seated again after a visit lost, they are not handed a second). */
+    static ItemStack carried(ServerPlayer p){for(int i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(owns(p,s))return s;}return ItemStack.EMPTY;}
     public static boolean canOrder(ServerPlayer p){
         if(!LiteraryVignettes.inside(p,PLACE))return false;var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),PLACE);var b=LiteraryVignettes.base(p,PLACE);
         if(b==null||!own.getBoolean("DinerMenuGiven130")||own.contains("Breakfast130")||own.getBoolean("MealReleased")||own.getBoolean("Completed")||UncannyStories.failed(own)||!UncannyDiner.seated(p,b))return false;
