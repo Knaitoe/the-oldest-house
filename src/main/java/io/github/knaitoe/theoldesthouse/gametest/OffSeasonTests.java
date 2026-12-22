@@ -380,6 +380,7 @@ public final class OffSeasonTests {
     @AfterBatch(batch="off_season_struck") public static void done18(ServerLevel l){close();}
     @AfterBatch(batch="off_season_struck_perched") public static void done19(ServerLevel l){close();}
     @AfterBatch(batch="off_season_one_landlady") public static void done20(ServerLevel l){close();}
+    @AfterBatch(batch="off_season_morning_lines") public static void done21(ServerLevel l){close();}
     @AfterBatch(batch="off_season_sleeper_gone") public static void done22(ServerLevel l){close();}
     @AfterBatch(batch="off_season_caller_gone") public static void done23(ServerLevel l){close();}
     @AfterBatch(batch="off_season_struck_awake") public static void done26(ServerLevel l){close();}
@@ -439,6 +440,16 @@ public final class OffSeasonTests {
             .thenExecute(()->{p[0]=NativeTestPlayers.survival(h,"off_let_go",id);f.players.add(p[0]);f.arrive(p[0],P);f.chunks.hold(f.level(P),box(f));})
             .thenWaitUntil(()->h.assertTrue(f.chunks.ready()&&hall.getAsBoolean(),"the house read in again")).thenIdle(45)
             .thenExecute(()->h.assertTrue(landladies.getAsInt()==1,"one Mrs. Penrose in the hall: "+landladies.getAsInt())));
+    }
+
+    /** 0.4.826. After a quiet night the morning's own line is there to be read, and the bill's comes after it, not over it. */
+    @GameTest(template="empty",batch="off_season_morning_lines",timeoutTicks=3000)
+    public static void theMorningsLineIsNotLostUnderTheBills(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};int[] n={0,-1,-1};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("off_morning",P);var r=room(f,p[0]);f.click(p[0],P,r.nightstand());f.click(p[0],P,r.spare());h.assertTrue(f.own(p[0],P).getBoolean("Stripped"),"the spare bed bare");toBed(h,f,p[0]);})
+            .thenExecuteFor(NIGHT+Dialogue.noticed(OffSeasonTexts.STRIPPED_QUIET)+40,()->{n[0]++;for(var m:shown(p[0])){if(m.equals(OffSeasonTexts.STRIPPED_QUIET)&&n[1]<0)n[1]=n[0];if(m.equals(OffSeasonTexts.BILL)&&n[2]<0)n[2]=n[0];}})
+            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getBoolean("Ready")&&n[1]>0&&n[2]>0,"a quiet night, the morning's line and the bill's: "+n[1]+" "+n[2]);
+                h.assertTrue(n[2]-n[1]>=Dialogue.noticed(OffSeasonTexts.STRIPPED_QUIET),"the bill's line comes over the morning's after "+(n[2]-n[1])+" ticks");}));
     }
 
     /** 0.4.826. The sleeper gone from the house in the middle of the view from above: it does not stay bent over an empty bed for the friend who is still there. */

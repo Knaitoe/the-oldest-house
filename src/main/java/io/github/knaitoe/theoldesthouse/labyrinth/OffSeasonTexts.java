@@ -51,7 +51,6 @@ public final class OffSeasonTexts {
     public static final String QUIET="You sleep, and wake in the morning, rested. The sea is quiet.",
         STRIPPED_QUIET="You wake in the morning, rested. The spare bed is made up again. Nobody came in.",
         MILK_GONE="You wake in the morning, rested. The glass of milk by the bed is empty. You did not drink it.",
-        WATCH="You are up by the ceiling, looking down.",
         WATCH_HEARD="In the other room, a bed creaks, as if someone heavy has sat on it.",
         SPARED="Someone is shaking you awake.",
         SHAKEN="Someone shakes you. You are awake in the dark room.",
