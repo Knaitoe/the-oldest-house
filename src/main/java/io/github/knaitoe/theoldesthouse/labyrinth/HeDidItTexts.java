@@ -26,14 +26,15 @@ public final class HeDidItTexts {
     }
 
     // ------------------------------------------------------------------------------------------------ Bea
-    public static final String ASK_PLACE="Can you lay a place for him? At the end. And nobody sit in his chair.",
+    public static final String IN_HERE="We're in here.",
+        ASK_PLACE="Can you lay a place for him? At the end. And nobody sit in his chair.",
         NAG_PLACE="His place isn't laid.",
         MILK="He did it.",
         HIS_CHAIR="He says he doesn't mind. He's sitting on you.",
         HE_DID_IT="He did it.",
         THANKS="Thank you.",
         WONT_LIKE="He won't like that.",
-        ANSWER_HOW="(Say yes or no to her in chat, or take her hand. Crouch to refuse.)",
+        YES_OR_NO=" Yes or no?",
         HIDING="He's hiding. You have to find him. I'll count.",
         HIDING_ALREADY="He's hiding. You have to find him.",
         COUNT_DONE="Ready or not.",

@@ -490,4 +490,18 @@ public final class HeDidItTests {
             int yes=0;for(var line:List.of("Yes!","ok","Yes, go on then","of course you can, Bea","all right, just this once")){wants.accept(HeDidIt.LATE);h.assertTrue(kept(p,line)&&f.own(p,P).getInt("Yes")==++yes,"a yes is hers: "+line);}
             int no=1;for(var line:List.of("No.","nope","no, sorry Bea","no, not before supper")){wants.accept(HeDidIt.LATE);h.assertTrue(kept(p,line)&&f.own(p,P).getInt("No")==++no,"and a no: "+line);}}));
     }
+
+    @AfterBatch(batch="he_did_it_quiet") public static void doneQuiet(ServerLevel l){close();}
+    /** Just inside the front door, every door shut: nobody is told what is behind one, but she can be heard. Her first question asks for its answer in her own words. */
+    @GameTest(template="empty",batch="he_did_it_quiet",timeoutTicks=2000)
+    public static void nothingIsToldThatASitterCouldNotKnow(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var told=new ArrayList<String>();
+        h.onEachTick(()->{if(p[0]!=null)told.addAll(NativeTestPlayers.messages(p[0]));});
+        built(h,f,s->s.thenExecute(()->p[0]=f.player("Sam",P)).thenIdle(100)
+            .thenExecute(()->{h.assertTrue(told.stream().noneMatch(m->m.contains("little girl")),"nobody in the hall can see who is in the kitchen: "+told);
+                h.assertTrue(told.stream().anyMatch(m->m.startsWith("Bea: ")),"but she can be heard from it: "+told);
+                f.at(p[0],P,-4.5,0,-3.5);face(p[0],0);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p[0],P).getInt("Req")==HeDidIt.PUDDING+1,"her first question")).thenIdle(5)
+            .thenExecute(()->h.assertTrue(told.stream().noneMatch(m->m.startsWith("("))&&told.stream().anyMatch(m->m.startsWith("Bea: Sam? ")&&m.contains("dessert first")&&m.endsWith("Yes or no?")),"asked in her own words, with no line of instructions: "+told)));
+    }
 }

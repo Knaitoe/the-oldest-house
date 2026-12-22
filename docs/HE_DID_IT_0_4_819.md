@@ -22,7 +22,7 @@ Jackson's "Charles"; no text from the story is used.
 
 In order (`HeDidIt.evening`):
 
-1. **Arriving.** Bea comes to meet the sitters in the hall.
+1. **Arriving.** Bea is in the kitchen, behind its door, and calls out: "We're in here."
 2. **Supper.** At the kitchen table, Bea in her chair and his chair empty beside her. She asks the first thing.
 3. **Chores.** One to a sitter, in this order: run the bath, wash up, fetch the blanket from the cellar, find the storybook. Alone, the
    sitter gets the bath and then the book. While they are at it, Bea does something through a doorway: the tap left running, the
@@ -81,7 +81,7 @@ hide and seek, and the bolted door. The cast, group, together and architecture s
 
 - Each copy of the house keeps its own record (`LiteraryVignettes` per-copy places). A party arriving at a house whose evening is
   over, or that nobody is still playing, finds it put back: refurnished, doors shut, no leftover figures.
-- Requests reach latecomers; bedtime starts after two minutes with whoever is upstairs; a party leaving together is let go after
+- Requests reach latecomers, and so do errands and the game; from bedtime on a new sitter's door waits for a house of their own. Bedtime starts after two minutes with whoever is upstairs; a party leaving together is let go after
   forty seconds in the hall, after "It's eight. Her parents will be back soon."
 - A chore done by somebody else counts for its owner. With two sitters, the blanket errand is seeing it is in the chest.
 - A yes or no in chat counts only near Bea (eight blocks, or twenty-four in sight of her).

@@ -145,7 +145,6 @@ public final class HeDidIt {
             if(!busy){w=fresh(p.serverLevel(),b);known=false;}
         }
         if(!known){join(p,own,w);world(p,w);}
-        if(!own.getBoolean("Met")){own.putBoolean("Met",true);note(p,"A little girl is waiting at the kitchen table. There's a note on the hall table.");}
         bea(p.serverLevel(),b);
     }
     /** Everything a sitter's record says of the evening they are in. */
@@ -264,7 +263,7 @@ public final class HeDidIt {
         strays(l,b,order,owns);
         for(int i=0;i<order.size();i++){var q=order.get(i);var own=owns.get(i);if(own.getInt("AtBeat")!=beat||!own.contains("AtBeat"))enter(own,beat);}
         if(bea!=null&&!still)switch(beat){
-            case ARRIVING->arriving(l,b,order,all,w,bea);
+            case ARRIVING->arriving(l,b,order,all,owns,w,bea,clock);
             case SUPPER->supper(l,b,order,all,owns,w,bea,clock);
             case CHORES->chores(l,b,order,all,owns,w,bea,clock);
             case ALIBI->alibi(l,b,order,all,owns,w,bea,clock);
@@ -289,8 +288,8 @@ public final class HeDidIt {
     static void ask(ServerPlayer p,CompoundTag own,int request){
         int bits=own.getInt("AskedBits");if((bits&1<<request)!=0)return;
         own.putInt("AskedBits",bits|1<<request);own.putInt("Req",request+1);own.putInt("ReqFor",ANSWER);
-        say(p,p.getGameProfile().getName()+"? "+HeDidItTexts.ASKS[request]);
-        if(!own.getBoolean("ToldHow")){own.putBoolean("ToldHow",true);note(p,HeDidItTexts.ANSWER_HOW);}
+        // 0.4.826: the first time, she says herself what she wants for an answer. A line in brackets named the chat and the keys.
+        say(p,p.getGameProfile().getName()+"? "+HeDidItTexts.ASKS[request]+(own.getBoolean("ToldHow")?"":HeDidItTexts.YES_OR_NO));own.putBoolean("ToldHow",true);
     }
     static boolean asked(CompoundTag own,int request){return (own.getInt("AskedBits")&1<<request)!=0;}
     static boolean pending(CompoundTag own){return own.getInt("Req")>0;}
@@ -347,8 +346,10 @@ public final class HeDidIt {
     static boolean anyPending(List<CompoundTag> owns){for(var o:owns)if(pending(o))return true;return false;}
 
     // ------------------------------------------------------------------------------------------------ the beats: g, the sitters it is for; all, everybody in the house
-    static void arriving(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<ServerPlayer> all,CompoundTag w,LiteraryActor bea){
+    static void arriving(ServerLevel l,BlockPos b,List<ServerPlayer> g,List<ServerPlayer> all,List<CompoundTag> owns,CompoundTag w,LiteraryActor bea,int clock){
         beaTo(bea,all,w,herChair(b),180,SIT);
+        // 0.4.826: she is behind a shut door, and is heard from there. The sitters were told who was in the kitchen before they had looked.
+        if(clock>=40)for(int i=0;i<g.size();i++){var o=owns.get(i);if(!o.getBoolean("Met")){o.putBoolean("Met",true);say(g.get(i),HeDidItTexts.IN_HERE);}}
         for(var q:g)if(roomOf(q,b)==SitterSite.Room.KITCHEN){next(w,SUPPER);sayAll(g,HeDidItTexts.ASK_PLACE);return;}
     }
     static Vec3 herChair(BlockPos b){return Vec3.atBottomCenterOf(b.offset(SitterSite.HER_CHAIR));}
