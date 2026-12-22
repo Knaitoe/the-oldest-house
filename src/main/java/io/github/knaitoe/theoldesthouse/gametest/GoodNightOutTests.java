@@ -1377,4 +1377,22 @@ public final class GoodNightOutTests {
                 var free=new BlockPos(3,0,-7);stand(p[0],4.5,-8);h.assertTrue(io.github.knaitoe.theoldesthouse.house.HouseSitting.sit(p[0],f.base(P).offset(free))&&p[0].isPassenger(),"the empty chair across from the man alone is anybody's");
                 h.assertTrue(p[0].getYRot()==at(f,free).getValue(ClubBlock.FACING).toYRot(),"and they face the way it does: "+p[0].getYRot());p[0].stopRiding();}));
     }
+
+    /** The couple go up to dance, and back to their table when the music stops, round the other tables and not through them and whoever
+     *  sits there; so does Ruth. */
+    @AfterBatch(batch="good_night_round_tables") public static void roundTablesDone(ServerLevel l){close();}
+    @GameTest(template="empty",batch="good_night_round_tables",timeoutTicks=2000)
+    public static void peopleGoRoundTheTablesToTheirChairs(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var through=new TreeSet<String>();int A=GoodNightPeople.GUEST3,B=GoodNightPeople.GUEST4,R=GoodNightPeople.RUTH;
+        var chairs=Map.of(A,new BlockPos(-4,0,-7),B,new BlockPos(-2,0,-7),R,ClubSite.HER_CHAIR);
+        java.util.function.Function<LiteraryActor,Vec3> where=a->a.position().subtract(Vec3.atLowerCornerOf(f.base(P)));
+        Runnable watch=()->{for(int who:new int[]{A,B,R}){var a=person(f,who);var r=where.apply(a);var cell=BlockPos.containing(r.x,0,r.z);var st=at(f,cell);
+            if(!cell.equals(chairs.get(who))&&(ClubBlock.is(st,ClubBlock.Kind.TABLE)||ClubBlock.is(st,ClubBlock.Kind.CHAIR)))through.add(who+" through the "+st.getValue(ClubBlock.KIND)+" at "+cell.getX()+" "+cell.getZ());
+            for(int other:new int[]{GoodNightPeople.GUEST0,GoodNightPeople.GUEST1,GoodNightPeople.GUEST6})if(where.apply(person(f,other)).distanceTo(r)<.45)through.add(who+" through "+other+" in their chair");}};
+        built(h,f,s->s.thenExecute(()->{p[0]=f.player("good_night_round_tables",P);stand(p[0],.5,-1.5);}).thenIdle(2)
+            .thenExecuteFor(220,watch).thenExecute(()->{for(int who:new int[]{A,B})h.assertTrue(where.apply(person(f,who)).distanceTo(ClubSite.FLOOR_W)<1.2,"the couple on the floor: "+where.apply(person(f,who)));GoodNightOut.edit(f.in.getServer(),t->t.putInt("Clock",596));})
+            .thenExecuteFor(260,watch)
+            .thenExecute(()->{h.assertTrue(through.isEmpty(),"they go round what is in the way; they went "+through);
+                for(int who:new int[]{A,B,R}){var a=person(f,who);h.assertTrue(a.gesture()==GoodNightPeople.SIT&&where.apply(a).distanceTo(Vec3.atBottomCenterOf(chairs.get(who)))<.3,"and sit down in their own: "+who+" at "+where.apply(a)+" gesture "+a.gesture());}}));
+    }
 }

@@ -91,14 +91,16 @@ public final class GoodNightPeople {
     static void face(LiteraryActor a,BlockPos b,Vec3 toward){float y=yaw(rel(a,b),toward);a.setYRot(y);a.setYBodyRot(y);a.setYHeadRot(y);}
 
     // ------------------------------------------------------------------------------------------------ walking the room
-    /** Nothing a body would walk into between two points (feet and head, a little to each side). Doors are walked through. */
+    /** Nothing a body would walk into between two points (feet and head, a little to each side). Doors are walked through. 0.4.826: and so
+     *  is what they are getting up from or sitting down in: with their own chair counted as in the way, no way to it was ever found, and they
+     *  went to it in a straight line, through a table and whoever was sitting there. */
     public static boolean clear(ServerLevel l,BlockPos b,Vec3 from,Vec3 to){
-        var d=to.subtract(from);double len=Math.hypot(d.x,d.z);if(len<1e-4)return true;
+        var d=to.subtract(from);double len=Math.hypot(d.x,d.z);if(len<1e-4)return true;var up=b.offset(BlockPos.containing(from.x,0,from.z));var down=b.offset(BlockPos.containing(to.x,0,to.z));
         double px=-d.z/len*.3,pz=d.x/len*.3;
         for(double t=0;t<=len;t+=.25){double k=t/len;double x=from.x+d.x*k,z=from.z+d.z*k;
             for(double side:new double[]{-1,0,1})for(int y=0;y<=1;y++){
                 var at=b.offset((int)Math.floor(x+px*side),y,(int)Math.floor(z+pz*side));var s=l.getBlockState(at);
-                if(s.getBlock() instanceof DoorBlock||GoodNightOut.fireDoor(s))continue;
+                if(s.getBlock() instanceof DoorBlock||GoodNightOut.fireDoor(s)||ClubBlock.is(s,ClubBlock.Kind.CHAIR)&&(at.equals(up)||at.equals(down)))continue;
                 if(!s.getCollisionShape(l,at).isEmpty())return false;}}
         return true;
     }
@@ -108,9 +110,10 @@ public final class GoodNightPeople {
     static Vec3 next(ServerLevel l,BlockPos b,LiteraryActor a,Vec3 goal){
         var here=rel(a,b);here=new Vec3(here.x,0,here.z);
         if(clear(l,b,here,goal)){ROUTES.remove(a.getUUID());return goal;}
+        // Looked for again once a second, or when they have come to the end of it; no way at all is remembered as long as any other.
         long now=l.getGameTime();var route=ROUTES.get(a.getUUID());
-        if(route==null||route.isEmpty()||now-PLANNED.getOrDefault(a.getUUID(),0L)>20){route=plan(l,b,here,goal);ROUTES.put(a.getUUID(),route);PLANNED.put(a.getUUID(),now);}
-        while(!route.isEmpty()&&Math.hypot(route.peek().x-here.x,route.peek().z-here.z)<.3)route.poll();
+        if(route==null||now-PLANNED.getOrDefault(a.getUUID(),0L)>20){route=plan(l,b,here,goal);ROUTES.put(a.getUUID(),route);PLANNED.put(a.getUUID(),now);}
+        while(!route.isEmpty()&&Math.hypot(route.peek().x-here.x,route.peek().z-here.z)<.3){route.poll();if(route.isEmpty())ROUTES.remove(a.getUUID());}
         return route.isEmpty()?goal:route.peek();
     }
     /** The way through the room's points, fewest first (a breadth-first search over the points that can see each other). */

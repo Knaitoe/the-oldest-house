@@ -314,9 +314,9 @@ public final class ClubSite {
     /** The points people walk between: the open floor, the bar's gap, the doors, the kitchen, the back lot. */
     public static final Vec3 LOBBY=new Vec3(.5,0,-1.5),DOORS=new Vec3(.5,0,-3.5),FLOOR_MID=new Vec3(.5,0,-18),FLOOR_W=new Vec3(-5,0,-18),FLOOR_E=new Vec3(5.5,0,-18),
         BY_TABLE=new Vec3(2.5,0,-11.5),AISLE=new Vec3(.5,0,-12.5),SOUTH_AISLE=new Vec3(.5,0,-5),BAR_GAP=new Vec3(-8.5,0,-9.5),BEHIND_BAR=new Vec3(-10.5,0,-16),BAR_END=new Vec3(-10.5,0,-10),
-        ALCOVE=new Vec3(-10.5,0,-5.5),KITCHEN_DOOR=new Vec3(4.5,0,-5.5),KITCHEN_IN=new Vec3(6.5,0,-5.5),KITCHEN=new Vec3(9,0,-7.5),SERVICE_IN=new Vec3(12.5,0,-6.5),
+        WEST_AISLE=new Vec3(-5.5,0,-12.5),ALCOVE=new Vec3(-10.5,0,-5.5),KITCHEN_DOOR=new Vec3(4.5,0,-5.5),KITCHEN_IN=new Vec3(6.5,0,-5.5),KITCHEN=new Vec3(9,0,-7.5),SERVICE_IN=new Vec3(12.5,0,-6.5),
         SERVICE_OUT=new Vec3(15.5,0,-6.5),EAST_TABLES=new Vec3(10.5,0,-17.5),BREACH_IN=new Vec3(11.5,0,-20.5),BREACH_OUT=new Vec3(16,0,-20.5),LOT_SOUTH=new Vec3(16.5,0,-1.5),
         STAGE_FRONT=new Vec3(.5,0,-22),EAST_GAP=new Vec3(7.5,0,-17.5);
-    public static final Vec3[] NODES={LOBBY,DOORS,FLOOR_MID,FLOOR_W,FLOOR_E,BY_TABLE,AISLE,SOUTH_AISLE,BAR_GAP,BEHIND_BAR,BAR_END,ALCOVE,KITCHEN_DOOR,KITCHEN_IN,KITCHEN,SERVICE_IN,
+    public static final Vec3[] NODES={LOBBY,DOORS,FLOOR_MID,FLOOR_W,FLOOR_E,BY_TABLE,AISLE,SOUTH_AISLE,WEST_AISLE,BAR_GAP,BEHIND_BAR,BAR_END,ALCOVE,KITCHEN_DOOR,KITCHEN_IN,KITCHEN,SERVICE_IN,
         SERVICE_OUT,EAST_TABLES,BREACH_IN,BREACH_OUT,LOT_SOUTH,STAGE_FRONT,EAST_GAP};
 }
