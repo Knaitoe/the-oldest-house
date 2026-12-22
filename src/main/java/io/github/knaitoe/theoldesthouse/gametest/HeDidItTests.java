@@ -416,4 +416,18 @@ public final class HeDidItTests {
                 f.source(p[0],P);p[0].closeContainer();f.read(p[0],P,SitterSite.ENDING);p[0].closeContainer();h.assertTrue(f.own(p[0],P).getBoolean("Completed"),"read to the end");}).thenIdle(5)
             .thenExecute(()->h.assertTrue(HeDidIt.beat(HeDidIt.house(p[1]))<=HeDidIt.SUPPER&&stage(f,SitterSite.ENDING)==0&&!f.own(p[1],P).getBoolean("Ready"),"once it is read the house is put back and the new sitter's evening begins: "+HeDidIt.house(p[1]))));
     }
+
+    @AfterBatch(batch="he_did_it_book") public static void doneBook(ServerLevel l){close();}
+    /** Alone, with their back to the landing while the bath runs: the storybook is left where it is until they have gone down to look for it. */
+    @GameTest(template="empty",batch="he_did_it_book",timeoutTicks=2000)
+    public static void aloneTheStorybookWaitsUntilTheyAreInTheLivingRoom(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};var heard=new ArrayList<String>();
+        h.onEachTick(()->{if(p[0]!=null)heard.addAll(NativeTestPlayers.messages(p[0]));});
+        built(h,f,s->s.thenExecute(()->{var q=f.player("Sam",P);beat(HeDidIt.CHORES,10,q);HeDidIt.edit(q,o->o.putInt("AskedBits",31));p[0]=q;}).thenIdle(3)
+            .thenExecute(()->{f.click(p[0],P,SitterSite.BATH_TAP);f.at(p[0],P,-6.5,5,-4.5);face(p[0],0);}).thenIdle(300)
+            .thenExecute(()->{h.assertTrue(stage(f,SitterSite.LAUNDRY)==1,"the laundry over on the landing");
+                h.assertTrue(stage(f,SitterSite.SOFA_LEFT)==0&&heard.stream().filter("Bea: He did it."::equals).count()==1,"still in the bathroom: the sofa untouched ("+stage(f,SitterSite.SOFA_LEFT)+"), and her line said of the laundry only: "+heard);
+                f.at(p[0],P,6.5,0,-3.5);face(p[0],0);})
+            .thenWaitUntil(()->h.assertTrue(f.own(p[0],P).getInt("Task")==HeDidIt.BOOK&&stage(f,SitterSite.SOFA_LEFT)==2,"then the book, once they are down there to catch her at it")));
+    }
 }

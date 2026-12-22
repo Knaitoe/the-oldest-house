@@ -400,8 +400,9 @@ public final class HeDidIt {
         for(int i=0;i<g.size();i++){var o=owns.get(i);
             if(!o.getBoolean("TaskDone")||o.getInt("Mischief")==1&&!fixed(l,b,o.getInt("Task"))||(o.getInt("Owed")>0&&o.getInt("TaskClock")<600))done=false;
             if(o.getBoolean("TaskDone"))o.putInt("TaskClock",o.getInt("TaskClock")+1);
-            // Alone, the bath and then the book.
-            if(g.size()==1&&o.getBoolean("TaskDone")&&o.getInt("Task")==BATH){o.putInt("Task",BOOK);o.remove("TaskDone");o.remove("TaskStep");o.remove("Mischief");o.remove("Caught");say(g.get(i),HeDidItTexts.CHORE[BOOK]);done=false;}
+            // Alone, the bath and then the book. 0.4.826: once she has had her say about the landing, or they have left the bathroom before she
+            // got to it. Her turn went on into the book's, and she hid that, and said her line of it, with the sitter still upstairs.
+            if(g.size()==1&&o.getBoolean("TaskDone")&&o.getInt("Task")==BATH&&(o.getInt("Mischief")==0?roomOf(g.get(i),b)!=SitterSite.Room.BATHROOM:!w.contains("For"))){w.remove("For");w.remove("ForClock");o.putInt("Task",BOOK);o.remove("TaskDone");o.remove("TaskStep");o.remove("Mischief");o.remove("Caught");say(g.get(i),HeDidItTexts.CHORE[BOOK]);done=false;}
         }
         if(clock>4800)done=true;
         if(done&&!anyPending(owns)){next(w,ALIBI);w.remove("For");
