@@ -384,7 +384,8 @@ public final class OtherPlatform {
             own.putInt("TrainTicks",own.getInt("TrainTicks")+1);
             // Once a reader has gone through the door it held, it is gone for everyone: no more offers.
             if(!own.getBoolean("Offered")&&!t.getBoolean("Gone")&&t.getString("HeldFor").isEmpty()&&(own.getInt("TrainTicks")>=OFFER||own.getBoolean("FellSinceOffer"))&&!farOccupied(q.server,b,t)){
-                int car=PlatformSite.car(r.x);if(car>=0){var door=needed(own,car);
+                // 0.4.826: only a door of the carriage they are in is held for them. From an end carriage none opens onto the far platform: it waits until they are in one that has such a door.
+                int car=PlatformSite.car(r.x);var door=car<0?null:needed(own,car);if(door!=null&&PlatformSite.car(door.getX()+.5)==car){
                     t.putString("HeldFor",q.getStringUUID());t.putLong("HeldDoor",door.asLong());t.putInt("HeldCar",PlatformSite.car(door.getX()+.5));t.remove("Turned");t.putInt("Still",0);t.remove("SX");
                     own.putBoolean("Offered",true);own.remove("FellSinceOffer");cue(q,PlatformTexts.HOLDING);}}
             // By a door another reader holds: told so, once each time they come up to it.

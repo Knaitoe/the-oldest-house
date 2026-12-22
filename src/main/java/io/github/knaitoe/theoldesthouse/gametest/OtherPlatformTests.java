@@ -484,6 +484,8 @@ public final class OtherPlatformTests {
                 h.assertTrue(OtherPlatform.click(p[0],b,PlatformSite.GATE.east(),f.own(p[0],P))&&!PlatformSite.gateOpen(at(f,PlatformSite.GATE))&&PlatformSite.gate(at(f,PlatformSite.GATE)),"and shuts again");}));
     }
 
+    @AfterBatch(batch="platform_end_carriage") public static void done21(ServerLevel l){close();}
+    @AfterBatch(batch="platform_end_after_fall") public static void done22(ServerLevel l){close();}
     @AfterBatch(batch="platform_next_evening") public static void done23(ServerLevel l){close();}
     @AfterBatch(batch="platform_logged_off") public static void done24(ServerLevel l){close();}
     @AfterBatch(batch="platform_no_train") public static void done25(ServerLevel l){close();}
@@ -496,6 +498,36 @@ public final class OtherPlatformTests {
     private static void longAboard(LiteraryTests.Fixture f,ServerPlayer p){var own=f.own(p,P);own.putInt("TrainTicks",OtherPlatform.OFFER-1);LiteraryVignettes.save(f.data(),p.getUUID(),P,own);}
     /** The station left empty for its two minutes, and put back. */
     private static void putBack(GameTestHelper h,LiteraryTests.Fixture f){for(int i=0;i<=OtherPlatform.RESET;i++)OtherPlatform.step(f.in.getServer(),i);h.assertFalse(world(f).contains("Base"),"the station put back");}
+
+    /**
+     * 0.4.826. No door of the end carriages opens onto the far platform: a reader ten seconds in one is offered nothing there, and has the
+     * door as soon as they are in a carriage that has it, held until they go.
+     */
+    @GameTest(template="empty",batch="platform_end_carriage",timeoutTicks=3000)
+    public static void theDoorIsOfferedInACarriageThatHasIt(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};
+        built(h,f,s->trainIn(h,f,s.thenExecute(()->p[0]=f.player("platform_end",P)))
+            .thenExecute(()->{var a=aisle(0);stand(p[0],a.x,0,a.z);shown(p[0]);}).thenIdle(OtherPlatform.OFFER+5)
+            .thenExecute(()->{var heard=shown(p[0]);h.assertFalse(heard.contains(PlatformTexts.LET_GO),"a door held and let go of within a tick, in a carriage they were never in: "+heard);
+                h.assertTrue(!f.own(p[0],P).getBoolean("Offered")&&world(f).getString("HeldFor").isEmpty(),"nothing offered, and nothing spent");
+                var a=aisle(1);stand(p[0],a.x,0,a.z);}).thenIdle(3)
+            .thenExecute(()->{var t=world(f);var door=BlockPos.of(t.getLong("HeldDoor"));h.assertTrue(t.getString("HeldFor").equals(p[0].getStringUUID())&&PlatformSite.ontoPlatform(door)&&PlatformSite.car(door.getX()+.5)==1,"it holds the door of the carriage they have come into: "+door);}).thenIdle(20)
+            .thenExecute(()->h.assertTrue(world(f).getString("HeldFor").equals(p[0].getStringUUID())&&open(f,BlockPos.of(world(f).getLong("HeldDoor"))),"and goes on holding it")));
+    }
+
+    /** 0.4.826. After a fall, in again at the nearest door, which is an end carriage's: the offer waits for the carriage it can be made in. */
+    @GameTest(template="empty",batch="platform_end_after_fall",timeoutTicks=3000)
+    public static void theDoorAfterAFallIsNotSpentInAnEndCarriage(GameTestHelper h){
+        var f=fixture(h);ServerPlayer[] p={null};double x=PlatformSite.farDoor(4,0).getX()+.5;
+        built(h,f,s->trainIn(h,f,s.thenExecute(()->p[0]=f.player("platform_end_fall",P)))
+            .thenExecute(()->stand(p[0],x,0,PlatformSite.TRAIN_FAR+1.5)).thenIdle(3)
+            .thenExecute(()->stand(p[0],x,PlatformSite.TRACK,PlatformSite.STRIP_Z1+.5)).thenIdle(3)
+            .thenExecute(()->{h.assertTrue(f.own(p[0],P).getInt("Falls")==1,"out of a door onto the track");stand(p[0],PlatformSite.LADDERS.get(1).getX()+.5,PlatformSite.TRACK,-6.5);}).thenIdle(3)
+            .thenExecute(()->stand(p[0],PlatformSite.LADDERS.get(1).getX()+.5,0,-4.5)).thenIdle(3)
+            .thenExecute(()->{var a=aisle(4);stand(p[0],a.x,0,a.z);}).thenIdle(5)
+            .thenExecute(()->{var a=aisle(3);stand(p[0],a.x,0,a.z);}).thenIdle(20)
+            .thenExecute(()->h.assertTrue(world(f).getString("HeldFor").equals(p[0].getStringUUID())&&f.own(p[0],P).getBoolean("Offered"),"it holds a door for them in the next carriage")));
+    }
 
     /** 0.4.826. Offered the door on one evening and gone home without crossing, a reader is offered it again on another. */
     @GameTest(template="empty",batch="platform_next_evening",timeoutTicks=4000)

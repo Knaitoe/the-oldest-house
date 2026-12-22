@@ -35,7 +35,8 @@ It is dealt from return depth 16. It is a Witness source of the survival kind: p
   carriage, and anyone who comes within four blocks finds nobody there.
 - After ten seconds (0.4.815; it was twenty) on the train, or after a fall, it is holding a door open in the reader's carriage: the far door that opens onto the
   platform, held open whatever the timetable says. It stands half in the doorway with one arm on the door, facing the platform, not the
-  reader.
+  reader. No door of the end carriages opens onto the far platform: a reader in one is offered it when they are in a carriage that has it
+  (0.4.826).
 - It is the reader's own shape. Each reader sees it in their own skin.
 - It is out of sight whenever anybody stands on the far platform.
 
