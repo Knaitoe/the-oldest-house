@@ -28,6 +28,7 @@ public final class UntilEveningStealTests {
     @AfterBatch(batch="until_evening_steal_beaten") public static void beatenAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_steal_marked") public static void markedAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_steal_once") public static void onceAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_steal_box_cost") public static void boxCost(ServerLevel l){UntilEveningTests.close();}
 
     /** Day 10, the box set out, the six in their seats, fed and warm, the camp held at {@code stage}, and the reader facing the bay door. */
     static GameTestSequence day10(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix,int stage){
@@ -187,6 +188,19 @@ public final class UntilEveningStealTests {
             .thenExecute(()->UntilEveningCarryTests.strong(f.base(P),LowryPeople.RO,4))
             .thenIdle(60)
             .thenExecute(()->h.assertTrue(box(f)==n[0]-1,"and no more that day: "+box(f)))
+            .thenSucceed();
+    }
+    /** 0.4.826: seen taking more than their share out of the camp's own box, and beaten for it: the beating costs them what it costs at a lap. */
+    @GameTest(template="empty",batch="until_evening_steal_box_cost",timeoutTicks=4000)
+    public static void theBeatingAtTheBoxCostsThem(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[1];
+        day10(h,f,c,"stealboxcost",2)
+            .thenExecute(()->{var p=c[0];var b=f.base(P);LowryRation.done(b);LowryHunger.gauge(p,12);
+                UntilEveningBoxTests.atBox(f,p);UntilEveningBoxTests.turn(f,p,LowryPeople.RO);h.assertTrue(UntilEveningBoxTests.open(f,p),"the box opens");UntilEveningBoxTests.takeOut(p,2);p.closeContainer();
+                h.assertTrue(f.own(p,P).getInt("TookMore")==2&&f.own(p,P).getInt("Punished")==1&&LowryBox.down(b,p.getUUID()),"caught and beaten: "+f.own(p,P));
+                h.assertTrue(LowryHunger.gauge(p)==12-LowryBeat.HURT,"the beating costs them: "+LowryHunger.gauge(p));})
+            .thenIdle(5)
+            .thenExecute(()->h.assertTrue(LowryHunger.gauge(c[0])==12-LowryBeat.HURT,"and stays so: "+LowryHunger.gauge(c[0])))
             .thenSucceed();
     }
 }

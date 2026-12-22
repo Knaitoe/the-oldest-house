@@ -268,7 +268,8 @@ public final class LowryBox {
     static void closed(ServerPlayer p,UntilEvening.Run r,LowryPeople.Camp c,int net,int saw){
         if(net<=0)return;
         var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
-        if(c==LowryPeople.Camp.ASHBY){own.putInt("TookMore",own.getInt("TookMore")+net);LowryPeople.witnessed(p,r.base,own,saw);if(LowryPeople.ashby(saw))LowryTheft.caught(p,r,saw,own);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);return;}
+        // 0.4.826: a beating writes what it costs into the record itself (LowryHunger.gauge), so only what is changed here is laid over it.
+        if(c==LowryPeople.Camp.ASHBY){var before=own.copy();own.putInt("TookMore",own.getInt("TookMore")+net);LowryPeople.witnessed(p,r.base,own,saw);if(LowryPeople.ashby(saw))LowryTheft.caught(p,r,saw,own);LiteraryVignettes.saveOver(d,p.getUUID(),UntilEvening.PLACE,before,own);return;}
         var stole=own.getCompound("Stole");stole.putInt(c.name(),stole.getInt(c.name())+net);own.put("Stole",stole);
         // Seen by a fellow reader or one of their own, it is seen, and no more (the final review of part 5).
         if(saw!=-1&&!catches(saw))LowryPeople.witnessed(p,r.base,own,saw,false);

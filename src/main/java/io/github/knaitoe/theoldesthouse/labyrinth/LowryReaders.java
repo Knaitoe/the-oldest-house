@@ -67,8 +67,9 @@ public final class LowryReaders {
     /** For tests and {@link #use}: p's hand in q's pockets, in the stay at {@code b}. True when the hand was taken. */
     public static boolean rob(ServerPlayer p,ServerPlayer q,BlockPos b){
         var r=UntilEvening.run(b);if(r==null||p==q||!r.bayDown||!r.committed.contains(p.getUUID())||!r.committed.contains(q.getUUID())||!dozing(r,q))return false;
-        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
-        boolean took=rob(p,q,r,own);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);return took;
+        var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);var before=own.copy();
+        // 0.4.826: being caught at it writes to the record itself (LowryTheft, LowryBox), so only what is changed here is laid over it.
+        boolean took=rob(p,q,r,own);LiteraryVignettes.saveOver(d,p.getUUID(),UntilEvening.PLACE,before,own);return took;
     }
     static boolean rob(ServerPlayer p,ServerPlayer q,UntilEvening.Run r,CompoundTag own){
         // Once a robber, a reader and a waking day.

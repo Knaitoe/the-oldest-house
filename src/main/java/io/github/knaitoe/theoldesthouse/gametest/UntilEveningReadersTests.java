@@ -29,6 +29,8 @@ public final class UntilEveningReadersTests {
     @AfterBatch(batch="until_evening_readers_letter") public static void letterAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_readers_walt") public static void waltAfter(ServerLevel l){UntilEveningTests.close();}
     @AfterBatch(batch="until_evening_readers_walt_gone") public static void waltGoneAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_readers_cost") public static void costAfter(ServerLevel l){UntilEveningTests.close();}
+    @AfterBatch(batch="until_evening_readers_caught") public static void caughtAfter(ServerLevel l){UntilEveningTests.close();}
 
     /** Two readers in on day 10, the six in their seats and strong, the stage held at 2. */
     static GameTestSequence two(GameTestHelper h,LiteraryTests.Fixture f,ServerPlayer[] c,String prefix){
@@ -163,5 +165,32 @@ public final class UntilEveningReadersTests {
         h.assertTrue(all.contains("I went through Bo's pockets while they slept, and took a quarter."),"robbed: "+all);
         h.assertTrue(all.contains("Ro told me Ann had been in my pockets while I slept."),"told: "+all);
         h.succeed();
+    }
+    /** 0.4.826: Ro sees the hand in the pocket at stage 2: beaten, and the beating costs them. */
+    @GameTest(template="empty",batch="until_evening_readers_cost",timeoutTicks=4000)
+    public static void theBeatingCostsThem(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];
+        two(h,f,c,"readerscost")
+            .thenExecute(()->{var l=f.level(P);var b=f.base(P);var p=c[0];var q=c[1];LowryReaders.lendFor(b,q,LowryThings.quarters(1));LowryHunger.gauge(p,12);
+                LowryBlows.putDown(b,q);var ro=LowryPeople.find(l,b,LowryPeople.RO);
+                p.teleportTo(l,ro.getX()+1.5,ro.getY(),ro.getZ(),java.util.Set.of(),90,0);UntilEveningBoxTests.turn(f,p,LowryPeople.RO);
+                h.assertTrue(LowryReaders.rob(p,q,b),"the hand taken");
+                h.assertTrue(f.own(p,P).getInt("Punished")==1&&LowryBox.down(b,p.getUUID()),"beaten: "+f.own(p,P));
+                h.assertTrue(LowryHunger.gauge(p)==12-LowryBeat.HURT,"the beating costs them: "+LowryHunger.gauge(p));})
+            .thenSucceed();
+    }
+    /** 0.4.826: seen at it by another camp: caught, and their record says so. */
+    @GameTest(template="empty",batch="until_evening_readers_caught",timeoutTicks=4000)
+    public static void caughtByAnotherCamp(GameTestHelper h){
+        var f=UntilEveningTests.fixture(h);var c=new ServerPlayer[2];
+        two(h,f,c,"readerscaught")
+            .thenExecute(()->{var l=f.level(P);var b=f.base(P);var p=c[0];var q=c[1];LowryReaders.lendFor(b,q,LowryThings.quarters(1));
+                LowryBlows.putDown(b,q);var rudd=LowryPeople.find(l,b,LowryPeople.RUDD);
+                p.teleportTo(l,rudd.getX()+1.5,rudd.getY(),rudd.getZ(),java.util.Set.of(),90,0);UntilEveningBoxTests.turn(f,p,LowryPeople.RUDD);
+                h.assertTrue(LowryPeople.seenBy(l,b,p)==LowryPeople.RUDD,"Rudd sees: "+LowryPeople.seenBy(l,b,p));
+                h.assertTrue(LowryReaders.rob(p,q,b),"the hand taken");
+                h.assertTrue(held(p,LowryRegistry.QUARTER.get())==0&&LowryBox.down(b,p.getUUID()),"nothing taken, and beaten down");
+                h.assertTrue(f.own(p,P).getInt("Caught")==1,"their record has it: "+f.own(p,P).getInt("Caught"));})
+            .thenSucceed();
     }
 }

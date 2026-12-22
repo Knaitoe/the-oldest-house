@@ -128,7 +128,7 @@ public final class LowryTheft {
      * A reader seen taking by one of the six ({@code saw}): they think the less of them, and by the camp's stage: at 0 the words already
      * said; at 1 their name said aloud and a shove (own {@code Shoved}); at 2 and over beaten down where they stand and held down until the
      * dawn as at another camp's box (not on day 19), the food bar down {@link LowryBeat#HURT} (own {@code Punished}); at 4 also marked with
-     * the day (own {@code CaughtDay}). Never killed. The caller saves {@code own}.
+     * the day (own {@code CaughtDay}). Never killed. The caller saves {@code own} over the record (saveOver): the bar's fall is in it already.
      */
     static void caught(ServerPlayer p,UntilEvening.Run r,int saw,CompoundTag own){
         if(!six(saw))return;
@@ -166,8 +166,8 @@ public final class LowryTheft {
     /** Who would steal now, or -1. */
     /** For tests: a reader caught taking by one of the six, as {@link #caught(ServerPlayer,UntilEvening.Run,int,CompoundTag)}. */
     public static void caught(BlockPos b,ServerPlayer p,int saw){
-        var r=UntilEvening.run(b);if(r==null)return;var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);
-        caught(p,r,saw,own);LiteraryVignettes.save(d,p.getUUID(),UntilEvening.PLACE,own);
+        var r=UntilEvening.run(b);if(r==null)return;var d=LabyrinthData.get(p.server);var own=LiteraryVignettes.personal(d,p.getUUID(),UntilEvening.PLACE);var before=own.copy();
+        caught(p,r,saw,own);LiteraryVignettes.saveOver(d,p.getUUID(),UntilEvening.PLACE,before,own);
     }
     public static int thief(BlockPos b){var r=UntilEvening.run(b);return r==null?-1:thief(r);}
     /** The next theft's thief, and whether it is seen (if anyone could see it). */
