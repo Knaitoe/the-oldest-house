@@ -13,6 +13,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
@@ -212,7 +213,7 @@ public final class TheListTests {
             // The hour, the dealing and the title.
             h.assertTrue(SceneClock.at(f.origin,b.offset(0,0,-60),HouseDimensions.OUTSIDE)==9,"midnight in Lamesa");
             h.assertFalse(LiteraryVignettes.canDeal(f.data(),p.getUUID(),P)||TheList.dealable(f.data(),java.util.UUID.randomUUID()),"the House deals it only from ten crossings down");
-            h.assertTrue(TheList.dealable(TheList.DEPTH,0)&&!TheList.dealable(TheList.DEPTH-1,0)&&!TheList.dealable(TheList.DEPTH+5,1),"from ten down, to a reader who has not had night one");
+            h.assertTrue(TheList.dealable(TheList.DEPTH)&&!TheList.dealable(TheList.DEPTH-1),"from ten down");
             h.assertTrue(LiteraryTexts.accountTitle(P).length()<=32,"the account's title fits a book: "+LiteraryTexts.accountTitle(P));
             var paper=LiteraryTexts.source(P).get(DataComponents.WRITTEN_BOOK_CONTENT);String text=String.join(" ",paper.pages().stream().map(pg->pg.raw().getString()).toList());
             h.assertTrue(text.contains("Plate in the oven")&&text.contains("Lights off")&&paper.pages().size()==4,"the pad by the phone, four notes: "+text);
@@ -809,7 +810,7 @@ public final class TheListTests {
      * up at her window with a page out of a notebook: in the street in front of her house the one who went in, the sack on, is told about
      * the sack, the other reader is asked what happened, and both are given the second page; a knuckle on her glass gets her one word.
      * The one who went in lies down on their own bed: the black falls on both readers, it is first light, and each is told it in their own
-     * words; each record keeps night one and where they were; neither is dealt the town again until night two; the House's door is theirs;
+     * words; each record keeps night one and where they were; both are dealt the town again; the House's door is theirs;
      * Amber is back at her desk with nothing in her hands.
      */
     @GameTest(template="empty",batch="the_list_home",timeoutTicks=3600)
@@ -850,7 +851,8 @@ public final class TheListTests {
             var clock=night(theirs);h.assertTrue(clock!=null&&clock.time()==TheListNight.LIGHT&&clock.rate()==0,"first light's hour is sent, standing: "+clock);
             h.assertTrue(f.own(p,P).getInt("Night")==1&&"bed".equals(f.own(p,P).getString("Light1")),"the one who went in keeps night one, in bed: "+f.own(p,P));
             h.assertTrue(f.own(peer,P).getInt("Night")==1&&"town".equals(f.own(peer,P).getString("Light1")),"the other reader keeps night one, out in the town: "+f.own(peer,P));
-            h.assertFalse(TheList.dealable(TheList.DEPTH+3,f.own(p,P).getInt("Night"))||TheList.dealable(TheList.DEPTH+3,f.own(peer,P).getInt("Night")),"neither is dealt the town again until night two");
+            deep(f.data(),p,TheList.DEPTH);deep(f.data(),peer,TheList.DEPTH);
+            h.assertTrue(LiteraryVignettes.canDeal(f.data(),p.getUUID(),P)&&LiteraryVignettes.canDeal(f.data(),peer.getUUID(),P),"both are dealt the town again, with three nights to come (0.4.826)");
             h.assertFalse(LiteraryVignettes.retreatLocked(p)||LiteraryVignettes.retreatLocked(peer),"the House's door is theirs");
             seen.clear();peerSeen.clear();
         }).thenWaitUntil(()->{
@@ -865,6 +867,74 @@ public final class TheListTests {
             done();h.succeed();
         });
     }
+
+    /** A reader's own way down, this many crossings from the manor. */
+    private static void deep(LabyrinthData d,ServerPlayer q,int crossings){
+        d.clearReturns(q.getUUID());
+        for(int i=0;i<crossings;i++)d.pushReturn(q.getUUID(),new LabyrinthData.Waypoint(HouseDimensions.INTERIOR,new Vec3(i,64,0),0F,true));
+    }
+    /** Out in the House, by the door into the town or a long way from it. */
+    private static void outside(LiteraryTests.Fixture f,ServerPlayer q,boolean atTheDoor){f.leave(q);if(!atTheDoor)q.teleportTo(f.in,f.origin.getX()+200.5,f.origin.getY(),f.origin.getZ()-3,180,0);}
+    /**
+     * 0.4.826: the four nights can be had. Until then nobody who had had night one was ever dealt Lamesa again, so the other three were
+     * never seen: the House deals it, from ten crossings down, to whoever's four nights are not over, on either side of them, and leads
+     * them back to it as to any story begun. The town is kept for the one who went in. While nobody is in it and they are not at its door,
+     * neither a reader new to it nor the one who was on Amber's side is let in to nights that are not theirs. With them at the door both
+     * sides go in, whoever is first, and nothing is begun again: night two begins when the one who went in walks in, and goes on when they
+     * come back to it, from however high up. Once the four nights are over the town is anyone's again; and where the server allows no more
+     * towns, so is one whose reader is not on the server.
+     */
+    @GameTest(template="empty",batch="the_list_back",timeoutTicks=3000)
+    public static void theTownIsDealtAgainUntilItsFourNightsAreOver(GameTestHelper h){
+        var f=place(h);var l=f.level(P);var b=f.base(P);var s=l.getServer();var d=f.data();
+        TheListNight.quiet(s,b,false);SceneInstances.fixtureCap(0);
+        var p=f.player("list_back",P);var peer=f.player("list_back_peer",P);
+        var late=NativeTestPlayers.survival(h,"list_back_late");f.players.add(late);outside(f,late,true);
+        hold(f,b,TheListDen.DEN_AT,TheListSite.BED_HEAD);hold(f,b,TheListPeople.AT);hold(f,b,huddle());
+        h.startSequence().thenWaitUntil(()->h.assertTrue(f.chunks.ready(),"waiting for the ground"))
+        .thenExecute(()->{
+            TheListNight.jump(l,b,TheListNight.DONE);
+            h.assertTrue(p.getUUID().equals(TheListNight.slasher(s,b))&&f.own(p,P).getInt("Night")==1&&f.own(peer,P).getInt("Night")==1,"night one is over for both of them");
+            for(var q:List.of(p,peer,late)){
+                outside(f,q,q!=p);
+                deep(d,q,TheList.DEPTH-1);h.assertFalse(LiteraryVignettes.canDeal(d,q.getUUID(),P),"not from nine crossings down: "+q.getScoreboardName());
+                deep(d,q,TheList.DEPTH);h.assertTrue(LiteraryVignettes.canDeal(d,q.getUUID(),P),"dealt from ten crossings down, with nights to come: "+q.getScoreboardName());
+            }
+            h.assertTrue(LabyrinthDealer.dealWeight(d,p.getUUID(),P)==LabyrinthDealer.UNFINISHED_WEIGHT&&LabyrinthDealer.dealWeight(d,late.getUUID(),P)==1,"and led back to it as to any story begun");
+            h.assertTrue(SceneInstances.enter(late,P).door()==null,"nobody in it and the one who went in elsewhere, a reader new to it is not let in to nights that are not theirs");
+            h.assertTrue(SceneInstances.enter(peer,P).door()==null,"nor is the one who was on Amber's side");
+            var mine=SceneInstances.enter(p,P);h.assertTrue(mine.door()!=null&&mine.copy()==0,"the one who went in is let in to their own town: "+mine);
+            outside(f,p,true);
+            var side=SceneInstances.enter(peer,P);h.assertTrue(side.door()!=null&&side.copy()==0,"with the one who went in at the door, so is the other: "+side);
+            f.arrive(peer,P);
+            h.assertTrue(TheListNight.phase(s,b)==TheListNight.DONE&&p.getUUID().equals(TheListNight.slasher(s,b)),"first in, they do not begin the town again round themselves: "+TheListNight.NAMES[TheListNight.phase(s,b)]);
+            h.assertTrue(SceneInstances.enter(late,P).door()!=null,"and while somebody is in it a friend can follow");
+            f.arrive(p,P);
+            h.assertTrue(TheListNight.phase(s,b)==TheListNight.HOME2&&TheListNight.time(s,b)==TheListNight.TEN&&TheListBody.has(p),"night two begins when the one who went in walks in: "+TheListNight.NAMES[TheListNight.phase(s,b)]);
+            // Stepped out of in the middle, and come back to from three crossings down.
+            for(var q:List.of(p,peer)){outside(f,q,q!=p);deep(d,q,3);}
+            h.assertTrue(SceneInstances.enter(late,P).door()==null&&SceneInstances.enter(peer,P).door()==null,"a night stepped out of is still theirs");
+            var again=SceneInstances.enter(p,P);h.assertTrue(again.door()!=null&&again.copy()==0,"the same town from higher up: "+again);
+            f.arrive(p,P);h.assertTrue(TheListNight.phase(s,b)==TheListNight.HOME2,"and its night goes on: "+TheListNight.NAMES[TheListNight.phase(s,b)]);
+            // The four nights over, the town is anyone's.
+            f.at(p,P,-3.5,0,-3.5);h.assertTrue(TheListNights.begin(p,b,4),"night four begins");TheListNights.dawn(l,b);
+            h.assertTrue(TheListNight.phase(s,b)==TheListNights.OVER&&f.own(p,P).getBoolean("Ready"),"the four nights are over");
+            outside(f,p,false);deep(d,p,TheList.DEPTH);
+            h.assertTrue(LiteraryVignettes.canDeal(d,p.getUUID(),P),"their account not read yet, the town is still dealt to the one who went in");
+            var open=SceneInstances.enter(late,P);h.assertTrue(open.door()!=null&&open.copy()==0,"its four nights over, the town is anyone's: "+open);
+            f.arrive(late,P);
+            h.assertTrue(TheListNight.phase(s,b)==TheListNight.PARTY&&late.getUUID().equals(TheListNight.slasher(s,b)),"and night one begins round whoever comes in");
+            TheListNight.jump(l,b,TheListNight.DONE);outside(f,late,false);
+            h.assertTrue(SceneInstances.enter(peer,P).door()==null,"the town is theirs in turn");
+            f.players.remove(late);NativeTestPlayers.remove(late);
+            var given=SceneInstances.enter(peer,P);h.assertTrue(given.door()!=null&&given.copy()==0,"the server allows no more towns and its reader is not here: it is given up: "+given);
+            f.arrive(peer,P);
+            h.assertTrue(TheListNight.phase(s,b)==TheListNight.PARTY&&peer.getUUID().equals(TheListNight.slasher(s,b))&&f.own(peer,P).getInt("Night")==0,"and the one who was on Amber's side has four nights of their own: "+f.own(peer,P).getInt("Night"));
+            TheListNight.end(l,b);TheListBody.end(p);
+            done();h.succeed();
+        });
+    }
+    @AfterBatch(batch="the_list_back") public static void backDone(ServerLevel l){SceneInstances.fixtureCap(null);SceneInstances.clear();done();}
 
     private static boolean near(ServerLevel l,BlockPos b,int who,Vec3 at){var a=TheListPeople.find(l,b,who);return a!=null&&a.position().subtract(Vec3.atLowerCornerOf(b)).subtract(at).horizontalDistance()<.6;}
     private static boolean hid(ServerLevel l,BlockPos b,int who,int way){var a=TheListPeople.find(l,b,who);

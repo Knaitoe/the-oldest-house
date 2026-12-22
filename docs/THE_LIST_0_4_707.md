@@ -10,8 +10,10 @@ the party at the stock tank to coming to under the water tower. This half takes 
 
 ## Dealt
 
-The House now deals the town. It is dealt from ten crossings down, to a reader who has not had night one. Once they have had it, it is
-not dealt to them again until night two exists (part 4).
+The House now deals the town. It is dealt from ten crossings down, to a reader whose four nights are not over, whichever side of them
+they were on. (Until 0.4.826 it was dealt only to a reader who had not had night one. Nights two to four were built and the rule stayed,
+so no door ever led back to them.) A town begun is dealt as often as any story begun, and once the reader has read their account it is
+dealt only as it is afterwards (`docs/THE_LIST_0_4_733.md`).
 
 The night begins on its own. The first reader through the door of a town with no night on is the one Deek picks, and the party at the
 tank starts round them. A reader who comes in while a night is on joins it, as in 3a.
@@ -19,8 +21,16 @@ tank starts round them. A reader who comes in while a night is on joins it, as i
 The town is one of the House's copies, five to a copy: the one who comes back wrong and four on Amber's side. A group dealt together
 shares one town, and the first of them through the door is its slasher. A reader alone gets a town of their own.
 
-A town whose night one is over, with nobody else in it, is put back for a reader who has not had night one, and the night begins again
-round them. Part 5 will keep a slasher's town for their four nights; until night two exists there is nothing in it to keep.
+A town is kept for the one who went in from the moment their first night begins until their four nights are over (0.4.826; until then a
+reader new to the town could come into it after night one, and it was begun again round them):
+
+- They are always let back into it, by any door, from any depth. A night they stepped out of goes on where it stopped.
+- While somebody is in it, or while the one who went in is at the door (within twenty-four blocks), four others can come in with them,
+  whoever goes through first. A friend who comes in before them begins nothing. The night begins when the one who went in walks in.
+- While nobody is in it and they are somewhere else, no other reader is let in. That goes for the one who was on Amber's side as well: on
+  their own they get a town and four nights of their own, from the beginning.
+- Once the four nights are over, the town is put back for the next reader and night one begins round them.
+- A server that allows no more towns gives up one whose reader is not on the server.
 
 ## The walk home
 
@@ -55,7 +65,7 @@ At first light:
 - A few seconds later each reader in town is told it is light:
   - the one who went in, by where they are: in bed, home on their feet, or not home yet;
   - anyone else, that it is light over the gin.
-- The town is not dealt to any of them again until night two exists.
+- The town is dealt to each of them again, with three nights to come.
 
 ## The other readers' night
 
@@ -117,11 +127,12 @@ in: theirs ends with first light wherever they are.
 - Each reader gets their own first page (the sack; what happened) and then the second.
 - A knock on her glass is answered.
 - The one who went in lies down on their own bed: first light, a black for both, the hour sent stopped.
-- Records: the one who went in has had night one, in bed; the other, out in the town. Neither is dealt the town again, and neither is
+- Records: the one who went in has had night one, in bed; the other, out in the town. Both are dealt the town again, and neither is
   kept from the House's door.
 - Each is told it is light, by where they are, and Amber goes back to her chair with empty hands.
 
-`TheListTests.lamesaAtMidnight` now checks the dealing (from ten crossings down, and only before night one). Every list case holds the
+`TheListTests.lamesaAtMidnight` now checks the dealing (from ten crossings down). `TheListTests.theTownIsDealtAgainUntilItsFourNightsAreOver`
+(0.4.826) checks whose town it is from night one to the last. Every list case holds the
 town quiet while it sets up, so that no night begins round its readers unless the case begins one.
 
 ## Seen in the frames

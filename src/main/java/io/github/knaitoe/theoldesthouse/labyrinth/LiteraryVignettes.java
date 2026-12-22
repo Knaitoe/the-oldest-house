@@ -158,7 +158,7 @@ public final class LiteraryVignettes {
         if(place==LabyrinthPlace.HE_DID_IT&&!HeDidIt.dealable(d,p))return false;
         // 0.4.672: Fallow is not dealt until part 2.
         if(place==LabyrinthPlace.FALLOW&&!Fallow.dealable(d,p))return false;
-        // 0.4.707: The list is dealt from ten crossings down, to a reader who has not had night one.
+        // 0.4.707: The list is dealt from ten crossings down; 0.4.826: until the reader's four nights are over.
         if(place==LabyrinthPlace.THE_LIST&&!TheList.dealable(d,p))return false;
         // 0.4.218: the street is dealt only to a reader who has a companion following them.
         if(place==LabyrinthPlace.REPLACEMENT&&!Replacement.hasCompanion(d,p))return false;
@@ -227,7 +227,7 @@ public final class LiteraryVignettes {
         if(place==LabyrinthPlace.OFF_SEASON){OffSeason.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.HE_DID_IT){HeDidIt.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.FALLOW){Fallow.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
-        if(place==LabyrinthPlace.THE_LIST){TheList.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
+        if(place==LabyrinthPlace.THE_LIST){var before=own.copy();TheList.arrive(p,base(p,place),own);saveOver(d,p.getUUID(),place,before,own);}
         if(place==LabyrinthPlace.LAST_ORDERS){LastOrders.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.BIKE_NIGHT){BikeNight.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}
         if(place==LabyrinthPlace.PELL_HOUSE){PellHouse.arrive(p,base(p,place),own);save(d,p.getUUID(),place,own);}

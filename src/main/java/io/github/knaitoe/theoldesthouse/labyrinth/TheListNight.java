@@ -177,24 +177,57 @@ public final class TheListNight {
         return true;
     }
     /**
-     * A reader come into town. 0.4.707: into a town with no night, night one begins round them if they have not had it and the town is
-     * not held quiet; into a town whose night one is over and nobody else is in, it is put back and begins again round them. Into a night
-     * that is on, they hear the party if it is on, and the night's hour is theirs at once.
+     * 0.4.826: whose town this is: the one who went in, from when their first night begins until the four are over (one town to a slasher,
+     * docs/THE_LIST_PLAN.md). A place is kept for them in it (SceneInstances). Null while it is anyone's.
+     */
+    static @Nullable UUID keeper(MinecraftServer s,BlockPos b){var n=night(s,b);return n==null||n.phase==NONE||n.phase==TheListNights.OVER?null:n.slasher;}
+    /** How near the one whose town it is must be, in the House, for whoever goes through its door before them to be going in with them. */
+    public static final double AT_THE_DOOR=24;
+    /**
+     * 0.4.826: whether the town is shut to this reader: its nights are somebody else's, nobody is in it, and that somebody is not at the
+     * door with them. No night goes by without the one it is for, nor is it begun again under them; a reader on their own has a town of
+     * their own. Where the server allows no more towns, one whose reader is not on the server is given up to whoever comes.
+     */
+    static boolean closed(MinecraftServer s,BlockPos b,UUID reader){
+        var whose=keeper(s,b);if(whose==null||whose.equals(reader))return false;
+        var l=s.getLevel(NovelRooms.dimension(TheList.PLACE));if(l!=null&&!TheList.readers(l,b).isEmpty())return false;
+        var them=s.getPlayerList().getPlayer(whose);if(them==null)return SceneInstances.copies(LabyrinthData.get(s),TheList.PLACE)<SceneInstances.cap();
+        var me=s.getPlayerList().getPlayer(reader);
+        return me==null||!them.isAlive()||me.level()!=them.level()||me.distanceTo(them)>AT_THE_DOOR;
+    }
+    /** What a reader's own record keeps of nights here, all but what they have read and how often they have come. */
+    private static final Set<String> OF_THE_NIGHTS=Set.of("Night","Light1","Pages1","PageAt1","CameTo1","SawShut1","Body","Sack","SackMarks","Hook","HookAway","HookBed","Blood","Den2","Notebook",
+        "Rules","Tried","Found","Faced","Kills","StaceDead","Stopped","GotOut","Braced","Knocked","Hushed","WentIn","Bus","AllGone","SawAllGone");
+    /**
+     * 0.4.826: night one begun round a reader come into a town that is nobody's. What they keep of other nights is put away first: nights
+     * they had on Amber's side of somebody else's, or their own in a town since given up. These four are begun from the beginning.
+     */
+    private static void anew(ServerPlayer p,BlockPos b,CompoundTag own){
+        for(var key:List.copyOf(own.getAllKeys()))if(OF_THE_NIGHTS.contains(key)||key.startsWith("Heard")||key.startsWith("Party"))own.remove(key);
+        LiteraryVignettes.save(LabyrinthData.get(p.server),p.getUUID(),TheList.PLACE,own);
+        begin(p,b);
+    }
+    /**
+     * A reader come into town. 0.4.707: into a town with no night, night one begins round them if their four are not over and the town is
+     * not held quiet; into a town that is nobody's any more and nobody else is in (its four nights over, or its reader gone from the
+     * server: closed), it is put back and begins again round them. Into a night that is on, they hear the party if it is on, and the
+     * night's hour is theirs at once.
      */
     static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){
         // 0.4.733: a finished reader, alone with other finished readers, finds the town at noon.
         if(TheListAfter.arrive(p,b,own))return;
         var n=night(p.server,b);
-        boolean owed=LiteraryVignettes.participant(p)&&own.getInt("Night")<1;
-        if(n==null||n.phase==NONE){if(owed&&!quiet(p.server,b))begin(p,b);return;}
+        boolean owed=LiteraryVignettes.participant(p)&&!own.getBoolean("Ready")&&!own.getBoolean("Completed");
+        if(n==null||n.phase==NONE){if(owed&&!quiet(p.server,b))anew(p,b,own);return;}
         // 0.4.720: the one who went in, back in a town whose night one is over, and night two begins round them.
         if(TheListDen.owed(p,n,own)){TheListDen.begin(p,n);return;}
         // 0.4.721: and nights three and four, the same way.
         if(TheListNights.owed(p,n,own)){TheListNights.begin(p,n);return;}
-        // 0.4.721: a town whose four nights are over, come into by a reader who has not had one and nobody else in, begins again round them.
-        if(n.phase==TheListNights.OVER&&owed&&TheList.readers(p.serverLevel(),b).stream().allMatch(q->q==p)){end(p.serverLevel(),b);begin(p,b);return;}
+        // 0.4.721: a town whose four nights are over, come into by a reader who has theirs to come and nobody else in, begins again round
+        // them. 0.4.826: and one whose reader is not on the server, when they were let in to it (closed); no other is taken from its reader.
+        boolean given=n.phase==TheListNights.OVER||n.slasher==null||!n.slasher.equals(p.getUUID())&&p.server.getPlayerList().getPlayer(n.slasher)==null;
+        if(given&&owed&&TheList.readers(p.serverLevel(),b).stream().allMatch(q->q==p)){end(p.serverLevel(),b);anew(p,b,own);return;}
         if(n.phase>=HOME2){TheListDen.hour(p,n);return;}
-        if(n.phase==DONE&&owed&&TheList.readers(p.serverLevel(),b).stream().allMatch(q->q==p)){end(p.serverLevel(),b);begin(p,b);return;}
         if(n.phase==PARTY)TheList.cue(p,TheListTexts.PARTY_HEARD);
         boolean running=n.phase==PARTY||n.phase==RIDE||n.phase==AFTER;
         PacketDistributor.sendToPlayer(p,new TheListNightPayload((long)n.time,(float)(running?RATE:0),0));

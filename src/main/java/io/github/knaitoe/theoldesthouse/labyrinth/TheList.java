@@ -31,12 +31,16 @@ public final class TheList {
     private TheList(){}
     public static final LabyrinthPlace PLACE=LabyrinthPlace.THE_LIST;
     static void cue(ServerPlayer p,String line){p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GRAY,ChatFormatting.ITALIC),true);}
-    /** 0.4.707: dealt from ten crossings down, to a reader who has not had night one; once they have, not until night two exists. */
+    /**
+     * 0.4.707: dealt from ten crossings down. 0.4.826: to whoever's four nights are not over, whichever side of them they were on (one who
+     * has read their account is dealt the town only as it is afterwards: LiteraryVignettes.canDeal, Aftermath). Until then nobody who had
+     * had night one was dealt it again, and the other three nights were never had.
+     */
     public static final int DEPTH=10;
     /** How many readers one town holds: the one who comes back wrong and four on Amber's side. */
     public static final int PARTY=5;
-    public static boolean dealable(LabyrinthData d,UUID reader){return dealable(d.returnDepth(reader),LiteraryVignettes.personal(d,reader,PLACE).getInt("Night"));}
-    public static boolean dealable(int depth,int nights){return depth>=DEPTH&&nights<1;}
+    public static boolean dealable(LabyrinthData d,UUID reader){return dealable(d.returnDepth(reader));}
+    public static boolean dealable(int depth){return depth>=DEPTH;}
 
     /** A reader in through the back door: counted, and the night begins round them if it has not. */
     public static void arrive(ServerPlayer p,BlockPos b,CompoundTag own){

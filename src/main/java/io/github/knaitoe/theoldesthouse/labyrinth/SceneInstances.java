@@ -91,6 +91,8 @@ public final class SceneInstances {
             case PINEHOOK->Pinehook.places(b);
             case UNTIL_EVENING->UntilEvening.places(s,b);
             case GOATMAN->GoatmanVignette.places(s,k);
+            // 0.4.826: Lamesa's one who went in, until their four nights are over.
+            case THE_LIST->{var whose=TheListNight.keeper(s,b);yield whose==null?Set.of():Set.of(whose);}
             default->Set.of();
         };
     }
@@ -112,6 +114,8 @@ public final class SceneInstances {
         return held(s,place,k,reader)<most&&(place!=LabyrinthPlace.SHALLOWS||Shallows.room(s,k,reader))&&(place!=LabyrinthPlace.ONES_INSIDE||!LodgingEnd.closed(s,k)||LodgingEnd.ofParty(s,k,reader))
             // 0.4.826: and so does He Did It's from bedtime on.
             &&(place!=LabyrinthPlace.HE_DID_IT||!HeDidIt.closed(s,k,reader))
+            // 0.4.826: and Lamesa, while its nights are somebody else's who is not there.
+            &&(place!=LabyrinthPlace.THE_LIST||!TheListNight.closed(s,base(s,place,k),reader))
             &&(place!=LabyrinthPlace.VACANT_POSSESSION||!VacantPossession.closed(s,base(s,place,k),reader));
     }
     private static final TicketType<ChunkPos> TICKET=TicketType.create("scene_copy",Comparator.comparingLong(ChunkPos::toLong));
